@@ -19,28 +19,42 @@ option(BUILD_IOS_SIM "Build for iOS Simulator (arm64)" OFF)
 
 # Configure cross-compilation settings if building for iOS
 if(BUILD_IOS OR BUILD_IOS_SIM)
-  set(PLATFORM_IOS TRUE CACHE BOOL "Build for iOS" FORCE)
-  set(PLATFORM_POSIX TRUE CACHE BOOL "iOS uses POSIX" FORCE)
-  set(PLATFORM_DARWIN TRUE CACHE BOOL "iOS is Darwin-based" FORCE)
-  set(CMAKE_CROSSCOMPILING TRUE CACHE BOOL "iOS is cross-compile" FORCE)
-  set(CMAKE_SYSTEM_NAME iOS CACHE STRING "iOS system name" FORCE)
-  set(CMAKE_OSX_DEPLOYMENT_TARGET "16.0"
-      CACHE STRING "iOS deployment target" FORCE)
-  set(CMAKE_OSX_ARCHITECTURES "arm64" CACHE STRING "iOS architecture" FORCE)
-  set(CMAKE_XCODE_ATTRIBUTE_ENABLE_BITCODE NO
-      CACHE BOOL "Disable bitcode" FORCE)
-  set(BUILD_SHARED_LIBS OFF CACHE BOOL "iOS uses static libs" FORCE)
-  set(BUILD_TESTING OFF CACHE BOOL "iOS disables tests" FORCE)
-  set(BUILD_EXECUTABLES OFF CACHE BOOL "iOS disables executables" FORCE)
+    set(PLATFORM_IOS TRUE CACHE BOOL "Build for iOS" FORCE)
+    set(PLATFORM_POSIX TRUE CACHE BOOL "iOS uses POSIX" FORCE)
+    set(PLATFORM_DARWIN TRUE CACHE BOOL "iOS is Darwin-based" FORCE)
+    set(CMAKE_CROSSCOMPILING TRUE CACHE BOOL "iOS is cross-compile" FORCE)
+    set(CMAKE_SYSTEM_NAME iOS CACHE STRING "iOS system name" FORCE)
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "16.0" CACHE STRING "iOS deployment target" FORCE)
+    set(CMAKE_OSX_ARCHITECTURES "arm64" CACHE STRING "iOS architecture" FORCE)
+    set(CMAKE_XCODE_ATTRIBUTE_ENABLE_BITCODE NO CACHE BOOL "Disable bitcode" FORCE)
+    set(BUILD_SHARED_LIBS OFF CACHE BOOL "iOS uses static libs" FORCE)
+    set(BUILD_TESTING OFF CACHE BOOL "iOS disables tests" FORCE)
+    set(BUILD_EXECUTABLES OFF CACHE BOOL "iOS disables executables" FORCE)
 
-  if(BUILD_IOS_SIM)
-    set(CMAKE_OSX_SYSROOT "iphonesimulator")
-    set(IOS_BUILD_VARIANT "sim")
-    message(STATUS "Platform: iOS Simulator (arm64)")
-  else()
-    set(CMAKE_OSX_SYSROOT "iphoneos")
-    set(IOS_BUILD_VARIANT "device")
-    message(STATUS "Platform: iOS Device (arm64)")
-  endif()
+    # Set centralized iOS dependencies cache directory
+    # Used by all iOS dependencies (OpenSSL, BearSSL, zstd, yyjson, libsodium, FreeType, libvterm, WebRTC, etc.)
+    # Note: ASCIICHAT_DEPS_CACHE_DIR already includes CMAKE_BUILD_TYPE, so just append /ios
+    set(IOS_DEPS_CACHE_DIR "${ASCIICHAT_DEPS_CACHE_DIR}/ios" CACHE PATH "iOS deps cache" FORCE)
+    file(MAKE_DIRECTORY "${IOS_DEPS_CACHE_DIR}")
 
+    if(BUILD_IOS_SIM)
+        execute_process(COMMAND xcrun --sdk iphonesimulator --show-sdk-path
+                        OUTPUT_VARIABLE _IOS_SDK_PATH OUTPUT_STRIP_TRAILING_WHITESPACE
+                        RESULT_VARIABLE _IOS_SDK_RESULT)
+        set(IOS_BUILD_VARIANT "sim")
+        message(STATUS "Platform: iOS Simulator (arm64)")
+    else()
+        execute_process(COMMAND xcrun --sdk iphoneos --show-sdk-path
+                        OUTPUT_VARIABLE _IOS_SDK_PATH OUTPUT_STRIP_TRAILING_WHITESPACE
+                        RESULT_VARIABLE _IOS_SDK_RESULT)
+        set(IOS_BUILD_VARIANT "device")
+        message(STATUS "Platform: iOS Device (arm64)")
+    endif()
+
+    if(NOT _IOS_SDK_RESULT EQUAL 0 OR NOT EXISTS "${_IOS_SDK_PATH}")
+        message(FATAL_ERROR "Unable to locate the selected iOS SDK")
+    endif()
+    set(CMAKE_OSX_SYSROOT "${_IOS_SDK_PATH}" CACHE PATH "iOS SDK path" FORCE)
+
+    message(STATUS "iOS deps cache: ${IOS_DEPS_CACHE_DIR}")
 endif()
