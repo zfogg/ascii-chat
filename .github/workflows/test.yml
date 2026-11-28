@@ -919,7 +919,7 @@ jobs:
         id: cache-build
         uses: ./.github/actions/cache-build
         with:
-          cache-version: v7
+          cache-version: v8
 
       - name: Clean test executables and libraries only
         run: |
@@ -961,22 +961,14 @@ jobs:
             -DASCIICHAT_ENABLE_COVERAGE=OFF
 
       - name: Save configure cache (functional-tests)
-        if: always()
         uses: ./.github/actions/cache-build-save
         with:
           build-directory: ${{ steps.cache-build.outputs['build-directory-path'] }}
           configure-cache-key: ${{ steps.cache-build.outputs['configure-cache-key'] }}
           configure-cache-hit: ${{ steps.cache-build.outputs['configure-cache-hit'] }}
-          build-cache-key: ${{ steps.cache-build.outputs['build-cache-key'] }}
-          build-cache-hit: ${{ steps.cache-build.outputs['build-cache-hit'] }}
-          cache-deps-enabled: ${{ steps.cache-build.outputs['cache-deps-enabled'] }}
-          deps-cache-directory: ${{ steps.cache-build.outputs['deps-cache-path'] }}
-          deps-cache-key: ${{ steps.cache-build.outputs['deps-cache-key'] }}
-          deps-cache-hit: ${{ steps.cache-build.outputs['deps-cache-hit'] }}
-          cache-ccache-enabled: ${{ steps.cache-build.outputs['cache-ccache-enabled'] }}
-          ccache-directory: ${{ steps.cache-build.outputs['ccache-directory-path'] }}
-          ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
-          ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}
+          build-cache-key: ""
+          cache-deps-enabled: "false"
+          cache-ccache-enabled: "false"
 
       - name: Build project
         run: |
@@ -1004,7 +996,6 @@ jobs:
           echo "✅ Client capability detection test passed"
 
       - name: Save build cache (functional-tests)
-        if: always()
         uses: ./.github/actions/cache-build-save
         with:
           build-directory: ${{ steps.cache-build.outputs['build-directory-path'] }}
