@@ -19,7 +19,12 @@ static void prepare(crypto_context_t *crypto, const socket_buffer_t *slices, siz
     return;
   }
   packet_header_t outer;
+  acip_packet_plan_t plan;
   size_t capacity = size + CRYPTO_NONCE_SIZE + CRYPTO_MAC_SIZE, length = 0;
+  if (!legacy) {
+    CHECK((acip_packet_plan(crypto, slices, count, &plan) == ASCIICHAT_OK && plan.encrypt));
+    capacity = plan.ciphertext_capacity;
+  }
   uint8_t *storage = (uint8_t *)buffer_alloc(NULL, capacity + (transport == 1 ? 0 : sizeof(outer)));
   CHECK(storage);
   uint8_t *ciphertext = storage + (transport == 1 ? 0 : sizeof(outer));
@@ -54,8 +59,6 @@ static void prepare(crypto_context_t *crypto, const socket_buffer_t *slices, siz
       memcpy(storage, &outer, sizeof(outer));
     }
   } else {
-    acip_packet_plan_t plan;
-    CHECK((acip_packet_plan(crypto, slices, count, &plan) == ASCIICHAT_OK && plan.encrypt));
     CHECK(acip_packet_encrypt(crypto, &plan, NULL, ciphertext, capacity, &outer, &length) == ASCIICHAT_OK);
     if (transport != 1)
       memcpy(storage, &outer, sizeof(outer));
@@ -69,6 +72,7 @@ TEST_CASE("acip_prepare/legacy_and_planned_paths", "[acip_prepare] [benchmark]")
   crypto_context_t crypto;
   CHECK(crypto_init(&crypto) == CRYPTO_OK);
   crypto.key_exchange_complete = true;
+  crypto.handshake_complete = true;
   const size_t size = 65536, iterations = 2000;
   uint8_t *packet = (uint8_t *)buffer_alloc(NULL, size);
   CHECK(packet);

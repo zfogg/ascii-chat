@@ -132,20 +132,25 @@ TEST_CASE("symbol_cache_lifecycle/cached_names_are_copied_and_updates_do_not_inv
 
 TEST_CASE("symbol_cache_lifecycle/source_paths_classify_project_external_and_truncation_without_partial_writes", "[symbol_cache_lifecycle] [unit]") {
   const char *const libraries[] = {"libasciichat.so", "asciichat.dll", "libasciichat.dylib", NULL};
-  const char *project[] = {"ascii-chat", "C:\\tools\\ASCII-CHAT.EXE", "libasciichat.so.0.1.0"};
+  const size_t library_count = 3;
+  const char *const project_basenames[] = {"ascii-chat", "ASCII-CHAT.EXE", "libasciichat.so.0.1.0"};
+  const char *project_paths[] = {"ascii-chat", "C:\\tools\\ASCII-CHAT.EXE", "/opt/libasciichat.so.0.1.0"};
+  const char *const owned_dirs[] = {"/tmp/ascii-chat", NULL};
+  REQUIRE((symbol_cache_init("ascii-chat", libraries)) == (ASCIICHAT_OK));
   for (size_t i = 0; i < 3; ++i)
-    REQUIRE(symbol_module_is_project(project[i], "ascii-chat", libraries));
-  REQUIRE(!(symbol_module_is_project("libc.so.6", "ascii-chat", libraries)));
-  REQUIRE(!(symbol_module_is_project(NULL, "ascii-chat", libraries)));
+    REQUIRE(symbol_module_matches(project_paths[i], project_basenames, 3));
+  REQUIRE(!(symbol_module_matches("libc.so.6", libraries, library_count)));
+  REQUIRE(!(symbol_module_matches(NULL, libraries, library_count)));
   char output[256];
   bool external;
-  REQUIRE(symbol_format_source_path("libasciichat.so", "ascii-chat", libraries, "lib/audio/audio.c", output, sizeof(output), &external, NULL) == 0);
+  REQUIRE(symbol_format_source_path("libasciichat.so", "lib/audio/audio.c", output, sizeof(output), &external, owned_dirs) == 0);
   REQUIRE(!(external));
   REQUIRE(std::strcmp((output), ("lib/audio/audio.c")) == 0);
-  REQUIRE(symbol_format_source_path("libc.so", "ascii-chat", libraries, "/a/b/c/d/e/f/source.c", output, sizeof(output), &external, NULL) == 0);
+  REQUIRE(symbol_format_source_path("libc.so", "/a/b/c/d/e/f/source.c", output, sizeof(output), &external, owned_dirs) == 0);
   REQUIRE(external);
   REQUIRE((strstr(output, "c/d/e/f/source.c")) != nullptr);
   strcpy(output, "unchanged");
-  REQUIRE(symbol_format_source_path("libc.so", "ascii-chat", libraries, "/a/b/source.c", output, 2, &external, NULL) != 0);
+  REQUIRE(symbol_format_source_path("libc.so", "/a/b/source.c", output, 2, &external, owned_dirs) != 0);
   REQUIRE(std::strcmp((output), ("unchanged")) == 0);
+  symbol_cache_destroy();
 }
