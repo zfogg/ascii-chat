@@ -13,6 +13,7 @@
  */
 
 #include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/reconnect.h>
 #include "session/client_like.h"
 #include "session/capture.h"
 #include "session/display.h"
@@ -45,6 +46,34 @@
 static bool client_like_capture_should_exit_adapter(void *user_data);
 static bool client_like_display_should_exit_adapter(void *user_data);
 static bool client_like_is_networked(session_client_like_kind_t kind);
+
+static void client_like_publish_reconnect(int attempt, int max_attempts, unsigned int retry_seconds, asciichat_error_t error, bool connected_before) {
+  const char *address = GET_OPTION(address);
+  const char *transport = "TCP";
+  if (address && strncmp(address, "wss://", 6) == 0)
+    transport = "WSS / TLS";
+  else if (address && strncmp(address, "ws://", 5) == 0)
+    transport = "WebSocket";
+  else if (address && strncmp(address, "quic://", 7) == 0)
+    transport = "QUIC / TLS";
+  else if (address && strncmp(address, "webrtc://", 9) == 0)
+    transport = "WebRTC / DTLS";
+  char transport_status[64];
+  safe_snprintf(transport_status, sizeof(transport_status), "LOST / %s", transport);
+  const char *encryption = GET_OPTION(no_encrypt) ? "DISABLED" : GET_OPTION(encrypt_enabled) ? "CUSTOM" : "TRANSPORT ONLY";
+  ui_reconnect_view_t view = {.target = address,
+                              .transport = transport_status,
+                              .encryption = encryption,
+                              .handshake = "WAITING",
+                              .protocol = "WAITING",
+                              .last_error = asciichat_error_string(error),
+                              .attempt = (uint32_t)attempt,
+                              .attempts = max_attempts > 0 ? (uint32_t)max_attempts : 0,
+                              .retry_seconds = retry_seconds,
+                              .connected_before = connected_before,
+                              .use_colors = true};
+  (void)ui_reconnect_controller_set(true, &view);
+}
 
 static asciichat_error_t client_like_validate_mirror_webcam_selection(const session_client_like_config_t *config) {
   if (!config || config->kind != SESSION_CLIENT_LIKE_KIND_MIRROR || !terminal_is_stdout_tty() || GET_OPTION(test_pattern) || GET_OPTION(waveform) || GET_OPTION(fft)) {
@@ -738,14 +767,15 @@ static asciichat_error_t client_like_run_session_attempts(const session_client_l
     if (config->kind == SESSION_CLIENT_LIKE_KIND_CLIENT)
       ui_controller_title_activity(UI_TITLE_RECONNECTING);
 
-    // Reconnection will happen - show splash screen during reconnection attempt
+    // Reconnection uses its own persistent view; the startup splash is not
+    // re-entered after the first connection attempt begins.
     // Reset first_frame flag so splash cleanup runs on next successful connection
     session_display_reset_first_frame(state->display);
 
     // splash_intro_start() handles all the logic:
     // - If splash should display: shows splash and disables console logging
     // - If splash shouldn't display: restores stderr and returns without changing logging state
-    splash_intro_start(state->display);
+    client_like_publish_reconnect(attempt + 1, max_attempts, (config->reconnect_delay_ms + 999) / 1000, result, false);
 
     // Log reconnection message
     if (max_attempts == -1) {
@@ -774,6 +804,8 @@ static asciichat_error_t client_like_run_session_attempts(const session_client_l
         APP_CALLBACK_VOID(platform_pump_events);
         APP_CALLBACK_VOID_UINT(platform_sleep_ms, sleep_ms);
         remaining_ms -= sleep_ms;
+        if (config->kind == SESSION_CLIENT_LIKE_KIND_CLIENT)
+          client_like_publish_reconnect(attempt + 1, max_attempts, (remaining_ms + 999) / 1000, result, false);
       }
     }
 

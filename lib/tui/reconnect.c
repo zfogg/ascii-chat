@@ -1,4 +1,6 @@
 #include <ascii-chat/tui/reconnect.h>
+#include <ascii-chat/tui/controller.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/tui/invitation.h>
 #include <ascii-chat/tui/too_small.h>
 #include <ascii-chat/ui/popup.h>
@@ -9,18 +11,32 @@
 #include <stdio.h>
 #include <string.h>
 
+typedef struct {
+  char target[UI_RECONNECT_TARGET_BUFFER_SIZE];
+  char transport[UI_RECONNECT_DETAIL_BUFFER_SIZE];
+  char encryption[UI_RECONNECT_DETAIL_BUFFER_SIZE];
+  char handshake[UI_RECONNECT_DETAIL_BUFFER_SIZE];
+  char protocol[UI_RECONNECT_DETAIL_BUFFER_SIZE];
+  char last_error[UI_RECONNECT_DETAIL_BUFFER_SIZE];
+  uint32_t attempt;
+  uint32_t attempts;
+  uint32_t retry_seconds;
+  bool connected_before;
+  bool use_colors;
+} ui_reconnect_snapshot_t;
+
 static const char *status_or(const char *value) {
   return value && value[0] ? value : "WAITING";
 }
 
-static const char *status_color(const char *status) {
+static log_color_t status_color(const char *status) {
   if (!status)
-    return "\033[1;33m";
+    return LOG_COLOR_WARN;
   if (!strcmp(status, "READY") || !strcmp(status, "CONNECTED") || !strcmp(status, "SECURE"))
-    return "\033[1;32m";
+    return LOG_COLOR_INFO;
   if (!strcmp(status, "LOST") || !strcmp(status, "FAILED"))
-    return "\033[1;35m";
-  return "\033[1;33m";
+    return LOG_COLOR_ERROR;
+  return LOG_COLOR_WARN;
 }
 
 static void put_centered(frame_buffer_t *out, int row, int cols, const char *text) {
@@ -34,9 +50,44 @@ static void put_centered(frame_buffer_t *out, int row, int cols, const char *tex
 }
 
 static void put_status(frame_buffer_t *out, int row, int left, int label_width, const char *label, const char *value, bool colors) {
-  const char *color = colors ? status_color(value) : "";
-  const char *reset = colors ? "\033[0m" : "";
-  frame_buffer_printf(out, "\033[%d;%dH%-*s %s%s%s", row, left + 1, label_width, label, color, status_or(value), reset);
+  const char *status = status_or(value);
+  const char *colored = colors ? colored_string(status_color(value), status) : status;
+  frame_buffer_printf(out, "\033[%d;%dH%-*s %s", row, left + 1, label_width, label, colored);
+}
+
+static void put_shortcuts(frame_buffer_t *out, int row, int cols, bool colors) {
+  const char *text = "q  cancel    r  retry now";
+  int left = (cols - (int)strlen(text)) / 2;
+  if (left < 0)
+    left = 0;
+  const char *q = colors ? colored_string(LOG_COLOR_DEBUG, "q") : "q";
+  const char *r = colors ? colored_string(LOG_COLOR_DEBUG, "r") : "r";
+  frame_buffer_printf(out, "\033[%d;%dH%s  cancel    %s  retry now", row, left + 1, q, r);
+}
+
+static void put_connection_timeline(frame_buffer_t *out, int row, int cols, bool unicode, bool colors) {
+  const char *node = unicode ? "●" : "o";
+  const char *rule = unicode ? "━" : "=";
+  const char *left_label = "Connected";
+  const char *middle_label = "Connection Lost";
+  const char *right_label = "Reconnecting...";
+  int total = 2 + (int)strlen(left_label) + 2 + (int)strlen(middle_label) + 2 + (int)strlen(right_label);
+  int left = (cols - total) / 2;
+  if (left < 0)
+    left = 0;
+  int first = left + 1;
+  int second = first + (int)strlen(left_label) + 4;
+  int third = second + (int)strlen(middle_label) + 4;
+  frame_buffer_printf(out, "\033[%d;%dH%s", row, first, colors ? colored_string(LOG_COLOR_INFO, node) : node);
+  for (int i = first + 1; i < second; ++i)
+    frame_buffer_printf(out, "%s", colors ? colored_string(LOG_COLOR_INFO, rule) : rule);
+  frame_buffer_printf(out, "%s", colors ? colored_string(LOG_COLOR_WARN, node) : node);
+  for (int i = second + 1; i < third; ++i)
+    frame_buffer_printf(out, "%s", colors ? colored_string(LOG_COLOR_FATAL, rule) : rule);
+  frame_buffer_printf(out, "%s", colors ? colored_string(LOG_COLOR_FATAL, node) : node);
+  frame_buffer_printf(out, "\033[%d;%dH%s", row + 1, first - (int)strlen(left_label) / 2 + 1, colors ? colored_string(LOG_COLOR_INFO, left_label) : left_label);
+  frame_buffer_printf(out, "\033[%d;%dH%s", row + 1, second - (int)strlen(middle_label) / 2 + 1, colors ? colored_string(LOG_COLOR_WARN, middle_label) : middle_label);
+  frame_buffer_printf(out, "\033[%d;%dH%s", row + 1, third - (int)strlen(right_label) / 2 + 1, colors ? colored_string(LOG_COLOR_FATAL, right_label) : right_label);
 }
 
 asciichat_error_t ui_reconnect_render(frame_buffer_t *out, terminal_size_t size, const ui_reconnect_view_t *view, uint64_t animation_frame) {
@@ -61,34 +112,29 @@ asciichat_error_t ui_reconnect_render(frame_buffer_t *out, terminal_size_t size,
   invitation_render_logo(out, size.cols - 1, (int)animation_frame, colors, false);
   ui_popup_frame(out, top, left, width, height, LOG_COLOR_RESET);
 
-  const char *pink = colors ? "\033[1;35m" : "";
-  const char *cyan = colors ? "\033[1;36m" : "";
-  const char *yellow = colors ? "\033[1;33m" : "";
-  const char *reset = colors ? "\033[0m" : "";
   char title[128];
-  snprintf(title, sizeof(title), "%sCONNECTION LOST%s", pink, reset);
+  snprintf(title, sizeof(title), "%s", colors ? colored_string(LOG_COLOR_FATAL, "CONNECTION LOST") : "CONNECTION LOST");
   put_centered(out, top + 2, size.cols, title);
 
   char target[UI_RECONNECT_TARGET_BUFFER_SIZE];
-  snprintf(target, sizeof(target), "Reconnecting to %s%s%s", cyan, view->target && view->target[0] ? view->target : "server", reset);
+  snprintf(target, sizeof(target), "Reconnecting to %s",
+           colors                            ? colored_string(LOG_COLOR_DEBUG, view->target && view->target[0] ? view->target : "server")
+           : view->target && view->target[0] ? view->target
+                                             : "server");
   put_centered(out, top + 4, size.cols, target);
 
   static const char *const utf8_spinner[] = {"⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"};
   static const char ascii_spinner[] = "|/-\\";
   const char *spinner = unicode ? utf8_spinner[animation_frame % 10] : (char[]){ascii_spinner[animation_frame % 4], '\0'};
   char retry[128];
-  snprintf(retry, sizeof(retry), "%s%s%s  Attempt %s%u%s of %u   Retrying in %s%us%s", cyan, spinner, reset, yellow, view->attempt, reset, view->attempts, yellow, view->retry_seconds, reset);
+  char attempt_text[32], retry_seconds_text[32];
+  snprintf(attempt_text, sizeof(attempt_text), "%u", view->attempt);
+  snprintf(retry_seconds_text, sizeof(retry_seconds_text), "%u", view->retry_seconds);
+  snprintf(retry, sizeof(retry), "%s  Attempt %s of %u   Retrying in %s", colors ? colored_string(LOG_COLOR_DEBUG, spinner) : spinner,
+           colors ? colored_string(LOG_COLOR_WARN, attempt_text) : attempt_text, view->attempts, colors ? colored_string(LOG_COLOR_WARN, retry_seconds_text) : retry_seconds_text);
   put_centered(out, top + 6, size.cols, retry);
 
-  int line_left = left + 5;
-  int line_right = left + width - 6;
-  int line_width = line_right - line_left;
-  const char *line = unicode ? "━" : "=";
-  frame_buffer_printf(out, "\033[%d;%dH%s", top + 8, line_left + 1, cyan);
-  for (int i = 0; i < line_width / (unicode ? 3 : 1); ++i)
-    frame_buffer_append(out, line, strlen(line));
-  frame_buffer_printf(out, "%s", reset);
-  put_centered(out, top + 9, size.cols, "CONNECTED  ─  CONNECTION LOST  ─  RECONNECTING");
+  put_connection_timeline(out, top + 8, size.cols, unicode, colors);
 
   int status_left = left + 5;
   put_status(out, top + 11, status_left, 12, "Transport", view->transport, colors);
@@ -97,17 +143,64 @@ asciichat_error_t ui_reconnect_render(frame_buffer_t *out, terminal_size_t size,
   put_status(out, top + 14, status_left, 12, "Protocol", view->protocol, colors);
 
   char error[UI_RECONNECT_DETAIL_BUFFER_SIZE];
-  snprintf(error, sizeof(error), "Last error: %s%s%s", pink, view->last_error && view->last_error[0] ? view->last_error : "connection closed", reset);
+  snprintf(error, sizeof(error), "Last error: %s",
+           colors                                    ? colored_string(LOG_COLOR_FATAL, view->last_error && view->last_error[0] ? view->last_error : "connection closed")
+           : view->last_error && view->last_error[0] ? view->last_error
+                                                     : "connection closed");
   put_centered(out, top + 16, size.cols, error);
 
   frame_buffer_printf(out, "\033[%d;%dH", top + height - 3, left + 3);
   for (int i = 0; i < width - 4; ++i)
     frame_buffer_append(out, unicode ? "─" : "-", unicode ? strlen("─") : 1);
-  frame_buffer_printf(out, "%s", reset);
-  put_centered(out, top + height - 2, size.cols, "q  cancel    r  retry now");
+  put_shortcuts(out, top + height - 2, size.cols, colors);
   return ASCIICHAT_OK;
 }
 
 terminal_size_t ui_reconnect_minimum(void) {
   return (terminal_size_t){.cols = 64, .rows = 28};
+}
+
+static void ui_reconnect_controller_render(terminal_size_t size, const void *data) {
+  if (!data)
+    return;
+  const ui_reconnect_snapshot_t *snapshot = data;
+  ui_reconnect_view_t view = {.target = snapshot->target,
+                              .transport = snapshot->transport,
+                              .encryption = snapshot->encryption,
+                              .handshake = snapshot->handshake,
+                              .protocol = snapshot->protocol,
+                              .last_error = snapshot->last_error,
+                              .attempt = snapshot->attempt,
+                              .attempts = snapshot->attempts,
+                              .retry_seconds = snapshot->retry_seconds,
+                              .connected_before = snapshot->connected_before,
+                              .use_colors = snapshot->use_colors};
+  frame_buffer_t *output = frame_buffer_create(size.rows, size.cols);
+  if (!output)
+    return;
+  (void)ui_reconnect_render(output, size, &view, time_get_ns() / (NS_PER_SEC_INT / 60));
+  (void)ui_controller_present(UI_SCREEN_RECONNECT, ui_controller_active_fd(), ui_reconnect_minimum(), frame_buffer_get_content(output), frame_buffer_get_length(output));
+  frame_buffer_destroy(output);
+}
+
+asciichat_error_t ui_reconnect_controller_set(bool visible, const ui_reconnect_view_t *view) {
+  if (!visible) {
+    ui_controller_remove(UI_SCREEN_RECONNECT);
+    return ASCIICHAT_OK;
+  }
+  if (!view)
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Reconnect controller requires a view");
+  ui_reconnect_snapshot_t snapshot = {0};
+  SAFE_STRNCPY(snapshot.target, view->target ? view->target : "server", sizeof(snapshot.target));
+  SAFE_STRNCPY(snapshot.transport, view->transport ? view->transport : "LOST", sizeof(snapshot.transport));
+  SAFE_STRNCPY(snapshot.encryption, view->encryption ? view->encryption : "WAITING", sizeof(snapshot.encryption));
+  SAFE_STRNCPY(snapshot.handshake, view->handshake ? view->handshake : "WAITING", sizeof(snapshot.handshake));
+  SAFE_STRNCPY(snapshot.protocol, view->protocol ? view->protocol : "WAITING", sizeof(snapshot.protocol));
+  SAFE_STRNCPY(snapshot.last_error, view->last_error ? view->last_error : "connection closed", sizeof(snapshot.last_error));
+  snapshot.attempt = view->attempt;
+  snapshot.attempts = view->attempts;
+  snapshot.retry_seconds = view->retry_seconds;
+  snapshot.connected_before = view->connected_before;
+  snapshot.use_colors = view->use_colors;
+  return ui_controller_submit(UI_SCREEN_RECONNECT, STDERR_FILENO, ui_reconnect_minimum(), ui_reconnect_controller_render, &snapshot, sizeof(snapshot));
 }

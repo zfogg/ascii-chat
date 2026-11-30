@@ -38,6 +38,9 @@ terminal_size_t ui_reconnect_minimum(void);
 /** Render the independent reconnect TUI into an owned frame buffer. */
 asciichat_error_t ui_reconnect_render(frame_buffer_t *output, terminal_size_t size, const ui_reconnect_view_t *view, uint64_t animation_frame);
 
+/** Publish or remove the native controller's reconnect screen. */
+asciichat_error_t ui_reconnect_controller_set(bool visible, const ui_reconnect_view_t *view);
+
 #ifdef __cplusplus
 }
 #endif

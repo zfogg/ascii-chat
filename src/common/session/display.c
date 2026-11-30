@@ -30,6 +30,7 @@
 #include <options/colorscheme.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/tui/splash.h>
+#include <ascii-chat/tui/reconnect.h>
 #include <options/options.h>
 #include <options/runtime.h>
 #include <ascii-chat/util/time.h>
@@ -1093,6 +1094,7 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx, const char *a
     // Stop splash screen when first frame is ready
     splash_intro_done();
     splash_wait_for_animation();
+    (void)ui_reconnect_controller_set(false, NULL);
   }
 
   if (binary_stdout) {

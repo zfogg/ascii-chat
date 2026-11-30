@@ -1,6 +1,7 @@
 #include <ascii-chat/util/password.h>
 #include <ascii-chat/otel.h>
 #include "connection_internal.h"
+#include <ascii-chat/tui/controller.h>
 #include "server.h"
 #include "audio.h"
 #include "crypto.h"
@@ -134,6 +135,7 @@ static asciichat_error_t client_prepare(network_connection_t *network, const con
   atomic_ptr_store(&connection->transport, network_connection_transport(network));
   server_connection_set_ip(connection, endpoint->host);
   server_connection_set_port(connection, endpoint->port);
+  ui_controller_title_activity(UI_TITLE_HANDSHAKE);
   asciichat_error_t result = client_crypto_init(connection, password);
   return result;
 }
@@ -150,11 +152,13 @@ asciichat_error_t client_connection_start(client_connection_t *connection, const
                                           .quic_audio_datagrams = GET_OPTION(quic_audio_datagrams),
                                           .quic_visual_datagrams = GET_OPTION(quic_visual_datagrams)};
   const network_connect_config_t *connect_config = address && strncmp(address, "quic://", 7) == 0 ? &quic_config : NULL;
+  ui_controller_title_activity(UI_TITLE_CONNECTING);
   asciichat_error_t result = session_connection_establish("client", address, port, connect_config, &connection->network, password, password_capacity, client_prepare, client_detach, connection);
   atomic_ptr_store(&connection->transport, network_connection_transport(connection->network));
   connection->crypto_ctx = connection->network ? network_connection_handshake(connection->network) : NULL;
   if (result != ASCIICHAT_OK)
     return result;
+  ui_controller_title_activity(UI_TITLE_NEGOTIATING);
   if (should_exit())
     return SET_ERRNO(ERROR_NETWORK, "Connection startup interrupted");
   server_connection_set_transport(connection, atomic_ptr_load(&connection->transport));
@@ -169,6 +173,7 @@ asciichat_error_t client_connection_start(client_connection_t *connection, const
   result = session_connection_start(&connection->lifecycle);
   if (result != ASCIICHAT_OK)
     return result;
+  ui_controller_title_activity(UI_TITLE_RECEIVING);
   log_info("CLIENT_CONNECTION_RUNNING");
   return ASCIICHAT_OK;
 }

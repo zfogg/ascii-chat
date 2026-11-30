@@ -80,6 +80,7 @@
 #include "capture.h"
 #include "audio.h"
 #include <ascii-chat/tui/splash.h>
+#include <ascii-chat/tui/reconnect.h>
 #include <ascii-chat/log/search.h>
 #include <ascii-chat/session/session_log_buffer.h>
 #include "session/client_like.h"
@@ -447,7 +448,18 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture, sess
     }
 
     if (!should_exit()) {
-      splash_intro_start(display);
+      ui_reconnect_view_t reconnect = {.target = GET_OPTION(address),
+                                       .transport = "LOST",
+                                       .encryption = GET_OPTION(no_encrypt) ? "DISABLED" : "CUSTOM",
+                                       .handshake = "WAITING",
+                                       .protocol = "WAITING",
+                                       .last_error = "server closed the connection",
+                                       .attempt = 1,
+                                       .attempts = 0,
+                                       .retry_seconds = 0,
+                                       .connected_before = true,
+                                       .use_colors = true};
+      (void)ui_reconnect_controller_set(true, &reconnect);
       log_debug("Connection lost, preparing for reconnection attempt");
     }
   }
