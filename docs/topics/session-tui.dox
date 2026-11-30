@@ -10,6 +10,23 @@
  * `include/ascii-chat/tui/session.h`. The browser does not implement its own splash,
  * help layout, status/log feed, or settings-key switch in React.
  *
+ * ## Reconnection view
+ *
+ * `include/ascii-chat/tui/reconnect.h` and `lib/tui/reconnect.c` provide a
+ * separate reconnection view. It is not a second splash state: the host feeds
+ * its existing transport, encryption, handshake, and protocol status strings
+ * through `ui_session_reconnecting()`, while the connection owner continues
+ * connecting, retrying, or failing in the background. This lets the same view
+ * be used before the first successful connection and after a live session is
+ * lost without creating a parallel connection-state enum.
+ *
+ * The view is centered, uses `ui_popup_frame()`, follows
+ * `terminal_should_use_utf8()` for box rules and the spinner, and delegates
+ * undersized terminals to `ui_too_small_render()`. The `r` action returns
+ * `UI_ACTION_RETRY`; the host decides whether that means an immediate retry.
+ * `SessionUiBinding.reconnecting()` exposes the same view to WASM so browser
+ * copy remains rendered by the C compositor rather than by a React duplicate.
+ *
  * `session_splash.c` renders the existing rainbow logo and connection header into
  * a frame buffer. `session_help.c` renders the keyboard/settings screen without a
  * native display context. `session_input.c` changes the common C options and returns

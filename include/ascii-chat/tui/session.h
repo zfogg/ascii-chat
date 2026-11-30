@@ -6,6 +6,7 @@
 #define TUI_SESSION_CONNECTION_TARGET_BUFFER_SIZE 512
 
 #include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/reconnect.h>
 #include <ascii-chat/ui/frame_buffer.h>
 #include <libplatform/keyboard.h>
 #include <ascii-chat/video/anim/controller.h>
@@ -51,7 +52,8 @@ typedef enum {
   UI_ACTION_LOGS,
   UI_ACTION_TOGGLE_MEDIA,
   UI_ACTION_QUIT,
-  UI_ACTION_FORCE_QUIT
+  UI_ACTION_FORCE_QUIT,
+  UI_ACTION_RETRY
 } ui_session_action_t;
 
 /** Mutates shared options for settings keys; returns an action for the host. */
@@ -93,6 +95,8 @@ ui_session_t *ui_session_create(void);
 void ui_session_destroy(ui_session_t *session);
 void ui_session_resize(ui_session_t *session, int cols, int rows);
 void ui_session_loading(ui_session_t *session, bool loading, const char *message);
+/** Show the independent reconnect view while the host continues retrying. */
+void ui_session_reconnecting(ui_session_t *session, bool reconnecting, const ui_reconnect_view_t *view);
 void ui_session_log(ui_session_t *session, const char *message);
 asciichat_error_t ui_session_media(ui_session_t *session, const char *data, size_t length);
 ui_session_action_t ui_session_input(ui_session_t *session, keyboard_key_t key);

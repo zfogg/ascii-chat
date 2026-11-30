@@ -345,6 +345,7 @@ export interface SessionUiBinding extends ClassHandle {
   close(): void;
   resize(_0: number, _1: number): void;
   loading(_0: boolean, _1: EmbindString): void;
+  reconnecting(_0: boolean, _1: EmbindString, _2: EmbindString, _3: EmbindString, _4: EmbindString, _5: EmbindString, _6: EmbindString, _7: number, _8: number, _9: number, _10: boolean): void;
   log(_0: EmbindString): void;
   media(_0: EmbindString): number;
   key(_0: number): number;
