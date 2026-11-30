@@ -180,7 +180,6 @@ case "$TARGET" in
     mkdir -p "$WORK_DIR/generated/automatic/ascii-chat/tools" "$WORK_DIR/generated/automatic/libasciichat/tools"
     render_template chocolatey/ascii-chat.nuspec.tmpl "$WORK_DIR/generated/automatic/ascii-chat/ascii-chat.nuspec"
     render_template chocolatey/ascii-chat-install.ps1.tmpl "$WORK_DIR/generated/automatic/ascii-chat/tools/chocolateyInstall.ps1"
-    render_template chocolatey/ascii-chat-uninstall.ps1.tmpl "$WORK_DIR/generated/automatic/ascii-chat/tools/chocolateyUninstall.ps1"
     render_template chocolatey/libasciichat.nuspec.tmpl "$WORK_DIR/generated/automatic/libasciichat/libasciichat.nuspec"
     render_template chocolatey/libasciichat-install.ps1.tmpl "$WORK_DIR/generated/automatic/libasciichat/tools/chocolateyInstall.ps1"
     submit_pr "$CHOCOLATEY_FORK" "chocolatey-community/chocolatey-packages" "ascii-chat-$VERSION" "Update ascii-chat packages to $VERSION" "automatic"

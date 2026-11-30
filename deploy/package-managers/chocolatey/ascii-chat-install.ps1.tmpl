@@ -2,5 +2,4 @@ $architecture = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 }
 $arm64 = $architecture -eq 'ARM64'
 $url = if ($arm64) { '{{ .Env.RUNTIME_ARM64_URL }}' } else { '{{ .Env.RUNTIME_X64_URL }}' }
 $hash = if ($arm64) { '{{ .Env.RUNTIME_ARM64_SHA256 }}' } else { '{{ .Env.RUNTIME_X64_SHA256 }}' }
-Install-ChocolateyZipPackage -PackageName 'ascii-chat' -Url $url -UnzipLocation (Join-Path (Get-ToolsLocation) 'ascii-chat') -Checksum $hash -ChecksumType 'sha256'
-Install-BinFile -Name 'ascii-chat' -Path (Join-Path (Get-ToolsLocation) 'ascii-chat\ascii-chat.exe')
+Install-ChocolateyZipPackage -PackageName 'ascii-chat' -Url $url -UnzipLocation $PSScriptRoot -Checksum $hash -ChecksumType 'sha256'
