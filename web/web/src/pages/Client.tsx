@@ -405,6 +405,45 @@ export function ClientPage({
     return options;
   }, [cryptoSettings, connectionCryptoTarget]);
   const applicationEncryption = cryptoSettings.customEncryption ?? undefined;
+  const reconnectUiRef = useRef<
+    InstanceType<MirrorModule["SessionUiBinding"]> | null
+  >(null);
+  const publishReconnectUi = useCallback(
+    (state: ConnectionState) => {
+      const ui = getMirrorModule();
+      if (!ui) return;
+      reconnectUiRef.current ??= new ui.SessionUiBinding(false);
+      const normalizedUrl = serverUrl.toLowerCase();
+      const transport = normalizedUrl.startsWith("wss://")
+        ? "WSS / TLS"
+        : normalizedUrl.startsWith("ws://")
+          ? "WebSocket"
+          : discoveryMode
+            ? "WebRTC / DTLS"
+            : "WebTransport / TLS";
+      const encryption =
+        applicationEncryption === false
+          ? "DISABLED"
+          : applicationEncryption === true
+            ? "CUSTOM"
+            : "TRANSPORT ONLY";
+      const visible = state !== ConnectionState.CONNECTED;
+      reconnectUiRef.current.reconnecting(
+        visible,
+        serverUrl,
+        visible ? `LOST / ${transport}` : transport,
+        encryption,
+        state === ConnectionState.HANDSHAKE ? "ACTIVE" : "WAITING",
+        state === ConnectionState.CONNECTED ? "READY" : "WAITING",
+        state === ConnectionState.ERROR ? "connection lost" : "connecting",
+        0,
+        0,
+        0,
+        false,
+      );
+    },
+    [applicationEncryption, discoveryMode, serverUrl],
+  );
   const [showSettings, setShowSettings] = useUrlState("settings", false);
   const [requestedFit, setContentFit] = useUrlState("fit", "contain");
   const contentFit = requestedFit === "cover" ? "cover" : "contain";
@@ -508,6 +547,14 @@ export function ClientPage({
       // WASM initialized callback
     },
   });
+
+  useEffect(() => {
+    publishReconnectUi(connectionState);
+    return () => {
+      reconnectUiRef.current?.close();
+      reconnectUiRef.current = null;
+    };
+  }, [connectionState, publishReconnectUi]);
 
   useEffect(() => {
     const handleMediaDeviceChange = (event: Event) => {
