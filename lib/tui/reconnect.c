@@ -40,14 +40,15 @@ static log_color_t status_color(const char *status) {
   return LOG_COLOR_WARN;
 }
 
-static void put_centered(frame_buffer_t *out, int row, int cols, const char *text) {
+static void put_centered_colored(frame_buffer_t *out, int row, int cols, const char *text, log_color_t color, bool colors) {
   int width = utf8_display_width(text);
   if (width < 0)
     width = (int)strlen(text);
   int left = (cols - width) / 2;
   if (left < 0)
     left = 0;
-  frame_buffer_printf(out, "\033[%d;%dH%*s%s", row, left + 1, left, "", text);
+  const char *rendered = colors ? colored_string(color, text) : text;
+  frame_buffer_printf(out, "\033[%d;%dH%*s%s", row, left + 1, left, "", rendered);
 }
 
 static void put_status(frame_buffer_t *out, int row, int left, int label_width, const char *label, const char *value, bool colors) {
@@ -114,16 +115,12 @@ asciichat_error_t ui_reconnect_render(frame_buffer_t *out, terminal_size_t size,
   invitation_render_logo(out, size.cols - 1, (int)animation_frame, colors, false);
   ui_popup_frame(out, top, left, width, height, LOG_COLOR_RESET);
 
-  char title[128];
-  snprintf(title, sizeof(title), "%s", colors ? colored_string(LOG_COLOR_FATAL, "CONNECTION LOST") : "CONNECTION LOST");
-  put_centered(out, top + 2, size.cols, title);
+  put_centered_colored(out, top + 2, size.cols, "CONNECTION LOST", LOG_COLOR_FATAL, colors);
 
   char target[UI_RECONNECT_TARGET_BUFFER_SIZE];
-  snprintf(target, sizeof(target), "Reconnecting to %s",
-           colors                            ? colored_string(LOG_COLOR_DEBUG, view->target && view->target[0] ? view->target : "server")
-           : view->target && view->target[0] ? view->target
-                                             : "server");
-  put_centered(out, top + 4, size.cols, target);
+  const char *target_name = view->target && view->target[0] ? view->target : "server";
+  snprintf(target, sizeof(target), "Reconnecting to %s", target_name);
+  put_centered_colored(out, top + 4, size.cols, target, LOG_COLOR_DEBUG, colors);
 
   static const char *const utf8_spinner[] = {"⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"};
   static const char ascii_spinner[] = "|/-\\";
@@ -132,9 +129,8 @@ asciichat_error_t ui_reconnect_render(frame_buffer_t *out, terminal_size_t size,
   char attempt_text[32], retry_seconds_text[32];
   snprintf(attempt_text, sizeof(attempt_text), "%u", view->attempt);
   snprintf(retry_seconds_text, sizeof(retry_seconds_text), "%u", view->retry_seconds);
-  snprintf(retry, sizeof(retry), "%s  Attempt %s of %u   Retrying in %s", colors ? colored_string(LOG_COLOR_DEBUG, spinner) : spinner,
-           colors ? colored_string(LOG_COLOR_WARN, attempt_text) : attempt_text, view->attempts, colors ? colored_string(LOG_COLOR_WARN, retry_seconds_text) : retry_seconds_text);
-  put_centered(out, top + 6, size.cols, retry);
+  snprintf(retry, sizeof(retry), "%s  Attempt %s of %u   Retrying in %s", spinner, attempt_text, view->attempts, retry_seconds_text);
+  put_centered_colored(out, top + 6, size.cols, retry, LOG_COLOR_WARN, colors);
 
   put_connection_timeline(out, top + 8, size.cols, unicode, colors);
 
@@ -145,11 +141,9 @@ asciichat_error_t ui_reconnect_render(frame_buffer_t *out, terminal_size_t size,
   put_status(out, top + 14, status_left, 12, "Protocol", view->protocol, colors);
 
   char error[UI_RECONNECT_DETAIL_BUFFER_SIZE];
-  snprintf(error, sizeof(error), "Last error: %s",
-           colors                                    ? colored_string(LOG_COLOR_FATAL, view->last_error && view->last_error[0] ? view->last_error : "connection closed")
-           : view->last_error && view->last_error[0] ? view->last_error
-                                                     : "connection closed");
-  put_centered(out, top + 16, size.cols, error);
+  const char *last_error = view->last_error && view->last_error[0] ? view->last_error : "connection closed";
+  snprintf(error, sizeof(error), "Last error: %s", last_error);
+  put_centered_colored(out, top + 16, size.cols, error, LOG_COLOR_FATAL, colors);
 
   frame_buffer_printf(out, "\033[%d;%dH", top + height - 3, left + 3);
   const char *divider = colors ? colored_string(LOG_COLOR_DEBUG, unicode ? "─" : "-") : (unicode ? "─" : "-");
