@@ -62,7 +62,7 @@ void invitation_render_logo(frame_buffer_t *buf, int cols, int frame, bool color
 }
 
 void invitation_render_rainbow_clouds(frame_buffer_t *buf, int cols, int frame, bool colors, bool unicode) {
-  const char *clouds = unicode ? "☁  ☁  ☁" : "(__)  (__)  (__)";
+  const char *clouds = unicode ? "( __ )  ( __ )  ( __ )" : "(__)  (__)  (__)";
   int bytes = (int)strlen(clouds);
   centered_line(buf, clouds, bytes, cols, frame + 9, colors);
 }
