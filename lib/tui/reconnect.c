@@ -113,7 +113,7 @@ asciichat_error_t ui_reconnect_render(frame_buffer_t *out, terminal_size_t size,
   frame_buffer_append(out, "\033[?25l", 6);
   invitation_render_rainbow_clouds(out, size.cols - 1, (int)animation_frame, colors, unicode);
   invitation_render_logo(out, size.cols - 1, (int)animation_frame, colors, false);
-  ui_popup_frame(out, top, left, width, height, LOG_COLOR_RESET);
+  ui_popup_frame_with_encoding(out, top, left, width, height, LOG_COLOR_RESET, unicode);
 
   put_centered_colored(out, top + 2, size.cols, "CONNECTION LOST", LOG_COLOR_FATAL, colors);
 
