@@ -28,6 +28,8 @@ typedef struct {
   uint32_t attempt;
   uint32_t attempts;
   uint32_t retry_seconds;
+  bool can_cancel; ///< The host can cancel from this view.
+  bool can_retry;  ///< The host can immediately start the next attempt.
   bool connected_before;
   bool use_colors;
 } ui_reconnect_view_t;

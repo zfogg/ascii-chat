@@ -126,10 +126,6 @@ export function useClientConnection(options: UseClientConnectionOptions) {
   const connectToServer = useCallback(
     async (options?: { showErrors?: boolean }) => {
       const showErrors = options?.showErrors ?? true;
-      if (reconnectTimeoutRef.current !== null) {
-        clearTimeout(reconnectTimeoutRef.current);
-        reconnectTimeoutRef.current = null;
-      }
       try {
         console.log("[Client] connectToServer() called");
         console.log(`[Client] Server URL: ${serverUrl}`);
@@ -139,6 +135,10 @@ export function useClientConnection(options: UseClientConnectionOptions) {
         console.log(`[Client] Starting connection attempt to: ${serverUrl}`);
 
         validateEncoding();
+        if (reconnectTimeoutRef.current !== null) {
+          clearTimeout(reconnectTimeoutRef.current);
+          reconnectTimeoutRef.current = null;
+        }
         setStatus("Connecting...");
         if (showErrors) {
           hasBeenConnectedRef.current = false;

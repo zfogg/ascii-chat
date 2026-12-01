@@ -22,6 +22,8 @@ typedef struct {
   uint32_t attempt;
   uint32_t attempts;
   uint32_t retry_seconds;
+  bool can_cancel;
+  bool can_retry;
   bool connected_before;
   bool use_colors;
 } ui_reconnect_snapshot_t;
@@ -59,14 +61,17 @@ static void put_status(frame_buffer_t *out, int row, int left, int label_width, 
   frame_buffer_printf(out, "\033[%d;%dH%-*s %s", row, left + 1, label_width, label, colored);
 }
 
-static void put_shortcuts(frame_buffer_t *out, int row, int cols, bool colors) {
-  const char *text = "q  cancel    r  retry now";
-  int left = (cols - (int)strlen(text)) / 2;
+static void put_shortcuts(frame_buffer_t *out, int row, int cols, bool colors, const ui_reconnect_view_t *view) {
+  const char *cancel = view->can_cancel ? "  cancel" : "";
+  const char *retry = view->can_retry ? "  retry now" : "";
+  const char *gap = view->can_cancel && view->can_retry ? "    " : "";
+  int width = (int)(strlen(cancel) + strlen(retry) + strlen(gap)) + view->can_cancel + view->can_retry;
+  int left = (cols - width) / 2;
   if (left < 0)
     left = 0;
-  const char *q = colors ? colored_string(LOG_COLOR_DEBUG, "q") : "q";
-  const char *r = colors ? colored_string(LOG_COLOR_DEBUG, "r") : "r";
-  frame_buffer_printf(out, "\033[%d;%dH%s  cancel    %s  retry now", row, left + 1, q, r);
+  const char *q = !view->can_cancel ? "" : colors ? colored_string(LOG_COLOR_DEBUG, "q") : "q";
+  const char *r = !view->can_retry ? "" : colors ? colored_string(LOG_COLOR_DEBUG, "r") : "r";
+  frame_buffer_printf(out, "\033[%d;%dH%s%s%s%s%s", row, left + 1, q, cancel, gap, r, retry);
 }
 
 static void put_connection_timeline(frame_buffer_t *out, int row, int left, int width, bool unicode, bool colors) {
@@ -168,8 +173,8 @@ asciichat_error_t ui_reconnect_render(frame_buffer_t *out, terminal_size_t size,
   const char *divider = colors ? colored_string(LOG_COLOR_DEBUG, unicode ? "─" : "-") : (unicode ? "─" : "-");
   for (int i = 0; i < width - 4; ++i)
     frame_buffer_append(out, divider, strlen(divider));
-  if (view->retry_seconds > 0)
-    put_shortcuts(out, top + height - 2, size.cols, colors);
+  if (view->can_cancel || view->can_retry)
+    put_shortcuts(out, top + height - 2, size.cols, colors, view);
   return ASCIICHAT_OK;
 }
 
@@ -192,6 +197,8 @@ static void ui_reconnect_controller_render(terminal_size_t size, const void *dat
                               .attempt = snapshot->attempt,
                               .attempts = snapshot->attempts,
                               .retry_seconds = snapshot->retry_seconds,
+                              .can_cancel = snapshot->can_cancel,
+                              .can_retry = snapshot->can_retry,
                               .connected_before = snapshot->connected_before,
                               .use_colors = snapshot->use_colors};
   frame_buffer_t *output = frame_buffer_create(size.rows, size.cols);
@@ -228,6 +235,8 @@ asciichat_error_t ui_reconnect_controller_set(bool visible, const ui_reconnect_v
   snapshot.attempt = view->attempt;
   snapshot.attempts = view->attempts;
   snapshot.retry_seconds = view->retry_seconds;
+  snapshot.can_cancel = view->can_cancel;
+  snapshot.can_retry = view->can_retry;
   snapshot.connected_before = view->connected_before;
   snapshot.use_colors = view->use_colors;
   return ui_controller_submit(UI_SCREEN_RECONNECT, STDERR_FILENO, ui_reconnect_minimum(), ui_reconnect_controller_render, &snapshot, sizeof(snapshot));

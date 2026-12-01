@@ -545,6 +545,8 @@ export function ClientPage({
       0,
       0,
       false,
+      true,
+      failed,
     ];
   }, [
     applicationEncryption,

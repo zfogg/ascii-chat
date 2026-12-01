@@ -72,6 +72,8 @@ static void client_like_publish_reconnect(int attempt, int max_attempts, unsigne
                               .attempt = (uint32_t)attempt,
                               .attempts = max_attempts > 0 ? (uint32_t)max_attempts : 0,
                               .retry_seconds = retry_seconds,
+                              .can_cancel = retry_seconds > 0,
+                              .can_retry = retry_seconds > 0,
                               .connected_before = connected_before,
                               .use_colors = true};
   asciichat_error_t result = ui_reconnect_controller_set(true, &view);

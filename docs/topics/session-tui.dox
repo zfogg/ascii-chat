@@ -27,7 +27,8 @@
  * prompts take precedence over the reconnect view during a handshake.
  * The browser canvas feeds reconnect state to its own
  * `SessionUiBinding.reconnecting()`, which keeps drawing and input in the
- * same C session as the splash and media.
+ * same C session as the splash and media. Hosts declare whether cancel and
+ * immediate retry are available independently of the countdown.
  *
  * `session_splash.c` renders the existing rainbow logo and connection header into
  * a frame buffer. `session_help.c` renders the keyboard/settings screen without a

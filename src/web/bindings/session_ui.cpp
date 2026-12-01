@@ -69,7 +69,7 @@ public:
     ui_session_loading(session_, loading, message.c_str());
   }
   void reconnecting(bool visible, const std::string &target, const std::string &transport, const std::string &encryption, const std::string &handshake, const std::string &protocol,
-                    const std::string &last_error, int attempt, int attempts, int retry_seconds, bool connected_before) {
+                    const std::string &last_error, int attempt, int attempts, int retry_seconds, bool connected_before, bool can_cancel, bool can_retry) {
     if (!session_)
       return;
     ui_reconnect_view_t view = {.target = target.c_str(),
@@ -81,6 +81,8 @@ public:
                                 .attempt = static_cast<uint32_t>(std::max(0, attempt)),
                                 .attempts = static_cast<uint32_t>(std::max(0, attempts)),
                                 .retry_seconds = static_cast<uint32_t>(std::max(0, retry_seconds)),
+                                .can_cancel = can_cancel,
+                                .can_retry = can_retry,
                                 .connected_before = connected_before,
                                 .use_colors = true};
     ui_session_reconnecting(session_, visible, &view);

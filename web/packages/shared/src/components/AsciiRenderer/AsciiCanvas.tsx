@@ -157,9 +157,14 @@ const AsciiCanvas = forwardRef<AsciiRendererHandle, AsciiRendererProps>(
               : undefined
           }
         />
-        {/* Disconnected overlay - only show if error or explicitly disconnected */}
-        {connectionState === 4 && !(uiReconnect && reconnectAvailable) && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded pointer-events-none">
+        {connectionState === 4 && (
+          <div
+            className={
+              uiReconnect && reconnectAvailable
+                ? "sr-only"
+                : "absolute inset-0 flex items-center justify-center bg-black/40 rounded pointer-events-none"
+            }
+          >
             <div
               role="alert"
               className="max-w-full p-6 text-center text-3xl font-bold text-red-500 drop-shadow-lg break-words"

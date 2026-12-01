@@ -161,7 +161,8 @@ ui_session_action_t ui_session_input(ui_session_t *s, keyboard_key_t key) {
     s->dirty = true;
     return UI_ACTION_LOGS;
   }
-  ui_session_action_t action = (s->reconnecting && (key == 'r' || key == 'R')) ? UI_ACTION_RETRY : ui_session_key(key, &s->saved_volume);
+  bool retry = s->active == UI_SCREEN_RECONNECT && s->reconnect.can_retry && (key == 'r' || key == 'R');
+  ui_session_action_t action = retry ? UI_ACTION_RETRY : ui_session_key(key, &s->saved_volume);
   if (action == UI_ACTION_HELP) {
     s->help = !s->help;
     s->show_logs = false;

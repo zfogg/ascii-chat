@@ -261,7 +261,9 @@ it("applies and clears reconnect on the same session that ticks and paints", () 
     "connection closed",
     2,
     0,
-    1,
+    0,
+    true,
+    true,
     true,
   ];
   const { rerender } = renderHook(
