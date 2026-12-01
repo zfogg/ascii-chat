@@ -23,9 +23,9 @@ import { WebTransportFallbackSession } from "../network/WebTransportFallbackSess
 const STATE_NAMES: Record<number, string> = {
   [ConnectionState.DISCONNECTED]: "Disconnected",
   [ConnectionState.CONNECTING]: "Connecting",
-  [ConnectionState.HANDSHAKE]: "Performing handshake",
+  [ConnectionState.HANDSHAKE]: "Secure handshake...",
   [ConnectionState.CONNECTED]: "Connected",
-  [ConnectionState.ERROR]: "Error",
+  [ConnectionState.ERROR]: "Connection lost",
 };
 
 // Simple hash function for frame content
@@ -450,7 +450,7 @@ export function useClientConnection(options: UseClientConnectionOptions) {
       reconnectAttemptRef.current++;
       const delayMs = Math.min(5000, 500 * reconnectAttemptRef.current);
       setStatus(
-        `Connection lost; reconnecting in ${(delayMs / 1000).toFixed(1)}s`,
+        `Connection lost · reconnecting in ${(delayMs / 1000).toFixed(1)}s`,
       );
       reconnectTimeoutRef.current = setTimeout(() => {
         reconnectTimeoutRef.current = null;

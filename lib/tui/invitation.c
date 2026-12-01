@@ -54,6 +54,12 @@ void invitation_render_logo(frame_buffer_t *buf, int cols, int frame, bool color
   }
 }
 
+void invitation_render_rainbow_clouds(frame_buffer_t *buf, int cols, int frame, bool colors, bool unicode) {
+  const char *clouds = unicode ? "☁  ☁  ☁" : "(__)  (__)  (__)";
+  int width = unicode ? 11 : 16;
+  centered_line(buf, clouds, width, cols, frame + 9, colors);
+}
+
 void invitation_render(frame_buffer_t *buf, terminal_size_t size, const char *session, bool joining, int frame, bool colors) {
   if (!buf || size.cols < 2 || size.rows < 2)
     return;

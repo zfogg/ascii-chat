@@ -71,13 +71,13 @@ static void put_connection_timeline(frame_buffer_t *out, int row, int cols, bool
   const char *left_label = "Connected";
   const char *middle_label = "Connection Lost";
   const char *right_label = "Reconnecting...";
-  int total = 2 + (int)strlen(left_label) + 2 + (int)strlen(middle_label) + 2 + (int)strlen(right_label);
+  int total = 2 + utf8_display_width(left_label) + 2 + utf8_display_width(middle_label) + 2 + utf8_display_width(right_label);
   int left = (cols - total) / 2;
   if (left < 0)
     left = 0;
   int first = left + 1;
-  int second = first + (int)strlen(left_label) + 4;
-  int third = second + (int)strlen(middle_label) + 4;
+  int second = first + utf8_display_width(left_label) + 4;
+  int third = second + utf8_display_width(middle_label) + 4;
   frame_buffer_printf(out, "\033[%d;%dH%s", row, first, colors ? colored_string(LOG_COLOR_INFO, node) : node);
   for (int i = first + 1; i < second; ++i)
     frame_buffer_printf(out, "%s", colors ? colored_string(LOG_COLOR_INFO, rule) : rule);
@@ -85,9 +85,9 @@ static void put_connection_timeline(frame_buffer_t *out, int row, int cols, bool
   for (int i = second + 1; i < third; ++i)
     frame_buffer_printf(out, "%s", colors ? colored_string(LOG_COLOR_FATAL, rule) : rule);
   frame_buffer_printf(out, "%s", colors ? colored_string(LOG_COLOR_FATAL, node) : node);
-  frame_buffer_printf(out, "\033[%d;%dH%s", row + 1, first - (int)strlen(left_label) / 2 + 1, colors ? colored_string(LOG_COLOR_INFO, left_label) : left_label);
-  frame_buffer_printf(out, "\033[%d;%dH%s", row + 1, second - (int)strlen(middle_label) / 2 + 1, colors ? colored_string(LOG_COLOR_WARN, middle_label) : middle_label);
-  frame_buffer_printf(out, "\033[%d;%dH%s", row + 1, third - (int)strlen(right_label) / 2 + 1, colors ? colored_string(LOG_COLOR_FATAL, right_label) : right_label);
+  frame_buffer_printf(out, "\033[%d;%dH%s", row + 1, first - utf8_display_width(left_label) / 2 + 1, colors ? colored_string(LOG_COLOR_INFO, left_label) : left_label);
+  frame_buffer_printf(out, "\033[%d;%dH%s", row + 1, second - utf8_display_width(middle_label) / 2 + 1, colors ? colored_string(LOG_COLOR_WARN, middle_label) : middle_label);
+  frame_buffer_printf(out, "\033[%d;%dH%s", row + 1, third - utf8_display_width(right_label) / 2 + 1, colors ? colored_string(LOG_COLOR_FATAL, right_label) : right_label);
 }
 
 asciichat_error_t ui_reconnect_render(frame_buffer_t *out, terminal_size_t size, const ui_reconnect_view_t *view, uint64_t animation_frame) {
@@ -109,6 +109,7 @@ asciichat_error_t ui_reconnect_render(frame_buffer_t *out, terminal_size_t size,
     top = 1;
 
   frame_buffer_append(out, "\033[?25l", 6);
+  invitation_render_rainbow_clouds(out, size.cols - 1, (int)animation_frame, colors, unicode);
   invitation_render_logo(out, size.cols - 1, (int)animation_frame, colors, false);
   ui_popup_frame(out, top, left, width, height, LOG_COLOR_RESET);
 
@@ -150,8 +151,9 @@ asciichat_error_t ui_reconnect_render(frame_buffer_t *out, terminal_size_t size,
   put_centered(out, top + 16, size.cols, error);
 
   frame_buffer_printf(out, "\033[%d;%dH", top + height - 3, left + 3);
+  const char *divider = colors ? colored_string(LOG_COLOR_DEBUG, unicode ? "─" : "-") : (unicode ? "─" : "-");
   for (int i = 0; i < width - 4; ++i)
-    frame_buffer_append(out, unicode ? "─" : "-", unicode ? strlen("─") : 1);
+    frame_buffer_append(out, divider, strlen(divider));
   put_shortcuts(out, top + height - 2, size.cols, colors);
   return ASCIICHAT_OK;
 }
@@ -161,8 +163,10 @@ terminal_size_t ui_reconnect_minimum(void) {
 }
 
 static void ui_reconnect_controller_render(terminal_size_t size, const void *data) {
-  if (!data)
+  if (!data) {
+    SET_ERRNO(ERROR_INVALID_PARAM, "Reconnect controller render requires a snapshot");
     return;
+  }
   const ui_reconnect_snapshot_t *snapshot = data;
   ui_reconnect_view_t view = {.target = snapshot->target,
                               .transport = snapshot->transport,
@@ -176,8 +180,10 @@ static void ui_reconnect_controller_render(terminal_size_t size, const void *dat
                               .connected_before = snapshot->connected_before,
                               .use_colors = snapshot->use_colors};
   frame_buffer_t *output = frame_buffer_create(size.rows, size.cols);
-  if (!output)
+  if (!output) {
+    SET_ERRNO(ERROR_MEMORY, "Cannot allocate reconnect frame buffer");
     return;
+  }
   (void)ui_reconnect_render(output, size, &view, time_get_ns() / (NS_PER_SEC_INT / 60));
   (void)ui_controller_present(UI_SCREEN_RECONNECT, ui_controller_active_fd(), ui_reconnect_minimum(), frame_buffer_get_content(output), frame_buffer_get_length(output));
   frame_buffer_destroy(output);
