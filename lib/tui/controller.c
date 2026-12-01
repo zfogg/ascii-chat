@@ -984,10 +984,10 @@ static void title_update(int screen, const void *snapshot, bool covered) {
 }
 
 static const char *usage_screen_name(int screen) {
-  static const char *names[UI_SCREEN_COUNT] = {[UI_SCREEN_STATUS] = "status", [UI_SCREEN_MEDIA] = "media", [UI_SCREEN_SPLASH] = "splash", [UI_SCREEN_RENDER_PROGRESS] = "render_progress",
-                                               [UI_SCREEN_LOGS] = "logs",     [UI_SCREEN_ERRNO] = "errno", [UI_SCREEN_HELP] = "help",     [UI_SCREEN_STATS] = "stats",
-                                               [UI_SCREEN_SYNC] = "sync",     [UI_SCREEN_MDNS] = "mdns",   [UI_SCREEN_UPDATE] = "update", [UI_SCREEN_NOTICE] = "notice",
-                                               [UI_SCREEN_PROMPT] = "prompt", [UI_SCREEN_ERROR] = "error"};
+  static const char *names[UI_SCREEN_COUNT] = {
+      [UI_SCREEN_STATUS] = "status", [UI_SCREEN_MEDIA] = "media",   [UI_SCREEN_SPLASH] = "splash", [UI_SCREEN_RECONNECT] = "reconnect", [UI_SCREEN_RENDER_PROGRESS] = "render_progress",
+      [UI_SCREEN_LOGS] = "logs",     [UI_SCREEN_ERRNO] = "errno",   [UI_SCREEN_HELP] = "help",     [UI_SCREEN_STATS] = "stats",         [UI_SCREEN_SYNC] = "sync",
+      [UI_SCREEN_MDNS] = "mdns",     [UI_SCREEN_UPDATE] = "update", [UI_SCREEN_NOTICE] = "notice", [UI_SCREEN_PROMPT] = "prompt",       [UI_SCREEN_ERROR] = "error"};
   if (screen == UI_SCREEN_PROMPT) {
     mutex_lock(&g_mutex);
     const char *name = ui_prompt_usage_name(g_screens[UI_SCREEN_PROMPT].snapshot);
