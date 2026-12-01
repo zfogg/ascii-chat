@@ -73,13 +73,17 @@ static void put_connection_timeline(frame_buffer_t *out, int row, int cols, bool
   const char *left_label = "Connected";
   const char *middle_label = "Connection Lost";
   const char *right_label = "Reconnecting...";
-  int total = 2 + utf8_display_width(left_label) + 2 + utf8_display_width(middle_label) + 2 + utf8_display_width(right_label);
-  int left = (cols - total) / 2;
-  if (left < 0)
-    left = 0;
-  int first = left + 1;
-  int second = first + utf8_display_width(left_label) + 4;
-  int third = second + utf8_display_width(middle_label) + 4;
+  int first = cols / 2 - 28;
+  int third = cols / 2 + 28;
+  int second = (first + third) / 2;
+  if (first < 2)
+    first = 2;
+  if (third >= cols)
+    third = cols - 1;
+  if (second <= first)
+    second = first + 1;
+  if (second >= third)
+    second = third - 1;
   frame_buffer_printf(out, "\033[%d;%dH%s", row, first, colors ? colored_string(LOG_COLOR_INFO, node) : node);
   for (int i = first + 1; i < second; ++i)
     frame_buffer_printf(out, "%s", colors ? colored_string(LOG_COLOR_INFO, rule) : rule);
@@ -110,7 +114,7 @@ asciichat_error_t ui_reconnect_render(frame_buffer_t *out, terminal_size_t size,
   if (top < 1)
     top = 1;
 
-  frame_buffer_append(out, "\033[?25l", 6);
+  frame_buffer_append(out, "\033[?25l\033[2J\033[H", 14);
   invitation_render_rainbow_clouds(out, size.cols - 1, (int)animation_frame, colors, unicode);
   invitation_render_logo(out, size.cols - 1, (int)animation_frame, colors, false);
   ui_popup_frame_with_encoding(out, top, left, width, height, LOG_COLOR_RESET, unicode);
