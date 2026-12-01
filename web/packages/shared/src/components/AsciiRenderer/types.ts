@@ -1,5 +1,14 @@
 import type { ClientLikeKind } from "../../wasm/assetUrl";
 import type { MirrorModule } from "../../wasm/mirror";
+import type { SessionUiBinding } from "../../wasm/generated/mirror-bindings";
+
+export type SessionReconnectView =
+  Parameters<SessionUiBinding["reconnecting"]> extends [
+    boolean,
+    ...infer Details,
+  ]
+    ? Details
+    : never;
 
 export interface SessionUiEvent {
   action: number;
@@ -34,6 +43,8 @@ export interface AsciiRendererProps {
   splashEnabled?: boolean;
   uiLoading?: boolean;
   uiMessage?: string;
+  /** Connection details for the canvas session's reconnect view. */
+  uiReconnect?: SessionReconnectView | undefined;
   onUiAction?: (event: SessionUiEvent) => void;
   onDimensionsChange?: (dims: { cols: number; rows: number }) => void;
   onFpsChange?: (fps: number) => void;

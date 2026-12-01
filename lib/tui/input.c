@@ -495,7 +495,8 @@ keyboard_key_t ui_input_read_key(ui_screen_t screen) {
   bool primary = screen == UI_SCREEN_MEDIA || screen == UI_SCREEN_SPLASH || screen == UI_SCREEN_STATUS || screen == UI_SCREEN_MDNS;
   bool server = GET_OPTION(detected_mode) == MODE_SERVER || GET_OPTION(detected_mode) == MODE_DISCOVERY_SERVICE || GET_OPTION(detected_mode) == MODE_MCP_SERVER;
   bool server_owner = screen == UI_SCREEN_STATS && server && !ui_controller_screen_live(UI_SCREEN_STATUS);
-  bool active = state.screen < 0 || state.screen == (int)screen || ((primary || server_owner) && state.screen <= UI_SCREEN_SYNC && state.screen != UI_SCREEN_STATS);
+  bool active =
+      state.screen < 0 || state.screen == (int)screen || ((primary || server_owner) && state.screen <= UI_SCREEN_SYNC && state.screen != UI_SCREEN_STATS && state.screen != UI_SCREEN_RECONNECT);
   keyboard_key_t key = KEY_NONE;
   if (active) {
     if (g_sync_key_count) {

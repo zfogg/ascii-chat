@@ -114,7 +114,8 @@ asciichat_error_t ui_reconnect_render(frame_buffer_t *out, terminal_size_t size,
   if (top < 1)
     top = 1;
 
-  frame_buffer_append(out, "\033[?25l\033[2J\033[H", 14);
+  static const char clear[] = "\033[?25l\033[2J\033[H";
+  frame_buffer_append(out, clear, sizeof(clear) - 1);
   invitation_render_rainbow_clouds(out, size.cols - 1, (int)animation_frame, colors, unicode);
   invitation_render_logo(out, size.cols - 1, (int)animation_frame, colors, false);
   ui_popup_frame_with_encoding(out, top, left, width, height, LOG_COLOR_RESET, unicode);
@@ -131,14 +132,16 @@ asciichat_error_t ui_reconnect_render(frame_buffer_t *out, terminal_size_t size,
   static const char *const utf8_spinner[] = {"⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"};
   static const char ascii_spinner[] = "|/-\\";
   const char *spinner = unicode ? utf8_spinner[animation_frame % 10] : (char[]){ascii_spinner[animation_frame % 4], '\0'};
+  char attempt[48] = "";
+  if (view->attempts > 0)
+    snprintf(attempt, sizeof(attempt), "Attempt %u of %u   ", view->attempt, view->attempts);
+  else if (view->attempt > 0)
+    snprintf(attempt, sizeof(attempt), "Attempt %u   ", view->attempt);
   char retry[128];
-  char attempt_text[32], retry_seconds_text[32];
-  snprintf(attempt_text, sizeof(attempt_text), "%u", view->attempt);
-  snprintf(retry_seconds_text, sizeof(retry_seconds_text), "%u", view->retry_seconds);
-  if (view->attempts == 0)
-    snprintf(retry, sizeof(retry), "%s  Attempt %s   Retrying in %s", spinner, attempt_text, retry_seconds_text);
+  if (view->retry_seconds > 0)
+    snprintf(retry, sizeof(retry), "%s  %sRetrying in %us", spinner, attempt, view->retry_seconds);
   else
-    snprintf(retry, sizeof(retry), "%s  Attempt %s of %u   Retrying in %s", spinner, attempt_text, view->attempts, retry_seconds_text);
+    snprintf(retry, sizeof(retry), "%s  %sReconnecting...", spinner, attempt);
   put_centered_colored(out, top + 6, size.cols, retry, LOG_COLOR_WARN, colors);
 
   put_connection_timeline(out, top + 8, size.cols, unicode, colors);
@@ -160,7 +163,8 @@ asciichat_error_t ui_reconnect_render(frame_buffer_t *out, terminal_size_t size,
   const char *divider = colors ? colored_string(LOG_COLOR_DEBUG, unicode ? "─" : "-") : (unicode ? "─" : "-");
   for (int i = 0; i < width - 4; ++i)
     frame_buffer_append(out, divider, strlen(divider));
-  put_shortcuts(out, top + height - 2, size.cols, colors);
+  if (view->retry_seconds > 0)
+    put_shortcuts(out, top + height - 2, size.cols, colors);
   return ASCIICHAT_OK;
 }
 

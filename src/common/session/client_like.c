@@ -13,7 +13,9 @@
  */
 
 #include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/input.h>
 #include <ascii-chat/tui/reconnect.h>
+#include <ascii-chat/common/shutdown.h>
 #include "session/client_like.h"
 #include "session/capture.h"
 #include "session/display.h"
@@ -710,6 +712,8 @@ static asciichat_error_t client_like_run_session_attempts(const session_client_l
   log_debug("[CLIENT_LIKE_LOOP] Starting connection loop, max_attempts=%d", max_attempts);
 
   while (true) {
+    if (APP_CALLBACK_BOOL(should_exit))
+      break;
     attempt++;
     if (config->kind == SESSION_CLIENT_LIKE_KIND_CLIENT)
       ui_controller_title_activity(attempt > 1 ? UI_TITLE_RECONNECTING : UI_TITLE_CONNECTING);
@@ -775,11 +779,6 @@ static asciichat_error_t client_like_run_session_attempts(const session_client_l
     // Reset first_frame flag so splash cleanup runs on next successful connection
     session_display_reset_first_frame(state->display);
 
-    // splash_intro_start() handles all the logic:
-    // - If splash should display: shows splash and disables console logging
-    // - If splash shouldn't display: restores stderr and returns without changing logging state
-    client_like_publish_reconnect(attempt + 1, max_attempts, (config->reconnect_delay_ms + 999) / 1000, result, false);
-
     // Log reconnection message
     if (max_attempts == -1) {
       log_warn("Connection failed, retrying...");
@@ -801,16 +800,33 @@ static asciichat_error_t client_like_run_session_attempts(const session_client_l
       ASCII_OTEL_ATTR_INT("reconnect.delay_ms", retry_delay_ms);
       unsigned int remaining_ms = retry_delay_ms;
       const unsigned int check_interval_ms = 100; // Check exit flag every 100ms
+      unsigned int displayed_seconds = 0;
 
       while (remaining_ms > 0 && !APP_CALLBACK_BOOL(should_exit)) {
+        if (config->kind == SESSION_CLIENT_LIKE_KIND_CLIENT) {
+          unsigned int seconds = remaining_ms / 1000 + (remaining_ms % 1000 != 0);
+          if (seconds != displayed_seconds) {
+            client_like_publish_reconnect(attempt + 1, max_attempts, seconds, result, false);
+            displayed_seconds = seconds;
+          }
+          if (ui_controller_screen_live(UI_SCREEN_RECONNECT)) {
+            keyboard_key_t key = ui_input_read_key(UI_SCREEN_RECONNECT);
+            if (key == 'q') {
+              shutdown_request();
+              return ERROR_SIGNAL_INTERRUPT;
+            }
+            if (key == 'r')
+              break;
+          }
+        }
         unsigned int sleep_ms = (remaining_ms < check_interval_ms) ? remaining_ms : check_interval_ms;
         APP_CALLBACK_VOID(platform_pump_events);
         APP_CALLBACK_VOID_UINT(platform_sleep_ms, sleep_ms);
         remaining_ms -= sleep_ms;
-        if (config->kind == SESSION_CLIENT_LIKE_KIND_CLIENT)
-          client_like_publish_reconnect(attempt + 1, max_attempts, (remaining_ms + 999) / 1000, result, false);
       }
     }
+    if (config->kind == SESSION_CLIENT_LIKE_KIND_CLIENT && !APP_CALLBACK_BOOL(should_exit))
+      client_like_publish_reconnect(attempt + 1, max_attempts, 0, result, false);
 
     // Continue loop to retry
   }

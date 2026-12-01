@@ -270,8 +270,6 @@ static void append_volume(frame_buffer_t *buffer, terminal_size_t size) {
 int ui_controller_current_screen(void) {
   int background = atomic_load(&g_background_screen);
   int interactive = atomic_load(&g_interactive_screen);
-  if (g_screens[UI_SCREEN_RECONNECT].render)
-    return UI_SCREEN_RECONNECT;
   if (interactive == UI_SCREEN_HELP && (atomic_load(&g_screen_mask) & (1u << UI_SCREEN_HELP)) &&
       (background != UI_SCREEN_UPDATE || keyboard_help_parent_screen() == UI_SCREEN_UPDATE || keyboard_help_parent_screen() == UI_SCREEN_ERROR))
     return UI_SCREEN_HELP;
@@ -322,8 +320,6 @@ static int selected_screen_excluding_locked(int excluded) {
       return UI_SCREEN_UPDATE;
     return UI_SCREEN_HELP;
   }
-  if (excluded != UI_SCREEN_RECONNECT && g_screens[UI_SCREEN_RECONNECT].render)
-    return UI_SCREEN_RECONNECT;
   int selected = ui_session_select_screen(visible);
   // Sync presents from its independent mailbox. Never fall through to media
   // if it was selected after the presentation loop checked that mailbox.
@@ -345,7 +341,7 @@ static void publish_screen_locked(void) {
     }
   }
   atomic_store(&g_screen_mask, live);
-  int selected = g_screens[UI_SCREEN_RECONNECT].render ? UI_SCREEN_RECONNECT : ui_session_select_screen(background);
+  int selected = ui_session_select_screen(background);
   if (atomic_load(&g_background_screen) != selected)
     atomic_store(&g_background_screen, selected);
   cond_signal(&g_render_requested);

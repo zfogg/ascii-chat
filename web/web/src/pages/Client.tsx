@@ -77,6 +77,7 @@ import {
   ModeHeader,
 } from "../components";
 import type { AsciiRendererHandle, BinarySettingsConfig } from "../components";
+import type { SessionReconnectView } from "@ascii-chat/shared/components";
 import { HelpLabel } from "../components/HelpLabel";
 import { Tooltip } from "../components/Tooltip";
 import { LOCKED_SETTINGS_HELP } from "../components/lockedSettings";
@@ -301,8 +302,11 @@ export function ClientPage({
     ensureAudio,
     closeAudio,
   } = mediaAudio;
+  const [recoveringConnection, setRecoveringConnection] = useState(false);
   const onConnectionStateChange = useCallback(
     (state: ConnectionState) => {
+      if (state === ConnectionState.ERROR) setRecoveringConnection(true);
+      if (state === ConnectionState.CONNECTED) setRecoveringConnection(false);
       if (state !== ConnectionState.CONNECTED) {
         audioStreamStartedRef.current = false;
         audioRef.current?.stopCapture();
@@ -405,45 +409,6 @@ export function ClientPage({
     return options;
   }, [cryptoSettings, connectionCryptoTarget]);
   const applicationEncryption = cryptoSettings.customEncryption ?? undefined;
-  const reconnectUiRef = useRef<
-    InstanceType<MirrorModule["SessionUiBinding"]> | null
-  >(null);
-  const publishReconnectUi = useCallback(
-    (state: ConnectionState) => {
-      const ui = getMirrorModule();
-      if (!ui) return;
-      reconnectUiRef.current ??= new ui.SessionUiBinding(false);
-      const normalizedUrl = serverUrl.toLowerCase();
-      const transport = normalizedUrl.startsWith("wss://")
-        ? "WSS / TLS"
-        : normalizedUrl.startsWith("ws://")
-          ? "WebSocket"
-          : discoveryMode
-            ? "WebRTC / DTLS"
-            : "WebTransport / TLS";
-      const encryption =
-        applicationEncryption === false
-          ? "DISABLED"
-          : applicationEncryption === true
-            ? "CUSTOM"
-            : "TRANSPORT ONLY";
-      const visible = state !== ConnectionState.CONNECTED;
-      reconnectUiRef.current.reconnecting(
-        visible,
-        serverUrl,
-        visible ? `LOST / ${transport}` : transport,
-        encryption,
-        state === ConnectionState.HANDSHAKE ? "ACTIVE" : "WAITING",
-        state === ConnectionState.CONNECTED ? "READY" : "WAITING",
-        state === ConnectionState.ERROR ? "connection lost" : "connecting",
-        0,
-        0,
-        0,
-        false,
-      );
-    },
-    [applicationEncryption, discoveryMode, serverUrl],
-  );
   const [showSettings, setShowSettings] = useUrlState("settings", false);
   const [requestedFit, setContentFit] = useUrlState("fit", "contain");
   const contentFit = requestedFit === "cover" ? "cover" : "contain";
@@ -548,13 +513,48 @@ export function ClientPage({
     },
   });
 
-  useEffect(() => {
-    publishReconnectUi(connectionState);
-    return () => {
-      reconnectUiRef.current?.close();
-      reconnectUiRef.current = null;
-    };
-  }, [connectionState, publishReconnectUi]);
+  const uiReconnect = useMemo<SessionReconnectView | undefined>(() => {
+    const failed = connectionState === ConnectionState.ERROR;
+    const retrying =
+      recoveringConnection &&
+      (connectionState === ConnectionState.CONNECTING ||
+        connectionState === ConnectionState.HANDSHAKE);
+    if (!failed && !retrying) return undefined;
+    const normalizedUrl = serverUrl.toLowerCase();
+    const transport = discoveryMode
+      ? "WebRTC / DTLS"
+      : normalizedUrl.startsWith("wss://")
+        ? "WSS / TLS"
+        : normalizedUrl.startsWith("ws://")
+          ? "WebSocket"
+          : "WebTransport / TLS";
+    const encryption =
+      applicationEncryption === false
+        ? "DISABLED"
+        : applicationEncryption === true
+          ? "CUSTOM"
+          : "TRANSPORT ONLY";
+    return [
+      serverUrl,
+      failed ? `LOST / ${transport}` : transport,
+      encryption,
+      connectionState === ConnectionState.HANDSHAKE ? "ACTIVE" : "WAITING",
+      "WAITING",
+      failed ? error || status : "",
+      0,
+      0,
+      0,
+      false,
+    ];
+  }, [
+    applicationEncryption,
+    connectionState,
+    discoveryMode,
+    error,
+    recoveringConnection,
+    serverUrl,
+    status,
+  ]);
 
   useEffect(() => {
     const handleMediaDeviceChange = (event: Event) => {
@@ -852,6 +852,7 @@ export function ClientPage({
     (event?: { preventDefault(): void }) => {
       // React can reuse this button as Connect before the click's default action.
       event?.preventDefault();
+      setRecoveringConnection(false);
       setCreatingSession(false);
       setConnectionRequested(false);
       setCreatedSession("");
@@ -1752,6 +1753,7 @@ export function ClientPage({
               workerRendering
               contentFit={contentFit}
               uiMessage={status}
+              uiReconnect={uiReconnect}
               connectionError={
                 connectionState === ConnectionState.ERROR
                   ? (
@@ -1771,14 +1773,22 @@ export function ClientPage({
                 audioRef.current?.setVolume(
                   event.module.SessionUiBinding.volume(),
                 );
-                if (event.action === 3) disconnectMedia();
+                if (event.action === 3 || (uiReconnect && event.action === 11))
+                  disconnectMedia();
+                if (
+                  event.action === 13 &&
+                  connectionState === ConnectionState.ERROR
+                )
+                  void connectToServer().catch(() => {});
               }}
               zalgo={settings.zalgo ?? 0}
               columns={settings.width}
               rows={settings.height}
               onDimensionsChange={handleDimensionsChange}
               onFpsChange={setFps}
-              error={discoveryMode ? rendererError : error || rendererError}
+              error={
+                rendererError || (!discoveryMode && !uiReconnect ? error : "")
+              }
               showFps
               connectionState={connectionState}
               wasmModuleReady={rendererReady}
