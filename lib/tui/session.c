@@ -270,7 +270,9 @@ static void draw_splash(frame_buffer_t *output, terminal_size_t size, const anim
 
 static void draw_reconnect(frame_buffer_t *output, terminal_size_t size, const animation_sample_t *animation, void *context) {
   ui_session_t *s = context;
-  (void)ui_reconnect_render(output, size, &s->reconnect, (uint64_t)(animation->seconds * 60.0));
+  asciichat_error_t result = ui_reconnect_render(output, size, &s->reconnect, (uint64_t)(animation->seconds * 60.0));
+  if (result != ASCIICHAT_OK)
+    SET_ERRNO(result, "Cannot render reconnect view");
 }
 
 void ui_session_logs_render(frame_buffer_t *output, terminal_size_t size, ui_session_t *s) {

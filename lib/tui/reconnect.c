@@ -184,8 +184,14 @@ static void ui_reconnect_controller_render(terminal_size_t size, const void *dat
     SET_ERRNO(ERROR_MEMORY, "Cannot allocate reconnect frame buffer");
     return;
   }
-  (void)ui_reconnect_render(output, size, &view, time_get_ns() / (NS_PER_SEC_INT / 60));
-  (void)ui_controller_write(ui_controller_active_fd(), frame_buffer_get_content(output), frame_buffer_get_length(output));
+  asciichat_error_t render_result = ui_reconnect_render(output, size, &view, time_get_ns() / (NS_PER_SEC_INT / 60));
+  if (render_result != ASCIICHAT_OK) {
+    frame_buffer_destroy(output);
+    return;
+  }
+  asciichat_error_t write_result = ui_controller_write(ui_controller_active_fd(), frame_buffer_get_content(output), frame_buffer_get_length(output));
+  if (write_result != ASCIICHAT_OK)
+    SET_ERRNO(write_result, "Cannot present reconnect view");
   frame_buffer_destroy(output);
 }
 

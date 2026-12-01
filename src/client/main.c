@@ -459,7 +459,9 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture, sess
                                        .retry_seconds = 0,
                                        .connected_before = true,
                                        .use_colors = true};
-      (void)ui_reconnect_controller_set(true, &reconnect);
+      asciichat_error_t reconnect_result = ui_reconnect_controller_set(true, &reconnect);
+      if (reconnect_result != ASCIICHAT_OK)
+        log_error("Cannot show reconnect view after connection loss: %s", asciichat_error_string(reconnect_result));
       log_debug("Connection lost, preparing for reconnection attempt");
     }
   }

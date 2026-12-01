@@ -72,7 +72,9 @@ static void client_like_publish_reconnect(int attempt, int max_attempts, unsigne
                               .retry_seconds = retry_seconds,
                               .connected_before = connected_before,
                               .use_colors = true};
-  (void)ui_reconnect_controller_set(true, &view);
+  asciichat_error_t result = ui_reconnect_controller_set(true, &view);
+  if (result != ASCIICHAT_OK)
+    log_error("Cannot show reconnect view: %s", asciichat_error_string(result));
 }
 
 static asciichat_error_t client_like_validate_mirror_webcam_selection(const session_client_like_config_t *config) {

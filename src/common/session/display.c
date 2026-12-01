@@ -1094,7 +1094,9 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx, const char *a
     // Stop splash screen when first frame is ready
     splash_intro_done();
     splash_wait_for_animation();
-    (void)ui_reconnect_controller_set(false, NULL);
+    asciichat_error_t reconnect_result = ui_reconnect_controller_set(false, NULL);
+    if (reconnect_result != ASCIICHAT_OK)
+      log_error("Cannot hide reconnect view after first frame: %s", asciichat_error_string(reconnect_result));
   }
 
   if (binary_stdout) {
