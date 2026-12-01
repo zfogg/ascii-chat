@@ -348,9 +348,9 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture, sess
     return SET_ERRNO(ERROR_INVALID_STATE, "Render should_exit callback not initialized");
   }
 
-  asciichat_error_t connection_result =
-      client_connection_start(connection, g_client_session.discovered_address ? g_client_session.discovered_address : "",
-                              (uint16_t)(g_client_session.discovered_port > 0 ? g_client_session.discovered_port : 27224), g_client_session.password, sizeof(g_client_session.password));
+  const char *connection_address = g_client_session.discovered_address && g_client_session.discovered_address[0] ? g_client_session.discovered_address : GET_OPTION(address);
+  uint16_t connection_port = (uint16_t)(g_client_session.discovered_port > 0 ? g_client_session.discovered_port : GET_OPTION(port));
+  asciichat_error_t connection_result = client_connection_start(connection, connection_address, connection_port, g_client_session.password, sizeof(g_client_session.password));
   if (connection_result != ASCIICHAT_OK) {
     // Password prompt failures request shutdown but must retain their error.
     if (should_exit() && connection_result != ERROR_CRYPTO_AUTH)
