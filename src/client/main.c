@@ -501,7 +501,9 @@ static asciichat_error_t client_run(session_capture_ctx_t *capture, session_disp
     return result;
   }
   asciichat_errno_scope_t attempt_errors = errno_checkpoint();
+  bool previous_notifications = errno_notifications_suppress(true);
   result = client_run_attempt(capture, display, connection);
+  errno_notifications_suppress(previous_notifications);
   asciichat_error_t cleanup = client_connection_destroy(&connection);
   while (cleanup != ASCIICHAT_OK) {
     // Keep borrowed application devices and display alive until all users stop.

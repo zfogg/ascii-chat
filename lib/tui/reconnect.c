@@ -1,5 +1,6 @@
 #include <ascii-chat/tui/reconnect.h>
 #include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/error_popup.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/tui/invitation.h>
 #include <ascii-chat/tui/too_small.h>
@@ -202,6 +203,7 @@ asciichat_error_t ui_reconnect_controller_set(bool visible, const ui_reconnect_v
   }
   if (!view)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Reconnect controller requires a view");
+  ui_error_popup_reset();
   ui_reconnect_snapshot_t snapshot = {0};
   SAFE_STRNCPY(snapshot.target, view->target ? view->target : "server", sizeof(snapshot.target));
   SAFE_STRNCPY(snapshot.transport, view->transport ? view->transport : "LOST", sizeof(snapshot.transport));

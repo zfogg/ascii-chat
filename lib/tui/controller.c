@@ -320,6 +320,8 @@ static int selected_screen_excluding_locked(int excluded) {
       return UI_SCREEN_UPDATE;
     return UI_SCREEN_HELP;
   }
+  if (excluded != UI_SCREEN_RECONNECT && g_screens[UI_SCREEN_RECONNECT].render)
+    return UI_SCREEN_RECONNECT;
   int selected = ui_session_select_screen(visible);
   // Sync presents from its independent mailbox. Never fall through to media
   // if it was selected after the presentation loop checked that mailbox.
@@ -341,7 +343,7 @@ static void publish_screen_locked(void) {
     }
   }
   atomic_store(&g_screen_mask, live);
-  int selected = ui_session_select_screen(background);
+  int selected = g_screens[UI_SCREEN_RECONNECT].render ? UI_SCREEN_RECONNECT : ui_session_select_screen(background);
   if (atomic_load(&g_background_screen) != selected)
     atomic_store(&g_background_screen, selected);
   cond_signal(&g_render_requested);
