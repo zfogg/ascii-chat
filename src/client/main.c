@@ -355,7 +355,6 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture, sess
     // Password prompt failures request shutdown but must retain their error.
     if (should_exit() && connection_result != ERROR_CRYPTO_AUTH)
       return ERROR_NETWORK;
-    LOG_ERRNO_IF_SET("Connection attempt failed");
     return connection_result;
   }
 

@@ -763,8 +763,9 @@ static asciichat_error_t client_like_run_session_attempts(const session_client_l
       break;
     }
 
-    LOG_ERRNO_IF_SET("Connection attempt failed; retrying");
-    errno_scope_end(attempt_scope, ASCIICHAT_ERRNO_HANDLED);
+    log_error("Connection attempt failed; retrying: %s", asciichat_error_string(result));
+    errno_scope_end(attempt_scope, ASCIICHAT_ERRNO_DISMISSED);
+    CLEAR_ERRNO_ALL();
 
     if (config->kind == SESSION_CLIENT_LIKE_KIND_CLIENT)
       ui_controller_title_activity(UI_TITLE_RECONNECTING);
