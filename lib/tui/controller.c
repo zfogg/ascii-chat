@@ -270,6 +270,8 @@ static void append_volume(frame_buffer_t *buffer, terminal_size_t size) {
 int ui_controller_current_screen(void) {
   int background = atomic_load(&g_background_screen);
   int interactive = atomic_load(&g_interactive_screen);
+  if (g_screens[UI_SCREEN_RECONNECT].render)
+    return UI_SCREEN_RECONNECT;
   if (interactive == UI_SCREEN_HELP && (atomic_load(&g_screen_mask) & (1u << UI_SCREEN_HELP)) &&
       (background != UI_SCREEN_UPDATE || keyboard_help_parent_screen() == UI_SCREEN_UPDATE || keyboard_help_parent_screen() == UI_SCREEN_ERROR))
     return UI_SCREEN_HELP;
