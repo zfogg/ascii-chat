@@ -5,6 +5,8 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
+from prepare_junit_upload import valid_junit_reports
+
 class Catch2JUnitTests(unittest.TestCase):
     def test_direct_junit_report(self):
         suite = (
@@ -27,7 +29,7 @@ class Catch2JUnitTests(unittest.TestCase):
                 self.assertTrue(all(c.get("name") for c in cases))
                 self.assertEqual(cases[0].get("status"), "PASSED")
                 self.assertEqual(cases[0].get("assertions"), "1")
-                self.assertEqual(cases[1].find("failure").text, "detail")
+                self.assertEqual(cases[1].findtext("failure"), "detail")
                 self.assertIsNotNone(cases[2].find("skipped"))
 
     def test_malformed_xml_fails(self):
@@ -36,6 +38,17 @@ class Catch2JUnitTests(unittest.TestCase):
             path.write_text("<testsuite>")
             with self.assertRaises(ET.ParseError):
                 ET.parse(path)
+
+    def test_upload_preserves_valid_reports_beside_truncated_benchmark(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            valid = root / "valid.xml"
+            truncated = root / "bench-acip-prepare.xml"
+            valid.write_text("<testsuites><testsuite /></testsuites>", encoding="utf-8")
+            truncated.write_text('<?xml version="1.0"?>\n<testsuites', encoding="utf-8")
+            (root / "coverage.xml").write_text("<coverage />", encoding="utf-8")
+            self.assertEqual(valid_junit_reports(root), [valid])
+            self.assertTrue(truncated.is_file())
 
 
 if __name__ == "__main__":
