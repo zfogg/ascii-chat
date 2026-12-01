@@ -185,7 +185,7 @@ static void ui_reconnect_controller_render(terminal_size_t size, const void *dat
     return;
   }
   (void)ui_reconnect_render(output, size, &view, time_get_ns() / (NS_PER_SEC_INT / 60));
-  (void)ui_controller_present(UI_SCREEN_RECONNECT, ui_controller_active_fd(), ui_reconnect_minimum(), frame_buffer_get_content(output), frame_buffer_get_length(output));
+  (void)ui_controller_write(ui_controller_active_fd(), frame_buffer_get_content(output), frame_buffer_get_length(output));
   frame_buffer_destroy(output);
 }
 
