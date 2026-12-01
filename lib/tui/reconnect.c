@@ -48,7 +48,7 @@ static void put_centered_colored(frame_buffer_t *out, int row, int cols, const c
   if (left < 0)
     left = 0;
   const char *rendered = colors ? colored_string(color, text) : text;
-  frame_buffer_printf(out, "\033[%d;%dH%*s%s", row, left + 1, left, "", rendered);
+  frame_buffer_printf(out, "\033[%d;%dH%s", row, left + 1, rendered);
 }
 
 static void put_status(frame_buffer_t *out, int row, int left, int label_width, const char *label, const char *value, bool colors) {
@@ -118,9 +118,11 @@ asciichat_error_t ui_reconnect_render(frame_buffer_t *out, terminal_size_t size,
   put_centered_colored(out, top + 2, size.cols, "CONNECTION LOST", LOG_COLOR_FATAL, colors);
 
   char target[UI_RECONNECT_TARGET_BUFFER_SIZE];
+  char target_clipped[UI_RECONNECT_TARGET_BUFFER_SIZE];
   const char *target_name = view->target && view->target[0] ? view->target : "server";
   snprintf(target, sizeof(target), "Reconnecting to %s", target_name);
-  put_centered_colored(out, top + 4, size.cols, target, LOG_COLOR_DEBUG, colors);
+  truncate_with_ellipsis(target, target_clipped, sizeof(target_clipped), width - 8);
+  put_centered_colored(out, top + 4, size.cols, target_clipped, LOG_COLOR_DEBUG, colors);
 
   static const char *const utf8_spinner[] = {"⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"};
   static const char ascii_spinner[] = "|/-\\";
@@ -129,7 +131,10 @@ asciichat_error_t ui_reconnect_render(frame_buffer_t *out, terminal_size_t size,
   char attempt_text[32], retry_seconds_text[32];
   snprintf(attempt_text, sizeof(attempt_text), "%u", view->attempt);
   snprintf(retry_seconds_text, sizeof(retry_seconds_text), "%u", view->retry_seconds);
-  snprintf(retry, sizeof(retry), "%s  Attempt %s of %u   Retrying in %s", spinner, attempt_text, view->attempts, retry_seconds_text);
+  if (view->attempts == 0)
+    snprintf(retry, sizeof(retry), "%s  Attempt %s   Retrying in %s", spinner, attempt_text, retry_seconds_text);
+  else
+    snprintf(retry, sizeof(retry), "%s  Attempt %s of %u   Retrying in %s", spinner, attempt_text, view->attempts, retry_seconds_text);
   put_centered_colored(out, top + 6, size.cols, retry, LOG_COLOR_WARN, colors);
 
   put_connection_timeline(out, top + 8, size.cols, unicode, colors);
@@ -141,9 +146,11 @@ asciichat_error_t ui_reconnect_render(frame_buffer_t *out, terminal_size_t size,
   put_status(out, top + 14, status_left, 12, "Protocol", view->protocol, colors);
 
   char error[UI_RECONNECT_DETAIL_BUFFER_SIZE];
+  char error_clipped[UI_RECONNECT_DETAIL_BUFFER_SIZE];
   const char *last_error = view->last_error && view->last_error[0] ? view->last_error : "connection closed";
   snprintf(error, sizeof(error), "Last error: %s", last_error);
-  put_centered_colored(out, top + 16, size.cols, error, LOG_COLOR_FATAL, colors);
+  truncate_with_ellipsis(error, error_clipped, sizeof(error_clipped), width - 8);
+  put_centered_colored(out, top + 16, size.cols, error_clipped, LOG_COLOR_FATAL, colors);
 
   frame_buffer_printf(out, "\033[%d;%dH", top + height - 3, left + 3);
   const char *divider = colors ? colored_string(LOG_COLOR_DEBUG, unicode ? "─" : "-") : (unicode ? "─" : "-");
