@@ -51,9 +51,11 @@ static void put_centered_colored(frame_buffer_t *out, int row, int cols, const c
   frame_buffer_printf(out, "\033[%d;%dH%s", row, left + 1, rendered);
 }
 
-static void put_status(frame_buffer_t *out, int row, int left, int label_width, const char *label, const char *value, bool colors) {
+static void put_status(frame_buffer_t *out, int row, int left, int label_width, int value_width, const char *label, const char *value, bool colors) {
   const char *status = status_or(value);
-  const char *colored = colors ? colored_string(status_color(value), status) : status;
+  char clipped[UI_RECONNECT_DETAIL_BUFFER_SIZE];
+  truncate_with_ellipsis(status, clipped, sizeof(clipped), value_width);
+  const char *colored = colors ? colored_string(status_color(value), clipped) : clipped;
   frame_buffer_printf(out, "\033[%d;%dH%-*s %s", row, left + 1, label_width, label, colored);
 }
 
@@ -67,23 +69,23 @@ static void put_shortcuts(frame_buffer_t *out, int row, int cols, bool colors) {
   frame_buffer_printf(out, "\033[%d;%dH%s  cancel    %s  retry now", row, left + 1, q, r);
 }
 
-static void put_connection_timeline(frame_buffer_t *out, int row, int cols, bool unicode, bool colors) {
+static void put_connection_timeline(frame_buffer_t *out, int row, int left, int width, bool unicode, bool colors) {
   const char *node = unicode ? "●" : "o";
   const char *rule = unicode ? "━" : "=";
   const char *left_label = "Connected";
   const char *middle_label = "Connection Lost";
   const char *right_label = "Reconnecting...";
-  int first = cols / 2 - 28;
-  int third = cols / 2 + 28;
-  int second = (first + third) / 2;
-  if (first < 2)
-    first = 2;
-  if (third >= cols)
-    third = cols - 1;
-  if (second <= first)
-    second = first + 1;
-  if (second >= third)
-    second = third - 1;
+  int left_label_width = utf8_display_width(left_label);
+  int right_label_width = utf8_display_width(right_label);
+  int second = left + width / 2 - 1;
+  int first = second - 28;
+  int third = second + 28;
+  int first_min = left + left_label_width / 2;
+  int third_max = left + width - 2 - (right_label_width - right_label_width / 2);
+  if (first < first_min)
+    first = first_min;
+  if (third > third_max)
+    third = third_max;
   frame_buffer_printf(out, "\033[%d;%dH%s", row, first, colors ? colored_string(LOG_COLOR_INFO, node) : node);
   for (int i = first + 1; i < second; ++i)
     frame_buffer_printf(out, "%s", colors ? colored_string(LOG_COLOR_INFO, rule) : rule);
@@ -91,9 +93,9 @@ static void put_connection_timeline(frame_buffer_t *out, int row, int cols, bool
   for (int i = second + 1; i < third; ++i)
     frame_buffer_printf(out, "%s", colors ? colored_string(LOG_COLOR_FATAL, rule) : rule);
   frame_buffer_printf(out, "%s", colors ? colored_string(LOG_COLOR_FATAL, node) : node);
-  frame_buffer_printf(out, "\033[%d;%dH%s", row + 1, first - utf8_display_width(left_label) / 2 + 1, colors ? colored_string(LOG_COLOR_INFO, left_label) : left_label);
+  frame_buffer_printf(out, "\033[%d;%dH%s", row + 1, first - left_label_width / 2 + 1, colors ? colored_string(LOG_COLOR_INFO, left_label) : left_label);
   frame_buffer_printf(out, "\033[%d;%dH%s", row + 1, second - utf8_display_width(middle_label) / 2 + 1, colors ? colored_string(LOG_COLOR_WARN, middle_label) : middle_label);
-  frame_buffer_printf(out, "\033[%d;%dH%s", row + 1, third - utf8_display_width(right_label) / 2 + 1, colors ? colored_string(LOG_COLOR_FATAL, right_label) : right_label);
+  frame_buffer_printf(out, "\033[%d;%dH%s", row + 1, third - right_label_width / 2 + 1, colors ? colored_string(LOG_COLOR_FATAL, right_label) : right_label);
 }
 
 asciichat_error_t ui_reconnect_render(frame_buffer_t *out, terminal_size_t size, const ui_reconnect_view_t *view, uint64_t animation_frame) {
@@ -111,8 +113,9 @@ asciichat_error_t ui_reconnect_render(frame_buffer_t *out, terminal_size_t size,
   int height = 22;
   int top = (size.rows - height) / 2 + 1;
   int left = (size.cols - width) / 2 + 1;
-  if (top < 1)
-    top = 1;
+  // The cloud row and four logo rows precede the panel.
+  if (top < 6)
+    top = 6;
 
   static const char clear[] = "\033[?25l\033[2J\033[H";
   frame_buffer_append(out, clear, sizeof(clear) - 1);
@@ -144,13 +147,15 @@ asciichat_error_t ui_reconnect_render(frame_buffer_t *out, terminal_size_t size,
     snprintf(retry, sizeof(retry), "%s  %sReconnecting...", spinner, attempt);
   put_centered_colored(out, top + 6, size.cols, retry, LOG_COLOR_WARN, colors);
 
-  put_connection_timeline(out, top + 8, size.cols, unicode, colors);
+  put_connection_timeline(out, top + 8, left, width, unicode, colors);
 
   int status_left = left + 5;
-  put_status(out, top + 11, status_left, 12, "Transport", view->transport, colors);
-  put_status(out, top + 12, status_left, 12, "Encryption", view->encryption, colors);
-  put_status(out, top + 13, status_left, 12, "Handshake", view->handshake, colors);
-  put_status(out, top + 14, status_left, 12, "Protocol", view->protocol, colors);
+  const int status_label_width = 12;
+  int status_value_width = width - status_label_width - 8;
+  put_status(out, top + 11, status_left, status_label_width, status_value_width, "Transport", view->transport, colors);
+  put_status(out, top + 12, status_left, status_label_width, status_value_width, "Encryption", view->encryption, colors);
+  put_status(out, top + 13, status_left, status_label_width, status_value_width, "Handshake", view->handshake, colors);
+  put_status(out, top + 14, status_left, status_label_width, status_value_width, "Protocol", view->protocol, colors);
 
   char error[UI_RECONNECT_DETAIL_BUFFER_SIZE];
   char error_clipped[UI_RECONNECT_DETAIL_BUFFER_SIZE];
