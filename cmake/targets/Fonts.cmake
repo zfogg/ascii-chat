@@ -49,40 +49,17 @@ endif()
 # =============================================================================
 # Default Font Embedding (DejaVu Sans Mono)
 # =============================================================================
-# Downloads and embeds DejaVuSansMono.ttf as a C array for fallback
-# This ensures render-file works even if system fonts are unavailable
+# Embeds the vendored DejaVuSansMono.ttf as a C array for fallback.
+# Configure must remain network-independent; the font and license are checked in.
 
-set(DEFAULT_FONT_TARBALL_URL "https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2")
-set(DEFAULT_FONT_TARBALL "${CMAKE_BINARY_DIR}/fonts/dejavu-fonts-ttf-2.37.tar.bz2")
+set(DEFAULT_FONT_VENDOR "${CMAKE_SOURCE_DIR}/cmake/assets/fonts/DejaVuSansMono.ttf")
 set(DEFAULT_FONT_SRC "${CMAKE_BINARY_DIR}/fonts/DejaVuSansMono.ttf")
 set(DEFAULT_FONT_GEN "${CMAKE_BINARY_DIR}/generated/data/fonts/default.c")
 
-# Download and extract font tarball at configure time
-if(NOT EXISTS "${DEFAULT_FONT_SRC}")
-    if(NOT EXISTS "${DEFAULT_FONT_TARBALL}")
-        file(DOWNLOAD "${DEFAULT_FONT_TARBALL_URL}" "${DEFAULT_FONT_TARBALL}"
-             SHOW_PROGRESS
-             TLS_VERIFY ON
-             STATUS DOWNLOAD_STATUS)
-        list(GET DOWNLOAD_STATUS 0 DOWNLOAD_RESULT)
-        list(GET DOWNLOAD_STATUS 1 DOWNLOAD_ERROR)
-        if(NOT DOWNLOAD_RESULT EQUAL 0)
-            message(FATAL_ERROR "Failed to download DejaVu fonts tarball: ${DOWNLOAD_ERROR}")
-        endif()
-    endif()
-
-    execute_process(
-        COMMAND ${CMAKE_COMMAND} -E tar xjf "${DEFAULT_FONT_TARBALL}" "dejavu-fonts-ttf-2.37/ttf/DejaVuSansMono.ttf"
-        WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/fonts"
-        RESULT_VARIABLE EXTRACT_RESULT
-    )
-    if(NOT EXTRACT_RESULT EQUAL 0)
-        message(FATAL_ERROR "Failed to extract DejaVuSansMono.ttf from tarball")
-    endif()
-
-    # Move extracted file to the right place
-    file(RENAME "${CMAKE_BINARY_DIR}/fonts/dejavu-fonts-ttf-2.37/ttf/DejaVuSansMono.ttf" "${DEFAULT_FONT_SRC}")
+if(NOT EXISTS "${DEFAULT_FONT_VENDOR}")
+    message(FATAL_ERROR "Vendored DejaVuSansMono.ttf is missing: ${DEFAULT_FONT_VENDOR}")
 endif()
+file(COPY_FILE "${DEFAULT_FONT_VENDOR}" "${DEFAULT_FONT_SRC}" ONLY_IF_DIFFERENT)
 
 # Convert to C array at configure time (critical: must exist before WASM configure)
 if(NOT EXISTS "${DEFAULT_FONT_GEN}" OR "${DEFAULT_FONT_SRC}" IS_NEWER_THAN "${DEFAULT_FONT_GEN}")
