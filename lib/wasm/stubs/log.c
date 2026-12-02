@@ -1,5 +1,5 @@
 /**
- * @file platform/wasm/stubs/log.c
+ * @file lib/wasm/stubs/log.c
  * @brief Logging utility stubs for WASM
  * @ingroup platform
  */

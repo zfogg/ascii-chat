@@ -61,7 +61,7 @@
 #include <stdbool.h>
 #include <libplatform/atomic.h>
 #ifdef __EMSCRIPTEN__
-typedef void PaStream;
+#include <ascii-chat/wasm/stubs/portaudio.h>
 #else
 #include <portaudio.h>
 #endif

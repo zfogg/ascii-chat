@@ -1,5 +1,5 @@
 /**
- * @file platform/wasm/stubs/video.c
+ * @file lib/wasm/stubs/video.c
  * @brief Video utility stubs for WASM
  * @ingroup platform
  */

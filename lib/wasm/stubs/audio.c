@@ -1,5 +1,5 @@
 /**
- * @file platform/wasm/stubs/audio.c
+ * @file lib/wasm/stubs/audio.c
  * @brief Audio stubs for WASM (audio not supported in browser environment)
  * @ingroup platform
  */

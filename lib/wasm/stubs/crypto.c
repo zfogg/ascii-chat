@@ -1,5 +1,5 @@
 /**
- * @file stubs/crypto.c
+ * @file lib/wasm/stubs/crypto.c
  * @brief Stub implementations for crypto-related functions in WASM build
  */
 

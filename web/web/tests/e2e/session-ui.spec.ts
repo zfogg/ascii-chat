@@ -234,10 +234,12 @@ test("compiled C runtime retains newest covered frame, bounds input and tears do
 test("compiled WASM reconnect view hands off to the fresh media frame", async ({
   page,
 }) => {
-  await observe(page);
-  const result = await page.evaluate(async (url) => {
-    const { getMirrorModule } = await import(url);
-    const session = new (getMirrorModule().SessionUiBinding)(false);
+  await page.goto("/");
+  const result = await page.evaluate(async () => {
+    const url = "/wasm/mirror.js";
+    const { default: createModule } = await import(url);
+    const module = await createModule({ pthreadPoolSize: 0 });
+    const session = new module.SessionUiBinding(false);
     const details = [
       "ws://localhost",
       "LOST / WebSocket",
@@ -267,7 +269,7 @@ test("compiled WASM reconnect view hands off to the fresh media frame", async ({
     } finally {
       session.delete();
     }
-  }, moduleUrl);
+  });
   expect(result.reconnect).toContain("CONNECTION LOST");
   expect(result.reconnect).toContain("retry now");
   expect(result.reconnect).not.toContain("stale media");

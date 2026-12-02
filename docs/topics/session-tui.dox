@@ -33,6 +33,8 @@
  * successful connection and keeps the reconnect view until fresh media is
  * ready. Native retries preserve the server rejection backoff and show
  * handshake and protocol progress as the connection advances.
+ * Application-owned WASM stubs live in `lib/wasm/stubs/`, with compatibility
+ * headers in `include/ascii-chat/wasm/stubs/`.
  *
  * `session_splash.c` renders the existing rainbow logo and connection header into
  * a frame buffer. `session_help.c` renders the keyboard/settings screen without a

@@ -1,5 +1,5 @@
 /**
- * @file media/ffmpeg_decoder_wasm.c
+ * @file lib/wasm/stubs/ffmpeg_decoder.c
  * @brief WASM bridge to ffmpeg.wasm for video/audio decoding
  *
  * This implementation bridges the native ffmpeg_decoder_t interface to ffmpeg.wasm,

@@ -145,16 +145,21 @@ set(PLATFORM_SRC
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/system.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/terminal.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/actions.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/audio.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/backtrace.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/crypto.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/ffmpeg_decoder.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/log.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/misc.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/network.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/stats.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/util.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/video.c)
+    ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/util.c)
+
+set(ASCIICHAT_WASM_STUBS
+    ${LIB_ROOT}/wasm/stubs/actions.c
+    ${LIB_ROOT}/wasm/stubs/audio.c
+    ${LIB_ROOT}/wasm/stubs/crypto.c
+    ${LIB_ROOT}/wasm/stubs/ffmpeg_decoder.c
+    ${LIB_ROOT}/wasm/stubs/log.c
+    ${LIB_ROOT}/wasm/stubs/manpage.c
+    ${LIB_ROOT}/wasm/stubs/misc.c
+    ${LIB_ROOT}/wasm/stubs/stats.c
+    ${LIB_ROOT}/wasm/stubs/video.c)
 
 # WASM rendering components (libvterm + FreeType)
 # Uses the cross-platform terminal renderer instead of WASM-specific implementation
@@ -429,6 +434,7 @@ add_library(wasm-common OBJECT
     # Debug features are not available in WASM environment
     ${COMMON_WEB_SRC}
     ${PLATFORM_SRC}
+    ${ASCIICHAT_WASM_STUBS}
     ${LIB_SRC_COMMON}
     ${WASM_RENDERER_SRC}
     ${TOML_SRC}
@@ -487,6 +493,7 @@ include(${_cmake_dir}/deps/FaceDetection.cmake)
 add_executable(mirror-web
     ${WEB_SRC_MIRROR}
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/comprehensive.c
+    ${LIB_ROOT}/wasm/stubs/comprehensive.c
     ${CMAKE_CURRENT_SOURCE_DIR}/bindings/session_ui.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/bindings/mirror_session.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/bindings/terminal_renderer.cpp
