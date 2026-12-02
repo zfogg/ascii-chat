@@ -77,6 +77,7 @@ import {
   ModeHeader,
 } from "../components";
 import type { AsciiRendererHandle, BinarySettingsConfig } from "../components";
+import type { SessionReconnectView } from "@ascii-chat/shared/components";
 import { HelpLabel } from "../components/HelpLabel";
 import { Tooltip } from "../components/Tooltip";
 import { LOCKED_SETTINGS_HELP } from "../components/lockedSettings";
@@ -301,8 +302,25 @@ export function ClientPage({
     ensureAudio,
     closeAudio,
   } = mediaAudio;
+  const [recoveringConnection, setRecoveringConnection] = useState(false);
+  const frameQueueRef = useRef<AsciiFrame[]>([]);
+  const latestFrameRef = useRef<AsciiFrame | null>(null);
+  const presentedFrameRef = useRef<AsciiFrame | null>(null);
+  const previousConnectionState = useRef(ConnectionState.DISCONNECTED);
   const onConnectionStateChange = useCallback(
     (state: ConnectionState) => {
+      const previous = previousConnectionState.current;
+      previousConnectionState.current = state;
+      if (
+        state === ConnectionState.ERROR ||
+        (previous === ConnectionState.CONNECTED &&
+          state === ConnectionState.CONNECTING)
+      ) {
+        setRecoveringConnection(true);
+        frameQueueRef.current.length = 0;
+        latestFrameRef.current = null;
+        presentedFrameRef.current = null;
+      }
       if (state !== ConnectionState.CONNECTED) {
         audioStreamStartedRef.current = false;
         audioRef.current?.stopCapture();
@@ -447,14 +465,11 @@ export function ClientPage({
   }, [settings]);
 
   // Render loop for displaying received frames at target FPS (decoupled from network arrival rate)
-  const frameQueueRef = useRef<AsciiFrame[]>([]);
-  const latestFrameRef = useRef<AsciiFrame | null>(null);
 
   const renderLoopStartTimeRef = useRef<number>(0);
 
   const frameHashesRef = useRef<Record<string, number>>({});
   const onFrameAvailableRef = useRef<(() => void) | null>(null);
-  const presentedFrameRef = useRef<AsciiFrame | null>(null);
 
   // Simple hash function for frame content
   const hashFrame = (content: string): string => {
@@ -508,6 +523,56 @@ export function ClientPage({
       // WASM initialized callback
     },
   });
+
+  const uiReconnect = useMemo<SessionReconnectView | undefined>(() => {
+    const failed = connectionState === ConnectionState.ERROR;
+    const retrying =
+      recoveringConnection &&
+      (connectionState === ConnectionState.CONNECTING ||
+        connectionState === ConnectionState.HANDSHAKE ||
+        connectionState === ConnectionState.CONNECTED);
+    if (!failed && !retrying) return undefined;
+    const normalizedUrl = serverUrl.toLowerCase();
+    const transport = discoveryMode
+      ? "WebRTC / DTLS"
+      : normalizedUrl.startsWith("wss://")
+        ? "WSS / TLS"
+        : normalizedUrl.startsWith("ws://")
+          ? "WebSocket"
+          : "WebTransport / TLS";
+    const encryption =
+      applicationEncryption === false
+        ? "DISABLED"
+        : applicationEncryption === true
+          ? "CUSTOM"
+          : "TRANSPORT ONLY";
+    return [
+      serverUrl,
+      failed ? `LOST / ${transport}` : transport,
+      encryption,
+      connectionState === ConnectionState.CONNECTED
+        ? "COMPLETE"
+        : connectionState === ConnectionState.HANDSHAKE
+          ? "ACTIVE"
+          : "WAITING",
+      connectionState === ConnectionState.CONNECTED ? "READY" : "WAITING",
+      failed ? error || status : "",
+      0,
+      0,
+      0,
+      false,
+      true,
+      failed,
+    ];
+  }, [
+    applicationEncryption,
+    connectionState,
+    discoveryMode,
+    error,
+    recoveringConnection,
+    serverUrl,
+    status,
+  ]);
 
   useEffect(() => {
     const handleMediaDeviceChange = (event: Event) => {
@@ -805,6 +870,8 @@ export function ClientPage({
     (event?: { preventDefault(): void }) => {
       // React can reuse this button as Connect before the click's default action.
       event?.preventDefault();
+      previousConnectionState.current = ConnectionState.DISCONNECTED;
+      setRecoveringConnection(false);
       setCreatingSession(false);
       setConnectionRequested(false);
       setCreatedSession("");
@@ -1001,6 +1068,7 @@ export function ClientPage({
           }
 
           presentedFrameRef.current = visualAnimation ? null : frame;
+          if (frame) setRecoveringConnection(false);
           // Track if this is a new unique frame we haven't seen before
           if (!frameHashesRef.current[frameHash]) {
             cumulativeUniqueFramesRef.current++;
@@ -1705,6 +1773,7 @@ export function ClientPage({
               workerRendering
               contentFit={contentFit}
               uiMessage={status}
+              uiReconnect={uiReconnect}
               connectionError={
                 connectionState === ConnectionState.ERROR
                   ? (
@@ -1724,14 +1793,22 @@ export function ClientPage({
                 audioRef.current?.setVolume(
                   event.module.SessionUiBinding.volume(),
                 );
-                if (event.action === 3) disconnectMedia();
+                if (event.action === 3 || (uiReconnect && event.action === 11))
+                  disconnectMedia();
+                if (
+                  event.action === 13 &&
+                  connectionState === ConnectionState.ERROR
+                )
+                  void connectToServer({ showErrors: false }).catch(() => {});
               }}
               zalgo={settings.zalgo ?? 0}
               columns={settings.width}
               rows={settings.height}
               onDimensionsChange={handleDimensionsChange}
               onFpsChange={setFps}
-              error={discoveryMode ? rendererError : error || rendererError}
+              error={
+                rendererError || (!discoveryMode && !uiReconnect ? error : "")
+              }
               showFps
               connectionState={connectionState}
               wasmModuleReady={rendererReady}

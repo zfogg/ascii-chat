@@ -877,6 +877,10 @@ void ui_controller_title_render(ui_title_render_t phase) {
 void ui_controller_title_activity(ui_title_activity_t activity) {
   atomic_store_int(&g_title_activity, activity);
 }
+
+ui_title_activity_t ui_controller_get_title_activity(void) {
+  return (ui_title_activity_t)atomic_load_int(&g_title_activity);
+}
 void ui_controller_title_discovery(bool has_session, bool joining) {
   ui_controller_title_activity(joining ? UI_TITLE_JOINING_SESSION : has_session ? UI_TITLE_WAITING_PEERS : UI_TITLE_CREATING_SESSION);
 }
@@ -935,6 +939,9 @@ static void title_update(int screen, const void *snapshot, bool covered) {
                          : phase == UI_TITLE_FAILED              ? "rendering failed"
                          : activity == UI_TITLE_CONNECTING       ? "connecting..."
                          : activity == UI_TITLE_RECONNECTING     ? "reconnecting..."
+                         : activity == UI_TITLE_HANDSHAKE        ? "secure handshake..."
+                         : activity == UI_TITLE_NEGOTIATING      ? "negotiating..."
+                         : activity == UI_TITLE_RECEIVING        ? "waiting for first frame..."
                          : activity == UI_TITLE_CREATING_SESSION ? "creating session..."
                          : activity == UI_TITLE_JOINING_SESSION  ? "joining session..."
                          : activity == UI_TITLE_WAITING_PEERS    ? "waiting for peers..."
@@ -977,10 +984,10 @@ static void title_update(int screen, const void *snapshot, bool covered) {
 }
 
 static const char *usage_screen_name(int screen) {
-  static const char *names[UI_SCREEN_COUNT] = {[UI_SCREEN_STATUS] = "status", [UI_SCREEN_MEDIA] = "media", [UI_SCREEN_SPLASH] = "splash", [UI_SCREEN_RENDER_PROGRESS] = "render_progress",
-                                               [UI_SCREEN_LOGS] = "logs",     [UI_SCREEN_ERRNO] = "errno", [UI_SCREEN_HELP] = "help",     [UI_SCREEN_STATS] = "stats",
-                                               [UI_SCREEN_SYNC] = "sync",     [UI_SCREEN_MDNS] = "mdns",   [UI_SCREEN_UPDATE] = "update", [UI_SCREEN_NOTICE] = "notice",
-                                               [UI_SCREEN_PROMPT] = "prompt", [UI_SCREEN_ERROR] = "error"};
+  static const char *names[UI_SCREEN_COUNT] = {
+      [UI_SCREEN_STATUS] = "status", [UI_SCREEN_MEDIA] = "media",   [UI_SCREEN_SPLASH] = "splash", [UI_SCREEN_RECONNECT] = "reconnect", [UI_SCREEN_RENDER_PROGRESS] = "render_progress",
+      [UI_SCREEN_LOGS] = "logs",     [UI_SCREEN_ERRNO] = "errno",   [UI_SCREEN_HELP] = "help",     [UI_SCREEN_STATS] = "stats",         [UI_SCREEN_SYNC] = "sync",
+      [UI_SCREEN_MDNS] = "mdns",     [UI_SCREEN_UPDATE] = "update", [UI_SCREEN_NOTICE] = "notice", [UI_SCREEN_PROMPT] = "prompt",       [UI_SCREEN_ERROR] = "error"};
   if (screen == UI_SCREEN_PROMPT) {
     mutex_lock(&g_mutex);
     const char *name = ui_prompt_usage_name(g_screens[UI_SCREEN_PROMPT].snapshot);

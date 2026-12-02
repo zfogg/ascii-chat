@@ -42,6 +42,7 @@ set(CORE_SRCS
     ${LIB_DIR}/tui/session_input.c
     ${LIB_DIR}/tui/session_help.c
     ${LIB_DIR}/tui/session_splash.c
+    ${LIB_DIR}/tui/reconnect.c
     ${LIB_DIR}/tui/controller.c
     ${LIB_DIR}/tui/render_progress.c
     ${LIB_DIR}/tui/input.c

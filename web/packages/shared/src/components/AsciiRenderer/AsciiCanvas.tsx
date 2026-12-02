@@ -59,6 +59,7 @@ const AsciiCanvas = forwardRef<AsciiRendererHandle, AsciiRendererProps>(
       splashEnabled = true,
       uiLoading,
       uiMessage,
+      uiReconnect,
       connectionError,
       onUiAction,
       onDimensionsChange,
@@ -93,7 +94,7 @@ const AsciiCanvas = forwardRef<AsciiRendererHandle, AsciiRendererProps>(
     });
 
     // Set up imperative handle and get updateDimensions + fpsDisplayRef
-    const { updateDimensions, fpsDisplayRef, onKeyDown } =
+    const { updateDimensions, fpsDisplayRef, onKeyDown, reconnectAvailable } =
       useAsciiRendererHandle({
         ref,
         clientLikeKind,
@@ -103,6 +104,7 @@ const AsciiCanvas = forwardRef<AsciiRendererHandle, AsciiRendererProps>(
           splashEnabled &&
           (uiLoading ?? (connectionState === 1 || connectionState === 2)),
         uiMessage,
+        uiReconnect,
         onUiAction,
         moduleRef,
         setupDoneRef,
@@ -155,9 +157,14 @@ const AsciiCanvas = forwardRef<AsciiRendererHandle, AsciiRendererProps>(
               : undefined
           }
         />
-        {/* Disconnected overlay - only show if error or explicitly disconnected */}
         {connectionState === 4 && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded pointer-events-none">
+          <div
+            className={
+              uiReconnect && reconnectAvailable
+                ? "sr-only"
+                : "absolute inset-0 flex items-center justify-center bg-black/40 rounded pointer-events-none"
+            }
+          >
             <div
               role="alert"
               className="max-w-full p-6 text-center text-3xl font-bold text-red-500 drop-shadow-lg break-words"

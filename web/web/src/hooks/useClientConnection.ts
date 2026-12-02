@@ -23,9 +23,9 @@ import { WebTransportFallbackSession } from "../network/WebTransportFallbackSess
 const STATE_NAMES: Record<number, string> = {
   [ConnectionState.DISCONNECTED]: "Disconnected",
   [ConnectionState.CONNECTING]: "Connecting",
-  [ConnectionState.HANDSHAKE]: "Performing handshake",
+  [ConnectionState.HANDSHAKE]: "Secure handshake...",
   [ConnectionState.CONNECTED]: "Connected",
-  [ConnectionState.ERROR]: "Error",
+  [ConnectionState.ERROR]: "Connection lost",
 };
 
 // Simple hash function for frame content
@@ -119,13 +119,15 @@ export function useClientConnection(options: UseClientConnectionOptions) {
   const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
-  const hasBeenConnectedRef = useRef(false);
+  const [retryGeneration, setRetryGeneration] = useState(0);
   const autoReconnectEnabledRef = useRef(false);
   const autoConnectStartedRef = useRef(false);
 
   const connectToServer = useCallback(
     async (options?: { showErrors?: boolean }) => {
       const showErrors = options?.showErrors ?? true;
+      let attemptStarted = false;
+      let attempt: ClientSession | undefined;
       try {
         console.log("[Client] connectToServer() called");
         console.log(`[Client] Server URL: ${serverUrl}`);
@@ -135,17 +137,23 @@ export function useClientConnection(options: UseClientConnectionOptions) {
         console.log(`[Client] Starting connection attempt to: ${serverUrl}`);
 
         validateEncoding();
-        setStatus("Connecting...");
-        if (showErrors) {
-          hasBeenConnectedRef.current = false;
-          setError("");
+        attemptStarted = true;
+        if (reconnectTimeoutRef.current !== null) {
+          clearTimeout(reconnectTimeoutRef.current);
+          reconnectTimeoutRef.current = null;
         }
+        setStatus("Connecting...");
+        setError("");
+        autoReconnectEnabledRef.current = !discovery?.createSession;
+        setConnectionState(ConnectionState.CONNECTING);
 
         // Disconnect existing connection if any
-        if (clientRef.current) {
+        const previous = clientRef.current;
+        clientRef.current = null;
+        frameQueueRef.current.length = 0;
+        if (previous) {
           console.log("[Client] Disconnecting previous connection");
-          clientRef.current.disconnect();
-          clientRef.current = null;
+          previous.disconnect();
         }
 
         const width = terminalDimensions.cols || 80;
@@ -181,12 +189,18 @@ export function useClientConnection(options: UseClientConnectionOptions) {
               return new ClientConnection(directOptions);
             })();
 
-        if (discovery)
-          autoReconnectEnabledRef.current = !discovery.createSession;
+        attempt = conn;
+        clientRef.current = conn;
 
         renderControl.current = new RenderSettingsControl(conn);
         setRenderSettingsStatus("");
         conn.onStateChange((state) => {
+          if (clientRef.current !== conn) return;
+          if (
+            state === ConnectionState.DISCONNECTED &&
+            autoReconnectEnabledRef.current
+          )
+            state = ConnectionState.ERROR;
           if (state === ConnectionState.CONNECTING) {
             renderControl.current = new RenderSettingsControl(conn);
             if (renderTimeout.current) clearTimeout(renderTimeout.current);
@@ -200,7 +214,6 @@ export function useClientConnection(options: UseClientConnectionOptions) {
           setStatus(stateName);
 
           if (state === ConnectionState.CONNECTED) {
-            hasBeenConnectedRef.current = true;
             reconnectAttemptRef.current = 0;
             console.log(
               "[Client] CONNECTED state reached, attempting to send CLIENT_CAPABILITIES and STREAM_START",
@@ -273,16 +286,11 @@ export function useClientConnection(options: UseClientConnectionOptions) {
 
           if (state === ConnectionState.ERROR) {
             console.error("[Client] Connection error state reached");
-            if (
-              discovery &&
-              (!hasBeenConnectedRef.current || conn.canReconnect === false)
-            ) {
-              // Initial join failures are usually actionable (unknown/full
-              // session, missing password, or unsupported session config).
-              // Repeating them cannot recover and creates a visible retry loop.
+            if (conn.canReconnect === false)
               autoReconnectEnabledRef.current = false;
-            }
-            if (showErrors && (!discovery || !hasBeenConnectedRef.current)) {
+            if (autoReconnectEnabledRef.current) {
+              setRetryGeneration((value) => value + 1);
+            } else if (showErrors) {
               setError("Connection error");
               setShowModal(true);
             }
@@ -309,6 +317,7 @@ export function useClientConnection(options: UseClientConnectionOptions) {
             }
           }
           if (parsed.type === PacketType.ASCII_FRAME) {
+            if (conn.getState() !== ConnectionState.CONNECTED) return;
             receivedFrameCountRef.current++;
             const now = performance.now();
             frameReceiptTimesRef.current.push(now);
@@ -369,7 +378,6 @@ export function useClientConnection(options: UseClientConnectionOptions) {
         });
 
         console.log("[Client] Calling conn.connect()...");
-        clientRef.current = conn;
         await conn.connect();
         console.log("[Client] conn.connect() completed successfully");
 
@@ -390,7 +398,13 @@ export function useClientConnection(options: UseClientConnectionOptions) {
           "[Client] Error stack:",
           err instanceof Error ? err.stack : "unknown",
         );
-        if (showErrors) {
+        if (attempt && clientRef.current !== attempt) return;
+        if (attemptStarted && autoReconnectEnabledRef.current) {
+          onConnectionStateChange?.(ConnectionState.ERROR);
+          setConnectionState(ConnectionState.ERROR);
+          setError(errMsg);
+          setRetryGeneration((value) => value + 1);
+        } else if (showErrors) {
           setStatus(`Error: ${errMsg}`);
           setError(errMsg);
           setShowModal(true);
@@ -427,51 +441,32 @@ export function useClientConnection(options: UseClientConnectionOptions) {
     connectToServerRef.current = connectToServer;
   }, [connectToServer]);
 
-  // Discovery sessions should recover automatically when a peer connection
-  // fails. Keep user-initiated disconnects manual; only retry sessions that
-  // reached CONNECTED at least once.
+  // Retry transient failures both before and after the first connection.
   useEffect(() => {
     if (
-      !discovery ||
       connectionState !== ConnectionState.ERROR ||
-      !hasBeenConnectedRef.current ||
       !autoReconnectEnabledRef.current
     )
       return;
 
-    let cancelled = false;
-    const attemptReconnect = () => {
-      if (
-        cancelled ||
-        !hasBeenConnectedRef.current ||
-        !autoReconnectEnabledRef.current
-      )
-        return;
-      reconnectAttemptRef.current++;
-      const delayMs = Math.min(5000, 500 * reconnectAttemptRef.current);
-      setStatus(
-        `Connection lost; reconnecting in ${(delayMs / 1000).toFixed(1)}s`,
-      );
-      reconnectTimeoutRef.current = setTimeout(() => {
-        reconnectTimeoutRef.current = null;
-        void connectToServerRef
-          .current({ showErrors: false })
-          .catch((error) => {
-            console.warn("[Client] Discovery reconnect failed:", error);
-            attemptReconnect();
-          });
-      }, delayMs);
-    };
-    attemptReconnect();
+    reconnectAttemptRef.current++;
+    const delayMs = Math.min(5000, 500 * reconnectAttemptRef.current);
+    setStatus(
+      `Connection lost · reconnecting in ${(delayMs / 1000).toFixed(1)}s`,
+    );
+    reconnectTimeoutRef.current = setTimeout(() => {
+      reconnectTimeoutRef.current = null;
+      if (autoReconnectEnabledRef.current)
+        void connectToServerRef.current({ showErrors: false }).catch(() => {});
+    }, delayMs);
 
     return () => {
-      cancelled = true;
       if (reconnectTimeoutRef.current) {
         clearTimeout(reconnectTimeoutRef.current);
         reconnectTimeoutRef.current = null;
       }
     };
-  }, [connectionState, discovery]);
+  }, [connectionState, retryGeneration, validateEncoding]);
 
   // Frame gaps can come from paused media or background-tab throttling.
   // Transport state callbacks, not video cadence, determine connection health.
@@ -479,14 +474,15 @@ export function useClientConnection(options: UseClientConnectionOptions) {
   const handleDisconnect = useCallback(() => {
     console.log("[Client] handleDisconnect() called");
     autoReconnectEnabledRef.current = false;
-    hasBeenConnectedRef.current = false;
+    reconnectAttemptRef.current = 0;
     if (reconnectTimeoutRef.current) clearTimeout(reconnectTimeoutRef.current);
     reconnectTimeoutRef.current = null;
 
-    if (clientRef.current) {
+    const previous = clientRef.current;
+    clientRef.current = null;
+    if (previous) {
       console.log("[Client] Disconnecting from server");
-      clientRef.current.disconnect();
-      clientRef.current = null;
+      previous.disconnect();
     }
 
     console.log("[Client] Clearing connection state");
@@ -495,9 +491,7 @@ export function useClientConnection(options: UseClientConnectionOptions) {
     setPublicKey("");
   }, []);
 
-  // Connecting is an explicit user action. `?connect` remains available for
-  // links and automated tests, but it makes one visible attempt rather than
-  // repeatedly opening sockets while somebody is editing the URL.
+  // Connecting starts with an explicit user action or a `?connect` link.
   useEffect(() => {
     if (discovery || !autoConnect || autoConnectStartedRef.current) return;
     autoConnectStartedRef.current = true;
@@ -507,8 +501,13 @@ export function useClientConnection(options: UseClientConnectionOptions) {
   useEffect(
     () => () => {
       if (renderTimeout.current) clearTimeout(renderTimeout.current);
-      clientRef.current?.disconnect();
+      autoReconnectEnabledRef.current = false;
+      if (reconnectTimeoutRef.current !== null)
+        clearTimeout(reconnectTimeoutRef.current);
+      reconnectTimeoutRef.current = null;
+      const previous = clientRef.current;
       clientRef.current = null;
+      previous?.disconnect();
     },
     [],
   );

@@ -156,27 +156,25 @@ runs:
         test_changes_limit: 10
         fail_on: "nothing" # Don't fail the workflow based on test results
 
-    # JUnit reporters are Codecov-compatible.
-    - name: Prepare test JUnit files for Codecov
-      id: junit
-      if: always()
-      shell: bash
-      run: |
-        xml_dir="${{ inputs.test-xml-dir }}"
-        if [ -d "$xml_dir" ] && [ "$(find "$xml_dir" -maxdepth 1 -name "*.xml" -type f | wc -l)" -gt 0 ]; then
-          echo "Using test JUnit XML reports..."
-          files=$(find "$xml_dir" -maxdepth 1 -name "*.xml" -type f | sort | paste -sd, -)
-          echo "files=$files" >> "$GITHUB_OUTPUT"
-          echo "has_reports=true" >> "$GITHUB_OUTPUT"
-          echo "Conversion complete"
-        else
-          echo "::warning::No test reports were generated; check the preceding build and test steps. Skipping Codecov test upload."
-        fi
-
     - name: Set up Codecov Python runtime
       uses: actions/setup-python@v5
       with:
         python-version: "3.12"
+
+    - name: Prepare test JUnit files for Codecov
+      id: junit
+      if: always()
+      shell: bash
+      env:
+        TEST_XML_DIR: ${{ inputs.test-xml-dir }}
+      run: |
+        files=$(python .github/scripts/prepare_junit_upload.py "$TEST_XML_DIR")
+        if [ -n "$files" ]; then
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+          echo "has_reports=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "::warning::No valid JUnit reports to upload. Check the preceding build and test steps."
+        fi
 
     - name: Install pinned Codecov CLI from PyPI
       id: codecov-cli

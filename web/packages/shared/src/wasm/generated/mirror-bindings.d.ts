@@ -49,7 +49,7 @@ declare namespace RuntimeExports {
     export function isFIFO(mode: unknown): boolean;
     export function isSocket(mode: unknown): boolean;
     export function flagsToPermissionString(flag: unknown): string;
-    export function nodePermissions(node: unknown, perms: unknown): 0 | 2;
+    export function nodePermissions(node: unknown, perms: unknown): unknown;
     export function mayLookup(dir: unknown): unknown;
     export function mayCreate(dir: unknown, name: unknown): unknown;
     export function mayDelete(
@@ -59,7 +59,6 @@ declare namespace RuntimeExports {
     ): unknown;
     export function mayOpen(node: unknown, flags: unknown): unknown;
     export function checkOpExists(op: unknown, err: unknown): unknown;
-    export let MAX_OPEN_FDS: number;
     export function nextfd(): number;
     export function getStreamChecked(fd: unknown): unknown;
     export function getStream(fd: unknown): unknown;
@@ -102,11 +101,11 @@ declare namespace RuntimeExports {
       ffree: number;
       fsid: number;
       flags: number;
-      namelen: number;
+      namelen: unknown;
     };
     export function create(path: unknown, mode?: number): unknown;
-    export function mkdir(path: unknown, mode?: number): unknown;
-    export function mkdirTree(path: unknown, mode?: number): void;
+    export function mkdir(path: unknown, mode?: unknown): unknown;
+    export function mkdirTree(path: unknown, mode?: unknown): void;
     export function mkdev(path: unknown, mode: unknown, dev?: unknown): unknown;
     export function symlink(oldpath: unknown, newpath: unknown): unknown;
     export function link(
@@ -292,7 +291,7 @@ declare class FSNode {
   node_ops: {};
   stream_ops: {};
   readMode: number;
-  writeMode: number;
+  writeMode: unknown;
   mounted: unknown;
   parent: unknown;
   mount: unknown;
@@ -345,6 +344,21 @@ export interface SessionUiBinding extends ClassHandle {
   close(): void;
   resize(_0: number, _1: number): void;
   loading(_0: boolean, _1: EmbindString): void;
+  reconnecting(
+    _0: boolean,
+    _1: EmbindString,
+    _2: EmbindString,
+    _3: EmbindString,
+    _4: EmbindString,
+    _5: EmbindString,
+    _6: EmbindString,
+    _7: number,
+    _8: number,
+    _9: number,
+    _10: boolean,
+    _11: boolean,
+    _12: boolean,
+  ): void;
   log(_0: EmbindString): void;
   media(_0: EmbindString): number;
   key(_0: number): number;

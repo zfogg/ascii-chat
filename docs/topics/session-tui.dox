@@ -10,6 +10,32 @@
  * `include/ascii-chat/tui/session.h`. The browser does not implement its own splash,
  * help layout, status/log feed, or settings-key switch in React.
  *
+ * ## Reconnection view
+ *
+ * `include/ascii-chat/tui/reconnect.h` and `lib/tui/reconnect.c` provide a
+ * separate reconnection view. It is not a second splash state: the host feeds
+ * its existing transport, encryption, handshake, and protocol status strings
+ * through `ui_session_reconnecting()`, while the connection owner continues
+ * connecting, retrying, or failing in the background. This lets the same view
+ * be used before the first successful connection and after a live session is
+ * lost without creating a parallel connection-state enum.
+ *
+ * The view is centered, uses `ui_popup_frame()`, follows
+ * `terminal_should_use_utf8()` for box rules and the spinner, and delegates
+ * undersized terminals to `ui_too_small_render()`. Native retries accept
+ * `q` to cancel and `r` to skip the delay while a retry is pending. Interactive
+ * prompts take precedence over the reconnect view during a handshake.
+ * The browser canvas feeds reconnect state to its own
+ * `SessionUiBinding.reconnecting()`, which keeps drawing and input in the
+ * same C session as the splash and media. Hosts declare whether cancel and
+ * immediate retry are available independently of the countdown.
+ * A browser client retries transient failures before and after its first
+ * successful connection and keeps the reconnect view until fresh media is
+ * ready. Native retries preserve the server rejection backoff and show
+ * handshake and protocol progress as the connection advances.
+ * Application-owned WASM stubs live in `lib/wasm/stubs/`, with compatibility
+ * headers in `include/ascii-chat/wasm/stubs/`.
+ *
  * `session_splash.c` renders the existing rainbow logo and connection header into
  * a frame buffer. `session_help.c` renders the keyboard/settings screen without a
  * native display context. `session_input.c` changes the common C options and returns

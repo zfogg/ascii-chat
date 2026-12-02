@@ -33,7 +33,14 @@ struct ui_session {
   session_log_buffer_t *logs;
   animation_t animation;
   ui_splash_view_t splash;
-  bool loading, help, show_logs, dirty, owns_logs;
+  ui_reconnect_view_t reconnect;
+  char reconnect_target[UI_RECONNECT_TARGET_BUFFER_SIZE];
+  char reconnect_transport[UI_RECONNECT_DETAIL_BUFFER_SIZE];
+  char reconnect_encryption[UI_RECONNECT_DETAIL_BUFFER_SIZE];
+  char reconnect_handshake[UI_RECONNECT_DETAIL_BUFFER_SIZE];
+  char reconnect_protocol[UI_RECONNECT_DETAIL_BUFFER_SIZE];
+  char reconnect_error[UI_RECONNECT_DETAIL_BUFFER_SIZE];
+  bool loading, reconnecting, help, show_logs, dirty, owns_logs;
   time_t started;
   int active;
   bool covered;
@@ -107,6 +114,28 @@ void ui_session_loading(ui_session_t *s, bool loading, const char *message) {
   }
 }
 
+void ui_session_reconnecting(ui_session_t *s, bool reconnecting, const ui_reconnect_view_t *view) {
+  if (!s)
+    return;
+  s->reconnecting = reconnecting;
+  if (view) {
+    SAFE_STRNCPY(s->reconnect_target, view->target ? view->target : "server", sizeof(s->reconnect_target));
+    SAFE_STRNCPY(s->reconnect_transport, view->transport ? view->transport : "LOST", sizeof(s->reconnect_transport));
+    SAFE_STRNCPY(s->reconnect_encryption, view->encryption ? view->encryption : "WAITING", sizeof(s->reconnect_encryption));
+    SAFE_STRNCPY(s->reconnect_handshake, view->handshake ? view->handshake : "WAITING", sizeof(s->reconnect_handshake));
+    SAFE_STRNCPY(s->reconnect_protocol, view->protocol ? view->protocol : "WAITING", sizeof(s->reconnect_protocol));
+    SAFE_STRNCPY(s->reconnect_error, view->last_error ? view->last_error : "connection closed", sizeof(s->reconnect_error));
+    s->reconnect = *view;
+    s->reconnect.target = s->reconnect_target;
+    s->reconnect.transport = s->reconnect_transport;
+    s->reconnect.encryption = s->reconnect_encryption;
+    s->reconnect.handshake = s->reconnect_handshake;
+    s->reconnect.protocol = s->reconnect_protocol;
+    s->reconnect.last_error = s->reconnect_error;
+  }
+  s->dirty = true;
+}
+
 void ui_session_log(ui_session_t *s, const char *message) {
   if (s && message) {
     session_log_buffer_append(s->logs, message);
@@ -132,7 +161,8 @@ ui_session_action_t ui_session_input(ui_session_t *s, keyboard_key_t key) {
     s->dirty = true;
     return UI_ACTION_LOGS;
   }
-  ui_session_action_t action = ui_session_key(key, &s->saved_volume);
+  bool retry = s->active == UI_SCREEN_RECONNECT && s->reconnect.can_retry && (key == 'r' || key == 'R');
+  ui_session_action_t action = retry ? UI_ACTION_RETRY : ui_session_key(key, &s->saved_volume);
   if (action == UI_ACTION_HELP) {
     s->help = !s->help;
     s->show_logs = false;
@@ -179,7 +209,7 @@ const char *ui_session_render(ui_session_t *s, const ui_session_view_t *view, ui
   bool transition = changed || covered != s->covered || s->size.cols != s->presented_size.cols || s->size.rows != s->presented_size.rows || view->minimum.cols != s->minimum.cols ||
                     view->minimum.rows != s->minimum.rows;
   s->covered = covered;
-  bool visible = (view->screen == UI_SCREEN_SPLASH || view->screen == UI_SCREEN_HELP || view->screen == UI_SCREEN_MDNS) && !covered;
+  bool visible = (view->screen == UI_SCREEN_SPLASH || view->screen == UI_SCREEN_RECONNECT || view->screen == UI_SCREEN_HELP || view->screen == UI_SCREEN_MDNS) && !covered;
   if (visible != s->animation.visible) {
     // Account for the elapsed interval under the old visibility before changing
     // it, so resuming after an idle modal does not advance a paused animation.
@@ -237,6 +267,13 @@ static void draw_splash(frame_buffer_t *output, terminal_size_t size, const anim
   ui_session_t *s = context;
   s->splash.animation = *animation;
   ui_session_splash_render(output, size, &s->splash);
+}
+
+static void draw_reconnect(frame_buffer_t *output, terminal_size_t size, const animation_sample_t *animation, void *context) {
+  ui_session_t *s = context;
+  asciichat_error_t result = ui_reconnect_render(output, size, &s->reconnect, (uint64_t)(animation->seconds * 60.0));
+  if (result != ASCIICHAT_OK)
+    SET_ERRNO(result, "Cannot render reconnect view");
 }
 
 void ui_session_logs_render(frame_buffer_t *output, terminal_size_t size, ui_session_t *s) {
@@ -310,11 +347,13 @@ static void draw_media(frame_buffer_t *output, terminal_size_t size, const anima
 const char *ui_session_tick(ui_session_t *s, uint64_t now_ns) {
   if (!s)
     return NULL;
-  if (!s->dirty && !s->show_logs && !s->help && !s->loading && s->active == UI_SCREEN_MEDIA)
+  if (!s->dirty && !s->show_logs && !s->help && !s->loading && !s->reconnecting && s->active == UI_SCREEN_MEDIA)
     return NULL;
   uint32_t visible = 1u << UI_SCREEN_MEDIA;
   if (s->loading)
     visible |= 1u << UI_SCREEN_SPLASH;
+  if (s->reconnecting)
+    visible |= 1u << UI_SCREEN_RECONNECT;
   if (s->show_logs)
     visible |= 1u << UI_SCREEN_LOGS;
   if (s->help)
@@ -334,6 +373,10 @@ const char *ui_session_tick(ui_session_t *s, uint64_t now_ns) {
   } else if (view.screen == UI_SCREEN_SPLASH) {
     view.minimum = (terminal_size_t){.cols = 52, .rows = 10};
     view.draw = draw_splash;
+  } else if (view.screen == UI_SCREEN_RECONNECT) {
+    view.minimum = ui_reconnect_minimum();
+    view.refresh_ns = 125000000;
+    view.draw = draw_reconnect;
   } else {
     view.draw = draw_media;
     if (s->dirty && frame_buffer_get_length(s->media))

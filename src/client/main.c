@@ -80,6 +80,7 @@
 #include "capture.h"
 #include "audio.h"
 #include <ascii-chat/tui/splash.h>
+#include <ascii-chat/tui/reconnect.h>
 #include <ascii-chat/log/search.h>
 #include <ascii-chat/session/session_log_buffer.h>
 #include "session/client_like.h"
@@ -347,14 +348,13 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture, sess
     return SET_ERRNO(ERROR_INVALID_STATE, "Render should_exit callback not initialized");
   }
 
-  asciichat_error_t connection_result =
-      client_connection_start(connection, g_client_session.discovered_address ? g_client_session.discovered_address : "",
-                              (uint16_t)(g_client_session.discovered_port > 0 ? g_client_session.discovered_port : 27224), g_client_session.password, sizeof(g_client_session.password));
+  const char *connection_address = g_client_session.discovered_address && g_client_session.discovered_address[0] ? g_client_session.discovered_address : GET_OPTION(address);
+  uint16_t connection_port = (uint16_t)(g_client_session.discovered_port > 0 ? g_client_session.discovered_port : GET_OPTION(port));
+  asciichat_error_t connection_result = client_connection_start(connection, connection_address, connection_port, g_client_session.password, sizeof(g_client_session.password));
   if (connection_result != ASCIICHAT_OK) {
     // Password prompt failures request shutdown but must retain their error.
     if (should_exit() && connection_result != ERROR_CRYPTO_AUTH)
       return ERROR_NETWORK;
-    LOG_ERRNO_IF_SET("Connection attempt failed");
     return connection_result;
   }
 
@@ -447,7 +447,21 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture, sess
     }
 
     if (!should_exit()) {
-      splash_intro_start(display);
+      ui_controller_title_activity(UI_TITLE_RECONNECTING);
+      ui_reconnect_view_t reconnect = {.target = GET_OPTION(address),
+                                       .transport = "LOST",
+                                       .encryption = GET_OPTION(no_encrypt) ? "DISABLED" : "CUSTOM",
+                                       .handshake = "WAITING",
+                                       .protocol = "WAITING",
+                                       .last_error = "server closed the connection",
+                                       .attempt = 1,
+                                       .attempts = 0,
+                                       .retry_seconds = 0,
+                                       .connected_before = true,
+                                       .use_colors = true};
+      asciichat_error_t reconnect_result = ui_reconnect_controller_set(true, &reconnect);
+      if (reconnect_result != ASCIICHAT_OK)
+        log_error("Cannot show reconnect view after connection loss: %s", asciichat_error_string(reconnect_result));
       log_debug("Connection lost, preparing for reconnection attempt");
     }
   }
@@ -488,7 +502,9 @@ static asciichat_error_t client_run(session_capture_ctx_t *capture, session_disp
     return result;
   }
   asciichat_errno_scope_t attempt_errors = errno_checkpoint();
+  bool previous_notifications = errno_notifications_suppress(true);
   result = client_run_attempt(capture, display, connection);
+  errno_notifications_suppress(previous_notifications);
   asciichat_error_t cleanup = client_connection_destroy(&connection);
   while (cleanup != ASCIICHAT_OK) {
     // Keep borrowed application devices and display alive until all users stop.

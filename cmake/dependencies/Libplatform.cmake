@@ -32,6 +32,12 @@ set(LIBPLATFORM_UTF8PROC_TARGET asciichat-utf8proc CACHE STRING
 set(_ascii_chat_libplatform_source "${_ascii_chat_repo_root}/deps/ascii-chat-deps/libplatform")
 set(_ascii_chat_libplatform_build "${ASCIICHAT_DEPS_CACHE_DIR}/build/libplatform")
 if(NOT TARGET libplatform)
+    set(LIBPLATFORM_PRIVATE_LINK_LIBRARIES "")
+    foreach(_platform_dependency IN ITEMS asciichat-libexecinfo asciichat-fontconfig)
+        if(TARGET ${_platform_dependency})
+            list(APPEND LIBPLATFORM_PRIVATE_LINK_LIBRARIES ${_platform_dependency})
+        endif()
+    endforeach()
     add_subdirectory(
         "${_ascii_chat_libplatform_source}"
         "${_ascii_chat_libplatform_build}"
@@ -57,28 +63,6 @@ if(USE_MUSL AND TARGET libplatform)
     unset(_libplatform_interface_links)
 endif()
 
-# libplatform-objects is compiled as a separate object library and therefore
-# does not inherit the final library target's usage requirements.  Propagate
-# the target-only headers explicitly for musl and POSIX support files.
-foreach(_libplatform_compile_target IN ITEMS libplatform libplatform-objects)
-    if(TARGET ${_libplatform_compile_target})
-        if(USE_MUSL)
-            target_compile_definitions(${_libplatform_compile_target} PRIVATE USE_MUSL=1)
-        endif()
-        if(DEFINED KERNEL_HEADERS_DIR AND EXISTS "${KERNEL_HEADERS_DIR}")
-            target_include_directories(${_libplatform_compile_target} PRIVATE
-                "${KERNEL_HEADERS_DIR}")
-        endif()
-        if(TARGET asciichat-libexecinfo)
-            target_link_libraries(${_libplatform_compile_target} PRIVATE
-                asciichat-libexecinfo)
-        endif()
-        if(TARGET asciichat-fontconfig)
-            target_link_libraries(${_libplatform_compile_target} PRIVATE
-                asciichat-fontconfig)
-        endif()
-    endif()
-endforeach()
 set(ASCIICHAT_LIBPLATFORM_TARGET libplatform::libplatform CACHE INTERNAL
     "Imported libplatform target used by ascii-chat")
 

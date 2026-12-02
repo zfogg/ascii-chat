@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { ClientConnection } from "../../src/network/ClientConnection";
 import { ConnectionState } from "../../src/wasm/client";
+import { act, renderHook } from "@testing-library/react";
+import { useClientConnection } from "../../src/hooks/useClientConnection";
+import { DEFAULT_SETTINGS } from "../../src/utils/defaultSettings";
 
 const harness = vi.hoisted(() => ({
   init: vi.fn(async () => {}),
@@ -11,10 +14,12 @@ const harness = vi.hoisted(() => ({
   address: vi.fn(),
   callback: vi.fn(),
   begin: vi.fn(() => 0),
+  openSocket: vi.fn(async () => {}),
   events: [] as Record<string, unknown>[],
   sockets: [] as {
     close: ReturnType<typeof vi.fn>;
     state: (state: string) => void;
+    packet: (packet: Uint8Array) => void;
   }[],
 }));
 vi.mock("../../src/wasm/client", async (original) => ({
@@ -52,10 +57,18 @@ vi.mock("../../src/wasm/client", async (original) => ({
 vi.mock("../../src/network/SocketBridge", () => ({
   SocketBridge: class {
     close = vi.fn();
-    constructor(options: { onStateChange: (state: string) => void }) {
-      harness.sockets.push({ close: this.close, state: options.onStateChange });
+    constructor(options: {
+      onStateChange: (state: string) => void;
+      onPacket: (packet: Uint8Array) => void;
+    }) {
+      harness.sockets.push({
+        close: this.close,
+        state: options.onStateChange,
+        packet: options.onPacket,
+      });
     }
     async connect() {
+      await harness.openSocket();
       harness.sockets.at(-1)!.state("open");
     }
     isConnected() {
@@ -73,6 +86,7 @@ beforeEach(() => {
   harness.crypto.mockImplementation(async () => {});
   harness.capabilities.mockImplementation(() => {});
   harness.key.mockImplementation(async () => "public-key");
+  harness.openSocket.mockImplementation(async () => {});
 });
 const create = () =>
   new ClientConnection({
@@ -82,6 +96,45 @@ const create = () =>
   });
 
 describe("client startup ownership", () => {
+  it("retries an initial socket failure and cancels further attempts on disconnect", async () => {
+    harness.openSocket.mockRejectedValue(new Error("offline"));
+    const { result, unmount } = renderHook(() =>
+      useClientConnection({
+        serverUrl: "ws://localhost:8443",
+        terminalDimensions: { cols: 80, rows: 24 },
+        settings: DEFAULT_SETTINGS,
+        rendererRef: { current: null },
+        frameQueueRef: { current: [] },
+        uniqueReceivedFramesRef: { current: {} },
+        uniqueReceivedFrameCountRef: { current: 0 },
+        changedReceivedFrameCountRef: { current: 0 },
+        uniqueReceivedFrameOrderRef: { current: [] },
+        frameCountRef: { current: 0 },
+        receivedFrameCountRef: { current: 0 },
+        frameReceiptTimesRef: { current: [] },
+        onWasmInitialized() {},
+      }),
+    );
+    vi.useFakeTimers();
+    try {
+      await act(async () => {
+        await expect(result.current.connectToServer()).rejects.toThrow(
+          "offline",
+        );
+      });
+      expect(result.current.connectionState).toBe(ConnectionState.ERROR);
+      await act(async () => vi.advanceTimersByTimeAsync(500));
+      expect(harness.openSocket).toHaveBeenCalledTimes(2);
+      act(() => result.current.handleDisconnect());
+      await act(async () => vi.advanceTimersByTimeAsync(5000));
+      expect(harness.openSocket).toHaveBeenCalledTimes(2);
+      expect(result.current.connectionState).toBe(ConnectionState.DISCONNECTED);
+    } finally {
+      unmount();
+      vi.useRealTimers();
+    }
+  });
+
   it("reports the selected WebSocket transport without datagrams", async () => {
     const client = create();
     await client.connect();
@@ -126,8 +179,13 @@ describe("client startup ownership", () => {
   });
   it("uses identical initialization on startup and transport reconnect", async () => {
     const client = create();
+    const states: ConnectionState[] = [];
+    client.onStateChange((state) => states.push(state));
     await client.connect();
+    harness.sockets[0]!.packet(new Uint8Array([1]));
+    expect(states.at(-1)).toBe(ConnectionState.CONNECTED);
     harness.sockets[0]!.state("closed");
+    expect(states.at(-1)).toBe(ConnectionState.CONNECTING);
     harness.sockets[0]!.state("open");
     await vi.waitFor(() => expect(harness.begin).toHaveBeenCalledTimes(2));
     expect(harness.init.mock.calls).toEqual([

@@ -13,6 +13,9 @@
  */
 
 #include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/input.h>
+#include <ascii-chat/tui/reconnect.h>
+#include <ascii-chat/common/shutdown.h>
 #include "session/client_like.h"
 #include "session/capture.h"
 #include "session/display.h"
@@ -45,6 +48,37 @@
 static bool client_like_capture_should_exit_adapter(void *user_data);
 static bool client_like_display_should_exit_adapter(void *user_data);
 static bool client_like_is_networked(session_client_like_kind_t kind);
+
+static void client_like_publish_reconnect(int attempt, int max_attempts, unsigned int retry_seconds, asciichat_error_t error, bool can_retry) {
+  const char *address = GET_OPTION(address);
+  const char *transport = "TCP";
+  if (address && strncmp(address, "wss://", 6) == 0)
+    transport = "WSS / TLS";
+  else if (address && strncmp(address, "ws://", 5) == 0)
+    transport = "WebSocket";
+  else if (address && strncmp(address, "quic://", 7) == 0)
+    transport = "QUIC / TLS";
+  else if (address && strncmp(address, "webrtc://", 9) == 0)
+    transport = "WebRTC / DTLS";
+  char transport_status[64];
+  safe_snprintf(transport_status, sizeof(transport_status), "LOST / %s", transport);
+  const char *encryption = GET_OPTION(no_encrypt) ? "DISABLED" : GET_OPTION(encrypt_enabled) ? "CUSTOM" : "TRANSPORT ONLY";
+  ui_reconnect_view_t view = {.target = address,
+                              .transport = transport_status,
+                              .encryption = encryption,
+                              .handshake = "WAITING",
+                              .protocol = "WAITING",
+                              .last_error = asciichat_error_string(error),
+                              .attempt = (uint32_t)attempt,
+                              .attempts = max_attempts > 0 ? (uint32_t)max_attempts : 0,
+                              .retry_seconds = retry_seconds,
+                              .can_cancel = retry_seconds > 0,
+                              .can_retry = can_retry,
+                              .use_colors = true};
+  asciichat_error_t result = ui_reconnect_controller_set(true, &view);
+  if (result != ASCIICHAT_OK)
+    log_error("Cannot show reconnect view: %s", asciichat_error_string(result));
+}
 
 static asciichat_error_t client_like_validate_mirror_webcam_selection(const session_client_like_config_t *config) {
   if (!config || config->kind != SESSION_CLIENT_LIKE_KIND_MIRROR || !terminal_is_stdout_tty() || GET_OPTION(test_pattern) || GET_OPTION(waveform) || GET_OPTION(fft)) {
@@ -679,6 +713,8 @@ static asciichat_error_t client_like_run_session_attempts(const session_client_l
   log_debug("[CLIENT_LIKE_LOOP] Starting connection loop, max_attempts=%d", max_attempts);
 
   while (true) {
+    if (APP_CALLBACK_BOOL(should_exit))
+      break;
     attempt++;
     if (config->kind == SESSION_CLIENT_LIKE_KIND_CLIENT)
       ui_controller_title_activity(attempt > 1 ? UI_TITLE_RECONNECTING : UI_TITLE_CONNECTING);
@@ -732,20 +768,17 @@ static asciichat_error_t client_like_run_session_attempts(const session_client_l
       break;
     }
 
-    LOG_ERRNO_IF_SET("Connection attempt failed; retrying");
-    errno_scope_end(attempt_scope, ASCIICHAT_ERRNO_HANDLED);
+    log_error("Connection attempt failed; retrying: %s", asciichat_error_string(result));
+    errno_scope_end(attempt_scope, ASCIICHAT_ERRNO_DISMISSED);
+    CLEAR_ERRNO_ALL();
 
     if (config->kind == SESSION_CLIENT_LIKE_KIND_CLIENT)
       ui_controller_title_activity(UI_TITLE_RECONNECTING);
 
-    // Reconnection will happen - show splash screen during reconnection attempt
+    // Reconnection uses its own persistent view; the startup splash is not
+    // re-entered after the first connection attempt begins.
     // Reset first_frame flag so splash cleanup runs on next successful connection
     session_display_reset_first_frame(state->display);
-
-    // splash_intro_start() handles all the logic:
-    // - If splash should display: shows splash and disables console logging
-    // - If splash shouldn't display: restores stderr and returns without changing logging state
-    splash_intro_start(state->display);
 
     // Log reconnection message
     if (max_attempts == -1) {
@@ -757,7 +790,8 @@ static asciichat_error_t client_like_run_session_attempts(const session_client_l
     // Apply reconnection delay if configured
     // Check APP_CALLBACK_BOOL(should_exit) frequently during sleep so SIGTERM can interrupt reconnection attempts
     unsigned int retry_delay_ms = config->reconnect_delay_ms;
-    if (result == ERROR_RATE_LIMITED || result == ERROR_SESSION_FULL) {
+    bool rejection_backoff = result == ERROR_RATE_LIMITED || result == ERROR_SESSION_FULL;
+    if (rejection_backoff) {
       unsigned int exponent = attempt > 5 ? 5 : (unsigned int)attempt;
       unsigned int rejection_delay_ms = 1000U << exponent;
       if (retry_delay_ms < rejection_delay_ms)
@@ -768,14 +802,33 @@ static asciichat_error_t client_like_run_session_attempts(const session_client_l
       ASCII_OTEL_ATTR_INT("reconnect.delay_ms", retry_delay_ms);
       unsigned int remaining_ms = retry_delay_ms;
       const unsigned int check_interval_ms = 100; // Check exit flag every 100ms
+      unsigned int displayed_seconds = 0;
 
       while (remaining_ms > 0 && !APP_CALLBACK_BOOL(should_exit)) {
+        if (config->kind == SESSION_CLIENT_LIKE_KIND_CLIENT) {
+          unsigned int seconds = remaining_ms / 1000 + (remaining_ms % 1000 != 0);
+          if (seconds != displayed_seconds) {
+            client_like_publish_reconnect(attempt + 1, max_attempts, seconds, result, !rejection_backoff);
+            displayed_seconds = seconds;
+          }
+          if (ui_controller_screen_live(UI_SCREEN_RECONNECT)) {
+            keyboard_key_t key = ui_input_read_key(UI_SCREEN_RECONNECT);
+            if (key == 'q') {
+              shutdown_request();
+              return ERROR_SIGNAL_INTERRUPT;
+            }
+            if (key == 'r' && !rejection_backoff)
+              break;
+          }
+        }
         unsigned int sleep_ms = (remaining_ms < check_interval_ms) ? remaining_ms : check_interval_ms;
         APP_CALLBACK_VOID(platform_pump_events);
         APP_CALLBACK_VOID_UINT(platform_sleep_ms, sleep_ms);
         remaining_ms -= sleep_ms;
       }
     }
+    if (config->kind == SESSION_CLIENT_LIKE_KIND_CLIENT && !APP_CALLBACK_BOOL(should_exit))
+      client_like_publish_reconnect(attempt + 1, max_attempts, 0, result, false);
 
     // Continue loop to retry
   }

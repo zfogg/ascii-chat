@@ -1,7 +1,10 @@
 import { afterEach, expect, it, vi } from "vite-plus/test";
-import { cleanup, renderHook } from "@testing-library/react";
+import { act, cleanup, renderHook } from "@testing-library/react";
 import { useAsciiRendererHandle } from "../../../packages/shared/src/components/AsciiRenderer/useAsciiRendererHandle";
-import type { AsciiRendererHandle } from "../../../packages/shared/src/components/AsciiRenderer/types";
+import type {
+  AsciiRendererHandle,
+  SessionReconnectView,
+} from "../../../packages/shared/src/components/AsciiRenderer/types";
 
 // C presentation behavior is exercised against real WASM in session-ui.spec.ts.
 // This test isolates canvas sizing and resize debounce.
@@ -216,4 +219,65 @@ it("releases an invalid UI binding immediately", () => {
   expect(dispose).toHaveBeenCalledOnce();
   unmount();
   expect(dispose).toHaveBeenCalledOnce();
+});
+
+it("applies and clears reconnect on the same session that ticks and paints", () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("ImageData", class {});
+  const draw = vi.fn();
+  const reconnecting = vi.fn();
+  const params = {
+    ref: { current: null },
+    clientLikeKind: "client",
+    workerRendering: true,
+    moduleRef: {
+      current: {
+        SessionUiBinding: class extends TestSessionUi {
+          reconnecting(visible: boolean, ...view: SessionReconnectView) {
+            reconnecting(visible, ...view);
+            this.frame = visible ? "reconnecting" : "media";
+          }
+        },
+      },
+    },
+    setupDoneRef: { current: true },
+    rendererPtrRef: { current: null },
+    canvasRef: {
+      current: {
+        width: 10,
+        height: 10,
+        getContext: () => ({ putImageData: draw }),
+      },
+    },
+    resizeTimeoutRef: { current: null },
+    showFps: false,
+  } as unknown as Parameters<typeof useAsciiRendererHandle>[0];
+  const view: SessionReconnectView = [
+    "ws://localhost",
+    "LOST / WebSocket",
+    "CUSTOM",
+    "WAITING",
+    "WAITING",
+    "connection closed",
+    2,
+    0,
+    0,
+    true,
+    true,
+    true,
+  ];
+  const { rerender } = renderHook(
+    ({ reconnect }: { reconnect: SessionReconnectView | undefined }) =>
+      useAsciiRendererHandle({ ...params, uiReconnect: reconnect }),
+    { initialProps: { reconnect: view as SessionReconnectView | undefined } },
+  );
+
+  act(() => vi.advanceTimersByTime(48));
+  expect(reconnecting).toHaveBeenCalledExactlyOnceWith(true, ...view);
+  expect(draw).toHaveBeenCalledTimes(1);
+
+  rerender({ reconnect: undefined });
+  act(() => vi.advanceTimersByTime(48));
+  expect(reconnecting).toHaveBeenLastCalledWith(false, ...view);
+  expect(draw).toHaveBeenCalledTimes(2);
 });

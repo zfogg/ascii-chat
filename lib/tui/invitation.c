@@ -6,6 +6,7 @@
 #include <ascii-chat/tui/invitation.h>
 #include <ascii-chat/video/rgba/image.h>
 #include <ascii-chat/discovery/strings.h>
+#include <ascii-chat/util/utf8.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -17,16 +18,22 @@ static rgb_pixel_t get_rainbow_color_rgb(double position) {
   return color;
 }
 
-static void centered_line(frame_buffer_t *buf, const char *text, int len, int cols, int frame, bool colors) {
-  int padding = (cols - len) / 2;
+static void centered_line(frame_buffer_t *buf, const char *text, int bytes, int cols, int frame, bool colors) {
+  int width = utf8_display_width_n(text, (size_t)bytes);
+  int padding = (cols - width) / 2;
   frame_buffer_printf(buf, "%*s", padding > 0 ? padding : 0, "");
-  for (int i = 0; i < len; ++i) {
-    if (colors && text[i] != ' ') {
-      rgb_pixel_t color = get_rainbow_color_rgb((i + frame / 5.0) / 30.0);
-      frame_buffer_printf(buf, "\033[38;2;%u;%u;%um%c\033[0m", color.r, color.g, color.b, text[i]);
+  for (int offset = 0; offset < bytes;) {
+    int character_bytes = utf8_next_char_bytes(text + offset, (size_t)(bytes - offset));
+    if (character_bytes <= 0)
+      character_bytes = 1;
+    bool is_space = character_bytes == 1 && text[offset] == ' ';
+    if (colors && !is_space) {
+      rgb_pixel_t color = get_rainbow_color_rgb((offset + frame / 5.0) / 30.0);
+      frame_buffer_printf(buf, "\033[38;2;%u;%u;%um%.*s\033[0m", color.r, color.g, color.b, character_bytes, text + offset);
     } else {
-      frame_buffer_printf(buf, "%c", text[i]);
+      frame_buffer_printf(buf, "%.*s", character_bytes, text + offset);
     }
+    offset += character_bytes;
   }
   frame_buffer_printf(buf, "\033[K\r\n");
 }
@@ -52,6 +59,12 @@ void invitation_render_logo(frame_buffer_t *buf, int cols, int frame, bool color
     snprintf(line, sizeof(line), "%-*s", width, ascii_logo[i]);
     centered_line(buf, line, width < cols ? width : cols, cols, frame, colors);
   }
+}
+
+void invitation_render_rainbow_clouds(frame_buffer_t *buf, int cols, int frame, bool colors, bool unicode) {
+  const char *clouds = unicode ? "╭─╮  ╭─╮  ╭─╮" : "(__)  (__)  (__)";
+  int bytes = (int)strlen(clouds);
+  centered_line(buf, clouds, bytes, cols, frame + 9, colors);
 }
 
 void invitation_render(frame_buffer_t *buf, terminal_size_t size, const char *session, bool joining, int frame, bool colors) {

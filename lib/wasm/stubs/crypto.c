@@ -1,8 +1,9 @@
 /**
- * @file stubs/crypto.c
+ * @file lib/wasm/stubs/crypto.c
  * @brief Stub implementations for crypto-related functions in WASM build
  */
 
+#include <ascii-chat/crypto/known_hosts.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/crypto.h>
@@ -79,3 +80,5 @@ void key_identity_announce(const char *label, const public_key_t *key) {
   (void)label;
   (void)key;
 }
+
+void known_hosts_destroy(void) {}

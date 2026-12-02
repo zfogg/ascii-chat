@@ -18,4 +18,5 @@ export { AsciiCanvas } from "./AsciiRenderer";
 export type {
   AsciiRendererHandle,
   AsciiRendererProps,
+  SessionReconnectView,
 } from "./AsciiRenderer/types";

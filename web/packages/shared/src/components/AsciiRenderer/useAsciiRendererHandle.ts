@@ -2,7 +2,7 @@ import { CanvasRenderer } from "ascii-chat";
 import { useLayoutEffect } from "react";
 import { RasterWorker } from "./RasterWorker";
 import { browserKeyCode } from "./keyboard";
-import type { SessionUiEvent } from "./types";
+import type { SessionReconnectView, SessionUiEvent } from "./types";
 import type { SessionUiBinding } from "../../wasm/generated/mirror-bindings";
 import type { KeyboardEvent } from "react";
 import {
@@ -12,6 +12,7 @@ import {
   useEffect,
   useImperativeHandle,
   useRef,
+  useState,
 } from "react";
 import type { AsciiRendererHandle } from "./types";
 import type { MirrorModule } from "../../wasm/mirror";
@@ -32,6 +33,7 @@ interface UseAsciiRendererHandleParams {
   showFps: boolean;
   uiLoading?: boolean;
   uiMessage?: string | undefined;
+  uiReconnect?: SessionReconnectView | undefined;
   onUiAction?: ((event: SessionUiEvent) => void) | undefined;
   zalgo?: number;
   onFpsChange: ((fps: number) => void) | undefined;
@@ -45,6 +47,7 @@ interface UseAsciiRendererHandleReturn {
   onKeyDown: (event: KeyboardEvent<HTMLCanvasElement>) => void;
   updateDimensions: (cols: number, rows: number) => void;
   fpsDisplayRef: RefObject<HTMLDivElement | null>;
+  reconnectAvailable: boolean;
 }
 
 export function useAsciiRendererHandle({
@@ -60,6 +63,7 @@ export function useAsciiRendererHandle({
   showFps,
   uiLoading = false,
   uiMessage = "Initializing...",
+  uiReconnect,
   onUiAction,
   zalgo = 0,
   onFpsChange,
@@ -118,12 +122,16 @@ export function useAsciiRendererHandle({
   );
 
   const uiRef = useRef<SessionUiBinding | null>(null);
+  const [reconnectAvailable, setReconnectAvailable] = useState(false);
   const uiModuleRef = useRef<MirrorModule | null>(null);
   const uiRendererRef = useRef<AsciiRendererBinding | null>(null);
-  const uiProps = useRef({ uiLoading, uiMessage, onUiAction });
+  const appliedReconnectRef = useRef<SessionReconnectView | undefined>(
+    undefined,
+  );
+  const uiProps = useRef({ uiLoading, uiMessage, uiReconnect, onUiAction });
   useLayoutEffect(() => {
-    uiProps.current = { uiLoading, uiMessage, onUiAction };
-  }, [uiLoading, uiMessage, onUiAction]);
+    uiProps.current = { uiLoading, uiMessage, uiReconnect, onUiAction };
+  }, [uiLoading, uiMessage, uiReconnect, onUiAction]);
   const ensureUi = useCallback(() => {
     const module = moduleRef.current;
     if (!module || !setupDoneRef.current) return null;
@@ -138,6 +146,8 @@ export function useAsciiRendererHandle({
       }
       uiRef.current = binding;
       uiModuleRef.current = module;
+      setReconnectAvailable(typeof binding.reconnecting === "function");
+      appliedReconnectRef.current = undefined;
     }
     const ui = uiRef.current;
     if (uiRendererRef.current !== rendererPtrRef.current) {
@@ -146,6 +156,13 @@ export function useAsciiRendererHandle({
     }
     ui.resize(dimensionsRef.current.cols, dimensionsRef.current.rows);
     ui.loading(uiProps.current.uiLoading, uiProps.current.uiMessage);
+    const reconnect = uiProps.current.uiReconnect;
+    const previous = appliedReconnectRef.current;
+    if (typeof ui.reconnecting === "function" && reconnect !== previous) {
+      if (reconnect) ui.reconnecting(true, ...reconnect);
+      else if (previous) ui.reconnecting(false, ...previous);
+      appliedReconnectRef.current = reconnect;
+    }
     return ui;
   }, [moduleRef, setupDoneRef, rendererPtrRef]);
 
@@ -404,5 +421,6 @@ export function useAsciiRendererHandle({
     onKeyDown,
     updateDimensions,
     fpsDisplayRef,
+    reconnectAvailable,
   };
 }

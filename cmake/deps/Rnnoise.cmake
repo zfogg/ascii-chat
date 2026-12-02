@@ -2,7 +2,8 @@
 # expose only the installed library/header to ascii-chat targets.
 include(ExternalProject)
 
-set(ASCIICHAT_RNNOISE_SOURCE_DIR "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/rnnoise")
+get_filename_component(_rnnoise_repo_root "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+set(ASCIICHAT_RNNOISE_SOURCE_DIR "${_rnnoise_repo_root}/deps/ascii-chat-deps/rnnoise")
 set(ASCIICHAT_RNNOISE_BUILD_DIR "${CMAKE_BINARY_DIR}/rnnoise-build")
 set(ASCIICHAT_RNNOISE_INSTALL_DIR "${CMAKE_BINARY_DIR}/rnnoise-install")
 
@@ -19,8 +20,8 @@ file(MAKE_DIRECTORY "${ASCIICHAT_RNNOISE_INSTALL_DIR}/include")
 
 # The Windows development environment may provide Bash without the autotools
 # bootstrap tools (notably autoreconf). Build the vendored RNNoise sources
-# directly there; Unix/musl keeps the upstream autotools path below.
-if(WIN32)
+# directly there and for WASM; Unix/musl keeps the upstream autotools path below.
+if(WIN32 OR EMSCRIPTEN)
     if(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
         # RNNoise's upstream C sources use five C99 variable-length arrays.
         # MSVC intentionally does not implement VLAs, so compile generated

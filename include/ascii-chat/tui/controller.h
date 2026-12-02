@@ -17,6 +17,7 @@ typedef enum {
   UI_SCREEN_STATUS,
   UI_SCREEN_MEDIA,
   UI_SCREEN_SPLASH,
+  UI_SCREEN_RECONNECT,
   UI_SCREEN_RENDER_PROGRESS,
   UI_SCREEN_LOGS,
   UI_SCREEN_ERRNO,
@@ -55,11 +56,16 @@ typedef enum {
   UI_TITLE_LOADING_URL,
   UI_TITLE_CONNECTING,
   UI_TITLE_RECONNECTING,
+  UI_TITLE_HANDSHAKE,
+  UI_TITLE_NEGOTIATING,
+  UI_TITLE_RECEIVING,
   UI_TITLE_CREATING_SESSION,
   UI_TITLE_JOINING_SESSION,
   UI_TITLE_WAITING_PEERS
 } ui_title_activity_t;
 void ui_controller_title_activity(ui_title_activity_t activity);
+/** Current connection or session activity published by the host. */
+ui_title_activity_t ui_controller_get_title_activity(void);
 void ui_controller_title_discovery(bool has_session, bool joining);
 /** Keep a complete terminal protocol packet and its flush separate from title updates.
  * Call outside presentation callbacks; application shutdown must follow packet completion. */

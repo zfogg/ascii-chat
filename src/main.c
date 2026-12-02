@@ -864,6 +864,10 @@ int main(int argc, char *argv[]) {
   const char *early_log_file = early_json_format ? NULL : log_file;
   asciichat_error_t init_result = asciichat_shared_init(early_log_file, is_client_like_mode, early_quiet_output);
   if (init_result != ASCIICHAT_OK) {
+    // Shared initialization may fail before the logger is available.
+    asciichat_error_context_t context;
+    const char *message = HAS_ERRNO(&context) ? context.context_message : asciichat_error_string(init_result);
+    fprintf(stderr, "ascii-chat: %s\n", message);
     return init_result;
   }
 
