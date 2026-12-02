@@ -447,6 +447,7 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture, sess
     }
 
     if (!should_exit()) {
+      ui_controller_title_activity(UI_TITLE_RECONNECTING);
       ui_reconnect_view_t reconnect = {.target = GET_OPTION(address),
                                        .transport = "LOST",
                                        .encryption = GET_OPTION(no_encrypt) ? "DISABLED" : "CUSTOM",

@@ -303,10 +303,24 @@ export function ClientPage({
     closeAudio,
   } = mediaAudio;
   const [recoveringConnection, setRecoveringConnection] = useState(false);
+  const frameQueueRef = useRef<AsciiFrame[]>([]);
+  const latestFrameRef = useRef<AsciiFrame | null>(null);
+  const presentedFrameRef = useRef<AsciiFrame | null>(null);
+  const previousConnectionState = useRef(ConnectionState.DISCONNECTED);
   const onConnectionStateChange = useCallback(
     (state: ConnectionState) => {
-      if (state === ConnectionState.ERROR) setRecoveringConnection(true);
-      if (state === ConnectionState.CONNECTED) setRecoveringConnection(false);
+      const previous = previousConnectionState.current;
+      previousConnectionState.current = state;
+      if (
+        state === ConnectionState.ERROR ||
+        (previous === ConnectionState.CONNECTED &&
+          state === ConnectionState.CONNECTING)
+      ) {
+        setRecoveringConnection(true);
+        frameQueueRef.current.length = 0;
+        latestFrameRef.current = null;
+        presentedFrameRef.current = null;
+      }
       if (state !== ConnectionState.CONNECTED) {
         audioStreamStartedRef.current = false;
         audioRef.current?.stopCapture();
@@ -451,14 +465,11 @@ export function ClientPage({
   }, [settings]);
 
   // Render loop for displaying received frames at target FPS (decoupled from network arrival rate)
-  const frameQueueRef = useRef<AsciiFrame[]>([]);
-  const latestFrameRef = useRef<AsciiFrame | null>(null);
 
   const renderLoopStartTimeRef = useRef<number>(0);
 
   const frameHashesRef = useRef<Record<string, number>>({});
   const onFrameAvailableRef = useRef<(() => void) | null>(null);
-  const presentedFrameRef = useRef<AsciiFrame | null>(null);
 
   // Simple hash function for frame content
   const hashFrame = (content: string): string => {
@@ -518,7 +529,8 @@ export function ClientPage({
     const retrying =
       recoveringConnection &&
       (connectionState === ConnectionState.CONNECTING ||
-        connectionState === ConnectionState.HANDSHAKE);
+        connectionState === ConnectionState.HANDSHAKE ||
+        connectionState === ConnectionState.CONNECTED);
     if (!failed && !retrying) return undefined;
     const normalizedUrl = serverUrl.toLowerCase();
     const transport = discoveryMode
@@ -538,8 +550,12 @@ export function ClientPage({
       serverUrl,
       failed ? `LOST / ${transport}` : transport,
       encryption,
-      connectionState === ConnectionState.HANDSHAKE ? "ACTIVE" : "WAITING",
-      "WAITING",
+      connectionState === ConnectionState.CONNECTED
+        ? "COMPLETE"
+        : connectionState === ConnectionState.HANDSHAKE
+          ? "ACTIVE"
+          : "WAITING",
+      connectionState === ConnectionState.CONNECTED ? "READY" : "WAITING",
       failed ? error || status : "",
       0,
       0,
@@ -854,6 +870,7 @@ export function ClientPage({
     (event?: { preventDefault(): void }) => {
       // React can reuse this button as Connect before the click's default action.
       event?.preventDefault();
+      previousConnectionState.current = ConnectionState.DISCONNECTED;
       setRecoveringConnection(false);
       setCreatingSession(false);
       setConnectionRequested(false);
@@ -1051,6 +1068,7 @@ export function ClientPage({
           }
 
           presentedFrameRef.current = visualAnimation ? null : frame;
+          if (frame) setRecoveringConnection(false);
           // Track if this is a new unique frame we haven't seen before
           if (!frameHashesRef.current[frameHash]) {
             cumulativeUniqueFramesRef.current++;
@@ -1781,7 +1799,7 @@ export function ClientPage({
                   event.action === 13 &&
                   connectionState === ConnectionState.ERROR
                 )
-                  void connectToServer().catch(() => {});
+                  void connectToServer({ showErrors: false }).catch(() => {});
               }}
               zalgo={settings.zalgo ?? 0}
               columns={settings.width}

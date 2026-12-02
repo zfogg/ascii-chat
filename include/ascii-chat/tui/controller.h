@@ -64,6 +64,8 @@ typedef enum {
   UI_TITLE_WAITING_PEERS
 } ui_title_activity_t;
 void ui_controller_title_activity(ui_title_activity_t activity);
+/** Current connection or session activity published by the host. */
+ui_title_activity_t ui_controller_get_title_activity(void);
 void ui_controller_title_discovery(bool has_session, bool joining);
 /** Keep a complete terminal protocol packet and its flush separate from title updates.
  * Call outside presentation callbacks; application shutdown must follow packet completion. */

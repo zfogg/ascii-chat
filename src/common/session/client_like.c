@@ -49,7 +49,7 @@ static bool client_like_capture_should_exit_adapter(void *user_data);
 static bool client_like_display_should_exit_adapter(void *user_data);
 static bool client_like_is_networked(session_client_like_kind_t kind);
 
-static void client_like_publish_reconnect(int attempt, int max_attempts, unsigned int retry_seconds, asciichat_error_t error, bool connected_before) {
+static void client_like_publish_reconnect(int attempt, int max_attempts, unsigned int retry_seconds, asciichat_error_t error, bool can_retry) {
   const char *address = GET_OPTION(address);
   const char *transport = "TCP";
   if (address && strncmp(address, "wss://", 6) == 0)
@@ -73,8 +73,7 @@ static void client_like_publish_reconnect(int attempt, int max_attempts, unsigne
                               .attempts = max_attempts > 0 ? (uint32_t)max_attempts : 0,
                               .retry_seconds = retry_seconds,
                               .can_cancel = retry_seconds > 0,
-                              .can_retry = retry_seconds > 0,
-                              .connected_before = connected_before,
+                              .can_retry = can_retry,
                               .use_colors = true};
   asciichat_error_t result = ui_reconnect_controller_set(true, &view);
   if (result != ASCIICHAT_OK)
@@ -791,7 +790,8 @@ static asciichat_error_t client_like_run_session_attempts(const session_client_l
     // Apply reconnection delay if configured
     // Check APP_CALLBACK_BOOL(should_exit) frequently during sleep so SIGTERM can interrupt reconnection attempts
     unsigned int retry_delay_ms = config->reconnect_delay_ms;
-    if (result == ERROR_RATE_LIMITED || result == ERROR_SESSION_FULL) {
+    bool rejection_backoff = result == ERROR_RATE_LIMITED || result == ERROR_SESSION_FULL;
+    if (rejection_backoff) {
       unsigned int exponent = attempt > 5 ? 5 : (unsigned int)attempt;
       unsigned int rejection_delay_ms = 1000U << exponent;
       if (retry_delay_ms < rejection_delay_ms)
@@ -808,7 +808,7 @@ static asciichat_error_t client_like_run_session_attempts(const session_client_l
         if (config->kind == SESSION_CLIENT_LIKE_KIND_CLIENT) {
           unsigned int seconds = remaining_ms / 1000 + (remaining_ms % 1000 != 0);
           if (seconds != displayed_seconds) {
-            client_like_publish_reconnect(attempt + 1, max_attempts, seconds, result, false);
+            client_like_publish_reconnect(attempt + 1, max_attempts, seconds, result, !rejection_backoff);
             displayed_seconds = seconds;
           }
           if (ui_controller_screen_live(UI_SCREEN_RECONNECT)) {
@@ -817,7 +817,7 @@ static asciichat_error_t client_like_run_session_attempts(const session_client_l
               shutdown_request();
               return ERROR_SIGNAL_INTERRUPT;
             }
-            if (key == 'r')
+            if (key == 'r' && !rejection_backoff)
               break;
           }
         }

@@ -54,6 +54,7 @@ export type PacketReceivedCallback = (
 
 export class ClientConnection {
   readonly transportType = "websocket" as const;
+  canReconnect = true;
   private socket:
     | (PacketTransport & {
         connect(): Promise<void>;
@@ -99,6 +100,7 @@ export class ClientConnection {
       this.onStateChangeCallback?.(ConnectionState.CONNECTING);
       this.socket?.reconnect();
     } else {
+      this.canReconnect = false;
       this.socket?.close();
       this.transportState = ConnectionState.ERROR;
       this.onStateChangeCallback?.(ConnectionState.ERROR);
@@ -238,7 +240,7 @@ export class ClientConnection {
             console.log(
               "[ClientConnection] Unexpected disconnect, SocketBridge will attempt reconnect",
             );
-            // State changes will come from 'connecting' or 'open' events
+            this.onStateChangeCallback?.(ConnectionState.CONNECTING);
           } else {
             console.log(
               "[ClientConnection] Disconnected before ever connecting",

@@ -877,6 +877,10 @@ void ui_controller_title_render(ui_title_render_t phase) {
 void ui_controller_title_activity(ui_title_activity_t activity) {
   atomic_store_int(&g_title_activity, activity);
 }
+
+ui_title_activity_t ui_controller_get_title_activity(void) {
+  return (ui_title_activity_t)atomic_load_int(&g_title_activity);
+}
 void ui_controller_title_discovery(bool has_session, bool joining) {
   ui_controller_title_activity(joining ? UI_TITLE_JOINING_SESSION : has_session ? UI_TITLE_WAITING_PEERS : UI_TITLE_CREATING_SESSION);
 }

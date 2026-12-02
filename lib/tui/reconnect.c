@@ -35,7 +35,7 @@ static const char *status_or(const char *value) {
 static log_color_t status_color(const char *status) {
   if (!status)
     return LOG_COLOR_WARN;
-  if (!strcmp(status, "READY") || !strcmp(status, "CONNECTED") || !strcmp(status, "SECURE"))
+  if (!strcmp(status, "READY") || !strcmp(status, "CONNECTED") || !strcmp(status, "SECURE") || !strcmp(status, "COMPLETE"))
     return LOG_COLOR_INFO;
   if (!strcmp(status, "LOST") || !strcmp(status, "FAILED"))
     return LOG_COLOR_ERROR;
@@ -128,7 +128,8 @@ asciichat_error_t ui_reconnect_render(frame_buffer_t *out, terminal_size_t size,
   invitation_render_logo(out, size.cols - 1, (int)animation_frame, colors, false);
   ui_popup_frame_with_encoding(out, top, left, width, height, LOG_COLOR_RESET, unicode);
 
-  put_centered_colored(out, top + 2, size.cols, "CONNECTION LOST", LOG_COLOR_FATAL, colors);
+  bool transport_lost = view->transport && strncmp(view->transport, "LOST", 4) == 0;
+  put_centered_colored(out, top + 2, size.cols, transport_lost ? "CONNECTION LOST" : "RECONNECTING", transport_lost ? LOG_COLOR_FATAL : LOG_COLOR_WARN, colors);
 
   char target[UI_RECONNECT_TARGET_BUFFER_SIZE];
   char target_clipped[UI_RECONNECT_TARGET_BUFFER_SIZE];
@@ -182,6 +183,7 @@ terminal_size_t ui_reconnect_minimum(void) {
   return (terminal_size_t){.cols = 64, .rows = 28};
 }
 
+#ifndef __EMSCRIPTEN__
 static void ui_reconnect_controller_render(terminal_size_t size, const void *data) {
   if (!data) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Reconnect controller render requires a snapshot");
@@ -201,6 +203,18 @@ static void ui_reconnect_controller_render(terminal_size_t size, const void *dat
                               .can_retry = snapshot->can_retry,
                               .connected_before = snapshot->connected_before,
                               .use_colors = snapshot->use_colors};
+  if (view.retry_seconds == 0) {
+    ui_title_activity_t activity = ui_controller_get_title_activity();
+    bool transport_ready = activity == UI_TITLE_HANDSHAKE || activity == UI_TITLE_NEGOTIATING || activity == UI_TITLE_RECEIVING;
+    if (transport_ready && strncmp(view.transport, "LOST / ", 7) == 0)
+      view.transport += 7;
+    if (activity == UI_TITLE_HANDSHAKE)
+      view.handshake = "ACTIVE";
+    if (activity == UI_TITLE_NEGOTIATING || activity == UI_TITLE_RECEIVING) {
+      view.handshake = "COMPLETE";
+      view.protocol = activity == UI_TITLE_RECEIVING ? "READY" : "NEGOTIATING";
+    }
+  }
   frame_buffer_t *output = frame_buffer_create(size.rows, size.cols);
   if (!output) {
     SET_ERRNO(ERROR_MEMORY, "Cannot allocate reconnect frame buffer");
@@ -241,3 +255,4 @@ asciichat_error_t ui_reconnect_controller_set(bool visible, const ui_reconnect_v
   snapshot.use_colors = view->use_colors;
   return ui_controller_submit(UI_SCREEN_RECONNECT, STDERR_FILENO, ui_reconnect_minimum(), ui_reconnect_controller_render, &snapshot, sizeof(snapshot));
 }
+#endif

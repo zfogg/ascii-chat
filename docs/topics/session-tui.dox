@@ -29,6 +29,10 @@
  * `SessionUiBinding.reconnecting()`, which keeps drawing and input in the
  * same C session as the splash and media. Hosts declare whether cancel and
  * immediate retry are available independently of the countdown.
+ * A browser client retries transient failures before and after its first
+ * successful connection and keeps the reconnect view until fresh media is
+ * ready. Native retries preserve the server rejection backoff and show
+ * handshake and protocol progress as the connection advances.
  *
  * `session_splash.c` renders the existing rainbow logo and connection header into
  * a frame buffer. `session_help.c` renders the keyboard/settings screen without a

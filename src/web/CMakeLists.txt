@@ -63,6 +63,7 @@ endif()
 # Dependency modules expose imported or interface targets.
 include(FetchContent)
 get_filename_component(_cmake_dir "${CMAKE_CURRENT_SOURCE_DIR}/../../cmake" ABSOLUTE)
+include(${_cmake_dir}/utils/SourceDependency.cmake)
 include(${_cmake_dir}/deps/Libsodium.cmake)
 
 include(${_cmake_dir}/deps/PCRE2.cmake)
