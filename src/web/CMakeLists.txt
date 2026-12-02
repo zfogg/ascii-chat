@@ -83,9 +83,6 @@ include(${_cmake_dir}/deps/RNNoise.cmake)
 set(LIBPLATFORM_WASM_APPLICATION_ADAPTERS ON)
 include(${_cmake_dir}/dependencies/Libplatform.cmake)
 
-# TOML (using tomlc17 from deps)
-# No FetchContent needed - using vendored tomlc17
-
 # Path to main ascii-chat library
 set(LIB_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../lib)
 set(INCLUDE_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../include)
@@ -116,7 +113,6 @@ include_directories(
     ${DEPS_ROOT}/ascii-chat-deps/tomlc17/src
     ${DEPS_ROOT}/ascii-chat-deps/utf8proc
     ${DEPS_ROOT}/ascii-chat-deps/yyjson/src
-    ${LIBFLAGS_ROOT}/include
 )
 if(EMSCRIPTEN)
     include_directories(SYSTEM /home/zfogg/.cache/emscripten/sysroot/include)
@@ -144,9 +140,10 @@ set(PLATFORM_SRC
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/string.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/system.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/terminal.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/actions.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/keyboard.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/backtrace.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/misc.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/system.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/terminal.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/network.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/util.c)
 
@@ -156,8 +153,9 @@ set(ASCIICHAT_WASM_STUBS
     ${LIB_ROOT}/wasm/stubs/crypto.c
     ${LIB_ROOT}/wasm/stubs/ffmpeg_decoder.c
     ${LIB_ROOT}/wasm/stubs/log.c
-    ${LIB_ROOT}/wasm/stubs/manpage.c
-    ${LIB_ROOT}/wasm/stubs/misc.c
+    ${LIB_ROOT}/wasm/stubs/h265_encoder.c
+    ${LIB_ROOT}/wasm/stubs/mdns.c
+    ${LIB_ROOT}/wasm/stubs/render_file.c
     ${LIB_ROOT}/wasm/stubs/stats.c
     ${LIB_ROOT}/wasm/stubs/video.c)
 
@@ -170,10 +168,18 @@ set(WASM_RENDERER_SRC
     ${LIB_ROOT}/media/render/terminal.c
 )
 
-# Third-party dependencies (source-included)
-set(TOML_SRC
-    ${DEPS_ROOT}/ascii-chat-deps/tomlc17/src/tomlc17.c
-)
+# Build libflags from its own source list using the dependencies already
+# configured for this WASM build.
+set(LIBFLAGS_SOURCE_DIR "${LIBFLAGS_ROOT}")
+set(LIBFLAGS_LIBPLATFORM_SOURCE_DIR "${DEPS_ROOT}/ascii-chat-deps/libplatform")
+set(LIBFLAGS_TOMLC17_SOURCE_DIR "${DEPS_ROOT}/ascii-chat-deps/tomlc17")
+set(LIBFLAGS_PCRE2_TARGET asciichat-pcre2)
+add_library(libflags-tomlc17 STATIC "${LIBFLAGS_TOMLC17_SOURCE_DIR}/src/tomlc17.c")
+target_compile_options(libflags-tomlc17 PRIVATE -pthread)
+
+include("${LIBFLAGS_ROOT}/cmake/LibflagsTarget.cmake")
+add_subdirectory("${LIBFLAGS_ROOT}/lib" "${CMAKE_CURRENT_BINARY_DIR}/libflags" EXCLUDE_FROM_ALL)
+target_compile_options(flags PRIVATE -pthread)
 
 # Generated font data (created by cmake/targets/Fonts.cmake at configure time)
 # Fonts are generated in the parent build directory before WASM configure runs
@@ -224,23 +230,6 @@ set(LIB_SRC_COMMON
 
     # Options system
     ${LIB_ROOT}/../deps/ascii-chat-deps/yyjson/src/yyjson.c
-    ${LIBFLAGS_ROOT}/lib/builder/builder.c
-    ${LIBFLAGS_ROOT}/lib/commands.c
-    ${LIBFLAGS_ROOT}/lib/completions/completions.c
-    ${LIBFLAGS_ROOT}/lib/config/config.c
-    ${LIBFLAGS_ROOT}/lib/config/keys.c
-    ${LIBFLAGS_ROOT}/lib/format.c
-    ${LIBFLAGS_ROOT}/lib/explicit.c
-    ${LIBFLAGS_ROOT}/lib/help.c
-    ${LIBFLAGS_ROOT}/lib/json.c
-    ${LIBFLAGS_ROOT}/lib/levenshtein.c
-    ${LIBFLAGS_ROOT}/lib/log.c
-    ${LIBFLAGS_ROOT}/lib/manpage/formatter.c
-    ${LIBFLAGS_ROOT}/lib/manpage/manpage.c
-    ${LIBFLAGS_ROOT}/lib/manpage/parser.c
-    ${LIBFLAGS_ROOT}/lib/options.c
-    ${LIBFLAGS_ROOT}/lib/parsing/parsers.c
-    ${LIBFLAGS_ROOT}/lib/storage.c
     ${LIB_ROOT}/options/colorscheme.c
     ${LIB_ROOT}/options/options.c
     ${LIB_ROOT}/options/common.c
@@ -437,7 +426,6 @@ add_library(wasm-common OBJECT
     ${ASCIICHAT_WASM_STUBS}
     ${LIB_SRC_COMMON}
     ${WASM_RENDERER_SRC}
-    ${TOML_SRC}
     ${GENERATED_FONT_SRC}
 )
 
@@ -476,6 +464,7 @@ target_link_libraries(wasm-common PRIVATE
     asciichat-libsodium
     asciichat-pcre2
     asciichat-vterm
+    libflags::flags
 )
 
 # NOTE: FFmpeg is loaded at runtime via ffmpeg.wasm (npm package)
@@ -492,8 +481,11 @@ include(${_cmake_dir}/deps/FaceDetection.cmake)
 # Create WASM mirror module
 add_executable(mirror-web
     ${WEB_SRC_MIRROR}
-    ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/comprehensive.c
-    ${LIB_ROOT}/wasm/stubs/comprehensive.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/mirror_socket.c
+    ${LIB_ROOT}/wasm/stubs/mirror_audio.c
+    ${LIB_ROOT}/wasm/stubs/mirror_h265_encoder.c
+    ${LIB_ROOT}/wasm/stubs/mirror_network.c
+    ${LIB_ROOT}/wasm/stubs/mirror_thread_pool.c
     ${CMAKE_CURRENT_SOURCE_DIR}/bindings/session_ui.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/bindings/mirror_session.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/bindings/terminal_renderer.cpp
@@ -501,7 +493,6 @@ add_executable(mirror-web
     ${CMAKE_CURRENT_SOURCE_DIR}/bindings/test_pattern.cpp
     ${LIB_SRC_MIRROR_ONLY}
     ${WEB_SRC_FACE_FOLLOW}
-    $<TARGET_OBJECTS:wasm-common>
 )
 ascii_chat_add_face_detector(mirror-web)
 
@@ -518,6 +509,7 @@ target_link_options(mirror-web PRIVATE -pthread "-sPTHREAD_POOL_SIZE=Module['pth
 # Link dependencies with explicit library paths for wasm-ld
 
 target_link_libraries(mirror-web PRIVATE
+    wasm-common
     asciichat-icu
     asciichat-utf8proc
     asciichat-libsodium
@@ -572,7 +564,6 @@ add_executable(client-web
     ${LIB_SRC_CLIENT_CRYPTO}
     ${LIB_SRC_CLIENT_NETWORK}
     ${WEB_SRC_FACE_FOLLOW}
-    $<TARGET_OBJECTS:wasm-common>
 )
 ascii_chat_add_face_detector(client-web)
 
@@ -601,6 +592,7 @@ endif()
 
 # Link dependencies for client mode
 target_link_libraries(client-web PRIVATE
+    wasm-common
     asciichat-icu
     asciichat-utf8proc
     asciichat-fftw-float
@@ -734,11 +726,11 @@ add_executable(renderer-web
     ${CMAKE_CURRENT_SOURCE_DIR}/bindings/terminal_renderer.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/bindings/test_pattern.cpp
     ${LIB_SRC_MIRROR_ONLY}
-    $<TARGET_OBJECTS:wasm-common>
 )
 target_compile_definitions(renderer-web PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
 target_compile_options(renderer-web PRIVATE -pthread -msimd128 -sUSE_FREETYPE=1)
 target_link_libraries(renderer-web PRIVATE
+    wasm-common
     asciichat-icu
     asciichat-utf8proc
     asciichat-libsodium

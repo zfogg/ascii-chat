@@ -3,41 +3,37 @@
  * @brief Browser replacements for native command-line actions.
  */
 
-#include <options/actions.h>
+#include <ascii-chat/options/actions.h>
 #include <stddef.h>
 #include <string.h>
 
-// Action functions not supported in WASM mirror mode
-void action_completions(const char *shell_name, const char *output_path) {
-  (void)shell_name;
-  (void)output_path;
+// Action functions not supported in the browser
+void action_completions(const char *, const char *) {
   // No-op - shell completions not supported in WASM
 }
 
 void action_list_webcams(void) {
-  // No-op - webcam listing not supported in WASM mirror mode
+  // No-op - webcam listing not supported in the browser
 }
 
 void action_list_microphones(void) {
-  // No-op - microphone listing not supported in WASM mirror mode
+  // No-op - microphone listing not supported in the browser
 }
 
 void action_list_speakers(void) {
-  // No-op - speaker listing not supported in WASM mirror mode
+  // No-op - speaker listing not supported in the browser
 }
 
-void action_create_config(const char *path) {
-  (void)path;
+void action_create_config(const char *) {
   // No-op - config file creation not supported in WASM
 }
 
-void action_create_manpage(const char *path) {
-  (void)path;
+void action_create_manpage(const char *) {
   // No-op - man page creation not supported in WASM
 }
 
 void actions_execute_deferred(void) {
-  // No-op - no deferred actions in WASM mirror mode
+  // No-op - no deferred actions in the browser
 }
 
 void action_show_capabilities(void) {
