@@ -10,6 +10,7 @@ extern "C" {
 }
 #include <array>
 #include <cstdint>
+#include <new>
 #include <vector>
 
 class BrowserHostBinding;
@@ -21,6 +22,13 @@ struct HostTransportContext {
   BrowserHostBinding *owner = nullptr;
   uint32_t id = 0;
   acip_transport_t transport{};
+
+  void reset() {
+    owner = nullptr;
+    id = 0;
+    transport.~acip_transport_t();
+    new (&transport) acip_transport_t{};
+  }
 };
 
 class BrowserHostBinding {
@@ -44,11 +52,8 @@ public:
     session_host_destroy(host_);
     host_ = nullptr;
     packets_.clear();
-    for (auto &client : clients_) {
-      client.owner = nullptr;
-      client.id = 0;
-      client.transport = {};
-    }
+    for (auto &client : clients_)
+      client.reset();
   }
   uint32_t addClient();
   void removeClient(uint32_t id);
@@ -117,12 +122,11 @@ uint32_t BrowserHostBinding::addClient() {
       return 0;
     client.owner = this;
     client.id = id;
-    client.transport = {};
     client.transport.methods = &methods;
     client.transport.impl_data = &client;
     if (session_host_set_client_transport(host_, id, &client.transport, ACIP_TRANSPORT_BORROWED) != ASCIICHAT_OK) {
       session_host_remove_client(host_, id);
-      client = {};
+      client.reset();
       return 0;
     }
     return id;
@@ -136,7 +140,7 @@ void BrowserHostBinding::removeClient(uint32_t id) {
   session_host_remove_client(host_, id);
   for (auto &client : clients_)
     if (client.id == id)
-      client = {};
+      client.reset();
 }
 int BrowserHostBinding::setLocalClient(uint32_t id) {
   if (!host_)

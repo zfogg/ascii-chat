@@ -36,6 +36,12 @@ endif()
 set(CMAKE_C_STANDARD 23)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
+if(EMSCRIPTEN)
+    # The browser modules use shared memory. Their static dependencies must
+    # be built with the same atomics and bulk-memory features.
+    add_compile_options(-pthread)
+endif()
+
 # Note: EMSCRIPTEN_BUILD must be applied PER-TARGET, not globally
 # Global add_definitions() affects all targets including native dependency builds (Opus, etc)
 # Apply only to WASM executables and common library below
@@ -73,6 +79,8 @@ include(${_cmake_dir}/deps/Zstd.cmake)
 include(${_cmake_dir}/deps/Libvterm.cmake)
 include(${_cmake_dir}/deps/FFTW.cmake)
 include(${_cmake_dir}/deps/Utf8proc.cmake)
+include(${_cmake_dir}/deps/RNNoise.cmake)
+set(LIBPLATFORM_WASM_APPLICATION_ADAPTERS ON)
 include(${_cmake_dir}/dependencies/Libplatform.cmake)
 
 # TOML (using tomlc17 from deps)
@@ -98,6 +106,7 @@ include_directories(
     ${DEPS_ROOT}/ascii-chat-deps/libplatform/include
     ${DEPS_ROOT}/ascii-chat-deps/libplatform/lib
     ${INCLUDE_ROOT}
+    ${INCLUDE_ROOT}/ascii-chat
     ${DEPS_ROOT}/defer/cpp/include
     ${LIB_ROOT}
     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/common  # For session/*.h relative includes
@@ -128,7 +137,7 @@ set(WEB_SRC_MIRROR
     ${CMAKE_CURRENT_SOURCE_DIR}/mirror.c
 )
 
-# Platform implementations are supplied by the shared libplatform target.
+# Application-specific browser adapters complement the shared libplatform target.
 set(PLATFORM_SRC
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/filesystem.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/init.c
@@ -228,15 +237,15 @@ set(LIB_SRC_COMMON
     ${LIBFLAGS_ROOT}/lib/parsing/parsers.c
     ${LIBFLAGS_ROOT}/lib/storage.c
     ${LIB_ROOT}/options/colorscheme.c
-    ${LIB_ROOT}/options/core.c
+    ${LIB_ROOT}/options/options.c
     ${LIB_ROOT}/options/common.c
     ${LIB_ROOT}/options/enums.c
     ${LIB_ROOT}/options/strings.c
-    ${LIB_ROOT}/options/runtime.c
-    ${LIB_ROOT}/options/help.c
+    ${LIB_ROOT}/options/rcu.c
+    ${LIB_ROOT}/options/help_api.c
     ${LIB_ROOT}/options/config.c
-    ${LIB_ROOT}/options/parsing_parsers.c
-    ${LIB_ROOT}/options/parsing_validation.c
+    ${LIB_ROOT}/options/parsing/parsers.c
+    ${LIB_ROOT}/options/parsing/validation.c
     ${LIB_ROOT}/options/registry/audio.c
     ${LIB_ROOT}/options/registry/configuration.c
     ${LIB_ROOT}/options/registry/core.c
@@ -441,7 +450,7 @@ target_compile_definitions(wasm-common PRIVATE
 target_compile_options(wasm-common PRIVATE -pthread)
 # Suppress regparm attribute errors from system pthread.h in Emscripten builds
 target_compile_options(wasm-common PRIVATE -Wno-error -Qunused-arguments)
-target_link_options(wasm-common PRIVATE -pthread -sUSE_PTHREADS=1 -sPTHREAD_POOL_SIZE=4 -Wno-error=pthreads-mem-growth)
+target_link_options(wasm-common PRIVATE -pthread -sPTHREAD_POOL_SIZE=4 -Wno-error=pthreads-mem-growth)
 
 # Add FreeType support via the Emscripten port
 if(DEFINED EMSCRIPTEN)
@@ -497,7 +506,7 @@ target_compile_definitions(mirror-web PRIVATE
 
 # Enable Emscripten's pthread support and SIMD for video processing
 target_compile_options(mirror-web PRIVATE -pthread -msimd128 -sUSE_FREETYPE=1)
-target_link_options(mirror-web PRIVATE -pthread -sUSE_PTHREADS=1 "-sPTHREAD_POOL_SIZE=Module['pthreadPoolSize']??4" -Wno-error=pthreads-mem-growth -sUSE_FREETYPE=1)
+target_link_options(mirror-web PRIVATE -pthread "-sPTHREAD_POOL_SIZE=Module['pthreadPoolSize']??4" -Wno-error=pthreads-mem-growth -sUSE_FREETYPE=1)
 
 # Link dependencies with explicit library paths for wasm-ld
 
@@ -569,7 +578,7 @@ target_compile_definitions(client-web PRIVATE
 # Enable Emscripten's pthread support and FreeType, add library search paths
 target_compile_options(client-web PRIVATE -pthread -sUSE_FREETYPE=1)
 target_link_options(client-web PRIVATE
-    -pthread -sUSE_PTHREADS=1 "-sPTHREAD_POOL_SIZE=Module['pthreadPoolSize']??4" -Wno-error=pthreads-mem-growth -sUSE_FREETYPE=1
+    -pthread "-sPTHREAD_POOL_SIZE=Module['pthreadPoolSize']??4" -Wno-error=pthreads-mem-growth -sUSE_FREETYPE=1
 )
 
 if(EMSCRIPTEN AND EXISTS "${WEB_NODE_MODULES_DIR}/.bin/tsc")
@@ -577,7 +586,7 @@ if(EMSCRIPTEN AND EXISTS "${WEB_NODE_MODULES_DIR}/.bin/tsc")
         set_property(
             TARGET ${_web_wasm_target}
             PROPERTY RULE_LAUNCH_LINK
-            "${CMAKE_COMMAND} -E env PATH=${WEB_NODE_MODULES_DIR}/.bin:$ENV{PATH}")
+            "\"${CMAKE_COMMAND}\" -E env --modify \"PATH=path_list_prepend:${WEB_NODE_MODULES_DIR}/.bin\" --")
     endforeach()
 endif()
 
@@ -591,6 +600,7 @@ target_link_libraries(client-web PRIVATE
     asciichat-libsodium
     asciichat-pcre2
     asciichat-opus
+    asciichat-rnnoise
     asciichat-zstd
     asciichat-vterm
 )
@@ -734,7 +744,7 @@ add_custom_command(TARGET renderer-web POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E true)
 target_link_options(renderer-web PRIVATE
     --emit-tsd "${CMAKE_CURRENT_BINARY_DIR}/renderer-bindings.d.ts"
-    -pthread -sUSE_PTHREADS=1 "-sPTHREAD_POOL_SIZE=Module['pthreadPoolSize']??4" -Wno-error=pthreads-mem-growth -sUSE_FREETYPE=1
+    -pthread "-sPTHREAD_POOL_SIZE=Module['pthreadPoolSize']??4" -Wno-error=pthreads-mem-growth -sUSE_FREETYPE=1
     -lembind -sMODULARIZE=1 -sEXPORT_ES6=1 "-sEXPORT_NAME=RendererModule"
     "-sEXPORTED_FUNCTIONS=[]" "-sEXPORTED_RUNTIME_METHODS=HEAPU8,FS"
     -sENVIRONMENT=web,worker -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=32MB -sMAXIMUM_MEMORY=128MB
@@ -777,6 +787,19 @@ if(EMSCRIPTEN AND CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     include("${RECAST_TOOL_ROOT}/Recast.cmake")
 
     set(_ascii_wasm_defer_targets wasm-common mirror-web client-web renderer-web)
+    # Recast reads the compile database through host libclang. Expose the
+    # Emscripten driver's builtin headers as well as its target sysroot.
+    execute_process(COMMAND "${CMAKE_C_COMPILER}" -print-resource-dir
+        OUTPUT_VARIABLE _wasm_resource_dir OUTPUT_STRIP_TRAILING_WHITESPACE
+        COMMAND_ERROR_IS_FATAL ANY)
+    file(TO_CMAKE_PATH "${_wasm_resource_dir}" _wasm_resource_dir)
+    foreach(_wasm_target IN LISTS _ascii_wasm_defer_targets)
+        # The bindings wrap C headers in extern "C". Load the C++ atomic
+        # templates before any of those headers can bring them into that scope.
+        target_compile_options(${_wasm_target} PRIVATE
+            "-resource-dir=${_wasm_resource_dir}"
+            "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include libplatform/atomic.h>")
+    endforeach()
     recast_targets(${_ascii_wasm_defer_targets})
     # Defer parses headers before compiling, so libsodium's generated headers
     # must exist before any scan or transformation can run on a clean build.

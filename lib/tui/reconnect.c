@@ -6,6 +6,7 @@
 #include <ascii-chat/tui/too_small.h>
 #include <ascii-chat/ui/popup.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/util/string.h>
 #include <ascii-chat/util/utf8.h>
 #include <libplatform/terminal.h>
 #include <options/options.h>

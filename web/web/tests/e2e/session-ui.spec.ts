@@ -231,6 +231,53 @@ test("compiled C runtime retains newest covered frame, bounds input and tears do
   expect(result).toEqual(Array(10).fill(true));
 });
 
+test("compiled WASM reconnect view hands off to the fresh media frame", async ({
+  page,
+}) => {
+  await observe(page);
+  const result = await page.evaluate(async (url) => {
+    const { getMirrorModule } = await import(url);
+    const session = new (getMirrorModule().SessionUiBinding)(false);
+    const details = [
+      "ws://localhost",
+      "LOST / WebSocket",
+      "CUSTOM",
+      "WAITING",
+      "WAITING",
+      "connection closed",
+      2,
+      0,
+      0,
+      true,
+      true,
+      true,
+    ];
+    try {
+      session.resize(100, 34);
+      session.media("stale media");
+      session.tick(100);
+      session.reconnecting(true, ...details);
+      const reconnect = session.tick(200);
+      const action = session.key(114);
+      const accepted = session.media("fresh media");
+      const waiting = session.tick(400);
+      session.reconnecting(false, ...details);
+      const media = session.tick(500);
+      return { reconnect, action, accepted, waiting, media };
+    } finally {
+      session.delete();
+    }
+  }, moduleUrl);
+  expect(result.reconnect).toContain("CONNECTION LOST");
+  expect(result.reconnect).toContain("retry now");
+  expect(result.reconnect).not.toContain("stale media");
+  expect(result.action).toBe(13);
+  expect(result.accepted).toBe(0);
+  expect(result.waiting).toContain("CONNECTION LOST");
+  expect(result.media).toContain("fresh media");
+  expect(result.media).not.toContain("stale media");
+});
+
 test("C application logs survive search, log help, and media transitions", async ({
   page,
 }) => {

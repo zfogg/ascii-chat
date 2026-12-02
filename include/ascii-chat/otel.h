@@ -3,8 +3,6 @@
 #include <stdarg.h>
 #include <stdbool.h>
 #include <ascii-chat/stats/stats.h>
-#include <sqlite3.h>
-#include <gotel/sqlite.h>
 typedef enum {
 #define ASCII_OTEL_OPERATION(id, name, realtime) ASCII_OTEL_##id,
 #include <ascii-chat/otel_operations.def>
@@ -18,10 +16,9 @@ typedef enum {
   ASCII_OTEL_METRIC_COUNT
 } ascii_otel_metric_t;
 #ifndef __EMSCRIPTEN__
+#include <sqlite3.h>
 #include <gotel/gotel.h>
-#ifdef GOTEL_WITH_SQLITE
 #include <gotel/sqlite.h>
-#endif
 #ifdef __cplusplus
 extern "C" {
 #endif
