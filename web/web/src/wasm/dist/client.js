@@ -6690,8 +6690,8 @@ async function ClientModule(moduleArg = {}) {
     ignoredModuleProp("fetchSettings");
   }
   var ASM_CONSTS = {
-    2130352: () => Module.getRandomValue(),
-    2130388: () => {
+    2105744: () => Module.getRandomValue(),
+    2105780: () => {
       if (Module.getRandomValue === undefined) {
         try {
           var window_ = "object" === typeof window ? window : self;
