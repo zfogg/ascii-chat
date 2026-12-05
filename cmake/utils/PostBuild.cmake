@@ -22,8 +22,148 @@
 #   - All platforms: llvm-nm (for symbol validation)
 # =============================================================================
 
+# Keep the CLI and library on the same dependency prefix.
+function(asciichat_vcpkg_runtime_prefix output)
+  if(DEFINED _VCPKG_INSTALLED_DIR)
+    set(${output} "${_VCPKG_INSTALLED_DIR}" PARENT_SCOPE)
+  elseif(DEFINED VCPKG_INSTALLED_DIR)
+    set(${output} "${VCPKG_INSTALLED_DIR}" PARENT_SCOPE)
+  elseif(DEFINED ENV{VCPKG_ROOT})
+    set(${output} "$ENV{VCPKG_ROOT}/installed" PARENT_SCOPE)
+  else()
+    unset(${output} PARENT_SCOPE)
+  endif()
+endfunction()
+
+function(stage_windows_vcpkg_runtime TARGET_NAME)
+  if(WIN32)
+    include(${CMAKE_SOURCE_DIR}/cmake/utils/CopyDLL.cmake)
+    asciichat_vcpkg_runtime_prefix(VCPKG_INSTALLED)
+    if(DEFINED VCPKG_INSTALLED AND DEFINED VCPKG_TARGET_TRIPLET)
+      set(DLL_SOURCE_DIR "${VCPKG_INSTALLED}/${VCPKG_TARGET_TRIPLET}/bin")
+      if(CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev)$"
+         AND IS_DIRECTORY "${VCPKG_INSTALLED}/${VCPKG_TARGET_TRIPLET}/debug/bin")
+        set(DLL_SOURCE_DIR "${VCPKG_INSTALLED}/${VCPKG_TARGET_TRIPLET}/debug/bin")
+      endif()
+
+      # Copy every vcpkg runtime DLL. Keeping a hand-written list misses
+      # transitive dependencies (for example FreeType's PNG/Brotli DLLs).
+      file(GLOB VCPKG_DLLS RELATIVE "${DLL_SOURCE_DIR}"
+           "${DLL_SOURCE_DIR}/*.dll")
+
+      set(_runtime_dir_ids "")
+      foreach(_runtime IN LISTS ASCIICHAT_WEBRTC_RUNTIME_DLLS
+              ASCIICHAT_ICU_RUNTIME_DLLS)
+        get_filename_component(_runtime_name "${_runtime}" NAME)
+        list(REMOVE_ITEM VCPKG_DLLS "${_runtime_name}")
+        get_filename_component(_runtime_dir "${_runtime}" DIRECTORY)
+        string(MD5 _runtime_dir_id "${_runtime_dir}")
+        list(APPEND _runtime_dir_ids "${_runtime_dir_id}")
+        set(_runtime_dir_${_runtime_dir_id} "${_runtime_dir}")
+        list(APPEND _runtime_names_${_runtime_dir_id} "${_runtime_name}")
+      endforeach()
+      list(REMOVE_DUPLICATES _runtime_dir_ids)
+      foreach(_runtime_dir_id IN LISTS _runtime_dir_ids)
+        stage_dlls_for_target(
+          TARGET
+          ${TARGET_NAME}
+          NAMES
+          ${_runtime_names_${_runtime_dir_id}}
+          ALWAYS
+          SOURCE_DIR
+          "${_runtime_dir_${_runtime_dir_id}}"
+          COMMENT
+          "matching dependency runtime")
+      endforeach()
+
+      file(GLOB VCPKG_PDBS RELATIVE "${DLL_SOURCE_DIR}"
+           "${DLL_SOURCE_DIR}/*.pdb")
+
+      stage_dlls_for_target(
+        TARGET
+        ${TARGET_NAME}
+        NAMES
+        ${VCPKG_DLLS}
+        SOURCE_DIR
+        "${DLL_SOURCE_DIR}"
+        COMMENT
+        "from vcpkg")
+
+      if(VCPKG_PDBS)
+        stage_dlls_for_target(
+          TARGET
+          ${TARGET_NAME}
+          NAMES
+          ${VCPKG_PDBS}
+          SOURCE_DIR
+          "${DLL_SOURCE_DIR}"
+          COMMENT
+          "from vcpkg")
+      endif()
+
+      message(
+        STATUS
+          "DLL/PDB staging: using ${BoldCyan}cmake -E copy${ColorReset} from ${BoldBlue}${DLL_SOURCE_DIR}${ColorReset}"
+      )
+
+      # vcpkg Debug DLLs use the MSVC Debug CRT, which is not on PATH.
+      if(CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev)$")
+        if(VCPKG_TARGET_TRIPLET MATCHES "^arm64-")
+          set(_debug_crt_arch arm64)
+        else()
+          set(_debug_crt_arch x64)
+        endif()
+
+        if(ASCIICHAT_NMAKE_EXECUTABLE)
+          string(REGEX REPLACE "/VC/.*" "" _vs_install_dir
+                 "${ASCIICHAT_NMAKE_EXECUTABLE}")
+          file(
+            GLOB _msvc_debug_crt_dirs
+            "${_vs_install_dir}/VC/Redist/MSVC/*/debug_nonredist/${_debug_crt_arch}/Microsoft.VC*.DebugCRT"
+          )
+          if(_msvc_debug_crt_dirs)
+            list(SORT _msvc_debug_crt_dirs COMPARE NATURAL ORDER DESCENDING)
+            list(GET _msvc_debug_crt_dirs 0 _msvc_debug_crt_dir)
+            stage_dlls_for_target(
+              TARGET
+              ${TARGET_NAME}
+              NAMES
+              msvcp140d.dll
+              vcruntime140d.dll
+              vcruntime140_1d.dll
+              SOURCE_DIR
+              "${_msvc_debug_crt_dir}"
+              COMMENT
+              "from MSVC Debug CRT")
+          endif()
+        endif()
+
+        set(_ucrt_debug_dir
+            "${WINDOWS_KITS_DIR}/bin/${WINDOWS_SDK_VERSION}/${_debug_crt_arch}/ucrt"
+        )
+        if(EXISTS "${_ucrt_debug_dir}/ucrtbased.dll")
+          stage_dlls_for_target(
+            TARGET
+            ${TARGET_NAME}
+            NAMES
+            ucrtbased.dll
+            SOURCE_DIR
+            "${_ucrt_debug_dir}"
+            COMMENT
+            "from Windows SDK Debug UCRT")
+        endif()
+      endif()
+    else()
+      message(
+        STATUS
+          "DLL/PDB staging: ${BoldYellow}skipped${ColorReset} (vcpkg not configured)"
+      )
+    endif()
+  endif()
+endfunction()
+
 # Copy DLL dependencies and PDBs to bin directory on Windows
-# vcpkg's applocal.ps1 is disabled via VCPKG_APPLOCAL_DEPS=OFF in Init.cmake
+# The executable uses project staging for vcpkg and source dependencies.
 function(copy_windows_dlls TARGET_NAME)
   if(WIN32)
     if(CMAKE_BUILD_TYPE STREQUAL "Release" AND ASCIICHAT_ENFORCE_STATIC_RELEASE)
@@ -158,137 +298,8 @@ function(copy_windows_dlls TARGET_NAME)
       endif()
     endif()
 
-    # Determine vcpkg installed directory
-    if(DEFINED _VCPKG_INSTALLED_DIR)
-      set(VCPKG_INSTALLED "${_VCPKG_INSTALLED_DIR}")
-    elseif(DEFINED VCPKG_INSTALLED_DIR)
-      set(VCPKG_INSTALLED "${VCPKG_INSTALLED_DIR}")
-    elseif(DEFINED ENV{VCPKG_ROOT})
-      set(VCPKG_INSTALLED "$ENV{VCPKG_ROOT}/installed")
-    endif()
-
-    if(DEFINED VCPKG_INSTALLED AND DEFINED VCPKG_TARGET_TRIPLET)
-      # Debug and Dev use vcpkg's debug runtime; release-style builds
-      # use the matching release runtime.
-      if(CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev)$")
-        set(DLL_SOURCE_DIR
-            "${VCPKG_INSTALLED}/${VCPKG_TARGET_TRIPLET}/debug/bin")
-      else()
-        set(DLL_SOURCE_DIR "${VCPKG_INSTALLED}/${VCPKG_TARGET_TRIPLET}/bin")
-      endif()
-
-      # Copy every vcpkg runtime DLL. Keeping a hand-written list misses
-      # transitive dependencies (for example FreeType's PNG/Brotli DLLs).
-      file(GLOB VCPKG_DLLS RELATIVE "${DLL_SOURCE_DIR}"
-           "${DLL_SOURCE_DIR}/*.dll")
-
-      set(_webrtc_runtime_dir_ids "")
-      foreach(_runtime IN LISTS ASCIICHAT_WEBRTC_RUNTIME_DLLS
-              ASCIICHAT_ICU_RUNTIME_DLLS)
-        get_filename_component(_runtime_name "${_runtime}" NAME)
-        list(REMOVE_ITEM VCPKG_DLLS "${_runtime_name}")
-        get_filename_component(_runtime_dir "${_runtime}" DIRECTORY)
-        string(MD5 _runtime_dir_id "${_runtime_dir}")
-        list(APPEND _webrtc_runtime_dir_ids "${_runtime_dir_id}")
-        set(_webrtc_runtime_dir_${_runtime_dir_id} "${_runtime_dir}")
-        list(APPEND _webrtc_runtime_names_${_runtime_dir_id} "${_runtime_name}")
-      endforeach()
-      list(REMOVE_DUPLICATES _webrtc_runtime_dir_ids)
-      foreach(_runtime_dir_id IN LISTS _webrtc_runtime_dir_ids)
-        stage_dlls_for_target(
-          TARGET
-          ${TARGET_NAME}
-          NAMES
-          ${_webrtc_runtime_names_${_runtime_dir_id}}
-          SOURCE_DIR
-          "${_webrtc_runtime_dir_${_runtime_dir_id}}"
-          COMMENT
-          "matching dependency runtime")
-      endforeach()
-
-      file(GLOB VCPKG_PDBS RELATIVE "${DLL_SOURCE_DIR}"
-           "${DLL_SOURCE_DIR}/*.pdb")
-
-      stage_dlls_for_target(
-        TARGET
-        ${TARGET_NAME}
-        NAMES
-        ${VCPKG_DLLS}
-        SOURCE_DIR
-        "${DLL_SOURCE_DIR}"
-        COMMENT
-        "from vcpkg")
-
-      if(VCPKG_PDBS)
-        stage_dlls_for_target(
-          TARGET
-          ${TARGET_NAME}
-          NAMES
-          ${VCPKG_PDBS}
-          SOURCE_DIR
-          "${DLL_SOURCE_DIR}"
-          COMMENT
-          "from vcpkg")
-      endif()
-
-      message(
-        STATUS
-          "DLL/PDB staging: using ${BoldCyan}cmake -E copy${ColorReset} from ${BoldBlue}${DLL_SOURCE_DIR}${ColorReset}"
-      )
-
-      # vcpkg Debug DLLs use the MSVC Debug CRT, which is not on PATH.
-      if(CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev)$")
-        if(VCPKG_TARGET_TRIPLET MATCHES "^arm64-")
-          set(_debug_crt_arch arm64)
-        else()
-          set(_debug_crt_arch x64)
-        endif()
-
-        if(ASCIICHAT_NMAKE_EXECUTABLE)
-          string(REGEX REPLACE "/VC/.*" "" _vs_install_dir
-                 "${ASCIICHAT_NMAKE_EXECUTABLE}")
-          file(
-            GLOB _msvc_debug_crt_dirs
-            "${_vs_install_dir}/VC/Redist/MSVC/*/debug_nonredist/${_debug_crt_arch}/Microsoft.VC*.DebugCRT"
-          )
-          if(_msvc_debug_crt_dirs)
-            list(SORT _msvc_debug_crt_dirs COMPARE NATURAL ORDER DESCENDING)
-            list(GET _msvc_debug_crt_dirs 0 _msvc_debug_crt_dir)
-            stage_dlls_for_target(
-              TARGET
-              ${TARGET_NAME}
-              NAMES
-              msvcp140d.dll
-              vcruntime140d.dll
-              vcruntime140_1d.dll
-              SOURCE_DIR
-              "${_msvc_debug_crt_dir}"
-              COMMENT
-              "from MSVC Debug CRT")
-          endif()
-        endif()
-
-        set(_ucrt_debug_dir
-            "${WINDOWS_KITS_DIR}/bin/${WINDOWS_SDK_VERSION}/${_debug_crt_arch}/ucrt"
-        )
-        if(EXISTS "${_ucrt_debug_dir}/ucrtbased.dll")
-          stage_dlls_for_target(
-            TARGET
-            ${TARGET_NAME}
-            NAMES
-            ucrtbased.dll
-            SOURCE_DIR
-            "${_ucrt_debug_dir}"
-            COMMENT
-            "from Windows SDK Debug UCRT")
-        endif()
-      endif()
-    else()
-      message(
-        STATUS
-          "DLL/PDB staging: ${BoldYellow}skipped${ColorReset} (vcpkg not configured)"
-      )
-    endif()
+    stage_windows_vcpkg_runtime(${TARGET_NAME})
+    asciichat_vcpkg_runtime_prefix(VCPKG_INSTALLED)
 
     # Stage FFmpeg separately only when it came from outside vcpkg. When
     # vcpkg supplied it, the active configuration's DLLs were included in

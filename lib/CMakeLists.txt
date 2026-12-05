@@ -1868,6 +1868,12 @@ else()
   set(ASCII_CHAT_UNIFIED_BUILD_TARGET build-ascii-chat-static-lib)
 endif()
 
+# Test and library-only builds need the same Windows runtime as the CLI.
+if(WIN32 AND ASCIICHAT_WEBRTC_RUNTIME_DLLS)
+  include(${CMAKE_SOURCE_DIR}/cmake/utils/PostBuild.cmake)
+  stage_windows_vcpkg_runtime(${ASCII_CHAT_UNIFIED_BUILD_TARGET})
+endif()
+
 # Note: External dependencies (mimalloc, libsodium, portaudio, etc.) are linked
 # to the individual module libraries. When the executable links against
 # ascii-chat-static, it will get all the object files from the combined library,

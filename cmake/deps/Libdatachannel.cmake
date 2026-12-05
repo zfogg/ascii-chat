@@ -24,6 +24,11 @@ if(
       endforeach()
       set(ASCIICHAT_WEBRTC_RUNTIME_DLLS "${_webrtc_runtime_dlls}"
           CACHE INTERNAL "WebRTC sanitizer runtime" FORCE)
+      if(_webrtc_runtime_dlls)
+        # vcpkg deploys from debug/bin even when an imported target maps
+        # Debug to Release. Let the project's runtime staging own these DLLs.
+        set(VCPKG_APPLOCAL_DEPS OFF)
+      endif()
     endif()
     if(NOT TARGET asciichat-libdatachannel)
       add_library(asciichat-libdatachannel INTERFACE)
