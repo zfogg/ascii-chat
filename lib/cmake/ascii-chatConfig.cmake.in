@@ -66,7 +66,7 @@ if("static" IN_LIST _asciichat_components AND ascii-chat_static_FOUND AND NOT TA
             set_property(TARGET PkgConfig::_asciichat_macos_sdk PROPERTY
                 INTERFACE_LINK_OPTIONS "SHELL:${_asciichat_pkg_options}")
         endif()
-        set(_asciichat_deps PkgConfig::_asciichat_macos_sdk c++ m)
+        set(_asciichat_deps PkgConfig::_asciichat_macos_sdk @ASCIICHAT_MACOS_SDK_SYSTEM_LIBRARIES@)
         set(_asciichat_frameworks "@ASCIICHAT_MACOS_SDK_FRAMEWORKS@")
         foreach(_framework IN LISTS _asciichat_frameworks)
             list(APPEND _asciichat_deps "-framework ${_framework}")
