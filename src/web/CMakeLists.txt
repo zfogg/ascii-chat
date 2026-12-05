@@ -87,6 +87,8 @@ include(${_cmake_dir}/dependencies/Libplatform.cmake)
 set(LIB_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../lib)
 set(INCLUDE_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../include)
 set(DEPS_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../deps)
+# The pinned libplatform WASM adapters still include ascii-chat compatibility headers.
+target_include_directories(libplatform-objects PRIVATE "${INCLUDE_ROOT}" "${CMAKE_BINARY_DIR}/generated")
 set(LIBFLAGS_ROOT "${ASCIICHAT_DEPS_CACHE_ROOT}/libflags-src")
 if(NOT EXISTS "${LIBFLAGS_ROOT}/include/libflags/flags.h")
     set(LIBFLAGS_ROOT "${ASCIICHAT_DEPS_CACHE_ROOT}/../libflags-src")
