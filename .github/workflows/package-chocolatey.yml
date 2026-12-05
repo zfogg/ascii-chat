@@ -90,7 +90,9 @@ jobs:
           export LIB_X64_SHA256="$(sha256sum "$work/downloads/lib-x64.zip" | awk '{print tolower($1)}')"
           export LIB_ARM64_SHA256="$(sha256sum "$work/downloads/lib-arm64.zip" | awk '{print tolower($1)}')"
           for hash_name in RUNTIME_X64_SHA256 RUNTIME_ARM64_SHA256 LIB_X64_SHA256 LIB_ARM64_SHA256; do
-            printf -v "$hash_name" "%s" "${!hash_name#\\}"
+            hash_value="${!hash_name}"
+            hash_value="${hash_value#\\}"
+            printf -v "$hash_name" "%s" "$hash_value"
             export "$hash_name"
           done
           gomplate.exe --config="" --file "$TEMPLATE_ROOT/chocolatey/ascii-chat.nuspec.tmpl" --out "$work/ascii-chat/ascii-chat.nuspec"
