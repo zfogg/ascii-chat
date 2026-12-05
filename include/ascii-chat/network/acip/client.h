@@ -107,7 +107,7 @@ asciichat_error_t acip_send_image_frame(acip_transport_t *transport, const void 
  */
 asciichat_error_t acip_send_image_frame_h265(acip_transport_t *transport, h265_encoder_t *encoder, const void *pixel_data, uint32_t width, uint32_t height);
 
-/** Encode and send on the existing ACIP video route using caller-owned workspace. */
+/** Prepare RGB pixels for the selected codec, encode, and send using caller-owned packet workspace. */
 asciichat_error_t acip_send_image_frame_encoded(acip_transport_t *transport, h265_encoder_t *encoder, video_codec_t codec, const void *pixels, uint32_t width, uint32_t height,
                                                 buffer_workspace_t *workspace, bool *encoding_failed);
 

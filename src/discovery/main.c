@@ -1,10 +1,6 @@
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define DISCOVERY_MAIN_ERROR_BUFFER_SIZE 512
-/* Keep small HEVC inputs within the range of browser hardware decoders. */
-#define DISCOVERY_HEVC_MIN_WIDTH 240
-#define DISCOVERY_HEVC_MIN_HEIGHT 180
-#define DISCOVERY_HEVC_MAX_UPSCALED_EDGE 1280
 
 #include <ascii-chat/audio/limits.h>
 #include <ascii-chat/tui/input.h>
@@ -143,36 +139,6 @@ static void discovery_media_release(void *context) {
   client_audio_pipeline_destroy(receiver->audio_pipeline);
   receiver->audio_pipeline = NULL;
   log_info("DISCOVERY_MEDIA_RELEASED: workers=0");
-}
-
-static image_t *discovery_resize_upload(const image_t *source, size_t width, size_t height, bool pad) {
-  image_t *canvas = image_new(width, height);
-  if (!canvas)
-    return NULL;
-  if (!pad) {
-    image_resize(source, canvas);
-    return canvas;
-  }
-
-  // Extreme aspect ratios can hit the upscale limit before filling the canvas.
-  size_t content_width = width, content_height = height;
-  if (width * (size_t)source->h < height * (size_t)source->w)
-    content_height = (width * (size_t)source->h + (size_t)source->w - 1) / (size_t)source->w;
-  else
-    content_width = (height * (size_t)source->w + (size_t)source->h - 1) / (size_t)source->h;
-  image_t *content = image_new(content_width, content_height);
-  if (!content) {
-    image_destroy(canvas);
-    return NULL;
-  }
-  defer(image_destroy(content));
-  image_resize(source, content);
-  image_clear(canvas);
-  const size_t left = (width - content_width) / 2;
-  const size_t top = (height - content_height) / 2;
-  for (size_t y = 0; y < content_height; ++y)
-    memcpy(canvas->pixels + (top + y) * width + left, content->pixels + y * content_width, content_width * sizeof(rgb_pixel_t));
-  return canvas;
 }
 
 /**
@@ -849,38 +815,6 @@ role_dispatch:
               result = SET_ERRNO(ERROR_NOT_SUPPORTED, "Discovery host does not advertise %s uploads", codec == VIDEO_CODEC_H264 ? "H.264" : "HEVC");
             } else {
               bool encoding_failed = false;
-              bool pad = false;
-              ssize_t width = processed->w;
-              ssize_t height = processed->h;
-              if (codec == VIDEO_CODEC_H265 && (width < DISCOVERY_HEVC_MIN_WIDTH || height < DISCOVERY_HEVC_MIN_HEIGHT)) {
-                if (width * DISCOVERY_HEVC_MIN_HEIGHT < height * DISCOVERY_HEVC_MIN_WIDTH) {
-                  height = (height * DISCOVERY_HEVC_MIN_WIDTH + width - 1) / width;
-                  width = DISCOVERY_HEVC_MIN_WIDTH;
-                  if (height > DISCOVERY_HEVC_MAX_UPSCALED_EDGE) {
-                    height = DISCOVERY_HEVC_MAX_UPSCALED_EDGE;
-                    pad = true;
-                  }
-                } else {
-                  width = (width * DISCOVERY_HEVC_MIN_HEIGHT + height - 1) / height;
-                  height = DISCOVERY_HEVC_MIN_HEIGHT;
-                  if (width > DISCOVERY_HEVC_MAX_UPSCALED_EDGE) {
-                    width = DISCOVERY_HEVC_MAX_UPSCALED_EDGE;
-                    pad = true;
-                  }
-                }
-              }
-              width = (width + 1) & ~1;
-              height = (height + 1) & ~1;
-              if (width != processed->w || height != processed->h) {
-                image_t *resized = discovery_resize_upload(processed, (size_t)width, (size_t)height, pad);
-                if (!resized) {
-                  result = GET_ERRNO();
-                  image_destroy(processed);
-                  break;
-                }
-                image_destroy(processed);
-                processed = resized;
-              }
               if (!encoder) {
                 encoder = video_encoder_create(codec, (uint16_t)processed->w, (uint16_t)processed->h);
                 if (encoder)

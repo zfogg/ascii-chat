@@ -24,6 +24,7 @@
 #include <ascii-chat/util/overflow.h>
 #include <ascii-chat/crypto/crypto.h>
 #include <ascii-chat/video/h265/encoder.h>
+#include <ascii-chat/video/rgba/image.h>
 #include <string.h>
 
 // =============================================================================
@@ -145,6 +146,69 @@ asciichat_error_t acip_send_image_frame_h265(acip_transport_t *transport, h265_e
   return acip_send_image_frame_encoded(transport, encoder, VIDEO_CODEC_H265, pixel_data, width, height, &workspace, &encoding_failed);
 }
 
+// Keep tiny HEVC uploads within the range of browser hardware decoders.
+#define ACIP_HEVC_MIN_WIDTH 240
+#define ACIP_HEVC_MIN_HEIGHT 180
+#define ACIP_HEVC_MAX_UPSCALED_EDGE 1280
+
+static asciichat_error_t acip_prepare_encoded_image(const image_t *source, video_codec_t codec, image_t **resized) {
+  const size_t source_width = (size_t)source->w;
+  const size_t source_height = (size_t)source->h;
+  size_t width = source_width, height = source_height;
+  bool pad = false;
+  if (codec == VIDEO_CODEC_H265 && (width < ACIP_HEVC_MIN_WIDTH || height < ACIP_HEVC_MIN_HEIGHT)) {
+    if (width * ACIP_HEVC_MIN_HEIGHT < height * ACIP_HEVC_MIN_WIDTH) {
+      height = (height * ACIP_HEVC_MIN_WIDTH + width - 1) / width;
+      width = ACIP_HEVC_MIN_WIDTH;
+      if (height > ACIP_HEVC_MAX_UPSCALED_EDGE) {
+        height = ACIP_HEVC_MAX_UPSCALED_EDGE;
+        pad = true;
+      }
+    } else {
+      width = (width * ACIP_HEVC_MIN_HEIGHT + height - 1) / height;
+      height = ACIP_HEVC_MIN_HEIGHT;
+      if (width > ACIP_HEVC_MAX_UPSCALED_EDGE) {
+        width = ACIP_HEVC_MAX_UPSCALED_EDGE;
+        pad = true;
+      }
+    }
+  }
+  width = (width + 1) & ~(size_t)1;
+  height = (height + 1) & ~(size_t)1;
+  if (width == source_width && height == source_height)
+    return ASCIICHAT_OK;
+  if (width > UINT16_MAX || height > UINT16_MAX)
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Even video dimensions exceed the encoded frame header limits");
+
+  image_t *canvas = image_new(width, height);
+  if (!canvas)
+    return GET_ERRNO();
+  if (!pad) {
+    image_resize(source, canvas);
+  } else {
+    // Fit the content proportionally inside the even, bounded canvas.
+    size_t content_width = width, content_height = height;
+    if (width * source_height < height * source_width)
+      content_height = (width * source_height + source_width - 1) / source_width;
+    else
+      content_width = (height * source_width + source_height - 1) / source_height;
+    image_t *content = image_new(content_width, content_height);
+    if (!content) {
+      image_destroy(canvas);
+      return GET_ERRNO();
+    }
+    defer(image_destroy(content));
+    image_resize(source, content);
+    image_clear(canvas);
+    const size_t left = (width - content_width) / 2;
+    const size_t top = (height - content_height) / 2;
+    for (size_t y = 0; y < content_height; ++y)
+      memcpy(canvas->pixels + (top + y) * width + left, content->pixels + y * content_width, content_width * sizeof(rgb_pixel_t));
+  }
+  *resized = canvas;
+  return ASCIICHAT_OK;
+}
+
 asciichat_error_t acip_send_image_frame_encoded(acip_transport_t *transport, h265_encoder_t *encoder, video_codec_t codec, const void *pixels, uint32_t width, uint32_t height,
                                                 buffer_workspace_t *workspace, bool *encoding_failed) {
   if (!encoding_failed)
@@ -152,10 +216,21 @@ asciichat_error_t acip_send_image_frame_encoded(acip_transport_t *transport, h26
   *encoding_failed = false;
   if (!transport || !encoder || !pixels || !workspace || !width || !height || width > UINT16_MAX || height > UINT16_MAX || (codec != VIDEO_CODEC_H264 && codec != VIDEO_CODEC_H265))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid compressed video send");
+  const image_t source = {.w = (int)width, .h = (int)height, .pixels = (rgb_pixel_t *)pixels};
+  image_t *resized = NULL;
+  defer(image_destroy(resized));
+  asciichat_error_t result = acip_prepare_encoded_image(&source, codec, &resized);
+  if (result != ASCIICHAT_OK)
+    return result;
+  if (resized) {
+    width = (uint32_t)resized->w;
+    height = (uint32_t)resized->h;
+    pixels = resized->pixels;
+  }
   size_t capacity;
   if (checked_size_mul((size_t)width * height, 3, &capacity) != ASCIICHAT_OK || checked_size_add(capacity, 5 + 65536, &capacity) != ASCIICHAT_OK)
     return SET_ERRNO(ERROR_NETWORK_SIZE, "Compressed video workspace exceeds limits");
-  asciichat_error_t result = buffer_workspace_reserve(workspace, NULL, capacity);
+  result = buffer_workspace_reserve(workspace, NULL, capacity);
   if (result != ASCIICHAT_OK)
     return result;
   const packet_type_t type = codec == VIDEO_CODEC_H264 ? PACKET_TYPE_IMAGE_FRAME_H264 : PACKET_TYPE_IMAGE_FRAME_H265;
