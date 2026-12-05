@@ -62,7 +62,7 @@ jobs:
           AUR_USERNAME: ${{ secrets.AUR_USERNAME }}
         run: |
           if [[ -z "$AUR_USERNAME" ]]; then
-            echo "::error::AUR_USERNAME repository variable is not configured"
+            echo "::error::AUR_USERNAME secret is not configured"
             exit 1
           fi
           git clone "ssh://aur@aur.archlinux.org/ascii-chat.git" aur-ascii-chat
@@ -78,7 +78,7 @@ jobs:
             -v "$PWD/aur-libasciichat:/pkg/libasciichat" \
             archlinux:latest \
             bash -euc '
-              pacman -Sy --noconfirm --needed base-devel
+              pacman -Sy --noconfirm --needed base-devel pacman-contrib
               for package in ascii-chat libasciichat; do
                 cd "/pkg/$package"
                 sed -i "s/^pkgver=.*/pkgver=$VERSION/" PKGBUILD
