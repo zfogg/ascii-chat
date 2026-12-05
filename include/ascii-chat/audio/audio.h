@@ -81,7 +81,7 @@
 #include <libplatform/cond.h>
 #include <libplatform/mutex.h>
 #include <libplatform/thread.h>
-#include <options/options.h>
+#include <ascii-chat/options/options.h>
 
 #ifdef __cplusplus
 extern "C" {

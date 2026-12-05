@@ -66,6 +66,10 @@
  * Static consumers need pkg-config and the required development
  * packages; missing dependencies fail during configuration. Config files and
  * selected source-built support libraries relocate with the installed prefix.
+ * Include SDK headers as `<ascii-chat/...>` from the installed `include` root.
+ * The discovery database and telemetry integration are implementation details
+ * kept in the source tree. The installed-SDK smoke project compiles the logging
+ * and common headers as part of a consumer build.
  *
  * Windows consumers can match the SDK's CRT with the target property
  * `MSVC_RUNTIME_LIBRARY=${asciichat_MSVC_RUNTIME_LIBRARY}`. The installed-SDK

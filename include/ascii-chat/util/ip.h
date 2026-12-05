@@ -44,7 +44,9 @@
  * @date October 2025
  */
 
-#include "../common.h"
+#include <libplatform/socket.h>
+
+#include <ascii-chat/common.h>
 #include <stddef.h>
 #include <stdint.h>
 

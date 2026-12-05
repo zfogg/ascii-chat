@@ -25,6 +25,7 @@
 #include <ctype.h>
 #include <libplatform/filesystem.h>
 #include <recast/defer.h>
+#include <sodium.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

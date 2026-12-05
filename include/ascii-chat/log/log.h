@@ -38,14 +38,12 @@
 #define LOG_ATOMIC_UINT64_INIT(val)                                            \
   {                                                                            \
   }
-#include <libplatform/socket.h>
 #include <libplatform/system.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <time.h>
 
 /* Forward declarations */
-struct crypto_context_t;
 struct color_scheme_t; /* Opaque - full definition in ui/colors.h, only included
                           in logging.c */
 typedef struct color_scheme_t color_scheme_t;
@@ -1096,12 +1094,11 @@ void log_console_impl(log_level_t level, const char *file, int line,
  */
 void *log_get_template(void);
 
-/* Include crypto.h at the end to avoid circular dependency with time.h */
-#include "../crypto/crypto.h"
-
 #ifdef __cplusplus
 }
 #endif
+
+#include <ascii-chat/util/time.h>
 
 /** @} */ /* logging */
 

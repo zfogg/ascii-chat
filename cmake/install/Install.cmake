@@ -216,50 +216,36 @@ else()
   )
 endif()
 
-# Install public API headers
-# These headers are useful for developers who want to build tools/extensions for
-# ascii-chat
+# Recast materializes only headers it transforms. Install the source headers
+# first, then overlay any transformed versions with the same SDK exclusions.
 if(WIN32)
-  # Windows: Install all headers except POSIX-specific ones
-  install(
-    DIRECTORY "${CMAKE_BINARY_DIR}/recast_headers/include/ascii-chat/"
-    DESTINATION include/ascii-chat
-    COMPONENT Development
-    FILES_MATCHING
-    PATTERN "*.h"
-    PATTERN "version.h" EXCLUDE
-    PATTERN "*/internal/*" EXCLUDE
-    PATTERN "*/private/*" EXCLUDE
-    PATTERN "*/posix/*" EXCLUDE
-    PATTERN "*/linux/*" EXCLUDE
-    PATTERN "*/macos/*" EXCLUDE)
+  set(_sdk_platform_excludes PATTERN "*/posix/*" EXCLUDE
+      PATTERN "*/linux/*" EXCLUDE PATTERN "*/macos/*" EXCLUDE)
 elseif(APPLE)
-  # macOS: Install all headers except Windows and Linux-specific ones
-  install(
-    DIRECTORY "${CMAKE_BINARY_DIR}/recast_headers/include/ascii-chat/"
-    DESTINATION include/ascii-chat
-    COMPONENT Development
-    FILES_MATCHING
-    PATTERN "*.h"
-    PATTERN "version.h" EXCLUDE
-    PATTERN "*/internal/*" EXCLUDE
-    PATTERN "*/private/*" EXCLUDE
-    PATTERN "*/windows/*" EXCLUDE
-    PATTERN "*/linux/*" EXCLUDE)
+  set(_sdk_platform_excludes PATTERN "*/windows/*" EXCLUDE
+      PATTERN "*/linux/*" EXCLUDE)
 else()
-  # Linux: Install all headers except Windows and macOS-specific ones
+  set(_sdk_platform_excludes PATTERN "*/windows/*" EXCLUDE
+      PATTERN "*/macos/*" EXCLUDE)
+endif()
+set(_sdk_optional_headers)
+foreach(_sdk_header_root IN ITEMS "${CMAKE_SOURCE_DIR}"
+                                  "${CMAKE_BINARY_DIR}/recast_headers")
   install(
-    DIRECTORY "${CMAKE_BINARY_DIR}/recast_headers/include/ascii-chat/"
+    DIRECTORY "${_sdk_header_root}/include/ascii-chat/"
     DESTINATION include/ascii-chat
     COMPONENT Development
+    ${_sdk_optional_headers}
     FILES_MATCHING
     PATTERN "*.h"
     PATTERN "version.h" EXCLUDE
     PATTERN "*/internal/*" EXCLUDE
     PATTERN "*/private/*" EXCLUDE
-    PATTERN "*/windows/*" EXCLUDE
-    PATTERN "*/macos/*" EXCLUDE)
-endif()
+    PATTERN "discovery/database.h" EXCLUDE
+    PATTERN "otel.h" EXCLUDE
+    ${_sdk_platform_excludes})
+  set(_sdk_optional_headers OPTIONAL)
+endforeach()
 
 install(
   FILES "${CMAKE_BINARY_DIR}/generated/ascii-chat/version.h"

@@ -3,6 +3,7 @@
 /**
  * @file acds/database.h
  * @brief 💾 SQLite-based session management for discovery service
+ * @internal
  *
  * SQLite is the single source of truth for all session data.
  * All session operations (create, lookup, join, leave) go directly

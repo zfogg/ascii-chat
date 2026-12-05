@@ -18,7 +18,7 @@
 #include <ascii-chat/util/math.h>
 #include <ascii-chat/video/ascii/common.h>
 #include <libplatform/lifecycle.h>
-#include <options/options.h>
+#include <ascii-chat/options/options.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>

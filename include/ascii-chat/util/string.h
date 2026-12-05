@@ -1,7 +1,5 @@
 #pragma once
 
-#include <util/string.h>
-
 /**
  * @file util/string.h
  * @brief 🔤 String Manipulation and Shell Escaping Utilities

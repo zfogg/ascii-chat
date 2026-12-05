@@ -6,7 +6,7 @@
 
 #include <ascii-chat/network/acip/transport.h>
 #include <ascii-chat/network/packet/packet.h>
-#include <options/runtime.h>
+#include <ascii-chat/options/runtime.h>
 
 #ifdef __cplusplus
 extern "C" {
