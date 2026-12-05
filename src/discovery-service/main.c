@@ -29,6 +29,7 @@
 #include "discovery-service/main.h"
 #include "discovery-service/server.h"
 #include "common/session/server_like.h"
+#include "windows_service.h"
 #include <ascii-chat/discovery/identity.h>
 #include <ascii-chat/discovery/strings.h>
 #include <ascii-chat/common.h>
@@ -105,10 +106,15 @@ static asciichat_error_t acds_init_fn(void *user_data) {
   const char *acds_key_path = GET_OPTION(encrypt_key);
   char default_key_path[PLATFORM_MAX_PATH_LENGTH] = {0};
   if (!acds_key_path || acds_key_path[0] == '\0') {
-    const char *config_dir = get_config_dir();
-    if (config_dir) {
-      safe_snprintf(default_key_path, sizeof(default_key_path), "%sdiscovery_identity", config_dir);
-      acds_key_path = default_key_path;
+    if (windows_service_is_active()) {
+      acds_key_path = "discovery_identity";
+    } else {
+      char *config_dir = get_config_dir();
+      if (config_dir) {
+        safe_snprintf(default_key_path, sizeof(default_key_path), "%sdiscovery_identity", config_dir);
+        SAFE_FREE(config_dir);
+        acds_key_path = default_key_path;
+      }
     }
   }
   log_info("Loading identity key from %s", acds_key_path);
@@ -320,6 +326,7 @@ int acds_main(void) {
   session_server_like_config_t config = {
       // Required callbacks
       .init_fn = acds_init_fn,
+      .ready_fn = windows_service_ready,
       .init_user_data = NULL,
       .interrupt_fn = acds_interrupt_fn,
 

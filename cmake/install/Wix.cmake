@@ -188,11 +188,13 @@ set(CPACK_WIX_CMAKE_PACKAGE_REGISTRY "${PROJECT_VERSION}")
 # =============================================================================
 # Custom WiX Fragments
 # =============================================================================
-# Add custom WiX XML to create shortcuts, modify PATH, etc.
-
-# WiX patch file for custom configuration (temporarily disabled - needs WiX v4 format)
-# This will be merged with the auto-generated WiX file
-set(CPACK_WIX_PATCH_FILE "${CMAKE_SOURCE_DIR}/cmake/install/wix_patch.xml")
+# Merge PATH setup and service registrations into the generated runtime component.
+set(CPACK_WIX_PATCH_FILE "${CMAKE_BINARY_DIR}/wix_patch.xml")
+if(BUILD_EXECUTABLES)
+    configure_file("${CMAKE_CURRENT_LIST_DIR}/wix_patch.xml.in" "${CPACK_WIX_PATCH_FILE}" @ONLY)
+else()
+    unset(CPACK_WIX_PATCH_FILE)
+endif()
 
 # Create the WiX patch file if it doesn't exist
 #if(NOT EXISTS "${CMAKE_SOURCE_DIR}/cmake/install/wix_patch.xml")

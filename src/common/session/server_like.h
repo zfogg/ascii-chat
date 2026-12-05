@@ -36,6 +36,7 @@ typedef void (*session_server_like_status_fn)(void *user_data, ui_status_t *out_
 typedef struct session_server_like_config {
 
   session_server_like_init_fn init_fn;
+  void (*ready_fn)(void); // Optional notification after the listener starts.
   void *init_user_data;
 
   session_server_like_interrupt_fn interrupt_fn;

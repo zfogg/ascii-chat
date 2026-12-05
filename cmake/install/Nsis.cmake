@@ -4,7 +4,7 @@
 # Configures CPack to generate NSIS (.exe) installers on Windows
 #
 # NSIS (Nullsoft Scriptable Install System) creates self-extracting executable installers
-# that work without admin privileges and are easy to distribute.
+# that request administrator privileges for system installation.
 #
 # Prerequisites:
 #   - NSIS must be installed (makensis.exe in PATH)
@@ -59,27 +59,14 @@ set(CPACK_NSIS_CONTACT "${CPACK_PACKAGE_CONTACT}")
 # =============================================================================
 # PATH Environment Variable Configuration
 # =============================================================================
-# Add bin directory to PATH using custom NSIS code
-# CPACK_NSIS_MODIFY_PATH only adds $INSTDIR, but we need $INSTDIR\bin
-# This ensures 'ascii-chat' can be run from any directory
-# The installer will add to user PATH (HKCU) for non-admin installations
-
 set(CPACK_NSIS_MODIFY_PATH ON)
+set(CPACK_NSIS_EXECUTABLES_DIRECTORY "bin")
 
-# Custom NSIS code to add bin directory to PATH
-set(CPACK_NSIS_EXTRA_INSTALL_COMMANDS "
-    ; Add bin directory to user PATH (works without admin)
-    EnVar::SetHKCU
-    EnVar::AddValue \\\"PATH\\\" \\\"$INSTDIR\\\\bin\\\"
-    Pop \\\$0
-")
-
-set(CPACK_NSIS_EXTRA_UNINSTALL_COMMANDS "
-    ; Remove bin directory from user PATH
-    EnVar::SetHKCU
-    EnVar::DeleteValue \\\"PATH\\\" \\\"$INSTDIR\\\\bin\\\"
-    Pop \\\$0
-")
+if(BUILD_EXECUTABLES)
+    configure_file("${CMAKE_CURRENT_LIST_DIR}/WindowsServices.ps1.in"
+        "${CMAKE_BINARY_DIR}/WindowsServices.ps1" @ONLY)
+    set(CPACK_ASCIICHAT_NSIS_SERVICES_SCRIPT "${CMAKE_BINARY_DIR}/WindowsServices.ps1")
+endif()
 
 # =============================================================================
 # Installer Behavior

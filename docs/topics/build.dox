@@ -228,6 +228,36 @@
  * CPack output depends on host tools available during configuration. Inspect the
  * configure summary instead of assuming every host produces DEB, RPM, PKG, or NSIS.
  *
+ * @subsection build_windows_services Windows services
+ *
+ * The CPack MSI and NSIS installers register four Windows services. Each runs as
+ * the Windows Local Service account. All four are installed with startup type
+ * **Disabled** and are stopped. ZIP archives are portable installs.
+ *
+ * | Display name | Service name | Mode | Default TCP port |
+ * | --- | --- | --- | --- |
+ * | ascii-chat Server | `ascii-chat-Server` | `server` | 27224 |
+ * | ascii-chat Discovery Server | `ascii-chat-Discovery` | `discovery-service` | 27225 |
+ * | ascii-chat API Server | `ascii-chat-API` | `api-server` | 27229 |
+ * | ascii-chat MCP Server | `ascii-chat-MCP` | `mcp-server --transport http --server` | 27228 |
+ *
+ * Open **Services** (`services.msc`) as an administrator. In the properties of
+ * the service you want, change **Startup type** to **Manual** for on-demand use
+ * or **Automatic** for startup at boot. Select **Apply**, then **Start**.
+ * The equivalent on-demand commands in an elevated PowerShell session are:
+ *
+ * @code{.ps1}
+ * Set-Service -Name 'ascii-chat-Server' -StartupType Manual
+ * Start-Service -Name 'ascii-chat-Server'
+ * @endcode
+ *
+ * The service processes read configuration from the Local Service account's
+ * `%APPDATA%\ascii-chat` directory. Discovery stores its database and identity
+ * there. API and MCP listen on loopback by default.
+ * MCP uses the restricted HTTP mode. Installer upgrades stop and replace the
+ * services, so enable the services you use again after an upgrade. The
+ * uninstaller stops and removes the service registrations.
+ *
  * @section build_troubleshooting Troubleshooting
  *
  * - **Wrong compiler or SDK:** start with a fresh build directory and inspect `CMakeCache.txt`.

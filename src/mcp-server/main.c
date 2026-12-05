@@ -5,7 +5,7 @@
 #include <sodium.h>
 #include <uv.h>
 #include <ascii-chat/stats/runtime.h>
-#include <libplatform/systemd.h>
+#include "windows_service.h"
 #include <uv.h>
 
 static void mcp_stats_view(stats_view_t *view, void *data) {
@@ -20,6 +20,8 @@ static void mcp_stats_view(stats_view_t *view, void *data) {
 int mcp_server_main(void) {
   if (strcmp(GET_OPTION(mcp_transport), "http") && strcmp(GET_OPTION(mcp_transport), "stdio"))
     return SET_ERRNO(ERROR_CONFIG, "--transport must be http or stdio");
+  if (windows_service_is_active() && strcmp(GET_OPTION(mcp_transport), "http"))
+    return SET_ERRNO(ERROR_CONFIG, "The Windows MCP service requires --transport http");
   mcp_server_t *s = SAFE_CALLOC(1, sizeof(*s), mcp_server_t *);
   s->policy = (mcp_policy_t){.hosted = !strcmp(GET_OPTION(mcp_transport), "http"),
                              .restricted = GET_OPTION(mcp_server_restricted),
@@ -99,10 +101,6 @@ int mcp_server_main(void) {
     return SET_ERRNO(ERROR_MEMORY, "Cannot allocate MCP render jobs");
   }
   log_info("MCP server started (%s, %s capabilities, %u render jobs)", s->policy.hosted ? "HTTP" : "stdio", s->policy.restricted ? "restricted" : "local", s->policy.max_jobs);
-  if (s->policy.hosted) {
-    platform_systemd_notify_status("MCP HTTP listener started");
-    platform_systemd_notify_ready();
-  }
   stats_runtime_set_provider(mcp_stats_view, s);
   asciichat_error_t err = s->policy.hosted ? mcp_http_run(s) : mcp_stdio_run(s);
   stats_runtime_set_provider(NULL, NULL);
