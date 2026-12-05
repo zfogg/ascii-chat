@@ -23,8 +23,10 @@
 // recursion since this file IS the __isoc23_* implementation.
 extern long musl_strtol(const char *, char **, int) __asm__("strtol");
 extern long long musl_strtoll(const char *, char **, int) __asm__("strtoll");
-extern unsigned long musl_strtoul(const char *, char **, int) __asm__("strtoul");
-extern unsigned long long musl_strtoull(const char *, char **, int) __asm__("strtoull");
+extern unsigned long musl_strtoul(const char *, char **,
+                                  int) __asm__("strtoul");
+extern unsigned long long musl_strtoull(const char *, char **,
+                                        int) __asm__("strtoull");
 
 /**
  * @brief Convert string to long (C23 compatible)
@@ -98,7 +100,8 @@ unsigned long __isoc23_wcstoul(const wchar_t *str, wchar_t **endptr, int base) {
  * @param base Numeric base (0-36)
  * @return Converted value
  */
-unsigned long long __isoc23_wcstoull(const wchar_t *str, wchar_t **endptr, int base) {
+unsigned long long __isoc23_wcstoull(const wchar_t *str, wchar_t **endptr,
+                                     int base) {
   return wcstoull(str, endptr, base);
 }
 
@@ -355,7 +358,8 @@ void arc4random_buf(void *buf, size_t nbytes) {
  * @param buf        Random data structure (validated but not used)
  * @return 0 on success, -1 if parameters invalid
  */
-int initstate_r(unsigned int seed, char *statebuf, size_t statelen, struct random_data *buf) {
+int initstate_r(unsigned int seed, char *statebuf, size_t statelen,
+                struct random_data *buf) {
   (void)seed;
   // Validate parameters match glibc interface
   if (!statebuf || !buf || statelen < 32) {

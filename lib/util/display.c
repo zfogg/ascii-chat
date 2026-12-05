@@ -84,7 +84,8 @@ int display_height(const char *text, int terminal_width) {
 
         if (line_width > 0) {
           // Calculate how many display lines this wraps to
-          int display_lines = (line_width + terminal_width - 1) / terminal_width; // Ceiling division
+          int display_lines = (line_width + terminal_width - 1) /
+                              terminal_width; // Ceiling division
           total_lines += display_lines;
         } else {
           total_lines += 1;

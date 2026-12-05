@@ -469,8 +469,7 @@ asciichat_error_t session_protocol_update_settings(
   if (advertised->cols > 0 && advertised->rows > 0 &&
       *advertised_revision == options_revision())
     return ASCIICHAT_OK;
-  SAFE_MALLOC_DEFER_FREE(snapshot, sizeof(options_snapshot_t),
-                         options_snapshot_t *);
+  SAFE_MALLOC_DEFER_FREE(snapshot, sizeof(*snapshot), options_snapshot_t *);
   asciichat_error_t result = options_read_snapshot(snapshot);
   if (result != ASCIICHAT_OK) {
     return result;

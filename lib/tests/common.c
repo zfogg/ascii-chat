@@ -39,7 +39,8 @@ const char *test_get_binary_path(void) {
 
   // Try BUILD_DIR first if set
   if (build_dir) {
-    safe_snprintf(binary_path, sizeof(binary_path), "%s/bin/ascii-chat", build_dir);
+    safe_snprintf(binary_path, sizeof(binary_path), "%s/bin/ascii-chat",
+                  build_dir);
     if (access(binary_path, X_OK) == 0) {
       initialized = true;
       return binary_path;
@@ -55,7 +56,8 @@ const char *test_get_binary_path(void) {
       // Absolute paths for Docker
       in_docker ? "/app/build_docker/bin/ascii-chat" : NULL,
   };
-  const char *fallback = in_docker ? "./build_docker/bin/ascii-chat" : "./build/bin/ascii-chat";
+  const char *fallback =
+      in_docker ? "./build_docker/bin/ascii-chat" : "./build/bin/ascii-chat";
 #endif
 
   // Try each candidate path

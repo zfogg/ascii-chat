@@ -40,7 +40,8 @@ static void layout_print_colored_segment(FILE *stream, const char *seg) {
 }
 
 /** Copy a bounded layout segment and always terminate it. */
-static void layout_copy_segment(char *dst, size_t dst_size, const char *src, size_t length) {
+static void layout_copy_segment(char *dst, size_t dst_size, const char *src,
+                                size_t length) {
   if (!dst || dst_size == 0)
     return;
 
@@ -114,7 +115,9 @@ static bool is_metadata_start(const char *p) {
   return strncmp(buf, "(default:", 9) == 0 || strncmp(buf, "(env:", 5) == 0;
 }
 
-void layout_print_wrapped_description(FILE *stream, const char *text, int indent_width, int term_width, int continuation_indent_extra) {
+void layout_print_wrapped_description(FILE *stream, const char *text,
+                                      int indent_width, int term_width,
+                                      int continuation_indent_extra) {
   if (!text || !stream)
     return;
 
@@ -203,10 +206,12 @@ void layout_print_wrapped_description(FILE *stream, const char *text, int indent
 
     // Calculate actual display width from line_start to current position
     // (excluding ANSI codes)
-    int actual_width = calculate_segment_display_width(line_start, (int)(p - line_start));
+    int actual_width =
+        calculate_segment_display_width(line_start, (int)(p - line_start));
 
     // Check if we need to wrap
-    if (actual_width >= available_width && last_space && last_space > line_start) {
+    if (actual_width >= available_width && last_space &&
+        last_space > line_start) {
       // Print text up to break point with colors applied
       int text_len = (int)(last_space - line_start);
       char seg[BUFFER_SIZE_MEDIUM];
@@ -240,7 +245,10 @@ void layout_print_wrapped_description(FILE *stream, const char *text, int indent
  * ============================================================================
  */
 
-void layout_print_two_column_row(FILE *stream, const char *first_column, const char *second_column, int first_col_len, int term_width, int continuation_indent_extra) {
+void layout_print_two_column_row(FILE *stream, const char *first_column,
+                                 const char *second_column, int first_col_len,
+                                 int term_width,
+                                 int continuation_indent_extra) {
   if (!stream || !first_column || !second_column)
     return;
 
@@ -300,7 +308,8 @@ void layout_print_two_column_row(FILE *stream, const char *first_column, const c
     }
 
     // Print description with wrapping at second column position
-    layout_print_wrapped_description(stream, second_column, second_col_start, term_width, continuation_indent_extra);
+    layout_print_wrapped_description(stream, second_column, second_col_start,
+                                     term_width, continuation_indent_extra);
     fprintf(stream, "\n");
   } else if (force_single_column) {
     // Terminal too narrow, put description on next line with indent
@@ -312,7 +321,9 @@ void layout_print_two_column_row(FILE *stream, const char *first_column, const c
       for (int i = 0; i < description_indent; i++)
         fprintf(stream, " ");
 
-      layout_print_wrapped_description(stream, second_column, description_indent, term_width, continuation_indent_extra);
+      layout_print_wrapped_description(stream, second_column,
+                                       description_indent, term_width,
+                                       continuation_indent_extra);
       fprintf(stream, "\n");
     }
   } else {
@@ -326,7 +337,8 @@ void layout_print_two_column_row(FILE *stream, const char *first_column, const c
       // wrapping
       for (int i = 0; i < second_col_start; i++)
         fprintf(stream, " ");
-      layout_print_wrapped_description(stream, second_column, second_col_start, term_width, continuation_indent_extra);
+      layout_print_wrapped_description(stream, second_column, second_col_start,
+                                       term_width, continuation_indent_extra);
       fprintf(stream, "\n");
     }
   }

@@ -117,7 +117,8 @@ void wasm_log_to_console(int fd, const uint8_t *buf, size_t count) {
       // Create null-terminated string for console output
       // Copy buffer to local array and null-terminate
       static char msg_buffer[LOG_WASM_MSG_BUFFER_SIZE];
-      size_t copy_len = (count < sizeof(msg_buffer) - 1) ? count : (sizeof(msg_buffer) - 1);
+      size_t copy_len =
+          (count < sizeof(msg_buffer) - 1) ? count : (sizeof(msg_buffer) - 1);
       memcpy(msg_buffer, buf, copy_len);
       msg_buffer[copy_len] = '\0';
 

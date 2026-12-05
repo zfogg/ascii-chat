@@ -33,7 +33,8 @@
 
 // DLL export/import macros (must be included first to avoid circular
 // dependencies)
-#include <ascii-chat/api.h>       // IWYU pragma: keep
+#include <ascii-chat/api.h> // IWYU pragma: keep
+#include <ascii-chat/common/error_codes.h>
 #include <libplatform/compiler.h> // shared platform limits and compiler macros
 #include <libplatform/cond.h>
 #include <libplatform/filesystem.h> // platform file and descriptor helpers
@@ -86,7 +87,6 @@ typedef unsigned long long uint64_t;
  */
 
 #include "common/buffer_sizes.h" // Standard buffer size constants
-#include "common/error_codes.h"  // Error codes and error_string function
 #include "common/limits.h"       // MAX_CLIENTS, FPS limits, display name length
 #include "common/log_rates.h"    // Logging rate limit constants
 #include "common/protocol_constants.h" // Protocol version, features, compression, frames

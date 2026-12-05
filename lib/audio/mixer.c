@@ -43,14 +43,17 @@ static void mixer_distribute_samples(mixer_t *mixer) {
   for (int source = 0; source < mixer->max_sources; source++) {
     if (!mixer->source_ids[source] || !mixer->source_buffers[source])
       continue;
-    while (audio_ring_buffer_available_read(mixer->source_buffers[source]) > 0) {
-      size_t count = audio_ring_buffer_read(mixer->source_buffers[source], samples, OPUS_FRAME_SAMPLES);
+    while (audio_ring_buffer_available_read(mixer->source_buffers[source]) >
+           0) {
+      size_t count = audio_ring_buffer_read(mixer->source_buffers[source],
+                                            samples, OPUS_FRAME_SAMPLES);
       if (!count)
         break;
       for (int listener = 0; listener < mixer->max_sources; listener++) {
         if (listener == source || !mixer->source_ids[listener])
           continue;
-        mixer_listener_buffer_t *queue = mixer->listener_buffers[listener][source];
+        mixer_listener_buffer_t *queue =
+            mixer->listener_buffers[listener][source];
         if (!queue)
           continue;
         if (queue->count + count > MIXER_LISTENER_SAMPLES) {
@@ -59,7 +62,8 @@ static void mixer_distribute_samples(mixer_t *mixer) {
           queue->count -= discard;
         }
         for (size_t i = 0; i < count; i++)
-          queue->samples[(queue->read + queue->count + i) % MIXER_LISTENER_SAMPLES] = samples[i];
+          queue->samples[(queue->read + queue->count + i) %
+                         MIXER_LISTENER_SAMPLES] = samples[i];
         queue->count += count;
       }
     }
@@ -70,7 +74,8 @@ static void mixer_distribute_samples(mixer_t *mixer) {
 #define M_PI 3.14159265358979323846
 #endif
 
-static void mixer_spectral_process(mixer_t *mixer, int slot, float *samples, size_t count) {
+static void mixer_spectral_process(mixer_t *mixer, int slot, float *samples,
+                                   size_t count) {
   if (mixer->channels == 1) {
     (void)spectral_process(mixer->spectral_left[slot], samples, samples, count);
     return;
@@ -106,9 +111,10 @@ int ducking_init(ducking_t *duck, int num_sources, float sample_rate) {
   // threshold_dB: sources below this aren't considered "speaking"
   // leader_margin_dB: sources within this margin of loudest are all "leaders"
   // atten_dB: how much to attenuate non-leaders (was -12dB, too aggressive)
-  duck->threshold_dB = -45.0f;            // More lenient threshold
-  duck->leader_margin_dB = 6.0f;          // Wider margin = more sources treated as leaders
-  duck->atten_dB = -6.0f;                 // Only -6dB attenuation (was -12dB)
+  duck->threshold_dB = -45.0f; // More lenient threshold
+  duck->leader_margin_dB =
+      6.0f;               // Wider margin = more sources treated as leaders
+  duck->atten_dB = -6.0f; // Only -6dB attenuation (was -12dB)
   duck->attack_ns = 10 * NS_PER_MS_INT;   // Slower attack (10ms)
   duck->release_ns = 200 * NS_PER_MS_INT; // Slower release (200ms)
   duck->envelope = NULL;
@@ -122,8 +128,11 @@ int ducking_init(ducking_t *duck, int num_sources, float sample_rate) {
 
   // Allocate arrays with overflow checking
   size_t envelope_size = 0;
-  if (checked_size_mul((size_t)num_sources, sizeof(float), &envelope_size) != ASCIICHAT_OK) {
-    return SET_ERRNO(ERROR_BUFFER_OVERFLOW, "Ducking envelope array size overflow: %d sources", num_sources);
+  if (checked_size_mul((size_t)num_sources, sizeof(float), &envelope_size) !=
+      ASCIICHAT_OK) {
+    return SET_ERRNO(ERROR_BUFFER_OVERFLOW,
+                     "Ducking envelope array size overflow: %d sources",
+                     num_sources);
   }
   duck->envelope = SAFE_MALLOC(envelope_size, float *);
   if (!duck->envelope) {
@@ -131,10 +140,13 @@ int ducking_init(ducking_t *duck, int num_sources, float sample_rate) {
   }
 
   size_t gain_size = 0;
-  if (checked_size_mul((size_t)num_sources, sizeof(float), &gain_size) != ASCIICHAT_OK) {
+  if (checked_size_mul((size_t)num_sources, sizeof(float), &gain_size) !=
+      ASCIICHAT_OK) {
     SAFE_FREE(duck->envelope);
     duck->envelope = NULL;
-    return SET_ERRNO(ERROR_BUFFER_OVERFLOW, "Ducking gain array size overflow: %d sources", num_sources);
+    return SET_ERRNO(ERROR_BUFFER_OVERFLOW,
+                     "Ducking gain array size overflow: %d sources",
+                     num_sources);
   }
   duck->gain = SAFE_MALLOC(gain_size, float *);
   if (!duck->gain) {
@@ -144,7 +156,8 @@ int ducking_init(ducking_t *duck, int num_sources, float sample_rate) {
   }
 
   // Initialize
-  SAFE_MEMSET(duck->envelope, (size_t)num_sources * sizeof(float), 0, (size_t)num_sources * sizeof(float));
+  SAFE_MEMSET(duck->envelope, (size_t)num_sources * sizeof(float), 0,
+              (size_t)num_sources * sizeof(float));
   for (int i = 0; i < num_sources; i++) {
     duck->gain[i] = 1.0f;
   }
@@ -161,7 +174,9 @@ void ducking_destroy(ducking_t *duck) {
   }
 }
 
-void ducking_set_params(ducking_t *duck, float threshold_dB, float leader_margin_dB, float atten_dB, uint64_t attack_ns, uint64_t release_ns) {
+void ducking_set_params(ducking_t *duck, float threshold_dB,
+                        float leader_margin_dB, float atten_dB,
+                        uint64_t attack_ns, uint64_t release_ns) {
   duck->threshold_dB = threshold_dB;
   duck->leader_margin_dB = leader_margin_dB;
   duck->atten_dB = atten_dB;
@@ -169,7 +184,8 @@ void ducking_set_params(ducking_t *duck, float threshold_dB, float leader_margin
   duck->release_ns = release_ns;
 }
 
-void ducking_process_frame(ducking_t *duck, float *envelopes, float *gains, int num_sources) {
+void ducking_process_frame(ducking_t *duck, float *envelopes, float *gains,
+                           int num_sources) {
   // Find the loudest source
   float max_dB = -120.0f;
   float env_dB[MIXER_MAX_SOURCES];
@@ -185,7 +201,8 @@ void ducking_process_frame(ducking_t *duck, float *envelopes, float *gains, int 
 
   for (int i = 0; i < num_sources; i++) {
     bool is_speaking = env_dB[i] > duck->threshold_dB;
-    bool is_leader = is_speaking && (env_dB[i] >= max_dB - duck->leader_margin_dB);
+    bool is_leader =
+        is_speaking && (env_dB[i] >= max_dB - duck->leader_margin_dB);
 
     float target;
     if (is_speaking && !is_leader) {
@@ -196,9 +213,11 @@ void ducking_process_frame(ducking_t *duck, float *envelopes, float *gains, int 
 
     // Smooth gain transitions
     if (target < gains[i])
-      gains[i] = duck->attack_coeff * gains[i] + (1.0f - duck->attack_coeff) * target;
+      gains[i] =
+          duck->attack_coeff * gains[i] + (1.0f - duck->attack_coeff) * target;
     else
-      gains[i] = duck->release_coeff * gains[i] + (1.0f - duck->release_coeff) * target;
+      gains[i] = duck->release_coeff * gains[i] +
+                 (1.0f - duck->release_coeff) * target;
   }
 }
 
@@ -207,7 +226,8 @@ mixer_t *mixer_create(int max_sources, int sample_rate) {
   return mixer_create_channels(max_sources, sample_rate, 1);
 }
 
-mixer_t *mixer_create_channels(int max_sources, int sample_rate, unsigned channels) {
+mixer_t *mixer_create_channels(int max_sources, int sample_rate,
+                               unsigned channels) {
   if (channels != 1 && channels != 2) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid mixer channel count");
     return NULL;
@@ -215,12 +235,14 @@ mixer_t *mixer_create_channels(int max_sources, int sample_rate, unsigned channe
   ASCII_OTEL_SCOPE(MIXER_CREATE);
   // Validate parameters
   if (max_sources <= 0 || max_sources > MIXER_MAX_SOURCES) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid max_sources: %d (must be 1-%d)", max_sources, MIXER_MAX_SOURCES);
+    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid max_sources: %d (must be 1-%d)",
+              max_sources, MIXER_MAX_SOURCES);
     return NULL;
   }
 
   if (sample_rate <= 0 || sample_rate > 192000) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid sample_rate: %d (must be 1-192000)", sample_rate);
+    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid sample_rate: %d (must be 1-192000)",
+              sample_rate);
     return NULL;
   }
 
@@ -242,8 +264,10 @@ mixer_t *mixer_create_channels(int max_sources, int sample_rate, unsigned channe
 
   // Allocate source management arrays with overflow checking
   size_t buffers_size = 0;
-  if (checked_size_mul((size_t)max_sources, sizeof(audio_ring_buffer_t *), &buffers_size) != ASCIICHAT_OK) {
-    SET_ERRNO(ERROR_BUFFER_OVERFLOW, "Mixer source buffers array overflow: %d sources", max_sources);
+  if (checked_size_mul((size_t)max_sources, sizeof(audio_ring_buffer_t *),
+                       &buffers_size) != ASCIICHAT_OK) {
+    SET_ERRNO(ERROR_BUFFER_OVERFLOW,
+              "Mixer source buffers array overflow: %d sources", max_sources);
     SAFE_FREE(mixer);
     return NULL;
   }
@@ -254,8 +278,10 @@ mixer_t *mixer_create_channels(int max_sources, int sample_rate, unsigned channe
   }
 
   size_t ids_size = 0;
-  if (checked_size_mul((size_t)max_sources, sizeof(const char *), &ids_size) != ASCIICHAT_OK) {
-    SET_ERRNO(ERROR_BUFFER_OVERFLOW, "Mixer source IDs array overflow: %d sources", max_sources);
+  if (checked_size_mul((size_t)max_sources, sizeof(const char *), &ids_size) !=
+      ASCIICHAT_OK) {
+    SET_ERRNO(ERROR_BUFFER_OVERFLOW,
+              "Mixer source IDs array overflow: %d sources", max_sources);
     SAFE_FREE(mixer->source_buffers);
     SAFE_FREE(mixer);
     return NULL;
@@ -268,8 +294,10 @@ mixer_t *mixer_create_channels(int max_sources, int sample_rate, unsigned channe
   }
 
   size_t active_size = 0;
-  if (checked_size_mul((size_t)max_sources, sizeof(bool), &active_size) != ASCIICHAT_OK) {
-    SET_ERRNO(ERROR_BUFFER_OVERFLOW, "Mixer source active array overflow: %d sources", max_sources);
+  if (checked_size_mul((size_t)max_sources, sizeof(bool), &active_size) !=
+      ASCIICHAT_OK) {
+    SET_ERRNO(ERROR_BUFFER_OVERFLOW,
+              "Mixer source active array overflow: %d sources", max_sources);
     SAFE_FREE(mixer->source_buffers);
     SAFE_FREE(mixer->source_ids);
     SAFE_FREE(mixer);
@@ -297,8 +325,11 @@ mixer_t *mixer_create_channels(int max_sources, int sample_rate, unsigned channe
 
   // Allocate mix buffer BEFORE rwlock_init so cleanup path is correct
   size_t mix_buffer_size = 0;
-  if (checked_size_mul(MIXER_FRAME_SIZE, sizeof(float), &mix_buffer_size) != ASCIICHAT_OK) {
-    SET_ERRNO(ERROR_BUFFER_OVERFLOW, "Mixer mix buffer size overflow: %zu samples", (size_t)MIXER_FRAME_SIZE);
+  if (checked_size_mul(MIXER_FRAME_SIZE, sizeof(float), &mix_buffer_size) !=
+      ASCIICHAT_OK) {
+    SET_ERRNO(ERROR_BUFFER_OVERFLOW,
+              "Mixer mix buffer size overflow: %zu samples",
+              (size_t)MIXER_FRAME_SIZE);
     SAFE_FREE(mixer->source_buffers);
     SAFE_FREE(mixer->source_ids);
     SAFE_FREE(mixer->source_active);
@@ -328,10 +359,12 @@ mixer_t *mixer_create_channels(int max_sources, int sample_rate, unsigned channe
 
   // Set crowd scaling parameters
   mixer->crowd_alpha = 0.5f; // Square root scaling
-  mixer->base_gain = 1.0f;   // Unity gain - let compressor handle loudness, avoid clipping
+  mixer->base_gain =
+      1.0f; // Unity gain - let compressor handle loudness, avoid clipping
 
   // Initialize processing
-  if (ducking_init(&mixer->ducking, max_sources, (float)sample_rate) != ASCIICHAT_OK) {
+  if (ducking_init(&mixer->ducking, max_sources, (float)sample_rate) !=
+      ASCIICHAT_OK) {
     rwlock_destroy(&mixer->source_lock);
     SAFE_FREE(mixer->source_buffers);
     SAFE_FREE(mixer->source_ids);
@@ -354,18 +387,23 @@ mixer_t *mixer_create_channels(int max_sources, int sample_rate, unsigned channe
       config.noise_gate = false;
     }
     for (int i = 0; i <= max_sources; ++i) {
-      if (spectral_create(&config, &mixer->spectral_left[i]) != ASCIICHAT_OK || (channels == 2 && spectral_create(&config, &mixer->spectral_right[i]) != ASCIICHAT_OK)) {
+      if (spectral_create(&config, &mixer->spectral_left[i]) != ASCIICHAT_OK ||
+          (channels == 2 &&
+           spectral_create(&config, &mixer->spectral_right[i]) !=
+               ASCIICHAT_OK)) {
         mixer_destroy(mixer);
         return NULL;
       }
     }
   }
 
-  log_debug("Audio mixer created: max_sources=%d, sample_rate=%d", max_sources, sample_rate);
+  log_debug("Audio mixer created: max_sources=%d, sample_rate=%d", max_sources,
+            sample_rate);
 
   // Register mixer and its sync primitives for debugging
   NAMED_REGISTER_MIXER(mixer, "audio_mixer", NULL);
-  NAMED_REGISTER_RWLOCK(&mixer->source_lock, "source_lock", (uintptr_t)(const void *)(mixer));
+  NAMED_REGISTER_RWLOCK(&mixer->source_lock, "source_lock",
+                        (uintptr_t)(const void *)(mixer));
 
   return mixer;
 }
@@ -402,7 +440,8 @@ void mixer_destroy(mixer_t *mixer) {
   log_debug("Audio mixer destroyed");
 }
 
-int mixer_add_source(mixer_t *mixer, const char *client_id, audio_ring_buffer_t *buffer) {
+int mixer_add_source(mixer_t *mixer, const char *client_id,
+                     audio_ring_buffer_t *buffer) {
   ASCII_OTEL_SCOPE(MIXER_ADD_SOURCE);
   if (!mixer || !buffer || buffer->channels != mixer->channels)
     return -1;
@@ -435,9 +474,11 @@ int mixer_add_source(mixer_t *mixer, const char *client_id, audio_ring_buffer_t 
     rwlock_wrunlock(&mixer->source_lock);
     return -1;
   }
-  asciichat_error_t strcpy_result = SAFE_STRCPY((char *)mixer->source_ids[slot], client_id_len, client_id);
+  asciichat_error_t strcpy_result =
+      SAFE_STRCPY((char *)mixer->source_ids[slot], client_id_len, client_id);
   if (strcpy_result != ASCIICHAT_OK) {
-    log_error("Mixer: Failed to copy client_id: %s", asciichat_error_format(NULL, strcpy_result));
+    log_error("Mixer: Failed to copy client_id: %s",
+              asciichat_error_format(NULL, strcpy_result));
     SAFE_FREE(mixer->source_ids[slot]);
     mixer->source_buffers[slot] = NULL;
     rwlock_wrunlock(&mixer->source_lock);
@@ -446,15 +487,18 @@ int mixer_add_source(mixer_t *mixer, const char *client_id, audio_ring_buffer_t 
   for (int other = 0; other < mixer->max_sources; other++) {
     if (other == slot || !mixer->source_ids[other])
       continue;
-    mixer->listener_buffers[slot][other] = SAFE_CALLOC(1, sizeof(mixer_listener_buffer_t), void *);
-    mixer->listener_buffers[other][slot] = SAFE_CALLOC(1, sizeof(mixer_listener_buffer_t), void *);
+    mixer->listener_buffers[slot][other] =
+        SAFE_CALLOC(1, sizeof(mixer_listener_buffer_t), void *);
+    mixer->listener_buffers[other][slot] =
+        SAFE_CALLOC(1, sizeof(mixer_listener_buffer_t), void *);
   }
   mixer->source_active[slot] = true;
   mixer->num_sources++;
   atomic_fetch_add_int(&mixer->active_sources, 1);
 
   // OPTIMIZATION 1: Update bitset optimization structures
-  mixer->active_sources_mask[slot / 64] |= (1ULL << (slot % 64)); // Set bit for this slot
+  mixer->active_sources_mask[slot / 64] |=
+      (1ULL << (slot % 64)); // Set bit for this slot
   // Hash table optimization disabled for string-based client_ids (linear search
   // is acceptable for small mixer sizes)
 
@@ -473,7 +517,8 @@ void mixer_remove_source(mixer_t *mixer, const char *client_id) {
   rwlock_wrlock(&mixer->source_lock);
 
   for (int i = 0; i < mixer->max_sources; i++) {
-    if (mixer->source_ids[i] != NULL && strcmp(mixer->source_ids[i], client_id) == 0) {
+    if (mixer->source_ids[i] != NULL &&
+        strcmp(mixer->source_ids[i], client_id) == 0) {
       for (int j = 0; j < mixer->max_sources; j++) {
         SAFE_FREE(mixer->listener_buffers[i][j]);
         if (j != i)
@@ -489,7 +534,8 @@ void mixer_remove_source(mixer_t *mixer, const char *client_id) {
       atomic_fetch_sub_int(&mixer->active_sources, 1);
 
       // OPTIMIZATION 1: Update bitset optimization structures
-      mixer->active_sources_mask[i / 64] &= ~(1ULL << (i % 64)); // Clear bit for this slot
+      mixer->active_sources_mask[i / 64] &=
+          ~(1ULL << (i % 64)); // Clear bit for this slot
       // Hash table optimization disabled for string-based client_ids
 
       // Reset ducking state for this source
@@ -498,7 +544,8 @@ void mixer_remove_source(mixer_t *mixer, const char *client_id) {
 
       rwlock_wrunlock(&mixer->source_lock);
 
-      log_info("Mixer: Removed source for client %s from slot %d", client_id, i);
+      log_info("Mixer: Removed source for client %s from slot %d", client_id,
+               i);
       return;
     }
   }
@@ -510,7 +557,8 @@ int mixer_source_count(const mixer_t *mixer) {
   return mixer ? atomic_load_int((atomic_t *)&mixer->active_sources) : 0;
 }
 
-void mixer_set_source_active(mixer_t *mixer, const char *client_id, bool active) {
+void mixer_set_source_active(mixer_t *mixer, const char *client_id,
+                             bool active) {
   if (!mixer)
     return;
 
@@ -518,7 +566,8 @@ void mixer_set_source_active(mixer_t *mixer, const char *client_id, bool active)
   rwlock_wrlock(&mixer->source_lock);
 
   for (int i = 0; i < mixer->max_sources; i++) {
-    if (mixer->source_ids[i] != NULL && strcmp(mixer->source_ids[i], client_id) == 0) {
+    if (mixer->source_ids[i] != NULL &&
+        strcmp(mixer->source_ids[i], client_id) == 0) {
       mixer->source_active[i] = active;
 
       // OPTIMIZATION 1: Update bitset for active state change
@@ -546,12 +595,14 @@ int mixer_process(mixer_t *mixer, float *output, int num_samples) {
   rwlock_wrlock(&mixer->source_lock);
 
   // Clear output buffer
-  SAFE_MEMSET(output, num_samples * sizeof(float), 0, num_samples * sizeof(float));
+  SAFE_MEMSET(output, num_samples * sizeof(float), 0,
+              num_samples * sizeof(float));
 
   // Count active sources
   int active_count = 0;
   for (int i = 0; i < mixer->max_sources; i++) {
-    if (mixer->source_ids[i] != 0 && mixer->source_active[i] && mixer->source_buffers[i]) {
+    if (mixer->source_ids[i] != 0 && mixer->source_active[i] &&
+        mixer->source_buffers[i]) {
       active_count++;
     }
   }
@@ -562,11 +613,15 @@ int mixer_process(mixer_t *mixer, float *output, int num_samples) {
   }
 
   // Process in frames for efficiency
-  for (int frame_start = 0; frame_start < num_samples; frame_start += MIXER_FRAME_SIZE) {
-    int frame_size = (frame_start + MIXER_FRAME_SIZE > num_samples) ? (num_samples - frame_start) : MIXER_FRAME_SIZE;
+  for (int frame_start = 0; frame_start < num_samples;
+       frame_start += MIXER_FRAME_SIZE) {
+    int frame_size = (frame_start + MIXER_FRAME_SIZE > num_samples)
+                         ? (num_samples - frame_start)
+                         : MIXER_FRAME_SIZE;
 
     // Clear mix buffer
-    SAFE_MEMSET(mixer->mix_buffer, frame_size * sizeof(float), 0, frame_size * sizeof(float));
+    SAFE_MEMSET(mixer->mix_buffer, frame_size * sizeof(float), 0,
+                frame_size * sizeof(float));
 
     // Temporary buffers for source audio
     float source_samples[MIXER_MAX_SOURCES][MIXER_FRAME_SIZE];
@@ -575,9 +630,11 @@ int mixer_process(mixer_t *mixer, float *output, int num_samples) {
 
     // Read from each active source
     for (int i = 0; i < mixer->max_sources; i++) {
-      if (mixer->source_ids[i] != 0 && mixer->source_active[i] && mixer->source_buffers[i]) {
+      if (mixer->source_ids[i] != 0 && mixer->source_active[i] &&
+          mixer->source_buffers[i]) {
         // Read samples from this source's ring buffer
-        size_t samples_read_size = audio_ring_buffer_read(mixer->source_buffers[i], source_samples[source_count], frame_size);
+        size_t samples_read_size = audio_ring_buffer_read(
+            mixer->source_buffers[i], source_samples[source_count], frame_size);
         int samples_read = (int)samples_read_size;
 
         // Accept partial frames - pad with silence if needed
@@ -586,7 +643,9 @@ int mixer_process(mixer_t *mixer, float *output, int num_samples) {
         if (samples_read > 0) {
           // Pad remaining samples with silence if we got a partial frame
           if (samples_read < frame_size) {
-            SAFE_MEMSET(&source_samples[source_count][samples_read], (frame_size - samples_read) * sizeof(float), 0, (frame_size - samples_read) * sizeof(float));
+            SAFE_MEMSET(&source_samples[source_count][samples_read],
+                        (frame_size - samples_read) * sizeof(float), 0,
+                        (frame_size - samples_read) * sizeof(float));
           }
 
           source_map[source_count] = i;
@@ -616,9 +675,13 @@ int mixer_process(mixer_t *mixer, float *output, int num_samples) {
       // Update envelope using frame peak (one update per frame instead of
       // per-sample)
       if (peak > mixer->ducking.envelope[slot]) {
-        mixer->ducking.envelope[slot] = mixer->ducking.attack_coeff * mixer->ducking.envelope[slot] + (1.0f - mixer->ducking.attack_coeff) * peak;
+        mixer->ducking.envelope[slot] =
+            mixer->ducking.attack_coeff * mixer->ducking.envelope[slot] +
+            (1.0f - mixer->ducking.attack_coeff) * peak;
       } else {
-        mixer->ducking.envelope[slot] = mixer->ducking.release_coeff * mixer->ducking.envelope[slot] + (1.0f - mixer->ducking.release_coeff) * peak;
+        mixer->ducking.envelope[slot] =
+            mixer->ducking.release_coeff * mixer->ducking.envelope[slot] +
+            (1.0f - mixer->ducking.release_coeff) * peak;
       }
 
       // Count speaking sources
@@ -627,10 +690,14 @@ int mixer_process(mixer_t *mixer, float *output, int num_samples) {
     }
 
     // Apply ducking ONCE per frame (not per-sample)
-    ducking_process_frame(&mixer->ducking, mixer->ducking.envelope, mixer->ducking.gain, mixer->max_sources);
+    ducking_process_frame(&mixer->ducking, mixer->ducking.envelope,
+                          mixer->ducking.gain, mixer->max_sources);
 
     // Calculate crowd scaling ONCE per frame
-    float crowd_gain = (speaking_count > 0) ? (1.0f / powf((float)speaking_count, mixer->crowd_alpha)) : 1.0f;
+    float crowd_gain =
+        (speaking_count > 0)
+            ? (1.0f / powf((float)speaking_count, mixer->crowd_alpha))
+            : 1.0f;
     float pre_bus = mixer->base_gain * crowd_gain;
 
     // Pre-calculate combined gains for each source (ducking * pre_bus)
@@ -683,12 +750,15 @@ int mixer_process(mixer_t *mixer, float *output, int num_samples) {
   }
 
   if (mixer->spectral_left[mixer->max_sources])
-    mixer_spectral_process(mixer, mixer->max_sources, output, (size_t)num_samples);
+    mixer_spectral_process(mixer, mixer->max_sources, output,
+                           (size_t)num_samples);
   rwlock_wrunlock(&mixer->source_lock);
   return num_samples;
 }
 
-int mixer_process_excluding_source(mixer_t *mixer, float *output, int num_samples, uint32_t exclude_client_id) {
+int mixer_process_excluding_source(mixer_t *mixer, float *output,
+                                   int num_samples,
+                                   uint32_t exclude_client_id) {
   ASCII_OTEL_SCOPE(MIXER_PROCESS_EXCLUDING_SOURCE);
   if (!mixer || !output || num_samples <= 0) {
     return -1;
@@ -698,12 +768,14 @@ int mixer_process_excluding_source(mixer_t *mixer, float *output, int num_sample
   rwlock_wrlock(&mixer->source_lock);
 
   // Clear output buffer
-  SAFE_MEMSET(output, num_samples * sizeof(float), 0, num_samples * sizeof(float));
+  SAFE_MEMSET(output, num_samples * sizeof(float), 0,
+              num_samples * sizeof(float));
 
   // Source IDs are strings; match the complete ID hash used by the caller.
   uint8_t exclude_index = MIXER_HASH_INVALID;
   for (int i = 0; i < mixer->max_sources; i++) {
-    if (mixer->source_ids[i] && fnv1a_hash_string(mixer->source_ids[i]) == exclude_client_id) {
+    if (mixer->source_ids[i] &&
+        fnv1a_hash_string(mixer->source_ids[i]) == exclude_client_id) {
       exclude_index = (uint8_t)i;
       break;
     }
@@ -712,7 +784,8 @@ int mixer_process_excluding_source(mixer_t *mixer, float *output, int num_sample
     mixer_distribute_samples(mixer);
   uint64_t active_mask[MIXER_MASK_WORDS];
   memcpy(active_mask, mixer->active_sources_mask, sizeof(active_mask));
-  bool valid_exclude = exclude_index < mixer->max_sources && exclude_index != MIXER_HASH_INVALID;
+  bool valid_exclude =
+      exclude_index < mixer->max_sources && exclude_index != MIXER_HASH_INVALID;
   if (valid_exclude)
     active_mask[exclude_index / 64] &= ~(1ULL << (exclude_index % 64));
   bool any_active = false;
@@ -728,13 +801,17 @@ int mixer_process_excluding_source(mixer_t *mixer, float *output, int num_sample
   }
 
   // Process in frames for efficiency
-  for (int frame_start = 0; frame_start < num_samples; frame_start += MIXER_FRAME_SIZE) {
-    int frame_size = (frame_start + MIXER_FRAME_SIZE > num_samples) ? (num_samples - frame_start) : MIXER_FRAME_SIZE;
+  for (int frame_start = 0; frame_start < num_samples;
+       frame_start += MIXER_FRAME_SIZE) {
+    int frame_size = (frame_start + MIXER_FRAME_SIZE > num_samples)
+                         ? (num_samples - frame_start)
+                         : MIXER_FRAME_SIZE;
 
     uint64_t read_start_ns = time_get_ns();
 
     // Clear mix buffer
-    SAFE_MEMSET(mixer->mix_buffer, frame_size * sizeof(float), 0, frame_size * sizeof(float));
+    SAFE_MEMSET(mixer->mix_buffer, frame_size * sizeof(float), 0,
+                frame_size * sizeof(float));
 
     // Temporary buffers for source audio
     float source_samples[MIXER_MAX_SOURCES][MIXER_FRAME_SIZE];
@@ -753,20 +830,26 @@ int mixer_process_excluding_source(mixer_t *mixer, float *output, int num_sample
       current_mask &= current_mask - 1;
 
       // Verify source is valid (defensive programming)
-      if (i < mixer->max_sources && mixer->source_ids[i] != 0 && mixer->source_buffers[i]) {
+      if (i < mixer->max_sources && mixer->source_ids[i] != 0 &&
+          mixer->source_buffers[i]) {
         // Read samples from this source's ring buffer
         size_t samples_read_size = 0;
         if (valid_exclude) {
-          mixer_listener_buffer_t *queue = mixer->listener_buffers[exclude_index][i];
+          mixer_listener_buffer_t *queue =
+              mixer->listener_buffers[exclude_index][i];
           if (queue && queue->count >= (size_t)frame_size) {
             samples_read_size = (size_t)frame_size;
             for (int s = 0; s < frame_size; s++)
-              source_samples[source_count][s] = queue->samples[(queue->read + s) % MIXER_LISTENER_SAMPLES];
-            queue->read = (queue->read + samples_read_size) % MIXER_LISTENER_SAMPLES;
+              source_samples[source_count][s] =
+                  queue->samples[(queue->read + s) % MIXER_LISTENER_SAMPLES];
+            queue->read =
+                (queue->read + samples_read_size) % MIXER_LISTENER_SAMPLES;
             queue->count -= samples_read_size;
           }
         } else {
-          samples_read_size = audio_ring_buffer_read(mixer->source_buffers[i], source_samples[source_count], frame_size);
+          samples_read_size =
+              audio_ring_buffer_read(mixer->source_buffers[i],
+                                     source_samples[source_count], frame_size);
         }
         int samples_read = (int)samples_read_size;
 
@@ -776,7 +859,9 @@ int mixer_process_excluding_source(mixer_t *mixer, float *output, int num_sample
         if (samples_read > 0) {
           // Pad remaining samples with silence if we got a partial frame
           if (samples_read < frame_size) {
-            SAFE_MEMSET(&source_samples[source_count][samples_read], (frame_size - samples_read) * sizeof(float), 0, (frame_size - samples_read) * sizeof(float));
+            SAFE_MEMSET(&source_samples[source_count][samples_read],
+                        (frame_size - samples_read) * sizeof(float), 0,
+                        (frame_size - samples_read) * sizeof(float));
           }
 
           // DIAGNOSTIC: Calculate RMS of this source's audio
@@ -784,7 +869,8 @@ int mixer_process_excluding_source(mixer_t *mixer, float *output, int num_sample
           if (frame_start == 0) { // Only log for first frame to reduce spam
             float sum_squares = 0.0f;
             for (int s = 0; s < samples_read; s++) {
-              sum_squares += source_samples[source_count][s] * source_samples[source_count][s];
+              sum_squares += source_samples[source_count][s] *
+                             source_samples[source_count][s];
             }
             source_rms = sqrtf(sum_squares / (float)samples_read);
             log_dev_every(NS_PER_MS_INT,
@@ -805,7 +891,9 @@ int mixer_process_excluding_source(mixer_t *mixer, float *output, int num_sample
     if (read_time_ns > 10 * NS_PER_MS_INT) {
       char read_time_str[TIME_DURATION_BUFFER_SIZE];
       time_pretty(read_time_ns, -1, read_time_str, sizeof(read_time_str));
-      log_warn_every(LOG_RATE_DEFAULT, "Mixer: Slow source reading took %s for %d sources", read_time_str, source_count);
+      log_warn_every(LOG_RATE_DEFAULT,
+                     "Mixer: Slow source reading took %s for %d sources",
+                     read_time_str, source_count);
     }
 
     if (GET_OPTION(no_audio_mixer)) {
@@ -834,9 +922,13 @@ int mixer_process_excluding_source(mixer_t *mixer, float *output, int num_sample
       // Update envelope using frame peak (one update per frame instead of
       // per-sample)
       if (peak > mixer->ducking.envelope[slot]) {
-        mixer->ducking.envelope[slot] = mixer->ducking.attack_coeff * mixer->ducking.envelope[slot] + (1.0f - mixer->ducking.attack_coeff) * peak;
+        mixer->ducking.envelope[slot] =
+            mixer->ducking.attack_coeff * mixer->ducking.envelope[slot] +
+            (1.0f - mixer->ducking.attack_coeff) * peak;
       } else {
-        mixer->ducking.envelope[slot] = mixer->ducking.release_coeff * mixer->ducking.envelope[slot] + (1.0f - mixer->ducking.release_coeff) * peak;
+        mixer->ducking.envelope[slot] =
+            mixer->ducking.release_coeff * mixer->ducking.envelope[slot] +
+            (1.0f - mixer->ducking.release_coeff) * peak;
       }
 
       // Count speaking sources
@@ -845,10 +937,14 @@ int mixer_process_excluding_source(mixer_t *mixer, float *output, int num_sample
     }
 
     // Apply ducking ONCE per frame (not per-sample)
-    ducking_process_frame(&mixer->ducking, mixer->ducking.envelope, mixer->ducking.gain, mixer->max_sources);
+    ducking_process_frame(&mixer->ducking, mixer->ducking.envelope,
+                          mixer->ducking.gain, mixer->max_sources);
 
     // Calculate crowd scaling ONCE per frame
-    float crowd_gain = (speaking_count > 0) ? (1.0f / powf((float)speaking_count, mixer->crowd_alpha)) : 1.0f;
+    float crowd_gain =
+        (speaking_count > 0)
+            ? (1.0f / powf((float)speaking_count, mixer->crowd_alpha))
+            : 1.0f;
     float pre_bus = mixer->base_gain * crowd_gain;
 
     // Pre-calculate combined gains for each source (ducking * pre_bus)

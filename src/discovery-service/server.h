@@ -54,10 +54,11 @@ extern const network_connection_callbacks_t acds_network_callbacks;
  * No session is persisted until the entire sequence has passed validation.
  */
 typedef struct {
-  uint8_t session_id[SESSION_ID_SIZE];     ///< Session UUID (valid if joined_session)
+  uint8_t
+      session_id[SESSION_ID_SIZE]; ///< Session UUID (valid if joined_session)
   uint8_t participant_id[SESSION_ID_SIZE]; ///< Participant UUID (valid if
                                            ///< joined_session)
-  bool joined_session;                     ///< Whether client has successfully joined a session
+  bool joined_session; ///< Whether client has successfully joined a session
 
   // Crypto handshake state
   network_negotiation_t negotiation;
@@ -68,7 +69,8 @@ typedef struct {
   acds_create_key_set_t create_keys; ///< Pending connection-local key set
 
   // Transport abstraction
-  acip_transport_t *transport; ///< Persistent transport for this client connection
+  acip_transport_t
+      *transport; ///< Persistent transport for this client connection
 
   // Protocol state
   bool session_established; ///< True after SESSION_CREATE/SESSION_JOIN
@@ -142,7 +144,8 @@ typedef struct {
  * @param config Configuration from command-line parsing
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-asciichat_error_t acds_server_init(acds_server_t *server, const acds_config_t *config);
+asciichat_error_t acds_server_init(acds_server_t *server,
+                                   const acds_config_t *config);
 
 /**
  * @brief Shutdown discovery server
@@ -156,7 +159,12 @@ void acds_server_shutdown(acds_server_t *server);
 
 // Host authority delivery; the transport must carry its joined connection
 // identity.
-void acds_on_host_announcement(const acip_host_announcement_t *, acip_transport_t *, const char *, void *);
-void acds_send_current_host(acds_server_t *, acip_transport_t *, const uint8_t[16]);
+void acds_on_host_announcement(const acip_host_announcement_t *,
+                               acip_transport_t *, const char *, void *);
+void acds_send_current_host(acds_server_t *, acip_transport_t *,
+                            const uint8_t[16]);
 
-void acds_on_host_announcement_ex(const acip_host_announcement_t *announcement, const void *metadata, size_t metadata_length, acip_transport_t *transport, const char *client_ip, void *app_ctx);
+void acds_on_host_announcement_ex(const acip_host_announcement_t *announcement,
+                                  const void *metadata, size_t metadata_length,
+                                  acip_transport_t *transport,
+                                  const char *client_ip, void *app_ctx);

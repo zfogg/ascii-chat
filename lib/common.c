@@ -16,11 +16,11 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/sync.h>
 #include <ascii-chat/crypto/known_hosts.h>
-#include <ascii-chat/debug/atomic.h>      // For debug_atomic_shutdown()
-#include <ascii-chat/debug/memory.h>      // For debug memory reporting
-#include <ascii-chat/debug/mutex.h>       // For mutex_stack_cleanup
-#include <ascii-chat/debug/named.h>       // For named_destroy()
-#include <ascii-chat/debug/sync.h>        // Synchronization diagnostics lifecycle
+#include <ascii-chat/debug/atomic.h> // For debug_atomic_shutdown()
+#include <ascii-chat/debug/memory.h> // For debug memory reporting
+#include <ascii-chat/debug/mutex.h>  // For mutex_stack_cleanup
+#include <ascii-chat/debug/named.h>  // For named_destroy()
+#include <ascii-chat/debug/sync.h>   // Synchronization diagnostics lifecycle
 #include <ascii-chat/discovery/strings.h> // For RCU-based options access
 #include <ascii-chat/log/asan.h>
 #include <ascii-chat/log/log.h>
@@ -64,8 +64,9 @@ ASCIICHAT_API char **g_argv = NULL;
 
 // Global flags for --color detection (set during options_init before RCU is
 // ready)
-ASCIICHAT_API bool g_color_flag_passed = false; // Was --color explicitly passed in argv?
-ASCIICHAT_API bool g_color_flag_value = false;  // What was the value of --color?
+ASCIICHAT_API bool g_color_flag_passed =
+    false; // Was --color explicitly passed in argv?
+ASCIICHAT_API bool g_color_flag_value = false; // What was the value of --color?
 
 /* ============================================================================
  * Shutdown Check System Implementation
@@ -81,15 +82,14 @@ void shutdown_register_callback(shutdown_check_fn callback) {
   atomic_ptr_store(&g_shutdown_callback, (void *)callback);
 }
 
-void shutdown_request(void) {
-  atomic_store_u64(&g_shutdown_requested, 1);
-}
+void shutdown_request(void) { atomic_store_u64(&g_shutdown_requested, 1); }
 
 bool shutdown_is_requested(void) {
   if (atomic_load_u64(&g_shutdown_requested)) {
     return true;
   }
-  shutdown_check_fn callback = (shutdown_check_fn)atomic_ptr_load(&g_shutdown_callback);
+  shutdown_check_fn callback =
+      (shutdown_check_fn)atomic_ptr_load(&g_shutdown_callback);
   if (callback == NULL) {
     return false; // No callback registered, assume not shutting down
   }
@@ -131,7 +131,8 @@ __attribute__((constructor)) static void register_common_fork_handlers(void) {
 }
 #endif
 
-asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client, bool quiet_startup) {
+asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client,
+                                        bool quiet_startup) {
   // Initialize shared subsystems BEFORE options_init()
   // This allows options_init() to use properly configured logging with colors
   //
@@ -161,7 +162,8 @@ asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client, bo
     }
     debug_memory_ensure_init();
     if (symbol_cache_init() != 0) {
-      return SET_ERRNO(ERROR_PLATFORM_INIT, "Failed to initialize symbol cache.");
+      return SET_ERRNO(ERROR_PLATFORM_INIT,
+                       "Failed to initialize symbol cache.");
     }
 #endif
 

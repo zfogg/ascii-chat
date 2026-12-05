@@ -18,7 +18,8 @@
 static static_mutex_t g_log_io_mutex = STATIC_MUTEX_INIT;
 
 log_io_t log_io_start(void) {
-  log_io_t capture = {.saved_stdout_fd = -1, .saved_stderr_fd = -1, .output = NULL};
+  log_io_t capture = {
+      .saved_stdout_fd = -1, .saved_stderr_fd = -1, .output = NULL};
 
   static_mutex_lock_named(&g_log_io_mutex, "log_io");
 
@@ -55,7 +56,8 @@ fail:
     platform_close(capture.saved_stderr_fd);
   fclose(capture.output);
   static_mutex_unlock(&g_log_io_mutex);
-  return (log_io_t){.saved_stdout_fd = -1, .saved_stderr_fd = -1, .output = NULL};
+  return (log_io_t){
+      .saved_stdout_fd = -1, .saved_stderr_fd = -1, .output = NULL};
 }
 
 void log_io_stop(log_io_t capture, const char *prefix) {
@@ -85,7 +87,8 @@ void log_io_stop(log_io_t capture, const char *prefix) {
       fclose(capture.output);
       return;
     }
-    while ((bytes_read = fread(buffer, 1, sizeof(buffer) - 1, capture.output)) > 0) {
+    while ((bytes_read = fread(buffer, 1, sizeof(buffer) - 1, capture.output)) >
+           0) {
       buffer[bytes_read] = '\0';
 
       // Split by lines and log each line

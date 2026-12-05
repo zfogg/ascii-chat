@@ -75,12 +75,16 @@ asciichat_error_t audio_processor_reset(audio_processor_t *p) {
   spectral_reset(p->spectral_right);
   const audio_processor_config_t *c = &p->config;
   compressor_init(&p->compressor, (float)c->sample_rate);
-  compressor_set_params(&p->compressor, c->comp_threshold_db, c->comp_ratio, c->comp_attack_ns, c->comp_release_ns, c->comp_makeup_db);
+  compressor_set_params(&p->compressor, c->comp_threshold_db, c->comp_ratio,
+                        c->comp_attack_ns, c->comp_release_ns,
+                        c->comp_makeup_db);
   noise_gate_init(&p->gate, (float)c->sample_rate);
-  noise_gate_set_params(&p->gate, c->gate_threshold, c->gate_attack_ns, c->gate_release_ns, c->gate_hysteresis);
+  noise_gate_set_params(&p->gate, c->gate_threshold, c->gate_attack_ns,
+                        c->gate_release_ns, c->gate_hysteresis);
   highpass_filter_init(&p->highpass, c->highpass_hz, (float)c->sample_rate);
   lowpass_filter_init(&p->lowpass, c->lowpass_hz, (float)c->sample_rate);
-  highpass_filter_init(&p->highpass_right, c->highpass_hz, (float)c->sample_rate);
+  highpass_filter_init(&p->highpass_right, c->highpass_hz,
+                       (float)c->sample_rate);
   lowpass_filter_init(&p->lowpass_right, c->lowpass_hz, (float)c->sample_rate);
   p->energy = 0;
   p->level_samples = 0;
@@ -88,21 +92,33 @@ asciichat_error_t audio_processor_reset(audio_processor_t *p) {
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t audio_processor_create(const audio_processor_config_t *c, audio_processor_t **out) {
+asciichat_error_t audio_processor_create(const audio_processor_config_t *c,
+                                         audio_processor_t **out) {
   if (!out)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing audio processor output");
   *out = NULL;
-  if (!c || c->channels < 0 || c->channels > 2 || c->sample_rate < 16000 || c->sample_rate > 192000 || c->spectral.sample_rate != c->sample_rate || c->agc_level < 1 || c->agc_level > 32767 ||
-      c->agc_max_gain < 0 || c->agc_max_gain > 36 || !isfinite(c->highpass_hz) || c->highpass_hz <= 0 || c->highpass_hz >= c->sample_rate / 2.0f || !isfinite(c->lowpass_hz) || c->lowpass_hz <= 0 ||
-      c->lowpass_hz > c->sample_rate / 2.0f || !isfinite(c->comp_ratio) || c->comp_ratio < 1 || c->comp_ratio > 20 || !isfinite(c->comp_threshold_db) || !isfinite(c->comp_makeup_db) ||
-      !isfinite(c->gate_threshold) || c->gate_threshold < 0 || c->gate_threshold > 1 || !isfinite(c->gate_hysteresis) || c->gate_hysteresis < 0 || c->gate_hysteresis > 1)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid audio processor configuration");
+  if (!c || c->channels < 0 || c->channels > 2 || c->sample_rate < 16000 ||
+      c->sample_rate > 192000 || c->spectral.sample_rate != c->sample_rate ||
+      c->agc_level < 1 || c->agc_level > 32767 || c->agc_max_gain < 0 ||
+      c->agc_max_gain > 36 || !isfinite(c->highpass_hz) ||
+      c->highpass_hz <= 0 || c->highpass_hz >= c->sample_rate / 2.0f ||
+      !isfinite(c->lowpass_hz) || c->lowpass_hz <= 0 ||
+      c->lowpass_hz > c->sample_rate / 2.0f || !isfinite(c->comp_ratio) ||
+      c->comp_ratio < 1 || c->comp_ratio > 20 ||
+      !isfinite(c->comp_threshold_db) || !isfinite(c->comp_makeup_db) ||
+      !isfinite(c->gate_threshold) || c->gate_threshold < 0 ||
+      c->gate_threshold > 1 || !isfinite(c->gate_hysteresis) ||
+      c->gate_hysteresis < 0 || c->gate_hysteresis > 1)
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid audio processor configuration");
   audio_processor_t *p = SAFE_CALLOC(1, sizeof(*p), audio_processor_t *);
   p->config = *c;
   if (p->config.channels == 0)
     p->config.channels = 1;
   if (p->config.channels == 2) {
-    if (c->spectral_enabled && (c->spectral.auto_gain || c->spectral.compressor || c->spectral.noise_gate))
+    if (c->spectral_enabled &&
+        (c->spectral.auto_gain || c->spectral.compressor ||
+         c->spectral.noise_gate))
       log_warn_once("Stereo capture uses linked broadband dynamics; spectral "
                     "AGC, multiband compression and spectral "
                     "gating options are unavailable");
@@ -115,7 +131,8 @@ asciichat_error_t audio_processor_create(const audio_processor_config_t *c, audi
   p->gain_attack = 1 - powf(0.75f, 100.0f / c->sample_rate);
   p->gain_release = 1 - powf(0.95f, 100.0f / c->sample_rate);
   if (c->spectral_enabled) {
-    asciichat_error_t result = spectral_create(&p->config.spectral, &p->spectral_left);
+    asciichat_error_t result =
+        spectral_create(&p->config.spectral, &p->spectral_left);
     if (result != ASCIICHAT_OK) {
       SAFE_FREE(p);
       return result;
@@ -139,19 +156,23 @@ asciichat_error_t audio_processor_create(const audio_processor_config_t *c, audi
       spectral_destroy(p->spectral_left);
       spectral_destroy(p->spectral_right);
       SAFE_FREE(p);
-      return SET_ERRNO(ERROR_AUDIO, "Failed to initialize embedded RNNoise model");
+      return SET_ERRNO(ERROR_AUDIO,
+                       "Failed to initialize embedded RNNoise model");
     }
   }
   *out = p;
   return ASCIICHAT_OK;
 }
 
-void audio_processor_set_flags(audio_processor_t *p, audio_processor_flags_t flags) {
+void audio_processor_set_flags(audio_processor_t *p,
+                               audio_processor_flags_t flags) {
   if (p)
     p->config.flags = flags;
 }
 
-asciichat_error_t audio_processor_process(audio_processor_t *p, const float *input, float *output, size_t count) {
+asciichat_error_t audio_processor_process(audio_processor_t *p,
+                                          const float *input, float *output,
+                                          size_t count) {
   if (!p || (!input && count) || (!output && count))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid audio processor buffers");
   if (!count)
@@ -159,7 +180,8 @@ asciichat_error_t audio_processor_process(audio_processor_t *p, const float *inp
   if (p->config.channels == 2 && count % 2)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Incomplete stereo PCM frame");
   if (p->rnnoise) {
-    for (size_t offset = 0; offset < count; offset += (size_t)p->config.channels) {
+    for (size_t offset = 0; offset < count;
+         offset += (size_t)p->config.channels) {
       float left = input[offset];
       float right = p->config.channels == 2 ? input[offset + 1] : 0.0f;
       if (p->rnnoise_pending_count) {
@@ -172,7 +194,8 @@ asciichat_error_t audio_processor_process(audio_processor_t *p, const float *inp
         if (p->config.channels == 2)
           output[offset + 1] = 0.0f;
       }
-      p->rnnoise_input[p->rnnoise_fill] = (p->config.channels == 2 ? 0.5f * (left + right) : left) * 32768.0f;
+      p->rnnoise_input[p->rnnoise_fill] =
+          (p->config.channels == 2 ? 0.5f * (left + right) : left) * 32768.0f;
       p->rnnoise_left[p->rnnoise_fill] = left;
       p->rnnoise_right[p->rnnoise_fill] = right;
       if (++p->rnnoise_fill == 480) {
@@ -184,7 +207,9 @@ asciichat_error_t audio_processor_process(audio_processor_t *p, const float *inp
             input_energy += (double)p->rnnoise_input[i] * p->rnnoise_input[i];
             output_energy += (double)denoised[i] * denoised[i];
           }
-          float gain = input_energy > 1e-6 ? (float)sqrt(output_energy / input_energy) : 1.0f;
+          float gain = input_energy > 1e-6
+                           ? (float)sqrt(output_energy / input_energy)
+                           : 1.0f;
           gain = fminf(1.0f, fmaxf(0.0f, gain));
           for (size_t i = 0; i < 480; ++i) {
             p->rnnoise_pending[i * 2] = p->rnnoise_left[i] * gain;
@@ -214,7 +239,8 @@ asciichat_error_t audio_processor_process(audio_processor_t *p, const float *inp
         right[i] = input[base + i * 2 + 1];
       }
       if (p->spectral_left) {
-        asciichat_error_t result = spectral_process(p->spectral_left, left, left, frames);
+        asciichat_error_t result =
+            spectral_process(p->spectral_left, left, left, frames);
         if (result == ASCIICHAT_OK)
           result = spectral_process(p->spectral_right, right, right, frames);
         if (result != ASCIICHAT_OK)
@@ -238,11 +264,13 @@ asciichat_error_t audio_processor_process(audio_processor_t *p, const float *inp
           if (++p->level_samples == (size_t)c->sample_rate / 100) {
             float rms = (float)sqrt(p->energy / p->level_samples);
             float target = fminf(0.5f, fmaxf(0.05f, c->agc_level / 32768.0f));
-            p->target_gain = rms > 1e-5f ? fminf(p->max_gain, fmaxf(1, target / rms)) : 1;
+            p->target_gain =
+                rms > 1e-5f ? fminf(p->max_gain, fmaxf(1, target / rms)) : 1;
             p->energy = 0;
             p->level_samples = 0;
           }
-          float coefficient = p->target_gain < p->gain ? p->gain_attack : p->gain_release;
+          float coefficient =
+              p->target_gain < p->gain ? p->gain_attack : p->gain_release;
           p->gain += coefficient * (p->target_gain - p->gain);
           gain *= p->gain;
         }
@@ -260,7 +288,8 @@ asciichat_error_t audio_processor_process(audio_processor_t *p, const float *inp
     return ASCIICHAT_OK;
   }
   if (p->spectral_left) {
-    asciichat_error_t result = spectral_process(p->spectral_left, input, output, count);
+    asciichat_error_t result =
+        spectral_process(p->spectral_left, input, output, count);
     if (result != ASCIICHAT_OK)
       return result;
   } else if (input != output) {
@@ -276,11 +305,13 @@ asciichat_error_t audio_processor_process(audio_processor_t *p, const float *inp
       if (++p->level_samples == level_frame) {
         float rms = (float)sqrt(p->energy / level_frame);
         float target = fminf(0.5f, fmaxf(0.05f, c->agc_level / 32768.0f));
-        p->target_gain = rms > 1e-5f ? fminf(p->max_gain, fmaxf(1, target / rms)) : 1;
+        p->target_gain =
+            rms > 1e-5f ? fminf(p->max_gain, fmaxf(1, target / rms)) : 1;
         p->energy = 0;
         p->level_samples = 0;
       }
-      float coefficient = p->target_gain < p->gain ? p->gain_attack : p->gain_release;
+      float coefficient =
+          p->target_gain < p->gain ? p->gain_attack : p->gain_release;
       p->gain += coefficient * (p->target_gain - p->gain);
       sample *= p->gain;
     }

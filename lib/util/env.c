@@ -124,7 +124,8 @@ bool env_pop_prompt_response(char *response_out, size_t response_size) {
 
     // Validate: ensure it's not empty
     if (len >= response_size) {
-      log_warn("Response too long: %zu bytes (max: %zu)", len, response_size - 1);
+      log_warn("Response too long: %zu bytes (max: %zu)", len,
+               response_size - 1);
       return false;
     }
 
@@ -137,7 +138,8 @@ bool env_pop_prompt_response(char *response_out, size_t response_size) {
     // Clear the environment variable
     platform_unsetenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE");
 
-    log_dev("Popped last response from stack: '%s' (cleared env)", response_out);
+    log_dev("Popped last response from stack: '%s' (cleared env)",
+            response_out);
     return true;
   }
 
@@ -146,12 +148,14 @@ bool env_pop_prompt_response(char *response_out, size_t response_size) {
 
   // Validate: no empty segment
   if (response_len == 0) {
-    log_warn("Invalid ASCII_CHAT_QUESTION_PROMPT_RESPONSE format: empty segment");
+    log_warn(
+        "Invalid ASCII_CHAT_QUESTION_PROMPT_RESPONSE format: empty segment");
     return false;
   }
 
   if (response_len >= response_size) {
-    log_warn("Response too long: %zu bytes (max: %zu)", response_len, response_size - 1);
+    log_warn("Response too long: %zu bytes (max: %zu)", response_len,
+             response_size - 1);
     return false;
   }
 
@@ -177,18 +181,21 @@ bool env_pop_prompt_response(char *response_out, size_t response_size) {
   // Update environment variable with remaining responses
   if (remaining_valid && remaining[0] != '\0') {
     char new_env[UTIL_ENV_NEW_ENV_BUFFER_SIZE];
-    int written = snprintf(new_env, sizeof(new_env), "ASCII_CHAT_QUESTION_PROMPT_RESPONSE=%s", remaining);
+    int written = snprintf(new_env, sizeof(new_env),
+                           "ASCII_CHAT_QUESTION_PROMPT_RESPONSE=%s", remaining);
     if (written < 0 || (size_t)written >= sizeof(new_env)) {
       log_warn("Failed to format new environment variable");
       return false;
     }
 
-    if (platform_setenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE", remaining) != 0) {
+    if (platform_setenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE", remaining) !=
+        0) {
       log_warn("Failed to update ASCII_CHAT_QUESTION_PROMPT_RESPONSE");
       return false;
     }
 
-    log_debug("Popped response from stack: '%s' (remaining: '%s')", response_out, remaining);
+    log_debug("Popped response from stack: '%s' (remaining: '%s')",
+              response_out, remaining);
   } else {
     // No valid remaining responses - clear the env
     platform_unsetenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE");

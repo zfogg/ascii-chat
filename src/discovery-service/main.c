@@ -68,21 +68,31 @@ static void acds_stats_provider(stats_view_t *view, void *data) {
   database_session_stats_t rows[DISCOVERY_STATS_ROW_CAPACITY];
   size_t count = 0;
   uint64_t sessions = 0, participants = 0;
-  if (database_stats_snapshot(server->db, rows, 64, &count, &sessions, &participants) != ASCIICHAT_OK) {
+  if (database_stats_snapshot(server->db, rows, 64, &count, &sessions,
+                              &participants) != ASCIICHAT_OK) {
     stats_view_add(view, "Sessions: unavailable (database query failed)");
     return;
   }
   if (view->page) {
     stats_view_add(view, "");
-    stats_view_add(view, "SESSION                          PARTICIPANTS   HOST / MIGRATION");
+    stats_view_add(
+        view,
+        "SESSION                          PARTICIPANTS   HOST / MIGRATION");
     for (size_t i = 0; i < count; ++i)
-      stats_view_add(view, "%-32.32s %12u   %s / %s", rows[i].session_string, rows[i].participants, rows[i].host_ready ? "ready" : "negotiating", rows[i].migrating ? "active" : "none");
+      stats_view_add(view, "%-32.32s %12u   %s / %s", rows[i].session_string,
+                     rows[i].participants,
+                     rows[i].host_ready ? "ready" : "negotiating",
+                     rows[i].migrating ? "active" : "none");
     if (sessions > count)
-      stats_view_add(view, "Showing first %zu of %llu sessions", count, (unsigned long long)sessions);
+      stats_view_add(view, "Showing first %zu of %llu sessions", count,
+                     (unsigned long long)sessions);
   }
   stats_gauge_set(stats_runtime_scope(), STATS_GAUGE_SESSIONS_ACTIVE, sessions);
-  stats_gauge_set(stats_runtime_scope(), STATS_GAUGE_PARTICIPANTS_ACTIVE, participants);
-  stats_view_add(view, "Active sessions: %llu   Participants: %llu", (unsigned long long)sessions, (unsigned long long)participants);
+  stats_gauge_set(stats_runtime_scope(), STATS_GAUGE_PARTICIPANTS_ACTIVE,
+                  participants);
+  stats_view_add(view, "Active sessions: %llu   Participants: %llu",
+                 (unsigned long long)sessions,
+                 (unsigned long long)participants);
 }
 
 static asciichat_error_t acds_init_fn(void *user_data) {
@@ -92,7 +102,8 @@ static asciichat_error_t acds_init_fn(void *user_data) {
   const options_t *opts = options_get();
 
   log_info("ascii-chat Discovery Service (acds) starting...");
-  log_info("Version: %s (%s, %s)", ASCII_CHAT_VERSION_FULL, ASCII_CHAT_BUILD_TYPE, ASCII_CHAT_BUILD_DATE);
+  log_info("Version: %s (%s, %s)", ASCII_CHAT_VERSION_FULL,
+           ASCII_CHAT_BUILD_TYPE, ASCII_CHAT_BUILD_DATE);
 
   // Initialize session string generator (libsodium)
   result = acds_string_init();
@@ -113,7 +124,8 @@ static asciichat_error_t acds_init_fn(void *user_data) {
     } else {
       char *config_dir = get_config_dir();
       if (config_dir) {
-        safe_snprintf(default_key_path, sizeof(default_key_path), "%sdiscovery_identity", config_dir);
+        safe_snprintf(default_key_path, sizeof(default_key_path),
+                      "%sdiscovery_identity", config_dir);
         SAFE_FREE(config_dir);
         acds_key_path = default_key_path;
       }
@@ -165,12 +177,16 @@ static asciichat_error_t acds_init_fn(void *user_data) {
   }
   config.port = port_num;
 
-  const char *address = opts && opts->address[0] != '\0' ? opts->address : "127.0.0.1";
-  const char *address6 = opts && opts->address6[0] != '\0' ? opts->address6 : "::1";
-  const char *log_file = opts && opts->log_file[0] != '\0' ? opts->log_file : "acds.log";
+  const char *address =
+      opts && opts->address[0] != '\0' ? opts->address : "127.0.0.1";
+  const char *address6 =
+      opts && opts->address6[0] != '\0' ? opts->address6 : "::1";
+  const char *log_file =
+      opts && opts->log_file[0] != '\0' ? opts->log_file : "acds.log";
   SAFE_STRNCPY(config.address, address, sizeof(config.address));
   SAFE_STRNCPY(config.address6, address6, sizeof(config.address6));
-  SAFE_STRNCPY(config.database_path, GET_OPTION(discovery_database_path), sizeof(config.database_path));
+  SAFE_STRNCPY(config.database_path, GET_OPTION(discovery_database_path),
+               sizeof(config.database_path));
   SAFE_STRNCPY(config.key_path, acds_key_path, sizeof(config.key_path));
   SAFE_STRNCPY(config.log_file, log_file, sizeof(config.log_file));
   config.log_level = GET_OPTION(log_level);
@@ -178,10 +194,12 @@ static asciichat_error_t acds_init_fn(void *user_data) {
   config.require_client_identity = GET_OPTION(require_client_identity) != 0;
 
   if (config.require_server_identity) {
-    log_info("Security: Requiring signed identity from servers creating sessions");
+    log_info(
+        "Security: Requiring signed identity from servers creating sessions");
   }
   if (config.require_client_identity) {
-    log_info("Security: Requiring signed identity from clients joining sessions");
+    log_info(
+        "Security: Requiring signed identity from clients joining sessions");
   }
 
   // Parse STUN servers from comma-separated list
@@ -204,7 +222,8 @@ static asciichat_error_t acds_init_fn(void *user_data) {
 
       if (len > 0 && len < sizeof(config.stun_servers[0].host)) {
         config.stun_servers[config.stun_count].host_len = (uint8_t)len;
-        SAFE_STRNCPY(config.stun_servers[config.stun_count].host, token, sizeof(config.stun_servers[config.stun_count].host));
+        SAFE_STRNCPY(config.stun_servers[config.stun_count].host, token,
+                     sizeof(config.stun_servers[config.stun_count].host));
         log_info("Added STUN server: %s", token);
         config.stun_count++;
       } else if (len > 0) {
@@ -238,25 +257,36 @@ static asciichat_error_t acds_init_fn(void *user_data) {
 
       if (len > 0 && len < sizeof(config.turn_servers[0].url)) {
         config.turn_servers[config.turn_count].url_len = (uint8_t)len;
-        SAFE_STRNCPY(config.turn_servers[config.turn_count].url, token, sizeof(config.turn_servers[config.turn_count].url));
+        SAFE_STRNCPY(config.turn_servers[config.turn_count].url, token,
+                     sizeof(config.turn_servers[config.turn_count].url));
 
         if (turn_username_str && turn_username_str[0] != '\0') {
           size_t username_len = strlen(turn_username_str);
           if (username_len < sizeof(config.turn_servers[0].username)) {
-            config.turn_servers[config.turn_count].username_len = (uint8_t)username_len;
-            SAFE_STRNCPY(config.turn_servers[config.turn_count].username, turn_username_str, sizeof(config.turn_servers[config.turn_count].username));
+            config.turn_servers[config.turn_count].username_len =
+                (uint8_t)username_len;
+            SAFE_STRNCPY(
+                config.turn_servers[config.turn_count].username,
+                turn_username_str,
+                sizeof(config.turn_servers[config.turn_count].username));
           }
         }
 
         if (turn_credential_str && turn_credential_str[0] != '\0') {
           size_t credential_len = strlen(turn_credential_str);
           if (credential_len < sizeof(config.turn_servers[0].credential)) {
-            config.turn_servers[config.turn_count].credential_len = (uint8_t)credential_len;
-            SAFE_STRNCPY(config.turn_servers[config.turn_count].credential, turn_credential_str, sizeof(config.turn_servers[config.turn_count].credential));
+            config.turn_servers[config.turn_count].credential_len =
+                (uint8_t)credential_len;
+            SAFE_STRNCPY(
+                config.turn_servers[config.turn_count].credential,
+                turn_credential_str,
+                sizeof(config.turn_servers[config.turn_count].credential));
           }
         }
 
-        log_info("Added TURN server: %s (username: %s)", token, turn_username_str && turn_username_str[0] ? turn_username_str : "<none>");
+        log_info("Added TURN server: %s (username: %s)", token,
+                 turn_username_str && turn_username_str[0] ? turn_username_str
+                                                           : "<none>");
         config.turn_count++;
       } else if (len > 0) {
         log_warn("TURN server URL too long (max 63 chars): %s", token);
@@ -269,7 +299,8 @@ static asciichat_error_t acds_init_fn(void *user_data) {
   // Copy TURN secret for dynamic credential generation
   const char *turn_secret_str = GET_OPTION(turn_secret);
   if (turn_secret_str && turn_secret_str[0] != '\0') {
-    SAFE_STRNCPY(config.turn_secret, turn_secret_str, sizeof(config.turn_secret));
+    SAFE_STRNCPY(config.turn_secret, turn_secret_str,
+                 sizeof(config.turn_secret));
     log_info("TURN dynamic credential generation enabled");
   } else {
     config.turn_secret[0] = '\0';
@@ -277,7 +308,8 @@ static asciichat_error_t acds_init_fn(void *user_data) {
 
   // Check for shutdown request during startup
   if (session_server_like_shutdown_requested()) {
-    log_info("Shutdown signal received during initialization, aborting startup");
+    log_info(
+        "Shutdown signal received during initialization, aborting startup");
     return ASCIICHAT_OK;
   }
 
@@ -291,8 +323,10 @@ static asciichat_error_t acds_init_fn(void *user_data) {
 
   // acds_server_init clears the server struct, so install the identity only
   // after initialization. WebSocket crypto handshakes sign with these keys.
-  memcpy(g_server.identity_public, public_key, sizeof(g_server.identity_public));
-  memcpy(g_server.identity_secret, secret_key, sizeof(g_server.identity_secret));
+  memcpy(g_server.identity_public, public_key,
+         sizeof(g_server.identity_public));
+  memcpy(g_server.identity_secret, secret_key,
+         sizeof(g_server.identity_secret));
 
   // Check again after server init in case SIGTERM arrived during init
   if (session_server_like_shutdown_requested()) {
@@ -322,8 +356,10 @@ static void acds_status_fn(void *user_data, ui_status_t *status) {
   (void)user_data;
   network_server_t *tcp = session_server_like_get_network_server();
   if (tcp)
-    ui_status_gather(tcp, NULL, network_server_config(tcp)->ipv4_address, network_server_config(tcp)->ipv6_address, (uint16_t)GET_OPTION(port), g_server.stats.start_time, "Discovery Service", false,
-                     status);
+    ui_status_gather(tcp, NULL, network_server_config(tcp)->ipv4_address,
+                     network_server_config(tcp)->ipv6_address,
+                     (uint16_t)GET_OPTION(port), g_server.stats.start_time,
+                     "Discovery Service", false, status);
 }
 
 int acds_main(void) {
@@ -344,7 +380,8 @@ int acds_main(void) {
       .connections = acds_network_callbacks,
       .connection_user_data = &g_server,
       .websocket_enabled = true,
-      .max_payload = CONSENSUS_HANDOFF_HEADER + CONSENSUS_HANDOFF_PROBE_BYTES + 1024,
+      .max_payload =
+          CONSENSUS_HANDOFF_HEADER + CONSENSUS_HANDOFF_PROBE_BYTES + 1024,
       .partial_timeout_ms = 5000,
       .idle_timeout_ms = 60000,
 

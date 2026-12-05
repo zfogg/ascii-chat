@@ -200,9 +200,7 @@ int stats_init(void) {
  * Uses lifecycle gate to safely destroy the stats mutex.
  * Ensures other threads don't attempt to use the mutex after it's destroyed.
  */
-void stats_cleanup(void) {
-  lifecycle_shutdown(&g_stats_lc);
-}
+void stats_cleanup(void) { lifecycle_shutdown(&g_stats_lc); }
 
 /* ============================================================================
  * Statistics Collection and Reporting Thread
@@ -364,7 +362,9 @@ void *stats_logger_thread(void *arg) {
                     "  Total locks released: %llu\n"
                     "  Currently held: %u\n"
                     "  Net locks (acquired - released): %lld",
-                    (unsigned long long)total_acquired, (unsigned long long)total_released, currently_held, (long long)total_acquired - (long long)total_released);
+                    (unsigned long long)total_acquired,
+                    (unsigned long long)total_released, currently_held,
+                    (long long)total_acquired - (long long)total_released);
     }
 #endif
 
@@ -394,7 +394,8 @@ void *stats_logger_thread(void *arg) {
 
     rwlock_rdunlock(&g_client_manager_rwlock);
 
-    log_info("Stats: Clients: %d, Audio: %d, Video: %d", active_clients, clients_with_audio, clients_with_video);
+    log_info("Stats: Clients: %d, Audio: %d, Video: %d", active_clients,
+             clients_with_audio, clients_with_video);
   }
 
   log_server_stats();
@@ -409,15 +410,18 @@ void *stats_logger_thread(void *arg) {
 /** Copy actual lifetime event counts; disconnects do not erase history. */
 void update_server_stats(void) {
   stats_snapshot_t snapshot;
-  if (!lifecycle_is_initialized(&g_stats_lc) || stats_scope_snapshot(stats_runtime_scope(), &snapshot) != ASCIICHAT_OK)
+  if (!lifecycle_is_initialized(&g_stats_lc) ||
+      stats_scope_snapshot(stats_runtime_scope(), &snapshot) != ASCIICHAT_OK)
     return;
   mutex_lock(&g_stats_mutex);
   g_stats.frames_captured = snapshot.counters[STATS_COUNTER_FRAMES_RECEIVED];
   g_stats.frames_sent = snapshot.counters[STATS_COUNTER_FRAMES_SENT];
   g_stats.frames_dropped = snapshot.counters[STATS_COUNTER_FRAMES_DROPPED];
   double seconds = (double)(snapshot.sampled_ns - snapshot.started_ns) / 1e9;
-  g_stats.avg_capture_fps = seconds > 0 ? (double)g_stats.frames_captured / seconds : 0;
-  g_stats.avg_send_fps = seconds > 0 ? (double)g_stats.frames_sent / seconds : 0;
+  g_stats.avg_capture_fps =
+      seconds > 0 ? (double)g_stats.frames_captured / seconds : 0;
+  g_stats.avg_send_fps =
+      seconds > 0 ? (double)g_stats.frames_sent / seconds : 0;
   mutex_unlock(&g_stats_mutex);
 }
 
@@ -477,6 +481,9 @@ void log_server_stats(void) {
            "  frames_sent=%llu\n"
            "  frames_dropped=%llu\n"
            "  Average FPS: capture=%.2f, send=%.2f",
-           (unsigned long long)g_stats.frames_captured, (unsigned long long)g_stats.frames_sent, (unsigned long long)g_stats.frames_dropped, g_stats.avg_capture_fps, g_stats.avg_send_fps);
+           (unsigned long long)g_stats.frames_captured,
+           (unsigned long long)g_stats.frames_sent,
+           (unsigned long long)g_stats.frames_dropped, g_stats.avg_capture_fps,
+           g_stats.avg_send_fps);
   mutex_unlock(&g_stats_mutex);
 }

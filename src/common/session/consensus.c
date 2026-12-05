@@ -73,8 +73,8 @@ session_consensus_election_bridge(void *context, consensus_state_t *state) {
   }
 
   // Allocate array for metrics
-  SAFE_MALLOC_DEFER_FREE(metrics, num_metrics * sizeof(participant_metrics_t),
-                         participant_metrics_t *);
+  size_t metrics_size = (size_t)num_metrics * sizeof(participant_metrics_t);
+  SAFE_MALLOC_DEFER_FREE(metrics, metrics_size, participant_metrics_t *);
   if (!metrics) {
     return SET_ERRNO(ERROR_MEMORY, "Failed to allocate metrics array");
   }

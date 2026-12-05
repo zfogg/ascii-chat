@@ -35,14 +35,14 @@ typedef struct {
  * sample width.
  */
 typedef struct {
-  char fmt[4];              ///< "fmt " chunk identifier
-  uint32_t chunk_size;      ///< Chunk size (16 for PCM)
-  uint16_t audio_format;    ///< Audio format (3 = IEEE float)
-  uint16_t num_channels;    ///< Number of channels (1 = mono, 2 = stereo)
-  uint32_t sample_rate;     ///< Sample rate in Hz (e.g., 44100)
-  uint32_t byte_rate;       ///< Bytes per second (sample_rate * num_channels *
-                            ///< bytes_per_sample)
-  uint16_t block_align;     ///< Block alignment (num_channels * bytes_per_sample)
+  char fmt[4];           ///< "fmt " chunk identifier
+  uint32_t chunk_size;   ///< Chunk size (16 for PCM)
+  uint16_t audio_format; ///< Audio format (3 = IEEE float)
+  uint16_t num_channels; ///< Number of channels (1 = mono, 2 = stereo)
+  uint32_t sample_rate;  ///< Sample rate in Hz (e.g., 44100)
+  uint32_t byte_rate;    ///< Bytes per second (sample_rate * num_channels *
+                         ///< bytes_per_sample)
+  uint16_t block_align;  ///< Block alignment (num_channels * bytes_per_sample)
   uint16_t bits_per_sample; ///< Bits per sample (32 for float)
 } wav_fmt_chunk_t;
 
@@ -56,7 +56,8 @@ typedef struct {
 } wav_data_header_t;
 #pragma pack(pop)
 
-wav_writer_t *wav_writer_open(const char *filepath, int sample_rate, int channels) {
+wav_writer_t *wav_writer_open(const char *filepath, int sample_rate,
+                              int channels) {
   if (!filepath || sample_rate <= 0 || channels <= 0 || channels > 2) {
     return NULL;
   }
@@ -86,7 +87,8 @@ wav_writer_t *wav_writer_open(const char *filepath, int sample_rate, int channel
                          .audio_format = 3, // IEEE float
                          .num_channels = (uint16_t)channels,
                          .sample_rate = (uint32_t)sample_rate,
-                         .byte_rate = (uint32_t)(sample_rate * channels * sizeof(float)),
+                         .byte_rate =
+                             (uint32_t)(sample_rate * channels * sizeof(float)),
                          .block_align = (uint16_t)(channels * sizeof(float)),
                          .bits_per_sample = 32};
 
@@ -102,7 +104,8 @@ wav_writer_t *wav_writer_open(const char *filepath, int sample_rate, int channel
   return writer;
 }
 
-int wav_writer_write(wav_writer_t *writer, const float *samples, int num_samples) {
+int wav_writer_write(wav_writer_t *writer, const float *samples,
+                     int num_samples) {
   if (!writer || !writer->file || !samples || num_samples <= 0) {
     return -1;
   }

@@ -93,7 +93,8 @@ size_t asciichat_get_all_mode_strings(const char ***out_names) {
   static const char *names[MODE_NAME_CAPACITY]; // Max 32 modes
   size_t count = 0;
 
-  for (size_t i = 0; mode_registry[i].name != NULL && count < MODE_NAME_CAPACITY; i++) {
+  for (size_t i = 0;
+       mode_registry[i].name != NULL && count < MODE_NAME_CAPACITY; i++) {
     // The HTTP API entry point is selected by its dedicated launcher and is
     // not a user-facing mode for generic mode completion/help lists.
     if (mode_registry[i].mode == MODE_API_SERVER)
@@ -126,7 +127,8 @@ const char *asciichat_suggest_mode(const char *input) {
   size_t count = asciichat_get_all_mode_strings(&names);
 
   // Create a NULL-terminated array for libflags suggestion matching.
-  static const char *null_terminated[MODE_NAME_CAPACITY + 1]; // Max 32 modes + NULL
+  static const char
+      *null_terminated[MODE_NAME_CAPACITY + 1]; // Max 32 modes + NULL
   for (size_t i = 0; i < count && i < MODE_NAME_CAPACITY; i++) {
     null_terminated[i] = names[i];
   }
@@ -200,12 +202,14 @@ const char *palette_type_to_string(palette_type_t type) {
 // Generic Enum Value Fuzzy Matching
 // ============================================================================
 
-const char *asciichat_suggest_enum_value(const char *option_name, const char *input) {
+const char *asciichat_suggest_enum_value(const char *option_name,
+                                         const char *input) {
   if (!option_name || !input) {
     return NULL;
   }
 
   size_t value_count = 0;
-  const char **values = options_registry_get_enum_values(option_name, NULL, &value_count);
+  const char **values =
+      options_registry_get_enum_values(option_name, NULL, &value_count);
   return values ? levenshtein_find_similar(input, values) : NULL;
 }

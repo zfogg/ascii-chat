@@ -83,9 +83,7 @@ static void registry_lock(void) {
     expected = 0;
 }
 
-static void registry_unlock(void) {
-  atomic_store_int(&g_registry_guard, 0);
-}
+static void registry_unlock(void) { atomic_store_int(&g_registry_guard, 0); }
 
 // Thread-local storage key for per-thread lock stack
 // Destructor automatically frees memory when thread exits
@@ -141,7 +139,9 @@ static void ensure_tls_initialized(void) {
   if (!atomic_load_bool(&g_tls_initialized)) {
     registry_lock();
     // Try to initialize TLS key with destructor
-    if (!atomic_load_bool(&g_tls_initialized) && platform_tls_key_create(&g_tls_mutex_stack, tls_mutex_stack_destructor) == 0) {
+    if (!atomic_load_bool(&g_tls_initialized) &&
+        platform_tls_key_create(&g_tls_mutex_stack,
+                                tls_mutex_stack_destructor) == 0) {
       atomic_store_bool(&g_tls_initialized, true);
     }
     registry_unlock();
@@ -168,7 +168,8 @@ static thread_lock_stack_t *get_thread_local_stack(void) {
   ensure_tls_initialized();
 
   // Get current thread's stack from TLS
-  thread_lock_stack_t *stack = (thread_lock_stack_t *)platform_tls_get(g_tls_mutex_stack);
+  thread_lock_stack_t *stack =
+      (thread_lock_stack_t *)platform_tls_get(g_tls_mutex_stack);
 
   if (stack == NULL) {
     // Allocate stack on heap for this thread
@@ -221,7 +222,8 @@ static void register_thread_if_needed(void) {
 
 #ifndef NDEBUG
 
-static void mutex_stack_push(uintptr_t mutex_key, const char *mutex_name, mutex_stack_state_t state) {
+static void mutex_stack_push(uintptr_t mutex_key, const char *mutex_name,
+                             mutex_stack_state_t state) {
   thread_lock_stack_t *stack = get_thread_local_stack();
   if (!stack) {
     return;
@@ -233,7 +235,8 @@ static void mutex_stack_push(uintptr_t mutex_key, const char *mutex_name, mutex_
   mutex_wait_snapshot_t telemetry = {0};
   asciichat_error_context_t error = {0};
   if (state == MUTEX_STACK_STATE_PENDING && ascii_otel_enabled()) {
-    SAFE_STRNCPY(telemetry.span_name, ascii_otel_current_operation(), sizeof(telemetry.span_name));
+    SAFE_STRNCPY(telemetry.span_name, ascii_otel_current_operation(),
+                 sizeof(telemetry.span_name));
 #ifndef __EMSCRIPTEN__
     gotel_context_t context = ascii_otel_context();
     memcpy(telemetry.trace_id, context.trace_id, sizeof(context.trace_id));
@@ -241,7 +244,8 @@ static void mutex_stack_push(uintptr_t mutex_key, const char *mutex_name, mutex_
     telemetry.context_valid = context.valid;
     telemetry.context_sampled = context.sampled;
     gotel_span_snapshot_t snapshot = gotel_current_span_snapshot();
-    memcpy(telemetry.parent_span_id, snapshot.parent_span_id, sizeof(telemetry.parent_span_id));
+    memcpy(telemetry.parent_span_id, snapshot.parent_span_id,
+           sizeof(telemetry.parent_span_id));
     telemetry.span_start_unix_ns = snapshot.start_unix_ns;
 #endif
     (void)HAS_ERRNO(&error);
@@ -249,7 +253,8 @@ static void mutex_stack_push(uintptr_t mutex_key, const char *mutex_name, mutex_
   stack_lock(stack);
   if (state == MUTEX_STACK_STATE_PENDING) {
     telemetry.error_code = error.code;
-    memcpy(telemetry.error_message, error.context_message, sizeof(telemetry.error_message));
+    memcpy(telemetry.error_message, error.context_message,
+           sizeof(telemetry.error_message));
     stack->telemetry = telemetry;
   }
   if (stack->depth >= MUTEX_STACK_MAX_DEPTH) {
@@ -311,7 +316,8 @@ void mutex_stack_pop(uintptr_t mutex_key) {
   // matching acquisition, preserving any recursive acquisitions below it.
   for (int i = stack->depth - 1; i >= 0; --i) {
     if (stack->stack[i].mutex_key == mutex_key) {
-      memmove(&stack->stack[i], &stack->stack[i + 1], (size_t)(stack->depth - i - 1) * sizeof(stack->stack[0]));
+      memmove(&stack->stack[i], &stack->stack[i + 1],
+              (size_t)(stack->depth - i - 1) * sizeof(stack->stack[0]));
       --stack->depth;
       break;
     }
@@ -342,7 +348,8 @@ int mutex_stack_get_current(mutex_stack_entry_t *out_entries, int max_entries) {
 // Global Thread Stack Access
 // ============================================================================
 
-int mutex_stack_get_all_threads(mutex_stack_entry_t ***out_stacks, int **out_stack_counts, int *out_thread_count) {
+int mutex_stack_get_all_threads(mutex_stack_entry_t ***out_stacks,
+                                int **out_stack_counts, int *out_thread_count) {
 
   if (!out_stacks || !out_stack_counts || !out_thread_count) {
     return -1;
@@ -354,7 +361,8 @@ int mutex_stack_get_all_threads(mutex_stack_entry_t ***out_stacks, int **out_sta
 
   // Allocate arrays for threads in the registry
   // Note: SAFE_MALLOC takes bytes as first parameter, not count
-  *out_stacks = SAFE_CALLOC(thread_count, sizeof(mutex_stack_entry_t *), mutex_stack_entry_t **);
+  *out_stacks = SAFE_CALLOC(thread_count, sizeof(mutex_stack_entry_t *),
+                            mutex_stack_entry_t **);
   *out_stack_counts = SAFE_CALLOC(thread_count, sizeof(int), int *);
 
   if (!*out_stacks || !*out_stack_counts) {
@@ -376,7 +384,9 @@ int mutex_stack_get_all_threads(mutex_stack_entry_t ***out_stacks, int **out_sta
 
     // Allocate before locking because tracked allocation updates the lock
     // stack.
-    (*out_stacks)[i] = SAFE_MALLOC(MUTEX_STACK_MAX_DEPTH * sizeof(mutex_stack_entry_t), mutex_stack_entry_t *);
+    (*out_stacks)[i] =
+        SAFE_MALLOC(MUTEX_STACK_MAX_DEPTH * sizeof(mutex_stack_entry_t),
+                    mutex_stack_entry_t *);
     (*out_stack_counts)[i] = 0;
     registry_lock();
     thread_lock_stack_t *src = g_thread_registry[i].stack;
@@ -394,7 +404,8 @@ int mutex_stack_get_all_threads(mutex_stack_entry_t ***out_stacks, int **out_sta
   return 0;
 }
 
-void mutex_stack_free_all_threads(mutex_stack_entry_t **stacks, int *stack_counts, int thread_count) {
+void mutex_stack_free_all_threads(mutex_stack_entry_t **stacks,
+                                  int *stack_counts, int thread_count) {
 
   if (!stacks || !stack_counts)
     return;
@@ -414,12 +425,14 @@ void mutex_stack_free_all_threads(mutex_stack_entry_t **stacks, int *stack_count
 /**
  * @brief Check if a mutex is held by the given thread
  */
-static bool thread_holds_mutex(thread_lock_stack_t *stack, uintptr_t mutex_key) {
+static bool thread_holds_mutex(thread_lock_stack_t *stack,
+                               uintptr_t mutex_key) {
   if (!stack) {
     return false;
   }
   for (int i = 0; i < stack->depth; i++) {
-    if (stack->stack[i].mutex_key == mutex_key && stack->stack[i].state == MUTEX_STACK_STATE_LOCKED) {
+    if (stack->stack[i].mutex_key == mutex_key &&
+        stack->stack[i].state == MUTEX_STACK_STATE_LOCKED) {
       return true;
     }
   }
@@ -445,7 +458,8 @@ static uintptr_t thread_waiting_for_mutex(thread_lock_stack_t *stack) {
 /**
  * @brief Find which thread holds a given mutex (-1 if none)
  */
-static int find_thread_holding_mutex(thread_lock_stack_t *snapshots, int thread_count, uintptr_t mutex_key) {
+static int find_thread_holding_mutex(thread_lock_stack_t *snapshots,
+                                     int thread_count, uintptr_t mutex_key) {
   for (int i = 0; i < thread_count; i++) {
     thread_lock_stack_t *stack = &snapshots[i];
     if (thread_holds_mutex(stack, mutex_key)) {
@@ -461,7 +475,8 @@ static int find_thread_holding_mutex(thread_lock_stack_t *snapshots, int thread_
  * Fills cycle_path with indices of threads in the cycle (if found)
  */
 #define MAX_CYCLE_LEN 64
-static int detect_cycle_dfs(thread_lock_stack_t *snapshots, int thread_count, int start_thread, int *cycle_path, int *cycle_len) {
+static int detect_cycle_dfs(thread_lock_stack_t *snapshots, int thread_count,
+                            int start_thread, int *cycle_path, int *cycle_len) {
   int visited[MAX_THREADS];
   int path[MAX_CYCLE_LEN];
   int path_len = 0;
@@ -511,7 +526,8 @@ static int detect_cycle_dfs(thread_lock_stack_t *snapshots, int thread_count, in
   return -1; // No cycle found
 }
 
-bool mutex_stack_try_snapshot(mutex_wait_snapshot_t *waits, size_t capacity, size_t *count, bool *limited) {
+bool mutex_stack_try_snapshot(mutex_wait_snapshot_t *waits, size_t capacity,
+                              size_t *count, bool *limited) {
   // A single collector owns this scratch space. Never dereference names from
   // copied stacks: their registry entries may have been removed meanwhile.
   static thread_lock_stack_t snapshots[MAX_THREADS];
@@ -589,7 +605,8 @@ static int compare_uintptr(const void *a, const void *b) {
  * @brief Check if deadlock involves different mutexes than the previous one
  * (order-independent comparison)
  */
-static bool deadlock_mutexes_changed(const uintptr_t *current_mutexes, int count) {
+static bool deadlock_mutexes_changed(const uintptr_t *current_mutexes,
+                                     int count) {
   if (count != g_last_deadlock.count)
     return true;
 
@@ -616,7 +633,8 @@ static bool deadlock_mutexes_changed(const uintptr_t *current_mutexes, int count
  * @brief Update tracked deadlock state
  */
 static void update_deadlock_state(const uintptr_t *mutexes, int count) {
-  g_last_deadlock.count = (count < MAX_CYCLE_MUTEXES) ? count : MAX_CYCLE_MUTEXES;
+  g_last_deadlock.count =
+      (count < MAX_CYCLE_MUTEXES) ? count : MAX_CYCLE_MUTEXES;
   for (int i = 0; i < g_last_deadlock.count; i++) {
     g_last_deadlock.mutexes[i] = mutexes[i];
   }
@@ -663,7 +681,8 @@ void mutex_stack_detect_deadlocks(void) {
       break;
     }
     snapshots[i].depth = src->depth;
-    memcpy(snapshots[i].stack, src->stack, (size_t)src->depth * sizeof(mutex_stack_entry_t));
+    memcpy(snapshots[i].stack, src->stack,
+           (size_t)src->depth * sizeof(mutex_stack_entry_t));
     atomic_store(&src->guard.impl, 0);
   }
   atomic_store(&g_registry_guard.impl, 0);
@@ -682,9 +701,21 @@ void mutex_stack_detect_deadlocks(void) {
 
     // Same-thread deadlock: thread trying to acquire a mutex it already holds
     if (thread_holds_mutex(stack_a, waiting_for)) {
-      log_error("%s", colored_string(LOG_COLOR_ERROR, "╔═══════════════════════════════════════════════════════════╗"));
-      log_error("%s", colored_string(LOG_COLOR_ERROR, "║  ⚠️  DEADLOCK DETECTED: Same-thread Recursive Lock  ⚠️  ║"));
-      log_error("%s", colored_string(LOG_COLOR_ERROR, "╚═══════════════════════════════════════════════════════════╝"));
+      log_error(
+          "%s",
+          colored_string(
+              LOG_COLOR_ERROR,
+              "╔═══════════════════════════════════════════════════════════╗"));
+      log_error(
+          "%s",
+          colored_string(
+              LOG_COLOR_ERROR,
+              "║  ⚠️  DEADLOCK DETECTED: Same-thread Recursive Lock  ⚠️  ║"));
+      log_error(
+          "%s",
+          colored_string(
+              LOG_COLOR_ERROR,
+              "╚═══════════════════════════════════════════════════════════╝"));
       log_error("  Thread Address:        0x%lx", (unsigned long)ids[i]);
       log_error("  Mutex:                 0x%lx", waiting_for);
       log_error("  Issue:                 Thread attempts recursive lock on "
@@ -695,7 +726,8 @@ void mutex_stack_detect_deadlocks(void) {
     // Multi-thread circular wait: use DFS to detect cycles
     int cycle_path[MAX_CYCLE_LEN];
     int cycle_len = 0;
-    int cycle_start = detect_cycle_dfs(snapshots, thread_count, i, cycle_path, &cycle_len);
+    int cycle_start =
+        detect_cycle_dfs(snapshots, thread_count, i, cycle_path, &cycle_len);
 
     if (cycle_start >= 0 && cycle_len > 1) {
       // Collect mutexes involved in this deadlock
@@ -711,7 +743,8 @@ void mutex_stack_detect_deadlocks(void) {
       }
 
       // Check if mutexes are different from last deadlock
-      bool is_new_deadlock = deadlock_mutexes_changed(cycle_mutexes, mutex_count);
+      bool is_new_deadlock =
+          deadlock_mutexes_changed(cycle_mutexes, mutex_count);
       if (is_new_deadlock) {
         update_deadlock_state(cycle_mutexes, mutex_count);
       }
@@ -721,9 +754,18 @@ void mutex_stack_detect_deadlocks(void) {
       int msg_len = 0;
 
       // Leading newline and header box
-      msg_len += snprintf(cycle_msg + msg_len, sizeof(cycle_msg) - msg_len, "\n%s\n", colored_string(LOG_COLOR_ERROR, "╔═════════════════════════════════╗"));
-      msg_len += snprintf(cycle_msg + msg_len, sizeof(cycle_msg) - msg_len, "%s\n", colored_string(LOG_COLOR_ERROR, "║  DEADLOCK: Circular Wait Cycle  ║"));
-      msg_len += snprintf(cycle_msg + msg_len, sizeof(cycle_msg) - msg_len, "%s\n", colored_string(LOG_COLOR_ERROR, "╚═════════════════════════════════╝"));
+      msg_len +=
+          snprintf(cycle_msg + msg_len, sizeof(cycle_msg) - msg_len, "\n%s\n",
+                   colored_string(LOG_COLOR_ERROR,
+                                  "╔═════════════════════════════════╗"));
+      msg_len +=
+          snprintf(cycle_msg + msg_len, sizeof(cycle_msg) - msg_len, "%s\n",
+                   colored_string(LOG_COLOR_ERROR,
+                                  "║  DEADLOCK: Circular Wait Cycle  ║"));
+      msg_len +=
+          snprintf(cycle_msg + msg_len, sizeof(cycle_msg) - msg_len, "%s\n",
+                   colored_string(LOG_COLOR_ERROR,
+                                  "╚═════════════════════════════════╝"));
 
       // Print each thread in the cycle
       for (int k = 0; k < cycle_len; k++) {
@@ -733,12 +775,20 @@ void mutex_stack_detect_deadlocks(void) {
         thread_lock_stack_t *current_stack = &snapshots[thread_idx];
         uintptr_t current_waiting = thread_waiting_for_mutex(current_stack);
 
-        char thread_name[DEBUG_MUTEX_THREAD_NAME_BUFFER_SIZE], mutex_name[DEBUG_MUTEX_MUTEX_NAME_BUFFER_SIZE], held_by_name[DEBUG_MUTEX_HELD_BY_NAME_BUFFER_SIZE];
-        NAMED_GET_BY_PTR((uintptr_t)ids[thread_idx], thread_name, sizeof(thread_name));
-        NAMED_GET_BY_PTR((uintptr_t)current_waiting, mutex_name, sizeof(mutex_name));
-        NAMED_GET_BY_PTR((uintptr_t)ids[next_thread_idx], held_by_name, sizeof(held_by_name));
+        char thread_name[DEBUG_MUTEX_THREAD_NAME_BUFFER_SIZE],
+            mutex_name[DEBUG_MUTEX_MUTEX_NAME_BUFFER_SIZE],
+            held_by_name[DEBUG_MUTEX_HELD_BY_NAME_BUFFER_SIZE];
+        NAMED_GET_BY_PTR((uintptr_t)ids[thread_idx], thread_name,
+                         sizeof(thread_name));
+        NAMED_GET_BY_PTR((uintptr_t)current_waiting, mutex_name,
+                         sizeof(mutex_name));
+        NAMED_GET_BY_PTR((uintptr_t)ids[next_thread_idx], held_by_name,
+                         sizeof(held_by_name));
 
-        msg_len += snprintf(cycle_msg + msg_len, sizeof(cycle_msg) - msg_len, "  T%d: %s waits for %s (held by %s)%s", k + 1, thread_name, mutex_name, held_by_name, k < cycle_len - 1 ? "\n" : "");
+        msg_len += snprintf(cycle_msg + msg_len, sizeof(cycle_msg) - msg_len,
+                            "  T%d: %s waits for %s (held by %s)%s", k + 1,
+                            thread_name, mutex_name, held_by_name,
+                            k < cycle_len - 1 ? "\n" : "");
       }
 
       // Log repeated deadlock detections (skip first call, throttle subsequent
@@ -803,7 +853,8 @@ static void copy_cond_deadlock_state(uintptr_t key, void *data) {
  * @param cond Protected copy of the condition state
  * @param name Human-readable name of the primitive
  */
-static void cond_deadlock_check_snapshot(const cond_deadlock_snapshot_t *cond, const char *name) {
+static void cond_deadlock_check_snapshot(const cond_deadlock_snapshot_t *cond,
+                                         const char *name) {
   if (cond->waiting_count == 0) {
     return; // No threads waiting, nothing to check
   }
@@ -811,13 +862,16 @@ static void cond_deadlock_check_snapshot(const cond_deadlock_snapshot_t *cond, c
   // Skip deadlock checks for thread pool work queues - it's normal for worker
   // threads to wait idly when there's no work to process. Older registrations
   // used task_available; current pools register work_available.
-  if (name && (strstr(name, "task_available") != NULL || strstr(name, "work_available") != NULL)) {
+  if (name && (strstr(name, "task_available") != NULL ||
+               strstr(name, "work_available") != NULL)) {
     return;
   }
 
   uint64_t now = time_get_ns();
   uint64_t stuck_ns = now - cond->last_wait_time_ns;
-  bool no_signal_since_wait = (cond->last_signal_time_ns == 0 || cond->last_signal_time_ns < cond->last_wait_time_ns);
+  bool no_signal_since_wait =
+      (cond->last_signal_time_ns == 0 ||
+       cond->last_signal_time_ns < cond->last_wait_time_ns);
 
   if (stuck_ns < COND_DEADLOCK_THRESHOLD_NS || !no_signal_since_wait) {
     return; // Not stuck yet or was signaled recently
@@ -828,16 +882,25 @@ static void cond_deadlock_check_snapshot(const cond_deadlock_snapshot_t *cond, c
   time_pretty(stuck_ns, -1, stuck_str, sizeof(stuck_str));
 
   char cond_buf[DEBUG_MUTEX_COND_BUFFER_SIZE] = {0};
-  int cond_written = safe_snprintf(cond_buf, sizeof(cond_buf),
-                                   "Stuck cond '%s': %lu thread(s) waiting %s with no signal "
-                                   "(most recent waiter: 0x%lx)\n",
-                                   name, cond->waiting_count, stuck_str, (unsigned long)cond->last_waiting_key);
+  int cond_written =
+      safe_snprintf(cond_buf, sizeof(cond_buf),
+                    "Stuck cond '%s': %lu thread(s) waiting %s with no signal "
+                    "(most recent waiter: 0x%lx)\n",
+                    name, cond->waiting_count, stuck_str,
+                    (unsigned long)cond->last_waiting_key);
 
-  cond_written += safe_snprintf(cond_buf + cond_written, sizeof(cond_buf) - cond_written, "  wait entered at %s:%d %s()\n",
-                                extract_project_relative_path(cond->last_wait_file, ASCIICHAT_OWNED_SOURCE_DIRS), cond->last_wait_line, cond->last_wait_func);
+  cond_written +=
+      safe_snprintf(cond_buf + cond_written, sizeof(cond_buf) - cond_written,
+                    "  wait entered at %s:%d %s()\n",
+                    extract_project_relative_path(cond->last_wait_file,
+                                                  ASCIICHAT_OWNED_SOURCE_DIRS),
+                    cond->last_wait_line, cond->last_wait_func);
 
   if (cond_written >= 0 && cond->last_wait_mutex) {
-    safe_snprintf(cond_buf + cond_written, sizeof(cond_buf) - cond_written, "  associated mutex: %p (cannot safely inspect without lock ownership)", (void *)cond->last_wait_mutex);
+    safe_snprintf(
+        cond_buf + cond_written, sizeof(cond_buf) - cond_written,
+        "  associated mutex: %p (cannot safely inspect without lock ownership)",
+        (void *)cond->last_wait_mutex);
   }
 
   log_warn_every(500 * NS_PER_MS_INT, "%s", cond_buf);
@@ -866,7 +929,9 @@ typedef struct {
    */
 } cond_deadlock_batch_t;
 
-static void copy_cond_deadlock_entry(uintptr_t key, uint64_t generation, const char *name, const char *type, const char *file, int line, void *data) {
+static void copy_cond_deadlock_entry(uintptr_t key, uint64_t generation,
+                                     const char *name, const char *type,
+                                     const char *file, int line, void *data) {
   (void)generation;
   (void)file;
   (void)line;
@@ -905,26 +970,35 @@ void debug_sync_check_cond_deadlocks(void) {
   bool completed = false;
   size_t required = 0;
   cond_deadlock_batch_t batch = {0};
-  if (named_registry_try_snapshot(0, &required, &completed, copy_cond_deadlock_entry, &batch) != ASCIICHAT_OK || !required || required > SIZE_MAX / sizeof(*batch.entries))
+  if (named_registry_try_snapshot(0, &required, &completed,
+                                  copy_cond_deadlock_entry,
+                                  &batch) != ASCIICHAT_OK ||
+      !required || required > SIZE_MAX / sizeof(*batch.entries))
     return;
   // Registry metadata must not re-enter allocation tracking. Object state and
   // names are copied while pinned, and diagnostics run after releasing the
   // lock.
-  batch.entries = UNTRACKED_MALLOC(required * sizeof(*batch.entries), cond_deadlock_entry_t *);
+  batch.entries = UNTRACKED_MALLOC(required * sizeof(*batch.entries),
+                                   cond_deadlock_entry_t *);
   if (!batch.entries)
     return;
   size_t capacity = required;
-  if (named_registry_try_snapshot(capacity, &required, &completed, copy_cond_deadlock_entry, &batch) == ASCIICHAT_OK && completed) {
+  if (named_registry_try_snapshot(capacity, &required, &completed,
+                                  copy_cond_deadlock_entry,
+                                  &batch) == ASCIICHAT_OK &&
+      completed) {
     uint64_t next = now + COND_DEADLOCK_THRESHOLD_NS;
     for (size_t i = 0; i < batch.count; ++i) {
       const cond_deadlock_snapshot_t *state = &batch.entries[i].state;
       const char *name = batch.entries[i].name;
       cond_deadlock_check_snapshot(state, name);
-      if (state->waiting_count && !strstr(name, "task_available") && !strstr(name, "work_available")) {
+      if (state->waiting_count && !strstr(name, "task_available") &&
+          !strstr(name, "work_available")) {
         uint64_t due = state->last_wait_time_ns + COND_DEADLOCK_THRESHOLD_NS;
         // A recent signal already rules out this wait. Repeated warnings for
         // an actually stuck condition retain their existing 500 ms cadence.
-        if (state->last_signal_time_ns < state->last_wait_time_ns || !state->last_signal_time_ns) {
+        if (state->last_signal_time_ns < state->last_wait_time_ns ||
+            !state->last_signal_time_ns) {
           if (due <= now)
             due = now + 500 * NS_PER_MS_INT;
           if (due < next)
@@ -961,7 +1035,8 @@ void mutex_stack_cleanup_current_thread(void) {
     return; // TLS not initialized, nothing to clean up
   }
 
-  thread_lock_stack_t *stack = (thread_lock_stack_t *)platform_tls_get(g_tls_mutex_stack);
+  thread_lock_stack_t *stack =
+      (thread_lock_stack_t *)platform_tls_get(g_tls_mutex_stack);
   if (!stack) {
     return; // No stack allocated for this thread
   }
@@ -974,7 +1049,8 @@ void mutex_stack_cleanup_current_thread(void) {
   registry_lock();
   int count = atomic_load_int(&g_thread_registry_count);
   for (int i = 0; i < count; i++) {
-    if (thread_equal(g_thread_registry[i].thread_id, current_thread) && g_thread_registry[i].stack == stack) {
+    if (thread_equal(g_thread_registry[i].thread_id, current_thread) &&
+        g_thread_registry[i].stack == stack) {
       g_thread_registry[i].stack = NULL; // Mark as freed in registry
       break;
     }

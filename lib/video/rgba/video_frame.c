@@ -22,8 +22,7 @@ video_frame_buffer_t *video_frame_buffer_create(const char *client_id) {
     return NULL;
   }
 
-  SAFE_CALLOC_DEFER_FREE(vfb, 1, sizeof(video_frame_buffer_t),
-                         video_frame_buffer_t *);
+  SAFE_CALLOC_DEFER_FREE(vfb, 1, sizeof(*vfb), video_frame_buffer_t *);
 
   // Copy client_id string - we own this memory now
   // (caller's client_id may be a stack variable that goes out of scope)

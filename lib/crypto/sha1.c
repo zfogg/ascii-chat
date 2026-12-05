@@ -42,29 +42,38 @@ static inline uint32_t sha1_rotate_left32(uint32_t value, unsigned int bits) {
   return (uint32_t)((value << bits) | (value >> ((32U - bits) & 31U)));
 }
 
-#define rol(value, bits) sha1_rotate_left32((uint32_t)(value), (unsigned int)(bits))
+#define rol(value, bits)                                                       \
+  sha1_rotate_left32((uint32_t)(value), (unsigned int)(bits))
 
 /* blk0() and blk() perform the initial expand. */
 /* I got the idea of expanding during the round function from SSLeay */
 #if BYTE_ORDER == LITTLE_ENDIAN
-#define blk0(i) (block->l[i] = (rol(block->l[i], 24) & 0xFF00FF00) | (rol(block->l[i], 8) & 0x00FF00FF))
+#define blk0(i)                                                                \
+  (block->l[i] = (rol(block->l[i], 24) & 0xFF00FF00) |                         \
+                 (rol(block->l[i], 8) & 0x00FF00FF))
 #else
 #define blk0(i) block->l[i]
 #endif
-#define blk(i) (block->l[i & 15] = rol(block->l[(i + 13) & 15] ^ block->l[(i + 8) & 15] ^ block->l[(i + 2) & 15] ^ block->l[i & 15], 1))
+#define blk(i)                                                                 \
+  (block->l[i & 15] = rol(block->l[(i + 13) & 15] ^ block->l[(i + 8) & 15] ^   \
+                              block->l[(i + 2) & 15] ^ block->l[i & 15],       \
+                          1))
 
 /* (R0+R1), R2, R3, R4 are the different operations used in SHA1 */
-#define R0(v, w, x, y, z, i)                                                            \
-  z = (uint32_t)((uint64_t)z + ((w & (x ^ y)) ^ y) + blk0(i) + 0x5A827999 + rol(v, 5)); \
+#define R0(v, w, x, y, z, i)                                                   \
+  z = (uint32_t)((uint64_t)z + ((w & (x ^ y)) ^ y) + blk0(i) + 0x5A827999 +    \
+                 rol(v, 5));                                                   \
   w = rol(w, 30);
-#define R1(v, w, x, y, z, i)                                                           \
-  z = (uint32_t)((uint64_t)z + ((w & (x ^ y)) ^ y) + blk(i) + 0x5A827999 + rol(v, 5)); \
+#define R1(v, w, x, y, z, i)                                                   \
+  z = (uint32_t)((uint64_t)z + ((w & (x ^ y)) ^ y) + blk(i) + 0x5A827999 +     \
+                 rol(v, 5));                                                   \
   w = rol(w, 30);
 #define R2(v, w, x, y, z, i)                                                   \
   z = (uint32_t)((uint64_t)z + (w ^ x ^ y) + blk(i) + 0x6ED9EBA1 + rol(v, 5)); \
   w = rol(w, 30);
-#define R3(v, w, x, y, z, i)                                                                 \
-  z = (uint32_t)((uint64_t)z + (((w | x) & y) | (w & x)) + blk(i) + 0x8F1BBCDC + rol(v, 5)); \
+#define R3(v, w, x, y, z, i)                                                   \
+  z = (uint32_t)((uint64_t)z + (((w | x) & y) | (w & x)) + blk(i) +            \
+                 0x8F1BBCDC + rol(v, 5));                                      \
   w = rol(w, 30);
 #define R4(v, w, x, y, z, i)                                                   \
   z = (uint32_t)((uint64_t)z + (w ^ x ^ y) + blk(i) + 0xCA62C1D6 + rol(v, 5)); \
@@ -226,7 +235,8 @@ void SHA1Final(unsigned char digest[SHA1_DIGEST_LENGTH], SHA1_CTX *context) {
   unsigned char finalcount[8];
 
   for (i = 0; i < 8; i++) {
-    finalcount[i] = (unsigned char)((context->count >> ((7 - (i & 7)) * 8)) & 255); /* Endian independent */
+    finalcount[i] = (unsigned char)((context->count >> ((7 - (i & 7)) * 8)) &
+                                    255); /* Endian independent */
   }
   SHA1Update(context, "\200", 1);
   while ((context->count & 504) != 448) {
@@ -235,7 +245,8 @@ void SHA1Final(unsigned char digest[SHA1_DIGEST_LENGTH], SHA1_CTX *context) {
   SHA1Update(context, finalcount, 8); /* Should cause a SHA1Transform() */
 
   for (i = 0; i < SHA1_DIGEST_LENGTH; i++) {
-    digest[i] = (unsigned char)((context->state[i >> 2] >> ((3 - (i & 3)) * 8)) & 255);
+    digest[i] =
+        (unsigned char)((context->state[i >> 2] >> ((3 - (i & 3)) * 8)) & 255);
   }
   memset(&finalcount, 0, sizeof(finalcount));
   memset(context, 0, sizeof(*context));

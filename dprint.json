@@ -49,6 +49,7 @@
     "**/*-lock.json",
     "**/pnpm-lock.yaml",
     "**/uv.lock",
+    "AGENTS.md",
     "deps/**",
     ".vite-hooks/_/**",
     "artifacts/**",

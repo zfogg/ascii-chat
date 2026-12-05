@@ -73,7 +73,11 @@ ui_session_t *ui_session_create(void) {
   s->saved_volume = 1;
   s->dirty = true;
   s->splash.use_colors = true;
-  animation_init(&s->animation, "session_splash", (animation_config_t){.type = ANIMATION_SPLASH_RAINBOW, .fps = 60, .speed = 1, .hidden_policy = ANIMATION_HIDDEN_PAUSE});
+  animation_init(&s->animation, "session_splash",
+                 (animation_config_t){.type = ANIMATION_SPLASH_RAINBOW,
+                                      .fps = 60,
+                                      .speed = 1,
+                                      .hidden_policy = ANIMATION_HIDDEN_PAUSE});
   return s;
 }
 
@@ -92,7 +96,8 @@ void ui_session_destroy(ui_session_t *s) {
 
 void ui_session_resize(ui_session_t *s, int cols, int rows) {
   if (!s || cols < 1 || rows < 1 || cols > 4096 || rows > 4096) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid TUI session or terminal dimensions");
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid TUI session or terminal dimensions");
     return;
   }
   if (cols != s->size.cols || rows != s->size.rows) {
@@ -110,22 +115,35 @@ void ui_session_loading(ui_session_t *s, bool loading, const char *message) {
     s->dirty = true;
   }
   if (message && strcmp(message, s->splash.connection_target)) {
-    SAFE_STRNCPY(s->splash.connection_target, message, sizeof(s->splash.connection_target));
+    SAFE_STRNCPY(s->splash.connection_target, message,
+                 sizeof(s->splash.connection_target));
     s->dirty = true;
   }
 }
 
-void ui_session_reconnecting(ui_session_t *s, bool reconnecting, const ui_reconnect_view_t *view) {
+void ui_session_reconnecting(ui_session_t *s, bool reconnecting,
+                             const ui_reconnect_view_t *view) {
   if (!s)
     return;
   s->reconnecting = reconnecting;
   if (view) {
-    SAFE_STRNCPY(s->reconnect_target, view->target ? view->target : "server", sizeof(s->reconnect_target));
-    SAFE_STRNCPY(s->reconnect_transport, view->transport ? view->transport : "LOST", sizeof(s->reconnect_transport));
-    SAFE_STRNCPY(s->reconnect_encryption, view->encryption ? view->encryption : "WAITING", sizeof(s->reconnect_encryption));
-    SAFE_STRNCPY(s->reconnect_handshake, view->handshake ? view->handshake : "WAITING", sizeof(s->reconnect_handshake));
-    SAFE_STRNCPY(s->reconnect_protocol, view->protocol ? view->protocol : "WAITING", sizeof(s->reconnect_protocol));
-    SAFE_STRNCPY(s->reconnect_error, view->last_error ? view->last_error : "connection closed", sizeof(s->reconnect_error));
+    SAFE_STRNCPY(s->reconnect_target, view->target ? view->target : "server",
+                 sizeof(s->reconnect_target));
+    SAFE_STRNCPY(s->reconnect_transport,
+                 view->transport ? view->transport : "LOST",
+                 sizeof(s->reconnect_transport));
+    SAFE_STRNCPY(s->reconnect_encryption,
+                 view->encryption ? view->encryption : "WAITING",
+                 sizeof(s->reconnect_encryption));
+    SAFE_STRNCPY(s->reconnect_handshake,
+                 view->handshake ? view->handshake : "WAITING",
+                 sizeof(s->reconnect_handshake));
+    SAFE_STRNCPY(s->reconnect_protocol,
+                 view->protocol ? view->protocol : "WAITING",
+                 sizeof(s->reconnect_protocol));
+    SAFE_STRNCPY(s->reconnect_error,
+                 view->last_error ? view->last_error : "connection closed",
+                 sizeof(s->reconnect_error));
     s->reconnect = *view;
     s->reconnect.target = s->reconnect_target;
     s->reconnect.transport = s->reconnect_transport;
@@ -144,7 +162,8 @@ void ui_session_log(ui_session_t *s, const char *message) {
   }
 }
 
-asciichat_error_t ui_session_media(ui_session_t *s, const char *data, size_t length) {
+asciichat_error_t ui_session_media(ui_session_t *s, const char *data,
+                                   size_t length) {
   if (!s || !data || length > UI_CONTROLLER_MAX_FRAME_BYTES)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid session media frame");
   frame_buffer_reset(s->media);
@@ -162,8 +181,10 @@ ui_session_action_t ui_session_input(ui_session_t *s, keyboard_key_t key) {
     s->dirty = true;
     return UI_ACTION_LOGS;
   }
-  bool retry = s->active == UI_SCREEN_RECONNECT && s->reconnect.can_retry && (key == 'r' || key == 'R');
-  ui_session_action_t action = retry ? UI_ACTION_RETRY : ui_session_key(key, &s->saved_volume);
+  bool retry = s->active == UI_SCREEN_RECONNECT && s->reconnect.can_retry &&
+               (key == 'r' || key == 'R');
+  ui_session_action_t action =
+      retry ? UI_ACTION_RETRY : ui_session_key(key, &s->saved_volume);
   if (action == UI_ACTION_HELP) {
     s->help = !s->help;
     s->show_logs = false;
@@ -188,9 +209,7 @@ int ui_session_select_screen(uint32_t visible_screens) {
   return -1;
 }
 
-bool ui_session_is_covered(const ui_session_t *s) {
-  return s && s->covered;
-}
+bool ui_session_is_covered(const ui_session_t *s) { return s && s->covered; }
 
 size_t ui_session_frame_length(const ui_session_t *s) {
   size_t length = s ? frame_buffer_get_length(s->frame) : 0;
@@ -198,33 +217,46 @@ size_t ui_session_frame_length(const ui_session_t *s) {
 }
 
 uint64_t ui_session_next_frame_ns(const ui_session_t *s) {
-  return s && s->animation.started ? s->splash.animation.next_frame_ns : UINT64_MAX;
+  return s && s->animation.started ? s->splash.animation.next_frame_ns
+                                   : UINT64_MAX;
 }
 
-const char *ui_session_render(ui_session_t *s, const ui_session_view_t *view, uint64_t now_ns) {
+const char *ui_session_render(ui_session_t *s, const ui_session_view_t *view,
+                              uint64_t now_ns) {
   if (!s || !view)
     return NULL;
   bool changed = s->active != view->screen;
   s->active = view->screen;
   bool covered = view->screen >= 0 && ui_too_small(s->size, view->minimum);
-  bool transition = changed || covered != s->covered || s->size.cols != s->presented_size.cols || s->size.rows != s->presented_size.rows || view->minimum.cols != s->minimum.cols ||
+  bool transition = changed || covered != s->covered ||
+                    s->size.cols != s->presented_size.cols ||
+                    s->size.rows != s->presented_size.rows ||
+                    view->minimum.cols != s->minimum.cols ||
                     view->minimum.rows != s->minimum.rows;
   s->covered = covered;
-  bool visible = (view->screen == UI_SCREEN_SPLASH || view->screen == UI_SCREEN_RECONNECT || view->screen == UI_SCREEN_HELP || view->screen == UI_SCREEN_MDNS) && !covered;
+  bool visible =
+      (view->screen == UI_SCREEN_SPLASH ||
+       view->screen == UI_SCREEN_RECONNECT || view->screen == UI_SCREEN_HELP ||
+       view->screen == UI_SCREEN_MDNS) &&
+      !covered;
   if (visible != s->animation.visible) {
     // Account for the elapsed interval under the old visibility before changing
     // it, so resuming after an idle modal does not advance a paused animation.
-    if (animation_update(&s->animation, now_ns, &s->splash.animation) != ASCIICHAT_OK)
+    if (animation_update(&s->animation, now_ns, &s->splash.animation) !=
+        ASCIICHAT_OK)
       return NULL;
     animation_set_visible(&s->animation, visible);
   }
-  if (animation_update(&s->animation, now_ns, &s->splash.animation) != ASCIICHAT_OK)
+  if (animation_update(&s->animation, now_ns, &s->splash.animation) !=
+      ASCIICHAT_OK)
     return NULL;
   if (view->screen < 0 || !view->draw)
     return NULL;
   bool animated = visible && s->splash.animation.changed;
-  bool refresh = view->refresh_ns && now_ns - s->last_render_ns >= view->refresh_ns;
-  if (covered ? !(transition || s->dirty) : !(transition || s->dirty || view->dirty || animated || refresh))
+  bool refresh =
+      view->refresh_ns && now_ns - s->last_render_ns >= view->refresh_ns;
+  if (covered ? !(transition || s->dirty)
+              : !(transition || s->dirty || view->dirty || animated || refresh))
     return NULL;
   s->dirty = false;
   s->presented_size = s->size;
@@ -246,10 +278,16 @@ const char *ui_session_render(ui_session_t *s, const ui_session_view_t *view, ui
     if (view->screen == UI_SCREEN_HELP) {
       int top = (s->size.rows - view->minimum.rows) / 2;
       terminal_color_mode_t mode = GET_OPTION(color_mode);
-      bool colors = mode != TERM_COLOR_NONE && GET_OPTION(color) != COLOR_SETTING_FALSE && !GET_OPTION(strip_ansi) &&
-                    (mode != TERM_COLOR_AUTO || detect_terminal_capabilities(options_terminal_settings()).color_level != TERM_COLOR_NONE);
+      bool colors = mode != TERM_COLOR_NONE &&
+                    GET_OPTION(color) != COLOR_SETTING_FALSE &&
+                    !GET_OPTION(strip_ansi) &&
+                    (mode != TERM_COLOR_AUTO ||
+                     detect_terminal_capabilities(options_terminal_settings())
+                             .color_level != TERM_COLOR_NONE);
       frame_buffer_printf(s->frame, "\033[%d;1H", top + 2);
-      invitation_render_logo(s->frame, s->size.cols, (int)(s->splash.animation.seconds * 60), colors, false);
+      invitation_render_logo(s->frame, s->size.cols,
+                             (int)(s->splash.animation.seconds * 60), colors,
+                             false);
     }
     view->draw(s->frame, s->size, &s->splash.animation, view->context);
   }
@@ -257,39 +295,50 @@ const char *ui_session_render(ui_session_t *s, const ui_session_view_t *view, ui
   return frame_buffer_get_content(s->frame);
 }
 
-static void draw_help(frame_buffer_t *output, terminal_size_t size, const animation_sample_t *animation, void *context) {
+static void draw_help(frame_buffer_t *output, terminal_size_t size,
+                      const animation_sample_t *animation, void *context) {
   (void)size;
   (void)animation;
   const char *text = context;
   frame_buffer_append(output, text, strlen(text));
 }
 
-static void draw_splash(frame_buffer_t *output, terminal_size_t size, const animation_sample_t *animation, void *context) {
+static void draw_splash(frame_buffer_t *output, terminal_size_t size,
+                        const animation_sample_t *animation, void *context) {
   ui_session_t *s = context;
   s->splash.animation = *animation;
   ui_session_splash_render(output, size, &s->splash);
 }
 
-static void draw_reconnect(frame_buffer_t *output, terminal_size_t size, const animation_sample_t *animation, void *context) {
+static void draw_reconnect(frame_buffer_t *output, terminal_size_t size,
+                           const animation_sample_t *animation, void *context) {
   ui_session_t *s = context;
-  asciichat_error_t result = ui_reconnect_render(output, size, &s->reconnect, (uint64_t)(animation->seconds * 60.0));
+  asciichat_error_t result = ui_reconnect_render(
+      output, size, &s->reconnect, (uint64_t)(animation->seconds * 60.0));
   if (result != ASCIICHAT_OK)
     SET_ERRNO(result, "Cannot render reconnect view");
 }
 
-void ui_session_logs_render(frame_buffer_t *output, terminal_size_t size, ui_session_t *s) {
+void ui_session_logs_render(frame_buffer_t *output, terminal_size_t size,
+                            ui_session_t *s) {
   char detail[TUI_SESSION_DETAIL_BUFFER_SIZE];
   size_t offset = terminal_screen_logs_offset();
   char offset_text[TUI_SESSION_OFFSET_TEXT_BUFFER_SIZE];
   snprintf(offset_text, sizeof(offset_text), "%zu", offset);
   const char *colored_offset = colored_string(LOG_COLOR_FATAL, offset_text);
-  snprintf(detail, sizeof(detail), "%s | %s rows from tail", ui_status_log_controls(), colored_offset);
-  ui_status_t status = {.mode_name = "", .start_time = s->started, .detail = detail};
-  terminal_screen_config_t config = {.fixed_header_lines = 4, .render_header = ui_status_render_header, .user_data = &status, .show_logs = true};
+  snprintf(detail, sizeof(detail), "%s | %s rows from tail",
+           ui_status_log_controls(), colored_offset);
+  ui_status_t status = {
+      .mode_name = "", .start_time = s->started, .detail = detail};
+  terminal_screen_config_t config = {.fixed_header_lines = 4,
+                                     .render_header = ui_status_render_header,
+                                     .user_data = &status,
+                                     .show_logs = true};
   terminal_screen_compose(output, size, &config, s->logs);
 }
 
-static bool ui_session_logs_key_sized(keyboard_key_t key, terminal_size_t size) {
+static bool ui_session_logs_key_sized(keyboard_key_t key,
+                                      terminal_size_t size) {
   if (key == KEY_ESCAPE && log_search_is_active()) {
     log_search_exit_mode(false);
     return true;
@@ -333,22 +382,26 @@ bool ui_session_logs_key(keyboard_key_t key) {
   return ui_session_logs_key_sized(key, ui_controller_size());
 }
 
-static void draw_logs(frame_buffer_t *output, terminal_size_t size, const animation_sample_t *animation, void *context) {
+static void draw_logs(frame_buffer_t *output, terminal_size_t size,
+                      const animation_sample_t *animation, void *context) {
   (void)animation;
   ui_session_logs_render(output, size, context);
 }
 
-static void draw_media(frame_buffer_t *output, terminal_size_t size, const animation_sample_t *animation, void *context) {
+static void draw_media(frame_buffer_t *output, terminal_size_t size,
+                       const animation_sample_t *animation, void *context) {
   (void)size;
   (void)animation;
   ui_session_t *s = context;
-  frame_buffer_append(output, frame_buffer_get_content(s->media), frame_buffer_get_length(s->media));
+  frame_buffer_append(output, frame_buffer_get_content(s->media),
+                      frame_buffer_get_length(s->media));
 }
 
 const char *ui_session_tick(ui_session_t *s, uint64_t now_ns) {
   if (!s)
     return NULL;
-  if (!s->dirty && !s->show_logs && !s->help && !s->loading && !s->reconnecting && s->active == UI_SCREEN_MEDIA)
+  if (!s->dirty && !s->show_logs && !s->help && !s->loading &&
+      !s->reconnecting && s->active == UI_SCREEN_MEDIA)
     return NULL;
   uint32_t visible = 1u << UI_SCREEN_MEDIA;
   if (s->loading)
@@ -359,7 +412,10 @@ const char *ui_session_tick(ui_session_t *s, uint64_t now_ns) {
     visible |= 1u << UI_SCREEN_LOGS;
   if (s->help)
     visible |= 1u << UI_SCREEN_HELP;
-  ui_session_view_t view = {.screen = ui_session_select_screen(visible), .minimum = {1, 1}, .clear = !s->help, .context = s};
+  ui_session_view_t view = {.screen = ui_session_select_screen(visible),
+                            .minimum = {1, 1},
+                            .clear = !s->help,
+                            .context = s};
   char *help = NULL;
   if (view.screen == UI_SCREEN_HELP) {
     help = ui_session_help_render(s->size, true, true, &view.minimum);

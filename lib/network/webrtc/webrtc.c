@@ -627,8 +627,7 @@ webrtc_create_peer_connection(const webrtc_config_t *config,
   }
 
   // Allocate peer connection wrapper
-  SAFE_CALLOC_DEFER_FREE(pc, 1, sizeof(webrtc_peer_connection_t),
-                         webrtc_peer_connection_t *);
+  SAFE_CALLOC_DEFER_FREE(pc, 1, sizeof(*pc), webrtc_peer_connection_t *);
   if (!pc) {
     return SET_ERRNO(ERROR_MEMORY, "Failed to allocate peer connection");
   }

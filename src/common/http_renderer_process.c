@@ -43,7 +43,8 @@ static void allocate(uv_handle_t *handle, size_t suggested, uv_buf_t *buf) {
   buf->len = 16384;
   buf->base = SAFE_MALLOC(buf->len, char *);
 }
-static void read_output(uv_stream_t *stream, ssize_t count, const uv_buf_t *buf) {
+static void read_output(uv_stream_t *stream, ssize_t count,
+                        const uv_buf_t *buf) {
   render_worker_t *w = stream->data;
   if (count > 0) {
     if (stream == (uv_stream_t *)&w->output) {
@@ -57,7 +58,8 @@ static void read_output(uv_stream_t *stream, ssize_t count, const uv_buf_t *buf)
       }
     } else if (!w->stopped) {
       // Keep the tail, which normally contains the most useful decoder error.
-      size_t old = strlen(w->result->error), n = (size_t)count, cap = sizeof(w->result->error) - 1;
+      size_t old = strlen(w->result->error), n = (size_t)count,
+             cap = sizeof(w->result->error) - 1;
       if (n >= cap) {
         memcpy(w->result->error, buf->base + n - cap, cap);
         w->result->error[cap] = '\0';
@@ -84,7 +86,9 @@ static void exited(uv_process_t *process, int64_t status, int signal) {
   if (!w->failed && (status || signal)) {
     w->failed = true;
     if (!w->result->error[0])
-      SAFE_SNPRINTF(w->result->error, sizeof(w->result->error), "Renderer failed (exit %lld, signal %d)", (long long)status, signal);
+      SAFE_SNPRINTF(w->result->error, sizeof(w->result->error),
+                    "Renderer failed (exit %lld, signal %d)", (long long)status,
+                    signal);
   }
   uv_close((uv_handle_t *)process, NULL);
 }
@@ -92,12 +96,14 @@ static void tick(uv_timer_t *timer) {
   render_worker_t *w = timer->data;
   if (atomic_load_bool(w->cancelled))
     stop_worker(w, "Rendering cancelled");
-  if (!w->failed && time_get_ns() - w->started > (uint64_t)w->timeout * 1000000) {
+  if (!w->failed &&
+      time_get_ns() - w->started > (uint64_t)w->timeout * 1000000) {
     w->result->timed_out = true;
     stop_worker(w, "Rendering exceeded timeout_ms");
   }
   if (w->exited) {
-    bool drained = uv_is_closing((uv_handle_t *)&w->output) && uv_is_closing((uv_handle_t *)&w->errors);
+    bool drained = uv_is_closing((uv_handle_t *)&w->output) &&
+                   uv_is_closing((uv_handle_t *)&w->errors);
     // Allow pending pipe reads to drain after process exit, but bound
     // inherited-descriptor stalls.
     if (drained || time_get_ns() - w->exit_time > 1000000000) {
@@ -111,16 +117,24 @@ static void tick(uv_timer_t *timer) {
     }
   }
 }
-void http_renderer_process(http_renderer_process_request_t *r, atomic_t *cancelled, http_renderer_process_result_t *result) {
+void http_renderer_process(http_renderer_process_request_t *r,
+                           atomic_t *cancelled,
+                           http_renderer_process_result_t *result) {
   memset(result, 0, sizeof(*result));
-  if (r->output_type != HTTP_RENDER_OUTPUT_TEXT && r->output_type != HTTP_RENDER_OUTPUT_FILE) {
-    SAFE_STRNCPY(result->error, "Renderer output must select text or files", sizeof(result->error));
+  if (r->output_type != HTTP_RENDER_OUTPUT_TEXT &&
+      r->output_type != HTTP_RENDER_OUTPUT_FILE) {
+    SAFE_STRNCPY(result->error, "Renderer output must select text or files",
+                 sizeof(result->error));
     return;
   }
-  render_worker_t w = {.cancelled = cancelled, .result = result, .started = time_get_ns(), .timeout = r->timeout_ms};
+  render_worker_t w = {.cancelled = cancelled,
+                       .result = result,
+                       .started = time_get_ns(),
+                       .timeout = r->timeout_ms};
   result->text = SAFE_CALLOC(HTTP_RENDERER_MAX_OUTPUT + 1, 1, char *);
   if (uv_loop_init(&w.loop)) {
-    SAFE_STRNCPY(result->error, "Cannot initialize renderer event loop", sizeof(result->error));
+    SAFE_STRNCPY(result->error, "Cannot initialize renderer event loop",
+                 sizeof(result->error));
     return;
   }
   uv_pipe_init(&w.loop, &w.output, 0);
@@ -135,7 +149,10 @@ void http_renderer_process(http_renderer_process_request_t *r, atomic_t *cancell
   streams[2].data.stream = (uv_stream_t *)&w.errors;
   // Only runtime essentials are inherited; user config, ASCII_CHAT_* and
   // credentials are excluded.
-  const char *keys[] = {"PATH", "SystemRoot", "WINDIR", "TEMP", "TMP", "TMPDIR", "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH", "TESTING", NULL};
+  const char *keys[] = {
+      "PATH",    "SystemRoot", "WINDIR",          "TEMP",
+      "TMP",     "TMPDIR",     "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH",
+      "TESTING", NULL};
   char *env[MCP_RENDER_ENV_CAPACITY] = {0};
   size_t ne = 0;
   for (size_t i = 0; keys[i]; ++i) {
@@ -159,12 +176,18 @@ void http_renderer_process(http_renderer_process_request_t *r, atomic_t *cancell
   env[ne++] = platform_strdup("ASCII_CHAT_OTEL_ENABLED_TELEMETRY=none");
   if (r->capture_webcam)
     env[ne++] = platform_strdup("ASCII_CHAT_MCP_WEBCAM=1");
-  uv_process_options_t opts = {.exit_cb = exited, .file = r->argv[0], .args = r->argv, .env = env, .stdio_count = 3, .stdio = streams};
+  uv_process_options_t opts = {.exit_cb = exited,
+                               .file = r->argv[0],
+                               .args = r->argv,
+                               .env = env,
+                               .stdio_count = 3,
+                               .stdio = streams};
   int rc = uv_spawn(&w.loop, &w.process, &opts);
   for (size_t i = 0; i < ne; ++i)
     SAFE_FREE(env[i]);
   if (rc) {
-    SAFE_SNPRINTF(result->error, sizeof(result->error), "Cannot start renderer: %s", uv_strerror(rc));
+    SAFE_SNPRINTF(result->error, sizeof(result->error),
+                  "Cannot start renderer: %s", uv_strerror(rc));
     uv_close((uv_handle_t *)&w.output, NULL);
     uv_close((uv_handle_t *)&w.errors, NULL);
     uv_close((uv_handle_t *)&w.timer, NULL);
@@ -180,7 +203,8 @@ void http_renderer_process(http_renderer_process_request_t *r, atomic_t *cancell
     return;
   result->error[0] = '\0';
   if (!result->length && !r->stage_file[0]) {
-    SAFE_STRNCPY(result->error, "Renderer returned no ASCII art", sizeof(result->error));
+    SAFE_STRNCPY(result->error, "Renderer returned no ASCII art",
+                 sizeof(result->error));
     return;
   }
   if (r->stage_file[0]) {
@@ -189,7 +213,8 @@ void http_renderer_process(http_renderer_process_request_t *r, atomic_t *cancell
     bool valid = e == 0 && fs.statbuf.st_size > 0;
     uv_fs_req_cleanup(&fs);
     if (!valid) {
-      SAFE_STRNCPY(result->error, "Renderer did not create an output file", sizeof(result->error));
+      SAFE_STRNCPY(result->error, "Renderer did not create an output file",
+                   sizeof(result->error));
       return;
     }
     // Hard-link publication is atomic and fails if any file/symlink already
@@ -198,21 +223,26 @@ void http_renderer_process(http_renderer_process_request_t *r, atomic_t *cancell
     e = uv_fs_link(NULL, &fs, r->stage_file, r->output_path, NULL);
     uv_fs_req_cleanup(&fs);
     if (e) {
-      SAFE_SNPRINTF(result->error, sizeof(result->error), "Cannot save without replacing an existing file: %s", uv_strerror(e));
+      SAFE_SNPRINTF(result->error, sizeof(result->error),
+                    "Cannot save without replacing an existing file: %s",
+                    uv_strerror(e));
       return;
     }
-    SAFE_STRNCPY(result->output_path, r->output_path, sizeof(result->output_path));
+    SAFE_STRNCPY(result->output_path, r->output_path,
+                 sizeof(result->output_path));
   }
   http_render_result_t frames = {0};
   if (result->text && result->length)
-    (void)http_render_result_add_text_frame(&frames, result->text, result->length, 0);
+    (void)http_render_result_add_text_frame(&frames, result->text,
+                                            result->length, 0);
   if (result->output_path[0])
     (void)http_render_result_add_file_frame(&frames, result->output_path, 0);
   result->frames = frames.frames;
   result->frame_count = frames.frame_count;
 }
 
-void http_renderer_process_result_destroy(http_renderer_process_result_t *result) {
+void http_renderer_process_result_destroy(
+    http_renderer_process_result_t *result) {
   if (!result)
     return;
   for (size_t i = 0; i < result->frame_count; ++i)
