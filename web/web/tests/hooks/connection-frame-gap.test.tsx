@@ -4,7 +4,10 @@ import { useClientConnection } from "../../src/hooks/useClientConnection";
 import { ConnectionState, PacketType } from "../../src/wasm/client";
 
 const transport = vi.hoisted(() => ({
-  state: (_state: number) => {},
+  currentState: 0,
+  state: (state: number) => {
+    transport.currentState = state;
+  },
   packet: (_packet: { type: number }, _payload: Uint8Array) => {},
   disconnect: vi.fn(),
 }));
@@ -23,7 +26,10 @@ vi.mock("../../src/network/BrowserHostSession", () => ({
   BrowserHostSession: class {
     sendPacket() {}
     onStateChange(callback: typeof transport.state) {
-      transport.state = callback;
+      transport.state = (state) => {
+        transport.currentState = state;
+        callback(state);
+      };
     }
     onPacketReceived(callback: typeof transport.packet) {
       transport.packet = callback;
@@ -34,6 +40,9 @@ vi.mock("../../src/network/BrowserHostSession", () => ({
     disconnect = transport.disconnect;
     getPublicKey() {
       return null;
+    }
+    getState() {
+      return transport.currentState;
     }
   },
 }));

@@ -7,6 +7,18 @@ import pytest
 pytestmark = [pytest.mark.integration, pytest.mark.media]
 
 
+def test_invalid_test_pattern_is_rejected(binary, test_environment):
+    result = subprocess.run(
+        [str(binary), "--quiet", "--no-check-update", "mirror", "--test-pattern", "invalid"],
+        env=test_environment,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        timeout=30,
+        check=False,
+    )
+    assert result.returncode != 0, "invalid --test-pattern value was accepted"
+
+
 @pytest.mark.parametrize("pattern", [0, 1])
 @pytest.mark.parametrize("stabilize", [False, True])
 def test_glyph_renderer_keeps_up_with_live_frames(binary, test_environment, pattern, stabilize):
