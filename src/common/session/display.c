@@ -1237,7 +1237,8 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
             ? zalgo_apply(display_frame, frame_len, zalgo_level, max_frame_len,
                           &zalgo_frame)
             : zalgo_apply_animated(display_frame, frame_len, zalgo_level,
-                                  max_frame_len, inspection_done_ns, &zalgo_frame);
+                                   max_frame_len, inspection_done_ns,
+                                   &zalgo_frame);
     if (err == ASCIICHAT_OK) {
       display_frame = zalgo_frame;
       frame_len = strlen(zalgo_frame);
