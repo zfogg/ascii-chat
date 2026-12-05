@@ -10,55 +10,61 @@ permissions:
   contents: write
 
 concurrency:
-  group: format-master
+  group: format-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   format:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out master
+      - name: Check out repository
         uses: actions/checkout@v5
         with:
           fetch-depth: 1
           submodules: false
+          persist-credentials: ${{ github.ref == 'refs/heads/master' }}
 
-      - name: Install pinned LLVM tools
+      - name: Install latest dprint
+        shell: bash
+        env:
+          DPRINT_INSTALL: ${{ runner.temp }}/dprint
         run: |
-          sudo apt-get update
-          sudo apt-get install --yes cmake ninja-build python3-pip
-          python3 -m pip install --user --break-system-packages clang-format==23.1.5
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          curl --retry 3 -fsSL https://dprint.dev/install.sh | sh
+          echo "$DPRINT_INSTALL/bin" >> "$GITHUB_PATH"
 
-      - name: Format authored C sources
+      - name: Format repository and push changes on master
         shell: bash
         run: |
-          git ls-files -z -- 'src/**/*.c' 'src/**/*.h' 'lib/**/*.c' 'lib/**/*.h' 'src/*.c' 'src/*.h' 'lib/*.c' 'lib/*.h' \
-            | xargs -0 --no-run-if-empty clang-format -i
+          dprint --version
+          format_repository() {
+            dprint fmt --incremental=false
+            dprint check --incremental=false
+            git diff --check
+          }
 
-      - name: Commit and push formatting changes
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet && git diff --cached --quiet; then
-            echo "Formatting is already clean."
+          if [[ "$GITHUB_REF" != refs/heads/master ]]; then
+            format_repository
+            git diff --stat
             exit 0
           fi
-          git add --all
-          git rm --cached --ignore-unmatch llvm.sh
-          git commit -m "style: format code with clang-format [skip ci]"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for attempt in 1 2 3 4 5; do
-            echo "Push attempt ${attempt}/5"
-            git fetch origin master
-            if ! git rebase origin/master; then
-              git rebase --abort
-              echo "A rebase conflict requires manual resolution."
-              exit 1
-            fi
-            if git push origin HEAD:master; then
+            echo "Formatting master (attempt ${attempt}/5)"
+            git fetch --depth=1 origin master
+            git checkout --detach FETCH_HEAD
+            format_repository
+            if git diff --quiet; then
+              echo "Formatting is already clean."
               exit 0
             fi
-            echo "Remote changed during push; retrying."
+            git add --update
+            git commit -m "style: format code with dprint [skip ci]"
+            if git push origin HEAD:refs/heads/master; then
+              exit 0
+            fi
+            echo "Push failed. Refreshing master before retrying."
             sleep 3
           done
           echo "Could not push after 5 attempts."

@@ -18,6 +18,12 @@
  * Web and container workflows use input-specific path filters; shared native
  * headers, dependencies and build configuration still trigger native checks.
  *
+ * The **Format code on master** workflow installs the latest dprint release on
+ * each run and formats the files covered by the root `dprint.json`. It commits
+ * formatting changes to `master` with `[skip ci]`. If another push advances
+ * `master`, it reruns the formatter on the new tip before retrying. A manual
+ * run on another branch verifies formatting without pushing a commit.
+ *
  * ## Full platform validation
  *
  * In GitHub Actions, select **Build** or **Test Suite**, choose **Run workflow**,
