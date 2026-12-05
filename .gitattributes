@@ -10,3 +10,6 @@ vcpkg-overlay/icu/*.patch -whitespace
 cmake/assets/fonts/LICENSE-DejaVu.txt -whitespace
 lib/video/ascii/DEJAVU-LICENSE -whitespace
 share/third-party/freetype-LICENSE.TXT -whitespace
+share/third-party/openssl-LICENSE.txt -whitespace
+share/third-party/portaudio-LICENSE.txt -whitespace
+share/third-party/sqlite3-public-domain.txt -whitespace
