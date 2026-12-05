@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-fixture";
 
 test("the mirror keeps Braille available with either text renderer", async ({ page }) => {
   await page.goto("/mirror?test");
@@ -49,6 +49,7 @@ test("both native WASM algorithms emit Braille", async ({ page }) => {
     }
   });
   for (const frame of frames) expect(frame).toMatch(/[\u2801-\u28ff]/u);
-  expect(frames[0]).toMatch(/^[⠀⠁⢁⢑⢕⢝⣝⣟⣿\r\n]+$/u);
+  const luminance = frames[0]!.replace(/\x1b\[\d*b/g, "");
+  expect(luminance).toMatch(/^[⠀⠁⢁⢑⢕⢝⣝⣟⣿\r\n]+$/u);
   expect(frames[1]).not.toBe(frames[0]);
 });
