@@ -20,13 +20,13 @@ declare namespace RuntimeExports {
       opts?: {},
     ):
       | {
-        path: string;
-        node?: undefined;
-      }
+          path: string;
+          node?: undefined;
+        }
       | {
-        path: string;
-        node: unknown;
-      };
+          path: string;
+          node: unknown;
+        };
     export function getPath(node: unknown): unknown;
     export function hashName(parentid: unknown, name: unknown): number;
     export function hashAddNode(node: unknown): void;
@@ -635,17 +635,17 @@ export interface MirrorFrameBinding extends ClassHandle {
 
 interface EmbindModule {
   SessionUiBinding: {
-    new(): SessionUiBinding;
-    new(_0: boolean): SessionUiBinding;
+    new (): SessionUiBinding;
+    new (_0: boolean): SessionUiBinding;
     setAudio(_0: number): number;
     fps(): number;
     volume(): number;
   };
   MirrorSessionBinding: {
-    new(_0: OptionsPatch): MirrorSessionBinding;
+    new (_0: OptionsPatch): MirrorSessionBinding;
   };
   AsciiRendererBinding: {
-    new(
+    new (
       _0: number,
       _1: number,
       _2: number,
@@ -654,14 +654,14 @@ interface EmbindModule {
     ): AsciiRendererBinding;
   };
   FaceFollowBinding: {
-    new(): FaceFollowBinding;
+    new (): FaceFollowBinding;
   };
   TestPatternBinding: {
-    new(_0: number, _1: number): TestPatternBinding;
+    new (_0: number, _1: number): TestPatternBinding;
   };
   AudioProcessorBinding: {
-    new(_0: number, _1: boolean, _2: number): AudioProcessorBinding;
-    new(
+    new (_0: number, _1: boolean, _2: number): AudioProcessorBinding;
+    new (
       _0: number,
       _1: boolean,
       _2: number,
@@ -669,10 +669,10 @@ interface EmbindModule {
     ): AudioProcessorBinding;
   };
   OpusCodecBinding: {
-    new(_0: number, _1: number, _2: number, _3: number): OpusCodecBinding;
+    new (_0: number, _1: number, _2: number, _3: number): OpusCodecBinding;
   };
   AudioSessionBinding: {
-    new(
+    new (
       _0: number,
       _1: boolean,
       _2: number,
@@ -681,7 +681,7 @@ interface EmbindModule {
     ): AudioSessionBinding;
   };
   BrowserSessionBinding: {
-    new(
+    new (
       _0: boolean,
       _1: number,
       _2: PeerBytes,
@@ -690,7 +690,7 @@ interface EmbindModule {
     ): BrowserSessionBinding;
   };
   ClientSessionBinding: {
-    new(_0: OptionsPatch): ClientSessionBinding;
+    new (_0: OptionsPatch): ClientSessionBinding;
     errorAction(_0: number): number;
   };
   KeyParserBinding: {
@@ -703,16 +703,16 @@ interface EmbindModule {
     frame(_0: number): ErrorFrameResult;
   };
   AVStateBinding: {
-    new(): AVStateBinding;
+    new (): AVStateBinding;
   };
   DiscoveryBinding: {
-    new(): DiscoveryBinding;
+    new (): DiscoveryBinding;
   };
   HandoffBinding: {
-    new(_0: ProtocolBytes, _1: ProtocolBytes): HandoffBinding;
+    new (_0: ProtocolBytes, _1: ProtocolBytes): HandoffBinding;
   };
   BrowserHostBinding: {
-    new(): BrowserHostBinding;
+    new (): BrowserHostBinding;
   };
   OptionsBinding: {
     revision(): number;
@@ -721,7 +721,7 @@ interface EmbindModule {
     help(_0: number, _1: EmbindString): string | undefined;
   };
   MirrorFrameBinding: {
-    new(): MirrorFrameBinding;
+    new (): MirrorFrameBinding;
     transformRequired(): number;
   };
 }
