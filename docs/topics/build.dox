@@ -249,4 +249,7 @@
  * A source archive without Git metadata uses the version in Version.cmake.
  * Set ASCIICHAT_LIB_VERSION explicitly when configuring an archive with a
  * different library version.
+ * The generated `ascii-chat/version.h` exposes the library version and its
+ * components to C and C++. CMake also generates the independent ACIP wire
+ * version in that header so package and protocol versions can evolve separately.
  */

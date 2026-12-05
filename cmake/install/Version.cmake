@@ -20,6 +20,11 @@
 include_guard(GLOBAL)
 get_filename_component(ASCIICHAT_SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 
+# ACIP wire compatibility is versioned independently of the library ABI.
+set(ASCIICHAT_PROTOCOL_VERSION_MAJOR 2)
+set(ASCIICHAT_PROTOCOL_VERSION_MINOR 4)
+set(ASCIICHAT_PROTOCOL_VERSION_PATCH 0)
+
 # Use CMake's process timeout and the platform-native Git executable. In
 # particular, invoking `bash` on Windows may start WSL, where accessing a
 # Windows-mounted checkout can exceed the timeout before Git produces output.
@@ -201,6 +206,10 @@ endmacro()
 # Creates: generate_version target, version.h generation
 # =============================================================================
 function(version_setup_targets)
+    if(NOT DEFINED ASCIICHAT_LIB_VERSION_MAJOR)
+        library_version_detect()
+    endif()
+
     # Create a script that generates version.h on every build
     set(VERSION_SCRIPT_PATH "${CMAKE_BINARY_DIR}/generate_version.cmake")
     file(WRITE "${VERSION_SCRIPT_PATH}" "
@@ -409,6 +418,14 @@ else()
     set(REPO_HASH \"\")
 endif()
 
+set(ASCIICHAT_LIB_VERSION \"${ASCIICHAT_LIB_VERSION}\")
+set(ASCIICHAT_LIB_VERSION_MAJOR \"${ASCIICHAT_LIB_VERSION_MAJOR}\")
+set(ASCIICHAT_LIB_VERSION_MINOR \"${ASCIICHAT_LIB_VERSION_MINOR}\")
+set(ASCIICHAT_LIB_VERSION_PATCH \"${ASCIICHAT_LIB_VERSION_PATCH}\")
+set(ASCIICHAT_PROTOCOL_VERSION_MAJOR \"${ASCIICHAT_PROTOCOL_VERSION_MAJOR}\")
+set(ASCIICHAT_PROTOCOL_VERSION_MINOR \"${ASCIICHAT_PROTOCOL_VERSION_MINOR}\")
+set(ASCIICHAT_PROTOCOL_VERSION_PATCH \"${ASCIICHAT_PROTOCOL_VERSION_PATCH}\")
+
 # Generate version header to temp file first
 # This will be copied to final location only if content changed
 configure_file(
@@ -490,7 +507,7 @@ configure_file(
             "${CMAKE_BINARY_DIR}/generated/ascii-chat/version.h"
         # Clean up temp file
         COMMAND ${CMAKE_COMMAND} -E remove -f "${CMAKE_BINARY_DIR}/generated/ascii-chat/version.h.tmp"
-        DEPENDS ${VERSION_DEPENDENCIES}
+        DEPENDS "${VERSION_SCRIPT_PATH}" ${VERSION_DEPENDENCIES}
         COMMENT "Generating version header with current git state..."
         VERBATIM
     )

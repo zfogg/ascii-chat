@@ -47,7 +47,22 @@ run("${GIT_EXECUTABLE}" init)
 run("${GIT_EXECUTABLE}" add CMakeLists.txt probe.c include/ascii-chat/version.h.in)
 run("${GIT_EXECUTABLE}" -c user.name=VersionTest -c user.email=version@example.invalid -c commit.gpgsign=false commit -m initial)
 run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag v1.2.3)
+run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag lib/v0.10.2)
 check_version(tag "^v1[.]2[.]3$")
+file(READ "${fixture}-build-tag/generated/ascii-chat/version.h" version_header)
+foreach(definition
+        "ASCIICHAT_LIB_VERSION \"0.10.2\""
+        "ASCIICHAT_LIB_VERSION_MAJOR 0"
+        "ASCIICHAT_LIB_VERSION_MINOR 10"
+        "ASCIICHAT_LIB_VERSION_PATCH 2"
+        "PROTOCOL_VERSION_MAJOR 2"
+        "PROTOCOL_VERSION_MINOR 4"
+        "PROTOCOL_VERSION_PATCH 0")
+    string(FIND "${version_header}" "#define ${definition}\n" offset)
+    if(offset EQUAL -1)
+        message(FATAL_ERROR "Missing version definition: ${definition}")
+    endif()
+endforeach()
 file(APPEND "${fixture}/probe.c" "\n/* tracked change */\n")
 check_version(dirty "^v1[.]2[.]3-dirty$")
 run("${GIT_EXECUTABLE}" add probe.c)

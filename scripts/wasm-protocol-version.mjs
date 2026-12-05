@@ -1,18 +1,18 @@
 import { readFileSync } from "node:fs";
 
-// The native protocol constants are the authority for all WASM manifests.
-const header = readFileSync(
-  new URL("../include/ascii-chat/common/protocol_constants.h", import.meta.url),
+// Read the same CMake values that populate the generated C version header.
+const versionConfig = readFileSync(
+  new URL("../cmake/install/Version.cmake", import.meta.url),
   "utf8",
 );
 export const protocolVersion = ["MAJOR", "MINOR", "PATCH"]
   .map((part) => {
-    const match = header.match(
-      new RegExp(`^#define\\s+PROTOCOL_VERSION_${part}\\s+(\\d+)\\s*$`, "m"),
+    const match = versionConfig.match(
+      new RegExp(`^set\\(ASCIICHAT_PROTOCOL_VERSION_${part} (\\d+)\\)$`, "m"),
     );
     if (!match)
       throw new Error(
-        `Missing protocol version ${part} in protocol_constants.h`,
+        `Missing protocol version ${part} in Version.cmake`,
       );
     return match[1];
   })
