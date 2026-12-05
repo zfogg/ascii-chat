@@ -1,0 +1,36 @@
+name: Verify macOS signing rotation
+on:
+  push:
+    branches: [codex/macos-installer-signing]
+    paths: [.github/workflows/macos-signing-smoke.yml]
+permissions:
+  contents: read
+jobs:
+  sign:
+    name: Sign and verify (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15-intel
+            arch: amd64
+          - runner: macos-26
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Load a released installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download v0.16.118 --repo zfogg/ascii-chat --pattern 'ascii-chat-0.16.118-macOS-${{ matrix.arch }}.pkg' --dir "$RUNNER_TEMP"
+      - name: Sign and verify from Actions secrets
+        env:
+          MACOS_INSTALLER_SIGNING_P12_BASE64: ${{ secrets.MACOS_INSTALLER_SIGNING_P12_BASE64 }}
+          MACOS_INSTALLER_SIGNING_PASSWORD: ${{ secrets.MACOS_INSTALLER_SIGNING_PASSWORD }}
+        run: |
+          package="$RUNNER_TEMP/ascii-chat-0.16.118-macOS-${{ matrix.arch }}.pkg"
+          bash scripts/sign-macos-installers.sh deploy/crypto/macos-installer-signing-x509-rsa.pem "$package"
+          pkgutil --expand-full "$package" "$RUNNER_TEMP/verified-installer"
+          test -n "$(find "$RUNNER_TEMP/verified-installer" -type f -name ascii-chat -print -quit)"
