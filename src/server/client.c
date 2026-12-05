@@ -861,8 +861,11 @@ asciichat_error_t server_dispatch_packet(client_info_t *client,
     return ASCIICHAT_OK;
   asciichat_error_t result = acip_handle_server_packet(
       client->transport, type, data, length, client, &g_acip_server_callbacks);
-  if (result == ASCIICHAT_OK)
+  if (result == ASCIICHAT_OK && generation > previous) {
     client->video_upload_generation_received = generation;
+    log_debug("Client %s applied video upload generation %u", client->client_id,
+              generation);
+  }
   return result;
 }
 

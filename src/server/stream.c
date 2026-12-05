@@ -880,8 +880,20 @@ static void update_video_upload_targets(image_source_t *sources, int source_coun
   atomic_store_explicit(&next_update, now + 200 * NS_PER_MS_INT, memory_order_relaxed);
 
   uint32_t width = 0, height = 0;
-  bool cover = video_count == 1;
   rwlock_rdlock(&g_client_manager_rwlock);
+  if (video_count == 0) {
+    // Give new publishers a usable target before their first capture can fill
+    // the outbound queue. Refine the layout once frames provide their aspects.
+    for (int i = 0; i < MAX_CLIENTS; i++) {
+      client_info_t *client = &g_client_manager.clients[i];
+      if (atomic_load_bool(&client->active) &&
+          atomic_load_bool(&client->is_sending_video)) {
+        video_count = 1;
+        break;
+      }
+    }
+  }
+  bool cover = video_count == 1;
   for (int i = 0; video_count > 0 && i < MAX_CLIENTS; i++) {
     client_info_t *viewer = &g_client_manager.clients[i];
     if (!atomic_load_bool(&viewer->active) || atomic_load_bool(&viewer->shutting_down))

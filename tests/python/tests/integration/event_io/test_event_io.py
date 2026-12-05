@@ -177,9 +177,9 @@ def test_video_upload_generation_discards_late_frames(binary, tmp_path):
             receive(peer, 5008)
             send_packet(peer, 5000, capabilities)
             send_packet(peer, 5005, video)
-            upload(peer, 0, 20)
             width, height, _, generation = struct.unpack("!IIII", receive(peer, 5009))
             assert width and height and generation
+            upload(peer, 0, 20)
             upload(peer, generation, 24)
             upload(peer, 0, 28)
             send_packet(peer, 5006, video)

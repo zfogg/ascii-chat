@@ -110,12 +110,10 @@ test("browser sends smaller raw frames after a server upload target", async ({ p
     await expect(page.locator(".status")).toHaveText("Connected", { timeout: 15_000 });
     await page.getByRole("button", { name: "Enable webcam", exact: true }).click();
     await server.waitForLog(/video upload target/, 15_000);
+    await server.waitForLog(/applied video upload generation [1-9]/, 15_000);
     await expect.poll(() => {
       const uploads = Array.from(server.logs.matchAll(/CALLBACK_IMAGE_FRAME: .*?width=(\d+) height=(\d+)/g));
-      const first = uploads[0];
-      if (!first) return false;
-      const sourcePixels = Number(first[1]) * Number(first[2]);
-      return uploads.slice(1).some((upload) => Number(upload[1]) * Number(upload[2]) < sourcePixels);
+      return uploads.some((upload) => Number(upload[1]) * Number(upload[2]) < 1280 * 720);
     }, { timeout: 15_000 }).toBe(true);
   } finally {
     await server.stop();

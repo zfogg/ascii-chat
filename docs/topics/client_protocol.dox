@@ -137,7 +137,8 @@
  *
  * Clients advertise ACIP_CAP_VIDEO_UPLOAD_TARGET in the terminal capability
  * word. The standalone server combines active viewers' sampling demands and
- * reliably sends VIDEO_UPLOAD_TARGET to clients that advertise support.
+ * reliably sends VIDEO_UPLOAD_TARGET to clients that advertise support. It can
+ * supply a provisional single-view target before receiving the first frame.
  * The 16-byte payload carries width, height, fit, and a nonzero connection-local
  * generation as four big-endian 32-bit words. Fit is zero for grid
  * containment and one for single-source cover. Zero dimensions remove the
