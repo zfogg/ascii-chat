@@ -18,23 +18,25 @@ downloads="https://github.com/$repo/releases/download/$tag"
 
 keyring=$(mktemp -d)
 trap 'rm -rf -- "$keyring"' EXIT
-fingerprint=$(gpg --homedir "$keyring" --batch --with-colons --show-keys "$crypto/$key" |
-	awk -F: '$1 == "fpr" && !seen++ { print $10 }')
-[[ "$fingerprint" =~ ^[0-9A-F]{40}$ ]]
+fingerprint="${RELEASE_OPENPGP_FINGERPRINT:?Missing OpenPGP fingerprint}"
+short="${RELEASE_OPENPGP_SHORT:?Missing OpenPGP key ID}"
+[[ "$fingerprint" =~ ^[0-9A-F]{40}$ && "$short" == "${fingerprint: -16}" ]]
 gpg --homedir "$keyring" --batch --dearmor --output "$keyring/release.gpg" "$crypto/$key"
 gpgv --homedir "$keyring" --keyring "$keyring/release.gpg" "$assets/$sample.asc" "$assets/$sample"
 
 cat <<EOF
 ## Signing keys and verification
 
-- **OpenPGP (Ed25519)** — \`$fingerprint\`. [Download the public key]($raw/$key)
+- **OpenPGP** (key ID \`$short\`) — full fingerprint \`$fingerprint\`. [Download the public key]($raw/$key)
 EOF
 
 if [[ "${4:-}" == --macos-signed ]]; then
 	cert=macos-installer-signing-x509-rsa.pem
-	cert_fingerprint=$(openssl x509 -in "$crypto/$cert" -noout -fingerprint -sha256 | cut -d= -f2 | tr -d :)
-	[[ "$cert_fingerprint" =~ ^[0-9A-F]{64}$ ]]
-	printf -- '- **macOS installer (X.509 RSA, SHA-256)** — `%s`. [Download the certificate](%s/%s)\n' "$cert_fingerprint" "$raw" "$cert"
+	cert_fingerprint="${RELEASE_MACOS_FINGERPRINT:?Missing macOS certificate fingerprint}"
+	cert_short="${RELEASE_MACOS_SHORT:?Missing macOS certificate fingerprint prefix}"
+	[[ "$cert_fingerprint" =~ ^[0-9A-F]{64}$ && "$cert_short" == "${cert_fingerprint:0:16}" ]]
+	printf -- '- **macOS installer** (SHA-256 prefix `%s`) — full fingerprint `%s`. [Download the certificate](%s/%s)\n' \
+		"$cert_short" "$cert_fingerprint" "$raw" "$cert"
 fi
 
 cat <<EOF

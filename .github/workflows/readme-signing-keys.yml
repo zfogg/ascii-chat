@@ -6,6 +6,7 @@ on:
     paths:
       - deploy/crypto/release-signing-openpgp-ed25519.asc
       - deploy/crypto/macos-installer-signing-x509-rsa.pem
+      - .github/actions/key-fingerprint/**
       - scripts/update-readme-signing-keys.sh
       - .github/workflows/readme-signing-keys.yml
   workflow_dispatch:
@@ -23,14 +24,35 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: master
+      - id: openpgp
+        uses: ./.github/actions/key-fingerprint
+        with:
+          type: openpgp
+          path: deploy/crypto/release-signing-openpgp-ed25519.asc
+      - id: macos
+        uses: ./.github/actions/key-fingerprint
+        with:
+          type: x509
+          path: deploy/crypto/macos-installer-signing-x509-rsa.pem
       - name: Update the keys listed in the README
+        shell: bash
+        env:
+          OPENPGP_SHORT: ${{ steps.openpgp.outputs.short }}
+          MACOS_SHORT: ${{ steps.macos.outputs.short }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           for attempt in 1 2 3 4 5; do
-            git fetch --depth=1 origin master
-            git checkout --detach FETCH_HEAD
-            bash scripts/update-readme-signing-keys.sh
+            if (( attempt > 1 )); then
+              git fetch --depth=1 origin master
+              git checkout --detach FETCH_HEAD
+              helper=.github/actions/key-fingerprint/fingerprint.sh
+              OPENPGP_SHORT=$(bash "$helper" openpgp deploy/crypto/release-signing-openpgp-ed25519.asc | sed -n 's/^short=//p')
+              MACOS_SHORT=$(bash "$helper" x509 deploy/crypto/macos-installer-signing-x509-rsa.pem | sed -n 's/^short=//p')
+            fi
+            bash scripts/update-readme-signing-keys.sh "$OPENPGP_SHORT" "$MACOS_SHORT"
             git diff --check
             if git diff --quiet -- README.md; then
               echo 'README signing keys are up to date.'
