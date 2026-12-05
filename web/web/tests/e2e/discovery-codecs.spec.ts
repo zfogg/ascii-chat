@@ -38,12 +38,18 @@ function rightTile(art: string) {
     .join("\n");
 }
 
-function changedFraction(left: string, right: string) {
+function artDistance(left: string, right: string) {
+  // The standard renderer maps luma to this ramp. Similar glyphs can
+  // represent the same structure after lossy compression and range conversion.
+  const ramp = "   ...',;:clodxkO0KXNWM";
   const count = Math.max(left.length, right.length);
   if (!count) return 0;
-  let changed = 0;
-  for (let i = 0; i < count; i++) if (left[i] !== right[i]) changed++;
-  return changed / count;
+  const density = (glyph: string | undefined) =>
+    Math.max(0, ramp.indexOf(glyph ?? " "));
+  let difference = 0;
+  for (let i = 0; i < count; i++)
+    difference += Math.abs(density(left[i]) - density(right[i]));
+  return difference / (count * (ramp.length - 1));
 }
 
 async function measure(page: Page, codec: "raw" | "h264" | "hevc") {
@@ -79,9 +85,9 @@ async function measure(page: Page, codec: "raw" | "h264" | "hevc") {
   await expect
     .poll(async () => {
       rendered = rightTile(await page.evaluate(() => window.handoffProbe.art));
-      return changedFraction(blank, rendered);
+      return artDistance(blank, rendered);
     })
-    .toBeGreaterThan(0.16);
+    .toBeGreaterThan(0.1);
   expect(new Set(rendered.replace(/\s/g, "")).size).toBeGreaterThan(3);
   return { blank, rendered };
 }
@@ -212,9 +218,9 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
       for (const codec of ["h264", "hevc"] as const) {
         await test.step("render the " + codec + " test pattern", async () => {
           const encoded = await measure(guest, codec);
-          const rawContrast = changedFraction(raw.blank, raw.rendered);
-          expect(changedFraction(raw.rendered, encoded.rendered)).toBeLessThan(
-            Math.min(0.3, rawContrast * 0.66),
+          const rawContrast = artDistance(raw.blank, raw.rendered);
+          expect(artDistance(raw.rendered, encoded.rendered)).toBeLessThan(
+            Math.min(0.16, rawContrast * 0.66),
           );
         });
       }

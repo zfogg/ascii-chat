@@ -172,9 +172,7 @@ self.onmessage = (event) => {
         host = new clientModule.BrowserHostBinding();
         if (!host.valid())
           throw new Error("Could not initialize C host worker.");
-        host.setVideoDecodeCapabilities?.(
-          await browserVideoDecodeCapabilities(),
-        );
+        host.setVideoDecodeCapabilities(await browserVideoDecodeCapabilities());
         post({ kind: "ready" });
         nextFrameAt = performance.now();
         render();
