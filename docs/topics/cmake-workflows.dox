@@ -39,6 +39,11 @@
  * rejects changes to compiler, target ABI, CRT or static/shared dependency policy;
  * select another preset or use `cmake --fresh` to change those settings.
  *
+ * The `completions` target regenerates the Bash, Fish, Zsh and PowerShell
+ * scripts under the build directory. CMake sets
+ * `ASCII_CHAT_QUESTION_PROMPT_RESPONSE=y` for each generator invocation so
+ * existing generated scripts can be overwritten during unattended builds.
+ *
  * ## Musl toolchain
  *
  * `USE_MUSL=ON` selects `cmake/toolchains/Musl.cmake` before `project()`.

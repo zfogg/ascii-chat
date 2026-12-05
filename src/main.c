@@ -982,6 +982,17 @@ static int run_application(int argc, char *argv[]) {
   }
 #endif
 
+  // Binary actions such as --completions can prompt while parsing options.
+  static const platform_question_callbacks_t question_callbacks = {
+      .pop_response = env_pop_prompt_response,
+      .input = platform_question_input_adapter,
+      .notice_kind = ui_notice_prompt_kind,
+      .kind_name = ui_prompt_kind_name,
+      .error = app_question_error,
+      .usage = app_question_usage,
+  };
+  platform_question_set_callbacks(&question_callbacks);
+
   // NOW parse all options - can use logging with colors!
   asciichat_error_t options_result = options_init(argc, argv);
   if (options_result != ASCIICHAT_OK) {
@@ -1233,16 +1244,6 @@ static int run_application(int argc, char *argv[]) {
       .platform_sleep_ms = platform_sleep_ms,
   };
   app_callbacks_register(&app_callbacks);
-
-  static const platform_question_callbacks_t question_callbacks = {
-      .pop_response = env_pop_prompt_response,
-      .input = platform_question_input_adapter,
-      .notice_kind = ui_notice_prompt_kind,
-      .kind_name = ui_prompt_kind_name,
-      .error = app_question_error,
-      .usage = app_question_usage,
-  };
-  platform_question_set_callbacks(&question_callbacks);
 
   // Register shutdown callback so splash thread and other code can check for
   // exit
