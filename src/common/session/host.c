@@ -110,7 +110,7 @@ typedef struct {
   /** @brief Incoming video frame buffer (for host render thread) */
   image_t *incoming_video;
 #ifndef __EMSCRIPTEN__
-  video_rgb_decoder_t *video_decoder;
+  struct video_rgb_decoder *video_decoder;
 #endif
 
   /** @brief Incoming audio ringbuffer (written by receive loop, read by render thread) */

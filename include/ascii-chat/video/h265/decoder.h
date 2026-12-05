@@ -86,15 +86,15 @@ asciichat_error_t h265_decode(h265_decoder_t *decoder, const uint8_t *encoded_pa
 void h265_decoder_get_stats(h265_decoder_t *decoder, uint64_t *total_frames, uint64_t *keyframes, uint16_t *last_width, uint16_t *last_height);
 
 /** Persistent Annex B decoder for call video. Output pixels are borrowed until the next decode. */
-typedef struct video_rgb_decoder video_rgb_decoder_t;
+struct video_rgb_decoder;
 typedef void (*video_rgb_frame_fn)(const uint8_t *pixels, size_t stride, uint32_t width, uint32_t height, void *context);
 
 /** Codec bits for the call decoders available in this build, including raw video. */
 uint32_t video_rgb_decoder_capabilities(void);
-void video_rgb_decoder_destroy(video_rgb_decoder_t *decoder);
+void video_rgb_decoder_destroy(struct video_rgb_decoder *decoder);
 
 /** Decodes a complete access unit. The callback runs once for each decoded image. */
-asciichat_error_t video_rgb_decode(video_rgb_decoder_t **decoder, video_codec_t codec, uint32_t width, uint32_t height, uint8_t flags, const void *data, size_t size, video_rgb_frame_fn output,
+asciichat_error_t video_rgb_decode(struct video_rgb_decoder **decoder, video_codec_t codec, uint32_t width, uint32_t height, uint8_t flags, const void *data, size_t size, video_rgb_frame_fn output,
                                    void *context);
 
 #ifdef __cplusplus

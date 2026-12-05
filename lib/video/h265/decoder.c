@@ -218,13 +218,13 @@ void h265_decoder_get_stats(h265_decoder_t *decoder, uint64_t *total_frames, uin
     *last_height = decoder->last_height;
 }
 
-struct video_rgb_decoder {
+typedef struct video_rgb_decoder {
   AVCodecContext *codec;
   AVFrame *decoded;
   AVFrame *rgb;
   AVPacket *packet;
   struct SwsContext *scale;
-};
+} video_rgb_decoder_t;
 
 uint32_t video_rgb_decoder_capabilities(void) {
   uint32_t caps = VIDEO_CODEC_CAP_RGBA;
