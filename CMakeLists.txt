@@ -450,13 +450,7 @@ ascii_query_finalize()
 # =============================================================================
 if(BUILD_WEB)
     message(STATUS "Web components ${BoldGreen}enabled${ColorReset} (BUILD_WEB=ON)")
-    # Only use add_subdirectory for native build if Emscripten not found
-    # (Emscripten build is handled separately with correct toolchain below)
-    if(NOT EMSCRIPTEN_TOOLCHAIN_FILE)
-        add_subdirectory(${CMAKE_SOURCE_DIR}/src/web ${CMAKE_BINARY_DIR}/web)
-        get_property(_defer_web_targets DIRECTORY "${CMAKE_SOURCE_DIR}/src/web" PROPERTY BUILDSYSTEM_TARGETS)
-        recast_targets(${_defer_web_targets})
-    endif()
+    set(EMSCRIPTEN_TOOLCHAIN_FILE "${CMAKE_CURRENT_SOURCE_DIR}/cmake/toolchains/Emscripten.cmake")
 else()
     message(STATUS "Web components ${BoldYellow}disabled${ColorReset} (BUILD_WEB=OFF)")
 endif()
@@ -465,7 +459,7 @@ endif()
 # Configured via execute_process with Emscripten toolchain only during initial CMake configure.
 # Uses a stamp file to ensure configure runs only once, not during cmake --build.
 # WASM is built separately because it requires a different compiler (emcc) than the native project
-if(EMSCRIPTEN_TOOLCHAIN_FILE)
+if(BUILD_WEB)
     set(WASM_SOURCE_DIR "${CMAKE_SOURCE_DIR}/src/web")
     set(WASM_BUILD_DIR "${CMAKE_BINARY_DIR}/web")
     set(WASM_CONFIG_STAMP "${CMAKE_BINARY_DIR}/.wasm_configured")
@@ -552,12 +546,9 @@ if(EMSCRIPTEN_TOOLCHAIN_FILE)
         # Create stamp file to mark WASM as configured
         file(WRITE "${WASM_CONFIG_STAMP}" "WASM configured\n")
     endif()
-endif()
 
-# Reuse the same locked parent targets when the src directory did not define them.
-if(EMSCRIPTEN_TOOLCHAIN_FILE)
     include("${CMAKE_SOURCE_DIR}/cmake/targets/Wasm.cmake")
-    asciichat_add_wasm_targets("${CMAKE_BINARY_DIR}/web")
+    asciichat_add_wasm_targets("${WASM_BUILD_DIR}")
 endif()
 
 if(EXISTS ${CMAKE_SOURCE_DIR}/tests/CMakeLists.txt)
