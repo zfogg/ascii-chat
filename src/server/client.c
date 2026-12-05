@@ -1048,8 +1048,6 @@ static bool server_admit_decoded_video(uint32_t width, uint32_t height, void *co
   if (!buffer || width > IMAGE_MAX_WIDTH || height > IMAGE_MAX_HEIGHT)
     return false;
   const size_t size = sizeof(uint32_t) * 2 + (size_t)width * height * 3;
-  if (size > VIDEO_FRAME_BUFFER_MAX_SIZE)
-    return false;
   const asciichat_errno_scope_t scope = errno_checkpoint();
   output->frame = video_frame_begin_write_sized(buffer, size);
   if (!output->frame) {

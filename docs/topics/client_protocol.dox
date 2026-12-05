@@ -142,6 +142,8 @@
  * when unavailable. Handoff selects again against the new host's mask.
  * Both codecs use their existing ACIP Annex B upload packets. The discovery
  * host decodes each participant's stream before composing ASCII.
+ * The CLI scales tiny HEVC uploads to at least 240 × 180 pixels so browser
+ * hardware decoders can accept them.
  *
  * The standalone server checks decoded dimensions and reserves storage before
  * converting a picture to RGB. Each incoming frame buffer starts at 2 MiB and

@@ -20,28 +20,64 @@ function configuration(
   };
 }
 
+// Single black 320×240 Annex B keyframes, including parameter sets. A decoder
+// can report config support before it has actually opened the platform codec.
+const decodeSamples = [
+  {
+    bit: VIDEO_CODEC_CAP_H264,
+    hevc: false,
+    keyframe:
+      "AAAAAWdCwA3aBQfsBEAAAAMAQAAADyPFCqgAAAABaM4PyAAAAWWIhDomKAAJAsnJycnJycnJycnJycnJycnJycnXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXgAAABZQMoiEOiYoAAkCycnJycnJycnJycnJycnJycnJyddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddeAAABZQGSIhDomKAAJAsnJycnJycnJycnJycnJycnJycnXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXgA==",
+  },
+  {
+    bit: VIDEO_CODEC_CAP_H265,
+    hevc: true,
+    keyframe:
+      "AAAAAUABDAH//wFgAAADAJAAAAMAAAMAPLoCQAAAAAFCAQEBYAAAAwCQAAADAAADADygCggPFlukpMLwFoCAAAADAIAAAA8EAAAAAUQBwHGBEgAAASgBreDRF//TkXMi7rrtpxigAAADAAADAAADAAADAAADAAK8AAADAHhA",
+  },
+];
+
+async function canDecodeSample({ keyframe, hevc }: typeof decodeSamples[number]): Promise<boolean> {
+  const config = configuration(hevc, 320, 240);
+  let decoder: VideoDecoder | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    if (!(await VideoDecoder.isConfigSupported(config)).supported) return false;
+    return await new Promise<boolean>((resolve) => {
+      timer = setTimeout(() => resolve(false), 3000);
+      decoder = new VideoDecoder({
+        output(frame) {
+          frame.close();
+          resolve(true);
+        },
+        error: () => resolve(false),
+      });
+      decoder.configure(config);
+      decoder.decode(new EncodedVideoChunk({
+        type: "key",
+        timestamp: 0,
+        data: Uint8Array.from(atob(keyframe), (byte) => byte.charCodeAt(0)),
+      }));
+      void decoder.flush().then(() => resolve(false), () => resolve(false));
+    });
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+    if (decoder && decoder.state !== "closed") decoder.close();
+  }
+}
+
 export async function browserVideoDecodeCapabilities(): Promise<number> {
   if (
     typeof VideoDecoder === "undefined"
+    || typeof EncodedVideoChunk === "undefined"
     || typeof VideoDecoder.isConfigSupported !== "function"
   ) {
     return VIDEO_CODEC_CAP_RGBA;
   }
   const bits = await Promise.all(
-    [false, true].map(async (hevc) => {
-      try {
-        const result = await VideoDecoder.isConfigSupported(
-          configuration(hevc, 640, 360),
-        );
-        return result.supported
-          ? hevc
-            ? VIDEO_CODEC_CAP_H265
-            : VIDEO_CODEC_CAP_H264
-          : 0;
-      } catch {
-        return 0;
-      }
-    }),
+    decodeSamples.map(async (sample) => await canDecodeSample(sample) ? sample.bit : 0),
   );
   return VIDEO_CODEC_CAP_RGBA | bits.reduce((mask, bit) => mask | bit, 0);
 }

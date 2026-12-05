@@ -1,6 +1,10 @@
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define DISCOVERY_MAIN_ERROR_BUFFER_SIZE 512
+/* Keep small HEVC inputs within the range of browser hardware decoders. */
+#define DISCOVERY_HEVC_MIN_WIDTH 240
+#define DISCOVERY_HEVC_MIN_HEIGHT 180
+#define DISCOVERY_HEVC_MAX_UPSCALED_EDGE 1280
 
 #include <ascii-chat/audio/limits.h>
 #include <ascii-chat/tui/input.h>
@@ -813,16 +817,33 @@ role_dispatch:
               result = SET_ERRNO(ERROR_NOT_SUPPORTED, "Discovery host does not advertise %s uploads", codec == VIDEO_CODEC_H264 ? "H.264" : "HEVC");
             } else {
               bool encoding_failed = false;
-              if ((processed->w & 1) || (processed->h & 1)) {
-                image_t *even = image_new((processed->w + 1) & ~1, (processed->h + 1) & ~1);
-                if (!even) {
+              ssize_t width = processed->w;
+              ssize_t height = processed->h;
+              if (codec == VIDEO_CODEC_H265 && (width < DISCOVERY_HEVC_MIN_WIDTH || height < DISCOVERY_HEVC_MIN_HEIGHT)) {
+                if (width * DISCOVERY_HEVC_MIN_HEIGHT < height * DISCOVERY_HEVC_MIN_WIDTH) {
+                  height = (height * DISCOVERY_HEVC_MIN_WIDTH + width - 1) / width;
+                  width = DISCOVERY_HEVC_MIN_WIDTH;
+                  if (height > DISCOVERY_HEVC_MAX_UPSCALED_EDGE)
+                    height = DISCOVERY_HEVC_MAX_UPSCALED_EDGE;
+                } else {
+                  width = (width * DISCOVERY_HEVC_MIN_HEIGHT + height - 1) / height;
+                  height = DISCOVERY_HEVC_MIN_HEIGHT;
+                  if (width > DISCOVERY_HEVC_MAX_UPSCALED_EDGE)
+                    width = DISCOVERY_HEVC_MAX_UPSCALED_EDGE;
+                }
+              }
+              width = (width + 1) & ~1;
+              height = (height + 1) & ~1;
+              if (width != processed->w || height != processed->h) {
+                image_t *resized = image_new(width, height);
+                if (!resized) {
                   result = GET_ERRNO();
                   image_destroy(processed);
                   break;
                 }
-                image_resize(processed, even);
+                image_resize(processed, resized);
                 image_destroy(processed);
-                processed = even;
+                processed = resized;
               }
               if (!encoder) {
                 encoder = video_encoder_create(codec, (uint16_t)processed->w, (uint16_t)processed->h);

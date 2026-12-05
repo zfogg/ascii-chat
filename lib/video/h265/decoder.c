@@ -286,6 +286,8 @@ asciichat_error_t video_rgb_decode(video_rgb_decoder_t **decoder, video_codec_t 
 
   if (av_new_packet(current->packet, (int)size) < 0)
     return SET_ERRNO(ERROR_MEMORY, "Failed to allocate padded video packet");
+  // The decoder can emit a delayed picture from a previous packet. Carry the
+  // dimensions with the packet so the emitted picture uses its own header.
   const uint32_t dimensions[] = {width, height};
   current->packet->opaque_ref = av_buffer_alloc(sizeof(dimensions));
   if (!current->packet->opaque_ref) {
@@ -323,6 +325,7 @@ asciichat_error_t video_rgb_decode(video_rgb_decoder_t **decoder, video_codec_t 
     memcpy(decoded_dimensions, frame->opaque_ref->data, sizeof(decoded_dimensions));
     if (frame->width != (int)decoded_dimensions[0] || frame->height != (int)decoded_dimensions[1])
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Decoded video dimensions do not match the packet header");
+    // Let the consumer reserve its frame storage before converting to RGB.
     if (admit && !admit(decoded_dimensions[0], decoded_dimensions[1], context))
       continue;
     current->scale = sws_getCachedContext(current->scale, frame->width, frame->height, frame->format, frame->width, frame->height, AV_PIX_FMT_RGB24, SWS_FAST_BILINEAR, NULL, NULL, NULL);

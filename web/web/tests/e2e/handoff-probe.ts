@@ -82,6 +82,9 @@ const probe = {
   art: "",
   states: [] as number[],
   sentVideoPackets: 0,
+  get hostVideoCodecCapabilities() {
+    return session?.hostVideoCodecCapabilities ?? VIDEO_CODEC_CAP_RGBA;
+  },
   async setCodec() {
     if (!session) throw new Error("Join before selecting a codec");
     probeEncoder?.destroy();

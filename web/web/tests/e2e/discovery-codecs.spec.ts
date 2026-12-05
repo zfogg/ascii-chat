@@ -1,7 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
 import { type ChildProcess, spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { VIDEO_CODEC_CAP_H264, VIDEO_CODEC_CAP_H265 } from "../../src/network/packetBuilders";
 import { getRandomPort, waitForPort } from "./server-fixture";
 
 type CodecProbe = {
@@ -16,6 +17,7 @@ type CodecProbe = {
   art: string;
   frames: number;
   sentVideoPackets: number;
+  hostVideoCodecCapabilities: number;
   setCodec(): Promise<string>;
   emitPattern(blank: boolean, index: number): Promise<void>;
 };
@@ -53,6 +55,13 @@ async function probePage(page: Page) {
     page.off("pageerror", onError);
     page.off("requestfailed", onRequestFailed);
   }
+}
+
+async function waitForArt(page: Page) {
+  await expect.poll(
+    () => page.evaluate(() => window.handoffProbe.art.replace(/\s/g, "").length),
+    { timeout: 30_000 },
+  ).toBeGreaterThan(10);
 }
 
 function artTiles(art: string) {
@@ -112,28 +121,37 @@ async function measure(
         )
         .toBeGreaterThan(before.sent + frame);
     }
-    await expect
-      .poll(() => page.evaluate(() => window.handoffProbe.frames))
-      .toBeGreaterThan(before.frames + 3);
-    return artTiles(await page.evaluate(() => window.handoffProbe.art));
+    let art = "";
+    await expect.poll(async () => {
+      const output = await page.evaluate(() => ({
+        frames: window.handoffProbe.frames,
+        art: window.handoffProbe.art,
+      }));
+      art = output.art;
+      // The full-width CLI frame can still be on screen after the guest's
+      // first send. Wait until the compositor includes both participants.
+      return output.frames > before.frames + 3
+        && art.split(/\r?\n/).filter((row) => row[19] === "|").length >= 8;
+    }).toBe(true);
+    return artTiles(art);
   };
   const tile = reference?.tile;
-  const blank = await sample(true);
+  let blank = await sample(true);
   if (reference) {
     await expect.poll(async () => {
-      const art = await page.evaluate(() => window.handoffProbe.art);
-      return artDistance(reference.blank, artTiles(art)[reference.tile]!);
-    }).toBeLessThan(0.07);
-    blank[reference.tile] = artTiles(
-      await page.evaluate(() => window.handoffProbe.art),
-    )[reference.tile]!;
+      const distance = artDistance(reference.blank, blank[reference.tile]!);
+      if (distance >= 0.07) blank = await sample(true);
+      return distance;
+    }, { timeout: 15_000 }).toBeLessThan(0.07);
   }
   let rendered = await sample(false);
   let activeTile = tile ?? 0;
   await expect
     .poll(async () => {
       rendered = artTiles(await page.evaluate(() => window.handoffProbe.art));
-      const distances = rendered.map((art, i) => artDistance(blank[i]!, art));
+      const distances = rendered.map((art, i) =>
+        new Set(art.replace(/\s/g, "")).size > 3 ? artDistance(blank[i]!, art) : 0
+      );
       if (tile === undefined) {
         activeTile = distances.indexOf(Math.max(...distances));
       }
@@ -156,6 +174,23 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
   test.setTimeout(180_000);
   const root = info.outputPath("peers");
   mkdirSync(root, { recursive: true });
+  // Keep the CLI's tile static so only the browser guest can change the grid
+  // during the raw and compressed frame comparisons.
+  const cliVideo = path.join(root, "cli.y4m");
+  const width = 40;
+  const height = 32;
+  const pixels = Buffer.alloc(width * height * 3 / 2, 128);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) pixels[y * width + x] = 20 + 5 * x;
+  }
+  const frame = Buffer.concat([Buffer.from("FRAME\n"), pixels]);
+  writeFileSync(
+    cliVideo,
+    Buffer.concat([
+      Buffer.from(`YUV4MPEG2 W${width} H${height} F20:1 Ip A1:1 C420jpeg\n`),
+      ...Array<Buffer>(20).fill(frame),
+    ]),
+  );
   const binary = process.env["ASCII_CHAT_TEST_BINARY"]
     || path.resolve(
       "../../build/bin/ascii-chat"
@@ -238,7 +273,9 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
       String(signalPort),
       "--port",
       String(cliPort),
-      "--test-pattern",
+      "--file",
+      cliVideo,
+      "--loop",
       "--audio=false",
       "--stun-servers",
       "",
@@ -253,19 +290,11 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
     ]);
     await expect
       .poll(cli, { timeout: 30_000 })
-      .toContain("Discovery upload codec: HEVC");
+      .toMatch(/Discovery upload codec: (HEVC|H\.264)/);
     await expect
       .poll(() => compressedFromCLI, { timeout: 30_000 })
       .toBeGreaterThan(0);
-    await expect
-      .poll(
-        () =>
-          host.evaluate(
-            () => window.handoffProbe.art.replace(/\s/g, "").length,
-          ),
-        { timeout: 30_000 },
-      )
-      .toBeGreaterThan(10);
+    await waitForArt(host);
 
     const join = async () => {
       await probePage(guest);
@@ -277,9 +306,9 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
         { name, signaling },
       );
     };
-    const assertBothCodecs = async () => {
+    const assertCodecs = async (...codecs: ("hevc" | "h264")[]) => {
       const raw = await measure(guest, "raw");
-      for (const codec of ["h264", "hevc"] as const) {
+      for (const codec of codecs) {
         await test.step("render the " + codec + " test pattern", async () => {
           const encoded = await measure(guest, codec, raw);
           const rawContrast = artDistance(raw.blank, raw.rendered);
@@ -290,22 +319,32 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
       }
     };
     await join();
-    await assertBothCodecs();
-    const preparations = /Prepared successor ([0-9a-f]{8}) round=\d+/g;
-    const beforeGuestLeft = new Set(
-      Array.from(cli().matchAll(preparations), ([line]) => line),
-    );
+    const browserMask = await guest.evaluate(() => window.handoffProbe.hostVideoCodecCapabilities);
+    expect(browserMask & VIDEO_CODEC_CAP_H264).toBeTruthy();
+    if (browserMask & VIDEO_CODEC_CAP_H265) {
+      expect(cli()).toContain("Discovery upload codec: HEVC");
+      await assertCodecs("h264", "hevc");
+    } else {
+      expect(cli()).toContain("Discovery upload codec: H.264");
+      await assertCodecs("h264");
+    }
     await guest.evaluate(() => window.handoffProbe.stop());
+    await expect.poll(acds, { timeout: 15_000 }).toContain("(participants=2 remaining)");
     let cliIdentity = "";
     await expect
       .poll(
         () => {
           cliIdentity = cli().match(/Handoff identity=([0-9a-f]{8})/)?.[1] ?? "";
+          // A ready successor can survive the departure of a different peer.
+          // Action 3 prepares a candidate, and action 5 confirms its readiness.
+          const latestElection = Array.from(
+            acds().matchAll(/Handoff action=([35]) generation=\d+ round=(\d+) candidate=([0-9a-f]{4})/g),
+          ).at(-1);
           return (
             cliIdentity.length > 0
-            && Array.from(cli().matchAll(preparations)).some(
-              ([line, candidate]) => candidate === cliIdentity && !beforeGuestLeft.has(line),
-            )
+            && latestElection?.[1] === "5"
+            && latestElection[3] === cliIdentity.slice(0, 4)
+            && new RegExp(`Prepared successor ${cliIdentity} round=${latestElection[2]}\\b`).test(cli())
           );
         },
         { timeout: 35_000 },
@@ -317,7 +356,8 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
       .poll(cli, { timeout: 35_000 })
       .toContain("Committed successor " + cliIdentity.slice(0, 4));
     await join();
-    await assertBothCodecs();
+    await waitForArt(guest);
+    await assertCodecs("h264", "hevc");
   } finally {
     await guest.close();
     if (!host.isClosed()) await host.close();

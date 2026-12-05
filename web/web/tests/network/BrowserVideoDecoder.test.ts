@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { BrowserVideoDecoder } from "../../src/network/BrowserVideoDecoder";
+import { browserVideoDecodeCapabilities, BrowserVideoDecoder } from "../../src/network/BrowserVideoDecoder";
+import { VIDEO_CODEC_CAP_H264, VIDEO_CODEC_CAP_RGBA } from "../../src/network/packetBuilders";
 import { PacketType } from "../../src/wasm/client";
 
 function packet(flags = 1) {
@@ -7,6 +8,37 @@ function packet(flags = 1) {
 }
 afterEach(() => vi.unstubAllGlobals());
 describe("browser host video decoding", () => {
+  it("advertises only codecs that produce a decoded sample", async () => {
+    const close = vi.fn();
+    vi.stubGlobal(
+      "VideoDecoder",
+      class {
+        static async isConfigSupported() {
+          return { supported: true };
+        }
+        state = "configured";
+        private codec = "";
+        constructor(private init: VideoDecoderInit) {}
+        configure(config: VideoDecoderConfig) {
+          this.codec = config.codec;
+        }
+        decode() {
+          if (this.codec.startsWith("hev1")) {
+            this.init.error(new DOMException("Codec could not open"));
+          } else {
+            this.init.output({ close } as unknown as VideoFrame);
+          }
+        }
+        async flush() {}
+        close() {
+          this.state = "closed";
+        }
+      },
+    );
+    vi.stubGlobal("EncodedVideoChunk", class {});
+    await expect(browserVideoDecodeCapabilities()).resolves.toBe(VIDEO_CODEC_CAP_H264 | VIDEO_CODEC_CAP_RGBA);
+    expect(close).toHaveBeenCalledOnce();
+  });
   it("bounds pixel copies and replaces stale decoded frames", async () => {
     let output!: (frame: VideoFrame) => void;
     vi.stubGlobal(
