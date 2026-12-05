@@ -22,8 +22,7 @@ static inline yyjson_val *mcp_get(yyjson_val *obj, const char *name) {
     return NULL;
   size_t i, count;
   yyjson_val *key, *value;
-  yyjson_obj_foreach(obj, i, count, key,
-                     value) if (yyjson_equals_str(key, name)) return value;
+  yyjson_obj_foreach(obj, i, count, key, value) if (yyjson_equals_str(key, name)) return value;
   return NULL;
 }
 
@@ -95,15 +94,10 @@ typedef struct mcp_server {
 int mcp_server_main(void);
 asciichat_error_t mcp_stdio_reserve(void);
 void mcp_stdio_release(void);
-yyjson_mut_val *mcp_tools_schema(yyjson_mut_doc *doc,
-                                 const mcp_policy_t *policy);
-asciichat_error_t mcp_request_parse(const mcp_policy_t *policy, mcp_tool_t tool,
-                                    yyjson_val *arguments,
-                                    http_renderer_process_request_t *out);
+yyjson_mut_val *mcp_tools_schema(yyjson_mut_doc *doc, const mcp_policy_t *policy);
+asciichat_error_t mcp_request_parse(const mcp_policy_t *policy, mcp_tool_t tool, yyjson_val *arguments, http_renderer_process_request_t *out);
 void mcp_request_destroy(http_renderer_process_request_t *request);
-yyjson_mut_doc *mcp_dispatch(mcp_server_t *server, yyjson_doc *message,
-                             void *connection, const char *session_id,
-                             bool *pending);
+yyjson_mut_doc *mcp_dispatch(mcp_server_t *server, yyjson_doc *message, void *connection, const char *session_id, bool *pending);
 yyjson_mut_doc *mcp_error(yyjson_val *id, int code, const char *message);
 void mcp_jobs_reap(mcp_server_t *server, bool all);
 void mcp_stdio_send(mcp_server_t *server, yyjson_mut_doc *response);
@@ -115,5 +109,4 @@ extern const char *const mcp_output_formats[];
 const char *mcp_output_mime(const char *extension);
 bool mcp_download_name(const char *name, int64_t *expires);
 void mcp_download_prune(const char *directory, int64_t now);
-asciichat_error_t mcp_download_finalize(const mcp_policy_t *policy,
-                                        yyjson_mut_doc *doc, int64_t now);
+asciichat_error_t mcp_download_finalize(const mcp_policy_t *policy, yyjson_mut_doc *doc, int64_t now);

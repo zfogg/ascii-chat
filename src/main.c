@@ -121,13 +121,11 @@
 #define VERSION ASCII_CHAT_VERSION_FULL
 
 static void app_question_error(const char *prompt) {
-  log_error("Cannot answer prompt without an interactive terminal: %s",
-            prompt ? prompt : "(null)");
+  log_error("Cannot answer prompt without an interactive terminal: %s", prompt ? prompt : "(null)");
 }
 
 static void app_question_usage(const char *kind, const char *result) {
-  ascii_otel_ui_usage(kind ? kind : "confirmation",
-                      result ? result : "declined", 0);
+  ascii_otel_ui_usage(kind ? kind : "confirmation", result ? result : "declined", 0);
 }
 
 /* ============================================================================
@@ -141,10 +139,8 @@ static void app_question_usage(const char *kind, const char *result) {
  * @param mode The ascii-chat mode enum
  * @return The mode-specific log filename (e.g., "server.log", "client.log")
  */
-static int platform_question_input_adapter(const char *prompt, char *buffer,
-                                           size_t max_len, prompt_opts_t opts) {
-  return ui_input_prompt(prompt, buffer, max_len, opts) == ASCIICHAT_OK ? 0
-                                                                        : -1;
+static int platform_question_input_adapter(const char *prompt, char *buffer, size_t max_len, prompt_opts_t opts) {
+  return ui_input_prompt(prompt, buffer, max_len, opts) == ASCIICHAT_OK ? 0 : -1;
 }
 
 static const char *get_mode_log_filename(asciichat_mode_t mode) {
@@ -179,8 +175,7 @@ static const char *get_mode_log_filename(asciichat_mode_t mode) {
  *   - /tmp/ascii-chat/ on Linux/macOS
  *   - %TEMP%\ascii-chat\ on Windows
  */
-static void generate_default_log_path(asciichat_mode_t mode, char *buf,
-                                      size_t buf_size) {
+static void generate_default_log_path(asciichat_mode_t mode, char *buf, size_t buf_size) {
   if (!buf || buf_size == 0) {
     return;
   }
@@ -235,17 +230,17 @@ atomic_t g_should_exit ATOMIC_INIT_AUTO(g_should_exit);
 
 // Register with descriptive name for debug output
 #ifndef NDEBUG
-#define REGISTER_GLOBAL_ATOMICS()                                              \
-  do {                                                                         \
-    static bool _global_atomics_registered = false;                            \
-    if (!_global_atomics_registered) {                                         \
-      NAMED_REGISTER_ATOMIC(&g_should_exit, "application_exit_flag", NULL);    \
-      _global_atomics_registered = true;                                       \
-    }                                                                          \
+#define REGISTER_GLOBAL_ATOMICS()                                           \
+  do {                                                                      \
+    static bool _global_atomics_registered = false;                         \
+    if (!_global_atomics_registered) {                                      \
+      NAMED_REGISTER_ATOMIC(&g_should_exit, "application_exit_flag", NULL); \
+      _global_atomics_registered = true;                                    \
+    }                                                                       \
   } while (0)
 #else
-#define REGISTER_GLOBAL_ATOMICS()                                              \
-  do {                                                                         \
+#define REGISTER_GLOBAL_ATOMICS() \
+  do {                            \
   } while (0)
 #endif
 
@@ -257,7 +252,9 @@ static void (*g_interrupt_callback)(void) = NULL;
  * ============================================================================
  */
 
-bool should_exit(void) { return atomic_load_bool(&g_should_exit); }
+bool should_exit(void) {
+  return atomic_load_bool(&g_should_exit);
+}
 
 void signal_exit(void) {
   // Note: This function may be called from a signal handler context where
@@ -279,7 +276,9 @@ void signal_exit(void) {
   }
 }
 
-void set_interrupt_callback(void (*cb)(void)) { g_interrupt_callback = cb; }
+void set_interrupt_callback(void (*cb)(void)) {
+  g_interrupt_callback = cb;
+}
 
 /* ============================================================================
  * Signal Handlers
@@ -293,10 +292,7 @@ void set_interrupt_callback(void (*cb)(void)) { g_interrupt_callback = cb; }
  */
 static void handle_sigterm(int sig) {
   // Write to stderr about which signal was received for debugging
-  const char *sig_name = (sig == SIGTERM)  ? "SIGTERM"
-                         : (sig == SIGINT) ? "SIGINT"
-                         : (sig == SIGHUP) ? "SIGHUP"
-                                           : "UNKNOWN";
+  const char *sig_name = (sig == SIGTERM) ? "SIGTERM" : (sig == SIGINT) ? "SIGINT" : (sig == SIGHUP) ? "SIGHUP" : "UNKNOWN";
   char log_out[MAIN_LOG_OUT_BUFFER_SIZE];
   safe_snprintf(log_out, sizeof(log_out), "Signal '%s' received", sig_name);
 
@@ -343,8 +339,7 @@ static void windows_sigint_handler(int sig) {
  * immediate exit)
  */
 static bool console_ctrl_handler(console_ctrl_event_t event) {
-  if (event != CONSOLE_CTRL_C && event != CONSOLE_CTRL_BREAK &&
-      event != CONSOLE_CLOSE) {
+  if (event != CONSOLE_CTRL_C && event != CONSOLE_CTRL_BREAK && event != CONSOLE_CLOSE) {
     return false;
   }
 
@@ -422,8 +417,7 @@ static void common_handle_sigusr2(int sig) {
  */
 void setup_signal_handlers(void) {
   if (!platform_set_console_ctrl_handler(console_ctrl_handler)) {
-    log_warn("Failed to register Windows console control handler: %d",
-             platform_get_last_error());
+    log_warn("Failed to register Windows console control handler: %d", platform_get_last_error());
   }
 
 #ifdef _WIN32
@@ -482,12 +476,8 @@ static const mode_descriptor_t g_mode_table[] = {
         .description = "Secure P2P session signalling",
         .entry_point = acds_main,
     },
-    {.name = "mcp-server",
-     .description = "MCP rendering tools",
-     .entry_point = mcp_server_main},
-    {.name = "api-server",
-     .description = "HTTP image-to-ASCII API",
-     .entry_point = api_server_main},
+    {.name = "mcp-server", .description = "MCP rendering tools", .entry_point = mcp_server_main},
+    {.name = "api-server", .description = "HTTP image-to-ASCII API", .entry_point = api_server_main},
     {.name = NULL, .description = NULL, .entry_point = NULL},
 };
 
@@ -531,7 +521,7 @@ static const mode_descriptor_t *g_mode_lookup[] = {
     [MODE_CLIENT] = &g_mode_table[1],            // client_main
     [MODE_MIRROR] = &g_mode_table[2],            // mirror_main
     [MODE_DISCOVERY_SERVICE] = &g_mode_table[3], // acds_main
-    [MODE_DISCOVERY] = &g_discovery_mode, // discovery_main (implicit mode)
+    [MODE_DISCOVERY] = &g_discovery_mode,        // discovery_main (implicit mode)
     [MODE_MCP_SERVER] = &g_mode_table[4],
     [MODE_API_SERVER] = &g_mode_table[5],
     [MODE_INVALID] = NULL, // Invalid: no descriptor
@@ -628,23 +618,17 @@ static int run_application(int argc, char *argv[]) {
     // debug logs in the service account's writable application directory.
     char *service_dir = platform_get_config_dir();
     if (!service_dir)
-      return SET_ERRNO(
-          ERROR_CONFIG,
-          "Cannot determine the Windows service configuration directory");
-    asciichat_error_t directory_result =
-        platform_mkdir_recursive(service_dir, 0700);
+      return SET_ERRNO(ERROR_CONFIG, "Cannot determine the Windows service configuration directory");
+    asciichat_error_t directory_result = platform_mkdir_recursive(service_dir, 0700);
     if (directory_result == ASCIICHAT_OK && uv_chdir(service_dir) != 0)
-      directory_result =
-          SET_ERRNO(ERROR_CONFIG,
-                    "Cannot enter the Windows service configuration directory");
+      directory_result = SET_ERRNO(ERROR_CONFIG, "Cannot enter the Windows service configuration directory");
     SAFE_FREE(service_dir);
     if (directory_result != ASCIICHAT_OK)
       return directory_result;
   }
 #endif
 
-  asciichat_error_t title_init_result =
-      platform_process_title_init(argc, &argv);
+  asciichat_error_t title_init_result = platform_process_title_init(argc, &argv);
   if (title_init_result == ASCIICHAT_OK)
     ASSERT_NO_ERRNO_SINCE(title_init_scope);
   errno_scope_end(title_init_scope, ASCIICHAT_ERRNO_DISMISSED);
@@ -662,20 +646,13 @@ static int run_application(int argc, char *argv[]) {
     }
     if (!strchr(argv[i], '=')) {
       const char *name = argv[i] + (argv[i][1] == '-' ? 2 : 1);
-      const registry_entry_t *descriptor =
-          argv[i][1] == '-'
-              ? registry_find_entry_by_name(name)
-              : (name[0] && !name[1] ? registry_find_entry_by_short(name[0])
-                                     : NULL);
-      if (descriptor && descriptor->type != OPTION_TYPE_BOOL &&
-          descriptor->type != OPTION_TYPE_ACTION && i + 1 < argc) {
-        bool next_is_mode = strcmp(argv[i + 1], "discovery") == 0 ||
-                            strcmp(argv[i + 1], "acds") == 0;
+      const registry_entry_t *descriptor = argv[i][1] == '-' ? registry_find_entry_by_name(name) : (name[0] && !name[1] ? registry_find_entry_by_short(name[0]) : NULL);
+      if (descriptor && descriptor->type != OPTION_TYPE_BOOL && descriptor->type != OPTION_TYPE_ACTION && i + 1 < argc) {
+        bool next_is_mode = strcmp(argv[i + 1], "discovery") == 0 || strcmp(argv[i + 1], "acds") == 0;
         for (const mode_descriptor_t *mode = g_mode_table; mode->name; ++mode)
           if (strcmp(argv[i + 1], mode->name) == 0)
             next_is_mode = true;
-        if (!descriptor->optional_arg ||
-            (argv[i + 1][0] != '-' && !next_is_mode))
+        if (!descriptor->optional_arg || (argv[i + 1][0] != '-' && !next_is_mode))
           ++i;
       }
     }
@@ -684,8 +661,7 @@ static int run_application(int argc, char *argv[]) {
   for (int i = 1; i < argc; ++i)
     if (!strcmp(argv[i], "--help") || !strcmp(argv[i], "-h"))
       help_requested = true;
-  mcp_mode_early =
-      mcp_mode_early && !help_requested && !windows_service_is_active();
+  mcp_mode_early = mcp_mode_early && !help_requested && !windows_service_is_active();
   // Reserve stdout even in HTTP mode: configuration can select the transport
   // later.
   if (mcp_mode_early && mcp_stdio_reserve() != ASCIICHAT_OK)
@@ -700,8 +676,7 @@ static int run_application(int argc, char *argv[]) {
   // This sets global flags that persist through cleanup, enabling --color to
   // force colors
   for (int i = 1; i < argc; i++) {
-    if (strcmp(argv[i], "--color") == 0 ||
-        strcmp(argv[i], "--color=true") == 0) {
+    if (strcmp(argv[i], "--color") == 0 || strcmp(argv[i], "--color=true") == 0) {
       g_color_flag_passed = true;
       g_color_flag_value = true;
       break;
@@ -737,8 +712,7 @@ static int run_application(int argc, char *argv[]) {
   terminal_capabilities_t caps;
   detect_terminal_capabilities_into(options_terminal_settings(), &caps);
   apply_color_mode_override_into(&caps, options_terminal_settings(), &caps);
-  platform_color_set_truecolor_supported(caps.color_level ==
-                                         TERM_COLOR_TRUECOLOR);
+  platform_color_set_truecolor_supported(caps.color_level == TERM_COLOR_TRUECOLOR);
 
   // Warn if Release build was built from dirty working tree
 #if ASCII_CHAT_GIT_IS_DIRTY
@@ -777,17 +751,13 @@ static int run_application(int argc, char *argv[]) {
 
   // Keep libplatform diagnostics on the same active ascii-chat palette.
   platform_color_set_code(PLATFORM_COLOR_DEV, log_level_color(LOG_COLOR_DEV));
-  platform_color_set_code(PLATFORM_COLOR_DEBUG,
-                          log_level_color(LOG_COLOR_DEBUG));
+  platform_color_set_code(PLATFORM_COLOR_DEBUG, log_level_color(LOG_COLOR_DEBUG));
   platform_color_set_code(PLATFORM_COLOR_INFO, log_level_color(LOG_COLOR_INFO));
   platform_color_set_code(PLATFORM_COLOR_WARN, log_level_color(LOG_COLOR_WARN));
-  platform_color_set_code(PLATFORM_COLOR_ERROR,
-                          log_level_color(LOG_COLOR_ERROR));
-  platform_color_set_code(PLATFORM_COLOR_FATAL,
-                          log_level_color(LOG_COLOR_FATAL));
+  platform_color_set_code(PLATFORM_COLOR_ERROR, log_level_color(LOG_COLOR_ERROR));
+  platform_color_set_code(PLATFORM_COLOR_FATAL, log_level_color(LOG_COLOR_FATAL));
   platform_color_set_code(PLATFORM_COLOR_GREY, log_level_color(LOG_COLOR_GREY));
-  platform_color_set_code(PLATFORM_COLOR_RESET,
-                          log_level_color(LOG_COLOR_RESET));
+  platform_color_set_code(PLATFORM_COLOR_RESET, log_level_color(LOG_COLOR_RESET));
 
   // EARLY PARSE: Find the mode position (first positional argument)
   // Binary-level options must appear BEFORE the mode
@@ -812,15 +782,9 @@ static int run_application(int argc, char *argv[]) {
       continue; // Value is part of this arg, no need to skip next
     }
 
-    const registry_entry_t *descriptor =
-        arg[1] == '-' ? registry_find_entry_by_name(opt_name)
-                      : (opt_name[0] && !opt_name[1]
-                             ? registry_find_entry_by_short(opt_name[0])
-                             : NULL);
-    if (descriptor && descriptor->type != OPTION_TYPE_BOOL &&
-        descriptor->type != OPTION_TYPE_ACTION && i + 1 < argc) {
-      bool next_is_mode = strcmp(argv[i + 1], "discovery") == 0 ||
-                          strcmp(argv[i + 1], "acds") == 0;
+    const registry_entry_t *descriptor = arg[1] == '-' ? registry_find_entry_by_name(opt_name) : (opt_name[0] && !opt_name[1] ? registry_find_entry_by_short(opt_name[0]) : NULL);
+    if (descriptor && descriptor->type != OPTION_TYPE_BOOL && descriptor->type != OPTION_TYPE_ACTION && i + 1 < argc) {
+      bool next_is_mode = strcmp(argv[i + 1], "discovery") == 0 || strcmp(argv[i + 1], "acds") == 0;
       for (const mode_descriptor_t *mode = g_mode_table; mode->name; ++mode)
         if (strcmp(argv[i + 1], mode->name) == 0)
           next_is_mode = true;
@@ -835,8 +799,7 @@ static int run_application(int argc, char *argv[]) {
   bool is_client_like_mode = false;
   if (mode_position > 0) {
     const char *first_arg = argv[mode_position];
-    if (strcmp(first_arg, "client") == 0 || strcmp(first_arg, "mirror") == 0 ||
-        strcmp(first_arg, "discovery") == 0) {
+    if (strcmp(first_arg, "client") == 0 || strcmp(first_arg, "mirror") == 0 || strcmp(first_arg, "discovery") == 0) {
       is_client_like_mode = true;
     }
   }
@@ -859,18 +822,15 @@ static int run_application(int argc, char *argv[]) {
       detected_mode = MODE_MCP_SERVER;
     } else if (strcmp(mode_str, "api-server") == 0) {
       detected_mode = MODE_API_SERVER;
-    } else if (strcmp(mode_str, "acds") == 0 ||
-               strcmp(mode_str, "discovery-service") == 0) {
+    } else if (strcmp(mode_str, "acds") == 0 || strcmp(mode_str, "discovery-service") == 0) {
       detected_mode = MODE_DISCOVERY_SERVICE;
     } else if (strcmp(mode_str, "discovery") == 0) {
       detected_mode = MODE_DISCOVERY;
     }
   }
-  generate_default_log_path(detected_mode, default_log_path,
-                            sizeof(default_log_path));
+  generate_default_log_path(detected_mode, default_log_path, sizeof(default_log_path));
 
-  const char *log_file =
-      platform_systemd_is_managed() ? "/dev/null" : default_log_path;
+  const char *log_file = platform_systemd_is_managed() ? "/dev/null" : default_log_path;
   int max_search = (mode_position > 0) ? mode_position : argc;
   for (int i = 1; i < max_search - 1; i++) {
     if ((strcmp(argv[i], "--log-file") == 0 || strcmp(argv[i], "-L") == 0)) {
@@ -912,8 +872,7 @@ static int run_application(int argc, char *argv[]) {
     }
   }
   for (int i = 1; i < max_search; i++) {
-    if (strcmp(argv[i], "--log-format-console") == 0 ||
-        strcmp(argv[i], "--log-format-console=true") == 0) {
+    if (strcmp(argv[i], "--log-format-console") == 0 || strcmp(argv[i], "--log-format-console=true") == 0) {
       early_log_template_console_only = true;
     } else if (strcmp(argv[i], "--log-format-console=false") == 0) {
       early_log_template_console_only = false;
@@ -923,8 +882,7 @@ static int run_application(int argc, char *argv[]) {
   // Documentation actions should not be preceded by startup diagnostics.
   bool early_quiet_output = false;
   for (int i = 1; i < argc; i++) {
-    if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0 ||
-        strcmp(argv[i], "--version") == 0 || strcmp(argv[i], "-V") == 0) {
+    if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--version") == 0 || strcmp(argv[i], "-V") == 0) {
       early_quiet_output = true;
       break;
     }
@@ -936,8 +894,7 @@ static int run_application(int argc, char *argv[]) {
   // immediately terminates without using.
   for (int i = 1; i < argc; i++) {
     if (strcmp(argv[i], "--version") == 0 || strcmp(argv[i], "-v") == 0) {
-      printf("ascii-chat %s (%s, %s)\n", ASCII_CHAT_VERSION_FULL,
-             ASCII_CHAT_BUILD_TYPE, ASCII_CHAT_BUILD_DATE);
+      printf("ascii-chat %s (%s, %s)\n", ASCII_CHAT_VERSION_FULL, ASCII_CHAT_BUILD_TYPE, ASCII_CHAT_BUILD_DATE);
       fflush(stdout);
       _Exit(0);
     }
@@ -948,14 +905,11 @@ static int run_application(int argc, char *argv[]) {
   // colors If JSON format is requested, don't write text logs to file All logs
   // will be JSON formatted later once options_init() runs
   const char *early_log_file = early_json_format ? NULL : log_file;
-  asciichat_error_t init_result = asciichat_shared_init(
-      early_log_file, is_client_like_mode, early_quiet_output);
+  asciichat_error_t init_result = asciichat_shared_init(early_log_file, is_client_like_mode, early_quiet_output);
   if (init_result != ASCIICHAT_OK) {
     // Shared initialization may fail before the logger is available.
     asciichat_error_context_t context;
-    const char *message = HAS_ERRNO(&context)
-                              ? context.context_message
-                              : asciichat_error_string(init_result);
+    const char *message = HAS_ERRNO(&context) ? context.context_message : asciichat_error_string(init_result);
     fprintf(stderr, "ascii-chat: %s\n", message);
     return init_result;
   }
@@ -1006,9 +960,7 @@ static int run_application(int argc, char *argv[]) {
     if (HAS_ERRNO(&error_ctx)) {
       NOTICE(WARNING, "INVALID OPTIONS", "%s", error_ctx.context_message);
     } else {
-      NOTICE(WARNING, "OPTIONS INITIALIZATION FAILED",
-             "Failed to initialize options %s",
-             asciichat_error_format(NULL, options_result));
+      NOTICE(WARNING, "OPTIONS INITIALIZATION FAILED", "Failed to initialize options %s", asciichat_error_format(NULL, options_result));
     }
 
     // Clean up options state before exiting
@@ -1047,29 +999,22 @@ static int run_application(int argc, char *argv[]) {
     // When JSON logging is enabled, determine JSON output filename
     if (user_specified_log_file) {
       // User explicitly specified a log file - use it exactly for JSON output
-      SAFE_STRNCPY(json_filename_buf, final_log_file,
-                   sizeof(json_filename_buf) - 1);
+      SAFE_STRNCPY(json_filename_buf, final_log_file, sizeof(json_filename_buf) - 1);
     } else {
       // Using default: replace .log with .json in the mode-specific default
       // e.g., server.log -> server.json, mirror.log -> mirror.json, etc.
       size_t len = strlen(final_log_file);
       if (len > 4 && strcmp(&final_log_file[len - 4], ".log") == 0) {
         // File ends with .log - replace with .json
-        SAFE_STRNCPY(json_filename_buf, final_log_file,
-                     sizeof(json_filename_buf) - 1);
+        SAFE_STRNCPY(json_filename_buf, final_log_file, sizeof(json_filename_buf) - 1);
         // Replace .log with .json
-        asciichat_error_t strcpy_result =
-            SAFE_STRCPY(&json_filename_buf[len - 4],
-                        sizeof(json_filename_buf) - (len - 4), ".json");
+        asciichat_error_t strcpy_result = SAFE_STRCPY(&json_filename_buf[len - 4], sizeof(json_filename_buf) - (len - 4), ".json");
         if (strcpy_result != ASCIICHAT_OK) {
-          log_error("Failed to write .json extension: %s",
-                    asciichat_error_format(NULL, strcpy_result));
+          log_error("Failed to write .json extension: %s", asciichat_error_format(NULL, strcpy_result));
         }
       } else {
         // File doesn't end with .log - just append .json
-        snprintf(json_filename_buf, sizeof(json_filename_buf), "%.*s.json",
-                 (int)(sizeof(json_filename_buf) - sizeof(".json")),
-                 final_log_file);
+        snprintf(json_filename_buf, sizeof(json_filename_buf), "%.*s.json", (int)(sizeof(json_filename_buf) - sizeof(".json")), final_log_file);
       }
     }
     final_log_file = json_filename_buf;
@@ -1084,14 +1029,10 @@ static int run_application(int argc, char *argv[]) {
 
   // Apply custom log template if specified (use early parsed value if
   // available, otherwise use options)
-  const char *final_format =
-      early_log_template ? early_log_template : GET_OPTION(log_template);
-  bool final_format_console_only = early_log_template
-                                       ? early_log_template_console_only
-                                       : GET_OPTION(log_format_console_only);
+  const char *final_format = early_log_template ? early_log_template : GET_OPTION(log_template);
+  bool final_format_console_only = early_log_template ? early_log_template_console_only : GET_OPTION(log_format_console_only);
   if (final_format && final_format[0] != '\0') {
-    asciichat_error_t fmt_result =
-        log_set_format(final_format, final_format_console_only);
+    asciichat_error_t fmt_result = log_set_format(final_format, final_format_console_only);
     if (fmt_result != ASCIICHAT_OK) {
       log_error("Failed to apply custom log format");
     }
@@ -1103,14 +1044,12 @@ static int run_application(int argc, char *argv[]) {
     // The two descriptors must not write different formats at independent
     // offsets.
     log_disable_file_output();
-    int json_fd = platform_open("main_log_file", final_log_file,
-                                O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
+    int json_fd = platform_open("main_log_file", final_log_file, O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
     if (json_fd >= 0) {
       log_set_json_output(json_fd);
     } else {
       // Failed to open JSON file - report error and exit
-      SET_ERRNO(ERROR_CONFIG, "Failed to open JSON output file: %s",
-                final_log_file);
+      SET_ERRNO(ERROR_CONFIG, "Failed to open JSON output file: %s", final_log_file);
       return ERROR_CONFIG;
     }
   }
@@ -1124,15 +1063,12 @@ static int run_application(int argc, char *argv[]) {
   // Apply quiet mode - disables terminal output
   // Status screen mode only disables terminal output if terminal is interactive
   // In non-interactive mode (piped output), logs go to stdout/stderr normally
-  if (GET_OPTION(quiet) ||
-      (opts->detected_mode == MODE_SERVER && GET_OPTION(status_screen) &&
-       terminal_is_interactive())) {
+  if (GET_OPTION(quiet) || (opts->detected_mode == MODE_SERVER && GET_OPTION(status_screen) && terminal_is_interactive())) {
     log_set_terminal_output(false);
   }
 
   // Initialize palette based on command line options
-  const char *custom_chars =
-      opts && opts->palette_custom_set ? opts->palette_custom : NULL;
+  const char *custom_chars = opts && opts->palette_custom_set ? opts->palette_custom : NULL;
   if (apply_palette_config(GET_OPTION(palette_type), custom_chars) != 0) {
     FATAL(ERROR_CONFIG, "Failed to apply palette configuration");
   }
@@ -1167,8 +1103,7 @@ static int run_application(int argc, char *argv[]) {
   // Handle --debug-state (debug builds only)
   // Sleep for specified time AFTER mode initialization so locks are created
   if (opts->debug_sync_state_time > 0.0) {
-    log_info("Will print sync state after %f seconds",
-             opts->debug_sync_state_time);
+    log_info("Will print sync state after %f seconds", opts->debug_sync_state_time);
   }
 #endif
 
@@ -1176,8 +1111,7 @@ static int run_application(int argc, char *argv[]) {
   // interactive In non-interactive mode (piped output), logs go to
   // stdout/stderr normally The status screen (when shown) will capture and
   // display logs in its buffer instead
-  if (opts->detected_mode == MODE_SERVER && opts->status_screen &&
-      terminal_is_interactive()) {
+  if (opts->detected_mode == MODE_SERVER && opts->status_screen && terminal_is_interactive()) {
     log_set_terminal_output(false);
   }
 
@@ -1236,8 +1170,7 @@ static int run_application(int argc, char *argv[]) {
   }
 
   // Automatic update check in background thread (once per week maximum)
-  if (!windows_service_is_active() && opts->detected_mode != MODE_MCP_SERVER &&
-      !GET_OPTION(no_check_update)) {
+  if (!windows_service_is_active() && opts->detected_mode != MODE_MCP_SERVER && !GET_OPTION(no_check_update)) {
     update_banner_start_check();
   }
 
@@ -1271,13 +1204,10 @@ static int run_application(int argc, char *argv[]) {
   uint64_t sync_state_delay_ns = 0;
   uint64_t debug_backtrace_delay_ns = 0;
   if (opts->debug_sync_state_time > 0.0)
-    sync_state_delay_ns =
-        (uint64_t)(opts->debug_sync_state_time * 1000000000.0);
+    sync_state_delay_ns = (uint64_t)(opts->debug_sync_state_time * 1000000000.0);
   if (opts->debug_backtrace_time > 0.0)
-    debug_backtrace_delay_ns =
-        (uint64_t)(opts->debug_backtrace_time * 1000000000.0);
-  if (debug_sync_start_thread(sync_state_delay_ns, debug_backtrace_delay_ns) !=
-      0) {
+    debug_backtrace_delay_ns = (uint64_t)(opts->debug_backtrace_time * 1000000000.0);
+  if (debug_sync_start_thread(sync_state_delay_ns, debug_backtrace_delay_ns) != 0) {
     FATAL(ERROR_THREAD, "Cannot start synchronization worker");
   }
   if (debug_errno_start_thread() != ASCIICHAT_OK) {
@@ -1299,8 +1229,7 @@ static int run_application(int argc, char *argv[]) {
   // Mode entry points use options_get() to access parsed options
   if (title_init_result == ASCIICHAT_OK) {
     asciichat_errno_scope_t title_scope = errno_scope_begin();
-    asciichat_error_t title_result = platform_process_title_set_args(
-        "ascii-chat: ", mode->name, argc, argv, opts->mode_arg_index);
+    asciichat_error_t title_result = platform_process_title_set_args("ascii-chat: ", mode->name, argc, argv, opts->mode_arg_index);
     if (title_result != ASCIICHAT_OK) {
       log_debug("Could not set process title for %s mode", mode->name);
     } else {
@@ -1308,19 +1237,14 @@ static int run_application(int argc, char *argv[]) {
     }
     errno_scope_end(title_scope, ASCIICHAT_ERRNO_DISMISSED);
   } else {
-    log_debug("Process title initialization was unavailable %s",
-              asciichat_error_format(NULL, title_init_result));
+    log_debug("Process title initialization was unavailable %s", asciichat_error_format(NULL, title_init_result));
   }
   asciichat_errno_scope_t terminal_title_scope = errno_scope_begin();
-  if (opts->detected_mode != MODE_MCP_SERVER ||
-      !strcmp(GET_OPTION(mcp_transport), "http"))
-    (void)ui_controller_title_start(mode->name, platform_isatty(STDOUT_FILENO)
-                                                    ? STDOUT_FILENO
-                                                    : STDERR_FILENO);
+  if (opts->detected_mode != MODE_MCP_SERVER || !strcmp(GET_OPTION(mcp_transport), "http"))
+    (void)ui_controller_title_start(mode->name, platform_isatty(STDOUT_FILENO) ? STDOUT_FILENO : STDERR_FILENO);
   errno_scope_end(terminal_title_scope, ASCIICHAT_ERRNO_DISMISSED);
   if (strcmp(mode->name, "mirror") != 0) {
-    asciichat_error_t stats_result =
-        stats_runtime_start(mode->name, (unsigned)GET_OPTION(stats_interval));
+    asciichat_error_t stats_result = stats_runtime_start(mode->name, (unsigned)GET_OPTION(stats_interval));
     if (stats_result != ASCIICHAT_OK)
       return stats_result;
   }
@@ -1328,8 +1252,7 @@ static int run_application(int argc, char *argv[]) {
   if (otel_result != ASCIICHAT_OK) {
     asciichat_error_context_t context;
     const char *detail = HAS_ERRNO(&context) ? context.context_message : NULL;
-    log_error("Telemetry configuration failed %s",
-              asciichat_error_format(detail, otel_result));
+    log_error("Telemetry configuration failed %s", asciichat_error_format(detail, otel_result));
     return otel_result;
   }
   int exit_code = mode->entry_point();
@@ -1357,13 +1280,10 @@ int main(int argc, char *argv[]) {
   }
 #ifdef _WIN32
   if (argc > 1 && strcmp(argv[1], "--windows-service") == 0) {
-    if (argc < 3 ||
-        (strcmp(argv[2], "server") && strcmp(argv[2], "discovery-service") &&
-         strcmp(argv[2], "api-server") && strcmp(argv[2], "mcp-server")))
+    if (argc < 3 || (strcmp(argv[2], "server") && strcmp(argv[2], "discovery-service") && strcmp(argv[2], "api-server") && strcmp(argv[2], "mcp-server")))
       return ERROR_USAGE;
     argv[1] = argv[0];
-    return windows_service_dispatch(argc - 1, argv + 1, run_application,
-                                    signal_exit);
+    return windows_service_dispatch(argc - 1, argv + 1, run_application, signal_exit);
   }
 #endif
   return run_application(argc, argv);

@@ -8,9 +8,7 @@
 #include <options/options.h>
 #include <string.h>
 
-asciichat_error_t key_identity_format(const public_key_t *key, bool art,
-                                      bool unicode, int cols, char *out,
-                                      size_t size) {
+asciichat_error_t key_identity_format(const public_key_t *key, bool art, bool unicode, int cols, char *out, size_t size) {
   if (!out || !size)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing identity output buffer");
   out[0] = '\0';
@@ -42,22 +40,17 @@ asciichat_error_t key_identity_format(const public_key_t *key, bool art,
   hex[64] = '\0';
   char mask[KEYMASK_BUFFER_SIZE] = "";
   bool show = art && cols >= KEYMASK_WIDTH;
-  if (show && (result = keymask_render(digest, unicode, mask, sizeof(mask))) !=
-                  ASCIICHAT_OK)
+  if (show && (result = keymask_render(digest, unicode, mask, sizeof(mask))) != ASCIICHAT_OK)
     return result;
   const char *heading = show ? "Keymask v2 / SHA-256\n" : "";
-  size_t needed = strlen(type) + strlen(" public key\n") + strlen(heading) +
-                  strlen(mask) + strlen("SHA256:") + 64 + 2;
+  size_t needed = strlen(type) + strlen(" public key\n") + strlen(heading) + strlen(mask) + strlen("SHA256:") + 64 + 2;
   if (size < needed)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Identity output needs %zu bytes",
-                     needed);
-  safe_snprintf(out, size, "%s public key\n%s%sSHA256:%s\n", type, heading,
-                mask, hex);
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Identity output needs %zu bytes", needed);
+  safe_snprintf(out, size, "%s public key\n%s%sSHA256:%s\n", type, heading, mask, hex);
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t key_identity_format_terminal(const public_key_t *key,
-                                               char *out, size_t size) {
+asciichat_error_t key_identity_format_terminal(const public_key_t *key, char *out, size_t size) {
   bool tty = platform_isatty(STDERR_FILENO);
   bool art = tty && !GET_OPTION(snapshot_mode);
   int cols = tty ? ui_controller_size().cols : 80;
@@ -78,19 +71,15 @@ const char *key_identity_art_end(const char *text) {
   row += sizeof(border) - 1;
   for (unsigned i = 0; i < KEYMASK_ROWS - 2; ++i) {
     const char *end = strchr(row, '\n');
-    if (!end || end - row < 2 || row[0] != '|' || end[-1] != '|' ||
-        utf8_display_width_n(row, (size_t)(end - row)) != KEYMASK_WIDTH)
+    if (!end || end - row < 2 || row[0] != '|' || end[-1] != '|' || utf8_display_width_n(row, (size_t)(end - row)) != KEYMASK_WIDTH)
       return NULL;
     row = end + 1;
   }
-  return strncmp(row, border, sizeof(border) - 1) == 0
-             ? row + sizeof(border) - 1
-             : NULL;
+  return strncmp(row, border, sizeof(border) - 1) == 0 ? row + sizeof(border) - 1 : NULL;
 }
 
 void key_identity_announce(const char *label, const public_key_t *key) {
   char identity[KEY_IDENTITY_BUFFER_SIZE];
-  if (key_identity_format_terminal(key, identity, sizeof(identity)) ==
-      ASCIICHAT_OK)
+  if (key_identity_format_terminal(key, identity, sizeof(identity)) == ASCIICHAT_OK)
     NOTICE_ANNOUNCE(label, "%s", identity);
 }

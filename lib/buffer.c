@@ -67,8 +67,7 @@ static lifecycle_t default_lifecycle = LIFECYCLE_INIT;
 
 static bool process_reserve(size_t bytes, bool control) {
   uint64_t current = atomic_load_u64(&process_bytes);
-  size_t limit = control ? BUFFER_PROCESS_LIMIT
-                         : BUFFER_PROCESS_LIMIT - BUFFER_CONTROL_RESERVE;
+  size_t limit = control ? BUFFER_PROCESS_LIMIT : BUFFER_PROCESS_LIMIT - BUFFER_CONTROL_RESERVE;
   while (current <= limit && bytes <= limit - current) {
     if (atomic_cas_u64(&process_bytes, &current, current + bytes))
       return true;
@@ -82,12 +81,9 @@ size_t buffer_process_reserved(void) {
 
 asciichat_error_t buffer_budget_reserve(buffer_budget_t *budget, size_t bytes) {
   if (!budget || budget->bytes || !bytes)
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Expected an empty buffer budget lease");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Expected an empty buffer budget lease");
   if (!process_reserve(bytes, false))
-    return SET_ERRNO(
-        ERROR_MEMORY,
-        "Process buffer budget exhausted reserving platform storage");
+    return SET_ERRNO(ERROR_MEMORY, "Process buffer budget exhausted reserving platform storage");
   budget->bytes = bytes;
   return ASCIICHAT_OK;
 }
@@ -129,16 +125,13 @@ static void trim_locked(buffer_domain_t *domain, bool all) {
   }
 }
 
-asciichat_error_t buffer_domain_create(const buffer_domain_config_t *config,
-                                       buffer_domain_t **out) {
+asciichat_error_t buffer_domain_create(const buffer_domain_config_t *config, buffer_domain_t **out) {
   if (!out)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Buffer domain output is NULL");
   *out = NULL;
-  buffer_domain_config_t defaults = {BUFFER_DOMAIN_LIMIT, 32 * 1024 * 1024,
-                                     5000000000ULL, false};
+  buffer_domain_config_t defaults = {BUFFER_DOMAIN_LIMIT, 32 * 1024 * 1024, 5000000000ULL, false};
   if (!process_reserve(sizeof(buffer_domain_t), config && config->control))
-    return SET_ERRNO(ERROR_MEMORY,
-                     "Process buffer budget exhausted creating domain");
+    return SET_ERRNO(ERROR_MEMORY, "Process buffer budget exhausted creating domain");
   buffer_domain_t *domain = ALLOC_CALLOC(1, sizeof(*domain));
   if (!domain) {
     atomic_fetch_sub_u64(&process_bytes, sizeof(*domain));
@@ -147,9 +140,7 @@ asciichat_error_t buffer_domain_create(const buffer_domain_config_t *config,
   domain->config = config ? *config : defaults;
   if (!domain->config.limit_bytes)
     domain->config.limit_bytes = BUFFER_DOMAIN_LIMIT;
-  if (mutex_init(&domain->mutex, domain->config.control
-                                     ? "reserved_control_buffer_pool"
-                                     : "shared_media_buffer_pool") != 0) {
+  if (mutex_init(&domain->mutex, domain->config.control ? "reserved_control_buffer_pool" : "shared_media_buffer_pool") != 0) {
     atomic_fetch_sub_u64(&process_bytes, sizeof(*domain));
     SAFE_FREE(domain);
     return SET_ERRNO(ERROR_THREAD, "Cannot initialize buffer domain mutex");
@@ -186,15 +177,13 @@ void buffer_domain_trim(buffer_domain_t *domain) {
   mutex_unlock(&domain->mutex);
 }
 
-asciichat_error_t buffer_acquire(buffer_domain_t *domain, size_t size,
-                                 size_t alignment, void **out) {
+asciichat_error_t buffer_acquire(buffer_domain_t *domain, size_t size, size_t alignment, void **out) {
   if (!out)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Buffer output is NULL");
   *out = NULL;
   if (!alignment)
     alignment = BUFFER_DEFAULT_ALIGNMENT;
-  if (alignment < sizeof(void *) || (alignment & (alignment - 1)) ||
-      alignment > 4096)
+  if (alignment < sizeof(void *) || (alignment & (alignment - 1)) || alignment > 4096)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Buffer alignment must be a power of "
                                           "two between pointer size and 4096");
   if (!domain)
@@ -210,8 +199,7 @@ asciichat_error_t buffer_acquire(buffer_domain_t *domain, size_t size,
   }
   if (capacity < size)
     capacity = size;
-  size_t overhead =
-      sizeof(buffer_header_t) + sizeof(buffer_header_t *) + alignment - 1;
+  size_t overhead = sizeof(buffer_header_t) + sizeof(buffer_header_t *) + alignment - 1;
   if (capacity > SIZE_MAX - overhead)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Buffer capacity overflow");
   size_t charge = capacity + overhead;
@@ -236,14 +224,11 @@ asciichat_error_t buffer_acquire(buffer_domain_t *domain, size_t size,
     }
   }
   if (!node) {
-    if (charge > domain->config.limit_bytes ||
-        domain->stats.reserved_bytes > domain->config.limit_bytes - charge) {
+    if (charge > domain->config.limit_bytes || domain->stats.reserved_bytes > domain->config.limit_bytes - charge) {
       /* A miss may reclaim idle capacity, but a release never scans a pool. */
       trim_locked(domain, true);
     }
-    bool fits =
-        charge <= domain->config.limit_bytes &&
-        domain->stats.reserved_bytes <= domain->config.limit_bytes - charge;
+    bool fits = charge <= domain->config.limit_bytes && domain->stats.reserved_bytes <= domain->config.limit_bytes - charge;
     bool reserved = fits && process_reserve(charge, domain->config.control);
     if (fits && !reserved && domain->stats.cached_bytes) {
       trim_locked(domain, true);
@@ -252,22 +237,19 @@ asciichat_error_t buffer_acquire(buffer_domain_t *domain, size_t size,
     if (!reserved) {
       domain->stats.failures++;
       mutex_unlock(&domain->mutex);
-      return SET_ERRNO(ERROR_MEMORY,
-                       "Buffer budget exhausted requesting %zu bytes", size);
+      return SET_ERRNO(ERROR_MEMORY, "Buffer budget exhausted requesting %zu bytes", size);
     }
     node = ALLOC_MALLOC(charge);
     if (!node) {
       atomic_fetch_sub_u64(&process_bytes, charge);
       domain->stats.failures++;
       mutex_unlock(&domain->mutex);
-      return SET_ERRNO(ERROR_MEMORY, "Cannot allocate %zu buffer bytes",
-                       charge);
+      return SET_ERRNO(ERROR_MEMORY, "Cannot allocate %zu buffer bytes", charge);
     }
     memset(node, 0, sizeof(*node));
     node->allocation = node;
     uintptr_t start = (uintptr_t)(node + 1) + sizeof(buffer_header_t *);
-    node->data =
-        (void *)((start + alignment - 1) & ~(uintptr_t)(alignment - 1));
+    node->data = (void *)((start + alignment - 1) & ~(uintptr_t)(alignment - 1));
     ((buffer_header_t **)node->data)[-1] = node;
     node->domain = domain;
     node->capacity = capacity;
@@ -300,7 +282,9 @@ void *buffer_alloc(buffer_domain_t *domain, size_t size) {
 size_t buffer_capacity(const void *data) {
   return data ? header(data)->capacity : 0;
 }
-size_t buffer_size(const void *data) { return data ? header(data)->length : 0; }
+size_t buffer_size(const void *data) {
+  return data ? header(data)->length : 0;
+}
 
 asciichat_error_t buffer_set_size(void *data, size_t size) {
   if (!data || size > buffer_capacity(data))
@@ -342,8 +326,7 @@ void buffer_unref(const void *data) {
   buffer_header_t *node = header(data);
   buffer_domain_t *domain = node->domain;
   uint64_t references = atomic_load_u64(&node->references);
-  while (references &&
-         !atomic_cas_u64(&node->references, &references, references - 1)) {
+  while (references && !atomic_cas_u64(&node->references, &references, references - 1)) {
   }
   if (!references) {
     SET_ERRNO(ERROR_INVALID_STATE, "Buffer has already been released");
@@ -357,9 +340,7 @@ void buffer_unref(const void *data) {
   domain->stats.live_bytes -= node->charge;
   domain->stats.requested_bytes -= node->length;
   bool done = domain->closing && !domain->stats.outstanding;
-  if (!domain->closing && node->capacity <= BUFFER_MAX_CACHED &&
-      node->charge <= domain->config.cache_bytes &&
-      domain->stats.cached_bytes <= domain->config.cache_bytes - node->charge) {
+  if (!domain->closing && node->capacity <= BUFFER_MAX_CACHED && node->charge <= domain->config.cache_bytes && domain->stats.cached_bytes <= domain->config.cache_bytes - node->charge) {
     node->returned_at = time_get_ns();
     BUFFER_POISON(node->data, node->capacity);
     node->next = domain->bins[node->bin];
@@ -373,19 +354,15 @@ void buffer_unref(const void *data) {
     domain_dispose(domain);
 }
 
-asciichat_error_t buffer_workspace_reserve(buffer_workspace_t *workspace,
-                                           buffer_domain_t *domain,
-                                           size_t capacity) {
+asciichat_error_t buffer_workspace_reserve(buffer_workspace_t *workspace, buffer_domain_t *domain, size_t capacity) {
   if (!workspace)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Workspace is NULL");
   if (workspace->length > buffer_capacity(workspace->data))
-    return SET_ERRNO(ERROR_INVALID_STATE,
-                     "Workspace length exceeds its storage");
+    return SET_ERRNO(ERROR_INVALID_STATE, "Workspace length exceeds its storage");
   if (capacity <= buffer_capacity(workspace->data))
     return ASCIICHAT_OK;
   void *next = NULL;
-  asciichat_error_t result =
-      buffer_acquire(domain, capacity, BUFFER_DEFAULT_ALIGNMENT, &next);
+  asciichat_error_t result = buffer_acquire(domain, capacity, BUFFER_DEFAULT_ALIGNMENT, &next);
   if (result != ASCIICHAT_OK)
     return result;
   if (workspace->data && workspace->length)
@@ -418,17 +395,15 @@ void buffer_domain_log_stats(buffer_domain_t *domain, const char *name) {
   buffer_domain_stats(domain, &stats);
   log_debug("Buffers %s: reserved=%zu live=%zu requested=%zu cached=%zu "
             "outstanding=%zu hits=%llu failures=%llu",
-            name ? name : "default", stats.reserved_bytes, stats.live_bytes,
-            stats.requested_bytes, stats.cached_bytes, stats.outstanding,
-            (unsigned long long)stats.hits, (unsigned long long)stats.failures);
+            name ? name : "default", stats.reserved_bytes, stats.live_bytes, stats.requested_bytes, stats.cached_bytes, stats.outstanding, (unsigned long long)stats.hits,
+            (unsigned long long)stats.failures);
 }
 
 void buffer_system_init(void) {
   for (;;) {
     if (lifecycle_init_once(&default_lifecycle))
       break;
-    if (lifecycle_is_initialized(&default_lifecycle) ||
-        lifecycle_is_dead(&default_lifecycle))
+    if (lifecycle_is_initialized(&default_lifecycle) || lifecycle_is_dead(&default_lifecycle))
       return;
     // Another caller must finish publishing both domains before allocations use
     // them.
@@ -438,8 +413,7 @@ void buffer_system_init(void) {
     lifecycle_init_abort(&default_lifecycle);
     return;
   }
-  buffer_domain_config_t control = {BUFFER_CONTROL_RESERVE, 1024 * 1024,
-                                    5000000000ULL, true};
+  buffer_domain_config_t control = {BUFFER_CONTROL_RESERVE, 1024 * 1024, 5000000000ULL, true};
   if (buffer_domain_create(&control, &control_domain) != ASCIICHAT_OK) {
     buffer_domain_close(&default_domain);
     lifecycle_init_abort(&default_lifecycle);

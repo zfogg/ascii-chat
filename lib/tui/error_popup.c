@@ -56,8 +56,7 @@ static void unlock_state(void) {
 
 static void refresh_locked(void) {
   uint64_t selected_id = g_count ? g_entries[g_selected].error_id : 0;
-  g_count = errno_notifications_snapshot(
-      g_entries, ASCIICHAT_ERRNO_HISTORY_SIZE, &g_dropped);
+  g_count = errno_notifications_snapshot(g_entries, ASCIICHAT_ERRNO_HISTORY_SIZE, &g_dropped);
   uint64_t latest = g_count ? g_entries[g_count - 1].error_id : 0;
   if (latest != g_latest) {
     g_selected = g_count ? g_count - 1 : 0;
@@ -71,7 +70,9 @@ static void refresh_locked(void) {
   }
 }
 
-bool ui_error_popup_visible(void) { return errno_notifications_pending(); }
+bool ui_error_popup_visible(void) {
+  return errno_notifications_pending();
+}
 
 uint64_t ui_error_popup_revision(void) {
   lock_state();
@@ -163,8 +164,7 @@ static backtrace_text_t g_trace;
 
 static void sanitize(char *out, size_t capacity, const char *text) {
   size_t used = 0;
-  for (const unsigned char *p = (const unsigned char *)(text ? text : "");
-       *p && used + 1 < capacity; ++p) {
+  for (const unsigned char *p = (const unsigned char *)(text ? text : ""); *p && used + 1 < capacity; ++p) {
     // Messages may contain paths or remote text. Never interpret terminal
     // controls from them.
     unsigned char c = *p;
@@ -196,8 +196,7 @@ static void wrap_body(const char *text, int width) {
   g_line_count = 1;
   g_lines[0] = 0;
   g_wrapped[0] = '\0';
-  while (*text && used + 256 < sizeof(g_wrapped) &&
-         g_line_count < ARRAY_SIZE(g_lines)) {
+  while (*text && used + 256 < sizeof(g_wrapped) && g_line_count < ARRAY_SIZE(g_lines)) {
     if (text[0] == '\033' && text[1] == '[') {
       const char *end = text + 2;
       while (*end && !(*end >= '@' && *end <= '~'))
@@ -238,23 +237,17 @@ static void wrap_body(const char *text, int width) {
   }
 }
 
-static void build_body(const asciichat_error_context_t *error, int width,
-                       bool colors) {
+static void build_body(const asciichat_error_context_t *error, int width, bool colors) {
   g_trace_start = 0;
-  char message[ASCIICHAT_ERRNO_MESSAGE_MAX],
-      thread[TUI_ERROR_POPUP_THREAD_BUFFER_SIZE],
-      file[TUI_ERROR_POPUP_FILE_BUFFER_SIZE],
-      function[TUI_ERROR_POPUP_FUNCTION_BUFFER_SIZE],
+  char message[ASCIICHAT_ERRNO_MESSAGE_MAX], thread[TUI_ERROR_POPUP_THREAD_BUFFER_SIZE], file[TUI_ERROR_POPUP_FILE_BUFFER_SIZE], function[TUI_ERROR_POPUP_FUNCTION_BUFFER_SIZE],
       line[TUI_ERROR_POPUP_LINE_BUFFER_SIZE];
   sanitize(message, sizeof(message), error->context_message);
   named_metadata_t metadata = {0};
-  bool named = named_metadata_copy((uintptr_t)error->thread_id, &metadata) &&
-               metadata.name[0];
+  bool named = named_metadata_copy((uintptr_t)error->thread_id, &metadata) && metadata.name[0];
   if (named)
     sanitize(thread, sizeof(thread), metadata.name);
   else
-    safe_snprintf(thread, sizeof(thread), "0x%llx",
-                  (unsigned long long)error->thread_id);
+    safe_snprintf(thread, sizeof(thread), "0x%llx", (unsigned long long)error->thread_id);
   frame_buffer_t *body = frame_buffer_create(0, 0);
   if (!body) {
     wrap_body("Error details unavailable (out of memory)", width);
@@ -262,59 +255,40 @@ static void build_body(const asciichat_error_context_t *error, int width,
   }
   const char *grey = colors ? ui_text_color_prefix(LOG_COLOR_GREY) : "";
   const char *reset = colors ? "\033[0m" : "";
-  frame_buffer_printf(
-      body, "Details: %s%s\n\n%sThread: %s",
-      message[0] ? message : "No additional details",
-      error->message_truncated ? " [truncated]" : "", grey,
-      colors ? colored_string(named ? LOG_COLOR_WARN : LOG_COLOR_FATAL, thread)
-             : thread);
+  frame_buffer_printf(body, "Details: %s%s\n\n%sThread: %s", message[0] ? message : "No additional details", error->message_truncated ? " [truncated]" : "", grey,
+                      colors ? colored_string(named ? LOG_COLOR_WARN : LOG_COLOR_FATAL, thread) : thread);
   if (named) {
     char address[TUI_ERROR_POPUP_ADDRESS_BUFFER_SIZE];
-    safe_snprintf(address, sizeof(address), "0x%llx",
-                  (unsigned long long)error->thread_id);
-    frame_buffer_printf(body, " (%s)",
-                        colors ? colored_string(LOG_COLOR_FATAL, address)
-                               : address);
+    safe_snprintf(address, sizeof(address), "0x%llx", (unsigned long long)error->thread_id);
+    frame_buffer_printf(body, " (%s)", colors ? colored_string(LOG_COLOR_FATAL, address) : address);
   }
   frame_buffer_printf(body, "%s\n", reset);
   if (error->has_system_error)
-    frame_buffer_printf(body, "System error: %d (%s)\n", error->system_errno,
-                        SAFE_STRERROR(error->system_errno));
+    frame_buffer_printf(body, "System error: %d (%s)\n", error->system_errno, SAFE_STRERROR(error->system_errno));
   if (error->has_wsa_error)
     frame_buffer_printf(body, "Socket error: %d\n", error->wsa_error);
 #ifdef ASCIICHAT_DIAGNOSTIC_UI
-  sanitize(file, sizeof(file),
-           error->file ? extract_project_relative_path(
-                             error->file, ASCIICHAT_OWNED_SOURCE_DIRS)
-                       : "?");
+  sanitize(file, sizeof(file), error->file ? extract_project_relative_path(error->file, ASCIICHAT_OWNED_SOURCE_DIRS) : "?");
   sanitize(function, sizeof(function), error->function);
   safe_snprintf(line, sizeof(line), "%d", error->line);
-  frame_buffer_printf(
-      body, "%sSource: %s %s:%s%s\n", grey,
-      colors ? colored_string(LOG_COLOR_DEBUG, file) : file,
-      colors ? colored_string(LOG_COLOR_DEV, function) : function,
-      colors ? colored_string(LOG_COLOR_GREY, line) : line, reset);
+  frame_buffer_printf(body, "%sSource: %s %s:%s%s\n", grey, colors ? colored_string(LOG_COLOR_DEBUG, file) : file, colors ? colored_string(LOG_COLOR_DEV, function) : function,
+                      colors ? colored_string(LOG_COLOR_GREY, line) : line, reset);
   if (g_cached_id != error->error_id) {
     memset(&g_trace, 0, sizeof(g_trace));
     backtrace_t trace = error->backtrace;
     trace.symbols = NULL;
     trace.tried_symbolize = false;
     if (trace.count) {
-      LOG_IO("symbolizer",
-             { backtrace_symbolize(&trace, ASCIICHAT_OWNED_SOURCE_DIRS); });
+      LOG_IO("symbolizer", { backtrace_symbolize(&trace, ASCIICHAT_OWNED_SOURCE_DIRS); });
       if (trace.symbols)
-        backtrace_format_styled(&g_trace, "Backtrace", &trace,
-                                ERROR_BACKTRACE_INTERNAL_FRAMES, 0,
-                                backtrace_filter_error_internal);
+        backtrace_format_styled(&g_trace, "Backtrace", &trace, ERROR_BACKTRACE_INTERNAL_FRAMES, 0, backtrace_filter_error_internal);
       backtrace_t_free(&trace);
     }
   }
   wrap_body(frame_buffer_get_content(body), width);
   if (g_trace.plain[0])
     g_trace_start = g_line_count + 1;
-  const char *trace_text = g_trace.plain[0]
-                               ? (colors ? g_trace.colored : g_trace.plain)
-                               : "Backtrace unavailable";
+  const char *trace_text = g_trace.plain[0] ? (colors ? g_trace.colored : g_trace.plain) : "Backtrace unavailable";
   size_t trace_length = strlen(trace_text);
   if (trace_length && trace_text[trace_length - 1] == '\n')
     --trace_length;
@@ -331,11 +305,8 @@ static void build_body(const asciichat_error_context_t *error, int width,
   g_cached_color = colors;
 }
 
-static void format_error_heading(char *buffer, size_t capacity,
-                                 const asciichat_error_context_t *error) {
-  safe_snprintf(buffer, capacity, "%s (%d): %s",
-                asciichat_error_name(error->code), error->code,
-                asciichat_error_string(error->code));
+static void format_error_heading(char *buffer, size_t capacity, const asciichat_error_context_t *error) {
+  safe_snprintf(buffer, capacity, "%s (%d): %s", asciichat_error_name(error->code), error->code, asciichat_error_string(error->code));
 }
 
 void ui_error_popup_render(frame_buffer_t *out, terminal_size_t size) {
@@ -358,20 +329,14 @@ void ui_error_popup_render(frame_buffer_t *out, terminal_size_t size) {
   lock_state();
   g_displayed_latest = displayed_latest;
   unlock_state();
-  bool colors =
-      !GET_OPTION(strip_ansi) &&
-      terminal_should_color_output(frame_buffer_get_screen_output_fd(),
-                                   options_terminal_settings());
+  bool colors = !GET_OPTION(strip_ansi) && terminal_should_color_output(frame_buffer_get_screen_output_fd(), options_terminal_settings());
   int width = MIN(size.cols - 4, 100);
   int body_width = width - 6;
-  if (g_cached_id != error.error_id || g_cached_width != body_width ||
-      g_cached_color != colors)
+  if (g_cached_id != error.error_id || g_cached_width != body_width || g_cached_color != colors)
     build_body(&error, body_width, colors);
-  size_t desired_rows =
-      g_trace_start ? MIN(g_line_count, g_trace_start + 12) : g_line_count;
+  size_t desired_rows = g_trace_start ? MIN(g_line_count, g_trace_start + 12) : g_line_count;
   int body_rows = MIN(size.rows - 8, MIN(22, (int)desired_rows));
-  size_t fixed_rows =
-      g_trace_start && g_trace_start < (size_t)body_rows ? g_trace_start : 0;
+  size_t fixed_rows = g_trace_start && g_trace_start < (size_t)body_rows ? g_trace_start : 0;
   if (g_trace_start && !fixed_rows)
     body_rows = MIN(body_rows, 12);
   int height = body_rows + 6;
@@ -387,15 +352,11 @@ void ui_error_popup_render(frame_buffer_t *out, terminal_size_t size) {
   unlock_state();
   ui_popup_frame(out, top, left, width, height, LOG_COLOR_RESET);
   char title[TUI_ERROR_POPUP_TITLE_BUFFER_SIZE];
-  safe_snprintf(title, sizeof(title), "Error (%zu)   %zu of %zu%s", count,
-                selected + 1, count, dropped ? " [older errors dropped]" : "");
+  safe_snprintf(title, sizeof(title), "Error (%zu)   %zu of %zu%s", count, selected + 1, count, dropped ? " [older errors dropped]" : "");
   char heading[TUI_ERROR_POPUP_HEADING_BUFFER_SIZE];
   ui_text_cell(heading, sizeof(heading), title, width - 4, UI_ALIGN_LEFT);
-  frame_buffer_printf(out, "\033[%d;%dH%s", top + 1, left + 2,
-                      colors ? colored_string(LOG_COLOR_ERROR, heading)
-                             : heading);
-  char code[TUI_ERROR_POPUP_CODE_BUFFER_SIZE],
-      cell[TUI_ERROR_POPUP_CELL_BUFFER_SIZE];
+  frame_buffer_printf(out, "\033[%d;%dH%s", top + 1, left + 2, colors ? colored_string(LOG_COLOR_ERROR, heading) : heading);
+  char code[TUI_ERROR_POPUP_CODE_BUFFER_SIZE], cell[TUI_ERROR_POPUP_CELL_BUFFER_SIZE];
   format_error_heading(code, sizeof(code), &error);
   ui_text_cell(cell, sizeof(cell), code, width - 4, UI_ALIGN_LEFT);
   frame_buffer_printf(out, "\033[%d;%dH%s", top + 2, left + 2, cell);
@@ -405,19 +366,14 @@ void ui_error_popup_render(frame_buffer_t *out, terminal_size_t size) {
       break;
     const char *start = g_wrapped + g_lines[index];
     const char *end = strchr(start, '\n');
-    frame_buffer_printf(out, "\033[%d;%dH%.*s\033[0m", top + 4 + i, left + 2,
-                        (int)(end ? end - start : (ptrdiff_t)strlen(start)),
-                        start);
+    frame_buffer_printf(out, "\033[%d;%dH%.*s\033[0m", top + 4 + i, left + 2, (int)(end ? end - start : (ptrdiff_t)strlen(start)), start);
   }
-  ui_scrollbar_render(out, top + 4 + (int)fixed_rows, left + width - 3,
-                      (int)page_rows, scroll_rows, page_rows, scroll);
+  ui_scrollbar_render(out, top + 4 + (int)fixed_rows, left + width - 3, (int)page_rows, scroll_rows, page_rows, scroll);
   const char *orange = colors ? ui_text_color_prefix(LOG_COLOR_DEV) : "";
   const char *reset = colors ? "\033[0m" : "";
-  frame_buffer_printf(out, "\033[%d;%dH%s?%s Help", top + height - 2, left + 2,
-                      orange, reset);
+  frame_buffer_printf(out, "\033[%d;%dH%s?%s Help", top + height - 2, left + 2, orange, reset);
   ui_button_t button = {.label = "Dismiss all", .shortcut = '\r'};
-  ui_buttons_render(out, top + height - 2, left + 10, width - 20, &button, 1,
-                    0);
+  ui_buttons_render(out, top + height - 2, left + 10, width - 20, &button, 1, 0);
 }
 
 void ui_error_popup_reset(void) {
@@ -436,15 +392,13 @@ void ui_error_popup_preserve(int fd, terminal_size_t size) {
   if (!errno_notifications_pending())
     return;
   asciichat_error_context_t entries[ASCIICHAT_ERRNO_HISTORY_SIZE];
-  size_t count =
-      errno_notifications_snapshot(entries, ARRAY_SIZE(entries), NULL);
+  size_t count = errno_notifications_snapshot(entries, ARRAY_SIZE(entries), NULL);
   if (!count)
     return;
   bool previous = errno_notifications_suppress(true);
   frame_buffer_t *output = frame_buffer_create(0, 0);
   if (output) {
-    bool colors = !GET_OPTION(strip_ansi) &&
-                  terminal_should_color_output(fd, options_terminal_settings());
+    bool colors = !GET_OPTION(strip_ansi) && terminal_should_color_output(fd, options_terminal_settings());
     bool unicode = terminal_should_use_utf8(GET_OPTION(force_utf8));
     int width = MIN(size.cols > 0 ? size.cols - 1 : 79, 100);
     width = MAX(width, 8);
@@ -452,19 +406,14 @@ void ui_error_popup_preserve(int fd, terminal_size_t size) {
     size_t first = count > 4 ? count - 4 : 0;
     frame_buffer_append(output, "\033[0m\033[?25h\r\n", 12);
     if (first)
-      frame_buffer_printf(
-          output, "%zu pending notifications; showing the latest 4.\n", count);
+      frame_buffer_printf(output, "%zu pending notifications; showing the latest 4.\n", count);
     for (size_t i = first; i < count; ++i) {
-      char cell[TUI_ERROR_POPUP_CELL_BUFFER_SIZE],
-          code[TUI_ERROR_POPUP_CODE_BUFFER_SIZE];
+      char cell[TUI_ERROR_POPUP_CELL_BUFFER_SIZE], code[TUI_ERROR_POPUP_CODE_BUFFER_SIZE];
       const char *side = unicode ? "│" : "|";
-      ui_popup_rule(output, width, UI_POPUP_TOP, false, unicode,
-                    LOG_COLOR_RESET);
+      ui_popup_rule(output, width, UI_POPUP_TOP, false, unicode, LOG_COLOR_RESET);
       frame_buffer_append(output, "\n", 1);
       ui_text_cell(cell, sizeof(cell), "ERROR", body_width, UI_ALIGN_LEFT);
-      frame_buffer_printf(output, "%s %s %s\n", side,
-                          colors ? colored_string(LOG_COLOR_ERROR, cell) : cell,
-                          side);
+      frame_buffer_printf(output, "%s %s %s\n", side, colors ? colored_string(LOG_COLOR_ERROR, cell) : cell, side);
       format_error_heading(code, sizeof(code), &entries[i]);
       ui_text_cell(cell, sizeof(cell), code, body_width, UI_ALIGN_LEFT);
       frame_buffer_printf(output, "%s %s %s\n", side, cell, side);
@@ -478,11 +427,9 @@ void ui_error_popup_preserve(int fd, terminal_size_t size) {
         memcpy(line_text, start, length);
         line_text[length] = '\0';
         ui_text_cell(cell, sizeof(cell), line_text, body_width, UI_ALIGN_LEFT);
-        frame_buffer_printf(output, "%s %s%s %s\n", side, cell,
-                            colors ? "\033[0m" : "", side);
+        frame_buffer_printf(output, "%s %s%s %s\n", side, cell, colors ? "\033[0m" : "", side);
       }
-      ui_popup_rule(output, width, UI_POPUP_BOTTOM, false, unicode,
-                    LOG_COLOR_RESET);
+      ui_popup_rule(output, width, UI_POPUP_BOTTOM, false, unicode, LOG_COLOR_RESET);
       frame_buffer_append(output, "\n", 1);
     }
     if (frame_buffer_get_length(output) <= sizeof(g_final_output)) {
@@ -492,14 +439,9 @@ void ui_error_popup_preserve(int fd, terminal_size_t size) {
     } else {
       char message[ASCIICHAT_ERRNO_MESSAGE_MAX];
       sanitize(message, sizeof(message), entries[count - 1].context_message);
-      int length = safe_snprintf(
-          g_final_output, sizeof(g_final_output),
-          "\nERROR\n%s (%d): %s\nDetails: %s\n",
-          asciichat_error_name(entries[count - 1].code),
-          entries[count - 1].code,
-          asciichat_error_string(entries[count - 1].code), message);
-      g_final_length =
-          length > 0 ? MIN((size_t)length, sizeof(g_final_output) - 1) : 0;
+      int length = safe_snprintf(g_final_output, sizeof(g_final_output), "\nERROR\n%s (%d): %s\nDetails: %s\n", asciichat_error_name(entries[count - 1].code), entries[count - 1].code,
+                                 asciichat_error_string(entries[count - 1].code), message);
+      g_final_length = length > 0 ? MIN((size_t)length, sizeof(g_final_output) - 1) : 0;
       g_final_fd = fd;
     }
   }

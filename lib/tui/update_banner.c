@@ -58,8 +58,7 @@
 static update_check_result_t g_update_result;
 static mutex_t g_update_result_mutex;
 static bool g_update_result_set = false;
-static lifecycle_t g_update_result_lifecycle =
-    LIFECYCLE_INIT_MUTEX(&g_update_result_mutex);
+static lifecycle_t g_update_result_lifecycle = LIFECYCLE_INIT_MUTEX(&g_update_result_mutex);
 
 // Background update check thread
 static platform_thread_t g_update_thread;
@@ -93,8 +92,7 @@ void update_banner_set_result(const update_check_result_t *result) {
   }
 
   // Resolve the command before publishing a result to the presentation thread.
-  if (result->update_available &&
-      update_check_detect_install_method() == INSTALL_METHOD_ARCH_AUR)
+  if (result->update_available && update_check_detect_install_method() == INSTALL_METHOD_ARCH_AUR)
     (void)update_check_get_aur_helper();
 
   if (lifecycle_init_once(&g_update_result_lifecycle)) {
@@ -102,9 +100,7 @@ void update_banner_set_result(const update_check_result_t *result) {
     lifecycle_init_commit(&g_update_result_lifecycle);
   }
 
-  ascii_otel_ui_usage(
-      "update", result->check_succeeded ? "check_completed" : "check_failed",
-      0);
+  ascii_otel_ui_usage("update", result->check_succeeded ? "check_completed" : "check_failed", 0);
   mutex_lock(&g_update_result_mutex);
   memcpy(&g_update_result, result, sizeof(g_update_result));
   g_update_result_set = true;
@@ -116,20 +112,15 @@ bool update_banner_has_update(void) {
   return update_banner_copy_result(&result) && result.update_available;
 }
 
-static void update_center_line(frame_buffer_t *out, int row, int left,
-                               int width, const char *text, log_color_t color) {
+static void update_center_line(frame_buffer_t *out, int row, int left, int width, const char *text, log_color_t color) {
   char clipped[TUI_UPDATE_BANNER_CLIPPED_BUFFER_SIZE];
   truncate_with_ellipsis(text, clipped, sizeof(clipped), width);
   int padding = (width - display_width(clipped)) / 2;
-  frame_buffer_printf(out, "\033[%d;%dH%s", row, left + padding,
-                      colored_string(color, clipped));
+  frame_buffer_printf(out, "\033[%d;%dH%s", row, left + padding, colored_string(color, clipped));
 }
 
-static void update_border(frame_buffer_t *out, int row, int left, int width,
-                          const char *first, const char *horizontal,
-                          const char *last, log_color_t color) {
-  frame_buffer_printf(out, "\033[%d;%dH%s", row, left,
-                      colored_string(color, first));
+static void update_border(frame_buffer_t *out, int row, int left, int width, const char *first, const char *horizontal, const char *last, log_color_t color) {
+  frame_buffer_printf(out, "\033[%d;%dH%s", row, left, colored_string(color, first));
   int edges = (first[0] ? 1 : 0) + (last[0] ? 1 : 0);
   const char *stroke = colored_string(color, horizontal);
   for (int col = 0; col < width - edges; ++col)
@@ -142,22 +133,17 @@ static int update_action_count(bool startup, bool checking, bool available) {
 }
 
 static bool update_select_key(int key, int count) {
-  if (key != KEY_LEFT && key != KEY_UP && key != KEY_RIGHT && key != KEY_DOWN &&
-      key != '\t')
+  if (key != KEY_LEFT && key != KEY_UP && key != KEY_RIGHT && key != KEY_DOWN && key != '\t')
     return false;
-  ui_button_t buttons[4] = {
-      {.label = ""}, {.label = ""}, {.label = ""}, {.label = ""}};
-  ui_buttons_t state = {.selected =
-                            (size_t)atomic_load(&g_update_selected_action)};
+  ui_button_t buttons[4] = {{.label = ""}, {.label = ""}, {.label = ""}, {.label = ""}};
+  ui_buttons_t state = {.selected = (size_t)atomic_load(&g_update_selected_action)};
   (void)ui_buttons_key(&state, buttons, (size_t)count, (keyboard_key_t)key);
   atomic_store(&g_update_selected_action, (int)state.selected);
   ui_controller_redraw();
   return true;
 }
 
-static void render_update_dialog(terminal_size_t size,
-                                 const update_check_result_t *result,
-                                 bool startup, bool checking) {
+static void render_update_dialog(terminal_size_t size, const update_check_result_t *result, bool startup, bool checking) {
   bool available = !checking && result->update_available;
   bool unicode = terminal_should_use_utf8(GET_OPTION(force_utf8));
   log_color_t cyan = LOG_COLOR_DEBUG;
@@ -189,10 +175,7 @@ static void render_update_dialog(terminal_size_t size,
   if (width > preferred_width)
     width = preferred_width;
   bool stacked = buttons_width > width - 6;
-  int height = (available  ? 18
-                : checking ? 15
-                           : 13) +
-               (stacked ? count - 1 : 0);
+  int height = (available ? 18 : checking ? 15 : 13) + (stacked ? count - 1 : 0);
   bool failed = atomic_load(&g_update_install_failed);
   if (width < 24 || height > size.rows - 2)
     return;
@@ -201,115 +184,68 @@ static void render_update_dialog(terminal_size_t size,
   frame_buffer_t *out = frame_buffer_create(size.rows, size.cols);
   if (!out)
     return;
-  frame_buffer_printf(out, startup ? "\033[?25l\033[0m\033[2J\033[H"
-                                   : "\033[?25l\033[0m");
+  frame_buffer_printf(out, startup ? "\033[?25l\033[0m\033[2J\033[H" : "\033[?25l\033[0m");
   ui_popup_frame(out, top, left, width, height, cyan);
-  const char *title = checking                  ? "Check for updates"
-                      : available               ? "Update available"
-                      : result->check_succeeded ? "You're up to date"
-                                                : "Update check unavailable";
+  const char *title = checking ? "Check for updates" : available ? "Update available" : result->check_succeeded ? "You're up to date" : "Update check unavailable";
   char heading[TUI_UPDATE_BANNER_HEADING_BUFFER_SIZE];
   snprintf(heading, sizeof(heading), "\033[1m%s", title);
-  update_center_line(out, top + (checking ? 1 : 2), left + 2, width - 4,
-                     heading,
-                     checking                  ? cyan
-                     : available               ? yellow
-                     : result->check_succeeded ? green
-                                               : yellow);
+  update_center_line(out, top + (checking ? 1 : 2), left + 2, width - 4, heading, checking ? cyan : available ? yellow : result->check_succeeded ? green : yellow);
   if (checking) {
     ui_spinner_render(out, top + 3, left + (width - 7) / 2, time_get_ns());
-    update_center_line(out, top + 7, left + 2, width - 4,
-                       "Contacting GitHub Releases...", LOG_COLOR_RESET);
-    update_center_line(out, top + 9, left + 2, width - 4,
-                       "Video chat in your terminal", muted);
+    update_center_line(out, top + 7, left + 2, width - 4, "Contacting GitHub Releases...", LOG_COLOR_RESET);
+    update_center_line(out, top + 9, left + 2, width - 4, "Video chat in your terminal", muted);
   } else if (result->check_succeeded) {
-    char installed[TUI_UPDATE_BANNER_INSTALLED_BUFFER_SIZE],
-        latest[TUI_UPDATE_BANNER_LATEST_BUFFER_SIZE],
-        installed_version[TUI_UPDATE_BANNER_INSTALLED_VERSION_BUFFER_SIZE];
-    snprintf(installed_version, sizeof(installed_version), "%s%s",
-             result->current_version[0] == 'v' ? "" : "v",
-             result->current_version);
-    snprintf(installed, sizeof(installed), "Installed  %s",
-             colored_string(available ? yellow : green, installed_version));
-    snprintf(latest, sizeof(latest), "Latest     %s",
-             colored_string(green, result->latest_version));
-    update_center_line(out, top + 4, left + 2, width - 4, installed,
-                       LOG_COLOR_RESET);
-    update_center_line(out, top + 5, left + 2, width - 4, latest,
-                       LOG_COLOR_RESET);
+    char installed[TUI_UPDATE_BANNER_INSTALLED_BUFFER_SIZE], latest[TUI_UPDATE_BANNER_LATEST_BUFFER_SIZE], installed_version[TUI_UPDATE_BANNER_INSTALLED_VERSION_BUFFER_SIZE];
+    snprintf(installed_version, sizeof(installed_version), "%s%s", result->current_version[0] == 'v' ? "" : "v", result->current_version);
+    snprintf(installed, sizeof(installed), "Installed  %s", colored_string(available ? yellow : green, installed_version));
+    snprintf(latest, sizeof(latest), "Latest     %s", colored_string(green, result->latest_version));
+    update_center_line(out, top + 4, left + 2, width - 4, installed, LOG_COLOR_RESET);
+    update_center_line(out, top + 5, left + 2, width - 4, latest, LOG_COLOR_RESET);
     if (available) {
-      update_center_line(out, top + 6, left + 2, width - 4,
-                         "A new version of ascii-chat is available.", muted);
+      update_center_line(out, top + 6, left + 2, width - 4, "A new version of ascii-chat is available.", muted);
       char command[TUI_UPDATE_BANNER_COMMAND_BUFFER_SIZE];
-      update_check_get_upgrade_suggestion(update_check_detect_install_method(),
-                                          result->latest_version, command,
-                                          sizeof(command));
+      update_check_get_upgrade_suggestion(update_check_detect_install_method(), result->latest_version, command, sizeof(command));
       int command_width = display_width(command) + 6;
       if (command_width > width - 6)
         command_width = width - 6;
       int command_left = left + (width - command_width) / 2;
-      update_border(out, top + 7, command_left, command_width,
-                    unicode ? "┌" : "+", horizontal, unicode ? "┐" : "+", cyan);
-      frame_buffer_printf(out, "\033[%d;%dH%s%*s%s", top + 8, command_left,
-                          colored_string(cyan, vertical), command_width - 2, "",
-                          colored_string(cyan, vertical));
-      update_center_line(out, top + 8, command_left + 2, command_width - 4,
-                         command, cyan);
-      update_border(out, top + 9, command_left, command_width,
-                    unicode ? "└" : "+", horizontal, unicode ? "┘" : "+", cyan);
+      update_border(out, top + 7, command_left, command_width, unicode ? "┌" : "+", horizontal, unicode ? "┐" : "+", cyan);
+      frame_buffer_printf(out, "\033[%d;%dH%s%*s%s", top + 8, command_left, colored_string(cyan, vertical), command_width - 2, "", colored_string(cyan, vertical));
+      update_center_line(out, top + 8, command_left + 2, command_width - 4, command, cyan);
+      update_border(out, top + 9, command_left, command_width, unicode ? "└" : "+", horizontal, unicode ? "┘" : "+", cyan);
       char instructions[TUI_UPDATE_BANNER_INSTRUCTIONS_BUFFER_SIZE];
-      truncate_with_ellipsis("Full instructions on ascii-chat.com",
-                             instructions, sizeof(instructions), width - 4);
-      int instructions_left =
-          left + 2 + (width - 4 - display_width(instructions)) / 2;
-      char domain_link[TUI_UPDATE_BANNER_DOMAIN_LINK_BUFFER_SIZE],
-          styled_instructions
-              [TUI_UPDATE_BANNER_STYLED_INSTRUCTIONS_BUFFER_SIZE];
-      (void)terminal_format_hyperlink(
-          domain_link, sizeof(domain_link), "https://ascii-chat.com",
-          "ascii-chat.com", !GET_OPTION(strip_ansi));
+      truncate_with_ellipsis("Full instructions on ascii-chat.com", instructions, sizeof(instructions), width - 4);
+      int instructions_left = left + 2 + (width - 4 - display_width(instructions)) / 2;
+      char domain_link[TUI_UPDATE_BANNER_DOMAIN_LINK_BUFFER_SIZE], styled_instructions[TUI_UPDATE_BANNER_STYLED_INSTRUCTIONS_BUFFER_SIZE];
+      (void)terminal_format_hyperlink(domain_link, sizeof(domain_link), "https://ascii-chat.com", "ascii-chat.com", !GET_OPTION(strip_ansi));
       char *domain = strstr(instructions, "ascii-chat.com");
       if (domain) {
         *domain = '\0';
-        snprintf(styled_instructions, sizeof(styled_instructions), "%s%s",
-                 instructions, domain_link);
+        snprintf(styled_instructions, sizeof(styled_instructions), "%s%s", instructions, domain_link);
       } else {
-        snprintf(styled_instructions, sizeof(styled_instructions), "%s",
-                 instructions);
+        snprintf(styled_instructions, sizeof(styled_instructions), "%s", instructions);
       }
-      frame_buffer_printf(out, "\033[%d;%dH%s", top + 10, instructions_left,
-                          colored_string(LOG_COLOR_WHITE, styled_instructions));
-      update_center_line(
-          out, top + 11, left + 2, width - 4,
-          "Binaries for every OS with release notes on GitHub:", muted);
-      update_center_line(out, top + 12, left + 2, width - 4,
-                         result->release_url, cyan);
+      frame_buffer_printf(out, "\033[%d;%dH%s", top + 10, instructions_left, colored_string(LOG_COLOR_WHITE, styled_instructions));
+      update_center_line(out, top + 11, left + 2, width - 4, "Binaries for every OS with release notes on GitHub:", muted);
+      update_center_line(out, top + 12, left + 2, width - 4, result->release_url, cyan);
     } else {
-      update_center_line(out, top + 7, left + 2, width - 4, "Checked just now",
-                         muted);
+      update_center_line(out, top + 7, left + 2, width - 4, "Checked just now", muted);
     }
   } else {
-    update_center_line(out, top + 6, left + 2, width - 4,
-                       "No network result is available.", muted);
-    update_center_line(out, top + 7, left + 2, width - 4, "Press R to retry.",
-                       muted);
+    update_center_line(out, top + 6, left + 2, width - 4, "No network result is available.", muted);
+    update_center_line(out, top + 7, left + 2, width - 4, "Press R to retry.", muted);
   }
   int button_row = top + (available ? 16 : checking ? 13 : 11);
   if (failed) {
-    update_center_line(out, button_row - 3, left + 2, width - 4,
-                       "Update command failed. See the logs and retry.",
-                       yellow);
+    update_center_line(out, button_row - 3, left + 2, width - 4, "Update command failed. See the logs and retry.", yellow);
   }
-  update_border(out, button_row - 2, left + 2, width - 4, "", horizontal, "",
-                cyan);
+  update_border(out, button_row - 2, left + 2, width - 4, "", horizontal, "", cyan);
   int selected = atomic_load(&g_update_selected_action) % count;
   ui_button_t buttons[4];
   for (int i = 0; i < count; ++i)
     buttons[i] = (ui_button_t){.label = labels[i]};
-  ui_buttons_render(out, button_row, left + 3, width - 6, buttons,
-                    (size_t)count, (size_t)selected);
-  ui_controller_write(STDOUT_FILENO, frame_buffer_get_content(out),
-                      frame_buffer_get_length(out));
+  ui_buttons_render(out, button_row, left + 3, width - 6, buttons, (size_t)count, (size_t)selected);
+  ui_controller_write(STDOUT_FILENO, frame_buffer_get_content(out), frame_buffer_get_length(out));
   frame_buffer_destroy(out);
 }
 
@@ -338,10 +274,7 @@ bool update_banner_show_prompt(session_display_ctx_t *ctx) {
     return false;
   }
   atomic_store(&g_update_selected_action, 0);
-  if (ui_controller_submit(UI_SCREEN_UPDATE, STDOUT_FILENO,
-                           (terminal_size_t){.cols = 32, .rows = 23},
-                           render_update_prompt, &result,
-                           sizeof(result)) != ASCIICHAT_OK)
+  if (ui_controller_submit(UI_SCREEN_UPDATE, STDOUT_FILENO, (terminal_size_t){.cols = 32, .rows = 23}, render_update_prompt, &result, sizeof(result)) != ASCIICHAT_OK)
     return false;
   bool update = false;
   while (!shutdown_is_requested()) {
@@ -356,9 +289,7 @@ bool update_banner_show_prompt(session_display_ctx_t *ctx) {
       return false;
     if (update_select_key(key, 3))
       continue;
-    if (key == 'o' || key == 'O' ||
-        ((key == '\r' || key == '\n') &&
-         atomic_load(&g_update_selected_action) == 1)) {
+    if (key == 'o' || key == 'O' || ((key == '\r' || key == '\n') && atomic_load(&g_update_selected_action) == 1)) {
       update_banner_open_release();
       continue;
     }
@@ -389,23 +320,17 @@ void update_banner_print_instructions(void) {
   memcpy(&result, &g_update_result, sizeof(result));
   mutex_unlock(&g_update_result_mutex);
 
-  char domain_link[TUI_UPDATE_BANNER_DOMAIN_LINK_BUFFER_SIZE],
-      instructions[TUI_UPDATE_BANNER_INSTRUCTIONS_EXTENDED_BUFFER_SIZE];
-  (void)terminal_format_hyperlink(domain_link, sizeof(domain_link),
-                                  "https://ascii-chat.com", "ascii-chat.com",
-                                  !GET_OPTION(strip_ansi));
-  snprintf(instructions, sizeof(instructions), "Full instructions on %s",
-           domain_link);
+  char domain_link[TUI_UPDATE_BANNER_DOMAIN_LINK_BUFFER_SIZE], instructions[TUI_UPDATE_BANNER_INSTRUCTIONS_EXTENDED_BUFFER_SIZE];
+  (void)terminal_format_hyperlink(domain_link, sizeof(domain_link), "https://ascii-chat.com", "ascii-chat.com", !GET_OPTION(strip_ansi));
+  snprintf(instructions, sizeof(instructions), "Full instructions on %s", domain_link);
   char output[TUI_UPDATE_BANNER_OUTPUT_BUFFER_SIZE];
-  int len = snprintf(
-      output, sizeof(output),
-      "\033[0m\033[2J\033[H\033[?25h"
-      "\nUpdated ascii-chat: %s -> %s\n\nRun ascii-chat again to start the new "
-      "version.\n\n"
-      "Binaries for every OS with release notes on GitHub:\n%s\n\n"
-      "%s\n\n",
-      result.current_version, result.latest_version, result.release_url,
-      colored_string(LOG_COLOR_WHITE, instructions));
+  int len = snprintf(output, sizeof(output),
+                     "\033[0m\033[2J\033[H\033[?25h"
+                     "\nUpdated ascii-chat: %s -> %s\n\nRun ascii-chat again to start the new "
+                     "version.\n\n"
+                     "Binaries for every OS with release notes on GitHub:\n%s\n\n"
+                     "%s\n\n",
+                     result.current_version, result.latest_version, result.release_url, colored_string(LOG_COLOR_WHITE, instructions));
   if (len > 0 && len < (int)sizeof(output))
     ui_controller_finish(STDOUT_FILENO, output, (size_t)len);
 }
@@ -427,8 +352,7 @@ bool update_banner_install_update(void) {
     exit_code = platform_execute_subprocess("cmd", argv, NULL, 0, NULL, NULL);
 #else
     const char *argv[] = {"/bin/sh", "-c", test_command, NULL};
-    exit_code =
-        platform_execute_subprocess("/bin/sh", argv, NULL, 0, NULL, NULL);
+    exit_code = platform_execute_subprocess("/bin/sh", argv, NULL, 0, NULL, NULL);
 #endif
   } else
 #endif
@@ -441,8 +365,7 @@ bool update_banner_install_update(void) {
                           "$ErrorActionPreference = 'Stop'; scoop update "
                           "ascii-chat; if (!$?) { exit 1 }",
                           NULL};
-    exit_code =
-        platform_execute_subprocess("powershell", argv, NULL, 0, NULL, NULL);
+    exit_code = platform_execute_subprocess("powershell", argv, NULL, 0, NULL, NULL);
   } else if (method == INSTALL_METHOD_ARCH_AUR) {
     const char *helper = update_check_get_aur_helper();
     if (!helper) {
@@ -463,15 +386,9 @@ bool update_banner_install_update(void) {
                           "$ErrorActionPreference = 'Stop'; irm "
                           "https://ascii-chat.com/install.ps1 | iex",
                           NULL};
-    exit_code =
-        platform_execute_subprocess("powershell", argv, NULL, 0, NULL, NULL);
+    exit_code = platform_execute_subprocess("powershell", argv, NULL, 0, NULL, NULL);
 #else
-    const char *argv[] = {"bash",
-                          "-o",
-                          "pipefail",
-                          "-c",
-                          "curl -fsSL https://ascii-chat.com/install.sh | bash",
-                          NULL};
+    const char *argv[] = {"bash", "-o", "pipefail", "-c", "curl -fsSL https://ascii-chat.com/install.sh | bash", NULL};
     exit_code = platform_execute_subprocess("bash", argv, NULL, 0, NULL, NULL);
 #endif
   }
@@ -499,8 +416,7 @@ typedef struct {
    */
 } update_child_result_t;
 
-static void update_child_exited(uv_process_t *process, int64_t status,
-                                int signal) {
+static void update_child_exited(uv_process_t *process, int64_t status, int signal) {
   update_child_result_t *result = process->data;
   result->status = status;
   result->signal = signal;
@@ -510,8 +426,7 @@ static void update_child_exited(uv_process_t *process, int64_t status,
 
 // A separate process can be terminated on shutdown even while DNS or TLS is
 // blocked.
-static asciichat_error_t update_check_background(update_check_result_t *result,
-                                                 bool *used_cache) {
+static asciichat_error_t update_check_background(update_check_result_t *result, bool *used_cache) {
   if (used_cache)
     *used_cache = false;
   if (shutdown_is_requested() || atomic_load(&g_update_cancel_requested))
@@ -523,13 +438,11 @@ static asciichat_error_t update_check_background(update_check_result_t *result,
   }
   char executable[PLATFORM_MAX_PATH_LENGTH];
   if (!platform_get_executable_path(executable, sizeof(executable)))
-    return SET_ERRNO(ERROR_PROCESS_FAILED,
-                     "Cannot locate executable for background update check");
+    return SET_ERRNO(ERROR_PROCESS_FAILED, "Cannot locate executable for background update check");
   uv_loop_t loop;
   int rc = uv_loop_init(&loop);
   if (rc != 0)
-    return SET_ERRNO(ERROR_PROCESS_FAILED,
-                     "Cannot initialize update process: %s", uv_strerror(rc));
+    return SET_ERRNO(ERROR_PROCESS_FAILED, "Cannot initialize update process: %s", uv_strerror(rc));
   static char check_update_arg[] = "--check-update";
   char *args[] = {executable, check_update_arg, NULL};
   uv_stdio_container_t streams[3] = {0};
@@ -537,37 +450,26 @@ static asciichat_error_t update_check_background(update_check_result_t *result,
     streams[i].flags = UV_IGNORE;
   update_child_result_t child_result = {0};
   uv_process_t child = {.data = &child_result};
-  uv_process_options_t options = {.file = executable,
-                                  .args = args,
-                                  .exit_cb = update_child_exited,
-                                  .stdio_count = 3,
-                                  .stdio = streams,
-                                  .flags = UV_PROCESS_WINDOWS_HIDE};
+  uv_process_options_t options = {.file = executable, .args = args, .exit_cb = update_child_exited, .stdio_count = 3, .stdio = streams, .flags = UV_PROCESS_WINDOWS_HIDE};
   rc = uv_spawn(&loop, &child, &options);
   if (rc != 0) {
     uv_loop_close(&loop);
-    return SET_ERRNO(ERROR_PROCESS_FAILED,
-                     "Cannot start background update check: %s",
-                     uv_strerror(rc));
+    return SET_ERRNO(ERROR_PROCESS_FAILED, "Cannot start background update check: %s", uv_strerror(rc));
   }
   bool killed = false, timed_out = false;
   uint64_t deadline = time_get_ns() + 15 * NS_PER_SEC_INT;
   while (!child_result.exited) {
     uv_run(&loop, UV_RUN_NOWAIT);
-    bool cancelled =
-        shutdown_is_requested() || atomic_load(&g_update_cancel_requested);
+    bool cancelled = shutdown_is_requested() || atomic_load(&g_update_cancel_requested);
     bool expired = time_get_ns() >= deadline;
     if (!child_result.exited && (cancelled || expired) && !killed) {
       int kill_result = uv_process_kill(&child, SIGKILL);
       if (kill_result != 0 && kill_result != UV_ESRCH) {
-        log_warn("Cannot stop background update check: %s",
-                 uv_strerror(kill_result));
+        log_warn("Cannot stop background update check: %s", uv_strerror(kill_result));
         uv_close((uv_handle_t *)&child, NULL);
         uv_run(&loop, UV_RUN_DEFAULT);
         uv_loop_close(&loop);
-        return cancelled ? ERROR_SIGNAL_INTERRUPT
-                         : SET_ERRNO(ERROR_PROCESS_FAILED,
-                                     "Cannot stop update check");
+        return cancelled ? ERROR_SIGNAL_INTERRUPT : SET_ERRNO(ERROR_PROCESS_FAILED, "Cannot stop update check");
       }
       killed = true;
       timed_out = expired && !cancelled;
@@ -581,8 +483,7 @@ static asciichat_error_t update_check_background(update_check_result_t *result,
     return SET_ERRNO(ERROR_NETWORK, "Background update check timed out");
   if (killed)
     return ERROR_SIGNAL_INTERRUPT;
-  if (child_result.status != 0 || child_result.signal != 0 ||
-      !update_check_try_fresh_cache(result))
+  if (child_result.status != 0 || child_result.signal != 0 || !update_check_try_fresh_cache(result))
     return SET_ERRNO(ERROR_NETWORK, "Background update check failed");
   return ASCIICHAT_OK;
 }
@@ -592,18 +493,14 @@ static void *update_check_thread_func(void *arg) {
   uint64_t visible_until = time_get_ns() + 2 * NS_PER_SEC_INT;
   update_check_result_t result;
   bool used_cache = false;
-  bool background = !force && !splash_should_display(true) &&
-                    (GET_OPTION(detected_mode) == MODE_MIRROR ||
-                     GET_OPTION(detected_mode) == MODE_CLIENT ||
-                     GET_OPTION(detected_mode) == MODE_DISCOVERY);
+  bool background = !force && !splash_should_display(true) && (GET_OPTION(detected_mode) == MODE_MIRROR || GET_OPTION(detected_mode) == MODE_CLIENT || GET_OPTION(detected_mode) == MODE_DISCOVERY);
   asciichat_error_t err;
   if (background) {
     asciichat_errno_scope_t scope = errno_scope_begin();
     bool previous_notifications = errno_notifications_suppress(true);
     err = update_check_background(&result, &used_cache);
     if (err != ASCIICHAT_OK && err != ERROR_SIGNAL_INTERRUPT)
-      log_debug("Automatic update check failed: %s",
-                asciichat_error_string(err));
+      log_debug("Automatic update check failed: %s", asciichat_error_string(err));
     errno_notifications_suppress(previous_notifications);
     errno_scope_end(scope, ASCIICHAT_ERRNO_HANDLED);
   } else {
@@ -624,14 +521,12 @@ static void *update_check_thread_func(void *arg) {
   if (err == ASCIICHAT_OK) {
     if (result.update_available) {
       char notification[TUI_UPDATE_BANNER_NOTIFICATION_BUFFER_SIZE];
-      update_check_format_notification(&result, notification,
-                                       sizeof(notification));
+      update_check_format_notification(&result, notification, sizeof(notification));
       log_info("%s", notification);
       splash_set_update_notification(notification);
     } else {
       if (used_cache)
-        log_info("Using cached update check result: %s",
-                 result.current_version);
+        log_info("Using cached update check result: %s", result.current_version);
       else
         log_info("Already on latest version: %s", result.current_version);
     }
@@ -649,13 +544,8 @@ static void *update_check_thread_func(void *arg) {
   mutex_unlock(&g_update_result_mutex);
   // With no splash, the check runs in the background instead of holding up
   // the first frame. Notify interactively once its result is available.
-  if (!force && err == ASCIICHAT_OK && result.update_available &&
-      !splash_should_display(true) &&
-      (GET_OPTION(detected_mode) == MODE_MIRROR ||
-       GET_OPTION(detected_mode) == MODE_CLIENT) &&
-      !atomic_load(&g_update_cancel_requested) && !shutdown_is_requested() &&
-      terminal_can_prompt_user(!GET_OPTION(snapshot_mode)) &&
-      !update_check_is_dismissed(&result)) {
+  if (!force && err == ASCIICHAT_OK && result.update_available && !splash_should_display(true) && (GET_OPTION(detected_mode) == MODE_MIRROR || GET_OPTION(detected_mode) == MODE_CLIENT) &&
+      !atomic_load(&g_update_cancel_requested) && !shutdown_is_requested() && terminal_can_prompt_user(!GET_OPTION(snapshot_mode)) && !update_check_is_dismissed(&result)) {
     bool expected = false;
     if (atomic_compare_exchange_strong(&g_update_overlay, &expected, true)) {
       atomic_store(&g_update_selected_action, 0);
@@ -682,9 +572,7 @@ static void update_banner_start_check_impl(bool force) {
   memset(&g_update_result, 0, sizeof(g_update_result));
   g_update_result_set = false;
   mutex_unlock(&g_update_result_mutex);
-  if (platform_thread_create(&g_update_thread, "update_check",
-                             update_check_thread_func,
-                             force ? (void *)1 : NULL) == 0) {
+  if (platform_thread_create(&g_update_thread, "update_check", update_check_thread_func, force ? (void *)1 : NULL) == 0) {
     g_update_thread_started = true;
   } else {
     ascii_otel_ui_usage("update", "check_failed", 0);
@@ -696,7 +584,9 @@ static void update_banner_start_check_impl(bool force) {
   ui_controller_redraw();
 }
 
-void update_banner_start_check(void) { update_banner_start_check_impl(false); }
+void update_banner_start_check(void) {
+  update_banner_start_check_impl(false);
+}
 
 void update_banner_toggle_overlay(void) {
   if (g_update_overlay) {
@@ -725,10 +615,7 @@ void update_banner_toggle_overlay(void) {
 static void update_banner_present_overlay(void) {
   const bool snapshot = true;
   asciichat_errno_scope_t scope = errno_scope_begin();
-  if (ui_controller_submit(UI_SCREEN_UPDATE, STDOUT_FILENO,
-                           (terminal_size_t){.cols = 32, .rows = 24},
-                           render_update_overlay, &snapshot,
-                           sizeof(snapshot)) != ASCIICHAT_OK) {
+  if (ui_controller_submit(UI_SCREEN_UPDATE, STDOUT_FILENO, (terminal_size_t){.cols = 32, .rows = 24}, render_update_overlay, &snapshot, sizeof(snapshot)) != ASCIICHAT_OK) {
     g_update_overlay = false;
     LOG_ERRNO_IF_SET("Cannot show update checker");
   }
@@ -744,7 +631,9 @@ bool update_banner_is_checking(void) {
   return checking;
 }
 
-bool update_banner_is_overlay_open(void) { return g_update_overlay; }
+bool update_banner_is_overlay_open(void) {
+  return g_update_overlay;
+}
 
 static void update_banner_open_release(void) {
   update_check_result_t result;
@@ -753,13 +642,9 @@ static void update_banner_open_release(void) {
   mutex_unlock(&g_update_result_mutex);
   // The URL can originate in the disk cache. Keep it a single HTTPS argument,
   // including when Windows passes it through cmd's start builtin.
-  if (!result.check_succeeded ||
-      strncmp(result.release_url, "https://", 8) != 0 ||
-      !result.release_url[8] ||
-      strpbrk(result.release_url, "\"'&|^<>%!`()\\") != NULL)
+  if (!result.check_succeeded || strncmp(result.release_url, "https://", 8) != 0 || !result.release_url[8] || strpbrk(result.release_url, "\"'&|^<>%!`()\\") != NULL)
     return;
-  for (const unsigned char *ch = (const unsigned char *)result.release_url; *ch;
-       ++ch) {
+  for (const unsigned char *ch = (const unsigned char *)result.release_url; *ch; ++ch) {
     if (*ch <= ' ' || *ch == 127)
       return;
   }
@@ -785,8 +670,7 @@ bool update_banner_handle_key(int key) {
     return false;
   bool checking = update_banner_is_checking();
   update_check_result_t result = {0};
-  bool available = !checking && update_banner_copy_result(&result) &&
-                   result.update_available;
+  bool available = !checking && update_banner_copy_result(&result) && result.update_available;
   int count = update_action_count(false, checking, available);
   if (update_select_key(key, count))
     return true;

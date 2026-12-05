@@ -21,8 +21,7 @@
 // ============================================================================
 static bool validate_audio_fft_size(const void *data) {
   const options_t *options = data;
-  if (options->audio_fft_size == 512 || options->audio_fft_size == 1024 ||
-      options->audio_fft_size == 2048)
+  if (options->audio_fft_size == 512 || options->audio_fft_size == 1024 || options->audio_fft_size == 2048)
     return true;
   SET_ERRNO(ERROR_USAGE, "--audio-fft-size must be 512, 1024, or 2048");
   return false;
@@ -296,9 +295,7 @@ const registry_entry_t g_audio_entries[] = {
      false,
      false,
      OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
-     {.numeric_range = {-1, INT_MAX, 1},
-      .examples = g_mic_examples,
-      .input_type = OPTION_INPUT_NUMERIC},
+     {.numeric_range = {-1, INT_MAX, 1}, .examples = g_mic_examples, .input_type = OPTION_INPUT_NUMERIC},
      NULL},
     {"speakers-index",
      '\0',
@@ -316,9 +313,7 @@ const registry_entry_t g_audio_entries[] = {
      false,
      false,
      OPTION_MODE_CLIENT | OPTION_MODE_DISCOVERY,
-     {.numeric_range = {-1, 10, 1},
-      .examples = g_speakers_examples,
-      .input_type = OPTION_INPUT_NUMERIC},
+     {.numeric_range = {-1, 10, 1}, .examples = g_speakers_examples, .input_type = OPTION_INPUT_NUMERIC},
      NULL},
     {"microphone-volume",
      '\0',
@@ -410,10 +405,7 @@ const registry_entry_t g_audio_entries[] = {
      false,
      false,
      OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
-     {.enum_values = g_audio_source_values,
-      .enum_descriptions = g_audio_source_descs,
-      .enum_integer_values = g_audio_source_integers,
-      .input_type = OPTION_INPUT_ENUM},
+     {.enum_values = g_audio_source_values, .enum_descriptions = g_audio_source_descs, .enum_integer_values = g_audio_source_integers, .input_type = OPTION_INPUT_ENUM},
      NULL},
     {"audio-capture-source",
      '\0',
@@ -432,10 +424,7 @@ const registry_entry_t g_audio_entries[] = {
      false,
      false,
      OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
-     {.enum_values = g_audio_capture_source_values,
-      .enum_descriptions = g_audio_capture_source_descs,
-      .enum_integer_values = g_audio_capture_source_integers,
-      .input_type = OPTION_INPUT_ENUM},
+     {.enum_values = g_audio_capture_source_values, .enum_descriptions = g_audio_capture_source_descs, .enum_integer_values = g_audio_capture_source_integers, .input_type = OPTION_INPUT_ENUM},
      NULL},
 #ifdef DEBUG
     {"audio-analysis",

@@ -46,8 +46,7 @@ frame_buffer_t *frame_buffer_create(int rows, int cols) {
   }
 
   // Initial capacity: rows * cols * 16 to account for ANSI codes
-  size_t initial_capacity =
-      (rows > 0 && cols > 0) ? (size_t)rows * cols * 16 : 4096;
+  size_t initial_capacity = (rows > 0 && cols > 0) ? (size_t)rows * cols * 16 : 4096;
 
   buf->data = SAFE_MALLOC(initial_capacity, char *);
   if (!buf->data) {
@@ -233,8 +232,7 @@ const char *frame_buffer_get_content(const frame_buffer_t *buf) {
   return buf->data;
 }
 
-static void render_rule(frame_buffer_t *buf, int width, const char *color,
-                        bool use_utf8) {
+static void render_rule(frame_buffer_t *buf, int width, const char *color, bool use_utf8) {
   if (!buf || width <= 0)
     return;
   if (color)
@@ -246,21 +244,15 @@ static void render_rule(frame_buffer_t *buf, int width, const char *color,
   frame_buffer_printf(buf, "\n");
 }
 
-void frame_buffer_render_border(frame_buffer_t *buf, int cols,
-                                const char *color) {
-  render_rule(buf, cols - 1, color,
-              terminal_should_use_utf8(GET_OPTION(force_utf8)));
+void frame_buffer_render_border(frame_buffer_t *buf, int cols, const char *color) {
+  render_rule(buf, cols - 1, color, terminal_should_use_utf8(GET_OPTION(force_utf8)));
 }
 
-void frame_buffer_render_divider(frame_buffer_t *buf, int width, bool use_utf8,
-                                 bool use_colors) {
-  render_rule(buf, width,
-              use_colors ? ui_text_color_prefix(LOG_COLOR_DEBUG) : NULL,
-              use_utf8);
+void frame_buffer_render_divider(frame_buffer_t *buf, int width, bool use_utf8, bool use_colors) {
+  render_rule(buf, width, use_colors ? ui_text_color_prefix(LOG_COLOR_DEBUG) : NULL, use_utf8);
 }
 
-int frame_buffer_render_centered(frame_buffer_t *buf, const char *text,
-                                 int cols) {
+int frame_buffer_render_centered(frame_buffer_t *buf, const char *text, int cols) {
   if (!buf || !text || cols <= 0) {
     return 0;
   }

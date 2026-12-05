@@ -31,8 +31,7 @@
 #include <stdio.h>
 #include <string.h>
 
-void ui_status_render_header(frame_buffer_t *buf, terminal_size_t term_size,
-                             void *user_data) {
+void ui_status_render_header(frame_buffer_t *buf, terminal_size_t term_size, void *user_data) {
   const ui_status_t *status = (const ui_status_t *)user_data;
   if (!status) {
     return;
@@ -47,10 +46,7 @@ void ui_status_render_header(frame_buffer_t *buf, terminal_size_t term_size,
 
   // Line 1: Top border
   bool unicode = terminal_should_use_utf8(GET_OPTION(force_utf8));
-  bool colors =
-      !GET_OPTION(strip_ansi) &&
-      terminal_should_color_output(frame_buffer_get_screen_output_fd(),
-                                   options_terminal_settings());
+  bool colors = !GET_OPTION(strip_ansi) && terminal_should_color_output(frame_buffer_get_screen_output_fd(), options_terminal_settings());
   frame_buffer_render_divider(buf, term_size.cols - 1, unicode, colors);
 
   // The bundled browser font does not contain the emoji used in native status
@@ -63,37 +59,23 @@ void ui_status_render_header(frame_buffer_t *buf, terminal_size_t term_size,
 
   // Line 2: Title + Stats (centered)
   char status_line[TUI_SESSION_STATUS_STATUS_LINE_BUFFER_SIZE];
-  char status_line_truncated
-      [TUI_SESSION_STATUS_STATUS_LINE_TRUNCATED_BUFFER_SIZE];
+  char status_line_truncated[TUI_SESSION_STATUS_STATUS_LINE_TRUNCATED_BUFFER_SIZE];
   char status_line_colored[TUI_SESSION_STATUS_STATUS_LINE_COLORED_BUFFER_SIZE];
   char uptime_str[TUI_SESSION_STATUS_UPTIME_BUFFER_SIZE];
-  format_uptime_hms(uptime_hours, uptime_mins, uptime_secs_rem, uptime_str,
-                    sizeof(uptime_str));
-  bool generic_log_header =
-      status->detail && strstr(status->detail, "keyboard controls") != NULL;
+  format_uptime_hms(uptime_hours, uptime_mins, uptime_secs_rem, uptime_str, sizeof(uptime_str));
+  bool generic_log_header = status->detail && strstr(status->detail, "keyboard controls") != NULL;
   if (generic_log_header)
-    snprintf(status_line, sizeof(status_line),
-             status_icons ? "ascii-chat | ⏱️ %s" : "ascii-chat | uptime %s",
-             uptime_str);
+    snprintf(status_line, sizeof(status_line), status_icons ? "ascii-chat | ⏱️ %s" : "ascii-chat | uptime %s", uptime_str);
   else if (status->detail)
-    snprintf(status_line, sizeof(status_line),
-             status_icons ? "ascii-chat %s | ⏱️ %s"
-                          : "ascii-chat %s | uptime %s",
-             status->mode_name, uptime_str);
+    snprintf(status_line, sizeof(status_line), status_icons ? "ascii-chat %s | ⏱️ %s" : "ascii-chat %s | uptime %s", status->mode_name, uptime_str);
   else
-    snprintf(status_line, sizeof(status_line),
-             status_icons ? "ascii-chat %s | 👥 %zu | ⏱️ %s"
-                          : "ascii-chat %s | clients %zu | uptime %s",
-             status->mode_name, status->connected_count, uptime_str);
+    snprintf(status_line, sizeof(status_line), status_icons ? "ascii-chat %s | 👥 %zu | ⏱️ %s" : "ascii-chat %s | clients %zu | uptime %s", status->mode_name, status->connected_count, uptime_str);
 
   // Truncate if needed (ANSI-aware)
-  truncate_with_ellipsis(status_line, status_line_truncated,
-                         sizeof(status_line_truncated), term_size.cols - 2);
-  snprintf(status_line_colored, sizeof(status_line_colored), "\033[1m%s\033[0m",
-           colored_string(LOG_COLOR_DEBUG, status_line_truncated));
+  truncate_with_ellipsis(status_line, status_line_truncated, sizeof(status_line_truncated), term_size.cols - 2);
+  snprintf(status_line_colored, sizeof(status_line_colored), "\033[1m%s\033[0m", colored_string(LOG_COLOR_DEBUG, status_line_truncated));
 
-  int padding =
-      display_center_horizontal(status_line_truncated, term_size.cols);
+  int padding = display_center_horizontal(status_line_truncated, term_size.cols);
   for (int i = 0; i < padding; i++) {
     frame_buffer_printf(buf, " ");
   }
@@ -104,8 +86,7 @@ void ui_status_render_header(frame_buffer_t *buf, terminal_size_t term_size,
   char addr_line_truncated[TUI_SESSION_STATUS_ADDR_LINE_TRUNCATED_BUFFER_SIZE];
   int pos = 0;
   if (status->session_string[0] != '\0') {
-    pos += snprintf(addr_line + pos, sizeof(addr_line) - pos,
-                    unicode ? "🔗 %s" : "Session %s", status->session_string);
+    pos += snprintf(addr_line + pos, sizeof(addr_line) - pos, unicode ? "🔗 %s" : "Session %s", status->session_string);
   }
   if (status->ipv4_bound && pos < (int)sizeof(addr_line) - 30) {
     if (pos > 0) {
@@ -113,14 +94,11 @@ void ui_status_render_header(frame_buffer_t *buf, terminal_size_t term_size,
     }
     // Extract IP and get type
     char ipv4_only[TUI_SESSION_STATUS_IPV4_ONLY_BUFFER_SIZE];
-    if (extract_ip_from_address(status->ipv4_address, ipv4_only,
-                                sizeof(ipv4_only)) == 0) {
+    if (extract_ip_from_address(status->ipv4_address, ipv4_only, sizeof(ipv4_only)) == 0) {
       const char *type = get_ip_type_string(ipv4_only);
-      pos += snprintf(addr_line + pos, sizeof(addr_line) - pos, "%s (%s)",
-                      status->ipv4_address, type);
+      pos += snprintf(addr_line + pos, sizeof(addr_line) - pos, "%s (%s)", status->ipv4_address, type);
     } else {
-      pos += snprintf(addr_line + pos, sizeof(addr_line) - pos, "%s",
-                      status->ipv4_address);
+      pos += snprintf(addr_line + pos, sizeof(addr_line) - pos, "%s", status->ipv4_address);
     }
   }
   if (status->ipv6_bound && pos < (int)sizeof(addr_line) - 30) {
@@ -129,14 +107,11 @@ void ui_status_render_header(frame_buffer_t *buf, terminal_size_t term_size,
     }
     // Extract IP and get type
     char ipv6_only[TUI_SESSION_STATUS_IPV6_ONLY_BUFFER_SIZE];
-    if (extract_ip_from_address(status->ipv6_address, ipv6_only,
-                                sizeof(ipv6_only)) == 0) {
+    if (extract_ip_from_address(status->ipv6_address, ipv6_only, sizeof(ipv6_only)) == 0) {
       const char *type = get_ip_type_string(ipv6_only);
-      snprintf(addr_line + pos, sizeof(addr_line) - pos, "%s (%s)",
-               status->ipv6_address, type);
+      snprintf(addr_line + pos, sizeof(addr_line) - pos, "%s (%s)", status->ipv6_address, type);
     } else {
-      snprintf(addr_line + pos, sizeof(addr_line) - pos, "%s",
-               status->ipv6_address);
+      snprintf(addr_line + pos, sizeof(addr_line) - pos, "%s", status->ipv6_address);
     }
   }
 
@@ -144,11 +119,9 @@ void ui_status_render_header(frame_buffer_t *buf, terminal_size_t term_size,
     SAFE_STRNCPY(addr_line, status->detail, sizeof(addr_line));
 
   // Truncate if needed (ANSI-aware)
-  truncate_with_ellipsis(addr_line, addr_line_truncated,
-                         sizeof(addr_line_truncated), term_size.cols - 2);
+  truncate_with_ellipsis(addr_line, addr_line_truncated, sizeof(addr_line_truncated), term_size.cols - 2);
 
-  int addr_padding =
-      display_center_horizontal(addr_line_truncated, term_size.cols);
+  int addr_padding = display_center_horizontal(addr_line_truncated, term_size.cols);
   for (int i = 0; i < addr_padding; i++) {
     frame_buffer_printf(buf, " ");
   }
@@ -169,8 +142,7 @@ typedef struct {
    */
 } log_row_ref_t;
 
-static const char *startup_log_summary(const char *message, char *buffer,
-                                       size_t buffer_size) {
+static const char *startup_log_summary(const char *message, char *buffer, size_t buffer_size) {
   if (!message || !buffer || !buffer_size)
     return message;
 
@@ -190,8 +162,7 @@ static const char *startup_log_summary(const char *message, char *buffer,
   return buffer;
 }
 
-static int log_message_rows(const char *message, int width,
-                            bool compact_startup) {
+static int log_message_rows(const char *message, int width, bool compact_startup) {
   char formatted[SESSION_LOG_LINE_MAX + 32];
   if (compact_startup)
     message = startup_log_summary(message, formatted, sizeof(formatted));
@@ -199,8 +170,7 @@ static int log_message_rows(const char *message, int width,
   return rows > 0 ? rows : 1;
 }
 
-static size_t utf8_byte_offset_for_char(const char *text,
-                                        size_t character_offset) {
+static size_t utf8_byte_offset_for_char(const char *text, size_t character_offset) {
   const char *cursor = text;
   while (*cursor && character_offset) {
     uint32_t codepoint;
@@ -211,8 +181,7 @@ static size_t utf8_byte_offset_for_char(const char *text,
   return (size_t)(cursor - text);
 }
 
-static void append_log_row(frame_buffer_t *body, const char *message, int row,
-                           int width, bool compact_startup) {
+static void append_log_row(frame_buffer_t *body, const char *message, int row, int width, bool compact_startup) {
   char formatted[SESSION_LOG_LINE_MAX + 32];
   if (compact_startup) {
     message = startup_log_summary(message, formatted, sizeof(formatted));
@@ -241,23 +210,18 @@ static void append_log_row(frame_buffer_t *body, const char *message, int row,
     char line[SESSION_LOG_LINE_MAX];
     memcpy(line, start, length);
     line[length] = '\0';
-    bool startup_marker =
-        compact_startup && row == 0 && strncmp(line, "[ * ] ", 6) == 0;
+    bool startup_marker = compact_startup && row == 0 && strncmp(line, "[ * ] ", 6) == 0;
     const char *content = startup_marker ? line + 6 : line;
     size_t match_start = 0;
     size_t match_length = 0;
     const char *rendered = content;
     if (log_search_get_match_info(content, &match_start, &match_length)) {
       size_t start_byte = utf8_byte_offset_for_char(content, match_start);
-      size_t end_byte =
-          utf8_byte_offset_for_char(content, match_start + match_length);
+      size_t end_byte = utf8_byte_offset_for_char(content, match_start + match_length);
       rendered = grep_highlight(content, start_byte, end_byte - start_byte);
     }
     if (startup_marker)
-      frame_buffer_printf(body, "%s%s%s ",
-                          colored_string(LOG_COLOR_WHITE, "[ "),
-                          colored_string(LOG_COLOR_WARN, "*"),
-                          colored_string(LOG_COLOR_WHITE, " ]"));
+      frame_buffer_printf(body, "%s%s%s ", colored_string(LOG_COLOR_WHITE, "[ "), colored_string(LOG_COLOR_WARN, "*"), colored_string(LOG_COLOR_WHITE, " ]"));
     frame_buffer_printf(body, "%s\033[0m\n", rendered);
     return;
   }
@@ -265,10 +229,8 @@ static void append_log_row(frame_buffer_t *body, const char *message, int row,
   const char *rendered = message;
   if (log_search_get_match_info(plain, &match_start, &match_length)) {
     size_t start_byte = utf8_byte_offset_for_char(plain, match_start);
-    size_t end_byte =
-        utf8_byte_offset_for_char(plain, match_start + match_length);
-    rendered = grep_highlight_colored(message, plain, start_byte,
-                                      end_byte - start_byte);
+    size_t end_byte = utf8_byte_offset_for_char(plain, match_start + match_length);
+    rendered = grep_highlight_colored(message, plain, start_byte, end_byte - start_byte);
   }
   // Replay preceding SGR sequences so wrapped rows retain their original style.
   size_t first = (size_t)(start - plain), last = first + length, offset = 0;
@@ -292,11 +254,8 @@ static void append_log_row(frame_buffer_t *body, const char *message, int row,
   frame_buffer_printf(body, "\033[0m\n");
 }
 
-void terminal_screen_compose(frame_buffer_t *output, terminal_size_t size,
-                             const terminal_screen_config_t *config,
-                             session_log_buffer_t *logs) {
-  if (!output || !config || !config->render_header || size.cols < 1 ||
-      size.rows < 1)
+void terminal_screen_compose(frame_buffer_t *output, terminal_size_t size, const terminal_screen_config_t *config, session_log_buffer_t *logs) {
+  if (!output || !config || !config->render_header || size.cols < 1 || size.rows < 1)
     return;
   if (config->show_logs)
     log_search_process_pending();
@@ -336,21 +295,17 @@ void terminal_screen_compose(frame_buffer_t *output, terminal_size_t size,
     if (log_search_is_active())
       log_search_filter_buffer(logs, &entries, &count);
     else {
-      entries = SAFE_MALLOC(SESSION_LOG_BUFFER_SIZE * sizeof(*entries),
-                            session_log_entry_t *);
+      entries = SAFE_MALLOC(SESSION_LOG_BUFFER_SIZE * sizeof(*entries), session_log_entry_t *);
       if (entries)
-        count = session_log_buffer_get_recent(logs, entries,
-                                              SESSION_LOG_BUFFER_SIZE);
+        count = session_log_buffer_get_recent(logs, entries, SESSION_LOG_BUFFER_SIZE);
     }
-    log_row_ref_t *rows =
-        SAFE_MALLOC((size_t)available * sizeof(*rows), log_row_ref_t *);
+    log_row_ref_t *rows = SAFE_MALLOC((size_t)available * sizeof(*rows), log_row_ref_t *);
     if (rows) {
       size_t total_rows = 0;
       uint64_t previous_tail_sequence = 0;
       size_t appended_rows = 0;
       for (size_t entry = 0; entry < count; ++entry) {
-        size_t height = (size_t)log_message_rows(entries[entry].message,
-                                                 size.cols, compact_startup);
+        size_t height = (size_t)log_message_rows(entries[entry].message, size.cols, compact_startup);
         if (SIZE_MAX - total_rows < height)
           total_rows = SIZE_MAX;
         else
@@ -361,22 +316,16 @@ void terminal_screen_compose(frame_buffer_t *output, terminal_size_t size,
       if (previous_tail_sequence && tail_sequence > previous_tail_sequence) {
         for (size_t entry = 0; entry < count; ++entry) {
           if (entries[entry].sequence > previous_tail_sequence)
-            appended_rows += (size_t)log_message_rows(
-                entries[entry].message, size.cols, compact_startup);
+            appended_rows += (size_t)log_message_rows(entries[entry].message, size.cols, compact_startup);
         }
       }
       size_t max_offset = total_rows ? total_rows - 1 : 0;
-      size_t skip = terminal_screen_logs_retain_position(
-          tail_sequence, appended_rows, max_offset);
+      size_t skip = terminal_screen_logs_retain_position(tail_sequence, appended_rows, max_offset);
       scroll_total = total_rows;
-      scroll_offset = total_rows > (size_t)available + skip
-                          ? total_rows - (size_t)available - skip
-                          : 0;
+      scroll_offset = total_rows > (size_t)available + skip ? total_rows - (size_t)available - skip : 0;
       size_t row_count = 0;
-      for (size_t entry = count; entry && row_count < (size_t)available;
-           --entry) {
-        int height = log_message_rows(entries[entry - 1].message, size.cols,
-                                      compact_startup);
+      for (size_t entry = count; entry && row_count < (size_t)available; --entry) {
+        int height = log_message_rows(entries[entry - 1].message, size.cols, compact_startup);
         if (skip >= (size_t)height) {
           skip -= (size_t)height;
           continue;
@@ -387,8 +336,7 @@ void terminal_screen_compose(frame_buffer_t *output, terminal_size_t size,
           rows[row_count++] = (log_row_ref_t){.entry = entry - 1, .row = row};
       }
       for (size_t row = row_count; row; --row)
-        append_log_row(body, entries[rows[row - 1].entry].message,
-                       rows[row - 1].row, size.cols, compact_startup);
+        append_log_row(body, entries[rows[row - 1].entry].message, rows[row - 1].row, size.cols, compact_startup);
       while (row_count++ < (size_t)available)
         frame_buffer_printf(body, "\n");
       SAFE_FREE(rows);
@@ -399,10 +347,8 @@ void terminal_screen_compose(frame_buffer_t *output, terminal_size_t size,
   // Preserve the existing repaint-in-place behavior, also supplying CR for
   // browser terminals.
   bool log_help_open = config->show_logs && terminal_screen_logs_help_open();
-  bool hide_cursor = log_help_open ||
-                     (!entering && (config->hide_cursor || config->show_logs));
-  frame_buffer_printf(output, "\033[H%s",
-                      hide_cursor ? "\033[?25l" : "\033[?25h");
+  bool hide_cursor = log_help_open || (!entering && (config->hide_cursor || config->show_logs));
+  frame_buffer_printf(output, "\033[H%s", hide_cursor ? "\033[?25l" : "\033[?25h");
   const char *content = frame_buffer_get_content(body);
   size_t length = frame_buffer_get_length(body);
   for (size_t i = 0; i < length; ++i) {
@@ -419,8 +365,7 @@ void terminal_screen_compose(frame_buffer_t *output, terminal_size_t size,
     frame_buffer_append(output, content + i, 1);
   }
   if (config->show_logs && available > 0 && scroll_total > (size_t)available)
-    ui_scrollbar_render(output, header_rows + 1, size.cols, available,
-                        scroll_total, (size_t)available, scroll_offset);
+    ui_scrollbar_render(output, header_rows + 1, size.cols, available, scroll_total, (size_t)available, scroll_offset);
   if (entering) {
     mutex_t *mutex = log_search_get_mutex();
     mutex_lock(mutex);
@@ -428,34 +373,23 @@ void terminal_screen_compose(frame_buffer_t *output, terminal_size_t size,
     int cursor = log_search_get_cursor_position();
     // Keep the edit cursor visible even when a pattern exceeds the viewport.
     int offset = cursor >= size.cols - 2 ? cursor - (size.cols - 3) : 0;
-    frame_buffer_printf(output, "\033[%d;1H/%.*s\033[K\033[%d;%dH", size.rows,
-                        size.cols - 2, pattern ? pattern + offset : "",
-                        size.rows, cursor - offset + 2);
+    frame_buffer_printf(output, "\033[%d;1H/%.*s\033[K\033[%d;%dH", size.rows, size.cols - 2, pattern ? pattern + offset : "", size.rows, cursor - offset + 2);
     mutex_unlock(mutex);
   }
   if (log_help_open) {
     terminal_screen_logs_render_help(output, size);
   } else if (config->show_logs && terminal_screen_logs_help_too_small()) {
-    frame_buffer_printf(output, "\033[%d;1H%s", size.rows,
-                        "Help needs at least 12 terminal rows");
+    frame_buffer_printf(output, "\033[%d;1H%s", size.rows, "Help needs at least 12 terminal rows");
   }
   frame_buffer_destroy(body);
 }
 
-void terminal_screen_logs_render_help(frame_buffer_t *output,
-                                      terminal_size_t size) {
-  const ui_help_entry_t entries[] = {
-      {"Down", "newer log"},      {"Up", "older log"},
-      {"PageDown", "newer page"}, {"PageUp", "older page"},
-      {"End", "newest log"},      {"Home", "oldest log"},
-      {"/", "search logs"},       {"q / Esc", "close viewer"}};
-  char footer[TUI_SESSION_STATUS_FOOTER_BUFFER_SIZE],
-      keys[TUI_SESSION_STATUS_KEYS_BUFFER_SIZE];
+void terminal_screen_logs_render_help(frame_buffer_t *output, terminal_size_t size) {
+  const ui_help_entry_t entries[] = {{"Down", "newer log"}, {"Up", "older log"},    {"PageDown", "newer page"}, {"PageUp", "older page"},
+                                     {"End", "newest log"}, {"Home", "oldest log"}, {"/", "search logs"},       {"q / Esc", "close viewer"}};
+  char footer[TUI_SESSION_STATUS_FOOTER_BUFFER_SIZE], keys[TUI_SESSION_STATUS_KEYS_BUFFER_SIZE];
   ui_help_keys(keys, sizeof(keys), "? / Esc");
   snprintf(footer, sizeof(footer), "%s closes this help", keys);
-  ui_help_menu_t menu = {.title = "Log Viewer Keyboard Controls",
-                         .entries = entries,
-                         .count = sizeof(entries) / sizeof(*entries),
-                         .footer = footer};
+  ui_help_menu_t menu = {.title = "Log Viewer Keyboard Controls", .entries = entries, .count = sizeof(entries) / sizeof(*entries), .footer = footer};
   (void)ui_help_menu_render(output, size, &menu);
 }

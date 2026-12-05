@@ -33,21 +33,20 @@
  * @brief Per-thread connection attempt state for parallel IPv4/IPv6 racing
  */
 typedef struct {
-  socket_t socket;              ///< Socket for this attempt
-  struct sockaddr_storage addr; ///< Socket address to connect to
-  socklen_t addr_len;           ///< Length of address structure
-  int family;                   ///< Address family (AF_INET or AF_INET6)
-  const char *family_name;      ///< Human-readable family name ("IPv4"/"IPv6")
-  uint32_t timeout_ms;          ///< Connection timeout in milliseconds
-  volatile bool connected;      ///< True if this attempt succeeded
-  volatile bool done;           ///< True if this attempt finished
-  volatile socket_t *winner_socket; ///< Shared pointer to winning socket
-  volatile bool *winner_found;      ///< Shared flag indicating a winner exists
-  mutex_t *lock;                    ///< Shared mutex for coordination
-  cond_t *signal;                   ///< Shared condition variable for signaling
-  parallel_connect_should_exit_fn
-      should_exit_callback; ///< Optional exit callback for graceful shutdown
-  void *callback_data;      ///< User data for callback
+  socket_t socket;                                      ///< Socket for this attempt
+  struct sockaddr_storage addr;                         ///< Socket address to connect to
+  socklen_t addr_len;                                   ///< Length of address structure
+  int family;                                           ///< Address family (AF_INET or AF_INET6)
+  const char *family_name;                              ///< Human-readable family name ("IPv4"/"IPv6")
+  uint32_t timeout_ms;                                  ///< Connection timeout in milliseconds
+  volatile bool connected;                              ///< True if this attempt succeeded
+  volatile bool done;                                   ///< True if this attempt finished
+  volatile socket_t *winner_socket;                     ///< Shared pointer to winning socket
+  volatile bool *winner_found;                          ///< Shared flag indicating a winner exists
+  mutex_t *lock;                                        ///< Shared mutex for coordination
+  cond_t *signal;                                       ///< Shared condition variable for signaling
+  parallel_connect_should_exit_fn should_exit_callback; ///< Optional exit callback for graceful shutdown
+  void *callback_data;                                  ///< User data for callback
 } connection_attempt_t;
 
 static void *attempt_connection_thread(void *arg) {
@@ -66,8 +65,7 @@ static void *attempt_connection_thread(void *arg) {
   // Check if winner already found
   mutex_lock(attempt->lock);
   if (*attempt->winner_found) {
-    log_debug("PCONN: [%s] Winner already found, aborting",
-              attempt->family_name);
+    log_debug("PCONN: [%s] Winner already found, aborting", attempt->family_name);
     mutex_unlock(attempt->lock);
     socket_close(attempt->socket);
     attempt->socket = INVALID_SOCKET_VALUE;
@@ -77,22 +75,18 @@ static void *attempt_connection_thread(void *arg) {
 
   // Set socket to non-blocking
   if (socket_set_nonblocking(attempt->socket, true) != ASCIICHAT_OK) {
-    log_debug("PCONN: [%s] Failed to set non-blocking mode",
-              attempt->family_name);
+    log_debug("PCONN: [%s] Failed to set non-blocking mode", attempt->family_name);
     socket_close(attempt->socket);
     attempt->socket = INVALID_SOCKET_VALUE;
     goto done;
   }
 
   // Attempt non-blocking connect
-  log_debug("PCONN: [%s] Attempting connect with %dms timeout",
-            attempt->family_name, attempt->timeout_ms);
-  int connect_result = connect(
-      attempt->socket, (struct sockaddr *)&attempt->addr, attempt->addr_len);
+  log_debug("PCONN: [%s] Attempting connect with %dms timeout", attempt->family_name, attempt->timeout_ms);
+  int connect_result = connect(attempt->socket, (struct sockaddr *)&attempt->addr, attempt->addr_len);
 
   int connect_error = socket_get_last_error();
-  bool is_in_progress = socket_is_in_progress_error(connect_error) ||
-                        socket_is_would_block_error(connect_error);
+  bool is_in_progress = socket_is_in_progress_error(connect_error) || socket_is_would_block_error(connect_error);
 
   if (connect_result == 0) {
     // Immediate success (rare)
@@ -102,17 +96,13 @@ static void *attempt_connection_thread(void *arg) {
     // Wait with select() using short timeouts so we can check for winner, exit
     // callback, and exit early
     uint32_t elapsed_ms = 0;
-    uint32_t check_interval_ms =
-        100; // Check every 100ms if winner found or exit requested
+    uint32_t check_interval_ms = 100; // Check every 100ms if winner found or exit requested
 
     while (elapsed_ms < attempt->timeout_ms) {
       // Check if caller requested shutdown/exit (e.g., SIGTERM signal handler
       // set flag)
-      if (attempt->should_exit_callback &&
-          attempt->should_exit_callback(attempt->callback_data)) {
-        log_debug(
-            "PCONN: [%s] Exit requested via callback, aborting connection",
-            attempt->family_name);
+      if (attempt->should_exit_callback && attempt->should_exit_callback(attempt->callback_data)) {
+        log_debug("PCONN: [%s] Exit requested via callback, aborting connection", attempt->family_name);
         break;
       }
 
@@ -122,8 +112,7 @@ static void *attempt_connection_thread(void *arg) {
       mutex_unlock(attempt->lock);
 
       if (should_exit) {
-        log_debug("PCONN: [%s] Winner already found, exiting early",
-                  attempt->family_name);
+        log_debug("PCONN: [%s] Winner already found, exiting early", attempt->family_name);
         break;
       }
 
@@ -135,22 +124,19 @@ static void *attempt_connection_thread(void *arg) {
       tv.tv_sec = check_interval_ms / 1000;
       tv.tv_usec = (check_interval_ms % 1000) * 1000;
 
-      int select_result =
-          select((int)attempt->socket + 1, NULL, &writefds, NULL, &tv);
+      int select_result = select((int)attempt->socket + 1, NULL, &writefds, NULL, &tv);
 
       if (select_result > 0) {
         // Check if connection actually succeeded
         int so_error = 0;
         socklen_t len = sizeof(so_error);
-        getsockopt(attempt->socket, SOL_SOCKET, SO_ERROR, (char *)&so_error,
-                   &len);
+        getsockopt(attempt->socket, SOL_SOCKET, SO_ERROR, (char *)&so_error, &len);
 
         if (so_error == 0) {
           log_debug("PCONN: [%s] Connection succeeded", attempt->family_name);
           attempt->connected = true;
         } else {
-          log_debug("PCONN: [%s] Connection failed: %d", attempt->family_name,
-                    so_error);
+          log_debug("PCONN: [%s] Connection failed: %d", attempt->family_name, so_error);
         }
         break;
       } else if (select_result < 0) {
@@ -162,27 +148,23 @@ static void *attempt_connection_thread(void *arg) {
     }
 
     if (elapsed_ms >= attempt->timeout_ms && !attempt->connected) {
-      log_debug("PCONN: [%s] Connection timeout after %dms",
-                attempt->family_name, attempt->timeout_ms);
+      log_debug("PCONN: [%s] Connection timeout after %dms", attempt->family_name, attempt->timeout_ms);
     }
   } else {
-    log_debug("PCONN: [%s] Connect failed immediately: %d",
-              attempt->family_name, connect_error);
+    log_debug("PCONN: [%s] Connect failed immediately: %d", attempt->family_name, connect_error);
   }
 
   // Signal winner if this succeeded
   if (attempt->connected) {
     mutex_lock(attempt->lock);
     if (!*attempt->winner_found) {
-      log_info("PCONN: [%s] Won the race! Setting as winner",
-               attempt->family_name);
+      log_info("PCONN: [%s] Won the race! Setting as winner", attempt->family_name);
       *attempt->winner_socket = attempt->socket;
       *attempt->winner_found = true;
       attempt->socket = INVALID_SOCKET_VALUE; // Don't close it - caller owns it
       cond_signal(attempt->signal);
     } else {
-      log_debug("PCONN: [%s] Connected but another won already, closing",
-                attempt->family_name);
+      log_debug("PCONN: [%s] Connected but another won already, closing", attempt->family_name);
       socket_close(attempt->socket);
       attempt->socket = INVALID_SOCKET_VALUE;
     }
@@ -199,8 +181,7 @@ done:
   return NULL;
 }
 
-asciichat_error_t parallel_connect(const parallel_connect_config_t *config,
-                                   socket_t *out_socket) {
+asciichat_error_t parallel_connect(const parallel_connect_config_t *config, socket_t *out_socket) {
   ASCII_OTEL_SCOPE(PARALLEL_CONNECT);
   if (!config || !out_socket) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "config or out_socket is NULL");
@@ -209,8 +190,7 @@ asciichat_error_t parallel_connect(const parallel_connect_config_t *config,
   *out_socket = INVALID_SOCKET_VALUE;
 
   char ascii_hostname[HOSTNAME_BUFFER_SIZE];
-  asciichat_error_t normalized = hostname_to_ascii(
-      config->hostname, ascii_hostname, sizeof(ascii_hostname));
+  asciichat_error_t normalized = hostname_to_ascii(config->hostname, ascii_hostname, sizeof(ascii_hostname));
   if (normalized != ASCIICHAT_OK)
     return normalized;
 
@@ -230,15 +210,13 @@ asciichat_error_t parallel_connect(const parallel_connect_config_t *config,
   {
     ASCII_OTEL_SCOPE_AS(dns_scope, DNS_RESOLVE);
     if (dns_scope.retained)
-      gotel_attr_string(&dns_scope.scope, "dns.question.name",
-                        config->hostname);
+      gotel_attr_string(&dns_scope.scope, "dns.question.name", config->hostname);
     gai_result = getaddrinfo(ascii_hostname, port_str, &hints, &result);
     if (gai_result && dns_scope.retained)
       gotel_error(&dns_scope.scope, "dns.error", "DNS lookup failed");
   }
   if (gai_result != 0) {
-    return SET_ERRNO(ERROR_NETWORK, "Failed to resolve %s: %s",
-                     config->hostname, gai_strerror(gai_result));
+    return SET_ERRNO(ERROR_NETWORK, "Failed to resolve %s: %s", config->hostname, gai_strerror(gai_result));
   }
 
   // Find first IPv4 and IPv6 addresses
@@ -260,8 +238,7 @@ asciichat_error_t parallel_connect(const parallel_connect_config_t *config,
   // Need at least one address
   if (!ipv4_addr && !ipv6_addr) {
     freeaddrinfo(result);
-    return SET_ERRNO(ERROR_NETWORK, "No IPv4 or IPv6 addresses found for %s",
-                     config->hostname);
+    return SET_ERRNO(ERROR_NETWORK, "No IPv4 or IPv6 addresses found for %s", config->hostname);
   }
 
   // Shared state
@@ -297,8 +274,7 @@ asciichat_error_t parallel_connect(const parallel_connect_config_t *config,
     memcpy(&ipv4_attempt.addr, ipv4_addr->ai_addr, ipv4_addr->ai_addrlen);
     ipv4_attempt.addr_len = (socklen_t)ipv4_addr->ai_addrlen;
 
-    platform_thread_create(&ipv4_thread, "connect_ipv4",
-                           attempt_connection_thread, &ipv4_attempt);
+    platform_thread_create(&ipv4_thread, "connect_ipv4", attempt_connection_thread, &ipv4_attempt);
   }
 
   // Start IPv6 attempt if available
@@ -315,8 +291,7 @@ asciichat_error_t parallel_connect(const parallel_connect_config_t *config,
     memcpy(&ipv6_attempt.addr, ipv6_addr->ai_addr, ipv6_addr->ai_addrlen);
     ipv6_attempt.addr_len = (socklen_t)ipv6_addr->ai_addrlen;
 
-    platform_thread_create(&ipv6_thread, "connect_ipv6",
-                           attempt_connection_thread, &ipv6_attempt);
+    platform_thread_create(&ipv6_thread, "connect_ipv6", attempt_connection_thread, &ipv6_attempt);
   }
 
   // Wait for winner or both to finish
@@ -333,8 +308,7 @@ asciichat_error_t parallel_connect(const parallel_connect_config_t *config,
       if (ipv4_attempt.done && ipv6_attempt.done) {
         break;
       }
-    } else if ((ipv4_addr && ipv4_attempt.done) ||
-               (ipv6_addr && ipv6_attempt.done)) {
+    } else if ((ipv4_addr && ipv4_attempt.done) || (ipv6_addr && ipv6_attempt.done)) {
       break;
     }
   }
@@ -365,13 +339,10 @@ asciichat_error_t parallel_connect(const parallel_connect_config_t *config,
 
   // Check result
   if (winner_socket == INVALID_SOCKET_VALUE) {
-    return SET_ERRNO(ERROR_NETWORK,
-                     "Failed to connect to %s:%d (both IPv4 and IPv6 failed)",
-                     config->hostname, config->port);
+    return SET_ERRNO(ERROR_NETWORK, "Failed to connect to %s:%d (both IPv4 and IPv6 failed)", config->hostname, config->port);
   }
 
   *out_socket = (socket_t)winner_socket;
-  log_info("PCONN: Successfully connected to %s:%d", config->hostname,
-           config->port);
+  log_info("PCONN: Successfully connected to %s:%d", config->hostname, config->port);
   return ASCIICHAT_OK;
 }

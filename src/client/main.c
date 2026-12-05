@@ -260,8 +260,7 @@ static int initialize_client_systems(void) {
 
   // Timed recordings capture call audio; immediate snapshots need only one
   // frame.
-  if (GET_OPTION(audio_enabled) &&
-      (!GET_OPTION(snapshot_mode) || GET_OPTION(snapshot_delay) > 0)) {
+  if (GET_OPTION(audio_enabled) && (!GET_OPTION(snapshot_mode) || GET_OPTION(snapshot_delay) > 0)) {
     if (audio_client_init() != 0) {
       NOTICE(WARNING, "AUDIO UNAVAILABLE", "Failed to initialize audio system");
       // Continue without audio instead of crashing (e.g., ARM systems with
@@ -303,13 +302,9 @@ static int initialize_client_systems(void) {
  * @param user_data       Unused (NULL)
  * @return true to attempt reconnection, false to exit
  */
-static bool client_should_reconnect(asciichat_error_t last_error,
-                                    int attempt_number, void *user_data) {
-  if (last_error == ERROR_CRYPTO_AUTH || last_error == ERROR_CRYPTO_KEY ||
-      last_error == ERROR_CRYPTO_VERIFICATION || last_error == ERROR_CONFIG ||
-      last_error == ERROR_INVALID_PASSWORD ||
-      last_error == ERROR_INVALID_SIGNATURE ||
-      last_error == ERROR_NETWORK_PROTOCOL || last_error == ERROR_INTERNAL)
+static bool client_should_reconnect(asciichat_error_t last_error, int attempt_number, void *user_data) {
+  if (last_error == ERROR_CRYPTO_AUTH || last_error == ERROR_CRYPTO_KEY || last_error == ERROR_CRYPTO_VERIFICATION || last_error == ERROR_CONFIG || last_error == ERROR_INVALID_PASSWORD ||
+      last_error == ERROR_INVALID_SIGNATURE || last_error == ERROR_NETWORK_PROTOCOL || last_error == ERROR_INTERNAL)
     return false;
   (void)attempt_number;
   (void)user_data;
@@ -343,16 +338,11 @@ static bool client_should_reconnect(asciichat_error_t last_error,
  * @param user_data Unused (NULL)
  * @return ASCIICHAT_OK if successful, error code if connection failed
  */
-static asciichat_error_t client_send_settings(const options_t *values,
-                                              uint32_t request, void *context) {
-  return acip_settings_send(
-      server_connection_get_transport((client_connection_t *)context), values,
-      request, UINT32_MAX);
+static asciichat_error_t client_send_settings(const options_t *values, uint32_t request, void *context) {
+  return acip_settings_send(server_connection_get_transport((client_connection_t *)context), values, request, UINT32_MAX);
 }
 
-static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture,
-                                            session_display_ctx_t *display,
-                                            void *user_data) {
+static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture, session_display_ctx_t *display, void *user_data) {
   (void)capture; // Provided by session_client_like, used by protocol threads
   client_connection_t *connection = user_data;
 
@@ -363,24 +353,14 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture,
   connection->audio_context = audio_get_context();
 
   // Get the render loop's should_exit callback for monitoring
-  bool (*render_should_exit)(void *) =
-      session_client_like_get_render_should_exit();
+  bool (*render_should_exit)(void *) = session_client_like_get_render_should_exit();
   if (!render_should_exit) {
-    return SET_ERRNO(ERROR_INVALID_STATE,
-                     "Render should_exit callback not initialized");
+    return SET_ERRNO(ERROR_INVALID_STATE, "Render should_exit callback not initialized");
   }
 
-  const char *connection_address =
-      g_client_session.discovered_address &&
-              g_client_session.discovered_address[0]
-          ? g_client_session.discovered_address
-          : GET_OPTION(address);
-  uint16_t connection_port = (uint16_t)(g_client_session.discovered_port > 0
-                                            ? g_client_session.discovered_port
-                                            : GET_OPTION(port));
-  asciichat_error_t connection_result = client_connection_start(
-      connection, connection_address, connection_port,
-      g_client_session.password, sizeof(g_client_session.password));
+  const char *connection_address = g_client_session.discovered_address && g_client_session.discovered_address[0] ? g_client_session.discovered_address : GET_OPTION(address);
+  uint16_t connection_port = (uint16_t)(g_client_session.discovered_port > 0 ? g_client_session.discovered_port : GET_OPTION(port));
+  asciichat_error_t connection_result = client_connection_start(connection, connection_address, connection_port, g_client_session.password, sizeof(g_client_session.password));
   if (connection_result != ASCIICHAT_OK) {
     // Password prompt failures request shutdown but must retain their error.
     if (should_exit() && connection_result != ERROR_CRYPTO_AUTH)
@@ -407,13 +387,10 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture,
   while (!should_exit() && server_connection_is_active(connection)) {
     display_poll_keyboard(connection);
     terminal_size_t previous = connection->advertised_dimensions;
-    settings_error = session_protocol_update_settings(
-        &connection->advertised_dimensions, &advertised_revision,
-        client_send_settings, connection);
+    settings_error = session_protocol_update_settings(&connection->advertised_dimensions, &advertised_revision, client_send_settings, connection);
     if (settings_error != ASCIICHAT_OK)
       break;
-    if (previous.cols != connection->advertised_dimensions.cols ||
-        previous.rows != connection->advertised_dimensions.rows) {
+    if (previous.cols != connection->advertised_dimensions.cols || previous.rows != connection->advertised_dimensions.rows) {
       display_full_reset();
       log_set_terminal_output(false);
     }
@@ -431,36 +408,26 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture,
     if (!snapshot_check_logged_once) {
       log_info("CLIENT_MAIN_LOOP: snapshot_mode=%d first_frame_time=%llu "
                "snapshot_delay=%.1f",
-               snapshot_mode_enabled,
-               (unsigned long long)atomic_load_u64(
-                   &connection->snapshot_first_frame_time_ns),
-               GET_OPTION(snapshot_delay));
+               snapshot_mode_enabled, (unsigned long long)atomic_load_u64(&connection->snapshot_first_frame_time_ns), GET_OPTION(snapshot_delay));
       snapshot_check_logged_once = true;
     }
 
-    if (snapshot_mode_enabled &&
-        atomic_load_u64(&connection->snapshot_first_frame_time_ns) > 0) {
+    if (snapshot_mode_enabled && atomic_load_u64(&connection->snapshot_first_frame_time_ns) > 0) {
       uint64_t current_time_ns = time_get_ns();
-      double elapsed = time_ns_to_s(time_elapsed_ns(
-          atomic_load_u64(&connection->snapshot_first_frame_time_ns),
-          current_time_ns));
+      double elapsed = time_ns_to_s(time_elapsed_ns(atomic_load_u64(&connection->snapshot_first_frame_time_ns), current_time_ns));
       double snapshot_delay = GET_OPTION(snapshot_delay);
 
       // Log progress every 500ms
       if (current_time_ns - last_progress_log_ns > 500 * 1000 * 1000) {
         log_debug("[MAIN_LOOP_SNAPSHOT_CHECK] elapsed=%.3f target=%.3f "
                   "first_frame_ns=%llu current_ns=%llu",
-                  elapsed, snapshot_delay,
-                  (unsigned long long)atomic_load_u64(
-                      &connection->snapshot_first_frame_time_ns),
-                  (unsigned long long)current_time_ns);
+                  elapsed, snapshot_delay, (unsigned long long)atomic_load_u64(&connection->snapshot_first_frame_time_ns), (unsigned long long)current_time_ns);
         last_progress_log_ns = current_time_ns;
       }
 
       if (elapsed >= snapshot_delay) {
         char duration_str[TIME_DURATION_BUFFER_SIZE];
-        time_pretty((uint64_t)(elapsed * 1e9), -1, duration_str,
-                    sizeof(duration_str));
+        time_pretty((uint64_t)(elapsed * 1e9), -1, duration_str, sizeof(duration_str));
         log_info("🎬 SNAPSHOT TIMEOUT FIRED (IN_MAIN_LOOP): Snapshot captured "
                  "after %s! (target=%.3f)",
                  duration_str, snapshot_delay);
@@ -479,12 +446,9 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture,
              "connection_active=0)");
     // Connection lost - check if snapshot_delay timer has fired before exiting
 
-    if (GET_OPTION(snapshot_mode) &&
-        atomic_load_u64(&connection->snapshot_first_frame_time_ns) > 0) {
+    if (GET_OPTION(snapshot_mode) && atomic_load_u64(&connection->snapshot_first_frame_time_ns) > 0) {
       uint64_t current_time_ns = time_get_ns();
-      double elapsed = time_ns_to_s(time_elapsed_ns(
-          atomic_load_u64(&connection->snapshot_first_frame_time_ns),
-          current_time_ns));
+      double elapsed = time_ns_to_s(time_elapsed_ns(atomic_load_u64(&connection->snapshot_first_frame_time_ns), current_time_ns));
       double snapshot_delay = GET_OPTION(snapshot_delay);
 
       log_info("[CONNECTION_LOSS_SNAPSHOT_CHECK] elapsed=%.3f target=%.3f "
@@ -493,8 +457,7 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture,
 
       if (elapsed >= snapshot_delay) {
         char duration_str[TIME_DURATION_BUFFER_SIZE];
-        time_pretty((uint64_t)(elapsed * 1e9), -1, duration_str,
-                    sizeof(duration_str));
+        time_pretty((uint64_t)(elapsed * 1e9), -1, duration_str, sizeof(duration_str));
         log_info("🎬 SNAPSHOT TIMEOUT FIRED (ON_CONNECTION_LOSS): Snapshot "
                  "captured after %s! (target=%.3f)",
                  duration_str, snapshot_delay);
@@ -505,23 +468,20 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture,
 
     if (!should_exit()) {
       ui_controller_title_activity(UI_TITLE_RECONNECTING);
-      ui_reconnect_view_t reconnect = {
-          .target = GET_OPTION(address),
-          .transport = "LOST",
-          .encryption = GET_OPTION(no_encrypt) ? "DISABLED" : "CUSTOM",
-          .handshake = "WAITING",
-          .protocol = "WAITING",
-          .last_error = "server closed the connection",
-          .attempt = 1,
-          .attempts = 0,
-          .retry_seconds = 0,
-          .connected_before = true,
-          .use_colors = true};
-      asciichat_error_t reconnect_result =
-          ui_reconnect_controller_set(true, &reconnect);
+      ui_reconnect_view_t reconnect = {.target = GET_OPTION(address),
+                                       .transport = "LOST",
+                                       .encryption = GET_OPTION(no_encrypt) ? "DISABLED" : "CUSTOM",
+                                       .handshake = "WAITING",
+                                       .protocol = "WAITING",
+                                       .last_error = "server closed the connection",
+                                       .attempt = 1,
+                                       .attempts = 0,
+                                       .retry_seconds = 0,
+                                       .connected_before = true,
+                                       .use_colors = true};
+      asciichat_error_t reconnect_result = ui_reconnect_controller_set(true, &reconnect);
       if (reconnect_result != ASCIICHAT_OK)
-        log_error("Cannot show reconnect view after connection loss: %s",
-                  asciichat_error_string(reconnect_result));
+        log_error("Cannot show reconnect view after connection loss: %s", asciichat_error_string(reconnect_result));
       log_debug("Connection lost, preparing for reconnection attempt");
     }
   }
@@ -532,15 +492,12 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture,
 
   // The receive worker publishes the rejection before marking the connection
   // lost.
-  asciichat_error_t remote_error =
-      server_connection_get_remote_error(connection);
+  asciichat_error_t remote_error = server_connection_get_remote_error(connection);
   if (remote_error != ASCIICHAT_OK) {
     // The receive worker already queued the peer notification. Keep the owner
     // thread's failure context without presenting the same rejection twice.
     bool previous = errno_notifications_suppress(true);
-    asciichat_error_t result =
-        SET_ERRNO(remote_error, "Server rejected connection: %s",
-                  asciichat_error_string(remote_error));
+    asciichat_error_t result = SET_ERRNO(remote_error, "Server rejected connection: %s", asciichat_error_string(remote_error));
     errno_notifications_suppress(previous);
     return result;
   }
@@ -553,16 +510,11 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture,
 
 /* Every attempt, including dialing/startup failure, leaves through this owner.
  */
-static asciichat_error_t client_run(session_capture_ctx_t *capture,
-                                    session_display_ctx_t *display,
-                                    void *user_data) {
+static asciichat_error_t client_run(session_capture_ctx_t *capture, session_display_ctx_t *display, void *user_data) {
   (void)user_data;
   const char *address = g_client_session.discovered_address;
-  if (!g_websocket_runtime && address &&
-      (strncmp(address, "ws://", 5) == 0 ||
-       strncmp(address, "wss://", 6) == 0)) {
-    asciichat_error_t runtime_result =
-        acip_websocket_runtime_create(&g_websocket_runtime);
+  if (!g_websocket_runtime && address && (strncmp(address, "ws://", 5) == 0 || strncmp(address, "wss://", 6) == 0)) {
+    asciichat_error_t runtime_result = acip_websocket_runtime_create(&g_websocket_runtime);
     if (runtime_result != ASCIICHAT_OK)
       return runtime_result;
   }
@@ -578,8 +530,7 @@ static asciichat_error_t client_run(session_capture_ctx_t *capture,
   asciichat_error_t cleanup = client_connection_destroy(&connection);
   while (cleanup != ASCIICHAT_OK) {
     // Keep borrowed application devices and display alive until all users stop.
-    LOG_ERRNO_IF_SET(
-        "Waiting for connection workers before application cleanup");
+    LOG_ERRNO_IF_SET("Waiting for connection workers before application cleanup");
     platform_sleep_ms(100);
     cleanup = client_connection_destroy(&connection);
   }
@@ -597,17 +548,14 @@ static asciichat_error_t client_select_destination(void *user_data) {
   (void)user_data;
   const options_t *opts = options_get();
   if (!opts)
-    return SET_ERRNO(ERROR_INVALID_STATE,
-                     "Client options are unavailable during LAN discovery");
+    return SET_ERRNO(ERROR_INVALID_STATE, "Client options are unavailable during LAN discovery");
   if (!opts->lan_discovery)
     return ASCIICHAT_OK;
-  bool default_destination = strcmp(opts->address, OPT_ADDRESS_DEFAULT) == 0 &&
-                             opts->port == OPT_PORT_INT_DEFAULT;
+  bool default_destination = strcmp(opts->address, OPT_ADDRESS_DEFAULT) == 0 && opts->port == OPT_PORT_INT_DEFAULT;
   if (!default_destination)
     return ASCIICHAT_OK;
 
-  ui_mdns_config_t config = {
-      .timeout_ms = 2000, .max_servers = 20, .quiet = true};
+  ui_mdns_config_t config = {.timeout_ms = 2000, .max_servers = 20, .quiet = true};
   int count = 0;
   ui_mdns_server_t *servers = ui_mdns_query(&config, &count);
   uint64_t deadline = ui_input_deadline(30);
@@ -618,8 +566,7 @@ static asciichat_error_t client_select_destination(void *user_data) {
     return SET_ERRNO(ERROR_NETWORK, "LAN server selection cancelled");
   }
   static char selected_address[OPTIONS_BUFF_SIZE];
-  SAFE_STRNCPY(selected_address, ui_mdns_get_best_address(&selected),
-               sizeof(selected_address));
+  SAFE_STRNCPY(selected_address, ui_mdns_get_best_address(&selected), sizeof(selected_address));
   asciichat_error_t result = options_set_string("address", selected_address);
   if (result == ASCIICHAT_OK)
     result = options_set_int("port", selected.port);
@@ -628,8 +575,7 @@ static asciichat_error_t client_select_destination(void *user_data) {
   }
   g_client_session.discovered_address = selected_address;
   g_client_session.discovered_port = selected.port;
-  log_debug("LAN discovery: Selected server '%s' at %s:%d", selected.name,
-            selected_address, g_client_session.discovered_port);
+  log_debug("LAN discovery: Selected server '%s' at %s:%d", selected.name, selected_address, g_client_session.discovered_port);
   return ASCIICHAT_OK;
 }
 
@@ -669,8 +615,7 @@ static int client_initialize_devices(void) {
 #endif
     {
       // Release builds or other errors: print help and exit
-      if (init_result == ERROR_WEBCAM || init_result == ERROR_WEBCAM_IN_USE ||
-          init_result == ERROR_WEBCAM_PERMISSION) {
+      if (init_result == ERROR_WEBCAM || init_result == ERROR_WEBCAM_IN_USE || init_result == ERROR_WEBCAM_PERMISSION) {
         webcam_print_init_error_help(init_result);
         FATAL(init_result, "%s", asciichat_error_string(init_result));
       }
@@ -699,8 +644,7 @@ int client_main(void) {
   // Register client interrupt callback (socket shutdown on SIGTERM/Ctrl+C)
   // Global signal handlers (SIGTERM, SIGPIPE, Ctrl+C) are set up in
   // setup_signal_handlers() in src/main.c
-  set_interrupt_callback(
-      NULL); // Signal handlers publish application exit only.
+  set_interrupt_callback(NULL); // Signal handlers publish application exit only.
 
   /* ========================================================================
    * Client-Specific: LAN/Session Discovery
@@ -728,13 +672,9 @@ int client_main(void) {
 
   // Check if user provided a WebSocket URL as the server address
   const options_t *opts_websocket = options_get();
-  const char *provided_address =
-      opts_websocket && opts_websocket->address[0] != '\0'
-          ? opts_websocket->address
-          : NULL;
+  const char *provided_address = opts_websocket && opts_websocket->address[0] != '\0' ? opts_websocket->address : NULL;
 
-  if (provided_address && url_looks_like_websocket(provided_address) &&
-      url_is_websocket(provided_address)) {
+  if (provided_address && url_looks_like_websocket(provided_address) && url_is_websocket(provided_address)) {
     // Direct WebSocket connection
     log_debug("Client: Direct WebSocket URL: %s", provided_address);
     discovered_address = provided_address;
@@ -742,12 +682,9 @@ int client_main(void) {
   }
 
   if (discovered_port > 0) {
-    log_debug("Client: discovered_address=%s, discovered_port=%d",
-              discovered_address ? discovered_address : "NULL",
-              discovered_port);
+    log_debug("Client: discovered_address=%s, discovered_port=%d", discovered_address ? discovered_address : "NULL", discovered_port);
   } else {
-    log_debug("Client: discovered_address=%s",
-              discovered_address ? discovered_address : "NULL");
+    log_debug("Client: discovered_address=%s", discovered_address ? discovered_address : "NULL");
   }
 
   // Store discovered address/port in session state for client_run() callback
@@ -759,8 +696,7 @@ int client_main(void) {
   } else {
     const options_t *opts_fallback = options_get();
     if (opts_fallback && opts_fallback->address[0] != '\0') {
-      SAFE_STRNCPY(address_storage, opts_fallback->address,
-                   sizeof(address_storage));
+      SAFE_STRNCPY(address_storage, opts_fallback->address, sizeof(address_storage));
       g_client_session.discovered_address = address_storage;
       g_client_session.discovered_port = opts_fallback->port;
     } else {
@@ -805,13 +741,11 @@ int client_main(void) {
       .max_reconnect_attempts = reconnect_attempts,
       .should_reconnect_callback = client_should_reconnect,
       .reconnect_user_data = NULL,
-      .reconnect_delay_ms =
-          1000, // 1 second delay between reconnection attempts
+      .reconnect_delay_ms = 1000,         // 1 second delay between reconnection attempts
       .print_newline_on_tty_exit = false, // Server/client manages cursor
   };
 
-  log_debug("About to call session_client_like_run() with %d attempts",
-            reconnect_attempts);
+  log_debug("About to call session_client_like_run() with %d attempts", reconnect_attempts);
   asciichat_error_t session_result = session_client_like_run(&config);
   log_debug("session_client_like_run() returned %d", session_result);
 

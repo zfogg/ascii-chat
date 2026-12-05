@@ -8,8 +8,7 @@
 #include <winsvc.h>
 
 static SERVICE_STATUS_HANDLE service_handle;
-static SERVICE_STATUS service_status = {.dwServiceType =
-                                            SERVICE_WIN32_OWN_PROCESS};
+static SERVICE_STATUS service_status = {.dwServiceType = SERVICE_WIN32_OWN_PROCESS};
 static SRWLOCK service_lock = SRWLOCK_INIT;
 static int service_argc;
 static char **service_argv;
@@ -19,22 +18,17 @@ static int service_exit_code = ERROR_INVALID_STATE;
 
 // The caller holds service_lock after registering the control handler.
 static void service_report(DWORD state, int exit_code) {
-  bool pending =
-      state == SERVICE_START_PENDING || state == SERVICE_STOP_PENDING;
+  bool pending = state == SERVICE_START_PENDING || state == SERVICE_STOP_PENDING;
   service_status.dwCurrentState = state;
-  service_status.dwControlsAccepted =
-      state == SERVICE_RUNNING ? SERVICE_ACCEPT_STOP | SERVICE_ACCEPT_SHUTDOWN
-                               : 0;
-  service_status.dwWin32ExitCode =
-      exit_code ? ERROR_SERVICE_SPECIFIC_ERROR : NO_ERROR;
+  service_status.dwControlsAccepted = state == SERVICE_RUNNING ? SERVICE_ACCEPT_STOP | SERVICE_ACCEPT_SHUTDOWN : 0;
+  service_status.dwWin32ExitCode = exit_code ? ERROR_SERVICE_SPECIFIC_ERROR : NO_ERROR;
   service_status.dwServiceSpecificExitCode = (DWORD)exit_code;
   service_status.dwCheckPoint = pending ? 1 : 0;
   service_status.dwWaitHint = pending ? 30000 : 0;
   SetServiceStatus(service_handle, &service_status);
 }
 
-static DWORD WINAPI service_control(DWORD control, DWORD event_type,
-                                    LPVOID event_data, LPVOID context) {
+static DWORD WINAPI service_control(DWORD control, DWORD event_type, LPVOID event_data, LPVOID context) {
   (void)event_type;
   (void)event_data;
   (void)context;
@@ -52,7 +46,9 @@ static DWORD WINAPI service_control(DWORD control, DWORD event_type,
   return NO_ERROR;
 }
 
-bool windows_service_is_active(void) { return service_handle != NULL; }
+bool windows_service_is_active(void) {
+  return service_handle != NULL;
+}
 
 void windows_service_ready(void) {
   if (!windows_service_is_active())
@@ -73,8 +69,7 @@ static void WINAPI service_main(DWORD argc, LPWSTR *argv) {
   if (!argc)
     return;
   AcquireSRWLockExclusive(&service_lock);
-  service_handle =
-      RegisterServiceCtrlHandlerExW(argv[0], service_control, NULL);
+  service_handle = RegisterServiceCtrlHandlerExW(argv[0], service_control, NULL);
   if (!service_handle) {
     ReleaseSRWLockExclusive(&service_lock);
     return;
@@ -90,9 +85,7 @@ static void WINAPI service_main(DWORD argc, LPWSTR *argv) {
   }
   // Services have no console. Give the existing headless paths valid streams.
   FILE *stream;
-  if (freopen_s(&stream, "NUL", "r", stdin) ||
-      freopen_s(&stream, "NUL", "w", stdout) ||
-      freopen_s(&stream, "NUL", "w", stderr)) {
+  if (freopen_s(&stream, "NUL", "r", stdin) || freopen_s(&stream, "NUL", "w", stdout) || freopen_s(&stream, "NUL", "w", stderr)) {
     service_exit_code = ERROR_FILE_OPERATION;
   } else {
     service_exit_code = service_run(service_argc, service_argv);
@@ -104,16 +97,13 @@ static void WINAPI service_main(DWORD argc, LPWSTR *argv) {
   exit(service_exit_code);
 }
 
-int windows_service_dispatch(int argc, char **argv, int (*run)(int, char **),
-                             void (*stop)(void)) {
+int windows_service_dispatch(int argc, char **argv, int (*run)(int, char **), void (*stop)(void)) {
   service_argc = argc;
   service_argv = argv;
   service_run = run;
   service_stop = stop;
-  wchar_t service_name[] =
-      L""; // The SCM ignores this table name for own-process services.
-  const SERVICE_TABLE_ENTRYW table[] = {{service_name, service_main},
-                                        {NULL, NULL}};
+  wchar_t service_name[] = L""; // The SCM ignores this table name for own-process services.
+  const SERVICE_TABLE_ENTRYW table[] = {{service_name, service_main}, {NULL, NULL}};
   if (!StartServiceCtrlDispatcherW(table)) {
     DWORD error = GetLastError();
     log_error("Cannot connect to the Windows Service Control Manager (Windows "

@@ -28,10 +28,9 @@
 #include <libplatform/terminal.h>
 
 typedef struct {
-  uint8_t data[MAX_BATCH_FRAMES *
-               CLIENT_AUDIO_PIPELINE_MAX_OPUS_PACKET]; // Queue storage permits
-                                                       // the pipeline packet
-                                                       // budget for each frame.
+  uint8_t data[MAX_BATCH_FRAMES * CLIENT_AUDIO_PIPELINE_MAX_OPUS_PACKET]; // Queue storage permits
+                                                                          // the pipeline packet
+                                                                          // budget for each frame.
   size_t size;
   uint16_t frame_sizes[MAX_BATCH_FRAMES];
   int frame_count;
@@ -80,13 +79,10 @@ struct client_connection {
   char server_ip[HOSTNAME_BUFFER_SIZE];
   int server_port;
   mutex_t send_mutex;
-  crypto_handshake_context_t
-      *crypto_ctx; // Borrowed from network until its users join.
+  crypto_handshake_context_t *crypto_ctx; // Borrowed from network until its users join.
   h265_encoder_t *volatile video_encoder;
-  buffer_workspace_t
-      encoded_video_workspace; // Owned exclusively by the capture worker.
-  buffer_workspace_t
-      decoded_ascii_workspace; // Owned exclusively by the receive worker.
+  buffer_workspace_t encoded_video_workspace; // Owned exclusively by the capture worker.
+  buffer_workspace_t decoded_ascii_workspace; // Owned exclusively by the receive worker.
   atomic_t data_thread_exited;
   atomic_t frames_rendered;
   atomic_t snapshot_first_frame_time_ns;
@@ -116,9 +112,7 @@ struct client_connection {
 };
 
 // Zero means no outstanding ping; the clock itself may return zero at startup.
-static inline void
-client_connection_mark_ping_sent(client_connection_t *connection,
-                                 uint64_t timestamp_ns) {
+static inline void client_connection_mark_ping_sent(client_connection_t *connection, uint64_t timestamp_ns) {
   uint64_t empty = 0;
   if (!timestamp_ns)
     timestamp_ns = 1;

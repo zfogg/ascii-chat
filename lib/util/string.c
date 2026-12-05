@@ -302,8 +302,7 @@ const char *colored_string(log_color_t color, const char *text) {
   }
   // Priority 2: If --color NOT explicitly passed, use terminal detection
   else if (!g_color_flag_passed) {
-    use_colors = terminal_should_color_output(g_colored_string_fd,
-                                              options_terminal_settings());
+    use_colors = terminal_should_color_output(g_colored_string_fd, options_terminal_settings());
   }
   // Priority 3: If --color=false was explicitly passed, disable colors
   // (use_colors stays false)
@@ -329,13 +328,11 @@ const char *colored_string(log_color_t color, const char *text) {
     reset_code = "";
 
   // Format into rotating static buffer: color_code + text + reset_code
-  safe_snprintf(current_buf, COLORED_BUFFER_SIZE, "%s%s%s", color_code, text,
-                reset_code);
+  safe_snprintf(current_buf, COLORED_BUFFER_SIZE, "%s%s%s", color_code, text, reset_code);
   return current_buf;
 }
 
-void truncate_with_ellipsis_mode(const char *input, char *output,
-                                 size_t output_size, int max_width, bool utf8) {
+void truncate_with_ellipsis_mode(const char *input, char *output, size_t output_size, int max_width, bool utf8) {
   if (!output || output_size == 0) {
     return;
   }
@@ -345,8 +342,7 @@ void truncate_with_ellipsis_mode(const char *input, char *output,
   }
 
   size_t input_size = strlen(input);
-  size_t byte_limit =
-      input_size < output_size - 1 ? input_size : output_size - 1;
+  size_t byte_limit = input_size < output_size - 1 ? input_size : output_size - 1;
   size_t copy = utf8_prefix_bytes_for_width(input, byte_limit, max_width);
   if (copy == input_size) {
     memcpy(output, input, copy);
@@ -368,16 +364,13 @@ void truncate_with_ellipsis_mode(const char *input, char *output,
   if (byte_limit > input_size) {
     byte_limit = input_size;
   }
-  copy =
-      utf8_prefix_bytes_for_width(input, byte_limit, max_width - suffix_width);
+  copy = utf8_prefix_bytes_for_width(input, byte_limit, max_width - suffix_width);
   memcpy(output, input, copy);
   memcpy(output + copy, suffix, suffix_size);
 }
 
-void truncate_with_ellipsis(const char *input, char *output, size_t output_size,
-                            int max_width) {
-  truncate_with_ellipsis_mode(input, output, output_size, max_width,
-                              utf8_output_enabled());
+void truncate_with_ellipsis(const char *input, char *output, size_t output_size, int max_width) {
+  truncate_with_ellipsis_mode(input, output, output_size, max_width, utf8_output_enabled());
 }
 
 void strip_ansi_codes(const char *input, char *output, size_t output_size) {
@@ -398,8 +391,7 @@ void strip_ansi_codes(const char *input, char *output, size_t output_size) {
       // K, etc.) This handles patterns like: 38;5;74m, 0m, 38;2;255;0;0m, 2J,
       // H, etc.
       while (input[in_idx] != '\0') {
-        if ((input[in_idx] >= 'A' && input[in_idx] <= 'Z') ||
-            (input[in_idx] >= 'a' && input[in_idx] <= 'z')) {
+        if ((input[in_idx] >= 'A' && input[in_idx] <= 'Z') || (input[in_idx] >= 'a' && input[in_idx] <= 'z')) {
           in_idx++; // Skip the terminating letter
           break;
         }

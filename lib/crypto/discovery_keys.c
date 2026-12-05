@@ -13,8 +13,7 @@
 #define CRYPTO_DISCOVERY_KEYS_QUESTION_BUFFER_SIZE 2048
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
-#define SSH_ED25519_WIRE_KEY_SIZE                                              \
-  (sizeof(uint32_t) + 11 + sizeof(uint32_t) + ED25519_PUBLIC_KEY_SIZE)
+#define SSH_ED25519_WIRE_KEY_SIZE (sizeof(uint32_t) + 11 + sizeof(uint32_t) + ED25519_PUBLIC_KEY_SIZE)
 
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/tui/notice.h>
@@ -78,9 +77,7 @@ static bool is_official_server(const char *acds_server) {
 
   // In debug builds, also trust localhost for testing (IPv4 and IPv6)
 #ifndef NDEBUG
-  if (strcmp(server_lower, "localhost") == 0 ||
-      strcmp(server_lower, "127.0.0.1") == 0 ||
-      strcmp(server_lower, "::1") == 0) {
+  if (strcmp(server_lower, "localhost") == 0 || strcmp(server_lower, "127.0.0.1") == 0 || strcmp(server_lower, "::1") == 0) {
     return true;
   }
 #endif
@@ -92,9 +89,7 @@ static bool is_official_server(const char *acds_server) {
 // HTTPS Download and Key Loading
 // ============================================================================
 
-asciichat_error_t
-discovery_keys_download_https(const char *url,
-                              uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]) {
+asciichat_error_t discovery_keys_download_https(const char *url, uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]) {
   if (!url || !pubkey_out) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "NULL parameter");
   }
@@ -105,8 +100,7 @@ discovery_keys_download_https(const char *url,
   public_key_t key;
   asciichat_error_t result = parse_public_key(url, &key);
   if (result != ASCIICHAT_OK) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Failed to download and parse ACDS key from %s", url);
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to download and parse ACDS key from %s", url);
   }
 
   memcpy(pubkey_out, key.key, ED25519_PUBLIC_KEY_SIZE);
@@ -114,9 +108,7 @@ discovery_keys_download_https(const char *url,
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t
-discovery_keys_load_file(const char *file_path,
-                         uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]) {
+asciichat_error_t discovery_keys_load_file(const char *file_path, uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]) {
   if (!file_path || !pubkey_out) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "NULL parameter");
   }
@@ -127,8 +119,7 @@ discovery_keys_load_file(const char *file_path,
   public_key_t key;
   asciichat_error_t result = parse_public_key(file_path, &key);
   if (result != ASCIICHAT_OK) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to load ACDS key from file: %s",
-                     file_path);
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to load ACDS key from file: %s", file_path);
   }
 
   memcpy(pubkey_out, key.key, ED25519_PUBLIC_KEY_SIZE);
@@ -140,9 +131,7 @@ discovery_keys_load_file(const char *file_path,
 // Key Caching
 // ============================================================================
 
-asciichat_error_t discovery_keys_get_cache_path(const char *acds_server,
-                                                char *path_out,
-                                                size_t path_size) {
+asciichat_error_t discovery_keys_get_cache_path(const char *acds_server, char *path_out, size_t path_size) {
   if (!acds_server || !path_out || path_size == 0) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "NULL parameter");
   }
@@ -153,49 +142,39 @@ asciichat_error_t discovery_keys_get_cache_path(const char *acds_server,
   }
 
   // Path: ~/.config/ascii-chat/acds_keys/<hostname>/key.pub
-  safe_snprintf(path_out, path_size,
-                "%s" ACDS_KEYS_CACHE_DIR PATH_SEPARATOR_STR
-                "%s" PATH_SEPARATOR_STR "key.pub",
-                config_dir, acds_server);
+  safe_snprintf(path_out, path_size, "%s" ACDS_KEYS_CACHE_DIR PATH_SEPARATOR_STR "%s" PATH_SEPARATOR_STR "key.pub", config_dir, acds_server);
   SAFE_FREE(config_dir);
 
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t
-discovery_keys_load_cached(const char *acds_server,
-                           uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]) {
+asciichat_error_t discovery_keys_load_cached(const char *acds_server, uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]) {
   if (!acds_server || !pubkey_out) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "NULL parameter");
   }
 
   char cache_path[PLATFORM_MAX_PATH_LENGTH];
-  asciichat_error_t result = discovery_keys_get_cache_path(
-      acds_server, cache_path, sizeof(cache_path));
+  asciichat_error_t result = discovery_keys_get_cache_path(acds_server, cache_path, sizeof(cache_path));
   if (result != ASCIICHAT_OK) {
     return result;
   }
 
   // Check if cached key exists
   if (!platform_is_regular_file(cache_path)) {
-    return SET_ERRNO(ERROR_FILE_NOT_FOUND, "No cached key for ACDS server: %s",
-                     acds_server);
+    return SET_ERRNO(ERROR_FILE_NOT_FOUND, "No cached key for ACDS server: %s", acds_server);
   }
 
   // Load cached key using existing infrastructure
   return discovery_keys_load_file(cache_path, pubkey_out);
 }
 
-asciichat_error_t
-discovery_keys_save_cached(const char *acds_server,
-                           const uint8_t pubkey[ED25519_PUBLIC_KEY_SIZE]) {
+asciichat_error_t discovery_keys_save_cached(const char *acds_server, const uint8_t pubkey[ED25519_PUBLIC_KEY_SIZE]) {
   if (!acds_server || !pubkey) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "NULL parameter");
   }
 
   char cache_path[PLATFORM_MAX_PATH_LENGTH];
-  asciichat_error_t result = discovery_keys_get_cache_path(
-      acds_server, cache_path, sizeof(cache_path));
+  asciichat_error_t result = discovery_keys_get_cache_path(acds_server, cache_path, sizeof(cache_path));
   if (result != ASCIICHAT_OK) {
     return result;
   }
@@ -216,9 +195,7 @@ discovery_keys_save_cached(const char *acds_server,
     if (!platform_is_directory(dir_path)) {
       result = platform_mkdir_recursive(dir_path, 0700);
       if (result != ASCIICHAT_OK) {
-        return SET_ERRNO(ERROR_FILE_OPERATION,
-                         "Failed to create ACDS key cache directory: %s",
-                         dir_path);
+        return SET_ERRNO(ERROR_FILE_OPERATION, "Failed to create ACDS key cache directory: %s", dir_path);
       }
     }
   }
@@ -226,19 +203,15 @@ discovery_keys_save_cached(const char *acds_server,
   // Save key in OpenSSH public key format
   FILE *f = platform_fopen("file_stream", cache_path, "w");
   if (!f) {
-    return SET_ERRNO_SYS(ERROR_FILE_OPERATION,
-                         "Failed to create cache file: %s", cache_path);
+    return SET_ERRNO_SYS(ERROR_FILE_OPERATION, "Failed to create cache file: %s", cache_path);
   }
 
   // OpenSSH encodes a length-prefixed algorithm name followed by the key
   // string.
-  uint8_t wire_key[SSH_ED25519_WIRE_KEY_SIZE] = {
-      0,   0,   0,   11,  's', 's', 'h', '-', 'e', 'd',
-      '2', '5', '5', '1', '9', 0,   0,   0,   32};
+  uint8_t wire_key[SSH_ED25519_WIRE_KEY_SIZE] = {0, 0, 0, 11, 's', 's', 'h', '-', 'e', 'd', '2', '5', '5', '1', '9', 0, 0, 0, 32};
   memcpy(wire_key + 19, pubkey, ED25519_PUBLIC_KEY_SIZE);
   char base64_key[CRYPTO_DISCOVERY_KEYS_BASE64_KEY_BUFFER_SIZE];
-  sodium_bin2base64(base64_key, sizeof(base64_key), wire_key, sizeof(wire_key),
-                    sodium_base64_VARIANT_ORIGINAL);
+  sodium_bin2base64(base64_key, sizeof(base64_key), wire_key, sizeof(wire_key), sodium_base64_VARIANT_ORIGINAL);
 
   fprintf(f, "ssh-ed25519 %s acds-cached-key\n", base64_key);
   fclose(f);
@@ -253,16 +226,14 @@ asciichat_error_t discovery_keys_clear_cache(const char *acds_server) {
   }
 
   char cache_path[PLATFORM_MAX_PATH_LENGTH];
-  asciichat_error_t result = discovery_keys_get_cache_path(
-      acds_server, cache_path, sizeof(cache_path));
+  asciichat_error_t result = discovery_keys_get_cache_path(acds_server, cache_path, sizeof(cache_path));
   if (result != ASCIICHAT_OK) {
     return result;
   }
 
   if (platform_is_regular_file(cache_path)) {
     if (remove(cache_path) != 0) {
-      return SET_ERRNO_SYS(ERROR_FILE_OPERATION,
-                           "Failed to delete cached key: %s", cache_path);
+      return SET_ERRNO_SYS(ERROR_FILE_OPERATION, "Failed to delete cached key: %s", cache_path);
     }
     log_debug("Cleared cached ACDS key for server: %s", acds_server);
   }
@@ -274,33 +245,27 @@ asciichat_error_t discovery_keys_clear_cache(const char *acds_server) {
 // User Verification for Key Changes
 // ============================================================================
 
-asciichat_error_t discovery_keys_verify_change(
-    const char *acds_server, const uint8_t old_pubkey[ED25519_PUBLIC_KEY_SIZE],
-    const uint8_t new_pubkey[ED25519_PUBLIC_KEY_SIZE]) {
+asciichat_error_t discovery_keys_verify_change(const char *acds_server, const uint8_t old_pubkey[ED25519_PUBLIC_KEY_SIZE], const uint8_t new_pubkey[ED25519_PUBLIC_KEY_SIZE]) {
   if (!acds_server || !old_pubkey || !new_pubkey) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "NULL parameter");
   }
 
-  char old_fingerprint[HEX_STRING_SIZE_32],
-      new_fingerprint[CRYPTO_DISCOVERY_KEYS_NEW_FINGERPRINT_BUFFER_SIZE];
+  char old_fingerprint[HEX_STRING_SIZE_32], new_fingerprint[CRYPTO_DISCOVERY_KEYS_NEW_FINGERPRINT_BUFFER_SIZE];
   compute_key_fingerprint(old_pubkey, old_fingerprint);
   compute_key_fingerprint(new_pubkey, new_fingerprint);
 
   // Ask user to confirm
   char question[CRYPTO_DISCOVERY_KEYS_QUESTION_BUFFER_SIZE];
-  safe_snprintf(
-      question, sizeof(question),
-      "ACDS SERVER KEY HAS CHANGED\nServer: %s\n\nOld SHA256: %s\nNew SHA256: "
-      "%s\n\n"
-      "This may indicate key rotation or a man-in-the-middle attack.\n"
-      "Verify the new fingerprint with the operator before "
-      "accepting.\n\nAccept new ACDS server key",
-      acds_server, old_fingerprint, new_fingerprint);
-  bool accepted = ui_notice_confirm_kind(UI_PROMPT_DISCOVERY_KEY_CHANGE,
-                                         UI_NOTICE_DANGER, question, 120);
+  safe_snprintf(question, sizeof(question),
+                "ACDS SERVER KEY HAS CHANGED\nServer: %s\n\nOld SHA256: %s\nNew SHA256: "
+                "%s\n\n"
+                "This may indicate key rotation or a man-in-the-middle attack.\n"
+                "Verify the new fingerprint with the operator before "
+                "accepting.\n\nAccept new ACDS server key",
+                acds_server, old_fingerprint, new_fingerprint);
+  bool accepted = ui_notice_confirm_kind(UI_PROMPT_DISCOVERY_KEY_CHANGE, UI_NOTICE_DANGER, question, 120);
   if (!accepted) {
-    return SET_ERRNO(ERROR_CRYPTO_VERIFICATION,
-                     "User rejected ACDS key change for: %s", acds_server);
+    return SET_ERRNO(ERROR_CRYPTO_VERIFICATION, "User rejected ACDS key change for: %s", acds_server);
   }
 
   log_info("User accepted ACDS key change for: %s", acds_server);
@@ -311,9 +276,7 @@ asciichat_error_t discovery_keys_verify_change(
 // Main Verification Function
 // ============================================================================
 
-asciichat_error_t
-discovery_keys_verify(const char *acds_server, const char *key_spec,
-                      uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]) {
+asciichat_error_t discovery_keys_verify(const char *acds_server, const char *key_spec, uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]) {
   if (!acds_server || !pubkey_out) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "NULL parameter");
   }
@@ -338,8 +301,7 @@ discovery_keys_verify(const char *acds_server, const char *key_spec,
     }
 
     if (result != ASCIICHAT_OK) {
-      return SET_ERRNO(ERROR_NETWORK,
-                       "Failed to download key from official ACDS server");
+      return SET_ERRNO(ERROR_NETWORK, "Failed to download key from official ACDS server");
     }
 
     memcpy(new_pubkey, key.key, ED25519_PUBLIC_KEY_SIZE);
@@ -358,8 +320,7 @@ discovery_keys_verify(const char *acds_server, const char *key_spec,
     public_key_t key;
     result = parse_public_key(key_spec, &key);
     if (result != ASCIICHAT_OK) {
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Failed to load/download ACDS key from: %s", key_spec);
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to load/download ACDS key from: %s", key_spec);
     }
 
     memcpy(new_pubkey, key.key, ED25519_PUBLIC_KEY_SIZE);
@@ -376,8 +337,7 @@ discovery_keys_verify(const char *acds_server, const char *key_spec,
     // Cached key exists - compare
     if (memcmp(cached_pubkey, new_pubkey, ED25519_PUBLIC_KEY_SIZE) != 0) {
       // Key changed - require user verification
-      result =
-          discovery_keys_verify_change(acds_server, cached_pubkey, new_pubkey);
+      result = discovery_keys_verify_change(acds_server, cached_pubkey, new_pubkey);
       if (result != ASCIICHAT_OK) {
         return result; // User rejected or error
       }

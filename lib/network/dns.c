@@ -18,8 +18,7 @@ bool dns_test_connectivity(const char *hostname) {
   }
 
   char ascii_hostname[HOSTNAME_BUFFER_SIZE];
-  asciichat_error_t normalized =
-      hostname_to_ascii(hostname, ascii_hostname, sizeof(ascii_hostname));
+  asciichat_error_t normalized = hostname_to_ascii(hostname, ascii_hostname, sizeof(ascii_hostname));
   if (normalized != ASCIICHAT_OK)
     return false;
   hostname = ascii_hostname;

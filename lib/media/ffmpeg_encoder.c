@@ -65,36 +65,33 @@ struct ffmpeg_encoder_s {
   bool live_timing;
   int64_t last_video_pts;
   int frame_count;
-  int64_t video_pts; // Cumulative PTS for proper frame timestamps
-  int fps;           // Frames per second (for duration calculation)
-  int is_image;      // Single-frame format (PNG, JPG)
+  int64_t video_pts;                 // Cumulative PTS for proper frame timestamps
+  int fps;                           // Frames per second (for duration calculation)
+  int is_image;                      // Single-frame format (PNG, JPG)
   enum AVPixelFormat target_pix_fmt; // RGB24 for images, YUV420P for video
   int has_audio_stream;              // Whether audio stream was created
   int is_stdout_pipe;                // Whether writing to stdout (non-seekable)
-  FILE *stdout_stream; // Retained before LOG_IO temporarily redirects stdio
-  uint64_t previous_captured_ns;   // Previous frame's capture timestamp (for
-                                   // snapshot mode)
-  double snapshot_actual_duration; // Actual wall-clock duration in snapshot
-                                   // mode (seconds)
-  uint64_t snapshot_elapsed_ns;    // Current elapsed time in snapshot mode for
-                                   // dynamic frame duration
+  FILE *stdout_stream;               // Retained before LOG_IO temporarily redirects stdio
+  uint64_t previous_captured_ns;     // Previous frame's capture timestamp (for
+                                     // snapshot mode)
+  double snapshot_actual_duration;   // Actual wall-clock duration in snapshot
+                                     // mode (seconds)
+  uint64_t snapshot_elapsed_ns;      // Current elapsed time in snapshot mode for
+                                     // dynamic frame duration
 
   // Frame timing from capture timestamps
   uint64_t first_frame_captured_ns; // Wall-clock timestamp of first frame (0 =
                                     // not set)
 
   // Snapshot mode frame distribution
-  int estimated_frame_count; // Expected frame count for snapshot mode (fps *
-                             // snapshot_delay)
+  int estimated_frame_count;        // Expected frame count for snapshot mode (fps *
+                                    // snapshot_delay)
   int64_t estimated_frame_duration; // Duration each frame should have in stream
                                     // time_base units
 };
 
 // Determine audio codec from file extension
-static void get_audio_codec_from_extension(const char *path,
-                                           const char **audio_codec,
-                                           enum AVSampleFormat *sample_fmt,
-                                           int *has_audio) {
+static void get_audio_codec_from_extension(const char *path, const char **audio_codec, enum AVSampleFormat *sample_fmt, int *has_audio) {
   const char *dot = strrchr(path, '.');
   *has_audio = 0;
   *audio_codec = NULL;
@@ -147,9 +144,7 @@ static void get_audio_codec_from_extension(const char *path,
     *has_audio = 1;
     *audio_codec = "aac";
     *sample_fmt = AV_SAMPLE_FMT_FLTP;
-  } else if (strcmp(ext, "gif") == 0 || strcmp(ext, "png") == 0 ||
-             strcmp(ext, "jpg") == 0 || strcmp(ext, "jpeg") == 0 ||
-             strcmp(ext, "bmp") == 0 || strcmp(ext, "webp") == 0) {
+  } else if (strcmp(ext, "gif") == 0 || strcmp(ext, "png") == 0 || strcmp(ext, "jpg") == 0 || strcmp(ext, "jpeg") == 0 || strcmp(ext, "bmp") == 0 || strcmp(ext, "webp") == 0) {
     *has_audio = 0;
     *audio_codec = NULL;
     *sample_fmt = AV_SAMPLE_FMT_NONE;
@@ -162,9 +157,7 @@ static void get_audio_codec_from_extension(const char *path,
 }
 
 // Determine codec, format, and pixel format from file extension
-static void get_codec_from_extension(const char *path, const char **codec,
-                                     const char **format, int *is_image,
-                                     enum AVPixelFormat *pix_fmt) {
+static void get_codec_from_extension(const char *path, const char **codec, const char **format, int *is_image, enum AVPixelFormat *pix_fmt) {
   const char *dot = strrchr(path, '.');
   *is_image = 0;
   *pix_fmt = AV_PIX_FMT_YUV420P; // Default
@@ -243,14 +236,12 @@ static void get_codec_from_extension(const char *path, const char **codec,
 }
 
 // Initialize audio stream for encoder
-static asciichat_error_t encoder_init_audio_stream(ffmpeg_encoder_t *enc,
-                                                   const char *output_path) {
+static asciichat_error_t encoder_init_audio_stream(ffmpeg_encoder_t *enc, const char *output_path) {
   const char *audio_codec_name = NULL;
   enum AVSampleFormat target_sample_fmt = AV_SAMPLE_FMT_NONE;
   int has_audio = 0;
 
-  get_audio_codec_from_extension(output_path, &audio_codec_name,
-                                 &target_sample_fmt, &has_audio);
+  get_audio_codec_from_extension(output_path, &audio_codec_name, &target_sample_fmt, &has_audio);
 
   if (!has_audio) {
     log_debug("no audio for format");
@@ -292,8 +283,7 @@ static asciichat_error_t encoder_init_audio_stream(ffmpeg_encoder_t *enc,
 
   // Open audio codec (capture FFmpeg logs)
   int ret = 0;
-  LOG_IO("ffmpeg",
-         { ret = avcodec_open2(enc->audio_codec_ctx, audio_codec, NULL); });
+  LOG_IO("ffmpeg", { ret = avcodec_open2(enc->audio_codec_ctx, audio_codec, NULL); });
   if (ret < 0) {
     log_warn("avcodec_open2 for audio failed");
     avcodec_free_context(&enc->audio_codec_ctx);
@@ -302,8 +292,7 @@ static asciichat_error_t encoder_init_audio_stream(ffmpeg_encoder_t *enc,
   }
 
   // Copy codec parameters to stream
-  ret = avcodec_parameters_from_context(enc->audio_stream->codecpar,
-                                        enc->audio_codec_ctx);
+  ret = avcodec_parameters_from_context(enc->audio_stream->codecpar, enc->audio_codec_ctx);
   if (ret < 0) {
     log_warn("avcodec_parameters_from_context for audio failed");
     avcodec_free_context(&enc->audio_codec_ctx);
@@ -333,8 +322,7 @@ static asciichat_error_t encoder_init_audio_stream(ffmpeg_encoder_t *enc,
   }
 
   // Allocate buffer for partial frames (accumulator)
-  enc->audio_partial_buf =
-      SAFE_MALLOC(enc->audio_frame_size * 2 * sizeof(float), float *);
+  enc->audio_partial_buf = SAFE_MALLOC(enc->audio_frame_size * 2 * sizeof(float), float *);
   enc->audio_partial_len = 0;
 
   // Create resampler from input format (AV_SAMPLE_FMT_FLT interleaved stereo
@@ -353,15 +341,13 @@ static asciichat_error_t encoder_init_audio_stream(ffmpeg_encoder_t *enc,
   AVChannelLayout in_ch_layout = AV_CHANNEL_LAYOUT_STEREO;
   av_opt_set_chlayout(enc->audio_swr_ctx, "in_chlayout", &in_ch_layout, 0);
   av_opt_set_int(enc->audio_swr_ctx, "in_sample_rate", 48000, 0);
-  av_opt_set_sample_fmt(enc->audio_swr_ctx, "in_sample_fmt", AV_SAMPLE_FMT_FLT,
-                        0);
+  av_opt_set_sample_fmt(enc->audio_swr_ctx, "in_sample_fmt", AV_SAMPLE_FMT_FLT, 0);
 
   // Set output format
   AVChannelLayout out_ch_layout = AV_CHANNEL_LAYOUT_STEREO;
   av_opt_set_chlayout(enc->audio_swr_ctx, "out_chlayout", &out_ch_layout, 0);
   av_opt_set_int(enc->audio_swr_ctx, "out_sample_rate", 48000, 0);
-  av_opt_set_sample_fmt(enc->audio_swr_ctx, "out_sample_fmt", target_sample_fmt,
-                        0);
+  av_opt_set_sample_fmt(enc->audio_swr_ctx, "out_sample_fmt", target_sample_fmt, 0);
 
   // Initialize the resampler
   ret = swr_init(enc->audio_swr_ctx);
@@ -377,8 +363,7 @@ static asciichat_error_t encoder_init_audio_stream(ffmpeg_encoder_t *enc,
 
   enc->audio_pts = 0;
   enc->has_audio_stream = 1;
-  log_debug("audio stream initialized with codec=%s, frame_size=%d",
-            audio_codec_name, enc->audio_frame_size);
+  log_debug("audio stream initialized with codec=%s, frame_size=%d", audio_codec_name, enc->audio_frame_size);
 
   return ASCIICHAT_OK;
 }
@@ -393,8 +378,7 @@ static void encoder_init_snapshot_timing(ffmpeg_encoder_t *enc, int fps) {
   // correctly
   bool snapshot_mode = GET_OPTION(snapshot_mode);
   double snapshot_delay = GET_OPTION(snapshot_delay);
-  log_debug("snapshot_mode=%d, snapshot_delay=%.1f, input_fps=%d",
-            snapshot_mode, snapshot_delay, fps);
+  log_debug("snapshot_mode=%d, snapshot_delay=%.1f, input_fps=%d", snapshot_mode, snapshot_delay, fps);
 
   if (snapshot_mode && snapshot_delay > 0) {
     // For snapshot mode: if we capture at input_fps for snapshot_delay seconds,
@@ -405,8 +389,7 @@ static void encoder_init_snapshot_timing(ffmpeg_encoder_t *enc, int fps) {
     // Example: 30fps input for 3s → ~90 frames → output at 30fps → 90/30 = 3
     // seconds ✓
 
-    log_info("Snapshot mode snapshot_delay=%.1f, input_fps=%d", snapshot_delay,
-             fps);
+    log_info("Snapshot mode snapshot_delay=%.1f, input_fps=%d", snapshot_delay, fps);
     log_info("  → Will estimate ~%.0f frames, output FPS=%d makes durations "
              "sum to %.1f seconds",
              fps * snapshot_delay, fps, snapshot_delay);
@@ -449,31 +432,25 @@ static const AVCodec *encoder_find_video_codec(const char *codec_name) {
       codec = avcodec_find_encoder(AV_CODEC_ID_H264);
     }
     if (codec) {
-      log_info(
-          "ffmpeg: using fallback H.264 encoder '%s' (libx264 not available)",
-          codec->name);
+      log_info("ffmpeg: using fallback H.264 encoder '%s' (libx264 not available)", codec->name);
     }
   }
   if (!codec && strcmp(codec_name, "libvpx-vp9") == 0) {
     // Homebrew and distribution FFmpeg builds do not consistently expose the
     // libvpx VP9 encoder under the preferred name. Both VP9 and VP8 remain
     // valid WebM video codecs.
-    static const char *webm_fallbacks[] = {"libvpx", "vp9", "libvpx-vp8", "vp8",
-                                           NULL};
+    static const char *webm_fallbacks[] = {"libvpx", "vp9", "libvpx-vp8", "vp8", NULL};
     for (int i = 0; webm_fallbacks[i] && !codec; ++i)
       codec = avcodec_find_encoder_by_name(webm_fallbacks[i]);
     if (codec) {
-      log_info(
-          "ffmpeg: using fallback WebM encoder '%s' (libvpx-vp9 not available)",
-          codec->name);
+      log_info("ffmpeg: using fallback WebM encoder '%s' (libvpx-vp9 not available)", codec->name);
     }
   }
   return codec;
 }
 
 // On failure, setup helpers release the partially initialized encoder.
-static asciichat_error_t encoder_init_video_stream(ffmpeg_encoder_t *enc,
-                                                   const char *codec_name) {
+static asciichat_error_t encoder_init_video_stream(ffmpeg_encoder_t *enc, const char *codec_name) {
   int ret;
   int width_px = enc->width_px;
   int height_px = enc->height_px;
@@ -514,8 +491,7 @@ static asciichat_error_t encoder_init_video_stream(ffmpeg_encoder_t *enc,
 
   // Set bitrate for high quality (music-level quality)
   // Use ~5-10 Mbps per megapixel for visually lossless quality
-  int bitrate =
-      (width_px * height_px * 10) / 1024; // higher quality estimate in kbps
+  int bitrate = (width_px * height_px * 10) / 1024; // higher quality estimate in kbps
   if (bitrate < 4000)
     bitrate = 4000; // Minimum 4000 kbps for quality
   if (bitrate > 50000)
@@ -539,8 +515,7 @@ static asciichat_error_t encoder_init_video_stream(ffmpeg_encoder_t *enc,
   }
 
   // Open codec (capture encoder startup logs).
-  LOG_IO("ffmpeg",
-         { ret = avcodec_open2(enc->codec_ctx, codec, &codec_opts); });
+  LOG_IO("ffmpeg", { ret = avcodec_open2(enc->codec_ctx, codec, &codec_opts); });
   av_dict_free(&codec_opts);
   if (ret < 0) {
     char error_message[AV_ERROR_MAX_STRING_SIZE];
@@ -548,8 +523,7 @@ static asciichat_error_t encoder_init_video_stream(ffmpeg_encoder_t *enc,
     avcodec_free_context(&enc->codec_ctx);
     avformat_free_context(enc->fmt_ctx);
     SAFE_FREE(enc);
-    return SET_ERRNO(ERROR_INIT, "ffmpeg: avcodec_open2 failed for %s: %s (%d)",
-                     codec->name, error_message, ret);
+    return SET_ERRNO(ERROR_INIT, "ffmpeg: avcodec_open2 failed for %s: %s (%d)", codec->name, error_message, ret);
   }
 
   // Copy codec parameters to stream
@@ -558,15 +532,13 @@ static asciichat_error_t encoder_init_video_stream(ffmpeg_encoder_t *enc,
     avcodec_free_context(&enc->codec_ctx);
     avformat_free_context(enc->fmt_ctx);
     SAFE_FREE(enc);
-    return SET_ERRNO(ERROR_INIT,
-                     "ffmpeg: avcodec_parameters_from_context failed");
+    return SET_ERRNO(ERROR_INIT, "ffmpeg: avcodec_parameters_from_context failed");
   }
 
   return ASCIICHAT_OK;
 }
 
-static AVDictionary *encoder_create_muxer_options(const ffmpeg_encoder_t *enc,
-                                                  const char *output_path) {
+static AVDictionary *encoder_create_muxer_options(const ffmpeg_encoder_t *enc, const char *output_path) {
   // Muxer options for proper MP4 container structure
   AVDictionary *opts = NULL;
 
@@ -636,15 +608,9 @@ static asciichat_error_t encoder_init_video_frames(ffmpeg_encoder_t *enc) {
     if ((int64_t)width_px * height_px >= 1000000 && conversion_threads > 1) {
       struct SwsContext *context = sws_alloc_context();
       if (context) {
-        int configured =
-            av_opt_set_int(context, "srcw", enc->source_width, 0) |
-            av_opt_set_int(context, "srch", enc->source_height, 0) |
-            av_opt_set_int(context, "dstw", width_px, 0) |
-            av_opt_set_int(context, "dsth", height_px, 0) |
-            av_opt_set_int(context, "src_format", AV_PIX_FMT_RGBA, 0) |
-            av_opt_set_int(context, "dst_format", enc->target_pix_fmt, 0) |
-            av_opt_set_int(context, "sws_flags", SWS_BICUBIC, 0) |
-            av_opt_set_int(context, "threads", conversion_threads, 0);
+        int configured = av_opt_set_int(context, "srcw", enc->source_width, 0) | av_opt_set_int(context, "srch", enc->source_height, 0) | av_opt_set_int(context, "dstw", width_px, 0) |
+                         av_opt_set_int(context, "dsth", height_px, 0) | av_opt_set_int(context, "src_format", AV_PIX_FMT_RGBA, 0) | av_opt_set_int(context, "dst_format", enc->target_pix_fmt, 0) |
+                         av_opt_set_int(context, "sws_flags", SWS_BICUBIC, 0) | av_opt_set_int(context, "threads", conversion_threads, 0);
         if (configured >= 0 && sws_init_context(context, NULL, NULL) >= 0)
           enc->sws_ctx = context;
         else
@@ -652,9 +618,7 @@ static asciichat_error_t encoder_init_video_frames(ffmpeg_encoder_t *enc) {
       }
     }
     if (!enc->sws_ctx)
-      enc->sws_ctx = sws_getContext(
-          enc->source_width, enc->source_height, AV_PIX_FMT_RGBA, width_px,
-          height_px, enc->target_pix_fmt, SWS_BICUBIC, NULL, NULL, NULL);
+      enc->sws_ctx = sws_getContext(enc->source_width, enc->source_height, AV_PIX_FMT_RGBA, width_px, height_px, enc->target_pix_fmt, SWS_BICUBIC, NULL, NULL, NULL);
   });
   if (!enc->sws_ctx) {
     av_frame_free(&enc->frame);
@@ -676,13 +640,10 @@ static int encoder_stdout_write(void *opaque, uint8_t *data, int size) {
 #endif
   if (size < 0)
     return AVERROR(EINVAL);
-  return stdout_writer_write(opaque, data, (size_t)size) == ASCIICHAT_OK
-             ? size
-             : AVERROR(EIO);
+  return stdout_writer_write(opaque, data, (size_t)size) == ASCIICHAT_OK ? size : AVERROR(EIO);
 }
 
-static void encoder_log_callback(void *context, int level, const char *format,
-                                 va_list args) {
+static void encoder_log_callback(void *context, int level, const char *format, va_list args) {
   (void)context;
   if (level > av_log_get_level())
     return;
@@ -711,9 +672,7 @@ static void encoder_close_io(ffmpeg_encoder_t *enc) {
   }
 }
 
-static asciichat_error_t encoder_open_output(ffmpeg_encoder_t *enc,
-                                             const char *output_path,
-                                             AVDictionary *opts) {
+static asciichat_error_t encoder_open_output(ffmpeg_encoder_t *enc, const char *output_path, AVDictionary *opts) {
   int ret;
   // Open output file or stdout
   if (!(enc->fmt_ctx->oformat->flags & AVFMT_NOFILE)) {
@@ -727,9 +686,7 @@ static asciichat_error_t encoder_open_output(ffmpeg_encoder_t *enc,
       }
       uint8_t *buffer = av_malloc(FFMPEG_STDOUT_AVIO_BUFFER_SIZE);
       if (buffer && enc->stdout_stream)
-        enc->fmt_ctx->pb = avio_alloc_context(
-            buffer, FFMPEG_STDOUT_AVIO_BUFFER_SIZE, 1, enc->stdout_stream, NULL,
-            encoder_stdout_write, NULL);
+        enc->fmt_ctx->pb = avio_alloc_context(buffer, FFMPEG_STDOUT_AVIO_BUFFER_SIZE, 1, enc->stdout_stream, NULL, encoder_stdout_write, NULL);
       if (!enc->fmt_ctx->pb) {
         av_free(buffer);
         if (enc->stdout_stream) {
@@ -750,8 +707,7 @@ static asciichat_error_t encoder_open_output(ffmpeg_encoder_t *enc,
       avcodec_free_context(&enc->codec_ctx);
       avformat_free_context(enc->fmt_ctx);
       SAFE_FREE(enc);
-      return SET_ERRNO(ERROR_INIT, "ffmpeg: avio_open failed for '%s'",
-                       open_path);
+      return SET_ERRNO(ERROR_INIT, "ffmpeg: avio_open failed for '%s'", open_path);
     }
   }
 
@@ -778,40 +734,26 @@ static void encoder_set_snapshot_frame_duration(ffmpeg_encoder_t *enc) {
   // snapshot mode
   bool snapshot_mode_after_header = GET_OPTION(snapshot_mode);
   double snapshot_delay_after_header = GET_OPTION(snapshot_delay);
-  if (snapshot_mode_after_header && enc->estimated_frame_count > 0 &&
-      snapshot_delay_after_header > 0) {
+  if (snapshot_mode_after_header && enc->estimated_frame_count > 0 && snapshot_delay_after_header > 0) {
     // Each frame should span: snapshot_delay / estimated_frame_count seconds
     // In stream time_base units: (snapshot_delay * time_base.den) /
     // estimated_frame_count
-    enc->estimated_frame_duration =
-        (int64_t)((snapshot_delay_after_header *
-                   (double)enc->stream->time_base.den) /
-                  enc->estimated_frame_count);
+    enc->estimated_frame_duration = (int64_t)((snapshot_delay_after_header * (double)enc->stream->time_base.den) / enc->estimated_frame_count);
     log_debug("Calculated estimated_frame_duration=%lld time_base units "
               "for snapshot mode (snapshot_delay=%.2f, estimated_frames=%d, "
               "time_base=%d/%d)",
-              (long long)enc->estimated_frame_duration,
-              snapshot_delay_after_header, enc->estimated_frame_count,
-              enc->stream->time_base.num, enc->stream->time_base.den);
+              (long long)enc->estimated_frame_duration, snapshot_delay_after_header, enc->estimated_frame_count, enc->stream->time_base.num, enc->stream->time_base.den);
   }
 }
 
-asciichat_error_t ffmpeg_encoder_create(const char *output_path, int width_px,
-                                        int height_px, int fps,
-                                        ffmpeg_encoder_t **out) {
-  return ffmpeg_encoder_create_scaled(output_path, width_px, height_px,
-                                      width_px, height_px, fps, out);
+asciichat_error_t ffmpeg_encoder_create(const char *output_path, int width_px, int height_px, int fps, ffmpeg_encoder_t **out) {
+  return ffmpeg_encoder_create_scaled(output_path, width_px, height_px, width_px, height_px, fps, out);
 }
 
-asciichat_error_t ffmpeg_encoder_create_scaled(const char *output_path,
-                                               int source_width,
-                                               int source_height, int width_px,
-                                               int height_px, int fps,
-                                               ffmpeg_encoder_t **out) {
+asciichat_error_t ffmpeg_encoder_create_scaled(const char *output_path, int source_width, int source_height, int width_px, int height_px, int fps, ffmpeg_encoder_t **out) {
   log_info("output=%s, %dx%d @ %dfps", output_path, width_px, height_px, fps);
 
-  if (!output_path || !out || source_width <= 0 || source_height <= 0 ||
-      width_px <= 0 || height_px <= 0)
+  if (!output_path || !out || source_width <= 0 || source_height <= 0 || width_px <= 0 || height_px <= 0)
     return SET_ERRNO(ERROR_INVALID_PARAM, "invalid parameters");
   if (strcmp(output_path, "pipe:") == 0)
     output_path = "-";
@@ -841,25 +783,20 @@ asciichat_error_t ffmpeg_encoder_create_scaled(const char *output_path,
   // For stdout, use "fake.mp4" to default to MP4 format
   const char *detection_path = output_path;
   if (output_path && strcmp(output_path, "-") == 0) {
-    detection_path =
-        "fake.mp4"; // Fake path for format detection when piping to stdout
+    detection_path = "fake.mp4"; // Fake path for format detection when piping to stdout
     log_debug("Using MP4 format for stdout piping");
   }
 
   const char *codec_name = NULL, *format_name = NULL;
-  get_codec_from_extension(detection_path, &codec_name, &format_name,
-                           &enc->is_image, &enc->target_pix_fmt);
+  get_codec_from_extension(detection_path, &codec_name, &format_name, &enc->is_image, &enc->target_pix_fmt);
 
-  log_debug("%s (%s, %dx%d @ %dfps, %s)", output_path, codec_name, width_px,
-            height_px, fps, enc->is_image ? "image" : "video");
+  log_debug("%s (%s, %dx%d @ %dfps, %s)", output_path, codec_name, width_px, height_px, fps, enc->is_image ? "image" : "video");
 
   // Allocate output media context
-  int ret = avformat_alloc_output_context2(&enc->fmt_ctx, NULL, format_name,
-                                           output_path);
+  int ret = avformat_alloc_output_context2(&enc->fmt_ctx, NULL, format_name, output_path);
   if (ret < 0) {
     SAFE_FREE(enc);
-    return SET_ERRNO(ERROR_INIT,
-                     "ffmpeg: avformat_alloc_output_context2 failed");
+    return SET_ERRNO(ERROR_INIT, "ffmpeg: avformat_alloc_output_context2 failed");
   }
 
   asciichat_error_t result = encoder_init_video_stream(enc, codec_name);
@@ -891,26 +828,21 @@ asciichat_error_t ffmpeg_encoder_create_scaled(const char *output_path,
   /* Register encoder with named registry */
   NAMED_REGISTER_FFMPEG_ENCODER(enc, output_path, NULL);
 
-  log_info("SUCCESS: encoder initialized, frame_count=0, fps=%d, dims=%dx%d",
-           enc->fps, enc->width_px, enc->height_px);
+  log_info("SUCCESS: encoder initialized, frame_count=0, fps=%d, dims=%dx%d", enc->fps, enc->width_px, enc->height_px);
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc,
-                                             const uint8_t *rgb, int pitch,
-                                             uint64_t captured_ns) {
+asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc, const uint8_t *rgb, int pitch, uint64_t captured_ns) {
   if (!enc || !rgb)
     return SET_ERRNO(ERROR_INVALID_PARAM, "NULL input");
 
   // Initialize first frame capture time on first call
   if (enc->first_frame_captured_ns == 0) {
     enc->first_frame_captured_ns = captured_ns;
-    log_debug("first frame captured at %llu ns",
-              (unsigned long long)captured_ns);
+    log_debug("first frame captured at %llu ns", (unsigned long long)captured_ns);
   }
 
-  log_debug_every(5 * US_PER_SEC_INT, "Encoding frame %d, %dx%d",
-                  enc->frame_count, enc->width_px, enc->height_px);
+  log_debug_every(5 * US_PER_SEC_INT, "Encoding frame %d, %dx%d", enc->frame_count, enc->width_px, enc->height_px);
 
   // Set up RGBA frame for conversion
   uint8_t *data[1] = {(uint8_t *)rgb};
@@ -927,9 +859,7 @@ asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc,
 
   // Convert RGBA to target format
   uint64_t conversion_started_ns = time_get_ns();
-  sws_scale(enc->sws_ctx, (const uint8_t *const *)data, linesize, 0,
-            enc->source_height, enc->frame_encoded->data,
-            enc->frame_encoded->linesize);
+  sws_scale(enc->sws_ctx, (const uint8_t *const *)data, linesize, 0, enc->source_height, enc->frame_encoded->data, enc->frame_encoded->linesize);
   uint64_t converted_ns = time_get_ns();
 
   // Set frame duration based on mode
@@ -942,22 +872,17 @@ asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc,
 
   // Use FPS-based frame duration (snapshot mode adjusts total duration in
   // destroy())
-  frame_duration = enc->codec_ctx->time_base.den /
-                   (enc->codec_ctx->time_base.num * enc->fps);
+  frame_duration = enc->codec_ctx->time_base.den / (enc->codec_ctx->time_base.num * enc->fps);
 
   enc->frame_encoded->duration = frame_duration;
 
   // Track this frame's capture timestamp for duration calculation of next frame
   if (snapshot_mode) {
-    uint64_t frame_dur_ms =
-        (enc->previous_captured_ns > 0)
-            ? (captured_ns - enc->previous_captured_ns) / 1000000
-            : 0;
+    uint64_t frame_dur_ms = (enc->previous_captured_ns > 0) ? (captured_ns - enc->previous_captured_ns) / 1000000 : 0;
     if (enc->frame_count <= 2) {
       log_info("ffmpeg: frame %d SET duration=%lld units (%.3fms since last, "
                "codec_base=1/%d)",
-               enc->frame_count, (long long)frame_duration,
-               (double)frame_dur_ms, enc->codec_ctx->time_base.den);
+               enc->frame_count, (long long)frame_duration, (double)frame_dur_ms, enc->codec_ctx->time_base.den);
     }
     enc->previous_captured_ns = captured_ns;
   }
@@ -966,8 +891,7 @@ asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc,
   // time_base is {1, fps}, so 1 PTS unit = 1/fps seconds
   // Convert elapsed nanoseconds to PTS units: elapsed_ns * fps / 1_000_000_000
   uint64_t elapsed_ns = captured_ns - enc->first_frame_captured_ns;
-  int64_t pts_from_timestamp =
-      (int64_t)((elapsed_ns * (uint64_t)enc->fps) / 1000000000ULL);
+  int64_t pts_from_timestamp = (int64_t)((elapsed_ns * (uint64_t)enc->fps) / 1000000000ULL);
 
   // Normal file rendering is constant-frame-rate. Wall-clock capture timestamps
   // include scheduler jitter and can create gaps or duplicate PTS values, so
@@ -980,8 +904,7 @@ asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc,
 
   // For snapshot sources without an estimated frame count, distribute frames
   // linearly across the actual duration once the capture duration is known.
-  if (snapshot_mode && !enc->has_audio_stream && !enc->live_timing &&
-      enc->estimated_frame_count == 0) {
+  if (snapshot_mode && !enc->has_audio_stream && !enc->live_timing && enc->estimated_frame_count == 0) {
     extern uint64_t g_snapshot_actual_duration_ms;
     extern uint64_t g_snapshot_last_capture_elapsed_ns;
     if (g_snapshot_actual_duration_ms > 0) {
@@ -989,31 +912,22 @@ asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc,
       // total duration pts = (frame_elapsed_ns / total_elapsed_ns) *
       // actual_duration_sec * fps This ensures frame 0 is at 0s and last frame
       // is at actual_duration_sec
-      double actual_duration_sec =
-          (double)g_snapshot_actual_duration_ms / 1000.0;
-      double total_elapsed_sec =
-          (double)g_snapshot_last_capture_elapsed_ns / (double)NS_PER_SEC_INT;
+      double actual_duration_sec = (double)g_snapshot_actual_duration_ms / 1000.0;
+      double total_elapsed_sec = (double)g_snapshot_last_capture_elapsed_ns / (double)NS_PER_SEC_INT;
 
       if (total_elapsed_sec > 0.001) {
-        double frame_fraction =
-            (double)elapsed_ns / (double)g_snapshot_last_capture_elapsed_ns;
+        double frame_fraction = (double)elapsed_ns / (double)g_snapshot_last_capture_elapsed_ns;
         double target_pts_sec = frame_fraction * actual_duration_sec;
         int64_t pts_before = pts_from_timestamp;
         // Convert target seconds to time_base units: pts = target_sec *
         // time_base.den / time_base.num
-        pts_from_timestamp =
-            (int64_t)(target_pts_sec * (double)enc->codec_ctx->time_base.den /
-                      (double)enc->codec_ctx->time_base.num);
+        pts_from_timestamp = (int64_t)(target_pts_sec * (double)enc->codec_ctx->time_base.den / (double)enc->codec_ctx->time_base.num);
 
         if (enc->frame_count < 3 || enc->frame_count % 10 == 0) {
-          log_debug(
-              "ffmpeg: snapshot frame %d: PTS distributed (before=%lld, "
-              "after=%lld, sec=%lld->%lld, frac=%.3f)",
-              enc->frame_count, (long long)pts_before,
-              (long long)pts_from_timestamp,
-              (long long)((double)pts_before * enc->codec_ctx->time_base.num /
-                          enc->codec_ctx->time_base.den),
-              (long long)target_pts_sec, frame_fraction);
+          log_debug("ffmpeg: snapshot frame %d: PTS distributed (before=%lld, "
+                    "after=%lld, sec=%lld->%lld, frac=%.3f)",
+                    enc->frame_count, (long long)pts_before, (long long)pts_from_timestamp, (long long)((double)pts_before * enc->codec_ctx->time_base.num / enc->codec_ctx->time_base.den),
+                    (long long)target_pts_sec, frame_fraction);
         }
       }
     }
@@ -1025,19 +939,14 @@ asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc,
   enc->video_pts += frame_duration;
 
   if (!snapshot_mode) {
-    log_debug_every(
-        US_PER_SEC_INT,
-        "PTS calculation - elapsed_ns=%llu, pts_from_timestamp=%lld, fps=%d",
-        (unsigned long long)elapsed_ns, (long long)pts_from_timestamp,
-        enc->fps);
+    log_debug_every(US_PER_SEC_INT, "PTS calculation - elapsed_ns=%llu, pts_from_timestamp=%lld, fps=%d", (unsigned long long)elapsed_ns, (long long)pts_from_timestamp, enc->fps);
   }
 
   // Send frame to encoder
   int ret = avcodec_send_frame(enc->codec_ctx, enc->frame_encoded);
   uint64_t submitted_ns = time_get_ns();
   if (ret < 0) {
-    return SET_ERRNO(ERROR_MEDIA_INIT, "Cannot encode recording frame: %d",
-                     ret);
+    return SET_ERRNO(ERROR_MEDIA_INIT, "Cannot encode recording frame: %d", ret);
   }
 
   // Receive packets from encoder and write to file
@@ -1048,8 +957,7 @@ asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc,
     if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF)
       break;
     if (ret < 0) {
-      return SET_ERRNO(ERROR_MEDIA_INIT,
-                       "ffmpeg: avcodec_receive_packet failed: %d", ret);
+      return SET_ERRNO(ERROR_MEDIA_INIT, "ffmpeg: avcodec_receive_packet failed: %d", ret);
     }
 
     write_frame_pkt_count++;
@@ -1057,22 +965,17 @@ asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc,
     // Set packet duration in codec time base (duration of one frame at target
     // FPS) This ensures proper stream duration calculation
     if (enc->pkt->duration == 0) {
-      enc->pkt->duration = enc->codec_ctx->time_base.den /
-                           (enc->codec_ctx->time_base.num * enc->fps);
+      enc->pkt->duration = enc->codec_ctx->time_base.den / (enc->codec_ctx->time_base.num * enc->fps);
     }
 
-    av_packet_rescale_ts(enc->pkt, enc->codec_ctx->time_base,
-                         enc->stream->time_base);
+    av_packet_rescale_ts(enc->pkt, enc->codec_ctx->time_base, enc->stream->time_base);
     enc->pkt->stream_index = enc->stream->index;
 
     // In snapshot mode, apply adjusted duration if snapshot_actual_duration is
     // set This happens when we get the actual duration from the capture thread
     bool is_snapshot_mode = GET_OPTION(snapshot_mode);
-    if (is_snapshot_mode && !enc->has_audio_stream &&
-        enc->snapshot_actual_duration > 0 && enc->frame_count > 0) {
-      int64_t adjusted_dur = (int64_t)((enc->snapshot_actual_duration *
-                                        enc->stream->time_base.den) /
-                                       enc->frame_count);
+    if (is_snapshot_mode && !enc->has_audio_stream && enc->snapshot_actual_duration > 0 && enc->frame_count > 0) {
+      int64_t adjusted_dur = (int64_t)((enc->snapshot_actual_duration * enc->stream->time_base.den) / enc->frame_count);
       // Only apply if it's significantly different from the default
       if (adjusted_dur > enc->pkt->duration * 2) {
         enc->pkt->duration = adjusted_dur;
@@ -1083,25 +986,20 @@ asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc,
     } else if (!is_snapshot_mode && write_frame_pkt_count < 3) {
       log_debug("ffmpeg: write_frame pkt %d, duration=%lld, snapshot_mode=%d, "
                 "actual_dur=%.2f, frame_count=%d",
-                write_frame_pkt_count, (long long)enc->pkt->duration,
-                is_snapshot_mode, enc->snapshot_actual_duration,
-                enc->frame_count);
+                write_frame_pkt_count, (long long)enc->pkt->duration, is_snapshot_mode, enc->snapshot_actual_duration, enc->frame_count);
     }
 
     if (write_frame_pkt_count <= 2 || write_frame_pkt_count >= 16) {
       log_debug_every(US_PER_SEC_INT,
                       "ffmpeg: write_frame pkt %d with final duration=%lld "
                       "(%.6f sec in stream time_base), total frames=%d",
-                      write_frame_pkt_count, (long long)enc->pkt->duration,
-                      (double)enc->pkt->duration / enc->stream->time_base.den,
-                      enc->frame_count);
+                      write_frame_pkt_count, (long long)enc->pkt->duration, (double)enc->pkt->duration / enc->stream->time_base.den, enc->frame_count);
     }
 
     ret = av_interleaved_write_frame(enc->fmt_ctx, enc->pkt);
     av_packet_unref(enc->pkt);
     if (ret < 0) {
-      return SET_ERRNO(ERROR_FILE_OPERATION,
-                       "ffmpeg: av_interleaved_write_frame failed: %d", ret);
+      return SET_ERRNO(ERROR_FILE_OPERATION, "ffmpeg: av_interleaved_write_frame failed: %d", ret);
     }
 
     // Flush output buffer for stdout to ensure frames are written immediately
@@ -1111,12 +1009,8 @@ asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc,
   }
 
   uint64_t muxed_ns = time_get_ns();
-  log_debug_every(
-      US_PER_SEC_INT,
-      "ENCODER_STAGE: convert_ms=%.2f submit_ms=%.2f packets_ms=%.2f",
-      (double)(converted_ns - conversion_started_ns) / NS_PER_MS_INT,
-      (double)(submitted_ns - converted_ns) / NS_PER_MS_INT,
-      (double)(muxed_ns - submitted_ns) / NS_PER_MS_INT);
+  log_debug_every(US_PER_SEC_INT, "ENCODER_STAGE: convert_ms=%.2f submit_ms=%.2f packets_ms=%.2f", (double)(converted_ns - conversion_started_ns) / NS_PER_MS_INT,
+                  (double)(submitted_ns - converted_ns) / NS_PER_MS_INT, (double)(muxed_ns - submitted_ns) / NS_PER_MS_INT);
   enc->frame_count++;
   return ASCIICHAT_OK;
 }
@@ -1126,23 +1020,17 @@ static asciichat_error_t encoder_prepare_audio_frame(ffmpeg_encoder_t *enc) {
   if (!enc->audio_frame->buf[0] && av_frame_get_buffer(enc->audio_frame, 0) < 0)
     return SET_ERRNO(ERROR_MEMORY, "Cannot allocate recording audio frame");
   if (av_frame_make_writable(enc->audio_frame) < 0)
-    return SET_ERRNO(ERROR_MEMORY,
-                     "Cannot make recording audio frame writable");
+    return SET_ERRNO(ERROR_MEMORY, "Cannot make recording audio frame writable");
   const uint8_t *input[] = {(const uint8_t *)enc->audio_partial_buf};
-  int converted =
-      swr_convert(enc->audio_swr_ctx, enc->audio_frame->data,
-                  enc->audio_frame_size, input, enc->audio_frame_size);
+  int converted = swr_convert(enc->audio_swr_ctx, enc->audio_frame->data, enc->audio_frame_size, input, enc->audio_frame_size);
   if (converted < 0)
-    return SET_ERRNO(ERROR_MEDIA_INIT,
-                     "Cannot convert recording audio samples: %d", converted);
+    return SET_ERRNO(ERROR_MEDIA_INIT, "Cannot convert recording audio samples: %d", converted);
   enc->audio_frame->nb_samples = converted;
   enc->audio_frame->pts = enc->audio_pts;
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t ffmpeg_encoder_write_audio(ffmpeg_encoder_t *enc,
-                                             const float *samples,
-                                             int num_samples) {
+asciichat_error_t ffmpeg_encoder_write_audio(ffmpeg_encoder_t *enc, const float *samples, int num_samples) {
   if (!enc || !samples || num_samples <= 0)
     return ASCIICHAT_OK; // Silently ignore invalid calls
 
@@ -1157,13 +1045,10 @@ asciichat_error_t ffmpeg_encoder_write_audio(ffmpeg_encoder_t *enc,
   while (samples_to_process > 0) {
     // How many samples can we add to the partial buffer?
     int space_in_buffer = enc->audio_frame_size * 2 - enc->audio_partial_len;
-    int samples_to_copy = (samples_to_process < space_in_buffer)
-                              ? samples_to_process
-                              : space_in_buffer;
+    int samples_to_copy = (samples_to_process < space_in_buffer) ? samples_to_process : space_in_buffer;
 
     // Copy samples to partial buffer
-    memcpy(&enc->audio_partial_buf[enc->audio_partial_len],
-           &samples[samples_offset], samples_to_copy * sizeof(float));
+    memcpy(&enc->audio_partial_buf[enc->audio_partial_len], &samples[samples_offset], samples_to_copy * sizeof(float));
     enc->audio_partial_len += samples_to_copy;
     samples_offset += samples_to_copy;
     samples_to_process -= samples_to_copy;
@@ -1178,8 +1063,7 @@ asciichat_error_t ffmpeg_encoder_write_audio(ffmpeg_encoder_t *enc,
       // Send frame to encoder
       int ret = avcodec_send_frame(enc->audio_codec_ctx, enc->audio_frame);
       if (ret < 0) {
-        return SET_ERRNO(ERROR_MEDIA_INIT, "Cannot encode recording audio: %d",
-                         ret);
+        return SET_ERRNO(ERROR_MEDIA_INIT, "Cannot encode recording audio: %d", ret);
       } else {
         // Receive and write packets
         while (ret >= 0) {
@@ -1187,21 +1071,16 @@ asciichat_error_t ffmpeg_encoder_write_audio(ffmpeg_encoder_t *enc,
           if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF)
             break;
           if (ret < 0) {
-            return SET_ERRNO(
-                ERROR_MEDIA_INIT,
-                "ffmpeg: avcodec_receive_packet for audio failed: %d", ret);
+            return SET_ERRNO(ERROR_MEDIA_INIT, "ffmpeg: avcodec_receive_packet for audio failed: %d", ret);
           }
 
           // Rescale timestamp and write
-          av_packet_rescale_ts(enc->pkt, enc->audio_codec_ctx->time_base,
-                               enc->audio_stream->time_base);
+          av_packet_rescale_ts(enc->pkt, enc->audio_codec_ctx->time_base, enc->audio_stream->time_base);
           enc->pkt->stream_index = enc->audio_stream->index;
           ret = av_interleaved_write_frame(enc->fmt_ctx, enc->pkt);
           av_packet_unref(enc->pkt);
           if (ret < 0) {
-            return SET_ERRNO(
-                ERROR_FILE_OPERATION,
-                "ffmpeg: av_interleaved_write_frame for audio failed: %d", ret);
+            return SET_ERRNO(ERROR_FILE_OPERATION, "ffmpeg: av_interleaved_write_frame for audio failed: %d", ret);
           }
         }
       }
@@ -1215,8 +1094,7 @@ asciichat_error_t ffmpeg_encoder_write_audio(ffmpeg_encoder_t *enc,
   return ASCIICHAT_OK;
 }
 
-void ffmpeg_encoder_set_snapshot_actual_duration(ffmpeg_encoder_t *enc,
-                                                 double actual_duration_sec) {
+void ffmpeg_encoder_set_snapshot_actual_duration(ffmpeg_encoder_t *enc, double actual_duration_sec) {
   if (!enc)
     return;
   enc->snapshot_actual_duration = actual_duration_sec;
@@ -1228,27 +1106,22 @@ void ffmpeg_encoder_set_snapshot_actual_duration(ffmpeg_encoder_t *enc,
     // actual_duration_sec packet_duration_units = (actual_duration_sec *
     // time_base.den) / frame_count This is only a starting point - the actual
     // duration might be different if more frames are captured
-    log_debug("%.3f sec with %d frames so far", actual_duration_sec,
-              enc->frame_count);
+    log_debug("%.3f sec with %d frames so far", actual_duration_sec, enc->frame_count);
   } else {
-    log_info("Setting duration to %.3f seconds (already encoded %d frames)",
-             actual_duration_sec, enc->frame_count);
+    log_info("Setting duration to %.3f seconds (already encoded %d frames)", actual_duration_sec, enc->frame_count);
   }
 }
 
 // Drain output before retrying input rejected by the encoder's backpressure.
 // A NULL frame enters draining mode only after the encoder accepts it.
-static asciichat_error_t finish_audio_frame(ffmpeg_encoder_t *enc,
-                                            const AVFrame *frame) {
+static asciichat_error_t finish_audio_frame(ffmpeg_encoder_t *enc, const AVFrame *frame) {
   asciichat_error_t result = ASCIICHAT_OK;
   LOG_IO("ffmpeg", {
     int send_ret;
     do {
       send_ret = avcodec_send_frame(enc->audio_codec_ctx, frame);
-      if (send_ret < 0 && send_ret != AVERROR(EAGAIN) &&
-          send_ret != AVERROR_EOF) {
-        result = SET_ERRNO(ERROR_MEDIA_INIT, "Cannot finalize audio frame: %d",
-                           send_ret);
+      if (send_ret < 0 && send_ret != AVERROR(EAGAIN) && send_ret != AVERROR_EOF) {
+        result = SET_ERRNO(ERROR_MEDIA_INIT, "Cannot finalize audio frame: %d", send_ret);
         break;
       }
 
@@ -1258,27 +1131,22 @@ static asciichat_error_t finish_audio_frame(ffmpeg_encoder_t *enc,
         if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF)
           break;
         if (ret < 0) {
-          result = SET_ERRNO(ERROR_MEDIA_INIT,
-                             "Cannot receive final audio packet: %d", ret);
+          result = SET_ERRNO(ERROR_MEDIA_INIT, "Cannot receive final audio packet: %d", ret);
           goto capture_done;
         }
 
         received_packet = true;
-        av_packet_rescale_ts(enc->pkt, enc->audio_codec_ctx->time_base,
-                             enc->audio_stream->time_base);
+        av_packet_rescale_ts(enc->pkt, enc->audio_codec_ctx->time_base, enc->audio_stream->time_base);
         enc->pkt->stream_index = enc->audio_stream->index;
         int write_ret = av_interleaved_write_frame(enc->fmt_ctx, enc->pkt);
         if (write_ret < 0)
-          result = SET_ERRNO(ERROR_FILE_OPERATION,
-                             "Cannot write final audio packet: %d", write_ret);
+          result = SET_ERRNO(ERROR_FILE_OPERATION, "Cannot write final audio packet: %d", write_ret);
         av_packet_unref(enc->pkt);
       }
 
       // FFmpeg guarantees that a rejected send allows receiving output.
       if (send_ret == AVERROR(EAGAIN) && !received_packet) {
-        result =
-            SET_ERRNO(ERROR_MEDIA_INIT,
-                      "Audio encoder made no progress during finalization");
+        result = SET_ERRNO(ERROR_MEDIA_INIT, "Audio encoder made no progress during finalization");
         break;
       }
     } while (send_ret == AVERROR(EAGAIN));
@@ -1293,22 +1161,17 @@ static void encoder_log_snapshot_duration(const ffmpeg_encoder_t *enc) {
   int64_t adjusted_packet_duration = 0;
   double snapshot_delay = GET_OPTION(snapshot_delay);
 
-  if (snapshot_mode && !enc->has_audio_stream && !enc->live_timing &&
-      enc->frame_count > 0 && snapshot_delay > 0) {
+  if (snapshot_mode && !enc->has_audio_stream && !enc->live_timing && enc->frame_count > 0 && snapshot_delay > 0) {
     // Calculate output FPS that distributes frames across snapshot_delay
     // seconds output_fps = frame_count / snapshot_delay packet_duration (in
     // stream time_base) = stream_time_base.den / output_fps
     //                                        = (stream_time_base.den *
     //                                        snapshot_delay) / frame_count
-    adjusted_packet_duration =
-        (int64_t)((snapshot_delay * enc->stream->time_base.den) /
-                  enc->frame_count);
+    adjusted_packet_duration = (int64_t)((snapshot_delay * enc->stream->time_base.den) / enc->frame_count);
     log_info("Snapshot mode - adjusting packet durations for %d frames over "
              "%.2f seconds",
              enc->frame_count, snapshot_delay);
-    log_debug("  Adjusted packet duration: %lld units (%.6f seconds per frame)",
-              (long long)adjusted_packet_duration,
-              (double)adjusted_packet_duration / enc->stream->time_base.den);
+    log_debug("  Adjusted packet duration: %lld units (%.6f seconds per frame)", (long long)adjusted_packet_duration, (double)adjusted_packet_duration / enc->stream->time_base.den);
   }
 }
 
@@ -1319,31 +1182,26 @@ static asciichat_error_t encoder_flush_video(ffmpeg_encoder_t *enc) {
   LOG_IO("ffmpeg", {
     int flush_ret = avcodec_send_frame(enc->codec_ctx, NULL);
     if (flush_ret < 0 && flush_ret != AVERROR_EOF)
-      result = SET_ERRNO(ERROR_MEDIA_INIT, "Cannot flush video encoder: %d",
-                         flush_ret);
+      result = SET_ERRNO(ERROR_MEDIA_INIT, "Cannot flush video encoder: %d", flush_ret);
     while (1) {
       int ret = avcodec_receive_packet(enc->codec_ctx, enc->pkt);
       if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF)
         break;
       if (ret < 0) {
-        result = SET_ERRNO(ERROR_MEDIA_INIT,
-                           "Cannot receive final video packet: %d", ret);
+        result = SET_ERRNO(ERROR_MEDIA_INIT, "Cannot receive final video packet: %d", ret);
         break;
       }
 
       // Set packet duration in codec time base if not already set
       if (enc->pkt->duration == 0) {
-        enc->pkt->duration = enc->codec_ctx->time_base.den /
-                             (enc->codec_ctx->time_base.num * enc->fps);
+        enc->pkt->duration = enc->codec_ctx->time_base.den / (enc->codec_ctx->time_base.num * enc->fps);
       }
 
-      av_packet_rescale_ts(enc->pkt, enc->codec_ctx->time_base,
-                           enc->stream->time_base);
+      av_packet_rescale_ts(enc->pkt, enc->codec_ctx->time_base, enc->stream->time_base);
       enc->pkt->stream_index = enc->stream->index;
       int write_ret = av_interleaved_write_frame(enc->fmt_ctx, enc->pkt);
       if (write_ret < 0)
-        result = SET_ERRNO(ERROR_FILE_OPERATION,
-                           "Cannot write final video packet: %d", write_ret);
+        result = SET_ERRNO(ERROR_FILE_OPERATION, "Cannot write final video packet: %d", write_ret);
       av_packet_unref(enc->pkt);
     }
   });
@@ -1358,9 +1216,7 @@ static asciichat_error_t encoder_flush_audio(ffmpeg_encoder_t *enc) {
     // Write any remaining partial audio samples as padding
     if (enc->audio_partial_len > 0) {
       // Zero-pad the remaining samples
-      memset(&enc->audio_partial_buf[enc->audio_partial_len], 0,
-             (enc->audio_frame_size * 2 - enc->audio_partial_len) *
-                 sizeof(float));
+      memset(&enc->audio_partial_buf[enc->audio_partial_len], 0, (enc->audio_frame_size * 2 - enc->audio_partial_len) * sizeof(float));
       asciichat_error_t pad_result = encoder_prepare_audio_frame(enc);
       if (pad_result == ASCIICHAT_OK)
         pad_result = finish_audio_frame(enc, enc->audio_frame);
@@ -1389,9 +1245,7 @@ static void encoder_set_stream_duration(ffmpeg_encoder_t *enc) {
       // snapshot_delay This ensures frames are distributed across the correct
       // time window
       double actual_capture_duration = g_snapshot_actual_duration_ms / 1000.0;
-      double effective_duration = (actual_capture_duration > 0)
-                                      ? actual_capture_duration
-                                      : snapshot_delay;
+      double effective_duration = (actual_capture_duration > 0) ? actual_capture_duration : snapshot_delay;
 
       // In snapshot mode with wall-clock timing, the video duration should
       // equal the actual elapsed time duration_seconds = effective_duration
@@ -1402,43 +1256,31 @@ static void encoder_set_stream_duration(ffmpeg_encoder_t *enc) {
       // effective_duration This ensures FFmpeg plays the captured frames across
       // the full effective_duration effective_frame_duration =
       // effective_duration / frame_count (seconds per frame)
-      int64_t effective_frame_duration =
-          (int64_t)((effective_duration / (double)enc->frame_count) *
-                    enc->stream->time_base.den);
+      int64_t effective_frame_duration = (int64_t)((effective_duration / (double)enc->frame_count) * enc->stream->time_base.den);
 
       log_info("Snapshot mode - snapshot_delay=%.2f, frames=%d, "
                "output_duration=%.2f sec",
                snapshot_delay, enc->frame_count, effective_duration);
-      log_debug("  Using effective_duration=%.2f seconds for output",
-                effective_duration);
+      log_debug("  Using effective_duration=%.2f seconds for output", effective_duration);
       log_debug("  stream->time_base=%d/%d, effective frame duration=%lld "
                 "time_base units",
-                enc->stream->time_base.num, enc->stream->time_base.den,
-                (long long)effective_frame_duration);
-      log_debug("  (each frame should span %.3f seconds to total %.2f seconds)",
-                effective_duration / (double)enc->frame_count,
-                effective_duration);
+                enc->stream->time_base.num, enc->stream->time_base.den, (long long)effective_frame_duration);
+      log_debug("  (each frame should span %.3f seconds to total %.2f seconds)", effective_duration / (double)enc->frame_count, effective_duration);
 
       log_info("Setting stream->duration=%lld (effective_duration=%.3f, "
                "time_base=%d/%d, "
                "equiv=%.3f sec)",
-               (long long)duration, effective_duration,
-               enc->stream->time_base.num, enc->stream->time_base.den,
-               (double)duration * enc->stream->time_base.num /
-                   enc->stream->time_base.den);
+               (long long)duration, effective_duration, enc->stream->time_base.num, enc->stream->time_base.den, (double)duration * enc->stream->time_base.num / enc->stream->time_base.den);
     } else {
       // Normal mode: calculate duration from frame count and FPS
       // time_base = 1 / time_base.den seconds per unit
       // Each frame is 1/fps seconds, so duration = frame_count / fps seconds
       // In time base units: duration = (frame_count / fps) * time_base.den =
       // frame_count * time_base.den / fps
-      duration = (enc->live_timing ? enc->last_video_pts + 1
-                                   : (int64_t)enc->frame_count) *
-                 enc->stream->time_base.den / enc->fps;
+      duration = (enc->live_timing ? enc->last_video_pts + 1 : (int64_t)enc->frame_count) * enc->stream->time_base.den / enc->fps;
       log_debug("Normal mode - Set stream duration=%lld (frames=%d, fps=%d, "
                 "time_base=%d/%d)",
-                (long long)duration, enc->frame_count, enc->fps, 1,
-                enc->stream->time_base.den);
+                (long long)duration, enc->frame_count, enc->fps, 1, enc->stream->time_base.den);
     }
     enc->stream->duration = duration;
 
@@ -1449,8 +1291,7 @@ static void encoder_set_stream_duration(ffmpeg_encoder_t *enc) {
     if (snapshot_mode) {
       // Calculate sum of all frame durations (each frame currently has the same
       // FPS-based duration)
-      int64_t current_total_duration =
-          enc->video_pts; // This is the sum of all frame durations so far
+      int64_t current_total_duration = enc->video_pts; // This is the sum of all frame durations so far
       int64_t desired_duration = duration;
 
       // The last frame needs to be extended to: desired - (sum of all other
@@ -1462,11 +1303,9 @@ static void encoder_set_stream_duration(ffmpeg_encoder_t *enc) {
         // We need to extend the last frame. But we can't modify it directly
         // after encoding. Instead, the muxer will use stream->duration as the
         // authoritative source.
-        log_debug(
-            "Last frame would need extension of %lld units to reach total %lld "
-            "(currently %lld)",
-            (long long)last_frame_extension, (long long)desired_duration,
-            (long long)current_total_duration);
+        log_debug("Last frame would need extension of %lld units to reach total %lld "
+                  "(currently %lld)",
+                  (long long)last_frame_extension, (long long)desired_duration, (long long)current_total_duration);
       }
     }
   }
@@ -1478,16 +1317,14 @@ static asciichat_error_t encoder_finalize_output(ffmpeg_encoder_t *enc) {
   LOG_IO("ffmpeg", {
     int trailer_ret = av_write_trailer(enc->fmt_ctx);
     if (trailer_ret < 0)
-      result = SET_ERRNO(ERROR_FILE_OPERATION, "Cannot finalize recording: %d",
-                         trailer_ret);
+      result = SET_ERRNO(ERROR_FILE_OPERATION, "Cannot finalize recording: %d", trailer_ret);
   });
 
   // Flush output buffer for stdout/pipes before closing
   if (enc->fmt_ctx && enc->fmt_ctx->pb) {
     avio_flush(enc->fmt_ctx->pb);
     if (enc->fmt_ctx->pb->error < 0)
-      result = SET_ERRNO(ERROR_FILE_OPERATION, "Recording output failed: %d",
-                         enc->fmt_ctx->pb->error);
+      result = SET_ERRNO(ERROR_FILE_OPERATION, "Recording output failed: %d", enc->fmt_ctx->pb->error);
     log_debug("Flushed output buffer");
   }
 
@@ -1498,8 +1335,7 @@ static asciichat_error_t encoder_finalize_output(ffmpeg_encoder_t *enc) {
     } else {
       int close_ret = avio_closep(&enc->fmt_ctx->pb);
       if (close_ret < 0)
-        result = SET_ERRNO(ERROR_FILE_OPERATION, "Cannot close recording: %d",
-                           close_ret);
+        result = SET_ERRNO(ERROR_FILE_OPERATION, "Cannot close recording: %d", close_ret);
     }
   }
 

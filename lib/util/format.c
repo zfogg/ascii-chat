@@ -25,28 +25,22 @@ void format_bytes_pretty(size_t bytes, char *out, size_t out_capacity) {
     SAFE_IGNORE_PRINTF_RESULT(safe_snprintf(out, out_capacity, "%zu B", bytes));
   } else if (byte_val < THRESHOLD * MB) {
     double value = byte_val / KB;
-    SAFE_IGNORE_PRINTF_RESULT(
-        safe_snprintf(out, out_capacity, "%.2f KB", value));
+    SAFE_IGNORE_PRINTF_RESULT(safe_snprintf(out, out_capacity, "%.2f KB", value));
   } else if (byte_val < THRESHOLD * GB) {
     double value = byte_val / MB;
-    SAFE_IGNORE_PRINTF_RESULT(
-        safe_snprintf(out, out_capacity, "%.2f MB", value));
+    SAFE_IGNORE_PRINTF_RESULT(safe_snprintf(out, out_capacity, "%.2f MB", value));
   } else if (byte_val < THRESHOLD * TB) {
     double value = byte_val / GB;
-    SAFE_IGNORE_PRINTF_RESULT(
-        safe_snprintf(out, out_capacity, "%.2f GB", value));
+    SAFE_IGNORE_PRINTF_RESULT(safe_snprintf(out, out_capacity, "%.2f GB", value));
   } else if (byte_val < THRESHOLD * PB) {
     double value = byte_val / TB;
-    SAFE_IGNORE_PRINTF_RESULT(
-        safe_snprintf(out, out_capacity, "%.2f TB", value));
+    SAFE_IGNORE_PRINTF_RESULT(safe_snprintf(out, out_capacity, "%.2f TB", value));
   } else if (byte_val < THRESHOLD * EB) {
     double value = byte_val / PB;
-    SAFE_IGNORE_PRINTF_RESULT(
-        safe_snprintf(out, out_capacity, "%.2f PB", value));
+    SAFE_IGNORE_PRINTF_RESULT(safe_snprintf(out, out_capacity, "%.2f PB", value));
   } else {
     double value = byte_val / EB;
-    SAFE_IGNORE_PRINTF_RESULT(
-        safe_snprintf(out, out_capacity, "%.2f EB", value));
+    SAFE_IGNORE_PRINTF_RESULT(safe_snprintf(out, out_capacity, "%.2f EB", value));
   }
 }
 
@@ -55,8 +49,7 @@ void format_number_compact(uint64_t value, char *out, size_t out_capacity) {
     return;
   static const char suffixes[] = "kmbtpe";
   if (value < 1000) {
-    SAFE_IGNORE_PRINTF_RESULT(
-        safe_snprintf(out, out_capacity, "%" PRIu64, value));
+    SAFE_IGNORE_PRINTF_RESULT(safe_snprintf(out, out_capacity, "%" PRIu64, value));
     return;
   }
   uint64_t scale = 1000;
@@ -77,10 +70,7 @@ void format_number_compact(uint64_t value, char *out, size_t out_capacity) {
     ++unit;
   }
   if (fraction)
-    SAFE_IGNORE_PRINTF_RESULT(safe_snprintf(out, out_capacity,
-                                            "%" PRIu64 ".%" PRIu64 "%c", whole,
-                                            fraction, suffixes[unit]));
+    SAFE_IGNORE_PRINTF_RESULT(safe_snprintf(out, out_capacity, "%" PRIu64 ".%" PRIu64 "%c", whole, fraction, suffixes[unit]));
   else
-    SAFE_IGNORE_PRINTF_RESULT(safe_snprintf(out, out_capacity, "%" PRIu64 "%c",
-                                            whole, suffixes[unit]));
+    SAFE_IGNORE_PRINTF_RESULT(safe_snprintf(out, out_capacity, "%" PRIu64 "%c", whole, suffixes[unit]));
 }

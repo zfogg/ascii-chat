@@ -239,8 +239,7 @@
  * @param key Keyboard key code
  * @param user_data Display context for help screen toggle (borrowed reference)
  */
-static void mirror_keyboard_handler(session_capture_ctx_t *capture, int key,
-                                    void *user_data) {
+static void mirror_keyboard_handler(session_capture_ctx_t *capture, int key, void *user_data) {
   session_display_ctx_t *display = (session_display_ctx_t *)user_data;
   session_handle_keyboard_input(capture, display, (keyboard_key_t)key);
 }
@@ -263,33 +262,28 @@ static void mirror_keyboard_handler(session_capture_ctx_t *capture, int key,
  * @return ASCIICHAT_OK on success, error code on failure
  */
 
-static asciichat_error_t mirror_run(session_capture_ctx_t *capture,
-                                    session_display_ctx_t *display,
-                                    void *user_data) {
+static asciichat_error_t mirror_run(session_capture_ctx_t *capture, session_display_ctx_t *display, void *user_data) {
   (void)user_data; // Unused
 
   log_debug("capture=%p display=%p", (void *)capture, (void *)display);
 
   // Get the render loop's should_exit callback from session_client_like
-  bool (*render_should_exit)(void *) =
-      session_client_like_get_render_should_exit();
+  bool (*render_should_exit)(void *) = session_client_like_get_render_should_exit();
   if (!render_should_exit) {
     log_error("render_should_exit callback not initialized");
-    return SET_ERRNO(ERROR_INVALID_STATE,
-                     "Render should_exit callback not initialized");
+    return SET_ERRNO(ERROR_INVALID_STATE, "Render should_exit callback not initialized");
   }
 
   log_debug("Calling session_render_loop in synchronous mode");
   // Run the unified render loop with keyboard support using synchronous mode
   // Pass capture context directly (not as callbacks) for proper frame capture
-  asciichat_error_t result = session_render_loop(
-      capture, // Capture context (synchronous mode)
-      display,
-      render_should_exit,      // Exit check (checks global + custom)
-      NULL,                    // No capture callback (using capture context)
-      NULL,                    // No sleep callback (built-in FPS limiting)
-      mirror_keyboard_handler, // Keyboard handler
-      display); // Pass display as user_data for help screen toggle
+  asciichat_error_t result = session_render_loop(capture, // Capture context (synchronous mode)
+                                                 display,
+                                                 render_should_exit,      // Exit check (checks global + custom)
+                                                 NULL,                    // No capture callback (using capture context)
+                                                 NULL,                    // No sleep callback (built-in FPS limiting)
+                                                 mirror_keyboard_handler, // Keyboard handler
+                                                 display);                // Pass display as user_data for help screen toggle
   log_debug("session_render_loop returned with result=%d", result);
   return result;
 }
@@ -317,8 +311,7 @@ int mirror_main(void) {
       .run_user_data = NULL,
       .kind = SESSION_CLIENT_LIKE_KIND_MIRROR,
       .keyboard_handler = mirror_keyboard_handler,
-      .print_newline_on_tty_exit =
-          true, // Mirror prints newline to separate frame from prompt
+      .print_newline_on_tty_exit = true, // Mirror prints newline to separate frame from prompt
   };
 
   // Run shared initialization/teardown with mode-specific loop
@@ -327,8 +320,7 @@ int mirror_main(void) {
 
   if (result != ASCIICHAT_OK) {
     log_set_terminal_output(true);
-    NOTICE(WARNING, "MIRROR FAILED", "%s",
-           asciichat_error_format("Mirror mode failed", result));
+    NOTICE(WARNING, "MIRROR FAILED", "%s", asciichat_error_format("Mirror mode failed", result));
   }
 
   return (int)result;

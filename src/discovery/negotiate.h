@@ -57,12 +57,11 @@ typedef struct {
   asciichat_error_t error;
 
   // Result
-  bool we_are_host; ///< True if we should become host
-  char host_address
-      [DISCOVERY_NEGOTIATE_HOST_ADDRESS_BUFFER_SIZE]; ///< Host's address (ours
-                                                      ///< if we_are_host)
-  uint16_t host_port;                                 ///< Host's port
-  uint8_t connection_type; ///< acip_connection_type_t
+  bool we_are_host;                                                ///< True if we should become host
+  char host_address[DISCOVERY_NEGOTIATE_HOST_ADDRESS_BUFFER_SIZE]; ///< Host's address (ours
+                                                                   ///< if we_are_host)
+  uint16_t host_port;                                              ///< Host's port
+  uint8_t connection_type;                                         ///< acip_connection_type_t
   /**
    */
 } negotiate_ctx_t;
@@ -79,10 +78,7 @@ typedef struct {
  * @param participant_id Our participant UUID
  * @param is_initiator True if we created the session
  */
-void negotiate_init(negotiate_ctx_t *ctx,
-                    const uint8_t session_id[SESSION_ID_SIZE],
-                    const uint8_t participant_id[SESSION_ID_SIZE],
-                    bool is_initiator);
+void negotiate_init(negotiate_ctx_t *ctx, const uint8_t session_id[SESSION_ID_SIZE], const uint8_t participant_id[SESSION_ID_SIZE], bool is_initiator);
 
 /**
  * @brief Determine negotiation result

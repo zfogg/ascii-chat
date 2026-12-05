@@ -27,12 +27,12 @@ extern "C" {
  */
 typedef struct {
   // NAT detection results
-  bool has_public_ip;        ///< STUN reflexive == local IP
-  bool upnp_available;       ///< UPnP/NAT-PMP mapping succeeded
-  uint16_t upnp_mapped_port; ///< Mapped external port (if upnp_available)
-  acip_nat_type_t nat_type;  ///< NAT classification
-  bool lan_reachable;        ///< Same subnet as peer
-  uint64_t stun_latency_ns;  ///< RTT to STUN server in nanoseconds
+  bool has_public_ip;                          ///< STUN reflexive == local IP
+  bool upnp_available;                         ///< UPnP/NAT-PMP mapping succeeded
+  uint16_t upnp_mapped_port;                   ///< Mapped external port (if upnp_available)
+  acip_nat_type_t nat_type;                    ///< NAT classification
+  bool lan_reachable;                          ///< Same subnet as peer
+  uint64_t stun_latency_ns;                    ///< RTT to STUN server in nanoseconds
   char public_address[IP_ADDRESS_BUFFER_SIZE]; ///< Public IP address
   uint16_t public_port;                        ///< Public port
 
@@ -77,9 +77,7 @@ void nat_quality_init(nat_quality_t *quality);
  * @param local_port Local port to use for detection
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t nat_detect_quality(nat_quality_t *quality,
-                                     const char *stun_server,
-                                     uint16_t local_port);
+asciichat_error_t nat_detect_quality(nat_quality_t *quality, const char *stun_server, uint16_t local_port);
 
 /**
  * @brief Compare two NAT qualities and determine who should host
@@ -92,8 +90,7 @@ asciichat_error_t nat_detect_quality(nat_quality_t *quality,
  * @param we_are_initiator True if we started the session
  * @return -1 = we host, 0 = equal (initiator wins), 1 = they host
  */
-int nat_compare_quality(const nat_quality_t *ours, const nat_quality_t *theirs,
-                        bool we_are_initiator);
+int nat_compare_quality(const nat_quality_t *ours, const nat_quality_t *theirs, bool we_are_initiator);
 
 /**
  * @brief Get human-readable description of NAT type
