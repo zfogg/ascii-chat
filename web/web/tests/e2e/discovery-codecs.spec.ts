@@ -283,7 +283,10 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
     };
     await join();
     await assertBothCodecs();
-    const beforeGuestLeft = cli().length;
+    const preparations = /Prepared successor ([0-9a-f]{8}) round=\d+/g;
+    const beforeGuestLeft = new Set(
+      Array.from(cli().matchAll(preparations), ([line]) => line),
+    );
     await guest.evaluate(() => window.handoffProbe.stop());
     let cliIdentity = "";
     await expect
@@ -293,9 +296,10 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
             cli().match(/Handoff identity=([0-9a-f]{8})/)?.[1] ?? "";
           return (
             cliIdentity.length > 0 &&
-            cli()
-              .slice(beforeGuestLeft)
-              .includes("Prepared successor " + cliIdentity)
+            Array.from(cli().matchAll(preparations)).some(
+              ([line, candidate]) =>
+                candidate === cliIdentity && !beforeGuestLeft.has(line),
+            )
           );
         },
         { timeout: 35_000 },
