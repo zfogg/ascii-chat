@@ -83,6 +83,9 @@ jobs:
               chown -R builder:builder /pkg/ascii-chat /pkg/libasciichat
               su builder -s /bin/bash -c "cd /pkg/ascii-chat; sed -i \\\"s/^pkgver=.*/pkgver=\\$VERSION/\\\" PKGBUILD; updpkgsums; makepkg --printsrcinfo > .SRCINFO; cd /pkg/libasciichat; sed -i \\\"s/^pkgver=.*/pkgver=\\$VERSION/\\\" PKGBUILD; updpkgsums; makepkg --printsrcinfo > .SRCINFO"
             '
+          # The container runs the metadata tools as an unprivileged user.
+          # Restore the runner's ownership before host-side git operations.
+          sudo chown -R "$(id -u):$(id -g)" aur-ascii-chat aur-libasciichat
 
       - name: Publish ascii-chat to AUR
         run: |
