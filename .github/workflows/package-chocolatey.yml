@@ -50,7 +50,7 @@ jobs:
           echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
 
       - name: Check out package tooling
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: master
 
