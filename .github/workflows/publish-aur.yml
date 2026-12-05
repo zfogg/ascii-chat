@@ -49,10 +49,7 @@ jobs:
           chmod 600 "$key_file"
 
           if [[ -n "${AUR_KEY_PASSWORD:-}" ]]; then
-            cat > "$askpass_file" <<'EOF'
-#!/bin/sh
-printf '%s\n' "$AUR_KEY_PASSWORD"
-EOF
+            printf '%s\n' '#!/bin/sh' 'printf "%s\\n" "\\$AUR_KEY_PASSWORD"' > "$askpass_file"
             chmod 700 "$askpass_file"
             export SSH_ASKPASS="$askpass_file"
             export SSH_ASKPASS_REQUIRE=force
