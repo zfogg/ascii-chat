@@ -39,18 +39,14 @@ char *manpage_content_generate_environment(const options_config_t *config) {
       buffer = SAFE_REALLOC(buffer, buffer_capacity, char *);
     }
 
-    log_debug("[ENVIRONMENT] env=%s, desc=%s",
-              desc->env_var_name ? desc->env_var_name : "NULL",
-              desc->help_text ? desc->help_text : "NULL");
+    log_debug("[ENVIRONMENT] env=%s, desc=%s", desc->env_var_name ? desc->env_var_name : "NULL", desc->help_text ? desc->help_text : "NULL");
 
     // Generate .TP tagged paragraph for this environment variable
     offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".TP\n");
-    offset += safe_snprintf(buffer + offset, buffer_capacity - offset,
-                            ".B %s\n", desc->env_var_name);
+    offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".B %s\n", desc->env_var_name);
 
     if (desc->help_text) {
-      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, "%s\n",
-                              desc->help_text);
+      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, "%s\n", desc->help_text);
     }
   }
 
@@ -76,9 +72,7 @@ static int env_var_compare(const void *a, const void *b) {
   return strcmp(var_a->name, var_b->name);
 }
 
-char *manpage_content_generate_environment_with_manual(
-    const options_config_t *config, const char **manual_vars,
-    size_t manual_count, const char **manual_descs) {
+char *manpage_content_generate_environment_with_manual(const options_config_t *config, const char **manual_vars, size_t manual_count, const char **manual_descs) {
 
   if (!config) {
     char *buffer = SAFE_MALLOC(1, char *);
@@ -96,8 +90,7 @@ char *manpage_content_generate_environment_with_manual(
 
   // Allocate array for all variables
   size_t total_vars = num_auto_vars + manual_count;
-  env_var_entry_t *all_vars =
-      SAFE_MALLOC(total_vars * sizeof(env_var_entry_t), env_var_entry_t *);
+  env_var_entry_t *all_vars = SAFE_MALLOC(total_vars * sizeof(env_var_entry_t), env_var_entry_t *);
   size_t var_idx = 0;
 
   // Copy auto-generated variables from config
@@ -106,8 +99,7 @@ char *manpage_content_generate_environment_with_manual(
     if (desc->env_var_name) {
       all_vars[var_idx].name = desc->env_var_name;
       all_vars[var_idx].description = desc->help_text ? desc->help_text : "";
-      all_vars[var_idx].option_long_name =
-          desc->long_name; // Store for reference
+      all_vars[var_idx].option_long_name = desc->long_name; // Store for reference
       var_idx++;
     }
   }
@@ -115,10 +107,8 @@ char *manpage_content_generate_environment_with_manual(
   // Add manual variables
   for (size_t i = 0; i < manual_count && var_idx < total_vars; i++) {
     all_vars[var_idx].name = manual_vars[i];
-    all_vars[var_idx].description =
-        (manual_descs && manual_descs[i]) ? manual_descs[i] : "";
-    all_vars[var_idx].option_long_name =
-        NULL; // Manual variables have no option reference
+    all_vars[var_idx].description = (manual_descs && manual_descs[i]) ? manual_descs[i] : "";
+    all_vars[var_idx].option_long_name = NULL; // Manual variables have no option reference
     var_idx++;
   }
 
@@ -138,18 +128,14 @@ char *manpage_content_generate_environment_with_manual(
     }
 
     offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".TP\n");
-    offset += safe_snprintf(buffer + offset, buffer_capacity - offset,
-                            ".B %s\n", all_vars[i].name);
+    offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".B %s\n", all_vars[i].name);
     if (*all_vars[i].description) {
       if (all_vars[i].option_long_name) {
         // For auto-generated variables, just reference the flag
-        offset += safe_snprintf(buffer + offset, buffer_capacity - offset,
-                                "See: \\fB\\-\\-%s\\fR\n",
-                                all_vars[i].option_long_name);
+        offset += safe_snprintf(buffer + offset, buffer_capacity - offset, "See: \\fB\\-\\-%s\\fR\n", all_vars[i].option_long_name);
       } else {
         // For manual variables, show full description
-        offset += safe_snprintf(buffer + offset, buffer_capacity - offset,
-                                "%s\n", all_vars[i].description);
+        offset += safe_snprintf(buffer + offset, buffer_capacity - offset, "%s\n", all_vars[i].description);
       }
     }
   }

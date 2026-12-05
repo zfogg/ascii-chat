@@ -54,8 +54,7 @@
  */
 static const char *get_mode_name_from_bitmask(uint32_t mode_bitmask) {
   // Skip binary-only examples (OPTION_MODE_BINARY = 0x100)
-  if (mode_bitmask & OPTION_MODE_BINARY &&
-      !(mode_bitmask & (OPTION_MODE_ALL & ~OPTION_MODE_BINARY))) {
+  if (mode_bitmask & OPTION_MODE_BINARY && !(mode_bitmask & (OPTION_MODE_ALL & ~OPTION_MODE_BINARY))) {
     return NULL; // Binary-level example, no mode name to prepend
   }
 
@@ -125,30 +124,22 @@ int options_config_calculate_max_col_width(const options_config_t *config) {
     const usage_descriptor_t *usage = &config->usage_lines[i];
     int len = 0;
 
-    len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, "%s",
-                         binary_name);
+    len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, "%s", binary_name);
 
     if (usage->mode) {
       const char *colored_mode = colored_string(LOG_COLOR_FATAL, usage->mode);
-      len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, " %s",
-                           colored_mode);
+      len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, " %s", colored_mode);
     }
 
     if (usage->positional) {
-      const char *colored_pos =
-          colored_string(LOG_COLOR_INFO, usage->positional);
-      len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, " %s",
-                           colored_pos);
+      const char *colored_pos = colored_string(LOG_COLOR_INFO, usage->positional);
+      len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, " %s", colored_pos);
     }
 
     if (usage->show_options) {
-      const char *options_text =
-          (usage->mode && strcmp(usage->mode, "<mode>") == 0)
-              ? "[mode-options...]"
-              : "[options...]";
+      const char *options_text = (usage->mode && strcmp(usage->mode, "<mode>") == 0) ? "[mode-options...]" : "[options...]";
       const char *colored_opts = colored_string(LOG_COLOR_WARN, options_text);
-      len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, " %s",
-                           colored_opts);
+      len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, " %s", colored_opts);
     }
 
     int w = utf8_display_width(temp_buf);
@@ -166,21 +157,18 @@ int options_config_calculate_max_col_width(const options_config_t *config) {
 
     // Only prepend program name if this is not a utility command
     if (!example->is_utility_command) {
-      len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, "%s",
-                           binary_name);
+      len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, "%s", binary_name);
 
       // Programmatically add mode name based on mode_bitmask
       const char *mode_name = get_mode_name_from_bitmask(example->mode_bitmask);
       if (mode_name) {
-        len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, " %s",
-                             mode_name);
+        len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, " %s", mode_name);
       }
     }
 
     if (example->args) {
       const char *colored_args = colored_string(LOG_COLOR_INFO, example->args);
-      len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, " %s",
-                           colored_args);
+      len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, " %s", colored_args);
     }
 
     int w = utf8_display_width(temp_buf);
@@ -193,8 +181,7 @@ int options_config_calculate_max_col_width(const options_config_t *config) {
 
   // Check MODES entries (capped at 45 chars)
   for (size_t i = 0; i < config->num_modes; i++) {
-    const char *colored_name =
-        colored_string(LOG_COLOR_FATAL, config->modes[i].name);
+    const char *colored_name = colored_string(LOG_COLOR_FATAL, config->modes[i].name);
     int w = utf8_display_width(colored_name);
     if (w > LAYOUT_COLUMN_WIDTH) {
       w = LAYOUT_COLUMN_WIDTH;
@@ -206,8 +193,7 @@ int options_config_calculate_max_col_width(const options_config_t *config) {
   // Check OPTIONS entries (from descriptors)
   for (size_t i = 0; i < config->num_descriptors; i++) {
     const option_descriptor_t *desc = &config->descriptors[i];
-    if (desc->hide_from_mode_help || desc->hide_from_binary_help ||
-        !desc->group)
+    if (desc->hide_from_mode_help || desc->hide_from_binary_help || !desc->group)
       continue;
 
     // Build option display string with separate coloring for short and long
@@ -219,14 +205,11 @@ int options_config_calculate_max_col_width(const options_config_t *config) {
       char long_flag[BUFFER_SIZE_SMALL];
       safe_snprintf(long_flag, sizeof(long_flag), "--%s", desc->long_name);
       // Color short flag, add comma, color long flag
-      safe_snprintf(opts_buf, sizeof(opts_buf), "%s, %s",
-                    colored_string(LOG_COLOR_WARN, short_flag),
-                    colored_string(LOG_COLOR_WARN, long_flag));
+      safe_snprintf(opts_buf, sizeof(opts_buf), "%s, %s", colored_string(LOG_COLOR_WARN, short_flag), colored_string(LOG_COLOR_WARN, long_flag));
     } else {
       char long_flag[BUFFER_SIZE_SMALL];
       safe_snprintf(long_flag, sizeof(long_flag), "--%s", desc->long_name);
-      safe_snprintf(opts_buf, sizeof(opts_buf), "%s",
-                    colored_string(LOG_COLOR_WARN, long_flag));
+      safe_snprintf(opts_buf, sizeof(opts_buf), "%s", colored_string(LOG_COLOR_WARN, long_flag));
     }
     const char *colored_opts = opts_buf;
 
@@ -265,10 +248,7 @@ int options_config_calculate_max_col_width(const options_config_t *config) {
  * @param for_binary_help Whether this is for binary-level help
  * @return Maximum width needed for this section (minimum 20, maximum 75)
  */
-static int calculate_section_max_col_width(const options_config_t *config,
-                                           const char *section_type,
-                                           asciichat_mode_t mode,
-                                           bool for_binary_help) {
+static int calculate_section_max_col_width(const options_config_t *config, const char *section_type, asciichat_mode_t mode, bool for_binary_help) {
   if (!config || !section_type) {
     return 20; // Minimum width
   }
@@ -301,26 +281,19 @@ static int calculate_section_max_col_width(const options_config_t *config,
       int len = 0;
 
       // Build plain text version for width calculation (no ANSI codes)
-      len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, "%s",
-                           binary_name);
+      len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, "%s", binary_name);
 
       if (usage->mode) {
-        len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, " %s",
-                             usage->mode);
+        len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, " %s", usage->mode);
       }
 
       if (usage->positional) {
-        len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, " %s",
-                             usage->positional);
+        len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, " %s", usage->positional);
       }
 
       if (usage->show_options) {
-        const char *options_text =
-            (usage->mode && strcmp(usage->mode, "<mode>") == 0)
-                ? "[mode-options...]"
-                : "[options...]";
-        len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, " %s",
-                             options_text);
+        const char *options_text = (usage->mode && strcmp(usage->mode, "<mode>") == 0) ? "[mode-options...]" : "[options...]";
+        len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, " %s", options_text);
       }
 
       int w = utf8_display_width_n(temp_buf, len);
@@ -350,22 +323,18 @@ static int calculate_section_max_col_width(const options_config_t *config,
       }
 
       int len = 0;
-      len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, "%s",
-                           binary_name);
+      len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, "%s", binary_name);
 
       // Include mode name in width calculation (using plain text, not colored)
       if (!example->is_utility_command) {
-        const char *mode_name =
-            get_mode_name_from_bitmask(example->mode_bitmask);
+        const char *mode_name = get_mode_name_from_bitmask(example->mode_bitmask);
         if (mode_name) {
-          len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, " %s",
-                               mode_name);
+          len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, " %s", mode_name);
         }
       }
 
       if (example->args) {
-        len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, " %s",
-                             example->args);
+        len += safe_snprintf(temp_buf + len, sizeof(temp_buf) - len, " %s", example->args);
       }
 
       int w = utf8_display_width_n(temp_buf, len);
@@ -402,9 +371,7 @@ static int calculate_section_max_col_width(const options_config_t *config,
       const option_descriptor_t *desc = &config->descriptors[i];
 
       // Filter by mode and visibility
-      if (!option_applies_to_mode(desc, mode, for_binary_help) ||
-          !desc->group || desc->hide_from_mode_help ||
-          desc->hide_from_binary_help) {
+      if (!option_applies_to_mode(desc, mode, for_binary_help) || !desc->group || desc->hide_from_mode_help || desc->hide_from_binary_help) {
         continue;
       }
 
@@ -415,26 +382,18 @@ static int calculate_section_max_col_width(const options_config_t *config,
         safe_snprintf(short_flag, sizeof(short_flag), "-%c", desc->short_name);
         char long_flag[BUFFER_SIZE_SMALL];
         safe_snprintf(long_flag, sizeof(long_flag), "--%s", desc->long_name);
-        option_len += safe_snprintf(option_str + option_len,
-                                    sizeof(option_str) - option_len, "%s, %s",
-                                    colored_string(LOG_COLOR_WARN, short_flag),
-                                    colored_string(LOG_COLOR_WARN, long_flag));
+        option_len += safe_snprintf(option_str + option_len, sizeof(option_str) - option_len, "%s, %s", colored_string(LOG_COLOR_WARN, short_flag), colored_string(LOG_COLOR_WARN, long_flag));
       } else {
         char long_flag[BUFFER_SIZE_SMALL];
         safe_snprintf(long_flag, sizeof(long_flag), "--%s", desc->long_name);
-        option_len += safe_snprintf(option_str + option_len,
-                                    sizeof(option_str) - option_len, "%s",
-                                    colored_string(LOG_COLOR_WARN, long_flag));
+        option_len += safe_snprintf(option_str + option_len, sizeof(option_str) - option_len, "%s", colored_string(LOG_COLOR_WARN, long_flag));
       }
 
       if (desc->type != OPTION_TYPE_BOOL && desc->type != OPTION_TYPE_ACTION) {
-        option_len += safe_snprintf(option_str + option_len,
-                                    sizeof(option_str) - option_len, " ");
+        option_len += safe_snprintf(option_str + option_len, sizeof(option_str) - option_len, " ");
         const char *placeholder = get_option_help_placeholder_str(desc);
         if (placeholder[0] != '\0') {
-          option_len += safe_snprintf(
-              option_str + option_len, sizeof(option_str) - option_len, "%s",
-              colored_string(LOG_COLOR_INFO, placeholder));
+          option_len += safe_snprintf(option_str + option_len, sizeof(option_str) - option_len, "%s", colored_string(LOG_COLOR_INFO, placeholder));
         }
       }
 
@@ -450,12 +409,10 @@ static int calculate_section_max_col_width(const options_config_t *config,
     option_mode_bitmask_t current_mode_bitmask = 1U << mode;
 
     for (size_t pa_idx = 0; pa_idx < config->num_positional_args; pa_idx++) {
-      const positional_arg_descriptor_t *pos_arg =
-          &config->positional_args[pa_idx];
+      const positional_arg_descriptor_t *pos_arg = &config->positional_args[pa_idx];
 
       // Filter by mode_bitmask
-      if (pos_arg->mode_bitmask != 0 &&
-          !(pos_arg->mode_bitmask & current_mode_bitmask)) {
+      if (pos_arg->mode_bitmask != 0 && !(pos_arg->mode_bitmask & current_mode_bitmask)) {
         continue;
       }
 
@@ -497,8 +454,7 @@ static int calculate_section_max_col_width(const options_config_t *config,
  * - positional: green (using LOG_COLOR_INFO)
  * - options: yellow (using LOG_COLOR_WARN)
  */
-static void print_usage_section(const options_config_t *config, FILE *stream,
-                                int term_width, int max_col_width) {
+static void print_usage_section(const options_config_t *config, FILE *stream, int term_width, int max_col_width) {
   if (!config || !stream || config->num_usage_lines == 0) {
     return;
   }
@@ -514,34 +470,26 @@ static void print_usage_section(const options_config_t *config, FILE *stream,
     int len = 0;
 
     // Start with binary name
-    len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, "%s",
-                         binary_name);
+    len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, "%s", binary_name);
 
     // Add mode if present (magenta color)
     if (usage->mode) {
-      len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, " %s",
-                           colored_string(LOG_COLOR_FATAL, usage->mode));
+      len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, " %s", colored_string(LOG_COLOR_FATAL, usage->mode));
     }
 
     // Add positional args if present (green color)
     if (usage->positional) {
-      len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, " %s",
-                           colored_string(LOG_COLOR_INFO, usage->positional));
+      len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, " %s", colored_string(LOG_COLOR_INFO, usage->positional));
     }
 
     // Add options suffix if requested (yellow color)
     if (usage->show_options) {
-      const char *options_text =
-          (usage->mode && strcmp(usage->mode, "<mode>") == 0)
-              ? "[mode-options...]"
-              : "[options...]";
-      len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, " %s",
-                           colored_string(LOG_COLOR_WARN, options_text));
+      const char *options_text = (usage->mode && strcmp(usage->mode, "<mode>") == 0) ? "[mode-options...]" : "[options...]";
+      len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, " %s", colored_string(LOG_COLOR_WARN, options_text));
     }
 
     // Print with layout function using global column width
-    layout_print_two_column_row(stream, usage_buf, usage->description,
-                                max_col_width, term_width, 0);
+    layout_print_two_column_row(stream, usage_buf, usage->description, max_col_width, term_width, 0);
   }
   fprintf(stream, "\n");
 }
@@ -553,10 +501,7 @@ static void print_usage_section(const options_config_t *config, FILE *stream,
  * - mode: magenta (using LOG_COLOR_FATAL)
  * - args/flags: yellow (using LOG_COLOR_WARN)
  */
-static void print_examples_section(const options_config_t *config, FILE *stream,
-                                   int term_width, int max_col_width,
-                                   asciichat_mode_t mode,
-                                   bool for_binary_help) {
+static void print_examples_section(const options_config_t *config, FILE *stream, int term_width, int max_col_width, asciichat_mode_t mode, bool for_binary_help) {
   if (!config || !stream || config->num_examples == 0) {
     return;
   }
@@ -589,18 +534,15 @@ static void print_examples_section(const options_config_t *config, FILE *stream,
 
     // Only add binary name if this is not a utility command
     if (!example->is_utility_command) {
-      len += safe_snprintf(cmd_buf + len, sizeof(cmd_buf) - len, "%s",
-                           binary_name);
+      len += safe_snprintf(cmd_buf + len, sizeof(cmd_buf) - len, "%s", binary_name);
 
       // Programmatically add mode name based on current mode being displayed
       // When example applies to multiple modes (via OR'd bitmask), we show the
       // current mode's name, not the first mode in the bitmask
-      uint32_t current_mode_bitmask =
-          for_binary_help ? OPTION_MODE_BINARY : (1 << mode);
+      uint32_t current_mode_bitmask = for_binary_help ? OPTION_MODE_BINARY : (1 << mode);
       const char *mode_name = get_mode_name_from_bitmask(current_mode_bitmask);
       if (mode_name) {
-        len += safe_snprintf(cmd_buf + len, sizeof(cmd_buf) - len, " %s",
-                             colored_string(LOG_COLOR_FATAL, mode_name));
+        len += safe_snprintf(cmd_buf + len, sizeof(cmd_buf) - len, " %s", colored_string(LOG_COLOR_FATAL, mode_name));
       }
     }
 
@@ -627,23 +569,15 @@ static void print_examples_section(const options_config_t *config, FILE *stream,
               current_token[token_len] = '\0';
               // Flags (start with -) are yellow, everything else is white
               if (current_token[0] == '-') {
-                len += safe_snprintf(
-                    cmd_buf + len, sizeof(cmd_buf) - len, "%s",
-                    colored_string(LOG_COLOR_WARN, current_token));
+                len += safe_snprintf(cmd_buf + len, sizeof(cmd_buf) - len, "%s", colored_string(LOG_COLOR_WARN, current_token));
               } else {
-                len += safe_snprintf(
-                    cmd_buf + len, sizeof(cmd_buf) - len, "%s",
-                    colored_string(LOG_COLOR_RESET, current_token));
+                len += safe_snprintf(cmd_buf + len, sizeof(cmd_buf) - len, "%s", colored_string(LOG_COLOR_RESET, current_token));
               }
               token_len = 0;
             }
             // Add the separator (space, pipe, redirect, etc) in white
             if (*p != ' ') {
-              len += safe_snprintf(
-                  cmd_buf + len, sizeof(cmd_buf) - len, "%s ",
-                  colored_string(LOG_COLOR_RESET, (*p == '|')   ? "|"
-                                                  : (*p == '>') ? ">"
-                                                                : "<"));
+              len += safe_snprintf(cmd_buf + len, sizeof(cmd_buf) - len, "%s ", colored_string(LOG_COLOR_RESET, (*p == '|') ? "|" : (*p == '>') ? ">" : "<"));
             } else {
               len += safe_snprintf(cmd_buf + len, sizeof(cmd_buf) - len, " ");
             }
@@ -661,12 +595,9 @@ static void print_examples_section(const options_config_t *config, FILE *stream,
         if (token_len > 0) {
           current_token[token_len] = '\0';
           if (current_token[0] == '-') {
-            len += safe_snprintf(cmd_buf + len, sizeof(cmd_buf) - len, "%s",
-                                 colored_string(LOG_COLOR_WARN, current_token));
+            len += safe_snprintf(cmd_buf + len, sizeof(cmd_buf) - len, "%s", colored_string(LOG_COLOR_WARN, current_token));
           } else {
-            len +=
-                safe_snprintf(cmd_buf + len, sizeof(cmd_buf) - len, "%s",
-                              colored_string(LOG_COLOR_RESET, current_token));
+            len += safe_snprintf(cmd_buf + len, sizeof(cmd_buf) - len, "%s", colored_string(LOG_COLOR_RESET, current_token));
           }
         }
       } else {
@@ -682,13 +613,9 @@ static void print_examples_section(const options_config_t *config, FILE *stream,
               current_token[token_len] = '\0';
               // Color flags (start with -) yellow, arguments green
               if (current_token[0] == '-') {
-                len += safe_snprintf(
-                    cmd_buf + len, sizeof(cmd_buf) - len, "%s ",
-                    colored_string(LOG_COLOR_WARN, current_token));
+                len += safe_snprintf(cmd_buf + len, sizeof(cmd_buf) - len, "%s ", colored_string(LOG_COLOR_WARN, current_token));
               } else {
-                len += safe_snprintf(
-                    cmd_buf + len, sizeof(cmd_buf) - len, "%s ",
-                    colored_string(LOG_COLOR_INFO, current_token));
+                len += safe_snprintf(cmd_buf + len, sizeof(cmd_buf) - len, "%s ", colored_string(LOG_COLOR_INFO, current_token));
               }
               token_len = 0;
             }
@@ -706,11 +633,9 @@ static void print_examples_section(const options_config_t *config, FILE *stream,
         if (token_len > 0) {
           current_token[token_len] = '\0';
           if (current_token[0] == '-') {
-            len += safe_snprintf(cmd_buf + len, sizeof(cmd_buf) - len, "%s",
-                                 colored_string(LOG_COLOR_WARN, current_token));
+            len += safe_snprintf(cmd_buf + len, sizeof(cmd_buf) - len, "%s", colored_string(LOG_COLOR_WARN, current_token));
           } else {
-            len += safe_snprintf(cmd_buf + len, sizeof(cmd_buf) - len, "%s",
-                                 colored_string(LOG_COLOR_INFO, current_token));
+            len += safe_snprintf(cmd_buf + len, sizeof(cmd_buf) - len, "%s", colored_string(LOG_COLOR_INFO, current_token));
           }
         }
       }
@@ -722,8 +647,7 @@ static void print_examples_section(const options_config_t *config, FILE *stream,
     }
 
     // Print with layout function using global column width
-    layout_print_two_column_row(stream, cmd_buf, example->description,
-                                max_col_width, term_width, 0);
+    layout_print_two_column_row(stream, cmd_buf, example->description, max_col_width, term_width, 0);
   }
 
   fprintf(stream, "\n");
@@ -732,8 +656,7 @@ static void print_examples_section(const options_config_t *config, FILE *stream,
 /**
  * @brief Print MODES section programmatically
  */
-static void print_modes_section(const options_config_t *config, FILE *stream,
-                                int term_width, int max_col_width) {
+static void print_modes_section(const options_config_t *config, FILE *stream, int term_width, int max_col_width) {
   if (!config || !stream || config->num_modes == 0) {
     return;
   }
@@ -744,10 +667,8 @@ static void print_modes_section(const options_config_t *config, FILE *stream,
   // width
   for (size_t i = 0; i < config->num_modes; i++) {
     char mode_buf[BUFFER_SIZE_SMALL];
-    safe_snprintf(mode_buf, sizeof(mode_buf), "%s",
-                  colored_string(LOG_COLOR_FATAL, config->modes[i].name));
-    layout_print_two_column_row(stream, mode_buf, config->modes[i].description,
-                                max_col_width, term_width, 0);
+    safe_snprintf(mode_buf, sizeof(mode_buf), "%s", colored_string(LOG_COLOR_FATAL, config->modes[i].name));
+    layout_print_two_column_row(stream, mode_buf, config->modes[i].description, max_col_width, term_width, 0);
   }
 
   fprintf(stream, "\n");
@@ -756,8 +677,7 @@ static void print_modes_section(const options_config_t *config, FILE *stream,
 /**
  * @brief Print MODE-OPTIONS section programmatically
  */
-static void print_mode_options_section(FILE *stream, int term_width,
-                                       int max_col_width) {
+static void print_mode_options_section(FILE *stream, int term_width, int max_col_width) {
   const char *binary_name = BINARY_NAME;
 
   // Print section header with colored "MODE-OPTIONS:" label
@@ -768,19 +688,15 @@ static void print_mode_options_section(FILE *stream, int term_width,
   int len = 0;
 
   // Binary name (no color)
-  len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, "%s ",
-                       binary_name);
+  len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, "%s ", binary_name);
 
   // Mode placeholder (magenta)
-  len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, "%s",
-                       colored_string(LOG_COLOR_FATAL, "<mode>"));
+  len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, "%s", colored_string(LOG_COLOR_FATAL, "<mode>"));
 
   // Space and help option (yellow)
-  len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, " %s",
-                       colored_string(LOG_COLOR_WARN, "--help"));
+  len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, " %s", colored_string(LOG_COLOR_WARN, "--help"));
 
-  layout_print_two_column_row(stream, usage_buf, "Show options for a mode",
-                              max_col_width, term_width, 0);
+  layout_print_two_column_row(stream, usage_buf, "Show options for a mode", max_col_width, term_width, 0);
 
   fprintf(stream, "\n");
 }
@@ -808,14 +724,10 @@ void options_config_print_usage(const options_config_t *config, FILE *stream) {
 
   // Calculate per-section column widths (each section is independent, capped at
   // 75)
-  int usage_max_col_width =
-      calculate_section_max_col_width(config, "usage", mode, for_binary_help);
-  int modes_max_col_width =
-      calculate_section_max_col_width(config, "modes", mode, for_binary_help);
-  int examples_max_col_width = calculate_section_max_col_width(
-      config, "examples", mode, for_binary_help);
-  int options_max_col_width =
-      calculate_section_max_col_width(config, "options", mode, for_binary_help);
+  int usage_max_col_width = calculate_section_max_col_width(config, "usage", mode, for_binary_help);
+  int modes_max_col_width = calculate_section_max_col_width(config, "modes", mode, for_binary_help);
+  int examples_max_col_width = calculate_section_max_col_width(config, "examples", mode, for_binary_help);
+  int options_max_col_width = calculate_section_max_col_width(config, "options", mode, for_binary_help);
 
   // Print programmatically generated sections (USAGE, MODES, MODE-OPTIONS,
   // EXAMPLES)
@@ -823,20 +735,17 @@ void options_config_print_usage(const options_config_t *config, FILE *stream) {
   print_modes_section(config, stream, term_width, modes_max_col_width);
   print_mode_options_section(stream, term_width,
                              40); // Keep reasonable width for mode-options
-  print_examples_section(config, stream, term_width, examples_max_col_width,
-                         MODE_SERVER, true);
+  print_examples_section(config, stream, term_width, examples_max_col_width, MODE_SERVER, true);
 
   // Build list of unique groups in order of first appearance
 
-  const char **unique_groups = SAFE_MALLOC(
-      config->num_descriptors * sizeof(const char *), const char **);
+  const char **unique_groups = SAFE_MALLOC(config->num_descriptors * sizeof(const char *), const char **);
   size_t num_unique_groups = 0;
 
   for (size_t i = 0; i < config->num_descriptors; i++) {
     const option_descriptor_t *desc = &config->descriptors[i];
     // Filter by mode_bitmask - for binary help, show binary options
-    if (!option_applies_to_mode(desc, MODE_SERVER, for_binary_help) ||
-        !desc->group) {
+    if (!option_applies_to_mode(desc, MODE_SERVER, for_binary_help) || !desc->group) {
       continue;
     }
 
@@ -869,8 +778,7 @@ void options_config_print_usage(const options_config_t *config, FILE *stream) {
       const option_descriptor_t *desc = &config->descriptors[i];
 
       // Skip if not in current group or if doesn't apply to mode
-      if (!option_applies_to_mode(desc, MODE_SERVER, for_binary_help) ||
-          !desc->group || strcmp(desc->group, current_group) != 0) {
+      if (!option_applies_to_mode(desc, MODE_SERVER, for_binary_help) || !desc->group || strcmp(desc->group, current_group) != 0) {
         continue;
       }
 
@@ -885,27 +793,19 @@ void options_config_print_usage(const options_config_t *config, FILE *stream) {
         char long_flag[BUFFER_SIZE_SMALL];
         safe_snprintf(long_flag, sizeof(long_flag), "--%s", desc->long_name);
         // Color short flag, plain comma-space, color long flag
-        option_len += safe_snprintf(option_str + option_len,
-                                    sizeof(option_str) - option_len, "%s, %s",
-                                    colored_string(LOG_COLOR_WARN, short_flag),
-                                    colored_string(LOG_COLOR_WARN, long_flag));
+        option_len += safe_snprintf(option_str + option_len, sizeof(option_str) - option_len, "%s, %s", colored_string(LOG_COLOR_WARN, short_flag), colored_string(LOG_COLOR_WARN, long_flag));
       } else {
         char long_flag[BUFFER_SIZE_SMALL];
         safe_snprintf(long_flag, sizeof(long_flag), "--%s", desc->long_name);
-        option_len += safe_snprintf(option_str + option_len,
-                                    sizeof(option_str) - option_len, "%s",
-                                    colored_string(LOG_COLOR_WARN, long_flag));
+        option_len += safe_snprintf(option_str + option_len, sizeof(option_str) - option_len, "%s", colored_string(LOG_COLOR_WARN, long_flag));
       }
 
       // Value placeholder (colored green)
       if (desc->type != OPTION_TYPE_BOOL && desc->type != OPTION_TYPE_ACTION) {
-        option_len += safe_snprintf(option_str + option_len,
-                                    sizeof(option_str) - option_len, " ");
+        option_len += safe_snprintf(option_str + option_len, sizeof(option_str) - option_len, " ");
         const char *placeholder = get_option_help_placeholder_str(desc);
         if (placeholder[0] != '\0') {
-          option_len += safe_snprintf(
-              option_str + option_len, sizeof(option_str) - option_len, "%s",
-              colored_string(LOG_COLOR_INFO, placeholder));
+          option_len += safe_snprintf(option_str + option_len, sizeof(option_str) - option_len, "%s", colored_string(LOG_COLOR_INFO, placeholder));
         }
       }
 
@@ -914,38 +814,28 @@ void options_config_print_usage(const options_config_t *config, FILE *stream) {
       int desc_len = 0;
 
       if (desc->help_text) {
-        desc_len +=
-            safe_snprintf(desc_str + desc_len, sizeof(desc_str) - desc_len,
-                          "%s", desc->help_text);
+        desc_len += safe_snprintf(desc_str + desc_len, sizeof(desc_str) - desc_len, "%s", desc->help_text);
       }
 
       // Skip adding default if the description already mentions it
-      bool description_has_default =
-          desc->help_text && (strstr(desc->help_text, "(default:") ||
-                              strstr(desc->help_text, "=default)"));
+      bool description_has_default = desc->help_text && (strstr(desc->help_text, "(default:") || strstr(desc->help_text, "=default)"));
 
       if (desc->default_value && !description_has_default) {
         char default_buf[OPTIONS_BUILDER_HELP_DEFAULT_BUFFER_SIZE];
-        int default_len = format_option_default_value_str(desc, default_buf,
-                                                          sizeof(default_buf));
+        int default_len = format_option_default_value_str(desc, default_buf, sizeof(default_buf));
         if (default_len > 0) {
-          desc_len += safe_snprintf(
-              desc_str + desc_len, sizeof(desc_str) - desc_len, " (%s %s)",
-              colored_string(LOG_COLOR_FATAL, "default:"),
-              colored_string(LOG_COLOR_FATAL, default_buf));
+          desc_len += safe_snprintf(desc_str + desc_len, sizeof(desc_str) - desc_len, " (%s %s)", colored_string(LOG_COLOR_FATAL, "default:"), colored_string(LOG_COLOR_FATAL, default_buf));
         }
       }
 
       if (desc->required) {
-        desc_len += safe_snprintf(desc_str + desc_len,
-                                  sizeof(desc_str) - desc_len, " [REQUIRED]");
+        desc_len += safe_snprintf(desc_str + desc_len, sizeof(desc_str) - desc_len, " [REQUIRED]");
       }
 
       // Use layout function with section-specific column width for consistent
       // alignment option_str already contains colored_string() results, so pass
       // it directly
-      layout_print_two_column_row(stream, option_str, desc_str,
-                                  options_max_col_width, term_width, 2);
+      layout_print_two_column_row(stream, option_str, desc_str, options_max_col_width, term_width, 2);
     }
   }
 
@@ -962,8 +852,7 @@ void options_config_print_usage(const options_config_t *config, FILE *stream) {
  * (like positional argument examples) to be inserted between USAGE and other
  * sections.
  */
-void options_config_print_usage_section(const options_config_t *config,
-                                        FILE *stream) {
+void options_config_print_usage_section(const options_config_t *config, FILE *stream) {
   if (!config || !stream)
     return;
 
@@ -995,9 +884,7 @@ void options_config_print_usage_section(const options_config_t *config,
  * Used with options_config_print_usage_section to allow custom content in
  * between.
  */
-void options_config_print_options_sections_with_width(
-    const options_config_t *config, FILE *stream, int max_col_width,
-    asciichat_mode_t mode) {
+void options_config_print_options_sections_with_width(const options_config_t *config, FILE *stream, int max_col_width, asciichat_mode_t mode) {
   if (!config || !stream) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Config or stream is NULL");
     return;
@@ -1018,8 +905,7 @@ void options_config_print_options_sections_with_width(
       if (*endptr == '\0' && errno == 0 && cols > 40 && cols <= INT_MAX)
         term_width = (int)cols;
       else if (*endptr != '\0' || errno != 0 || cols <= 40)
-        log_error("options_config_print_*: Invalid COLUMNS value: %s",
-                  cols_env);
+        log_error("options_config_print_*: Invalid COLUMNS value: %s", cols_env);
     }
   }
 
@@ -1040,8 +926,7 @@ void options_config_print_options_sections_with_width(
   // options) Other modes show only mode-specific options
   bool for_binary_help = (mode == MODE_DISCOVERY);
   // Build list of unique groups in order of first appearance
-  const char **unique_groups = SAFE_MALLOC(
-      config->num_descriptors * sizeof(const char *), const char **);
+  const char **unique_groups = SAFE_MALLOC(config->num_descriptors * sizeof(const char *), const char **);
   size_t num_unique_groups = 0;
 
   // For binary-level help, we now use a two-pass system to order groups,
@@ -1076,8 +961,7 @@ void options_config_print_options_sections_with_width(
       if (option_applies_to_mode(desc, mode, for_binary_help) && desc->group) {
         // Skip GENERAL and LOGGING groups if we already added them (for binary
         // help)
-        if (strcmp(desc->group, "GENERAL") == 0 ||
-            strcmp(desc->group, "LOGGING") == 0) {
+        if (strcmp(desc->group, "GENERAL") == 0 || strcmp(desc->group, "LOGGING") == 0) {
           continue;
         }
 
@@ -1124,8 +1008,7 @@ void options_config_print_options_sections_with_width(
 
     for (size_t i = 0; i < config->num_descriptors; i++) {
       const option_descriptor_t *desc = &config->descriptors[i];
-      if (!option_applies_to_mode(desc, mode, for_binary_help) ||
-          !desc->group || strcmp(desc->group, current_group) != 0) {
+      if (!option_applies_to_mode(desc, mode, for_binary_help) || !desc->group || strcmp(desc->group, current_group) != 0) {
         continue;
       }
 
@@ -1142,30 +1025,19 @@ void options_config_print_options_sections_with_width(
         safe_snprintf(long_flag, sizeof(long_flag), "--%s", desc->long_name);
         // Color short flag, plain comma-space, color long flag
         colored_len +=
-            safe_snprintf(colored_option_str + colored_len,
-                          sizeof(colored_option_str) - colored_len, "%s, %s",
-                          colored_string(LOG_COLOR_WARN, short_flag),
-                          colored_string(LOG_COLOR_WARN, long_flag));
+            safe_snprintf(colored_option_str + colored_len, sizeof(colored_option_str) - colored_len, "%s, %s", colored_string(LOG_COLOR_WARN, short_flag), colored_string(LOG_COLOR_WARN, long_flag));
       } else {
         char long_flag[BUFFER_SIZE_SMALL];
         safe_snprintf(long_flag, sizeof(long_flag), "--%s", desc->long_name);
-        colored_len +=
-            safe_snprintf(colored_option_str + colored_len,
-                          sizeof(colored_option_str) - colored_len, "%s",
-                          colored_string(LOG_COLOR_WARN, long_flag));
+        colored_len += safe_snprintf(colored_option_str + colored_len, sizeof(colored_option_str) - colored_len, "%s", colored_string(LOG_COLOR_WARN, long_flag));
       }
 
       // Value placeholder (colored green)
       if (desc->type != OPTION_TYPE_BOOL && desc->type != OPTION_TYPE_ACTION) {
-        colored_len +=
-            safe_snprintf(colored_option_str + colored_len,
-                          sizeof(colored_option_str) - colored_len, " ");
+        colored_len += safe_snprintf(colored_option_str + colored_len, sizeof(colored_option_str) - colored_len, " ");
         const char *placeholder = get_option_help_placeholder_str(desc);
         if (placeholder[0] != '\0') {
-          colored_len +=
-              safe_snprintf(colored_option_str + colored_len,
-                            sizeof(colored_option_str) - colored_len, "%s",
-                            colored_string(LOG_COLOR_INFO, placeholder));
+          colored_len += safe_snprintf(colored_option_str + colored_len, sizeof(colored_option_str) - colored_len, "%s", colored_string(LOG_COLOR_INFO, placeholder));
         }
       }
 
@@ -1174,39 +1046,26 @@ void options_config_print_options_sections_with_width(
       int desc_len = 0;
 
       if (desc->help_text) {
-        desc_len +=
-            safe_snprintf(desc_str + desc_len, sizeof(desc_str) - desc_len,
-                          "%s", desc->help_text);
+        desc_len += safe_snprintf(desc_str + desc_len, sizeof(desc_str) - desc_len, "%s", desc->help_text);
       }
 
       // Skip adding default if the description already mentions it
-      bool description_has_default =
-          desc->help_text && (strstr(desc->help_text, "(default:") ||
-                              strstr(desc->help_text, "=default)"));
+      bool description_has_default = desc->help_text && (strstr(desc->help_text, "(default:") || strstr(desc->help_text, "=default)"));
 
       if (desc->default_value && !description_has_default) {
         char default_buf[OPTIONS_BUILDER_HELP_DEFAULT_BUFFER_SIZE];
-        int default_len =
-            mode == MODE_MCP_SERVER && !strcmp(desc->long_name, "max-clients")
-                ? safe_snprintf(default_buf, sizeof(default_buf),
-                                "available CPUs")
-                : format_option_default_value_str(desc, default_buf,
-                                                  sizeof(default_buf));
+        int default_len = mode == MODE_MCP_SERVER && !strcmp(desc->long_name, "max-clients") ? safe_snprintf(default_buf, sizeof(default_buf), "available CPUs")
+                                                                                             : format_option_default_value_str(desc, default_buf, sizeof(default_buf));
         if (default_len > 0) {
-          desc_len += safe_snprintf(
-              desc_str + desc_len, sizeof(desc_str) - desc_len, " (%s %s)",
-              colored_string(LOG_COLOR_FATAL, "default:"),
-              colored_string(LOG_COLOR_FATAL, default_buf));
+          desc_len += safe_snprintf(desc_str + desc_len, sizeof(desc_str) - desc_len, " (%s %s)", colored_string(LOG_COLOR_FATAL, "default:"), colored_string(LOG_COLOR_FATAL, default_buf));
         }
       }
 
       if (desc->required) {
-        desc_len += safe_snprintf(desc_str + desc_len,
-                                  sizeof(desc_str) - desc_len, " [REQUIRED]");
+        desc_len += safe_snprintf(desc_str + desc_len, sizeof(desc_str) - desc_len, " [REQUIRED]");
       }
 
-      layout_print_two_column_row(stream, colored_option_str, desc_str,
-                                  max_col_width, term_width, 2);
+      layout_print_two_column_row(stream, colored_option_str, desc_str, max_col_width, term_width, 2);
     }
   }
 
@@ -1220,9 +1079,7 @@ void options_config_print_options_sections_with_width(
  *
  * Calls options_config_print_options_sections_with_width with auto-calculation.
  */
-void options_config_print_options_sections(const options_config_t *config,
-                                           FILE *stream,
-                                           asciichat_mode_t mode) {
+void options_config_print_options_sections(const options_config_t *config, FILE *stream, asciichat_mode_t mode) {
   options_config_print_options_sections_with_width(config, stream, 0, mode);
 }
 
@@ -1243,10 +1100,7 @@ void options_config_print_options_sections(const options_config_t *config,
  * @param description Brief description of the mode/binary
  * @param desc Output file stream (usually stdout)
  */
-void options_print_help_for_mode(const options_config_t *config,
-                                 asciichat_mode_t mode,
-                                 const char *program_name,
-                                 const char *description, FILE *desc) {
+void options_print_help_for_mode(const options_config_t *config, asciichat_mode_t mode, const char *program_name, const char *description, FILE *desc) {
   if (!config || !desc) {
     if (desc) {
       fprintf(desc, "Error: Failed to create options config\n");
@@ -1270,8 +1124,7 @@ void options_print_help_for_mode(const options_config_t *config,
       if (*endptr == '\0' && errno == 0 && cols > 40 && cols <= INT_MAX)
         term_width = (int)cols;
       else if (*endptr != '\0' || errno != 0 || cols <= 40)
-        log_error("options_config_print_*: Invalid COLUMNS value: %s",
-                  cols_env);
+        log_error("options_config_print_*: Invalid COLUMNS value: %s", cols_env);
     }
   }
 
@@ -1281,8 +1134,7 @@ void options_print_help_for_mode(const options_config_t *config,
     (void)fprintf(desc, "  __ _ ___  ___(_|_)       ___| |__   __ _| |_ \n");
     (void)fprintf(desc, " / _` / __|/ __| | |_____ / __| '_ \\ / _` | __|\n");
     (void)fprintf(desc, "| (_| \\__ \\ (__| | |_____| (__| | | | (_| | |_ \n");
-    (void)fprintf(desc,
-                  " \\__,_|___/\\___|_|_|      \\___|_| |_|\\__,_|\\__|\n");
+    (void)fprintf(desc, " \\__,_|___/\\___|_|_|      \\___|_| |_|\\__,_|\\__|\n");
     (void)fprintf(desc, "\n");
   }
 
@@ -1293,12 +1145,10 @@ void options_print_help_for_mode(const options_config_t *config,
     if (space && mode >= 0) {
       // Mode-specific help: color the mode name
       int binary_len = space - program_name;
-      (void)fprintf(desc, "%.*s %s - %s\n\n", binary_len, program_name,
-                    colored_string(LOG_COLOR_FATAL, space + 1), description);
+      (void)fprintf(desc, "%.*s %s - %s\n\n", binary_len, program_name, colored_string(LOG_COLOR_FATAL, space + 1), description);
     } else {
       // Binary-level help: use colored_string for the program name too
-      (void)fprintf(desc, "%s - %s\n\n",
-                    colored_string(LOG_COLOR_FATAL, program_name), description);
+      (void)fprintf(desc, "%s - %s\n\n", colored_string(LOG_COLOR_FATAL, program_name), description);
     }
   }
 
@@ -1311,8 +1161,7 @@ void options_print_help_for_mode(const options_config_t *config,
   bool for_binary_help = (mode == MODE_DISCOVERY);
 
   // Calculate column widths for USAGE upfront (before printing) for alignment
-  int usage_max_col_width =
-      calculate_section_max_col_width(config, "usage", mode, for_binary_help);
+  int usage_max_col_width = calculate_section_max_col_width(config, "usage", mode, for_binary_help);
   // Use USAGE width for both USAGE and EXAMPLES sections for consistent
   // alignment (don't let long examples push column too far right)
   int usage_examples_col_width = usage_max_col_width;
@@ -1330,11 +1179,8 @@ void options_print_help_for_mode(const options_config_t *config,
       if (!for_binary_help) {
         // For mode-specific help, show the current mode's usage line and the
         // generic [mode] --help line
-        bool is_current_mode =
-            (usage->mode && mode_name && strcmp(usage->mode, mode_name) == 0);
-        bool is_generic_help_line =
-            (!usage->mode && usage->positional &&
-             strcmp(usage->positional, "[mode] --help") == 0);
+        bool is_current_mode = (usage->mode && mode_name && strcmp(usage->mode, mode_name) == 0);
+        bool is_generic_help_line = (!usage->mode && usage->positional && strcmp(usage->positional, "[mode] --help") == 0);
 
         if (!is_current_mode && !is_generic_help_line) {
           continue;
@@ -1344,48 +1190,37 @@ void options_print_help_for_mode(const options_config_t *config,
       char usage_buf[BUFFER_SIZE_MEDIUM];
       int len = 0;
 
-      len +=
-          safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, "ascii-chat");
+      len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, "ascii-chat");
 
       // For mode-specific help, use [mode] placeholder when showing --help
       // usage
       if (usage->mode) {
-        if (!for_binary_help && usage->positional &&
-            strcmp(usage->positional, "--help") == 0) {
+        if (!for_binary_help && usage->positional && strcmp(usage->positional, "--help") == 0) {
           // Mode-specific help: show [mode] --help as generic placeholder
-          len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, " %s",
-                               colored_string(LOG_COLOR_FATAL, "[mode]"));
+          len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, " %s", colored_string(LOG_COLOR_FATAL, "[mode]"));
         } else {
           // Binary help or non-help usage: show actual mode name
-          len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, " %s",
-                               colored_string(LOG_COLOR_FATAL, usage->mode));
+          len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, " %s", colored_string(LOG_COLOR_FATAL, usage->mode));
         }
       }
 
       if (usage->positional) {
-        len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, " %s",
-                             colored_string(LOG_COLOR_INFO, usage->positional));
+        len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, " %s", colored_string(LOG_COLOR_INFO, usage->positional));
       }
 
       if (usage->show_options) {
-        const char *options_text =
-            (usage->mode && strcmp(usage->mode, "<mode>") == 0)
-                ? "[mode-options...]"
-                : "[options...]";
-        len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, " %s",
-                             colored_string(LOG_COLOR_WARN, options_text));
+        const char *options_text = (usage->mode && strcmp(usage->mode, "<mode>") == 0) ? "[mode-options...]" : "[options...]";
+        len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, " %s", colored_string(LOG_COLOR_WARN, options_text));
       }
 
-      layout_print_two_column_row(desc, usage_buf, usage->description,
-                                  usage_examples_col_width, term_width, 0);
+      layout_print_two_column_row(desc, usage_buf, usage->description, usage_examples_col_width, term_width, 0);
     }
   }
   fprintf(desc, "\n");
 
   // Print MODES section (only for binary-level help)
   if (for_binary_help && config->num_modes > 0) {
-    int modes_max_col_width =
-        calculate_section_max_col_width(config, "modes", mode, for_binary_help);
+    int modes_max_col_width = calculate_section_max_col_width(config, "modes", mode, for_binary_help);
     print_modes_section(config, desc, term_width, modes_max_col_width);
   }
 
@@ -1397,17 +1232,14 @@ void options_print_help_for_mode(const options_config_t *config,
     bool has_applicable_positional_args = false;
 
     for (size_t pa_idx = 0; pa_idx < config->num_positional_args; pa_idx++) {
-      const positional_arg_descriptor_t *pos_arg =
-          &config->positional_args[pa_idx];
+      const positional_arg_descriptor_t *pos_arg = &config->positional_args[pa_idx];
 
       // Filter by mode_bitmask (matching the parsing code logic)
-      if (pos_arg->mode_bitmask != 0 &&
-          !(pos_arg->mode_bitmask & current_mode_bitmask)) {
+      if (pos_arg->mode_bitmask != 0 && !(pos_arg->mode_bitmask & current_mode_bitmask)) {
         continue;
       }
 
-      if (pos_arg->section_heading && pos_arg->examples &&
-          pos_arg->num_examples > 0) {
+      if (pos_arg->section_heading && pos_arg->examples && pos_arg->num_examples > 0) {
         has_applicable_positional_args = true;
         break;
       }
@@ -1415,24 +1247,18 @@ void options_print_help_for_mode(const options_config_t *config,
 
     // Only print the section if there are applicable positional args
     if (has_applicable_positional_args) {
-      int positional_max_col_width =
-          calculate_section_max_col_width(config, "positional", mode, false);
+      int positional_max_col_width = calculate_section_max_col_width(config, "positional", mode, false);
 
       for (size_t pa_idx = 0; pa_idx < config->num_positional_args; pa_idx++) {
-        const positional_arg_descriptor_t *pos_arg =
-            &config->positional_args[pa_idx];
+        const positional_arg_descriptor_t *pos_arg = &config->positional_args[pa_idx];
 
         // Filter by mode_bitmask (matching the parsing code logic)
-        if (pos_arg->mode_bitmask != 0 &&
-            !(pos_arg->mode_bitmask & current_mode_bitmask)) {
+        if (pos_arg->mode_bitmask != 0 && !(pos_arg->mode_bitmask & current_mode_bitmask)) {
           continue;
         }
 
-        if (pos_arg->section_heading && pos_arg->examples &&
-            pos_arg->num_examples > 0) {
-          (void)fprintf(
-              desc, "%s\n",
-              colored_string(LOG_COLOR_DEBUG, pos_arg->section_heading));
+        if (pos_arg->section_heading && pos_arg->examples && pos_arg->num_examples > 0) {
+          (void)fprintf(desc, "%s\n", colored_string(LOG_COLOR_DEBUG, pos_arg->section_heading));
 
           for (size_t i = 0; i < pos_arg->num_examples; i++) {
             const char *example = pos_arg->examples[i];
@@ -1453,18 +1279,12 @@ void options_print_help_for_mode(const options_config_t *config,
               desc_start = p;
             }
 
-            char colored_first_part
-                [OPTIONS_BUILDER_HELP_COLORED_FIRST_PART_BUFFER_SIZE];
-            safe_snprintf(colored_first_part, sizeof(colored_first_part),
-                          "%.*s", first_len_bytes, first_part);
-            char
-                colored_result[OPTIONS_BUILDER_HELP_COLORED_RESULT_BUFFER_SIZE];
-            safe_snprintf(colored_result, sizeof(colored_result), "%s",
-                          colored_string(LOG_COLOR_INFO, colored_first_part));
+            char colored_first_part[OPTIONS_BUILDER_HELP_COLORED_FIRST_PART_BUFFER_SIZE];
+            safe_snprintf(colored_first_part, sizeof(colored_first_part), "%.*s", first_len_bytes, first_part);
+            char colored_result[OPTIONS_BUILDER_HELP_COLORED_RESULT_BUFFER_SIZE];
+            safe_snprintf(colored_result, sizeof(colored_result), "%s", colored_string(LOG_COLOR_INFO, colored_first_part));
 
-            layout_print_two_column_row(
-                desc, colored_result, desc_start ? desc_start : "",
-                positional_max_col_width, term_width, 0);
+            layout_print_two_column_row(desc, colored_result, desc_start ? desc_start : "", positional_max_col_width, term_width, 0);
           }
           (void)fprintf(desc, "\n");
         }
@@ -1473,8 +1293,7 @@ void options_print_help_for_mode(const options_config_t *config,
   }
 
   // Print EXAMPLES section (using USAGE column width for alignment)
-  print_examples_section(config, desc, term_width, usage_examples_col_width,
-                         mode, for_binary_help);
+  print_examples_section(config, desc, term_width, usage_examples_col_width, mode, for_binary_help);
 
   // Print custom sections (after EXAMPLES, before OPTIONS)
   if (config->num_custom_sections > 0) {
@@ -1483,14 +1302,12 @@ void options_print_help_for_mode(const options_config_t *config,
       const custom_section_descriptor_t *section = &config->custom_sections[i];
 
       // Filter by mode_bitmask
-      if (section->mode_bitmask != 0 &&
-          !(section->mode_bitmask & current_mode_bitmask)) {
+      if (section->mode_bitmask != 0 && !(section->mode_bitmask & current_mode_bitmask)) {
         continue;
       }
 
       if (section->heading) {
-        fprintf(desc, "%s\n",
-                colored_string(LOG_COLOR_DEBUG, section->heading));
+        fprintf(desc, "%s\n", colored_string(LOG_COLOR_DEBUG, section->heading));
       }
 
       if (section->content) {
@@ -1498,8 +1315,7 @@ void options_print_help_for_mode(const options_config_t *config,
         // wrap to 70 chars
         if (section->heading && strcmp(section->heading, "KEYBINDINGS") == 0) {
           // Build colored version with proper keybinding colorization
-          char colored_output[OPTIONS_BUILDER_HELP_COLORED_OUTPUT_BUFFER_SIZE] =
-              "";
+          char colored_output[OPTIONS_BUILDER_HELP_COLORED_OUTPUT_BUFFER_SIZE] = "";
           const char *src = section->content;
           char *dst = colored_output;
           size_t remaining = sizeof(colored_output) - 1;
@@ -1517,9 +1333,7 @@ void options_print_help_for_mode(const options_config_t *config,
               } else {
                 break;
               }
-            } else if (strncmp(src, "Space", 5) == 0 &&
-                       (src > section->content &&
-                        (*(src - 1) == ',' || *(src - 1) == ' '))) {
+            } else if (strncmp(src, "Space", 5) == 0 && (src > section->content && (*(src - 1) == ',' || *(src - 1) == ' '))) {
               const char *colored = colored_string(LOG_COLOR_FATAL, "Space");
               size_t len = strlen(colored);
               if (len <= remaining) {
@@ -1530,9 +1344,7 @@ void options_print_help_for_mode(const options_config_t *config,
               } else {
                 break;
               }
-            } else if (strncmp(src, "arrows", 6) == 0 &&
-                       (src > section->content &&
-                        (*(src - 1) == ',' || *(src - 1) == ' '))) {
+            } else if (strncmp(src, "arrows", 6) == 0 && (src > section->content && (*(src - 1) == ',' || *(src - 1) == ' '))) {
               const char *colored = colored_string(LOG_COLOR_FATAL, "arrows");
               size_t len = strlen(colored);
               if (len <= remaining) {
@@ -1543,10 +1355,7 @@ void options_print_help_for_mode(const options_config_t *config,
               } else {
                 break;
               }
-            } else if (*src == 'm' &&
-                       (src > section->content &&
-                        (*(src - 1) == ',' || *(src - 1) == ' ')) &&
-                       (*(src + 1) == ',' || *(src + 1) == ')')) {
+            } else if (*src == 'm' && (src > section->content && (*(src - 1) == ',' || *(src - 1) == ' ')) && (*(src + 1) == ',' || *(src + 1) == ')')) {
               const char *colored = colored_string(LOG_COLOR_FATAL, "m");
               size_t len = strlen(colored);
               if (len <= remaining) {
@@ -1557,10 +1366,7 @@ void options_print_help_for_mode(const options_config_t *config,
               } else {
                 break;
               }
-            } else if (*src == 'c' &&
-                       (src > section->content &&
-                        (*(src - 1) == ',' || *(src - 1) == ' ')) &&
-                       (*(src + 1) == ',' || *(src + 1) == ')')) {
+            } else if (*src == 'c' && (src > section->content && (*(src - 1) == ',' || *(src - 1) == ' ')) && (*(src + 1) == ',' || *(src + 1) == ')')) {
               const char *colored = colored_string(LOG_COLOR_FATAL, "c");
               size_t len = strlen(colored);
               if (len <= remaining) {
@@ -1571,10 +1377,7 @@ void options_print_help_for_mode(const options_config_t *config,
               } else {
                 break;
               }
-            } else if (*src == 'f' &&
-                       (src > section->content &&
-                        (*(src - 1) == ',' || *(src - 1) == ' ')) &&
-                       (*(src + 1) == ',' || *(src + 1) == ')')) {
+            } else if (*src == 'f' && (src > section->content && (*(src - 1) == ',' || *(src - 1) == ' ')) && (*(src + 1) == ',' || *(src + 1) == ')')) {
               const char *colored = colored_string(LOG_COLOR_FATAL, "f");
               size_t len = strlen(colored);
               if (len <= remaining) {
@@ -1585,10 +1388,7 @@ void options_print_help_for_mode(const options_config_t *config,
               } else {
                 break;
               }
-            } else if (*src == 'r' &&
-                       (src > section->content &&
-                        (*(src - 1) == ',' || *(src - 1) == ' ')) &&
-                       (*(src + 1) == ')')) {
+            } else if (*src == 'r' && (src > section->content && (*(src - 1) == ',' || *(src - 1) == ' ')) && (*(src + 1) == ')')) {
               const char *colored = colored_string(LOG_COLOR_FATAL, "r");
               size_t len = strlen(colored);
               if (len <= remaining) {
@@ -1608,8 +1408,7 @@ void options_print_help_for_mode(const options_config_t *config,
           // Print with 2-space indent, wrapping at min(terminal width, 90)
           fprintf(desc, "  ");
           int keybindings_wrap_width = term_width < 90 ? term_width : 90;
-          layout_print_wrapped_description(desc, colored_output, 2,
-                                           keybindings_wrap_width, 0);
+          layout_print_wrapped_description(desc, colored_output, 2, keybindings_wrap_width, 0);
           fprintf(desc, "\n");
         } else {
           fprintf(desc, "%s\n", section->content);
@@ -1621,14 +1420,11 @@ void options_print_help_for_mode(const options_config_t *config,
   }
 
   // Print options sections (with section-specific column width for options)
-  int options_max_col_width =
-      calculate_section_max_col_width(config, "options", mode, for_binary_help);
-  options_config_print_options_sections_with_width(config, desc,
-                                                   options_max_col_width, mode);
+  int options_max_col_width = calculate_section_max_col_width(config, "options", mode, for_binary_help);
+  options_config_print_options_sections_with_width(config, desc, options_max_col_width, mode);
 }
 
-void options_struct_destroy(const options_config_t *config,
-                            void *options_struct) {
+void options_struct_destroy(const options_config_t *config, void *options_struct) {
   if (!config || !options_struct)
     return;
 

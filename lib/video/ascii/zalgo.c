@@ -17,29 +17,21 @@ static uint32_t zalgo_hash(uint32_t value) {
 
 static const unsigned zalgo_maximum[] = {1, 1, 1, 1, 2, 3, 4, 5, 7, 10};
 
-unsigned zalgo_cell_marks(uint32_t row, uint32_t col, int level,
-                          uint16_t marks[ZALGO_MAX_MARKS]) {
+unsigned zalgo_cell_marks(uint32_t row, uint32_t col, int level, uint16_t marks[ZALGO_MAX_MARKS]) {
   if (level < 1 || level > 10 || !marks)
     return 0;
   static const unsigned coverage[] = {3, 6, 10, 18, 28, 40, 55, 70, 85, 100};
   static const unsigned minimum[] = {1, 1, 1, 1, 1, 1, 2, 3, 4, 6};
-  static const uint16_t short_marks[] = {0x0334, 0x0335, 0x0336, 0x0337,
-                                         0x0338};
-  static const uint16_t stack_marks[] = {0x0300, 0x0301, 0x0302, 0x0303,
-                                         0x0308, 0x030a, 0x0310, 0x0311,
-                                         0x0324, 0x0325, 0x0329, 0x0330};
+  static const uint16_t short_marks[] = {0x0334, 0x0335, 0x0336, 0x0337, 0x0338};
+  static const uint16_t stack_marks[] = {0x0300, 0x0301, 0x0302, 0x0303, 0x0308, 0x030a, 0x0310, 0x0311, 0x0324, 0x0325, 0x0329, 0x0330};
   unsigned index = (unsigned)level - 1;
-  uint32_t hash = zalgo_hash((uint32_t)((uint64_t)row * UINT64_C(0x9e3779b9)) ^
-                             col ^ UINT32_C(0x5a17));
+  uint32_t hash = zalgo_hash((uint32_t)((uint64_t)row * UINT64_C(0x9e3779b9)) ^ col ^ UINT32_C(0x5a17));
   if (hash % 100 >= coverage[index])
     return 0;
-  unsigned count =
-      minimum[index] +
-      ((hash >> 8) % 256) * (zalgo_maximum[index] - minimum[index] + 1) / 256;
+  unsigned count = minimum[index] + ((hash >> 8) % 256) * (zalgo_maximum[index] - minimum[index] + 1) / 256;
   for (unsigned mark = 0; mark < count; mark++) {
     uint32_t choice = zalgo_hash((uint32_t)((uint64_t)hash + mark));
-    marks[mark] =
-        mark == 0 ? short_marks[choice % 5] : stack_marks[choice % 12];
+    marks[mark] = mark == 0 ? short_marks[choice % 5] : stack_marks[choice % 12];
   }
   return count;
 }
@@ -56,11 +48,9 @@ static size_t zalgo_escape_length(const char *s, size_t n) {
       if (c >= 0x40 && c <= 0x7e)
         break;
     }
-  } else if (s[1] == ']' || s[1] == 'P' || s[1] == '_' || s[1] == '^' ||
-             s[1] == 'X') {
+  } else if (s[1] == ']' || s[1] == 'P' || s[1] == '_' || s[1] == '^' || s[1] == 'X') {
     while (i < n) {
-      if ((s[1] == ']' && s[i] == '\a') ||
-          (s[i] == '\x1b' && i + 1 < n && s[i + 1] == '\\')) {
+      if ((s[1] == ']' && s[i] == '\a') || (s[i] == '\x1b' && i + 1 < n && s[i + 1] == '\\')) {
         i += s[i] == '\a' ? 1 : 2;
         break;
       }
@@ -78,14 +68,12 @@ static size_t zalgo_escape_length(const char *s, size_t n) {
 
 /** Decorate a frame within the caller's byte budget; errors leave no partially
  * decorated output. */
-asciichat_error_t zalgo_apply(const char *input, size_t length, int level,
-                              size_t max_output_bytes, char **output) {
+asciichat_error_t zalgo_apply(const char *input, size_t length, int level, size_t max_output_bytes, char **output) {
   if (!output)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing Zalgo output pointer");
   *output = NULL;
   if (!input || level < 1 || level > 10)
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Zalgo requires a frame and intensity 1-10");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Zalgo requires a frame and intensity 1-10");
 
   // Bound REP expansion before allocating: a short remote frame can contain a
   // very large repeat count. Four bytes per repeated code point is
@@ -94,23 +82,19 @@ asciichat_error_t zalgo_apply(const char *input, size_t length, int level,
   size_t expansion_bound = length;
   bool has_rep = false;
   if (length > expansion_limit)
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Zalgo frame exceeds expansion limit");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Zalgo frame exceeds expansion limit");
   for (size_t i = 0; i + 1 < length; i++) {
     if (input[i] != '\x1b' || input[i + 1] != '[')
       continue;
     size_t j = i + 2;
     uint32_t parameter = 0;
-    while (j < length &&
-           ((input[j] >= '0' && input[j] <= '9') || input[j] == ';')) {
+    while (j < length && ((input[j] >= '0' && input[j] <= '9') || input[j] == ';')) {
       if (input[j] == ';') {
         parameter = 0;
       } else {
         unsigned digit = (unsigned)(input[j] - '0');
         if (parameter > (UINT32_MAX - digit) / 10)
-          return SET_ERRNO(
-              ERROR_INVALID_PARAM,
-              "Zalgo frame contains an overflowing ANSI parameter");
+          return SET_ERRNO(ERROR_INVALID_PARAM, "Zalgo frame contains an overflowing ANSI parameter");
         parameter = parameter * 10 + digit;
       }
       j++;
@@ -118,8 +102,7 @@ asciichat_error_t zalgo_apply(const char *input, size_t length, int level,
     if (j < length && input[j] == 'b') {
       has_rep = true;
       if (parameter > (expansion_limit - expansion_bound) / 4)
-        return SET_ERRNO(ERROR_INVALID_PARAM,
-                         "Zalgo REP expansion exceeds frame limit");
+        return SET_ERRNO(ERROR_INVALID_PARAM, "Zalgo REP expansion exceeds frame limit");
       expansion_bound += (size_t)parameter * 4;
     }
     i = j;
@@ -146,8 +129,7 @@ asciichat_error_t zalgo_apply(const char *input, size_t length, int level,
   if (n > (SIZE_MAX - 1) / factor) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Zalgo frame is too large");
   }
-  size_t capacity =
-      n * factor < max_output_bytes ? n * factor : max_output_bytes;
+  size_t capacity = n * factor < max_output_bytes ? n * factor : max_output_bytes;
   SAFE_MALLOC_DEFER_FREE(result, capacity + 1, char *);
   char *dst = result;
   uint32_t row = 0, col = 0;
@@ -173,8 +155,7 @@ asciichat_error_t zalgo_apply(const char *input, size_t length, int level,
       unsigned count = c == ' ' ? 0 : zalgo_cell_marks(row, col, level, marks);
       col++;
       if (count * 2 > mark_budget) {
-        return SET_ERRNO(ERROR_INVALID_PARAM,
-                         "Zalgo decoration exceeds output limit");
+        return SET_ERRNO(ERROR_INVALID_PARAM, "Zalgo decoration exceeds output limit");
       }
       mark_budget -= count * 2;
       for (unsigned mark = 0; mark < count; mark++) {

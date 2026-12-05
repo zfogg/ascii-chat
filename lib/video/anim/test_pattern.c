@@ -25,8 +25,7 @@ static uint8_t channel(double value) {
 }
 static rgb_pixel_t hue(double degrees, double lightness) {
   double h = fmod(degrees, 360) / 60;
-  double c = 1 - fabs(2 * lightness - 1), x = c * (1 - fabs(fmod(h, 2) - 1)),
-         m = lightness - c / 2;
+  double c = 1 - fabs(2 * lightness - 1), x = c * (1 - fabs(fmod(h, 2) - 1)), m = lightness - c / 2;
   double r = 0, g = 0, b = 0;
   if (h < 1) {
     r = c;
@@ -47,8 +46,7 @@ static rgb_pixel_t hue(double degrees, double lightness) {
     r = c;
     b = x;
   }
-  return (rgb_pixel_t){channel((r + m) * 255), channel((g + m) * 255),
-                       channel((b + m) * 255)};
+  return (rgb_pixel_t){channel((r + m) * 255), channel((g + m) * 255), channel((b + m) * 255)};
 }
 static void blend(rgb_pixel_t *p, rgb_pixel_t color, double alpha) {
   if (alpha <= 0)
@@ -65,8 +63,7 @@ static double overlap(double pixel, double start, double end) {
   return fmax(0, fmin(pixel + 1, end) - fmax(pixel, start));
 }
 
-asciichat_error_t test_pattern_resize(test_pattern_t *p, int width,
-                                      int height) {
+asciichat_error_t test_pattern_resize(test_pattern_t *p, int width, int height) {
   if (!p || width < 1 || height < 1)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid test pattern dimensions");
   if (p->image && p->image->w == width && p->image->h == height)
@@ -111,8 +108,7 @@ static void render_test_label(image_t *image) {
       }
 }
 
-asciichat_error_t test_pattern_create(int width, int height,
-                                      test_pattern_t **out) {
+asciichat_error_t test_pattern_create(int width, int height, test_pattern_t **out) {
   if (!out)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing test pattern output");
   *out = NULL;
@@ -133,7 +129,9 @@ void test_pattern_destroy(test_pattern_t *p) {
   SAFE_FREE(p->rgba);
   SAFE_FREE(p);
 }
-image_t *test_pattern_image(test_pattern_t *p) { return p ? p->image : NULL; }
+image_t *test_pattern_image(test_pattern_t *p) {
+  return p ? p->image : NULL;
+}
 
 const uint8_t *test_pattern_rgba(test_pattern_t *p) {
   if (!p || !p->image)
@@ -150,40 +148,29 @@ const uint8_t *test_pattern_rgba(test_pattern_t *p) {
   return p->rgba;
 }
 
-asciichat_error_t test_pattern_render(test_pattern_t *p, int index,
-                                      double time_ms, bool cadence) {
+asciichat_error_t test_pattern_render(test_pattern_t *p, int index, double time_ms, bool cadence) {
   animation_sample_t sample;
-  animation_config_t config = {
-      .type = ANIMATION_TEST_PATTERN, .fps = 60, .speed = 1};
-  asciichat_error_t err =
-      animation_sample_at(config, time_ms / 1000.0, &sample);
+  animation_config_t config = {.type = ANIMATION_TEST_PATTERN, .fps = 60, .speed = 1};
+  asciichat_error_t err = animation_sample_at(config, time_ms / 1000.0, &sample);
   if (err != ASCIICHAT_OK)
     return err;
-  animation_target_t target = {
-      .type = ANIMATION_TARGET_TEST_PATTERN,
-      .test_pattern = {.context = p, .index = index, .cadence = cadence}};
+  animation_target_t target = {.type = ANIMATION_TARGET_TEST_PATTERN, .test_pattern = {.context = p, .index = index, .cadence = cadence}};
   return animation_apply(&sample, &target);
 }
 
-asciichat_error_t test_pattern_render_at(test_pattern_t *p, int index,
-                                         double time_ms, bool cadence) {
-  if (!p || !p->image || index < 0 || index > 1 || !isfinite(time_ms) ||
-      time_ms < 0)
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid test pattern frame parameters");
+asciichat_error_t test_pattern_render_at(test_pattern_t *p, int index, double time_ms, bool cadence) {
+  if (!p || !p->image || index < 0 || index > 1 || !isfinite(time_ms) || time_ms < 0)
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid test pattern frame parameters");
   int w = p->image->w, h = p->image->h;
   double phase = fmod(time_ms, index ? 4000 : 10000) / (index ? 4000 : 10000);
   rgb_pixel_t dark = {16, 24, 32}, white = {255, 255, 255};
-  rgb_pixel_t first = hue(phase * 360, 0.5),
-              last = hue(fmod(phase + 0.5, 1) * 360, 0.5);
+  rgb_pixel_t first = hue(phase * 360, 0.5), last = hue(fmod(phase + 0.5, 1) * 360, 0.5);
   double box = fmin(fmax(32, fmin(w, h) / 4.0), fmin(w, h) / 2.0);
-  double bx = fmod(time_ms / 11, w + box) - box,
-         by = fmod(time_ms / 17, h + box) - box;
+  double bx = fmod(time_ms / 11, w + box) - box, by = fmod(time_ms / 17, h + box) - box;
   double stripe = w / 12.0, offset = phase * w;
   int first_stripe = (int)ceil(-offset / stripe);
   double radius = fmin(fmax(12, fmin(w, h) / 8.0), fmin(w, h) / 4.0);
-  double cx = w + radius - phase * (w + radius * 2),
-         cy = h / 2.0 + sin(phase * 12.566370614359172) * h / 4.0;
+  double cx = w + radius - phase * (w + radius * 2), cy = h / 2.0 + sin(phase * 12.566370614359172) * h / 4.0;
   rgb_pixel_t colors[12];
   for (int i = 0; i < 12; i++)
     colors[i] = hue(i * 30, 0.55);
@@ -198,8 +185,7 @@ asciichat_error_t test_pattern_render_at(test_pattern_t *p, int index,
       int k = (int)floor((x - offset) / stripe) + 1;
       for (int j = k; j <= k + 1; j++)
         if (j >= first_stripe && j <= first_stripe + 12)
-          blend(&pixel, colors[(j % 12 + 12) % 12],
-                overlap(x, j * stripe + offset - stripe, j * stripe + offset));
+          blend(&pixel, colors[(j % 12 + 12) % 12], overlap(x, j * stripe + offset - stripe, j * stripe + offset));
       pixels[x] = pixel;
     }
     for (int y = 1; y < h; y++)
@@ -217,19 +203,15 @@ asciichat_error_t test_pattern_render_at(test_pattern_t *p, int index,
           unsigned tile_x = (unsigned)(x - marker_left) * 3 / (unsigned)marker;
           unsigned tile_y = (unsigned)(y - marker_top) * 3 / (unsigned)marker;
           unsigned bit = tile_y * 3 + tile_x;
-          pixels[(size_t)y * w + x] =
-              (code & (1u << bit)) ? white : (rgb_pixel_t){0, 0, 0};
+          pixels[(size_t)y * w + x] = (code & (1u << bit)) ? white : (rgb_pixel_t){0, 0, 0};
         }
       return ASCIICHAT_OK;
     }
-    int top = (int)fmax(0, floor(cy - radius - 1)),
-        bottom = (int)fmin(h, ceil(cy + radius + 1));
-    int left = (int)fmax(0, floor(cx - radius - 1)),
-        right = (int)fmin(w, ceil(cx + radius + 1));
+    int top = (int)fmax(0, floor(cy - radius - 1)), bottom = (int)fmin(h, ceil(cy + radius + 1));
+    int left = (int)fmax(0, floor(cx - radius - 1)), right = (int)fmin(w, ceil(cx + radius + 1));
     for (int y = top; y < bottom; y++)
       for (int x = left; x < right; x++) {
-        double dx0 = x + 0.5 - cx, dy0 = y + 0.5 - cy,
-               d2 = dx0 * dx0 + dy0 * dy0;
+        double dx0 = x + 0.5 - cx, dy0 = y + 0.5 - cy, d2 = dx0 * dx0 + dy0 * dy0;
         if (d2 > (radius + 0.75) * (radius + 0.75))
           continue;
         double coverage = 1;
@@ -251,13 +233,9 @@ asciichat_error_t test_pattern_render_at(test_pattern_t *p, int index,
     rgb_pixel_t gradient[TEST_PATTERN_GRADIENT_INTERVALS + 1];
     for (int i = 0; i <= TEST_PATTERN_GRADIENT_INTERVALS; i++) {
       double t = i / (double)TEST_PATTERN_GRADIENT_INTERVALS;
-      gradient[i] =
-          (rgb_pixel_t){(uint8_t)(first.r * (1 - t) + last.r * t + 0.5),
-                        (uint8_t)(first.g * (1 - t) + last.g * t + 0.5),
-                        (uint8_t)(first.b * (1 - t) + last.b * t + 0.5)};
+      gradient[i] = (rgb_pixel_t){(uint8_t)(first.r * (1 - t) + last.r * t + 0.5), (uint8_t)(first.g * (1 - t) + last.g * t + 0.5), (uint8_t)(first.b * (1 - t) + last.b * t + 0.5)};
     }
-    double scale = (double)TEST_PATTERN_GRADIENT_INTERVALS * 65536 /
-                   ((double)w * w + (double)h * h);
+    double scale = (double)TEST_PATTERN_GRADIENT_INTERVALS * 65536 / ((double)w * w + (double)h * h);
     uint32_t step = (uint32_t)(w * scale + 0.5);
     for (int y = 0; y < h; y++) {
       uint32_t position = (uint32_t)((0.5 * w + (y + 0.5) * h) * scale + 0.5);
@@ -268,8 +246,7 @@ asciichat_error_t test_pattern_render_at(test_pattern_t *p, int index,
     int left = (int)fmax(0, floor(bx)), right = (int)fmin(w, ceil(bx + box));
     for (int y = top; y < bottom; y++)
       for (int x = left; x < right; x++)
-        blend(&pixels[(size_t)y * w + x], white,
-              0.8 * overlap(x, bx, bx + box) * overlap(y, by, by + box));
+        blend(&pixels[(size_t)y * w + x], white, 0.8 * overlap(x, bx, bx + box) * overlap(y, by, by + box));
   }
   render_test_label(p->image);
   return ASCIICHAT_OK;

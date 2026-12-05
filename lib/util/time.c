@@ -36,10 +36,9 @@
  */
 static struct {
   timer_record_t *timers; ///< Hash table of active timers (uthash head pointer)
-  rwlock_t rwlock; ///< Read-write lock for thread-safe access (uthash requires
-                   ///< external locking)
-  lifecycle_t
-      lifecycle; ///< Lifecycle state machine for init/shutdown synchronization
+  rwlock_t rwlock;        ///< Read-write lock for thread-safe access (uthash requires
+                          ///< external locking)
+  lifecycle_t lifecycle;  ///< Lifecycle state machine for init/shutdown synchronization
 } g_timer_manager = {
     .timers = NULL,
     .lifecycle = LIFECYCLE_INIT,
@@ -69,10 +68,7 @@ static struct {
  * - 10-45 seconds: "N seconds {suffix}" (exact value)
  * - 45+ seconds: moment.js thresholds continue
  */
-static int format_human_readable_time_ago(double total_seconds, int minutes,
-                                          int hours, int days, int months,
-                                          int years, const char *suffix,
-                                          char *buffer, size_t buffer_size) {
+static int format_human_readable_time_ago(double total_seconds, int minutes, int hours, int days, int months, int years, const char *suffix, char *buffer, size_t buffer_size) {
   int written = 0;
 
   if (total_seconds < 3) {
@@ -80,13 +76,11 @@ static int format_human_readable_time_ago(double total_seconds, int minutes,
   } else if (total_seconds < 10) {
     written = safe_snprintf(buffer, buffer_size, "a few seconds %s", suffix);
   } else if (total_seconds < 45) {
-    written = safe_snprintf(buffer, buffer_size, "%d seconds %s",
-                            (int)total_seconds, suffix);
+    written = safe_snprintf(buffer, buffer_size, "%d seconds %s", (int)total_seconds, suffix);
   } else if (total_seconds < 90) {
     written = safe_snprintf(buffer, buffer_size, "a minute %s", suffix);
   } else if (minutes < 45) {
-    written =
-        safe_snprintf(buffer, buffer_size, "%d minutes %s", minutes, suffix);
+    written = safe_snprintf(buffer, buffer_size, "%d minutes %s", minutes, suffix);
   } else if (minutes < 90) {
     written = safe_snprintf(buffer, buffer_size, "an hour %s", suffix);
   } else if (hours < 22) {
@@ -98,8 +92,7 @@ static int format_human_readable_time_ago(double total_seconds, int minutes,
   } else if (days < 45) {
     written = safe_snprintf(buffer, buffer_size, "a month %s", suffix);
   } else if (months < 11) {
-    written =
-        safe_snprintf(buffer, buffer_size, "%d months %s", months, suffix);
+    written = safe_snprintf(buffer, buffer_size, "%d months %s", months, suffix);
   } else if (months < 18) {
     written = safe_snprintf(buffer, buffer_size, "a year %s", suffix);
   } else {
@@ -230,9 +223,7 @@ bool timer_start(const char *name) {
 
   if (existing) {
     rwlock_wrunlock(&g_timer_manager.rwlock);
-    SET_ERRNO(ERROR_INVALID_STATE,
-              "Timer '%s' already exists - timers must have unique names",
-              name);
+    SET_ERRNO(ERROR_INVALID_STATE, "Timer '%s' already exists - timers must have unique names", name);
     return false;
   }
 
@@ -258,8 +249,7 @@ bool timer_start(const char *name) {
   timer->start_ticks = stm_now();
 
   // Add to hashtable
-  HASH_ADD_KEYPTR(hh, g_timer_manager.timers, timer->name, strlen(timer->name),
-                  timer);
+  HASH_ADD_KEYPTR(hh, g_timer_manager.timers, timer->name, strlen(timer->name), timer);
 
   rwlock_wrunlock(&g_timer_manager.rwlock);
   return true;
@@ -330,8 +320,7 @@ double timer_stop_formatted(const char *name_fmt, ...) {
   va_start(args, name_fmt);
   vsnprintf(name, sizeof(name), name_fmt, args);
   va_end(args);
-  snprintf(with_tid, sizeof(with_tid), "%s_tid%llu", name,
-           (unsigned long long)thread_current_id());
+  snprintf(with_tid, sizeof(with_tid), "%s_tid%llu", name, (unsigned long long)thread_current_id());
   return timer_stop(with_tid);
 }
 
@@ -343,21 +332,18 @@ bool timer_is_initialized(void) {
 // Time Formatting Implementation
 // ============================================================================
 
-int format_uptime_hms(int hours, int minutes, int seconds, char *buffer,
-                      size_t buffer_size) {
+int format_uptime_hms(int hours, int minutes, int seconds, char *buffer, size_t buffer_size) {
   if (!buffer || buffer_size == 0) {
     return -1;
   }
 
   // Validate components
-  if (hours < 0 || minutes < 0 || minutes >= 60 || seconds < 0 ||
-      seconds >= 60) {
+  if (hours < 0 || minutes < 0 || minutes >= 60 || seconds < 0 || seconds >= 60) {
     return -1;
   }
 
   // Format as HH:MM:SS with zero-padding
-  int written = safe_snprintf(buffer, buffer_size, "%02d:%02d:%02d", hours,
-                              minutes, seconds);
+  int written = safe_snprintf(buffer, buffer_size, "%02d:%02d:%02d", hours, minutes, seconds);
 
   if (written < 0 || (size_t)written >= buffer_size) {
     return -1;
@@ -403,8 +389,7 @@ static int strip_trailing_zeros(char *str) {
   return (int)strlen(str);
 }
 
-int time_pretty(uint64_t nanoseconds, int decimals, char *buffer,
-                size_t buffer_size) {
+int time_pretty(uint64_t nanoseconds, int decimals, char *buffer, size_t buffer_size) {
   if (!buffer || buffer_size == 0) {
     return -1;
   }
@@ -419,8 +404,7 @@ int time_pretty(uint64_t nanoseconds, int decimals, char *buffer,
   int actual_decimals = decimals;
   if (decimals == -1) {
     if (nanoseconds < NS_PER_MIN_INT) {
-      actual_decimals =
-          (nanoseconds < NS_PER_SEC_INT) ? 3 : 2; // ns/µs/ms or seconds
+      actual_decimals = (nanoseconds < NS_PER_SEC_INT) ? 3 : 2; // ns/µs/ms or seconds
     } else {
       actual_decimals = 0; // colon notation uses whole seconds
     }
@@ -436,8 +420,7 @@ int time_pretty(uint64_t nanoseconds, int decimals, char *buffer,
 
   // Nanoseconds (< 1µs)
   if (nanoseconds < NS_PER_US_INT) {
-    written = safe_snprintf(buffer, buffer_size, "%lluns",
-                            (unsigned long long)nanoseconds);
+    written = safe_snprintf(buffer, buffer_size, "%lluns", (unsigned long long)nanoseconds);
   }
   // Microseconds (< 1ms)
   else if (nanoseconds < NS_PER_MS_INT) {
@@ -482,14 +465,10 @@ int time_pretty(uint64_t nanoseconds, int decimals, char *buffer,
   // Minutes omit fractions; days omit seconds.
   else if (nanoseconds < NS_PER_HOUR_INT) {
     uint64_t total_seconds = nanoseconds / NS_PER_SEC_INT;
-    written = safe_snprintf(buffer, buffer_size, "%llu:%02llu",
-                            (unsigned long long)(total_seconds / 60),
-                            (unsigned long long)(total_seconds % 60));
+    written = safe_snprintf(buffer, buffer_size, "%llu:%02llu", (unsigned long long)(total_seconds / 60), (unsigned long long)(total_seconds % 60));
   } else if (nanoseconds >= NS_PER_DAY_INT) {
     uint64_t total_minutes = nanoseconds / NS_PER_MIN_INT;
-    written = safe_snprintf(buffer, buffer_size, "%llud %llu:%02llu",
-                            (unsigned long long)(total_minutes / (24 * 60)),
-                            (unsigned long long)((total_minutes / 60) % 24),
+    written = safe_snprintf(buffer, buffer_size, "%llud %llu:%02llu", (unsigned long long)(total_minutes / (24 * 60)), (unsigned long long)((total_minutes / 60) % 24),
                             (unsigned long long)(total_minutes % 60));
   }
   // Hours use H:MM:SS.
@@ -500,9 +479,7 @@ int time_pretty(uint64_t nanoseconds, int decimals, char *buffer,
     uint64_t minutes = remaining / 60;
     uint64_t seconds = remaining % 60;
 
-    written = safe_snprintf(
-        buffer, buffer_size, "%llu:%02llu:%02llu", (unsigned long long)hours,
-        (unsigned long long)minutes, (unsigned long long)seconds);
+    written = safe_snprintf(buffer, buffer_size, "%llu:%02llu:%02llu", (unsigned long long)hours, (unsigned long long)minutes, (unsigned long long)seconds);
   }
 
   if (written < 0 || (size_t)written >= buffer_size) {
@@ -521,8 +498,7 @@ int time_pretty_now(int decimals, char *buffer, size_t buffer_size) {
 // Human-Readable Time Formatting (moment.js style)
 // ============================================================================
 
-int time_human_readable_unsigned(uint64_t nanoseconds, char *buffer,
-                                 size_t buffer_size) {
+int time_human_readable_unsigned(uint64_t nanoseconds, char *buffer, size_t buffer_size) {
   if (!buffer || buffer_size == 0) {
     return -1;
   }
@@ -535,9 +511,7 @@ int time_human_readable_unsigned(uint64_t nanoseconds, char *buffer,
   int months = days / 30; // Approximate
   int years = months / 12;
 
-  int written =
-      format_human_readable_time_ago(total_seconds, minutes, hours, days,
-                                     months, years, "ago", buffer, buffer_size);
+  int written = format_human_readable_time_ago(total_seconds, minutes, hours, days, months, years, "ago", buffer, buffer_size);
 
   if (written < 0 || (size_t)written >= buffer_size) {
     return -1;
@@ -553,8 +527,7 @@ int time_human_readable(int64_t nanoseconds, char *buffer, size_t buffer_size) {
 
   // Determine direction (past vs future)
   bool is_future = nanoseconds < 0;
-  uint64_t abs_ns =
-      is_future ? (uint64_t)(-nanoseconds) : (uint64_t)nanoseconds;
+  uint64_t abs_ns = is_future ? (uint64_t)(-nanoseconds) : (uint64_t)nanoseconds;
 
   // Convert nanoseconds to seconds for threshold checking
   double total_seconds = (double)abs_ns / NS_PER_SEC;
@@ -565,9 +538,7 @@ int time_human_readable(int64_t nanoseconds, char *buffer, size_t buffer_size) {
   int years = months / 12;
 
   const char *suffix = is_future ? "from now" : "ago";
-  int written = format_human_readable_time_ago(total_seconds, minutes, hours,
-                                               days, months, years, suffix,
-                                               buffer, buffer_size);
+  int written = format_human_readable_time_ago(total_seconds, minutes, hours, days, months, years, suffix, buffer, buffer_size);
 
   if (written < 0 || (size_t)written >= buffer_size) {
     return -1;
@@ -585,8 +556,7 @@ int time_human_readable_now(char *buffer, size_t buffer_size) {
 // Adaptive Sleep Implementation
 // ============================================================================
 
-void adaptive_sleep_init(adaptive_sleep_state_t *state,
-                         const adaptive_sleep_config_t *config) {
+void adaptive_sleep_init(adaptive_sleep_state_t *state, const adaptive_sleep_config_t *config) {
   if (!state || !config) {
     return;
   }
@@ -604,12 +574,10 @@ void adaptive_sleep_init(adaptive_sleep_state_t *state,
     state->current_speed_multiplier = config->max_speed_multiplier;
   }
 
-  state->last_sleep_ns =
-      (uint64_t)(config->baseline_sleep_ns / state->current_speed_multiplier);
+  state->last_sleep_ns = (uint64_t)(config->baseline_sleep_ns / state->current_speed_multiplier);
 }
 
-uint64_t adaptive_sleep_calculate(adaptive_sleep_state_t *state,
-                                  size_t queue_depth, size_t target_depth) {
+uint64_t adaptive_sleep_calculate(adaptive_sleep_state_t *state, size_t queue_depth, size_t target_depth) {
   if (!state) {
     return 0;
   }
@@ -627,8 +595,7 @@ uint64_t adaptive_sleep_calculate(adaptive_sleep_state_t *state,
     // Calculate desired speed based on backlog
     // Each item above target increases speed proportionally
     // This ensures we drain the queue faster the more backed up we are
-    double backlog_factor =
-        1.0 + ((double)backlog / (double)(target_depth + 1));
+    double backlog_factor = 1.0 + ((double)backlog / (double)(target_depth + 1));
     desired_multiplier = cfg->min_speed_multiplier * backlog_factor;
 
     // Clamp to max speed
@@ -665,8 +632,7 @@ uint64_t adaptive_sleep_calculate(adaptive_sleep_state_t *state,
 
   // Calculate actual sleep time: baseline / speed_multiplier
   // Higher multiplier = shorter sleep = faster processing
-  uint64_t sleep_ns =
-      (uint64_t)(cfg->baseline_sleep_ns / state->current_speed_multiplier);
+  uint64_t sleep_ns = (uint64_t)(cfg->baseline_sleep_ns / state->current_speed_multiplier);
 
   // Store for debugging
   state->last_sleep_ns = sleep_ns;
@@ -674,10 +640,8 @@ uint64_t adaptive_sleep_calculate(adaptive_sleep_state_t *state,
   return sleep_ns;
 }
 
-void adaptive_sleep_do(adaptive_sleep_state_t *state, size_t queue_depth,
-                       size_t target_depth) {
-  uint64_t sleep_ns =
-      adaptive_sleep_calculate(state, queue_depth, target_depth);
+void adaptive_sleep_do(adaptive_sleep_state_t *state, size_t queue_depth, size_t target_depth) {
+  uint64_t sleep_ns = adaptive_sleep_calculate(state, queue_depth, target_depth);
 
   if (sleep_ns > 0) {
     platform_sleep_ns(sleep_ns);
@@ -756,17 +720,14 @@ bool time_format_is_valid_strftime(const char *format_str) {
       if (*p == 'E' || *p == 'O') {
         p++;
         if (!*p) {
-          log_error(
-              "Invalid time format: modifier character without specifier");
+          log_error("Invalid time format: modifier character without specifier");
           return false;
         }
       }
 
       /* Validate that the final character is a supported specifier */
       if (!strchr(SUPPORTED_SPECIFIERS, *p)) {
-        log_error(
-            "Invalid time format: unsupported specifier %%%c (at position %ld)",
-            *p, (p - format_str));
+        log_error("Invalid time format: unsupported specifier %%%c (at position %ld)", *p, (p - format_str));
         return false;
       }
     }
@@ -777,9 +738,7 @@ bool time_format_is_valid_strftime(const char *format_str) {
 
 int time_format_now(const char *format_str, char *buf, size_t buf_size) {
   if (!format_str || !buf || buf_size < 2) {
-    SET_ERRNO(ERROR_INVALID_PARAM,
-              "invalid arguments - format_str=%p, buf=%p, buf_size=%zu",
-              format_str, buf, buf_size);
+    SET_ERRNO(ERROR_INVALID_PARAM, "invalid arguments - format_str=%p, buf=%p, buf_size=%zu", format_str, buf, buf_size);
     return 0;
   }
 
@@ -794,8 +753,7 @@ int time_format_now(const char *format_str, char *buf, size_t buf_size) {
   platform_localtime(&seconds, &tm_info);
 
   /* Format using strftime */
-  size_t (*formatter)(char *, size_t, const char *, const struct tm *) =
-      strftime;
+  size_t (*formatter)(char *, size_t, const char *, const struct tm *) = strftime;
   size_t len = formatter(buf, buf_size, format_str, &tm_info);
 
   /* Check for strftime errors or buffer overflow */
@@ -815,8 +773,7 @@ int time_format_now(const char *format_str, char *buf, size_t buf_size) {
   return (int)len;
 }
 
-asciichat_error_t time_format_safe(const char *format_str, char *buf,
-                                   size_t buf_size) {
+asciichat_error_t time_format_safe(const char *format_str, char *buf, size_t buf_size) {
   /* Check NULL pointers */
   if (!format_str) {
     return SET_ERRNO(ERROR_INVALID_STATE, "format_str is NULL");
@@ -828,14 +785,12 @@ asciichat_error_t time_format_safe(const char *format_str, char *buf,
 
   /* Check minimum buffer size */
   if (buf_size < 64) {
-    return SET_ERRNO(ERROR_INVALID_STATE,
-                     "buffer too small (minimum 64 bytes, got %zu)", buf_size);
+    return SET_ERRNO(ERROR_INVALID_STATE, "buffer too small (minimum 64 bytes, got %zu)", buf_size);
   }
 
   /* Validate format string */
   if (!time_format_is_valid_strftime(format_str)) {
-    return SET_ERRNO(ERROR_INVALID_STATE, "invalid time format: %s",
-                     format_str);
+    return SET_ERRNO(ERROR_INVALID_STATE, "invalid time format: %s", format_str);
   }
 
   /* Format the time */

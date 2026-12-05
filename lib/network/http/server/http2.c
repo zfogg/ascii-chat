@@ -38,8 +38,7 @@ struct http2_connection {
   size_t output_length;
 };
 
-static request_state_t *get_request(nghttp2_session *session,
-                                    int32_t stream_id) {
+static request_state_t *get_request(nghttp2_session *session, int32_t stream_id) {
   return nghttp2_session_get_stream_user_data(session, stream_id);
 }
 
@@ -54,13 +53,11 @@ static char *copy_text(const uint8_t *data, size_t length) {
   return copy;
 }
 
-static int on_begin_headers(nghttp2_session *session,
-                            const nghttp2_frame *frame, void *user_data) {
+static int on_begin_headers(nghttp2_session *session, const nghttp2_frame *frame, void *user_data) {
   (void)user_data;
   if (frame->hd.type != NGHTTP2_HEADERS)
     return 0;
-  request_state_t *request =
-      SAFE_CALLOC(1, sizeof(*request), request_state_t *);
+  request_state_t *request = SAFE_CALLOC(1, sizeof(*request), request_state_t *);
   if (!request)
     return NGHTTP2_ERR_TEMPORAL_CALLBACK_FAILURE;
   request->stream_id = frame->hd.stream_id;
@@ -68,21 +65,16 @@ static int on_begin_headers(nghttp2_session *session,
   return 0;
 }
 
-static int on_header(nghttp2_session *session, const nghttp2_frame *frame,
-                     const uint8_t *name, size_t name_length,
-                     const uint8_t *value, size_t value_length, uint8_t flags,
-                     void *user_data) {
+static int on_header(nghttp2_session *session, const nghttp2_frame *frame, const uint8_t *name, size_t name_length, const uint8_t *value, size_t value_length, uint8_t flags, void *user_data) {
   (void)flags;
   (void)user_data;
   request_state_t *request = get_request(session, frame->hd.stream_id);
   if (!request)
     return NGHTTP2_ERR_CALLBACK_FAILURE;
-  if (name_length == sizeof(":method") - 1 &&
-      memcmp(name, ":method", sizeof(":method") - 1) == 0) {
+  if (name_length == sizeof(":method") - 1 && memcmp(name, ":method", sizeof(":method") - 1) == 0) {
     SAFE_FREE(request->method);
     request->method = copy_text(value, value_length);
-  } else if (name_length == sizeof(":path") - 1 &&
-             memcmp(name, ":path", sizeof(":path") - 1) == 0) {
+  } else if (name_length == sizeof(":path") - 1 && memcmp(name, ":path", sizeof(":path") - 1) == 0) {
     SAFE_FREE(request->path);
     request->path = copy_text(value, value_length);
   } else if (request->header_count < HTTP2_MAX_HEADERS) {
@@ -95,23 +87,18 @@ static int on_header(nghttp2_session *session, const nghttp2_frame *frame,
     }
     request->header_names[request->header_count] = header_name;
     request->header_values[request->header_count] = header_value;
-    request->headers[request->header_count] =
-        (http2_header_t){header_name, header_value};
+    request->headers[request->header_count] = (http2_header_t){header_name, header_value};
     request->header_count++;
   }
-  return (request->method || request->path)
-             ? 0
-             : NGHTTP2_ERR_TEMPORAL_CALLBACK_FAILURE;
+  return (request->method || request->path) ? 0 : NGHTTP2_ERR_TEMPORAL_CALLBACK_FAILURE;
 }
 
-static int on_data(nghttp2_session *session, uint8_t flags, int32_t stream_id,
-                   const uint8_t *data, size_t length, void *user_data) {
+static int on_data(nghttp2_session *session, uint8_t flags, int32_t stream_id, const uint8_t *data, size_t length, void *user_data) {
   (void)flags;
   (void)user_data;
   request_state_t *request = get_request(session, stream_id);
   http2_connection_t *connection = user_data;
-  if (!request || request->body_length > connection->max_body_length ||
-      length > connection->max_body_length - request->body_length)
+  if (!request || request->body_length > connection->max_body_length || length > connection->max_body_length - request->body_length)
     return NGHTTP2_ERR_TEMPORAL_CALLBACK_FAILURE;
   size_t required = request->body_length + length;
   if (request->body_capacity < required) {
@@ -134,11 +121,9 @@ static int on_data(nghttp2_session *session, uint8_t flags, int32_t stream_id,
   return 0;
 }
 
-static int on_frame_recv(nghttp2_session *session, const nghttp2_frame *frame,
-                         void *user_data) {
+static int on_frame_recv(nghttp2_session *session, const nghttp2_frame *frame, void *user_data) {
   http2_connection_t *connection = user_data;
-  if (!(frame->hd.flags & NGHTTP2_FLAG_END_STREAM) ||
-      (frame->hd.type != NGHTTP2_HEADERS && frame->hd.type != NGHTTP2_DATA))
+  if (!(frame->hd.flags & NGHTTP2_FLAG_END_STREAM) || (frame->hd.type != NGHTTP2_HEADERS && frame->hd.type != NGHTTP2_DATA))
     return 0;
   request_state_t *request = get_request(session, frame->hd.stream_id);
   if (!request || request->dispatched || !request->method || !request->path)
@@ -156,14 +141,10 @@ static int on_frame_recv(nghttp2_session *session, const nghttp2_frame *frame,
     *query = 0;
     view.query = query + 1;
   }
-  return connection->on_request(connection, &view, connection->user_data) ==
-                 ASCIICHAT_OK
-             ? 0
-             : NGHTTP2_ERR_CALLBACK_FAILURE;
+  return connection->on_request(connection, &view, connection->user_data) == ASCIICHAT_OK ? 0 : NGHTTP2_ERR_CALLBACK_FAILURE;
 }
 
-static int on_stream_close(nghttp2_session *session, int32_t stream_id,
-                           uint32_t error_code, void *user_data) {
+static int on_stream_close(nghttp2_session *session, int32_t stream_id, uint32_t error_code, void *user_data) {
   (void)error_code;
   (void)user_data;
   request_state_t *request = get_request(session, stream_id);
@@ -180,9 +161,7 @@ static int on_stream_close(nghttp2_session *session, int32_t stream_id,
   return 0;
 }
 
-static ssize_t read_response(nghttp2_session *session, int32_t stream_id,
-                             uint8_t *buffer, size_t length, uint32_t *flags,
-                             nghttp2_data_source *source, void *user_data) {
+static ssize_t read_response(nghttp2_session *session, int32_t stream_id, uint8_t *buffer, size_t length, uint32_t *flags, nghttp2_data_source *source, void *user_data) {
   (void)session;
   (void)stream_id;
   (void)user_data;
@@ -200,52 +179,36 @@ static ssize_t read_response(nghttp2_session *session, int32_t stream_id,
   return (ssize_t)copied;
 }
 
-asciichat_error_t http2_connection_create(http2_connection_t **out,
-                                          http2_request_fn on_request,
-                                          void *user_data,
-                                          size_t max_request_body_length,
-                                          size_t max_response_body_length) {
-  if (!out || !on_request || max_request_body_length == 0 ||
-      max_response_body_length == 0)
+asciichat_error_t http2_connection_create(http2_connection_t **out, http2_request_fn on_request, void *user_data, size_t max_request_body_length, size_t max_response_body_length) {
+  if (!out || !on_request || max_request_body_length == 0 || max_response_body_length == 0)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing HTTP/2 request callback");
-  http2_connection_t *connection =
-      SAFE_CALLOC(1, sizeof(*connection), http2_connection_t *);
+  http2_connection_t *connection = SAFE_CALLOC(1, sizeof(*connection), http2_connection_t *);
   nghttp2_session_callbacks *callbacks = NULL;
   nghttp2_option *options = NULL;
-  if (nghttp2_session_callbacks_new(&callbacks) != 0 ||
-      nghttp2_option_new(&options) != 0) {
+  if (nghttp2_session_callbacks_new(&callbacks) != 0 || nghttp2_option_new(&options) != 0) {
     nghttp2_session_callbacks_del(callbacks);
     nghttp2_option_del(options);
     SAFE_FREE(connection);
-    return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                     "Cannot initialize HTTP/2 callbacks");
+    return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Cannot initialize HTTP/2 callbacks");
   }
-  nghttp2_session_callbacks_set_on_begin_headers_callback(callbacks,
-                                                          on_begin_headers);
+  nghttp2_session_callbacks_set_on_begin_headers_callback(callbacks, on_begin_headers);
   nghttp2_session_callbacks_set_on_header_callback(callbacks, on_header);
   nghttp2_session_callbacks_set_on_data_chunk_recv_callback(callbacks, on_data);
-  nghttp2_session_callbacks_set_on_frame_recv_callback(callbacks,
-                                                       on_frame_recv);
-  nghttp2_session_callbacks_set_on_stream_close_callback(callbacks,
-                                                         on_stream_close);
-  if (nghttp2_session_server_new2(&connection->session, callbacks, connection,
-                                  options) != 0) {
+  nghttp2_session_callbacks_set_on_frame_recv_callback(callbacks, on_frame_recv);
+  nghttp2_session_callbacks_set_on_stream_close_callback(callbacks, on_stream_close);
+  if (nghttp2_session_server_new2(&connection->session, callbacks, connection, options) != 0) {
     nghttp2_session_callbacks_del(callbacks);
     nghttp2_option_del(options);
     SAFE_FREE(connection);
-    return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                     "Cannot initialize HTTP/2 session");
+    return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Cannot initialize HTTP/2 session");
   }
   nghttp2_session_callbacks_del(callbacks);
   nghttp2_option_del(options);
-  nghttp2_settings_entry settings = {NGHTTP2_SETTINGS_MAX_CONCURRENT_STREAMS,
-                                     HTTP2_MAX_CONCURRENT_STREAMS};
-  if (nghttp2_submit_settings(connection->session, NGHTTP2_FLAG_NONE, &settings,
-                              1) != 0) {
+  nghttp2_settings_entry settings = {NGHTTP2_SETTINGS_MAX_CONCURRENT_STREAMS, HTTP2_MAX_CONCURRENT_STREAMS};
+  if (nghttp2_submit_settings(connection->session, NGHTTP2_FLAG_NONE, &settings, 1) != 0) {
     nghttp2_session_del(connection->session);
     SAFE_FREE(connection);
-    return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                     "Cannot configure HTTP/2 stream limit");
+    return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Cannot configure HTTP/2 stream limit");
   }
   connection->on_request = on_request;
   connection->user_data = user_data;
@@ -263,8 +226,7 @@ void http2_connection_destroy(http2_connection_t **connection) {
   *connection = NULL;
 }
 
-asciichat_error_t http2_connection_receive(http2_connection_t *connection,
-                                           const void *data, size_t length) {
+asciichat_error_t http2_connection_receive(http2_connection_t *connection, const void *data, size_t length) {
   if (!connection || (!data && length))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid HTTP/2 input");
   if (nghttp2_session_mem_recv(connection->session, data, length) < 0)
@@ -272,13 +234,10 @@ asciichat_error_t http2_connection_receive(http2_connection_t *connection,
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t http2_connection_next_output(http2_connection_t *connection,
-                                               const uint8_t **data,
-                                               size_t *length) {
+asciichat_error_t http2_connection_next_output(http2_connection_t *connection, const uint8_t **data, size_t *length) {
   if (!connection || !data || !length)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid HTTP/2 output request");
-  ssize_t output_length =
-      nghttp2_session_mem_send(connection->session, &connection->output);
+  ssize_t output_length = nghttp2_session_mem_send(connection->session, &connection->output);
   if (output_length < 0)
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Cannot serialize HTTP/2 output");
   connection->output_length = (size_t)output_length;
@@ -287,13 +246,9 @@ asciichat_error_t http2_connection_next_output(http2_connection_t *connection,
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t http2_connection_submit_response(
-    http2_connection_t *connection, int32_t stream_id, unsigned status,
-    const http_header_t *headers, size_t header_count, const void *body,
-    size_t body_length) {
-  if (!connection || status < 100 || status > 599 ||
-      body_length > connection->max_response_body_length ||
-      (!body && body_length))
+asciichat_error_t http2_connection_submit_response(http2_connection_t *connection, int32_t stream_id, unsigned status, const http_header_t *headers, size_t header_count, const void *body,
+                                                   size_t body_length) {
+  if (!connection || status < 100 || status > 599 || body_length > connection->max_response_body_length || (!body && body_length))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid HTTP/2 response");
   if (header_count > HTTP2_MAX_HEADERS || (header_count && !headers))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid HTTP/2 response headers");
@@ -301,8 +256,7 @@ asciichat_error_t http2_connection_submit_response(
   if (!status_text)
     return SET_ERRNO(ERROR_MEMORY, "Cannot allocate HTTP/2 response status");
   safe_snprintf(status_text, 4, "%u", status);
-  response_state_t *response =
-      SAFE_CALLOC(1, sizeof(*response), response_state_t *);
+  response_state_t *response = SAFE_CALLOC(1, sizeof(*response), response_state_t *);
   if (!response) {
     SAFE_FREE(status_text);
     return SET_ERRNO(ERROR_MEMORY, "Cannot allocate HTTP/2 response state");
@@ -316,16 +270,14 @@ asciichat_error_t http2_connection_submit_response(
     }
     memcpy(response->data, body, body_length);
   }
-  nghttp2_nv *fields =
-      SAFE_CALLOC(header_count + 1, sizeof(*fields), nghttp2_nv *);
+  nghttp2_nv *fields = SAFE_CALLOC(header_count + 1, sizeof(*fields), nghttp2_nv *);
   if (!fields) {
     SAFE_FREE(status_text);
     SAFE_FREE(response->data);
     SAFE_FREE(response);
     return SET_ERRNO(ERROR_MEMORY, "Cannot allocate HTTP/2 response headers");
   }
-  fields[0] = (nghttp2_nv){(uint8_t *)":status", (uint8_t *)status_text, 7,
-                           strlen(status_text), NGHTTP2_NV_FLAG_NONE};
+  fields[0] = (nghttp2_nv){(uint8_t *)":status", (uint8_t *)status_text, 7, strlen(status_text), NGHTTP2_NV_FLAG_NONE};
   for (size_t i = 0; i < header_count; ++i) {
     if (!headers[i].name || !headers[i].value) {
       SAFE_FREE(fields);
@@ -334,16 +286,10 @@ asciichat_error_t http2_connection_submit_response(
       SAFE_FREE(response);
       return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid HTTP/2 response header");
     }
-    fields[i + 1] =
-        (nghttp2_nv){(uint8_t *)headers[i].name, (uint8_t *)headers[i].value,
-                     strlen(headers[i].name), strlen(headers[i].value),
-                     NGHTTP2_NV_FLAG_NONE};
+    fields[i + 1] = (nghttp2_nv){(uint8_t *)headers[i].name, (uint8_t *)headers[i].value, strlen(headers[i].name), strlen(headers[i].value), NGHTTP2_NV_FLAG_NONE};
   }
-  nghttp2_data_provider provider = {.source = {.ptr = response},
-                                    .read_callback = read_response};
-  int result =
-      nghttp2_submit_response(connection->session, stream_id, fields,
-                              header_count + 1, body_length ? &provider : NULL);
+  nghttp2_data_provider provider = {.source = {.ptr = response}, .read_callback = read_response};
+  int result = nghttp2_submit_response(connection->session, stream_id, fields, header_count + 1, body_length ? &provider : NULL);
   SAFE_FREE(fields);
   SAFE_FREE(status_text);
   if (!body_length)

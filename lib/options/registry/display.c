@@ -31,8 +31,7 @@ static bool parse_zalgo(const char *arg, void *dest, char **error_msg) {
       level = 10;
     } else {
       // Callback errors are released with SAFE_FREE() by the option parser.
-      *error_msg = platform_strdup(
-          "--zalgo requires an integer from 1 to 10 (bare --zalgo uses 7)");
+      *error_msg = platform_strdup("--zalgo requires an integer from 1 to 10 (bare --zalgo uses 7)");
       return false;
     }
   }
@@ -41,25 +40,19 @@ static bool parse_zalgo(const char *arg, void *dest, char **error_msg) {
 }
 
 static const char *renderer_values[] = {"luminance", "glyph", NULL};
-static const int renderer_integers[] = {ASCII_RENDERER_LUMINANCE,
-                                        ASCII_RENDERER_GLYPH};
-static const char *renderer_descriptions[] = {
-    "Map brightness to the selected palette",
-    "Experimental glyph shape matching", NULL};
+static const int renderer_integers[] = {ASCII_RENDERER_LUMINANCE, ASCII_RENDERER_GLYPH};
+static const char *renderer_descriptions[] = {"Map brightness to the selected palette", "Experimental glyph shape matching", NULL};
 static const ascii_renderer_t default_renderer = ASCII_RENDERER_DEFAULT;
 
-static bool parse_explicit_palette(const char *arg, void *dest,
-                                   char **error_msg) {
+static bool parse_explicit_palette(const char *arg, void *dest, char **error_msg) {
   if (!parse_palette_type(arg, dest, error_msg))
     return false;
-  options_t *opts =
-      (options_t *)((char *)dest - offsetof(options_t, palette_type));
+  options_t *opts = (options_t *)((char *)dest - offsetof(options_t, palette_type));
   opts->palette_explicit = true;
   return true;
 }
 
-static bool parse_ascii_renderer(const char *arg, void *dest,
-                                 char **error_msg) {
+static bool parse_ascii_renderer(const char *arg, void *dest, char **error_msg) {
   if (arg && dest && strcmp(arg, "luminance") == 0) {
     *(ascii_renderer_t *)dest = ASCII_RENDERER_LUMINANCE;
     return true;
@@ -74,11 +67,9 @@ static bool parse_ascii_renderer(const char *arg, void *dest,
 }
 
 static bool parse_fft_scale(const char *arg, void *dest, char **error_msg) {
-  fft_scale_t parsed = {
-      .mode = FFT_SCALE_DB, .min_db = -62.0f, .max_db = -6.0f};
+  fft_scale_t parsed = {.mode = FFT_SCALE_DB, .min_db = -62.0f, .max_db = -6.0f};
   if (!arg || !*arg) {
-    *error_msg =
-        platform_strdup("--fft-scale requires linear, log, or MIN:MAX dB");
+    *error_msg = platform_strdup("--fft-scale requires linear, log, or MIN:MAX dB");
     return false;
   }
   if (!strcmp(arg, "linear")) {
@@ -92,9 +83,7 @@ static bool parse_fft_scale(const char *arg, void *dest, char **error_msg) {
       goto invalid;
     char *max_end = NULL;
     parsed.max_db = strtof(end + 1, &max_end);
-    if (max_end == end + 1 || *max_end != '\0' || !isfinite(parsed.min_db) ||
-        !isfinite(parsed.max_db) || parsed.min_db < -120.0f ||
-        parsed.max_db > 0.0f || parsed.max_db - parsed.min_db < 12.0f ||
+    if (max_end == end + 1 || *max_end != '\0' || !isfinite(parsed.min_db) || !isfinite(parsed.max_db) || parsed.min_db < -120.0f || parsed.max_db > 0.0f || parsed.max_db - parsed.min_db < 12.0f ||
         parsed.max_db <= parsed.min_db)
       goto invalid;
     parsed.mode = FFT_SCALE_DB;
@@ -127,10 +116,8 @@ const registry_entry_t g_display_entries[] = {
      .env_var_name = "ASCII_CHAT_ZALGO",
      .parse_fn = parse_zalgo,
      .optional_arg = true,
-     .mode_bitmask =
-         OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
-     .metadata = {.numeric_range = {1, 10, 1},
-                  .input_type = OPTION_INPUT_NUMERIC}},
+     .mode_bitmask = OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
+     .metadata = {.numeric_range = {1, 10, 1}, .input_type = OPTION_INPUT_NUMERIC}},
     {"waveform",
      '\0',
      OPTION_TYPE_BOOL,
@@ -207,10 +194,7 @@ const registry_entry_t g_display_entries[] = {
      false,
      false,
      OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
-     {.enum_values = g_color_filter_values,
-      .enum_descriptions = g_color_filter_descs,
-      .enum_integer_values = g_color_filter_integers,
-      .input_type = OPTION_INPUT_ENUM},
+     {.enum_values = g_color_filter_values, .enum_descriptions = g_color_filter_descs, .enum_integer_values = g_color_filter_integers, .input_type = OPTION_INPUT_ENUM},
      NULL},
     {"render-mode",
      'M',
@@ -230,10 +214,7 @@ const registry_entry_t g_display_entries[] = {
      false,
      false,
      OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
-     {.enum_values = g_render_values,
-      .enum_descriptions = g_render_descs,
-      .enum_integer_values = g_render_integers,
-      .input_type = OPTION_INPUT_ENUM},
+     {.enum_values = g_render_values, .enum_descriptions = g_render_descs, .enum_integer_values = g_render_integers, .input_type = OPTION_INPUT_ENUM},
      NULL},
     {"palette",
      'P',
@@ -254,10 +235,7 @@ const registry_entry_t g_display_entries[] = {
      false,
      false,
      OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
-     {.enum_values = g_palette_values,
-      .enum_descriptions = g_palette_descs,
-      .enum_integer_values = g_palette_integers,
-      .input_type = OPTION_INPUT_ENUM},
+     {.enum_values = g_palette_values, .enum_descriptions = g_palette_descs, .enum_integer_values = g_palette_integers, .input_type = OPTION_INPUT_ENUM},
      NULL},
     {"palette-chars",
      'C',
@@ -294,12 +272,8 @@ const registry_entry_t g_display_entries[] = {
      .arg_placeholder = "luminance|glyph",
      .env_var_name = "ASCII_CHAT_RENDERER",
      .parse_fn = parse_ascii_renderer,
-     .mode_bitmask =
-         OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
-     .metadata = {.enum_values = renderer_values,
-                  .enum_descriptions = renderer_descriptions,
-                  .enum_integer_values = renderer_integers,
-                  .input_type = OPTION_INPUT_ENUM}},
+     .mode_bitmask = OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
+     .metadata = {.enum_values = renderer_values, .enum_descriptions = renderer_descriptions, .enum_integer_values = renderer_integers, .input_type = OPTION_INPUT_ENUM}},
     {.long_name = "stabilize",
      .type = OPTION_TYPE_BOOL,
      .offset = offsetof(options_t, stabilize),
@@ -309,8 +283,7 @@ const registry_entry_t g_display_entries[] = {
                   "all render modes.",
      .group = "DISPLAY",
      .env_var_name = "ASCII_CHAT_STABILIZE",
-     .mode_bitmask =
-         OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY},
+     .mode_bitmask = OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY},
     {"stretch",
      '\0',
      OPTION_TYPE_BOOL,
@@ -347,9 +320,7 @@ const registry_entry_t g_display_entries[] = {
      false,
      false,
      OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
-     {.numeric_range = {0, 144, 1},
-      .examples = g_fps_examples,
-      .input_type = OPTION_INPUT_NUMERIC},
+     {.numeric_range = {0, 144, 1}, .examples = g_fps_examples, .input_type = OPTION_INPUT_NUMERIC},
      NULL},
     {"fps-counter",
      '\0',

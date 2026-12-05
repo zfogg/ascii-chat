@@ -29,7 +29,9 @@ FILE *platform_fopen(const char *name, const char *filename, const char *mode) {
   return stream;
 }
 
-FILE *platform_tmpfile(void) { return tmpfile(); }
+FILE *platform_tmpfile(void) {
+  return tmpfile();
+}
 
 int platform_mkdir_recursive(const char *path, int mode) {
   (void)path;
@@ -37,8 +39,7 @@ int platform_mkdir_recursive(const char *path, int mode) {
   return ERROR_PLATFORM_INIT; // Not implemented for WASM
 }
 
-int platform_find_config_file(const char *filename,
-                              config_file_list_t *list_out) {
+int platform_find_config_file(const char *filename, config_file_list_t *list_out) {
   (void)filename;
   if (list_out) {
     list_out->files = NULL;
@@ -87,7 +88,9 @@ int platform_open(const char *name, const char *pathname, int flags, ...) {
   return fd;
 }
 
-int platform_close(int fd) { return close(fd); }
+int platform_close(int fd) {
+  return close(fd);
+}
 
 int platform_access(const char *pathname, int mode) {
   (void)pathname;
@@ -99,8 +102,7 @@ char *platform_get_data_dir(void) {
   return NULL; // No data directory in WASM
 }
 
-int platform_get_data_dir_candidates(const char *install_prefix,
-                                     platform_directory_list_t *list_out) {
+int platform_get_data_dir_candidates(const char *install_prefix, platform_directory_list_t *list_out) {
   (void)install_prefix;
   if (!list_out) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "list_out cannot be NULL");

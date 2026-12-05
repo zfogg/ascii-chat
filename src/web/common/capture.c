@@ -11,10 +11,8 @@ int browser_capture_transform_required(void) {
 }
 
 int browser_capture_transform_rgba(uint8_t *pixels, int width, int height) {
-  if (!pixels || width <= 0 || height <= 0 ||
-      (size_t)width > SIZE_MAX / (size_t)height / 4) {
-    SET_ERRNO(ERROR_INVALID_PARAM,
-              "Invalid browser capture pixels or dimensions");
+  if (!pixels || width <= 0 || height <= 0 || (size_t)width > SIZE_MAX / (size_t)height / 4) {
+    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid browser capture pixels or dimensions");
     return -1;
   }
   bool flip_x = GET_OPTION(flip_x), flip_y = GET_OPTION(flip_y);
@@ -23,8 +21,7 @@ int browser_capture_transform_rgba(uint8_t *pixels, int width, int height) {
   size_t count = (size_t)width * (size_t)height;
   for (size_t i = 0; i < count; ++i) {
     size_t x = i % (size_t)width, y = i / (size_t)width;
-    size_t target = (flip_y ? (size_t)height - 1 - y : y) * (size_t)width +
-                    (flip_x ? (size_t)width - 1 - x : x);
+    size_t target = (flip_y ? (size_t)height - 1 - y : y) * (size_t)width + (flip_x ? (size_t)width - 1 - x : x);
     if (i >= target)
       continue;
     for (size_t channel = 0; channel < 4; ++channel) {

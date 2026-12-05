@@ -66,8 +66,7 @@ static void init_sgr256_cache(void) {
 }
 
 // Generate "\e[38;5;NNN;48;5;NNNm" (foreground + background)
-static inline char *build_sgr256_fgbg(char *buf, uint8_t fg, uint8_t bg,
-                                      uint8_t *len_out) {
+static inline char *build_sgr256_fgbg(char *buf, uint8_t fg, uint8_t bg, uint8_t *len_out) {
   char *p = buf;
   *p++ = '\033';
   *p++ = '[';
@@ -90,9 +89,13 @@ static inline char *build_sgr256_fgbg(char *buf, uint8_t fg, uint8_t bg,
 }
 
 // Public API wrappers
-void prewarm_sgr256_fg_cache(void) { init_sgr256_cache(); }
+void prewarm_sgr256_fg_cache(void) {
+  init_sgr256_cache();
+}
 
-void prewarm_sgr256_cache(void) { init_sgr256_cache(); }
+void prewarm_sgr256_cache(void) {
+  init_sgr256_cache();
+}
 
 // Fast SGR generation for SIMD implementations - uses cached sequences
 char *get_sgr256_fg_string(uint8_t fg, uint8_t *len_out) {
@@ -130,8 +133,7 @@ static char *append_rgb_components(char *dst, uint8_t r, uint8_t g, uint8_t b) {
   return write_u8(dst, b);
 }
 
-static char *append_rgb_sgr(char *dst, bool background, uint8_t r, uint8_t g,
-                            uint8_t b) {
+static char *append_rgb_sgr(char *dst, bool background, uint8_t r, uint8_t g, uint8_t b) {
   memcpy(dst, background ? "\033[48;2;" : "\033[38;2;", 7);
   dst = append_rgb_components(dst + 7, r, g, b);
   *dst++ = 'm';
@@ -146,8 +148,7 @@ char *append_sgr_truecolor_bg(char *dst, uint8_t r, uint8_t g, uint8_t b) {
   return append_rgb_sgr(dst, true, r, g, b);
 }
 
-char *append_sgr_truecolor_fg_bg(char *dst, uint8_t fr, uint8_t fg, uint8_t fb,
-                                 uint8_t br, uint8_t bg, uint8_t bb) {
+char *append_sgr_truecolor_fg_bg(char *dst, uint8_t fr, uint8_t fg, uint8_t fb, uint8_t br, uint8_t bg, uint8_t bb) {
   memcpy(dst, "\033[38;2;", 7);
   dst = append_rgb_components(dst + 7, fr, fg, fb);
   memcpy(dst, ";48;2;", 6);
@@ -156,9 +157,6 @@ char *append_sgr_truecolor_fg_bg(char *dst, uint8_t fr, uint8_t fg, uint8_t fb,
   return dst;
 }
 
-char *image_print_color_simd(image_t *image, bool background, bool indexed,
-                             const char *palette) {
-  return ascii_render(image, palette,
-                      indexed ? ASCII_COLOR_256 : ASCII_COLOR_TRUE, background,
-                      false, simd_cells_backend());
+char *image_print_color_simd(image_t *image, bool background, bool indexed, const char *palette) {
+  return ascii_render(image, palette, indexed ? ASCII_COLOR_256 : ASCII_COLOR_TRUE, background, false, simd_cells_backend());
 }

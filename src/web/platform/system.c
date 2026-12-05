@@ -33,9 +33,7 @@
 // WASM-Specific Implementations
 // ============================================================================
 
-int platform_execute_subprocess(const char *executable, const char **argv,
-                                char *output_buffer, size_t output_size,
-                                bool (*cancel)(void *), void *data) {
+int platform_execute_subprocess(const char *executable, const char **argv, char *output_buffer, size_t output_size, bool (*cancel)(void *), void *data) {
   (void)executable;
   (void)argv;
   (void)output_buffer;
@@ -52,7 +50,9 @@ const char *platform_getenv(const char *name) {
   return NULL;
 }
 
-const char *platform_strerror(int errnum) { return strerror(errnum); }
+const char *platform_strerror(int errnum) {
+  return strerror(errnum);
+}
 
 int platform_setenv(const char *name, const char *value) {
   (void)name;

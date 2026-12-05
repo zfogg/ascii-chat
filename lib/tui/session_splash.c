@@ -16,8 +16,7 @@
 #include <stdio.h>
 #include <string.h>
 
-void ui_session_splash_render(frame_buffer_t *buf, terminal_size_t term_size,
-                              void *user_data) {
+void ui_session_splash_render(frame_buffer_t *buf, terminal_size_t term_size, void *user_data) {
   const ui_splash_view_t *ctx = (const ui_splash_view_t *)user_data;
   if (!ctx) {
     return;
@@ -25,22 +24,15 @@ void ui_session_splash_render(frame_buffer_t *buf, terminal_size_t term_size,
   bool unicode = terminal_should_use_utf8(GET_OPTION(force_utf8));
 
   if (ctx->discovery.enabled) {
-    invitation_render(buf, term_size, ctx->discovery.session_string,
-                      ctx->discovery.joining,
-                      (int)(ctx->animation.seconds * 60), ctx->use_colors);
+    invitation_render(buf, term_size, ctx->discovery.session_string, ctx->discovery.joining, (int)(ctx->animation.seconds * 60), ctx->use_colors);
     return;
   }
 
-  char
-      tagline_with_version[TUI_SESSION_SPLASH_TAGLINE_WITH_VERSION_BUFFER_SIZE];
-  snprintf(tagline_with_version, sizeof(tagline_with_version),
-           "Video chat in your terminal + %s", ASCII_CHAT_VERSION_STRING);
+  char tagline_with_version[TUI_SESSION_SPLASH_TAGLINE_WITH_VERSION_BUFFER_SIZE];
+  snprintf(tagline_with_version, sizeof(tagline_with_version), "Video chat in your terminal + %s", ASCII_CHAT_VERSION_STRING);
   const char *tagline = tagline_with_version;
-  frame_buffer_render_divider(buf, term_size.cols - 1, unicode,
-                              ctx->use_colors);
-  invitation_render_logo(buf, term_size.cols - 1,
-                         (int)(ctx->animation.seconds * 60), ctx->use_colors,
-                         false);
+  frame_buffer_render_divider(buf, term_size.cols - 1, unicode, ctx->use_colors);
+  invitation_render_logo(buf, term_size.cols - 1, (int)(ctx->animation.seconds * 60), ctx->use_colors, false);
 
   // Line 6: Tagline (centered, truncated if too long)
   char plain_tagline[TUI_SESSION_SPLASH_PLAIN_TAGLINE_BUFFER_SIZE];
@@ -51,8 +43,7 @@ void ui_session_splash_render(frame_buffer_t *buf, terminal_size_t term_size,
   }
 
   int tpos = 0;
-  for (int j = 0; j < tagline_pad && tpos < (int)sizeof(plain_tagline) - 1;
-       j++) {
+  for (int j = 0; j < tagline_pad && tpos < (int)sizeof(plain_tagline) - 1; j++) {
     plain_tagline[tpos++] = ' ';
   }
   snprintf(plain_tagline + tpos, sizeof(plain_tagline) - tpos, "%s", tagline);
@@ -78,12 +69,10 @@ void ui_session_splash_render(frame_buffer_t *buf, terminal_size_t term_size,
     }
 
     int upos = 0;
-    for (int j = 0; j < update_pad && upos < (int)sizeof(plain_update) - 1;
-         j++) {
+    for (int j = 0; j < update_pad && upos < (int)sizeof(plain_update) - 1; j++) {
       plain_update[upos++] = ' ';
     }
-    snprintf(plain_update + upos, sizeof(plain_update) - upos, "%s",
-             ctx->update_notification);
+    snprintf(plain_update + upos, sizeof(plain_update) - upos, "%s", ctx->update_notification);
 
     // Check visible width and truncate if needed
     int update_visible_width = display_width(plain_update);
@@ -95,8 +84,7 @@ void ui_session_splash_render(frame_buffer_t *buf, terminal_size_t term_size,
     }
 
     // Print in yellow/warning color
-    frame_buffer_printf(buf, "%s\n",
-                        colored_string(LOG_COLOR_WARN, plain_update));
+    frame_buffer_printf(buf, "%s\n", colored_string(LOG_COLOR_WARN, plain_update));
   }
 
   // Line 8 (or 7 if no update): Connection target (centered, truncated if too
@@ -111,12 +99,10 @@ void ui_session_splash_render(frame_buffer_t *buf, terminal_size_t term_size,
   }
 
   int cpos = 0;
-  for (int j = 0;
-       j < connection_pad && cpos < (int)sizeof(plain_connection) - 1; j++) {
+  for (int j = 0; j < connection_pad && cpos < (int)sizeof(plain_connection) - 1; j++) {
     plain_connection[cpos++] = ' ';
   }
-  snprintf(plain_connection + cpos, sizeof(plain_connection) - cpos, "%s",
-           connection_target);
+  snprintf(plain_connection + cpos, sizeof(plain_connection) - cpos, "%s", connection_target);
 
   // Check visible width and truncate if needed
   int connection_visible_width = display_width(plain_connection);
@@ -135,11 +121,9 @@ void ui_session_splash_render(frame_buffer_t *buf, terminal_size_t term_size,
     int pad = term_size.cols - (int)strlen(text) - 3;
     if (pad < 0)
       pad = 0;
-    frame_buffer_printf(buf, "%*s%c %s\n", pad, "",
-                        spin[((int)(ctx->animation.seconds * 8)) % 4], text);
+    frame_buffer_printf(buf, "%*s%c %s\n", pad, "", spin[((int)(ctx->animation.seconds * 8)) % 4], text);
   }
 
   // Bottom border
-  frame_buffer_render_divider(buf, term_size.cols - 1, unicode,
-                              ctx->use_colors);
+  frame_buffer_render_divider(buf, term_size.cols - 1, unicode, ctx->use_colors);
 }

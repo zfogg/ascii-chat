@@ -54,8 +54,8 @@ typedef struct thread_filter_list {
  * @brief Configuration for panic report generation
  */
 typedef struct report_config {
-  const char *log_dir;  ///< Directory containing instrumentation log files
-  const char *log_file; ///< Single log file path (alternative to log_dir)
+  const char *log_dir;          ///< Directory containing instrumentation log files
+  const char *log_file;         ///< Single log file path (alternative to log_dir)
   const char *include_filter;   ///< File path substring filter for inclusion
   const char *exclude_filter;   ///< File path substring filter for exclusion
   thread_filter_list_t threads; ///< Thread IDs to include in report
@@ -119,16 +119,14 @@ static void thread_filter_list_destroy(thread_filter_list_t *list) {
   list->capacity = 0;
 }
 
-static bool thread_filter_list_append(thread_filter_list_t *list,
-                                      uint64_t value) {
+static bool thread_filter_list_append(thread_filter_list_t *list, uint64_t value) {
   if (list == NULL) {
     return false;
   }
 
   if (list->count == list->capacity) {
     size_t new_capacity = list->capacity == 0 ? 4 : list->capacity * 2;
-    uint64_t *new_values =
-        SAFE_REALLOC(list->values, new_capacity * sizeof(uint64_t), uint64_t *);
+    uint64_t *new_values = SAFE_REALLOC(list->values, new_capacity * sizeof(uint64_t), uint64_t *);
     if (new_values == NULL) {
       return false;
     }
@@ -140,8 +138,7 @@ static bool thread_filter_list_append(thread_filter_list_t *list,
   return true;
 }
 
-static bool thread_filter_list_contains(const thread_filter_list_t *list,
-                                        uint64_t value) {
+static bool thread_filter_list_contains(const thread_filter_list_t *list, uint64_t value) {
   if (list == NULL || list->count == 0) {
     return true;
   }
@@ -242,23 +239,19 @@ static bool extract_snippet(const char *line, char **out_value) {
   }
   position += strlen("snippet=");
   size_t length = strlen(position);
-  while (length > 0 &&
-         (position[length - 1] == '\n' || position[length - 1] == '\r')) {
+  while (length > 0 && (position[length - 1] == '\n' || position[length - 1] == '\r')) {
     length--;
   }
   *out_value = duplicate_segment(position, length);
   return *out_value != NULL;
 }
 
-static bool extract_uint64(const char *line, const char *key,
-                           uint64_t *out_value) {
+static bool extract_uint64(const char *line, const char *key, uint64_t *out_value) {
   char *token = NULL;
   if (!extract_token(line, key, &token))
     return false;
   unsigned long long value = 0;
-  asciichat_error_t result =
-      token[0] == '-' ? ERROR_INVALID_PARAM
-                      : parse_ulonglong(token, &value, 0, ULLONG_MAX);
+  asciichat_error_t result = token[0] == '-' ? ERROR_INVALID_PARAM : parse_ulonglong(token, &value, 0, ULLONG_MAX);
   SAFE_FREE(token);
   if (result != ASCIICHAT_OK)
     return false;
@@ -266,8 +259,7 @@ static bool extract_uint64(const char *line, const char *key,
   return true;
 }
 
-static bool extract_uint32(const char *line, const char *key,
-                           uint32_t *out_value) {
+static bool extract_uint32(const char *line, const char *key, uint32_t *out_value) {
   uint64_t tmp_value = 0;
   if (!extract_uint64(line, key, &tmp_value)) {
     return false;
@@ -319,18 +311,15 @@ static bool parse_log_line(const char *line, log_record_t *record) {
   return record->raw_line != NULL;
 }
 
-static bool record_matches_filters(const report_config_t *config,
-                                   const log_record_t *record) {
+static bool record_matches_filters(const report_config_t *config, const log_record_t *record) {
   if (config->include_filter != NULL && config->include_filter[0] != '\0') {
-    if (record->file == NULL ||
-        strstr(record->file, config->include_filter) == NULL) {
+    if (record->file == NULL || strstr(record->file, config->include_filter) == NULL) {
       return false;
     }
   }
 
   if (config->exclude_filter != NULL && config->exclude_filter[0] != '\0') {
-    if (record->file != NULL &&
-        strstr(record->file, config->exclude_filter) != NULL) {
+    if (record->file != NULL && strstr(record->file, config->exclude_filter) != NULL) {
       return false;
     }
   }
@@ -373,25 +362,24 @@ static int compare_entries(const void *lhs, const void *rhs) {
   return 0;
 }
 
-static void print_summary(const report_config_t *config,
-                          thread_entry_t **entries) {
+static void print_summary(const report_config_t *config, thread_entry_t **entries) {
   size_t count = HASH_COUNT(*entries);
   if (count == 0) {
     printf("No instrumentation records matched the given filters.\n");
     return;
   }
 
-  thread_entry_t **sorted =
-      SAFE_CALLOC(count, sizeof(*sorted), thread_entry_t **);
+  thread_entry_t **sorted = SAFE_CALLOC(count, sizeof(*sorted), thread_entry_t **);
   size_t index = 0;
   thread_entry_t *entry = NULL;
   thread_entry_t *tmp = NULL;
-  HASH_ITER(hh, *entries, entry, tmp) { sorted[index++] = entry; }
+  HASH_ITER(hh, *entries, entry, tmp) {
+    sorted[index++] = entry;
+  }
 
   qsort(sorted, count, sizeof(*sorted), compare_entries);
 
-  printf("Latest instrumentation record per thread (%zu thread%s)\n", count,
-         count == 1 ? "" : "s");
+  printf("Latest instrumentation record per thread (%zu thread%s)\n", count, count == 1 ? "" : "s");
   printf("====================================================================="
          "=\n");
   for (size_t i = 0; i < count; ++i) {
@@ -401,18 +389,13 @@ static void print_summary(const report_config_t *config,
       continue;
     }
 
-    printf("tid=%" PRIu64 " seq=%" PRIu64 " pid=%" PRIu64 "\n", record->tid,
-           record->seq, record->pid);
+    printf("tid=%" PRIu64 " seq=%" PRIu64 " pid=%" PRIu64 "\n", record->tid, record->seq, record->pid);
     printf("  timestamp : %s\n", record->timestamp);
     printf("  elapsed   : %s\n", record->elapsed);
-    printf("  location  : %s:%u\n",
-           record->file != NULL ? record->file : "<unknown>", record->line);
-    printf("  function  : %s\n",
-           record->function != NULL ? record->function : "<unknown>");
-    printf("  macro     : %s (%u)\n", macro_flag_label(record->macro_flag),
-           record->macro_flag);
-    printf("  snippet   : %s\n",
-           record->snippet != NULL ? record->snippet : "<missing>");
+    printf("  location  : %s:%u\n", record->file != NULL ? record->file : "<unknown>", record->line);
+    printf("  function  : %s\n", record->function != NULL ? record->function : "<unknown>");
+    printf("  macro     : %s (%u)\n", macro_flag_label(record->macro_flag), record->macro_flag);
+    printf("  snippet   : %s\n", record->snippet != NULL ? record->snippet : "<missing>");
     printf("-------------------------------------------------------------------"
            "---\n");
   }
@@ -421,20 +404,19 @@ static void print_summary(const report_config_t *config,
 }
 
 static void usage(FILE *stream, const char *program) {
-  fprintf(
-      stream,
-      "Usage: %s [options]\n"
-      "  --log-file <path>    Single log file to analyze (e.g., trace.log)\n"
-      "  --log-dir <path>     Directory containing ascii-instr-*.log files "
-      "(default: resolve from environment)\n"
-      "  --thread <id>        Limit to specific thread ID (repeatable)\n"
-      "  --include <substr>   Include records whose file path contains "
-      "substring\n"
-      "  --exclude <substr>   Exclude records whose file path contains "
-      "substring\n"
-      "  --raw                Emit raw log lines instead of formatted summary\n"
-      "  --help               Show this help and exit\n",
-      program);
+  fprintf(stream,
+          "Usage: %s [options]\n"
+          "  --log-file <path>    Single log file to analyze (e.g., trace.log)\n"
+          "  --log-dir <path>     Directory containing ascii-instr-*.log files "
+          "(default: resolve from environment)\n"
+          "  --thread <id>        Limit to specific thread ID (repeatable)\n"
+          "  --include <substr>   Include records whose file path contains "
+          "substring\n"
+          "  --exclude <substr>   Exclude records whose file path contains "
+          "substring\n"
+          "  --raw                Emit raw log lines instead of formatted summary\n"
+          "  --help               Show this help and exit\n",
+          program);
 }
 
 // Simple pre-scan for --log-file to avoid corrupted optarg from instrumented
@@ -480,14 +462,8 @@ static bool parse_arguments(int argc, char **argv, report_config_t *config) {
   }
 
   static const struct option kLongOptions[] = {
-      {"log-file", required_argument, NULL, 'f'},
-      {"log-dir", required_argument, NULL, 'd'},
-      {"thread", required_argument, NULL, 't'},
-      {"include", required_argument, NULL, 'i'},
-      {"exclude", required_argument, NULL, 'x'},
-      {"raw", no_argument, NULL, 'r'},
-      {"help", no_argument, NULL, 'h'},
-      {0, 0, 0, 0},
+      {"log-file", required_argument, NULL, 'f'}, {"log-dir", required_argument, NULL, 'd'}, {"thread", required_argument, NULL, 't'}, {"include", required_argument, NULL, 'i'},
+      {"exclude", required_argument, NULL, 'x'},  {"raw", no_argument, NULL, 'r'},           {"help", no_argument, NULL, 'h'},         {0, 0, 0, 0},
   };
 
   int option = 0;
@@ -501,8 +477,7 @@ static bool parse_arguments(int argc, char **argv, report_config_t *config) {
       break;
     case 't': {
       unsigned long long tid_value = 0;
-      asciichat_error_t result =
-          parse_ulonglong(optarg, &tid_value, 0, ULLONG_MAX);
+      asciichat_error_t result = parse_ulonglong(optarg, &tid_value, 0, ULLONG_MAX);
       if (result != ASCIICHAT_OK) {
         log_error("Invalid thread id: %s", optarg);
         return false;
@@ -552,8 +527,7 @@ static bool parse_arguments(int argc, char **argv, report_config_t *config) {
   return true;
 }
 
-static bool process_file(const report_config_t *config, const char *path,
-                         thread_entry_t **entries) {
+static bool process_file(const report_config_t *config, const char *path, thread_entry_t **entries) {
   FILE *handle = platform_fopen("file_stream", path, "r");
   if (handle == NULL) {
     log_warn("Cannot open log file '%s': %s", path, SAFE_STRERROR(errno));
@@ -590,8 +564,7 @@ typedef struct {
    */
 } collect_ctx_t;
 
-static bool collect_entry_cb(const platform_dir_entry_t *entry,
-                             void *user_data) {
+static bool collect_entry_cb(const platform_dir_entry_t *entry, void *user_data) {
   collect_ctx_t *ctx = (collect_ctx_t *)user_data;
   if (entry->is_dir)
     return true;
@@ -604,11 +577,9 @@ static bool collect_entry_cb(const platform_dir_entry_t *entry,
     return true;
 
   char path_buffer[PLATFORM_MAX_PATH_LENGTH];
-  int written = safe_snprintf(path_buffer, sizeof(path_buffer), "%s/%s",
-                              ctx->config->log_dir, entry->name);
+  int written = safe_snprintf(path_buffer, sizeof(path_buffer), "%s/%s", ctx->config->log_dir, entry->name);
   if (written < 0 || written >= (int)sizeof(path_buffer)) {
-    log_warn("Skipping path that exceeds buffer: %s/%s", ctx->config->log_dir,
-             entry->name);
+    log_warn("Skipping path that exceeds buffer: %s/%s", ctx->config->log_dir, entry->name);
     return true;
   }
 
@@ -618,19 +589,16 @@ static bool collect_entry_cb(const platform_dir_entry_t *entry,
   return true;
 }
 
-static bool collect_entries(const report_config_t *config,
-                            thread_entry_t **entries) {
+static bool collect_entries(const report_config_t *config, thread_entry_t **entries) {
   // If a single log file is specified, just process that file
   if (config->log_file != NULL) {
     return process_file(config, config->log_file, entries);
   }
 
   collect_ctx_t ctx = {.config = config, .entries = entries, .success = true};
-  asciichat_error_t err =
-      platform_dir_foreach(config->log_dir, collect_entry_cb, &ctx);
+  asciichat_error_t err = platform_dir_foreach(config->log_dir, collect_entry_cb, &ctx);
   if (err != ASCIICHAT_OK) {
-    log_error("Unable to open instrumentation log directory '%s'",
-              config->log_dir);
+    log_error("Unable to open instrumentation log directory '%s'", config->log_dir);
     return false;
   }
   return ctx.success;

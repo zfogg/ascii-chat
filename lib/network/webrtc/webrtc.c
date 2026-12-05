@@ -8,8 +8,7 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define WEBRTC_AUTH_INPUT_BUFFER_SIZE 128
 #define WEBRTC_PERCENT_ESCAPE_EXPANSION 3
-#define WEBRTC_ESCAPED_AUTH_BUFFER_SIZE                                        \
-  (WEBRTC_AUTH_INPUT_BUFFER_SIZE * WEBRTC_PERCENT_ESCAPE_EXPANSION)
+#define WEBRTC_ESCAPED_AUTH_BUFFER_SIZE (WEBRTC_AUTH_INPUT_BUFFER_SIZE * WEBRTC_PERCENT_ESCAPE_EXPANSION)
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define WEBRTC_TURN_URL_BUFFER_SIZE 1024
@@ -70,7 +69,7 @@ struct webrtc_peer_connection {
   atomic_t gathering_state;         ///< Current ICE gathering state
   atomic_t gathering_start_time_ms; ///< When gathering started
                                     ///< (platform_get_time_ms)
-  webrtc_data_channel_t *dc; ///< Primary data channel (if created/received)
+  webrtc_data_channel_t *dc;        ///< Primary data channel (if created/received)
 };
 
 /**
@@ -96,10 +95,9 @@ struct webrtc_data_channel {
                         void *user_data); ///< Close callback
   void (*user_on_error)(webrtc_data_channel_t *dc, const char *error,
                         void *user_data); ///< Error callback
-  void (*user_on_message)(webrtc_data_channel_t *dc, const uint8_t *data,
-                          size_t len,
+  void (*user_on_message)(webrtc_data_channel_t *dc, const uint8_t *data, size_t len,
                           void *user_data); ///< Message callback
-  void *user_data; ///< User data for per-channel callbacks
+  void *user_data;                          ///< User data for per-channel callbacks
 };
 
 // Reserve a free UDP port until the first operation that constructs the ICE
@@ -137,21 +135,17 @@ static void webrtc_mapping_close(webrtc_peer_connection_t *pc) {
   webrtc_release_port(pc);
 }
 
-static void webrtc_mapping_prepare(webrtc_peer_connection_t *pc,
-                                   rtcConfiguration *rtc_config) {
+static void webrtc_mapping_prepare(webrtc_peer_connection_t *pc, rtcConfiguration *rtc_config) {
   if (!pc->config.port_forwarding || pc->config.relay_only) {
     return;
   }
   const char *bind_address = pc->config.bind_address;
-  bool specific =
-      bind_address && bind_address[0] && strcmp(bind_address, "0.0.0.0") != 0;
-  if (specific &&
-      (!is_valid_ipv4(bind_address) || is_localhost_ipv4(bind_address))) {
+  bool specific = bind_address && bind_address[0] && strcmp(bind_address, "0.0.0.0") != 0;
+  if (specific && (!is_valid_ipv4(bind_address) || is_localhost_ipv4(bind_address))) {
     log_info("WebRTC UDP mapping skipped for loopback or IPv6-only binding");
     return;
   }
-  pc->port_reservation =
-      socket_create("webrtc_mapping_reservation", AF_INET, SOCK_DGRAM, 0);
+  pc->port_reservation = socket_create("webrtc_mapping_reservation", AF_INET, SOCK_DGRAM, 0);
   if (pc->port_reservation == INVALID_SOCKET_VALUE) {
     return;
   }
@@ -159,20 +153,15 @@ static void webrtc_mapping_prepare(webrtc_peer_connection_t *pc,
   addr.sin_family = AF_INET;
   addr.sin_addr.s_addr = htonl(INADDR_ANY);
   socklen_t length = sizeof(addr);
-  if (socket_bind(pc->port_reservation, (struct sockaddr *)&addr,
-                  sizeof(addr)) != 0 ||
-      socket_getsockname(pc->port_reservation, (struct sockaddr *)&addr,
-                         &length) != 0) {
+  if (socket_bind(pc->port_reservation, (struct sockaddr *)&addr, sizeof(addr)) != 0 || socket_getsockname(pc->port_reservation, (struct sockaddr *)&addr, &length) != 0) {
     webrtc_release_port(pc);
     return;
   }
   uint16_t port = ntohs(addr.sin_port);
   asciichat_errno_scope_t mapping_scope = errno_scope_begin();
-  if (nat_upnp_open_protocol(port, "ascii-chat WebRTC", NAT_UPNP_UDP,
-                             &pc->mapping) != ASCIICHAT_OK) {
+  if (nat_upnp_open_protocol(port, "ascii-chat WebRTC", NAT_UPNP_UDP, &pc->mapping) != ASCIICHAT_OK) {
     errno_scope_end(mapping_scope, ASCIICHAT_ERRNO_HANDLED);
-    log_warn(
-        "WebRTC UDP mapping unavailable; continuing with normal ICE/STUN/TURN");
+    log_warn("WebRTC UDP mapping unavailable; continuing with normal ICE/STUN/TURN");
     webrtc_release_port(pc);
     return;
   }
@@ -183,23 +172,17 @@ static void webrtc_mapping_prepare(webrtc_peer_connection_t *pc,
     gateway.sin_family = AF_INET;
     gateway.sin_port = htons(5351);
     gateway.sin_addr.s_addr = pc->mapping->gateway;
-    if (socket_connect(pc->port_reservation, (struct sockaddr *)&gateway,
-                       sizeof(gateway)) == 0 &&
-        socket_getsockname(pc->port_reservation, (struct sockaddr *)&addr,
-                           &length) == 0) {
-      inet_ntop(AF_INET, &addr.sin_addr, pc->mapping->internal_ip,
-                sizeof(pc->mapping->internal_ip));
+    if (socket_connect(pc->port_reservation, (struct sockaddr *)&gateway, sizeof(gateway)) == 0 && socket_getsockname(pc->port_reservation, (struct sockaddr *)&addr, &length) == 0) {
+      inet_ntop(AF_INET, &addr.sin_addr, pc->mapping->internal_ip, sizeof(pc->mapping->internal_ip));
     }
   }
-  if (!pc->mapping->internal_ip[0] ||
-      (specific && strcmp(bind_address, pc->mapping->internal_ip) != 0)) {
+  if (!pc->mapping->internal_ip[0] || (specific && strcmp(bind_address, pc->mapping->internal_ip) != 0)) {
     // Do not map a different interface from the one selected by the caller.
     webrtc_mapping_close(pc);
     return;
   }
   atomic_store_bool(&pc->mapping_stop, false);
-  if (platform_thread_create(&pc->mapping_thread, "webrtc_mapping",
-                             webrtc_mapping_worker, pc) != 0) {
+  if (platform_thread_create(&pc->mapping_thread, "webrtc_mapping", webrtc_mapping_worker, pc) != 0) {
     webrtc_mapping_close(pc);
     return;
   }
@@ -207,9 +190,7 @@ static void webrtc_mapping_prepare(webrtc_peer_connection_t *pc,
   rtc_config->portRangeBegin = port;
   rtc_config->portRangeEnd = port;
   rtc_config->bindAddress = pc->mapping->internal_ip;
-  log_info("WebRTC UDP mapping ready before ICE gathering: %s:%u -> %s:%u",
-           pc->mapping->external_ip, pc->mapping->mapped_port,
-           pc->mapping->internal_ip, port);
+  log_info("WebRTC UDP mapping ready before ICE gathering: %s:%u -> %s:%u", pc->mapping->external_ip, pc->mapping->mapped_port, pc->mapping->internal_ip, port);
 }
 
 // ============================================================================
@@ -247,13 +228,10 @@ static void rtc_log_callback(rtcLogLevel level, const char *message) {
 // Forward declarations for callback functions
 static void on_datachannel_open_adapter(int dc_id, void *user_data);
 static void on_datachannel_closed_adapter(int dc_id, void *user_data);
-static void on_datachannel_message_adapter(int dc_id, const char *data,
-                                           int size, void *user_data);
-static void on_datachannel_error_adapter(int dc_id, const char *error,
-                                         void *user_data);
+static void on_datachannel_message_adapter(int dc_id, const char *data, int size, void *user_data);
+static void on_datachannel_error_adapter(int dc_id, const char *error, void *user_data);
 
-static void on_state_change_adapter(int pc_id, rtcState state,
-                                    void *user_data) {
+static void on_state_change_adapter(int pc_id, rtcState state, void *user_data) {
   webrtc_peer_connection_t *pc = (webrtc_peer_connection_t *)user_data;
   if (!pc)
     return;
@@ -269,11 +247,8 @@ static void on_state_change_adapter(int pc_id, rtcState state,
     break;
   case RTC_CONNECTED:
     new_state = WEBRTC_STATE_CONNECTED;
-    char local_candidate[NETWORK_WEBRTC_LOCAL_CANDIDATE_BUFFER_SIZE],
-        remote_candidate[NETWORK_WEBRTC_REMOTE_CANDIDATE_BUFFER_SIZE];
-    if (rtcGetSelectedCandidatePair(pc_id, local_candidate,
-                                    sizeof(local_candidate), remote_candidate,
-                                    sizeof(remote_candidate)) >= 0) {
+    char local_candidate[NETWORK_WEBRTC_LOCAL_CANDIDATE_BUFFER_SIZE], remote_candidate[NETWORK_WEBRTC_REMOTE_CANDIDATE_BUFFER_SIZE];
+    if (rtcGetSelectedCandidatePair(pc_id, local_candidate, sizeof(local_candidate), remote_candidate, sizeof(remote_candidate)) >= 0) {
       log_info("WebRTC selected local candidate: %s", local_candidate);
       log_info("WebRTC selected remote candidate: %s", remote_candidate);
     }
@@ -299,9 +274,7 @@ static void on_state_change_adapter(int pc_id, rtcState state,
   }
 }
 
-static void on_gathering_state_change_adapter(int pc_id,
-                                              rtcGatheringState state,
-                                              void *user_data) {
+static void on_gathering_state_change_adapter(int pc_id, rtcGatheringState state, void *user_data) {
   (void)pc_id; // Unused - we get peer connection from user_data
   webrtc_peer_connection_t *pc = (webrtc_peer_connection_t *)user_data;
   if (!pc)
@@ -319,19 +292,15 @@ static void on_gathering_state_change_adapter(int pc_id,
     if (atomic_load_u64(&pc->gathering_state) != WEBRTC_GATHERING_GATHERING) {
       uint64_t start_time_ms = platform_get_monotonic_time_us() / 1000;
       atomic_store_u64(&pc->gathering_start_time_ms, start_time_ms);
-      log_debug("ICE gathering started at %llu ms",
-                (unsigned long long)start_time_ms);
+      log_debug("ICE gathering started at %llu ms", (unsigned long long)start_time_ms);
     }
     break;
   case RTC_GATHERING_COMPLETE:
     new_state = WEBRTC_GATHERING_COMPLETE;
-    uint64_t gathering_start_time_ms =
-        atomic_load_u64(&pc->gathering_start_time_ms);
+    uint64_t gathering_start_time_ms = atomic_load_u64(&pc->gathering_start_time_ms);
     if (gathering_start_time_ms > 0) {
-      uint64_t duration =
-          (platform_get_monotonic_time_us() / 1000) - gathering_start_time_ms;
-      log_info("ICE gathering completed in %llu ms",
-               (unsigned long long)duration);
+      uint64_t duration = (platform_get_monotonic_time_us() / 1000) - gathering_start_time_ms;
+      log_info("ICE gathering completed in %llu ms", (unsigned long long)duration);
     }
     break;
   default:
@@ -346,8 +315,7 @@ static void on_gathering_state_change_adapter(int pc_id,
   }
 }
 
-static void on_local_description_adapter(int pc_id, const char *sdp,
-                                         const char *type, void *user_data) {
+static void on_local_description_adapter(int pc_id, const char *sdp, const char *type, void *user_data) {
   (void)pc_id; // Unused - we get peer connection from user_data
   webrtc_peer_connection_t *pc = (webrtc_peer_connection_t *)user_data;
   if (!pc)
@@ -358,8 +326,7 @@ static void on_local_description_adapter(int pc_id, const char *sdp,
   }
 }
 
-static void on_local_candidate_adapter(int pc_id, const char *candidate,
-                                       const char *mid, void *user_data) {
+static void on_local_candidate_adapter(int pc_id, const char *candidate, const char *mid, void *user_data) {
   (void)pc_id; // Unused - we get peer connection from user_data
   webrtc_peer_connection_t *pc = (webrtc_peer_connection_t *)user_data;
   if (!pc)
@@ -383,8 +350,7 @@ static void on_datachannel_adapter(int pc_id, int dc_id, void *user_data) {
   log_info("received DataChannel (dc_id=%d) from remote peer", dc_id);
 
   // Allocate data channel wrapper
-  webrtc_data_channel_t *dc =
-      SAFE_CALLOC(1, sizeof(webrtc_data_channel_t), webrtc_data_channel_t *);
+  webrtc_data_channel_t *dc = SAFE_CALLOC(1, sizeof(webrtc_data_channel_t), webrtc_data_channel_t *);
   if (!dc) {
     log_error("Failed to allocate data channel wrapper");
     rtcDeleteDataChannel(dc_id);
@@ -394,8 +360,7 @@ static void on_datachannel_adapter(int pc_id, int dc_id, void *user_data) {
   dc->rtc_id = dc_id;
   dc->pc = pc;
   atomic_store_bool(&dc->is_open, false);
-  log_debug("Initialized DataChannel wrapper: dc=%p, is_open=false",
-            (void *)dc);
+  log_debug("Initialized DataChannel wrapper: dc=%p, is_open=false", (void *)dc);
 
   // Store in peer connection
   pc->dc = dc;
@@ -409,8 +374,7 @@ static void on_datachannel_adapter(int pc_id, int dc_id, void *user_data) {
     rtcSetMessageCallback(dc_id, on_datachannel_message_adapter);
   rtcSetErrorCallback(dc_id, on_datachannel_error_adapter);
 
-  log_info("Set up callbacks for incoming DataChannel (dc_id=%d, dc=%p)", dc_id,
-           (void *)dc);
+  log_info("Set up callbacks for incoming DataChannel (dc_id=%d, dc=%p)", dc_id, (void *)dc);
 
   // Check if DataChannel is already open (can happen if it opened before
   // callbacks were set) In libdatachannel, negotiated DataChannels may be open
@@ -432,8 +396,7 @@ static void on_datachannel_open_adapter(int dc_id, void *user_data) {
   }
 
   atomic_store_bool(&dc->is_open, true);
-  log_info("DataChannel opened (id=%d, dc=%p), set is_open=true", dc_id,
-           (void *)dc);
+  log_info("DataChannel opened (id=%d, dc=%p), set is_open=true", dc_id, (void *)dc);
 
   // Check per-channel callback first, then fall back to peer connection
   // callback
@@ -457,8 +420,7 @@ static void on_datachannel_closed_adapter(int dc_id, void *user_data) {
   }
 
   atomic_store_bool(&dc->is_open, false);
-  log_info("DataChannel closed (id=%d, dc=%p), set is_open=false", dc_id,
-           (void *)dc);
+  log_info("DataChannel closed (id=%d, dc=%p), set is_open=false", dc_id, (void *)dc);
 
   // Check per-channel callback first
   if (dc->user_on_close) {
@@ -467,8 +429,7 @@ static void on_datachannel_closed_adapter(int dc_id, void *user_data) {
   }
 }
 
-static void on_datachannel_message_adapter(int dc_id, const char *data,
-                                           int size, void *user_data) {
+static void on_datachannel_message_adapter(int dc_id, const char *data, int size, void *user_data) {
   (void)dc_id; // Unused - we get data channel from user_data
 
   // Log at libdatachannel callback level (debug level for normal operation)
@@ -477,12 +438,9 @@ static void on_datachannel_message_adapter(int dc_id, const char *data,
     log_dev("★ LIBDATACHANNEL_RX: dc_id=%d, size=%d, first_20_bytes: "
             "%02x%02x%02x%02x %02x%02x%02x%02x "
             "%02x%02x%02x%02x %02x%02x%02x%02x %02x%02x%02x%02x",
-            dc_id, size, pkt[0], pkt[1], pkt[2], pkt[3], pkt[4], pkt[5], pkt[6],
-            pkt[7], pkt[8], pkt[9], pkt[10], pkt[11], pkt[12], pkt[13], pkt[14],
-            pkt[15], pkt[16], pkt[17], pkt[18], pkt[19]);
+            dc_id, size, pkt[0], pkt[1], pkt[2], pkt[3], pkt[4], pkt[5], pkt[6], pkt[7], pkt[8], pkt[9], pkt[10], pkt[11], pkt[12], pkt[13], pkt[14], pkt[15], pkt[16], pkt[17], pkt[18], pkt[19]);
   } else {
-    log_dev("★ LIBDATACHANNEL_RX: dc_id=%d, size=%d (no data or too small)",
-            dc_id, size);
+    log_dev("★ LIBDATACHANNEL_RX: dc_id=%d, size=%d (no data or too small)", dc_id, size);
   }
 
   webrtc_data_channel_t *dc = (webrtc_data_channel_t *)user_data;
@@ -496,13 +454,11 @@ static void on_datachannel_message_adapter(int dc_id, const char *data,
   if (dc->user_on_message) {
     dc->user_on_message(dc, (const uint8_t *)data, (size_t)size, dc->user_data);
   } else if (dc->pc && dc->pc->config.on_datachannel_message) {
-    dc->pc->config.on_datachannel_message(
-        dc, (const uint8_t *)data, (size_t)size, dc->pc->config.user_data);
+    dc->pc->config.on_datachannel_message(dc, (const uint8_t *)data, (size_t)size, dc->pc->config.user_data);
   }
 }
 
-static void on_datachannel_error_adapter(int dc_id, const char *error,
-                                         void *user_data) {
+static void on_datachannel_error_adapter(int dc_id, const char *error, void *user_data) {
   webrtc_data_channel_t *dc = (webrtc_data_channel_t *)user_data;
   if (!dc)
     return;
@@ -535,8 +491,7 @@ static asciichat_error_t webrtc_ensure_initialized(void) {
   }
 
   // First initialization - call library initialization exactly once
-  rtcInitLogger(log_get_level() <= LOG_DEV ? RTC_LOG_VERBOSE : RTC_LOG_INFO,
-                rtc_log_callback);
+  rtcInitLogger(log_get_level() <= LOG_DEV ? RTC_LOG_VERBOSE : RTC_LOG_INFO, rtc_log_callback);
   rtcSctpSettings settings = {.sendBufferSize = ACIP_OUTBOUND_SCTP_RESERVE};
   if (rtcSetSctpSettings(&settings) < 0) {
     lifecycle_init_abort(&g_webrtc_lc);
@@ -562,17 +517,20 @@ static void webrtc_release(void) {
   }
 }
 
-asciichat_error_t webrtc_init(void) { return webrtc_ensure_initialized(); }
+asciichat_error_t webrtc_init(void) {
+  return webrtc_ensure_initialized();
+}
 
-void webrtc_destroy(void) { webrtc_release(); }
+void webrtc_destroy(void) {
+  webrtc_release();
+}
 
 // ============================================================================
 // Peer Connection Management
 // ============================================================================
 
 // libdatachannel's C API accepts TURN credentials as URL userinfo.
-static void encode_turn_userinfo(const char *value, char *encoded,
-                                 size_t size) {
+static void encode_turn_userinfo(const char *value, char *encoded, size_t size) {
   static const char hex[] = "0123456789ABCDEF";
   size_t out = 0;
   for (size_t i = 0; value[i] && out + 3 < size; i++) {
@@ -584,45 +542,33 @@ static void encode_turn_userinfo(const char *value, char *encoded,
   encoded[out] = '\0';
 }
 
-asciichat_error_t
-webrtc_create_peer_connection(const webrtc_config_t *config,
-                              webrtc_peer_connection_t **pc_out) {
+asciichat_error_t webrtc_create_peer_connection(const webrtc_config_t *config, webrtc_peer_connection_t **pc_out) {
   if (!config || !pc_out) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid config or output parameter");
   }
   *pc_out = NULL;
-  if ((config->stun_count && !config->stun_servers) ||
-      (config->turn_count && !config->turn_servers)) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "ICE server counts require server arrays");
+  if ((config->stun_count && !config->stun_servers) || (config->turn_count && !config->turn_servers)) {
+    return SET_ERRNO(ERROR_INVALID_PARAM, "ICE server counts require server arrays");
   }
   if ((config->turn_username != NULL) != (config->turn_credential != NULL)) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "TURN overrides require both username and credential");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "TURN overrides require both username and credential");
   }
 
   if (!lifecycle_is_initialized(&g_webrtc_lc)) {
     return SET_ERRNO(ERROR_INIT, "WebRTC library not initialized");
   }
   if (config->relay_only && config->turn_count == 0) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Relay only requires a TURN server with credentials");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Relay only requires a TURN server with credentials");
   }
   for (size_t i = 0; i < config->turn_count; i++) {
     const turn_server_t *server = &config->turn_servers[i];
-    const char *username =
-        config->turn_username ? config->turn_username : server->username;
-    const char *credential =
-        config->turn_credential ? config->turn_credential : server->credential;
-    if (!username[0] || !credential[0] || strlen(username) > 127 ||
-        strlen(credential) > 127) {
-      return SET_ERRNO(ERROR_INVALID_PARAM,
-                       "TURN server requires both username and credential");
+    const char *username = config->turn_username ? config->turn_username : server->username;
+    const char *credential = config->turn_credential ? config->turn_credential : server->credential;
+    if (!username[0] || !credential[0] || strlen(username) > 127 || strlen(credential) > 127) {
+      return SET_ERRNO(ERROR_INVALID_PARAM, "TURN server requires both username and credential");
     }
-    if (strncmp(server->url, "turn:", 5) != 0 &&
-        strncmp(server->url, "turns:", 6) != 0) {
-      return SET_ERRNO(ERROR_INVALID_PARAM,
-                       "TURN server URL must start with turn: or turns:");
+    if (strncmp(server->url, "turn:", 5) != 0 && strncmp(server->url, "turns:", 6) != 0) {
+      return SET_ERRNO(ERROR_INVALID_PARAM, "TURN server URL must start with turn: or turns:");
     }
   }
 
@@ -658,32 +604,23 @@ webrtc_create_peer_connection(const webrtc_config_t *config,
 
     // Add TURN servers
     if (config->turn_count > 0) {
-      turn_urls =
-          SAFE_CALLOC(config->turn_count, WEBRTC_TURN_URL_BUFFER_SIZE, char *);
+      turn_urls = SAFE_CALLOC(config->turn_count, WEBRTC_TURN_URL_BUFFER_SIZE, char *);
       if (!turn_urls) {
-        return SET_ERRNO(ERROR_MEMORY,
-                         "Failed to allocate authenticated TURN URLs");
+        return SET_ERRNO(ERROR_MEMORY, "Failed to allocate authenticated TURN URLs");
       }
     }
     for (size_t i = 0; i < config->turn_count; i++) {
       const turn_server_t *server = &config->turn_servers[i];
       char username[WEBRTC_ESCAPED_AUTH_BUFFER_SIZE];
       char credential[WEBRTC_ESCAPED_AUTH_BUFFER_SIZE];
-      encode_turn_userinfo(config->turn_username ? config->turn_username
-                                                 : server->username,
-                           username, sizeof(username));
-      encode_turn_userinfo(config->turn_credential ? config->turn_credential
-                                                   : server->credential,
-                           credential, sizeof(credential));
+      encode_turn_userinfo(config->turn_username ? config->turn_username : server->username, username, sizeof(username));
+      encode_turn_userinfo(config->turn_credential ? config->turn_credential : server->credential, credential, sizeof(credential));
       const char *address = strchr(server->url, ':') + 1;
       while (*address == '/')
         address++;
-      SAFE_SNPRINTF(turn_urls + i * WEBRTC_TURN_URL_BUFFER_SIZE,
-                    WEBRTC_TURN_URL_BUFFER_SIZE, "%.*s%s:%s@%s",
-                    (int)(strchr(server->url, ':') - server->url + 1),
-                    server->url, username, credential, address);
-      ice_servers[config->stun_count + i] =
-          turn_urls + i * WEBRTC_TURN_URL_BUFFER_SIZE;
+      SAFE_SNPRINTF(turn_urls + i * WEBRTC_TURN_URL_BUFFER_SIZE, WEBRTC_TURN_URL_BUFFER_SIZE, "%.*s%s:%s@%s", (int)(strchr(server->url, ':') - server->url + 1), server->url, username, credential,
+                    address);
+      ice_servers[config->stun_count + i] = turn_urls + i * WEBRTC_TURN_URL_BUFFER_SIZE;
     }
   }
 
@@ -696,9 +633,7 @@ webrtc_create_peer_connection(const webrtc_config_t *config,
   rtc_config.bindAddress = config->bind_address;
   rtc_config.iceServers = ice_servers;
   rtc_config.iceServersCount = (int)ice_count;
-  rtc_config.iceTransportPolicy = config->relay_only
-                                      ? RTC_TRANSPORT_POLICY_RELAY
-                                      : RTC_TRANSPORT_POLICY_ALL;
+  rtc_config.iceTransportPolicy = config->relay_only ? RTC_TRANSPORT_POLICY_RELAY : RTC_TRANSPORT_POLICY_ALL;
   if (rtc_config.bindAddress && rtc_config.bindAddress[0]) {
     log_info("Binding WebRTC ICE sockets to %s", rtc_config.bindAddress);
   }
@@ -712,8 +647,7 @@ webrtc_create_peer_connection(const webrtc_config_t *config,
 
   if (pc_id < 0) {
     webrtc_mapping_close(pc);
-    return SET_ERRNO(ERROR_NETWORK,
-                     "Failed to create peer connection (rtc error %d)", pc_id);
+    return SET_ERRNO(ERROR_NETWORK, "Failed to create peer connection (rtc error %d)", pc_id);
   }
 
   pc->rtc_id = pc_id;
@@ -769,8 +703,7 @@ webrtc_state_t webrtc_get_state(webrtc_peer_connection_t *pc) {
   return (webrtc_state_t)atomic_load_u64(&pc->state);
 }
 
-webrtc_gathering_state_t
-webrtc_get_gathering_state(webrtc_peer_connection_t *pc) {
+webrtc_gathering_state_t webrtc_get_gathering_state(webrtc_peer_connection_t *pc) {
   if (!pc) {
     log_warn("Peer connection is NULL");
     return WEBRTC_GATHERING_NEW;
@@ -778,8 +711,7 @@ webrtc_get_gathering_state(webrtc_peer_connection_t *pc) {
   return (webrtc_gathering_state_t)atomic_load_u64(&pc->gathering_state);
 }
 
-bool webrtc_is_gathering_timed_out(webrtc_peer_connection_t *pc,
-                                   uint32_t timeout_ms) {
+bool webrtc_is_gathering_timed_out(webrtc_peer_connection_t *pc, uint32_t timeout_ms) {
   if (!pc) {
     return false;
   }
@@ -790,8 +722,7 @@ bool webrtc_is_gathering_timed_out(webrtc_peer_connection_t *pc,
   }
 
   // If gathering hasn't started yet (start_time == 0), no timeout
-  uint64_t gathering_start_time_ms =
-      atomic_load_u64(&pc->gathering_start_time_ms);
+  uint64_t gathering_start_time_ms = atomic_load_u64(&pc->gathering_start_time_ms);
   if (gathering_start_time_ms == 0) {
     return false;
   }
@@ -828,17 +759,14 @@ asciichat_error_t webrtc_create_offer(webrtc_peer_connection_t *pc) {
   webrtc_release_port(pc);
   int result = rtcSetLocalDescription(pc->rtc_id, NULL);
   if (result != RTC_ERR_SUCCESS) {
-    return SET_ERRNO(ERROR_NETWORK, "Failed to create SDP offer (rtc error %d)",
-                     result);
+    return SET_ERRNO(ERROR_NETWORK, "Failed to create SDP offer (rtc error %d)", result);
   }
 
   log_debug("Creating SDP offer (pc_id=%d)", pc->rtc_id);
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t webrtc_set_remote_description(webrtc_peer_connection_t *pc,
-                                                const char *sdp,
-                                                const char *type) {
+asciichat_error_t webrtc_set_remote_description(webrtc_peer_connection_t *pc, const char *sdp, const char *type) {
   if (!pc || !sdp || !type) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
   }
@@ -846,25 +774,21 @@ asciichat_error_t webrtc_set_remote_description(webrtc_peer_connection_t *pc,
   webrtc_release_port(pc);
   int result = rtcSetRemoteDescription(pc->rtc_id, sdp, type);
   if (result != RTC_ERR_SUCCESS) {
-    return SET_ERRNO(ERROR_NETWORK, "Failed to set remote SDP (rtc error %d)",
-                     result);
+    return SET_ERRNO(ERROR_NETWORK, "Failed to set remote SDP (rtc error %d)", result);
   }
 
   const char *dcmap = strstr(sdp, "a=dcmap:");
   if (strcmp(type, "offer") == 0) {
-    log_debug("Remote WebRTC offer DataChannel map: %s",
-              dcmap ? dcmap : "(none)");
+    log_debug("Remote WebRTC offer DataChannel map: %s", dcmap ? dcmap : "(none)");
   }
-  if (strcmp(type, "offer") == 0 && strstr(sdp, "\na=dcmap:0 label=\"acip\"") &&
-      !pc->dc) {
+  if (strcmp(type, "offer") == 0 && strstr(sdp, "\na=dcmap:0 label=\"acip\"") && !pc->dc) {
     rtcDataChannelInit init = {0};
     init.negotiated = true;
     init.manualStream = true;
     init.stream = 0;
     int dc_id = rtcCreateDataChannelEx(pc->rtc_id, "acip", &init);
     if (dc_id < 0)
-      return SET_ERRNO(ERROR_NETWORK,
-                       "Failed to create negotiated ACIP channel");
+      return SET_ERRNO(ERROR_NETWORK, "Failed to create negotiated ACIP channel");
     on_datachannel_adapter(pc->rtc_id, dc_id, pc);
   }
 
@@ -876,23 +800,17 @@ asciichat_error_t webrtc_set_remote_description(webrtc_peer_connection_t *pc,
 // ICE Candidate Exchange
 // ============================================================================
 
-asciichat_error_t webrtc_add_remote_candidate(webrtc_peer_connection_t *pc,
-                                              const char *candidate,
-                                              const char *mid) {
+asciichat_error_t webrtc_add_remote_candidate(webrtc_peer_connection_t *pc, const char *candidate, const char *mid) {
   if (!pc || !candidate) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
   }
 
-  log_debug("  [4] Before libdatachannel - candidate: '%s' (len=%zu)",
-            candidate, strlen(candidate));
-  log_debug("  [4] Before libdatachannel - mid: '%s' (len=%zu)",
-            mid ? mid : "(null)", mid ? strlen(mid) : 0);
+  log_debug("  [4] Before libdatachannel - candidate: '%s' (len=%zu)", candidate, strlen(candidate));
+  log_debug("  [4] Before libdatachannel - mid: '%s' (len=%zu)", mid ? mid : "(null)", mid ? strlen(mid) : 0);
 
   int result = rtcAddRemoteCandidate(pc->rtc_id, candidate, mid);
   if (result != RTC_ERR_SUCCESS) {
-    return SET_ERRNO(ERROR_NETWORK,
-                     "Failed to add remote ICE candidate (rtc error %d)",
-                     result);
+    return SET_ERRNO(ERROR_NETWORK, "Failed to add remote ICE candidate (rtc error %d)", result);
   }
 
   log_debug("Added remote ICE candidate (pc_id=%d)", pc->rtc_id);
@@ -903,9 +821,7 @@ asciichat_error_t webrtc_add_remote_candidate(webrtc_peer_connection_t *pc,
 // DataChannel Management
 // ============================================================================
 
-asciichat_error_t webrtc_create_datachannel(webrtc_peer_connection_t *pc,
-                                            const char *label,
-                                            webrtc_data_channel_t **dc_out) {
+asciichat_error_t webrtc_create_datachannel(webrtc_peer_connection_t *pc, const char *label, webrtc_data_channel_t **dc_out) {
   if (!pc || !label || !dc_out) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
   }
@@ -915,13 +831,11 @@ asciichat_error_t webrtc_create_datachannel(webrtc_peer_connection_t *pc,
   webrtc_release_port(pc);
   int dc_id = rtcCreateDataChannel(pc->rtc_id, label);
   if (dc_id < 0) {
-    return SET_ERRNO(ERROR_NETWORK,
-                     "Failed to create data channel (rtc error %d)", dc_id);
+    return SET_ERRNO(ERROR_NETWORK, "Failed to create data channel (rtc error %d)", dc_id);
   }
 
   // Allocate wrapper
-  webrtc_data_channel_t *dc =
-      SAFE_CALLOC(1, sizeof(webrtc_data_channel_t), webrtc_data_channel_t *);
+  webrtc_data_channel_t *dc = SAFE_CALLOC(1, sizeof(webrtc_data_channel_t), webrtc_data_channel_t *);
   if (!dc) {
     rtcDeleteDataChannel(dc_id);
     return SET_ERRNO(ERROR_MEMORY, "Failed to allocate data channel wrapper");
@@ -946,49 +860,37 @@ asciichat_error_t webrtc_create_datachannel(webrtc_peer_connection_t *pc,
   // Register data channel with debug naming system
   NAMED_REGISTER_DATACHANNEL(dc, label, NULL);
 
-  log_debug("Created DataChannel '%s' (dc_id=%d, pc_id=%d)", label, dc_id,
-            pc->rtc_id);
+  log_debug("Created DataChannel '%s' (dc_id=%d, pc_id=%d)", label, dc_id, pc->rtc_id);
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t
-webrtc_datachannel_get_buffered_amount(webrtc_data_channel_t *dc,
-                                       size_t *amount) {
+asciichat_error_t webrtc_datachannel_get_buffered_amount(webrtc_data_channel_t *dc, size_t *amount) {
   if (!dc || dc->rtc_id < 0 || !amount)
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "DataChannel and amount are required");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "DataChannel and amount are required");
   int result = rtcGetBufferedAmount(dc->rtc_id);
   if (result < 0)
-    return SET_ERRNO(ERROR_NETWORK,
-                     "Failed to query DataChannel buffered amount");
+    return SET_ERRNO(ERROR_NETWORK, "Failed to query DataChannel buffered amount");
   *amount = (size_t)result;
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t
-webrtc_datachannel_get_max_message_size(webrtc_data_channel_t *dc,
-                                        size_t *size) {
+asciichat_error_t webrtc_datachannel_get_max_message_size(webrtc_data_channel_t *dc, size_t *size) {
   if (!dc || dc->rtc_id < 0 || !size)
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "DataChannel and max message size are required");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "DataChannel and max message size are required");
   int result = rtcMaxMessageSize(dc->rtc_id);
   if (result <= 0)
-    return SET_ERRNO(ERROR_NETWORK,
-                     "Failed to query DataChannel max message size");
+    return SET_ERRNO(ERROR_NETWORK, "Failed to query DataChannel max message size");
   *size = (size_t)result;
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t webrtc_datachannel_send(webrtc_data_channel_t *dc,
-                                          const uint8_t *data, size_t size) {
+asciichat_error_t webrtc_datachannel_send(webrtc_data_channel_t *dc, const uint8_t *data, size_t size) {
   if (!dc || dc->rtc_id < 0 || !data) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
   }
 
   if (!atomic_load_bool(&dc->is_open)) {
-    log_error(
-        "★ WEBRTC_DATACHANNEL_SEND: Channel not open! size=%zu, dc->rtc_id=%d",
-        size, dc ? dc->rtc_id : -1);
+    log_error("★ WEBRTC_DATACHANNEL_SEND: Channel not open! size=%zu, dc->rtc_id=%d", size, dc ? dc->rtc_id : -1);
     return SET_ERRNO(ERROR_NETWORK, "DataChannel not open");
   }
 
@@ -998,9 +900,7 @@ asciichat_error_t webrtc_datachannel_send(webrtc_data_channel_t *dc,
     log_dev("★ RTCSENDMESSAGE_BEFORE: dc_id=%d, size=%zu, first_20_bytes: "
             "%02x%02x%02x%02x %02x%02x%02x%02x "
             "%02x%02x%02x%02x %02x%02x%02x%02x %02x%02x%02x%02x",
-            dc->rtc_id, size, pkt[0], pkt[1], pkt[2], pkt[3], pkt[4], pkt[5],
-            pkt[6], pkt[7], pkt[8], pkt[9], pkt[10], pkt[11], pkt[12], pkt[13],
-            pkt[14], pkt[15], pkt[16], pkt[17], pkt[18], pkt[19]);
+            dc->rtc_id, size, pkt[0], pkt[1], pkt[2], pkt[3], pkt[4], pkt[5], pkt[6], pkt[7], pkt[8], pkt[9], pkt[10], pkt[11], pkt[12], pkt[13], pkt[14], pkt[15], pkt[16], pkt[17], pkt[18], pkt[19]);
   } else {
     log_dev("★ RTCSENDMESSAGE_BEFORE: dc_id=%d, size=%zu (too small to log "
             "content)",
@@ -1015,8 +915,7 @@ asciichat_error_t webrtc_datachannel_send(webrtc_data_channel_t *dc,
 
   if (result < 0) {
     log_error("★ WEBRTC_DATACHANNEL_SEND: FAILED with error code %d", result);
-    return SET_ERRNO(ERROR_NETWORK, "Failed to send data (rtc error %d)",
-                     result);
+    return SET_ERRNO(ERROR_NETWORK, "Failed to send data (rtc error %d)", result);
   }
 
   log_dev("★ WEBRTC_DATACHANNEL_SEND: SUCCESS - sent %zu bytes", size);
@@ -1031,8 +930,7 @@ bool webrtc_datachannel_is_open(webrtc_data_channel_t *dc) {
   return dc->rtc_id >= 0 && atomic_load_bool(&dc->is_open);
 }
 
-void webrtc_datachannel_set_open_state(webrtc_data_channel_t *dc,
-                                       bool is_open) {
+void webrtc_datachannel_set_open_state(webrtc_data_channel_t *dc, bool is_open) {
   if (!dc) {
     SET_ERRNO(ERROR_INVALID_PARAM, "DataChannel is NULL");
     return;
@@ -1078,9 +976,7 @@ void webrtc_close_datachannel(webrtc_data_channel_t *dc) {
 // DataChannel Callbacks
 // =============================================================================
 
-asciichat_error_t webrtc_datachannel_set_callbacks(
-    webrtc_data_channel_t *dc,
-    const webrtc_datachannel_callbacks_t *callbacks) {
+asciichat_error_t webrtc_datachannel_set_callbacks(webrtc_data_channel_t *dc, const webrtc_datachannel_callbacks_t *callbacks) {
   if (!dc) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "DataChannel is NULL");
   }

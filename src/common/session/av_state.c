@@ -3,8 +3,7 @@
 #include <ascii-chat/debug/named.h>
 
 session_av_state_t *session_av_state_create(void) {
-  session_av_state_t *state =
-      SAFE_CALLOC(1, sizeof(session_av_state_t), session_av_state_t *);
+  session_av_state_t *state = SAFE_CALLOC(1, sizeof(session_av_state_t), session_av_state_t *);
   if (state)
     NAMED_REGISTER_ATOMIC(&state->phase, "session_av.phase", NULL);
   return state;
@@ -23,21 +22,17 @@ uint32_t session_av_state_generation(const session_av_state_t *state) {
 uint32_t session_av_state_begin(session_av_state_t *state) {
   if (!state || atomic_load_int(&state->phase) != SESSION_AV_STATE_IDLE)
     return 0;
-  state->generation =
-      state->generation == UINT32_MAX ? 1 : state->generation + 1;
+  state->generation = state->generation == UINT32_MAX ? 1 : state->generation + 1;
   atomic_store_int(&state->phase, SESSION_AV_STATE_STARTING);
   return state->generation;
 }
 
-bool session_av_state_is_current(session_av_state_t *state,
-                                 uint32_t generation) {
-  return state && generation && state->generation == generation &&
-         session_av_state_should_run(state);
+bool session_av_state_is_current(session_av_state_t *state, uint32_t generation) {
+  return state && generation && state->generation == generation && session_av_state_should_run(state);
 }
 
 bool session_av_state_complete(session_av_state_t *state, uint32_t generation) {
-  if (!session_av_state_is_current(state, generation) ||
-      atomic_load_int(&state->phase) != SESSION_AV_STATE_STARTING)
+  if (!session_av_state_is_current(state, generation) || atomic_load_int(&state->phase) != SESSION_AV_STATE_STARTING)
     return false;
   atomic_store_int(&state->phase, SESSION_AV_STATE_ACTIVE);
   return true;

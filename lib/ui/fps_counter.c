@@ -41,8 +41,8 @@ struct fps_counter_s {
   uint64_t report_writes;
   uint64_t report_frames;
   uint64_t frame_times[FPS_WINDOW_SIZE]; ///< Circular buffer of timestamps (ns)
-  int head;  ///< Current write position (0 to FPS_WINDOW_SIZE-1)
-  int count; ///< Number of valid entries in buffer (0 to FPS_WINDOW_SIZE)
+  int head;                              ///< Current write position (0 to FPS_WINDOW_SIZE-1)
+  int count;                             ///< Number of valid entries in buffer (0 to FPS_WINDOW_SIZE)
 };
 
 /* ============================================================================
@@ -51,8 +51,7 @@ struct fps_counter_s {
  */
 
 fps_counter_t *fps_counter_create(void) {
-  fps_counter_t *counter =
-      SAFE_CALLOC(1, sizeof(fps_counter_t), fps_counter_t *);
+  fps_counter_t *counter = SAFE_CALLOC(1, sizeof(fps_counter_t), fps_counter_t *);
   if (!counter) {
     return NULL;
   }
@@ -98,9 +97,7 @@ void fps_counter_tick_at(fps_counter_t *counter, uint64_t now) {
   }
 
   if (counter->count) {
-    uint64_t previous =
-        counter->frame_times[(counter->head + FPS_WINDOW_SIZE - 1) %
-                             FPS_WINDOW_SIZE];
+    uint64_t previous = counter->frame_times[(counter->head + FPS_WINDOW_SIZE - 1) % FPS_WINDOW_SIZE];
     if (now <= previous || now - previous >= 2000000000ULL)
       fps_counter_reset(counter);
   }
@@ -127,8 +124,7 @@ float fps_counter_get_at(fps_counter_t *counter, uint64_t now) {
   }
 
   // Find indices of oldest and newest timestamps in the buffer
-  int oldest_idx =
-      (counter->head - counter->count + FPS_WINDOW_SIZE) % FPS_WINDOW_SIZE;
+  int oldest_idx = (counter->head - counter->count + FPS_WINDOW_SIZE) % FPS_WINDOW_SIZE;
   int newest_idx = (counter->head - 1 + FPS_WINDOW_SIZE) % FPS_WINDOW_SIZE;
 
   // Get the elapsed time between oldest and newest frames
@@ -180,8 +176,7 @@ void fps_counter_frame_begin(fps_counter_t *counter, bool measure) {
 bool fps_counter_frame_begin_id(fps_counter_t *counter, uint64_t frame_id) {
   if (!counter)
     return false;
-  fps_counter_frame_begin(counter,
-                          frame_id && frame_id != counter->completed_frame_id);
+  fps_counter_frame_begin(counter, frame_id && frame_id != counter->completed_frame_id);
   counter->current_frame_id = frame_id;
   return counter->measuring;
 }
@@ -212,17 +207,14 @@ void fps_counter_frame_end(fps_counter_t *counter, uint64_t now) {
   counter->measuring = false;
 }
 
-void fps_counter_render(fps_counter_t *counter, int fd, int columns,
-                        bool redrawn) {
+void fps_counter_render(fps_counter_t *counter, int fd, int columns, bool redrawn) {
   char output[128];
-  size_t length =
-      fps_counter_format(counter, output, sizeof(output), columns, redrawn);
+  size_t length = fps_counter_format(counter, output, sizeof(output), columns, redrawn);
   if (length)
     (void)ui_output_write(fd, output, length);
 }
 
-size_t fps_counter_format(fps_counter_t *counter, char *buffer, size_t capacity,
-                          int columns, bool redrawn) {
+size_t fps_counter_format(fps_counter_t *counter, char *buffer, size_t capacity, int columns, bool redrawn) {
   if (!counter)
     return 0;
   size_t output_length = 0;
@@ -238,10 +230,8 @@ size_t fps_counter_format(fps_counter_t *counter, char *buffer, size_t capacity,
   // the label from shifting or leaving stale cells as values change digits.
   // `FPS:ddd/ddd` is eleven columns wide, so start ten columns before the
   // terminal's rightmost column.
-  if (counter->visible && columns >= 11 &&
-      (redrawn || value != counter->last_fps) && buffer && capacity > 0) {
-    const char *style =
-        counter->dark_background ? "\033[97;40m" : "\033[30;47m";
+  if (counter->visible && columns >= 11 && (redrawn || value != counter->last_fps) && buffer && capacity > 0) {
+    const char *style = counter->dark_background ? "\033[97;40m" : "\033[30;47m";
     int length = snprintf(buffer, capacity,
                           "\033"
                           "7\033[1;%dH%sFPS:%3d/%3u\033[0m\033"
@@ -254,9 +244,7 @@ size_t fps_counter_format(fps_counter_t *counter, char *buffer, size_t capacity,
   }
   if (now - counter->report_start >= 3 * NS_PER_SEC_INT) {
     if (counter->report_frames)
-      log_debug("FPS_OUTPUT: frames=%llu elapsed_ms=%.3f write_ms=%.3f",
-                (unsigned long long)counter->report_frames,
-                (double)(now - counter->report_start) / NS_PER_MS_INT,
+      log_debug("FPS_OUTPUT: frames=%llu elapsed_ms=%.3f write_ms=%.3f", (unsigned long long)counter->report_frames, (double)(now - counter->report_start) / NS_PER_MS_INT,
                 (double)counter->report_writes / NS_PER_MS_INT);
     counter->report_start = now;
     counter->report_writes = counter->report_frames = 0;

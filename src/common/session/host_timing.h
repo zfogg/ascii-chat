@@ -12,7 +12,6 @@ static inline bool session_host_audio_due(uint64_t *deadline, uint64_t now) {
   }
   if (now < *deadline)
     return false;
-  *deadline = now - *deadline > 100 * NS_PER_MS_INT ? now + interval
-                                                    : *deadline + interval;
+  *deadline = now - *deadline > 100 * NS_PER_MS_INT ? now + interval : *deadline + interval;
   return true;
 }

@@ -30,8 +30,7 @@ gpg_homedir_t *gpg_homedir_create(void) {
   }
 
   /* Create temporary directory using platform abstraction */
-  if (platform_mkdtemp(homedir->path, sizeof(homedir->path),
-                       "ascii-chat-gpg") != 0) {
+  if (platform_mkdtemp(homedir->path, sizeof(homedir->path), "ascii-chat-gpg") != 0) {
     log_error("Failed to create temporary GPG homedir");
     return NULL;
   }

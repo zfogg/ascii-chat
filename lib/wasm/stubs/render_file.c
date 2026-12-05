@@ -1,20 +1,15 @@
 #include <ascii-chat/media/render/renderer.h>
 
-asciichat_error_t render_file_create(const char *, int, int, int, int,
-                                     render_file_ctx_t **out) {
+asciichat_error_t render_file_create(const char *, int, int, int, int, render_file_ctx_t **out) {
   if (!out) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "File renderer creation requires an output context");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "File renderer creation requires an output context");
   }
   *out = NULL;
-  return SET_ERRNO(ERROR_NOT_SUPPORTED,
-                   "Native file rendering unavailable in the browser");
+  return SET_ERRNO(ERROR_NOT_SUPPORTED, "Native file rendering unavailable in the browser");
 }
 
-asciichat_error_t render_file_write_frame(render_file_ctx_t *, const char *,
-                                          uint64_t) {
-  return SET_ERRNO(ERROR_NOT_SUPPORTED,
-                   "Native file rendering unavailable in the browser");
+asciichat_error_t render_file_write_frame(render_file_ctx_t *, const char *, uint64_t) {
+  return SET_ERRNO(ERROR_NOT_SUPPORTED, "Native file rendering unavailable in the browser");
 }
 
 asciichat_error_t render_file_destroy(render_file_ctx_t *) {

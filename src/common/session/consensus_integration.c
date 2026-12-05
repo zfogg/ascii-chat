@@ -36,10 +36,7 @@
  * In server mode, packets would go directly to clients.
  * In client/acds modes, packets would use appropriate transports.
  */
-static asciichat_error_t
-consensus_send_via_discovery(void *context,
-                             const uint8_t next_participant_id[SESSION_ID_SIZE],
-                             const uint8_t *packet, size_t packet_size) {
+static asciichat_error_t consensus_send_via_discovery(void *context, const uint8_t next_participant_id[SESSION_ID_SIZE], const uint8_t *packet, size_t packet_size) {
   // context would be a discovery_session_t in real usage
   // This is a placeholder showing the pattern
 
@@ -52,8 +49,7 @@ consensus_send_via_discovery(void *context,
   // 2. Send to ACDS with next_participant_id as recipient
   // 3. ACDS will relay to that participant
 
-  log_debug("Consensus would send %zu bytes to participant %.*s via ACDS",
-            packet_size, 16, next_participant_id);
+  log_debug("Consensus would send %zu bytes to participant %.*s via ACDS", packet_size, 16, next_participant_id);
 
   return ASCIICHAT_OK;
 }
@@ -64,14 +60,9 @@ consensus_send_via_discovery(void *context,
  * Called when leader elects a new host.
  * Mode updates its state to connect to/become the elected host.
  */
-static asciichat_error_t consensus_on_election_result(
-    void *context, const uint8_t host_id[SESSION_ID_SIZE],
-    const char
-        host_address[SESSION_CONSENSUS_INTEGRATION_HOST_ADDRESS_BUFFER_SIZE],
-    uint16_t host_port, const uint8_t backup_id[SESSION_ID_SIZE],
-    const char backup_address
-        [SESSION_CONSENSUS_INTEGRATION_BACKUP_ADDRESS_BUFFER_SIZE],
-    uint16_t backup_port) {
+static asciichat_error_t consensus_on_election_result(void *context, const uint8_t host_id[SESSION_ID_SIZE], const char host_address[SESSION_CONSENSUS_INTEGRATION_HOST_ADDRESS_BUFFER_SIZE],
+                                                      uint16_t host_port, const uint8_t backup_id[SESSION_ID_SIZE], const char backup_address[SESSION_CONSENSUS_INTEGRATION_BACKUP_ADDRESS_BUFFER_SIZE],
+                                                      uint16_t backup_port) {
   (void)backup_address; // unused in placeholder
   (void)backup_port;    // unused in placeholder
 
@@ -85,8 +76,7 @@ static asciichat_error_t consensus_on_election_result(
   // 2. If elected as host: Start hosting
   // 3. If not elected: Connect to host or schedule reconnection
 
-  log_info("Consensus election result: host=%.*s backup=%.*s (addr=%s:%u)", 16,
-           host_id, 16, backup_id, host_address, host_port);
+  log_info("Consensus election result: host=%.*s backup=%.*s (addr=%s:%u)", 16, host_id, 16, backup_id, host_address, host_port);
 
   return ASCIICHAT_OK;
 }
@@ -98,9 +88,7 @@ static asciichat_error_t consensus_on_election_result(
  * These metrics are used by the ring consensus algorithm to select the best
  * host.
  */
-static asciichat_error_t
-consensus_get_metrics(void *context, const uint8_t my_id[SESSION_ID_SIZE],
-                      participant_metrics_t *out_metrics) {
+static asciichat_error_t consensus_get_metrics(void *context, const uint8_t my_id[SESSION_ID_SIZE], participant_metrics_t *out_metrics) {
   // context would be a discovery_session_t in real usage
   if (!context || !my_id || !out_metrics) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
@@ -127,12 +115,9 @@ consensus_get_metrics(void *context, const uint8_t my_id[SESSION_ID_SIZE],
  * @param out_callbacks Output: Configured callbacks
  * @return ASCIICHAT_OK on success
  */
-asciichat_error_t consensus_get_discovery_callbacks(
-    void *context, session_consensus_callbacks_t *out_callbacks) {
+asciichat_error_t consensus_get_discovery_callbacks(void *context, session_consensus_callbacks_t *out_callbacks) {
   if (!context || !out_callbacks) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid parameters: context=%p, out_callbacks=%p",
-                     context, out_callbacks);
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: context=%p, out_callbacks=%p", context, out_callbacks);
   }
 
   // Configure callbacks for discovery mode
@@ -160,12 +145,9 @@ asciichat_error_t consensus_get_discovery_callbacks(
  * @param out_consensus Output: Created consensus handle
  * @return ASCIICHAT_OK on success
  */
-asciichat_error_t consensus_create_for_discovery(
-    const uint8_t session_id[SESSION_ID_SIZE],
-    const uint8_t my_id[SESSION_ID_SIZE],
-    const uint8_t participant_ids[MAX_SESSION_PARTICIPANTS][SESSION_ID_SIZE],
-    int num_participants, void *discovery_context,
-    session_consensus_t **out_consensus) {
+asciichat_error_t consensus_create_for_discovery(const uint8_t session_id[SESSION_ID_SIZE], const uint8_t my_id[SESSION_ID_SIZE],
+                                                 const uint8_t participant_ids[MAX_SESSION_PARTICIPANTS][SESSION_ID_SIZE], int num_participants, void *discovery_context,
+                                                 session_consensus_t **out_consensus) {
   (void)session_id; // Informational only, not needed by consensus itself
 
   if (!my_id || !participant_ids || !discovery_context || !out_consensus) {
@@ -173,8 +155,7 @@ asciichat_error_t consensus_create_for_discovery(
   }
 
   if (num_participants < 1 || num_participants > MAX_SESSION_PARTICIPANTS) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid participant count: %d",
-                     num_participants);
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid participant count: %d", num_participants);
   }
 
   // Determine if we're the ring leader (for now, assume not - ACDS would manage
@@ -183,15 +164,13 @@ asciichat_error_t consensus_create_for_discovery(
 
   // Get callbacks configured for our mode
   session_consensus_callbacks_t callbacks = {0};
-  asciichat_error_t err =
-      consensus_get_discovery_callbacks(discovery_context, &callbacks);
+  asciichat_error_t err = consensus_get_discovery_callbacks(discovery_context, &callbacks);
   if (err != ASCIICHAT_OK) {
     return err;
   }
 
   // Create consensus with the callbacks
-  return session_consensus_create(my_id, is_leader, participant_ids,
-                                  num_participants, &callbacks, out_consensus);
+  return session_consensus_create(my_id, is_leader, participant_ids, num_participants, &callbacks, out_consensus);
 }
 
 /**
@@ -203,8 +182,7 @@ asciichat_error_t consensus_create_for_discovery(
  * @param current_timeout_ms Current event loop timeout in milliseconds
  * @return Suggested next timeout in milliseconds
  */
-uint32_t consensus_suggest_timeout_ms(session_consensus_t *consensus,
-                                      uint32_t current_timeout_ms) {
+uint32_t consensus_suggest_timeout_ms(session_consensus_t *consensus, uint32_t current_timeout_ms) {
   if (!consensus) {
     return current_timeout_ms;
   }

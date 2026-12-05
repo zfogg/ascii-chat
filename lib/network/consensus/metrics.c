@@ -31,22 +31,16 @@ typedef struct consensus_metrics_collection {
   int capacity;                   ///< Allocated capacity
 } consensus_metrics_collection_t;
 
-asciichat_error_t
-consensus_metrics_measure(const uint8_t my_id[SESSION_ID_SIZE],
-                          participant_metrics_t *out_metrics) {
+asciichat_error_t consensus_metrics_measure(const uint8_t my_id[SESSION_ID_SIZE], participant_metrics_t *out_metrics) {
   if (!my_id || !out_metrics)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid measurement parameters");
   memset(out_metrics, 0, sizeof(*out_metrics));
   memcpy(out_metrics->participant_id, my_id, SESSION_ID_SIZE);
   out_metrics->nat_tier = 4;
-  return SET_ERRNO(
-      ERROR_INVALID_STATE,
-      "Network measurements require a session measurement provider");
+  return SET_ERRNO(ERROR_INVALID_STATE, "Network measurements require a session measurement provider");
 }
 
-asciichat_error_t
-consensus_metrics_to_wire(const participant_metrics_t *metrics,
-                          participant_metrics_t *out_wire) {
+asciichat_error_t consensus_metrics_to_wire(const participant_metrics_t *metrics, participant_metrics_t *out_wire) {
   if (!metrics || !out_wire) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
   }
@@ -59,15 +53,12 @@ consensus_metrics_to_wire(const participant_metrics_t *metrics,
   out_wire->rtt_ns = endian_pack_u32(metrics->rtt_ns);
   out_wire->public_port = endian_pack_u16(metrics->public_port);
   out_wire->measurement_time_ns = endian_pack_u64(metrics->measurement_time_ns);
-  out_wire->measurement_window_ns =
-      endian_pack_u64(metrics->measurement_window_ns);
+  out_wire->measurement_window_ns = endian_pack_u64(metrics->measurement_window_ns);
 
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t
-consensus_metrics_from_wire(const participant_metrics_t *wire_metrics,
-                            participant_metrics_t *out_metrics) {
+asciichat_error_t consensus_metrics_from_wire(const participant_metrics_t *wire_metrics, participant_metrics_t *out_metrics) {
   if (!wire_metrics || !out_metrics) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
   }
@@ -79,49 +70,38 @@ consensus_metrics_from_wire(const participant_metrics_t *wire_metrics,
   out_metrics->upload_kbps = endian_unpack_u32(wire_metrics->upload_kbps);
   out_metrics->rtt_ns = endian_unpack_u32(wire_metrics->rtt_ns);
   out_metrics->public_port = endian_unpack_u16(wire_metrics->public_port);
-  out_metrics->measurement_time_ns =
-      endian_unpack_u64(wire_metrics->measurement_time_ns);
-  out_metrics->measurement_window_ns =
-      endian_unpack_u64(wire_metrics->measurement_window_ns);
+  out_metrics->measurement_time_ns = endian_unpack_u64(wire_metrics->measurement_time_ns);
+  out_metrics->measurement_window_ns = endian_unpack_u64(wire_metrics->measurement_window_ns);
 
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t consensus_metrics_collection_create(
-    consensus_metrics_collection_t **out_collection) {
+asciichat_error_t consensus_metrics_collection_create(consensus_metrics_collection_t **out_collection) {
   if (!out_collection) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid output parameter");
   }
 
-  consensus_metrics_collection_t *collection =
-      SAFE_MALLOC(sizeof(*collection), consensus_metrics_collection_t *);
+  consensus_metrics_collection_t *collection = SAFE_MALLOC(sizeof(*collection), consensus_metrics_collection_t *);
   memset(collection, 0, sizeof(*collection));
 
-  collection->capacity =
-      CONSENSUS_METRICS_INITIAL_CAPACITY; // Start with capacity for 10
-                                          // participants
-  collection->metrics =
-      SAFE_MALLOC(collection->capacity * sizeof(participant_metrics_t),
-                  participant_metrics_t *);
+  collection->capacity = CONSENSUS_METRICS_INITIAL_CAPACITY; // Start with capacity for 10
+                                                             // participants
+  collection->metrics = SAFE_MALLOC(collection->capacity * sizeof(participant_metrics_t), participant_metrics_t *);
   collection->count = 0;
 
   *out_collection = collection;
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t
-consensus_metrics_collection_add(consensus_metrics_collection_t *collection,
-                                 const participant_metrics_t *metrics) {
+asciichat_error_t consensus_metrics_collection_add(consensus_metrics_collection_t *collection, const participant_metrics_t *metrics) {
   if (!collection || !metrics) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid parameters to collection_add");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters to collection_add");
   }
 
   // Resize if needed
   if (collection->count >= collection->capacity) {
     int new_capacity = collection->capacity * 2;
-    participant_metrics_t *new_metrics = SAFE_MALLOC(
-        new_capacity * sizeof(participant_metrics_t), participant_metrics_t *);
+    participant_metrics_t *new_metrics = SAFE_MALLOC(new_capacity * sizeof(participant_metrics_t), participant_metrics_t *);
 
     if (!new_metrics) {
       return SET_ERRNO(ERROR_MEMORY, "Failed to allocate metrics array");
@@ -129,8 +109,7 @@ consensus_metrics_collection_add(consensus_metrics_collection_t *collection,
 
     // Copy existing metrics
     if (collection->count > 0 && collection->metrics) {
-      memcpy(new_metrics, collection->metrics,
-             collection->count * sizeof(participant_metrics_t));
+      memcpy(new_metrics, collection->metrics, collection->count * sizeof(participant_metrics_t));
       SAFE_FREE(collection->metrics);
     }
 
@@ -149,12 +128,9 @@ consensus_metrics_collection_add(consensus_metrics_collection_t *collection,
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t consensus_metrics_collection_get(
-    const consensus_metrics_collection_t *collection,
-    const participant_metrics_t **out_metrics, int *out_count) {
+asciichat_error_t consensus_metrics_collection_get(const consensus_metrics_collection_t *collection, const participant_metrics_t **out_metrics, int *out_count) {
   if (!collection || !out_metrics || !out_count) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid parameters to collection_get");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters to collection_get");
   }
 
   *out_metrics = collection->metrics;
@@ -163,8 +139,7 @@ asciichat_error_t consensus_metrics_collection_get(
   return ASCIICHAT_OK;
 }
 
-void consensus_metrics_collection_destroy(
-    consensus_metrics_collection_t *collection) {
+void consensus_metrics_collection_destroy(consensus_metrics_collection_t *collection) {
   if (!collection) {
     return;
   }

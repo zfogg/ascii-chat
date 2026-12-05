@@ -39,19 +39,14 @@ static int h265_thread_count(void) {
 static bool is_hardware_encoder(const AVCodec *codec) {
   if (!codec || !codec->name)
     return false;
-  return strstr(codec->name, "_d3d12va") != NULL ||
-         strstr(codec->name, "_nvenc") != NULL ||
-         strstr(codec->name, "_qsv") != NULL ||
-         strstr(codec->name, "_amf") != NULL ||
+  return strstr(codec->name, "_d3d12va") != NULL || strstr(codec->name, "_nvenc") != NULL || strstr(codec->name, "_qsv") != NULL || strstr(codec->name, "_amf") != NULL ||
          strstr(codec->name, "_mf") != NULL;
 }
 
 static const AVCodec *video_encoder_find_codec(video_codec_t codec_type) {
-  const AVCodec *codec = avcodec_find_encoder_by_name(
-      codec_type == VIDEO_CODEC_H264 ? "libx264" : "libx265");
+  const AVCodec *codec = avcodec_find_encoder_by_name(codec_type == VIDEO_CODEC_H264 ? "libx264" : "libx265");
   if (!codec)
-    codec = avcodec_find_encoder(
-        codec_type == VIDEO_CODEC_H264 ? AV_CODEC_ID_H264 : AV_CODEC_ID_HEVC);
+    codec = avcodec_find_encoder(codec_type == VIDEO_CODEC_H264 ? AV_CODEC_ID_H264 : AV_CODEC_ID_HEVC);
   return is_hardware_encoder(codec) ? NULL : codec;
 }
 
@@ -88,18 +83,14 @@ typedef struct h265_encoder {
   uint32_t avg_bitrate;
 } h265_encoder_t;
 
-h265_encoder_t *h265_encoder_create(uint16_t initial_width,
-                                    uint16_t initial_height) {
+h265_encoder_t *h265_encoder_create(uint16_t initial_width, uint16_t initial_height) {
   ASCII_OTEL_SCOPE(H265_ENCODER_CREATE);
   return video_encoder_create(VIDEO_CODEC_H265, initial_width, initial_height);
 }
 
-h265_encoder_t *video_encoder_create(video_codec_t codec_type,
-                                     uint16_t initial_width,
-                                     uint16_t initial_height) {
+h265_encoder_t *video_encoder_create(video_codec_t codec_type, uint16_t initial_width, uint16_t initial_height) {
   ASCII_OTEL_SCOPE(VIDEO_ENCODER_CREATE);
-  ASCII_OTEL_ATTR_STRING("video.codec",
-                         codec_type == VIDEO_CODEC_H264 ? "h264" : "h265");
+  ASCII_OTEL_ATTR_STRING("video.codec", codec_type == VIDEO_CODEC_H264 ? "h264" : "h265");
   ASCII_OTEL_ATTR_INT("video.frame.width", initial_width);
   ASCII_OTEL_ATTR_INT("video.frame.height", initial_height);
   if (codec_type != VIDEO_CODEC_H265 && codec_type != VIDEO_CODEC_H264) {
@@ -111,8 +102,7 @@ h265_encoder_t *video_encoder_create(video_codec_t codec_type,
     return NULL;
   }
 
-  h265_encoder_t *enc =
-      SAFE_CALLOC(1, sizeof(h265_encoder_t), h265_encoder_t *);
+  h265_encoder_t *enc = SAFE_CALLOC(1, sizeof(h265_encoder_t), h265_encoder_t *);
   if (!enc) {
     SET_ERRNO(ERROR_MEMORY, "Failed to allocate encoder structure");
     return NULL;
@@ -122,8 +112,7 @@ h265_encoder_t *video_encoder_create(video_codec_t codec_type,
 
   const AVCodec *codec = video_encoder_find_codec(codec_type);
   if (!codec) {
-    SET_ERRNO(ERROR_MEDIA_INIT, "%s encoder not found",
-              codec_type == VIDEO_CODEC_H264 ? "H.264" : "HEVC");
+    SET_ERRNO(ERROR_MEDIA_INIT, "%s encoder not found", codec_type == VIDEO_CODEC_H264 ? "H.264" : "HEVC");
     return NULL;
   }
   enc->codec = codec;
@@ -178,8 +167,7 @@ h265_encoder_t *video_encoder_create(video_codec_t codec_type,
     return NULL;
   }
 
-  log_info("FFmpeg video encoder created: %ux%u (codec: %s)", initial_width,
-           initial_height, codec->name);
+  log_info("FFmpeg video encoder created: %ux%u (codec: %s)", initial_width, initial_height, codec->name);
 
   // Register encoder for debugging
   NAMED_REGISTER_H265_ENCODER(enc, "h265_encoder", NULL);
@@ -207,9 +195,7 @@ void h265_encoder_destroy(h265_encoder_t *encoder) {
   SAFE_FREE(encoder);
 }
 
-static asciichat_error_t h265_encoder_open_codec(h265_encoder_t *encoder,
-                                                 uint16_t width,
-                                                 uint16_t height) {
+static asciichat_error_t h265_encoder_open_codec(h265_encoder_t *encoder, uint16_t width, uint16_t height) {
   // Free existing context if re-opening at a different resolution
   if (encoder->codec_ctx) {
     LOG_IO("video encoder", { avcodec_free_context(&encoder->codec_ctx); });
@@ -218,8 +204,7 @@ static asciichat_error_t h265_encoder_open_codec(h265_encoder_t *encoder,
   const AVCodec *codec = encoder->codec;
   encoder->codec_ctx = avcodec_alloc_context3(codec);
   if (!encoder->codec_ctx) {
-    return SET_ERRNO(ERROR_MEMORY, "Failed to allocate codec context for %ux%u",
-                     width, height);
+    return SET_ERRNO(ERROR_MEMORY, "Failed to allocate codec context for %ux%u", width, height);
   }
 
   encoder->codec_ctx->width = width;
@@ -232,15 +217,13 @@ static asciichat_error_t h265_encoder_open_codec(h265_encoder_t *encoder,
   encoder->codec_ctx->gop_size = 30;
   // Recovery frames must be independently decodable after discarded output.
   if (encoder->codec->id == AV_CODEC_ID_H264) {
-    av_opt_set(encoder->codec_ctx->priv_data, "x264-params", "repeat-headers=1",
-               0);
+    av_opt_set(encoder->codec_ctx->priv_data, "x264-params", "repeat-headers=1", 0);
     av_opt_set(encoder->codec_ctx->priv_data, "forced-idr", "1", 0);
   } else {
     // FFmpeg can override zerolatency's frame-thread count with thread_count.
     // Keep parallelism within a frame so each submitted frame is available
     // immediately.
-    av_opt_set(encoder->codec_ctx->priv_data, "x265-params",
-               "repeat-headers=1:open-gop=0:frame-threads=1", 0);
+    av_opt_set(encoder->codec_ctx->priv_data, "x265-params", "repeat-headers=1:open-gop=0:frame-threads=1", 0);
     av_opt_set(encoder->codec_ctx->priv_data, "forced-idr", "1", 0);
   }
 
@@ -251,16 +234,12 @@ static asciichat_error_t h265_encoder_open_codec(h265_encoder_t *encoder,
     log_warn("Failed to set tune to zerolatency");
   }
 
-  log_dev("[H265_OPEN] avcodec_open2 for %ux%u (threads=%d)", width, height,
-          encoder->codec_ctx->thread_count);
+  log_dev("[H265_OPEN] avcodec_open2 for %ux%u (threads=%d)", width, height, encoder->codec_ctx->thread_count);
   int codec_open_result = 0;
-  LOG_IO("video encoder", {
-    codec_open_result = avcodec_open2(encoder->codec_ctx, codec, NULL);
-  });
+  LOG_IO("video encoder", { codec_open_result = avcodec_open2(encoder->codec_ctx, codec, NULL); });
 
   if (codec_open_result < 0) {
-    return SET_ERRNO(ERROR_MEDIA_INIT, "Failed to open %s encoder for %ux%u",
-                     codec->name, width, height);
+    return SET_ERRNO(ERROR_MEDIA_INIT, "Failed to open %s encoder for %ux%u", codec->name, width, height);
   }
 
   // Resize YUV buffer if needed
@@ -268,8 +247,7 @@ static asciichat_error_t h265_encoder_open_codec(h265_encoder_t *encoder,
   if (new_yuv_size > encoder->yuv_buf_size) {
     uint8_t *new_buf = SAFE_MALLOC(new_yuv_size, uint8_t *);
     if (!new_buf) {
-      return SET_ERRNO(ERROR_MEMORY, "Failed to allocate YUV buffer for %ux%u",
-                       width, height);
+      return SET_ERRNO(ERROR_MEMORY, "Failed to allocate YUV buffer for %ux%u", width, height);
     }
     SAFE_FREE(encoder->yuv_buf);
     encoder->yuv_buf = new_buf;
@@ -285,20 +263,15 @@ static asciichat_error_t h265_encoder_open_codec(h265_encoder_t *encoder,
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t h265_encoder_reconfigure(h265_encoder_t *encoder,
-                                                  uint16_t new_width,
-                                                  uint16_t new_height) {
+static asciichat_error_t h265_encoder_reconfigure(h265_encoder_t *encoder, uint16_t new_width, uint16_t new_height) {
   ASCII_OTEL_SCOPE(H265_ENCODER_RECONFIGURE);
-  if (encoder->codec_opened && encoder->current_width == new_width &&
-      encoder->current_height == new_height) {
+  if (encoder->codec_opened && encoder->current_width == new_width && encoder->current_height == new_height) {
     return ASCIICHAT_OK;
   }
   return h265_encoder_open_codec(encoder, new_width, new_height);
 }
 
-static void h265_encoder_ascii_to_yuv420(const uint8_t *rgb_data,
-                                         uint16_t width, uint16_t height,
-                                         uint8_t *yuv_buf) {
+static void h265_encoder_ascii_to_yuv420(const uint8_t *rgb_data, uint16_t width, uint16_t height, uint8_t *yuv_buf) {
   uint8_t *y_plane = yuv_buf;
   uint8_t *u_plane = y_plane + width * height;
   uint8_t *v_plane = u_plane + (width / 2) * (height / 2);
@@ -327,59 +300,40 @@ static void h265_encoder_ascii_to_yuv420(const uint8_t *rgb_data,
       uint32_t idx01 = ((y + 1) * width + x) * 3;
       uint32_t idx11 = ((y + 1) * width + x + 1) * 3;
 
-      uint16_t r_avg = (rgb_data[idx00] + rgb_data[idx10] + rgb_data[idx01] +
-                        rgb_data[idx11]) /
-                       4;
-      uint16_t g_avg = (rgb_data[idx00 + 1] + rgb_data[idx10 + 1] +
-                        rgb_data[idx01 + 1] + rgb_data[idx11 + 1]) /
-                       4;
-      uint16_t b_avg = (rgb_data[idx00 + 2] + rgb_data[idx10 + 2] +
-                        rgb_data[idx01 + 2] + rgb_data[idx11 + 2]) /
-                       4;
+      uint16_t r_avg = (rgb_data[idx00] + rgb_data[idx10] + rgb_data[idx01] + rgb_data[idx11]) / 4;
+      uint16_t g_avg = (rgb_data[idx00 + 1] + rgb_data[idx10 + 1] + rgb_data[idx01 + 1] + rgb_data[idx11 + 1]) / 4;
+      uint16_t b_avg = (rgb_data[idx00 + 2] + rgb_data[idx10 + 2] + rgb_data[idx01 + 2] + rgb_data[idx11 + 2]) / 4;
 
       // Calculate U (Cb)
-      int16_t u = (int16_t)((
-          ((-38 * r_avg - 74 * g_avg + 112 * b_avg + 128) >> 8) + 128));
-      u_plane[(y / 2) * (width / 2) + (x / 2)] =
-          (uint8_t)(u < 0 ? 0 : (u > 255 ? 255 : u));
+      int16_t u = (int16_t)((((-38 * r_avg - 74 * g_avg + 112 * b_avg + 128) >> 8) + 128));
+      u_plane[(y / 2) * (width / 2) + (x / 2)] = (uint8_t)(u < 0 ? 0 : (u > 255 ? 255 : u));
 
       // Calculate V (Cr)
-      int16_t v = (int16_t)((
-          ((112 * r_avg - 94 * g_avg - 18 * b_avg + 128) >> 8) + 128));
-      v_plane[(y / 2) * (width / 2) + (x / 2)] =
-          (uint8_t)(v < 0 ? 0 : (v > 255 ? 255 : v));
+      int16_t v = (int16_t)((((112 * r_avg - 94 * g_avg - 18 * b_avg + 128) >> 8) + 128));
+      v_plane[(y / 2) * (width / 2) + (x / 2)] = (uint8_t)(v < 0 ? 0 : (v > 255 ? 255 : v));
     }
   }
 }
 
-asciichat_error_t h265_encode(h265_encoder_t *encoder, uint16_t width,
-                              uint16_t height, const uint8_t *ascii_data,
-                              uint8_t *output_buf, size_t *output_size) {
+asciichat_error_t h265_encode(h265_encoder_t *encoder, uint16_t width, uint16_t height, const uint8_t *ascii_data, uint8_t *output_buf, size_t *output_size) {
   ASCII_OTEL_SCOPE(H265_ENCODE);
   ASCII_OTEL_ATTR_INT("video.frame.width", width);
   ASCII_OTEL_ATTR_INT("video.frame.height", height);
   if (encoder && encoder->codec)
-    ASCII_OTEL_ATTR_STRING("video.codec", encoder->codec->id == AV_CODEC_ID_H264
-                                              ? "h264"
-                                              : "h265");
+    ASCII_OTEL_ATTR_STRING("video.codec", encoder->codec->id == AV_CODEC_ID_H264 ? "h264" : "h265");
   if (!encoder || !ascii_data || !output_buf || !output_size) {
     return SET_ERRNO(ERROR_INTERNAL, "Invalid encoder arguments");
   }
 
   if (!width || !height || (width & 1) || (height & 1)) {
-    return SET_ERRNO(
-        ERROR_MEDIA_INIT,
-        "Video encoding requires non-zero even dimensions, got %ux%u", width,
-        height);
+    return SET_ERRNO(ERROR_MEDIA_INIT, "Video encoding requires non-zero even dimensions, got %ux%u", width, height);
   }
 
   if (*output_size < 5) {
-    return SET_ERRNO(ERROR_NETWORK_SIZE,
-                     "Output buffer too small (minimum 5 bytes)");
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Output buffer too small (minimum 5 bytes)");
   }
 
-  bool size_changed =
-      width != encoder->current_width || height != encoder->current_height;
+  bool size_changed = width != encoder->current_width || height != encoder->current_height;
   asciichat_error_t result = h265_encoder_reconfigure(encoder, width, height);
   if (result != ASCIICHAT_OK) {
     return result;
@@ -390,8 +344,7 @@ asciichat_error_t h265_encode(h265_encoder_t *encoder, uint16_t width,
   // Setup frame data pointers
   encoder->frame->data[0] = encoder->yuv_buf;
   encoder->frame->data[1] = encoder->yuv_buf + width * height;
-  encoder->frame->data[2] =
-      encoder->yuv_buf + width * height + (width / 2) * (height / 2);
+  encoder->frame->data[2] = encoder->yuv_buf + width * height + (width / 2) * (height / 2);
   encoder->frame->linesize[0] = width;
   encoder->frame->linesize[1] = width / 2;
   encoder->frame->linesize[2] = width / 2;
@@ -412,29 +365,24 @@ asciichat_error_t h265_encode(h265_encoder_t *encoder, uint16_t width,
   uint64_t stats_codec_start = time_get_ns();
   int send_ret = avcodec_send_frame(encoder->codec_ctx, encoder->frame);
   if (send_ret < 0) {
-    stats_duration_record(stats_runtime_scope(), STATS_DURATION_ENCODE,
-                          time_get_ns() - stats_codec_start);
+    stats_duration_record(stats_runtime_scope(), STATS_DURATION_ENCODE, time_get_ns() - stats_codec_start);
     log_error("avcodec_send_frame failed: %d", send_ret);
     return SET_ERRNO(ERROR_MEDIA_DECODE, "Failed to send frame to encoder");
   }
 
   int recv_ret = avcodec_receive_packet(encoder->codec_ctx, encoder->packet);
-  stats_duration_record(stats_runtime_scope(), STATS_DURATION_ENCODE,
-                        time_get_ns() - stats_codec_start);
+  stats_duration_record(stats_runtime_scope(), STATS_DURATION_ENCODE, time_get_ns() - stats_codec_start);
   if (recv_ret == AVERROR(EAGAIN)) {
     // EAGAIN is normal - encoder needs more frames before outputting a packet
-    log_dev(
-        "EAGAIN - encoder buffering frames (normal), waiting for next frame");
+    log_dev("EAGAIN - encoder buffering frames (normal), waiting for next frame");
     *output_size = 0; // No output this time
     return ASCIICHAT_OK;
   }
   if (recv_ret < 0) {
-    log_error("avcodec_receive_packet failed: %d (EAGAIN=%d)", recv_ret,
-              AVERROR(EAGAIN));
+    log_error("avcodec_receive_packet failed: %d (EAGAIN=%d)", recv_ret, AVERROR(EAGAIN));
     return SET_ERRNO(ERROR_MEDIA_DECODE, "Failed to receive encoded packet");
   }
-  log_debug_every(US_PER_SEC_INT, "Got encoded packet: size=%d",
-                  (int)encoder->packet->size);
+  log_debug_every(US_PER_SEC_INT, "Got encoded packet: size=%d", (int)encoder->packet->size);
 
   uint8_t flags = 0;
   if (encoder->packet->flags & AV_PKT_FLAG_KEY) {
@@ -451,9 +399,7 @@ asciichat_error_t h265_encode(h265_encoder_t *encoder, uint16_t width,
   size_t required_size = header_size + packet_size;
 
   if (required_size > *output_size) {
-    return SET_ERRNO(ERROR_NETWORK_SIZE,
-                     "Output buffer too small: need %zu, have %zu",
-                     required_size, *output_size);
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Output buffer too small: need %zu, have %zu", required_size, *output_size);
   }
 
   // Write header: [flags][width:u16][height:u16]
@@ -473,25 +419,18 @@ asciichat_error_t h265_encode(h265_encoder_t *encoder, uint16_t width,
   if (encoder->packet->flags & AV_PKT_FLAG_KEY)
     ascii_otel_metric(ASCII_OTEL_METRIC_VIDEO_KEYFRAMES, 1);
   ASCII_OTEL_ATTR_INT("video.packet.size", (int64_t)required_size);
-  ASCII_OTEL_ATTR_INT("video.frame.keyframe",
-                      (encoder->packet->flags & AV_PKT_FLAG_KEY) != 0);
+  ASCII_OTEL_ATTR_INT("video.frame.keyframe", (encoder->packet->flags & AV_PKT_FLAG_KEY) != 0);
   ascii_otel_metric(ASCII_OTEL_METRIC_VIDEO_ENCODE_FRAMES, 1);
-  ascii_otel_metric(ASCII_OTEL_METRIC_VIDEO_ENCODE_INPUT,
-                    (double)width * height * 3);
-  ascii_otel_metric(ASCII_OTEL_METRIC_VIDEO_ENCODE_BYTES_IN,
-                    (double)width * height * 3);
-  ascii_otel_metric(ASCII_OTEL_METRIC_VIDEO_ENCODE_BYTES_OUT,
-                    (double)required_size);
+  ascii_otel_metric(ASCII_OTEL_METRIC_VIDEO_ENCODE_INPUT, (double)width * height * 3);
+  ascii_otel_metric(ASCII_OTEL_METRIC_VIDEO_ENCODE_BYTES_IN, (double)width * height * 3);
+  ascii_otel_metric(ASCII_OTEL_METRIC_VIDEO_ENCODE_BYTES_OUT, (double)required_size);
   encoder->total_frames++;
   stats_counter_add(stats_runtime_scope(), STATS_COUNTER_FRAMES_ENCODED, 1);
   ascii_otel_metric(ASCII_OTEL_METRIC_VIDEO_WIDTH, encoder->frame->width);
   ascii_otel_metric(ASCII_OTEL_METRIC_VIDEO_HEIGHT, encoder->frame->height);
   if (required_size)
-    ascii_otel_metric(ASCII_OTEL_METRIC_VIDEO_RATIO,
-                      (double)encoder->frame->width * encoder->frame->height *
-                          3 / (double)required_size);
-  log_dev("[H265_ENCODE_DONE] Encoding complete, output_size=%zu",
-          required_size);
+    ascii_otel_metric(ASCII_OTEL_METRIC_VIDEO_RATIO, (double)encoder->frame->width * encoder->frame->height * 3 / (double)required_size);
+  log_dev("[H265_ENCODE_DONE] Encoding complete, output_size=%zu", required_size);
 
   return ASCIICHAT_OK;
 }
@@ -502,17 +441,14 @@ void h265_encoder_request_keyframe(h265_encoder_t *encoder) {
   }
 }
 
-asciichat_error_t h265_encoder_flush(h265_encoder_t *encoder,
-                                     uint8_t *output_buf, size_t *output_size) {
+asciichat_error_t h265_encoder_flush(h265_encoder_t *encoder, uint8_t *output_buf, size_t *output_size) {
   ASCII_OTEL_SCOPE(H265_ENCODER_FLUSH);
   if (!encoder || !output_buf || !output_size) {
-    return SET_ERRNO(ERROR_INTERNAL,
-                     "Invalid encoder or output parameters for flush");
+    return SET_ERRNO(ERROR_INTERNAL, "Invalid encoder or output parameters for flush");
   }
 
   if (*output_size < 5) {
-    return SET_ERRNO(ERROR_NETWORK_SIZE,
-                     "Output buffer too small (minimum 5 bytes)");
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Output buffer too small (minimum 5 bytes)");
   }
 
   if (!encoder->codec_opened) {
@@ -525,8 +461,7 @@ asciichat_error_t h265_encoder_flush(h265_encoder_t *encoder,
   uint64_t stats_codec_start = time_get_ns();
   int send_ret = avcodec_send_frame(encoder->codec_ctx, NULL);
   if (send_ret < 0) {
-    stats_duration_record(stats_runtime_scope(), STATS_DURATION_ENCODE,
-                          time_get_ns() - stats_codec_start);
+    stats_duration_record(stats_runtime_scope(), STATS_DURATION_ENCODE, time_get_ns() - stats_codec_start);
     log_error("H265_FLUSH: avcodec_send_frame(NULL) failed: %d", send_ret);
     return SET_ERRNO(ERROR_MEDIA_DECODE, "Failed to flush encoder");
   }
@@ -534,8 +469,7 @@ asciichat_error_t h265_encoder_flush(h265_encoder_t *encoder,
   // Try to receive a packet
   log_debug("H265_FLUSH: Attempting to receive flushed packet...");
   int recv_ret = avcodec_receive_packet(encoder->codec_ctx, encoder->packet);
-  stats_duration_record(stats_runtime_scope(), STATS_DURATION_ENCODE,
-                        time_get_ns() - stats_codec_start);
+  stats_duration_record(stats_runtime_scope(), STATS_DURATION_ENCODE, time_get_ns() - stats_codec_start);
   if (recv_ret == AVERROR(EAGAIN)) {
     log_dev("H265_FLUSH: EAGAIN - no more frames available");
     *output_size = 0;
@@ -551,8 +485,7 @@ asciichat_error_t h265_encoder_flush(h265_encoder_t *encoder,
     return SET_ERRNO(ERROR_MEDIA_DECODE, "Failed to receive flushed packet");
   }
 
-  log_debug("H265_FLUSH: Got flushed packet: size=%d",
-            (int)encoder->packet->size);
+  log_debug("H265_FLUSH: Got flushed packet: size=%d", (int)encoder->packet->size);
 
   // Check if packet size exceeds output buffer
   size_t header_size = 5;
@@ -560,9 +493,7 @@ asciichat_error_t h265_encoder_flush(h265_encoder_t *encoder,
   size_t required_size = header_size + packet_size;
 
   if (required_size > *output_size) {
-    return SET_ERRNO(ERROR_NETWORK_SIZE,
-                     "Output buffer too small: need %zu, have %zu",
-                     required_size, *output_size);
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Output buffer too small: need %zu, have %zu", required_size, *output_size);
   }
 
   // Write header: [flags][width:u16][height:u16]
@@ -586,12 +517,9 @@ asciichat_error_t h265_encoder_flush(h265_encoder_t *encoder,
   *output_size = required_size;
   ASCII_OTEL_ATTR_INT("video.packet.size", (int64_t)required_size);
   if (encoder->codec)
-    ASCII_OTEL_ATTR_STRING("video.codec", encoder->codec->id == AV_CODEC_ID_H264
-                                              ? "h264"
-                                              : "h265");
+    ASCII_OTEL_ATTR_STRING("video.codec", encoder->codec->id == AV_CODEC_ID_H264 ? "h264" : "h265");
   ascii_otel_metric(ASCII_OTEL_METRIC_VIDEO_ENCODE_FRAMES, 1);
-  ascii_otel_metric(ASCII_OTEL_METRIC_VIDEO_ENCODE_BYTES_OUT,
-                    (double)required_size);
+  ascii_otel_metric(ASCII_OTEL_METRIC_VIDEO_ENCODE_BYTES_OUT, (double)required_size);
   ascii_otel_metric(ASCII_OTEL_METRIC_VIDEO_BYTES, (double)required_size);
   if (encoder->packet->flags & AV_PKT_FLAG_KEY)
     ascii_otel_metric(ASCII_OTEL_METRIC_VIDEO_KEYFRAMES, 1);
@@ -601,8 +529,7 @@ asciichat_error_t h265_encoder_flush(h265_encoder_t *encoder,
   return ASCIICHAT_OK;
 }
 
-void h265_encoder_get_stats(h265_encoder_t *encoder, uint64_t *total_frames,
-                            uint64_t *keyframes, uint32_t *avg_bitrate) {
+void h265_encoder_get_stats(h265_encoder_t *encoder, uint64_t *total_frames, uint64_t *keyframes, uint32_t *avg_bitrate) {
   if (!encoder)
     return;
 

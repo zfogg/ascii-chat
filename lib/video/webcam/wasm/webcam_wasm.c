@@ -177,8 +177,7 @@ EM_JS(int, js_webcam_enumerate_devices, (), {
  * Convert RGBA pixels (4 bytes per pixel) to RGB24 (3 bytes per pixel)
  * Strips the alpha channel
  */
-static void rgba_to_rgb24(const uint8_t *rgba_buf, int width, int height,
-                          rgb_pixel_t *rgb_pixels) {
+static void rgba_to_rgb24(const uint8_t *rgba_buf, int width, int height, rgb_pixel_t *rgb_pixels) {
   int pixel_count = width * height;
   for (int i = 0; i < pixel_count; i++) {
     // RGBA input: 4 bytes per pixel
@@ -195,8 +194,7 @@ static void rgba_to_rgb24(const uint8_t *rgba_buf, int width, int height,
  * ============================================================================
  */
 
-asciichat_error_t webcam_list_devices(webcam_device_info_t **devices,
-                                      unsigned int *count) {
+asciichat_error_t webcam_list_devices(webcam_device_info_t **devices, unsigned int *count) {
   if (!devices || !count) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "devices and count must not be NULL");
   }
@@ -219,21 +217,18 @@ void webcam_free_device_list(webcam_device_info_t *devices) {
   SAFE_FREE(devices);
 }
 
-asciichat_error_t webcam_init_context(webcam_context_t **ctx,
-                                      unsigned short int device_index) {
+asciichat_error_t webcam_init_context(webcam_context_t **ctx, unsigned short int device_index) {
   if (!ctx) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "ctx must not be NULL");
   }
 
   // Only support device 0 in browser
   if (device_index != 0) {
-    return SET_ERRNO(ERROR_WEBCAM,
-                     "Browser webcam only supports device index 0");
+    return SET_ERRNO(ERROR_WEBCAM, "Browser webcam only supports device index 0");
   }
 
   // Allocate context
-  *ctx =
-      SAFE_MALLOC(sizeof(struct webcam_context_t), struct webcam_context_t *);
+  *ctx = SAFE_MALLOC(sizeof(struct webcam_context_t), struct webcam_context_t *);
   if (!*ctx) {
     return SET_ERRNO(ERROR_MEMORY, "Failed to allocate webcam context");
   }
@@ -310,16 +305,14 @@ image_t *webcam_read_context(webcam_context_t *ctx) {
   }
 
   // Capture frame from canvas into RGBA buffer
-  int read_result =
-      js_webcam_read_frame(ctx->rgba_buf, ctx->width, ctx->height);
+  int read_result = js_webcam_read_frame(ctx->rgba_buf, ctx->width, ctx->height);
   if (read_result <= 0) {
     log_warn_every(US_PER_SEC_INT, "Failed to read webcam frame");
     return NULL;
   }
 
   // Convert RGBA to RGB24 in-place into the cached image
-  rgba_to_rgb24(ctx->rgba_buf, ctx->width, ctx->height,
-                ctx->cached_frame->pixels);
+  rgba_to_rgb24(ctx->rgba_buf, ctx->width, ctx->height, ctx->cached_frame->pixels);
 
   return ctx->cached_frame;
 }
@@ -339,11 +332,9 @@ double webcam_get_fps(webcam_context_t *ctx) {
   return ctx ? js_webcam_get_fps() : 0.0;
 }
 
-asciichat_error_t webcam_get_dimensions(webcam_context_t *ctx, int *width,
-                                        int *height) {
+asciichat_error_t webcam_get_dimensions(webcam_context_t *ctx, int *width, int *height) {
   if (!ctx || !width || !height) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "ctx, width, and height must not be NULL");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "ctx, width, and height must not be NULL");
   }
 
   *width = ctx->width;

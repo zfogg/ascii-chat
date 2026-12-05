@@ -104,9 +104,7 @@ typedef enum session_client_like_kind {
  * @param user_data User data passed through from config.run_user_data
  * @return ASCIICHAT_OK, or error code to abort (cleanup still runs)
  */
-typedef asciichat_error_t (*session_client_like_run_fn)(
-    session_capture_ctx_t *capture, session_display_ctx_t *display,
-    void *user_data);
+typedef asciichat_error_t (*session_client_like_run_fn)(session_capture_ctx_t *capture, session_display_ctx_t *display, void *user_data);
 
 /* ============================================================================
  * Configuration Structure
@@ -202,8 +200,7 @@ typedef struct session_client_like_config {
    *
    * NULL = always attempt reconnection (unless max_reconnect_attempts reached).
    */
-  bool (*should_reconnect_callback)(asciichat_error_t last_error,
-                                    int attempt_number, void *user_data);
+  bool (*should_reconnect_callback)(asciichat_error_t last_error, int attempt_number, void *user_data);
 
   /** User data for should_reconnect_callback */
   void *reconnect_user_data;
@@ -352,5 +349,4 @@ terminal_fd_reader_t *session_client_like_get_stdin_reader(void);
  * @return ASCIICHAT_OK on success, or the first error code from initialization
  *         or from run_fn. Cleanup always runs regardless of return value.
  */
-asciichat_error_t
-session_client_like_run(const session_client_like_config_t *config);
+asciichat_error_t session_client_like_run(const session_client_like_config_t *config);

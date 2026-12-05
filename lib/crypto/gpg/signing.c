@@ -44,11 +44,8 @@
  * @param signature_len_out Actual signature length written
  * @return 0 on success, -1 on error
  */
-int gpg_sign_with_key(const char *key_id, const uint8_t *message,
-                      size_t message_len, uint8_t *signature_out,
-                      size_t *signature_len_out) {
-  if (!key_id || !message || message_len == 0 || !signature_out ||
-      !signature_len_out) {
+int gpg_sign_with_key(const char *key_id, const uint8_t *message, size_t message_len, uint8_t *signature_out, size_t *signature_len_out) {
+  if (!key_id || !message || message_len == 0 || !signature_out || !signature_len_out) {
     log_error("Invalid parameters");
     return -1;
   }
@@ -60,14 +57,12 @@ int gpg_sign_with_key(const char *key_id, const uint8_t *message,
   int result = -1;
 
   // Create temp files using platform abstraction
-  if (platform_create_temp_file(msg_path, sizeof(msg_path), "asciichat_msg",
-                                &msg_fd) != 0) {
+  if (platform_create_temp_file(msg_path, sizeof(msg_path), "asciichat_msg", &msg_fd) != 0) {
     log_error("Failed to create temp message file");
     return -1;
   }
 
-  if (platform_create_temp_file(sig_path, sizeof(sig_path), "asciichat_sig",
-                                &sig_fd) != 0) {
+  if (platform_create_temp_file(sig_path, sizeof(sig_path), "asciichat_sig", &sig_fd) != 0) {
     log_error("Failed to create temp signature file");
     platform_delete_temp_file(msg_path);
     return -1;
@@ -98,16 +93,12 @@ int gpg_sign_with_key(const char *key_id, const uint8_t *message,
 
   // Call gpg --detach-sign
   // Use gpg with --detach-sign and --output for safe subprocess execution
-  const char *argv[] = {
-      "gpg",      "--local-user", escaped_key_id, "--detach-sign",
-      "--output", sig_path,       msg_path,       NULL};
+  const char *argv[] = {"gpg", "--local-user", escaped_key_id, "--detach-sign", "--output", sig_path, msg_path, NULL};
 
   // Note: Don't log the full command as it may contain sensitive key material
   log_debug("Signing with GPG key 0x%s", escaped_key_id);
   int status = 0;
-  LOG_IO("gpg", {
-    status = platform_execute_subprocess("gpg", argv, NULL, 0, NULL, NULL);
-  });
+  LOG_IO("gpg", { status = platform_execute_subprocess("gpg", argv, NULL, 0, NULL, NULL); });
   if (status != 0) {
     log_error("GPG signing failed (exit code %d)", status);
     goto cleanup;
@@ -139,8 +130,7 @@ int gpg_sign_with_key(const char *key_id, const uint8_t *message,
   }
 
   *signature_len_out = sig_size;
-  log_debug("GPG signature created successfully (%zu bytes)",
-            *signature_len_out);
+  log_debug("GPG signature created successfully (%zu bytes)", *signature_len_out);
   result = 0;
 
 cleanup:
@@ -152,17 +142,14 @@ cleanup:
   return result;
 }
 
-int gpg_sign_detached_ed25519(const char *key_id, const uint8_t *message,
-                              size_t message_len,
-                              uint8_t signature_out[ED25519_SIGNATURE_SIZE]) {
+int gpg_sign_detached_ed25519(const char *key_id, const uint8_t *message, size_t message_len, uint8_t signature_out[ED25519_SIGNATURE_SIZE]) {
   log_debug("Signing with key ID %s (fallback mode)", key_id);
 
   // Get OpenPGP signature packet from gpg --detach-sign
   uint8_t openpgp_signature[GPG_SIGNATURE_PACKET_CAPACITY];
   size_t openpgp_len = 0;
 
-  int result = gpg_sign_with_key(key_id, message, message_len,
-                                 openpgp_signature, &openpgp_len);
+  int result = gpg_sign_with_key(key_id, message, message_len, openpgp_signature, &openpgp_len);
   if (result != 0) {
     log_error("GPG detached signing failed for key %s", key_id);
     return -1;
@@ -194,14 +181,10 @@ int gpg_sign_detached_ed25519(const char *key_id, const uint8_t *message,
     if (length_type == 0) {
       packet_len = openpgp_signature[offset++];
     } else if (length_type == 1) {
-      packet_len =
-          (openpgp_signature[offset] << 8) | openpgp_signature[offset + 1];
+      packet_len = (openpgp_signature[offset] << 8) | openpgp_signature[offset + 1];
       offset += 2;
     } else if (length_type == 2) {
-      packet_len = (openpgp_signature[offset] << 24) |
-                   (openpgp_signature[offset + 1] << 16) |
-                   (openpgp_signature[offset + 2] << 8) |
-                   openpgp_signature[offset + 3];
+      packet_len = (openpgp_signature[offset] << 24) | (openpgp_signature[offset + 1] << 16) | (openpgp_signature[offset + 2] << 8) | openpgp_signature[offset + 3];
       offset += 4;
     } else {
       log_error("Unsupported old-format packet length type: %d", length_type);
@@ -213,24 +196,18 @@ int gpg_sign_detached_ed25519(const char *key_id, const uint8_t *message,
     if (length_byte < 192) {
       packet_len = length_byte;
     } else if (length_byte < 224) {
-      packet_len =
-          ((length_byte - 192) << 8) + openpgp_signature[offset++] + 192;
+      packet_len = ((length_byte - 192) << 8) + openpgp_signature[offset++] + 192;
     } else if (length_byte == 255) {
-      packet_len = (openpgp_signature[offset] << 24) |
-                   (openpgp_signature[offset + 1] << 16) |
-                   (openpgp_signature[offset + 2] << 8) |
-                   openpgp_signature[offset + 3];
+      packet_len = (openpgp_signature[offset] << 24) | (openpgp_signature[offset + 1] << 16) | (openpgp_signature[offset + 2] << 8) | openpgp_signature[offset + 3];
       offset += 4;
     } else {
-      log_error("Unsupported new-format packet length encoding: %d",
-                length_byte);
+      log_error("Unsupported new-format packet length encoding: %d", length_byte);
       return -1;
     }
   }
 
   if (offset + packet_len > openpgp_len) {
-    log_error("Packet length exceeds signature size: %zu + %zu > %zu", offset,
-              packet_len, openpgp_len);
+    log_error("Packet length exceeds signature size: %zu + %zu > %zu", offset, packet_len, openpgp_len);
     return -1;
   }
 
@@ -248,8 +225,7 @@ int gpg_sign_detached_ed25519(const char *key_id, const uint8_t *message,
   uint8_t pub_algo = openpgp_signature[offset++];
   uint8_t hash_algo = openpgp_signature[offset++];
 
-  log_debug("Signature: version=%d, type=%d, algo=%d, hash=%d", version,
-            sig_type, pub_algo, hash_algo);
+  log_debug("Signature: version=%d, type=%d, algo=%d, hash=%d", version, sig_type, pub_algo, hash_algo);
 
   // Verify algorithm is Ed25519 (22 = EdDSA)
   if (pub_algo != 22) {
@@ -263,8 +239,7 @@ int gpg_sign_detached_ed25519(const char *key_id, const uint8_t *message,
       log_error("Cannot read hashed subpacket length");
       return -1;
     }
-    uint16_t hashed_len =
-        (openpgp_signature[offset] << 8) | openpgp_signature[offset + 1];
+    uint16_t hashed_len = (openpgp_signature[offset] << 8) | openpgp_signature[offset + 1];
     offset += 2;
     offset += hashed_len; // Skip hashed subpackets
 
@@ -272,8 +247,7 @@ int gpg_sign_detached_ed25519(const char *key_id, const uint8_t *message,
       log_error("Cannot read unhashed subpacket length");
       return -1;
     }
-    uint16_t unhashed_len =
-        (openpgp_signature[offset] << 8) | openpgp_signature[offset + 1];
+    uint16_t unhashed_len = (openpgp_signature[offset] << 8) | openpgp_signature[offset + 1];
     offset += 2;
     offset += unhashed_len; // Skip unhashed subpackets
 
@@ -294,8 +268,7 @@ int gpg_sign_detached_ed25519(const char *key_id, const uint8_t *message,
     return -1;
   }
 
-  uint16_t r_bits =
-      (openpgp_signature[offset] << 8) | openpgp_signature[offset + 1];
+  uint16_t r_bits = (openpgp_signature[offset] << 8) | openpgp_signature[offset + 1];
   offset += 2;
   size_t r_bytes = (r_bits + 7) / 8;
 
@@ -323,8 +296,7 @@ int gpg_sign_detached_ed25519(const char *key_id, const uint8_t *message,
     return -1;
   }
 
-  uint16_t s_bits =
-      (openpgp_signature[offset] << 8) | openpgp_signature[offset + 1];
+  uint16_t s_bits = (openpgp_signature[offset] << 8) | openpgp_signature[offset + 1];
   offset += 2;
   size_t s_bytes = (s_bits + 7) / 8;
 
@@ -342,8 +314,7 @@ int gpg_sign_detached_ed25519(const char *key_id, const uint8_t *message,
 
   memcpy(signature_out + 64 - s_bytes, &openpgp_signature[offset], s_bytes);
 
-  log_debug(
-      "Successfully extracted 64-byte Ed25519 signature from OpenPGP packet");
+  log_debug("Successfully extracted 64-byte Ed25519 signature from OpenPGP packet");
 
   // Debug: Log signature components
   char hex_r[HEX_STRING_SIZE_32], hex_s[CRYPTO_GPG_SIGNING_HEX_S_BUFFER_SIZE];

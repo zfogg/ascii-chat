@@ -44,9 +44,7 @@ typedef struct http_write {
 } http_write_t;
 static void write_done(uv_write_t *req, int status);
 static void connection_cb(uv_stream_t *listener, int status);
-static asciichat_error_t http2_request_cb(http2_connection_t *connection,
-                                          const http2_request_view_t *view,
-                                          void *user_data);
+static asciichat_error_t http2_request_cb(http2_connection_t *connection, const http2_request_view_t *view, void *user_data);
 static asciichat_error_t http2_flush(http_server_client_t *client);
 
 struct http_server {
@@ -130,20 +128,16 @@ struct http_server_client {
   bool close_after_write;
 };
 static size_t http_max_response_body(const http_server_t *server) {
-  return server->config.max_response_body_bytes
-             ? server->config.max_response_body_bytes
-             : server->config.max_request_body_bytes;
+  return server->config.max_response_body_bytes ? server->config.max_response_body_bytes : server->config.max_request_body_bytes;
 }
 size_t http_server_max_response_body(const http_server_t *server) {
   return server ? http_max_response_body(server) : 0;
 }
-void http_server_invalidate_http3_context(http_server_t *server,
-                                          void *context) {
+void http_server_invalidate_http3_context(http_server_t *server, void *context) {
   if (!server || !context)
     return;
   mutex_lock(&server->response_mutex);
-  for (http_response_t *response = server->retained_responses; response;
-       response = response->next_retained) {
+  for (http_response_t *response = server->retained_responses; response; response = response->next_retained) {
     if (response->http3_context == context) {
       response->http3_submit = NULL;
       response->http3_context = NULL;
@@ -155,8 +149,7 @@ void http_server_invalidate_http3_context(http_server_t *server,
 static void stop_async_cb(uv_async_t *async);
 static void http_server_detach_http3(http_server_t *s) {
   if (s->http3_attached) {
-    (void)quic_endpoint_set_http_server(
-        (quic_endpoint_t *)s->config.http3_endpoint, NULL);
+    (void)quic_endpoint_set_http_server((quic_endpoint_t *)s->config.http3_endpoint, NULL);
     s->http3_attached = false;
   }
 }
@@ -170,16 +163,14 @@ static void http_server_rollback_start(http_server_t *s) {
 }
 static asciichat_error_t http_server_start_listener(http_server_t *s) {
   if (s->config.enable_http3) {
-    asciichat_error_t result = quic_endpoint_set_http_server(
-        (quic_endpoint_t *)s->config.http3_endpoint, s);
+    asciichat_error_t result = quic_endpoint_set_http_server((quic_endpoint_t *)s->config.http3_endpoint, s);
     if (result != ASCIICHAT_OK)
       return SET_ERRNO(ERROR_NETWORK, "Cannot attach shared HTTP/3 handler");
     s->http3_attached = true;
   }
   bool tcp_enabled = s->config.enable_http1 || s->config.enable_http2;
   if (tcp_enabled && !s->adopted_socket) {
-    const char *bind_address =
-        s->config.bind_address ? s->config.bind_address : "0.0.0.0";
+    const char *bind_address = s->config.bind_address ? s->config.bind_address : "0.0.0.0";
     struct sockaddr_storage address;
     int rc;
     if (strchr(bind_address, ':')) {
@@ -191,34 +182,24 @@ static asciichat_error_t http_server_start_listener(http_server_t *s) {
       rc = uv_ip4_addr(bind_address, s->config.port, &ipv4);
       memcpy(&address, &ipv4, sizeof(ipv4));
     }
-    if (rc ||
-        uv_tcp_bind(&s->listener, (const struct sockaddr *)&address, 0) != 0) {
+    if (rc || uv_tcp_bind(&s->listener, (const struct sockaddr *)&address, 0) != 0) {
       http_server_rollback_start(s);
       return SET_ERRNO(ERROR_NETWORK, "Cannot bind HTTP listener");
     }
-    if (s->config.bind_address6 && *s->config.bind_address6 &&
-        !strchr(bind_address, ':')) {
+    if (s->config.bind_address6 && *s->config.bind_address6 && !strchr(bind_address, ':')) {
       struct sockaddr_in6 ipv6;
-      if (uv_ip6_addr(s->config.bind_address6, s->config.port, &ipv6) != 0 ||
-          uv_tcp_bind(&s->listener6, (const struct sockaddr *)&ipv6,
-                      UV_TCP_IPV6ONLY) != 0) {
+      if (uv_ip6_addr(s->config.bind_address6, s->config.port, &ipv6) != 0 || uv_tcp_bind(&s->listener6, (const struct sockaddr *)&ipv6, UV_TCP_IPV6ONLY) != 0) {
         http_server_rollback_start(s);
         return SET_ERRNO(ERROR_NETWORK, "Cannot bind IPv6 HTTP listener");
       }
     }
   }
-  if (tcp_enabled &&
-      uv_listen((uv_stream_t *)&s->listener, (int)s->config.max_connections,
-                connection_cb) != 0) {
+  if (tcp_enabled && uv_listen((uv_stream_t *)&s->listener, (int)s->config.max_connections, connection_cb) != 0) {
     http_server_rollback_start(s);
     return SET_ERRNO(ERROR_NETWORK, "Cannot listen for HTTP connections");
   }
-  if (tcp_enabled && s->listener6_initialized && s->config.bind_address6 &&
-      *s->config.bind_address6 &&
-      !strchr(s->config.bind_address ? s->config.bind_address : "0.0.0.0",
-              ':') &&
-      uv_listen((uv_stream_t *)&s->listener6, (int)s->config.max_connections,
-                connection_cb) != 0) {
+  if (tcp_enabled && s->listener6_initialized && s->config.bind_address6 && *s->config.bind_address6 && !strchr(s->config.bind_address ? s->config.bind_address : "0.0.0.0", ':') &&
+      uv_listen((uv_stream_t *)&s->listener6, (int)s->config.max_connections, connection_cb) != 0) {
     http_server_rollback_start(s);
     return SET_ERRNO(ERROR_NETWORK, "Cannot listen on IPv6 HTTP listener");
   }
@@ -232,9 +213,7 @@ static void wake_async_cb(uv_async_t *async) {
 static size_t http_max_inflight(const http_server_t *server) {
   if (server->config.max_inflight_requests)
     return server->config.max_inflight_requests;
-  return server->config.max_connections > SIZE_MAX / 4
-             ? SIZE_MAX
-             : server->config.max_connections * 4;
+  return server->config.max_connections > SIZE_MAX / 4 ? SIZE_MAX : server->config.max_connections * 4;
 }
 static bool http_request_admit(http_server_t *server) {
   int current = atomic_fetch_add_int(&server->inflight_requests, 1);
@@ -253,8 +232,7 @@ static void http_request_release(http_server_t *server) {
 static void client_freed(uv_handle_t *handle) {
   http_server_client_t *c = handle->data;
   mutex_lock(&c->server->response_mutex);
-  for (http_response_t *response = c->server->retained_responses; response;
-       response = response->next_retained) {
+  for (http_response_t *response = c->server->retained_responses; response; response = response->next_retained) {
     if (response->client == c && !response->cancelled) {
       response->cancelled = true;
       stats_counter_add(stats_runtime_scope(), STATS_COUNTER_HTTP_CANCELLED, 1);
@@ -270,21 +248,16 @@ static void client_freed(uv_handle_t *handle) {
   if (c->admitted && c->server->connections)
     c->server->connections--;
   if (c->admitted)
-    stats_gauge_set(stats_runtime_scope(), STATS_GAUGE_HTTP_CONNECTIONS_ACTIVE,
-                    c->server->connections);
+    stats_gauge_set(stats_runtime_scope(), STATS_GAUGE_HTTP_CONNECTIONS_ACTIVE, c->server->connections);
   if (c->admitted && c->server->config.on_connection)
-    c->server->config.on_connection(c->peer_address, false,
-                                    c->server->config.user_data);
+    c->server->config.on_connection(c->peer_address, false, c->server->config.user_data);
   http2_connection_destroy(&c->http2);
   SSL_free(c->tls);
   SAFE_FREE(c->buffer);
   SAFE_FREE(c);
 }
 
-static int http_select_alpn(SSL *ssl, const unsigned char **out,
-                            unsigned char *out_length,
-                            const unsigned char *offered,
-                            unsigned int offered_length, void *arg) {
+static int http_select_alpn(SSL *ssl, const unsigned char **out, unsigned char *out_length, const unsigned char *offered, unsigned int offered_length, void *arg) {
   http_server_t *server = arg;
   unsigned char protocols[sizeof("h2") + sizeof("http/1.1")];
   unsigned int length = 0;
@@ -298,9 +271,7 @@ static int http_select_alpn(SSL *ssl, const unsigned char **out,
     memcpy(protocols + length, "http/1.1", 8);
     length += 8;
   }
-  if (!length || SSL_select_next_proto(
-                     (unsigned char **)out, out_length, protocols, length,
-                     offered, offered_length) != OPENSSL_NPN_NEGOTIATED)
+  if (!length || SSL_select_next_proto((unsigned char **)out, out_length, protocols, length, offered, offered_length) != OPENSSL_NPN_NEGOTIATED)
     return SSL_TLSEXT_ERR_NOACK;
   (void)ssl;
   return SSL_TLSEXT_ERR_OK;
@@ -372,11 +343,9 @@ static void client_peer_address(http_server_client_t *c) {
     return;
   }
   if (address.ss_family == AF_INET)
-    uv_ip4_name((const struct sockaddr_in *)&address, c->peer_address,
-                sizeof(c->peer_address));
+    uv_ip4_name((const struct sockaddr_in *)&address, c->peer_address, sizeof(c->peer_address));
   else if (address.ss_family == AF_INET6)
-    uv_ip6_name((const struct sockaddr_in6 *)&address, c->peer_address,
-                sizeof(c->peer_address));
+    uv_ip6_name((const struct sockaddr_in6 *)&address, c->peer_address, sizeof(c->peer_address));
   else
     safe_snprintf(c->peer_address, sizeof(c->peer_address), "unknown");
 }
@@ -385,8 +354,7 @@ static void alloc_buffer(uv_handle_t *h, size_t n, uv_buf_t *b) {
   b->base = SAFE_MALLOC(n, char *);
   b->len = (unsigned)n;
 }
-static bool decode_chunked_body(http_server_client_t *c, size_t offset,
-                                size_t *body_length) {
+static bool decode_chunked_body(http_server_client_t *c, size_t offset, size_t *body_length) {
   size_t limit = c->server->config.max_request_body_bytes;
   if (!c->chunked_initialized) {
     c->chunked_initialized = true;
@@ -407,8 +375,7 @@ static bool decode_chunked_body(http_server_client_t *c, size_t offset,
         }
         size_t required = c->chunk_decoded_length + take;
         if (required > c->chunk_decoded_capacity) {
-          size_t capacity =
-              c->chunk_decoded_capacity ? c->chunk_decoded_capacity : 4096;
+          size_t capacity = c->chunk_decoded_capacity ? c->chunk_decoded_capacity : 4096;
           while (capacity < required) {
             if (capacity > limit / 2) {
               capacity = limit;
@@ -416,19 +383,16 @@ static bool decode_chunked_body(http_server_client_t *c, size_t offset,
             }
             capacity *= 2;
           }
-          uint8_t *decoded =
-              SAFE_REALLOC(c->chunk_decoded, capacity, uint8_t *);
+          uint8_t *decoded = SAFE_REALLOC(c->chunk_decoded, capacity, uint8_t *);
           if (!decoded)
             goto invalid;
           c->chunk_decoded = decoded;
           c->chunk_decoded_capacity = capacity;
         }
-        memcpy(c->chunk_decoded + c->chunk_decoded_length, c->buffer + offset,
-               take);
+        memcpy(c->chunk_decoded + c->chunk_decoded_length, c->buffer + offset, take);
         c->chunk_decoded_length += take;
         c->chunk_size -= take;
-        memmove(c->buffer + offset, c->buffer + offset + take,
-                available - take);
+        memmove(c->buffer + offset, c->buffer + offset + take, available - take);
         c->length -= take;
         c->buffer[c->length] = 0;
       }
@@ -438,8 +402,7 @@ static bool decode_chunked_body(http_server_client_t *c, size_t offset,
         return false;
       if (memcmp(c->buffer + offset, "\r\n", sizeof("\r\n") - 1) != 0)
         goto invalid;
-      memmove(c->buffer + offset, c->buffer + offset + 2,
-              c->length - offset - 2);
+      memmove(c->buffer + offset, c->buffer + offset + 2, c->length - offset - 2);
       c->length -= 2;
       c->buffer[c->length] = 0;
     }
@@ -458,20 +421,17 @@ static bool decode_chunked_body(http_server_client_t *c, size_t offset,
     }
     if (c->chunk_trailers) {
       size_t line_length = (size_t)(line_end - (c->buffer + offset)) + 2;
-      memmove(c->buffer + offset, c->buffer + offset + line_length,
-              c->length - offset - line_length);
+      memmove(c->buffer + offset, c->buffer + offset + line_length, c->length - offset - line_length);
       c->length -= line_length;
       c->buffer[c->length] = 0;
       continue;
     }
     char *number_end = NULL;
     unsigned long long chunk = strtoull(c->buffer + offset, &number_end, 16);
-    if (number_end == c->buffer + offset || chunk > SIZE_MAX ||
-        (number_end != line_end && *number_end != ';'))
+    if (number_end == c->buffer + offset || chunk > SIZE_MAX || (number_end != line_end && *number_end != ';'))
       goto invalid;
     size_t line_length = (size_t)(line_end - (c->buffer + offset)) + 2;
-    memmove(c->buffer + offset, c->buffer + offset + line_length,
-            c->length - offset - line_length);
+    memmove(c->buffer + offset, c->buffer + offset + line_length, c->length - offset - line_length);
     c->length -= line_length;
     c->buffer[c->length] = 0;
     if (chunk > limit || c->chunk_decoded_length > limit - (size_t)chunk) {
@@ -510,12 +470,10 @@ static bool parse_request(http_server_client_t *c, http_request_t *r) {
         while (*value == ' ' || *value == '\t' || *value == ',')
           value++;
         const char *token = value;
-        while (*value && *value != ',' && *value != ';' && *value != '\r' &&
-               *value != '\n' && *value != ' ' && *value != '\t')
+        while (*value && *value != ',' && *value != ';' && *value != '\r' && *value != '\n' && *value != ' ' && *value != '\t')
           value++;
         size_t token_length = (size_t)(value - token);
-        if (token_length == sizeof("chunked") - 1 &&
-            platform_strncasecmp(token, "chunked", token_length) == 0)
+        if (token_length == sizeof("chunked") - 1 && platform_strncasecmp(token, "chunked", token_length) == 0)
           chunked = true;
         else if (token_length)
           return false;
@@ -530,8 +488,7 @@ static bool parse_request(http_server_client_t *c, http_request_t *r) {
   if (chunked) {
     if (!decode_chunked_body(c, head, &body))
       return false;
-  } else if (body > c->server->config.max_request_body_bytes ||
-             c->length < head + body)
+  } else if (body > c->server->config.max_request_body_bytes || c->length < head + body)
     return false;
   char *line = c->buffer;
   char *nl = strstr(line, "\r\n");
@@ -588,23 +545,17 @@ static void write_done(uv_write_t *req, int status) {
   http_write_t *write = req->data;
   if (write->client && write->client->pending_writes)
     write->client->pending_writes--;
-  if ((write->close_on_done ||
-       (write->client && write->client->close_after_write &&
-        !write->client->pending_writes)) &&
-      !uv_is_closing((uv_handle_t *)write->stream))
+  if ((write->close_on_done || (write->client && write->client->close_after_write && !write->client->pending_writes)) && !uv_is_closing((uv_handle_t *)write->stream))
     uv_close((uv_handle_t *)write->stream, client_freed);
   if (!status && write->client && write->client->http2)
     (void)http2_flush(write->client);
   SAFE_FREE(write->bytes);
-  stats_counter_add(stats_runtime_scope(), STATS_COUNTER_HTTP_BYTES_SENT,
-                    write->length);
+  stats_counter_add(stats_runtime_scope(), STATS_COUNTER_HTTP_BYTES_SENT, write->length);
   SAFE_FREE(write);
   SAFE_FREE(req);
   (void)status;
 }
-static asciichat_error_t client_write_plain(http_server_client_t *client,
-                                            const char *data, size_t length,
-                                            bool close_on_done) {
+static asciichat_error_t client_write_plain(http_server_client_t *client, const char *data, size_t length, bool close_on_done) {
   if (!client->tls) {
     uv_write_t *request = SAFE_CALLOC(1, sizeof(*request), uv_write_t *);
     http_write_t *write = SAFE_CALLOC(1, sizeof(*write), http_write_t *);
@@ -650,15 +601,12 @@ static asciichat_error_t client_write_plain(http_server_client_t *client,
   }
   if (close_on_done)
     client->close_after_write = true;
-  return offset == length
-             ? ASCIICHAT_OK
-             : SET_ERRNO(ERROR_NETWORK, "Cannot write encrypted HTTP response");
+  return offset == length ? ASCIICHAT_OK : SET_ERRNO(ERROR_NETWORK, "Cannot write encrypted HTTP response");
 }
 static asciichat_error_t http2_flush(http_server_client_t *client) {
   const uint8_t *data = NULL;
   size_t length = 0;
-  asciichat_error_t result =
-      http2_connection_next_output(client->http2, &data, &length);
+  asciichat_error_t result = http2_connection_next_output(client->http2, &data, &length);
   if (result != ASCIICHAT_OK || !length)
     return result;
   return client_write_plain(client, (const char *)data, length, false);
@@ -689,8 +637,7 @@ asciichat_error_t http_response_set_status(http_response_t *r, unsigned s) {
   r->status = s;
   return ASCIICHAT_OK;
 }
-asciichat_error_t http_response_retain(http_response_t *r,
-                                       http_response_t **retained) {
+asciichat_error_t http_response_retain(http_response_t *r, http_response_t **retained) {
   if (!r || !retained || !r->server || r->finished || r->retained)
     return SET_ERRNO(ERROR_INVALID_STATE, "HTTP response cannot be retained");
   http_response_t *copy = SAFE_CALLOC(1, sizeof(*copy), http_response_t *);
@@ -751,8 +698,7 @@ void http_response_release(http_response_t **response) {
   }
   *response = NULL;
 }
-asciichat_error_t http_response_set_header(http_response_t *r, const char *n,
-                                           const char *v) {
+asciichat_error_t http_response_set_header(http_response_t *r, const char *n, const char *v) {
   if (!r || !n || !v)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid HTTP response header");
   for (size_t i = 0; i < r->header_count; ++i) {
@@ -762,18 +708,15 @@ asciichat_error_t http_response_set_header(http_response_t *r, const char *n,
     }
   }
   if (r->header_count >= HTTP_HEADER_CAPACITY)
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "HTTP response header limit exceeded");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "HTTP response header limit exceeded");
   r->headers[r->header_count++] = (http_header_t){n, v};
   return ASCIICHAT_OK;
 }
-asciichat_error_t http_response_write(http_response_t *r, const void *d,
-                                      size_t n) {
+asciichat_error_t http_response_write(http_response_t *r, const void *d, size_t n) {
   if (!r || (!d && n) || r->finished)
     return SET_ERRNO(ERROR_INVALID_STATE, "HTTP response is not writable");
   if (n > r->max_body_length || r->body_length > r->max_body_length - n)
-    return SET_ERRNO(ERROR_NETWORK_SIZE,
-                     "HTTP response body exceeds configured limit");
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "HTTP response body exceeds configured limit");
   char *p = SAFE_REALLOC(r->body, r->body_length + n + 1, char *);
   if (!p)
     return SET_ERRNO(ERROR_MEMORY, "Cannot allocate HTTP response body");
@@ -801,12 +744,9 @@ asciichat_error_t http_response_finish(http_response_t *r) {
   }
   asciichat_error_t result;
   if (r->http3_submit)
-    result = r->http3_submit(r->http3_context, r->status, r->headers,
-                             r->header_count, r->body, r->body_length);
+    result = r->http3_submit(r->http3_context, r->status, r->headers, r->header_count, r->body, r->body_length);
   else if (r->client && r->client->http2_mode) {
-    result = http2_connection_submit_response(
-        r->client->http2, r->http2_stream_id, r->status, r->headers,
-        r->header_count, r->body, r->body_length);
+    result = http2_connection_submit_response(r->client->http2, r->http2_stream_id, r->status, r->headers, r->header_count, r->body, r->body_length);
     if (result == ASCIICHAT_OK)
       result = http2_flush(r->client);
   } else {
@@ -821,14 +761,10 @@ asciichat_error_t http_response_finish(http_response_t *r) {
       }
       return SET_ERRNO(ERROR_MEMORY, "Cannot allocate HTTP response");
     }
-    const char *version =
-        r->protocol == HTTP_PROTOCOL_10 ? "HTTP/1.0" : "HTTP/1.1";
-    int n = safe_snprintf(
-        out, cap, "%s %u %s\r\nContent-Length: %zu\r\nConnection: close\r\n",
-        version, r->status, reason(r->status), r->body_length);
+    const char *version = r->protocol == HTTP_PROTOCOL_10 ? "HTTP/1.0" : "HTTP/1.1";
+    int n = safe_snprintf(out, cap, "%s %u %s\r\nContent-Length: %zu\r\nConnection: close\r\n", version, r->status, reason(r->status), r->body_length);
     for (size_t i = 0; i < r->header_count; i++)
-      n += safe_snprintf(out + n, cap - (size_t)n, "%s: %s\r\n",
-                         r->headers[i].name, r->headers[i].value);
+      n += safe_snprintf(out + n, cap - (size_t)n, "%s: %s\r\n", r->headers[i].name, r->headers[i].value);
     n += safe_snprintf(out + n, cap - (size_t)n, "\r\n");
     if (r->body_length)
       memcpy(out + n, r->body, r->body_length);
@@ -843,14 +779,9 @@ asciichat_error_t http_response_finish(http_response_t *r) {
   return result;
 }
 
-asciichat_error_t http_server_dispatch_http3(
-    http_server_t *server, const char *method, const char *path,
-    const http_header_t *headers, size_t header_count, const void *body,
-    size_t body_length, const char *peer_address,
-    http3_submit_response_fn submit, void *submit_context) {
-  if (!server || !method || !path || (header_count && !headers) ||
-      (!body && body_length) || !submit ||
-      body_length > server->config.max_request_body_bytes)
+asciichat_error_t http_server_dispatch_http3(http_server_t *server, const char *method, const char *path, const http_header_t *headers, size_t header_count, const void *body, size_t body_length,
+                                             const char *peer_address, http3_submit_response_fn submit, void *submit_context) {
+  if (!server || !method || !path || (header_count && !headers) || (!body && body_length) || !submit || body_length > server->config.max_request_body_bytes)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid HTTP/3 request");
   char path_copy[2048];
   if (strlen(path) >= sizeof(path_copy))
@@ -870,22 +801,13 @@ asciichat_error_t http_server_dispatch_http3(
                                        .user_data = server->config.user_data};
   request.storage = (char *)body;
   request.body_length = body_length;
-  stats_counter_add(stats_runtime_scope(), STATS_COUNTER_HTTP_BYTES_RECEIVED,
-                    body_length);
+  stats_counter_add(stats_runtime_scope(), STATS_COUNTER_HTTP_BYTES_RECEIVED, body_length);
   const char *peer = peer_address ? peer_address : "unknown";
   bool allowed = false;
-  if (rate_limiter_check(server->rate_limiter, peer, RATE_EVENT_HTTP_REQUEST,
-                         &server->request_rate_limit,
-                         &allowed) != ASCIICHAT_OK ||
-      !allowed) {
+  if (rate_limiter_check(server->rate_limiter, peer, RATE_EVENT_HTTP_REQUEST, &server->request_rate_limit, &allowed) != ASCIICHAT_OK || !allowed) {
     stats_counter_add(stats_runtime_scope(), STATS_COUNTER_HTTP_REJECTED, 1);
-    http_response_t limited = {.server = server,
-                               .protocol = HTTP_PROTOCOL_3,
-                               .status = 429,
-                               .max_body_length =
-                                   http_max_response_body(server),
-                               .http3_submit = submit,
-                               .http3_context = submit_context};
+    http_response_t limited = {
+        .server = server, .protocol = HTTP_PROTOCOL_3, .status = 429, .max_body_length = http_max_response_body(server), .http3_submit = submit, .http3_context = submit_context};
     return http_response_finish(&limited);
   }
   rate_limiter_record(server->rate_limiter, peer, RATE_EVENT_HTTP_REQUEST);
@@ -893,13 +815,8 @@ asciichat_error_t http_server_dispatch_http3(
   stats_gauge_set(stats_runtime_scope(), STATS_GAUGE_HTTP_STREAMS_ACTIVE, 1);
   uint64_t request_start = time_get_ns();
   if (!http_request_admit(server)) {
-    http_response_t limited = {.server = server,
-                               .protocol = HTTP_PROTOCOL_3,
-                               .status = 429,
-                               .max_body_length =
-                                   http_max_response_body(server),
-                               .http3_submit = submit,
-                               .http3_context = submit_context};
+    http_response_t limited = {
+        .server = server, .protocol = HTTP_PROTOCOL_3, .status = 429, .max_body_length = http_max_response_body(server), .http3_submit = submit, .http3_context = submit_context};
     return http_response_finish(&limited);
   }
   http_response_t response = {.server = server,
@@ -914,24 +831,20 @@ asciichat_error_t http_server_dispatch_http3(
   ASCII_OTEL_ATTR_STRING("http.route", request.info.path);
   ASCII_OTEL_ATTR_STRING("http.protocol", "3");
   ASCII_OTEL_ATTR_STRING("http.backend", "quic-ngtcp2-nghttp3");
-  if (http_server_authorize(&server->config.basic_auth, &request.info,
-                            &response))
+  if (http_server_authorize(&server->config.basic_auth, &request.info, &response))
     server->config.on_request(&request, &response, server->config.user_data);
   if (!response.finished && !response.deferred) {
     asciichat_error_t result = http_response_finish(&response);
     ASCII_OTEL_ATTR_INT("http.status", response.status);
     ASCII_OTEL_ATTR_INT("http.response_bytes", (int64_t)response.body_length);
-    stats_duration_record(stats_runtime_scope(), STATS_DURATION_HTTP_REQUEST,
-                          time_get_ns() - request_start);
+    stats_duration_record(stats_runtime_scope(), STATS_DURATION_HTTP_REQUEST, time_get_ns() - request_start);
     stats_gauge_set(stats_runtime_scope(), STATS_GAUGE_HTTP_STREAMS_ACTIVE, 0);
     if (result == ASCIICHAT_OK && response.protocol == HTTP_PROTOCOL_3)
-      stats_counter_add(stats_runtime_scope(), STATS_COUNTER_HTTP_BYTES_SENT,
-                        response.body_length);
+      stats_counter_add(stats_runtime_scope(), STATS_COUNTER_HTTP_BYTES_SENT, response.body_length);
     SAFE_FREE(response.body);
     return result;
   }
-  stats_duration_record(stats_runtime_scope(), STATS_DURATION_HTTP_REQUEST,
-                        time_get_ns() - request_start);
+  stats_duration_record(stats_runtime_scope(), STATS_DURATION_HTTP_REQUEST, time_get_ns() - request_start);
   stats_gauge_set(stats_runtime_scope(), STATS_GAUGE_HTTP_STREAMS_ACTIVE, 0);
   SAFE_FREE(response.body);
   return ASCIICHAT_OK;
@@ -962,9 +875,7 @@ asciichat_error_t http_request_cancel(http_request_t *r) {
   r->cancelled = true;
   return ASCIICHAT_OK;
 }
-static asciichat_error_t http2_request_cb(http2_connection_t *connection,
-                                          const http2_request_view_t *view,
-                                          void *user_data) {
+static asciichat_error_t http2_request_cb(http2_connection_t *connection, const http2_request_view_t *view, void *user_data) {
   http_server_client_t *client = user_data;
   uint64_t request_start = time_get_ns();
   stats_counter_add(stats_runtime_scope(), STATS_COUNTER_HTTP_REQUESTS, 1);
@@ -979,12 +890,9 @@ static asciichat_error_t http2_request_cb(http2_connection_t *connection,
   request.info.path = view->path;
   request.info.query = view->query;
   request.info.protocol = HTTP_PROTOCOL_2;
-  request.info.header_count = view->header_count < HTTP_HEADER_CAPACITY
-                                  ? view->header_count
-                                  : HTTP_HEADER_CAPACITY;
+  request.info.header_count = view->header_count < HTTP_HEADER_CAPACITY ? view->header_count : HTTP_HEADER_CAPACITY;
   for (size_t i = 0; i < request.info.header_count; ++i)
-    request.headers[i] =
-        (http_header_t){view->headers[i].name, view->headers[i].value};
+    request.headers[i] = (http_header_t){view->headers[i].name, view->headers[i].value};
   request.info.headers = request.headers;
   request.info.peer_address = client->peer_address;
   request.info.user_data = client->server->config.user_data;
@@ -993,37 +901,29 @@ static asciichat_error_t http2_request_cb(http2_connection_t *connection,
   request.body_length = view->body_length;
   request.info.user_data = client->server->config.user_data;
   bool allowed = false;
-  if (rate_limiter_check(client->server->rate_limiter, client->peer_address,
-                         RATE_EVENT_HTTP_REQUEST,
-                         &client->server->request_rate_limit,
-                         &allowed) != ASCIICHAT_OK ||
-      !allowed) {
+  if (rate_limiter_check(client->server->rate_limiter, client->peer_address, RATE_EVENT_HTTP_REQUEST, &client->server->request_rate_limit, &allowed) != ASCIICHAT_OK || !allowed) {
     stats_counter_add(stats_runtime_scope(), STATS_COUNTER_HTTP_REJECTED, 1);
     http_response_t limited = {.server = client->server,
                                .stream = (uv_stream_t *)&client->tcp,
                                .client = client,
                                .http2_stream_id = view->stream_id,
                                .protocol = HTTP_PROTOCOL_2,
-                               .max_body_length =
-                                   http_max_response_body(client->server),
+                               .max_body_length = http_max_response_body(client->server),
                                .status = 429};
     asciichat_error_t result = http_response_finish(&limited);
     SAFE_FREE(limited.body);
-    stats_duration_record(stats_runtime_scope(), STATS_DURATION_HTTP_REQUEST,
-                          time_get_ns() - request_start);
+    stats_duration_record(stats_runtime_scope(), STATS_DURATION_HTTP_REQUEST, time_get_ns() - request_start);
     stats_gauge_set(stats_runtime_scope(), STATS_GAUGE_HTTP_STREAMS_ACTIVE, 0);
     return result;
   }
-  rate_limiter_record(client->server->rate_limiter, client->peer_address,
-                      RATE_EVENT_HTTP_REQUEST);
+  rate_limiter_record(client->server->rate_limiter, client->peer_address, RATE_EVENT_HTTP_REQUEST);
   if (!http_request_admit(client->server)) {
     http_response_t limited = {.server = client->server,
                                .stream = (uv_stream_t *)&client->tcp,
                                .client = client,
                                .http2_stream_id = view->stream_id,
                                .protocol = HTTP_PROTOCOL_2,
-                               .max_body_length =
-                                   http_max_response_body(client->server),
+                               .max_body_length = http_max_response_body(client->server),
                                .status = 429};
     asciichat_error_t result = http_response_finish(&limited);
     SAFE_FREE(limited.body);
@@ -1035,26 +935,21 @@ static asciichat_error_t http2_request_cb(http2_connection_t *connection,
                               .client = client,
                               .http2_stream_id = view->stream_id,
                               .protocol = HTTP_PROTOCOL_2,
-                              .max_body_length =
-                                  http_max_response_body(client->server),
+                              .max_body_length = http_max_response_body(client->server),
                               .inflight_accounted = true,
                               .status = 200};
-  if (http_server_authorize(&client->server->config.basic_auth, &request.info,
-                            &response))
-    client->server->config.on_request(&request, &response,
-                                      client->server->config.user_data);
+  if (http_server_authorize(&client->server->config.basic_auth, &request.info, &response))
+    client->server->config.on_request(&request, &response, client->server->config.user_data);
   if (!response.finished && !response.deferred) {
     asciichat_error_t result = http_response_finish(&response);
     ASCII_OTEL_ATTR_INT("http.status", response.status);
     ASCII_OTEL_ATTR_INT("http.response_bytes", (int64_t)response.body_length);
     SAFE_FREE(response.body);
-    stats_duration_record(stats_runtime_scope(), STATS_DURATION_HTTP_REQUEST,
-                          time_get_ns() - request_start);
+    stats_duration_record(stats_runtime_scope(), STATS_DURATION_HTTP_REQUEST, time_get_ns() - request_start);
     stats_gauge_set(stats_runtime_scope(), STATS_GAUGE_HTTP_STREAMS_ACTIVE, 0);
     return result;
   }
-  stats_duration_record(stats_runtime_scope(), STATS_DURATION_HTTP_REQUEST,
-                        time_get_ns() - request_start);
+  stats_duration_record(stats_runtime_scope(), STATS_DURATION_HTTP_REQUEST, time_get_ns() - request_start);
   stats_gauge_set(stats_runtime_scope(), STATS_GAUGE_HTTP_STREAMS_ACTIVE, 0);
   (void)connection;
   return ASCIICHAT_OK;
@@ -1072,8 +967,7 @@ static void read_cb(uv_stream_t *s, ssize_t n, const uv_buf_t *b) {
     return;
   }
   if (c->tls) {
-    if (BIO_write(SSL_get_rbio(c->tls), base, (int)n) != n ||
-        !tls_handshake(c)) {
+    if (BIO_write(SSL_get_rbio(c->tls), base, (int)n) != n || !tls_handshake(c)) {
       SAFE_FREE(base);
       client_close(c);
       return;
@@ -1099,10 +993,7 @@ static void read_cb(uv_stream_t *s, ssize_t n, const uv_buf_t *b) {
   }
   size_t required = c->length + (size_t)n + 1;
   if (required > c->capacity) {
-    size_t limit =
-        c->server->config.max_request_body_bytes > SIZE_MAX - HTTP_READ_CAPACITY
-            ? SIZE_MAX
-            : c->server->config.max_request_body_bytes + HTTP_READ_CAPACITY;
+    size_t limit = c->server->config.max_request_body_bytes > SIZE_MAX - HTTP_READ_CAPACITY ? SIZE_MAX : c->server->config.max_request_body_bytes + HTTP_READ_CAPACITY;
     if (required > limit) {
       SAFE_FREE(base);
       client_close(c);
@@ -1128,20 +1019,13 @@ static void read_cb(uv_stream_t *s, ssize_t n, const uv_buf_t *b) {
   memcpy(c->buffer + c->length, base, (size_t)n);
   c->length += (size_t)n;
   c->buffer[c->length] = 0;
-  stats_counter_add(stats_runtime_scope(), STATS_COUNTER_HTTP_BYTES_RECEIVED,
-                    (size_t)n);
+  stats_counter_add(stats_runtime_scope(), STATS_COUNTER_HTTP_BYTES_RECEIVED, (size_t)n);
   SAFE_FREE(base);
   static const char h2_preface[] = "PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n";
-  if (!c->http2_mode && c->server->config.enable_http2 &&
-      c->length >= sizeof(h2_preface) - 1 &&
-      memcmp(c->buffer, h2_preface, sizeof(h2_preface) - 1) == 0) {
+  if (!c->http2_mode && c->server->config.enable_http2 && c->length >= sizeof(h2_preface) - 1 && memcmp(c->buffer, h2_preface, sizeof(h2_preface) - 1) == 0) {
     c->http2_mode = true;
-    if (http2_connection_create(&c->http2, http2_request_cb, c,
-                                c->server->config.max_request_body_bytes,
-                                http_max_response_body(c->server)) !=
-            ASCIICHAT_OK ||
-        http2_connection_receive(c->http2, c->buffer, c->length) !=
-            ASCIICHAT_OK) {
+    if (http2_connection_create(&c->http2, http2_request_cb, c, c->server->config.max_request_body_bytes, http_max_response_body(c->server)) != ASCIICHAT_OK ||
+        http2_connection_receive(c->http2, c->buffer, c->length) != ASCIICHAT_OK) {
       client_close(c);
       return;
     }
@@ -1150,15 +1034,12 @@ static void read_cb(uv_stream_t *s, ssize_t n, const uv_buf_t *b) {
       client_close(c);
     return;
   }
-  if (!c->http2_mode && !strstr(c->buffer, "\r\n\r\n") &&
-      c->length > HTTP_HEADER_MAX_BYTES) {
+  if (!c->http2_mode && !strstr(c->buffer, "\r\n\r\n") && c->length > HTTP_HEADER_MAX_BYTES) {
     client_close(c);
     return;
   }
   if (c->http2_mode) {
-    if (http2_connection_receive(c->http2, c->buffer, c->length) !=
-            ASCIICHAT_OK ||
-        http2_flush(c) != ASCIICHAT_OK)
+    if (http2_connection_receive(c->http2, c->buffer, c->length) != ASCIICHAT_OK || http2_flush(c) != ASCIICHAT_OK)
       client_close(c);
     c->length = 0;
     return;
@@ -1175,41 +1056,21 @@ static void read_cb(uv_stream_t *s, ssize_t n, const uv_buf_t *b) {
     return;
   }
   bool allowed = false;
-  if (rate_limiter_check(
-          c->server->rate_limiter, c->peer_address, RATE_EVENT_HTTP_REQUEST,
-          &c->server->request_rate_limit, &allowed) != ASCIICHAT_OK ||
-      !allowed) {
+  if (rate_limiter_check(c->server->rate_limiter, c->peer_address, RATE_EVENT_HTTP_REQUEST, &c->server->request_rate_limit, &allowed) != ASCIICHAT_OK || !allowed) {
     stats_counter_add(stats_runtime_scope(), STATS_COUNTER_HTTP_REJECTED, 1);
-    http_response_t limited = {.server = c->server,
-                               .stream = s,
-                               .protocol = r.info.protocol,
-                               .max_body_length =
-                                   http_max_response_body(c->server),
-                               .status = 429};
+    http_response_t limited = {.server = c->server, .stream = s, .protocol = r.info.protocol, .max_body_length = http_max_response_body(c->server), .status = 429};
     http_response_finish(&limited);
     uv_read_stop(s);
     return;
   }
-  rate_limiter_record(c->server->rate_limiter, c->peer_address,
-                      RATE_EVENT_HTTP_REQUEST);
+  rate_limiter_record(c->server->rate_limiter, c->peer_address, RATE_EVENT_HTTP_REQUEST);
   if (!http_request_admit(c->server)) {
-    http_response_t limited = {.server = c->server,
-                               .stream = s,
-                               .protocol = r.info.protocol,
-                               .max_body_length =
-                                   http_max_response_body(c->server),
-                               .status = 429};
+    http_response_t limited = {.server = c->server, .stream = s, .protocol = r.info.protocol, .max_body_length = http_max_response_body(c->server), .status = 429};
     http_response_finish(&limited);
     uv_read_stop(s);
     return;
   }
-  http_response_t resp = {.server = c->server,
-                          .stream = s,
-                          .client = c,
-                          .protocol = r.info.protocol,
-                          .max_body_length = http_max_response_body(c->server),
-                          .inflight_accounted = true,
-                          .status = 200};
+  http_response_t resp = {.server = c->server, .stream = s, .client = c, .protocol = r.info.protocol, .max_body_length = http_max_response_body(c->server), .inflight_accounted = true, .status = 200};
   uint64_t request_start = time_get_ns();
   ASCII_OTEL_SCOPE(HTTP);
   ASCII_OTEL_ATTR_STRING("http.method", r.info.method);
@@ -1225,8 +1086,7 @@ static void read_cb(uv_stream_t *s, ssize_t n, const uv_buf_t *b) {
   ASCII_OTEL_ATTR_INT("http.status", resp.status);
   ASCII_OTEL_ATTR_INT("http.response_bytes", (int64_t)resp.body_length);
   SAFE_FREE(resp.body);
-  stats_duration_record(stats_runtime_scope(), STATS_DURATION_HTTP_REQUEST,
-                        time_get_ns() - request_start);
+  stats_duration_record(stats_runtime_scope(), STATS_DURATION_HTTP_REQUEST, time_get_ns() - request_start);
   stats_gauge_set(stats_runtime_scope(), STATS_GAUGE_HTTP_STREAMS_ACTIVE, 0);
   uv_read_stop(s);
 }
@@ -1250,17 +1110,12 @@ static void connection_cb(uv_stream_t *l, int status) {
     }
     client_peer_address(c);
     bool allowed = false;
-    if (rate_limiter_check(s->rate_limiter, c->peer_address,
-                           RATE_EVENT_CONNECTION,
-                           &DEFAULT_RATE_LIMITS[RATE_EVENT_CONNECTION],
-                           &allowed) != ASCIICHAT_OK ||
-        !allowed) {
+    if (rate_limiter_check(s->rate_limiter, c->peer_address, RATE_EVENT_CONNECTION, &DEFAULT_RATE_LIMITS[RATE_EVENT_CONNECTION], &allowed) != ASCIICHAT_OK || !allowed) {
       stats_counter_add(stats_runtime_scope(), STATS_COUNTER_HTTP_REJECTED, 1);
       client_close(c);
       return;
     }
-    rate_limiter_record(s->rate_limiter, c->peer_address,
-                        RATE_EVENT_CONNECTION);
+    rate_limiter_record(s->rate_limiter, c->peer_address, RATE_EVENT_CONNECTION);
     c->capacity = HTTP_READ_CAPACITY;
     c->buffer = SAFE_CALLOC(c->capacity, 1, char *);
     if (!c->buffer) {
@@ -1273,8 +1128,7 @@ static void connection_cb(uv_stream_t *l, int status) {
     s->clients = c;
     c->admitted = true;
     s->connections++;
-    stats_gauge_set(stats_runtime_scope(), STATS_GAUGE_HTTP_CONNECTIONS_ACTIVE,
-                    s->connections);
+    stats_gauge_set(stats_runtime_scope(), STATS_GAUGE_HTTP_CONNECTIONS_ACTIVE, s->connections);
     if (s->config.on_connection)
       s->config.on_connection(c->peer_address, true, s->config.user_data);
     if (s->tls_context) {
@@ -1321,30 +1175,20 @@ static void *http_loop_thread(void *arg) {
   uv_run(&s->loop, UV_RUN_DEFAULT);
   return NULL;
 }
-asciichat_error_t http_server_init(http_server_t **out,
-                                   const http_server_config_t *cfg) {
-  if (!out || !cfg || !cfg->on_request ||
-      (!cfg->enable_http1 && !cfg->enable_http2 && !cfg->enable_http3))
-    return SET_ERRNO(
-        ERROR_INVALID_PARAM,
-        "At least one HTTP protocol and a request handler are required");
+asciichat_error_t http_server_init(http_server_t **out, const http_server_config_t *cfg) {
+  if (!out || !cfg || !cfg->on_request || (!cfg->enable_http1 && !cfg->enable_http2 && !cfg->enable_http3))
+    return SET_ERRNO(ERROR_INVALID_PARAM, "At least one HTTP protocol and a request handler are required");
   if (cfg->max_connections == 0 || cfg->max_request_body_bytes == 0)
     return SET_ERRNO(ERROR_INVALID_PARAM, "HTTP limits must be non-zero");
-  if (cfg->basic_auth.enabled &&
-      (!cfg->basic_auth.username || !cfg->basic_auth.password ||
-       !cfg->basic_auth.username[0] || !cfg->basic_auth.password[0]))
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Basic authentication requires non-empty credentials");
-  if ((cfg->enable_http3 && !cfg->http3_endpoint) ||
-      ((cfg->tls_cert_path == NULL) != (cfg->tls_key_path == NULL)))
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "HTTP/3 requires a pre-opened endpoint and TLS requires "
-                     "certificate and key");
+  if (cfg->basic_auth.enabled && (!cfg->basic_auth.username || !cfg->basic_auth.password || !cfg->basic_auth.username[0] || !cfg->basic_auth.password[0]))
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Basic authentication requires non-empty credentials");
+  if ((cfg->enable_http3 && !cfg->http3_endpoint) || ((cfg->tls_cert_path == NULL) != (cfg->tls_key_path == NULL)))
+    return SET_ERRNO(ERROR_INVALID_PARAM, "HTTP/3 requires a pre-opened endpoint and TLS requires "
+                                          "certificate and key");
   http_server_t *s = SAFE_CALLOC(1, sizeof(*s), http_server_t *);
   if (mutex_init(&s->response_mutex, "http_responses") != 0) {
     SAFE_FREE(s);
-    return SET_ERRNO(ERROR_NETWORK,
-                     "Cannot initialize HTTP response synchronization");
+    return SET_ERRNO(ERROR_NETWORK, "Cannot initialize HTTP response synchronization");
   }
   s->rate_limiter = rate_limiter_create_memory();
   if (!s->rate_limiter) {
@@ -1364,35 +1208,23 @@ asciichat_error_t http_server_init(http_server_t **out,
     SSL_CTX_set_app_data(s->tls_context, s);
     SSL_CTX_set_alpn_select_cb(s->tls_context, http_select_alpn, s);
     if (cfg->tls_key_password) {
-      SSL_CTX_set_default_passwd_cb_userdata(s->tls_context,
-                                             (void *)cfg->tls_key_password);
+      SSL_CTX_set_default_passwd_cb_userdata(s->tls_context, (void *)cfg->tls_key_password);
     }
     if (cfg->tls_key_password)
       SSL_CTX_set_default_passwd_cb(s->tls_context, tls_password_cb);
-    if (SSL_CTX_use_certificate_chain_file(s->tls_context,
-                                           cfg->tls_cert_path) != 1 ||
-        SSL_CTX_use_PrivateKey_file(s->tls_context, cfg->tls_key_path,
-                                    SSL_FILETYPE_PEM) != 1 ||
+    if (SSL_CTX_use_certificate_chain_file(s->tls_context, cfg->tls_cert_path) != 1 || SSL_CTX_use_PrivateKey_file(s->tls_context, cfg->tls_key_path, SSL_FILETYPE_PEM) != 1 ||
         SSL_CTX_check_private_key(s->tls_context) != 1) {
       SSL_CTX_free(s->tls_context);
       s->tls_context = NULL;
       rate_limiter_destroy(s->rate_limiter);
       mutex_destroy(&s->response_mutex);
       SAFE_FREE(s);
-      return SET_ERRNO(ERROR_NETWORK,
-                       "Cannot load HTTP TLS certificate or key");
+      return SET_ERRNO(ERROR_NETWORK, "Cannot load HTTP TLS certificate or key");
     }
   }
   s->request_rate_limit.max_events =
-      cfg->max_requests_per_peer
-          ? (uint32_t)(cfg->max_requests_per_peer > UINT32_MAX
-                           ? UINT32_MAX
-                           : cfg->max_requests_per_peer)
-          : DEFAULT_RATE_LIMITS[RATE_EVENT_HTTP_REQUEST].max_events;
-  s->request_rate_limit.window_secs =
-      cfg->request_rate_window_seconds
-          ? cfg->request_rate_window_seconds
-          : DEFAULT_RATE_LIMITS[RATE_EVENT_HTTP_REQUEST].window_secs;
+      cfg->max_requests_per_peer ? (uint32_t)(cfg->max_requests_per_peer > UINT32_MAX ? UINT32_MAX : cfg->max_requests_per_peer) : DEFAULT_RATE_LIMITS[RATE_EVENT_HTTP_REQUEST].max_events;
+  s->request_rate_limit.window_secs = cfg->request_rate_window_seconds ? cfg->request_rate_window_seconds : DEFAULT_RATE_LIMITS[RATE_EVENT_HTTP_REQUEST].window_secs;
   if (uv_loop_init(&s->loop) != 0) {
     rate_limiter_destroy(s->rate_limiter);
     mutex_destroy(&s->response_mutex);
@@ -1447,9 +1279,7 @@ asciichat_error_t http_server_init(http_server_t **out,
 asciichat_error_t http_server_wakeup(http_server_t *s) {
   if (!s || !s->running || uv_is_closing((uv_handle_t *)&s->wake_async))
     return SET_ERRNO(ERROR_INVALID_STATE, "HTTP server is not running");
-  return uv_async_send(&s->wake_async) == 0
-             ? ASCIICHAT_OK
-             : SET_ERRNO(ERROR_NETWORK, "Cannot wake HTTP event loop");
+  return uv_async_send(&s->wake_async) == 0 ? ASCIICHAT_OK : SET_ERRNO(ERROR_NETWORK, "Cannot wake HTTP event loop");
 }
 asciichat_error_t http_server_start(http_server_t *s) {
   if (!s || s->running)
@@ -1465,11 +1295,9 @@ asciichat_error_t http_server_start(http_server_t *s) {
   s->thread_started = true;
   return ASCIICHAT_OK;
 }
-asciichat_error_t http_server_adopt_socket(http_server_t *s,
-                                           intptr_t socket_handle) {
+asciichat_error_t http_server_adopt_socket(http_server_t *s, intptr_t socket_handle) {
   if (!s || s->running || s->adopted_socket || socket_handle < 0)
-    return SET_ERRNO(ERROR_INVALID_STATE,
-                     "HTTP listener cannot adopt this socket");
+    return SET_ERRNO(ERROR_INVALID_STATE, "HTTP listener cannot adopt this socket");
   if (uv_tcp_open(&s->listener, (uv_os_sock_t)socket_handle) != 0)
     return SET_ERRNO(ERROR_NETWORK, "Cannot adopt HTTP listener socket");
   s->adopted_socket = true;
@@ -1477,9 +1305,7 @@ asciichat_error_t http_server_adopt_socket(http_server_t *s,
 }
 asciichat_error_t http_server_run(http_server_t *s) {
   if (!s || s->running || s->thread_started)
-    return SET_ERRNO(
-        ERROR_INVALID_STATE,
-        "HTTP server loop is already running in its worker thread");
+    return SET_ERRNO(ERROR_INVALID_STATE, "HTTP server loop is already running in its worker thread");
   asciichat_error_t result = http_server_start_listener(s);
   if (result != ASCIICHAT_OK)
     return result;

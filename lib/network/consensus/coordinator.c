@@ -20,10 +20,9 @@
 
 /* Round scheduling constants */
 #define CONSENSUS_ROUND_INTERVAL_NS                                            \
-  (5ULL * 60 * NS_PER_SEC_INT) /* 5 minutes                                    \
-                                */
-#define CONSENSUS_COLLECTION_DEADLINE_NS                                       \
-  (30ULL * NS_PER_SEC_INT) /* 30 seconds */
+  (5ULL * 60 * NS_PER_SEC_INT)                                    /* 5 minutes \
+                                                                   */
+#define CONSENSUS_COLLECTION_DEADLINE_NS (30ULL * NS_PER_SEC_INT) /* 30 seconds */
 
 /**
  * @brief Coordinates consensus work for a session: it tracks the participant
@@ -58,21 +57,16 @@ typedef struct consensus_coordinator {
 /**
  * @brief Initialize coordinator with given parameters
  */
-asciichat_error_t consensus_coordinator_create(
-    const uint8_t my_id[SESSION_ID_SIZE], const consensus_topology_t *topology,
-    consensus_election_func_t election_func, void *election_context,
-    consensus_coordinator_t **out_coordinator) {
+asciichat_error_t consensus_coordinator_create(const uint8_t my_id[SESSION_ID_SIZE], const consensus_topology_t *topology, consensus_election_func_t election_func, void *election_context,
+                                               consensus_coordinator_t **out_coordinator) {
   if (!my_id || !topology || !election_func || !out_coordinator) {
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid parameter: my_id=%p, topology=%p, "
                      "election_func=%p, out_coordinator=%p",
-                     (const void *)my_id, (const void *)topology,
-                     (const void *)election_func,
-                     (const void *)out_coordinator);
+                     (const void *)my_id, (const void *)topology, (const void *)election_func, (const void *)out_coordinator);
   }
 
-  consensus_coordinator_t *coordinator =
-      SAFE_MALLOC(sizeof(consensus_coordinator_t), consensus_coordinator_t *);
+  consensus_coordinator_t *coordinator = SAFE_MALLOC(sizeof(consensus_coordinator_t), consensus_coordinator_t *);
   if (!coordinator) {
     return SET_ERRNO(ERROR_MEMORY, "Failed to allocate coordinator");
   }
@@ -85,8 +79,7 @@ asciichat_error_t consensus_coordinator_create(
   coordinator->election_context = election_context;
 
   /* Initialize state machine */
-  asciichat_error_t err =
-      consensus_state_create(my_id, topology, &coordinator->state);
+  asciichat_error_t err = consensus_state_create(my_id, topology, &coordinator->state);
   if (err != ASCIICHAT_OK) {
     return err;
   }
@@ -97,19 +90,14 @@ asciichat_error_t consensus_coordinator_create(
   coordinator->has_stored_result = false;
 
   /* Register coordinator with named registry */
-  char coordinator_name
-      [NETWORK_CONSENSUS_COORDINATOR_COORDINATOR_NAME_BUFFER_SIZE];
-  snprintf(coordinator_name, sizeof(coordinator_name),
-           "consensus_coordinator:node_%u", my_id[0]);
-  NAMED_REGISTER(coordinator, coordinator_name, "consensus_coordinator_t",
-                 "0x%tx", NULL);
+  char coordinator_name[NETWORK_CONSENSUS_COORDINATOR_COORDINATOR_NAME_BUFFER_SIZE];
+  snprintf(coordinator_name, sizeof(coordinator_name), "consensus_coordinator:node_%u", my_id[0]);
+  NAMED_REGISTER(coordinator, coordinator_name, "consensus_coordinator_t", "0x%tx", NULL);
 
   /* Register child state with coordinator as parent */
-  NAMED_REGISTER(coordinator->state, "state", "consensus_state_t", "0x%tx",
-                 (uintptr_t)(const void *)(coordinator));
+  NAMED_REGISTER(coordinator->state, "state", "consensus_state_t", "0x%tx", (uintptr_t)(const void *)(coordinator));
 
-  log_debug("Coordinator created for node %u, first round in 5 minutes",
-            my_id[0]);
+  log_debug("Coordinator created for node %u, first round in 5 minutes", my_id[0]);
 
   *out_coordinator = coordinator;
   defer_cancel(release_coordinator);
@@ -130,34 +118,27 @@ void consensus_coordinator_destroy(consensus_coordinator_t *coordinator) {
 /**
  * @brief Check if we should start a new collection round
  */
-static bool should_start_new_round(consensus_coordinator_t *coordinator,
-                                   uint64_t now_ns) {
+static bool should_start_new_round(consensus_coordinator_t *coordinator, uint64_t now_ns) {
   if (!coordinator || !coordinator->state) {
     return false;
   }
 
-  consensus_state_machine_t current_state =
-      consensus_state_get_current_state(coordinator->state);
+  consensus_state_machine_t current_state = consensus_state_get_current_state(coordinator->state);
   if (current_state != CONSENSUS_STATE_IDLE) {
     return false;
   }
 
-  uint64_t time_since_last_round =
-      time_elapsed_ns(coordinator->last_round_start_ns, now_ns);
+  uint64_t time_since_last_round = time_elapsed_ns(coordinator->last_round_start_ns, now_ns);
   return time_since_last_round >= CONSENSUS_ROUND_INTERVAL_NS;
 }
 
 /**
  * @brief Measure our own metrics and add to state
  */
-static asciichat_error_t
-measure_and_add_metrics(consensus_coordinator_t *coordinator) {
+static asciichat_error_t measure_and_add_metrics(consensus_coordinator_t *coordinator) {
   participant_metrics_t metrics;
   asciichat_error_t err =
-      coordinator->metrics_provider
-          ? coordinator->metrics_provider(coordinator->metrics_context,
-                                          coordinator->my_id, &metrics)
-          : consensus_metrics_measure(coordinator->my_id, &metrics);
+      coordinator->metrics_provider ? coordinator->metrics_provider(coordinator->metrics_context, coordinator->my_id, &metrics) : consensus_metrics_measure(coordinator->my_id, &metrics);
   if (err != ASCIICHAT_OK) {
     return err;
   }
@@ -174,8 +155,7 @@ measure_and_add_metrics(consensus_coordinator_t *coordinator) {
 /**
  * @brief Start a new collection round (leader only)
  */
-static asciichat_error_t
-start_collection_round(consensus_coordinator_t *coordinator, uint64_t now_ns) {
+static asciichat_error_t start_collection_round(consensus_coordinator_t *coordinator, uint64_t now_ns) {
   /* Transition state machine */
   asciichat_error_t err = consensus_state_start_collection(coordinator->state);
   if (err != ASCIICHAT_OK) {
@@ -183,12 +163,10 @@ start_collection_round(consensus_coordinator_t *coordinator, uint64_t now_ns) {
   }
 
   coordinator->last_round_start_ns = now_ns;
-  coordinator->collection_deadline_ns =
-      now_ns + CONSENSUS_COLLECTION_DEADLINE_NS;
+  coordinator->collection_deadline_ns = now_ns + CONSENSUS_COLLECTION_DEADLINE_NS;
   coordinator->next_round_id++;
 
-  log_info("Starting collection round %u, deadline in 30 seconds",
-           coordinator->next_round_id - 1);
+  log_info("Starting collection round %u, deadline in 30 seconds", coordinator->next_round_id - 1);
 
   /* Measure our own metrics immediately */
   err = measure_and_add_metrics(coordinator);
@@ -202,10 +180,8 @@ start_collection_round(consensus_coordinator_t *coordinator, uint64_t now_ns) {
 /**
  * @brief Check if collection has timed out
  */
-static bool has_collection_timed_out(consensus_coordinator_t *coordinator,
-                                     uint64_t now_ns) {
-  consensus_state_machine_t current_state =
-      consensus_state_get_current_state(coordinator->state);
+static bool has_collection_timed_out(consensus_coordinator_t *coordinator, uint64_t now_ns) {
+  consensus_state_machine_t current_state = consensus_state_get_current_state(coordinator->state);
   if (current_state != CONSENSUS_STATE_COLLECTING) {
     return false;
   }
@@ -216,30 +192,24 @@ static bool has_collection_timed_out(consensus_coordinator_t *coordinator,
 /**
  * @brief Complete collection and transition to election (if leader)
  */
-static asciichat_error_t
-complete_collection(consensus_coordinator_t *coordinator) {
-  asciichat_error_t err =
-      consensus_state_collection_complete(coordinator->state);
+static asciichat_error_t complete_collection(consensus_coordinator_t *coordinator) {
+  asciichat_error_t err = consensus_state_collection_complete(coordinator->state);
   if (err != ASCIICHAT_OK) {
     return err;
   }
 
-  consensus_state_machine_t current_state =
-      consensus_state_get_current_state(coordinator->state);
+  consensus_state_machine_t current_state = consensus_state_get_current_state(coordinator->state);
 
   if (current_state == CONSENSUS_STATE_ELECTION_START) {
     /* Leader: Run election */
-    log_info("Leader: Computing election from %d metrics",
-             consensus_state_get_metrics_count(coordinator->state));
+    log_info("Leader: Computing election from %d metrics", consensus_state_get_metrics_count(coordinator->state));
 
     if (coordinator->election_func) {
-      err = coordinator->election_func(coordinator->election_context,
-                                       coordinator->state);
+      err = coordinator->election_func(coordinator->election_context, coordinator->state);
       if (err != ASCIICHAT_OK)
         return err;
     }
-    if (consensus_state_get_current_state(coordinator->state) ==
-        CONSENSUS_STATE_ELECTION_START) {
+    if (consensus_state_get_current_state(coordinator->state) == CONSENSUS_STATE_ELECTION_START) {
       err = consensus_state_compute_election(coordinator->state);
       if (err != ASCIICHAT_OK)
         return err;
@@ -255,8 +225,7 @@ complete_collection(consensus_coordinator_t *coordinator) {
       memcpy(coordinator->stored_host_id, host_id, SESSION_ID_SIZE);
       memcpy(coordinator->stored_backup_id, backup_id, SESSION_ID_SIZE);
       coordinator->has_stored_result = true;
-      log_info("Election complete: host=%u, backup=%u", host_id[0],
-               backup_id[0]);
+      log_info("Election complete: host=%u, backup=%u", host_id[0], backup_id[0]);
     }
   }
 
@@ -266,9 +235,7 @@ complete_collection(consensus_coordinator_t *coordinator) {
 /**
  * @brief Main orchestration loop
  */
-asciichat_error_t
-consensus_coordinator_process(consensus_coordinator_t *coordinator,
-                              uint32_t timeout_ms) {
+asciichat_error_t consensus_coordinator_process(consensus_coordinator_t *coordinator, uint32_t timeout_ms) {
   (void)timeout_ms; /* Currently unused, but kept for future use */
 
   if (!coordinator) {
@@ -289,12 +256,10 @@ consensus_coordinator_process(consensus_coordinator_t *coordinator,
     }
   }
 
-  consensus_state_machine_t current_state =
-      consensus_state_get_current_state(coordinator->state);
+  consensus_state_machine_t current_state = consensus_state_get_current_state(coordinator->state);
 
   /* Check for collection timeout */
-  if (current_state == CONSENSUS_STATE_COLLECTING &&
-      has_collection_timed_out(coordinator, now_ns)) {
+  if (current_state == CONSENSUS_STATE_COLLECTING && has_collection_timed_out(coordinator, now_ns)) {
     log_warn("Collection round timed out, completing early");
     asciichat_error_t err = complete_collection(coordinator);
     if (err != ASCIICHAT_OK) {
@@ -308,9 +273,7 @@ consensus_coordinator_process(consensus_coordinator_t *coordinator,
 /**
  * @brief Update ring topology when participants change
  */
-asciichat_error_t consensus_coordinator_on_ring_members(
-    consensus_coordinator_t *coordinator,
-    const consensus_topology_t *new_topology) {
+asciichat_error_t consensus_coordinator_on_ring_members(consensus_coordinator_t *coordinator, const consensus_topology_t *new_topology) {
   if (!coordinator || !new_topology) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameter");
   }
@@ -318,12 +281,10 @@ asciichat_error_t consensus_coordinator_on_ring_members(
   /* State also borrows the topology while idle. Build a complete replacement
    * before publishing either pointer so a rejected update leaves both valid. */
   consensus_state_t *replacement = NULL;
-  asciichat_error_t err =
-      consensus_state_create(coordinator->my_id, new_topology, &replacement);
+  asciichat_error_t err = consensus_state_create(coordinator->my_id, new_topology, &replacement);
   if (err != ASCIICHAT_OK)
     return err;
-  consensus_state_machine_t current_state =
-      consensus_state_get_current_state(coordinator->state);
+  consensus_state_machine_t current_state = consensus_state_get_current_state(coordinator->state);
   if (current_state != CONSENSUS_STATE_IDLE)
     log_warn("Ring topology changed during round, resetting state");
   consensus_state_destroy(coordinator->state);
@@ -337,19 +298,14 @@ asciichat_error_t consensus_coordinator_on_ring_members(
 /**
  * @brief Handle STATS_COLLECTION_START packet
  */
-asciichat_error_t
-consensus_coordinator_on_collection_start(consensus_coordinator_t *coordinator,
-                                          uint32_t round_id,
-                                          uint64_t deadline_ns) {
+asciichat_error_t consensus_coordinator_on_collection_start(consensus_coordinator_t *coordinator, uint32_t round_id, uint64_t deadline_ns) {
   if (!coordinator) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Coordinator is NULL");
   }
 
-  consensus_state_machine_t current_state =
-      consensus_state_get_current_state(coordinator->state);
+  consensus_state_machine_t current_state = consensus_state_get_current_state(coordinator->state);
   if (current_state != CONSENSUS_STATE_IDLE) {
-    return SET_ERRNO(ERROR_INVALID_STATE,
-                     "Cannot start collection, state is %d", current_state);
+    return SET_ERRNO(ERROR_INVALID_STATE, "Cannot start collection, state is %d", current_state);
   }
 
   /* Start collection */
@@ -368,9 +324,7 @@ consensus_coordinator_on_collection_start(consensus_coordinator_t *coordinator,
   }
 
   uint64_t now_ns = time_get_ns();
-  log_dev("Collection started: round_id=%u, deadline in %u seconds", round_id,
-          (unsigned int)((deadline_ns > now_ns ? deadline_ns - now_ns : 0) /
-                         NS_PER_SEC_INT));
+  log_dev("Collection started: round_id=%u, deadline in %u seconds", round_id, (unsigned int)((deadline_ns > now_ns ? deadline_ns - now_ns : 0) / NS_PER_SEC_INT));
 
   return ASCIICHAT_OK;
 }
@@ -378,26 +332,19 @@ consensus_coordinator_on_collection_start(consensus_coordinator_t *coordinator,
 /**
  * @brief Handle STATS_UPDATE packet
  */
-asciichat_error_t
-consensus_coordinator_on_stats_update(consensus_coordinator_t *coordinator,
-                                      const uint8_t sender_id[SESSION_ID_SIZE],
-                                      const participant_metrics_t *metrics,
-                                      uint8_t num_metrics) {
+asciichat_error_t consensus_coordinator_on_stats_update(consensus_coordinator_t *coordinator, const uint8_t sender_id[SESSION_ID_SIZE], const participant_metrics_t *metrics, uint8_t num_metrics) {
   if (!coordinator || !sender_id || !metrics) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameter");
   }
 
-  consensus_state_machine_t current_state =
-      consensus_state_get_current_state(coordinator->state);
+  consensus_state_machine_t current_state = consensus_state_get_current_state(coordinator->state);
   if (current_state != CONSENSUS_STATE_COLLECTING) {
-    return SET_ERRNO(ERROR_INVALID_STATE, "Cannot accept metrics, state is %d",
-                     current_state);
+    return SET_ERRNO(ERROR_INVALID_STATE, "Cannot accept metrics, state is %d", current_state);
   }
 
   /* Add all metrics to state */
   for (int i = 0; i < num_metrics; i++) {
-    asciichat_error_t err =
-        consensus_state_add_metrics(coordinator->state, &metrics[i]);
+    asciichat_error_t err = consensus_state_add_metrics(coordinator->state, &metrics[i]);
     if (err != ASCIICHAT_OK) {
       log_warn("Failed to add metric %d: %d", i, err);
     }
@@ -411,10 +358,7 @@ consensus_coordinator_on_stats_update(consensus_coordinator_t *coordinator,
 /**
  * @brief Handle ELECTION_RESULT packet
  */
-asciichat_error_t consensus_coordinator_on_election_result(
-    consensus_coordinator_t *coordinator,
-    const uint8_t host_id[SESSION_ID_SIZE],
-    const uint8_t backup_id[SESSION_ID_SIZE]) {
+asciichat_error_t consensus_coordinator_on_election_result(consensus_coordinator_t *coordinator, const uint8_t host_id[SESSION_ID_SIZE], const uint8_t backup_id[SESSION_ID_SIZE]) {
   if (!coordinator || !host_id || !backup_id) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameter");
   }
@@ -424,12 +368,10 @@ asciichat_error_t consensus_coordinator_on_election_result(
   memcpy(coordinator->stored_backup_id, backup_id, SESSION_ID_SIZE);
   coordinator->has_stored_result = true;
 
-  log_info("Election result received: host=%u, backup=%u", host_id[0],
-           backup_id[0]);
+  log_info("Election result received: host=%u, backup=%u", host_id[0], backup_id[0]);
 
   /* Transition state back to IDLE */
-  consensus_state_machine_t current_state =
-      consensus_state_get_current_state(coordinator->state);
+  consensus_state_machine_t current_state = consensus_state_get_current_state(coordinator->state);
   if (current_state == CONSENSUS_STATE_ELECTION_COMPLETE) {
     asciichat_error_t err = consensus_state_reset_to_idle(coordinator->state);
     if (err != ASCIICHAT_OK) {
@@ -443,23 +385,17 @@ asciichat_error_t consensus_coordinator_on_election_result(
 /**
  * @brief Get currently elected host
  */
-asciichat_error_t consensus_coordinator_get_current_host(
-    const consensus_coordinator_t *coordinator,
-    uint8_t out_host_id[SESSION_ID_SIZE],
-    uint8_t out_backup_id[SESSION_ID_SIZE]) {
+asciichat_error_t consensus_coordinator_get_current_host(const consensus_coordinator_t *coordinator, uint8_t out_host_id[SESSION_ID_SIZE], uint8_t out_backup_id[SESSION_ID_SIZE]) {
   if (!coordinator || !out_host_id || !out_backup_id) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameter");
   }
 
   /* Try to get from current state first */
-  consensus_state_machine_t current_state =
-      consensus_state_get_current_state(coordinator->state);
+  consensus_state_machine_t current_state = consensus_state_get_current_state(coordinator->state);
   if (current_state == CONSENSUS_STATE_ELECTION_COMPLETE) {
-    asciichat_error_t err =
-        consensus_state_get_elected_host(coordinator->state, out_host_id);
+    asciichat_error_t err = consensus_state_get_elected_host(coordinator->state, out_host_id);
     if (err == ASCIICHAT_OK) {
-      err =
-          consensus_state_get_elected_backup(coordinator->state, out_backup_id);
+      err = consensus_state_get_elected_backup(coordinator->state, out_backup_id);
     }
     if (err == ASCIICHAT_OK) {
       return ASCIICHAT_OK;
@@ -479,8 +415,7 @@ asciichat_error_t consensus_coordinator_get_current_host(
 /**
  * @brief Get current coordinator state
  */
-consensus_state_machine_t
-consensus_coordinator_get_state(const consensus_coordinator_t *coordinator) {
+consensus_state_machine_t consensus_coordinator_get_state(const consensus_coordinator_t *coordinator) {
   if (!coordinator || !coordinator->state) {
     return CONSENSUS_STATE_FAILED;
   }
@@ -490,15 +425,13 @@ consensus_coordinator_get_state(const consensus_coordinator_t *coordinator) {
 /**
  * @brief Get time until next round
  */
-uint64_t consensus_coordinator_time_until_next_round(
-    const consensus_coordinator_t *coordinator) {
+uint64_t consensus_coordinator_time_until_next_round(const consensus_coordinator_t *coordinator) {
   if (!coordinator) {
     return 0;
   }
 
   uint64_t now_ns = time_get_ns();
-  uint64_t next_round_ns =
-      coordinator->last_round_start_ns + CONSENSUS_ROUND_INTERVAL_NS;
+  uint64_t next_round_ns = coordinator->last_round_start_ns + CONSENSUS_ROUND_INTERVAL_NS;
 
   if (now_ns >= next_round_ns) {
     return 0;
@@ -510,17 +443,14 @@ uint64_t consensus_coordinator_time_until_next_round(
 /**
  * @brief Get count of metrics in current round
  */
-int consensus_coordinator_get_metrics_count(
-    const consensus_coordinator_t *coordinator) {
+int consensus_coordinator_get_metrics_count(const consensus_coordinator_t *coordinator) {
   if (!coordinator || !coordinator->state) {
     return -1;
   }
   return consensus_state_get_metrics_count(coordinator->state);
 }
 
-void consensus_coordinator_set_metrics_provider(
-    consensus_coordinator_t *coordinator,
-    consensus_metrics_provider_fn provider, void *context) {
+void consensus_coordinator_set_metrics_provider(consensus_coordinator_t *coordinator, consensus_metrics_provider_fn provider, void *context) {
   if (!coordinator)
     return;
   coordinator->metrics_provider = provider;

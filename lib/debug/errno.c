@@ -36,12 +36,13 @@ static void debug_errno_print_errno(void) {
   errno_print_history();
   errno_print_hash_stats();
 }
-void debug_errno_print(void) { debug_errno_print_errno(); }
+void debug_errno_print(void) {
+  debug_errno_print_errno();
+}
 void debug_errno_print_delayed(uint64_t delay) {
   if (!g_debug_errno_initialized)
     return;
-  debug_report_schedule(&g_debug_errno_mutex, &g_debug_errno_condition,
-                        &g_debug_errno_errno_deadline, delay);
+  debug_report_schedule(&g_debug_errno_mutex, &g_debug_errno_condition, &g_debug_errno_errno_deadline, delay);
 }
 void debug_errno_trigger_print(void) {
   // Do not signal a condition variable or invoke diagnostic hooks in a signal
@@ -57,8 +58,7 @@ void debug_errno_poll(void) {
   uint64_t now = time_get_ns();
   bool all = atomic_exchange_bool_impl(&g_debug_errno_signal, false);
   mutex_lock(&g_debug_errno_mutex);
-  bool errors =
-      g_debug_errno_errno_deadline && now >= g_debug_errno_errno_deadline;
+  bool errors = g_debug_errno_errno_deadline && now >= g_debug_errno_errno_deadline;
   if (errors)
     g_debug_errno_errno_deadline = 0;
   mutex_unlock(&g_debug_errno_mutex);
@@ -98,12 +98,10 @@ asciichat_error_t debug_errno_start_thread(void) {
   const options_t *opts = options_get();
   if (opts) {
     if (opts->debug_errno_stacks_time > 0.0)
-      debug_errno_print_delayed(
-          (uint64_t)(opts->debug_errno_stacks_time * NS_PER_SEC_INT));
+      debug_errno_print_delayed((uint64_t)(opts->debug_errno_stacks_time * NS_PER_SEC_INT));
   }
 #ifndef EMSCRIPTEN_BUILD
-  if (platform_thread_create(&g_debug_errno_thread, "debug_errno",
-                             debug_errno_worker, NULL) != 0)
+  if (platform_thread_create(&g_debug_errno_thread, "debug_errno", debug_errno_worker, NULL) != 0)
     return SET_ERRNO(ERROR_THREAD, "Cannot start diagnostics worker");
 #endif
   g_debug_errno_started = true;

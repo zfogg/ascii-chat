@@ -61,15 +61,12 @@ struct asciichat_mdns_t {
   int socket_fd;                                 /**< UDP socket for mDNS */
   asciichat_mdns_discovery_callback_fn callback; /**< Discovery callback */
   void *callback_data;                           /**< User data for callback */
-  uint8_t *buffer;        /**< I/O buffer for mDNS packets */
-  size_t buffer_capacity; /**< Buffer capacity */
+  uint8_t *buffer;                               /**< I/O buffer for mDNS packets */
+  size_t buffer_capacity;                        /**< Buffer capacity */
   bool advertising;
   _Atomic bool stop_advertising;
   platform_thread_t advertiser;
-  char service_type[NETWORK_MDNS_SERVICE_TYPE_BUFFER_SIZE],
-      instance[NETWORK_MDNS_INSTANCE_BUFFER_SIZE],
-      host[NETWORK_MDNS_HOST_BUFFER_SIZE],
-      query_service[NETWORK_MDNS_QUERY_SERVICE_BUFFER_SIZE];
+  char service_type[NETWORK_MDNS_SERVICE_TYPE_BUFFER_SIZE], instance[NETWORK_MDNS_INSTANCE_BUFFER_SIZE], host[NETWORK_MDNS_HOST_BUFFER_SIZE], query_service[NETWORK_MDNS_QUERY_SERVICE_BUFFER_SIZE];
   char txt[MDNS_MAX_TXT_RECORDS][NETWORK_MDNS_TXT_BUFFER_SIZE];
   mdns_record_t ptr, additional[18];
   size_t additional_count;
@@ -99,32 +96,24 @@ static void bonjour_query_close(asciichat_mdns_t *mdns) {
   mdns->query_error = kDNSServiceErr_NoError;
 }
 
-static void bonjour_record_error(asciichat_mdns_t *mdns,
-                                 DNSServiceErrorType error) {
+static void bonjour_record_error(asciichat_mdns_t *mdns, DNSServiceErrorType error) {
   // An individual record may disappear while the remaining services are
   // resolved.
-  if (error != kDNSServiceErr_NoSuchName &&
-      error != kDNSServiceErr_NoSuchRecord)
+  if (error != kDNSServiceErr_NoSuchName && error != kDNSServiceErr_NoSuchRecord)
     mdns->query_error = error;
 }
 
-static void bonjour_address(DNSServiceRef ref, DNSServiceFlags flags,
-                            uint32_t interface_index, DNSServiceErrorType error,
-                            const char *hostname,
-                            const struct sockaddr *address, uint32_t ttl,
+static void bonjour_address(DNSServiceRef ref, DNSServiceFlags flags, uint32_t interface_index, DNSServiceErrorType error, const char *hostname, const struct sockaddr *address, uint32_t ttl,
                             void *context) {
   bonjour_resolver_t *resolver = context;
   if (error != kDNSServiceErr_NoError) {
     bonjour_record_error(resolver->owner, error);
     return;
   }
-  if (!(flags & kDNSServiceFlagsAdd) || !address ||
-      address->sa_family != AF_INET)
+  if (!(flags & kDNSServiceFlagsAdd) || !address || address->sa_family != AF_INET)
     return;
-  const uint8_t *ip =
-      (const uint8_t *)&((const struct sockaddr_in *)address)->sin_addr;
-  safe_snprintf(resolver->found.ipv4, sizeof(resolver->found.ipv4),
-                "%u.%u.%u.%u", ip[0], ip[1], ip[2], ip[3]);
+  const uint8_t *ip = (const uint8_t *)&((const struct sockaddr_in *)address)->sin_addr;
+  safe_snprintf(resolver->found.ipv4, sizeof(resolver->found.ipv4), "%u.%u.%u.%u", ip[0], ip[1], ip[2], ip[3]);
   resolver->found.ttl = ttl;
   resolver->owner->callback(&resolver->found, resolver->owner->callback_data);
   (void)ref;
@@ -132,12 +121,8 @@ static void bonjour_address(DNSServiceRef ref, DNSServiceFlags flags,
   (void)hostname;
 }
 
-static void bonjour_resolved(DNSServiceRef ref, DNSServiceFlags flags,
-                             uint32_t interface_index,
-                             DNSServiceErrorType error, const char *fullname,
-                             const char *host, uint16_t port,
-                             uint16_t txt_length, const unsigned char *txt,
-                             void *context) {
+static void bonjour_resolved(DNSServiceRef ref, DNSServiceFlags flags, uint32_t interface_index, DNSServiceErrorType error, const char *fullname, const char *host, uint16_t port, uint16_t txt_length,
+                             const unsigned char *txt, void *context) {
   bonjour_resolver_t *resolver = context;
   asciichat_mdns_t *mdns = resolver->owner;
   if (error != kDNSServiceErr_NoError) {
@@ -150,16 +135,12 @@ static void bonjour_resolved(DNSServiceRef ref, DNSServiceFlags flags,
   SAFE_STRNCPY(found->host, host, sizeof(found->host));
   found->port = ntohs(port);
   uint8_t length = 0;
-  const void *session =
-      TXTRecordGetValuePtr(txt_length, txt, "session_string", &length);
+  const void *session = TXTRecordGetValuePtr(txt_length, txt, "session_string", &length);
   if (session)
-    safe_snprintf(found->txt, sizeof(found->txt), "session_string=%.*s",
-                  (int)length, (const char *)session);
+    safe_snprintf(found->txt, sizeof(found->txt), "session_string=%.*s", (int)length, (const char *)session);
   if (resolver->address_ref)
     return;
-  error = DNSServiceGetAddrInfo(&resolver->address_ref, 0, interface_index,
-                                kDNSServiceProtocol_IPv4, host, bonjour_address,
-                                resolver);
+  error = DNSServiceGetAddrInfo(&resolver->address_ref, 0, interface_index, kDNSServiceProtocol_IPv4, host, bonjour_address, resolver);
   if (error != kDNSServiceErr_NoError)
     bonjour_record_error(mdns, error);
   (void)ref;
@@ -167,10 +148,7 @@ static void bonjour_resolved(DNSServiceRef ref, DNSServiceFlags flags,
   (void)interface_index;
 }
 
-static void bonjour_browsed(DNSServiceRef ref, DNSServiceFlags flags,
-                            uint32_t interface_index, DNSServiceErrorType error,
-                            const char *name, const char *type,
-                            const char *domain, void *context) {
+static void bonjour_browsed(DNSServiceRef ref, DNSServiceFlags flags, uint32_t interface_index, DNSServiceErrorType error, const char *name, const char *type, const char *domain, void *context) {
   asciichat_mdns_t *mdns = context;
   if (error != kDNSServiceErr_NoError) {
     mdns->query_error = error;
@@ -182,8 +160,7 @@ static void bonjour_browsed(DNSServiceRef ref, DNSServiceFlags flags,
   memset(resolver, 0, sizeof(*resolver));
   resolver->owner = mdns;
   SAFE_STRNCPY(resolver->name, name, sizeof(resolver->name));
-  error = DNSServiceResolve(&resolver->ref, 0, interface_index, name, type,
-                            domain, bonjour_resolved, resolver);
+  error = DNSServiceResolve(&resolver->ref, 0, interface_index, name, type, domain, bonjour_resolved, resolver);
   if (error == kDNSServiceErr_NoError)
     ++mdns->resolver_count;
   else
@@ -191,8 +168,7 @@ static void bonjour_browsed(DNSServiceRef ref, DNSServiceFlags flags,
   (void)ref;
 }
 
-static asciichat_error_t bonjour_update(asciichat_mdns_t *mdns,
-                                        int timeout_ms) {
+static asciichat_error_t bonjour_update(asciichat_mdns_t *mdns, int timeout_ms) {
   DNSServiceRef refs[129];
   struct pollfd fds[129];
   size_t count = 0;
@@ -204,15 +180,11 @@ static asciichat_error_t bonjour_update(asciichat_mdns_t *mdns,
       refs[count++] = mdns->resolvers[i].address_ref;
   }
   for (size_t i = 0; i < count; ++i)
-    fds[i] =
-        (struct pollfd){.fd = DNSServiceRefSockFD(refs[i]), .events = POLLIN};
-  if (count &&
-      socket_poll(fds, count, (int64_t)timeout_ms * NS_PER_MS_INT) > 0) {
+    fds[i] = (struct pollfd){.fd = DNSServiceRefSockFD(refs[i]), .events = POLLIN};
+  if (count && socket_poll(fds, count, (int64_t)timeout_ms * NS_PER_MS_INT) > 0) {
     for (size_t i = 0; i < count; ++i) {
       if (fds[i].revents & (POLLERR | POLLHUP | POLLNVAL)) {
-        mdns->query_error = fds[i].revents & POLLNVAL
-                                ? kDNSServiceErr_BadReference
-                                : kDNSServiceErr_ServiceNotRunning;
+        mdns->query_error = fds[i].revents & POLLNVAL ? kDNSServiceErr_BadReference : kDNSServiceErr_ServiceNotRunning;
         continue;
       }
       if (!(fds[i].revents & POLLIN))
@@ -223,8 +195,7 @@ static asciichat_error_t bonjour_update(asciichat_mdns_t *mdns,
     }
   }
   if (mdns->query_error != kDNSServiceErr_NoError)
-    return SET_ERRNO(ERROR_NETWORK, "Bonjour discovery failed (error %d)",
-                     mdns->query_error);
+    return SET_ERRNO(ERROR_NETWORK, "Bonjour discovery failed (error %d)", mdns->query_error);
   return ASCIICHAT_OK;
 }
 #endif
@@ -233,8 +204,7 @@ static asciichat_error_t bonjour_update(asciichat_mdns_t *mdns,
 #define MDNS_BUFFER_SIZE (4 * 1024)
 
 asciichat_mdns_t *asciichat_mdns_init(void) {
-  asciichat_mdns_t *mdns =
-      SAFE_MALLOC(sizeof(asciichat_mdns_t), asciichat_mdns_t *);
+  asciichat_mdns_t *mdns = SAFE_MALLOC(sizeof(asciichat_mdns_t), asciichat_mdns_t *);
   if (!mdns) {
     SET_ERRNO(ERROR_MEMORY, "Failed to allocate mDNS context");
     return NULL;
@@ -260,8 +230,7 @@ asciichat_mdns_t *asciichat_mdns_init(void) {
     return NULL;
   }
 
-  log_dev("mDNS context initialized (socket: %d, buffer: %zu bytes)",
-          mdns->socket_fd, mdns->buffer_capacity);
+  log_dev("mDNS context initialized (socket: %d, buffer: %zu bytes)", mdns->socket_fd, mdns->buffer_capacity);
 
   // Register mDNS context for debugging
   NAMED_REGISTER_CONTEXT(mdns, "asciichat_mdns", "mdns_context", NULL);
@@ -280,28 +249,19 @@ static void mdns_stop_advertising(asciichat_mdns_t *mdns) {
 #else
   atomic_store(&mdns->stop_advertising, true);
   thread_join(&mdns->advertiser, NULL);
-  mdns_goodbye_multicast(mdns->socket_fd, mdns->buffer, mdns->buffer_capacity,
-                         mdns->ptr, NULL, 0, mdns->additional,
-                         mdns->additional_count);
+  mdns_goodbye_multicast(mdns->socket_fd, mdns->buffer, mdns->buffer_capacity, mdns->ptr, NULL, 0, mdns->additional, mdns->additional_count);
 #endif
   mdns->advertising = false;
 }
 
-static int mdns_service_callback(int sock, const struct sockaddr *from,
-                                 size_t addrlen, mdns_entry_type_t entry,
-                                 uint16_t query_id, uint16_t rtype,
-                                 uint16_t rclass, uint32_t ttl,
-                                 const void *data, size_t size,
-                                 size_t name_offset, size_t name_length,
-                                 size_t record_offset, size_t record_length,
-                                 void *user_data) {
+static int mdns_service_callback(int sock, const struct sockaddr *from, size_t addrlen, mdns_entry_type_t entry, uint16_t query_id, uint16_t rtype, uint16_t rclass, uint32_t ttl, const void *data,
+                                 size_t size, size_t name_offset, size_t name_length, size_t record_offset, size_t record_length, void *user_data) {
   (void)ttl;
   (void)name_length;
   (void)record_offset;
   (void)record_length;
   asciichat_mdns_t *mdns = user_data;
-  if (entry != MDNS_ENTRYTYPE_QUESTION ||
-      (rtype != MDNS_RECORDTYPE_PTR && rtype != MDNS_RECORDTYPE_ANY))
+  if (entry != MDNS_ENTRYTYPE_QUESTION || (rtype != MDNS_RECORDTYPE_PTR && rtype != MDNS_RECORDTYPE_ANY))
     return 0;
   char name[NETWORK_MDNS_NAME_BUFFER_SIZE] = {0};
   mdns_string_extract(data, size, &name_offset, name, sizeof(name) - 1);
@@ -309,14 +269,9 @@ static int mdns_service_callback(int sock, const struct sockaddr *from,
     return 0;
   uint8_t response[MDNS_BUFFER_SIZE];
   if (rclass & MDNS_UNICAST_RESPONSE)
-    mdns_query_answer_unicast(sock, from, addrlen, response, sizeof(response),
-                              query_id, (mdns_record_type_t)rtype, name,
-                              strlen(name), mdns->ptr, NULL, 0,
-                              mdns->additional, mdns->additional_count);
+    mdns_query_answer_unicast(sock, from, addrlen, response, sizeof(response), query_id, (mdns_record_type_t)rtype, name, strlen(name), mdns->ptr, NULL, 0, mdns->additional, mdns->additional_count);
   else
-    mdns_query_answer_multicast(sock, response, sizeof(response), mdns->ptr,
-                                NULL, 0, mdns->additional,
-                                mdns->additional_count);
+    mdns_query_answer_multicast(sock, response, sizeof(response), mdns->ptr, NULL, 0, mdns->additional, mdns->additional_count);
   return 0;
 }
 
@@ -325,8 +280,7 @@ static void *mdns_advertiser(void *data) {
   while (!atomic_load(&mdns->stop_advertising)) {
     struct pollfd fd = {.fd = mdns->socket_fd, .events = POLLIN};
     if (socket_poll(&fd, 1, 100 * NS_PER_MS_INT) > 0)
-      mdns_socket_listen(mdns->socket_fd, mdns->buffer, mdns->buffer_capacity,
-                         mdns_service_callback, mdns);
+      mdns_socket_listen(mdns->socket_fd, mdns->buffer, mdns->buffer_capacity, mdns_service_callback, mdns);
   }
   return NULL;
 }
@@ -349,33 +303,24 @@ void asciichat_mdns_destroy(asciichat_mdns_t *mdns) {
   log_debug("mDNS context shutdown");
 }
 
-asciichat_error_t
-asciichat_mdns_advertise(asciichat_mdns_t *mdns,
-                         const asciichat_mdns_service_t *service) {
+asciichat_error_t asciichat_mdns_advertise(asciichat_mdns_t *mdns, const asciichat_mdns_service_t *service) {
   if (!mdns || !service) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "mDNS context or service is NULL");
   }
 
   if (!service->name || !service->type || !service->host) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Service name, type, or host is NULL");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Service name, type, or host is NULL");
   }
 
-  log_debug("Advertising mDNS service: %s (%s:%d)", service->name,
-            service->host, service->port);
+  log_debug("Advertising mDNS service: %s (%s:%d)", service->name, service->host, service->port);
 
-  if (!service->port || !service->name[0] || !service->type[0] ||
-      !service->host[0] || service->txt_count > 16 ||
-      (service->txt_count && !service->txt_records))
+  if (!service->port || !service->name[0] || !service->type[0] || !service->host[0] || service->txt_count > 16 || (service->txt_count && !service->txt_records))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid mDNS service records");
-  if (strlen(service->name) > 55 || strlen(service->type) > 180 ||
-      strlen(service->host) > 240)
+  if (strlen(service->name) > 55 || strlen(service->type) > 180 || strlen(service->host) > 240)
     return SET_ERRNO(ERROR_INVALID_PARAM, "mDNS service name is too long");
   for (size_t i = 0; i < service->txt_count; ++i)
-    if (!service->txt_records[i] ||
-        strlen(service->txt_records[i]) >= sizeof(mdns->txt[i]))
-      return SET_ERRNO(ERROR_INVALID_PARAM,
-                       "mDNS TXT record is missing or too long");
+    if (!service->txt_records[i] || strlen(service->txt_records[i]) >= sizeof(mdns->txt[i]))
+      return SET_ERRNO(ERROR_INVALID_PARAM, "mDNS TXT record is missing or too long");
   mdns_stop_advertising(mdns);
 #ifdef __APPLE__
   TXTRecordRef txt_record;
@@ -390,86 +335,51 @@ asciichat_mdns_advertise(asciichat_mdns_t *mdns,
     regtype[regtype_length - 1] = '\0';
   for (size_t i = 0; i < service->txt_count; ++i) {
     const char *separator = strchr(service->txt_records[i], '=');
-    size_t key_length = separator
-                            ? (size_t)(separator - service->txt_records[i])
-                            : strlen(service->txt_records[i]);
+    size_t key_length = separator ? (size_t)(separator - service->txt_records[i]) : strlen(service->txt_records[i]);
     if (!key_length || key_length >= 256) {
       TXTRecordDeallocate(&txt_record);
       return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid mDNS TXT record key");
     }
     char key[NETWORK_MDNS_KEY_BUFFER_SIZE];
-    safe_snprintf(key, sizeof(key), "%.*s", (int)key_length,
-                  service->txt_records[i]);
+    safe_snprintf(key, sizeof(key), "%.*s", (int)key_length, service->txt_records[i]);
     const void *value = separator ? separator + 1 : NULL;
     size_t value_length = separator ? strlen(separator + 1) : 0;
-    if (value_length > UINT8_MAX ||
-        TXTRecordSetValue(&txt_record, key, (uint8_t)value_length, value) !=
-            kDNSServiceErr_NoError) {
+    if (value_length > UINT8_MAX || TXTRecordSetValue(&txt_record, key, (uint8_t)value_length, value) != kDNSServiceErr_NoError) {
       TXTRecordDeallocate(&txt_record);
       return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid mDNS TXT record value");
     }
   }
   char instance_name[NETWORK_MDNS_INSTANCE_NAME_BUFFER_SIZE];
-  safe_snprintf(instance_name, sizeof(instance_name), "%s-%u", service->name,
-                service->port);
-  DNSServiceErrorType error = DNSServiceRegister(
-      &mdns->dns_service_ref, 0, kDNSServiceInterfaceIndexAny, instance_name,
-      regtype, NULL, NULL, htons(service->port),
-      TXTRecordGetLength(&txt_record), TXTRecordGetBytesPtr(&txt_record), NULL,
-      NULL);
+  safe_snprintf(instance_name, sizeof(instance_name), "%s-%u", service->name, service->port);
+  DNSServiceErrorType error = DNSServiceRegister(&mdns->dns_service_ref, 0, kDNSServiceInterfaceIndexAny, instance_name, regtype, NULL, NULL, htons(service->port), TXTRecordGetLength(&txt_record),
+                                                 TXTRecordGetBytesPtr(&txt_record), NULL, NULL);
   TXTRecordDeallocate(&txt_record);
   if (error != kDNSServiceErr_NoError)
-    return SET_ERRNO(ERROR_NETWORK,
-                     "Cannot register mDNS service with Bonjour (error %d)",
-                     error);
+    return SET_ERRNO(ERROR_NETWORK, "Cannot register mDNS service with Bonjour (error %d)", error);
   mdns->advertising = true;
   return ASCIICHAT_OK;
 #else
   mdns_socket_close(mdns->socket_fd);
-  struct sockaddr_in listen_address = {.sin_family = AF_INET,
-                                       .sin_port = htons(MDNS_PORT)};
+  struct sockaddr_in listen_address = {.sin_family = AF_INET, .sin_port = htons(MDNS_PORT)};
   mdns->socket_fd = mdns_socket_open_ipv4(&listen_address);
   if (mdns->socket_fd < 0)
-    return SET_ERRNO(ERROR_NETWORK_BIND,
-                     "Cannot listen for mDNS service queries");
-  safe_snprintf(
-      mdns->service_type, sizeof(mdns->service_type), "%s%s", service->type,
-      strstr(service->type, ".local")
-          ? (service->type[strlen(service->type) - 1] == '.' ? "" : ".")
-          : ".local.");
-  safe_snprintf(mdns->instance, sizeof(mdns->instance), "%s-%u.%s",
-                service->name, service->port, mdns->service_type);
-  safe_snprintf(
-      mdns->host, sizeof(mdns->host), "%s%s", service->host,
-      strstr(service->host, ".local")
-          ? (service->host[strlen(service->host) - 1] == '.' ? "" : ".")
-          : ".local.");
+    return SET_ERRNO(ERROR_NETWORK_BIND, "Cannot listen for mDNS service queries");
+  safe_snprintf(mdns->service_type, sizeof(mdns->service_type), "%s%s", service->type, strstr(service->type, ".local") ? (service->type[strlen(service->type) - 1] == '.' ? "" : ".") : ".local.");
+  safe_snprintf(mdns->instance, sizeof(mdns->instance), "%s-%u.%s", service->name, service->port, mdns->service_type);
+  safe_snprintf(mdns->host, sizeof(mdns->host), "%s%s", service->host, strstr(service->host, ".local") ? (service->host[strlen(service->host) - 1] == '.' ? "" : ".") : ".local.");
   mdns_string_t type = {mdns->service_type, strlen(mdns->service_type)};
   mdns_string_t instance = {mdns->instance, strlen(mdns->instance)};
-  mdns->ptr = (mdns_record_t){
-      .name = type, .type = MDNS_RECORDTYPE_PTR, .data.ptr.name = instance};
-  mdns->additional[0] =
-      (mdns_record_t){.name = instance,
-                      .type = MDNS_RECORDTYPE_SRV,
-                      .data.srv = {.name = {mdns->host, strlen(mdns->host)},
-                                   .port = service->port}};
+  mdns->ptr = (mdns_record_t){.name = type, .type = MDNS_RECORDTYPE_PTR, .data.ptr.name = instance};
+  mdns->additional[0] = (mdns_record_t){.name = instance, .type = MDNS_RECORDTYPE_SRV, .data.srv = {.name = {mdns->host, strlen(mdns->host)}, .port = service->port}};
   mdns->additional_count = 1;
   asciichat_errno_scope_t route_scope = errno_checkpoint();
-  socket_t route =
-      socket_create("mdns_route", AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+  socket_t route = socket_create("mdns_route", AF_INET, SOCK_DGRAM, IPPROTO_UDP);
   if (route != INVALID_SOCKET_VALUE) {
-    struct sockaddr_in multicast = {.sin_family = AF_INET,
-                                    .sin_port = htons(MDNS_PORT),
-                                    .sin_addr.s_addr = htonl(0xe00000fb)};
+    struct sockaddr_in multicast = {.sin_family = AF_INET, .sin_port = htons(MDNS_PORT), .sin_addr.s_addr = htonl(0xe00000fb)};
     struct sockaddr_in local = {0};
     socklen_t length = sizeof(local);
-    if (socket_connect(route, (struct sockaddr *)&multicast,
-                       sizeof(multicast)) == 0 &&
-        socket_getsockname(route, (struct sockaddr *)&local, &length) == 0)
-      mdns->additional[mdns->additional_count++] =
-          (mdns_record_t){.name = {mdns->host, strlen(mdns->host)},
-                          .type = MDNS_RECORDTYPE_A,
-                          .data.a.addr = local};
+    if (socket_connect(route, (struct sockaddr *)&multicast, sizeof(multicast)) == 0 && socket_getsockname(route, (struct sockaddr *)&local, &length) == 0)
+      mdns->additional[mdns->additional_count++] = (mdns_record_t){.name = {mdns->host, strlen(mdns->host)}, .type = MDNS_RECORDTYPE_A, .data.a.addr = local};
     socket_close(route);
   }
   errno_scope_end(route_scope, ASCIICHAT_ERRNO_DISMISSED);
@@ -478,30 +388,22 @@ asciichat_mdns_advertise(asciichat_mdns_t *mdns,
     char *value = strchr(mdns->txt[i], '=');
     if (value)
       *value++ = '\0';
-    mdns->additional[mdns->additional_count++] = (mdns_record_t){
-        .name = instance,
-        .type = MDNS_RECORDTYPE_TXT,
-        .data.txt = {.key = {mdns->txt[i], strlen(mdns->txt[i])},
-                     .value = {value, value ? strlen(value) : 0}}};
+    mdns->additional[mdns->additional_count++] =
+        (mdns_record_t){.name = instance, .type = MDNS_RECORDTYPE_TXT, .data.txt = {.key = {mdns->txt[i], strlen(mdns->txt[i])}, .value = {value, value ? strlen(value) : 0}}};
   }
-  if (mdns_announce_multicast(mdns->socket_fd, mdns->buffer,
-                              mdns->buffer_capacity, mdns->ptr, NULL, 0,
-                              mdns->additional, mdns->additional_count) < 0)
+  if (mdns_announce_multicast(mdns->socket_fd, mdns->buffer, mdns->buffer_capacity, mdns->ptr, NULL, 0, mdns->additional, mdns->additional_count) < 0)
     return SET_ERRNO(ERROR_NETWORK, "Cannot announce mDNS service");
   atomic_store(&mdns->stop_advertising, false);
-  if (platform_thread_create(&mdns->advertiser, "mdns_advertiser",
-                             mdns_advertiser, mdns) != 0)
+  if (platform_thread_create(&mdns->advertiser, "mdns_advertiser", mdns_advertiser, mdns) != 0)
     return SET_ERRNO(ERROR_THREAD, "Cannot start mDNS advertiser");
   mdns->advertising = true;
   return ASCIICHAT_OK;
 #endif
 }
 
-asciichat_error_t asciichat_mdns_unadvertise(asciichat_mdns_t *mdns,
-                                             const char *service_name) {
+asciichat_error_t asciichat_mdns_unadvertise(asciichat_mdns_t *mdns, const char *service_name) {
   if (!mdns || !service_name) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "mDNS context or service name is NULL");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "mDNS context or service name is NULL");
   }
 
   log_info("Stopped advertising service: %s", service_name);
@@ -517,13 +419,8 @@ asciichat_error_t asciichat_mdns_unadvertise(asciichat_mdns_t *mdns,
  * Called by mdns_query_recv for each record received.
  * Extracts service name, type, addresses, and port information.
  */
-static int mdns_record_callback(int sock, const struct sockaddr *from,
-                                size_t addrlen, mdns_entry_type_t entry,
-                                uint16_t query_id, uint16_t rtype,
-                                uint16_t rclass, uint32_t ttl, const void *data,
-                                size_t size, size_t name_offset,
-                                size_t name_length, size_t record_offset,
-                                size_t record_length, void *user_data) {
+static int mdns_record_callback(int sock, const struct sockaddr *from, size_t addrlen, mdns_entry_type_t entry, uint16_t query_id, uint16_t rtype, uint16_t rclass, uint32_t ttl, const void *data,
+                                size_t size, size_t name_offset, size_t name_length, size_t record_offset, size_t record_length, void *user_data) {
   asciichat_mdns_t *mdns = (asciichat_mdns_t *)user_data;
 
   if (!mdns || !mdns->callback) {
@@ -532,23 +429,18 @@ static int mdns_record_callback(int sock, const struct sockaddr *from,
 
   // A complete SRV answer binds one instance to a host and port. PTR/A/TXT
   // records alone are never exposed as selectable, port-zero servers.
-  if ((entry != MDNS_ENTRYTYPE_ANSWER && entry != MDNS_ENTRYTYPE_ADDITIONAL) ||
-      (rtype != MDNS_RECORDTYPE_SRV && rtype != MDNS_RECORDTYPE_TXT) || !ttl)
+  if ((entry != MDNS_ENTRYTYPE_ANSWER && entry != MDNS_ENTRYTYPE_ADDITIONAL) || (rtype != MDNS_RECORDTYPE_SRV && rtype != MDNS_RECORDTYPE_TXT) || !ttl)
     return 0;
   asciichat_mdns_discovery_t discovery = {0};
   discovery.ttl = ttl;
   size_t offset = name_offset;
-  mdns_string_extract(data, size, &offset, discovery.type,
-                      sizeof(discovery.type) - 1);
+  mdns_string_extract(data, size, &offset, discovery.type, sizeof(discovery.type) - 1);
   const char *suffix = strstr(discovery.type, mdns->query_service);
-  if (!suffix || suffix == discovery.type || suffix[-1] != '.' ||
-      strcmp(suffix, mdns->query_service) != 0)
+  if (!suffix || suffix == discovery.type || suffix[-1] != '.' || strcmp(suffix, mdns->query_service) != 0)
     return 0;
-  safe_snprintf(discovery.name, sizeof(discovery.name), "%.*s",
-                (int)(suffix - discovery.type - 1), discovery.type);
+  safe_snprintf(discovery.name, sizeof(discovery.name), "%.*s", (int)(suffix - discovery.type - 1), discovery.type);
   size_t index = 0;
-  while (index < mdns->discovered_count &&
-         strcmp(mdns->discovered[index].type, discovery.type) != 0)
+  while (index < mdns->discovered_count && strcmp(mdns->discovered[index].type, discovery.type) != 0)
     ++index;
   if (index == mdns->discovered_count) {
     if (index == sizeof(mdns->discovered) / sizeof(mdns->discovered[0]))
@@ -559,15 +451,10 @@ static int mdns_record_callback(int sock, const struct sockaddr *from,
   asciichat_mdns_discovery_t *cached = &mdns->discovered[index];
   if (rtype == MDNS_RECORDTYPE_TXT) {
     mdns_record_txt_t records[MDNS_MAX_TXT_RECORDS];
-    size_t count = mdns_record_parse_txt(data, size, record_offset,
-                                         record_length, records, 16);
+    size_t count = mdns_record_parse_txt(data, size, record_offset, record_length, records, 16);
     for (size_t i = 0; i < count; ++i) {
-      if (records[i].key.length == strlen("session_string") &&
-          memcmp(records[i].key.str, "session_string", records[i].key.length) ==
-              0 &&
-          records[i].value.length < 256)
-        safe_snprintf(cached->txt, sizeof(cached->txt), "session_string=%.*s",
-                      (int)records[i].value.length, records[i].value.str);
+      if (records[i].key.length == strlen("session_string") && memcmp(records[i].key.str, "session_string", records[i].key.length) == 0 && records[i].value.length < 256)
+        safe_snprintf(cached->txt, sizeof(cached->txt), "session_string=%.*s", (int)records[i].value.length, records[i].value.str);
     }
     if (cached->port)
       mdns->callback(cached, mdns->callback_data);
@@ -575,20 +462,15 @@ static int mdns_record_callback(int sock, const struct sockaddr *from,
   }
   if (record_length < 7)
     return 0;
-  mdns_record_srv_t srv =
-      mdns_record_parse_srv(data, size, record_offset, record_length,
-                            discovery.host, sizeof(discovery.host) - 1);
+  mdns_record_srv_t srv = mdns_record_parse_srv(data, size, record_offset, record_length, discovery.host, sizeof(discovery.host) - 1);
   if (!srv.port || !srv.name.length)
     return 0;
   discovery.port = srv.port;
   // Direct LAN responders send from the interface on which they are reachable.
   // Retain the advertised hostname for peers without a usable source address.
-  if (from && from->sa_family == AF_INET &&
-      addrlen >= sizeof(struct sockaddr_in)) {
-    const uint8_t *ip =
-        (const uint8_t *)&((const struct sockaddr_in *)from)->sin_addr;
-    safe_snprintf(discovery.ipv4, sizeof(discovery.ipv4), "%u.%u.%u.%u", ip[0],
-                  ip[1], ip[2], ip[3]);
+  if (from && from->sa_family == AF_INET && addrlen >= sizeof(struct sockaddr_in)) {
+    const uint8_t *ip = (const uint8_t *)&((const struct sockaddr_in *)from)->sin_addr;
+    safe_snprintf(discovery.ipv4, sizeof(discovery.ipv4), "%u.%u.%u.%u", ip[0], ip[1], ip[2], ip[3]);
   }
   SAFE_STRNCPY(discovery.txt, cached->txt, sizeof(discovery.txt));
   *cached = discovery;
@@ -603,51 +485,28 @@ static int mdns_record_callback(int sock, const struct sockaddr *from,
   return 0;
 }
 
-static int mdns_send_query_on_interface(asciichat_mdns_t *mdns,
-                                        const char *service_type,
-                                        size_t service_type_len,
-                                        struct in_addr address) {
-  if (setsockopt(mdns->socket_fd, IPPROTO_IP, IP_MULTICAST_IF,
-                 (const char *)&address, sizeof(address)) != 0)
+static int mdns_send_query_on_interface(asciichat_mdns_t *mdns, const char *service_type, size_t service_type_len, struct in_addr address) {
+  if (setsockopt(mdns->socket_fd, IPPROTO_IP, IP_MULTICAST_IF, (const char *)&address, sizeof(address)) != 0)
     return -1;
-  return mdns_query_send(mdns->socket_fd, MDNS_RECORDTYPE_PTR, service_type,
-                         service_type_len, mdns->buffer, mdns->buffer_capacity,
-                         0);
+  return mdns_query_send(mdns->socket_fd, MDNS_RECORDTYPE_PTR, service_type, service_type_len, mdns->buffer, mdns->buffer_capacity, 0);
 }
 
-static int mdns_send_query_all_interfaces(asciichat_mdns_t *mdns,
-                                          const char *service_type,
-                                          size_t service_type_len) {
+static int mdns_send_query_all_interfaces(asciichat_mdns_t *mdns, const char *service_type, size_t service_type_len) {
   int sent = 0;
 #ifdef _WIN32
   ULONG size = 0;
-  if (GetAdaptersAddresses(AF_INET,
-                           GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_DNS_SERVER |
-                               GAA_FLAG_SKIP_MULTICAST,
-                           NULL, NULL, &size) == ERROR_BUFFER_OVERFLOW) {
+  if (GetAdaptersAddresses(AF_INET, GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_DNS_SERVER | GAA_FLAG_SKIP_MULTICAST, NULL, NULL, &size) == ERROR_BUFFER_OVERFLOW) {
     IP_ADAPTER_ADDRESSES *adapters = SAFE_MALLOC(size, IP_ADAPTER_ADDRESSES *);
     if (adapters) {
-      if (GetAdaptersAddresses(AF_INET,
-                               GAA_FLAG_SKIP_ANYCAST |
-                                   GAA_FLAG_SKIP_DNS_SERVER |
-                                   GAA_FLAG_SKIP_MULTICAST,
-                               NULL, adapters, &size) == NO_ERROR) {
-        for (IP_ADAPTER_ADDRESSES *adapter = adapters; adapter;
-             adapter = adapter->Next) {
-          if (adapter->OperStatus != IfOperStatusUp ||
-              adapter->IfType == IF_TYPE_SOFTWARE_LOOPBACK ||
-              adapter->NoMulticast)
+      if (GetAdaptersAddresses(AF_INET, GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_DNS_SERVER | GAA_FLAG_SKIP_MULTICAST, NULL, adapters, &size) == NO_ERROR) {
+        for (IP_ADAPTER_ADDRESSES *adapter = adapters; adapter; adapter = adapter->Next) {
+          if (adapter->OperStatus != IfOperStatusUp || adapter->IfType == IF_TYPE_SOFTWARE_LOOPBACK || adapter->NoMulticast)
             continue;
-          for (IP_ADAPTER_UNICAST_ADDRESS *unicast =
-                   adapter->FirstUnicastAddress;
-               unicast; unicast = unicast->Next) {
-            if (!unicast->Address.lpSockaddr ||
-                unicast->Address.lpSockaddr->sa_family != AF_INET)
+          for (IP_ADAPTER_UNICAST_ADDRESS *unicast = adapter->FirstUnicastAddress; unicast; unicast = unicast->Next) {
+            if (!unicast->Address.lpSockaddr || unicast->Address.lpSockaddr->sa_family != AF_INET)
               continue;
-            struct in_addr address =
-                ((struct sockaddr_in *)unicast->Address.lpSockaddr)->sin_addr;
-            if (mdns_send_query_on_interface(mdns, service_type,
-                                             service_type_len, address) >= 0)
+            struct in_addr address = ((struct sockaddr_in *)unicast->Address.lpSockaddr)->sin_addr;
+            if (mdns_send_query_on_interface(mdns, service_type, service_type_len, address) >= 0)
               ++sent;
           }
         }
@@ -658,40 +517,27 @@ static int mdns_send_query_all_interfaces(asciichat_mdns_t *mdns,
 #else
   struct ifaddrs *interfaces = NULL;
   if (getifaddrs(&interfaces) == 0) {
-    for (struct ifaddrs *interface = interfaces; interface;
-         interface = interface->ifa_next) {
-      if (!interface->ifa_addr || interface->ifa_addr->sa_family != AF_INET ||
-          !(interface->ifa_flags & IFF_UP) ||
-          !(interface->ifa_flags & IFF_MULTICAST) ||
-          (interface->ifa_flags & IFF_LOOPBACK))
+    for (struct ifaddrs *interface = interfaces; interface; interface = interface->ifa_next) {
+      if (!interface->ifa_addr || interface->ifa_addr->sa_family != AF_INET || !(interface->ifa_flags & IFF_UP) || !(interface->ifa_flags & IFF_MULTICAST) || (interface->ifa_flags & IFF_LOOPBACK))
         continue;
-      struct in_addr address =
-          ((struct sockaddr_in *)interface->ifa_addr)->sin_addr;
-      if (mdns_send_query_on_interface(mdns, service_type, service_type_len,
-                                       address) >= 0)
+      struct in_addr address = ((struct sockaddr_in *)interface->ifa_addr)->sin_addr;
+      if (mdns_send_query_on_interface(mdns, service_type, service_type_len, address) >= 0)
         ++sent;
     }
     freeifaddrs(interfaces);
   }
 #endif
   if (!sent)
-    return mdns_query_send(mdns->socket_fd, MDNS_RECORDTYPE_PTR, service_type,
-                           service_type_len, mdns->buffer,
-                           mdns->buffer_capacity, 0);
+    return mdns_query_send(mdns->socket_fd, MDNS_RECORDTYPE_PTR, service_type, service_type_len, mdns->buffer, mdns->buffer_capacity, 0);
   return 0;
 }
 
-asciichat_error_t
-asciichat_mdns_query(asciichat_mdns_t *mdns, const char *service_type,
-                     asciichat_mdns_discovery_callback_fn callback,
-                     void *user_data) {
+asciichat_error_t asciichat_mdns_query(asciichat_mdns_t *mdns, const char *service_type, asciichat_mdns_discovery_callback_fn callback, void *user_data) {
   if (!mdns || !service_type || !callback) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid mDNS query parameters");
   }
   if (mdns->advertising)
-    return SET_ERRNO(
-        ERROR_INVALID_STATE,
-        "Use a separate mDNS context for discovery while advertising");
+    return SET_ERRNO(ERROR_INVALID_STATE, "Use a separate mDNS context for discovery while advertising");
 
   /* Validate service type is non-empty and has minimum length
    * Prevents underflow bug in mdns library when processing empty strings
@@ -701,9 +547,7 @@ asciichat_mdns_query(asciichat_mdns_t *mdns, const char *service_type,
     return SET_ERRNO(ERROR_INVALID_PARAM, "Service type cannot be empty");
   }
 
-  safe_snprintf(mdns->query_service, sizeof(mdns->query_service), "%s%s",
-                service_type,
-                service_type[service_type_len - 1] == '.' ? "" : ".");
+  safe_snprintf(mdns->query_service, sizeof(mdns->query_service), "%s%s", service_type, service_type[service_type_len - 1] == '.' ? "" : ".");
   mdns->callback = callback;
   mdns->callback_data = user_data;
   mdns->discovered_count = 0;
@@ -718,25 +562,19 @@ asciichat_mdns_query(asciichat_mdns_t *mdns, const char *service_type,
   size_t length = strlen(regtype);
   if (length && regtype[length - 1] == '.')
     regtype[length - 1] = '\0';
-  DNSServiceErrorType error =
-      DNSServiceBrowse(&mdns->browser, 0, kDNSServiceInterfaceIndexAny, regtype,
-                       "local.", bonjour_browsed, mdns);
+  DNSServiceErrorType error = DNSServiceBrowse(&mdns->browser, 0, kDNSServiceInterfaceIndexAny, regtype, "local.", bonjour_browsed, mdns);
   if (error != kDNSServiceErr_NoError)
-    return SET_ERRNO(ERROR_NETWORK,
-                     "Cannot browse mDNS services with Bonjour (error %d)",
-                     error);
+    return SET_ERRNO(ERROR_NETWORK, "Cannot browse mDNS services with Bonjour (error %d)", error);
   return ASCIICHAT_OK;
 #else
   // Use the standard mDNS port so responders multicast their answers. Some
   // system mDNS responders do not return QU answers to an ephemeral source
   // port, and multicast answers are also visible across all active adapters.
   mdns_socket_close(mdns->socket_fd);
-  struct sockaddr_in listen_address = {.sin_family = AF_INET,
-                                       .sin_port = htons(MDNS_PORT)};
+  struct sockaddr_in listen_address = {.sin_family = AF_INET, .sin_port = htons(MDNS_PORT)};
   mdns->socket_fd = mdns_socket_open_ipv4(&listen_address);
   if (mdns->socket_fd < 0)
-    return SET_ERRNO(ERROR_NETWORK_BIND,
-                     "Cannot listen for mDNS query responses");
+    return SET_ERRNO(ERROR_NETWORK_BIND, "Cannot listen for mDNS query responses");
 
   log_info("Starting mDNS query for: %s", service_type);
 
@@ -744,25 +582,20 @@ asciichat_mdns_query(asciichat_mdns_t *mdns, const char *service_type,
    * PTR query discovers all instances of a service type
    * mdns_query_send returns the query ID for response filtering
    */
-  int query_id =
-      mdns_send_query_all_interfaces(mdns, service_type, service_type_len);
+  int query_id = mdns_send_query_all_interfaces(mdns, service_type, service_type_len);
 
   if (query_id < 0) {
-    return SET_ERRNO(ERROR_NETWORK,
-                     "mDNS query send failed for %s (query_id=%d)",
-                     service_type, query_id);
+    return SET_ERRNO(ERROR_NETWORK, "mDNS query send failed for %s (query_id=%d)", service_type, query_id);
   }
 
   mdns->query_id = (uint16_t)query_id;
-  log_debug("mDNS query sent for service type: %s (query_id: %d)", service_type,
-            query_id);
+  log_debug("mDNS query sent for service type: %s (query_id: %d)", service_type, query_id);
 
   return ASCIICHAT_OK;
 #endif
 }
 
-asciichat_error_t asciichat_mdns_update(asciichat_mdns_t *mdns,
-                                        int timeout_ms) {
+asciichat_error_t asciichat_mdns_update(asciichat_mdns_t *mdns, int timeout_ms) {
   if (!mdns) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "mDNS context is NULL");
   }
@@ -779,9 +612,7 @@ asciichat_error_t asciichat_mdns_update(asciichat_mdns_t *mdns,
   struct pollfd fd = {.fd = mdns->socket_fd, .events = POLLIN};
   if (socket_poll(&fd, 1, (int64_t)timeout_ms * NS_PER_MS_INT) <= 0)
     return ASCIICHAT_OK;
-  int num_records =
-      mdns_query_recv(mdns->socket_fd, mdns->buffer, mdns->buffer_capacity,
-                      mdns_record_callback, mdns, mdns->query_id);
+  int num_records = mdns_query_recv(mdns->socket_fd, mdns->buffer, mdns->buffer_capacity, mdns_record_callback, mdns, mdns->query_id);
 
   if (num_records < 0) {
     return SET_ERRNO(ERROR_NETWORK, "Failed to receive mDNS query responses");

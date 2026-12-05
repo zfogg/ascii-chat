@@ -123,12 +123,10 @@
  */
 
 // Publish a remote rejection from the receive worker to the reconnect owner.
-void server_connection_set_remote_error(client_connection_t *connection,
-                                        asciichat_error_t code) {
+void server_connection_set_remote_error(client_connection_t *connection, asciichat_error_t code) {
   atomic_store_int(&connection->remote_error, code);
 }
-asciichat_error_t
-server_connection_get_remote_error(client_connection_t *connection) {
+asciichat_error_t server_connection_get_remote_error(client_connection_t *connection) {
   return (asciichat_error_t)atomic_load_int(&connection->remote_error);
 }
 
@@ -200,8 +198,7 @@ int server_connection_init(client_connection_t *connection) {
 bool server_connection_is_active(client_connection_t *connection) {
   if (!connection)
     return false;
-  return atomic_load_bool(&connection->connection_active) &&
-         atomic_ptr_load(&connection->transport) != NULL;
+  return atomic_load_bool(&connection->connection_active) && atomic_ptr_load(&connection->transport) != NULL;
 }
 
 /**
@@ -211,13 +208,11 @@ bool server_connection_is_active(client_connection_t *connection) {
  *
  * @ingroup client_connection
  */
-acip_transport_t *
-server_connection_get_transport(client_connection_t *connection) {
+acip_transport_t *server_connection_get_transport(client_connection_t *connection) {
   return atomic_ptr_load(&connection->transport);
 }
 
-void server_connection_set_transport(client_connection_t *connection,
-                                     acip_transport_t *transport) {
+void server_connection_set_transport(client_connection_t *connection, acip_transport_t *transport) {
   atomic_ptr_store(&connection->transport, transport);
   atomic_store_bool(&connection->connection_active, transport != NULL);
   if (transport)
@@ -304,8 +299,7 @@ void server_connection_shutdown(client_connection_t *connection) {
     return;
   atomic_store_bool(&connection->connection_active, false);
   atomic_store_bool(&connection->connection_lost, true);
-  session_connection_interrupt_transport(
-      atomic_ptr_load(&connection->transport));
+  session_connection_interrupt_transport(atomic_ptr_load(&connection->transport));
 }
 
 /**
@@ -318,11 +312,9 @@ void server_connection_shutdown(client_connection_t *connection) {
  */
 void server_connection_pong_received(client_connection_t *connection) {
   uint64_t sent = atomic_load_u64(&connection->telemetry_ping_ns);
-  if (sent && sent != UINT64_MAX &&
-      atomic_cas_u64(&connection->telemetry_ping_ns, &sent, 0)) {
+  if (sent && sent != UINT64_MAX && atomic_cas_u64(&connection->telemetry_ping_ns, &sent, 0)) {
     uint64_t now = time_get_ns();
-    stats_duration_record(stats_runtime_scope(), STATS_DURATION_RTT,
-                          now >= sent ? now - sent : 0);
+    stats_duration_record(stats_runtime_scope(), STATS_DURATION_RTT, now >= sent ? now - sent : 0);
   }
 }
 void server_connection_lost(client_connection_t *connection) {
@@ -372,29 +364,22 @@ bool server_connection_is_lost(client_connection_t *connection) {
  *
  * @ingroup client_connection
  */
-asciichat_error_t threaded_send_packet(client_connection_t *connection,
-                                       packet_type_t type, const void *data,
-                                       size_t len) {
+asciichat_error_t threaded_send_packet(client_connection_t *connection, packet_type_t type, const void *data, size_t len) {
   // Check connection status and get transport reference
   acip_transport_t *transport = server_connection_get_transport(connection);
   if (!atomic_load_bool(&connection->connection_active) || !transport) {
     log_debug("[TRANSPORT_LIFECYCLE] threaded_send_packet() check failed: "
               "active=%s, transport=%p",
-              atomic_load_bool(&connection->connection_active) ? "true"
-                                                               : "false",
-              (void *)server_connection_get_transport(connection));
-    return SET_ERRNO(ERROR_NETWORK,
-                     "Connection not active or transport unavailable");
+              atomic_load_bool(&connection->connection_active) ? "true" : "false", (void *)server_connection_get_transport(connection));
+    return SET_ERRNO(ERROR_NETWORK, "Connection not active or transport unavailable");
   }
   log_debug_every(LOG_RATE_SLOW,
                   "[TRANSPORT_LIFECYCLE] threaded_send_packet() using "
                   "transport=%p, is_connected=%s",
-                  (void *)transport,
-                  acip_transport_is_connected(transport) ? "true" : "false");
+                  (void *)transport, acip_transport_is_connected(transport) ? "true" : "false");
 
   // The ACIP outbound scheduler serializes transport admission and writes.
-  asciichat_error_t result =
-      packet_send_via_transport(transport, type, data, len, 0);
+  asciichat_error_t result = packet_send_via_transport(transport, type, data, len, 0);
 
   // Unlock after send completes
   // If send failed due to network error, signal connection loss
@@ -422,10 +407,7 @@ asciichat_error_t threaded_send_packet(client_connection_t *connection,
  *
  * @ingroup client_connection
  */
-asciichat_error_t
-threaded_send_audio_batch_packet(client_connection_t *connection,
-                                 const float *samples, int num_samples,
-                                 int batch_count) {
+asciichat_error_t threaded_send_audio_batch_packet(client_connection_t *connection, const float *samples, int num_samples, int batch_count) {
   // Check connection status and get transport reference
   acip_transport_t *transport = server_connection_get_transport(connection);
   if (!atomic_load_bool(&connection->connection_active) || !transport) {
@@ -433,8 +415,7 @@ threaded_send_audio_batch_packet(client_connection_t *connection,
   }
 
   // The ACIP outbound scheduler serializes transport admission and writes.
-  asciichat_error_t result = acip_send_audio_batch(
-      transport, samples, (uint32_t)num_samples, (uint32_t)batch_count);
+  asciichat_error_t result = acip_send_audio_batch(transport, samples, (uint32_t)num_samples, (uint32_t)batch_count);
 
   // If send failed due to network error, signal connection loss
   if (result != ASCIICHAT_OK) {
@@ -460,26 +441,19 @@ threaded_send_audio_batch_packet(client_connection_t *connection,
  *
  * @ingroup client_connection
  */
-asciichat_error_t threaded_send_audio_opus(client_connection_t *connection,
-                                           const uint8_t *opus_data,
-                                           size_t opus_size, int sample_rate,
-                                           int frame_duration) {
+asciichat_error_t threaded_send_audio_opus(client_connection_t *connection, const uint8_t *opus_data, size_t opus_size, int sample_rate, int frame_duration) {
   // Check connection status and get transport reference
   acip_transport_t *transport = server_connection_get_transport(connection);
   if (!atomic_load_bool(&connection->connection_active) || !transport) {
-    return SET_ERRNO(ERROR_NETWORK,
-                     "Connection not active or transport unavailable");
+    return SET_ERRNO(ERROR_NETWORK, "Connection not active or transport unavailable");
   }
 
   // The protocol carries Opus through batches, including a one-frame batch.
   // Reuse its serializer so the count and frame-size table are always present.
   if (opus_size > UINT16_MAX)
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Opus frame exceeds its wire size field");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Opus frame exceeds its wire size field");
   uint16_t frame_size = (uint16_t)opus_size;
-  asciichat_error_t result =
-      acip_send_audio_opus_batch(transport, opus_data, opus_size, &frame_size,
-                                 1, sample_rate, frame_duration);
+  asciichat_error_t result = acip_send_audio_opus_batch(transport, opus_data, opus_size, &frame_size, 1, sample_rate, frame_duration);
 
   // If send failed due to network error, signal connection loss
   if (result != ASCIICHAT_OK) {
@@ -505,21 +479,16 @@ asciichat_error_t threaded_send_audio_opus(client_connection_t *connection,
  *
  * @ingroup client_connection
  */
-asciichat_error_t
-threaded_send_audio_opus_batch(client_connection_t *connection,
-                               const uint8_t *opus_data, size_t opus_size,
-                               const uint16_t *frame_sizes, int frame_count) {
+asciichat_error_t threaded_send_audio_opus_batch(client_connection_t *connection, const uint8_t *opus_data, size_t opus_size, const uint16_t *frame_sizes, int frame_count) {
   // Check connection status and get transport reference
   acip_transport_t *transport = server_connection_get_transport(connection);
   if (!atomic_load_bool(&connection->connection_active) || !transport) {
-    return SET_ERRNO(ERROR_NETWORK,
-                     "Connection not active or transport unavailable");
+    return SET_ERRNO(ERROR_NETWORK, "Connection not active or transport unavailable");
   }
 
   // Network I/O happens while holding mutex to prevent concurrent socket writes
   // Opus uses 20ms frames at 48kHz (960 samples = 20ms)
-  asciichat_error_t result = acip_send_audio_opus_batch(
-      transport, opus_data, opus_size, frame_sizes, frame_count, 48000, 20);
+  asciichat_error_t result = acip_send_audio_opus_batch(transport, opus_data, opus_size, frame_sizes, frame_count, 48000, 20);
 
   // If send failed due to network error, signal connection loss
   if (result != ASCIICHAT_OK) {
@@ -545,10 +514,7 @@ threaded_send_audio_opus_batch(client_connection_t *connection,
  *
  * @ingroup client_connection
  */
-asciichat_error_t threaded_send_image_frame(client_connection_t *connection,
-                                            const void *pixel_data,
-                                            uint32_t width, uint32_t height,
-                                            uint32_t pixel_format) {
+asciichat_error_t threaded_send_image_frame(client_connection_t *connection, const void *pixel_data, uint32_t width, uint32_t height, uint32_t pixel_format) {
   if (!pixel_data) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Pixel data is NULL");
   }
@@ -560,8 +526,7 @@ asciichat_error_t threaded_send_image_frame(client_connection_t *connection,
   }
 
   // Submit through the connection-owned outbound scheduler.
-  asciichat_error_t result =
-      acip_send_image_frame(transport, pixel_data, width, height, pixel_format);
+  asciichat_error_t result = acip_send_image_frame(transport, pixel_data, width, height, pixel_format);
 
   // Unlock after send completes
   // If send failed due to network error, signal connection loss
@@ -588,20 +553,16 @@ asciichat_error_t threaded_send_image_frame(client_connection_t *connection,
  *
  * @ingroup client_connection
  */
-asciichat_error_t threaded_send_image_frame_encoded(
-    client_connection_t *connection, const void *pixel_data, uint32_t width,
-    uint32_t height, video_codec_t codec, bool *encoding_failed) {
+asciichat_error_t threaded_send_image_frame_encoded(client_connection_t *connection, const void *pixel_data, uint32_t width, uint32_t height, video_codec_t codec, bool *encoding_failed) {
   if (!encoding_failed)
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Missing video encoding status output");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Missing video encoding status output");
   *encoding_failed = false;
   if (!pixel_data || width > UINT16_MAX || height > UINT16_MAX) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid video frame");
   }
   // The capture thread creates the selected encoder only when a frame is ready.
   if (!connection->video_encoder) {
-    connection->video_encoder =
-        video_encoder_create(codec, (uint16_t)width, (uint16_t)height);
+    connection->video_encoder = video_encoder_create(codec, (uint16_t)width, (uint16_t)height);
     if (!connection->video_encoder) {
       *encoding_failed = true;
       return GET_ERRNO();
@@ -609,70 +570,43 @@ asciichat_error_t threaded_send_image_frame_encoded(
   }
   h265_encoder_t *encoder = connection->video_encoder;
 #ifndef __EMSCRIPTEN__
-  acip_transport_t *encoder_transport =
-      server_connection_get_transport(connection);
-  if (acip_outbound_needs_keyframe(encoder_transport,
-                                   codec == VIDEO_CODEC_H264
-                                       ? PACKET_TYPE_IMAGE_FRAME_H264
-                                       : PACKET_TYPE_IMAGE_FRAME_H265,
-                                   0))
+  acip_transport_t *encoder_transport = server_connection_get_transport(connection);
+  if (acip_outbound_needs_keyframe(encoder_transport, codec == VIDEO_CODEC_H264 ? PACKET_TYPE_IMAGE_FRAME_H264 : PACKET_TYPE_IMAGE_FRAME_H265, 0))
     h265_encoder_request_keyframe(encoder);
 #endif
   size_t output_buffer_size = 5 + ((size_t)width * height * 3) + 65536;
-  if (buffer_workspace_reserve(&connection->encoded_video_workspace, NULL,
-                               output_buffer_size) != ASCIICHAT_OK)
-    return SET_ERRNO(ERROR_MEMORY,
-                     "Failed to allocate video output buffer: %zu bytes",
-                     output_buffer_size);
+  if (buffer_workspace_reserve(&connection->encoded_video_workspace, NULL, output_buffer_size) != ASCIICHAT_OK)
+    return SET_ERRNO(ERROR_MEMORY, "Failed to allocate video output buffer: %zu bytes", output_buffer_size);
   uint8_t *output_buffer = connection->encoded_video_workspace.data;
 
   // h265_encode already writes the five-byte ACIP envelope for either codec.
   size_t total_size = output_buffer_size;
-  asciichat_error_t encode_result =
-      h265_encode(encoder, (uint16_t)width, (uint16_t)height,
-                  (const uint8_t *)pixel_data, output_buffer, &total_size);
+  asciichat_error_t encode_result = h265_encode(encoder, (uint16_t)width, (uint16_t)height, (const uint8_t *)pixel_data, output_buffer, &total_size);
   if (encode_result != ASCIICHAT_OK || total_size == 0) {
     *encoding_failed = encode_result != ASCIICHAT_OK;
     return encode_result;
   }
 
   // NOW acquire the send mutex just for the actual network transmission
-  log_debug_every(
-      US_PER_SEC_INT,
-      "[H265_SEND_FRAME_3] About to acquire g_send_mutex for network send");
-  log_debug_every(
-      US_PER_SEC_INT,
-      "[H265_SEND_FRAME_4] ✅ Acquired g_send_mutex, checking transport");
+  log_debug_every(US_PER_SEC_INT, "[H265_SEND_FRAME_3] About to acquire g_send_mutex for network send");
+  log_debug_every(US_PER_SEC_INT, "[H265_SEND_FRAME_4] ✅ Acquired g_send_mutex, checking transport");
 
   // Get transport reference - may be NULL if connection was lost
   acip_transport_t *transport = server_connection_get_transport(connection);
   if (!transport || !server_connection_is_active(connection)) {
-    log_debug_every(
-        US_PER_SEC_INT,
-        "[H265_SEND_FRAME_5] Transport unavailable, releasing mutex");
+    log_debug_every(US_PER_SEC_INT, "[H265_SEND_FRAME_5] Transport unavailable, releasing mutex");
     return SET_ERRNO(ERROR_NETWORK, "Transport unavailable");
   }
 
   // Submit through the connection-owned outbound scheduler.
-  log_debug_every(
-      US_PER_SEC_INT,
-      "[H265_SEND_FRAME_6] Sending packet via transport (%zu bytes)",
-      total_size);
-  asciichat_error_t result = packet_send_via_transport(
-      transport,
-      codec == VIDEO_CODEC_H264 ? PACKET_TYPE_IMAGE_FRAME_H264
-                                : PACKET_TYPE_IMAGE_FRAME_H265,
-      output_buffer, total_size, 0);
-  log_debug_every(US_PER_SEC_INT,
-                  "[H265_SEND_FRAME_7] packet_send_via_transport returned: %d",
-                  result);
+  log_debug_every(US_PER_SEC_INT, "[H265_SEND_FRAME_6] Sending packet via transport (%zu bytes)", total_size);
+  asciichat_error_t result = packet_send_via_transport(transport, codec == VIDEO_CODEC_H264 ? PACKET_TYPE_IMAGE_FRAME_H264 : PACKET_TYPE_IMAGE_FRAME_H265, output_buffer, total_size, 0);
+  log_debug_every(US_PER_SEC_INT, "[H265_SEND_FRAME_7] packet_send_via_transport returned: %d", result);
 
   // Unlock after send completes
-  log_debug_every(US_PER_SEC_INT,
-                  "[H265_SEND_FRAME_8] ✅ Released g_send_mutex");
+  log_debug_every(US_PER_SEC_INT, "[H265_SEND_FRAME_8] ✅ Released g_send_mutex");
 
-  log_debug_every(US_PER_SEC_INT,
-                  "[H265_SEND_FRAME_9] Retained video output workspace");
+  log_debug_every(US_PER_SEC_INT, "[H265_SEND_FRAME_9] Retained video output workspace");
 
   // If send failed due to network error, signal connection loss
   if (result != ASCIICHAT_OK) {
@@ -697,8 +631,7 @@ asciichat_error_t threaded_send_ping_packet(client_connection_t *connection) {
   // pongs ambiguous. Keep sending normally, but suppress RTT samples for this
   // connection.
   client_connection_mark_ping_sent(connection, time_get_ns());
-  asciichat_error_t result =
-      threaded_send_packet(connection, PACKET_TYPE_PING, NULL, 0);
+  asciichat_error_t result = threaded_send_packet(connection, PACKET_TYPE_PING, NULL, 0);
   if (result != ASCIICHAT_OK)
     atomic_store_u64(&connection->telemetry_ping_ns, UINT64_MAX);
   return result;
@@ -725,17 +658,14 @@ asciichat_error_t threaded_send_pong_packet(client_connection_t *connection) {
  *
  * @ingroup client_connection
  */
-asciichat_error_t
-threaded_send_stream_start_packet(client_connection_t *connection,
-                                  uint32_t stream_type) {
+asciichat_error_t threaded_send_stream_start_packet(client_connection_t *connection, uint32_t stream_type) {
   // Connection and transport availability is checked by threaded_send_packet()
 
   // Build STREAM_START packet locally
   uint32_t type_data = HOST_TO_NET_U32(stream_type);
 
   // Use threaded_send_packet() which handles encryption
-  return threaded_send_packet(connection, PACKET_TYPE_STREAM_START, &type_data,
-                              sizeof(type_data));
+  return threaded_send_packet(connection, PACKET_TYPE_STREAM_START, &type_data, sizeof(type_data));
 }
 
 /**
@@ -751,17 +681,12 @@ threaded_send_stream_start_packet(client_connection_t *connection,
  *
  * @ingroup client_connection
  */
-asciichat_error_t
-threaded_send_terminal_size_with_auto_detect(client_connection_t *connection,
-                                             unsigned short width,
-                                             unsigned short height) {
+asciichat_error_t threaded_send_terminal_size_with_auto_detect(client_connection_t *connection, unsigned short width, unsigned short height) {
   terminal_capabilities_packet_t packet;
   session_protocol_build_capabilities(width, height, &packet);
-  asciichat_error_t result = threaded_send_packet(
-      connection, PACKET_TYPE_CLIENT_CAPABILITIES, &packet, sizeof(packet));
+  asciichat_error_t result = threaded_send_packet(connection, PACKET_TYPE_CLIENT_CAPABILITIES, &packet, sizeof(packet));
   if (result == ASCIICHAT_OK)
-    connection->advertised_dimensions =
-        (terminal_size_t){.cols = width, .rows = height};
+    connection->advertised_dimensions = (terminal_size_t){.cols = width, .rows = height};
   return result;
 }
 
@@ -776,32 +701,24 @@ threaded_send_terminal_size_with_auto_detect(client_connection_t *connection,
  *
  * @ingroup client_connection
  */
-asciichat_error_t
-threaded_send_client_join_packet(client_connection_t *connection,
-                                 const char *display_name,
-                                 uint32_t capabilities) {
+asciichat_error_t threaded_send_client_join_packet(client_connection_t *connection, const char *display_name, uint32_t capabilities) {
   // Connection and transport availability is checked by threaded_send_packet()
 
   // Build CLIENT_JOIN packet locally
   client_info_packet_t join_packet;
   SAFE_MEMSET(&join_packet, sizeof(join_packet), 0, sizeof(join_packet));
   join_packet.client_id = HOST_TO_NET_U32(0); // Will be assigned by server
-  SAFE_SNPRINTF(join_packet.display_name, MAX_DISPLAY_NAME_LEN, "%s",
-                display_name ? display_name : "Unknown");
+  SAFE_SNPRINTF(join_packet.display_name, MAX_DISPLAY_NAME_LEN, "%s", display_name ? display_name : "Unknown");
   join_packet.capabilities = HOST_TO_NET_U32(capabilities);
 
   // Use threaded_send_packet() which handles encryption
-  int send_result = threaded_send_packet(connection, PACKET_TYPE_CLIENT_JOIN,
-                                         &join_packet, sizeof(join_packet));
+  int send_result = threaded_send_packet(connection, PACKET_TYPE_CLIENT_JOIN, &join_packet, sizeof(join_packet));
   if (send_result == 0) {
     bool active = atomic_load_u64(&connection->connection_active);
     acip_transport_t *transport = server_connection_get_transport(connection);
     if (active && transport) {
-      log_net_message(transport, LOG_INFO,
-                      REMOTE_LOG_DIRECTION_CLIENT_TO_SERVER, __FILE__, __LINE__,
-                      __func__,
-                      "CLIENT_JOIN sent (display=\"%s\", capabilities=0x%x)",
-                      join_packet.display_name, capabilities);
+      log_net_message(transport, LOG_INFO, REMOTE_LOG_DIRECTION_CLIENT_TO_SERVER, __FILE__, __LINE__, __func__, "CLIENT_JOIN sent (display=\"%s\", capabilities=0x%x)", join_packet.display_name,
+                      capabilities);
     }
   }
   return send_result;

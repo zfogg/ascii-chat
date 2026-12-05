@@ -25,21 +25,15 @@ typedef struct {
   sqlite3 *db; ///< SQLite database handle
 } sqlite_backend_t;
 
-static asciichat_error_t sqlite_check(void *backend_data,
-                                      const char *ip_address,
-                                      rate_event_type_t event_type,
-                                      const rate_limit_config_t *config,
-                                      bool *allowed) {
+static asciichat_error_t sqlite_check(void *backend_data, const char *ip_address, rate_event_type_t event_type, const rate_limit_config_t *config, bool *allowed) {
   sqlite_backend_t *backend = (sqlite_backend_t *)backend_data;
 
   // Use provided config or default
-  const rate_limit_config_t *limit =
-      config ? config : &DEFAULT_RATE_LIMITS[event_type];
+  const rate_limit_config_t *limit = config ? config : &DEFAULT_RATE_LIMITS[event_type];
 
   // Get current time in nanoseconds
   uint64_t now_ns = time_get_realtime_ns();
-  uint64_t window_start_ns =
-      now_ns - ((uint64_t)limit->window_secs * NS_PER_SEC_INT);
+  uint64_t window_start_ns = now_ns - ((uint64_t)limit->window_secs * NS_PER_SEC_INT);
 
   // Count events in the time window
   const char *sql = database_queries[DATABASE_QUERY_CountRateEvents].sql;
@@ -47,20 +41,12 @@ static asciichat_error_t sqlite_check(void *backend_data,
   sqlite3_stmt *stmt = NULL;
   int rc = ascii_otel_sqlite_prepare(backend->db, sql, &stmt);
   if (rc != SQLITE_OK) {
-    return SET_ERRNO(ERROR_CONFIG, "Failed to prepare rate limit query: %s",
-                     sqlite3_errmsg(backend->db));
+    return SET_ERRNO(ERROR_CONFIG, "Failed to prepare rate limit query: %s", sqlite3_errmsg(backend->db));
   }
 
-  if ((sqlite3_bind_text(stmt,
-                         sqlite3_bind_parameter_index(stmt, ":ip_address"),
-                         ip_address, -1, SQLITE_STATIC) != SQLITE_OK) ||
-      (sqlite3_bind_text(stmt,
-                         sqlite3_bind_parameter_index(stmt, ":event_type"),
-                         rate_limiter_event_type_string(event_type), -1,
-                         SQLITE_STATIC) != SQLITE_OK) ||
-      (sqlite3_bind_int64(stmt,
-                          sqlite3_bind_parameter_index(stmt, ":window_start"),
-                          (sqlite3_int64)window_start_ns) != SQLITE_OK)) {
+  if ((sqlite3_bind_text(stmt, sqlite3_bind_parameter_index(stmt, ":ip_address"), ip_address, -1, SQLITE_STATIC) != SQLITE_OK) ||
+      (sqlite3_bind_text(stmt, sqlite3_bind_parameter_index(stmt, ":event_type"), rate_limiter_event_type_string(event_type), -1, SQLITE_STATIC) != SQLITE_OK) ||
+      (sqlite3_bind_int64(stmt, sqlite3_bind_parameter_index(stmt, ":window_start"), (sqlite3_int64)window_start_ns) != SQLITE_OK)) {
     sqlite3_finalize(stmt);
     return SET_ERRNO(ERROR_CONFIG, "Failed to bind SQLite query parameters");
   }
@@ -68,8 +54,7 @@ static asciichat_error_t sqlite_check(void *backend_data,
   rc = sqlite3_step(stmt);
   if (rc != SQLITE_ROW) {
     sqlite3_finalize(stmt);
-    return SET_ERRNO(ERROR_CONFIG, "Failed to execute rate limit query: %s",
-                     sqlite3_errmsg(backend->db));
+    return SET_ERRNO(ERROR_CONFIG, "Failed to execute rate limit query: %s", sqlite3_errmsg(backend->db));
   }
 
   uint32_t event_count = (uint32_t)sqlite3_column_int(stmt, 0);
@@ -79,17 +64,13 @@ static asciichat_error_t sqlite_check(void *backend_data,
   *allowed = (event_count < limit->max_events);
 
   if (!*allowed) {
-    log_warn("Rate limit exceeded for %s (event: %s, count: %u/%u)", ip_address,
-             rate_limiter_event_type_string(event_type), event_count,
-             limit->max_events);
+    log_warn("Rate limit exceeded for %s (event: %s, count: %u/%u)", ip_address, rate_limiter_event_type_string(event_type), event_count, limit->max_events);
   }
 
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t sqlite_record(void *backend_data,
-                                       const char *ip_address,
-                                       rate_event_type_t event_type) {
+static asciichat_error_t sqlite_record(void *backend_data, const char *ip_address, rate_event_type_t event_type) {
   sqlite_backend_t *backend = (sqlite_backend_t *)backend_data;
 
   // Get current time in nanoseconds
@@ -101,20 +82,12 @@ static asciichat_error_t sqlite_record(void *backend_data,
   sqlite3_stmt *stmt = NULL;
   int rc = ascii_otel_sqlite_prepare(backend->db, sql, &stmt);
   if (rc != SQLITE_OK) {
-    return SET_ERRNO(ERROR_CONFIG, "Failed to prepare rate limit insert: %s",
-                     sqlite3_errmsg(backend->db));
+    return SET_ERRNO(ERROR_CONFIG, "Failed to prepare rate limit insert: %s", sqlite3_errmsg(backend->db));
   }
 
-  if ((sqlite3_bind_text(stmt,
-                         sqlite3_bind_parameter_index(stmt, ":ip_address"),
-                         ip_address, -1, SQLITE_STATIC) != SQLITE_OK) ||
-      (sqlite3_bind_text(stmt,
-                         sqlite3_bind_parameter_index(stmt, ":event_type"),
-                         rate_limiter_event_type_string(event_type), -1,
-                         SQLITE_STATIC) != SQLITE_OK) ||
-      (sqlite3_bind_int64(stmt,
-                          sqlite3_bind_parameter_index(stmt, ":timestamp"),
-                          (sqlite3_int64)now_ns) != SQLITE_OK)) {
+  if ((sqlite3_bind_text(stmt, sqlite3_bind_parameter_index(stmt, ":ip_address"), ip_address, -1, SQLITE_STATIC) != SQLITE_OK) ||
+      (sqlite3_bind_text(stmt, sqlite3_bind_parameter_index(stmt, ":event_type"), rate_limiter_event_type_string(event_type), -1, SQLITE_STATIC) != SQLITE_OK) ||
+      (sqlite3_bind_int64(stmt, sqlite3_bind_parameter_index(stmt, ":timestamp"), (sqlite3_int64)now_ns) != SQLITE_OK)) {
     sqlite3_finalize(stmt);
     return SET_ERRNO(ERROR_CONFIG, "Failed to bind SQLite query parameters");
   }
@@ -123,17 +96,14 @@ static asciichat_error_t sqlite_record(void *backend_data,
   sqlite3_finalize(stmt);
 
   if (rc != SQLITE_DONE) {
-    return SET_ERRNO(ERROR_CONFIG, "Failed to record rate event: %s",
-                     sqlite3_errmsg(backend->db));
+    return SET_ERRNO(ERROR_CONFIG, "Failed to record rate event: %s", sqlite3_errmsg(backend->db));
   }
 
-  log_debug("Rate event recorded: %s - %s", ip_address,
-            rate_limiter_event_type_string(event_type));
+  log_debug("Rate event recorded: %s - %s", ip_address, rate_limiter_event_type_string(event_type));
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t sqlite_cleanup(void *backend_data,
-                                        uint32_t max_age_secs) {
+static asciichat_error_t sqlite_cleanup(void *backend_data, uint32_t max_age_secs) {
   sqlite_backend_t *backend = (sqlite_backend_t *)backend_data;
 
   // Default to 1 hour cleanup window
@@ -151,13 +121,10 @@ static asciichat_error_t sqlite_cleanup(void *backend_data,
   sqlite3_stmt *stmt = NULL;
   int rc = ascii_otel_sqlite_prepare(backend->db, sql, &stmt);
   if (rc != SQLITE_OK) {
-    return SET_ERRNO(ERROR_CONFIG, "Failed to prepare rate limit cleanup: %s",
-                     sqlite3_errmsg(backend->db));
+    return SET_ERRNO(ERROR_CONFIG, "Failed to prepare rate limit cleanup: %s", sqlite3_errmsg(backend->db));
   }
 
-  if ((sqlite3_bind_int64(stmt,
-                          sqlite3_bind_parameter_index(stmt, ":cutoff_time"),
-                          (sqlite3_int64)cutoff_ns) != SQLITE_OK)) {
+  if ((sqlite3_bind_int64(stmt, sqlite3_bind_parameter_index(stmt, ":cutoff_time"), (sqlite3_int64)cutoff_ns) != SQLITE_OK)) {
     sqlite3_finalize(stmt);
     return SET_ERRNO(ERROR_CONFIG, "Failed to bind SQLite query parameters");
   }
@@ -167,8 +134,7 @@ static asciichat_error_t sqlite_cleanup(void *backend_data,
   sqlite3_finalize(stmt);
 
   if (rc != SQLITE_DONE) {
-    return SET_ERRNO(ERROR_CONFIG, "Failed to cleanup rate events: %s",
-                     sqlite3_errmsg(backend->db));
+    return SET_ERRNO(ERROR_CONFIG, "Failed to cleanup rate events: %s", sqlite3_errmsg(backend->db));
   }
 
   if (changes > 0) {

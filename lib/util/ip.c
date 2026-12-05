@@ -152,14 +152,11 @@ int parse_ipv6_address(const char *input, char *output, size_t output_size) {
 }
 
 // Format IP address from socket address structure
-asciichat_error_t parse_numeric_socket_address(const char *host, uint16_t port,
-                                               struct sockaddr_storage *address,
-                                               socklen_t *length) {
+asciichat_error_t parse_numeric_socket_address(const char *host, uint16_t port, struct sockaddr_storage *address, socklen_t *length) {
   if (!host || !*host || !address || !length)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid numeric socket address");
   struct sockaddr_in ipv4 = {.sin_family = AF_INET, .sin_port = htons(port)};
-  struct sockaddr_in6 ipv6 = {.sin6_family = AF_INET6,
-                              .sin6_port = htons(port)};
+  struct sockaddr_in6 ipv6 = {.sin6_family = AF_INET6, .sin6_port = htons(port)};
   memset(address, 0, sizeof(*address));
   if (inet_pton(AF_INET, host, &ipv4.sin_addr) == 1) {
     memcpy(address, &ipv4, sizeof(ipv4));
@@ -172,13 +169,11 @@ asciichat_error_t parse_numeric_socket_address(const char *host, uint16_t port,
     return ASCIICHAT_OK;
   }
   *length = 0;
-  return SET_ERRNO(ERROR_INVALID_PARAM,
-                   "Expected a numeric IPv4 or IPv6 address");
+  return SET_ERRNO(ERROR_INVALID_PARAM, "Expected a numeric IPv4 or IPv6 address");
 }
 
 // Format IP address with port number
-asciichat_error_t format_ip_with_port(const char *ip, uint16_t port,
-                                      char *output, size_t output_size) {
+asciichat_error_t format_ip_with_port(const char *ip, uint16_t port, char *output, size_t output_size) {
   if (!ip || !output || output_size == 0) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid IP format: %s", ip);
   }
@@ -190,8 +185,7 @@ asciichat_error_t format_ip_with_port(const char *ip, uint16_t port,
   if (strlen(ip) > 256) {
     char ip_buffer[BUFFER_SIZE_SMALL];
     SAFE_STRNCPY(ip_buffer, ip, sizeof(ip_buffer));
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Suspiciously long ip: %s",
-                     ip_buffer);
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Suspiciously long ip: %s", ip_buffer);
   }
 
   // Check if it's IPv6 (contains ':')
@@ -199,15 +193,13 @@ asciichat_error_t format_ip_with_port(const char *ip, uint16_t port,
     // IPv6 - use bracket notation
     size_t written = SAFE_SNPRINTF(output, output_size, "[%s]:%u", ip, port);
     if (written >= output_size) {
-      return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid ip=%s or port=%u", ip,
-                       port);
+      return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid ip=%s or port=%u", ip, port);
     }
   } else {
     // IPv4 - no brackets
     size_t written = SAFE_SNPRINTF(output, output_size, "%s:%u", ip, port);
     if (written >= output_size) {
-      return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid ip=%s or port=%u", ip,
-                       port);
+      return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid ip=%s or port=%u", ip, port);
     }
   }
 
@@ -215,8 +207,7 @@ asciichat_error_t format_ip_with_port(const char *ip, uint16_t port,
 }
 
 // Parse IP address and port from string
-int parse_ip_with_port(const char *input, char *ip_output,
-                       size_t ip_output_size, uint16_t *port_output) {
+int parse_ip_with_port(const char *input, char *ip_output, size_t ip_output_size, uint16_t *port_output) {
   if (!input || !ip_output || !port_output || ip_output_size == 0) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid IP format: %s", input);
     return -1;
@@ -290,10 +281,7 @@ int parse_ip_with_port(const char *input, char *ip_output,
 // Parse address with optional port from string
 // Handles IPv4, IPv6 (with or without brackets), and hostnames
 // If no port is specified, uses default_port
-int parse_address_with_optional_port(const char *input, char *address_output,
-                                     size_t address_output_size,
-                                     uint16_t *port_output,
-                                     uint16_t default_port) {
+int parse_address_with_optional_port(const char *input, char *address_output, size_t address_output_size, uint16_t *port_output, uint16_t default_port) {
   if (!input || !address_output || !port_output || address_output_size == 0) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid arguments");
     return -1;
@@ -315,8 +303,7 @@ int parse_address_with_optional_port(const char *input, char *address_output,
   if (input[0] == '[') {
     const char *bracket_end = strchr(input, ']');
     if (!bracket_end) {
-      SET_ERRNO(ERROR_INVALID_PARAM,
-                "Malformed bracketed address (missing ']'): %s", input);
+      SET_ERRNO(ERROR_INVALID_PARAM, "Malformed bracketed address (missing ']'): %s", input);
       return -1;
     }
 
@@ -336,8 +323,7 @@ int parse_address_with_optional_port(const char *input, char *address_output,
 
     // Validate it's a valid IPv6 address
     if (!is_valid_ipv6(address_output)) {
-      SET_ERRNO(ERROR_INVALID_PARAM, "Invalid IPv6 address: %s",
-                address_output);
+      SET_ERRNO(ERROR_INVALID_PARAM, "Invalid IPv6 address: %s", address_output);
       return -1;
     }
 
@@ -352,8 +338,7 @@ int parse_address_with_optional_port(const char *input, char *address_output,
         return -1;
       }
     } else {
-      SET_ERRNO(ERROR_INVALID_PARAM,
-                "Invalid format after ']' (expected ':' or end): %s", input);
+      SET_ERRNO(ERROR_INVALID_PARAM, "Invalid format after ']' (expected ':' or end): %s", input);
       return -1;
     }
     return 0;
@@ -382,8 +367,7 @@ int parse_address_with_optional_port(const char *input, char *address_output,
     // No colon - just address/hostname, no port
     // Validate and normalize before checking the ASCII output capacity.
     char ascii[HOSTNAME_BUFFER_SIZE];
-    if (hostname_to_ascii(input, ascii, sizeof(ascii)) != ASCIICHAT_OK ||
-        strchr(ascii, '_') || ascii[strlen(ascii) - 1] == '.') {
+    if (hostname_to_ascii(input, ascii, sizeof(ascii)) != ASCIICHAT_OK || strchr(ascii, '_') || ascii[strlen(ascii) - 1] == '.') {
       SET_ERRNO(ERROR_INVALID_PARAM, "Invalid address format: %s", input);
       return -1;
     }
@@ -419,8 +403,7 @@ int parse_address_with_optional_port(const char *input, char *address_output,
 
   // Validate address part is valid IPv4 or hostname
   char ascii[HOSTNAME_BUFFER_SIZE];
-  if (hostname_to_ascii(host_input, ascii, sizeof(ascii)) != ASCIICHAT_OK ||
-      strchr(ascii, '_') || ascii[strlen(ascii) - 1] == '.') {
+  if (hostname_to_ascii(host_input, ascii, sizeof(ascii)) != ASCIICHAT_OK || strchr(ascii, '_') || ascii[strlen(ascii) - 1] == '.') {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid address format: %s", host_input);
     return -1;
   }
@@ -509,8 +492,7 @@ int ip_equals(const char *ip1, const char *ip2) {
   if (v1 == 4) {
     // IPv4: direct string comparison after validation
     struct in_addr addr1, addr2;
-    if (inet_pton(AF_INET, ip1, &addr1) != 1 ||
-        inet_pton(AF_INET, ip2, &addr2) != 1) {
+    if (inet_pton(AF_INET, ip1, &addr1) != 1 || inet_pton(AF_INET, ip2, &addr2) != 1) {
       return 0;
     }
     return addr1.s_addr == addr2.s_addr;
@@ -528,8 +510,7 @@ int ip_equals(const char *ip1, const char *ip2) {
 
     // Parse to binary and compare
     struct in6_addr addr1, addr2;
-    if (inet_pton(AF_INET6, norm1, &addr1) != 1 ||
-        inet_pton(AF_INET6, norm2, &addr2) != 1) {
+    if (inet_pton(AF_INET6, norm1, &addr1) != 1 || inet_pton(AF_INET6, norm2, &addr2) != 1) {
       return 0;
     }
 
@@ -565,8 +546,7 @@ int ip_compare(const char *ip1, const char *ip2) {
   if (v1 == 4) {
     // IPv4: compare numerically
     struct in_addr addr1, addr2;
-    if (inet_pton(AF_INET, ip1, &addr1) != 1 ||
-        inet_pton(AF_INET, ip2, &addr2) != 1) {
+    if (inet_pton(AF_INET, ip1, &addr1) != 1 || inet_pton(AF_INET, ip2, &addr2) != 1) {
       return -2; // Error
     }
 
@@ -590,8 +570,7 @@ int ip_compare(const char *ip1, const char *ip2) {
     }
 
     struct in6_addr addr1, addr2;
-    if (inet_pton(AF_INET6, norm1, &addr1) != 1 ||
-        inet_pton(AF_INET6, norm2, &addr2) != 1) {
+    if (inet_pton(AF_INET6, norm1, &addr1) != 1 || inet_pton(AF_INET6, norm2, &addr2) != 1) {
       return -2;
     }
 
@@ -604,8 +583,7 @@ int ip_compare(const char *ip1, const char *ip2) {
 // ============================================================================
 
 // Parse CIDR notation into IP and prefix length
-int parse_cidr(const char *cidr, char *ip_out, size_t ip_out_size,
-               int *prefix_out) {
+int parse_cidr(const char *cidr, char *ip_out, size_t ip_out_size, int *prefix_out) {
   if (!cidr || !ip_out || !prefix_out || ip_out_size == 0) {
     return -1;
   }
@@ -722,8 +700,7 @@ int ip_in_cidr_parsed(const char *ip, const char *network, int prefix_len) {
   if (ip_version == 4) {
     // IPv4 comparison
     struct in_addr ip_addr, net_addr;
-    if (inet_pton(AF_INET, ip, &ip_addr) != 1 ||
-        inet_pton(AF_INET, network, &net_addr) != 1) {
+    if (inet_pton(AF_INET, ip, &ip_addr) != 1 || inet_pton(AF_INET, network, &net_addr) != 1) {
       return 0;
     }
 
@@ -746,8 +723,7 @@ int ip_in_cidr_parsed(const char *ip, const char *network, int prefix_len) {
     }
 
     struct in6_addr ip_addr, net_addr;
-    if (inet_pton(AF_INET6, ip_norm, &ip_addr) != 1 ||
-        inet_pton(AF_INET6, net_norm, &net_addr) != 1) {
+    if (inet_pton(AF_INET6, ip_norm, &ip_addr) != 1 || inet_pton(AF_INET6, net_norm, &net_addr) != 1) {
       return 0;
     }
 
@@ -782,8 +758,7 @@ int ip_in_cidr(const char *ip, const char *cidr) {
 // ============================================================================
 
 // Convert IPv4 address to IPv6-mapped format
-asciichat_error_t ipv4_to_ipv6_mapped(const char *ipv4, char *ipv6_out,
-                                      size_t out_size) {
+asciichat_error_t ipv4_to_ipv6_mapped(const char *ipv4, char *ipv6_out, size_t out_size) {
   if (!ipv4 || !ipv6_out || out_size == 0) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid arguments");
   }
@@ -839,16 +814,13 @@ int is_ipv4_mapped_ipv6(const char *ipv6) {
 }
 
 // Extract IPv4 address from IPv6-mapped format
-asciichat_error_t extract_ipv4_from_mapped_ipv6(const char *ipv6,
-                                                char *ipv4_out,
-                                                size_t out_size) {
+asciichat_error_t extract_ipv4_from_mapped_ipv6(const char *ipv6, char *ipv4_out, size_t out_size) {
   if (!ipv6 || !ipv4_out || out_size == 0) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid arguments");
   }
 
   if (!is_ipv4_mapped_ipv6(ipv6)) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Not an IPv4-mapped IPv6 address: %s",
-                     ipv6);
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Not an IPv4-mapped IPv6 address: %s", ipv6);
   }
 
   // Normalize
@@ -878,8 +850,7 @@ asciichat_error_t extract_ipv4_from_mapped_ipv6(const char *ipv6,
 // ============================================================================
 
 // Expand IPv6 address to full form
-asciichat_error_t expand_ipv6(const char *ipv6, char *expanded_out,
-                              size_t out_size) {
+asciichat_error_t expand_ipv6(const char *ipv6, char *expanded_out, size_t out_size) {
   if (!ipv6 || !expanded_out || out_size == 0) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid arguments");
   }
@@ -901,16 +872,9 @@ asciichat_error_t expand_ipv6(const char *ipv6, char *expanded_out,
   }
 
   // Format as full expanded form: xxxx:xxxx:xxxx:xxxx:xxxx:xxxx:xxxx:xxxx
-  size_t written = SAFE_SNPRINTF(expanded_out, out_size,
-                                 "%04x:%04x:%04x:%04x:%04x:%04x:%04x:%04x",
-                                 (addr.s6_addr[0] << 8) | addr.s6_addr[1],
-                                 (addr.s6_addr[2] << 8) | addr.s6_addr[3],
-                                 (addr.s6_addr[4] << 8) | addr.s6_addr[5],
-                                 (addr.s6_addr[6] << 8) | addr.s6_addr[7],
-                                 (addr.s6_addr[8] << 8) | addr.s6_addr[9],
-                                 (addr.s6_addr[10] << 8) | addr.s6_addr[11],
-                                 (addr.s6_addr[12] << 8) | addr.s6_addr[13],
-                                 (addr.s6_addr[14] << 8) | addr.s6_addr[15]);
+  size_t written = SAFE_SNPRINTF(expanded_out, out_size, "%04x:%04x:%04x:%04x:%04x:%04x:%04x:%04x", (addr.s6_addr[0] << 8) | addr.s6_addr[1], (addr.s6_addr[2] << 8) | addr.s6_addr[3],
+                                 (addr.s6_addr[4] << 8) | addr.s6_addr[5], (addr.s6_addr[6] << 8) | addr.s6_addr[7], (addr.s6_addr[8] << 8) | addr.s6_addr[9],
+                                 (addr.s6_addr[10] << 8) | addr.s6_addr[11], (addr.s6_addr[12] << 8) | addr.s6_addr[13], (addr.s6_addr[14] << 8) | addr.s6_addr[15]);
 
   if (written >= out_size) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Output buffer too small");
@@ -920,8 +884,7 @@ asciichat_error_t expand_ipv6(const char *ipv6, char *expanded_out,
 }
 
 // Canonicalize IPv6 address to standard form
-asciichat_error_t canonicalize_ipv6(const char *ipv6, char *canonical_out,
-                                    size_t out_size) {
+asciichat_error_t canonicalize_ipv6(const char *ipv6, char *canonical_out, size_t out_size) {
   if (!ipv6 || !canonical_out || out_size == 0) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid arguments");
   }
@@ -951,8 +914,7 @@ asciichat_error_t canonicalize_ipv6(const char *ipv6, char *canonical_out,
 }
 
 // Compress IPv6 address using :: notation (alias for canonicalize)
-asciichat_error_t compact_ipv6(const char *ipv6, char *compact_out,
-                               size_t out_size) {
+asciichat_error_t compact_ipv6(const char *ipv6, char *compact_out, size_t out_size) {
   return canonicalize_ipv6(ipv6, compact_out, out_size);
 }
 
@@ -980,9 +942,7 @@ int is_anycast_ipv6(const char *ipv6) {
 
   // 6to4 relay anycast: 192.88.99.0/24 (mapped to 2002:c058:6301::)
   // Check if it matches 2002:c058:6301::
-  if (addr.s6_addr[0] == 0x20 && addr.s6_addr[1] == 0x02 &&
-      addr.s6_addr[2] == 0xc0 && addr.s6_addr[3] == 0x58 &&
-      addr.s6_addr[4] == 0x63 && addr.s6_addr[5] == 0x01) {
+  if (addr.s6_addr[0] == 0x20 && addr.s6_addr[1] == 0x02 && addr.s6_addr[2] == 0xc0 && addr.s6_addr[3] == 0x58 && addr.s6_addr[4] == 0x63 && addr.s6_addr[5] == 0x01) {
     // Check if remaining bytes are zero (anycast)
     int is_zero = 1;
     for (int i = 6; i < 16; i++) {
@@ -1007,8 +967,7 @@ int is_anycast_ipv6(const char *ipv6) {
 // ============================================================================
 
 // Extract IP address (without port) from formatted address string
-int extract_ip_from_address(const char *addr_with_port, char *ip_out,
-                            size_t ip_out_size) {
+int extract_ip_from_address(const char *addr_with_port, char *ip_out, size_t ip_out_size) {
   if (!addr_with_port || !ip_out || ip_out_size == 0) {
     return -1;
   }
@@ -1126,12 +1085,10 @@ int compare_ip_port_strings(const char *ip_port1, const char *ip_port2) {
   if (version1 == 6) {
     // Normalize both IPv6 addresses
     char canonical1[INET6_ADDRSTRLEN], canonical2[INET6_ADDRSTRLEN];
-    if (canonicalize_ipv6(ip1, canonical1, sizeof(canonical1)) !=
-        ASCIICHAT_OK) {
+    if (canonicalize_ipv6(ip1, canonical1, sizeof(canonical1)) != ASCIICHAT_OK) {
       return 0; // Failed to normalize - not equal
     }
-    if (canonicalize_ipv6(ip2, canonical2, sizeof(canonical2)) !=
-        ASCIICHAT_OK) {
+    if (canonicalize_ipv6(ip2, canonical2, sizeof(canonical2)) != ASCIICHAT_OK) {
       return 0; // Failed to normalize - not equal
     }
     return (strcmp(canonical1, canonical2) == 0) ? 1 : 0;
@@ -1501,29 +1458,22 @@ int is_internet_ipv6(const char *ip) {
   }
 
   // Exclude IPv4-mapped IPv6: ::ffff:0:0/96
-  if (addr.s6_addr[0] == 0 && addr.s6_addr[1] == 0 && addr.s6_addr[2] == 0 &&
-      addr.s6_addr[3] == 0 && addr.s6_addr[4] == 0 && addr.s6_addr[5] == 0 &&
-      addr.s6_addr[6] == 0 && addr.s6_addr[7] == 0 && addr.s6_addr[8] == 0 &&
-      addr.s6_addr[9] == 0 && addr.s6_addr[10] == 0xFF &&
-      addr.s6_addr[11] == 0xFF) {
+  if (addr.s6_addr[0] == 0 && addr.s6_addr[1] == 0 && addr.s6_addr[2] == 0 && addr.s6_addr[3] == 0 && addr.s6_addr[4] == 0 && addr.s6_addr[5] == 0 && addr.s6_addr[6] == 0 && addr.s6_addr[7] == 0 &&
+      addr.s6_addr[8] == 0 && addr.s6_addr[9] == 0 && addr.s6_addr[10] == 0xFF && addr.s6_addr[11] == 0xFF) {
     return 0;
   }
 
   // Exclude IPv4-compatible IPv6: ::/96 (deprecated)
-  if (addr.s6_addr[0] == 0 && addr.s6_addr[1] == 0 && addr.s6_addr[2] == 0 &&
-      addr.s6_addr[3] == 0 && addr.s6_addr[4] == 0 && addr.s6_addr[5] == 0 &&
-      addr.s6_addr[6] == 0 && addr.s6_addr[7] == 0 && addr.s6_addr[8] == 0 &&
-      addr.s6_addr[9] == 0 && addr.s6_addr[10] == 0 && addr.s6_addr[11] == 0) {
+  if (addr.s6_addr[0] == 0 && addr.s6_addr[1] == 0 && addr.s6_addr[2] == 0 && addr.s6_addr[3] == 0 && addr.s6_addr[4] == 0 && addr.s6_addr[5] == 0 && addr.s6_addr[6] == 0 && addr.s6_addr[7] == 0 &&
+      addr.s6_addr[8] == 0 && addr.s6_addr[9] == 0 && addr.s6_addr[10] == 0 && addr.s6_addr[11] == 0) {
     // But not ::, which we already excluded above
-    if (addr.s6_addr[12] != 0 || addr.s6_addr[13] != 0 ||
-        addr.s6_addr[14] != 0 || addr.s6_addr[15] != 0) {
+    if (addr.s6_addr[12] != 0 || addr.s6_addr[13] != 0 || addr.s6_addr[14] != 0 || addr.s6_addr[15] != 0) {
       return 0;
     }
   }
 
   // Exclude documentation prefix: 2001:db8::/32
-  if (addr.s6_addr[0] == 0x20 && addr.s6_addr[1] == 0x01 &&
-      addr.s6_addr[2] == 0x0D && addr.s6_addr[3] == 0xB8) {
+  if (addr.s6_addr[0] == 0x20 && addr.s6_addr[1] == 0x01 && addr.s6_addr[2] == 0x0D && addr.s6_addr[3] == 0xB8) {
     return 0;
   }
 

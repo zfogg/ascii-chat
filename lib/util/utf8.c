@@ -21,8 +21,7 @@
 
 bool utf8_output_enabled(void) {
   utf8_setting_t setting = GET_OPTION(force_utf8);
-  return setting == UTF8_SETTING_TRUE ||
-         (setting == UTF8_SETTING_AUTO && terminal_supports_utf8());
+  return setting == UTF8_SETTING_TRUE || (setting == UTF8_SETTING_AUTO && terminal_supports_utf8());
 }
 
 int utf8_decode(const uint8_t *s, uint32_t *codepoint) {
@@ -35,8 +34,7 @@ int utf8_decode(const uint8_t *s, uint32_t *codepoint) {
 }
 
 // Width measurement and truncation share the same bounded token walk.
-static size_t utf8_prefix_scan(const char *str, size_t max_bytes, int max_width,
-                               int *width) {
+static size_t utf8_prefix_scan(const char *str, size_t max_bytes, int max_width, int *width) {
   *width = 0;
   if (!str || max_bytes == 0 || max_width < 0) {
     return 0;
@@ -74,8 +72,7 @@ static size_t utf8_prefix_scan(const char *str, size_t max_bytes, int max_width,
     }
 
     utf8proc_int32_t codepoint;
-    utf8proc_ssize_t len =
-        utf8proc_iterate((const utf8proc_uint8_t *)p, end - p, &codepoint);
+    utf8proc_ssize_t len = utf8proc_iterate((const utf8proc_uint8_t *)p, end - p, &codepoint);
     if (len <= 0) {
       break;
     }
@@ -93,8 +90,7 @@ static size_t utf8_prefix_scan(const char *str, size_t max_bytes, int max_width,
   return (size_t)(p - str);
 }
 
-size_t utf8_prefix_bytes_for_width(const char *str, size_t max_bytes,
-                                   int max_width) {
+size_t utf8_prefix_bytes_for_width(const char *str, size_t max_bytes, int max_width) {
   int width;
   return utf8_prefix_scan(str, max_bytes, max_width, &width);
 }
@@ -158,11 +154,9 @@ bool utf8_is_ascii_only(const char *str) {
   return true;
 }
 
-size_t utf8_to_codepoints(const char *str, uint32_t *out_codepoints,
-                          size_t max_codepoints) {
+size_t utf8_to_codepoints(const char *str, uint32_t *out_codepoints, size_t max_codepoints) {
   if (!str || !out_codepoints || max_codepoints == 0) {
-    SET_ERRNO(ERROR_INVALID_PARAM,
-              "str is NULL or out_codepoints is NULL or max_codepoints is 0");
+    SET_ERRNO(ERROR_INVALID_PARAM, "str is NULL or out_codepoints is NULL or max_codepoints is 0");
     return 0;
   }
 
@@ -188,8 +182,7 @@ int utf8_next_char_bytes(const char *str, size_t max_bytes) {
 
   // Use utf8proc_iterate to get byte length of next character
   utf8proc_int32_t codepoint;
-  utf8proc_ssize_t len = utf8proc_iterate(
-      (const utf8proc_uint8_t *)str, (utf8proc_ssize_t)max_bytes, &codepoint);
+  utf8proc_ssize_t len = utf8proc_iterate((const utf8proc_uint8_t *)str, (utf8proc_ssize_t)max_bytes, &codepoint);
 
   if (len <= 0) {
     return -1; // Invalid UTF-8 or end of string
@@ -232,14 +225,11 @@ const char *utf8_strcasestr(const char *haystack, const char *needle) {
   // UTF8PROC_CASEFOLD performs Unicode case folding
   // UTF8PROC_STABLE ensures stable output
   // UTF8PROC_COMPOSE normalizes composed characters
-  utf8proc_option_t options =
-      UTF8PROC_CASEFOLD | UTF8PROC_STABLE | UTF8PROC_COMPOSE;
+  utf8proc_option_t options = UTF8PROC_CASEFOLD | UTF8PROC_STABLE | UTF8PROC_COMPOSE;
 
   // Case-fold the needle (pattern to search for)
   utf8proc_uint8_t *needle_folded = NULL;
-  utf8proc_ssize_t needle_folded_len =
-      utf8proc_map((const utf8proc_uint8_t *)needle,
-                   (utf8proc_ssize_t)needle_len, &needle_folded, options);
+  utf8proc_ssize_t needle_folded_len = utf8proc_map((const utf8proc_uint8_t *)needle, (utf8proc_ssize_t)needle_len, &needle_folded, options);
 
   if (needle_folded_len < 0 || !needle_folded) {
     // Invalid UTF-8 in needle
@@ -262,15 +252,11 @@ const char *utf8_strcasestr(const char *haystack, const char *needle) {
 
     // Case-fold the current haystack window
     utf8proc_uint8_t *haystack_folded = NULL;
-    utf8proc_ssize_t haystack_folded_len =
-        utf8proc_map((const utf8proc_uint8_t *)haystack_pos,
-                     (utf8proc_ssize_t)needle_len, &haystack_folded, options);
+    utf8proc_ssize_t haystack_folded_len = utf8proc_map((const utf8proc_uint8_t *)haystack_pos, (utf8proc_ssize_t)needle_len, &haystack_folded, options);
 
     if (haystack_folded_len >= 0 && haystack_folded) {
       // Compare case-folded strings
-      if ((size_t)haystack_folded_len == (size_t)needle_folded_len &&
-          memcmp(haystack_folded, needle_folded, (size_t)needle_folded_len) ==
-              0) {
+      if ((size_t)haystack_folded_len == (size_t)needle_folded_len && memcmp(haystack_folded, needle_folded, (size_t)needle_folded_len) == 0) {
         // Match found!
         free(haystack_folded);
         free(needle_folded);
@@ -281,8 +267,7 @@ const char *utf8_strcasestr(const char *haystack, const char *needle) {
 
     // Move to next UTF-8 character in haystack
     utf8proc_int32_t codepoint;
-    utf8proc_ssize_t bytes = utf8proc_iterate(
-        (const utf8proc_uint8_t *)haystack_pos, -1, &codepoint);
+    utf8proc_ssize_t bytes = utf8proc_iterate((const utf8proc_uint8_t *)haystack_pos, -1, &codepoint);
     if (bytes <= 0) {
       // Invalid UTF-8, move by one byte
       haystack_pos++;

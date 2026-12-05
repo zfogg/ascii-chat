@@ -122,8 +122,7 @@ static void get_highlight_color(uint8_t *r, uint8_t *g, uint8_t *b) {
  * @param char_pos Byte position (ignoring ANSI codes)
  * @return Byte position in colored_text
  */
-static size_t map_plain_to_colored_pos(const char *colored_text,
-                                       size_t char_pos) {
+static size_t map_plain_to_colored_pos(const char *colored_text, size_t char_pos) {
   size_t byte_pos = 0;
   size_t chars_seen = 0;
 
@@ -166,8 +165,7 @@ static size_t map_plain_to_colored_pos(const char *colored_text,
     } else {
       // Regular character - decode UTF-8 to get byte length
       uint32_t codepoint;
-      int utf8_len =
-          utf8_decode((const uint8_t *)(colored_text + byte_pos), &codepoint);
+      int utf8_len = utf8_decode((const uint8_t *)(colored_text + byte_pos), &codepoint);
       if (utf8_len < 0) {
         utf8_len = 1; // Invalid UTF-8, treat as single byte
       }
@@ -299,12 +297,10 @@ grep_parse_result_t grep_parse_pattern(const char *input) {
     closing_slash = strrchr(input, '/');
 
     const char *implicit_flags = closing_slash ? closing_slash + 1 : NULL;
-    bool implicit_flags_valid =
-        closing_slash && closing_slash > input && *implicit_flags != '\0';
+    bool implicit_flags_valid = closing_slash && closing_slash > input && *implicit_flags != '\0';
     if (implicit_flags_valid) {
       for (const char *flag = implicit_flags; *flag; flag++) {
-        if (!strchr("imsxgIF", *flag) && *flag != 'A' && *flag != 'B' &&
-            *flag != 'C' && !(*flag >= '0' && *flag <= '9')) {
+        if (!strchr("imsxgIF", *flag) && *flag != 'A' && *flag != 'B' && *flag != 'C' && !(*flag >= '0' && *flag <= '9')) {
           implicit_flags_valid = false;
           break;
         }
@@ -367,7 +363,7 @@ grep_parse_result_t grep_parse_pattern(const char *input) {
           num = num * 10 + (*p - '0');
           p++;
         }
-        p--; // Back up one (for loop will increment)
+        p--;                                        // Back up one (for loop will increment)
         result.context_after = (num > 0) ? num : 1; // Default to 1 if no number
       } else if (c == 'B') {
         p++;
@@ -435,12 +431,8 @@ asciichat_error_t grep_init(const char *pattern) {
 
   // Allocate or expand pattern array
   if (g_filter_state.pattern_count >= g_filter_state.pattern_capacity) {
-    int new_capacity = (g_filter_state.pattern_capacity == 0)
-                           ? 4
-                           : g_filter_state.pattern_capacity * 2;
-    grep_pattern_t *new_patterns =
-        SAFE_REALLOC(g_filter_state.patterns,
-                     new_capacity * sizeof(grep_pattern_t), grep_pattern_t *);
+    int new_capacity = (g_filter_state.pattern_capacity == 0) ? 4 : g_filter_state.pattern_capacity * 2;
+    grep_pattern_t *new_patterns = SAFE_REALLOC(g_filter_state.patterns, new_capacity * sizeof(grep_pattern_t), grep_pattern_t *);
     if (!new_patterns) {
       return SET_ERRNO(ERROR_MEMORY, "Failed to allocate pattern array");
     }
@@ -449,16 +441,14 @@ asciichat_error_t grep_init(const char *pattern) {
   }
 
   // Add new pattern
-  grep_pattern_t *new_pat =
-      &g_filter_state.patterns[g_filter_state.pattern_count];
+  grep_pattern_t *new_pat = &g_filter_state.patterns[g_filter_state.pattern_count];
   memset(new_pat, 0, sizeof(*new_pat));
 
   // Make a copy of the original pattern string (argv pointers may be
   // deallocated)
   char *original_copy = SAFE_MALLOC(strlen(pattern) + 1, char *);
   if (!original_copy) {
-    return SET_ERRNO(ERROR_MEMORY,
-                     "Failed to allocate original pattern string");
+    return SET_ERRNO(ERROR_MEMORY, "Failed to allocate original pattern string");
   }
   memcpy(original_copy, pattern, strlen(pattern) + 1);
   new_pat->original = original_copy;
@@ -479,8 +469,7 @@ asciichat_error_t grep_init(const char *pattern) {
 
   // Compile regex (skip for fixed strings)
   if (!parsed.is_fixed_string) {
-    new_pat->compiled =
-        asciichat_pcre2_compile(parsed.pattern, parsed.pcre2_options);
+    new_pat->compiled = asciichat_pcre2_compile(parsed.pattern, parsed.pcre2_options);
     if (!new_pat->compiled) {
       SAFE_FREE(original_copy);
       SAFE_FREE(new_pat->parsed_pattern);
@@ -500,9 +489,7 @@ asciichat_error_t grep_init(const char *pattern) {
   // Update context buffer size if needed
   if (parsed.context_before > g_filter_state.buffer_size) {
     // Reallocate line buffer
-    char **new_buffer =
-        SAFE_REALLOC(g_filter_state.line_buffer,
-                     parsed.context_before * sizeof(char *), char **);
+    char **new_buffer = SAFE_REALLOC(g_filter_state.line_buffer, parsed.context_before * sizeof(char *), char **);
     if (!new_buffer) {
       return SET_ERRNO(ERROR_MEMORY, "Failed to allocate context line buffer");
     }
@@ -520,14 +507,12 @@ asciichat_error_t grep_init(const char *pattern) {
   }
 
   g_filter_state.enabled = true;
-  log_info("Added --grep pattern #%d: %s", g_filter_state.pattern_count,
-           pattern);
+  log_info("Added --grep pattern #%d: %s", g_filter_state.pattern_count, pattern);
 
   return ASCIICHAT_OK;
 }
 
-bool grep_should_output(const char *log_line, size_t *match_start,
-                        size_t *match_len) {
+bool grep_should_output(const char *log_line, size_t *match_start, size_t *match_len) {
   // Reject NULL lines
   if (!log_line) {
     if (match_start)
@@ -552,14 +537,11 @@ bool grep_should_output(const char *log_line, size_t *match_start,
     if (g_filter_state.buffer_size > 0) {
       SAFE_FREE(g_filter_state.line_buffer[g_filter_state.buffer_pos]);
       size_t line_len = strlen(log_line) + 1;
-      g_filter_state.line_buffer[g_filter_state.buffer_pos] =
-          SAFE_MALLOC(line_len, char *);
+      g_filter_state.line_buffer[g_filter_state.buffer_pos] = SAFE_MALLOC(line_len, char *);
       if (g_filter_state.line_buffer[g_filter_state.buffer_pos]) {
-        memcpy(g_filter_state.line_buffer[g_filter_state.buffer_pos], log_line,
-               line_len);
+        memcpy(g_filter_state.line_buffer[g_filter_state.buffer_pos], log_line, line_len);
       }
-      g_filter_state.buffer_pos =
-          (g_filter_state.buffer_pos + 1) % g_filter_state.buffer_size;
+      g_filter_state.buffer_pos = (g_filter_state.buffer_pos + 1) % g_filter_state.buffer_size;
     }
 
     return true; // Output context line
@@ -606,8 +588,7 @@ bool grep_should_output(const char *log_line, size_t *match_start,
         continue;
       }
 
-      int rc = asciichat_pcre2_match(code, (PCRE2_SPTR)log_line, line_len, 0, 0,
-                                     match_data, NULL);
+      int rc = asciichat_pcre2_match(code, (PCRE2_SPTR)log_line, line_len, 0, 0, match_data, NULL);
       if (rc >= 0) {
         this_match = true;
         if (!matched_pattern) {
@@ -627,9 +608,7 @@ bool grep_should_output(const char *log_line, size_t *match_start,
     if (this_match) {
       any_match = true;
       // Update matched_pattern if this one has more context
-      if (!matched_pattern || (pat->context_before + pat->context_after) >
-                                  (matched_pattern->context_before +
-                                   matched_pattern->context_after)) {
+      if (!matched_pattern || (pat->context_before + pat->context_after) > (matched_pattern->context_before + matched_pattern->context_after)) {
         matched_pattern = pat;
       }
     }
@@ -639,15 +618,10 @@ bool grep_should_output(const char *log_line, size_t *match_start,
   if (any_match && matched_pattern) {
     // Output context_before lines from circular buffer
     if (matched_pattern->context_before > 0 && g_filter_state.buffer_size > 0) {
-      int num_lines =
-          (matched_pattern->context_before < g_filter_state.buffer_size)
-              ? matched_pattern->context_before
-              : g_filter_state.buffer_size;
+      int num_lines = (matched_pattern->context_before < g_filter_state.buffer_size) ? matched_pattern->context_before : g_filter_state.buffer_size;
 
       // Calculate starting position in circular buffer
-      int start_pos =
-          (g_filter_state.buffer_pos - num_lines + g_filter_state.buffer_size) %
-          g_filter_state.buffer_size;
+      int start_pos = (g_filter_state.buffer_pos - num_lines + g_filter_state.buffer_size) % g_filter_state.buffer_size;
 
       // Output buffered lines
       for (int i = 0; i < num_lines; i++) {
@@ -670,24 +644,18 @@ bool grep_should_output(const char *log_line, size_t *match_start,
   if (g_filter_state.buffer_size > 0) {
     SAFE_FREE(g_filter_state.line_buffer[g_filter_state.buffer_pos]);
     size_t line_len_copy = strlen(log_line) + 1;
-    g_filter_state.line_buffer[g_filter_state.buffer_pos] =
-        SAFE_MALLOC(line_len_copy, char *);
+    g_filter_state.line_buffer[g_filter_state.buffer_pos] = SAFE_MALLOC(line_len_copy, char *);
     if (g_filter_state.line_buffer[g_filter_state.buffer_pos]) {
-      memcpy(g_filter_state.line_buffer[g_filter_state.buffer_pos], log_line,
-             line_len_copy);
+      memcpy(g_filter_state.line_buffer[g_filter_state.buffer_pos], log_line, line_len_copy);
     }
-    g_filter_state.buffer_pos =
-        (g_filter_state.buffer_pos + 1) % g_filter_state.buffer_size;
+    g_filter_state.buffer_pos = (g_filter_state.buffer_pos + 1) % g_filter_state.buffer_size;
   }
 
   return false; // No match, suppress line
 }
 
-char *grep_highlight_colored_copy(const char *colored_text,
-                                  const char *plain_text, size_t match_start,
-                                  size_t match_len) {
-  const char *result =
-      grep_highlight_colored(colored_text, plain_text, match_start, match_len);
+char *grep_highlight_colored_copy(const char *colored_text, const char *plain_text, size_t match_start, size_t match_len) {
+  const char *result = grep_highlight_colored(colored_text, plain_text, match_start, match_len);
   if (result) {
     size_t result_len = strlen(result) + 1;
     char *copy = SAFE_MALLOC(result_len, char *);
@@ -699,9 +667,7 @@ char *grep_highlight_colored_copy(const char *colored_text,
   return NULL;
 }
 
-const char *grep_highlight_colored(const char *colored_text,
-                                   const char *plain_text, size_t match_start,
-                                   size_t match_len) {
+const char *grep_highlight_colored(const char *colored_text, const char *plain_text, size_t match_start, size_t match_len) {
   static _Thread_local char highlight_buffer[LOG_TERMINAL_BUFFER_SIZE];
 
   if (!colored_text || !plain_text || match_len == 0) {
@@ -741,8 +707,7 @@ const char *grep_highlight_colored(const char *colored_text,
 
     // Get code from CLI pattern or interactive grep pattern
     if (global_pat && global_pat->is_fixed_string) {
-      SAFE_STRNCPY(fixed_string_pattern, global_pat->parsed_pattern,
-                   sizeof(fixed_string_pattern));
+      SAFE_STRNCPY(fixed_string_pattern, global_pat->parsed_pattern, sizeof(fixed_string_pattern));
       is_fixed_string_pattern = true;
       case_insensitive_fixed = global_pat->case_insensitive;
     } else if (global_pat && global_pat->compiled) {
@@ -758,12 +723,10 @@ const char *grep_highlight_colored(const char *colored_text,
         // interactive grep
         int pattern_len = log_search_get_input_len();
         const char *pattern = log_search_get_input_buffer();
-        if (pattern_len > 0 && pattern &&
-            pattern_len < (int)sizeof(fixed_string_pattern)) {
+        if (pattern_len > 0 && pattern && pattern_len < (int)sizeof(fixed_string_pattern)) {
           grep_parse_result_t parsed = grep_parse_pattern(pattern);
           const char *literal = parsed.valid ? parsed.pattern : pattern;
-          SAFE_STRNCPY(fixed_string_pattern, literal,
-                       sizeof(fixed_string_pattern) - 1);
+          SAFE_STRNCPY(fixed_string_pattern, literal, sizeof(fixed_string_pattern) - 1);
           is_fixed_string_pattern = true;
           case_insensitive_fixed = log_search_get_case_insensitive();
         }
@@ -791,8 +754,7 @@ const char *grep_highlight_colored(const char *colored_text,
         // Find next occurrence of fixed string
         const char *found = NULL;
         if (case_insensitive_fixed) {
-          found =
-              utf8_strcasestr(plain_text + plain_offset, fixed_string_pattern);
+          found = utf8_strcasestr(plain_text + plain_offset, fixed_string_pattern);
         } else {
           found = strstr(plain_text + plain_offset, fixed_string_pattern);
         }
@@ -802,25 +764,20 @@ const char *grep_highlight_colored(const char *colored_text,
         }
 
         size_t plain_match_start = (size_t)(found - plain_text);
-        size_t plain_match_end =
-            plain_match_start + strlen(fixed_string_pattern);
+        size_t plain_match_end = plain_match_start + strlen(fixed_string_pattern);
 
         // Map to colored text positions (same as single-match path)
-        size_t colored_match_start =
-            map_plain_to_colored_pos(colored_text, plain_match_start);
-        size_t colored_match_end =
-            map_plain_to_colored_pos(colored_text, plain_match_end);
+        size_t colored_match_start = map_plain_to_colored_pos(colored_text, plain_match_start);
+        size_t colored_match_end = map_plain_to_colored_pos(colored_text, plain_match_end);
 
         // Reserve the untouched tail plus the next background/reset sequences.
-        if ((size_t)(dst - highlight_buffer) + colored_len - colored_pos + 37 >=
-            sizeof(highlight_buffer)) {
+        if ((size_t)(dst - highlight_buffer) + colored_len - colored_pos + 37 >= sizeof(highlight_buffer)) {
           return colored_text;
         }
 
         // Copy text before match
         if (colored_match_start > colored_pos) {
-          memcpy(dst, colored_text + colored_pos,
-                 colored_match_start - colored_pos);
+          memcpy(dst, colored_text + colored_pos, colored_match_start - colored_pos);
           dst += (colored_match_start - colored_pos);
         }
 
@@ -856,8 +813,7 @@ const char *grep_highlight_colored(const char *colored_text,
     // Find all matches in plain text and highlight in colored text (regex
     // matching)
     while (plain_offset < plain_len) {
-      int rc = asciichat_pcre2_match(code, (PCRE2_SPTR)plain_text, plain_len,
-                                     plain_offset, 0, match_data, NULL);
+      int rc = asciichat_pcre2_match(code, (PCRE2_SPTR)plain_text, plain_len, plain_offset, 0, match_data, NULL);
       if (rc < 0) {
         break; // No more matches
       }
@@ -867,15 +823,12 @@ const char *grep_highlight_colored(const char *colored_text,
       size_t plain_match_end = (size_t)ovector[1];
 
       // Map to colored text positions
-      size_t colored_match_start =
-          map_plain_to_colored_pos(colored_text, plain_match_start);
-      size_t colored_match_end =
-          map_plain_to_colored_pos(colored_text, plain_match_end);
+      size_t colored_match_start = map_plain_to_colored_pos(colored_text, plain_match_start);
+      size_t colored_match_end = map_plain_to_colored_pos(colored_text, plain_match_end);
 
       // Copy text before match
       if (colored_match_start > colored_pos) {
-        memcpy(dst, colored_text + colored_pos,
-               colored_match_start - colored_pos);
+        memcpy(dst, colored_text + colored_pos, colored_match_start - colored_pos);
         dst += (colored_match_start - colored_pos);
       }
 
@@ -888,14 +841,11 @@ const char *grep_highlight_colored(const char *colored_text,
       // codes
       size_t match_byte_len = colored_match_end - colored_match_start;
       const char *match_src = colored_text + colored_match_start;
-      char *dst_end = highlight_buffer + sizeof(highlight_buffer) -
-                      1; // Absolute buffer end
+      char *dst_end = highlight_buffer + sizeof(highlight_buffer) - 1; // Absolute buffer end
       size_t i = 0;
       while (i < match_byte_len) {
         // Check for [0m or [00m reset codes
-        if (i + 4 <= match_byte_len && match_src[i] == '\x1b' &&
-            match_src[i + 1] == '[' && match_src[i + 2] == '0' &&
-            match_src[i + 3] == 'm') {
+        if (i + 4 <= match_byte_len && match_src[i] == '\x1b' && match_src[i + 1] == '[' && match_src[i + 2] == '0' && match_src[i + 3] == 'm') {
           // Found [0m - copy it and re-apply background (if room)
           if (dst + 4 >= dst_end)
             break;                 // Not enough space for the reset code itself
@@ -909,9 +859,7 @@ const char *grep_highlight_colored(const char *colored_text,
             get_highlight_color(&r2, &g2, &b2);
             dst = append_truecolor_bg(dst, r2, g2, b2);
           }
-        } else if (i + 5 <= match_byte_len && match_src[i] == '\x1b' &&
-                   match_src[i + 1] == '[' && match_src[i + 2] == '0' &&
-                   match_src[i + 3] == '0' && match_src[i + 4] == 'm') {
+        } else if (i + 5 <= match_byte_len && match_src[i] == '\x1b' && match_src[i + 1] == '[' && match_src[i + 2] == '0' && match_src[i + 3] == '0' && match_src[i + 4] == 'm') {
           // Found [00m - copy it and re-apply background (if room)
           if (dst + 5 >= dst_end)
             break;                 // Not enough space for the reset code itself
@@ -970,8 +918,7 @@ const char *grep_highlight_colored(const char *colored_text,
   // map_plain_to_colored_pos(N) returns byte position after counting N plain
   // bytes
   size_t colored_start = map_plain_to_colored_pos(colored_text, match_start);
-  size_t colored_end =
-      map_plain_to_colored_pos(colored_text, match_start + match_len);
+  size_t colored_end = map_plain_to_colored_pos(colored_text, match_start + match_len);
 
   size_t colored_len = strlen(colored_text);
   char *dst = highlight_buffer;
@@ -990,15 +937,12 @@ const char *grep_highlight_colored(const char *colored_text,
   // Copy matched text, re-applying background after any [0m or [00m reset codes
   size_t match_byte_len = colored_end - colored_start;
   const char *match_src = colored_text + colored_start;
-  char *dst_end =
-      highlight_buffer + sizeof(highlight_buffer) - 1; // Absolute buffer end
+  char *dst_end = highlight_buffer + sizeof(highlight_buffer) - 1; // Absolute buffer end
   size_t i = 0;
 
   while (i < match_byte_len) {
     // Check for [0m or [00m reset codes
-    if (i + 4 <= match_byte_len && match_src[i] == '\x1b' &&
-        match_src[i + 1] == '[' && match_src[i + 2] == '0' &&
-        match_src[i + 3] == 'm') {
+    if (i + 4 <= match_byte_len && match_src[i] == '\x1b' && match_src[i + 1] == '[' && match_src[i + 2] == '0' && match_src[i + 3] == 'm') {
       // Found [0m - copy it and re-apply background (if room)
       if (dst + 4 >= dst_end)
         break;                 // Not enough space for even the reset code
@@ -1012,9 +956,7 @@ const char *grep_highlight_colored(const char *colored_text,
         get_highlight_color(&r2, &g2, &b2);
         dst = append_truecolor_bg(dst, r2, g2, b2);
       }
-    } else if (i + 5 <= match_byte_len && match_src[i] == '\x1b' &&
-               match_src[i + 1] == '[' && match_src[i + 2] == '0' &&
-               match_src[i + 3] == '0' && match_src[i + 4] == 'm') {
+    } else if (i + 5 <= match_byte_len && match_src[i] == '\x1b' && match_src[i + 1] == '[' && match_src[i + 2] == '0' && match_src[i + 3] == '0' && match_src[i + 4] == 'm') {
       // Found [00m - copy it and re-apply background (if room)
       if (dst + 5 >= dst_end)
         break;                 // Not enough space for even the reset code
@@ -1054,10 +996,8 @@ const char *grep_highlight_colored(const char *colored_text,
   return highlight_buffer;
 }
 
-const char *grep_highlight(const char *log_line, size_t match_start,
-                           size_t match_len) {
-  if (!log_line || match_start > strlen(log_line) ||
-      match_len > strlen(log_line) - match_start)
+const char *grep_highlight(const char *log_line, size_t match_start, size_t match_len) {
+  if (!log_line || match_start > strlen(log_line) || match_len > strlen(log_line) - match_start)
     return log_line;
   return grep_highlight_colored(log_line, log_line, match_start, match_len);
 }
@@ -1122,13 +1062,11 @@ static void grep_free_pattern(grep_pattern_t *pattern) {
   memset(pattern, 0, sizeof(*pattern));
 }
 
-static asciichat_error_t grep_copy_patterns(const grep_pattern_t *src,
-                                            int count, grep_pattern_t **out) {
+static asciichat_error_t grep_copy_patterns(const grep_pattern_t *src, int count, grep_pattern_t **out) {
   *out = NULL;
   if (!count)
     return ASCIICHAT_OK;
-  grep_pattern_t *copy =
-      SAFE_CALLOC((size_t)count, sizeof(*copy), grep_pattern_t *);
+  grep_pattern_t *copy = SAFE_CALLOC((size_t)count, sizeof(*copy), grep_pattern_t *);
   if (!copy)
     return SET_ERRNO(ERROR_MEMORY, "Failed to allocate filter patterns");
   for (int i = 0; i < count; i++) {
@@ -1142,8 +1080,7 @@ static asciichat_error_t grep_copy_patterns(const grep_pattern_t *src,
     SAFE_STRDUP(copy[i].parsed_pattern, src[i].parsed_pattern);
     if (src[i].compiled)
       copy[i].compiled = pcre2_code_copy(src[i].compiled);
-    if (!copy[i].original || !copy[i].parsed_pattern ||
-        (src[i].compiled && !copy[i].compiled)) {
+    if (!copy[i].original || !copy[i].parsed_pattern || (src[i].compiled && !copy[i].compiled)) {
       for (int j = 0; j <= i; j++)
         grep_free_pattern(&copy[j]);
       SAFE_FREE(copy);
@@ -1156,8 +1093,7 @@ static asciichat_error_t grep_copy_patterns(const grep_pattern_t *src,
 
 asciichat_error_t grep_save_patterns(void) {
   grep_pattern_t *copy = NULL;
-  asciichat_error_t result = grep_copy_patterns(
-      g_filter_state.patterns, g_filter_state.pattern_count, &copy);
+  asciichat_error_t result = grep_copy_patterns(g_filter_state.patterns, g_filter_state.pattern_count, &copy);
   if (result != ASCIICHAT_OK)
     return result;
   for (int i = 0; i < g_filter_state.saved_pattern_count; i++)
@@ -1172,8 +1108,7 @@ asciichat_error_t grep_save_patterns(void) {
 
 asciichat_error_t grep_restore_patterns(void) {
   grep_pattern_t *copy = NULL;
-  asciichat_error_t result = grep_copy_patterns(
-      g_filter_state.saved_patterns, g_filter_state.saved_pattern_count, &copy);
+  asciichat_error_t result = grep_copy_patterns(g_filter_state.saved_patterns, g_filter_state.saved_pattern_count, &copy);
   if (result != ASCIICHAT_OK)
     return result;
   for (int i = 0; i < g_filter_state.pattern_count; i++)
@@ -1193,7 +1128,9 @@ void grep_clear_patterns(void) {
   g_filter_state.enabled = false;
 }
 
-int grep_get_pattern_count(void) { return g_filter_state.pattern_count; }
+int grep_get_pattern_count(void) {
+  return g_filter_state.pattern_count;
+}
 
 const char *grep_get_last_pattern(void) {
   if (g_filter_state.pattern_count == 0) {

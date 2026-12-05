@@ -34,8 +34,7 @@ int strtoint_safe(const char *str) {
   errno = 0;
   char *end = NULL;
   long value = strtol(str, &end, 10);
-  if (errno == ERANGE || end == str || *end != '\0' || value < INT_MIN ||
-      value > INT_MAX)
+  if (errno == ERANGE || end == str || *end != '\0' || value < INT_MIN || value > INT_MAX)
     return INT_MIN;
   return (int)value;
 }
@@ -71,20 +70,16 @@ const char *options_get_type_placeholder(option_type_t type) {
   }
 }
 
-int options_format_default_value(option_type_t type, const void *default_value,
-                                 char *buf, size_t bufsize) {
+int options_format_default_value(option_type_t type, const void *default_value, char *buf, size_t bufsize) {
   if (!default_value || !buf || !bufsize)
     return 0;
   switch (type) {
   case OPTION_TYPE_BOOL:
-    return safe_snprintf(buf, bufsize, "%s",
-                         *(const bool *)default_value ? OPT_VALUE_TRUE
-                                                      : OPT_VALUE_FALSE);
+    return safe_snprintf(buf, bufsize, "%s", *(const bool *)default_value ? OPT_VALUE_TRUE : OPT_VALUE_FALSE);
   case OPTION_TYPE_INT:
     return safe_snprintf(buf, bufsize, "%d", *(const int *)default_value);
   case OPTION_TYPE_STRING:
-    return safe_snprintf(buf, bufsize, "%s",
-                         *(const char *const *)default_value);
+    return safe_snprintf(buf, bufsize, "%s", *(const char *const *)default_value);
   case OPTION_TYPE_DOUBLE:
     return safe_snprintf(buf, bufsize, "%.2f", *(const double *)default_value);
   default:
@@ -92,15 +87,10 @@ int options_format_default_value(option_type_t type, const void *default_value,
   }
 }
 
-const char *
-find_similar_option_with_mode(const char *unknown_opt,
-                              const options_config_t *config,
-                              option_mode_bitmask_t current_mode_bitmask) {
+const char *find_similar_option_with_mode(const char *unknown_opt, const options_config_t *config, option_mode_bitmask_t current_mode_bitmask) {
   if (!unknown_opt || !config)
     return NULL;
-  const char *name =
-      unknown_opt +
-      (unknown_opt[0] == '-' ? (unknown_opt[1] == '-' ? 2 : 1) : 0);
+  const char *name = unknown_opt + (unknown_opt[0] == '-' ? (unknown_opt[1] == '-' ? 2 : 1) : 0);
   const option_descriptor_t *best = NULL;
   size_t distance = SIZE_MAX;
   for (size_t i = 0; i < config->num_descriptors; ++i) {
@@ -116,8 +106,7 @@ find_similar_option_with_mode(const char *unknown_opt,
   if (!best || distance > LEVENSHTEIN_SUGGESTION_THRESHOLD)
     return NULL;
   static char suggestion[OPTIONS_COMMON_SUGGESTION_BUFFER_SIZE];
-  safe_snprintf(suggestion, sizeof(suggestion), "Did you mean '--%s'?",
-                best->long_name);
+  safe_snprintf(suggestion, sizeof(suggestion), "Did you mean '--%s'?", best->long_name);
   (void)current_mode_bitmask;
   return suggestion;
 }
@@ -156,39 +145,32 @@ const char *format_available_modes(option_mode_bitmask_t mode_bitmask) {
   // Build comma-separated list of modes (ordered: default, client, server,
   // mirror, discovery-service)
   if (mode_bitmask & OPTION_MODE_DISCOVERY) {
-    safe_snprintf(buffer + strlen(buffer), sizeof(buffer) - strlen(buffer),
-                  "%sdefault", first ? "" : ", ");
+    safe_snprintf(buffer + strlen(buffer), sizeof(buffer) - strlen(buffer), "%sdefault", first ? "" : ", ");
     first = false;
   }
   if (mode_bitmask & OPTION_MODE_CLIENT) {
-    safe_snprintf(buffer + strlen(buffer), sizeof(buffer) - strlen(buffer),
-                  "%sclient", first ? "" : ", ");
+    safe_snprintf(buffer + strlen(buffer), sizeof(buffer) - strlen(buffer), "%sclient", first ? "" : ", ");
     first = false;
   }
   if (mode_bitmask & OPTION_MODE_SERVER) {
-    safe_snprintf(buffer + strlen(buffer), sizeof(buffer) - strlen(buffer),
-                  "%sserver", first ? "" : ", ");
+    safe_snprintf(buffer + strlen(buffer), sizeof(buffer) - strlen(buffer), "%sserver", first ? "" : ", ");
     first = false;
   }
   if (mode_bitmask & OPTION_MODE_MIRROR) {
-    safe_snprintf(buffer + strlen(buffer), sizeof(buffer) - strlen(buffer),
-                  "%smirror", first ? "" : ", ");
+    safe_snprintf(buffer + strlen(buffer), sizeof(buffer) - strlen(buffer), "%smirror", first ? "" : ", ");
     first = false;
   }
   if (mode_bitmask & OPTION_MODE_DISCOVERY_SVC) {
-    safe_snprintf(buffer + strlen(buffer), sizeof(buffer) - strlen(buffer),
-                  "%sdiscovery-service", first ? "" : ", ");
+    safe_snprintf(buffer + strlen(buffer), sizeof(buffer) - strlen(buffer), "%sdiscovery-service", first ? "" : ", ");
     first = false;
   }
 
   if (mode_bitmask & OPTION_MODE_MCP_SERVER) {
-    safe_snprintf(buffer + strlen(buffer), sizeof(buffer) - strlen(buffer),
-                  "%smcp-server", first ? "" : ", ");
+    safe_snprintf(buffer + strlen(buffer), sizeof(buffer) - strlen(buffer), "%smcp-server", first ? "" : ", ");
     first = false;
   }
   if (mode_bitmask & OPTION_MODE_API_SERVER) {
-    safe_snprintf(buffer + strlen(buffer), sizeof(buffer) - strlen(buffer),
-                  "%sapi-server", first ? "" : ", ");
+    safe_snprintf(buffer + strlen(buffer), sizeof(buffer) - strlen(buffer), "%sapi-server", first ? "" : ", ");
   }
 
   // Fallback if no modes matched
@@ -200,16 +182,11 @@ const char *format_available_modes(option_mode_bitmask_t mode_bitmask) {
 }
 
 // Forward declaration for get_required_argument (defined later in file)
-char *get_required_argument(const char *opt_value, char *buffer,
-                            size_t buffer_size, const char *option_name,
-                            asciichat_mode_t mode);
+char *get_required_argument(const char *opt_value, char *buffer, size_t buffer_size, const char *option_name, asciichat_mode_t mode);
 
 // Validate and retrieve required argument for an option
-char *validate_required_argument(const char *option_arg, char *argbuf,
-                                 size_t argbuf_size, const char *option_name,
-                                 asciichat_mode_t mode) {
-  char *value =
-      get_required_argument(option_arg, argbuf, argbuf_size, option_name, mode);
+char *validate_required_argument(const char *option_arg, char *argbuf, size_t argbuf_size, const char *option_name, asciichat_mode_t mode) {
+  char *value = get_required_argument(option_arg, argbuf, argbuf_size, option_name, mode);
   if (!value) {
     (void)option_error_invalid();
   }
@@ -237,9 +214,8 @@ asciichat_error_t detect_default_ssh_key(char *key_path, size_t path_size) {
 
   log_error("No Ed25519 SSH key found at %s", full_path);
   SAFE_FREE(full_path);
-  return SET_ERRNO(ERROR_CRYPTO_KEY,
-                   "Only Ed25519 keys are supported (modern, secure, fast). "
-                   "Generate a new key with: ssh-keygen -t ed25519");
+  return SET_ERRNO(ERROR_CRYPTO_KEY, "Only Ed25519 keys are supported (modern, secure, fast). "
+                                     "Generate a new key with: ssh-keygen -t ed25519");
 }
 
 // ============================================================================
@@ -247,8 +223,7 @@ asciichat_error_t detect_default_ssh_key(char *key_path, size_t path_size) {
 // ============================================================================
 
 // Helper function to strip equals sign from optarg if present
-char *strip_equals_prefix(const char *opt_value, char *buffer,
-                          size_t buffer_size) {
+char *strip_equals_prefix(const char *opt_value, char *buffer, size_t buffer_size) {
   if (!opt_value)
     return NULL;
 
@@ -268,9 +243,7 @@ char *strip_equals_prefix(const char *opt_value, char *buffer,
 
 // Helper function to handle required arguments with consistent error messages
 // Returns NULL on error (caller should check and return error code)
-char *get_required_argument(const char *opt_value, char *buffer,
-                            size_t buffer_size, const char *option_name,
-                            asciichat_mode_t mode) {
+char *get_required_argument(const char *opt_value, char *buffer, size_t buffer_size, const char *option_name, asciichat_mode_t mode) {
   // Check if opt_value is NULL or empty
   if (!opt_value || strlen(opt_value) == 0) {
     goto error;
@@ -292,9 +265,7 @@ char *get_required_argument(const char *opt_value, char *buffer,
 
 error:
   (void)0;
-  const char *mode_name =
-      (mode == MODE_SERVER ? "server"
-                           : (mode == MODE_MIRROR ? "mirror" : "client"));
+  const char *mode_name = (mode == MODE_SERVER ? "server" : (mode == MODE_MIRROR ? "mirror" : "client"));
   log_error("%s: option '--%s' requires an argument", mode_name, option_name);
   return NULL; // Signal error to caller
 }
@@ -342,53 +313,40 @@ unsigned short int GRAY[256];
 // Shared Option Parsers (Client + Mirror Common Options)
 // ============================================================================
 
-asciichat_error_t parse_color_mode_option(const char *value_str,
-                                          options_t *opts) {
+asciichat_error_t parse_color_mode_option(const char *value_str, options_t *opts) {
   if (!value_str || !opts) {
     return ERROR_INVALID_PARAM;
   }
 
   if (strcmp(value_str, OPT_VALUE_AUTO) == 0 || strcmp(value_str, "a") == 0) {
     opts->color_mode = COLOR_MODE_AUTO;
-  } else if (strcmp(value_str, OPT_COLOR_MODE_NONE) == 0 ||
-             strcmp(value_str, OPT_COLOR_MODE_MONO) == 0) {
+  } else if (strcmp(value_str, OPT_COLOR_MODE_NONE) == 0 || strcmp(value_str, OPT_COLOR_MODE_MONO) == 0) {
     opts->color_mode = COLOR_MODE_NONE;
-  } else if (strcmp(value_str, OPT_COLOR_MODE_16) == 0 ||
-             strcmp(value_str, "16color") == 0 ||
-             strcmp(value_str, "ansi") == 0) {
+  } else if (strcmp(value_str, OPT_COLOR_MODE_16) == 0 || strcmp(value_str, "16color") == 0 || strcmp(value_str, "ansi") == 0) {
     opts->color_mode = COLOR_MODE_16_COLOR;
-  } else if (strcmp(value_str, OPT_COLOR_MODE_256) == 0 ||
-             strcmp(value_str, "256color") == 0) {
+  } else if (strcmp(value_str, OPT_COLOR_MODE_256) == 0 || strcmp(value_str, "256color") == 0) {
     opts->color_mode = COLOR_MODE_256_COLOR;
-  } else if (strcmp(value_str, OPT_COLOR_MODE_TRUECOLOR) == 0 ||
-             strcmp(value_str, "24bit") == 0 || strcmp(value_str, "tc") == 0 ||
-             strcmp(value_str, "rgb") == 0 ||
+  } else if (strcmp(value_str, OPT_COLOR_MODE_TRUECOLOR) == 0 || strcmp(value_str, "24bit") == 0 || strcmp(value_str, "tc") == 0 || strcmp(value_str, "rgb") == 0 ||
              strcmp(value_str, OPT_VALUE_TRUE) == 0) {
     opts->color_mode = COLOR_MODE_TRUECOLOR;
   } else {
-    log_error(
-        "Invalid color mode '%s'. Valid modes: auto, none, 16, 256, truecolor",
-        value_str);
+    log_error("Invalid color mode '%s'. Valid modes: auto, none, 16, 256, truecolor", value_str);
     return ERROR_INVALID_PARAM;
   }
 
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t parse_render_mode_option(const char *value_str,
-                                           options_t *opts) {
+asciichat_error_t parse_render_mode_option(const char *value_str, options_t *opts) {
   if (!value_str || !opts) {
     return ERROR_INVALID_PARAM;
   }
 
-  if (strcmp(value_str, OPT_RENDER_MODE_FOREGROUND) == 0 ||
-      strcmp(value_str, OPT_RENDER_MODE_FG) == 0) {
+  if (strcmp(value_str, OPT_RENDER_MODE_FOREGROUND) == 0 || strcmp(value_str, OPT_RENDER_MODE_FG) == 0) {
     opts->render_mode = RENDER_MODE_FOREGROUND;
-  } else if (strcmp(value_str, OPT_RENDER_MODE_BACKGROUND) == 0 ||
-             strcmp(value_str, OPT_RENDER_MODE_BG) == 0) {
+  } else if (strcmp(value_str, OPT_RENDER_MODE_BACKGROUND) == 0 || strcmp(value_str, OPT_RENDER_MODE_BG) == 0) {
     opts->render_mode = RENDER_MODE_BACKGROUND;
-  } else if (strcmp(value_str, OPT_RENDER_MODE_HALF_BLOCK) == 0 ||
-             strcmp(value_str, "halfblock") == 0) {
+  } else if (strcmp(value_str, OPT_RENDER_MODE_HALF_BLOCK) == 0 || strcmp(value_str, "halfblock") == 0) {
     opts->render_mode = RENDER_MODE_HALF_BLOCK;
   } else {
     log_error("Invalid render mode '%s'. Valid modes: foreground, background, "
@@ -427,15 +385,13 @@ asciichat_error_t parse_palette_option(const char *value_str, options_t *opts) {
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t parse_palette_chars_option(const char *value_str,
-                                             options_t *opts) {
+asciichat_error_t parse_palette_chars_option(const char *value_str, options_t *opts) {
   if (!value_str || !opts) {
     return ERROR_INVALID_PARAM;
   }
 
   if (strlen(value_str) >= sizeof(opts->palette_custom)) {
-    log_error("Invalid palette-chars: too long (%zu chars, max %zu)",
-              strlen(value_str), sizeof(opts->palette_custom) - 1);
+    log_error("Invalid palette-chars: too long (%zu chars, max %zu)", strlen(value_str), sizeof(opts->palette_custom) - 1);
     return ERROR_INVALID_PARAM;
   }
 
@@ -454,8 +410,7 @@ asciichat_error_t parse_width_option(const char *value_str, options_t *opts) {
 
   int32_t width_val;
   if (!flags_parse_int32(value_str, &width_val) || width_val <= 0) {
-    log_error("Invalid width value '%s'. Width must be a positive integer.",
-              value_str ? value_str : "(null)");
+    log_error("Invalid width value '%s'. Width must be a positive integer.", value_str ? value_str : "(null)");
     return ERROR_INVALID_PARAM;
   }
 
@@ -472,8 +427,7 @@ asciichat_error_t parse_height_option(const char *value_str, options_t *opts) {
 
   int32_t height_val;
   if (!flags_parse_int32(value_str, &height_val) || height_val <= 0) {
-    log_error("Invalid height value '%s'. Height must be a positive integer.",
-              value_str ? value_str : "(null)");
+    log_error("Invalid height value '%s'. Height must be a positive integer.", value_str ? value_str : "(null)");
     return ERROR_INVALID_PARAM;
   }
 
@@ -483,15 +437,13 @@ asciichat_error_t parse_height_option(const char *value_str, options_t *opts) {
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t parse_webcam_index_option(const char *value_str,
-                                            options_t *opts) {
+asciichat_error_t parse_webcam_index_option(const char *value_str, options_t *opts) {
   if (!opts) {
     return ERROR_INVALID_PARAM;
   }
 
   int32_t index_val;
-  if (!flags_parse_int32(value_str, &index_val) || index_val < 0 ||
-      index_val > USHRT_MAX) {
+  if (!flags_parse_int32(value_str, &index_val) || index_val < 0 || index_val > USHRT_MAX) {
     log_error("Invalid webcam index '%s'. Webcam index must be a non-negative "
               "integer.",
               value_str ? value_str : "(null)");
@@ -503,8 +455,7 @@ asciichat_error_t parse_webcam_index_option(const char *value_str,
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t parse_snapshot_delay_option(const char *value_str,
-                                              options_t *opts) {
+asciichat_error_t parse_snapshot_delay_option(const char *value_str, options_t *opts) {
   if (!value_str || !opts) {
     return ERROR_INVALID_PARAM;
   }
@@ -512,8 +463,7 @@ asciichat_error_t parse_snapshot_delay_option(const char *value_str,
   char *endptr;
   float delay = strtof(value_str, &endptr);
   if (endptr == value_str || *endptr != '\0' || delay < 0.0f) {
-    log_error("Invalid snapshot delay '%s'. Must be a non-negative number.",
-              value_str);
+    log_error("Invalid snapshot delay '%s'. Must be a non-negative number.", value_str);
     return ERROR_INVALID_PARAM;
   }
 
@@ -522,15 +472,13 @@ asciichat_error_t parse_snapshot_delay_option(const char *value_str,
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t parse_log_level_option(const char *value_str,
-                                         options_t *opts) {
+asciichat_error_t parse_log_level_option(const char *value_str, options_t *opts) {
   if (!opts) {
     return ERROR_INVALID_PARAM;
   }
 
   char error_msg[BUFFER_SIZE_SMALL];
-  int log_level =
-      validate_opt_log_level(value_str, error_msg, sizeof(error_msg));
+  int log_level = validate_opt_log_level(value_str, error_msg, sizeof(error_msg));
 
   if (log_level == -1) {
     log_error("%s", error_msg);
@@ -589,13 +537,11 @@ void update_dimensions_to_terminal_size(options_t *opts) {
   unsigned short int term_width, term_height;
   // Get current terminal size (get_terminal_size already handles ioctl first,
   // then $COLUMNS/$LINES fallback)
-  asciichat_error_t terminal_result =
-      get_terminal_size(&term_width, &term_height);
+  asciichat_error_t terminal_result = get_terminal_size(&term_width, &term_height);
   if (terminal_result == ASCIICHAT_OK) {
     // Use INFO level so this is visible without -v flag (important for
     // debugging dimension issues)
-    log_dev("Terminal size detected: %ux%u (auto_width=%d, auto_height=%d)",
-            term_width, term_height, opts->auto_width, opts->auto_height);
+    log_dev("Terminal size detected: %ux%u (auto_width=%d, auto_height=%d)", term_width, term_height, opts->auto_width, opts->auto_height);
     if (opts->auto_width) {
       opts->width = term_width;
       log_dev("Auto-width: set width to %u", opts->width);
@@ -629,15 +575,11 @@ typedef struct {
 
 static const mode_metadata_t mode_info[] = {
     {MODE_API_SERVER, "ascii-chat api-server", "HTTP image-to-ASCII API"},
-    {MODE_MCP_SERVER, "ascii-chat mcp-server",
-     "MCP rendering tools over stdio or HTTP"},
-    {MODE_SERVER, "ascii-chat server",
-     "host a server mixing video and audio for ascii-chat clients"},
+    {MODE_MCP_SERVER, "ascii-chat mcp-server", "MCP rendering tools over stdio or HTTP"},
+    {MODE_SERVER, "ascii-chat server", "host a server mixing video and audio for ascii-chat clients"},
     {MODE_CLIENT, "ascii-chat client", "connect to an ascii-chat server"},
-    {MODE_MIRROR, "ascii-chat mirror",
-     "use the webcam or files or urls without network connections"},
-    {MODE_DISCOVERY_SERVICE, "ascii-chat discovery-service",
-     "secure p2p session signalling"},
+    {MODE_MIRROR, "ascii-chat mirror", "use the webcam or files or urls without network connections"},
+    {MODE_DISCOVERY_SERVICE, "ascii-chat discovery-service", "secure p2p session signalling"},
     {MODE_DISCOVERY, "💻📸 ascii-chat 🔡💬", "Video chat in your terminal"},
 };
 
@@ -665,14 +607,8 @@ void usage(FILE *desc, asciichat_mode_t mode) {
     (void)fprintf(desc, "Error: Failed to create libflags schema\n");
     return;
   }
-  const option_mode_bitmask_t mode_mask =
-      mode == MODE_DISCOVERY
-          ? OPTION_MODE_ALL
-          : (option_mode_bitmask_t)(OPTION_MODE_BINARY | (1U << mode));
-  if (registry_add_all_to_flags_builder(builder, mode_mask) != ASCIICHAT_OK ||
-      !flags_help_write_options(flags_schema_builder_schema(builder),
-                                metadata->program_name, metadata->description,
-                                desc)) {
+  const option_mode_bitmask_t mode_mask = mode == MODE_DISCOVERY ? OPTION_MODE_ALL : (option_mode_bitmask_t)(OPTION_MODE_BINARY | (1U << mode));
+  if (registry_add_all_to_flags_builder(builder, mode_mask) != ASCIICHAT_OK || !flags_help_write_options(flags_schema_builder_schema(builder), metadata->program_name, metadata->description, desc)) {
     (void)fprintf(desc, "Error: Failed to render options\n");
   }
   flags_schema_builder_destroy(builder);
@@ -682,39 +618,28 @@ void usage(FILE *desc, asciichat_mode_t mode) {
 // Options Validation Helper
 // ============================================================================
 
-asciichat_error_t validate_options_and_report(const void *config,
-                                              const void *opts) {
+asciichat_error_t validate_options_and_report(const void *config, const void *opts) {
   if (!opts) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Options are NULL");
   }
 
   const options_t *options = (const options_t *)opts;
   if (options->webrtc_relay_only && options->detected_mode == MODE_CLIENT) {
-    return SET_ERRNO(
-        ERROR_INVALID_PARAM,
-        "Relay only requires discovery mode; connect using a session name");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Relay only requires discovery mode; connect using a session name");
   }
-  if (options->webrtc_relay_only && options->detected_mode == MODE_SERVER &&
-      !options->discovery) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Server relay only requires --discovery");
+  if (options->webrtc_relay_only && options->detected_mode == MODE_SERVER && !options->discovery) {
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Server relay only requires --discovery");
   }
-  if (options->webrtc_relay_only &&
-      (options->no_webrtc || options->webrtc_disable_turn)) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "--webrtc-relay-only conflicts with --no-webrtc or "
-                     "--webrtc-disable-turn");
+  if (options->webrtc_relay_only && (options->no_webrtc || options->webrtc_disable_turn)) {
+    return SET_ERRNO(ERROR_INVALID_PARAM, "--webrtc-relay-only conflicts with --no-webrtc or "
+                                          "--webrtc-disable-turn");
   }
-  if ((options->turn_username[0] != '\0') !=
-      (options->turn_credential[0] != '\0')) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Provide both --turn-username and --turn-credential, or "
-                     "leave both blank");
+  if ((options->turn_username[0] != '\0') != (options->turn_credential[0] != '\0')) {
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Provide both --turn-username and --turn-credential, or "
+                                          "leave both blank");
   }
-  if (strlen(options->turn_username) > 127 ||
-      strlen(options->turn_credential) > 127) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "TURN username and credential must each fit 127 bytes");
+  if (strlen(options->turn_username) > 127 || strlen(options->turn_credential) > 127) {
+    return SET_ERRNO(ERROR_INVALID_PARAM, "TURN username and credential must each fit 127 bytes");
   }
   (void)config;
   return options_validate_libflags((options_t *)options);
@@ -729,9 +654,6 @@ void print_project_links(FILE *desc) {
     return;
   }
 
-  (void)fprintf(desc, "🔗 %s\n",
-                colored_string(LOG_COLOR_GREY, "https://ascii-chat.com"));
-  (void)fprintf(
-      desc, "🔗 %s\n",
-      colored_string(LOG_COLOR_GREY, "https://github.com/zfogg/ascii-chat"));
+  (void)fprintf(desc, "🔗 %s\n", colored_string(LOG_COLOR_GREY, "https://ascii-chat.com"));
+  (void)fprintf(desc, "🔗 %s\n", colored_string(LOG_COLOR_GREY, "https://github.com/zfogg/ascii-chat"));
 }

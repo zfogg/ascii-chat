@@ -31,12 +31,9 @@ typedef struct terminal_fd_reader_s {
 
 #define LINE_BUFFER_SIZE 16384 // Max bytes per line
 
-asciichat_error_t terminal_fd_reader_create(int fd, int frame_height,
-                                            terminal_fd_reader_t **out) {
+asciichat_error_t terminal_fd_reader_create(int fd, int frame_height, terminal_fd_reader_t **out) {
   if (fd < 0 || frame_height <= 0 || !out) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid reader parameters: fd=%d, height=%d, output=%p",
-                     fd, frame_height, (void *)out);
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid reader parameters: fd=%d, height=%d, output=%p", fd, frame_height, (void *)out);
   }
 
   FILE *fp = platform_fdopen("terminal_fd_reader", fd, "r");
@@ -44,8 +41,7 @@ asciichat_error_t terminal_fd_reader_create(int fd, int frame_height,
     return SET_ERRNO_SYS(ERROR_INVALID_PARAM, "fdopen failed for FD %d", fd);
   }
 
-  terminal_fd_reader_t *reader =
-      SAFE_CALLOC(1, sizeof(*reader), terminal_fd_reader_t *);
+  terminal_fd_reader_t *reader = SAFE_CALLOC(1, sizeof(*reader), terminal_fd_reader_t *);
   reader->fp = fp;
   reader->frame_height = frame_height;
   reader->frame_width = 0; // Will be detected from first frame
@@ -54,14 +50,12 @@ asciichat_error_t terminal_fd_reader_create(int fd, int frame_height,
   reader->eof_reached = false;
   reader->first_frame_processed = false;
 
-  log_debug("created with fd=%d, frame height %d (width auto-detect)", fd,
-            frame_height);
+  log_debug("created with fd=%d, frame height %d (width auto-detect)", fd, frame_height);
   *out = reader;
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t terminal_fd_reader_next(terminal_fd_reader_t *reader,
-                                          char **out_frame) {
+asciichat_error_t terminal_fd_reader_next(terminal_fd_reader_t *reader, char **out_frame) {
   if (!reader || !out_frame) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
   }
@@ -80,8 +74,7 @@ asciichat_error_t terminal_fd_reader_next(terminal_fd_reader_t *reader,
   // Read exactly frame_height lines from FD
   for (int line_num = 0; line_num < reader->frame_height; line_num++) {
     // Read one line from FD
-    char *line =
-        fgets(reader->line_buffer, (int)reader->line_buffer_size, reader->fp);
+    char *line = fgets(reader->line_buffer, (int)reader->line_buffer_size, reader->fp);
 
     if (!line) {
       // EOF reached
@@ -90,8 +83,7 @@ asciichat_error_t terminal_fd_reader_next(terminal_fd_reader_t *reader,
       // If we read some lines but not a complete frame, that's ok - return
       // partial
       if (frame_pos > 0) {
-        log_debug("EOF reached after %d/%d lines, returning partial frame",
-                  line_num, reader->frame_height);
+        log_debug("EOF reached after %d/%d lines, returning partial frame", line_num, reader->frame_height);
         // Remove trailing newline from last line if present
         if (frame_pos > 0 && frame_data[frame_pos - 1] == '\n') {
           frame_pos--;
@@ -149,8 +141,7 @@ asciichat_error_t terminal_fd_reader_next(terminal_fd_reader_t *reader,
   }
 
   *out_frame = frame_data;
-  log_debug_every(NS_PER_SEC_INT, "read frame (%zu bytes, %dx%d)", frame_pos,
-                  reader->frame_width, reader->frame_height);
+  log_debug_every(NS_PER_SEC_INT, "read frame (%zu bytes, %dx%d)", frame_pos, reader->frame_width, reader->frame_height);
   return ASCIICHAT_OK;
 }
 

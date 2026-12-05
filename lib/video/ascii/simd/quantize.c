@@ -1,26 +1,20 @@
 // Instantiated in each architecture's color.c with that ISA's compile flags.
 #include "vector.h"
 
-void FN(simd_quantize_)(const uint32_t *rgb, uint32_t *out, size_t count,
-                        unsigned colors) {
-  static const int palette[16][3] = {
-      {0, 0, 0},       {128, 0, 0},   {0, 128, 0},   {128, 128, 0},
-      {0, 0, 128},     {128, 0, 128}, {0, 128, 128}, {192, 192, 192},
-      {128, 128, 128}, {255, 0, 0},   {0, 255, 0},   {255, 255, 0},
-      {0, 0, 255},     {255, 0, 255}, {0, 255, 255}, {255, 255, 255}};
+void FN(simd_quantize_)(const uint32_t *rgb, uint32_t *out, size_t count, unsigned colors) {
+  static const int palette[16][3] = {{0, 0, 0},       {128, 0, 0}, {0, 128, 0}, {128, 128, 0}, {0, 0, 128}, {128, 0, 128}, {0, 128, 128}, {192, 192, 192},
+                                     {128, 128, 128}, {255, 0, 0}, {0, 255, 0}, {255, 255, 0}, {0, 0, 255}, {255, 0, 255}, {0, 255, 255}, {255, 255, 255}};
   size_t i = 0;
   for (; HAS_BLOCK; i += LANES) {
     BEGIN_BLOCK;
     (void)active;
     vec_t packed = LOAD(rgb + i);
-    vec_t r = AND(SHR(packed, 16), SET(255)), g = AND(SHR(packed, 8), SET(255)),
-          b = AND(packed, SET(255));
+    vec_t r = AND(SHR(packed, 16), SET(255)), g = AND(SHR(packed, 8), SET(255)), b = AND(packed, SET(255));
     vec_t index = SET(0);
     if (colors == 16) {
       vec_t best = SET(0x7fffffff);
       for (int c = 0; c < 16; ++c) {
-        vec_t dr = SUB(r, SET(palette[c][0])), dg = SUB(g, SET(palette[c][1])),
-              db = SUB(b, SET(palette[c][2]));
+        vec_t dr = SUB(r, SET(palette[c][0])), dg = SUB(g, SET(palette[c][1])), db = SUB(b, SET(palette[c][2]));
         vec_t distance = ADD(ADD(SQUARE(dr), SQUARE(dg)), SQUARE(db));
         index = SELECT(LT(distance, best), SET(c), index);
         best = SELECT(LT(distance, best), distance, best);
@@ -57,8 +51,7 @@ void FN(simd_quantize_)(const uint32_t *rgb, uint32_t *out, size_t count,
     simd_quantize_scalar(rgb + i, out + i, count - i, colors);
 }
 
-size_t FN(simd_run_)(const uint32_t *glyph, const uint32_t *fg,
-                     const uint32_t *bg, size_t count) {
+size_t FN(simd_run_)(const uint32_t *glyph, const uint32_t *fg, const uint32_t *bg, size_t count) {
   if (!count)
     return 0;
   size_t i = 0;
@@ -67,9 +60,7 @@ size_t FN(simd_run_)(const uint32_t *glyph, const uint32_t *fg,
     (void)active;
     vec_t ga = LOAD(glyph + i), fa = LOAD(fg + i), ba = LOAD(bg + i);
 #if defined(SIMD_CELL_SVE)
-    svbool_t equal =
-        BOTH(EQ(ga, SET((int32_t)glyph[0])),
-             BOTH(EQ(fa, SET((int32_t)fg[0])), EQ(ba, SET((int32_t)bg[0]))));
+    svbool_t equal = BOTH(EQ(ga, SET((int32_t)glyph[0])), BOTH(EQ(fa, SET((int32_t)fg[0])), EQ(ba, SET((int32_t)bg[0]))));
     if (svcntp_b32(pg, equal) == active)
       continue;
     uint32_t flags[64];
@@ -78,9 +69,7 @@ size_t FN(simd_run_)(const uint32_t *glyph, const uint32_t *fg,
       if (!flags[j])
         return i + j;
 #else
-    vec_t equal =
-        BOTH(EQ(ga, SET((int32_t)glyph[0])),
-             BOTH(EQ(fa, SET((int32_t)fg[0])), EQ(ba, SET((int32_t)bg[0]))));
+    vec_t equal = BOTH(EQ(ga, SET((int32_t)glyph[0])), BOTH(EQ(fa, SET((int32_t)fg[0])), EQ(ba, SET((int32_t)bg[0]))));
 #if defined(SIMD_CELL_AVX2)
     unsigned mask = (unsigned)_mm256_movemask_ps((__m256)equal);
     if (mask != 255)
@@ -103,8 +92,7 @@ size_t FN(simd_run_)(const uint32_t *glyph, const uint32_t *fg,
 #endif
 #endif
   }
-  for (; i < count && glyph[i] == glyph[0] && fg[i] == fg[0] && bg[i] == bg[0];
-       ++i) {
+  for (; i < count && glyph[i] == glyph[0] && fg[i] == fg[0] && bg[i] == bg[0]; ++i) {
   }
   return i < count ? i : count;
 }

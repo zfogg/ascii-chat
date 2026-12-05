@@ -57,13 +57,10 @@ typedef struct {
  * @param error_msg Error message destination (can be NULL)
  * @return true if valid setting, false otherwise
  */
-static bool parse_setting_generic(const char *arg, void *dest,
-                                  const setting_map_entry_t *lookup_table,
-                                  char **error_msg) {
+static bool parse_setting_generic(const char *arg, void *dest, const setting_map_entry_t *lookup_table, char **error_msg) {
   if (!dest || !lookup_table) {
     if (error_msg) {
-      *error_msg =
-          platform_strdup("Internal error: NULL destination or lookup table");
+      *error_msg = platform_strdup("Internal error: NULL destination or lookup table");
     }
     return false;
   }
@@ -99,14 +96,10 @@ static bool parse_setting_generic(const char *arg, void *dest,
 
 // Lookup table for color setting strings
 static const setting_map_entry_t g_color_setting_map[] = {
-    {"auto", COLOR_SETTING_AUTO},     {"a", COLOR_SETTING_AUTO},
-    {"0", COLOR_SETTING_AUTO},        {"true", COLOR_SETTING_TRUE},
-    {"yes", COLOR_SETTING_TRUE},      {"1", COLOR_SETTING_TRUE},
-    {"on", COLOR_SETTING_TRUE},       {"enabled", COLOR_SETTING_TRUE},
-    {"enable", COLOR_SETTING_TRUE},   {"false", COLOR_SETTING_FALSE},
-    {"no", COLOR_SETTING_FALSE},      {"-1", COLOR_SETTING_FALSE},
-    {"off", COLOR_SETTING_FALSE},     {"disabled", COLOR_SETTING_FALSE},
-    {"disable", COLOR_SETTING_FALSE}, {NULL, 0} // Sentinel
+    {"auto", COLOR_SETTING_AUTO},   {"a", COLOR_SETTING_AUTO},         {"0", COLOR_SETTING_AUTO},        {"true", COLOR_SETTING_TRUE},
+    {"yes", COLOR_SETTING_TRUE},    {"1", COLOR_SETTING_TRUE},         {"on", COLOR_SETTING_TRUE},       {"enabled", COLOR_SETTING_TRUE},
+    {"enable", COLOR_SETTING_TRUE}, {"false", COLOR_SETTING_FALSE},    {"no", COLOR_SETTING_FALSE},      {"-1", COLOR_SETTING_FALSE},
+    {"off", COLOR_SETTING_FALSE},   {"disabled", COLOR_SETTING_FALSE}, {"disable", COLOR_SETTING_FALSE}, {NULL, 0} // Sentinel
 };
 
 bool parse_color_setting(const char *arg, void *dest, char **error_msg) {
@@ -131,14 +124,10 @@ bool parse_color_setting(const char *arg, void *dest, char **error_msg) {
 // Lookup table for UTF-8 setting strings (identical to color setting for
 // boolean patterns)
 static const setting_map_entry_t g_utf8_setting_map[] = {
-    {"auto", UTF8_SETTING_AUTO},     {"a", UTF8_SETTING_AUTO},
-    {"0", UTF8_SETTING_AUTO},        {"true", UTF8_SETTING_TRUE},
-    {"yes", UTF8_SETTING_TRUE},      {"1", UTF8_SETTING_TRUE},
-    {"on", UTF8_SETTING_TRUE},       {"enabled", UTF8_SETTING_TRUE},
-    {"enable", UTF8_SETTING_TRUE},   {"false", UTF8_SETTING_FALSE},
-    {"no", UTF8_SETTING_FALSE},      {"-1", UTF8_SETTING_FALSE},
-    {"off", UTF8_SETTING_FALSE},     {"disabled", UTF8_SETTING_FALSE},
-    {"disable", UTF8_SETTING_FALSE}, {NULL, 0} // Sentinel
+    {"auto", UTF8_SETTING_AUTO},   {"a", UTF8_SETTING_AUTO},         {"0", UTF8_SETTING_AUTO},        {"true", UTF8_SETTING_TRUE},
+    {"yes", UTF8_SETTING_TRUE},    {"1", UTF8_SETTING_TRUE},         {"on", UTF8_SETTING_TRUE},       {"enabled", UTF8_SETTING_TRUE},
+    {"enable", UTF8_SETTING_TRUE}, {"false", UTF8_SETTING_FALSE},    {"no", UTF8_SETTING_FALSE},      {"-1", UTF8_SETTING_FALSE},
+    {"off", UTF8_SETTING_FALSE},   {"disabled", UTF8_SETTING_FALSE}, {"disable", UTF8_SETTING_FALSE}, {NULL, 0} // Sentinel
 };
 
 bool parse_utf8_setting(const char *arg, void *dest, char **error_msg) {
@@ -163,8 +152,7 @@ bool parse_utf8_setting(const char *arg, void *dest, char **error_msg) {
 bool parse_color_mode(const char *arg, void *dest, char **error_msg) {
   if (!arg || !dest) {
     if (error_msg) {
-      *error_msg =
-          platform_strdup("Internal error: NULL argument or destination");
+      *error_msg = platform_strdup("Internal error: NULL argument or destination");
     }
     return false;
   }
@@ -180,32 +168,25 @@ bool parse_color_mode(const char *arg, void *dest, char **error_msg) {
   }
 
   // Monochrome/None
-  if (strcmp(lower, OPT_COLOR_MODE_NONE) == 0 ||
-      strcmp(lower, OPT_COLOR_MODE_MONO) == 0 ||
-      strcmp(lower, "monochrome") == 0 || strcmp(lower, "0") == 0) {
+  if (strcmp(lower, OPT_COLOR_MODE_NONE) == 0 || strcmp(lower, OPT_COLOR_MODE_MONO) == 0 || strcmp(lower, "monochrome") == 0 || strcmp(lower, "0") == 0) {
     *color_mode = TERM_COLOR_NONE;
     return true;
   }
 
   // 16-color
-  if (strcmp(lower, OPT_COLOR_MODE_16) == 0 || strcmp(lower, "16color") == 0 ||
-      strcmp(lower, "ansi") == 0 || strcmp(lower, "1") == 0) {
+  if (strcmp(lower, OPT_COLOR_MODE_16) == 0 || strcmp(lower, "16color") == 0 || strcmp(lower, "ansi") == 0 || strcmp(lower, "1") == 0) {
     *color_mode = TERM_COLOR_16;
     return true;
   }
 
   // 256-color
-  if (strcmp(lower, OPT_COLOR_MODE_256) == 0 ||
-      strcmp(lower, "256color") == 0 || strcmp(lower, "2") == 0) {
+  if (strcmp(lower, OPT_COLOR_MODE_256) == 0 || strcmp(lower, "256color") == 0 || strcmp(lower, "2") == 0) {
     *color_mode = TERM_COLOR_256;
     return true;
   }
 
   // Truecolor
-  if (strcmp(lower, OPT_COLOR_MODE_TRUECOLOR) == 0 ||
-      strcmp(lower, "true") == 0 || strcmp(lower, "tc") == 0 ||
-      strcmp(lower, "rgb") == 0 || strcmp(lower, "24bit") == 0 ||
-      strcmp(lower, "3") == 0) {
+  if (strcmp(lower, OPT_COLOR_MODE_TRUECOLOR) == 0 || strcmp(lower, "true") == 0 || strcmp(lower, "tc") == 0 || strcmp(lower, "rgb") == 0 || strcmp(lower, "24bit") == 0 || strcmp(lower, "3") == 0) {
     *color_mode = TERM_COLOR_TRUECOLOR;
     return true;
   }
@@ -215,9 +196,7 @@ bool parse_color_mode(const char *arg, void *dest, char **error_msg) {
     char msg[OPTIONS_PARSING_PARSERS_MSG_BUFFER_SIZE];
     const char *suggestion = asciichat_suggest_enum_value("color-mode", arg);
     if (suggestion) {
-      safe_snprintf(msg, sizeof(msg),
-                    "Invalid color mode '%s'. Did you mean '%s'?", arg,
-                    suggestion);
+      safe_snprintf(msg, sizeof(msg), "Invalid color mode '%s'. Did you mean '%s'?", arg, suggestion);
     } else {
       safe_snprintf(msg, sizeof(msg),
                     "Invalid color mode '%s'. Valid values: auto, none, 16, "
@@ -232,8 +211,7 @@ bool parse_color_mode(const char *arg, void *dest, char **error_msg) {
 bool parse_color_filter(const char *arg, void *dest, char **error_msg) {
   if (!arg || !dest) {
     if (error_msg) {
-      *error_msg =
-          platform_strdup("Internal error: NULL argument or destination");
+      *error_msg = platform_strdup("Internal error: NULL argument or destination");
     }
     return false;
   }
@@ -244,8 +222,7 @@ bool parse_color_filter(const char *arg, void *dest, char **error_msg) {
 
   // Try to match against all known color filters
   color_filter_t parsed_filter = color_filter_from_cli_name(lower);
-  if (parsed_filter != COLOR_FILTER_NONE ||
-      strcmp(lower, OPT_COLOR_FILTER_NONE) == 0) {
+  if (parsed_filter != COLOR_FILTER_NONE || strcmp(lower, OPT_COLOR_FILTER_NONE) == 0) {
     *color_filter = parsed_filter;
     return true;
   }
@@ -266,8 +243,7 @@ bool parse_color_filter(const char *arg, void *dest, char **error_msg) {
 bool parse_render_mode(const char *arg, void *dest, char **error_msg) {
   if (!arg || !dest) {
     if (error_msg) {
-      *error_msg =
-          platform_strdup("Internal error: NULL argument or destination");
+      *error_msg = platform_strdup("Internal error: NULL argument or destination");
     }
     return false;
   }
@@ -277,22 +253,19 @@ bool parse_render_mode(const char *arg, void *dest, char **error_msg) {
   to_lower(arg, lower, sizeof(lower));
 
   // Foreground mode
-  if (strcmp(lower, OPT_RENDER_MODE_FOREGROUND) == 0 ||
-      strcmp(lower, OPT_RENDER_MODE_FG) == 0 || strcmp(lower, "0") == 0) {
+  if (strcmp(lower, OPT_RENDER_MODE_FOREGROUND) == 0 || strcmp(lower, OPT_RENDER_MODE_FG) == 0 || strcmp(lower, "0") == 0) {
     *render_mode = RENDER_MODE_FOREGROUND;
     return true;
   }
 
   // Background mode
-  if (strcmp(lower, OPT_RENDER_MODE_BACKGROUND) == 0 ||
-      strcmp(lower, OPT_RENDER_MODE_BG) == 0 || strcmp(lower, "1") == 0) {
+  if (strcmp(lower, OPT_RENDER_MODE_BACKGROUND) == 0 || strcmp(lower, OPT_RENDER_MODE_BG) == 0 || strcmp(lower, "1") == 0) {
     *render_mode = RENDER_MODE_BACKGROUND;
     return true;
   }
 
   // Half-block mode
-  if (strcmp(lower, OPT_RENDER_MODE_HALF_BLOCK) == 0 ||
-      strcmp(lower, "hb") == 0 || strcmp(lower, "2") == 0) {
+  if (strcmp(lower, OPT_RENDER_MODE_HALF_BLOCK) == 0 || strcmp(lower, "hb") == 0 || strcmp(lower, "2") == 0) {
     *render_mode = RENDER_MODE_HALF_BLOCK;
     return true;
   }
@@ -302,9 +275,7 @@ bool parse_render_mode(const char *arg, void *dest, char **error_msg) {
     char msg[OPTIONS_PARSING_PARSERS_MSG_BUFFER_SIZE];
     const char *suggestion = asciichat_suggest_enum_value("render-mode", arg);
     if (suggestion) {
-      safe_snprintf(msg, sizeof(msg),
-                    "Invalid render mode '%s'. Did you mean '%s'?", arg,
-                    suggestion);
+      safe_snprintf(msg, sizeof(msg), "Invalid render mode '%s'. Did you mean '%s'?", arg, suggestion);
     } else {
       safe_snprintf(msg, sizeof(msg),
                     "Invalid render mode '%s'. Valid values: foreground, "
@@ -319,8 +290,7 @@ bool parse_render_mode(const char *arg, void *dest, char **error_msg) {
 bool parse_render_theme(const char *arg, void *dest, char **error_msg) {
   if (!arg || !dest) {
     if (error_msg) {
-      *error_msg =
-          platform_strdup("Internal error: NULL argument or destination");
+      *error_msg = platform_strdup("Internal error: NULL argument or destination");
     }
     return false;
   }
@@ -350,9 +320,7 @@ bool parse_render_theme(const char *arg, void *dest, char **error_msg) {
   // Invalid value
   if (error_msg) {
     char msg[OPTIONS_PARSING_PARSERS_MSG_BUFFER_SIZE];
-    safe_snprintf(msg, sizeof(msg),
-                  "Invalid render theme '%s'. Valid values: dark, light, auto",
-                  arg);
+    safe_snprintf(msg, sizeof(msg), "Invalid render theme '%s'. Valid values: dark, light, auto", arg);
     *error_msg = platform_strdup(msg);
   }
   return false;
@@ -361,8 +329,7 @@ bool parse_render_theme(const char *arg, void *dest, char **error_msg) {
 bool parse_palette_type(const char *arg, void *dest, char **error_msg) {
   if (!arg || !dest) {
     if (error_msg) {
-      *error_msg =
-          platform_strdup("Internal error: NULL argument or destination");
+      *error_msg = platform_strdup("Internal error: NULL argument or destination");
     }
     return false;
   }
@@ -372,29 +339,25 @@ bool parse_palette_type(const char *arg, void *dest, char **error_msg) {
   to_lower(arg, lower, sizeof(lower));
 
   // Standard palette
-  if (strcmp(lower, OPT_PALETTE_STANDARD) == 0 || strcmp(lower, "std") == 0 ||
-      strcmp(lower, "0") == 0) {
+  if (strcmp(lower, OPT_PALETTE_STANDARD) == 0 || strcmp(lower, "std") == 0 || strcmp(lower, "0") == 0) {
     *palette_type = PALETTE_STANDARD;
     return true;
   }
 
   // Blocks palette
-  if (strcmp(lower, OPT_PALETTE_BLOCKS) == 0 || strcmp(lower, "block") == 0 ||
-      strcmp(lower, "1") == 0) {
+  if (strcmp(lower, OPT_PALETTE_BLOCKS) == 0 || strcmp(lower, "block") == 0 || strcmp(lower, "1") == 0) {
     *palette_type = PALETTE_BLOCKS;
     return true;
   }
 
   // Digital palette
-  if (strcmp(lower, OPT_PALETTE_DIGITAL) == 0 || strcmp(lower, "dig") == 0 ||
-      strcmp(lower, "2") == 0) {
+  if (strcmp(lower, OPT_PALETTE_DIGITAL) == 0 || strcmp(lower, "dig") == 0 || strcmp(lower, "2") == 0) {
     *palette_type = PALETTE_DIGITAL;
     return true;
   }
 
   // Minimal palette
-  if (strcmp(lower, OPT_PALETTE_MINIMAL) == 0 || strcmp(lower, "min") == 0 ||
-      strcmp(lower, "3") == 0) {
+  if (strcmp(lower, OPT_PALETTE_MINIMAL) == 0 || strcmp(lower, "min") == 0 || strcmp(lower, "3") == 0) {
     *palette_type = PALETTE_MINIMAL;
     return true;
   }
@@ -416,9 +379,7 @@ bool parse_palette_type(const char *arg, void *dest, char **error_msg) {
     char msg[OPTIONS_PARSING_PARSERS_MSG_BUFFER_SIZE];
     const char *suggestion = asciichat_suggest_enum_value("palette", arg);
     if (suggestion) {
-      safe_snprintf(msg, sizeof(msg),
-                    "Invalid palette type '%s'. Did you mean '%s'?", arg,
-                    suggestion);
+      safe_snprintf(msg, sizeof(msg), "Invalid palette type '%s'. Did you mean '%s'?", arg, suggestion);
     } else {
       safe_snprintf(msg, sizeof(msg),
                     "Invalid palette type '%s'. Valid values: standard, "
@@ -450,36 +411,31 @@ bool parse_log_level(const char *arg, void *dest, char **error_msg) {
   to_lower(arg, lower, sizeof(lower));
 
   // Development level
-  if (strcmp(lower, OPT_LOG_LEVEL_DEV) == 0 ||
-      strcmp(lower, "development") == 0 || strcmp(lower, "0") == 0) {
+  if (strcmp(lower, OPT_LOG_LEVEL_DEV) == 0 || strcmp(lower, "development") == 0 || strcmp(lower, "0") == 0) {
     *log_level = LOG_DEV;
     return true;
   }
 
   // Debug level
-  if (strcmp(lower, OPT_LOG_LEVEL_DEBUG) == 0 || strcmp(lower, "dbg") == 0 ||
-      strcmp(lower, "1") == 0) {
+  if (strcmp(lower, OPT_LOG_LEVEL_DEBUG) == 0 || strcmp(lower, "dbg") == 0 || strcmp(lower, "1") == 0) {
     *log_level = LOG_DEBUG;
     return true;
   }
 
   // Info level
-  if (strcmp(lower, OPT_LOG_LEVEL_INFO) == 0 ||
-      strcmp(lower, "information") == 0 || strcmp(lower, "2") == 0) {
+  if (strcmp(lower, OPT_LOG_LEVEL_INFO) == 0 || strcmp(lower, "information") == 0 || strcmp(lower, "2") == 0) {
     *log_level = LOG_INFO;
     return true;
   }
 
   // Warning level
-  if (strcmp(lower, OPT_LOG_LEVEL_WARN) == 0 || strcmp(lower, "warning") == 0 ||
-      strcmp(lower, "3") == 0) {
+  if (strcmp(lower, OPT_LOG_LEVEL_WARN) == 0 || strcmp(lower, "warning") == 0 || strcmp(lower, "3") == 0) {
     *log_level = LOG_WARN;
     return true;
   }
 
   // Error level
-  if (strcmp(lower, OPT_LOG_LEVEL_ERROR) == 0 || strcmp(lower, "err") == 0 ||
-      strcmp(lower, "4") == 0) {
+  if (strcmp(lower, OPT_LOG_LEVEL_ERROR) == 0 || strcmp(lower, "err") == 0 || strcmp(lower, "4") == 0) {
     *log_level = LOG_ERROR;
     return true;
   }
@@ -505,8 +461,7 @@ bool parse_log_level(const char *arg, void *dest, char **error_msg) {
 bool parse_port_option(const char *arg, void *dest, char **error_msg) {
   if (!arg || !dest) {
     if (error_msg) {
-      *error_msg =
-          platform_strdup("Internal error: NULL argument or destination");
+      *error_msg = platform_strdup("Internal error: NULL argument or destination");
     }
     return false;
   }
@@ -556,8 +511,7 @@ bool parse_port_option(const char *arg, void *dest, char **error_msg) {
  * Can consume 1 argument per call, handling IPv4 or IPv6 bind addresses.
  * The positional arg system will call this multiple times for multiple args.
  */
-int parse_server_bind_address(const char *arg, void *config, char **remaining,
-                              int num_remaining, char **error_msg) {
+int parse_server_bind_address(const char *arg, void *config, char **remaining, int num_remaining, char **error_msg) {
   if (!arg || !config) {
     if (error_msg) {
       *error_msg = platform_strdup("Internal error: NULL argument or config");
@@ -584,8 +538,7 @@ int parse_server_bind_address(const char *arg, void *config, char **remaining,
   if (is_valid_ipv4(addr_to_check)) {
     // Check if we already have a non-default IPv4 address
     // Allow overwriting defaults (localhost, 0.0.0.0)
-    if (address[0] != '\0' && !is_localhost_ipv4(address) &&
-        strcmp(address, "localhost") != 0 && strcmp(address, "0.0.0.0") != 0) {
+    if (address[0] != '\0' && !is_localhost_ipv4(address) && strcmp(address, "localhost") != 0 && strcmp(address, "0.0.0.0") != 0) {
       if (error_msg) {
         char msg[OPTIONS_PARSING_PARSERS_MSG_BUFFER_SIZE];
         safe_snprintf(msg, sizeof(msg),
@@ -619,15 +572,14 @@ int parse_server_bind_address(const char *arg, void *config, char **remaining,
   } else {
     if (error_msg) {
       char msg[OPTIONS_PARSING_PARSERS_MSG_EXTENDED_BUFFER_SIZE];
-      safe_snprintf(
-          msg, sizeof(msg),
-          "Invalid IP address '%s'.\n"
-          "Server bind addresses must be valid IPv4 or IPv6 addresses.\n"
-          "Examples:\n"
-          "  ascii-chat server 0.0.0.0\n"
-          "  ascii-chat server ::1\n"
-          "  ascii-chat server 0.0.0.0 ::1",
-          arg);
+      safe_snprintf(msg, sizeof(msg),
+                    "Invalid IP address '%s'.\n"
+                    "Server bind addresses must be valid IPv4 or IPv6 addresses.\n"
+                    "Examples:\n"
+                    "  ascii-chat server 0.0.0.0\n"
+                    "  ascii-chat server ::1\n"
+                    "  ascii-chat server 0.0.0.0 ::1",
+                    arg);
       *error_msg = platform_strdup(msg);
     }
     return -1;
@@ -644,9 +596,7 @@ int parse_server_bind_address(const char *arg, void *config, char **remaining,
 
     if (is_valid_ipv4(addr_to_check)) {
       // Second is IPv4
-      if (address[0] != '\0' && !is_localhost_ipv4(address) &&
-          strcmp(address, "localhost") != 0 &&
-          strcmp(address, "0.0.0.0") != 0) {
+      if (address[0] != '\0' && !is_localhost_ipv4(address) && strcmp(address, "localhost") != 0 && strcmp(address, "0.0.0.0") != 0) {
         // Already have an IPv4, can't add another
         return consumed;
       }
@@ -682,8 +632,7 @@ int parse_server_bind_address(const char *arg, void *config, char **remaining,
  * Implements the client address parsing logic from client.c.
  * Parses [address][:port] with complex IPv6 handling.
  */
-int parse_client_address(const char *arg, void *config, char **remaining,
-                         int num_remaining, char **error_msg) {
+int parse_client_address(const char *arg, void *config, char **remaining, int num_remaining, char **error_msg) {
   (void)remaining;
   (void)num_remaining;
 
@@ -725,8 +674,7 @@ int parse_client_address(const char *arg, void *config, char **remaining,
 
   if (is_session) {
     // This is a session string, not a server address
-    char *session_string =
-        (char *)config + offsetof(struct options_state, session_string);
+    char *session_string = (char *)config + offsetof(struct options_state, session_string);
     SAFE_SNPRINTF(session_string, SESSION_STRING_BUFFER_SIZE, "%s", arg);
     log_debug("Stored session string: %s", arg);
     return 1; // Consumed 1 arg
@@ -752,8 +700,7 @@ int parse_client_address(const char *arg, void *config, char **remaining,
           }
           return -1;
         }
-        SAFE_SNPRINTF(address, OPTIONS_BUFF_SIZE, "%.*s", (int)addr_len,
-                      arg + 1);
+        SAFE_SNPRINTF(address, OPTIONS_BUFF_SIZE, "%.*s", (int)addr_len, arg + 1);
 
         // Extract and validate port
         const char *port_str = colon + 1;
@@ -762,9 +709,7 @@ int parse_client_address(const char *arg, void *config, char **remaining,
         if (*endptr != '\0' || port_num < 1 || port_num > 65535) {
           if (error_msg) {
             char msg[OPTIONS_PARSING_PARSERS_MSG_BUFFER_SIZE];
-            safe_snprintf(msg, sizeof(msg),
-                          "Invalid port number '%s'. Must be 1-65535.",
-                          port_str);
+            safe_snprintf(msg, sizeof(msg), "Invalid port number '%s'. Must be 1-65535.", port_str);
             *error_msg = platform_strdup(msg);
           }
           return -1;
@@ -798,9 +743,7 @@ int parse_client_address(const char *arg, void *config, char **remaining,
         if (*endptr != '\0' || port_num < 1 || port_num > 65535) {
           if (error_msg) {
             char msg[OPTIONS_PARSING_PARSERS_MSG_BUFFER_SIZE];
-            safe_snprintf(msg, sizeof(msg),
-                          "Invalid port number '%s'. Must be 1-65535.",
-                          port_str);
+            safe_snprintf(msg, sizeof(msg), "Invalid port number '%s'. Must be 1-65535.", port_str);
             *error_msg = platform_strdup(msg);
           }
           return -1;
@@ -860,8 +803,7 @@ int parse_client_address(const char *arg, void *config, char **remaining,
   // (checking if --port flag was used). For now, this is a simplified version.
   // Full implementation would need to track whether port was set via flag.
 
-  log_debug("Set address='%s', port=%d", address[0] ? address : "(empty)",
-            *port);
+  log_debug("Set address='%s', port=%d", address[0] ? address : "(empty)", *port);
 
   return 1; // Consumed 1 arg
 }
@@ -879,8 +821,7 @@ int parse_client_address(const char *arg, void *config, char **remaining,
  * 3. If not a file, treat as URL (yt-dlp/ffmpeg will handle errors)
  * 4. Set media_file or media_url accordingly
  */
-int parse_mirror_media(const char *arg, void *config, char **remaining,
-                       int num_remaining, char **error_msg) {
+int parse_mirror_media(const char *arg, void *config, char **remaining, int num_remaining, char **error_msg) {
   (void)remaining;
   (void)num_remaining;
 
@@ -895,15 +836,13 @@ int parse_mirror_media(const char *arg, void *config, char **remaining,
 
   // Access media_file and media_url fields from options_state struct (same as
   // other positional parsers)
-  char *media_file =
-      (char *)config + offsetof(struct options_state, media_file);
+  char *media_file = (char *)config + offsetof(struct options_state, media_file);
   char *media_url = (char *)config + offsetof(struct options_state, media_url);
 
   // Enforce mutual exclusion with --file flag
   if (media_file[0] != '\0') {
     if (error_msg) {
-      *error_msg =
-          platform_strdup("cannot use both --file and a positional argument");
+      *error_msg = platform_strdup("cannot use both --file and a positional argument");
     }
     return -1;
   }
@@ -911,8 +850,7 @@ int parse_mirror_media(const char *arg, void *config, char **remaining,
   // Enforce mutual exclusion with --url flag
   if (media_url[0] != '\0') {
     if (error_msg) {
-      *error_msg =
-          platform_strdup("cannot use both --url and a positional argument");
+      *error_msg = platform_strdup("cannot use both --url and a positional argument");
     }
     return -1;
   }
@@ -937,8 +875,7 @@ int parse_mirror_media(const char *arg, void *config, char **remaining,
 bool parse_palette_chars(const char *arg, void *dest, char **error_msg) {
   if (!arg || !dest) {
     if (error_msg) {
-      *error_msg =
-          platform_strdup("Internal error: NULL argument or destination");
+      *error_msg = platform_strdup("Internal error: NULL argument or destination");
     }
     return false;
   }
@@ -952,8 +889,7 @@ bool parse_palette_chars(const char *arg, void *dest, char **error_msg) {
   size_t len = strlen(arg);
   if (len == 0) {
     if (error_msg) {
-      *error_msg =
-          platform_strdup("Invalid palette-chars: value cannot be empty");
+      *error_msg = platform_strdup("Invalid palette-chars: value cannot be empty");
     }
     return false;
   }
@@ -961,9 +897,7 @@ bool parse_palette_chars(const char *arg, void *dest, char **error_msg) {
   if (len >= OPTIONS_PALETTE_CUSTOM_BUFFER_SIZE) {
     if (error_msg) {
       char msg[OPTIONS_PARSING_PARSERS_MSG_BUFFER_SIZE];
-      safe_snprintf(msg, sizeof(msg),
-                    "Invalid palette-chars: too long (%zu chars, max 255)",
-                    len);
+      safe_snprintf(msg, sizeof(msg), "Invalid palette-chars: too long (%zu chars, max 255)", len);
       *error_msg = platform_strdup(msg);
     }
     return false;
@@ -976,8 +910,7 @@ bool parse_palette_chars(const char *arg, void *dest, char **error_msg) {
   // Also set the palette type to custom by calculating back to options_t
   // pointer dest points to options_t.palette_custom, so we can get options_t*
   // using offset arithmetic
-  options_t *opts =
-      (options_t *)((char *)dest - offsetof(options_t, palette_custom));
+  options_t *opts = (options_t *)((char *)dest - offsetof(options_t, palette_custom));
   opts->palette_type = PALETTE_CUSTOM;
   opts->palette_explicit = true;
 
@@ -1046,8 +979,7 @@ bool parse_timestamp(const char *arg, void *dest, char **error_msg) {
     *timestamp = strtod(arg, &endptr);
     if (*endptr != '\0' || *timestamp < 0.0) {
       if (error_msg) {
-        *error_msg =
-            platform_strdup("Invalid timestamp: expected non-negative seconds");
+        *error_msg = platform_strdup("Invalid timestamp: expected non-negative seconds");
       }
       return false;
     }
@@ -1057,8 +989,7 @@ bool parse_timestamp(const char *arg, void *dest, char **error_msg) {
     strtol_result = strtol(arg, &endptr, 10);
     if (*endptr != ':' || strtol_result < 0) {
       if (error_msg) {
-        *error_msg = platform_strdup(
-            "Invalid timestamp: expected MM:SS or MM:SS.ms format");
+        *error_msg = platform_strdup("Invalid timestamp: expected MM:SS or MM:SS.ms format");
       }
       return false;
     }
@@ -1066,8 +997,7 @@ bool parse_timestamp(const char *arg, void *dest, char **error_msg) {
     double seconds = strtod(endptr + 1, &endptr);
     if (*endptr != '\0' && *endptr != '.' && *endptr != '\0') {
       if (error_msg) {
-        *error_msg = platform_strdup(
-            "Invalid timestamp: expected MM:SS or MM:SS.ms format");
+        *error_msg = platform_strdup("Invalid timestamp: expected MM:SS or MM:SS.ms format");
       }
       return false;
     }
@@ -1078,8 +1008,7 @@ bool parse_timestamp(const char *arg, void *dest, char **error_msg) {
     strtol_result = strtol(arg, &endptr, 10);
     if (*endptr != ':' || strtol_result < 0) {
       if (error_msg) {
-        *error_msg = platform_strdup(
-            "Invalid timestamp: expected HH:MM:SS or HH:MM:SS.ms format");
+        *error_msg = platform_strdup("Invalid timestamp: expected HH:MM:SS or HH:MM:SS.ms format");
       }
       return false;
     }
@@ -1097,13 +1026,11 @@ bool parse_timestamp(const char *arg, void *dest, char **error_msg) {
     double seconds = strtod(endptr + 1, &endptr);
     if (*endptr != '\0') {
       if (error_msg) {
-        *error_msg = platform_strdup(
-            "Invalid timestamp: expected HH:MM:SS or HH:MM:SS.ms format");
+        *error_msg = platform_strdup("Invalid timestamp: expected HH:MM:SS or HH:MM:SS.ms format");
       }
       return false;
     }
-    *timestamp =
-        hours * (double)SEC_PER_HOUR + minutes * (double)SEC_PER_MIN + seconds;
+    *timestamp = hours * (double)SEC_PER_HOUR + minutes * (double)SEC_PER_MIN + seconds;
     return true;
   } else {
     if (error_msg) {
@@ -1116,8 +1043,7 @@ bool parse_timestamp(const char *arg, void *dest, char **error_msg) {
 bool parse_volume(const char *arg, void *dest, char **error_msg) {
   if (!arg || !dest) {
     if (error_msg) {
-      *error_msg =
-          platform_strdup("Internal error: NULL argument or destination");
+      *error_msg = platform_strdup("Internal error: NULL argument or destination");
     }
     return false;
   }
@@ -1128,8 +1054,7 @@ bool parse_volume(const char *arg, void *dest, char **error_msg) {
 
   if (*endptr != '\0' || arg == endptr) {
     if (error_msg) {
-      *error_msg = platform_strdup(
-          "Invalid volume value. Must be a number between 0.0 and 1.0");
+      *error_msg = platform_strdup("Invalid volume value. Must be a number between 0.0 and 1.0");
     }
     return false;
   }
@@ -1137,8 +1062,7 @@ bool parse_volume(const char *arg, void *dest, char **error_msg) {
   if (val < 0.0f || val > 1.0f) {
     if (error_msg) {
       char buf[OPTIONS_PARSING_PARSERS_BUF_BUFFER_SIZE];
-      SAFE_SNPRINTF(buf, sizeof(buf),
-                    "Volume must be between 0.0 and 1.0 (got %.2f)", val);
+      SAFE_SNPRINTF(buf, sizeof(buf), "Volume must be between 0.0 and 1.0 (got %.2f)", val);
       *error_msg = platform_strdup(buf);
     }
     return false;
@@ -1151,8 +1075,7 @@ bool parse_volume(const char *arg, void *dest, char **error_msg) {
 bool parse_log_file(const char *arg, void *dest, char **error_msg) {
   if (!arg || !dest) {
     if (error_msg) {
-      *error_msg =
-          platform_strdup("Internal error: NULL argument or destination");
+      *error_msg = platform_strdup("Internal error: NULL argument or destination");
     }
     return false;
   }
@@ -1165,8 +1088,7 @@ bool parse_log_file(const char *arg, void *dest, char **error_msg) {
 
   // Validate and normalize the log file path
   char *normalized = NULL;
-  asciichat_error_t result =
-      path_validate_user_path(arg, PATH_ROLE_LOG_FILE, &normalized);
+  asciichat_error_t result = path_validate_user_path(arg, PATH_ROLE_LOG_FILE, &normalized);
 
   if (result != ASCIICHAT_OK) {
     if (error_msg) {
@@ -1193,8 +1115,7 @@ bool parse_log_file(const char *arg, void *dest, char **error_msg) {
 bool parse_audio_source(const char *arg, void *dest, char **error_msg) {
   if (!arg || !dest) {
     if (error_msg) {
-      *error_msg =
-          platform_strdup("Internal error: NULL argument or destination");
+      *error_msg = platform_strdup("Internal error: NULL argument or destination");
     }
     return false;
   }
@@ -1203,13 +1124,11 @@ bool parse_audio_source(const char *arg, void *dest, char **error_msg) {
   char lower[OPTIONS_PARSING_PARSERS_LOWER_BUFFER_SIZE];
   to_lower(arg, lower, sizeof(lower));
 
-  if (strcmp(lower, OPT_AUDIO_SOURCE_ALL) == 0 ||
-      strcmp(lower, OPT_AUDIO_SOURCE_AUTO) == 0 || strcmp(lower, "both") == 0) {
+  if (strcmp(lower, OPT_AUDIO_SOURCE_ALL) == 0 || strcmp(lower, OPT_AUDIO_SOURCE_AUTO) == 0 || strcmp(lower, "both") == 0) {
     *audio_source = AUDIO_SOURCE_ALL;
     return true;
   }
-  if (strcmp(lower, OPT_AUDIO_SOURCE_CALL) == 0 ||
-      strcmp(lower, "remote") == 0) {
+  if (strcmp(lower, OPT_AUDIO_SOURCE_CALL) == 0 || strcmp(lower, "remote") == 0) {
     *audio_source = AUDIO_SOURCE_CALL;
     return true;
   }
@@ -1223,8 +1142,7 @@ bool parse_audio_source(const char *arg, void *dest, char **error_msg) {
   }
 
   if (error_msg) {
-    *error_msg = platform_strdup(
-        "Audio source must be 'all', 'call', 'mic', or 'media'");
+    *error_msg = platform_strdup("Audio source must be 'all', 'call', 'mic', or 'media'");
   }
   return false;
 }
@@ -1232,8 +1150,7 @@ bool parse_audio_source(const char *arg, void *dest, char **error_msg) {
 bool parse_audio_capture_source(const char *arg, void *dest, char **error_msg) {
   if (!arg || !dest) {
     if (error_msg)
-      *error_msg =
-          platform_strdup("Internal error: NULL argument or destination");
+      *error_msg = platform_strdup("Internal error: NULL argument or destination");
     return false;
   }
 

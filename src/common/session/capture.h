@@ -177,8 +177,7 @@ typedef struct session_capture_ctx session_capture_ctx_t;
  *
  * @ingroup session
  */
-session_capture_ctx_t *
-session_mirror_capture_create(const session_capture_config_t *config);
+session_capture_ctx_t *session_mirror_capture_create(const session_capture_config_t *config);
 
 /**
  * @brief Create network mode capture context without media source
@@ -211,8 +210,7 @@ session_capture_ctx_t *session_network_capture_create(uint32_t target_fps);
  * session_network_capture_create()
  * @ingroup session
  */
-session_capture_ctx_t *
-session_capture_create(const session_capture_config_t *config);
+session_capture_ctx_t *session_capture_create(const session_capture_config_t *config);
 
 /**
  * @brief Destroy session capture context and free resources
@@ -262,13 +260,10 @@ image_t *session_capture_read_frame(session_capture_ctx_t *ctx);
  *
  * @ingroup session
  */
-image_t *session_capture_process_for_transmission(session_capture_ctx_t *ctx,
-                                                  image_t *frame);
+image_t *session_capture_process_for_transmission(session_capture_ctx_t *ctx, image_t *frame);
 /** Reuse capture-worker-owned storage; preserves it on allocation failure.
  * The caller destroys *output after capture joins. Input may equal *output. */
-asciichat_error_t
-session_capture_process_for_transmission_into(session_capture_ctx_t *ctx,
-                                              image_t *frame, image_t **output);
+asciichat_error_t session_capture_process_for_transmission_into(session_capture_ctx_t *ctx, image_t *frame, image_t **output);
 
 /**
  * @brief Sleep to maintain target frame rate
@@ -348,8 +343,7 @@ bool session_capture_has_audio(session_capture_ctx_t *ctx);
  *
  * @ingroup session
  */
-size_t session_capture_read_audio(session_capture_ctx_t *ctx, float *buffer,
-                                  size_t num_samples);
+size_t session_capture_read_audio(session_capture_ctx_t *ctx, float *buffer, size_t num_samples);
 
 /**
  * @brief Check if currently using file audio vs microphone fallback
@@ -391,16 +385,12 @@ void *session_capture_get_audio_context(session_capture_ctx_t *ctx);
  * @param ctx Capture context (must not be NULL)
  * @param audio_ctx Audio context pointer (borrowed, not owned)
  */
-void session_capture_set_audio_context(session_capture_ctx_t *ctx,
-                                       void *audio_ctx);
+void session_capture_set_audio_context(session_capture_ctx_t *ctx, void *audio_ctx);
 
 /** Capture-owner callback for on-demand local audio; NULL keeps existing
  * behavior. */
-typedef void *(*session_capture_audio_update_fn)(media_source_t *source,
-                                                 void *user_data);
-void session_capture_set_audio_updater(session_capture_ctx_t *ctx,
-                                       session_capture_audio_update_fn update,
-                                       void *user_data);
+typedef void *(*session_capture_audio_update_fn)(media_source_t *source, void *user_data);
+void session_capture_set_audio_updater(session_capture_ctx_t *ctx, session_capture_audio_update_fn update, void *user_data);
 
 /** @} */
 
@@ -413,8 +403,7 @@ bool session_capture_media_active(session_capture_ctx_t *ctx);
 
 void session_capture_redraw_media(session_capture_ctx_t *ctx);
 
-asciichat_error_t session_capture_open_media(session_capture_ctx_t *ctx,
-                                             const char *path);
+asciichat_error_t session_capture_open_media(session_capture_ctx_t *ctx, const char *path);
 bool session_capture_cancel_open(session_capture_ctx_t *ctx);
 /** Serialize decoder controls with capture-owner replacement. */
 void session_capture_lock_source(session_capture_ctx_t *ctx);
@@ -429,8 +418,7 @@ uint64_t session_capture_frame_serial(session_capture_ctx_t *ctx);
 void session_capture_complete_open(session_capture_ctx_t *ctx, uint64_t epoch);
 
 /** Replace the current playlist with quoted paths or URLs. */
-asciichat_error_t session_capture_open_playlist(session_capture_ctx_t *ctx,
-                                                const char *text);
+asciichat_error_t session_capture_open_playlist(session_capture_ctx_t *ctx, const char *text);
 /** Queue a relative playlist change on the capture owner. */
 void session_capture_skip_media(session_capture_ctx_t *ctx, int direction);
 

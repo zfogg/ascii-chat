@@ -101,8 +101,7 @@ struct session_capture_ctx {
   media_source_t *loaded_source;
   image_t *loaded_frame, *initial_frame;
   bool initial_frame_pending;
-  char load_path[SESSION_CAPTURE_LOAD_PATH_BUFFER_SIZE],
-      load_error[SESSION_CAPTURE_LOAD_ERROR_BUFFER_SIZE];
+  char load_path[SESSION_CAPTURE_LOAD_PATH_BUFFER_SIZE], load_error[SESSION_CAPTURE_LOAD_ERROR_BUFFER_SIZE];
 
   face_follow_image_t *face_follow;
   double face_media_position, face_media_tick;
@@ -187,11 +186,7 @@ struct session_capture_ctx {
  * @param result_width Output parameter for calculated width
  * @param result_height Output parameter for calculated height
  */
-static void calculate_optimal_dimensions(ssize_t original_width,
-                                         ssize_t original_height,
-                                         ssize_t max_width, ssize_t max_height,
-                                         ssize_t *result_width,
-                                         ssize_t *result_height) {
+static void calculate_optimal_dimensions(ssize_t original_width, ssize_t original_height, ssize_t max_width, ssize_t max_height, ssize_t *result_width, ssize_t *result_height) {
   // Calculate original aspect ratio
   float img_aspect = (float)original_width / (float)original_height;
 
@@ -238,8 +233,7 @@ static void capture_sync_entries(session_capture_ctx_t *ctx, bool add) {
   else
     NAMED_UNREGISTER(&ctx->frame_serial);
   if (add)
-    NAMED_REGISTER_ATOMIC(&ctx->awaiting_presentation,
-                          "capture.awaiting_presentation", NULL);
+    NAMED_REGISTER_ATOMIC(&ctx->awaiting_presentation, "capture.awaiting_presentation", NULL);
   else
     NAMED_UNREGISTER(&ctx->awaiting_presentation);
   if (add)
@@ -251,19 +245,15 @@ static void capture_sync_entries(session_capture_ctx_t *ctx, bool add) {
   else
     NAMED_UNREGISTER(&ctx->redraw_media);
   if (add)
-    NAMED_REGISTER_ATOMIC(&ctx->non_media_active, "capture.non_media_active",
-                          NULL);
+    NAMED_REGISTER_ATOMIC(&ctx->non_media_active, "capture.non_media_active", NULL);
   else
     NAMED_UNREGISTER(&ctx->non_media_active);
 }
 
-session_capture_ctx_t *
-session_mirror_capture_create(const session_capture_config_t *config) {
+session_capture_ctx_t *session_mirror_capture_create(const session_capture_config_t *config) {
   // Mirror capture requires a config with media source info
   if (!config) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Mirror capture requires explicit config"),
-           NULL;
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Mirror capture requires explicit config"), NULL;
   }
 
   // Delegate to the main implementation
@@ -273,8 +263,7 @@ session_mirror_capture_create(const session_capture_config_t *config) {
 session_capture_ctx_t *session_network_capture_create(uint32_t target_fps) {
   // Network modes don't capture media - create minimal context for
   // keyboard/audio only
-  session_capture_ctx_t *ctx =
-      SAFE_CALLOC(1, sizeof(session_capture_ctx_t), session_capture_ctx_t *);
+  session_capture_ctx_t *ctx = SAFE_CALLOC(1, sizeof(session_capture_ctx_t), session_capture_ctx_t *);
   if (!ctx) {
     return NULL;
   }
@@ -294,8 +283,7 @@ session_capture_ctx_t *session_network_capture_create(uint32_t target_fps) {
     SAFE_FREE(ctx);
     return NULL;
   }
-  safe_snprintf(tracker_name, CAPTURE_TRACKER_NAME_BUFFER_SIZE,
-                "NETWORK_CAPTURE");
+  safe_snprintf(tracker_name, CAPTURE_TRACKER_NAME_BUFFER_SIZE, "NETWORK_CAPTURE");
   fps_init(&ctx->fps_tracker, 60, tracker_name);
 
   ctx->start_time_ns = time_get_ns();
@@ -306,8 +294,7 @@ session_capture_ctx_t *session_network_capture_create(uint32_t target_fps) {
   return ctx;
 }
 
-session_capture_ctx_t *
-session_capture_create(const session_capture_config_t *config) {
+session_capture_ctx_t *session_capture_create(const session_capture_config_t *config) {
   ASCII_OTEL_SCOPE(SESSION_CAPTURE_CREATE);
   // Auto-create config from command-line options if NULL
   session_capture_config_t auto_config = {0};
@@ -320,8 +307,7 @@ session_capture_create(const session_capture_config_t *config) {
 
     if (media_file[0] != '\0') {
       // File or stdin streaming
-      auto_config.type =
-          media_from_stdin ? MEDIA_SOURCE_STDIN : MEDIA_SOURCE_FILE;
+      auto_config.type = media_from_stdin ? MEDIA_SOURCE_STDIN : MEDIA_SOURCE_FILE;
       auto_config.path = media_file;
       auto_config.loop = GET_OPTION(media_loop) && !media_from_stdin;
     } else if (GET_OPTION(test_pattern)) {
@@ -345,14 +331,12 @@ session_capture_create(const session_capture_config_t *config) {
   }
 
   // Check if we should exit before starting initialization
-  if (config->should_exit_callback &&
-      config->should_exit_callback(config->callback_data)) {
+  if (config->should_exit_callback && config->should_exit_callback(config->callback_data)) {
     return NULL;
   }
 
   // Allocate context
-  session_capture_ctx_t *ctx =
-      SAFE_CALLOC(1, sizeof(session_capture_ctx_t), session_capture_ctx_t *);
+  session_capture_ctx_t *ctx = SAFE_CALLOC(1, sizeof(session_capture_ctx_t), session_capture_ctx_t *);
 
   if (!ctx)
     return NULL;
@@ -368,24 +352,20 @@ session_capture_create(const session_capture_config_t *config) {
   ctx->media_locks_ready = true;
   if (config->type == MEDIA_SOURCE_FILE && config->path) {
     const media_playlist_t *configured = &options_get()->media_playlist;
-    if (configured->count &&
-        strcmp(configured->items[0].path, config->path) == 0) {
+    if (configured->count && strcmp(configured->items[0].path, config->path) == 0) {
       if (media_playlist_copy(&ctx->playlist, configured) != ASCIICHAT_OK) {
         mutex_destroy(&ctx->load_mutex);
         mutex_destroy(&ctx->source_mutex);
         SAFE_FREE(ctx);
         return NULL;
       }
-    } else if (media_playlist_append(&ctx->playlist, config->path,
-                                     strstr(config->path, "://") != NULL) !=
-               ASCIICHAT_OK) {
+    } else if (media_playlist_append(&ctx->playlist, config->path, strstr(config->path, "://") != NULL) != ASCIICHAT_OK) {
       CLEAR_ERRNO();
     }
   }
 
   // Store configuration
-  ctx->target_fps =
-      config->target_fps > 0 ? config->target_fps : DEFAULT_MAX_FPS;
+  ctx->target_fps = config->target_fps > 0 ? config->target_fps : DEFAULT_MAX_FPS;
   ctx->resize_for_network = config->resize_for_network;
   ctx->should_exit_callback = config->should_exit_callback;
   ctx->callback_data = config->callback_data;
@@ -399,20 +379,17 @@ session_capture_create(const session_capture_config_t *config) {
 
   // Create media source from config type and path
   asciichat_errno_scope_t create_scope = errno_checkpoint();
-  ctx->source = media_source_create_interruptible(config->type, config->path,
-                                                  playback_cancelled, ctx);
+  ctx->source = media_source_create_interruptible(config->type, config->path, playback_cancelled, ctx);
 
   if (!ctx->source) {
     // Preserve existing error if set, otherwise set generic error
     asciichat_error_context_t failure;
-    asciichat_error_t existing_error =
-        errno_peek_since(create_scope, &failure) ? failure.code : ASCIICHAT_OK;
+    asciichat_error_t existing_error = errno_peek_since(create_scope, &failure) ? failure.code : ASCIICHAT_OK;
     if (existing_error == ASCIICHAT_OK) {
       SET_ERRNO(ERROR_MEDIA_INIT, "Failed to create media source");
     }
     if (config->type == MEDIA_SOURCE_FILE && !playback_cancelled(ctx))
-      NOTICE(WARNING, "MEDIA COULD NOT BE OPENED", "Failed to open media: %s",
-             config->path ? config->path : "");
+      NOTICE(WARNING, "MEDIA COULD NOT BE OPENED", "Failed to open media: %s", config->path ? config->path : "");
     if (ctx->media_locks_ready) {
       mutex_destroy(&ctx->load_mutex);
       mutex_destroy(&ctx->source_mutex);
@@ -433,15 +410,13 @@ session_capture_create(const session_capture_config_t *config) {
     return NULL;
   }
 
-  if (config->type == MEDIA_SOURCE_WEBCAM && GET_OPTION(fps) == 0 &&
-      !GET_OPTION(waveform) && !GET_OPTION(fft)) {
+  if (config->type == MEDIA_SOURCE_WEBCAM && GET_OPTION(fps) == 0 && !GET_OPTION(waveform) && !GET_OPTION(fft)) {
     double source_fps = media_source_get_video_fps(ctx->source);
     if (source_fps >= 0.5 && source_fps <= 1000.0) {
       ctx->target_fps = (uint32_t)(source_fps + 0.5);
       log_info("Using negotiated webcam capture rate: %.3f FPS", source_fps);
     } else {
-      log_warn("Webcam capture rate unavailable; using %u FPS",
-               ctx->target_fps);
+      log_warn("Webcam capture rate unavailable; using %u FPS", ctx->target_fps);
     }
   }
 
@@ -469,14 +444,12 @@ session_capture_create(const session_capture_config_t *config) {
                "fallback");
     } else {
       ctx->audio_enabled = false;
-      log_debug(
-          "Audio capture disabled: no file audio and no fallback configured");
+      log_debug("Audio capture disabled: no file audio and no fallback configured");
     }
   }
 
   // Enable loop if requested (only for file sources)
-  if (config->loop && config->type == MEDIA_SOURCE_FILE &&
-      ctx->playlist.count <= 1) {
+  if (config->loop && config->type == MEDIA_SOURCE_FILE && ctx->playlist.count <= 1) {
     media_source_set_loop(ctx->source, true);
   }
 
@@ -491,15 +464,12 @@ session_capture_create(const session_capture_config_t *config) {
   // Perform initial seek if requested
   if (config->initial_seek_timestamp > 0.0) {
     log_debug("Seeking to %.2f seconds", config->initial_seek_timestamp);
-    asciichat_error_t seek_err =
-        media_source_seek(ctx->source, config->initial_seek_timestamp);
+    asciichat_error_t seek_err = media_source_seek(ctx->source, config->initial_seek_timestamp);
     if (seek_err != ASCIICHAT_OK) {
-      log_warn("Failed to seek to %.2f seconds: %d",
-               config->initial_seek_timestamp, seek_err);
+      log_warn("Failed to seek to %.2f seconds: %d", config->initial_seek_timestamp, seek_err);
       // Continue anyway - seeking is best-effort
     } else {
-      log_debug("Successfully seeked to %.2f seconds",
-                config->initial_seek_timestamp);
+      log_debug("Successfully seeked to %.2f seconds", config->initial_seek_timestamp);
       // Codec buffers are flushed during seek, so next frame read will use
       // correct position
 
@@ -524,8 +494,7 @@ session_capture_create(const session_capture_config_t *config) {
     SAFE_FREE(ctx);
     return NULL;
   }
-  safe_snprintf(tracker_name, CAPTURE_TRACKER_NAME_BUFFER_SIZE, "CAPTURE_%u",
-                ctx->target_fps);
+  safe_snprintf(tracker_name, CAPTURE_TRACKER_NAME_BUFFER_SIZE, "CAPTURE_%u", ctx->target_fps);
   fps_init(&ctx->fps_tracker, (int)ctx->target_fps, tracker_name);
 
   // Record start time for FPS calculation (nanoseconds)
@@ -601,21 +570,17 @@ static bool load_cancelled(void *data) {
 
 static bool playback_cancelled(void *data) {
   session_capture_ctx_t *ctx = data;
-  return shutdown_is_requested() ||
-         (ctx && ctx->should_exit_callback &&
-          ctx->should_exit_callback(ctx->callback_data));
+  return shutdown_is_requested() || (ctx && ctx->should_exit_callback && ctx->should_exit_callback(ctx->callback_data));
 }
 
 static void *load_media_worker(void *data) {
   ASCII_OTEL_SCOPE(MEDIA_TRANSITION_LOAD);
   session_capture_ctx_t *ctx = data;
   asciichat_errno_scope_t scope = errno_scope_begin();
-  media_source_t *source = media_source_create_interruptible(
-      MEDIA_SOURCE_FILE, ctx->load_path, load_cancelled, ctx);
+  media_source_t *source = media_source_create_interruptible(MEDIA_SOURCE_FILE, ctx->load_path, load_cancelled, ctx);
   if (source) {
     media_source_set_exit_callback(source, load_cancelled, ctx);
-    media_source_set_loop(source, GET_OPTION(media_loop) &&
-                                      ctx->load_playlist.count <= 1);
+    media_source_set_loop(source, GET_OPTION(media_loop) && ctx->load_playlist.count <= 1);
     if (media_source_start_video(source) != ASCIICHAT_OK) {
       media_source_destroy(source);
       source = NULL;
@@ -630,13 +595,11 @@ static void *load_media_worker(void *data) {
       if (frame) {
         first = image_new(frame->w, frame->h);
         if (first)
-          memcpy(first->pixels, frame->pixels,
-                 (size_t)frame->w * frame->h * sizeof(rgb_pixel_t));
+          memcpy(first->pixels, frame->pixels, (size_t)frame->w * frame->h * sizeof(rgb_pixel_t));
         break;
       }
       asciichat_error_context_t read_failure;
-      if (errno_peek_since(read_scope, &read_failure) ||
-          media_source_at_end(source))
+      if (errno_peek_since(read_scope, &read_failure) || media_source_at_end(source))
         break;
       platform_sleep_ms(1);
     }
@@ -645,17 +608,13 @@ static void *load_media_worker(void *data) {
       source = NULL;
     }
   }
-  ASCII_OTEL_ATTR_STRING("media.transition.outcome", source ? "ready"
-                                                     : load_cancelled(ctx)
-                                                         ? "cancelled"
-                                                         : "failed");
+  ASCII_OTEL_ATTR_STRING("media.transition.outcome", source ? "ready" : load_cancelled(ctx) ? "cancelled" : "failed");
   if (!source && !load_cancelled(ctx))
     ascii_otel_error("Media transition could not prepare source");
   asciichat_error_context_t failure;
   char error[SESSION_CAPTURE_ERROR_BUFFER_SIZE] = "Could not open media";
   if (!source && errno_peek_since(scope, &failure))
-    snprintf(error, sizeof(error), "%.*s", (int)(sizeof(error) - 1),
-             failure.context_message);
+    snprintf(error, sizeof(error), "%.*s", (int)(sizeof(error) - 1), failure.context_message);
   errno_scope_end(scope, ASCIICHAT_ERRNO_DISMISSED);
   mutex_lock(&ctx->load_mutex);
   ctx->loaded_source = source;
@@ -679,9 +638,7 @@ bool session_capture_cancel_open(session_capture_ctx_t *ctx) {
   return busy;
 }
 
-static asciichat_error_t capture_load_playlist(session_capture_ctx_t *ctx,
-                                               const media_playlist_t *list,
-                                               size_t index, bool automatic) {
+static asciichat_error_t capture_load_playlist(session_capture_ctx_t *ctx, const media_playlist_t *list, size_t index, bool automatic) {
   if (!ctx || !ctx->media_locks_ready)
     return SET_ERRNO(ERROR_INVALID_STATE, "Local capture is unavailable");
   if (!list || !list->items || index >= list->count)
@@ -693,14 +650,11 @@ static asciichat_error_t capture_load_playlist(session_capture_ctx_t *ctx,
   if (strstr(path, "://"))
     limit = sizeof(((options_t *)0)->media_url);
   if (strlen(path) >= limit)
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Media path or URL exceeds the configured source limit");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Media path or URL exceeds the configured source limit");
   mutex_lock(&ctx->load_mutex);
   if (ctx->loader_created || ctx->loaded_source) {
     mutex_unlock(&ctx->load_mutex);
-    return SET_ERRNO(
-        ERROR_INVALID_STATE,
-        "Previous media load is still active; Escape cancels loading");
+    return SET_ERRNO(ERROR_INVALID_STATE, "Previous media load is still active; Escape cancels loading");
   }
   asciichat_error_t copy = media_playlist_copy(&ctx->load_playlist, list);
   if (copy != ASCIICHAT_OK) {
@@ -719,8 +673,7 @@ static asciichat_error_t capture_load_playlist(session_capture_ctx_t *ctx,
     mutex_unlock(&ctx->load_mutex);
     return progress;
   }
-  if (platform_thread_create(&ctx->loader, "media_open", load_media_worker,
-                             ctx) != 0) {
+  if (platform_thread_create(&ctx->loader, "media_open", load_media_worker, ctx) != 0) {
     ui_controller_remove(UI_SCREEN_RENDER_PROGRESS);
     media_playlist_destroy(&ctx->load_playlist);
     mutex_unlock(&ctx->load_mutex);
@@ -731,19 +684,16 @@ static asciichat_error_t capture_load_playlist(session_capture_ctx_t *ctx,
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t session_capture_open_media(session_capture_ctx_t *ctx,
-                                             const char *path) {
+asciichat_error_t session_capture_open_media(session_capture_ctx_t *ctx, const char *path) {
   ASCII_OTEL_SCOPE(SESSION_CAPTURE_OPEN_MEDIA);
   media_playlist_t list = {0};
-  asciichat_error_t result =
-      media_playlist_append(&list, path, path && strstr(path, "://") != NULL);
+  asciichat_error_t result = media_playlist_append(&list, path, path && strstr(path, "://") != NULL);
   if (result == ASCIICHAT_OK)
     result = capture_load_playlist(ctx, &list, 0, false);
   media_playlist_destroy(&list);
   return result;
 }
-asciichat_error_t session_capture_open_playlist(session_capture_ctx_t *ctx,
-                                                const char *text) {
+asciichat_error_t session_capture_open_playlist(session_capture_ctx_t *ctx, const char *text) {
   ASCII_OTEL_SCOPE(SESSION_CAPTURE_OPEN_PLAYLIST);
   media_playlist_t list = {0};
   asciichat_error_t result = media_playlist_parse(text, &list);
@@ -774,8 +724,7 @@ static void capture_commit_media(session_capture_ctx_t *ctx) {
     log_error("Cannot join media loader; deferring replacement");
     return;
   }
-  char path[SESSION_CAPTURE_PATH_BUFFER_SIZE],
-      failure[SESSION_CAPTURE_FAILURE_BUFFER_SIZE];
+  char path[SESSION_CAPTURE_PATH_BUFFER_SIZE], failure[SESSION_CAPTURE_FAILURE_BUFFER_SIZE];
   snprintf(path, sizeof(path), "%s", ctx->load_path);
   snprintf(failure, sizeof(failure), "%s", ctx->load_error);
   ctx->loader_created = false;
@@ -787,14 +736,11 @@ static void capture_commit_media(session_capture_ctx_t *ctx) {
   ctx->load_playlist = (media_playlist_t){0};
   bool cancelled = atomic_load_bool(&ctx->load_cancel);
   bool automatic = ctx->load_is_advance;
-  ASCII_OTEL_ATTR_STRING("media.transition.kind",
-                         automatic ? "playlist_advance" : "user");
-  ASCII_OTEL_ATTR_STRING("media.transition.outcome",
-                         cancelled ? "cancelled" : "failed");
+  ASCII_OTEL_ATTR_STRING("media.transition.kind", automatic ? "playlist_advance" : "user");
+  ASCII_OTEL_ATTR_STRING("media.transition.outcome", cancelled ? "cancelled" : "failed");
   mutex_unlock(&ctx->load_mutex);
   if (cancelled || !replacement) {
-    ascii_otel_ui_usage("media_input_prompt",
-                        cancelled ? "load_cancelled" : "load_failed", 0);
+    ascii_otel_ui_usage("media_input_prompt", cancelled ? "load_cancelled" : "load_failed", 0);
     ctx->advance_failed |= automatic;
     ui_controller_remove(UI_SCREEN_RENDER_PROGRESS);
     if (first)
@@ -825,11 +771,9 @@ static void capture_commit_media(session_capture_ctx_t *ctx) {
   if (audio) {
     media_source_t *old_audio_source = audio->capture_media_source;
     bool old_playback_only = audio->playback_only;
-    bool use_media = has_audio && GET_OPTION(audio_capture_source) !=
-                                      AUDIO_CAPTURE_SOURCE_MIC;
+    bool use_media = has_audio && GET_OPTION(audio_capture_source) != AUDIO_CAPTURE_SOURCE_MIC;
     audio->capture_media_source = use_media ? replacement : NULL;
-    audio->playback_only = !audio_should_enable_microphone(
-        GET_OPTION(audio_capture_source), has_audio);
+    audio->playback_only = !audio_should_enable_microphone(GET_OPTION(audio_capture_source), has_audio);
     media_source_set_audio_context(replacement, audio);
     audio_flush_playback_buffers(audio);
     if (audio->capture_buffer)
@@ -839,8 +783,7 @@ static void capture_commit_media(session_capture_ctx_t *ctx) {
       ctx->advance_failed |= automatic;
       ui_controller_remove(UI_SCREEN_RENDER_PROGRESS);
       media_playlist_destroy(&loaded_playlist);
-      LOG_ERRNO_IF_SET(
-          "Cannot start replacement audio; restoring previous source");
+      LOG_ERRNO_IF_SET("Cannot start replacement audio; restoring previous source");
       CLEAR_ERRNO();
       if (first)
         image_destroy(first);
@@ -861,8 +804,7 @@ static void capture_commit_media(session_capture_ctx_t *ctx) {
         LOG_ERRNO_IF_SET("Cannot restore previous audio");
         CLEAR_ERRNO();
       }
-      NOTICE(WARNING, "MEDIA AUDIO",
-             "Could not start replacement audio; previous video retained");
+      NOTICE(WARNING, "MEDIA AUDIO", "Could not start replacement audio; previous video retained");
       CLEAR_ERRNO();
       return;
     }
@@ -908,8 +850,7 @@ static void capture_commit_media(session_capture_ctx_t *ctx) {
     double fps = media_source_get_video_fps(replacement);
     if (fps >= 0.5 && fps <= UINT32_MAX - 0.5) {
       ctx->target_fps = (uint32_t)(fps + 0.5);
-      fps_init(&ctx->fps_tracker, (int)ctx->target_fps,
-               ctx->fps_tracker.tracker_name);
+      fps_init(&ctx->fps_tracker, (int)ctx->target_fps, ctx->fps_tracker.tracker_name);
     }
   }
   ctx->should_pause_after_first_frame = false;
@@ -950,8 +891,7 @@ void session_capture_unlock_source(session_capture_ctx_t *ctx) {
 
 static image_t *capture_read_frame(session_capture_ctx_t *ctx) {
   if (ctx->audio_update) {
-    atomic_ptr_store(&ctx->audio_ctx,
-                     ctx->audio_update(ctx->source, ctx->audio_update_data));
+    atomic_ptr_store(&ctx->audio_ctx, ctx->audio_update(ctx->source, ctx->audio_update_data));
     void *audio_ctx = atomic_ptr_load(&ctx->audio_ctx);
     ctx->audio_enabled = audio_ctx && ((audio_context_t *)audio_ctx)->running;
   }
@@ -959,20 +899,15 @@ static image_t *capture_read_frame(session_capture_ctx_t *ctx) {
   bool loading = ctx->loader_created;
   if (!loading) {
     uint64_t skip = atomic_exchange_u64(&ctx->playlist_skip, 0);
-    bool ended = ctx->source &&
-                 media_source_get_type(ctx->source) == MEDIA_SOURCE_FILE &&
-                 media_source_at_end(ctx->source);
+    bool ended = ctx->source && media_source_get_type(ctx->source) == MEDIA_SOURCE_FILE && media_source_at_end(ctx->source);
     size_t next;
-    bool adjacent =
-        media_playlist_adjacent(&ctx->playlist, skip == 2 ? -1 : 1, &next);
-    if (!skip && ended && !adjacent && GET_OPTION(media_loop) &&
-        ctx->playlist.count > 1) {
+    bool adjacent = media_playlist_adjacent(&ctx->playlist, skip == 2 ? -1 : 1, &next);
+    if (!skip && ended && !adjacent && GET_OPTION(media_loop) && ctx->playlist.count > 1) {
       next = 0;
       adjacent = true;
     }
     if ((skip || (ended && !ctx->advance_failed)) && adjacent) {
-      if (capture_load_playlist(ctx, &ctx->playlist, next, !skip) !=
-          ASCIICHAT_OK) {
+      if (capture_load_playlist(ctx, &ctx->playlist, next, !skip) != ASCIICHAT_OK) {
         ctx->advance_failed |= !skip;
         LOG_ERRNO_IF_SET("Cannot advance media playlist");
         CLEAR_ERRNO();
@@ -1004,8 +939,7 @@ static image_t *capture_read_frame(session_capture_ctx_t *ctx) {
         ctx->saved_playback_only = audio->playback_only;
         ctx->saved_monitor_media = audio->monitor_local_media;
         audio->capture_media_source = NULL;
-        audio->playback_only = !audio_should_enable_microphone(
-            GET_OPTION(audio_capture_source), false);
+        audio->playback_only = !audio_should_enable_microphone(GET_OPTION(audio_capture_source), false);
         audio->monitor_local_media = false;
       } else {
         audio->capture_media_source = ctx->saved_audio_source;
@@ -1027,16 +961,13 @@ static image_t *capture_read_frame(session_capture_ctx_t *ctx) {
     ctx->face_follow = NULL;
     atomic_store_bool(&ctx->redraw_media, true);
     ctx->next_frame_deadline_ns = 0;
-    log_info("Media playback %s at %.3fs (%s)", leaving ? "hidden" : "selected",
-             media_source_get_position(ctx->source),
-             ctx->media_was_paused ? "paused" : "playing");
+    log_info("Media playback %s at %.3fs (%s)", leaving ? "hidden" : "selected", media_source_get_position(ctx->source), ctx->media_was_paused ? "paused" : "playing");
   }
   bool alternate = atomic_load_bool(&ctx->non_media_active);
   if (alternate && !ctx->webcam_attempted) {
     ctx->webcam_attempted = true;
     ctx->webcam_source = media_source_create(MEDIA_SOURCE_WEBCAM, NULL);
-    if (ctx->webcam_source &&
-        media_source_start_video(ctx->webcam_source) != ASCIICHAT_OK) {
+    if (ctx->webcam_source && media_source_start_video(ctx->webcam_source) != ASCIICHAT_OK) {
       media_source_destroy(ctx->webcam_source);
       ctx->webcam_source = NULL;
     }
@@ -1053,18 +984,12 @@ static image_t *capture_read_frame(session_capture_ctx_t *ctx) {
     frame = ctx->initial_frame;
     ctx->initial_frame_pending = false;
   } else {
-    frame = alternate ? (ctx->webcam_source
-                             ? media_source_read_video(ctx->webcam_source)
-                             : ctx->empty_frame)
-                      : media_source_read_video(ctx->source);
+    frame = alternate ? (ctx->webcam_source ? media_source_read_video(ctx->webcam_source) : ctx->empty_frame) : media_source_read_video(ctx->source);
   }
   if (frame && is_file && !alternate) {
     double now = (double)time_get_ns() / 1e9;
     double position = media_source_get_position(ctx->source);
-    if (ctx->face_media_valid &&
-        (position < ctx->face_media_position - 0.1 ||
-         position >
-             ctx->face_media_position + (now - ctx->face_media_tick) + 0.75)) {
+    if (ctx->face_media_valid && (position < ctx->face_media_position - 0.1 || position > ctx->face_media_position + (now - ctx->face_media_tick) + 0.75)) {
       face_follow_image_destroy(ctx->face_follow);
       ctx->face_follow = NULL;
     }
@@ -1076,17 +1001,14 @@ static image_t *capture_read_frame(session_capture_ctx_t *ctx) {
   if (is_file && !alternate && (!GET_OPTION(snapshot_mode) || recording)) {
     if (frame) {
       ctx->retained_frame_shown = false;
-      if (!ctx->last_media_frame || ctx->last_media_frame->w != frame->w ||
-          ctx->last_media_frame->h != frame->h) {
+      if (!ctx->last_media_frame || ctx->last_media_frame->w != frame->w || ctx->last_media_frame->h != frame->h) {
         if (ctx->last_media_frame)
           image_destroy(ctx->last_media_frame);
         ctx->last_media_frame = image_new(frame->w, frame->h);
       }
       if (ctx->last_media_frame)
-        memcpy(ctx->last_media_frame->pixels, frame->pixels,
-               (size_t)frame->w * frame->h * sizeof(rgb_pixel_t));
-    } else if ((!recording && media_source_at_end(ctx->source)) ||
-               media_source_is_paused(ctx->source)) {
+        memcpy(ctx->last_media_frame->pixels, frame->pixels, (size_t)frame->w * frame->h * sizeof(rgb_pixel_t));
+    } else if ((!recording && media_source_at_end(ctx->source)) || media_source_is_paused(ctx->source)) {
       if (!recording && media_source_at_end(ctx->source))
         media_source_pause(ctx->source);
       bool redraw = atomic_exchange_bool(&ctx->redraw_media, false);
@@ -1098,22 +1020,16 @@ static image_t *capture_read_frame(session_capture_ctx_t *ctx) {
 #ifndef NDEBUG
         debug = GET_OPTION(face_follow_debug);
 #endif
-        return face_follow_image_process(
-            &ctx->face_follow, ctx->last_media_frame,
-            (double)time_get_ns() / 1e9, GET_OPTION(face_follow), debug,
-            ctx->resize_for_network ? SESSION_MAX_FRAME_WIDTH : 960,
-            ctx->resize_for_network ? SESSION_MAX_FRAME_HEIGHT : 720);
+        return face_follow_image_process(&ctx->face_follow, ctx->last_media_frame, (double)time_get_ns() / 1e9, GET_OPTION(face_follow), debug, ctx->resize_for_network ? SESSION_MAX_FRAME_WIDTH : 960,
+                                         ctx->resize_for_network ? SESSION_MAX_FRAME_HEIGHT : 720);
       }
       return NULL;
     }
   }
-  stats_duration_record(stats_runtime_scope(), STATS_DURATION_CAPTURE,
-                        time_get_ns() - frame_request_time_ns);
+  stats_duration_record(stats_runtime_scope(), STATS_DURATION_CAPTURE, time_get_ns() - frame_request_time_ns);
   if (frame) {
     stats_counter_add(stats_runtime_scope(), STATS_COUNTER_FRAMES_CAPTURED, 1);
-    stats_runtime_media(frame->w, frame->h,
-                        media_source_get_position(ctx->source),
-                        media_source_get_duration(ctx->source));
+    stats_runtime_media(frame->w, frame->h, media_source_get_position(ctx->source), media_source_get_duration(ctx->source));
   }
 
   if (frame) {
@@ -1125,19 +1041,11 @@ static image_t *capture_read_frame(session_capture_ctx_t *ctx) {
     if (ctx->observed_rate_start_ns == 0)
       ctx->observed_rate_start_ns = frame_available_time_ns;
     ctx->observed_rate_frames++;
-    if (ctx->source && media_source_uses_webcam(ctx->source) &&
-        GET_OPTION(fps) == 0 &&
-        frame_available_time_ns - ctx->observed_rate_start_ns >=
-            NS_PER_SEC_INT) {
-      double elapsed =
-          (double)(frame_available_time_ns - ctx->observed_rate_start_ns) /
-          (double)NS_PER_SEC_INT;
-      unsigned int observed_fps =
-          (unsigned int)(ctx->observed_rate_frames / elapsed + 0.5);
+    if (ctx->source && media_source_uses_webcam(ctx->source) && GET_OPTION(fps) == 0 && frame_available_time_ns - ctx->observed_rate_start_ns >= NS_PER_SEC_INT) {
+      double elapsed = (double)(frame_available_time_ns - ctx->observed_rate_start_ns) / (double)NS_PER_SEC_INT;
+      unsigned int observed_fps = (unsigned int)(ctx->observed_rate_frames / elapsed + 0.5);
       if (observed_fps > 0) {
-        log_info("Webcam OS delivery: %.3f FPS over %.2f seconds (%llu frames)",
-                 (double)ctx->observed_rate_frames / elapsed, elapsed,
-                 (unsigned long long)ctx->observed_rate_frames);
+        log_info("Webcam OS delivery: %.3f FPS over %.2f seconds (%llu frames)", (double)ctx->observed_rate_frames / elapsed, elapsed, (unsigned long long)ctx->observed_rate_frames);
         ui_controller_set_effective_fps(observed_fps);
       }
       ctx->observed_rate_start_ns = frame_available_time_ns;
@@ -1147,17 +1055,13 @@ static image_t *capture_read_frame(session_capture_ctx_t *ctx) {
 
     // Log frame-to-frame timing
     if (last_frame_time_ns > 0) {
-      uint64_t time_since_last_frame_ns =
-          time_elapsed_ns(last_frame_time_ns, frame_request_time_ns);
-      uint64_t time_to_get_frame_ns =
-          time_elapsed_ns(frame_request_time_ns, frame_available_time_ns);
+      uint64_t time_since_last_frame_ns = time_elapsed_ns(last_frame_time_ns, frame_request_time_ns);
+      uint64_t time_to_get_frame_ns = time_elapsed_ns(frame_request_time_ns, frame_available_time_ns);
       double since_last_ms = (double)time_since_last_frame_ns / NS_PER_MS;
       double to_get_ms = (double)time_to_get_frame_ns / NS_PER_MS;
 
       if (ctx->frame_count % 30 == 0) {
-        log_dev_every(3 * US_PER_SEC_INT,
-                      "FRAME_TIMING[%lu]: since_last=%.1f ms, to_get=%.1f ms",
-                      ctx->frame_count, since_last_ms, to_get_ms);
+        log_dev_every(3 * US_PER_SEC_INT, "FRAME_TIMING[%lu]: since_last=%.1f ms, to_get=%.1f ms", ctx->frame_count, since_last_ms, to_get_ms);
       }
     }
     last_frame_time_ns = frame_available_time_ns;
@@ -1174,11 +1078,8 @@ static image_t *capture_read_frame(session_capture_ctx_t *ctx) {
 #ifndef NDEBUG
   debug = GET_OPTION(face_follow_debug);
 #endif
-  return face_follow_image_process(
-      &ctx->face_follow, frame, (double)time_get_ns() / 1e9,
-      GET_OPTION(face_follow), debug,
-      ctx->resize_for_network ? SESSION_MAX_FRAME_WIDTH : 960,
-      ctx->resize_for_network ? SESSION_MAX_FRAME_HEIGHT : 720);
+  return face_follow_image_process(&ctx->face_follow, frame, (double)time_get_ns() / 1e9, GET_OPTION(face_follow), debug, ctx->resize_for_network ? SESSION_MAX_FRAME_WIDTH : 960,
+                                   ctx->resize_for_network ? SESSION_MAX_FRAME_HEIGHT : 720);
 }
 
 image_t *session_capture_read_frame(session_capture_ctx_t *ctx) {
@@ -1191,39 +1092,32 @@ image_t *session_capture_read_frame(session_capture_ctx_t *ctx) {
   return frame;
 }
 
-asciichat_error_t session_capture_process_for_transmission_into(
-    session_capture_ctx_t *ctx, image_t *frame, image_t **output) {
+asciichat_error_t session_capture_process_for_transmission_into(session_capture_ctx_t *ctx, image_t *frame, image_t **output) {
   ASCII_OTEL_SCOPE(SESSION_CAPTURE_PROCESS_FOR_TRANSMISSION_INTO);
   if (!ctx || !frame || !output)
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Missing transmission frame or workspace");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Missing transmission frame or workspace");
   ssize_t width = frame->w, height = frame->h;
   if (ctx->resize_for_network)
-    calculate_optimal_dimensions(frame->w, frame->h, SESSION_MAX_FRAME_WIDTH,
-                                 SESSION_MAX_FRAME_HEIGHT, &width, &height);
+    calculate_optimal_dimensions(frame->w, frame->h, SESSION_MAX_FRAME_WIDTH, SESSION_MAX_FRAME_HEIGHT, &width, &height);
   if (!*output || (*output)->w != width || (*output)->h != height) {
     image_t *replacement = image_new(width, height);
     if (!replacement)
-      return SET_ERRNO(ERROR_MEMORY,
-                       "Cannot reserve transmission image workspace");
+      return SET_ERRNO(ERROR_MEMORY, "Cannot reserve transmission image workspace");
     image_destroy(*output);
     *output = replacement;
   }
   if (frame != *output) {
     if (frame->w == width && frame->h == height)
-      memcpy((*output)->pixels, frame->pixels,
-             (size_t)width * (size_t)height * sizeof(rgb_pixel_t));
+      memcpy((*output)->pixels, frame->pixels, (size_t)width * (size_t)height * sizeof(rgb_pixel_t));
     else
       image_resize(frame, *output);
   }
   return ASCIICHAT_OK;
 }
 
-image_t *session_capture_process_for_transmission(session_capture_ctx_t *ctx,
-                                                  image_t *frame) {
+image_t *session_capture_process_for_transmission(session_capture_ctx_t *ctx, image_t *frame) {
   image_t *output = NULL;
-  if (session_capture_process_for_transmission_into(ctx, frame, &output) !=
-      ASCIICHAT_OK)
+  if (session_capture_process_for_transmission_into(ctx, frame, &output) != ASCIICHAT_OK)
     return NULL;
   return output;
 }
@@ -1239,8 +1133,7 @@ void session_capture_sleep_for_fps(session_capture_ctx_t *ctx) {
   }
 
   uint64_t now_ns = time_get_ns();
-  ctx->next_frame_deadline_ns = capture_pacing_deadline(
-      ctx->next_frame_deadline_ns, now_ns, frame_interval_ns);
+  ctx->next_frame_deadline_ns = capture_pacing_deadline(ctx->next_frame_deadline_ns, now_ns, frame_interval_ns);
   if (ctx->next_frame_deadline_ns > now_ns)
     platform_sleep_ns(ctx->next_frame_deadline_ns - now_ns);
 }
@@ -1252,12 +1145,9 @@ bool session_capture_at_end(session_capture_ctx_t *ctx) {
 
   bool pending = ctx->loader_created;
   size_t next;
-  if (pending || (!ctx->advance_failed &&
-                  (media_playlist_adjacent(&ctx->playlist, 1, &next) ||
-                   (GET_OPTION(media_loop) && ctx->playlist.count > 1))))
+  if (pending || (!ctx->advance_failed && (media_playlist_adjacent(&ctx->playlist, 1, &next) || (GET_OPTION(media_loop) && ctx->playlist.count > 1))))
     return false;
-  if (media_source_get_type(ctx->source) == MEDIA_SOURCE_FILE &&
-      !GET_OPTION(snapshot_mode) && !GET_OPTION(render_file)[0])
+  if (media_source_get_type(ctx->source) == MEDIA_SOURCE_FILE && !GET_OPTION(snapshot_mode) && !GET_OPTION(render_file)[0])
     return false;
   return media_source_at_end(ctx->source);
 }
@@ -1296,8 +1186,7 @@ bool session_capture_has_audio(session_capture_ctx_t *ctx) {
   return ctx->audio_enabled;
 }
 
-static size_t capture_read_audio(session_capture_ctx_t *ctx, float *buffer,
-                                 size_t num_samples) {
+static size_t capture_read_audio(session_capture_ctx_t *ctx, float *buffer, size_t num_samples) {
   if (!ctx || !ctx->initialized || !buffer || num_samples == 0) {
     return 0;
   }
@@ -1307,28 +1196,23 @@ static size_t capture_read_audio(session_capture_ctx_t *ctx, float *buffer,
   }
 
   // If using file audio, read from media source
-  if (ctx->using_file_audio && ctx->source &&
-      !atomic_load_bool(&ctx->non_media_active)) {
+  if (ctx->using_file_audio && ctx->source && !atomic_load_bool(&ctx->non_media_active)) {
     return media_source_read_audio(ctx->source, buffer, num_samples);
   }
 
   // If using microphone fallback, read from mic context
   void *current_audio_ctx = atomic_ptr_load(&ctx->audio_ctx);
-  if (ctx->mic_audio_ctx ||
-      (current_audio_ctx && atomic_load_bool(&ctx->non_media_active))) {
-    audio_context_t *audio_ctx =
-        ctx->mic_audio_ctx ? ctx->mic_audio_ctx : current_audio_ctx;
+  if (ctx->mic_audio_ctx || (current_audio_ctx && atomic_load_bool(&ctx->non_media_active))) {
+    audio_context_t *audio_ctx = ctx->mic_audio_ctx ? ctx->mic_audio_ctx : current_audio_ctx;
     if (audio_ctx && audio_ctx->capture_buffer) {
-      return audio_ring_buffer_read(audio_ctx->capture_buffer, buffer,
-                                    num_samples);
+      return audio_ring_buffer_read(audio_ctx->capture_buffer, buffer, num_samples);
     }
   }
 
   return 0;
 }
 
-size_t session_capture_read_audio(session_capture_ctx_t *ctx, float *buffer,
-                                  size_t num_samples) {
+size_t session_capture_read_audio(session_capture_ctx_t *ctx, float *buffer, size_t num_samples) {
   ASCII_OTEL_SCOPE(SESSION_CAPTURE_READ_AUDIO);
   session_capture_lock_source(ctx);
   size_t count = capture_read_audio(ctx, buffer, num_samples);
@@ -1357,17 +1241,14 @@ void *session_capture_get_audio_context(session_capture_ctx_t *ctx) {
   return atomic_ptr_load(&ctx->audio_ctx);
 }
 
-void session_capture_set_audio_updater(session_capture_ctx_t *ctx,
-                                       session_capture_audio_update_fn update,
-                                       void *user_data) {
+void session_capture_set_audio_updater(session_capture_ctx_t *ctx, session_capture_audio_update_fn update, void *user_data) {
   if (ctx) {
     ctx->audio_update = update;
     ctx->audio_update_data = user_data;
   }
 }
 
-void session_capture_set_audio_context(session_capture_ctx_t *ctx,
-                                       void *audio_ctx) {
+void session_capture_set_audio_context(session_capture_ctx_t *ctx, void *audio_ctx) {
   if (ctx) {
     session_capture_lock_source(ctx);
     atomic_ptr_store(&ctx->audio_ctx, audio_ctx);
@@ -1376,8 +1257,7 @@ void session_capture_set_audio_context(session_capture_ctx_t *ctx,
 }
 
 void session_capture_toggle_media(session_capture_ctx_t *ctx) {
-  if (!ctx || !ctx->source ||
-      media_source_get_type(ctx->source) != MEDIA_SOURCE_FILE)
+  if (!ctx || !ctx->source || media_source_get_type(ctx->source) != MEDIA_SOURCE_FILE)
     return;
   // Swap UI preferences in input order so a following animation key applies to
   // the newly selected mode even before the capture thread switches devices.
@@ -1417,8 +1297,7 @@ void session_capture_complete_open(session_capture_ctx_t *ctx, uint64_t epoch) {
   if (!ctx || !atomic_load_bool(&ctx->awaiting_presentation))
     return;
   mutex_lock(&ctx->load_mutex);
-  if (epoch == session_capture_source_epoch(ctx) &&
-      atomic_exchange_bool(&ctx->awaiting_presentation, false))
+  if (epoch == session_capture_source_epoch(ctx) && atomic_exchange_bool(&ctx->awaiting_presentation, false))
     ui_controller_remove(UI_SCREEN_RENDER_PROGRESS);
   mutex_unlock(&ctx->load_mutex);
 }

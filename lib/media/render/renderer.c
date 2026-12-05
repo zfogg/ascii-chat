@@ -52,16 +52,11 @@ struct render_file_ctx_s {
   int audio_buf_size;    // Size of audio_read_buf
 };
 
-asciichat_error_t render_file_create(const char *output_path, int cols,
-                                     int rows, int fps, int theme,
-                                     render_file_ctx_t **out) {
+asciichat_error_t render_file_create(const char *output_path, int cols, int rows, int fps, int theme, render_file_ctx_t **out) {
   if (!output_path || !out || cols <= 0 || rows <= 0)
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Missing render output, grid, or context");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Missing render output, grid, or context");
   *out = NULL;
-  log_info("output_path=%s, cols=%d, rows=%d, fps=%d, theme=%d, out=%p",
-           output_path ? output_path : "(null)", cols, rows, fps, theme,
-           (void *)out);
+  log_info("output_path=%s, cols=%d, rows=%d, fps=%d, theme=%d, out=%p", output_path ? output_path : "(null)", cols, rows, fps, theme, (void *)out);
   render_file_ctx_t *ctx = SAFE_CALLOC(1, sizeof(*ctx), render_file_ctx_t *);
   if (strcmp(output_path, "/dev/null") == 0) {
     ctx->discard = true;
@@ -73,23 +68,17 @@ asciichat_error_t render_file_create(const char *output_path, int cols,
   ctx->kitty = ctx->kitty_only || GET_OPTION(render_kitty);
   if (ctx->kitty && !GET_OPTION(snapshot_mode)) {
     SAFE_FREE(ctx);
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Kitty graphics output requires --snapshot");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Kitty graphics output requires --snapshot");
   }
-  if (ctx->kitty &&
-      (strcmp(output_path, "-") == 0 || strcmp(output_path, "pipe:") == 0)) {
+  if (ctx->kitty && (strcmp(output_path, "-") == 0 || strcmp(output_path, "pipe:") == 0)) {
     SAFE_FREE(ctx);
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Kitty graphics and binary media cannot share stdout");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Kitty graphics and binary media cannot share stdout");
   }
   const char *term = SAFE_GETENV("TERM");
-  if (ctx->kitty && terminal_is_stdout_tty() &&
-      (!term || strcmp(term, "dumb") == 0 || strcmp(term, "linux") == 0 ||
-       strcmp(term, "vt100") == 0)) {
+  if (ctx->kitty && terminal_is_stdout_tty() && (!term || strcmp(term, "dumb") == 0 || strcmp(term, "linux") == 0 || strcmp(term, "vt100") == 0)) {
     SAFE_FREE(ctx);
-    return SET_ERRNO(ERROR_NOT_SUPPORTED,
-                     "Kitty graphics require a capable terminal; redirect "
-                     "stdout to export the protocol");
+    return SET_ERRNO(ERROR_NOT_SUPPORTED, "Kitty graphics require a capable terminal; redirect "
+                                          "stdout to export the protocol");
   }
 
   // Resolve font spec → platform-appropriate file path, family name, or bundled
@@ -103,8 +92,7 @@ asciichat_error_t render_file_create(const char *output_path, int cols,
   // Log the font option value from GET_OPTION (for WASM font debugging)
   log_info("[WASM_FONT_GETTER] GET_OPTION(render_font) returned: '%s' "
            "(empty=%d), GET_OPTION(matrix_rain)=%d",
-           raw_font ? raw_font : "(null)",
-           (!raw_font || raw_font[0] == '\0') ? 1 : 0, GET_OPTION(matrix_rain));
+           raw_font ? raw_font : "(null)", (!raw_font || raw_font[0] == '\0') ? 1 : 0, GET_OPTION(matrix_rain));
 
   // Auto-select matrix font when --matrix flag is set, unless user explicitly
   // overrides with --render-font
@@ -114,50 +102,37 @@ asciichat_error_t render_file_create(const char *output_path, int cols,
     log_debug("[MATRIX] Using matrix font (enabled by --matrix flag)");
   }
 
-  platform_font_register("matrix", g_font_matrix_resurrected,
-                         g_font_matrix_resurrected_size);
+  platform_font_register("matrix", g_font_matrix_resurrected, g_font_matrix_resurrected_size);
   platform_font_register("default", g_font_default, g_font_default_size);
-  platform_font_register("DejaVu Sans Mono", g_font_default,
-                         g_font_default_size);
-  asciichat_error_t fe =
-      platform_font_resolve(raw_font, font_spec, sizeof(font_spec),
-                            &font_is_path, &font_data, &font_data_size);
+  platform_font_register("DejaVu Sans Mono", g_font_default, g_font_default_size);
+  asciichat_error_t fe = platform_font_resolve(raw_font, font_spec, sizeof(font_spec), &font_is_path, &font_data, &font_data_size);
   if (fe != ASCIICHAT_OK) {
     if (raw_font && raw_font[0]) {
       SAFE_FREE(ctx);
       return fe;
     }
-    log_warn("font resolution failed for '%s' — using bundled default",
-             raw_font ? raw_font : "(explicit system)");
-    fe = platform_font_resolve("default", font_spec, sizeof(font_spec),
-                               &font_is_path, &font_data, &font_data_size);
+    log_warn("font resolution failed for '%s' — using bundled default", raw_font ? raw_font : "(explicit system)");
+    fe = platform_font_resolve("default", font_spec, sizeof(font_spec), &font_is_path, &font_data, &font_data_size);
     if (fe != ASCIICHAT_OK) {
       SAFE_FREE(ctx);
       return fe;
     }
   }
 
-  log_debug(
-      "Font resolved: font_spec='%s', font_is_path=%d, font_data=%p (size=%zu)",
-      font_spec, font_is_path, (void *)font_data, font_data_size);
+  log_debug("Font resolved: font_spec='%s', font_is_path=%d, font_data=%p (size=%zu)", font_spec, font_is_path, (void *)font_data, font_data_size);
 
   // A zero size selects a compact default for video; explicit font sizes keep
   // their exact dimensions. Images and Kitty snapshots retain the 12 pt
   // default.
   double font_size_pt = GET_OPTION(render_font_size);
   const char *extension = strrchr(output_path, '.');
-  bool is_image =
-      extension && (!strcmp(extension, ".png") || !strcmp(extension, ".jpg") ||
-                    !strcmp(extension, ".jpeg") || !strcmp(extension, ".bmp") ||
-                    !strcmp(extension, ".webp"));
+  bool is_image = extension && (!strcmp(extension, ".png") || !strcmp(extension, ".jpg") || !strcmp(extension, ".jpeg") || !strcmp(extension, ".bmp") || !strcmp(extension, ".webp"));
   bool automatic_video_size = font_size_pt == 0.0 && !is_image && !ctx->kitty;
   if (font_size_pt == 0.0) {
     font_size_pt = RENDER_AUTO_FONT_SIZE_PT;
     if (automatic_video_size) {
-      double width_scale =
-          (double)RENDER_AUTO_VIDEO_MAX_DIMENSION / ((double)cols * 10.0);
-      double height_scale =
-          (double)RENDER_AUTO_VIDEO_MAX_DIMENSION / ((double)rows * 20.0);
+      double width_scale = (double)RENDER_AUTO_VIDEO_MAX_DIMENSION / ((double)cols * 10.0);
+      double height_scale = (double)RENDER_AUTO_VIDEO_MAX_DIMENSION / ((double)rows * 20.0);
       double scale = width_scale < height_scale ? width_scale : height_scale;
       if (scale < 1.0)
         font_size_pt *= scale;
@@ -167,11 +142,8 @@ asciichat_error_t render_file_create(const char *output_path, int cols,
   }
   term_renderer_theme_t resolved_theme = (term_renderer_theme_t)theme;
   if (resolved_theme == TERM_RENDERER_THEME_AUTO) {
-    resolved_theme = colorscheme_current_background() == TERM_BACKGROUND_DARK
-                         ? TERM_RENDERER_THEME_DARK
-                         : TERM_RENDERER_THEME_LIGHT;
-    log_debug("auto theme resolved to %s",
-              resolved_theme == TERM_RENDERER_THEME_DARK ? "dark" : "light");
+    resolved_theme = colorscheme_current_background() == TERM_BACKGROUND_DARK ? TERM_RENDERER_THEME_DARK : TERM_RENDERER_THEME_LIGHT;
+    log_debug("auto theme resolved to %s", resolved_theme == TERM_RENDERER_THEME_DARK ? "dark" : "light");
   }
 
   term_renderer_config_t tr_cfg = {
@@ -187,8 +159,7 @@ asciichat_error_t render_file_create(const char *output_path, int cols,
 
   asciichat_error_t err = term_renderer_create(&tr_cfg, &ctx->renderer);
   if (err != ASCIICHAT_OK) {
-    log_error("term_renderer_create failed: %s",
-              asciichat_error_format(NULL, err));
+    log_error("term_renderer_create failed: %s", asciichat_error_format(NULL, err));
     SAFE_FREE(ctx);
     return err;
   }
@@ -197,14 +168,9 @@ asciichat_error_t render_file_create(const char *output_path, int cols,
   // Hinting and font metrics vary. Recalculate once if the initial estimate
   // exceeds the target, retaining the original renderer if a bitmap font
   // cannot be scaled down.
-  if (automatic_video_size &&
-      (actual_width_px > RENDER_AUTO_VIDEO_MAX_DIMENSION ||
-       actual_height_px > RENDER_AUTO_VIDEO_MAX_DIMENSION) &&
-      font_size_pt > RENDER_AUTO_MIN_FONT_SIZE_PT) {
-    double width_scale =
-        (double)RENDER_AUTO_VIDEO_MAX_DIMENSION / actual_width_px;
-    double height_scale =
-        (double)RENDER_AUTO_VIDEO_MAX_DIMENSION / actual_height_px;
+  if (automatic_video_size && (actual_width_px > RENDER_AUTO_VIDEO_MAX_DIMENSION || actual_height_px > RENDER_AUTO_VIDEO_MAX_DIMENSION) && font_size_pt > RENDER_AUTO_MIN_FONT_SIZE_PT) {
+    double width_scale = (double)RENDER_AUTO_VIDEO_MAX_DIMENSION / actual_width_px;
+    double height_scale = (double)RENDER_AUTO_VIDEO_MAX_DIMENSION / actual_height_px;
     double scale = width_scale < height_scale ? width_scale : height_scale;
     double smaller = font_size_pt * scale * 0.98;
     if (smaller < RENDER_AUTO_MIN_FONT_SIZE_PT)
@@ -215,10 +181,7 @@ asciichat_error_t render_file_create(const char *output_path, int cols,
     if (err == ASCIICHAT_OK) {
       int candidate_width = term_renderer_width_px(candidate);
       int candidate_height = term_renderer_height_px(candidate);
-      if (candidate_width <= actual_width_px &&
-          candidate_height <= actual_height_px &&
-          (candidate_width < actual_width_px ||
-           candidate_height < actual_height_px)) {
+      if (candidate_width <= actual_width_px && candidate_height <= actual_height_px && (candidate_width < actual_width_px || candidate_height < actual_height_px)) {
         term_renderer_destroy(ctx->renderer);
         ctx->renderer = candidate;
         actual_width_px = candidate_width;
@@ -232,10 +195,8 @@ asciichat_error_t render_file_create(const char *output_path, int cols,
       return err;
     }
   }
-  log_info("GRID DIMENSIONS: %ux%u cells -> PIXEL DIMENSIONS: %dx%d px", cols,
-           rows, actual_width_px, actual_height_px);
-  log_debug("term_renderer created (%dx%d cells, %dx%d px)", cols, rows,
-            actual_width_px, actual_height_px);
+  log_info("GRID DIMENSIONS: %ux%u cells -> PIXEL DIMENSIONS: %dx%d px", cols, rows, actual_width_px, actual_height_px);
+  log_debug("term_renderer created (%dx%d cells, %dx%d px)", cols, rows, actual_width_px, actual_height_px);
 
   if (ctx->kitty_only) {
     ctx->fps = fps;
@@ -247,9 +208,7 @@ asciichat_error_t render_file_create(const char *output_path, int cols,
   }
   int output_width_px = actual_width_px;
   int output_height_px = actual_height_px;
-  if (automatic_video_size &&
-      (output_width_px > RENDER_AUTO_VIDEO_MAX_DIMENSION ||
-       output_height_px > RENDER_AUTO_VIDEO_MAX_DIMENSION)) {
+  if (automatic_video_size && (output_width_px > RENDER_AUTO_VIDEO_MAX_DIMENSION || output_height_px > RENDER_AUTO_VIDEO_MAX_DIMENSION)) {
     double scale_x = (double)RENDER_AUTO_VIDEO_MAX_DIMENSION / output_width_px;
     double scale_y = (double)RENDER_AUTO_VIDEO_MAX_DIMENSION / output_height_px;
     double scale = scale_x < scale_y ? scale_x : scale_y;
@@ -260,12 +219,9 @@ asciichat_error_t render_file_create(const char *output_path, int cols,
     if (output_height_px < 2)
       output_height_px = 2;
   }
-  err = ffmpeg_encoder_create_scaled(output_path, actual_width_px,
-                                     actual_height_px, output_width_px,
-                                     output_height_px, fps, &ctx->encoder);
+  err = ffmpeg_encoder_create_scaled(output_path, actual_width_px, actual_height_px, output_width_px, output_height_px, fps, &ctx->encoder);
   if (err != ASCIICHAT_OK) {
-    log_error("ffmpeg_encoder_create failed: %s",
-              asciichat_error_format(NULL, err));
+    log_error("ffmpeg_encoder_create failed: %s", asciichat_error_format(NULL, err));
     term_renderer_destroy(ctx->renderer);
     SAFE_FREE(ctx);
     return err;
@@ -279,8 +235,7 @@ asciichat_error_t render_file_create(const char *output_path, int cols,
   // 3,428 samples per frame) Use 8192 to comfortably handle snapshot reads
   // without excessive overhead
   ctx->audio_buf_size = 8192; // Temporary buffer for reading audio (in floats)
-  ctx->audio_read_buf =
-      SAFE_MALLOC(ctx->audio_buf_size * sizeof(float), float *);
+  ctx->audio_read_buf = SAFE_MALLOC(ctx->audio_buf_size * sizeof(float), float *);
 
   err = audio_recording_create_channels(&ctx->recording, 2);
   if (err != ASCIICHAT_OK) {
@@ -295,8 +250,7 @@ asciichat_error_t render_file_create(const char *output_path, int cols,
   // Register render file context for debugging
   NAMED_REGISTER_CONTEXT(ctx, "render_file_ctx", output_path, NULL);
 
-  bool binary_stdout =
-      strcmp(output_path, "-") == 0 || strcmp(output_path, "pipe:") == 0;
+  bool binary_stdout = strcmp(output_path, "-") == 0 || strcmp(output_path, "pipe:") == 0;
   ctx->progress = render_progress_create(!binary_stdout, output_path);
   ui_controller_title_render(UI_TITLE_RENDERING);
   *out = ctx;
@@ -311,9 +265,7 @@ void render_file_set_live_timing(render_file_ctx_t *ctx) {
   }
 }
 
-static asciichat_error_t
-render_file_write_frame_internal(render_file_ctx_t *ctx, const char *ansi_frame,
-                                 uint64_t captured_ns) {
+static asciichat_error_t render_file_write_frame_internal(render_file_ctx_t *ctx, const char *ansi_frame, uint64_t captured_ns) {
 
   if (!ctx) {
     log_warn("ctx is NULL");
@@ -328,21 +280,16 @@ render_file_write_frame_internal(render_file_ctx_t *ctx, const char *ansi_frame,
   size_t frame_len = strlen(ansi_frame);
   uint64_t frame_index = ctx->frames_written;
   if (ctx->live_timing && ctx->frames_written > 0) {
-    uint64_t elapsed = captured_ns > ctx->first_frame_ns
-                           ? captured_ns - ctx->first_frame_ns
-                           : 0;
-    frame_index = elapsed / 1000000000ULL * ctx->fps +
-                  elapsed % 1000000000ULL * ctx->fps / 1000000000ULL;
+    uint64_t elapsed = captured_ns > ctx->first_frame_ns ? captured_ns - ctx->first_frame_ns : 0;
+    frame_index = elapsed / 1000000000ULL * ctx->fps + elapsed % 1000000000ULL * ctx->fps / 1000000000ULL;
     if (frame_index <= ctx->last_frame_index)
       return ASCIICHAT_OK;
   }
   uint64_t render_started_ns = time_get_ns();
-  asciichat_error_t err =
-      term_renderer_feed(ctx->renderer, ansi_frame, frame_len);
+  asciichat_error_t err = term_renderer_feed(ctx->renderer, ansi_frame, frame_len);
   uint64_t rasterized_ns = time_get_ns();
   if (err != ASCIICHAT_OK) {
-    log_warn("term_renderer_feed failed: %s",
-             asciichat_error_format(NULL, err));
+    log_warn("term_renderer_feed failed: %s", asciichat_error_format(NULL, err));
     return err;
   }
   if (ctx->kitty_only) {
@@ -357,13 +304,10 @@ render_file_write_frame_internal(render_file_ctx_t *ctx, const char *ansi_frame,
   // next call, so copying the entire RGBA frame is unnecessary.
   err = ffmpeg_encoder_write_frame(ctx->encoder, pixels, pitch, captured_ns);
   uint64_t encoded_ns = time_get_ns();
-  log_debug_every(
-      US_PER_SEC_INT, "RECORD_STAGE: raster_ms=%.2f encode_ms=%.2f bytes=%zu",
-      (double)(rasterized_ns - render_started_ns) / NS_PER_MS_INT,
-      (double)(encoded_ns - rasterized_ns) / NS_PER_MS_INT, frame_len);
+  log_debug_every(US_PER_SEC_INT, "RECORD_STAGE: raster_ms=%.2f encode_ms=%.2f bytes=%zu", (double)(rasterized_ns - render_started_ns) / NS_PER_MS_INT,
+                  (double)(encoded_ns - rasterized_ns) / NS_PER_MS_INT, frame_len);
   if (err != ASCIICHAT_OK) {
-    log_warn("ffmpeg_encoder_write_frame failed: %s",
-             asciichat_error_format(NULL, err));
+    log_warn("ffmpeg_encoder_write_frame failed: %s", asciichat_error_format(NULL, err));
   }
 
   if (err == ASCIICHAT_OK) {
@@ -373,22 +317,15 @@ render_file_write_frame_internal(render_file_ctx_t *ctx, const char *ansi_frame,
     }
     ctx->frames_written++;
     ctx->last_frame_index = frame_index;
-    uint64_t target =
-        ((ctx->live_timing ? frame_index + 1 : ctx->frames_written) *
-         ctx->audio_sample_rate / ctx->fps) *
-        2;
+    uint64_t target = ((ctx->live_timing ? frame_index + 1 : ctx->frames_written) * ctx->audio_sample_rate / ctx->fps) * 2;
     ctx->audio_target = target;
     /* Keep 100 ms pending so audio callbacks can deliver samples before
      * encoding. */
     uint64_t ready = target > 9600 ? target - 9600 : 0;
     while (ctx->audio_samples_written < ready) {
-      int count = (int)((ready - ctx->audio_samples_written) >
-                                (uint64_t)ctx->audio_buf_size
-                            ? (uint64_t)ctx->audio_buf_size
-                            : ready - ctx->audio_samples_written);
+      int count = (int)((ready - ctx->audio_samples_written) > (uint64_t)ctx->audio_buf_size ? (uint64_t)ctx->audio_buf_size : ready - ctx->audio_samples_written);
       audio_recording_read(ctx->recording, ctx->audio_read_buf, count);
-      err =
-          ffmpeg_encoder_write_audio(ctx->encoder, ctx->audio_read_buf, count);
+      err = ffmpeg_encoder_write_audio(ctx->encoder, ctx->audio_read_buf, count);
       if (err != ASCIICHAT_OK)
         break;
       ctx->audio_samples_written += count;
@@ -398,17 +335,14 @@ render_file_write_frame_internal(render_file_ctx_t *ctx, const char *ansi_frame,
   return err;
 }
 
-asciichat_error_t render_file_write_frame(render_file_ctx_t *ctx,
-                                          const char *frame,
-                                          uint64_t captured_ns) {
+asciichat_error_t render_file_write_frame(render_file_ctx_t *ctx, const char *frame, uint64_t captured_ns) {
   if (!ctx || !frame)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing render context or frame");
   if (ctx->error != ASCIICHAT_OK)
     return ctx->error;
   if (ctx->discard)
     return ASCIICHAT_OK;
-  asciichat_error_t err =
-      render_file_write_frame_internal(ctx, frame, captured_ns);
+  asciichat_error_t err = render_file_write_frame_internal(ctx, frame, captured_ns);
   if (err != ASCIICHAT_OK)
     ui_controller_title_render(UI_TITLE_FAILED);
   render_progress_frame(ctx->progress, frame, err == ASCIICHAT_OK);
@@ -417,18 +351,15 @@ asciichat_error_t render_file_write_frame(render_file_ctx_t *ctx,
   return err;
 }
 
-void render_file_begin_drain(render_file_ctx_t *ctx, uint64_t total,
-                             bool total_known) {
+void render_file_begin_drain(render_file_ctx_t *ctx, uint64_t total, bool total_known) {
   if (ctx)
     render_progress_begin(ctx->progress, total, total_known);
 }
 
-void render_file_set_snapshot_actual_duration(render_file_ctx_t *ctx,
-                                              double actual_duration_sec) {
+void render_file_set_snapshot_actual_duration(render_file_ctx_t *ctx, double actual_duration_sec) {
   if (!ctx || !ctx->encoder)
     return;
-  ffmpeg_encoder_set_snapshot_actual_duration(ctx->encoder,
-                                              actual_duration_sec);
+  ffmpeg_encoder_set_snapshot_actual_duration(ctx->encoder, actual_duration_sec);
 }
 
 asciichat_error_t render_file_destroy(render_file_ctx_t *ctx) {
@@ -439,16 +370,12 @@ asciichat_error_t render_file_destroy(render_file_ctx_t *ctx) {
     return ASCIICHAT_OK;
   }
   NAMED_UNREGISTER(ctx);
-  ui_controller_title_render(ctx->error == ASCIICHAT_OK ? UI_TITLE_FINALIZING
-                                                        : UI_TITLE_FAILED);
+  ui_controller_title_render(ctx->error == ASCIICHAT_OK ? UI_TITLE_FINALIZING : UI_TITLE_FAILED);
   render_progress_finalize(ctx->progress);
   uint64_t target = ctx->audio_target;
   asciichat_error_t err = ASCIICHAT_OK;
   while (ctx->audio_samples_written < target) {
-    int count = (int)((target - ctx->audio_samples_written) >
-                              (uint64_t)ctx->audio_buf_size
-                          ? (uint64_t)ctx->audio_buf_size
-                          : target - ctx->audio_samples_written);
+    int count = (int)((target - ctx->audio_samples_written) > (uint64_t)ctx->audio_buf_size ? (uint64_t)ctx->audio_buf_size : target - ctx->audio_samples_written);
     audio_recording_read(ctx->recording, ctx->audio_read_buf, count);
     err = ffmpeg_encoder_write_audio(ctx->encoder, ctx->audio_read_buf, count);
     if (err != ASCIICHAT_OK)
@@ -463,15 +390,10 @@ asciichat_error_t render_file_destroy(render_file_ctx_t *ctx) {
     err = ctx->error;
   render_progress_destroy(ctx->progress);
   if (err == ASCIICHAT_OK && ctx->kitty && ctx->frames_written == 0)
-    err = SET_ERRNO(ERROR_MEDIA_INIT,
-                    "No snapshot was rendered for Kitty output");
+    err = SET_ERRNO(ERROR_MEDIA_INIT, "No snapshot was rendered for Kitty output");
   if (err == ASCIICHAT_OK && ctx->kitty && ctx->frames_written > 0)
-    err = kitty_image_write(stdout, term_renderer_pixels(ctx->renderer),
-                            term_renderer_width_px(ctx->renderer),
-                            term_renderer_height_px(ctx->renderer),
-                            term_renderer_pitch(ctx->renderer));
-  ui_controller_title_render(err == ASCIICHAT_OK ? UI_TITLE_IDLE
-                                                 : UI_TITLE_FAILED);
+    err = kitty_image_write(stdout, term_renderer_pixels(ctx->renderer), term_renderer_width_px(ctx->renderer), term_renderer_height_px(ctx->renderer), term_renderer_pitch(ctx->renderer));
+  ui_controller_title_render(err == ASCIICHAT_OK ? UI_TITLE_IDLE : UI_TITLE_FAILED);
   term_renderer_destroy(ctx->renderer);
   SAFE_FREE(ctx->audio_read_buf);
   SAFE_FREE(ctx);

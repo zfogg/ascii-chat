@@ -144,8 +144,7 @@ typedef struct session_display_ctx {
 
 // Display conversion and submission have a single owner, so scratch images can
 // be reused.
-static image_t *display_image_workspace(image_t **workspace, int width,
-                                        int height) {
+static image_t *display_image_workspace(image_t **workspace, int width, int height) {
   if (*workspace && ((*workspace)->w != width || (*workspace)->h != height)) {
     image_destroy(*workspace);
     *workspace = NULL;
@@ -173,8 +172,7 @@ static image_t *display_image_workspace(image_t **workspace, int width,
  * ============================================================================
  */
 
-asciichat_error_t session_display_init_render_file(session_display_ctx_t *ctx,
-                                                   uint32_t fps) {
+asciichat_error_t session_display_init_render_file(session_display_ctx_t *ctx, uint32_t fps) {
   if (!ctx) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Display context is NULL");
   }
@@ -204,20 +202,16 @@ asciichat_error_t session_display_init_render_file(session_display_ctx_t *ctx,
   log_info("render-file: Initializing encoder after media timing selection: "
            "path='%s', grid=%dx%d, fps=%u",
            render_file_opt, width, height, encoder_fps);
-  asciichat_error_t err =
-      render_file_create(render_file_opt, width, height, (int)encoder_fps,
-                         GET_OPTION(render_theme), &ctx->render_file);
+  asciichat_error_t err = render_file_create(render_file_opt, width, height, (int)encoder_fps, GET_OPTION(render_theme), &ctx->render_file);
   if (err != ASCIICHAT_OK) {
     asciichat_error_context_t error;
     if (HAS_ERRNO(&error))
       log_error("render-file: %s", error.context_message);
-    log_error("render-file: Failed to create encoder %s",
-              asciichat_error_format(NULL, err));
+    log_error("render-file: Failed to create encoder %s", asciichat_error_format(NULL, err));
     return err;
   }
 
-  log_info("render-file: Encoder initialized successfully at %u FPS",
-           encoder_fps);
+  log_info("render-file: Encoder initialized successfully at %u FPS", encoder_fps);
   return ASCIICHAT_OK;
 }
 
@@ -232,15 +226,10 @@ static void display_sync_entries(session_display_ctx_t *ctx, bool add) {
     NAMED_UNREGISTER(&ctx->output_failed);
 }
 
-session_display_ctx_t *
-session_display_create(const session_display_config_t *config) {
+session_display_ctx_t *session_display_create(const session_display_config_t *config) {
   ASCII_OTEL_SCOPE(SESSION_DISPLAY_CREATE);
-  if (GET_OPTION(zalgo) > 0 &&
-      (GET_OPTION(force_utf8) == UTF8_SETTING_FALSE ||
-       (GET_OPTION(force_utf8) == UTF8_SETTING_AUTO &&
-        terminal_is_stdout_tty() &&
-        !detect_terminal_capabilities(options_terminal_settings())
-             .utf8_support))) {
+  if (GET_OPTION(zalgo) > 0 && (GET_OPTION(force_utf8) == UTF8_SETTING_FALSE ||
+                                (GET_OPTION(force_utf8) == UTF8_SETTING_AUTO && terminal_is_stdout_tty() && !detect_terminal_capabilities(options_terminal_settings()).utf8_support))) {
     SET_ERRNO(ERROR_USAGE, "--zalgo requires UTF-8 terminal output (on "
                            "Windows, run chcp 65001 first)");
     return NULL;
@@ -250,21 +239,18 @@ session_display_create(const session_display_config_t *config) {
   if (!config) {
     auto_config.snapshot_mode = GET_OPTION(snapshot_mode);
     auto_config.palette_type = GET_OPTION(palette_type);
-    auto_config.custom_palette =
-        GET_OPTION(palette_custom_set) ? GET_OPTION(palette_custom) : NULL;
+    auto_config.custom_palette = GET_OPTION(palette_custom_set) ? GET_OPTION(palette_custom) : NULL;
     auto_config.color_mode = TERM_COLOR_AUTO;
     config = &auto_config;
   }
 
   // Check if we should exit before starting initialization
-  if (config->should_exit_callback &&
-      config->should_exit_callback(config->callback_data)) {
+  if (config->should_exit_callback && config->should_exit_callback(config->callback_data)) {
     return NULL;
   }
 
   // Allocate context
-  session_display_ctx_t *ctx =
-      SAFE_CALLOC(1, sizeof(session_display_ctx_t), session_display_ctx_t *);
+  session_display_ctx_t *ctx = SAFE_CALLOC(1, sizeof(session_display_ctx_t), session_display_ctx_t *);
 
   // Store configuration
   ctx->snapshot_mode = config->snapshot_mode;
@@ -282,9 +268,7 @@ session_display_create(const session_display_config_t *config) {
   // fail under ConPTY even though stdout is an interactive console.
   ctx->has_tty = terminal_is_stdout_tty();
   const char *stdout_output = GET_OPTION(render_file);
-  bool owns_stdout =
-      GET_OPTION(render_kitty) || strcmp(stdout_output, "--kitty") == 0 ||
-      strcmp(stdout_output, "-") == 0 || strcmp(stdout_output, "pipe:") == 0;
+  bool owns_stdout = GET_OPTION(render_kitty) || strcmp(stdout_output, "--kitty") == 0 || strcmp(stdout_output, "-") == 0 || strcmp(stdout_output, "pipe:") == 0;
   if (owns_stdout)
     ctx->has_tty = false;
   if (ctx->has_tty) {
@@ -300,8 +284,7 @@ session_display_create(const session_display_config_t *config) {
       platform_close(output);
     }
   }
-  if (ctx->has_tty &&
-      (ctx->tty_info.fd < 0 || !platform_isatty(ctx->tty_info.fd))) {
+  if (ctx->has_tty && (ctx->tty_info.fd < 0 || !platform_isatty(ctx->tty_info.fd))) {
     if (ctx->tty_info.owns_fd && ctx->tty_info.fd >= 0)
       platform_close(ctx->tty_info.fd);
     ctx->tty_info.fd = STDOUT_FILENO;
@@ -341,9 +324,7 @@ session_display_create(const session_display_config_t *config) {
 
   log_debug("Padding mode: wants_padding=%d (snapshot=%d, has_tty=%d, "
             "stdin_tty=%d, stdout_tty=%d), pad_height=%zu",
-            ctx->caps.wants_padding, is_snapshot_mode, ctx->has_tty,
-            terminal_is_stdin_tty(), terminal_is_stdout_tty(),
-            ctx->caps.pad_height);
+            ctx->caps.wants_padding, is_snapshot_mode, ctx->has_tty, terminal_is_stdin_tty(), terminal_is_stdout_tty(), ctx->caps.pad_height);
 
   // Apply color mode override if specified
   if (config->color_mode != TERM_COLOR_AUTO) {
@@ -358,14 +339,11 @@ session_display_create(const session_display_config_t *config) {
   ctx->caps.render_mode = (terminal_render_mode_t)GET_OPTION(render_mode);
 
   // Initialize palette
-  int palette_result = initialize_client_palette(
-      config->palette_type, config->custom_palette, ctx->palette_chars,
-      &ctx->palette_len, ctx->luminance_palette);
+  int palette_result = initialize_client_palette(config->palette_type, config->custom_palette, ctx->palette_chars, &ctx->palette_len, ctx->luminance_palette);
   if (palette_result != ASCIICHAT_OK) {
     log_warn("Failed to initialize palette, using default");
     // Fall back to standard palette
-    (void)initialize_client_palette(PALETTE_STANDARD, NULL, ctx->palette_chars,
-                                    &ctx->palette_len, ctx->luminance_palette);
+    (void)initialize_client_palette(PALETTE_STANDARD, NULL, ctx->palette_chars, &ctx->palette_len, ctx->luminance_palette);
   }
 
   // Pre-warm UTF-8 palette cache during initialization (not during rendering)
@@ -392,10 +370,8 @@ session_display_create(const session_display_config_t *config) {
   // Initialize digital rain effect if enabled
   if (GET_OPTION(matrix_rain)) {
     // Get terminal dimensions for grid size
-    unsigned short int width_us =
-        terminal_get_effective_width(GET_OPTION(width), 80);
-    unsigned short int height_us =
-        terminal_get_effective_height(GET_OPTION(height), 24);
+    unsigned short int width_us = terminal_get_effective_width(GET_OPTION(width), 80);
+    unsigned short int height_us = terminal_get_effective_height(GET_OPTION(height), 24);
 
     int width = (int)width_us;
     int height = (int)height_us;
@@ -422,22 +398,15 @@ session_display_create(const session_display_config_t *config) {
   // Initialize render-file unless media setup needs to determine its timing
   // first.
   const char *render_file_opt = GET_OPTION(render_file);
-  log_debug("render-file opt='%s' (len=%zu), deferred=%d",
-            render_file_opt ? render_file_opt : "(null)",
-            render_file_opt ? strlen(render_file_opt) : 0,
-            config->defer_render_file);
+  log_debug("render-file opt='%s' (len=%zu), deferred=%d", render_file_opt ? render_file_opt : "(null)", render_file_opt ? strlen(render_file_opt) : 0, config->defer_render_file);
   if (!config->defer_render_file) {
-    asciichat_error_t render_err =
-        session_display_init_render_file(ctx, config->render_fps);
+    asciichat_error_t render_err = session_display_init_render_file(ctx, config->render_fps);
     if (render_err != ASCIICHAT_OK) {
-      log_error("render-file: Initialization failed %s",
-                asciichat_error_format(NULL, render_err));
+      log_error("render-file: Initialization failed %s", asciichat_error_format(NULL, render_err));
       asciichat_error_context_t error;
       bool has_error = HAS_ERRNO(&error);
       session_display_destroy(ctx);
-      SET_ERRNO(render_err, "%s",
-                has_error ? error.context_message
-                          : "Render-file initialization failed");
+      SET_ERRNO(render_err, "%s", has_error ? error.context_message : "Render-file initialization failed");
       return NULL;
     }
   }
@@ -445,25 +414,20 @@ session_display_create(const session_display_config_t *config) {
   ctx->initialized = true;
   if (ctx->has_tty && !ctx->snapshot_mode) {
     const char initial[] = "\033[H";
-    (void)ui_controller_present_retained(
-        UI_SCREEN_MEDIA, ctx->tty_info.fd,
-        (terminal_size_t){.cols = UI_MEDIA_MIN_COLS, .rows = UI_MEDIA_MIN_ROWS},
-        initial, sizeof(initial) - 1);
+    (void)ui_controller_present_retained(UI_SCREEN_MEDIA, ctx->tty_info.fd, (terminal_size_t){.cols = UI_MEDIA_MIN_COLS, .rows = UI_MEDIA_MIN_ROWS}, initial, sizeof(initial) - 1);
   }
 
   return ctx;
 }
 
-void session_display_begin_drain(session_display_ctx_t *ctx, uint64_t total,
-                                 bool total_known) {
+void session_display_begin_drain(session_display_ctx_t *ctx, uint64_t total, bool total_known) {
   if (ctx && ctx->render_file) {
     ui_controller_remove(UI_SCREEN_HELP);
     render_file_begin_drain(ctx->render_file, total, total_known);
   }
 }
 
-asciichat_error_t
-session_display_finish_render_file(session_display_ctx_t *ctx) {
+asciichat_error_t session_display_finish_render_file(session_display_ctx_t *ctx) {
   if (!ctx || !ctx->render_file)
     return ASCIICHAT_OK;
   asciichat_error_t err = render_file_destroy(ctx->render_file);
@@ -519,8 +483,7 @@ void session_display_destroy(session_display_ctx_t *ctx) {
   SAFE_FREE(ctx);
 }
 
-void session_display_set_stdin_reader(session_display_ctx_t *ctx,
-                                      void *reader) {
+void session_display_set_stdin_reader(session_display_ctx_t *ctx, void *reader) {
   if (!ctx) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Display context is NULL");
     return;
@@ -543,8 +506,7 @@ bool session_display_has_tty(session_display_ctx_t *ctx) {
   return ctx->has_tty;
 }
 
-const terminal_capabilities_t *
-session_display_get_caps(session_display_ctx_t *ctx) {
+const terminal_capabilities_t *session_display_get_caps(session_display_ctx_t *ctx) {
   if (!ctx || !ctx->initialized) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: ctx=%p", ctx);
     return NULL;
@@ -638,8 +600,7 @@ bool session_display_has_render_file(session_display_ctx_t *ctx) {
  * ============================================================================
  */
 
-static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image,
-                              bool reuse) {
+static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image, bool reuse) {
   uint64_t stats_start = time_get_ns();
   if (!ctx) {
     SET_ERRNO(ERROR_INVALID_PARAM, "ctx is NULL");
@@ -670,14 +631,9 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image,
   caps_copy.text_renderer = values->renderer;
   caps_copy.stabilize = values->stabilize;
   caps_copy.palette_explicit = values->palette_explicit;
-  terminal_color_mode_t color_mode_opt =
-      (terminal_color_mode_t)values->color_mode;
+  terminal_color_mode_t color_mode_opt = (terminal_color_mode_t)values->color_mode;
   const palette_def_t *builtin = get_builtin_palette(values->palette_type);
-  const char *selected_palette = !values->palette_explicit ? ctx->palette_chars
-                                 : values->palette_type == PALETTE_CUSTOM
-                                     ? values->palette_custom
-                                 : builtin ? builtin->chars
-                                           : ctx->palette_chars;
+  const char *selected_palette = !values->palette_explicit ? ctx->palette_chars : values->palette_type == PALETTE_CUSTOM ? values->palette_custom : builtin ? builtin->chars : ctx->palette_chars;
   char palette_chars[ASCII_PALETTE_BUFFER_SIZE];
   SAFE_STRNCPY(palette_chars, selected_palette, sizeof(palette_chars));
   bool preserve_aspect_ratio = !stretch;
@@ -690,8 +646,7 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image,
   bool flip_y_enabled = GET_OPTION(flip_y);
 
   color_filter_t color_filter = GET_OPTION(color_filter);
-  if (ctx->stabilizer_filter_initialized &&
-      ctx->previous_stabilizer_filter != color_filter) {
+  if (ctx->stabilizer_filter_initialized && ctx->previous_stabilizer_filter != color_filter) {
     ascii_stabilizer_reset(&ctx->stabilizer);
     ascii_stabilizer_reset(&ctx->recording_stabilizer);
   }
@@ -702,10 +657,8 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image,
   bool matrix_rain_enabled = GET_OPTION(matrix_rain);
   if (matrix_rain_enabled && !ctx->digital_rain) {
     // Initialize digital rain if it's now enabled but wasn't before
-    unsigned short int width_us =
-        terminal_get_effective_width(GET_OPTION(width), 80);
-    unsigned short int height_us =
-        terminal_get_effective_height(GET_OPTION(height), 24);
+    unsigned short int width_us = terminal_get_effective_width(GET_OPTION(width), 80);
+    unsigned short int height_us = terminal_get_effective_height(GET_OPTION(height), 24);
     int width_for_rain = (int)width_us;
     int height_for_rain = (int)height_us;
     ctx->digital_rain = digital_rain_init(width_for_rain, height_for_rain);
@@ -733,21 +686,16 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image,
   image_t *flipped_image = NULL;
   const image_t *display_image = image;
 
-  if ((flip_x_enabled || flip_y_enabled) && image->w > 1 && image->h > 1 &&
-      image->pixels) {
+  if ((flip_x_enabled || flip_y_enabled) && image->w > 1 && image->h > 1 && image->pixels) {
     uint64_t t_flip_alloc_start = time_get_ns();
-    flipped_image =
-        ctx->render_file
-            ? image_new(image->w, image->h)
-            : display_image_workspace(&ctx->flip_workspace, image->w, image->h);
+    flipped_image = ctx->render_file ? image_new(image->w, image->h) : display_image_workspace(&ctx->flip_workspace, image->w, image->h);
     uint64_t t_flip_alloc_end = time_get_ns();
 
     if (flipped_image) {
       uint64_t t_flip_memcpy_start = time_get_ns();
       // OPTIMIZATION: Copy entire image first (sequential memory access -
       // cache-friendly)
-      memcpy(flipped_image->pixels, image->pixels,
-             (size_t)image->w * (size_t)image->h * sizeof(rgb_pixel_t));
+      memcpy(flipped_image->pixels, image->pixels, (size_t)image->w * (size_t)image->h * sizeof(rgb_pixel_t));
       uint64_t t_flip_memcpy_end = time_get_ns();
 
       uint64_t t_flip_reverse_start = time_get_ns();
@@ -775,8 +723,7 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image,
       if (flip_y_enabled) {
         for (int y = 0; y < image->h / 2; y++) {
           rgb_pixel_t *top_row = &flipped_image->pixels[y * image->w];
-          rgb_pixel_t *bottom_row =
-              &flipped_image->pixels[(image->h - 1 - y) * image->w];
+          rgb_pixel_t *bottom_row = &flipped_image->pixels[(image->h - 1 - y) * image->w];
           for (int x = 0; x < image->w; x++) {
             rgb_pixel_t temp = top_row[x];
             top_row[x] = bottom_row[x];
@@ -790,10 +737,7 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image,
 
       log_dev("TIMING_FLIP: alloc=%llu us, memcpy=%llu us, flip=%llu us (x=%d, "
               "y=%d)",
-              (t_flip_alloc_end - t_flip_alloc_start) / 1000,
-              (t_flip_memcpy_end - t_flip_memcpy_start) / 1000,
-              (t_flip_reverse_end - t_flip_reverse_start) / 1000,
-              flip_x_enabled, flip_y_enabled);
+              (t_flip_alloc_end - t_flip_alloc_start) / 1000, (t_flip_memcpy_end - t_flip_memcpy_start) / 1000, (t_flip_reverse_end - t_flip_reverse_start) / 1000, flip_x_enabled, flip_y_enabled);
     }
   }
   uint64_t t_flip_end = time_get_ns();
@@ -803,52 +747,34 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image,
   // Apply color filter to RGB pixels before ASCII conversion
   // Rainbow filter is handled separately via ANSI color replacement
   image_t *filtered_image = NULL;
-  if (color_filter != COLOR_FILTER_NONE &&
-      color_filter != COLOR_FILTER_RAINBOW) {
+  if (color_filter != COLOR_FILTER_NONE && color_filter != COLOR_FILTER_RAINBOW) {
     // Create a copy to avoid modifying the original
-    filtered_image =
-        ctx->render_file
-            ? image_new(display_image->w, display_image->h)
-            : display_image_workspace(&ctx->filter_workspace, display_image->w,
-                                      display_image->h);
+    filtered_image = ctx->render_file ? image_new(display_image->w, display_image->h) : display_image_workspace(&ctx->filter_workspace, display_image->w, display_image->h);
     if (filtered_image && filtered_image->pixels && display_image->pixels) {
-      memcpy(filtered_image->pixels, display_image->pixels,
-             (size_t)display_image->w * (size_t)display_image->h *
-                 sizeof(rgb_pixel_t));
+      memcpy(filtered_image->pixels, display_image->pixels, (size_t)display_image->w * (size_t)display_image->h * sizeof(rgb_pixel_t));
 
       // Apply filter to the copy
       int stride = (int)display_image->w * 3;
       float time_seconds = (float)t_filter_start / (float)NS_PER_SEC_INT;
-      apply_color_filter((uint8_t *)filtered_image->pixels,
-                         (uint32_t)display_image->w, (uint32_t)display_image->h,
-                         (uint32_t)stride, color_filter, time_seconds);
+      apply_color_filter((uint8_t *)filtered_image->pixels, (uint32_t)display_image->w, (uint32_t)display_image->h, (uint32_t)stride, color_filter, time_seconds);
     }
   }
 
-  const image_t *ascii_input_image =
-      filtered_image ? filtered_image : display_image;
+  const image_t *ascii_input_image = filtered_image ? filtered_image : display_image;
   uint64_t t_filter_end = time_get_ns();
 
   uint64_t t_convert_start = time_get_ns();
   // Recording converts concurrently on its encoder thread and retains owned
   // output.
-  outbuf_t *output = reuse && !ctx->render_file &&
-                             color_filter == COLOR_FILTER_NONE &&
-                             !matrix_rain_enabled
-                         ? &ctx->ascii_workspace
-                         : NULL;
+  outbuf_t *output = reuse && !ctx->render_file && color_filter == COLOR_FILTER_NONE && !matrix_rain_enabled ? &ctx->ascii_workspace : NULL;
   // Recording and live display run on separate threads and own separate
   // histories.
   bool recording = ctx->render_file && !reuse;
-  ascii_stabilizer_t *history =
-      recording ? &ctx->recording_stabilizer : &ctx->stabilizer;
+  ascii_stabilizer_t *history = recording ? &ctx->recording_stabilizer : &ctx->stabilizer;
   if (recording && ctx->render_fps)
     history->fixed_step_ns = NS_PER_SEC_INT / ctx->render_fps;
-  char *result = ascii_convert_with_buffers_stabilized(
-      ascii_input_image, width, height, &caps_copy, preserve_aspect_ratio,
-      stretch, palette_chars, false,
-      ctx->render_file ? NULL : &ctx->resize_workspace, output,
-      caps_copy.stabilize ? history : NULL);
+  char *result = ascii_convert_with_buffers_stabilized(ascii_input_image, width, height, &caps_copy, preserve_aspect_ratio, stretch, palette_chars, false,
+                                                       ctx->render_file ? NULL : &ctx->resize_workspace, output, caps_copy.stabilize ? history : NULL);
   if (!caps_copy.stabilize)
     ascii_stabilizer_reset(history);
   uint64_t t_convert_end = time_get_ns();
@@ -867,8 +793,7 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image,
 
     uint64_t t_color_replace_end = time_get_ns();
     char color_replace_str[TIME_DURATION_BUFFER_SIZE];
-    time_pretty(t_color_replace_end - t_color_replace_start, -1,
-                color_replace_str, sizeof(color_replace_str));
+    time_pretty(t_color_replace_end - t_color_replace_start, -1, color_replace_str, sizeof(color_replace_str));
     log_dev("COLOR_REPLACE: %s", color_replace_str);
   }
 
@@ -876,8 +801,7 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image,
   if (result && ctx->digital_rain) {
     uint64_t t_rain_start = time_get_ns();
     uint64_t current_time_ns = t_rain_start;
-    float delta_time = (float)(current_time_ns - ctx->last_frame_time_ns) /
-                       (float)NS_PER_SEC_INT;
+    float delta_time = (float)(current_time_ns - ctx->last_frame_time_ns) / (float)NS_PER_SEC_INT;
     ctx->last_frame_time_ns = current_time_ns;
 
     // Update digital rain color from current filter (allows live filter
@@ -885,8 +809,7 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image,
     color_filter_t current_filter = GET_OPTION(color_filter);
     digital_rain_set_color_from_filter(ctx->digital_rain, current_filter);
 
-    char *rain_result =
-        digital_rain_apply(ctx->digital_rain, result, delta_time);
+    char *rain_result = digital_rain_apply(ctx->digital_rain, result, delta_time);
     if (rain_result) {
       SAFE_FREE(result);
       result = rain_result;
@@ -902,47 +825,32 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image,
   // Validate the completed local frame using the same policy as received text.
   // Wide palettes use the existing cell composer before the rectangular check.
   bool explicit_palette = caps_copy.palette_explicit;
-  bool glyph_match =
-      caps_copy.text_renderer == ASCII_RENDERER_GLYPH &&
-      caps_copy.render_mode != RENDER_MODE_HALF_BLOCK && width > 0 &&
-      height > 0 && width <= IMAGE_MAX_WIDTH / 8 &&
-      height <= IMAGE_MAX_HEIGHT / 8 &&
-      (!explicit_palette ||
-       ascii_render_palette_supported(ASCII_RENDERER_GLYPH, palette_chars));
-  if (result && !glyph_match &&
-      (size_t)utf8_display_width(palette_chars) !=
-          utf8_char_count(palette_chars)) {
-    ascii_frame_source_t source = {.frame_data = result,
-                                   .frame_size = strlen(result)};
+  bool glyph_match = caps_copy.text_renderer == ASCII_RENDERER_GLYPH && caps_copy.render_mode != RENDER_MODE_HALF_BLOCK && width > 0 && height > 0 && width <= IMAGE_MAX_WIDTH / 8 &&
+                     height <= IMAGE_MAX_HEIGHT / 8 && (!explicit_palette || ascii_render_palette_supported(ASCII_RENDERER_GLYPH, palette_chars));
+  if (result && !glyph_match && (size_t)utf8_display_width(palette_chars) != utf8_char_count(palette_chars)) {
+    ascii_frame_source_t source = {.frame_data = result, .frame_size = strlen(result)};
     size_t normalized_size;
-    char *rectangular =
-        ascii_create_grid(&source, 1, width, height, &normalized_size);
+    char *rectangular = ascii_create_grid(&source, 1, width, height, &normalized_size);
     session_display_release_ascii(ctx, result);
     result = rectangular;
   }
   if (result) {
     acip_render_settings_t rendering = {.caps = caps_copy};
-    const char *contract_palette =
-        glyph_match && !explicit_palette
-            ? " !\"#$%&'()*+,-./"
-              "0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`"
-              "abcdefghijklmnopqrstuvwxyz{|}~"
-            : palette_chars;
-    SAFE_STRNCPY(rendering.palette, contract_palette,
-                 sizeof(rendering.palette));
+    const char *contract_palette = glyph_match && !explicit_palette ? " !\"#$%&'()*+,-./"
+                                                                      "0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`"
+                                                                      "abcdefghijklmnopqrstuvwxyz{|}~"
+                                                                    : palette_chars;
+    SAFE_STRNCPY(rendering.palette, contract_palette, sizeof(rendering.palette));
     uint32_t effects = ctx->digital_rain ? FRAME_RENDER_CONTRACT_RAIN : 0;
-    if (session_frame_validate_contract(result, strlen(result), width, height,
-                                        &rendering, effects) != ASCIICHAT_OK) {
+    if (session_frame_validate_contract(result, strlen(result), width, height, &rendering, effects) != ASCIICHAT_OK) {
       session_display_release_ascii(ctx, result);
       result = NULL;
     }
   }
 
   uint64_t validation_finished_ns = time_get_ns();
-  log_debug_every(
-      US_PER_SEC_INT, "DISPLAY_STAGE: conversion_ms=%.2f validation_ms=%.2f",
-      (double)(t_convert_end - t_convert_start) / NS_PER_MS_INT,
-      (double)(validation_finished_ns - validation_started_ns) / NS_PER_MS_INT);
+  log_debug_every(US_PER_SEC_INT, "DISPLAY_STAGE: conversion_ms=%.2f validation_ms=%.2f", (double)(t_convert_end - t_convert_start) / NS_PER_MS_INT,
+                  (double)(validation_finished_ns - validation_started_ns) / NS_PER_MS_INT);
   uint64_t t_cleanup_start = time_get_ns();
   // Scratch images remain owned by the display until resize or teardown.
   if (ctx->render_file) {
@@ -955,18 +863,11 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image,
   log_dev_every(US_PER_SEC_INT,
                 "CONVERT_TIMING: flip=%llu us, filter=%llu us, convert=%llu "
                 "us, cleanup=%llu us, TOTAL=%llu us",
-                (t_flip_end - t_flip_start) / 1000,
-                (t_filter_end - t_filter_start) / 1000,
-                (t_convert_end - t_convert_start) / 1000,
-                (t_cleanup_end - t_cleanup_start) / 1000,
+                (t_flip_end - t_flip_start) / 1000, (t_filter_end - t_filter_start) / 1000, (t_convert_end - t_convert_start) / 1000, (t_cleanup_end - t_cleanup_start) / 1000,
                 (t_cleanup_end - t_flip_start) / 1000);
 
-  stats_duration_record(stats_runtime_scope(), STATS_DURATION_ASCII_CONVERT,
-                        time_get_ns() - stats_start);
-  stats_counter_add(stats_runtime_scope(),
-                    result ? STATS_COUNTER_FRAMES_CONVERTED
-                           : STATS_COUNTER_FRAMES_DROPPED,
-                    1);
+  stats_duration_record(stats_runtime_scope(), STATS_DURATION_ASCII_CONVERT, time_get_ns() - stats_start);
+  stats_counter_add(stats_runtime_scope(), result ? STATS_COUNTER_FRAMES_CONVERTED : STATS_COUNTER_FRAMES_DROPPED, 1);
   return result;
 }
 
@@ -975,15 +876,11 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image,
  * ============================================================================
  */
 
-static char *
-session_display_create_visualization_frame(session_display_ctx_t *ctx) {
+static char *session_display_create_visualization_frame(session_display_ctx_t *ctx) {
   unsigned int width = terminal_get_effective_width(GET_OPTION(width), 80);
   unsigned int height = terminal_get_effective_height(GET_OPTION(height), 24);
-  bool use_color = ctx->caps.color_level == TERM_COLOR_TRUECOLOR &&
-                   GET_OPTION(color) != COLOR_SETTING_FALSE;
-  int color_mode = colorscheme_current_background() == TERM_BACKGROUND_DARK
-                       ? AUDIO_VISUALIZATION_COLOR_BRIGHTER
-                       : AUDIO_VISUALIZATION_COLOR_DARKER;
+  bool use_color = ctx->caps.color_level == TERM_COLOR_TRUECOLOR && GET_OPTION(color) != COLOR_SETTING_FALSE;
+  int color_mode = colorscheme_current_background() == TERM_BACKGROUND_DARK ? AUDIO_VISUALIZATION_COLOR_BRIGHTER : AUDIO_VISUALIZATION_COLOR_DARKER;
   audio_source_t selected_audio = GET_OPTION(audio_source);
   audio_visualization_source_t visual_source = AUDIO_VISUALIZATION_SOURCE_MIX;
   if (selected_audio == AUDIO_SOURCE_MEDIA)
@@ -992,23 +889,16 @@ session_display_create_visualization_frame(session_display_ctx_t *ctx) {
     visual_source = AUDIO_VISUALIZATION_SOURCE_MIC;
   else if (selected_audio == AUDIO_SOURCE_CALL)
     visual_source = AUDIO_VISUALIZATION_SOURCE_REMOTE;
-  char *text = GET_OPTION(fft)
-                   ? audio_visualization_render_fft(
-                         width, height, visual_source, use_color, color_mode,
-                         GET_OPTION(flip_x), GET_OPTION(flip_y))
-                   : audio_visualization_render_waveform(
-                         width, height, visual_source, use_color, color_mode,
-                         GET_OPTION(flip_x), GET_OPTION(flip_y));
-  if (text && session_frame_validate(text, strlen(text), width, height) !=
-                  ASCIICHAT_OK) {
+  char *text = GET_OPTION(fft) ? audio_visualization_render_fft(width, height, visual_source, use_color, color_mode, GET_OPTION(flip_x), GET_OPTION(flip_y))
+                               : audio_visualization_render_waveform(width, height, visual_source, use_color, color_mode, GET_OPTION(flip_x), GET_OPTION(flip_y));
+  if (text && session_frame_validate(text, strlen(text), width, height) != ASCIICHAT_OK) {
     SAFE_FREE(text);
     return NULL;
   }
   return text;
 }
 
-void session_display_render_frame(session_display_ctx_t *ctx,
-                                  const char *frame_data) {
+void session_display_render_frame(session_display_ctx_t *ctx, const char *frame_data) {
   // Legacy function: shim that calls both new split functions for backward
   // compatibility This maintains API compatibility with existing code while
   // delegating to specialized functions
@@ -1031,32 +921,26 @@ void session_display_render_frame(session_display_ctx_t *ctx,
   // Write ASCII to terminal (main thread output path)
   if (ctx && ctx->render_file) {
     render_file_set_live_timing(ctx->render_file);
-    asciichat_error_t err =
-        render_file_write_frame(ctx->render_file, render_frame, time_get_ns());
+    asciichat_error_t err = render_file_write_frame(ctx->render_file, render_frame, time_get_ns());
     if (err != ASCIICHAT_OK)
-      log_warn_every(5 * US_PER_SEC_INT, "Recording received frame failed: %s",
-                     asciichat_error_format(NULL, err));
+      log_warn_every(5 * US_PER_SEC_INT, "Recording received frame failed: %s", asciichat_error_format(NULL, err));
   }
   SAFE_FREE(visualization_frame);
   session_display_write_ascii(ctx, frame_data);
 }
 
-char *session_display_convert_to_ascii(session_display_ctx_t *ctx,
-                                       const image_t *image) {
+char *session_display_convert_to_ascii(session_display_ctx_t *ctx, const image_t *image) {
   return convert_to_ascii(ctx, image, false);
 }
 
-char *session_display_convert_to_ascii_reuse(session_display_ctx_t *ctx,
-                                             const image_t *image) {
+char *session_display_convert_to_ascii_reuse(session_display_ctx_t *ctx, const image_t *image) {
   ASCII_OTEL_SCOPE(SESSION_DISPLAY_CONVERT_TO_ASCII_REUSE);
   return convert_to_ascii(ctx, image, true);
 }
 
-void session_display_reset_stabilizer(session_display_ctx_t *ctx,
-                                      bool recording) {
+void session_display_reset_stabilizer(session_display_ctx_t *ctx, bool recording) {
   if (ctx)
-    ascii_stabilizer_reset(recording ? &ctx->recording_stabilizer
-                                     : &ctx->stabilizer);
+    ascii_stabilizer_reset(recording ? &ctx->recording_stabilizer : &ctx->stabilizer);
 }
 
 void session_display_release_ascii(session_display_ctx_t *ctx, char *ascii) {
@@ -1064,8 +948,7 @@ void session_display_release_ascii(session_display_ctx_t *ctx, char *ascii) {
     SAFE_FREE(ascii);
 }
 
-void session_display_write_ascii_frame(session_display_ctx_t *ctx,
-                                       const char *ascii, bool fresh) {
+void session_display_write_ascii_frame(session_display_ctx_t *ctx, const char *ascii, bool fresh) {
   ASCII_OTEL_SCOPE(SESSION_DISPLAY_WRITE_ASCII_FRAME);
   uint64_t write_entered_ns = time_get_ns();
   if (!ctx || !ctx->initialized) {
@@ -1084,8 +967,7 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
   }
 
   // Re-evaluate color_level on every frame to pick up live color_mode changes
-  terminal_color_mode_t color_mode =
-      (terminal_color_mode_t)GET_OPTION(color_mode);
+  terminal_color_mode_t color_mode = (terminal_color_mode_t)GET_OPTION(color_mode);
   if (color_mode != TERM_COLOR_AUTO) {
     ctx->caps.color_level = color_mode;
   }
@@ -1093,9 +975,7 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
   // Suppress frame rendering when help screen is active
 
   bool visualization_enabled = GET_OPTION(waveform) || GET_OPTION(fft);
-  char *visualization_frame =
-      visualization_enabled ? session_display_create_visualization_frame(ctx)
-                            : NULL;
+  char *visualization_frame = visualization_enabled ? session_display_create_visualization_frame(ctx) : NULL;
   if (visualization_frame)
     ascii = visualization_frame;
 
@@ -1119,8 +999,7 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
   uint64_t inspection_ns = time_get_ns();
   if (inspection_ns - last_frame_inspection_ns >= NS_PER_SEC_INT) {
     last_frame_inspection_ns = inspection_ns;
-    size_t lines = 0, current = 0, min_line = SIZE_MAX, max_line = 0,
-           last_line = 0;
+    size_t lines = 0, current = 0, min_line = SIZE_MAX, max_line = 0, last_line = 0;
     unsigned control_bytes = 0, escape_bytes = 0;
     for (size_t i = 0; i < frame_len; ++i) {
       unsigned char byte = (unsigned char)ascii[i];
@@ -1146,11 +1025,8 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
     char tail[64] = {0};
     size_t tail_start = frame_len > 24 ? frame_len - 24 : 0;
     size_t tail_used = 0;
-    for (size_t i = tail_start; i < frame_len && tail_used + 4 < sizeof(tail);
-         ++i)
-      tail_used +=
-          (size_t)safe_snprintf(tail + tail_used, sizeof(tail) - tail_used,
-                                "%02X ", (unsigned char)ascii[i]);
+    for (size_t i = tail_start; i < frame_len && tail_used + 4 < sizeof(tail); ++i)
+      tail_used += (size_t)safe_snprintf(tail + tail_used, sizeof(tail) - tail_used, "%02X ", (unsigned char)ascii[i]);
 
     // Also capture the actual glyphs in the final row.  Byte/line counts alone
     // cannot distinguish a bad terminal write from a bad rendered frame.
@@ -1160,13 +1036,11 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
         row_start = i + 1;
     char last_row[192] = {0};
     size_t row_used = 0;
-    for (size_t i = row_start; i < frame_len && row_used + 5 < sizeof(last_row);
-         ++i) {
+    for (size_t i = row_start; i < frame_len && row_used + 5 < sizeof(last_row); ++i) {
       unsigned char byte = (unsigned char)ascii[i];
       if (byte == 0x1b) {
         ++i;
-        while (i < frame_len && !((ascii[i] >= '@' && ascii[i] <= 'Z') ||
-                                  (ascii[i] >= 'a' && ascii[i] <= 'z')))
+        while (i < frame_len && !((ascii[i] >= '@' && ascii[i] <= 'Z') || (ascii[i] >= 'a' && ascii[i] <= 'z')))
           ++i;
         continue;
       }
@@ -1175,13 +1049,11 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
       else if (byte == '\r' || byte == '\t')
         last_row[row_used++] = ' ';
       else
-        row_used += (size_t)safe_snprintf(
-            last_row + row_used, sizeof(last_row) - row_used, "\\x%02X", byte);
+        row_used += (size_t)safe_snprintf(last_row + row_used, sizeof(last_row) - row_used, "\\x%02X", byte);
     }
     log_debug("FRAME_DATA: bytes=%zu lines=%zu line_bytes=%zu..%zu last=%zu "
               "controls=%u escapes=%u last_row=\"%s\" tail=%s",
-              frame_len, lines, min_line == SIZE_MAX ? 0 : min_line, max_line,
-              last_line, control_bytes, escape_bytes, last_row, tail);
+              frame_len, lines, min_line == SIZE_MAX ? 0 : min_line, max_line, last_line, control_bytes, escape_bytes, last_row, tail);
   }
 
   // Apply digital rain effect if enabled
@@ -1191,22 +1063,19 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
   if (ctx->digital_rain && !visualization_enabled) {
     uint64_t t_rain_start = time_get_ns();
     uint64_t current_time_ns = t_rain_start;
-    float delta_time = (float)(current_time_ns - ctx->last_frame_time_ns) /
-                       (float)NS_PER_SEC_INT;
+    float delta_time = (float)(current_time_ns - ctx->last_frame_time_ns) / (float)NS_PER_SEC_INT;
     ctx->last_frame_time_ns = current_time_ns;
 
     // Update digital rain color from current filter
     color_filter_t current_filter = GET_OPTION(color_filter);
     digital_rain_set_color_from_filter(ctx->digital_rain, current_filter);
 
-    rain_result =
-        digital_rain_apply(ctx->digital_rain, (char *)ascii, delta_time);
+    rain_result = digital_rain_apply(ctx->digital_rain, (char *)ascii, delta_time);
     if (rain_result) {
       display_frame = rain_result;
       frame_len = strnlen(rain_result, max_frame_len);
       if (frame_len == max_frame_len) {
-        SET_ERRNO(ERROR_BUFFER_FULL,
-                  "Digital rain frame exceeds the presenter limit");
+        SET_ERRNO(ERROR_BUFFER_FULL, "Digital rain frame exceeds the presenter limit");
         SAFE_FREE(rain_result);
         SAFE_FREE(visualization_frame);
         return;
@@ -1221,22 +1090,16 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
 
   // Binary video owns stdout in every terminal mode.
   const char *output = GET_OPTION(render_file);
-  bool binary_stdout =
-      ctx->render_file &&
-      (strcmp(output, "-") == 0 || strcmp(output, "pipe:") == 0 ||
-       strcmp(output, "--kitty") == 0 || GET_OPTION(render_kitty));
+  bool binary_stdout = ctx->render_file && (strcmp(output, "-") == 0 || strcmp(output, "pipe:") == 0 || strcmp(output, "--kitty") == 0 || GET_OPTION(render_kitty));
   char *zalgo_frame = NULL;
   int zalgo_level = GET_OPTION(zalgo);
   if (zalgo_level > 0 && !binary_stdout) {
-    asciichat_error_t err =
-        zalgo_apply(display_frame, frame_len, zalgo_level,
-                    UI_CONTROLLER_MAX_FRAME_BYTES - 7, &zalgo_frame);
+    asciichat_error_t err = zalgo_apply(display_frame, frame_len, zalgo_level, UI_CONTROLLER_MAX_FRAME_BYTES - 7, &zalgo_frame);
     if (err == ASCIICHAT_OK) {
       display_frame = zalgo_frame;
       frame_len = strlen(zalgo_frame);
     } else {
-      log_warn_every(5 * US_PER_SEC_INT, "Cannot apply Zalgo: %s",
-                     asciichat_error_format(NULL, err));
+      log_warn_every(5 * US_PER_SEC_INT, "Cannot apply Zalgo: %s", asciichat_error_format(NULL, err));
     }
   }
 
@@ -1262,11 +1125,9 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
     // Stop splash screen when first frame is ready
     splash_intro_done();
     splash_wait_for_animation();
-    asciichat_error_t reconnect_result =
-        ui_reconnect_controller_set(false, NULL);
+    asciichat_error_t reconnect_result = ui_reconnect_controller_set(false, NULL);
     if (reconnect_result != ASCIICHAT_OK)
-      log_error("Cannot hide reconnect view after first frame: %s",
-                asciichat_error_string(reconnect_result));
+      log_error("Cannot hide reconnect view after first frame: %s", asciichat_error_string(reconnect_result));
   }
 
   if (binary_stdout) {
@@ -1285,17 +1146,14 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
   // A snapshot still needs terminal cursor framing when stdout is a real TTY.
   // `terminal_is_interactive()` also depends on stdin, which is commonly false
   // for scripted snapshot invocations even though the PTY can display output.
-  bool use_tty_control =
-      ctx->has_tty || (ctx->snapshot_mode && ctx->tty_info.fd >= 0 &&
-                       platform_isatty(ctx->tty_info.fd));
+  bool use_tty_control = ctx->has_tty || (ctx->snapshot_mode && ctx->tty_info.fd >= 0 && platform_isatty(ctx->tty_info.fd));
 
   uint64_t frame_write_started_ns = time_get_ns();
 
   // Increment shared frame counter for both client and host rendering
   // This metric is used by debug scripts to measure FPS across all modes
   static atomic_t g_display_frames_rendered = {0};
-  int frame_number =
-      (int)(atomic_fetch_add_u64(&g_display_frames_rendered, 1) + 1);
+  int frame_number = (int)(atomic_fetch_add_u64(&g_display_frames_rendered, 1) + 1);
   log_dev("[FRAMES_RENDERED_TOTAL] %d", frame_number);
 
   if (use_tty_control) {
@@ -1326,8 +1184,7 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
     if (trace_size)
       log_file_msg("TERMINAL_CALL_BEGIN: thread=%llu caller=display "
                    "call=terminal_get_size_fd fd=%d at_ns=%llu",
-                   (unsigned long long)thread_current_id(), output_fd,
-                   (unsigned long long)time_get_ns());
+                   (unsigned long long)thread_current_id(), output_fd, (unsigned long long)time_get_ns());
     uint64_t size_started_ns = trace_size ? time_get_ns() : 0;
     int size_result = terminal_get_size_fd(output_fd, &terminal);
     uint64_t size_returned_ns = trace_size ? time_get_ns() : 0;
@@ -1335,9 +1192,7 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
       log_file_msg("TERMINAL_CALL_END: thread=%llu caller=display "
                    "call=terminal_get_size_fd fd=%d result=%d cols=%d rows=%d "
                    "elapsed_ms=%.3f at_ns=%llu",
-                   (unsigned long long)thread_current_id(), output_fd,
-                   size_result, terminal.cols, terminal.rows,
-                   (double)(size_returned_ns - size_started_ns) / NS_PER_MS_INT,
+                   (unsigned long long)thread_current_id(), output_fd, size_result, terminal.cols, terminal.rows, (double)(size_returned_ns - size_started_ns) / NS_PER_MS_INT,
                    (unsigned long long)size_returned_ns);
     if (size_result == ASCIICHAT_OK && frame_rows >= (size_t)terminal.rows)
       erase_below_len = 0;
@@ -1348,22 +1203,19 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
     size_t total_size = cursor_seq_len + frame_len + erase_below_len;
 
     if (ctx->tty_frame_capacity < total_size) {
-      size_t capacity =
-          ctx->tty_frame_capacity ? ctx->tty_frame_capacity : 4096;
+      size_t capacity = ctx->tty_frame_capacity ? ctx->tty_frame_capacity : 4096;
       while (capacity < total_size && capacity <= SIZE_MAX / 2)
         capacity *= 2;
       if (capacity < total_size)
         capacity = total_size;
-      ctx->tty_frame_buffer =
-          SAFE_REALLOC(ctx->tty_frame_buffer, capacity, char *);
+      ctx->tty_frame_buffer = SAFE_REALLOC(ctx->tty_frame_buffer, capacity, char *);
       ctx->tty_frame_capacity = capacity;
     }
     char *frame_buffer = ctx->tty_frame_buffer;
     if (frame_buffer) {
       memcpy(frame_buffer, cursor_home_sequence, cursor_seq_len);
       memcpy(frame_buffer + cursor_seq_len, display_frame, frame_len);
-      memcpy(frame_buffer + cursor_seq_len + frame_len, erase_below_sequence,
-             erase_below_len);
+      memcpy(frame_buffer + cursor_seq_len + frame_len, erase_below_sequence, erase_below_len);
 
       log_debug_every(US_PER_SEC_INT,
                       "FRAME_WRITE_TTY: Writing %zu bytes (cursor=%zu + "
@@ -1373,23 +1225,15 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
       if (ctx->snapshot_mode) {
         // Snapshot processes may exit immediately after the first frame. Write
         // directly so teardown cannot discard a queued UI-controller update.
-        if (platform_write_all(output_fd, frame_buffer, total_size) !=
-            total_size)
-          presented = SET_ERRNO(ERROR_FILE_OPERATION,
-                                "Cannot write snapshot frame to terminal");
+        if (platform_write_all(output_fd, frame_buffer, total_size) != total_size)
+          presented = SET_ERRNO(ERROR_FILE_OPERATION, "Cannot write snapshot frame to terminal");
       } else {
         uint64_t present_started_ns = time_get_ns();
-        log_debug("MEDIA_PRESENT_CALL: fd=%d bytes=%zu fresh=%d", output_fd,
-                  total_size, fresh ? 1 : 0);
-        presented =
-            (fresh ? ui_controller_present : ui_controller_present_retained)(
-                UI_SCREEN_MEDIA, output_fd,
-                (terminal_size_t){.cols = UI_MEDIA_MIN_COLS,
-                                  .rows = UI_MEDIA_MIN_ROWS},
-                frame_buffer, total_size);
+        log_debug("MEDIA_PRESENT_CALL: fd=%d bytes=%zu fresh=%d", output_fd, total_size, fresh ? 1 : 0);
+        presented = (fresh ? ui_controller_present : ui_controller_present_retained)(UI_SCREEN_MEDIA, output_fd, (terminal_size_t){.cols = UI_MEDIA_MIN_COLS, .rows = UI_MEDIA_MIN_ROWS}, frame_buffer,
+                                                                                     total_size);
         uint64_t present_elapsed_ns = time_get_ns() - present_started_ns;
-        static _Thread_local uint64_t stage_last_ns, stage_count,
-            stage_totals[5];
+        static _Thread_local uint64_t stage_last_ns, stage_count, stage_totals[5];
         stage_totals[0] += inspection_done_ns - write_entered_ns;
         stage_totals[1] += frame_write_started_ns - inspection_done_ns;
         stage_totals[2] += framing_done_ns - frame_write_started_ns;
@@ -1399,28 +1243,20 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
         uint64_t stage_now_ns = time_get_ns();
         if (stage_now_ns - stage_last_ns >= NS_PER_SEC_INT) {
           double divisor = (double)stage_count * NS_PER_MS_INT;
-          log_debug(
-              "DISPLAY_PUBLISH_STAGE: frames=%llu inspection_ms=%.2f "
-              "effects_ms=%.2f framing_ms=%.2f copy_ms=%.2f submit_ms=%.2f",
-              (unsigned long long)stage_count, stage_totals[0] / divisor,
-              stage_totals[1] / divisor, stage_totals[2] / divisor,
-              stage_totals[3] / divisor, stage_totals[4] / divisor);
+          log_debug("DISPLAY_PUBLISH_STAGE: frames=%llu inspection_ms=%.2f "
+                    "effects_ms=%.2f framing_ms=%.2f copy_ms=%.2f submit_ms=%.2f",
+                    (unsigned long long)stage_count, stage_totals[0] / divisor, stage_totals[1] / divisor, stage_totals[2] / divisor, stage_totals[3] / divisor, stage_totals[4] / divisor);
           memset(stage_totals, 0, sizeof(stage_totals));
           stage_count = 0;
           stage_last_ns = stage_now_ns;
         }
         if (present_elapsed_ns >= 50 * NS_PER_MS_INT)
-          log_debug(
-              "MEDIA_PRESENT_RETURN: fd=%d bytes=%zu elapsed_ms=%.2f result=%d",
-              output_fd, total_size, (double)present_elapsed_ns / NS_PER_MS_INT,
-              presented);
+          log_debug("MEDIA_PRESENT_RETURN: fd=%d bytes=%zu elapsed_ms=%.2f result=%d", output_fd, total_size, (double)present_elapsed_ns / NS_PER_MS_INT, presented);
       }
       if (was_first_frame && presented == ASCIICHAT_OK)
         ui_controller_remove(UI_SCREEN_SPLASH);
       ssize_t written = presented == ASCIICHAT_OK ? (ssize_t)total_size : -1;
-      log_debug_every(US_PER_SEC_INT,
-                      "FRAME_WRITE_TTY: Wrote %zd bytes (requested %zu)",
-                      written, total_size);
+      log_debug_every(US_PER_SEC_INT, "FRAME_WRITE_TTY: Wrote %zd bytes (requested %zu)", written, total_size);
 
       // Start snapshot timer on first ASCII frame rendered
       if (GET_OPTION(snapshot_mode) && !g_snapshot_first_frame_rendered) {
@@ -1448,8 +1284,7 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
     if (write_buf) {
       memcpy(write_buf, display_frame, frame_len);
       write_buf[frame_len] = '\n';
-      if (ui_controller_write(STDOUT_FILENO, write_buf, frame_len + 1) !=
-          ASCIICHAT_OK) {
+      if (ui_controller_write(STDOUT_FILENO, write_buf, frame_len + 1) != ASCIICHAT_OK) {
         atomic_store_bool(&ctx->output_failed, true);
         APP_CALLBACK_VOID(signal_exit);
         SAFE_FREE(write_buf);
@@ -1469,8 +1304,7 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
     if (write_buf) {
       memcpy(write_buf, display_frame, frame_len);
       write_buf[frame_len] = '\n';
-      if (ui_controller_write(STDOUT_FILENO, write_buf, frame_len + 1) !=
-          ASCIICHAT_OK) {
+      if (ui_controller_write(STDOUT_FILENO, write_buf, frame_len + 1) != ASCIICHAT_OK) {
         atomic_store_bool(&ctx->output_failed, true);
         APP_CALLBACK_VOID(signal_exit);
         SAFE_FREE(write_buf);
@@ -1498,9 +1332,7 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
   }
 
 cleanup_frame:
-  log_dev_every(3 * US_PER_SEC_INT, "FRAME_WRITE: Published in %.2f ms",
-                (double)(time_get_ns() - frame_write_started_ns) /
-                    NS_PER_MS_INT);
+  log_dev_every(3 * US_PER_SEC_INT, "FRAME_WRITE: Published in %.2f ms", (double)(time_get_ns() - frame_write_started_ns) / NS_PER_MS_INT);
 
   // Clean up digital rain result if allocated
   SAFE_FREE(plain_frame);
@@ -1516,20 +1348,15 @@ void session_display_set_render_live_timing(session_display_ctx_t *ctx) {
     render_file_set_live_timing(ctx->render_file);
 }
 
-asciichat_error_t session_display_encode_frame(session_display_ctx_t *ctx,
-                                               const image_t *image,
-                                               uint64_t captured_ns) {
+asciichat_error_t session_display_encode_frame(session_display_ctx_t *ctx, const image_t *image, uint64_t captured_ns) {
   ASCII_OTEL_SCOPE(SESSION_DISPLAY_ENCODE_FRAME);
   static int call_count = 0;
   if (call_count++ < 5) {
-    log_debug("ctx=%p, image=%p, captured_ns=%llu, ctx->render_file=%p",
-              (void *)ctx, (void *)image, (unsigned long long)captured_ns,
-              ctx ? (void *)ctx->render_file : NULL);
+    log_debug("ctx=%p, image=%p, captured_ns=%llu, ctx->render_file=%p", (void *)ctx, (void *)image, (unsigned long long)captured_ns, ctx ? (void *)ctx->render_file : NULL);
   }
 
   if (!ctx || !ctx->initialized) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Display context is NULL or uninitialized");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Display context is NULL or uninitialized");
   }
 
   if (!image) {
@@ -1548,8 +1375,7 @@ asciichat_error_t session_display_encode_frame(session_display_ctx_t *ctx,
   uint64_t converted_ns = time_get_ns();
   if (!ascii) {
     log_warn("Failed to convert image to ASCII");
-    return SET_ERRNO(ERROR_MEDIA_INIT,
-                     "Cannot convert recording frame to ASCII");
+    return SET_ERRNO(ERROR_MEDIA_INIT, "Cannot convert recording frame to ASCII");
   }
 
   // Write the same selected visualization used by the terminal to the
@@ -1563,35 +1389,26 @@ asciichat_error_t session_display_encode_frame(session_display_ctx_t *ctx,
   }
 
   uint64_t stats_record_start = time_get_ns();
-  asciichat_error_t fe =
-      render_file_write_frame(ctx->render_file, render_frame, captured_ns);
+  asciichat_error_t fe = render_file_write_frame(ctx->render_file, render_frame, captured_ns);
   uint64_t recorded_ns = time_get_ns();
-  log_debug_every(
-      US_PER_SEC_INT,
-      "RECORD_FRAME: convert_ms=%.2f output_ms=%.2f total_ms=%.2f",
-      (double)(converted_ns - conversion_started_ns) / NS_PER_MS_INT,
-      (double)(recorded_ns - converted_ns) / NS_PER_MS_INT,
-      (double)(recorded_ns - conversion_started_ns) / NS_PER_MS_INT);
-  stats_duration_record(stats_runtime_scope(), STATS_DURATION_RECORDING,
-                        time_get_ns() - stats_record_start);
+  log_debug_every(US_PER_SEC_INT, "RECORD_FRAME: convert_ms=%.2f output_ms=%.2f total_ms=%.2f", (double)(converted_ns - conversion_started_ns) / NS_PER_MS_INT,
+                  (double)(recorded_ns - converted_ns) / NS_PER_MS_INT, (double)(recorded_ns - conversion_started_ns) / NS_PER_MS_INT);
+  stats_duration_record(stats_runtime_scope(), STATS_DURATION_RECORDING, time_get_ns() - stats_record_start);
   if (fe == ASCIICHAT_OK)
     stats_counter_add(stats_runtime_scope(), STATS_COUNTER_RECORDING_FRAMES, 1);
   SAFE_FREE(visualization_frame);
   if (fe != ASCIICHAT_OK) {
-    log_warn_every(5 * US_PER_SEC_INT, "render-file: encode failed (%s)",
-                   asciichat_error_format(NULL, fe));
+    log_warn_every(5 * US_PER_SEC_INT, "render-file: encode failed (%s)", asciichat_error_format(NULL, fe));
   }
 
   SAFE_FREE(ascii);
   return fe;
 }
 
-void session_display_write_raw(session_display_ctx_t *ctx, const char *data,
-                               size_t len) {
+void session_display_write_raw(session_display_ctx_t *ctx, const char *data, size_t len) {
   ASCII_OTEL_SCOPE(SESSION_DISPLAY_WRITE_RAW);
   if (!ctx || !ctx->initialized || !data || len == 0) {
-    SET_ERRNO(ERROR_INVALID_PARAM,
-              "Invalid parameters: ctx=%p, data=%p, len=%zu", ctx, data, len);
+    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: ctx=%p, data=%p, len=%zu", ctx, data, len);
     return;
   }
 
@@ -1626,21 +1443,16 @@ void session_display_cursor_home(session_display_ctx_t *ctx) {
 
 bool session_display_has_audio_playback(session_display_ctx_t *ctx) {
   if (!ctx || !ctx->initialized) {
-    SET_ERRNO(ERROR_INVALID_PARAM,
-              "Session display context is NULL or uninitialized");
+    SET_ERRNO(ERROR_INVALID_PARAM, "Session display context is NULL or uninitialized");
     return false;
   }
   return ctx->audio_playback_enabled;
 }
 
-asciichat_error_t session_display_write_audio(session_display_ctx_t *ctx,
-                                              const float *buffer,
-                                              size_t num_samples) {
+asciichat_error_t session_display_write_audio(session_display_ctx_t *ctx, const float *buffer, size_t num_samples) {
   ASCII_OTEL_SCOPE(SESSION_DISPLAY_WRITE_AUDIO);
   if (!ctx || !ctx->initialized || !buffer || num_samples == 0) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid parameters: ctx=%p, buffer=%p, num_samples=%zu",
-                     ctx, buffer, num_samples);
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: ctx=%p, buffer=%p, num_samples=%zu", ctx, buffer, num_samples);
   }
 
   if (!ctx->audio_playback_enabled || !ctx->audio_ctx) {
@@ -1662,8 +1474,7 @@ asciichat_error_t session_display_write_audio(session_display_ctx_t *ctx,
     uint32_t read_idx = (uint32_t)atomic_load_u64(&rb->read_index);
 
     // Calculate available space in ring buffer
-    uint32_t available =
-        (read_idx - write_idx - 1) & (AUDIO_RING_BUFFER_SIZE - 1);
+    uint32_t available = (read_idx - write_idx - 1) & (AUDIO_RING_BUFFER_SIZE - 1);
 
     if ((uint32_t)num_samples > available) {
       // Buffer full - just skip this write to avoid distortion from overwriting
@@ -1685,8 +1496,7 @@ asciichat_error_t session_display_write_audio(session_display_ctx_t *ctx,
     }
 
     // Update write index atomically
-    atomic_store_u64(&rb->write_index,
-                     (write_idx + num_samples) % AUDIO_RING_BUFFER_SIZE);
+    atomic_store_u64(&rb->write_index, (write_idx + num_samples) % AUDIO_RING_BUFFER_SIZE);
 
     return ASCIICHAT_OK;
   }
@@ -1762,16 +1572,15 @@ bool keyboard_help_is_active(session_display_ctx_t *ctx) {
 // know if help is active even in snapshot mode)
 bool keyboard_help_is_active_global(void) {
   session_display_ctx_t *ctx = get_current_display_ctx();
-  return ctx && !ui_controller_is_blocked() &&
-         (ui_controller_interactive_screen() == UI_SCREEN_HELP);
+  return ctx && !ui_controller_is_blocked() && (ui_controller_interactive_screen() == UI_SCREEN_HELP);
 }
 
-void keyboard_help_toggle_global(void) { keyboard_help_signal_cancel(); }
+void keyboard_help_toggle_global(void) {
+  keyboard_help_signal_cancel();
+}
 
-void session_display_set_snapshot_actual_duration(session_display_ctx_t *ctx,
-                                                  double actual_duration_sec) {
-  log_debug("duration=%.3f, ctx=%p, render_file=%p", actual_duration_sec,
-            (void *)ctx, ctx ? (void *)ctx->render_file : NULL);
+void session_display_set_snapshot_actual_duration(session_display_ctx_t *ctx, double actual_duration_sec) {
+  log_debug("duration=%.3f, ctx=%p, render_file=%p", actual_duration_sec, (void *)ctx, ctx ? (void *)ctx->render_file : NULL);
 
   if (!ctx) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Session display context is NULL");
@@ -1784,13 +1593,10 @@ void session_display_set_snapshot_actual_duration(session_display_ctx_t *ctx,
     return;
   }
 
-  log_debug("  -> Passing duration %.3f to render_file encoder",
-            actual_duration_sec);
-  render_file_set_snapshot_actual_duration(ctx->render_file,
-                                           actual_duration_sec);
+  log_debug("  -> Passing duration %.3f to render_file encoder", actual_duration_sec);
+  render_file_set_snapshot_actual_duration(ctx->render_file, actual_duration_sec);
 }
 
-void session_display_write_ascii(session_display_ctx_t *ctx,
-                                 const char *ascii) {
+void session_display_write_ascii(session_display_ctx_t *ctx, const char *ascii) {
   session_display_write_ascii_frame(ctx, ascii, true);
 }

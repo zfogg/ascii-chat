@@ -10,9 +10,7 @@
 
 #include "luminance.h"
 
-char *ascii_luminance_render(const image_t *image, const char *palette,
-                             ascii_color_t mode, bool background, bool dither,
-                             const simd_cells_t *ops) {
+char *ascii_luminance_render(const image_t *image, const char *palette, ascii_color_t mode, bool background, bool dither, const simd_cells_t *ops) {
   if (!ops || mode < ASCII_COLOR_NONE || mode > ASCII_COLOR_TRUE) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid rendering backend or color mode");
     return NULL;
@@ -44,12 +42,10 @@ char *ascii_luminance_render(const image_t *image, const char *palette,
     return NULL;
   rgb_error_t *errors = NULL;
   if (mode == ASCII_COLOR_16 && dither)
-    errors = SAFE_CALLOC((size_t)image->w * (size_t)image->h,
-                         sizeof(rgb_error_t), rgb_error_t *);
+    errors = SAFE_CALLOC((size_t)image->w * (size_t)image->h, sizeof(rgb_error_t), rgb_error_t *);
   frame.dithered = errors != NULL;
   for (int y = 0; y < image->h; ++y) {
-    const uint8_t *source =
-        (const uint8_t *)(image->pixels + (size_t)y * frame.width);
+    const uint8_t *source = (const uint8_t *)(image->pixels + (size_t)y * frame.width);
     ops->luminance(source, frame.luma, frame.width);
     ops->pack(source, frame.packed, frame.width);
     ops->lookup(frame.luma, frame.table, frame.glyph, frame.width);
@@ -59,13 +55,10 @@ char *ascii_luminance_render(const image_t *image, const char *palette,
         // SIMD.
         for (int x = 0; x < image->w; ++x) {
           uint32_t pixel = frame.packed[x];
-          frame.index[x] = rgb_to_16color_dithered(
-              (int)(pixel >> 16), (int)((pixel >> 8) & 255), (int)(pixel & 255),
-              x, y, image->w, image->h, errors);
+          frame.index[x] = rgb_to_16color_dithered((int)(pixel >> 16), (int)((pixel >> 8) & 255), (int)(pixel & 255), x, y, image->w, image->h, errors);
         }
       } else
-        ops->quantize(frame.packed, frame.index, frame.width,
-                      mode == ASCII_COLOR_16 ? 16 : 256);
+        ops->quantize(frame.packed, frame.index, frame.width, mode == ASCII_COLOR_16 ? 16 : 256);
     }
     ascii_frame_emit_row(&frame, mode, background, y + 1 < image->h, ops);
   }
@@ -73,9 +66,7 @@ char *ascii_luminance_render(const image_t *image, const char *palette,
   return ascii_frame_finish(&frame);
 }
 
-char *ascii_luminance_halfblocks(const uint8_t *rgb, int width, int height,
-                                 int stride, ascii_color_t mode,
-                                 const simd_cells_t *ops) {
+char *ascii_luminance_halfblocks(const uint8_t *rgb, int width, int height, int stride, ascii_color_t mode, const simd_cells_t *ops) {
 #if SIMD_SUPPORT_SSE2
   if (ops == &simd_cells_sse2)
     return render_halfblocks_sse2(rgb, width, height, stride, mode);
@@ -104,8 +95,7 @@ char *ascii_luminance_halfblocks(const uint8_t *rgb, int width, int height,
     return NULL;
   }
   ascii_frame_t frame;
-  if (ascii_half_frame_init(&frame, rgb, width, height, &stride, mode) !=
-      ASCIICHAT_OK)
+  if (ascii_half_frame_init(&frame, rgb, width, height, &stride, mode) != ASCIICHAT_OK)
     return NULL;
   for (size_t y = 0; y < (size_t)height; y += 2) {
     const uint8_t *top = rgb + y * (size_t)stride;
@@ -116,13 +106,10 @@ char *ascii_luminance_halfblocks(const uint8_t *rgb, int width, int height,
       memcpy(frame.fg, frame.packed, frame.width * sizeof(uint32_t));
       memcpy(frame.bg, frame.index, frame.width * sizeof(uint32_t));
     } else if (mode != ASCII_COLOR_NONE) {
-      ops->quantize(frame.packed, frame.fg, frame.width,
-                    mode == ASCII_COLOR_16 ? 16 : 256);
-      ops->quantize(frame.index, frame.bg, frame.width,
-                    mode == ASCII_COLOR_16 ? 16 : 256);
+      ops->quantize(frame.packed, frame.fg, frame.width, mode == ASCII_COLOR_16 ? 16 : 256);
+      ops->quantize(frame.index, frame.bg, frame.width, mode == ASCII_COLOR_16 ? 16 : 256);
     }
-    ops->halfblock(frame.packed, frame.index, frame.glyph, frame.fg, frame.bg,
-                   frame.width, (unsigned)mode, frame.table);
+    ops->halfblock(frame.packed, frame.index, frame.glyph, frame.fg, frame.bg, frame.width, (unsigned)mode, frame.table);
     ascii_frame_emit_halfrow(&frame, mode, y + 2 < (size_t)height, ops);
   }
   return ascii_frame_finish(&frame);

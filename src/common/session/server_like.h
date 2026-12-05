@@ -26,8 +26,7 @@ typedef void (*session_server_like_interrupt_fn)(int sig);
 
 typedef void (*session_server_like_cleanup_fn)(void *user_data);
 
-typedef void (*session_server_like_status_fn)(void *user_data,
-                                              ui_status_t *out_status);
+typedef void (*session_server_like_status_fn)(void *user_data, ui_status_t *out_status);
 
 /**
  * @brief The useful part of session server like config is in `[struct].mdns`,
@@ -80,8 +79,7 @@ typedef struct session_server_like_config {
 
 } session_server_like_config_t;
 
-ASCIICHAT_API asciichat_error_t
-session_server_like_run(const session_server_like_config_t *config);
+ASCIICHAT_API asciichat_error_t session_server_like_run(const session_server_like_config_t *config);
 
 ASCIICHAT_API network_server_t *session_server_like_get_network_server(void);
 
@@ -89,9 +87,7 @@ ASCIICHAT_API asciichat_mdns_t *session_server_like_get_mdns_ctx(void);
 
 ASCIICHAT_API nat_upnp_context_t *session_server_like_get_upnp_ctx(void);
 
-ASCIICHAT_API asciichat_error_t session_server_like_mdns_advertise(
-    const char *name, const char *type, uint16_t port, const char **txt,
-    size_t txt_count);
+ASCIICHAT_API asciichat_error_t session_server_like_mdns_advertise(const char *name, const char *type, uint16_t port, const char **txt, size_t txt_count);
 
 ASCIICHAT_API bool session_server_like_shutdown_requested(void);
 

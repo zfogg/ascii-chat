@@ -33,8 +33,12 @@ void audio_flush_playback_buffers(audio_context_t *) {
   // No-op - no audio to flush
 }
 
-int audio_analysis_init(void) { return ASCIICHAT_OK; }
+int audio_analysis_init(void) {
+  return ASCIICHAT_OK;
+}
 
-asciichat_error_t audio_stop_duplex(audio_context_t *) { return ASCIICHAT_OK; }
+asciichat_error_t audio_stop_duplex(audio_context_t *) {
+  return ASCIICHAT_OK;
+}
 
 void audio_terminate_portaudio_final(void) {}

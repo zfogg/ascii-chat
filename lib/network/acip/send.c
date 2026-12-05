@@ -50,16 +50,12 @@
  * @param client_id Client ID to include in packet header
  * @return ASCIICHAT_OK on success, error code on failure
  */
-static asciichat_error_t
-backend_sendv_impl(acip_transport_t *transport, const socket_buffer_t *buffers,
-                   size_t count, const acip_send_options_t *options) {
-  if (!transport || !transport->methods || !buffers || !count ||
-      count > SOCKET_IOV_MAX)
+static asciichat_error_t backend_sendv_impl(acip_transport_t *transport, const socket_buffer_t *buffers, size_t count, const acip_send_options_t *options) {
+  if (!transport || !transport->methods || !buffers || !count || count > SOCKET_IOV_MAX)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport vectors");
   size_t total = 0;
   for (size_t i = 0; i < count; ++i) {
-    if ((buffers[i].len && !buffers[i].data) ||
-        buffers[i].len > SOCKET_SEND_BUFFER_MAX - total)
+    if ((buffers[i].len && !buffers[i].data) || buffers[i].len > SOCKET_SEND_BUFFER_MAX - total)
       return SET_ERRNO(ERROR_NETWORK_SIZE, "Invalid transport vector size");
     total += buffers[i].len;
   }
@@ -93,126 +89,83 @@ backend_sendv_impl(acip_transport_t *transport, const socket_buffer_t *buffers,
   return result;
 }
 
-static asciichat_error_t
-transport_sendv_impl(acip_transport_t *transport,
-                     const socket_buffer_t *buffers, size_t count,
-                     const acip_send_options_t *options) {
-  if (transport && transport->crypto_ctx &&
-      transport->crypto_ctx->handshake_complete &&
-      transport->crypto_ctx->encrypt_data &&
-      !atomic_load_bool(&transport->packet_security_active)) {
+static asciichat_error_t transport_sendv_impl(acip_transport_t *transport, const socket_buffer_t *buffers, size_t count, const acip_send_options_t *options) {
+  if (transport && transport->crypto_ctx && transport->crypto_ctx->handshake_complete && transport->crypto_ctx->encrypt_data && !atomic_load_bool(&transport->packet_security_active)) {
     asciichat_error_t result = acip_security_activate(transport);
     if (result != ASCIICHAT_OK)
       return result;
   }
   asciichat_error_t result = acip_security_flush(transport);
-  return result == ASCIICHAT_OK
-             ? backend_sendv_impl(transport, buffers, count, options)
-             : result;
+  return result == ASCIICHAT_OK ? backend_sendv_impl(transport, buffers, count, options) : result;
 }
 
-asciichat_error_t
-acip_transport_get_capabilities(acip_transport_t *transport,
-                                acip_transport_capabilities_t *out) {
+asciichat_error_t acip_transport_get_capabilities(acip_transport_t *transport, acip_transport_capabilities_t *out) {
   if (!out)
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Missing transport capabilities output");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Missing transport capabilities output");
   *out = (acip_transport_capabilities_t){0};
   if (!transport || !transport->methods)
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid transport capabilities query");
-  return transport->methods->get_capabilities
-             ? transport->methods->get_capabilities(transport, out)
-             : ASCIICHAT_OK;
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport capabilities query");
+  return transport->methods->get_capabilities ? transport->methods->get_capabilities(transport, out) : ASCIICHAT_OK;
 }
 
-asciichat_error_t acip_transport_sendv_ex(acip_transport_t *transport,
-                                          const socket_buffer_t *buffers,
-                                          size_t count,
-                                          const acip_send_options_t *options) {
-  if (!transport || !transport->methods || !buffers || !count ||
-      count > SOCKET_IOV_MAX || !options ||
-      (unsigned)options->traffic_class > ACIP_TRAFFIC_VISUAL ||
-      (options->delivery != ACIP_DELIVERY_RELIABLE &&
-       options->delivery != ACIP_DELIVERY_DATAGRAM))
+asciichat_error_t acip_transport_sendv_ex(acip_transport_t *transport, const socket_buffer_t *buffers, size_t count, const acip_send_options_t *options) {
+  if (!transport || !transport->methods || !buffers || !count || count > SOCKET_IOV_MAX || !options || (unsigned)options->traffic_class > ACIP_TRAFFIC_VISUAL ||
+      (options->delivery != ACIP_DELIVERY_RELIABLE && options->delivery != ACIP_DELIVERY_DATAGRAM))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport send options");
   if (options->delivery != ACIP_DELIVERY_RELIABLE || options->deadline_ns) {
-    if (!transport->methods->sendv_ex ||
-        !transport->methods->validate_send_options)
-      return SET_ERRNO(
-          ERROR_NOT_SUPPORTED,
-          "Datagrams and deadlines are not supported by this transport");
-    asciichat_error_t result =
-        transport->methods->validate_send_options(transport, options);
+    if (!transport->methods->sendv_ex || !transport->methods->validate_send_options)
+      return SET_ERRNO(ERROR_NOT_SUPPORTED, "Datagrams and deadlines are not supported by this transport");
+    asciichat_error_t result = transport->methods->validate_send_options(transport, options);
     if (result != ASCIICHAT_OK)
       return result;
   }
 #ifndef __EMSCRIPTEN__
   if (transport && transport->outbound) {
     acip_admission_t admission;
-    asciichat_error_t result = acip_outbound_submitv_ex(
-        transport, buffers, count, options, &admission);
+    asciichat_error_t result = acip_outbound_submitv_ex(transport, buffers, count, options, &admission);
     if (result != ASCIICHAT_OK)
       return result;
     if (admission != ACIP_ADMISSION_ACCEPTED)
-      return SET_ERRNO(ERROR_BUFFER_FULL, "Outbound media not admitted (%d)",
-                       admission);
+      return SET_ERRNO(ERROR_BUFFER_FULL, "Outbound media not admitted (%d)", admission);
     return ASCIICHAT_OK;
   }
 #endif
   return transport_sendv_impl(transport, buffers, count, options);
 }
 
-asciichat_error_t acip_transport_sendv(acip_transport_t *transport,
-                                       const socket_buffer_t *buffers,
-                                       size_t count) {
-  acip_send_options_t options = {.traffic_class = ACIP_TRAFFIC_CONTROL,
-                                 .delivery = ACIP_DELIVERY_RELIABLE};
-  if (buffers && count && buffers[0].data &&
-      buffers[0].len >= sizeof(packet_header_t)) {
+asciichat_error_t acip_transport_sendv(acip_transport_t *transport, const socket_buffer_t *buffers, size_t count) {
+  acip_send_options_t options = {.traffic_class = ACIP_TRAFFIC_CONTROL, .delivery = ACIP_DELIVERY_RELIABLE};
+  if (buffers && count && buffers[0].data && buffers[0].len >= sizeof(packet_header_t)) {
     packet_header_t header;
     memcpy(&header, buffers[0].data, sizeof(header));
-    options.traffic_class =
-        acip_packet_traffic_class(NET_TO_HOST_U16(header.type));
+    options.traffic_class = acip_packet_traffic_class(NET_TO_HOST_U16(header.type));
   }
   return acip_transport_sendv_ex(transport, buffers, count, &options);
 }
 
-asciichat_error_t acip_transport_send(acip_transport_t *transport,
-                                      const void *data, size_t len) {
+asciichat_error_t acip_transport_send(acip_transport_t *transport, const void *data, size_t len) {
   socket_buffer_t buffer = {data, len};
   return acip_transport_sendv(transport, &buffer, 1);
 }
 
-asciichat_error_t packet_send_via_transportv(acip_transport_t *transport,
-                                             packet_type_t type,
-                                             const socket_buffer_t *payload,
-                                             size_t count, uint32_t client_id) {
+asciichat_error_t packet_send_via_transportv(acip_transport_t *transport, packet_type_t type, const socket_buffer_t *payload, size_t count, uint32_t client_id) {
   ASCII_OTEL_SCOPE(PACKET_SEND_VIA_TRANSPORTV);
   if (!transport || !payload || !count || count >= SOCKET_IOV_MAX)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid packet vectors");
   packet_header_t header;
-  asciichat_error_t result =
-      packet_header_build(&header, type, payload, count, client_id);
+  asciichat_error_t result = packet_header_build(&header, type, payload, count, client_id);
   if (result != ASCIICHAT_OK)
     return result;
   size_t len = NET_TO_HOST_U32(header.length);
   socket_buffer_t slices[SOCKET_IOV_MAX] = {{&header, sizeof(header)}};
   memcpy(slices + 1, payload, count * sizeof(*payload));
-  acip_send_options_t options = {.traffic_class =
-                                     acip_packet_traffic_class(type),
-                                 .delivery = ACIP_DELIVERY_RELIABLE};
-  bool encoded = type == PACKET_TYPE_IMAGE_FRAME_H264 ||
-                 type == PACKET_TYPE_IMAGE_FRAME_H265;
-  bool prefer_datagram = (transport->prefer_audio_datagrams &&
-                          options.traffic_class == ACIP_TRAFFIC_AUDIO) ||
-                         (transport->prefer_visual_datagrams &&
-                          options.traffic_class == ACIP_TRAFFIC_VISUAL &&
-                          (!encoded || client_id == 0));
+  acip_send_options_t options = {.traffic_class = acip_packet_traffic_class(type), .delivery = ACIP_DELIVERY_RELIABLE};
+  bool encoded = type == PACKET_TYPE_IMAGE_FRAME_H264 || type == PACKET_TYPE_IMAGE_FRAME_H265;
+  bool prefer_datagram = (transport->prefer_audio_datagrams && options.traffic_class == ACIP_TRAFFIC_AUDIO) ||
+                         (transport->prefer_visual_datagrams && options.traffic_class == ACIP_TRAFFIC_VISUAL && (!encoded || client_id == 0));
   if (prefer_datagram) {
     acip_transport_capabilities_t caps;
-    asciichat_error_t result =
-        acip_transport_get_capabilities(transport, &caps);
+    asciichat_error_t result = acip_transport_get_capabilities(transport, &caps);
     if (result != ASCIICHAT_OK)
       return result;
     if (caps.datagrams) {
@@ -221,19 +174,14 @@ asciichat_error_t packet_send_via_transportv(acip_transport_t *transport,
     }
   }
   result = acip_transport_sendv_ex(transport, slices, count + 1, &options);
-  stats_runtime_packet(transport->stats_peer, type, len, true,
-                       result == ASCIICHAT_OK);
+  stats_runtime_packet(transport->stats_peer, type, len, true, result == ASCIICHAT_OK);
 #ifndef __EMSCRIPTEN__
   ASCII_OTEL_PACKET(type, len, "send", acip_transport_get_type(transport));
 #endif
   return result;
 }
 
-asciichat_error_t packet_send_via_transport(acip_transport_t *transport,
-                                            packet_type_t type,
-                                            const void *payload,
-                                            size_t payload_len,
-                                            uint32_t client_id) {
+asciichat_error_t packet_send_via_transport(acip_transport_t *transport, packet_type_t type, const void *payload, size_t payload_len, uint32_t client_id) {
   socket_buffer_t slice = {payload, payload_len};
   return packet_send_via_transportv(transport, type, &slice, 1, client_id);
 }
@@ -242,11 +190,7 @@ asciichat_error_t packet_send_via_transport(acip_transport_t *transport,
 // Packet Receive Helper (receives via transport, parses header)
 // =============================================================================
 
-asciichat_error_t packet_receive_via_transport(acip_transport_t *transport,
-                                               packet_type_t *type,
-                                               void **payload,
-                                               size_t *payload_len,
-                                               void **alloc_buffer) {
+asciichat_error_t packet_receive_via_transport(acip_transport_t *transport, packet_type_t *type, void **payload, size_t *payload_len, void **alloc_buffer) {
   ASCII_OTEL_SCOPE(PACKET_RECEIVE_VIA_TRANSPORT);
   if (!transport || !type || !payload || !payload_len || !alloc_buffer) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
@@ -261,8 +205,7 @@ receive_again:;
   // Receive raw bytes via transport
   void *recv_buffer = NULL;
   size_t recv_len = 0;
-  asciichat_error_t result =
-      acip_transport_recv(transport, &recv_buffer, &recv_len, alloc_buffer);
+  asciichat_error_t result = acip_transport_recv(transport, &recv_buffer, &recv_len, alloc_buffer);
   if (result == ERROR_NETWORK_INCOMPLETE)
     goto receive_again;
   if (result != ASCIICHAT_OK) {
@@ -273,15 +216,13 @@ receive_again:;
 
   // Parse packet header
   if (recv_len < sizeof(packet_header_t)) {
-    log_warn("packet too small (%zu bytes, need %zu)", recv_len,
-             sizeof(packet_header_t));
+    log_warn("packet too small (%zu bytes, need %zu)", recv_len, sizeof(packet_header_t));
     if (*alloc_buffer) {
       buffer_release(*alloc_buffer);
       *alloc_buffer = NULL;
     }
     stats_runtime_packet(transport->stats_peer, 0, 0, false, false);
-    return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                     "Received packet smaller than header");
+    return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Received packet smaller than header");
   }
 
   packet_header_t wire_header;
@@ -292,12 +233,11 @@ receive_again:;
     return result;
   }
   if (NET_TO_HOST_U16(wire_header.type) == PACKET_TYPE_ENCRYPTED) {
-    packet_envelope_t envelope = {
-        .type = PACKET_TYPE_ENCRYPTED,
-        .data = (uint8_t *)recv_buffer + sizeof(wire_header),
-        .len = recv_len - sizeof(wire_header),
-        .allocated_buffer = *alloc_buffer,
-        .allocated_size = *alloc_buffer ? buffer_capacity(*alloc_buffer) : 0};
+    packet_envelope_t envelope = {.type = PACKET_TYPE_ENCRYPTED,
+                                  .data = (uint8_t *)recv_buffer + sizeof(wire_header),
+                                  .len = recv_len - sizeof(wire_header),
+                                  .allocated_buffer = *alloc_buffer,
+                                  .allocated_size = *alloc_buffer ? buffer_capacity(*alloc_buffer) : 0};
     result = packet_decrypt_envelope(&envelope, transport->crypto_ctx);
     *alloc_buffer = envelope.allocated_buffer;
     if (result != ASCIICHAT_OK || envelope.consumed) {
@@ -315,8 +255,7 @@ receive_again:;
   size_t plen = NET_TO_HOST_U32(header->length);
 
   if (recv_len < sizeof(packet_header_t) + plen) {
-    log_warn("truncated packet (header says %zu payload, got %zu total)", plen,
-             recv_len);
+    log_warn("truncated packet (header says %zu payload, got %zu total)", plen, recv_len);
     if (*alloc_buffer) {
       buffer_release(*alloc_buffer);
       *alloc_buffer = NULL;
@@ -345,19 +284,14 @@ receive_again:;
 // Audio Sending
 // =============================================================================
 
-asciichat_error_t acip_send_audio_batch(acip_transport_t *transport,
-                                        const float *samples,
-                                        uint32_t num_samples,
-                                        uint32_t batch_count) {
+asciichat_error_t acip_send_audio_batch(acip_transport_t *transport, const float *samples, uint32_t num_samples, uint32_t batch_count) {
   ASCII_OTEL_SCOPE(ACIP_SEND_AUDIO_BATCH);
   if (!transport || !samples || num_samples == 0) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
   }
 
-  if (num_samples >
-      (MAX_PACKET_SIZE - sizeof(audio_batch_packet_t)) / sizeof(uint32_t))
-    return SET_ERRNO(ERROR_NETWORK_SIZE,
-                     "PCM batch exceeds the packet size limit");
+  if (num_samples > (MAX_PACKET_SIZE - sizeof(audio_batch_packet_t)) / sizeof(uint32_t))
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "PCM batch exceeds the packet size limit");
 
   // The receiver consumes network-order signed PCM32, rather than host floats.
   audio_batch_packet_t header;
@@ -366,18 +300,14 @@ asciichat_error_t acip_send_audio_batch(acip_transport_t *transport,
   header.sample_rate = HOST_TO_NET_U32(AUDIO_SAMPLE_RATE);
   header.channels = HOST_TO_NET_U32(1);
   uint32_t inline_samples[OPUS_FRAME_SAMPLES];
-  uint32_t *wire =
-      num_samples <= OPUS_FRAME_SAMPLES
-          ? inline_samples
-          : buffer_alloc(NULL, (size_t)num_samples * sizeof(uint32_t));
+  uint32_t *wire = num_samples <= OPUS_FRAME_SAMPLES ? inline_samples : buffer_alloc(NULL, (size_t)num_samples * sizeof(uint32_t));
   if (!wire)
     return SET_ERRNO(ERROR_MEMORY, "Cannot allocate PCM batch samples");
   defer({
     if (wire != inline_samples)
       buffer_release(wire);
   });
-  _Static_assert(sizeof(float) == sizeof(uint32_t),
-                 "ACIP audio requires 32-bit floats");
+  _Static_assert(sizeof(float) == sizeof(uint32_t), "ACIP audio requires 32-bit floats");
   for (uint32_t i = 0; i < num_samples; ++i) {
     // Inspect the exponent before arithmetic, including builds that assume
     // finite floats.
@@ -390,15 +320,12 @@ asciichat_error_t acip_send_audio_batch(acip_transport_t *transport,
     int32_t scaled = (int32_t)(sample * INT32_MAX);
     wire[i] = HOST_TO_NET_U32((uint32_t)scaled);
   }
-  socket_buffer_t slices[] = {{&header, sizeof(header)},
-                              {wire, (size_t)num_samples * sizeof(uint32_t)}};
-  asciichat_error_t result = packet_send_via_transportv(
-      transport, PACKET_TYPE_AUDIO_BATCH, slices, 2, 0);
+  socket_buffer_t slices[] = {{&header, sizeof(header)}, {wire, (size_t)num_samples * sizeof(uint32_t)}};
+  asciichat_error_t result = packet_send_via_transportv(transport, PACKET_TYPE_AUDIO_BATCH, slices, 2, 0);
   return result;
 }
 
-asciichat_error_t acip_send_audio_opus(acip_transport_t *transport,
-                                       const void *opus_data, size_t opus_len) {
+asciichat_error_t acip_send_audio_opus(acip_transport_t *transport, const void *opus_data, size_t opus_len) {
   ASCII_OTEL_SCOPE(ACIP_SEND_AUDIO_OPUS);
   if (!transport || !opus_data || opus_len == 0) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
@@ -407,16 +334,11 @@ asciichat_error_t acip_send_audio_opus(acip_transport_t *transport,
   // Convert single opus frame to batch format (frame_count=1) with standard
   // parameters Standard: 48kHz sample rate, 20ms frame duration
   uint16_t frame_sizes[1] = {(uint16_t)opus_len};
-  return acip_send_audio_opus_batch(transport, opus_data, opus_len, frame_sizes,
-                                    1, AUDIO_SAMPLE_RATE,
-                                    CLIENT_AUDIO_PIPELINE_FRAME_MS);
+  return acip_send_audio_opus_batch(transport, opus_data, opus_len, frame_sizes, 1, AUDIO_SAMPLE_RATE, CLIENT_AUDIO_PIPELINE_FRAME_MS);
 }
 
-asciichat_error_t
-acip_send_audio_opus_batch(acip_transport_t *transport, const void *opus_data,
-                           size_t opus_len, const uint16_t *frame_sizes,
-                           uint32_t frame_count, uint32_t sample_rate,
-                           uint32_t frame_duration) {
+asciichat_error_t acip_send_audio_opus_batch(acip_transport_t *transport, const void *opus_data, size_t opus_len, const uint16_t *frame_sizes, uint32_t frame_count, uint32_t sample_rate,
+                                             uint32_t frame_duration) {
   ASCII_OTEL_SCOPE(ACIP_SEND_AUDIO_OPUS_BATCH);
   if (!transport || !opus_data || !frame_sizes || frame_count == 0) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
@@ -429,22 +351,17 @@ acip_send_audio_opus_batch(acip_transport_t *transport, const void *opus_data,
   *(uint32_t *)(header + 8) = HOST_TO_NET_U32(frame_count);
   *(uint32_t *)(header + 12) = 0; // reserved
 
-  if (frame_count > MAX_PACKET_SIZE / sizeof(uint16_t) ||
-      opus_len > MAX_PACKET_SIZE)
+  if (frame_count > MAX_PACKET_SIZE / sizeof(uint16_t) || opus_len > MAX_PACKET_SIZE)
     return SET_ERRNO(ERROR_NETWORK_SIZE, "Opus batch too large");
   size_t sizes_len = (size_t)frame_count * sizeof(uint16_t);
   uint16_t inline_sizes[ACIP_OPUS_INLINE_FRAME_CAPACITY];
-  uint16_t *sizes = frame_count <= ACIP_OPUS_INLINE_FRAME_CAPACITY
-                        ? inline_sizes
-                        : buffer_alloc(NULL, sizes_len);
+  uint16_t *sizes = frame_count <= ACIP_OPUS_INLINE_FRAME_CAPACITY ? inline_sizes : buffer_alloc(NULL, sizes_len);
   if (!sizes)
     return SET_ERRNO(ERROR_MEMORY, "Cannot allocate Opus lengths");
   for (uint32_t i = 0; i < frame_count; ++i)
     sizes[i] = HOST_TO_NET_U16(frame_sizes[i]);
-  socket_buffer_t slices[] = {
-      {header, sizeof(header)}, {sizes, sizes_len}, {opus_data, opus_len}};
-  asciichat_error_t result = packet_send_via_transportv(
-      transport, PACKET_TYPE_AUDIO_OPUS_BATCH, slices, 3, 0);
+  socket_buffer_t slices[] = {{header, sizeof(header)}, {sizes, sizes_len}, {opus_data, opus_len}};
+  asciichat_error_t result = packet_send_via_transportv(transport, PACKET_TYPE_AUDIO_OPUS_BATCH, slices, 3, 0);
   if (sizes != inline_sizes)
     buffer_release(sizes);
   return result;
@@ -484,8 +401,7 @@ asciichat_error_t acip_send_pong(acip_transport_t *transport) {
 // Messages/Errors
 // =============================================================================
 
-asciichat_error_t acip_send_error(acip_transport_t *transport,
-                                  uint32_t error_code, const char *message) {
+asciichat_error_t acip_send_error(acip_transport_t *transport, uint32_t error_code, const char *message) {
   ASCII_OTEL_SCOPE(ACIP_SEND_ERROR);
   if (!transport) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport");
@@ -523,16 +439,13 @@ asciichat_error_t acip_send_error(acip_transport_t *transport,
     memcpy(buffer + sizeof(header), message, msg_len);
   }
 
-  asciichat_error_t result = packet_send_via_transport(
-      transport, PACKET_TYPE_ERROR_MESSAGE, buffer, total_size, 0);
+  asciichat_error_t result = packet_send_via_transport(transport, PACKET_TYPE_ERROR_MESSAGE, buffer, total_size, 0);
 
   buffer_release(buffer);
   return result;
 }
 
-asciichat_error_t acip_send_remote_log(acip_transport_t *transport,
-                                       uint8_t log_level, uint8_t direction,
-                                       const char *message) {
+asciichat_error_t acip_send_remote_log(acip_transport_t *transport, uint8_t log_level, uint8_t direction, const char *message) {
   if (!transport || !message) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport or message");
   }
@@ -557,8 +470,7 @@ asciichat_error_t acip_send_remote_log(acip_transport_t *transport,
   // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - binary packet data
   memcpy(buffer + sizeof(header), message, msg_len);
 
-  asciichat_error_t result = packet_send_via_transport(
-      transport, PACKET_TYPE_REMOTE_LOG, buffer, total_size, 0);
+  asciichat_error_t result = packet_send_via_transport(transport, PACKET_TYPE_REMOTE_LOG, buffer, total_size, 0);
 
   buffer_release(buffer);
   return result;
@@ -568,36 +480,28 @@ asciichat_error_t acip_send_remote_log(acip_transport_t *transport,
 // ACDS (Discovery Server) Response Sending
 // =============================================================================
 
-asciichat_error_t
-acip_send_session_created(acip_transport_t *transport,
-                          const acip_session_created_t *response) {
+asciichat_error_t acip_send_session_created(acip_transport_t *transport, const acip_session_created_t *response) {
   if (!transport || !response) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport or response");
   }
 
-  return packet_send_via_transport(transport, PACKET_TYPE_ACIP_SESSION_CREATED,
-                                   response, sizeof(*response), 0);
+  return packet_send_via_transport(transport, PACKET_TYPE_ACIP_SESSION_CREATED, response, sizeof(*response), 0);
 }
 
-asciichat_error_t acip_send_session_info(acip_transport_t *transport,
-                                         const acip_session_info_t *info) {
+asciichat_error_t acip_send_session_info(acip_transport_t *transport, const acip_session_info_t *info) {
   if (!transport || !info) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport or info");
   }
 
-  return packet_send_via_transport(transport, PACKET_TYPE_ACIP_SESSION_INFO,
-                                   info, sizeof(*info), 0);
+  return packet_send_via_transport(transport, PACKET_TYPE_ACIP_SESSION_INFO, info, sizeof(*info), 0);
 }
 
-asciichat_error_t
-acip_send_session_joined(acip_transport_t *transport,
-                         const acip_session_joined_t *response) {
+asciichat_error_t acip_send_session_joined(acip_transport_t *transport, const acip_session_joined_t *response) {
   if (!transport || !response) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport or response");
   }
 
   if (!response->success)
     stats_counter_add(stats_runtime_scope(), STATS_COUNTER_REQUEST_FAILURES, 1);
-  return packet_send_via_transport(transport, PACKET_TYPE_ACIP_SESSION_JOINED,
-                                   response, sizeof(*response), 0);
+  return packet_send_via_transport(transport, PACKET_TYPE_ACIP_SESSION_JOINED, response, sizeof(*response), 0);
 }

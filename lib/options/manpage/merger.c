@@ -22,8 +22,7 @@
 // Merger Functions
 // ============================================================================
 
-char *manpage_merger_merge_options(const options_config_t *config,
-                                   const parsed_section_t *existing_section) {
+char *manpage_merger_merge_options(const options_config_t *config, const parsed_section_t *existing_section) {
   (void)existing_section; // Unused for now
 
   if (!config) {
@@ -36,16 +35,13 @@ char *manpage_merger_merge_options(const options_config_t *config,
   // 3. Merge them by option name
   // 4. Return merged content
 
-  log_debug(
-      "Merging options section (currently unimplemented - returns empty)");
+  log_debug("Merging options section (currently unimplemented - returns empty)");
   char *content = SAFE_MALLOC(1, char *);
   content[0] = '\0';
   return content;
 }
 
-char *
-manpage_merger_merge_environment(const options_config_t *config,
-                                 const parsed_section_t *existing_section) {
+char *manpage_merger_merge_environment(const options_config_t *config, const parsed_section_t *existing_section) {
   (void)existing_section; // Unused for now
 
   if (!config) {
@@ -58,16 +54,13 @@ manpage_merger_merge_environment(const options_config_t *config,
   // 3. Merge and deduplicate
   // 4. Return sorted, merged content
 
-  log_debug(
-      "Merging environment section (currently unimplemented - returns empty)");
+  log_debug("Merging environment section (currently unimplemented - returns empty)");
   char *content = SAFE_MALLOC(1, char *);
   content[0] = '\0';
   return content;
 }
 
-char *
-manpage_merger_merge_positional(const options_config_t *config,
-                                const parsed_section_t *existing_section) {
+char *manpage_merger_merge_positional(const options_config_t *config, const parsed_section_t *existing_section) {
   (void)existing_section; // Unused for now
 
   if (!config) {
@@ -80,16 +73,13 @@ manpage_merger_merge_positional(const options_config_t *config,
   // 3. Merge intelligently
   // 4. Return merged content
 
-  log_debug(
-      "Merging positional section (currently unimplemented - returns empty)");
+  log_debug("Merging positional section (currently unimplemented - returns empty)");
   char *content = SAFE_MALLOC(1, char *);
   content[0] = '\0';
   return content;
 }
 
-asciichat_error_t manpage_merger_generate_usage(const options_config_t *config,
-                                                char **out_content,
-                                                size_t *out_len) {
+asciichat_error_t manpage_merger_generate_usage(const options_config_t *config, char **out_content, size_t *out_len) {
   if (!out_content || !out_len) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid output parameters");
   }
@@ -116,32 +106,26 @@ asciichat_error_t manpage_merger_generate_usage(const options_config_t *config,
     }
 
     offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".TP\n");
-    offset += safe_snprintf(buffer + offset, buffer_capacity - offset,
-                            ".B ascii-chat");
+    offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".B ascii-chat");
     if (usage->mode) {
-      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, " %s",
-                              usage->mode);
+      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, " %s", usage->mode);
     }
     if (usage->positional) {
-      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, " %s",
-                              usage->positional);
+      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, " %s", usage->positional);
     }
     if (usage->show_options) {
       // Use mode-specific options suffix for mode commands, regular options for
       // binary-level
       if (usage->mode && strcmp(usage->mode, "<mode>") != 0) {
-        offset += safe_snprintf(buffer + offset, buffer_capacity - offset,
-                                " [mode-options...]");
+        offset += safe_snprintf(buffer + offset, buffer_capacity - offset, " [mode-options...]");
       } else {
-        offset += safe_snprintf(buffer + offset, buffer_capacity - offset,
-                                " [options...]");
+        offset += safe_snprintf(buffer + offset, buffer_capacity - offset, " [options...]");
       }
     }
     offset += safe_snprintf(buffer + offset, buffer_capacity - offset, "\n");
 
     if (usage->description) {
-      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, "%s\n",
-                              usage->description);
+      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, "%s\n", usage->description);
     }
   }
 
@@ -154,9 +138,7 @@ asciichat_error_t manpage_merger_generate_usage(const options_config_t *config,
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t manpage_merger_generate_synopsis(const char *mode_name,
-                                                   char **out_content,
-                                                   size_t *out_len) {
+asciichat_error_t manpage_merger_generate_synopsis(const char *mode_name, char **out_content, size_t *out_len) {
   if (!out_content || !out_len) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid output parameters");
   }
@@ -177,17 +159,16 @@ asciichat_error_t manpage_merger_generate_synopsis(const char *mode_name,
                             mode_name);
   } else {
     // Binary-level synopsis - show main modes
-    offset += safe_snprintf(
-        buffer + offset, buffer_size - offset,
-        ".B ascii-chat\n"
-        "[\\fIoptions\\fR]\n"
-        "\n"
-        ".B ascii-chat\n"
-        "[\\fIoptions\\fR] \\fI<session-string>\\fR\n"
-        "\n"
-        ".B ascii-chat\n"
-        "[\\fIoptions\\fR] [\\fBserver\\fR | \\fBclient\\fR | \\fBmirror\\fR | "
-        "\\fBdiscovery-service\\fR] [\\fImode-options\\fR]\n");
+    offset += safe_snprintf(buffer + offset, buffer_size - offset,
+                            ".B ascii-chat\n"
+                            "[\\fIoptions\\fR]\n"
+                            "\n"
+                            ".B ascii-chat\n"
+                            "[\\fIoptions\\fR] \\fI<session-string>\\fR\n"
+                            "\n"
+                            ".B ascii-chat\n"
+                            "[\\fIoptions\\fR] [\\fBserver\\fR | \\fBclient\\fR | \\fBmirror\\fR | "
+                            "\\fBdiscovery-service\\fR] [\\fImode-options\\fR]\n");
   }
 
   offset += safe_snprintf(buffer + offset, buffer_size - offset, "\n");

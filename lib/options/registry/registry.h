@@ -247,13 +247,10 @@ extern "C" {
  * @param builder Options builder to add options to
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t
-options_registry_add_all_to_builder(options_builder_t *builder);
+asciichat_error_t options_registry_add_all_to_builder(options_builder_t *builder);
 
 /** Populate a libflags schema builder from the application option registry. */
-asciichat_error_t
-registry_add_all_to_flags_builder(flags_schema_builder_t *builder,
-                                  option_mode_bitmask_t mode_mask);
+asciichat_error_t registry_add_all_to_flags_builder(flags_schema_builder_t *builder, option_mode_bitmask_t mode_mask);
 
 /**
  * @brief Get option descriptor by name
@@ -285,8 +282,7 @@ const option_descriptor_t *options_registry_find_by_short(char short_name);
  * @param num_options OUTPUT: Number of options returned
  * @return Array of option descriptors (caller must free), or NULL on error
  */
-const option_descriptor_t *options_registry_get_for_mode(asciichat_mode_t mode,
-                                                         size_t *num_options);
+const option_descriptor_t *options_registry_get_for_mode(asciichat_mode_t mode, size_t *num_options);
 
 /**
  * @brief Get all binary-level options
@@ -297,8 +293,7 @@ const option_descriptor_t *options_registry_get_for_mode(asciichat_mode_t mode,
  * @param num_options OUTPUT: Number of options returned
  * @return Array of option descriptors (caller must free), or NULL on error
  */
-const option_descriptor_t *
-options_registry_get_binary_options(size_t *num_options);
+const option_descriptor_t *options_registry_get_binary_options(size_t *num_options);
 
 /**
  * @brief Get options for help/completions display with unified filtering
@@ -323,9 +318,7 @@ options_registry_get_binary_options(size_t *num_options);
  * completions. Always use this function to ensure consistency across the
  * application.
  */
-const option_descriptor_t *
-options_registry_get_for_display(asciichat_mode_t mode, bool for_binary_help,
-                                 size_t *num_options);
+const option_descriptor_t *options_registry_get_for_display(asciichat_mode_t mode, bool for_binary_help, size_t *num_options);
 
 // ============================================================================
 // Completion Metadata Access (Phase 3)
@@ -372,9 +365,7 @@ const registry_entry_t *registry_get_raw(void);
  * }
  * ```
  */
-const char **options_registry_get_enum_values(const char *option_name,
-                                              const char ***descriptions,
-                                              size_t *count);
+const char **options_registry_get_enum_values(const char *option_name, const char ***descriptions, size_t *count);
 
 /**
  * @brief Get numeric range for an option
@@ -396,8 +387,7 @@ const char **options_registry_get_enum_values(const char *option_name,
  * }
  * ```
  */
-bool options_registry_get_numeric_range(const char *option_name, int *min_out,
-                                        int *max_out, int *step_out);
+bool options_registry_get_numeric_range(const char *option_name, int *min_out, int *max_out, int *step_out);
 
 /**
  * @brief Get example values for an option
@@ -408,8 +398,7 @@ bool options_registry_get_numeric_range(const char *option_name, int *min_out,
  * @param count OUTPUT: Number of examples
  * @return Array of example strings, or NULL if no examples defined
  */
-const char **options_registry_get_examples(const char *option_name,
-                                           size_t *count);
+const char **options_registry_get_examples(const char *option_name, size_t *count);
 
 /**
  * @brief Get input type for an option

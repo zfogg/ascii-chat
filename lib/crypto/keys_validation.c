@@ -34,8 +34,7 @@ asciichat_error_t validate_public_key(const public_key_t *key) {
     return ERROR_CRYPTO_KEY;
   }
 
-  if (key->type != KEY_TYPE_ED25519 && key->type != KEY_TYPE_X25519 &&
-      key->type != KEY_TYPE_GPG) {
+  if (key->type != KEY_TYPE_ED25519 && key->type != KEY_TYPE_X25519 && key->type != KEY_TYPE_GPG) {
     SET_ERRNO(ERROR_CRYPTO_KEY, "Unsupported key type: %d", key->type);
     return ERROR_CRYPTO_KEY;
   }
@@ -56,8 +55,7 @@ asciichat_error_t validate_public_key(const public_key_t *key) {
 
   // Check comment length
   if (strlen(key->comment) >= MAX_COMMENT_LEN) {
-    SET_ERRNO(ERROR_CRYPTO_KEY, "Key comment too long: %zu (maximum %d)",
-              strlen(key->comment), MAX_COMMENT_LEN - 1);
+    SET_ERRNO(ERROR_CRYPTO_KEY, "Key comment too long: %zu (maximum %d)", strlen(key->comment), MAX_COMMENT_LEN - 1);
     return ERROR_CRYPTO_KEY;
   }
 
@@ -105,16 +103,13 @@ asciichat_error_t validate_private_key(const private_key_t *key) {
 
   // Check comment length
   if (strlen(key->key_comment) >= MAX_COMMENT_LEN) {
-    SET_ERRNO(ERROR_CRYPTO_KEY,
-              "Private key comment too long: %zu (maximum %d)",
-              strlen(key->key_comment), MAX_COMMENT_LEN - 1);
+    SET_ERRNO(ERROR_CRYPTO_KEY, "Private key comment too long: %zu (maximum %d)", strlen(key->key_comment), MAX_COMMENT_LEN - 1);
     return ERROR_CRYPTO_KEY;
   }
 
   // Validate comment is valid UTF-8 (user-provided text in key files)
   if (key->key_comment[0] != '\0' && !utf8_is_valid(key->key_comment)) {
-    SET_ERRNO(ERROR_CRYPTO_KEY,
-              "Private key comment contains invalid UTF-8 sequence");
+    SET_ERRNO(ERROR_CRYPTO_KEY, "Private key comment contains invalid UTF-8 sequence");
     return ERROR_CRYPTO_KEY;
   }
 
@@ -123,8 +118,7 @@ asciichat_error_t validate_private_key(const private_key_t *key) {
 
 asciichat_error_t check_key_expiry(const public_key_t *key, bool *is_expired) {
   if (!key || !is_expired) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: key=%p, is_expired=%p",
-              key, is_expired);
+    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: key=%p, is_expired=%p", key, is_expired);
     return ERROR_INVALID_PARAM;
   }
 
@@ -142,8 +136,7 @@ asciichat_error_t validate_key_security(const char *key_path) {
   }
 
   // Check file permissions
-  asciichat_error_t perm_result =
-      platform_validate_key_file_permissions(key_path);
+  asciichat_error_t perm_result = platform_validate_key_file_permissions(key_path);
   if (perm_result != ASCIICHAT_OK) {
     return perm_result;
   }
@@ -212,13 +205,11 @@ asciichat_error_t validate_gpg_key_format(const char *key_text) {
   // Additional GPG key validation
   // Validate armor format (should have valid armor headers)
   bool has_version_header = (strstr(key_text, "Version:") != NULL);
-  bool has_charset_header = (strstr(key_text, "Charset:") != NULL ||
-                             strstr(key_text, "Version:") != NULL);
+  bool has_charset_header = (strstr(key_text, "Charset:") != NULL || strstr(key_text, "Version:") != NULL);
 
   if (!has_version_header && !has_charset_header) {
     // Missing common armor headers - might be incomplete
-    log_warn(
-        "GPG armor missing version/charset headers - key might be incomplete");
+    log_warn("GPG armor missing version/charset headers - key might be incomplete");
   }
 
   // Validate base64 content (keys must have non-empty body between headers and
@@ -229,8 +220,7 @@ asciichat_error_t validate_gpg_key_format(const char *key_text) {
     // -2 for \n\n at start_pos; check for underflow before casting to size_t
     ptrdiff_t diff = end_pos - start_pos - 2;
     if (diff <= 0) {
-      SET_ERRNO(ERROR_CRYPTO_KEY,
-                "GPG key has empty or malformed body content");
+      SET_ERRNO(ERROR_CRYPTO_KEY, "GPG key has empty or malformed body content");
       return ERROR_CRYPTO_KEY;
     }
   }
@@ -247,18 +237,14 @@ asciichat_error_t validate_x25519_key_format(const char *key_hex) {
   // Check hex string length (32 bytes = 64 hex characters)
   size_t hex_len = strlen(key_hex);
   if (hex_len != 64) {
-    SET_ERRNO(ERROR_CRYPTO_KEY,
-              "X25519 key has invalid length: %zu (expected 64)", hex_len);
+    SET_ERRNO(ERROR_CRYPTO_KEY, "X25519 key has invalid length: %zu (expected 64)", hex_len);
     return ERROR_CRYPTO_KEY;
   }
 
   // Check that all characters are valid hex
   for (size_t i = 0; i < hex_len; i++) {
     if (!isxdigit(key_hex[i])) {
-      SET_ERRNO(
-          ERROR_CRYPTO_KEY,
-          "X25519 key contains invalid hex character at position %zu: '%c'", i,
-          key_hex[i]);
+      SET_ERRNO(ERROR_CRYPTO_KEY, "X25519 key contains invalid hex character at position %zu: '%c'", i, key_hex[i]);
       return ERROR_CRYPTO_KEY;
     }
   }
@@ -272,8 +258,7 @@ asciichat_error_t validate_x25519_key_format(const char *key_hex) {
 
 asciichat_error_t check_key_strength(const public_key_t *key, bool *is_weak) {
   if (!key || !is_weak) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: key=%p, is_weak=%p",
-              key, is_weak);
+    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: key=%p, is_weak=%p", key, is_weak);
     return ERROR_INVALID_PARAM;
   }
 
@@ -322,12 +307,9 @@ asciichat_error_t check_key_strength(const public_key_t *key, bool *is_weak) {
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t check_key_patterns(const public_key_t *key,
-                                     bool *has_weak_patterns) {
+asciichat_error_t check_key_patterns(const public_key_t *key, bool *has_weak_patterns) {
   if (!key || !has_weak_patterns) {
-    SET_ERRNO(ERROR_INVALID_PARAM,
-              "Invalid parameters: key=%p, has_weak_patterns=%p", key,
-              has_weak_patterns);
+    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: key=%p, has_weak_patterns=%p", key, has_weak_patterns);
     return ERROR_INVALID_PARAM;
   }
 
@@ -349,10 +331,8 @@ asciichat_error_t check_key_patterns(const public_key_t *key,
 
   // Check for repeated byte patterns (e.g., all 0xAA, all 0x55)
   // Common weak patterns to check
-  const uint8_t weak_bytes[] = {0x00, 0xFF, 0xAA, 0x55, 0x11, 0x22, 0x33, 0x44,
-                                0x66, 0x77, 0x88, 0x99, 0xBB, 0xCC, 0xDD, 0xEE};
-  for (size_t pattern_idx = 0; pattern_idx < sizeof(weak_bytes);
-       pattern_idx++) {
+  const uint8_t weak_bytes[] = {0x00, 0xFF, 0xAA, 0x55, 0x11, 0x22, 0x33, 0x44, 0x66, 0x77, 0x88, 0x99, 0xBB, 0xCC, 0xDD, 0xEE};
+  for (size_t pattern_idx = 0; pattern_idx < sizeof(weak_bytes); pattern_idx++) {
     uint8_t pattern_byte = weak_bytes[pattern_idx];
     bool is_repeated = true;
     for (size_t j = 0; j < 32; j++) {
@@ -388,8 +368,7 @@ asciichat_error_t check_key_patterns(const public_key_t *key,
       // In a true alternating pattern:
       // 1. Adjacent bytes must be different
       // 2. Pattern must repeat every 2 bytes (byte[i] == byte[i-2])
-      if (key->key[i] == key->key[i - 1] ||
-          (i >= 2 && key->key[i] != key->key[i - 2])) {
+      if (key->key[i] == key->key[i - 1] || (i >= 2 && key->key[i] != key->key[i - 2])) {
         is_alternating = false;
         break;
       }
@@ -423,13 +402,9 @@ asciichat_error_t check_key_patterns(const public_key_t *key,
 // Key Comparison and Matching
 // =============================================================================
 
-asciichat_error_t compare_public_keys(const public_key_t *key1,
-                                      const public_key_t *key2,
-                                      bool *are_equal) {
+asciichat_error_t compare_public_keys(const public_key_t *key1, const public_key_t *key2, bool *are_equal) {
   if (!key1 || !key2 || !are_equal) {
-    SET_ERRNO(ERROR_INVALID_PARAM,
-              "Invalid parameters: key1=%p, key2=%p, are_equal=%p", key1, key2,
-              are_equal);
+    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: key1=%p, key2=%p, are_equal=%p", key1, key2, are_equal);
     return ERROR_INVALID_PARAM;
   }
 
@@ -448,13 +423,9 @@ asciichat_error_t compare_public_keys(const public_key_t *key1,
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t check_key_fingerprint(const public_key_t *key,
-                                        const uint8_t *fingerprint,
-                                        size_t fingerprint_len, bool *matches) {
+asciichat_error_t check_key_fingerprint(const public_key_t *key, const uint8_t *fingerprint, size_t fingerprint_len, bool *matches) {
   if (!key || !fingerprint || !matches) {
-    SET_ERRNO(ERROR_INVALID_PARAM,
-              "Invalid parameters: key=%p, fingerprint=%p, matches=%p", key,
-              fingerprint, matches);
+    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: key=%p, fingerprint=%p, matches=%p", key, fingerprint, matches);
     return ERROR_INVALID_PARAM;
   }
 
@@ -462,8 +433,7 @@ asciichat_error_t check_key_fingerprint(const public_key_t *key,
 
   // Generate fingerprint for the key
   uint8_t key_fingerprint[crypto_hash_sha256_BYTES];
-  asciichat_error_t fingerprint_result =
-      generate_key_fingerprint(key, key_fingerprint, 32);
+  asciichat_error_t fingerprint_result = generate_key_fingerprint(key, key_fingerprint, 32);
   if (fingerprint_result != ASCIICHAT_OK) {
     return fingerprint_result;
   }
@@ -477,20 +447,14 @@ asciichat_error_t check_key_fingerprint(const public_key_t *key,
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t generate_key_fingerprint(const public_key_t *key,
-                                           uint8_t *fingerprint_out,
-                                           size_t fingerprint_size) {
+asciichat_error_t generate_key_fingerprint(const public_key_t *key, uint8_t *fingerprint_out, size_t fingerprint_size) {
   if (!key || !fingerprint_out) {
-    SET_ERRNO(ERROR_INVALID_PARAM,
-              "Invalid parameters: key=%p, fingerprint_out=%p", key,
-              fingerprint_out);
+    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: key=%p, fingerprint_out=%p", key, fingerprint_out);
     return ERROR_INVALID_PARAM;
   }
 
   if (fingerprint_size < 32) {
-    SET_ERRNO(ERROR_INVALID_PARAM,
-              "Fingerprint buffer too small: %zu (minimum 32)",
-              fingerprint_size);
+    SET_ERRNO(ERROR_INVALID_PARAM, "Fingerprint buffer too small: %zu (minimum 32)", fingerprint_size);
     return ERROR_INVALID_PARAM;
   }
 

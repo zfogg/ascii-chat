@@ -40,8 +40,7 @@
 
 #define ERRNO_TUI_MIN_COLS 88
 #define ERRNO_TUI_MIN_ROWS 10
-#define ERRNO_TUI_MAX_ROWS                                                     \
-  (ASCIICHAT_ERRNO_MAX_FRAMES + ASCIICHAT_ERRNO_HISTORY_SIZE)
+#define ERRNO_TUI_MAX_ROWS (ASCIICHAT_ERRNO_MAX_FRAMES + ASCIICHAT_ERRNO_HISTORY_SIZE)
 #define ERRNO_TUI_TABLE_BASE_WIDTH 114
 #define ERRNO_TUI_THREAD_BASE_WIDTH 14
 #define ERRNO_TUI_THREAD_MAX_WIDTH 24
@@ -101,53 +100,42 @@ static bool state_lock(void) {
   return true;
 }
 
-static void state_unlock(void) { mutex_unlock(&g_mutex); }
+static void state_unlock(void) {
+  mutex_unlock(&g_mutex);
+}
 
 static int by_created_desc(const void *left, const void *right) {
   const errno_tui_row_t *a = left, *b = right;
-  return a->context.created_ns < b->context.created_ns   ? 1
-         : a->context.created_ns > b->context.created_ns ? -1
-                                                         : 0;
+  return a->context.created_ns < b->context.created_ns ? 1 : a->context.created_ns > b->context.created_ns ? -1 : 0;
 }
 
 static int by_resolved_desc(const void *left, const void *right) {
   const errno_tui_row_t *a = left, *b = right;
-  return a->resolved_ns < b->resolved_ns   ? 1
-         : a->resolved_ns > b->resolved_ns ? -1
-                                           : 0;
+  return a->resolved_ns < b->resolved_ns ? 1 : a->resolved_ns > b->resolved_ns ? -1 : 0;
 }
 
 static int by_stack_desc(const void *left, const void *right) {
   const errno_tui_row_t *a = left, *b = right;
   if (a->group_id != b->group_id)
-    return a->group_timestamp < b->group_timestamp   ? 1
-           : a->group_timestamp > b->group_timestamp ? -1
-                                                     : 0;
+    return a->group_timestamp < b->group_timestamp ? 1 : a->group_timestamp > b->group_timestamp ? -1 : 0;
   uint64_t at = a->historical ? a->resolved_ns : a->context.created_ns;
   uint64_t bt = b->historical ? b->resolved_ns : b->context.created_ns;
   return at < bt ? 1 : at > bt ? -1 : 0;
 }
 
-static size_t snapshot_current(errno_tui_row_t *rows, bool stack_sort,
-                               size_t capacity, size_t *stacks) {
+static size_t snapshot_current(errno_tui_row_t *rows, bool stack_sort, size_t capacity, size_t *stacks) {
   uint64_t threads[ASCIICHAT_ERRNO_MAX_THREADS];
-  size_t thread_count =
-      errno_threads_snapshot(threads, ASCIICHAT_ERRNO_MAX_THREADS);
+  size_t thread_count = errno_threads_snapshot(threads, ASCIICHAT_ERRNO_MAX_THREADS);
   size_t count = 0;
   *stacks = 0;
   for (size_t t = 0; t < thread_count && t < ASCIICHAT_ERRNO_MAX_THREADS; ++t) {
     asciichat_error_context_t frames[ASCIICHAT_ERRNO_MAX_DEPTH];
-    size_t depth =
-        errno_snapshot(threads[t], frames, ASCIICHAT_ERRNO_MAX_DEPTH).copied;
+    size_t depth = errno_snapshot(threads[t], frames, ASCIICHAT_ERRNO_MAX_DEPTH).copied;
     if (!depth)
       continue;
     ++*stacks;
-    for (size_t i = 0;
-         i < depth && i < ASCIICHAT_ERRNO_MAX_DEPTH && count < capacity; ++i) {
-      rows[count++] =
-          (errno_tui_row_t){.context = frames[i],
-                            .group_id = threads[t],
-                            .group_timestamp = frames[0].created_ns};
+    for (size_t i = 0; i < depth && i < ASCIICHAT_ERRNO_MAX_DEPTH && count < capacity; ++i) {
+      rows[count++] = (errno_tui_row_t){.context = frames[i], .group_id = threads[t], .group_timestamp = frames[0].created_ns};
     }
   }
   if (!stack_sort)
@@ -160,11 +148,8 @@ static size_t snapshot_current(errno_tui_row_t *rows, bool stack_sort,
   return count;
 }
 
-static size_t snapshot_history(errno_tui_row_t *rows, bool stack_sort,
-                               size_t capacity) {
-  asciichat_errno_history_t *history =
-      SAFE_CALLOC(ASCIICHAT_ERRNO_HISTORY_SIZE, sizeof(*history),
-                  asciichat_errno_history_t *);
+static size_t snapshot_history(errno_tui_row_t *rows, bool stack_sort, size_t capacity) {
+  asciichat_errno_history_t *history = SAFE_CALLOC(ASCIICHAT_ERRNO_HISTORY_SIZE, sizeof(*history), asciichat_errno_history_t *);
   if (!history)
     return 0;
   size_t total = errno_history_snapshot(history, ASCIICHAT_ERRNO_HISTORY_SIZE);
@@ -174,9 +159,7 @@ static size_t snapshot_history(errno_tui_row_t *rows, bool stack_sort,
                                 .resolved_ns = history[i].resolved_ns,
                                 .outcome = history[i].outcome,
                                 .historical = true,
-                                .group_id = history[i].context.cause_id
-                                                ? history[i].context.cause_id
-                                                : history[i].context.error_id};
+                                .group_id = history[i].context.cause_id ? history[i].context.cause_id : history[i].context.error_id};
   }
   for (size_t i = 0; i < count; ++i) {
     uint64_t group = rows[i].group_id;
@@ -196,19 +179,15 @@ static size_t snapshot_history(errno_tui_row_t *rows, bool stack_sort,
     rows[i].group_timestamp = rows[i].resolved_ns;
     if (stack_sort)
       for (size_t j = 0; j < count; ++j)
-        if (rows[j].group_id == group &&
-            rows[j].resolved_ns > rows[i].group_timestamp)
+        if (rows[j].group_id == group && rows[j].resolved_ns > rows[i].group_timestamp)
           rows[i].group_timestamp = rows[j].resolved_ns;
   }
-  qsort(rows, count, sizeof(*rows),
-        stack_sort ? by_stack_desc : by_resolved_desc);
+  qsort(rows, count, sizeof(*rows), stack_sort ? by_stack_desc : by_resolved_desc);
   SAFE_FREE(history);
   return count;
 }
 
-static void outcome_counts(const asciichat_errno_history_t *history,
-                           size_t count, unsigned code, unsigned *resolved,
-                           unsigned *dismissed, unsigned *handled) {
+static void outcome_counts(const asciichat_errno_history_t *history, size_t count, unsigned code, unsigned *resolved, unsigned *dismissed, unsigned *handled) {
   *resolved = 0;
   *handled = 0;
   *dismissed = 0;
@@ -224,11 +203,9 @@ static void outcome_counts(const asciichat_errno_history_t *history,
 }
 
 /** Copy the registered thread label without retaining registry-owned memory. */
-static void format_thread_name(uint64_t thread_id, char *output,
-                               size_t output_size) {
+static void format_thread_name(uint64_t thread_id, char *output, size_t output_size) {
   named_metadata_t metadata = {0};
-  if (named_metadata_copy((uintptr_t)thread_id, &metadata) &&
-      metadata.name[0]) {
+  if (named_metadata_copy((uintptr_t)thread_id, &metadata) && metadata.name[0]) {
     safe_snprintf(output, output_size, "%s", metadata.name);
     return;
   }
@@ -236,15 +213,12 @@ static void format_thread_name(uint64_t thread_id, char *output,
 }
 
 static void put_color(frame_buffer_t *buffer, log_color_t color, bool enabled) {
-  frame_buffer_printf(buffer, "%s",
-                      (enabled ? ui_text_color_prefix(color) : ""));
+  frame_buffer_printf(buffer, "%s", (enabled ? ui_text_color_prefix(color) : ""));
 }
 
 static size_t duration_number_length(const char *duration) {
   size_t length = 0;
-  while (duration[length] &&
-         ((duration[length] >= '0' && duration[length] <= '9') ||
-          duration[length] == '.'))
+  while (duration[length] && ((duration[length] >= '0' && duration[length] <= '9') || duration[length] == '.'))
     ++length;
   return length;
 }
@@ -257,23 +231,21 @@ static void render_footer(frame_buffer_t *buffer, int width, bool colors) {
   safe_snprintf(footer, sizeof(footer),
                 "%sTab%s%s: tab  %ss%s%s: sort  %sUp%s/%sk%s/%sDown%s/%sj%s%s: "
                 "move  %sx%s%s: clear  %s'%s/%sEsc%s%s: close",
-                orange, reset, grey, orange, reset, grey, orange, reset, orange,
-                reset, orange, reset, orange, reset, grey, orange, reset, grey,
-                orange, reset, orange, reset, grey);
+                orange, reset, grey, orange, reset, grey, orange, reset, orange, reset, orange, reset, orange, reset, grey, orange, reset, grey, orange, reset, orange, reset, grey);
   frame_buffer_render_centered(buffer, footer, width);
 }
 
-static void render_table_line(frame_buffer_t *buffer, const char *line,
-                              int width) {
+static void render_table_line(frame_buffer_t *buffer, const char *line, int width) {
   int table_width = width - 4;
   int left_padding = (width - table_width) / 2;
   frame_buffer_printf(buffer, "%*s%s\n", left_padding, "", line);
 }
 
-static int table_width_for_terminal(int width) { return width - 4; }
+static int table_width_for_terminal(int width) {
+  return width - 4;
+}
 
-static int growing_column_width(int table_width, int base_width, int max_width,
-                                int divisor) {
+static int growing_column_width(int table_width, int base_width, int max_width, int divisor) {
   int extra_width = MAX(table_width - ERRNO_TUI_TABLE_BASE_WIDTH, 0);
   return MIN(base_width + extra_width / divisor, max_width);
 }
@@ -292,24 +264,18 @@ static void render_errno_stacks(terminal_size_t size, const void *unused) {
     return;
   frame_buffer_append(buffer, "\033[0m", 4);
   frame_buffer_clear_screen(buffer);
-  const terminal_size_t minimum = {.cols = ERRNO_TUI_MIN_COLS,
-                                   .rows = ERRNO_TUI_MIN_ROWS};
+  const terminal_size_t minimum = {.cols = ERRNO_TUI_MIN_COLS, .rows = ERRNO_TUI_MIN_ROWS};
   int output_fd = state.output_fd >= 0 ? state.output_fd : STDOUT_FILENO;
   if (ui_too_small(size, minimum)) {
     ui_too_small_render(buffer, size, minimum);
-    ui_controller_write(output_fd, frame_buffer_get_content(buffer),
-                        frame_buffer_get_length(buffer));
+    ui_controller_write(output_fd, frame_buffer_get_content(buffer), frame_buffer_get_length(buffer));
     frame_buffer_destroy(buffer);
     return;
   }
 
-  bool colors =
-      !GET_OPTION(strip_ansi) &&
-      terminal_should_color_output(output_fd, options_terminal_settings());
-  errno_tui_row_t *rows =
-      SAFE_CALLOC(ERRNO_TUI_MAX_ROWS, sizeof(*rows), errno_tui_row_t *);
-  errno_tui_row_t *current_rows =
-      SAFE_CALLOC(ERRNO_TUI_MAX_ROWS, sizeof(*current_rows), errno_tui_row_t *);
+  bool colors = !GET_OPTION(strip_ansi) && terminal_should_color_output(output_fd, options_terminal_settings());
+  errno_tui_row_t *rows = SAFE_CALLOC(ERRNO_TUI_MAX_ROWS, sizeof(*rows), errno_tui_row_t *);
+  errno_tui_row_t *current_rows = SAFE_CALLOC(ERRNO_TUI_MAX_ROWS, sizeof(*current_rows), errno_tui_row_t *);
   if (!rows || !current_rows) {
     SAFE_FREE(rows);
     SAFE_FREE(current_rows);
@@ -317,8 +283,7 @@ static void render_errno_stacks(terminal_size_t size, const void *unused) {
     return;
   }
   size_t stacks = 0;
-  size_t current_count = snapshot_current(current_rows, state.stack_sort,
-                                          ERRNO_TUI_MAX_ROWS, &stacks);
+  size_t current_count = snapshot_current(current_rows, state.stack_sort, ERRNO_TUI_MAX_ROWS, &stacks);
   size_t count = 0;
   if (state.tab == ERRNO_TUI_CURRENT) {
     memcpy(rows, current_rows, current_count * sizeof(*rows));
@@ -340,9 +305,7 @@ static void render_errno_stacks(terminal_size_t size, const void *unused) {
     g_state.rows = list_rows;
     g_state.count = (int)count;
     ui_selectable_list_keep_visible(&g_state.list, (int)count, list_rows);
-    g_state.selected_current = state.tab == ERRNO_TUI_CURRENT &&
-                               g_state.list.selected >= 0 &&
-                               g_state.list.selected < (int)count;
+    g_state.selected_current = state.tab == ERRNO_TUI_CURRENT && g_state.list.selected >= 0 && g_state.list.selected < (int)count;
     if (g_state.selected_current)
       g_state.selected_context = rows[g_state.list.selected].context;
     state = g_state;
@@ -352,12 +315,8 @@ static void render_errno_stacks(terminal_size_t size, const void *unused) {
   int width = size.cols - 1;
   bool utf8 = utf8_output_enabled();
   frame_buffer_render_divider(buffer, width, utf8, colors);
-  asciichat_errno_history_t *history =
-      SAFE_CALLOC(ASCIICHAT_ERRNO_HISTORY_SIZE, sizeof(*history),
-                  asciichat_errno_history_t *);
-  size_t old_count =
-      history ? errno_history_snapshot(history, ASCIICHAT_ERRNO_HISTORY_SIZE)
-              : 0;
+  asciichat_errno_history_t *history = SAFE_CALLOC(ASCIICHAT_ERRNO_HISTORY_SIZE, sizeof(*history), asciichat_errno_history_t *);
+  size_t old_count = history ? errno_history_snapshot(history, ASCIICHAT_ERRNO_HISTORY_SIZE) : 0;
   uint64_t latest = 0;
   for (size_t i = 0; i < current_count; ++i)
     if (current_rows[i].context.created_ns > latest)
@@ -369,38 +328,25 @@ static void render_errno_stacks(terminal_size_t size, const void *unused) {
   const char *blue = (colors ? ui_text_color_prefix(LOG_COLOR_DEBUG) : "");
   const char *purple = (colors ? ui_text_color_prefix(LOG_COLOR_FATAL) : "");
   const char *reset = (colors ? ui_text_color_prefix(LOG_COLOR_RESET) : "");
-  int header_length = safe_snprintf(
-      header, sizeof(header),
-      "%serrno stacks%s  errors %s%zu%s  stacks %s%zu%s  old %s%zu%s", blue,
-      reset, purple, current_count, reset, purple, stacks, reset, purple,
-      old_count, reset);
+  int header_length = safe_snprintf(header, sizeof(header), "%serrno stacks%s  errors %s%zu%s  stacks %s%zu%s  old %s%zu%s", blue, reset, purple, current_count, reset, purple, stacks, reset, purple,
+                                    old_count, reset);
   if (latest && header_length > 0 && (size_t)header_length < sizeof(header)) {
     char ago[TIME_DURATION_BUFFER_SIZE];
     time_pretty(time_get_ns() - latest, -1, ago, sizeof(ago));
     size_t value_length = duration_number_length(ago);
-    safe_snprintf(header + header_length,
-                  sizeof(header) - (size_t)header_length,
-                  "  latest %s%.*s%s%s ago", purple, (int)value_length, ago,
-                  reset, ago + value_length);
+    safe_snprintf(header + header_length, sizeof(header) - (size_t)header_length, "  latest %s%.*s%s%s ago", purple, (int)value_length, ago, reset, ago + value_length);
   }
   frame_buffer_render_centered(buffer, header, width);
   frame_buffer_render_divider(buffer, width, utf8, colors);
   char tabs[TUI_ERRNO_STACKS_TABS_BUFFER_SIZE];
-  safe_snprintf(tabs, sizeof(tabs), "Current | Past %s sort",
-                state.stack_sort ? "stack" : "recent");
+  safe_snprintf(tabs, sizeof(tabs), "Current | Past %s sort", state.stack_sort ? "stack" : "recent");
   frame_buffer_render_centered(buffer, tabs, width);
   int table_width = table_width_for_terminal(width);
-  int thread_width = growing_column_width(
-      table_width, ERRNO_TUI_THREAD_BASE_WIDTH, ERRNO_TUI_THREAD_MAX_WIDTH, 4);
-  int message_width =
-      growing_column_width(table_width, ERRNO_TUI_MESSAGE_BASE_WIDTH,
-                           ERRNO_TUI_MESSAGE_MAX_WIDTH, 3);
+  int thread_width = growing_column_width(table_width, ERRNO_TUI_THREAD_BASE_WIDTH, ERRNO_TUI_THREAD_MAX_WIDTH, 4);
+  int message_width = growing_column_width(table_width, ERRNO_TUI_MESSAGE_BASE_WIDTH, ERRNO_TUI_MESSAGE_MAX_WIDTH, 3);
   int user_width = table_width - 28 - thread_width - message_width;
   char columns[TUI_ERRNO_STACKS_COLUMNS_BUFFER_SIZE];
-  safe_snprintf(columns, sizeof(columns),
-                "%sAgo        R/D/H    Code  %-*s %-*s User message%s", blue,
-                thread_width, "Thread", message_width, "Standard message",
-                reset);
+  safe_snprintf(columns, sizeof(columns), "%sAgo        R/D/H    Code  %-*s %-*s User message%s", blue, thread_width, "Thread", message_width, "Standard message", reset);
   render_table_line(buffer, columns, width);
 
   for (int i = 0; i < list_rows; ++i) {
@@ -410,55 +356,36 @@ static void render_errno_stacks(terminal_size_t size, const void *unused) {
       continue;
     }
     const errno_tui_row_t *row = &rows[index];
-    char ago[TIME_DURATION_BUFFER_SIZE],
-        thread_name[TUI_ERRNO_STACKS_THREAD_NAME_BUFFER_SIZE],
-        thread[TUI_ERRNO_STACKS_THREAD_BUFFER_SIZE],
-        message[TUI_ERRNO_STACKS_MESSAGE_BUFFER_SIZE],
+    char ago[TIME_DURATION_BUFFER_SIZE], thread_name[TUI_ERRNO_STACKS_THREAD_NAME_BUFFER_SIZE], thread[TUI_ERRNO_STACKS_THREAD_BUFFER_SIZE], message[TUI_ERRNO_STACKS_MESSAGE_BUFFER_SIZE],
         user[TUI_ERRNO_STACKS_USER_BUFFER_SIZE];
-    uint64_t timestamp =
-        row->historical ? row->resolved_ns : row->context.created_ns;
+    uint64_t timestamp = row->historical ? row->resolved_ns : row->context.created_ns;
     time_pretty(time_get_ns() - timestamp, -1, ago, sizeof(ago));
     size_t ago_value_length = duration_number_length(ago);
-    format_thread_name(row->context.thread_id, thread_name,
-                       sizeof(thread_name));
+    format_thread_name(row->context.thread_id, thread_name, sizeof(thread_name));
     truncate_with_ellipsis(thread_name, thread, sizeof(thread), thread_width);
-    truncate_with_ellipsis(asciichat_error_string(row->context.code), message,
-                           sizeof(message), message_width);
-    truncate_with_ellipsis(row->context.context_message, user, sizeof(user),
-                           user_width);
+    truncate_with_ellipsis(asciichat_error_string(row->context.code), message, sizeof(message), message_width);
+    truncate_with_ellipsis(row->context.context_message, user, sizeof(user), user_width);
     unsigned resolved, dismissed, handled;
-    outcome_counts(history, old_count, (unsigned)row->context.code, &resolved,
-                   &dismissed, &handled);
-    char age[TUI_ERRNO_STACKS_AGE_BUFFER_SIZE],
-        outcomes[TUI_ERRNO_STACKS_OUTCOMES_BUFFER_SIZE],
-        code[TUI_ERRNO_STACKS_CODE_BUFFER_SIZE],
-        line[TUI_ERRNO_STACKS_LINE_BUFFER_SIZE];
-    safe_snprintf(age, sizeof(age), "%s%.*s%s%s", purple, (int)ago_value_length,
-                  ago, reset, ago + ago_value_length);
-    safe_snprintf(outcomes, sizeof(outcomes), "%s%u%s/%s%u%s/%s%u%s", purple,
-                  resolved, reset, purple, dismissed, reset, purple, handled,
-                  reset);
-    safe_snprintf(code, sizeof(code), "%s%d%s", purple, row->context.code,
-                  reset);
-    const ui_table_column_t table_columns[] = {
-        {"Ago", 10, UI_ALIGN_LEFT, false},
-        {"R/D/H", 8, UI_ALIGN_LEFT, false},
-        {"Code", 5, UI_ALIGN_LEFT, false},
-        {"Thread", thread_width, UI_ALIGN_LEFT, true},
-        {"Standard message", message_width, UI_ALIGN_LEFT, true},
-        {"User message", user_width, UI_ALIGN_LEFT, true}};
+    outcome_counts(history, old_count, (unsigned)row->context.code, &resolved, &dismissed, &handled);
+    char age[TUI_ERRNO_STACKS_AGE_BUFFER_SIZE], outcomes[TUI_ERRNO_STACKS_OUTCOMES_BUFFER_SIZE], code[TUI_ERRNO_STACKS_CODE_BUFFER_SIZE], line[TUI_ERRNO_STACKS_LINE_BUFFER_SIZE];
+    safe_snprintf(age, sizeof(age), "%s%.*s%s%s", purple, (int)ago_value_length, ago, reset, ago + ago_value_length);
+    safe_snprintf(outcomes, sizeof(outcomes), "%s%u%s/%s%u%s/%s%u%s", purple, resolved, reset, purple, dismissed, reset, purple, handled, reset);
+    safe_snprintf(code, sizeof(code), "%s%d%s", purple, row->context.code, reset);
+    const ui_table_column_t table_columns[] = {{"Ago", 10, UI_ALIGN_LEFT, false},
+                                               {"R/D/H", 8, UI_ALIGN_LEFT, false},
+                                               {"Code", 5, UI_ALIGN_LEFT, false},
+                                               {"Thread", thread_width, UI_ALIGN_LEFT, true},
+                                               {"Standard message", message_width, UI_ALIGN_LEFT, true},
+                                               {"User message", user_width, UI_ALIGN_LEFT, true}};
     const char *cells[] = {age, outcomes, code, thread, message, user};
-    ui_table_row(line, sizeof(line), table_columns, cells, 6, table_width, true,
-                 index == state.list.selected);
+    ui_table_row(line, sizeof(line), table_columns, cells, 6, table_width, true, index == state.list.selected);
     render_table_line(buffer, line, width);
   }
-  ui_scrollbar_render(buffer, 5, width - 1, list_rows, count, (size_t)list_rows,
-                      (size_t)state.list.first_visible);
+  ui_scrollbar_render(buffer, 5, width - 1, list_rows, count, (size_t)list_rows, (size_t)state.list.first_visible);
   frame_buffer_render_divider(buffer, width, utf8, colors);
   render_footer(buffer, width, colors);
   put_color(buffer, LOG_COLOR_RESET, colors);
-  ui_controller_write(output_fd, frame_buffer_get_content(buffer),
-                      frame_buffer_get_length(buffer));
+  ui_controller_write(output_fd, frame_buffer_get_content(buffer), frame_buffer_get_length(buffer));
   SAFE_FREE(history);
   SAFE_FREE(current_rows);
   SAFE_FREE(rows);
@@ -472,11 +399,7 @@ static void publish(void) {
     fd = g_state.output_fd >= 0 ? g_state.output_fd : STDOUT_FILENO;
     state_unlock();
   }
-  if (ui_controller_submit(UI_SCREEN_ERRNO, fd,
-                           (terminal_size_t){.cols = ERRNO_TUI_MIN_COLS,
-                                             .rows = ERRNO_TUI_MIN_ROWS},
-                           render_errno_stacks, &marker,
-                           sizeof(marker)) != ASCIICHAT_OK)
+  if (ui_controller_submit(UI_SCREEN_ERRNO, fd, (terminal_size_t){.cols = ERRNO_TUI_MIN_COLS, .rows = ERRNO_TUI_MIN_ROWS}, render_errno_stacks, &marker, sizeof(marker)) != ASCIICHAT_OK)
     CLEAR_ERRNO();
 }
 
@@ -515,8 +438,7 @@ bool ui_errno_stacks_visible(void) {
 }
 
 bool ui_errno_stacks_handle_key(keyboard_key_t key) {
-  if (ui_controller_current_screen() != UI_SCREEN_ERRNO ||
-      !ui_errno_stacks_visible())
+  if (ui_controller_current_screen() != UI_SCREEN_ERRNO || !ui_errno_stacks_visible())
     return false;
   if (!state_lock())
     return false;
@@ -527,8 +449,7 @@ bool ui_errno_stacks_handle_key(keyboard_key_t key) {
     return true;
   }
   if (key == '\t') {
-    g_state.tab = g_state.tab == ERRNO_TUI_CURRENT ? ERRNO_TUI_HISTORY
-                                                   : ERRNO_TUI_CURRENT;
+    g_state.tab = g_state.tab == ERRNO_TUI_CURRENT ? ERRNO_TUI_HISTORY : ERRNO_TUI_CURRENT;
     ui_selectable_list_reset(&g_state.list);
   } else if (key == 's' || key == 'S') {
     g_state.stack_sort = !g_state.stack_sort;
@@ -541,9 +462,7 @@ bool ui_errno_stacks_handle_key(keyboard_key_t key) {
     errno_tui_state_t state = g_state;
     state_unlock();
     if (state.selected_current)
-      errno_clear_if_current(state.selected_context.thread_id,
-                             state.selected_context.generation,
-                             state.selected_context.error_id);
+      errno_clear_if_current(state.selected_context.thread_id, state.selected_context.generation, state.selected_context.error_id);
     publish();
     return true;
   } else {

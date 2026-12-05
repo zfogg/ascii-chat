@@ -90,8 +90,7 @@ struct session_audio_ctx {
 
 session_audio_ctx_t *session_audio_create(bool is_host) {
   // Allocate context
-  session_audio_ctx_t *ctx =
-      SAFE_CALLOC(1, sizeof(session_audio_ctx_t), session_audio_ctx_t *);
+  session_audio_ctx_t *ctx = SAFE_CALLOC(1, sizeof(session_audio_ctx_t), session_audio_ctx_t *);
 
   ctx->is_host = is_host;
   ctx->running = false;
@@ -190,14 +189,10 @@ asciichat_error_t session_audio_start_duplex(session_audio_ctx_t *ctx) {
   }
 
   if (!ctx->pipeline) {
-    client_audio_pipeline_config_t config =
-        client_audio_pipeline_config_for_source(
-            ctx->audio_ctx.capture_media_source &&
-            media_source_has_audio(ctx->audio_ctx.capture_media_source));
+    client_audio_pipeline_config_t config = client_audio_pipeline_config_for_source(ctx->audio_ctx.capture_media_source && media_source_has_audio(ctx->audio_ctx.capture_media_source));
     ctx->pipeline = client_audio_pipeline_create(&config);
     if (!ctx->pipeline)
-      return SET_ERRNO(ERROR_AUDIO,
-                       "Cannot initialize session audio processing");
+      return SET_ERRNO(ERROR_AUDIO, "Cannot initialize session audio processing");
     audio_set_pipeline(&ctx->audio_ctx, ctx->pipeline);
   }
   asciichat_error_t result = audio_start_duplex(&ctx->audio_ctx);
@@ -229,19 +224,15 @@ bool session_audio_is_running(session_audio_ctx_t *ctx) {
  * ============================================================================
  */
 
-size_t session_audio_read_captured(session_audio_ctx_t *ctx, float *buffer,
-                                   size_t num_samples) {
+size_t session_audio_read_captured(session_audio_ctx_t *ctx, float *buffer, size_t num_samples) {
   if (!ctx || !ctx->initialized || !buffer || num_samples == 0) {
     return 0;
   }
 
-  return audio_ring_buffer_read(ctx->audio_ctx.capture_buffer, buffer,
-                                num_samples);
+  return audio_ring_buffer_read(ctx->audio_ctx.capture_buffer, buffer, num_samples);
 }
 
-asciichat_error_t session_audio_write_playback(session_audio_ctx_t *ctx,
-                                               const float *buffer,
-                                               size_t num_samples) {
+asciichat_error_t session_audio_write_playback(session_audio_ctx_t *ctx, const float *buffer, size_t num_samples) {
   if (!ctx || !ctx->initialized || !buffer) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "invalid parameter");
   }
@@ -254,8 +245,7 @@ asciichat_error_t session_audio_write_playback(session_audio_ctx_t *ctx,
  * ============================================================================
  */
 
-asciichat_error_t session_audio_add_source(session_audio_ctx_t *ctx,
-                                           uint32_t source_id) {
+asciichat_error_t session_audio_add_source(session_audio_ctx_t *ctx, uint32_t source_id) {
   if (!ctx || !ctx->initialized) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "invalid context");
   }
@@ -276,12 +266,10 @@ asciichat_error_t session_audio_add_source(session_audio_ctx_t *ctx,
     if (!ctx->sources[i].active) {
       ctx->sources[i].source_id = source_id;
       ctx->sources[i].active = true;
-      ctx->sources[i].buffer =
-          audio_ring_buffer_create_format(AUDIO_CHANNELS, false);
+      ctx->sources[i].buffer = audio_ring_buffer_create_format(AUDIO_CHANNELS, false);
       if (!ctx->sources[i].buffer) {
         ctx->sources[i].active = false;
-        return SET_ERRNO(ERROR_MEMORY,
-                         "Failed to create audio buffer for source");
+        return SET_ERRNO(ERROR_MEMORY, "Failed to create audio buffer for source");
       }
       ctx->source_count++;
       return ASCIICHAT_OK;
@@ -310,10 +298,7 @@ void session_audio_remove_source(session_audio_ctx_t *ctx, uint32_t source_id) {
   }
 }
 
-asciichat_error_t session_audio_write_source(session_audio_ctx_t *ctx,
-                                             uint32_t source_id,
-                                             const float *samples,
-                                             size_t num_samples) {
+asciichat_error_t session_audio_write_source(session_audio_ctx_t *ctx, uint32_t source_id, const float *samples, size_t num_samples) {
   if (!ctx || !ctx->initialized || !samples) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "invalid parameter");
   }
@@ -326,8 +311,7 @@ asciichat_error_t session_audio_write_source(session_audio_ctx_t *ctx,
   for (int i = 0; i < SESSION_AUDIO_MAX_SOURCES; i++) {
     if (ctx->sources[i].active && ctx->sources[i].source_id == source_id) {
       if (ctx->sources[i].buffer) {
-        return audio_ring_buffer_write(ctx->sources[i].buffer, samples,
-                                       (int)num_samples);
+        return audio_ring_buffer_write(ctx->sources[i].buffer, samples, (int)num_samples);
       }
       return SET_ERRNO(ERROR_INVALID_STATE, "Source buffer not initialized");
     }
@@ -336,9 +320,7 @@ asciichat_error_t session_audio_write_source(session_audio_ctx_t *ctx,
   return SET_ERRNO(ERROR_NOT_FOUND, "Audio source not found: %u", source_id);
 }
 
-size_t session_audio_mix_excluding(session_audio_ctx_t *ctx,
-                                   uint32_t exclude_id, float *output,
-                                   size_t num_samples) {
+size_t session_audio_mix_excluding(session_audio_ctx_t *ctx, uint32_t exclude_id, float *output, size_t num_samples) {
   if (!ctx || !ctx->initialized || !output || num_samples == 0) {
     return 0;
   }
@@ -368,8 +350,7 @@ size_t session_audio_mix_excluding(session_audio_ctx_t *ctx,
     }
 
     // Read samples from this source
-    size_t samples_read = audio_ring_buffer_read(ctx->sources[i].buffer,
-                                                 ctx->mix_buffer, num_samples);
+    size_t samples_read = audio_ring_buffer_read(ctx->sources[i].buffer, ctx->mix_buffer, num_samples);
 
     if (samples_read == 0) {
       continue;

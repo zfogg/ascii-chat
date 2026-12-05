@@ -37,8 +37,7 @@
 
 asciichat_error_t parse_public_key(const char *input, public_key_t *key_out) {
   if (!input || !key_out) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid parameters for public key parsing");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters for public key parsing");
   }
 
   // Clear output structure
@@ -49,8 +48,7 @@ asciichat_error_t parse_public_key(const char *input, public_key_t *key_out) {
     key_out->type = KEY_TYPE_ED25519;
     asciichat_error_t result = parse_ssh_ed25519_line(input, key_out->key);
     if (result == ASCIICHAT_OK) {
-      platform_strncpy(key_out->comment, sizeof(key_out->comment),
-                       "ssh-ed25519", sizeof(key_out->comment) - 1);
+      platform_strncpy(key_out->comment, sizeof(key_out->comment), "ssh-ed25519", sizeof(key_out->comment) - 1);
     }
     return result;
   }
@@ -63,8 +61,7 @@ asciichat_error_t parse_public_key(const char *input, public_key_t *key_out) {
     bool looks_like_base64 = true;
     for (size_t i = 0; i < input_len; i++) {
       char c = input[i];
-      if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
-            (c >= '0' && c <= '9') || c == '+' || c == '/' || c == '=')) {
+      if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '+' || c == '/' || c == '=')) {
         looks_like_base64 = false;
         break;
       }
@@ -76,33 +73,25 @@ asciichat_error_t parse_public_key(const char *input, public_key_t *key_out) {
       size_t blob_len = 0;
 
       const char *end = NULL;
-      int decode_result =
-          sodium_base642bin(blob, input_len, input, input_len,
-                            NULL, // ignore chars
-                            &blob_len, &end, sodium_base64_VARIANT_ORIGINAL);
+      int decode_result = sodium_base642bin(blob, input_len, input, input_len,
+                                            NULL, // ignore chars
+                                            &blob_len, &end, sodium_base64_VARIANT_ORIGINAL);
 
-      if (decode_result == 0 &&
-          blob_len >= 47) { // Minimum size: 4+11+4+32 = 51 bytes
+      if (decode_result == 0 && blob_len >= 47) { // Minimum size: 4+11+4+32 = 51 bytes
         // Validate SSH key blob structure
         // Format: [4 bytes: length][11 bytes: "ssh-ed25519"][4 bytes:
         // length][32 bytes: key]
         if (blob_len >= 4) {
-          uint32_t key_type_len = ((uint32_t)blob[0] << 24) |
-                                  ((uint32_t)blob[1] << 16) |
-                                  ((uint32_t)blob[2] << 8) | blob[3];
-          if (key_type_len == 11 && blob_len >= 15 &&
-              memcmp(blob + 4, "ssh-ed25519", 11) == 0) {
+          uint32_t key_type_len = ((uint32_t)blob[0] << 24) | ((uint32_t)blob[1] << 16) | ((uint32_t)blob[2] << 8) | blob[3];
+          if (key_type_len == 11 && blob_len >= 15 && memcmp(blob + 4, "ssh-ed25519", 11) == 0) {
             // Valid ssh-ed25519 blob, extract the 32-byte public key
             if (blob_len >= 19) {
-              uint32_t pubkey_len = ((uint32_t)blob[15] << 24) |
-                                    ((uint32_t)blob[16] << 16) |
-                                    ((uint32_t)blob[17] << 8) | blob[18];
+              uint32_t pubkey_len = ((uint32_t)blob[15] << 24) | ((uint32_t)blob[16] << 16) | ((uint32_t)blob[17] << 8) | blob[18];
               if (pubkey_len == 32 && blob_len >= 51) {
                 // Extract Ed25519 public key
                 key_out->type = KEY_TYPE_ED25519;
                 memcpy(key_out->key, blob + 19, CRYPTO_PUBLIC_KEY_SIZE);
-                platform_strncpy(key_out->comment, sizeof(key_out->comment),
-                                 "raw-base64", sizeof(key_out->comment) - 1);
+                platform_strncpy(key_out->comment, sizeof(key_out->comment), "raw-base64", sizeof(key_out->comment) - 1);
                 return ASCIICHAT_OK;
               }
             }
@@ -123,8 +112,7 @@ asciichat_error_t parse_public_key(const char *input, public_key_t *key_out) {
     url_parts_t url_parts = {0};
     asciichat_error_t parse_result = url_parse(input, &url_parts);
     if (parse_result != ASCIICHAT_OK) {
-      return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to parse HTTPS URL: %s",
-                       input);
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to parse HTTPS URL: %s", input);
     }
 
     // Fetch the key via HTTPS
@@ -132,8 +120,7 @@ asciichat_error_t parse_public_key(const char *input, public_key_t *key_out) {
     url_parts_destroy(&url_parts);
 
     if (!response) {
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Failed to fetch key from HTTPS URL: %s", input);
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to fetch key from HTTPS URL: %s", input);
     }
 
     // Parse the fetched content as a public key
@@ -159,9 +146,7 @@ asciichat_error_t parse_public_key(const char *input, public_key_t *key_out) {
     // Check if it's valid hex
     bool is_valid_hex = true;
     for (int i = 0; i < 64; i++) {
-      if (!((input[i] >= '0' && input[i] <= '9') ||
-            (input[i] >= 'a' && input[i] <= 'f') ||
-            (input[i] >= 'A' && input[i] <= 'F'))) {
+      if (!((input[i] >= '0' && input[i] <= '9') || (input[i] >= 'a' && input[i] <= 'f') || (input[i] >= 'A' && input[i] <= 'F'))) {
         is_valid_hex = false;
         break;
       }
@@ -174,8 +159,7 @@ asciichat_error_t parse_public_key(const char *input, public_key_t *key_out) {
       if (hex_decode(input, key_out->key, 32) != ASCIICHAT_OK) {
         return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to decode hex key");
       }
-      platform_strncpy(key_out->comment, sizeof(key_out->comment), "raw-hex",
-                       sizeof(key_out->comment) - 1);
+      platform_strncpy(key_out->comment, sizeof(key_out->comment), "raw-hex", sizeof(key_out->comment) - 1);
       return ASCIICHAT_OK;
     }
   }
@@ -188,8 +172,7 @@ asciichat_error_t parse_public_key(const char *input, public_key_t *key_out) {
   if (path_looks_like_path(input)) {
     char *normalized_path = NULL;
     defer(SAFE_FREE(normalized_path));
-    asciichat_error_t path_result =
-        path_validate_user_path(input, PATH_ROLE_KEY_PUBLIC, &normalized_path);
+    asciichat_error_t path_result = path_validate_user_path(input, PATH_ROLE_KEY_PUBLIC, &normalized_path);
     if (path_result != ASCIICHAT_OK) {
       return path_result;
     }
@@ -200,36 +183,23 @@ asciichat_error_t parse_public_key(const char *input, public_key_t *key_out) {
       char line[BUFFER_SIZE_LARGE];
       if (fgets(line, sizeof(line), f)) {
         uint8_t first_packet = (uint8_t)line[0];
-        unsigned int packet_tag =
-            (first_packet & 0x80u)
-                ? ((first_packet & 0x40u) ? (first_packet & 0x3fu)
-                                          : ((first_packet >> 2) & 0x0fu))
-                : 0u;
-        bool armored_gpg =
-            strstr(line, "-----BEGIN PGP PUBLIC KEY BLOCK-----") != NULL;
+        unsigned int packet_tag = (first_packet & 0x80u) ? ((first_packet & 0x40u) ? (first_packet & 0x3fu) : ((first_packet >> 2) & 0x0fu)) : 0u;
+        bool armored_gpg = strstr(line, "-----BEGIN PGP PUBLIC KEY BLOCK-----") != NULL;
         if (armored_gpg || packet_tag == 6u) {
           if (fseek(f, 0, SEEK_END) != 0) {
-            return SET_ERRNO(ERROR_CRYPTO_KEY,
-                             "Failed to seek OpenPGP public key file: %s",
-                             input);
+            return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to seek OpenPGP public key file: %s", input);
           }
           long file_size = ftell(f);
-          if (file_size <= 0 || file_size > 1024 * 1024 ||
-              fseek(f, 0, SEEK_SET) != 0) {
-            return SET_ERRNO(ERROR_CRYPTO_KEY,
-                             "Invalid OpenPGP public key file size: %ld bytes",
-                             file_size);
+          if (file_size <= 0 || file_size > 1024 * 1024 || fseek(f, 0, SEEK_SET) != 0) {
+            return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid OpenPGP public key file size: %ld bytes", file_size);
           }
           SAFE_MALLOC_DEFER_FREE(file_content, (size_t)file_size, uint8_t *);
           size_t content_read = fread(file_content, 1, (size_t)file_size, f);
           SAFE_FCLOSE(f);
           if (content_read != (size_t)file_size) {
-            return SET_ERRNO(ERROR_CRYPTO_KEY,
-                             "Failed to read OpenPGP public key file: %s",
-                             input);
+            return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to read OpenPGP public key file: %s", input);
           }
-          asciichat_error_t result =
-              parse_gpg_key_binary(file_content, content_read, key_out);
+          asciichat_error_t result = parse_gpg_key_binary(file_content, content_read, key_out);
           return result;
         }
         SAFE_FCLOSE(f);
@@ -243,11 +213,9 @@ asciichat_error_t parse_public_key(const char *input, public_key_t *key_out) {
   return SET_ERRNO(ERROR_CRYPTO_KEY, "Unsupported key format: %s", input);
 }
 
-asciichat_error_t parse_private_key(const char *key_path,
-                                    private_key_t *key_out) {
+asciichat_error_t parse_private_key(const char *key_path, private_key_t *key_out) {
   if (!key_path || !key_out) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid parameters for private key parsing");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters for private key parsing");
   }
 
   // Clear output structure
@@ -263,20 +231,14 @@ asciichat_error_t parse_private_key(const char *key_path,
     // Validate key ID format (must be 8, 16, or 40 hex characters)
     size_t key_id_len = strlen(key_id);
     if (key_id_len != 8 && key_id_len != 16 && key_id_len != 40) {
-      return SET_ERRNO(
-          ERROR_CRYPTO_KEY,
-          "Invalid GPG key ID length: %zu (expected 8, 16, or 40 hex chars)",
-          key_id_len);
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid GPG key ID length: %zu (expected 8, 16, or 40 hex chars)", key_id_len);
     }
 
     // Validate hex characters
     for (size_t i = 0; i < key_id_len; i++) {
       char c = key_id[i];
-      if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') ||
-            (c >= 'A' && c <= 'F'))) {
-        return SET_ERRNO(ERROR_CRYPTO_KEY,
-                         "Invalid GPG key ID: contains non-hex character '%c'",
-                         c);
+      if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))) {
+        return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid GPG key ID: contains non-hex character '%c'", c);
       }
     }
 
@@ -284,9 +246,7 @@ asciichat_error_t parse_private_key(const char *key_path,
     uint8_t public_key[ED25519_PUBLIC_KEY_SIZE];
     char keygrip[MAX_GPG_KEYGRIP_LEN];
     if (gpg_get_public_key(key_id, public_key, keygrip) != 0) {
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Failed to get public key from GPG for key ID: %s",
-                       key_id);
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to get public key from GPG for key ID: %s", key_id);
     }
 
     // Populate private_key_t structure for GPG agent use
@@ -298,12 +258,10 @@ asciichat_error_t parse_private_key(const char *key_path,
     memcpy(key_out->public_key, public_key, ED25519_PUBLIC_KEY_SIZE);
 
     // Store keygrip (for GPG agent signing operations)
-    platform_strncpy(key_out->gpg_keygrip, sizeof(key_out->gpg_keygrip),
-                     keygrip, sizeof(key_out->gpg_keygrip) - 1);
+    platform_strncpy(key_out->gpg_keygrip, sizeof(key_out->gpg_keygrip), keygrip, sizeof(key_out->gpg_keygrip) - 1);
 
     // Store comment for display
-    safe_snprintf(key_out->key_comment, sizeof(key_out->key_comment),
-                  "GPG key %s", key_id);
+    safe_snprintf(key_out->key_comment, sizeof(key_out->key_comment), "GPG key %s", key_id);
 
     // Clear the key.ed25519 field (we don't have the private key in memory)
     // The private key stays protected in GPG agent
@@ -312,19 +270,16 @@ asciichat_error_t parse_private_key(const char *key_path,
     // Set the public key in the second half of ed25519 key (standard Ed25519
     // format) This is for compatibility with code that expects the public key
     // at offset 32
-    memcpy(key_out->key.ed25519 + ED25519_SEED_SIZE, public_key,
-           ED25519_PUBLIC_KEY_SIZE);
+    memcpy(key_out->key.ed25519 + ED25519_SEED_SIZE, public_key, ED25519_PUBLIC_KEY_SIZE);
 
-    log_debug("Loaded GPG key %s (keygrip: %.40s) for agent signing", key_id,
-              keygrip);
+    log_debug("Loaded GPG key %s (keygrip: %.40s) for agent signing", key_id, keygrip);
     return ASCIICHAT_OK;
   }
 
   // Try to load file and detect format
   char *normalized_path = NULL;
   defer(SAFE_FREE(normalized_path));
-  asciichat_error_t path_result = path_validate_user_path(
-      key_path, PATH_ROLE_KEY_PRIVATE, &normalized_path);
+  asciichat_error_t path_result = path_validate_user_path(key_path, PATH_ROLE_KEY_PRIVATE, &normalized_path);
   if (path_result != ASCIICHAT_OK) {
     return path_result;
   }
@@ -332,8 +287,7 @@ asciichat_error_t parse_private_key(const char *key_path,
   // Read file content to detect format
   FILE *f = platform_fopen("file_stream", normalized_path, "rb");
   if (!f) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to open private key file: %s",
-                     key_path);
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to open private key file: %s", key_path);
   }
 
   // Read first 50 bytes to detect format
@@ -345,14 +299,12 @@ asciichat_error_t parse_private_key(const char *key_path,
   log_debug("Read %zu bytes from %s", bytes_read, key_path);
 
   // Check for PGP armored secret key format
-  if (strstr(header, "-----BEGIN PGP PRIVATE KEY") != NULL ||
-      strstr(header, "-----BEGIN PGP SECRET KEY") != NULL) {
+  if (strstr(header, "-----BEGIN PGP PRIVATE KEY") != NULL || strstr(header, "-----BEGIN PGP SECRET KEY") != NULL) {
     log_debug("Detected PGP armored secret key format in %s", key_path);
     // Load entire file for OpenPGP parsing
     f = platform_fopen("file_stream", normalized_path, "r");
     if (!f) {
-      return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to open GPG key file: %s",
-                       key_path);
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to open GPG key file: %s", key_path);
     }
 
     // Get file size
@@ -363,8 +315,7 @@ asciichat_error_t parse_private_key(const char *key_path,
     if (file_size <= 0 || file_size > 1024 * 1024) { // Sanity check: max 1MB
       fclose(f);
 
-      return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid GPG key file size: %ld bytes",
-                       file_size);
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid GPG key file size: %ld bytes", file_size);
     }
 
     SAFE_MALLOC_DEFER_FREE(file_content, (size_t)file_size + 1, char *);
@@ -375,8 +326,7 @@ asciichat_error_t parse_private_key(const char *key_path,
     // Parse OpenPGP armored secret key
     uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE];
     uint8_t ed25519_sk[ED25519_SEED_SIZE];
-    asciichat_error_t openpgp_result =
-        openpgp_parse_armored_seckey(file_content, ed25519_pk, ed25519_sk);
+    asciichat_error_t openpgp_result = openpgp_parse_armored_seckey(file_content, ed25519_pk, ed25519_sk);
 
     if (openpgp_result != ASCIICHAT_OK) {
       return openpgp_result;
@@ -398,52 +348,40 @@ asciichat_error_t parse_private_key(const char *key_path,
            ED25519_PUBLIC_KEY_SIZE); // Also store in public_key field
 
     // Store comment
-    safe_snprintf(key_out->key_comment, sizeof(key_out->key_comment),
-                  "GPG Ed25519 key from %s", key_path);
+    safe_snprintf(key_out->key_comment, sizeof(key_out->key_comment), "GPG Ed25519 key from %s", key_path);
 
     log_debug("Loaded unencrypted GPG Ed25519 key from %s", key_path);
     return ASCIICHAT_OK;
   }
 
   uint8_t first_packet = bytes_read > 0 ? (uint8_t)header[0] : 0;
-  unsigned int first_packet_tag =
-      (first_packet & 0x80u)
-          ? ((first_packet & 0x40u) ? (first_packet & 0x3fu)
-                                    : ((first_packet >> 2) & 0x0fu))
-          : 0u;
+  unsigned int first_packet_tag = (first_packet & 0x80u) ? ((first_packet & 0x40u) ? (first_packet & 0x3fu) : ((first_packet >> 2) & 0x0fu)) : 0u;
   if (bytes_read > 0 && first_packet_tag == 5u) {
     f = platform_fopen("file_stream", normalized_path, "rb");
     if (!f) {
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Failed to open binary OpenPGP key file: %s", key_path);
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to open binary OpenPGP key file: %s", key_path);
     }
     if (fseek(f, 0, SEEK_END) != 0) {
       (void)fclose(f);
 
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Failed to seek binary OpenPGP key file: %s", key_path);
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to seek binary OpenPGP key file: %s", key_path);
     }
     long file_size = ftell(f);
-    if (file_size <= 0 || file_size > 1024 * 1024 ||
-        fseek(f, 0, SEEK_SET) != 0) {
+    if (file_size <= 0 || file_size > 1024 * 1024 || fseek(f, 0, SEEK_SET) != 0) {
       (void)fclose(f);
 
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Invalid binary OpenPGP key file size: %ld bytes",
-                       file_size);
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid binary OpenPGP key file size: %ld bytes", file_size);
     }
     SAFE_MALLOC_DEFER_FREE(file_content, (size_t)file_size, uint8_t *);
     size_t content_read = fread(file_content, 1, (size_t)file_size, f);
     (void)fclose(f);
     if (content_read != (size_t)file_size) {
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Failed to read binary OpenPGP key file: %s", key_path);
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to read binary OpenPGP key file: %s", key_path);
     }
 
     uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE];
     uint8_t ed25519_sk[ED25519_SEED_SIZE];
-    asciichat_error_t openpgp_result = openpgp_parse_binary_seckey(
-        file_content, content_read, ed25519_pk, ed25519_sk);
+    asciichat_error_t openpgp_result = openpgp_parse_binary_seckey(file_content, content_read, ed25519_pk, ed25519_sk);
     sodium_memzero(file_content, content_read);
 
     if (openpgp_result != ASCIICHAT_OK)
@@ -453,11 +391,9 @@ asciichat_error_t parse_private_key(const char *key_path,
     key_out->use_gpg_agent = false;
     key_out->use_ssh_agent = false;
     memcpy(key_out->key.ed25519, ed25519_sk, ED25519_SEED_SIZE);
-    memcpy(key_out->key.ed25519 + ED25519_SEED_SIZE, ed25519_pk,
-           ED25519_PUBLIC_KEY_SIZE);
+    memcpy(key_out->key.ed25519 + ED25519_SEED_SIZE, ed25519_pk, ED25519_PUBLIC_KEY_SIZE);
     memcpy(key_out->public_key, ed25519_pk, ED25519_PUBLIC_KEY_SIZE);
-    safe_snprintf(key_out->key_comment, sizeof(key_out->key_comment),
-                  "GPG Ed25519 key from %s", key_path);
+    safe_snprintf(key_out->key_comment, sizeof(key_out->key_comment), "GPG Ed25519 key from %s", key_path);
     sodium_memzero(ed25519_sk, sizeof(ed25519_sk));
     return ASCIICHAT_OK;
   }
@@ -472,11 +408,9 @@ asciichat_error_t parse_private_key(const char *key_path,
 // Multi-Key Public Key Parsing
 // =============================================================================
 
-asciichat_error_t parse_public_keys(const char *input, public_key_t *keys_out,
-                                    size_t *num_keys, size_t max_keys) {
+asciichat_error_t parse_public_keys(const char *input, public_key_t *keys_out, size_t *num_keys, size_t max_keys) {
   if (!input || !keys_out || !num_keys || max_keys == 0) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid parameters for multi-key parsing");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters for multi-key parsing");
   }
 
   *num_keys = 0;
@@ -505,9 +439,7 @@ asciichat_error_t parse_public_keys(const char *input, public_key_t *keys_out,
         // Recursively parse this single specifier (will not re-enter comma
         // handling)
         size_t current_num = 0;
-        asciichat_error_t result =
-            parse_public_keys(specifier, &keys_out[*num_keys], &current_num,
-                              max_keys - *num_keys);
+        asciichat_error_t result = parse_public_keys(specifier, &keys_out[*num_keys], &current_num, max_keys - *num_keys);
         if (result == ASCIICHAT_OK && current_num > 0) {
           *num_keys += current_num;
         } else {
@@ -522,9 +454,7 @@ asciichat_error_t parse_public_keys(const char *input, public_key_t *keys_out,
     SAFE_FREE(input_copy);
 
     if (*num_keys == 0) {
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "No valid keys found in comma-separated list: %s",
-                       input);
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "No valid keys found in comma-separated list: %s", input);
     }
     return ASCIICHAT_OK;
   }
@@ -565,9 +495,7 @@ asciichat_error_t parse_public_keys(const char *input, public_key_t *keys_out,
     }
 
     if (result != ASCIICHAT_OK || num_fetched_keys == 0) {
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Failed to fetch keys from %s for user: %s",
-                       is_github ? "GitHub" : "GitLab", username);
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to fetch keys from %s for user: %s", is_github ? "GitHub" : "GitLab", username);
     }
 
     // Parse each fetched key (only Ed25519 keys will succeed)
@@ -585,13 +513,10 @@ asciichat_error_t parse_public_keys(const char *input, public_key_t *keys_out,
     SAFE_FREE(keys);
 
     if (*num_keys == 0) {
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "No valid Ed25519 keys found for %s user: %s",
-                       is_github ? "GitHub" : "GitLab", username);
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "No valid Ed25519 keys found for %s user: %s", is_github ? "GitHub" : "GitLab", username);
     }
 
-    log_debug("Parsed %zu Ed25519 key(s) from %s user: %s", *num_keys,
-              is_github ? "GitHub" : "GitLab", username);
+    log_debug("Parsed %zu Ed25519 key(s) from %s user: %s", *num_keys, is_github ? "GitHub" : "GitLab", username);
     return ASCIICHAT_OK;
   }
 
@@ -612,8 +537,7 @@ asciichat_error_t parse_public_keys(const char *input, public_key_t *keys_out,
 // Key Conversion Functions
 // =============================================================================
 
-asciichat_error_t public_key_to_x25519(const public_key_t *key,
-                                       uint8_t x25519_pk[X25519_KEY_SIZE]) {
+asciichat_error_t public_key_to_x25519(const public_key_t *key, uint8_t x25519_pk[X25519_KEY_SIZE]) {
   if (!key || !x25519_pk) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
   }
@@ -629,12 +553,10 @@ asciichat_error_t public_key_to_x25519(const public_key_t *key,
     return ed25519_to_x25519_public(key->key, x25519_pk);
   }
 
-  return SET_ERRNO(ERROR_CRYPTO_KEY,
-                   "Unsupported key type for X25519 conversion: %d", key->type);
+  return SET_ERRNO(ERROR_CRYPTO_KEY, "Unsupported key type for X25519 conversion: %d", key->type);
 }
 
-asciichat_error_t private_key_to_x25519(const private_key_t *key,
-                                        uint8_t x25519_sk[X25519_KEY_SIZE]) {
+asciichat_error_t private_key_to_x25519(const private_key_t *key, uint8_t x25519_sk[X25519_KEY_SIZE]) {
   if (!key || !x25519_sk) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
   }
@@ -651,16 +573,14 @@ asciichat_error_t private_key_to_x25519(const private_key_t *key,
     return ed25519_to_x25519_private(key->key.ed25519, x25519_sk);
   }
 
-  return SET_ERRNO(ERROR_CRYPTO_KEY,
-                   "Unsupported key type for X25519 conversion: %d", key->type);
+  return SET_ERRNO(ERROR_CRYPTO_KEY, "Unsupported key type for X25519 conversion: %d", key->type);
 }
 
 // =============================================================================
 // HTTPS Key Fetching Wrapper Functions
 // =============================================================================
 
-asciichat_error_t fetch_github_keys(const char *username, char ***keys_out,
-                                    size_t *num_keys, bool use_gpg) {
+asciichat_error_t fetch_github_keys(const char *username, char ***keys_out, size_t *num_keys, bool use_gpg) {
   if (!username || !keys_out || !num_keys) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
   }
@@ -672,8 +592,7 @@ asciichat_error_t fetch_github_keys(const char *username, char ***keys_out,
   }
 }
 
-asciichat_error_t fetch_gitlab_keys(const char *username, char ***keys_out,
-                                    size_t *num_keys, bool use_gpg) {
+asciichat_error_t fetch_gitlab_keys(const char *username, char ***keys_out, size_t *num_keys, bool use_gpg) {
   if (!username || !keys_out || !num_keys) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
   }
@@ -689,11 +608,9 @@ asciichat_error_t fetch_gitlab_keys(const char *username, char ***keys_out,
 // Key Formatting Functions
 // =============================================================================
 
-asciichat_error_t parse_keys_from_file(const char *path, public_key_t *keys,
-                                       size_t *num_keys, size_t max_keys) {
+asciichat_error_t parse_keys_from_file(const char *path, public_key_t *keys, size_t *num_keys, size_t max_keys) {
   if (!path || !keys || !num_keys || max_keys == 0) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid parameters for key file parsing");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters for key file parsing");
   }
 
   *num_keys = 0;
@@ -704,8 +621,7 @@ asciichat_error_t parse_keys_from_file(const char *path, public_key_t *keys,
 
   char *normalized_path = NULL;
   defer(SAFE_FREE(normalized_path));
-  asciichat_error_t path_result =
-      path_validate_user_path(path, PATH_ROLE_CLIENT_KEYS, &normalized_path);
+  asciichat_error_t path_result = path_validate_user_path(path, PATH_ROLE_CLIENT_KEYS, &normalized_path);
   if (path_result != ASCIICHAT_OK) {
     return path_result;
   }
@@ -720,35 +636,24 @@ asciichat_error_t parse_keys_from_file(const char *path, public_key_t *keys,
   char line[BUFFER_SIZE_LARGE];
   bool has_first_line = fgets(line, sizeof(line), f) != NULL;
   uint8_t first_packet = has_first_line ? (uint8_t)line[0] : 0;
-  unsigned int first_packet_tag =
-      (first_packet & 0x80u)
-          ? ((first_packet & 0x40u) ? (first_packet & 0x3fu)
-                                    : ((first_packet >> 2) & 0x0fu))
-          : 0u;
-  if (has_first_line &&
-      (strstr(line, "-----BEGIN PGP PUBLIC KEY BLOCK-----") != NULL ||
-       first_packet_tag == 6u)) {
+  unsigned int first_packet_tag = (first_packet & 0x80u) ? ((first_packet & 0x40u) ? (first_packet & 0x3fu) : ((first_packet >> 2) & 0x0fu)) : 0u;
+  if (has_first_line && (strstr(line, "-----BEGIN PGP PUBLIC KEY BLOCK-----") != NULL || first_packet_tag == 6u)) {
     if (fseek(f, 0, SEEK_END) != 0) {
-      return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to seek OpenPGP key file: %s",
-                       path);
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to seek OpenPGP key file: %s", path);
     }
     long file_size = ftell(f);
-    if (file_size <= 0 || file_size > 1024 * 1024 ||
-        fseek(f, 0, SEEK_SET) != 0) {
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Invalid OpenPGP key file size: %ld bytes", file_size);
+    if (file_size <= 0 || file_size > 1024 * 1024 || fseek(f, 0, SEEK_SET) != 0) {
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid OpenPGP key file size: %ld bytes", file_size);
     }
     SAFE_MALLOC_DEFER_FREE(armored_key, (size_t)file_size + 1, char *);
     size_t bytes_read = fread(armored_key, 1, (size_t)file_size, f);
 
     if (bytes_read != (size_t)file_size) {
-      return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to read OpenPGP key file: %s",
-                       path);
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to read OpenPGP key file: %s", path);
     }
     asciichat_error_t result;
     if (first_packet_tag == 6u) {
-      result = parse_gpg_key_binary((const uint8_t *)armored_key, bytes_read,
-                                    &keys[0]);
+      result = parse_gpg_key_binary((const uint8_t *)armored_key, bytes_read, &keys[0]);
     } else {
       armored_key[bytes_read] = '\0';
       result = parse_public_key(armored_key, &keys[0]);
@@ -776,8 +681,7 @@ asciichat_error_t parse_keys_from_file(const char *path, public_key_t *keys,
   return ASCIICHAT_OK;
 }
 
-void format_public_key(const public_key_t *key, char *output,
-                       size_t output_size) {
+void format_public_key(const public_key_t *key, char *output, size_t output_size) {
   if (!key || !output || output_size == 0) {
     return;
   }
@@ -794,8 +698,7 @@ void format_public_key(const public_key_t *key, char *output,
       hex_key[i * 2 + 1] = hex_byte[1];
     }
     hex_key[64] = '\0';
-    safe_snprintf(output, output_size, "ssh-ed25519 %s %s", hex_key,
-                  key->comment);
+    safe_snprintf(output, output_size, "ssh-ed25519 %s %s", hex_key, key->comment);
   } else if (key->type == KEY_TYPE_X25519) {
     // Format as hex X25519 key
     char hex_key[HEX_STRING_SIZE_32];
@@ -816,8 +719,7 @@ void format_public_key(const public_key_t *key, char *output,
 // Hex Encoding/Decoding Utilities
 // =============================================================================
 
-asciichat_error_t hex_decode(const char *hex, uint8_t *output,
-                             size_t output_len) {
+asciichat_error_t hex_decode(const char *hex, uint8_t *output, size_t output_len) {
   if (!hex || !output) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
   }
@@ -840,9 +742,7 @@ asciichat_error_t hex_decode(const char *hex, uint8_t *output,
 
     // Validate hex character
     if (*endptr != '\0' || byte > 255) {
-      return SET_ERRNO(ERROR_INVALID_PARAM,
-                       "Invalid hex character at position %zu: '%c%c'", i * 2,
-                       hex[i * 2], hex[i * 2 + 1]);
+      return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid hex character at position %zu: '%c%c'", i * 2, hex[i * 2], hex[i * 2 + 1]);
     }
 
     output[i] = (uint8_t)byte;

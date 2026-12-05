@@ -24,8 +24,7 @@
  * it applies to the requested mode. If it does, returns the help text.
  * If the option doesn't exist or doesn't apply to the mode, returns NULL.
  */
-const char *options_get_help_text(asciichat_mode_t mode,
-                                  const char *option_name) {
+const char *options_get_help_text(asciichat_mode_t mode, const char *option_name) {
   if (!option_name || !option_name[0]) {
     return NULL;
   }

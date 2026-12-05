@@ -66,8 +66,7 @@ static atomic_t g_session_log_readers = {0};
 
 /* Platform-specific log hook (weak, can be overridden by platform
  * implementations) */
-__attribute__((weak)) void platform_log_hook(log_level_t level,
-                                             const char *message) {
+__attribute__((weak)) void platform_log_hook(log_level_t level, const char *message) {
   (void)level;
   (void)message;
   // Default: no-op
@@ -102,41 +101,38 @@ static void log_terminal_printf(int fd, const char *format, ...) {
   int length = vsnprintf(buffer, sizeof(buffer), format, args);
   va_end(args);
   if (length > 0) {
-    size_t bytes =
-        (size_t)length < sizeof(buffer) ? (size_t)length : sizeof(buffer) - 1;
+    size_t bytes = (size_t)length < sizeof(buffer) ? (size_t)length : sizeof(buffer) - 1;
     ui_controller_write(fd, buffer, bytes);
   }
 }
 
 static struct log_system_t {
   /* Core logging I/O and state */
-  atomic_t file;         /* File descriptor (atomic for safe access) */
-  atomic_t json_file;    /* JSON output file descriptor (-1 = disabled) */
-  atomic_t level;        /* Log level as int for atomic ops */
-  lifecycle_t lifecycle; /* Initialization state machine */
+  atomic_t file;                      /* File descriptor (atomic for safe access) */
+  atomic_t json_file;                 /* JSON output file descriptor (-1 = disabled) */
+  atomic_t level;                     /* Log level as int for atomic ops */
+  lifecycle_t lifecycle;              /* Initialization state machine */
   char filename[LOG_MSG_BUFFER_SIZE]; /* Store filename (set once at init) */
   atomic_t current_size;              /* Track current file size */
 
   /* Terminal output control */
   atomic_t terminal_output_enabled; /* Control stderr output to terminal */
-  atomic_t force_stderr; /* Force all terminal logs to stderr (client mode) */
-  atomic_t
-      terminal_locked; /* True when a thread has exclusive terminal access */
-  atomic_t terminal_owner_thread; /* Thread that owns terminal output (stored as
-                                     uint64) */
+  atomic_t force_stderr;            /* Force all terminal logs to stderr (client mode) */
+  atomic_t terminal_locked;         /* True when a thread has exclusive terminal access */
+  atomic_t terminal_owner_thread;   /* Thread that owns terminal output (stored as
+                                       uint64) */
 
   /* Log level and formatting */
-  atomic_t level_manually_set; /* Track if level was set manually */
-  atomic_t
-      flush_delay_ms; /* Delay between each buffered log flush (0 = disabled) */
-  log_template_t *format; /* Compiled log format (NULL = use default) */
+  atomic_t level_manually_set;         /* Track if level was set manually */
+  atomic_t flush_delay_ms;             /* Delay between each buffered log flush (0 = disabled) */
+  log_template_t *format;              /* Compiled log format (NULL = use default) */
   log_template_t *format_console_only; /* Console-only format variant */
   atomic_t has_custom_format;          /* True if format was customized */
 
   /* Terminal capability detection and color scheme */
   terminal_capabilities_t terminal_caps; /* Detected terminal capabilities */
-  bool terminal_caps_initialized; /* Whether terminal caps were detected */
-  bool terminal_caps_detecting;   /* Guard against recursion during detection */
+  bool terminal_caps_initialized;        /* Whether terminal caps were detected */
+  bool terminal_caps_detecting;          /* Guard against recursion during detection */
 
   /* Shutdown state management */
   bool shutdown_saved_terminal_output; /* Saved state for log_shutdown_begin/end
@@ -144,7 +140,7 @@ static struct log_system_t {
   bool shutdown_in_progress;           /* Track if shutdown phase is active */
 
   /* Log rotation */
-  mutex_t rotation_mutex; /* Mutex for log rotation only (not for logging!) */
+  mutex_t rotation_mutex;               /* Mutex for log rotation only (not for logging!) */
   lifecycle_t rotation_mutex_lifecycle; /* Rotation mutex initialization state
                                            machine */
 
@@ -152,7 +148,7 @@ static struct log_system_t {
   atomic_ptr_t session_log_buffer; /* Pointer to registered session log buffer
                                       (can be NULL) */
 } g_log = {
-    .file = {0}, /* STDERR_FILENO (fd 2) - fd 0 is STDIN (read-only!) */
+    .file = {0},                         /* STDERR_FILENO (fd 2) - fd 0 is STDIN (read-only!) */
     .json_file = {.impl = (uint64_t)-1}, /* -1 = disabled (atomic_t initialized
                                             as uint64_t -1) */
     .level = {0},                        /* DEFAULT_LOG_LEVEL */
@@ -234,38 +230,34 @@ const char *get_level_string_padded(log_level_t level) {
   return result;
 }
 
-#define LOG_COLOR_COUNT                                                        \
-  8 /* DEV, DEBUG, WARN, INFO, ERROR, FATAL, GREY, RESET */
+#define LOG_COLOR_COUNT 8 /* DEV, DEBUG, WARN, INFO, ERROR, FATAL, GREY, RESET */
 
 /* Semantic colors are resolved through the shared live palette API. */
 
 /* Internal error macro - uses g_log directly, only used in this file */
 #ifdef NDEBUG
-#define LOGGING_INTERNAL_ERROR(error, message, ...)                            \
-  do {                                                                         \
-    errno_set_with_message(error, NULL, 0, NULL, message, ##__VA_ARGS__);      \
-    static const char *msg_header = "CRITICAL LOGGING SYSTEM ERROR: ";         \
-    log_terminal_printf(STDERR_FILENO, "%s %s\n",                              \
-                        colored_string(LOG_COLOR_ERROR, msg_header), message); \
-    int _log_fd = atomic_load_int(&g_log.file);                                \
-    platform_write(_log_fd, msg_header, strlen(msg_header));                   \
-    platform_write(_log_fd, message, strlen(message));                         \
-    platform_write(_log_fd, "\n", 1);                                          \
-    backtrace_print_simple(0);                                                 \
+#define LOGGING_INTERNAL_ERROR(error, message, ...)                                                      \
+  do {                                                                                                   \
+    errno_set_with_message(error, NULL, 0, NULL, message, ##__VA_ARGS__);                                \
+    static const char *msg_header = "CRITICAL LOGGING SYSTEM ERROR: ";                                   \
+    log_terminal_printf(STDERR_FILENO, "%s %s\n", colored_string(LOG_COLOR_ERROR, msg_header), message); \
+    int _log_fd = atomic_load_int(&g_log.file);                                                          \
+    platform_write(_log_fd, msg_header, strlen(msg_header));                                             \
+    platform_write(_log_fd, message, strlen(message));                                                   \
+    platform_write(_log_fd, "\n", 1);                                                                    \
+    backtrace_print_simple(0);                                                                           \
   } while (0)
 #else
-#define LOGGING_INTERNAL_ERROR(error, message, ...)                            \
-  do {                                                                         \
-    errno_set_with_message(error, __FILE__, __LINE__, __func__,                \
-                           message, ##__VA_ARGS__);                            \
-    static const char *msg_header = "CRITICAL LOGGING SYSTEM ERROR: ";         \
-    log_terminal_printf(STDERR_FILENO, "%s %s\n",                              \
-                        colored_string(LOG_COLOR_ERROR, msg_header), message); \
-    int _log_fd = atomic_load_int(&g_log.file);                                \
-    platform_write(_log_fd, msg_header, strlen(msg_header));                   \
-    platform_write(_log_fd, message, strlen(message));                         \
-    platform_write(_log_fd, "\n", 1);                                          \
-    backtrace_print_simple(0);                                                 \
+#define LOGGING_INTERNAL_ERROR(error, message, ...)                                                      \
+  do {                                                                                                   \
+    errno_set_with_message(error, __FILE__, __LINE__, __func__, message, ##__VA_ARGS__);                 \
+    static const char *msg_header = "CRITICAL LOGGING SYSTEM ERROR: ";                                   \
+    log_terminal_printf(STDERR_FILENO, "%s %s\n", colored_string(LOG_COLOR_ERROR, msg_header), message); \
+    int _log_fd = atomic_load_int(&g_log.file);                                                          \
+    platform_write(_log_fd, msg_header, strlen(msg_header));                                             \
+    platform_write(_log_fd, message, strlen(message));                                                   \
+    platform_write(_log_fd, "\n", 1);                                                                    \
+    backtrace_print_simple(0);                                                                           \
   } while (0)
 #endif
 
@@ -294,8 +286,7 @@ size_t get_current_time_formatted(char *time_buf) {
 
   int result = safe_snprintf(time_buf + len, 32 - len, ".%06ld", microseconds);
   if (result < 0 || result >= (int)(32 - len)) {
-    LOGGING_INTERNAL_ERROR(ERROR_INVALID_STATE,
-                           "Failed to format microseconds");
+    LOGGING_INTERNAL_ERROR(ERROR_INVALID_STATE, "Failed to format microseconds");
     return 0;
   }
 
@@ -314,8 +305,7 @@ char *format_message(const char *format, va_list args) {
   va_end(args_copy);
 
   if (size < 0) {
-    LOGGING_INTERNAL_ERROR(ERROR_INVALID_STATE,
-                           "Failed to format context message");
+    LOGGING_INTERNAL_ERROR(ERROR_INVALID_STATE, "Failed to format context message");
     return NULL;
   }
 
@@ -324,8 +314,7 @@ char *format_message(const char *format, va_list args) {
   int result = safe_vsnprintf(message, (size_t)size + 1, format, args);
   if (result < 0) {
     SAFE_FREE(message);
-    LOGGING_INTERNAL_ERROR(ERROR_INVALID_STATE,
-                           "Failed to format context message");
+    LOGGING_INTERNAL_ERROR(ERROR_INVALID_STATE, "Failed to format context message");
     return NULL;
   }
 
@@ -342,8 +331,7 @@ char *format_message(const char *format, va_list args) {
  * Ensures truncation happens at line boundaries ('\n') to avoid UTF-8 issues.
  * If no newline found, truncates at max_len to ensure safety.
  */
-static int truncate_at_whole_line(char *buffer, int current_len,
-                                  size_t max_len) {
+static int truncate_at_whole_line(char *buffer, int current_len, size_t max_len) {
   if (current_len < 0 || (size_t)current_len <= max_len) {
     return current_len; // No truncation needed
   }
@@ -386,10 +374,8 @@ static void validate_log_message_utf8(const char *message, const char *source) {
   if (!utf8_is_valid(message)) {
     // Use fprintf instead of log_warn to avoid infinite recursion
     // (this function is called from log_msg, which would create a loop)
-    log_terminal_printf(STDERR_FILENO, "[WARN] Invalid UTF-8 detected in %s\n",
-                        source);
-    log_terminal_printf(STDERR_FILENO, "[DEBUG] Invalid UTF-8 data: %s\n",
-                        message);
+    log_terminal_printf(STDERR_FILENO, "[WARN] Invalid UTF-8 detected in %s\n", source);
+    log_terminal_printf(STDERR_FILENO, "[DEBUG] Invalid UTF-8 data: %s\n", message);
   }
 }
 
@@ -406,28 +392,22 @@ static log_level_t parse_log_level_from_env(void) {
   }
 
   // Case-insensitive comparison
-  if (platform_strcasecmp(env_level, "DEV") == 0 ||
-      strcmp(env_level, "0") == 0) {
+  if (platform_strcasecmp(env_level, "DEV") == 0 || strcmp(env_level, "0") == 0) {
     return LOG_DEV;
   }
-  if (platform_strcasecmp(env_level, "DEBUG") == 0 ||
-      strcmp(env_level, "1") == 0) {
+  if (platform_strcasecmp(env_level, "DEBUG") == 0 || strcmp(env_level, "1") == 0) {
     return LOG_DEBUG;
   }
-  if (platform_strcasecmp(env_level, "INFO") == 0 ||
-      strcmp(env_level, "2") == 0) {
+  if (platform_strcasecmp(env_level, "INFO") == 0 || strcmp(env_level, "2") == 0) {
     return LOG_INFO;
   }
-  if (platform_strcasecmp(env_level, "WARN") == 0 ||
-      strcmp(env_level, "3") == 0) {
+  if (platform_strcasecmp(env_level, "WARN") == 0 || strcmp(env_level, "3") == 0) {
     return LOG_WARN;
   }
-  if (platform_strcasecmp(env_level, "ERROR") == 0 ||
-      strcmp(env_level, "4") == 0) {
+  if (platform_strcasecmp(env_level, "ERROR") == 0 || strcmp(env_level, "4") == 0) {
     return LOG_ERROR;
   }
-  if (platform_strcasecmp(env_level, "FATAL") == 0 ||
-      strcmp(env_level, "5") == 0) {
+  if (platform_strcasecmp(env_level, "FATAL") == 0 || strcmp(env_level, "5") == 0) {
     return LOG_FATAL;
   }
 
@@ -458,11 +438,9 @@ static void rotate_log_locked(void) {
   /* Open file for reading to get the tail */
   int read_file = platform_open("log_file_read", g_log.filename, O_RDONLY, 0);
   if (read_file < 0) {
-    log_error("Failed to open file descriptor for log rotation: fd=%d, path=%s",
-              read_file, g_log.filename);
+    log_error("Failed to open file descriptor for log rotation: fd=%d, path=%s", read_file, g_log.filename);
     /* Fall back to regular truncation */
-    int fd = platform_open("log_file_write", g_log.filename,
-                           O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
+    int fd = platform_open("log_file_write", g_log.filename, O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
     atomic_store_int(&g_log.file, fd);
     atomic_store_u64(&g_log.current_size, 0);
     return;
@@ -473,18 +451,15 @@ static void rotate_log_locked(void) {
   if (current_size < keep_size) {
     platform_close(read_file);
     /* Fall back to truncation since we don't have enough data to rotate */
-    int fd = platform_open("log_file_write", g_log.filename,
-                           O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
+    int fd = platform_open("log_file_write", g_log.filename, O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
     atomic_store_int(&g_log.file, fd);
     atomic_store_u64(&g_log.current_size, 0);
     return;
   }
-  if (lseek(read_file, (off_t)(current_size - keep_size), SEEK_SET) ==
-      (off_t)-1) {
+  if (lseek(read_file, (off_t)(current_size - keep_size), SEEK_SET) == (off_t)-1) {
     platform_close(read_file);
     /* Fall back to truncation */
-    int fd = platform_open("log_file_write", g_log.filename,
-                           O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
+    int fd = platform_open("log_file_write", g_log.filename, O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
     atomic_store_int(&g_log.file, fd);
     atomic_store_u64(&g_log.current_size, 0);
     return;
@@ -498,29 +473,23 @@ static void rotate_log_locked(void) {
 
   /* Read the tail into a temporary file */
   char temp_filename[PLATFORM_MAX_PATH_LENGTH];
-  int result = safe_snprintf(temp_filename, sizeof(temp_filename), "%s.tmp",
-                             g_log.filename);
+  int result = safe_snprintf(temp_filename, sizeof(temp_filename), "%s.tmp", g_log.filename);
   if (result <= 0 || result >= (int)sizeof(temp_filename)) {
-    LOGGING_INTERNAL_ERROR(ERROR_INVALID_STATE,
-                           "Failed to format temp filename");
+    LOGGING_INTERNAL_ERROR(ERROR_INVALID_STATE, "Failed to format temp filename");
     platform_close(read_file);
-    int fd = platform_open("log_file_append", g_log.filename,
-                           O_CREAT | O_RDWR | O_APPEND, FILE_PERM_PRIVATE);
+    int fd = platform_open("log_file_append", g_log.filename, O_CREAT | O_RDWR | O_APPEND, FILE_PERM_PRIVATE);
     atomic_store_int(&g_log.file, fd);
     return;
   }
 
-  int temp_file =
-      platform_open("log_file_temp", temp_filename,
-                    O_CREAT | O_WRONLY | O_TRUNC, FILE_PERM_PRIVATE);
+  int temp_file = platform_open("log_file_temp", temp_filename, O_CREAT | O_WRONLY | O_TRUNC, FILE_PERM_PRIVATE);
   if (temp_file < 0) {
     log_warn("Failed to open temporary file descriptor for log rotation: "
              "fd=%d, path=%s",
              temp_file, temp_filename);
     platform_close(read_file);
     /* Fall back to truncation */
-    int fd = platform_open("log_file_write", g_log.filename,
-                           O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
+    int fd = platform_open("log_file_write", g_log.filename, O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
     atomic_store_int(&g_log.file, fd);
     atomic_store_u64(&g_log.current_size, 0);
     return;
@@ -537,8 +506,7 @@ static void rotate_log_locked(void) {
       platform_close(temp_file);
       unlink(temp_filename);
       /* Fall back to truncation */
-      int fd = platform_open("log_file_write", g_log.filename,
-                             O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
+      int fd = platform_open("log_file_write", g_log.filename, O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
       atomic_store_int(&g_log.file, fd);
       atomic_store_u64(&g_log.current_size, 0);
       return;
@@ -553,20 +521,16 @@ static void rotate_log_locked(void) {
   if (rename(temp_filename, g_log.filename) != 0) {
     unlink(temp_filename); /* Clean up temp file */
     /* Fall back to truncation */
-    int fd = platform_open("log_file_write", g_log.filename,
-                           O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
+    int fd = platform_open("log_file_write", g_log.filename, O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
     atomic_store_int(&g_log.file, fd);
     atomic_store_u64(&g_log.current_size, 0);
     return;
   }
 
   /* Reopen for appending */
-  int new_fd = platform_open("log_file_append", g_log.filename,
-                             O_CREAT | O_RDWR | O_APPEND, FILE_PERM_PRIVATE);
+  int new_fd = platform_open("log_file_append", g_log.filename, O_CREAT | O_RDWR | O_APPEND, FILE_PERM_PRIVATE);
   if (new_fd < 0) {
-    LOGGING_INTERNAL_ERROR(ERROR_INVALID_STATE,
-                           "Failed to reopen rotated log file: %s",
-                           g_log.filename);
+    LOGGING_INTERNAL_ERROR(ERROR_INVALID_STATE, "Failed to reopen rotated log file: %s", g_log.filename);
     atomic_store_int(&g_log.file, STDERR_FILENO);
     g_log.filename[0] = '\0';
     atomic_store_u64(&g_log.current_size, 0);
@@ -579,9 +543,7 @@ static void rotate_log_locked(void) {
   get_current_time_formatted(time_buf);
 
   char log_msg[LOG_LOG_MSG_BUFFER_SIZE];
-  int log_msg_len = safe_snprintf(
-      log_msg, sizeof(log_msg),
-      "[%s] [INFO] Log tail-rotated (kept %zu bytes)\n", time_buf, new_size);
+  int log_msg_len = safe_snprintf(log_msg, sizeof(log_msg), "[%s] [INFO] Log tail-rotated (kept %zu bytes)\n", time_buf, new_size);
   if (log_msg_len > 0 && log_msg_len < (int)sizeof(log_msg)) {
     (void)platform_write(new_fd, log_msg, (size_t)log_msg_len);
   }
@@ -622,10 +584,11 @@ static void maybe_rotate_log(void) {
 
 static session_log_buffer_t *g_history;
 
-session_log_buffer_t *log_get_history_buffer(void) { return g_history; }
+session_log_buffer_t *log_get_history_buffer(void) {
+  return g_history;
+}
 
-void log_init(const char *filename, log_level_t level, bool force_stderr,
-              bool use_mmap) {
+void log_init(const char *filename, log_level_t level, bool force_stderr, bool use_mmap) {
 
   if (!g_history)
     g_history = session_log_buffer_create();
@@ -637,8 +600,7 @@ void log_init(const char *filename, log_level_t level, bool force_stderr,
 
   // Set basic config using atomic stores
   atomic_store_u64(&g_log.force_stderr, force_stderr);
-  bool preserve_terminal_output =
-      atomic_load_u64(&g_log.terminal_output_enabled);
+  bool preserve_terminal_output = atomic_load_u64(&g_log.terminal_output_enabled);
 
   // Force logs to stderr if stdout is piped/redirected
   // This prevents logs from contaminating piped/redirected output in
@@ -650,8 +612,7 @@ void log_init(const char *filename, log_level_t level, bool force_stderr,
 
   // Close any existing file (atomic load/store)
   int old_file = atomic_load_int(&g_log.file);
-  if (lifecycle_is_initialized(&g_log.lifecycle) && old_file >= 0 &&
-      old_file != STDERR_FILENO) {
+  if (lifecycle_is_initialized(&g_log.lifecycle) && old_file >= 0 && old_file != STDERR_FILENO) {
     platform_close(old_file);
     atomic_store_int(&g_log.file, -1);
   }
@@ -683,23 +644,18 @@ void log_init(const char *filename, log_level_t level, bool force_stderr,
       } else {
         // Mmap failed - use stderr only (atomic writes, lock-free)
         if (preserve_terminal_output) {
-          log_terminal_printf(
-              STDERR_FILENO,
-              "Mmap logging failed for %s, using stderr only (lock-free)\n",
-              filename);
+          log_terminal_printf(STDERR_FILENO, "Mmap logging failed for %s, using stderr only (lock-free)\n", filename);
         }
         atomic_store_int(&g_log.file, STDERR_FILENO);
         g_log.filename[0] = '\0';
       }
     } else {
       // Lock-free file I/O path - uses atomic write() syscalls
-      int fd = platform_open("log_file", filename, O_CREAT | O_RDWR | O_TRUNC,
-                             FILE_PERM_PRIVATE);
+      int fd = platform_open("log_file", filename, O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
       atomic_store_int(&g_log.file, (fd >= 0) ? fd : STDERR_FILENO);
       if (fd < 0) {
         if (preserve_terminal_output) {
-          log_terminal_printf(STDERR_FILENO, "Failed to open log file: %s\n",
-                              filename);
+          log_terminal_printf(STDERR_FILENO, "Failed to open log file: %s\n", filename);
         }
         g_log.filename[0] = '\0';
       }
@@ -720,8 +676,7 @@ void log_init(const char *filename, log_level_t level, bool force_stderr,
   atomic_store_u64(&g_log.terminal_output_enabled, preserve_terminal_output);
 
   // Reset terminal detection if needed
-  if (g_log.terminal_caps_initialized &&
-      !g_log.terminal_caps.detection_reliable) {
+  if (g_log.terminal_caps_initialized && !g_log.terminal_caps.detection_reliable) {
     g_log.terminal_caps_initialized = false;
   }
 
@@ -841,9 +796,13 @@ void log_set_force_stderr(bool enabled) {
   atomic_store_u64(&g_log.force_stderr, enabled);
 }
 
-bool log_get_force_stderr(void) { return atomic_load_u64(&g_log.force_stderr); }
+bool log_get_force_stderr(void) {
+  return atomic_load_u64(&g_log.force_stderr);
+}
 
-void log_set_json_output(int fd) { atomic_store_int(&g_log.json_file, fd); }
+void log_set_json_output(int fd) {
+  atomic_store_int(&g_log.json_file, fd);
+}
 
 void log_disable_file_output(void) {
   /* Close the current file if it's not stderr */
@@ -868,9 +827,7 @@ asciichat_error_t log_set_format(const char *format_str, bool console_only) {
   }
 
   /* Use default format if NULL or empty string */
-  const char *format_to_use = (format_str && format_str[0] != '\0')
-                                  ? format_str
-                                  : OPT_LOG_TEMPLATE_DEFAULT;
+  const char *format_to_use = (format_str && format_str[0] != '\0') ? format_str : OPT_LOG_TEMPLATE_DEFAULT;
   bool is_custom = (format_str && format_str[0] != '\0');
 
   /* Parse the format string (always parse, never skip) */
@@ -883,8 +840,7 @@ asciichat_error_t log_set_format(const char *format_str, bool console_only) {
 
   /* If console_only is true, we also need the default format for file output */
   if (console_only && is_custom) {
-    log_template_t *default_format =
-        log_template_parse(OPT_LOG_TEMPLATE_DEFAULT, false);
+    log_template_t *default_format = log_template_parse(OPT_LOG_TEMPLATE_DEFAULT, false);
 
     if (!default_format) {
       log_template_free(parsed_format);
@@ -939,8 +895,7 @@ void log_truncate_if_large(void) {
  * bytes) Strips ANSI escape codes from the buffer before writing to ensure
  * clean log files.
  */
-static void write_to_log_file_atomic(const char *buffer, int length,
-                                     const char *stripped_buffer) {
+static void write_to_log_file_atomic(const char *buffer, int length, const char *stripped_buffer) {
   if (length <= 0 || buffer == NULL) {
     return;
   }
@@ -970,10 +925,7 @@ static void write_to_log_file_atomic(const char *buffer, int length,
 /* Helper: Format log message header using the format system
  * Returns the number of characters written to the buffer
  */
-static int format_log_header(char *buffer, size_t buffer_size,
-                             log_level_t level, const char *timestamp,
-                             const char *file, int line, const char *func,
-                             bool use_colors, uint64_t time_nanoseconds) {
+static int format_log_header(char *buffer, size_t buffer_size, log_level_t level, const char *timestamp, const char *file, int line, const char *func, bool use_colors, uint64_t time_nanoseconds) {
   const log_template_t *format = g_log.format;
   if (!format) {
     LOGGING_INTERNAL_ERROR(ERROR_INVALID_STATE, "Log format not initialized");
@@ -989,9 +941,7 @@ static int format_log_header(char *buffer, size_t buffer_size,
     return -1;
   }
 
-  int written = log_template_apply(
-      format_check, buffer, buffer_size, level, timestamp, file, line, func,
-      thread_current_id(), "", use_colors, time_nanoseconds);
+  int written = log_template_apply(format_check, buffer, buffer_size, level, timestamp, file, line, func, thread_current_id(), "", use_colors, time_nanoseconds);
   if (written < 0 || written >= (int)buffer_size) {
     LOGGING_INTERNAL_ERROR(ERROR_INVALID_STATE, "Failed to format log header");
     return -1;
@@ -1010,10 +960,7 @@ static int format_log_header(char *buffer, size_t buffer_size,
  */
 static _Atomic bool g_terminal_log_colors;
 
-static void write_to_terminal_atomic(log_level_t level, const char *timestamp,
-                                     const char *file, int line,
-                                     const char *func, const char *fmt,
-                                     va_list args, uint64_t time_nanoseconds,
+static void write_to_terminal_atomic(log_level_t level, const char *timestamp, const char *file, int line, const char *func, const char *fmt, va_list args, uint64_t time_nanoseconds,
                                      bool capture_history) {
   // Prevent logging during shutdown - if logging lifecycle is being destroyed,
   // bail out to avoid use-after-free of the log template
@@ -1027,10 +974,7 @@ static void write_to_terminal_atomic(log_level_t level, const char *timestamp,
   FILE *output_stream = (fd == STDERR_FILENO) ? stderr : stdout;
   // Captured session logs still need formatting, but detecting the console
   // again would block their producer behind the presentation worker's writes.
-  bool use_colors =
-      presenting
-          ? atomic_load(&g_terminal_log_colors)
-          : terminal_should_color_output(fd, options_terminal_settings());
+  bool use_colors = presenting ? atomic_load(&g_terminal_log_colors) : terminal_should_color_output(fd, options_terminal_settings());
   if (!presenting)
     atomic_store(&g_terminal_log_colors, use_colors);
 
@@ -1053,29 +997,18 @@ static void write_to_terminal_atomic(log_level_t level, const char *timestamp,
   /* Apply format without colors first (plain version for grep matching)
    * Load format pointer once to prevent TOCTOU race condition where another
    * thread frees the format between our check and use. */
-  const log_template_t *format =
-      g_log.format_console_only ? g_log.format_console_only : g_log.format;
+  const log_template_t *format = g_log.format_console_only ? g_log.format_console_only : g_log.format;
   int plain_len = 0;
-  if (format &&
-      lifecycle_is_initialized(
-          &g_log.lifecycle)) { /* Double-check lifecycle is still active */
-    plain_len = log_template_apply(
-        format, plain_log_line, sizeof(plain_log_line), level, timestamp, file,
-        line, func, thread_current_id(), clean_msg, false, time_nanoseconds);
+  if (format && lifecycle_is_initialized(&g_log.lifecycle)) { /* Double-check lifecycle is still active */
+    plain_len = log_template_apply(format, plain_log_line, sizeof(plain_log_line), level, timestamp, file, line, func, thread_current_id(), clean_msg, false, time_nanoseconds);
   }
 
   /* For colored output, apply format with colors enabled */
   int colored_len = 0;
   if (use_colors && plain_len > 0) {
-    const log_template_t *format_check =
-        g_log.format_console_only ? g_log.format_console_only : g_log.format;
-    if (format_check &&
-        lifecycle_is_initialized(
-            &g_log.lifecycle)) { /* Re-verify lifecycle before use */
-      colored_len = log_template_apply(
-          format_check, colored_log_line, sizeof(colored_log_line), level,
-          timestamp, file, line, func, thread_current_id(), clean_msg, true,
-          time_nanoseconds);
+    const log_template_t *format_check = g_log.format_console_only ? g_log.format_console_only : g_log.format;
+    if (format_check && lifecycle_is_initialized(&g_log.lifecycle)) { /* Re-verify lifecycle before use */
+      colored_len = log_template_apply(format_check, colored_log_line, sizeof(colored_log_line), level, timestamp, file, line, func, thread_current_id(), clean_msg, true, time_nanoseconds);
     }
     /* If applying with colors failed, fall back to plain text */
     if (colored_len <= 0) {
@@ -1094,14 +1027,12 @@ static void write_to_terminal_atomic(log_level_t level, const char *timestamp,
   }
 
   if (capture_history)
-    session_log_buffer_append(g_history,
-                              colored_len > 0 ? colored_log_line : clean_msg);
+    session_log_buffer_append(g_history, colored_len > 0 ? colored_log_line : clean_msg);
 
   // Feed log to registered session log buffer (use colored version if
   // available, otherwise plain)
   atomic_fetch_add_u64_impl(&g_session_log_readers, 1);
-  session_log_buffer_t *buf =
-      (session_log_buffer_t *)atomic_ptr_load(&g_log.session_log_buffer);
+  session_log_buffer_t *buf = (session_log_buffer_t *)atomic_ptr_load(&g_log.session_log_buffer);
   if (buf && buf != g_history) {
     if (colored_len > 0 && colored_len < (int)sizeof(colored_log_line)) {
       session_log_buffer_append(buf, colored_log_line);
@@ -1137,18 +1068,15 @@ static void write_to_terminal_atomic(log_level_t level, const char *timestamp,
   if (msg_len <= 0 || msg_len >= (int)sizeof(msg_buffer)) {
     // Message formatting failed - skip filtering and try direct output
     /* A failed format is omitted; args may already have been consumed. */
-    log_terminal_printf(output_stream == stdout ? STDOUT_FILENO : STDERR_FILENO,
-                        "\n");
+    log_terminal_printf(output_stream == stdout ? STDOUT_FILENO : STDERR_FILENO, "\n");
     (void)fflush(output_stream);
     return;
   }
 
   // Handle log formatting errors
-  if (colored_len <= 0 || colored_len >= (int)sizeof(colored_log_line) ||
-      plain_len <= 0 || plain_len >= (int)sizeof(plain_log_line)) {
+  if (colored_len <= 0 || colored_len >= (int)sizeof(colored_log_line) || plain_len <= 0 || plain_len >= (int)sizeof(plain_log_line)) {
     // Formatting failed - try to output something
-    log_terminal_printf(output_stream == stdout ? STDOUT_FILENO : STDERR_FILENO,
-                        "%s\n", clean_msg);
+    log_terminal_printf(output_stream == stdout ? STDOUT_FILENO : STDERR_FILENO, "%s\n", clean_msg);
     (void)fflush(output_stream);
     return;
   }
@@ -1167,21 +1095,15 @@ static void write_to_terminal_atomic(log_level_t level, const char *timestamp,
     // When grep matches, highlight in the colored line
     if (match_len > 0 && colors != NULL) {
       // Apply highlighting to the full line, respecting existing ANSI codes
-      const char *highlighted_line = grep_highlight_colored(
-          colored_log_line, plain_log_line, match_start, match_len);
-      log_terminal_printf(output_stream == stdout ? STDOUT_FILENO
-                                                  : STDERR_FILENO,
-                          "%s\n", highlighted_line);
+      const char *highlighted_line = grep_highlight_colored(colored_log_line, plain_log_line, match_start, match_len);
+      log_terminal_printf(output_stream == stdout ? STDOUT_FILENO : STDERR_FILENO, "%s\n", highlighted_line);
     } else {
       // No grep match - output colored line as-is
-      log_terminal_printf(output_stream == stdout ? STDOUT_FILENO
-                                                  : STDERR_FILENO,
-                          "%s\n", colored_log_line);
+      log_terminal_printf(output_stream == stdout ? STDOUT_FILENO : STDERR_FILENO, "%s\n", colored_log_line);
     }
   } else {
     // No colors - output plain line
-    log_terminal_printf(output_stream == stdout ? STDOUT_FILENO : STDERR_FILENO,
-                        "%s\n", plain_log_line);
+    log_terminal_printf(output_stream == stdout ? STDOUT_FILENO : STDERR_FILENO, "%s\n", plain_log_line);
   }
 
   (void)fflush(output_stream);
@@ -1192,8 +1114,7 @@ static _Thread_local ui_notice_severity_t g_notice_severity;
 static _Thread_local bool g_notice_record_only;
 static _Thread_local bool g_notice_unfiltered;
 
-static void output_notice(log_level_t level, const char *file, int line,
-                          const char *func) {
+static void output_notice(log_level_t level, const char *file, int line, const char *func) {
   if (g_notice_record_only)
     return;
   const char *text = g_notice_text;
@@ -1214,33 +1135,21 @@ static void output_notice(log_level_t level, const char *file, int line,
   uint64_t time_ns = time_get_realtime_ns();
   get_current_time_formatted(timestamp);
   const log_template_t *format = g_log.format;
-  int plain_len =
-      format && plain_log_line
-          ? log_template_apply(format, plain_log_line, capacity, level,
-                               timestamp, file, line, func, thread_current_id(),
-                               text, false, time_ns)
-          : -1;
+  int plain_len = format && plain_log_line ? log_template_apply(format, plain_log_line, capacity, level, timestamp, file, line, func, thread_current_id(), text, false, time_ns) : -1;
   size_t start = 0, length = 0;
-  if (!GET_OPTION(quiet) &&
-      (log_get_terminal_output() || ui_controller_is_presenting() ||
-       severity == UI_NOTICE_FATAL) &&
-      plain_len > 0 && (size_t)plain_len < capacity &&
+  if (!GET_OPTION(quiet) && (log_get_terminal_output() || ui_controller_is_presenting() || severity == UI_NOTICE_FATAL) && plain_len > 0 && (size_t)plain_len < capacity &&
       grep_should_output(plain_log_line, &start, &length))
 #ifdef EMSCRIPTEN_BUILD
     log_plain("%s", text);
 #else
     if (ui_notice_present(severity, text) == ERROR_BUFFER_FULL)
-      log_warn_every(
-          US_PER_SEC_INT,
-          "Notice display queue is full; additional notices remain in the log");
+      log_warn_every(US_PER_SEC_INT, "Notice display queue is full; additional notices remain in the log");
 #endif
   SAFE_FREE(plain_log_line);
   g_notice_text = text;
 }
 
-static void notice_logv(ui_notice_severity_t severity, bool unfiltered,
-                        const char *file, int line, const char *func,
-                        const char *title, const char *format, va_list args) {
+static void notice_logv(ui_notice_severity_t severity, bool unfiltered, const char *file, int line, const char *func, const char *title, const char *format, va_list args) {
   if (!title || !format || !lifecycle_is_initialized(&g_log.lifecycle))
     return;
   char *body = format_message(format, args);
@@ -1259,10 +1168,7 @@ static void notice_logv(ui_notice_severity_t severity, bool unfiltered,
   g_notice_text = message;
   g_notice_severity = severity;
   g_notice_unfiltered = unfiltered;
-  log_level_t level = severity == UI_NOTICE_FATAL     ? LOG_FATAL
-                      : severity == UI_NOTICE_DANGER  ? LOG_ERROR
-                      : severity == UI_NOTICE_WARNING ? LOG_WARN
-                                                      : LOG_INFO;
+  log_level_t level = severity == UI_NOTICE_FATAL ? LOG_FATAL : severity == UI_NOTICE_DANGER ? LOG_ERROR : severity == UI_NOTICE_WARNING ? LOG_WARN : LOG_INFO;
   if (strlen(message) < 3000) {
     log_msg(level, file, line, func, "%s", message);
   } else {
@@ -1282,8 +1188,7 @@ static void notice_logv(ui_notice_severity_t severity, bool unfiltered,
       cursor += bytes;
     }
     g_notice_record_only = previous_record_only;
-    if ((unfiltered || level >= log_get_level()) &&
-        atomic_load_int(&g_log.json_file) < 0)
+    if ((unfiltered || level >= log_get_level()) && atomic_load_int(&g_log.json_file) < 0)
       output_notice(level, file, line, func);
   }
   g_notice_text = previous;
@@ -1293,25 +1198,21 @@ static void notice_logv(ui_notice_severity_t severity, bool unfiltered,
   SAFE_FREE(body);
 }
 
-void ui_notice_log(ui_notice_severity_t severity, const char *file, int line,
-                   const char *func, const char *title, const char *format,
-                   ...) {
+void ui_notice_log(ui_notice_severity_t severity, const char *file, int line, const char *func, const char *title, const char *format, ...) {
   va_list args;
   va_start(args, format);
   notice_logv(severity, false, file, line, func, title, format, args);
   va_end(args);
 }
 
-void ui_notice_announce(const char *file, int line, const char *func,
-                        const char *title, const char *format, ...) {
+void ui_notice_announce(const char *file, int line, const char *func, const char *title, const char *format, ...) {
   va_list args;
   va_start(args, format);
   notice_logv(UI_NOTICE_INFO, true, file, line, func, title, format, args);
   va_end(args);
 }
 
-void log_msg(log_level_t level, const char *file, int line, const char *func,
-             const char *fmt, ...) {
+void log_msg(log_level_t level, const char *file, int line, const char *func, const char *fmt, ...) {
 #ifndef __EMSCRIPTEN__
   va_list telemetry_args;
   va_start(telemetry_args, fmt);
@@ -1333,8 +1234,7 @@ void log_msg(log_level_t level, const char *file, int line, const char *func,
 
   uint64_t loaded_level = atomic_load_u64(&g_log.level);
 
-  if (level < (log_level_t)loaded_level &&
-      !(g_notice_text && g_notice_unfiltered)) {
+  if (level < (log_level_t)loaded_level && !(g_notice_text && g_notice_unfiltered)) {
     return;
   }
 #ifdef __EMSCRIPTEN__
@@ -1378,8 +1278,7 @@ void log_msg(log_level_t level, const char *file, int line, const char *func,
     if (!g_notice_text)
       session_log_buffer_append(g_history, msg_buffer);
     log_mmap_write(level, file, line, func, "%s", msg_buffer);
-    platform_systemd_journal_log(level, msg_buffer, "ascii-chat", file, line,
-                                 func);
+    platform_systemd_journal_log(level, msg_buffer, "ascii-chat", file, line, func);
 
     if (g_notice_text) {
       output_notice(level, file, line, func);
@@ -1387,9 +1286,7 @@ void log_msg(log_level_t level, const char *file, int line, const char *func,
     }
 
     // Terminal output (check with atomic loads)
-    if (atomic_load_u64(&g_log.terminal_output_enabled) &&
-        !atomic_load_bool(&g_log.terminal_locked) &&
-        !ui_controller_is_presenting()) {
+    if (atomic_load_u64(&g_log.terminal_output_enabled) && !atomic_load_bool(&g_log.terminal_locked) && !ui_controller_is_presenting()) {
       char time_buf[LOG_TIMESTAMP_BUFFER_SIZE];
       uint64_t time_ns = time_get_realtime_ns();
       get_current_time_formatted(time_buf);
@@ -1397,32 +1294,22 @@ void log_msg(log_level_t level, const char *file, int line, const char *func,
       // Choose output stream using unified routing logic
       int fd = terminal_choose_log_fd(level);
       FILE *output_stream = (fd == STDERR_FILENO) ? stderr : stdout;
-      bool use_colors =
-          terminal_should_color_output(fd, options_terminal_settings());
+      bool use_colors = terminal_should_color_output(fd, options_terminal_settings());
 
       char header_buffer[LOG_HEADER_BUFFER_SIZE];
-      int header_len =
-          format_log_header(header_buffer, sizeof(header_buffer), level,
-                            time_buf, file, line, func, use_colors, time_ns);
+      int header_len = format_log_header(header_buffer, sizeof(header_buffer), level, time_buf, file, line, func, use_colors, time_ns);
 
       if (header_len >= 0 && header_len < (int)sizeof(header_buffer)) {
         if (use_colors) {
           const char *colorized_msg = colorize_log_message(msg_buffer);
           const char **colors = log_get_color_array();
           if (colors) {
-            log_terminal_printf(
-                output_stream == stdout ? STDOUT_FILENO : STDERR_FILENO,
-                "%s%s%s%s\n", header_buffer, colors[LOG_COLOR_RESET],
-                colorized_msg, colors[LOG_COLOR_RESET]);
+            log_terminal_printf(output_stream == stdout ? STDOUT_FILENO : STDERR_FILENO, "%s%s%s%s\n", header_buffer, colors[LOG_COLOR_RESET], colorized_msg, colors[LOG_COLOR_RESET]);
           } else {
-            log_terminal_printf(output_stream == stdout ? STDOUT_FILENO
-                                                        : STDERR_FILENO,
-                                "%s%s\n", header_buffer, colorized_msg);
+            log_terminal_printf(output_stream == stdout ? STDOUT_FILENO : STDERR_FILENO, "%s%s\n", header_buffer, colorized_msg);
           }
         } else {
-          log_terminal_printf(output_stream == stdout ? STDOUT_FILENO
-                                                      : STDERR_FILENO,
-                              "%s%s\n", header_buffer, msg_buffer);
+          log_terminal_printf(output_stream == stdout ? STDOUT_FILENO : STDERR_FILENO, "%s%s\n", header_buffer, msg_buffer);
         }
         (void)fflush(output_stream);
       }
@@ -1441,18 +1328,14 @@ void log_msg(log_level_t level, const char *file, int line, const char *func,
   char log_buffer[LOG_MSG_BUFFER_SIZE];
   va_list args;
   va_start(args, fmt);
-  int header_len =
-      format_log_header(log_buffer, sizeof(log_buffer), level, time_buf, file,
-                        line, func, false, time_ns);
+  int header_len = format_log_header(log_buffer, sizeof(log_buffer), level, time_buf, file, line, func, false, time_ns);
   if (header_len < 0 || header_len >= (int)sizeof(log_buffer)) {
     LOGGING_INTERNAL_ERROR(ERROR_INVALID_STATE, "Failed to format log header");
     va_end(args);
     return;
   }
   int msg_len = header_len;
-  int formatted_len =
-      safe_vsnprintf(log_buffer + header_len,
-                     sizeof(log_buffer) - (size_t)header_len, fmt, args);
+  int formatted_len = safe_vsnprintf(log_buffer + header_len, sizeof(log_buffer) - (size_t)header_len, fmt, args);
   if (formatted_len < 0) {
     LOGGING_INTERNAL_ERROR(ERROR_INVALID_STATE, "Failed to format log message");
     va_end(args);
@@ -1472,8 +1355,7 @@ void log_msg(log_level_t level, const char *file, int line, const char *func,
   va_end(args);
   // Validate UTF-8 in formatted message
   validate_log_message_utf8(log_buffer, "leveled log message");
-  platform_systemd_journal_log(level, log_buffer + header_len, "ascii-chat",
-                               file, line, func);
+  platform_systemd_journal_log(level, log_buffer + header_len, "ascii-chat", file, line, func);
 
   // Extract the user message part (without header) for JSON logging
   const char *user_message = log_buffer + header_len;
@@ -1516,8 +1398,7 @@ void log_msg(log_level_t level, const char *file, int line, const char *func,
     // flag
     if (atomic_load_u64(&g_log.terminal_output_enabled)) {
       int console_fd = terminal_choose_log_fd(level);
-      log_json_write(console_fd, level, time_ns, file, line, func,
-                     json_message);
+      log_json_write(console_fd, level, time_ns, file, line, func, json_message);
     }
   } else {
     // Text format: output to file and terminal
@@ -1537,14 +1418,12 @@ void log_msg(log_level_t level, const char *file, int line, const char *func,
     // Write to terminal (atomic state checks)
     va_list args_terminal;
     va_start(args_terminal, fmt);
-    write_to_terminal_atomic(level, time_buf, file, line, func, fmt,
-                             args_terminal, time_ns, true);
+    write_to_terminal_atomic(level, time_buf, file, line, func, fmt, args_terminal, time_ns, true);
     va_end(args_terminal);
   }
 }
 
-void log_terminal_msg(log_level_t level, const char *file, int line,
-                      const char *func, const char *fmt, ...) {
+void log_terminal_msg(log_level_t level, const char *file, int line, const char *func, const char *fmt, ...) {
   // Lock-free: only uses atomic loads, no mutex
   if (!lifecycle_is_initialized(&g_log.lifecycle)) {
     return;
@@ -1561,17 +1440,12 @@ void log_terminal_msg(log_level_t level, const char *file, int line,
 
   va_list args;
   va_start(args, fmt);
-  write_to_terminal_atomic(level, time_buf, file, line, func, fmt, args,
-                           time_ns, true);
+  write_to_terminal_atomic(level, time_buf, file, line, func, fmt, args, time_ns, true);
   va_end(args);
 }
 
-static void log_colored_msg_internal(log_level_t level, const char *file,
-                                     int line, const char *func,
-                                     const char *colored_message,
-                                     const char *plain_message, bool persist) {
-  if (!colored_message || !plain_message ||
-      !lifecycle_is_initialized(&g_log.lifecycle)) {
+static void log_colored_msg_internal(log_level_t level, const char *file, int line, const char *func, const char *colored_message, const char *plain_message, bool persist) {
+  if (!colored_message || !plain_message || !lifecycle_is_initialized(&g_log.lifecycle)) {
     return;
   }
   if (level < (log_level_t)atomic_load_u64(&g_log.level)) {
@@ -1580,10 +1454,7 @@ static void log_colored_msg_internal(log_level_t level, const char *file,
 
   bool presenting = ui_controller_is_presenting();
   int fd = presenting ? STDERR_FILENO : terminal_choose_log_fd(level);
-  bool use_colors =
-      presenting
-          ? atomic_load(&g_terminal_log_colors)
-          : terminal_should_color_output(fd, options_terminal_settings());
+  bool use_colors = presenting ? atomic_load(&g_terminal_log_colors) : terminal_should_color_output(fd, options_terminal_settings());
   if (!presenting) {
     atomic_store(&g_terminal_log_colors, use_colors);
   }
@@ -1594,21 +1465,17 @@ static void log_colored_msg_internal(log_level_t level, const char *file,
 
   char colored_header[LOG_HEADER_BUFFER_SIZE] = {0};
   char plain_header[LOG_HEADER_BUFFER_SIZE] = {0};
-  if (format_log_header(colored_header, sizeof(colored_header), level, time_buf,
-                        file, line, func, use_colors, time_ns) < 0) {
+  if (format_log_header(colored_header, sizeof(colored_header), level, time_buf, file, line, func, use_colors, time_ns) < 0) {
     colored_header[0] = '\0';
   }
-  if (format_log_header(plain_header, sizeof(plain_header), level, time_buf,
-                        file, line, func, false, time_ns) < 0) {
+  if (format_log_header(plain_header, sizeof(plain_header), level, time_buf, file, line, func, false, time_ns) < 0) {
     plain_header[0] = '\0';
   }
 
   char colored_entry[LOG_TERMINAL_ENTRY_BUFFER_SIZE];
   char plain_entry[LOG_TERMINAL_ENTRY_BUFFER_SIZE];
-  safe_snprintf(colored_entry, sizeof(colored_entry), "%s%s", colored_header,
-                colored_message);
-  safe_snprintf(plain_entry, sizeof(plain_entry), "%s%s", plain_header,
-                plain_message);
+  safe_snprintf(colored_entry, sizeof(colored_entry), "%s%s", colored_header, colored_message);
+  safe_snprintf(plain_entry, sizeof(plain_entry), "%s%s", plain_header, plain_message);
 
   int json_fd = atomic_load_int(&g_log.json_file);
   if (persist && json_fd >= 0) {
@@ -1623,14 +1490,11 @@ static void log_colored_msg_internal(log_level_t level, const char *file,
   }
 
   const char *terminal_message = use_colors ? colored_entry : plain_entry;
-  session_log_buffer_append(g_history,
-                            json_fd >= 0 ? plain_message : terminal_message);
+  session_log_buffer_append(g_history, json_fd >= 0 ? plain_message : terminal_message);
   atomic_fetch_add_u64_impl(&g_session_log_readers, 1);
-  session_log_buffer_t *buffer =
-      (session_log_buffer_t *)atomic_ptr_load(&g_log.session_log_buffer);
+  session_log_buffer_t *buffer = (session_log_buffer_t *)atomic_ptr_load(&g_log.session_log_buffer);
   if (buffer && buffer != g_history) {
-    session_log_buffer_append(buffer,
-                              json_fd >= 0 ? plain_message : terminal_message);
+    session_log_buffer_append(buffer, json_fd >= 0 ? plain_message : terminal_message);
   }
   atomic_fetch_sub_u64_impl(&g_session_log_readers, 1);
 
@@ -1657,8 +1521,7 @@ static void log_colored_msg_internal(log_level_t level, const char *file,
 
   const char *output = terminal_message;
   if (use_colors && match_len > 0 && log_get_color_array() != NULL) {
-    output = grep_highlight_colored(colored_entry, plain_entry, match_start,
-                                    match_len);
+    output = grep_highlight_colored(colored_entry, plain_entry, match_start, match_len);
   }
   size_t output_len = strlen(output);
   ui_controller_write(fd, output, output_len);
@@ -1667,19 +1530,12 @@ static void log_colored_msg_internal(log_level_t level, const char *file,
   }
 }
 
-void log_colored_msg_impl(log_level_t level, const char *file, int line,
-                          const char *func, const char *colored_message,
-                          const char *plain_message) {
-  log_colored_msg_internal(level, file, line, func, colored_message,
-                           plain_message, true);
+void log_colored_msg_impl(log_level_t level, const char *file, int line, const char *func, const char *colored_message, const char *plain_message) {
+  log_colored_msg_internal(level, file, line, func, colored_message, plain_message, true);
 }
 
-void log_terminal_colored_msg_impl(log_level_t level, const char *file,
-                                   int line, const char *func,
-                                   const char *colored_message,
-                                   const char *plain_message) {
-  log_colored_msg_internal(level, file, line, func, colored_message,
-                           plain_message, false);
+void log_terminal_colored_msg_impl(log_level_t level, const char *file, int line, const char *func, const char *colored_message, const char *plain_message) {
+  log_colored_msg_internal(level, file, line, func, colored_message, plain_message, false);
 }
 
 void log_plain_msg(const char *fmt, ...) {
@@ -1718,9 +1574,7 @@ void log_plain_msg(const char *fmt, ...) {
       get_current_time_formatted(time_buf);
 
       char header_buffer[LOG_HEADER_BUFFER_SIZE];
-      int header_len = format_log_header(
-          header_buffer, sizeof(header_buffer), LOG_INFO, time_buf,
-          "lib/log/logging.c", 0, "log_plain_msg", false, time_ns);
+      int header_len = format_log_header(header_buffer, sizeof(header_buffer), LOG_INFO, time_buf, "lib/log/logging.c", 0, "log_plain_msg", false, time_ns);
 
       if (header_len > 0) {
         write_to_log_file_atomic(header_buffer, header_len, NULL);
@@ -1754,8 +1608,7 @@ void log_plain_msg(const char *fmt, ...) {
     // Output JSON for plain messages too
     uint64_t time_ns = time_get_realtime_ns();
     int console_fd = terminal_choose_log_fd(LOG_INFO);
-    log_json_write(console_fd, LOG_INFO, time_ns, __FILE__, __LINE__,
-                   "log_plain_msg", log_buffer);
+    log_json_write(console_fd, LOG_INFO, time_ns, __FILE__, __LINE__, "log_plain_msg", log_buffer);
   } else {
     // Choose output stream using unified routing logic (LOG_INFO level)
     int fd = terminal_choose_log_fd(LOG_INFO);
@@ -1764,21 +1617,16 @@ void log_plain_msg(const char *fmt, ...) {
     // Apply colorization for TTY output
     if (terminal_should_color_output(fd, options_terminal_settings())) {
       const char *colorized_msg = colorize_log_message(log_buffer);
-      log_terminal_printf(output_stream == stdout ? STDOUT_FILENO
-                                                  : STDERR_FILENO,
-                          "%s\n", colorized_msg);
+      log_terminal_printf(output_stream == stdout ? STDOUT_FILENO : STDERR_FILENO, "%s\n", colorized_msg);
     } else {
-      log_terminal_printf(output_stream == stdout ? STDOUT_FILENO
-                                                  : STDERR_FILENO,
-                          "%s\n", log_buffer);
+      log_terminal_printf(output_stream == stdout ? STDOUT_FILENO : STDERR_FILENO, "%s\n", log_buffer);
     }
     (void)fflush(output_stream);
   }
 }
 
 // Helper for log_plain_stderr variants (lock-free)
-static void log_plain_stderr_internal_atomic(const char *fmt, va_list args,
-                                             bool add_newline) {
+static void log_plain_stderr_internal_atomic(const char *fmt, va_list args, bool add_newline) {
   char log_buffer[LOG_MSG_BUFFER_SIZE];
   int msg_len = safe_vsnprintf(log_buffer, sizeof(log_buffer), fmt, args);
 
@@ -1806,9 +1654,7 @@ static void log_plain_stderr_internal_atomic(const char *fmt, va_list args,
       get_current_time_formatted(time_buf);
 
       char header_buffer[LOG_HEADER_BUFFER_SIZE];
-      int header_len = format_log_header(
-          header_buffer, sizeof(header_buffer), LOG_INFO, time_buf,
-          "lib/log/logging.c", 0, "log_plain_stderr_msg", false, time_ns);
+      int header_len = format_log_header(header_buffer, sizeof(header_buffer), LOG_INFO, time_buf, "lib/log/logging.c", 0, "log_plain_stderr_msg", false, time_ns);
 
       if (header_len > 0) {
         write_to_log_file_atomic(header_buffer, header_len, NULL);
@@ -1873,8 +1719,7 @@ void log_plain_stderr_nonewline_msg(const char *fmt, ...) {
  *
  * Writes to stdout and log file without timestamps or log levels.
  */
-static void log_plain_stdout_internal_atomic(const char *fmt, va_list args,
-                                             bool add_newline) {
+static void log_plain_stdout_internal_atomic(const char *fmt, va_list args, bool add_newline) {
   char log_buffer[LOG_MSG_BUFFER_SIZE];
   int msg_len = safe_vsnprintf(log_buffer, sizeof(log_buffer), fmt, args);
 
@@ -1902,9 +1747,7 @@ static void log_plain_stdout_internal_atomic(const char *fmt, va_list args,
       get_current_time_formatted(time_buf);
 
       char header_buffer[LOG_HEADER_BUFFER_SIZE];
-      int header_len = format_log_header(
-          header_buffer, sizeof(header_buffer), LOG_INFO, time_buf,
-          "lib/log/logging.c", 0, "log_plain_stdout_msg", false, time_ns);
+      int header_len = format_log_header(header_buffer, sizeof(header_buffer), LOG_INFO, time_buf, "lib/log/logging.c", 0, "log_plain_stdout_msg", false, time_ns);
 
       if (header_len > 0) {
         write_to_log_file_atomic(header_buffer, header_len, NULL);
@@ -1983,8 +1826,7 @@ void log_file_msg(const char *fmt, ...) {
   }
 }
 
-static const char *
-log_network_direction_label(remote_log_direction_t direction) {
+static const char *log_network_direction_label(remote_log_direction_t direction) {
   switch (direction) {
   case REMOTE_LOG_DIRECTION_SERVER_TO_CLIENT:
     return "server→client";
@@ -1995,11 +1837,7 @@ log_network_direction_label(remote_log_direction_t direction) {
   }
 }
 
-asciichat_error_t log_net_message(struct acip_transport *transport,
-                                  log_level_t level,
-                                  remote_log_direction_t direction,
-                                  const char *file, int line, const char *func,
-                                  const char *fmt, ...) {
+asciichat_error_t log_net_message(struct acip_transport *transport, log_level_t level, remote_log_direction_t direction, const char *file, int line, const char *func, const char *fmt, ...) {
   if (!fmt) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Format string is NULL");
   }
@@ -2012,11 +1850,9 @@ asciichat_error_t log_net_message(struct acip_transport *transport,
 
   if (!formatted) {
     asciichat_error_context_t current;
-    asciichat_error_t current_error =
-        errno_peek_since(format_scope, &current) ? current.code : ASCIICHAT_OK;
+    asciichat_error_t current_error = errno_peek_since(format_scope, &current) ? current.code : ASCIICHAT_OK;
     if (current_error == ASCIICHAT_OK) {
-      current_error =
-          SET_ERRNO(ERROR_MEMORY, "Failed to format network log message");
+      current_error = SET_ERRNO(ERROR_MEMORY, "Failed to format network log message");
     }
     return current_error;
   }
@@ -2024,14 +1860,11 @@ asciichat_error_t log_net_message(struct acip_transport *transport,
   asciichat_error_t send_result = ASCIICHAT_OK;
   if (!transport) {
     send_result = SET_ERRNO(ERROR_INVALID_PARAM, "Missing log transport");
-    log_msg(LOG_WARN, file, line, func,
-            "Skipping remote log message: transport unavailable");
+    log_msg(LOG_WARN, file, line, func, "Skipping remote log message: transport unavailable");
   } else {
     send_result = acip_send_remote_log(transport, level, direction, formatted);
     if (send_result != ASCIICHAT_OK) {
-      log_msg(LOG_WARN, file, line, func,
-              "Failed to send remote log message: %s",
-              asciichat_error_string(send_result));
+      log_msg(LOG_WARN, file, line, func, "Failed to send remote log message: %s", asciichat_error_string(send_result));
     }
   }
 
@@ -2086,11 +1919,9 @@ void log_redetect_terminal_capabilities(void) {
   // detected) This ensures we get proper detection after logging is ready,
   // replacing any defaults Once we have reliable detection, never re-detect to
   // keep colors consistent
-  if (!g_log.terminal_caps_initialized ||
-      !g_log.terminal_caps.detection_reliable) {
+  if (!g_log.terminal_caps_initialized || !g_log.terminal_caps.detection_reliable) {
     g_log.terminal_caps_detecting = true;
-    detect_terminal_capabilities_into(options_terminal_settings(),
-                                      &g_log.terminal_caps);
+    detect_terminal_capabilities_into(options_terminal_settings(), &g_log.terminal_caps);
     g_log.terminal_caps_detecting = false;
     g_log.terminal_caps_initialized = true;
 
@@ -2098,9 +1929,7 @@ void log_redetect_terminal_capabilities(void) {
     // correct colors
     log_debug("Terminal capabilities: color_level=%d, capabilities=0x%x, "
               "utf8=%s, fps=%d",
-              g_log.terminal_caps.color_level, g_log.terminal_caps.capabilities,
-              g_log.terminal_caps.utf8_support ? "yes" : "no",
-              g_log.terminal_caps.desired_fps);
+              g_log.terminal_caps.color_level, g_log.terminal_caps.capabilities, g_log.terminal_caps.utf8_support ? "yes" : "no", g_log.terminal_caps.desired_fps);
 
     // Now that we've detected once with reliable results, keep these colors
     // consistent for all future logs
@@ -2116,8 +1945,7 @@ static _Thread_local const char *live_log_codes[COLORSCHEME_LOG_COLOR_COUNT];
 
 const char **log_get_color_array(void) {
   init_terminal_capabilities();
-  colorscheme_current_palette(&live_log_palette,
-                              g_log.terminal_caps.color_level);
+  colorscheme_current_palette(&live_log_palette, g_log.terminal_caps.color_level);
   for (int i = 0; i < 8; ++i)
     live_log_codes[i] = live_log_palette.codes[i];
   return live_log_codes;
@@ -2160,8 +1988,7 @@ const char *log_level_color_for_output(log_color_t color, bool enabled) {
   if (mode == TERM_COLOR_NONE && GET_OPTION(color_mode) == TERM_COLOR_AUTO)
     mode = TERM_COLOR_16;
   colorscheme_current_palette(&palette, mode);
-  return palette
-      .codes[color >= 0 && color <= LOG_COLOR_RESET ? color : LOG_COLOR_RESET];
+  return palette.codes[color >= 0 && color <= LOG_COLOR_RESET ? color : LOG_COLOR_RESET];
 }
 
 /* ============================================================================
@@ -2170,8 +1997,7 @@ const char *log_level_color_for_output(log_color_t color, bool enabled) {
  */
 
 void log_init_colors(void) {
-  if (g_log.terminal_caps_detecting ||
-      !lifecycle_is_initialized(&g_log.lifecycle))
+  if (g_log.terminal_caps_detecting || !lifecycle_is_initialized(&g_log.lifecycle))
     return;
   colorscheme_get_active_scheme();
 }
@@ -2222,8 +2048,7 @@ void log_shutdown_begin(void) {
   }
 
   /* Save current terminal output state and disable console output */
-  g_log.shutdown_saved_terminal_output =
-      atomic_load_u64(&g_log.terminal_output_enabled);
+  g_log.shutdown_saved_terminal_output = atomic_load_u64(&g_log.terminal_output_enabled);
   atomic_store_bool(&g_log.terminal_output_enabled, false);
   g_log.shutdown_in_progress = true;
 }
@@ -2234,8 +2059,7 @@ void log_shutdown_end(void) {
   }
 
   /* Restore previous terminal output state */
-  atomic_store_u64(&g_log.terminal_output_enabled,
-                   g_log.shutdown_saved_terminal_output);
+  atomic_store_u64(&g_log.terminal_output_enabled, g_log.shutdown_saved_terminal_output);
   g_log.shutdown_in_progress = false;
 }
 
@@ -2300,8 +2124,7 @@ session_log_buffer_t *log_get_session_log_buffer(void) {
  * FUNC(): MESSAGE And recolors it with appropriate ANSI codes matching the
  * colored format.
  */
-size_t log_recolor_plain_entry(const char *plain_line, char *colored_buf,
-                               size_t buf_size) {
+size_t log_recolor_plain_entry(const char *plain_line, char *colored_buf, size_t buf_size) {
   if (!plain_line || !colored_buf || buf_size < 128) {
     return 0;
   }
@@ -2447,8 +2270,7 @@ size_t log_recolor_plain_entry(const char *plain_line, char *colored_buf,
   // parse
   if (strncmp(p, "in ", 3) == 0) {
     p += 3; // Skip "in "
-  } else if (*p == 'i' && *(p + 1) == 'n' &&
-             (*(p + 2) == ' ' || *(p + 2) == '\t')) {
+  } else if (*p == 'i' && *(p + 1) == 'n' && (*(p + 2) == ' ' || *(p + 2) == '\t')) {
     // Allow tab after "in"
     p += 2; // Skip "in"
     while (*p && (*p == ' ' || *p == '\t')) {
@@ -2470,8 +2292,7 @@ size_t log_recolor_plain_entry(const char *plain_line, char *colored_buf,
   size_t func_len = p - func_start;
 
   // Trim trailing whitespace from function name
-  while (func_len > 0 && (func_start[func_len - 1] == ' ' ||
-                          func_start[func_len - 1] == '\t')) {
+  while (func_len > 0 && (func_start[func_len - 1] == ' ' || func_start[func_len - 1] == '\t')) {
     func_len--;
   }
 
@@ -2529,12 +2350,8 @@ size_t log_recolor_plain_entry(const char *plain_line, char *colored_buf,
   const char *func_color = colors[0]; // DEV/Orange
   const char *tid_color = colors[6];  // GREY
 
-  int len = safe_snprintf(
-      work_buffer, sizeof(work_buffer),
-      "[%s%s%s] [%s%s%s] [tid:%s%llu%s] %s%s%s:%s%d%s in %s%s%s(): %s",
-      level_color, timestamp, reset, level_color, level_str, reset, tid_color,
-      (unsigned long long)tid, reset, file_color, file_path, reset, line_color,
-      line_num, reset, func_color, func_name, reset, message);
+  int len = safe_snprintf(work_buffer, sizeof(work_buffer), "[%s%s%s] [%s%s%s] [tid:%s%llu%s] %s%s%s:%s%d%s in %s%s%s(): %s", level_color, timestamp, reset, level_color, level_str, reset, tid_color,
+                          (unsigned long long)tid, reset, file_color, file_path, reset, line_color, line_num, reset, func_color, func_name, reset, message);
 
   if (len <= 0 || len >= (int)sizeof(work_buffer)) {
     return 0;
@@ -2542,12 +2359,8 @@ size_t log_recolor_plain_entry(const char *plain_line, char *colored_buf,
 
   // Colorize the message part
   const char *colorized_msg = colorize_log_message(message);
-  len = safe_snprintf(
-      work_buffer, sizeof(work_buffer),
-      "[%s%s%s] [%s%s%s] [tid:%s%llu%s] %s%s%s:%s%d%s in %s%s%s(): %s",
-      level_color, timestamp, reset, level_color, level_str, reset, tid_color,
-      (unsigned long long)tid, reset, file_color, file_path, reset, line_color,
-      line_num, reset, func_color, func_name, reset, colorized_msg);
+  len = safe_snprintf(work_buffer, sizeof(work_buffer), "[%s%s%s] [%s%s%s] [tid:%s%llu%s] %s%s%s:%s%d%s in %s%s%s(): %s", level_color, timestamp, reset, level_color, level_str, reset, tid_color,
+                      (unsigned long long)tid, reset, file_color, file_path, reset, line_color, line_num, reset, func_color, func_name, reset, colorized_msg);
 
   if (len <= 0 || len >= (int)sizeof(work_buffer) || len >= (int)buf_size) {
     return 0;
@@ -2559,8 +2372,7 @@ size_t log_recolor_plain_entry(const char *plain_line, char *colored_buf,
 }
 
 // Internal implementation - don't use directly, use log_console_impl macro
-void log_console_impl(log_level_t level, const char *file, int line,
-                      const char *func, const char *message) {
+void log_console_impl(log_level_t level, const char *file, int line, const char *func, const char *message) {
   if (!message) {
     return;
   }
@@ -2572,8 +2384,7 @@ void log_console_impl(log_level_t level, const char *file, int line,
 
   // Presentation owns terminal output, but never changes the caller's logging
   // preference.
-  if (ui_controller_is_presenting() &&
-      (ui_controller_is_owner() || platform_isatty(fd))) {
+  if (ui_controller_is_presenting() && (ui_controller_is_owner() || platform_isatty(fd))) {
     return;
   }
 
@@ -2604,4 +2415,6 @@ void log_console_impl(log_level_t level, const char *file, int line,
  * log entries using the same template as the rest of the logging system.
  * Returns void* (opaque) to avoid circular dependency with format.h.
  */
-void *log_get_template(void) { return (void *)g_log.format; }
+void *log_get_template(void) {
+  return (void *)g_log.format;
+}

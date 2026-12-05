@@ -45,8 +45,7 @@ static pcre2_code *stun_entry_regex_get(void) {
  * @param max_count Maximum number of servers to parse
  * @return Number of servers parsed (0-max_count), or -1 on error
  */
-int stun_servers_parse(const char *csv_servers, const char *default_csv,
-                       stun_server_t *out_servers, int max_count) {
+int stun_servers_parse(const char *csv_servers, const char *default_csv, stun_server_t *out_servers, int max_count) {
   if (!out_servers || max_count <= 0) {
     log_warn("Invalid output array or max_count");
     return -1;
@@ -97,8 +96,7 @@ int stun_servers_parse(const char *csv_servers, const char *default_csv,
       }
 
       if (len >= STUN_URL_BUFFER_SIZE) {
-        log_warn("STUN server URL too long (max %d): %.*s",
-                 STUN_URL_BUFFER_SIZE - 1, (int)len, current);
+        log_warn("STUN server URL too long (max %d): %.*s", STUN_URL_BUFFER_SIZE - 1, (int)len, current);
         return -1;
       }
 
@@ -114,8 +112,7 @@ int stun_servers_parse(const char *csv_servers, const char *default_csv,
 
   // Parse using PCRE2 regex: match each trimmed entry
   int count = 0;
-  pcre2_match_data *match_data =
-      pcre2_match_data_create_from_pattern(regex, NULL);
+  pcre2_match_data *match_data = pcre2_match_data_create_from_pattern(regex, NULL);
   if (!match_data) {
     pcre2_code_free(regex);
     log_warn("Failed to allocate PCRE2 match data");
@@ -126,9 +123,7 @@ int stun_servers_parse(const char *csv_servers, const char *default_csv,
   int rc;
 
   while (count < max_count) {
-    rc = asciichat_pcre2_match(regex, (PCRE2_SPTR8)servers_to_parse,
-                               strlen(servers_to_parse), offset, 0, match_data,
-                               NULL);
+    rc = asciichat_pcre2_match(regex, (PCRE2_SPTR8)servers_to_parse, strlen(servers_to_parse), offset, 0, match_data, NULL);
 
     if (rc < 0) {
       // No more matches (PCRE2_ERROR_NOMATCH or other error)
@@ -137,16 +132,14 @@ int stun_servers_parse(const char *csv_servers, const char *default_csv,
 
     // Extract the captured group (group 1)
     size_t len;
-    const char *server_url = asciichat_pcre2_extract_group_ptr(
-        match_data, 1, servers_to_parse, &len);
+    const char *server_url = asciichat_pcre2_extract_group_ptr(match_data, 1, servers_to_parse, &len);
 
     if (!server_url) {
       break; // Group not matched
     }
 
     if (len >= STUN_URL_BUFFER_SIZE) {
-      log_warn("STUN server URL too long (max %d): %.*s",
-               STUN_URL_BUFFER_SIZE - 1, (int)len, server_url);
+      log_warn("STUN server URL too long (max %d): %.*s", STUN_URL_BUFFER_SIZE - 1, (int)len, server_url);
       pcre2_match_data_free(match_data);
       pcre2_code_free(regex);
       return -1;

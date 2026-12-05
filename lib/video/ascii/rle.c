@@ -34,8 +34,7 @@ char *ansi_expand_rle(const char *input, size_t input_len) {
 
       // Parse parameter bytes (digits and semicolons)
       uint32_t param = 0;
-      while (i < input_len &&
-             ((input[i] >= '0' && input[i] <= '9') || input[i] == ';')) {
+      while (i < input_len && ((input[i] >= '0' && input[i] <= '9') || input[i] == ';')) {
         if (input[i] >= '0' && input[i] <= '9') {
           param = param * 10 + (uint32_t)(input[i] - '0');
         } else if (input[i] == ';') {
@@ -113,8 +112,7 @@ char *ansi_compress_rle(const char *input, size_t input_len) {
       i += 2; // Skip ESC[
 
       // Skip parameter bytes
-      while (i < input_len &&
-             ((input[i] >= '0' && input[i] <= '9') || input[i] == ';')) {
+      while (i < input_len && ((input[i] >= '0' && input[i] <= '9') || input[i] == ';')) {
         i++;
       }
 

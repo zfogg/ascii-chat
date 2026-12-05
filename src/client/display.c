@@ -193,10 +193,8 @@ int display_init() {
   session_display_config_t config = {
       .snapshot_mode = GET_OPTION(snapshot_mode),
       .palette_type = GET_OPTION(palette_type),
-      .custom_palette =
-          GET_OPTION(palette_custom_set) ? GET_OPTION(palette_custom) : NULL,
-      .color_mode =
-          TERM_COLOR_AUTO // Will be overridden by command-line options
+      .custom_palette = GET_OPTION(palette_custom_set) ? GET_OPTION(palette_custom) : NULL,
+      .color_mode = TERM_COLOR_AUTO // Will be overridden by command-line options
   };
 
   // Create display context using session library
@@ -210,8 +208,7 @@ int display_init() {
   const char *media_url = GET_OPTION(media_url);
   const char *media_file = GET_OPTION(media_file);
 
-  if ((media_url && strlen(media_url) > 0) ||
-      (media_file && strlen(media_file) > 0)) {
+  if ((media_url && strlen(media_url) > 0) || (media_file && strlen(media_file) > 0)) {
     // Client mode with local media file/URL - create capture context for
     // keyboard controls
     session_capture_config_t capture_config = {0};
@@ -259,7 +256,9 @@ int display_init() {
  *
  * @ingroup client_display
  */
-bool display_has_tty() { return session_display_has_tty(g_display_ctx); }
+bool display_has_tty() {
+  return session_display_has_tty(g_display_ctx);
+}
 
 /**
  * @brief Perform full display reset
@@ -298,8 +297,7 @@ void display_reset_for_new_connection(client_connection_t *connection) {
 void display_disable_logging_for_first_frame(client_connection_t *connection) {
   // Atomically check if this is the first frame and mark as not-first
   // Avoids TOCTOU race where multiple threads could both think they're first
-  bool was_first_frame =
-      atomic_exchange_bool(&connection->display_first_frame, false);
+  bool was_first_frame = atomic_exchange_bool(&connection->display_first_frame, false);
 
   if (was_first_frame) {
     // Disable terminal logging before clearing display and rendering first
@@ -323,8 +321,7 @@ void display_disable_logging_for_first_frame(client_connection_t *connection) {
  *
  * @ingroup client_display
  */
-void display_render_frame(client_connection_t *connection,
-                          const char *frame_data) {
+void display_render_frame(client_connection_t *connection, const char *frame_data) {
   if (!connection->display_context)
     return;
   if (!frame_data) {
@@ -350,8 +347,7 @@ void display_poll_keyboard(client_connection_t *connection) {
     return;
   keyboard_key_t key = ui_input_read_key(UI_SCREEN_MEDIA);
   if (key != KEY_NONE)
-    session_handle_keyboard_input(connection->capture_context,
-                                  connection->display_context, key);
+    session_handle_keyboard_input(connection->capture_context, connection->display_context, key);
 }
 
 /**

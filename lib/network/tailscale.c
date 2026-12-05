@@ -38,8 +38,7 @@ static bool is_tailscale_hostname(const char *hostname) {
   return true;
 }
 
-static bool address_resolves_to_tailscale(const char *address,
-                                          bool numeric_only) {
+static bool address_resolves_to_tailscale(const char *address, bool numeric_only) {
   struct addrinfo hints = {0};
   hints.ai_family = AF_UNSPEC;
   hints.ai_flags = numeric_only ? AI_NUMERICHOST : AI_CANONNAME;
@@ -49,13 +48,10 @@ static bool address_resolves_to_tailscale(const char *address,
     return false;
   }
 
-  bool tailscale =
-      results->ai_canonname && is_tailscale_hostname(results->ai_canonname);
-  for (struct addrinfo *entry = results; !tailscale && entry;
-       entry = entry->ai_next) {
+  bool tailscale = results->ai_canonname && is_tailscale_hostname(results->ai_canonname);
+  for (struct addrinfo *entry = results; !tailscale && entry; entry = entry->ai_next) {
     char hostname[NI_MAXHOST] = {0};
-    if (getnameinfo(entry->ai_addr, (socklen_t)entry->ai_addrlen, hostname,
-                    sizeof(hostname), NULL, 0, NI_NAMEREQD) == 0) {
+    if (getnameinfo(entry->ai_addr, (socklen_t)entry->ai_addrlen, hostname, sizeof(hostname), NULL, 0, NI_NAMEREQD) == 0) {
       tailscale = is_tailscale_hostname(hostname);
     }
   }
@@ -73,6 +69,5 @@ bool is_tailscale_host(const char *address) {
 
   bool is_numeric = is_valid_ipv4(address) || is_valid_ipv6(address);
   bool is_short_hostname = !is_numeric && strchr(address, '.') == NULL;
-  return (is_numeric || is_short_hostname) &&
-         address_resolves_to_tailscale(address, is_numeric);
+  return (is_numeric || is_short_hostname) && address_resolves_to_tailscale(address, is_numeric);
 }

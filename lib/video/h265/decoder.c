@@ -38,8 +38,7 @@ typedef struct h265_decoder {
 
 h265_decoder_t *h265_decoder_create(void) {
   ASCII_OTEL_SCOPE(H265_DECODER_CREATE);
-  h265_decoder_t *dec =
-      SAFE_CALLOC(1, sizeof(h265_decoder_t), h265_decoder_t *);
+  h265_decoder_t *dec = SAFE_CALLOC(1, sizeof(h265_decoder_t), h265_decoder_t *);
   if (!dec) {
     SET_ERRNO(ERROR_MEMORY, "Failed to allocate decoder structure");
     return NULL;
@@ -62,8 +61,7 @@ h265_decoder_t *h265_decoder_create(void) {
 
   // Open decoder (capture x265 library output during initialization)
   int codec_open_result = 0;
-  LOG_IO("hevc",
-         { codec_open_result = avcodec_open2(dec->codec_ctx, codec, NULL); });
+  LOG_IO("hevc", { codec_open_result = avcodec_open2(dec->codec_ctx, codec, NULL); });
 
   if (codec_open_result < 0) {
     SET_ERRNO(ERROR_MEDIA_INIT, "Failed to open HEVC decoder");
@@ -108,19 +106,14 @@ void h265_decoder_destroy(h265_decoder_t *decoder) {
   SAFE_FREE(decoder);
 }
 
-asciichat_error_t h265_decode(h265_decoder_t *decoder,
-                              const uint8_t *encoded_packet, size_t packet_size,
-                              uint16_t *output_width, uint16_t *output_height,
-                              uint8_t *output_buf, size_t *output_size) {
+asciichat_error_t h265_decode(h265_decoder_t *decoder, const uint8_t *encoded_packet, size_t packet_size, uint16_t *output_width, uint16_t *output_height, uint8_t *output_buf, size_t *output_size) {
   ASCII_OTEL_SCOPE(H265_DECODE);
-  if (!decoder || !encoded_packet || !output_width || !output_height ||
-      !output_buf || !output_size) {
+  if (!decoder || !encoded_packet || !output_width || !output_height || !output_buf || !output_size) {
     return SET_ERRNO(ERROR_INTERNAL, "Invalid decoder arguments");
   }
 
   if (packet_size < 5) {
-    return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                     "Packet too small (minimum 5 bytes)");
+    return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Packet too small (minimum 5 bytes)");
   }
 
   // Parse header
@@ -129,16 +122,13 @@ asciichat_error_t h265_decode(h265_decoder_t *decoder,
   uint16_t height = ((uint16_t)encoded_packet[3] << 8) | encoded_packet[4];
 
   if (width == 0 || height == 0) {
-    return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid frame dimensions: %ux%u",
-                     width, height);
+    return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid frame dimensions: %ux%u", width, height);
   }
 
   size_t required_output = width * height;
   if (*output_size < required_output) {
     *output_size = required_output;
-    return SET_ERRNO(ERROR_NETWORK_SIZE,
-                     "Output buffer too small: need %zu, have %zu",
-                     required_output, *output_size);
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Output buffer too small: need %zu, have %zu", required_output, *output_size);
   }
 
   // Decode HEVC data
@@ -150,8 +140,7 @@ asciichat_error_t h265_decode(h265_decoder_t *decoder,
     // FFmpeg owns packet storage and requires zero padding after the payload.
     // The wire buffer belongs to the caller and may be stack allocated.
     if (hevc_size > INT_MAX)
-      return SET_ERRNO(ERROR_NETWORK_SIZE,
-                       "Encoded video packet exceeds FFmpeg limits");
+      return SET_ERRNO(ERROR_NETWORK_SIZE, "Encoded video packet exceeds FFmpeg limits");
     av_packet_unref(decoder->packet);
     if (av_new_packet(decoder->packet, (int)hevc_size) < 0)
       return SET_ERRNO(ERROR_MEMORY, "Cannot allocate decoder packet");
@@ -164,10 +153,8 @@ asciichat_error_t h265_decode(h265_decoder_t *decoder,
       return SET_ERRNO(ERROR_MEDIA_DECODE, "Failed to send packet to decoder");
     }
 
-    int stats_decode_result =
-        avcodec_receive_frame(decoder->codec_ctx, decoder->frame);
-    stats_duration_record(stats_runtime_scope(), STATS_DURATION_DECODE,
-                          time_get_ns() - stats_codec_start);
+    int stats_decode_result = avcodec_receive_frame(decoder->codec_ctx, decoder->frame);
+    stats_duration_record(stats_runtime_scope(), STATS_DURATION_DECODE, time_get_ns() - stats_codec_start);
     if (stats_decode_result < 0) {
       return SET_ERRNO(ERROR_MEDIA_DECODE, "Failed to receive decoded frame");
     }
@@ -185,8 +172,7 @@ asciichat_error_t h265_decode(h265_decoder_t *decoder,
   int img_height = decoder->frame->height;
 
   if (img_width != (int)width || img_height != (int)height) {
-    log_warn("Image dimensions mismatch: expected %ux%u, got %dx%d", width,
-             height, img_width, img_height);
+    log_warn("Image dimensions mismatch: expected %ux%u, got %dx%d", width, height, img_width, img_height);
   }
 
   // Copy Y plane to output (ASCII intensity values)
@@ -204,13 +190,11 @@ asciichat_error_t h265_decode(h265_decoder_t *decoder,
   ASCII_OTEL_ATTR_STRING("video.codec", "h265");
   ASCII_OTEL_ATTR_INT("video.frame.width", width);
   ASCII_OTEL_ATTR_INT("video.frame.height", height);
-  ASCII_OTEL_ATTR_INT("video.frame.keyframe",
-                      (flags & H265_DECODER_FLAG_KEYFRAME) != 0);
+  ASCII_OTEL_ATTR_INT("video.frame.keyframe", (flags & H265_DECODER_FLAG_KEYFRAME) != 0);
   ASCII_OTEL_ATTR_INT("video.packet.size", (int64_t)packet_size);
   ascii_otel_metric(ASCII_OTEL_METRIC_VIDEO_DECODE_BYTES, (double)packet_size);
   ascii_otel_metric(ASCII_OTEL_METRIC_VIDEO_DECODE_FRAMES, 1);
-  ascii_otel_metric(ASCII_OTEL_METRIC_VIDEO_DECODE_BYTES_OUT,
-                    (double)*output_size);
+  ascii_otel_metric(ASCII_OTEL_METRIC_VIDEO_DECODE_BYTES_OUT, (double)*output_size);
   stats_counter_add(stats_runtime_scope(), STATS_COUNTER_FRAMES_DECODED, 1);
 
   if (flags & H265_DECODER_FLAG_KEYFRAME) {
@@ -220,9 +204,7 @@ asciichat_error_t h265_decode(h265_decoder_t *decoder,
   return ASCIICHAT_OK;
 }
 
-void h265_decoder_get_stats(h265_decoder_t *decoder, uint64_t *total_frames,
-                            uint64_t *keyframes, uint16_t *last_width,
-                            uint16_t *last_height) {
+void h265_decoder_get_stats(h265_decoder_t *decoder, uint64_t *total_frames, uint64_t *keyframes, uint16_t *last_width, uint16_t *last_height) {
   if (!decoder)
     return;
 
