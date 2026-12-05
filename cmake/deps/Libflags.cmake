@@ -56,9 +56,9 @@ set(LIBPLATFORM_UTF8PROC_TARGET utf8proc
 set(_asciichat_libflags_revision 5ba5ceec473807b228652bc0d76359d245ee6219
     CACHE INTERNAL "Pinned libflags revision" FORCE)
 set(_ascii_chat_libflags_source
-    "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libflags"
-)
-asciichat_fetchcontent_declare(libflags SOURCE_DIR "${_ascii_chat_libflags_source}")
+    "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libflags")
+asciichat_fetchcontent_declare(libflags SOURCE_DIR
+                               "${_ascii_chat_libflags_source}")
 fetchcontent_makeavailable(libflags)
 if(TARGET libflags::libflags)
   set(ASCIICHAT_LIBFLAGS_TARGET libflags::libflags

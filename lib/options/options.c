@@ -1746,7 +1746,8 @@ static asciichat_error_t report_flag_parse_error(const flags_context_t *context,
                                                  int argc, char **argv) {
   char error[OPTIONS_BUFF_SIZE] = {0};
   flags_report_parse_error(context, argc, argv, error, sizeof(error));
-  return SET_ERRNO(ERROR_USAGE, "%s", error[0] ? error : "Failed to parse command-line options");
+  return SET_ERRNO(ERROR_USAGE, "%s",
+                   error[0] ? error : "Failed to parse command-line options");
 }
 
 static asciichat_error_t parse_mode_options(options_t *opts,
