@@ -174,7 +174,7 @@ case "$TARGET" in
     mkdir -p "$WORK_DIR/generated/bucket"
     render_template scoop/ascii-chat.json.tmpl "$WORK_DIR/generated/bucket/ascii-chat.json"
     render_template scoop/libasciichat.json.tmpl "$WORK_DIR/generated/bucket/libasciichat.json"
-    submit_pr "$SCOOP_REPOSITORY" "$SCOOP_REPOSITORY" "ascii-chat-$VERSION" "Update ascii-chat packages to $VERSION" "bucket"
+    submit_pr "$SCOOP_REPOSITORY" "ScoopInstaller/Main" "ascii-chat-$VERSION" "Update ascii-chat packages to $VERSION" "bucket"
     ;;
   chocolatey)
     mkdir -p "$WORK_DIR/generated/automatic/ascii-chat/tools" "$WORK_DIR/generated/automatic/libasciichat/tools"
