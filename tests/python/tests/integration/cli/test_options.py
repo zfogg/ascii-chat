@@ -70,10 +70,53 @@ def test_options(binary, tmp_path, test_environment, arguments, success, expecte
     assert expected in output, (arguments, expected, output)
 
 
-def test_snapshot_renders_a_frame(binary, tmp_path, test_environment):
-    result = subprocess.run([str(binary), "mirror", "--test-pattern", "--audio=false", "--snapshot",
+@pytest.mark.parametrize("render_args", [
+    ["--render-mode", "foreground"],
+    ["--render-mode=foreground"],
+    ["-M", "foreground"],
+])
+def test_snapshot_renders_a_frame(binary, tmp_path, test_environment, render_args):
+    result = subprocess.run([str(binary), "mirror", *render_args, "--renderer", "glyph", "-c", "1",
+                             "--fps-counter", "--test-pattern", "--audio=false", "--snapshot",
                              "--snapshot-delay", "0", "--width", "40", "--height", "12", "--color-mode", "none",
                              "--splash-screen=false"], cwd=tmp_path, env=test_environment,
                             capture_output=True, timeout=30)
     assert result.returncode == 0, result.stderr.decode(errors="replace")
     assert result.stdout.strip(), "Snapshot should contain a rendered frame"
+
+
+@pytest.mark.parametrize("mode_args", [
+    ["mirror"],
+    ["mirror", "--file", "-"],
+    ["-f", "-"],
+    ["client", "127.0.0.1"],
+    ["discovery"],
+    [],
+])
+def test_render_mode_client_like(binary, tmp_path, test_environment, mode_args):
+    result = subprocess.run([str(binary), *mode_args, "--render-mode", "foreground", "--show-capabilities"],
+                            cwd=tmp_path, env=test_environment, capture_output=True, timeout=30)
+    assert result.returncode == 0, result.stderr.decode(errors="replace")
+    assert b"Terminal Capabilities:" in result.stdout
+
+
+def test_render_mode_fft_snapshot(binary, tmp_path, test_environment):
+    result = subprocess.run(
+        [str(binary), "mirror", "--render-mode", "foreground", "--renderer", "glyph", "-c", "1",
+         "--fft", "--fps-counter", "--test-audio", "--no-audio-playback", "--snapshot", "--snapshot-delay", "0",
+         "--width", "40", "--height", "12", "--strip-ansi"],
+        cwd=tmp_path, env=test_environment, capture_output=True, timeout=30,
+    )
+    assert result.returncode == 0, result.stderr.decode(errors="replace")
+    rows = result.stdout.decode("utf-8").splitlines()
+    assert len(rows) == 12
+    assert all(len(row) == 40 for row in rows)
+
+
+@pytest.mark.parametrize("mode", ["server", "mcp-server", "discovery-service"])
+def test_render_mode_rejected_in_server_modes(binary, tmp_path, test_environment, mode):
+    result = subprocess.run([str(binary), mode, "--render-mode", "foreground"],
+                            cwd=tmp_path, env=test_environment, capture_output=True, timeout=30)
+    output = (result.stdout + result.stderr).decode(errors="replace")
+    assert result.returncode == 2, output
+    assert "Failed to parse command-line options" in output

@@ -62,7 +62,7 @@ static void registry_flags_change(flags_context_t *context, const char *name, co
 
 static bool registry_flags_parse(flags_context_t *context, const char *text, flags_value_t *value, void *user_data) {
   const registry_entry_t *entry = user_data;
-  if (!context || !entry || !text || !value || !entry->parse_fn)
+  if (!context || !entry || !value || !entry->parse_fn || (!text && !entry->optional_arg))
     return false;
   void *storage = flags_context_storage(context);
   if (!storage)

@@ -11,7 +11,12 @@
  *
  * **Implementation**: libflags schemas and command trees, with ascii-chat
  * application callbacks and mode-specific positional parsing in
- * `lib/options/core.c`.
+ * `lib/options/options.c`.
+ *
+ * Put mode-specific flags after the mode name. For example,
+ * `ascii-chat mirror --render-mode foreground` selects foreground rendering
+ * in mirror mode. Client and discovery also accept `--render-mode`, and
+ * discovery is the default when no mode is supplied.
  *
  * **Key Features**:
  * - Command-line argument parsing with libflags

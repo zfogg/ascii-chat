@@ -94,7 +94,7 @@ const registry_entry_t g_terminal_entries[] = {
      NULL,
      false,
      false,
-     OPTION_MODE_BINARY,
+     OPTION_MODE_ALL,
      {0},
      NULL},
     {"utf8",

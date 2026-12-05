@@ -370,7 +370,7 @@ static bool options_command_mode(const char *name, asciichat_mode_t *mode) {
     const char *name;
     asciichat_mode_t mode;
   } commands[] = {
-      {"server", MODE_SERVER}, {"client", MODE_CLIENT}, {"mirror", MODE_MIRROR}, {"discovery-service", MODE_DISCOVERY_SERVICE}, {"mcp-server", MODE_MCP_SERVER}, {"api-server", MODE_API_SERVER},
+      {"server", MODE_SERVER}, {"client", MODE_CLIENT}, {"mirror", MODE_MIRROR}, {"discovery-service", MODE_DISCOVERY_SERVICE}, {"discovery", MODE_DISCOVERY}, {"mcp-server", MODE_MCP_SERVER}, {"api-server", MODE_API_SERVER},
   };
   if (!name || !mode)
     return false;
@@ -398,13 +398,18 @@ static asciichat_error_t options_detect_mode(int argc, char **argv, asciichat_mo
   flags_command_t *client = flags_command_create(root, "client", "client mode");
   flags_command_t *mirror = flags_command_create(root, "mirror", "mirror mode");
   flags_command_t *discovery_service = flags_command_create(root, "discovery-service", "discovery service mode");
+  flags_command_t *discovery = flags_command_create(root, "discovery", "discovery mode");
   flags_command_t *mcp_server = flags_command_create(root, "mcp-server", "MCP server mode");
   flags_command_t *api_server = flags_command_create(root, "api-server", "API server mode");
-  if (!root || !server || !client || !mirror || !discovery_service || !mcp_server || !api_server) {
+  if (!root || !server || !client || !mirror || !discovery_service || !discovery || !mcp_server || !api_server) {
     flags_command_destroy(root);
     return SET_ERRNO(ERROR_MEMORY, "Failed to construct command schema");
   }
-  flags_command_set_default(root, root);
+  if (!flags_command_set_default(root, discovery) || !flags_command_set_implicit_for_option(root, mirror, "file") ||
+      !flags_command_set_implicit_for_option(root, mirror, "url")) {
+    flags_command_destroy(root);
+    return SET_ERRNO(ERROR_MEMORY, "Failed to configure command defaults");
+  }
   flags_schema_builder_t *schema_builder = flags_schema_builder_create();
   if (!schema_builder || registry_add_all_to_flags_builder(schema_builder, OPTION_MODE_ALL) != ASCIICHAT_OK) {
     flags_schema_builder_destroy(schema_builder);
@@ -412,24 +417,11 @@ static asciichat_error_t options_detect_mode(int argc, char **argv, asciichat_mo
     return SET_ERRNO(ERROR_CONFIG, "Failed to construct command option schema");
   }
   const flags_schema_t *schema = flags_schema_builder_schema(schema_builder);
+  const option_mode_bitmask_t command_modes[] = {OPTION_MODE_SERVER, OPTION_MODE_CLIENT, OPTION_MODE_MIRROR, OPTION_MODE_DISCOVERY_SVC, OPTION_MODE_DISCOVERY, OPTION_MODE_MCP_SERVER, OPTION_MODE_API_SERVER};
+  flags_command_t *command_nodes[] = {server, client, mirror, discovery_service, discovery, mcp_server, api_server};
   for (size_t i = 0; i < schema->option_count; ++i) {
     const flags_option_spec_t *option = &schema->options[i];
-    if (!flags_command_add_option(root, option)) {
-      flags_schema_builder_destroy(schema_builder);
-      flags_command_destroy(root);
-      return SET_ERRNO(ERROR_MEMORY, "Failed to register command option");
-    }
-  }
-  const registry_entry_t *registry = registry_get_raw();
-  const option_mode_bitmask_t command_modes[] = {OPTION_MODE_SERVER, OPTION_MODE_CLIENT, OPTION_MODE_MIRROR, OPTION_MODE_DISCOVERY_SVC, OPTION_MODE_MCP_SERVER, OPTION_MODE_API_SERVER};
-  flags_command_t *command_nodes[] = {server, client, mirror, discovery_service, mcp_server, api_server};
-  for (size_t i = 0; i < schema->option_count; ++i) {
-    const flags_option_spec_t *option = &schema->options[i];
-    const registry_entry_t *entry = registry;
-    while (entry && entry->long_name && strcmp(entry->long_name, option->name) != 0)
-      ++entry;
-    if (!entry || !entry->long_name)
-      continue;
+    const registry_entry_t *entry = option->user_data;
     if (entry->mode_bitmask == OPTION_MODE_NONE || (entry->mode_bitmask & OPTION_MODE_BINARY))
       if (!flags_command_add_option(root, option)) {
         flags_schema_builder_destroy(schema_builder);
@@ -444,8 +436,6 @@ static asciichat_error_t options_detect_mode(int argc, char **argv, asciichat_mo
           return SET_ERRNO(ERROR_MEMORY, "Failed to register command-specific option");
         }
   }
-  flags_command_set_implicit_for_option(root, mirror, "file");
-  flags_command_set_implicit_for_option(root, mirror, "url");
   flags_command_resolution_t resolution;
   if (!flags_resolve_command_ex(root, argc, argv, &resolution)) {
     flags_schema_builder_destroy(schema_builder);
@@ -461,32 +451,6 @@ static asciichat_error_t options_detect_mode(int argc, char **argv, asciichat_mo
   flags_logging_config_t logging = {.callback = options_flags_log_event, .user_data = NULL};
   flags_set_logging(command_context, &logging);
   bool order_valid = flags_command_validate_order(command_context, root, argc, argv, &resolution);
-  /* Options shared by the binary and a mode are valid after the mode too.
-   * Only options that are exclusively binary-level must precede the command. */
-  if (!order_valid) {
-    order_valid = true;
-    for (int i = resolution.command_index + 1; i < argc; ++i) {
-      const char *argument = argv[i];
-      if (!argument || argument[0] != '-' || argument[1] == '\0' || !strcmp(argument, "--"))
-        continue;
-      const char *name = argument + 1;
-      if (*name == '-')
-        ++name;
-      const char *equals = strchr(name, '=');
-      size_t length = equals ? (size_t)(equals - name) : strlen(name);
-      char option_name[128];
-      size_t copy_length = length < sizeof(option_name) - 1 ? length : sizeof(option_name) - 1;
-      memcpy(option_name, name, copy_length);
-      option_name[copy_length] = '\0';
-      const registry_entry_t *entry = registry_get_raw();
-      while (entry && entry->long_name && strcmp(entry->long_name, option_name) != 0)
-        ++entry;
-      if (entry && entry->mode_bitmask == OPTION_MODE_BINARY) {
-        order_valid = false;
-        break;
-      }
-    }
-  }
   flags_destroy(command_context);
   if (!order_valid) {
     flags_schema_builder_destroy(schema_builder);
@@ -501,7 +465,7 @@ static asciichat_error_t options_detect_mode(int argc, char **argv, asciichat_mo
     flags_command_destroy(root);
     return ASCIICHAT_OK;
   }
-  if (resolved_command != root) {
+  if (resolution.command_index >= 0) {
     const char *name = flags_command_name(resolved_command);
     if (options_command_mode(name, out_mode)) {
       *out_mode_index = resolution.command_index;
@@ -1702,9 +1666,13 @@ static asciichat_error_t parse_mode_options(options_t *opts, asciichat_mode_t de
     flags_schema_builder_destroy(flags_builder);
     return SET_ERRNO(ERROR_CONFIG, "Failed to build libflags option schema");
   }
-  if (!add_ascii_chat_dependencies(flags_builder)) {
+  // The application interprets positional addresses and media after flags are parsed.
+  const flags_positional_spec_t positionals = {.name = "mode-arguments", .arity = FLAGS_POSITIONAL_ZERO_OR_MORE};
+  if (!flags_schema_builder_add_positional(flags_builder, &positionals) ||
+      !flags_schema_builder_set_argument_order(flags_builder, FLAGS_POSITIONAL_PERMUTE) ||
+      !add_ascii_chat_dependencies(flags_builder)) {
     flags_schema_builder_destroy(flags_builder);
-    return SET_ERRNO(ERROR_CONFIG, "Failed to build libflags option dependencies");
+    return SET_ERRNO(ERROR_CONFIG, "Failed to configure libflags mode schema");
   }
   flags_context_t *flags_context = flags_create(flags_schema_builder_schema(flags_builder), opts, sizeof(*opts));
   if (!flags_context) {
@@ -1718,9 +1686,8 @@ static asciichat_error_t parse_mode_options(options_t *opts, asciichat_mode_t de
     return SET_ERRNO(ERROR_CONFIG, "Failed to apply environment options");
   }
   flags_parse_result_t parsed = {0};
-  bool parsed_ok = flags_parse(flags_context, mode_argc, mode_argv, &parsed);
-  bool schema_valid = parsed_ok && flags_validate(flags_context);
-  if (parsed.positional_argc > 0) {
+  const bool parsed_ok = flags_parse(flags_context, mode_argc, mode_argv, &parsed);
+  if (parsed_ok && parsed.positional_argc > 0) {
     char *error_message = NULL;
     int consumed = 0;
     if (detected_mode == MODE_CLIENT || detected_mode == MODE_DISCOVERY) {
@@ -1740,9 +1707,8 @@ static asciichat_error_t parse_mode_options(options_t *opts, asciichat_mode_t de
     }
     SAFE_FREE(error_message);
     parsed.positional_argc = 0;
-    parsed_ok = true;
-    schema_valid = flags_validate(flags_context);
   }
+  const bool schema_valid = parsed_ok && flags_validate(flags_context);
   if (parsed_ok && schema_valid && !flags_explicit_state_merge(flags_context)) {
     flags_destroy_preserving_storage(flags_context);
     flags_schema_builder_destroy(flags_builder);
@@ -2427,8 +2393,7 @@ asciichat_error_t options_init(int argc, char **argv) {
   actions_execute_deferred();
 
 cleanup:
-  if (result != ASCIICHAT_OK)
-    SAFE_FREE(mode_args.allocated);
+  flags_command_free_argv(mode_args.allocated);
   return result;
 }
 
