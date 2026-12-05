@@ -1,5 +1,6 @@
 #pragma once
 
+#include <ascii-chat/common/error_codes.h>
 #include <util/string.h>
 
 /**
