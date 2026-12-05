@@ -68,9 +68,30 @@ static braille_fit_t fit_rgb(const rgb_sum_t samples[DOT_COUNT], rgb_sum_t total
   braille_fit_t best = {0};
   int64_t best_score = INT64_MIN;
   const bool dual = mode == RENDER_MODE_HALF_BLOCK;
-  // Gray order visits every mask with one sample moving between groups.
-  // Dual-color fits are symmetric, so one representative per pair suffices.
-  const unsigned limit = dual ? 128 : 256;
+  // Equal samples can choose the same output color without increasing error.
+  // Group them to reduce the search in flat areas and along sharp edges.
+  struct {
+    rgb_sum_t total;
+    uint32_t rgb;
+    unsigned pattern, count;
+  } groups[DOT_COUNT] = {0};
+  unsigned group_count = 0;
+  for (unsigned i = 0; i < DOT_COUNT; ++i) {
+    const uint32_t rgb = color_code(samples[i], ASCII_COLOR_TRUE);
+    unsigned group = 0;
+    while (group < group_count && groups[group].rgb != rgb)
+      ++group;
+    if (group == group_count)
+      groups[group_count++].rgb = rgb;
+    ++groups[group].count;
+    groups[group].pattern |= dot_bit[i];
+    for (size_t channel = 0; channel < RGB_CHANNELS; ++channel)
+      groups[group].total.v[channel] += samples[i].v[channel];
+  }
+
+  // Gray order moves one color group at a time. Dual-color fits are
+  // symmetric, so one representative per complementary pair suffices.
+  const unsigned limit = 1u << (group_count - (unsigned)dual);
   rgb_sum_t on = {{0, 0, 0}}, off = total;
   unsigned count = 0, pattern = 0;
 
@@ -80,11 +101,11 @@ static braille_fit_t fit_rgb(const rgb_sum_t samples[DOT_COUNT], rgb_sum_t total
       unsigned position = 0;
       while (!(step & (1u << position)))
         ++position;
-      pattern ^= dot_bit[position];
-      const bool lit = (pattern & dot_bit[position]) != 0;
-      count = lit ? count + 1 : count - 1;
+      pattern ^= groups[position].pattern;
+      const bool lit = (pattern & groups[position].pattern) != 0;
+      count = lit ? count + groups[position].count : count - groups[position].count;
       for (size_t channel = 0; channel < RGB_CHANNELS; ++channel) {
-        const int delta = lit ? samples[position].v[channel] : -samples[position].v[channel];
+        const int delta = lit ? groups[position].total.v[channel] : -groups[position].total.v[channel];
         on.v[channel] += delta;
         off.v[channel] -= delta;
       }
