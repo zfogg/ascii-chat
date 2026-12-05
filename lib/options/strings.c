@@ -46,10 +46,14 @@ typedef struct {
  * explicitly invoke it with "ascii-chat default" or "ascii-chat discovery".
  */
 static const mode_string_mapping_t mode_registry[] = {
-    {MODE_SERVER, "server", "Multi-client video chat server"},       {MODE_CLIENT, "client", "Connect to ascii-chat server"},
-    {MODE_MIRROR, "mirror", "Local webcam preview (no networking)"}, {MODE_DISCOVERY_SERVICE, "discovery-service", "Session discovery server (ACDS)"},
-    {MODE_DISCOVERY_SERVICE, "acds", "Alias for discovery-service"}, {MODE_MCP_SERVER, "mcp-server", "MCP rendering server"},
-    {MODE_API_SERVER, "api-server", "HTTP image-to-ASCII API"},      {MODE_INVALID, NULL, NULL} // Terminator
+    {MODE_SERVER, "server", "Multi-client video chat server"},
+    {MODE_CLIENT, "client", "Connect to ascii-chat server"},
+    {MODE_MIRROR, "mirror", "Local webcam preview (no networking)"},
+    {MODE_DISCOVERY_SERVICE, "discovery-service",
+     "Session discovery server (ACDS)"},
+    {MODE_MCP_SERVER, "mcp-server", "MCP rendering server"},
+    {MODE_API_SERVER, "api-server", "HTTP image-to-ASCII API"},
+    {MODE_INVALID, NULL, NULL} // Terminator
 };
 
 const char *asciichat_mode_to_string(asciichat_mode_t mode) {
@@ -92,9 +96,9 @@ size_t asciichat_get_all_mode_strings(const char ***out_names) {
   for (size_t i = 0; mode_registry[i].name != NULL && count < MODE_NAME_CAPACITY; i++) {
     // The HTTP API entry point is selected by its dedicated launcher and is
     // not a user-facing mode for generic mode completion/help lists.
-    if (mode_registry[i].mode == MODE_API_SERVER || strcmp(mode_registry[i].name, "acds") == 0)
+    if (mode_registry[i].mode == MODE_API_SERVER)
       continue;
-    // Skip duplicates (like "acds" alias)
+    // Skip duplicate mode names.
     bool duplicate = false;
     for (size_t j = 0; j < count; j++) {
       if (strcmp(names[j], mode_registry[i].name) == 0) {
