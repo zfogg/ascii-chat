@@ -59,7 +59,7 @@ jobs:
 
       - name: Clone AUR packages
         env:
-          AUR_USERNAME: ${{ vars.AUR_USERNAME }}
+          AUR_USERNAME: ${{ secrets.AUR_USERNAME }}
         run: |
           if [[ -z "$AUR_USERNAME" ]]; then
             echo "::error::AUR_USERNAME repository variable is not configured"
