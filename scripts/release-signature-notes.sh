@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if (( $# < 3 || $# > 4 )) || [[ -n "${4:-}" && "$4" != --macos-signed ]]; then
+if (($# < 3 || $# > 4)) || [[ -n "${4:-}" && "$4" != --macos-signed ]]; then
 	echo "Usage: $0 RELEASE_TAG ASSET_DIRECTORY KEY_REF [--macos-signed]" >&2
 	exit 2
 fi
