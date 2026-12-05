@@ -2121,7 +2121,7 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
       PROPERTIES LANGUAGE CXX)
     target_link_libraries(
       bench-acip-prepare
-      PRIVATE Catch2::Catch2WithMain ascii-chat-static asciichat-mimalloc)
+      PRIVATE Catch2::Catch2WithMain ascii-chat-static)
     if(WIN32)
       target_link_libraries(bench-acip-prepare PRIVATE ws2_32)
     endif()
@@ -2261,18 +2261,19 @@ if(TARGET ascii-chat-static)
     add_executable(
       test-traffic-metadata
       EXCLUDE_FROM_ALL
-        ${CMAKE_SOURCE_DIR}/tests/standalone/network/traffic_metadata.c)
+        ${CMAKE_SOURCE_DIR}/tests/standalone/network/traffic_metadata.cpp)
     add_executable(
       test-quic-stream
       EXCLUDE_FROM_ALL
-        ${CMAKE_SOURCE_DIR}/tests/standalone/network/quic_stream.c)
+        ${CMAKE_SOURCE_DIR}/tests/standalone/network/quic_stream.cpp)
     add_executable(
       test-quic-http3
-      EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/standalone/network/quic_http3.c
+      EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/standalone/network/quic_http3.cpp
     )
     target_link_libraries(
       test-quic-http3
-      PRIVATE ascii-chat-static asciichat-quic asciichat-mimalloc)
+      PRIVATE ascii-chat-static asciichat-quic)
+    asciichat_configure_contract(test-quic-http3)
     apply_sanitizers_to_target(test-quic-http3)
     target_include_directories(
       test-quic-http3
@@ -2283,7 +2284,7 @@ if(TARGET ascii-chat-static)
       test-quic-http3
       PROPERTIES
         LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
-    add_test(NAME quic-http3 COMMAND test-quic-http3)
+    asciichat_add_contract_test(quic-http3 test-quic-http3)
     set_tests_properties(
       quic-http3
       PROPERTIES LABELS "unit;standalone" TIMEOUT 30)
@@ -2361,10 +2362,11 @@ if(TARGET ascii-chat-static)
     endif()
     target_link_libraries(
       test-quic-stream
-      PRIVATE ascii-chat-static asciichat-mimalloc)
+      PRIVATE ascii-chat-static)
     if(WIN32)
       target_link_libraries(test-quic-stream PRIVATE ws2_32)
     endif()
+    asciichat_configure_contract(test-quic-stream)
     apply_sanitizers_to_target(test-quic-stream)
     target_include_directories(
       test-quic-stream
@@ -2375,16 +2377,17 @@ if(TARGET ascii-chat-static)
       test-quic-stream
       PROPERTIES
         LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
-    add_test(NAME quic-stream COMMAND test-quic-stream)
+    asciichat_add_contract_test(quic-stream test-quic-stream)
     set_tests_properties(
       quic-stream
       PROPERTIES LABELS "unit;standalone" TIMEOUT 30)
     target_link_libraries(
       test-traffic-metadata
-      PRIVATE ascii-chat-static asciichat-mimalloc)
+      PRIVATE ascii-chat-static)
     if(WIN32)
       target_link_libraries(test-traffic-metadata PRIVATE ws2_32)
     endif()
+    asciichat_configure_contract(test-traffic-metadata)
     apply_sanitizers_to_target(test-traffic-metadata)
     target_include_directories(
       test-traffic-metadata
@@ -2393,7 +2396,7 @@ if(TARGET ascii-chat-static)
       test-traffic-metadata
       PROPERTIES
         LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
-    add_test(NAME traffic-metadata COMMAND test-traffic-metadata)
+    asciichat_add_contract_test(traffic-metadata test-traffic-metadata)
     set_tests_properties(
       traffic-metadata
       PROPERTIES LABELS "unit;standalone" TIMEOUT 30)
@@ -2452,7 +2455,7 @@ if(TARGET ascii-chat-static)
       ${CMAKE_SOURCE_DIR}/tests/standalone/network/vectored_test.c)
   target_link_libraries(
     test-network-vectors
-    PRIVATE ascii-chat-static asciichat-mimalloc)
+    PRIVATE ascii-chat-static)
   if(WIN32)
     target_link_libraries(test-network-vectors PRIVATE ws2_32)
   endif()
@@ -2465,19 +2468,6 @@ if(TARGET ascii-chat-static)
     PROPERTIES
       LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   if(BUILD_TESTS)
-    add_test(NAME network-media-wire COMMAND test-network-vectors --media-wire)
-    set_tests_properties(
-      network-media-wire
-      PROPERTIES LABELS "unit;standalone" TIMEOUT 30)
-    if(WIN32)
-      set_property(
-        TEST network-media-wire
-        PROPERTY
-          ENVIRONMENT_MODIFICATION
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
-          "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
-    endif()
     if(TARGET tests)
       add_dependencies(tests test-network-vectors)
     endif()
@@ -3545,24 +3535,28 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN)
   endif()
 endif()
 
-if(BUILD_TESTS AND WIN32 AND BUILD_TESTS)
-  add_executable(test-media-clipboard standalone/media/clipboard_windows_test.c)
+if(BUILD_TESTS AND WIN32)
+  add_executable(
+    test-media-clipboard
+    standalone/media/clipboard_windows_test.cpp
+    standalone/media/clipboard_windows_fixture.c)
+  asciichat_configure_contract(test-media-clipboard)
   target_link_libraries(
     test-media-clipboard
-    PRIVATE ascii-chat-static asciichat-mimalloc)
+    PRIVATE ascii-chat-static)
   target_include_directories(
     test-media-clipboard
-    PRIVATE ${CMAKE_BINARY_DIR}/generated)
+    PRIVATE ${CMAKE_BINARY_DIR}/generated
+            ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform/lib)
   apply_sanitizers_to_target(test-media-clipboard)
   set_target_properties(
     test-media-clipboard
     PROPERTIES
       LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
-  add_test(NAME media-clipboard COMMAND test-media-clipboard)
-  set_tests_properties(media-clipboard PROPERTIES LABELS "unit" TIMEOUT 30)
-  if(TARGET tests)
-    add_dependencies(tests test-media-clipboard)
-  endif()
+  asciichat_add_contract_test(media-clipboard test-media-clipboard)
+  set_tests_properties(
+    media-clipboard
+    PROPERTIES LABELS "unit;standalone" TIMEOUT 30)
 endif()
 
 if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
@@ -3627,7 +3621,7 @@ if(BUILD_TESTS AND TARGET ascii-chat-static)
       contracts/${contract_dir}/${contract}_test.${contract_extension})
     target_link_libraries(
       ${contract_target}
-      PRIVATE ascii-chat-static asciichat-mimalloc asciichat-libuv)
+      PRIVATE ascii-chat-static asciichat-libuv)
     target_include_directories(
       ${contract_target}
       PRIVATE ${CMAKE_BINARY_DIR}/generated)
@@ -3639,6 +3633,25 @@ if(BUILD_TESTS AND TARGET ascii-chat-static)
     asciichat_configure_contract(${contract_target})
     asciichat_add_contract_test(${contract_name} ${contract_target})
   endforeach()
+
+  add_test(
+    NAME network-media-wire
+    COMMAND test-contract-vectored vectored/media_wire_compatibility
+            --reporter junit::out=${TEST_XML_DIR}/network-media-wire.xml)
+  asciichat_fail_on_lsan_report(network-media-wire)
+  set_tests_properties(
+    network-media-wire
+    PROPERTIES LABELS "unit;standalone" TIMEOUT 30
+               ENVIRONMENT "TESTING=1;BUILD_DIR=${CMAKE_BINARY_DIR}")
+  if(WIN32)
+    set_property(
+      TEST network-media-wire
+      PROPERTY
+        ENVIRONMENT_MODIFICATION
+        "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
+        "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
+        "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
+  endif()
 endif()
 
 if(BUILD_TESTS AND TARGET ascii-chat)

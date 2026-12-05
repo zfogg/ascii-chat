@@ -7,7 +7,6 @@
 #include <ascii-chat/util/time.h>
 #include <string.h>
 
-#define CHECK(expr) REQUIRE(expr)
 
 static void prepare(crypto_context_t *crypto, const socket_buffer_t *slices,
                     size_t count, size_t size, int transport, bool legacy) {
@@ -15,7 +14,7 @@ static void prepare(crypto_context_t *crypto, const socket_buffer_t *slices,
   if (!crypto) {
     if (!legacy) {
       acip_packet_plan_t plan;
-      CHECK((acip_packet_plan(NULL, slices, count, &plan) == ASCIICHAT_OK &&
+      REQUIRE((acip_packet_plan(NULL, slices, count, &plan) == ASCIICHAT_OK &&
              !plan.encrypt));
     }
     return;
@@ -24,20 +23,20 @@ static void prepare(crypto_context_t *crypto, const socket_buffer_t *slices,
   acip_packet_plan_t plan;
   size_t capacity = size + CRYPTO_NONCE_SIZE + CRYPTO_MAC_SIZE, length = 0;
   if (!legacy) {
-    CHECK((acip_packet_plan(crypto, slices, count, &plan) == ASCIICHAT_OK &&
+    REQUIRE((acip_packet_plan(crypto, slices, count, &plan) == ASCIICHAT_OK &&
            plan.encrypt));
     capacity = plan.ciphertext_capacity;
   }
   uint8_t *storage = (uint8_t *)buffer_alloc(
       NULL, capacity + (transport == 1 ? 0 : sizeof(outer)));
-  CHECK(storage);
+  REQUIRE(storage);
   uint8_t *ciphertext = storage + (transport == 1 ? 0 : sizeof(outer));
   if (legacy) {
     uint8_t *gathered = NULL;
     const uint8_t *plain = (const uint8_t *)slices[0].data;
     if (transport == 1 || count > 1) {
       gathered = (uint8_t *)buffer_alloc(NULL, size);
-      CHECK(gathered);
+      REQUIRE(gathered);
       size_t offset = 0;
       for (size_t i = 0; i < count; ++i) {
         if (slices[i].len)
@@ -46,7 +45,7 @@ static void prepare(crypto_context_t *crypto, const socket_buffer_t *slices,
       }
       plain = gathered;
     }
-    CHECK(crypto_encrypt(crypto, plain, size, ciphertext, capacity, &length) ==
+    REQUIRE(crypto_encrypt(crypto, plain, size, ciphertext, capacity, &length) ==
           CRYPTO_OK);
     buffer_release(gathered);
     outer = (packet_header_t){
@@ -57,7 +56,7 @@ static void prepare(crypto_context_t *crypto, const socket_buffer_t *slices,
         .client_id = 0};
     if (transport == 2) {
       uint8_t *wire = (uint8_t *)buffer_alloc(NULL, sizeof(outer) + length);
-      CHECK(wire);
+      REQUIRE(wire);
       memcpy(wire, &outer, sizeof(outer));
       memcpy(wire + sizeof(outer), ciphertext, length);
       buffer_release(wire);
@@ -65,7 +64,7 @@ static void prepare(crypto_context_t *crypto, const socket_buffer_t *slices,
       memcpy(storage, &outer, sizeof(outer));
     }
   } else {
-    CHECK(acip_packet_encrypt(crypto, &plan, NULL, ciphertext, capacity, &outer,
+    REQUIRE(acip_packet_encrypt(crypto, &plan, NULL, ciphertext, capacity, &outer,
                               &length) == ASCIICHAT_OK);
     if (transport != 1)
       memcpy(storage, &outer, sizeof(outer));
@@ -78,12 +77,12 @@ TEST_CASE("acip_prepare/legacy_and_planned_paths",
   log_init(NULL, LOG_WARN, false, false);
   errno_suppress(true);
   crypto_context_t crypto;
-  CHECK(crypto_init(&crypto) == CRYPTO_OK);
+  REQUIRE(crypto_init(&crypto) == CRYPTO_OK);
   crypto.key_exchange_complete = true;
   crypto.handshake_complete = true;
   const size_t size = 65536, iterations = 2000;
   uint8_t *packet = (uint8_t *)buffer_alloc(NULL, size);
-  CHECK(packet);
+  REQUIRE(packet);
   memset(packet, 0x5a, size);
   packet_header_t header = {.magic = HOST_TO_NET_U64(PACKET_MAGIC),
                             .type = HOST_TO_NET_U16(PACKET_TYPE_IMAGE_FRAME)};

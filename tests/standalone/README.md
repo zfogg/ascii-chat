@@ -5,6 +5,11 @@ executables when they need process, console, socket, hardware, dependency, or
 resource isolation; CTest labels them `standalone` and applies the same JUnit
 and coverage rules as the consolidated unit runner.
 
+The Windows clipboard, QUIC stream, HTTP/3, and ACIP traffic metadata tests
+run directly under Catch2. The clipboard suite supplies a C fixture for fake
+Win32 calls and the native clipboard implementation. The `network-media-wire`
+CTest entry selects the compatibility case in the vectored Catch2 suite.
+
 Programs in this directory that are launched by Python or inspected by a
 parent process are fixtures or probes, not test runners. They intentionally
 retain a small `main()` because their process boundary is the behavior under
@@ -21,8 +26,7 @@ The current process-boundary exceptions are:
 - `logging/crypto_logging.c`: the crypto-logging subprocess.
 - `network/backpressure_live.c`, `network/client_ping_test.c`,
   `network/mdns_advertiser_fixture.c`, `network/prepare_test.c`,
-  `network/quic_http3.c`, `network/quic_stream.c`, `network/quic_tls.c`,
-  `network/traffic_metadata.c`, `network/transport_metrics.c`, and
+  `network/quic_tls.c`, `network/transport_metrics.c`, and
   `network/vectored_test.c`: live transport,
   ACIP, QUIC, mDNS, or compatibility processes whose lifetime and wire I/O are
   inspected by a parent harness.
@@ -30,8 +34,8 @@ The current process-boundary exceptions are:
   `media/fake_yt_dlp.c`, `media/otel_media_test.c`, and
   `media/otel_contract_test.c`: media, extractor, and telemetry subprocesses
   whose stdout, exit status, or external lifecycle is part of the contract.
-- `media/clipboard_windows_test.c` and `platform/terminal_pty_test.c`: OS
-  integration probes launched as child processes.
+- `platform/terminal_pty_test.c` and `session/terminal_resize_test.c`: terminal
+  probes launched by the Python harness.
 - `quic_tls_check/dependencies.c`: a dependency/linkage probe.
 - `crc32/test.c`, `log_io/test.c`, and `upnp/test.c`: isolated compiler tests;
   their Python drivers create temporary source trees and compile each ABI or

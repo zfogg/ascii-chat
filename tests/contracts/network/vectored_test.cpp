@@ -1,7 +1,7 @@
 #include "../worker_assert.h"
 #include <catch2/catch_test_macros.hpp>
-#define CHECK_WORKER ASCIICHAT_WORKER_ASSERT
-#define CHECK(...) REQUIRE(__VA_ARGS__)
+#define VECTORED_WORKER_REQUIRE ASCIICHAT_WORKER_ASSERT
+#define VECTORED_REQUIRE(...) REQUIRE((__VA_ARGS__))
 #include "../../standalone/network/vectored_fixture.h"
 
 static void setup(void) {
