@@ -81,7 +81,7 @@ jobs:
               pacman -Sy --noconfirm --needed base-devel pacman-contrib
               useradd --create-home builder
               chown -R builder:builder /pkg/ascii-chat /pkg/libasciichat
-              su builder -s /bin/bash -c "for package in ascii-chat libasciichat; do cd /pkg/\\$package; sed -i \\\"s/^pkgver=.*/pkgver=\\$VERSION/\\\" PKGBUILD; updpkgsums; makepkg --printsrcinfo > .SRCINFO; done"
+              su builder -s /bin/bash -c "cd /pkg/ascii-chat; sed -i \\\"s/^pkgver=.*/pkgver=\\$VERSION/\\\" PKGBUILD; updpkgsums; makepkg --printsrcinfo > .SRCINFO; cd /pkg/libasciichat; sed -i \\\"s/^pkgver=.*/pkgver=\\$VERSION/\\\" PKGBUILD; updpkgsums; makepkg --printsrcinfo > .SRCINFO"
             '
 
       - name: Publish ascii-chat to AUR
