@@ -540,7 +540,7 @@ export function BinarySettings({
                       ...(e.target.value === "braille"
                         ? { renderer: "braille" }
                         : config.renderer === "braille"
-                          ? { renderer: "glyph" }
+                          ? { renderer: "luminance" }
                           : {}),
                       paletteExplicit: true,
                     });

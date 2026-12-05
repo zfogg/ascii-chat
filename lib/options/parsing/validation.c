@@ -33,7 +33,7 @@ asciichat_error_t resolve_render_palette(options_t *opts, bool renderer_explicit
     opts->palette_type = braille_renderer ? PALETTE_BRAILLE : PALETTE_STANDARD;
     opts->palette_explicit = braille_renderer;
   } else {
-    opts->renderer = braille_palette ? ASCII_RENDERER_BRAILLE : ASCII_RENDERER_DEFAULT;
+    opts->renderer = braille_palette ? ASCII_RENDERER_BRAILLE : ASCII_RENDERER_LUMINANCE;
   }
   return ASCIICHAT_OK;
 }
