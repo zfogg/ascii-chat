@@ -71,9 +71,7 @@ export default function QuickReferenceSection() {
                 <code>-P</code>
               </td>
               <td className="table-body-cell">standard</td>
-              <td className="table-body-cell">
-                Text art palette, including spatial Braille
-              </td>
+              <td className="table-body-cell">ASCII palette preset</td>
             </tr>
             <tr>
               <td className="table-body-cell">

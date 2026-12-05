@@ -7,7 +7,6 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/network/crc32.h>
 #include <ascii-chat/util/endian.h>
-#include <ascii-chat/video/ascii/palette.h>
 #include <string.h>
 #include <options/rcu.h>
 #include <ascii-chat/network/compression.h>
@@ -536,24 +535,4 @@ void test_session_protocol(void) {
   buffer_workspace_destroy(&ascii_workspace);
   log_info("PASS: shared participant protocol, compressed frames, CRC, PCM, Opus bounds, error propagation and owner "
            "isolation");
-}
-
-TEST_CASE("Spatial Braille frame contracts allow dot patterns in half-block mode", "[frame_validation][braille]") {
-  acip_render_settings_t rendering = {};
-  rendering.caps.palette_type = PALETTE_BRAILLE;
-  rendering.caps.render_mode = RENDER_MODE_HALF_BLOCK;
-  memcpy(rendering.palette, PALETTE_BRAILLE_CONTRACT, sizeof(PALETTE_BRAILLE_CONTRACT));
-  uint8_t metadata[FRAME_RENDER_CONTRACT_MAX] = {};
-  size_t metadata_size = 0;
-  REQUIRE(frame_render_contract_encode(&rendering, 0, metadata, &metadata_size) == ASCIICHAT_OK);
-
-  acip_render_settings_t decoded = {};
-  uint32_t effects = 0;
-  size_t consumed = 0;
-  REQUIRE(frame_render_contract_decode(metadata, metadata_size, &decoded, &effects, &consumed) == ASCIICHAT_OK);
-  CHECK(consumed == metadata_size);
-  CHECK(decoded.caps.palette_type == PALETTE_BRAILLE);
-  CHECK((effects & FRAME_RENDER_CONTRACT_BRAILLE) != 0);
-  CHECK(session_frame_validate_contract("⠑⢂", strlen("⠑⢂"), 2, 1, &decoded, effects) == ASCIICHAT_OK);
-  CHECK(session_frame_validate_contract("▀▀", strlen("▀▀"), 2, 1, &decoded, effects) == ERROR_INVALID_FRAME);
 }

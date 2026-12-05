@@ -2400,14 +2400,6 @@ asciichat_error_t options_init(int argc, char **argv) {
   if (result != ASCIICHAT_OK) {
     goto cleanup;
   }
-  // An explicit renderer from the flag parser can override a palette loaded from config.
-  // Reject conflicting renderer and palette selections supplied to that parser together.
-  const bool renderer_override = flags_explicit_state_was_set("renderer");
-  const bool palette_override = flags_explicit_state_was_set("palette") || flags_explicit_state_was_set("palette-chars");
-  opts.renderer_explicit |= renderer_override;
-  result = resolve_render_palette(&opts, opts.renderer_explicit, renderer_override ? palette_override : opts.palette_explicit);
-  if (result != ASCIICHAT_OK)
-    goto cleanup;
   result = validate_glyph_palette(&opts);
   if (result != ASCIICHAT_OK)
     goto cleanup;

@@ -22,33 +22,11 @@
 #include <ascii-chat/video/ascii/render/render.h>
 #include <ascii-chat/options/options.h>
 
-asciichat_error_t resolve_render_palette(options_t *opts, bool renderer_selected, bool palette_selected) {
-  bool braille_renderer = opts->renderer == ASCII_RENDERER_BRAILLE;
-  bool braille_palette = opts->palette_type == PALETTE_BRAILLE;
-  if (braille_renderer == braille_palette)
-    return ASCIICHAT_OK;
-  if (opts->renderer_explicit) {
-    if (!renderer_selected || palette_selected)
-      return SET_ERRNO(ERROR_USAGE, braille_palette ? "--palette braille conflicts with a different --renderer" : "--renderer braille conflicts with a different --palette");
-    opts->palette_type = braille_renderer ? PALETTE_BRAILLE : PALETTE_STANDARD;
-    opts->palette_explicit = braille_renderer;
-  } else if (braille_palette) {
-    opts->renderer_before_braille = opts->renderer;
-    opts->renderer = ASCII_RENDERER_BRAILLE;
-  } else {
-    opts->renderer = opts->renderer_before_braille;
-  }
-  return ASCIICHAT_OK;
-}
-
 asciichat_error_t validate_glyph_palette(const options_t *opts) {
   if (!opts)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing options for glyph palette validation");
-  if (opts->palette_type == PALETTE_BRAILLE) {
-    if (opts->force_utf8 == UTF8_SETTING_FALSE)
-      return SET_ERRNO(ERROR_USAGE, "--palette=braille requires UTF-8 output");
-    return ASCIICHAT_OK;
-  }
+  if (opts->palette_type == PALETTE_BRAILLE && opts->force_utf8 == UTF8_SETTING_FALSE)
+    return SET_ERRNO(ERROR_USAGE, "--palette braille requires UTF-8 output");
   if (opts->renderer != ASCII_RENDERER_GLYPH || !opts->palette_explicit)
     return ASCIICHAT_OK;
   const palette_def_t *builtin = get_builtin_palette(opts->palette_type);
@@ -252,7 +230,7 @@ int validate_opt_palette(const char *value_str, char *error_msg, size_t error_ms
     return PALETTE_CUSTOM;
   } else {
     if (error_msg) {
-      SAFE_SNPRINTF(error_msg, error_msg_size, "Invalid palette '%s'. Valid palettes: standard, blocks, digital, minimal, cool, braille, custom", value_str);
+      SAFE_SNPRINTF(error_msg, error_msg_size, "Invalid palette '%s'. Valid palettes: standard, blocks, digital, minimal, cool, custom", value_str);
     }
     return -1;
   }

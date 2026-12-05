@@ -108,7 +108,7 @@ typedef enum {
   PALETTE_COOL,
   /** @brief User-defined via --palette-chars */
   PALETTE_CUSTOM,
-  /** @brief Spatial 2×4 Unicode Braille patterns. */
+  /** @brief Braille dots, requiring UTF-8 output. */
   PALETTE_BRAILLE,
   /** @brief Number of palette types (not a valid palette) */
   PALETTE_COUNT
@@ -207,27 +207,6 @@ typedef struct {
  */
 #define PALETTE_CHARS_MINIMAL "   .-+*#"
 
-/** @brief All 256 spatial Braille patterns, in Unicode code point order. */
-#define PALETTE_CHARS_BRAILLE \
-  "⠀⠁⠂⠃⠄⠅⠆⠇⠈⠉⠊⠋⠌⠍⠎⠏"          \
-  "⠐⠑⠒⠓⠔⠕⠖⠗⠘⠙⠚⠛⠜⠝⠞⠟"          \
-  "⠠⠡⠢⠣⠤⠥⠦⠧⠨⠩⠪⠫⠬⠭⠮⠯"          \
-  "⠰⠱⠲⠳⠴⠵⠶⠷⠸⠹⠺⠻⠼⠽⠾⠿"          \
-  "⡀⡁⡂⡃⡄⡅⡆⡇⡈⡉⡊⡋⡌⡍⡎⡏"          \
-  "⡐⡑⡒⡓⡔⡕⡖⡗⡘⡙⡚⡛⡜⡝⡞⡟"          \
-  "⡠⡡⡢⡣⡤⡥⡦⡧⡨⡩⡪⡫⡬⡭⡮⡯"          \
-  "⡰⡱⡲⡳⡴⡵⡶⡷⡸⡹⡺⡻⡼⡽⡾⡿"          \
-  "⢀⢁⢂⢃⢄⢅⢆⢇⢈⢉⢊⢋⢌⢍⢎⢏"          \
-  "⢐⢑⢒⢓⢔⢕⢖⢗⢘⢙⢚⢛⢜⢝⢞⢟"          \
-  "⢠⢡⢢⢣⢤⢥⢦⢧⢨⢩⢪⢫⢬⢭⢮⢯"          \
-  "⢰⢱⢲⢳⢴⢵⢶⢷⢸⢹⢺⢻⢼⢽⢾⢿"          \
-  "⣀⣁⣂⣃⣄⣅⣆⣇⣈⣉⣊⣋⣌⣍⣎⣏"          \
-  "⣐⣑⣒⣓⣔⣕⣖⣗⣘⣙⣚⣛⣜⣝⣞⣟"          \
-  "⣠⣡⣢⣣⣤⣥⣦⣧⣨⣩⣪⣫⣬⣭⣮⣯"          \
-  "⣰⣱⣲⣳⣴⣵⣶⣷⣸⣹⣺⣻⣼⣽⣾⣿"
-/** Compact metadata for frames marked as spatial Braille. */
-#define PALETTE_BRAILLE_CONTRACT "⠀⣿"
-
 /**
  * @brief Cool ascending blocks palette character string
  *
@@ -236,6 +215,28 @@ typedef struct {
  * @ingroup palette
  */
 #define PALETTE_CHARS_COOL "   ▁▂▃▄▅▆▇█"
+
+/** One evenly spaced tone per dot count, in increasing luminance order. */
+#define PALETTE_CHARS_BRAILLE "⠀⠁⢁⢑⢕⢝⣝⣟⣿"
+
+/** Glyph candidates grouped by dot count. Intermediate groups retain diverse
+ * shapes and the luminance ramp's representative. At 249 UTF-8 bytes, the
+ * complete candidate set fits in a rendered frame's palette field. */
+#define PALETTE_CHARS_BRAILLE_GLYPH \
+  "⠀"                               \
+  "⠁⠂⠄⠈⠐⠠⡀⢀"                        \
+  "⠃⠅⠆⠉⠊⠌⠘⠰⡐⡠⢁⢠⣀"                   \
+  "⠇⠋⠎⠖⠲⠴⡘⡡⡨⢑⢨⣁⣄"                   \
+  "⠏⠳⠼⡖⡙⡥⡪⢕⢦⢩⣃⣌⣰"                   \
+  "⠟⠯⡧⡺⡼⢏⢝⢫⣓⣖⣬⣱⣲"                   \
+  "⠿⡟⡯⡻⢟⢯⢾⣝⣧⣳⣵⣺⣼"                   \
+  "⡿⢿⣟⣯⣷⣻⣽⣾"                        \
+  "⣿"
+
+/** Use the shape candidates when glyph matching a named Braille palette. */
+static inline const char *ascii_palette_for_glyphs(palette_type_t type, const char *palette) {
+  return type == PALETTE_BRAILLE ? PALETTE_CHARS_BRAILLE_GLYPH : palette;
+}
 
 /** @} */
 

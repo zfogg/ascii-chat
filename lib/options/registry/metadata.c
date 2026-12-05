@@ -83,15 +83,15 @@ const char *g_color_filter_descs[] = {"No filtering (default)",
 // Palette Metadata
 // ============================================================================
 
-const char *g_palette_values[] = {OPT_PALETTE_STANDARD, OPT_PALETTE_BLOCKS, OPT_PALETTE_DIGITAL, OPT_PALETTE_MINIMAL, OPT_PALETTE_COOL, OPT_PALETTE_CUSTOM, OPT_PALETTE_BRAILLE, NULL};
-const int g_palette_integers[] = {PALETTE_STANDARD, PALETTE_BLOCKS, PALETTE_DIGITAL, PALETTE_MINIMAL, PALETTE_COOL, PALETTE_CUSTOM, PALETTE_BRAILLE};
+const char *g_palette_values[] = {OPT_PALETTE_STANDARD, OPT_PALETTE_BLOCKS, OPT_PALETTE_DIGITAL, OPT_PALETTE_MINIMAL, OPT_PALETTE_COOL, OPT_PALETTE_BRAILLE, OPT_PALETTE_CUSTOM, NULL};
+const int g_palette_integers[] = {PALETTE_STANDARD, PALETTE_BLOCKS, PALETTE_DIGITAL, PALETTE_MINIMAL, PALETTE_COOL, PALETTE_BRAILLE, PALETTE_CUSTOM};
 const char *g_palette_descs[] = {"Standard ASCII palette",
                                  "Block characters (full/half/quarter blocks)",
                                  "Digital/computer style",
                                  "Minimal palette (light aesthetic)",
                                  "Cool/modern style",
+                                 "Braille dots (UTF-8)",
                                  "Custom user-defined characters",
-                                 "Spatial 2×4 Braille dots (requires UTF-8)",
                                  NULL};
 
 // ============================================================================

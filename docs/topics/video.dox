@@ -147,7 +147,8 @@
  * - Mapping: luminance / (256 / palette_length)
  * - SIMD: Lookup table with SSSE3 shuffle instruction
 
- * The luminance renderer measures brightness and indexes a 256-entry luminance palette. It
+ * There are two useful ways to choose a glyph. The traditional luminance
+ * renderer measures brightness and indexes a 256-entry luminance palette. It
  * is fast, predictable, and works with any complete UTF-8 palette. The glyph
  * matcher instead evaluates the visual coverage of candidate glyphs and picks
  * the glyph whose rendered shape best matches the source cell. It can preserve
@@ -167,13 +168,6 @@
  * to scoring all 64 samples; textured rows retain the general path.
  * Debug builds optimize the rendering and temporal-stabilization translation
  * units while retaining debug information and the configured sanitizers.
- *
- * The spatial Braille renderer samples a 2×4 region per terminal cell. It
- * chooses the Unicode pattern that corresponds to the eight dot positions.
- * Foreground and monochrome rendering map tone to dot density with ordered
- * thresholds. For background and half-block rendering, the two-color fit
- * minimizes RGB reconstruction error to preserve edges between similarly
- * bright colors. See @ref topic_palette for the available color modes.
 
  * @code{.c}
  * // Brightness-only rendering: stable and broadly compatible.

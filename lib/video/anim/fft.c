@@ -14,7 +14,7 @@
 
 #define FFT_SIZE 1024
 #define FFT_MAX_COLUMNS MAX_TERMINAL_WIDTH
-#define FFT_CACHE_CELLS (MAX_TERMINAL_WIDTH * MAX_TERMINAL_HEIGHT * 4)
+#define FFT_CACHE_CELLS (MAX_TERMINAL_WIDTH * MAX_TERMINAL_HEIGHT * 2)
 #define FFT_REFRESH_NS 0
 
 static static_mutex_t fft_cache_mutex = STATIC_MUTEX_INIT;
@@ -129,7 +129,8 @@ char *audio_visualization_render_fft(unsigned int width, unsigned int height, au
   if (width < 16 || height < 6 || width > MAX_TERMINAL_WIDTH || height > MAX_TERMINAL_HEIGHT || source < AUDIO_VISUALIZATION_SOURCE_MIC || source > AUDIO_VISUALIZATION_SOURCE_MIX)
     return NULL;
 
-  height = visualization_grid_height(height);
+  if (GET_OPTION(render_mode) == RENDER_MODE_HALF_BLOCK)
+    height *= 2;
   static_mutex_lock(&fft_cache_mutex);
   terminal_render_mode_t render_mode = (terminal_render_mode_t)GET_OPTION(render_mode);
 #if FFT_REFRESH_NS > 0
@@ -148,7 +149,7 @@ char *audio_visualization_render_fft(unsigned int width, unsigned int height, au
     memcpy(cached, fft_cache.cells, cached_cells);
     memcpy(cached_colors, fft_cache.colors, cached_cells * 3);
     static_mutex_unlock(&fft_cache_mutex);
-    char *frame = visualization_encode(cached, cached_colors, false, width, height, use_color, color_mode == AUDIO_VISUALIZATION_COLOR_DARKER, flip_x, flip_y);
+    char *frame = visualization_encode(cached, cached_colors, false, width, height, use_color, flip_x, flip_y);
     SAFE_FREE(cached);
     SAFE_FREE(cached_colors);
     return frame;
@@ -253,7 +254,7 @@ char *audio_visualization_render_fft(unsigned int width, unsigned int height, au
   fft_cache.updated_ns = time_get_ns();
   fft_cache.valid = true;
   static_mutex_unlock(&fft_cache_mutex);
-  char *frame = visualization_encode(cells, colors, false, width, height, use_color, color_mode == AUDIO_VISUALIZATION_COLOR_DARKER, flip_x, flip_y);
+  char *frame = visualization_encode(cells, colors, false, width, height, use_color, flip_x, flip_y);
   SAFE_FREE(windowed);
   SAFE_FREE(power_spectrum);
   SAFE_FREE(cells);

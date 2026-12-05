@@ -1,4 +1,5 @@
 export {
+  brailleGlyphPalette,
   colorFilterValues,
   colorModeValues,
   defaultBrowserSettings,

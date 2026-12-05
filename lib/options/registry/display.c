@@ -38,9 +38,9 @@ static bool parse_zalgo(const char *arg, void *dest, char **error_msg) {
   return true;
 }
 
-static const char *renderer_values[] = {"luminance", "glyph", "braille", NULL};
-static const int renderer_integers[] = {ASCII_RENDERER_LUMINANCE, ASCII_RENDERER_GLYPH, ASCII_RENDERER_BRAILLE};
-static const char *renderer_descriptions[] = {"Map brightness to the selected palette", "Experimental glyph shape matching", "Spatial 2x4 Braille dots", NULL};
+static const char *renderer_values[] = {"luminance", "glyph", NULL};
+static const int renderer_integers[] = {ASCII_RENDERER_LUMINANCE, ASCII_RENDERER_GLYPH};
+static const char *renderer_descriptions[] = {"Map brightness to the selected palette", "Experimental glyph shape matching", NULL};
 static const ascii_renderer_t default_renderer = ASCII_RENDERER_DEFAULT;
 
 static bool parse_explicit_palette(const char *arg, void *dest, char **error_msg) {
@@ -52,16 +52,16 @@ static bool parse_explicit_palette(const char *arg, void *dest, char **error_msg
 }
 
 static bool parse_ascii_renderer(const char *arg, void *dest, char **error_msg) {
-  for (size_t i = 0; arg && dest && renderer_values[i]; ++i) {
-    if (strcmp(arg, renderer_values[i]) == 0) {
-      options_t *opts = (options_t *)((char *)dest - offsetof(options_t, renderer));
-      opts->renderer = (ascii_renderer_t)renderer_integers[i];
-      opts->renderer_explicit = true;
-      return true;
-    }
+  if (arg && dest && strcmp(arg, "luminance") == 0) {
+    *(ascii_renderer_t *)dest = ASCII_RENDERER_LUMINANCE;
+    return true;
+  }
+  if (arg && dest && strcmp(arg, "glyph") == 0) {
+    *(ascii_renderer_t *)dest = ASCII_RENDERER_GLYPH;
+    return true;
   }
   if (error_msg)
-    *error_msg = platform_strdup("--renderer requires luminance, glyph, or braille");
+    *error_msg = platform_strdup("--renderer requires luminance or glyph");
   return false;
 }
 
@@ -215,7 +215,7 @@ const registry_entry_t g_display_entries[] = {
      &default_palette_type_value,
      sizeof(palette_type_t),
      "Palette type with which to render images to text art. Values: standard, blocks, digital, minimal, cool, "
-     "braille, custom. Some require UTF-8 output (--utf8). All but 'custom' are built-in presets that all look different and nice. Try them out.",
+     "braille, custom. Some require UTF-8 output (--utf8).",
      "DISPLAY",
      NULL,
      false,
@@ -252,10 +252,10 @@ const registry_entry_t g_display_entries[] = {
      .offset = offsetof(options_t, renderer),
      .default_value = &default_renderer,
      .default_value_size = sizeof(ascii_renderer_t),
-     .help_text = "Character selection: glyph (default), luminance, or spatial Braille. Braille requires UTF-8. Glyph supports printable "
+     .help_text = "Character selection: glyph (default) or luminance matching. Glyph supports printable "
                   "ASCII and Unicode block elements; unsupported palette characters are rejected.",
      .group = "DISPLAY",
-     .arg_placeholder = "luminance|glyph|braille",
+     .arg_placeholder = "luminance|glyph",
      .env_var_name = "ASCII_CHAT_RENDERER",
      .parse_fn = parse_ascii_renderer,
      .mode_bitmask = OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,

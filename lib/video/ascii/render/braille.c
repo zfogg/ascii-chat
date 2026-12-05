@@ -1,3 +1,5 @@
+/* Archived experiment: the standalone spatial Braille renderer is not built
+ * into ascii-chat. The Braille palette uses luminance and glyph matching. */
 #include <ascii-chat/common.h>
 #include <ascii-chat/video/ascii/palette.h>
 #include <ascii-chat/video/ascii/render/braille.h>
@@ -209,7 +211,6 @@ char *ascii_braille_render(const image_t *image, ascii_color_t color, terminal_r
   uint8_t r, g, b;
   terminal_get_default_background_color(light ? 1 : 0, &r, &g, &b);
   const rgb_sum_t terminal_bg = {{r, g, b}};
-  const char *patterns = get_builtin_palette(PALETTE_BRAILLE)->chars;
   for (size_t y = 0; y < (size_t)cells.h; ++y) {
     for (size_t x = 0; x < frame.width; ++x) {
       ascii_temporal_cell_t *history = frame.stabilizer ? &frame.stabilizer->cells[y * frame.width + x] : NULL;
@@ -260,8 +261,8 @@ char *ascii_braille_render(const image_t *image, ascii_color_t color, terminal_r
         if (mode != RENDER_MODE_FOREGROUND)
           frame.bg[x] = color_code(fit.bg, color);
       }
-      frame.glyph[x] = 0;
-      memcpy(&frame.glyph[x], patterns + pattern * 3, 3);
+      const uint8_t glyph[4] = {0xe2, (uint8_t)(0xa0 | (pattern >> 6)), (uint8_t)(0x80 | (pattern & 63)), 0};
+      memcpy(&frame.glyph[x], glyph, sizeof(glyph));
       if (history) {
         history->glyph = frame.glyph[x];
         history->valid = true;

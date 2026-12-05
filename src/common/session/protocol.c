@@ -15,7 +15,6 @@
 #include <options/options.h>
 #include <options/rcu.h>
 #include <ascii-chat/network/terminal_capabilities.h>
-#include <options/colorscheme.h>
 #include <libplatform/terminal.h>
 #include <ascii-chat/video/ascii/palette.h>
 #include <ascii-chat/media/codecs.h>
@@ -36,9 +35,8 @@ static void receive_frame(const ascii_frame_packet_t *header, const void *data, 
       return;
     data = (const uint8_t *)data + prefix;
     length -= prefix;
-    if (contract.revision && contract.revision == protocol->settings_revision && protocol->effective_render_settings.palette[0] && protocol->effective_render_settings.caps.utf8_support &&
-        (strcmp(contract.palette, protocol->effective_render_settings.palette) != 0 ||
-         (contract.caps.palette_type == PALETTE_BRAILLE) != (protocol->effective_render_settings.caps.palette_type == PALETTE_BRAILLE))) {
+    if (contract.revision && contract.revision == protocol->settings_revision && protocol->effective_render_settings.palette[0] &&
+        strcmp(contract.palette, protocol->effective_render_settings.palette) != 0 && protocol->effective_render_settings.caps.utf8_support) {
       protocol->callback_result = SET_ERRNO(ERROR_INVALID_FRAME, "Frame palette contradicts acknowledged revision");
       return;
     }
@@ -317,8 +315,6 @@ void session_protocol_build_capabilities(unsigned short width, unsigned short he
     caps.capabilities |= TERM_CAP_EXPLICIT_PALETTE;
   if (opts->stabilize)
     caps.capabilities |= TERM_CAP_STABILIZE;
-  if (colorscheme_render_background() == TERM_BACKGROUND_LIGHT)
-    caps.capabilities |= TERM_CAP_LIGHT_BACKGROUND;
   net_packet.capabilities = HOST_TO_NET_U32(caps.capabilities);
   net_packet.color_level = HOST_TO_NET_U32(caps.color_level);
   net_packet.color_count = HOST_TO_NET_U32(caps.color_count);

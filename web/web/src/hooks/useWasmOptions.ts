@@ -53,16 +53,9 @@ export function applyMirrorWasmSettings(
       visualization ? "none" : settings.colorFilter,
     ),
     render_mode: settings.renderMode ?? RenderMode.Foreground,
-    renderer_explicit: settings.rendererExplicit ?? false,
-    ...(settings.rendererExplicit
-      ? {
-        renderer: settings.renderer === "glyph"
-          ? TextRenderer.Glyph
-          : settings.renderer === "braille"
-          ? TextRenderer.Braille
-          : TextRenderer.Luminance,
-      }
-      : {}),
+    renderer: settings.renderer === "glyph"
+      ? TextRenderer.Glyph
+      : TextRenderer.Luminance,
     ...(settings.stabilizeExplicit
       ? { stabilize: settings.stabilize ?? true }
       : {}),

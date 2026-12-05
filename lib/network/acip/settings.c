@@ -43,7 +43,7 @@ asciichat_error_t acip_render_settings_prepare(acip_render_settings_t *candidate
   next.caps.color_count = values->color_mode == TERM_COLOR_TRUECOLOR ? 16777216 : values->color_mode == TERM_COLOR_256 ? 256 : values->color_mode == TERM_COLOR_16 ? 16 : 2;
   next.caps.color_filter = values->color_filter;
   next.caps.render_mode = values->render_mode;
-  next.caps.text_renderer = values->palette_type == PALETTE_BRAILLE ? ASCII_RENDERER_BRAILLE : values->renderer;
+  next.caps.text_renderer = values->renderer;
   next.caps.stabilize = values->stabilize;
   next.caps.palette_explicit = values->palette_explicit;
   next.caps.wants_background = values->render_mode == RENDER_MODE_BACKGROUND;
@@ -55,9 +55,14 @@ asciichat_error_t acip_render_settings_prepare(acip_render_settings_t *candidate
     next.caps.capabilities &= ~(uint32_t)TERM_CAP_MATRIX_RAIN;
   if (initialize_client_palette(next.caps.palette_type, values->palette_custom, next.palette, &next.palette_length, next.luminance))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid rendering palette");
-  if (values->palette_type != PALETTE_BRAILLE && values->renderer == ASCII_RENDERER_GLYPH && values->palette_explicit && !ascii_render_palette_supported(ASCII_RENDERER_GLYPH, next.palette))
+  if (values->renderer == ASCII_RENDERER_GLYPH && next.caps.palette_type == PALETTE_BRAILLE && values->palette_explicit && values->render_mode != RENDER_MODE_HALF_BLOCK &&
+      values->width <= IMAGE_MAX_WIDTH / 8 && values->height <= IMAGE_MAX_HEIGHT / 8) {
+    SAFE_STRNCPY(next.palette, PALETTE_CHARS_BRAILLE_GLYPH, sizeof(next.palette));
+    next.palette_length = sizeof(PALETTE_CHARS_BRAILLE_GLYPH) - 1;
+  }
+  if (values->renderer == ASCII_RENDERER_GLYPH && values->palette_explicit && !ascii_render_palette_supported(ASCII_RENDERER_GLYPH, next.palette))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Glyph palette contains characters without glyph masks");
-  if (values->palette_type != PALETTE_BRAILLE && values->renderer == ASCII_RENDERER_GLYPH && !values->palette_explicit) {
+  if (values->renderer == ASCII_RENDERER_GLYPH && !values->palette_explicit) {
     SAFE_STRNCPY(next.palette, " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~", sizeof(next.palette));
     next.palette_length = strlen(next.palette);
   }
@@ -71,8 +76,6 @@ static asciichat_error_t prepare_for_viewer(acip_render_settings_t *state, optio
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid rendering palette");
   if (!state->caps.utf8_support && values->render_mode == RENDER_MODE_HALF_BLOCK)
     values->render_mode = RENDER_MODE_FOREGROUND;
-  if (values->palette_type == PALETTE_BRAILLE && !state->caps.utf8_support)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Braille palette requires UTF-8 support");
   values->palette_type = select_compatible_palette(values->palette_type, state->caps.utf8_support);
   if (values->palette_type == PALETTE_CUSTOM && !state->caps.utf8_support && palette_requires_utf8_encoding(values->palette_custom, strlen(values->palette_custom)))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Custom palette requires UTF-8 support");

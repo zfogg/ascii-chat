@@ -39,7 +39,7 @@ char *audio_visualization_render_waveform(unsigned int width, unsigned int heigh
     return NULL;
   audio_visualization_read(source, samples, sample_count);
 
-  const unsigned int grid_height = visualization_grid_height(height);
+  const unsigned int grid_height = GET_OPTION(render_mode) == RENDER_MODE_HALF_BLOCK ? height * 2 : height;
   const unsigned int center = grid_height / 2;
   const unsigned int half_height = grid_height - 1 - center;
   const size_t cell_count = (size_t)width * grid_height;
@@ -89,7 +89,7 @@ char *audio_visualization_render_waveform(unsigned int width, unsigned int heigh
     }
   }
 
-  char *frame = visualization_encode(cells, &palette[0][0], true, width, grid_height, use_color, color_mode == AUDIO_VISUALIZATION_COLOR_DARKER, flip_x, flip_y);
+  char *frame = visualization_encode(cells, &palette[0][0], true, width, grid_height, use_color, flip_x, flip_y);
   SAFE_FREE(cells);
   SAFE_FREE(samples);
   return frame;

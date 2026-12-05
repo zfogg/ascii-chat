@@ -59,7 +59,7 @@ test("client protocol metadata comes from the native session binding", async ({ 
     return value;
   });
   expect(info.protocolVersion).toBe(2);
-  expect(info.protocolMinorVersion).toBe(4);
+  expect(info.protocolMinorVersion).toBe(3);
   expect(info.protocolPatchVersion).toBe(0);
   expect(info.connectionStates).toEqual([
     "disconnected",

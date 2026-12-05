@@ -1,4 +1,5 @@
 #pragma once
+/* Archived experiment. This entry point is not built into ascii-chat. */
 #include <ascii-chat/video/ascii/render/render.h>
 #include <libplatform/terminal.h>
 

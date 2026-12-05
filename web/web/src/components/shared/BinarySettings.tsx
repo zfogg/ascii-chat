@@ -1,5 +1,5 @@
 import { Heading } from "@ascii-chat/shared/components/Heading";
-import { defaultGlyphPalette, defaultPalettes } from "@ascii-chat/shared/wasm";
+import { brailleGlyphPalette, defaultGlyphPalette, defaultPalettes } from "@ascii-chat/shared/wasm";
 import { useEffect, useId, useRef, useState } from "react";
 import type { useCameraFrameRate } from "../../hooks/useCameraFrameRate";
 import { AsciiChatMode, getOptionHelp } from "../../utils";
@@ -40,8 +40,7 @@ export interface BinarySettingsConfig {
   colorMode: ColorMode;
   colorFilter: ColorFilter;
   palette: Palette;
-  renderer?: "luminance" | "glyph" | "braille";
-  rendererExplicit?: boolean;
+  renderer?: "luminance" | "glyph";
   stabilize?: boolean;
   stabilizeExplicit?: boolean;
   paletteExplicit?: boolean;
@@ -442,7 +441,7 @@ export function BinarySettings({
 
           <Tooltip
             helpLabel="Text Art Render Algorithm"
-            text="Choose luminance mapping, glyph-shape matching, or spatial Braille."
+            text="Choose luminance mapping or experimental glyph-shape matching. Unicode palettes use luminance."
           >
             <div className="flex-1 min-w-[200px]">
               <label
@@ -456,17 +455,13 @@ export function BinarySettings({
                 value={config.renderer ?? "glyph"}
                 onChange={(e) =>
                   updateConfig({
-                    renderer: e.target.value as NonNullable<
-                      BinarySettingsConfig["renderer"]
-                    >,
-                    rendererExplicit: true,
+                    renderer: e.target.value as "luminance" | "glyph",
                   })}
                 disabled={disabled}
                 className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
               >
                 <option value="luminance">Luminance</option>
                 <option value="glyph">Glyph matching</option>
-                <option value="braille">Braille</option>
               </select>
             </div>
           </Tooltip>
@@ -475,8 +470,6 @@ export function BinarySettings({
             helpLabel="Palette"
             text={disabled
               ? LOCKED_SETTINGS_HELP
-              : config.rendererExplicit
-              ? "Braille works with the Braille renderer. To switch to or from Braille, change the render algorithm first."
               : "Enter characters from darkest to brightest. Typing selects Custom after 750 ms."}
           >
             <div className="flex-1 min-w-[200px]">
@@ -513,8 +506,7 @@ export function BinarySettings({
                     });
                   }
                 }}
-                disabled={disabled
-                  || (config.rendererExplicit && config.renderer === "braille")}
+                disabled={disabled}
                 className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
               >
                 {config.renderer === "glyph" && (
@@ -527,12 +519,7 @@ export function BinarySettings({
                 <option value="digital">Digital</option>
                 <option value="minimal">Minimal</option>
                 <option value="cool">Cool</option>
-                <option
-                  value="braille"
-                  disabled={config.rendererExplicit && config.renderer !== "braille"}
-                >
-                  Braille
-                </option>
+                <option value="braille">Braille</option>
                 <option value="custom">Custom</option>
               </select>
             </div>
@@ -562,6 +549,8 @@ export function BinarySettings({
                     && !config.paletteExplicit
                     && config.palette === "standard"
                 ? defaultGlyphPalette
+                : config.palette === "braille" && config.renderer === "glyph"
+                ? brailleGlyphPalette
                 : defaultPalettes[config.palette]}
               onChange={(event) => updatePaletteDraft(event.target.value)}
               disabled={disabled || config.palette !== "custom"}

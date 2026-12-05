@@ -296,7 +296,7 @@ if (
             protocolVersion,
             codecs: ["raw", "h264", "hevc", "opus"],
             transports: ["webrtc", "webtransport", "websocket"],
-            rendererModes: ["luminance", "glyph", "braille"],
+            rendererModes: ["luminance", "glyph"],
             features: { stabilization: true, renderer: true, opus: true },
           },
           client: {

@@ -25,8 +25,6 @@ typedef struct {
   const simd_cells_t *backend; /**< Optional; NULL selects the current SIMD backend. */
   bool background;
   bool dither;
-  bool half_block;                /**< Use both colors in spatial Braille output. */
-  bool light_terminal_background; /**< Captured at display setup; used by Braille. */
 } ascii_render_options_t;
 
 #ifdef __cplusplus
@@ -37,7 +35,7 @@ extern "C" {
  * Render an image using the chosen renderer. The caller frees the returned text.
  * Luminance maps one input pixel to one terminal cell. Glyph matching consumes
  * an 8×8 pixel region per cell and requires both image dimensions to be positive
- * multiples of eight. Braille consumes a 2×4 region per cell. Callers scale the input to their desired cell
+ * multiples of eight. Callers select and scale the input to their desired cell
  * dimensions before calling this function.
  */
 char *ascii_render_image(const image_t *image, const ascii_render_options_t *options);

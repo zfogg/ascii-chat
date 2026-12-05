@@ -6,6 +6,12 @@ import { MirrorDemoWidget } from "../../demo";
 
 const PALETTE_OPTIONS: DemoOption[] = [
   {
+    id: "braille",
+    label: "Braille",
+    description: "--palette braille",
+    settings: { palette: "braille" },
+  },
+  {
     id: "blocks",
     label: "Blocks",
     description: "--palette blocks",
@@ -35,12 +41,6 @@ const PALETTE_OPTIONS: DemoOption[] = [
     description: "--palette standard",
     settings: { palette: "standard" },
   },
-  {
-    id: "braille",
-    label: "Braille",
-    description: "--palette braille",
-    settings: { palette: "braille" },
-  },
 ];
 
 export default function ASCIIPalettesSection() {
@@ -55,11 +55,10 @@ export default function ASCIIPalettesSection() {
           Built-in Palettes
         </Heading>
         <p className="docs-paragraph">
-          Control which ASCII characters represent different brightness levels. Braille samples a 2×4 grid per terminal
-          cell and requires UTF-8.
+          Control which ASCII characters represent different brightness levels. Each palette has a different aesthetic:
         </p>
         <CodeBlock language="bash">
-          {"# Built-in palettes\nascii-chat mirror --palette standard   # Default ASCII characters\nascii-chat mirror --palette blocks      # Unicode block elements\nascii-chat mirror --palette digital     # Digital/matrix style\nascii-chat mirror --palette minimal     # Minimal detail\nascii-chat mirror --palette cool        # Alternative aesthetic\nascii-chat mirror --palette braille     # Spatial 2×4 dots (UTF-8)\n\n# Short form\nascii-chat mirror -P blocks"}
+          {"# Built-in palettes\nascii-chat mirror --palette standard   # Default ASCII characters\nascii-chat mirror --palette blocks      # Unicode block elements\nascii-chat mirror --palette digital     # Digital/matrix style\nascii-chat mirror --palette minimal     # Minimal detail\nascii-chat mirror --palette cool        # Alternative aesthetic\n\n# Short form\nascii-chat mirror -P blocks"}
         </CodeBlock>
         <div className="space-y-2 mt-3">
           <div className="card-standard accent-pink">
@@ -67,13 +66,6 @@ export default function ASCIIPalettesSection() {
               Palette Characters
             </Heading>
             <div className="space-y-3 text-sm">
-              <div>
-                <strong className="text-pink-300">braille</strong>
-                <span className="text-gray-500 ml-2">(requires UTF-8)</span>
-                <pre className="mt-1 font-mono text-lg text-gray-200 bg-gray-950 rounded px-3 py-2 overflow-x-auto">
-                  {defaultPalettes.braille.match(/.{16}/gu)?.join("\n")}
-                </pre>
-              </div>
               <div>
                 <strong className="text-pink-300">standard</strong>
                 <span className="text-gray-500 ml-2">(default)</span>

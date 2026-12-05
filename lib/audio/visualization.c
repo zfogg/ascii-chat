@@ -1,12 +1,11 @@
 #include <ascii-chat/audio/visualization.h>
 
-#include <options/options.h>
 #include <ascii-chat/common/sync.h>
-#include <libplatform/memory.h>
-#include <ascii-chat/video/ascii/palette.h>
-#include <ascii-chat/video/ascii/render/render.h>
-#include <ascii-chat/video/terminal/ansi.h>
 #include <ascii-chat/util/utf8.h>
+#include <ascii-chat/video/ascii/palette.h>
+#include <ascii-chat/video/terminal/ansi.h>
+#include <libplatform/memory.h>
+#include <options/options.h>
 
 #include <math.h>
 #include <stdio.h>
@@ -15,8 +14,9 @@
 #include "../video/anim/visualization_internal.h"
 
 /**
- * @brief waveform color stop keeps the values that move through the subsystem: `frequency`, `red`, `green`, `blue`.
- * Some members are pointers into caller- or subsystem-owned memory, so lifetime follows the API that populated them
+ * @brief waveform color stop keeps the values that move through the subsystem:
+ * `frequency`, `red`, `green`, `blue`. Some members are pointers into caller-
+ * or subsystem-owned memory, so lifetime follows the API that populated them
  * rather than the struct copy itself.
  */
 typedef struct {
@@ -145,50 +145,16 @@ static char *visualization_color(char *out, const unsigned char *color, bool bac
   return background ? append_truecolor_bg(out, color[0], color[1], color[2]) : append_truecolor_fg(out, color[0], color[1], color[2]);
 }
 
-unsigned int visualization_grid_height(unsigned int rows) {
-  if (GET_OPTION(palette_type) == PALETTE_BRAILLE)
-    return rows * 4;
-  return GET_OPTION(render_mode) == RENDER_MODE_HALF_BLOCK ? rows * 2 : rows;
-}
-
-static char *visualization_braille(const char *cells, const unsigned char *colors, bool column_colors, unsigned int width, unsigned int height, ascii_color_t color, terminal_render_mode_t mode,
-                                   bool light, bool flip_x, bool flip_y) {
-  image_t *image = image_new(width * 2, height);
-  if (!image)
-    return NULL;
-  for (unsigned int y = 0; y < height; ++y) {
-    unsigned int sy = flip_y ? height - y - 1 : y;
-    for (unsigned int x = 0; x < width; ++x) {
-      unsigned int sx = flip_x ? width - x - 1 : x;
-      size_t source = (size_t)sy * width + sx;
-      const unsigned char *rgb = colors + (column_colors ? sx : source) * 3;
-      rgb_pixel_t sample = light ? (rgb_pixel_t){255, 255, 255} : (rgb_pixel_t){0, 0, 0};
-      if (cells[source] != ' ')
-        sample = color != ASCII_COLOR_NONE ? (rgb_pixel_t){rgb[0], rgb[1], rgb[2]} : light ? (rgb_pixel_t){0, 0, 0} : (rgb_pixel_t){255, 255, 255};
-      size_t offset = ((size_t)y * width + x) * 2;
-      image->pixels[offset] = image->pixels[offset + 1] = sample;
-    }
-  }
-  const ascii_render_options_t options = {
-      .kind = ASCII_RENDERER_BRAILLE, .color = color, .background = mode == RENDER_MODE_BACKGROUND, .half_block = mode == RENDER_MODE_HALF_BLOCK, .light_terminal_background = light};
-  char *frame = ascii_render_image(image, &options);
-  image_destroy(image);
-  return frame;
-}
-
-/* Encode the same visualization grid for native terminals and browser rasterization.
- * Half-block grids have two vertical samples per terminal row. */
-char *visualization_encode(const char *cells, const unsigned char *colors, bool column_colors, unsigned int width, unsigned int height, bool use_color, bool light, bool flip_x, bool flip_y) {
+/* Encode the same visualization grid for native terminals and browser
+ * rasterization. Half-block grids have two vertical samples per terminal row.
+ */
+char *visualization_encode(const char *cells, const unsigned char *colors, bool column_colors, unsigned int width, unsigned int height, bool use_color, bool flip_x, bool flip_y) {
   int mode = GET_OPTION(render_mode);
   int color_mode = GET_OPTION(color_mode);
   if (color_mode == COLOR_MODE_AUTO)
     color_mode = COLOR_MODE_TRUECOLOR;
   use_color = use_color && color_mode != COLOR_MODE_NONE;
   palette_type_t palette_type = (palette_type_t)GET_OPTION(palette_type);
-  if (palette_type == PALETTE_BRAILLE) {
-    ascii_color_t color = !use_color ? ASCII_COLOR_NONE : color_mode == COLOR_MODE_16 ? ASCII_COLOR_16 : color_mode == COLOR_MODE_256 ? ASCII_COLOR_256 : ASCII_COLOR_TRUE;
-    return visualization_braille(cells, colors, column_colors, width, height, color, mode, light, flip_x, flip_y);
-  }
   const palette_def_t *builtin = get_builtin_palette(palette_type);
   const char *palette = palette_type == PALETTE_CUSTOM ? GET_OPTION(palette_custom) : (builtin ? builtin->chars : PALETTE_CHARS_STANDARD);
   if (!palette || !*palette)

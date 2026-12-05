@@ -27,6 +27,18 @@ const RENDER_MODE_OPTIONS: DemoOption[] = [
 
 const RENDERER_OPTIONS: DemoOption[] = [
   {
+    id: "glyph-braille",
+    label: "Glyph Braille",
+    description: "--renderer glyph --palette braille",
+    settings: { renderer: TextRenderer.Glyph, palette: "braille" },
+  },
+  {
+    id: "luminance-braille",
+    label: "Luminance Braille",
+    description: "--renderer luminance --palette braille",
+    settings: { renderer: TextRenderer.Luminance, palette: "braille" },
+  },
+  {
     id: "glyph",
     label: "Glyph (default)",
     description: "--renderer glyph",
@@ -37,12 +49,6 @@ const RENDERER_OPTIONS: DemoOption[] = [
     label: "Luminance",
     description: "--renderer luminance",
     settings: { renderer: TextRenderer.Luminance },
-  },
-  {
-    id: "braille",
-    label: "Braille",
-    description: "--renderer braille",
-    settings: { palette: "braille", renderer: TextRenderer.Braille },
   },
 ];
 
@@ -112,11 +118,11 @@ export default function RenderModesSection() {
           Character Renderer
         </Heading>
         <p className="docs-paragraph">
-          Compare glyph shape matching, brightness-to-palette rendering, and spatial Braille. Glyph is the default in
-          the CLI and browser renderer.
+          Compare glyph shape matching with brightness-to-palette rendering. Glyph is the default in the CLI and browser
+          renderer.
         </p>
         <CodeBlock language="bash">
-          {"# Glyph matching (default)\nascii-chat mirror --renderer glyph\n\n# Brightness-to-palette rendering\nascii-chat mirror --renderer luminance\n\n# Spatial Braille (UTF-8)\nascii-chat mirror --renderer braille"}
+          {"# Glyph matching (default)\nascii-chat mirror --renderer glyph\n\n# Brightness-to-palette rendering\nascii-chat mirror --renderer luminance"}
         </CodeBlock>
         <MirrorDemoWidget demoOptions={RENDERER_OPTIONS} />
       </div>

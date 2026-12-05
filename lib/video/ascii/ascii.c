@@ -31,7 +31,6 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/video/rgba/image.h>
 #include <ascii-chat/video/rgba/color_filter.h>
-#include <ascii-chat/network/terminal_capabilities.h>
 #include <ascii-chat/util/aspect_ratio.h>
 #include <ascii-chat/util/overflow.h>
 #include <ascii-chat/util/time.h>
@@ -306,29 +305,19 @@ char *ascii_convert_with_buffers_stabilized(const image_t *original, const ssize
 
   // Preserve an 8x8 sample grid for each glyph in the experimental renderer.
   bool explicit_palette = caps->palette_explicit;
-  bool braille = caps->palette_type == PALETTE_BRAILLE;
-  if (braille && (!caps->utf8_support || width <= 0 || height <= 0 || width > IMAGE_MAX_WIDTH / 2 || height > IMAGE_MAX_HEIGHT / 4)) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Braille rendering requires UTF-8 and a valid 2x4 sampling viewport");
-    return NULL;
-  }
-  if (!braille && caps->text_renderer == ASCII_RENDERER_GLYPH && explicit_palette && !ascii_render_palette_supported(ASCII_RENDERER_GLYPH, palette_chars)) {
+  if (caps->text_renderer == ASCII_RENDERER_GLYPH && explicit_palette && !ascii_render_palette_supported(ASCII_RENDERER_GLYPH, palette_chars)) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Glyph palette contains characters without glyph masks");
     return NULL;
   }
-  bool glyph_match = !braille && caps->text_renderer == ASCII_RENDERER_GLYPH && caps->render_mode != RENDER_MODE_HALF_BLOCK && resized_width > 0 && resized_height > 0 &&
-                     resized_width <= IMAGE_MAX_WIDTH / 8 && resized_height <= IMAGE_MAX_HEIGHT / 8;
+  bool glyph_match = caps->text_renderer == ASCII_RENDERER_GLYPH && caps->render_mode != RENDER_MODE_HALF_BLOCK && resized_width > 0 && resized_height > 0 && resized_width <= IMAGE_MAX_WIDTH / 8 &&
+                     resized_height <= IMAGE_MAX_HEIGHT / 8;
   if (glyph_match) {
     resized_width *= 8;
     resized_height *= 8;
   }
 
-  if (braille) {
-    resized_width *= 2;
-    resized_height *= 4;
-  }
-
   // Half-block mode doubles height for 2x vertical resolution (AFTER aspect ratio)
-  if (!braille && caps->render_mode == RENDER_MODE_HALF_BLOCK) {
+  if (caps->render_mode == RENDER_MODE_HALF_BLOCK) {
     resized_height = resized_height * 2;
   }
 
@@ -432,18 +421,8 @@ char *ascii_convert_with_buffers_stabilized(const image_t *original, const ssize
   ascii_stabilizer_t *active_stabilizer = NULL;
   if (stabilizer) {
     uint64_t configuration = 1469598103934665603ULL;
-    const unsigned values[] = {(unsigned)caps->text_renderer,
-                               (unsigned)caps->palette_type,
-                               (unsigned)(caps->capabilities & TERM_CAP_LIGHT_BACKGROUND),
-                               (unsigned)caps->color_level,
-                               (unsigned)caps->render_mode,
-                               (unsigned)caps->color_filter,
-                               (unsigned)explicit_palette,
-                               (unsigned)use_aspect_ratio,
-                               (unsigned)stretch,
-                               (unsigned)contain,
-                               (unsigned)original->w,
-                               (unsigned)original->h};
+    const unsigned values[] = {(unsigned)caps->text_renderer, (unsigned)caps->color_level, (unsigned)caps->render_mode, (unsigned)caps->color_filter, (unsigned)explicit_palette,
+                               (unsigned)use_aspect_ratio,    (unsigned)stretch,           (unsigned)contain,           (unsigned)original->w,        (unsigned)original->h};
     for (size_t i = 0; i < sizeof(values) / sizeof(values[0]); ++i) {
       configuration ^= values[i];
       // FNV multiplication intentionally wraps modulo 2^64.
@@ -455,7 +434,7 @@ char *ascii_convert_with_buffers_stabilized(const image_t *original, const ssize
         configuration *= 1099511628211ULL;
       }
     }
-    size_t history_height = (size_t)height * (!braille && caps->render_mode == RENDER_MODE_HALF_BLOCK ? 2u : 1u);
+    size_t history_height = (size_t)height * (caps->render_mode == RENDER_MODE_HALF_BLOCK ? 2u : 1u);
     if (ascii_stabilizer_prepare(stabilizer, (size_t)width, history_height, configuration) == ASCIICHAT_OK) {
       uint64_t now = time_get_ns();
       stabilizer->elapsed_ns =
@@ -470,14 +449,12 @@ char *ascii_convert_with_buffers_stabilized(const image_t *original, const ssize
                               : caps->color_level == TERM_COLOR_256     ? ASCII_COLOR_256
                               : caps->color_level == TERM_COLOR_16      ? ASCII_COLOR_16
                                                                         : ASCII_COLOR_NONE;
-  const ascii_render_options_t spatial_options = {.kind = braille ? ASCII_RENDERER_BRAILLE : ASCII_RENDERER_GLYPH,
-                                                  .color = glyph_color,
-                                                  .palette = explicit_palette ? palette_chars : NULL,
-                                                  .backend = simd_cells_backend(),
-                                                  .background = caps->render_mode == RENDER_MODE_BACKGROUND,
-                                                  .half_block = caps->render_mode == RENDER_MODE_HALF_BLOCK,
-                                                  .light_terminal_background = (caps->capabilities & TERM_CAP_LIGHT_BACKGROUND) != 0};
-  char *ascii = (braille || glyph_match) ? ascii_render_image(resized, &spatial_options) : image_print_with_capabilities(resized, caps, palette_chars);
+  const ascii_render_options_t glyph_options = {.kind = ASCII_RENDERER_GLYPH,
+                                                .color = glyph_color,
+                                                .palette = explicit_palette ? ascii_palette_for_glyphs(caps->palette_type, palette_chars) : NULL,
+                                                .backend = simd_cells_backend(),
+                                                .background = caps->render_mode == RENDER_MODE_BACKGROUND};
+  char *ascii = glyph_match ? ascii_render_image(resized, &glyph_options) : image_print_with_capabilities(resized, caps, palette_chars);
   ascii_render_set_output_target(previous_output);
   ascii_stabilizer_set_target(previous_stabilizer);
 

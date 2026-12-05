@@ -9,7 +9,6 @@
 #include <string.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/video/anim/digital_rain.h>
-#include <ascii-chat/video/ascii/palette.h>
 
 /* Current network renderer emits SGR, REP and newline-separated complete rows.
  * A leading cursor home is accepted for older renderers; arbitrary cursor
@@ -135,9 +134,7 @@ static asciichat_error_t validate_contract(const char *text, size_t length, uint
       return SET_ERRNO(ERROR_INVALID_FRAME, "Invalid frame UTF-8/control at byte %zu", i);
     if (settings && cp != ' ') {
       bool allowed = false;
-      if (settings->caps.palette_type == PALETTE_BRAILLE)
-        allowed = cp >= 0x2800 && cp <= 0x28ff;
-      else if (settings->caps.render_mode == RENDER_MODE_HALF_BLOCK)
+      if (settings->caps.render_mode == RENDER_MODE_HALF_BLOCK)
         allowed = cp == 0x2580 || cp == 0x2584 || cp == 0x2588 || (cp >= 0x2591 && cp <= 0x2593);
       else {
         if (cp < 128)
@@ -211,14 +208,12 @@ asciichat_error_t frame_render_contract_decode(const void *wire, size_t availabl
   memcpy(fields, wire, sizeof(fields));
   for (size_t i = 0; i < 5; ++i)
     fields[i] = NET_TO_HOST_U32(fields[i]);
-  if (fields[0] != FRAME_RENDER_CONTRACT_SCHEMA || fields[2] > RENDER_MODE_HALF_BLOCK || (fields[3] & ~(FRAME_RENDER_CONTRACT_RAIN | FRAME_RENDER_CONTRACT_GRID | FRAME_RENDER_CONTRACT_BRAILLE)) ||
-      !fields[4] || fields[4] > 255 || fields[4] > available - FRAME_RENDER_CONTRACT_HEADER)
+  if (fields[0] != FRAME_RENDER_CONTRACT_SCHEMA || fields[2] > RENDER_MODE_HALF_BLOCK || (fields[3] & ~(FRAME_RENDER_CONTRACT_RAIN | FRAME_RENDER_CONTRACT_GRID)) || !fields[4] || fields[4] > 255 ||
+      fields[4] > available - FRAME_RENDER_CONTRACT_HEADER)
     return SET_ERRNO(ERROR_INVALID_FRAME, "Invalid rendered frame contract schema/mode/effects/palette length");
   memset(settings, 0, sizeof(*settings));
   settings->revision = fields[1];
   settings->caps.render_mode = (terminal_render_mode_t)fields[2];
-  if (fields[3] & FRAME_RENDER_CONTRACT_BRAILLE)
-    settings->caps.palette_type = PALETTE_BRAILLE;
   settings->palette_length = fields[4];
   memcpy(settings->palette, (const uint8_t *)wire + FRAME_RENDER_CONTRACT_HEADER, fields[4]);
   if (memchr(settings->palette, 0, fields[4]))
@@ -234,8 +229,6 @@ asciichat_error_t frame_render_contract_encode(const acip_render_settings_t *set
   size_t n = strnlen(settings->palette, sizeof(settings->palette));
   if (!n || n > 255)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid rendered frame contract palette");
-  if (settings->caps.palette_type == PALETTE_BRAILLE)
-    effects |= FRAME_RENDER_CONTRACT_BRAILLE;
   uint32_t fields[] = {HOST_TO_NET_U32(FRAME_RENDER_CONTRACT_SCHEMA), HOST_TO_NET_U32(settings->revision), HOST_TO_NET_U32(settings->caps.render_mode), HOST_TO_NET_U32(effects),
                        HOST_TO_NET_U32((uint32_t)n)};
   memcpy(wire, fields, sizeof(fields));

@@ -28,7 +28,6 @@
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/common.h>
 #include <options/colorscheme.h>
-#include <ascii-chat/network/terminal_capabilities.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/tui/splash.h>
 #include <ascii-chat/tui/reconnect.h>
@@ -299,9 +298,6 @@ session_display_ctx_t *session_display_create(const session_display_config_t *co
 
   // Detect terminal capabilities
   ctx->caps = detect_terminal_capabilities(options_terminal_settings());
-  // Cache the OSC/heuristic result here. Rendering frames never queries the terminal.
-  if (colorscheme_render_background() == TERM_BACKGROUND_LIGHT)
-    ctx->caps.capabilities |= TERM_CAP_LIGHT_BACKGROUND;
 
   // Set wants_padding based on terminal output mode
   // Enable padding for all rendering modes (including snapshot) to center output
@@ -625,7 +621,7 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image, 
   const palette_def_t *builtin = get_builtin_palette(values->palette_type);
   const char *selected_palette = !values->palette_explicit ? ctx->palette_chars : values->palette_type == PALETTE_CUSTOM ? values->palette_custom : builtin ? builtin->chars : ctx->palette_chars;
   char palette_chars[ASCII_PALETTE_BUFFER_SIZE];
-  SAFE_STRNCPY(palette_chars, values->palette_type == PALETTE_BRAILLE ? PALETTE_BRAILLE_CONTRACT : selected_palette, sizeof(palette_chars));
+  SAFE_STRNCPY(palette_chars, selected_palette, sizeof(palette_chars));
   bool preserve_aspect_ratio = !stretch;
 
   // Determine if we should apply flip_x and flip_y
@@ -809,8 +805,8 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image, 
   // Validate the completed local frame using the same policy as received text.
   // Wide palettes use the existing cell composer before the rectangular check.
   bool explicit_palette = caps_copy.palette_explicit;
-  bool glyph_match = caps_copy.palette_type != PALETTE_BRAILLE && caps_copy.text_renderer == ASCII_RENDERER_GLYPH && caps_copy.render_mode != RENDER_MODE_HALF_BLOCK && width > 0 && height > 0 &&
-                     width <= IMAGE_MAX_WIDTH / 8 && height <= IMAGE_MAX_HEIGHT / 8 && (!explicit_palette || ascii_render_palette_supported(ASCII_RENDERER_GLYPH, palette_chars));
+  bool glyph_match = caps_copy.text_renderer == ASCII_RENDERER_GLYPH && caps_copy.render_mode != RENDER_MODE_HALF_BLOCK && width > 0 && height > 0 && width <= IMAGE_MAX_WIDTH / 8 &&
+                     height <= IMAGE_MAX_HEIGHT / 8 && (!explicit_palette || ascii_render_palette_supported(ASCII_RENDERER_GLYPH, palette_chars));
   if (result && !glyph_match && (size_t)utf8_display_width(palette_chars) != utf8_char_count(palette_chars)) {
     ascii_frame_source_t source = {.frame_data = result, .frame_size = strlen(result)};
     size_t normalized_size;
@@ -821,6 +817,8 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image, 
   if (result) {
     acip_render_settings_t rendering = {.caps = caps_copy};
     const char *contract_palette = glyph_match && !explicit_palette ? " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~" : palette_chars;
+    if (glyph_match && explicit_palette)
+      contract_palette = ascii_palette_for_glyphs(caps_copy.palette_type, contract_palette);
     SAFE_STRNCPY(rendering.palette, contract_palette, sizeof(rendering.palette));
     uint32_t effects = ctx->digital_rain ? FRAME_RENDER_CONTRACT_RAIN : 0;
     if (session_frame_validate_contract(result, strlen(result), width, height, &rendering, effects) != ASCIICHAT_OK) {
@@ -856,10 +854,8 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image, 
 static char *session_display_create_visualization_frame(session_display_ctx_t *ctx) {
   unsigned int width = terminal_get_effective_width(GET_OPTION(width), 80);
   unsigned int height = terminal_get_effective_height(GET_OPTION(height), 24);
-  bool use_color =
-      (ctx->caps.color_level == TERM_COLOR_TRUECOLOR || (GET_OPTION(palette_type) == PALETTE_BRAILLE && ctx->caps.color_level != TERM_COLOR_NONE)) && GET_OPTION(color) != COLOR_SETTING_FALSE;
-  const bool light = GET_OPTION(palette_type) == PALETTE_BRAILLE ? (ctx->caps.capabilities & TERM_CAP_LIGHT_BACKGROUND) != 0 : colorscheme_current_background() == TERM_BACKGROUND_LIGHT;
-  int color_mode = light ? AUDIO_VISUALIZATION_COLOR_DARKER : AUDIO_VISUALIZATION_COLOR_BRIGHTER;
+  bool use_color = ctx->caps.color_level == TERM_COLOR_TRUECOLOR && GET_OPTION(color) != COLOR_SETTING_FALSE;
+  int color_mode = colorscheme_current_background() == TERM_BACKGROUND_DARK ? AUDIO_VISUALIZATION_COLOR_BRIGHTER : AUDIO_VISUALIZATION_COLOR_DARKER;
   audio_source_t selected_audio = GET_OPTION(audio_source);
   audio_visualization_source_t visual_source = AUDIO_VISUALIZATION_SOURCE_MIX;
   if (selected_audio == AUDIO_SOURCE_MEDIA)
