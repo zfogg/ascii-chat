@@ -16,7 +16,8 @@
  *
  * // Check rate limit
  * bool allowed = false;
- * rate_limiter_check(limiter, "192.168.1.100", RATE_EVENT_SESSION_CREATE, NULL, &allowed);
+ * rate_limiter_check(limiter, "192.168.1.100", RATE_EVENT_SESSION_CREATE, NULL,
+ * &allowed);
  *
  * if (allowed) {
  *     rate_limiter_record(limiter, "192.168.1.100", RATE_EVENT_SESSION_CREATE);
@@ -46,7 +47,8 @@ extern "C" {
 
 /**
  * @brief One sliding-window rate-limit policy
- * @brief Backend callbacks implementing rate-limit checks, recording, cleanup, and destruction
+ * @brief Backend callbacks implementing rate-limit checks, recording, cleanup,
+ * and destruction
  * @brief Rate limit event types
  */
 typedef enum {
@@ -56,12 +58,16 @@ typedef enum {
   RATE_EVENT_SESSION_JOIN = 2,   ///< Session join
 
   // ascii-chat server events
-  RATE_EVENT_CONNECTION = 3,   ///< New connection
-  RATE_EVENT_IMAGE_FRAME = 4,  ///< Image frame from client (PACKET_TYPE_IMAGE_FRAME)
-  RATE_EVENT_AUDIO = 5,        ///< Audio packet (PACKET_TYPE_AUDIO, PACKET_TYPE_AUDIO_BATCH)
-  RATE_EVENT_PING = 6,         ///< Ping/pong keepalive (PACKET_TYPE_PING, PACKET_TYPE_PONG)
-  RATE_EVENT_CLIENT_JOIN = 7,  ///< Client join request (PACKET_TYPE_CLIENT_JOIN)
-  RATE_EVENT_CONTROL = 8,      ///< Control packets (CAPABILITIES, STREAM_START/STOP, LEAVE)
+  RATE_EVENT_CONNECTION = 3, ///< New connection
+  RATE_EVENT_IMAGE_FRAME =
+      4, ///< Image frame from client (PACKET_TYPE_IMAGE_FRAME)
+  RATE_EVENT_AUDIO =
+      5, ///< Audio packet (PACKET_TYPE_AUDIO, PACKET_TYPE_AUDIO_BATCH)
+  RATE_EVENT_PING =
+      6, ///< Ping/pong keepalive (PACKET_TYPE_PING, PACKET_TYPE_PONG)
+  RATE_EVENT_CLIENT_JOIN = 7, ///< Client join request (PACKET_TYPE_CLIENT_JOIN)
+  RATE_EVENT_CONTROL =
+      8, ///< Control packets (CAPABILITIES, STREAM_START/STOP, LEAVE)
   RATE_EVENT_HTTP_REQUEST = 9, ///< HTTP requests from a client identity
 
   RATE_EVENT_MAX ///< Sentinel value
@@ -87,16 +93,20 @@ typedef struct {
 typedef struct rate_limiter_s rate_limiter_t;
 
 /**
- * @brief Backend callbacks implementing rate-limit checks, recording, cleanup, and destruction.
+ * @brief Backend callbacks implementing rate-limit checks, recording, cleanup,
+ * and destruction.
  *
  * The public limiter keeps this table alongside opaque backend data, so the
  * same API can use the in-memory hash table or the SQLite event store without
  * exposing either implementation's state.
  */
 typedef struct {
-  asciichat_error_t (*check)(void *backend_data, const char *ip_address, rate_event_type_t event_type, const rate_limit_config_t *config, bool *allowed);
+  asciichat_error_t (*check)(void *backend_data, const char *ip_address,
+                             rate_event_type_t event_type,
+                             const rate_limit_config_t *config, bool *allowed);
 
-  asciichat_error_t (*record)(void *backend_data, const char *ip_address, rate_event_type_t event_type);
+  asciichat_error_t (*record)(void *backend_data, const char *ip_address,
+                              rate_event_type_t event_type);
 
   asciichat_error_t (*cleanup)(void *backend_data, uint32_t max_age_secs);
 
@@ -168,7 +178,11 @@ void rate_limiter_destroy(rate_limiter_t *limiter);
  * @param[out] allowed True if event is allowed, false if rate limited
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-asciichat_error_t rate_limiter_check(rate_limiter_t *limiter, const char *ip_address, rate_event_type_t event_type, const rate_limit_config_t *config, bool *allowed);
+asciichat_error_t rate_limiter_check(rate_limiter_t *limiter,
+                                     const char *ip_address,
+                                     rate_event_type_t event_type,
+                                     const rate_limit_config_t *config,
+                                     bool *allowed);
 
 /**
  * @brief Record a rate limit event
@@ -180,7 +194,9 @@ asciichat_error_t rate_limiter_check(rate_limiter_t *limiter, const char *ip_add
  * @param event_type Type of event
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-asciichat_error_t rate_limiter_record(rate_limiter_t *limiter, const char *ip_address, rate_event_type_t event_type);
+asciichat_error_t rate_limiter_record(rate_limiter_t *limiter,
+                                      const char *ip_address,
+                                      rate_event_type_t event_type);
 
 /**
  * @brief Clean up old rate limit events
@@ -192,7 +208,8 @@ asciichat_error_t rate_limiter_record(rate_limiter_t *limiter, const char *ip_ad
  * @param max_age_secs Delete events older than this (0 = use default 1 hour)
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-asciichat_error_t rate_limiter_prune(rate_limiter_t *limiter, uint32_t max_age_secs);
+asciichat_error_t rate_limiter_prune(rate_limiter_t *limiter,
+                                     uint32_t max_age_secs);
 
 // ============================================================================
 // Utility Functions

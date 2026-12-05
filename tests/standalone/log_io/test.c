@@ -39,7 +39,8 @@ int main(void) {
     if (!capture.output)
       return 1;
     for (int i = 0; i < 1024; ++i) {
-      if (fwrite(block, 1, sizeof(block), stdout) != sizeof(block) || fwrite(block, 1, sizeof(block), stderr) != sizeof(block))
+      if (fwrite(block, 1, sizeof(block), stdout) != sizeof(block) ||
+          fwrite(block, 1, sizeof(block), stderr) != sizeof(block))
         return 2;
     }
     log_io_stop(capture, "backend");
@@ -60,7 +61,8 @@ int main(void) {
   // The second dup2 fails: stdout must be rolled back before returning.
   fail_redirect = redirects + 2;
   log_io_t failed = log_io_start();
-  if (failed.output || failed.saved_stdout_fd != -1 || failed.saved_stderr_fd != -1)
+  if (failed.output || failed.saved_stdout_fd != -1 ||
+      failed.saved_stderr_fd != -1)
     return 4;
   log_io_stop(failed, "unused");
   fputs("stdout restored\n", stdout);

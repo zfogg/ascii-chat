@@ -24,7 +24,8 @@
  *     printf("Client %u joined\n", id);
  * }
  *
- * void on_frame(session_host_t *h, uint32_t id, const image_t *frame, void *data) {
+ * void on_frame(session_host_t *h, uint32_t id, const image_t *frame, void
+ * *data) {
  *     // Process video frame from client
  * }
  *
@@ -32,7 +33,8 @@
  * session_host_config_t config = {
  *     .port = 27224,
  *     .max_clients = 32,
- *     .callbacks = { .on_client_join = on_client_join, .on_frame_received = on_frame }
+ *     .callbacks = { .on_client_join = on_client_join, .on_frame_received =
+ * on_frame }
  * };
  * session_host_t *h = session_host_create(&config);
  * session_host_start(h);
@@ -49,15 +51,15 @@
 
 #pragma once
 
+#include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common/limits.h>
+#include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/video/rgba/image.h>
+#include <libplatform/terminal.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <ascii-chat/asciichat_errno.h>
-#include <ascii-chat/network/acip/transport.h>
-#include <libplatform/terminal.h>
-#include <ascii-chat/network/packet/packet.h>
-#include <ascii-chat/video/rgba/image.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -65,7 +67,8 @@ extern "C" {
 
 /* ============================================================================
  * Session Host Types
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Opaque session host handle
@@ -78,7 +81,8 @@ extern "C" {
 typedef struct session_host session_host_t;
 
 /**
- * @brief Snapshot of the address, identity, activity, and connection time for one host client.
+ * @brief Snapshot of the address, identity, activity, and connection time for
+ * one host client.
  *
  * Contains basic information about a connected client.
  *
@@ -105,7 +109,8 @@ typedef struct {
 } session_host_client_info_t;
 
 /**
- * @brief Snapshot of the address, identity, activity, and connection time for one host client
+ * @brief Snapshot of the address, identity, activity, and connection time for
+ * one host client
  * @brief Host-side event hooks for joins, departures, media, and errors.
  * @ingroup session
  */
@@ -157,7 +162,8 @@ typedef struct {
 
 /**
  * @brief Host-side event hooks for joins, departures, media, and errors
- * @brief Listener, capacity, security, and callback settings for a session host.
+ * @brief Listener, capacity, security, and callback settings for a session
+ * host.
  * @ingroup session
  */
 typedef struct {
@@ -191,9 +197,11 @@ typedef struct {
   /** @brief User-provided context pointer passed to callbacks */
   void *user_data;
 
-  /** @brief Display context for local frame rendering (optional, can be NULL) */
+  /** @brief Display context for local frame rendering (optional, can be NULL)
+   */
   /**
-   * @brief Listener, capacity, security, and callback settings for a session host
+   * @brief Listener, capacity, security, and callback settings for a session
+   * host
    */
   struct session_display_ctx *display_context;
 } session_host_config_t;
@@ -421,7 +429,8 @@ asciichat_error_t session_host_send_frame(session_host_t *host, uint32_t client_
 /**
  * @brief Set a native terminal display context for local frame rendering
  * @param host Host handle (must not be NULL)
- * @param display Display context for rendering frames locally (can be NULL to disable)
+ * @param display Display context for rendering frames locally (can be NULL to
+ * disable)
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * Configures the host to render frames locally to the provided display context.
@@ -434,11 +443,14 @@ asciichat_error_t session_host_send_frame(session_host_t *host, uint32_t client_
  */
 asciichat_error_t session_host_set_display(session_host_t *host, struct session_display_ctx *display);
 
-/** Rendering inputs for a local display backend. Palette is borrowed during the render cycle. */
+/** Rendering inputs for a local display backend. Palette is borrowed during the
+ * render cycle. */
 /**
- * @brief When code needs to work with session host render config, it keeps `caps`, `palette`, `width`, `height` here
- * instead of scattering it across globals. Initialization establishes the handles and sizes; teardown must release any
- * allocation, lock, thread, or callback context recorded in those fields.
+ * @brief When code needs to work with session host render config, it keeps
+ * `caps`, `palette`, `width`, `height` here instead of scattering it across
+ * globals. Initialization establishes the handles and sizes; teardown must
+ * release any allocation, lock, thread, or callback context recorded in those
+ * fields.
  */
 typedef struct {
   terminal_capabilities_t caps;
@@ -447,10 +459,13 @@ typedef struct {
   int height;
 } session_host_render_config_t;
 
-/** Local output can use a registered client's capabilities/transport, or a display backend.
- * @brief session host render target is intentionally a small, concrete record. Fields such as `client_id`, `context`
- * give callers the identity and current value they need. It is normally borrowed from, or owned by, the surrounding
- * subsystem—not independently managed. Callbacks execute under the host client lock and must not call host APIs.
+/** Local output can use a registered client's capabilities/transport, or a
+ * display backend.
+ * @brief session host render target is intentionally a small, concrete record.
+ * Fields such as `client_id`, `context` give callers the identity and current
+ * value they need. It is normally borrowed from, or owned by, the surrounding
+ * subsystem—not independently managed. Callbacks execute under the host client
+ * lock and must not call host APIs.
  */
 typedef struct {
   uint32_t client_id;
@@ -460,8 +475,8 @@ typedef struct {
 } session_host_render_target_t;
 
 /** Set local output on native or WASM hosts. NULL disables the local target.
- * A client target is rendered once and delivered through its existing transport.
- * A backend's context must outlive its registration.
+ * A client target is rendered once and delivered through its existing
+ * transport. A backend's context must outlive its registration.
  */
 asciichat_error_t session_host_set_render_target(session_host_t *host, const session_host_render_target_t *target);
 
@@ -471,8 +486,8 @@ asciichat_error_t session_host_set_render_target(session_host_t *host, const ses
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * Starts the render thread which collects video frames from all participants,
- * generates mixed ASCII frames, and broadcasts them to all clients. Also handles
- * audio mixing and distribution.
+ * generates mixed ASCII frames, and broadcasts them to all clients. Also
+ * handles audio mixing and distribution.
  *
  * @note The host must be running before starting the render thread.
  * @note Call session_host_stop_render() to stop the thread.
@@ -520,9 +535,11 @@ typedef struct acip_transport acip_transport_t;
  * @param client_id Client ID whose transport should be replaced
  * @param transport Selected transport, or NULL to detach without a fallback
  * @param ownership Responsibility for destroying the selected transport
- * @return ASCIICHAT_OK on success, ERROR_NOT_FOUND if client not found, other error on failure
+ * @return ASCIICHAT_OK on success, ERROR_NOT_FOUND if client not found, other
+ * error on failure
  *
- * @note Replacing an owned transport destroys it. Ownership transfers only on success.
+ * @note Replacing an owned transport destroys it. Ownership transfers only on
+ * success.
  *
  * @ingroup session
  */
@@ -535,7 +552,8 @@ asciichat_error_t session_host_set_client_transport(session_host_t *host, uint32
  *
  * @param host Host handle (must not be NULL)
  * @param client_id Client ID whose transport should be retrieved
- * @return Borrowed transport pointer, NULL if no transport is registered or client not found
+ * @return Borrowed transport pointer, NULL if no transport is registered or
+ * client not found
  *
  * @ingroup session
  */

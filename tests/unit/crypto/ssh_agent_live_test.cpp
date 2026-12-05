@@ -1,17 +1,18 @@
-#include <catch2/catch_test_macros.hpp>
+#include <ascii-chat/crypto/keys.h>
 #include <ascii-chat/crypto/ssh/ssh_agent.h>
 #include <ascii-chat/crypto/ssh/ssh_keys.h>
-#include <ascii-chat/crypto/keys.h>
+#include <ascii-chat/tests/logging.h>
+#include <ascii-chat/util/endian.h>
+#include <catch2/catch_test_macros.hpp>
 #include <libplatform/filesystem.h>
 #include <libplatform/system.h>
 #include <libplatform/thread.h>
-#include <ascii-chat/tests/logging.h>
-#include <ascii-chat/util/endian.h>
 #include <sodium.h>
 #include <string.h>
 
 static bool agent_started;
-static char directory[PLATFORM_MAX_PATH_LENGTH], socket_path[PLATFORM_MAX_PATH_LENGTH];
+static char directory[PLATFORM_MAX_PATH_LENGTH],
+    socket_path[PLATFORM_MAX_PATH_LENGTH];
 static char *old_socket;
 static char *old_password;
 static char *old_agent_pid;
@@ -20,7 +21,8 @@ static void teardown(void) {
   if (agent_started) {
     const char *args[] = {"ssh-agent", "-k", NULL};
     char output[512];
-    platform_execute_subprocess("/usr/bin/ssh-agent", args, output, sizeof(output), NULL, NULL);
+    platform_execute_subprocess("/usr/bin/ssh-agent", args, output,
+                                sizeof(output), NULL, NULL);
     agent_started = false;
   }
   if (old_agent_pid) {
@@ -62,12 +64,14 @@ static void setup(void) {
   old_agent_pid = NULL;
   if (original)
     SAFE_STRDUP(old_agent_pid, original);
-  REQUIRE((platform_mkdtemp(directory, sizeof(directory), "agent-live")) == (ASCIICHAT_OK));
+  REQUIRE((platform_mkdtemp(directory, sizeof(directory), "agent-live")) ==
+          (ASCIICHAT_OK));
   safe_snprintf(socket_path, sizeof(socket_path), "%s/socket", directory);
   REQUIRE((platform_setenv("SSH_AUTH_SOCK", socket_path)) == (0));
   const char *args[] = {"ssh-agent", "-s", "-a", socket_path, NULL};
   char output[1024];
-  REQUIRE((platform_execute_subprocess("/usr/bin/ssh-agent", args, output, sizeof(output), NULL, NULL)) == (0));
+  REQUIRE((platform_execute_subprocess("/usr/bin/ssh-agent", args, output,
+                                       sizeof(output), NULL, NULL)) == (0));
   char *pid_start = strstr(output, "SSH_AGENT_PID=");
   REQUIRE((pid_start) != nullptr);
   pid_start += strlen("SSH_AGENT_PID=");
@@ -83,18 +87,22 @@ static void setup(void) {
   }
   FAIL("Isolated ssh-agent did not become ready within two seconds");
 }
-static void make_key(private_key_t *secret, public_key_t *public_key, uint8_t seed_byte) {
+static void make_key(private_key_t *secret, public_key_t *public_key,
+                     uint8_t seed_byte) {
   memset(secret, 0, sizeof(*secret));
   memset(public_key, 0, sizeof(*public_key));
   secret->type = public_key->type = KEY_TYPE_ED25519;
   uint8_t seed[32];
   memset(seed, seed_byte, sizeof(seed));
-  REQUIRE((crypto_sign_seed_keypair(public_key->key, secret->key.ed25519, seed)) == (0));
+  REQUIRE((crypto_sign_seed_keypair(public_key->key, secret->key.ed25519,
+                                    seed)) == (0));
   memcpy(secret->public_key, public_key->key, 32);
   sodium_memzero(seed, sizeof(seed));
 }
 
-TEST_CASE("ssh_agent_live/empty_agent_then_add_list_and_sign_with_independent_verification", "[ssh_agent_live] [unit]") {
+TEST_CASE("ssh_agent_live/"
+          "empty_agent_then_add_list_and_sign_with_independent_verification",
+          "[ssh_agent_live] [unit]") {
   private_key_t secret;
   public_key_t public_key;
   make_key(&secret, &public_key, 7);
@@ -105,16 +113,23 @@ TEST_CASE("ssh_agent_live/empty_agent_then_add_list_and_sign_with_independent_ve
   REQUIRE(ssh_agent_has_key(&public_key));
   const uint8_t message[] = {'a', 0, 'b', 0xff};
   uint8_t signature[64], direct[64];
-  REQUIRE((ssh_agent_sign(&public_key, message, sizeof(message), signature)) == (ASCIICHAT_OK));
-  REQUIRE((crypto_sign_verify_detached(signature, message, sizeof(message), public_key.key)) == (0));
-  REQUIRE((crypto_sign_detached(direct, NULL, message, sizeof(message), secret.key.ed25519)) == (0));
+  REQUIRE((ssh_agent_sign(&public_key, message, sizeof(message), signature)) ==
+          (ASCIICHAT_OK));
+  REQUIRE((crypto_sign_verify_detached(signature, message, sizeof(message),
+                                       public_key.key)) == (0));
+  REQUIRE((crypto_sign_detached(direct, NULL, message, sizeof(message),
+                                secret.key.ed25519)) == (0));
   REQUIRE(std::memcmp((signature), (direct), (sizeof(signature))) == 0);
   uint8_t altered[] = {'a', 0, 'c', 0xff};
-  REQUIRE((crypto_sign_verify_detached(signature, altered, sizeof(altered), public_key.key)) != (0));
+  REQUIRE((crypto_sign_verify_detached(signature, altered, sizeof(altered),
+                                       public_key.key)) != (0));
   sodium_memzero(&secret, sizeof(secret));
 }
 
-TEST_CASE("ssh_agent_live/signing_selects_the_requested_key_and_supports_agent_backed_private_keys", "[ssh_agent_live] [unit]") {
+TEST_CASE(
+    "ssh_agent_live/"
+    "signing_selects_the_requested_key_and_supports_agent_backed_private_keys",
+    "[ssh_agent_live] [unit]") {
   private_key_t first, second;
   public_key_t first_public, second_public;
   make_key(&first, &first_public, 10);
@@ -127,23 +142,30 @@ TEST_CASE("ssh_agent_live/signing_selects_the_requested_key_and_supports_agent_b
   uint8_t signature[64];
   first.use_ssh_agent = true;
   sodium_memzero(first.key.ed25519, sizeof(first.key.ed25519));
-  REQUIRE((ed25519_sign_message(&first, message, sizeof(message), signature)) == (ASCIICHAT_OK));
-  REQUIRE((crypto_sign_verify_detached(signature, message, sizeof(message), first_public.key)) == (0));
-  REQUIRE((crypto_sign_verify_detached(signature, message, sizeof(message), second_public.key)) != (0));
-  REQUIRE((ssh_agent_sign(&second_public, message, 0, signature)) == (ASCIICHAT_OK));
-  REQUIRE((crypto_sign_verify_detached(signature, message, 0, second_public.key)) == (0));
+  REQUIRE((ed25519_sign_message(&first, message, sizeof(message), signature)) ==
+          (ASCIICHAT_OK));
+  REQUIRE((crypto_sign_verify_detached(signature, message, sizeof(message),
+                                       first_public.key)) == (0));
+  REQUIRE((crypto_sign_verify_detached(signature, message, sizeof(message),
+                                       second_public.key)) != (0));
+  REQUIRE((ssh_agent_sign(&second_public, message, 0, signature)) ==
+          (ASCIICHAT_OK));
+  REQUIRE((crypto_sign_verify_detached(signature, message, 0,
+                                       second_public.key)) == (0));
   sodium_memzero(&first, sizeof(first));
   sodium_memzero(&second, sizeof(second));
 }
 
-TEST_CASE("ssh_agent_live/missing_key_refusal_does_not_publish_a_signature", "[ssh_agent_live] [unit]") {
+TEST_CASE("ssh_agent_live/missing_key_refusal_does_not_publish_a_signature",
+          "[ssh_agent_live] [unit]") {
   private_key_t secret;
   public_key_t public_key;
   make_key(&secret, &public_key, 30);
   const uint8_t message[] = "missing-key";
   uint8_t signature[64];
   memset(signature, 0xa5, sizeof(signature));
-  REQUIRE((ssh_agent_sign(&public_key, message, sizeof(message), signature)) == (ERROR_CRYPTO));
+  REQUIRE((ssh_agent_sign(&public_key, message, sizeof(message), signature)) ==
+          (ERROR_CRYPTO));
   for (size_t i = 0; i < sizeof(signature); ++i)
     REQUIRE((signature[i]) == (0xa5));
   char oversized[BUFFER_SIZE_XXLARGE + 1];
@@ -156,15 +178,26 @@ TEST_CASE("ssh_agent_live/missing_key_refusal_does_not_publish_a_signature", "[s
   sodium_memzero(&secret, sizeof(secret));
 }
 
-TEST_CASE("ssh_agent_live/openssh_generated_plain_and_encrypted_keys_sign_the_matching_public_key", "[ssh_agent_live] [unit]") {
+TEST_CASE(
+    "ssh_agent_live/"
+    "openssh_generated_plain_and_encrypted_keys_sign_the_matching_public_key",
+    "[ssh_agent_live] [unit]") {
   const char *ciphers[] = {"none", "aes256-ctr", "aes256-cbc"};
-  for (size_t index = 0; index < sizeof(ciphers) / sizeof(ciphers[0]); ++index) {
-    char private_path[PLATFORM_MAX_PATH_LENGTH], public_path[PLATFORM_MAX_PATH_LENGTH];
-    safe_snprintf(private_path, sizeof(private_path), "%s/id-%zu", directory, index);
+  for (size_t index = 0; index < sizeof(ciphers) / sizeof(ciphers[0]);
+       ++index) {
+    char private_path[PLATFORM_MAX_PATH_LENGTH],
+        public_path[PLATFORM_MAX_PATH_LENGTH];
+    safe_snprintf(private_path, sizeof(private_path), "%s/id-%zu", directory,
+                  index);
     safe_snprintf(public_path, sizeof(public_path), "%s.pub", private_path);
     const char *password = index ? "fixture-passphrase" : "";
-    const char *args[] = {"ssh-keygen", "-q", "-t", "ed25519", "-a", "1", "-N", password, "-Z", ciphers[index], "-C", "fixture-comment", "-f", private_path, NULL};
-    REQUIRE((platform_execute_subprocess("/usr/bin/ssh-keygen", args, NULL, 0, NULL, NULL)) == (0));
+    const char *args[] = {"ssh-keygen",   "-q",         "-t",
+                          "ed25519",      "-a",         "1",
+                          "-N",           password,     "-Z",
+                          ciphers[index], "-C",         "fixture-comment",
+                          "-f",           private_path, NULL};
+    REQUIRE((platform_execute_subprocess("/usr/bin/ssh-keygen", args, NULL, 0,
+                                         NULL, NULL)) == (0));
     REQUIRE((platform_setenv("ASCII_CHAT_KEY_PASSWORD", password)) == (0));
     public_key_t public_key;
     private_key_t secret;
@@ -175,17 +208,24 @@ TEST_CASE("ssh_agent_live/openssh_generated_plain_and_encrypted_keys_sign_the_ma
     REQUIRE((secret.type) == (KEY_TYPE_ED25519));
     REQUIRE(!(secret.use_ssh_agent));
     REQUIRE(!(secret.use_gpg_agent));
-    REQUIRE(std::memcmp((secret.public_key), (public_key.key), (sizeof(public_key.key))) == 0);
+    REQUIRE(std::memcmp((secret.public_key), (public_key.key),
+                        (sizeof(public_key.key))) == 0);
     const uint8_t message[] = "OpenSSH interoperability";
     uint8_t signature[64];
-    REQUIRE((ed25519_sign_message(&secret, message, sizeof(message), signature)) == (ASCIICHAT_OK));
-    REQUIRE((crypto_sign_verify_detached(signature, message, sizeof(message), public_key.key)) == (0));
-    REQUIRE((ed25519_verify_signature(public_key.key, message, sizeof(message), signature, NULL)) == (ASCIICHAT_OK));
+    REQUIRE((ed25519_sign_message(&secret, message, sizeof(message),
+                                  signature)) == (ASCIICHAT_OK));
+    REQUIRE((crypto_sign_verify_detached(signature, message, sizeof(message),
+                                         public_key.key)) == (0));
+    REQUIRE((ed25519_verify_signature(public_key.key, message, sizeof(message),
+                                      signature, NULL)) == (ASCIICHAT_OK));
     uint8_t converted_public[32], converted_secret[32], derived_public[32];
-    REQUIRE((public_key_to_x25519(&public_key, converted_public)) == (ASCIICHAT_OK));
-    REQUIRE((private_key_to_x25519(&secret, converted_secret)) == (ASCIICHAT_OK));
+    REQUIRE((public_key_to_x25519(&public_key, converted_public)) ==
+            (ASCIICHAT_OK));
+    REQUIRE((private_key_to_x25519(&secret, converted_secret)) ==
+            (ASCIICHAT_OK));
     REQUIRE((crypto_scalarmult_base(derived_public, converted_secret)) == (0));
-    REQUIRE(std::memcmp((converted_public), (derived_public), (sizeof(derived_public))) == 0);
+    REQUIRE(std::memcmp((converted_public), (derived_public),
+                        (sizeof(derived_public))) == 0);
     sodium_memzero(&secret, sizeof(secret));
     sodium_memzero(converted_secret, sizeof(converted_secret));
     if (index) {
@@ -193,12 +233,15 @@ TEST_CASE("ssh_agent_live/openssh_generated_plain_and_encrypted_keys_sign_the_ma
       REQUIRE((parse_ssh_private_key(private_path, &secret)) == (ASCIICHAT_OK));
       REQUIRE(secret.use_ssh_agent);
       REQUIRE(!(secret.use_gpg_agent));
-      REQUIRE((ed25519_sign_message(&secret, message, sizeof(message), signature)) == (ASCIICHAT_OK));
-      REQUIRE((crypto_sign_verify_detached(signature, message, sizeof(message), public_key.key)) == (0));
+      REQUIRE((ed25519_sign_message(&secret, message, sizeof(message),
+                                    signature)) == (ASCIICHAT_OK));
+      REQUIRE((crypto_sign_verify_detached(signature, message, sizeof(message),
+                                           public_key.key)) == (0));
       sodium_memzero(&secret, sizeof(secret));
       platform_setenv("SSH_AUTH_SOCK", directory);
       platform_setenv("ASCII_CHAT_KEY_PASSWORD", "wrong-passphrase");
-      REQUIRE((parse_ssh_private_key(private_path, &secret)) == (ERROR_CRYPTO_KEY));
+      REQUIRE((parse_ssh_private_key(private_path, &secret)) ==
+              (ERROR_CRYPTO_KEY));
       sodium_memzero(&secret, sizeof(secret));
       platform_setenv("SSH_AUTH_SOCK", socket_path);
     }
@@ -207,7 +250,8 @@ TEST_CASE("ssh_agent_live/openssh_generated_plain_and_encrypted_keys_sign_the_ma
 
 static void write_blob(const char *path, const uint8_t *blob, size_t length) {
   char encoded[4096];
-  REQUIRE((sodium_bin2base64(encoded, sizeof(encoded), blob, length, sodium_base64_VARIANT_ORIGINAL)) != nullptr);
+  REQUIRE((sodium_bin2base64(encoded, sizeof(encoded), blob, length,
+                             sodium_base64_VARIANT_ORIGINAL)) != nullptr);
   FILE *file = platform_fopen("malformed-openssh-fixture", path, "wb");
   REQUIRE((file) != nullptr);
   REQUIRE((platform_chmod(path, 0600)) == (0));
@@ -230,17 +274,26 @@ static size_t read_blob(const char *path, uint8_t *blob, size_t capacity) {
   char *footer = strstr(body, "-----END");
   REQUIRE((footer) != nullptr);
   size_t length;
-  REQUIRE((sodium_base642bin(blob, capacity, body, footer - body, "\r\n", &length, NULL, sodium_base64_VARIANT_ORIGINAL)) == (0));
+  REQUIRE((sodium_base642bin(blob, capacity, body, footer - body, "\r\n",
+                             &length, NULL, sodium_base64_VARIANT_ORIGINAL)) ==
+          (0));
   sodium_memzero(text, sizeof(text));
   return length;
 }
 
-TEST_CASE("ssh_agent_live/encrypted_openssh_truncations_are_rejected_before_decryption_reads", "[ssh_agent_live] [unit]") {
+TEST_CASE("ssh_agent_live/"
+          "encrypted_openssh_truncations_are_rejected_before_decryption_reads",
+          "[ssh_agent_live] [unit]") {
   char path[PLATFORM_MAX_PATH_LENGTH], malformed[PLATFORM_MAX_PATH_LENGTH];
   safe_snprintf(path, sizeof(path), "%s/encrypted-source", directory);
-  safe_snprintf(malformed, sizeof(malformed), "%s/encrypted-malformed", directory);
-  const char *args[] = {"ssh-keygen", "-q", "-t", "ed25519", "-a", "1", "-N", "fixture-passphrase", "-Z", "aes256-ctr", "-C", "fixture", "-f", path, NULL};
-  REQUIRE((platform_execute_subprocess("/usr/bin/ssh-keygen", args, NULL, 0, NULL, NULL)) == (0));
+  safe_snprintf(malformed, sizeof(malformed), "%s/encrypted-malformed",
+                directory);
+  const char *args[] = {"ssh-keygen", "-q",         "-t", "ed25519",
+                        "-a",         "1",          "-N", "fixture-passphrase",
+                        "-Z",         "aes256-ctr", "-C", "fixture",
+                        "-f",         path,         NULL};
+  REQUIRE((platform_execute_subprocess("/usr/bin/ssh-keygen", args, NULL, 0,
+                                       NULL, NULL)) == (0));
   uint8_t blob[2048];
   size_t length = read_blob(path, blob, sizeof(blob));
   platform_setenv("ASCII_CHAT_KEY_PASSWORD", "fixture-passphrase");
@@ -256,12 +309,15 @@ TEST_CASE("ssh_agent_live/encrypted_openssh_truncations_are_rejected_before_decr
   sodium_memzero(blob, sizeof(blob));
 }
 
-TEST_CASE("ssh_agent_live/truncated_and_oversized_openssh_fields_are_rejected", "[ssh_agent_live] [unit]") {
+TEST_CASE("ssh_agent_live/truncated_and_oversized_openssh_fields_are_rejected",
+          "[ssh_agent_live] [unit]") {
   char path[PLATFORM_MAX_PATH_LENGTH], malformed[PLATFORM_MAX_PATH_LENGTH];
   safe_snprintf(path, sizeof(path), "%s/source", directory);
   safe_snprintf(malformed, sizeof(malformed), "%s/malformed", directory);
-  const char *args[] = {"ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "fixture", "-f", path, NULL};
-  REQUIRE((platform_execute_subprocess("/usr/bin/ssh-keygen", args, NULL, 0, NULL, NULL)) == (0));
+  const char *args[] = {"ssh-keygen", "-q",      "-t", "ed25519", "-N", "",
+                        "-C",         "fixture", "-f", path,      NULL};
+  REQUIRE((platform_execute_subprocess("/usr/bin/ssh-keygen", args, NULL, 0,
+                                       NULL, NULL)) == (0));
   FILE *file = platform_fopen("openssh-source-fixture", path, "rb");
   REQUIRE((file) != nullptr);
   char text[4096];
@@ -275,10 +331,13 @@ TEST_CASE("ssh_agent_live/truncated_and_oversized_openssh_fields_are_rejected", 
   REQUIRE((footer) != nullptr);
   uint8_t blob[2048];
   size_t length;
-  REQUIRE((sodium_base642bin(blob, sizeof(blob), body, footer - body, "\r\n", &length, NULL, sodium_base64_VARIANT_ORIGINAL)) == (0));
+  REQUIRE((sodium_base642bin(blob, sizeof(blob), body, footer - body, "\r\n",
+                             &length, NULL, sodium_base64_VARIANT_ORIGINAL)) ==
+          (0));
   REQUIRE((length) > (64));
   size_t offsets[12], fields = 0, position = 15;
-  // Locate RFC 4251 strings in the generated OpenSSH container, then the private section.
+  // Locate RFC 4251 strings in the generated OpenSSH container, then the
+  // private section.
   for (unsigned field = 0; field < 3; ++field) {
     offsets[fields++] = position;
     position += 4 + read_u32_be(blob + position);

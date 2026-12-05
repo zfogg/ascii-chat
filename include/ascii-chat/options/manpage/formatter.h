@@ -16,8 +16,8 @@
 
 #pragma once
 
-#include <stdio.h>
 #include <stdbool.h>
+#include <stdio.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -109,7 +109,8 @@ void manpage_fmt_write_tagged_paragraph(FILE *f);
  * Useful for description text and content lines.
  *
  * @param[in] f Output file handle (cannot be NULL)
- * @param[in] text Text to write (can be NULL, in which case only newline written)
+ * @param[in] text Text to write (can be NULL, in which case only newline
+ * written)
  *
  * @ingroup options_manpage
  */
@@ -123,12 +124,15 @@ void manpage_fmt_write_text(FILE *f, const char *text);
  *
  * @param[in] f Output file handle (cannot be NULL)
  * @param[in] program_name Program name (e.g., "ascii-chat") (cannot be NULL)
- * @param[in] mode_name Mode name or NULL (e.g., "server", "client", or NULL for binary-level)
+ * @param[in] mode_name Mode name or NULL (e.g., "server", "client", or NULL for
+ * binary-level)
  * @param[in] brief_description One-line description (cannot be NULL)
  *
  * @ingroup options_manpage
  */
-void manpage_fmt_write_title(FILE *f, const char *program_name, const char *mode_name, const char *brief_description);
+void manpage_fmt_write_title(FILE *f, const char *program_name,
+                             const char *mode_name,
+                             const char *brief_description);
 
 /** @} */
 

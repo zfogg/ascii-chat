@@ -1,8 +1,8 @@
 #define SESSION_PARTICIPANT_WEBCAM_INDEX_BUFFER_SIZE 32
 #include <ascii-chat/audio/format.h>
+#include <ascii-chat/network/acip/settings.h>
 #include <ascii-chat/util/password.h>
 #include <sodium.h>
-#include <ascii-chat/network/acip/settings.h>
 /**
  * @file session/participant.c
  * @brief 👤 Client-side session participation implementation
@@ -15,38 +15,41 @@
  * @date January 2026
  */
 
-#include "session/participant.h"
-#include "session/connection.h"
-#include <ascii-chat/common.h>
-#include <ascii-chat/common/buffer_sizes.h>
-#include <options/options.h>
-#include <ascii-chat/asciichat_errno.h>
-#include <ascii-chat/app_callbacks.h>
-#include <libplatform/thread.h>
-#include <ascii-chat/log/log.h>
-#include "session/capture.h"
 #include "session/audio.h"
 #include "session/av_state.h"
-#include <ascii-chat/network/acip/client.h>
-#include <ascii-chat/network/connection.h>
-#include <ascii-chat/network/acip/send.h>
-#include <ascii-chat/network/packet/packet.h>
-#include <ascii-chat/network/acip/transport.h>
-#include <ascii-chat/util/time.h>
-#include <ascii-chat/audio/opus.h>
+#include "session/capture.h"
+#include "session/connection.h"
+#include "session/participant.h"
+#include <ascii-chat/app_callbacks.h>
+#include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/audio/client_pipeline.h>
+#include <ascii-chat/audio/opus.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/common/buffer_sizes.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/media/source.h>
+#include <ascii-chat/network/acip/client.h>
+#include <ascii-chat/network/acip/send.h>
+#include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/network/connection.h>
+#include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/util/time.h>
+#include <libplatform/thread.h>
+#include <options/options.h>
 
-#include <string.h>
 #include <stdio.h>
+#include <string.h>
 
 /* ============================================================================
  * Session Participant Context Structure
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
- * @brief Client session state spanning connection, transport, media workers, and callbacks
- * @brief Client session state spanning connection, transport, media workers, and callbacks.
+ * @brief Client session state spanning connection, transport, media workers,
+ * and callbacks
+ * @brief Client session state spanning connection, transport, media workers,
+ * and callbacks.
  *
  * The participant owns its copied address/password settings and worker handles,
  * while the selected transport and network connection follow their explicit
@@ -142,7 +145,8 @@ typedef struct session_participant {
 
 /* ============================================================================
  * Session Participant Lifecycle Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static void participant_interrupt(void *context);
 static asciichat_error_t participant_join(void *context);
@@ -232,7 +236,8 @@ void session_participant_destroy(session_participant_t *p) {
 
 /* ============================================================================
  * Session Participant Connection Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static asciichat_error_t participant_prepare(network_connection_t *network, const connection_endpoint_t *endpoint, const char *password, void *context) {
   (void)endpoint;
@@ -360,7 +365,8 @@ uint32_t session_participant_get_client_id(session_participant_t *p) {
 
 /* ============================================================================
  * Session Participant Media Control Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 bool session_participant_is_video_active(session_participant_t *p) {
   return p && p->initialized && session_av_state_is_active(&p->video);
@@ -372,7 +378,8 @@ bool session_participant_is_audio_active(session_participant_t *p) {
 
 /* ============================================================================
  * Session Participant Settings Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t session_participant_get_settings(session_participant_t *p, session_settings_t *settings) {
   if (!p || !p->initialized || !settings) {
@@ -416,7 +423,8 @@ asciichat_error_t session_participant_request_settings(session_participant_t *p,
 
 /* ============================================================================
  * Session Participant Media Capture Threads
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Video capture thread - captures and transmits frames to host
@@ -522,7 +530,8 @@ static void *participant_audio_capture_thread(void *arg) {
 
 /* ============================================================================
  * Session Participant Media Capture Public API
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static asciichat_error_t participant_startup_error(asciichat_errno_scope_t checkpoint, const char *message) {
   asciichat_error_context_t cause;
@@ -707,7 +716,8 @@ void session_participant_stop_audio(session_participant_t *p) {
 
 /* ============================================================================
  * Session Participant Transport Functions (WebRTC Integration)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t session_participant_set_transport(session_participant_t *p, acip_transport_t *transport, acip_transport_ownership_t ownership) {
   if (!p || !p->initialized) {

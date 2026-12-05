@@ -4,9 +4,9 @@
  * @ingroup platform
  */
 
-#include <stdio.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <libplatform/socket.h>
+#include <stdio.h>
 
 int platform_popen(const char *name, const char *command, const char *mode, FILE **out_stream) {
   (void)name;

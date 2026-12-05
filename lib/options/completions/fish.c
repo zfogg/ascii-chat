@@ -4,16 +4,17 @@
  * @ingroup options
  */
 
-#include <string.h>
-#include <stdio.h>
-#include <ascii-chat/options/completions/fish.h>
-#include <ascii-chat/options/registry.h>
-#include <ascii-chat/options/enums.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/options/completions/fish.h>
+#include <ascii-chat/options/enums.h>
+#include <ascii-chat/options/registry.h>
+#include <stdio.h>
+#include <string.h>
 
 /**
  * Escape help text for fish shell completions
- * Fish uses single quotes for the help text, so single quotes need to be escaped
+ * Fish uses single quotes for the help text, so single quotes need to be
+ * escaped
  */
 static void fish_escape_help(FILE *output, const char *text) {
   if (!text) {
@@ -22,7 +23,8 @@ static void fish_escape_help(FILE *output, const char *text) {
 
   for (const char *p = text; *p; p++) {
     if (*p == '\'') {
-      // Escape single quotes by ending quote, adding escaped quote, starting quote again
+      // Escape single quotes by ending quote, adding escaped quote, starting
+      // quote again
       fprintf(output, "'\\''");
     } else if (*p == '\n' || *p == '\t') {
       // Convert newlines and tabs to spaces
@@ -66,8 +68,8 @@ static void fish_write_option(FILE *output, const option_descriptor_t *opt, cons
       exclusive = false;
     } else if (meta->examples && meta->examples[0] != NULL) {
       exclusive = true;
-      // Example values as completions (practical values, higher priority than calculated ranges)
-      // Output short option once with first example
+      // Example values as completions (practical values, higher priority than
+      // calculated ranges) Output short option once with first example
       if (opt->short_name != '\0') {
         fprintf(output, "complete -c ascii-chat %s -s %c -x -a '%s' -d '", condition, opt->short_name, meta->examples[0]);
         fish_escape_help(output, opt->help_text);
@@ -89,7 +91,10 @@ static void fish_write_option(FILE *output, const option_descriptor_t *opt, cons
       fprintf(output, "complete -c ascii-chat %s -l %s -x -a '%d' -d 'numeric (%d-%d)'\n", condition, opt->long_name, meta->numeric_range.min, meta->numeric_range.min, meta->numeric_range.max);
       if (meta->numeric_range.max > meta->numeric_range.min) {
         int middle = (meta->numeric_range.min + meta->numeric_range.max) / 2;
-        fprintf(output, "complete -c ascii-chat %s -l %s -x -a '%d' -d 'numeric (middle)'\n", condition, opt->long_name, middle);
+        fprintf(output,
+                "complete -c ascii-chat %s -l %s -x -a '%d' -d 'numeric "
+                "(middle)'\n",
+                condition, opt->long_name, middle);
         fprintf(output, "complete -c ascii-chat %s -l %s -x -a '%d' -d 'numeric (max)'\n", condition, opt->long_name, meta->numeric_range.max);
       }
       return;
@@ -132,7 +137,8 @@ asciichat_error_t completions_generate_fish(FILE *output) {
                   "function __fish_ascii_chat_using_mode\n"
                   "    set -l cmd (commandline -opc)\n"
                   "    for arg in $cmd\n"
-                  "        if contains -- $arg server client mirror discovery-service mcp-server\n"
+                  "        if contains -- $arg server client mirror "
+                  "discovery-service mcp-server\n"
                   "            echo $arg\n"
                   "            return 0\n"
                   "        end\n"
@@ -141,7 +147,8 @@ asciichat_error_t completions_generate_fish(FILE *output) {
                   "end\n"
                   "\n"
                   "function __fish_ascii_chat_mode_is\n"
-                  "    test (string match -q $argv[1] (command __fish_ascii_chat_using_mode))\n"
+                  "    test (string match -q $argv[1] (command "
+                  "__fish_ascii_chat_using_mode))\n"
                   "end\n"
                   "\n"
                   "function __fish_ascii_chat_no_mode\n"
@@ -149,9 +156,12 @@ asciichat_error_t completions_generate_fish(FILE *output) {
                   "end\n"
                   "\n"
                   "# Modes\n"
-                  "complete -c ascii-chat -n __fish_ascii_chat_no_mode -a server -d 'Run a video chat server'\n"
-                  "complete -c ascii-chat -n __fish_ascii_chat_no_mode -a client -d 'Connect to a video chat server'\n"
-                  "complete -c ascii-chat -n __fish_ascii_chat_no_mode -a mirror -d 'View webcam locally without network'\n"
+                  "complete -c ascii-chat -n __fish_ascii_chat_no_mode -a "
+                  "server -d 'Run a video chat server'\n"
+                  "complete -c ascii-chat -n __fish_ascii_chat_no_mode -a "
+                  "client -d 'Connect to a video chat server'\n"
+                  "complete -c ascii-chat -n __fish_ascii_chat_no_mode -a "
+                  "mirror -d 'View webcam locally without network'\n"
                   "\n");
 
   /* Binary options - use unified display API matching help system */
@@ -206,7 +216,8 @@ asciichat_error_t completions_generate_fish(FILE *output) {
   }
   fprintf(output, "\n");
 
-  fprintf(output, "complete -c ascii-chat -n __fish_ascii_chat_no_mode -a mcp-server -d 'Render ASCII art through MCP'\n");
+  fprintf(output, "complete -c ascii-chat -n __fish_ascii_chat_no_mode -a "
+                  "mcp-server -d 'Render ASCII art through MCP'\n");
   size_t mcp_count = 0;
   const option_descriptor_t *mcp_opts = options_registry_get_for_display(MODE_MCP_SERVER, false, &mcp_count);
   for (size_t i = 0; i < mcp_count; i++) {
@@ -218,7 +229,8 @@ asciichat_error_t completions_generate_fish(FILE *output) {
   size_t discovery_svc_count = 0;
   const option_descriptor_t *discovery_svc_opts = options_registry_get_for_display(MODE_DISCOVERY_SERVICE, false, &discovery_svc_count);
 
-  fprintf(output, "# Discovery-service options (same as 'ascii-chat discovery-service --help')\n");
+  fprintf(output, "# Discovery-service options (same as 'ascii-chat "
+                  "discovery-service --help')\n");
   if (discovery_svc_opts) {
     for (size_t i = 0; i < discovery_svc_count; i++) {
       fish_write_option(output, &discovery_svc_opts[i], "-n '__fish_seen_subcommand_from discovery-service'");

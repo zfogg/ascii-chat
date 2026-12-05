@@ -28,28 +28,31 @@
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/log/color.h>
 
-#include <stdarg.h>
 #include <libplatform/atomic.h>
+#include <stdarg.h>
 // Use atomic.h API for all platforms (C and C++)
 // atomic_t is available in both C and C++ contexts
 #define LOG_ATOMIC_UINT64 atomic_t
 // Value initialization is valid for both the C and C++ representations of
 // libplatform's atomic_t, including C++ std::atomic members.
-#define LOG_ATOMIC_UINT64_INIT(val) {}
+#define LOG_ATOMIC_UINT64_INIT(val)                                            \
+  {                                                                            \
+  }
+#include <libplatform/system.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <time.h>
-#include <libplatform/socket.h>
-#include <libplatform/system.h>
 
 /* Forward declarations */
-struct crypto_context_t;
-struct color_scheme_t; /* Opaque - full definition in ui/colors.h, only included in logging.c */
+struct color_scheme_t; /* Opaque - full definition in ui/colors.h, only included
+                          in logging.c */
 typedef struct color_scheme_t color_scheme_t;
-struct session_log_buffer; /* Opaque - full definition in session/session_log_buffer.h */
+struct session_log_buffer; /* Opaque - full definition in
+                              session/session_log_buffer.h */
 typedef struct session_log_buffer session_log_buffer_t;
 
-/* Include log types (must be before network/log.h to avoid circular dependency) */
+/* Include log types (must be before network/log.h to avoid circular dependency)
+ */
 #include "types.h"
 
 static inline bool log_only_enabled(unsigned bitmask, log_level_t level) {
@@ -94,11 +97,13 @@ static inline bool log_only_enabled(unsigned bitmask, log_level_t level) {
 /** @brief Maximum size of a timestamp string */
 #define LOG_TIMESTAMP_BUFFER_SIZE 32
 
-/** Terminal formatting budget, including NUL; distinct from persisted message storage. */
+/** Terminal formatting budget, including NUL; distinct from persisted message
+ * storage. */
 #define LOG_TERMINAL_BUFFER_SIZE 16384
 
 /** Header plus terminal formatting budget, including NUL. */
-#define LOG_TERMINAL_ENTRY_BUFFER_SIZE (LOG_HEADER_BUFFER_SIZE + LOG_TERMINAL_BUFFER_SIZE)
+#define LOG_TERMINAL_ENTRY_BUFFER_SIZE                                         \
+  (LOG_HEADER_BUFFER_SIZE + LOG_TERMINAL_BUFFER_SIZE)
 
 /* ============================================================================
  * Compile-Time Log Level Stripping
@@ -112,7 +117,8 @@ static inline bool log_only_enabled(unsigned bitmask, log_level_t level) {
  *   -DLOG_COMPILE_LEVEL=LOG_DEV   -> Keep all log levels (default)
  */
 #ifndef LOG_COMPILE_LEVEL
-/** @brief Compile-time minimum log level (DEV keeps all, allowing runtime -vvv) */
+/** @brief Compile-time minimum log level (DEV keeps all, allowing runtime -vvv)
+ */
 #define LOG_COMPILE_LEVEL LOG_DEV
 #endif
 
@@ -139,9 +145,10 @@ extern "C" {
  * @brief Initialize the logging system
  * @param filename Log file path (or NULL for no file logging)
  * @param level Minimum log level to output
- * @param force_stderr If true, route ALL logs to stderr (for client mode to keep stdout clean)
- * @param use_mmap If true, use fully lock-free mmap logging (recommended). If mmap fails, uses stderr only (no mutex
- * fallback).
+ * @param force_stderr If true, route ALL logs to stderr (for client mode to
+ * keep stdout clean)
+ * @param use_mmap If true, use fully lock-free mmap logging (recommended). If
+ * mmap fails, uses stderr only (no mutex fallback).
  * @ingroup logging
  *
  * @note When use_mmap=true, the entire logging path is lock-free:
@@ -149,7 +156,8 @@ extern "C" {
  *       - Terminal output uses atomic fprintf/fwrite to fd
  *       - No mutex is ever acquired in the hot path
  */
-void log_init(const char *filename, log_level_t level, bool force_stderr, bool use_mmap);
+void log_init(const char *filename, log_level_t level, bool force_stderr,
+              bool use_mmap);
 
 /**
  * @brief Destroy the logging system and close log file
@@ -193,9 +201,11 @@ log_level_t log_get_level(void);
 
 /**
  * @brief Set a custom log format string
- * @param format_str Format string with specifiers like %time(%H:%M:%S), %level, %message, etc.
- *                   Pass NULL to use default format. Empty string "" also uses default.
- * @param console_only If true, apply format only to console output (file logs use default)
+ * @param format_str Format string with specifiers like %time(%H:%M:%S), %level,
+ * %message, etc. Pass NULL to use default format. Empty string "" also uses
+ * default.
+ * @param console_only If true, apply format only to console output (file logs
+ * use default)
  * @return ASCIICHAT_OK on success, error code on failure
  * @ingroup logging
  */
@@ -254,7 +264,8 @@ void log_truncate_if_large(void);
 
 /**
  * @brief Log a message at a specific level
- * @param level Log level (LOG_DEV, LOG_DEBUG, LOG_INFO, LOG_WARN, LOG_ERROR, LOG_FATAL)
+ * @param level Log level (LOG_DEV, LOG_DEBUG, LOG_INFO, LOG_WARN, LOG_ERROR,
+ * LOG_FATAL)
  * @param file Source file name (or NULL to omit)
  * @param line Source line number (or 0 to omit)
  * @param func Function name (or NULL to omit)
@@ -262,25 +273,29 @@ void log_truncate_if_large(void);
  * @param ... Format arguments
  * @ingroup logging
  */
-void log_msg(log_level_t level, const char *file, int line, const char *func, const char *fmt, ...);
+void log_msg(log_level_t level, const char *file, int line, const char *func,
+             const char *fmt, ...);
 
 /**
  * @brief Log a message to terminal only (no file output)
- * @param level Log level (LOG_DEV, LOG_DEBUG, LOG_INFO, LOG_WARN, LOG_ERROR, LOG_FATAL)
+ * @param level Log level (LOG_DEV, LOG_DEBUG, LOG_INFO, LOG_WARN, LOG_ERROR,
+ * LOG_FATAL)
  * @param file Source file name (or NULL to omit)
  * @param line Source line number (or 0 to omit)
  * @param func Function name (or NULL to omit)
  * @param fmt Format string (printf-style)
  * @param ... Format arguments
  *
- * Logs to terminal only, skipping file/mmap output. WARN/ERROR/FATAL go to stderr,
- * other levels go to stdout (unless force_stderr is enabled).
+ * Logs to terminal only, skipping file/mmap output. WARN/ERROR/FATAL go to
+ * stderr, other levels go to stdout (unless force_stderr is enabled).
  * @ingroup logging
  */
-void log_terminal_msg(log_level_t level, const char *file, int line, const char *func, const char *fmt, ...);
+void log_terminal_msg(log_level_t level, const char *file, int line,
+                      const char *func, const char *fmt, ...);
 
 /**
- * @brief Write semantically colored terminal text and an ANSI-free log equivalent
+ * @brief Write semantically colored terminal text and an ANSI-free log
+ * equivalent
  * @param level Severity used for terminal routing and JSON output
  * @param colored_message Message containing semantic ANSI colors
  * @param plain_message Equivalent message without ANSI colors
@@ -290,8 +305,12 @@ void log_terminal_msg(log_level_t level, const char *file, int line, const char 
  * terminals. Both representations are routed as one logical log entry.
  * @ingroup logging
  */
-void log_colored_msg_impl(log_level_t level, const char *file, int line, const char *func, const char *colored_message, const char *plain_message);
-#define log_colored_msg(level, colored_message, plain_message) log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (plain_message))
+void log_colored_msg_impl(log_level_t level, const char *file, int line,
+                          const char *func, const char *colored_message,
+                          const char *plain_message);
+#define log_colored_msg(level, colored_message, plain_message)                 \
+  log_colored_msg_impl((level), __FILE__, __LINE__, __func__,                  \
+                       (colored_message), (plain_message))
 
 /**
  * @brief Write semantically colored terminal text without persistent logging
@@ -302,8 +321,13 @@ void log_colored_msg_impl(log_level_t level, const char *file, int line, const c
  * This is the terminal-only counterpart to log_colored_msg().
  * @ingroup logging
  */
-void log_terminal_colored_msg_impl(log_level_t level, const char *file, int line, const char *func, const char *colored_message, const char *plain_message);
-#define log_terminal_colored_msg(level, colored_message, plain_message) log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (plain_message))
+void log_terminal_colored_msg_impl(log_level_t level, const char *file,
+                                   int line, const char *func,
+                                   const char *colored_message,
+                                   const char *plain_message);
+#define log_terminal_colored_msg(level, colored_message, plain_message)        \
+  log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__,         \
+                                (colored_message), (plain_message))
 
 /**
  * @brief Plain logging without timestamps or levels
@@ -320,7 +344,8 @@ void log_plain_msg(const char *fmt, ...);
  * @param fmt Format string (printf-style)
  * @param ... Format arguments
  *
- * Writes to both log file and stderr without timestamps or log levels, with trailing newline.
+ * Writes to both log file and stderr without timestamps or log levels, with
+ * trailing newline.
  * @ingroup logging
  */
 void log_plain_stderr_msg(const char *fmt, ...);
@@ -330,8 +355,8 @@ void log_plain_stderr_msg(const char *fmt, ...);
  * @param fmt Format string (printf-style)
  * @param ... Format arguments
  *
- * Writes to both log file and stdout without timestamps or log levels, with trailing newline.
- * Used for informational output like device listings.
+ * Writes to both log file and stdout without timestamps or log levels, with
+ * trailing newline. Used for informational output like device listings.
  * @ingroup logging
  */
 void log_plain_stdout_msg(const char *fmt, ...);
@@ -341,8 +366,9 @@ void log_plain_stdout_msg(const char *fmt, ...);
  * @param fmt Format string (printf-style)
  * @param ... Format arguments
  *
- * Writes to both log file and stderr without timestamps, log levels, or trailing newline.
- * Useful for interactive prompts where the user's response should be on the same line.
+ * Writes to both log file and stderr without timestamps, log levels, or
+ * trailing newline. Useful for interactive prompts where the user's response
+ * should be on the same line.
  * @ingroup logging
  */
 void log_plain_stderr_nonewline_msg(const char *fmt, ...);
@@ -369,7 +395,8 @@ void log_file_msg(const char *fmt, ...);
  * Output goes to both stderr and log file.
  * @ingroup logging
  */
-void log_labeled(const char *label, log_color_t color, const char *message, ...);
+void log_labeled(const char *label, log_color_t color, const char *message,
+                 ...);
 
 /**
  * @brief Get color string for a given color enum
@@ -389,7 +416,8 @@ const char *log_level_color_for_output(log_color_t color, bool enabled);
  * @brief Get the appropriate color array based on terminal capabilities
  * @return Pointer to color array (16-color, 256-color, or truecolor)
  *
- * Automatically detects terminal capabilities and returns the appropriate color array.
+ * Automatically detects terminal capabilities and returns the appropriate color
+ * array.
  * @ingroup logging
  */
 const char **log_get_color_array(void);
@@ -411,8 +439,8 @@ void log_redetect_terminal_capabilities(void);
 /**
  * @brief Initialize logging color system with current terminal capabilities
  *
- * Compiles the active color scheme to ANSI codes based on terminal capabilities.
- * Called automatically during terminal capability detection.
+ * Compiles the active color scheme to ANSI codes based on terminal
+ * capabilities. Called automatically during terminal capability detection.
  *
  * @ingroup logging
  */
@@ -502,14 +530,19 @@ struct acip_transport;
  * @param ... Format arguments
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-asciichat_error_t log_net_message(struct acip_transport *transport, log_level_t level, remote_log_direction_t direction, const char *file, int line, const char *func, const char *fmt, ...);
+asciichat_error_t log_net_message(struct acip_transport *transport,
+                                  log_level_t level,
+                                  remote_log_direction_t direction,
+                                  const char *file, int line, const char *func,
+                                  const char *fmt, ...);
 
 /**
  * @name Logging Macros
  * @{
  *
- * @note Compile-time log level stripping: In release builds, log_dev() and log_debug()
- *       are compiled out completely (no runtime overhead). Override with LOG_COMPILE_LEVEL.
+ * @note Compile-time log level stripping: In release builds, log_dev() and
+ * log_debug() are compiled out completely (no runtime overhead). Override with
+ * LOG_COMPILE_LEVEL.
  */
 
 /**
@@ -522,7 +555,8 @@ asciichat_error_t log_net_message(struct acip_transport *transport, log_level_t 
 #ifdef NDEBUG
 #define log_as(level, ...) log_msg(level, NULL, 0, NULL, __VA_ARGS__)
 #else
-#define log_as(level, ...) log_msg(level, __FILE__, __LINE__, __func__, __VA_ARGS__)
+#define log_as(level, ...)                                                     \
+  log_msg(level, __FILE__, __LINE__, __func__, __VA_ARGS__)
 #endif
 
 /**
@@ -533,10 +567,10 @@ asciichat_error_t log_net_message(struct acip_transport *transport, log_level_t 
  *
  * @ingroup logging
  */
-#define log_only(bitmask, level, ...)         \
-  do {                                        \
-    if (log_only_enabled((bitmask), (level))) \
-      log_as(level, __VA_ARGS__);             \
+#define log_only(bitmask, level, ...)                                          \
+  do {                                                                         \
+    if (log_only_enabled((bitmask), (level)))                                  \
+      log_as(level, __VA_ARGS__);                                              \
   } while (asciichat_macro_block_continue())
 
 /**
@@ -628,7 +662,8 @@ asciichat_error_t log_net_message(struct acip_transport *transport, log_level_t 
 /** @} */
 
 /**
- * @brief Plain logging - writes to both log file and stderr without timestamps or log levels
+ * @brief Plain logging - writes to both log file and stderr without timestamps
+ * or log levels
  * @param ... Format string and arguments (printf-style)
  * @ingroup logging
  */
@@ -653,7 +688,8 @@ asciichat_error_t log_net_message(struct acip_transport *transport, log_level_t 
  * @param ... Format string and arguments (printf-style)
  * @ingroup logging
  */
-#define log_plain_stderr_nonewline(...) log_plain_stderr_nonewline_msg(__VA_ARGS__)
+#define log_plain_stderr_nonewline(...)                                        \
+  log_plain_stderr_nonewline_msg(__VA_ARGS__)
 
 /**
  * @brief File-only logging - writes to log file only, no stderr output
@@ -675,35 +711,38 @@ asciichat_error_t log_net_message(struct acip_transport *transport, log_level_t 
  * @param fmt Format string (printf-style)
  * @param ... Format arguments
  *
- * @note Each call site maintains its own static atomic timer, so different call sites
- *       can log independently. Thread-safe via atomic compare-exchange.
+ * @note Each call site maintains its own static atomic timer, so different call
+ * sites can log independently. Thread-safe via atomic compare-exchange.
  * @note Uses platform_get_monotonic_time_us() for cross-platform time.
  *
  * @ingroup logging
  */
 #ifdef NDEBUG
-#define log_every(log_level, interval_us, fmt, ...)                                  \
-  do {                                                                               \
-    static LOG_ATOMIC_UINT64 _log_every_last_time = LOG_ATOMIC_UINT64_INIT(0);       \
-    uint64_t _log_every_now = platform_get_monotonic_time_us();                      \
-    uint64_t _log_every_last = atomic_load_u64(&_log_every_last_time);               \
-    if (_log_every_now - _log_every_last >= (uint64_t)(interval_us)) {               \
-      if (atomic_cas_u64(&_log_every_last_time, &_log_every_last, _log_every_now)) { \
-        log_msg(LOG_##log_level, NULL, 0, NULL, fmt, ##__VA_ARGS__);                 \
-      }                                                                              \
-    }                                                                                \
+#define log_every(log_level, interval_us, fmt, ...)                            \
+  do {                                                                         \
+    static LOG_ATOMIC_UINT64 _log_every_last_time = LOG_ATOMIC_UINT64_INIT(0); \
+    uint64_t _log_every_now = platform_get_monotonic_time_us();                \
+    uint64_t _log_every_last = atomic_load_u64(&_log_every_last_time);         \
+    if (_log_every_now - _log_every_last >= (uint64_t)(interval_us)) {         \
+      if (atomic_cas_u64(&_log_every_last_time, &_log_every_last,              \
+                         _log_every_now)) {                                    \
+        log_msg(LOG_##log_level, NULL, 0, NULL, fmt, ##__VA_ARGS__);           \
+      }                                                                        \
+    }                                                                          \
   } while (asciichat_macro_block_continue())
 #else
-#define log_every(log_level, interval_us, fmt, ...)                                  \
-  do {                                                                               \
-    static LOG_ATOMIC_UINT64 _log_every_last_time = LOG_ATOMIC_UINT64_INIT(0);       \
-    uint64_t _log_every_now = platform_get_monotonic_time_us();                      \
-    uint64_t _log_every_last = atomic_load_u64(&_log_every_last_time);               \
-    if (_log_every_now - _log_every_last >= (uint64_t)(interval_us)) {               \
-      if (atomic_cas_u64(&_log_every_last_time, &_log_every_last, _log_every_now)) { \
-        log_msg(LOG_##log_level, __FILE__, __LINE__, __func__, fmt, ##__VA_ARGS__);  \
-      }                                                                              \
-    }                                                                                \
+#define log_every(log_level, interval_us, fmt, ...)                            \
+  do {                                                                         \
+    static LOG_ATOMIC_UINT64 _log_every_last_time = LOG_ATOMIC_UINT64_INIT(0); \
+    uint64_t _log_every_now = platform_get_monotonic_time_us();                \
+    uint64_t _log_every_last = atomic_load_u64(&_log_every_last_time);         \
+    if (_log_every_now - _log_every_last >= (uint64_t)(interval_us)) {         \
+      if (atomic_cas_u64(&_log_every_last_time, &_log_every_last,              \
+                         _log_every_now)) {                                    \
+        log_msg(LOG_##log_level, __FILE__, __LINE__, __func__,                 \
+                fmt, ##__VA_ARGS__);                                           \
+      }                                                                        \
+    }                                                                          \
   } while (asciichat_macro_block_continue())
 #endif
 
@@ -713,22 +752,28 @@ asciichat_error_t log_net_message(struct acip_transport *transport, log_level_t 
  */
 
 /** @brief Rate-limited DEV logging */
-#define log_dev_every(interval_us, fmt, ...) log_every(DEV, interval_us, fmt, ##__VA_ARGS__)
+#define log_dev_every(interval_us, fmt, ...)                                   \
+  log_every(DEV, interval_us, fmt, ##__VA_ARGS__)
 
 /** @brief Rate-limited DEBUG logging */
-#define log_debug_every(interval_us, fmt, ...) log_every(DEBUG, interval_us, fmt, ##__VA_ARGS__)
+#define log_debug_every(interval_us, fmt, ...)                                 \
+  log_every(DEBUG, interval_us, fmt, ##__VA_ARGS__)
 
 /** @brief Rate-limited INFO logging */
-#define log_info_every(interval_us, fmt, ...) log_every(INFO, interval_us, fmt, ##__VA_ARGS__)
+#define log_info_every(interval_us, fmt, ...)                                  \
+  log_every(INFO, interval_us, fmt, ##__VA_ARGS__)
 
 /** @brief Rate-limited WARN logging */
-#define log_warn_every(interval_us, fmt, ...) log_every(WARN, interval_us, fmt, ##__VA_ARGS__)
+#define log_warn_every(interval_us, fmt, ...)                                  \
+  log_every(WARN, interval_us, fmt, ##__VA_ARGS__)
 
 /** @brief Rate-limited ERROR logging */
-#define log_error_every(interval_us, fmt, ...) log_every(ERROR, interval_us, fmt, ##__VA_ARGS__)
+#define log_error_every(interval_us, fmt, ...)                                 \
+  log_every(ERROR, interval_us, fmt, ##__VA_ARGS__)
 
 /** @brief Rate-limited FATAL logging */
-#define log_fatal_every(interval_us, fmt, ...) log_every(FATAL, interval_us, fmt, ##__VA_ARGS__)
+#define log_fatal_every(interval_us, fmt, ...)                                 \
+  log_every(FATAL, interval_us, fmt, ##__VA_ARGS__)
 
 /** @} */
 
@@ -751,26 +796,27 @@ asciichat_error_t log_net_message(struct acip_transport *transport, log_level_t 
  * @ingroup logging
  */
 #ifdef NDEBUG
-#define log_nth(log_level, n, fmt, ...)                                    \
-  do {                                                                     \
-    static LOG_ATOMIC_UINT64 _log_nth_counter = LOG_ATOMIC_UINT64_INIT(0); \
-    uint64_t _log_nth_count = atomic_load_u64(&_log_nth_counter);          \
-    uint64_t _log_nth_new = _log_nth_count + 1;                            \
-    atomic_store_u64(&_log_nth_counter, _log_nth_new);                     \
-    if (_log_nth_new % (uint64_t)(n) == 0) {                               \
-      log_msg(LOG_##log_level, NULL, 0, NULL, fmt, ##__VA_ARGS__);         \
-    }                                                                      \
+#define log_nth(log_level, n, fmt, ...)                                        \
+  do {                                                                         \
+    static LOG_ATOMIC_UINT64 _log_nth_counter = LOG_ATOMIC_UINT64_INIT(0);     \
+    uint64_t _log_nth_count = atomic_load_u64(&_log_nth_counter);              \
+    uint64_t _log_nth_new = _log_nth_count + 1;                                \
+    atomic_store_u64(&_log_nth_counter, _log_nth_new);                         \
+    if (_log_nth_new % (uint64_t)(n) == 0) {                                   \
+      log_msg(LOG_##log_level, NULL, 0, NULL, fmt, ##__VA_ARGS__);             \
+    }                                                                          \
   } while (asciichat_macro_block_continue())
 #else
-#define log_nth(log_level, n, fmt, ...)                                           \
-  do {                                                                            \
-    static LOG_ATOMIC_UINT64 _log_nth_counter = LOG_ATOMIC_UINT64_INIT(0);        \
-    uint64_t _log_nth_count = atomic_load_u64(&_log_nth_counter);                 \
-    uint64_t _log_nth_new = _log_nth_count + 1;                                   \
-    atomic_store_u64(&_log_nth_counter, _log_nth_new);                            \
-    if (_log_nth_new % (uint64_t)(n) == 0) {                                      \
-      log_msg(LOG_##log_level, __FILE__, __LINE__, __func__, fmt, ##__VA_ARGS__); \
-    }                                                                             \
+#define log_nth(log_level, n, fmt, ...)                                        \
+  do {                                                                         \
+    static LOG_ATOMIC_UINT64 _log_nth_counter = LOG_ATOMIC_UINT64_INIT(0);     \
+    uint64_t _log_nth_count = atomic_load_u64(&_log_nth_counter);              \
+    uint64_t _log_nth_new = _log_nth_count + 1;                                \
+    atomic_store_u64(&_log_nth_counter, _log_nth_new);                         \
+    if (_log_nth_new % (uint64_t)(n) == 0) {                                   \
+      log_msg(LOG_##log_level, __FILE__, __LINE__, __func__,                   \
+              fmt, ##__VA_ARGS__);                                             \
+    }                                                                          \
   } while (asciichat_macro_block_continue())
 #endif
 
@@ -792,24 +838,25 @@ asciichat_error_t log_net_message(struct acip_transport *transport, log_level_t 
  * @ingroup logging
  */
 #ifdef NDEBUG
-#define log_once(log_level, fmt, ...)                                       \
-  do {                                                                      \
-    static LOG_ATOMIC_UINT64 _log_once_counter = LOG_ATOMIC_UINT64_INIT(0); \
-    uint64_t _log_once_count = atomic_load_u64(&_log_once_counter);         \
-    if (_log_once_count == 0) {                                             \
-      atomic_store_u64(&_log_once_counter, 1);                              \
-      log_msg(LOG_##log_level, NULL, 0, NULL, fmt, ##__VA_ARGS__);          \
-    }                                                                       \
+#define log_once(log_level, fmt, ...)                                          \
+  do {                                                                         \
+    static LOG_ATOMIC_UINT64 _log_once_counter = LOG_ATOMIC_UINT64_INIT(0);    \
+    uint64_t _log_once_count = atomic_load_u64(&_log_once_counter);            \
+    if (_log_once_count == 0) {                                                \
+      atomic_store_u64(&_log_once_counter, 1);                                 \
+      log_msg(LOG_##log_level, NULL, 0, NULL, fmt, ##__VA_ARGS__);             \
+    }                                                                          \
   } while (asciichat_macro_block_continue())
 #else
-#define log_once(log_level, fmt, ...)                                             \
-  do {                                                                            \
-    static LOG_ATOMIC_UINT64 _log_once_counter = LOG_ATOMIC_UINT64_INIT(0);       \
-    uint64_t _log_once_count = atomic_load_u64(&_log_once_counter);               \
-    if (_log_once_count == 0) {                                                   \
-      atomic_store_u64(&_log_once_counter, 1);                                    \
-      log_msg(LOG_##log_level, __FILE__, __LINE__, __func__, fmt, ##__VA_ARGS__); \
-    }                                                                             \
+#define log_once(log_level, fmt, ...)                                          \
+  do {                                                                         \
+    static LOG_ATOMIC_UINT64 _log_once_counter = LOG_ATOMIC_UINT64_INIT(0);    \
+    uint64_t _log_once_count = atomic_load_u64(&_log_once_counter);            \
+    if (_log_once_count == 0) {                                                \
+      atomic_store_u64(&_log_once_counter, 1);                                 \
+      log_msg(LOG_##log_level, __FILE__, __LINE__, __func__,                   \
+              fmt, ##__VA_ARGS__);                                             \
+    }                                                                          \
   } while (asciichat_macro_block_continue())
 #endif
 
@@ -865,13 +912,14 @@ asciichat_error_t log_net_message(struct acip_transport *transport, log_level_t 
 
 /* LOGGING_INTERNAL_ERROR macro is defined in logging.c (internal use only) */
 
-/* Network logging convenience macros (log_*_net) are defined in src/server/client.h
- * since they require access to client_info_t. The base function log_net_message()
- * is available here for generic use. */
+/* Network logging convenience macros (log_*_net) are defined in
+ * src/server/client.h since they require access to client_info_t. The base
+ * function log_net_message() is available here for generic use. */
 
 /* ============================================================================
  * Lock-Free MMAP Logging
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /* Forward declaration - full definition in log/mmap.h */
 struct log_mmap_config;
@@ -964,14 +1012,16 @@ void log_set_session_log_buffer(session_log_buffer_t *buf);
  * @ingroup logging
  */
 void log_clear_session_log_buffer(void);
-/** Borrowed history retained from log_init through log_system_destroy, independent of screens. */
+/** Borrowed history retained from log_init through log_system_destroy,
+ * independent of screens. */
 session_log_buffer_t *log_get_history_buffer(void);
 
 /**
  * @brief Get the currently registered session log buffer
  *
- * Returns the buffer that was previously registered with log_set_session_log_buffer().
- * Returns NULL if no buffer is currently registered.
+ * Returns the buffer that was previously registered with
+ * log_set_session_log_buffer(). Returns NULL if no buffer is currently
+ * registered.
  *
  * @return Pointer to registered buffer, or NULL
  * @ingroup logging
@@ -1000,16 +1050,19 @@ session_log_buffer_t *log_get_session_log_buffer(void);
  * @note Uses static buffer internally, result is reused across calls
  * @ingroup logging
  */
-size_t log_recolor_plain_entry(const char *plain_line, char *colored_buf, size_t buf_size);
+size_t log_recolor_plain_entry(const char *plain_line, char *colored_buf,
+                               size_t buf_size);
 
 /* ============================================================================
  * Internal Utilities (used by log formatting modules)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Get padded log level string (internal utility for formatting)
  * @param level Log level
- * @return Padded level string (5 chars: "DEBUG", "INFO ", "WARN ", "DEV  ", "ERROR", "FATAL")
+ * @return Padded level string (5 chars: "DEBUG", "INFO ", "WARN ", "DEV  ",
+ * "ERROR", "FATAL")
  * @note Internal function - do not use directly in application code
  */
 const char *get_level_string_padded(log_level_t level);
@@ -1018,31 +1071,34 @@ const char *get_level_string_padded(log_level_t level);
 // For signal handlers and initialization paths where file logging is not safe
 // Automatically chooses between text and JSON based on --json flag
 // Captures call site (file, line, function) for better debugging
-void log_console_impl(log_level_t level, const char *file, int line, const char *func, const char *message);
-#define log_console(level, message) log_console_impl((level), __FILE__, __LINE__, __func__, (message))
+void log_console_impl(log_level_t level, const char *file, int line,
+                      const char *func, const char *message);
+#define log_console(level, message)                                            \
+  log_console_impl((level), __FILE__, __LINE__, __func__, (message))
 
 /**
  * @brief Get the current log format template (opaque pointer)
- * @return Opaque pointer to the current log format template (may be NULL if not set)
- *         Cast to log_template_t* after including log/format.h
+ * @return Opaque pointer to the current log format template (may be NULL if not
+ * set) Cast to log_template_t* after including log/format.h
  * @ingroup logging
  *
  * Returns the compiled log format template used by the logging system.
  * This is useful for code that needs to format log entries using the same
  * template as the rest of the logging system (e.g., platform code).
  *
- * @note The returned pointer is valid only for the lifetime of the logging system
+ * @note The returned pointer is valid only for the lifetime of the logging
+ * system
  * @note It's safe to call before log_init() (will return NULL)
- * @note Return type is void* (opaque) to avoid circular dependency with format.h
+ * @note Return type is void* (opaque) to avoid circular dependency with
+ * format.h
  */
 void *log_get_template(void);
-
-/* Include crypto.h at the end to avoid circular dependency with time.h */
-#include "../crypto/crypto.h"
 
 #ifdef __cplusplus
 }
 #endif
+
+#include <ascii-chat/util/time.h>
 
 /** @} */ /* logging */
 

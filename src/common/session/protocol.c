@@ -1,23 +1,23 @@
-#include <recast/defer.h>
-#include <ascii-chat/audio/limits.h>
 #include "session/protocol.h"
 #include "session/frame_validation.h"
-#include <ascii-chat/tui/controller.h>
-#include <ascii-chat/common.h>
+#include <ascii-chat/audio/audio.h>
+#include <ascii-chat/audio/limits.h>
 #include <ascii-chat/buffer.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/media/codecs.h>
 #include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/crc32.h>
 #include <ascii-chat/network/packet/parsing.h>
+#include <ascii-chat/network/terminal_capabilities.h>
+#include <ascii-chat/tui/controller.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/audio/audio.h>
-#include <string.h>
+#include <ascii-chat/video/ascii/palette.h>
+#include <libplatform/terminal.h>
 #include <options/options.h>
 #include <options/rcu.h>
-#include <ascii-chat/network/terminal_capabilities.h>
-#include <libplatform/terminal.h>
-#include <ascii-chat/video/ascii/palette.h>
-#include <ascii-chat/media/codecs.h>
+#include <recast/defer.h>
+#include <string.h>
 
 static void receive_frame(const ascii_frame_packet_t *header, const void *data, size_t length, void *context) {
   session_protocol_t *protocol = context;
@@ -47,7 +47,8 @@ static void receive_frame(const ascii_frame_packet_t *header, const void *data, 
     protocol->callback_result = SET_ERRNO(ERROR_INVALID_FRAME, "Invalid participant ASCII frame length");
     return;
   }
-  // Bound decoded work before allocation/decompression, matching the UI frame budget.
+  // Bound decoded work before allocation/decompression, matching the UI frame
+  // budget.
   if (header->original_size > FRAME_RENDER_MAX_BYTES) {
     protocol->callback_result = SET_ERRNO(ERROR_INVALID_FRAME, "Participant ASCII frame exceeds byte budget");
     return;
@@ -140,7 +141,8 @@ static void receive_opus_batch(const void *data, size_t length, void *context) {
     protocol->callback_result = SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid participant Opus batch format");
     return;
   }
-  // Validate the whole batch before delivering any samples, including unaligned input.
+  // Validate the whole batch before delivering any samples, including unaligned
+  // input.
   size_t total = 0;
   for (int i = 0; i < count; i++) {
     uint16_t size;
@@ -253,7 +255,8 @@ asciichat_error_t session_protocol_dispatch(session_protocol_t *protocol, packet
 
 void session_protocol_build_capabilities(unsigned short width, unsigned short height, terminal_capabilities_packet_t *packet) {
   const options_t *opts = options_get();
-  // Log the dimensions being sent to server (helps debug dimension mismatch issues)
+  // Log the dimensions being sent to server (helps debug dimension mismatch
+  // issues)
   log_debug("Sending terminal size to server: %ux%u (auto_width=%d, auto_height=%d)", width, height, opts->auto_width, opts->auto_height);
 
   // Connection and transport availability is checked by threaded_send_packet()
@@ -271,8 +274,9 @@ void session_protocol_build_capabilities(unsigned short width, unsigned short he
   bool is_interactive = terminal_is_interactive();
   caps.wants_padding = is_interactive && !is_snapshot_mode;
 
-  log_debug("Client capabilities: wants_padding=%d (snapshot=%d, interactive=%d, stdin_tty=%d, stdout_tty=%d)", caps.wants_padding, is_snapshot_mode, is_interactive, terminal_is_stdin_tty(),
-            terminal_is_stdout_tty());
+  log_debug("Client capabilities: wants_padding=%d (snapshot=%d, "
+            "interactive=%d, stdin_tty=%d, stdout_tty=%d)",
+            caps.wants_padding, is_snapshot_mode, is_interactive, terminal_is_stdin_tty(), terminal_is_stdout_tty());
 
   // Apply user's color mode override
   caps = apply_color_mode_override(caps, options_terminal_settings());
@@ -352,10 +356,12 @@ void session_protocol_build_capabilities(unsigned short width, unsigned short he
   net_packet.colorterm[sizeof(net_packet.colorterm) - 1] = '\0';
 
   net_packet.detection_reliable = caps.detection_reliable;
-  // Send UTF-8 support flag: true for AUTO (default) and TRUE settings, false for FALSE setting
+  // Send UTF-8 support flag: true for AUTO (default) and TRUE settings, false
+  // for FALSE setting
   net_packet.utf8_support = (opts->force_utf8 != UTF8_SETTING_FALSE) ? 1 : 0;
 
-  // Set wants_padding flag (1=padding enabled, 0=no padding for snapshot/piped modes)
+  // Set wants_padding flag (1=padding enabled, 0=no padding for snapshot/piped
+  // modes)
   net_packet.wants_padding = caps.wants_padding ? 1 : 0;
 
   // Set codec capabilities (client supports all codecs by default)
@@ -370,7 +376,7 @@ asciichat_error_t session_protocol_update_settings(terminal_size_t *advertised, 
     return SET_ERRNO(ERROR_INVALID_PARAM, "Settings update requires state and a send callback");
   if (advertised->cols > 0 && advertised->rows > 0 && *advertised_revision == options_revision())
     return ASCIICHAT_OK;
-  SAFE_MALLOC_DEFER_FREE(snapshot, sizeof(options_snapshot_t), options_snapshot_t *);
+  SAFE_MALLOC_DEFER_FREE(snapshot, sizeof(*snapshot), options_snapshot_t *);
   asciichat_error_t result = options_read_snapshot(snapshot);
   if (result != ASCIICHAT_OK) {
     return result;

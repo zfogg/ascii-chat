@@ -20,13 +20,13 @@
 
 #pragma once
 
-#include "../../network/acip/transport.h"
-#include "../../network/acip/messages.h"
-#include "../../network/packet/packet.h" // For packet_type_t
 #include "../../asciichat_errno.h"
-#include <stdint.h>
-#include <stddef.h>
+#include "../../network/acip/messages.h"
+#include "../../network/acip/transport.h"
+#include "../../network/packet/packet.h" // For packet_type_t
 #include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -51,9 +51,16 @@ extern "C" {
  * @return ASCIICHAT_OK on success, error code on failure
  */
 /** Send payload slices without assembling an intermediate media packet. */
-asciichat_error_t packet_send_via_transportv(acip_transport_t *transport, packet_type_t type, const socket_buffer_t *payload, size_t count, uint32_t client_id);
+asciichat_error_t packet_send_via_transportv(acip_transport_t *transport,
+                                             packet_type_t type,
+                                             const socket_buffer_t *payload,
+                                             size_t count, uint32_t client_id);
 
-asciichat_error_t packet_send_via_transport(acip_transport_t *transport, packet_type_t type, const void *payload, size_t payload_len, uint32_t client_id);
+asciichat_error_t packet_send_via_transport(acip_transport_t *transport,
+                                            packet_type_t type,
+                                            const void *payload,
+                                            size_t payload_len,
+                                            uint32_t client_id);
 
 /**
  * @brief Receive a packet via transport with header parsing and validation
@@ -66,10 +73,15 @@ asciichat_error_t packet_send_via_transport(acip_transport_t *transport, packet_
  * @param[out] type Packet type from header
  * @param[out] payload Pointer to payload data within the received buffer
  * @param[out] payload_len Payload length from header
- * @param[out] alloc_buffer Buffer to free when done (caller must free with SAFE_FREE)
+ * @param[out] alloc_buffer Buffer to free when done (caller must free with
+ * SAFE_FREE)
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t packet_receive_via_transport(acip_transport_t *transport, packet_type_t *type, void **payload, size_t *payload_len, void **alloc_buffer);
+asciichat_error_t packet_receive_via_transport(acip_transport_t *transport,
+                                               packet_type_t *type,
+                                               void **payload,
+                                               size_t *payload_len,
+                                               void **alloc_buffer);
 
 // Video/ASCII frame functions moved to:
 // - acip_send_ascii_frame → lib/network/acip/server.h
@@ -88,7 +100,10 @@ asciichat_error_t packet_receive_via_transport(acip_transport_t *transport, pack
  * @param batch_count Number of batches aggregated
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t acip_send_audio_batch(acip_transport_t *transport, const float *samples, uint32_t num_samples, uint32_t batch_count);
+asciichat_error_t acip_send_audio_batch(acip_transport_t *transport,
+                                        const float *samples,
+                                        uint32_t num_samples,
+                                        uint32_t batch_count);
 
 /**
  * @brief Send Opus-encoded audio packet
@@ -98,7 +113,8 @@ asciichat_error_t acip_send_audio_batch(acip_transport_t *transport, const float
  * @param opus_len Length of encoded data
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t acip_send_audio_opus(acip_transport_t *transport, const void *opus_data, size_t opus_len);
+asciichat_error_t acip_send_audio_opus(acip_transport_t *transport,
+                                       const void *opus_data, size_t opus_len);
 
 /**
  * @brief Send batched Opus-encoded audio frames
@@ -112,8 +128,11 @@ asciichat_error_t acip_send_audio_opus(acip_transport_t *transport, const void *
  * @param frame_duration Duration per frame in milliseconds
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t acip_send_audio_opus_batch(acip_transport_t *transport, const void *opus_data, size_t opus_len, const uint16_t *frame_sizes, uint32_t frame_count, uint32_t sample_rate,
-                                             uint32_t frame_duration);
+asciichat_error_t
+acip_send_audio_opus_batch(acip_transport_t *transport, const void *opus_data,
+                           size_t opus_len, const uint16_t *frame_sizes,
+                           uint32_t frame_count, uint32_t sample_rate,
+                           uint32_t frame_duration);
 
 // =============================================================================
 // Control/Signaling
@@ -151,10 +170,12 @@ asciichat_error_t acip_send_pong(acip_transport_t *transport);
  *
  * @param transport Transport instance
  * @param error_code Error code from asciichat_error_t
- * @param message Legacy argument; fixed public text is sent for the allowlisted error code
+ * @param message Legacy argument; fixed public text is sent for the allowlisted
+ * error code
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t acip_send_error(acip_transport_t *transport, uint32_t error_code, const char *message);
+asciichat_error_t acip_send_error(acip_transport_t *transport,
+                                  uint32_t error_code, const char *message);
 
 /**
  * @brief Send remote log packet
@@ -165,7 +186,9 @@ asciichat_error_t acip_send_error(acip_transport_t *transport, uint32_t error_co
  * @param message Log message
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t acip_send_remote_log(acip_transport_t *transport, uint8_t log_level, uint8_t direction, const char *message);
+asciichat_error_t acip_send_remote_log(acip_transport_t *transport,
+                                       uint8_t log_level, uint8_t direction,
+                                       const char *message);
 
 // =============================================================================
 // ACDS (Discovery Server) Response Sending
@@ -178,7 +201,9 @@ asciichat_error_t acip_send_remote_log(acip_transport_t *transport, uint8_t log_
  * @param response Session created response structure
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t acip_send_session_created(acip_transport_t *transport, const acip_session_created_t *response);
+asciichat_error_t
+acip_send_session_created(acip_transport_t *transport,
+                          const acip_session_created_t *response);
 
 /**
  * @brief Send SESSION_INFO response packet
@@ -187,7 +212,8 @@ asciichat_error_t acip_send_session_created(acip_transport_t *transport, const a
  * @param info Session info structure
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t acip_send_session_info(acip_transport_t *transport, const acip_session_info_t *info);
+asciichat_error_t acip_send_session_info(acip_transport_t *transport,
+                                         const acip_session_info_t *info);
 
 /**
  * @brief Send SESSION_JOINED response packet
@@ -196,7 +222,9 @@ asciichat_error_t acip_send_session_info(acip_transport_t *transport, const acip
  * @param response Session joined response structure
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t acip_send_session_joined(acip_transport_t *transport, const acip_session_joined_t *response);
+asciichat_error_t
+acip_send_session_joined(acip_transport_t *transport,
+                         const acip_session_joined_t *response);
 
 #ifdef __cplusplus
 }

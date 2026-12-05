@@ -10,15 +10,15 @@
  * @date January 2026
  */
 
+#include <ascii-chat/util/string.h>
 #include <math.h>
 #include <options/registry/common.h>
 #include <options/registry/metadata.h>
-#include <ascii-chat/util/string.h>
 
-#include <options/parsers.h>
-#include <libplatform/memory.h>
-#include <string.h>
 #include <libflags/flags.h>
+#include <libplatform/memory.h>
+#include <options/parsers.h>
+#include <string.h>
 
 // ============================================================================
 // Validators
@@ -77,7 +77,7 @@ static bool parse_media_argument(const char *arg, void *field, bool url, char **
   }
   if (opts->media_playlist.count == 1) {
     opts->media_file[0] = opts->media_url[0] = '\0';
-    SAFE_STRNCPY(url ? opts->media_url : opts->media_file, opts->media_playlist.paths[0], OPTIONS_BUFF_SIZE);
+    SAFE_STRNCPY(url ? opts->media_url : opts->media_file, opts->media_playlist.items[0].path, OPTIONS_BUFF_SIZE);
   }
   return true;
 }
@@ -98,8 +98,10 @@ const registry_entry_t g_media_entries[] = {{"file",
                                              offsetof(options_t, media_file),
                                              "",
                                              0,
-                                             "Append a media file to the playback playlist (repeat --file/--url in order). Stream from media file or stdin "
-                                             "(use '-' for stdin). Supported formats: see man ffmpeg-formats; codecs: see man "
+                                             "Append a media file to the playback playlist (repeat --file/--url in "
+                                             "order). Stream from media file or stdin "
+                                             "(use '-' for stdin). Supported formats: see man ffmpeg-formats; codecs: "
+                                             "see man "
                                              "ffmpeg-codecs.",
                                              "MEDIA",
                                              NULL,
@@ -118,9 +120,11 @@ const registry_entry_t g_media_entries[] = {{"file",
                                              offsetof(options_t, media_url),
                                              "",
                                              0,
-                                             "Append a network URL to the playback playlist (repeat --file/--url in order). Direct HTTP/HTTPS/RTSP streams use "
+                                             "Append a network URL to the playback playlist (repeat --file/--url in "
+                                             "order). Direct HTTP/HTTPS/RTSP streams use "
                                              "FFmpeg; complex sites (YouTube, TikTok, etc.) use "
-                                             "yt-dlp. Supported formats: see man ffmpeg-formats; codecs: see man ffmpeg-codecs; sites: yt-dlp "
+                                             "yt-dlp. Supported formats: see man ffmpeg-formats; codecs: see man "
+                                             "ffmpeg-codecs; sites: yt-dlp "
                                              "https://github.com/yt-dlp/yt-dlp/blob/master/README.md#supported-sites.",
                                              "MEDIA",
                                              NULL,
@@ -175,7 +179,8 @@ const registry_entry_t g_media_entries[] = {{"file",
                                              offsetof(options_t, media_seek_timestamp),
                                              &default_media_seek_value,
                                              sizeof(double),
-                                             "Seek to timestamp before playback (format: seconds, MM:SS, or HH:MM:SS.ms).",
+                                             "Seek to timestamp before playback (format: seconds, MM:SS, or "
+                                             "HH:MM:SS.ms).",
                                              "MEDIA",
                                              NULL,
                                              false,
@@ -193,8 +198,10 @@ const registry_entry_t g_media_entries[] = {{"file",
                                              offsetof(options_t, yt_dlp_options),
                                              NULL,
                                              sizeof(((options_t *)0)->yt_dlp_options),
-                                             "Arbitrary yt-dlp options passed to the extraction subprocess for URL resolution. "
-                                             "Examples: --no-warnings or --proxy socks5://127.0.0.1:1080 or --cookies-from-browser=firefox.",
+                                             "Arbitrary yt-dlp options passed to the extraction subprocess for URL "
+                                             "resolution. "
+                                             "Examples: --no-warnings or --proxy socks5://127.0.0.1:1080 or "
+                                             "--cookies-from-browser=firefox.",
                                              "MEDIA",
                                              NULL,
                                              false,
@@ -212,7 +219,8 @@ const registry_entry_t g_media_entries[] = {{"file",
                                              offsetof(options_t, video_codec),
                                              "auto",
                                              sizeof(((options_t *)0)->video_codec),
-                                             "Video codec: auto (default) tries HEVC, H.264, then raw RGB. Explicit hevc, h264, or raw never falls back.",
+                                             "Video codec: auto (default) tries HEVC, H.264, then raw RGB. Explicit "
+                                             "hevc, h264, or raw never falls back.",
                                              "MEDIA",
                                              "CODEC",
                                              false,
@@ -234,7 +242,8 @@ const registry_entry_t g_media_entries[] = {{"file",
                                              offsetof(options_t, render_kitty),
                                              &default_render_kitty_value,
                                              sizeof(bool),
-                                             "Display a snapshot using Kitty graphics (requires --snapshot). Combine with --render-file to save it.",
+                                             "Display a snapshot using Kitty graphics (requires --snapshot). Combine "
+                                             "with --render-file to save it.",
                                              "MEDIA",
                                              NULL,
                                              false,
@@ -254,8 +263,10 @@ const registry_entry_t g_media_entries[] = {{"file",
                                              offsetof(options_t, render_file),
                                              "",
                                              sizeof(((options_t *)0)->render_file),
-                                             "Render ASCII frames to stdout or video/image file. Use '-' for stdout; extension determines format: "
-                                             ".mp4, .mov, .webm, .avi, .gif, .png, .jpg. Named files retain ASCII on stdout and show terminal "
+                                             "Render ASCII frames to stdout or video/image file. Use '-' for stdout; "
+                                             "extension determines format: "
+                                             ".mp4, .mov, .webm, .avi, .gif, .png, .jpg. Named files retain ASCII on "
+                                             "stdout and show terminal "
                                              "progress while finishing; redirect stdout to hide it.",
                                              "MEDIA",
                                              "PATH",
@@ -294,9 +305,11 @@ const registry_entry_t g_media_entries[] = {{"file",
                                              offsetof(options_t, render_font),
                                              "",
                                              sizeof(((options_t *)0)->render_font),
-                                             "Font for render-file output: bundled names (matrix or default), system font names, or absolute .ttf/.otf path. "
+                                             "Font for render-file output: bundled names (matrix or default), system "
+                                             "font names, or absolute .ttf/.otf path. "
                                              "Default: default (bundled DejaVu Sans Mono). "
-                                             "Examples: matrix, default, JetBrains Mono, Nerd Font Mono, /path/to/font.ttf.",
+                                             "Examples: matrix, default, JetBrains Mono, Nerd Font Mono, "
+                                             "/path/to/font.ttf.",
                                              "MEDIA",
                                              "FONT",
                                              false,
@@ -315,7 +328,8 @@ const registry_entry_t g_media_entries[] = {{"file",
                                              offsetof(options_t, render_font_size),
                                              &default_render_font_size_value,
                                              sizeof(double),
-                                             "Font size in points for render-file output (default: 0, auto-scales video; positive fractional sizes supported).",
+                                             "Font size in points for render-file output (default: 0, auto-scales "
+                                             "video; positive fractional sizes supported).",
                                              "MEDIA",
                                              "SIZE",
                                              false,

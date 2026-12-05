@@ -1,7 +1,7 @@
 #include <ascii-chat/video/ascii/common.h>
 #include <ascii-chat/video/ascii/simd/dispatch.h>
-#include <string.h>
 #include <immintrin.h>
+#include <string.h>
 void simd_luminance_ssse3(const uint8_t *rgb, uint8_t *out, size_t width) {
   const rgb_pixel_t *row = (const rgb_pixel_t *)rgb;
   size_t x = 0;

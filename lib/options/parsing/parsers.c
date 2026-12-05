@@ -10,22 +10,22 @@
 #define OPTIONS_PARSING_PARSERS_MSG_EXTENDED_BUFFER_SIZE 512
 #define OPTIONS_PARSING_PARSERS_BUF_BUFFER_SIZE 256
 
-#include <ascii-chat/options/parsers.h>
-#include <ascii-chat/util/string.h>
-#include <string.h>
-#include <stdlib.h>
-#include <ctype.h>
-#include <stddef.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/discovery/strings.h> // For is_session_string() validation
 #include <ascii-chat/options/builder.h>
+#include <ascii-chat/options/enums.h> // For OPT_* enum constants
 #include <ascii-chat/options/options.h>
-#include <ascii-chat/options/enums.h>           // For OPT_* enum constants
-#include <ascii-chat/options/strings.h>         // For fuzzy matching suggestions
-#include <ascii-chat/discovery/strings.h>       // For is_session_string() validation
-#include <ascii-chat/util/parsing.h>            // For parse_port() validation
-#include <ascii-chat/util/path.h>               // For path_validate_user_path()
+#include <ascii-chat/options/parsers.h>
+#include <ascii-chat/options/strings.h> // For fuzzy matching suggestions
+#include <ascii-chat/util/parsing.h>    // For parse_port() validation
+#include <ascii-chat/util/path.h>       // For path_validate_user_path()
+#include <ascii-chat/util/string.h>
 #include <ascii-chat/util/time.h>               // For SEC_PER_HOUR, SEC_PER_MIN
 #include <ascii-chat/video/rgba/color_filter.h> // For color_filter_from_cli_name()
+#include <ctype.h>
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
 
 // Helper function to convert string to lowercase in-place (non-destructive)
 static void to_lower(const char *src, char *dst, size_t max_len) {
@@ -91,8 +91,8 @@ static bool parse_setting_generic(const char *arg, void *dest, const setting_map
   return false;
 }
 // NOTE: is_session_string() is now imported from lib/discovery/strings.h
-// and provides enhanced validation against actual wordlists via hashtable lookup.
-// See that module for the full implementation.
+// and provides enhanced validation against actual wordlists via hashtable
+// lookup. See that module for the full implementation.
 
 // Lookup table for color setting strings
 static const setting_map_entry_t g_color_setting_map[] = {
@@ -121,7 +121,8 @@ bool parse_color_setting(const char *arg, void *dest, char **error_msg) {
   return parse_setting_generic(arg, dest, g_color_setting_map, error_msg);
 }
 
-// Lookup table for UTF-8 setting strings (identical to color setting for boolean patterns)
+// Lookup table for UTF-8 setting strings (identical to color setting for
+// boolean patterns)
 static const setting_map_entry_t g_utf8_setting_map[] = {
     {"auto", UTF8_SETTING_AUTO},   {"a", UTF8_SETTING_AUTO},         {"0", UTF8_SETTING_AUTO},        {"true", UTF8_SETTING_TRUE},
     {"yes", UTF8_SETTING_TRUE},    {"1", UTF8_SETTING_TRUE},         {"on", UTF8_SETTING_TRUE},       {"enabled", UTF8_SETTING_TRUE},
@@ -197,7 +198,10 @@ bool parse_color_mode(const char *arg, void *dest, char **error_msg) {
     if (suggestion) {
       safe_snprintf(msg, sizeof(msg), "Invalid color mode '%s'. Did you mean '%s'?", arg, suggestion);
     } else {
-      safe_snprintf(msg, sizeof(msg), "Invalid color mode '%s'. Valid values: auto, none, 16, 256, truecolor", arg);
+      safe_snprintf(msg, sizeof(msg),
+                    "Invalid color mode '%s'. Valid values: auto, none, 16, "
+                    "256, truecolor",
+                    arg);
     }
     *error_msg = platform_strdup(msg);
   }
@@ -227,7 +231,8 @@ bool parse_color_filter(const char *arg, void *dest, char **error_msg) {
   if (error_msg) {
     char msg[OPTIONS_PARSING_PARSERS_MSG_BUFFER_SIZE];
     safe_snprintf(msg, sizeof(msg),
-                  "Invalid color filter '%s'. Valid values: none, black, white, green, magenta, fuchsia, "
+                  "Invalid color filter '%s'. Valid values: none, black, "
+                  "white, green, magenta, fuchsia, "
                   "orange, teal, cyan, pink, red, yellow",
                   arg);
     *error_msg = platform_strdup(msg);
@@ -272,7 +277,10 @@ bool parse_render_mode(const char *arg, void *dest, char **error_msg) {
     if (suggestion) {
       safe_snprintf(msg, sizeof(msg), "Invalid render mode '%s'. Did you mean '%s'?", arg, suggestion);
     } else {
-      safe_snprintf(msg, sizeof(msg), "Invalid render mode '%s'. Valid values: foreground, background, half-block", arg);
+      safe_snprintf(msg, sizeof(msg),
+                    "Invalid render mode '%s'. Valid values: foreground, "
+                    "background, half-block",
+                    arg);
     }
     *error_msg = platform_strdup(msg);
   }
@@ -373,7 +381,10 @@ bool parse_palette_type(const char *arg, void *dest, char **error_msg) {
     if (suggestion) {
       safe_snprintf(msg, sizeof(msg), "Invalid palette type '%s'. Did you mean '%s'?", arg, suggestion);
     } else {
-      safe_snprintf(msg, sizeof(msg), "Invalid palette type '%s'. Valid values: standard, blocks, digital, minimal, cool, custom", arg);
+      safe_snprintf(msg, sizeof(msg),
+                    "Invalid palette type '%s'. Valid values: standard, "
+                    "blocks, digital, minimal, cool, custom",
+                    arg);
     }
     *error_msg = platform_strdup(msg);
   }
@@ -438,7 +449,10 @@ bool parse_log_level(const char *arg, void *dest, char **error_msg) {
   // Invalid value
   if (error_msg) {
     char msg[OPTIONS_PARSING_PARSERS_MSG_BUFFER_SIZE];
-    safe_snprintf(msg, sizeof(msg), "Invalid log level '%s'. Valid values: dev, debug, info, warn, error, fatal", arg);
+    safe_snprintf(msg, sizeof(msg),
+                  "Invalid log level '%s'. Valid values: dev, debug, info, "
+                  "warn, error, fatal",
+                  arg);
     *error_msg = platform_strdup(msg);
   }
   return false;
@@ -460,7 +474,10 @@ bool parse_port_option(const char *arg, void *dest, char **error_msg) {
   if (err != ASCIICHAT_OK) {
     if (error_msg) {
       char msg[OPTIONS_PARSING_PARSERS_MSG_BUFFER_SIZE];
-      safe_snprintf(msg, sizeof(msg), "Invalid port '%s'. Port must be a number between 0 and 65535 (0 = auto-assign).", arg);
+      safe_snprintf(msg, sizeof(msg),
+                    "Invalid port '%s'. Port must be a number between 0 and "
+                    "65535 (0 = auto-assign).",
+                    arg);
       *error_msg = platform_strdup(msg);
     }
     return false;
@@ -502,8 +519,9 @@ int parse_server_bind_address(const char *arg, void *config, char **remaining, i
     return -1;
   }
 
-  // Assume config struct has address and address6 fields (OPTIONS_BUFF_SIZE each)
-  // This is a simplified version that assumes standard options_state layout
+  // Assume config struct has address and address6 fields (OPTIONS_BUFF_SIZE
+  // each) This is a simplified version that assumes standard options_state
+  // layout
   char *address = (char *)config + offsetof(struct options_state, address);
   char *address6 = (char *)config + offsetof(struct options_state, address6);
 
@@ -627,15 +645,13 @@ int parse_client_address(const char *arg, void *config, char **remaining, int nu
 
   log_debug("Processing argument: '%s'", arg);
 
-#ifndef __EMSCRIPTEN__
-  ((options_t *)config)->address_explicit = true;
-#endif
   // Access address and port fields from options_state struct
   char *address = (char *)config + offsetof(struct options_state, address);
   int *port = (int *)((char *)config + offsetof(struct options_state, port));
 
-  // Check for WebSocket URL (ws:// or wss://) FIRST before session string validation
-  // WebSocket URLs are passed through without validation or port extraction
+  // Check for WebSocket URL (ws:// or wss://) FIRST before session string
+  // validation WebSocket URLs are passed through without validation or port
+  // extraction
   if (strncmp(arg, "ws://", 5) == 0 || strncmp(arg, "wss://", 6) == 0) {
     log_debug("Detected WebSocket URL: %s", arg);
     SAFE_SNPRINTF(address, OPTIONS_BUFF_SIZE, "%s", arg);
@@ -764,13 +780,15 @@ int parse_client_address(const char *arg, void *config, char **remaining, int nu
       return -1;
     }
   } else if (has_dot && starts_with_digit) {
-    // Potential IPv4 address (has dots and starts with digit) - validate strictly
+    // Potential IPv4 address (has dots and starts with digit) - validate
+    // strictly
     if (!is_valid_ipv4(address)) {
       if (error_msg) {
         char msg[OPTIONS_PARSING_PARSERS_MSG_EXTENDED_BUFFER_SIZE];
         safe_snprintf(msg, sizeof(msg),
                       "Invalid IPv4 address '%s'.\n"
-                      "IPv4 addresses must have exactly 4 octets (0-255) separated by dots.\n"
+                      "IPv4 addresses must have exactly 4 octets (0-255) "
+                      "separated by dots.\n"
                       "Examples: 127.0.0.1, 192.168.1.1\n"
                       "For hostnames, use letters: example.com, localhost",
                       address);
@@ -816,7 +834,8 @@ int parse_mirror_media(const char *arg, void *config, char **remaining, int num_
 
   log_debug("Processing argument: '%s'", arg);
 
-  // Access media_file and media_url fields from options_state struct (same as other positional parsers)
+  // Access media_file and media_url fields from options_state struct (same as
+  // other positional parsers)
   char *media_file = (char *)config + offsetof(struct options_state, media_file);
   char *media_url = (char *)config + offsetof(struct options_state, media_url);
 
@@ -888,8 +907,9 @@ bool parse_palette_chars(const char *arg, void *dest, char **error_msg) {
   SAFE_STRNCPY(palette_custom, arg, OPTIONS_PALETTE_CUSTOM_BUFFER_SIZE);
   palette_custom[OPTIONS_PALETTE_CUSTOM_BUFFER_SIZE - 1] = '\0';
 
-  // Also set the palette type to custom by calculating back to options_t pointer
-  // dest points to options_t.palette_custom, so we can get options_t* using offset arithmetic
+  // Also set the palette type to custom by calculating back to options_t
+  // pointer dest points to options_t.palette_custom, so we can get options_t*
+  // using offset arithmetic
   options_t *opts = (options_t *)((char *)dest - offsetof(options_t, palette_custom));
   opts->palette_type = PALETTE_CUSTOM;
   opts->palette_explicit = true;
@@ -1149,7 +1169,8 @@ bool parse_audio_capture_source(const char *arg, void *dest, char **error_msg) {
     *source = AUDIO_CAPTURE_SOURCE_REMOTE;
   else {
     if (error_msg)
-      *error_msg = platform_strdup("Audio capture source must be 'auto', 'mic', 'media', 'both', or 'remote'");
+      *error_msg = platform_strdup("Audio capture source must be 'auto', "
+                                   "'mic', 'media', 'both', or 'remote'");
     return false;
   }
   return true;

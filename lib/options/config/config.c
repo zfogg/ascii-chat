@@ -1,7 +1,8 @@
 /**
  * @file config.c
  * @ingroup config
- * @brief 📋 TOML configuration file parser with schema validation and CLI override support
+ * @brief 📋 TOML configuration file parser with schema validation and CLI
+ * override support
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -15,41 +16,43 @@
 
 #include <ascii-chat/tui/notice.h>
 
-#include <ascii-chat/options/config.h>
-#include <ascii-chat/options/enums.h>
-#include <ascii-chat/common/error_codes.h>
-#include <ascii-chat/options/options.h>
-#include <ascii-chat/options/validation.h>
-#include <ascii-chat/options/schema.h>
-#include <ascii-chat/options/rcu.h>
-#include <ascii-chat/util/path.h>
-#include <util/string.h>
-#include <ascii-chat/util/utf8.h>
 #include <ascii-chat/common.h>
-#include <libplatform/terminal.h>
-#include <libplatform/system.h>
-#include <libplatform/question.h>
-#include <sys/stat.h>
-#include <libplatform/filesystem.h>
+#include <ascii-chat/common/error_codes.h>
 #include <ascii-chat/crypto/crypto.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/options/config.h>
+#include <ascii-chat/options/enums.h>
+#include <ascii-chat/options/options.h>
+#include <ascii-chat/options/rcu.h>
+#include <ascii-chat/options/schema.h>
+#include <ascii-chat/options/validation.h>
+#include <ascii-chat/util/path.h>
+#include <ascii-chat/util/utf8.h>
+#include <ascii-chat/version.h>
 #include <ascii-chat/video/ascii/palette.h>
 #include <ascii-chat/video/rgba/color_filter.h>
-#include <ascii-chat/version.h>
 #include <defer.h>
+#include <libplatform/filesystem.h>
+#include <libplatform/question.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
+#include <sys/stat.h>
+#include <util/string.h>
 
 #include <ascii-chat-deps/tomlc17/src/tomlc17.h>
-#include <string.h>
-#include <stdlib.h>
-#include <stdio.h>
 #include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <sys/stat.h>
 
 /**
- * @brief Incremental writer for generated configuration text. `buffer`, `size`, and `capacity` describe the owned
- * output allocation, while `overflow` records an overrun; callers finish by taking the built buffer through the builder
+ * @brief Incremental writer for generated configuration text. `buffer`, `size`,
+ * and `capacity` describe the owned output allocation, while `overflow` records
+ * an overrun; callers finish by taking the built buffer through the builder
  * API.
- * @brief Function table for extracting, validating, storing, and formatting one TOML option type
+ * @brief Function table for extracting, validating, storing, and formatting one
+ * TOML option type
  * @name Internal Macros
  * @{
  */
@@ -71,11 +74,12 @@
  * Debug messages use the logging system if it's initialized, otherwise
  * they are silently dropped.
  */
-#define CONFIG_DEBUG(fmt, ...)                                                       \
-  do {                                                                               \
-    /* Debug messages are only shown in debug builds after logging is initialized */ \
-    /* Use log_dev which safely checks initialization itself */                      \
-    log_dev(fmt, ##__VA_ARGS__);                                                     \
+#define CONFIG_DEBUG(fmt, ...)                                        \
+  do {                                                                \
+    /* Debug messages are only shown in debug builds after logging is \
+     * initialized */                                                 \
+    /* Use log_dev which safely checks initialization itself */       \
+    log_dev(fmt, ##__VA_ARGS__);                                      \
   } while (0)
 
 /** @} */
@@ -133,7 +137,8 @@ static const char *get_toml_string_validated(toml_datum_t datum) {
 // type-specific logic and special case handling.
 
 /**
- * @brief Scratch storage for the scalar value produced while parsing one option.
+ * @brief Scratch storage for the scalar value produced while parsing one
+ * option.
  *
  * The active member is selected by the option type: strings use the bounded
  * `str_value` array, numeric options use an integer or floating-point member,
@@ -149,7 +154,8 @@ typedef union {
 } option_parsed_value_t;
 
 /**
- * @brief Function table for extracting, validating, storing, and formatting one TOML option type.
+ * @brief Function table for extracting, validating, storing, and formatting one
+ * TOML option type.
  *
  * Each operation is a stage in the config parsing pipeline:
  * 1. Extract: TOML datum → intermediate (value_str, int_val, etc)
@@ -374,7 +380,8 @@ static asciichat_error_t parse_validate_int(const char *value_str, const config_
     int int_val = (int)parsed_val;
 
     // Check numeric range constraints if defined
-    // Constraints are present if max != 0 (max will always be non-zero for bounded integer ranges)
+    // Constraints are present if max != 0 (max will always be non-zero for
+    // bounded integer ranges)
     if (meta && meta->constraints.int_range.max != 0) {
       // Allow 0 as special "use default" value for certain fields
       bool is_auto_detect_field = (meta->field_offset == offsetof(options_t, width) || meta->field_offset == offsetof(options_t, height) || meta->field_offset == offsetof(options_t, fps) ||
@@ -401,7 +408,8 @@ static asciichat_error_t parse_validate_bool(const char *value_str, const config
   (void)error_msg;
   (void)error_size;
 
-  // Parse boolean from string representation (OPT_VALUE_TRUE or OPT_VALUE_FALSE)
+  // Parse boolean from string representation (OPT_VALUE_TRUE or
+  // OPT_VALUE_FALSE)
   parsed->bool_value = value_str && (strcmp(value_str, OPT_VALUE_TRUE) == 0 || strcmp(value_str, "1") == 0 || strcmp(value_str, "yes") == 0);
   return ASCIICHAT_OK;
 }
@@ -419,7 +427,8 @@ static asciichat_error_t parse_validate_double(const char *value_str, const conf
 
   // Check numeric range constraints if defined (for double types)
   if (meta && meta->constraints.int_range.max != 0) {
-    // Use int_range for doubles too (the values are stored as doubles in the constraint)
+    // Use int_range for doubles too (the values are stored as doubles in the
+    // constraint)
     double min = (double)meta->constraints.int_range.min;
     double max = (double)meta->constraints.int_range.max;
     if (parsed_val < min || parsed_val > max) {
@@ -761,7 +770,8 @@ static asciichat_error_t config_apply_schema(toml_datum_t toptab, asciichat_mode
   const config_option_metadata_t *metadata = config_schema_get_all(&metadata_count);
   asciichat_error_t first_error = ASCIICHAT_OK;
 
-  // Track which options were set to avoid duplicates (e.g., log_file vs logging.log_file)
+  // Track which options were set to avoid duplicates (e.g., log_file vs
+  // logging.log_file)
   size_t flags_count = metadata_count > 0 ? metadata_count : 1;
   bool *option_set_flags = SAFE_CALLOC(flags_count, sizeof(bool), bool *);
   if (!option_set_flags) {
@@ -794,7 +804,8 @@ static asciichat_error_t config_apply_schema(toml_datum_t toptab, asciichat_mode
       }
     }
 
-    // Skip if already set (avoid processing duplicates like log_file vs logging.log_file)
+    // Skip if already set (avoid processing duplicates like log_file vs
+    // logging.log_file)
     if (option_set_flags[i]) {
       continue;
     }
@@ -807,7 +818,8 @@ static asciichat_error_t config_apply_schema(toml_datum_t toptab, asciichat_mode
     double double_val = 0.0;
 
     // Use type handler for extraction (consolidated from 5 switch cases)
-    // For CALLBACK types, extract manually since they don't have extract handlers
+    // For CALLBACK types, extract manually since they don't have extract
+    // handlers
     if (meta->type == OPTION_TYPE_CALLBACK) {
       if (datum.type == TOML_STRING) {
         const char *str = get_toml_string_validated(datum);
@@ -832,7 +844,8 @@ static asciichat_error_t config_apply_schema(toml_datum_t toptab, asciichat_mode
     }
 
     // Special handling for palette-chars (auto-sets palette_type to CUSTOM)
-    // The TOML key is "display.palette_chars" (from DISPLAY group, palette-chars option)
+    // The TOML key is "display.palette_chars" (from DISPLAY group,
+    // palette-chars option)
     if (strcmp(meta->toml_key, "display.palette_chars") == 0) {
       const char *chars_str = get_toml_string_validated(datum);
       if (chars_str && strlen(chars_str) > 0) {
@@ -855,7 +868,8 @@ static asciichat_error_t config_apply_schema(toml_datum_t toptab, asciichat_mode
     }
 
     // Special handling for no-encrypt (auto-disables encrypt_enabled)
-    // The TOML key is "security.no_encrypt" (from SECURITY group, no-encrypt option)
+    // The TOML key is "security.no_encrypt" (from SECURITY group, no-encrypt
+    // option)
     if (strcmp(meta->toml_key, "security.no_encrypt") == 0) {
       bool no_encrypt_val = false;
       if (strcmp(value_str, OPT_VALUE_TRUE) == 0 || strcmp(value_str, "1") == 0) {
@@ -967,7 +981,8 @@ static asciichat_error_t config_apply_schema(toml_datum_t toptab, asciichat_mode
       continue;
     }
 
-    // Call builder's validate function if it exists (for cross-field validation)
+    // Call builder's validate function if it exists (for cross-field
+    // validation)
     if (meta->validate_fn) {
       asciichat_errno_scope_t validation_scope = errno_checkpoint();
       if (!meta->validate_fn(opts)) {
@@ -1003,7 +1018,8 @@ static asciichat_error_t config_apply_schema(toml_datum_t toptab, asciichat_mode
   if (password.type == TOML_STRING) {
     const char *password_str = get_toml_string_validated(password);
     if (password_str && strlen(password_str) > 0) {
-      CONFIG_WARN("Password stored in config file is insecure! Use CLI --password instead.");
+      CONFIG_WARN("Password stored in config file is insecure! Use CLI "
+                  "--password instead.");
     }
   }
 
@@ -1014,17 +1030,22 @@ static asciichat_error_t config_apply_schema(toml_datum_t toptab, asciichat_mode
 /** @} */
 
 /**
- * @brief Main function to load configuration from file and apply to global options
- * @param is_client `true` if loading client configuration, `false` for server configuration
+ * @brief Main function to load configuration from file and apply to global
+ * options
+ * @param is_client `true` if loading client configuration, `false` for server
+ * configuration
  * @param config_path Optional path to config file (NULL uses default location)
- * @param strict If true, errors are fatal; if false, errors are non-fatal warnings
- * @return ASCIICHAT_OK on success, error code on failure (if strict) or non-fatal (if !strict)
+ * @param strict If true, errors are fatal; if false, errors are non-fatal
+ * warnings
+ * @return ASCIICHAT_OK on success, error code on failure (if strict) or
+ * non-fatal (if !strict)
  *
  * This is the main entry point for configuration loading. It:
  * 1. Expands the config file path (default location or custom path)
  * 2. Checks if the file exists and is a regular file
  * 3. Parses the TOML file using tomlc17
- * 4. Applies configuration from each section (network, client, palette, crypto, logging)
+ * 4. Applies configuration from each section (network, client, palette, crypto,
+ * logging)
  * 5. Frees resources and returns
  *
  * Configuration file errors are non-fatal if strict is false:
@@ -1035,8 +1056,9 @@ static asciichat_error_t config_apply_schema(toml_datum_t toptab, asciichat_mode
  *
  * If strict is true, any error causes immediate return with error code.
  *
- * @note This function should be called before `options_init()` parses command-line
- *       arguments to ensure CLI arguments can override config file values.
+ * @note This function should be called before `options_init()` parses
+ * command-line arguments to ensure CLI arguments can override config file
+ * values.
  *
  * @note Configuration warnings are printed to stderr because logging may not be
  *       initialized yet when this function is called.
@@ -1116,8 +1138,9 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode, const ch
   // Determine display path for error messages (before any early returns)
   const char *display_path = config_path ? config_path : config_path_expanded;
 
-  // Log that we're attempting to load config (before logging is initialized, use stderr)
-  // Only print if terminal output is enabled (suppress with --quiet)
+  // Log that we're attempting to load config (before logging is initialized,
+  // use stderr) Only print if terminal output is enabled (suppress with
+  // --quiet)
   if (config_path && log_get_terminal_output()) {
     log_dev("Loading configuration from: %s", display_path);
   }
@@ -1143,7 +1166,8 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode, const ch
 
   // Parse TOML file
   toml_result_t result = toml_parse_file_ex(config_path_expanded);
-  // Ensure TOML resources are freed at ALL function exit points (defer handles cleanup)
+  // Ensure TOML resources are freed at ALL function exit points (defer handles
+  // cleanup)
   defer(toml_free(result));
 
   if (!result.ok) {
@@ -1152,8 +1176,9 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode, const ch
 
     if (strict) {
       // For strict mode, return detailed error message directly
-      // Note: SET_ERRNO stores the message in context, but asciichat_error_string() only returns generic codes
-      // So we need to format the error message ourselves here
+      // Note: SET_ERRNO stores the message in context, but
+      // asciichat_error_string() only returns generic codes So we need to
+      // format the error message ourselves here
       char error_buffer[BUFFER_SIZE_MEDIUM];
       safe_snprintf(error_buffer, sizeof(error_buffer), "Failed to parse config file '%s': %s", display_path, errmsg);
       return SET_ERRNO(ERROR_CONFIG, "%s", error_buffer);
@@ -1176,8 +1201,8 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode, const ch
 
   log_dev("Loaded configuration from %s", display_path);
 
-  // Log successful config load (use stderr since logging may not be initialized yet)
-  // Only print if terminal output is enabled (suppress with --quiet)
+  // Log successful config load (use stderr since logging may not be initialized
+  // yet) Only print if terminal output is enabled (suppress with --quiet)
   if (log_get_terminal_output()) {
     log_dev("Loaded configuration from: %s", display_path);
   }
@@ -1249,7 +1274,8 @@ static bool config_key_should_be_commented(const char *toml_key) {
 }
 
 /**
- * @brief Extract a single mode from a bitmask (for mode-specific config entries)
+ * @brief Extract a single mode from a bitmask (for mode-specific config
+ * entries)
  * @param mode_bitmask Bitmask with exactly one mode bit set
  * @return The mode, or MODE_INVALID if bitmask has zero or multiple bits
  */
@@ -1301,22 +1327,27 @@ asciichat_error_t config_create_default(const char *config_path) {
   if (!config_builder_append(&builder, "#\n")) {
     return SET_ERRNO(ERROR_CONFIG, "Config too large to fit in buffer");
   }
-  if (!config_builder_append(&builder, "# All options below are commented out because some configuration options\n")) {
+  if (!config_builder_append(&builder, "# All options below are commented out because "
+                                       "some configuration options\n")) {
     return SET_ERRNO(ERROR_CONFIG, "Config too large to fit in buffer");
   }
-  if (!config_builder_append(&builder, "# conflict with each other (e.g., --file vs --url, --loop vs --url).\n")) {
+  if (!config_builder_append(&builder, "# conflict with each other (e.g., --file vs "
+                                       "--url, --loop vs --url).\n")) {
     return SET_ERRNO(ERROR_CONFIG, "Config too large to fit in buffer");
   }
-  if (!config_builder_append(&builder, "# Uncomment only the options you need and avoid conflicting combinations.\n")) {
+  if (!config_builder_append(&builder, "# Uncomment only the options you need and avoid "
+                                       "conflicting combinations.\n")) {
     return SET_ERRNO(ERROR_CONFIG, "Config too large to fit in buffer");
   }
   if (!config_builder_append(&builder, "#\n")) {
     return SET_ERRNO(ERROR_CONFIG, "Config too large to fit in buffer");
   }
-  if (!config_builder_append(&builder, "# If you upgrade ascii-chat and this version comment changes, you may need to\n")) {
+  if (!config_builder_append(&builder, "# If you upgrade ascii-chat and this version "
+                                       "comment changes, you may need to\n")) {
     return SET_ERRNO(ERROR_CONFIG, "Config too large to fit in buffer");
   }
-  if (!config_builder_append(&builder, "# delete and regenerate this file with: ascii-chat --config-create\n")) {
+  if (!config_builder_append(&builder, "# delete and regenerate this file "
+                                       "with: ascii-chat --config-create\n")) {
     return SET_ERRNO(ERROR_CONFIG, "Config too large to fit in buffer");
   }
   if (!config_builder_append(&builder, "#\n\n")) {
@@ -1395,8 +1426,9 @@ asciichat_error_t config_create_default(const char *config_path) {
         continue;
       }
 
-      // Skip if this is a duplicate of another option (check by TOML key, not field_offset)
-      // Note: Multiple options can map to the same field (e.g., server_log_file, client_log_file)
+      // Skip if this is a duplicate of another option (check by TOML key, not
+      // field_offset) Note: Multiple options can map to the same field (e.g.,
+      // server_log_file, client_log_file)
       bool is_duplicate = false;
       for (size_t j = 0; j < opt_idx; j++) {
         if (cat_options[j] && cat_options[j]->toml_key && meta->toml_key && strcmp(cat_options[j]->toml_key, meta->toml_key) == 0) {
@@ -1408,14 +1440,16 @@ asciichat_error_t config_create_default(const char *config_path) {
         continue;
       }
 
-      // Get field pointer from default options (or mode-specific default if available)
+      // Get field pointer from default options (or mode-specific default if
+      // available)
       const char *field_ptr = ((const char *)&defaults) + meta->field_offset;
 
       // Buffer to hold mode-specific default value if needed
       char mode_default_buffer[OPTIONS_BUFF_SIZE] = {0};
       int mode_default_int = 0;
 
-      // If this option has a mode_default_getter, use it to get the correct default
+      // If this option has a mode_default_getter, use it to get the correct
+      // default
       if (meta->mode_default_getter) {
         asciichat_mode_t mode = extract_mode_from_bitmask(meta->mode_bitmask);
         if (mode != MODE_INVALID) {
@@ -1441,7 +1475,8 @@ asciichat_error_t config_create_default(const char *config_path) {
         }
       }
 
-      // Format and add the option value using handler (commented out to avoid conflicts)
+      // Format and add the option value using handler (commented out to avoid
+      // conflicts)
       if (g_type_handlers[meta->type].format_output) {
         char formatted_value[BUFFER_SIZE_MEDIUM] = {0};
         g_type_handlers[meta->type].format_output(field_ptr, meta->field_size, meta, formatted_value, sizeof(formatted_value));
@@ -1555,16 +1590,19 @@ asciichat_error_t config_create_default(const char *config_path) {
       SAFE_FCLOSE(output_file);
       return error;
     }
-    // Publish buffered bytes before returning, including builds without defer instrumentation.
+    // Publish buffered bytes before returning, including builds without defer
+    // instrumentation.
     int close_result = fclose(output_file);
     output_file = NULL;
     if (close_result != 0) {
       return SET_ERRNO_SYS(ERROR_CONFIG, "Failed to close config file: %s", config_path_expanded);
     }
   } else {
-    // No filepath provided - write buffer to stdout with automatic retry on transient errors
+    // No filepath provided - write buffer to stdout with automatic retry on
+    // transient errors
     (void)platform_write_all(STDOUT_FILENO, builder.buffer, builder.size);
-    // Flush C stdio buffer and terminal to ensure piped output is written immediately
+    // Flush C stdio buffer and terminal to ensure piped output is written
+    // immediately
     (void)fflush(stdout);
     (void)terminal_flush(STDOUT_FILENO);
   }
@@ -1573,7 +1611,8 @@ asciichat_error_t config_create_default(const char *config_path) {
 }
 
 asciichat_error_t config_load_system_and_user(asciichat_mode_t detected_mode, bool strict, options_t *opts) {
-  // Use platform abstraction to find all config.toml files across standard locations
+  // Use platform abstraction to find all config.toml files across standard
+  // locations
   config_file_list_t config_files = {0};
   asciichat_error_t search_result = platform_find_config_file("config.toml", &config_files);
   defer(config_file_list_destroy(&config_files));
@@ -1610,17 +1649,18 @@ asciichat_error_t config_load_system_and_user(asciichat_mode_t detected_mode, bo
     return search_result;
   }
 
-  // Cascade load: Load all found configs in reverse order (lowest priority first)
-  // This allows higher-priority configs to override lower-priority values.
-  // Example: System configs load first, then user configs override them.
+  // Cascade load: Load all found configs in reverse order (lowest priority
+  // first) This allows higher-priority configs to override lower-priority
+  // values. Example: System configs load first, then user configs override
+  // them.
 
   asciichat_error_t result = ASCIICHAT_OK;
   for (size_t i = config_files.count; i > 0; i--) {
     const config_file_result_t *file = &config_files.files[i - 1];
 
     // Determine strictness based on whether this is a system or user config
-    // System configs are non-strict (values can be missing, errors are non-fatal)
-    // User config is strict or non-strict based on parameter
+    // System configs are non-strict (values can be missing, errors are
+    // non-fatal) User config is strict or non-strict based on parameter
     bool is_user_config = !file->is_system_config;
     bool file_strict = is_user_config ? strict : false;
 

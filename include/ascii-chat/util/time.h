@@ -43,10 +43,10 @@
 #define UTIL_TIME_TIMER_NAME_BUFFER_SIZE 256
 #define UTIL_TIME_TIMER_NAME_WITH_TID_BUFFER_SIZE 280
 
-#include <stdint.h>
-#include <stdbool.h>
-#include <time.h>
 #include <libplatform/time.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <time.h>
 // C11 stdatomic.h conflicts with MSVC's C++ <atomic> header on Windows.
 // Include the appropriate header based on the compilation mode.
 #if defined(__cplusplus) && defined(_WIN32)
@@ -199,9 +199,7 @@ uint64_t time_elapsed_ns(uint64_t start_ns, uint64_t end_ns);
  * @return Time in microseconds
  * @ingroup module_utilities
  */
-static inline uint64_t time_ns_to_us(uint64_t ns) {
-  return ns / NS_PER_US_INT;
-}
+static inline uint64_t time_ns_to_us(uint64_t ns) { return ns / NS_PER_US_INT; }
 
 /**
  * @brief Convert nanoseconds to milliseconds (inline)
@@ -209,9 +207,7 @@ static inline uint64_t time_ns_to_us(uint64_t ns) {
  * @return Time in milliseconds
  * @ingroup module_utilities
  */
-static inline uint64_t time_ns_to_ms(uint64_t ns) {
-  return ns / NS_PER_MS_INT;
-}
+static inline uint64_t time_ns_to_ms(uint64_t ns) { return ns / NS_PER_MS_INT; }
 
 /**
  * @brief Convert nanoseconds to seconds (inline, returns double)
@@ -219,9 +215,7 @@ static inline uint64_t time_ns_to_ms(uint64_t ns) {
  * @return Time in seconds
  * @ingroup module_utilities
  */
-static inline double time_ns_to_s(uint64_t ns) {
-  return (double)ns / 1e9;
-}
+static inline double time_ns_to_s(uint64_t ns) { return (double)ns / 1e9; }
 
 /**
  * @brief Convert microseconds to nanoseconds (inline)
@@ -229,9 +223,7 @@ static inline double time_ns_to_s(uint64_t ns) {
  * @return Time in nanoseconds
  * @ingroup module_utilities
  */
-static inline uint64_t time_us_to_ns(uint64_t us) {
-  return us * NS_PER_US_INT;
-}
+static inline uint64_t time_us_to_ns(uint64_t us) { return us * NS_PER_US_INT; }
 
 /**
  * @brief Convert milliseconds to nanoseconds (inline)
@@ -239,9 +231,7 @@ static inline uint64_t time_us_to_ns(uint64_t us) {
  * @return Time in nanoseconds
  * @ingroup module_utilities
  */
-static inline uint64_t time_ms_to_ns(uint64_t ms) {
-  return ms * NS_PER_MS_INT;
-}
+static inline uint64_t time_ms_to_ns(uint64_t ms) { return ms * NS_PER_MS_INT; }
 
 /**
  * @brief Convert seconds to nanoseconds (inline)
@@ -249,9 +239,7 @@ static inline uint64_t time_ms_to_ns(uint64_t ms) {
  * @return Time in nanoseconds
  * @ingroup module_utilities
  */
-static inline uint64_t time_s_to_ns(double s) {
-  return (uint64_t)(s * 1e9);
-}
+static inline uint64_t time_s_to_ns(double s) { return (uint64_t)(s * 1e9); }
 
 // ============================================================================
 // Timer Record Structure
@@ -332,11 +320,12 @@ bool timer_is_initialized(void);
 /**
  * @brief Start a timer with formatted name
  *
- * The timer name is created by formatting the name_fmt string with the provided arguments.
- * This complete formatted string becomes the unique key in the hashtable.
+ * The timer name is created by formatting the name_fmt string with the provided
+ * arguments. This complete formatted string becomes the unique key in the
+ * hashtable.
  *
- * IMPORTANT: Timer names must be unique. If a timer with the same formatted name already
- * exists, timer_start() will return false and log an error.
+ * IMPORTANT: Timer names must be unique. If a timer with the same formatted
+ * name already exists, timer_start() will return false and log an error.
  *
  * Usage:
  *   START_TIMER("lock_%p", lock_ptr);           // Unique per lock address
@@ -347,15 +336,18 @@ bool timer_is_initialized(void);
  * @param ... Format arguments to create unique key
  * @ingroup module_utilities
  */
-#define START_TIMER(name_fmt, ...)                                                                                                          \
-  do {                                                                                                                                      \
-    if (timer_is_initialized()) {                                                                                                           \
-      char _timer_name_buf[UTIL_TIME_TIMER_NAME_BUFFER_SIZE];                                                                               \
-      char _timer_name_with_tid[UTIL_TIME_TIMER_NAME_WITH_TID_BUFFER_SIZE];                                                                 \
-      snprintf(_timer_name_buf, sizeof(_timer_name_buf), name_fmt, ##__VA_ARGS__);                                                          \
-      snprintf(_timer_name_with_tid, sizeof(_timer_name_with_tid), "%s_tid%llu", _timer_name_buf, (unsigned long long)thread_current_id()); \
-      (void)timer_start(_timer_name_with_tid);                                                                                              \
-    }                                                                                                                                       \
+#define START_TIMER(name_fmt, ...)                                             \
+  do {                                                                         \
+    if (timer_is_initialized()) {                                              \
+      char _timer_name_buf[UTIL_TIME_TIMER_NAME_BUFFER_SIZE];                  \
+      char _timer_name_with_tid[UTIL_TIME_TIMER_NAME_WITH_TID_BUFFER_SIZE];    \
+      snprintf(_timer_name_buf, sizeof(_timer_name_buf),                       \
+               name_fmt, ##__VA_ARGS__);                                       \
+      snprintf(_timer_name_with_tid, sizeof(_timer_name_with_tid),             \
+               "%s_tid%llu", _timer_name_buf,                                  \
+               (unsigned long long)thread_current_id());                       \
+      (void)timer_start(_timer_name_with_tid);                                 \
+    }                                                                          \
   } while (asciichat_macro_block_continue())
 
 /**
@@ -370,13 +362,14 @@ bool timer_is_initialized(void);
  * @param ... Format arguments to create unique key
  * @ingroup module_utilities
  */
-#define START_TIMER_GLOBAL(name_fmt, ...)                                          \
-  do {                                                                             \
-    if (timer_is_initialized()) {                                                  \
-      char _timer_name_buf[UTIL_TIME_TIMER_NAME_BUFFER_SIZE];                      \
-      snprintf(_timer_name_buf, sizeof(_timer_name_buf), name_fmt, ##__VA_ARGS__); \
-      (void)timer_start(_timer_name_buf);                                          \
-    }                                                                              \
+#define START_TIMER_GLOBAL(name_fmt, ...)                                      \
+  do {                                                                         \
+    if (timer_is_initialized()) {                                              \
+      char _timer_name_buf[UTIL_TIME_TIMER_NAME_BUFFER_SIZE];                  \
+      snprintf(_timer_name_buf, sizeof(_timer_name_buf),                       \
+               name_fmt, ##__VA_ARGS__);                                       \
+      (void)timer_start(_timer_name_buf);                                      \
+    }                                                                          \
   } while (asciichat_macro_block_continue())
 
 /**
@@ -385,33 +378,38 @@ bool timer_is_initialized(void);
  * Use this variant when stopping a timer started with START_TIMER_GLOBAL.
  * The timer name must match exactly (without thread ID appended).
  *
- * @param name_fmt Printf-style format string for timer name (must match START_TIMER_GLOBAL)
- * @param ... Format arguments (must match START_TIMER_GLOBAL to create same key)
+ * @param name_fmt Printf-style format string for timer name (must match
+ * START_TIMER_GLOBAL)
+ * @param ... Format arguments (must match START_TIMER_GLOBAL to create same
+ * key)
  * @return Elapsed time in nanoseconds, or -1.0 if timer not found
  * @ingroup module_utilities
  */
-#define STOP_TIMER_GLOBAL(name_fmt, ...)                                           \
-  ({                                                                               \
-    double _elapsed = -1.0;                                                        \
-    if (timer_is_initialized()) {                                                  \
-      char _timer_name_buf[UTIL_TIME_TIMER_NAME_BUFFER_SIZE];                      \
-      snprintf(_timer_name_buf, sizeof(_timer_name_buf), name_fmt, ##__VA_ARGS__); \
-      _elapsed = timer_stop(_timer_name_buf);                                      \
-    }                                                                              \
-    _elapsed;                                                                      \
+#define STOP_TIMER_GLOBAL(name_fmt, ...)                                       \
+  ({                                                                           \
+    double _elapsed = -1.0;                                                    \
+    if (timer_is_initialized()) {                                              \
+      char _timer_name_buf[UTIL_TIME_TIMER_NAME_BUFFER_SIZE];                  \
+      snprintf(_timer_name_buf, sizeof(_timer_name_buf),                       \
+               name_fmt, ##__VA_ARGS__);                                       \
+      _elapsed = timer_stop(_timer_name_buf);                                  \
+    }                                                                          \
+    _elapsed;                                                                  \
   })
 
 /**
  * @brief Stop a timer with formatted name and return elapsed time
  *
- * The timer name must match exactly (including all format arguments) with the name
- * used in START_TIMER(). The formatted string is used as the hashtable key lookup.
+ * The timer name must match exactly (including all format arguments) with the
+ * name used in START_TIMER(). The formatted string is used as the hashtable key
+ * lookup.
  *
  * Usage:
  *   double ns = STOP_TIMER("lock_%p", lock_ptr);
  *   double ns = STOP_TIMER("process_frame_%d", frame_id);
  *
- * @param name_fmt Printf-style format string for timer name (must match START_TIMER)
+ * @param name_fmt Printf-style format string for timer name (must match
+ * START_TIMER)
  * @param ... Format arguments (must match START_TIMER to create same key)
  * @return Elapsed time in nanoseconds, or -1.0 if timer not found
  * @ingroup module_utilities
@@ -423,15 +421,19 @@ bool timer_is_initialized(void);
 // ============================================================================
 
 /**
- * @brief Format nanoseconds as a compact duration with configurable sub-minute precision
+ * @brief Format nanoseconds as a compact duration with configurable sub-minute
+ * precision
  * @param nanoseconds Duration in nanoseconds
- * @param decimals Number of decimal places (0-9), or -1 for sensible defaults per range
+ * @param decimals Number of decimal places (0-9), or -1 for sensible defaults
+ * per range
  * @param buffer Output buffer for formatted string
  * @param buffer_size Size of output buffer
- * @return Number of characters written (excluding null terminator), or -1 on error
+ * @return Number of characters written (excluding null terminator), or -1 on
+ * error
  *
  * Formats sub-minute durations without spaces between the number and unit.
- * Strips trailing fractional zeros. Minutes and hours omit fractions; days omit seconds.
+ * Strips trailing fractional zeros. Minutes and hours omit fractions; days omit
+ * seconds.
  *
  * Examples (with decimals=-1):
  * - 100 ns     → "100ns"
@@ -454,19 +456,23 @@ bool timer_is_initialized(void);
  * @note Buffer should be at least 32 bytes for all possible outputs
  * @note Thread-safe (no global state)
  * @note decimals=-1 uses appropriate defaults (3 for µs/ms, 2 for s)
- * @note decimals applies only below one minute; larger durations truncate omitted fields
+ * @note decimals applies only below one minute; larger durations truncate
+ * omitted fields
  * @note decimals=0 produces no decimal point
  *
  * @ingroup module_utilities
  */
-int time_pretty(uint64_t nanoseconds, int decimals, char *buffer, size_t buffer_size);
+int time_pretty(uint64_t nanoseconds, int decimals, char *buffer,
+                size_t buffer_size);
 
 /**
  * @brief Format current monotonic time as pretty duration
- * @param decimals Number of decimal places (0-9), or -1 for sensible defaults per range
+ * @param decimals Number of decimal places (0-9), or -1 for sensible defaults
+ * per range
  * @param buffer Output buffer for formatted string
  * @param buffer_size Size of output buffer
- * @return Number of characters written (excluding null terminator), or -1 on error
+ * @return Number of characters written (excluding null terminator), or -1 on
+ * error
  *
  * Convenience wrapper that calls time_get_ns() and delegates to time_pretty().
  * Useful for measuring elapsed time since program start in a single call.
@@ -479,14 +485,17 @@ int time_pretty(uint64_t nanoseconds, int decimals, char *buffer, size_t buffer_
 int time_pretty_now(int decimals, char *buffer, size_t buffer_size);
 
 /**
- * @brief Format nanoseconds as human-readable relative duration (moment.js style)
+ * @brief Format nanoseconds as human-readable relative duration (moment.js
+ * style)
  * @param nanoseconds Duration in nanoseconds
  * @param buffer Output buffer for formatted string
  * @param buffer_size Size of output buffer
- * @return Number of characters written (excluding null terminator), or -1 on error
+ * @return Number of characters written (excluding null terminator), or -1 on
+ * error
  *
- * Formats a duration using moment.js-compatible thresholds to produce natural language
- * relative time strings like "a few seconds ago", "3 minutes ago", "2 hours ago", etc.
+ * Formats a duration using moment.js-compatible thresholds to produce natural
+ * language relative time strings like "a few seconds ago", "3 minutes ago", "2
+ * hours ago", etc.
  *
  * Threshold table (moment.js compatible):
  * - < 45 s        → "a few seconds ago"
@@ -507,20 +516,24 @@ int time_pretty_now(int decimals, char *buffer, size_t buffer_size);
  * @ingroup module_utilities
  */
 /**
- * @brief Format elapsed time as human-readable relative duration with past/future support
+ * @brief Format elapsed time as human-readable relative duration with
+ * past/future support
  * @param nanoseconds Signed elapsed nanoseconds (negative for future times)
  * @param buffer Output buffer for formatted string
  * @param buffer_size Size of output buffer
- * @return Number of characters written (excluding null terminator), or -1 on error
+ * @return Number of characters written (excluding null terminator), or -1 on
+ * error
  *
- * Formats a duration as a human-readable string with moment.js-compatible thresholds.
- * Supports both past times ("3 hours ago") and future times ("in 5 minutes").
+ * Formats a duration as a human-readable string with moment.js-compatible
+ * thresholds. Supports both past times ("3 hours ago") and future times ("in 5
+ * minutes").
  *
  * Examples:
  * - Positive: 3600000000000 ns → "an hour ago"
  * - Negative: -300000000000 ns → "in 5 minutes"
  *
- * @note Use positive values for elapsed time (past), negative for countdown (future)
+ * @note Use positive values for elapsed time (past), negative for countdown
+ * (future)
  * @note Buffer should be at least 32 bytes for all possible outputs
  * @note Thread-safe (no global state)
  *
@@ -529,15 +542,17 @@ int time_pretty_now(int decimals, char *buffer, size_t buffer_size);
 int time_human_readable(int64_t nanoseconds, char *buffer, size_t buffer_size);
 
 /**
- * @brief Format elapsed time as human-readable relative duration (unsigned version)
+ * @brief Format elapsed time as human-readable relative duration (unsigned
+ * version)
  * @param nanoseconds Unsigned elapsed nanoseconds (always past times)
  * @param buffer Output buffer for formatted string
  * @param buffer_size Size of output buffer
- * @return Number of characters written (excluding null terminator), or -1 on error
+ * @return Number of characters written (excluding null terminator), or -1 on
+ * error
  *
  * Formats unsigned nanosecond durations as human-readable past-time strings.
- * Uses moment.js-compatible thresholds. All values are interpreted as elapsed time
- * and formatted with "ago" suffix.
+ * Uses moment.js-compatible thresholds. All values are interpreted as elapsed
+ * time and formatted with "ago" suffix.
  *
  * Examples:
  * - 3600000000000 ns → "an hour ago"
@@ -549,16 +564,19 @@ int time_human_readable(int64_t nanoseconds, char *buffer, size_t buffer_size);
  *
  * @ingroup module_utilities
  */
-int time_human_readable_unsigned(uint64_t nanoseconds, char *buffer, size_t buffer_size);
+int time_human_readable_unsigned(uint64_t nanoseconds, char *buffer,
+                                 size_t buffer_size);
 
 /**
  * @brief Format current monotonic time as human-readable relative duration
  * @param buffer Output buffer for formatted string
  * @param buffer_size Size of output buffer
- * @return Number of characters written (excluding null terminator), or -1 on error
+ * @return Number of characters written (excluding null terminator), or -1 on
+ * error
  *
- * Convenience wrapper that calls time_get_ns() and delegates to time_human_readable().
- * Useful for measuring time since program start in a single call.
+ * Convenience wrapper that calls time_get_ns() and delegates to
+ * time_human_readable(). Useful for measuring time since program start in a
+ * single call.
  *
  * @note Buffer should be at least 32 bytes for all possible outputs
  * @note Thread-safe (no global state)
@@ -574,7 +592,8 @@ int time_human_readable_now(char *buffer, size_t buffer_size);
  * @param seconds Seconds component (0-59)
  * @param buffer Output buffer for formatted string
  * @param buffer_size Size of output buffer
- * @return Number of characters written (excluding null terminator), or -1 on error
+ * @return Number of characters written (excluding null terminator), or -1 on
+ * error
  *
  * Formats an uptime duration as a fixed "HH:MM:SS" string with zero-padding.
  * Useful for status displays where consistent formatting is preferred over
@@ -591,80 +610,96 @@ int time_human_readable_now(char *buffer, size_t buffer_size);
  *
  * @ingroup module_utilities
  */
-int format_uptime_hms(int hours, int minutes, int seconds, char *buffer, size_t buffer_size);
+int format_uptime_hms(int hours, int minutes, int seconds, char *buffer,
+                      size_t buffer_size);
 
 /**
  * @brief Stop a timer and log the result with a custom message
  *
- * Combines STOP_TIMER() with logging. The timer is stopped, elapsed time is retrieved,
- * and a log message is generated with the elapsed time appended in human-readable format.
- * Optionally filters based on a minimum elapsed time threshold.
+ * Combines STOP_TIMER() with logging. The timer is stopped, elapsed time is
+ * retrieved, and a log message is generated with the elapsed time appended in
+ * human-readable format. Optionally filters based on a minimum elapsed time
+ * threshold.
  *
  * Usage:
- *   STOP_TIMER_AND_LOG(info, 0, "client_handshake", "Crypto handshake completed successfully");
- *   STOP_TIMER_AND_LOG(debug, 5000000, "process_frame_%d", "Frame %d processed", frame_id, frame_id);
- *   STOP_TIMER_AND_LOG(dev, NS_PER_MS_INT, "render", "Rendering complete");
+ *   STOP_TIMER_AND_LOG(info, 0, "client_handshake", "Crypto handshake completed
+ * successfully"); STOP_TIMER_AND_LOG(debug, 5000000, "process_frame_%d", "Frame
+ * %d processed", frame_id, frame_id); STOP_TIMER_AND_LOG(dev, NS_PER_MS_INT,
+ * "render", "Rendering complete");
  *
- * The macro will append " in X.XXms" (or appropriate unit) to your message automatically.
- * Supported log levels: dev, debug, info, warn, error, fatal
+ * The macro will append " in X.XXms" (or appropriate unit) to your message
+ * automatically. Supported log levels: dev, debug, info, warn, error, fatal
  *
- * @param log_level Log level name (dev, debug, info, warn, error, fatal - without log_ prefix)
- * @param threshold_ns Minimum elapsed time in nanoseconds to trigger log (0 = always log)
+ * @param log_level Log level name (dev, debug, info, warn, error, fatal -
+ * without log_ prefix)
+ * @param threshold_ns Minimum elapsed time in nanoseconds to trigger log (0 =
+ * always log)
  * @param timer_name Timer name (must match START_TIMER call)
  * @param msg_fmt Printf-style format string for the message
  * @param ... Format arguments for both timer name and message
  * @ingroup module_utilities
  */
-#define STOP_TIMER_AND_LOG(log_level, threshold_ns, timer_name, msg_fmt, ...)                 \
-  do {                                                                                        \
-    double _elapsed_ns = STOP_TIMER(timer_name, ##__VA_ARGS__);                               \
-    if (_elapsed_ns >= 0.0 && (threshold_ns == 0 || _elapsed_ns >= (double)(threshold_ns))) { \
-      char _duration_str[TIME_DURATION_BUFFER_SIZE];                                          \
-      time_pretty((uint64_t)_elapsed_ns, -1, _duration_str, sizeof(_duration_str));           \
-      log_##log_level(msg_fmt " in %s", ##__VA_ARGS__, _duration_str);                        \
-    }                                                                                         \
+#define STOP_TIMER_AND_LOG(log_level, threshold_ns, timer_name, msg_fmt, ...)  \
+  do {                                                                         \
+    double _elapsed_ns = STOP_TIMER(timer_name, ##__VA_ARGS__);                \
+    if (_elapsed_ns >= 0.0 &&                                                  \
+        (threshold_ns == 0 || _elapsed_ns >= (double)(threshold_ns))) {        \
+      char _duration_str[TIME_DURATION_BUFFER_SIZE];                           \
+      time_pretty((uint64_t)_elapsed_ns, -1, _duration_str,                    \
+                  sizeof(_duration_str));                                      \
+      log_##log_level(msg_fmt " in %s", ##__VA_ARGS__, _duration_str);         \
+    }                                                                          \
   } while (asciichat_macro_block_continue())
 
 /**
  * @brief Stop a timer and log the result with rate limiting
  *
- * Combines STOP_TIMER() with rate-limited logging. The timer is stopped, elapsed time
- * is retrieved, and a log message is generated only if:
+ * Combines STOP_TIMER() with rate-limited logging. The timer is stopped,
+ * elapsed time is retrieved, and a log message is generated only if:
  * 1. The elapsed time exceeds the threshold (if non-zero), AND
  * 2. The specified time interval has passed since the last logged occurrence
  *
- * This prevents log spam from frequent operations while also filtering out fast operations.
+ * This prevents log spam from frequent operations while also filtering out fast
+ * operations.
  *
  * Usage:
- *   STOP_TIMER_AND_LOG_EVERY(dev, 1000000000, 0, "opus_encode", "Opus encode completed");
- *   STOP_TIMER_AND_LOG_EVERY(info, 5000000000, NS_PER_MS_INT, "process_frame_%d", "Frame %d processed", frame_id);
+ *   STOP_TIMER_AND_LOG_EVERY(dev, 1000000000, 0, "opus_encode", "Opus encode
+ * completed"); STOP_TIMER_AND_LOG_EVERY(info, 5000000000, NS_PER_MS_INT,
+ * "process_frame_%d", "Frame %d processed", frame_id);
  *
- * The macro will append " in X.XXms" (or appropriate unit) to your message automatically.
- * Supported log levels: dev, debug, info, warn, error, fatal
+ * The macro will append " in X.XXms" (or appropriate unit) to your message
+ * automatically. Supported log levels: dev, debug, info, warn, error, fatal
  *
- * @param log_level Log level name (dev, debug, info, warn, error, fatal - without log_ prefix)
- * @param interval_ns Time interval in nanoseconds between log emissions (rate limiting)
- * @param threshold_ns Minimum elapsed time in nanoseconds to trigger log (0 = no threshold)
+ * @param log_level Log level name (dev, debug, info, warn, error, fatal -
+ * without log_ prefix)
+ * @param interval_ns Time interval in nanoseconds between log emissions (rate
+ * limiting)
+ * @param threshold_ns Minimum elapsed time in nanoseconds to trigger log (0 =
+ * no threshold)
  * @param timer_name Timer name (must match START_TIMER call)
  * @param msg_fmt Printf-style format string for the message
  * @param ... Format arguments for both timer name and message
  * @ingroup module_utilities
  */
-#define STOP_TIMER_AND_LOG_EVERY(log_level, interval_ns, threshold_ns, timer_name, msg_fmt, ...) \
-  do {                                                                                           \
-    double _elapsed_ns = STOP_TIMER(timer_name, ##__VA_ARGS__);                                  \
-    if (_elapsed_ns >= 0.0 && (threshold_ns == 0 || _elapsed_ns >= (double)(threshold_ns))) {    \
-      static atomic_t _log_every_last_time = {0};                                                \
-      uint64_t _log_every_now = time_get_ns();                                                   \
-      uint64_t _log_every_last = atomic_load_u64(&_log_every_last_time);                         \
-      if (_log_every_now - _log_every_last >= (uint64_t)(interval_ns)) {                         \
-        if (atomic_cas_u64(&_log_every_last_time, &_log_every_last, _log_every_now)) {           \
-          char _duration_str[TIME_DURATION_BUFFER_SIZE];                                         \
-          time_pretty((uint64_t)_elapsed_ns, -1, _duration_str, sizeof(_duration_str));          \
-          log_##log_level(msg_fmt " in %s", ##__VA_ARGS__, _duration_str);                       \
-        }                                                                                        \
-      }                                                                                          \
-    }                                                                                            \
+#define STOP_TIMER_AND_LOG_EVERY(log_level, interval_ns, threshold_ns,         \
+                                 timer_name, msg_fmt, ...)                     \
+  do {                                                                         \
+    double _elapsed_ns = STOP_TIMER(timer_name, ##__VA_ARGS__);                \
+    if (_elapsed_ns >= 0.0 &&                                                  \
+        (threshold_ns == 0 || _elapsed_ns >= (double)(threshold_ns))) {        \
+      static atomic_t _log_every_last_time = {0};                              \
+      uint64_t _log_every_now = time_get_ns();                                 \
+      uint64_t _log_every_last = atomic_load_u64(&_log_every_last_time);       \
+      if (_log_every_now - _log_every_last >= (uint64_t)(interval_ns)) {       \
+        if (atomic_cas_u64(&_log_every_last_time, &_log_every_last,            \
+                           _log_every_now)) {                                  \
+          char _duration_str[TIME_DURATION_BUFFER_SIZE];                       \
+          time_pretty((uint64_t)_elapsed_ns, -1, _duration_str,                \
+                      sizeof(_duration_str));                                  \
+          log_##log_level(msg_fmt " in %s", ##__VA_ARGS__, _duration_str);     \
+        }                                                                      \
+      }                                                                        \
+    }                                                                          \
   } while (asciichat_macro_block_continue())
 
 // ============================================================================
@@ -681,11 +716,16 @@ int format_uptime_hms(int hours, int minutes, int seconds, char *buffer, size_t 
  * @ingroup module_utilities
  */
 typedef struct {
-  uint64_t baseline_sleep_ns;  ///< Normal sleep time in nanoseconds (when queue is at target)
-  double min_speed_multiplier; ///< Minimum speed (max sleep) - usually 1.0 (baseline speed)
-  double max_speed_multiplier; ///< Maximum speed (min sleep) - e.g., 4.0 = process 4x faster
-  double speedup_rate;         ///< Ramp-up rate when queue builds (0.0-1.0, higher = faster ramp)
-  double slowdown_rate;        ///< Ramp-down rate when queue empties (0.0-1.0, higher = faster ramp)
+  uint64_t baseline_sleep_ns;  ///< Normal sleep time in nanoseconds (when queue
+                               ///< is at target)
+  double min_speed_multiplier; ///< Minimum speed (max sleep) - usually 1.0
+                               ///< (baseline speed)
+  double max_speed_multiplier; ///< Maximum speed (min sleep) - e.g., 4.0 =
+                               ///< process 4x faster
+  double speedup_rate;  ///< Ramp-up rate when queue builds (0.0-1.0, higher =
+                        ///< faster ramp)
+  double slowdown_rate; ///< Ramp-down rate when queue empties (0.0-1.0, higher
+                        ///< = faster ramp)
 } adaptive_sleep_config_t;
 
 /**
@@ -698,8 +738,9 @@ typedef struct {
  */
 typedef struct {
   adaptive_sleep_config_t config;  ///< Configuration (copied, not referenced)
-  double current_speed_multiplier; ///< Current speed state (1.0 = baseline, >1.0 = faster)
-  uint64_t last_sleep_ns;          ///< Last calculated sleep time (for debugging)
+  double current_speed_multiplier; ///< Current speed state (1.0 = baseline,
+                                   ///< >1.0 = faster)
+  uint64_t last_sleep_ns; ///< Last calculated sleep time (for debugging)
 } adaptive_sleep_state_t;
 
 /**
@@ -713,17 +754,20 @@ typedef struct {
  * @param config Pointer to configuration (will be copied)
  * @ingroup module_utilities
  */
-void adaptive_sleep_init(adaptive_sleep_state_t *state, const adaptive_sleep_config_t *config);
+void adaptive_sleep_init(adaptive_sleep_state_t *state,
+                         const adaptive_sleep_config_t *config);
 
 /**
  * @brief Calculate adaptive sleep time based on queue depth
  *
- * Evaluates current queue depth against target and adjusts the speed multiplier:
+ * Evaluates current queue depth against target and adjusts the speed
+ * multiplier:
  * - If queue_depth > target_depth: speed up (reduce sleep, drain queue faster)
  * - If queue_depth < target_depth: slow down (increase sleep back to baseline)
  * - Speed multiplier changes gradually based on speedup_rate/slowdown_rate
  *
- * The actual sleep time is calculated as: baseline_sleep_ns / current_speed_multiplier
+ * The actual sleep time is calculated as: baseline_sleep_ns /
+ * current_speed_multiplier
  *
  * Example usage:
  * ```c
@@ -743,8 +787,8 @@ void adaptive_sleep_init(adaptive_sleep_state_t *state, const adaptive_sleep_con
  *
  *   // Sleep adaptively based on queue depth
  *   size_t queue_depth = get_queue_size();
- *   uint64_t sleep_ns = adaptive_sleep_calculate(&sleep_state, queue_depth, 10);
- *   platform_sleep_us(sleep_ns / 1000);
+ *   uint64_t sleep_ns = adaptive_sleep_calculate(&sleep_state, queue_depth,
+ * 10); platform_sleep_us(sleep_ns / 1000);
  * }
  * ```
  *
@@ -754,24 +798,28 @@ void adaptive_sleep_init(adaptive_sleep_state_t *state, const adaptive_sleep_con
  * @return Sleep time in nanoseconds
  * @ingroup module_utilities
  */
-uint64_t adaptive_sleep_calculate(adaptive_sleep_state_t *state, size_t queue_depth, size_t target_depth);
+uint64_t adaptive_sleep_calculate(adaptive_sleep_state_t *state,
+                                  size_t queue_depth, size_t target_depth);
 
 /**
  * @brief Calculate sleep time and immediately sleep for that duration
  *
- * Convenience wrapper that combines adaptive_sleep_calculate() with platform_sleep_us().
- * Useful for simple loops that don't need to inspect the calculated sleep time.
+ * Convenience wrapper that combines adaptive_sleep_calculate() with
+ * platform_sleep_us(). Useful for simple loops that don't need to inspect the
+ * calculated sleep time.
  *
  * @param state Pointer to adaptive sleep state (will be updated)
  * @param queue_depth Current number of items in queue/buffer
  * @param target_depth Desired queue depth (0 = empty queue target)
  * @ingroup module_utilities
  */
-void adaptive_sleep_do(adaptive_sleep_state_t *state, size_t queue_depth, size_t target_depth);
+void adaptive_sleep_do(adaptive_sleep_state_t *state, size_t queue_depth,
+                       size_t target_depth);
 
 /* ============================================================================
  * Time Format Validation and Formatting
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Validate strftime format string against known safe specifiers
@@ -787,10 +835,12 @@ void adaptive_sleep_do(adaptive_sleep_state_t *state, size_t queue_depth, size_t
  *
  * **Supported specifiers:**
  * - Date: %Y (4-digit year), %m (month), %d (day), %j (day of year)
- * - Date (ISO): %F (full date), %G (ISO year), %g (ISO year short), %V (ISO week)
+ * - Date (ISO): %F (full date), %G (ISO year), %g (ISO year short), %V (ISO
+ * week)
  * - Time: %H (24-hour), %M (minute), %S (second), %I (12-hour), %p (AM/PM)
  * - Time (combined): %T (full time HH:MM:SS), %s (seconds since epoch)
- * - Locale: %a (abbrev weekday), %A (full weekday), %b (abbrev month), %B (full month)
+ * - Locale: %a (abbrev weekday), %A (full weekday), %b (abbrev month), %B (full
+ * month)
  * - Locale: %c (locale date/time), %x (locale date), %X (locale time)
  * - Timezone: %z (offset), %Z (name)
  * - Weekday: %w (0-6), %u (1-7)
@@ -801,14 +851,17 @@ bool time_format_is_valid_strftime(const char *format_str);
 
 /**
  * @brief Format current time using strftime format string
- * @param format_str strftime format string (should be validated with time_format_is_valid_strftime)
+ * @param format_str strftime format string (should be validated with
+ * time_format_is_valid_strftime)
  * @param buf Output buffer
  * @param buf_size Output buffer size
- * @return Number of characters written (excluding null terminator), or 0 on error
+ * @return Number of characters written (excluding null terminator), or 0 on
+ * error
  *
- * Formats current wall-clock time (CLOCK_REALTIME) using the provided strftime format.
- * Handles nanosecond precision separately: if format contains %S and buffer has room,
- * appends ".NNNNNN" for microseconds (rounded from nanoseconds).
+ * Formats current wall-clock time (CLOCK_REALTIME) using the provided strftime
+ * format. Handles nanosecond precision separately: if format contains %S and
+ * buffer has room, appends ".NNNNNN" for microseconds (rounded from
+ * nanoseconds).
  *
  * **Example outputs:**
  * - Format "%H:%M:%S" → "14:30:45.123456"
@@ -830,7 +883,8 @@ int time_format_now(const char *format_str, char *buf, size_t buf_size);
  * @param format_str Format string to use
  * @param buf Output buffer
  * @param buf_size Output buffer size
- * @return ASCIICHAT_OK on success, error code on failure (includes error context)
+ * @return ASCIICHAT_OK on success, error code on failure (includes error
+ * context)
  *
  * Validates format string first, then formats time. Returns detailed error if:
  * - format_str is NULL
@@ -844,23 +898,24 @@ int time_format_now(const char *format_str, char *buf, size_t buf_size);
  * **Example:**
  * ```c
  * char timebuf[64];
- * asciichat_error_t err = time_format_safe("%H:%M:%S", timebuf, sizeof(timebuf));
- * if (err != ASCIICHAT_OK) {
- *     log_error("Failed to format time");
- *     return err;
+ * asciichat_error_t err = time_format_safe("%H:%M:%S", timebuf,
+ * sizeof(timebuf)); if (err != ASCIICHAT_OK) { log_error("Failed to format
+ * time"); return err;
  * }
  * log_info("Current time: %s", timebuf);
  * ```
  *
  * @ingroup module_utilities
  */
-asciichat_error_t time_format_safe(const char *format_str, char *buf, size_t buf_size);
+asciichat_error_t time_format_safe(const char *format_str, char *buf,
+                                   size_t buf_size);
 
 /** @} */
 
 /* ============================================================================
  * Conversion Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Convert struct timespec to nanoseconds
@@ -868,7 +923,8 @@ asciichat_error_t time_format_safe(const char *format_str, char *buf, size_t buf
  * @return Time in nanoseconds
  * @ingroup module_utilities
  *
- * Useful for converting CLOCK_MONOTONIC or CLOCK_REALTIME readings to nanoseconds.
+ * Useful for converting CLOCK_MONOTONIC or CLOCK_REALTIME readings to
+ * nanoseconds.
  */
 uint64_t time_timespec_to_ns(const struct timespec *ts);
 

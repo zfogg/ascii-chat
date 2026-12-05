@@ -14,10 +14,10 @@
  * server-side utilities for any ACIP server implementation.
  */
 
+#include <ascii-chat/common.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/network/acip/acds_server.h>
 #include <ascii-chat/network/packet/packet.h>
-#include <ascii-chat/log/log.h>
-#include <ascii-chat/common.h>
 
 #include <string.h>
 
@@ -44,7 +44,8 @@ asciichat_error_t acip_server_validate_session_create(const acip_session_create_
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid max_participants (must be 1-%d)", MAX_SESSION_PARTICIPANTS);
   }
 
-  // Server address can be empty - ACDS will auto-detect from connection source IP
+  // Server address can be empty - ACDS will auto-detect from connection source
+  // IP
 
   // Validate server port is non-zero
   if (req->server_port == 0) {

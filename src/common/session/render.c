@@ -5,50 +5,51 @@
  * @brief Unified render loop implementation for all display modes
  *
  * Provides a single, centralized render loop that supports both synchronous and
- * event-driven modes. All display modes (mirror, client, discovery) use this loop.
+ * event-driven modes. All display modes (mirror, client, discovery) use this
+ * loop.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
  */
 
-#include <ascii-chat/tui/input.h>
-#include <ascii-chat/tui/controller.h>
-#include "session/render.h"
 #include "session/capture.h"
 #include "session/display.h"
 #include "session/pipeline.h"
+#include "session/render.h"
+#include <ascii-chat/app_callbacks.h>
+#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/audio/audio.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/log/search.h>
+#include <ascii-chat/media/ffmpeg_decoder.h>
+#include <ascii-chat/media/source.h>
 #include <ascii-chat/terminal/fd/reader.h>
+#include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/input.h>
 #include <ascii-chat/tui/keyboard_help.h>
 #include <ascii-chat/tui/splash.h>
-#include <ascii-chat/log/search.h>
-#include <ascii-chat/common.h>
-#include <fcntl.h>
-#include <unistd.h>
-#include <ascii-chat/log/log.h>
-#include <options/options.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/audio/audio.h>
-#include <ascii-chat/media/source.h>
-#include <ascii-chat/media/ffmpeg_decoder.h>
-#include <libplatform/keyboard.h>
-#include <libplatform/terminal.h>
+#include <fcntl.h>
 #include <libplatform/compiler.h>
+#include <libplatform/keyboard.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/asciichat_errno.h>
-#include <ascii-chat/app_callbacks.h>
+#include <options/options.h>
+#include <unistd.h>
 
-#include <stddef.h>
-#include <stdbool.h>
-#include <stdio.h>
 #include <inttypes.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdio.h>
 #ifndef _WIN32
 #include <unistd.h>
 #endif
 
 /* ============================================================================
  * Unified Render Loop Implementation
- * ============================================================================ */
+ * ============================================================================
+ */
 
 // Global flags for snapshot mode timing
 ASCIICHAT_API bool g_snapshot_first_frame_rendered = false;
@@ -83,7 +84,8 @@ asciichat_error_t session_render_loop(session_capture_ctx_t *capture, session_di
     return ERROR_INVALID_PARAM;
   }
 
-  // In event-driven mode, both capture_cb and sleep_cb must be provided together
+  // In event-driven mode, both capture_cb and sleep_cb must be provided
+  // together
   if (capture_cb && !sleep_cb) {
     SET_ERRNO(ERROR_INVALID_PARAM, "capture_cb requires sleep_cb (must provide both or neither)");
     return ERROR_INVALID_PARAM;
@@ -96,24 +98,31 @@ asciichat_error_t session_render_loop(session_capture_ctx_t *capture, session_di
 
   // SYNCHRONOUS MODE: Use threaded pipeline for capture + render
   if (capture != NULL) {
-    log_debug("[SESSION_RENDER_LOOP_SYNCHRONOUS] Creating pipeline... (capture=%p, display=%p)", (void *)capture, (void *)display);
+    log_debug("[SESSION_RENDER_LOOP_SYNCHRONOUS] Creating pipeline... "
+              "(capture=%p, display=%p)",
+              (void *)capture, (void *)display);
     session_pipeline_t *pipeline = NULL;
     asciichat_error_t pipeline_err = session_pipeline_create(capture, display, &pipeline);
-    log_debug("[SESSION_RENDER_LOOP_SYNCHRONOUS] pipeline_create returned: %d (pipeline=%p)", pipeline_err, (void *)pipeline);
+    log_debug("[SESSION_RENDER_LOOP_SYNCHRONOUS] pipeline_create returned: %d "
+              "(pipeline=%p)",
+              pipeline_err, (void *)pipeline);
     if (pipeline_err != ASCIICHAT_OK) {
       log_error("[SESSION_RENDER_LOOP_SYNCHRONOUS] Pipeline creation failed %s", asciichat_error_format(NULL, pipeline_err));
       return pipeline_err;
     }
-    log_debug("[SESSION_RENDER_LOOP_SYNCHRONOUS] Pipeline created successfully, running main loop...");
+    log_debug("[SESSION_RENDER_LOOP_SYNCHRONOUS] Pipeline created "
+              "successfully, running main loop...");
 
-    // Disable logging to stdout/stderr during rendering (same as event-driven mode).
-    // This prevents logs from mixing with ASCII art output. Logs still go to file.
+    // Disable logging to stdout/stderr during rendering (same as event-driven
+    // mode). This prevents logs from mixing with ASCII art output. Logs still
+    // go to file.
     log_set_terminal_output(false);
     asciichat_error_t run_err = session_pipeline_run_main(pipeline, should_exit, keyboard_handler, user_data);
     log_set_terminal_output(true);
 
     asciichat_error_t drain_err = session_pipeline_destroy(pipeline);
-    // The encoder no longer writes here. Use capture duration, excluding time spent draining.
+    // The encoder no longer writes here. Use capture duration, excluding time
+    // spent draining.
     if (GET_OPTION(snapshot_mode) && display && g_snapshot_first_capture_ns > 0)
       session_display_set_snapshot_actual_duration(display, (double)g_snapshot_actual_duration_ms / 1000.0);
 
@@ -126,10 +135,12 @@ asciichat_error_t session_render_loop(session_capture_ctx_t *capture, session_di
   bool snapshot_mode = GET_OPTION(snapshot_mode);
   bool snapshot_done = false;
   uint64_t frames_rendered_since_first = 0; // Track frames rendered after first frame (for snapshot delay)
-  // NOTE: g_snapshot_first_frame_rendered is set by display.c when first frame is rendered via platform_write_all()
+  // NOTE: g_snapshot_first_frame_rendered is set by display.c when first frame
+  // is rendered via platform_write_all()
 
-  log_debug("display=%p capture=%p capture_cb=%p snapshot_mode=%s snapshot_delay=%.2f", (void *)display, (void *)capture, (void *)capture_cb, snapshot_mode ? "YES" : "NO",
-            snapshot_mode ? GET_OPTION(snapshot_delay) : 0.0);
+  log_debug("display=%p capture=%p capture_cb=%p snapshot_mode=%s "
+            "snapshot_delay=%.2f",
+            (void *)display, (void *)capture, (void *)capture_cb, snapshot_mode ? "YES" : "NO", snapshot_mode ? GET_OPTION(snapshot_delay) : 0.0);
   if (should_exit(user_data)) {
     log_warn("EXIT signal already set at entry, aborting render loop");
     return ASCIICHAT_OK;
@@ -141,20 +152,24 @@ asciichat_error_t session_render_loop(session_capture_ctx_t *capture, session_di
   // Allow keyboard input in all other modes if handler provided
   bool keyboard_enabled = keyboard_handler && !snapshot_mode;
 
-  // Pause mode state tracking (for pause/unpause transitions in event-driven mode)
+  // Pause mode state tracking (for pause/unpause transitions in event-driven
+  // mode)
   bool initial_paused_frame_rendered = false;
   bool is_paused = false;
   log_debug("Keyboard setup - handler=%p snapshot=%s enabled=%s", (void *)keyboard_handler, snapshot_mode ? "YES" : "NO", keyboard_enabled ? "YES" : "NO");
 
   // Log TTY detection status for debugging keyboard issues
-  log_debug("TTY Status: stdin_tty=%d stdout_tty=%d interactive=%d keyboard_enabled=%d", terminal_is_stdin_tty(), terminal_is_stdout_tty(), terminal_is_interactive(), keyboard_enabled);
+  log_debug("TTY Status: stdin_tty=%d stdout_tty=%d interactive=%d "
+            "keyboard_enabled=%d",
+            terminal_is_stdin_tty(), terminal_is_stdout_tty(), terminal_is_interactive(), keyboard_enabled);
 
   // Frame rate timing (event-driven mode only)
   uint64_t frame_count = 0;
   uint64_t frame_start_ns = 0;
 
-  // Event-driven mode: disable console logging during rendering to prevent logs from corrupting frame display
-  // This must be done BEFORE the render loop to avoid repeated lock/unlock cycles that could cause deadlocks
+  // Event-driven mode: disable console logging during rendering to prevent logs
+  // from corrupting frame display This must be done BEFORE the render loop to
+  // avoid repeated lock/unlock cycles that could cause deadlocks
   log_debug("[EVENT_DRIVEN_MODE] Entering render loop. snapshot_mode=%s", snapshot_mode ? "YES" : "NO");
   log_set_terminal_output(false);
 
@@ -165,7 +180,8 @@ asciichat_error_t session_render_loop(session_capture_ctx_t *capture, session_di
 
   // Wait for splash animation to complete before rendering first frame
   // This prevents ASCII art from mixing with splash screen output
-  // But skip for immediate snapshots (snapshot-delay=0) which need to output first frame immediately
+  // But skip for immediate snapshots (snapshot-delay=0) which need to output
+  // first frame immediately
   static bool splash_wait_done = false;
   if (!splash_wait_done) {
     splash_wait_done = true;
@@ -177,12 +193,13 @@ asciichat_error_t session_render_loop(session_capture_ctx_t *capture, session_di
     }
   }
 
-  // In snapshot mode, we must render at least one frame before checking should_exit
-  // to ensure the snapshot delay timer can start
+  // In snapshot mode, we must render at least one frame before checking
+  // should_exit to ensure the snapshot delay timer can start
   bool force_first_iteration = snapshot_mode && frame_count == 0;
 
   // Register display context globally so signal handlers (Ctrl+C) can access it
-  // This enables Ctrl+C to close the help screen instead of quitting when help is active
+  // This enables Ctrl+C to close the help screen instead of quitting when help
+  // is active
   session_display_set_global_context(display);
 
   while (force_first_iteration || (!should_exit(user_data) && !(snapshot_mode && snapshot_done))) {
@@ -193,9 +210,12 @@ asciichat_error_t session_render_loop(session_capture_ctx_t *capture, session_di
       log_debug("iteration %d, should_exit check returning false", loop_iteration);
     }
     // Snapshot mode: exit at start of iteration if done
-    // This prevents frame 2+ from being captured when snapshot_delay has elapsed
+    // This prevents frame 2+ from being captured when snapshot_delay has
+    // elapsed
     if (snapshot_mode && snapshot_done && frame_count > 0) {
-      log_debug("[SNAPSHOT_EXIT] Snapshot mode: exiting at loop iteration start (snapshot_done=true, frames=%lu)", frame_count);
+      log_debug("[SNAPSHOT_EXIT] Snapshot mode: exiting at loop iteration "
+                "start (snapshot_done=true, frames=%lu)",
+                frame_count);
       break;
     }
 
@@ -224,8 +244,8 @@ asciichat_error_t session_render_loop(session_capture_ctx_t *capture, session_di
         capture_result = failure.code;
         break;
       }
-      // No frame available - this is normal in async modes (network latency, etc.)
-      // Just continue to next iteration, don't exit
+      // No frame available - this is normal in async modes (network latency,
+      // etc.) Just continue to next iteration, don't exit
       continue;
     }
 
@@ -251,27 +271,32 @@ asciichat_error_t session_render_loop(session_capture_ctx_t *capture, session_di
     if (ascii_frame) {
       log_debug_every(US_PER_SEC_INT, "ascii_frame ready (len=%zu)", strlen(ascii_frame));
 
-      // Always attempt to render frames; the display context will handle filtering based on:
-      // - TTY mode: render all frames with cursor control (even in snapshot mode, for animation)
-      // - Piped mode: render all frames without cursor control (for continuous capture)
-      // - Snapshot mode on non-TTY: only the display context renders the final frame
-      // BUT: don't render if splash screen is still animating - wait for it to finish
+      // Always attempt to render frames; the display context will handle
+      // filtering based on:
+      // - TTY mode: render all frames with cursor control (even in snapshot
+      // mode, for animation)
+      // - Piped mode: render all frames without cursor control (for continuous
+      // capture)
+      // - Snapshot mode on non-TTY: only the display context renders the final
+      // frame BUT: don't render if splash screen is still animating - wait for
+      // it to finish
       bool splash_running = splash_is_running();
       bool should_write = !splash_running;
       if (frame_count == 1) {
         log_dev("[RENDER_FRAME] Frame 1: splash_is_running=%s, should_write=%s", splash_running ? "YES" : "NO", should_write ? "YES" : "NO");
       }
       if (should_write) {
-        // is_final = true when: snapshot done, or paused frame (for both snapshot and pause modes)
-        // Profile: render frame
+        // is_final = true when: snapshot done, or paused frame (for both
+        // snapshot and pause modes) Profile: render frame
         pre_render_ns = time_get_ns();
 
         if (frame_count <= 5 || frame_count % 10 == 0) {
           log_debug("Frame %lu - calling session_display_render_frame, display=%p", (unsigned long)frame_count, (void *)display);
         }
 
-        // Check if SIGINT handler cancelled help mode (Ctrl+C while help is open).
-        // The signal handler sets an atomic flag instead of touching state directly.
+        // Check if SIGINT handler cancelled help mode (Ctrl+C while help is
+        // open). The signal handler sets an atomic flag instead of touching
+        // state directly.
         if (display && keyboard_help_check_signal_cancel()) {
           keyboard_help_toggle(display);
           log_debug("Ctrl+C cancelled help screen - returning to ASCII art");
@@ -280,18 +305,20 @@ asciichat_error_t session_render_loop(session_capture_ctx_t *capture, session_di
         session_display_render_frame(display, ascii_frame);
 
         // Snapshot mode: increment frame counter for all displayed frames
-        // Counter starts at 1 for the first displayed frame, then 2, 3, 4... for subsequent frames
-        // Timer is started by display.c when g_snapshot_first_frame_rendered is set
+        // Counter starts at 1 for the first displayed frame, then 2, 3, 4...
+        // for subsequent frames Timer is started by display.c when
+        // g_snapshot_first_frame_rendered is set
         if (snapshot_mode && g_snapshot_first_frame_rendered) {
           frames_rendered_since_first++;
           log_debug_every(US_PER_SEC_INT, "[SNAPSHOT] Frame rendered: frames_rendered_since_first=%lu", frames_rendered_since_first);
         }
       }
 
-      // Keyboard input polling (if enabled) - MUST come before snapshot exit check so help screen can be toggled
-      // Allow keyboard in snapshot mode too (for help screen toggle debugging)
-      // Only enable keyboard if BOTH stdin AND stdout are TTYs to avoid buffering issues
-      // when tcsetattr() modifies the tty line discipline
+      // Keyboard input polling (if enabled) - MUST come before snapshot exit
+      // check so help screen can be toggled Allow keyboard in snapshot mode too
+      // (for help screen toggle debugging) Only enable keyboard if BOTH stdin
+      // AND stdout are TTYs to avoid buffering issues when tcsetattr() modifies
+      // the tty line discipline
       if (keyboard_enabled && keyboard_handler) {
         uint64_t keyboard_start_ns = time_get_ns();
         keyboard_key_t key = ui_input_read_key(UI_SCREEN_MEDIA);
@@ -313,8 +340,9 @@ asciichat_error_t session_render_loop(session_capture_ctx_t *capture, session_di
       session_display_release_ascii(display, ascii_frame);
     }
 
-    // Snapshot mode: check if elapsed time has reached snapshot_delay duration (terminal render timing)
-    // Separate from capture timing - both should measure their own snapshot_delay
+    // Snapshot mode: check if elapsed time has reached snapshot_delay duration
+    // (terminal render timing) Separate from capture timing - both should
+    // measure their own snapshot_delay
     if (snapshot_mode && !snapshot_done) {
       if (g_snapshot_first_frame_rendered && g_snapshot_first_frame_rendered_ns > 0) {
         double snapshot_delay = GET_OPTION(snapshot_delay);
@@ -323,7 +351,9 @@ asciichat_error_t session_render_loop(session_capture_ctx_t *capture, session_di
         double elapsed_sec = (double)elapsed_ns / (double)NS_PER_SEC_INT;
 
         if (frames_rendered_since_first == 1 || frames_rendered_since_first % 20 == 0) {
-          log_debug("SNAPSHOT: RENDER_CHECK iter=%lu elapsed=%.3f target=%.2f (from first_frame_rendered)", frames_rendered_since_first, elapsed_sec, snapshot_delay);
+          log_debug("SNAPSHOT: RENDER_CHECK iter=%lu elapsed=%.3f target=%.2f "
+                    "(from first_frame_rendered)",
+                    frames_rendered_since_first, elapsed_sec, snapshot_delay);
         }
 
         // snapshot_delay=0 means exit after first frame
@@ -332,10 +362,13 @@ asciichat_error_t session_render_loop(session_capture_ctx_t *capture, session_di
         bool snapshot_should_exit = (snapshot_delay == 0.0) || (elapsed_sec >= snapshot_delay);
 
         if (snapshot_should_exit) {
-          log_debug("SNAPSHOT: RENDER_DONE at iteration %lu - elapsed=%.3f target=%.2f (setting snapshot_done=true)", frames_rendered_since_first, elapsed_sec, snapshot_delay);
-          // We don't end frames with newlines so the next log would print on the same line as the frame's
-          // last row without an \n here. We only need this \n in stdout when interactive,
-          // so piped snapshots don't have a weird newline in stdout that they don't need.
+          log_debug("SNAPSHOT: RENDER_DONE at iteration %lu - elapsed=%.3f "
+                    "target=%.2f (setting snapshot_done=true)",
+                    frames_rendered_since_first, elapsed_sec, snapshot_delay);
+          // We don't end frames with newlines so the next log would print on
+          // the same line as the frame's last row without an \n here. We only
+          // need this \n in stdout when interactive, so piped snapshots don't
+          // have a weird newline in stdout that they don't need.
           if (terminal_is_interactive()) {
             ui_controller_printf(STDOUT_FILENO, "\n");
           }
@@ -343,34 +376,44 @@ asciichat_error_t session_render_loop(session_capture_ctx_t *capture, session_di
         }
       } else {
         if (frames_rendered_since_first == 0) {
-          log_debug("SNAPSHOT: Waiting for first_frame_rendered (g_snapshot_first_frame_rendered=%d, "
+          log_debug("SNAPSHOT: Waiting for first_frame_rendered "
+                    "(g_snapshot_first_frame_rendered=%d, "
                     "g_snapshot_first_frame_rendered_ns=%llu)",
                     g_snapshot_first_frame_rendered, (unsigned long long)g_snapshot_first_frame_rendered_ns);
         }
       }
     }
 
-    // Exit conditions: snapshot mode exits after capturing the final frame or initial paused frame
+    // Exit conditions: snapshot mode exits after capturing the final frame or
+    // initial paused frame
     if (snapshot_mode && (snapshot_done || output_paused_frame)) {
-      log_debug("SNAPSHOT: EXIT CONDITION MET - snapshot_done=%d, output_paused_frame=%d", snapshot_done, output_paused_frame);
+      log_debug("SNAPSHOT: EXIT CONDITION MET - snapshot_done=%d, "
+                "output_paused_frame=%d",
+                snapshot_done, output_paused_frame);
 
       // Calculate elapsed time from first frame captured (for video file)
-      // This is separate from render time - video should span from first capture to last capture
+      // This is separate from render time - video should span from first
+      // capture to last capture
       double capture_elapsed_sec = 0.0;
       if (g_snapshot_first_capture_ns > 0) {
         uint64_t now_ns = time_get_ns();
         uint64_t elapsed_ns = now_ns - g_snapshot_first_capture_ns;
         capture_elapsed_sec = (double)elapsed_ns / (double)NS_PER_SEC_INT;
-        log_debug("SNAPSHOT: EXIT - Capture elapsed: %.3f seconds, render elapsed: %.3f seconds, "
+        log_debug("SNAPSHOT: EXIT - Capture elapsed: %.3f seconds, render "
+                  "elapsed: %.3f seconds, "
                   "g_snapshot_first_capture_ns=%llu",
                   capture_elapsed_sec, (g_snapshot_first_frame_rendered_ns > 0) ? (double)(now_ns - g_snapshot_first_frame_rendered_ns) / NS_PER_SEC_INT : 0.0,
                   (unsigned long long)g_snapshot_first_capture_ns);
       } else {
-        log_warn("SNAPSHOT: EXIT condition met but g_snapshot_first_capture_ns is 0!");
+        log_warn("SNAPSHOT: EXIT condition met but g_snapshot_first_capture_ns "
+                 "is 0!");
       }
 
       // Pass actual capture elapsed time to encoder for correct video duration
-      log_debug("SNAPSHOT: About to call session_display_set_snapshot_actual_duration with duration=%.3f, display=%p", capture_elapsed_sec, (void *)display);
+      log_debug("SNAPSHOT: About to call "
+                "session_display_set_snapshot_actual_duration with "
+                "duration=%.3f, display=%p",
+                capture_elapsed_sec, (void *)display);
       if (display) {
         session_display_set_snapshot_actual_duration(display, capture_elapsed_sec);
       } else {
@@ -382,7 +425,8 @@ asciichat_error_t session_render_loop(session_capture_ctx_t *capture, session_di
       break;
     }
 
-    // Frame rendering and timing details (moved down since snapshot exit is now above it)
+    // Frame rendering and timing details (moved down since snapshot exit is now
+    // above it)
     if (ascii_frame) {
 
       // Measure frame completion right after rendering, BEFORE keyboard polling
@@ -398,22 +442,27 @@ asciichat_error_t session_render_loop(session_capture_ctx_t *capture, session_di
 
       // Log phase breakdown every 5 frames
       if (frame_count % 5 == 0) {
-        log_dev_every(2 * NS_PER_SEC_INT, "PHASE_BREAKDOWN[%lu]: prestart=%llu ms, capture=%llu ms, convert=%llu ms, render=%llu ms (total=%llu ms)", frame_count, prestart_ms, capture_ms, convert_ms,
-                      render_ms, total_ms);
+        log_dev_every(2 * NS_PER_SEC_INT,
+                      "PHASE_BREAKDOWN[%lu]: prestart=%llu ms, capture=%llu "
+                      "ms, convert=%llu ms, render=%llu ms (total=%llu ms)",
+                      frame_count, prestart_ms, capture_ms, convert_ms, render_ms, total_ms);
       }
     } else {
       // Snapshot mode: even if frame conversion failed, check if we should exit
-      // This ensures snapshot_delay is honored even if display context isn't rendering
+      // This ensures snapshot_delay is honored even if display context isn't
+      // rendering
       if (snapshot_mode && snapshot_done) {
         break;
       }
     }
 
-    // In event-driven mode, frame rate limiting is handled by the sleep_cb callback
-    // Synchronous mode (with capture context) uses the pipeline and returns early above
+    // In event-driven mode, frame rate limiting is handled by the sleep_cb
+    // callback Synchronous mode (with capture context) uses the pipeline and
+    // returns early above
 
-    // Note: Images returned by media sources are cached/reused and should NOT be destroyed
-    // The image pointers are managed by the source and will be cleaned up on source shutdown
+    // Note: Images returned by media sources are cached/reused and should NOT
+    // be destroyed The image pointers are managed by the source and will be
+    // cleaned up on source shutdown
   } // while (!should_exit(user_data)) {
 
   // Re-enable console logging after rendering completes

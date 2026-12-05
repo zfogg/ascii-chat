@@ -1,9 +1,10 @@
+#include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators_all.hpp>
 #include <iterator>
-#include <catch2/catch_test_macros.hpp>
 /**
  * @file crypto_options_test.c
- * @brief Unit tests for crypto CLI options parsing - Tests the intended final crypto implementation
+ * @brief Unit tests for crypto CLI options parsing - Tests the intended final
+ * crypto implementation
  */
 
 #include <stdio.h>
@@ -19,9 +20,9 @@
 #include <unistd.h>
 #endif
 
-#include <options/options.h>
 #include <ascii-chat/options/rcu.h>
 #include <ascii-chat/tests/logging.h>
+#include <options/options.h>
 
 // Reset global options between tests to prevent pollution
 static void reset_crypto_options(void) {
@@ -42,7 +43,10 @@ static int options_init_exit_code(int argc, char **argv) {
     _exit(options_init(argc, argv) == ASCIICHAT_OK ? 0 : 1);
   }
   int status = 0;
-  return waitpid(pid, &status, 0) >= 0 && WIFEXITED(status) && WEXITSTATUS(status) == 0 ? 0 : 1;
+  return waitpid(pid, &status, 0) >= 0 && WIFEXITED(status) &&
+                 WEXITSTATUS(status) == 0
+             ? 0
+             : 1;
 #endif
 }
 
@@ -197,15 +201,18 @@ static crypto_options_test_case_t crypto_options_cases[] = {
     {"Missing key value (should fail)", 3, {"program", "client", "--key"}, true, false, false, false, false, "", "", "", -1}};
 // clang-format on
 
-TEST_CASE("crypto_options/crypto_options_parsing_tests", "[crypto_options] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(crypto_options_cases), std::end(crypto_options_cases)));
+TEST_CASE("crypto_options/crypto_options_parsing_tests",
+          "[crypto_options] [unit]") {
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(crypto_options_cases), std::end(crypto_options_cases)));
   crypto_options_test_case_t *tc = &generated_case;
   // Reset globals before each parameterized test case
   reset_crypto_options();
 
   // Build a proper char* array from the 2D char array
-  // tc->argv is char[10][256], not char**, so we need to create an array of pointers
-  // IMPORTANT: Initialize to NULL to prevent getopt_long from reading garbage beyond argc
+  // tc->argv is char[10][256], not char**, so we need to create an array of
+  // pointers IMPORTANT: Initialize to NULL to prevent getopt_long from reading
+  // garbage beyond argc
   char *argv_ptrs[10] = {NULL};
   for (int i = 0; i < tc->argc && i < 10; i++) {
     argv_ptrs[i] = tc->argv[i];
@@ -254,7 +261,8 @@ TEST_CASE("crypto_options/crypto_options_parsing_tests", "[crypto_options] [unit
 // Use verbose logging with debug level enabled and stdout/stderr not disabled
 
 TEST_CASE("crypto_options/client_only_options", "[crypto_options] [unit]") {
-  const char *argv[] = {"program", "client", "--server-key", "/path/to/server/key"};
+  const char *argv[] = {"program", "client", "--server-key",
+                        "/path/to/server/key"};
 
   // --server-key is client-only, should work for client
   asciichat_error_t result = options_init(4, (char **)argv);
@@ -269,7 +277,8 @@ TEST_CASE("crypto_options/client_only_options", "[crypto_options] [unit]") {
 }
 
 TEST_CASE("crypto_options/server_only_options", "[crypto_options] [unit]") {
-  const char *argv[] = {"program", "server", "--client-keys", "/path/to/authorized_keys"};
+  const char *argv[] = {"program", "server", "--client-keys",
+                        "/path/to/authorized_keys"};
 
   // This should work for server
   options_init(4, (char **)argv);
@@ -281,7 +290,8 @@ TEST_CASE("crypto_options/server_only_options", "[crypto_options] [unit]") {
   REQUIRE(std::strcmp((opts->client_keys), ("/path/to/authorized_keys")) == 0);
 }
 
-TEST_CASE("crypto_options/mutually_exclusive_options", "[crypto_options] [unit]") {
+TEST_CASE("crypto_options/mutually_exclusive_options",
+          "[crypto_options] [unit]") {
   char program[] = "program";
   char client[] = "client";
   char encrypt[] = "--encrypt";
@@ -291,7 +301,8 @@ TEST_CASE("crypto_options/mutually_exclusive_options", "[crypto_options] [unit]"
   REQUIRE((options_init_exit_code(4, argv)) != (0));
 }
 
-TEST_CASE("crypto_options/no_auth_rejects_authentication", "[crypto_options] [unit]") {
+TEST_CASE("crypto_options/no_auth_rejects_authentication",
+          "[crypto_options] [unit]") {
   char program[] = "program";
   char client[] = "client";
   char no_auth[] = "--no-auth";
@@ -314,7 +325,8 @@ TEST_CASE("crypto_options/invalid_key_formats", "[crypto_options] [unit]") {
   };
 
   for (int i = 0; i < 7; i++) {
-    // Reset globals between iterations since we're calling options_init() multiple times
+    // Reset globals between iterations since we're calling options_init()
+    // multiple times
     reset_crypto_options();
 
     const char *argv[] = {"program", "client", "--key", invalid_keys[i]};
@@ -349,7 +361,8 @@ TEST_CASE("crypto_options/very_long_key_value", "[crypto_options] [unit]") {
   REQUIRE(std::strcmp((opts->encrypt_key), (long_key)) == 0);
 }
 
-TEST_CASE("crypto_options/special_characters_in_key", "[crypto_options] [unit]") {
+TEST_CASE("crypto_options/special_characters_in_key",
+          "[crypto_options] [unit]") {
   const char *special_key = "key!@#$%^&*()_+-=[]{}|;':\",./<>?`~";
   const char *argv[] = {"program", "client", "--key", special_key};
 
@@ -362,7 +375,8 @@ TEST_CASE("crypto_options/special_characters_in_key", "[crypto_options] [unit]")
   REQUIRE(std::strcmp((opts->encrypt_key), (special_key)) == 0);
 }
 
-TEST_CASE("crypto_options/unicode_characters_in_key", "[crypto_options] [unit]") {
+TEST_CASE("crypto_options/unicode_characters_in_key",
+          "[crypto_options] [unit]") {
   const char *unicode_key = "key_with_unicode_测试_🔑";
   const char *argv[] = {"program", "client", "--key", unicode_key};
 
@@ -411,9 +425,12 @@ TEST_CASE("crypto_options/option_combinations", "[crypto_options] [unit]") {
     bool has_key;
   };
   static constexpr option_combination_t combinations[] = {
-      {true, true, true}, {true, true, false}, {true, false, true}, {true, false, false}, {false, true, true}, {false, true, false}, {false, false, true}, {false, false, false},
+      {true, true, true},   {true, true, false},   {true, false, true},
+      {true, false, false}, {false, true, true},   {false, true, false},
+      {false, false, true}, {false, false, false},
   };
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(combinations), std::end(combinations)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(combinations), std::end(combinations)));
   const auto &combination = generated_case;
   const bool is_client = combination.is_client;
   const bool no_encrypt = combination.no_encrypt;
@@ -458,7 +475,8 @@ TEST_CASE("crypto_options/option_combinations", "[crypto_options] [unit]") {
 // =============================================================================
 
 TEST_CASE("crypto_options/absolute_file_paths", "[crypto_options] [unit]") {
-  const char *argv[] = {"program", "client", "--server-key", "/etc/ascii-chat/server_key"};
+  const char *argv[] = {"program", "client", "--server-key",
+                        "/etc/ascii-chat/server_key"};
 
   // --server-key is CLIENT ONLY (client verifies server's public key)
   options_init(4, (char **)argv);
@@ -471,7 +489,8 @@ TEST_CASE("crypto_options/absolute_file_paths", "[crypto_options] [unit]") {
 }
 
 TEST_CASE("crypto_options/relative_file_paths", "[crypto_options] [unit]") {
-  const char *argv[] = {"program", "server", "--client-keys", "./authorized_keys"};
+  const char *argv[] = {"program", "server", "--client-keys",
+                        "./authorized_keys"};
 
   options_init(4, (char **)argv);
 
@@ -522,7 +541,8 @@ TEST_CASE("crypto_options/many_options", "[crypto_options] [unit]") {
   char password[] = "password";
   char server_key[] = "--server-key";
   char server_key_value[] = "/etc/server_key";
-  char *argv[] = {program, client, no_encrypt, key, password, server_key, server_key_value};
+  char *argv[] = {program,  client,     no_encrypt,      key,
+                  password, server_key, server_key_value};
 
   REQUIRE((options_init(7, argv)) == (ASCIICHAT_OK));
   const options_t *opts = options_get();

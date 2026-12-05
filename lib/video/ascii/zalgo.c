@@ -1,11 +1,12 @@
-#include <recast/defer.h>
-#include <ascii-chat/video/ascii/zalgo.h>
-#include <ascii-chat/video/ascii/rle.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/video/ascii/rle.h>
+#include <ascii-chat/video/ascii/zalgo.h>
+#include <recast/defer.h>
 #include <stdint.h>
 #include <string.h>
 
-/** Mix cell coordinates into a repeatable distribution without global random state. */
+/** Mix cell coordinates into a repeatable distribution without global random
+ * state. */
 static uint32_t zalgo_hash(uint32_t value) {
   value ^= value >> 16;
   value = (uint32_t)((uint64_t)value * UINT64_C(0x7feb352d));
@@ -35,7 +36,8 @@ unsigned zalgo_cell_marks(uint32_t row, uint32_t col, int level, uint16_t marks[
   return count;
 }
 
-/** Return the length of one escape sequence, preserving CSI, OSC and string-control contents. */
+/** Return the length of one escape sequence, preserving CSI, OSC and
+ * string-control contents. */
 static size_t zalgo_escape_length(const char *s, size_t n) {
   if (n < 2)
     return n;
@@ -64,7 +66,8 @@ static size_t zalgo_escape_length(const char *s, size_t n) {
   return i;
 }
 
-/** Decorate a frame within the caller's byte budget; errors leave no partially decorated output. */
+/** Decorate a frame within the caller's byte budget; errors leave no partially
+ * decorated output. */
 asciichat_error_t zalgo_apply(const char *input, size_t length, int level, size_t max_output_bytes, char **output) {
   if (!output)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing Zalgo output pointer");
@@ -73,7 +76,8 @@ asciichat_error_t zalgo_apply(const char *input, size_t length, int level, size_
     return SET_ERRNO(ERROR_INVALID_PARAM, "Zalgo requires a frame and intensity 1-10");
 
   // Bound REP expansion before allocating: a short remote frame can contain a
-  // very large repeat count. Four bytes per repeated code point is conservative.
+  // very large repeat count. Four bytes per repeated code point is
+  // conservative.
   const size_t expansion_limit = 1024 * 1024;
   size_t expansion_bound = length;
   bool has_rep = false;
@@ -160,7 +164,8 @@ asciichat_error_t zalgo_apply(const char *input, size_t length, int level, size_
         *dst++ = (char)(0x80 | (cp & 0x3f));
       }
     } else if (c >= 0xc0) {
-      // Preserve multibyte characters; continuation bytes do not advance columns.
+      // Preserve multibyte characters; continuation bytes do not advance
+      // columns.
       col++;
     }
   }

@@ -3,7 +3,8 @@
 #include <options/options.h>
 #include <options/rcu.h>
 
-/* Browser terminal rendering reads the embedded font directly from WASM memory. */
+/* Browser terminal rendering reads the embedded font directly from WASM memory.
+ */
 const unsigned char *get_font_default_ptr(int selection) {
   bool matrix = selection == 0 ? GET_OPTION(matrix_rain) : selection == 2;
   return matrix ? g_font_matrix_resurrected : g_font_default;

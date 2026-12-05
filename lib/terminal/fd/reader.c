@@ -1,22 +1,23 @@
 /**
- * @brief For terminal fd reader, this is the live record that ties `fp`, `frame_height`, `frame_width`, `line_buffer`
- * together. The owning code creates it, updates it while work is active, and releases its handles and pointed-to
- * storage before freeing the record.
+ * @brief For terminal fd reader, this is the live record that ties `fp`,
+ * `frame_height`, `frame_width`, `line_buffer` together. The owning code
+ * creates it, updates it while work is active, and releases its handles and
+ * pointed-to storage before freeing the record.
  * @file terminal/fd/reader.c
  * @ingroup terminal_fd
  * @brief Read ANSI ASCII frames from file descriptor, chunked by height
  */
 
-#include <ascii-chat/terminal/fd/reader.h>
-#include <libplatform/memory.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/terminal/fd/reader.h>
 #include <ascii-chat/util/display.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
 #include <libplatform/compiler.h>
+#include <libplatform/memory.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 typedef struct terminal_fd_reader_s {
   FILE *fp; // File pointer created from FD
@@ -79,7 +80,8 @@ asciichat_error_t terminal_fd_reader_next(terminal_fd_reader_t *reader, char **o
       // EOF reached
       reader->eof_reached = true;
 
-      // If we read some lines but not a complete frame, that's ok - return partial
+      // If we read some lines but not a complete frame, that's ok - return
+      // partial
       if (frame_pos > 0) {
         log_debug("EOF reached after %d/%d lines, returning partial frame", line_num, reader->frame_height);
         // Remove trailing newline from last line if present

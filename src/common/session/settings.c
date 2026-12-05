@@ -1,6 +1,6 @@
 #include "session/settings.h"
-#include <options/runtime.h>
 #include <ascii-chat/common.h>
+#include <options/runtime.h>
 #include <string.h>
 
 void session_settings_from_values(const options_t *values, session_settings_t *settings) {

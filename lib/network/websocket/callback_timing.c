@@ -3,15 +3,16 @@
  * @brief WebSocket callback timing instrumentation implementation
  * @ingroup network
  *
- * Implements callback timing tracking for diagnosing WebSocket performance issues.
+ * Implements callback timing tracking for diagnosing WebSocket performance
+ * issues.
  */
 
-#include <ascii-chat/network/websocket/callback_timing.h>
 #include <ascii-chat/log/log.h>
-#include <string.h>
-#include <stdint.h>
-#include <limits.h>
+#include <ascii-chat/network/websocket/callback_timing.h>
 #include <libplatform/atomic.h>
+#include <limits.h>
+#include <stdint.h>
+#include <string.h>
 
 /**
  * @brief Global timing tracker - shared across all WebSocket connections

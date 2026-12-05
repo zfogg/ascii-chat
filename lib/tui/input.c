@@ -469,7 +469,7 @@ keyboard_key_t ui_input_read_key(ui_screen_t screen) {
           valid = valid && media_playlist_parse(g_events.paste, &added) == ASCIICHAT_OK;
           if (valid) {
             for (size_t i = 0; i < added.count && valid; ++i)
-              valid = media_playlist_append(&items, added.paths[i], added.urls[i]) == ASCIICHAT_OK;
+              valid = media_playlist_append(&items, added.items[i].path, added.items[i].url) == ASCIICHAT_OK;
             char formatted[sizeof(g_media_editor.buffer)];
             valid = valid && media_playlist_format(&items, formatted, sizeof(formatted)) == ASCIICHAT_OK;
             if (valid) {
@@ -477,6 +477,8 @@ keyboard_key_t ui_input_read_key(ui_screen_t screen) {
               g_media_editor.length = g_media_editor.cursor = strlen(formatted);
             }
           }
+          media_playlist_destroy(&added);
+          media_playlist_destroy(&items);
           if (valid)
             ascii_otel_ui_usage("media_input_prompt", "queue_changed", 0);
           CLEAR_ERRNO();
@@ -785,8 +787,8 @@ asciichat_error_t ui_input_media_take(char *output, size_t capacity) {
     if (media_playlist_parse(output, &playlist) == ASCIICHAT_OK) {
       bool file = false, url = false;
       for (size_t i = 0; i < playlist.count; ++i) {
-        file |= !playlist.urls[i];
-        url |= playlist.urls[i];
+        file |= !playlist.items[i].url;
+        url |= playlist.items[i].url;
       }
       if (file)
         ascii_otel_ui_usage("media_input_prompt", "source_file", 0);
@@ -796,6 +798,7 @@ asciichat_error_t ui_input_media_take(char *output, size_t capacity) {
     } else {
       ascii_otel_ui_usage("media_input_prompt", "rejected", 0);
     }
+    media_playlist_destroy(&playlist);
     errno_scope_end(scope, ASCIICHAT_ERRNO_DISMISSED);
   }
   g_media_editor.submitted = false;

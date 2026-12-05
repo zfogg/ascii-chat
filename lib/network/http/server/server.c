@@ -1,19 +1,19 @@
+#include "http2.h"
+#include "server_internal.h"
+#include <ascii-chat/common.h>
 #include <ascii-chat/network/http/server/server.h>
 #include <ascii-chat/network/quic/quic.h>
-#include "server_internal.h"
-#include "http2.h"
-#include <ascii-chat/common.h>
+#include <ascii-chat/network/rate_limit/rate_limit.h>
+#include <ascii-chat/otel.h>
+#include <ascii-chat/stats/runtime.h>
+#include <ascii-chat/util/string.h>
+#include <ascii-chat/util/time.h>
 #include <libplatform/atomic.h>
 #include <libplatform/thread.h>
-#include <ascii-chat/util/string.h>
-#include <ascii-chat/stats/runtime.h>
-#include <ascii-chat/otel.h>
-#include <ascii-chat/network/rate_limit/rate_limit.h>
-#include <ascii-chat/util/time.h>
-#include <uv.h>
 #include <openssl/err.h>
 #include <openssl/ssl.h>
 #include <string.h>
+#include <uv.h>
 
 #define HTTP_READ_CAPACITY (1024u * 1024u)
 #define HTTP_HEADER_MAX_BYTES (64u * 1024u)
@@ -1183,7 +1183,8 @@ asciichat_error_t http_server_init(http_server_t **out, const http_server_config
   if (cfg->basic_auth.enabled && (!cfg->basic_auth.username || !cfg->basic_auth.password || !cfg->basic_auth.username[0] || !cfg->basic_auth.password[0]))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Basic authentication requires non-empty credentials");
   if ((cfg->enable_http3 && !cfg->http3_endpoint) || ((cfg->tls_cert_path == NULL) != (cfg->tls_key_path == NULL)))
-    return SET_ERRNO(ERROR_INVALID_PARAM, "HTTP/3 requires a pre-opened endpoint and TLS requires certificate and key");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "HTTP/3 requires a pre-opened endpoint and TLS requires "
+                                          "certificate and key");
   http_server_t *s = SAFE_CALLOC(1, sizeof(*s), http_server_t *);
   if (mutex_init(&s->response_mutex, "http_responses") != 0) {
     SAFE_FREE(s);

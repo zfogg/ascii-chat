@@ -3,37 +3,37 @@
 #define SESSION_KEYBOARD_HANDLER_INPUT_BUFFER_SIZE 8192
 #define SESSION_KEYBOARD_HANDLER_NORMALIZED_BUFFER_SIZE 8192
 
-#include <ascii-chat/debug/stats.h>
 #include <ascii-chat/debug/errno.h>
+#include <ascii-chat/debug/stats.h>
 /**
  * @file session/keyboard_handler.c
  * @brief Keyboard input handler implementation
  * @ingroup session
  */
 
-#include <ascii-chat/tui/controller.h>
-#include <ascii-chat/tui/session.h>
-#include "session/keyboard_handler.h"
 #include "session/capture.h"
 #include "session/display.h"
-#include <ascii-chat/tui/keyboard_help.h>
-#include <ascii-chat/media/source.h>
-#include <options/options.h>
-#include <ascii-chat/log/log.h>
+#include "session/keyboard_handler.h"
 #include <ascii-chat/audio/audio.h>
-#include <libplatform/terminal.h>
-#include <libplatform/system.h>
-#include <string.h>
-#include <signal.h>
-#include <ascii-chat/tui/input.h>
-#include <ascii-chat/tui/shortcuts.h>
-#include <ascii-chat/tui/prompt.h>
-#include <ascii-chat/tui/notice.h>
-#include <libplatform/clipboard.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/log/search.h>
 #include <ascii-chat/media/input.h>
 #include <ascii-chat/media/playlist.h>
-#include <ascii-chat/log/search.h>
+#include <ascii-chat/media/source.h>
+#include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/errno_stacks.h>
+#include <ascii-chat/tui/input.h>
+#include <ascii-chat/tui/keyboard_help.h>
+#include <ascii-chat/tui/notice.h>
+#include <ascii-chat/tui/prompt.h>
+#include <ascii-chat/tui/session.h>
+#include <ascii-chat/tui/shortcuts.h>
+#include <libplatform/clipboard.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
+#include <options/options.h>
+#include <signal.h>
+#include <string.h>
 
 #if defined(ASCIICHAT_DIAGNOSTIC_UI)
 #include <ascii-chat/debug/sync.h>
@@ -41,14 +41,16 @@
 
 /* ============================================================================
  * Internal Helpers
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /** Muted volume state (used to restore volume when unmuting) - default 100% */
 static double g_mute_saved_volume = 1.0;
 
 /* ============================================================================
  * Keyboard Handler
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static void handle_keyboard_input(session_capture_ctx_t *capture, session_display_ctx_t *display, keyboard_key_t key) {
   if (ui_errno_stacks_handle_key(key))
@@ -122,7 +124,8 @@ static void handle_keyboard_input(session_capture_ctx_t *capture, session_displa
       keyboard_help_toggle(display);
     } else {
       // If help screen is not active, quit the app (like Ctrl-C)
-      // The signal handler will gracefully shutdown all modes (client, server, mirror, etc.)
+      // The signal handler will gracefully shutdown all modes (client, server,
+      // mirror, etc.)
       raise(SIGINT);
     }
     break;
@@ -250,10 +253,11 @@ void session_handle_keyboard_input(session_capture_ctx_t *capture, session_displ
       result = platform_clipboard_read(input, sizeof(input));
     if (result == ASCIICHAT_OK) {
       if (key != KEY_MEDIA_SUBMIT && input[0]) {
-        media_playlist_t list;
+        media_playlist_t list = {0};
         result = media_playlist_parse(input, &list);
         if (result == ASCIICHAT_OK)
           result = media_playlist_format(&list, normalized, sizeof(normalized));
+        media_playlist_destroy(&list);
         if (result == ASCIICHAT_OK)
           memcpy(input, normalized, strlen(normalized) + 1);
       }

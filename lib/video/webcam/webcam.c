@@ -2,14 +2,15 @@
 /**
  * @file os/webcam.c
  * @ingroup webcam
- * @brief 📷 Cross-platform webcam abstraction layer for Media Foundation (Windows) and V4L2 (Linux)
+ * @brief 📷 Cross-platform webcam abstraction layer for Media Foundation
+ * (Windows) and V4L2 (Linux)
  */
 
 #include <stdio.h>
 
-#include <ascii-chat/video/webcam/webcam.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/video/rgba/image.h>
+#include <ascii-chat/video/webcam/webcam.h>
 
 void webcam_print_init_error_help(asciichat_error_t error_code) {
   // Platform-specific error messages and troubleshooting help
@@ -46,22 +47,28 @@ void webcam_print_init_error_help(asciichat_error_t error_code) {
   (void)error_code;
   safe_fprintf(stderr, "\n");
   safe_fprintf(stderr, "On macOS, you may need to grant camera permissions:\n");
-  safe_fprintf(stderr, "* Say \"yes\" to the popup about system camera access that you see when running this program for the "
+  safe_fprintf(stderr, "* Say \"yes\" to the popup about system camera access "
+                       "that you see when running this program for the "
                        "first time.\n");
-  safe_fprintf(stderr, "* If you said \"no\" to the popup, go to System Preferences > Security & Privacy > Privacy > Camera.\n");
-  safe_fprintf(stderr, "   Now flip the switch next to your terminal application in that privacy list to allow ascii-chat to "
+  safe_fprintf(stderr, "* If you said \"no\" to the popup, go to System Preferences > "
+                       "Security & Privacy > Privacy > Camera.\n");
+  safe_fprintf(stderr, "   Now flip the switch next to your terminal application in "
+                       "that privacy list to allow ascii-chat to "
                        "access your camera.\n");
   safe_fprintf(stderr, "   Then just run this program again.\n");
   (void)fflush(stderr);
 #elif defined(_WIN32)
   if (error_code == ERROR_WEBCAM_IN_USE) {
-    // Device is in use by another application - this is a fatal error on Windows
+    // Device is in use by another application - this is a fatal error on
+    // Windows
     safe_fprintf(stderr, "\n");
     safe_fprintf(stderr, "Webcam is already in use by another application.\n");
-    safe_fprintf(stderr, "Windows allows only one application to access the webcam at a time.\n");
+    safe_fprintf(stderr, "Windows allows only one application to access the "
+                         "webcam at a time.\n");
     safe_fprintf(stderr, "\n");
     safe_fprintf(stderr, "To use ascii-chat with multiple clients, try these alternatives:\n");
-    safe_fprintf(stderr, "  --test-pattern    Generate a colorful test pattern instead of using webcam\n");
+    safe_fprintf(stderr, "  --test-pattern    Generate a colorful test pattern "
+                         "instead of using webcam\n");
     safe_fprintf(stderr, "  --file VIDEO.mp4  Use a video file as input (to be implemented)\n");
     safe_fprintf(stderr, "\n");
     safe_fprintf(stderr, "Example: ascii-chat client --test-pattern\n");

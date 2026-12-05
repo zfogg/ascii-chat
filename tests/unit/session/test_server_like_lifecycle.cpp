@@ -14,29 +14,31 @@
  * These tests prevent regressions from commits:
  * - 6f79aa6e1 (discovery-service SIGTERM responsiveness)
  * - 607e2f74d / 0a8b82a05 (WebSocket shutdown/join behavior)
- * - 8014240dc / 64e352c20 (ACDS handshake ordering and WebSocket handshake behavior)
+ * - 8014240dc / 64e352c20 (ACDS handshake ordering and WebSocket handshake
+ * behavior)
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date April 2026
  */
 
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#include <stdbool.h>
 
-#include <ascii-chat/common.h>
+#include "common/session/server_like.h"
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/common.h>
 #include <libplatform/atomic.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include "common/session/server_like.h"
 
 /* ============================================================================
  * Test Utilities and Mocks
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /** Track test lifecycle events for assertion */
 typedef struct {
@@ -45,8 +47,9 @@ typedef struct {
   int interrupt_signal_num;
   bool cleanup_called;
   bool websocket_clients_allowed;
-  atomic_t init_progress;              // Stage of initialization (0=none, 1=start, 2=end)
-  atomic_t client_connect_during_init; // Did client connect while init was running?
+  atomic_t init_progress; // Stage of initialization (0=none, 1=start, 2=end)
+  atomic_t
+      client_connect_during_init; // Did client connect while init was running?
 } test_lifecycle_t;
 
 static test_lifecycle_t g_test_state = {
@@ -98,7 +101,8 @@ static void *mock_tcp_handler(void *arg __attribute__((unused))) {
 
 /* ============================================================================
  * Test Cases
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * Test: WebSocket thread only starts after mode init succeeds
@@ -107,7 +111,8 @@ static void *mock_tcp_handler(void *arg __attribute__((unused))) {
  * event loop thread does NOT start until mode init completes (step 9).
  * This prevents clients from arriving before mode state is ready.
  */
-TEST_CASE("server_like_lifecycle/websocket_thread_starts_after_init", "[server_like_lifecycle] [unit]") {
+TEST_CASE("server_like_lifecycle/websocket_thread_starts_after_init",
+          "[server_like_lifecycle] [unit]") {
   memset(&g_test_state, 0, sizeof(g_test_state));
 
   REQUIRE(g_test_state.init_called == false);
@@ -132,14 +137,16 @@ TEST_CASE("server_like_lifecycle/websocket_thread_starts_after_init", "[server_l
  * This prevents regressions from commit 6f79aa6e1 which fixed
  * discovery-service SIGTERM responsiveness during startup.
  */
-TEST_CASE("server_like_lifecycle/early_sigterm_during_init_handled", "[server_like_lifecycle] [unit]") {
+TEST_CASE("server_like_lifecycle/early_sigterm_during_init_handled",
+          "[server_like_lifecycle] [unit]") {
   memset(&g_test_state, 0, sizeof(g_test_state));
 
   // Verify initial state
   REQUIRE(session_server_like_shutdown_requested() == false);
 
-  // Verify that mode init can detect early SIGTERM via session_server_like_shutdown_requested()
-  // Regression test for commit 6f79aa6e1 (discovery-service SIGTERM responsiveness)
+  // Verify that mode init can detect early SIGTERM via
+  // session_server_like_shutdown_requested() Regression test for commit
+  // 6f79aa6e1 (discovery-service SIGTERM responsiveness)
 }
 
 /**
@@ -151,7 +158,8 @@ TEST_CASE("server_like_lifecycle/early_sigterm_during_init_handled", "[server_li
  * This prevents the undefined behavior bug where function pointers
  * with mismatched signatures were being cast.
  */
-TEST_CASE("server_like_lifecycle/signal_handler_signature_correct", "[server_like_lifecycle] [unit]") {
+TEST_CASE("server_like_lifecycle/signal_handler_signature_correct",
+          "[server_like_lifecycle] [unit]") {
   // This test is compile-time validated: if the signature is wrong,
   // the assignment will fail type checking.
   //
@@ -171,7 +179,8 @@ TEST_CASE("server_like_lifecycle/signal_handler_signature_correct", "[server_lik
  *
  * Example: if init_fn fails before rwlock_init, cleanup still works.
  */
-TEST_CASE("server_like_lifecycle/partial_init_cleanup_safe", "[server_like_lifecycle] [unit]") {
+TEST_CASE("server_like_lifecycle/partial_init_cleanup_safe",
+          "[server_like_lifecycle] [unit]") {
   // This test would require a more sophisticated mock that can:
   // 1. Fail at specific initialization points
   // 2. Verify that only initialized resources are cleaned up
@@ -193,7 +202,8 @@ TEST_CASE("server_like_lifecycle/partial_init_cleanup_safe", "[server_like_lifec
  * The shutdown flag is atomic and set by the signal handler,
  * allowing clean shutdown detection during early initialization stages.
  */
-TEST_CASE("server_like_lifecycle/shutdown_flag_persistence", "[server_like_lifecycle] [unit]") {
+TEST_CASE("server_like_lifecycle/shutdown_flag_persistence",
+          "[server_like_lifecycle] [unit]") {
   // The shutdown flag g_shutdown_requested in server_like.c is atomic
   // and persists from signal handler through mode init completion.
   // Modes can check session_server_like_shutdown_requested() at any point.

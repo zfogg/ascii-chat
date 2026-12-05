@@ -1,9 +1,9 @@
-#include <ascii-chat/network/browser/transport.h>
-#include <ascii-chat/network/acip/prepare.h>
-#include <ascii-chat/network/packet/packet.h>
-#include <ascii-chat/buffer.h>
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/buffer.h>
 #include <ascii-chat/crypto/session.h>
+#include <ascii-chat/network/acip/prepare.h>
+#include <ascii-chat/network/browser/transport.h>
+#include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/util/time.h>
 #include <string.h>
 

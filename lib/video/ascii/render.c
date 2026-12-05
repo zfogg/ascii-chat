@@ -8,18 +8,18 @@
 #define ASCII_TEMPORAL_MAX_INTERVAL_NS 250000000ULL
 #define ASCII_TEMPORAL_COLOR_TIME_NS 50000000ULL
 
-#include <ascii-chat/otel.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/video/ascii/render/common.h>
-#include <libplatform/util/string.h>
-#include <ascii-chat/video/ascii/common.h>
-#include <ascii-chat/video/ascii/output_buffer.h>
-#include <ascii-chat/video/terminal/ansi.h>
+#include <ascii-chat/otel.h>
 #include <ascii-chat/util/overflow.h>
 #include <ascii-chat/util/string.h>
-#include <string.h>
-#include <limits.h>
+#include <ascii-chat/video/ascii/common.h>
+#include <ascii-chat/video/ascii/output_buffer.h>
+#include <ascii-chat/video/ascii/render/common.h>
 #include <ascii-chat/video/ascii/simd/cells.h>
+#include <ascii-chat/video/terminal/ansi.h>
+#include <libplatform/util/string.h>
+#include <limits.h>
+#include <string.h>
 
 /* Keep the compatibility matcher self-contained while the production
  * renderer uses the split common/stabilizer implementation. */
@@ -134,7 +134,8 @@ uint32_t ascii_stabilizer_choose(ascii_temporal_cell_t *cell, const uint8_t samp
     uint64_t margin = candidate_error / 8 + 128;
     if (previous_error != UINT64_MAX && (previous_error <= candidate_error || previous_error - candidate_error <= margin))
       result = cell->glyph;
-    // Weight depends on elapsed time, avoiding a different response at each FPS.
+    // Weight depends on elapsed time, avoiding a different response at each
+    // FPS.
     unsigned weight = (unsigned)(elapsed_ns * 256 / (elapsed_ns + ASCII_TEMPORAL_COLOR_TIME_NS));
     output_color = temporal_blend_color(cell->color, color, weight);
   }
@@ -258,7 +259,8 @@ char *ascii_render(const image_t *image, const char *palette, ascii_color_t mode
     ops->lookup(frame.luma, frame.table, frame.glyph, frame.width);
     if (mode == ASCII_COLOR_16 || mode == ASCII_COLOR_256) {
       if (errors) {
-        // Floyd-Steinberg error propagation is ordered; the other stages remain SIMD.
+        // Floyd-Steinberg error propagation is ordered; the other stages remain
+        // SIMD.
         for (int x = 0; x < image->w; ++x) {
           uint32_t pixel = frame.packed[x];
           frame.index[x] = rgb_to_16color_dithered((int)(pixel >> 16), (int)((pixel >> 8) & 255), (int)(pixel & 255), x, y, image->w, image->h, errors);
@@ -492,7 +494,8 @@ void ascii_frame_emit_halfrow(ascii_frame_t *frame, ascii_color_t mode, bool mor
 
 /* Compare a small spatial image patch against glyph coverage masks.
  * The source is fitted at 8x8 samples per output cell, then averaged to 4x4.
- * ASCII coverage comes from DejaVu Sans Mono; real terminal fonts may differ. */
+ * ASCII coverage comes from DejaVu Sans Mono; real terminal fonts may differ.
+ */
 #include "glyph_masks.h"
 
 #define GLYPH_ASCII_COUNT 95
@@ -557,9 +560,10 @@ typedef struct {
   int sum, tone, energy;
   uint32_t key;
   /**
-   * @brief For glyph candidate, this is the live record that ties `sum`, `tone`, `energy`, `key` together. The owning
-   * code creates it, updates it while work is active, and releases its handles and pointed-to storage before freeing
-   * the record.
+   * @brief For glyph candidate, this is the live record that ties `sum`,
+   * `tone`, `energy`, `key` together. The owning code creates it, updates it
+   * while work is active, and releases its handles and pointed-to storage
+   * before freeing the record.
    */
 } glyph_candidate_t;
 

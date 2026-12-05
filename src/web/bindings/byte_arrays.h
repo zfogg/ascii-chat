@@ -1,6 +1,6 @@
 #pragma once
-#include <emscripten/val.h>
 #include <cstdint>
+#include <emscripten/val.h>
 #include <vector>
 
 inline std::vector<uint8_t> binding_copy_input(emscripten::val bytes) {

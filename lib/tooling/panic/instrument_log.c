@@ -3,9 +3,10 @@
  * @ingroup tooling
  * @brief Debug instrumentation logging runtime implementation
  *
- * Implements the runtime logging infrastructure for source-code instrumentation.
- * Captures execution traces with filtering, rate limiting, and coverage analysis.
- * See include/ascii-chat/tooling/panic/instrument_log.h for the public API.
+ * Implements the runtime logging infrastructure for source-code
+ * instrumentation. Captures execution traces with filtering, rate limiting, and
+ * coverage analysis. See include/ascii-chat/tooling/panic/instrument_log.h for
+ * the public API.
  */
 
 // SPDX-License-Identifier: MIT
@@ -19,17 +20,17 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define INSTRUMENT_LOG_KEY_BUFFER_SIZE 8
 
-#include <ascii-chat/tooling/panic/instrument_log.h>
 #include <ascii-chat/common.h>
-#include <libplatform/mutex.h>
 #include <ascii-chat/common/sync.h>
-#include <libplatform/filesystem.h>
-#include <libplatform/system.h>
-#include <util/string.h>
-#include <libplatform/thread.h>
+#include <ascii-chat/tooling/panic/instrument_log.h>
 #include <ascii-chat/util/path.h>
-#include <libplatform/lifecycle.h>
 #include <ascii-chat/util/time.h>
+#include <libplatform/filesystem.h>
+#include <libplatform/lifecycle.h>
+#include <libplatform/mutex.h>
+#include <libplatform/system.h>
+#include <libplatform/thread.h>
+#include <util/string.h>
 
 #include <ctype.h>
 #include <errno.h>
@@ -91,15 +92,19 @@ typedef enum asciichat_instr_selector_type {
 } asciichat_instr_selector_type_t;
 
 /**
- * @brief Selector for filtering instrumentation output by file, function, or module
+ * @brief Selector for filtering instrumentation output by file, function, or
+ * module
  * @brief Dynamic array of instrumentation selectors for filtering output
- * @brief asciichat instr runtime keeps the values that move through the subsystem: `fd`, `pid`, `thread_id`,
- * `sequence`. Some members are pointers into caller- or subsystem-owned memory, so lifetime follows the API that
+ * @brief asciichat instr runtime keeps the values that move through the
+ * subsystem: `fd`, `pid`, `thread_id`, `sequence`. Some members are pointers
+ * into caller- or subsystem-owned memory, so lifetime follows the API that
  * populated them rather than the struct copy itself.
- * @brief Selector for filtering instrumentation output by file, function, or module
+ * @brief Selector for filtering instrumentation output by file, function, or
+ * module
  */
 typedef struct asciichat_instr_only_selector {
-  asciichat_instr_selector_type_t type; ///< Type of selector (file substring, glob, function glob, or module)
+  asciichat_instr_selector_type_t type; ///< Type of selector (file substring,
+                                        ///< glob, function glob, or module)
   char *pattern;                        ///< Pattern to match (file/function glob pattern)
   char *module;                         ///< Module name for module-based filtering
 } asciichat_instr_only_selector_t;
@@ -116,8 +121,8 @@ typedef struct asciichat_instr_only_list {
 /**
  * @brief Per-thread instrumentation runtime state
  *
- * Tracks state for source code instrumentation logging, including file descriptors,
- * filter configuration, and rate limiting for the current thread.
+ * Tracks state for source code instrumentation logging, including file
+ * descriptors, filter configuration, and rate limiting for the current thread.
  */
 typedef struct asciichat_instr_runtime {
   int fd;                              ///< Log file descriptor (-1 if not open)
@@ -129,8 +134,10 @@ typedef struct asciichat_instr_runtime {
   bool filters_enabled;                ///< Whether any filters are active
   const char *filter_include;          ///< File path substring to include (from env var)
   const char *filter_exclude;          ///< File path substring to exclude (from env var)
-  const char *filter_function_include; ///< Function name substring to include (from env var)
-  const char *filter_function_exclude; ///< Function name substring to exclude (from env var)
+  const char *filter_function_include; ///< Function name substring to include
+                                       ///< (from env var)
+  const char *filter_function_exclude; ///< Function name substring to exclude
+                                       ///< (from env var)
   const char *filter_thread;           ///< Thread ID filter (from env var)
 #if ASCII_INSTR_SOURCE_PRINT_HAVE_REGEX
   regex_t include_regex;             ///< Compiled regex for file path inclusion
@@ -138,9 +145,11 @@ typedef struct asciichat_instr_runtime {
   regex_t exclude_regex;             ///< Compiled regex for file path exclusion
   bool exclude_regex_valid;          ///< Whether exclude_regex was successfully compiled
   regex_t function_include_regex;    ///< Compiled regex for function name inclusion
-  bool function_include_regex_valid; ///< Whether function_include_regex was successfully compiled
+  bool function_include_regex_valid; ///< Whether function_include_regex was
+                                     ///< successfully compiled
   regex_t function_exclude_regex;    ///< Compiled regex for function name exclusion
-  bool function_exclude_regex_valid; ///< Whether function_exclude_regex was successfully compiled
+  bool function_exclude_regex_valid; ///< Whether function_exclude_regex was
+                                     ///< successfully compiled
 #endif
   uint32_t rate;                              ///< Rate limiting: log every Nth call
   bool rate_enabled;                          ///< Whether rate limiting is enabled
@@ -284,7 +293,8 @@ void asciichat_instr_runtime_global_destroy(void) {
   g_instrumentation_enabled_checked = false;
   g_instrumentation_enabled = false;
 
-  // Reset g_disable_write so instrumentation can be re-enabled in subsequent tests
+  // Reset g_disable_write so instrumentation can be re-enabled in subsequent
+  // tests
   g_disable_write = false;
 }
 
@@ -295,11 +305,12 @@ void asciichat_instr_log_line(const char *file_path, uint32_t line_number, const
   }
   g_logging_reentry_guard = true;
 
-  // Instrumentation is enabled by default when the binary is built with Source Print.
-  // Set ASCII_INSTR_SOURCE_PRINT_ENABLE=0 to disable tracing at runtime.
+  // Instrumentation is enabled by default when the binary is built with Source
+  // Print. Set ASCII_INSTR_SOURCE_PRINT_ENABLE=0 to disable tracing at runtime.
   if (!g_instrumentation_enabled_checked) {
     const char *enable_env = SAFE_GETENV("ASCII_INSTR_SOURCE_PRINT_ENABLE");
-    // Default to enabled (true) - only disable if explicitly set to "0", "false", "off", or "no"
+    // Default to enabled (true) - only disable if explicitly set to "0",
+    // "false", "off", or "no"
     if (enable_env != NULL && enable_env[0] != '\0') {
       g_instrumentation_enabled = asciichat_instr_env_is_enabled(enable_env);
     } else {
@@ -374,8 +385,10 @@ void asciichat_instr_log_line(const char *file_path, uint32_t line_number, const
   const char *elapsed_field = (elapsed_buf[0] != '\0') ? elapsed_buf : "-";
 
   const char *safe_file_path = (file_path != NULL) ? file_path : "<unknown>";
-  pos += safe_snprintf(buffer + pos, sizeof(buffer) - pos, "pid=%d tid=%llu seq=%llu ts=%.*s.%09ldZ elapsed=%s file=%s line=%u func=%s macro=%u snippet=", runtime->pid,
-                       (unsigned long long)runtime->thread_id, (unsigned long long)runtime->sequence, (int)ts_len, timestamp, nsec, elapsed_field, safe_file_path, line_number,
+  pos += safe_snprintf(buffer + pos, sizeof(buffer) - pos,
+                       "pid=%d tid=%llu seq=%llu ts=%.*s.%09ldZ elapsed=%s "
+                       "file=%s line=%u func=%s macro=%u snippet=",
+                       runtime->pid, (unsigned long long)runtime->thread_id, (unsigned long long)runtime->sequence, (int)ts_len, timestamp, nsec, elapsed_field, safe_file_path, line_number,
                        function_name ? function_name : "<unknown>", (unsigned)is_macro_expansion);
 
   if (snippet != NULL) {
@@ -494,11 +507,14 @@ static bool asciichat_instr_build_log_path(asciichat_instr_runtime_t *runtime) {
       fprintf(stderr, "ASCII_INSTR: Using custom log path: %s\n", custom_log_file);
     }
 
-    // For instrumentation log files, bypass strict path validation since this is a debug feature
-    // Just normalize the path to an absolute path without security checks
+    // For instrumentation log files, bypass strict path validation since this
+    // is a debug feature Just normalize the path to an absolute path without
+    // security checks
     char *expanded = expand_path(custom_log_file);
     if (!expanded) {
-      log_warn("Failed to expand ASCII_CHAT_DEBUG_SELF_SOURCE_CODE_LOG_FILE path: %s", custom_log_file);
+      log_warn("Failed to expand ASCII_CHAT_DEBUG_SELF_SOURCE_CODE_LOG_FILE "
+               "path: %s",
+               custom_log_file);
       return false;
     }
 
@@ -510,7 +526,8 @@ static bool asciichat_instr_build_log_path(asciichat_instr_runtime_t *runtime) {
         SAFE_FREE(expanded);
         return false;
       }
-      // Check if expanded already starts with a separator to avoid double separators
+      // Check if expanded already starts with a separator to avoid double
+      // separators
       if (strlen(expanded) > 0 && expanded[0] == PATH_DELIM) {
         safe_snprintf(absolute_buf, sizeof(absolute_buf), "%s%s", cwd_buf, expanded);
       } else {
@@ -556,7 +573,8 @@ static bool asciichat_instr_build_log_path(asciichat_instr_runtime_t *runtime) {
 
     // Build log file name
     if (g_output_dir_set) {
-      // When output directory is explicitly set, use unique naming with pid and tid
+      // When output directory is explicitly set, use unique naming with pid and
+      // tid
       if (safe_snprintf(runtime->log_path, sizeof(runtime->log_path), "%s%c%s-%d-%llu.log", output_dir_buf, PATH_DELIM, ASCII_INSTR_SOURCE_PRINT_DEFAULT_BASENAME, runtime->pid,
                         (unsigned long long)runtime->thread_id) >= (int)sizeof(runtime->log_path)) {
         return false;
@@ -569,7 +587,8 @@ static bool asciichat_instr_build_log_path(asciichat_instr_runtime_t *runtime) {
     }
   }
 
-  // Explicit output directories are validated during initialization and receive a generated filename.
+  // Explicit output directories are validated during initialization and receive
+  // a generated filename.
   if (!is_custom_path && !g_output_dir_set) {
     char *validated_log_path = NULL;
     asciichat_error_t validate_result = path_validate_user_path(runtime->log_path, PATH_ROLE_LOG_FILE, &validated_log_path);

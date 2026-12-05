@@ -2,12 +2,13 @@
  * @file network/rate_limit/sqlite.c
  * @brief 💾 SQLite rate limiting backend
  *
- * Persistent implementation for acds discovery server where persistence is needed.
+ * Persistent implementation for acds discovery server where persistence is
+ * needed.
  */
 
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/network/rate_limit/sqlite.h>
 #include <ascii-chat/otel.h>
-#include <ascii-chat/log/log.h>
 #include <ascii-chat/util/time.h>
 #include <sqlite3.h>
 #include <string.h>
@@ -15,8 +16,9 @@
 #include "../../discovery/queries_generated.h"
 
 /**
- * @brief This is the handoff point for sqlite backend. Callers fill `db` before passing it on; consumers read the
- * values during the operation and return ownership only where the member contract explicitly says they do.
+ * @brief This is the handoff point for sqlite backend. Callers fill `db` before
+ * passing it on; consumers read the values during the operation and return
+ * ownership only where the member contract explicitly says they do.
  * @brief SQLite backend data
  */
 typedef struct {
@@ -166,7 +168,8 @@ void *sqlite_backend_create(const char *db_path) {
 
   // Database handle will be set after creation by ACDS
   // This is a placeholder backend that will be initialized later
-  log_debug("SQLite rate limiter backend allocated (database will be set externally)");
+  log_debug("SQLite rate limiter backend allocated (database will be set "
+            "externally)");
   return backend;
 }
 

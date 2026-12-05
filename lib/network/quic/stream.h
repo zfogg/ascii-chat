@@ -22,9 +22,10 @@ typedef struct {
   bool failed;
   bool finished;
   /**
-   * @brief The useful part of acip quic stream reader is in `preamble_used`, `traffic_class`, `packets`, `failed`:
-   * together they describe what is pending, who owns it, and how much data is valid. Keep the object with its parent
-   * operation and use the parent cleanup path.
+   * @brief The useful part of acip quic stream reader is in `preamble_used`,
+   * `traffic_class`, `packets`, `failed`: together they describe what is
+   * pending, who owns it, and how much data is valid. Keep the object with its
+   * parent operation and use the parent cleanup path.
    */
 } quic_stream_reader_t;
 

@@ -1,15 +1,16 @@
 /**
  * @file video/output_buffer.c
  * @ingroup video
- * @brief 📝 Output buffer helpers for efficient string building in ASCII rendering pipeline
+ * @brief 📝 Output buffer helpers for efficient string building in ASCII
+ * rendering pipeline
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define VIDEO_ASCII_OUTPUT_BUFFER_TMP_BUFFER_SIZE 10
 
-#include <ascii-chat/video/ascii/output_buffer.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/video/ascii/common.h>
+#include <ascii-chat/video/ascii/output_buffer.h>
 #include <ascii-chat/video/ascii/sgr.h>
 
 /*****************************************************************************/

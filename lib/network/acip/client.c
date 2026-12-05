@@ -1,30 +1,31 @@
-#include <ascii-chat/otel.h>
 #include <ascii-chat/network/acip/backpressure.h>
+#include <ascii-chat/otel.h>
 /**
  * @file network/acip/client.c
  * @brief ACIP client-side protocol implementation
  * @ingroup acip
  *
  * Client-side packet sending and receiving for ascii-chat protocol.
- * Handles client→server communication (image frames, join/leave, streaming control).
+ * Handles client→server communication (image frames, join/leave, streaming
+ * control).
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
  */
 
-#include <ascii-chat/network/acip/client.h>
-#include <ascii-chat/network/acip/send.h>
-#include <ascii-chat/network/acip/handlers.h>
-#include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/buffer.h>
-#include <ascii-chat/log/log.h>
 #include <ascii-chat/common.h>
-#include <recast/defer.h>
+#include <ascii-chat/crypto/crypto.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/network/acip/client.h>
+#include <ascii-chat/network/acip/handlers.h>
+#include <ascii-chat/network/acip/send.h>
+#include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/overflow.h>
-#include <ascii-chat/crypto/crypto.h>
 #include <ascii-chat/video/h265/encoder.h>
 #include <ascii-chat/video/rgba/image.h>
+#include <recast/defer.h>
 #include <string.h>
 
 // =============================================================================

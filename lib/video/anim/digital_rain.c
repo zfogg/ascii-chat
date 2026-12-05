@@ -5,20 +5,21 @@
  */
 
 #include "backends.h"
-#include <recast/defer.h>
-#include <ascii-chat/video/anim/digital_rain.h>
-#include <ascii-chat/video/rgba/color_filter.h>
 #include <ascii-chat/debug/memory.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/util/utf8.h>
+#include <ascii-chat/video/anim/digital_rain.h>
+#include <ascii-chat/video/rgba/color_filter.h>
 #include <math.h>
+#include <recast/defer.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdio.h>
 
 /* ============================================================================
  * Math Helpers
- * ============================================================================ */
+ * ============================================================================
+ */
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -43,7 +44,8 @@ static inline float fract(float x) {
 
 /* ============================================================================
  * Core Algorithm
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * Calculate rain brightness for a given position and time
@@ -75,8 +77,9 @@ static float get_rain_brightness(digital_rain_t *rain, int col, int row, float s
   return 0.45f + 0.55f * tail;
 }
 
-// Ordered by approximate ink coverage in a monospace terminal. Keeping mutations
-// within a group preserves the source image's shading and leaves spaces untouched.
+// Ordered by approximate ink coverage in a monospace terminal. Keeping
+// mutations within a group preserves the source image's shading and leaves
+// spaces untouched.
 static const char *glyph_groups[] = {".,'`", ":;-_", "!|/\\()[]{}", "iltfrxnvczXYUJLC", "oahkbdpqwmZO0Q", "*+?%&$#@MWB8"};
 
 int digital_rain_glyph_group(uint32_t codepoint) {
@@ -105,7 +108,8 @@ static uint32_t mutate_glyph(uint32_t codepoint, int col, int row, float time) {
 
 /* ============================================================================
  * Initialization and Cleanup
- * ============================================================================ */
+ * ============================================================================
+ */
 
 digital_rain_t *digital_rain_init(int num_columns, int num_rows) {
   if (num_columns <= 0 || num_rows <= 0) {
@@ -199,7 +203,8 @@ void digital_rain_reset(digital_rain_t *rain) {
 
 /* ============================================================================
  * Parameter Adjustment
- * ============================================================================ */
+ * ============================================================================
+ */
 
 void digital_rain_set_fall_speed(digital_rain_t *rain, float speed) {
   if (rain) {
@@ -251,7 +256,8 @@ void digital_rain_set_color_from_filter(digital_rain_t *rain, color_filter_t fil
 
 /* ============================================================================
  * Frame Processing
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * Parse ANSI truecolor sequence and extract RGB values
@@ -446,7 +452,8 @@ char *digital_rain_render_at(digital_rain_t *rain, const char *frame, float seco
 
     float head;
     float brightness = get_rain_brightness(rain, col, row, sim_time, &head);
-    // Update once per cell, independently of how many ANSI sequences precede it.
+    // Update once per cell, independently of how many ANSI sequences precede
+    // it.
     if (row < rain->num_rows && col < rain->num_columns) {
       size_t idx = (size_t)row * (size_t)rain->num_columns + (size_t)col;
       if (!rain->first_frame)

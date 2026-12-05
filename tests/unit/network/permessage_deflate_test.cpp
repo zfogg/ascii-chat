@@ -1,5 +1,5 @@
-#include <catch2/generators/catch_generators_all.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators_all.hpp>
 /**
  * @file permessage_deflate_test.c
  * @brief Tests for permessage-deflate WebSocket compression
@@ -11,19 +11,20 @@
  * - Data integrity verification
  */
 
-#include <string.h>
 #include <stdlib.h>
+#include <string.h>
 #include <zlib.h>
 
-#include <ascii-chat/tests/logging.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/tests/logging.h>
 
 // Test suite with quiet logging
 /**
  * Helper to compress data with DEFLATE (RFC 7692 format)
  * Uses standard zlib deflate compression
  */
-static int deflate_compress(const uint8_t *input, size_t input_len, uint8_t **output, size_t *output_len) {
+static int deflate_compress(const uint8_t *input, size_t input_len,
+                            uint8_t **output, size_t *output_len) {
   if (!input || input_len == 0 || !output || !output_len) {
     return -1;
   }
@@ -71,7 +72,9 @@ static int deflate_compress(const uint8_t *input, size_t input_len, uint8_t **ou
  * Helper to decompress data with DEFLATE (RFC 7692 format)
  * Simulates what libwebsockets does internally
  */
-static int deflate_decompress(const uint8_t *input, size_t input_len, uint8_t *output, size_t output_len, size_t *decompressed_len) {
+static int deflate_decompress(const uint8_t *input, size_t input_len,
+                              uint8_t *output, size_t output_len,
+                              size_t *decompressed_len) {
   if (!input || input_len == 0 || !output || output_len == 0) {
     return -1;
   }
@@ -161,7 +164,8 @@ TEST_CASE("permessage_deflate/small_messages", "[permessage_deflate] [unit]") {
   uint8_t *decompressed = SAFE_MALLOC(msg_size, uint8_t *);
   REQUIRE((decompressed) != nullptr);
   size_t decompressed_len = 0;
-  ret = deflate_decompress(compressed, compressed_len, decompressed, msg_size, &decompressed_len);
+  ret = deflate_decompress(compressed, compressed_len, decompressed, msg_size,
+                           &decompressed_len);
   REQUIRE((ret) == (0));
   REQUIRE((decompressed_len) == (msg_size));
 
@@ -193,7 +197,8 @@ TEST_CASE("permessage_deflate/medium_messages", "[permessage_deflate] [unit]") {
   uint8_t *decompressed = SAFE_MALLOC(msg_size, uint8_t *);
   REQUIRE((decompressed) != nullptr);
   size_t decompressed_len = 0;
-  ret = deflate_decompress(compressed, compressed_len, decompressed, msg_size, &decompressed_len);
+  ret = deflate_decompress(compressed, compressed_len, decompressed, msg_size,
+                           &decompressed_len);
   REQUIRE((ret) == (0));
   REQUIRE((decompressed_len) == (msg_size));
   REQUIRE((memcmp(original, decompressed, msg_size)) == (0));
@@ -206,7 +211,8 @@ TEST_CASE("permessage_deflate/medium_messages", "[permessage_deflate] [unit]") {
 /**
  * Theory: Various compression patterns
  */
-TEST_CASE("permessage_deflate/compression_patterns", "[permessage_deflate] [unit]") {
+TEST_CASE("permessage_deflate/compression_patterns",
+          "[permessage_deflate] [unit]") {
   int pattern = GENERATE(0, 1, 2, 3);
   size_t msg_size = 8192;
 
@@ -228,7 +234,8 @@ TEST_CASE("permessage_deflate/compression_patterns", "[permessage_deflate] [unit
   uint8_t *decompressed = SAFE_MALLOC(msg_size, uint8_t *);
   REQUIRE((decompressed) != nullptr);
   size_t decompressed_len = 0;
-  ret = deflate_decompress(compressed, compressed_len, decompressed, msg_size, &decompressed_len);
+  ret = deflate_decompress(compressed, compressed_len, decompressed, msg_size,
+                           &decompressed_len);
   REQUIRE((ret) == (0));
   REQUIRE((memcmp(original, decompressed, msg_size)) == (0));
 
@@ -241,7 +248,8 @@ TEST_CASE("permessage_deflate/compression_patterns", "[permessage_deflate] [unit
  * Test: Buffer overflow prevention - large message
  * Ensure decompression doesn't write beyond output buffer
  */
-TEST_CASE("permessage_deflate/buffer_overflow_protection", "[permessage_deflate] [unit]") {
+TEST_CASE("permessage_deflate/buffer_overflow_protection",
+          "[permessage_deflate] [unit]") {
   size_t msg_size = 256 * 1024; // 256KB - large video frame
 
   uint8_t *original = SAFE_MALLOC(msg_size, uint8_t *);
@@ -263,7 +271,8 @@ TEST_CASE("permessage_deflate/buffer_overflow_protection", "[permessage_deflate]
   memset(beyond_buffer, 0xAA, 256);
 
   size_t decompressed_len = 0;
-  ret = deflate_decompress(compressed, compressed_len, decompressed, msg_size, &decompressed_len);
+  ret = deflate_decompress(compressed, compressed_len, decompressed, msg_size,
+                           &decompressed_len);
   REQUIRE((ret) == (0));
   REQUIRE((decompressed_len) == (msg_size));
 
@@ -280,7 +289,8 @@ TEST_CASE("permessage_deflate/buffer_overflow_protection", "[permessage_deflate]
  * Test: Fragmented message handling
  * Simulate receiving a message in multiple fragments
  */
-TEST_CASE("permessage_deflate/fragmented_decompression", "[permessage_deflate] [unit]") {
+TEST_CASE("permessage_deflate/fragmented_decompression",
+          "[permessage_deflate] [unit]") {
   size_t total_size = 128 * 1024; // 128KB total message
 
   uint8_t *original = SAFE_MALLOC(total_size, uint8_t *);
@@ -290,7 +300,8 @@ TEST_CASE("permessage_deflate/fragmented_decompression", "[permessage_deflate] [
   // Compress entire message
   uint8_t *compressed = NULL;
   size_t compressed_len = 0;
-  int ret = deflate_compress(original, total_size, &compressed, &compressed_len);
+  int ret =
+      deflate_compress(original, total_size, &compressed, &compressed_len);
   REQUIRE((ret) == (0));
 
   // Fragment the compressed bytes, which can be much shorter than the input.
@@ -315,7 +326,8 @@ TEST_CASE("permessage_deflate/fragmented_decompression", "[permessage_deflate] [
 
   size_t offset = 0;
   for (size_t i = 0; i < num_fragments; i++) {
-    size_t chunk_size = (i < num_fragments - 1) ? fragment_size : (compressed_len - offset);
+    size_t chunk_size =
+        (i < num_fragments - 1) ? fragment_size : (compressed_len - offset);
     REQUIRE((chunk_size) > (0));
 
     stream.avail_in = chunk_size;
@@ -342,7 +354,8 @@ TEST_CASE("permessage_deflate/fragmented_decompression", "[permessage_deflate] [
  * Test: Invalid/corrupted compressed data
  * Ensure decompression fails gracefully with corrupted input
  */
-TEST_CASE("permessage_deflate/corrupted_data_handling", "[permessage_deflate] [unit]") {
+TEST_CASE("permessage_deflate/corrupted_data_handling",
+          "[permessage_deflate] [unit]") {
   size_t msg_size = 16384;
 
   uint8_t *original = SAFE_MALLOC(msg_size, uint8_t *);
@@ -363,10 +376,12 @@ TEST_CASE("permessage_deflate/corrupted_data_handling", "[permessage_deflate] [u
   REQUIRE((decompressed) != nullptr);
   size_t decompressed_len = 0;
 
-  ret = deflate_decompress(compressed, compressed_len, decompressed, msg_size, &decompressed_len);
+  ret = deflate_decompress(compressed, compressed_len, decompressed, msg_size,
+                           &decompressed_len);
 
   // Decompression should fail or produce corrupted data
-  REQUIRE((ret != 0 || decompressed_len == 0 || memcmp(original, decompressed, msg_size) != 0));
+  REQUIRE((ret != 0 || decompressed_len == 0 ||
+           memcmp(original, decompressed, msg_size) != 0));
 
   SAFE_FREE(original);
   SAFE_FREE(compressed);
@@ -394,7 +409,8 @@ TEST_CASE("permessage_deflate/empty_message", "[permessage_deflate] [unit]") {
  * Test: Very large message (video frame size)
  * Ensure large messages are handled without buffer overflows
  */
-TEST_CASE("permessage_deflate/large_video_frame", "[permessage_deflate] [unit]") {
+TEST_CASE("permessage_deflate/large_video_frame",
+          "[permessage_deflate] [unit]") {
   // Typical video frame: 1920x1080 RGB = 6,220,800 bytes
   // But test with smaller version: 640x480 RGB = 921,600 bytes
   size_t msg_size = 921600;
@@ -424,12 +440,14 @@ TEST_CASE("permessage_deflate/large_video_frame", "[permessage_deflate] [unit]")
   REQUIRE((decompressed) != nullptr);
   size_t decompressed_len = 0;
 
-  ret = deflate_decompress(compressed, compressed_len, decompressed, msg_size, &decompressed_len);
+  ret = deflate_decompress(compressed, compressed_len, decompressed, msg_size,
+                           &decompressed_len);
   REQUIRE((ret) == (0));
   REQUIRE((decompressed_len) == (msg_size));
   REQUIRE((memcmp(original, decompressed, msg_size)) == (0));
 
-  log_info("Video frame compression: %zu bytes -> %zu bytes (ratio=%.2f%%)", msg_size, compressed_len, ratio * 100.0f);
+  log_info("Video frame compression: %zu bytes -> %zu bytes (ratio=%.2f%%)",
+           msg_size, compressed_len, ratio * 100.0f);
 
   SAFE_FREE(original);
   SAFE_FREE(compressed);
@@ -440,7 +458,8 @@ TEST_CASE("permessage_deflate/large_video_frame", "[permessage_deflate] [unit]")
  * Test: Multiple sequential messages
  * Ensure compression state doesn't leak between messages
  */
-TEST_CASE("permessage_deflate/sequential_messages", "[permessage_deflate] [unit]") {
+TEST_CASE("permessage_deflate/sequential_messages",
+          "[permessage_deflate] [unit]") {
   size_t msg_size = 65536;
   int num_messages = 5;
 
@@ -451,14 +470,16 @@ TEST_CASE("permessage_deflate/sequential_messages", "[permessage_deflate] [unit]
 
     uint8_t *compressed = NULL;
     size_t compressed_len = 0;
-    int ret = deflate_compress(original, msg_size, &compressed, &compressed_len);
+    int ret =
+        deflate_compress(original, msg_size, &compressed, &compressed_len);
     REQUIRE((ret) == (0));
 
     uint8_t *decompressed = SAFE_MALLOC(msg_size, uint8_t *);
     REQUIRE((decompressed) != nullptr);
     size_t decompressed_len = 0;
 
-    ret = deflate_decompress(compressed, compressed_len, decompressed, msg_size, &decompressed_len);
+    ret = deflate_decompress(compressed, compressed_len, decompressed, msg_size,
+                             &decompressed_len);
     REQUIRE((ret) == (0));
     REQUIRE((memcmp(original, decompressed, msg_size)) == (0));
 

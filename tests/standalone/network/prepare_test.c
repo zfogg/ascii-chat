@@ -1,7 +1,8 @@
 #include "prepare_fixture.h"
 #include <ascii-chat/network/websocket/internal.h>
 
-static atomic_t close_ready, close_go, close_finished, service_release, service_exited;
+static atomic_t close_ready, close_go, close_finished, service_release,
+    service_exited;
 
 static void *gated_service(void *unused) {
   (void)unused;
@@ -30,11 +31,13 @@ static void close_ownership(acip_transport_t *transport) {
   transport->methods->interrupt(transport);
   CHECK(thread_join(&ws->service_thread, NULL) == ASCIICHAT_OK);
   ws->service_running = false;
-  CHECK(platform_thread_create(&ws->service_thread, "gated_service", gated_service, NULL) == ASCIICHAT_OK);
+  CHECK(platform_thread_create(&ws->service_thread, "gated_service",
+                               gated_service, NULL) == ASCIICHAT_OK);
   ws->service_running = true;
   platform_thread_t closers[2];
   for (unsigned i = 0; i < 2; ++i)
-    CHECK(platform_thread_create(&closers[i], "concurrent_close", concurrent_close, transport) == ASCIICHAT_OK);
+    CHECK(platform_thread_create(&closers[i], "concurrent_close",
+                                 concurrent_close, transport) == ASCIICHAT_OK);
   uint64_t deadline = time_get_ns() + 2 * NS_PER_SEC_INT;
   while (atomic_load_int(&close_ready) < 2 && time_get_ns() < deadline)
     platform_sleep_ms(1);

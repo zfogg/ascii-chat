@@ -4,9 +4,9 @@
  * @ingroup platform
  */
 
+#include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/audio/analysis.h>
 #include <ascii-chat/audio/audio.h>
-#include <ascii-chat/asciichat_errno.h>
 #include <stdbool.h>
 
 void audio_ring_buffer_clear(audio_ring_buffer_t *) {

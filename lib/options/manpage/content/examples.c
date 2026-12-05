@@ -4,14 +4,14 @@
  * @ingroup options_manpage
  */
 
-#include <ascii-chat/options/manpage/content/examples.h>
-#include <ascii-chat/log/log.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/options/manpage.h>
+#include <ascii-chat/options/manpage/content/examples.h>
+#include <sodium.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sodium.h>
 
 /**
  * @brief Mode name mapping for bitmask extraction
@@ -104,7 +104,8 @@ char *manpage_content_generate_examples(const options_config_t *config) {
     const example_descriptor_t *example = &config->examples[i];
 
     // Get all mode names from bitmask (examples can apply to multiple modes)
-    // For man pages, we only show each example once, randomly selecting one mode
+    // For man pages, we only show each example once, randomly selecting one
+    // mode
     size_t num_modes = 0;
     const char **mode_names = get_all_mode_names_from_bitmask(example->mode_bitmask, &num_modes);
 
@@ -117,7 +118,8 @@ char *manpage_content_generate_examples(const options_config_t *config) {
     offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".TP\n");
     offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".B ascii-chat");
 
-    // Add mode name if applicable (randomly select one mode for multi-mode examples)
+    // Add mode name if applicable (randomly select one mode for multi-mode
+    // examples)
     if (num_modes > 0) {
       size_t selected_mode = randombytes_uniform((uint32_t)num_modes);
       if (mode_names[selected_mode]) {

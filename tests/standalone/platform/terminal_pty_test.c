@@ -1,33 +1,35 @@
-#include <libplatform/terminal.h>
-#include <libplatform/system.h>
-#include <libplatform/filesystem.h>
-#include <options/rcu.h>
-#include <options/options.h>
+#include "../../../src/common/session/display.h"
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
-#include <string.h>
-#include <ascii-chat/util/password.h>
-#include <ascii-chat/tui/errno_stacks.h>
-#include <libplatform/thread.h>
-#include <ascii-chat/tui/input.h>
 #include <ascii-chat/tui/controller.h>
-#include <libplatform/keyboard.h>
-#include <ascii-chat/tui/update_banner.h>
-#include <ascii-chat/tui/render_progress.h>
-#include <ascii-chat/tui/prompt.h>
+#include <ascii-chat/tui/errno_stacks.h>
 #include <ascii-chat/tui/error_popup.h>
+#include <ascii-chat/tui/input.h>
 #include <ascii-chat/tui/keyboard_help.h>
-#include "../../../src/common/session/display.h"
+#include <ascii-chat/tui/prompt.h>
+#include <ascii-chat/tui/render_progress.h>
+#include <ascii-chat/tui/update_banner.h>
+#include <ascii-chat/util/password.h>
+#include <libplatform/filesystem.h>
+#include <libplatform/keyboard.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
+#include <libplatform/thread.h>
+#include <options/options.h>
+#include <options/rcu.h>
+#include <string.h>
 
-#define REQUIRE(condition)                                                               \
-  do {                                                                                   \
-    if (!(condition))                                                                    \
-      return SET_ERRNO(ERROR_INVALID_STATE, "Terminal contract failed: %s", #condition); \
+#define REQUIRE(condition)                                                     \
+  do {                                                                         \
+    if (!(condition))                                                          \
+      return SET_ERRNO(ERROR_INVALID_STATE, "Terminal contract failed: %s",    \
+                       #condition);                                            \
   } while (0)
 
 static bool wait_for_screen(ui_screen_t screen) {
   uint64_t deadline = ui_input_deadline(5);
-  while (ui_controller_current_screen() != screen && !ui_input_expired(deadline))
+  while (ui_controller_current_screen() != screen &&
+         !ui_input_expired(deadline))
     platform_sleep_ms(1);
   return ui_controller_current_screen() == screen;
 }
@@ -35,7 +37,9 @@ static bool wait_for_screen(ui_screen_t screen) {
 static asciichat_error_t probe(const char *mode) {
   if (strcmp(mode, "modal-lifecycle") == 0) {
     REQUIRE(keyboard_init() == ASCIICHAT_OK);
-    REQUIRE(ui_controller_present(UI_SCREEN_LOGS, 1, (terminal_size_t){.cols = 40, .rows = 6}, "PARENT-LOGS", 11) == ASCIICHAT_OK);
+    REQUIRE(ui_controller_present(UI_SCREEN_LOGS, 1,
+                                  (terminal_size_t){.cols = 40, .rows = 6},
+                                  "PARENT-LOGS", 11) == ASCIICHAT_OK);
     REQUIRE(ui_controller_current_screen() == UI_SCREEN_LOGS);
     REQUIRE(ui_prompt_present("Modal", "", 0, false) == ASCIICHAT_OK);
     keyboard_help_toggle_terminal(1);
@@ -47,7 +51,9 @@ static asciichat_error_t probe(const char *mode) {
     ui_controller_dismiss(UI_SCREEN_PROMPT, UI_SCREEN_LOGS);
     REQUIRE(ui_controller_current_screen() == UI_SCREEN_LOGS);
     // A rejected submission must leave the owner and retained terminal intact.
-    REQUIRE(ui_controller_submit(UI_SCREEN_PROMPT, 1, (terminal_size_t){.cols = 40, .rows = 6}, NULL, "x", 1) == ERROR_INVALID_PARAM);
+    REQUIRE(ui_controller_submit(UI_SCREEN_PROMPT, 1,
+                                 (terminal_size_t){.cols = 40, .rows = 6}, NULL,
+                                 "x", 1) == ERROR_INVALID_PARAM);
     CLEAR_ERRNO();
     REQUIRE(ui_controller_current_screen() == UI_SCREEN_ERROR);
     keyboard_help_toggle_terminal(1);
@@ -70,9 +76,11 @@ static asciichat_error_t probe(const char *mode) {
         REQUIRE(platform_write_all(1, "COVER-DRAINED", 13) == 13);
         // Leave the rest of the burst queued until the driver restores size.
         // Recovery must drain more than one poll's budget without dismissing.
-        while (ui_controller_state().covered && !ui_input_expired(error_deadline))
+        while (ui_controller_state().covered &&
+               !ui_input_expired(error_deadline))
           platform_sleep_ms(1);
-        while (keyboard_input_available() && !ui_input_expired(error_deadline)) {
+        while (keyboard_input_available() &&
+               !ui_input_expired(error_deadline)) {
           (void)ui_input_read_key(UI_SCREEN_LOGS);
           REQUIRE(ui_error_popup_visible());
         }
@@ -85,17 +93,21 @@ static asciichat_error_t probe(const char *mode) {
     ui_controller_remove(UI_SCREEN_LOGS);
     ui_controller_dismiss(UI_SCREEN_PROMPT, UI_SCREEN_LOGS);
     REQUIRE(ui_controller_interactive_screen() == -1);
-    REQUIRE(ui_controller_present(UI_SCREEN_LOGS, 1, (terminal_size_t){.cols = 40, .rows = 6}, "NEW-LOGS", 8) == ASCIICHAT_OK);
+    REQUIRE(ui_controller_present(UI_SCREEN_LOGS, 1,
+                                  (terminal_size_t){.cols = 40, .rows = 6},
+                                  "NEW-LOGS", 8) == ASCIICHAT_OK);
     REQUIRE(ui_prompt_present("Replaced modal", "", 0, false) == ASCIICHAT_OK);
     ui_controller_select_interactive(UI_SCREEN_LOGS);
     ui_controller_dismiss(UI_SCREEN_PROMPT, -1);
     REQUIRE(ui_controller_current_screen() == UI_SCREEN_LOGS);
     char answer[32] = {0};
-    REQUIRE(ui_input_prompt("Answer then Enter", answer, sizeof(answer), PROMPT_OPTS_DEFAULT) == ASCIICHAT_OK);
+    REQUIRE(ui_input_prompt("Answer then Enter", answer, sizeof(answer),
+                            PROMPT_OPTS_DEFAULT) == ASCIICHAT_OK);
     REQUIRE(strcmp(answer, "answer") == 0);
     REQUIRE(!update_banner_is_overlay_open());
     REQUIRE(ui_controller_current_screen() == UI_SCREEN_LOGS);
-    REQUIRE(ui_input_prompt("Cancel with Escape", answer, sizeof(answer), PROMPT_OPTS_DEFAULT) != ASCIICHAT_OK);
+    REQUIRE(ui_input_prompt("Cancel with Escape", answer, sizeof(answer),
+                            PROMPT_OPTS_DEFAULT) != ASCIICHAT_OK);
     CLEAR_ERRNO();
     REQUIRE(ui_controller_interactive_screen() == UI_SCREEN_LOGS);
     error_deadline = ui_input_deadline(30);
@@ -105,7 +117,8 @@ static asciichat_error_t probe(const char *mode) {
     REQUIRE(ui_controller_current_screen() == UI_SCREEN_LOGS);
     prompt_opts_t opts = PROMPT_OPTS_DEFAULT;
     opts.timeout_seconds = 1;
-    REQUIRE(ui_input_prompt("Wait for timeout", answer, sizeof(answer), opts) == ERROR_PROMPT_TIMEOUT);
+    REQUIRE(ui_input_prompt("Wait for timeout", answer, sizeof(answer), opts) ==
+            ERROR_PROMPT_TIMEOUT);
     CLEAR_ERRNO();
     REQUIRE(ui_controller_interactive_screen() == UI_SCREEN_LOGS);
     error_deadline = ui_input_deadline(30);
@@ -152,14 +165,22 @@ static asciichat_error_t probe(const char *mode) {
     REQUIRE(terminal_set_echo(false) == ASCIICHAT_OK);
     REQUIRE(platform_write_all(1, "READY", 5) == 5);
     char acknowledgement = 0;
-    REQUIRE((platform_read(0, &acknowledgement, 1) == 1 && acknowledgement == 'x'));
+    REQUIRE(
+        (platform_read(0, &acknowledgement, 1) == 1 && acknowledgement == 'x'));
     REQUIRE(terminal_set_raw_mode(false) == ASCIICHAT_OK);
     REQUIRE(terminal_set_echo(true) == ASCIICHAT_OK);
     REQUIRE(platform_write_all(1, "RESTORED", 8) == 8);
-    REQUIRE((platform_read(0, &acknowledgement, 1) == 1 && acknowledgement == 'y'));
-  } else if (strcmp(mode, "password") == 0 || strcmp(mode, "password-cancel") == 0 || strcmp(mode, "password-box") == 0) {
+    REQUIRE(
+        (platform_read(0, &acknowledgement, 1) == 1 && acknowledgement == 'y'));
+  } else if (strcmp(mode, "password") == 0 ||
+             strcmp(mode, "password-cancel") == 0 ||
+             strcmp(mode, "password-box") == 0) {
     char password[32];
-    int result = strcmp(mode, "password-box") == 0 ? prompt_password("Test passphrase", password, sizeof(password)) : prompt_password_simple("Test passphrase", password, sizeof(password));
+    int result =
+        strcmp(mode, "password-box") == 0
+            ? prompt_password("Test passphrase", password, sizeof(password))
+            : prompt_password_simple("Test passphrase", password,
+                                     sizeof(password));
     if (strcmp(mode, "password-cancel") != 0) {
       REQUIRE(result == 0);
       REQUIRE(strcmp(password, "sécret") == 0);
@@ -184,12 +205,13 @@ static asciichat_error_t probe(const char *mode) {
     REQUIRE(!update_banner_show_prompt(NULL));
     update_banner_wait_for_check();
     REQUIRE(options_set_bool("strip_ansi", true) == ASCIICHAT_OK);
-    update_check_result_t result = {.check_succeeded = true,
-                                    .update_available = true,
-                                    .current_version = "v7.1.0",
-                                    .latest_version = "v8.2.0",
-                                    .current_sha = "1234567890abcdef",
-                                    .release_url = "https://example.invalid/releases/v8.2.0"};
+    update_check_result_t result = {
+        .check_succeeded = true,
+        .update_available = true,
+        .current_version = "v7.1.0",
+        .latest_version = "v8.2.0",
+        .current_sha = "1234567890abcdef",
+        .release_url = "https://example.invalid/releases/v8.2.0"};
     update_banner_set_result(&result);
     REQUIRE(update_banner_has_update());
     // The banner owns a copy; changing the caller's storage must not change it.
@@ -200,7 +222,8 @@ static asciichat_error_t probe(const char *mode) {
     REQUIRE(display != NULL);
     REQUIRE(keyboard_init() == ASCIICHAT_OK);
     bool wants_update = update_banner_show_prompt(display);
-    bool expected = strcmp(mode, "update-y") == 0 || strcmp(mode, "update-enter") == 0;
+    bool expected =
+        strcmp(mode, "update-y") == 0 || strcmp(mode, "update-enter") == 0;
     REQUIRE(wants_update == expected);
     if (wants_update)
       update_banner_print_instructions();
@@ -215,7 +238,8 @@ static asciichat_error_t probe(const char *mode) {
     render_progress_finalize(NULL);
     render_progress_destroy(NULL);
     REQUIRE(terminal_set_raw_mode(true) == ASCIICHAT_OK);
-    render_progress_t *progress = render_progress_create(true, "/tmp/output\033[2J\n.mp4");
+    render_progress_t *progress =
+        render_progress_create(true, "/tmp/output\033[2J\n.mp4");
     REQUIRE(progress != NULL);
     char preview[] = "FIRST-PREVIEW\nsecond-line";
     render_progress_frame(progress, preview, true);
@@ -260,7 +284,8 @@ static asciichat_error_t probe(const char *mode) {
     REQUIRE(!ui_errno_stacks_visible());
     REQUIRE(!ui_errno_stacks_handle_key('j'));
     asciichat_error_context_t frames[8];
-    asciichat_errno_snapshot_t snapshot = errno_snapshot(thread_current_id(), frames, 8);
+    asciichat_errno_snapshot_t snapshot =
+        errno_snapshot(thread_current_id(), frames, 8);
     REQUIRE(snapshot.total == 2);
     REQUIRE(snapshot.copied == 2);
     for (size_t i = 0; i < snapshot.copied; ++i)
@@ -274,7 +299,8 @@ static asciichat_error_t probe(const char *mode) {
 #endif
   } else if (strcmp(mode, "dark") == 0 || strcmp(mode, "light") == 0) {
     REQUIRE(terminal_has_dark_background() == (strcmp(mode, "dark") == 0));
-  } else if (strcmp(mode, "background") == 0 || strcmp(mode, "bad-background") == 0) {
+  } else if (strcmp(mode, "background") == 0 ||
+             strcmp(mode, "bad-background") == 0) {
     uint8_t r = 17, g = 34, b = 51;
     bool result = terminal_query_background_color(&r, &g, &b);
     if (strcmp(mode, "background") == 0) {
@@ -295,7 +321,8 @@ int main(int argc, char **argv) {
   if (shared) {
     if (asciichat_shared_init(NULL, false, true) != ASCIICHAT_OK)
       return 2;
-    char *options[] = {"terminal-fixture", "--no-check-update", "mirror", "--audio=false", "--splash-screen=false"};
+    char *options[] = {"terminal-fixture", "--no-check-update", "mirror",
+                       "--audio=false", "--splash-screen=false"};
     if (options_init((int)ARRAY_SIZE(options), options) != ASCIICHAT_OK)
       return 2;
   } else {
@@ -307,7 +334,8 @@ int main(int argc, char **argv) {
   asciichat_error_t result = probe(argv[1]);
   if (result != ASCIICHAT_OK) {
     char failure[2048];
-    int length = snprintf(failure, sizeof(failure), "PROBE FAILED: %s\n", asciichat_error_format(NULL, result));
+    int length = snprintf(failure, sizeof(failure), "PROBE FAILED: %s\n",
+                          asciichat_error_format(NULL, result));
     if (length > 0)
       platform_write_all(2, failure, MIN((size_t)length, sizeof(failure) - 1));
   }

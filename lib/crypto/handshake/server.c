@@ -210,7 +210,7 @@ asciichat_error_t crypto_handshake_server_auth_challenge(crypto_handshake_contex
   bool client_sent_identity = false;
   const size_t identity_size = ED25519_PUBLIC_KEY_SIZE;
   const size_t signature_size = ED25519_SIGNATURE_SIZE;
-  SAFE_MALLOC_DEFER_FREE(client_ephemeral_key, ctx->crypto_ctx.public_key_size, uint8_t *);
+  SAFE_MALLOC_DEFER_FREE(client_ephemeral_key, simple_size, uint8_t *);
   SAFE_MALLOC_DEFER_FREE(client_identity_key, identity_size, uint8_t *);
   SAFE_MALLOC_DEFER_FREE(client_signature, signature_size, uint8_t *);
 

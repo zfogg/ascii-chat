@@ -9,7 +9,8 @@
  *
  * - Test pattern: Procedurally generated color grids
  * - File: Local video files (MP4, MKV, AVI, etc.) via FFmpeg
- * - URL: Remote streams (HTTP, RTSP, HLS, DASH, YouTube, etc.) via FFmpeg + yt-dlp
+ * - URL: Remote streams (HTTP, RTSP, HLS, DASH, YouTube, etc.) via FFmpeg +
+ * yt-dlp
  * - Webcam: Live camera input via PortAudio/libwebsockets
  *
  * Each media source is decoded to RGBA, then:
@@ -19,8 +20,8 @@
  */
 
 #include <ascii-chat/asciichat_errno.h>
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 
 typedef struct h265_client_context h265_client_context_t;
 typedef struct h265_client_encoder h265_client_encoder_t;
@@ -63,9 +64,10 @@ void h265_client_context_destroy(h265_client_context_t *ctx);
  *
  * Examples:
  *   h265_client_init_media_source(ctx, H265_SOURCE_FILE, "/path/to/video.mp4")
- *   h265_client_init_media_source(ctx, H265_SOURCE_URL, "https://www.youtube.com/watch?v=...")
- *   h265_client_init_media_source(ctx, H265_SOURCE_WEBCAM, "/dev/video0")
- *   h265_client_init_media_source(ctx, H265_SOURCE_TEST_PATTERN, NULL)
+ *   h265_client_init_media_source(ctx, H265_SOURCE_URL,
+ * "https://www.youtube.com/watch?v=...") h265_client_init_media_source(ctx,
+ * H265_SOURCE_WEBCAM, "/dev/video0") h265_client_init_media_source(ctx,
+ * H265_SOURCE_TEST_PATTERN, NULL)
  */
 asciichat_error_t h265_client_init_media_source(h265_client_context_t *ctx, h265_media_source_t source_type, const char *source_location);
 

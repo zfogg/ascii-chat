@@ -1,24 +1,26 @@
 /**
  * @file video/simd/common.c
  * @ingroup video
- * @brief 🔧 Shared SIMD utilities: initialization, cleanup, and architecture-specific resource management
+ * @brief 🔧 Shared SIMD utilities: initialization, cleanup, and
+ * architecture-specific resource management
  */
 
 #include <ascii-chat/common.h>
-#include <ascii-chat/video/ascii/common.h>
+#include <ascii-chat/common/sync.h>
 #include <ascii-chat/uthash.h>
-#include <ascii-chat/video/ascii/palette.h>
 #include <ascii-chat/util/fnv1a.h>
 #include <ascii-chat/util/time.h>
-#include <libplatform/lifecycle.h>
-#include <ascii-chat/common/sync.h>
-#include <libplatform/cpu.h>
-#include <time.h>
-#include <math.h>
+#include <ascii-chat/video/ascii/common.h>
+#include <ascii-chat/video/ascii/palette.h>
 #include <libplatform/atomic.h>
+#include <libplatform/cpu.h>
+#include <libplatform/lifecycle.h>
+#include <math.h>
+#include <time.h>
 
 // Include SIMD architecture headers for cleanup functions
-// Note: Only ONE SIMD implementation is compiled based on highest available instruction set
+// Note: Only ONE SIMD implementation is compiled based on highest available
+// instruction set
 #if SIMD_SUPPORT_NEON
 #include <ascii-chat/video/ascii/neon.h>
 #elif SIMD_SUPPORT_AVX2
@@ -38,7 +40,8 @@ static lifecycle_t g_default_palette_lc = LIFECYCLE_INIT;
 global_dec3_cache_t g_dec3_cache = {0};
 char g_default_luminance_palette[ASCII_LUMINANCE_LEVELS] = {0};
 
-// Build 64-entry glyph LUT for vqtbl4q_u8 and other architecture's instrinsics (UTF-8 aware)
+// Build 64-entry glyph LUT for vqtbl4q_u8 and other architecture's instrinsics
+// (UTF-8 aware)
 void build_ramp64(uint8_t ramp64[RAMP64_SIZE], const char *ascii_chars) {
   if (!ascii_chars) {
     // Fallback to space character
@@ -90,7 +93,8 @@ void build_ramp64(uint8_t ramp64[RAMP64_SIZE], const char *ascii_chars) {
 
 // Cache eviction helper functions
 double calculate_cache_eviction_score(uint64_t last_access_time, uint32_t access_count, uint64_t creation_time, uint64_t current_time) {
-  // Protect against unsigned underflow if times are inconsistent (clock adjustments, etc.)
+  // Protect against unsigned underflow if times are inconsistent (clock
+  // adjustments, etc.)
   uint64_t age_ns = (current_time >= last_access_time) ? (current_time - last_access_time) : 0;
   uint64_t total_age_ns = (current_time >= creation_time) ? (current_time - creation_time) : 0;
 
@@ -103,7 +107,8 @@ double calculate_cache_eviction_score(uint64_t last_access_time, uint32_t access
   // Aging factor: frequency bonus decays over time (5-minute half-life)
   double aging_factor = exp(-(double)age_seconds / CACHE_FREQUENCY_DECAY_TIME);
 
-  // Recent access bonus: strong protection for recently used (1-minute protection)
+  // Recent access bonus: strong protection for recently used (1-minute
+  // protection)
   double recency_bonus = exp(-(double)age_seconds / CACHE_RECENCY_SCALE);
 
   // Cache lifetime penalty: prevent immortal caches (1-hour max lifetime)
@@ -131,7 +136,8 @@ static utf8_palette_cache_t **g_utf8_heap = NULL; // Min-heap array
 static size_t g_utf8_heap_size = 0;               // Current entries in heap
 static const size_t g_utf8_heap_capacity = 2048;  // Max heap size (matching uthash capacity)
 
-// char_index_ramp_cache removed - data is already stored in utf8_palette_cache_t.char_index_ramp[64]
+// char_index_ramp_cache removed - data is already stored in
+// utf8_palette_cache_t.char_index_ramp[64]
 
 // Initialize UTF-8 cache system with min-heap (thread-safe)
 static bool init_utf8_cache_system(void) {
@@ -268,7 +274,8 @@ static bool try_insert_with_eviction_utf8(uint32_t hash, utf8_palette_cache_t *n
   }
 
   // Now attempt insertion (should succeed with freed space)
-  // Note: uthash doesn't have a failure path for insertion, so we handle eviction proactively
+  // Note: uthash doesn't have a failure path for insertion, so we handle
+  // eviction proactively
   HASH_ADD_INT(g_utf8_cache_table, key, new_cache);
 
   // Success: add to min-heap
@@ -278,7 +285,8 @@ static bool try_insert_with_eviction_utf8(uint32_t hash, utf8_palette_cache_t *n
   return true;
 }
 
-// char_ramp_cache functions removed - data already available in utf8_palette_cache_t
+// char_ramp_cache functions removed - data already available in
+// utf8_palette_cache_t
 
 // Get or create UTF-8 palette cache for a given palette
 utf8_palette_cache_t *get_utf8_palette_cache(const char *ascii_chars) {
@@ -318,7 +326,8 @@ utf8_palette_cache_t *get_utf8_palette_cache(const char *ascii_chars) {
       rwlock_wrlock(&g_utf8_cache_rwlock);
 
       // Re-lookup cache entry after lock upgrade
-      // Another thread could have evicted this entry while we were upgrading locks
+      // Another thread could have evicted this entry while we were upgrading
+      // locks
       utf8_palette_cache_t *cache_relookup = NULL;
       HASH_FIND_INT(g_utf8_cache_table, &saved_key, cache_relookup);
       if (cache_relookup) {
@@ -328,7 +337,8 @@ utf8_palette_cache_t *get_utf8_palette_cache(const char *ascii_chars) {
         double new_score = calculate_cache_eviction_score(last_access, access_count, cache_relookup->creation_time, current_time);
         utf8_heap_update_score(cache_relookup, new_score);
       }
-      // If cache_relookup is NULL, entry was evicted - skip update (not an error)
+      // If cache_relookup is NULL, entry was evicted - skip update (not an
+      // error)
 
       rwlock_wrunlock(&g_utf8_cache_rwlock);
     } else {
@@ -384,13 +394,15 @@ utf8_palette_cache_t *get_utf8_palette_cache(const char *ascii_chars) {
   try_insert_with_eviction_utf8(palette_hash, cache);
 
   // WASM: Skip debug log to avoid blocking render loop on main thread
-  // log_debug("UTF8_CACHE: Created new cache for palette='%s' (hash=0x%x)", ascii_chars, palette_hash);
+  // log_debug("UTF8_CACHE: Created new cache for palette='%s' (hash=0x%x)",
+  // ascii_chars, palette_hash);
 
   rwlock_wrunlock(&g_utf8_cache_rwlock);
   return cache;
 }
 
-// Build 256-entry UTF-8 cache for direct luminance lookup (monochrome renderers)
+// Build 256-entry UTF-8 cache for direct luminance lookup (monochrome
+// renderers)
 void build_utf8_luminance_cache(const char *ascii_chars, utf8_char_t cache[256]) {
   if (!ascii_chars || !cache)
     return;
@@ -418,7 +430,8 @@ void build_utf8_luminance_cache(const char *ascii_chars, utf8_char_t cache[256])
       char_infos[char_count].byte_len = 4;
       p += 4;
     } else {
-      // ASCII characters (0x00-0x7F) and invalid sequences: treat as single byte
+      // ASCII characters (0x00-0x7F) and invalid sequences: treat as single
+      // byte
       char_infos[char_count].byte_len = 1;
       p++;
     }
@@ -474,7 +487,8 @@ void build_utf8_ramp64_cache(const char *ascii_chars, utf8_char_t cache64[64], u
       char_infos[char_count].byte_len = 4;
       p += 4;
     } else {
-      // ASCII characters (0x00-0x7F) and invalid sequences: treat as single byte
+      // ASCII characters (0x00-0x7F) and invalid sequences: treat as single
+      // byte
       char_infos[char_count].byte_len = 1;
       p++;
     }
@@ -503,7 +517,8 @@ void build_utf8_ramp64_cache(const char *ascii_chars, utf8_char_t cache64[64], u
   }
 }
 
-// char_index_ramp_cache functions removed - data already available in utf8_palette_cache_t.char_index_ramp[64]
+// char_index_ramp_cache functions removed - data already available in
+// utf8_palette_cache_t.char_index_ramp[64]
 
 // No callback needed - uthash iteration handles cleanup directly
 
@@ -589,8 +604,8 @@ void init_dec3(void) {
 /**
  * @brief Initialize default luminance palette
  *
- * Builds the default luminance-to-character mapping using the standard ASCII palette.
- * Used by legacy functions and fallback cases.
+ * Builds the default luminance-to-character mapping using the standard ASCII
+ * palette. Used by legacy functions and fallback cases.
  */
 static void do_init_default_luminance_palette(void) {
   const size_t len = DEFAULT_ASCII_PALETTE_LEN;

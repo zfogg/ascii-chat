@@ -4,22 +4,22 @@
  * @ingroup options
  *
  * Implements handler functions for each option type (bool, int, string, etc.)
- * that handle checking if set, applying environment variables, parsing CLI args,
- * and formatting help placeholders.
+ * that handle checking if set, applying environment variables, parsing CLI
+ * args, and formatting help placeholders.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
  */
 
-#include <ascii-chat/options/enums.h>
 #include <ascii-chat/options/builder/internal.h>
 #include <ascii-chat/options/common.h>
+#include <ascii-chat/options/enums.h>
 #include <ascii-chat/util/string.h>
-#include <string.h>
-#include <limits.h>
-#include <stdlib.h>
 #include <errno.h>
+#include <limits.h>
 #include <math.h>
+#include <stdlib.h>
+#include <string.h>
 
 // Forward declarations
 static bool is_set_bool(const void *field, const option_descriptor_t *desc);
@@ -134,7 +134,8 @@ static asciichat_error_t apply_env_bool(void *field, const char *env_value, cons
   }
 
   if (!env_value && current_value != default_val) {
-    return ASCIICHAT_OK; // Preserve a configured value when the environment is unset.
+    return ASCIICHAT_OK; // Preserve a configured value when the environment is
+                         // unset.
   }
 
   bool value = false;
@@ -161,7 +162,8 @@ static asciichat_error_t apply_env_int(void *field, const char *env_value, const
     }
     return ASCIICHAT_OK;
   }
-  // No env var — apply descriptor default only if field hasn't been changed from descriptor default
+  // No env var — apply descriptor default only if field hasn't been changed
+  // from descriptor default
   int current_value = 0;
   memcpy(&current_value, field, sizeof(int));
   int default_val = desc->default_value ? *(const int *)desc->default_value : 0;
@@ -201,7 +203,8 @@ static asciichat_error_t apply_env_string(void *field, const char *env_value, co
 
 static asciichat_error_t apply_env_double(void *field, const char *env_value, const option_descriptor_t *desc) {
   if (!env_value || env_value[0] == '\0')
-    return ASCIICHAT_OK; // Preserve the existing value when the environment is unset.
+    return ASCIICHAT_OK; // Preserve the existing value when the environment is
+                         // unset.
   char *endptr;
   errno = 0;
   double value = strtod(env_value, &endptr);
@@ -261,7 +264,10 @@ static asciichat_error_t parse_bool_value(const char *value_str, bool *out_value
   }
 
   // Invalid value
-  return SET_ERRNO(ERROR_USAGE, "Invalid boolean value for --%s: '%s' (use: true/false, yes/no, 1/0, on/off)", desc ? desc->long_name : "unknown", value_str);
+  return SET_ERRNO(ERROR_USAGE,
+                   "Invalid boolean value for --%s: '%s' (use: true/false, "
+                   "yes/no, 1/0, on/off)",
+                   desc ? desc->long_name : "unknown", value_str);
 }
 
 static asciichat_error_t apply_cli_bool(void *field, const char *opt_value, const option_descriptor_t *desc) {
@@ -305,7 +311,10 @@ static asciichat_error_t apply_cli_int(void *field, const char *opt_value, const
   if (desc && desc->metadata.numeric_range.max != 0) {
     if (int_value < desc->metadata.numeric_range.min || int_value > desc->metadata.numeric_range.max) {
       if (desc->long_name && strcmp(desc->long_name, "webcam-index") == 0) {
-        return SET_ERRNO(ERROR_USAGE, "Webcam index %d is invalid; use a non-negative index (run --list-webcams to see devices)", int_value);
+        return SET_ERRNO(ERROR_USAGE,
+                         "Webcam index %d is invalid; use a non-negative index "
+                         "(run --list-webcams to see devices)",
+                         int_value);
       }
       return SET_ERRNO(ERROR_USAGE, "Value %d out of range [%d-%d]", int_value, desc->metadata.numeric_range.min, desc->metadata.numeric_range.max);
     }
@@ -343,7 +352,8 @@ static asciichat_error_t apply_cli_double(void *field, const char *opt_value, co
 
   char *endptr;
   double value = strtod(opt_value, &endptr);
-  // Check: endptr must have advanced past the input, and must be at the string end
+  // Check: endptr must have advanced past the input, and must be at the string
+  // end
   if (endptr == opt_value || *endptr != '\0') {
     return ERROR_USAGE;
   }

@@ -11,8 +11,8 @@
 #define OPTIONS_MANPAGE_FORMATTER_DATE_BUFFER_SIZE 32
 #define OPTIONS_MANPAGE_FORMATTER_FULL_NAME_BUFFER_SIZE 256
 
-#include <ascii-chat/options/manpage/formatter.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/options/manpage/formatter.h>
 #include <libplatform/system.h>
 #include <stdio.h>
 #include <string.h>

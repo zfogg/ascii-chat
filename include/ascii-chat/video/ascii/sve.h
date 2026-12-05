@@ -15,10 +15,10 @@
  * @date August 2025
  */
 
-#include <stdint.h>
-#include <stddef.h>
-#include <stdbool.h>
 #include <ascii-chat/video/rgba/image.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -44,11 +44,13 @@ char *render_ascii_mono_sve(const image_t *image, const char *ascii_chars);
  * @param use_background Use background colors
  * @param use_256color Use 256-color mode (vs truecolor)
  * @param ascii_chars Character palette
- * @return Allocated ASCII string with ANSI codes (caller must free), or NULL on error
+ * @return Allocated ASCII string with ANSI codes (caller must free), or NULL on
+ * error
  *
  * @ingroup video
  */
-char *render_ascii_color_sve(const image_t *image, bool use_background, bool use_256color, const char *ascii_chars);
+char *render_ascii_color_sve(const image_t *image, bool use_background,
+                             bool use_256color, const char *ascii_chars);
 
 /**
  * @brief Destroy SVE caches
@@ -62,19 +64,23 @@ void sve_caches_destroy(void);
 /** @} */
 
 #if SIMD_SUPPORT_SVE
-char *rgb_to_truecolor_halfblocks_sve(const uint8_t *rgb, int width, int height, int stride);
+char *rgb_to_truecolor_halfblocks_sve(const uint8_t *rgb, int width, int height,
+                                      int stride);
 #endif
 
 #if SIMD_SUPPORT_SVE
-char *rgb_to_256color_halfblocks_sve(const uint8_t *rgb, int width, int height, int stride, const char *palette);
+char *rgb_to_256color_halfblocks_sve(const uint8_t *rgb, int width, int height,
+                                     int stride, const char *palette);
 #endif
 
 #if SIMD_SUPPORT_SVE
-char *rgb_to_16color_halfblocks_sve(const uint8_t *rgb, int width, int height, int stride, const char *palette);
+char *rgb_to_16color_halfblocks_sve(const uint8_t *rgb, int width, int height,
+                                    int stride, const char *palette);
 #endif
 
 #if SIMD_SUPPORT_SVE
-char *rgb_to_halfblocks_sve(const uint8_t *rgb, int width, int height, int stride, const char *palette);
+char *rgb_to_halfblocks_sve(const uint8_t *rgb, int width, int height,
+                            int stride, const char *palette);
 #endif
 
 #ifdef __cplusplus

@@ -1,11 +1,11 @@
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 
-#include <recast/defer.h>
-#include <ascii-chat/network/acip/acds_sizes.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/common/limits.h>
 #include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/common.h>
+#include <ascii-chat/network/acip/acds_sizes.h>
+#include <recast/defer.h>
 /**
  * @file session/consensus.c
  * @brief Mode-agnostic ring consensus abstraction implementation
@@ -13,21 +13,24 @@
  */
 
 #include "session/consensus.h"
-#include <ascii-chat/network/consensus/state.h>
-#include <ascii-chat/network/consensus/coordinator.h>
-#include <ascii-chat/network/consensus/topology.h>
-#include <ascii-chat/network/consensus/election.h>
-#include <ascii-chat/network/consensus/metrics.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/network/consensus/coordinator.h>
+#include <ascii-chat/network/consensus/election.h>
+#include <ascii-chat/network/consensus/metrics.h>
+#include <ascii-chat/network/consensus/state.h>
+#include <ascii-chat/network/consensus/topology.h>
 #include <ascii-chat/util/endian.h>
 #include <string.h>
 
 /**
- * @brief When code needs to work with session consensus, it keeps `topology`, `coordinator`, `send_packet`,
- * `on_election` here instead of scattering it across globals. Initialization establishes the handles and sizes;
- * teardown must release any allocation, lock, thread, or callback context recorded in those fields.
- * @brief Session adapter that owns consensus topology, coordination, and election state.
+ * @brief When code needs to work with session consensus, it keeps `topology`,
+ * `coordinator`, `send_packet`, `on_election` here instead of scattering it
+ * across globals. Initialization establishes the handles and sizes; teardown
+ * must release any allocation, lock, thread, or callback context recorded in
+ * those fields.
+ * @brief Session adapter that owns consensus topology, coordination, and
+ * election state.
  *
  * The handle connects the generic consensus modules to mode-specific callbacks,
  * retains the local participant identity and leadership role, and forwards
@@ -69,7 +72,8 @@ static asciichat_error_t session_consensus_election_bridge(void *context, consen
   }
 
   // Allocate array for metrics
-  SAFE_MALLOC_DEFER_FREE(metrics, num_metrics * sizeof(participant_metrics_t), participant_metrics_t *);
+  size_t metrics_size = (size_t)num_metrics * sizeof(participant_metrics_t);
+  SAFE_MALLOC_DEFER_FREE(metrics, metrics_size, participant_metrics_t *);
   if (!metrics) {
     return SET_ERRNO(ERROR_MEMORY, "Failed to allocate metrics array");
   }
@@ -121,7 +125,10 @@ asciichat_error_t session_consensus_create(const uint8_t my_id[SESSION_ID_SIZE],
   }
 
   if (!callbacks->send_packet || !callbacks->on_election || !callbacks->get_metrics) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Required callbacks missing: send_packet=%p, on_election=%p, get_metrics=%p", callbacks->send_packet, callbacks->on_election, callbacks->get_metrics);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Required callbacks missing: send_packet=%p, "
+                     "on_election=%p, get_metrics=%p",
+                     callbacks->send_packet, callbacks->on_election, callbacks->get_metrics);
   }
 
   if (num_participants < 1 || num_participants > MAX_SESSION_PARTICIPANTS) {

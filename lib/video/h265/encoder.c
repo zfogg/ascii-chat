@@ -1,16 +1,16 @@
-#include <recast/defer.h>
 #include <ascii-chat/otel.h>
 #include <ascii-chat/stats/runtime.h>
+#include <recast/defer.h>
 /**
  * @file video/h265/encoder.c
  * @brief FFmpeg HEVC encoder for ASCII art frames
  */
 
-#include <ascii-chat/video/h265/encoder.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/debug/named.h>
 #include <ascii-chat/log/io.h>
 #include <ascii-chat/util/time.h>
+#include <ascii-chat/video/h265/encoder.h>
 #include <libplatform/system.h>
 
 #include <libavcodec/avcodec.h>
@@ -18,8 +18,8 @@
 #include <libavutil/imgutils.h>
 #include <libavutil/opt.h>
 
-#include <string.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 
 static int h265_thread_count(void) {
@@ -57,8 +57,9 @@ bool video_encoder_is_available(video_codec_t codec) {
 }
 
 /**
- * @brief h265 encoder is intentionally a small, concrete record. Fields such as `codec_ctx`, `codec`, `frame`, `packet`
- * give callers the identity and current value they need. It is normally borrowed from, or owned by, the surrounding
+ * @brief h265 encoder is intentionally a small, concrete record. Fields such as
+ * `codec_ctx`, `codec`, `frame`, `packet` give callers the identity and current
+ * value they need. It is normally borrowed from, or owned by, the surrounding
  * subsystem—not independently managed.
  */
 typedef struct h265_encoder {
@@ -139,10 +140,10 @@ h265_encoder_t *video_encoder_create(video_codec_t codec_type, uint16_t initial_
 
   enc->codec_ctx->thread_count = h265_thread_count();
 
-  // Defer avcodec_open2 to first encode call. The initial resolution (800x600) is
-  // usually wrong — the actual frame resolution is only known when the first capture
-  // arrives. Opening the codec here would create an x265 thread pool (~1s) that gets
-  // immediately discarded on reconfigure, wasting startup time.
+  // Defer avcodec_open2 to first encode call. The initial resolution (800x600)
+  // is usually wrong — the actual frame resolution is only known when the first
+  // capture arrives. Opening the codec here would create an x265 thread pool
+  // (~1s) that gets immediately discarded on reconfigure, wasting startup time.
   enc->codec_opened = false;
 
   // Allocate frame and packet
@@ -220,7 +221,8 @@ static asciichat_error_t h265_encoder_open_codec(h265_encoder_t *encoder, uint16
     av_opt_set(encoder->codec_ctx->priv_data, "forced-idr", "1", 0);
   } else {
     // FFmpeg can override zerolatency's frame-thread count with thread_count.
-    // Keep parallelism within a frame so each submitted frame is available immediately.
+    // Keep parallelism within a frame so each submitted frame is available
+    // immediately.
     av_opt_set(encoder->codec_ctx->priv_data, "x265-params", "repeat-headers=1:open-gop=0:frame-threads=1", 0);
     av_opt_set(encoder->codec_ctx->priv_data, "forced-idr", "1", 0);
   }

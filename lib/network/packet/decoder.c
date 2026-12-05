@@ -1,9 +1,9 @@
-#include <ascii-chat/network/packet/decoder.h>
-#include <ascii-chat/network/crc32.h>
-#include <ascii-chat/util/endian.h>
-#include <ascii-chat/common.h>
-#include <string.h>
 #include <ascii-chat/buffer.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/network/crc32.h>
+#include <ascii-chat/network/packet/decoder.h>
+#include <ascii-chat/util/endian.h>
+#include <string.h>
 
 void packet_decoder_reset(packet_decoder_t *decoder) {
   if (decoder) {

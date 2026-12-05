@@ -52,7 +52,7 @@ jobs:
       run:
         working-directory: web/web
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
           # The checked-in WASM manifest describes the PR head, as in preflight.
@@ -80,7 +80,7 @@ jobs:
 
       - name: Upload test reports and browser failure evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: web-unit-results
           path: |
@@ -99,7 +99,7 @@ jobs:
       run:
         working-directory: web/web
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
           # The checked-in WASM manifest describes the PR head, as in preflight.
@@ -139,7 +139,7 @@ jobs:
 
       - name: Upload test reports and browser failure evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: web-playwright-results
           path: |

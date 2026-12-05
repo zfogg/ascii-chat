@@ -15,9 +15,9 @@
 #define TOOLING_PANIC_REPORT_BUFFER_BUFFER_SIZE 8192
 
 #include <ascii-chat/common.h>
-#include <libplatform/filesystem.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/tooling/panic/instrument_log.h>
+#include <libplatform/filesystem.h>
 
 #include <ascii-chat/uthash.h>
 #include <ascii-chat/util/parsing.h>
@@ -380,7 +380,8 @@ static void print_summary(const report_config_t *config, thread_entry_t **entrie
   qsort(sorted, count, sizeof(*sorted), compare_entries);
 
   printf("Latest instrumentation record per thread (%zu thread%s)\n", count, count == 1 ? "" : "s");
-  printf("======================================================================\n");
+  printf("====================================================================="
+         "=\n");
   for (size_t i = 0; i < count; ++i) {
     const log_record_t *record = &sorted[i]->record;
     if (config->emit_raw_line) {
@@ -395,7 +396,8 @@ static void print_summary(const report_config_t *config, thread_entry_t **entrie
     printf("  function  : %s\n", record->function != NULL ? record->function : "<unknown>");
     printf("  macro     : %s (%u)\n", macro_flag_label(record->macro_flag), record->macro_flag);
     printf("  snippet   : %s\n", record->snippet != NULL ? record->snippet : "<missing>");
-    printf("----------------------------------------------------------------------\n");
+    printf("-------------------------------------------------------------------"
+           "---\n");
   }
 
   SAFE_FREE(sorted);
@@ -405,17 +407,21 @@ static void usage(FILE *stream, const char *program) {
   fprintf(stream,
           "Usage: %s [options]\n"
           "  --log-file <path>    Single log file to analyze (e.g., trace.log)\n"
-          "  --log-dir <path>     Directory containing ascii-instr-*.log files (default: resolve from environment)\n"
+          "  --log-dir <path>     Directory containing ascii-instr-*.log files "
+          "(default: resolve from environment)\n"
           "  --thread <id>        Limit to specific thread ID (repeatable)\n"
-          "  --include <substr>   Include records whose file path contains substring\n"
-          "  --exclude <substr>   Exclude records whose file path contains substring\n"
+          "  --include <substr>   Include records whose file path contains "
+          "substring\n"
+          "  --exclude <substr>   Exclude records whose file path contains "
+          "substring\n"
           "  --raw                Emit raw log lines instead of formatted summary\n"
           "  --help               Show this help and exit\n",
           program);
 }
 
-// Simple pre-scan for --log-file to avoid corrupted optarg from instrumented getopt
-// This is a workaround for stack corruption caused by panic instrumentation
+// Simple pre-scan for --log-file to avoid corrupted optarg from instrumented
+// getopt This is a workaround for stack corruption caused by panic
+// instrumentation
 static const char *prescan_log_file(int argc, char **argv) {
   for (int i = 1; i < argc; i++) {
     if (strcmp(argv[i], "--log-file") == 0 && i + 1 < argc) {
@@ -431,7 +437,8 @@ static const char *prescan_log_file(int argc, char **argv) {
 
 // Check if only --log-file is specified (to skip getopt entirely)
 static bool is_simple_log_file_invocation(int argc, char **argv) {
-  // Expected patterns: program --log-file path (argc=3) or program --log-file=path (argc=2)
+  // Expected patterns: program --log-file path (argc=3) or program
+  // --log-file=path (argc=2)
   if (argc == 3 && strcmp(argv[1], "--log-file") == 0) {
     return true;
   }
@@ -550,8 +557,9 @@ typedef struct {
   thread_entry_t **entries;
   bool success;
   /**
-   * @brief collect ctx is intentionally a small, concrete record. Fields such as `config`, `entries`, `success` give
-   * callers the identity and current value they need. It is normally borrowed from, or owned by, the surrounding
+   * @brief collect ctx is intentionally a small, concrete record. Fields such
+   * as `config`, `entries`, `success` give callers the identity and current
+   * value they need. It is normally borrowed from, or owned by, the surrounding
    * subsystem—not independently managed.
    */
 } collect_ctx_t;

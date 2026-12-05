@@ -7,13 +7,13 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define OPTIONS_COMPLETIONS_ZSH_NAME_BUFFER_SIZE 256
 
-#include <string.h>
-#include <stdio.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/options/completions/zsh.h>
+#include <ascii-chat/options/enums.h>
 #include <ascii-chat/options/registry.h>
 #include <ascii-chat/options/registry/mode_defaults.h>
-#include <ascii-chat/options/enums.h>
-#include <ascii-chat/common.h>
+#include <stdio.h>
+#include <string.h>
 
 /**
  * Escape special characters in completion descriptions for zsh
@@ -50,7 +50,8 @@ static void zsh_escape_desc(FILE *output, const char *text) {
   }
 }
 
-/** Emit option specifications from the same descriptors used by help and parsing. */
+/** Emit option specifications from the same descriptors used by help and
+ * parsing. */
 static void zsh_write_combined_args(FILE *output, const option_descriptor_t *opts, size_t count, bool modes) {
   if (!opts || count == 0)
     return;
@@ -143,7 +144,8 @@ asciichat_error_t completions_generate_zsh(FILE *output) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Output stream cannot be NULL");
   }
 
-  // Before a mode, expose the complete registry; after a mode, use its own options.
+  // Before a mode, expose the complete registry; after a mode, use its own
+  // options.
   size_t binary_count = 0;
   const option_descriptor_t *binary_opts = options_registry_get_for_display(MODE_DISCOVERY, true, &binary_count);
 
@@ -266,7 +268,8 @@ asciichat_error_t completions_generate_zsh(FILE *output) {
   fprintf(output, "        )\n"
                   "        client_modes=(\n");
 
-  /* Generate client-like modes from registry (exclude discovery since it's the default mode) */
+  /* Generate client-like modes from registry (exclude discovery since it's the
+   * default mode) */
   size_t mode_client_count = 0;
   const mode_descriptor_t *mode_client_descs = get_modes_by_group("client-like", &mode_client_count);
   if (mode_client_descs) {

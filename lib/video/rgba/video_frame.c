@@ -1,5 +1,5 @@
-#include <recast/defer.h>
 #include <ascii-chat/stats/runtime.h>
+#include <recast/defer.h>
 
 /**
  * @file video_frame.c
@@ -7,14 +7,14 @@
  * @brief 🎬 Video frame buffer management for client-specific ASCII rendering
  */
 
-#include <ascii-chat/video/rgba/video_frame.h>
-#include <ascii-chat/common.h>
 #include <ascii-chat/asciichat_errno.h> // For asciichat_errno system
-#include <ascii-chat/debug/named.h>
 #include <ascii-chat/buffer.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/debug/named.h>
 #include <ascii-chat/util/time.h>
-#include <string.h>
+#include <ascii-chat/video/rgba/video_frame.h>
 #include <stdlib.h>
+#include <string.h>
 
 video_frame_buffer_t *video_frame_buffer_create(const char *client_id) {
   if (client_id == 0) {
@@ -22,7 +22,7 @@ video_frame_buffer_t *video_frame_buffer_create(const char *client_id) {
     return NULL;
   }
 
-  SAFE_CALLOC_DEFER_FREE(vfb, 1, sizeof(video_frame_buffer_t), video_frame_buffer_t *);
+  SAFE_CALLOC_DEFER_FREE(vfb, 1, sizeof(*vfb), video_frame_buffer_t *);
 
   // Copy client_id string - we own this memory now
   // (caller's client_id may be a stack variable that goes out of scope)
@@ -75,8 +75,9 @@ video_frame_buffer_t *video_frame_buffer_create(const char *client_id) {
   log_debug("Created video frame buffer for client %s with double buffering", client_id);
 
   // DEBUG: Final state check
-  log_info("VFB_FINAL: vfb=%p, back_buffer=%p (should be %p), frames[0].data=%p, frames[1].data=%p, allocated_size=%zu", (void *)vfb, (void *)vfb->back_buffer, (void *)&vfb->frames[1],
-           (void *)vfb->frames[0].data, (void *)vfb->frames[1].data, vfb->allocated_buffer_size);
+  log_info("VFB_FINAL: vfb=%p, back_buffer=%p (should be %p), "
+           "frames[0].data=%p, frames[1].data=%p, allocated_size=%zu",
+           (void *)vfb, (void *)vfb->back_buffer, (void *)&vfb->frames[1], (void *)vfb->frames[0].data, (void *)vfb->frames[1].data, vfb->allocated_buffer_size);
 
   NAMED_REGISTER_VIDEO_FRAME_BUFFER(vfb, "buffer", NULL);
 

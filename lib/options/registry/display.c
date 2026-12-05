@@ -10,17 +10,18 @@
  * @date January 2026
  */
 
+#include <ascii-chat/util/string.h>
 #include <options/registry/common.h>
 #include <options/registry/metadata.h>
-#include <ascii-chat/util/string.h>
 
-#include <options/parsers.h>
 #include <ascii-chat/common.h>
-#include <string.h>
-#include <stdlib.h>
 #include <math.h>
+#include <options/parsers.h>
+#include <stdlib.h>
+#include <string.h>
 
-/** Parse an optional intensity; callback error strings follow the parser's SAFE_FREE() ownership contract. */
+/** Parse an optional intensity; callback error strings follow the parser's
+ * SAFE_FREE() ownership contract. */
 static bool parse_zalgo(const char *arg, void *dest, char **error_msg) {
   int level = 7;
   if (arg) {
@@ -90,7 +91,8 @@ static bool parse_fft_scale(const char *arg, void *dest, char **error_msg) {
   SAFE_STRNCPY((char *)dest, arg, 32);
   return true;
 invalid:
-  *error_msg = platform_strdup("--fft-scale dB range must be MIN:MAX with -120 <= MIN < MAX <= 0 and at least 12 dB span");
+  *error_msg = platform_strdup("--fft-scale dB range must be MIN:MAX with -120 "
+                               "<= MIN < MAX <= 0 and at least 12 dB span");
   return false;
 }
 
@@ -107,7 +109,8 @@ const registry_entry_t g_display_entries[] = {
      .type = OPTION_TYPE_CALLBACK,
      .offset = offsetof(options_t, zalgo),
      .default_value_size = sizeof(int),
-     .help_text = "Add combining marks at intensity 1-10 (default when enabled: 7). Omit to disable. Terminal/text output only.",
+     .help_text = "Add combining marks at intensity 1-10 (default when "
+                  "enabled: 7). Omit to disable. Terminal/text output only.",
      .group = "DISPLAY",
      .arg_placeholder = "LEVEL",
      .env_var_name = "ASCII_CHAT_ZALGO",
@@ -121,7 +124,8 @@ const registry_entry_t g_display_entries[] = {
      offsetof(options_t, waveform),
      &default_waveform_value,
      sizeof(bool),
-     "Replace the video image with a live waveform of the source selected by --audio-source.",
+     "Replace the video image with a live waveform of the source selected by "
+     "--audio-source.",
      "DISPLAY",
      NULL,
      false,
@@ -139,7 +143,8 @@ const registry_entry_t g_display_entries[] = {
      offsetof(options_t, fft),
      &default_fft_value,
      sizeof(bool),
-     "Replace the video image with a live scrolling frequency display for the source selected by --audio-source.",
+     "Replace the video image with a live scrolling frequency display for the "
+     "source selected by --audio-source.",
      "DISPLAY",
      NULL,
      false,
@@ -176,8 +181,10 @@ const registry_entry_t g_display_entries[] = {
      offsetof(options_t, color_filter),
      &default_color_filter_value,
      sizeof(color_filter_t),
-     "Apply a monochromatic color tint to grayscale video. Values: none, black, white, green, magenta, fuchsia, "
-     "orange, teal, cyan, pink, red, yellow, rainbow. Using --color-filter automatically sets --color-mode to mono.",
+     "Apply a monochromatic color tint to grayscale video. Values: none, "
+     "black, white, green, magenta, fuchsia, "
+     "orange, teal, cyan, pink, red, yellow, rainbow. Using --color-filter "
+     "automatically sets --color-mode to mono.",
      "DISPLAY",
      NULL,
      false,
@@ -195,7 +202,8 @@ const registry_entry_t g_display_entries[] = {
      offsetof(options_t, render_mode),
      &default_render_mode_value,
      sizeof(terminal_render_mode_t),
-     "Render mode of text for your client to display. Values: foreground, background, half-block. Press 'r' during "
+     "Render mode of text for your client to display. Values: foreground, "
+     "background, half-block. Press 'r' during "
      "rendering to cycle.",
      "DISPLAY",
      NULL,
@@ -214,8 +222,10 @@ const registry_entry_t g_display_entries[] = {
      offsetof(options_t, palette_type),
      &default_palette_type_value,
      sizeof(palette_type_t),
-     "Palette type with which to render images to text art. Values: standard, blocks, digital, minimal, cool, "
-     "custom. All but 'custom' are built-in presets that all look different and nice. Try them out.",
+     "Palette type with which to render images to text art. Values: standard, "
+     "blocks, digital, minimal, cool, "
+     "custom. All but 'custom' are built-in presets that all look different "
+     "and nice. Try them out.",
      "DISPLAY",
      NULL,
      false,
@@ -233,8 +243,10 @@ const registry_entry_t g_display_entries[] = {
      offsetof(options_t, palette_custom),
      "",
      0,
-     "Ordered sequence of characters from darkest to brightest to use with custom palette (--palette=custom) for "
-     "rendering images to text art for your client. These characters only will be used to create the rendered output. "
+     "Ordered sequence of characters from darkest to brightest to use with "
+     "custom palette (--palette=custom) for "
+     "rendering images to text art for your client. These characters only will "
+     "be used to create the rendered output. "
      "Can be UTF-8 content (see --utf8).",
      "DISPLAY",
      "STRING",
@@ -252,8 +264,10 @@ const registry_entry_t g_display_entries[] = {
      .offset = offsetof(options_t, renderer),
      .default_value = &default_renderer,
      .default_value_size = sizeof(ascii_renderer_t),
-     .help_text = "Character selection: glyph (default) or luminance matching. Glyph supports printable "
-                  "ASCII and Unicode block elements; unsupported palette characters are rejected.",
+     .help_text = "Character selection: glyph (default) or luminance matching. "
+                  "Glyph supports printable "
+                  "ASCII and Unicode block elements; unsupported palette "
+                  "characters are rejected.",
      .group = "DISPLAY",
      .arg_placeholder = "luminance|glyph",
      .env_var_name = "ASCII_CHAT_RENDERER",
@@ -265,7 +279,8 @@ const registry_entry_t g_display_entries[] = {
      .offset = offsetof(options_t, stabilize),
      .default_value = &default_stabilize_value,
      .default_value_size = sizeof(bool),
-     .help_text = "Reduce character and color flicker between video frames in all render modes.",
+     .help_text = "Reduce character and color flicker between video frames in "
+                  "all render modes.",
      .group = "DISPLAY",
      .env_var_name = "ASCII_CHAT_STABILIZE",
      .mode_bitmask = OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY},
@@ -275,7 +290,8 @@ const registry_entry_t g_display_entries[] = {
      offsetof(options_t, stretch),
      &default_stretch_value,
      sizeof(bool),
-     "Allow aspect ratio distortion of image for rendering ascii output. This can allow the rendered ascii to fill "
+     "Allow aspect ratio distortion of image for rendering ascii output. This "
+     "can allow the rendered ascii to fill "
      "your terminal.",
      "DISPLAY",
      NULL,
@@ -348,7 +364,8 @@ const registry_entry_t g_display_entries[] = {
      offsetof(options_t, snapshot_delay),
      &default_snapshot_delay_value,
      sizeof(double),
-     "Snapshot delay in seconds. The timer starts right before the client-side program prints the first frame. "
+     "Snapshot delay in seconds. The timer starts right before the client-side "
+     "program prints the first frame. "
      "--snapshot --snapshot-delay=0 will print the first frame and exit.",
      "DISPLAY",
      "SECONDS",
@@ -367,7 +384,8 @@ const registry_entry_t g_display_entries[] = {
      offsetof(options_t, matrix_rain),
      &default_matrix_rain_value,
      sizeof(bool),
-     "Enable Matrix-style digital rain effect. Works with --render-mode truecolor|256 and --color-filter [color].",
+     "Enable Matrix-style digital rain effect. Works with --render-mode "
+     "truecolor|256 and --color-filter [color].",
      "DISPLAY",
      NULL,
      false,
@@ -385,7 +403,8 @@ const registry_entry_t g_display_entries[] = {
      offsetof(options_t, face_follow),
      &default_face_follow_value,
      sizeof(bool),
-     "Automatically zoom and pan to follow your face, with smooth full-frame fallback.",
+     "Automatically zoom and pan to follow your face, with smooth full-frame "
+     "fallback.",
      "DISPLAY",
      NULL,
      false,
@@ -403,7 +422,8 @@ const registry_entry_t g_display_entries[] = {
      offsetof(options_t, flip_x),
      &default_flip_x_value,
      sizeof(bool),
-     "Flip video horizontally (X-axis). Webcam defaults to mirrored; media and audio animations do not. Explicit "
+     "Flip video horizontally (X-axis). Webcam defaults to mirrored; media and "
+     "audio animations do not. Explicit "
      "choices apply to all sources until exit.",
      "DISPLAY",
      NULL,

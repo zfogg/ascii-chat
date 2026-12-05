@@ -1,10 +1,10 @@
+#include <ascii-chat/common.h>
+#include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/acip/settings.h>
 #include <ascii-chat/network/terminal_capabilities.h>
-#include <ascii-chat/network/acip/send.h>
+#include <ascii-chat/util/endian.h>
 #include <ascii-chat/video/ascii/palette.h>
 #include <ascii-chat/video/ascii/render/render.h>
-#include <ascii-chat/util/endian.h>
-#include <ascii-chat/common.h>
 #include <string.h>
 
 void acip_render_settings_options(const acip_render_settings_t *state, options_t *values) {
@@ -33,8 +33,10 @@ asciichat_error_t acip_render_settings_prepare(acip_render_settings_t *candidate
       values->fps > 144 || values->color_mode < TERM_COLOR_NONE || values->color_mode > TERM_COLOR_TRUECOLOR || values->color_filter < 0 || values->color_filter >= COLOR_FILTER_COUNT ||
       values->render_mode < 0 || values->render_mode > RENDER_MODE_HALF_BLOCK || values->palette_type < PALETTE_STANDARD || values->palette_type >= PALETTE_COUNT ||
       strlen(values->palette_custom) >= sizeof(candidate->caps.palette_custom))
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid remote render settings (size=%dx%d fps=%d color=%d filter=%d mode=%d palette=%d custom=%zu)", values->width, values->height, values->fps,
-                     values->color_mode, values->color_filter, values->render_mode, values->palette_type, strlen(values->palette_custom));
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid remote render settings (size=%dx%d fps=%d "
+                     "color=%d filter=%d mode=%d palette=%d custom=%zu)",
+                     values->width, values->height, values->fps, values->color_mode, values->color_filter, values->render_mode, values->palette_type, strlen(values->palette_custom));
   acip_render_settings_t next = *candidate;
   next.width = (uint16_t)values->width;
   next.height = (uint16_t)values->height;
@@ -58,7 +60,11 @@ asciichat_error_t acip_render_settings_prepare(acip_render_settings_t *candidate
   if (values->renderer == ASCII_RENDERER_GLYPH && values->palette_explicit && !ascii_render_palette_supported(ASCII_RENDERER_GLYPH, next.palette))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Glyph palette contains characters without glyph masks");
   if (values->renderer == ASCII_RENDERER_GLYPH && !values->palette_explicit) {
-    SAFE_STRNCPY(next.palette, " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~", sizeof(next.palette));
+    SAFE_STRNCPY(next.palette,
+                 " !\"#$%&'()*+,-./"
+                 "0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`"
+                 "abcdefghijklmnopqrstuvwxyz{|}~",
+                 sizeof(next.palette));
     next.palette_length = strlen(next.palette);
   }
   next.revision = candidate->revision + 1;
@@ -165,7 +171,8 @@ asciichat_error_t acip_settings_request(acip_render_settings_t *state, const voi
   }
   header.status = result;
   header.revision = state->revision;
-  // The rejection is represented by the response status, preserving older errors.
+  // The rejection is represented by the response status, preserving older
+  // errors.
   errno_scope_end(request_scope, ASCIICHAT_ERRNO_HANDLED);
   acip_render_settings_options(state, current);
   char *effective = options_values_json(current, true);

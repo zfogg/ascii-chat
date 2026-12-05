@@ -7,12 +7,12 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define PLATFORM_WASM_TERMINAL_BUF_BUFFER_SIZE 32
 
-#include <libplatform/terminal.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common/limits.h>
-#include <options/options.h>
 #include <ascii-chat/terminal/fd/reader.h>
 #include <ascii-chat/tui/controller.h>
+#include <libplatform/terminal.h>
+#include <options/options.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -263,8 +263,8 @@ bool terminal_query_background_color(uint8_t *bg_r, uint8_t *bg_g, uint8_t *bg_b
 // Terminal Control Implementation (ANSI escape sequences)
 // ============================================================================
 
-#include <unistd.h>
 #include <stdio.h>
+#include <unistd.h>
 
 void detect_terminal_capabilities_into(const terminal_options_t *options, terminal_capabilities_t *out) {
   if (out)
@@ -277,7 +277,8 @@ void apply_color_mode_override_into(const terminal_capabilities_t *caps, const t
 }
 
 int terminal_set_echo(bool enabled) {
-  // Send ANSI escape sequence for echo control (xterm ignores but passes through)
+  // Send ANSI escape sequence for echo control (xterm ignores but passes
+  // through)
   if (!enabled) {
     write(STDOUT_FILENO, "\033[?25l", 6); // Hide cursor
   } else {

@@ -2,9 +2,9 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define SESSION_CLIENT_LIKE_WEBCAM_INDEX_BUFFER_SIZE 32
 
-#include <ascii-chat/otel.h>
-#include <ascii-chat/debug/stats.h>
 #include <ascii-chat/debug/errno.h>
+#include <ascii-chat/debug/stats.h>
+#include <ascii-chat/otel.h>
 #include <ascii-chat/stats/runtime.h>
 /**
  * @file client_like.c
@@ -12,37 +12,36 @@
  * @brief Shared initialization and teardown for client-like modes
  */
 
+#include "../../client/audio.h"
+#include "session/capture.h"
+#include "session/client_like.h"
+#include "session/display.h"
+#include "session/render.h"
+#include <ascii-chat/common/shutdown.h>
+#include <ascii-chat/terminal/fd/reader.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/input.h>
 #include <ascii-chat/tui/reconnect.h>
-#include <ascii-chat/common/shutdown.h>
-#include "session/client_like.h"
-#include "session/capture.h"
-#include "session/display.h"
-#include "session/render.h"
-#include <ascii-chat/terminal/fd/reader.h>
-#include "../../client/audio.h"
 
-#include <ascii-chat/media/source.h>
 #include <ascii-chat/audio/audio.h>
-#include <ascii-chat/video/webcam/webcam.h>
+#include <ascii-chat/debug/sync.h>
+#include <ascii-chat/media/source.h>
+#include <ascii-chat/tui/keyboard_help.h>
 #include <ascii-chat/tui/splash.h>
 #include <ascii-chat/tui/update_banner.h>
-#include <ascii-chat/tui/keyboard_help.h>
-#include <ascii-chat/debug/sync.h>
+#include <ascii-chat/video/webcam/webcam.h>
 
+#include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/log/log.h>
-#include <options/options.h>
-#include <options/runtime.h>
+#include <ascii-chat/util/url.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <libplatform/terminal.h>
-#include <ascii-chat/util/url.h>
-#include <ascii-chat/app_callbacks.h>
+#include <options/options.h>
+#include <options/runtime.h>
 
-#include <string.h>
 #include <libplatform/atomic.h>
+#include <string.h>
 
 // Forward declarations (implemented below)
 static bool client_like_capture_should_exit_adapter(void *user_data);
@@ -101,10 +100,14 @@ static asciichat_error_t client_like_validate_mirror_webcam_selection(const sess
   unsigned int selected_index = (unsigned int)GET_OPTION(webcam_index);
   if (selected_index >= device_count) {
     if (device_count == 0) {
-      result = SET_ERRNO(ERROR_WEBCAM, "Webcam index %u is unavailable: no webcam devices were found (run --list-webcams)", selected_index);
+      result = SET_ERRNO(ERROR_WEBCAM,
+                         "Webcam index %u is unavailable: no webcam devices "
+                         "were found (run --list-webcams)",
+                         selected_index);
     } else {
       result = SET_ERRNO(ERROR_WEBCAM,
-                         "Webcam index %u is unavailable: %u webcam device(s) found; valid indices are 0-%u "
+                         "Webcam index %u is unavailable: %u webcam device(s) "
+                         "found; valid indices are 0-%u "
                          "(run --list-webcams)",
                          selected_index, device_count, device_count - 1);
     }
@@ -122,12 +125,14 @@ static session_client_like_config_t g_current_config = {0};
 // Module-level adapter functions for render loop access
 static bool (*g_render_should_exit)(void *) = NULL;
 
-// Module-level stdin reader for ASCII-to-video rendering (stdin render mode only)
+// Module-level stdin reader for ASCII-to-video rendering (stdin render mode
+// only)
 static terminal_fd_reader_t *g_stdin_reader = NULL;
 
 /* ============================================================================
  * Public Accessors
- * ============================================================================ */
+ * ============================================================================
+ */
 
 bool (*session_client_like_get_render_should_exit(void))(void *) {
   return g_render_should_exit;
@@ -139,7 +144,8 @@ terminal_fd_reader_t *session_client_like_get_stdin_reader(void) {
 
 /* ============================================================================
  * Exit Condition Adapters
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * Adapter for capture should_exit callback
@@ -191,15 +197,17 @@ typedef struct {
   bool should_init_audio;
   uint64_t audio_failed_revision;
   /**
-   * @brief This is the handoff point for client like state. Callers fill `capture`, `display`, `audio_ctx`,
-   * `probe_source` before passing it on; consumers read the values during the operation and return ownership only where
-   * the member contract explicitly says they do.
+   * @brief This is the handoff point for client like state. Callers fill
+   * `capture`, `display`, `audio_ctx`, `probe_source` before passing it on;
+   * consumers read the values during the operation and return ownership only
+   * where the member contract explicitly says they do.
    */
 } client_like_state_t;
 
 static void client_like_setup_terminal_logging(void) {
 
-  // Force stderr when stdout is piped (prevents ASCII corruption in output stream)
+  // Force stderr when stdout is piped (prevents ASCII corruption in output
+  // stream)
   const char *output = GET_OPTION(render_file);
   bool should_force_stderr = terminal_should_force_stderr() || GET_OPTION(render_kitty) || strcmp(output, "--kitty") == 0 || strcmp(output, "-") == 0 || strcmp(output, "pipe:") == 0;
   log_debug("terminal_should_force_stderr()=%d", should_force_stderr);
@@ -210,12 +218,13 @@ static void client_like_setup_terminal_logging(void) {
     log_set_force_stderr(true);
   }
 
-  // Note: Force all logging to stderr if encoding to pipe to prevent corrupting binary video output
-  // (implemented via should_force_stderr check above)
+  // Note: Force all logging to stderr if encoding to pipe to prevent corrupting
+  // binary video output (implemented via should_force_stderr check above)
   const char *render_file_early = GET_OPTION(render_file);
   log_debug("[CLIENT_LIKE_RUN] render_file_early=%s (ptr=%p)", render_file_early ? render_file_early : "(null)", (void *)render_file_early);
   if (render_file_early && render_file_early[0] != '\0' && (strcmp(render_file_early, "-") == 0 || strcmp(render_file_early, "pipe:") == 0)) {
-    log_info("--render-file=- will output binary video to stdout, logging sent to stderr");
+    log_info("--render-file=- will output binary video to stdout, logging sent "
+             "to stderr");
   }
 }
 
@@ -249,8 +258,9 @@ static asciichat_error_t client_like_setup_keepawake(void) {
 }
 
 static asciichat_error_t client_like_create_session_display(client_like_state_t *state) {
-  // Create display context early to share TTY initialization between splash and rendering
-  // This prevents double TTY init which was corrupting the terminal state
+  // Create display context early to share TTY initialization between splash and
+  // rendering This prevents double TTY init which was corrupting the terminal
+  // state
   session_display_config_t display_config = {0};
   display_config.snapshot_mode = GET_OPTION(snapshot_mode);
   display_config.palette_type = GET_OPTION(palette_type);
@@ -268,8 +278,9 @@ static asciichat_error_t client_like_create_session_display(client_like_state_t 
   }
   log_debug("[SETUP_DISPLAY_EARLY] Display context created, will use for splash");
 
-  // Register global display context for signal handlers (Ctrl+C help screen closure)
-  // This makes the context available to signal handlers for the entire app lifetime
+  // Register global display context for signal handlers (Ctrl+C help screen
+  // closure) This makes the context available to signal handlers for the entire
+  // app lifetime
   session_display_set_global_context(state->display);
   return ASCIICHAT_OK;
 }
@@ -296,7 +307,8 @@ static asciichat_error_t client_like_prepare_session_splash(const session_client
   const char *media_file = GET_OPTION(media_file);
   bool has_media = (media_url && strlen(media_url) > 0) || (media_file && strlen(media_file) > 0);
 
-  // Show splash briefly for webcam, but skip sleep for media (which takes time anyway)
+  // Show splash briefly for webcam, but skip sleep for media (which takes time
+  // anyway)
   if (splash_is_running() && !has_media && !GET_OPTION(snapshot_mode)) {
     APP_CALLBACK_VOID(platform_pump_events);
     APP_CALLBACK_VOID_UINT(platform_sleep_ms, 250);
@@ -327,8 +339,9 @@ static asciichat_error_t client_like_prepare_session_splash(const session_client
 
 static void client_like_configure_session_logging(const session_client_like_config_t *config) {
   log_debug("About to disable terminal logging (snapshot=%d, discovery=%d)", GET_OPTION(snapshot_mode), config->discovery != NULL);
-  // For discovery mode, skip disabling logging initially - we'll handle it after role is determined
-  // Discovery participants should show logs, only hosts should have logs disabled for rendering
+  // For discovery mode, skip disabling logging initially - we'll handle it
+  // after role is determined Discovery participants should show logs, only
+  // hosts should have logs disabled for rendering
   bool should_disable_logging = !GET_OPTION(snapshot_mode) && (config->discovery == NULL);
   if (should_disable_logging) {
     log_set_terminal_output(false);
@@ -479,7 +492,8 @@ static asciichat_error_t client_like_create_network_capture(const session_client
     log_debug("Mirror mode detected - will use local capture with media source");
     break;
   case SESSION_CLIENT_LIKE_KIND_CLIENT:
-    log_debug("Client/Network mode detected - will use network capture without local media source");
+    log_debug("Client/Network mode detected - will use network capture without "
+              "local media source");
     break;
   case SESSION_CLIENT_LIKE_KIND_DISCOVERY:
     log_debug("Discovery mode detected - discovery session will manage networking");
@@ -496,7 +510,8 @@ static asciichat_error_t client_like_create_network_capture(const session_client
   // 2. stdin is not a TTY
   // 3. --height is explicitly specified (user must opt-in to stdin render mode)
   // 4. NO media source is being used (not reading from file/URL/test-pattern)
-  // This prevents accidental activation when piping to other processes or using mirror mode
+  // This prevents accidental activation when piping to other processes or using
+  // mirror mode
   const char *render_file_opt = GET_OPTION(render_file);
   int frame_height = GET_OPTION(height);
   bool height_explicitly_set = (frame_height != OPT_HEIGHT_DEFAULT);
@@ -513,16 +528,19 @@ static asciichat_error_t client_like_create_network_capture(const session_client
 
   if (state->stdin_render_mode) {
     // Stdin render mode: read ASCII frames from stdin, output video to stdout
-    log_info("Stdin render mode enabled: reading ASCII frames from stdin, output to stdout");
+    log_info("Stdin render mode enabled: reading ASCII frames from stdin, "
+             "output to stdout");
 
     // Get frame dimensions (--height must be explicitly set to reach here)
     int frame_width = GET_OPTION(width);
 
-    // Validate stdin render mode constraints (--height is already validated above since height_explicitly_set is true)
+    // Validate stdin render mode constraints (--height is already validated
+    // above since height_explicitly_set is true)
     bool width_was_explicitly_set = (frame_width != OPT_WIDTH_DEFAULT);
 
     if (width_was_explicitly_set) {
-      return SET_ERRNO(ERROR_USAGE, "Stdin render mode does not accept --width (auto-detected from frames).\n"
+      return SET_ERRNO(ERROR_USAGE, "Stdin render mode does not accept --width "
+                                    "(auto-detected from frames).\n"
                                     "Only specify: --height <rows>");
     }
 
@@ -539,20 +557,24 @@ static asciichat_error_t client_like_create_network_capture(const session_client
       return SET_ERRNO(ERROR_MEDIA_INIT, "Failed to initialize capture context for stdin rendering");
     }
 
-    log_info("stdin render mode: reading %d-line frames from stdin, auto-detecting width", frame_height);
+    log_info("stdin render mode: reading %d-line frames from stdin, "
+             "auto-detecting width",
+             frame_height);
   }
 
   // Choose capture type based on mode determined earlier:
   // - Mirror mode: needs to capture local media (webcam, file, test pattern)
-  // - Network modes (client/discovery): receive frames from network, no local capture
-  // Discovery peers may use a local media source (for example the synthetic
-  // test pattern used by headless WebRTC tests) as their outgoing stream.
-  // Keep the network-only capture for ordinary client mode, but do not discard
-  // an explicitly requested source before the discovery transport is active.
+  // - Network modes (client/discovery): receive frames from network, no local
+  // capture Discovery peers may use a local media source (for example the
+  // synthetic test pattern used by headless WebRTC tests) as their outgoing
+  // stream. Keep the network-only capture for ordinary client mode, but do not
+  // discard an explicitly requested source before the discovery transport is
+  // active.
   bool discovery_has_local_source = config->kind == SESSION_CLIENT_LIKE_KIND_DISCOVERY;
   if (!state->stdin_render_mode && networked_mode && !discovery_has_local_source) {
     // Network mode: create minimal capture context without media source
-    log_debug("Network mode detected - using network capture (no local media source)");
+    log_debug("Network mode detected - using network capture (no local media "
+              "source)");
     uint64_t net_cap_start = time_get_ns();
     state->capture = session_network_capture_create(state->capture_config.target_fps);
     double net_cap_ms = (double)time_ns_to_ms(time_elapsed_ns(net_cap_start, time_get_ns()));
@@ -604,15 +626,17 @@ static bool client_like_finish_session_splash(const session_client_like_config_t
 
   // Wait for splash animation to finish before proceeding to render loop
   // (splash_anim thread uses the display, must not be disrupted before cleanup)
-  // But skip for immediate snapshots (snapshot-delay=0) which need to output first frame immediately
-  // Networked modes retain their input monitor until the first received frame.
+  // But skip for immediate snapshots (snapshot-delay=0) which need to output
+  // first frame immediately Networked modes retain their input monitor until
+  // the first received frame.
   if (config->kind == SESSION_CLIENT_LIKE_KIND_MIRROR) {
     splash_intro_done();
     if (!(GET_OPTION(snapshot_mode) && GET_OPTION(snapshot_delay) == 0.0)) {
       splash_wait_for_animation();
     }
   } else {
-    log_debug("[SETUP_SPLASH] Networked mode: keeping splash visible while connecting");
+    log_debug("[SETUP_SPLASH] Networked mode: keeping splash visible while "
+              "connecting");
   }
 
   return false;
@@ -621,7 +645,8 @@ static bool client_like_finish_session_splash(const session_client_like_config_t
 static asciichat_error_t client_like_create_local_capture(client_like_state_t *state) {
   log_debug("[MIRROR_CHECK] stdin_render_mode=%d, capture=%p", state->stdin_render_mode, (void *)state->capture);
   if (!state->stdin_render_mode && !state->capture) {
-    // Mirror mode: create capture context with local media source (NOW, after splash finishes)
+    // Mirror mode: create capture context with local media source (NOW, after
+    // splash finishes)
     log_debug("Mirror mode detected - creating mirror capture after splash screen");
     uint64_t mirror_cap_start = time_get_ns();
     state->capture = session_mirror_capture_create(&state->capture_config);
@@ -647,7 +672,8 @@ static uint64_t client_like_restore_video_after_audio_failure(uint64_t revision)
   asciichat_error_t error = options_apply_patch(&patch, &result);
   errno_scope_end(scope, ASCIICHAT_ERRNO_DISMISSED);
   if (error == ASCIICHAT_OK && result.changed)
-    log_warn("Audio is unavailable; returning to video instead of audio visualization");
+    log_warn("Audio is unavailable; returning to video instead of audio "
+             "visualization");
   return error == ASCIICHAT_OK ? result.revision : revision;
 }
 
@@ -685,7 +711,8 @@ static void *client_like_update_mirror_audio(media_source_t *source, void *data)
   if (audio_start_duplex(state->audio_ctx) != ASCIICHAT_OK) {
     LOG_ERRNO_IF_SET("Cannot start mirror audio");
     media_source_set_audio_context(source, NULL);
-    // Keep the initialized context alive for input-thread borrowers and retries.
+    // Keep the initialized context alive for input-thread borrowers and
+    // retries.
     state->audio_failed_revision = client_like_restore_video_after_audio_failure(revision) + 1;
     state->audio_available = false;
     return state->audio_ctx;
@@ -739,8 +766,9 @@ static asciichat_error_t client_like_run_session_attempts(const session_client_l
     if (result == ASCIICHAT_OK) {
       ASSERT_NO_ERRNO_SINCE(attempt_scope);
       errno_scope_end(attempt_scope, ASCIICHAT_ERRNO_HANDLED);
-      // Connection succeeded - splash screen cleanup now happens when first frame renders
-      // This ensures the splash stays visible during TCP/WebSocket/datachannel connection attempts
+      // Connection succeeded - splash screen cleanup now happens when first
+      // frame renders This ensures the splash stays visible during
+      // TCP/WebSocket/datachannel connection attempts
 
       break;
     }
@@ -777,7 +805,8 @@ static asciichat_error_t client_like_run_session_attempts(const session_client_l
 
     // Reconnection uses its own persistent view; the startup splash is not
     // re-entered after the first connection attempt begins.
-    // Reset first_frame flag so splash cleanup runs on next successful connection
+    // Reset first_frame flag so splash cleanup runs on next successful
+    // connection
     session_display_reset_first_frame(state->display);
 
     // Log reconnection message
@@ -788,7 +817,8 @@ static asciichat_error_t client_like_run_session_attempts(const session_client_l
     }
 
     // Apply reconnection delay if configured
-    // Check APP_CALLBACK_BOOL(should_exit) frequently during sleep so SIGTERM can interrupt reconnection attempts
+    // Check APP_CALLBACK_BOOL(should_exit) frequently during sleep so SIGTERM
+    // can interrupt reconnection attempts
     unsigned int retry_delay_ms = config->reconnect_delay_ms;
     bool rejection_backoff = result == ERROR_RATE_LIMITED || result == ERROR_SESSION_FULL;
     if (rejection_backoff) {
@@ -860,7 +890,8 @@ static asciichat_error_t client_like_cleanup_session(const session_client_like_c
   g_render_should_exit = NULL;
 
 #ifndef NDEBUG
-  // Join the registry inspector before freeing the session's synchronization objects.
+  // Join the registry inspector before freeing the session's synchronization
+  // objects.
   debug_sync_cleanup_thread();
   debug_errno_cleanup_thread();
   debug_stats_cleanup_thread();
@@ -878,8 +909,9 @@ static asciichat_error_t client_like_cleanup_session(const session_client_like_c
     SAFE_FREE(state->audio_ctx);
     state->audio_ctx = NULL;
   }
-  // Destroy display (check global context to see if discovery mode already destroyed it)
-  // Discovery participant mode may destroy the display early and clear the global context
+  // Destroy display (check global context to see if discovery mode already
+  // destroyed it) Discovery participant mode may destroy the display early and
+  // clear the global context
   session_display_ctx_t *current_global = session_display_get_global_context();
   if (state->display && state->display == current_global) {
     // Display is still valid (not destroyed by discovery mode)
@@ -891,7 +923,8 @@ static asciichat_error_t client_like_cleanup_session(const session_client_like_c
   } else if (state->display && state->display != current_global) {
     // Display was already destroyed (by discovery participant mode)
     // Just NULL it out, don't call destroy again
-    log_debug("[CLEANUP] Display was already destroyed by discovery mode, skipping destroy");
+    log_debug("[CLEANUP] Display was already destroyed by discovery mode, "
+              "skipping destroy");
     state->display = NULL;
   }
 
@@ -956,7 +989,8 @@ asciichat_error_t session_client_like_run(const session_client_like_config_t *co
     if (result != ASCIICHAT_OK) {
       goto cleanup;
     }
-    // An accepted update prompt ends the session successfully before media setup.
+    // An accepted update prompt ends the session successfully before media
+    // setup.
     bool stop = false;
     result = client_like_prepare_session_splash(config, &state, &stop);
     if (result != ASCIICHAT_OK || stop) {

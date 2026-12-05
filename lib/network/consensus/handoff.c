@@ -1,7 +1,7 @@
 #include <ascii-chat/common/limits.h>
 #include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/otel.h>
 #include <ascii-chat/network/consensus/handoff.h>
+#include <ascii-chat/otel.h>
 #include <string.h>
 
 static uint32_t read32(const uint8_t *p) {
@@ -97,8 +97,9 @@ void consensus_handoff_leave(consensus_handoff_t *s, const uint8_t id[SESSION_ID
   }
 }
 /**
- * @brief Record loss of the incumbent, ignoring delayed reports about old hosts.
- * The caller authenticates the reporter before the next tick starts recovery.
+ * @brief Record loss of the incumbent, ignoring delayed reports about old
+ * hosts. The caller authenticates the reporter before the next tick starts
+ * recovery.
  */
 void consensus_handoff_host_lost(consensus_handoff_t *s, const uint8_t host[SESSION_ID_SIZE]) {
   if (!memcmp(s->host, host, sizeof(s->host)))
@@ -106,10 +107,12 @@ void consensus_handoff_host_lost(consensus_handoff_t *s, const uint8_t host[SESS
 }
 
 /**
- * @brief Accept a member's probe or preparation reply using receiver-clock time.
- * Probe metadata becomes eligible only with a matched, timely body. Preparation
- * replies must match the current generation, round, and selected successor.
- * @return ASCIICHAT_OK if accepted, or a protocol error without accepting the frame.
+ * @brief Accept a member's probe or preparation reply using receiver-clock
+ * time. Probe metadata becomes eligible only with a matched, timely body.
+ * Preparation replies must match the current generation, round, and selected
+ * successor.
+ * @return ASCIICHAT_OK if accepted, or a protocol error without accepting the
+ * frame.
  */
 asciichat_error_t consensus_handoff_receive(consensus_handoff_t *s, const consensus_handoff_message_t *m, size_t length, uint64_t now) {
   if (memcmp(s->session, m->session, SESSION_ID_SIZE) != 0)
@@ -138,7 +141,8 @@ asciichat_error_t consensus_handoff_receive(consensus_handoff_t *s, const consen
       p->capabilities = p->pending_capabilities;
       p->nat_tier = p->pending_nat_tier;
       p->port = p->pending_port;
-      // A quality refresh cannot extend a failed recovery by retrying the same host.
+      // A quality refresh cannot extend a failed recovery by retrying the same
+      // host.
       if (!s->host_lost)
         p->rejected = false;
     }
@@ -186,7 +190,8 @@ static void handoff_record_action(consensus_handoff_t *state, const consensus_ha
 /**
  * @brief Advance measured successor selection and bounded host-loss recovery.
  * Fresh eligible peers prepare within five seconds; all recovery attempts share
- * one 15-second budget. Only a fresh prepared peer can commit, and failure is terminal.
+ * one 15-second budget. Only a fresh prepared peer can commit, and failure is
+ * terminal.
  * @param now Monotonic receiver time in milliseconds.
  * @param a Output action to send when the function returns true.
  * @return True if a PREPARE, COMMIT, or terminal FAILED action was produced.
@@ -208,7 +213,8 @@ bool consensus_handoff_tick(consensus_handoff_t *s, uint64_t now, consensus_hand
   if (s->host_lost && !s->failure_deadline_ms)
     s->failure_deadline_ms = now + CONSENSUS_HANDOFF_RECOVERY_MS;
   // The recovery budget is shared by all candidates, including silent/rejecting
-  // candidates that continue sending fresh probes. A late READY cannot revive it.
+  // candidates that continue sending fresh probes. A late READY cannot revive
+  // it.
   if (s->host_lost && now >= s->failure_deadline_ms) {
     s->failure_announced = true;
     s->ready = false;

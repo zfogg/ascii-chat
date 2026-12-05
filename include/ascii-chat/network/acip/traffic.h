@@ -22,9 +22,10 @@ typedef struct {
   acip_delivery_t delivery;
   uint64_t deadline_ns;
   /**
-   * @brief For acip send options, this is the live record that ties `traffic_class`, `delivery`, `deadline_ns`
-   * together. The owning code creates it, updates it while work is active, and releases its handles and pointed-to
-   * storage before freeing the record.
+   * @brief For acip send options, this is the live record that ties
+   * `traffic_class`, `delivery`, `deadline_ns` together. The owning code
+   * creates it, updates it while work is active, and releases its handles and
+   * pointed-to storage before freeing the record.
    */
 } acip_send_options_t;
 

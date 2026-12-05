@@ -1,12 +1,12 @@
-#include <ascii-chat/otel.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/video/ascii/render/render.h>
-#include <ascii-chat/video/ascii/render/common.h>
-#include <ascii-chat/video/ascii/common.h>
-#include <ascii-chat/video/terminal/ansi.h>
+#include <ascii-chat/otel.h>
 #include <ascii-chat/util/overflow.h>
-#include <string.h>
+#include <ascii-chat/video/ascii/common.h>
+#include <ascii-chat/video/ascii/render/common.h>
+#include <ascii-chat/video/ascii/render/render.h>
+#include <ascii-chat/video/terminal/ansi.h>
 #include <limits.h>
+#include <string.h>
 
 #include "luminance.h"
 
@@ -51,7 +51,8 @@ char *ascii_luminance_render(const image_t *image, const char *palette, ascii_co
     ops->lookup(frame.luma, frame.table, frame.glyph, frame.width);
     if (mode == ASCII_COLOR_16 || mode == ASCII_COLOR_256) {
       if (errors) {
-        // Floyd-Steinberg error propagation is ordered; the other stages remain SIMD.
+        // Floyd-Steinberg error propagation is ordered; the other stages remain
+        // SIMD.
         for (int x = 0; x < image->w; ++x) {
           uint32_t pixel = frame.packed[x];
           frame.index[x] = rgb_to_16color_dithered((int)(pixel >> 16), (int)((pixel >> 8) & 255), (int)(pixel & 255), x, y, image->w, image->h, errors);

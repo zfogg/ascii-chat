@@ -14,10 +14,10 @@
  * @date August 2025
  */
 
-#include <stdint.h>
-#include <stddef.h>
-#include <stdbool.h>
 #include <ascii-chat/video/rgba/image.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
 
 #if SIMD_SUPPORT_NEON
 #include <arm_neon.h>
@@ -36,7 +36,8 @@ extern "C" {
  *
  * @ingroup video
  */
-uint8x16_t palette256_index_dithered_neon(uint8x16_t r, uint8x16_t g, uint8x16_t b, int pixel_offset);
+uint8x16_t palette256_index_dithered_neon(uint8x16_t r, uint8x16_t g,
+                                          uint8x16_t b, int pixel_offset);
 
 /**
  * @brief Render image as monochrome ASCII using NEON
@@ -56,11 +57,13 @@ char *render_ascii_mono_neon(const image_t *image, const char *ascii_chars);
  * @param use_background Use background colors
  * @param use_256color Use 256-color mode (vs truecolor)
  * @param ascii_chars Character palette
- * @return Allocated ASCII string with ANSI codes (caller must free), or NULL on error
+ * @return Allocated ASCII string with ANSI codes (caller must free), or NULL on
+ * error
  *
  * @ingroup video
  */
-char *render_ascii_color_neon(const image_t *image, bool use_background, bool use_256color, const char *ascii_chars);
+char *render_ascii_color_neon(const image_t *image, bool use_background,
+                              bool use_256color, const char *ascii_chars);
 
 /**
  * @brief Convert RGB to truecolor half-blocks using NEON
@@ -68,13 +71,15 @@ char *render_ascii_color_neon(const image_t *image, bool use_background, bool us
  * @param width Image width in pixels
  * @param height Image height in pixels
  * @param stride_bytes Row stride in bytes
- * @return Allocated ASCII string with half-block characters (caller must free), or NULL on error
+ * @return Allocated ASCII string with half-block characters (caller must free),
+ * or NULL on error
  *
  * Uses Unicode half-block characters (▀▄) for improved rendering.
  *
  * @ingroup video
  */
-char *rgb_to_truecolor_halfblocks_neon(const uint8_t *rgb, int width, int height, int stride_bytes);
+char *rgb_to_truecolor_halfblocks_neon(const uint8_t *rgb, int width,
+                                       int height, int stride_bytes);
 
 /**
  * @brief Flip image horizontally in-place using NEON acceleration
@@ -92,15 +97,18 @@ void image_flip_horizontal_neon(image_t *image);
 /** @} */
 
 #if SIMD_SUPPORT_NEON
-char *rgb_to_256color_halfblocks_neon(const uint8_t *rgb, int width, int height, int stride, const char *palette);
+char *rgb_to_256color_halfblocks_neon(const uint8_t *rgb, int width, int height,
+                                      int stride, const char *palette);
 #endif
 
 #if SIMD_SUPPORT_NEON
-char *rgb_to_16color_halfblocks_neon(const uint8_t *rgb, int width, int height, int stride, const char *palette);
+char *rgb_to_16color_halfblocks_neon(const uint8_t *rgb, int width, int height,
+                                     int stride, const char *palette);
 #endif
 
 #if SIMD_SUPPORT_NEON
-char *rgb_to_halfblocks_neon(const uint8_t *rgb, int width, int height, int stride, const char *palette);
+char *rgb_to_halfblocks_neon(const uint8_t *rgb, int width, int height,
+                             int stride, const char *palette);
 #endif
 
 #ifdef __cplusplus

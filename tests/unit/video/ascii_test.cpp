@@ -1,14 +1,14 @@
-#include <catch2/generators/catch_generators_all.hpp>
-#include <iterator>
-#include <catch2/catch_test_macros.hpp>
 #include <ascii-chat/tests/logging.h>
+#include <ascii-chat/util/string.h>
 #include <ascii-chat/video/ascii/ascii.h>
 #include <ascii-chat/video/ascii/rle.h>
 #include <ascii-chat/video/rgba/image.h>
 #include <ascii-chat/video/terminal/ansi.h>
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators_all.hpp>
+#include <iterator>
 #include <libplatform/terminal.h>
 #include <options/options.h>
-#include <ascii-chat/util/string.h>
 
 // Custom test suite setup function to initialize globals
 void ascii_custom_init(void) {
@@ -23,16 +23,16 @@ void ascii_test_init(void) {
 }
 
 // Chain custom fini with logging teardown
-void ascii_test_fini(void) {
-  log_set_level(LOG_DEBUG);
-}
+void ascii_test_fini(void) { log_set_level(LOG_DEBUG); }
 
 // Use TestSuite directly with our chained init/fini functions
 /* ============================================================================
  * ASCII Conversion Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
-// Theory: Image size property - ascii_convert should work for various dimensions
+// Theory: Image size property - ascii_convert should work for various
+// dimensions
 TEST_CASE("ascii/image_size_property", "[ascii] [unit]") {
   int width = GENERATE(1, 2, 4, 8, 16, 32, 64);
   int height = GENERATE(1, 2, 4, 8, 16, 32, 64);
@@ -58,7 +58,8 @@ TEST_CASE("ascii/image_size_property", "[ascii] [unit]") {
   }
   luminance_palette[256] = '\0';
 
-  char *result = ascii_convert(img, width, height, false, false, false, palette, luminance_palette);
+  char *result = ascii_convert(img, width, height, false, false, false, palette,
+                               luminance_palette);
   REQUIRE((result) != nullptr);
   REQUIRE((strlen(result)) > (0));
 
@@ -82,7 +83,8 @@ TEST_CASE("ascii/ascii_convert_basic", "[ascii] [unit]") {
   }
   luminance_palette[256] = '\0'; // Null terminate
 
-  char *result = ascii_convert(img, 4, 4, false, false, false, palette, luminance_palette);
+  char *result =
+      ascii_convert(img, 4, 4, false, false, false, palette, luminance_palette);
   REQUIRE((result) != nullptr);
   REQUIRE((strlen(result)) > (0));
 
@@ -107,7 +109,8 @@ TEST_CASE("ascii/ascii_convert_color", "[ascii] [unit]") {
   }
   luminance_palette[256] = '\0'; // Null terminate
 
-  char *result = ascii_convert(img, 4, 4, true, false, false, palette, luminance_palette);
+  char *result =
+      ascii_convert(img, 4, 4, true, false, false, palette, luminance_palette);
   REQUIRE((result) != nullptr);
   REQUIRE((strlen(result)) > (0));
 
@@ -123,7 +126,8 @@ TEST_CASE("ascii/ascii_convert_null_image", "[ascii] [unit]") {
   }
   luminance_palette[256] = '\0'; // Null terminate
 
-  char *result = ascii_convert(NULL, 4, 4, false, false, false, palette, luminance_palette);
+  char *result = ascii_convert(NULL, 4, 4, false, false, false, palette,
+                               luminance_palette);
   REQUIRE((result) == nullptr);
 }
 
@@ -137,7 +141,8 @@ TEST_CASE("ascii/ascii_convert_null_palette", "[ascii] [unit]") {
   }
   luminance_palette[256] = '\0'; // Null terminate
 
-  char *result = ascii_convert(img, 4, 4, false, false, false, NULL, luminance_palette);
+  char *result =
+      ascii_convert(img, 4, 4, false, false, false, NULL, luminance_palette);
   REQUIRE((result) == nullptr);
 
   image_destroy(img);
@@ -171,7 +176,8 @@ TEST_CASE("ascii/ascii_convert_zero_dimensions", "[ascii] [unit]") {
   }
   luminance_palette[256] = '\0'; // Null terminate
 
-  char *result = ascii_convert(img, 0, 0, false, false, false, palette, luminance_palette);
+  char *result =
+      ascii_convert(img, 0, 0, false, false, false, palette, luminance_palette);
   if (result) {
     SAFE_FREE(result);
   }
@@ -196,15 +202,18 @@ TEST_CASE("ascii/ascii_convert_different_sizes", "[ascii] [unit]") {
   luminance_palette[256] = '\0'; // Null terminate
 
   // Test different output sizes
-  char *result1 = ascii_convert(img, 4, 4, false, false, false, palette, luminance_palette);
+  char *result1 =
+      ascii_convert(img, 4, 4, false, false, false, palette, luminance_palette);
   REQUIRE((result1) != nullptr);
   SAFE_FREE(result1);
 
-  char *result2 = ascii_convert(img, 8, 8, false, false, false, palette, luminance_palette);
+  char *result2 =
+      ascii_convert(img, 8, 8, false, false, false, palette, luminance_palette);
   REQUIRE((result2) != nullptr);
   SAFE_FREE(result2);
 
-  char *result3 = ascii_convert(img, 2, 2, false, false, false, palette, luminance_palette);
+  char *result3 =
+      ascii_convert(img, 2, 2, false, false, false, palette, luminance_palette);
   REQUIRE((result3) != nullptr);
   SAFE_FREE(result3);
 
@@ -227,7 +236,8 @@ TEST_CASE("ascii/ascii_convert_with_aspect_ratio", "[ascii] [unit]") {
   }
   luminance_palette[256] = '\0'; // Null terminate
 
-  char *result = ascii_convert(img, 4, 4, false, true, false, palette, luminance_palette);
+  char *result =
+      ascii_convert(img, 4, 4, false, true, false, palette, luminance_palette);
   REQUIRE((result) != nullptr);
   REQUIRE((strlen(result)) > (0));
 
@@ -251,7 +261,8 @@ TEST_CASE("ascii/ascii_convert_with_stretch", "[ascii] [unit]") {
   }
   luminance_palette[256] = '\0'; // Null terminate
 
-  char *result = ascii_convert(img, 4, 4, false, false, true, palette, luminance_palette);
+  char *result =
+      ascii_convert(img, 4, 4, false, false, true, palette, luminance_palette);
   REQUIRE((result) != nullptr);
   REQUIRE((strlen(result)) > (0));
 
@@ -261,7 +272,8 @@ TEST_CASE("ascii/ascii_convert_with_stretch", "[ascii] [unit]") {
 
 /* ============================================================================
  * ASCII Convert with Capabilities Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("ascii/ascii_convert_with_capabilities_basic", "[ascii] [unit]") {
   image_t *img = image_new(4, 4);
@@ -272,7 +284,8 @@ TEST_CASE("ascii/ascii_convert_with_capabilities_basic", "[ascii] [unit]") {
     img->pixels[i] = (rgb_pixel_t){i * 16, i * 16, i * 16};
   }
 
-  terminal_capabilities_t caps = {.capabilities = TERM_CAP_COLOR_256 | TERM_CAP_UTF8,
+  terminal_capabilities_t caps = {.capabilities =
+                                      TERM_CAP_COLOR_256 | TERM_CAP_UTF8,
                                   .color_level = TERM_COLOR_256,
                                   .color_count = 256,
                                   .utf8_support = true,
@@ -290,7 +303,8 @@ TEST_CASE("ascii/ascii_convert_with_capabilities_basic", "[ascii] [unit]") {
   }
   luminance_palette[256] = '\0'; // Null terminate
 
-  char *result = ascii_convert_with_capabilities(img, 4, 4, &caps, false, false, palette);
+  char *result =
+      ascii_convert_with_capabilities(img, 4, 4, &caps, false, false, palette);
   REQUIRE((result) != nullptr);
   REQUIRE((strlen(result)) > (0));
 
@@ -298,8 +312,10 @@ TEST_CASE("ascii/ascii_convert_with_capabilities_basic", "[ascii] [unit]") {
   image_destroy(img);
 }
 
-TEST_CASE("ascii/ascii_convert_with_capabilities_null_image", "[ascii] [unit]") {
-  terminal_capabilities_t caps = {.capabilities = TERM_CAP_COLOR_256 | TERM_CAP_UTF8,
+TEST_CASE("ascii/ascii_convert_with_capabilities_null_image",
+          "[ascii] [unit]") {
+  terminal_capabilities_t caps = {.capabilities =
+                                      TERM_CAP_COLOR_256 | TERM_CAP_UTF8,
                                   .color_level = TERM_COLOR_256,
                                   .color_count = 256,
                                   .utf8_support = true,
@@ -317,7 +333,8 @@ TEST_CASE("ascii/ascii_convert_with_capabilities_null_image", "[ascii] [unit]") 
   }
   luminance_palette[256] = '\0'; // Null terminate
 
-  char *result = ascii_convert_with_capabilities(NULL, 4, 4, &caps, false, false, palette);
+  char *result =
+      ascii_convert_with_capabilities(NULL, 4, 4, &caps, false, false, palette);
   REQUIRE((result) == nullptr);
 }
 
@@ -332,13 +349,15 @@ TEST_CASE("ascii/ascii_convert_with_capabilities_null_caps", "[ascii] [unit]") {
   }
   luminance_palette[256] = '\0'; // Null terminate
 
-  char *result = ascii_convert_with_capabilities(img, 4, 4, NULL, false, false, palette);
+  char *result =
+      ascii_convert_with_capabilities(img, 4, 4, NULL, false, false, palette);
   REQUIRE((result) == nullptr);
 
   image_destroy(img);
 }
 
-TEST_CASE("ascii/ascii_convert_with_capabilities_different_color_support", "[ascii] [unit]") {
+TEST_CASE("ascii/ascii_convert_with_capabilities_different_color_support",
+          "[ascii] [unit]") {
   image_t *img = image_new(4, 4);
   REQUIRE((img) != nullptr);
 
@@ -366,11 +385,13 @@ TEST_CASE("ascii/ascii_convert_with_capabilities_different_color_support", "[asc
                                    .palette_type = 0,
                                    .palette_custom = ""};
 
-  char *result1 = ascii_convert_with_capabilities(img, 4, 4, &caps1, false, false, palette);
+  char *result1 =
+      ascii_convert_with_capabilities(img, 4, 4, &caps1, false, false, palette);
   REQUIRE((result1) != nullptr);
   SAFE_FREE(result1);
 
-  terminal_capabilities_t caps2 = {.capabilities = TERM_CAP_COLOR_16 | TERM_CAP_UTF8,
+  terminal_capabilities_t caps2 = {.capabilities =
+                                       TERM_CAP_COLOR_16 | TERM_CAP_UTF8,
                                    .color_level = TERM_COLOR_16,
                                    .color_count = 16,
                                    .utf8_support = true,
@@ -381,11 +402,13 @@ TEST_CASE("ascii/ascii_convert_with_capabilities_different_color_support", "[asc
                                    .palette_type = 0,
                                    .palette_custom = ""};
 
-  char *result2 = ascii_convert_with_capabilities(img, 4, 4, &caps2, false, false, palette);
+  char *result2 =
+      ascii_convert_with_capabilities(img, 4, 4, &caps2, false, false, palette);
   REQUIRE((result2) != nullptr);
   SAFE_FREE(result2);
 
-  terminal_capabilities_t caps3 = {.capabilities = TERM_CAP_COLOR_TRUE | TERM_CAP_UTF8,
+  terminal_capabilities_t caps3 = {.capabilities =
+                                       TERM_CAP_COLOR_TRUE | TERM_CAP_UTF8,
                                    .color_level = TERM_COLOR_TRUECOLOR,
                                    .color_count = 16777216,
                                    .utf8_support = true,
@@ -396,7 +419,8 @@ TEST_CASE("ascii/ascii_convert_with_capabilities_different_color_support", "[asc
                                    .palette_type = 0,
                                    .palette_custom = ""};
 
-  char *result3 = ascii_convert_with_capabilities(img, 4, 4, &caps3, false, false, palette);
+  char *result3 =
+      ascii_convert_with_capabilities(img, 4, 4, &caps3, false, false, palette);
   REQUIRE((result3) != nullptr);
   SAFE_FREE(result3);
 
@@ -405,9 +429,11 @@ TEST_CASE("ascii/ascii_convert_with_capabilities_different_color_support", "[asc
 
 /* ============================================================================
  * ASCII Frame Padding Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
-// Theory: Width padding property - padding should preserve content and add correct spacing
+// Theory: Width padding property - padding should preserve content and add
+// correct spacing
 TEST_CASE("ascii/width_padding_property", "[ascii] [unit]") {
   int pad_width = GENERATE(0, 1, 3, 5, 10, 20);
   if (!(pad_width >= 0 && pad_width <= 20))
@@ -428,7 +454,8 @@ TEST_CASE("ascii/width_padding_property", "[ascii] [unit]") {
   SAFE_FREE(result);
 }
 
-// Theory: Height padding property - padding should preserve content and add correct spacing
+// Theory: Height padding property - padding should preserve content and add
+// correct spacing
 TEST_CASE("ascii/height_padding_property", "[ascii] [unit]") {
   int pad_height = GENERATE(0, 1, 2, 5, 10);
   if (!(pad_height >= 0 && pad_height <= 10))
@@ -543,7 +570,8 @@ TEST_CASE("ascii/ascii_pad_frame_height_single_line", "[ascii] [unit]") {
 
 /* ============================================================================
  * ASCII Grid Creation Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("ascii/ascii_create_grid_basic", "[ascii] [unit]") {
   ascii_frame_source_t sources[2];
@@ -651,7 +679,8 @@ TEST_CASE("ascii/ascii_create_grid_null_frame_data", "[ascii] [unit]") {
 
 /* ============================================================================
  * ASCII Write Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("ascii/ascii_write_basic", "[ascii] [unit]") {
   const char *data = "Hello World\n";
@@ -677,7 +706,8 @@ TEST_CASE("ascii/ascii_write_empty_data", "[ascii] [unit]") {
 
 /* ============================================================================
  * ASCII Initialization Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("ascii/ascii_write_init_basic", "[ascii] [unit]") {
   // Test with stdout
@@ -702,14 +732,16 @@ TEST_CASE("ascii/ascii_write_init_invalid_fd", "[ascii] [unit]") {
 
 /* ============================================================================
  * Luminance Palette Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 // Note: get_lum_palette function doesn't exist in the current codebase
 // Test removed to avoid linking errors
 
 /* ============================================================================
  * Edge Cases and Error Handling Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("ascii/ascii_operations_with_invalid_parameters", "[ascii] [unit]") {
   // Test all functions with invalid parameters
@@ -720,7 +752,8 @@ TEST_CASE("ascii/ascii_operations_with_invalid_parameters", "[ascii] [unit]") {
   REQUIRE((result) == nullptr);
 
   // ascii_convert_with_capabilities with invalid parameters
-  result = ascii_convert_with_capabilities(NULL, -1, -1, NULL, false, false, NULL);
+  result =
+      ascii_convert_with_capabilities(NULL, -1, -1, NULL, false, false, NULL);
   REQUIRE((result) == nullptr);
 
   // ascii_pad_frame_width with invalid parameters
@@ -749,12 +782,14 @@ TEST_CASE("ascii/ascii_operations_with_extreme_values", "[ascii] [unit]") {
   luminance_palette[256] = '\0'; // Null terminate
 
   // Test with extreme dimensions
-  char *result = ascii_convert(img, INT_MAX, INT_MAX, false, false, false, palette, luminance_palette);
+  char *result = ascii_convert(img, INT_MAX, INT_MAX, false, false, false,
+                               palette, luminance_palette);
   if (result) {
     SAFE_FREE(result);
   }
 
-  result = ascii_convert(img, 0, 0, false, false, false, palette, luminance_palette);
+  result =
+      ascii_convert(img, 0, 0, false, false, false, palette, luminance_palette);
   if (result) {
     SAFE_FREE(result);
   }
@@ -773,14 +808,16 @@ typedef struct {
   char description[64];
 } ascii_palette_test_case_t;
 
-static ascii_palette_test_case_t ascii_palette_cases[] = {{true, "@#$%&*+=-:. ", "Standard palette"},
-                                                          {true, " .:-=+*#%@", "Reversed standard"},
-                                                          {true, "ABCDEFGHIJKLMNOP", "Custom palette"},
-                                                          {true, "0123456789", "Numeric palette"},
-                                                          {false, "", "Empty palette"}};
+static ascii_palette_test_case_t ascii_palette_cases[] = {
+    {true, "@#$%&*+=-:. ", "Standard palette"},
+    {true, " .:-=+*#%@", "Reversed standard"},
+    {true, "ABCDEFGHIJKLMNOP", "Custom palette"},
+    {true, "0123456789", "Numeric palette"},
+    {false, "", "Empty palette"}};
 
 TEST_CASE("ascii/palette_tests", "[ascii] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(ascii_palette_cases), std::end(ascii_palette_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(ascii_palette_cases), std::end(ascii_palette_cases)));
   auto *tc = &generated_case;
   image_t *img = image_new(4, 4);
   REQUIRE((img) != nullptr);
@@ -801,7 +838,8 @@ TEST_CASE("ascii/palette_tests", "[ascii] [unit]") {
   }
 
   const char *palette_to_use = tc->palette[0] != '\0' ? tc->palette : NULL;
-  char *result = ascii_convert(img, 4, 4, false, false, false, palette_to_use, luminance_palette);
+  char *result = ascii_convert(img, 4, 4, false, false, false, palette_to_use,
+                               luminance_palette);
 
   if (tc->should_succeed) {
     REQUIRE((result) != nullptr);
@@ -821,11 +859,14 @@ typedef struct {
   char description[64];
 } ascii_size_test_case_t;
 
-static ascii_size_test_case_t ascii_size_cases[] = {// Skip 1x1 - causes SIMD buffer overflow
-                                                    {2, 2, "2x2 image"}, {4, 4, "4x4 image"}, {8, 8, "8x8 image"}, {16, 16, "16x16 image"}, {32, 32, "32x32 image"}, {64, 64, "64x64 image"}};
+static ascii_size_test_case_t ascii_size_cases[] = {
+    // Skip 1x1 - causes SIMD buffer overflow
+    {2, 2, "2x2 image"},     {4, 4, "4x4 image"},     {8, 8, "8x8 image"},
+    {16, 16, "16x16 image"}, {32, 32, "32x32 image"}, {64, 64, "64x64 image"}};
 
 TEST_CASE("ascii/size_tests", "[ascii] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(ascii_size_cases), std::end(ascii_size_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(ascii_size_cases), std::end(ascii_size_cases)));
   auto *tc = &generated_case;
   image_t *img = image_new(tc->width, tc->height);
   REQUIRE((img) != nullptr);
@@ -847,11 +888,13 @@ TEST_CASE("ascii/size_tests", "[ascii] [unit]") {
   }
   luminance_palette[256] = '\0';
 
-  char *result = ascii_convert(img, tc->width, tc->height, false, false, false, palette, luminance_palette);
+  char *result = ascii_convert(img, tc->width, tc->height, false, false, false,
+                               palette, luminance_palette);
   REQUIRE((result) != nullptr);
 
   // Verify result dimensions
-  // Count lines by counting newlines, and add 1 if string doesn't end with newline
+  // Count lines by counting newlines, and add 1 if string doesn't end with
+  // newline
   int expected_lines = tc->height;
   int line_count = 0;
   char *line = result;
@@ -880,12 +923,19 @@ typedef struct {
   const char *description;
 } ascii_option_test_case_t;
 
-static ascii_option_test_case_t ascii_option_cases[] = {{false, false, false, "No options"},    {true, false, false, "Color only"},    {false, true, false, "Bold only"},
-                                                        {false, false, true, "Italic only"},    {true, true, false, "Color and bold"}, {true, false, true, "Color and italic"},
-                                                        {false, true, true, "Bold and italic"}, {true, true, true, "All options"}};
+static ascii_option_test_case_t ascii_option_cases[] = {
+    {false, false, false, "No options"},
+    {true, false, false, "Color only"},
+    {false, true, false, "Bold only"},
+    {false, false, true, "Italic only"},
+    {true, true, false, "Color and bold"},
+    {true, false, true, "Color and italic"},
+    {false, true, true, "Bold and italic"},
+    {true, true, true, "All options"}};
 
 TEST_CASE("ascii/option_tests", "[ascii] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(ascii_option_cases), std::end(ascii_option_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(ascii_option_cases), std::end(ascii_option_cases)));
   auto *tc = &generated_case;
   image_t *img = image_new(4, 4);
   REQUIRE((img) != nullptr);
@@ -902,7 +952,8 @@ TEST_CASE("ascii/option_tests", "[ascii] [unit]") {
   }
   luminance_palette[256] = '\0';
 
-  char *result = ascii_convert(img, 4, 4, tc->use_color, tc->use_bold, tc->use_italic, palette, luminance_palette);
+  char *result = ascii_convert(img, 4, 4, tc->use_color, tc->use_bold,
+                               tc->use_italic, palette, luminance_palette);
   REQUIRE((result) != nullptr);
   REQUIRE((strlen(result)) > (0));
 
@@ -916,10 +967,15 @@ typedef struct {
   const char *description;
 } ascii_stress_test_case_t;
 
-static ascii_stress_test_case_t ascii_stress_cases[] = {{10, "Light stress test"}, {50, "Medium stress test"}, {100, "Heavy stress test"}, {500, "Intensive stress test"}};
+static ascii_stress_test_case_t ascii_stress_cases[] = {
+    {10, "Light stress test"},
+    {50, "Medium stress test"},
+    {100, "Heavy stress test"},
+    {500, "Intensive stress test"}};
 
 TEST_CASE("ascii/stress_tests", "[ascii] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(ascii_stress_cases), std::end(ascii_stress_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(ascii_stress_cases), std::end(ascii_stress_cases)));
   auto *tc = &generated_case;
   const char *palette = "@#$%&*+=-:. ";
   char luminance_palette[257];
@@ -937,7 +993,8 @@ TEST_CASE("ascii/stress_tests", "[ascii] [unit]") {
       img->pixels[j] = (rgb_pixel_t){rand() % 256, rand() % 256, rand() % 256};
     }
 
-    char *result = ascii_convert(img, 8, 8, false, false, false, palette, luminance_palette);
+    char *result = ascii_convert(img, 8, 8, false, false, false, palette,
+                                 luminance_palette);
     REQUIRE((result) != nullptr);
     REQUIRE((strlen(result)) > (0));
 
@@ -951,24 +1008,32 @@ TEST_CASE("ascii/halfblock_cover_uses_cell_geometry", "[ascii] [unit]") {
   REQUIRE((img) != nullptr);
   for (int y = 0; y < 4; ++y) {
     for (int x = 0; x < 8; ++x) {
-      img->pixels[y * 8 + x] = x < 2 ? (rgb_pixel_t){255, 0, 0} : x >= 6 ? (rgb_pixel_t){0, 255, 0} : (rgb_pixel_t){0, 0, 255};
+      img->pixels[y * 8 + x] = x < 2    ? (rgb_pixel_t){255, 0, 0}
+                               : x >= 6 ? (rgb_pixel_t){0, 255, 0}
+                                        : (rgb_pixel_t){0, 0, 255};
     }
   }
-  terminal_capabilities_t caps = {.color_level = TERM_COLOR_TRUECOLOR, .render_mode = RENDER_MODE_HALF_BLOCK};
+  terminal_capabilities_t caps = {.color_level = TERM_COLOR_TRUECOLOR,
+                                  .render_mode = RENDER_MODE_HALF_BLOCK};
   // Eight columns by two double-height cells have the source's 2:1 aspect.
-  char *wide = ascii_convert_with_capabilities(img, 8, 2, &caps, true, false, " .#");
+  char *wide =
+      ascii_convert_with_capabilities(img, 8, 2, &caps, true, false, " .#");
   REQUIRE((wide) != nullptr);
   REQUIRE((strstr(wide, "38;2;255;0;0m")) != nullptr);
   REQUIRE((strstr(wide, "38;2;0;255;0m")) != nullptr);
   SAFE_FREE(wide);
-  // A square physical viewport should crop both edge bands, preserving cover semantics.
-  char *square = ascii_convert_with_capabilities(img, 8, 4, &caps, true, false, " .#");
+  // A square physical viewport should crop both edge bands, preserving cover
+  // semantics.
+  char *square =
+      ascii_convert_with_capabilities(img, 8, 4, &caps, true, false, " .#");
   REQUIRE((square) != nullptr);
   REQUIRE((strstr(square, "38;2;255;0;0m")) == nullptr);
   REQUIRE((strstr(square, "38;2;0;255;0m")) == nullptr);
   SAFE_FREE(square);
-  // Contain preserves both source edges and adds black bars instead of cropping.
-  char *contained = ascii_convert_with_capabilities_fit(img, 8, 4, &caps, true, false, " .#", true);
+  // Contain preserves both source edges and adds black bars instead of
+  // cropping.
+  char *contained = ascii_convert_with_capabilities_fit(img, 8, 4, &caps, true,
+                                                        false, " .#", true);
   REQUIRE((contained) != nullptr);
   REQUIRE((strstr(contained, "38;2;255;0;0m")) != nullptr);
   REQUIRE((strstr(contained, "38;2;0;255;0m")) != nullptr);
@@ -996,7 +1061,8 @@ TEST_CASE("ascii/halfblock_cover_uses_cell_geometry", "[ascii] [unit]") {
 
 TEST_CASE("ascii/ascii_create_grid_colored_single_source", "[ascii] [unit]") {
   const char *frame = "\033[38;2;255;0;0mABCDEF\033[0m\n";
-  ascii_frame_source_t source = {.frame_data = frame, .frame_size = strlen(frame)};
+  ascii_frame_source_t source = {.frame_data = frame,
+                                 .frame_size = strlen(frame)};
   size_t size = 0;
   char *grid = ascii_create_grid(&source, 1, 12, 3, &size);
   REQUIRE((grid) != nullptr);
@@ -1004,11 +1070,13 @@ TEST_CASE("ascii/ascii_create_grid_colored_single_source", "[ascii] [unit]") {
   REQUIRE((strstr(grid, "\033[38;2;255;0;0mABCDEF")) != nullptr);
   char plain[128];
   strip_ansi_codes(grid, plain, sizeof(plain));
-  REQUIRE(std::strcmp((plain), ("            \r\n   ABCDEF   \r\n            ")) == 0);
+  REQUIRE(std::strcmp((plain),
+                      ("            \r\n   ABCDEF   \r\n            ")) == 0);
   SAFE_FREE(grid);
 }
 
-TEST_CASE("ascii/ascii_create_grid_colored_rows_do_not_overlap", "[ascii] [unit]") {
+TEST_CASE("ascii/ascii_create_grid_colored_rows_do_not_overlap",
+          "[ascii] [unit]") {
   const char *left = "\033[38;2;255;0;0mAAAAAAAAAA\033[0m\n";
   const char *right = "\033[38;2;0;255;0mBBBBBBBBBB\033[0m\n";
   char left_frame[256] = "", right_frame[256] = "";
@@ -1016,23 +1084,27 @@ TEST_CASE("ascii/ascii_create_grid_colored_rows_do_not_overlap", "[ascii] [unit]
     strcat(left_frame, left);
     strcat(right_frame, right);
   }
-  ascii_frame_source_t sources[] = {{left_frame, strlen(left_frame)}, {right_frame, strlen(right_frame)}};
+  ascii_frame_source_t sources[] = {{left_frame, strlen(left_frame)},
+                                    {right_frame, strlen(right_frame)}};
   size_t size = 0;
   char *grid = ascii_create_grid(sources, 2, 21, 6, &size);
   REQUIRE((grid) != nullptr);
   REQUIRE((size) == (strlen(grid)));
   char plain[256];
   strip_ansi_codes(grid, plain, sizeof(plain));
-  REQUIRE(std::strcmp((plain), ("AAAAAAAAAA|BBBBBBBBBB\r\nAAAAAAAAAA|BBBBBBBBBB\r\n"
-                                "AAAAAAAAAA|BBBBBBBBBB\r\nAAAAAAAAAA|BBBBBBBBBB\r\n"
-                                "AAAAAAAAAA|BBBBBBBBBB\r\nAAAAAAAAAA|BBBBBBBBBB")) == 0);
-  REQUIRE((grid[size - 1]) == ('m')); // Ends with a complete reset, without a scrolling newline.
+  REQUIRE(std::strcmp((plain),
+                      ("AAAAAAAAAA|BBBBBBBBBB\r\nAAAAAAAAAA|BBBBBBBBBB\r\n"
+                       "AAAAAAAAAA|BBBBBBBBBB\r\nAAAAAAAAAA|BBBBBBBBBB\r\n"
+                       "AAAAAAAAAA|BBBBBBBBBB\r\nAAAAAAAAAA|BBBBBBBBBB")) == 0);
+  REQUIRE((grid[size - 1]) ==
+          ('m')); // Ends with a complete reset, without a scrolling newline.
   SAFE_FREE(grid);
 }
 
 TEST_CASE("ascii/ascii_create_grid_unicode_centering", "[ascii] [unit]") {
   const char *frame = "\033[31mé中😀\033[0m";
-  ascii_frame_source_t source = {.frame_data = frame, .frame_size = strlen(frame)};
+  ascii_frame_source_t source = {.frame_data = frame,
+                                 .frame_size = strlen(frame)};
   size_t size;
   char *grid = ascii_create_grid(&source, 1, 9, 1, &size);
   REQUIRE((grid) != nullptr);
@@ -1042,7 +1114,8 @@ TEST_CASE("ascii/ascii_create_grid_unicode_centering", "[ascii] [unit]") {
 
 TEST_CASE("ascii/ascii_create_grid_unicode_clipping", "[ascii] [unit]") {
   const char *frame = "\033[31mé中😀x\033[0m";
-  ascii_frame_source_t source = {.frame_data = frame, .frame_size = strlen(frame)};
+  ascii_frame_source_t source = {.frame_data = frame,
+                                 .frame_size = strlen(frame)};
   size_t size;
   char *grid = ascii_create_grid(&source, 1, 4, 1, &size);
   REQUIRE((grid) != nullptr);
@@ -1058,7 +1131,8 @@ TEST_CASE("ascii/ascii_create_grid_unicode_separators", "[ascii] [unit]") {
     strcat(left_frame, left);
     strcat(right_frame, right);
   }
-  ascii_frame_source_t sources[] = {{left_frame, strlen(left_frame)}, {right_frame, strlen(right_frame)}};
+  ascii_frame_source_t sources[] = {{left_frame, strlen(left_frame)},
+                                    {right_frame, strlen(right_frame)}};
   size_t size;
   char *grid = ascii_create_grid(sources, 2, 21, 6, &size);
   REQUIRE((grid) != nullptr);
@@ -1076,13 +1150,16 @@ TEST_CASE("ascii/ascii_create_grid_unicode_separators", "[ascii] [unit]") {
   SAFE_FREE(grid);
 }
 
-TEST_CASE("ascii/grid_layout_sizes_source_tiles_to_viewport", "[ascii] [unit]") {
+TEST_CASE("ascii/grid_layout_sizes_source_tiles_to_viewport",
+          "[ascii] [unit]") {
   const int sizes[][2] = {{154, 52}, {186, 52}, {100, 40}};
-  for (size_t viewport = 0; viewport < sizeof(sizes) / sizeof(sizes[0]); ++viewport) {
+  for (size_t viewport = 0; viewport < sizeof(sizes) / sizeof(sizes[0]);
+       ++viewport) {
     for (int count = 1; count <= 6; ++count) {
       int columns, rows;
       int width = sizes[viewport][0], height = sizes[viewport][1];
-      REQUIRE((ascii_grid_layout(count, width, height, &columns, &rows)) == (ASCIICHAT_OK));
+      REQUIRE((ascii_grid_layout(count, width, height, &columns, &rows)) ==
+              (ASCIICHAT_OK));
       int cell_width = (width - columns + 1) / columns;
       int cell_height = (height - rows + 1) / rows;
       size_t length = (size_t)(cell_width + 1) * cell_height;
@@ -1100,7 +1177,8 @@ TEST_CASE("ascii/grid_layout_sizes_source_tiles_to_viewport", "[ascii] [unit]") 
       REQUIRE((grid) != nullptr);
       for (int i = 0; i < count; ++i) {
         for (int y = 0; y < cell_height; ++y) {
-          size_t row_offset = (size_t)((i / columns) * (cell_height + 1) + y) * (width + 2);
+          size_t row_offset =
+              (size_t)((i / columns) * (cell_height + 1) + y) * (width + 2);
           size_t start = row_offset + (i % columns) * (cell_width + 1);
           for (int x = 0; x < cell_width; ++x)
             REQUIRE((grid[start + x]) == ('X'));

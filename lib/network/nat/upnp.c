@@ -15,9 +15,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <ascii-chat/network/nat/upnp.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/network/nat/upnp.h>
 #include <ascii-chat/util/time.h>
 
 #ifdef HAVE_MINIUPNPC
@@ -53,7 +53,8 @@ static asciichat_error_t upnp_map(nat_upnp_context_t *ctx) {
   if (result != UPNPCOMMAND_SUCCESS) {
     return SET_ERRNO(ERROR_NETWORK, "UPnP: mapping request failed: %s", strupnperror(result));
   }
-  // Some gateways silently shorten the requested lease. Read it back on every renewal.
+  // Some gateways silently shorten the requested lease. Read it back on every
+  // renewal.
   char client[NETWORK_NAT_UPNP_CLIENT_BUFFER_SIZE] = {0}, port[6] = {0}, description[UPNP_MAPPING_DESCRIPTION_BUFFER_SIZE] = {0}, enabled[4] = {0}, lease[NETWORK_NAT_UPNP_LEASE_BUFFER_SIZE] = {0};
   result = UPNP_GetSpecificPortMappingEntry(ctx->control_url, ctx->service_type, external_port, mapping_protocol(ctx), NULL, client, port, description, enabled, lease);
   uint32_t seconds = 60;
@@ -255,7 +256,8 @@ void nat_upnp_close(nat_upnp_context_t **ctx) {
       char port[PORT_STRING_BUFFER_SIZE];
       safe_snprintf(port, sizeof(port), "%u", (*ctx)->mapped_port);
       int result = UPNP_DeletePortMapping((*ctx)->control_url, (*ctx)->service_type, port, mapping_protocol(*ctx), NULL);
-      // Fios gateways require an explicit wildcard when deleting an unrestricted mapping.
+      // Fios gateways require an explicit wildcard when deleting an
+      // unrestricted mapping.
       if (result == 402) {
         result = UPNP_DeletePortMapping((*ctx)->control_url, (*ctx)->service_type, port, mapping_protocol(*ctx), "*");
       }

@@ -93,8 +93,10 @@ size_t levenshtein(const char *a, const char *b) {
     return char_count_a;
   }
 
-  SAFE_MALLOC_DEFER_FREE(codepoints_a, char_count_a * sizeof(uint32_t), uint32_t *);
-  SAFE_MALLOC_DEFER_FREE(codepoints_b, char_count_b * sizeof(uint32_t), uint32_t *);
+  size_t codepoints_a_size = char_count_a * sizeof(uint32_t);
+  size_t codepoints_b_size = char_count_b * sizeof(uint32_t);
+  SAFE_MALLOC_DEFER_FREE(codepoints_a, codepoints_a_size, uint32_t *);
+  SAFE_MALLOC_DEFER_FREE(codepoints_b, codepoints_b_size, uint32_t *);
 
   if (!codepoints_a || !codepoints_b) {
     return SIZE_MAX;

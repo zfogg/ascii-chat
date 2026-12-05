@@ -19,7 +19,8 @@ extern "C" {
  * @brief Convert image to colored ASCII art with background colors
  * @param p Image pointer
  * @param palette Character palette for luminance mapping
- * @return Allocated ASCII string with background color codes (caller must free), or NULL on error
+ * @return Allocated ASCII string with background color codes (caller must
+ * free), or NULL on error
  */
 char *image_print_color_background(const image_t *p, const char *palette);
 

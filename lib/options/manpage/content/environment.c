@@ -4,9 +4,9 @@
  * @ingroup options_manpage
  */
 
-#include <ascii-chat/options/manpage/content/environment.h>
-#include <ascii-chat/log/log.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/options/manpage/content/environment.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -61,7 +61,8 @@ char *manpage_content_generate_environment(const options_config_t *config) {
 typedef struct {
   const char *name;             ///< Environment variable name
   const char *description;      ///< Description text
-  const char *option_long_name; ///< Long option name (for "(see --option)" suffix), or NULL for manual
+  const char *option_long_name; ///< Long option name (for "(see --option)"
+                                ///< suffix), or NULL for manual
 } env_var_entry_t;
 
 // Comparison function for qsort
@@ -141,7 +142,9 @@ char *manpage_content_generate_environment_with_manual(const options_config_t *c
 
   SAFE_FREE(all_vars);
 
-  log_debug("Generated ENVIRONMENT section (%zu manual + %zu auto = %zu total, %zu bytes)", manual_count, num_auto_vars, total_vars, offset);
+  log_debug("Generated ENVIRONMENT section (%zu manual + %zu auto = %zu total, "
+            "%zu bytes)",
+            manual_count, num_auto_vars, total_vars, offset);
   return buffer;
 }
 

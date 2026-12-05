@@ -6,29 +6,33 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define NETWORK_CONSENSUS_COORDINATOR_COORDINATOR_NAME_BUFFER_SIZE 64
 
+#include <ascii-chat/common.h>
 #include <ascii-chat/common/limits.h>
 #include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/debug/named.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/network/consensus/coordinator.h>
 #include <ascii-chat/network/consensus/election.h>
 #include <ascii-chat/network/consensus/metrics.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/log/log.h>
-#include <ascii-chat/common.h>
 #include <recast/defer.h>
-#include <ascii-chat/debug/named.h>
 #include <string.h>
 
 /* Round scheduling constants */
-#define CONSENSUS_ROUND_INTERVAL_NS (5ULL * 60 * NS_PER_SEC_INT)  /* 5 minutes */
+#define CONSENSUS_ROUND_INTERVAL_NS                                            \
+  (5ULL * 60 * NS_PER_SEC_INT)                                    /* 5 minutes \
+                                                                   */
 #define CONSENSUS_COLLECTION_DEADLINE_NS (30ULL * NS_PER_SEC_INT) /* 30 seconds */
 
 /**
- * @brief Coordinates consensus work for a session: it tracks the participant topology, election state, callbacks, and
- * messages waiting to be processed. The session owns the coordinator and tears down its queues and synchronization
- * objects with it.
- * @brief Coordinates consensus work for a session: it tracks the participant topology, election state, callbacks, and
- * messages waiting to be processed. The session owns the coordinator and tears down its queues and synchronization
- * objects with it.
+ * @brief Coordinates consensus work for a session: it tracks the participant
+ * topology, election state, callbacks, and messages waiting to be processed.
+ * The session owns the coordinator and tears down its queues and
+ * synchronization objects with it.
+ * @brief Coordinates consensus work for a session: it tracks the participant
+ * topology, election state, callbacks, and messages waiting to be processed.
+ * The session owns the coordinator and tears down its queues and
+ * synchronization objects with it.
  */
 typedef struct consensus_coordinator {
   uint8_t my_id[SESSION_ID_SIZE];
@@ -56,8 +60,10 @@ typedef struct consensus_coordinator {
 asciichat_error_t consensus_coordinator_create(const uint8_t my_id[SESSION_ID_SIZE], const consensus_topology_t *topology, consensus_election_func_t election_func, void *election_context,
                                                consensus_coordinator_t **out_coordinator) {
   if (!my_id || !topology || !election_func || !out_coordinator) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameter: my_id=%p, topology=%p, election_func=%p, out_coordinator=%p", (const void *)my_id, (const void *)topology, (const void *)election_func,
-                     (const void *)out_coordinator);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid parameter: my_id=%p, topology=%p, "
+                     "election_func=%p, out_coordinator=%p",
+                     (const void *)my_id, (const void *)topology, (const void *)election_func, (const void *)out_coordinator);
   }
 
   consensus_coordinator_t *coordinator = SAFE_MALLOC(sizeof(consensus_coordinator_t), consensus_coordinator_t *);

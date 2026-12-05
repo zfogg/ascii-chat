@@ -7,10 +7,10 @@
 #define VIDEO_ASCII_SGR_BUF_BUFFER_SIZE 32
 
 #include <ascii-chat/common.h>
-#include <ascii-chat/video/ascii/render/render.h>
-#include <ascii-chat/video/ascii/common.h>
-#include <ascii-chat/video/ascii/sgr.h>
 #include <ascii-chat/util/number.h>
+#include <ascii-chat/video/ascii/common.h>
+#include <ascii-chat/video/ascii/render/render.h>
+#include <ascii-chat/video/ascii/sgr.h>
 #include <string.h>
 
 /**
@@ -18,7 +18,8 @@
  * @brief Pre-computed 256-color ANSI SGR sequence
  */
 typedef struct {
-  char seq[VIDEO_ASCII_SGR_SEQ_BUFFER_SIZE]; ///< ANSI sequence string (max 11 bytes for "\e[38;5;NNNm")
+  char seq[VIDEO_ASCII_SGR_SEQ_BUFFER_SIZE]; ///< ANSI sequence string (max 11
+                                             ///< bytes for "\e[38;5;NNNm")
   uint8_t len;                               ///< Length of sequence string
 } sgr256_seq_t;
 

@@ -10,12 +10,12 @@
  * @date February 2026
  */
 
-#include <options/registry/mode_defaults.h>
-#include <options/registry/common.h>
-#include <options/options.h>
 #include <libplatform/system.h>
-#include <string.h>
+#include <options/options.h>
+#include <options/registry/common.h>
+#include <options/registry/mode_defaults.h>
 #include <stdio.h>
+#include <string.h>
 
 // ============================================================================
 // Mode Descriptors - Names, Descriptions, and Groups

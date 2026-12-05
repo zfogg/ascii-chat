@@ -8,9 +8,10 @@
  * @addtogroup video
  * @{
  *
- * This header provides comprehensive functions for converting images to ASCII art
- * and outputting frames to the terminal. Supports multiple color modes, aspect
- * ratio preservation, capability-aware conversion, and frame layout management.
+ * This header provides comprehensive functions for converting images to ASCII
+ * art and outputting frames to the terminal. Supports multiple color modes,
+ * aspect ratio preservation, capability-aware conversion, and frame layout
+ * management.
  *
  * CORE FEATURES:
  * ==============
@@ -28,7 +29,8 @@
  * The system supports multiple conversion modes:
  * - Standard conversion: Basic image-to-ASCII with optional color
  * - Capability-aware: Automatically selects best color mode for terminal
- * - Aspect ratio preservation: Maintains image proportions (terminal correction)
+ * - Aspect ratio preservation: Maintains image proportions (terminal
+ * correction)
  * - Stretch mode: Fills terminal dimensions exactly (may distort proportions)
  *
  * FRAME MANAGEMENT:
@@ -54,12 +56,13 @@
 #endif
 #endif
 
+#include <ascii-chat/util/time.h>
+#include <ascii-chat/video/ascii/common.h>
 #include <stdio.h>
 #include <time.h>
-#include <ascii-chat/video/ascii/common.h>
-#include <ascii-chat/util/time.h>
 
-// Include platform abstraction for write function mapping and deprecation suppression
+// Include platform abstraction for write function mapping and deprecation
+// suppression
 #ifndef PLATFORM_ABSTRACTION_H
 #endif
 
@@ -69,9 +72,10 @@
  */
 
 /**
- * @brief Non-owning source reference used when laying out an ASCII frame. `frame_data` points to the source text and
- * `frame_size` tells the compositor how many bytes are valid; the source must remain alive until layout and copy-out
- * finish.
+ * @brief Non-owning source reference used when laying out an ASCII frame.
+ * `frame_data` points to the source text and `frame_size` tells the compositor
+ * how many bytes are valid; the source must remain alive until layout and
+ * copy-out finish.
  * @brief Default ASCII palette characters
  *
  * Default character palette for ASCII art conversion. Contains
@@ -100,7 +104,8 @@ extern "C" {
 /**
  * @brief Initialize ASCII write subsystem
  * @param fd File descriptor to write to (must be valid file descriptor)
- * @param reset_terminal Whether to reset terminal on initialization (true to reset, false to preserve state)
+ * @param reset_terminal Whether to reset terminal on initialization (true to
+ * reset, false to preserve state)
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * Initializes the ASCII write subsystem for terminal output. Configures
@@ -134,10 +139,14 @@ asciichat_error_t ascii_write_init(int fd, bool reset_terminal);
  * @param width Target width in characters (must be > 0)
  * @param height Target height in characters (must be > 0)
  * @param color Enable color output (true for color, false for monochrome)
- * @param aspect_ratio Preserve aspect ratio (true to maintain proportions, false to fill dimensions)
- * @param stretch Stretch to fit (if aspect_ratio is false, true to fill exactly, false to fit within)
- * @param palette_chars Character palette to use (or NULL for default ASCII palette)
- * @param luminance_palette Luminance-to-character mapping palette (must not be NULL, 256 elements)
+ * @param aspect_ratio Preserve aspect ratio (true to maintain proportions,
+ * false to fill dimensions)
+ * @param stretch Stretch to fit (if aspect_ratio is false, true to fill
+ * exactly, false to fit within)
+ * @param palette_chars Character palette to use (or NULL for default ASCII
+ * palette)
+ * @param luminance_palette Luminance-to-character mapping palette (must not be
+ * NULL, 256 elements)
  * @return Allocated ASCII frame string (caller must free), or NULL on error
  *
  * Converts an image to ASCII art with specified dimensions and color mode.
@@ -145,7 +154,8 @@ asciichat_error_t ascii_write_init(int fd, bool reset_terminal);
  * optionally applies color output using ANSI escape sequences.
  *
  * CONVERSION PROCESS:
- * - Resizes image to target dimensions (with aspect ratio preservation if enabled)
+ * - Resizes image to target dimensions (with aspect ratio preservation if
+ * enabled)
  * - Maps each pixel's luminance to ASCII character using palette
  * - Optionally applies color output using ANSI escape sequences
  * - Returns null-terminated string containing ASCII frame
@@ -157,7 +167,10 @@ asciichat_error_t ascii_write_init(int fd, bool reset_terminal);
  *
  * @ingroup video
  */
-char *ascii_convert(image_t *original, const ssize_t width, const ssize_t height, const bool color, const bool aspect_ratio, const bool stretch, const char *palette_chars,
+char *ascii_convert(image_t *original, const ssize_t width,
+                    const ssize_t height, const bool color,
+                    const bool aspect_ratio, const bool stretch,
+                    const char *palette_chars,
                     const char luminance_palette[ASCII_LUMINANCE_LEVELS]);
 
 /* ============================================================================
@@ -174,10 +187,14 @@ char *ascii_convert(image_t *original, const ssize_t width, const ssize_t height
  * @param width Target width in characters (must be > 0)
  * @param height Target height in characters (must be > 0)
  * @param caps Terminal capabilities structure (must not be NULL)
- * @param use_aspect_ratio Preserve aspect ratio (true to maintain proportions, false to fill dimensions)
- * @param stretch Stretch to fit (if use_aspect_ratio is false, true to fill exactly, false to fit within)
- * @param palette_chars Character palette to use (or NULL for default ASCII palette)
- * @param luminance_palette Luminance-to-character mapping palette (must not be NULL, 256 elements)
+ * @param use_aspect_ratio Preserve aspect ratio (true to maintain proportions,
+ * false to fill dimensions)
+ * @param stretch Stretch to fit (if use_aspect_ratio is false, true to fill
+ * exactly, false to fit within)
+ * @param palette_chars Character palette to use (or NULL for default ASCII
+ * palette)
+ * @param luminance_palette Luminance-to-character mapping palette (must not be
+ * NULL, 256 elements)
  * @return Allocated ASCII frame string (caller must free), or NULL on error
  *
  * Converts an image to ASCII art with automatic color mode selection
@@ -197,28 +214,47 @@ char *ascii_convert(image_t *original, const ssize_t width, const ssize_t height
  *
  * @ingroup video
  */
-char *ascii_convert_with_capabilities(image_t *original, const ssize_t width, const ssize_t height, const terminal_capabilities_t *caps, const bool use_aspect_ratio, const bool stretch,
+char *ascii_convert_with_capabilities(image_t *original, const ssize_t width,
+                                      const ssize_t height,
+                                      const terminal_capabilities_t *caps,
+                                      const bool use_aspect_ratio,
+                                      const bool stretch,
                                       const char *palette_chars);
 
 /** Convert with explicit contain (true) or cover (false) viewport fitting. */
-char *ascii_convert_with_capabilities_fit(image_t *original, const ssize_t width, const ssize_t height, const terminal_capabilities_t *caps, const bool use_aspect_ratio, const bool stretch,
-                                          const char *palette_chars, const bool contain);
+char *ascii_convert_with_capabilities_fit(
+    image_t *original, const ssize_t width, const ssize_t height,
+    const terminal_capabilities_t *caps, const bool use_aspect_ratio,
+    const bool stretch, const char *palette_chars, const bool contain);
 
 #include <ascii-chat/video/ascii/render/render.h>
 
 /** Caller owns the reusable resize image; calls using it must be serialized. */
-char *ascii_convert_with_capabilities_workspace(image_t *original, const ssize_t width, const ssize_t height, const terminal_capabilities_t *caps, const bool use_aspect_ratio, const bool stretch,
-                                                const char *palette_chars, const bool contain, image_t **workspace);
+char *ascii_convert_with_capabilities_workspace(
+    image_t *original, const ssize_t width, const ssize_t height,
+    const terminal_capabilities_t *caps, const bool use_aspect_ratio,
+    const bool stretch, const char *palette_chars, const bool contain,
+    image_t **workspace);
 
-/** Borrow output from the caller-owned buffer until its next conversion or release.
- * Both workspaces require a single owner; passing NULL output keeps owned-output semantics.
+/** Borrow output from the caller-owned buffer until its next conversion or
+ * release. Both workspaces require a single owner; passing NULL output keeps
+ * owned-output semantics.
  */
-char *ascii_convert_with_buffers(const image_t *original, const ssize_t width, const ssize_t height, const terminal_capabilities_t *caps, const bool use_aspect_ratio, const bool stretch,
-                                 const char *palette_chars, const bool contain, image_t **workspace, outbuf_t *output);
+char *ascii_convert_with_buffers(const image_t *original, const ssize_t width,
+                                 const ssize_t height,
+                                 const terminal_capabilities_t *caps,
+                                 const bool use_aspect_ratio,
+                                 const bool stretch, const char *palette_chars,
+                                 const bool contain, image_t **workspace,
+                                 outbuf_t *output);
 
-/** Convert with a history owned by this stream; reset it when the source changes. */
-char *ascii_convert_with_buffers_stabilized(const image_t *original, const ssize_t width, const ssize_t height, const terminal_capabilities_t *caps, const bool use_aspect_ratio, const bool stretch,
-                                            const char *palette_chars, const bool contain, image_t **workspace, outbuf_t *output, ascii_stabilizer_t *stabilizer);
+/** Convert with a history owned by this stream; reset it when the source
+ * changes. */
+char *ascii_convert_with_buffers_stabilized(
+    const image_t *original, const ssize_t width, const ssize_t height,
+    const terminal_capabilities_t *caps, const bool use_aspect_ratio,
+    const bool stretch, const char *palette_chars, const bool contain,
+    image_t **workspace, outbuf_t *output, ascii_stabilizer_t *stabilizer);
 
 /**
  * @brief Convert image to ASCII art with terminal capabilities
@@ -228,12 +264,15 @@ char *ascii_convert_with_buffers_stabilized(const image_t *original, const ssize
  * @return ASCII art string, or NULL on error
  *
  * Converts an image to ASCII art using the provided terminal capabilities.
- * Automatically selects the best rendering method based on terminal capabilities.
+ * Automatically selects the best rendering method based on terminal
+ * capabilities.
  *
  * @note Returns dynamically allocated string that must be freed by caller.
  * @ingroup video
  */
-char *image_print_with_capabilities(const image_t *image, const terminal_capabilities_t *caps, const char *palette);
+char *image_print_with_capabilities(const image_t *image,
+                                    const terminal_capabilities_t *caps,
+                                    const char *palette);
 
 /** @} */
 
@@ -270,7 +309,8 @@ asciichat_error_t ascii_write(const char *frame);
 /**
  * @brief Destroy ASCII write subsystem
  * @param fd File descriptor that was used for writing (must be valid)
- * @param reset_terminal Whether to reset terminal on cleanup (true to restore state, false to preserve)
+ * @param reset_terminal Whether to reset terminal on cleanup (true to restore
+ * state, false to preserve)
  *
  * Cleans up the ASCII write subsystem and restores terminal state.
  * Restores cursor visibility, clears screen, and resets terminal
@@ -301,7 +341,8 @@ void ascii_write_destroy(int fd, bool reset_terminal);
  * @brief Add leading spaces (left-padding) to each line of a frame
  * @param frame ASCII frame string (must not be NULL)
  * @param pad Number of spaces to pad on left (must be >= 0)
- * @return Allocated padded frame string (caller must free with free()), or NULL on error
+ * @return Allocated padded frame string (caller must free with free()), or NULL
+ * on error
  *
  * Adds leading spaces (left-padding) to each line of an ASCII frame.
  * Useful for centering frames horizontally or creating margins.
@@ -320,7 +361,8 @@ char *ascii_pad_frame_width(const char *frame, size_t pad);
  * @brief Add blank lines (vertical padding) to center a frame vertically
  * @param frame ASCII frame string (must not be NULL)
  * @param pad_top Number of blank lines to add at top (must be >= 0)
- * @return Allocated padded frame string (caller must free with free()), or NULL on error
+ * @return Allocated padded frame string (caller must free with free()), or NULL
+ * on error
  *
  * Adds blank lines (vertical padding) to the top of an ASCII frame.
  * Useful for centering frames vertically or creating margins.
@@ -348,16 +390,19 @@ char *ascii_pad_frame_height(const char *frame, size_t pad_top);
  * @ingroup video
  */
 typedef struct {
-  const char *frame_data; ///< Frame data pointer (ASCII frame string, not owned)
-  size_t frame_size;      ///< Frame data size in bytes (length of frame string)
+  const char
+      *frame_data;   ///< Frame data pointer (ASCII frame string, not owned)
+  size_t frame_size; ///< Frame data size in bytes (length of frame string)
 } ascii_frame_source_t;
 
 /** Calculate the shared grid layout before sizing source video tiles. */
-asciichat_error_t ascii_grid_layout(int source_count, int width, int height, int *grid_cols, int *grid_rows);
+asciichat_error_t ascii_grid_layout(int source_count, int width, int height,
+                                    int *grid_cols, int *grid_rows);
 
 /**
  * @brief Create a grid layout from multiple ASCII frames
- * @param sources Array of frame sources (must not be NULL, must have source_count elements)
+ * @param sources Array of frame sources (must not be NULL, must have
+ * source_count elements)
  * @param source_count Number of frame sources (must be > 0)
  * @param width Grid width in characters per frame (must be > 0)
  * @param height Grid height in characters per frame (must be > 0)
@@ -392,7 +437,8 @@ asciichat_error_t ascii_grid_layout(int source_count, int width, int height, int
  *
  * @ingroup video
  */
-char *ascii_create_grid(ascii_frame_source_t *sources, int source_count, int width, int height, size_t *out_size);
+char *ascii_create_grid(ascii_frame_source_t *sources, int source_count,
+                        int width, int height, size_t *out_size);
 
 /** @} */
 

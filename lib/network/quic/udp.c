@@ -15,12 +15,14 @@
 #define QUIC_RETRY_TOKEN_LIFETIME (10ULL * 1000000000ULL)
 
 /**
- * @brief acip quic udp endpoint is intentionally a small, concrete record. Fields such as `socket`, `local`,
- * `local_length`, `server_tls` give callers the identity and current value they need. It is normally borrowed from, or
+ * @brief acip quic udp endpoint is intentionally a small, concrete record.
+ * Fields such as `socket`, `local`, `local_length`, `server_tls` give callers
+ * the identity and current value they need. It is normally borrowed from, or
  * owned by, the surrounding subsystem—not independently managed.
- * @brief The useful part of udp peer is in `next`, `connection`, `pending_path`, `pending_length`: together they
- * describe what is pending, who owns it, and how much data is valid. Keep the object with its parent operation and use
- * the parent cleanup path.
+ * @brief The useful part of udp peer is in `next`, `connection`,
+ * `pending_path`, `pending_length`: together they describe what is pending, who
+ * owns it, and how much data is valid. Keep the object with its parent
+ * operation and use the parent cleanup path.
  */
 typedef struct udp_peer {
   struct udp_peer *next;
@@ -362,7 +364,8 @@ void quic_udp_endpoint_destroy(quic_udp_endpoint_t **endpoint) {
 
 asciichat_error_t quic_udp_migrate(quic_udp_endpoint_t *endpoint, const struct sockaddr *address, socklen_t length, uint64_t now_ns) {
   if (!endpoint || endpoint->server_tls || endpoint->count != 1 || !valid_sockaddr(address, length))
-    return SET_ERRNO(ERROR_INVALID_PARAM, "QUIC migration requires a single client connection and concrete address");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "QUIC migration requires a single client connection and "
+                                          "concrete address");
   if (endpoint->peers->pending_length)
     return SET_ERRNO(ERROR_BUFFER_FULL, "Flush the pending UDP packet before migrating");
   quic_udp_endpoint_t *candidate = NULL;

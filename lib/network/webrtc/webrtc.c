@@ -13,8 +13,8 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define WEBRTC_TURN_URL_BUFFER_SIZE 1024
 
-#include <recast/defer.h>
 #include <ascii-chat/network/acip/backpressure.h>
+#include <recast/defer.h>
 /**
  * @file networking/webrtc/webrtc.c
  * @brief WebRTC peer connection implementation using libdatachannel
@@ -28,23 +28,23 @@
  * @date January 2026
  */
 
-#include <ascii-chat/network/webrtc/webrtc.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/log/log.h>
 #include <ascii-chat/common/sync.h>
-#include <libplatform/system.h>
-#include <libplatform/lifecycle.h>
 #include <ascii-chat/debug/named.h>
-#include <libplatform/atomic.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/network/nat/upnp.h>
-#include <libplatform/socket.h>
-#include <libplatform/thread.h>
+#include <ascii-chat/network/webrtc/webrtc.h>
 #include <ascii-chat/util/ip.h>
 #include <ascii-chat/util/time.h>
+#include <libplatform/atomic.h>
+#include <libplatform/lifecycle.h>
+#include <libplatform/socket.h>
+#include <libplatform/system.h>
+#include <libplatform/thread.h>
 
-#include <string.h>
 #include <rtc/rtc.h>
+#include <string.h>
 
 // ============================================================================
 // Internal Structures
@@ -67,14 +67,17 @@ struct webrtc_peer_connection {
   webrtc_config_t config;           ///< Configuration with callbacks
   atomic_t state;                   ///< Current connection state
   atomic_t gathering_state;         ///< Current ICE gathering state
-  atomic_t gathering_start_time_ms; ///< When gathering started (platform_get_time_ms)
+  atomic_t gathering_start_time_ms; ///< When gathering started
+                                    ///< (platform_get_time_ms)
   webrtc_data_channel_t *dc;        ///< Primary data channel (if created/received)
 };
 
 /**
- * @brief When code needs to work with webrtc peer connection, it keeps `mapping`, `port_reservation`, `mapping_thread`,
- * `mapping_stop` here instead of scattering it across globals. Initialization establishes the handles and sizes;
- * teardown must release any allocation, lock, thread, or callback context recorded in those fields.
+ * @brief When code needs to work with webrtc peer connection, it keeps
+ * `mapping`, `port_reservation`, `mapping_thread`, `mapping_stop` here instead
+ * of scattering it across globals. Initialization establishes the handles and
+ * sizes; teardown must release any allocation, lock, thread, or callback
+ * context recorded in those fields.
  * @brief WebRTC data channel for sending/receiving messages
  *
  * Bidirectional communication channel over a WebRTC peer connection.
@@ -86,17 +89,21 @@ struct webrtc_data_channel {
   atomic_t is_open;             ///< Channel open state
 
   // Per-channel callbacks (set via webrtc_datachannel_set_callbacks)
-  void (*user_on_open)(webrtc_data_channel_t *dc, void *user_data);                     ///< Open callback
-  void (*user_on_close)(webrtc_data_channel_t *dc, void *user_data);                    ///< Close callback
-  void (*user_on_error)(webrtc_data_channel_t *dc, const char *error, void *user_data); ///< Error callback
+  void (*user_on_open)(webrtc_data_channel_t *dc,
+                       void *user_data); ///< Open callback
+  void (*user_on_close)(webrtc_data_channel_t *dc,
+                        void *user_data); ///< Close callback
+  void (*user_on_error)(webrtc_data_channel_t *dc, const char *error,
+                        void *user_data); ///< Error callback
   void (*user_on_message)(webrtc_data_channel_t *dc, const uint8_t *data, size_t len,
                           void *user_data); ///< Message callback
   void *user_data;                          ///< User data for per-channel callbacks
 };
 
-// Reserve a free UDP port until the first operation that constructs the ICE transport.
-// The port range forces libdatachannel to use the mapped port; a competing bind fails
-// negotiation rather than silently gathering on an unmapped socket.
+// Reserve a free UDP port until the first operation that constructs the ICE
+// transport. The port range forces libdatachannel to use the mapped port; a
+// competing bind fails negotiation rather than silently gathering on an
+// unmapped socket.
 static void webrtc_release_port(webrtc_peer_connection_t *pc) {
   if (pc->port_reservation != INVALID_SOCKET_VALUE) {
     socket_close(pc->port_reservation);
@@ -369,11 +376,13 @@ static void on_datachannel_adapter(int pc_id, int dc_id, void *user_data) {
 
   log_info("Set up callbacks for incoming DataChannel (dc_id=%d, dc=%p)", dc_id, (void *)dc);
 
-  // Check if DataChannel is already open (can happen if it opened before callbacks were set)
-  // In libdatachannel, negotiated DataChannels may be open immediately when received
-  // We manually trigger the open callback if that's the case
+  // Check if DataChannel is already open (can happen if it opened before
+  // callbacks were set) In libdatachannel, negotiated DataChannels may be open
+  // immediately when received We manually trigger the open callback if that's
+  // the case
   if (rtcIsOpen(dc_id)) {
-    log_info("DataChannel was already open when received, manually triggering open callback");
+    log_info("DataChannel was already open when received, manually triggering "
+             "open callback");
     on_datachannel_open_adapter(dc_id, dc);
   }
 }
@@ -389,7 +398,8 @@ static void on_datachannel_open_adapter(int dc_id, void *user_data) {
   atomic_store_bool(&dc->is_open, true);
   log_info("DataChannel opened (id=%d, dc=%p), set is_open=true", dc_id, (void *)dc);
 
-  // Check per-channel callback first, then fall back to peer connection callback
+  // Check per-channel callback first, then fall back to peer connection
+  // callback
   if (dc->user_on_open) {
     log_debug("Calling per-channel on_open callback");
     dc->user_on_open(dc, dc->user_data);
@@ -425,7 +435,8 @@ static void on_datachannel_message_adapter(int dc_id, const char *data, int size
   // Log at libdatachannel callback level (debug level for normal operation)
   if (size >= 20 && data) {
     const uint8_t *pkt = (const uint8_t *)data;
-    log_dev("★ LIBDATACHANNEL_RX: dc_id=%d, size=%d, first_20_bytes: %02x%02x%02x%02x %02x%02x%02x%02x "
+    log_dev("★ LIBDATACHANNEL_RX: dc_id=%d, size=%d, first_20_bytes: "
+            "%02x%02x%02x%02x %02x%02x%02x%02x "
             "%02x%02x%02x%02x %02x%02x%02x%02x %02x%02x%02x%02x",
             dc_id, size, pkt[0], pkt[1], pkt[2], pkt[3], pkt[4], pkt[5], pkt[6], pkt[7], pkt[8], pkt[9], pkt[10], pkt[11], pkt[12], pkt[13], pkt[14], pkt[15], pkt[16], pkt[17], pkt[18], pkt[19]);
   } else {
@@ -438,7 +449,8 @@ static void on_datachannel_message_adapter(int dc_id, const char *data, int size
     return;
   }
 
-  // Check per-channel callback first, then fall back to peer connection callback
+  // Check per-channel callback first, then fall back to peer connection
+  // callback
   if (dc->user_on_message) {
     dc->user_on_message(dc, (const uint8_t *)data, (size_t)size, dc->user_data);
   } else if (dc->pc && dc->pc->config.on_datachannel_message) {
@@ -453,7 +465,8 @@ static void on_datachannel_error_adapter(int dc_id, const char *error, void *use
 
   log_error("DataChannel error (id=%d): %s", dc_id, error);
 
-  // Check per-channel callback first, then fall back to peer connection callback
+  // Check per-channel callback first, then fall back to peer connection
+  // callback
   if (dc->user_on_error) {
     dc->user_on_error(dc, error, dc->user_data);
   } else if (dc->pc && dc->pc->config.on_datachannel_error) {
@@ -560,7 +573,7 @@ asciichat_error_t webrtc_create_peer_connection(const webrtc_config_t *config, w
   }
 
   // Allocate peer connection wrapper
-  SAFE_CALLOC_DEFER_FREE(pc, 1, sizeof(webrtc_peer_connection_t), webrtc_peer_connection_t *);
+  SAFE_CALLOC_DEFER_FREE(pc, 1, sizeof(*pc), webrtc_peer_connection_t *);
   if (!pc) {
     return SET_ERRNO(ERROR_MEMORY, "Failed to allocate peer connection");
   }
@@ -884,16 +897,21 @@ asciichat_error_t webrtc_datachannel_send(webrtc_data_channel_t *dc, const uint8
   // Log packet details at network layer (debug level for normal operation)
   if (size >= 20) {
     const uint8_t *pkt = (const uint8_t *)data;
-    log_dev("★ RTCSENDMESSAGE_BEFORE: dc_id=%d, size=%zu, first_20_bytes: %02x%02x%02x%02x %02x%02x%02x%02x "
+    log_dev("★ RTCSENDMESSAGE_BEFORE: dc_id=%d, size=%zu, first_20_bytes: "
+            "%02x%02x%02x%02x %02x%02x%02x%02x "
             "%02x%02x%02x%02x %02x%02x%02x%02x %02x%02x%02x%02x",
             dc->rtc_id, size, pkt[0], pkt[1], pkt[2], pkt[3], pkt[4], pkt[5], pkt[6], pkt[7], pkt[8], pkt[9], pkt[10], pkt[11], pkt[12], pkt[13], pkt[14], pkt[15], pkt[16], pkt[17], pkt[18], pkt[19]);
   } else {
-    log_dev("★ RTCSENDMESSAGE_BEFORE: dc_id=%d, size=%zu (too small to log content)", dc->rtc_id, size);
+    log_dev("★ RTCSENDMESSAGE_BEFORE: dc_id=%d, size=%zu (too small to log "
+            "content)",
+            dc->rtc_id, size);
   }
 
   int result = rtcSendMessage(dc->rtc_id, (const char *)data, (int)size);
 
-  log_dev("★ RTCSENDMESSAGE_AFTER: dc_id=%d, rtcSendMessage returned %d for size=%zu", dc->rtc_id, result, size);
+  log_dev("★ RTCSENDMESSAGE_AFTER: dc_id=%d, rtcSendMessage returned %d for "
+          "size=%zu",
+          dc->rtc_id, result, size);
 
   if (result < 0) {
     log_error("★ WEBRTC_DATACHANNEL_SEND: FAILED with error code %d", result);
@@ -974,8 +992,9 @@ asciichat_error_t webrtc_datachannel_set_callbacks(webrtc_data_channel_t *dc, co
   dc->user_on_message = callbacks->on_message;
   dc->user_data = callbacks->user_data;
 
-  // Register adapter functions with libdatachannel (adapters use correct signature)
-  // The adapters will look up our stored callbacks and invoke them with proper types
+  // Register adapter functions with libdatachannel (adapters use correct
+  // signature) The adapters will look up our stored callbacks and invoke them
+  // with proper types
   if (callbacks->on_open) {
     rtcSetOpenCallback(dc->rtc_id, on_datachannel_open_adapter);
   }

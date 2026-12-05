@@ -1,11 +1,11 @@
-#include <catch2/catch_test_macros.hpp>
 #include "server/stream.h"
-#include <options/rcu.h>
 #include "session/frame_validation.h"
-#include <ascii-chat/video/anim/digital_rain.h>
-#include <ascii-chat/video/rgba/video_frame.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/time.h>
+#include <ascii-chat/video/anim/digital_rain.h>
+#include <ascii-chat/video/rgba/video_frame.h>
+#include <catch2/catch_test_macros.hpp>
+#include <options/rcu.h>
 #include <string.h>
 
 atomic_t g_should_exit;
@@ -16,13 +16,15 @@ bool g_client_manager_rwlock_initialized;
 static void setup(void) {
   log_init(NULL, LOG_DEV, false, false);
   REQUIRE((options_state_init()) == (ASCIICHAT_OK));
-  REQUIRE((rwlock_init(&g_client_manager_rwlock, "stream-clients")) == (ASCIICHAT_OK));
+  REQUIRE((rwlock_init(&g_client_manager_rwlock, "stream-clients")) ==
+          (ASCIICHAT_OK));
   g_client_manager_rwlock_initialized = true;
   atomic_store_bool(&g_should_exit, false);
   for (int i = 0; i < 3; ++i) {
     client_info_t *client = &g_client_manager.clients[i];
     SAFE_SNPRINTF(client->client_id, sizeof(client->client_id), "source-%d", i);
-    REQUIRE((mutex_init(&client->client_state_mutex, "stream-state")) == (ASCIICHAT_OK));
+    REQUIRE((mutex_init(&client->client_state_mutex, "stream-state")) ==
+            (ASCIICHAT_OK));
     options_t *values = SAFE_MALLOC(sizeof(*values), options_t *);
     *values = options_t_new();
     values->width = 80;
@@ -31,10 +33,12 @@ static void setup(void) {
     values->color_mode = TERM_COLOR_NONE;
     values->palette_type = PALETTE_CUSTOM;
     SAFE_STRNCPY(values->palette_custom, "#@", sizeof(values->palette_custom));
-    REQUIRE((acip_render_settings_prepare(&client->render_settings, values)) == (ASCIICHAT_OK));
+    REQUIRE((acip_render_settings_prepare(&client->render_settings, values)) ==
+            (ASCIICHAT_OK));
     SAFE_FREE(values);
     client->has_terminal_caps = client->client_palette_initialized = true;
-    client->incoming_video_buffer = video_frame_buffer_create(client->client_id);
+    client->incoming_video_buffer =
+        video_frame_buffer_create(client->client_id);
     REQUIRE((client->incoming_video_buffer) != nullptr);
     atomic_store_bool(&client->active, true);
   }
@@ -52,7 +56,8 @@ static void teardown(void) {
   CLEAR_ERRNO_ALL();
   log_destroy();
 }
-static void publish(int source, uint32_t width, uint32_t height, unsigned char intensity) {
+static void publish(int source, uint32_t width, uint32_t height,
+                    unsigned char intensity) {
   client_info_t *client = &g_client_manager.clients[source];
   video_frame_t *frame = video_frame_begin_write(client->incoming_video_buffer);
   REQUIRE((frame) != nullptr);
@@ -60,7 +65,8 @@ static void publish(int source, uint32_t width, uint32_t height, unsigned char i
   REQUIRE((length) <= (client->incoming_video_buffer->allocated_buffer_size));
   uint32_t dimensions[] = {HOST_TO_NET_U32(width), HOST_TO_NET_U32(height)};
   memcpy(frame->data, dimensions, sizeof(dimensions));
-  memset((uint8_t *)frame->data + sizeof(dimensions), intensity, length - sizeof(dimensions));
+  memset((uint8_t *)frame->data + sizeof(dimensions), intensity,
+         length - sizeof(dimensions));
   frame->size = length;
   frame->width = width;
   frame->height = height;
@@ -69,8 +75,10 @@ static void publish(int source, uint32_t width, uint32_t height, unsigned char i
   atomic_store_bool(&client->is_sending_video, true);
 }
 
-static char *render(const char *target, size_t *size, bool *changed, int *sources) {
-  return create_mixed_ascii_frame_for_client(target, 80, 24, false, size, changed, sources, NULL);
+static char *render(const char *target, size_t *size, bool *changed,
+                    int *sources) {
+  return create_mixed_ascii_frame_for_client(target, 80, 24, false, size,
+                                             changed, sources, NULL);
 }
 
 // Count palette cells, including ANSI REP, independently of the renderer.
@@ -96,7 +104,9 @@ static size_t cells(const char *frame, char wanted) {
   return count;
 }
 
-TEST_CASE("server_stream/latest_frame_is_reusable_and_source_bytes_remain_owned_by_buffer", "[server_stream] [contract]") {
+TEST_CASE("server_stream/"
+          "latest_frame_is_reusable_and_source_bytes_remain_owned_by_buffer",
+          "[server_stream] [contract]") {
   publish(0, 16, 8, 255);
   size_t size;
   bool changed;
@@ -108,19 +118,24 @@ TEST_CASE("server_stream/latest_frame_is_reusable_and_source_bytes_remain_owned_
   REQUIRE(changed);
   REQUIRE((cells(first, '@')) > (0));
   REQUIRE((cells(first, '#')) == (0));
-  REQUIRE(!(atomic_load_bool(&g_client_manager.clients[0].incoming_video_buffer->new_frame_available)));
+  REQUIRE(
+      !(atomic_load_bool(&g_client_manager.clients[0]
+                              .incoming_video_buffer->new_frame_available)));
   char *second = render("source-0", &size, &changed, &sources);
   REQUIRE((second) != nullptr);
   REQUIRE(std::strcmp((second), (first)) == 0);
   REQUIRE(!(changed));
-  const video_frame_t *retained = video_frame_peek_latest(g_client_manager.clients[0].incoming_video_buffer);
+  const video_frame_t *retained = video_frame_peek_latest(
+      g_client_manager.clients[0].incoming_video_buffer);
   REQUIRE((retained) != nullptr);
   REQUIRE((((const uint8_t *)retained->data)[8]) == (255));
   SAFE_FREE(first);
   SAFE_FREE(second);
 }
 
-TEST_CASE("server_stream/multiple_aspect_ratios_reach_grid_and_leaving_changes_layout", "[server_stream] [contract]") {
+TEST_CASE("server_stream/"
+          "multiple_aspect_ratios_reach_grid_and_leaving_changes_layout",
+          "[server_stream] [contract]") {
   publish(0, 32, 8, 0);
   publish(1, 8, 32, 255);
   REQUIRE(any_clients_sending_video());
@@ -149,15 +164,18 @@ TEST_CASE("server_stream/multiple_aspect_ratios_reach_grid_and_leaving_changes_l
   REQUIRE((sources) == (0));
 }
 
-TEST_CASE("server_stream/malformed_or_unannounced_frames_are_not_rendered", "[server_stream] [contract]") {
+TEST_CASE("server_stream/malformed_or_unannounced_frames_are_not_rendered",
+          "[server_stream] [contract]") {
   size_t size;
   bool changed;
   int sources;
   REQUIRE((render("source-0", &size, &changed, &sources)) == nullptr);
   REQUIRE((size) == (0));
   publish(0, 8, 8, 255);
-  video_frame_buffer_t *buffer = g_client_manager.clients[0].incoming_video_buffer;
-  const size_t lengths[] = {0, 7, 10, 11, 8 + 8 * 8 * 3 - 1, buffer->allocated_buffer_size + 1};
+  video_frame_buffer_t *buffer =
+      g_client_manager.clients[0].incoming_video_buffer;
+  const size_t lengths[] = {
+      0, 7, 10, 11, 8 + 8 * 8 * 3 - 1, buffer->allocated_buffer_size + 1};
   for (size_t i = 0; i < sizeof(lengths) / sizeof(*lengths); ++i) {
     buffer->front_buffer->size = lengths[i];
     REQUIRE((render("source-0", &size, &changed, &sources)) == nullptr);
@@ -175,7 +193,9 @@ TEST_CASE("server_stream/malformed_or_unannounced_frames_are_not_rendered", "[se
   REQUIRE((size) == (0));
 }
 
-TEST_CASE("server_stream/missing_capabilities_or_target_rejects_render_then_recovers", "[server_stream] [contract]") {
+TEST_CASE(
+    "server_stream/missing_capabilities_or_target_rejects_render_then_recovers",
+    "[server_stream] [contract]") {
   publish(0, 8, 8, 255);
   size_t size;
   bool changed;
@@ -192,12 +212,16 @@ TEST_CASE("server_stream/missing_capabilities_or_target_rejects_render_then_reco
   REQUIRE((frame) != nullptr);
   REQUIRE((cells(frame, '@')) > (0));
   SAFE_FREE(frame);
-  REQUIRE((create_mixed_ascii_frame_for_client("source-0", 0, 24, false, &size, NULL, NULL, NULL)) == nullptr);
-  REQUIRE((create_mixed_ascii_frame_for_client("source-0", 80, 0, false, &size, NULL, NULL, NULL)) == nullptr);
-  REQUIRE((create_mixed_ascii_frame_for_client("source-0", 80, 24, false, NULL, NULL, NULL, NULL)) == nullptr);
+  REQUIRE((create_mixed_ascii_frame_for_client("source-0", 0, 24, false, &size,
+                                               NULL, NULL, NULL)) == nullptr);
+  REQUIRE((create_mixed_ascii_frame_for_client("source-0", 80, 0, false, &size,
+                                               NULL, NULL, NULL)) == nullptr);
+  REQUIRE((create_mixed_ascii_frame_for_client("source-0", 80, 24, false, NULL,
+                                               NULL, NULL, NULL)) == nullptr);
 }
 
-static void stream_settings(client_info_t *client, bool rain, int width, int height, const char *palette) {
+static void stream_settings(client_info_t *client, bool rain, int width,
+                            int height, const char *palette) {
   options_t *v = SAFE_MALLOC(sizeof(*v), options_t *);
   *v = options_t_new();
   v->width = width;
@@ -207,10 +231,13 @@ static void stream_settings(client_info_t *client, bool rain, int width, int hei
   v->palette_type = PALETTE_CUSTOM;
   SAFE_STRNCPY(v->palette_custom, palette, sizeof(v->palette_custom));
   v->matrix_rain = rain;
-  REQUIRE((acip_render_settings_prepare(&client->render_settings, v)) == (ASCIICHAT_OK));
+  REQUIRE((acip_render_settings_prepare(&client->render_settings, v)) ==
+          (ASCIICHAT_OK));
   SAFE_FREE(v);
 }
-TEST_CASE("server_stream/matrix_rain_rebuilds_for_dimensions_and_is_released_when_disabled", "[server_stream] [contract]") {
+TEST_CASE("server_stream/"
+          "matrix_rain_rebuilds_for_dimensions_and_is_released_when_disabled",
+          "[server_stream] [contract]") {
   publish(0, 16, 8, 120);
   client_info_t *client = &g_client_manager.clients[0];
   size_t size;
@@ -237,7 +264,10 @@ TEST_CASE("server_stream/matrix_rain_rebuilds_for_dimensions_and_is_released_whe
   REQUIRE((session_frame_validate(frame, size, 40, 12)) == (ASCIICHAT_OK));
   SAFE_FREE(frame);
 }
-TEST_CASE("server_stream/wide_palette_normalization_keeps_every_row_at_the_recipients_display_width", "[server_stream] [contract]") {
+TEST_CASE("server_stream/"
+          "wide_palette_normalization_keeps_every_row_at_the_recipients_"
+          "display_width",
+          "[server_stream] [contract]") {
   publish(0, 16, 8, 120);
   client_info_t *client = &g_client_manager.clients[0];
   stream_settings(client, false, 40, 12, "界é");
@@ -251,7 +281,10 @@ TEST_CASE("server_stream/wide_palette_normalization_keeps_every_row_at_the_recip
   REQUIRE((sources) == (1));
   SAFE_FREE(frame);
 }
-TEST_CASE("server_stream/three_sources_use_multiple_grid_cells_and_dimension_rejections_do_not_consume_frames", "[server_stream] [contract]") {
+TEST_CASE("server_stream/"
+          "three_sources_use_multiple_grid_cells_and_dimension_rejections_do_"
+          "not_consume_frames",
+          "[server_stream] [contract]") {
   publish(0, 16, 8, 0);
   publish(1, 8, 16, 255);
   publish(2, 16, 16, 120);
@@ -264,7 +297,8 @@ TEST_CASE("server_stream/three_sources_use_multiple_grid_cells_and_dimension_rej
   REQUIRE((cells(frame, '#')) > (0));
   REQUIRE((cells(frame, '@')) > (0));
   SAFE_FREE(frame);
-  video_frame_buffer_t *buffer = g_client_manager.clients[0].incoming_video_buffer;
+  video_frame_buffer_t *buffer =
+      g_client_manager.clients[0].incoming_video_buffer;
   const uint32_t bad[][2] = {{0, 8}, {8, 0}, {4097, 8}, {8, 2161}};
   atomic_store_bool(&g_client_manager.clients[1].active, false);
   atomic_store_bool(&g_client_manager.clients[2].active, false);

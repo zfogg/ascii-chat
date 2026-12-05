@@ -14,16 +14,16 @@
 #define NETWORK_ACIP_HANDLERS_MSG_BUFFER_SIZE 512
 #define NETWORK_ACIP_HANDLERS_HEX_BUFFER_SIZE 512
 
+#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/audio/audio.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/network/acip/acds.h>
 #include <ascii-chat/network/acip/handlers.h>
 #include <ascii-chat/network/acip/messages.h>
-#include <ascii-chat/network/acip/acds.h>
 #include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/network/packet/parsing.h>
-#include <ascii-chat/audio/audio.h>
 #include <ascii-chat/util/endian.h>
-#include <ascii-chat/log/log.h>
-#include <ascii-chat/asciichat_errno.h>
-#include <ascii-chat/common.h>
 #include <ascii-chat/util/overflow.h>
 #include <string.h>
 
@@ -58,7 +58,8 @@ typedef struct {
 #define HANDLER_HASH(type) ((type) % HANDLER_HASH_SIZE)
 
 // Lookup function: linear probing with full table scan
-// Must check all HANDLER_HASH_SIZE slots because gaps can exist in the hash table
+// Must check all HANDLER_HASH_SIZE slots because gaps can exist in the hash
+// table
 static inline int handler_hash_lookup(const handler_hash_entry_t *table, packet_type_t type) {
   uint32_t h = HANDLER_HASH(type);
   log_dev_every(4500 * US_PER_MS_INT, "type=%d, hash=%u", type, h);
@@ -70,8 +71,8 @@ static inline int handler_hash_lookup(const handler_hash_entry_t *table, packet_
       log_dev_every(4500 * US_PER_MS_INT, "  Found match at slot %u, handler_idx=%d", slot, table[slot].handler_idx);
       return table[slot].handler_idx;
     }
-    // NOTE: Do NOT return on empty slot! Hash table can have gaps due to collision chains.
-    // Continue probing through entire table to find the key.
+    // NOTE: Do NOT return on empty slot! Hash table can have gaps due to
+    // collision chains. Continue probing through entire table to find the key.
   }
   log_debug("  No match found after scanning all %u slots", HANDLER_HASH_SIZE);
   return -1; // Not found after checking all slots
@@ -266,10 +267,14 @@ static asciichat_error_t handle_client_audio_batch(const void *payload, size_t p
   uint32_t channels = NET_TO_HOST_U32(batch_header->channels);
 
   // Validate sample rate and channels
-  // Supported sample rates: 8000, 16000, 24000, 32000, 44100, 48000, 96000, 192000 Hz
+  // Supported sample rates: 8000, 16000, 24000, 32000, 44100, 48000, 96000,
+  // 192000 Hz
   if (sample_rate == 0 || (sample_rate < 8000 || sample_rate > 192000) ||
       (sample_rate != 8000 && sample_rate != 16000 && sample_rate != 24000 && sample_rate != 32000 && sample_rate != 44100 && sample_rate != 48000 && sample_rate != 96000 && sample_rate != 192000)) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid audio sample rate: %u Hz (expected: 8000, 16000, 24000, 32000, 44100, 48000, 96000, or 192000)", sample_rate);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid audio sample rate: %u Hz (expected: 8000, 16000, "
+                     "24000, 32000, 44100, 48000, 96000, or 192000)",
+                     sample_rate);
   }
 
   // Validate channel count (1-8 channels supported)
@@ -455,8 +460,9 @@ static asciichat_error_t handle_client_session_joined(const void *payload, size_
 
   // Log the result
   if (joined->success) {
-    log_debug("Session join succeeded: session_id=%.16s, participant_id=%.16s, server=%s:%u, type=%s", (const char *)joined->session_id, (const char *)joined->participant_id, joined->server_address,
-              joined->server_port, joined->session_type == 1 ? "WebRTC" : "DirectTCP");
+    log_debug("Session join succeeded: session_id=%.16s, participant_id=%.16s, "
+              "server=%s:%u, type=%s",
+              (const char *)joined->session_id, (const char *)joined->participant_id, joined->server_address, joined->server_port, joined->session_type == 1 ? "WebRTC" : "DirectTCP");
   } else {
     log_warn("Session join failed: error %d: %s", joined->error_code, joined->error_message);
   }
@@ -740,7 +746,9 @@ asciichat_error_t acip_handle_server_packet(acip_transport_t *transport, packet_
   // O(1) dispatch via hash table lookup
   int idx = handler_hash_lookup(g_server_handler_hash, type);
   if (idx < 0) {
-    log_error("ACIP_HANDLER_NOT_FOUND: No handler for packet type=%d (0x%04x, name=%s)", type, type, acip_packet_type_name(type));
+    log_error("ACIP_HANDLER_NOT_FOUND: No handler for packet type=%d (0x%04x, "
+              "name=%s)",
+              type, type, acip_packet_type_name(type));
     return SET_ERRNO(ERROR_INVALID_PARAM, "Unhandled server packet type: %d", type);
   }
 
@@ -771,7 +779,9 @@ static asciichat_error_t handle_server_image_frame(const void *payload, size_t p
   log_dev("ACIP_IMAGE_FRAME_HANDLER: Callback registered (header=%zu)", sizeof(image_frame_packet_t));
 
   if (payload_len < sizeof(uint32_t) * 2) {
-    log_error("ACIP_IMAGE_FRAME_HANDLER: Payload too small: %zu bytes (need at least 8)", payload_len);
+    log_error("ACIP_IMAGE_FRAME_HANDLER: Payload too small: %zu bytes (need at "
+              "least 8)",
+              payload_len);
     return SET_ERRNO(ERROR_INVALID_PARAM, "IMAGE_FRAME payload too small: %zu bytes (need at least 8)", payload_len);
   }
 
@@ -818,7 +828,10 @@ static asciichat_error_t handle_server_image_frame(const void *payload, size_t p
 
   // Debug: Log raw header before byte order conversion
   log_dev_every(4500 * US_PER_MS_INT, "IMAGE_FRAME header (raw network order):");
-  log_dev_every(4500 * US_PER_MS_INT, "   width=0x%08x height=0x%08x pixel_format=0x%08x compressed_size=0x%08x", header.width, header.height, header.pixel_format, header.compressed_size);
+  log_dev_every(4500 * US_PER_MS_INT,
+                "   width=0x%08x height=0x%08x pixel_format=0x%08x "
+                "compressed_size=0x%08x",
+                header.width, header.height, header.pixel_format, header.compressed_size);
 
   // Convert from network byte order
   header.width = NET_TO_HOST_U32(header.width);
@@ -841,8 +854,8 @@ static asciichat_error_t handle_server_image_frame(const void *payload, size_t p
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid image dimensions: %ux%u (width and height must be > 0)", header.width, header.height);
   }
 
-  // Sanity check: prevent unreasonably large frames (e.g., > 8K resolution for RGB)
-  // This protects against resource exhaustion attacks
+  // Sanity check: prevent unreasonably large frames (e.g., > 8K resolution for
+  // RGB) This protects against resource exhaustion attacks
   const uint32_t MAX_WIDTH = 8192;  // 8K for RGB data
   const uint32_t MAX_HEIGHT = 8192; // 8K for RGB data
   if (header.width > MAX_WIDTH || header.height > MAX_HEIGHT) {
@@ -855,8 +868,9 @@ static asciichat_error_t handle_server_image_frame(const void *payload, size_t p
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid pixel format: %u (expected: 1-4)", header.pixel_format);
   }
 
-  log_dev("📹 [IMAGE_FRAME_CALLBACK] Invoking on_image_frame callback: %ux%u pixels, format=%u, %zu bytes, client_ctx=%p", header.width, header.height, header.pixel_format, pixel_data_len,
-          client_ctx);
+  log_dev("📹 [IMAGE_FRAME_CALLBACK] Invoking on_image_frame callback: %ux%u "
+          "pixels, format=%u, %zu bytes, client_ctx=%p",
+          header.width, header.height, header.pixel_format, pixel_data_len, client_ctx);
 
   callbacks->on_image_frame(&header, pixel_data, pixel_data_len, client_ctx, callbacks->app_ctx);
 
@@ -866,7 +880,8 @@ static asciichat_error_t handle_server_image_frame(const void *payload, size_t p
 
 static asciichat_error_t handle_server_encoded_frame(const void *payload, size_t payload_len, void *client_ctx, const acip_server_callbacks_t *callbacks, bool h264) {
   if (!payload || payload_len <= 5)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Encoded video payload must contain a five-byte header and access unit");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Encoded video payload must contain "
+                                          "a five-byte header and access unit");
   const uint8_t *bytes = payload;
   uint8_t flags = bytes[0];
   uint16_t width = ((uint16_t)bytes[1] << 8) | bytes[2];

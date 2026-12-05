@@ -3,7 +3,8 @@
  * @brief Network protocol options
  * @ingroup options
  *
- * Options for controlling ports, compression, discovery, WebRTC, and network connectivity.
+ * Options for controlling ports, compression, discovery, WebRTC, and network
+ * connectivity.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
@@ -13,8 +14,8 @@
 #include <options/registry/metadata.h>
 #include <options/registry/mode_defaults.h>
 
-#include <options/parsers.h>
 #include <ascii-chat/util/ip.h>
+#include <options/parsers.h>
 
 // ============================================================================
 // NETWORK CATEGORY - Network protocol options
@@ -41,7 +42,8 @@ static bool validate_webrtc_bind_address(const void *data) {
   const char *address = ((const options_t *)data)->webrtc_bind_address;
   if (!address[0] || is_valid_ipv4(address) || (address[0] != '[' && is_valid_ipv6(address)))
     return true;
-  SET_ERRNO(ERROR_USAGE, "--webrtc-bind-address must be a numeric IPv4 or unbracketed IPv6 address");
+  SET_ERRNO(ERROR_USAGE, "--webrtc-bind-address must be a numeric IPv4 or "
+                         "unbracketed IPv6 address");
   return false;
 }
 
@@ -51,7 +53,8 @@ const registry_entry_t g_network_entries[] = {{.long_name = "webtransport-public
                                                .type = OPTION_TYPE_STRING,
                                                .offset = offsetof(options_t, webtransport_public_url),
                                                .default_value_size = OPTIONS_BUFF_SIZE,
-                                               .help_text = "Public HTTPS WebTransport endpoint advertised after discovery authentication.",
+                                               .help_text = "Public HTTPS WebTransport endpoint advertised after "
+                                                            "discovery authentication.",
                                                .group = "NETWORK",
                                                .env_var_name = "ASCII_CHAT_WEBTRANSPORT_PUBLIC_URL",
                                                .mode_bitmask = OPTION_MODE_SERVER | OPTION_MODE_DISCOVERY,
@@ -61,7 +64,8 @@ const registry_entry_t g_network_entries[] = {{.long_name = "webtransport-public
                                                .offset = offsetof(options_t, discovery_quic),
                                                .default_value = &default_quic_audio_datagrams,
                                                .default_value_size = sizeof(bool),
-                                               .help_text = "Connect to a disclosed discovery host using its advertised native QUIC endpoint.",
+                                               .help_text = "Connect to a disclosed discovery host using its advertised "
+                                                            "native QUIC endpoint.",
                                                .group = "NETWORK",
                                                .env_var_name = "ASCII_CHAT_DISCOVERY_QUIC",
                                                .mode_bitmask = OPTION_MODE_DISCOVERY},
@@ -69,7 +73,8 @@ const registry_entry_t g_network_entries[] = {{.long_name = "webtransport-public
                                                .type = OPTION_TYPE_INT,
                                                .offset = offsetof(options_t, quic_fallback_port),
                                                .default_value_size = sizeof(int),
-                                               .help_text = "TCP fallback port after QUIC timeout (requires --server-key; 0 disables fallback).",
+                                               .help_text = "TCP fallback port after QUIC timeout (requires "
+                                                            "--server-key; 0 disables fallback).",
                                                .group = "NETWORK",
                                                .env_var_name = "ASCII_CHAT_QUIC_FALLBACK_PORT",
                                                .mode_bitmask = OPTION_MODE_CLIENT | OPTION_MODE_DISCOVERY,
@@ -79,7 +84,8 @@ const registry_entry_t g_network_entries[] = {{.long_name = "webtransport-public
                                                .offset = offsetof(options_t, quic_audio_datagrams),
                                                .default_value = &default_quic_audio_datagrams,
                                                .default_value_size = sizeof(bool),
-                                               .help_text = "Prefer QUIC datagrams for audio when negotiated; otherwise use reliable streams.",
+                                               .help_text = "Prefer QUIC datagrams for audio when negotiated; otherwise "
+                                                            "use reliable streams.",
                                                .group = "NETWORK",
                                                .env_var_name = "ASCII_CHAT_QUIC_AUDIO_DATAGRAMS",
                                                .mode_bitmask = OPTION_MODE_CLIENT | OPTION_MODE_SERVER | OPTION_MODE_DISCOVERY},
@@ -88,7 +94,8 @@ const registry_entry_t g_network_entries[] = {{.long_name = "webtransport-public
                                                .offset = offsetof(options_t, quic_visual_datagrams),
                                                .default_value = &default_quic_audio_datagrams,
                                                .default_value_size = sizeof(bool),
-                                               .help_text = "Prefer QUIC datagrams for visual media when negotiated; otherwise use reliable streams.",
+                                               .help_text = "Prefer QUIC datagrams for visual media when negotiated; "
+                                                            "otherwise use reliable streams.",
                                                .group = "NETWORK",
                                                .env_var_name = "ASCII_CHAT_QUIC_VISUAL_DATAGRAMS",
                                                .mode_bitmask = OPTION_MODE_CLIENT | OPTION_MODE_SERVER | OPTION_MODE_DISCOVERY},
@@ -96,7 +103,8 @@ const registry_entry_t g_network_entries[] = {{.long_name = "webtransport-public
                                                .type = OPTION_TYPE_STRING,
                                                .offset = offsetof(options_t, webtransport_bind_address),
                                                .default_value_size = OPTIONS_BUFF_SIZE,
-                                               .help_text = "Enable a browser WebTransport listener on a concrete numeric IP address.",
+                                               .help_text = "Enable a browser WebTransport listener on a concrete "
+                                                            "numeric IP address.",
                                                .group = "NETWORK",
                                                .env_var_name = "ASCII_CHAT_WEBTRANSPORT_BIND_ADDRESS",
                                                .mode_bitmask = OPTION_MODE_SERVER | OPTION_MODE_DISCOVERY,
@@ -124,7 +132,8 @@ const registry_entry_t g_network_entries[] = {{.long_name = "webtransport-public
                                                .type = OPTION_TYPE_STRING,
                                                .offset = offsetof(options_t, quic_bind_address),
                                                .default_value_size = OPTIONS_BUFF_SIZE,
-                                               .help_text = "Enable the native QUIC listener on a concrete numeric IPv4 or IPv6 address.",
+                                               .help_text = "Enable the native QUIC listener on a concrete numeric IPv4 "
+                                                            "or IPv6 address.",
                                                .group = "NETWORK",
                                                .env_var_name = "ASCII_CHAT_QUIC_BIND_ADDRESS",
                                                .mode_bitmask = OPTION_MODE_SERVER | OPTION_MODE_DISCOVERY | OPTION_MODE_DISCOVERY_SVC,
@@ -143,7 +152,8 @@ const registry_entry_t g_network_entries[] = {{.long_name = "webtransport-public
                                                .offset = offsetof(options_t, address),
                                                .default_value = "127.0.0.1",
                                                .default_value_size = OPTIONS_BUFF_SIZE,
-                                               .help_text = "MCP bind address (IPv4 or IPv6); also accepts positional bind addresses.",
+                                               .help_text = "MCP bind address (IPv4 or IPv6); also accepts positional "
+                                                            "bind addresses.",
                                                .group = "NETWORK",
                                                .env_var_name = "ASCII_CHAT_ADDRESS",
                                                .parse_fn = parse_mcp_bind,
@@ -165,7 +175,8 @@ const registry_entry_t g_network_entries[] = {{.long_name = "webtransport-public
                                                offsetof(options_t, port),
                                                NULL, // Use mode_default_getter instead
                                                sizeof(int),
-                                               "Port to host a server or discovery-service on, or port to connect to a server as a client (default: 27224 for "
+                                               "Port to host a server or discovery-service on, or port to connect to a "
+                                               "server as a client (default: 27224 for "
                                                "server/client, 27225 for discovery-service, 27228 for mcp-server).",
                                                "NETWORK",
                                                NULL,
@@ -220,7 +231,8 @@ const registry_entry_t g_network_entries[] = {{.long_name = "webtransport-public
                                                offsetof(options_t, tls_key_password),
                                                NULL,
                                                OPTIONS_BUFF_SIZE,
-                                               "Password for password-protected TLS private key (use ASCII_CHAT_TLS_KEY_PASSWORD env var for "
+                                               "Password for password-protected TLS private key (use "
+                                               "ASCII_CHAT_TLS_KEY_PASSWORD env var for "
                                                "security).",
                                                "NETWORK",
                                                NULL,
@@ -237,7 +249,8 @@ const registry_entry_t g_network_entries[] = {{.long_name = "webtransport-public
                                                .type = OPTION_TYPE_STRING,
                                                .offset = offsetof(options_t, tls_ca_file),
                                                .default_value_size = OPTIONS_BUFF_SIZE,
-                                               .help_text = "CA certificate file for secure network client verification (default: system trust).",
+                                               .help_text = "CA certificate file for secure network client verification "
+                                                            "(default: system trust).",
                                                .group = "NETWORK",
                                                .env_var_name = "ASCII_CHAT_TLS_CA_FILE",
                                                .mode_bitmask = OPTION_MODE_CLIENT | OPTION_MODE_DISCOVERY,
@@ -284,7 +297,8 @@ const registry_entry_t g_network_entries[] = {{.long_name = "webtransport-public
                                                offsetof(options_t, enable_upnp),
                                                &default_enable_upnp_value,
                                                sizeof(bool),
-                                               "Map active TCP/WebSocket listeners and native WebRTC UDP ports with UPnP/NAT-PMP (router support required).",
+                                               "Map active TCP/WebSocket listeners and native WebRTC UDP ports with "
+                                               "UPnP/NAT-PMP (router support required).",
                                                "NETWORK",
                                                NULL,
                                                false,
@@ -360,7 +374,8 @@ const registry_entry_t g_network_entries[] = {{.long_name = "webtransport-public
                                                offsetof(options_t, discovery_server),
                                                OPT_ENDPOINT_DISCOVERY_SERVICE,
                                                0,
-                                               "Discovery service URL, including an optional port (for example, ws://host:27225 or wss://host:443).",
+                                               "Discovery service URL, including an optional port (for example, "
+                                               "ws://host:27225 or wss://host:443).",
                                                "NETWORK",
                                                NULL,
                                                false,
@@ -396,7 +411,8 @@ const registry_entry_t g_network_entries[] = {{.long_name = "webtransport-public
                                                offsetof(options_t, discovery_expose_ip),
                                                &default_discovery_expose_ip_value,
                                                sizeof(bool),
-                                               "Allow public IP disclosure in discovery sessions (requires confirmation).",
+                                               "Allow public IP disclosure in discovery sessions (requires "
+                                               "confirmation).",
                                                "NETWORK",
                                                NULL,
                                                false,
@@ -433,7 +449,8 @@ const registry_entry_t g_network_entries[] = {{.long_name = "webtransport-public
                                                .offset = offsetof(options_t, webrtc_bind_address),
                                                .default_value = "",
                                                .default_value_size = OPTIONS_BUFF_SIZE,
-                                               .help_text = "Bind WebRTC ICE sockets to a local IPv4 or IPv6 address (default: all interfaces).",
+                                               .help_text = "Bind WebRTC ICE sockets to a local IPv4 or IPv6 address "
+                                                            "(default: all interfaces).",
                                                .group = "NETWORK",
                                                .env_var_name = "ASCII_CHAT_WEBRTC_BIND_ADDRESS",
                                                .validate_fn = validate_webrtc_bind_address,
@@ -444,7 +461,8 @@ const registry_entry_t g_network_entries[] = {{.long_name = "webtransport-public
                                                offsetof(options_t, websocket_port),
                                                NULL, // Use mode_default_getter instead
                                                sizeof(int),
-                                               "WebSocket server port (default: 27226 for server, 27227 for discovery-service, 443 when TLS cert+key provided).",
+                                               "WebSocket server port (default: 27226 for server, 27227 for "
+                                               "discovery-service, 443 when TLS cert+key provided).",
                                                "NETWORK",
                                                NULL,
                                                false,
@@ -498,7 +516,8 @@ const registry_entry_t g_network_entries[] = {{.long_name = "webtransport-public
                                                offsetof(options_t, webrtc_relay_only),
                                                &default_webrtc_relay_only_value,
                                                sizeof(bool),
-                                               "Require TURN relay for WebRTC connections (no direct connection or TCP fallback).",
+                                               "Require TURN relay for WebRTC connections (no direct connection or TCP "
+                                               "fallback).",
                                                "NETWORK",
                                                NULL,
                                                false,

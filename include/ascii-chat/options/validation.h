@@ -290,7 +290,8 @@ ASCIICHAT_API int validate_opt_password(const char *value_str, char *error_msg,
  *
  * Scans command-line arguments for all --key/-K flags and populates both
  * opts->encrypt_key (first key, for compatibility) and opts->identity_keys[]
- * array with all keys. Also sets opts->num_identity_keys.
+ * array with all keys. Also sets opts->num_identity_keys. The builder owns
+ * the resulting list and releases it with options_clear_identity_keys().
  *
  * This enables multi-key support: servers can load multiple identity keys
  * (e.g., both SSH and GPG) and select the appropriate one during handshake
@@ -303,6 +304,9 @@ ASCIICHAT_API int validate_opt_password(const char *value_str, char *error_msg,
  */
 ASCIICHAT_API int options_collect_identity_keys(options_t *opts, int argc,
                                                 char *argv[]);
+
+/** Release key arguments owned by a local options builder. */
+ASCIICHAT_API void options_clear_identity_keys(options_t *opts);
 
 /**
  * @brief Check if a key path is a remote/virtual key (not a local file)

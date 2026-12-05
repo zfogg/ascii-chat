@@ -17,25 +17,25 @@
  * discovery and WebRTC signaling. ACDS is the reference server implementation.
  */
 
-#include <ascii-chat/network/acip/acds_protocol.h>
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/crypto.h>
 #include <ascii-chat/crypto/handshake/client.h>
+#include <ascii-chat/debug/named.h>
 #include <ascii-chat/log/log.h>
-#include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/network/acip/acds_protocol.h>
 #include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/connection.h>
 #include <ascii-chat/network/negotiation.h>
-#include <libplatform/socket.h>
+#include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/debug/named.h>
+#include <libplatform/socket.h>
 
 #include <ascii-chat/network/errors.h>
+#include <errno.h>
 #include <string.h>
 #include <time.h>
-#include <errno.h>
 
 static asciichat_error_t acds_client_handshake(acds_client_t *client) {
   client->handshake_ctx = network_connection_handshake(client->connection);
@@ -63,11 +63,11 @@ static asciichat_error_t acds_client_handshake(acds_client_t *client) {
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #else
+#include <fcntl.h>
 #include <netdb.h>
+#include <sys/select.h>
 #include <sys/socket.h>
 #include <sys/types.h>
-#include <sys/select.h>
-#include <fcntl.h>
 #endif
 
 // ============================================================================

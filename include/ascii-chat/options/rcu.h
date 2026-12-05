@@ -99,6 +99,14 @@ extern "C" {
 #endif
 
 /**
+ * @brief Set CLI terminal defaults for startup and shutdown output.
+ *
+ * Call once on the CLI startup thread before initializing logging or starting
+ * workers. Full options parsing supplies the active settings during execution.
+ */
+void options_init_terminal_defaults(int argc, char **argv);
+
+/**
  * @brief Initialize RCU options system
  *
  * Must be called once at program startup before any threads access options.
@@ -113,6 +121,9 @@ asciichat_error_t options_state_init(void);
  *
  * Called by options_init() after parsing to publish the options struct to RCU.
  * This atomically replaces the current options with the provided struct.
+ * A selected horizontal orientation survives publication of defaults.
+ * The options state copies the caller's playlist and key arguments when
+ * needed. Snapshots borrow their lists until options_state_destroy().
  *
  * @param opts Pointer to options struct to publish (will be copied)
  * @return ASCIICHAT_OK on success, error code on failure
@@ -152,7 +163,7 @@ void options_state_destroy(void);
  * - **Sensible defaults**: All OPT_*_DEFAULT constants properly initialized
  * - **Static lifetime**: Outlives all dynamically allocated options structs
  * - **No cleanup needed**: Static memory never freed
- * - **Thread-safe**: Immutable const data, safe to read from any thread
+ * - **Thread-safe**: The fallback is read-only after CLI startup
  *
  * ## Usage Example
  *

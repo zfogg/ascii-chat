@@ -2,8 +2,9 @@
  * @file lib/wasm/stubs/ffmpeg_decoder.c
  * @brief WASM bridge to ffmpeg.wasm for video/audio decoding
  *
- * This implementation bridges the native ffmpeg_decoder_t interface to ffmpeg.wasm,
- * allowing WASM builds to decode media files and streams using the same C API.
+ * This implementation bridges the native ffmpeg_decoder_t interface to
+ * ffmpeg.wasm, allowing WASM builds to decode media files and streams using the
+ * same C API.
  *
  * ffmpeg.wasm is loaded as a JavaScript library and called via EM_JS.
  * @ingroup media

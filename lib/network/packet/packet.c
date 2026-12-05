@@ -1,34 +1,35 @@
 /**
  * @file network/packet.c
  * @ingroup network
- * @brief 📦 Packet protocol handler with CRC validation, encryption, and compression
+ * @brief 📦 Packet protocol handler with CRC validation, encryption, and
+ * compression
  */
 
-#include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/audio/audio.h>
+#include <ascii-chat/buffer.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/common/protocol_constants.h>
+#include <ascii-chat/crypto/crypto.h>
 #include <ascii-chat/network/acip/security.h>
+#include <ascii-chat/network/compression.h>
+#include <ascii-chat/network/crc32.h>
 #include <ascii-chat/network/errors.h>
 #include <ascii-chat/network/network.h>
-#include <ascii-chat/common.h>
-#include <recast/defer.h>
-#include <ascii-chat/common/protocol_constants.h>
+#include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/source_root.h>
 #include <ascii-chat/version.h>
-#include <ascii-chat/asciichat_errno.h>
-#include <libplatform/socket.h>
-#include <libplatform/thread.h>
-#include <ascii-chat/buffer.h>
-#include <ascii-chat/network/crc32.h>
-#include <ascii-chat/crypto/crypto.h>
-#include <ascii-chat/network/compression.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/overflow.h>
 #include <ascii-chat/util/path.h>
-#include <ascii-chat/source_root.h>
-#include <ascii-chat/audio/audio.h>
+#include <errno.h>
+#include <libplatform/socket.h>
+#include <libplatform/thread.h>
 #include <options/options.h>
 #include <options/rcu.h> // For RCU-based options access
-#include <stdint.h>
-#include <errno.h>
+#include <recast/defer.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -118,8 +119,9 @@ uint64_t packet_send_timeout_ns(size_t packet_size) {
     uint64_t extra_timeout = (uint64_t)(((double)packet_size - LARGE_PACKET_THRESHOLD) / 1000000.0 * LARGE_PACKET_EXTRA_TIMEOUT_PER_MB) + NS_PER_MS_INT;
     uint64_t total_timeout = base_timeout + extra_timeout;
 
-    // Ensure client timeout is longer than server's RECV_TIMEOUT (30s) to prevent deadlock
-    // Add 10 seconds buffer to account for server processing delays
+    // Ensure client timeout is longer than server's RECV_TIMEOUT (30s) to
+    // prevent deadlock Add 10 seconds buffer to account for server processing
+    // delays
     if (total_timeout < MIN_CLIENT_TIMEOUT) {
       total_timeout = MIN_CLIENT_TIMEOUT;
     }
@@ -141,7 +143,10 @@ uint64_t packet_send_timeout_ns(size_t packet_size) {
  */
 static asciichat_error_t packet_validate_header(const packet_header_t *header, uint16_t *pkt_type, uint32_t *pkt_len, uint32_t *expected_crc) {
   if (!header || !pkt_type || !pkt_len || !expected_crc) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: header=%p, pkt_type=%p, pkt_len=%p, expected_crc=%p", header, pkt_type, pkt_len, expected_crc);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid parameters: header=%p, pkt_type=%p, pkt_len=%p, "
+                     "expected_crc=%p",
+                     header, pkt_type, pkt_len, expected_crc);
   }
 
   // First validate packet length BEFORE converting from network byte order
@@ -263,11 +268,13 @@ static asciichat_error_t packet_validate_header(const packet_header_t *header, u
   case PACKET_TYPE_ENCRYPTED:
     // Crypto packets are validated by the crypto handshake context
     // This is just a basic sanity check for extremely large packets
-    if (len > 65536) { // 64KB should be enough for even large post-quantum crypto packets
+    if (len > 65536) { // 64KB should be enough for even large post-quantum
+                       // crypto packets
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Crypto packet too large: %u bytes (max 65536)", len);
     }
-    // Note: Proper size validation is done in crypto_handshake_validate_packet_size()
-    // which uses the session's crypto parameters for accurate validation
+    // Note: Proper size validation is done in
+    // crypto_handshake_validate_packet_size() which uses the session's crypto
+    // parameters for accurate validation
     break;
   // ACIP protocol packets (Discovery Service)
   case PACKET_TYPE_ACIP_SESSION_CREATE:
@@ -293,7 +300,8 @@ static asciichat_error_t packet_validate_header(const packet_header_t *header, u
   case PACKET_TYPE_ACIP_DISCOVERY_PING:
   case PACKET_TYPE_ACIP_ERROR:
     // ACIP packets - basic size validation
-    // Discovery service packets can vary in size (variable-length strings, etc.)
+    // Discovery service packets can vary in size (variable-length strings,
+    // etc.)
     if (len > 65536) { // 64KB max for discovery packets
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "ACIP packet too large: %u bytes (max 65536)", len);
     }
@@ -490,13 +498,15 @@ asciichat_error_t send_packet_secure(socket_t sockfd, packet_type_t type, const 
   size_t final_len = len;
   void *compressed_data = NULL;
 
-  // Skip compression for pre-compressed data (Opus audio) or if --no-compress flag is set
+  // Skip compression for pre-compressed data (Opus audio) or if --no-compress
+  // flag is set
   bool should_skip_compression = packet_is_precompressed(type) || GET_OPTION(no_compress);
   if (!should_skip_compression && len > COMPRESSION_MIN_SIZE && should_compress(len, len)) {
     void *temp_compressed = NULL;
     size_t compressed_size = 0;
 
-    // Use configured compression level from options (default: 1 for fastest compression)
+    // Use configured compression level from options (default: 1 for fastest
+    // compression)
     int compression_level = (GET_OPTION(compression_level) > 0) ? GET_OPTION(compression_level) : 1;
     asciichat_error_t compress_result = compress_data(data, len, &temp_compressed, &compressed_size, compression_level);
     if (compress_result == ASCIICHAT_OK) {
@@ -515,7 +525,10 @@ asciichat_error_t send_packet_secure(socket_t sockfd, packet_type_t type, const 
   // If no crypto context or crypto not ready, send unencrypted
   bool ready = crypto_ctx ? crypto_is_ready(crypto_ctx) : false;
   if (!crypto_ctx || !ready || !crypto_ctx->encrypt_data) {
-    log_warn_every(LOG_RATE_FAST, "CRYPTO_DEBUG: Sending packet type %d UNENCRYPTED (crypto_ctx=%p, ready=%d)", type, (void *)crypto_ctx, ready);
+    log_warn_every(LOG_RATE_FAST,
+                   "CRYPTO_DEBUG: Sending packet type %d UNENCRYPTED "
+                   "(crypto_ctx=%p, ready=%d)",
+                   type, (void *)crypto_ctx, ready);
     asciichat_error_t result = packet_send(sockfd, type, final_data, final_len);
     if (compressed_data) {
       buffer_release(compressed_data);
@@ -634,7 +647,8 @@ int send_pong_packet(socket_t sockfd) {
  * and updates the envelope with the inner packet type and data.
  *
  * @param envelope Packet envelope to decrypt (will be modified if encrypted)
- * @param crypto_ctx Crypto context for decryption (required if envelope is encrypted)
+ * @param crypto_ctx Crypto context for decryption (required if envelope is
+ * encrypted)
  * @return ASCIICHAT_OK on success, error code otherwise
  */
 asciichat_error_t packet_decrypt_envelope(packet_envelope_t *envelope, void *crypto_ctx) {
@@ -793,7 +807,10 @@ asciichat_error_t packet_send_error(socket_t sockfd, const crypto_context_t *cry
 
 asciichat_error_t packet_parse_error_message(const void *data, size_t len, asciichat_error_t *out_error_code, char *message_buffer, size_t message_buffer_size, size_t *out_message_length) {
   if (!data || len < sizeof(error_packet_t) || !out_error_code || !message_buffer || message_buffer_size == 0) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: data=%p len=%zu out_error_code=%p message_buffer=%p buffer_size=%zu", data, len, out_error_code, message_buffer, message_buffer_size);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid parameters: data=%p len=%zu out_error_code=%p "
+                     "message_buffer=%p buffer_size=%zu",
+                     data, len, out_error_code, message_buffer, message_buffer_size);
   }
 
   const error_packet_t *packet = (const error_packet_t *)data;
@@ -886,8 +903,10 @@ asciichat_error_t packet_send_remote_log(socket_t sockfd, const crypto_context_t
 asciichat_error_t packet_parse_remote_log(const void *data, size_t len, log_level_t *out_level, remote_log_direction_t *out_direction, uint16_t *out_flags, char *message_buffer,
                                           size_t message_buffer_size, size_t *out_message_length) {
   if (!data || len < sizeof(remote_log_packet_t) || !out_level || !out_direction || !out_flags || !message_buffer || message_buffer_size == 0) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: data=%p len=%zu out_level=%p out_direction=%p out_flags=%p buffer=%p size=%zu", data, len, out_level, out_direction, out_flags,
-                     message_buffer, message_buffer_size);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid parameters: data=%p len=%zu out_level=%p "
+                     "out_direction=%p out_flags=%p buffer=%p size=%zu",
+                     data, len, out_level, out_direction, out_flags, message_buffer, message_buffer_size);
   }
 
   const remote_log_packet_t *packet = (const remote_log_packet_t *)data;
@@ -999,7 +1018,8 @@ asciichat_error_t av_send_audio_opus_batch(socket_t sockfd, const uint8_t *opus_
                                            crypto_context_t *crypto_ctx) {
   if (!opus_data || opus_size == 0 || !frame_sizes || sample_rate <= 0 || frame_duration <= 0 || frame_count <= 0) {
     return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid Opus batch parameters: opus_data=%p, opus_size=%zu, frame_sizes=%p, sample_rate=%d, "
+                     "Invalid Opus batch parameters: opus_data=%p, "
+                     "opus_size=%zu, frame_sizes=%p, sample_rate=%d, "
                      "frame_duration=%d, frame_count=%d",
                      (const void *)opus_data, opus_size, (const void *)frame_sizes, sample_rate, frame_duration, frame_count);
   }

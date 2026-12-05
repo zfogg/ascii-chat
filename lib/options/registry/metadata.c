@@ -11,10 +11,10 @@
  */
 
 #include <ascii-chat/log/log.h>
-#include <libplatform/terminal.h>
-#include <ascii-chat/video/ascii/palette.h>
-#include <ascii-chat/options/options.h>
 #include <ascii-chat/options/enums.h>
+#include <ascii-chat/options/options.h>
+#include <ascii-chat/video/ascii/palette.h>
+#include <libplatform/terminal.h>
 
 // ============================================================================
 // Log Level Metadata
@@ -98,8 +98,10 @@ const char *g_palette_descs[] = {"Standard ASCII palette",
 // ============================================================================
 
 const char *g_render_values[] = {OPT_RENDER_MODE_FOREGROUND, OPT_RENDER_MODE_FG, OPT_RENDER_MODE_BACKGROUND, OPT_RENDER_MODE_BG, OPT_RENDER_MODE_HALF_BLOCK, NULL};
-const int g_render_integers[] = {RENDER_MODE_FOREGROUND, RENDER_MODE_FOREGROUND, // fg is alias for foreground
-                                 RENDER_MODE_BACKGROUND, RENDER_MODE_BACKGROUND, // bg is alias for background
+const int g_render_integers[] = {RENDER_MODE_FOREGROUND,
+                                 RENDER_MODE_FOREGROUND, // fg is alias for foreground
+                                 RENDER_MODE_BACKGROUND,
+                                 RENDER_MODE_BACKGROUND, // bg is alias for background
                                  RENDER_MODE_HALF_BLOCK};
 const char *g_render_descs[] = {"Render using foreground characters only",     "Render using foreground characters only (alias)",      "Render using background colors only",
                                 "Render using background colors only (alias)", "Use half-block characters for 2x vertical resolution", NULL};

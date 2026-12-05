@@ -3,21 +3,21 @@
  * @brief Stub implementations for crypto-related functions in WASM build
  */
 
-#include <ascii-chat/crypto/known_hosts.h>
-#include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/crypto.h>
+#include <ascii-chat/crypto/key_identity/display.h>
 #include <ascii-chat/crypto/keys.h>
 #include <ascii-chat/crypto/known_hosts.h>
-#include <ascii-chat/crypto/key_identity/display.h>
-#include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/network/acip/transport.h>
-#include <stdint.h>
+#include <ascii-chat/network/packet/packet.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <string.h>
 
 // Public-key list parsing and TOFU prompts are unavailable in browser builds;
-// browser-configured key material uses the shared SSH parser and raw-key pinning.
+// browser-configured key material uses the shared SSH parser and raw-key
+// pinning.
 asciichat_error_t parse_public_keys(const char *input, public_key_t *keys_out, size_t *num_keys, size_t max_keys) {
   // Key file parsing not supported in WASM
   return SET_ERRNO(ERROR_NOT_SUPPORTED, "Public key file parsing not supported in WASM");

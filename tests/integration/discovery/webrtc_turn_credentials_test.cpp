@@ -8,13 +8,13 @@
  * in the SESSION_JOINED response.
  */
 
-#include <ascii-chat/discovery/database.h>
-#include <ascii-chat/tests/logging.h>
-#include <ascii-chat/discovery/session.h>
 #include "discovery-service/main.h"
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/discovery/database.h>
+#include <ascii-chat/discovery/session.h>
 #include <ascii-chat/network/acip/acds.h>
 #include <ascii-chat/network/webrtc/turn_credentials.h>
+#include <ascii-chat/tests/logging.h>
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
@@ -41,7 +41,8 @@ static void cleanup_test_db(const char *path) {
  */
 // Use verbose logging with debug level enabled and stdout/stderr not disabled
 
-TEST_CASE("acds_webrtc_turn/join_generates_turn_credentials", "[acds_webrtc_turn] [integration]") {
+TEST_CASE("acds_webrtc_turn/join_generates_turn_credentials",
+          "[acds_webrtc_turn] [integration]") {
   char db_path[256];
   get_temp_db_path(db_path, sizeof(db_path), "gen_creds");
 
@@ -52,7 +53,8 @@ TEST_CASE("acds_webrtc_turn/join_generates_turn_credentials", "[acds_webrtc_turn
   // Configure ACDS with TURN secret
   acds_config_t config;
   memset(&config, 0, sizeof(config));
-  SAFE_STRNCPY(config.turn_secret, "test-secret-key-12345", sizeof(config.turn_secret));
+  SAFE_STRNCPY(config.turn_secret, "test-secret-key-12345",
+               sizeof(config.turn_secret));
 
   // Create a WebRTC session with IP exposure enabled
   acip_session_create_t create_req;
@@ -62,7 +64,8 @@ TEST_CASE("acds_webrtc_turn/join_generates_turn_credentials", "[acds_webrtc_turn
   create_req.max_participants = 4;
   create_req.has_password = false;
   create_req.expose_ip_publicly = 1; // Allow IP disclosure for testing
-  SAFE_STRNCPY(create_req.server_address, "192.168.1.100", sizeof(create_req.server_address));
+  SAFE_STRNCPY(create_req.server_address, "192.168.1.100",
+               sizeof(create_req.server_address));
   create_req.server_port = 27224;
 
   acip_session_created_t create_resp;
@@ -72,13 +75,15 @@ TEST_CASE("acds_webrtc_turn/join_generates_turn_credentials", "[acds_webrtc_turn
 
   // Store session string for join request
   char session_string[48];
-  SAFE_STRNCPY(session_string, create_resp.session_string, sizeof(session_string));
+  SAFE_STRNCPY(session_string, create_resp.session_string,
+               sizeof(session_string));
 
   // Join the session
   acip_session_join_t join_req;
   memset(&join_req, 0, sizeof(join_req));
   join_req.session_string_len = (uint8_t)strlen(session_string);
-  SAFE_STRNCPY(join_req.session_string, session_string, sizeof(join_req.session_string));
+  SAFE_STRNCPY(join_req.session_string, session_string,
+               sizeof(join_req.session_string));
   join_req.has_password = false;
 
   acip_session_joined_t join_resp;
@@ -99,11 +104,13 @@ TEST_CASE("acds_webrtc_turn/join_generates_turn_credentials", "[acds_webrtc_turn
   // Verify password is valid base64
   for (size_t i = 0; join_resp.turn_password[i] != '\0'; i++) {
     char c = join_resp.turn_password[i];
-    bool valid = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '+' || c == '/' || c == '=';
+    bool valid = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+                 (c >= '0' && c <= '9') || c == '+' || c == '/' || c == '=';
     REQUIRE(valid);
   }
 
-  // Verify credentials are time-limited (expiration timestamp should be in the future)
+  // Verify credentials are time-limited (expiration timestamp should be in the
+  // future)
   char timestamp_str[32] = {0};
   size_t timestamp_len = (size_t)(colon - join_resp.turn_username);
   memcpy(timestamp_str, join_resp.turn_username, timestamp_len);
@@ -117,7 +124,8 @@ TEST_CASE("acds_webrtc_turn/join_generates_turn_credentials", "[acds_webrtc_turn
 /**
  * @brief Test that TURN credentials are NOT generated for TCP sessions
  */
-TEST_CASE("acds_webrtc_turn/tcp_session_no_turn_credentials", "[acds_webrtc_turn] [integration]") {
+TEST_CASE("acds_webrtc_turn/tcp_session_no_turn_credentials",
+          "[acds_webrtc_turn] [integration]") {
   char db_path[256];
   get_temp_db_path(db_path, sizeof(db_path), "tcp_no_creds");
 
@@ -128,7 +136,8 @@ TEST_CASE("acds_webrtc_turn/tcp_session_no_turn_credentials", "[acds_webrtc_turn
   // Configure ACDS with TURN secret
   acds_config_t config;
   memset(&config, 0, sizeof(config));
-  SAFE_STRNCPY(config.turn_secret, "test-secret-key-12345", sizeof(config.turn_secret));
+  SAFE_STRNCPY(config.turn_secret, "test-secret-key-12345",
+               sizeof(config.turn_secret));
 
   // Create a TCP session (not WebRTC)
   acip_session_create_t create_req;
@@ -137,7 +146,8 @@ TEST_CASE("acds_webrtc_turn/tcp_session_no_turn_credentials", "[acds_webrtc_turn
   create_req.capabilities = 0x03;
   create_req.max_participants = 4;
   create_req.has_password = false;
-  SAFE_STRNCPY(create_req.server_address, "192.168.1.100", sizeof(create_req.server_address));
+  SAFE_STRNCPY(create_req.server_address, "192.168.1.100",
+               sizeof(create_req.server_address));
   create_req.server_port = 27224;
 
   acip_session_created_t create_resp;
@@ -148,7 +158,8 @@ TEST_CASE("acds_webrtc_turn/tcp_session_no_turn_credentials", "[acds_webrtc_turn
   acip_session_join_t join_req;
   memset(&join_req, 0, sizeof(join_req));
   join_req.session_string_len = (uint8_t)strlen(create_resp.session_string);
-  SAFE_STRNCPY(join_req.session_string, create_resp.session_string, sizeof(join_req.session_string));
+  SAFE_STRNCPY(join_req.session_string, create_resp.session_string,
+               sizeof(join_req.session_string));
   join_req.has_password = false;
 
   acip_session_joined_t join_resp;
@@ -167,7 +178,8 @@ TEST_CASE("acds_webrtc_turn/tcp_session_no_turn_credentials", "[acds_webrtc_turn
 /**
  * @brief Test that TURN credentials are NOT generated without turn_secret
  */
-TEST_CASE("acds_webrtc_turn/no_credentials_without_secret", "[acds_webrtc_turn] [integration]") {
+TEST_CASE("acds_webrtc_turn/no_credentials_without_secret",
+          "[acds_webrtc_turn] [integration]") {
   char db_path[256];
   get_temp_db_path(db_path, sizeof(db_path), "no_secret");
 
@@ -187,7 +199,8 @@ TEST_CASE("acds_webrtc_turn/no_credentials_without_secret", "[acds_webrtc_turn] 
   create_req.capabilities = 0x03;
   create_req.max_participants = 4;
   create_req.has_password = false;
-  SAFE_STRNCPY(create_req.server_address, "192.168.1.100", sizeof(create_req.server_address));
+  SAFE_STRNCPY(create_req.server_address, "192.168.1.100",
+               sizeof(create_req.server_address));
   create_req.server_port = 27224;
 
   acip_session_created_t create_resp;
@@ -198,7 +211,8 @@ TEST_CASE("acds_webrtc_turn/no_credentials_without_secret", "[acds_webrtc_turn] 
   acip_session_join_t join_req;
   memset(&join_req, 0, sizeof(join_req));
   join_req.session_string_len = (uint8_t)strlen(create_resp.session_string);
-  SAFE_STRNCPY(join_req.session_string, create_resp.session_string, sizeof(join_req.session_string));
+  SAFE_STRNCPY(join_req.session_string, create_resp.session_string,
+               sizeof(join_req.session_string));
   join_req.has_password = false;
 
   acip_session_joined_t join_resp;
@@ -216,7 +230,8 @@ TEST_CASE("acds_webrtc_turn/no_credentials_without_secret", "[acds_webrtc_turn] 
 /**
  * @brief Test TURN credentials are regenerated for each join
  */
-TEST_CASE("acds_webrtc_turn/credentials_unique_per_join", "[acds_webrtc_turn] [integration]") {
+TEST_CASE("acds_webrtc_turn/credentials_unique_per_join",
+          "[acds_webrtc_turn] [integration]") {
   char db_path[256];
   get_temp_db_path(db_path, sizeof(db_path), "unique");
 
@@ -227,7 +242,8 @@ TEST_CASE("acds_webrtc_turn/credentials_unique_per_join", "[acds_webrtc_turn] [i
   // Configure ACDS with TURN secret
   acds_config_t config;
   memset(&config, 0, sizeof(config));
-  SAFE_STRNCPY(config.turn_secret, "test-secret-key-12345", sizeof(config.turn_secret));
+  SAFE_STRNCPY(config.turn_secret, "test-secret-key-12345",
+               sizeof(config.turn_secret));
 
   // Create a WebRTC session with IP exposure enabled
   acip_session_create_t create_req;
@@ -237,7 +253,8 @@ TEST_CASE("acds_webrtc_turn/credentials_unique_per_join", "[acds_webrtc_turn] [i
   create_req.max_participants = 4;
   create_req.has_password = false;
   create_req.expose_ip_publicly = 1; // Allow IP disclosure for testing
-  SAFE_STRNCPY(create_req.server_address, "192.168.1.100", sizeof(create_req.server_address));
+  SAFE_STRNCPY(create_req.server_address, "192.168.1.100",
+               sizeof(create_req.server_address));
   create_req.server_port = 27224;
 
   acip_session_created_t create_resp;
@@ -248,7 +265,8 @@ TEST_CASE("acds_webrtc_turn/credentials_unique_per_join", "[acds_webrtc_turn] [i
   acip_session_join_t join_req1;
   memset(&join_req1, 0, sizeof(join_req1));
   join_req1.session_string_len = (uint8_t)strlen(create_resp.session_string);
-  SAFE_STRNCPY(join_req1.session_string, create_resp.session_string, sizeof(join_req1.session_string));
+  SAFE_STRNCPY(join_req1.session_string, create_resp.session_string,
+               sizeof(join_req1.session_string));
   join_req1.has_password = false;
 
   acip_session_joined_t join_resp1;
@@ -259,7 +277,8 @@ TEST_CASE("acds_webrtc_turn/credentials_unique_per_join", "[acds_webrtc_turn] [i
   acip_session_join_t join_req2;
   memset(&join_req2, 0, sizeof(join_req2));
   join_req2.session_string_len = (uint8_t)strlen(create_resp.session_string);
-  SAFE_STRNCPY(join_req2.session_string, create_resp.session_string, sizeof(join_req2.session_string));
+  SAFE_STRNCPY(join_req2.session_string, create_resp.session_string,
+               sizeof(join_req2.session_string));
   join_req2.has_password = false;
 
   acip_session_joined_t join_resp2;
@@ -270,7 +289,8 @@ TEST_CASE("acds_webrtc_turn/credentials_unique_per_join", "[acds_webrtc_turn] [i
   REQUIRE((join_resp1.turn_username[0]) != ('\0'));
   REQUIRE((join_resp2.turn_username[0]) != ('\0'));
 
-  // Each join uses its own expiry timestamp, so joins crossing a second may differ.
+  // Each join uses its own expiry timestamp, so joins crossing a second may
+  // differ.
   const char *session1 = strchr(join_resp1.turn_username, ':');
   const char *session2 = strchr(join_resp2.turn_username, ':');
   REQUIRE((session1) != nullptr);
@@ -278,9 +298,11 @@ TEST_CASE("acds_webrtc_turn/credentials_unique_per_join", "[acds_webrtc_turn] [i
   REQUIRE(std::strcmp((session1 + 1), (create_resp.session_string)) == 0);
   REQUIRE(std::strcmp((session2 + 1), (create_resp.session_string)) == 0);
   if (strcmp(join_resp1.turn_username, join_resp2.turn_username) == 0)
-    REQUIRE(std::strcmp((join_resp1.turn_password), (join_resp2.turn_password)) == 0);
+    REQUIRE(std::strcmp((join_resp1.turn_password),
+                        (join_resp2.turn_password)) == 0);
   else
-    REQUIRE(std::strcmp((join_resp1.turn_password), (join_resp2.turn_password)) != 0);
+    REQUIRE(std::strcmp((join_resp1.turn_password),
+                        (join_resp2.turn_password)) != 0);
 
   database_close(db);
   cleanup_test_db(db_path);

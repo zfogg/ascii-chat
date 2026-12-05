@@ -1,12 +1,12 @@
-#include <ascii-chat/otel.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/video/ascii/render/render.h>
-#include <ascii-chat/video/ascii/render/common.h>
-#include <ascii-chat/video/ascii/common.h>
-#include <ascii-chat/video/terminal/ansi.h>
+#include <ascii-chat/otel.h>
 #include <ascii-chat/util/overflow.h>
-#include <string.h>
+#include <ascii-chat/video/ascii/common.h>
+#include <ascii-chat/video/ascii/render/common.h>
+#include <ascii-chat/video/ascii/render/render.h>
+#include <ascii-chat/video/terminal/ansi.h>
 #include <limits.h>
+#include <string.h>
 
 #define VIDEO_ASCII_RENDER_SEQUENCE_BUFFER_SIZE 16
 

@@ -4,26 +4,27 @@
  * @ingroup acip
  *
  * Server-side packet sending and receiving for ascii-chat protocol.
- * Handles server→client communication (ASCII frames, state updates, console control).
+ * Handles server→client communication (ASCII frames, state updates, console
+ * control).
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
  */
 
-#include <ascii-chat/otel.h>
-#include <ascii-chat/network/acip/server.h>
-#include <ascii-chat/network/acip/send.h>
-#include <ascii-chat/network/acip/handlers.h>
-#include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/buffer.h>
-#include <ascii-chat/log/log.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/crypto/crypto.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/network/acip/handlers.h>
+#include <ascii-chat/network/acip/send.h>
+#include <ascii-chat/network/acip/server.h>
+#include <ascii-chat/network/compression.h>
+#include <ascii-chat/network/crc32.h>
+#include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/otel.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/overflow.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/network/crc32.h>
-#include <ascii-chat/network/compression.h>
-#include <ascii-chat/crypto/crypto.h>
 #include <string.h>
 
 // =============================================================================
@@ -33,8 +34,10 @@
 asciichat_error_t acip_server_receive_and_dispatch(acip_transport_t *transport, void *client_ctx, const acip_server_callbacks_t *callbacks) {
   ASCII_OTEL_SCOPE(ACIP_SERVER_RECEIVE_AND_DISPATCH);
   uint64_t dispatch_start_ns = time_get_ns();
-  log_dev_every(4500 * US_PER_MS_INT, "ACIP_SERVER_DISPATCH: Entry, transport=%p, client_ctx=%p, callbacks=%p, timestamp=%llu", (void *)transport, client_ctx, (const void *)callbacks,
-                (unsigned long long)dispatch_start_ns);
+  log_dev_every(4500 * US_PER_MS_INT,
+                "ACIP_SERVER_DISPATCH: Entry, transport=%p, client_ctx=%p, "
+                "callbacks=%p, timestamp=%llu",
+                (void *)transport, client_ctx, (const void *)callbacks, (unsigned long long)dispatch_start_ns);
 
   if (!transport) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport (NULL)");
@@ -56,7 +59,9 @@ asciichat_error_t acip_server_receive_and_dispatch(acip_transport_t *transport, 
   // Dispatch packet to appropriate ACIP handler
   // Server receives packets FROM clients, so use server packet handler
   log_info("ACIP_DISPATCH_PKT: type=%d, len=%zu, client_ctx=%p", envelope.type, envelope.len, client_ctx);
-  log_info("📤 [FRAME_DISPATCH] Starting handler dispatch for packet type=%d (0x%04x), payload=%zu bytes", envelope.type, envelope.type, envelope.len);
+  log_info("📤 [FRAME_DISPATCH] Starting handler dispatch for packet type=%d "
+           "(0x%04x), payload=%zu bytes",
+           envelope.type, envelope.type, envelope.len);
   uint64_t dispatch_handler_start_ns = time_get_ns();
   asciichat_error_t dispatch_result = acip_handle_server_packet(transport, envelope.type, envelope.data, envelope.len, client_ctx, callbacks);
   uint64_t dispatch_handler_end_ns = time_get_ns();
@@ -67,7 +72,9 @@ asciichat_error_t acip_server_receive_and_dispatch(acip_transport_t *transport, 
   if (dispatch_result != ASCIICHAT_OK) {
     log_error("❌ [FRAME_DISPATCH_FAILED] Handler returned error for type=%d: %s", envelope.type, asciichat_error_format(NULL, dispatch_result));
   } else {
-    log_info("✅ [FRAME_DISPATCH_SUCCESS] Handler completed successfully for type=%d", envelope.type);
+    log_info("✅ [FRAME_DISPATCH_SUCCESS] Handler completed successfully for "
+             "type=%d",
+             envelope.type);
   }
 
   // Always free the allocated buffer (even if handler failed)
@@ -98,13 +105,16 @@ asciichat_error_t acip_send_ascii_frame_contract(acip_transport_t *transport, ac
     return SET_ERRNO(ERROR_NETWORK_SIZE, "ASCII frame is too large: %zu bytes", frame_size);
   }
 
-  log_dev("SEND_ASCII_FRAME: client_id=%s, width=%u, height=%u, frame_size=%zu bytes", client_id, width, height, frame_size);
+  log_dev("SEND_ASCII_FRAME: client_id=%s, width=%u, height=%u, frame_size=%zu "
+          "bytes",
+          client_id, width, height, frame_size);
 
   // Calculate CRC32 checksum of frame data for integrity verification
   uint32_t checksum_value = asciichat_crc32(frame_data, frame_size);
   log_debug("★ SEND_ASCII_FRAME: CRC32 checksum calculated: 0x%08x for %zu bytes", checksum_value, frame_size);
 
-  // Compress ANSI text before sending it. Native and browser clients decode zstd frames.
+  // Compress ANSI text before sending it. Native and browser clients decode
+  // zstd frames.
   const void *payload_data = frame_data;
   size_t payload_size = frame_size;
   bool is_compressed = false;

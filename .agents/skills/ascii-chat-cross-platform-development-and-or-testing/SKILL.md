@@ -87,8 +87,8 @@ After selecting the compiler, a native Debug build is:
 
 ```sh
 cd ~/src/github.com/zfogg/ascii-chat &&
-cmake --preset default -B build &&
-cmake --build build
+	cmake --preset default -B build &&
+	cmake --build build
 ```
 
 Reuse the Mac's dependency caches and compatible builds. Choose release or task-specific presets from `CMakePresets.json`. Run native smoke checks on the actual executable; Docker on the Mac still proves Linux behavior, not macOS behavior.

@@ -36,13 +36,15 @@ TEST_CASE("consensus_metrics/measure_basic", "[consensus_metrics] [unit]") {
   REQUIRE((metrics.nat_tier >= 0 && metrics.nat_tier <= 4));
   REQUIRE((metrics.upload_kbps) == (0));
   REQUIRE((metrics.measurement_window_ns) == (0));
-  REQUIRE((metrics.stun_probe_success_pct >= 0 && metrics.stun_probe_success_pct <= 100));
+  REQUIRE((metrics.stun_probe_success_pct >= 0 &&
+           metrics.stun_probe_success_pct <= 100));
 }
 
 /**
  * Test: Serialize to wire format with network byte order conversion
  */
-TEST_CASE("consensus_metrics/wire_format_roundtrip", "[consensus_metrics] [unit]") {
+TEST_CASE("consensus_metrics/wire_format_roundtrip",
+          "[consensus_metrics] [unit]") {
   uint8_t my_id[16];
   make_uuid(my_id, 123);
 
@@ -54,7 +56,8 @@ TEST_CASE("consensus_metrics/wire_format_roundtrip", "[consensus_metrics] [unit]
   original.upload_kbps = 50000;
   original.rtt_ns = 25000000;
   original.stun_probe_success_pct = 95;
-  snprintf(original.public_address, sizeof(original.public_address), "192.168.1.1");
+  snprintf(original.public_address, sizeof(original.public_address),
+           "192.168.1.1");
   original.public_port = 8080;
   original.connection_type = 1;
   original.measurement_time_ns = 1704067200000000000ULL;
@@ -69,7 +72,8 @@ TEST_CASE("consensus_metrics/wire_format_roundtrip", "[consensus_metrics] [unit]
   REQUIRE((wire.upload_kbps) == (endian_pack_u32(50000)));
   REQUIRE((wire.rtt_ns) == (endian_pack_u32(25000000)));
   REQUIRE((wire.public_port) == (endian_pack_u16(8080)));
-  REQUIRE((wire.measurement_time_ns) == (endian_pack_u64(1704067200000000000ULL)));
+  REQUIRE((wire.measurement_time_ns) ==
+          (endian_pack_u64(1704067200000000000ULL)));
   REQUIRE((wire.measurement_window_ns) == (endian_pack_u64(1000000000)));
 
   // Deserialize back
@@ -78,21 +82,26 @@ TEST_CASE("consensus_metrics/wire_format_roundtrip", "[consensus_metrics] [unit]
   REQUIRE((err) == (ASCIICHAT_OK));
 
   // Verify roundtrip matches original
-  REQUIRE((memcmp(deserialized.participant_id, original.participant_id, 16)) == (0));
+  REQUIRE((memcmp(deserialized.participant_id, original.participant_id, 16)) ==
+          (0));
   REQUIRE((deserialized.nat_tier) == (original.nat_tier));
   REQUIRE((deserialized.upload_kbps) == (original.upload_kbps));
   REQUIRE((deserialized.rtt_ns) == (original.rtt_ns));
-  REQUIRE((deserialized.stun_probe_success_pct) == (original.stun_probe_success_pct));
-  REQUIRE((strcmp(deserialized.public_address, original.public_address)) == (0));
+  REQUIRE((deserialized.stun_probe_success_pct) ==
+          (original.stun_probe_success_pct));
+  REQUIRE((strcmp(deserialized.public_address, original.public_address)) ==
+          (0));
   REQUIRE((deserialized.public_port) == (original.public_port));
   REQUIRE((deserialized.measurement_time_ns) == (original.measurement_time_ns));
-  REQUIRE((deserialized.measurement_window_ns) == (original.measurement_window_ns));
+  REQUIRE((deserialized.measurement_window_ns) ==
+          (original.measurement_window_ns));
 }
 
 /**
  * Test: Wire format uses network byte order correctly
  */
-TEST_CASE("consensus_metrics/wire_format_byte_order", "[consensus_metrics] [unit]") {
+TEST_CASE("consensus_metrics/wire_format_byte_order",
+          "[consensus_metrics] [unit]") {
   participant_metrics_t original = {0};
   original.nat_tier = 3;
   original.upload_kbps = 0x12345678;
@@ -119,7 +128,8 @@ TEST_CASE("consensus_metrics/wire_format_byte_order", "[consensus_metrics] [unit
 /**
  * Test: Collection creation and destruction
  */
-TEST_CASE("consensus_metrics/collection_create_destroy", "[consensus_metrics] [unit]") {
+TEST_CASE("consensus_metrics/collection_create_destroy",
+          "[consensus_metrics] [unit]") {
   consensus_metrics_collection_t *collection = NULL;
   asciichat_error_t err = consensus_metrics_collection_create(&collection);
 
@@ -134,7 +144,8 @@ TEST_CASE("consensus_metrics/collection_create_destroy", "[consensus_metrics] [u
 /**
  * Test: Accumulate metrics from multiple participants
  */
-TEST_CASE("consensus_metrics/accumulate_metrics", "[consensus_metrics] [unit]") {
+TEST_CASE("consensus_metrics/accumulate_metrics",
+          "[consensus_metrics] [unit]") {
   consensus_metrics_collection_t *collection = NULL;
   consensus_metrics_collection_create(&collection);
 
@@ -147,14 +158,16 @@ TEST_CASE("consensus_metrics/accumulate_metrics", "[consensus_metrics] [unit]") 
     metrics[i].rtt_ns = 20000000 + i * 5;
     metrics[i].stun_probe_success_pct = 90 + i;
 
-    asciichat_error_t err = consensus_metrics_collection_add(collection, &metrics[i]);
+    asciichat_error_t err =
+        consensus_metrics_collection_add(collection, &metrics[i]);
     REQUIRE((err) == (ASCIICHAT_OK));
   }
 
   // Retrieve all metrics
   const participant_metrics_t *stored_metrics;
   int count = 0;
-  asciichat_error_t err = consensus_metrics_collection_get(collection, &stored_metrics, &count);
+  asciichat_error_t err =
+      consensus_metrics_collection_get(collection, &stored_metrics, &count);
 
   REQUIRE((err) == (ASCIICHAT_OK));
   REQUIRE((count) == (3));
@@ -184,7 +197,8 @@ TEST_CASE("consensus_metrics/collection_resize", "[consensus_metrics] [unit]") {
     metrics.nat_tier = i % 5;
     metrics.upload_kbps = 1000 + i * 100;
 
-    asciichat_error_t err = consensus_metrics_collection_add(collection, &metrics);
+    asciichat_error_t err =
+        consensus_metrics_collection_add(collection, &metrics);
     REQUIRE((err) == (ASCIICHAT_OK));
   }
 
@@ -206,7 +220,8 @@ TEST_CASE("consensus_metrics/collection_resize", "[consensus_metrics] [unit]") {
 /**
  * Test: STUN probe success rate is 0-100%
  */
-TEST_CASE("consensus_metrics/stun_probe_success", "[consensus_metrics] [unit]") {
+TEST_CASE("consensus_metrics/stun_probe_success",
+          "[consensus_metrics] [unit]") {
   uint8_t my_id[16];
   make_uuid(my_id, 777);
 
@@ -214,7 +229,8 @@ TEST_CASE("consensus_metrics/stun_probe_success", "[consensus_metrics] [unit]") 
   consensus_metrics_measure(my_id, &metrics);
 
   // Verify success rate is valid
-  REQUIRE((metrics.stun_probe_success_pct >= 0 && metrics.stun_probe_success_pct <= 100));
+  REQUIRE((metrics.stun_probe_success_pct >= 0 &&
+           metrics.stun_probe_success_pct <= 100));
 
   // In current implementation, should be exactly 90
   REQUIRE((metrics.stun_probe_success_pct) == (0));
@@ -223,7 +239,8 @@ TEST_CASE("consensus_metrics/stun_probe_success", "[consensus_metrics] [unit]") 
 /**
  * Test: Invalid parameters return errors
  */
-TEST_CASE("consensus_metrics/invalid_parameters", "[consensus_metrics] [unit]") {
+TEST_CASE("consensus_metrics/invalid_parameters",
+          "[consensus_metrics] [unit]") {
   participant_metrics_t metrics = {0};
   uint8_t id[16] = {0};
 

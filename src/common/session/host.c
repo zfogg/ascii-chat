@@ -3,15 +3,15 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define SESSION_HOST_KEY_PATH_BUFFER_SIZE 512
 #define HOST_AUDIO_BUFFER_FRAMES 10
-#include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/common/limits.h>
 #include <ascii-chat/audio/format.h>
-#include <ascii-chat/network/acip/settings.h>
-#include <ascii-chat/video/anim/digital_rain.h>
-#include <ascii-chat/common.h>
-#include <ascii-chat/stats/runtime.h>
-#include <ascii-chat/otel.h>
 #include <ascii-chat/audio/recording.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/common/limits.h>
+#include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/network/acip/settings.h>
+#include <ascii-chat/otel.h>
+#include <ascii-chat/stats/runtime.h>
+#include <ascii-chat/video/anim/digital_rain.h>
 /**
  * @file session/host.c
  * @brief 🏠 Server-side session hosting implementation
@@ -29,56 +29,60 @@
 #include "quic_listeners.h"
 #include <ascii-chat/video/h265/decoder.h>
 #endif
-#include <ascii-chat/network/connection.h>
-#include <ascii-chat/network/negotiation.h>
-#include "session/host_timing.h"
+#include "session/audio.h"
 #include "session/display.h"
-#include <ascii-chat/tui/splash.h>
-#include <ascii-chat/common.h>
-#include <options/options.h>
-#include <ascii-chat/asciichat_errno.h>
+#include "session/host_timing.h"
 #include <ascii-chat/app_callbacks.h>
-#include <libplatform/mutex.h>
-#include <libplatform/thread.h>
+#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/audio/opus.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/common/protocol_constants.h>
 #include <ascii-chat/log/log.h>
-#include <ascii-chat/network/client.h>
-#include <ascii-chat/network/packet/packet.h>
-#include <ascii-chat/network/acip/transport.h>
 #include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/acip/server.h>
-#include <ascii-chat/util/endian.h>
-#include <ascii-chat/common/protocol_constants.h>
-#include <ascii-chat/util/overflow.h>
+#include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/network/client.h>
+#include <ascii-chat/network/connection.h>
+#include <ascii-chat/network/negotiation.h>
+#include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/ringbuffer.h>
-#include "session/audio.h"
-#include <ascii-chat/audio/opus.h>
+#include <ascii-chat/tui/splash.h>
+#include <ascii-chat/util/endian.h>
+#include <ascii-chat/util/overflow.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/video/ascii/ascii.h>
 #include <ascii-chat/video/ascii/common.h>
 #include <ascii-chat/video/ascii/palette.h>
+#include <libplatform/mutex.h>
+#include <libplatform/thread.h>
+#include <options/options.h>
 
+#include <stdio.h>
 #include <string.h>
 #include <time.h>
-#include <stdio.h>
 
 /* ============================================================================
  * Session Host Constants
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /** @brief Default maximum clients */
 #define SESSION_HOST_DEFAULT_MAX_CLIENTS MAX_SESSION_PARTICIPANTS
 
 /* ============================================================================
  * Session Host Internal Types
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
- * @brief Keeps the host-side rendering history used to compare successive frames and stabilize output for connected
- * participants. Its buffers and dimensions belong to the host render target and must be reset when the source or
- * terminal geometry changes.
- * @brief The useful part of session host is in `frame_workspace`, `render_histories`, `port`, `max_clients`: together
- * they describe what is pending, who owns it, and how much data is valid. Keep the object with its parent operation and
- * use the parent cleanup path.
+ * @brief Keeps the host-side rendering history used to compare successive
+ * frames and stabilize output for connected participants. Its buffers and
+ * dimensions belong to the host render target and must be reset when the source
+ * or terminal geometry changes.
+ * @brief The useful part of session host is in `frame_workspace`,
+ * `render_histories`, `port`, `max_clients`: together they describe what is
+ * pending, who owns it, and how much data is valid. Keep the object with its
+ * parent operation and use the parent cleanup path.
  * @brief Host-owned live record for one connected participant.
  *
  * It ties the participant ID and network transport to rendering dimensions,
@@ -113,7 +117,8 @@ typedef struct {
   struct video_rgb_decoder *video_decoder;
 #endif
 
-  /** @brief Incoming audio ringbuffer (written by receive loop, read by render thread) */
+  /** @brief Incoming audio ringbuffer (written by receive loop, read by render
+   * thread) */
   ringbuffer_t *incoming_audio;
   opus_codec_t *opus_decoder;
   opus_codec_t *opus_encoder;
@@ -145,11 +150,13 @@ static void host_client_release_transport(session_host_client_t *client) {
 
 /* ============================================================================
  * Session Host Context Structure
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
- * @brief Owns the server-side session state, including connected participants, host callbacks, render history, and
- * shutdown coordination. The session host creates it once, keeps it alive for the session lifetime, and releases its
+ * @brief Owns the server-side session state, including connected participants,
+ * host callbacks, render history, and shutdown coordination. The session host
+ * creates it once, keeps it alive for the session lifetime, and releases its
  * child resources during teardown.
  *
  * Contains server state, client list, and callback configuration.
@@ -191,7 +198,8 @@ typedef struct session_host {
   /** @brief User data for callbacks */
   void *user_data;
 
-  /** @brief Display context for local frame rendering (optional, can be NULL) */
+  /** @brief Display context for local frame rendering (optional, can be NULL)
+   */
   struct session_display_ctx *display_context;
   session_host_render_target_t render_target;
   bool display_logging_disabled;
@@ -238,7 +246,8 @@ static void host_forget_render_history(session_host_t *host, uint32_t client_id)
 
 /* ============================================================================
  * Session Host Lifecycle Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 session_host_t *session_host_create(const session_host_config_t *config) {
   if (!config) {
@@ -347,7 +356,8 @@ asciichat_error_t session_host_destroy(session_host_t *host) {
 
 /* ============================================================================
  * Session Host Server Control Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 void session_host_set_video_decode_capabilities(session_host_t *host, uint32_t capabilities) {
   if (host)
@@ -439,7 +449,9 @@ asciichat_error_t session_host_receive_packet(session_host_t *host, uint32_t cli
       if (pixel_format < PIXEL_FORMAT_RGB || pixel_format > PIXEL_FORMAT_BGRA || width == 0 || height == 0 || width > INT_MAX || height > INT_MAX ||
           checked_size_mul((size_t)width, (size_t)height, &pixel_count) != ASCIICHAT_OK || checked_size_mul(pixel_count, bytes_per_pixel, &expected_size) != ASCIICHAT_OK ||
           expected_size != pixel_data_size) {
-        log_warn("Discarding malformed video frame from client %u (%ux%u, format %u, payload %zu)", client_id, width, height, pixel_format, pixel_data_size);
+        log_warn("Discarding malformed video frame from client %u (%ux%u, "
+                 "format %u, payload %zu)",
+                 client_id, width, height, pixel_format, pixel_data_size);
       } else {
         // Frame dimensions and pixel format are network-order fields. Resize
         // this participant's image when its capture dimensions change.
@@ -488,8 +500,10 @@ asciichat_error_t session_host_receive_packet(session_host_t *host, uint32_t cli
     // Client sent Opus-encoded audio batch
     if (data && len > 16) { // Must have at least header
       const uint8_t *batch_data = (const uint8_t *)data;
-      // Parse header: sample_rate (4), frame_duration (4), frame_count (4), reserved (4)
-      (void)batch_data[0]; // Avoid unused variable warning if we don't use sample_rate/frame_duration
+      // Parse header: sample_rate (4), frame_duration (4), frame_count (4),
+      // reserved (4)
+      (void)batch_data[0]; // Avoid unused variable warning if we don't use
+                           // sample_rate/frame_duration
       uint32_t batch_frame_count_net = 0;
       memcpy(&batch_frame_count_net, batch_data + 8, sizeof(batch_frame_count_net));
       uint32_t batch_frame_count = NET_TO_HOST_U32(batch_frame_count_net);
@@ -576,7 +590,8 @@ asciichat_error_t session_host_receive_packet(session_host_t *host, uint32_t cli
         terminal_capabilities_packet_t packet;
         memcpy(&packet, data, sizeof(packet));
         if (target->rendering.width) {
-          // Codec advertisements cannot change an established viewer's settings.
+          // Codec advertisements cannot change an established viewer's
+          // settings.
           mutex_unlock(&host->clients_mutex);
           return ASCIICHAT_OK;
         }
@@ -949,7 +964,8 @@ static void *host_render_thread(void *arg) {
       mutex_lock(&host->clients_mutex);
       for (int i = 0; i < host->max_clients; ++i) {
         session_host_client_t *client = &host->clients[i];
-        // Capabilities establish protocol readiness without requiring camera frames.
+        // Capabilities establish protocol readiness without requiring camera
+        // frames.
         if (client->active && client->participant_type == PARTICIPANT_TYPE_NETWORK && client->render_width > 0 && client->render_height > 0) {
           peer_ready = true;
           break;
@@ -1004,9 +1020,10 @@ typedef struct {
   network_negotiation_t negotiation;
   private_key_t identity;
   /**
-   * @brief The useful part of host connection is in `client_id`, `negotiation`, `identity`: together they describe what
-   * is pending, who owns it, and how much data is valid. Keep the object with its parent operation and use the parent
-   * cleanup path.
+   * @brief The useful part of host connection is in `client_id`, `negotiation`,
+   * `identity`: together they describe what is pending, who owns it, and how
+   * much data is valid. Keep the object with its parent operation and use the
+   * parent cleanup path.
    */
 } host_connection_t;
 static asciichat_error_t host_connection_open(network_connection_t *connection, void *arg) {
@@ -1171,7 +1188,8 @@ bool session_host_is_running(session_host_t *host) {
 
 /* ============================================================================
  * Session Host Client Management Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 uint32_t session_host_add_client(session_host_t *host, acip_transport_t *transport, acip_transport_ownership_t ownership, const char *ip, int port) {
   if (!host || !host->initialized) {
@@ -1523,7 +1541,8 @@ int session_host_get_client_ids(session_host_t *host, uint32_t *ids, int max_ids
 
 /* ============================================================================
  * Session Host Broadcast Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t session_host_broadcast_frame(session_host_t *host, const char *frame) {
   if (!host || !host->initialized || !frame) {
@@ -1581,7 +1600,8 @@ asciichat_error_t session_host_send_frame(session_host_t *host, uint32_t client_
 
 /* ============================================================================
  * Session Host Display Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t session_host_set_render_target(session_host_t *host, const session_host_render_target_t *target) {
   if (!host || !host->initialized) {
@@ -1659,7 +1679,8 @@ asciichat_error_t session_host_set_display(session_host_t *host, struct session_
 
 /* ============================================================================
  * Session Host Render Thread Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t session_host_start_render(session_host_t *host) {
   if (!host || !host->initialized) {
@@ -1730,7 +1751,8 @@ void session_host_stop_render(session_host_t *host) {
 
 /* ============================================================================
  * Session Host Transport Functions (WebRTC Integration)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t session_host_set_client_transport(session_host_t *host, uint32_t client_id, acip_transport_t *transport, acip_transport_ownership_t ownership) {
   if (!host || !host->initialized) {

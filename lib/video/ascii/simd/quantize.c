@@ -20,7 +20,8 @@ void FN(simd_quantize_)(const uint32_t *rgb, uint32_t *out, size_t count, unsign
         best = SELECT(LT(distance, best), distance, best);
       }
     } else {
-      // Exact nearest nonuniform xterm cube, with ties choosing the lower level.
+      // Exact nearest nonuniform xterm cube, with ties choosing the lower
+      // level.
       vec_t ri = SET(0), gi = SET(0), bi = SET(0);
       const int thresholds[5] = {47, 115, 155, 195, 235};
       for (int c = 0; c < 5; ++c) {

@@ -7,13 +7,13 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define OPTIONS_COMPLETIONS_LOWER_BUFFER_SIZE 32
 
-#include <ascii-chat/options/enums.h>
-#include <string.h>
-#include <ctype.h>
-#include <ascii-chat/options/completions/completions.h>
-#include <ascii-chat/options/registry.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/options/completions/completions.h>
+#include <ascii-chat/options/enums.h>
+#include <ascii-chat/options/registry.h>
+#include <ctype.h>
+#include <string.h>
 
 /* Forward declarations for format-specific generators */
 asciichat_error_t completions_generate_bash(FILE *output);
@@ -87,13 +87,14 @@ completion_format_t completions_parse_shell_name(const char *shell_name) {
 /**
  * @brief Collect options from all modes with deduplication
  *
- * Iterates through all completion modes (MODE_DISCOVERY, MODE_SERVER, MODE_CLIENT,
- * MODE_MIRROR, MODE_DISCOVERY_SERVICE) and collects unique options by long_name.
- * Useful for generators that need to show completions for options across multiple modes.
+ * Iterates through all completion modes (MODE_DISCOVERY, MODE_SERVER,
+ * MODE_CLIENT, MODE_MIRROR, MODE_DISCOVERY_SERVICE) and collects unique options
+ * by long_name. Useful for generators that need to show completions for options
+ * across multiple modes.
  *
  * @param[out] count Pointer to receive the count of unique options
- * @return Dynamically allocated array of option_descriptor_t, must be freed by caller.
- *         Returns NULL if no options found.
+ * @return Dynamically allocated array of option_descriptor_t, must be freed by
+ * caller. Returns NULL if no options found.
  *
  * @note The caller must free the returned pointer with SAFE_FREE()
  */

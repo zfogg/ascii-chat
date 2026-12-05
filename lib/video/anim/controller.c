@@ -1,7 +1,7 @@
+#include <ascii-chat/debug/named.h>
 #include <ascii-chat/video/anim/controller.h>
 #include <ascii-chat/video/anim/digital_rain.h>
 #include <ascii-chat/video/rgba/color_filter.h>
-#include <ascii-chat/debug/named.h>
 #include <math.h>
 #include <string.h>
 

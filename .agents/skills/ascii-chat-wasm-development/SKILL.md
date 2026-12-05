@@ -111,11 +111,11 @@ abstractions:
 
 ```c
 #ifndef __EMSCRIPTEN__
-  /* native process, terminal, or OS-only behavior */
+/* native process, terminal, or OS-only behavior */
 #endif
 
 #ifdef __EMSCRIPTEN__
-  /* browser scheduling or platform behavior */
+/* browser scheduling or platform behavior */
 #endif
 ```
 

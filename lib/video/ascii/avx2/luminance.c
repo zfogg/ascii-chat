@@ -1,9 +1,9 @@
+#include <ascii-chat/video/ascii/avx2/common.h>
 #include <ascii-chat/video/ascii/common.h>
-#include <ascii-chat/video/ascii/simd/dispatch.h>
 #include <ascii-chat/video/ascii/simd/cells.h>
+#include <ascii-chat/video/ascii/simd/dispatch.h>
 #include <immintrin.h>
 #include <string.h>
-#include <ascii-chat/video/ascii/avx2/common.h>
 
 int glyph_shape_correlation_avx2(const int16_t samples[16], const int16_t mask[16]) {
   __m256i a = _mm256_loadu_si256((const __m256i *)(const void *)samples);

@@ -20,9 +20,5 @@ typedef struct PaStreamCallbackTimeInfo PaStreamCallbackTimeInfo;
 #define paNotInitialized -10000
 
 // Stub functions (not implemented for WASM)
-static inline PaError Pa_Initialize(void) {
-  return paNotInitialized;
-}
-static inline PaError Pa_Terminate(void) {
-  return paNotInitialized;
-}
+static inline PaError Pa_Initialize(void) { return paNotInitialized; }
+static inline PaError Pa_Terminate(void) { return paNotInitialized; }

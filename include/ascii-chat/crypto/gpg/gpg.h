@@ -11,8 +11,9 @@ extern "C" {
  * @addtogroup crypto
  * @{
  *
- * This header provides the complete GPG interface by including all submodule headers.
- * Users can include this single header to access all GPG functionality.
+ * This header provides the complete GPG interface by including all submodule
+ * headers. Users can include this single header to access all GPG
+ * functionality.
  *
  * Submodules:
  * - agent.h: GPG agent connection and communication

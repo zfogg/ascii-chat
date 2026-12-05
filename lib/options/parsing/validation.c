@@ -15,12 +15,12 @@
 
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
-#include <libplatform/terminal.h>
+#include <ascii-chat/options/options.h>
 #include <ascii-chat/util/ip.h>
 #include <ascii-chat/util/parsing.h>
 #include <ascii-chat/video/ascii/palette.h>
 #include <ascii-chat/video/ascii/render/render.h>
-#include <ascii-chat/options/options.h>
+#include <libplatform/terminal.h>
 
 asciichat_error_t validate_glyph_palette(const options_t *opts) {
   if (!opts)
@@ -41,8 +41,8 @@ asciichat_error_t validate_glyph_palette(const options_t *opts) {
 /**
  * @brief Generic validator for integers within a range
  *
- * Used by multiple specific validators (FPS, max clients, compression level, etc.)
- * to eliminate code duplication.
+ * Used by multiple specific validators (FPS, max clients, compression level,
+ * etc.) to eliminate code duplication.
  *
  * @param value_str String to validate
  * @param min Minimum allowed value (inclusive)
@@ -109,11 +109,12 @@ bool validate_port_callback(const void *options_struct) {
   const options_t *opts = (const options_t *)options_struct;
 
   // Port is stored as an int, but we need to validate it as a string
-  // The issue is that strtol() already accepted invalid formats like " 80", "+80", "0123"
-  // So we can't validate after parsing - we need to prevent the parse in the first place
-  // This callback runs AFTER parsing, so it's too late
+  // The issue is that strtol() already accepted invalid formats like " 80",
+  // "+80", "0123" So we can't validate after parsing - we need to prevent the
+  // parse in the first place This callback runs AFTER parsing, so it's too late
 
-  // Instead, check if the port value is in range (this will catch the range but not format issues)
+  // Instead, check if the port value is in range (this will catch the range but
+  // not format issues)
   if (opts->port < 1 || opts->port > 65535) {
     SET_ERRNO(ERROR_USAGE, "Port must be between 1 and 65535");
     return false;
@@ -168,7 +169,10 @@ int validate_opt_color_mode(const char *value_str, char *error_msg, size_t error
     return COLOR_MODE_TRUECOLOR;
   }
   if (error_msg) {
-    SAFE_SNPRINTF(error_msg, error_msg_size, "Invalid color mode '%s'. Valid modes: auto, none, mono, 16, 256, truecolor", value_str);
+    SAFE_SNPRINTF(error_msg, error_msg_size,
+                  "Invalid color mode '%s'. Valid modes: auto, none, mono, 16, "
+                  "256, truecolor",
+                  value_str);
   }
   return -1;
 }
@@ -195,7 +199,10 @@ int validate_opt_render_mode(const char *value_str, char *error_msg, size_t erro
     return RENDER_MODE_HALF_BLOCK;
   }
   if (error_msg) {
-    SAFE_SNPRINTF(error_msg, error_msg_size, "Invalid render mode '%s'. Valid modes: foreground, background, half-block", value_str);
+    SAFE_SNPRINTF(error_msg, error_msg_size,
+                  "Invalid render mode '%s'. Valid modes: foreground, "
+                  "background, half-block",
+                  value_str);
   }
   return -1;
 }
@@ -226,7 +233,10 @@ int validate_opt_palette(const char *value_str, char *error_msg, size_t error_ms
     return PALETTE_CUSTOM;
   } else {
     if (error_msg) {
-      SAFE_SNPRINTF(error_msg, error_msg_size, "Invalid palette '%s'. Valid palettes: standard, blocks, digital, minimal, cool, custom", value_str);
+      SAFE_SNPRINTF(error_msg, error_msg_size,
+                    "Invalid palette '%s'. Valid palettes: standard, blocks, "
+                    "digital, minimal, cool, custom",
+                    value_str);
     }
     return -1;
   }
@@ -258,7 +268,10 @@ int validate_opt_log_level(const char *value_str, char *error_msg, size_t error_
     return LOG_FATAL;
   } else {
     if (error_msg) {
-      SAFE_SNPRINTF(error_msg, error_msg_size, "Invalid log level '%s'. Valid levels: dev, debug, info, warn, error, fatal", value_str);
+      SAFE_SNPRINTF(error_msg, error_msg_size,
+                    "Invalid log level '%s'. Valid levels: dev, debug, info, "
+                    "warn, error, fatal",
+                    value_str);
     }
     return -1;
   }
@@ -297,7 +310,10 @@ int validate_opt_ip_address(const char *value_str, char *parsed_address, size_t 
   // Check if it looks like an invalid IP (has dots but not valid IPv4 format)
   if (strchr(value_str, '.') != NULL) {
     if (error_msg) {
-      SAFE_SNPRINTF(error_msg, error_msg_size, "Invalid IP address format '%s'. IPv4 addresses must have exactly 4 octets.", value_str);
+      SAFE_SNPRINTF(error_msg, error_msg_size,
+                    "Invalid IP address format '%s'. IPv4 addresses must have "
+                    "exactly 4 octets.",
+                    value_str);
     }
     return -1;
   }
@@ -464,7 +480,10 @@ int validate_opt_device_index(const char *value_str, char *error_msg, size_t err
   int index = strtoint_safe(value_str);
   if (index == INT_MIN) {
     if (error_msg) {
-      SAFE_SNPRINTF(error_msg, error_msg_size, "Invalid device index '%s'. Must be -1 (default) or a non-negative integer.", value_str);
+      SAFE_SNPRINTF(error_msg, error_msg_size,
+                    "Invalid device index '%s'. Must be -1 (default) or a "
+                    "non-negative integer.",
+                    value_str);
     }
     return INT_MIN;
   }
@@ -472,7 +491,10 @@ int validate_opt_device_index(const char *value_str, char *error_msg, size_t err
   // -1 is valid (system default), otherwise must be >= 0
   if (index < -1) {
     if (error_msg) {
-      SAFE_SNPRINTF(error_msg, error_msg_size, "Invalid device index '%d'. Must be -1 (default) or a non-negative integer.", index);
+      SAFE_SNPRINTF(error_msg, error_msg_size,
+                    "Invalid device index '%d'. Must be -1 (default) or a "
+                    "non-negative integer.",
+                    index);
     }
     return INT_MIN;
   }
@@ -505,8 +527,9 @@ int validate_opt_password(const char *value_str, char *error_msg, size_t error_m
     return -1;
   }
 
-  // Note: No need to check for embedded null bytes - strlen() already stopped at the first null,
-  // so by definition there are no null bytes within [0, len).
+  // Note: No need to check for embedded null bytes - strlen() already stopped
+  // at the first null, so by definition there are no null bytes within [0,
+  // len).
 
   return 0;
 }
@@ -522,12 +545,21 @@ int validate_opt_password(const char *value_str, char *error_msg, size_t error_m
  * This enables multi-key support for servers/ACDS that need to present
  * different identity keys (SSH, GPG) based on client expectations.
  */
+void options_clear_identity_keys(options_t *opts) {
+  if (!opts)
+    return;
+  SAFE_FREE(opts->identity_keys);
+  opts->identity_keys = NULL;
+  opts->num_identity_keys = 0;
+}
+
 int options_collect_identity_keys(options_t *opts, int argc, char *argv[]) {
   if (!opts || !argv) {
     log_error("Invalid arguments");
     return -1;
   }
 
+  const char *keys[MAX_SESSION_KEYS];
   size_t key_count = 0;
 
   // Scan argv for all --key or -K flags
@@ -552,7 +584,7 @@ int options_collect_identity_keys(options_t *opts, int argc, char *argv[]) {
     }
 
     if (is_key_flag && key_value && strlen(key_value) > 0) {
-      if (key_count >= MAX_SESSION_KEYS || strlen(key_value) >= sizeof(opts->identity_keys[0])) {
+      if (key_count >= MAX_SESSION_KEYS || strlen(key_value) >= sizeof(options_identity_key_t)) {
         SET_ERRNO(ERROR_INVALID_PARAM, "Too many identity keys or key path exceeds storage capacity");
         return -1;
       }
@@ -564,7 +596,8 @@ int options_collect_identity_keys(options_t *opts, int argc, char *argv[]) {
           SET_ERRNO(ERROR_CRYPTO_KEY, "Key file not found: %s", key_value);
           return -1;
         }
-        // Check if it's a regular file (S_IFREG) - works on both Windows and Unix
+        // Check if it's a regular file (S_IFREG) - works on both Windows and
+        // Unix
         if ((st.st_mode & S_IFMT) != S_IFREG) {
           log_error("Key path is not a regular file: %s", key_value);
           SET_ERRNO(ERROR_CRYPTO_KEY, "Key path is not a regular file: %s", key_value);
@@ -572,22 +605,26 @@ int options_collect_identity_keys(options_t *opts, int argc, char *argv[]) {
         }
       }
 
-      // Store in identity_keys array
-      SAFE_STRNCPY(opts->identity_keys[key_count], key_value, OPTIONS_BUFF_SIZE);
-
-      // First key also goes into encrypt_key for backward compatibility
-      if (key_count == 0) {
-        SAFE_STRNCPY(opts->encrypt_key, key_value, OPTIONS_BUFF_SIZE);
-      }
-
-      key_count++;
+      keys[key_count++] = key_value;
       log_debug("Collected identity key #%zu: %s", key_count, key_value);
     }
   }
 
+  options_identity_key_t *identity_keys = NULL;
+  if (key_count) {
+    identity_keys = SAFE_CALLOC(key_count, sizeof(*identity_keys), options_identity_key_t *);
+    if (!identity_keys)
+      return -1;
+    for (size_t i = 0; i < key_count; ++i)
+      SAFE_STRNCPY(identity_keys[i], keys[i], sizeof(identity_keys[i]));
+  }
+
+  options_clear_identity_keys(opts);
+  opts->identity_keys = identity_keys;
   opts->num_identity_keys = key_count;
 
   if (key_count > 0) {
+    SAFE_STRNCPY(opts->encrypt_key, identity_keys[0], sizeof(opts->encrypt_key));
     log_info("Collected %zu identity key(s) for multi-key support", key_count);
   }
 

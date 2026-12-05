@@ -3,31 +3,33 @@
 /**
  * @file media/render/renderer.c
  * @ingroup media
- * @brief render_file_* — ties together font resolution, platform renderer, FFmpeg encoder
+ * @brief render_file_* — ties together font resolution, platform renderer,
+ * FFmpeg encoder
  */
-#include <ascii-chat/media/render/renderer.h>
-#include <ascii-chat/media/ffmpeg_encoder.h>
-#include <libplatform/font.h>
-#include <options/options.h>
-#include <ascii-chat/log/log.h>
-#include <libplatform/terminal.h>
-#include <libplatform/memory.h>
-#include <ascii-chat/debug/named.h>
-#include <string.h>
-#include <ascii-chat/tui/render_progress.h>
-#include <ascii-chat/tui/controller.h>
 #include <ascii-chat/audio/recording.h>
-#include <ascii-chat/media/kitty/image.h>
+#include <ascii-chat/debug/named.h>
 #include <ascii-chat/font.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/media/ffmpeg_encoder.h>
+#include <ascii-chat/media/kitty/image.h>
+#include <ascii-chat/media/render/renderer.h>
+#include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/render_progress.h>
+#include <libplatform/font.h>
+#include <libplatform/memory.h>
+#include <libplatform/terminal.h>
+#include <options/options.h>
+#include <string.h>
 
 #define RENDER_AUTO_FONT_SIZE_PT 12.0
 #define RENDER_AUTO_VIDEO_MAX_DIMENSION 1280
 #define RENDER_AUTO_MIN_FONT_SIZE_PT 3.0
 
 /**
- * @brief For render file ctx, this is the live record that ties `progress`, `error`, `renderer`, `encoder` together.
- * The owning code creates it, updates it while work is active, and releases its handles and pointed-to storage before
- * freeing the record.
+ * @brief For render file ctx, this is the live record that ties `progress`,
+ * `error`, `renderer`, `encoder` together. The owning code creates it, updates
+ * it while work is active, and releases its handles and pointed-to storage
+ * before freeing the record.
  */
 struct render_file_ctx_s {
   render_progress_t *progress;
@@ -75,10 +77,12 @@ asciichat_error_t render_file_create(const char *output_path, int cols, int rows
   const char *term = SAFE_GETENV("TERM");
   if (ctx->kitty && terminal_is_stdout_tty() && (!term || strcmp(term, "dumb") == 0 || strcmp(term, "linux") == 0 || strcmp(term, "vt100") == 0)) {
     SAFE_FREE(ctx);
-    return SET_ERRNO(ERROR_NOT_SUPPORTED, "Kitty graphics require a capable terminal; redirect stdout to export the protocol");
+    return SET_ERRNO(ERROR_NOT_SUPPORTED, "Kitty graphics require a capable terminal; redirect "
+                                          "stdout to export the protocol");
   }
 
-  // Resolve font spec → platform-appropriate file path, family name, or bundled data.
+  // Resolve font spec → platform-appropriate file path, family name, or bundled
+  // data.
   char font_spec[PLATFORM_MAX_PATH_LENGTH] = {0};
   bool font_is_path = false;
   const uint8_t *font_data = NULL;
@@ -86,10 +90,12 @@ asciichat_error_t render_file_create(const char *output_path, int cols, int rows
   const char *raw_font = GET_OPTION(render_font);
 
   // Log the font option value from GET_OPTION (for WASM font debugging)
-  log_info("[WASM_FONT_GETTER] GET_OPTION(render_font) returned: '%s' (empty=%d), GET_OPTION(matrix_rain)=%d", raw_font ? raw_font : "(null)", (!raw_font || raw_font[0] == '\0') ? 1 : 0,
-           GET_OPTION(matrix_rain));
+  log_info("[WASM_FONT_GETTER] GET_OPTION(render_font) returned: '%s' "
+           "(empty=%d), GET_OPTION(matrix_rain)=%d",
+           raw_font ? raw_font : "(null)", (!raw_font || raw_font[0] == '\0') ? 1 : 0, GET_OPTION(matrix_rain));
 
-  // Auto-select matrix font when --matrix flag is set, unless user explicitly overrides with --render-font
+  // Auto-select matrix font when --matrix flag is set, unless user explicitly
+  // overrides with --render-font
   log_debug("raw_font=%s, matrix_rain=%d", raw_font, GET_OPTION(matrix_rain));
   if ((!raw_font || raw_font[0] == '\0') && GET_OPTION(matrix_rain)) {
     raw_font = "matrix";
@@ -116,7 +122,8 @@ asciichat_error_t render_file_create(const char *output_path, int cols, int rows
   log_debug("Font resolved: font_spec='%s', font_is_path=%d, font_data=%p (size=%zu)", font_spec, font_is_path, (void *)font_data, font_data_size);
 
   // A zero size selects a compact default for video; explicit font sizes keep
-  // their exact dimensions. Images and Kitty snapshots retain the 12 pt default.
+  // their exact dimensions. Images and Kitty snapshots retain the 12 pt
+  // default.
   double font_size_pt = GET_OPTION(render_font_size);
   const char *extension = strrchr(output_path, '.');
   bool is_image = extension && (!strcmp(extension, ".png") || !strcmp(extension, ".jpg") || !strcmp(extension, ".jpeg") || !strcmp(extension, ".bmp") || !strcmp(extension, ".webp"));
@@ -224,8 +231,9 @@ asciichat_error_t render_file_create(const char *output_path, int cols, int rows
   // Initialize audio fields
   ctx->audio_sample_rate = 48000; // Audio pipeline is 48kHz
   ctx->fps = fps;
-  // Allocate large buffer for snapshot mode (5 seconds at 48kHz with ~14 FPS = 3,428 samples per frame)
-  // Use 8192 to comfortably handle snapshot reads without excessive overhead
+  // Allocate large buffer for snapshot mode (5 seconds at 48kHz with ~14 FPS =
+  // 3,428 samples per frame) Use 8192 to comfortably handle snapshot reads
+  // without excessive overhead
   ctx->audio_buf_size = 8192; // Temporary buffer for reading audio (in floats)
   ctx->audio_read_buf = SAFE_MALLOC(ctx->audio_buf_size * sizeof(float), float *);
 
@@ -311,7 +319,8 @@ static asciichat_error_t render_file_write_frame_internal(render_file_ctx_t *ctx
     ctx->last_frame_index = frame_index;
     uint64_t target = ((ctx->live_timing ? frame_index + 1 : ctx->frames_written) * ctx->audio_sample_rate / ctx->fps) * 2;
     ctx->audio_target = target;
-    /* Keep 100 ms pending so audio callbacks can deliver samples before encoding. */
+    /* Keep 100 ms pending so audio callbacks can deliver samples before
+     * encoding. */
     uint64_t ready = target > 9600 ? target - 9600 : 0;
     while (ctx->audio_samples_written < ready) {
       int count = (int)((ready - ctx->audio_samples_written) > (uint64_t)ctx->audio_buf_size ? (uint64_t)ctx->audio_buf_size : ready - ctx->audio_samples_written);

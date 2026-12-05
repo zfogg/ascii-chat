@@ -2,8 +2,8 @@
  * @file webcam_wasm.c
  * @brief WebAssembly (browser) webcam capture backend
  *
- * This module provides webcam access in WebAssembly builds by bridging the browser's
- * getUserMedia API to the cross-platform webcam_context_t interface.
+ * This module provides webcam access in WebAssembly builds by bridging the
+ * browser's getUserMedia API to the cross-platform webcam_context_t interface.
  *
  * The implementation:
  * - Uses EM_JS to call getUserMedia() in the browser

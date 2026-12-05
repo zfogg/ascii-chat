@@ -1,35 +1,45 @@
 /**
  * @defgroup options Options Module
  * @ingroup module_core
- * @brief ⚙️ Command-line option parsing with unified mode detection, builder API, and RCU-based thread-safe access
+ * @brief ⚙️ Command-line option parsing with unified mode detection, builder
+ * API, and RCU-based thread-safe access
  *
  * @file options.h
- * @brief ⚙️ Unified options parsing system for ascii-chat with builder pattern and lock-free access
+ * @brief ⚙️ Unified options parsing system for ascii-chat with builder pattern
+ * and lock-free access
  * @ingroup options
  * @addtogroup options
  * @{
  *
- * This module provides comprehensive command-line argument parsing, configuration management,
- * and unified options state for ascii-chat with support for multiple modes (server, client,
- * mirror, discovery service). The system unifies several layers:
+ * This module provides comprehensive command-line argument parsing,
+ * configuration management, and unified options state for ascii-chat with
+ * support for multiple modes (server, client, mirror, discovery service). The
+ * system unifies several layers:
  *
- * - **Builder API** (`builder.h`): Flexible option configuration with mode bitmasks
- * - **Registry** (`registry.h`): Single definition of all options with mode applicability
- * - **RCU Thread-Safety** (`rcu.h`): Lock-free read access to options via `GET_OPTION()` macro
- * - **Unified State** (`options_t` struct): Single source of truth for all option values
+ * - **Builder API** (`builder.h`): Flexible option configuration with mode
+ * bitmasks
+ * - **Registry** (`registry.h`): Single definition of all options with mode
+ * applicability
+ * - **RCU Thread-Safety** (`rcu.h`): Lock-free read access to options via
+ * `GET_OPTION()` macro
+ * - **Unified State** (`options_t` struct): Single source of truth for all
+ * option values
  *
  * **Architecture Overview**:
  *
  * The options system is built in layers from bottom to top:
  *
- * 1. **Option Descriptors** (registry.c): Single-source-of-truth definitions of all options
- *    with metadata (long name, short name, mode bitmask, defaults, validators, etc.)
+ * 1. **Option Descriptors** (registry.c): Single-source-of-truth definitions of
+ * all options with metadata (long name, short name, mode bitmask, defaults,
+ * validators, etc.)
  *
- * 2. **Builder Pattern** (builder.h): Flexible API for programmatically constructing option
- *    configurations. Supports mode-specific options, dependencies, and custom validators.
+ * 2. **Builder Pattern** (builder.h): Flexible API for programmatically
+ * constructing option configurations. Supports mode-specific options,
+ * dependencies, and custom validators.
  *
- * 3. **Presets** (presets.h): Pre-built configurations for common modes (unified, server, client,
- *    mirror, discovery service). Use `options_preset_unified()` for the standard multi-mode setup.
+ * 3. **Presets** (presets.h): Pre-built configurations for common modes
+ * (unified, server, client, mirror, discovery service). Use
+ * `options_preset_unified()` for the standard multi-mode setup.
  *
  * 4. **Unified Parsing** (options.c): Single entry point `options_init()` that:
  *    - Detects mode from command-line arguments
@@ -38,21 +48,30 @@
  *    - Validates and applies defaults
  *    - Publishes options via RCU for lock-free access
  *
- * 5. **RCU Thread-Safety** (rcu.h): Lock-free read access to options after initialization:
+ * 5. **RCU Thread-Safety** (rcu.h): Lock-free read access to options after
+ * initialization:
  *    - Use `GET_OPTION(field)` macro to safely read options from any thread
  *    - Use `options_get()` to get pointer to full options_t struct
  *    - Use `options_set_*()` functions for thread-safe updates
  *
  * **Design Philosophy**:
  *
- * - **Single Source of Truth**: All options defined once in registry.c with mode bitmasks
- * - **Builder Pattern Flexibility**: Clients can create custom option configs using builder API
- * - **Unified State**: Single `options_t` struct replaces scattered global variables
- * - **Lock-Free Reads**: RCU (Read-Copy-Update) allows lock-free option access after startup
- * - **Mode Awareness**: Options include mode bitmask so they apply to correct modes automatically
- * - **Sensible Defaults**: All options have OPT_*_DEFAULT values that work out-of-the-box
- * - **Comprehensive Validation**: Options validated at parse time, cross-field validators supported
- * - **Environment Variable Fallbacks**: Options can fall back to environment variables
+ * - **Single Source of Truth**: All options defined once in registry.c with
+ * mode bitmasks
+ * - **Builder Pattern Flexibility**: Clients can create custom option configs
+ * using builder API
+ * - **Unified State**: Single `options_t` struct replaces scattered global
+ * variables
+ * - **Lock-Free Reads**: RCU (Read-Copy-Update) allows lock-free option access
+ * after startup
+ * - **Mode Awareness**: Options include mode bitmask so they apply to correct
+ * modes automatically
+ * - **Sensible Defaults**: All options have OPT_*_DEFAULT values that work
+ * out-of-the-box
+ * - **Comprehensive Validation**: Options validated at parse time, cross-field
+ * validators supported
+ * - **Environment Variable Fallbacks**: Options can fall back to environment
+ * variables
  *
  * **Usage Pattern**:
  *
@@ -88,9 +107,12 @@
  *
  * **Option Lifecycle**:
  *
- * 1. **Definition**: Options defined in registry.c with metadata and mode bitmasks
- * 2. **Builder Creation**: Use `options_preset_unified()` to create builder with presets
- * 3. **Initialization**: Call `options_init(argc, argv)` once at program startup
+ * 1. **Definition**: Options defined in registry.c with metadata and mode
+ * bitmasks
+ * 2. **Builder Creation**: Use `options_preset_unified()` to create builder
+ * with presets
+ * 3. **Initialization**: Call `options_init(argc, argv)` once at program
+ * startup
  *    - Mode detection from argv
  *    - Binary-level option parsing
  *    - Mode-specific parsing
@@ -103,24 +125,31 @@
  *
  * Options include a `mode_bitmask` that indicates which modes they apply to:
  *
- * - `OPTION_MODE_BINARY`: Parsed before mode detection (--help, --version, --log-file, etc.)
- * - `OPTION_MODE_SERVER`: Server-only options (--max-clients, --discovery, etc.)
- * - `OPTION_MODE_CLIENT`: Client-only options (--color, --audio, --snapshot, etc.)
+ * - `OPTION_MODE_BINARY`: Parsed before mode detection (--help, --version,
+ * --log-file, etc.)
+ * - `OPTION_MODE_SERVER`: Server-only options (--max-clients, --discovery,
+ * etc.)
+ * - `OPTION_MODE_CLIENT`: Client-only options (--color, --audio, --snapshot,
+ * etc.)
  * - `OPTION_MODE_MIRROR`: Mirror mode options (local webcam preview)
  * - `OPTION_MODE_DISCOVERY_SVC`: Discovery service (ACDS) options
  * - `OPTION_MODE_ALL`: Options that apply to all modes
  *
  * **Thread Safety**:
  *
- * - **Startup Phase**: Options parsed once in main thread before worker threads created
- * - **Runtime Phase**: Options are read-only from worker threads via `GET_OPTION()`
- * - **Lock-Free Reads**: Guaranteed safe from any thread using RCU (no locks needed)
+ * - **Startup Phase**: Options parsed once in main thread before worker threads
+ * created
+ * - **Runtime Phase**: Options are read-only from worker threads via
+ * `GET_OPTION()`
+ * - **Lock-Free Reads**: Guaranteed safe from any thread using RCU (no locks
+ * needed)
  * - **Runtime Updates**: Use `options_set_*()` for thread-safe field updates
  * - **Performance**: Single atomic pointer load (~1-2ns per read)
  *
  * **Builder API for Custom Configurations**:
  *
- * If you need a custom option set (not the standard unified preset), use the builder API:
+ * If you need a custom option set (not the standard unified preset), use the
+ * builder API:
  *
  * @code{.c}
  * // Create empty builder
@@ -182,7 +211,8 @@
  * - Color mode: Auto-detect terminal capabilities
  * - Encryption: Enabled (can be disabled with --no-encrypt)
  *
- * @note All options are stored in the `options_t` struct, replacing scattered globals
+ * @note All options are stored in the `options_t` struct, replacing scattered
+ * globals
  * @note Options are parsed once at startup via `options_init()`
  * @note Most options remain constant after parsing (read-only)
  * @note Dynamic updates possible via `options_set_*()` for specific fields
@@ -210,41 +240,47 @@
 #define OPTIONS_VIDEO_CODEC_BUFFER_SIZE 64
 #define OPTIONS_PALETTE_CUSTOM_BUFFER_SIZE 256
 
-#include <stdbool.h>
-#include <ascii-chat/media/playlist.h>
-#include <stdio.h>
-#include <libplatform/terminal.h>
-#include <ascii-chat/video/ascii/palette.h>
-#include <ascii-chat/video/ascii/render/render.h>
 #include "../discovery/strings.h"
 #include "explicit.h"
+#include <ascii-chat/media/playlist.h>
+#include <ascii-chat/video/ascii/palette.h>
+#include <ascii-chat/video/ascii/render/render.h>
+#include <libplatform/terminal.h>
+#include <stdbool.h>
+#include <stdio.h>
 
 /** @brief Backward compatibility aliases for color mode enum values */
-#define COLOR_MODE_AUTO TERM_COLOR_AUTO           ///< Auto-detect color support
-#define COLOR_MODE_NONE TERM_COLOR_NONE           ///< Monochrome mode
-#define COLOR_MODE_16 TERM_COLOR_16               ///< 16-color mode (alias)
-#define COLOR_MODE_16_COLOR TERM_COLOR_16         ///< 16-color mode (full name)
-#define COLOR_MODE_256 TERM_COLOR_256             ///< 256-color mode (alias)
-#define COLOR_MODE_256_COLOR TERM_COLOR_256       ///< 256-color mode (full name)
+#define COLOR_MODE_AUTO TERM_COLOR_AUTO     ///< Auto-detect color support
+#define COLOR_MODE_NONE TERM_COLOR_NONE     ///< Monochrome mode
+#define COLOR_MODE_16 TERM_COLOR_16         ///< 16-color mode (alias)
+#define COLOR_MODE_16_COLOR TERM_COLOR_16   ///< 16-color mode (full name)
+#define COLOR_MODE_256 TERM_COLOR_256       ///< 256-color mode (alias)
+#define COLOR_MODE_256_COLOR TERM_COLOR_256 ///< 256-color mode (full name)
 #define COLOR_MODE_TRUECOLOR TERM_COLOR_TRUECOLOR ///< 24-bit truecolor mode
 
 /**
- * @brief For options state, this is the live record that ties `detected_mode`, `mode_arg_index`, `help`, `version`
- * together. The owning code creates it, updates it while work is active, and releases its handles and pointed-to
+ * @brief For options state, this is the live record that ties `detected_mode`,
+ * `mode_arg_index`, `help`, `version` together. The owning code creates it,
+ * updates it while work is active, and releases its handles and pointed-to
  * storage before freeing the record.
  * @brief Color output setting (--color flag values)
  *
  * Enumeration for the --color option which controls color output behavior:
- * - COLOR_SETTING_AUTO: Smart detection (default) - colors if TTY, not piping, not CLAUDECODE
- * - COLOR_SETTING_TRUE: Force colors ON - always colorize regardless of TTY/piping/CLAUDECODE
- * - COLOR_SETTING_FALSE: Force colors OFF - disable all colors and logging colors
+ * - COLOR_SETTING_AUTO: Smart detection (default) - colors if TTY, not piping,
+ * not CLAUDECODE
+ * - COLOR_SETTING_TRUE: Force colors ON - always colorize regardless of
+ * TTY/piping/CLAUDECODE
+ * - COLOR_SETTING_FALSE: Force colors OFF - disable all colors and logging
+ * colors
  *
  * @ingroup options
  */
 typedef enum {
-  /** @brief Smart detection (default): colors if TTY and not CLAUDECODE and not piping */
+  /** @brief Smart detection (default): colors if TTY and not CLAUDECODE and not
+     piping */
   COLOR_SETTING_AUTO = 0,
-  /** @brief Force colors ON: always colorize regardless of TTY/piping/CLAUDECODE */
+  /** @brief Force colors ON: always colorize regardless of
+     TTY/piping/CLAUDECODE */
   COLOR_SETTING_TRUE = 1,
   /** @brief Force colors OFF: disable all colors and logging colors */
   COLOR_SETTING_FALSE = -1
@@ -254,8 +290,10 @@ typedef enum {
  * @brief UTF-8 support setting (--utf8 flag values)
  *
  * Enumeration for the --utf8 option which controls UTF-8 support behavior:
- * - UTF8_SETTING_AUTO: Smart detection (default) - UTF-8 if terminal supports it
- * - UTF8_SETTING_TRUE: Force UTF-8 ON - always use UTF-8 regardless of terminal capability
+ * - UTF8_SETTING_AUTO: Smart detection (default) - UTF-8 if terminal supports
+ * it
+ * - UTF8_SETTING_TRUE: Force UTF-8 ON - always use UTF-8 regardless of terminal
+ * capability
  * - UTF8_SETTING_FALSE: Force UTF-8 OFF - disable UTF-8 support
  *
  * @ingroup options
@@ -263,7 +301,8 @@ typedef enum {
 typedef enum {
   /** @brief Smart detection (default): UTF-8 if terminal supports it */
   UTF8_SETTING_AUTO = 0,
-  /** @brief Force UTF-8 ON: always use UTF-8 regardless of terminal capability */
+  /** @brief Force UTF-8 ON: always use UTF-8 regardless of terminal capability
+   */
   UTF8_SETTING_TRUE = 1,
   /** @brief Force UTF-8 OFF: disable UTF-8 support */
   UTF8_SETTING_FALSE = -1
@@ -275,7 +314,8 @@ typedef enum {
  * @ingroup options
  */
 typedef enum {
-  /** Combine local microphone, local media, and audio received from other participants */
+  /** Combine local microphone, local media, and audio received from other
+     participants */
   AUDIO_SOURCE_ALL = 0,
   /** Audio received from other participants in the call */
   AUDIO_SOURCE_CALL = 1,
@@ -288,7 +328,13 @@ typedef enum {
 } audio_source_t;
 
 /** Audio source policy for local capture and media playback. */
-typedef enum { AUDIO_CAPTURE_SOURCE_AUTO = 0, AUDIO_CAPTURE_SOURCE_MIC = 1, AUDIO_CAPTURE_SOURCE_MEDIA = 2, AUDIO_CAPTURE_SOURCE_BOTH = 3, AUDIO_CAPTURE_SOURCE_REMOTE = 4 } audio_capture_source_t;
+typedef enum {
+  AUDIO_CAPTURE_SOURCE_AUTO = 0,
+  AUDIO_CAPTURE_SOURCE_MIC = 1,
+  AUDIO_CAPTURE_SOURCE_MEDIA = 2,
+  AUDIO_CAPTURE_SOURCE_BOTH = 3,
+  AUDIO_CAPTURE_SOURCE_REMOTE = 4
+} audio_capture_source_t;
 
 /**
  * @name Configuration Constants
@@ -297,8 +343,8 @@ typedef enum { AUDIO_CAPTURE_SOURCE_AUTO = 0, AUDIO_CAPTURE_SOURCE_MIC = 1, AUDI
 
 /** @brief Buffer size for option string values
  *
- * Maximum size for string-based options (e.g., addresses, file paths, passwords).
- * Used for arrays that store option values.
+ * Maximum size for string-based options (e.g., addresses, file paths,
+ * passwords). Used for arrays that store option values.
  *
  * @ingroup options
  */
@@ -314,22 +360,28 @@ typedef enum { AUDIO_CAPTURE_SOURCE_AUTO = 0, AUDIO_CAPTURE_SOURCE_MIC = 1, AUDI
 /** @brief Default version flag (false = don't show version) */
 #define OPT_VERSION_DEFAULT false
 
-/** @brief Default splash screen flag (true = show splash, false = hide splash) */
+/** @brief Default splash screen flag (true = show splash, false = hide splash)
+ */
 #define OPT_SPLASH_DEFAULT true
 
-/** @brief Default splash screen explicitly set flag (false = use default splash setting) */
+/** @brief Default splash screen explicitly set flag (false = use default splash
+ * setting) */
 #define OPT_SPLASH_SCREEN_EXPLICITLY_SET_DEFAULT false
 
-/** @brief Default status screen flag (true = show status, false = hide status) */
+/** @brief Default status screen flag (true = show status, false = hide status)
+ */
 #define OPT_STATUS_SCREEN_DEFAULT true
 
-/** @brief Default status screen explicitly set flag (false = use default status screen setting) */
+/** @brief Default status screen explicitly set flag (false = use default status
+ * screen setting) */
 #define OPT_STATUS_SCREEN_EXPLICITLY_SET_DEFAULT false
 
-/** @brief Default keep-awake (prevent system sleep) flag (false = normal system sleep) */
+/** @brief Default keep-awake (prevent system sleep) flag (false = normal system
+ * sleep) */
 #define OPT_ENABLE_KEEPAWAKE_DEFAULT false
 
-/** @brief Default disable keep-awake flag (false = allow system sleep prevention) */
+/** @brief Default disable keep-awake flag (false = allow system sleep
+ * prevention) */
 #define OPT_DISABLE_KEEPAWAKE_DEFAULT false
 
 /** @brief Default no-check-update flag (false = check for updates enabled) */
@@ -342,7 +394,8 @@ typedef enum { AUDIO_CAPTURE_SOURCE_AUTO = 0, AUDIO_CAPTURE_SOURCE_MIC = 1, AUDI
 /** @brief Default quiet mode flag (false = logging enabled) */
 #define OPT_QUIET_DEFAULT false
 
-/** @brief Debug and Dev builds export to the local Spaniel Compose collector. */
+/** @brief Debug and Dev builds export to the local Spaniel Compose collector.
+ */
 #ifdef CMAKE_BUILD_TYPE_DEBUG
 #define OPT_OTEL_ENDPOINT_DEFAULT "http://127.0.0.1:24318"
 #else
@@ -364,21 +417,27 @@ typedef enum { AUDIO_CAPTURE_SOURCE_AUTO = 0, AUDIO_CAPTURE_SOURCE_MIC = 1, AUDI
 /** @brief Default color scheme name (pastel) */
 #define OPT_COLOR_SCHEME_NAME_DEFAULT "pastel"
 
-/** @brief Default log format string - release mode (simple format with timestamp, level, and message) */
-#define OPT_LOG_TEMPLATE_DEFAULT_RELEASE                                                    \
-  "[%color(*, %H):%color(*, %M):%color(*, %S).%color(*, %ms)] [%color(*, %level_aligned)] " \
+/** @brief Default log format string - release mode (simple format with
+ * timestamp, level, and message) */
+#define OPT_LOG_TEMPLATE_DEFAULT_RELEASE                                       \
+  "[%color(*, %H):%color(*, %M):%color(*, %S).%color(*, %ms)] [%color(*, "     \
+  "%level_aligned)] "                                                          \
   "%colored_message"
 
-/** @brief Default log format string - debug mode (verbose with thread name, file relative path, line, and function) */
-#define OPT_LOG_TEMPLATE_DEFAULT_DEBUG                                                                     \
-  "[%color(*, %H):%color(*, %M):%color(*, %S).%color(*, %ms)] [%color(*, %level_aligned)] "                \
-  "[thread/%color(GREY, %tname)] %color(DEBUG, %file_relative):%color(GREY, %line)@%color(DEV, %func)(): " \
+/** @brief Default log format string - debug mode (verbose with thread name,
+ * file relative path, line, and function) */
+#define OPT_LOG_TEMPLATE_DEFAULT_DEBUG                                         \
+  "[%color(*, %H):%color(*, %M):%color(*, %S).%color(*, %ms)] [%color(*, "     \
+  "%level_aligned)] "                                                          \
+  "[thread/%color(GREY, %tname)] %color(DEBUG, %file_relative):%color(GREY, "  \
+  "%line)@%color(DEV, %func)(): "                                              \
   "%colored_message"
 
 /** @brief Default log template string (selected based on build mode)
  *
- * Release builds use simple format. Debug builds use verbose format with thread ID, file path, line, and function.
- * The get_default_log_template() function returns this value via the options system.
+ * Release builds use simple format. Debug builds use verbose format with thread
+ * ID, file path, line, and function. The get_default_log_template() function
+ * returns this value via the options system.
  */
 #ifdef NDEBUG
 #define OPT_LOG_TEMPLATE_DEFAULT OPT_LOG_TEMPLATE_DEFAULT_RELEASE
@@ -386,10 +445,12 @@ typedef enum { AUDIO_CAPTURE_SOURCE_AUTO = 0, AUDIO_CAPTURE_SOURCE_MIC = 1, AUDI
 #define OPT_LOG_TEMPLATE_DEFAULT OPT_LOG_TEMPLATE_DEFAULT_DEBUG
 #endif
 
-/** @brief Default log format output type (TEXT = human-readable, JSON = structured) */
+/** @brief Default log format output type (TEXT = human-readable, JSON =
+ * structured) */
 #define OPT_LOG_FORMAT_OUTPUT_DEFAULT LOG_OUTPUT_TEXT
 
-/** @brief Default log format console only flag (false = use default format everywhere) */
+/** @brief Default log format console only flag (false = use default format
+ * everywhere) */
 #define OPT_LOG_FORMAT_CONSOLE_DEFAULT false
 
 // ============================================================================
@@ -398,10 +459,12 @@ typedef enum { AUDIO_CAPTURE_SOURCE_AUTO = 0, AUDIO_CAPTURE_SOURCE_MIC = 1, AUDI
 
 /** @brief Default terminal width in characters
  *
- * Default width used when terminal size cannot be detected or when auto-detection
- * is disabled. This default provides a reasonable size for ASCII art display.
+ * Default width used when terminal size cannot be detected or when
+ * auto-detection is disabled. This default provides a reasonable size for ASCII
+ * art display.
  *
- * @note This is used as a fallback if `--width` is not specified and auto-detection fails.
+ * @note This is used as a fallback if `--width` is not specified and
+ * auto-detection fails.
  *
  * @ingroup options
  */
@@ -409,10 +472,12 @@ typedef enum { AUDIO_CAPTURE_SOURCE_AUTO = 0, AUDIO_CAPTURE_SOURCE_MIC = 1, AUDI
 
 /** @brief Default terminal height in characters
  *
- * Default height used when terminal size cannot be detected or when auto-detection
- * is disabled. This default provides a reasonable size for ASCII art display.
+ * Default height used when terminal size cannot be detected or when
+ * auto-detection is disabled. This default provides a reasonable size for ASCII
+ * art display.
  *
- * @note This is used as a fallback if `--height` is not specified and auto-detection fails.
+ * @note This is used as a fallback if `--height` is not specified and
+ * auto-detection fails.
  *
  * @ingroup options
  */
@@ -493,7 +558,8 @@ typedef enum { AUDIO_CAPTURE_SOURCE_AUTO = 0, AUDIO_CAPTURE_SOURCE_MIC = 1, AUDI
 /** @brief Default FPS counter overlay flag (false = disabled) */
 #define OPT_FPS_COUNTER_DEFAULT false
 
-/** @brief Webcam input is mirrored unless an orientation is explicitly selected. */
+/** @brief Webcam input is mirrored unless an orientation is explicitly
+ * selected. */
 #define OPT_FLIP_X_DEFAULT true
 
 /** @brief Default vertical flip state (false = no vertical flip) */
@@ -543,8 +609,9 @@ typedef enum { AUDIO_CAPTURE_SOURCE_AUTO = 0, AUDIO_CAPTURE_SOURCE_MIC = 1, AUDI
  * Production: connects to official server by default
  * Debug: connects to localhost by default for local testing
  *
- * @note This is different from is_official_server() in crypto/discovery_keys.c which
- * determines which servers have automatic HTTPS key trust. In debug builds:
+ * @note This is different from is_official_server() in crypto/discovery_keys.c
+ * which determines which servers have automatic HTTPS key trust. In debug
+ * builds:
  * - DEFAULT ENDPOINT (this constant): localhost
  * - AUTO-TRUST ENDPOINTS (discovery_keys.c): localhost AND official server
  */
@@ -630,7 +697,8 @@ extern "C" {
 #define OPT_ENDPOINT_STUN_FALLBACK "stun:stun.l.google.com:19302"
 
 /** @brief Default STUN servers (comma-separated list) */
-#define OPT_ENDPOINT_STUN_SERVERS_DEFAULT OPT_ENDPOINT_STUN_PRIMARY "," OPT_ENDPOINT_STUN_FALLBACK
+#define OPT_ENDPOINT_STUN_SERVERS_DEFAULT                                      \
+  OPT_ENDPOINT_STUN_PRIMARY "," OPT_ENDPOINT_STUN_FALLBACK
 
 /** @brief Primary TURN server (ascii-chat hosted) */
 #define OPT_ENDPOINT_TURN_PRIMARY "turn:turn.ascii-chat.com:3478"
@@ -679,7 +747,8 @@ extern "C" {
 /** @brief Default WebRTC disable TURN flag (false = use TURN) */
 #define OPT_WEBRTC_DISABLE_TURN_DEFAULT false
 
-/** @brief Default WebRTC skip host candidates flag (false = use host candidates) */
+/** @brief Default WebRTC skip host candidates flag (false = use host
+ * candidates) */
 #define OPT_WEBRTC_SKIP_HOST_DEFAULT false
 
 /** @brief Default WebRTC ICE gathering timeout in milliseconds (10 seconds) */
@@ -762,7 +831,8 @@ extern "C" {
 // String Default Values
 // ============================================================================
 
-/** @brief Default empty string for string option fields that have no configured value */
+/** @brief Default empty string for string option fields that have no configured
+ * value */
 #define OPT_STRING_EMPTY_DEFAULT ""
 
 // ============================================================================
@@ -783,11 +853,13 @@ static const int default_log_level_value = OPT_LOG_LEVEL_DEFAULT;
 static const bool default_quiet_value = OPT_QUIET_DEFAULT;
 static const bool default_json_value = OPT_JSON_DEFAULT;
 static const bool default_enable_keepawake_value = OPT_ENABLE_KEEPAWAKE_DEFAULT;
-static const bool default_disable_keepawake_value = OPT_DISABLE_KEEPAWAKE_DEFAULT;
+static const bool default_disable_keepawake_value =
+    OPT_DISABLE_KEEPAWAKE_DEFAULT;
 static const int default_width_value = OPT_WIDTH_DEFAULT;
 static const int default_height_value = OPT_HEIGHT_DEFAULT;
 static const int default_port_value = OPT_PORT_INT_DEFAULT;
-static const int default_websocket_port_value = OPT_WEBSOCKET_PORT_SERVER_DEFAULT;
+static const int default_websocket_port_value =
+    OPT_WEBSOCKET_PORT_SERVER_DEFAULT;
 static const int default_webcam_index_value = OPT_WEBCAM_INDEX_DEFAULT;
 static const bool default_flip_x_value = OPT_FLIP_X_DEFAULT;
 static const bool default_flip_y_value = OPT_FLIP_Y_DEFAULT;
@@ -796,7 +868,8 @@ static const int default_color_mode_value = OPT_COLOR_MODE_DEFAULT;
 static const int default_color_filter_value = OPT_COLOR_FILTER_DEFAULT;
 static const int default_render_mode_value = OPT_RENDER_MODE_DEFAULT;
 static const int default_palette_type_value = OPT_PALETTE_TYPE_DEFAULT;
-static const bool default_show_capabilities_value = OPT_SHOW_CAPABILITIES_DEFAULT;
+static const bool default_show_capabilities_value =
+    OPT_SHOW_CAPABILITIES_DEFAULT;
 static const int default_force_utf8_value = OPT_FORCE_UTF8_DEFAULT;
 static const bool default_stretch_value = OPT_STRETCH_DEFAULT;
 static const bool default_strip_ansi_value = OPT_STRIP_ANSI_DEFAULT;
@@ -807,13 +880,15 @@ static const bool default_waveform_value = false;
 static const bool default_fft_value = false;
 static const bool default_fps_counter_value = OPT_FPS_COUNTER_DEFAULT;
 static const int default_fps_value = OPT_FPS_DEFAULT;
-static const int default_compression_level_value = OPT_COMPRESSION_LEVEL_DEFAULT;
+static const int default_compression_level_value =
+    OPT_COMPRESSION_LEVEL_DEFAULT;
 static const bool default_no_compress_value = OPT_NO_COMPRESS_DEFAULT;
 static const bool default_encrypt_enabled_value = OPT_ENCRYPT_ENABLED_DEFAULT;
 static const bool default_no_encrypt_value = OPT_NO_ENCRYPT_DEFAULT;
 static const bool default_no_auth_value = OPT_NO_AUTH_DEFAULT;
 static const int default_max_clients_value = OPT_MAX_CLIENTS_DEFAULT;
-static const int default_reconnect_attempts_value = OPT_RECONNECT_ATTEMPTS_DEFAULT;
+static const int default_reconnect_attempts_value =
+    OPT_RECONNECT_ATTEMPTS_DEFAULT;
 static const int default_discovery_port_value = OPT_ACDS_PORT_INT_DEFAULT;
 static const bool default_discovery_value = OPT_ACDS_DEFAULT;
 static const bool default_enable_upnp_value = OPT_ENABLE_UPNP_DEFAULT;
@@ -822,46 +897,55 @@ static const bool default_prefer_webrtc_value = OPT_PREFER_WEBRTC_DEFAULT;
 static const bool default_no_webrtc_value = OPT_NO_WEBRTC_DEFAULT;
 static const bool default_webrtc_skip_stun_value = OPT_WEBRTC_SKIP_STUN_DEFAULT;
 static const bool default_webrtc_relay_only_value = false;
-static const bool default_webrtc_disable_turn_value = OPT_WEBRTC_DISABLE_TURN_DEFAULT;
+static const bool default_webrtc_disable_turn_value =
+    OPT_WEBRTC_DISABLE_TURN_DEFAULT;
 static const bool default_webrtc_skip_host_value = OPT_WEBRTC_SKIP_HOST_DEFAULT;
 
-static const int default_webrtc_ice_timeout_ms_value = OPT_WEBRTC_ICE_TIMEOUT_MS_DEFAULT;
+static const int default_webrtc_ice_timeout_ms_value =
+    OPT_WEBRTC_ICE_TIMEOUT_MS_DEFAULT;
 
 static const bool default_media_loop_value = OPT_MEDIA_LOOP_DEFAULT;
 static const bool default_pause_value = OPT_PAUSE_DEFAULT;
 static const double default_media_seek_value = OPT_MEDIA_SEEK_TIMESTAMP_DEFAULT;
 static const bool default_audio_enabled_value = OPT_AUDIO_ENABLED_DEFAULT;
-static const audio_source_t default_audio_source_value = OPT_AUDIO_SOURCE_DEFAULT;
-static const audio_capture_source_t default_audio_capture_source_value = OPT_AUDIO_CAPTURE_SOURCE_DEFAULT;
+static const audio_source_t default_audio_source_value =
+    OPT_AUDIO_SOURCE_DEFAULT;
+static const audio_capture_source_t default_audio_capture_source_value =
+    OPT_AUDIO_CAPTURE_SOURCE_DEFAULT;
 static const int default_microphone_index_value = OPT_MICROPHONE_INDEX_DEFAULT;
 static const int default_speakers_index_value = OPT_SPEAKERS_INDEX_DEFAULT;
-static const double default_microphone_sensitivity_value = OPT_MICROPHONE_SENSITIVITY_DEFAULT;
+static const double default_microphone_sensitivity_value =
+    OPT_MICROPHONE_SENSITIVITY_DEFAULT;
 static const double default_speakers_volume_value = OPT_SPEAKERS_VOLUME_DEFAULT;
-static const bool default_audio_analysis_value = OPT_AUDIO_ANALYSIS_ENABLED_DEFAULT;
-static const bool default_no_audio_playback_value = OPT_AUDIO_NO_PLAYBACK_DEFAULT;
+static const bool default_audio_analysis_value =
+    OPT_AUDIO_ANALYSIS_ENABLED_DEFAULT;
+static const bool default_no_audio_playback_value =
+    OPT_AUDIO_NO_PLAYBACK_DEFAULT;
 static const bool default_encode_audio_value = OPT_ENCODE_AUDIO_DEFAULT;
 static const bool default_no_encode_audio_value = !OPT_ENCODE_AUDIO_DEFAULT;
 static const bool default_no_audio_mixer_value = OPT_NO_AUDIO_MIXER_DEFAULT;
-static const bool default_discovery_expose_ip_value = OPT_ACDS_EXPOSE_IP_DEFAULT;
+static const bool default_discovery_expose_ip_value =
+    OPT_ACDS_EXPOSE_IP_DEFAULT;
 static const bool default_discovery_insecure_value = OPT_ACDS_INSECURE_DEFAULT;
-static const bool default_require_server_identity_value = OPT_REQUIRE_SERVER_IDENTITY_DEFAULT;
-static const bool default_require_client_identity_value = OPT_REQUIRE_CLIENT_IDENTITY_DEFAULT;
+static const bool default_require_server_identity_value =
+    OPT_REQUIRE_SERVER_IDENTITY_DEFAULT;
+static const bool default_require_client_identity_value =
+    OPT_REQUIRE_CLIENT_IDENTITY_DEFAULT;
 static const bool default_splash_value = OPT_SPLASH_DEFAULT;
 static const bool default_splash_false = false; // For --no-splash-screen option
 static const bool default_status_screen_value = OPT_STATUS_SCREEN_DEFAULT;
 static const bool default_no_check_update_value = OPT_NO_CHECK_UPDATE_DEFAULT;
-static const bool default_log_format_console_only_value = OPT_LOG_FORMAT_CONSOLE_DEFAULT;
+static const bool default_log_format_console_only_value =
+    OPT_LOG_FORMAT_CONSOLE_DEFAULT;
 
 static const double default_debug_errno_stacks_time_value = 0.0;
 static const double default_debug_sync_state_time_value = 0.0;
-static const bool default_debug_sync_state_time_explicit_value = false;
 static const double default_debug_backtrace_time_value = 0.0;
-static const bool default_debug_backtrace_time_explicit_value = false;
 static const double default_debug_memory_report_interval_value = 0.0;
-static const bool default_debug_memory_report_interval_explicit_value = false;
 
 static const int default_render_theme_value = OPT_RENDER_THEME_DEFAULT;
-static const double default_render_font_size_value = OPT_RENDER_FONT_SIZE_DEFAULT;
+static const double default_render_font_size_value =
+    OPT_RENDER_FONT_SIZE_DEFAULT;
 
 /** @{ @} */
 
@@ -887,7 +971,8 @@ static const double default_render_font_size_value = OPT_RENDER_FONT_SIZE_DEFAUL
  *
  * @note Returns INT_MIN on error (which is distinguishable from valid negative
  *       values since INT_MIN is a valid integer, but unlikely to be used as an
- *       option value). The options parser checks for INT_MIN to detect parse errors.
+ *       option value). The options parser checks for INT_MIN to detect parse
+ * errors.
  *
  * @note Thread-safe: Uses only local variables, no static state.
  *
@@ -917,11 +1002,13 @@ typedef enum {
   MODE_SERVER,            ///< Server mode - network server options
   MODE_CLIENT,            ///< Client mode - network client options
   MODE_MIRROR,            ///< Mirror mode - local webcam viewing (no network)
-  MODE_DISCOVERY_SERVICE, ///< Discovery server mode - session management and WebRTC signaling
-  MODE_DISCOVERY,         ///< Discovery mode - participant that can dynamically become host
-  MODE_MCP_SERVER,        ///< Model Context Protocol rendering server
-  MODE_API_SERVER,        ///< Image-to-ASCII HTTP API server
-  MODE_INVALID            ///< Invalid mode
+  MODE_DISCOVERY_SERVICE, ///< Discovery server mode - session management and
+                          ///< WebRTC signaling
+  MODE_DISCOVERY,  ///< Discovery mode - participant that can dynamically become
+                   ///< host
+  MODE_MCP_SERVER, ///< Model Context Protocol rendering server
+  MODE_API_SERVER, ///< Image-to-ASCII HTTP API server
+  MODE_INVALID     ///< Invalid mode
 } asciichat_mode_t;
 
 /**
@@ -931,15 +1018,17 @@ typedef enum {
  * modes by combining bitmasks with bitwise OR.
  */
 typedef enum {
-  OPTION_MODE_NONE = 0,                                      ///< No modes (invalid)
-  OPTION_MODE_SERVER = (1 << MODE_SERVER),                   ///< Server mode (bit 0)
-  OPTION_MODE_CLIENT = (1 << MODE_CLIENT),                   ///< Client mode (bit 1)
-  OPTION_MODE_MIRROR = (1 << MODE_MIRROR),                   ///< Mirror mode (bit 2)
-  OPTION_MODE_DISCOVERY_SVC = (1 << MODE_DISCOVERY_SERVICE), ///< Discovery server mode (bit 3)
-  OPTION_MODE_DISCOVERY = (1 << MODE_DISCOVERY),             ///< Discovery mode (bit 4)
+  OPTION_MODE_NONE = 0,                    ///< No modes (invalid)
+  OPTION_MODE_SERVER = (1 << MODE_SERVER), ///< Server mode (bit 0)
+  OPTION_MODE_CLIENT = (1 << MODE_CLIENT), ///< Client mode (bit 1)
+  OPTION_MODE_MIRROR = (1 << MODE_MIRROR), ///< Mirror mode (bit 2)
+  OPTION_MODE_DISCOVERY_SVC =
+      (1 << MODE_DISCOVERY_SERVICE), ///< Discovery server mode (bit 3)
+  OPTION_MODE_DISCOVERY = (1 << MODE_DISCOVERY), ///< Discovery mode (bit 4)
   OPTION_MODE_MCP_SERVER = (1 << MODE_MCP_SERVER),
   OPTION_MODE_API_SERVER = (1 << MODE_API_SERVER),
-  OPTION_MODE_BINARY = 0x100,    ///< Binary-level options (parsed before mode detection)
+  OPTION_MODE_BINARY =
+      0x100, ///< Binary-level options (parsed before mode detection)
   OPTION_MODE_ALL = 0x7F | 0x100 ///< All modes + binary
 } option_mode_bitmask_t;
 
@@ -950,19 +1039,27 @@ typedef enum {
  * logical groups of modes (e.g., server-like modes, client-like modes).
  */
 #define OPTION_MODE_SERVER_LIKE (OPTION_MODE_SERVER | OPTION_MODE_DISCOVERY_SVC)
-#define OPTION_MODE_CLIENT_LIKE (OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY)
-#define OPTION_MODE_NETWORKED (OPTION_MODE_SERVER | OPTION_MODE_CLIENT | OPTION_MODE_DISCOVERY_SVC | OPTION_MODE_DISCOVERY)
+#define OPTION_MODE_CLIENT_LIKE                                                \
+  (OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY)
+#define OPTION_MODE_NETWORKED                                                  \
+  (OPTION_MODE_SERVER | OPTION_MODE_CLIENT | OPTION_MODE_DISCOVERY_SVC |       \
+   OPTION_MODE_DISCOVERY)
 
 /**
  * @brief Consolidated options structure
  *
  * All options from the scattered extern globals are now in a single struct.
- * This struct is immutable once published via RCU - modifications create a new copy.
+ * This struct is immutable once published via RCU - modifications create a new
+ * copy.
  */
 #define ASCII_RENDERER_DEFAULT ASCII_RENDERER_GLYPH
 
+/** One configured identity key argument. */
+typedef char options_identity_key_t[OPTIONS_BUFF_SIZE];
+
 /**
- * @brief Immutable, RCU-published snapshot of the application's runtime configuration.
+ * @brief Immutable, RCU-published snapshot of the application's runtime
+ * configuration.
  *
  * The fields cover mode selection, terminal and media rendering, audio,
  * network and discovery endpoints, authentication and encryption policy,
@@ -971,12 +1068,14 @@ typedef enum {
  * publish a replacement instead of mutating a snapshot that another thread may
  * still be using.
  */
+
 typedef struct options_state {
   // ============================================================================
   // Mode Detection (auto-detected during options_init)
   // ============================================================================
   asciichat_mode_t detected_mode; ///< Mode detected from command-line arguments
-  int mode_arg_index;             ///< Explicit mode token in original argv, or -1 for implicit discovery/session strings
+  int mode_arg_index; ///< Explicit mode token in original argv, or -1 for
+                      ///< implicit discovery/session strings
 
   // ============================================================================
   // Binary-Level Options (parsed first, before mode selection)
@@ -988,60 +1087,74 @@ typedef struct options_state {
   // ============================================================================
   // Terminal Dimensions
   // ============================================================================
-  int width;        ///< Terminal width in characters (int for OPTION_TYPE_INT compat)
-  int height;       ///< Terminal height in characters (int for OPTION_TYPE_INT compat)
+  int width;  ///< Terminal width in characters (int for OPTION_TYPE_INT compat)
+  int height; ///< Terminal height in characters (int for OPTION_TYPE_INT
+              ///< compat)
   bool auto_width;  ///< Auto-detect width from terminal
   bool auto_height; ///< Auto-detect height from terminal
 
   // ============================================================================
   // Network Options
   // ============================================================================
-#ifndef __EMSCRIPTEN__
-  bool address_explicit; ///< Native client destination overrides automatic LAN discovery
-#endif
-  char address[OPTIONS_BUFF_SIZE];                   ///< Server address (client) or bind address (server)
-  char address6[OPTIONS_BUFF_SIZE];                  ///< IPv6 bind address (server only)
-  int port;                                          ///< Server port number
-  int websocket_port;                                ///< WebSocket server port (server/discovery-service only)
-  char tls_cert[OPTIONS_BUFF_SIZE];                  ///< Shared TLS certificate file path for secure network listeners
-  char tls_key[OPTIONS_BUFF_SIZE];                   ///< Shared TLS private key file path for secure network listeners
-  char tls_key_password[OPTIONS_BUFF_SIZE];          ///< Shared TLS private key password
-  char webtransport_bind_address[OPTIONS_BUFF_SIZE]; ///< Browser HTTP/3 listener address.
-  char webtransport_origin[OPTIONS_BUFF_SIZE];       ///< Allowed browser origin.
-  char webtransport_path[OPTIONS_BUFF_SIZE];         ///< HTTP/3 CONNECT path.
-  char quic_bind_address[OPTIONS_BUFF_SIZE];         ///< Concrete local QUIC listener address; empty disables QUIC.
-  char tls_ca_file[OPTIONS_BUFF_SIZE];               ///< Shared TLS client trust anchors; empty uses system trust.
-  bool quic_visual_datagrams;                        ///< Prefer negotiated visual datagrams.
-  bool quic_audio_datagrams;                         ///< Prefer negotiated QUIC datagrams for audio.
-  bool discovery_quic;                               ///< Use QUIC for a disclosed discovery host endpoint.
-  char webtransport_public_url[OPTIONS_BUFF_SIZE];   ///< Public HTTPS WebTransport endpoint advertised through ACDS.
-  int quic_port;                                     ///< QUIC UDP port, or zero to use the TCP server port.
-  int quic_fallback_port;                            ///< TCP fallback port, or zero to disable fallback.
-  int max_clients;                                   ///< Maximum concurrent clients (server only)
-  char session_string[SESSION_STRING_BUFFER_SIZE];   ///< Session string for ACDS discovery (calculated max size: 38 chars
-                                                     ///< + null)
+  char address[OPTIONS_BUFF_SIZE];  ///< Server address (client) or bind address
+                                    ///< (server)
+  char address6[OPTIONS_BUFF_SIZE]; ///< IPv6 bind address (server only)
+  int port;                         ///< Server port number
+  int websocket_port; ///< WebSocket server port (server/discovery-service only)
+  char tls_cert[OPTIONS_BUFF_SIZE]; ///< Shared TLS certificate file path for
+                                    ///< secure network listeners
+  char tls_key[OPTIONS_BUFF_SIZE];  ///< Shared TLS private key file path for
+                                    ///< secure network listeners
+  char tls_key_password[OPTIONS_BUFF_SIZE]; ///< Shared TLS private key password
+  char webtransport_bind_address[OPTIONS_BUFF_SIZE]; ///< Browser HTTP/3
+                                                     ///< listener address.
+  char webtransport_origin[OPTIONS_BUFF_SIZE]; ///< Allowed browser origin.
+  char webtransport_path[OPTIONS_BUFF_SIZE];   ///< HTTP/3 CONNECT path.
+  char quic_bind_address[OPTIONS_BUFF_SIZE];   ///< Concrete local QUIC listener
+                                             ///< address; empty disables QUIC.
+  char tls_ca_file[OPTIONS_BUFF_SIZE]; ///< Shared TLS client trust anchors;
+                                       ///< empty uses system trust.
+  bool quic_visual_datagrams;          ///< Prefer negotiated visual datagrams.
+  bool quic_audio_datagrams; ///< Prefer negotiated QUIC datagrams for audio.
+  bool discovery_quic; ///< Use QUIC for a disclosed discovery host endpoint.
+  char webtransport_public_url[OPTIONS_BUFF_SIZE]; ///< Public HTTPS
+                                                   ///< WebTransport endpoint
+                                                   ///< advertised through ACDS.
+  int quic_port; ///< QUIC UDP port, or zero to use the TCP server port.
+  int quic_fallback_port; ///< TCP fallback port, or zero to disable fallback.
+  int max_clients;        ///< Maximum concurrent clients (server only)
+  char session_string[SESSION_STRING_BUFFER_SIZE]; ///< Session string for ACDS
+                                                   ///< discovery (calculated
+                                                   ///< max size: 38 chars
+                                                   ///< + null)
 
   // ============================================================================
   // Discovery Service Options (server only)
   // ============================================================================
-  bool discovery;                           ///< Enable discovery session registration (default: false)
-  char discovery_server[OPTIONS_BUFF_SIZE]; ///< discovery server address (default: 127.0.0.1)
+  bool discovery; ///< Enable discovery session registration (default: false)
+  char discovery_server[OPTIONS_BUFF_SIZE]; ///< discovery server address
+                                            ///< (default: 127.0.0.1)
   // MCP HTTP transport
-  bool mcp_server_restricted;                       ///< Restrict MCP capabilities for cloud deployment
-  char mcp_downloads_dir[OPTIONS_BUFF_SIZE];        ///< Hosted download directory override
-  char mcp_downloads_url_prefix[OPTIONS_BUFF_SIZE]; ///< Public HTTP origin for download links
-  char mcp_transport[OPTIONS_BUFF_SIZE];            ///< MCP transport: stdio or http
-  char http_origin[OPTIONS_BUFF_SIZE];              ///< Allowed HTTP Origin
-  int discovery_port;                               ///< discovery server port (default: 27225)
-  char discovery_service_key[OPTIONS_BUFF_SIZE];    ///< discovery server public key for trust verification (SSH/GPG key or
-                                                    ///< HTTPS URL)
-  char discovery_database_path[OPTIONS_BUFF_SIZE];  ///< discovery database file path (default:
-                                                    ///< ~/.ascii-chat/discovery.db)
+  bool
+      mcp_server_restricted; ///< Restrict MCP capabilities for cloud deployment
+  char mcp_downloads_dir[OPTIONS_BUFF_SIZE]; ///< Hosted download directory
+                                             ///< override
+  char mcp_downloads_url_prefix[OPTIONS_BUFF_SIZE]; ///< Public HTTP origin for
+                                                    ///< download links
+  char mcp_transport[OPTIONS_BUFF_SIZE]; ///< MCP transport: stdio or http
+  char http_origin[OPTIONS_BUFF_SIZE];   ///< Allowed HTTP Origin
+  int discovery_port; ///< discovery server port (default: 27225)
+  char discovery_service_key[OPTIONS_BUFF_SIZE]; ///< discovery server public
+                                                 ///< key for trust verification
+                                                 ///< (SSH/GPG key or HTTPS URL)
+  char discovery_database_path
+      [OPTIONS_BUFF_SIZE]; ///< discovery database file path (default:
+                           ///< ~/.ascii-chat/discovery.db)
 
   // ============================================================================
   // LAN Discovery Options
   // ============================================================================
-  bool lan_discovery;     ///< Enable LAN service discovery via mDNS (client only)
+  bool lan_discovery; ///< Enable LAN service discovery via mDNS (client only)
   bool no_mdns_advertise; ///< Disable mDNS service advertisement (server only)
 
   // ============================================================================
@@ -1054,7 +1167,8 @@ typedef struct options_state {
   // ============================================================================
   // Client Reconnection Options
   // ============================================================================
-  int reconnect_attempts; ///< Number of reconnection attempts (-1=infinite, 0=none)
+  int reconnect_attempts; ///< Number of reconnection attempts (-1=infinite,
+                          ///< 0=none)
 
   // ============================================================================
   // Webcam Options
@@ -1067,72 +1181,91 @@ typedef struct options_state {
   // ============================================================================
   // Media File Streaming Options
   // ============================================================================
-  media_playlist_t media_playlist;                         ///< Ordered CLI artifacts shared with live media input
-  char media_file[OPTIONS_BUFF_SIZE];                      ///< Media file path or "-" for stdin
-  char media_url[OPTIONS_BUFF_SIZE];                       ///< Network URL (HTTP/HTTPS/YouTube/RTSP) - takes priority over media_file
-  bool media_loop;                                         ///< Loop media file playback
-  bool media_from_stdin;                                   ///< Reading from stdin (detected from "--file -")
-  double media_seek_timestamp;                             ///< Seek to timestamp in seconds before playback
-  bool pause;                                              ///< Start playback paused (toggle with spacebar)
-  char yt_dlp_options[OPTIONS_YT_DLP_OPTIONS_BUFFER_SIZE]; ///< Arbitrary yt-dlp options (e.g.,
-                                                           ///< "--cookies-from-browser=chrome --embed-subs")
+  media_playlist_t
+      media_playlist; ///< Ordered CLI artifacts shared with live media input
+  char media_file[OPTIONS_BUFF_SIZE]; ///< Media file path or "-" for stdin
+  char media_url[OPTIONS_BUFF_SIZE];  ///< Network URL (HTTP/HTTPS/YouTube/RTSP)
+                                      ///< - takes priority over media_file
+  bool media_loop;                    ///< Loop media file playback
+  bool media_from_stdin; ///< Reading from stdin (detected from "--file -")
+  double media_seek_timestamp; ///< Seek to timestamp in seconds before playback
+  bool pause;                  ///< Start playback paused (toggle with spacebar)
+  char yt_dlp_options
+      [OPTIONS_YT_DLP_OPTIONS_BUFFER_SIZE]; ///< Arbitrary yt-dlp
+                                            ///< options (e.g.,
+                                            ///< "--cookies-from-browser=chrome
+                                            ///< --embed-subs")
 
   // ============================================================================
   // Display Options
   // ============================================================================
-  int color;                                                     ///< Color setting (COLOR_SETTING_AUTO/TRUE/FALSE)
-  terminal_color_mode_t color_mode;                              ///< Color mode (auto/none/16/256/truecolor)
-  color_filter_t color_filter;                                   ///< Monochromatic color filter (none/black/white/green/etc)
-  char color_scheme_name[OPTIONS_COLOR_SCHEME_NAME_BUFFER_SIZE]; ///< Color scheme name (e.g., "pastel", "nord")
-  terminal_render_mode_t render_mode;                            ///< Render mode (foreground/background/half-block)
-  bool show_capabilities;                                        ///< Show terminal capabilities and exit
-  int force_utf8;                                                ///< UTF-8 support setting (auto/true/false)
-  int stats_interval;                                            ///< Periodic plain statistics on stdout; zero disables.
-  int fps;                                                       ///< Target framerate (0 = auto, 1-144)
-  bool fps_explicitly_set;                                       ///< True if FPS was explicitly configured by the user
-  bool face_follow;                                              ///< Automatically frame and follow the selected face
-  bool face_follow_debug;                                        ///< Developer diagnostic face outline
-  bool flip_x;                                                   ///< Effective horizontal orientation
-  bool flip_x_explicit;                                          ///< User selected an orientation for this process lifetime
-  bool media_input;                                              ///< Active input is a file/URL rather than the webcam
-  bool flip_y;                                                   ///< Flip video vertically (Y-axis)
+  int color; ///< Color setting (COLOR_SETTING_AUTO/TRUE/FALSE)
+  terminal_color_mode_t color_mode; ///< Color mode (auto/none/16/256/truecolor)
+  color_filter_t
+      color_filter; ///< Monochromatic color filter (none/black/white/green/etc)
+  char color_scheme_name
+      [OPTIONS_COLOR_SCHEME_NAME_BUFFER_SIZE]; ///< Color scheme name (e.g.,
+                                               ///< "pastel", "nord")
+  terminal_render_mode_t
+      render_mode;        ///< Render mode (foreground/background/half-block)
+  bool show_capabilities; ///< Show terminal capabilities and exit
+  int force_utf8;         ///< UTF-8 support setting (auto/true/false)
+  int stats_interval; ///< Periodic plain statistics on stdout; zero disables.
+  int fps;            ///< Target framerate (0 = auto, 1-144)
+  bool
+      fps_explicitly_set; ///< True if FPS was explicitly configured by the user
+  bool face_follow;       ///< Automatically frame and follow the selected face
+  bool face_follow_debug; ///< Developer diagnostic face outline
+  bool flip_x;            ///< Effective horizontal orientation
+  bool flip_x_explicit;   ///< User selected an orientation for this process
+                          ///< lifetime
+  bool media_input;       ///< Active input is a file/URL rather than the webcam
+  bool flip_y;            ///< Flip video vertically (Y-axis)
 
   // ============================================================================
   // Audio Configuration
   // ============================================================================
   bool audio_pitch_correct;
-  bool test_audio; ///< Replace microphone capture with a repeating audible test signal
+  bool test_audio; ///< Replace microphone capture with a repeating audible test
+                   ///< signal
   bool audio_spectral_agc;
   bool audio_spectral;
-  bool audio_spectral_mixer; ///< Explicit post-mix processing; disabled by default
+  bool audio_spectral_mixer; ///< Explicit post-mix processing; disabled by
+                             ///< default
   bool audio_spectral_gate;
-  bool reduce_noise; ///< Apply neural microphone noise reduction in client-like modes
+  bool reduce_noise; ///< Apply neural microphone noise reduction in client-like
+                     ///< modes
   bool audio_multiband;
   bool audio_adaptive_eq;
   int audio_fft_size;
-  bool audio_enabled;                          ///< Enable audio streaming
-  audio_source_t audio_source;                 ///< Visualization source (all/call/mic/media)
-  audio_capture_source_t audio_capture_source; ///< Local capture/media selection policy
-  bool waveform;                               ///< Replace the video image with a live audio waveform
-  bool fft;                                    ///< Replace the video image with a live audio frequency spectrogram
-  char fft_scale[32];                          ///< Amplitude scale for the FFT visualization
-  int microphone_channels;                     ///< Selected microphone channels: 1 (speech) or 2 (stereo)
-  int microphone_channel;                      ///< First zero-based input channel; -1 downmixes all inputs
-  int microphone_index;                        ///< Microphone device index (-1 = default)
-  int speakers_index;                          ///< Speakers device index (-1 = default)
-  float microphone_sensitivity;                ///< Microphone volume multiplier (0.0-1.0, default 1.0)
-  float speakers_volume;                       ///< Speaker volume multiplier (0.0-1.0, default 1.0)
-  bool audio_analysis_enabled;                 ///< Enable audio analysis (debug)
-  bool audio_no_playback;                      ///< Disable speaker playback (debug)
+  bool audio_enabled;          ///< Enable audio streaming
+  audio_source_t audio_source; ///< Visualization source (all/call/mic/media)
+  audio_capture_source_t
+      audio_capture_source; ///< Local capture/media selection policy
+  bool waveform; ///< Replace the video image with a live audio waveform
+  bool fft; ///< Replace the video image with a live audio frequency spectrogram
+  char fft_scale[32];      ///< Amplitude scale for the FFT visualization
+  int microphone_channels; ///< Selected microphone channels: 1 (speech) or 2
+                           ///< (stereo)
+  int microphone_channel;  ///< First zero-based input channel; -1 downmixes all
+                           ///< inputs
+  int microphone_index;    ///< Microphone device index (-1 = default)
+  int speakers_index;      ///< Speakers device index (-1 = default)
+  float microphone_sensitivity; ///< Microphone volume multiplier (0.0-1.0,
+                                ///< default 1.0)
+  float speakers_volume; ///< Speaker volume multiplier (0.0-1.0, default 1.0)
+  bool audio_analysis_enabled; ///< Enable audio analysis (debug)
+  bool audio_no_playback;      ///< Disable speaker playback (debug)
 
   // ============================================================================
   // Image Options
   // ============================================================================
-  bool stabilize;                                    ///< Reduce frame-to-frame character flicker
-  bool stabilize_explicit;                           ///< Runtime preference was explicitly changed
-  ascii_renderer_t renderer;                         ///< Character selection algorithm
-  bool stretch;                                      ///< Allow aspect ratio distortion
-  char video_codec[OPTIONS_VIDEO_CODEC_BUFFER_SIZE]; ///< Video codec (auto, hevc, h264, raw) - default: auto
+  bool stabilize;            ///< Reduce frame-to-frame character flicker
+  ascii_renderer_t renderer; ///< Character selection algorithm
+  bool stretch;              ///< Allow aspect ratio distortion
+  char video_codec[OPTIONS_VIDEO_CODEC_BUFFER_SIZE]; ///< Video codec (auto,
+                                                     ///< hevc, h264, raw) -
+                                                     ///< default: auto
 
   // ============================================================================
   // Output Options
@@ -1141,10 +1274,10 @@ typedef struct options_state {
   unsigned short int verbose_level; ///< Verbosity level (stackable -V)
   bool snapshot_mode;               ///< Snapshot mode (one frame and exit)
   double snapshot_delay;            ///< Snapshot delay in seconds
-  int zalgo;                        ///< Combining-mark intensity (0 = disabled, 1-10 = enabled)
-  bool matrix_rain;                 ///< Matrix digital rain effect (false = disabled)
-  bool fps_counter;                 ///< Show FPS counter overlay in top-right corner
-  bool strip_ansi;                  ///< Strip ANSI escape sequences
+  int zalgo;        ///< Combining-mark intensity (0 = disabled, 1-10 = enabled)
+  bool matrix_rain; ///< Matrix digital rain effect (false = disabled)
+  bool fps_counter; ///< Show FPS counter overlay in top-right corner
+  bool strip_ansi;  ///< Strip ANSI escape sequences
 
   // OpenTelemetry export configuration.
   char otel_log_level[OPTIONS_BUFF_SIZE];
@@ -1160,88 +1293,113 @@ typedef struct options_state {
   log_level_t log_level;                ///< Log level threshold
   char grep_pattern[OPTIONS_BUFF_SIZE]; ///< PCRE2 regex for log filtering
   bool json;                            ///< Enable JSON logging (--json flag)
-  char log_template[OPTIONS_BUFF_SIZE]; ///< Custom log format string (formerly --log-format)
-  bool log_format_console_only;         ///< Apply log format only to console output
-  bool enable_keepawake;                ///< Explicitly enable system sleep prevention
-  bool disable_keepawake;               ///< Explicitly disable system sleep prevention (allow OS to sleep)
+  char log_template[OPTIONS_BUFF_SIZE]; ///< Custom log format string (formerly
+                                        ///< --log-format)
+  bool log_format_console_only; ///< Apply log format only to console output
+  bool enable_keepawake;        ///< Explicitly enable system sleep prevention
+  bool disable_keepawake; ///< Explicitly disable system sleep prevention (allow
+                          ///< OS to sleep)
 
   // ============================================================================
   // Encryption Options
   // ============================================================================
-  bool encrypt_enabled;                    ///< Enable encryption
-  char encrypt_key[OPTIONS_BUFF_SIZE];     ///< SSH/GPG key file path (first --key flag, kept for compatibility)
-  char password[OPTIONS_BUFF_SIZE];        ///< Password string
+  bool encrypt_enabled;                ///< Enable encryption
+  char encrypt_key[OPTIONS_BUFF_SIZE]; ///< SSH/GPG key file path (first --key
+                                       ///< flag, kept for compatibility)
+  char password[OPTIONS_BUFF_SIZE];    ///< Password string
   char encrypt_keyfile[OPTIONS_BUFF_SIZE]; ///< Alternative key file path
   bool no_encrypt;                         ///< Disable encryption (opt-out)
-  bool no_auth;                            ///< Disable authentication layer (--no-auth)
-  char server_key[OPTIONS_BUFF_SIZE];      ///< Expected server public key (client)
-  char client_keys[OPTIONS_BUFF_SIZE];     ///< Allowed client keys (server)
+  bool no_auth; ///< Disable authentication layer (--no-auth)
+  char server_key[OPTIONS_BUFF_SIZE];  ///< Expected server public key (client)
+  char client_keys[OPTIONS_BUFF_SIZE]; ///< Allowed client keys (server)
 
-  // Multi-key support: When multiple --key flags are provided, all keys are stored here
-  // encrypt_key is duplicated in identity_keys[0] for backward compatibility
-  char identity_keys[MAX_SESSION_KEYS][OPTIONS_BUFF_SIZE]; ///< All identity keys (populated when --key is used multiple times)
-  size_t num_identity_keys;                                ///< Number of identity keys loaded (0 means single-key mode using encrypt_key)
+  options_identity_key_t *identity_keys; ///< Ordered --key arguments. Borrowed
+                                         ///< from the options snapshot.)
+  size_t num_identity_keys; ///< Number of identity keys loaded (0 means
+                            ///< single-key mode using encrypt_key)
 
   // ============================================================================
   // Identity Verification Options (ACDS + Crypto Handshake)
   // ============================================================================
-  bool require_server_identity; ///< ACDS: require servers to provide signed Ed25519 identity
-  bool require_client_identity; ///< ACDS: require clients to provide signed Ed25519 identity
-  bool require_server_verify;   ///< Server: only accept clients who verified via ACDS
-  bool require_client_verify;   ///< Client: only connect to servers whose identity was verified by ACDS
-  bool discovery_expose_ip;     ///< ACDS: explicitly allow public IP disclosure without verification (opt-in)
-  bool discovery_insecure;      ///< ACDS: skip server key verification (MITM-vulnerable, requires explicit opt-in)
+  bool require_server_identity; ///< ACDS: require servers to provide signed
+                                ///< Ed25519 identity
+  bool require_client_identity; ///< ACDS: require clients to provide signed
+                                ///< Ed25519 identity
+  bool require_server_verify; ///< Server: only accept clients who verified via
+                              ///< ACDS
+  bool require_client_verify; ///< Client: only connect to servers whose
+                              ///< identity was verified by ACDS
+  bool discovery_expose_ip;   ///< ACDS: explicitly allow public IP disclosure
+                              ///< without verification (opt-in)
+  bool discovery_insecure;    ///< ACDS: skip server key verification
+                              ///< (MITM-vulnerable, requires explicit opt-in)
 
   // ============================================================================
   // WebRTC Connection Strategy Options (client-side fallback control)
   // ============================================================================
-  bool prefer_webrtc;                          ///< --prefer-webrtc: Try WebRTC before Direct TCP
-  bool no_webrtc;                              ///< --no-webrtc: Disable WebRTC, use Direct TCP only
-  char webrtc_bind_address[OPTIONS_BUFF_SIZE]; ///< Optional numeric local address for WebRTC ICE sockets
-  bool webrtc_skip_stun;                       ///< --webrtc-skip-stun: Skip Stage 2 (STUN), go to TURN
-  bool webrtc_relay_only;                      ///< --webrtc-relay-only: Require TURN relay candidates
-  bool webrtc_disable_turn;                    ///< --webrtc-disable-turn: Disable Stage 3 (TURN), use STUN only
-  bool webrtc_skip_host;                       ///< --webrtc-skip-host: Skip host candidates, force STUN/TURN only
-  int webrtc_ice_timeout_ms;                   ///< --webrtc-ice-timeout: ICE gathering timeout in milliseconds (default: 10000)
+  bool prefer_webrtc; ///< --prefer-webrtc: Try WebRTC before Direct TCP
+  bool no_webrtc;     ///< --no-webrtc: Disable WebRTC, use Direct TCP only
+  char webrtc_bind_address[OPTIONS_BUFF_SIZE]; ///< Optional numeric local
+                                               ///< address for WebRTC ICE
+                                               ///< sockets
+  bool
+      webrtc_skip_stun; ///< --webrtc-skip-stun: Skip Stage 2 (STUN), go to TURN
+  bool
+      webrtc_relay_only; ///< --webrtc-relay-only: Require TURN relay candidates
+  bool webrtc_disable_turn; ///< --webrtc-disable-turn: Disable Stage 3 (TURN),
+                            ///< use STUN only
+  bool webrtc_skip_host;    ///< --webrtc-skip-host: Skip host candidates, force
+                            ///< STUN/TURN only
+  int webrtc_ice_timeout_ms; ///< --webrtc-ice-timeout: ICE gathering timeout in
+                             ///< milliseconds (default: 10000)
 
   // ============================================================================
   // WebRTC Connectivity Options (ACDS mode only)
   // ============================================================================
-  bool enable_upnp;                        ///< Opt-in TCP/WebSocket and WebRTC UDP mapping via --port-forwarding
-  char stun_servers[OPTIONS_BUFF_SIZE];    ///< ACDS: Comma-separated list of STUN server URLs
-  char turn_servers[OPTIONS_BUFF_SIZE];    ///< ACDS: Comma-separated list of TURN server URLs
-  char turn_username[OPTIONS_BUFF_SIZE];   ///< ACDS: Username for TURN authentication
-  char turn_credential[OPTIONS_BUFF_SIZE]; ///< ACDS: Credential/password for TURN authentication
-  char turn_secret[OPTIONS_BUFF_SIZE];     ///< ACDS: Shared secret for dynamic TURN credential generation (HMAC-SHA1)
+  bool enable_upnp; ///< Opt-in TCP/WebSocket and WebRTC UDP mapping via
+                    ///< --port-forwarding
+  char stun_servers[OPTIONS_BUFF_SIZE];  ///< ACDS: Comma-separated list of STUN
+                                         ///< server URLs
+  char turn_servers[OPTIONS_BUFF_SIZE];  ///< ACDS: Comma-separated list of TURN
+                                         ///< server URLs
+  char turn_username[OPTIONS_BUFF_SIZE]; ///< ACDS: Username for TURN
+                                         ///< authentication
+  char turn_credential[OPTIONS_BUFF_SIZE]; ///< ACDS: Credential/password for
+                                           ///< TURN authentication
+  char turn_secret[OPTIONS_BUFF_SIZE]; ///< ACDS: Shared secret for dynamic TURN
+                                       ///< credential generation (HMAC-SHA1)
 
   // ============================================================================
   // Palette Configuration
   // ============================================================================
-  palette_type_t palette_type;                             ///< Selected palette type
-  char palette_custom[OPTIONS_PALETTE_CUSTOM_BUFFER_SIZE]; ///< Custom palette characters
-  bool palette_custom_set;                                 ///< True if custom palette was set
-  bool palette_explicit;                                   ///< Palette explicitly selected
+  palette_type_t palette_type; ///< Selected palette type
+  char palette_custom[OPTIONS_PALETTE_CUSTOM_BUFFER_SIZE]; ///< Custom palette
+                                                           ///< characters
+  bool palette_custom_set; ///< True if custom palette was set
+  bool palette_explicit;   ///< Palette explicitly selected
 
   // ============================================================================
   // Splash Screen Options
   // ============================================================================
-  bool splash_screen;                ///< Show splash screen (default: true = show, use --no-splash-screen to hide)
-  bool splash_screen_explicitly_set; ///< True if splash screen was explicitly set by user
-  bool status_screen;                ///< Show status screen (default: true = show, use --no-status-screen to hide)
-  bool status_screen_explicitly_set; ///< True if status_screen was explicitly set by user
-  bool no_check_update;              ///< Disable automatic update checks (default: false = checks enabled)
+  bool splash_screen; ///< Show splash screen (default: true = show, use
+                      ///< --no-splash-screen to hide)
+  bool splash_screen_explicitly_set; ///< True if splash screen was explicitly
+                                     ///< set by user
+  bool status_screen; ///< Show status screen (default: true = show, use
+                      ///< --no-status-screen to hide)
+  bool status_screen_explicitly_set; ///< True if status_screen was explicitly
+                                     ///< set by user
+  bool no_check_update; ///< Disable automatic update checks (default: false =
+                        ///< checks enabled)
 
   // ============================================================================
   // Diagnostics options
   // ============================================================================
-  double debug_errno_stacks_time;             ///< Delay before the error report
-  bool debug_errno_stacks_time_explicit;      ///< True if --errno-stacks was provided
-  double debug_sync_state_time;               ///< Time parameter for --sync-state
-  bool debug_sync_state_time_explicit;        ///< True if --sync-state was explicitly provided
-  double debug_backtrace_time;                ///< Time parameter for --backtrace option
-  bool debug_backtrace_time_explicit;         ///< True if --backtrace was explicitly provided
-  double debug_memory_report_interval;        ///< Interval in seconds for periodic memory reports
-  bool debug_memory_report_interval_explicit; ///< True if --memory-report was explicitly provided
+  double debug_errno_stacks_time; ///< Delay before the error report
+  double debug_sync_state_time;         ///< Time parameter for --sync-state
+  double debug_backtrace_time;        ///< Time parameter for --backtrace option
+  double debug_memory_report_interval; ///< Interval in seconds for periodic
+                                       ///< memory reports
 
   // ============================================================================
   // Render-to-file options
@@ -1251,8 +1409,10 @@ typedef struct options_state {
   bool render_kitty; ///< Display a snapshot with Kitty graphics
 #endif
   int render_theme;                    ///< 0=dark 1=light 2=auto
-  char render_font[OPTIONS_BUFF_SIZE]; ///< Font family name or .ttf path (empty = platform default)
-  double render_font_size;             ///< Font size in points (0 selects an automatic size)
+  char render_font[OPTIONS_BUFF_SIZE]; ///< Font family name or .ttf path (empty
+                                       ///< = platform default)
+  double
+      render_font_size; ///< Font size in points (0 selects an automatic size)
 
   // Note: Luminance weights (weight_red, weight_green, weight_blue) and
   // lookup tables (RED[], GREEN[], BLUE[], GRAY[]) are kept as globals
@@ -1267,7 +1427,8 @@ typedef struct options_state {
  * @brief Get current options (lock-free read)
  *
  * Returns a pointer to the current options struct. This pointer is guaranteed
- * to remain valid for the lifetime of your function (no one will free it under you).
+ * to remain valid for the lifetime of your function (no one will free it under
+ * you).
  *
  * **Performance**: Single atomic pointer load (~1-2ns on modern CPUs)
  *
@@ -1311,8 +1472,9 @@ const terminal_options_t *options_terminal_settings_ptr(void);
  * **Design**: This macro eliminates the need to store `const options_t *opts`
  * pointers around the codebase, reducing clutter and making code more readable.
  *
- * **Safety**: If options_get() returns NULL (shouldn't happen after initialization),
- * the macro will log a warning and return a zero-initialized field.
+ * **Safety**: If options_get() returns NULL (shouldn't happen after
+ * initialization), the macro will log a warning and return a zero-initialized
+ * field.
  *
  * **Performance**: Equivalent cost to direct options_get()->field access.
  *
@@ -1336,45 +1498,16 @@ const terminal_options_t *options_terminal_settings_ptr(void);
  * access that preserves the macro's zero-overhead behavior. */
 #define GET_OPTION(field) (options_get()->field)
 #else
-#define GET_OPTION(field)                                                    \
-  ({                                                                         \
-    const options_t *_opts = options_get();                                  \
-    if (!_opts) {                                                            \
-      log_warn("GET_OPTION(" #field ") called but options not initialized"); \
-    }                                                                        \
-    static ASCIICHAT_OPTION_FIELD_TYPE(field) _default = {0};                \
-    (_opts ? (_opts->field) : _default);                                     \
+#define GET_OPTION(field)                                                      \
+  ({                                                                           \
+    const options_t *_opts = options_get();                                    \
+    if (!_opts) {                                                              \
+      log_warn("GET_OPTION(" #field ") called but options not initialized");   \
+    }                                                                          \
+    static ASCIICHAT_OPTION_FIELD_TYPE(field) _default = {0};                  \
+    (_opts ? (_opts->field) : _default);                                       \
   })
 #endif
-
-/**
- * @brief Check if an option was explicitly set via command-line
- *
- * Convenience macro for checking if a specific option was explicitly provided
- * by the user via command-line arguments (as opposed to using a default value).
- *
- * **Usage Examples**:
- * @code{.c}
- * // Check if user explicitly provided --width
- * if (IS_OPTION_EXPLICIT("width")) {
- *     printf("User set width explicitly\n");
- * }
- *
- * // Use in conditional logic
- * if (!IS_OPTION_EXPLICIT("color") && terminal_is_dark_mode()) {
- *     // Color not set, apply dark mode defaults
- * }
- * @endcode
- *
- * @param option_name The long name of the option (e.g., "width", "port", "color")
- * @return true if option was explicitly set, false otherwise
- *
- * @note Option name must be a string literal matching the long_name from registry
- * @note Case-sensitive: must match exact option name
- * @note No locks needed - lock-free read via atomic pointer
- *
- * @ingroup options
- */
 
 /**
  * @brief Set a single option field (thread-safe, RCU-based)
@@ -1401,7 +1534,8 @@ asciichat_error_t options_set_double(const char *field_name, double value);
  * @brief Get help text for an option in a specific mode
  * @param mode The mode context (MODE_SERVER, MODE_CLIENT, MODE_MIRROR, etc.)
  * @param option_name The long name of the option (e.g., "color-mode", "fps")
- * @return Help text string (const, do not modify), or NULL if option doesn't apply to mode
+ * @return Help text string (const, do not modify), or NULL if option doesn't
+ * apply to mode
  *
  * Searches the options registry for the given option name and mode combination.
  * Returns the help text if the option applies to the mode, or NULL otherwise.
@@ -1416,12 +1550,14 @@ asciichat_error_t options_set_double(const char *field_name, double value);
  * }
  * ```
  *
- * @note Returned pointer is valid for the lifetime of the program (points to static data)
+ * @note Returned pointer is valid for the lifetime of the program (points to
+ * static data)
  * @note Thread-safe: reads only static registry data
  *
  * @ingroup options
  */
-const char *options_get_help_text(asciichat_mode_t mode, const char *option_name);
+const char *options_get_help_text(asciichat_mode_t mode,
+                                  const char *option_name);
 
 /** @brief Red weight for luminance calculation
  *
@@ -1433,7 +1569,8 @@ extern ASCIICHAT_API const float weight_red;
 
 /** @brief Green weight for luminance calculation
  *
- * Weight for green channel in luminance calculation. See `weight_red` for details.
+ * Weight for green channel in luminance calculation. See `weight_red` for
+ * details.
  *
  * **Default**: Typically `0.587` (standard ITU-R BT.601 weights)
  *
@@ -1443,7 +1580,8 @@ extern ASCIICHAT_API const float weight_green;
 
 /** @brief Blue weight for luminance calculation
  *
- * Weight for blue channel in luminance calculation. See `weight_red` for details.
+ * Weight for blue channel in luminance calculation. See `weight_red` for
+ * details.
  *
  * **Default**: Typically `0.114` (standard ITU-R BT.601 weights)
  *
@@ -1494,16 +1632,7 @@ extern unsigned short int GRAY[];
 
 /** @} */
 
-/**
- * @brief Check if an action flag was detected
- * @return true if an action flag was passed (--show-capabilities, --list-webcams, etc.)
- *
- * Used by action implementations to enable output logging temporarily.
- * When an action is passed, the logging system is disabled before the action runs
- * to keep output clean. Actions can use this to re-enable logging if needed.
- *
- * @ingroup options
- */
+/** Compatibility accessor for automatic memory report suppression. */
 bool has_action_flag(void);
 
 /**
@@ -1519,7 +1648,8 @@ bool has_action_flag(void);
  * @return ASCIICHAT_OK on success, ERROR_USAGE on parse errors
  *
  * Parses command-line arguments and initializes all option global variables.
- * This function must be called once at program startup before accessing any options.
+ * This function must be called once at program startup before accessing any
+ * options.
  *
  * **Parsing Process**:
  * 1. Parse command-line arguments using getopt() (POSIX-compliant)
@@ -1530,7 +1660,8 @@ bool has_action_flag(void);
  *
  * **Special Return Values**:
  * - `ASCIICHAT_OK`: Parsing succeeded (normal case)
- * - `ASCIICHAT_OK`: Also returned for `--help` and `--version` (after printing info)
+ * - `ASCIICHAT_OK`: Also returned for `--help` and `--version` (after printing
+ * info)
  * - `ERROR_USAGE`: Parse error or invalid option (usage info should be printed)
  *
  * **Mode-Specific Behavior**:
@@ -1547,7 +1678,8 @@ bool has_action_flag(void);
  *
  * **Default Value Application**:
  * After parsing, unspecified options are set to defaults:
- * - Terminal dimensions: Auto-detect or use `OPT_WIDTH_DEFAULT`/`OPT_HEIGHT_DEFAULT`
+ * - Terminal dimensions: Auto-detect or use
+ * `OPT_WIDTH_DEFAULT`/`OPT_HEIGHT_DEFAULT`
  * - Network: `localhost:27224`
  * - Webcam: Index 0 (first device)
  * - Color mode: Auto-detect
@@ -1581,7 +1713,8 @@ bool has_action_flag(void);
  * @note Must be called once at program startup before accessing options
  * @note Global option variables are initialized by this function
  * @note Returns `ERROR_USAGE` for invalid options (caller should print usage)
- * @note `--help` and `--version` cause early exit (function still returns ASCIICHAT_OK)
+ * @note `--help` and `--version` cause early exit (function still returns
+ * ASCIICHAT_OK)
  *
  * @ingroup options
  */
@@ -1590,8 +1723,9 @@ bool has_action_flag(void);
  * @brief Create a new options_t struct with all defaults set
  *
  * Initializes an options_t struct with all fields set to their default values
- * from OPT_*_DEFAULT defines. This function is used internally by options_init()
- * to ensure consistent default initialization before command-line parsing.
+ * from OPT_*_DEFAULT defines. This function is used internally by
+ * options_init() to ensure consistent default initialization before
+ * command-line parsing.
  *
  * **Behavior**:
  * - All numeric fields set to their OPT_*_DEFAULT values
@@ -1604,7 +1738,8 @@ bool has_action_flag(void);
  *
  * @return A new options_t struct with all defaults applied (stack-allocated)
  *
- * @note Returns a stack-allocated struct (caller should use immediately or copy)
+ * @note Returns a stack-allocated struct (caller should use immediately or
+ * copy)
  * @note All fields initialized to their OPT_*_DEFAULT constant values
  * @note Does not allocate memory (all fields are static arrays or primitives)
  *
@@ -1613,7 +1748,8 @@ bool has_action_flag(void);
 options_t options_t_new(void);
 
 /**
- * @brief Initialize options by parsing command-line arguments with unified mode detection
+ * @brief Initialize options by parsing command-line arguments with unified mode
+ * detection
  * @param argc Argument count from main()
  * @param argv Argument vector from main()
  * @return ASCIICHAT_OK on success, ERROR_USAGE on parse errors
@@ -1720,10 +1856,12 @@ options_t options_t_new(void);
  * @ingroup options
  */
 /**
- * @brief Initialize all command-line options from argv and environment variables
+ * @brief Initialize all command-line options from argv and environment
+ * variables
  *
  * **Main entry point for the options parsing system.** This function:
- * - Detects the mode from the first positional argument (server, client, mirror, etc.)
+ * - Detects the mode from the first positional argument (server, client,
+ * mirror, etc.)
  * - Parses binary-level options (--help, --version, --log-file, etc.)
  * - Parses mode-specific options
  * - Validates cross-field option dependencies
@@ -1749,7 +1887,8 @@ options_t options_t_new(void);
  *
  * @param argc Argument count from main()
  * @param argv Argument vector from main()
- * @return ASCIICHAT_OK on success, ERROR_USAGE on parse error, other on fatal error
+ * @return ASCIICHAT_OK on success, ERROR_USAGE on parse error, other on fatal
+ * error
  *
  * @note Global option variables initialized by this function
  * @note Returns ERROR_USAGE for invalid options (usage already printed)
@@ -1763,7 +1902,8 @@ asciichat_error_t options_init(int argc, char **argv);
 /**
  * @brief Print usage information for a specific mode
  * @param stream File stream to write to (typically stdout or stderr)
- * @param mode Mode to show usage for (MODE_SERVER, MODE_CLIENT, MODE_MIRROR, etc.)
+ * @param mode Mode to show usage for (MODE_SERVER, MODE_CLIENT, MODE_MIRROR,
+ * etc.)
  *
  * **Generates and prints comprehensive help text** for the requested mode.
  *
@@ -1821,7 +1961,8 @@ void usage(FILE *stream, asciichat_mode_t mode);
  * - **POSIX** (Linux/macOS): `TIOCGWINSZ` ioctl on stdout
  * - **Windows**: Console API `GetConsoleScreenBufferInfo`
  * - **Fallback**: Environment variables (`$COLUMNS`, `$LINES`)
- * - **Final Fallback**: Default constants (`OPT_WIDTH_DEFAULT`, `OPT_HEIGHT_DEFAULT`)
+ * - **Final Fallback**: Default constants (`OPT_WIDTH_DEFAULT`,
+ * `OPT_HEIGHT_DEFAULT`)
  *
  * **Usage**:
  * - Call during terminal resize (e.g., POSIX SIGWINCH handler)
@@ -1849,7 +1990,8 @@ void usage(FILE *stream, asciichat_mode_t mode);
 void update_dimensions_to_terminal_size(options_t *opts);
 
 /**
- * @brief Update dimensions to use full terminal height while maintaining aspect ratio
+ * @brief Update dimensions to use full terminal height while maintaining aspect
+ * ratio
  *
  * Adjusts width and height to use the full terminal height while preserving
  * the aspect ratio of the current dimensions. Useful for maximizing vertical
@@ -1890,13 +2032,18 @@ void update_dimensions_for_full_height(options_t *opts);
  * Used to track actual duration when snapshot mode is active
  */
 extern ASCIICHAT_API bool g_snapshot_first_frame_rendered;
-extern ASCIICHAT_API uint64_t g_snapshot_first_frame_rendered_ns; // Timestamp when first frame was rendered (nanoseconds)
-extern uint64_t g_snapshot_first_capture_ns;                      // Timestamp when first frame was captured (nanoseconds)
-extern uint64_t g_snapshot_actual_duration_ms;                    // Actual wall-clock duration in ms when snapshot timeout reached
+extern ASCIICHAT_API uint64_t
+    g_snapshot_first_frame_rendered_ns;      // Timestamp when first frame was
+                                             // rendered (nanoseconds)
+extern uint64_t g_snapshot_first_capture_ns; // Timestamp when first frame was
+                                             // captured (nanoseconds)
+extern uint64_t
+    g_snapshot_actual_duration_ms; // Actual wall-clock duration in ms when
+                                   // snapshot timeout reached
 
 /** @} */
 
-/** Resolve source defaults without turning them into a user selection. */
+/** Record a user selection or resolve the default horizontal orientation. */
 void options_resolve_flip_x(options_t *opts, bool explicitly_set);
 
 asciichat_error_t options_validate_libflags(options_t *options);

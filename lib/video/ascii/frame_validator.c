@@ -1,7 +1,6 @@
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/video/ascii/frame_validator.h>
 #include <string.h>
-#include <ascii-chat/log/log.h>
 
 /**
  * @brief Find the final reset sequence in frame data
@@ -54,7 +53,8 @@ bool frame_validate_integrity(const char *frame_data, size_t frame_size) {
     const uint8_t *garbage = (const uint8_t *)&frame_data[expected_end];
 
     // Log the garbage for debugging
-    log_warn("FRAME_VALIDATION: Found %zu garbage bytes after reset at offset %zu (frame size %zu): "
+    log_warn("FRAME_VALIDATION: Found %zu garbage bytes after reset at offset "
+             "%zu (frame size %zu): "
              "[%02x %02x %02x %02x ...]",
              garbage_size, expected_end, frame_size, garbage[0], garbage_size > 1 ? garbage[1] : 0, garbage_size > 2 ? garbage[2] : 0, garbage_size > 3 ? garbage[3] : 0);
 

@@ -3,9 +3,9 @@
  * @brief Shared AVX2 helper functions used by both mono and color renderers
  */
 
-#include <stdint.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/video/ascii/common.h>
+#include <stdint.h>
 
 #if SIMD_SUPPORT_AVX2
 #include <immintrin.h>
@@ -36,7 +36,8 @@ void avx2_compute_luminance_32(const uint8_t *r_vals, const uint8_t *g_vals, con
   __m256i g_all = _mm256_loadu_si256((const __m256i_u *)g_vals);
   __m256i b_all = _mm256_loadu_si256((const __m256i_u *)b_vals);
 
-  // Process low 16 pixels with accurate coefficients (16-bit math to prevent overflow)
+  // Process low 16 pixels with accurate coefficients (16-bit math to prevent
+  // overflow)
   __m256i r_lo = _mm256_unpacklo_epi8(r_all, _mm256_setzero_si256());
   __m256i g_lo = _mm256_unpacklo_epi8(g_all, _mm256_setzero_si256());
   __m256i b_lo = _mm256_unpacklo_epi8(b_all, _mm256_setzero_si256());

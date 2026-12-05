@@ -1,9 +1,9 @@
-#include <recast/defer.h>
-#include <ascii-chat/network/packet/queue.h>
 #include <ascii-chat/common.h>
-#include <libplatform/mutex.h>
-#include <ascii-chat/util/endian.h>
 #include <ascii-chat/network/crc32.h>
+#include <ascii-chat/network/packet/queue.h>
+#include <ascii-chat/util/endian.h>
+#include <libplatform/mutex.h>
+#include <recast/defer.h>
 #include <string.h>
 
 /**
@@ -14,11 +14,13 @@ typedef struct packet_node {
 } packet_node_t;
 
 /**
- * @brief For packet node, this is the live record that ties `packet`, `next` together. The owning code creates it,
- * updates it while work is active, and releases its handles and pointed-to storage before freeing the record.
- * @brief packet queue keeps the values that move through the subsystem: `mutex`, `head`, `tail`, `domain`. Some members
- * are pointers into caller- or subsystem-owned memory, so lifetime follows the API that populated them rather than the
- * struct copy itself.
+ * @brief For packet node, this is the live record that ties `packet`, `next`
+ * together. The owning code creates it, updates it while work is active, and
+ * releases its handles and pointed-to storage before freeing the record.
+ * @brief packet queue keeps the values that move through the subsystem:
+ * `mutex`, `head`, `tail`, `domain`. Some members are pointers into caller- or
+ * subsystem-owned memory, so lifetime follows the API that populated them
+ * rather than the struct copy itself.
  */
 struct packet_queue {
   mutex_t mutex;

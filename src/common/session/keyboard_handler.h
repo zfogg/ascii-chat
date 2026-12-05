@@ -34,8 +34,8 @@ typedef struct session_display_ctx session_display_ctx_t;
  * @param display Display context (may be NULL if not needed)
  * @param key Keyboard key code from keyboard_key_t enumeration
  *
- * Processes keyboard input and performs appropriate session actions. Supports both
- * mirror mode (local capture) and client mode (network rendering).
+ * Processes keyboard input and performs appropriate session actions. Supports
+ * both mirror mode (local capture) and client mode (network rendering).
  *
  * **Keyboard Controls:**
  * - **'?' key**: Toggle help screen on/off (all modes)
@@ -60,7 +60,8 @@ typedef struct session_display_ctx session_display_ctx_t;
  * - Volume range: [0.0, 1.0] (0% = silent, 100% = maximum/normal)
  * - Default volume: 1.0 (100%)
  * - Mute state: Remembers the previous non-zero volume when toggled back on
- * - Volume and mute controls show a right-side bar for 1.5 seconds after the last press
+ * - Volume and mute controls show a right-side bar for 1.5 seconds after the
+ * last press
  * - Feedback works while paused; pausing alone does not show the bar
  * - Unrecognized keys are silently ignored (no error returned)
  *
@@ -74,16 +75,21 @@ typedef struct session_display_ctx session_display_ctx_t;
  * **Error handling:**
  * - Always succeeds (void return)
  * - Invalid or unrecognized keys are silently ignored
- * - If capture is NULL (client-only mode), seek/pause requests are silently ignored
+ * - If capture is NULL (client-only mode), seek/pause requests are silently
+ * ignored
  * - If display is NULL (non-TTY mode), help screen toggle is silently ignored
  * - If audio system is unavailable, volume changes are silently ignored
  *
- * @param capture NULL for client-only mode (network rendering), non-NULL for local capture
+ * @param capture NULL for client-only mode (network rendering), non-NULL for
+ * local capture
  * @param display Display context for help screen toggle (may be NULL)
- * @param key Valid key code from keyboard_key_t enum (0-127 for ASCII, special key codes)
+ * @param key Valid key code from keyboard_key_t enum (0-127 for ASCII, special
+ * key codes)
  *
- * @note Safe to call without prior keyboard_init() (silently handles invalid keys)
- * @note In client-only mode, capture is NULL (seek/pause unavailable, other controls work)
+ * @note Safe to call without prior keyboard_init() (silently handles invalid
+ * keys)
+ * @note In client-only mode, capture is NULL (seek/pause unavailable, other
+ * controls work)
  * @note Volume adjustments are immediate without audible artifacts
  * @note Mute persists across multiple mute toggles with volume memory
  *

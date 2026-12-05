@@ -1,17 +1,17 @@
-#include <ascii-chat/network/acip/backpressure.h>
-#include <ascii-chat/network/tcp/async.h>
-#include <ascii-chat/network/acip/prepare.h>
-#include <ascii-chat/network/packet/packet.h>
-#include <ascii-chat/network/crc32.h>
-#include <ascii-chat/util/endian.h>
-#include <ascii-chat/common.h>
-#include <ascii-chat/network/packet/decoder.h>
 #include <ascii-chat/buffer.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/network/acip/backpressure.h>
+#include <ascii-chat/network/acip/prepare.h>
+#include <ascii-chat/network/crc32.h>
+#include <ascii-chat/network/packet/decoder.h>
+#include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/network/tcp/async.h>
 #include <ascii-chat/ringbuffer.h>
+#include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/overflow.h>
 
-#include <libplatform/cond.h>
 #include <ascii-chat/util/time.h>
+#include <libplatform/cond.h>
 
 /**
  */
@@ -52,11 +52,14 @@ typedef struct {
   bool packet_received;
   atomic_t interrupted;
   /**
-   * @brief The useful part of async packet is in `next`, `data`, `size`: together they describe what is pending, who
-   * owns it, and how much data is valid. Keep the object with its parent operation and use the parent cleanup path.
-   * @brief When code needs to work with async tcp, it keeps `stream`, `mutex` here instead of scattering it across
-   * globals. Initialization establishes the handles and sizes; teardown must release any allocation, lock, thread, or
-   * callback context recorded in those fields.
+   * @brief The useful part of async packet is in `next`, `data`, `size`:
+   * together they describe what is pending, who owns it, and how much data is
+   * valid. Keep the object with its parent operation and use the parent cleanup
+   * path.
+   * @brief When code needs to work with async tcp, it keeps `stream`, `mutex`
+   * here instead of scattering it across globals. Initialization establishes
+   * the handles and sizes; teardown must release any allocation, lock, thread,
+   * or callback context recorded in those fields.
    */
 } async_tcp_t;
 
@@ -108,7 +111,8 @@ static asciichat_error_t async_sendv(acip_transport_t *transport, const socket_b
     }
   }
   if (result != ASCIICHAT_OK) {
-    // Encryption sequence may already have advanced. Never continue this stream.
+    // Encryption sequence may already have advanced. Never continue this
+    // stream.
     atomic_store_bool(&tcp->closed, true);
     platform_event_stream_request_close(tcp->stream, result);
     if (result != ERROR_CRYPTO)
@@ -165,7 +169,8 @@ static asciichat_error_t async_recv(acip_transport_t *transport, void **data, si
     if (elapsed >= timeout) {
       mutex_unlock(&tcp->receive_mutex);
       tcp->receive_lock_held = false;
-      // Short receive deadlines drive polling; the enclosing operation owns its final timeout.
+      // Short receive deadlines drive polling; the enclosing operation owns its
+      // final timeout.
       bool previous = errno_notifications_suppress(true);
       asciichat_error_t result = SET_ERRNO(ERROR_NETWORK_TIMEOUT, "Async receive deadline expired");
       errno_notifications_suppress(previous);
@@ -580,7 +585,8 @@ acip_transport_t *acip_async_tcp_accepted_create(platform_event_stream_t *stream
   tcp->queued_receive = true;
   asciichat_error_t result = platform_event_stream_start(stream, client_read, client_closed, tcp);
   if (result != ASCIICHAT_OK) {
-    // The stream retains its callbacks on startup failure; release their state after close completes.
+    // The stream retains its callbacks on startup failure; release their state
+    // after close completes.
     tcp->destroy_on_close = transport;
     platform_event_stream_close(stream, result);
     return NULL;

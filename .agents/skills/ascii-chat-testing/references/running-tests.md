@@ -11,7 +11,7 @@ cmake --build build --target test_unit_crypto_crypto_handshake
 ctest --test-dir build -R '^test_unit_crypto_crypto_handshake$' --no-tests=error --output-on-failure
 # Replace case_name with an actual case. Criterion filters are globs; CTest -R is regex.
 TESTING=1 CRITERION_TEST=1 BUILD_DIR="$PWD/build" \
-  build/bin/test_unit_crypto_crypto_handshake --filter '*case_name*' --jobs 1 --verbose
+	build/bin/test_unit_crypto_crypto_handshake --filter '*case_name*' --jobs 1 --verbose
 ctest --test-dir build -L '^contract$' --no-tests=error --output-on-failure
 ```
 
@@ -84,7 +84,7 @@ uv run --frozen python -m pytest tests/python/tests/integration/network --ascii-
 uv run --frozen python -m pytest tests/python/tests/integration/network/test_server_client_lifecycle.py --ascii-chat-binary build/bin/ascii-chat
 uv run --frozen python -m pytest tests/python/tests/integration/terminal_ui --ascii-chat-binary build/bin/ascii-chat
 python tests/integration/network_terminal_backpressure.py \
-  --binary build/bin/ascii-chat --output build/backpressure
+	--binary build/bin/ascii-chat --output build/backpressure
 # Harness unit tests are separate from exercising real processes:
 uv run --frozen python -m pytest tests/python/tests/unit/test_receive_timing.py
 ```

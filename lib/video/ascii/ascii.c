@@ -5,41 +5,41 @@
 /**
  * @file video/ascii.c
  * @ingroup video
- * @brief 🖼️ Image-to-ASCII conversion with SIMD acceleration, color matching, and terminal optimization
+ * @brief 🖼️ Image-to-ASCII conversion with SIMD acceleration, color matching,
+ * and terminal optimization
  */
 
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/too_small.h>
 
 #include <ascii-chat/ui/frame_buffer.h>
+#include <ascii-chat/util/utf8.h>
+#include <math.h>
 #include <stdint.h>
-#include <sys/types.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <ascii-chat/util/utf8.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <sys/types.h>
 #include <time.h>
-#include <math.h>
 
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <libplatform/terminal.h>
 
-#include <ascii-chat/video/ascii/ascii.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/video/rgba/image.h>
-#include <ascii-chat/video/rgba/color_filter.h>
 #include <ascii-chat/util/aspect_ratio.h>
 #include <ascii-chat/util/overflow.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/video/webcam/webcam.h>
-#include <options/options.h>
+#include <ascii-chat/video/ascii/ascii.h>
 #include <ascii-chat/video/ascii/common.h>
-#include <ascii-chat/video/ascii/scalar/halfblock.h>
 #include <ascii-chat/video/ascii/scalar/background.h>
 #include <ascii-chat/video/ascii/scalar/foreground.h>
+#include <ascii-chat/video/ascii/scalar/halfblock.h>
+#include <ascii-chat/video/rgba/color_filter.h>
+#include <ascii-chat/video/rgba/image.h>
+#include <ascii-chat/video/webcam/webcam.h>
+#include <options/options.h>
 
 /* ============================================================================
  * ASCII Art Video Processing
@@ -133,7 +133,8 @@ asciichat_error_t ascii_write_init(int fd, bool reset_terminal) {
 
   // Only apply terminal control sequences if:
   // 1. reset_terminal is true (caller wants terminal reset)
-  // 2. terminal_should_use_control_sequences() confirms it's safe (TTY, not snapshot, not testing)
+  // 2. terminal_should_use_control_sequences() confirms it's safe (TTY, not
+  // snapshot, not testing)
   if (reset_terminal && terminal_should_use_control_sequences(fd, GET_OPTION(snapshot_mode))) {
     ui_controller_redraw();
 
@@ -171,7 +172,8 @@ char *ascii_convert(image_t *original, const ssize_t width, const ssize_t height
   ssize_t resized_width = width;
   ssize_t resized_height = height;
 
-  // If stretch is enabled, use full dimensions, otherwise calculate aspect ratio
+  // If stretch is enabled, use full dimensions, otherwise calculate aspect
+  // ratio
   if (_aspect_ratio) {
     // The server now provides images at width*2 x height pixels
     // The aspect_ratio function will handle terminal character aspect ratio
@@ -288,7 +290,9 @@ char *ascii_convert_with_buffers_stabilized(const image_t *original, const ssize
 
   // Validate original image dimensions to detect corruption
   if (original->w <= 0 || original->w > 10000 || original->h <= 0 || original->h > 10000) {
-    log_error("Invalid original image dimensions detected: w=%d, h=%d (likely corrupted)", original->w, original->h);
+    log_error("Invalid original image dimensions detected: w=%d, h=%d (likely "
+              "corrupted)",
+              original->w, original->h);
     return NULL;
   }
 
@@ -301,7 +305,8 @@ char *ascii_convert_with_buffers_stabilized(const image_t *original, const ssize
   ssize_t resized_width = width;
   ssize_t resized_height = height;
 
-  // Both contain and cover produce a complete viewport, including any black bars.
+  // Both contain and cover produce a complete viewport, including any black
+  // bars.
 
   // Preserve an 8x8 sample grid for each glyph in the experimental renderer.
   bool explicit_palette = caps->palette_explicit;
@@ -316,12 +321,14 @@ char *ascii_convert_with_buffers_stabilized(const image_t *original, const ssize
     resized_height *= 8;
   }
 
-  // Half-block mode doubles height for 2x vertical resolution (AFTER aspect ratio)
+  // Half-block mode doubles height for 2x vertical resolution (AFTER aspect
+  // ratio)
   if (caps->render_mode == RENDER_MODE_HALF_BLOCK) {
     resized_height = resized_height * 2;
   }
 
-  // Fitting is performed inside the pixel viewport, so ANSI padding is not needed.
+  // Fitting is performed inside the pixel viewport, so ANSI padding is not
+  // needed.
   size_t pad_width = 0;
   size_t pad_height = 0;
 
@@ -361,7 +368,8 @@ char *ascii_convert_with_buffers_stabilized(const image_t *original, const ssize
   uint64_t prof_resize_start_ns = prof_alloc_end_ns;
 
   if (use_aspect_ratio && !stretch) {
-    // Fit using terminal cells; half-block pixel height is only the sampling resolution.
+    // Fit using terminal cells; half-block pixel height is only the sampling
+    // resolution.
     if (contain)
       image_resize_contain(original, resized, width, height);
     else
@@ -372,7 +380,8 @@ char *ascii_convert_with_buffers_stabilized(const image_t *original, const ssize
 
   uint64_t prof_resize_end_ns = time_get_ns();
 
-  // Check original image before resize (validate dimensions to prevent integer overflow)
+  // Check original image before resize (validate dimensions to prevent integer
+  // overflow)
   int orig_black = 0, orig_total = 0;
   if (original->w > 0 && original->w <= 10000 && original->h > 0 && original->h <= 10000) {
     int64_t total_pixels = (int64_t)original->w * original->h;
@@ -383,8 +392,10 @@ char *ascii_convert_with_buffers_stabilized(const image_t *original, const ssize
       if (p.r == 0 && p.g == 0 && p.b == 0)
         orig_black++;
     }
-    log_debug_every(5 * NS_PER_SEC_INT, ">>> ORIGINAL image: %d/%d pixels are black (%.1f%%), first pixel=RGB(%d,%d,%d)\n", orig_black, orig_total,
-                    orig_total > 0 ? 100.0 * orig_black / orig_total : 0, original->pixels[0].r, original->pixels[0].g, original->pixels[0].b);
+    log_debug_every(5 * NS_PER_SEC_INT,
+                    ">>> ORIGINAL image: %d/%d pixels are black (%.1f%%), "
+                    "first pixel=RGB(%d,%d,%d)\n",
+                    orig_black, orig_total, orig_total > 0 ? 100.0 * orig_black / orig_total : 0, original->pixels[0].r, original->pixels[0].g, original->pixels[0].b);
   } else {
     log_warn("Skipping debug check: corrupted image dimensions (w=%d, h=%d)", original->w, original->h);
   }
@@ -404,8 +415,10 @@ char *ascii_convert_with_buffers_stabilized(const image_t *original, const ssize
     if (p.r == 0 && p.g == 0 && p.b == 0)
       black_pixels++;
   }
-  log_debug_every(5 * NS_PER_SEC_INT, ">>> Resized image check: %d/%d pixels are black (%.1f%%), first pixel=RGB(%d,%d,%d)\n", black_pixels, total_pixels,
-                  total_pixels > 0 ? 100.0 * black_pixels / total_pixels : 0, resized->pixels[0].r, resized->pixels[0].g, resized->pixels[0].b);
+  log_debug_every(5 * NS_PER_SEC_INT,
+                  ">>> Resized image check: %d/%d pixels are black (%.1f%%), "
+                  "first pixel=RGB(%d,%d,%d)\n",
+                  black_pixels, total_pixels, total_pixels > 0 ? 100.0 * black_pixels / total_pixels : 0, resized->pixels[0].r, resized->pixels[0].g, resized->pixels[0].b);
 
   // Apply the target client's filter after resizing, so it is scoped to this
   // client and never mutates the shared source frame.
@@ -417,7 +430,8 @@ char *ascii_convert_with_buffers_stabilized(const image_t *original, const ssize
   }
 
   // Use the capability-aware image printing function with client's palette
-  // History belongs to this stream and is scoped to the current thread's conversion.
+  // History belongs to this stream and is scoped to the current thread's
+  // conversion.
   ascii_stabilizer_t *active_stabilizer = NULL;
   if (stabilizer) {
     uint64_t configuration = 1469598103934665603ULL;
@@ -476,7 +490,9 @@ char *ascii_convert_with_buffers_stabilized(const image_t *original, const ssize
 
   size_t ascii_len = strlen(ascii);
   if (ascii_len == 0) {
-    log_error("Capability-aware ASCII conversion returned empty string (resized dimensions: %dx%d)", resized->w, resized->h);
+    log_error("Capability-aware ASCII conversion returned empty string "
+              "(resized dimensions: %dx%d)",
+              resized->w, resized->h);
     if (!output)
       SAFE_FREE(ascii);
     if (!workspace)
@@ -491,8 +507,10 @@ char *ascii_convert_with_buffers_stabilized(const image_t *original, const ssize
   uint64_t prof_pad_end_ns = time_get_ns();
 
   uint64_t pad_time_ns = time_elapsed_ns(prof_pad_start_ns, prof_pad_end_ns);
-  log_debug_every(US_PER_SEC_INT, "ASCII_STAGE: alloc_ms=%.3f resize_ms=%.3f glyph_ms=%.3f padding_ms=%.3f bytes=%zu", (double)alloc_time_us / 1000, (double)resize_time_us / 1000,
-                  (double)print_time_us / 1000, (double)pad_time_ns / NS_PER_MS_INT, ascii_len);
+  log_debug_every(US_PER_SEC_INT,
+                  "ASCII_STAGE: alloc_ms=%.3f resize_ms=%.3f glyph_ms=%.3f "
+                  "padding_ms=%.3f bytes=%zu",
+                  (double)alloc_time_us / 1000, (double)resize_time_us / 1000, (double)print_time_us / 1000, (double)pad_time_ns / NS_PER_MS_INT, ascii_len);
 
   if (!workspace)
     image_destroy(resized);
@@ -500,8 +518,8 @@ char *ascii_convert_with_buffers_stabilized(const image_t *original, const ssize
   return ascii_padded;
 }
 
-// NOTE: ascii_convert_with_custom_palette removed - use ascii_convert_with_capabilities() with enhanced
-// terminal_capabilities_t
+// NOTE: ascii_convert_with_custom_palette removed - use
+// ascii_convert_with_capabilities() with enhanced terminal_capabilities_t
 
 asciichat_error_t ascii_write(const char *frame) {
   if (frame == NULL) {
@@ -530,7 +548,8 @@ void ascii_write_destroy(int fd, bool reset_terminal) {
   // cursor_reset(fd);
   // Only restore terminal state if:
   // 1. reset_terminal is true (caller wants terminal restore)
-  // 2. terminal_should_use_control_sequences() confirms it's safe (TTY, not snapshot, not testing)
+  // 2. terminal_should_use_control_sequences() confirms it's safe (TTY, not
+  // snapshot, not testing)
   if (reset_terminal && terminal_should_use_control_sequences(fd, GET_OPTION(snapshot_mode))) {
     // Show cursor using platform abstraction
     if (ui_controller_write(fd, "\033[?25h", 6) != ASCIICHAT_OK) {
@@ -664,7 +683,8 @@ asciichat_error_t ascii_grid_layout(int source_count, int width, int height, int
     float utilization = (float)source_count / (float)(test_cols * test_rows);
 
     // For 2 clients specifically, heavily weight the aspect score
-    // This makes 2 clients naturally go horizontal on wide terminals and vertical on tall ones
+    // This makes 2 clients naturally go horizontal on wide terminals and
+    // vertical on tall ones
     float total_score;
     if (source_count == 2) {
       // For 2 clients, we want the layout that gives the most square-ish cells
@@ -692,7 +712,8 @@ asciichat_error_t ascii_grid_layout(int source_count, int width, int height, int
 }
 
 /**
- * Creates a grid layout from multiple ASCII frame sources with | and _ separators.
+ * Creates a grid layout from multiple ASCII frame sources with | and _
+ * separators.
  *
  * Parameters:
  *   sources       Array of ASCII frame sources to combine
@@ -834,7 +855,8 @@ char *ascii_pad_frame_height(const char *frame, size_t pad_top) {
   }
 
   if (pad_top == 0) {
-    // Nothing to do; return a copy because the caller knows to free() the value.
+    // Nothing to do; return a copy because the caller knows to free() the
+    // value.
     size_t orig_len = strlen(frame);
     char *copy;
     copy = SAFE_MALLOC(orig_len + 1, char *);
@@ -877,7 +899,8 @@ char *ascii_pad_frame_height(const char *frame, size_t pad_top) {
  * @return ASCII art string, or NULL on error
  *
  * Converts an image to ASCII art using the provided terminal capabilities.
- * Automatically selects the best rendering method based on terminal capabilities.
+ * Automatically selects the best rendering method based on terminal
+ * capabilities.
  *
  * @note Returns dynamically allocated string that must be freed by caller.
  */

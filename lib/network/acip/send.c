@@ -12,32 +12,33 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define ACIP_OPUS_INLINE_FRAME_CAPACITY 8
 
-#include <ascii-chat/audio/limits.h>
-#include <ascii-chat/otel.h>
-#include <ascii-chat/network/acip/send.h>
-#include <ascii-chat/network/acip/backpressure.h>
-#include <ascii-chat/network/acip/transport.h>
-#include <ascii-chat/network/acip/security.h>
-#include <ascii-chat/network/packet/packet.h>
-#include <ascii-chat/network/errors.h>
-#include <ascii-chat/buffer.h>
-#include <ascii-chat/util/overflow.h>
-#include <ascii-chat/util/endian.h>
-#include <ascii-chat/util/time.h>
 #include <ascii-chat/asciichat_errno.h>
-#include <recast/defer.h>
-#include <ascii-chat/log/log.h>
 #include <ascii-chat/audio/audio.h>
-#include <string.h>
-#include <math.h>
+#include <ascii-chat/audio/limits.h>
+#include <ascii-chat/buffer.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/network/acip/backpressure.h>
+#include <ascii-chat/network/acip/security.h>
+#include <ascii-chat/network/acip/send.h>
+#include <ascii-chat/network/acip/transport.h>
 #include <ascii-chat/network/crc32.h>
+#include <ascii-chat/network/errors.h>
+#include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/otel.h>
+#include <ascii-chat/util/endian.h>
+#include <ascii-chat/util/overflow.h>
+#include <ascii-chat/util/time.h>
+#include <math.h>
+#include <recast/defer.h>
+#include <string.h>
 #include <time.h>
 // =============================================================================
 // Packet Helper (wraps payload with header and sends via transport)
 // =============================================================================
 
 /**
- * @brief Send packet via transport with proper header (exported for generic wrappers)
+ * @brief Send packet via transport with proper header (exported for generic
+ * wrappers)
  *
  * Wraps payload in ACIP packet header and sends via transport.
  * Handles CRC32 calculation and network byte order conversion.
@@ -308,7 +309,8 @@ asciichat_error_t acip_send_audio_batch(acip_transport_t *transport, const float
   });
   _Static_assert(sizeof(float) == sizeof(uint32_t), "ACIP audio requires 32-bit floats");
   for (uint32_t i = 0; i < num_samples; ++i) {
-    // Inspect the exponent before arithmetic, including builds that assume finite floats.
+    // Inspect the exponent before arithmetic, including builds that assume
+    // finite floats.
     uint32_t sample_bits;
     memcpy(&sample_bits, &samples[i], sizeof(sample_bits));
     if ((sample_bits & UINT32_C(0x7f800000)) == UINT32_C(0x7f800000)) {
@@ -329,8 +331,8 @@ asciichat_error_t acip_send_audio_opus(acip_transport_t *transport, const void *
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
   }
 
-  // Convert single opus frame to batch format (frame_count=1) with standard parameters
-  // Standard: 48kHz sample rate, 20ms frame duration
+  // Convert single opus frame to batch format (frame_count=1) with standard
+  // parameters Standard: 48kHz sample rate, 20ms frame duration
   uint16_t frame_sizes[1] = {(uint16_t)opus_len};
   return acip_send_audio_opus_batch(transport, opus_data, opus_len, frame_sizes, 1, AUDIO_SAMPLE_RATE, CLIENT_AUDIO_PIPELINE_FRAME_MS);
 }

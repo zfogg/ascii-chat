@@ -1,7 +1,7 @@
-#include <ascii-chat/common.h>
-#include <ascii-chat/video/ascii/render/render.h>
 #include "glyph.h"
 #include "luminance.h"
+#include <ascii-chat/common.h>
+#include <ascii-chat/video/ascii/render/render.h>
 
 char *ascii_render_image(const image_t *image, const ascii_render_options_t *options) {
   if (!options) {

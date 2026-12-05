@@ -4,15 +4,16 @@
  * @ingroup options
  */
 
-#include <string.h>
-#include <stdio.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/options/completions/powershell.h>
 #include <ascii-chat/options/registry.h>
-#include <ascii-chat/common.h>
+#include <stdio.h>
+#include <string.h>
 
 /**
  * Escape help text for PowerShell
- * PowerShell uses single quotes, so single quotes need to be escaped by doubling them
+ * PowerShell uses single quotes, so single quotes need to be escaped by
+ * doubling them
  */
 static void ps_escape_help(FILE *output, const char *text) {
   if (!text) {
@@ -66,7 +67,8 @@ static void ps_write_option(FILE *output, const option_descriptor_t *opt) {
       fprintf(output, ") }\n");
       return;
     } else if (meta->examples && meta->examples[0] != NULL) {
-      // Example values (practical values, higher priority than calculated ranges)
+      // Example values (practical values, higher priority than calculated
+      // ranges)
       if (opt->short_name != '\0') {
         fprintf(output, "    @{ Name = '-%c'; Description = '", opt->short_name);
         ps_escape_help(output, opt->help_text);
@@ -134,17 +136,20 @@ asciichat_error_t completions_generate_powershell(FILE *output) {
 
   fprintf(output, "# PowerShell completion script for ascii-chat\n"
                   "# Generated from options registry - DO NOT EDIT MANUALLY\n"
-                  "# Usage: ascii-chat --completions powershell | Out-String | Invoke-Expression\n"
+                  "# Usage: ascii-chat --completions powershell | Out-String | "
+                  "Invoke-Expression\n"
                   "\n"
                   "$script:AsciiChatCompleter = {\n"
                   "  param($wordToComplete, $commandAst, $cursorPosition)\n"
                   "\n"
-                  "  $words = @($commandAst.CommandElements | ForEach-Object { if ($null -ne $_.Value) { $_.Value } "
+                  "  $words = @($commandAst.CommandElements | ForEach-Object { "
+                  "if ($null -ne $_.Value) { $_.Value } "
                   "else { $_.Extent.Text } })\n"
                   "  $mode = $null\n"
                   "\n"
                   "  foreach ($word in $words) {\n"
-                  "    if ($word -in @('server', 'client', 'mirror', 'discovery-service', 'mcp-server')) {\n"
+                  "    if ($word -in @('server', 'client', 'mirror', "
+                  "'discovery-service', 'mcp-server')) {\n"
                   "      $mode = $word\n"
                   "      break\n"
                   "    }\n"
@@ -240,29 +245,37 @@ asciichat_error_t completions_generate_powershell(FILE *output) {
                   "\n"
                   "  $previousIndex = $words.Count - 1\n"
                   "  if ($wordToComplete) { $previousIndex-- }\n"
-                  "  $valueOption = $options | Where-Object { $_.Name -eq $words[$previousIndex] } | Select-Object -First 1\n"
+                  "  $valueOption = $options | Where-Object { $_.Name -eq "
+                  "$words[$previousIndex] } | Select-Object -First 1\n"
                   "  if ($valueOption.Values -and -not $wordToComplete.StartsWith('-')) {\n"
-                  "    $valueOption.Values | Where-Object { $_ -like \"$wordToComplete*\" } | ForEach-Object {\n"
-                  "      [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $valueOption.Description)\n"
+                  "    $valueOption.Values | Where-Object { $_ -like \"$wordToComplete*\" "
+                  "} | ForEach-Object {\n"
+                  "      [System.Management.Automation.CompletionResult]::new($_, $_, "
+                  "'ParameterValue', $valueOption.Description)\n"
                   "    }\n"
                   "    return\n"
                   "  }\n"
                   "\n"
                   "  if (-not $mode -and -not $wordToComplete.StartsWith('-')) {\n"
-                  "    @('server', 'client', 'mirror', 'discovery-service', 'mcp-server') | Where-Object { $_ -like "
+                  "    @('server', 'client', 'mirror', 'discovery-service', 'mcp-server') "
+                  "| Where-Object { $_ -like "
                   "\"$wordToComplete*\" } | "
                   "ForEach-Object {\n"
-                  "      [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', \"Mode: $_\")\n"
+                  "      [System.Management.Automation.CompletionResult]::new($_, $_, "
+                  "'ParameterValue', \"Mode: $_\")\n"
                   "    }\n"
                   "  } else {\n"
-                  "    $options | Sort-Object -Property Name -Unique | Where-Object { $_.Name -like \"$wordToComplete*\" } | "
+                  "    $options | Sort-Object -Property Name -Unique | Where-Object { "
+                  "$_.Name -like \"$wordToComplete*\" } | "
                   "ForEach-Object {\n"
-                  "      [System.Management.Automation.CompletionResult]::new($_.Name, $_.Name, 'ParameterName', $_.Description)\n"
+                  "      [System.Management.Automation.CompletionResult]::new($_.Name, "
+                  "$_.Name, 'ParameterName', $_.Description)\n"
                   "    }\n"
                   "  }\n"
                   "}\n"
                   "\n"
-                  "Register-ArgumentCompleter -Native -CommandName ascii-chat -ScriptBlock $script:AsciiChatCompleter\n");
+                  "Register-ArgumentCompleter -Native -CommandName ascii-chat -ScriptBlock "
+                  "$script:AsciiChatCompleter\n");
 
   return ASCIICHAT_OK;
 }

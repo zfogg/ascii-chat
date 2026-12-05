@@ -10,25 +10,26 @@
  * - mDNS discovery: discovery_mdns_query() - core implementation (this module)
  * - ACDS discovery: ACDS client implementation for centralized lookup
  * - Parallel coordination: Concurrent threads with "race to success" semantics
- * - UI wrapper: lan_discovery.c calls discovery_mdns_query() for interactive selection
+ * - UI wrapper: lan_discovery.c calls discovery_mdns_query() for interactive
+ * selection
  */
 
 #include <ascii-chat/common/limits.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/tui/notice.h>
 
-#include <ascii-chat/network/mdns/discovery.h>
-#include <ascii-chat/tui/mdns.h> // For ui_mdns_server_t struct only
-#include <ascii-chat/network/acip/acds_client.h>
-#include <libplatform/thread.h>
-#include <libplatform/mutex.h>
-#include <libplatform/cond.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/network/acip/acds_client.h>
+#include <ascii-chat/network/mdns/discovery.h>
 #include <ascii-chat/network/mdns/mdns.h>
+#include <ascii-chat/tui/mdns.h> // For ui_mdns_server_t struct only
 #include <ascii-chat/util/time.h>
-#include <string.h>
 #include <ctype.h>
+#include <libplatform/cond.h>
+#include <libplatform/mutex.h>
+#include <libplatform/thread.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 
 // ============================================================================
@@ -92,8 +93,9 @@ asciichat_error_t hex_to_pubkey(const char *hex_str, uint8_t pubkey_out[ED25519_
   return ASCIICHAT_OK;
 }
 
-// NOTE: is_session_string() has been moved to lib/discovery/strings.c with enhanced
-// validation against cached wordlists. See that module for the implementation.
+// NOTE: is_session_string() has been moved to lib/discovery/strings.c with
+// enhanced validation against cached wordlists. See that module for the
+// implementation.
 
 // ============================================================================
 // TXT Record Parsing
@@ -179,13 +181,15 @@ static void discovery_mdns_callback(const asciichat_mdns_discovery_t *discovery,
 }
 
 /**
- * @brief Public mDNS query function used by both parallel discovery and TUI wrapper
+ * @brief Public mDNS query function used by both parallel discovery and TUI
+ * wrapper
  *
  * @param timeout_ms Query timeout in milliseconds
  * @param max_servers Maximum servers to discover
  * @param quiet If true, suppresses progress messages
  * @param out_count Output: number of servers discovered
- * @return Array of discovered servers, or NULL on error. Use discovery_mdns_destroy() to free.
+ * @return Array of discovered servers, or NULL on error. Use
+ * discovery_mdns_destroy() to free.
  */
 ui_mdns_server_t *discovery_mdns_query(int timeout_ms, int max_servers, bool quiet, int *out_count) {
   if (!out_count) {
@@ -219,7 +223,9 @@ ui_mdns_server_t *discovery_mdns_query(int timeout_ms, int max_servers, bool qui
   memset(state.servers, 0, state.capacity * sizeof(ui_mdns_server_t));
 
   if (!quiet) {
-    log_info("mDNS: Searching for ascii-chat servers on local network (timeout: %dms)", state.timeout_ms);
+    log_info("mDNS: Searching for ascii-chat servers on local network "
+             "(timeout: %dms)",
+             state.timeout_ms);
     printf("🔍 Searching for ascii-chat servers on LAN...\n");
   }
 
@@ -436,7 +442,8 @@ static void *acds_thread_fn(void *arg) {
     if (memcmp(lookup_result.host_pubkey, ctx->config->expected_pubkey, ED25519_PUBLIC_KEY_SIZE) != 0) {
       NOTICE(DANGER, "DISCOVERED HOST KEY MISMATCH",
              "The discovered session host key does not match the expected key.\n"
-             "Possible man-in-the-middle attack. This discovery result was rejected.");
+             "Possible man-in-the-middle attack. This discovery result was "
+             "rejected.");
       acds_client_disconnect(&client);
       mutex_lock(&ctx->state->lock);
       ctx->state->acds_done = true;
@@ -558,7 +565,8 @@ asciichat_error_t discover_session_parallel(const char *session_string, const di
   if (config->insecure_mode && !config->expected_pubkey)
     NOTICE(DANGER, "DISCOVERY HOST VERIFICATION DISABLED",
            "Insecure discovery is enabled without an expected host key.\n"
-           "The discovered host identity cannot be verified; this is vulnerable to man-in-the-middle attacks.");
+           "The discovered host identity cannot be verified; this is "
+           "vulnerable to man-in-the-middle attacks.");
 
   if (!use_acds) {
     log_debug("Discovery: mDNS-only mode (no --server-key and no --acds-insecure)");

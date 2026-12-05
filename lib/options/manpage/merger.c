@@ -10,10 +10,10 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define MANPAGE_INITIAL_BUFFER_SIZE 512
 
-#include <ascii-chat/options/manpage/merger.h>
-#include <ascii-chat/options/manpage/formatter.h>
-#include <ascii-chat/log/log.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/options/manpage/formatter.h>
+#include <ascii-chat/options/manpage/merger.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -114,7 +114,8 @@ asciichat_error_t manpage_merger_generate_usage(const options_config_t *config, 
       offset += safe_snprintf(buffer + offset, buffer_capacity - offset, " %s", usage->positional);
     }
     if (usage->show_options) {
-      // Use mode-specific options suffix for mode commands, regular options for binary-level
+      // Use mode-specific options suffix for mode commands, regular options for
+      // binary-level
       if (usage->mode && strcmp(usage->mode, "<mode>") != 0) {
         offset += safe_snprintf(buffer + offset, buffer_capacity - offset, " [mode-options...]");
       } else {

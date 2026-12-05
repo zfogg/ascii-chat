@@ -49,13 +49,13 @@
  * @date February 2026
  */
 
-#include <ascii-chat/common/limits.h>
-#include <stdint.h>
-#include <stdbool.h>
-#include <libplatform/atomic.h>
 #include "../../common.h"
 #include "../../thread_pool.h"
+#include <ascii-chat/common/limits.h>
+#include <libplatform/atomic.h>
 #include <libwebsockets.h>
+#include <stdbool.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -90,23 +90,27 @@ typedef void *(*websocket_client_handler_fn)(void *arg);
  */
 typedef struct {
   acip_transport_t *transport;            ///< ACIP transport for this client
-  char client_ip[IP_ADDRESS_BUFFER_SIZE]; ///< Client IP address (for logging/rate limiting)
+  char client_ip[IP_ADDRESS_BUFFER_SIZE]; ///< Client IP address (for
+                                          ///< logging/rate limiting)
   int client_port;                        ///< Client port
-  void *user_data;                        ///< User-provided data from server config
-  bool is_secure;                         ///< True if connection is using TLS (wss://)
-  bool auth_required;                     ///< True if client authentication is required
+  void *user_data;    ///< User-provided data from server config
+  bool is_secure;     ///< True if connection is using TLS (wss://)
+  bool auth_required; ///< True if client authentication is required
 } websocket_client_context_t;
 
 /**
  * @brief Listener settings and callbacks used to create a WebSocket server.
  */
 typedef struct {
-  int port;                                   ///< Port to listen on
-  const char *bind_address;                   ///< Numeric local address to listen on (never a wildcard by default)
+  int port;                 ///< Port to listen on
+  const char *bind_address; ///< Numeric local address to listen on (never a
+                            ///< wildcard by default)
   websocket_client_handler_fn client_handler; ///< Handler for new connections
   void *user_data;                            ///< User data passed to handlers
-  const char *tls_cert_path;                  ///< TLS certificate file path (optional, for wss://)
-  const char *tls_key_path;                   ///< TLS private key file path (optional, for wss://)
+  const char
+      *tls_cert_path; ///< TLS certificate file path (optional, for wss://)
+  const char
+      *tls_key_path; ///< TLS private key file path (optional, for wss://)
 } websocket_server_config_t;
 
 /**
@@ -118,8 +122,9 @@ struct websocket_server {
   void *user_data;                     ///< User data for handlers
   atomic_t running;                    ///< Server running flag
   int port;                            ///< Listening port
-  bool tls_enabled;                    ///< True when this listener is configured with TLS credentials
-  struct thread_pool *handler_pool;    ///< Thread pool for queueing handler work
+  bool tls_enabled; ///< True when this listener is configured with TLS
+                    ///< credentials
+  struct thread_pool *handler_pool; ///< Thread pool for queueing handler work
 };
 
 /**
@@ -131,7 +136,9 @@ struct websocket_server {
  * @param config Server configuration
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t websocket_server_init(websocket_server_t *server, const websocket_server_config_t *config);
+asciichat_error_t
+websocket_server_init(websocket_server_t *server,
+                      const websocket_server_config_t *config);
 
 /**
  * @brief Run WebSocket server event loop

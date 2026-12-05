@@ -92,12 +92,12 @@ brew install libasciichat
 
 ```bash
 # Stable releases
-paru -S ascii-chat           # Runtime binary
-paru -S libasciichat         # Development libraries (headers, libs, docs)
+paru -S ascii-chat   # Runtime binary
+paru -S libasciichat # Development libraries (headers, libs, docs)
 
 # Latest git versions (recommended for development)
-paru -S ascii-chat-git       # Runtime binary from git
-paru -S libasciichat-git     # Development libraries from git
+paru -S ascii-chat-git   # Runtime binary from git
+paru -S libasciichat-git # Development libraries from git
 ```
 
 **Windows (Scoop):**
@@ -143,7 +143,7 @@ cd ascii-chat
 git submodule update --init --recursive
 
 # 3. Install dependencies (see supported platforms above)
-./scripts/install-deps.sh     # Linux or macOS
+./scripts/install-deps.sh # Linux or macOS
 # ./scripts/install-deps.ps1  # Windows
 
 # 4. Configure and build with Clang and Ninja
@@ -158,9 +158,9 @@ cmake --install build
 ascii-chat --help
 man ascii-chat
 # Use ascii-chat
-ascii-chat mirror -S -D 0  # Take an ASCII art selfie with your webcam
-ascii-chat server          # Start server
-ascii-chat client          # Connect client (in another terminal)
+ascii-chat mirror -S -D 0 # Take an ASCII art selfie with your webcam
+ascii-chat server         # Start server
+ascii-chat client         # Connect client (in another terminal)
 ```
 
 For detailed build instructions, configuration options, and troubleshooting, see the **[Build System Documentation](https://zfogg.github.io/ascii-chat/group__build.html)**.
@@ -212,28 +212,28 @@ ascii-chat uses a unified binary with `server`, `client`, `mirror`, `discovery`,
 **Get help:**
 
 ```bash
-ascii-chat --help                      # Top-level help
-ascii-chat server --help               # Server-specific help
-ascii-chat client --help               # Client-specific help
-ascii-chat mirror --help               # Mirror-specific help
-ascii-chat discovery --help             # Discovery-specific help
-ascii-chat discovery-service --help     # Discovery-service-specific help
-ascii-chat mcp-server --help            # MCP server help
+ascii-chat --help                   # Top-level help
+ascii-chat server --help            # Server-specific help
+ascii-chat client --help            # Client-specific help
+ascii-chat mirror --help            # Mirror-specific help
+ascii-chat discovery --help         # Discovery-specific help
+ascii-chat discovery-service --help # Discovery-service-specific help
+ascii-chat mcp-server --help        # MCP server help
 ```
 
 **Read the installed manual:**
 
 ```bash
-man 1 ascii-chat       # Main manual page
-man 5 ascii-chat       # File formats
+man 1 ascii-chat # Main manual page
+man 5 ascii-chat # File formats
 ```
 
 **Or create it from source:**
 
 ```bash
 cmake --build build --target man1 --target man5
-man build/share/man/man1/ascii-chat.1     # Main manual page
-man build/share/man/man5/ascii-chat.5     # File formats
+man build/share/man/man1/ascii-chat.1 # Main manual page
+man build/share/man/man5/ascii-chat.5 # File formats
 ```
 
 **Or view online:**
@@ -283,7 +283,7 @@ export FPATH=$(brew --prefix)/share/zsh/site-functions:$FPATH
 
 # Bash: if you have a custom BASH_COMPLETION_USER_DIR
 export BASH_COMPLETION_USER_DIR=~/.bash-completions
-ascii-chat --completions bash > $BASH_COMPLETION_USER_DIR/completions/ascii-chat.bash
+ascii-chat --completions bash >$BASH_COMPLETION_USER_DIR/completions/ascii-chat.bash
 ```
 
 **If building from source or without a package manager:** Generate completions on-demand:
@@ -466,8 +466,8 @@ ascii-chat is built on a modern, reusable C library called **libasciichat** that
 brew install libasciichat
 
 # Arch Linux (AUR)
-paru -S libasciichat       # Stable release
-paru -S libasciichat-git   # Latest from git
+paru -S libasciichat     # Stable release
+paru -S libasciichat-git # Latest from git
 ```
 
 The library headers, static and shared libraries, and API documentation are included. Installation also provides CMake config files (`asciichatConfig.cmake`) and pkg-config metadata (`libasciichat.pc`) for integration into your own projects.
@@ -666,7 +666,6 @@ Catch2 v3 is supported by the native Windows Clang build. Use the same CTest lab
 
 # INFO: powershell doesn't like when you pass -Verbose to a script - use -VerboseOutput
 ./tests/tools/run-docker-tests.ps1 unit options -VerboseOutput
-
 ```
 
 The Docker script automatically:

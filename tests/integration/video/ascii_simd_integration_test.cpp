@@ -7,7 +7,8 @@
 #include <string.h>
 
 #include <ascii-chat/video/rgba/video_frame.h>
-TEST_CASE("ascii_simd_integration/quality_metrics_collection", "[ascii_simd_integration] [integration]") {
+TEST_CASE("ascii_simd_integration/quality_metrics_collection",
+          "[ascii_simd_integration] [integration]") {
   video_frame_buffer_t *vfb = video_frame_buffer_create("quality_test");
 
   // Write multiple frames and consume them to avoid dropping

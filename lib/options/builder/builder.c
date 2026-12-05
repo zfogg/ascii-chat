@@ -11,25 +11,24 @@
 #define OPTIONS_MAX_INT_DEFAULTS 256
 #define OPTIONS_MAX_DOUBLE_DEFAULTS 1024
 
-#include <defer.h>
-#include <ascii-chat/options/enums.h>
-#include <ascii-chat/options/builder/internal.h>
-#include <ascii-chat/options/builder.h>
-#include <ascii-chat/options/common.h>
+#include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/options/builder.h>
+#include <ascii-chat/options/builder/internal.h>
+#include <ascii-chat/options/common.h>
+#include <ascii-chat/options/enums.h>
 #include <ascii-chat/options/layout.h>
+#include <ascii-chat/util/string.h>
+#include <ascii-chat/util/utf8.h>
+#include <defer.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <libplatform/terminal.h>
-#include <ascii-chat/asciichat_errno.h>
-#include <ascii-chat/util/utf8.h>
-#include <ascii-chat/util/string.h>
-#include <stdlib.h>
-#include <string.h>
 #include <limits.h>
 #include <stdarg.h>
+#include <stdlib.h>
+#include <string.h>
 
 // Use platform utilities
 #include <libplatform/terminal.h>
@@ -76,8 +75,8 @@ static size_t g_int_defaults_counter = 0;
 /**
  * @brief Get help placeholder string for an option type
  * @param desc Option descriptor
- * @return Pointer to string literal ("INTEGER", "NUMBER", "STRING", "VALUE", "[BOOLEAN]"), custom placeholder, or empty
- * string
+ * @return Pointer to string literal ("INTEGER", "NUMBER", "STRING", "VALUE",
+ * "[BOOLEAN]"), custom placeholder, or empty string
  */
 const char *get_option_help_placeholder_str(const option_descriptor_t *desc) {
   if (!desc) {
@@ -90,7 +89,8 @@ const char *get_option_help_placeholder_str(const option_descriptor_t *desc) {
 
   // For callback options, check if it's a boolean based on enum values
   if (desc->type == OPTION_TYPE_CALLBACK && desc->metadata.enum_values) {
-    // Check if enum values contain OPT_VALUE_TRUE and OPT_VALUE_FALSE (boolean-like)
+    // Check if enum values contain OPT_VALUE_TRUE and OPT_VALUE_FALSE
+    // (boolean-like)
     const char *const *values = desc->metadata.enum_values;
     bool has_true = false, has_false = false;
 
@@ -124,7 +124,8 @@ int format_option_default_value_str(const option_descriptor_t *desc, char *buf, 
     return 0;
   }
 
-  // For callback options with enums, look up the enum string by matching the default value
+  // For callback options with enums, look up the enum string by matching the
+  // default value
   if (desc->type == OPTION_TYPE_CALLBACK && desc->metadata.enum_values && desc->default_value) {
     int default_int_val = 0;
     memcpy(&default_int_val, desc->default_value, sizeof(int));
@@ -137,8 +138,8 @@ int format_option_default_value_str(const option_descriptor_t *desc, char *buf, 
         }
       }
     } else {
-      // Fallback: assume sequential 0-based indices if integer values not provided
-      // Count enum values to check bounds
+      // Fallback: assume sequential 0-based indices if integer values not
+      // provided Count enum values to check bounds
       size_t enum_count = 0;
       while (desc->metadata.enum_values[enum_count] != NULL) {
         enum_count++;
@@ -149,10 +150,12 @@ int format_option_default_value_str(const option_descriptor_t *desc, char *buf, 
     }
   }
 
-  // For callback options storing numeric types (int/double/float), format them as numbers
+  // For callback options storing numeric types (int/double/float), format them
+  // as numbers
   if (desc->type == OPTION_TYPE_CALLBACK && desc->default_value && desc->metadata.enum_values == NULL) {
     // Check if this is a numeric callback by looking for numeric_range metadata
-    // Numeric callbacks have min/max range constraints set (max != 0 indicates a range was set)
+    // Numeric callbacks have min/max range constraints set (max != 0 indicates
+    // a range was set)
     if (desc->metadata.numeric_range.max != 0 || desc->metadata.numeric_range.min != 0) {
       // This is a numeric callback option - extract and format the value
       // Determine if it's int or double based on range (int max is 2147483647)
@@ -219,25 +222,30 @@ bool option_applies_to_mode(const option_descriptor_t *desc, asciichat_mode_t mo
   }
 
   // When for_binary_help is true (i.e., for 'ascii-chat --help'),
-  // show options that apply to the default mode (DISCOVERY) or binary-level options only.
-  // Don't show mode-specific options for other modes (server, client, mirror, discovery-service).
+  // show options that apply to the default mode (DISCOVERY) or binary-level
+  // options only. Don't show mode-specific options for other modes (server,
+  // client, mirror, discovery-service).
   if (for_binary_help) {
-    // Binary-level options or options that apply to discovery mode (the default)
+    // Binary-level options or options that apply to discovery mode (the
+    // default)
     option_mode_bitmask_t default_modes = OPTION_MODE_BINARY | OPTION_MODE_DISCOVERY;
     return (desc->mode_bitmask & default_modes) != 0 && !desc->hide_from_binary_help;
   }
 
-  // For mode-specific help (non-discovery modes), show only options for that mode.
-  // Do not show binary options here unless it also specifically applies to the mode.
-  // The 'mode' parameter is the actual mode (e.g., MODE_CLIENT, MODE_SERVER).
+  // For mode-specific help (non-discovery modes), show only options for that
+  // mode. Do not show binary options here unless it also specifically applies
+  // to the mode. The 'mode' parameter is the actual mode (e.g., MODE_CLIENT,
+  // MODE_SERVER).
   if (mode < 0 || mode >= MODE_INVALID) { // Use MODE_INVALID as upper bound for valid modes
     return false;
   }
   option_mode_bitmask_t mode_bit = (1 << mode);
 
-  // Check if it's a binary option. If so, only show if it also explicitly applies to this mode.
+  // Check if it's a binary option. If so, only show if it also explicitly
+  // applies to this mode.
   if ((desc->mode_bitmask & OPTION_MODE_BINARY) && !(desc->mode_bitmask & mode_bit)) {
-    return false; // Binary options not shown in mode-specific help unless also mode-specific
+    return false; // Binary options not shown in mode-specific help unless also
+                  // mode-specific
   }
 
   bool applies = (desc->mode_bitmask & mode_bit) != 0;
@@ -669,7 +677,8 @@ void options_config_destroy(options_config_t *config) {
   SAFE_FREE(config->custom_sections);
 
   // Free all owned strings before freeing the array
-  // Use SAFE_FREE because platform_strdup uses SAFE_MALLOC (mimalloc on Windows)
+  // Use SAFE_FREE because platform_strdup uses SAFE_MALLOC (mimalloc on
+  // Windows)
   for (size_t i = 0; i < config->num_owned_strings; i++) {
     SAFE_FREE(config->owned_strings[i]);
   }
@@ -803,7 +812,8 @@ void options_builder_add_double(options_builder_t *builder, const char *long_nam
                                 const char *env_var_name, bool (*validate)(const void *), bool optional_arg) {
   ensure_descriptor_capacity(builder);
 
-  // Increased from 256 to 1024 to support multiple test builders without overflow
+  // Increased from 256 to 1024 to support multiple test builders without
+  // overflow
   static double defaults[OPTIONS_MAX_DOUBLE_DEFAULTS];
   static size_t num_defaults = 0;
 
@@ -902,7 +912,8 @@ void options_builder_add_callback(options_builder_t *builder, const char *long_n
  * @param group Group name for help
  * @param required If true, option must be provided
  * @param env_var_name Environment variable fallback (or NULL)
- * @param optional_arg If true, argument is optional (parser receives NULL if not provided)
+ * @param optional_arg If true, argument is optional (parser receives NULL if
+ * not provided)
  */
 void options_builder_add_callback_optional(options_builder_t *builder, const char *long_name, char short_name, size_t offset, const void *default_value, size_t value_size,
                                            bool (*parse_fn)(const char *, void *, char **), const char *help_text, const char *group, bool required, const char *env_var_name, bool optional_arg) {
@@ -1371,7 +1382,8 @@ asciichat_error_t options_config_parse_positional(const options_config_t *config
       return ERROR_USAGE;
     }
 
-    // Advance by consumed args (usually 1, but can be more for multi-arg parsers)
+    // Advance by consumed args (usually 1, but can be more for multi-arg
+    // parsers)
     arg_index += consumed;
   }
 
@@ -1473,13 +1485,16 @@ static bool is_mode_keyword(const char *arg) {
  * An argument is considered a flag if it starts with `-` or is a mode keyword.
  * Special cases:
  * - `--` is treated as the end-of-options marker
- * - Negative numbers are values, not flags, so options such as `-c -1` are parsed correctly
- * - Mode keywords (server, client, mirror, etc.) should not be consumed as values
+ * - Negative numbers are values, not flags, so options such as `-c -1` are
+ * parsed correctly
+ * - Mode keywords (server, client, mirror, etc.) should not be consumed as
+ * values
  */
 static bool is_flag_argument(const char *arg) {
   if (!arg || arg[0] == '\0')
     return false;
-  // Allow "-" as a value (Unix convention for stdin/stdout), but treat other "-" args as flags
+  // Allow "-" as a value (Unix convention for stdin/stdout), but treat other
+  // "-" args as flags
   if (arg[0] == '-' && arg[1] == '\0')
     return false; // Just "-" is a value, not a flag
   if (arg[0] == '-' && arg[1] >= '0' && arg[1] <= '9')
@@ -1526,8 +1541,8 @@ const option_descriptor_t *find_option_descriptor(const options_config_t *config
 /**
  * @brief Parse a single flag with explicit mode_bitmask for validation
  *
- * This variant is called from options_config_parse_unified with the mode_bitmask
- * parameter to ensure proper mode-based option filtering.
+ * This variant is called from options_config_parse_unified with the
+ * mode_bitmask parameter to ensure proper mode-based option filtering.
  *
  * @param config Options configuration
  * @param argv Argument vector
@@ -1567,9 +1582,9 @@ static asciichat_error_t parse_single_flag_with_mode(const options_config_t *con
     equals = strchr(arg, '=');
     if (equals) {
       long_opt_value = equals + 1;
-      // Make a copy of the arg string and null-terminate it to get the option name
-      // This avoids modifying the original argv string, which is important for
-      // thread safety and to prevent issues with forked child processes
+      // Make a copy of the arg string and null-terminate it to get the option
+      // name This avoids modifying the original argv string, which is important
+      // for thread safety and to prevent issues with forked child processes
       size_t arg_len = equals - arg;
       arg_copy = SAFE_MALLOC(arg_len + 1, char *);
       if (arg_copy) {
@@ -1595,10 +1610,11 @@ static asciichat_error_t parse_single_flag_with_mode(const options_config_t *con
   }
 
   // Check if option applies to current mode based on the passed mode_bitmask
-  // Binary-level options (OPTION_MODE_BINARY) are always allowed regardless of detected mode
-  // Only check mode restrictions for mode-specific options
+  // Binary-level options (OPTION_MODE_BINARY) are always allowed regardless of
+  // detected mode Only check mode restrictions for mode-specific options
   if (desc->mode_bitmask != 0 && desc->mode_bitmask != OPTION_MODE_BINARY && !(desc->mode_bitmask & OPTION_MODE_BINARY)) {
-    // Option has specific mode restrictions - check if it applies to current mode
+    // Option has specific mode restrictions - check if it applies to current
+    // mode
     if (!(desc->mode_bitmask & mode_bitmask)) {
       // Option not available in current mode - show where it IS available
       const char *available_modes = format_available_modes(desc->mode_bitmask);
@@ -1616,8 +1632,8 @@ static asciichat_error_t parse_single_flag_with_mode(const options_config_t *con
       opt_value = long_opt_value;
     } else if (argv_index + 1 < argc && !is_flag_argument(argv[argv_index + 1]) &&
                !((strcmp(desc->long_name, "test-pattern") == 0 || strcmp(desc->long_name, "zalgo") == 0) && strspn(argv[argv_index + 1], "0123456789") != strlen(argv[argv_index + 1]))) {
-      // An optional numeric selector must not consume a positional host/session.
-      // Value from next argument
+      // An optional numeric selector must not consume a positional
+      // host/session. Value from next argument
       opt_value = argv[argv_index + 1];
       *consumed_count = 2;
     } else {
@@ -1632,7 +1648,8 @@ static asciichat_error_t parse_single_flag_with_mode(const options_config_t *con
       opt_value = NULL;
     }
   } else if (desc->type == OPTION_TYPE_BOOL) {
-    // All booleans accept explicit values; other following words remain positional.
+    // All booleans accept explicit values; other following words remain
+    // positional.
     if (long_opt_value) {
       // Value came from --name=value
       opt_value = long_opt_value;
@@ -1659,7 +1676,8 @@ static asciichat_error_t parse_single_flag_with_mode(const options_config_t *con
     const option_builder_handler_t *handler = &g_builder_handlers[desc->type];
 
     if (desc->type == OPTION_TYPE_BOOL) {
-      // Boolean flags: pass value if provided (--flag=true/false), otherwise NULL to toggle
+      // Boolean flags: pass value if provided (--flag=true/false), otherwise
+      // NULL to toggle
       asciichat_error_t result = handler->apply_cli(field, opt_value, desc);
       if (result != ASCIICHAT_OK) {
         return result;
@@ -1687,16 +1705,19 @@ static asciichat_error_t parse_single_flag_with_mode(const options_config_t *con
 /**
  * @brief Unified argument parser supporting mixed positional and flag arguments
  *
- * Unlike the traditional two-phase approach, this parser handles both positional
- * and flag arguments in a single pass, allowing them to be intermixed in any order.
+ * Unlike the traditional two-phase approach, this parser handles both
+ * positional and flag arguments in a single pass, allowing them to be
+ * intermixed in any order.
  *
- * Special case: `--` stops all option parsing and treats remaining args as positional.
+ * Special case: `--` stops all option parsing and treats remaining args as
+ * positional.
  *
  * @param config Options configuration
  * @param argc Argument count
  * @param argv Argument vector
  * @param options_struct Options struct to populate
- * @param detected_mode Detected mode for filtering positional args by mode_bitmask
+ * @param detected_mode Detected mode for filtering positional args by
+ * mode_bitmask
  */
 static asciichat_error_t options_config_parse_unified(const options_config_t *config, int argc, char **argv, void *options_struct, option_mode_bitmask_t detected_mode) {
   if (!config || !options_struct) {
@@ -1835,7 +1856,8 @@ asciichat_error_t options_config_validate(const options_config_t *config, const 
       continue;
 
     const void *field = base + desc->offset;
-    // Use handler registry to check if option is set (for required field validation)
+    // Use handler registry to check if option is set (for required field
+    // validation)
     bool is_set = true;
     if (desc->type >= 0 && desc->type < (int)(NUM_OPTION_TYPES)) {
       if (g_builder_handlers[desc->type].is_set) {
@@ -1876,7 +1898,9 @@ asciichat_error_t options_config_validate(const options_config_t *config, const 
           } else {
             asciichat_error_t format_result = builder_format_error(error_message, "Option --%s requires --%s to be set", dep->option_name, dep->depends_on);
             if (format_result != ASCIICHAT_OK) {
-              log_error("Failed to format error message for option dependency: --%s requires --%s", dep->option_name, dep->depends_on);
+              log_error("Failed to format error message for option dependency: "
+                        "--%s requires --%s",
+                        dep->option_name, dep->depends_on);
               *error_message = NULL;
             }
           }
@@ -1893,7 +1917,9 @@ asciichat_error_t options_config_validate(const options_config_t *config, const 
           } else {
             asciichat_error_t format_result = builder_format_error(error_message, "Option --%s conflicts with --%s", dep->option_name, dep->depends_on);
             if (format_result != ASCIICHAT_OK) {
-              log_error("Failed to format error message for option conflict: --%s conflicts with --%s", dep->option_name, dep->depends_on);
+              log_error("Failed to format error message for option conflict: "
+                        "--%s conflicts with --%s",
+                        dep->option_name, dep->depends_on);
               *error_message = NULL;
             }
           }
@@ -1928,7 +1954,8 @@ asciichat_error_t options_config_validate(const options_config_t *config, const 
   const options_t *opts = (const options_t *)options_struct;
   if (opts->color && opts->color_mode == TERM_COLOR_NONE) {
     if (error_message) {
-      asciichat_error_t format_result = builder_format_error(error_message, "Option --color cannot be used with --color-mode=none (conflicting color settings)");
+      asciichat_error_t format_result = builder_format_error(error_message, "Option --color cannot be used with --color-mode=none "
+                                                                            "(conflicting color settings)");
       if (format_result != ASCIICHAT_OK) {
         log_error("Failed to format error message for color option conflict");
         *error_message = NULL;

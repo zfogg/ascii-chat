@@ -52,6 +52,7 @@
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
 #include <options/options.h>
+#include <sodium.h>
 
 #ifdef _WIN32
 #include <time.h>

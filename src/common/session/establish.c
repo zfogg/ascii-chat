@@ -3,11 +3,11 @@
 #define SESSION_ESTABLISH_TARGET_BUFFER_SIZE 320
 
 #include "session/connection.h"
-#include <options/options.h>
-#include <ascii-chat/tui/input.h>
-#include <ascii-chat/util/password.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/tui/input.h>
 #include <ascii-chat/tui/splash.h>
+#include <ascii-chat/util/password.h>
+#include <options/options.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -21,7 +21,8 @@ asciichat_error_t session_connection_establish(const char *name, const char *add
   bool fallback_available = address && strncasecmp(address, "quic://", 7) == 0 && fallback_port > 0;
   if (fallback_available) {
     if (!GET_OPTION(server_key)[0] || GET_OPTION(no_encrypt) || GET_OPTION(no_auth))
-      return SET_ERRNO(ERROR_USAGE, "QUIC TCP fallback requires --server-key and ACIP encryption and authentication");
+      return SET_ERRNO(ERROR_USAGE, "QUIC TCP fallback requires --server-key "
+                                    "and ACIP encryption and authentication");
     connection_endpoint_t endpoint;
     asciichat_error_t result = connection_endpoint_resolve(address, port, &endpoint);
     if (result != ASCIICHAT_OK)
@@ -65,7 +66,8 @@ asciichat_error_t session_connection_establish(const char *name, const char *add
       splash_wait_for_animation();
       return result;
     }
-    // Recover only the rejected negotiation; caller and cleanup errors remain pending.
+    // Recover only the rejected negotiation; caller and cleanup errors remain
+    // pending.
     errno_scope_end(attempt_errors, ASCIICHAT_ERRNO_DISMISSED);
     if (detach)
       detach(context);

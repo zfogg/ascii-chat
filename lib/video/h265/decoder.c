@@ -1,27 +1,28 @@
-#include <recast/defer.h>
 #include <ascii-chat/otel.h>
 #include <ascii-chat/stats/runtime.h>
+#include <recast/defer.h>
 /**
- * @brief When code needs to work with h265 decoder, it keeps `codec_ctx`, `frame`, `packet`, `parser` here instead of
- * scattering it across globals. Initialization establishes the handles and sizes; teardown must release any allocation,
- * lock, thread, or callback context recorded in those fields.
+ * @brief When code needs to work with h265 decoder, it keeps `codec_ctx`,
+ * `frame`, `packet`, `parser` here instead of scattering it across globals.
+ * Initialization establishes the handles and sizes; teardown must release any
+ * allocation, lock, thread, or callback context recorded in those fields.
  * @file video/h265/decoder.c
  * @brief FFmpeg HEVC decoder for ASCII art frames
  */
 
-#include <ascii-chat/video/h265/decoder.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/debug/named.h>
 #include <ascii-chat/log/io.h>
+#include <ascii-chat/video/h265/decoder.h>
 #include <libplatform/system.h>
 
 #include <libavcodec/avcodec.h>
 #include <libavutil/frame.h>
 #include <libswscale/swscale.h>
 
-#include <string.h>
-#include <stdlib.h>
 #include <limits.h>
+#include <stdlib.h>
+#include <string.h>
 
 typedef struct h265_decoder {
   AVCodecContext *codec_ctx;

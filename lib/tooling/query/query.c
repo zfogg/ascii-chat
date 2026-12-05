@@ -15,9 +15,9 @@
 #define TOOLING_QUERY_PORT_BUFFER_SIZE 16
 #define TOOLING_QUERY_PID_BUFFER_SIZE 16
 
+#include <ascii-chat/common.h>
 #include <ascii-chat/tooling/query/query.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/common.h>
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -27,8 +27,8 @@
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
-#include <winsock2.h>
 #include <windows.h>
+#include <winsock2.h>
 #pragma comment(lib, "ws2_32.lib")
 #else
 #include <arpa/inet.h>

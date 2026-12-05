@@ -15,6 +15,9 @@
   },
   "markup": {
   },
+  "malva": {
+    "associations": ["**/*#.{css,scss,sass,less}"]
+  },
   "oxc": {
   },
   "shuck": {
@@ -24,11 +27,52 @@
   "cmakefmt": {
   },
   "excludes": [
+    "**/.cache/**",
+    "**/.deps-cache*/**",
+    "**/.playwright-cli/**",
+    "**/.pytest_cache/**",
+    "**/.ruff_cache/**",
+    "**/.venv/**",
+    "**/.vercel/**",
+    "**/.vite/**",
+    "**/CMakeFiles/**",
+    "**/__pycache__/**",
+    "**/_deps/**",
+    "**/coverage/**",
+    "**/coverage_html/**",
+    "**/dist-ssr/**",
     "**/node_modules",
+    "**/playwright-report/**",
+    "**/test-results/**",
+    "**/test_results/**",
+    "**/vcpkg_installed/**",
     "**/*-lock.json",
+    "**/pnpm-lock.yaml",
+    "**/uv.lock",
+    "AGENTS.md",
     "deps/**",
-    ".deps-cache/**",
-    "build*/**"
+    ".vite-hooks/_/**",
+    "artifacts/**",
+    "ascii_chat.egg-info/**",
+    "branches/**",
+    "build*/**",
+    "docker_out/**",
+    "docs/third-party/**",
+    "release-*/**",
+    "share/third-party/**",
+    "lib/discovery/queries_generated.h",
+    "web/discovery/dist/**",
+    "web/openai-sites/code-atlas/.sites-checkout*/**",
+    "web/openai-sites/code-atlas/.sites-runtime/**",
+    "web/openai-sites/code-atlas/cloudflare-dist/**",
+    "web/openai-sites/code-atlas/dist/data.json",
+    "web/packages/shared/src/wasm/generated/**",
+    "web/web/dist/**",
+    "web/web/src/wasm/dist/**",
+    "web/www/dist/**",
+    "web/www/public/ascii-chat-man[15].html",
+    "web/www/public/man3/**",
+    "web/www/public/wasm/**"
   ],
   "plugins": [
     "npm:@dprint/typescript@0.103.4",
@@ -40,6 +84,7 @@
     "npm:@dprint/ruff@0.12.4",
     "npm:dprint-plugin-markup@0.28.0",
     "npm:@dprint/oxc@0.53.1",
+    "npm:dprint-plugin-malva@0.16.1",
     "npm:@dprint/shuck@0.2.9",
     "npm:@dprint/clang-format@0.3.3",
     "https://plugins.dprint.dev/cmakefmt/cmakefmt-v2.4.0.wasm"

@@ -7,11 +7,11 @@
 #define NETWORK_TCP_SERVER_PORT_BUFFER_SIZE 16
 #define NETWORK_TCP_SERVER_PORT_NAME_BUFFER_SIZE 32
 
+#include <errno.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
-#include <errno.h>
 
 #ifdef _WIN32
 #include <winsock2.h>
@@ -20,14 +20,14 @@
 #include <netdb.h>
 #endif
 
-#include <ascii-chat/network/tcp/server.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/debug/named.h>
 #include <ascii-chat/log/log.h>
-#include <libplatform/socket.h>
-#include <libplatform/thread.h>
+#include <ascii-chat/network/tcp/server.h>
 #include <ascii-chat/util/ip.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/debug/named.h>
+#include <libplatform/socket.h>
+#include <libplatform/thread.h>
 
 /**
  * @brief Bind and listen on a TCP socket
@@ -38,7 +38,8 @@
  * @param address IP address to bind (NULL or empty for INADDR_ANY/IN6ADDR_ANY)
  * @param family Address family (AF_INET or AF_INET6)
  * @param port Port number to bind
- * @return socket_t Socket descriptor on success, INVALID_SOCKET_VALUE on failure
+ * @return socket_t Socket descriptor on success, INVALID_SOCKET_VALUE on
+ * failure
  */
 static socket_t bind_and_listen(const char *address, int family, int port) {
   struct addrinfo hints, *res = NULL;
@@ -73,7 +74,8 @@ static socket_t bind_and_listen(const char *address, int family, int port) {
     log_warn("Failed to set SO_REUSEADDR on %s:%d", addr_str ? addr_str : "(wildcard)", port);
   }
 
-  // For IPv6, disable IPv4-mapped addresses (IPV6_V6ONLY=1) to support dual-stack
+  // For IPv6, disable IPv4-mapped addresses (IPV6_V6ONLY=1) to support
+  // dual-stack
   if (family == AF_INET6) {
     int ipv6only = 1;
     if (setsockopt(server_socket, IPPROTO_IPV6, IPV6_V6ONLY, (const char *)&ipv6only, sizeof(ipv6only)) < 0) {

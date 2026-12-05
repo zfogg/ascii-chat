@@ -2,27 +2,28 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define NETWORK_HTTP_CLIENT_SIZE_TEXT_BUFFER_SIZE 32
 
-#include <recast/defer.h>
 #include <ascii-chat/util/url.h>
+#include <recast/defer.h>
 /**
  * @file network/http/client/client.c
  * @ingroup network
- * @brief 🌐 HTTPS client with BearSSL for fetching public keys from GitHub/GitLab with CA validation
+ * @brief 🌐 HTTPS client with BearSSL for fetching public keys from
+ * GitHub/GitLab with CA validation
  */
 
-#include <ascii-chat/otel.h>
-#include <ascii-chat/network/http/client/client.h>
+#include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/pem.h>
+#include <ascii-chat/network/http/client/client.h>
+#include <ascii-chat/otel.h>
 #include <ascii-chat/version.h>
-#include <ascii-chat/asciichat_errno.h>
 #include <libplatform/socket.h>
 
 #include <ascii-chat-deps/bearssl/inc/bearssl.h>
 #ifndef _WIN32
+#include <arpa/inet.h>
 #include <netdb.h>
 #include <sys/socket.h>
-#include <arpa/inet.h>
 #else
 #include <winsock2.h>
 #include <ws2tcpip.h>

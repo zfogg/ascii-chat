@@ -1,9 +1,9 @@
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 
-#include <ascii-chat/network/acip/acds_sizes.h>
-#include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/network/acip/acds_sizes.h>
 /**
  * @file session/consensus.h
  * @brief Mode-agnostic ring consensus abstraction for session discovery
@@ -12,7 +12,8 @@
  * Provides a clean abstraction over the ring consensus protocol that any mode
  * (server, client, acds, discovery) can use. The abstraction:
  *
- * - Wraps all consensus modules (state, coordinator, topology, election, metrics)
+ * - Wraps all consensus modules (state, coordinator, topology, election,
+ * metrics)
  * - Uses callbacks to decouple consensus logic from transport/metrics specifics
  * - Provides non-blocking periodic processing
  * - Handles automatic packet generation and state transitions
@@ -31,8 +32,8 @@
 
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/network/consensus/metrics.h>
-#include <stdint.h>
 #include <stdbool.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -135,7 +136,8 @@ typedef struct {
  * the configured ring parameters.
  *
  * @param my_id 16-byte UUID of this participant
- * @param is_leader Whether this participant should run elections (typically last in ring)
+ * @param is_leader Whether this participant should run elections (typically
+ * last in ring)
  * @param participant_ids Array of participant UUIDs (up to 128)
  * @param num_participants Count of participants
  * @param callbacks Callback functions for mode integration
@@ -238,10 +240,12 @@ asciichat_error_t session_consensus_on_election_result(session_consensus_t *cons
  *
  * @param consensus Consensus handle
  * @param out_host_id Output: 16-byte UUID of host (caller provides buffer)
- * @param out_host_address Output: Host address (caller provides buffer, 64 bytes)
+ * @param out_host_address Output: Host address (caller provides buffer, 64
+ * bytes)
  * @param out_host_port Output: Host port
  * @param out_backup_id Output: 16-byte UUID of backup (caller provides buffer)
- * @param out_backup_address Output: Backup address (caller provides buffer, 64 bytes)
+ * @param out_backup_address Output: Backup address (caller provides buffer, 64
+ * bytes)
  * @param out_backup_port Output: Backup port
  * @return ASCIICHAT_OK on success, error code otherwise
  */

@@ -10,16 +10,16 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define MANPAGE_INITIAL_PARSE_CAPACITY 16
 
-#include <defer.h>
-#include <ascii-chat/options/manpage/parser.h>
-#include <libplatform/filesystem.h>
-#include <ascii-chat/log/log.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/options/manpage/parser.h>
 #include <ascii-chat/util/string.h>
+#include <ctype.h>
+#include <defer.h>
+#include <libplatform/filesystem.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <ctype.h>
 
 // ============================================================================
 // Helper Functions
@@ -365,8 +365,9 @@ asciichat_error_t manpage_parser_parse_memory(const char *content, size_t conten
 
   // Write content to temporary file
   // Write content_len + 1 to include the null terminator.
-  // The embedded string is content_len + 1 bytes (content_len chars + null terminator).
-  // platform_getline() needs the null terminator to properly handle EOF.
+  // The embedded string is content_len + 1 bytes (content_len chars + null
+  // terminator). platform_getline() needs the null terminator to properly
+  // handle EOF.
   size_t bytes_to_write = content_len + 1;
   size_t written = fwrite(content, 1, bytes_to_write, tmp);
   if (written != bytes_to_write) {

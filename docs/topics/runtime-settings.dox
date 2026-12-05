@@ -41,6 +41,11 @@
  * An invalid field rejects the whole transaction. No-op edits do not advance the
  * revision. Existing typed setters are single-edit transactions.
  *
+ * Horizontal orientation starts with a default based on the media source.
+ * A user selection persists across source changes and publication of defaults.
+ * Selecting the current orientation also records the preference. The snapshot
+ * contains both the effective value and whether the orientation was selected.
+ *
  * Use `options_toggle()`, `options_adjust()`, or `options_cycle()` for relative
  * keyboard actions. They compute the new value inside the transaction. When an
  * edit depends on a previously inspected state, capture it with
@@ -56,6 +61,10 @@
  * could free a snapshot still held by a reader. Retention grows with successful
  * local changes (approximately `sizeof(options_t)` per change); remote rendering
  * updates use per-participant state and do not retain global snapshots.
+ * Playlists and identity key arguments allocate storage in proportion to the
+ * number of entries. Runtime revisions share unchanged lists. A full options
+ * publication copies caller-provided lists into storage owned by the options
+ * state. Capture sessions own the playlists they use for playback and loading.
  *
  * ## Browser state
  *

@@ -10,9 +10,9 @@
  * @date January 2026
  */
 
+#include <ascii-chat/util/string.h>
 #include <options/registry/common.h>
 #include <options/registry/metadata.h>
-#include <ascii-chat/util/string.h>
 #include <string.h>
 
 static bool parse_test_pattern(const char *arg, void *dest, char **error_msg) {
@@ -57,7 +57,8 @@ const registry_entry_t g_webcam_entries[] = {
      offsetof(options_t, test_pattern),
      NULL,
      sizeof(bool),
-     "Use synthetic video: 0 = gradient and square (default), 1 = rainbow and circle.",
+     "Use synthetic video: 0 = gradient and square (default), 1 = rainbow and "
+     "circle.",
      "WEBCAM",
      "[0|1]",
      false,

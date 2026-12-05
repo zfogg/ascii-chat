@@ -12,15 +12,15 @@
  */
 
 #include <ascii-chat/options/registry/common.h>
-#include <options/registry/core.h>
-#include <options/registry/registry.h>
-#include <options/actions.h>
+#include <errno.h>
+#include <libflags/builder.h>
 #include <libflags/config/keys.h>
 #include <libflags/flags.h>
-#include <libflags/builder.h>
-#include <string.h>
+#include <options/actions.h>
+#include <options/registry/core.h>
+#include <options/registry/registry.h>
 #include <stdlib.h>
-#include <errno.h>
+#include <string.h>
 
 static bool registry_flags_validate(const flags_context_t *context, const char *name, const flags_value_t *value, char *error, size_t error_size, void *user_data) {
   (void)context;
@@ -228,8 +228,9 @@ const option_descriptor_t *options_registry_get_for_display(asciichat_mode_t mod
 /**
  * @brief Get raw access to registry for completions filtering
  *
- * Returns a pointer to the internal registry array. The array is NULL-terminated
- * (final entry has long_name == NULL). Used by completions generators.
+ * Returns a pointer to the internal registry array. The array is
+ * NULL-terminated (final entry has long_name == NULL). Used by completions
+ * generators.
  *
  * @return Pointer to registry array (read-only), or NULL on error
  */

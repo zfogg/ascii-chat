@@ -9,8 +9,8 @@
  * @date January 2026
  */
 
-#include <options/registry/common.h>
 #include <options/parsers.h>
+#include <options/registry/common.h>
 #include <string.h>
 
 // ============================================================================
@@ -41,7 +41,8 @@ const registry_entry_t g_security_entries[] = {{"encrypt",
                                                 offsetof(options_t, encrypt_key),
                                                 "",
                                                 0,
-                                                "Server identity key (SSH Ed25519 or GPG key file, gpg:FINGERPRINT, github:USER[.gpg], gitlab:USER[.gpg], or "
+                                                "Server identity key (SSH Ed25519 or GPG key file, gpg:FINGERPRINT, "
+                                                "github:USER[.gpg], gitlab:USER[.gpg], or "
                                                 "HTTPS URL like https://example.com/key.pub or .gpg).",
                                                 "SECURITY",
                                                 NULL,
@@ -78,7 +79,8 @@ const registry_entry_t g_security_entries[] = {{"encrypt",
                                                 offsetof(options_t, no_encrypt),
                                                 &default_no_encrypt_value,
                                                 sizeof(bool),
-                                                "Disable ACIP payload encryption; configured keys/password still authenticate.",
+                                                "Disable ACIP payload encryption; configured keys/password still "
+                                                "authenticate.",
                                                 "SECURITY",
                                                 NULL,
                                                 false,
@@ -96,7 +98,8 @@ const registry_entry_t g_security_entries[] = {{"encrypt",
                                                 offsetof(options_t, no_auth),
                                                 &default_no_auth_value,
                                                 sizeof(bool),
-                                                "Disable authentication layer (--no-auth). Use with --no-encrypt to bypass ACIP entirely.",
+                                                "Disable authentication layer (--no-auth). Use with --no-encrypt to "
+                                                "bypass ACIP entirely.",
                                                 "SECURITY",
                                                 NULL,
                                                 false,
@@ -114,8 +117,10 @@ const registry_entry_t g_security_entries[] = {{"encrypt",
                                                 offsetof(options_t, server_key),
                                                 "",
                                                 0,
-                                                "Expected server public key for verification. Supports: raw base64 public key (AAAAC3Nz...), "
-                                                "SSH/GPG key files, gpg:FINGERPRINT, github:USER[.gpg], gitlab:USER[.gpg], "
+                                                "Expected server public key for verification. Supports: raw base64 public "
+                                                "key (AAAAC3Nz...), "
+                                                "SSH/GPG key files, gpg:FINGERPRINT, github:USER[.gpg], "
+                                                "gitlab:USER[.gpg], "
                                                 "or HTTP(S) URLs like https://github.com/zfogg.[keys|gpg].",
                                                 "SECURITY",
                                                 NULL,
@@ -134,8 +139,10 @@ const registry_entry_t g_security_entries[] = {{"encrypt",
                                                 offsetof(options_t, client_keys),
                                                 "",
                                                 0,
-                                                "Allowed client keys (comma-separated). Supports: raw base64 public keys (AAAAC3Nz...), "
-                                                "file paths with one key per line, github:USER[.gpg], gitlab:USER[.gpg], gpg:KEYID, "
+                                                "Allowed client keys (comma-separated). Supports: raw base64 public keys "
+                                                "(AAAAC3Nz...), "
+                                                "file paths with one key per line, github:USER[.gpg], gitlab:USER[.gpg], "
+                                                "gpg:KEYID, "
                                                 "or HTTP(S) URLs like https://github.com/zfogg.[keys|gpg].",
                                                 "SECURITY",
                                                 NULL,
@@ -154,7 +161,8 @@ const registry_entry_t g_security_entries[] = {{"encrypt",
                                                 offsetof(options_t, discovery_insecure),
                                                 &default_discovery_insecure_value,
                                                 sizeof(bool),
-                                                "Skip server key verification (MITM-vulnerable, requires explicit opt-in).",
+                                                "Skip server key verification (MITM-vulnerable, requires explicit "
+                                                "opt-in).",
                                                 "SECURITY",
                                                 NULL,
                                                 false,
@@ -172,8 +180,10 @@ const registry_entry_t g_security_entries[] = {{"encrypt",
                                                 offsetof(options_t, discovery_service_key),
                                                 "",
                                                 0,
-                                                "Discovery server public key for verification. Supports: raw base64 public key (AAAAC3Nz...), "
-                                                "SSH/GPG key files, gpg:FINGERPRINT, github:USER[.gpg], gitlab:USER[.gpg], "
+                                                "Discovery server public key for verification. Supports: raw base64 "
+                                                "public key (AAAAC3Nz...), "
+                                                "SSH/GPG key files, gpg:FINGERPRINT, github:USER[.gpg], "
+                                                "gitlab:USER[.gpg], "
                                                 "or HTTP(S) URLs like https://github.com/zfogg.[keys|gpg].",
                                                 "SECURITY",
                                                 NULL,

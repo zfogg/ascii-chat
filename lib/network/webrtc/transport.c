@@ -29,28 +29,29 @@
  * @date January 2026
  */
 
-#include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/buffer.h>
+#include <ascii-chat/debug/named.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/network/acip/prepare.h>
 #include <ascii-chat/network/acip/security.h>
+#include <ascii-chat/network/acip/transport.h>
 #include <ascii-chat/network/crc32.h>
-#include <ascii-chat/network/webrtc/webrtc.h>
-#include <ascii-chat/log/log.h>
-#include <ascii-chat/ringbuffer.h>
-#include <ascii-chat/buffer.h>
-#include <libplatform/mutex.h>
-#include <libplatform/cond.h>
-#include <ascii-chat/debug/named.h>
 #include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/network/webrtc/webrtc.h>
+#include <ascii-chat/ringbuffer.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/time.h>
+#include <libplatform/cond.h>
+#include <libplatform/mutex.h>
 #include <string.h>
 
 /**
  * @brief Receive queue element (variable-length message)
  * @brief Maximum receive queue size (messages buffered before recv())
  *
- * Power of 2 for ringbuffer optimization. Completed ACIP packets are queued here.
- * On overflow, retain control packets and recent media so the connection can recover.
+ * Power of 2 for ringbuffer optimization. Completed ACIP packets are queued
+ * here. On overflow, retain control packets and recent media so the connection
+ * can recover.
  */
 #define WEBRTC_RECV_QUEUE_SIZE 512
 // Start coalescing well before the 512-message ring fills so a congested peer
@@ -93,7 +94,8 @@ typedef struct {
   cond_t queue_cond;              ///< Signal when messages arrive
   bool is_connected;              ///< Connection state
   bool data_channel_closed;       ///< DataChannel close is terminal for this transport
-  bool close_requested;           ///< Whether this transport has closed its borrowed peer handles
+  bool close_requested;           ///< Whether this transport has closed its borrowed peer
+                                  ///< handles
   uint64_t disconnected_since_ns; ///< Start of the current transient ICE disconnect
   mutex_t state_mutex;            ///< Protect state changes
   mutex_t send_mutex;             ///< Keep chunks from concurrent packets together
@@ -107,7 +109,8 @@ static void webrtc_abort(webrtc_transport_data_t *wrtc) {
   wrtc->data_channel_closed = true;
   mutex_unlock(&wrtc->state_mutex);
   cond_broadcast(&wrtc->queue_cond);
-  // Closing is safe in a callback; the owner deletes the channel after callbacks finish.
+  // Closing is safe in a callback; the owner deletes the channel after
+  // callbacks finish.
   webrtc_peer_connection_close(wrtc->peer_conn);
 }
 
@@ -179,14 +182,18 @@ static void discard_stale_media(webrtc_transport_data_t *wrtc) {
     }
   }
   if (dropped_video || dropped_audio) {
-    log_warn_every(US_PER_SEC_INT, "WebRTC receive backlog: dropped %zu stale video packets and %zu oldest audio packets", dropped_video, dropped_audio);
+    log_warn_every(US_PER_SEC_INT,
+                   "WebRTC receive backlog: dropped %zu stale video packets "
+                   "and %zu oldest audio packets",
+                   dropped_video, dropped_audio);
   }
 }
 
 /**
- * @brief webrtc transport data keeps the values that move through the subsystem: `peer_conn`, `data_channel`,
- * `security`, `ready_user_data`. Some members are pointers into caller- or subsystem-owned memory, so lifetime follows
- * the API that populated them rather than the struct copy itself.
+ * @brief webrtc transport data keeps the values that move through the
+ * subsystem: `peer_conn`, `data_channel`, `security`, `ready_user_data`. Some
+ * members are pointers into caller- or subsystem-owned memory, so lifetime
+ * follows the API that populated them rather than the struct copy itself.
  * @brief DataChannel message callback - push to receive queue
  */
 static void webrtc_on_message(webrtc_data_channel_t *channel, const uint8_t *data, size_t len, void *user_data) {
@@ -521,7 +528,10 @@ static asciichat_error_t webrtc_send(acip_transport_t *transport, const void *da
 
   uint64_t send_duration_ns = time_elapsed_ns(send_start_ns, time_get_ns());
   if (send_duration_ns > 20 * NS_PER_MS_INT) {
-    log_warn_every(US_PER_SEC_INT, "WebRTC DataChannel send blocked %.1fms for %zu-byte packet (buffered=%zu)", (double)send_duration_ns / 1e6, len, buffered_before_send);
+    log_warn_every(US_PER_SEC_INT,
+                   "WebRTC DataChannel send blocked %.1fms for %zu-byte packet "
+                   "(buffered=%zu)",
+                   (double)send_duration_ns / 1e6, len, buffered_before_send);
   }
 
   if (result != ASCIICHAT_OK) {
@@ -721,8 +731,8 @@ static bool webrtc_has_pending_data(acip_transport_t *transport) {
 
 static void webrtc_interrupt(acip_transport_t *transport) {
   webrtc_transport_data_t *wrtc = transport->impl_data;
-  /* Publish terminal state before waking readers. The owner retains peer handles
-   * and callback contexts until all media workers have joined. */
+  /* Publish terminal state before waking readers. The owner retains peer
+   * handles and callback contexts until all media workers have joined. */
   mutex_lock(&wrtc->queue_mutex);
   mutex_lock(&wrtc->state_mutex);
   wrtc->is_connected = false;

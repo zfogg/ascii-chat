@@ -1,13 +1,13 @@
-#include <catch2/catch_approx.hpp>
-#include <catch2/catch_test_macros.hpp>
 #include <ascii-chat/audio/limits.h>
-#include <ascii-chat/media/ffmpeg_encoder.h>
 #include <ascii-chat/media/ffmpeg_decoder.h>
+#include <ascii-chat/media/ffmpeg_encoder.h>
 #include <ascii-chat/media/source.h>
-#include <libplatform/filesystem.h>
-#include <libplatform/system.h>
 #include <ascii-chat/options/rcu.h>
 #include <ascii-chat/tests/logging.h>
+#include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
+#include <libplatform/filesystem.h>
+#include <libplatform/system.h>
 #include <math.h>
 #include <string.h>
 
@@ -17,7 +17,8 @@ static ffmpeg_decoder_t *decoder;
 static media_source_t *source;
 
 static void setup(void) {
-  REQUIRE((platform_mkdtemp(directory, sizeof(directory), "ascii-codec-roundtrip")) == (ASCIICHAT_OK));
+  REQUIRE((platform_mkdtemp(directory, sizeof(directory),
+                            "ascii-codec-roundtrip")) == (ASCIICHAT_OK));
   options_t *options = SAFE_MALLOC(sizeof(*options), options_t *);
   *options = *options_get();
   options->snapshot_mode = false;
@@ -38,7 +39,8 @@ static image_t *next_frame(bool from_source) {
   uint64_t deadline = platform_get_monotonic_time_us() + 3000000;
   image_t *image = NULL;
   do {
-    image = from_source ? media_source_read_video(source) : ffmpeg_decoder_read_video_frame(decoder);
+    image = from_source ? media_source_read_video(source)
+                        : ffmpeg_decoder_read_video_frame(decoder);
     if (image)
       return image;
     platform_sleep_ms(1);
@@ -49,7 +51,8 @@ static image_t *next_frame(bool from_source) {
 
 static void encode_fixture(const char *extension, int frames, bool audio) {
   safe_snprintf(path, sizeof(path), "%s/fixture.%s", directory, extension);
-  REQUIRE((ffmpeg_encoder_create(path, 64, 48, 24, &encoder)) == (ASCIICHAT_OK));
+  REQUIRE((ffmpeg_encoder_create(path, 64, 48, 24, &encoder)) ==
+          (ASCIICHAT_OK));
   uint8_t rgba[64 * 48 * 4];
   float samples[2000];
   for (int frame = 0; frame < frames; ++frame) {
@@ -59,11 +62,15 @@ static void encode_fixture(const char *extension, int frames, bool audio) {
       rgba[4 * pixel + 2] = 170;
       rgba[4 * pixel + 3] = 255;
     }
-    REQUIRE((ffmpeg_encoder_write_frame(encoder, rgba, 64 * 4, 1000000000ULL + frame * 41666667ULL)) == (ASCIICHAT_OK));
+    REQUIRE((ffmpeg_encoder_write_frame(encoder, rgba, 64 * 4,
+                                        1000000000ULL + frame * 41666667ULL)) ==
+            (ASCIICHAT_OK));
     if (audio) {
       for (int i = 0; i < 2000; ++i)
-        samples[i] = 0.2f * sinf(6.283185307f * 480.0f * (frame * 2000 + i) / 48000.0f);
-      REQUIRE((ffmpeg_encoder_write_audio(encoder, samples, 2000)) == (ASCIICHAT_OK));
+        samples[i] =
+            0.2f * sinf(6.283185307f * 480.0f * (frame * 2000 + i) / 48000.0f);
+      REQUIRE((ffmpeg_encoder_write_audio(encoder, samples, 2000)) ==
+              (ASCIICHAT_OK));
     }
   }
   REQUIRE((ffmpeg_encoder_destroy(encoder)) == (ASCIICHAT_OK));
@@ -77,18 +84,26 @@ typedef struct {
   int tolerance;
 } format_case_t;
 // RGB332 GIF conversion permits one 3-bit palette step (255 / 7).
-static format_case_t formats[] = {{"png", false, true, 0},   {"jpg", false, true, 20},     {"gif", false, false, 36}, {"mp4", true, false, 20}, {"mkv", true, false, 20},
-                                  {"webm", true, false, 20}, {"avi", true, false, 20},     {"mov", true, false, 20},  {"flv", true, false, 20}, {"3gp", true, false, 20},
-                                  {"mka", true, false, 20},  {"unknown", true, false, 20}, {"jpeg", false, true, 20}};
+static format_case_t formats[] = {
+    {"png", false, true, 0},   {"jpg", false, true, 20},
+    {"gif", false, false, 36}, {"mp4", true, false, 20},
+    {"mkv", true, false, 20},  {"webm", true, false, 20},
+    {"avi", true, false, 20},  {"mov", true, false, 20},
+    {"flv", true, false, 20},  {"3gp", true, false, 20},
+    {"mka", true, false, 20},  {"unknown", true, false, 20},
+    {"jpeg", false, true, 20}};
 
-TEST_CASE("codec_roundtrip/encoded_frames_and_audio_decode_to_the_original_signal", "[codec_roundtrip] [integration]") {
+TEST_CASE(
+    "codec_roundtrip/encoded_frames_and_audio_decode_to_the_original_signal",
+    "[codec_roundtrip] [integration]") {
   format_case_t *format = formats;
   encode_fixture(format->extension, format->image ? 1 : 12, format->audio);
   decoder = ffmpeg_decoder_create(path);
   REQUIRE((decoder) != nullptr);
   REQUIRE(ffmpeg_decoder_has_video(decoder));
   int width, height;
-  REQUIRE((ffmpeg_decoder_get_video_dimensions(decoder, &width, &height)) == (ASCIICHAT_OK));
+  REQUIRE((ffmpeg_decoder_get_video_dimensions(decoder, &width, &height)) ==
+          (ASCIICHAT_OK));
   REQUIRE((width) == (64));
   REQUIRE((height) == (48));
   REQUIRE((ffmpeg_decoder_start_prefetch(decoder)) == (ASCIICHAT_OK));
@@ -129,7 +144,9 @@ TEST_CASE("codec_roundtrip/encoded_frames_and_audio_decode_to_the_original_signa
   }
 }
 
-TEST_CASE("codec_roundtrip/media_source_pause_seek_rewind_and_loop_preserve_a_playable_stream", "[codec_roundtrip] [integration]") {
+TEST_CASE("codec_roundtrip/"
+          "media_source_pause_seek_rewind_and_loop_preserve_a_playable_stream",
+          "[codec_roundtrip] [integration]") {
   encode_fixture("avi", 12, true);
   source = media_source_create(MEDIA_SOURCE_FILE, path);
   REQUIRE((source) != nullptr);
@@ -166,8 +183,10 @@ static void put_le32(uint8_t *out, uint32_t value) {
   put_le16(out + 2, (uint16_t)(value >> 16));
 }
 
-TEST_CASE("codec_roundtrip/independent_stereo_pcm_is_resampled_and_rewound", "[codec_roundtrip] [integration]") {
-  // A manually serialized WAV keeps the decoder check independent of our encoder.
+TEST_CASE("codec_roundtrip/independent_stereo_pcm_is_resampled_and_rewound",
+          "[codec_roundtrip] [integration]") {
+  // A manually serialized WAV keeps the decoder check independent of our
+  // encoder.
   uint8_t wav[44 + 8000 * 4] = {0};
   memcpy(wav, "RIFF", 4);
   put_le32(wav + 4, sizeof(wav) - 8);
@@ -187,7 +206,10 @@ TEST_CASE("codec_roundtrip/independent_stereo_pcm_is_resampled_and_rewound", "[c
     put_le16(wav + 46 + i * 4, (uint16_t)(int16_t)(tone * 3276));
   }
   safe_snprintf(path, sizeof(path), "%s/stereo.wav", directory);
-  int fd = platform_open("stereo-wav", path, PLATFORM_O_WRONLY | PLATFORM_O_CREAT | PLATFORM_O_TRUNC | PLATFORM_O_BINARY, 0600);
+  int fd = platform_open("stereo-wav", path,
+                         PLATFORM_O_WRONLY | PLATFORM_O_CREAT |
+                             PLATFORM_O_TRUNC | PLATFORM_O_BINARY,
+                         0600);
   REQUIRE((fd) >= (0));
   ssize_t written = platform_write(fd, wav, sizeof(wav));
   int closed = platform_close(fd);
@@ -201,26 +223,30 @@ TEST_CASE("codec_roundtrip/independent_stereo_pcm_is_resampled_and_rewound", "[c
   float samples[257];
   size_t total = 0, count;
   double in_phase[AUDIO_CHANNELS] = {0}, quadrature[AUDIO_CHANNELS] = {0};
-  while ((count = ffmpeg_decoder_read_audio_samples(decoder, samples, ARRAY_SIZE(samples))) != 0) {
+  while ((count = ffmpeg_decoder_read_audio_samples(
+              decoder, samples, ARRAY_SIZE(samples))) != 0) {
     REQUIRE((total + count) <= (12000 * AUDIO_CHANNELS));
     REQUIRE((count % AUDIO_CHANNELS) == (0));
     for (size_t i = 0; i < count; ++i) {
       REQUIRE(isfinite(samples[i]));
       size_t sample = total + i;
       size_t channel = sample % AUDIO_CHANNELS;
-      double phase = 6.283185307 * 480 * (sample / AUDIO_CHANNELS) / AUDIO_SAMPLE_RATE;
+      double phase =
+          6.283185307 * 480 * (sample / AUDIO_CHANNELS) / AUDIO_SAMPLE_RATE;
       in_phase[channel] += samples[i] * cos(phase);
       quadrature[channel] += samples[i] * sin(phase);
     }
     total += count;
   }
-  // Scalar sample counts include both channels; each retains its independent amplitude.
-  // A resampler may retain a short filter tail at EOF.
+  // Scalar sample counts include both channels; each retains its independent
+  // amplitude. A resampler may retain a short filter tail at EOF.
   REQUIRE((total) >= (11900 * AUDIO_CHANNELS));
   REQUIRE((total % AUDIO_CHANNELS) == (0));
   double frames = (double)total / AUDIO_CHANNELS;
-  REQUIRE((2 * hypot(in_phase[0], quadrature[0]) / frames) == Catch::Approx(0.2));
-  REQUIRE((2 * hypot(in_phase[1], quadrature[1]) / frames) == Catch::Approx(0.1));
+  REQUIRE((2 * hypot(in_phase[0], quadrature[0]) / frames) ==
+          Catch::Approx(0.2));
+  REQUIRE((2 * hypot(in_phase[1], quadrature[1]) / frames) ==
+          Catch::Approx(0.1));
   REQUIRE(ffmpeg_decoder_at_end(decoder));
   REQUIRE((ffmpeg_decoder_rewind(decoder)) == (ASCIICHAT_OK));
   REQUIRE(!(ffmpeg_decoder_at_end(decoder)));

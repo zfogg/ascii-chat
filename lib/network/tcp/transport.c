@@ -10,32 +10,36 @@
  * @date January 2026
  */
 
-#include <ascii-chat/network/acip/transport.h>
-#include <ascii-chat/network/acip/prepare.h>
-#include <ascii-chat/network/packet/packet.h>
-#include <ascii-chat/network/network.h>
-#include <ascii-chat/log/log.h>
-#include <libplatform/socket.h>
-#include <ascii-chat/crypto/crypto.h>
 #include <ascii-chat/buffer.h>
-#include <ascii-chat/util/endian.h>
-#include <ascii-chat/network/crc32.h>
+#include <ascii-chat/crypto/crypto.h>
 #include <ascii-chat/debug/named.h>
-#include <string.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/network/acip/prepare.h>
+#include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/network/crc32.h>
+#include <ascii-chat/network/network.h>
+#include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/util/endian.h>
+#include <libplatform/socket.h>
 #include <options/options.h>
+#include <string.h>
 
 /**
- * @brief tcp transport data is intentionally a small, concrete record. Fields such as `sockfd`, `owns_socket`,
- * `is_connected`, `zerocopy_disabled` give callers the identity and current value they need. It is normally borrowed
+ * @brief tcp transport data is intentionally a small, concrete record. Fields
+ * such as `sockfd`, `owns_socket`, `is_connected`, `zerocopy_disabled` give
+ * callers the identity and current value they need. It is normally borrowed
  * from, or owned by, the surrounding subsystem—not independently managed.
  * @brief TCP transport implementation data
  */
 typedef struct {
   socket_t sockfd;        ///< Connected socket descriptor
-  bool owns_socket;       ///< Close the socket when this transport is closed or destroyed
+  bool owns_socket;       ///< Close the socket when this transport is closed or
+                          ///< destroyed
   bool is_connected;      ///< Connection state
-  bool zerocopy_disabled; ///< Disable copy avoidance after unsupported or copied completion
-  mutex_t send_mutex;     ///< Mutex to protect concurrent sends (multiple threads may send packets)
+  bool zerocopy_disabled; ///< Disable copy avoidance after unsupported or
+                          ///< copied completion
+  mutex_t send_mutex;     ///< Mutex to protect concurrent sends (multiple threads
+                          ///< may send packets)
 } tcp_transport_data_t;
 
 static asciichat_error_t tcp_sendv(acip_transport_t *transport, const socket_buffer_t *buffers, size_t count) {
@@ -126,7 +130,9 @@ static asciichat_error_t tcp_recv(acip_transport_t *transport, void **buffer, si
   log_debug("[TCP_RECV_STATE] Entry: transport=%p, sockfd=%d, is_connected=%s", (void *)transport, tcp->sockfd, tcp->is_connected ? "true" : "false");
 
   if (!tcp->is_connected) {
-    log_error("[TCP_RECV_STATE] ❌ DISCONNECTED: Cannot recv - transport marked disconnected! sockfd=%d", tcp->sockfd);
+    log_error("[TCP_RECV_STATE] ❌ DISCONNECTED: Cannot recv - transport "
+              "marked disconnected! sockfd=%d",
+              tcp->sockfd);
     return SET_ERRNO(ERROR_NETWORK, "TCP transport not connected");
   }
 
@@ -138,15 +144,21 @@ static asciichat_error_t tcp_recv(acip_transport_t *transport, void **buffer, si
   uint64_t receive_timeout_ns = transport->receive_timeout_ns != 0 ? transport->receive_timeout_ns : RECV_TIMEOUT * NS_PER_SEC_INT;
   asciichat_errno_scope_t receive_scope = errno_checkpoint();
   packet_recv_result_t result = receive_packet_secure_with_timeout(tcp->sockfd, transport->crypto_ctx, enforce_encryption, &envelope, receive_timeout_ns);
-  log_debug("[TCP_RECV_STATE] 📥 RECV_RESULT: code=%d (0=success, -1=eof, -2=error, -3=security), data_size=%zu", result, result == PACKET_RECV_SUCCESS ? envelope.len : 0);
+  log_debug("[TCP_RECV_STATE] 📥 RECV_RESULT: code=%d (0=success, -1=eof, "
+            "-2=error, -3=security), data_size=%zu",
+            result, result == PACKET_RECV_SUCCESS ? envelope.len : 0);
 
   if (result != PACKET_RECV_SUCCESS) {
     if (result == PACKET_RECV_EOF) {
       tcp->is_connected = false;
-      log_warn("[TCP_RECV_STATE] ⚠️  RECV_EOF: Connection closed by remote (sockfd=%d)", tcp->sockfd);
+      log_warn("[TCP_RECV_STATE] ⚠️  RECV_EOF: Connection closed by remote "
+               "(sockfd=%d)",
+               tcp->sockfd);
       return SET_ERRNO(ERROR_NETWORK, "Connection closed");
     } else if (result == PACKET_RECV_SECURITY_VIOLATION) {
-      log_error("[TCP_RECV_STATE] ❌ RECV_SECURITY_VIOLATION: Crypto error on sockfd=%d", tcp->sockfd);
+      log_error("[TCP_RECV_STATE] ❌ RECV_SECURITY_VIOLATION: Crypto error on "
+                "sockfd=%d",
+                tcp->sockfd);
       return SET_ERRNO(ERROR_CRYPTO, "Security violation");
     } else {
       if (GET_ERRNO() == ERROR_NETWORK_TIMEOUT && HAS_ERRNO_CODE_SINCE(receive_scope, ERROR_NETWORK_TIMEOUT)) {
@@ -191,20 +203,27 @@ static asciichat_error_t tcp_close(acip_transport_t *transport) {
     tcp->sockfd = INVALID_SOCKET_VALUE;
   }
 
-  log_warn("[TCP_CLOSE_STATE] 🔴 CLOSE_REQUESTED: transport=%p, sockfd=%d, was_connected=%s", (void *)transport, tcp->sockfd, tcp->is_connected ? "yes" : "no");
+  log_warn("[TCP_CLOSE_STATE] 🔴 CLOSE_REQUESTED: transport=%p, sockfd=%d, "
+           "was_connected=%s",
+           (void *)transport, tcp->sockfd, tcp->is_connected ? "yes" : "no");
 
   if (!tcp->is_connected) {
-    log_debug("[TCP_CLOSE_STATE] ✅ CLOSE_IDEMPOTENT: transport already disconnected (sockfd=%d)", tcp->sockfd);
+    log_debug("[TCP_CLOSE_STATE] ✅ CLOSE_IDEMPOTENT: transport already "
+              "disconnected (sockfd=%d)",
+              tcp->sockfd);
     return ASCIICHAT_OK; // Already closed
   }
 
   // Borrowed sockets remain open for their owner.
-  log_warn("[TCP_CLOSE_STATE] 🔴 MARKING_DISCONNECTED: transport=%p, sockfd=%d (owned socket closed; borrowed socket "
+  log_warn("[TCP_CLOSE_STATE] 🔴 MARKING_DISCONNECTED: transport=%p, sockfd=%d "
+           "(owned socket closed; borrowed socket "
            "retained)",
            (void *)transport, tcp->sockfd);
   tcp->is_connected = false;
 
-  log_warn("[TCP_CLOSE_STATE] ✅ CLOSE_COMPLETE: TCP transport marked as disconnected. transport=%p, sockfd=%d", (void *)transport, tcp->sockfd);
+  log_warn("[TCP_CLOSE_STATE] ✅ CLOSE_COMPLETE: TCP transport marked as "
+           "disconnected. transport=%p, sockfd=%d",
+           (void *)transport, tcp->sockfd);
   return ASCIICHAT_OK;
 }
 
@@ -333,7 +352,9 @@ acip_transport_t *acip_tcp_transport_create(const char *name, socket_t sockfd, c
     return NULL;
   }
 
-  log_info("[TCP_CREATE_STATE] 🟢 TCP_DATA_INITIALIZED: sockfd=%d, is_connected=true, send_mutex=initialized", sockfd);
+  log_info("[TCP_CREATE_STATE] 🟢 TCP_DATA_INITIALIZED: sockfd=%d, "
+           "is_connected=true, send_mutex=initialized",
+           sockfd);
 
   // Enable TCP_NODELAY to disable Nagle's algorithm
   // This ensures small packets are sent immediately instead of being buffered
@@ -361,7 +382,9 @@ acip_transport_t *acip_tcp_transport_create(const char *name, socket_t sockfd, c
   NAMED_REGISTER_TRANSPORT(transport, name, NULL);
   NAMED_REGISTER(tcp_data, "impl", "tcp_impl", "0x%tx", (uintptr_t)(const void *)(transport));
 
-  log_info("[TCP_CREATE_STATE] ✅ CREATE_COMPLETE: transport=%p, sockfd=%d, is_connected=true, crypto=%s", (void *)transport, sockfd, crypto_ctx ? "enabled" : "disabled");
+  log_info("[TCP_CREATE_STATE] ✅ CREATE_COMPLETE: transport=%p, sockfd=%d, "
+           "is_connected=true, crypto=%s",
+           (void *)transport, sockfd, crypto_ctx ? "enabled" : "disabled");
 
 #ifndef __EMSCRIPTEN__
   if (transport && acip_outbound_create(transport) != ASCIICHAT_OK) {
@@ -399,12 +422,16 @@ void acip_transport_destroy(acip_transport_t *transport) {
   acip_transport_type_t type = 0;
   if (transport->methods && transport->methods->get_type) {
     type = transport->methods->get_type(transport);
-    log_debug("[TRANSPORT_DESTROY] 📋 TRANSPORT_TYPE: type=%d (1=TCP, 2=WebSocket, 3=WebRTC, ...)", type);
+    log_debug("[TRANSPORT_DESTROY] 📋 TRANSPORT_TYPE: type=%d (1=TCP, "
+              "2=WebSocket, 3=WebRTC, ...)",
+              type);
   }
 
   // Close if still connected
   if (transport->methods && transport->methods->close && transport->methods->is_connected && transport->methods->is_connected(transport)) {
-    log_debug("[TRANSPORT_DESTROY] 🔴 STILL_CONNECTED: calling close() first (type=%d)", type);
+    log_debug("[TRANSPORT_DESTROY] 🔴 STILL_CONNECTED: calling close() first "
+              "(type=%d)",
+              type);
     asciichat_error_t close_result = transport->methods->close(transport);
     if (close_result != ASCIICHAT_OK)
       log_warn("Transport close during cleanup failed: %d", close_result);
@@ -419,7 +446,9 @@ void acip_transport_destroy(acip_transport_t *transport) {
     transport->methods->destroy_impl(transport);
     log_debug("[TRANSPORT_DESTROY] ✅ DESTROY_IMPL_COMPLETE: type=%d", type);
   } else {
-    log_debug("[TRANSPORT_DESTROY] ⏭️  NO_CUSTOM_DESTROY: type=%d (using generic cleanup)", type);
+    log_debug("[TRANSPORT_DESTROY] ⏭️  NO_CUSTOM_DESTROY: type=%d (using "
+              "generic cleanup)",
+              type);
   }
 
   // Free implementation data

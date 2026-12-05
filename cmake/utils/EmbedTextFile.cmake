@@ -20,20 +20,20 @@
 #
 
 if(NOT DEFINED INPUT_FILE OR INPUT_FILE STREQUAL "")
-    message(FATAL_ERROR "EmbedTextFile: INPUT_FILE not defined")
+  message(FATAL_ERROR "EmbedTextFile: INPUT_FILE not defined")
 endif()
 
 if(NOT DEFINED OUTPUT_FILE OR OUTPUT_FILE STREQUAL "")
-    message(FATAL_ERROR "EmbedTextFile: OUTPUT_FILE not defined")
+  message(FATAL_ERROR "EmbedTextFile: OUTPUT_FILE not defined")
 endif()
 
 if(NOT DEFINED VARIABLE_NAME OR VARIABLE_NAME STREQUAL "")
-    message(FATAL_ERROR "EmbedTextFile: VARIABLE_NAME not defined")
+  message(FATAL_ERROR "EmbedTextFile: VARIABLE_NAME not defined")
 endif()
 
 # Verify input file exists
 if(NOT EXISTS "${INPUT_FILE}")
-    message(FATAL_ERROR "EmbedTextFile: Input file not found: ${INPUT_FILE}")
+  message(FATAL_ERROR "EmbedTextFile: Input file not found: ${INPUT_FILE}")
 endif()
 
 # Read the input file
@@ -41,12 +41,15 @@ file(READ "${INPUT_FILE}" CONTENT)
 
 # Escape special characters for C string literal
 # Order matters: backslash first, then quotes, then newlines
-string(REPLACE "\\" "\\\\" CONTENT "${CONTENT}")   # Backslash → \\
-string(REPLACE "\"" "\\\"" CONTENT "${CONTENT}")   # Quote → \"
-string(REPLACE "\n" "\\n\"\n    \"" CONTENT "${CONTENT}")  # Newline → \n" + newline + "
+string(REPLACE "\\" "\\\\" CONTENT "${CONTENT}") # Backslash → \\
+string(REPLACE "\"" "\\\"" CONTENT "${CONTENT}") # Quote → \"
+string(REPLACE "\n" "\\n\"\n    \"" CONTENT "${CONTENT}") # Newline → \n" +
+                                                          # newline + "
 
 # Generate C source file with embedded string
-file(WRITE "${OUTPUT_FILE}" "/* =============================================================================
+file(
+  WRITE "${OUTPUT_FILE}"
+  "/* =============================================================================
  * Auto-generated file: DO NOT EDIT
  * Generated from: ${INPUT_FILE}
  * =============================================================================

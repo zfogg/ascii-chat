@@ -6,11 +6,11 @@
  * credential generation (RFC 5766 TURN).
  */
 
-#include <ascii-chat/network/webrtc/turn_credentials.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/log/log.h>
 #include <ascii-chat/crypto/sha1.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/network/webrtc/turn_credentials.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
@@ -25,9 +25,11 @@ static const char base64_table[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqr
  *
  * @param input Binary data to encode
  * @param input_len Length of input data
- * @param output Output buffer (must be at least ((input_len + 2) / 3) * 4 + 1 bytes)
+ * @param output Output buffer (must be at least ((input_len + 2) / 3) * 4 + 1
+ * bytes)
  * @param output_size Size of output buffer
- * @return Number of bytes written to output (excluding null terminator), or 0 on error
+ * @return Number of bytes written to output (excluding null terminator), or 0
+ * on error
  */
 static size_t base64_encode(const uint8_t *input, size_t input_len, char *output, size_t output_size) {
   if (!input || !output || input_len == 0) {

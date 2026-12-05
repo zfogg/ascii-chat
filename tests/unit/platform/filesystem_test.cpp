@@ -9,11 +9,13 @@
 
 #include <ascii-chat/common.h>
 #include <ascii-chat/paths.h>
-#include <libplatform/filesystem.h>
 #include <ascii-chat/util/string.h>
-TEST_CASE("platform_filesystem/data_directories_are_platform_specific", "[platform_filesystem] [unit]") {
+#include <libplatform/filesystem.h>
+TEST_CASE("platform_filesystem/data_directories_are_platform_specific",
+          "[platform_filesystem] [unit]") {
   platform_directory_list_t list = {0};
-  REQUIRE((platform_get_data_dir_candidates(ASCIICHAT_INSTALL_PREFIX, &list)) == (ASCIICHAT_OK));
+  REQUIRE((platform_get_data_dir_candidates(ASCIICHAT_INSTALL_PREFIX, &list)) ==
+          (ASCIICHAT_OK));
 
 #ifdef _WIN32
   const char *program_data = platform_getenv("PROGRAMDATA");
@@ -29,21 +31,27 @@ TEST_CASE("platform_filesystem/data_directories_are_platform_specific", "[platfo
     REQUIRE((list.count) == (0));
   }
 #elif defined(__APPLE__)
-  const size_t expected_count = strcmp(ASCIICHAT_INSTALL_PREFIX, "/usr/local") == 0 ? 3 : 4;
+  const size_t expected_count =
+      strcmp(ASCIICHAT_INSTALL_PREFIX, "/usr/local") == 0 ? 3 : 4;
   REQUIRE((list.count) == (expected_count));
-  REQUIRE(strstr(list.candidates[0].path, "/Library/Application Support/ascii-chat/") != NULL);
+  REQUIRE(strstr(list.candidates[0].path,
+                 "/Library/Application Support/ascii-chat/") != NULL);
   REQUIRE((list.candidates[0].mode) == (DIR_PERM_PRIVATE));
-  REQUIRE(std::strcmp((list.candidates[1].path), ("/Library/Application Support/ascii-chat/")) == 0);
+  REQUIRE(std::strcmp((list.candidates[1].path),
+                      ("/Library/Application Support/ascii-chat/")) == 0);
   REQUIRE((list.candidates[1].mode) == (0755));
-  REQUIRE(std::strcmp((list.candidates[2].path), (ASCIICHAT_INSTALL_PREFIX "/var/ascii-chat/")) == 0);
+  REQUIRE(std::strcmp((list.candidates[2].path),
+                      (ASCIICHAT_INSTALL_PREFIX "/var/ascii-chat/")) == 0);
   REQUIRE((list.candidates[2].mode) == (0755));
   if (list.count == 4) {
-    REQUIRE(std::strcmp((list.candidates[3].path), ("/usr/local/var/ascii-chat/")) == 0);
+    REQUIRE(std::strcmp((list.candidates[3].path),
+                        ("/usr/local/var/ascii-chat/")) == 0);
     REQUIRE((list.candidates[3].mode) == (0755));
   }
 #else
   REQUIRE((list.count) == (1));
-  REQUIRE(std::strcmp((list.candidates[0].path), (ASCIICHAT_INSTALL_PREFIX "/var/ascii-chat/")) == 0);
+  REQUIRE(std::strcmp((list.candidates[0].path),
+                      (ASCIICHAT_INSTALL_PREFIX "/var/ascii-chat/")) == 0);
   REQUIRE((list.candidates[0].mode) == (0755));
 #endif
 

@@ -1,9 +1,9 @@
 #include "errors.h"
 #include <ascii-chat/asciichat_errno.h>
-#include <libplatform/thread.h>
-#include <ascii-chat/util/path.h>
 #include <ascii-chat/source_root.h>
+#include <ascii-chat/util/path.h>
 #include <emscripten/emscripten.h>
+#include <libplatform/thread.h>
 
 static asciichat_error_context_t browser_error_frames[ASCIICHAT_ERRNO_MAX_DEPTH];
 static size_t browser_error_count;

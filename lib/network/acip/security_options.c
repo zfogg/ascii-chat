@@ -1,5 +1,5 @@
-#include <ascii-chat/network/acip/security.h>
 #include <ascii-chat/crypto/policy.h>
+#include <ascii-chat/network/acip/security.h>
 #include <options/options.h>
 #include <string.h>
 

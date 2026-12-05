@@ -17,11 +17,11 @@
 #ifndef NETWORK_ACIP_CLIENT_H
 #define NETWORK_ACIP_CLIENT_H
 
-#include "../../network/acip/transport.h"
-#include "../../network/acip/handlers.h"
-#include "../../network/packet/packet.h"
 #include "../../asciichat_errno.h"
 #include "../../buffer.h"
+#include "../../network/acip/handlers.h"
+#include "../../network/acip/transport.h"
+#include "../../network/packet/packet.h"
 #include "../../video/h265/encoder.h"
 
 #ifdef __cplusplus
@@ -33,8 +33,8 @@ extern "C" {
 // =============================================================================
 
 /* Receive and decrypt one packet with the same envelope checks as dispatch.
- * On success the caller owns envelope->allocated_buffer and must buffer_release it.
- * On failure no allocation is transferred to the caller. */
+ * On success the caller owns envelope->allocated_buffer and must buffer_release
+ * it. On failure no allocation is transferred to the caller. */
 asciichat_error_t acip_client_receive_packet(acip_transport_t *transport, packet_envelope_t *envelope);
 
 /**
@@ -50,10 +50,12 @@ asciichat_error_t acip_client_receive_packet(acip_transport_t *transport, packet
  */
 asciichat_error_t acip_client_receive_and_dispatch(acip_transport_t *transport, const acip_client_callbacks_t *callbacks);
 
-/** Dispatch one already-decoded client packet through the shared ACIP client path. */
+/** Dispatch one already-decoded client packet through the shared ACIP client
+ * path. */
 asciichat_error_t acip_client_dispatch_packet(acip_transport_t *transport, packet_type_t type, const void *payload, size_t length, const acip_client_callbacks_t *callbacks);
 
-/** Shared client-session coordinator. The transport and callback context are borrowed. */
+/** Shared client-session coordinator. The transport and callback context are
+ * borrowed. */
 typedef struct {
   acip_transport_t *transport;
   acip_client_callbacks_t callbacks;
@@ -86,7 +88,8 @@ asciichat_error_t acip_send_image_frame(acip_transport_t *transport, const void 
  * @brief Send H.265-encoded video frame to server (client → server)
  *
  * Encodes RGB frame to H.265 and transmits as PACKET_TYPE_IMAGE_FRAME_H265.
- * Much more efficient than raw pixel transmission for bandwidth-limited connections.
+ * Much more efficient than raw pixel transmission for bandwidth-limited
+ * connections.
  *
  * PACKET FORMAT:
  *   [flags: u8][width: u16][height: u16][h265_data...]
@@ -103,7 +106,8 @@ asciichat_error_t acip_send_image_frame(acip_transport_t *transport, const void 
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * @note Encoder is responsible for RGB → YUV420 conversion internally
- * @note Encoder handles frame dimension changes transparently (reconfigures on size change)
+ * @note Encoder handles frame dimension changes transparently (reconfigures on
+ * size change)
  */
 asciichat_error_t acip_send_image_frame_h265(acip_transport_t *transport, h265_encoder_t *encoder, const void *pixel_data, uint32_t width, uint32_t height);
 

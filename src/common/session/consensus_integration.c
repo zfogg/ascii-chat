@@ -3,15 +3,15 @@
 #define SESSION_CONSENSUS_INTEGRATION_HOST_ADDRESS_BUFFER_SIZE 64
 #define SESSION_CONSENSUS_INTEGRATION_BACKUP_ADDRESS_BUFFER_SIZE 64
 
-#include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/crypto/sizes.h>
 /**
  * @file session/consensus_integration.c
  * @brief Integration helpers for session consensus in discovery mode
  * @ingroup session
  *
- * This file provides example integration code showing how modes (discovery, server, client, acds)
- * can integrate the ring consensus abstraction.
+ * This file provides example integration code showing how modes (discovery,
+ * server, client, acds) can integrate the ring consensus abstraction.
  *
  * Design Example for Discovery Mode:
  * 1. Create consensus when entering ACTIVE state
@@ -21,12 +21,12 @@
  */
 
 #include "session/consensus.h"
-#include <ascii-chat/network/consensus/metrics.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/network/consensus/metrics.h>
+#include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/network/packet/packet.h>
 #include <string.h>
 
 /**
@@ -85,7 +85,8 @@ static asciichat_error_t consensus_on_election_result(void *context, const uint8
  * @brief Example callback: Measure this participant's network metrics
  *
  * Collects NAT quality, bandwidth, RTT, etc.
- * These metrics are used by the ring consensus algorithm to select the best host.
+ * These metrics are used by the ring consensus algorithm to select the best
+ * host.
  */
 static asciichat_error_t consensus_get_metrics(void *context, const uint8_t my_id[SESSION_ID_SIZE], participant_metrics_t *out_metrics) {
   // context would be a discovery_session_t in real usage
@@ -157,8 +158,8 @@ asciichat_error_t consensus_create_for_discovery(const uint8_t session_id[SESSIO
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid participant count: %d", num_participants);
   }
 
-  // Determine if we're the ring leader (for now, assume not - ACDS would manage this)
-  // In a real implementation, ACDS would tell us our position in the ring
+  // Determine if we're the ring leader (for now, assume not - ACDS would manage
+  // this) In a real implementation, ACDS would tell us our position in the ring
   bool is_leader = false; // This would be determined by ACDS
 
   // Get callbacks configured for our mode

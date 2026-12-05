@@ -1,13 +1,14 @@
 #include "worker.h"
 
-#include <libplatform/atomic.h>
 #include <ascii-chat/common.h>
-#include <libplatform/thread.h>
 #include <ascii-chat/util/time.h>
+#include <libplatform/atomic.h>
+#include <libplatform/thread.h>
 
 /**
- * @brief For acip quic worker, this is the live record that ties `endpoint`, `lane`, `failure`, `context` together. The
- * owning code creates it, updates it while work is active, and releases its handles and pointed-to storage before
+ * @brief For acip quic worker, this is the live record that ties `endpoint`,
+ * `lane`, `failure`, `context` together. The owning code creates it, updates it
+ * while work is active, and releases its handles and pointed-to storage before
  * freeing the record.
  */
 struct quic_worker {

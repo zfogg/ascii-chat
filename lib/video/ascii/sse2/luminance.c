@@ -1,8 +1,8 @@
 #include <ascii-chat/video/ascii/common.h>
-#include <ascii-chat/video/ascii/simd/dispatch.h>
-#include <string.h>
-#include <immintrin.h>
 #include <ascii-chat/video/ascii/simd/cells.h>
+#include <ascii-chat/video/ascii/simd/dispatch.h>
+#include <immintrin.h>
+#include <string.h>
 
 int glyph_shape_correlation_sse2(const int16_t samples[16], const int16_t mask[16]) {
   __m128i a0 = _mm_loadu_si128((const __m128i *)(const void *)samples);

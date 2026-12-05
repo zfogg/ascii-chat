@@ -6,13 +6,13 @@
  */
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/crypto/handshake/common.h>
 #include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/network/connection.h>
 #include <ascii-chat/network/mdns/mdns.h>
 #include <ascii-chat/network/nat/upnp.h>
-#include <ascii-chat/network/connection.h>
-#include <ascii-chat/api.h>
 #include <ascii-chat/tui/status.h>
 #include <stdbool.h>
 
@@ -29,9 +29,10 @@ typedef void (*session_server_like_cleanup_fn)(void *user_data);
 typedef void (*session_server_like_status_fn)(void *user_data, ui_status_t *out_status);
 
 /**
- * @brief The useful part of session server like config is in `[struct].mdns`, `[struct].upnp`, `init_fn`,
- * `init_user_data`: together they describe what is pending, who owns it, and how much data is valid. Keep the object
- * with its parent operation and use the parent cleanup path.
+ * @brief The useful part of session server like config is in `[struct].mdns`,
+ * `[struct].upnp`, `init_fn`, `init_user_data`: together they describe what is
+ * pending, who owns it, and how much data is valid. Keep the object with its
+ * parent operation and use the parent cleanup path.
  */
 typedef struct session_server_like_config {
 

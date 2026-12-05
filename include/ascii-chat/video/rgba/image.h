@@ -49,19 +49,20 @@
  * @date September 2025
  */
 
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdint.h>
 
-#include <libplatform/compiler.h>
 #include <ascii-chat/common.h>
+#include <libplatform/compiler.h>
 #include <libplatform/terminal.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-// Keep dependency structures at their normal alignment; only image types are packed.
+// Keep dependency structures at their normal alignment; only image types are
+// packed.
 #ifdef _WIN32
 #pragma pack(push, 1)
 #endif
@@ -89,9 +90,10 @@ typedef struct {
 } PACKED_ATTR rgb_pixel_t;
 
 /**
- * @brief rgb pixel is intentionally a small, concrete record. Fields such as `r`, `g`, `b` give callers the identity
- * and current value they need. It is normally borrowed from, or owned by, the surrounding subsystem—not independently
- * managed.
+ * @brief rgb pixel is intentionally a small, concrete record. Fields such as
+ * `r`, `g`, `b` give callers the identity and current value they need. It is
+ * normally borrowed from, or owned by, the surrounding subsystem—not
+ * independently managed.
  *
  * SIMD-optimized RGB pixel structure with 4-byte alignment for efficient
  * vector operations. Includes padding byte to align to 16-byte boundary
@@ -105,15 +107,17 @@ typedef struct {
  * @ingroup video
  */
 typedef struct {
-  uint8_t r;       ///< Red color component (0-255)
-  uint8_t g;       ///< Green color component (0-255)
-  uint8_t b;       ///< Blue color component (0-255)
-  uint8_t padding; ///< Padding byte to align to 4-byte boundary (SIMD alignment)
+  uint8_t r; ///< Red color component (0-255)
+  uint8_t g; ///< Green color component (0-255)
+  uint8_t b; ///< Blue color component (0-255)
+  uint8_t
+      padding; ///< Padding byte to align to 4-byte boundary (SIMD alignment)
 } ALIGNED_ATTR(16) rgb_pixel_simd_t;
 
 /**
- * @brief SIMD-friendly storage for one RGB pixel. `r`, `g`, and `b` hold the color channels and `padding` keeps the
- * layout aligned for vector loads; it is normally embedded in renderer buffers, not individually allocated.
+ * @brief SIMD-friendly storage for one RGB pixel. `r`, `g`, and `b` hold the
+ * color channels and `padding` keeps the layout aligned for vector loads; it is
+ * normally embedded in renderer buffers, not individually allocated.
  * @brief An owned RGB image with dimensions and row-major pixel storage
  *
  * Complete image structure containing dimensions and pixel data.
@@ -127,15 +131,17 @@ typedef struct {
  * - Row-major order (first row, then second row, etc.)
  *
  * @note Pixel array must be allocated (by image_new()).
- * @note Only image_destroy() releases an owned image; pixels are a borrowed view.
+ * @note Only image_destroy() releases an owned image; pixels are a borrowed
+ * view.
  * @note Compatible with webcam capture functions (webcam_read_context()).
  *
  * @ingroup video
  */
 typedef struct image {
-  int w;               ///< Image width in pixels (must be > 0)
-  int h;               ///< Image height in pixels (must be > 0)
-  rgb_pixel_t *pixels; ///< Pixel data array (width * height RGB pixels, row-major order)
+  int w; ///< Image width in pixels (must be > 0)
+  int h; ///< Image height in pixels (must be > 0)
+  rgb_pixel_t *
+      pixels; ///< Pixel data array (width * height RGB pixels, row-major order)
   /**
    */
 } image_t;
@@ -184,7 +190,8 @@ typedef struct image {
  *
  * @ingroup video
  */
-#define IMAGE_MAX_PIXELS_SIZE (IMAGE_MAX_WIDTH * IMAGE_MAX_HEIGHT * sizeof(rgb_pixel_t))
+#define IMAGE_MAX_PIXELS_SIZE                                                  \
+  (IMAGE_MAX_WIDTH * IMAGE_MAX_HEIGHT * sizeof(rgb_pixel_t))
 
 /* ============================================================================
  * Image Allocation and Management Functions
@@ -297,7 +304,8 @@ char *image_print(const image_t *p, const char *palette);
  * @brief Print image as ASCII art with color
  * @param p Image to print (must not be NULL)
  * @param palette Character palette to use (or NULL for default ASCII palette)
- * @return Allocated ASCII string with ANSI color codes (caller must free), or NULL on error
+ * @return Allocated ASCII string with ANSI color codes (caller must free), or
+ * NULL on error
  *
  * Converts an image to ASCII art with color output. Uses character
  * palette for character mapping and ANSI color codes for color output.
@@ -323,7 +331,8 @@ char *image_print_color(const image_t *p, const char *palette);
  * @param image Image to print (must not be NULL)
  * @param caps Terminal capabilities structure (must not be NULL)
  * @param palette Character palette to use (or NULL for default ASCII palette)
- * @param luminance_palette Luminance-to-character mapping palette (must not be NULL, 256 elements)
+ * @param luminance_palette Luminance-to-character mapping palette (must not be
+ * NULL, 256 elements)
  * @return Allocated ASCII string (caller must free), or NULL on error
  *
  * Converts an image to ASCII art with automatic color mode selection
@@ -343,13 +352,16 @@ char *image_print_color(const image_t *p, const char *palette);
  *
  * @ingroup video
  */
-char *image_print_with_capabilities(const image_t *image, const terminal_capabilities_t *caps, const char *palette);
+char *image_print_with_capabilities(const image_t *image,
+                                    const terminal_capabilities_t *caps,
+                                    const char *palette);
 
 /**
  * @brief Print image using 256-color ANSI mode
  * @param image Image to print (must not be NULL)
  * @param palette Character palette to use (or NULL for default ASCII palette)
- * @return Allocated ASCII string with 256-color ANSI codes (caller must free), or NULL on error
+ * @return Allocated ASCII string with 256-color ANSI codes (caller must free),
+ * or NULL on error
  *
  * Converts an image to ASCII art using 256-color ANSI mode. Uses
  * extended ANSI color palette (0-255) for color output. Colors are
@@ -368,7 +380,8 @@ char *image_print_256color(const image_t *image, const char *palette);
  * @brief Print image using 16-color ANSI mode
  * @param image Image to print (must not be NULL)
  * @param palette Character palette to use (or NULL for default ASCII palette)
- * @return Allocated ASCII string with 16-color ANSI codes (caller must free), or NULL on error
+ * @return Allocated ASCII string with 16-color ANSI codes (caller must free),
+ * or NULL on error
  *
  * Converts an image to ASCII art using 16-color ANSI mode. Uses
  * standard ANSI color palette (0-15) for color output. Colors are
@@ -387,7 +400,8 @@ char *image_print_16color(const image_t *image, const char *palette);
  * @brief Print image using 16-color ANSI mode with dithering
  * @param image Image to print (must not be NULL)
  * @param palette Character palette to use (or NULL for default ASCII palette)
- * @return Allocated ASCII string with dithered 16-color ANSI codes (caller must free), or NULL on error
+ * @return Allocated ASCII string with dithered 16-color ANSI codes (caller must
+ * free), or NULL on error
  *
  * Converts an image to ASCII art using 16-color ANSI mode with
  * Floyd-Steinberg dithering. Dithering improves color accuracy by
@@ -409,11 +423,14 @@ char *image_print_16color(const image_t *image, const char *palette);
 char *image_print_16color_dithered(const image_t *image, const char *palette);
 
 /**
- * @brief Print image using 16-color ANSI mode with dithering and background colors
+ * @brief Print image using 16-color ANSI mode with dithering and background
+ * colors
  * @param image Image to print (must not be NULL)
- * @param use_background Whether to use background colors (true) or foreground colors only (false)
+ * @param use_background Whether to use background colors (true) or foreground
+ * colors only (false)
  * @param palette Character palette to use (or NULL for default ASCII palette)
- * @return Allocated ASCII string with dithered 16-color ANSI codes (caller must free), or NULL on error
+ * @return Allocated ASCII string with dithered 16-color ANSI codes (caller must
+ * free), or NULL on error
  *
  * Converts an image to ASCII art using 16-color ANSI mode with
  * Floyd-Steinberg dithering and optional background color support.
@@ -432,7 +449,9 @@ char *image_print_16color_dithered(const image_t *image, const char *palette);
  *
  * @ingroup video
  */
-char *image_print_16color_dithered_with_background(const image_t *image, bool use_background, const char *palette);
+char *image_print_16color_dithered_with_background(const image_t *image,
+                                                   bool use_background,
+                                                   const char *palette);
 
 /** @} */
 
@@ -468,9 +487,12 @@ void quantize_color(int *r, int *g, int *b, int levels);
 
 /**
  * @brief Precalculate RGB palettes with color adjustment
- * @param red Red adjustment factor (1.0 = no adjustment, >1.0 = increase, <1.0 = decrease)
- * @param green Green adjustment factor (1.0 = no adjustment, >1.0 = increase, <1.0 = decrease)
- * @param blue Blue adjustment factor (1.0 = no adjustment, >1.0 = increase, <1.0 = decrease)
+ * @param red Red adjustment factor (1.0 = no adjustment, >1.0 = increase, <1.0
+ * = decrease)
+ * @param green Green adjustment factor (1.0 = no adjustment, >1.0 = increase,
+ * <1.0 = decrease)
+ * @param blue Blue adjustment factor (1.0 = no adjustment, >1.0 = increase,
+ * <1.0 = decrease)
  *
  * Precalculates RGB color palettes with color adjustment factors.
  * Color adjustment allows brightness, contrast, and color balance

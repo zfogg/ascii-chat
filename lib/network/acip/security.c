@@ -1,12 +1,12 @@
-#include <ascii-chat/network/acip/security.h>
-#include <recast/defer.h>
-#include <ascii-chat/crypto/session.h>
-#include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/common/protocol_constants.h>
 #include <ascii-chat/version.h>
 #include <ascii-chat/crypto/handshake/client.h>
 #include <ascii-chat/crypto/handshake/server.h>
+#include <ascii-chat/crypto/session.h>
+#include <ascii-chat/network/acip/security.h>
+#include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/util/endian.h>
+#include <recast/defer.h>
 #include <string.h>
 
 void acip_security_cleanup(acip_security_t *security) {
@@ -44,7 +44,8 @@ asciichat_error_t acip_security_receive(acip_security_t *security, acip_transpor
         NET_TO_HOST_U16(version.protocol_patch) != PROTOCOL_VERSION_PATCH || mode > ACIP_CRYPTO_FULL)
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Unsupported peer security protocol");
     if (ctx->is_server) {
-      // Match secure WebSocket policy: defaults do not override a client's explicit no-encrypt.
+      // Match secure WebSocket policy: defaults do not override a client's
+      // explicit no-encrypt.
       if ((ctx->has_password || ctx->require_client_auth) && !ACIP_CRYPTO_HAS_AUTH(mode))
         return SET_ERRNO(ERROR_CRYPTO_AUTH, "Peer omitted required authentication");
       if (security->require_encryption && !ACIP_CRYPTO_HAS_ENCRYPT(mode))

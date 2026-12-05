@@ -1,17 +1,19 @@
-#include <ascii-chat/network/quic/quic.h>
-#include <ascii-chat/common.h>
-#include <ascii-chat/util/time.h>
 #include "transport.h"
 #include "worker.h"
+#include <ascii-chat/common.h>
+#include <ascii-chat/network/quic/quic.h>
+#include <ascii-chat/util/time.h>
 
 #define QUIC_ENDPOINT_MAX_TRANSPORTS 64
 
 /**
- * @brief This is the handoff point for acip quic endpoint. Callers fill `lane`, `tls`, `udp`, `worker` before passing
- * it on; consumers read the values during the operation and return ownership only where the member contract explicitly
+ * @brief This is the handoff point for acip quic endpoint. Callers fill `lane`,
+ * `tls`, `udp`, `worker` before passing it on; consumers read the values during
+ * the operation and return ownership only where the member contract explicitly
  * says they do.
- * @brief This is the handoff point for endpoint transport. Callers fill `next`, `connection`, `transport`, `claimed`
- * before passing it on; consumers read the values during the operation and return ownership only where the member
+ * @brief This is the handoff point for endpoint transport. Callers fill `next`,
+ * `connection`, `transport`, `claimed` before passing it on; consumers read the
+ * values during the operation and return ownership only where the member
  * contract explicitly says they do.
  */
 typedef struct endpoint_transport {
@@ -45,7 +47,8 @@ static void close_connection(quic_connection_t *connection, void *context) {
 }
 
 /* The transport has already detached its receiver. Destroy may be called by
- * the normal network connection owner after an authenticated transport is adopted. */
+ * the normal network connection owner after an authenticated transport is
+ * adopted. */
 static void transport_destroyed(acip_transport_t *transport, void *context) {
   quic_endpoint_t *endpoint = context;
   mutex_lock(&endpoint->lane);

@@ -1,5 +1,5 @@
-#include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/crypto/sizes.h>
 /**
  * @file session/consensus_integration.h
  * @brief Integration helpers for session consensus across modes
@@ -69,7 +69,8 @@ asciichat_error_t consensus_create_for_discovery(const uint8_t session_id[SESSIO
  *
  * Usage in mode's main loop:
  * ```c
- * uint32_t suggested_timeout = consensus_suggest_timeout_ms(consensus, current_timeout);
+ * uint32_t suggested_timeout = consensus_suggest_timeout_ms(consensus,
+ * current_timeout);
  * // Use suggested_timeout in event wait instead of current_timeout
  * ```
  *

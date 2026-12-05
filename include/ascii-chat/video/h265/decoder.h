@@ -16,10 +16,10 @@
  */
 
 #include <ascii-chat/media/codecs.h>
+#include <ascii-chat/asciichat_errno.h>
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <stdbool.h>
-#include <ascii-chat/asciichat_errno.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -58,7 +58,8 @@ void h265_decoder_destroy(h265_decoder_t *decoder);
  * @param packet_size Size of encoded packet
  * @param output_width Output: decoded frame width
  * @param output_height Output: decoded frame height
- * @param output_buf Buffer for decoded ASCII data (should be at least width×height)
+ * @param output_buf Buffer for decoded ASCII data (should be at least
+ * width×height)
  * @param output_size Input: buffer size, Output: actual decoded size
  * @return Error code (ASCIICHAT_OK on success)
  *

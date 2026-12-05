@@ -1,7 +1,8 @@
 /**
  * @file video/webcam/windows/webcam_mediafoundation.c
  * @ingroup webcam
- * @brief 📷 Windows Media Foundation webcam capture with hardware acceleration support
+ * @brief 📷 Windows Media Foundation webcam capture with hardware acceleration
+ * support
  */
 
 #ifdef _WIN32
@@ -11,19 +12,19 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define VIDEO_WEBCAM_WINDOWS_WEBCAM_MEDIAFOUNDATION_DEVICE_NAME_BUFFER_SIZE 32
 
-#include <ascii-chat/video/webcam/webcam.h>
-#include <ascii-chat/video/webcam/frame_clock.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/util/time.h>
-#include <ascii-chat/util/overflow.h>
-#include <ascii-chat/log/io.h>
-#include <libplatform/system.h>
 #include <ascii-chat/debug/named.h>
+#include <ascii-chat/log/io.h>
+#include <ascii-chat/util/overflow.h>
+#include <ascii-chat/util/time.h>
+#include <ascii-chat/video/webcam/frame_clock.h>
+#include <ascii-chat/video/webcam/webcam.h>
+#include <libplatform/system.h>
+#include <libswscale/swscale.h>
 #include <mfapi.h>
+#include <mferror.h>
 #include <mfidl.h>
 #include <mfreadwrite.h>
-#include <mferror.h>
-#include <libswscale/swscale.h>
 
 /* MinGW's Windows SDK headers do not expose this Media Foundation GUID even
  * though the runtime supports the attribute. Keep the GUID local to this
@@ -45,7 +46,8 @@ struct webcam_context_t {
   double fps;
   BOOL mf_initialized;
   BOOL com_initialized;
-  image_t *cached_frame; // Reusable frame buffer (allocated once, reused for each read)
+  image_t *cached_frame; // Reusable frame buffer (allocated once, reused for
+                         // each read)
   webcam_frame_clock_t clock;
   struct SwsContext *rgb_converter;
   int stride;
@@ -157,7 +159,8 @@ asciichat_error_t webcam_init_context(webcam_context_t **ctx, unsigned short int
       cam->com_initialized = TRUE;
     } else if (hr != RPC_E_CHANGED_MODE) {
       SET_ERRNO_SYS(ERROR_WEBCAM, "Failed to initialize COM: 0x%08x", hr);
-      // Note: We can't use goto from within LOG_IO block, so we'll set hr to FAILED
+      // Note: We can't use goto from within LOG_IO block, so we'll set hr to
+      // FAILED
       hr = E_FAIL;
     }
 
@@ -252,7 +255,10 @@ asciichat_error_t webcam_init_context(webcam_context_t **ctx, unsigned short int
 
   if (FAILED(hr)) {
     log_error("CRITICAL: Failed to create MF source reader: 0x%08x", hr);
-    result = SET_ERRNO(ERROR_WEBCAM_IN_USE, "Failed to create Media Foundation source reader for device %d (HRESULT: 0x%08x)", device_index, hr);
+    result = SET_ERRNO(ERROR_WEBCAM_IN_USE,
+                       "Failed to create Media Foundation source reader for "
+                       "device %d (HRESULT: 0x%08x)",
+                       device_index, hr);
     goto error;
   }
 
@@ -374,7 +380,9 @@ asciichat_error_t webcam_init_context(webcam_context_t **ctx, unsigned short int
       UINT64 actualRate = 0;
       if (SUCCEEDED(IMFMediaType_GetUINT64(currentType, &MF_MT_FRAME_RATE, &actualRate)) && (UINT32)actualRate) {
         cam->fps = (double)(actualRate >> 32) / (UINT32)actualRate;
-        log_info("Webcam OS media type accepted: %.3f advertised FPS (delivery measured during capture)", cam->fps);
+        log_info("Webcam OS media type accepted: %.3f advertised FPS (delivery "
+                 "measured during capture)",
+                 cam->fps);
       }
     } else {
       // Default resolution if we can't get the actual size
@@ -595,13 +603,16 @@ read_latest:
     if (discarded < 120 && time_get_ns() - request_ns < 100 * NS_PER_MS_INT)
       goto read_latest;
     // A clock running slower than monotonic time cannot catch up by draining.
-    // Empty the reader before rebasing, so a new origin never hides queued frames.
+    // Empty the reader before rebasing, so a new origin never hides queued
+    // frames.
     HRESULT flushed = IMFSourceReader_Flush(ctx->reader, (DWORD)MF_SOURCE_READER_FIRST_VIDEO_STREAM);
     if (SUCCEEDED(flushed))
       webcam_frame_clock_reset(&ctx->clock);
     if (!ctx->last_backlog_log_ns || wall_ns - ctx->last_backlog_log_ns >= NS_PER_SEC_INT) {
       ctx->last_backlog_log_ns = wall_ns;
-      log_debug("CAMERA_FRAME: device=%u backlog_ms=%.2f discarded=%u (drain budget exhausted, flush=0x%08lx)", ctx->device_index, backlog_ms, discarded, flushed);
+      log_debug("CAMERA_FRAME: device=%u backlog_ms=%.2f discarded=%u (drain "
+                "budget exhausted, flush=0x%08lx)",
+                ctx->device_index, backlog_ms, discarded, flushed);
     }
     return NULL;
   }
@@ -616,7 +627,8 @@ read_latest:
   ctx->last_sample_timestamp = timestamp;
   if (!ctx->last_frame_log_ns || wall_ns - ctx->last_frame_log_ns >= NS_PER_SEC_INT) {
     ctx->last_frame_log_ns = wall_ns;
-    log_debug("CAMERA_FRAME: device=%u backlog_ms=%.2f read_ms=%.2f discarded=%u device_age_ms=%.2f "
+    log_debug("CAMERA_FRAME: device=%u backlog_ms=%.2f read_ms=%.2f "
+              "discarded=%u device_age_ms=%.2f "
               "accepted_sample_interval_ms=%.2f",
               ctx->device_index, backlog_ms, elapsed_ms, discarded, device_age_ms, device_interval_ms);
   }
@@ -630,7 +642,9 @@ read_latest:
     log_debug("Failed to get contiguous buffer: 0x%08x (failure #%d)", hr, buffer_fail_count);
 
     if (buffer_fail_count > 20) {
-      log_error("CRITICAL: Failed to get media buffer %d times - webcam likely in use", buffer_fail_count);
+      log_error("CRITICAL: Failed to get media buffer %d times - webcam likely "
+                "in use",
+                buffer_fail_count);
     }
 
     IMFSample_Release(sample);
@@ -647,7 +661,9 @@ read_latest:
     log_debug("Failed to lock MF buffer: 0x%08x (failure #%d)", hr, lock_fail_count);
 
     if (lock_fail_count > 20) {
-      log_error("CRITICAL: Failed to lock media buffer %d times - webcam likely in use", lock_fail_count);
+      log_error("CRITICAL: Failed to lock media buffer %d times - webcam "
+                "likely in use",
+                lock_fail_count);
     }
 
     IMFMediaBuffer_Release(buffer);
@@ -655,12 +671,13 @@ read_latest:
     return NULL;
   }
 
-  // Use cached frame dimensions from context (no need to query media type every frame)
+  // Use cached frame dimensions from context (no need to query media type every
+  // frame)
   UINT32 width = (UINT32)ctx->width;
   UINT32 height = (UINT32)ctx->height;
 
-  // Check for integer overflow before multiplication (prevents heap corruption).
-  // Check pixel count overflow
+  // Check for integer overflow before multiplication (prevents heap
+  // corruption). Check pixel count overflow
   size_t pixel_count_check = 0;
   if (checked_size_mul((size_t)width, (size_t)height, &pixel_count_check) != ASCIICHAT_OK) {
     log_error("dimensions overflow: %u x %u", width, height);
@@ -681,7 +698,8 @@ read_latest:
   }
 
   // Allocate or reuse cached frame (allocated once, reused for each call)
-  // This matches the documented API contract: "Subsequent calls reuse the same buffer"
+  // This matches the documented API contract: "Subsequent calls reuse the same
+  // buffer"
   if (!ctx->cached_frame || ctx->cached_frame->w != (int)width || ctx->cached_frame->h != (int)height) {
     image_t *img = image_new((int)width, (int)height);
     if (!img) {
@@ -737,11 +755,13 @@ read_latest:
   uint64_t complete_ns = time_get_ns();
   if (!ctx->last_copy_log_ns || complete_ns - ctx->last_copy_log_ns >= NS_PER_SEC_INT) {
     ctx->last_copy_log_ns = complete_ns;
-    log_debug("CAMERA_COPY: device=%u request_ns=%llu sample_ns=%llu complete_ns=%llu read_ms=%.2f copy_ms=%.2f "
+    log_debug("CAMERA_COPY: device=%u request_ns=%llu sample_ns=%llu "
+              "complete_ns=%llu read_ms=%.2f copy_ms=%.2f "
               "device_age_ms=%.2f",
               ctx->device_index, (unsigned long long)request_ns, (unsigned long long)wall_ns, (unsigned long long)complete_ns, (double)(wall_ns - request_ns) / NS_PER_MS_INT,
               (double)(complete_ns - wall_ns) / NS_PER_MS_INT, device_age_ms);
-    log_debug("CAMERA_COPY_STAGES: device=%u sample_ns=%llu setup_ms=%.3f converter_ms=%.3f conversion_ms=%.3f "
+    log_debug("CAMERA_COPY_STAGES: device=%u sample_ns=%llu setup_ms=%.3f "
+              "converter_ms=%.3f conversion_ms=%.3f "
               "unlock_ms=%.3f buffer_release_ms=%.3f sample_release_ms=%.3f",
               ctx->device_index, (unsigned long long)wall_ns, (double)(converter_started_ns - wall_ns) / NS_PER_MS_INT, (double)(converter_ready_ns - converter_started_ns) / NS_PER_MS_INT,
               (double)(converted_ns - converter_ready_ns) / NS_PER_MS_INT, (double)(unlocked_ns - converted_ns) / NS_PER_MS_INT, (double)(buffer_released_ns - unlocked_ns) / NS_PER_MS_INT,

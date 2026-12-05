@@ -11,22 +11,24 @@
  */
 
 #include "session/audio.h"
-#include <ascii-chat/common.h>
+#include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/audio/audio.h>
 #include <ascii-chat/audio/client_pipeline.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/media/source.h>
-#include <ascii-chat/asciichat_errno.h>
 
 #include <string.h>
 
 /* ============================================================================
  * Session Audio Context Structure
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief One participant's audio input in the host mixer
- * @brief For session audio ctx, this is the live record that ties `audio_ctx`, `pipeline`, `is_host`, `running`
- * together. The owning code creates it, updates it while work is active, and releases its handles and pointed-to
+ * @brief For session audio ctx, this is the live record that ties `audio_ctx`,
+ * `pipeline`, `is_host`, `running` together. The owning code creates it,
+ * updates it while work is active, and releases its handles and pointed-to
  * storage before freeing the record.
  * @brief Maximum number of audio sources for mixing
  */
@@ -83,7 +85,8 @@ struct session_audio_ctx {
 
 /* ============================================================================
  * Session Audio Lifecycle Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 session_audio_ctx_t *session_audio_create(bool is_host) {
   // Allocate context
@@ -155,7 +158,8 @@ void session_audio_destroy(session_audio_ctx_t *ctx) {
 
 /* ============================================================================
  * Session Audio Control Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t session_audio_start_capture(session_audio_ctx_t *ctx) {
   if (!ctx || !ctx->initialized) {
@@ -217,7 +221,8 @@ bool session_audio_is_running(session_audio_ctx_t *ctx) {
 
 /* ============================================================================
  * Session Audio I/O Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 size_t session_audio_read_captured(session_audio_ctx_t *ctx, float *buffer, size_t num_samples) {
   if (!ctx || !ctx->initialized || !buffer || num_samples == 0) {
@@ -237,7 +242,8 @@ asciichat_error_t session_audio_write_playback(session_audio_ctx_t *ctx, const f
 
 /* ============================================================================
  * Session Audio Host-Only Functions (Mixing)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t session_audio_add_source(session_audio_ctx_t *ctx, uint32_t source_id) {
   if (!ctx || !ctx->initialized) {

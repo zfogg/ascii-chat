@@ -10,8 +10,8 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define CAPTURE_TRACKER_NAME_BUFFER_SIZE 32
 
-#include <ascii-chat/otel.h>
 #include <ascii-chat/debug/named.h>
+#include <ascii-chat/otel.h>
 #include <ascii-chat/stats/runtime.h>
 #include <libplatform/atomic.h>
 /**
@@ -28,54 +28,59 @@
 
 #include "session/capture.h"
 #include "session/capture_pacing.h"
+#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/audio/audio.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/tui/controller.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/media/source.h>
-#include <options/options.h>
-#include <ascii-chat/video/rgba/image.h>
-#include <ascii-chat/video/face_follow_image.h>
-#include <ascii-chat/util/time.h>
+#include <ascii-chat/tui/controller.h>
 #include <ascii-chat/util/fps.h>
-#include <ascii-chat/audio/audio.h>
-#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/util/time.h>
+#include <ascii-chat/video/face_follow_image.h>
+#include <ascii-chat/video/rgba/image.h>
+#include <options/options.h>
 
+#include <ascii-chat/common/shutdown.h>
+#include <ascii-chat/media/playlist.h>
+#include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/notice.h>
+#include <ascii-chat/tui/prompt.h>
+#include <ascii-chat/ui/frame_buffer.h>
+#include <libplatform/mutex.h>
+#include <libplatform/thread.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
-#include <libplatform/thread.h>
-#include <libplatform/mutex.h>
-#include <ascii-chat/tui/controller.h>
-#include <ascii-chat/ui/frame_buffer.h>
-#include <ascii-chat/tui/prompt.h>
-#include <ascii-chat/media/playlist.h>
-#include <ascii-chat/tui/notice.h>
-#include <ascii-chat/common/shutdown.h>
 
 static bool playback_cancelled(void *data);
 
 /* ============================================================================
  * Session Capture Constants
- * ============================================================================ */
+ * ============================================================================
+ */
 
-/** @brief Maximum frame width for network transmission (bandwidth optimization) */
+/** @brief Maximum frame width for network transmission (bandwidth optimization)
+ */
 #define SESSION_MAX_FRAME_WIDTH 320
 
-/** @brief Maximum frame height for network transmission (bandwidth optimization) */
+/** @brief Maximum frame height for network transmission (bandwidth
+ * optimization) */
 #define SESSION_MAX_FRAME_HEIGHT 180
 
 /* ============================================================================
  * Session Capture Context Structure
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Runtime state for media loading, frame timing, and source switching
  * @brief Runtime state for media loading, frame timing, and source switching.
  *
- * The context owns the active and pending media sources, loader synchronization,
- * frame workspaces, playlist state, pause/toggle flags, and FPS deadlines. It
- * also retains the cancellation callback and borrowed audio source used during
- * transitions; destruction stops the loader before releasing those resources.
+ * The context owns the active and pending media sources, loader
+ * synchronization, frame workspaces, playlist state, pause/toggle flags, and
+ * FPS deadlines. It also retains the cancellation callback and borrowed audio
+ * source used during transitions; destruction stops the loader before releasing
+ * those resources.
  */
 struct session_capture_ctx {
   /** @brief Underlying media source (webcam, file, stdin, test) */
@@ -165,7 +170,8 @@ struct session_capture_ctx {
 
 /* ============================================================================
  * Internal Helper Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Calculate optimal frame dimensions for network transmission
@@ -206,7 +212,8 @@ static void calculate_optimal_dimensions(ssize_t original_width, ssize_t origina
 
 /* ============================================================================
  * Session Capture Lifecycle Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static void capture_sync_entries(session_capture_ctx_t *ctx, bool add) {
   if (add)
@@ -254,7 +261,8 @@ session_capture_ctx_t *session_mirror_capture_create(const session_capture_confi
 }
 
 session_capture_ctx_t *session_network_capture_create(uint32_t target_fps) {
-  // Network modes don't capture media - create minimal context for keyboard/audio only
+  // Network modes don't capture media - create minimal context for
+  // keyboard/audio only
   session_capture_ctx_t *ctx = SAFE_CALLOC(1, sizeof(session_capture_ctx_t), session_capture_ctx_t *);
   if (!ctx) {
     return NULL;
@@ -268,7 +276,8 @@ session_capture_ctx_t *session_network_capture_create(uint32_t target_fps) {
   ctx->audio_enabled = false;
   ctx->source = NULL;
 
-  // Initialize minimal FPS tracker (won't be used but keep structure consistent)
+  // Initialize minimal FPS tracker (won't be used but keep structure
+  // consistent)
   char *tracker_name = SAFE_MALLOC(CAPTURE_TRACKER_NAME_BUFFER_SIZE, char *);
   if (!tracker_name) {
     SAFE_FREE(ctx);
@@ -290,8 +299,9 @@ session_capture_ctx_t *session_capture_create(const session_capture_config_t *co
   // Auto-create config from command-line options if NULL
   session_capture_config_t auto_config = {0};
   if (!config) {
-    // Auto-initialization from GET_OPTION() only works when options have been parsed
-    // Verify by checking if we can access options (would SET_ERRNO if not)
+    // Auto-initialization from GET_OPTION() only works when options have been
+    // parsed Verify by checking if we can access options (would SET_ERRNO if
+    // not)
     const char *media_file = GET_OPTION(media_file);
     bool media_from_stdin = GET_OPTION(media_from_stdin);
 
@@ -341,11 +351,17 @@ session_capture_ctx_t *session_capture_create(const session_capture_config_t *co
   }
   ctx->media_locks_ready = true;
   if (config->type == MEDIA_SOURCE_FILE && config->path) {
-    media_playlist_t configured = GET_OPTION(media_playlist);
-    if (configured.count && strcmp(configured.paths[0], config->path) == 0)
-      ctx->playlist = configured;
-    else if (media_playlist_append(&ctx->playlist, config->path, strstr(config->path, "://") != NULL) != ASCIICHAT_OK)
+    const media_playlist_t *configured = &options_get()->media_playlist;
+    if (configured->count && strcmp(configured->items[0].path, config->path) == 0) {
+      if (media_playlist_copy(&ctx->playlist, configured) != ASCIICHAT_OK) {
+        mutex_destroy(&ctx->load_mutex);
+        mutex_destroy(&ctx->source_mutex);
+        SAFE_FREE(ctx);
+        return NULL;
+      }
+    } else if (media_playlist_append(&ctx->playlist, config->path, strstr(config->path, "://") != NULL) != ASCIICHAT_OK) {
       CLEAR_ERRNO();
+    }
   }
 
   // Store configuration
@@ -378,6 +394,7 @@ session_capture_ctx_t *session_capture_create(const session_capture_config_t *co
       mutex_destroy(&ctx->load_mutex);
       mutex_destroy(&ctx->source_mutex);
     }
+    media_playlist_destroy(&ctx->playlist);
     SAFE_FREE(ctx);
     return NULL;
   }
@@ -388,6 +405,7 @@ session_capture_ctx_t *session_capture_create(const session_capture_config_t *co
       mutex_destroy(&ctx->load_mutex);
       mutex_destroy(&ctx->source_mutex);
     }
+    media_playlist_destroy(&ctx->playlist);
     SAFE_FREE(ctx);
     return NULL;
   }
@@ -410,7 +428,8 @@ session_capture_ctx_t *session_capture_create(const session_capture_config_t *co
   }
 
   // Set up exit callback on media source for graceful shutdown during I/O
-  // This allows Ctrl+C to abort blocking FFmpeg calls like YouTube HTTP requests
+  // This allows Ctrl+C to abort blocking FFmpeg calls like YouTube HTTP
+  // requests
   media_source_set_exit_callback(ctx->source, playback_cancelled, ctx);
 
   // Detect if media source has audio
@@ -421,7 +440,8 @@ session_capture_ctx_t *session_capture_create(const session_capture_config_t *co
       log_info("Audio capture enabled: using file audio");
     } else if (ctx->audio_fallback_enabled && ctx->mic_audio_ctx) {
       ctx->using_file_audio = false;
-      log_info("Audio capture enabled: file has no audio, using microphone fallback");
+      log_info("Audio capture enabled: file has no audio, using microphone "
+               "fallback");
     } else {
       ctx->audio_enabled = false;
       log_debug("Audio capture disabled: no file audio and no fallback configured");
@@ -434,8 +454,8 @@ session_capture_ctx_t *session_capture_create(const session_capture_config_t *co
   }
 
   // Set initial pause state if requested (only for file sources)
-  // Note: We don't pause yet - we'll pause AFTER reading the first frame in the render loop
-  // This is because paused sources return NULL from read_video()
+  // Note: We don't pause yet - we'll pause AFTER reading the first frame in the
+  // render loop This is because paused sources return NULL from read_video()
   if (config->type == MEDIA_SOURCE_FILE && GET_OPTION(pause)) {
     ctx->should_pause_after_first_frame = true;
     log_debug("Will pause after first frame (--pause flag)");
@@ -450,7 +470,8 @@ session_capture_ctx_t *session_capture_create(const session_capture_config_t *co
       // Continue anyway - seeking is best-effort
     } else {
       log_debug("Successfully seeked to %.2f seconds", config->initial_seek_timestamp);
-      // Codec buffers are flushed during seek, so next frame read will use correct position
+      // Codec buffers are flushed during seek, so next frame read will use
+      // correct position
 
       // Reset timing state after seek to prevent FPS calculation confusion
       // (frame_count and elapsed_time must match the new playback position)
@@ -460,7 +481,8 @@ session_capture_ctx_t *session_capture_create(const session_capture_config_t *co
   }
 
   // Initialize FPS tracker
-  // Note: Must allocate tracker_name on heap since fps_init stores a pointer to it
+  // Note: Must allocate tracker_name on heap since fps_init stores a pointer to
+  // it
   char *tracker_name = SAFE_MALLOC(CAPTURE_TRACKER_NAME_BUFFER_SIZE, char *);
   if (!tracker_name) {
     media_source_destroy(ctx->source);
@@ -468,6 +490,7 @@ session_capture_ctx_t *session_capture_create(const session_capture_config_t *co
       mutex_destroy(&ctx->load_mutex);
       mutex_destroy(&ctx->source_mutex);
     }
+    media_playlist_destroy(&ctx->playlist);
     SAFE_FREE(ctx);
     return NULL;
   }
@@ -530,12 +553,15 @@ void session_capture_destroy(session_capture_ctx_t *ctx) {
 
   ctx->initialized = false;
   capture_sync_entries(ctx, false);
+  media_playlist_destroy(&ctx->load_playlist);
+  media_playlist_destroy(&ctx->playlist);
   SAFE_FREE(ctx);
 }
 
 /* ============================================================================
  * Session Capture Operations
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static bool load_cancelled(void *data) {
   session_capture_ctx_t *ctx = data;
@@ -613,9 +639,13 @@ bool session_capture_cancel_open(session_capture_ctx_t *ctx) {
 }
 
 static asciichat_error_t capture_load_playlist(session_capture_ctx_t *ctx, const media_playlist_t *list, size_t index, bool automatic) {
-  const char *path = list->paths[index];
-  if (!ctx || !ctx->media_locks_ready || !path || strlen(path) >= sizeof(ctx->load_path))
+  if (!ctx || !ctx->media_locks_ready)
     return SET_ERRNO(ERROR_INVALID_STATE, "Local capture is unavailable");
+  if (!list || !list->items || index >= list->count)
+    return SET_ERRNO(ERROR_INVALID_PARAM, "No media artifact at this index");
+  const char *path = list->items[index].path;
+  if (strlen(path) >= sizeof(ctx->load_path))
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Media artifact path is too long");
   size_t limit = sizeof(((options_t *)0)->media_file);
   if (strstr(path, "://"))
     limit = sizeof(((options_t *)0)->media_url);
@@ -626,7 +656,11 @@ static asciichat_error_t capture_load_playlist(session_capture_ctx_t *ctx, const
     mutex_unlock(&ctx->load_mutex);
     return SET_ERRNO(ERROR_INVALID_STATE, "Previous media load is still active; Escape cancels loading");
   }
-  ctx->load_playlist = *list;
+  asciichat_error_t copy = media_playlist_copy(&ctx->load_playlist, list);
+  if (copy != ASCIICHAT_OK) {
+    mutex_unlock(&ctx->load_mutex);
+    return copy;
+  }
   ctx->load_playlist.index = index;
   ctx->load_is_advance = automatic;
   snprintf(ctx->load_path, sizeof(ctx->load_path), "%s", path);
@@ -635,11 +669,13 @@ static asciichat_error_t capture_load_playlist(session_capture_ctx_t *ctx, const
   atomic_store_bool(&ctx->load_cancel, false);
   asciichat_error_t progress = ui_media_loading_present();
   if (progress != ASCIICHAT_OK) {
+    media_playlist_destroy(&ctx->load_playlist);
     mutex_unlock(&ctx->load_mutex);
     return progress;
   }
   if (platform_thread_create(&ctx->loader, "media_open", load_media_worker, ctx) != 0) {
     ui_controller_remove(UI_SCREEN_RENDER_PROGRESS);
+    media_playlist_destroy(&ctx->load_playlist);
     mutex_unlock(&ctx->load_mutex);
     return SET_ERRNO(ERROR_THREAD, "Cannot start media loader");
   }
@@ -652,13 +688,19 @@ asciichat_error_t session_capture_open_media(session_capture_ctx_t *ctx, const c
   ASCII_OTEL_SCOPE(SESSION_CAPTURE_OPEN_MEDIA);
   media_playlist_t list = {0};
   asciichat_error_t result = media_playlist_append(&list, path, path && strstr(path, "://") != NULL);
-  return result == ASCIICHAT_OK ? capture_load_playlist(ctx, &list, 0, false) : result;
+  if (result == ASCIICHAT_OK)
+    result = capture_load_playlist(ctx, &list, 0, false);
+  media_playlist_destroy(&list);
+  return result;
 }
 asciichat_error_t session_capture_open_playlist(session_capture_ctx_t *ctx, const char *text) {
   ASCII_OTEL_SCOPE(SESSION_CAPTURE_OPEN_PLAYLIST);
   media_playlist_t list = {0};
   asciichat_error_t result = media_playlist_parse(text, &list);
-  return result == ASCIICHAT_OK ? capture_load_playlist(ctx, &list, 0, false) : result;
+  if (result == ASCIICHAT_OK)
+    result = capture_load_playlist(ctx, &list, 0, false);
+  media_playlist_destroy(&list);
+  return result;
 }
 void session_capture_skip_media(session_capture_ctx_t *ctx, int direction) {
   ASCII_OTEL_SCOPE(SESSION_CAPTURE_SKIP_MEDIA);
@@ -691,6 +733,7 @@ static void capture_commit_media(session_capture_ctx_t *ctx) {
   image_t *first = ctx->loaded_frame;
   ctx->loaded_frame = NULL;
   media_playlist_t loaded_playlist = ctx->load_playlist;
+  ctx->load_playlist = (media_playlist_t){0};
   bool cancelled = atomic_load_bool(&ctx->load_cancel);
   bool automatic = ctx->load_is_advance;
   ASCII_OTEL_ATTR_STRING("media.transition.kind", automatic ? "playlist_advance" : "user");
@@ -706,6 +749,7 @@ static void capture_commit_media(session_capture_ctx_t *ctx) {
       media_source_destroy(replacement);
     if (!cancelled)
       NOTICE(WARNING, "MEDIA COULD NOT BE OPENED", "%s", failure);
+    media_playlist_destroy(&loaded_playlist);
     CLEAR_ERRNO();
     return;
   }
@@ -718,6 +762,7 @@ static void capture_commit_media(session_capture_ctx_t *ctx) {
       image_destroy(first);
     media_source_destroy(replacement);
     LOG_ERRNO_IF_SET("Cannot stop audio for media replacement");
+    media_playlist_destroy(&loaded_playlist);
     CLEAR_ERRNO();
     return;
   }
@@ -737,12 +782,14 @@ static void capture_commit_media(session_capture_ctx_t *ctx) {
       ascii_otel_ui_usage("media_input_prompt", "load_failed", 0);
       ctx->advance_failed |= automatic;
       ui_controller_remove(UI_SCREEN_RENDER_PROGRESS);
+      media_playlist_destroy(&loaded_playlist);
       LOG_ERRNO_IF_SET("Cannot start replacement audio; restoring previous source");
       CLEAR_ERRNO();
       if (first)
         image_destroy(first);
       if (audio_stop_duplex(audio) != ASCIICHAT_OK) {
-        /* A live worker may still borrow replacement; retain it until teardown. */
+        /* A live worker may still borrow replacement; retain it until teardown.
+         */
         mutex_lock(&ctx->load_mutex);
         ctx->loaded_source = replacement;
         mutex_unlock(&ctx->load_mutex);
@@ -821,6 +868,7 @@ static void capture_commit_media(session_capture_ctx_t *ctx) {
   options_set_string("media_file", url ? "" : path);
   options_set_bool("media_from_stdin", false);
   mutex_lock(&ctx->load_mutex);
+  media_playlist_destroy(&ctx->playlist);
   ctx->playlist = loaded_playlist;
   ctx->advance_failed = false;
   atomic_fetch_add_u64(&ctx->source_epoch, 1);

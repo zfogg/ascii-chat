@@ -1,9 +1,9 @@
-#include <catch2/catch_test_macros.hpp>
 #include <ascii-chat/common.h>
 #include <ascii-chat/debug/memory.h>
-#include <libplatform/thread.h>
+#include <catch2/catch_test_macros.hpp>
 #include <libplatform/filesystem.h>
 #include <libplatform/system.h>
+#include <libplatform/thread.h>
 
 #ifdef DEBUG_MEMORY
 static char report_directory[PLATFORM_MAX_PATH_LENGTH];
@@ -23,15 +23,19 @@ static void memory_report_cleanup(void) {
     platform_rmdir_recursive(report_directory);
   debug_memory_set_quiet_mode(true);
 }
-TEST_CASE("memory_concurrency/aligned_ownership_and_reallocation_are_reflected_in_live_reports", "[memory_concurrency] [unit]") {
-  REQUIRE((platform_mkdtemp(report_directory, sizeof(report_directory), "memory-report")) == (ASCIICHAT_OK));
+TEST_CASE("memory_concurrency/"
+          "aligned_ownership_and_reallocation_are_reflected_in_live_reports",
+          "[memory_concurrency] [unit]") {
+  REQUIRE((platform_mkdtemp(report_directory, sizeof(report_directory),
+                            "memory-report")) == (ASCIICHAT_OK));
   char path[PLATFORM_MAX_PATH_LENGTH];
   safe_snprintf(path, sizeof(path), "%s/report.txt", report_directory);
   report_file = platform_fopen("memory-report-test", path, "w+b");
   REQUIRE((report_file) != nullptr);
   saved_stderr = platform_dup(STDERR_FILENO);
   REQUIRE((saved_stderr) >= (0));
-  REQUIRE((platform_dup2(platform_fileno(report_file), STDERR_FILENO)) == (ASCIICHAT_OK));
+  REQUIRE((platform_dup2(platform_fileno(report_file), STDERR_FILENO)) ==
+          (ASCIICHAT_OK));
   debug_memory_set_quiet_mode(false);
   unsigned char *aligned = SAFE_MALLOC_ALIGNED(256, 64, unsigned char *);
   REQUIRE((aligned) != nullptr);
@@ -44,23 +48,28 @@ TEST_CASE("memory_concurrency/aligned_ownership_and_reallocation_are_reflected_i
   char text[32768];
   size_t length = fread(text, 1, sizeof(text) - 1, report);
   text[length] = '\0';
-  const char *allocation_heading = "Allocation from tests/unit/debug/memory_concurrency_test.c:";
+  const char *allocation_heading =
+      "Allocation from tests/unit/debug/memory_concurrency_test.c:";
   REQUIRE((strstr(text, allocation_heading)) != nullptr);
   REQUIRE((strstr(text, "1 live 256 B total")) != nullptr);
   debug_free(aligned, __FILE__, __LINE__);
   aligned = NULL;
-  unsigned char *block = static_cast<unsigned char *>(debug_realloc(NULL, 128, "realloc-report-fixture.c", 9002));
+  unsigned char *block = static_cast<unsigned char *>(
+      debug_realloc(NULL, 128, "realloc-report-fixture.c", 9002));
   REQUIRE((block) != nullptr);
   memset(block, 0x6b, 128);
-  block = static_cast<unsigned char *>(debug_realloc(block, 512, "realloc-report-fixture.c", 9002));
+  block = static_cast<unsigned char *>(
+      debug_realloc(block, 512, "realloc-report-fixture.c", 9002));
   REQUIRE((block) != nullptr);
   for (size_t i = 0; i < 128; ++i)
     REQUIRE((block[i]) == (0x6b));
-  block = static_cast<unsigned char *>(debug_realloc(block, 16, "realloc-report-fixture.c", 9002));
+  block = static_cast<unsigned char *>(
+      debug_realloc(block, 16, "realloc-report-fixture.c", 9002));
   REQUIRE((block) != nullptr);
   for (size_t i = 0; i < 16; ++i)
     REQUIRE((block[i]) == (0x6b));
-  block = static_cast<unsigned char *>(debug_realloc(block, 0, "realloc-report-fixture.c", 9002));
+  block = static_cast<unsigned char *>(
+      debug_realloc(block, 0, "realloc-report-fixture.c", 9002));
   REQUIRE((block) == nullptr);
   debug_memory_report(true);
   REQUIRE((fseek(report, (long)length, SEEK_SET)) == (0));
@@ -97,12 +106,15 @@ static void *allocate_concurrently(void *argument) {
   return NULL;
 }
 
-TEST_CASE("memory_concurrency/allocation_tracking_is_serialized_across_threads", "[memory_concurrency] [unit]") {
+TEST_CASE("memory_concurrency/allocation_tracking_is_serialized_across_threads",
+          "[memory_concurrency] [unit]") {
   allocation_worker_t workers[8];
   platform_thread_t threads[8];
   for (int i = 0; i < 8; i++) {
     workers[i] = (allocation_worker_t){.value = (unsigned char)(i + 1)};
-    REQUIRE((platform_thread_create(&threads[i], "allocation-regression", allocate_concurrently, &workers[i])) == (0));
+    REQUIRE((platform_thread_create(&threads[i], "allocation-regression",
+                                    allocate_concurrently, &workers[i])) ==
+            (0));
   }
   for (int i = 0; i < 8; i++) {
     REQUIRE((thread_join(&threads[i], NULL)) == (0));

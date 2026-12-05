@@ -1,8 +1,8 @@
 #include <ascii-chat/common.h>
-#include <ascii-chat/video/ascii/stabilize.h>
 #include <ascii-chat/video/ascii/render/common.h>
-#include <string.h>
+#include <ascii-chat/video/ascii/stabilize.h>
 #include <stdlib.h>
+#include <string.h>
 
 static _Thread_local ascii_stabilizer_t *g_stabilizer_target;
 
@@ -72,7 +72,8 @@ uint32_t ascii_stabilizer_choose(ascii_temporal_cell_t *cell, const uint8_t samp
     uint64_t margin = candidate_error / 8 + 128;
     if (previous_error != UINT64_MAX && (previous_error <= candidate_error || previous_error - candidate_error <= margin))
       result = cell->glyph;
-    // Weight depends on elapsed time, avoiding a different response at each FPS.
+    // Weight depends on elapsed time, avoiding a different response at each
+    // FPS.
     unsigned weight = (unsigned)(elapsed_ns * 256 / (elapsed_ns + ASCII_TEMPORAL_COLOR_TIME_NS));
     output_color = ascii_stabilizer_blend_color(cell->color, color, weight);
   }

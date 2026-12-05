@@ -29,7 +29,8 @@
  * 5. **Respond**: Send response packet back to client
  *
  * ## Security Features
- * - **Identity Verification**: Ed25519 digital signatures (replay-protected with timestamps)
+ * - **Identity Verification**: Ed25519 digital signatures (replay-protected
+ * with timestamps)
  * - **Password Auth**: Argon2id hashing (resistant to brute-force)
  * - **IP Privacy**: Host IP only revealed after authentication
  * - **CRC32 Validation**: Detect payload corruption
@@ -42,8 +43,10 @@
  * - **Cleanup**: Automatic garbage collection of expired sessions
  *
  * ## Packet Type Reference (Server Perspective)
- * - **Inbound**: SESSION_CREATE, SESSION_LOOKUP, SESSION_JOIN, SESSION_LEAVE, WEBRTC_SDP, WEBRTC_ICE
- * - **Outbound**: SESSION_CREATED, SESSION_INFO, SESSION_JOINED, SESSION_END, PARTICIPANT_JOINED, PARTICIPANT_LEFT
+ * - **Inbound**: SESSION_CREATE, SESSION_LOOKUP, SESSION_JOIN, SESSION_LEAVE,
+ * WEBRTC_SDP, WEBRTC_ICE
+ * - **Outbound**: SESSION_CREATED, SESSION_INFO, SESSION_JOINED, SESSION_END,
+ * PARTICIPANT_JOINED, PARTICIPANT_LEFT
  * - **Broadcast**: PARTICIPANT_* notifications to all session members
  *
  * **ACIP Protocol Overview:**
@@ -78,13 +81,13 @@
 
 #pragma once
 
-#include <stdint.h>
-#include <stdbool.h>
 #include "../../asciichat_errno.h"
-#include "../../network/acip/protocol.h"
 #include "../../network/acip/acds.h"
+#include "../../network/acip/protocol.h"
 #include "../../network/packet/packet.h"
 #include <libplatform/socket.h>
+#include <stdbool.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -120,7 +123,8 @@ static inline bool acip_server_is_valid_packet_type(packet_type_t type) {
  *
  * @ingroup acip_server
  */
-asciichat_error_t acip_server_validate_session_create(const acip_session_create_t *req);
+asciichat_error_t
+acip_server_validate_session_create(const acip_session_create_t *req);
 
 /**
  * @brief Validate ACIP session join request
@@ -132,7 +136,8 @@ asciichat_error_t acip_server_validate_session_create(const acip_session_create_
  *
  * @ingroup acip_server
  */
-asciichat_error_t acip_server_validate_session_join(const acip_session_join_t *req);
+asciichat_error_t
+acip_server_validate_session_join(const acip_session_join_t *req);
 
 /** @} */
 
@@ -155,7 +160,9 @@ asciichat_error_t acip_server_validate_session_join(const acip_session_join_t *r
  *
  * @ingroup acip_server
  */
-asciichat_error_t acip_server_send_error(socket_t sockfd, acip_error_code_t error_code, const char *error_message);
+asciichat_error_t acip_server_send_error(socket_t sockfd,
+                                         acip_error_code_t error_code,
+                                         const char *error_message);
 
 /** @} */
 

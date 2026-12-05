@@ -1,13 +1,15 @@
-#include <catch2/catch_approx.hpp>
-#include <catch2/catch_test_macros.hpp>
 #include <ascii-chat/audio/analysis.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/tests/logging.h>
+#include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
 #include <libplatform/filesystem.h>
 #include <libplatform/system.h>
-#include <ascii-chat/tests/logging.h>
 #include <math.h>
 #include <string.h>
-TEST_CASE("analysis_stats/known_samples_have_exact_peak_rms_mean_silence_and_clipping_counts", "[analysis_stats] [unit]") {
+TEST_CASE("analysis_stats/"
+          "known_samples_have_exact_peak_rms_mean_silence_and_clipping_counts",
+          "[analysis_stats] [unit]") {
   REQUIRE((audio_analysis_init()) == (0));
   const float samples[] = {0.0f, 0.5f, -0.5f, 1.5f, -1.5f};
   for (size_t i = 0; i < sizeof(samples) / sizeof(*samples); ++i) {
@@ -18,7 +20,8 @@ TEST_CASE("analysis_stats/known_samples_have_exact_peak_rms_mean_silence_and_cli
   audio_analysis_track_received_packet(960);
   audio_analysis_track_sent_packet(480);
   audio_analysis_track_received_packet(480);
-  const audio_analysis_stats_t *stats[] = {audio_analysis_get_sent_stats(), audio_analysis_get_received_stats()};
+  const audio_analysis_stats_t *stats[] = {audio_analysis_get_sent_stats(),
+                                           audio_analysis_get_received_stats()};
   for (size_t i = 0; i < 2; ++i) {
     REQUIRE((stats[i]->total_samples) == (5));
     REQUIRE((stats[i]->packets_count) == (2));
@@ -35,10 +38,12 @@ TEST_CASE("analysis_stats/known_samples_have_exact_peak_rms_mean_silence_and_cli
   REQUIRE((audio_analysis_get_received_stats()->total_samples) == (5));
 }
 
-TEST_CASE("analysis_stats/report_describes_silence_signal_and_echo_metrics", "[analysis_stats] [unit]") {
+TEST_CASE("analysis_stats/report_describes_silence_signal_and_echo_metrics",
+          "[analysis_stats] [unit]") {
   char path[1024];
   int fd;
-  REQUIRE((platform_create_temp_file(path, sizeof(path), "ascii-analysis", &fd)) == (0));
+  REQUIRE((platform_create_temp_file(path, sizeof(path), "ascii-analysis",
+                                     &fd)) == (0));
   if (fd >= 0)
     platform_close(fd);
   log_init(path, LOG_DEBUG, false, false);
@@ -56,7 +61,8 @@ TEST_CASE("analysis_stats/report_describes_silence_signal_and_echo_metrics", "[a
   audio_analysis_set_aec3_metrics(12.0, 18.0, 50000000);
   audio_analysis_print_report();
   REQUIRE((audio_analysis_get_received_stats()->total_samples) == (11520));
-  REQUIRE((audio_analysis_get_received_stats()->silent_samples >= 3840) == (true));
+  REQUIRE((audio_analysis_get_received_stats()->silent_samples >= 3840) ==
+          (true));
   REQUIRE((audio_analysis_get_received_stats()->rms_level) > (0.2f));
   REQUIRE((audio_analysis_get_received_stats()->rms_level) < (0.4f));
   audio_analysis_destroy();

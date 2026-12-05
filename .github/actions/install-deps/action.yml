@@ -189,7 +189,7 @@ runs:
 
     - name: Restore CMake dependency cache (All platforms)
       id: cmake-cache
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v5
       with:
         path: |
           .deps-cache
@@ -203,7 +203,7 @@ runs:
     - name: Restore sccache directory (Linux)
       id: sccache-restore-linux
       if: inputs.os == 'ubuntu'
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v5
       with:
         path: ~/.cache/sccache
         key: ${{ steps.cache-keys.outputs.sccache-key || steps.cache-keys-win.outputs.sccache-key }}
@@ -213,7 +213,7 @@ runs:
     - name: Restore sccache directory (macOS)
       id: sccache-restore-macos
       if: inputs.os == 'macos'
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v5
       with:
         path: ~/.cache/sccache
         # Use computed key from cache-keys step (github.ref_name not available in composite actions)
@@ -224,7 +224,7 @@ runs:
     - name: Restore sccache directory (Windows)
       id: sccache-restore-windows
       if: inputs.os == 'windows'
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v5
       with:
         path: ~/AppData/Local/Temp/sccache
         key: ${{ steps.cache-keys.outputs.sccache-key || steps.cache-keys-win.outputs.sccache-key }}
@@ -252,7 +252,7 @@ runs:
     # Same key per branch - Ninja handles rebuilding only changed files
     - name: Restore build directory (All platforms)
       id: build-cache-restore
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v5
       with:
         path: build_release
         # Use computed key from cache-keys step (github.ref_name not available in composite actions)
@@ -272,7 +272,7 @@ runs:
     - name: Restore Homebrew cache (macOS)
       if: inputs.os == 'macos'
       id: homebrew-cache
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v5
       with:
         # NOTE: GitHub-hosted macOS runners already populate /opt/homebrew with
         # a Homebrew installation. Restoring cached copies of /opt/homebrew/*
@@ -328,7 +328,7 @@ runs:
     - name: Restore APT cache (Ubuntu)
       if: inputs.os == 'ubuntu'
       id: apt-cache
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v5
       with:
         # Cache to workspace directory to avoid permission issues
         path: .apt-cache
@@ -690,7 +690,6 @@ runs:
         & (Join-Path $build 'ascii-llvm-dev-probe.exe') --check
         if ($LASTEXITCODE -ne 0) { throw 'LLVM development probe failed to run' }
 
-
     - name: Verify LLVM development libraries (Unix)
       if: inputs.os == 'ubuntu' || inputs.os == 'macos'
       shell: bash
@@ -820,7 +819,7 @@ runs:
     - name: Restore vcpkg cache (Windows)
       if: inputs.os == 'windows'
       id: vcpkg-cache
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v5
       with:
         path: .vcpkg
         key: Windows-${{ runner.arch }}-vcpkg-v1-530d2d2-${{ inputs.vcpkg-triplet }}-${{ inputs.vcpkg-static-triplet }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'vcpkg-overlay/**', 'vcpkg-triplets/**') }}
@@ -862,7 +861,7 @@ runs:
 
     - name: Save Homebrew cache (macOS)
       if: always() && inputs.os == 'macos' && steps.homebrew-cache.outputs.cache-hit != 'true'
-      uses: actions/cache/save@v4
+      uses: actions/cache/save@v5
       with:
         path: |
           ~/Library/Caches/Homebrew
@@ -882,7 +881,7 @@ runs:
 
     - name: Save APT cache (Ubuntu)
       if: always() && inputs.os == 'ubuntu' && steps.apt-cache.outputs.cache-hit != 'true'
-      uses: actions/cache/save@v4
+      uses: actions/cache/save@v5
       with:
         # Cache to workspace directory to avoid permission issues
         path: .apt-cache

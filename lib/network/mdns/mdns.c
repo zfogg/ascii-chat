@@ -2,8 +2,9 @@
  * @file lib/network/mdns/mdns.c
  * @brief mDNS service discovery implementation for ascii-chat
  *
- * Wraps the mdns library (https://github.com/mjansson/mdns) with ascii-chat specific API.
- * This implementation provides service advertisement and discovery for LAN-based sessions.
+ * Wraps the mdns library (https://github.com/mjansson/mdns) with ascii-chat
+ * specific API. This implementation provides service advertisement and
+ * discovery for LAN-based sessions.
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -19,22 +20,22 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define MDNS_DISCOVERY_CAPACITY 64
 
-#include <ascii-chat/network/mdns/mdns.h>
+#include <ascii-chat-deps/mdns/mdns.h>
 #include <ascii-chat/common.h>
-#include <libplatform/socket.h>
 #include <ascii-chat/debug/named.h>
+#include <ascii-chat/network/mdns/mdns.h>
+#include <ascii-chat/util/time.h>
+#include <libplatform/atomic.h>
 #include <libplatform/compiler.h>
+#include <libplatform/socket.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <libplatform/atomic.h>
-#include <ascii-chat/util/time.h>
-#include <string.h>
 #include <stdio.h>
-#include <ascii-chat-deps/mdns/mdns.h>
+#include <string.h>
 #ifdef _WIN32
+#include <iphlpapi.h>
 #include <winsock2.h>
 #include <ws2tcpip.h>
-#include <iphlpapi.h>
 #else
 #include <ifaddrs.h>
 #include <net/if.h>
@@ -50,9 +51,11 @@ typedef struct {
 } bonjour_resolver_t;
 #endif
 
-/** @brief Owns one mDNS browse or advertisement session, including its socket, event-loop registration, discovered
- * @brief Owns one mDNS browse or advertisement session, including its socket, event-loop registration, discovered
- * records, and shutdown state. The context keeps those resources together until the platform mDNS operation is stopped.
+/** @brief Owns one mDNS browse or advertisement session, including its socket,
+ * event-loop registration, discovered
+ * @brief Owns one mDNS browse or advertisement session, including its socket,
+ * event-loop registration, discovered records, and shutdown state. The context
+ * keeps those resources together until the platform mDNS operation is stopped.
  * records, and shutdown state. */
 struct asciichat_mdns_t {
   int socket_fd;                                 /**< UDP socket for mDNS */
@@ -94,7 +97,8 @@ static void bonjour_query_close(asciichat_mdns_t *mdns) {
 }
 
 static void bonjour_record_error(asciichat_mdns_t *mdns, DNSServiceErrorType error) {
-  // An individual record may disappear while the remaining services are resolved.
+  // An individual record may disappear while the remaining services are
+  // resolved.
   if (error != kDNSServiceErr_NoSuchName && error != kDNSServiceErr_NoSuchRecord)
     mdns->query_error = error;
 }

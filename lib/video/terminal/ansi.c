@@ -1,19 +1,20 @@
 /**
  * @file video/terminal/ansi.c
  * @ingroup video
- * @brief ANSI escape sequence utilities and fast color code generation with SIMD-accelerated terminal output
+ * @brief ANSI escape sequence utilities and fast color code generation with
+ * SIMD-accelerated terminal output
  */
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define ANSI_16_SGR_BUFFER_SIZE 16
 
 #include <ascii-chat/common.h>
-#include <libplatform/lifecycle.h>
+#include <ascii-chat/common/sync.h>
+#include <ascii-chat/util/math.h>
 #include <ascii-chat/video/ascii/common.h>
 #include <ascii-chat/video/ascii/sgr.h>
 #include <ascii-chat/video/terminal/ansi.h>
-#include <ascii-chat/util/math.h>
-#include <ascii-chat/common/sync.h>
+#include <libplatform/lifecycle.h>
 #include <options/options.h>
 #include <string.h>
 #include <time.h>
@@ -173,7 +174,10 @@ void ansi_rle_add_pixel(ansi_rle_context_t *ctx, uint8_t r, uint8_t g, uint8_t b
   if (color_changed) {
     if (ctx->length + 40 >= ctx->capacity) {
       // Log when we can't add a color change due to buffer capacity
-      log_warn_every(US_PER_SEC_INT, "RLE_CAPACITY: Cannot add SGR at length=%zu, capacity=%zu (need 40 bytes)", ctx->length, ctx->capacity);
+      log_warn_every(US_PER_SEC_INT,
+                     "RLE_CAPACITY: Cannot add SGR at length=%zu, capacity=%zu "
+                     "(need 40 bytes)",
+                     ctx->length, ctx->capacity);
     }
   }
 
@@ -188,7 +192,8 @@ void ansi_rle_add_pixel(ansi_rle_context_t *ctx, uint8_t r, uint8_t g, uint8_t b
       pos = append_truecolor_bg(pos, r, g, b);
       break;
     case ANSI_MODE_FOREGROUND_BACKGROUND:
-      // For FG+BG mode, use a default background (black) or implement dual-color logic
+      // For FG+BG mode, use a default background (black) or implement
+      // dual-color logic
       pos = append_truecolor_fg_bg(pos, r, g, b, 0, 0, 0);
       break;
     }
@@ -208,7 +213,8 @@ void ansi_rle_add_pixel(ansi_rle_context_t *ctx, uint8_t r, uint8_t g, uint8_t b
 
 // Finish RLE sequence with reset and null terminator
 void ansi_rle_finish(ansi_rle_context_t *ctx) {
-  // Add reset sequence (requires 4 bytes + 1 for null terminator = 5 bytes total)
+  // Add reset sequence (requires 4 bytes + 1 for null terminator = 5 bytes
+  // total)
   if (ctx->length + 5 <= ctx->capacity) {
     SAFE_MEMCPY(ctx->buffer + ctx->length, 4, "\033[0m", 4);
     ctx->length += 4;
@@ -427,7 +433,8 @@ void get_16color_rgb(uint8_t color_index, uint8_t *r, uint8_t *g, uint8_t *b) {
 uint8_t rgb_to_16color_dithered(int r, int g, int b, int x, int y, int width, int height, rgb_error_t *error_buffer) {
   // Add accumulated error from previous pixels
   if (error_buffer) {
-    // Use size_t for index calculation to prevent integer overflow on large images
+    // Use size_t for index calculation to prevent integer overflow on large
+    // images
     size_t error_idx = (size_t)y * (size_t)width + (size_t)x;
     r += error_buffer[error_idx].r;
     g += error_buffer[error_idx].g;

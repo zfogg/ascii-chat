@@ -6,8 +6,8 @@
 #define MEDIA_KITTY_IMAGE_PACKET_BUFFER_SIZE (KITTY_BASE64_CHUNK_SIZE + KITTY_FRAMING_BUFFER_SIZE)
 
 #include <ascii-chat/media/kitty/image.h>
-#include <ascii-chat/util/stdout_writer.h>
 #include <ascii-chat/tui/controller.h>
+#include <ascii-chat/util/stdout_writer.h>
 #include <limits.h>
 #include <stddef.h>
 

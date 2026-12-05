@@ -2,8 +2,8 @@
 #define SIMD_CELL_NEON 1
 #define SIMD_CELL_ISA neon
 #include "../simd/quantize.c"
-#include <ascii-chat/video/ascii/neon.h>
 #include <ascii-chat/video/ascii/common.h>
+#include <ascii-chat/video/ascii/neon.h>
 #include <ascii-chat/video/ascii/render/common.h>
 
 char *render_ascii_cells_neon(const image_t *image, const char *palette, ascii_color_t mode, bool background) {

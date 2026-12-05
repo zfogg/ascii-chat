@@ -1,15 +1,20 @@
-#include <catch2/catch_test_macros.hpp>
 #include <ascii-chat/media/ffmpeg_decoder.h>
+#include <catch2/catch_test_macros.hpp>
+#include <libplatform/atomic.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/system.h>
-#include <libplatform/atomic.h>
 #include <string.h>
 
 // A 2x2 RGB PNG with a zlib-compressed IDAT: red, green, blue, white.
 // Keep the encoded fixture independent of the FFmpeg encoder configuration.
-static const unsigned char png[] = {0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x02, 0x08,
-                                    0x02, 0x00, 0x00, 0x00, 0xfd, 0xd4, 0x9a, 0x73, 0x00, 0x00, 0x00, 0x12, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0xf8, 0xcf, 0xc0, 0xc0, 0x00, 0xc2,
-                                    0x0c, 0xff, 0x81, 0x00, 0x00, 0x1f, 0xee, 0x05, 0xfb, 0x0b, 0xd9, 0x68, 0x8b, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82};
+static const unsigned char png[] = {
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00,
+    0x0d, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00,
+    0x00, 0x02, 0x08, 0x02, 0x00, 0x00, 0x00, 0xfd, 0xd4, 0x9a, 0x73,
+    0x00, 0x00, 0x00, 0x12, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63,
+    0xf8, 0xcf, 0xc0, 0xc0, 0x00, 0xc2, 0x0c, 0xff, 0x81, 0x00, 0x00,
+    0x1f, 0xee, 0x05, 0xfb, 0x0b, 0xd9, 0x68, 0x8b, 0x00, 0x00, 0x00,
+    0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82};
 
 static char fixture_path[512];
 static int fixture_fd = -1;
@@ -28,11 +33,16 @@ static void cleanup(void) {
     fixture_path[0] = '\0';
   }
 }
-TEST_CASE("ffmpeg_decoder/decodes_zlib_compressed_png", "[ffmpeg_decoder] [unit]") {
-  const rgb_pixel_t expected[] = {{255, 0, 0}, {0, 255, 0}, {0, 0, 255}, {255, 255, 255}};
-  REQUIRE((platform_create_temp_file(fixture_path, sizeof(fixture_path), "png-decoder", &fixture_fd)) == (0));
-  REQUIRE((platform_temp_file_open("png-decoder", fixture_path, &fixture_fd)) == (ASCIICHAT_OK));
-  REQUIRE((platform_write(fixture_fd, png, sizeof(png))) == ((ssize_t)sizeof(png)));
+TEST_CASE("ffmpeg_decoder/decodes_zlib_compressed_png",
+          "[ffmpeg_decoder] [unit]") {
+  const rgb_pixel_t expected[] = {
+      {255, 0, 0}, {0, 255, 0}, {0, 0, 255}, {255, 255, 255}};
+  REQUIRE((platform_create_temp_file(fixture_path, sizeof(fixture_path),
+                                     "png-decoder", &fixture_fd)) == (0));
+  REQUIRE((platform_temp_file_open("png-decoder", fixture_path, &fixture_fd)) ==
+          (ASCIICHAT_OK));
+  REQUIRE((platform_write(fixture_fd, png, sizeof(png))) ==
+          ((ssize_t)sizeof(png)));
   REQUIRE((platform_close(fixture_fd)) == (0));
   fixture_fd = -1;
 
@@ -62,17 +72,23 @@ static bool cancel_video_read(void *data) {
   return true;
 }
 
-TEST_CASE("ffmpeg_decoder/cancelled_prefetch_is_not_a_decode_failure", "[ffmpeg_decoder] [unit]") {
+TEST_CASE("ffmpeg_decoder/cancelled_prefetch_is_not_a_decode_failure",
+          "[ffmpeg_decoder] [unit]") {
   static const char header[] = "YUV4MPEG2 W256 H256 F30:1 Ip A1:1 C420jpeg\n";
   static const char marker[] = "FRAME\n";
   unsigned char pixels[256 * 256 * 3 / 2];
   memset(pixels, 128, sizeof(pixels));
-  REQUIRE((platform_create_temp_file(fixture_path, sizeof(fixture_path), "cancel-decoder", &fixture_fd)) == (0));
-  REQUIRE((platform_temp_file_open("cancel-decoder", fixture_path, &fixture_fd)) == (ASCIICHAT_OK));
-  REQUIRE((platform_write(fixture_fd, header, sizeof(header) - 1)) == ((ssize_t)sizeof(header) - 1));
+  REQUIRE((platform_create_temp_file(fixture_path, sizeof(fixture_path),
+                                     "cancel-decoder", &fixture_fd)) == (0));
+  REQUIRE((platform_temp_file_open("cancel-decoder", fixture_path,
+                                   &fixture_fd)) == (ASCIICHAT_OK));
+  REQUIRE((platform_write(fixture_fd, header, sizeof(header) - 1)) ==
+          ((ssize_t)sizeof(header) - 1));
   for (unsigned i = 0; i < 4; ++i) {
-    REQUIRE((platform_write(fixture_fd, marker, sizeof(marker) - 1)) == ((ssize_t)sizeof(marker) - 1));
-    REQUIRE((platform_write(fixture_fd, pixels, sizeof(pixels))) == ((ssize_t)sizeof(pixels)));
+    REQUIRE((platform_write(fixture_fd, marker, sizeof(marker) - 1)) ==
+            ((ssize_t)sizeof(marker) - 1));
+    REQUIRE((platform_write(fixture_fd, pixels, sizeof(pixels))) ==
+            ((ssize_t)sizeof(pixels)));
   }
   REQUIRE((platform_close(fixture_fd)) == (0));
   fixture_fd = -1;
@@ -87,8 +103,10 @@ TEST_CASE("ffmpeg_decoder/cancelled_prefetch_is_not_a_decode_failure", "[ffmpeg_
   uint64_t deadline = platform_get_monotonic_time_us() + 5000000;
   image_t *frame = NULL;
   asciichat_error_context_t failure{};
-  while (atomic_load_int(&callbacks) < 2 && platform_get_monotonic_time_us() < deadline) {
-    REQUIRE((ffmpeg_decoder_poll_video(decoder, &frame, &failure)) != (FFMPEG_FRAME_FAILED));
+  while (atomic_load_int(&callbacks) < 2 &&
+         platform_get_monotonic_time_us() < deadline) {
+    REQUIRE((ffmpeg_decoder_poll_video(decoder, &frame, &failure)) !=
+            (FFMPEG_FRAME_FAILED));
     platform_sleep_ms(1);
   }
   // One callback interrupts FFmpeg; the worker confirms cancellation before
@@ -96,12 +114,14 @@ TEST_CASE("ffmpeg_decoder/cancelled_prefetch_is_not_a_decode_failure", "[ffmpeg_
   REQUIRE((atomic_load_int(&callbacks)) >= (2));
   ffmpeg_decoder_stop_prefetch(decoder);
   REQUIRE(!(errno_notifications_pending()));
-  REQUIRE((ffmpeg_decoder_poll_video(decoder, &frame, &failure)) != (FFMPEG_FRAME_FAILED));
+  REQUIRE((ffmpeg_decoder_poll_video(decoder, &frame, &failure)) !=
+          (FFMPEG_FRAME_FAILED));
   asciichat_errno_history_t history[32];
   size_t count = errno_history_snapshot(history, 32);
   bool handled = false;
   for (size_t i = 0; i < count; ++i) {
-    if (strcmp(history[i].context.context_message, "Interrupted decoder read") == 0) {
+    if (strcmp(history[i].context.context_message,
+               "Interrupted decoder read") == 0) {
       REQUIRE((history[i].outcome) == (ASCIICHAT_ERRNO_HANDLED));
       handled = true;
     }

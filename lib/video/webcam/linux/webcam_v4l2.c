@@ -13,41 +13,42 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define VIDEO_WEBCAM_LINUX_WEBCAM_V4L2_DEVICE_PATH_BUFFER_SIZE 32
 
+#include <errno.h>
+#include <fcntl.h>
+#include <linux/videodev2.h>
+#include <poll.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <fcntl.h>
-#include <unistd.h>
-#include <errno.h>
-#include <poll.h>
-#include <sys/mman.h>
 #include <sys/ioctl.h>
-#include <linux/videodev2.h>
+#include <sys/mman.h>
+#include <unistd.h>
 
-#include <libswscale/swscale.h>
-#include <libavutil/pixfmt.h>
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
+#include <libavutil/pixfmt.h>
+#include <libswscale/swscale.h>
 
-#include <ascii-chat/video/webcam/webcam.h>
-#include <ascii-chat/video/rgba/image.h>
 #include <ascii-chat/common.h>
-#include <options/options.h>
-#include <libplatform/filesystem.h>
-#include <libplatform/thread.h>
-#include <ascii-chat/util/overflow.h>
-#include <ascii-chat/util/image.h>
-#include <libplatform/lifecycle.h>
 #include <ascii-chat/debug/named.h>
-#include <libplatform/atomic.h>
 #include <ascii-chat/log/io.h>
+#include <ascii-chat/util/image.h>
+#include <ascii-chat/util/overflow.h>
+#include <ascii-chat/video/rgba/image.h>
+#include <ascii-chat/video/webcam/webcam.h>
+#include <libplatform/atomic.h>
+#include <libplatform/filesystem.h>
+#include <libplatform/lifecycle.h>
+#include <libplatform/thread.h>
+#include <options/options.h>
 
 #define WEBCAM_BUFFER_COUNT_DEFAULT 4
 #define WEBCAM_BUFFER_COUNT_MAX 8
 #define WEBCAM_DEVICE_INDEX_MAX 99
 #define WEBCAM_READ_RETRY_COUNT 3
 
-// Module-scope cached frame (freed in webcam_cleanup_context when webcam closes)
+// Module-scope cached frame (freed in webcam_cleanup_context when webcam
+// closes)
 static image_t *v4l2_cached_frame = NULL;
 
 typedef struct {
@@ -60,27 +61,32 @@ struct webcam_context_t {
   int width;
   int height;
   double fps;
-  uint32_t pixelformat; // Actual pixel format from driver (RGB24, YUYV, NV12, I420, MJPEG, UYVY)
+  uint32_t pixelformat; // Actual pixel format from driver (RGB24, YUYV, NV12,
+                        // I420, MJPEG, UYVY)
   webcam_buffer_t *buffers;
   int buffer_count;
-  image_t *cached_frame;              // Reusable frame buffer (allocated once, reused for each read)
+  image_t *cached_frame;              // Reusable frame buffer (allocated once, reused for
+                                      // each read)
   struct SwsContext *sws_ctx;         // libswscale context for format conversion (if needed)
   enum AVPixelFormat av_pixel_format; // FFmpeg pixel format for swscale
-  AVCodecContext *mjpeg_codec_ctx;    // MJPEG JPEG decompression context (if using MJPEG format)
+  AVCodecContext *mjpeg_codec_ctx;    // MJPEG JPEG decompression context (if using
+                                      // MJPEG format)
   AVFrame *mjpeg_decoded_frame;       // Decoded JPEG frame buffer
 
   // Async camera reading (non-blocking)
   lifecycle_t async_lifecycle;     // Lifecycle state machine for camera thread
   platform_thread_t camera_thread; // Background thread for continuous frame capture
   atomic_ptr_t latest_frame;       // Latest frame from camera (atomic swap)
-  image_t *async_cached_frame;     // Last frame returned to caller (returned when no new frame available)
+  image_t *async_cached_frame;     // Last frame returned to caller (returned when
+                                   // no new frame available)
 };
 
 /**
  * @brief Background thread function for continuous camera frame capture
  *
- * Continuously reads frames from the camera and swaps them into the latest_frame buffer.
- * Uses lifecycle state machine to coordinate startup/shutdown safely.
+ * Continuously reads frames from the camera and swaps them into the
+ * latest_frame buffer. Uses lifecycle state machine to coordinate
+ * startup/shutdown safely.
  */
 static void *webcam_camera_thread_func(void *arg) {
   webcam_context_t *ctx = (webcam_context_t *)arg;
@@ -92,7 +98,8 @@ static void *webcam_camera_thread_func(void *arg) {
     image_t *frame = webcam_read_context(ctx);
 
     if (frame) {
-      // Copy the frame data (webcam_read_context returns ptr to module-level static buffer)
+      // Copy the frame data (webcam_read_context returns ptr to module-level
+      // static buffer)
       image_t *frame_copy = image_new_copy(frame);
       if (frame_copy) {
         // Atomic swap: replace latest_frame with new frame
@@ -141,7 +148,8 @@ static int webcam_v4l2_init_swscale(webcam_context_t *ctx, enum AVPixelFormat sr
 /**
  * @brief Initialize MJPEG (JPEG) decompression context
  *
- * Sets up FFmpeg's JPEG codec decoder for decompressing MJPEG frames from the camera.
+ * Sets up FFmpeg's JPEG codec decoder for decompressing MJPEG frames from the
+ * camera.
  *
  * @param ctx The webcam context
  * @return int 0 on success, -1 on failure
@@ -180,7 +188,8 @@ static int webcam_v4l2_init_mjpeg_decoder(webcam_context_t *ctx) {
     return -1;
   }
 
-  // Initialize swscale for converting decoded MJPEG (typically YUV420P) to RGB24
+  // Initialize swscale for converting decoded MJPEG (typically YUV420P) to
+  // RGB24
   if (webcam_v4l2_init_swscale(ctx, AV_PIX_FMT_YUV420P) != 0) {
     log_error("Failed to initialize swscale for MJPEG decoded frames");
     av_frame_free(&ctx->mjpeg_decoded_frame);
@@ -202,7 +211,8 @@ static int webcam_v4l2_init_mjpeg_decoder(webcam_context_t *ctx) {
  * 5. YUYV (libswscale - YUV 4:2:2)
  * 6. UYVY (libswscale - YUV 4:2:2 variant)
  *
- * V4L2 drivers may change the requested format, so we check what was actually set.
+ * V4L2 drivers may change the requested format, so we check what was actually
+ * set.
  *
  * @param ctx The webcam context
  * @param width The width of the frame
@@ -251,7 +261,8 @@ static int webcam_v4l2_set_format(webcam_context_t *ctx, int width, int height) 
     }
   }
 
-  // Try MJPEG (Motion-JPEG - compressed format supporting 60fps on many cameras)
+  // Try MJPEG (Motion-JPEG - compressed format supporting 60fps on many
+  // cameras)
   fmt.fmt.pix.pixelformat = V4L2_PIX_FMT_MJPEG;
   int mjpeg_ret = ioctl(ctx->fd, VIDIOC_S_FMT, &fmt);
   if (mjpeg_ret == 0 && fmt.fmt.pix.pixelformat == V4L2_PIX_FMT_MJPEG) {
@@ -259,7 +270,9 @@ static int webcam_v4l2_set_format(webcam_context_t *ctx, int width, int height) 
     ctx->width = fmt.fmt.pix.width;
     ctx->height = fmt.fmt.pix.height;
     if (webcam_v4l2_init_mjpeg_decoder(ctx) == 0) {
-      log_debug("V4L2 format set to MJPEG %dx%d (60fps compressed - will decompress JPEG with FFmpeg)", ctx->width, ctx->height);
+      log_debug("V4L2 format set to MJPEG %dx%d (60fps compressed - will "
+                "decompress JPEG with FFmpeg)",
+                ctx->width, ctx->height);
       log_info("MJPEG format selected: pixelformat=0x%x", ctx->pixelformat);
       return 0;
     } else {
@@ -298,12 +311,15 @@ static int webcam_v4l2_set_format(webcam_context_t *ctx, int width, int height) 
 
   // Check if format setting failed because device is busy
   if (saved_errno == EBUSY) {
-    log_error("Failed to set V4L2 format: device is busy (another application is using it)");
+    log_error("Failed to set V4L2 format: device is busy (another application "
+              "is using it)");
     errno = saved_errno;
     return -1;
   }
 
-  log_error("Failed to set V4L2 format: device supports none of (RGB24, NV12, I420, YUYV, UYVY) (errno=%d: %s)", saved_errno, SAFE_STRERROR(saved_errno));
+  log_error("Failed to set V4L2 format: device supports none of (RGB24, NV12, "
+            "I420, YUYV, UYVY) (errno=%d: %s)",
+            saved_errno, SAFE_STRERROR(saved_errno));
   errno = saved_errno;
   return -1;
 }
@@ -450,12 +466,14 @@ asciichat_error_t webcam_init_context(webcam_context_t **ctx, unsigned short int
     return SET_ERRNO(ERROR_WEBCAM, "Device is not a video capture device");
   }
 
-  // Set format (try 320x240 first for better performance, fallback to whatever the device supports)
+  // Set format (try 320x240 first for better performance, fallback to whatever
+  // the device supports)
   if (webcam_v4l2_set_format(context, 320, 240) != 0) {
     int saved_errno = errno; // Save errno before close() potentially changes it
     close(context->fd);
     SAFE_FREE(context);
-    // If format setting failed because device is busy, return ERROR_WEBCAM_IN_USE
+    // If format setting failed because device is busy, return
+    // ERROR_WEBCAM_IN_USE
     if (saved_errno == EBUSY) {
       return SET_ERRNO(ERROR_WEBCAM_IN_USE, "V4L2 device %s is in use - cannot set format", device_path);
     }
@@ -772,7 +790,9 @@ image_t *webcam_read_context(webcam_context_t *ctx) {
     // RGB24 - direct copy with overflow checking
     size_t frame_size;
     if (image_calc_rgb_size((size_t)ctx->width, (size_t)ctx->height, &frame_size) != ASCIICHAT_OK) {
-      log_error("Failed to calculate frame size: width=%d, height=%d (would overflow)", ctx->width, ctx->height);
+      log_error("Failed to calculate frame size: width=%d, height=%d (would "
+                "overflow)",
+                ctx->width, ctx->height);
       image_destroy(img);
       return NULL;
     }
@@ -791,11 +811,12 @@ image_t *webcam_read_context(webcam_context_t *ctx) {
 /**
  * @brief Non-blocking async read of latest cached frame
  *
- * Returns the most recent frame from the background camera thread without blocking.
- * Always returns a cached frame except on startup before any frames have been captured.
- * Never returns NULL after the first frame is captured.
+ * Returns the most recent frame from the background camera thread without
+ * blocking. Always returns a cached frame except on startup before any frames
+ * have been captured. Never returns NULL after the first frame is captured.
  *
- * The returned frame should NOT be freed by the caller (it's internal to the context).
+ * The returned frame should NOT be freed by the caller (it's internal to the
+ * context).
  */
 image_t *webcam_read_async(webcam_context_t *ctx) {
   if (!ctx || !lifecycle_is_initialized(&ctx->async_lifecycle)) {

@@ -61,7 +61,8 @@ typedef image_t *(*session_capture_fn)(void *user_data);
 /**
  * @brief Sleep callback for custom frame timing
  *
- * Called to sleep/wait until the next frame is ready. Allows custom timing logic.
+ * Called to sleep/wait until the next frame is ready. Allows custom timing
+ * logic.
  *
  * Used when capture context is NULL (event-driven mode).
  * Not called if capture context is provided (synchronous mode).
@@ -126,16 +127,21 @@ typedef void (*session_keyboard_handler_fn)(session_capture_ctx_t *capture, int 
  *
  * @param capture Capture context for synchronous mode (NULL if using callbacks)
  * @param display Display context (must not be NULL)
- * @param should_exit Callback to check exit condition each iteration (must not be NULL)
- * @param capture_cb Custom capture callback for event-driven mode (NULL if using capture context)
- * @param sleep_cb Custom sleep callback for event-driven mode (NULL if using capture context)
- * @param keyboard_handler Optional keyboard handler callback (NULL for no keyboard support)
+ * @param should_exit Callback to check exit condition each iteration (must not
+ * be NULL)
+ * @param capture_cb Custom capture callback for event-driven mode (NULL if
+ * using capture context)
+ * @param sleep_cb Custom sleep callback for event-driven mode (NULL if using
+ * capture context)
+ * @param keyboard_handler Optional keyboard handler callback (NULL for no
+ * keyboard support)
  * @param user_data Opaque pointer passed to all callbacks
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * @note Either capture XOR (capture_cb && sleep_cb) must be provided, not both
  * @note Caller must free capture and display contexts after this returns
- * @note In synchronous mode, capture callback can return NULL on frame unavailability
+ * @note In synchronous mode, capture callback can return NULL on frame
+ * unavailability
  * @note In event-driven mode, capture callback can return NULL gracefully
  * @note keyboard_handler is optional - pass NULL to disable keyboard support
  *

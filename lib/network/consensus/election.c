@@ -3,13 +3,13 @@
  * @brief Deterministic election algorithm
  */
 
+#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/network/consensus/election.h>
-#include <ascii-chat/common.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/asciichat_errno.h>
-#include <string.h>
 #include <stdint.h>
+#include <string.h>
 
 uint32_t consensus_election_compute_score(const participant_metrics_t *metrics) {
   if (!metrics || metrics->nat_tier > 4 || metrics->stun_probe_success_pct > 100)
@@ -24,8 +24,8 @@ uint32_t consensus_election_compute_score(const participant_metrics_t *metrics) 
   uint32_t bw_score = metrics->upload_kbps / 10;
 
   // Latency: lower is better
-  // (500ms - rtt_ns) means 0ns RTT = +500, 500ms = 0, high latency = negative (but capped at 0)
-  // 500ms = 500,000,000ns
+  // (500ms - rtt_ns) means 0ns RTT = +500, 500ms = 0, high latency = negative
+  // (but capped at 0) 500ms = 500,000,000ns
   uint32_t rtt_score = (metrics->rtt_ns < 500 * NS_PER_MS) ? (500 - (metrics->rtt_ns / NS_PER_MS)) : 0;
 
   // STUN probe success: 0-100%

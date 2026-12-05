@@ -7,10 +7,10 @@
  * Tests will be skipped if network is unavailable or endpoints are down.
  */
 
+#include <ascii-chat/common.h>
+#include <ascii-chat/crypto/https_keys.h>
 #include <ascii-chat/network/http/client/client.h>
 #include <ascii-chat/tests/logging.h>
-#include <ascii-chat/crypto/https_keys.h>
-#include <ascii-chat/common.h>
 #include <string.h>
 // =============================================================================
 // Helper Functions
@@ -30,7 +30,8 @@ static bool is_network_available(void) {
 // Basic HTTPS GET Tests
 // =============================================================================
 
-TEST_CASE("crypto_http_client/https_get_github_zen", "[crypto_http_client] [integration]") {
+TEST_CASE("crypto_http_client/https_get_github_zen",
+          "[crypto_http_client] [integration]") {
   if (!is_network_available()) {
     SKIP("test skipped");
     return;
@@ -45,31 +46,36 @@ TEST_CASE("crypto_http_client/https_get_github_zen", "[crypto_http_client] [inte
   SAFE_FREE(response);
 }
 
-TEST_CASE("crypto_http_client/https_get_null_hostname", "[crypto_http_client] [integration]") {
+TEST_CASE("crypto_http_client/https_get_null_hostname",
+          "[crypto_http_client] [integration]") {
   char *response = https_get(NULL, "/test");
 
   REQUIRE((response) == nullptr);
 }
 
-TEST_CASE("crypto_http_client/https_get_null_path", "[crypto_http_client] [integration]") {
+TEST_CASE("crypto_http_client/https_get_null_path",
+          "[crypto_http_client] [integration]") {
   char *response = https_get("api.github.com", NULL);
 
   REQUIRE((response) == nullptr);
 }
 
-TEST_CASE("crypto_http_client/https_get_invalid_hostname", "[crypto_http_client] [integration]") {
+TEST_CASE("crypto_http_client/https_get_invalid_hostname",
+          "[crypto_http_client] [integration]") {
   char *response = https_get("this.hostname.does.not.exist.invalid", "/test");
 
   REQUIRE((response) == nullptr);
 }
 
-TEST_CASE("crypto_http_client/https_get_404_path", "[crypto_http_client] [integration]") {
+TEST_CASE("crypto_http_client/https_get_404_path",
+          "[crypto_http_client] [integration]") {
   if (!is_network_available()) {
     SKIP("test skipped");
     return;
   }
 
-  char *response = https_get("api.github.com", "/nonexistent/path/that/does/not/exist");
+  char *response =
+      https_get("api.github.com", "/nonexistent/path/that/does/not/exist");
 
   // Should still get a response (404 page), or NULL
   if (response) {
@@ -83,7 +89,8 @@ TEST_CASE("crypto_http_client/https_get_404_path", "[crypto_http_client] [integr
 // GitHub SSH Key Fetching Tests
 // =============================================================================
 
-TEST_CASE("crypto_http_client/fetch_github_ssh_keys_zfogg", "[crypto_http_client] [integration]") {
+TEST_CASE("crypto_http_client/fetch_github_ssh_keys_zfogg",
+          "[crypto_http_client] [integration]") {
   if (!is_network_available()) {
     SKIP("test skipped");
     return;
@@ -102,14 +109,16 @@ TEST_CASE("crypto_http_client/fetch_github_ssh_keys_zfogg", "[crypto_http_client
   for (size_t i = 0; i < num_keys; i++) {
     REQUIRE((keys[i]) != nullptr);
     // Check for valid SSH key prefix (ssh-rsa, ssh-ed25519, ecdsa-sha2-*, etc.)
-    REQUIRE((strstr(keys[i], "ssh-") != NULL || strstr(keys[i], "ecdsa-") != NULL));
+    REQUIRE(
+        (strstr(keys[i], "ssh-") != NULL || strstr(keys[i], "ecdsa-") != NULL));
     log_info("GitHub SSH Key %zu: %.80s...", i, keys[i]);
     SAFE_FREE(keys[i]);
   }
   SAFE_FREE(keys);
 }
 
-TEST_CASE("crypto_http_client/fetch_github_ssh_keys_null_username", "[crypto_http_client] [integration]") {
+TEST_CASE("crypto_http_client/fetch_github_ssh_keys_null_username",
+          "[crypto_http_client] [integration]") {
   char **keys = NULL;
   size_t num_keys = 0;
 
@@ -118,7 +127,8 @@ TEST_CASE("crypto_http_client/fetch_github_ssh_keys_null_username", "[crypto_htt
   REQUIRE((result) != (ASCIICHAT_OK));
 }
 
-TEST_CASE("crypto_http_client/fetch_github_ssh_keys_null_keys_out", "[crypto_http_client] [integration]") {
+TEST_CASE("crypto_http_client/fetch_github_ssh_keys_null_keys_out",
+          "[crypto_http_client] [integration]") {
   size_t num_keys = 0;
 
   asciichat_error_t result = fetch_github_ssh_keys("zfogg", NULL, &num_keys);
@@ -126,7 +136,8 @@ TEST_CASE("crypto_http_client/fetch_github_ssh_keys_null_keys_out", "[crypto_htt
   REQUIRE((result) != (ASCIICHAT_OK));
 }
 
-TEST_CASE("crypto_http_client/fetch_github_ssh_keys_null_num_keys", "[crypto_http_client] [integration]") {
+TEST_CASE("crypto_http_client/fetch_github_ssh_keys_null_num_keys",
+          "[crypto_http_client] [integration]") {
   char **keys = NULL;
 
   asciichat_error_t result = fetch_github_ssh_keys("zfogg", &keys, NULL);
@@ -134,7 +145,8 @@ TEST_CASE("crypto_http_client/fetch_github_ssh_keys_null_num_keys", "[crypto_htt
   REQUIRE((result) != (ASCIICHAT_OK));
 }
 
-TEST_CASE("crypto_http_client/fetch_github_ssh_keys_nonexistent_user", "[crypto_http_client] [integration]") {
+TEST_CASE("crypto_http_client/fetch_github_ssh_keys_nonexistent_user",
+          "[crypto_http_client] [integration]") {
   if (!is_network_available()) {
     SKIP("test skipped");
     return;
@@ -144,7 +156,9 @@ TEST_CASE("crypto_http_client/fetch_github_ssh_keys_nonexistent_user", "[crypto_
   size_t num_keys = 0;
 
   // Use a username that is extremely unlikely to exist
-  asciichat_error_t result = fetch_github_ssh_keys("this_user_definitely_does_not_exist_12345678901234567890", &keys, &num_keys);
+  asciichat_error_t result = fetch_github_ssh_keys(
+      "this_user_definitely_does_not_exist_12345678901234567890", &keys,
+      &num_keys);
 
   // Should either fail or return zero keys
   if (result == ASCIICHAT_OK) {
@@ -158,7 +172,8 @@ TEST_CASE("crypto_http_client/fetch_github_ssh_keys_nonexistent_user", "[crypto_
 // GitLab SSH Key Fetching Tests
 // =============================================================================
 
-TEST_CASE("crypto_http_client/fetch_gitlab_ssh_keys_valid_user", "[crypto_http_client] [integration]") {
+TEST_CASE("crypto_http_client/fetch_gitlab_ssh_keys_valid_user",
+          "[crypto_http_client] [integration]") {
   if (!is_network_available()) {
     SKIP("test skipped");
     return;
@@ -168,9 +183,11 @@ TEST_CASE("crypto_http_client/fetch_gitlab_ssh_keys_valid_user", "[crypto_http_c
   size_t num_keys = 0;
 
   // Test with a known GitLab user (using torvalds as a likely valid user)
-  asciichat_error_t result = fetch_gitlab_ssh_keys("torvalds", &keys, &num_keys);
+  asciichat_error_t result =
+      fetch_gitlab_ssh_keys("torvalds", &keys, &num_keys);
 
-  // GitLab API may work differently, so we accept either success or graceful failure
+  // GitLab API may work differently, so we accept either success or graceful
+  // failure
   if (result == ASCIICHAT_OK && num_keys > 0) {
     log_info("Successfully fetched %zu GitLab SSH key(s)", num_keys);
     for (size_t i = 0; i < num_keys; i++) {
@@ -179,13 +196,16 @@ TEST_CASE("crypto_http_client/fetch_gitlab_ssh_keys_valid_user", "[crypto_http_c
     }
     SAFE_FREE(keys);
   } else {
-    log_info("GitLab SSH key fetch returned: %d with %zu keys (this is acceptable)", result, num_keys);
+    log_info(
+        "GitLab SSH key fetch returned: %d with %zu keys (this is acceptable)",
+        result, num_keys);
   }
 
   REQUIRE(true);
 }
 
-TEST_CASE("crypto_http_client/fetch_gitlab_ssh_keys_null_username", "[crypto_http_client] [integration]") {
+TEST_CASE("crypto_http_client/fetch_gitlab_ssh_keys_null_username",
+          "[crypto_http_client] [integration]") {
   char **keys = NULL;
   size_t num_keys = 0;
 
@@ -198,7 +218,8 @@ TEST_CASE("crypto_http_client/fetch_gitlab_ssh_keys_null_username", "[crypto_htt
 // GitHub GPG Key Fetching Tests
 // =============================================================================
 
-TEST_CASE("crypto_http_client/fetch_github_gpg_keys_valid_user", "[crypto_http_client] [integration]") {
+TEST_CASE("crypto_http_client/fetch_github_gpg_keys_valid_user",
+          "[crypto_http_client] [integration]") {
   if (!is_network_available()) {
     SKIP("test skipped");
     return;
@@ -226,13 +247,15 @@ TEST_CASE("crypto_http_client/fetch_github_gpg_keys_valid_user", "[crypto_http_c
     }
     SAFE_FREE(keys);
   } else {
-    log_info("GitHub GPG key fetch returned: %d (user may not have GPG keys)", result);
+    log_info("GitHub GPG key fetch returned: %d (user may not have GPG keys)",
+             result);
   }
 
   REQUIRE(true);
 }
 
-TEST_CASE("crypto_http_client/fetch_github_gpg_keys_null_username", "[crypto_http_client] [integration]") {
+TEST_CASE("crypto_http_client/fetch_github_gpg_keys_null_username",
+          "[crypto_http_client] [integration]") {
   char **keys = NULL;
   size_t num_keys = 0;
 
@@ -241,7 +264,8 @@ TEST_CASE("crypto_http_client/fetch_github_gpg_keys_null_username", "[crypto_htt
   REQUIRE((result) != (ASCIICHAT_OK));
 }
 
-TEST_CASE("crypto_http_client/fetch_github_gpg_keys_null_keys_out", "[crypto_http_client] [integration]") {
+TEST_CASE("crypto_http_client/fetch_github_gpg_keys_null_keys_out",
+          "[crypto_http_client] [integration]") {
   size_t num_keys = 0;
 
   asciichat_error_t result = fetch_github_gpg_keys("zfogg", NULL, &num_keys);
@@ -249,7 +273,8 @@ TEST_CASE("crypto_http_client/fetch_github_gpg_keys_null_keys_out", "[crypto_htt
   REQUIRE((result) != (ASCIICHAT_OK));
 }
 
-TEST_CASE("crypto_http_client/fetch_github_gpg_keys_null_num_keys", "[crypto_http_client] [integration]") {
+TEST_CASE("crypto_http_client/fetch_github_gpg_keys_null_num_keys",
+          "[crypto_http_client] [integration]") {
   char **keys = NULL;
 
   asciichat_error_t result = fetch_github_gpg_keys("zfogg", &keys, NULL);
@@ -261,7 +286,8 @@ TEST_CASE("crypto_http_client/fetch_github_gpg_keys_null_num_keys", "[crypto_htt
 // GitLab GPG Key Fetching Tests
 // =============================================================================
 
-TEST_CASE("crypto_http_client/fetch_gitlab_gpg_keys_valid_user", "[crypto_http_client] [integration]") {
+TEST_CASE("crypto_http_client/fetch_gitlab_gpg_keys_valid_user",
+          "[crypto_http_client] [integration]") {
   if (!is_network_available()) {
     SKIP("test skipped");
     return;
@@ -271,7 +297,8 @@ TEST_CASE("crypto_http_client/fetch_gitlab_gpg_keys_valid_user", "[crypto_http_c
   size_t num_keys = 0;
 
   // Test with a known user
-  asciichat_error_t result = fetch_gitlab_gpg_keys("torvalds", &keys, &num_keys);
+  asciichat_error_t result =
+      fetch_gitlab_gpg_keys("torvalds", &keys, &num_keys);
 
   // User may not have GPG keys, so we accept graceful failure
   if (result == ASCIICHAT_OK && num_keys > 0) {
@@ -288,7 +315,8 @@ TEST_CASE("crypto_http_client/fetch_gitlab_gpg_keys_valid_user", "[crypto_http_c
   REQUIRE(true);
 }
 
-TEST_CASE("crypto_http_client/fetch_gitlab_gpg_keys_null_username", "[crypto_http_client] [integration]") {
+TEST_CASE("crypto_http_client/fetch_gitlab_gpg_keys_null_username",
+          "[crypto_http_client] [integration]") {
   char **keys = NULL;
   size_t num_keys = 0;
 
@@ -301,7 +329,8 @@ TEST_CASE("crypto_http_client/fetch_gitlab_gpg_keys_null_username", "[crypto_htt
 // Memory Management Tests
 // =============================================================================
 
-TEST_CASE("crypto_http_client/multiple_fetches_no_leaks", "[crypto_http_client] [integration]") {
+TEST_CASE("crypto_http_client/multiple_fetches_no_leaks",
+          "[crypto_http_client] [integration]") {
   if (!is_network_available()) {
     SKIP("test skipped");
     return;

@@ -1,16 +1,19 @@
 /**
  * @defgroup packet_parsing Shared Packet Parsing Utilities
  * @ingroup module_network
- * @brief 📡 Shared protocol parsing utilities for server and client packet handlers
+ * @brief 📡 Shared protocol parsing utilities for server and client packet
+ * handlers
  *
  * @file network/packet_parsing.h
- * @brief Shared packet parsing utilities to eliminate duplication between server and client handlers
+ * @brief Shared packet parsing utilities to eliminate duplication between
+ * server and client handlers
  * @ingroup packet_parsing
  * @addtogroup packet_parsing
  * @{
  *
- * This module provides reusable utilities for parsing and validating protocol packets,
- * used by both server (src/server/protocol.c) and client (src/client/protocol.c) handlers.
+ * This module provides reusable utilities for parsing and validating protocol
+ * packets, used by both server (src/server/protocol.c) and client
+ * (src/client/protocol.c) handlers.
  *
  * CORE RESPONSIBILITIES:
  * ======================
@@ -52,8 +55,10 @@
  *
  * INTEGRATION POINTS:
  * ===================
- * - src/server/protocol.c: IMAGE_FRAME, AUDIO_BATCH, AUDIO_OPUS_BATCH packet handling
- * - src/client/protocol.c: ASCII_FRAME, AUDIO_BATCH, AUDIO_OPUS_BATCH packet handling
+ * - src/server/protocol.c: IMAGE_FRAME, AUDIO_BATCH, AUDIO_OPUS_BATCH packet
+ * handling
+ * - src/client/protocol.c: ASCII_FRAME, AUDIO_BATCH, AUDIO_OPUS_BATCH packet
+ * handling
  * - lib/network/packet.h: Low-level packet structure definitions
  * - lib/network/av.h: Audio/video packet serialization
  * - lib/util/validation.h: High-level packet validation macros
@@ -69,13 +74,13 @@
 
 #pragma once
 
-#include <stdint.h>
-#include <stddef.h>
-#include <stdbool.h>
-#include <ascii-chat/buffer.h>
-#include "../../common.h"
 #include "../../audio/audio.h"
+#include "../../common.h"
 #include "../../util/endian.h"
+#include <ascii-chat/buffer.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -84,7 +89,8 @@ extern "C" {
 /** @name Frame Decoding Functions
  * @{
  * @ingroup packet_parsing
- * @brief Unified frame data decoding for both compressed and uncompressed formats
+ * @brief Unified frame data decoding for both compressed and uncompressed
+ * formats
  */
 
 /**
@@ -113,9 +119,11 @@ extern "C" {
  * @param frame_data_len Actual size of frame_data_ptr buffer
  * @param is_compressed True if data is zstd-compressed, false if raw
  * @param original_size Expected decompressed/uncompressed size in bytes
- * @param compressed_size Expected compressed size (validated only if is_compressed=true)
+ * @param compressed_size Expected compressed size (validated only if
+ * is_compressed=true)
  *
- * @return Allocated buffer with decoded data (caller must SAFE_FREE), or NULL on error
+ * @return Allocated buffer with decoded data (caller must SAFE_FREE), or NULL
+ * on error
  *
  * @note Caller is responsible for freeing returned buffer with SAFE_FREE()
  * @note Added null terminator to decoded data (buffer is original_size + 1)
@@ -124,7 +132,10 @@ extern "C" {
  * @see packet_decode_frame_data_buffer() For fixed-size buffer variant
  * @ingroup packet_parsing
  */
-char *packet_decode_frame_data_malloc(const char *frame_data_ptr, size_t frame_data_len, bool is_compressed, uint32_t original_size, uint32_t compressed_size);
+char *packet_decode_frame_data_malloc(const char *frame_data_ptr,
+                                      size_t frame_data_len, bool is_compressed,
+                                      uint32_t original_size,
+                                      uint32_t compressed_size);
 
 /**
  * @brief Decode frame data (fixed buffer version for server handlers)
@@ -147,10 +158,14 @@ char *packet_decode_frame_data_malloc(const char *frame_data_ptr, size_t frame_d
  * @see packet_decode_frame_data_malloc() For malloc version
  * @ingroup packet_parsing
  */
-asciichat_error_t packet_decode_frame_data_buffer(const char *frame_data_ptr, size_t frame_data_len, bool is_compressed, void *output_buffer, size_t output_size, uint32_t original_size,
-                                                  uint32_t compressed_size);
+asciichat_error_t packet_decode_frame_data_buffer(
+    const char *frame_data_ptr, size_t frame_data_len, bool is_compressed,
+    void *output_buffer, size_t output_size, uint32_t original_size,
+    uint32_t compressed_size);
 /** Decode into caller-owned reusable storage, including a trailing NUL. */
-asciichat_error_t packet_decode_frame_data_workspace(buffer_workspace_t *workspace, const void *data, size_t length, bool compressed, uint32_t original_size, uint32_t compressed_size);
+asciichat_error_t packet_decode_frame_data_workspace(
+    buffer_workspace_t *workspace, const void *data, size_t length,
+    bool compressed, uint32_t original_size, uint32_t compressed_size);
 
 /** @} */
 
@@ -187,7 +202,9 @@ asciichat_error_t packet_decode_frame_data_workspace(buffer_workspace_t *workspa
  * @note Used by both server and client frame handlers
  * @ingroup packet_parsing
  */
-asciichat_error_t packet_validate_frame_dimensions(uint32_t width, uint32_t height, size_t *out_rgb_size);
+asciichat_error_t packet_validate_frame_dimensions(uint32_t width,
+                                                   uint32_t height,
+                                                   size_t *out_rgb_size);
 
 /** @} */
 
@@ -200,14 +217,18 @@ asciichat_error_t packet_validate_frame_dimensions(uint32_t width, uint32_t heig
  */
 
 /**
- * @brief Parse audio batch packet header (DEPRECATED: Use audio_parse_batch_header from audio/audio.h)
+ * @brief Parse audio batch packet header (DEPRECATED: Use
+ * audio_parse_batch_header from audio/audio.h)
  *
  * @deprecated Use audio_parse_batch_header() from audio/audio.h instead.
- * This function is kept for backwards compatibility but should not be used in new code.
+ * This function is kept for backwards compatibility but should not be used in
+ * new code.
  *
  * @ingroup packet_parsing
  */
-static inline asciichat_error_t packet_parse_audio_batch_header(const void *data, size_t len, audio_batch_info_t *out_batch) {
+static inline asciichat_error_t
+packet_parse_audio_batch_header(const void *data, size_t len,
+                                audio_batch_info_t *out_batch) {
   // Delegate to the canonical implementation in audio/audio.h
   return audio_parse_batch_header(data, len, out_batch);
 }
@@ -267,9 +288,10 @@ static inline void packet_read_u16_net(const void *src, uint16_t *out_value) {
 /**
  * @brief Parse Opus audio batch packet header and extract frame data
  *
- * Parses PACKET_TYPE_AUDIO_OPUS_BATCH packet and extracts metadata and Opus data.
- * The Opus data and frame_sizes pointers point into the packet_data buffer (NOT copied),
- * so packet_data must remain valid while using these outputs.
+ * Parses PACKET_TYPE_AUDIO_OPUS_BATCH packet and extracts metadata and Opus
+ * data. The Opus data and frame_sizes pointers point into the packet_data
+ * buffer (NOT copied), so packet_data must remain valid while using these
+ * outputs.
  *
  * Packet format:
  * - Offset 0-3:   sample_rate (uint32_t, network byte order)
@@ -281,9 +303,11 @@ static inline void packet_read_u16_net(const void *src, uint16_t *out_value) {
  *
  * @param packet_data Packet payload data
  * @param packet_len Packet payload length
- * @param out_opus_data Output: Pointer to Opus-encoded data within packet (NOT copied)
+ * @param out_opus_data Output: Pointer to Opus-encoded data within packet (NOT
+ * copied)
  * @param out_opus_size Output: Size of Opus-encoded data
- * @param out_frame_sizes Output: Pointer to frame sizes array within packet (NOT copied)
+ * @param out_frame_sizes Output: Pointer to frame sizes array within packet
+ * (NOT copied)
  * @param out_sample_rate Output: Sample rate in Hz
  * @param out_frame_duration Output: Frame duration in milliseconds
  * @param out_frame_count Output: Number of frames in batch
@@ -292,14 +316,20 @@ static inline void packet_read_u16_net(const void *src, uint16_t *out_value) {
  *         - ERROR_INVALID_PARAM: NULL pointers
  *         - ERROR_NETWORK_PROTOCOL: Packet too small or malformed
  *
- * @note out_opus_data and out_frame_sizes point into packet_data - do not free separately
- * @note Frame sizes in out_frame_sizes are in NETWORK byte order - use NET_TO_HOST_U16() when reading
- * @warning packet_data must remain valid while using out_opus_data and out_frame_sizes
+ * @note out_opus_data and out_frame_sizes point into packet_data - do not free
+ * separately
+ * @note Frame sizes in out_frame_sizes are in NETWORK byte order - use
+ * NET_TO_HOST_U16() when reading
+ * @warning packet_data must remain valid while using out_opus_data and
+ * out_frame_sizes
  *
  * @ingroup packet_parsing
  */
-asciichat_error_t packet_parse_opus_batch(const void *packet_data, size_t packet_len, const uint8_t **out_opus_data, size_t *out_opus_size, const uint16_t **out_frame_sizes, int *out_sample_rate,
-                                          int *out_frame_duration, int *out_frame_count);
+asciichat_error_t
+packet_parse_opus_batch(const void *packet_data, size_t packet_len,
+                        const uint8_t **out_opus_data, size_t *out_opus_size,
+                        const uint16_t **out_frame_sizes, int *out_sample_rate,
+                        int *out_frame_duration, int *out_frame_count);
 
 /** @} */
 

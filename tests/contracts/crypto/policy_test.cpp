@@ -1,10 +1,10 @@
-#include <catch2/catch_test_macros.hpp>
+#include <ascii-chat/common.h>
+#include <ascii-chat/common/protocol_constants.h>
 #include <ascii-chat/crypto/policy.h>
 #include <ascii-chat/network/packet/packet.h>
-#include <ascii-chat/common/protocol_constants.h>
 #include <ascii-chat/version.h>
-#include <ascii-chat/common.h>
 #include <ascii-chat/util/endian.h>
+#include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("crypto_policy/resolves_supported_combinations", "[crypto_policy] [contract]") {
   struct {

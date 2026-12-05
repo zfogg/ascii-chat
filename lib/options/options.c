@@ -74,6 +74,7 @@
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/debug/coverage.h>
+#include <ascii-chat/debug/memory.h>
 #include <ascii-chat/log/grep.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/util/path.h>
@@ -224,6 +225,7 @@ asciichat_error_t options_json_parse_value(const char *name, yyjson_val *value, 
   }
   const bool valid = flags_set_text(context, name, output, FLAGS_SOURCE_COMMAND_LINE);
   flags_destroy_preserving_storage(context);
+  media_playlist_destroy(&scratch->media_playlist);
   SAFE_FREE(scratch);
   flags_schema_builder_destroy(builder);
   return valid ? ASCIICHAT_OK : SET_ERRNO(ERROR_INVALID_PARAM, "Invalid value for option: %s", name);
@@ -231,30 +233,6 @@ asciichat_error_t options_json_parse_value(const char *name, yyjson_val *value, 
 
 static void js_log_options(const char *msg) {
   (void)msg;
-}
-
-// ============================================================================
-// Global Action Flag Tracking
-// ============================================================================
-
-/** @brief Global flag tracking if an action was passed (--show-capabilities,
- * etc) */
-static bool g_action_flag = false;
-
-/**
- * @brief Set the action flag to indicate an action was passed
- * @param action_present true if action flag was detected
- */
-static void set_action_flag(bool action_present) {
-  g_action_flag = action_present;
-}
-
-/**
- * @brief Check if an action flag was detected
- * @return true if an action flag was passed
- */
-bool has_action_flag(void) {
-  return g_action_flag;
 }
 
 // ============================================================================
@@ -573,7 +551,7 @@ static inline binary_level_opts_t extract_binary_level(const options_t *opts) {
   binary.version = opts->version;
   SAFE_STRNCPY(binary.config_file, opts->config_file, sizeof(binary.config_file));
   binary.detected_mode = opts->detected_mode;
-  binary.color = opts->color;                                     // Save color setting (parsed in STAGE 1A)
+  binary.color = opts->color;
   binary.json = opts->json;                                       // Save JSON logging flag (binary-level option)
   binary.log_format_console_only = opts->log_format_console_only; // Save log format console setting
   binary.no_check_update = opts->no_check_update;
@@ -601,7 +579,7 @@ static inline void restore_binary_level(options_t *opts, const binary_level_opts
   opts->version = binary->version;
   SAFE_STRNCPY(opts->config_file, binary->config_file, sizeof(opts->config_file));
   opts->detected_mode = binary->detected_mode;
-  opts->color = binary->color;                                     // Restore color setting (parsed in STAGE 1A)
+  opts->color = binary->color;
   opts->json = binary->json;                                       // Restore JSON logging flag (binary-level option)
   opts->log_format_console_only = binary->log_format_console_only; // Restore log format console setting
   opts->no_check_update = binary->no_check_update;
@@ -793,8 +771,6 @@ options_t options_t_new(void) {
   opts.no_auth = OPT_NO_AUTH_DEFAULT;
   // server_key is already zeroed by memset
   // client_keys is already zeroed by memset
-  // identity_keys array is already zeroed by memset
-  opts.num_identity_keys = 0;
   opts.require_server_verify = OPT_REQUIRE_SERVER_VERIFY_DEFAULT;
   opts.require_client_verify = OPT_REQUIRE_CLIENT_VERIFY_DEFAULT;
 
@@ -997,8 +973,6 @@ typedef struct {
   const char *config_create_path;
   const char *manpage_create_path;
   bool user_quiet;
-  int parsed_color_setting;
-  bool color_setting_found;
   bool check_update_flag_seen;
   bool no_check_update_flag_seen;
   /**
@@ -1113,51 +1087,6 @@ static asciichat_error_t scan_binary_actions(int argc, char **argv, binary_actio
           return ERROR_USAGE;
         }
         i++; // Skip the argument in this loop
-      }
-      // --help is handled in the first scan loop above (works before OR after
-      // mode) Parse --color early so it affects help output colors
-      if (strcmp(argv[i], "--color") == 0) {
-        if (i + 1 < argc && argv[i + 1][0] != '-') {
-          // Check if next arg is a mode name (not a color value)
-          const char *next_arg = argv[i + 1];
-          bool is_mode = (strcmp(next_arg, "server") == 0 || strcmp(next_arg, "client") == 0 || strcmp(next_arg, "mirror") == 0 || strcmp(next_arg, "discovery") == 0 ||
-                          strcmp(next_arg, "discovery-service") == 0);
-
-          if (is_mode) {
-            // Next arg is a mode, not a color value - default to true
-            actions->parsed_color_setting = COLOR_SETTING_TRUE;
-            actions->color_setting_found = true;
-          } else {
-            // Try to parse as color value
-            char *error_msg = NULL;
-            if (parse_color_setting(next_arg, &actions->parsed_color_setting, &error_msg)) {
-              actions->color_setting_found = true;
-              i++; // Skip the setting argument
-            } else {
-              if (error_msg) {
-                log_error("Error parsing --color: %s", error_msg);
-                SAFE_FREE(error_msg);
-              }
-            }
-          }
-        } else {
-          // --color without argument defaults to true (enable colors)
-          actions->parsed_color_setting = COLOR_SETTING_TRUE;
-          actions->color_setting_found = true;
-        }
-      }
-      // Check for --color=value format
-      if (strncmp(argv[i], "--color=", 8) == 0) {
-        const char *value = argv[i] + 8;
-        char *error_msg = NULL;
-        if (parse_color_setting(value, &actions->parsed_color_setting, &error_msg)) {
-          actions->color_setting_found = true;
-        } else {
-          if (error_msg) {
-            log_error("Error parsing --color: %s", error_msg);
-            SAFE_FREE(error_msg);
-          }
-        }
       }
       if (strcmp(argv[i], "--version") == 0 || strcmp(argv[i], "-v") == 0) {
         actions->show_version = true;
@@ -1295,9 +1224,7 @@ static void initialize_binary_options(options_t *opts, asciichat_mode_t detected
   }
   // Note: log_init() is called earlier in asciichat_shared_init() and will be
   // reconfigured with the actual log level and file in main.c after options are
-  // fully parsed NOTE: --color detection now happens in src/main.c BEFORE
-  // asciichat_shared_init() This ensures g_color_flag_passed and
-  // g_color_flag_value are set before any logging.
+  // fully parsed.
   //
   // NOTE: Timer system and shared subsystems are initialized by src/main.c
   // via asciichat_shared_init() BEFORE options_init() is called.
@@ -1308,12 +1235,10 @@ static void initialize_binary_options(options_t *opts, asciichat_mode_t detected
   if (actions->user_quiet || actions->has_action) {
     log_set_terminal_output(false); // Suppress console logging for clean action output
   }
-  // Apply parsed color setting from STAGE 1A
-  if (actions->color_setting_found) {
-    opts->color = actions->parsed_color_setting;
-  } else {
-    opts->color = platform_systemd_is_managed() ? COLOR_SETTING_FALSE : OPT_COLOR_DEFAULT;
-  }
+  const options_t *startup = options_get();
+  opts->color = startup->color;
+  opts->color_mode = startup->color_mode;
+  opts->strip_ansi = startup->strip_ansi;
 }
 
 static asciichat_error_t handle_immediate_actions(options_t *opts, const binary_actions_t *actions, bool *handled) {
@@ -2326,13 +2251,13 @@ asciichat_error_t options_init(int argc, char **argv) {
   // Discover binary actions before mode parsing so help and early exits need no
   // media setup.
   handle_help_option(argc, argv);
-  binary_actions_t actions = {.parsed_color_setting = COLOR_SETTING_AUTO};
+  binary_actions_t actions = {0};
   result = scan_binary_actions(argc, argv, &actions);
   if (result != ASCIICHAT_OK) {
     return result;
   }
   log_dev("options_init: binary actions scanned");
-  set_action_flag(actions.has_action);
+  memory_report_set_quiet(actions.has_action);
 
   asciichat_mode_t detected_mode = MODE_DISCOVERY;
   char detected_session_string[SESSION_STRING_BUFFER_SIZE] = {0};
@@ -2455,13 +2380,16 @@ asciichat_error_t options_init(int argc, char **argv) {
 
 cleanup:
   flags_command_free_argv(mode_args.allocated);
+  media_playlist_destroy(&opts.media_playlist);
+  options_clear_identity_keys(&opts);
   return result;
 }
 
 void options_resolve_flip_x(options_t *opts, bool explicitly_set) {
   if (!opts)
     return;
-  if (explicitly_set)
+  opts->flip_x_explicit |= explicitly_set;
+  if (opts->flip_x_explicit)
     return;
   if (opts->test_pattern)
     opts->flip_x = false;

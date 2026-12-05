@@ -2,8 +2,8 @@
 
 #include "visualization_internal.h"
 
-#include <options/options.h>
 #include <libplatform/memory.h>
+#include <options/options.h>
 
 #include <math.h>
 #include <string.h>
@@ -66,7 +66,8 @@ char *audio_visualization_render_waveform(unsigned int width, unsigned int heigh
       size_t end = (x + 1) * sample_count / width;
       size_t bucket_center = begin + (end - begin) / 2;
       float centroid = waveform_spectral_centroid(samples, sample_count, bucket_center);
-      /* A gentle square-root scale keeps speech visible without flattening loud peaks. */
+      /* A gentle square-root scale keeps speech visible without flattening loud
+       * peaks. */
       float level = sqrtf(fminf(fmaxf(positive_peak, negative_peak), 1.0f));
       visualization_color_for_level(centroid, level, color_mode, &palette[x][0], &palette[x][1], &palette[x][2]);
       unsigned int positive_amplitude = (unsigned int)lrintf(sqrtf(fminf(positive_peak, 1.0f)) * (float)half_height);

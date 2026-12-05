@@ -1,43 +1,44 @@
+#include <ascii-chat/buffer.h>
 #include <ascii-chat/otel.h>
 #include <ascii-chat/stats/runtime.h>
-#include <ascii-chat/buffer.h>
 /**
  * @file session/pipeline.c
  * @brief Three-thread render pipeline implementation
  * @ingroup session
  */
 
-#include <ascii-chat/tui/input.h>
-#include <ascii-chat/tui/controller.h>
-#include "pipeline.h"
 #include "capture.h"
 #include "display.h"
+#include "pipeline.h"
 #include "render.h"
-#include <libplatform/memory.h>
-#include <libplatform/compiler.h>
-#include <libplatform/system.h>
-#include <libplatform/terminal.h>
-#include <libplatform/keyboard.h>
-#include <libplatform/terminal.h>
-#include <libplatform/wakeup.h>
+#include <ascii-chat/debug/named.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/input.h>
 #include <ascii-chat/tui/keyboard_help.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/log/log.h>
-#include <options/options.h>
 #include <libplatform/atomic.h>
-#include <ascii-chat/debug/named.h>
+#include <libplatform/compiler.h>
+#include <libplatform/keyboard.h>
+#include <libplatform/memory.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
+#include <libplatform/wakeup.h>
+#include <options/options.h>
 #include <string.h>
 
 /* ============================================================================
  * External Declarations
- * ============================================================================ */
+ * ============================================================================
+ */
 
 // Flag set by display thread when first frame is rendered
 extern bool g_snapshot_first_frame_rendered;
 
 /* ============================================================================
  * Frame Type & Queue
- * ============================================================================ */
+ * ============================================================================
+ */
 
 typedef struct frame_slot_s frame_slot_t;
 
@@ -52,15 +53,18 @@ typedef struct {
   uint64_t captured_ns; // wall-clock timestamp
   uint64_t acquisition_started_ns;
   /**
-   * @brief When code needs to work with frame slot, it keeps `frame`, `busy`, `capacity` here instead of scattering it
-   * across globals. Initialization establishes the handles and sizes; teardown must release any allocation, lock,
-   * thread, or callback context recorded in those fields.
-   * @brief Owns the temporary storage used by frame queue. The data pointers and size or cursor fields describe the
-   * live portion of the allocation; callers must use the type's cleanup path when the buffer or queue is no longer
-   * needed.
-   * @brief pipeline frame keeps the values that move through the subsystem: `slot`, `pixels`, `w`, `h`. Some members
-   * are pointers into caller- or subsystem-owned memory, so lifetime follows the API that populated them rather than
-   * the struct copy itself.
+   * @brief When code needs to work with frame slot, it keeps `frame`, `busy`,
+   * `capacity` here instead of scattering it across globals. Initialization
+   * establishes the handles and sizes; teardown must release any allocation,
+   * lock, thread, or callback context recorded in those fields.
+   * @brief Owns the temporary storage used by frame queue. The data pointers
+   * and size or cursor fields describe the live portion of the allocation;
+   * callers must use the type's cleanup path when the buffer or queue is no
+   * longer needed.
+   * @brief pipeline frame keeps the values that move through the subsystem:
+   * `slot`, `pixels`, `w`, `h`. Some members are pointers into caller- or
+   * subsystem-owned memory, so lifetime follows the API that populated them
+   * rather than the struct copy itself.
    */
 } pipeline_frame_t;
 
@@ -189,7 +193,8 @@ static void frame_queue_flush(frame_queue_t *q, void (*free_fn)(void *)) {
 
 /* ============================================================================
  * Frame Helpers
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static pipeline_frame_t *make_frame_copy(const image_t *src, frame_slot_t *slots) {
   if (src->w <= 0 || src->h <= 0 || (size_t)src->w > SIZE_MAX / sizeof(rgb_pixel_t) / (size_t)src->h) {
@@ -255,7 +260,8 @@ static void frame_slots_destroy(frame_slot_t *slots) {
   }
 }
 
-// Generic wrapper for frame_queue_flush that matches the expected void (*)(void *) signature
+// Generic wrapper for frame_queue_flush that matches the expected void (*)(void
+// *) signature
 static void free_frame_generic(void *f) {
   free_frame((pipeline_frame_t *)f);
 }
@@ -280,12 +286,14 @@ static bool frame_is_valid(const pipeline_frame_t *f) {
 
 /* ============================================================================
  * Pipeline Context
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
- * @brief For session pipeline, this is the live record that ties `capture_tid`, `encode_tid`, `input_tid`,
- * `input_start_status` together. The owning code creates it, updates it while work is active, and releases its handles
- * and pointed-to storage before freeing the record.
+ * @brief For session pipeline, this is the live record that ties `capture_tid`,
+ * `encode_tid`, `input_tid`, `input_start_status` together. The owning code
+ * creates it, updates it while work is active, and releases its handles and
+ * pointed-to storage before freeing the record.
  */
 struct session_pipeline_s {
   platform_thread_t capture_tid;
@@ -315,7 +323,8 @@ struct session_pipeline_s {
 
 /* ============================================================================
  * Capture Thread
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static void *pipeline_capture_thread(void *arg) {
   session_pipeline_t *pipeline = (session_pipeline_t *)arg;
@@ -328,7 +337,8 @@ static void *pipeline_capture_thread(void *arg) {
   media_source_type_t capture_source_type = media_source_get_type(capture_source);
   bool snapshot_uses_frame_target = (capture_source_type == MEDIA_SOURCE_FILE || capture_source_type == MEDIA_SOURCE_STDIN) && !media_source_uses_webcam(capture_source);
   if (snapshot_mode) {
-    // Initialize duration estimate BEFORE encoding frames so PTS scaling works from frame 1
+    // Initialize duration estimate BEFORE encoding frames so PTS scaling works
+    // from frame 1
     extern uint64_t g_snapshot_actual_duration_ms;
     double snapshot_delay = GET_OPTION(snapshot_delay);
     g_snapshot_actual_duration_ms = (uint64_t)(snapshot_delay * 1000.0);
@@ -336,7 +346,9 @@ static void *pipeline_capture_thread(void *arg) {
       double target_frames = snapshot_delay * session_capture_get_target_fps(pipeline->capture);
       snapshot_target_frames = (uint64_t)(target_frames + 0.999999);
     }
-    log_debug("[PIPELINE_CAPTURE] Snapshot mode: initialized g_snapshot_actual_duration_ms=%llu ms (snapshot_delay=%.2f)", (unsigned long long)g_snapshot_actual_duration_ms, snapshot_delay);
+    log_debug("[PIPELINE_CAPTURE] Snapshot mode: initialized "
+              "g_snapshot_actual_duration_ms=%llu ms (snapshot_delay=%.2f)",
+              (unsigned long long)g_snapshot_actual_duration_ms, snapshot_delay);
   }
 
   uint64_t previous_serial = 0;
@@ -402,8 +414,9 @@ static void *pipeline_capture_thread(void *arg) {
     stats_counter_add(stats_runtime_scope(), STATS_COUNTER_FRAMES_ENQUEUED, 1);
 
     if (pipeline->has_render_file) {
-      // Encode all captured frames, including frames before display rendering starts
-      // The encoder will use them with correct timestamps regardless of display timing
+      // Encode all captured frames, including frames before display rendering
+      // starts The encoder will use them with correct timestamps regardless of
+      // display timing
       bool queued = frame_queue_push(pipeline->encode_queue, frame, 500 * NS_PER_MS_INT);
       while (!queued && snapshot_uses_frame_target && !atomic_load_bool(&pipeline->stop))
         queued = frame_queue_push(pipeline->encode_queue, frame, 100 * NS_PER_MS_INT);
@@ -425,7 +438,8 @@ static void *pipeline_capture_thread(void *arg) {
     // with an already captured frame adds a full interval to live latency.
     session_capture_sleep_for_fps(pipeline->capture);
 
-    // Check snapshot mode elapsed time AFTER queueing frame (ensure at least 1 frame is queued)
+    // Check snapshot mode elapsed time AFTER queueing frame (ensure at least 1
+    // frame is queued)
     if (snapshot_mode) {
       snapshot_frames_captured++;
       uint64_t now_ns = time_get_ns();
@@ -442,18 +456,22 @@ static void *pipeline_capture_thread(void *arg) {
       bool snapshot_complete = snapshot_uses_frame_target ? snapshot_frames_captured >= snapshot_target_frames : elapsed >= snapshot_delay;
 
       if (snapshot_complete) {
-        log_debug("[PIPELINE_CAPTURE] Snapshot video elapsed=%.3f reached delay=%.2f - stopping capture but waiting for "
+        log_debug("[PIPELINE_CAPTURE] Snapshot video elapsed=%.3f reached "
+                  "delay=%.2f - stopping capture but waiting for "
                   "encode queue to drain",
                   elapsed, snapshot_delay);
 
-        // Update with actual measured duration so encoder can scale frames accurately
+        // Update with actual measured duration so encoder can scale frames
+        // accurately
         extern uint64_t g_snapshot_actual_duration_ms;
         extern uint64_t g_snapshot_last_capture_elapsed_ns;
         uint64_t actual_ms = snapshot_uses_frame_target ? (uint64_t)(snapshot_delay * 1000.0) : (uint64_t)(elapsed * 1000.0);
         g_snapshot_actual_duration_ms = actual_ms;
         uint64_t last_frame_elapsed_ns = now_ns - g_snapshot_first_capture_ns;
         g_snapshot_last_capture_elapsed_ns = last_frame_elapsed_ns;
-        log_debug("[PIPELINE_CAPTURE] g_snapshot_actual_duration_ms=%llu, last_capture_elapsed_ns=%llu", (unsigned long long)actual_ms, (unsigned long long)last_frame_elapsed_ns);
+        log_debug("[PIPELINE_CAPTURE] g_snapshot_actual_duration_ms=%llu, "
+                  "last_capture_elapsed_ns=%llu",
+                  (unsigned long long)actual_ms, (unsigned long long)last_frame_elapsed_ns);
 
         break;
       }
@@ -468,7 +486,8 @@ static void *pipeline_capture_thread(void *arg) {
 
 /* ============================================================================
  * Encode Thread
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static void *pipeline_encode_thread(void *arg) {
   session_pipeline_t *pipeline = (session_pipeline_t *)arg;
@@ -507,7 +526,8 @@ static void *pipeline_encode_thread(void *arg) {
     }
 
     // Encode frame (convert_to_ascii is called internally by encode_frame)
-    // Avoid double-conversion that was causing state desynchronization between display/encode threads
+    // Avoid double-conversion that was causing state desynchronization between
+    // display/encode threads
     image_t raw_image = {.w = frame->w, .h = frame->h, .pixels = (rgb_pixel_t *)frame->pixels};
     pipeline->encode_error = session_display_encode_frame(pipeline->display, &raw_image, frame->captured_ns);
     if (pipeline->encode_error == ASCIICHAT_OK) {
@@ -531,7 +551,8 @@ static void *pipeline_encode_thread(void *arg) {
 
 /* ============================================================================
  * Public API
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t session_pipeline_create(session_capture_ctx_t *capture, session_display_ctx_t *display, session_pipeline_t **out) {
   if (!capture || !display || !out) {
@@ -551,8 +572,8 @@ asciichat_error_t session_pipeline_create(session_capture_ctx_t *capture, sessio
   NAMED_REGISTER_ATOMIC_PTR(&p->display_pending, "display.pending_frame", p);
   p->encode_queue = frame_queue_create(256, "encode"); // Large buffer for slow encoding
 
-  // Check if display has render_file configured (will be checked in encode thread)
-  // We store a flag to know whether to enqueue frames for encoding
+  // Check if display has render_file configured (will be checked in encode
+  // thread) We store a flag to know whether to enqueue frames for encoding
   double render_fps = session_display_get_render_fps(display);
   bool has_file = session_display_has_render_file(display);
   media_source_t *source = session_capture_get_media_source(capture);
@@ -651,7 +672,8 @@ asciichat_error_t session_pipeline_run_main(session_pipeline_t *pipeline, sessio
   // captured frame and marks capture_finished at its duration limit.
   // The display thread waits for producer completion instead of using
   // a second timer based on terminal rendering speed; large terminals can make
-  // ASCII conversion and render-file encoding substantially slower than capture.
+  // ASCII conversion and render-file encoding substantially slower than
+  // capture.
   while (!should_exit(user_data) && !atomic_load_bool(&pipeline->stop)) {
     bool exit_check = should_exit(user_data);
     log_debug_every(US_PER_SEC_INT, "[PIPELINE_DEBUG] should_exit=%d, stop=%d", exit_check, atomic_load_bool(&pipeline->stop));
@@ -750,14 +772,16 @@ asciichat_error_t session_pipeline_run_main(session_pipeline_t *pipeline, sessio
           ascii_otel_metric(ASCII_OTEL_METRIC_FRAME_LATENCY, (double)(published_ns - acquisition_started_ns) / 1e9);
           session_capture_complete_open(pipeline->capture, epoch);
           log_debug_every(US_PER_SEC_INT,
-                          "LIVE_FRAME: capture_to_publish_ms=%.2f fresh=%d read_ms=%.2f queue_ms=%.2f convert_ms=%.2f "
+                          "LIVE_FRAME: capture_to_publish_ms=%.2f fresh=%d read_ms=%.2f "
+                          "queue_ms=%.2f convert_ms=%.2f "
                           "publish_ms=%.2f",
                           (double)(published_ns - acquisition_started_ns) / NS_PER_MS_INT, fresh, read_ms, queue_ms, convert_ms, (double)(published_ns - converted_ns) / NS_PER_MS_INT);
         }
         session_display_release_ascii(pipeline->display, ascii);
       } else {
         ascii_otel_metric(ASCII_OTEL_METRIC_DROP_CONVERT, 1);
-        log_error_every(US_PER_SEC_INT, "Failed to convert captured frame to ASCII; skipping display frame");
+        log_error_every(US_PER_SEC_INT, "Failed to convert captured frame to "
+                                        "ASCII; skipping display frame");
       }
     } else {
       ascii_otel_metric(ASCII_OTEL_METRIC_DROP_SCREEN, 1);
@@ -804,8 +828,9 @@ asciichat_error_t session_pipeline_destroy(session_pipeline_t *pipeline) {
   if (!shutdown_is_requested())
     session_display_begin_drain(pipeline->display, 0, false);
 
-  // A timeout must never let the owner free memory still referenced by a worker.
-  // Capture observes stop; encode drains its queue and exits once capture is done.
+  // A timeout must never let the owner free memory still referenced by a
+  // worker. Capture observes stop; encode drains its queue and exits once
+  // capture is done.
   if (thread_is_initialized(&pipeline->capture_tid)) {
     if (thread_join(&pipeline->capture_tid, NULL) != 0)
       return SET_ERRNO(ERROR_THREAD, "Cannot join pipeline capture thread");

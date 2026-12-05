@@ -1,19 +1,19 @@
 #include <catch2/catch_test_macros.hpp>
 #include <options/runtime.h>
 /* Capability packets must affect the frames delivered by the discovery host. */
-#include "session/host.h"
 #include "session/display.h"
 #include "session/frame_validation.h"
+#include "session/host.h"
+#include "session/host_timing.h"
+#include <ascii-chat/buffer.h>
+#include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/connection.h>
 #include <ascii-chat/network/negotiation.h>
-#include "session/host_timing.h"
-#include <ascii-chat/network/acip/send.h>
-#include <ascii-chat/buffer.h>
-#include <libplatform/filesystem.h>
 #include <ascii-chat/util/time.h>
 #include <cstdio>
 #include <array>
 #include <sstream>
+#include <libplatform/filesystem.h>
 
 extern "C" {
 #include "session/protocol.h"
@@ -109,7 +109,8 @@ static asciichat_error_t render_tick(session_host_t *host) {
   return session_host_render_video(host);
 }
 
-/* Ignore ANSI control sequences and grid whitespace when checking palette use. */
+/* Ignore ANSI control sequences and grid whitespace when checking palette use.
+ */
 static void check_palette(const char *frame, const char *allowed) {
   size_t characters = 0;
   for (const unsigned char *p = (const unsigned char *)frame; *p; ++p) {
@@ -334,7 +335,8 @@ static void test_host_listener(void) {
   REQUIRE((packet_receive_via_transport(peer, &type, &payload, &length, &allocation)) == (ASCIICHAT_OK));
   REQUIRE((type == PACKET_TYPE_PONG && length == 0));
   buffer_release(allocation);
-  // An over-capacity peer is rejected through transport cleanup on the library loop.
+  // An over-capacity peer is rejected through transport cleanup on the library
+  // loop.
   network_connection_t *excess_owner = NULL;
   REQUIRE((network_connection_open("host_excess_peer", "127.0.0.1", port, NULL, &excess_owner, NULL)) == (ASCIICHAT_OK));
   acip_transport_t *excess = network_connection_transport(excess_owner);
@@ -454,7 +456,8 @@ TEST_CASE("host_render/recipient_settings_and_delivery", "[host_render] [contrac
   for (int i = 0; i < 3; ++i)
     check_palette(sinks[i].frame, "XY");
 
-  // Palette-only updates at identical dimensions must not share another client's grid.
+  // Palette-only updates at identical dimensions must not share another
+  // client's grid.
   caps[0] = capabilities(TERM_COLOR_NONE, PALETTE_CUSTOM, "XX");
   caps[1] = capabilities(TERM_COLOR_NONE, PALETTE_CUSTOM, "YY");
   caps[2] = capabilities(TERM_COLOR_NONE, PALETTE_MINIMAL, NULL);
@@ -465,7 +468,8 @@ TEST_CASE("host_render/recipient_settings_and_delivery", "[host_render] [contrac
   check_palette(sinks[1].frame, "Y");
   check_palette(sinks[2].frame, PALETTE_CHARS_MINIMAL);
 
-  // Filters also distinguish cache entries and must leave the shared source intact.
+  // Filters also distinguish cache entries and must leave the shared source
+  // intact.
   caps[0] = caps[1] = caps[2] = capabilities(TERM_COLOR_TRUECOLOR, PALETTE_STANDARD, NULL);
   caps[1].color_filter = COLOR_FILTER_GREEN;
   for (int i = 0; i < 3; ++i)
@@ -491,7 +495,8 @@ TEST_CASE("host_render/recipient_settings_and_delivery", "[host_render] [contrac
   update(host, ids[2], &caps[2]);
   REQUIRE((render_tick(host)) == (ASCIICHAT_OK));
   REQUIRE((strstr(sinks[2].frame, "░") || strstr(sinks[2].frame, "▒") || strstr(sinks[2].frame, "▓") || strstr(sinks[2].frame, "█")));
-  // Invalid runtime transactions leave all recipients' last committed values intact.
+  // Invalid runtime transactions leave all recipients' last committed values
+  // intact.
   for (int i = 0; i < 3; ++i) {
     caps[i] = capabilities(TERM_COLOR_NONE, PALETTE_STANDARD, NULL);
     update(host, ids[i], &caps[i]);
@@ -648,7 +653,10 @@ static asciichat_error_t broadcast_send(acip_transport_t *transport, const void 
   session_protocol_init(&protocol, transport, (session_protocol_media_t){.on_frame = broadcast_frame_received, .context = sink}, (acip_client_callbacks_t){0});
   return session_protocol_dispatch(&protocol, PACKET_TYPE_ASCII_FRAME, (const uint8_t *)data + sizeof(header), length - sizeof(header));
 }
-TEST_CASE("host_render/broadcast_and_targeted_frames_preserve_membership_when_one_recipient_fails", "[host_render] [contract]") {
+TEST_CASE("host_render/"
+          "broadcast_and_targeted_frames_preserve_membership_when_one_"
+          "recipient_fails",
+          "[host_render] [contract]") {
   socket_init();
   session_host_config_t config = {.port = unused_port(), .ipv4_address = "127.0.0.1", .max_clients = 3};
   session_host_t *host = session_host_create(&config);
@@ -696,7 +704,10 @@ TEST_CASE("host_render/broadcast_and_targeted_frames_preserve_membership_when_on
   REQUIRE((session_host_destroy(host)) == (ASCIICHAT_OK));
   socket_cleanup();
 }
-TEST_CASE("host_render/rejected_transport_replacement_and_missing_members_leave_existing_client_intact", "[host_render] [contract]") {
+TEST_CASE("host_render/"
+          "rejected_transport_replacement_and_missing_members_leave_existing_"
+          "client_intact",
+          "[host_render] [contract]") {
   session_host_config_t config = {.max_clients = 1};
   session_host_t *host = session_host_create(&config);
   REQUIRE((host) != nullptr);
@@ -717,7 +728,9 @@ TEST_CASE("host_render/rejected_transport_replacement_and_missing_members_leave_
   REQUIRE((session_host_destroy(host)) == (ASCIICHAT_OK));
 }
 
-TEST_CASE("host_render/native_display_backend_renders_borrowed_source_and_can_be_detached", "[host_render] [contract]") {
+TEST_CASE("host_render/"
+          "native_display_backend_renders_borrowed_source_and_can_be_detached",
+          "[host_render] [contract]") {
   REQUIRE((options_set_int("width", 40)) == (ASCIICHAT_OK));
   REQUIRE((options_set_int("height", 12)) == (ASCIICHAT_OK));
   FILE *output = platform_tmpfile();

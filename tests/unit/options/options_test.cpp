@@ -1,23 +1,23 @@
 #include <catch2/catch_test_macros.hpp>
 #include <cmath>
 #include <cstring>
-#include <vector>
 #include <initializer_list>
-#include <stdlib.h>
-#include <stdio.h>
 #include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <vector>
 
-#include <options/options.h>
-#include <options/registry/registry.h>
-#include <options/rcu.h>     // For RCU-based options access
-#include <options/actions.h> // For deferred action tests
 #include <ascii-chat/options/common.h>
 #include <ascii-chat/tests/common.h>
-#include <libplatform/terminal.h>
-#include <libplatform/system.h>
 #include <ascii-chat/tests/logging.h>
-#include <libflags/values.h>
 #include <ascii-chat/util/parsing.h>
+#include <libflags/values.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
+#include <options/actions.h> // For deferred action tests
+#include <options/options.h>
+#include <options/rcu.h> // For RCU-based options access
+#include <options/registry/registry.h>
 
 // Macro helpers for argv construction without brace-literals at call sites
 static std::vector<char *> make_argv(std::initializer_list<const char *> args) {
@@ -61,10 +61,13 @@ static int test_options_init_with_fork(char **argv, int argc, bool is_client) {
 
 /* ============================================================================
  * Basic Functionality Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
-TEST_CASE("options::explicit_flip_values_survive_mode_parsing", "[options] [unit]") {
-  char *argv[] = {"ascii-chat", "mirror", "--test-pattern", "0", "--flip-x", "--flip-y", NULL};
+TEST_CASE("options::explicit_flip_values_survive_mode_parsing",
+          "[options] [unit]") {
+  char *argv[] = {"ascii-chat", "mirror", "--test-pattern", "0", "--flip-x",
+                  "--flip-y",   NULL};
   REQUIRE(options_init(6, argv) == ASCIICHAT_OK);
   const options_t *opts = options_get();
   REQUIRE((opts->flip_x) == (false));
@@ -80,7 +83,8 @@ TEST_CASE("options::test_pattern_defaults_to_unflipped", "[options] [unit]") {
 }
 
 TEST_CASE("options::test_pattern_respects_explicit_flip", "[options] [unit]") {
-  char *argv[] = {"ascii-chat", "mirror", "--test-pattern", "1", "--flip-x", NULL};
+  char *argv[] = {"ascii-chat", "mirror",   "--test-pattern",
+                  "1",          "--flip-x", NULL};
   REQUIRE(options_init(5, argv) == ASCIICHAT_OK);
   const options_t *opts = options_get();
   REQUIRE(opts->test_pattern);
@@ -125,7 +129,8 @@ TEST_CASE("options::default_values", "[options] [unit]") {
 }
 
 TEST_CASE("options::basic_client_options", "[options] [unit]") {
-  auto argv_storage = make_argv({"client", "-x", "100", "-y", "50", "192.168.1.1:8080"});
+  auto argv_storage =
+      make_argv({"client", "-x", "100", "-y", "50", "192.168.1.1:8080"});
   char **argv = argv_storage.data();
   int argc = static_cast<int>(argv_storage.size()) - 1;
   options_backup_t backup;
@@ -134,15 +139,14 @@ TEST_CASE("options::basic_client_options", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      REQUIRE(std::strcmp((opts->address), ("192.168.1.1")) == 0);
-      REQUIRE((opts->port) == (8080));
-      REQUIRE((opts->width) == (100));
-      REQUIRE((opts->height) == (50));
-      REQUIRE((opts->auto_width) == (0));
-      REQUIRE((opts->auto_height) == (0));
-
+    REQUIRE(std::strcmp((opts->address), ("192.168.1.1")) == 0);
+    REQUIRE((opts->port) == (8080));
+    REQUIRE((opts->width) == (100));
+    REQUIRE((opts->height) == (50));
+    REQUIRE((opts->auto_width) == (0));
+    REQUIRE((opts->auto_height) == (0));
   }
- REQUIRE((exit_code) == (0));
+  REQUIRE((exit_code) == (0));
   options_state_destroy();
   restore_options(&backup);
 }
@@ -157,28 +161,29 @@ TEST_CASE("options::basic_server_options", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      REQUIRE(std::strcmp((opts->address), ("127.0.0.1")) == 0);
-      REQUIRE((opts->port) == (3000));
-      // Server should use default or terminal-detected values for dimensions
-      // Since opts->auto_width/opts->auto_height are true by default, the code calls
-      // update_dimensions_to_terminal_size() which uses get_terminal_size()
-      // - If terminal detection succeeds: uses terminal dimensions
-      // - If terminal detection fails: falls back to 80x24 (not OPT_WIDTH_DEFAULT)
-      // Rather than hardcode specific values, just verify dimensions are reasonable
-      REQUIRE(opts->width > 0);
-      REQUIRE(opts->height > 0);
-      REQUIRE((opts->webcam_index) == (0));
-      REQUIRE((opts->flip_x) == (true));
-
+    REQUIRE(std::strcmp((opts->address), ("127.0.0.1")) == 0);
+    REQUIRE((opts->port) == (3000));
+    // Server should use default or terminal-detected values for dimensions
+    // Since opts->auto_width/opts->auto_height are true by default, the code
+    // calls update_dimensions_to_terminal_size() which uses get_terminal_size()
+    // - If terminal detection succeeds: uses terminal dimensions
+    // - If terminal detection fails: falls back to 80x24 (not
+    // OPT_WIDTH_DEFAULT) Rather than hardcode specific values, just verify
+    // dimensions are reasonable
+    REQUIRE(opts->width > 0);
+    REQUIRE(opts->height > 0);
+    REQUIRE((opts->webcam_index) == (0));
+    REQUIRE((opts->flip_x) == (true));
   }
- REQUIRE((exit_code) == (0));
+  REQUIRE((exit_code) == (0));
   options_state_destroy();
   restore_options(&backup);
 }
 
 /* ============================================================================
  * Address and Port Validation Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("options::valid_ipv4_192_168_1_1", "[options] [unit]") {
   auto argv_storage = make_argv({"client", "192.168.1.1"});
@@ -189,9 +194,9 @@ TEST_CASE("options::valid_ipv4_192_168_1_1", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- REQUIRE(std::strcmp((opts->address), ("192.168.1.1")) == 0);
+    REQUIRE(std::strcmp((opts->address), ("192.168.1.1")) == 0);
   }
- REQUIRE((exit_code) == (0));
+  REQUIRE((exit_code) == (0));
   options_state_destroy();
   restore_options(&backup);
 }
@@ -205,9 +210,9 @@ TEST_CASE("options::valid_ipv4_127_0_0_1", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- REQUIRE(std::strcmp((opts->address), ("127.0.0.1")) == 0);
+    REQUIRE(std::strcmp((opts->address), ("127.0.0.1")) == 0);
   }
- REQUIRE((exit_code) == (0));
+  REQUIRE((exit_code) == (0));
   options_state_destroy();
   restore_options(&backup);
 }
@@ -221,9 +226,9 @@ TEST_CASE("options::valid_ipv4_255_255_255_255", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- REQUIRE(std::strcmp((opts->address), ("255.255.255.255")) == 0);
+    REQUIRE(std::strcmp((opts->address), ("255.255.255.255")) == 0);
   }
- REQUIRE((exit_code) == (0));
+  REQUIRE((exit_code) == (0));
   options_state_destroy();
   restore_options(&backup);
 }
@@ -238,11 +243,10 @@ TEST_CASE("options::invalid_ipv4_octet_too_large", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      // This should not be reached since options_init should exi
-      FAIL("test failure");
-
+    // This should not be reached since options_init should exi
+    FAIL("test failure");
   }
- REQUIRE((exit_code) == (1));
+  REQUIRE((exit_code) == (1));
   options_state_destroy();
   restore_options(&backup);
 }
@@ -257,11 +261,10 @@ TEST_CASE("options::invalid_ipv4_too_few_octets", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      // This should not be reached since options_init should exi
-      FAIL("test failure");
-
+    // This should not be reached since options_init should exi
+    FAIL("test failure");
   }
- REQUIRE((exit_code) == (1));
+  REQUIRE((exit_code) == (1));
   options_state_destroy();
   restore_options(&backup);
 }
@@ -276,17 +279,17 @@ TEST_CASE("options::invalid_ipv4_non_numeric", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      // This should not be reached since options_init should exi
-      FAIL("test failure");
-
+    // This should not be reached since options_init should exi
+    FAIL("test failure");
   }
- REQUIRE((exit_code) == (1));
+  REQUIRE((exit_code) == (1));
   options_state_destroy();
   restore_options(&backup);
 }
 
 // =============================================================================
-// IP Address Validation Tests - Parameterized (replaces 6 individual tests above)
+// IP Address Validation Tests - Parameterized (replaces 6 individual tests
+// above)
 // =============================================================================
 
 typedef struct {
@@ -297,29 +300,33 @@ typedef struct {
 } ip_validation_test_case_t;
 
 static ip_validation_test_case_t ip_validation_cases[] = {
-    {"192.168.1.1", true, 0, "Valid IP 192.168.1.1"},        {"127.0.0.1", true, 0, "Valid IP 127.0.0.1"},           {"255.255.255.255", true, 0, "Valid IP 255.255.255.255"},
-    {"256.1.1.1", false, 1, "Invalid IP - octet too large"}, {"192.168.1", false, 1, "Invalid IP - too few octets"}, {"192.168.1.abc", false, 1, "Invalid IP - non-numeric"},
+    {"192.168.1.1", true, 0, "Valid IP 192.168.1.1"},
+    {"127.0.0.1", true, 0, "Valid IP 127.0.0.1"},
+    {"255.255.255.255", true, 0, "Valid IP 255.255.255.255"},
+    {"256.1.1.1", false, 1, "Invalid IP - octet too large"},
+    {"192.168.1", false, 1, "Invalid IP - too few octets"},
+    {"192.168.1.abc", false, 1, "Invalid IP - non-numeric"},
 };
 
 TEST_CASE("options::ip_address_validation", "[options][parameterized] [unit]") {
   for (const auto &tc : ip_validation_cases) {
-  char *argv[] = {"program", "client", (char *)tc.address, NULL};
-  int argc = 3;
-  options_backup_t backup;
-  save_options(&backup);
+    char *argv[] = {"program", "client", (char *)tc.address, NULL};
+    int argc = 3;
+    options_backup_t backup;
+    save_options(&backup);
 
-  // Test exit behavior with fork
-  int exit_code = test_options_init_with_fork(argv, argc, true);
+    // Test exit behavior with fork
+    int exit_code = test_options_init_with_fork(argv, argc, true);
 
-  // Test option values in main process (only if no exit expected)
-  if (tc.should_succeed) {
-    REQUIRE(exit_code == 0);
-    // Get options from RCU for assertions
-    const options_t *opts = options_get();
-    REQUIRE(std::strcmp(opts->address, tc.address) == 0);
-  } else {
-    REQUIRE(exit_code == tc.expected_exit_code);
-  }
+    // Test option values in main process (only if no exit expected)
+    if (tc.should_succeed) {
+      REQUIRE(exit_code == 0);
+      // Get options from RCU for assertions
+      const options_t *opts = options_get();
+      REQUIRE(std::strcmp(opts->address, tc.address) == 0);
+    } else {
+      REQUIRE(exit_code == tc.expected_exit_code);
+    }
 
     options_state_destroy();
     restore_options(&backup);
@@ -339,9 +346,9 @@ TEST_CASE("options::valid_port_80", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- REQUIRE((opts->port) == (80));
+    REQUIRE((opts->port) == (80));
   }
- REQUIRE((exit_code) == (0));
+  REQUIRE((exit_code) == (0));
   options_state_destroy();
   restore_options(&backup);
 }
@@ -355,9 +362,9 @@ TEST_CASE("options::valid_port_65535", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- REQUIRE((opts->port) == (65535));
+    REQUIRE((opts->port) == (65535));
   }
- REQUIRE((exit_code) == (0));
+  REQUIRE((exit_code) == (0));
   options_state_destroy();
   restore_options(&backup);
 }
@@ -372,11 +379,10 @@ TEST_CASE("options::invalid_port_too_low", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      // This should not be reached since options_init should exi
-      FAIL("test failure");
-
+    // This should not be reached since options_init should exi
+    FAIL("test failure");
   }
- REQUIRE((exit_code) == (1));
+  REQUIRE((exit_code) == (1));
   options_state_destroy();
   restore_options(&backup);
 }
@@ -391,11 +397,10 @@ TEST_CASE("options::invalid_port_too_high", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      // This should not be reached since options_init should exi
-      FAIL("test failure");
-
+    // This should not be reached since options_init should exi
+    FAIL("test failure");
   }
- REQUIRE((exit_code) == (1));
+  REQUIRE((exit_code) == (1));
   options_state_destroy();
   restore_options(&backup);
 }
@@ -410,11 +415,10 @@ TEST_CASE("options::invalid_port_non_numeric", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      // This should not be reached since options_init should exi
-      FAIL("test failure");
-
+    // This should not be reached since options_init should exi
+    FAIL("test failure");
   }
- REQUIRE((exit_code) == (1));
+  REQUIRE((exit_code) == (1));
   options_state_destroy();
   restore_options(&backup);
 }
@@ -458,27 +462,27 @@ static port_validation_test_case_t port_validation_cases[] = {
 
 TEST_CASE("options::port_validation", "[options][parameterized] [unit]") {
   for (const auto &tc : port_validation_cases) {
-  char *argv[] = {"program", "client", "-p", (char *)tc.port, NULL};
-  int argc = 4;
-  options_backup_t backup;
-  save_options(&backup);
+    char *argv[] = {"program", "client", "-p", (char *)tc.port, NULL};
+    int argc = 4;
+    options_backup_t backup;
+    save_options(&backup);
 
-  // Test exit behavior with fork
-  int exit_code = test_options_init_with_fork(argv, argc, true);
+    // Test exit behavior with fork
+    int exit_code = test_options_init_with_fork(argv, argc, true);
 
-  // Test option values in main process (only if no exit expected)
-  if (tc.should_succeed) {
-    REQUIRE(exit_code == 0);
-    // Reset getopt state before calling options_init again
-    options_init(argc, argv);
-    // Get options from RCU for assertions
-    const options_t *opts = options_get();
-    int expected_port = 0;
-    REQUIRE(parse_int32(tc.port, &expected_port, 0, 65535) == ASCIICHAT_OK);
-    REQUIRE(opts->port == expected_port);
-  } else {
-    REQUIRE(exit_code == tc.expected_exit_code);
-  }
+    // Test option values in main process (only if no exit expected)
+    if (tc.should_succeed) {
+      REQUIRE(exit_code == 0);
+      // Reset getopt state before calling options_init again
+      options_init(argc, argv);
+      // Get options from RCU for assertions
+      const options_t *opts = options_get();
+      int expected_port = 0;
+      REQUIRE(parse_int32(tc.port, &expected_port, 0, 65535) == ASCIICHAT_OK);
+      REQUIRE(opts->port == expected_port);
+    } else {
+      REQUIRE(exit_code == tc.expected_exit_code);
+    }
 
     restore_options(&backup);
   }
@@ -486,7 +490,8 @@ TEST_CASE("options::port_validation", "[options][parameterized] [unit]") {
 
 /* ============================================================================
  * Dimension Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("options::valid_dimensions", "[options] [unit]") {
   auto argv_storage = make_argv({"client", "-x", "100", "-y", "50"});
@@ -498,13 +503,12 @@ TEST_CASE("options::valid_dimensions", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      REQUIRE(opts->width == 100);
-      REQUIRE(opts->height == 50);
-      REQUIRE(opts->auto_width == 0);
-      REQUIRE(opts->auto_height == 0);
-
+    REQUIRE(opts->width == 100);
+    REQUIRE(opts->height == 50);
+    REQUIRE(opts->auto_width == 0);
+    REQUIRE(opts->auto_height == 0);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -518,9 +522,9 @@ TEST_CASE("options::invalid_dimension_zero", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- FAIL("test failure");
+    FAIL("test failure");
   }
- REQUIRE(exit_code == 1);
+  REQUIRE(exit_code == 1);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -534,9 +538,9 @@ TEST_CASE("options::invalid_dimension_negative", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- FAIL("test failure");
+    FAIL("test failure");
   }
- REQUIRE(exit_code == 1);
+  REQUIRE(exit_code == 1);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -550,16 +554,17 @@ TEST_CASE("options::invalid_dimension_non_numeric", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- FAIL("test failure");
+    FAIL("test failure");
   }
- REQUIRE(exit_code == 1);
+  REQUIRE(exit_code == 1);
   options_state_destroy();
   restore_options(&backup);
 }
 
 /* ============================================================================
  * Webcam Options Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("options::valid_webcam_index", "[options] [unit]") {
   auto argv_storage = make_argv({"client", "-c", "2"});
@@ -570,9 +575,9 @@ TEST_CASE("options::valid_webcam_index", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
-/* no option assertions needed for success-only check */
+    /* no option assertions needed for success-only check */
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -586,9 +591,9 @@ TEST_CASE("options::invalid_webcam_index_neg1", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- FAIL("test failure");
+    FAIL("test failure");
   }
- REQUIRE(exit_code == 1);
+  REQUIRE(exit_code == 1);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -602,9 +607,9 @@ TEST_CASE("options::invalid_webcam_index_abc", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- FAIL("test failure");
+    FAIL("test failure");
   }
- REQUIRE(exit_code == 1);
+  REQUIRE(exit_code == 1);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -618,9 +623,9 @@ TEST_CASE("options::invalid_webcam_index_decimal", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- FAIL("test failure");
+    FAIL("test failure");
   }
- REQUIRE(exit_code == 1);
+  REQUIRE(exit_code == 1);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -634,9 +639,9 @@ TEST_CASE("options::invalid_webcam_index_empty", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- FAIL("test failure");
+    FAIL("test failure");
   }
- REQUIRE(exit_code == 1);
+  REQUIRE(exit_code == 1);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -650,16 +655,17 @@ TEST_CASE("options::valid_webcam_flip", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
-/* flip flag only */
+    /* flip flag only */
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
 
 /* ============================================================================
  * Color Mode Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 // =============================================================================
 // Color Mode Validation Tests - Parameterized (replaces loop-based tests)
@@ -698,15 +704,16 @@ static color_mode_test_case_t color_mode_cases[] = {
 
 TEST_CASE("options::color_mode_validation", "[options][parameterized] [unit]") {
   for (const auto &tc : color_mode_cases) {
-  char *argv[] = {"program", "client", "--color-mode", (char *)tc.mode_string, NULL};
-  int argc = 4;
-  options_backup_t backup;
-  save_options(&backup);
+    char *argv[] = {"program", "client", "--color-mode", (char *)tc.mode_string,
+                    NULL};
+    int argc = 4;
+    options_backup_t backup;
+    save_options(&backup);
 
-  // Test exit behavior with fork
-  int exit_code = test_options_init_with_fork(argv, argc, true);
+    // Test exit behavior with fork
+    int exit_code = test_options_init_with_fork(argv, argc, true);
 
-  REQUIRE(exit_code == tc.expected_exit_code);
+    REQUIRE(exit_code == tc.expected_exit_code);
 
     restore_options(&backup);
   }
@@ -718,7 +725,8 @@ TEST_CASE("options::color_mode_validation", "[options][parameterized] [unit]") {
 
 /* ============================================================================
  * Render Mode Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("options::valid_render_modes", "[options] [unit]") {
   options_backup_t backup;
@@ -739,7 +747,8 @@ TEST_CASE("options::invalid_render_modes", "[options] [unit]") {
   char *invalid_modes[] = {"invalid", "full", "block", "text", ""};
 
   for (int i = 0; i < 5; i++) {
-    char *argv[] = {"program", "client", "--render-mode", invalid_modes[i], NULL};
+    char *argv[] = {"program", "client", "--render-mode", invalid_modes[i],
+                    NULL};
     int result = test_options_init_with_fork(argv, 4, true);
     REQUIRE(result == 1);
   }
@@ -747,10 +756,12 @@ TEST_CASE("options::invalid_render_modes", "[options] [unit]") {
 
 /* ============================================================================
  * Palette Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("options::valid_palette_values", "[options] [unit]") {
-  const char *valid_palettes[] = {"standard", "blocks", "digital", "minimal", "cool", "custom"};
+  const char *valid_palettes[] = {"standard", "blocks", "digital",
+                                  "minimal",  "cool",   "custom"};
   for (const char *palette : valid_palettes) {
     options_t options = options_t_new();
     REQUIRE(parse_palette_option(palette, &options) == ASCIICHAT_OK);
@@ -761,7 +772,8 @@ TEST_CASE("options::invalid_palettes", "[options] [unit]") {
   char *invalid_palettes[] = {"invalid", "ascii", "unicode", "color", ""};
 
   for (int i = 0; i < 5; i++) {
-    char *argv[] = {"program", "client", "--palette", invalid_palettes[i], NULL};
+    char *argv[] = {"program", "client", "--palette", invalid_palettes[i],
+                    NULL};
     int result = test_options_init_with_fork(argv, 4, true);
     REQUIRE(result == 1);
   }
@@ -787,7 +799,8 @@ TEST_CASE("options::invalid_palette_chars", "[options] [unit]") {
 
 /* ============================================================================
  * Snapshot Delay Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("options::valid_snapshot_delays", "[options] [unit]") {
   options_backup_t backup;
@@ -797,7 +810,8 @@ TEST_CASE("options::valid_snapshot_delays", "[options] [unit]") {
 
   for (int i = 0; i < 5; i++) {
     // snapshot-delay requires --snapshot to be se
-    char *argv[] = {"program", "client", "--snapshot", "--snapshot-delay", valid_delays[i], NULL};
+    char *argv[] = {"program",          "client",        "--snapshot",
+                    "--snapshot-delay", valid_delays[i], NULL};
     int result = test_options_init_with_fork(argv, 5, true);
     REQUIRE(result == 0);
   }
@@ -816,7 +830,8 @@ TEST_CASE("options::invalid_snapshot_delays", "[options] [unit]") {
 
   for (int i = 0; i < 2; i++) {
     // snapshot-delay requires --snapshot to be se
-    char *argv[] = {"program", "client", "--snapshot", "--snapshot-delay", invalid_delays[i], NULL};
+    char *argv[] = {"program",          "client",          "--snapshot",
+                    "--snapshot-delay", invalid_delays[i], NULL};
     int result = test_options_init_with_fork(argv, 5, true);
     REQUIRE(result == 1);
   }
@@ -826,7 +841,8 @@ TEST_CASE("options::invalid_snapshot_delays", "[options] [unit]") {
 
 /* ============================================================================
  * File Path Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("options::valid_encryption_key", "[options] [unit]") {
   auto argv_storage = make_argv({"client", "--key", "mysecretkey"});
@@ -838,11 +854,10 @@ TEST_CASE("options::valid_encryption_key", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      REQUIRE(std::strcmp(opts->encrypt_key, "mysecretkey") == 0);
-      REQUIRE(opts->encrypt_enabled == 0);
-
+    REQUIRE(std::strcmp(opts->encrypt_key, "mysecretkey") == 0);
+    REQUIRE(opts->encrypt_enabled == 0);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -856,23 +871,26 @@ TEST_CASE("options::invalid_encryption_key", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- FAIL("test failure");
+    FAIL("test failure");
   }
- REQUIRE(exit_code == 1);
+  REQUIRE(exit_code == 1);
   options_state_destroy();
   restore_options(&backup);
 }
 
 /* ============================================================================
  * Flag Options Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("options::flag_options", "[options] [unit]") {
   options_backup_t backup;
   save_options(&backup);
 
   // NOTE: --quiet is now a global option, removed from this tes
-  char *argv[] = {"program", "client", "--show-capabilities", "--utf8", "--audio", "--stretch", "--snapshot", "--encrypt", NULL};
+  char *argv[] = {"program",    "client",    "--show-capabilities",
+                  "--utf8",     "--audio",   "--stretch",
+                  "--snapshot", "--encrypt", NULL};
   int result = test_options_init_with_fork(argv, 8, true);
   REQUIRE(result == 0);
 
@@ -881,7 +899,8 @@ TEST_CASE("options::flag_options", "[options] [unit]") {
 
 /* ============================================================================
  * Help Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("options::help_client", "[options] [unit]") {
   auto argv_storage = make_argv({"client", "--help"});
@@ -893,10 +912,9 @@ TEST_CASE("options::help_client", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-                          // Help should display and exit cleanly
-
+    // Help should display and exit cleanly
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -911,10 +929,9 @@ TEST_CASE("options::help_server", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-                          // Help should display and exit cleanly
-
+    // Help should display and exit cleanly
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -929,17 +946,17 @@ TEST_CASE("options::help_short", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-                          // Help should display and exit cleanly
-
+    // Help should display and exit cleanly
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
 
 /* ============================================================================
  * Error Handling Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("options_errors::unknown_option", "[options] [unit]") {
   auto argv_storage = make_argv({"client", "--unknown-option"});
@@ -950,9 +967,9 @@ TEST_CASE("options_errors::unknown_option", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- FAIL("test failure");
+    FAIL("test failure");
   }
- REQUIRE(exit_code == 1);
+  REQUIRE(exit_code == 1);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -966,22 +983,24 @@ TEST_CASE("options_errors::missing_argument_port", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- FAIL("test failure");
+    FAIL("test failure");
   }
- REQUIRE(exit_code == 1);
+  REQUIRE(exit_code == 1);
   options_state_destroy();
   restore_options(&backup);
 }
 
 /* ============================================================================
  * Equals Sign Handling Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("options::equals_sign_handling", "[options] [unit]") {
   options_backup_t backup;
   save_options(&backup);
 
-  char *argv[] = {"program", "client", "--width=100", "--height=50", "192.168.1.1:8080", NULL};
+  char *argv[] = {"program",     "client",           "--width=100",
+                  "--height=50", "192.168.1.1:8080", NULL};
   int result = test_options_init_with_fork(argv, 5, true);
   REQUIRE(result == 0);
 
@@ -990,16 +1009,31 @@ TEST_CASE("options::equals_sign_handling", "[options] [unit]") {
 
 /* ============================================================================
  * Complex Combinations Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("options::complex_client_combination", "[options] [unit]") {
   options_backup_t backup;
   save_options(&backup);
 
   // NOTE: --quiet and --log-file are now global options, removed from this tes
-  char *argv[] = {
-      "program", "client",    "192.168.1.100:8080", "--width=120",          "--height=60", "--webcam-index=1",       "--flip-x", "--color-mode=256", "--render-mode=background", "--palette=blocks",
-      "--audio", "--stretch", "--snapshot",         "--snapshot-delay=2.5", "--encrypt",   "--key=mysecretpassword", NULL};
+  char *argv[] = {"program",
+                  "client",
+                  "192.168.1.100:8080",
+                  "--width=120",
+                  "--height=60",
+                  "--webcam-index=1",
+                  "--flip-x",
+                  "--color-mode=256",
+                  "--render-mode=background",
+                  "--palette=blocks",
+                  "--audio",
+                  "--stretch",
+                  "--snapshot",
+                  "--snapshot-delay=2.5",
+                  "--encrypt",
+                  "--key=mysecretpassword",
+                  NULL};
   int argc = 16;
 
   log_set_level(LOG_DEBUG);
@@ -1015,7 +1049,8 @@ TEST_CASE("options::complex_server_combination", "[options] [unit]") {
 
   // NOTE: --log-file is now a global option, removed from this tes
   // NOTE: --palette is client-only, removed from this server tes
-  char *argv[] = {"program", "server", "--port=27224", "--encrypt", "0.0.0.0", NULL};
+  char *argv[] = {"program",   "server",  "--port=27224",
+                  "--encrypt", "0.0.0.0", NULL};
   int argc = 5;
 
   int result = test_options_init_with_fork(argv, argc, false);
@@ -1029,11 +1064,13 @@ TEST_CASE("options::complex_server_combination", "[options] [unit]") {
  * NOTE: usage() tests removed - they cause crashes in backtrace symbolizer code
  *       when errors occur during help generation. The help system is tested
  *       implicitly through the --help option parsing tests.
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /* ============================================================================
  * Dimension Update Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("options::update_dimensions_for_full_height", "[options] [unit]") {
   options_backup_t backup;
@@ -1099,7 +1136,8 @@ TEST_CASE("options::update_dimensions_to_terminal_size", "[options] [unit]") {
 
 /* ============================================================================
  * Edge Cases and Stress Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("options::very_long_arguments", "[options] [unit]") {
   options_backup_t backup;
@@ -1111,7 +1149,8 @@ TEST_CASE("options::very_long_arguments", "[options] [unit]") {
 
   memset(long_address, '1', sizeof(long_address) - 1);
   long_address[sizeof(long_address) - 1] = '\0';
-  SAFE_STRNCPY(long_address, "192.168.1.1:8080", sizeof(long_address)); // Valid but test the buffer handling
+  SAFE_STRNCPY(long_address, "192.168.1.1:8080",
+               sizeof(long_address)); // Valid but test the buffer handling
 
   char *argv[] = {"program", "client", long_address, NULL};
   int result = test_options_init_with_fork(argv, 3, true);
@@ -1124,7 +1163,14 @@ TEST_CASE("options::maximum_values", "[options] [unit]") {
   options_backup_t backup;
   save_options(&backup);
 
-  char *argv[] = {"program", "client", "--width=512", "--height=256", "--webcam-index=10", "--snapshot", "--snapshot-delay=60.0", NULL};
+  char *argv[] = {"program",
+                  "client",
+                  "--width=512",
+                  "--height=256",
+                  "--webcam-index=10",
+                  "--snapshot",
+                  "--snapshot-delay=60.0",
+                  NULL};
   int argc = 7;
 
   int result = test_options_init_with_fork(argv, argc, true);
@@ -1137,7 +1183,9 @@ TEST_CASE("options::minimum_values", "[options] [unit]") {
   options_backup_t backup;
   save_options(&backup);
 
-  char *argv[] = {"program", "client", "--width=20", "--height=10", "--webcam-index=0", "--snapshot", "--snapshot-delay=0.0", NULL};
+  char *argv[] = {
+      "program",          "client",     "--width=20",           "--height=10",
+      "--webcam-index=0", "--snapshot", "--snapshot-delay=0.0", NULL};
   int argc = 7;
 
   int result = test_options_init_with_fork(argv, argc, true);
@@ -1172,7 +1220,7 @@ TEST_CASE("options::random_combinations", "[options] [unit]") {
     }
 
     int result = test_options_init_with_fork(argv, argc, true);
-  REQUIRE(result == 0);
+    REQUIRE(result == 0);
   }
 
   restore_options(&backup);
@@ -1180,10 +1228,12 @@ TEST_CASE("options::random_combinations", "[options] [unit]") {
 
 /* ============================================================================
  * Direct Value Testing - Tests that actually verify opt_* variables
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("options::actual_values_client", "[options] [unit]") {
-  auto argv_storage = make_argv({"client", "192.168.1.1:8080", "-x", "100", "-y", "50"});
+  auto argv_storage =
+      make_argv({"client", "192.168.1.1:8080", "-x", "100", "-y", "50"});
   char **argv = argv_storage.data();
   int argc = static_cast<int>(argv_storage.size()) - 1;
   options_backup_t backup;
@@ -1192,18 +1242,17 @@ TEST_CASE("options::actual_values_client", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      // Test actual values were se
-      REQUIRE(std::strcmp(opts->address, "192.168.1.1") == 0);
-      REQUIRE(opts->port == 8080);
-      REQUIRE(opts->width == 100);
-      REQUIRE(opts->height == 50);
-      REQUIRE(opts->auto_width == 0);
-      REQUIRE(opts->auto_height == 0);
-
+    // Test actual values were se
+    REQUIRE(std::strcmp(opts->address, "192.168.1.1") == 0);
+    REQUIRE(opts->port == 8080);
+    REQUIRE(opts->width == 100);
+    REQUIRE(opts->height == 50);
+    REQUIRE(opts->auto_width == 0);
+    REQUIRE(opts->auto_height == 0);
   }
 
-      // Test that options_init doesn't exit with error
-      REQUIRE(exit_code == 0);
+  // Test that options_init doesn't exit with error
+  REQUIRE(exit_code == 0);
 
   options_state_destroy();
   restore_options(&backup);
@@ -1218,9 +1267,9 @@ TEST_CASE("options::color_mode_auto", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- REQUIRE(opts->color_mode == COLOR_MODE_AUTO);
+    REQUIRE(opts->color_mode == COLOR_MODE_AUTO);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1234,9 +1283,9 @@ TEST_CASE("options::color_mode_256", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- REQUIRE(opts->color_mode == COLOR_MODE_256_COLOR);
+    REQUIRE(opts->color_mode == COLOR_MODE_256_COLOR);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1250,9 +1299,9 @@ TEST_CASE("options::color_mode_truecolor", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- REQUIRE(opts->color_mode == COLOR_MODE_TRUECOLOR);
+    REQUIRE(opts->color_mode == COLOR_MODE_TRUECOLOR);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1266,9 +1315,9 @@ TEST_CASE("options::render_mode_foreground", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- REQUIRE(opts->render_mode == RENDER_MODE_FOREGROUND);
+    REQUIRE(opts->render_mode == RENDER_MODE_FOREGROUND);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1282,9 +1331,9 @@ TEST_CASE("options::render_mode_background", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- REQUIRE(opts->render_mode == RENDER_MODE_BACKGROUND);
+    REQUIRE(opts->render_mode == RENDER_MODE_BACKGROUND);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1298,9 +1347,9 @@ TEST_CASE("options::render_mode_half_block", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- REQUIRE(opts->render_mode == RENDER_MODE_HALF_BLOCK);
+    REQUIRE(opts->render_mode == RENDER_MODE_HALF_BLOCK);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1314,9 +1363,9 @@ TEST_CASE("options::palette_standard", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- REQUIRE(opts->palette_type == PALETTE_STANDARD);
+    REQUIRE(opts->palette_type == PALETTE_STANDARD);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1330,9 +1379,9 @@ TEST_CASE("options::palette_blocks", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- REQUIRE(opts->palette_type == PALETTE_BLOCKS);
+    REQUIRE(opts->palette_type == PALETTE_BLOCKS);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1347,18 +1396,19 @@ TEST_CASE("options::palette_custom_chars", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      REQUIRE(opts->palette_type == PALETTE_CUSTOM);
-      REQUIRE(std::strcmp(opts->palette_custom, "@#%*+=:-. ") == 0);
-      REQUIRE(opts->palette_custom_set == true);
-
+    REQUIRE(opts->palette_type == PALETTE_CUSTOM);
+    REQUIRE(std::strcmp(opts->palette_custom, "@#%*+=:-. ") == 0);
+    REQUIRE(opts->palette_custom_set == true);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
 
 TEST_CASE("options::test_flag_values", "[options] [unit]") {
-  auto argv_storage = make_argv({"client", "--audio", "--stretch", "--snapshot", "--encrypt", "--utf8", "--show-capabilities", "--flip-x"});
+  auto argv_storage =
+      make_argv({"client", "--audio", "--stretch", "--snapshot", "--encrypt",
+                 "--utf8", "--show-capabilities", "--flip-x"});
   char **argv = argv_storage.data();
   int argc = static_cast<int>(argv_storage.size()) - 1;
   options_backup_t backup;
@@ -1367,18 +1417,17 @@ TEST_CASE("options::test_flag_values", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      // Test all flags were se
-      REQUIRE(opts->audio_enabled == 1);
-      REQUIRE(opts->stretch == 1);
-      // opts->quiet removed - now a global option
-      REQUIRE(opts->snapshot_mode == 1);
-      REQUIRE(opts->encrypt_enabled == 1);
-      REQUIRE(opts->force_utf8 == 1);
-      REQUIRE(opts->show_capabilities == 1);
-      REQUIRE(opts->flip_x == true);
-
+    // Test all flags were se
+    REQUIRE(opts->audio_enabled == 1);
+    REQUIRE(opts->stretch == 1);
+    // opts->quiet removed - now a global option
+    REQUIRE(opts->snapshot_mode == 1);
+    REQUIRE(opts->encrypt_enabled == 1);
+    REQUIRE(opts->force_utf8 == 1);
+    REQUIRE(opts->show_capabilities == 1);
+    REQUIRE(opts->flip_x == true);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1393,17 +1442,17 @@ TEST_CASE("options::encryption_key_value", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      REQUIRE(std::strcmp(opts->encrypt_key, "mysecretpassword123") == 0);
-      REQUIRE(opts->encrypt_enabled == 0);
-
+    REQUIRE(std::strcmp(opts->encrypt_key, "mysecretpassword123") == 0);
+    REQUIRE(opts->encrypt_enabled == 0);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
 
 TEST_CASE("options::test_snapshot_delay_values", "[options] [unit]") {
-  auto argv_storage = make_argv({"client", "--snapshot", "--snapshot-delay", "2.5"});
+  auto argv_storage =
+      make_argv({"client", "--snapshot", "--snapshot-delay", "2.5"});
   char **argv = argv_storage.data();
   int argc = static_cast<int>(argv_storage.size()) - 1;
   options_backup_t backup;
@@ -1411,9 +1460,9 @@ TEST_CASE("options::test_snapshot_delay_values", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- REQUIRE(std::fabs(opts->snapshot_delay - 2.5f) <= 0.01f);
+    REQUIRE(std::fabs(opts->snapshot_delay - 2.5f) <= 0.01f);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1428,18 +1477,20 @@ TEST_CASE("options::test_webcam_values", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      REQUIRE(opts->webcam_index == 3);
-      REQUIRE(opts->flip_x == true);
-
+    REQUIRE(opts->webcam_index == 3);
+    REQUIRE(opts->flip_x == true);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
 
 TEST_CASE("options::test_comprehensive_client_values", "[options] [unit]") {
-  auto argv_storage = make_argv({"client", "10.0.0.1:9999", "--width=200", "--height=100", "--webcam-index=2", "--flip-x", "--color-mode=256", "--render-mode=background", "--palette=digital", "--audio", "--stretch",
-              "--snapshot", "--snapshot-delay=5.0", "--encrypt", "--key=testkey123"});
+  auto argv_storage = make_argv(
+      {"client", "10.0.0.1:9999", "--width=200", "--height=100",
+       "--webcam-index=2", "--flip-x", "--color-mode=256",
+       "--render-mode=background", "--palette=digital", "--audio", "--stretch",
+       "--snapshot", "--snapshot-delay=5.0", "--encrypt", "--key=testkey123"});
   char **argv = argv_storage.data();
   int argc = static_cast<int>(argv_storage.size()) - 1;
   options_backup_t backup;
@@ -1448,36 +1499,36 @@ TEST_CASE("options::test_comprehensive_client_values", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      // Verify ALL values
-      REQUIRE(std::strcmp(opts->address, "10.0.0.1") == 0);
-      REQUIRE(opts->port == 9999);
-      REQUIRE(opts->width == 200);
-      REQUIRE(opts->height == 100);
-      REQUIRE(opts->webcam_index == 2);
-      REQUIRE(opts->flip_x == true);
-      REQUIRE(opts->color_mode == COLOR_MODE_256_COLOR);
-      REQUIRE(opts->render_mode == RENDER_MODE_BACKGROUND);
-      REQUIRE(opts->palette_type == PALETTE_DIGITAL);
-      REQUIRE(opts->audio_enabled == 1);
-      REQUIRE(opts->stretch == 1);
-      // opts->quiet removed - now a global option
-      REQUIRE(opts->snapshot_mode == 1);
-      REQUIRE(std::fabs(opts->snapshot_delay - 5.0f) <= 0.01f);
-      // opts->log_file removed - now a global option
-      REQUIRE(opts->encrypt_enabled == 1);
-      REQUIRE(std::strcmp(opts->encrypt_key, "testkey123") == 0);
-      // Should be enabled by color-mode
-      REQUIRE(opts->auto_width == 0);
-      REQUIRE(opts->auto_height == 0);
-
+    // Verify ALL values
+    REQUIRE(std::strcmp(opts->address, "10.0.0.1") == 0);
+    REQUIRE(opts->port == 9999);
+    REQUIRE(opts->width == 200);
+    REQUIRE(opts->height == 100);
+    REQUIRE(opts->webcam_index == 2);
+    REQUIRE(opts->flip_x == true);
+    REQUIRE(opts->color_mode == COLOR_MODE_256_COLOR);
+    REQUIRE(opts->render_mode == RENDER_MODE_BACKGROUND);
+    REQUIRE(opts->palette_type == PALETTE_DIGITAL);
+    REQUIRE(opts->audio_enabled == 1);
+    REQUIRE(opts->stretch == 1);
+    // opts->quiet removed - now a global option
+    REQUIRE(opts->snapshot_mode == 1);
+    REQUIRE(std::fabs(opts->snapshot_delay - 5.0f) <= 0.01f);
+    // opts->log_file removed - now a global option
+    REQUIRE(opts->encrypt_enabled == 1);
+    REQUIRE(std::strcmp(opts->encrypt_key, "testkey123") == 0);
+    // Should be enabled by color-mode
+    REQUIRE(opts->auto_width == 0);
+    REQUIRE(opts->auto_height == 0);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
 
 TEST_CASE("options::test_server_values", "[options] [unit]") {
-  auto argv_storage = make_argv({"server", "0.0.0.0", "--port=12345", "--encrypt"});
+  auto argv_storage =
+      make_argv({"server", "0.0.0.0", "--port=12345", "--encrypt"});
   char **argv = argv_storage.data();
   int argc = static_cast<int>(argv_storage.size()) - 1;
   options_backup_t backup;
@@ -1486,26 +1537,27 @@ TEST_CASE("options::test_server_values", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      // Verify server values
-      REQUIRE(std::strcmp(opts->address, "0.0.0.0") == 0);
-      REQUIRE(opts->port == 12345);
-      // Note: --audio is not supported for server mode
-      // opts->log_file removed - now a global option
-      // opts->palette_type removed - palette is client-only
-      REQUIRE(opts->encrypt_enabled == 1);
-
+    // Verify server values
+    REQUIRE(std::strcmp(opts->address, "0.0.0.0") == 0);
+    REQUIRE(opts->port == 12345);
+    // Note: --audio is not supported for server mode
+    // opts->log_file removed - now a global option
+    // opts->palette_type removed - palette is client-only
+    REQUIRE(opts->encrypt_enabled == 1);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
 
 /* ============================================================================
  * Additional Test Scenarios with the Macro
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("options::test_equals_sign_syntax", "[options] [unit]") {
-  auto argv_storage = make_argv({"client", "--width=150", "--height=75", "192.168.1.100:8080"});
+  auto argv_storage =
+      make_argv({"client", "--width=150", "--height=75", "192.168.1.100:8080"});
   char **argv = argv_storage.data();
   int argc = static_cast<int>(argv_storage.size()) - 1;
   options_backup_t backup;
@@ -1514,21 +1566,21 @@ TEST_CASE("options::test_equals_sign_syntax", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      REQUIRE(std::strcmp(opts->address, "192.168.1.100") == 0);
-      REQUIRE(opts->port == 8080);
-      REQUIRE(opts->width == 150);
-      REQUIRE(opts->height == 75);
-      REQUIRE(opts->auto_width == 0);
-      REQUIRE(opts->auto_height == 0);
-
+    REQUIRE(std::strcmp(opts->address, "192.168.1.100") == 0);
+    REQUIRE(opts->port == 8080);
+    REQUIRE(opts->width == 150);
+    REQUIRE(opts->height == 75);
+    REQUIRE(opts->auto_width == 0);
+    REQUIRE(opts->auto_height == 0);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
 
 TEST_CASE("options::test_mixed_syntax", "[options] [unit]") {
-  auto argv_storage = make_argv({"client", "-x", "80", "--height=60", "10.0.0.1:3000"});
+  auto argv_storage =
+      make_argv({"client", "-x", "80", "--height=60", "10.0.0.1:3000"});
   char **argv = argv_storage.data();
   int argc = static_cast<int>(argv_storage.size()) - 1;
   options_backup_t backup;
@@ -1537,15 +1589,14 @@ TEST_CASE("options::test_mixed_syntax", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      REQUIRE(std::strcmp(opts->address, "10.0.0.1") == 0);
-      REQUIRE(opts->port == 3000);
-      REQUIRE(opts->width == 80);
-      REQUIRE(opts->height == 60);
-      REQUIRE(opts->auto_width == 0);
-      REQUIRE(opts->auto_height == 0);
-
+    REQUIRE(std::strcmp(opts->address, "10.0.0.1") == 0);
+    REQUIRE(opts->port == 3000);
+    REQUIRE(opts->width == 80);
+    REQUIRE(opts->height == 60);
+    REQUIRE(opts->auto_width == 0);
+    REQUIRE(opts->auto_height == 0);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1560,11 +1611,10 @@ TEST_CASE("options::test_none_mode", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      REQUIRE(opts->color_mode == COLOR_MODE_NONE);
-      // Color output should be disabled for none mode
-
+    REQUIRE(opts->color_mode == COLOR_MODE_NONE);
+    // Color output should be disabled for none mode
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1578,9 +1628,9 @@ TEST_CASE("options::test_16color_mode", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- REQUIRE(opts->color_mode == COLOR_MODE_16_COLOR);
+    REQUIRE(opts->color_mode == COLOR_MODE_16_COLOR);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1594,9 +1644,9 @@ TEST_CASE("options::test_16color_alias", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- REQUIRE(opts->color_mode == COLOR_MODE_16_COLOR);
+    REQUIRE(opts->color_mode == COLOR_MODE_16_COLOR);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1610,9 +1660,9 @@ TEST_CASE("options::test_256color_alias", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- REQUIRE(opts->color_mode == COLOR_MODE_256_COLOR);
+    REQUIRE(opts->color_mode == COLOR_MODE_256_COLOR);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1626,9 +1676,9 @@ TEST_CASE("options::test_truecolor_alias", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- REQUIRE(opts->color_mode == COLOR_MODE_TRUECOLOR);
+    REQUIRE(opts->color_mode == COLOR_MODE_TRUECOLOR);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1642,9 +1692,9 @@ TEST_CASE("options::test_palette_digital", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- REQUIRE(opts->palette_type == PALETTE_DIGITAL);
+    REQUIRE(opts->palette_type == PALETTE_DIGITAL);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1658,9 +1708,9 @@ TEST_CASE("options::test_palette_minimal", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- REQUIRE(opts->palette_type == PALETTE_MINIMAL);
+    REQUIRE(opts->palette_type == PALETTE_MINIMAL);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1674,9 +1724,9 @@ TEST_CASE("options::test_palette_cool", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- REQUIRE(opts->palette_type == PALETTE_COOL);
+    REQUIRE(opts->palette_type == PALETTE_COOL);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1692,9 +1742,9 @@ TEST_CASE("options::test_render_mode_fg_alias", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- REQUIRE(opts->render_mode == RENDER_MODE_FOREGROUND);
+    REQUIRE(opts->render_mode == RENDER_MODE_FOREGROUND);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1708,9 +1758,9 @@ TEST_CASE("options::test_render_mode_bg_alias", "[options] [unit]") {
   int exit_code = test_options_init_with_fork(argv, argc, true);
   if (exit_code == 0) {
     const options_t *opts = options_get();
- REQUIRE(opts->render_mode == RENDER_MODE_BACKGROUND);
+    REQUIRE(opts->render_mode == RENDER_MODE_BACKGROUND);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1725,11 +1775,10 @@ TEST_CASE("options::test_webcam_index_only", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      REQUIRE(opts->webcam_index == 5);
-      REQUIRE(opts->flip_x == true);
-
+    REQUIRE(opts->webcam_index == 5);
+    REQUIRE(opts->flip_x == true);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1744,21 +1793,22 @@ TEST_CASE("options::test_webcam_flip_only", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      REQUIRE(opts->webcam_index == 0);
-      REQUIRE(opts->flip_x == true);
-
+    REQUIRE(opts->webcam_index == 0);
+    REQUIRE(opts->flip_x == true);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
 
 /* ============================================================================
  * Server-specific Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("options::test_server_basic_options", "[options] [unit]") {
-  auto argv_storage = make_argv({"client", "127.0.0.1:8080", "--width=110", "--height=70"});
+  auto argv_storage =
+      make_argv({"client", "127.0.0.1:8080", "--width=110", "--height=70"});
   char **argv = argv_storage.data();
   int argc = static_cast<int>(argv_storage.size()) - 1;
   options_backup_t backup;
@@ -1767,22 +1817,22 @@ TEST_CASE("options::test_server_basic_options", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      REQUIRE(std::strcmp(opts->address, "127.0.0.1") == 0);
-      REQUIRE(opts->port == 8080);
-      // Server should use default values for client-only options
-      REQUIRE(opts->width == 110);
-      REQUIRE(opts->height == 70);
-      REQUIRE(opts->webcam_index == 0);
-      REQUIRE(opts->flip_x == true);
-
+    REQUIRE(std::strcmp(opts->address, "127.0.0.1") == 0);
+    REQUIRE(opts->port == 8080);
+    // Server should use default values for client-only options
+    REQUIRE(opts->width == 110);
+    REQUIRE(opts->height == 70);
+    REQUIRE(opts->webcam_index == 0);
+    REQUIRE(opts->flip_x == true);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
 
 TEST_CASE("options::test_server_palette_options", "[options] [unit]") {
-  auto argv_storage = make_argv({"client", "--palette", "blocks", "--palette-chars", "0123456789"});
+  auto argv_storage = make_argv(
+      {"client", "--palette", "blocks", "--palette-chars", "0123456789"});
   char **argv = argv_storage.data();
   int argc = static_cast<int>(argv_storage.size()) - 1;
   options_backup_t backup;
@@ -1791,19 +1841,19 @@ TEST_CASE("options::test_server_palette_options", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      REQUIRE(opts->palette_type == PALETTE_CUSTOM);
-      REQUIRE(std::strcmp(opts->palette_custom, "0123456789") == 0);
-      REQUIRE(opts->palette_custom_set == true);
-
+    REQUIRE(opts->palette_type == PALETTE_CUSTOM);
+    REQUIRE(std::strcmp(opts->palette_custom, "0123456789") == 0);
+    REQUIRE(opts->palette_custom_set == true);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
 
 /* ============================================================================
  * Edge Cases and Error Conditions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("options::test_auto_dimensions", "[options] [unit]") {
   auto argv_storage = make_argv({"client"});
@@ -1815,14 +1865,13 @@ TEST_CASE("options::test_auto_dimensions", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      // These should be set to auto (1) by defaul
-      REQUIRE(opts->auto_width == 1);
-      REQUIRE(opts->auto_height == 1);
-      // The actual dimensions will be set by update_dimensions_to_terminal_size()
-      // but we can't easily test that without mocking terminal detection
-
+    // These should be set to auto (1) by defaul
+    REQUIRE(opts->auto_width == 1);
+    REQUIRE(opts->auto_height == 1);
+    // The actual dimensions will be set by update_dimensions_to_terminal_size()
+    // but we can't easily test that without mocking terminal detection
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1837,13 +1886,12 @@ TEST_CASE("options::test_manual_dimensions_disable_auto", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      REQUIRE(opts->width == 100);
-      REQUIRE(opts->height == 50);
-      REQUIRE(opts->auto_width == 0);
-      REQUIRE(opts->auto_height == 0);
-
+    REQUIRE(opts->width == 100);
+    REQUIRE(opts->height == 50);
+    REQUIRE(opts->auto_width == 0);
+    REQUIRE(opts->auto_height == 0);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1858,11 +1906,10 @@ TEST_CASE("options::test_encryption_auto_enable", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      REQUIRE(opts->encrypt_enabled == 0);
-      REQUIRE(std::strcmp(opts->encrypt_key, "mypassword") == 0);
-
+    REQUIRE(opts->encrypt_enabled == 0);
+    REQUIRE(std::strcmp(opts->encrypt_key, "mypassword") == 0);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1877,17 +1924,17 @@ TEST_CASE("options::test_custom_palette_auto_set_type", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      REQUIRE(opts->palette_type == PALETTE_CUSTOM);
-      REQUIRE(std::strcmp(opts->palette_custom, "ABCDEFGH") == 0);
-      REQUIRE(opts->palette_custom_set == true);
-
+    REQUIRE(opts->palette_type == PALETTE_CUSTOM);
+    REQUIRE(std::strcmp(opts->palette_custom, "ABCDEFGH") == 0);
+    REQUIRE(opts->palette_custom_set == true);
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
 
-TEST_CASE("options::test_color_output_enabled_by_color_mode", "[options] [unit]") {
+TEST_CASE("options::test_color_output_enabled_by_color_mode",
+          "[options] [unit]") {
   auto argv_storage = make_argv({"client", "--color-mode", "256"});
   char **argv = argv_storage.data();
   int argc = static_cast<int>(argv_storage.size()) - 1;
@@ -1897,11 +1944,10 @@ TEST_CASE("options::test_color_output_enabled_by_color_mode", "[options] [unit]"
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      REQUIRE(opts->color_mode == COLOR_MODE_256_COLOR);
-      // Should be enabled
-
+    REQUIRE(opts->color_mode == COLOR_MODE_256_COLOR);
+    // Should be enabled
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -1916,11 +1962,10 @@ TEST_CASE("options::test_color_output_disabled_by_none", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-      REQUIRE(opts->color_mode == COLOR_MODE_NONE);
-      // Color output should be disabled
-
+    REQUIRE(opts->color_mode == COLOR_MODE_NONE);
+    // Color output should be disabled
   }
- REQUIRE(exit_code == 0);
+  REQUIRE(exit_code == 0);
   options_state_destroy();
   restore_options(&backup);
 }
@@ -2011,21 +2056,29 @@ TEST_CASE("options::deferred_action_no_action_by_default", "[options] [unit]") {
   REQUIRE(args == nullptr);
 }
 
-TEST_CASE("options::repeated_media_arguments_share_one_ordered_playlist", "[options] [unit]") {
-  char *argv[] = {"program", "mirror", "--file", "first.mp4", "--url", "https://example.com/second.webm", "--file=third.mp4", NULL};
+TEST_CASE("options::repeated_media_arguments_share_one_ordered_playlist",
+          "[options] [unit]") {
+  char *argv[] = {
+      "program",          "mirror", "--file",
+      "first.mp4",        "--url",  "https://example.com/second.webm",
+      "--file=third.mp4", NULL};
   REQUIRE(options_init(7, argv) == ASCIICHAT_OK);
   const options_t *opts = options_get();
   REQUIRE(opts->media_playlist.count == 3);
-  REQUIRE(std::strcmp(opts->media_playlist.paths[0], "first.mp4") == 0);
-  REQUIRE(std::strcmp(opts->media_playlist.paths[1], "https://example.com/second.webm") == 0);
-  REQUIRE(std::strcmp(opts->media_playlist.paths[2], "third.mp4") == 0);
+  REQUIRE(std::strcmp(opts->media_playlist.items[0].path, "first.mp4") == 0);
+  REQUIRE(std::strcmp(opts->media_playlist.items[1].path,
+                      "https://example.com/second.webm") == 0);
+  REQUIRE(std::strcmp(opts->media_playlist.items[2].path, "third.mp4") == 0);
   REQUIRE(std::strcmp(opts->media_file, "first.mp4") == 0);
   REQUIRE(opts->media_url != nullptr);
   REQUIRE(opts->media_url[0] == '\0');
 }
 
-TEST_CASE("options::url_first_playlist_does_not_gain_file_priority", "[options] [unit]") {
-  char *argv[] = {"program", "mirror", "--url=https://example.com/first.webm", "-f", "second.mp4", NULL};
+TEST_CASE("options::url_first_playlist_does_not_gain_file_priority",
+          "[options] [unit]") {
+  char *argv[] = {
+      "program", "mirror",     "--url=https://example.com/first.webm",
+      "-f",      "second.mp4", NULL};
   REQUIRE(options_init(5, argv) == ASCIICHAT_OK);
   const options_t *opts = options_get();
   REQUIRE(opts->media_playlist.count == 2);
@@ -2034,11 +2087,13 @@ TEST_CASE("options::url_first_playlist_does_not_gain_file_priority", "[options] 
   REQUIRE(opts->media_file[0] == '\0');
 }
 
-TEST_CASE("options::rejected_glyph_palette_is_not_published", "[options] [unit]") {
+TEST_CASE("options::rejected_glyph_palette_is_not_published",
+          "[options] [unit]") {
   REQUIRE(options_state_init() == ASCIICHAT_OK);
   options_t *before = SAFE_MALLOC(sizeof(*before), options_t *);
   *before = *options_get();
-  char *argv[] = {"program", "mirror", "--renderer=glyph", "--palette=digital", NULL};
+  char *argv[] = {"program", "mirror", "--renderer=glyph", "--palette=digital",
+                  NULL};
   REQUIRE(options_init(4, argv) != ASCIICHAT_OK);
   REQUIRE(options_get()->renderer == before->renderer);
   REQUIRE(options_get()->palette_type == before->palette_type);

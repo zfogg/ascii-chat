@@ -85,4 +85,3 @@ RUN cmake --preset release-musl \
         -DUSE_MUSL=ON \
         -DASCIICHAT_ENABLE_ANALYZERS=OFF \
         -DASCIICHAT_LIB_VERSION=${LIB_VERSION}
-

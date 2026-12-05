@@ -24,7 +24,8 @@ asciichat_error_t quic_transport_attach_on_lane_with_waker(quic_connection_t *co
                                                            void *destroy_context, acip_transport_t **out);
 /* Report an endpoint-reported connection failure after releasing the lane
  * mutex. Pending receives wake and return the supplied error. Once this
- * returns, the endpoint owner may remove the detached connection on the lane. */
+ * returns, the endpoint owner may remove the detached connection on the lane.
+ */
 asciichat_error_t quic_transport_fail(acip_transport_t *transport, asciichat_error_t reason);
 /* The endpoint owner already holds the adapter's lane. */
 asciichat_error_t quic_transport_fail_on_lane(acip_transport_t *transport, asciichat_error_t reason);

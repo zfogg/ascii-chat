@@ -1,11 +1,11 @@
-#include <catch2/generators/catch_generators_all.hpp>
-#include <iterator>
-#include <catch2/catch_test_macros.hpp>
-#include <string.h>
-#include <stdbool.h>
-#include <ascii-chat/tests/logging.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/tests/logging.h>
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators_all.hpp>
+#include <iterator>
+#include <stdbool.h>
+#include <string.h>
 
 // Global setup to reduce verbose output during tests
 void setup_quiet_logging(void);
@@ -53,7 +53,8 @@ static void init_long_message_case(log_message_test_case_t *tc) {
 }
 
 TEST_CASE("logging/log_message_variations", "[logging] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(log_message_cases), std::end(log_message_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(log_message_cases), std::end(log_message_cases)));
   auto *tc = &generated_case;
   // Test all log levels with this message
   if (tc->use_format) {
@@ -87,11 +88,13 @@ static log_special_char_test_case_t log_special_char_cases[] = {
     {"Message with quotes: \"test\" and 'test'", false, "Quotes"},
     {"Message with unicode: café naïve résumé", false, "Unicode"},
     {"Message with percent signs: 100%% complete", false, "Percent signs"},
-    {"Message with format chars: %s %d %f (but no args)", true, "Format chars with args"},
+    {"Message with format chars: %s %d %f (but no args)", true,
+     "Format chars with args"},
 };
 
 TEST_CASE("logging/log_special_characters", "[logging] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(log_special_char_cases), std::end(log_special_char_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(log_special_char_cases), std::end(log_special_char_cases)));
   auto *tc = &generated_case;
   if (tc->use_format) {
     log_debug(tc->message, "test", 42, 3.14);
@@ -173,7 +176,8 @@ TEST_CASE("logging/log_with_context", "[logging] [unit]") {
   uint32_t uint_val = 0xDEADBEEF;
   float float_val = 3.14159f;
 
-  log_info("Values: size=%zu, uint=0x%08x, float=%.2f", size_val, uint_val, float_val);
+  log_info("Values: size=%zu, uint=0x%08x, float=%.2f", size_val, uint_val,
+           float_val);
 
   REQUIRE(true);
 }
@@ -295,7 +299,8 @@ TEST_CASE("logging/network_simulation_logging", "[logging] [unit]") {
 
 /* ============================================================================
  * Log Level Management Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("logging/log_level_setting_and_getting", "[logging] [unit]") {
   // Test setting and getting log levels
@@ -353,7 +358,8 @@ TEST_CASE("logging/log_level_edge_cases", "[logging] [unit]") {
 
 /* ============================================================================
  * Log File Management Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("logging/log_file_operations", "[logging] [unit]") {
   // Test log file operations
@@ -446,7 +452,8 @@ TEST_CASE("logging/log_file_null_filename", "[logging] [unit]") {
 
 /* ============================================================================
  * Terminal Output Control Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("logging/terminal_output_control", "[logging] [unit]") {
   // Test terminal output control
@@ -487,7 +494,8 @@ TEST_CASE("logging/terminal_output_with_file_logging", "[logging] [unit]") {
 
 /* ============================================================================
  * Log Truncation Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("logging/log_truncation_manual", "[logging] [unit]") {
   // Test manual log truncation
@@ -525,7 +533,8 @@ TEST_CASE("logging/log_truncation_manual", "[logging] [unit]") {
 
 /* ============================================================================
  * Log Message Formatting Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("logging/log_message_formatting_complex", "[logging] [unit]") {
   // Test complex message formatting
@@ -534,7 +543,8 @@ TEST_CASE("logging/log_message_formatting_complex", "[logging] [unit]") {
   double double_var = 3.14159;
   void *ptr_var = (void *)0x12345678;
 
-  log_info("Complex formatting: string='%s', int=%d, double=%.2f, ptr=%p", string_var, int_var, double_var, ptr_var);
+  log_info("Complex formatting: string='%s', int=%d, double=%.2f, ptr=%p",
+           string_var, int_var, double_var, ptr_var);
 
   log_warn("Multiple %s with %d %s", "parameters", 3, "values");
 
@@ -563,14 +573,17 @@ TEST_CASE("logging/log_message_formatting_long_strings", "[logging] [unit]") {
   log_info("Long string: %s", long_string);
 
   // Test with very long format string
-  log_info("Very long format string with many parameters: %s %d %s %d %s %d %s %d %s %d", "param1", 1, "param2", 2, "param3", 3, "param4", 4, "param5", 5);
+  log_info("Very long format string with many parameters: %s %d %s %d %s %d %s "
+           "%d %s %d",
+           "param1", 1, "param2", 2, "param3", 3, "param4", 4, "param5", 5);
 
   REQUIRE(true);
 }
 
 /* ============================================================================
  * Thread Safety Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("logging/thread_safety_basic", "[logging] [unit]") {
   // Test basic thread safety by calling logging functions rapidly
@@ -604,7 +617,8 @@ TEST_CASE("logging/thread_safety_level_changes", "[logging] [unit]") {
 
 /* ============================================================================
  * Log Rotation Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("logging/log_rotation_simulation", "[logging] [unit]") {
   // Test log rotation by creating a large log file
@@ -617,7 +631,9 @@ TEST_CASE("logging/log_rotation_simulation", "[logging] [unit]") {
 
   // Write many messages to simulate a large log file
   for (int i = 0; i < 1000; i++) {
-    log_info("Rotation test message %d: This is a longer message to increase file size", i);
+    log_info("Rotation test message %d: This is a longer message to increase "
+             "file size",
+             i);
   }
 
   // Check that file exists and has content
@@ -632,7 +648,8 @@ TEST_CASE("logging/log_rotation_simulation", "[logging] [unit]") {
 
 /* ============================================================================
  * Log Initialization Edge Cases - Parameterized
- * ============================================================================ */
+ * ============================================================================
+ */
 
 typedef struct {
   log_level_t level;
@@ -641,12 +658,16 @@ typedef struct {
 } log_init_test_case_t;
 
 static log_init_test_case_t log_init_cases[] = {
-    {LOG_DEBUG, "DEBUG", "Initialization with DEBUG level"}, {LOG_INFO, "INFO", "Initialization with INFO level"},    {LOG_WARN, "WARN", "Initialization with WARN level"},
-    {LOG_ERROR, "ERROR", "Initialization with ERROR level"}, {LOG_FATAL, "FATAL", "Initialization with FATAL level"},
+    {LOG_DEBUG, "DEBUG", "Initialization with DEBUG level"},
+    {LOG_INFO, "INFO", "Initialization with INFO level"},
+    {LOG_WARN, "WARN", "Initialization with WARN level"},
+    {LOG_ERROR, "ERROR", "Initialization with ERROR level"},
+    {LOG_FATAL, "FATAL", "Initialization with FATAL level"},
 };
 
 TEST_CASE("logging/log_initialization_variations", "[logging] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(log_init_cases), std::end(log_init_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(log_init_cases), std::end(log_init_cases)));
   auto *tc = &generated_case;
   log_init(NULL, tc->level, false, false);
 
@@ -689,7 +710,8 @@ TEST_CASE("logging/log_destroy_without_init", "[logging] [unit]") {
 
 /* ============================================================================
  * Log Message Edge Cases
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("logging/log_message_edge_cases", "[logging] [unit]") {
   // Test edge cases in log messages
@@ -710,7 +732,8 @@ TEST_CASE("logging/log_message_edge_cases", "[logging] [unit]") {
 TEST_CASE("logging/log_message_format_specifiers", "[logging] [unit]") {
   // Test various format specifiers
   log_info("Integer: %d, unsigned: %u, hex: %x, octal: %o", 42, 42U, 42, 42);
-  log_info("Float: %f, scientific: %e, shortest: %g", 3.14159, 3.14159, 3.14159);
+  log_info("Float: %f, scientific: %e, shortest: %g", 3.14159, 3.14159,
+           3.14159);
   log_info("String: %s, char: %c, percent: %%", "hello", 'A');
   log_info("Pointer: %p, size_t: %zu", (void *)0x12345678, (size_t)1000);
 
@@ -719,7 +742,8 @@ TEST_CASE("logging/log_message_format_specifiers", "[logging] [unit]") {
 
 /* ============================================================================
  * LOG_LEVEL Environment Variable Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 // Helper to safely set/unset environment variables
 static void safe_setenv(const char *name, const char *value) {
@@ -740,12 +764,14 @@ static void safe_setenv(const char *name, const char *value) {
 
 TEST_CASE("logging/log_level_env_string_values", "[logging] [unit]") {
   char test_log_file[256];
-  safe_snprintf(test_log_file, sizeof(test_log_file), "/tmp/test_log_env_strings_%d.log", getpid());
+  safe_snprintf(test_log_file, sizeof(test_log_file),
+                "/tmp/test_log_env_strings_%d.log", getpid());
 
   // Test DEBUG
   safe_setenv("LOG_LEVEL", "DEBUG");
   log_destroy();
-  log_init(test_log_file, LOG_FATAL, false, false); // Should be overridden by env var
+  log_init(test_log_file, LOG_FATAL, false,
+           false); // Should be overridden by env var
   log_set_terminal_output(false);
   log_debug("Debug message");
   log_destroy();
@@ -834,7 +860,8 @@ TEST_CASE("logging/log_level_env_string_values", "[logging] [unit]") {
 
 TEST_CASE("logging/log_level_env_case_insensitive", "[logging] [unit]") {
   char test_log_file[256];
-  safe_snprintf(test_log_file, sizeof(test_log_file), "/tmp/test_log_env_case_%d.log", getpid());
+  safe_snprintf(test_log_file, sizeof(test_log_file),
+                "/tmp/test_log_env_case_%d.log", getpid());
 
   // Test lowercase "debug"
   safe_setenv("LOG_LEVEL", "debug");
@@ -885,7 +912,8 @@ TEST_CASE("logging/log_level_env_case_insensitive", "[logging] [unit]") {
 
 TEST_CASE("logging/log_level_env_numeric_values", "[logging] [unit]") {
   char test_log_file[256];
-  safe_snprintf(test_log_file, sizeof(test_log_file), "/tmp/test_log_env_numeric_%d.log", getpid());
+  safe_snprintf(test_log_file, sizeof(test_log_file),
+                "/tmp/test_log_env_numeric_%d.log", getpid());
 
   // Test "0" (DEBUG)
   safe_setenv("LOG_LEVEL", "0");
@@ -941,7 +969,8 @@ TEST_CASE("logging/log_level_env_numeric_values", "[logging] [unit]") {
 
 TEST_CASE("logging/log_level_env_unset_uses_default", "[logging] [unit]") {
   char test_log_file[256];
-  safe_snprintf(test_log_file, sizeof(test_log_file), "/tmp/test_log_env_unset_%d.log", getpid());
+  safe_snprintf(test_log_file, sizeof(test_log_file),
+                "/tmp/test_log_env_unset_%d.log", getpid());
 
   // Ensure LOG_LEVEL is not set
   safe_setenv("LOG_LEVEL", NULL);
@@ -975,12 +1004,14 @@ TEST_CASE("logging/log_level_env_unset_uses_default", "[logging] [unit]") {
 
 TEST_CASE("logging/log_level_env_invalid_uses_default", "[logging] [unit]") {
   char test_log_file[256];
-  safe_snprintf(test_log_file, sizeof(test_log_file), "/tmp/test_log_env_invalid_%d.log", getpid());
+  safe_snprintf(test_log_file, sizeof(test_log_file),
+                "/tmp/test_log_env_invalid_%d.log", getpid());
 
   // Set invalid LOG_LEVEL values
   safe_setenv("LOG_LEVEL", "INVALID_VALUE");
   log_destroy();
-  log_init(test_log_file, LOG_INFO, false, false); // Should use default (INFO) when env is invalid
+  log_init(test_log_file, LOG_INFO, false,
+           false); // Should use default (INFO) when env is invalid
   log_set_terminal_output(false);
 
   log_info("Info should appear");
@@ -1018,7 +1049,8 @@ TEST_CASE("logging/log_level_env_invalid_uses_default", "[logging] [unit]") {
 
 TEST_CASE("logging/log_level_env_dos_protection", "[logging] [unit]") {
   char test_log_file[256];
-  safe_snprintf(test_log_file, sizeof(test_log_file), "/tmp/test_log_env_dos_%d.log", getpid());
+  safe_snprintf(test_log_file, sizeof(test_log_file),
+                "/tmp/test_log_env_dos_%d.log", getpid());
 
   // Create a very large string (1000 characters)
   char large_value[1001];
@@ -1066,7 +1098,8 @@ TEST_CASE("logging/log_level_env_dos_protection", "[logging] [unit]") {
 
 TEST_CASE("logging/log_level_env_boundary_64_chars", "[logging] [unit]") {
   char test_log_file[256];
-  safe_snprintf(test_log_file, sizeof(test_log_file), "/tmp/test_log_env_boundary_%d.log", getpid());
+  safe_snprintf(test_log_file, sizeof(test_log_file),
+                "/tmp/test_log_env_boundary_%d.log", getpid());
 
   // Test exactly 64 characters (should trigger protection)
   char exactly_64[65];
@@ -1125,7 +1158,8 @@ TEST_CASE("logging/log_level_env_boundary_64_chars", "[logging] [unit]") {
 
 TEST_CASE("logging/log_level_env_before_init", "[logging] [unit]") {
   char test_log_file[256];
-  safe_snprintf(test_log_file, sizeof(test_log_file), "/tmp/test_log_env_before_init_%d.log", getpid());
+  safe_snprintf(test_log_file, sizeof(test_log_file),
+                "/tmp/test_log_env_before_init_%d.log", getpid());
 
   // Set LOG_LEVEL before any log_init call
   safe_setenv("LOG_LEVEL", "DEBUG");
@@ -1137,7 +1171,8 @@ TEST_CASE("logging/log_level_env_before_init", "[logging] [unit]") {
   log_debug("Debug before init");
 
   // Now properly init
-  log_init(test_log_file, LOG_FATAL, false, false); // Should still respect LOG_LEVEL=DEBUG
+  log_init(test_log_file, LOG_FATAL, false,
+           false); // Should still respect LOG_LEVEL=DEBUG
   log_debug("Debug after init");
   log_destroy();
 
@@ -1162,7 +1197,8 @@ TEST_CASE("logging/log_level_env_before_init", "[logging] [unit]") {
 
 /* ============================================================================
  * Log Once Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("logging/log_once_compiles_and_runs", "[logging] [unit]") {
   // Test that log_once macros compile and execute without crashing

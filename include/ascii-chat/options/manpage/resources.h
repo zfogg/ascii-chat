@@ -30,7 +30,7 @@ typedef struct {
   const char *content_sections; ///< Content sections file (.1.content)
   size_t content_len;           ///< Length of content_sections
   bool is_embedded;             ///< True if resources from embedded binary
-  bool allocated;               ///< True if resources were allocated (need freeing)
+  bool allocated; ///< True if resources were allocated (need freeing)
 } manpage_resources_t;
 
 /**

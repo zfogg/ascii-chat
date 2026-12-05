@@ -14,8 +14,9 @@
 typedef struct http3_stream_state http3_stream_state_t;
 
 /**
- * @brief For acip http3 server, this is the live record that ties `http`, `control`, `request`, `settings_length`
- * together. The owning code creates it, updates it while work is active, and releases its handles and pointed-to
+ * @brief For acip http3 server, this is the live record that ties `http`,
+ * `control`, `request`, `settings_length` together. The owning code creates it,
+ * updates it while work is active, and releases its handles and pointed-to
  * storage before freeing the record.
  */
 struct http_server_http3 {

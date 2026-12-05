@@ -4,10 +4,10 @@
  * @ingroup options_manpage
  */
 
-#include <ascii-chat/options/manpage/content/usage.h>
-#include <ascii-chat/log/log.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/options/manpage.h>
+#include <ascii-chat/options/manpage/content/usage.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

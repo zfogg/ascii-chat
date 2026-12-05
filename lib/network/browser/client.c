@@ -4,18 +4,18 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define WEB_CLIENT_CRYPTO_PASSWORD_BUFFER_SIZE 256
 
-#include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/network/compression.h>
 #include "session/frame_validation.h"
-#include <ascii-chat/network/crc32.h>
-#include <ascii-chat/crypto/policy.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/crypto/policy.h>
+#include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/network/acip/security.h>
 #include <ascii-chat/version.h>
-#include <string.h>
 #include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/acip/settings.h>
-#include <ascii-chat/network/acip/security.h>
 #include <ascii-chat/network/browser/transport.h>
+#include <ascii-chat/network/compression.h>
+#include <ascii-chat/network/crc32.h>
+#include <string.h>
 
 typedef struct client_state client_state_t;
 static client_state_t *client_state(browser_transport_t *transport);
@@ -26,30 +26,30 @@ bool browser_client_ready(browser_transport_t *transport);
  * @brief WASM entry point for ascii-chat client mode
  */
 
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdint.h>
 
-#include <options/options.h>
-#include <options/rcu.h>
 #include <ascii-chat/asciichat_errno.h>
-#include <ascii-chat/log/log.h>
 #include <ascii-chat/crypto/crypto.h>
-#include <ascii-chat/network/acip/acds_protocol.h>
-#include <ascii-chat/crypto/ssh/ssh_keys.h>
 #include <ascii-chat/crypto/gpg/openpgp.h>
 #include <ascii-chat/crypto/handshake/common.h>
-#include <ascii-chat/network/packet/packet.h>
-#include <ascii-chat/network/packet/parsing.h>
-#include <ascii-chat/network/crc32.h>
-#include <ascii-chat/network/compression.h>
+#include <ascii-chat/crypto/ssh/ssh_keys.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/network/acip/acds_protocol.h>
 #include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/network/compression.h>
+#include <ascii-chat/network/crc32.h>
+#include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/network/packet/parsing.h>
 #include <ascii-chat/video/ascii/ascii.h>
 #include <ascii-chat/video/terminal/ansi.h>
+#include <options/options.h>
+#include <options/rcu.h>
 
-#include <ascii-chat/common.h>
 #include <ascii-chat/buffer.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/util/format.h>
 #include <ascii-chat/util/magic.h>
 #include <sodium.h>
@@ -215,7 +215,8 @@ static int apply_client_crypto_options(browser_transport_t *transport) {
   return 0;
 }
 
-/** Configure browser-provided authentication material for the next handshake. */
+/** Configure browser-provided authentication material for the next handshake.
+ */
 int browser_client_configure_crypto_options(browser_transport_t *transport, const char *password, const uint8_t *identity_secret_key, const uint8_t *expected_server_public_key) {
   client_state_t *state = client_state(transport);
   if (!state || !state->initialized) {
@@ -308,7 +309,8 @@ int browser_client_parse_gpg_public_key_binary(const uint8_t *key_data, size_t k
   return openpgp_parse_binary_pubkey(key_data, key_data_len, public_key_out) == ASCIICHAT_OK ? 0 : -1;
 }
 
-/** Parse an unencrypted armored OpenPGP Ed25519 private key through the shared C parser. */
+/** Parse an unencrypted armored OpenPGP Ed25519 private key through the shared
+ * C parser. */
 int browser_client_parse_gpg_private_key(const char *armored_key, uint8_t *secret_key_out) {
   if (!armored_key || !secret_key_out) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid OpenPGP private key input or output");
@@ -418,7 +420,8 @@ int browser_client_init(browser_transport_t *transport) {
   if (err != ASCIICHAT_OK)
     return -1;
   /* Browser options are patched immediately after this call, so initialize
-   * FFTW even when the default option is off and JavaScript enables it later. */
+   * FFTW even when the default option is off and JavaScript enables it later.
+   */
   if (audio_visualization_fft_init() != ASCIICHAT_OK)
     return -1;
 
@@ -481,8 +484,9 @@ int browser_client_generate_keypair(browser_transport_t *transport) {
     return -1;
   }
 
-  // A replacement handshake must not retain the previous connection's sequence state.
-  // Reset handshake context if previously used (reconnection / React Strict Mode remount)
+  // A replacement handshake must not retain the previous connection's sequence
+  // state. Reset handshake context if previously used (reconnection / React
+  // Strict Mode remount)
   if (state->crypto_handshake_ctx.state != CRYPTO_HANDSHAKE_DISABLED) {
     crypto_handshake_destroy(&state->crypto_handshake_ctx);
     memset(&state->crypto_handshake_ctx, 0, sizeof(state->crypto_handshake_ctx));
@@ -546,7 +550,8 @@ const uint8_t *browser_client_public_key_bytes(browser_transport_t *transport) {
  * Encrypt a plaintext packet
  * @param plaintext Input plaintext data
  * @param plaintext_len Length of plaintext
- * @param ciphertext Output buffer (allocated by caller, must be at least plaintext_len + crypto_aead_overhead)
+ * @param ciphertext Output buffer (allocated by caller, must be at least
+ * plaintext_len + crypto_aead_overhead)
  * @param ciphertext_size Size of ciphertext buffer
  * @param out_len Output parameter for ciphertext length
  * @return 0 on success, -1 on error
@@ -585,7 +590,8 @@ int browser_client_encrypt_packet(browser_transport_t *transport, const uint8_t 
  * Decrypt a ciphertext packet
  * @param ciphertext Input ciphertext data
  * @param ciphertext_len Length of ciphertext
- * @param plaintext Output buffer (allocated by caller, must be at least ciphertext_len)
+ * @param plaintext Output buffer (allocated by caller, must be at least
+ * ciphertext_len)
  * @param plaintext_size Size of plaintext buffer
  * @param out_len Output parameter for plaintext length
  * @return 0 on success, -1 on error
@@ -658,7 +664,8 @@ asciichat_error_t browser_client_acds_handshake_receive(browser_transport_t *tra
   return ASCIICHAT_OK;
 }
 
-/** Resolve browser inputs through the same policy as native and mobile clients. */
+/** Resolve browser inputs through the same policy as native and mobile clients.
+ */
 int browser_client_resolve_crypto_policy(browser_transport_t *transport, bool secure, int encryption) {
   client_state_t *state = client_state(transport);
   if (!state)

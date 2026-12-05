@@ -2,7 +2,8 @@
  * @file network/rate_limit/memory.c
  * @brief 🧠 In-memory rate limiting backend using uthash
  *
- * Thread-safe implementation for ascii-chat server where persistence is not needed.
+ * Thread-safe implementation for ascii-chat server where persistence is not
+ * needed.
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -11,22 +12,23 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define RATE_LIMIT_INITIAL_EVENT_CAPACITY 100
 
-#include <ascii-chat/network/rate_limit/memory.h>
 #include <ascii-chat/common.h>
-#include <recast/defer.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/network/rate_limit/memory.h>
+#include <ascii-chat/uthash.h>
 #include <ascii-chat/util/time.h>
 #include <libplatform/compiler.h>
 #include <libplatform/mutex.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/uthash.h>
+#include <recast/defer.h>
 #include <stdlib.h>
 #include <string.h>
 
 /**
- * @brief The useful part of memory backend is in `events`, `lock`: together they describe what is pending, who owns it,
- * and how much data is valid. Keep the object with its parent operation and use the parent cleanup path.
+ * @brief The useful part of memory backend is in `events`, `lock`: together
+ * they describe what is pending, who owns it, and how much data is valid. Keep
+ * the object with its parent operation and use the parent cleanup path.
  * @brief Per-address, per-event timestamp ring used by the in-memory limiter
  * @brief Per-address, per-event timestamp ring used by the in-memory limiter.
  *
@@ -35,7 +37,8 @@
  * circular window. The hash handle lets the backend find this record quickly.
  */
 typedef struct rate_event_s {
-  char key[NETWORK_RATE_LIMIT_MEMORY_KEY_BUFFER_SIZE]; ///< Hash key: "ip_address:event_type"
+  char key[NETWORK_RATE_LIMIT_MEMORY_KEY_BUFFER_SIZE]; ///< Hash key:
+                                                       ///< "ip_address:event_type"
   uint64_t *timestamps;                                ///< Array of timestamps (circular buffer)
   size_t count;                                        ///< Number of events in buffer
   size_t capacity;                                     ///< Buffer capacity

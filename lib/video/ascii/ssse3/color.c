@@ -2,9 +2,9 @@
 #define SIMD_CELL_SSSE3 1
 #define SIMD_CELL_ISA ssse3
 #include "../simd/quantize.c"
-#include <ascii-chat/video/ascii/ssse3.h>
 #include <ascii-chat/video/ascii/common.h>
 #include <ascii-chat/video/ascii/render/common.h>
+#include <ascii-chat/video/ascii/ssse3.h>
 
 char *render_ascii_cells_ssse3(const image_t *image, const char *palette, ascii_color_t mode, bool background) {
   ascii_frame_t frame;

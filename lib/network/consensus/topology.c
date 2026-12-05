@@ -1,15 +1,15 @@
+#include <ascii-chat/common.h>
 #include <ascii-chat/common/limits.h>
 #include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/common.h>
 #include <recast/defer.h>
 /**
  * @file network/consensus/topology.c
  * @brief Ring topology implementation
  */
 
-#include <ascii-chat/network/consensus/topology.h>
-#include <ascii-chat/common.h>
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/network/consensus/topology.h>
 #include <string.h>
 
 /**

@@ -2,15 +2,15 @@
 
 #include "visualization_internal.h"
 
-#include <options/options.h>
 #include <ascii-chat/common/sync.h>
 #include <ascii-chat/debug/named.h>
-#include <libplatform/memory.h>
 #include <ascii-chat/util/time.h>
+#include <libplatform/memory.h>
+#include <options/options.h>
 
+#include <fftw3.h>
 #include <math.h>
 #include <string.h>
-#include <fftw3.h>
 
 #define FFT_SIZE 1024
 #define FFT_MAX_COLUMNS MAX_TERMINAL_WIDTH
@@ -172,8 +172,8 @@ char *audio_visualization_render_fft(unsigned int width, unsigned int height, au
   memset(cells, ' ', cell_count);
   memset(colors, 0, cell_count * 3);
 
-  /* Preserve the time-history layout: each column is a spectrum from a different
-   * overlapping window in the captured audio history. */
+  /* Preserve the time-history layout: each column is a spectrum from a
+   * different overlapping window in the captured audio history. */
   float *windowed = SAFE_MALLOC((size_t)width * FFT_SIZE * sizeof(*windowed), float *);
   float *power_spectrum = SAFE_MALLOC((size_t)width * (FFT_SIZE / 2 + 1) * sizeof(*power_spectrum), float *);
   if (!windowed || !power_spectrum) {
@@ -225,7 +225,8 @@ char *audio_visualization_render_fft(unsigned int width, unsigned int height, au
       float power = 0.0f;
       for (size_t bin = low_bins[row]; bin < high_bins[row]; bin++)
         power += power_spectrum[(size_t)x * (FFT_SIZE / 2 + 1) + bin];
-      /* The default dB range leaves room for quiet speech while keeping loud music detailed. */
+      /* The default dB range leaves room for quiet speech while keeping loud
+       * music detailed. */
       float amplitude = band_counts[row] ? sqrtf(power / (float)band_counts[row]) : 0.0f;
       float intensity;
       if (scale.mode == FFT_SCALE_LINEAR)

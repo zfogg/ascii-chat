@@ -1,17 +1,18 @@
 /**
- * @brief This is the handoff point for h265 client context. Callers fill `encoder`, `source_type`, `source_location`,
- * `current_width` before passing it on; consumers read the values during the operation and return ownership only where
- * the member contract explicitly says they do.
+ * @brief This is the handoff point for h265 client context. Callers fill
+ * `encoder`, `source_type`, `source_location`, `current_width` before passing
+ * it on; consumers read the values during the operation and return ownership
+ * only where the member contract explicitly says they do.
  * @file session/h265/client.c
  * @brief Client-side H.265 media capture and encoding pipeline
  */
 
 #include "client.h"
-#include <ascii-chat/video/h265/encoder.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/debug/named.h>
-#include <string.h>
+#include <ascii-chat/video/h265/encoder.h>
 #include <stdlib.h>
+#include <string.h>
 
 typedef struct h265_client_context {
   h265_encoder_t *encoder;

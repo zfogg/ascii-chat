@@ -3,7 +3,8 @@
 void FN(simd_pack_)(const uint8_t *rgb, uint32_t *out, size_t count) {
   size_t i = 0;
 #if defined(SIMD_CELL_NEON)
-  // Retain the original NEON half-block renderer's interleaved RGB vector loads.
+  // Retain the original NEON half-block renderer's interleaved RGB vector
+  // loads.
   for (; count - i >= 16; i += 16) {
     uint8x16x3_t pixel = vld3q_u8(rgb + 3 * i);
     uint8x16x4_t packed = {{pixel.val[2], pixel.val[1], pixel.val[0], vdupq_n_u8(0)}};

@@ -3,13 +3,13 @@
  * @brief Ring consensus state machine implementation
  */
 
+#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/common/limits.h>
 #include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/network/consensus/state.h>
 #include <ascii-chat/network/consensus/election.h>
-#include <ascii-chat/common.h>
+#include <ascii-chat/network/consensus/state.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/asciichat_errno.h>
 #include <string.h>
 
 /**
@@ -230,7 +230,8 @@ asciichat_error_t consensus_state_get_metric_at(const consensus_state_t *state, 
     return SET_ERRNO(ERROR_INVALID_PARAM, "Index %d out of bounds (count: %d)", index, state->metrics_count);
   }
 
-  /* Valid to retrieve metrics in COLLECTING, COLLECTION_COMPLETE, or ELECTION states */
+  /* Valid to retrieve metrics in COLLECTING, COLLECTION_COMPLETE, or ELECTION
+   * states */
   if (state->current_state != CONSENSUS_STATE_COLLECTING && state->current_state != CONSENSUS_STATE_COLLECTION_COMPLETE && state->current_state != CONSENSUS_STATE_ELECTION_START &&
       state->current_state != CONSENSUS_STATE_ELECTING && state->current_state != CONSENSUS_STATE_ELECTION_COMPLETE) {
     return SET_ERRNO(ERROR_INVALID_STATE, "Cannot retrieve metrics in state %d", state->current_state);

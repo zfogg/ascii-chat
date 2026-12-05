@@ -3,8 +3,8 @@
 #define ACDS_SIGNATURE_PREFIX_SIZE (sizeof(uint8_t) + sizeof(uint64_t))
 #define ACDS_CREATE_SIGNATURE_MESSAGE_SIZE (ACDS_SIGNATURE_PREFIX_SIZE + 2 * sizeof(uint8_t))
 
-#include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/crypto/sizes.h>
 /**
  * @file network/acip/client.c
  * @brief ACIP client-side protocol implementation
@@ -19,25 +19,25 @@
  * discovery and WebRTC signaling. ACDS is the reference server implementation.
  */
 
-#include <ascii-chat/network/acip/acds_client.h>
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/crypto.h>
 #include <ascii-chat/crypto/handshake/client.h>
+#include <ascii-chat/debug/named.h>
 #include <ascii-chat/log/log.h>
-#include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/network/acip/acds_client.h>
 #include <ascii-chat/network/acip/send.h>
+#include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/network/parallel_connect.h>
-#include <libplatform/socket.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/debug/named.h>
+#include <libplatform/socket.h>
 
-#include <ascii-chat/network/errors.h>
 #include <ascii-chat/network/crc32.h>
+#include <ascii-chat/network/errors.h>
+#include <errno.h>
 #include <string.h>
 #include <time.h>
-#include <errno.h>
 
 // Cryptographic Signature Helpers
 // ============================================================================
@@ -48,7 +48,8 @@ asciichat_error_t acds_sign_session_create(const uint8_t identity_seckey[ED25519
     return SET_ERRNO(ERROR_INVALID_PARAM, "NULL parameter");
   }
 
-  // Build message: type (1 byte) || timestamp (8 bytes) || capabilities (1 byte) || max_participants (1 byte)
+  // Build message: type (1 byte) || timestamp (8 bytes) || capabilities (1
+  // byte) || max_participants (1 byte)
   uint8_t message[ACDS_CREATE_SIGNATURE_MESSAGE_SIZE];
   message[0] = (uint8_t)PACKET_TYPE_ACIP_SESSION_CREATE;
 
@@ -75,7 +76,8 @@ asciichat_error_t acds_verify_session_create(const uint8_t identity_pubkey[ED255
     return SET_ERRNO(ERROR_INVALID_PARAM, "NULL parameter");
   }
 
-  // Build message: type (1 byte) || timestamp (8 bytes) || capabilities (1 byte) || max_participants (1 byte)
+  // Build message: type (1 byte) || timestamp (8 bytes) || capabilities (1
+  // byte) || max_participants (1 byte)
   uint8_t message[ACDS_CREATE_SIGNATURE_MESSAGE_SIZE];
   message[0] = (uint8_t)PACKET_TYPE_ACIP_SESSION_CREATE;
 
@@ -106,7 +108,8 @@ asciichat_error_t acds_sign_session_join(const uint8_t identity_seckey[ED25519_P
     return SET_ERRNO(ERROR_INVALID_PARAM, "Session string too long (max 48 chars)");
   }
 
-  // Build message: type (1 byte) || timestamp (8 bytes) || session_string (variable length)
+  // Build message: type (1 byte) || timestamp (8 bytes) || session_string
+  // (variable length)
   uint8_t message[ACDS_SIGNATURE_PREFIX_SIZE + ACIP_MAX_SESSION_STRING_LEN];
   message[0] = (uint8_t)PACKET_TYPE_ACIP_SESSION_JOIN;
 
@@ -114,7 +117,8 @@ asciichat_error_t acds_sign_session_join(const uint8_t identity_seckey[ED25519_P
   uint64_t timestamp_net = HOST_TO_NET_U64(timestamp);
   memcpy(&message[1], &timestamp_net, sizeof(timestamp_net));
 
-  // Copy session string (copy exactly session_len bytes, no null terminator in signature)
+  // Copy session string (copy exactly session_len bytes, no null terminator in
+  // signature)
   memcpy(&message[9], session_string, session_len);
 
   size_t message_len = ACDS_SIGNATURE_PREFIX_SIZE + session_len;
@@ -139,7 +143,8 @@ asciichat_error_t acds_verify_session_join(const uint8_t identity_pubkey[ED25519
     return SET_ERRNO(ERROR_INVALID_PARAM, "Session string too long (max 48 chars)");
   }
 
-  // Build message: type (1 byte) || timestamp (8 bytes) || session_string (variable length)
+  // Build message: type (1 byte) || timestamp (8 bytes) || session_string
+  // (variable length)
   uint8_t message[ACDS_SIGNATURE_PREFIX_SIZE + ACIP_MAX_SESSION_STRING_LEN];
   message[0] = (uint8_t)PACKET_TYPE_ACIP_SESSION_JOIN;
 
@@ -147,7 +152,8 @@ asciichat_error_t acds_verify_session_join(const uint8_t identity_pubkey[ED25519
   uint64_t timestamp_net = HOST_TO_NET_U64(timestamp);
   memcpy(&message[1], &timestamp_net, sizeof(timestamp_net));
 
-  // Copy session string (copy exactly session_len bytes, no null terminator in signature)
+  // Copy session string (copy exactly session_len bytes, no null terminator in
+  // signature)
   memcpy(&message[9], session_string, session_len);
 
   size_t message_len = ACDS_SIGNATURE_PREFIX_SIZE + session_len;
@@ -408,7 +414,8 @@ asciichat_error_t acds_protocol_receive(acds_protocol_t *p, packet_type_t type, 
     sodium_memzero(p->join.password, sizeof(p->join.password));
     return ASCIICHAT_OK;
   }
-  // Signaling and participant notifications are delivered by the caller's transport adapter.
+  // Signaling and participant notifications are delivered by the caller's
+  // transport adapter.
   if (p->state == ACDS_JOINED && type != PACKET_TYPE_ACIP_SESSION_CREATED && type != PACKET_TYPE_ACIP_SESSION_INFO && type != PACKET_TYPE_ACIP_SESSION_JOINED)
     return ASCIICHAT_OK;
   return protocol_fail(p, ERROR_NETWORK_PROTOCOL, "Unexpected discovery response", true);

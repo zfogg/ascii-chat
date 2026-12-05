@@ -15,20 +15,20 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define SCHEMA_INITIAL_STRING_CAPACITY 64
 
+#include <ascii-chat/common.h>
+#include <ascii-chat/options/builder.h>
+#include <ascii-chat/options/options.h>
+#include <ascii-chat/options/presets.h>
 #include <ascii-chat/options/schema.h>
 #include <ascii-chat/options/validation.h>
-#include <ascii-chat/options/options.h>
-#include <ascii-chat/options/builder.h>
-#include <ascii-chat/options/presets.h>
 #include <ascii-chat/util/path.h>
 #include <ascii-chat/video/ascii/palette.h>
-#include <libplatform/terminal.h>
 #include <libplatform/system.h>
-#include <ascii-chat/common.h>
+#include <libplatform/terminal.h>
 
-#include <string.h>
-#include <limits.h>
 #include <ctype.h>
+#include <limits.h>
+#include <string.h>
 
 // ============================================================================
 // Option Metadata Registry
@@ -143,8 +143,8 @@ static char *generate_cli_flag(const char *long_name, char *buffer, size_t buffe
  * @brief Get field size from offset and type
  */
 static size_t get_field_size(option_type_t type, size_t offset) {
-  // We can't determine field size from offset alone, so we'll use sizeof() on a dummy struct
-  // For now, use reasonable defaults based on type
+  // We can't determine field size from offset alone, so we'll use sizeof() on a
+  // dummy struct For now, use reasonable defaults based on type
   switch (type) {
   case OPTION_TYPE_BOOL:
     return sizeof(bool);
@@ -193,7 +193,8 @@ static size_t get_field_size(option_type_t type, size_t offset) {
   }
 }
 
-// Validation wrapper functions removed - we use builder's validate functions directly
+// Validation wrapper functions removed - we use builder's validate functions
+// directly
 
 // ============================================================================
 // Dynamic Schema Building
@@ -326,8 +327,8 @@ asciichat_error_t config_schema_build_from_configs(const options_config_t **conf
     category_buffer[sizeof(category_buffer) - 1] = '\0';
     str_tolower(category_buffer);
 
-    // Generate TOML key: "category.field_name" (category is lowercase group, field_name is long_name with
-    // dashes->underscores)
+    // Generate TOML key: "category.field_name" (category is lowercase group,
+    // field_name is long_name with dashes->underscores)
     const char *field_name = desc->long_name;
     if (strcmp(category_buffer, "otel") == 0 && strncmp(field_name, "otel-", 5) == 0)
       field_name += 5;
@@ -359,7 +360,8 @@ asciichat_error_t config_schema_build_from_configs(const options_config_t **conf
     meta->context = OPTION_CONTEXT_BOTH; // Most options can appear in both CLI and config
     meta->field_offset = desc->offset;
     meta->field_size = get_field_size(meta->type, desc->offset);
-    // Use builder's validate function directly - it receives the full options struct
+    // Use builder's validate function directly - it receives the full options
+    // struct
     meta->validate_fn = desc->validate;
     // Use builder's parse function for CALLBACK types
     meta->parse_fn = desc->parse_fn;
@@ -373,7 +375,8 @@ asciichat_error_t config_schema_build_from_configs(const options_config_t **conf
     meta->mode_default_getter = desc->mode_default_getter;
 
     // Copy constraints from descriptor's metadata
-    // For integer types, copy numeric_range to int_range (always copy, even if min is 0)
+    // For integer types, copy numeric_range to int_range (always copy, even if
+    // min is 0)
     memset(&meta->constraints, 0, sizeof(meta->constraints));
     // Always copy numeric_range if descriptor has it (check max or min)
     if (desc && desc->metadata.numeric_range.max > 0) {

@@ -1,7 +1,7 @@
 #pragma once
-#include <emscripten/bind.h>
 #include "byte_arrays.h"
 #include <cstdint>
+#include <emscripten/bind.h>
 #include <vector>
 EMSCRIPTEN_DECLARE_VAL_TYPE(ClientBytes);
 EMSCRIPTEN_DECLARE_VAL_TYPE(ClientPacketResult);

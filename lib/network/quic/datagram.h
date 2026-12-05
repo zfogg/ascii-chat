@@ -27,18 +27,20 @@ typedef struct {
 } quic_datagram_slot_t;
 
 /**
- * @brief acip quic datagram slot keeps the values that move through the subsystem: `data`, `received`, `cost`, `id`.
- * Some members are pointers into caller- or subsystem-owned memory, so lifetime follows the API that populated them
- * rather than the struct copy itself.
+ * @brief acip quic datagram slot keeps the values that move through the
+ * subsystem: `data`, `received`, `cost`, `id`. Some members are pointers into
+ * caller- or subsystem-owned memory, so lifetime follows the API that populated
+ * them rather than the struct copy itself.
  */
 typedef struct {
   quic_datagram_slot_t slots[QUIC_DATAGRAM_SLOTS];
   size_t bytes;
   uint64_t last_time_ns;
   /**
-   * @brief For acip quic datagram reader, this is the live record that ties `bytes`, `last_time_ns` together. The
-   * owning code creates it, updates it while work is active, and releases its handles and pointed-to storage before
-   * freeing the record.
+   * @brief For acip quic datagram reader, this is the live record that ties
+   * `bytes`, `last_time_ns` together. The owning code creates it, updates it
+   * while work is active, and releases its handles and pointed-to storage
+   * before freeing the record.
    */
 } quic_datagram_reader_t;
 

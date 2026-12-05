@@ -14,9 +14,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <ascii-chat/tui/mdns.h>
-#include <ascii-chat/tests/logging.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/tests/logging.h>
+#include <ascii-chat/tui/mdns.h>
 
 /**
  * @brief Test LAN discovery with default configuration
@@ -90,8 +90,8 @@ TEST_CASE("ui_mdns/free_results_idempotent", "[ui_mdns] [unit]") {
     ui_mdns_free_results(servers);
 
     // Freeing same pointer multiple times should be safe
-    // (In practice, second free is undefined, so we just test it doesn't crash first time)
-    // If we reach here, the first free completed successfully
+    // (In practice, second free is undefined, so we just test it doesn't crash
+    // first time) If we reach here, the first free completed successfully
   }
 }
 

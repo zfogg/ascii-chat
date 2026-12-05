@@ -1,7 +1,7 @@
 #include "quic_listeners.h"
-#include <options/options.h>
-#include <ascii-chat/util/ip.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/util/ip.h>
+#include <options/options.h>
 #include <string.h>
 
 asciichat_error_t session_quic_listeners_open(int port, quic_endpoint_t **native, quic_endpoint_t **webtransport) {
@@ -27,7 +27,8 @@ asciichat_error_t session_quic_listeners_open(int port, quic_endpoint_t **native
   if (browser && (!*origin || !*path))
     return SET_ERRNO(ERROR_USAGE, "WebTransport requires --webtransport-origin and --webtransport-path");
   if (*native_address && *browser_address && strcmp(native_address, browser_address))
-    return SET_ERRNO(ERROR_USAGE, "Native QUIC and WebTransport share --quic-port and must use the same bind address");
+    return SET_ERRNO(ERROR_USAGE, "Native QUIC and WebTransport share --quic-port and must "
+                                  "use the same bind address");
   struct sockaddr_storage bind_address;
   socklen_t bind_length = 0;
   uint16_t selected_port = (uint16_t)(quic_port ? quic_port : port);
@@ -49,7 +50,9 @@ asciichat_error_t session_quic_listeners_open(int port, quic_endpoint_t **native
     return result;
   log_info("Native QUIC listener initialized on %s UDP port %u", address, selected_port);
   if (browser)
-    log_info("WebTransport listener initialized on %s UDP port %u (shared QUIC listener)", address, selected_port);
+    log_info("WebTransport listener initialized on %s UDP port %u (shared QUIC "
+             "listener)",
+             address, selected_port);
 
   return ASCIICHAT_OK;
 }

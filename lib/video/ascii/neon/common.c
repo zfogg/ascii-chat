@@ -3,8 +3,8 @@
  */
 #if SIMD_SUPPORT_NEON
 #include <arm_neon.h>
-#include <ascii-chat/video/ascii/neon.h>
 #include <ascii-chat/video/ascii/common.h>
+#include <ascii-chat/video/ascii/neon.h>
 
 static inline uint8x16_t simd_luma_neon(uint8x16_t r, uint8x16_t g, uint8x16_t b) {
   uint16x8_t rl = vmovl_u8(vget_low_u8(r));
@@ -154,13 +154,15 @@ void image_flip_horizontal_neon(image_t *image) {
     return;
   }
 
-  // Process each row - swap pixels from both ends using NEON for faster loads/stores
+  // Process each row - swap pixels from both ends using NEON for faster
+  // loads/stores
   for (int y = 0; y < image->h; y++) {
     rgb_pixel_t *row = &image->pixels[y * image->w];
     int width = image->w;
 
     // NEON-accelerated swapping: process 4 pixels at a time using uint32 loads
-    // Each RGB pixel is 3 bytes, so 4 pixels = 12 bytes that can be loaded as 3x u32
+    // Each RGB pixel is 3 bytes, so 4 pixels = 12 bytes that can be loaded as
+    // 3x u32
     int left_pix = 0;
     int right_pix = width - 1;
 

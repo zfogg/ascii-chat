@@ -2,16 +2,17 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define TEST_PATTERN_GRADIENT_INTERVALS 4096
 
-#include <ascii-chat/video/anim/controller.h>
 #include "backends.h"
-#include <ascii-chat/video/anim/test_pattern.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/video/anim/controller.h>
+#include <ascii-chat/video/anim/test_pattern.h>
 #include <math.h>
 #include <string.h>
 
 /**
- * @brief test pattern is intentionally a small, concrete record. Fields such as `image`, `rgba` give callers the
- * identity and current value they need. It is normally borrowed from, or owned by, the surrounding subsystem—not
+ * @brief test pattern is intentionally a small, concrete record. Fields such as
+ * `image`, `rgba` give callers the identity and current value they need. It is
+ * normally borrowed from, or owned by, the surrounding subsystem—not
  * independently managed.
  */
 struct test_pattern {
@@ -77,7 +78,8 @@ asciichat_error_t test_pattern_resize(test_pattern_t *p, int width, int height) 
   return ASCIICHAT_OK;
 }
 
-// Integer-sized black strokes leave readable negative space after ASCII sampling.
+// Integer-sized black strokes leave readable negative space after ASCII
+// sampling.
 static void render_test_label(image_t *image) {
   static const uint8_t glyphs[4][7] = {
       {4, 4, 31, 4, 4, 5, 2},     // t
@@ -176,7 +178,8 @@ asciichat_error_t test_pattern_render_at(test_pattern_t *p, int index, double ti
   uint32_t code = frame ^ (frame >> 1);
   rgb_pixel_t *pixels = p->image->pixels;
   if (index == 1) {
-    // The background is constant down each column. Rasterize one row, then copy.
+    // The background is constant down each column. Rasterize one row, then
+    // copy.
     for (int x = 0; x < w; x++) {
       rgb_pixel_t pixel = dark;
       int k = (int)floor((x - offset) / stripe) + 1;

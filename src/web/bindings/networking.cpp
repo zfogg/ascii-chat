@@ -1,24 +1,24 @@
 #include <emscripten/bind.h>
 extern "C" {
 #include <ascii-chat/network/browser/client.h>
-#include <ascii-chat/network/errors.h>
 #include <ascii-chat/network/browser/transport.h>
+#include <ascii-chat/network/errors.h>
 }
 #include "../common/opts.h"
 #include "byte_arrays.h"
 #include "client_bytes.h"
+#include <array>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/protocol_constants.h>
 #include <ascii-chat/version.h>
-#include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/network/acip/messages.h>
+#include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/util/endian.h>
-#include <sodium.h>
-#include <array>
 #include <cstddef>
 #include <cstdint>
-#include <string>
 #include <optional>
+#include <sodium.h>
+#include <string>
 #include <vector>
 
 class ClientSessionBinding {

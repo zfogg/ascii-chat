@@ -18,22 +18,23 @@
 #define NETWORK_WEBRTC_PEER_MANAGER_ASCII_BUFFER_SIZE 20
 
 #include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/network/webrtc/peer_manager.h>
-#include <options/options.h>
-#include <ascii-chat/network/acip/transport.h>
-#include <ascii-chat/network/acip/security.h>
 #include <ascii-chat/log/log.h>
-#include <libplatform/mutex.h>
-#include <libplatform/thread.h>
-#include <libplatform/system.h>
+#include <ascii-chat/network/acip/security.h>
+#include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/network/webrtc/peer_manager.h>
+#include <ascii-chat/uthash.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/uthash.h>
+#include <libplatform/mutex.h>
+#include <libplatform/system.h>
+#include <libplatform/thread.h>
+#include <options/options.h>
 #include <string.h>
 
 /**
- * @brief webrtc peer manager is intentionally a small, concrete record. Fields such as `role`, `config`, `signaling`,
- * `peers` give callers the identity and current value they need. It is normally borrowed from, or owned by, the
+ * @brief webrtc peer manager is intentionally a small, concrete record. Fields
+ * such as `role`, `config`, `signaling`, `peers` give callers the identity and
+ * current value they need. It is normally borrowed from, or owned by, the
  * surrounding subsystem—not independently managed.
  * @brief Hash-table record for one negotiated WebRTC participant
  *
@@ -50,13 +51,20 @@ typedef struct {
   acip_security_t *security;               ///< Owned until transferred to the transport
   atomic_t security_ready;
   atomic_t handshake_started_ns;
-  atomic_ptr_t pending_transport;                                                  ///< Owned until authenticated and handed to the application
+  atomic_ptr_t pending_transport;                                                  ///< Owned until authenticated and handed to
+                                                                                   ///< the application
   bool is_connected;                                                               ///< DataChannel opened
   bool remote_sdp_attempted;                                                       ///< A remote description was applied or attempted
-  bool remote_description_set;                                                     ///< libdatachannel has installed the remote SDP and ICE transport
-  char remote_ice_ufrag[NETWORK_WEBRTC_PEER_MANAGER_REMOTE_ICE_UFRAG_BUFFER_SIZE]; ///< ICE generation currently
-                                                                                   ///< installed on this peer
-  bool gathering_timeout_reported;                                                 ///< ICE gathering timed out while trickle candidates may still connect
+  bool remote_description_set;                                                     ///< libdatachannel has installed the remote SDP
+                                                                                   ///< and ICE transport
+  char remote_ice_ufrag[NETWORK_WEBRTC_PEER_MANAGER_REMOTE_ICE_UFRAG_BUFFER_SIZE]; ///< ICE
+                                                                                   ///< generation
+                                                                                   ///< currently
+                                                                                   ///< installed
+                                                                                   ///< on this
+                                                                                   ///< peer
+  bool gathering_timeout_reported;                                                 ///< ICE gathering timed out while trickle
+                                                                                   ///< candidates may still connect
   struct webrtc_peer_manager *manager;                                             ///< Back-reference to manager
   UT_hash_handle hh;                                                               ///< uthash handle
   /**
@@ -74,9 +82,10 @@ typedef struct pending_ice_candidate {
 } pending_ice_candidate_t;
 
 /**
- * @brief For pending ice candidate, this is the live record that ties `candidate`, `mid`, `next` together. The owning
- * code creates it, updates it while work is active, and releases its handles and pointed-to storage before freeing the
- * record.
+ * @brief For pending ice candidate, this is the live record that ties
+ * `candidate`, `mid`, `next` together. The owning code creates it, updates it
+ * while work is active, and releases its handles and pointed-to storage before
+ * freeing the record.
  * @brief WebRTC peer manager structure
  */
 typedef struct webrtc_peer_manager {
@@ -280,8 +289,9 @@ static void on_datachannel_open(webrtc_data_channel_t *dc, void *user_data) {
     return;
   }
 
-  // For CREATOR role (server), peer->dc is NULL because the DataChannel is received, not created
-  // Update peer->dc from the dc parameter passed to this callback
+  // For CREATOR role (server), peer->dc is NULL because the DataChannel is
+  // received, not created Update peer->dc from the dc parameter passed to this
+  // callback
   if (!peer->dc) {
     peer->dc = dc;
     log_debug("Updated peer->dc from DataChannel callback (dc=%p)", (void *)peer->dc);
@@ -321,8 +331,9 @@ static void on_local_description(webrtc_peer_connection_t *pc, const char *sdp, 
     return;
   }
 
-  log_debug("peer->session_id=%02x%02x%02x%02x..., peer->participant_id=%02x%02x%02x%02x...", peer->session_id[0], peer->session_id[1], peer->session_id[2], peer->session_id[3],
-            peer->participant_id[0], peer->participant_id[1], peer->participant_id[2], peer->participant_id[3]);
+  log_debug("peer->session_id=%02x%02x%02x%02x..., "
+            "peer->participant_id=%02x%02x%02x%02x...",
+            peer->session_id[0], peer->session_id[1], peer->session_id[2], peer->session_id[3], peer->participant_id[0], peer->participant_id[1], peer->participant_id[2], peer->participant_id[3]);
 
   log_debug("Sending SDP %s to remote peer via ACDS", type);
 
@@ -346,7 +357,8 @@ static void on_local_candidate(webrtc_peer_connection_t *pc, const char *candida
     return;
   }
 
-  // Filter out host candidates if --webrtc-skip-host is enabled (for testing STUN/TURN)
+  // Filter out host candidates if --webrtc-skip-host is enabled (for testing
+  // STUN/TURN)
   if (GET_OPTION(webrtc_skip_host) && strstr(candidate, "typ host") != NULL) {
     log_debug("Skipping host candidate (--webrtc-skip-host enabled): '%s'", candidate);
     return;
@@ -603,10 +615,12 @@ asciichat_error_t webrtc_peer_manager_handle_sdp(webrtc_peer_manager_t *manager,
   uint16_t sdp_len = NET_TO_HOST_U16(sdp->sdp_len);
 
   // ACDS can deliver ICE immediately after SDP. Keep both operations ordered
-  // until libdatachannel has installed the remote description and ICE transport.
+  // until libdatachannel has installed the remote description and ICE
+  // transport.
   mutex_lock(&manager->signaling_mutex);
 
-  // Allocate null-terminated buffer for SDP string (libdatachannel requires C string)
+  // Allocate null-terminated buffer for SDP string (libdatachannel requires C
+  // string)
   char *sdp_str = SAFE_MALLOC(sdp_len + 1, char *);
   if (!sdp_str) {
     mutex_unlock(&manager->signaling_mutex);
@@ -625,8 +639,9 @@ asciichat_error_t webrtc_peer_manager_handle_sdp(webrtc_peer_manager_t *manager,
   // Find or create peer connection
   peer_entry_t *peer;
 
-  // Special case: If receiving an answer and we're a joiner, we may have created
-  // a peer with broadcast ID (00000000...) and need to update it to the real sender_id
+  // Special case: If receiving an answer and we're a joiner, we may have
+  // created a peer with broadcast ID (00000000...) and need to update it to the
+  // real sender_id
   if (sdp->sdp_type == 1 && manager->role == WEBRTC_ROLE_JOINER) {
     static const uint8_t broadcast_id[SESSION_ID_SIZE] = {0};
     peer = find_peer_locked(manager, broadcast_id);
@@ -794,11 +809,14 @@ asciichat_error_t webrtc_peer_manager_connect(webrtc_peer_manager_t *manager, co
 
   mutex_unlock(&manager->peers_mutex);
 
-  // Note: SDP offer is automatically created by libdatachannel when rtcCreateDataChannel() is called
-  // The on_local_description callback will be triggered automatically with the offer
-  // No need to manually call webrtc_create_offer() - doing so causes "Unexpected local description" error
+  // Note: SDP offer is automatically created by libdatachannel when
+  // rtcCreateDataChannel() is called The on_local_description callback will be
+  // triggered automatically with the offer No need to manually call
+  // webrtc_create_offer() - doing so causes "Unexpected local description"
+  // error
 
-  log_info("Initiated WebRTC connection to participant (offer auto-created by DataChannel)");
+  log_info("Initiated WebRTC connection to participant (offer auto-created by "
+           "DataChannel)");
 
   return ASCIICHAT_OK;
 }
@@ -862,7 +880,9 @@ int webrtc_peer_manager_check_gathering_timeouts(webrtc_peer_manager_t *manager,
       if (manager->config.on_gathering_timeout) {
         manager->config.on_gathering_timeout(peer->participant_id, timeout_ms, timeout_ms, manager->config.user_data);
       }
-      log_warn("ICE gathering exceeded %ums; keeping peer alive while trickle ICE continues", timeout_ms);
+      log_warn("ICE gathering exceeded %ums; keeping peer alive while trickle "
+               "ICE continues",
+               timeout_ms);
     }
 
     uint64_t handshake_started = atomic_load_u64(&peer->handshake_started_ns);
@@ -870,7 +890,8 @@ int webrtc_peer_manager_check_gathering_timeouts(webrtc_peer_manager_t *manager,
     if (handshake_expired || connection_state == WEBRTC_STATE_FAILED || connection_state == WEBRTC_STATE_CLOSED) {
       webrtc_gathering_state_t state = webrtc_get_gathering_state(peer->pc);
 
-      log_error("WebRTC negotiation failed for peer (participant_id=%02x%02x%02x%02x..., timeout=%ums, "
+      log_error("WebRTC negotiation failed for peer "
+                "(participant_id=%02x%02x%02x%02x..., timeout=%ums, "
                 "gathering=%d, connection=%d)",
                 peer->participant_id[0], peer->participant_id[1], peer->participant_id[2], peer->participant_id[3], timeout_ms, state, connection_state);
 

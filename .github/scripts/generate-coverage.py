@@ -11,7 +11,11 @@ import xml.etree.ElementTree as ET
 
 def find_llvm_cov(build):
     cache = (build / "CMakeCache.txt").read_text()
-    match = re.search(r"^CMAKE_C_COMPILER:(?:FILEPATH|STRING|UNINITIALIZED)=(.+)$", cache, re.MULTILINE)
+    match = re.search(
+        r"^CMAKE_C_COMPILER:(?:FILEPATH|STRING|UNINITIALIZED)=(.+)$",
+        cache,
+        re.MULTILINE,
+    )
     if not match:
         raise ValueError("CMakeCache.txt does not identify the C compiler")
     compiler = Path(match.group(1)).resolve()
@@ -19,7 +23,11 @@ def find_llvm_cov(build):
     major = re.search(r"clang version (\d+)", version)
     if not major:
         raise ValueError("Coverage requires the configured Clang compiler")
-    candidates = [compiler.parent / "llvm-cov", shutil.which(f"llvm-cov-{major[1]}"), shutil.which("llvm-cov")]
+    candidates = [
+        compiler.parent / "llvm-cov",
+        shutil.which(f"llvm-cov-{major[1]}"),
+        shutil.which("llvm-cov"),
+    ]
     for candidate in candidates:
         if candidate and Path(candidate).is_file():
             output = subprocess.check_output([str(candidate), "--version"], text=True)
@@ -37,12 +45,16 @@ def validate_report(path):
     for entry in report.findall(".//class"):
         filename = entry.get("filename", "")
         if not filename or Path(filename).is_absolute() or ".." in Path(filename).parts:
-            raise ValueError(f"Coverage filename is not repository-relative: {filename}")
+            raise ValueError(
+                f"Coverage filename is not repository-relative: {filename}"
+            )
     return covered, valid
 
 
 def generate(root, build, output):
-    counters = [path for path in build.rglob("*.gcda") if path.with_suffix(".gcno").is_file()]
+    counters = [
+        path for path in build.rglob("*.gcda") if path.with_suffix(".gcno").is_file()
+    ]
     if not counters:
         raise ValueError("No matching gcda/gcno counters found in the build directory")
     llvm_cov = find_llvm_cov(build)
@@ -50,20 +62,38 @@ def generate(root, build, output):
     if not Path(gcovr).is_file():
         raise ValueError("gcovr is not installed")
     output.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run([
-        gcovr, "--root", str(root),
-        "--gcov-executable", f"{llvm_cov} gcov", "--xml-pretty", "--output", str(output),
-        # Standalone tests intentionally compile source under several platform
-        # feature configurations. Keep function counters for each conditional
-        # implementation instead of rejecting their distinct source locations.
-        "--merge-mode-functions", "separate",
-        # CTest/JUnit reports whether test sources executed. Native coverage
-        # measures the product implementation exercised by those tests.
-        "--filter", r"(lib|src|include)/", "--exclude", r"deps/", "--exclude", r"\.deps-cache/",
-        str(build),
-    ], cwd=root, check=True)
+    subprocess.run(
+        [
+            gcovr,
+            "--root",
+            str(root),
+            "--gcov-executable",
+            f"{llvm_cov} gcov",
+            "--xml-pretty",
+            "--output",
+            str(output),
+            # Standalone tests intentionally compile source under several platform
+            # feature configurations. Keep function counters for each conditional
+            # implementation instead of rejecting their distinct source locations.
+            "--merge-mode-functions",
+            "separate",
+            # CTest/JUnit reports whether test sources executed. Native coverage
+            # measures the product implementation exercised by those tests.
+            "--filter",
+            r"(lib|src|include)/",
+            "--exclude",
+            r"deps/",
+            "--exclude",
+            r"\.deps-cache/",
+            str(build),
+        ],
+        cwd=root,
+        check=True,
+    )
     covered, valid = validate_report(output)
-    print(f"Merged coverage: {covered}/{valid} executed lines ({100 * covered / valid:.2f}%)")
+    print(
+        f"Merged coverage: {covered}/{valid} executed lines ({100 * covered / valid:.2f}%)"
+    )
 
 
 def main():

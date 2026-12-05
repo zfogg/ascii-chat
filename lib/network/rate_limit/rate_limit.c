@@ -5,10 +5,10 @@
  * @brief 🚦 Rate limiting implementation with backend abstraction
  */
 
-#include <ascii-chat/network/rate_limit/rate_limit.h>
-#include <ascii-chat/network/rate_limit/memory.h>
-#include <ascii-chat/network/rate_limit/sqlite.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/network/rate_limit/memory.h>
+#include <ascii-chat/network/rate_limit/rate_limit.h>
+#include <ascii-chat/network/rate_limit/sqlite.h>
 #include <ascii-chat/util/time.h>
 #include <stdlib.h>
 #include <string.h>
@@ -45,7 +45,8 @@ const rate_limit_config_t DEFAULT_RATE_LIMITS[RATE_EVENT_MAX] = {
     [RATE_EVENT_CONTROL] = {.max_events = 100, .window_secs = 60},       // 100 control packets/min
     [RATE_EVENT_HTTP_REQUEST] = {.max_events = 120, .window_secs = 60},  // 120 HTTP requests/minute
 #else
-    // Debug mode: slightly relaxed limits for development/testing (1.5x production limits)
+    // Debug mode: slightly relaxed limits for development/testing (1.5x
+    // production limits)
     [RATE_EVENT_SESSION_CREATE] = {.max_events = 15, .window_secs = 60}, // 15 creates per minute
     [RATE_EVENT_SESSION_LOOKUP] = {.max_events = 45, .window_secs = 60}, // 45 lookups per minute
     [RATE_EVENT_SESSION_JOIN] = {.max_events = 30, .window_secs = 60},   // 30 joins per minute
@@ -64,8 +65,10 @@ const rate_limit_config_t DEFAULT_RATE_LIMITS[RATE_EVENT_MAX] = {
 // ============================================================================
 
 /**
- * @brief Private dispatch object joining a rate-limit backend to its operations table
- * @brief Private dispatch object joining a rate-limit backend to its operations table.
+ * @brief Private dispatch object joining a rate-limit backend to its operations
+ * table
+ * @brief Private dispatch object joining a rate-limit backend to its operations
+ * table.
  *
  * `ops` selects the backend implementation and `backend_data` points to its
  * private state. The public API owns this wrapper and calls the backend's

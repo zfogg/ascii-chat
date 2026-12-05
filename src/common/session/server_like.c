@@ -12,37 +12,36 @@
  * and signal handling. Modes plug in via callbacks.
  */
 
-#include <ascii-chat/tui/input.h>
-#include <ascii-chat/tui/controller.h>
-#include "server_like.h"
 #include "quic_listeners.h"
+#include "server_like.h"
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/buffer.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/handshake/server.h>
-#include <ascii-chat/network/quic/quic.h>
+#include <ascii-chat/debug/named.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/log/search.h>
-#include <ascii-chat/buffer.h>
-#include <ascii-chat/debug/named.h>
 #include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/packet/packet.h>
-#include <options/options.h>
-#include <libflags/explicit.h>
-#include <libplatform/compiler.h>
-#include <libplatform/system.h>
-#include <libplatform/terminal.h>
-#include <libplatform/systemd.h>
-#include <libplatform/keyboard.h>
-#include <libplatform/system.h>
-#include <libplatform/terminal.h>
+#include <ascii-chat/network/quic/quic.h>
+#include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/input.h>
 #include <ascii-chat/util/ip.h>
 #include <ascii-chat/util/time.h>
+#include <libflags/explicit.h>
+#include <libplatform/compiler.h>
+#include <libplatform/keyboard.h>
+#include <libplatform/system.h>
+#include <libplatform/systemd.h>
+#include <libplatform/terminal.h>
+#include <options/options.h>
 #include <signal.h>
 #include <string.h>
 
 /* ============================================================================
  * Static State
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static network_server_t *g_network_server;
 static quic_endpoint_t *g_quic_endpoint;
@@ -81,15 +80,18 @@ static void *upnp_renewal_thread(void *unused) {
 static platform_thread_t g_status_screen_thread;
 static bool g_status_screen_thread_started = false;
 
-/** Status screen callback and user data (immutable after thread start, cleared at shutdown). */
+/** Status screen callback and user data (immutable after thread start, cleared
+ * at shutdown). */
 static session_server_like_status_fn g_status_fn = NULL;
 static void *g_status_user_data = NULL;
 
 /* ============================================================================
  * Signal Handler
- * ============================================================================ */
+ * ============================================================================
+ */
 
-/** Persistent shutdown request flag (set by interrupt handler during early init). */
+/** Persistent shutdown request flag (set by interrupt handler during early
+ * init). */
 static atomic_t g_shutdown_requested = {0};
 
 static session_server_like_interrupt_fn g_interrupt_fn = NULL;
@@ -103,11 +105,13 @@ static void server_like_signal_handler(int sig) {
 
 /* ============================================================================
  * Keyboard Queue (lock-free SPSC ring buffer)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /* ============================================================================
  * Status Screen Thread
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /** Atomic flag checked by the status screen loop. Set by signal handler. */
 static atomic_t g_status_should_exit = {0};
@@ -164,7 +168,8 @@ static void *status_screen_thread_func(void *arg) {
 
 /* ============================================================================
  * WebSocket Server Thread
- * ============================================================================ */
+ * ============================================================================
+ */
 
 network_server_t *session_server_like_get_network_server(void) {
   return g_network_server;
@@ -180,7 +185,8 @@ nat_upnp_context_t *session_server_like_get_upnp_ctx(void) {
 
 /* ============================================================================
  * Helpers
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t session_server_like_mdns_advertise(const char *name, const char *type, uint16_t port, const char **txt, size_t txt_count) {
   if (!g_mdns_ctx) {
@@ -212,7 +218,8 @@ asciichat_error_t session_server_like_mdns_advertise(const char *name, const cha
 
 /* ============================================================================
  * Accessors (shutdown state and network resources)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 void session_server_like_request_shutdown(void) {
   server_like_signal_handler(SIGINT);
@@ -224,7 +231,8 @@ bool session_server_like_shutdown_requested(void) {
 
 /* ============================================================================
  * Shared Handshake
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t session_server_like_run(const session_server_like_config_t *config) {
   if (!config) {
@@ -328,7 +336,8 @@ asciichat_error_t session_server_like_run(const session_server_like_config_t *co
     asciichat_errno_scope_t mapping_scope = errno_scope_begin();
     asciichat_error_t upnp_result = nat_upnp_open((uint16_t)port, config->upnp.description, &g_upnp_ctx);
     if (upnp_result == ASCIICHAT_OK && !nat_upnp_matches_bind_address(g_upnp_ctx, tcp_config.ipv4_address)) {
-      log_warn("NAT: gateway mapping does not target the bound IPv4 listener; removing it");
+      log_warn("NAT: gateway mapping does not target the bound IPv4 listener; "
+               "removing it");
       nat_upnp_close(&g_upnp_ctx);
       upnp_result = ERROR_NETWORK;
     }
@@ -338,8 +347,10 @@ asciichat_error_t session_server_like_run(const session_server_like_config_t *co
         log_info("UPnP status: mapped at %s (external reachability unverified)", public_addr);
       }
     } else {
-      log_warn("UPnP status: unavailable. Listener remains enabled; for Internet access, "
-               "check router support or manually forward TCP port %d. External reachability is unverified.",
+      log_warn("UPnP status: unavailable. Listener remains enabled; for "
+               "Internet access, "
+               "check router support or manually forward TCP port %d. External "
+               "reachability is unverified.",
                port);
     }
     errno_scope_end(mapping_scope, ASCIICHAT_ERRNO_HANDLED);
@@ -348,7 +359,9 @@ asciichat_error_t session_server_like_run(const session_server_like_config_t *co
   } else {
     log_info("UPnP status: disabled");
     if (ipv4_listener && (!ipv4_has_value || strcmp(address, "0.0.0.0") == 0 || is_lan_ipv4(address))) {
-      log_info("For connections from outside your LAN, try --port-forwarding or forward TCP port %d on your router.", port);
+      log_info("For connections from outside your LAN, try --port-forwarding "
+               "or forward TCP port %d on your router.",
+               port);
     }
   }
 
@@ -391,7 +404,9 @@ asciichat_error_t session_server_like_run(const session_server_like_config_t *co
     // WebSocket binds independently of the raw TCP listener's address.
     asciichat_errno_scope_t ws_mapping_scope = errno_scope_begin();
     if (nat_upnp_open((uint16_t)GET_OPTION(websocket_port), "ascii-chat WebSocket", &g_ws_upnp_ctx) != ASCIICHAT_OK) {
-      log_warn("WebSocket mapping unavailable; manually forward TCP port %d if needed", GET_OPTION(websocket_port));
+      log_warn("WebSocket mapping unavailable; manually forward TCP port %d if "
+               "needed",
+               GET_OPTION(websocket_port));
     }
     errno_scope_end(ws_mapping_scope, ASCIICHAT_ERRNO_HANDLED);
   }
@@ -408,7 +423,8 @@ asciichat_error_t session_server_like_run(const session_server_like_config_t *co
     }
   }
 
-  // Keep bounded log capture available even when only the stats overlay is used.
+  // Keep bounded log capture available even when only the stats overlay is
+  // used.
   ui_status_log_init();
   /* === 9. Status screen === */
 

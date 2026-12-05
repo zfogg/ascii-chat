@@ -3,13 +3,15 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define SESSION_SETTINGS_PALETTE_CUSTOM_BUFFER_SIZE 64
 
-#include <options/options.h>
 #include <ascii-chat/asciichat_errno.h>
+#include <options/options.h>
 
-/** A participant's rendering preferences/effective values. Security is session policy. */
+/** A participant's rendering preferences/effective values. Security is session
+ * policy. */
 /**
- * @brief When code needs to work with session settings, it keeps `version`, `width`, `height`, `color_mode` here
- * instead of scattering it across globals. Initialization establishes the handles and sizes; teardown must release any
+ * @brief When code needs to work with session settings, it keeps `version`,
+ * `width`, `height`, `color_mode` here instead of scattering it across globals.
+ * Initialization establishes the handles and sizes; teardown must release any
  * allocation, lock, thread, or callback context recorded in those fields.
  */
 typedef struct {

@@ -1,4 +1,9 @@
 #pragma once
+
+/** @file otel.h
+ * @brief Internal telemetry integration.
+ * @internal
+ */
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/stats/stats.h>
 #include <stdarg.h>

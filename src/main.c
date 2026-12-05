@@ -565,7 +565,7 @@ static int run_application(int argc, char *argv[]) {
   // Configure the console before --help or any early option error can emit
   // Unicode text.
   terminal_enable_ansi();
-  // Set global argc/argv for early argv inspection (e.g., in terminal.c)
+  // Record the original argument vector.
   g_argc = argc;
   g_argv = argv;
 
@@ -648,7 +648,7 @@ static int run_application(int argc, char *argv[]) {
       const char *name = argv[i] + (argv[i][1] == '-' ? 2 : 1);
       const registry_entry_t *descriptor = argv[i][1] == '-' ? registry_find_entry_by_name(name) : (name[0] && !name[1] ? registry_find_entry_by_short(name[0]) : NULL);
       if (descriptor && descriptor->type != OPTION_TYPE_BOOL && descriptor->type != OPTION_TYPE_ACTION && i + 1 < argc) {
-        bool next_is_mode = strcmp(argv[i + 1], "discovery") == 0 || strcmp(argv[i + 1], "acds") == 0;
+        bool next_is_mode = strcmp(argv[i + 1], "discovery") == 0;
         for (const mode_descriptor_t *mode = g_mode_table; mode->name; ++mode)
           if (strcmp(argv[i + 1], mode->name) == 0)
             next_is_mode = true;
@@ -672,22 +672,9 @@ static int run_application(int argc, char *argv[]) {
   if (!mcp_stdio && platform_isatty(STDOUT_FILENO))
     (void)ui_controller_write(STDOUT_FILENO, "\033[?25h", 6);
 
-  // VERY FIRST: Scan for --color BEFORE ANY logging initialization
-  // This sets global flags that persist through cleanup, enabling --color to
-  // force colors
-  for (int i = 1; i < argc; i++) {
-    if (strcmp(argv[i], "--color") == 0 || strcmp(argv[i], "--color=true") == 0) {
-      g_color_flag_passed = true;
-      g_color_flag_value = true;
-      break;
-    } else if (strncmp(argv[i], "--color=", 8) == 0) {
-      g_color_flag_passed = true;
-      g_color_flag_value = strcmp(argv[i], "--color=false") != 0;
-      break;
-    }
-  }
+  options_init_terminal_defaults(argc, argv);
 
-  // SECOND: Scan for --grep BEFORE ANY logging initialization
+  // Scan for --grep before logging initialization.
   // This ensures ALL logs (including from shared_init) can be filtered
   // Supports multiple --grep patterns (ORed together)
   for (int i = 1; i < argc - 1; i++) {
@@ -784,7 +771,7 @@ static int run_application(int argc, char *argv[]) {
 
     const registry_entry_t *descriptor = arg[1] == '-' ? registry_find_entry_by_name(opt_name) : (opt_name[0] && !opt_name[1] ? registry_find_entry_by_short(opt_name[0]) : NULL);
     if (descriptor && descriptor->type != OPTION_TYPE_BOOL && descriptor->type != OPTION_TYPE_ACTION && i + 1 < argc) {
-      bool next_is_mode = strcmp(argv[i + 1], "discovery") == 0 || strcmp(argv[i + 1], "acds") == 0;
+      bool next_is_mode = strcmp(argv[i + 1], "discovery") == 0;
       for (const mode_descriptor_t *mode = g_mode_table; mode->name; ++mode)
         if (strcmp(argv[i + 1], mode->name) == 0)
           next_is_mode = true;
@@ -822,7 +809,7 @@ static int run_application(int argc, char *argv[]) {
       detected_mode = MODE_MCP_SERVER;
     } else if (strcmp(mode_str, "api-server") == 0) {
       detected_mode = MODE_API_SERVER;
-    } else if (strcmp(mode_str, "acds") == 0 || strcmp(mode_str, "discovery-service") == 0) {
+    } else if (strcmp(mode_str, "discovery-service") == 0) {
       detected_mode = MODE_DISCOVERY_SERVICE;
     } else if (strcmp(mode_str, "discovery") == 0) {
       detected_mode = MODE_DISCOVERY;
@@ -1279,11 +1266,25 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 #ifdef _WIN32
-  if (argc > 1 && strcmp(argv[1], "--windows-service") == 0) {
-    if (argc < 3 || (strcmp(argv[2], "server") && strcmp(argv[2], "discovery-service") && strcmp(argv[2], "api-server") && strcmp(argv[2], "mcp-server")))
-      return ERROR_USAGE;
-    argv[1] = argv[0];
-    return windows_service_dispatch(argc - 1, argv + 1, run_application, signal_exit);
+  for (int i = 1; i < argc; ++i) {
+    if (strcmp(argv[i], "--windows-service") != 0)
+      continue;
+
+    bool supported_mode = false;
+    for (int j = 1; j < argc; ++j) {
+      supported_mode = strcmp(argv[j], "server") == 0 || strcmp(argv[j], "discovery-service") == 0 || strcmp(argv[j], "api-server") == 0 || strcmp(argv[j], "mcp-server") == 0;
+      if (supported_mode)
+        break;
+    }
+
+    if (!supported_mode)
+      break;
+
+    // This is a service-launch directive, not an application option. Remove
+    // it before passing the otherwise-normal command line to the mode parser.
+    memmove(&argv[i], &argv[i + 1], (size_t)(argc - i - 1) * sizeof(argv[0]));
+    --argc;
+    return windows_service_dispatch(argc, argv, run_application, signal_exit);
   }
 #endif
   return run_application(argc, argv);

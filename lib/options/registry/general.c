@@ -21,7 +21,8 @@ const registry_entry_t g_general_entries[] = {
     {.long_name = "server",
      .type = OPTION_TYPE_BOOL,
      .offset = offsetof(options_t, mcp_server_restricted),
-     .help_text = "Restrict MCP capabilities for cloud deployment (no webcam or caller-selected filesystem paths).",
+     .help_text = "Restrict MCP capabilities for cloud deployment (no webcam "
+                  "or caller-selected filesystem paths).",
      .group = "MCP",
      .env_var_name = "ASCII_CHAT_SERVER",
      .mode_bitmask = OPTION_MODE_MCP_SERVER},
@@ -30,7 +31,8 @@ const registry_entry_t g_general_entries[] = {
      .offset = offsetof(options_t, mcp_downloads_dir),
      .default_value = "",
      .default_value_size = OPTIONS_BUFF_SIZE,
-     .help_text = "Directory for temporary hosted MCP downloads (default: application data directory).",
+     .help_text = "Directory for temporary hosted MCP downloads (default: "
+                  "application data directory).",
      .group = "MCP",
      .env_var_name = "ASCII_CHAT_DOWNLOADS_DIR",
      .mode_bitmask = OPTION_MODE_MCP_SERVER},
@@ -39,7 +41,8 @@ const registry_entry_t g_general_entries[] = {
      .offset = offsetof(options_t, mcp_downloads_url_prefix),
      .default_value = "",
      .default_value_size = OPTIONS_BUFF_SIZE,
-     .help_text = "Public HTTP(S) base URL for hosted download links, e.g. https://mcp.example.com.",
+     .help_text = "Public HTTP(S) base URL for hosted download links, e.g. "
+                  "https://mcp.example.com.",
      .group = "MCP",
      .env_var_name = "ASCII_CHAT_DOWNLOADS_URL_PREFIX",
      .mode_bitmask = OPTION_MODE_MCP_SERVER},
@@ -48,7 +51,8 @@ const registry_entry_t g_general_entries[] = {
      .offset = offsetof(options_t, mcp_transport),
      .default_value = "stdio",
      .default_value_size = OPTIONS_BUFF_SIZE,
-     .help_text = "MCP transport: http or stdio (default). --server independently restricts cloud capabilities.",
+     .help_text = "MCP transport: http or stdio (default). --server "
+                  "independently restricts cloud capabilities.",
      .metadata = {.enum_values = g_mcp_transport_values, .input_type = OPTION_INPUT_ENUM},
      .group = "MCP",
      .env_var_name = "ASCII_CHAT_TRANSPORT",
@@ -88,7 +92,8 @@ const registry_entry_t g_general_entries[] = {
      offsetof(options_t, splash_screen),
      &default_splash_value,
      sizeof(bool),
-     "Enable or disable splash screen with ASCII art. Overrides CLAUDECODE environment variable.",
+     "Enable or disable splash screen with ASCII art. Overrides CLAUDECODE "
+     "environment variable.",
      "GENERAL",
      NULL,
      false,
@@ -96,7 +101,8 @@ const registry_entry_t g_general_entries[] = {
      NULL,
      NULL,
      false,
-     true, // optional_arg: allows --splash-screen to toggle or --splash-screen=true/false
+     true, // optional_arg: allows --splash-screen to toggle or
+           // --splash-screen=true/false
      OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
      {0},
      NULL},
@@ -106,7 +112,8 @@ const registry_entry_t g_general_entries[] = {
      offsetof(options_t, status_screen),
      &default_status_screen_value,
      sizeof(bool),
-     "Enable or disable live status screen display. Overrides non-interactive terminal checks.",
+     "Enable or disable live status screen display. Overrides non-interactive "
+     "terminal checks.",
      "GENERAL",
      NULL,
      false,
@@ -114,7 +121,8 @@ const registry_entry_t g_general_entries[] = {
      NULL,
      NULL,
      false,
-     true, // optional_arg: allows --status-screen to toggle or --status-screen=true/false
+     true, // optional_arg: allows --status-screen to toggle or
+           // --status-screen=true/false
      OPTION_MODE_MCP_SERVER | OPTION_MODE_SERVER | OPTION_MODE_DISCOVERY_SVC,
      {0},
      NULL},

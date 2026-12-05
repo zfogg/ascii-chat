@@ -17,6 +17,7 @@
 #define platform_tmpfile tmpfile
 int capture_test_dup2(int from, int to);
 #define ASCIICHAT_OK 0
-#define platform_dup2(from, to) (capture_test_dup2(from, to) < 0 ? 1 : ASCIICHAT_OK)
+#define platform_dup2(from, to)                                                \
+  (capture_test_dup2(from, to) < 0 ? 1 : ASCIICHAT_OK)
 void capture_test_log(const char *format, ...);
 #define log_debug capture_test_log

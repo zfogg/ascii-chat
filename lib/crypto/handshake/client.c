@@ -76,8 +76,10 @@ asciichat_error_t crypto_handshake_client_key_exchange(crypto_handshake_context_
   if (!server_ephemeral_key) {
     return SET_ERRNO(ERROR_MEMORY, "Failed to allocate memory for server ephemeral key");
   }
-  SAFE_MALLOC_DEFER_FREE(server_identity_key, ctx->crypto_ctx.auth_public_key_size, uint8_t *);
-  SAFE_MALLOC_DEFER_FREE(server_signature, ctx->crypto_ctx.signature_size, uint8_t *);
+  size_t identity_size = ctx->crypto_ctx.auth_public_key_size;
+  size_t signature_size = ctx->crypto_ctx.signature_size;
+  SAFE_MALLOC_DEFER_FREE(server_identity_key, identity_size, uint8_t *);
+  SAFE_MALLOC_DEFER_FREE(server_signature, signature_size, uint8_t *);
 
   if (!server_identity_key || !server_signature) {
     return SET_ERRNO(ERROR_MEMORY, "Failed to allocate memory for server identity key or signature");

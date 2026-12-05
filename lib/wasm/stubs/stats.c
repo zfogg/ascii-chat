@@ -1,4 +1,5 @@
-/* JavaScript owns browser presentation and the native stats UI is unavailable. */
+/* JavaScript owns browser presentation and the native stats UI is unavailable.
+ */
 #include <ascii-chat/stats/runtime.h>
 
 asciichat_error_t stats_runtime_start(const char *mode, unsigned interval_seconds) {

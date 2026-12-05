@@ -13,9 +13,9 @@ extern "C" {
  * @addtogroup video
  * @{
  *
- * This module provides functions for working with ANSI RLE (Run-Length Encoding)
- * escape sequences. The REP sequence (CSI Ps b) repeats the preceding graphic
- * character Ps times.
+ * This module provides functions for working with ANSI RLE (Run-Length
+ * Encoding) escape sequences. The REP sequence (CSI Ps b) repeats the preceding
+ * graphic character Ps times.
  *
  * RLE FORMAT:
  * ===========

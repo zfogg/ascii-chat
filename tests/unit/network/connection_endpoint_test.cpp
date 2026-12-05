@@ -1,6 +1,6 @@
-#include <catch2/catch_test_macros.hpp>
-#include <ascii-chat/util/url.h>
 #include <ascii-chat/util/ip.h>
+#include <ascii-chat/util/url.h>
+#include <catch2/catch_test_macros.hpp>
 #include <string>
 
 #include <ascii-chat/network/connection_endpoint.h>
@@ -83,7 +83,9 @@ TEST_CASE("connection_endpoint/resolve_invalid_scheme", "[connection_endpoint] [
   REQUIRE((result) != (ASCIICHAT_OK));
 }
 
-TEST_CASE("connection_endpoint/url_storage_boundary_does_not_truncate_or_mutate_on_error", "[connection_endpoint] [unit]") {
+TEST_CASE("connection_endpoint/"
+          "url_storage_boundary_does_not_truncate_or_mutate_on_error",
+          "[connection_endpoint] [unit]") {
   char input[URL_BUFFER_SIZE + 1];
   const char *prefix = "wss://example.com/";
   size_t prefix_len = strlen(prefix);
@@ -124,7 +126,9 @@ TEST_CASE("connection_endpoint/unicode_and_ascii_names_share_connection_identity
   REQUIRE((unicode.port) == (ascii.port));
 }
 
-TEST_CASE("connection_endpoint/unicode_input_byte_length_does_not_bound_ascii_host_storage", "[connection_endpoint] [unit]") {
+TEST_CASE("connection_endpoint/"
+          "unicode_input_byte_length_does_not_bound_ascii_host_storage",
+          "[connection_endpoint] [unit]") {
   char host[512], ascii[HOSTNAME_BUFFER_SIZE];
   size_t used = 0;
   for (size_t label = 0; label < 4; ++label) {

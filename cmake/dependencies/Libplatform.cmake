@@ -41,20 +41,6 @@ set(_ascii_chat_libplatform_source
 set(_ascii_chat_libplatform_build
     "${ASCIICHAT_DEPS_CACHE_DIR}/build/libplatform")
 if(NOT TARGET libplatform)
-  include("${_ascii_chat_repo_root}/cmake/utils/Patching.cmake")
-  apply_patch(
-    TARGET_DIR
-    "${_ascii_chat_libplatform_source}"
-    PATCH_FILE
-    "${_ascii_chat_repo_root}/cmake/deps/patches/libplatform-0-unlock-missing-named-entry.patch"
-    PATCH_NUM
-    0
-    DESCRIPTION
-    "Release the named registry lock when an object is already absent"
-    PLATFORM
-    WIN32
-    ASSUME_UNCHANGED
-    lib/named.c)
   set(LIBPLATFORM_PRIVATE_LINK_LIBRARIES "")
   foreach(_platform_dependency IN ITEMS asciichat-libexecinfo
           asciichat-fontconfig)
@@ -65,27 +51,6 @@ if(NOT TARGET libplatform)
   add_subdirectory(
     "${_ascii_chat_libplatform_source}" "${_ascii_chat_libplatform_build}"
     EXCLUDE_FROM_ALL)
-  if(EMSCRIPTEN AND LIBPLATFORM_WASM_APPLICATION_ADAPTERS)
-    # ascii-chat provides these browser adapters in src/web/platform and
-    # lib/wasm/stubs. The pinned libplatform also lists earlier copies
-    # that depend on ascii-chat headers and would duplicate the symbols.
-    get_target_property(_libplatform_wasm_sources libplatform-objects SOURCES)
-    list(
-      FILTER _libplatform_wasm_sources EXCLUDE REGEX
-      "(^|/)lib/wasm/(backtrace|filesystem|init|string|system|terminal)\\.c$")
-    list(
-      FILTER _libplatform_wasm_sources EXCLUDE REGEX
-      "(^|/)lib/wasm/stubs/(actions|crypto|ffmpeg_decoder|log|mode_defaults|network|stats|util|video)\\.c$"
-    )
-    set_property(
-      TARGET libplatform-objects
-      PROPERTY SOURCES "${_libplatform_wasm_sources}")
-    target_sources(
-      libplatform-objects
-      PRIVATE "${_ascii_chat_libplatform_source}/lib/keyboard.c")
-    target_link_libraries(libplatform-objects PRIVATE asciichat-libsodium)
-    unset(_libplatform_wasm_sources)
-  endif()
 endif()
 
 if(NOT TARGET libplatform::libplatform)

@@ -1,12 +1,12 @@
-#include <catch2/catch_test_macros.hpp>
-#include "../../../src/client/connection_internal.h"
 #include "../../../src/client/capture.h"
+#include "../../../src/client/connection_internal.h"
 #include "../../../src/client/display.h"
-#include <options/rcu.h>
 #include <ascii-chat/thread_pool.h>
-#include <libplatform/filesystem.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/time.h>
+#include <catch2/catch_test_macros.hpp>
+#include <libplatform/filesystem.h>
+#include <options/rcu.h>
 
 atomic_t g_should_exit;
 static unsigned ticks, tick_limit, spawn_calls, encoded_calls, raw_calls;
@@ -18,21 +18,20 @@ static char chosen_path[1024];
 static void *(*scheduled_worker)(void *);
 static void *scheduled_arg;
 bool should_exit(void) {
-  return atomic_load_bool(&g_should_exit) || (tick_limit && ticks >= tick_limit);
+  return atomic_load_bool(&g_should_exit) ||
+         (tick_limit && ticks >= tick_limit);
 }
-void signal_exit(void) {
-  atomic_store_bool(&g_should_exit, true);
-}
+void signal_exit(void) { atomic_store_bool(&g_should_exit, true); }
 asciichat_error_t client_connection_checkpoint(const char *stage) {
   (void)stage;
   return ASCIICHAT_OK;
 }
-audio_context_t *audio_get_context(void) {
-  return NULL;
-}
-static session_capture_ctx_t *video_open(const session_capture_config_t *config) {
+audio_context_t *audio_get_context(void) { return NULL; }
+static session_capture_ctx_t *
+video_open(const session_capture_config_t *config) {
   chosen_config = *config;
-  safe_snprintf(chosen_path, sizeof(chosen_path), "%s", config->path ? config->path : "");
+  safe_snprintf(chosen_path, sizeof(chosen_path), "%s",
+                config->path ? config->path : "");
   if (fail_open) {
     if (open_sets_error)
       SET_ERRNO(ERROR_WEBCAM_IN_USE, "Injected busy camera");
@@ -44,7 +43,8 @@ static session_capture_ctx_t *video_open(const session_capture_config_t *config)
   synthetic.enable_audio = false;
   return session_capture_create(&synthetic);
 }
-static asciichat_error_t video_spawn(thread_pool_t *pool, void *(*fn)(void *), void *arg, int order, const char *name) {
+static asciichat_error_t video_spawn(thread_pool_t *pool, void *(*fn)(void *),
+                                     void *arg, int order, const char *name) {
   (void)pool;
   REQUIRE((order) == (2));
   REQUIRE(std::strcmp((name), ("webcam_capture")) == 0);
@@ -66,7 +66,10 @@ static image_t *video_read(session_capture_ctx_t *capture) {
     return NULL;
   return session_capture_read_frame(capture);
 }
-static asciichat_error_t video_encoded(client_connection_t *connection, const void *pixels, uint32_t width, uint32_t height, video_codec_t codec, bool *encoding_failed) {
+static asciichat_error_t video_encoded(client_connection_t *connection,
+                                       const void *pixels, uint32_t width,
+                                       uint32_t height, video_codec_t codec,
+                                       bool *encoding_failed) {
   (void)connection;
   (void)pixels;
   REQUIRE((codec == VIDEO_CODEC_H264 || codec == VIDEO_CODEC_H265));
@@ -80,7 +83,9 @@ static asciichat_error_t video_encoded(client_connection_t *connection, const vo
   *encoding_failed = false;
   return wire_result;
 }
-static asciichat_error_t video_raw(client_connection_t *connection, const void *pixels, uint32_t width, uint32_t height, uint32_t format) {
+static asciichat_error_t video_raw(client_connection_t *connection,
+                                   const void *pixels, uint32_t width,
+                                   uint32_t height, uint32_t format) {
   (void)connection;
   REQUIRE((pixels) != nullptr);
   REQUIRE((width) > (0));
@@ -107,7 +112,8 @@ static asciichat_error_t video_raw(client_connection_t *connection, const void *
 #undef session_capture_create
 
 static client_connection_t video_connection;
-static asciichat_error_t video_send(acip_transport_t *transport, const void *data, size_t length) {
+static asciichat_error_t video_send(acip_transport_t *transport,
+                                    const void *data, size_t length) {
   (void)transport;
   (void)data;
   (void)length;
@@ -117,7 +123,8 @@ static bool video_connected(acip_transport_t *transport) {
   (void)transport;
   return true;
 }
-static const acip_transport_methods_t video_methods = {.send = video_send, .is_connected = video_connected};
+static const acip_transport_methods_t video_methods = {
+    .send = video_send, .is_connected = video_connected};
 static acip_transport_t video_transport = {.methods = &video_methods};
 static session_display_ctx_t *owned_display;
 static void setup(void) {
@@ -169,7 +176,10 @@ static void run_worker(void) {
   REQUIRE(capture_thread_exited(&video_connection));
   capture_stop_thread(&video_connection);
 }
-TEST_CASE("client_video_contract/capture_selection_prioritizes_url_then_stdin_file_test_pattern_and_camera", "[client_video_contract] [contract]") {
+TEST_CASE(
+    "client_video_contract/"
+    "capture_selection_prioritizes_url_then_stdin_file_test_pattern_and_camera",
+    "[client_video_contract] [contract]") {
   for (unsigned scenario = 0; scenario < 5; ++scenario) {
     options_t *v = video_options();
     v->media_url[0] = v->media_file[0] = 0;
@@ -179,7 +189,8 @@ TEST_CASE("client_video_contract/capture_selection_prioritizes_url_then_stdin_fi
     v->webcam_index = 4;
     v->fps = scenario ? 60 : 0;
     if (scenario == 0) {
-      SAFE_STRNCPY(v->media_url, "http://127.0.0.1/local", sizeof(v->media_url));
+      SAFE_STRNCPY(v->media_url, "http://127.0.0.1/local",
+                   sizeof(v->media_url));
       SAFE_STRNCPY(v->media_file, "ignored", sizeof(v->media_file));
     }
     if (scenario == 1) {
@@ -192,7 +203,9 @@ TEST_CASE("client_video_contract/capture_selection_prioritizes_url_then_stdin_fi
       v->test_pattern = false;
     video_publish(v);
     REQUIRE((capture_init()) == (0));
-    const media_source_type_t expected[] = {MEDIA_SOURCE_FILE, MEDIA_SOURCE_STDIN, MEDIA_SOURCE_FILE, MEDIA_SOURCE_TEST, MEDIA_SOURCE_WEBCAM};
+    const media_source_type_t expected[] = {
+        MEDIA_SOURCE_FILE, MEDIA_SOURCE_STDIN, MEDIA_SOURCE_FILE,
+        MEDIA_SOURCE_TEST, MEDIA_SOURCE_WEBCAM};
     REQUIRE((chosen_config.type) == (expected[scenario]));
     REQUIRE((chosen_config.target_fps) == (scenario ? 60 : 144));
     REQUIRE(chosen_config.resize_for_network);
@@ -211,7 +224,10 @@ TEST_CASE("client_video_contract/capture_selection_prioritizes_url_then_stdin_fi
     REQUIRE((capture_get_context()) == nullptr);
   }
 }
-TEST_CASE("client_video_contract/capture_factory_preserves_specific_failure_and_supplies_a_fallback_error", "[client_video_contract] [contract]") {
+TEST_CASE(
+    "client_video_contract/"
+    "capture_factory_preserves_specific_failure_and_supplies_a_fallback_error",
+    "[client_video_contract] [contract]") {
   fail_open = true;
   open_sets_error = true;
   REQUIRE((capture_init()) == (ERROR_WEBCAM_IN_USE));
@@ -223,7 +239,10 @@ TEST_CASE("client_video_contract/capture_factory_preserves_specific_failure_and_
   REQUIRE(HAS_ERRNO(&error));
   REQUIRE((error.code) == (ERROR_MEDIA_INIT));
 }
-TEST_CASE("client_video_contract/capture_worker_start_failure_is_retryable_and_existing_worker_is_not_duplicated", "[client_video_contract] [contract]") {
+TEST_CASE("client_video_contract/"
+          "capture_worker_start_failure_is_retryable_and_existing_worker_is_"
+          "not_duplicated",
+          "[client_video_contract] [contract]") {
   REQUIRE((capture_start_thread(&video_connection)) == (0));
   REQUIRE((spawn_calls) == (0));
   start_capture();
@@ -242,7 +261,10 @@ TEST_CASE("client_video_contract/capture_worker_start_failure_is_retryable_and_e
   capture_stop_thread(NULL);
   REQUIRE(!(video_connection.capture_thread_created));
 }
-TEST_CASE("client_video_contract/automatic_codec_failure_falls_back_to_h264_then_raw_without_losing_connection", "[client_video_contract] [contract]") {
+TEST_CASE("client_video_contract/"
+          "automatic_codec_failure_falls_back_to_h264_then_raw_without_losing_"
+          "connection",
+          "[client_video_contract] [contract]") {
   options_t *v = video_options();
   SAFE_STRNCPY(v->video_codec, "auto", sizeof(v->video_codec));
   video_publish(v);
@@ -256,14 +278,18 @@ TEST_CASE("client_video_contract/automatic_codec_failure_falls_back_to_h264_then
   REQUIRE(!(atomic_load_bool(&g_should_exit)));
 }
 
-TEST_CASE("client_video_contract/encoder_availability_probe_does_not_create_client_errors", "[client_video_contract] [contract]") {
+TEST_CASE("client_video_contract/"
+          "encoder_availability_probe_does_not_create_client_errors",
+          "[client_video_contract] [contract]") {
   asciichat_errno_scope_t scope = errno_scope_begin();
   (void)video_encoder_is_available(VIDEO_CODEC_H265);
   (void)video_encoder_is_available(VIDEO_CODEC_H264);
   REQUIRE(errno_scope_is_clean(scope));
   errno_scope_end(scope, ASCIICHAT_ERRNO_HANDLED);
 }
-TEST_CASE("client_video_contract/forced_codec_failure_requests_exit_without_falling_back", "[client_video_contract] [contract]") {
+TEST_CASE("client_video_contract/"
+          "forced_codec_failure_requests_exit_without_falling_back",
+          "[client_video_contract] [contract]") {
   options_t *v = video_options();
   SAFE_STRNCPY(v->video_codec, "h264", sizeof(v->video_codec));
   video_publish(v);
@@ -274,14 +300,18 @@ TEST_CASE("client_video_contract/forced_codec_failure_requests_exit_without_fall
   REQUIRE((raw_calls) == (0));
   REQUIRE(atomic_load_bool(&g_should_exit));
 }
-TEST_CASE("client_video_contract/capture_decode_failure_requests_exit_before_encoding_any_frame", "[client_video_contract] [contract]") {
+TEST_CASE("client_video_contract/"
+          "capture_decode_failure_requests_exit_before_encoding_any_frame",
+          "[client_video_contract] [contract]") {
   start_capture();
   frame_mode = 1;
   run_worker();
   REQUIRE((encoded_calls) == (0));
   REQUIRE(atomic_load_bool(&g_should_exit));
 }
-TEST_CASE("client_video_contract/missing_frame_can_wait_for_later_capture_without_losing_connection", "[client_video_contract] [contract]") {
+TEST_CASE("client_video_contract/"
+          "missing_frame_can_wait_for_later_capture_without_losing_connection",
+          "[client_video_contract] [contract]") {
   start_capture();
   frame_mode = 2;
   run_worker();
@@ -289,7 +319,10 @@ TEST_CASE("client_video_contract/missing_frame_can_wait_for_later_capture_withou
   REQUIRE((raw_calls) == (0));
   REQUIRE(!(server_connection_is_lost(&video_connection)));
 }
-TEST_CASE("client_video_contract/local_video_rejection_is_dropped_while_transport_failure_marks_connection_lost", "[client_video_contract] [contract]") {
+TEST_CASE("client_video_contract/"
+          "local_video_rejection_is_dropped_while_transport_failure_marks_"
+          "connection_lost",
+          "[client_video_contract] [contract]") {
   start_capture();
   wire_result = ERROR_INVALID_PARAM;
   run_worker();
@@ -301,7 +334,9 @@ TEST_CASE("client_video_contract/local_video_rejection_is_dropped_while_transpor
   run_worker();
   REQUIRE(server_connection_is_lost(&video_connection));
 }
-TEST_CASE("client_video_contract/raw_codec_and_requested_encoded_codec_send_a_frame_without_fallback", "[client_video_contract] [contract]") {
+TEST_CASE("client_video_contract/"
+          "raw_codec_and_requested_encoded_codec_send_a_frame_without_fallback",
+          "[client_video_contract] [contract]") {
   options_t *v = video_options();
   SAFE_STRNCPY(v->video_codec, "raw", sizeof(v->video_codec));
   video_publish(v);
@@ -317,8 +352,12 @@ TEST_CASE("client_video_contract/raw_codec_and_requested_encoded_codec_send_a_fr
   REQUIRE((encoded_calls) == (1));
   REQUIRE((raw_calls) == (1));
 }
-TEST_CASE("client_video_contract/display_adapter_honors_first_frame_and_keeps_borrowed_display_alive_after_cleanup", "[client_video_contract] [contract]") {
-  session_display_config_t config = {.snapshot_mode = true, .color_mode = TERM_COLOR_NONE};
+TEST_CASE("client_video_contract/"
+          "display_adapter_honors_first_frame_and_keeps_borrowed_display_alive_"
+          "after_cleanup",
+          "[client_video_contract] [contract]") {
+  session_display_config_t config = {.snapshot_mode = true,
+                                     .color_mode = TERM_COLOR_NONE};
   owned_display = session_display_create(&config);
   REQUIRE((owned_display) != nullptr);
   display_set_context(owned_display);
@@ -349,7 +388,10 @@ TEST_CASE("client_video_contract/display_adapter_honors_first_frame_and_keeps_bo
   display_set_context(NULL);
 }
 
-TEST_CASE("client_video_contract/display_initialization_selects_local_controls_for_file_url_and_stdin_and_releases_them", "[client_video_contract] [contract]") {
+TEST_CASE("client_video_contract/"
+          "display_initialization_selects_local_controls_for_file_url_and_"
+          "stdin_and_releases_them",
+          "[client_video_contract] [contract]") {
   for (unsigned scenario = 0; scenario < 4; ++scenario) {
     options_t *v = video_options();
     v->media_url[0] = v->media_file[0] = 0;
@@ -361,7 +403,8 @@ TEST_CASE("client_video_contract/display_initialization_selects_local_controls_f
     if (scenario == 2)
       SAFE_STRNCPY(v->media_file, "-", sizeof(v->media_file));
     if (scenario == 3) {
-      SAFE_STRNCPY(v->media_url, "http://127.0.0.1/local", sizeof(v->media_url));
+      SAFE_STRNCPY(v->media_url, "http://127.0.0.1/local",
+                   sizeof(v->media_url));
       SAFE_STRNCPY(v->media_file, "ignored", sizeof(v->media_file));
     }
     video_publish(v);
@@ -370,7 +413,8 @@ TEST_CASE("client_video_contract/display_initialization_selects_local_controls_f
     REQUIRE((owned_display) != nullptr);
     if (scenario) {
       REQUIRE((g_display_capture_ctx) != nullptr);
-      REQUIRE((chosen_config.type) == (scenario == 2 ? MEDIA_SOURCE_STDIN : MEDIA_SOURCE_FILE));
+      REQUIRE((chosen_config.type) ==
+              (scenario == 2 ? MEDIA_SOURCE_STDIN : MEDIA_SOURCE_FILE));
       if (scenario == 3)
         REQUIRE(std::strcmp((chosen_path), ("http://127.0.0.1/local")) == 0);
     } else
@@ -384,7 +428,10 @@ TEST_CASE("client_video_contract/display_initialization_selects_local_controls_f
     owned_display = NULL;
   }
 }
-TEST_CASE("client_video_contract/local_capture_failure_degrades_keyboard_controls_while_display_remains_available", "[client_video_contract] [contract]") {
+TEST_CASE("client_video_contract/"
+          "local_capture_failure_degrades_keyboard_controls_while_display_"
+          "remains_available",
+          "[client_video_contract] [contract]") {
   options_t *v = video_options();
   SAFE_STRNCPY(v->media_file, "unavailable.ppm", sizeof(v->media_file));
   video_publish(v);

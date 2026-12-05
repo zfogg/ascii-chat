@@ -1,20 +1,25 @@
-#include <catch2/catch_approx.hpp>
-#include <catch2/catch_test_macros.hpp>
-#include <ascii-chat/video/anim/test_pattern.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/video/anim/controller.h>
 #include <ascii-chat/video/anim/digital_rain.h>
-#include <ascii-chat/common.h>
+#include <ascii-chat/video/anim/test_pattern.h>
+#include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
 #include <math.h>
 #include <string.h>
 
 static animation_config_t config(animation_type_t type) {
-  return (animation_config_t){.type = type, .fps = 10, .speed = 1, .hidden_policy = ANIMATION_HIDDEN_PAUSE};
+  return (animation_config_t){.type = type,
+                              .fps = 10,
+                              .speed = 1,
+                              .hidden_policy = ANIMATION_HIDDEN_PAUSE};
 }
 
-TEST_CASE("animation/clock_pause_visibility_speed_and_reset", "[animation] [unit]") {
+TEST_CASE("animation/clock_pause_visibility_speed_and_reset",
+          "[animation] [unit]") {
   animation_t a;
   animation_sample_t s;
-  REQUIRE((animation_init(&a, "test_animation", config(ANIMATION_SPLASH_RAINBOW))) == (ASCIICHAT_OK));
+  REQUIRE((animation_init(&a, "test_animation",
+                          config(ANIMATION_SPLASH_RAINBOW))) == (ASCIICHAT_OK));
   REQUIRE((animation_update(&a, 1000000000, &s)) == (ASCIICHAT_OK));
   REQUIRE(s.changed);
   REQUIRE((s.next_frame_ns) == (1100000000));
@@ -41,7 +46,8 @@ TEST_CASE("animation/clock_pause_visibility_speed_and_reset", "[animation] [unit
   animation_destroy(&a);
 }
 
-TEST_CASE("animation/independent_clocks_and_hidden_continue", "[animation] [unit]") {
+TEST_CASE("animation/independent_clocks_and_hidden_continue",
+          "[animation] [unit]") {
   animation_t a, b;
   animation_sample_t sa, sb;
   animation_config_t c = config(ANIMATION_RAINBOW_FILTER);
@@ -60,11 +66,14 @@ TEST_CASE("animation/independent_clocks_and_hidden_continue", "[animation] [unit
   animation_destroy(&b);
 }
 
-TEST_CASE("animation/deterministic_color_and_invalid_targets", "[animation] [unit]") {
+TEST_CASE("animation/deterministic_color_and_invalid_targets",
+          "[animation] [unit]") {
   animation_sample_t s;
   rgb_pixel_t first, later;
-  animation_target_t t = {.type = ANIMATION_TARGET_COLOR, .color = {.out = &first}};
-  for (int type = ANIMATION_SPLASH_RAINBOW; type <= ANIMATION_RAINBOW_FILTER; type += 2) {
+  animation_target_t t = {.type = ANIMATION_TARGET_COLOR,
+                          .color = {.out = &first}};
+  for (int type = ANIMATION_SPLASH_RAINBOW; type <= ANIMATION_RAINBOW_FILTER;
+       type += 2) {
     animation_sample_at(config(static_cast<animation_type_t>(type)), 0, &s);
     REQUIRE((animation_apply(&s, &t)) == (ASCIICHAT_OK));
     REQUIRE((first.r) == (255));
@@ -77,14 +86,17 @@ TEST_CASE("animation/deterministic_color_and_invalid_targets", "[animation] [uni
   }
   s.type = ANIMATION_TEST_PATTERN;
   REQUIRE((animation_apply(&s, &t)) != (ASCIICHAT_OK));
-  REQUIRE((animation_sample_at(config(ANIMATION_RAINBOW_FILTER), NAN, &s)) != (ASCIICHAT_OK));
+  REQUIRE((animation_sample_at(config(ANIMATION_RAINBOW_FILTER), NAN, &s)) !=
+          (ASCIICHAT_OK));
 }
 
-TEST_CASE("animation/shared_test_patterns_are_deterministic_and_animated", "[animation] [unit]") {
+TEST_CASE("animation/shared_test_patterns_are_deterministic_and_animated",
+          "[animation] [unit]") {
   test_pattern_t *pattern = NULL;
   REQUIRE((test_pattern_create(80, 60, &pattern)) == (ASCIICHAT_OK));
   rgb_pixel_t previous[80 * 60], repeat[80 * 60];
-  animation_target_t target = {.type = ANIMATION_TARGET_TEST_PATTERN, .test_pattern = {.context = pattern}};
+  animation_target_t target = {.type = ANIMATION_TARGET_TEST_PATTERN,
+                               .test_pattern = {.context = pattern}};
   for (int index = 0; index < 2; ++index) {
     target.test_pattern.index = index;
     animation_sample_t sample = {.type = ANIMATION_TEST_PATTERN};
@@ -92,15 +104,18 @@ TEST_CASE("animation/shared_test_patterns_are_deterministic_and_animated", "[ani
     memcpy(previous, test_pattern_image(pattern)->pixels, sizeof(previous));
     sample.seconds = 1;
     REQUIRE((animation_apply(&sample, &target)) == (ASCIICHAT_OK));
-    REQUIRE((memcmp(previous, test_pattern_image(pattern)->pixels, sizeof(previous))) != (0));
+    REQUIRE((memcmp(previous, test_pattern_image(pattern)->pixels,
+                    sizeof(previous))) != (0));
     memcpy(repeat, test_pattern_image(pattern)->pixels, sizeof(repeat));
     REQUIRE((animation_apply(&sample, &target)) == (ASCIICHAT_OK));
-    REQUIRE((memcmp(repeat, test_pattern_image(pattern)->pixels, sizeof(repeat))) == (0));
+    REQUIRE((memcmp(repeat, test_pattern_image(pattern)->pixels,
+                    sizeof(repeat))) == (0));
   }
   test_pattern_destroy(pattern);
 }
 
-TEST_CASE("animation/rain_clock_reset_and_rainbow_composition", "[animation] [unit]") {
+TEST_CASE("animation/rain_clock_reset_and_rainbow_composition",
+          "[animation] [unit]") {
   digital_rain_t *rain = digital_rain_init(4, 1);
   REQUIRE((rain) != nullptr);
   const char *input = "\033[38;2;255;0;0mABCD\033[0m";
@@ -113,7 +128,8 @@ TEST_CASE("animation/rain_clock_reset_and_rainbow_composition", "[animation] [un
   animation_sample_t s;
   animation_sample_at(config(ANIMATION_RAINBOW_FILTER), 1, &s);
   char *combined = NULL;
-  animation_target_t t = {.type = ANIMATION_TARGET_ANSI, .ansi = {.input = b, .out = &combined}};
+  animation_target_t t = {.type = ANIMATION_TARGET_ANSI,
+                          .ansi = {.input = b, .out = &combined}};
   REQUIRE((animation_apply(&s, &t)) == (ASCIICHAT_OK));
   REQUIRE((combined) != nullptr);
   REQUIRE(std::strcmp((b), (combined)) != 0);

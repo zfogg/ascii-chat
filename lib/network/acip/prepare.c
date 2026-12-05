@@ -1,5 +1,5 @@
-#include <ascii-chat/network/acip/prepare.h>
 #include <ascii-chat/crypto/session.h>
+#include <ascii-chat/network/acip/prepare.h>
 #include <ascii-chat/network/crc32.h>
 #include <ascii-chat/util/endian.h>
 #include <string.h>

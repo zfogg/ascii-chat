@@ -2,25 +2,26 @@
  * @file network/acip/acds_handlers.c
  * @brief ACIP Discovery Server (ACDS) packet handlers with O(1) dispatch
  *
- * Implements O(1) array-based packet dispatching for ascii-chat Discovery Server.
- * Handles ACIP packets 6000-6199: session management, WebRTC signaling, discovery, host election.
+ * Implements O(1) array-based packet dispatching for ascii-chat Discovery
+ * Server. Handles ACIP packets 6000-6199: session management, WebRTC signaling,
+ * discovery, host election.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
  */
 
-#include <ascii-chat/network/acip/acds_handlers.h>
+#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/network/acip/acds_client.h>
+#include <ascii-chat/network/acip/acds_handlers.h>
 #include <ascii-chat/network/acip/messages.h>
 #include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/network/consensus/handoff.h>
 #include <ascii-chat/network/packet/packet.h>
-#include <ascii-chat/log/log.h>
-#include <ascii-chat/asciichat_errno.h>
-#include <ascii-chat/common.h>
 #include <ascii-chat/util/endian.h>
 #include <string.h>
-#include <ascii-chat/network/consensus/handoff.h>
 
 // =============================================================================
 // ACDS Handler Function Types and Hash Table
@@ -115,7 +116,10 @@ asciichat_error_t acip_handle_acds_packet(acip_transport_t *transport, packet_ty
   }
 
   if (type == PACKET_TYPE_ACIP_NETWORK_QUALITY) {
-    log_debug_every(US_PER_SEC_INT, "★ ACIP_HANDLE_ACDS_PACKET: Dispatching type=%u (NETWORK_QUALITY) from %s, payload_len=%zu", type, client_ip, payload_len);
+    log_debug_every(US_PER_SEC_INT,
+                    "★ ACIP_HANDLE_ACDS_PACKET: Dispatching type=%u "
+                    "(NETWORK_QUALITY) from %s, payload_len=%zu",
+                    type, client_ip, payload_len);
   }
 
   if ((unsigned)type == CONSENSUS_HANDOFF_PACKET) {
@@ -165,7 +169,8 @@ static asciichat_error_t handle_acds_session_create(const void *payload, size_t 
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid session key count/index");
 
   // Multi-key protocol: validate parameters only for first key (key_index == 0)
-  // total_keys > 0 indicates multi-key mode; skip validation for subsequent keys
+  // total_keys > 0 indicates multi-key mode; skip validation for subsequent
+  // keys
   if (req->key_index == 0 || req->total_keys == 0) {
     // Validate session parameters for first key or single-key mode
     if (req->max_participants == 0 || req->max_participants > MAX_SESSION_PARTICIPANTS) {
@@ -173,7 +178,10 @@ static asciichat_error_t handle_acds_session_create(const void *payload, size_t 
     }
 
     if (req->session_type > 1) {
-      return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid session_type: %u from %s (expected: 0=DIRECT_TCP or 1=WEBRTC)", req->session_type, client_ip);
+      return SET_ERRNO(ERROR_INVALID_PARAM,
+                       "Invalid session_type: %u from %s (expected: "
+                       "0=DIRECT_TCP or 1=WEBRTC)",
+                       req->session_type, client_ip);
     }
 
     // Validate server port (0 = system assigned, 1-65535 = valid)
@@ -251,7 +259,8 @@ static asciichat_error_t handle_acds_webrtc_sdp(const void *payload, size_t payl
 
   const acip_webrtc_sdp_t *sdp = (const acip_webrtc_sdp_t *)payload;
 
-  // Validate sdp_len against actual payload size (convert from network byte order)
+  // Validate sdp_len against actual payload size (convert from network byte
+  // order)
   uint16_t sdp_len_host = NET_TO_HOST_U16(sdp->sdp_len);
   size_t expected_size = sizeof(acip_webrtc_sdp_t) + sdp_len_host;
   if (expected_size > payload_len) {
@@ -273,7 +282,8 @@ static asciichat_error_t handle_acds_webrtc_ice(const void *payload, size_t payl
 
   const acip_webrtc_ice_t *ice = (const acip_webrtc_ice_t *)payload;
 
-  // Validate candidate_len against actual payload size (convert from network byte order)
+  // Validate candidate_len against actual payload size (convert from network
+  // byte order)
   uint16_t candidate_len_host = NET_TO_HOST_U16(ice->candidate_len);
   size_t expected_size = sizeof(acip_webrtc_ice_t) + candidate_len_host;
   if (expected_size > payload_len) {

@@ -8,12 +8,12 @@
 #define H265_ASCII_SCRATCH_ROWS 64
 
 #include "server.h"
-#include <ascii-chat/video/h265/decoder.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/limits.h>
 #include <ascii-chat/debug/named.h>
-#include <string.h>
+#include <ascii-chat/video/h265/decoder.h>
 #include <stdlib.h>
+#include <string.h>
 
 typedef struct {
   uint32_t client_id;
@@ -26,12 +26,14 @@ typedef struct {
 } h265_client_decoder_t;
 
 /**
- * @brief The useful part of h265 client decoder is in `client_id`, `decoder`, `last_width`, `last_height`: together
- * they describe what is pending, who owns it, and how much data is valid. Keep the object with its parent operation and
+ * @brief The useful part of h265 client decoder is in `client_id`, `decoder`,
+ * `last_width`, `last_height`: together they describe what is pending, who owns
+ * it, and how much data is valid. Keep the object with its parent operation and
  * use the parent cleanup path.
- * @brief h265 server context keeps the values that move through the subsystem: `active_client_count`. Some members are
- * pointers into caller- or subsystem-owned memory, so lifetime follows the API that populated them rather than the
- * struct copy itself.
+ * @brief h265 server context keeps the values that move through the subsystem:
+ * `active_client_count`. Some members are pointers into caller- or
+ * subsystem-owned memory, so lifetime follows the API that populated them
+ * rather than the struct copy itself.
  */
 typedef struct h265_server_context {
   h265_client_decoder_t clients[MAX_CLIENTS];

@@ -2,12 +2,12 @@
 #define SIMD_CELL_NEON 1
 #define SIMD_CELL_ISA neon
 #include "../simd/pack.c"
+#include <ascii-chat/util/string.h>
+#include <ascii-chat/video/ascii/neon.h>
 #include <ascii-chat/video/ascii/render/common.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/util/string.h>
-#include <ascii-chat/video/ascii/neon.h>
 char *render_halfblocks_neon(const uint8_t *rgb, int width, int height, int stride, ascii_color_t mode) {
   if (width <= 0 || height <= 0)
     return platform_strdup("");

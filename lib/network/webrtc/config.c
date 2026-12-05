@@ -1,8 +1,8 @@
 #include <ascii-chat/network/webrtc/config.h>
+#include <ascii-chat/util/string.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/util/string.h>
 #include <options/options.h>
 #include <string.h>
 

@@ -7,15 +7,15 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define VIDEO_RGBA_COLOR_FILTER_RAINBOW_CODE_BUFFER_SIZE 32
 
-#include <ascii-chat/video/anim/controller.h>
 #include "../anim/backends.h"
-#include <ascii-chat/video/rgba/color_filter.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/util/string.h>
 #include <ascii-chat/debug/memory.h>
-#include <string.h>
+#include <ascii-chat/util/string.h>
+#include <ascii-chat/video/anim/controller.h>
+#include <ascii-chat/video/rgba/color_filter.h>
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
 
 /**
  * @brief Color filter registry with metadata for all 11 filters
@@ -24,7 +24,8 @@
  * - name: Human-readable name for logging/help
  * - cli_name: CLI argument name (used in --color-filter option)
  * - r, g, b: RGB color values for this filter
- * - foreground_on_bg: Rendering mode (true=color on white, false=white on color)
+ * - foreground_on_bg: Rendering mode (true=color on white, false=white on
+ * color)
  */
 static const color_filter_def_t color_filter_registry[COLOR_FILTER_COUNT] = {
     [COLOR_FILTER_NONE] =
@@ -170,7 +171,8 @@ color_filter_t color_filter_from_cli_name(const char *cli_name) {
 /**
  * Calculate rainbow color from time
  * Cycles through full spectrum over 3.5 seconds
- * This is the centralized rainbow implementation used by both matrix and color filter
+ * This is the centralized rainbow implementation used by both matrix and color
+ * filter
  */
 void color_filter_calculate_rainbow(float time, uint8_t *r, uint8_t *g, uint8_t *b) {
   // Cycle period: 3.5 seconds
@@ -262,9 +264,9 @@ void color_filter_calculate_rainbow(float time, uint8_t *r, uint8_t *g, uint8_t 
  */
 static inline void colorize_grayscale_pixel(uint8_t gray, const color_filter_def_t *filter, uint8_t *out_r, uint8_t *out_g, uint8_t *out_b) {
   if (filter->foreground_on_bg) {
-    // Black-on-white mode: dark pixels get full color, light pixels become white
-    // Blend: color * (255 - gray) + white * gray, all / 255
-    // When gray=0 (black), we get full color. When gray=255 (white), we get white.
+    // Black-on-white mode: dark pixels get full color, light pixels become
+    // white Blend: color * (255 - gray) + white * gray, all / 255 When gray=0
+    // (black), we get full color. When gray=255 (white), we get white.
     *out_r = (uint8_t)((filter->r * (255U - gray) + 255U * gray) / 255U);
     *out_g = (uint8_t)((filter->g * (255U - gray) + 255U * gray) / 255U);
     *out_b = (uint8_t)((filter->b * (255U - gray) + 255U * gray) / 255U);
@@ -301,7 +303,8 @@ int apply_color_filter(uint8_t *pixels, uint32_t width, uint32_t height, uint32_
     };
 
     // Process each pixel with minimum brightness to prevent black
-    // Minimum brightness is 70% to ensure rainbow colors stay vibrant even for dark input
+    // Minimum brightness is 70% to ensure rainbow colors stay vibrant even for
+    // dark input
     const uint8_t min_brightness = 179; // 70% of 255
 
     for (uint32_t y = 0; y < height; y++) {
@@ -420,7 +423,8 @@ char *rainbow_render_ansi_at(const char *ansi_string, float time_seconds) {
         // Move source past the old code
         src = ansi_end + 1;
       } else {
-        // Preserve a malformed trailing sequence without duplicating the prefix.
+        // Preserve a malformed trailing sequence without duplicating the
+        // prefix.
         size_t remaining = strlen(ansi_start);
         memcpy(dst, ansi_start, remaining);
         dst += remaining;

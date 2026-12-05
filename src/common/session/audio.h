@@ -36,10 +36,10 @@
 
 #pragma once
 
+#include <ascii-chat/asciichat_errno.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <ascii-chat/asciichat_errno.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -47,7 +47,8 @@ extern "C" {
 
 /* ============================================================================
  * Session Audio Context
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Opaque session audio context handle

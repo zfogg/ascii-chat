@@ -1,18 +1,19 @@
+#include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators_all.hpp>
 #include <iterator>
-#include <catch2/catch_test_macros.hpp>
-#include <string.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
-#include <ascii-chat/video/ascii/output_buffer.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/tests/logging.h>
+#include <ascii-chat/video/ascii/output_buffer.h>
 
 // Use the enhanced macro to create complete test suite with default log levels
 /* ============================================================================
  * Basic Buffer Operations Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("output_buffer/ob_reserve_basic", "[output_buffer] [unit]") {
   outbuf_t ob = {0};
@@ -129,7 +130,8 @@ TEST_CASE("output_buffer/ob_term_basic", "[output_buffer] [unit]") {
 
 /* ============================================================================
  * Number Formatting Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 // Parameterized test for ob_u8 with different values
 typedef struct {
@@ -150,7 +152,8 @@ static ob_u8_test_case_t ob_u8_cases[] = {
 };
 
 TEST_CASE("output_buffer/ob_u8_values", "[output_buffer] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(ob_u8_cases), std::end(ob_u8_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(ob_u8_cases), std::end(ob_u8_cases)));
   auto *tc = &generated_case;
   outbuf_t ob = {0};
 
@@ -183,7 +186,8 @@ static ob_u32_test_case_t ob_u32_cases[] = {
 };
 
 TEST_CASE("output_buffer/ob_u32_values", "[output_buffer] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(ob_u32_cases), std::end(ob_u32_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(ob_u32_cases), std::end(ob_u32_cases)));
   auto *tc = &generated_case;
   outbuf_t ob = {0};
 
@@ -196,9 +200,11 @@ TEST_CASE("output_buffer/ob_u32_values", "[output_buffer] [unit]") {
 
 /* ============================================================================
  * ANSI Escape Sequence Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
-TEST_CASE("output_buffer/emit_set_truecolor_fg_basic", "[output_buffer] [unit]") {
+TEST_CASE("output_buffer/emit_set_truecolor_fg_basic",
+          "[output_buffer] [unit]") {
   outbuf_t ob = {0};
 
   emit_set_truecolor_fg(&ob, 255, 128, 64);
@@ -210,7 +216,8 @@ TEST_CASE("output_buffer/emit_set_truecolor_fg_basic", "[output_buffer] [unit]")
   SAFE_FREE(ob.buf);
 }
 
-TEST_CASE("output_buffer/emit_set_truecolor_bg_basic", "[output_buffer] [unit]") {
+TEST_CASE("output_buffer/emit_set_truecolor_bg_basic",
+          "[output_buffer] [unit]") {
   outbuf_t ob = {0};
 
   emit_set_truecolor_bg(&ob, 0, 255, 128);
@@ -222,7 +229,8 @@ TEST_CASE("output_buffer/emit_set_truecolor_bg_basic", "[output_buffer] [unit]")
   SAFE_FREE(ob.buf);
 }
 
-TEST_CASE("output_buffer/emit_set_256_color_fg_basic", "[output_buffer] [unit]") {
+TEST_CASE("output_buffer/emit_set_256_color_fg_basic",
+          "[output_buffer] [unit]") {
   outbuf_t ob = {0};
 
   emit_set_256_color_fg(&ob, 42);
@@ -234,7 +242,8 @@ TEST_CASE("output_buffer/emit_set_256_color_fg_basic", "[output_buffer] [unit]")
   SAFE_FREE(ob.buf);
 }
 
-TEST_CASE("output_buffer/emit_set_256_color_bg_basic", "[output_buffer] [unit]") {
+TEST_CASE("output_buffer/emit_set_256_color_bg_basic",
+          "[output_buffer] [unit]") {
   outbuf_t ob = {0};
 
   emit_set_256_color_bg(&ob, 200);
@@ -282,7 +291,8 @@ TEST_CASE("output_buffer/emit_set_bg_basic", "[output_buffer] [unit]") {
 
 /* ============================================================================
  * REP (Repetition) Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("output_buffer/rep_is_profitable_basic", "[output_buffer] [unit]") {
   // Test various run lengths
@@ -291,8 +301,9 @@ TEST_CASE("output_buffer/rep_is_profitable_basic", "[output_buffer] [unit]") {
   REQUIRE((rep_is_profitable(2)) == (false));
   REQUIRE((rep_is_profitable(3)) == (false)); // 3 total chars: manual=3, REP=5
   REQUIRE((rep_is_profitable(4)) == (false)); // 4 total chars: manual=4, REP=5
-  REQUIRE((rep_is_profitable(5)) == (false)); // 5 total chars: manual=5, REP=5 (equal)
-  REQUIRE((rep_is_profitable(6)) == (true));  // 6 total chars: manual=6, REP=5
+  REQUIRE((rep_is_profitable(5)) ==
+          (false)); // 5 total chars: manual=5, REP=5 (equal)
+  REQUIRE((rep_is_profitable(6)) == (true)); // 6 total chars: manual=6, REP=5
   REQUIRE((rep_is_profitable(10)) == (true));
   REQUIRE((rep_is_profitable(100)) == (true));
 }
@@ -323,7 +334,8 @@ TEST_CASE("output_buffer/emit_rep_large", "[output_buffer] [unit]") {
 
 /* ============================================================================
  * Digits Calculation Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("output_buffer/digits_u32_basic", "[output_buffer] [unit]") {
   REQUIRE((digits_u32(0)) == (1));
@@ -345,7 +357,8 @@ TEST_CASE("output_buffer/digits_u32_basic", "[output_buffer] [unit]") {
 
 /* ============================================================================
  * Complex Operations Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("output_buffer/complex_ansi_sequence", "[output_buffer] [unit]") {
   outbuf_t ob = {0};
@@ -403,7 +416,8 @@ TEST_CASE("output_buffer/large_buffer_operations", "[output_buffer] [unit]") {
 
 /* ============================================================================
  * Edge Cases and Error Handling Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("output_buffer/null_buffer_operations", "[output_buffer] [unit]") {
   // These should not crash

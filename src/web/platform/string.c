@@ -5,9 +5,9 @@
  */
 
 #include <ascii-chat/asciichat_errno.h>
-#include <string.h>
-#include <stddef.h>
 #include <stdarg.h>
+#include <stddef.h>
+#include <string.h>
 
 size_t platform_strlcpy(char *dst, const char *src, size_t size) {
   size_t src_len = strlen(src);

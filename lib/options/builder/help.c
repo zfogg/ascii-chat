@@ -19,19 +19,19 @@
 #define OPTIONS_BUILDER_HELP_COLORED_RESULT_BUFFER_SIZE 512
 #define OPTIONS_BUILDER_HELP_COLORED_OUTPUT_BUFFER_SIZE 2048
 
-#include <ascii-chat/options/builder/internal.h>
+#include <ascii-chat/common/constants.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/options/builder.h>
+#include <ascii-chat/options/builder/internal.h>
 #include <ascii-chat/options/common.h>
 #include <ascii-chat/options/layout.h>
-#include <ascii-chat/common/constants.h>
-#include <libplatform/terminal.h>
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/util/utf8.h>
-#include <ascii-chat/log/log.h>
+#include <errno.h>
+#include <libplatform/terminal.h>
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
-#include <errno.h>
-#include <limits.h>
 
 // ============================================================================
 // Programmatic Section Printers for Help Output
@@ -47,8 +47,10 @@
  * - Binary-level examples (OPTION_MODE_BINARY) don't get a mode name
  * - Discovery mode examples don't render mode name (treated like binary)
  *
- * @param mode_bitmask The mode bitmask (OPTION_MODE_SERVER, OPTION_MODE_CLIENT, etc.)
- * @return Mode name string (e.g., "server", "client", "mirror"), or NULL for binary/discovery
+ * @param mode_bitmask The mode bitmask (OPTION_MODE_SERVER, OPTION_MODE_CLIENT,
+ * etc.)
+ * @return Mode name string (e.g., "server", "client", "mirror"), or NULL for
+ * binary/discovery
  */
 static const char *get_mode_name_from_bitmask(uint32_t mode_bitmask) {
   // Skip binary-only examples (OPTION_MODE_BINARY = 0x100)
@@ -194,7 +196,8 @@ int options_config_calculate_max_col_width(const options_config_t *config) {
     if (desc->hide_from_mode_help || desc->hide_from_binary_help || !desc->group)
       continue;
 
-    // Build option display string with separate coloring for short and long flags
+    // Build option display string with separate coloring for short and long
+    // flags
     char opts_buf[BUFFER_SIZE_SMALL];
     if (desc->short_name != '\0') {
       char short_flag[OPTIONS_BUILDER_HELP_SHORT_FLAG_BUFFER_SIZE];
@@ -228,17 +231,19 @@ int options_config_calculate_max_col_width(const options_config_t *config) {
 
 /* ============================================================================
  * Per-Section Column Width Calculation (Abstract)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Calculate max column width for a specific section type
  *
  * Abstract function that calculates the maximum width needed for items
- * in a specific section (USAGE, EXAMPLES, MODES, OPTIONS, POSITIONAL_ARGUMENTS).
- * Capped at 75 characters.
+ * in a specific section (USAGE, EXAMPLES, MODES, OPTIONS,
+ * POSITIONAL_ARGUMENTS). Capped at 75 characters.
  *
  * @param config Options configuration
- * @param section_type Type of section: "usage", "examples", "modes", "options", or "positional"
+ * @param section_type Type of section: "usage", "examples", "modes", "options",
+ * or "positional"
  * @param mode Current mode (used for filtering)
  * @param for_binary_help Whether this is for binary-level help
  * @return Maximum width needed for this section (minimum 20, maximum 75)
@@ -257,7 +262,8 @@ static int calculate_section_max_col_width(const options_config_t *config, const
     if (config->num_usage_lines == 0)
       return 20;
 
-    // Get mode name for filtering usage lines (same logic as options_print_help_for_mode)
+    // Get mode name for filtering usage lines (same logic as
+    // options_print_help_for_mode)
     const char *mode_name = for_binary_help ? NULL : get_mode_name(mode);
 
     for (size_t i = 0; i < config->num_usage_lines; i++) {
@@ -336,8 +342,9 @@ static int calculate_section_max_col_width(const options_config_t *config, const
         max_width = w;
     }
 
-    // Allow examples to expand wider (no hard cap) - layout function will handle based on terminal width
-    // Previously capped at 75, but long URLs and other content may exceed this
+    // Allow examples to expand wider (no hard cap) - layout function will
+    // handle based on terminal width Previously capped at 75, but long URLs and
+    // other content may exceed this
   } else if (strcmp(section_type, "modes") == 0) {
     // Calculate max width for MODES section
     if (config->num_modes == 0)
@@ -539,7 +546,8 @@ static void print_examples_section(const options_config_t *config, FILE *stream,
       }
     }
 
-    // Add args/flags if present (flags=yellow, arguments=green, utility programs=white)
+    // Add args/flags if present (flags=yellow, arguments=green, utility
+    // programs=white)
     if (example->args) {
       // Only add space if we've already added something (binary name)
       if (len > 0) {
@@ -655,7 +663,8 @@ static void print_modes_section(const options_config_t *config, FILE *stream, in
 
   fprintf(stream, "%s\n", colored_string(LOG_COLOR_DEBUG, "MODES"));
 
-  // Print each mode with colored name using colored_string() and global column width
+  // Print each mode with colored name using colored_string() and global column
+  // width
   for (size_t i = 0; i < config->num_modes; i++) {
     char mode_buf[BUFFER_SIZE_SMALL];
     safe_snprintf(mode_buf, sizeof(mode_buf), "%s", colored_string(LOG_COLOR_FATAL, config->modes[i].name));
@@ -713,16 +722,19 @@ void options_config_print_usage(const options_config_t *config, FILE *stream) {
   asciichat_mode_t mode = MODE_DISCOVERY;
   bool for_binary_help = true;
 
-  // Calculate per-section column widths (each section is independent, capped at 75)
+  // Calculate per-section column widths (each section is independent, capped at
+  // 75)
   int usage_max_col_width = calculate_section_max_col_width(config, "usage", mode, for_binary_help);
   int modes_max_col_width = calculate_section_max_col_width(config, "modes", mode, for_binary_help);
   int examples_max_col_width = calculate_section_max_col_width(config, "examples", mode, for_binary_help);
   int options_max_col_width = calculate_section_max_col_width(config, "options", mode, for_binary_help);
 
-  // Print programmatically generated sections (USAGE, MODES, MODE-OPTIONS, EXAMPLES)
+  // Print programmatically generated sections (USAGE, MODES, MODE-OPTIONS,
+  // EXAMPLES)
   print_usage_section(config, stream, term_width, usage_max_col_width);
   print_modes_section(config, stream, term_width, modes_max_col_width);
-  print_mode_options_section(stream, term_width, 40); // Keep reasonable width for mode-options
+  print_mode_options_section(stream, term_width,
+                             40); // Keep reasonable width for mode-options
   print_examples_section(config, stream, term_width, examples_max_col_width, MODE_SERVER, true);
 
   // Build list of unique groups in order of first appearance
@@ -820,8 +832,9 @@ void options_config_print_usage(const options_config_t *config, FILE *stream) {
         desc_len += safe_snprintf(desc_str + desc_len, sizeof(desc_str) - desc_len, " [REQUIRED]");
       }
 
-      // Use layout function with section-specific column width for consistent alignment
-      // option_str already contains colored_string() results, so pass it directly
+      // Use layout function with section-specific column width for consistent
+      // alignment option_str already contains colored_string() results, so pass
+      // it directly
       layout_print_two_column_row(stream, option_str, desc_str, options_max_col_width, term_width, 2);
     }
   }
@@ -836,7 +849,8 @@ void options_config_print_usage(const options_config_t *config, FILE *stream) {
  * @brief Print only the USAGE section
  *
  * Splits usage printing from other sections to allow custom content
- * (like positional argument examples) to be inserted between USAGE and other sections.
+ * (like positional argument examples) to be inserted between USAGE and other
+ * sections.
  */
 void options_config_print_usage_section(const options_config_t *config, FILE *stream) {
   if (!config || !stream)
@@ -855,7 +869,8 @@ void options_config_print_usage_section(const options_config_t *config, FILE *st
       log_error("Invalid COLUMNS value: %s", cols_env);
   }
 
-  // Calculate global max column width across all sections for consistent alignment
+  // Calculate global max column width across all sections for consistent
+  // alignment
   int max_col_width = options_config_calculate_max_col_width(config);
 
   // Print only USAGE section
@@ -866,7 +881,8 @@ void options_config_print_usage_section(const options_config_t *config, FILE *st
  * @brief Print everything except the USAGE section
  *
  * Prints MODES, MODE-OPTIONS, EXAMPLES, and OPTIONS sections.
- * Used with options_config_print_usage_section to allow custom content in between.
+ * Used with options_config_print_usage_section to allow custom content in
+ * between.
  */
 void options_config_print_options_sections_with_width(const options_config_t *config, FILE *stream, int max_col_width, asciichat_mode_t mode) {
   if (!config || !stream) {
@@ -874,7 +890,8 @@ void options_config_print_options_sections_with_width(const options_config_t *co
     return;
   }
 
-  // Detect terminal width - try actual terminal size first, fallback to COLUMNS env var
+  // Detect terminal width - try actual terminal size first, fallback to COLUMNS
+  // env var
   int term_width = 80;
   terminal_size_t term_size;
   if (terminal_get_size(&term_size) == ASCIICHAT_OK && term_size.cols > 40) {
@@ -897,15 +914,16 @@ void options_config_print_options_sections_with_width(const options_config_t *co
     max_col_width = options_config_calculate_max_col_width(config);
   }
 
-  // CAP max_col_width: 86 if terminal wide, otherwise 45 for narrow first column
+  // CAP max_col_width: 86 if terminal wide, otherwise 45 for narrow first
+  // column
   int max_col_cap = (term_width > 170) ? 86 : 45;
   if (max_col_width > max_col_cap) {
     max_col_width = max_col_cap;
   }
 
   // Determine if this is binary-level help
-  // Discovery mode IS the binary-level help (shows binary options + discovery options)
-  // Other modes show only mode-specific options
+  // Discovery mode IS the binary-level help (shows binary options + discovery
+  // options) Other modes show only mode-specific options
   bool for_binary_help = (mode == MODE_DISCOVERY);
   // Build list of unique groups in order of first appearance
   const char **unique_groups = SAFE_MALLOC(config->num_descriptors * sizeof(const char *), const char **);
@@ -934,12 +952,15 @@ void options_config_print_options_sections_with_width(const options_config_t *co
       }
     }
 
-    // Pass 2: Collect all other groups that apply for binary help (all modes), if not already added.
+    // Pass 2: Collect all other groups that apply for binary help (all modes),
+    // if not already added.
     for (size_t i = 0; i < config->num_descriptors; i++) {
       const option_descriptor_t *desc = &config->descriptors[i];
-      // An option applies if option_applies_to_mode says so for binary help (which checks OPTION_MODE_ALL)
+      // An option applies if option_applies_to_mode says so for binary help
+      // (which checks OPTION_MODE_ALL)
       if (option_applies_to_mode(desc, mode, for_binary_help) && desc->group) {
-        // Skip GENERAL and LOGGING groups if we already added them (for binary help)
+        // Skip GENERAL and LOGGING groups if we already added them (for binary
+        // help)
         if (strcmp(desc->group, "GENERAL") == 0 || strcmp(desc->group, "LOGGING") == 0) {
           continue;
         }
@@ -991,7 +1012,8 @@ void options_config_print_options_sections_with_width(const options_config_t *co
         continue;
       }
 
-      // Build option string (flag part) with separate coloring for short and long flags
+      // Build option string (flag part) with separate coloring for short and
+      // long flags
       char colored_option_str[BUFFER_SIZE_MEDIUM] = "";
       int colored_len = 0;
 
@@ -1052,7 +1074,8 @@ void options_config_print_options_sections_with_width(const options_config_t *co
 }
 
 /**
- * @brief Print everything except the USAGE section (backward compatibility wrapper)
+ * @brief Print everything except the USAGE section (backward compatibility
+ * wrapper)
  *
  * Calls options_config_print_options_sections_with_width with auto-calculation.
  */
@@ -1067,8 +1090,9 @@ void options_config_print_options_sections(const options_config_t *config, FILE 
 /**
  * @brief Print help for a specific mode or binary level
  *
- * This is the single unified function for all help output (binary level and all modes).
- * It handles common layout logic, terminal detection, and section printing.
+ * This is the single unified function for all help output (binary level and all
+ * modes). It handles common layout logic, terminal detection, and section
+ * printing.
  *
  * @param config Options config with all options (binary + all modes)
  * @param mode Mode to show help for (use -1 for binary-level help)
@@ -1104,7 +1128,8 @@ void options_print_help_for_mode(const options_config_t *config, asciichat_mode_
     }
   }
 
-  // Print ASCII art logo only if terminal is wide enough (ASCII art is ~52 chars wide)
+  // Print ASCII art logo only if terminal is wide enough (ASCII art is ~52
+  // chars wide)
   if (term_width >= 60) {
     (void)fprintf(desc, "  __ _ ___  ___(_|_)       ___| |__   __ _| |_ \n");
     (void)fprintf(desc, " / _` / __|/ __| | |_____ / __| '_ \\ / _` | __|\n");
@@ -1113,7 +1138,8 @@ void options_print_help_for_mode(const options_config_t *config, asciichat_mode_
     (void)fprintf(desc, "\n");
   }
 
-  // Print program name and description (color mode name magenta if it's a mode-specific help)
+  // Print program name and description (color mode name magenta if it's a
+  // mode-specific help)
   if (program_name) {
     const char *space = strchr(program_name, ' ');
     if (space && mode >= 0) {
@@ -1136,8 +1162,8 @@ void options_print_help_for_mode(const options_config_t *config, asciichat_mode_
 
   // Calculate column widths for USAGE upfront (before printing) for alignment
   int usage_max_col_width = calculate_section_max_col_width(config, "usage", mode, for_binary_help);
-  // Use USAGE width for both USAGE and EXAMPLES sections for consistent alignment
-  // (don't let long examples push column too far right)
+  // Use USAGE width for both USAGE and EXAMPLES sections for consistent
+  // alignment (don't let long examples push column too far right)
   int usage_examples_col_width = usage_max_col_width;
 
   // Print USAGE section (with section-specific column width and mode filtering)
@@ -1151,7 +1177,8 @@ void options_print_help_for_mode(const options_config_t *config, asciichat_mode_
 
       // Filter usage lines by mode
       if (!for_binary_help) {
-        // For mode-specific help, show the current mode's usage line and the generic [mode] --help line
+        // For mode-specific help, show the current mode's usage line and the
+        // generic [mode] --help line
         bool is_current_mode = (usage->mode && mode_name && strcmp(usage->mode, mode_name) == 0);
         bool is_generic_help_line = (!usage->mode && usage->positional && strcmp(usage->positional, "[mode] --help") == 0);
 
@@ -1165,7 +1192,8 @@ void options_print_help_for_mode(const options_config_t *config, asciichat_mode_
 
       len += safe_snprintf(usage_buf + len, sizeof(usage_buf) - len, "ascii-chat");
 
-      // For mode-specific help, use [mode] placeholder when showing --help usage
+      // For mode-specific help, use [mode] placeholder when showing --help
+      // usage
       if (usage->mode) {
         if (!for_binary_help && usage->positional && strcmp(usage->positional, "--help") == 0) {
           // Mode-specific help: show [mode] --help as generic placeholder
@@ -1196,7 +1224,8 @@ void options_print_help_for_mode(const options_config_t *config, asciichat_mode_
     print_modes_section(config, desc, term_width, modes_max_col_width);
   }
 
-  // Print positional argument examples (with mode filtering and section-specific column width)
+  // Print positional argument examples (with mode filtering and
+  // section-specific column width)
   if (config->num_positional_args > 0) {
     // First, check if any positional args apply to this mode
     option_mode_bitmask_t current_mode_bitmask = 1U << mode;
@@ -1282,7 +1311,8 @@ void options_print_help_for_mode(const options_config_t *config, asciichat_mode_
       }
 
       if (section->content) {
-        // Special handling for KEYBINDINGS section: colorize keybindings and wrap to 70 chars
+        // Special handling for KEYBINDINGS section: colorize keybindings and
+        // wrap to 70 chars
         if (section->heading && strcmp(section->heading, "KEYBINDINGS") == 0) {
           // Build colored version with proper keybinding colorization
           char colored_output[OPTIONS_BUILDER_HELP_COLORED_OUTPUT_BUFFER_SIZE] = "";

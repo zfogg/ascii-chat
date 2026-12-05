@@ -7,15 +7,15 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define OPTIONS_MANPAGE_CONTENT_OPTIONS_DEFAULT_BUFFER_SIZE 256
 
-#include <ascii-chat/options/manpage/content/options.h>
-#include <ascii-chat/log/log.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/options/manpage.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/options/builder.h>
+#include <ascii-chat/options/manpage.h>
+#include <ascii-chat/options/manpage/content/options.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <limits.h>
 
 char *manpage_content_generate_options(const options_config_t *config) {
   if (!config) {
@@ -63,7 +63,9 @@ char *manpage_content_generate_options(const options_config_t *config) {
   offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".PP\n");
   offset += safe_snprintf(buffer + offset, buffer_capacity - offset, "The default mode (running\n");
   offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".B ascii-chat\n");
-  offset += safe_snprintf(buffer + offset, buffer_capacity - offset, "with no mode) accepts both global and default mode options with no mode specified.\n");
+  offset += safe_snprintf(buffer + offset, buffer_capacity - offset,
+                          "with no mode) accepts both global and default mode "
+                          "options with no mode specified.\n");
   offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".PP\n");
 
   // Build list of unique groups in order of first appearance
@@ -134,7 +136,8 @@ char *manpage_content_generate_options(const options_config_t *config) {
 
       // Add argument placeholder for value-taking options
       if (desc->type != OPTION_TYPE_ACTION) {
-        // Check for custom placeholder first, fall back to type-based placeholder
+        // Check for custom placeholder first, fall back to type-based
+        // placeholder
         const char *placeholder = desc->arg_placeholder ? desc->arg_placeholder : options_get_type_placeholder(desc->type);
         if (placeholder && *placeholder) {
           offset += safe_snprintf(buffer + offset, buffer_capacity - offset, " \\fI%s\\fR", placeholder);
@@ -158,7 +161,8 @@ char *manpage_content_generate_options(const options_config_t *config) {
       // Add default value if present
       if (desc->default_value) {
         char default_buf[OPTIONS_MANPAGE_CONTENT_OPTIONS_DEFAULT_BUFFER_SIZE];
-        memset(default_buf, 0, sizeof(default_buf)); // Initialize buffer to prevent garbage
+        memset(default_buf, 0,
+               sizeof(default_buf)); // Initialize buffer to prevent garbage
         int n = options_format_default_value(desc->type, desc->default_value, default_buf, sizeof(default_buf));
         // Skip empty strings (like --grep's default of "")
         if (n > 0 && default_buf[0] != '\0') {

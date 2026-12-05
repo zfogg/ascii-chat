@@ -4,13 +4,13 @@
  * @ingroup webrtc
  */
 
-#include <ascii-chat/network/webrtc/stun.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/network/webrtc/stun.h>
 #include <ascii-chat/util/pcre2.h>
-#include <string.h>
 #include <ctype.h>
 #include <pcre2.h>
+#include <string.h>
 
 /**
  * @brief PCRE2 regex validator for STUN server list parsing
@@ -19,7 +19,8 @@
  */
 
 // Pattern: Match comma-separated entries (trimmed)
-// Matches: optional whitespace, capture non-comma chars (trimmed), optional whitespace, then comma or end
+// Matches: optional whitespace, capture non-comma chars (trimmed), optional
+// whitespace, then comma or end
 static const char *STUN_ENTRY_PATTERN = "\\s*([^,]+?)\\s*(?=,|$)";
 
 /**
@@ -33,12 +34,14 @@ static pcre2_code *stun_entry_regex_get(void) {
 /**
  * @brief Parse comma-separated STUN server URLs into stun_server_t array
  *
- * Parses a comma-separated string of STUN server URLs into stun_server_t structs.
- * If the input string is empty or NULL, uses the provided default string.
+ * Parses a comma-separated string of STUN server URLs into stun_server_t
+ * structs. If the input string is empty or NULL, uses the provided default
+ * string.
  *
  * @param csv_servers Comma-separated STUN server URLs (can be empty)
  * @param default_csv Default servers to use if csv_servers is empty
- * @param out_servers Output array of stun_server_t structs (must be pre-allocated)
+ * @param out_servers Output array of stun_server_t structs (must be
+ * pre-allocated)
  * @param max_count Maximum number of servers to parse
  * @return Number of servers parsed (0-max_count), or -1 on error
  */

@@ -14,7 +14,8 @@
 // Test suite setup
 // Use verbose logging with debug level enabled and stdout/stderr not disabled
 
-TEST_CASE("options_help_api/returns_help_text_for_valid_option_client_mode", "[options_help_api] [unit]") {
+TEST_CASE("options_help_api/returns_help_text_for_valid_option_client_mode",
+          "[options_help_api] [unit]") {
   // Get help text for a known option in client mode
   const char *help = options_get_help_text(MODE_CLIENT, "color-mode");
 
@@ -23,39 +24,46 @@ TEST_CASE("options_help_api/returns_help_text_for_valid_option_client_mode", "[o
   REQUIRE(strlen(help) > 0);
 }
 
-TEST_CASE("options_help_api/returns_help_text_for_fps_option", "[options_help_api] [unit]") {
+TEST_CASE("options_help_api/returns_help_text_for_fps_option",
+          "[options_help_api] [unit]") {
   const char *help = options_get_help_text(MODE_CLIENT, "fps");
 
   REQUIRE((help) != nullptr);
   REQUIRE(strlen(help) > 0);
 }
 
-TEST_CASE("options_help_api/returns_help_text_for_mirror_mode", "[options_help_api] [unit]") {
+TEST_CASE("options_help_api/returns_help_text_for_mirror_mode",
+          "[options_help_api] [unit]") {
   const char *help = options_get_help_text(MODE_MIRROR, "width");
 
   REQUIRE((help) != nullptr);
   REQUIRE(strlen(help) > 0);
 }
 
-TEST_CASE("options_help_api/returns_null_for_nonexistent_option", "[options_help_api] [unit]") {
-  const char *help = options_get_help_text(MODE_CLIENT, "nonexistent-option-xyz");
+TEST_CASE("options_help_api/returns_null_for_nonexistent_option",
+          "[options_help_api] [unit]") {
+  const char *help =
+      options_get_help_text(MODE_CLIENT, "nonexistent-option-xyz");
 
   REQUIRE((help) == nullptr);
 }
 
-TEST_CASE("options_help_api/returns_null_for_empty_option_name", "[options_help_api] [unit]") {
+TEST_CASE("options_help_api/returns_null_for_empty_option_name",
+          "[options_help_api] [unit]") {
   const char *help = options_get_help_text(MODE_CLIENT, "");
 
   REQUIRE((help) == nullptr);
 }
 
-TEST_CASE("options_help_api/returns_null_for_null_option_name", "[options_help_api] [unit]") {
+TEST_CASE("options_help_api/returns_null_for_null_option_name",
+          "[options_help_api] [unit]") {
   const char *help = options_get_help_text(MODE_CLIENT, NULL);
 
   REQUIRE((help) == nullptr);
 }
 
-TEST_CASE("options_help_api/works_across_multiple_modes", "[options_help_api] [unit]") {
+TEST_CASE("options_help_api/works_across_multiple_modes",
+          "[options_help_api] [unit]") {
   // Test the same option in different modes
   const char *help_mirror = options_get_help_text(MODE_MIRROR, "fps");
   const char *help_client = options_get_help_text(MODE_CLIENT, "fps");
@@ -68,21 +76,24 @@ TEST_CASE("options_help_api/works_across_multiple_modes", "[options_help_api] [u
   REQUIRE(std::strcmp((help_mirror), (help_client)) == 0);
 }
 
-TEST_CASE("options_help_api/server_specific_option", "[options_help_api] [unit]") {
+TEST_CASE("options_help_api/server_specific_option",
+          "[options_help_api] [unit]") {
   const char *help = options_get_help_text(MODE_SERVER, "max-clients");
 
   REQUIRE((help) != nullptr);
   REQUIRE(strlen(help) > 0);
 }
 
-TEST_CASE("options_help_api/server_option_not_in_client_mode", "[options_help_api] [unit]") {
+TEST_CASE("options_help_api/server_option_not_in_client_mode",
+          "[options_help_api] [unit]") {
   // max-clients is server-only, should not be available in client mode
   const char *help = options_get_help_text(MODE_CLIENT, "max-clients");
 
   REQUIRE((help) == nullptr);
 }
 
-TEST_CASE("options_help_api/help_text_is_consistent", "[options_help_api] [unit]") {
+TEST_CASE("options_help_api/help_text_is_consistent",
+          "[options_help_api] [unit]") {
   // Same option in same mode should always return same text
   const char *help1 = options_get_help_text(MODE_CLIENT, "color-mode");
   const char *help2 = options_get_help_text(MODE_CLIENT, "color-mode");
@@ -94,7 +105,8 @@ TEST_CASE("options_help_api/help_text_is_consistent", "[options_help_api] [unit]
 
 TEST_CASE("options_help_api/supports_all_modes", "[options_help_api] [unit]") {
   // Test that the API works with all valid modes
-  asciichat_mode_t modes[] = {MODE_SERVER, MODE_CLIENT, MODE_MIRROR, MODE_DISCOVERY_SERVICE};
+  asciichat_mode_t modes[] = {MODE_SERVER, MODE_CLIENT, MODE_MIRROR,
+                              MODE_DISCOVERY_SERVICE};
 
   for (size_t i = 0; i < sizeof(modes) / sizeof(modes[0]); i++) {
     // Try to get help for a universal option that applies to all modes
@@ -109,7 +121,8 @@ TEST_CASE("options_help_api/supports_all_modes", "[options_help_api] [unit]") {
   REQUIRE(1);
 }
 
-TEST_CASE("options_help_api/returns_consistent_pointer", "[options_help_api] [unit]") {
+TEST_CASE("options_help_api/returns_consistent_pointer",
+          "[options_help_api] [unit]") {
   // Help text should point to static data (same address on repeated calls)
   const char *help1 = options_get_help_text(MODE_CLIENT, "fps");
   const char *help2 = options_get_help_text(MODE_CLIENT, "fps");

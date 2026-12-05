@@ -32,7 +32,7 @@ List remaining published non-prerelease CLI releases and identify the newest and
 
 ```sh
 gh api --method POST repos/zfogg/ascii-chat/releases/generate-notes \
-  -f tag_name="$FINAL_TAG" -f previous_tag_name="$PREVIOUS_SUCCESSFUL_TAG"
+	-f tag_name="$FINAL_TAG" -f previous_tag_name="$PREVIOUS_SUCCESSFUL_TAG"
 ```
 
 Use the returned `body` in the published release body. Preserve useful download instructions and source-tarball checksums; replace the provisional tag-based changelog to avoid duplicate notes. Include Linux musl/static packaging and Windows/macOS system-library exceptions. GitHub may return only a comparison link; preserve its actual generated text alongside the human explanation below.

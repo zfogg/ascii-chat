@@ -1,10 +1,10 @@
+#include <ascii-chat/crypto/policy.h>
+#include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/network/acip/prepare.h>
+#include <ascii-chat/network/acip/security.h>
+#include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/browser/session.h>
 #include <ascii-chat/network/browser/transport.h>
-#include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/network/acip/security.h>
-#include <ascii-chat/network/acip/prepare.h>
-#include <ascii-chat/network/acip/send.h>
-#include <ascii-chat/crypto/policy.h>
 #include <ascii-chat/util/endian.h>
 #include <emscripten.h>
 #include <string.h>

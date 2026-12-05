@@ -3,8 +3,9 @@
  * @brief Mode-aware default value getters and mode metadata
  * @ingroup options
  *
- * Provides mode-specific default values and metadata (names, descriptions, groups)
- * for all application modes. Used by option parsing and completion generation.
+ * Provides mode-specific default values and metadata (names, descriptions,
+ * groups) for all application modes. Used by option parsing and completion
+ * generation.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date February 2026
@@ -93,15 +94,15 @@ const mode_descriptor_t *get_mode_descriptor(asciichat_mode_t mode);
  *
  * @param group Group name ("server-like" or "client-like")
  * @param out_count OUTPUT: Number of modes in this group
- * @return Array of mode descriptors (caller must free with SAFE_FREE), or NULL if group not found
+ * @return Array of mode descriptors (caller must free with SAFE_FREE), or NULL
+ * if group not found
  *
  * @par Example
  * @code
  * size_t count;
- * const mode_descriptor_t *server_modes = get_modes_by_group("server-like", &count);
- * if (server_modes) {
- *     for (size_t i = 0; i < count; i++) {
- *         printf("%s: %s\n", server_modes[i].name, server_modes[i].description);
+ * const mode_descriptor_t *server_modes = get_modes_by_group("server-like",
+ * &count); if (server_modes) { for (size_t i = 0; i < count; i++) { printf("%s:
+ * %s\n", server_modes[i].name, server_modes[i].description);
  *     }
  *     SAFE_FREE(server_modes);
  * }

@@ -7,13 +7,13 @@
  * based on build configuration.
  */
 
-#include <ascii-chat/embedded_resources.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/embedded_resources.h>
 #include <ascii-chat/log/log.h>
+#include <limits.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdio.h>
-#include <limits.h>
 
 // =============================================================================
 // Resource Access Implementation

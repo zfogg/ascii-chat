@@ -8,17 +8,18 @@ using Clang to resolve includes correctly.
 import json
 import sys
 
+
 def fix_compilation_db(db_file, source_dir):
     """Fix directory field in compilation database."""
     try:
-        with open(db_file, 'r') as f:
+        with open(db_file, "r") as f:
             db = json.load(f)
 
         # Replace all "directory" fields with the source directory
         for entry in db:
-            entry['directory'] = source_dir
+            entry["directory"] = source_dir
 
-        with open(db_file, 'w') as f:
+        with open(db_file, "w") as f:
             json.dump(db, f, indent=2)
 
         print(f"Fixed compilation database: {db_file}")
@@ -27,7 +28,8 @@ def fix_compilation_db(db_file, source_dir):
         print(f"Error: {e}", file=sys.stderr)
         return False
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     if len(sys.argv) != 3:
         print("Usage: fix_compile_db.py <input_file> <source_dir>", file=sys.stderr)
         sys.exit(1)

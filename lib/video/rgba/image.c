@@ -1,37 +1,39 @@
 /**
  * @file video/image.c
  * @ingroup video
- * @brief 🖨️ Image processing: format detection, decoding, scaling, and pixel format conversion
+ * @brief 🖨️ Image processing: format detection, decoding, scaling, and pixel
+ * format conversion
  */
 
+#include <limits.h>
+#include <math.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <math.h>
 #ifndef _WIN32
 #include <unistd.h>
 #endif
 
 #include <ascii-chat/common.h>
-#include <ascii-chat/video/ascii/output_buffer.h>
-#include <ascii-chat/video/rgba/image.h>
 #include <ascii-chat/video/ascii/ascii.h>
 #include <ascii-chat/video/ascii/common.h>
-#include <ascii-chat/video/ascii/scalar/halfblock.h>
+#include <ascii-chat/video/ascii/output_buffer.h>
 #include <ascii-chat/video/ascii/scalar/foreground.h>
+#include <ascii-chat/video/ascii/scalar/halfblock.h>
+#include <ascii-chat/video/rgba/image.h>
 
-#include <ascii-chat/video/terminal/ansi.h>
-#include <options/options.h>
 #include <ascii-chat/buffer.h> // For buffer domain allocation functions
-#include <ascii-chat/util/overflow.h>
 #include <ascii-chat/util/image.h>
 #include <ascii-chat/util/math.h>
+#include <ascii-chat/util/overflow.h>
+#include <ascii-chat/video/terminal/ansi.h>
+#include <options/options.h>
 
-// NOTE: luminance_palette is now passed as parameter to functions instead of using global cache
+// NOTE: luminance_palette is now passed as parameter to functions instead of
+// using global cache
 
 // ansi_fast functions are declared in ansi_fast.h (already included)
 
@@ -144,7 +146,8 @@ void image_resize_interpolation(const image_t *source, image_t *dest) {
   }
 
   // Use fixed-point arithmetic for better performance
-  // Use uint64_t intermediate to prevent overflow when shifting large dimensions
+  // Use uint64_t intermediate to prevent overflow when shifting large
+  // dimensions
   const uint32_t x_ratio = (uint32_t)((((uint64_t)src_w << 16) / (uint64_t)dst_w) + 1);
   const uint32_t y_ratio = (uint32_t)((((uint64_t)src_h << 16) / (uint64_t)dst_h) + 1);
 
@@ -182,7 +185,8 @@ void image_resize_interpolation(const image_t *source, image_t *dest) {
   }
 }
 
-// Note: luminance_palette is now handled by ascii_simd.c via g_ascii_cache.luminance_palette
+// Note: luminance_palette is now handled by ascii_simd.c via
+// g_ascii_cache.luminance_palette
 
 void precalc_rgb_palettes(const float red, const float green, const float blue) {
   // Validate input parameters to prevent overflow
@@ -191,8 +195,9 @@ void precalc_rgb_palettes(const float red, const float green, const float blue) 
   const float max_weight = 255.0f;  // Maximum value that won't overflow when multiplied by 255
   const float min_weight = -255.0f; // Allow negative for color correction
 
-  // Note: isfinite() checks are skipped in Release builds due to -ffinite-math-only flag
-  // which disables NaN/infinity support for performance. Range checks below are sufficient.
+  // Note: isfinite() checks are skipped in Release builds due to
+  // -ffinite-math-only flag which disables NaN/infinity support for
+  // performance. Range checks below are sufficient.
 #if !defined(NDEBUG) && !defined(__FAST_MATH__)
   if (!isfinite(red) || !isfinite(green) || !isfinite(blue)) {
     log_error("Invalid weight values (non-finite): red=%f, green=%f, blue=%f", red, green, blue);
@@ -202,7 +207,9 @@ void precalc_rgb_palettes(const float red, const float green, const float blue) 
 #endif
 
   if (red < min_weight || red > max_weight || green < min_weight || green > max_weight || blue < min_weight || blue > max_weight) {
-    log_warn("Weight values out of expected range: red=%f, green=%f, blue=%f (clamping to safe range)", red, green, blue);
+    log_warn("Weight values out of expected range: red=%f, green=%f, blue=%f "
+             "(clamping to safe range)",
+             red, green, blue);
   }
 
   // A corrupted startup value must not turn into a black/invalid palette.

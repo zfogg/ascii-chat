@@ -4,22 +4,22 @@
  * @brief Integration tests for end-to-end crypto handshake via ACIP transport
  */
 
+#include <errno.h>
+#include <libplatform/socket.h>
+#include <libplatform/system.h>
+#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <pthread.h>
-#include <libplatform/socket.h>
-#include <libplatform/system.h>
-#include <errno.h>
 
-#include <ascii-chat/crypto/handshake/common.h>
+#include <ascii-chat/buffer.h>
+#include <ascii-chat/common/protocol_constants.h>
 #include <ascii-chat/crypto/handshake/client.h>
+#include <ascii-chat/crypto/handshake/common.h>
 #include <ascii-chat/crypto/handshake/server.h>
 #include <ascii-chat/crypto/keys.h>
 #include <ascii-chat/network/acip/transport.h>
 #include <ascii-chat/network/packet/packet.h>
-#include <ascii-chat/common/protocol_constants.h>
-#include <ascii-chat/buffer.h>
 #include <ascii-chat/tests/logging.h>
 // Network state for integration testing
 typedef struct {
@@ -33,24 +33,31 @@ static test_network_t g_network = {0};
 
 static bool make_loopback_pair(socket_t pair[2]) {
   socket_init();
-  socket_t listener = socket_create("crypto-test-listener", AF_INET, SOCK_STREAM, 0);
+  socket_t listener =
+      socket_create("crypto-test-listener", AF_INET, SOCK_STREAM, 0);
   if (!socket_is_valid(listener))
     return false;
   struct sockaddr_in address = {0};
   address.sin_family = AF_INET;
   address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
   address.sin_port = htons(0);
-  if (socket_bind(listener, (const struct sockaddr *)&address, sizeof(address)) != 0 || socket_listen(listener, 1) != 0) {
+  if (socket_bind(listener, (const struct sockaddr *)&address,
+                  sizeof(address)) != 0 ||
+      socket_listen(listener, 1) != 0) {
     socket_close(listener);
     return false;
   }
   socklen_t address_len = sizeof(address);
-  if (socket_getsockname(listener, (struct sockaddr *)&address, &address_len) != 0) {
+  if (socket_getsockname(listener, (struct sockaddr *)&address, &address_len) !=
+      0) {
     socket_close(listener);
     return false;
   }
-  socket_t client = socket_create("crypto-test-client", AF_INET, SOCK_STREAM, 0);
-  if (!socket_is_valid(client) || socket_connect(client, (const struct sockaddr *)&address, sizeof(address)) != 0) {
+  socket_t client =
+      socket_create("crypto-test-client", AF_INET, SOCK_STREAM, 0);
+  if (!socket_is_valid(client) ||
+      socket_connect(client, (const struct sockaddr *)&address,
+                     sizeof(address)) != 0) {
     if (socket_is_valid(client))
       socket_close(client);
     socket_close(listener);
@@ -80,8 +87,10 @@ static void setup_test_network(void) {
   g_network.server_fd = sv[0];
   g_network.client_fd = sv[1];
 
-  g_network.server_transport = acip_tcp_transport_create("test-server", sv[0], NULL);
-  g_network.client_transport = acip_tcp_transport_create("test-client", sv[1], NULL);
+  g_network.server_transport =
+      acip_tcp_transport_create("test-server", sv[0], NULL);
+  g_network.client_transport =
+      acip_tcp_transport_create("test-client", sv[1], NULL);
 
   REQUIRE((g_network.server_transport) != nullptr);
   REQUIRE((g_network.client_transport) != nullptr);
@@ -109,21 +118,26 @@ static void teardown_test_network(void) {
 }
 
 // Receive a packet via raw socket (transport layer handles framing)
-static asciichat_error_t recv_packet(socket_t fd, packet_type_t *type, void **payload, size_t *len) {
-  return receive_packet(fd, type, payload, len) == 0 ? ASCIICHAT_OK : ERROR_NETWORK;
+static asciichat_error_t recv_packet(socket_t fd, packet_type_t *type,
+                                     void **payload, size_t *len) {
+  return receive_packet(fd, type, payload, len) == 0 ? ASCIICHAT_OK
+                                                     : ERROR_NETWORK;
 }
 
 // =============================================================================
 // Protocol Negotiation Helpers
 // =============================================================================
 
-static int server_protocol_negotiation(socket_t server_fd, crypto_handshake_context_t *server_ctx) {
+static int server_protocol_negotiation(socket_t server_fd,
+                                       crypto_handshake_context_t *server_ctx) {
   packet_type_t pkt_type;
   void *payload = NULL;
   size_t payload_len = 0;
 
   // Receive client's PROTOCOL_VERSION
-  if (recv_packet(server_fd, &pkt_type, &payload, &payload_len) != ASCIICHAT_OK || pkt_type != PACKET_TYPE_PROTOCOL_VERSION) {
+  if (recv_packet(server_fd, &pkt_type, &payload, &payload_len) !=
+          ASCIICHAT_OK ||
+      pkt_type != PACKET_TYPE_PROTOCOL_VERSION) {
     if (payload)
       buffer_release(payload);
     return -1;
@@ -138,7 +152,9 @@ static int server_protocol_negotiation(socket_t server_fd, crypto_handshake_cont
 
   // Receive client's CRYPTO_CAPABILITIES
   payload = NULL;
-  if (recv_packet(server_fd, &pkt_type, &payload, &payload_len) != ASCIICHAT_OK || pkt_type != PACKET_TYPE_CRYPTO_CAPABILITIES) {
+  if (recv_packet(server_fd, &pkt_type, &payload, &payload_len) !=
+          ASCIICHAT_OK ||
+      pkt_type != PACKET_TYPE_CRYPTO_CAPABILITIES) {
     if (payload)
       buffer_release(payload);
     return -1;
@@ -165,7 +181,8 @@ static int server_protocol_negotiation(socket_t server_fd, crypto_handshake_cont
   return crypto_handshake_set_parameters(server_ctx, &server_params);
 }
 
-static int client_protocol_negotiation(socket_t client_fd, crypto_handshake_context_t *client_ctx) {
+static int client_protocol_negotiation(socket_t client_fd,
+                                       crypto_handshake_context_t *client_ctx) {
   packet_type_t pkt_type;
   void *payload = NULL;
   size_t payload_len = 0;
@@ -177,7 +194,9 @@ static int client_protocol_negotiation(socket_t client_fd, crypto_handshake_cont
     return -1;
 
   // Receive server's PROTOCOL_VERSION
-  if (recv_packet(client_fd, &pkt_type, &payload, &payload_len) != ASCIICHAT_OK || pkt_type != PACKET_TYPE_PROTOCOL_VERSION) {
+  if (recv_packet(client_fd, &pkt_type, &payload, &payload_len) !=
+          ASCIICHAT_OK ||
+      pkt_type != PACKET_TYPE_PROTOCOL_VERSION) {
     if (payload)
       buffer_release(payload);
     return -1;
@@ -187,14 +206,18 @@ static int client_protocol_negotiation(socket_t client_fd, crypto_handshake_cont
   // Send client's CRYPTO_CAPABILITIES
   crypto_capabilities_packet_t client_caps = {0};
   client_caps.supported_kex_algorithms = htons(KEX_ALGO_X25519);
-  client_caps.supported_auth_algorithms = htons(AUTH_ALGO_ED25519 | AUTH_ALGO_NONE);
-  client_caps.supported_cipher_algorithms = htons(CIPHER_ALGO_XSALSA20_POLY1305);
+  client_caps.supported_auth_algorithms =
+      htons(AUTH_ALGO_ED25519 | AUTH_ALGO_NONE);
+  client_caps.supported_cipher_algorithms =
+      htons(CIPHER_ALGO_XSALSA20_POLY1305);
   if (send_crypto_capabilities_packet(client_fd, &client_caps) != 0)
     return -1;
 
   // Receive server's CRYPTO_PARAMETERS
   payload = NULL;
-  if (recv_packet(client_fd, &pkt_type, &payload, &payload_len) != ASCIICHAT_OK || pkt_type != PACKET_TYPE_CRYPTO_PARAMETERS) {
+  if (recv_packet(client_fd, &pkt_type, &payload, &payload_len) !=
+          ASCIICHAT_OK ||
+      pkt_type != PACKET_TYPE_CRYPTO_PARAMETERS) {
     if (payload)
       buffer_release(payload);
     return -1;
@@ -231,11 +254,14 @@ static void *handshake_client_thread(void *arg) {
     return NULL;
 
   // Receive server's KEY_EXCHANGE_INIT
-  if (recv_packet(args->client_fd, &pkt_type, &payload, &payload_len) != ASCIICHAT_OK)
+  if (recv_packet(args->client_fd, &pkt_type, &payload, &payload_len) !=
+      ASCIICHAT_OK)
     return NULL;
 
   // Client key exchange
-  if (crypto_handshake_client_key_exchange(args->ctx, args->transport, pkt_type, (const uint8_t *)payload, payload_len) != ASCIICHAT_OK) {
+  if (crypto_handshake_client_key_exchange(args->ctx, args->transport, pkt_type,
+                                           (const uint8_t *)payload,
+                                           payload_len) != ASCIICHAT_OK) {
     buffer_release(payload);
     return NULL;
   }
@@ -243,10 +269,13 @@ static void *handshake_client_thread(void *arg) {
 
   // Receive server's AUTH_CHALLENGE or HANDSHAKE_COMPLETE
   payload = NULL;
-  if (recv_packet(args->client_fd, &pkt_type, &payload, &payload_len) != ASCIICHAT_OK)
+  if (recv_packet(args->client_fd, &pkt_type, &payload, &payload_len) !=
+      ASCIICHAT_OK)
     return NULL;
 
-  if (crypto_handshake_client_auth_response(args->ctx, args->transport, pkt_type, (const uint8_t *)payload, payload_len) != ASCIICHAT_OK) {
+  if (crypto_handshake_client_auth_response(args->ctx, args->transport,
+                                            pkt_type, (const uint8_t *)payload,
+                                            payload_len) != ASCIICHAT_OK) {
     buffer_release(payload);
     return NULL;
   }
@@ -255,9 +284,12 @@ static void *handshake_client_thread(void *arg) {
   // If authenticating, receive HANDSHAKE_COMPLETE
   if (args->ctx->state == CRYPTO_HANDSHAKE_AUTHENTICATING) {
     payload = NULL;
-    if (recv_packet(args->client_fd, &pkt_type, &payload, &payload_len) != ASCIICHAT_OK)
+    if (recv_packet(args->client_fd, &pkt_type, &payload, &payload_len) !=
+        ASCIICHAT_OK)
       return NULL;
-    if (crypto_handshake_client_complete(args->ctx, args->transport, pkt_type, (const uint8_t *)payload, payload_len) != ASCIICHAT_OK) {
+    if (crypto_handshake_client_complete(args->ctx, args->transport, pkt_type,
+                                         (const uint8_t *)payload,
+                                         payload_len) != ASCIICHAT_OK) {
       buffer_release(payload);
       return NULL;
     }
@@ -272,12 +304,15 @@ static void *handshake_client_thread(void *arg) {
 // Tests
 // =============================================================================
 
-TEST_CASE("crypto_handshake_integration/complete_handshake_flow", "[crypto_handshake_integration] [integration]") {
+TEST_CASE("crypto_handshake_integration/complete_handshake_flow",
+          "[crypto_handshake_integration] [integration]") {
   setup_test_network();
 
   crypto_handshake_context_t server_ctx, client_ctx;
-  REQUIRE((crypto_handshake_init("test-server", &server_ctx, true)) == (ASCIICHAT_OK));
-  REQUIRE((crypto_handshake_init("test-client", &client_ctx, false)) == (ASCIICHAT_OK));
+  REQUIRE((crypto_handshake_init("test-server", &server_ctx, true)) ==
+          (ASCIICHAT_OK));
+  REQUIRE((crypto_handshake_init("test-client", &client_ctx, false)) ==
+          (ASCIICHAT_OK));
   setup_client_ctx_for_socketpair(&client_ctx);
 
   // Start client thread
@@ -291,27 +326,35 @@ TEST_CASE("crypto_handshake_integration/complete_handshake_flow", "[crypto_hands
   pthread_create(&client_thread, NULL, handshake_client_thread, &client_args);
 
   // Server: protocol negotiation
-  REQUIRE((server_protocol_negotiation(g_network.server_fd, &server_ctx)) == (ASCIICHAT_OK));
+  REQUIRE((server_protocol_negotiation(g_network.server_fd, &server_ctx)) ==
+          (ASCIICHAT_OK));
 
   // Server: send key exchange init
-  REQUIRE((crypto_handshake_server_start(&server_ctx, g_network.server_transport)) == (ASCIICHAT_OK));
+  REQUIRE((crypto_handshake_server_start(
+              &server_ctx, g_network.server_transport)) == (ASCIICHAT_OK));
 
   // Server: receive client's key exchange response
   packet_type_t pkt_type;
   void *payload = NULL;
   size_t payload_len = 0;
-  REQUIRE((recv_packet(g_network.server_fd, &pkt_type, &payload, &payload_len)) == (ASCIICHAT_OK));
+  REQUIRE((recv_packet(g_network.server_fd, &pkt_type, &payload,
+                       &payload_len)) == (ASCIICHAT_OK));
 
   // Server: process client key and send auth challenge (or complete)
-  asciichat_error_t auth_result = crypto_handshake_server_auth_challenge(&server_ctx, g_network.server_transport, pkt_type, (const uint8_t *)payload, payload_len);
+  asciichat_error_t auth_result = crypto_handshake_server_auth_challenge(
+      &server_ctx, g_network.server_transport, pkt_type,
+      (const uint8_t *)payload, payload_len);
   REQUIRE((auth_result) == (ASCIICHAT_OK));
   buffer_release(payload);
 
   // If authenticating, receive client auth response and complete
   if (server_ctx.state == CRYPTO_HANDSHAKE_AUTHENTICATING) {
     payload = NULL;
-    REQUIRE((recv_packet(g_network.server_fd, &pkt_type, &payload, &payload_len)) == (ASCIICHAT_OK));
-    REQUIRE((crypto_handshake_server_complete(&server_ctx, g_network.server_transport, pkt_type, (const uint8_t *)payload, payload_len)) == (ASCIICHAT_OK));
+    REQUIRE((recv_packet(g_network.server_fd, &pkt_type, &payload,
+                         &payload_len)) == (ASCIICHAT_OK));
+    REQUIRE((crypto_handshake_server_complete(
+                &server_ctx, g_network.server_transport, pkt_type,
+                (const uint8_t *)payload, payload_len)) == (ASCIICHAT_OK));
     buffer_release(payload);
   }
 
@@ -325,14 +368,17 @@ TEST_CASE("crypto_handshake_integration/complete_handshake_flow", "[crypto_hands
   teardown_test_network();
 }
 
-TEST_CASE("crypto_handshake_integration/key_type_parsing", "[crypto_handshake_integration] [integration]") {
+TEST_CASE("crypto_handshake_integration/key_type_parsing",
+          "[crypto_handshake_integration] [integration]") {
   struct {
     const char *key_data;
     key_type_t expected_type;
     const char *description;
   } test_cases[] = {
-      {"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGplY2VrZXJzIGVkMjU1MTkga2V5", KEY_TYPE_ED25519, "SSH Ed25519 key"},
-      {"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", KEY_TYPE_X25519, "X25519 hex key"},
+      {"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGplY2VrZXJzIGVkMjU1MTkga2V5",
+       KEY_TYPE_ED25519, "SSH Ed25519 key"},
+      {"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+       KEY_TYPE_X25519, "X25519 hex key"},
       {"gpg:0x1234567890ABCDEF", KEY_TYPE_GPG, "GPG key ID"},
   };
 
@@ -345,7 +391,8 @@ TEST_CASE("crypto_handshake_integration/key_type_parsing", "[crypto_handshake_in
   }
 }
 
-TEST_CASE("crypto_handshake_integration/encryption_after_handshake", "[crypto_handshake_integration] [integration]") {
+TEST_CASE("crypto_handshake_integration/encryption_after_handshake",
+          "[crypto_handshake_integration] [integration]") {
   setup_test_network();
 
   crypto_handshake_context_t server_ctx, client_ctx;
@@ -371,13 +418,17 @@ TEST_CASE("crypto_handshake_integration/encryption_after_handshake", "[crypto_ha
   void *payload = NULL;
   size_t payload_len = 0;
   recv_packet(g_network.server_fd, &pkt_type, &payload, &payload_len);
-  crypto_handshake_server_auth_challenge(&server_ctx, g_network.server_transport, pkt_type, (const uint8_t *)payload, payload_len);
+  crypto_handshake_server_auth_challenge(&server_ctx,
+                                         g_network.server_transport, pkt_type,
+                                         (const uint8_t *)payload, payload_len);
   buffer_release(payload);
 
   if (server_ctx.state == CRYPTO_HANDSHAKE_AUTHENTICATING) {
     payload = NULL;
     recv_packet(g_network.server_fd, &pkt_type, &payload, &payload_len);
-    crypto_handshake_server_complete(&server_ctx, g_network.server_transport, pkt_type, (const uint8_t *)payload, payload_len);
+    crypto_handshake_server_complete(&server_ctx, g_network.server_transport,
+                                     pkt_type, (const uint8_t *)payload,
+                                     payload_len);
     buffer_release(payload);
   }
 
@@ -392,10 +443,14 @@ TEST_CASE("crypto_handshake_integration/encryption_after_handshake", "[crypto_ha
   uint8_t decrypted[256];
   size_t ciphertext_len, decrypted_len;
 
-  REQUIRE((crypto_encrypt(&server_ctx.crypto_ctx, (const uint8_t *)plaintext, strlen(plaintext), ciphertext, sizeof(ciphertext), &ciphertext_len)) == (0));
+  REQUIRE((crypto_encrypt(&server_ctx.crypto_ctx, (const uint8_t *)plaintext,
+                          strlen(plaintext), ciphertext, sizeof(ciphertext),
+                          &ciphertext_len)) == (0));
   REQUIRE((ciphertext_len) > (0));
 
-  REQUIRE((crypto_decrypt(&client_ctx.crypto_ctx, ciphertext, ciphertext_len, decrypted, sizeof(decrypted), &decrypted_len)) == (0));
+  REQUIRE((crypto_decrypt(&client_ctx.crypto_ctx, ciphertext, ciphertext_len,
+                          decrypted, sizeof(decrypted), &decrypted_len)) ==
+          (0));
   REQUIRE((decrypted_len) == (strlen(plaintext)));
   REQUIRE((memcmp(decrypted, plaintext, strlen(plaintext))) == (0));
 

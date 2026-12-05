@@ -25,7 +25,8 @@ TEST_CASE("topology/create_and_destroy", "[topology] [unit]") {
   make_uuid(my_id, 2); // I am B
 
   consensus_topology_t *topo = NULL;
-  asciichat_error_t err = consensus_topology_create(participants, 4, my_id, &topo);
+  asciichat_error_t err =
+      consensus_topology_create(participants, 4, my_id, &topo);
 
   REQUIRE((err) == (ASCIICHAT_OK));
   REQUIRE((topo) != (NULL));
@@ -167,7 +168,8 @@ TEST_CASE("topology/invalid_my_id", "[topology] [unit]") {
   make_uuid(my_id, 99); // Not in participants
 
   consensus_topology_t *topo = NULL;
-  asciichat_error_t err = consensus_topology_create(participants, 2, my_id, &topo);
+  asciichat_error_t err =
+      consensus_topology_create(participants, 2, my_id, &topo);
 
   REQUIRE((err) != (ASCIICHAT_OK));
 }

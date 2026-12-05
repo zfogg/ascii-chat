@@ -36,14 +36,16 @@ extern "C" {
  * this would parse both auto and manual option lists and merge them.
  *
  * @param[in] config Options config with auto-generated options
- * @param[in] existing_section Existing section with manual options (can be NULL)
+ * @param[in] existing_section Existing section with manual options (can be
+ * NULL)
  * @return Newly allocated merged content (caller must free)
  *
  * @note Caller must free the returned string
  *
  * @ingroup options_manpage
  */
-char *manpage_merger_merge_options(const options_config_t *config, const parsed_section_t *existing_section);
+char *manpage_merger_merge_options(const options_config_t *config,
+                                   const parsed_section_t *existing_section);
 
 /**
  * @brief Merge environment variables from auto-generated and manual sources
@@ -55,14 +57,17 @@ char *manpage_merger_merge_options(const options_config_t *config, const parsed_
  * preserving manual descriptions where they exist.
  *
  * @param[in] config Options config with auto-generated environment variables
- * @param[in] existing_section Existing section with manual documentation (can be NULL)
+ * @param[in] existing_section Existing section with manual documentation (can
+ * be NULL)
  * @return Newly allocated merged content (caller must free)
  *
  * @note Caller must free the returned string
  *
  * @ingroup options_manpage
  */
-char *manpage_merger_merge_environment(const options_config_t *config, const parsed_section_t *existing_section);
+char *
+manpage_merger_merge_environment(const options_config_t *config,
+                                 const parsed_section_t *existing_section);
 
 /**
  * @brief Merge positional arguments and examples
@@ -78,7 +83,8 @@ char *manpage_merger_merge_environment(const options_config_t *config, const par
  *
  * @ingroup options_manpage
  */
-char *manpage_merger_merge_positional(const options_config_t *config, const parsed_section_t *existing_section);
+char *manpage_merger_merge_positional(const options_config_t *config,
+                                      const parsed_section_t *existing_section);
 
 /**
  * @brief Get auto-generated usage content
@@ -94,7 +100,9 @@ char *manpage_merger_merge_positional(const options_config_t *config, const pars
  *
  * @ingroup options_manpage
  */
-asciichat_error_t manpage_merger_generate_usage(const options_config_t *config, char **out_content, size_t *out_len);
+asciichat_error_t manpage_merger_generate_usage(const options_config_t *config,
+                                                char **out_content,
+                                                size_t *out_len);
 
 /**
  * @brief Get auto-generated synopsis content
@@ -110,7 +118,9 @@ asciichat_error_t manpage_merger_generate_usage(const options_config_t *config, 
  *
  * @ingroup options_manpage
  */
-asciichat_error_t manpage_merger_generate_synopsis(const char *mode_name, char **out_content, size_t *out_len);
+asciichat_error_t manpage_merger_generate_synopsis(const char *mode_name,
+                                                   char **out_content,
+                                                   size_t *out_len);
 
 /**
  * @brief Free merged section content

@@ -5,18 +5,19 @@
  * @ingroup test
  */
 
+#include "../../../lib/video/anim/backends.h"
+#include <ascii-chat/common.h>
+#include <ascii-chat/tests/logging.h>
+#include <ascii-chat/video/rgba/color_filter.h>
 #include <stdint.h>
 #include <string.h>
-#include <ascii-chat/common.h>
-#include <ascii-chat/video/rgba/color_filter.h>
-#include <ascii-chat/tests/logging.h>
-#include "../../../lib/video/anim/backends.h"
 
 /**
  * @brief Test grayscale conversion accuracy
  */
 // Use verbose logging with debug level enabled and stdout/stderr not disabled
-TEST_CASE("color_filter/rgb_to_grayscale_primary_colors", "[color_filter] [unit]") {
+TEST_CASE("color_filter/rgb_to_grayscale_primary_colors",
+          "[color_filter] [unit]") {
   // Pure red: should be ~77
   uint8_t red_gray = rgb_to_grayscale(255, 0, 0);
   REQUIRE((red_gray >= 75 && red_gray <= 79));
@@ -52,7 +53,8 @@ TEST_CASE("color_filter/rgb_to_grayscale_neutral", "[color_filter] [unit]") {
  */
 TEST_CASE("color_filter/get_metadata", "[color_filter] [unit]") {
   // Test valid filter
-  const color_filter_def_t *meta = color_filter_get_metadata(COLOR_FILTER_GREEN);
+  const color_filter_def_t *meta =
+      color_filter_get_metadata(COLOR_FILTER_GREEN);
   REQUIRE((meta) != nullptr);
   REQUIRE(std::strcmp((meta->cli_name), ("green")) == 0);
   REQUIRE((meta->r) == (0));
@@ -79,7 +81,8 @@ TEST_CASE("color_filter/from_cli_name", "[color_filter] [unit]") {
   REQUIRE((color_filter_from_cli_name("none")) == (COLOR_FILTER_NONE));
 
   // Test invalid name
-  REQUIRE((color_filter_from_cli_name("invalid-filter")) == (COLOR_FILTER_NONE));
+  REQUIRE((color_filter_from_cli_name("invalid-filter")) ==
+          (COLOR_FILTER_NONE));
   REQUIRE((color_filter_from_cli_name(NULL)) == (COLOR_FILTER_NONE));
 }
 
@@ -195,13 +198,22 @@ TEST_CASE("color_filter/metadata_colors", "[color_filter] [unit]") {
     uint8_t r, g, b;
     const char *name;
   } expected[] = {
-      {COLOR_FILTER_BLACK, 0, 0, 0, "black"},         {COLOR_FILTER_WHITE, 255, 255, 255, "white"}, {COLOR_FILTER_GREEN, 0, 255, 65, "green"},      {COLOR_FILTER_MAGENTA, 255, 0, 255, "magenta"},
-      {COLOR_FILTER_FUCHSIA, 255, 0, 170, "fuchsia"}, {COLOR_FILTER_ORANGE, 255, 136, 0, "orange"}, {COLOR_FILTER_TEAL, 0, 221, 221, "teal"},       {COLOR_FILTER_CYAN, 0, 255, 255, "cyan"},
-      {COLOR_FILTER_PINK, 255, 182, 193, "pink"},     {COLOR_FILTER_RED, 255, 51, 51, "red"},       {COLOR_FILTER_YELLOW, 255, 235, 153, "yellow"},
+      {COLOR_FILTER_BLACK, 0, 0, 0, "black"},
+      {COLOR_FILTER_WHITE, 255, 255, 255, "white"},
+      {COLOR_FILTER_GREEN, 0, 255, 65, "green"},
+      {COLOR_FILTER_MAGENTA, 255, 0, 255, "magenta"},
+      {COLOR_FILTER_FUCHSIA, 255, 0, 170, "fuchsia"},
+      {COLOR_FILTER_ORANGE, 255, 136, 0, "orange"},
+      {COLOR_FILTER_TEAL, 0, 221, 221, "teal"},
+      {COLOR_FILTER_CYAN, 0, 255, 255, "cyan"},
+      {COLOR_FILTER_PINK, 255, 182, 193, "pink"},
+      {COLOR_FILTER_RED, 255, 51, 51, "red"},
+      {COLOR_FILTER_YELLOW, 255, 235, 153, "yellow"},
   };
 
   for (size_t i = 0; i < sizeof(expected) / sizeof(expected[0]); i++) {
-    const color_filter_def_t *meta = color_filter_get_metadata(expected[i].filter);
+    const color_filter_def_t *meta =
+        color_filter_get_metadata(expected[i].filter);
     REQUIRE((meta) != nullptr);
     REQUIRE((meta->r) == (expected[i].r));
     REQUIRE((meta->g) == (expected[i].g));
@@ -209,7 +221,8 @@ TEST_CASE("color_filter/metadata_colors", "[color_filter] [unit]") {
   }
 }
 
-TEST_CASE("color_filter/rainbow_ansi_terminates_and_preserves_malformed_suffix", "[color_filter] [unit]") {
+TEST_CASE("color_filter/rainbow_ansi_terminates_and_preserves_malformed_suffix",
+          "[color_filter] [unit]") {
   const char *prefix = "\033[38;2;1;2;3m";
   char *frame = rainbow_render_ansi_at(prefix, 0.0f);
   REQUIRE((frame) != nullptr);

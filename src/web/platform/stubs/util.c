@@ -4,13 +4,14 @@
  * @ingroup platform
  */
 
-#include <libplatform/terminal.h>
-#include <ascii-chat/debug/backtrace.h>
 #include <ascii-chat/asciichat_errno.h>
-#include <time.h>
-#include <stddef.h>
-#include <stdbool.h>
+#include <ascii-chat/debug/backtrace.h>
 #include <libplatform/filesystem.h>
+#include <libplatform/keyboard.h>
+#include <libplatform/terminal.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <time.h>
 
 void platform_backtrace_print(int skip_frames, void (*write_line)(const char *, void *), void *context) {
   (void)skip_frames;
@@ -53,7 +54,8 @@ int platform_localtime(const time_t *timer, struct tm *result) {
     return ERROR_INVALID_PARAM;
   }
   // Use thread-safe localtime_r for both WASM and native builds
-  // IMPORTANT: localtime() is NOT thread-safe and causes deadlocks in threaded WASM builds
+  // IMPORTANT: localtime() is NOT thread-safe and causes deadlocks in threaded
+  // WASM builds
   if (localtime_r(timer, result) != NULL) {
     return ASCIICHAT_OK;
   }

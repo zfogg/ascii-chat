@@ -2,15 +2,18 @@
 /**
  * @file media/render/terminal.c
  * @ingroup media
- * @brief Pixel renderer for render-file: libvterm + FreeType2 software compositor
+ * @brief Pixel renderer for render-file: libvterm + FreeType2 software
+ * compositor
  *
  * Cross-platform implementation using:
  * - libvterm: Terminal emulation without any display backend
- * - FreeType2: Glyph rasterization (RGBA framebuffer) with uthash-based glyph cache
+ * - FreeType2: Glyph rasterization (RGBA framebuffer) with uthash-based glyph
+ * cache
  * - Platform font resolution (Windows, Linux, and macOS)
  * - uthash: Hash table for caching pre-rendered glyphs
  *
- * No platform-specific code (#if guards) needed — this code compiles on all platforms.
+ * No platform-specific code (#if guards) needed — this code compiles on all
+ * platforms.
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -18,42 +21,45 @@
 #define RENDER_DEBUG_SIGNATURE_COLUMNS 4
 #define RENDER_DEBUG_SIGNATURE_BUFFER_SIZE (RENDER_DEBUG_SIGNATURE_COLUMNS + 1)
 
-#include <ascii-chat/video/ascii/common.h>
-#include <ascii-chat/video/anim/digital_rain.h>
+#include <ascii-chat/font.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/media/render/renderer.h>
+#include <ascii-chat/uthash.h>
+#include <ascii-chat/video/anim/digital_rain.h>
+#include <ascii-chat/video/ascii/common.h>
+#include <ascii-chat/video/ascii/zalgo.h>
+#include <ft2build.h>
 #include <libplatform/memory.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/log/log.h>
 #include <options/options.h>
-#include <ascii-chat/uthash.h>
-#include <ascii-chat/font.h>
-#include <ascii-chat/video/ascii/zalgo.h>
 #include <vterm.h>
-#include <ft2build.h>
 #include FT_FREETYPE_H
 #include FT_GLYPH_H
 #include FT_FONT_FORMATS_H
 #include FT_TRUETYPE_TABLES_H
-#include <string.h>
+#include <limits.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <limits.h>
+#include <string.h>
 
 // ============================================================================
 // Glyph Cache
 // ============================================================================
 
 /**
- * @brief Owns the temporary storage used by glyph cache entry. The data pointers and size or cursor fields describe the
- * live portion of the allocation; callers must use the type's cleanup path when the buffer or queue is no longer
- * needed.
- * @brief The useful part of rendered cell is in `character`, `foreground`, `background`, `pixels`: together they
- * describe what is pending, who owns it, and how much data is valid. Keep the object with its parent operation and use
+ * @brief Owns the temporary storage used by glyph cache entry. The data
+ * pointers and size or cursor fields describe the live portion of the
+ * allocation; callers must use the type's cleanup path when the buffer or queue
+ * is no longer needed.
+ * @brief The useful part of rendered cell is in `character`, `foreground`,
+ * `background`, `pixels`: together they describe what is pending, who owns it,
+ * and how much data is valid. Keep the object with its parent operation and use
  * the parent cleanup path.
- * @brief This is the handoff point for terminal renderer. Callers fill `vt`, `vts`, `cols`, `rows` before passing it
- * on; consumers read the values during the operation and return ownership only where the member contract explicitly
- * says they do. Cached glyph bitmap with metadata. Stores pre-rendered FreeType bitmap to avoid rasterization on every
- * frame.
+ * @brief This is the handoff point for terminal renderer. Callers fill `vt`,
+ * `vts`, `cols`, `rows` before passing it on; consumers read the values during
+ * the operation and return ownership only where the member contract explicitly
+ * says they do. Cached glyph bitmap with metadata. Stores pre-rendered FreeType
+ * bitmap to avoid rasterization on every frame.
  */
 typedef struct {
   uint32_t codepoint;  // Hash key (character code)
@@ -78,7 +84,8 @@ static void glyph_cache_destroy(glyph_cache_entry_t **cache) {
   }
 }
 
-// Cache complete cells so repeated glyph/color combinations need only row copies.
+// Cache complete cells so repeated glyph/color combinations need only row
+// copies.
 #define CELL_CACHE_SIZE 512
 typedef struct {
   uint32_t character, foreground, background;
@@ -106,8 +113,9 @@ struct terminal_renderer_s {
 
 /**
  * Lookup or create glyph cache entry.
- * If glyph is already cached in the renderer's font-specific cache, returns cached bitmap.
- * Otherwise, loads and renders glyph, caches it, returns rendered bitmap.
+ * If glyph is already cached in the renderer's font-specific cache, returns
+ * cached bitmap. Otherwise, loads and renders glyph, caches it, returns
+ * rendered bitmap.
  */
 static FT_Bitmap *glyph_cache_get(terminal_renderer_t *r, FT_Face face, uint32_t codepoint) {
   glyph_cache_entry_t *entry = NULL;
@@ -232,9 +240,9 @@ static int screen_damage(VTermRect r, void *u) {
 static VTermScreenCallbacks g_vterm_cbs = {.damage = screen_damage};
 
 /**
- * Map ASCII characters to Matrix font's Private Use Area glyphs (U+E900-U+E91A).
- * The Matrix-Resurrected font has 27 decorative glyphs in the PUA.
- * Map printable ASCII characters to cycle through these glyphs.
+ * Map ASCII characters to Matrix font's Private Use Area glyphs
+ * (U+E900-U+E91A). The Matrix-Resurrected font has 27 decorative glyphs in the
+ * PUA. Map printable ASCII characters to cycle through these glyphs.
  */
 static uint32_t matrix_char_map(uint32_t ascii_char) {
   // Matrix font glyphs: U+E900 to U+E91A (27 glyphs total)
@@ -250,7 +258,8 @@ static uint32_t matrix_char_map(uint32_t ascii_char) {
   if (ascii_char >= 32 && ascii_char <= 126) {
     // Cycle through available glyphs
     // Coverage order measured from the bundled Matrix-Resurrected font at 10px.
-    // Adjacent alternatives preserve image shading when the rain mutates symbols.
+    // Adjacent alternatives preserve image shading when the rain mutates
+    // symbols.
     static const uint8_t glyphs[6][4] = {{15, 18, 19, 15}, {20, 1, 26, 25}, {23, 0, 3, 13}, {12, 16, 24, 17}, {9, 4, 22, 21}, {2, 11, 14, 5}};
     int group = digital_rain_glyph_group(ascii_char);
     if (group >= 0)
@@ -283,7 +292,8 @@ static void blit_glyph(terminal_renderer_t *r, FT_Bitmap *bm, int px, int py, ui
     for (int col = 0; col < last_col - first_col; col++) {
       unsigned a = alpha[col];
       if (r->is_matrix_font && fr > 64 && fg > 64 && fb > 64 && (fr > 200 || fg > 200 || fb > 200)) {
-        // A small local bloom softens pale rain heads without blurring the body.
+        // A small local bloom softens pale rain heads without blurring the
+        // body.
         int x = first_col + col;
         unsigned glow = 0;
         if (x > 0)
@@ -336,7 +346,8 @@ asciichat_error_t term_renderer_create(const term_renderer_config_t *cfg, termin
     // missing TrueType outline tables instead of reporting an unknown format.
     if (face_error == FT_Err_Unknown_File_Format || face_error == FT_Err_Unimplemented_Feature || face_error == FT_Err_Locations_Missing)
       return SET_ERRNO(ERROR_NOT_SUPPORTED,
-                       "Unsupported font format: '%s' (FreeType error %d). HVF fonts require HVF-enabled FreeType "
+                       "Unsupported font format: '%s' (FreeType error %d). HVF "
+                       "fonts require HVF-enabled FreeType "
                        "2.15+ on macOS 15.4+ or iOS 18.4+",
                        cfg->font_spec, face_error);
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid font '%s' (FreeType error %d)", cfg->font_spec, face_error);
@@ -357,12 +368,16 @@ asciichat_error_t term_renderer_create(const term_renderer_config_t *cfg, termin
       FT_Done_Face(r->ft_face);
       FT_Done_FreeType(r->ft_lib);
       SAFE_FREE(r);
-      return SET_ERRNO(ERROR_NOT_SUPPORTED, "Unsupported HVF font '%s': requires HVF-enabled FreeType 2.15+ on macOS 15.4+ or iOS 18.4+", cfg->font_spec);
+      return SET_ERRNO(ERROR_NOT_SUPPORTED,
+                       "Unsupported HVF font '%s': requires HVF-enabled "
+                       "FreeType 2.15+ on macOS 15.4+ or iOS 18.4+",
+                       cfg->font_spec);
     }
   }
   log_debug("Loaded font '%s' using FreeType format %s", cfg->font_spec, font_format ? font_format : "unknown");
 
-  // Detect if this is the matrix font (needs character mapping to Private Use Area)
+  // Detect if this is the matrix font (needs character mapping to Private Use
+  // Area)
   r->is_matrix_font = (strstr(cfg->font_spec, "matrix") != NULL || strstr(cfg->font_spec, "Matrix") != NULL) || (cfg->font_data != NULL && GET_OPTION(matrix_rain));
   if (r->is_matrix_font) {
     log_debug("Detected matrix font - will use Private Use Area character mapping");
@@ -372,7 +387,8 @@ asciichat_error_t term_renderer_create(const term_renderer_config_t *cfg, termin
   // Bitmap fonts (like matrix) don't respond to FT_Set_Char_Size
   // Instead, use FT_Set_Pixel_Sizes to request a specific pixel size
   if (r->ft_face->num_fixed_sizes > 0) {
-    // Bitmap font: use FT_Set_Pixel_Sizes to select appropriate size (12px is reasonable for ASCII)
+    // Bitmap font: use FT_Set_Pixel_Sizes to select appropriate size (12px is
+    // reasonable for ASCII)
     int err = FT_Set_Pixel_Sizes(r->ft_face, 12, 12);
     log_debug("[BITMAP] FT_Set_Pixel_Sizes(12, 12) returned %d", err);
 
@@ -389,8 +405,9 @@ asciichat_error_t term_renderer_create(const term_renderer_config_t *cfg, termin
     }
   } else {
     // Scalable font: use FT_Set_Char_Size
-    // FT_Set_Char_Size takes 1/64pt units and DPI — supports fractional point sizes.
-    // 96 DPI is the standard screen DPI used here; the 64 factor is the 26.6 fixed-point scale.
+    // FT_Set_Char_Size takes 1/64pt units and DPI — supports fractional point
+    // sizes. 96 DPI is the standard screen DPI used here; the 64 factor is
+    // the 26.6 fixed-point scale.
     int err = FT_Set_Char_Size(r->ft_face, 0, (FT_F26Dot6)(cfg->font_size_pt * 64.0), 96, 96);
     log_debug("[SCALABLE] FT_Set_Char_Size(size_pt=%.1f → %ld 1/64pt) returned %d", cfg->font_size_pt, (long)(cfg->font_size_pt * 64.0), err);
     if (err != 0) {
@@ -401,8 +418,8 @@ asciichat_error_t term_renderer_create(const term_renderer_config_t *cfg, termin
     }
   }
 
-  // For matrix fonts, try PUA glyph first (U+E900) since ASCII chars might not have bitmap data
-  // For other fonts, start with 'M'
+  // For matrix fonts, try PUA glyph first (U+E900) since ASCII chars might not
+  // have bitmap data For other fonts, start with 'M'
   int load_err;
   if (r->is_matrix_font) {
     log_debug("Matrix font detected: trying PUA glyph U+E900 first");
@@ -420,10 +437,11 @@ asciichat_error_t term_renderer_create(const term_renderer_config_t *cfg, termin
     load_err = FT_Load_Char(r->ft_face, 'M', FT_LOAD_RENDER);
     log_debug("FT_Load_Char('M', FT_LOAD_RENDER) returned %d", load_err);
 
-    // For bitmap fonts (like matrix), FT_Load_Char may fail if the character doesn't exist.
-    // Try a fallback character if 'M' fails.
+    // For bitmap fonts (like matrix), FT_Load_Char may fail if the character
+    // doesn't exist. Try a fallback character if 'M' fails.
     if (load_err != 0 && r->ft_face->num_fixed_sizes > 0) {
-      log_debug("FT_Load_Char('M') failed for bitmap font, trying fallback character 'A'");
+      log_debug("FT_Load_Char('M') failed for bitmap font, trying fallback "
+                "character 'A'");
       load_err = FT_Load_Char(r->ft_face, 'A', FT_LOAD_RENDER);
       log_debug("FT_Load_Char('A') returned %d", load_err);
 
@@ -443,15 +461,16 @@ asciichat_error_t term_renderer_create(const term_renderer_config_t *cfg, termin
     return SET_ERRNO(ERROR_NOT_SUPPORTED, "Font '%s' cannot render glyphs (FreeType error %d)", cfg->font_spec, load_err);
   }
 
-  // For monospace ASCII grid: use advance.x (proper character spacing) and rendered height
+  // For monospace ASCII grid: use advance.x (proper character spacing) and
+  // rendered height
   FT_Pos advance_x_26_6 = r->ft_face->glyph->advance.x;
   log_debug("advance.x (26.6pt)=%ld", advance_x_26_6);
 
   // Calculate cell width from font metrics
   r->cell_w = (int)(advance_x_26_6 >> 6);
 
-  // Safeguard: for bitmap fonts, cell_w might be wrong if the font metrics are off
-  // Ensure we have a reasonable minimum width
+  // Safeguard: for bitmap fonts, cell_w might be wrong if the font metrics are
+  // off Ensure we have a reasonable minimum width
   if (r->cell_w <= 0) {
     log_warn("cell_w is %d (invalid), using default 10px", r->cell_w);
     r->cell_w = 10;
@@ -461,21 +480,28 @@ asciichat_error_t term_renderer_create(const term_renderer_config_t *cfg, termin
   bool stretch_mode = GET_OPTION(stretch);
   if (stretch_mode) {
     r->cell_w++;
-    log_debug("ADVANCE_X: value=%ld (26.6pt) → cell_w=%d (advance + 1 for stretch), cols=%d → width_px=%d", advance_x_26_6, r->cell_w, r->cols, r->cols * r->cell_w);
+    log_debug("ADVANCE_X: value=%ld (26.6pt) → cell_w=%d (advance + 1 for "
+              "stretch), cols=%d → width_px=%d",
+              advance_x_26_6, r->cell_w, r->cols, r->cols * r->cell_w);
   } else {
-    log_debug("ADVANCE_X: value=%ld (26.6pt) → cell_w=%d (preserve aspect ratio), cols=%d → width_px=%d", advance_x_26_6, r->cell_w, r->cols, r->cols * r->cell_w);
+    log_debug("ADVANCE_X: value=%ld (26.6pt) → cell_w=%d (preserve aspect "
+              "ratio), cols=%d → width_px=%d",
+              advance_x_26_6, r->cell_w, r->cols, r->cols * r->cell_w);
   }
 
   // For both bitmap and scalable fonts, use the actual glyph bitmap height
-  // This ensures text doesn't overflow cells. Using size->metrics.height (line spacing)
-  // instead of bitmap.rows causes cells to be too large and text to overflow.
+  // This ensures text doesn't overflow cells. Using size->metrics.height (line
+  // spacing) instead of bitmap.rows causes cells to be too large and text to
+  // overflow.
   r->cell_h = r->ft_face->glyph->bitmap.rows;
   int raw_bitmap_top = r->ft_face->glyph->bitmap_top;
   log_debug("cell_h=%d (from bitmap.rows), raw_bitmap_top=%d", r->cell_h, raw_bitmap_top);
 
-  // Fallback: if cell_h is 0 (bitmap failed to load), use aspect ratio calculation
+  // Fallback: if cell_h is 0 (bitmap failed to load), use aspect ratio
+  // calculation
   if (r->cell_h <= 0) {
-    log_warn("cell_h is 0 (FT_Load_Char failed or no bitmap), using aspect ratio fallback");
+    log_warn("cell_h is 0 (FT_Load_Char failed or no bitmap), using aspect "
+             "ratio fallback");
     r->cell_h = r->cell_w * 2;
     log_debug("FALLBACK: cell_h set to %d (2x width=%d)", r->cell_h, r->cell_w);
   }
@@ -491,14 +517,18 @@ asciichat_error_t term_renderer_create(const term_renderer_config_t *cfg, termin
 
     if (r->cell_h < min_acceptable || r->cell_h > max_acceptable) {
       // Loaded height is far from expected, apply correction
-      log_debug("ASPECT_RATIO: Correcting cell_h from %d to %d (out of range [%d,%d], 2x width=%d)", r->cell_h, corrected_h, min_acceptable, max_acceptable, r->cell_w);
+      log_debug("ASPECT_RATIO: Correcting cell_h from %d to %d (out of range "
+                "[%d,%d], 2x width=%d)",
+                r->cell_h, corrected_h, min_acceptable, max_acceptable, r->cell_w);
       r->cell_h = corrected_h;
     } else if (corrected_h != r->cell_h) {
       // Loaded height is close to expected, fine-tune by small amount only
       int delta = corrected_h - r->cell_h;
       if (delta > 4 || delta < -4) {
         // Only apply if difference is more than 4px
-        log_debug("ASPECT_RATIO: Fine-tuning cell_h from %d to %d (within acceptable range, 2x width=%d)", r->cell_h, corrected_h, r->cell_w);
+        log_debug("ASPECT_RATIO: Fine-tuning cell_h from %d to %d (within "
+                  "acceptable range, 2x width=%d)",
+                  r->cell_h, corrected_h, r->cell_w);
         r->cell_h = corrected_h;
       } else {
         log_debug("ASPECT_RATIO: Keeping cell_h=%d (close to target %d, delta=%d)", r->cell_h, corrected_h, delta);
@@ -507,9 +537,9 @@ asciichat_error_t term_renderer_create(const term_renderer_config_t *cfg, termin
   }
 
   // Position baseline vertically within the cell.
-  // Baseline should be positioned at approximately 75% of cell height to allow proper
-  // glyph rendering with space both above and below. This prevents glyphs from being
-  // clipped at the cell boundaries.
+  // Baseline should be positioned at approximately 75% of cell height to allow
+  // proper glyph rendering with space both above and below. This prevents
+  // glyphs from being clipped at the cell boundaries.
   //
   // Baseline position: y_glyph = py + r->baseline - g->bitmap_top
   // We want: 0 <= baseline - bitmap_top < cell_h (glyph fits within cell)
@@ -519,11 +549,16 @@ asciichat_error_t term_renderer_create(const term_renderer_config_t *cfg, termin
 
   r->width_px = r->cols * r->cell_w;
   r->height_px = r->rows * r->cell_h;
-  log_debug("calculated dimensions: width_px=%d (cols=%d * cell_w=%d), height_px=%d (rows=%d * cell_h=%d)", r->width_px, r->cols, r->cell_w, r->height_px, r->rows, r->cell_h);
-  // Pitch in bytes: each pixel is 4 bytes (RGBA), already aligned to 4-byte boundary
+  log_debug("calculated dimensions: width_px=%d (cols=%d * cell_w=%d), "
+            "height_px=%d (rows=%d * cell_h=%d)",
+            r->width_px, r->cols, r->cell_w, r->height_px, r->rows, r->cell_h);
+  // Pitch in bytes: each pixel is 4 bytes (RGBA), already aligned to 4-byte
+  // boundary
   int base_pitch = r->width_px * 4;
   r->pitch = base_pitch;
-  log_debug("PITCH_CALC: width_px=%d, base_pitch=%d, final_pitch=%d (RGBA, no padding needed)", r->width_px, base_pitch, r->pitch);
+  log_debug("PITCH_CALC: width_px=%d, base_pitch=%d, final_pitch=%d (RGBA, no "
+            "padding needed)",
+            r->width_px, base_pitch, r->pitch);
   log_debug("Allocating framebuffer: %d bytes total (%d pitch * %d height)", (int)((size_t)r->pitch * r->height_px), r->pitch, r->height_px);
   r->framebuffer = SAFE_MALLOC((size_t)r->pitch * r->height_px, uint8_t *);
 
@@ -573,11 +608,13 @@ asciichat_error_t term_renderer_set_zalgo(terminal_renderer_t *r, int level) {
   return ASCIICHAT_OK;
 }
 
-/** Paint marks after all cell backgrounds, so neighboring rows cannot erase them. */
+/** Paint marks after all cell backgrounds, so neighboring rows cannot erase
+ * them. */
 static void render_zalgo(terminal_renderer_t *r, int offset_x, int offset_y) {
   if (!r->zalgo_level)
     return;
-  // Reuse the glyph cache machinery with a separate cache for the combining font.
+  // Reuse the glyph cache machinery with a separate cache for the combining
+  // font.
   glyph_cache_entry_t *base_cache = r->glyph_cache;
   r->glyph_cache = r->zalgo_cache;
   for (int row = 0; row < r->rows; row++) {
@@ -788,7 +825,8 @@ asciichat_error_t term_renderer_feed(terminal_renderer_t *r, const char *ansi_fr
         }
         continue;
       }
-      // Block elements represent cell geometry, independent of font bearings and line spacing.
+      // Block elements represent cell geometry, independent of font bearings
+      // and line spacing.
       bool block = cell.chars[0] == 0x2580 || cell.chars[0] == 0x2584 || cell.chars[0] == 0x2588;
       for (int dy = 0; dy < r->cell_h; dy++) {
         bool block_foreground = block && (cell.chars[0] == 0x2588 || (cell.chars[0] == 0x2580 ? dy < r->cell_h / 2 : dy >= r->cell_h / 2));
@@ -812,17 +850,20 @@ asciichat_error_t term_renderer_feed(terminal_renderer_t *r, const char *ansi_fr
         glyph_rendered_count++;
       } else if (cell.chars[0] && cell.chars[0] != ' ') {
         occupied_cell_count++;
-        // For matrix font, map ASCII characters to Private Use Area glyphs (U+E900-U+E91A)
+        // For matrix font, map ASCII characters to Private Use Area glyphs
+        // (U+E900-U+E91A)
         uint32_t char_to_render = r->is_matrix_font ? matrix_char_map(cell.chars[0]) : cell.chars[0];
 
-        // Use per-renderer glyph cache to avoid rasterizing every glyph every frame
+        // Use per-renderer glyph cache to avoid rasterizing every glyph every
+        // frame
         FT_Bitmap *cached_bitmap = glyph_cache_get(r, r->ft_face, char_to_render);
         if (cached_bitmap && cached_bitmap->width > 0 && cached_bitmap->rows > 0) {
           // Find cache entry to get positioning offsets
           glyph_cache_entry_t *cache_entry = NULL;
           HASH_FIND_INT(r->glyph_cache, &char_to_render, cache_entry);
           if (cache_entry) {
-            // Overhanging glyphs must retain the normal cross-cell drawing order.
+            // Overhanging glyphs must retain the normal cross-cell drawing
+            // order.
             contained = contained && cache_entry->bitmap_left >= 0 && cache_entry->bitmap_left + cache_entry->width <= r->cell_w && r->baseline - cache_entry->bitmap_top >= 0 &&
                         r->baseline - cache_entry->bitmap_top + cache_entry->rows <= r->cell_h;
             blit_glyph(r, cached_bitmap, px + cache_entry->bitmap_left, py + r->baseline - cache_entry->bitmap_top, fr, fg, fb, br, bg, bb);

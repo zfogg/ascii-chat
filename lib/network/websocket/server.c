@@ -16,34 +16,34 @@
 #include <ascii-chat/common/limits.h>
 #include <ascii-chat/tui/notice.h>
 
-#include <ascii-chat/network/websocket/server.h>
-#include <ascii-chat/version.h>
+#include <ascii-chat/buffer.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/common/protocol_constants.h>
-#include <time.h>
-#include <yyjson.h>
-#include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/debug/named.h>
+#include <ascii-chat/discovery/database.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/log/websocket.h>
-#include <ascii-chat/common.h>
+#include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/network/websocket/server.h>
+#include <ascii-chat/ringbuffer.h>
+#include <ascii-chat/util/time.h>
+#include <ascii-chat/version.h>
+#include <discovery-service/server.h>
+#include <errno.h>
 #include <libplatform/compiler.h>
+#include <libplatform/cond.h>
+#include <libplatform/mutex.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/ringbuffer.h>
-#include <ascii-chat/buffer.h>
-#include <libplatform/mutex.h>
-#include <libplatform/cond.h>
-#include <ascii-chat/util/time.h>
-#include <ascii-chat/discovery/database.h>
-#include <ascii-chat/debug/named.h>
-#include <discovery-service/server.h>
 #include <libwebsockets.h>
-#include <string.h>
-#include <errno.h>
 #include <openssl/err.h>
+#include <string.h>
+#include <time.h>
+#include <yyjson.h>
 #ifndef _WIN32
-#include <sys/socket.h>
-#include <netinet/tcp.h>
 #include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <sys/socket.h>
 #include <unistd.h>
 #ifndef R_OK
 #define R_OK 4
@@ -51,8 +51,8 @@
 #endif
 
 // Shared internal types (websocket_recv_msg_t, websocket_transport_data_t)
-#include <ascii-chat/network/websocket/internal.h>
 #include <ascii-chat/network/websocket/callback_timing.h>
+#include <ascii-chat/network/websocket/internal.h>
 
 /**
  * @brief Libwebsockets callback state for one ACIP WebSocket connection
@@ -70,7 +70,8 @@ typedef struct {
   acip_transport_t *transport;      ///< ACIP transport for this connection
   platform_thread_t handler_thread; ///< Client handler thread
   bool handler_started;             ///< True if handler thread was started
-  bool cleaning_up;                 ///< True if cleanup is in progress (prevents race with remove_client)
+  bool cleaning_up;                 ///< True if cleanup is in progress (prevents race with
+                                    ///< remove_client)
 
   // Pending message send state (for LWS_CALLBACK_SERVER_WRITEABLE)
   uint8_t *pending_send_data;        ///< Current message being sent
@@ -88,10 +89,11 @@ static struct lws_protocols websocket_protocols[3];
 
 static void websocket_configure_socket(struct lws *wsi) {
   // Optimize TCP for high-throughput large message transfer.
-  // TCP delayed ACK (default ~40ms) causes the sender to stall waiting for ACKs,
-  // creating ~30ms gaps between 128KB chunk deliveries for large messages.
-  // TCP_QUICKACK forces immediate ACKs so the sender can push data continuously (Linux only).
-  // TCP_NODELAY disables Nagle's algorithm for the send path.
+  // TCP delayed ACK (default ~40ms) causes the sender to stall waiting for
+  // ACKs, creating ~30ms gaps between 128KB chunk deliveries for large
+  // messages. TCP_QUICKACK forces immediate ACKs so the sender can push data
+  // continuously (Linux only). TCP_NODELAY disables Nagle's algorithm for the
+  // send path.
 #ifdef __linux__
   {
     int fd = lws_get_socket_fd(wsi);
@@ -105,15 +107,18 @@ static void websocket_configure_socket(struct lws *wsi) {
         log_warn("Failed to set TCP_NODELAY: %s", SAFE_STRERROR(errno));
       }
       // Do NOT set SO_RCVBUF/SO_SNDBUF manually.
-      // Setting SO_RCVBUF disables TCP autotuning on Linux, which locks the receive buffer
-      // at the rmem_default (212KB). Without manual override, the kernel can autotune up to
-      // tcp_rmem max (typically 6MB), allowing the entire 921KB video frame to fit in one
-      // TCP window without flow control stalls.
+      // Setting SO_RCVBUF disables TCP autotuning on Linux, which locks the
+      // receive buffer at the rmem_default (212KB). Without manual override,
+      // the kernel can autotune up to tcp_rmem max (typically 6MB), allowing
+      // the entire 921KB video frame to fit in one TCP window without flow
+      // control stalls.
       int actual_rcv = 0, actual_snd = 0;
       socklen_t optlen = sizeof(int);
       getsockopt(fd, SOL_SOCKET, SO_RCVBUF, &actual_rcv, &optlen);
       getsockopt(fd, SOL_SOCKET, SO_SNDBUF, &actual_snd, &optlen);
-      log_debug("[WS_SOCKET] TCP_QUICKACK=1, TCP_NODELAY=1, SO_RCVBUF=%d (autotuned), SO_SNDBUF=%d", actual_rcv, actual_snd);
+      log_debug("[WS_SOCKET] TCP_QUICKACK=1, TCP_NODELAY=1, SO_RCVBUF=%d "
+                "(autotuned), SO_SNDBUF=%d",
+                actual_rcv, actual_snd);
     }
   }
 #else
@@ -125,13 +130,17 @@ static asciichat_error_t websocket_establish_connection(struct lws *wsi, websock
   // New WebSocket connection established
   uint64_t established_ns = time_get_ns();
   log_debug("🔵🔵🔵 LWS_CALLBACK_ESTABLISHED FIRED! wsi=%p", (void *)wsi);
-  log_debug("[LWS_CALLBACK_ESTABLISHED] WebSocket client connection established at timestamp=%llu", (unsigned long long)established_ns);
+  log_debug("[LWS_CALLBACK_ESTABLISHED] WebSocket client connection "
+            "established at timestamp=%llu",
+            (unsigned long long)established_ns);
 
   // Get server instance from protocol user data
   const struct lws_protocols *protocol = lws_get_protocol(wsi);
   log_debug("[LWS_CALLBACK_ESTABLISHED] Got protocol: %p", (void *)protocol);
   if (!protocol || !protocol->user) {
-    log_error("[LWS_CALLBACK_ESTABLISHED] FAILED: Missing protocol user data (protocol=%p, user=%p)", (void *)protocol, protocol ? protocol->user : NULL);
+    log_error("[LWS_CALLBACK_ESTABLISHED] FAILED: Missing protocol user data "
+              "(protocol=%p, user=%p)",
+              (void *)protocol, protocol ? protocol->user : NULL);
     return SET_ERRNO(ERROR_INVALID_STATE, "WebSocket protocol user data is missing");
   }
   websocket_server_t *server = (websocket_server_t *)protocol->user;
@@ -161,13 +170,15 @@ static asciichat_error_t websocket_establish_connection(struct lws *wsi, websock
   websocket_configure_socket(wsi);
 
   // Create ACIP WebSocket server transport for this connection
-  // Note: We pass NULL for crypto_ctx here - crypto handshake happens at ACIP level
+  // Note: We pass NULL for crypto_ctx here - crypto handshake happens at ACIP
+  // level
   log_debug("[LWS_CALLBACK_ESTABLISHED] Creating ACIP WebSocket transport...");
   char ws_transport_name[NETWORK_WEBSOCKET_SERVER_WS_TRANSPORT_NAME_BUFFER_SIZE];
   snprintf(ws_transport_name, sizeof(ws_transport_name), "server_%p", (void *)wsi);
   conn_data->transport = acip_websocket_server_transport_create(ws_transport_name, wsi, NULL);
   if (!conn_data->transport) {
-    log_error("[LWS_CALLBACK_ESTABLISHED] FAILED: acip_websocket_server_transport_create returned NULL");
+    log_error("[LWS_CALLBACK_ESTABLISHED] FAILED: "
+              "acip_websocket_server_transport_create returned NULL");
     return SET_ERRNO(ERROR_NETWORK, "Failed to create WebSocket server transport");
   }
   log_debug("[LWS_CALLBACK_ESTABLISHED] Transport created: %p", (void *)conn_data->transport);
@@ -194,7 +205,9 @@ static asciichat_error_t websocket_establish_connection(struct lws *wsi, websock
   // Queue handler to thread pool (no pthread_create from callback context)
   // The handler_pool was created at server startup with pre-allocated workers
   log_debug("🔵 ABOUT TO QUEUE HANDLER: handler=%p, ctx=%p", (void *)server->handler, (void *)client_ctx);
-  log_debug("[LWS_CALLBACK_ESTABLISHED] Queueing handler to work pool (handler=%p, ctx=%p)...", (void *)server->handler, (void *)client_ctx);
+  log_debug("[LWS_CALLBACK_ESTABLISHED] Queueing handler to work pool "
+            "(handler=%p, ctx=%p)...",
+            (void *)server->handler, (void *)client_ctx);
 
   if (!server->handler_pool) {
     log_error("[LWS_CALLBACK_ESTABLISHED] FAILED: handler_pool is NULL");
@@ -213,7 +226,8 @@ static asciichat_error_t websocket_establish_connection(struct lws *wsi, websock
   log_debug("🔵 thread_pool_queue_work returned: %s", queue_result == ASCIICHAT_OK ? "OK" : "ERROR");
 
   if (queue_result != ASCIICHAT_OK) {
-    log_error("[LWS_CALLBACK_ESTABLISHED] FAILED: thread_pool_queue_work returned error");
+    log_error("[LWS_CALLBACK_ESTABLISHED] FAILED: thread_pool_queue_work "
+              "returned error");
     conn_data->handler_started = false;
     atomic_store_bool(&((websocket_transport_data_t *)conn_data->transport->impl_data)->server_handler_owned, false);
     SAFE_FREE(client_ctx);
@@ -231,20 +245,26 @@ static void websocket_close_connection(struct lws *wsi, websocket_connection_dat
   // Connection closed
   uint64_t close_callback_start_ns = time_get_ns();
   log_debug("★★★ LWS_CALLBACK_CLOSED FIRED - WHY IS CONNECTION CLOSING? ★★★");
-  log_info("WebSocket client disconnected, wsi=%p, handler_started=%d, timestamp=%llu", (void *)wsi, conn_data ? conn_data->handler_started : -1, (unsigned long long)close_callback_start_ns);
+  log_info("WebSocket client disconnected, wsi=%p, handler_started=%d, "
+           "timestamp=%llu",
+           (void *)wsi, conn_data ? conn_data->handler_started : -1, (unsigned long long)close_callback_start_ns);
 
   // Try to extract close code from 'in' parameter if available
   uint16_t close_code = 0;
   if (in && len >= 2) {
     close_code = (uint16_t)((uint8_t *)in)[0] << 8 | ((uint8_t *)in)[1];
-    log_debug("[LWS_CALLBACK_CLOSED] Close frame received with code=%u (1000=normal, 1001=going away, 1006=abnormal, "
+    log_debug("[LWS_CALLBACK_CLOSED] Close frame received with code=%u "
+              "(1000=normal, 1001=going away, 1006=abnormal, "
               "1009=message too big)",
               close_code);
   } else {
-    log_info("[LWS_CALLBACK_CLOSED] No close frame (in=%p, len=%zu) - connection closed without WebSocket close handshake", in, len);
+    log_info("[LWS_CALLBACK_CLOSED] No close frame (in=%p, len=%zu) - "
+             "connection closed without WebSocket close handshake",
+             in, len);
   }
 
-  // Mark cleanup in progress to prevent race conditions with other threads accessing transport
+  // Mark cleanup in progress to prevent race conditions with other threads
+  // accessing transport
   if (conn_data) {
     conn_data->cleaning_up = true;
   }
@@ -280,8 +300,10 @@ static void websocket_close_connection(struct lws *wsi, websocket_connection_dat
     // The handler will free the context, and the transport will be cleaned up
     // through the client structure (remove_client handles transport cleanup)
     conn_data->handler_started = false;
-    log_debug("[LWS_CALLBACK_CLOSED] Handler was queued to pool (it will cleanup when done)");
-    log_debug("[LWS_CALLBACK_CLOSED] NOT destroying transport here - handler is still executing");
+    log_debug("[LWS_CALLBACK_CLOSED] Handler was queued to pool (it will "
+              "cleanup when done)");
+    log_debug("[LWS_CALLBACK_CLOSED] NOT destroying transport here - handler "
+              "is still executing");
     transport_snapshot = NULL; // Don't destroy below
   }
 
@@ -327,7 +349,8 @@ static asciichat_error_t websocket_receive_fragment(struct lws *wsi, websocket_c
   log_dev_every(4500 * US_PER_MS_INT, "LWS_CALLBACK_RECEIVE: conn_data=%p, transport=%p, len=%zu", (void *)conn_data, conn_data ? (void *)conn_data->transport : NULL, len);
 
   if (!conn_data) {
-    log_error("LWS_CALLBACK_RECEIVE: conn_data is NULL! Need to initialize from ESTABLISHED or handle here");
+    log_error("LWS_CALLBACK_RECEIVE: conn_data is NULL! Need to initialize "
+              "from ESTABLISHED or handle here");
     return ASCIICHAT_OK;
   }
 
@@ -348,19 +371,23 @@ static asciichat_error_t websocket_receive_fragment(struct lws *wsi, websocket_c
     return ASCIICHAT_OK;
   }
 
-  // Check if cleanup is already in progress to avoid race condition with LWS_CALLBACK_CLOSED
+  // Check if cleanup is already in progress to avoid race condition with
+  // LWS_CALLBACK_CLOSED
   if (conn_data && conn_data->cleaning_up) {
     log_debug("RECEIVE: Cleanup in progress, ignoring fragment");
     return ASCIICHAT_OK;
   }
 
-  // Handler thread was spawned in LWS_CALLBACK_ESTABLISHED (or RECEIVE fallback)
-  // (It fires for server-side connections and properly initializes client_info_t)
+  // Handler thread was spawned in LWS_CALLBACK_ESTABLISHED (or RECEIVE
+  // fallback) (It fires for server-side connections and properly initializes
+  // client_info_t)
 
   // Get transport data using snapshotted pointer
   websocket_transport_data_t *ws_data = (websocket_transport_data_t *)transport_snapshot->impl_data;
   if (!ws_data || !ws_data->recv_queue) {
-    log_error("WebSocket transport has no implementation data or recv_queue (ws_data=%p, recv_queue=%p)", (void *)ws_data, ws_data ? (void *)ws_data->recv_queue : NULL);
+    log_error("WebSocket transport has no implementation data or recv_queue "
+              "(ws_data=%p, recv_queue=%p)",
+              (void *)ws_data, ws_data ? (void *)ws_data->recv_queue : NULL);
     return ASCIICHAT_OK;
   }
 
@@ -370,14 +397,17 @@ static asciichat_error_t websocket_receive_fragment(struct lws *wsi, websocket_c
   bool is_first = lws_is_first_fragment(wsi);
   bool is_final = lws_is_final_fragment(wsi);
   log_debug("[WS_TIMING] is_first=%d is_final=%d, about to increment callback count", is_first, is_final);
-  log_dev("[WS_FRAG_DEBUG] === RECEIVE CALLBACK: is_first=%d is_final=%d len=%zu ===", is_first, is_final, len);
+  log_dev("[WS_FRAG_DEBUG] === RECEIVE CALLBACK: is_first=%d is_final=%d "
+          "len=%zu ===",
+          is_first, is_final, len);
 
   atomic_fetch_add_u64(&conn_data->receive_callback_count, 1);
   log_debug("[WS_TIMING] incremented callback count");
 
   // OPTIMIZATION: Only enable TCP_QUICKACK on first fragment of each message.
   // Re-enabling on EVERY fragment is too expensive (syscall overhead).
-  // Linux resets TCP_QUICKACK after each ACK, but we only need it for the first chunk.
+  // Linux resets TCP_QUICKACK after each ACK, but we only need it for the first
+  // chunk.
 #ifdef __linux__
   if (is_first) {
     int fd = lws_get_socket_fd(wsi);
@@ -395,8 +425,8 @@ static asciichat_error_t websocket_receive_fragment(struct lws *wsi, websocket_c
   }
 
   // Log fragment arrival
-  // Note: Timing calculation with global g_receive_first_fragment_ns is broken for multi-fragment
-  // messages and will be fixed with per-connection tracking
+  // Note: Timing calculation with global g_receive_first_fragment_ns is broken
+  // for multi-fragment messages and will be fixed with per-connection tracking
   {
     uint64_t frag_num = atomic_load_u64(&conn_data->receive_callback_count);
     log_dev("[WS_FRAG] Fragment #%llu: %zu bytes (first=%d final=%d)", (unsigned long long)frag_num, len, is_first, is_final);
@@ -432,7 +462,9 @@ static asciichat_error_t websocket_receive_fragment(struct lws *wsi, websocket_c
   bool success = ringbuffer_write(ws_data->recv_queue, &msg);
   if (!success) {
     // Reject the connection rather than losing part of an ordered packet.
-    log_warn("[WS_FLOW] Receive queue FULL - closing connection (len=%zu, first=%d, final=%d)", len, is_first, is_final);
+    log_warn("[WS_FLOW] Receive queue FULL - closing connection (len=%zu, "
+             "first=%d, final=%d)",
+             len, is_first, is_final);
     buffer_release(msg.data);
 
     mutex_unlock(&ws_data->recv_mutex);
@@ -446,17 +478,20 @@ static asciichat_error_t websocket_receive_fragment(struct lws *wsi, websocket_c
   log_dev("[WS_DEBUG] RECEIVE: Unlocked recv_mutex");
 
   // Signal handler to process queued fragments via the condition variable
-  // (cond_signal already called above - do not call lws_callback_on_writable here as it
-  // interferes with fragmented frame processing in libwebsockets)
+  // (cond_signal already called above - do not call lws_callback_on_writable
+  // here as it interferes with fragmented frame processing in libwebsockets)
 
-  log_dev("[WS_FRAG] Queued fragment: %zu bytes (first=%d final=%d, total_fragments=%llu)", len, is_first, is_final, (unsigned long long)atomic_load_u64(&conn_data->receive_callback_count));
+  log_dev("[WS_FRAG] Queued fragment: %zu bytes (first=%d final=%d, "
+          "total_fragments=%llu)",
+          len, is_first, is_final, (unsigned long long)atomic_load_u64(&conn_data->receive_callback_count));
 
   // Record timing for this callback
   websocket_callback_timing_record(&g_ws_callback_timing.receive, callback_enter_ns, websocket_callback_timing_start());
   return ASCIICHAT_OK;
 }
 
-// Consumes the JSON document and returns whether the HTTP connection stays open.
+// Consumes the JSON document and returns whether the HTTP connection stays
+// open.
 static bool websocket_write_json(struct lws *wsi, yyjson_mut_doc *doc, unsigned char *buf, size_t buf_size) {
   size_t json_len = 0;
   char *json = yyjson_mut_write(doc, YYJSON_WRITE_PRETTY_TWO_SPACES, &json_len);
@@ -512,18 +547,22 @@ static asciichat_error_t websocket_request_writable_callbacks(struct lws *wsi) {
   if (!wsi) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Cannot request WebSocket writable callbacks without a connection");
   }
-  // Fired on the service thread when lws_cancel_service() is called from another thread.
-  // This is how we safely convert cross-thread send requests into writable callbacks.
-  // lws_callback_on_writable() is only safe from the service thread context.
+  // Fired on the service thread when lws_cancel_service() is called from
+  // another thread. This is how we safely convert cross-thread send requests
+  // into writable callbacks. lws_callback_on_writable() is only safe from the
+  // service thread context.
   //
   // lws_cancel_service() wakes the event loop, which fires this callback.
-  // The `wsi` parameter may be the listening socket or any random connection, so we
-  // CANNOT rely on lws_get_protocol(wsi) to get the correct protocol.
-  // Instead, we MUST trigger WRITEABLE on ALL protocols that handle WebSocket frames:
-  // - "http" protocol (browser connects here for initial HTTP upgrade to WebSocket)
+  // The `wsi` parameter may be the listening socket or any random connection,
+  // so we CANNOT rely on lws_get_protocol(wsi) to get the correct protocol.
+  // Instead, we MUST trigger WRITEABLE on ALL protocols that handle WebSocket
+  // frames:
+  // - "http" protocol (browser connects here for initial HTTP upgrade to
+  // WebSocket)
   // - "acip" protocol (for ACIP over WebSocket connections)
   // Both protocols use the same callback and handle frame transmission.
-  log_debug_every(1 * US_PER_SEC_INT, ">>> LWS_CALLBACK_EVENT_WAIT_CANCELLED triggered - requesting writable callbacks for all protocols");
+  log_debug_every(1 * US_PER_SEC_INT, ">>> LWS_CALLBACK_EVENT_WAIT_CANCELLED triggered - "
+                                      "requesting writable callbacks for all protocols");
 
   struct lws_context *ctx = lws_get_context(wsi);
   if (!ctx) {
@@ -532,10 +571,16 @@ static asciichat_error_t websocket_request_writable_callbacks(struct lws *wsi) {
 
   // Trigger WRITEABLE on both protocols
   for (int i = 0; i < 2; i++) {
-    log_dev_every(1 * US_PER_SEC_INT, ">>> EVENT_WAIT_CANCELLED: Calling lws_callback_on_writable_all_protocol for protocol '%s'", websocket_protocols[i].name);
+    log_dev_every(1 * US_PER_SEC_INT,
+                  ">>> EVENT_WAIT_CANCELLED: Calling "
+                  "lws_callback_on_writable_all_protocol for protocol '%s'",
+                  websocket_protocols[i].name);
     int result = lws_callback_on_writable_all_protocol(ctx, &websocket_protocols[i]);
     if (result != 0) {
-      return SET_ERRNO(ERROR_NETWORK, "Failed to request WebSocket writable callbacks for protocol '%s': %d", websocket_protocols[i].name, result);
+      return SET_ERRNO(ERROR_NETWORK,
+                       "Failed to request WebSocket writable callbacks for "
+                       "protocol '%s': %d",
+                       websocket_protocols[i].name, result);
     }
   }
   return ASCIICHAT_OK;
@@ -576,7 +621,8 @@ static int websocket_server_callback(struct lws *wsi, enum lws_callback_reasons 
 
   case LWS_CALLBACK_FILTER_HTTP_CONNECTION: {
     // WebSocket upgrade handshake - allow all connections
-    log_debug("[FILTER_HTTP_CONNECTION] WebSocket upgrade request (allow protocol upgrade)");
+    log_debug("[FILTER_HTTP_CONNECTION] WebSocket upgrade request (allow "
+              "protocol upgrade)");
     return 0; // Allow the connection
   }
 
@@ -659,15 +705,16 @@ static struct lws_protocols websocket_protocols[3] = {
 /**
  * @brief Keep-alive policy for WebSocket connections
  *
- * Configures libwebsockets to send PING frames during idle periods to maintain connections
- * during long handshakes or quiet periods with no application data.
+ * Configures libwebsockets to send PING frames during idle periods to maintain
+ * connections during long handshakes or quiet periods with no application data.
  *
  * - secs_since_valid_ping: Send a PING after 30 seconds of idle
- * - secs_since_valid_hangup: Close connection if no PONG after 35 seconds total idle
+ * - secs_since_valid_hangup: Close connection if no PONG after 35 seconds total
+ * idle
  *
  * This prevents lws from closing the connection during the crypto handshake.
- * Without this, connections close at the default HTTP keepalive timeout (5 seconds),
- * which is too short for crypto negotiation.
+ * Without this, connections close at the default HTTP keepalive timeout (5
+ * seconds), which is too short for crypto negotiation.
  */
 static const lws_retry_bo_t keep_alive_policy = {
     .secs_since_valid_ping = 30,   // Send PING after 30s idle
@@ -711,11 +758,14 @@ asciichat_error_t websocket_server_init(websocket_server_t *server, const websoc
   info.mounts = &health_mount;
   info.gid = (gid_t)-1;                                // Cast to avoid undefined behavior with unsigned type
   info.uid = (uid_t)-1;                                // Cast to avoid undefined behavior with unsigned type
-  info.options = LWS_SERVER_OPTION_DO_SSL_GLOBAL_INIT; // Initialize SSL/TLS support (required for server binding)
+  info.options = LWS_SERVER_OPTION_DO_SSL_GLOBAL_INIT; // Initialize SSL/TLS support
+                                                       // (required for server binding)
   info.extensions = NULL;                              // Disable permessage-deflate - causing connection issues
-  info.retry_and_idle_policy = &keep_alive_policy;     // Configure keep-alive to prevent idle disconnects during handshake
+  info.retry_and_idle_policy = &keep_alive_policy;     // Configure keep-alive to prevent idle disconnects
+                                                       // during handshake
 
-  // Configure TLS/WSS support if certificates are provided (check for non-empty strings)
+  // Configure TLS/WSS support if certificates are provided (check for non-empty
+  // strings)
   if (config->tls_cert_path && config->tls_cert_path[0] != '\0' && config->tls_key_path && config->tls_key_path[0] != '\0') {
 #ifdef LWS_WITH_TLS
     // Validate certificate and key files are readable
@@ -731,15 +781,19 @@ asciichat_error_t websocket_server_init(websocket_server_t *server, const websoc
     server->tls_enabled = true;
     log_info("WebSocket server configured for WSS (TLS): cert=%s, key=%s", config->tls_cert_path, config->tls_key_path);
 #else
-    log_warn("WebSocket server: TLS support not compiled in libwebsockets; WSS unavailable");
+    log_warn("WebSocket server: TLS support not compiled in libwebsockets; WSS "
+             "unavailable");
 #endif
   } else if ((config->tls_cert_path && config->tls_cert_path[0] != '\0') || (config->tls_key_path && config->tls_key_path[0] != '\0')) {
-    NOTICE(DANGER, "WEBSOCKET TLS DISABLED", "WebSocket server: Both TLS certificate and key must be provided for WSS; using plain WS");
+    NOTICE(DANGER, "WEBSOCKET TLS DISABLED",
+           "WebSocket server: Both TLS certificate and key must be provided "
+           "for WSS; using plain WS");
   }
 
-  // Increase per-thread service buffer to prevent fragmentation of large messages
-  // Default is 4KB, causing large frames to fragment into many chunks
-  // Video frames are 921KB, so increase to 2MB to handle them without fragmentation
+  // Increase per-thread service buffer to prevent fragmentation of large
+  // messages Default is 4KB, causing large frames to fragment into many chunks
+  // Video frames are 921KB, so increase to 2MB to handle them without
+  // fragmentation
   info.pt_serv_buf_size = 2 * 1024 * 1024; // 2MB per-thread service buffer
 
   // Disable ALL default timeouts and keep-alive mechanisms
@@ -751,7 +805,8 @@ asciichat_error_t websocket_server_init(websocket_server_t *server, const websoc
 
   // Explicitly set a very large idle timeout to prevent early disconnection
   // Without this, libwebsockets defaults to 5 seconds for HTTP connections
-  // Set to effectively infinite (100 hours) since we use retry_and_idle_policy instead
+  // Set to effectively infinite (100 hours) since we use retry_and_idle_policy
+  // instead
   info.timeout_secs = 360000; // 100 hours - effectively disabled
 
   // Create libwebsockets context
@@ -773,7 +828,8 @@ asciichat_error_t websocket_server_init(websocket_server_t *server, const websoc
     return SET_ERRNO(ERROR_NETWORK_BIND, "Failed to create libwebsockets context (last OpenSSL error: %s)", ssl_err_str);
   }
 
-  // Each connection owns a handler until disconnect; provide a worker for every participant.
+  // Each connection owns a handler until disconnect; provide a worker for every
+  // participant.
   server->handler_pool = thread_pool_create_with_workers("websocket_handlers", MAX_SESSION_PARTICIPANTS);
 
   if (!server->handler_pool) {
@@ -809,10 +865,11 @@ asciichat_error_t websocket_server_run(websocket_server_t *server) {
   int service_call_count = 0;
   while (atomic_load_bool(&server->running)) {
     // Service libwebsockets with 16ms timeout to match 60 FPS frame rate.
-    // This provides frequent event processing (~60 callback invocations per second) so that
-    // WebSocket frames queued by the render loop are sent promptly, matching TCP performance.
-    // All client connections share this single server context, so a single lws_service() call
-    // services fragments and events for all clients simultaneously.
+    // This provides frequent event processing (~60 callback invocations per
+    // second) so that WebSocket frames queued by the render loop are sent
+    // promptly, matching TCP performance. All client connections share this
+    // single server context, so a single lws_service() call services fragments
+    // and events for all clients simultaneously.
     uint64_t service_start_ns = time_get_ns();
     if (last_service_ns && service_start_ns - last_service_ns > 30 * US_PER_MS_INT) {
       // > 30ms gap between service calls
@@ -828,7 +885,8 @@ asciichat_error_t websocket_server_run(websocket_server_t *server) {
     }
   }
 
-  log_info("WebSocket server event loop exited (context will be destroyed by main thread after handler threads complete)");
+  log_info("WebSocket server event loop exited (context will be destroyed by "
+           "main thread after handler threads complete)");
   return ASCIICHAT_OK;
 }
 
@@ -845,8 +903,9 @@ void websocket_server_destroy(websocket_server_t *server) {
 
   atomic_store_bool(&server->running, false);
 
-  // Cancel any pending libwebsockets service calls to interrupt blocking lws_service()
-  // This prevents the event loop from getting stuck in lws_service()
+  // Cancel any pending libwebsockets service calls to interrupt blocking
+  // lws_service() This prevents the event loop from getting stuck in
+  // lws_service()
   if (server->context) {
     log_debug("Cancelling libwebsockets service");
     lws_cancel_service(server->context);

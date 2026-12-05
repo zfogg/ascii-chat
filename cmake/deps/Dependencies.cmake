@@ -3,13 +3,16 @@
 # =============================================================================
 # Finds and configures all external dependencies for ascii-chat
 #
-# This file acts as a central orchestrator that includes modular dependency files.
-# Each dependency is configured in its own separate file for better organization.
+# This file acts as a central orchestrator that includes modular dependency
+# files.
+# Each dependency is configured in its own separate file for better
+# organization.
 #
 # Platform-specific dependency management:
 #   - Windows: Uses vcpkg for package management
 #   - Linux/macOS (non-musl): Uses pkg-config for system packages
-#   - Linux (musl): Dependencies built from source (see MuslDep.cmake in cmake/utils/)
+# - Linux (musl): Dependencies built from source (see MuslDep.cmake in
+# cmake/utils/)
 #
 # Prerequisites (must be set before including this file):
 #   - WIN32, UNIX, APPLE: Platform detection variables
@@ -43,7 +46,8 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/Utf8proc.cmake)
 # =============================================================================
 
 # Windows SDK detection and configuration (Windows + Clang only)
-# Must be included early so WINDOWS_SDK_VERSION and WINDOWS_KITS_DIR are available
+# Must be included early so WINDOWS_SDK_VERSION and WINDOWS_KITS_DIR are
+# available
 # for dependencies like WebRTC that need to pass library paths to subprojects
 include(${CMAKE_SOURCE_DIR}/cmake/deps/WindowsSDK.cmake)
 
@@ -58,7 +62,8 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/Zstd.cmake)
 # libsodium - Cryptography library for encryption
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Libsodium.cmake)
 
-# ALSA - Advanced Linux Sound Architecture (Linux only, needed by PortAudio especially for musl)
+# ALSA - Advanced Linux Sound Architecture (Linux only, needed by PortAudio
+# especially for musl)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/ALSA.cmake)
 
 # PortAudio - Audio I/O library for capture/playback
@@ -73,7 +78,8 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/FFTW.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Abseil.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/WebRTC.cmake)
 
-# OpenSSL - SSL/TLS library (required by libdatachannel, libwebsockets, and TURN credentials)
+# OpenSSL - SSL/TLS library (required by libdatachannel, libwebsockets, and TURN
+# credentials)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/OpenSSL.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Systemd.cmake)
 # Zlib - Compression library (required by ngtcp2 and libwebsockets)
@@ -81,8 +87,8 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/Systemd.cmake)
 # include and library selections as the parent build.
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Zlib.cmake)
 if(NOT EMSCRIPTEN)
-    include(${CMAKE_SOURCE_DIR}/cmake/deps/Quic.cmake)
-    asciichat_configure_quic()
+  include(${CMAKE_SOURCE_DIR}/cmake/deps/Quic.cmake)
+  asciichat_configure_quic()
 endif()
 
 # BearSSL - SSL/TLS library for HTTPS key fetching
@@ -91,7 +97,8 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/BearSSL.cmake)
 # libdatachannel - WebRTC DataChannels for P2P ACIP transport
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Libdatachannel.cmake)
 
-# libwebsockets - WebSocket transport for browser clients (uses zlib for compression and mbedTLS for WSS)
+# libwebsockets - WebSocket transport for browser clients (uses zlib for
+# compression and mbedTLS for WSS)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Libwebsockets.cmake)
 
 # miniupnpc - UPnP/NAT-PMP for direct TCP without WebRTC (required)
@@ -145,7 +152,8 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/FFmpeg.cmake)
 # libexecinfo - Backtrace support (musl only)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Libexecinfo.cmake)
 
-# Libvterm - Terminal emulation for render-file (depends on FreeType2/Fontconfig)
+# Libvterm - Terminal emulation for render-file (depends on
+# FreeType2/Fontconfig)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Libvterm.cmake)
 
 # =============================================================================
@@ -163,14 +171,30 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/PlatformLibraries.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/CoreTargets.cmake)
 
 if(NOT EMSCRIPTEN)
-    foreach(_required_target
-        asciichat-abseil asciichat-bearssl asciichat-ffmpeg asciichat-fftw
-        asciichat-libdatachannel asciichat-libsodium asciichat-libwebsockets
-        asciichat-miniupnpc asciichat-openssl asciichat-opus asciichat-pcre2
-        asciichat-portaudio asciichat-sqlite3 asciichat-zlib asciichat-zstd
-        OpenSSL::SSL OpenSSL::Crypto asciichat-webrtc-aec3)
-        if(NOT TARGET ${_required_target})
-            message(FATAL_ERROR "Required dependency target is missing: ${_required_target}")
-        endif()
-    endforeach()
+  foreach(
+    _required_target
+    asciichat-abseil
+    asciichat-bearssl
+    asciichat-ffmpeg
+    asciichat-fftw
+    asciichat-libdatachannel
+    asciichat-libsodium
+    asciichat-libwebsockets
+    asciichat-miniupnpc
+    asciichat-openssl
+    asciichat-opus
+    asciichat-pcre2
+    asciichat-portaudio
+    asciichat-sqlite3
+    asciichat-zlib
+    asciichat-zstd
+    OpenSSL::SSL
+    OpenSSL::Crypto
+    asciichat-webrtc-aec3)
+    if(NOT TARGET ${_required_target})
+      message(
+        FATAL_ERROR "Required dependency target is missing: ${_required_target}"
+      )
+    endif()
+  endforeach()
 endif()

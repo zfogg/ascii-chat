@@ -1,10 +1,10 @@
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/debug/named.h>
-#include <options/options.h>
-#include <libplatform/thread.h>
-#include <libplatform/system.h>
 #include <ascii-chat/tui/errno_stacks.h>
+#include <libplatform/system.h>
+#include <libplatform/thread.h>
+#include <options/options.h>
 #include <stdatomic.h>
 #include <string.h>
 
@@ -15,9 +15,14 @@ typedef struct {
 
 static void *publish_long_error(void *opaque) {
   fixture_state_t *state = opaque;
-  NAMED_REGISTER_ID(thread_current_id(), "websocket-error-proxy-worker-with-a-long-name", "thread", "0x%tx", NULL);
-  SET_ERRNO(ERROR_CRYPTO_INIT, "USER_MESSAGE_MARKER_the_websocket_error_proxy_returned_a_diagnostic_payload_that_must_not_wrap_"
-                               "and_keeps_going_until_the_user_message_column_reaches_the_right_hand_table_edge_before_ellipsizing");
+  NAMED_REGISTER_ID(thread_current_id(),
+                    "websocket-error-proxy-worker-with-a-long-name", "thread",
+                    "0x%tx", NULL);
+  SET_ERRNO(ERROR_CRYPTO_INIT,
+            "USER_MESSAGE_MARKER_the_websocket_error_proxy_returned_a_"
+            "diagnostic_payload_that_must_not_wrap_"
+            "and_keeps_going_until_the_user_message_column_reaches_the_right_"
+            "hand_table_edge_before_ellipsizing");
   atomic_store(&state->ready, true);
   while (!atomic_load(&state->stop))
     platform_sleep_ms(10);
@@ -32,14 +37,16 @@ int main(int argc, char **argv) {
 
   char *options[32] = {"errno-tui-fixture", "--color=true", "mirror", NULL};
   size_t count = 3;
-  for (int i = 1; i < argc && count + 1 < sizeof(options) / sizeof(options[0]); ++i)
+  for (int i = 1; i < argc && count + 1 < sizeof(options) / sizeof(options[0]);
+       ++i)
     options[count++] = argv[i];
   if (options_init((int)count, options) != ASCIICHAT_OK)
     return 2;
 
   fixture_state_t state = {0};
   platform_thread_t worker;
-  if (platform_thread_create(&worker, "errno-tui-fixture", publish_long_error, &state) != ASCIICHAT_OK)
+  if (platform_thread_create(&worker, "errno-tui-fixture", publish_long_error,
+                             &state) != ASCIICHAT_OK)
     return 3;
   while (!atomic_load(&state.ready))
     platform_sleep_ms(1);

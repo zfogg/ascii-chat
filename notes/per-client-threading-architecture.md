@@ -45,10 +45,10 @@ typedef struct {
   pthread_mutex_t client_state_mutex; // CRITICAL: Protects all client fields
 
   // Thread-safe data structures
-  framebuffer_t *incoming_video_buffer;    // Internally thread-safe
-  ringbuffer_t *incoming_audio_buffer;     // Lock-free ring buffer
-  packet_queue_t *video_queue;             // Thread-safe with internal locks
-  packet_queue_t *audio_queue;             // Thread-safe with internal locks
+  framebuffer_t *incoming_video_buffer; // Internally thread-safe
+  ringbuffer_t *incoming_audio_buffer;  // Lock-free ring buffer
+  packet_queue_t *video_queue;          // Thread-safe with internal locks
+  packet_queue_t *audio_queue;          // Thread-safe with internal locks
 } client_info_t;
 ```
 
@@ -135,7 +135,8 @@ while (should_continue && !g_should_exit) {
   // ... other fields
   pthread_mutex_unlock(&client->client_state_mutex);
 
-  if (!should_continue) break;
+  if (!should_continue)
+    break;
 
   // Use snapshot data for processing (no more direct access)
   generate_frame(client_id_snapshot, width_snapshot, height_snapshot);
@@ -220,13 +221,15 @@ int create_client_render_threads(client_info_t *client) {
   pthread_mutex_init(&client->client_state_mutex, NULL);
 
   // Create video thread
-  pthread_create(&client->video_render_thread, NULL, client_video_render_thread_func, client);
+  pthread_create(&client->video_render_thread, NULL,
+                 client_video_render_thread_func, client);
   pthread_mutex_lock(&client->client_state_mutex);
   client->video_render_thread_running = true;
   pthread_mutex_unlock(&client->client_state_mutex);
 
   // Create audio thread
-  pthread_create(&client->audio_render_thread, NULL, client_audio_render_thread_func, client);
+  pthread_create(&client->audio_render_thread, NULL,
+                 client_audio_render_thread_func, client);
   pthread_mutex_lock(&client->client_state_mutex);
   client->audio_render_thread_running = true;
   pthread_mutex_unlock(&client->client_state_mutex);

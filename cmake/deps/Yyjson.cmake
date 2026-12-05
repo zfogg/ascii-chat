@@ -13,105 +13,119 @@
 # The helper publishes only the canonical ascii-chat interface target.
 include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
 macro(_yyjson_build_from_submodule source_dir label)
-    asciichat_dependency_defaults()
-    if(NOT EXISTS "${${source_dir}}/CMakeLists.txt")
-        message(FATAL_ERROR "yyjson submodule not found at ${${source_dir}}\n"
-                            "Did you run 'git submodule update --init --recursive'?")
-    endif()
+  asciichat_dependency_defaults()
+  if(NOT EXISTS "${${source_dir}}/CMakeLists.txt")
+    message(
+      FATAL_ERROR
+        "yyjson submodule not found at ${${source_dir}}\n"
+        "Did you run 'git submodule update --init --recursive'?")
+  endif()
 
-    # Build options — disable unused features to reduce binary size
-    set(YYJSON_DISABLE_READER OFF)
-    set(YYJSON_DISABLE_UTILS ON)
-    set(YYJSON_DISABLE_INCR_READER OFF)
-    set(YYJSON_BUILD_TESTS OFF)
-    set(YYJSON_BUILD_FUZZER OFF)
-    set(YYJSON_BUILD_MISC OFF)
-    set(YYJSON_BUILD_DOC OFF)
-    set(YYJSON_BUILD_DIR "${ASCIICHAT_DEPS_CACHE_DIR}/build/yyjson")
+  # Build options — disable unused features to reduce binary size
+  set(YYJSON_DISABLE_READER OFF)
+  set(YYJSON_DISABLE_UTILS ON)
+  set(YYJSON_DISABLE_INCR_READER OFF)
+  set(YYJSON_BUILD_TESTS OFF)
+  set(YYJSON_BUILD_FUZZER OFF)
+  set(YYJSON_BUILD_MISC OFF)
+  set(YYJSON_BUILD_DOC OFF)
+  set(YYJSON_BUILD_DIR "${ASCIICHAT_DEPS_CACHE_DIR}/build/yyjson")
 
-    add_subdirectory(
-        "${${source_dir}}"
-        "${YYJSON_BUILD_DIR}"
-    )
+  add_subdirectory("${${source_dir}}" "${YYJSON_BUILD_DIR}")
 
-    if(NOT TARGET yyjson)
-        message(FATAL_ERROR "yyjson target not created by subdirectory")
-    endif()
+  if(NOT TARGET yyjson)
+    message(FATAL_ERROR "yyjson target not created by subdirectory")
+  endif()
 
-    # yyjson is linked into ascii-chat's shared library on sanitizer and test
-    # builds.  Keep the static archive position-independent so those links
-    # work on ELF platforms as well as macOS.
-    set_target_properties(yyjson PROPERTIES
-        POSITION_INDEPENDENT_CODE ON
-        ARCHIVE_OUTPUT_DIRECTORY "${YYJSON_BUILD_DIR}/lib"
-    )
+  # yyjson is linked into ascii-chat's shared library on sanitizer and test
+  # builds.  Keep the static archive position-independent so those links
+  # work on ELF platforms as well as macOS.
+  set_target_properties(
+    yyjson
+    PROPERTIES
+      POSITION_INDEPENDENT_CODE ON ARCHIVE_OUTPUT_DIRECTORY
+      "${YYJSON_BUILD_DIR}/lib")
 
-    if(NOT TARGET asciichat-yyjson)
-        add_library(asciichat-yyjson INTERFACE)
-        target_link_libraries(asciichat-yyjson INTERFACE yyjson)
-        target_include_directories(asciichat-yyjson INTERFACE "${${source_dir}}/src")
-    endif()
+  if(NOT TARGET asciichat-yyjson)
+    add_library(asciichat-yyjson INTERFACE)
+    target_link_libraries(asciichat-yyjson INTERFACE yyjson)
+    target_include_directories(
+      asciichat-yyjson
+      INTERFACE "${${source_dir}}/src")
+  endif()
 
-    message(STATUS "Configured ${BoldGreen}yyjson${ColorReset} from submodule (${label})")
-    message(STATUS "  Disabled: UTILS, INCR_READER, TESTS, FUZZER, MISC, DOC")
+  message(
+    STATUS
+      "Configured ${BoldGreen}yyjson${ColorReset} from submodule (${label})")
+  message(STATUS "  Disabled: UTILS, INCR_READER, TESTS, FUZZER, MISC, DOC")
 endmacro()
 
 function(configure_yyjson)
-    # iOS builds always use submodule source
-    if(PLATFORM_IOS)
-        message(STATUS "Configuring ${BoldBlue}yyjson${ColorReset} from submodule (iOS)...")
-        set(YYJSON_SOURCE_DIR "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/yyjson")
-        _yyjson_build_from_submodule(YYJSON_SOURCE_DIR "iOS")
-        return()
+  # iOS builds always use submodule source
+  if(PLATFORM_IOS)
+    message(
+      STATUS
+        "Configuring ${BoldBlue}yyjson${ColorReset} from submodule (iOS)...")
+    set(YYJSON_SOURCE_DIR "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/yyjson")
+    _yyjson_build_from_submodule(YYJSON_SOURCE_DIR "iOS")
+    return()
+  endif()
+
+  # Musl builds always use submodule source
+  if(USE_MUSL)
+    message(
+      STATUS
+        "Configuring ${BoldBlue}yyjson${ColorReset} from submodule (musl)...")
+    set(YYJSON_SOURCE_DIR "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/yyjson")
+    _yyjson_build_from_submodule(YYJSON_SOURCE_DIR "musl")
+    return()
+  endif()
+
+  # Release binaries must not depend on the Homebrew yyjson dylib version
+  # installed on the build host.
+  if(APPLE AND CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT BUILD_SHARED_LIBS)
+    message(
+      STATUS
+        "Configuring ${BoldBlue}yyjson${ColorReset} from submodule (macOS Release)..."
+    )
+    set(YYJSON_SOURCE_DIR "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/yyjson")
+    _yyjson_build_from_submodule(YYJSON_SOURCE_DIR "macOS Release")
+    return()
+  endif()
+
+  # Non-musl: Try system package first, then submodule fallback
+  find_package(yyjson QUIET CONFIG)
+
+  if(NOT yyjson_FOUND)
+    # Fall back to pkg-config if CMake config not found
+    include(FindPkgConfig)
+    pkg_check_modules(yyjson QUIET yyjson)
+
+    # Create interface library for compatibility
+    if(yyjson_FOUND AND NOT TARGET yyjson::yyjson)
+      add_library(yyjson::yyjson INTERFACE IMPORTED)
+      target_include_directories(
+        yyjson::yyjson
+        INTERFACE ${yyjson_INCLUDE_DIRS})
+      target_link_libraries(yyjson::yyjson INTERFACE ${yyjson_LIBRARIES})
     endif()
+  endif()
 
-    # Musl builds always use submodule source
-    if(USE_MUSL)
-        message(STATUS "Configuring ${BoldBlue}yyjson${ColorReset} from submodule (musl)...")
-        set(YYJSON_SOURCE_DIR "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/yyjson")
-        _yyjson_build_from_submodule(YYJSON_SOURCE_DIR "musl")
-        return()
-    endif()
+  # If still not found, build from submodule source
+  if(NOT yyjson_FOUND)
+    message(STATUS "System yyjson not found, building from source...")
+    set(YYJSON_SOURCE_DIR "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/yyjson")
+    _yyjson_build_from_submodule(YYJSON_SOURCE_DIR "source")
+    return()
+  endif()
 
-    # Release binaries must not depend on the Homebrew yyjson dylib version
-    # installed on the build host.
-    if(APPLE AND CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT BUILD_SHARED_LIBS)
-        message(STATUS "Configuring ${BoldBlue}yyjson${ColorReset} from submodule (macOS Release)...")
-        set(YYJSON_SOURCE_DIR "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/yyjson")
-        _yyjson_build_from_submodule(YYJSON_SOURCE_DIR "macOS Release")
-        return()
-    endif()
+  # System package found
+  if(NOT TARGET asciichat-yyjson)
+    add_library(asciichat-yyjson INTERFACE)
+    target_link_libraries(asciichat-yyjson INTERFACE yyjson::yyjson)
+  endif()
 
-    # Non-musl: Try system package first, then submodule fallback
-    find_package(yyjson QUIET CONFIG)
-
-    if(NOT yyjson_FOUND)
-        # Fall back to pkg-config if CMake config not found
-        include(FindPkgConfig)
-        pkg_check_modules(yyjson QUIET yyjson)
-
-        # Create interface library for compatibility
-        if(yyjson_FOUND AND NOT TARGET yyjson::yyjson)
-            add_library(yyjson::yyjson INTERFACE IMPORTED)
-            target_include_directories(yyjson::yyjson INTERFACE ${yyjson_INCLUDE_DIRS})
-            target_link_libraries(yyjson::yyjson INTERFACE ${yyjson_LIBRARIES})
-        endif()
-    endif()
-
-    # If still not found, build from submodule source
-    if(NOT yyjson_FOUND)
-        message(STATUS "System yyjson not found, building from source...")
-        set(YYJSON_SOURCE_DIR "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/yyjson")
-        _yyjson_build_from_submodule(YYJSON_SOURCE_DIR "source")
-        return()
-    endif()
-
-    # System package found
-    if(NOT TARGET asciichat-yyjson)
-        add_library(asciichat-yyjson INTERFACE)
-        target_link_libraries(asciichat-yyjson INTERFACE yyjson::yyjson)
-    endif()
-
-    message(STATUS "Configured ${BoldGreen}yyjson${ColorReset} from system package")
-    message(STATUS "  Target: asciichat-yyjson")
+  message(
+    STATUS "Configured ${BoldGreen}yyjson${ColorReset} from system package")
+  message(STATUS "  Target: asciichat-yyjson")
 endfunction()

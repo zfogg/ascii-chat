@@ -2,8 +2,8 @@
 #define SIMD_CELL_NEON 1
 #define SIMD_CELL_ISA neon
 #include "../simd/lookup.c"
-#include <ascii-chat/video/ascii/render/common.h>
 #include <ascii-chat/video/ascii/neon.h>
+#include <ascii-chat/video/ascii/render/common.h>
 // Keep NEON's uniform-length UTF-8 compaction. ANSI state and row endings
 // are handled by the common emitter; this writes only complete glyph bytes.
 void simd_emit_mono_neon(outbuf_t *out, const uint32_t *glyph, size_t count) {
@@ -36,7 +36,8 @@ void simd_emit_mono_neon(outbuf_t *out, const uint32_t *glyph, size_t count) {
         vst4q_u8(pos, bytes);
       out->len += (size_t)uniform * 16;
     } else {
-      // Mixed widths retain all four gathered byte streams and compact in order.
+      // Mixed widths retain all four gathered byte streams and compact in
+      // order.
       uint8_t byte0[16], byte1[16], byte2[16], byte3[16], len[16];
       vst1q_u8(byte0, bytes.val[0]);
       vst1q_u8(byte1, bytes.val[1]);

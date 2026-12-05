@@ -10,7 +10,8 @@
 #   iOS simulator:
 #     cmake --preset default -B build-ios-sim -DBUILD_IOS_SIM=ON
 #
-# The iOS.cmake toolchain is NOT used directly. Instead, the BUILD_IOS/BUILD_IOS_SIM
+# The iOS.cmake toolchain is NOT used directly. Instead, the
+# BUILD_IOS/BUILD_IOS_SIM
 # options in CMakeLists.txt configure cross-compilation settings directly.
 # =============================================================================
 

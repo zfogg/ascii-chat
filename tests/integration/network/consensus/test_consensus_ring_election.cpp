@@ -12,12 +12,12 @@
  */
 
 #include <ascii-chat/network/consensus/coordinator.h>
-#include <ascii-chat/tests/logging.h>
-#include <ascii-chat/network/consensus/topology.h>
 #include <ascii-chat/network/consensus/election.h>
 #include <ascii-chat/network/consensus/state.h>
-#include <string.h>
+#include <ascii-chat/network/consensus/topology.h>
+#include <ascii-chat/tests/logging.h>
 #include <stdio.h>
+#include <string.h>
 
 // ============================================================================
 // Test Fixtures and Helpers
@@ -53,7 +53,9 @@ static void make_test_id(uint8_t id[16], int value) {
 /**
  * Create realistic metrics for a participant
  */
-static void make_test_metrics(participant_metrics_t *m, int participant_id, int nat_tier, uint32_t upload_kbps, uint32_t rtt_ns) {
+static void make_test_metrics(participant_metrics_t *m, int participant_id,
+                              int nat_tier, uint32_t upload_kbps,
+                              uint32_t rtt_ns) {
   memset(m, 0, sizeof(*m));
   make_test_id(m->participant_id, participant_id);
   m->nat_tier = nat_tier;
@@ -61,14 +63,16 @@ static void make_test_metrics(participant_metrics_t *m, int participant_id, int 
   m->rtt_ns = rtt_ns;
   m->stun_probe_success_pct = 95;
   m->connection_type = 0; // Direct
-  snprintf((char *)m->public_address, sizeof(m->public_address), "192.168.1.%d", participant_id);
+  snprintf((char *)m->public_address, sizeof(m->public_address), "192.168.1.%d",
+           participant_id);
   m->public_port = 27224 + participant_id;
 }
 
 /**
  * Election callback for testing - just runs the algorithm
  */
-static asciichat_error_t test_election_callback(void *context, consensus_state_t *state) {
+static asciichat_error_t test_election_callback(void *context,
+                                                consensus_state_t *state) {
   participant_t *p = (participant_t *)context;
 
   // Run deterministic election
@@ -81,11 +85,13 @@ static asciichat_error_t test_election_callback(void *context, consensus_state_t
   }
 
   // Allocate space for metrics
-  metrics = (participant_metrics_t *)malloc(sizeof(participant_metrics_t) * metrics_count);
+  metrics = (participant_metrics_t *)malloc(sizeof(participant_metrics_t) *
+                                            metrics_count);
 
   // Get all collected metrics by iterating
   for (int i = 0; i < metrics_count; i++) {
-    asciichat_error_t err = consensus_state_get_metric_at(state, i, &metrics[i]);
+    asciichat_error_t err =
+        consensus_state_get_metric_at(state, i, &metrics[i]);
     if (err != ASCIICHAT_OK) {
       free(metrics);
       return err;
@@ -94,7 +100,8 @@ static asciichat_error_t test_election_callback(void *context, consensus_state_t
 
   // Run election
   int best_idx, backup_idx;
-  asciichat_error_t err = consensus_election_choose_hosts(metrics, metrics_count, &best_idx, &backup_idx);
+  asciichat_error_t err = consensus_election_choose_hosts(
+      metrics, metrics_count, &best_idx, &backup_idx);
   if (err != ASCIICHAT_OK) {
     free(metrics);
     return err;
@@ -105,7 +112,8 @@ static asciichat_error_t test_election_callback(void *context, consensus_state_t
   memcpy(p->elected_backup, metrics[backup_idx].participant_id, 16);
   p->has_election_result = true;
 
-  log_info("Election computed: host=%u, backup=%u", p->elected_host[0], p->elected_backup[0]);
+  log_info("Election computed: host=%u, backup=%u", p->elected_host[0],
+           p->elected_backup[0]);
 
   free(metrics);
   return consensus_state_compute_election(state);
@@ -134,7 +142,8 @@ static void destroy_participant(participant_t *p) {
  * Test basic topology formation with 4 participants
  */
 // Use verbose logging with debug level enabled and stdout/stderr not disabled
-TEST_CASE("consensus_integration/topology_formation", "[consensus_integration] [integration]") {
+TEST_CASE("consensus_integration/topology_formation",
+          "[consensus_integration] [integration]") {
   // Create 4 participants
   uint8_t participants[4][16];
   participant_t parts[4];
@@ -147,7 +156,8 @@ TEST_CASE("consensus_integration/topology_formation", "[consensus_integration] [
 
   // Create topology for each participant
   for (int i = 0; i < 4; i++) {
-    asciichat_error_t err = consensus_topology_create(participants, 4, participants[i], &parts[i].topology);
+    asciichat_error_t err = consensus_topology_create(
+        participants, 4, participants[i], &parts[i].topology);
     REQUIRE((err) == (ASCIICHAT_OK));
   }
 
@@ -172,7 +182,8 @@ TEST_CASE("consensus_integration/topology_formation", "[consensus_integration] [
 /**
  * Test ring navigation (next/prev)
  */
-TEST_CASE("consensus_integration/ring_navigation", "[consensus_integration] [integration]") {
+TEST_CASE("consensus_integration/ring_navigation",
+          "[consensus_integration] [integration]") {
   // Create 3 participants
   uint8_t participants[3][16];
   participant_t parts[3];
@@ -185,7 +196,8 @@ TEST_CASE("consensus_integration/ring_navigation", "[consensus_integration] [int
 
   // Create topologies
   for (int i = 0; i < 3; i++) {
-    consensus_topology_create(participants, 3, participants[i], &parts[i].topology);
+    consensus_topology_create(participants, 3, participants[i],
+                              &parts[i].topology);
   }
 
   // Verify ring navigation
@@ -215,22 +227,27 @@ TEST_CASE("consensus_integration/ring_navigation", "[consensus_integration] [int
 /**
  * Test complete election with deterministic scoring
  */
-TEST_CASE("consensus_integration/complete_election_flow", "[consensus_integration] [integration]") {
+TEST_CASE("consensus_integration/complete_election_flow",
+          "[consensus_integration] [integration]") {
   // Create 4 participants with different network characteristics
   uint8_t participants[4][16];
   participant_metrics_t metrics[4];
 
   make_test_id(participants[0], 1);
-  make_test_metrics(&metrics[0], 1, 2, 50000, 40 * 1000000); // Medium NAT, 50Mbps, 40ms
+  make_test_metrics(&metrics[0], 1, 2, 50000,
+                    40 * 1000000); // Medium NAT, 50Mbps, 40ms
 
   make_test_id(participants[1], 2);
-  make_test_metrics(&metrics[1], 2, 0, 100000, 20 * 1000000); // LAN, 100Mbps, 20ms (BEST)
+  make_test_metrics(&metrics[1], 2, 0, 100000,
+                    20 * 1000000); // LAN, 100Mbps, 20ms (BEST)
 
   make_test_id(participants[2], 3);
-  make_test_metrics(&metrics[2], 3, 1, 75000, 30 * 1000000); // Good NAT, 75Mbps, 30ms (SECOND)
+  make_test_metrics(&metrics[2], 3, 1, 75000,
+                    30 * 1000000); // Good NAT, 75Mbps, 30ms (SECOND)
 
   make_test_id(participants[3], 4);
-  make_test_metrics(&metrics[3], 4, 3, 10000, 100 * 1000000); // STUN NAT, 10Mbps, 100ms
+  make_test_metrics(&metrics[3], 4, 3, 10000,
+                    100 * 1000000); // STUN NAT, 10Mbps, 100ms
 
   // Verify scores are correct
   uint32_t scores[4];
@@ -244,7 +261,8 @@ TEST_CASE("consensus_integration/complete_election_flow", "[consensus_integratio
 
   // Run election
   int best_idx, backup_idx;
-  asciichat_error_t err = consensus_election_choose_hosts(metrics, 4, &best_idx, &backup_idx);
+  asciichat_error_t err =
+      consensus_election_choose_hosts(metrics, 4, &best_idx, &backup_idx);
 
   REQUIRE((err) == (ASCIICHAT_OK));
   REQUIRE((best_idx) == (1));
@@ -256,7 +274,8 @@ TEST_CASE("consensus_integration/complete_election_flow", "[consensus_integratio
   memcpy(announced_backup, participants[2], 16);
 
   bool valid = false;
-  err = consensus_election_verify(metrics, 4, announced_host, announced_backup, &valid);
+  err = consensus_election_verify(metrics, 4, announced_host, announced_backup,
+                                  &valid);
 
   REQUIRE((err) == (ASCIICHAT_OK));
   REQUIRE((valid) == (true));
@@ -265,7 +284,8 @@ TEST_CASE("consensus_integration/complete_election_flow", "[consensus_integratio
 /**
  * Test state machine transitions
  */
-TEST_CASE("consensus_integration/state_machine_transitions", "[consensus_integration] [integration]") {
+TEST_CASE("consensus_integration/state_machine_transitions",
+          "[consensus_integration] [integration]") {
   uint8_t participants[2][16];
   make_test_id(participants[0], 10);
   make_test_id(participants[1], 20);
@@ -274,7 +294,8 @@ TEST_CASE("consensus_integration/state_machine_transitions", "[consensus_integra
   consensus_state_t *state = NULL;
 
   // Create topology
-  asciichat_error_t err = consensus_topology_create(participants, 2, participants[0], &topo);
+  asciichat_error_t err =
+      consensus_topology_create(participants, 2, participants[0], &topo);
   REQUIRE((err) == (ASCIICHAT_OK));
 
   // Create state machine
@@ -316,9 +337,9 @@ TEST_CASE("consensus_integration/state_machine_transitions", "[consensus_integra
   err = consensus_state_collection_complete(state);
   REQUIRE((err) == (ASCIICHAT_OK));
 
-  // Should transition to ELECTION_START (I am leader, position 0, which is NOT last, but let's check)
-  // Actually, position 0 means I'm first when sorted, and last position is leader
-  // So I'm not leader, should go back to IDLE
+  // Should transition to ELECTION_START (I am leader, position 0, which is NOT
+  // last, but let's check) Actually, position 0 means I'm first when sorted,
+  // and last position is leader So I'm not leader, should go back to IDLE
   current = consensus_state_get_current_state(state);
   REQUIRE((current) == (CONSENSUS_STATE_IDLE));
 
@@ -330,7 +351,8 @@ TEST_CASE("consensus_integration/state_machine_transitions", "[consensus_integra
 /**
  * Test coordinator creation and lifecycle
  */
-TEST_CASE("consensus_integration/coordinator_lifecycle", "[consensus_integration] [integration]") {
+TEST_CASE("consensus_integration/coordinator_lifecycle",
+          "[consensus_integration] [integration]") {
   uint8_t participants[3][16];
   participant_t parts[3];
 
@@ -342,19 +364,24 @@ TEST_CASE("consensus_integration/coordinator_lifecycle", "[consensus_integration
 
   // Create topology
   for (int i = 0; i < 3; i++) {
-    consensus_topology_create(participants, 3, participants[i], &parts[i].topology);
+    consensus_topology_create(participants, 3, participants[i],
+                              &parts[i].topology);
   }
 
   // Create coordinator (as leader - position 2)
-  asciichat_error_t err = consensus_coordinator_create(participants[2], parts[2].topology, test_election_callback, &parts[2], &parts[2].coordinator);
+  asciichat_error_t err = consensus_coordinator_create(
+      participants[2], parts[2].topology, test_election_callback, &parts[2],
+      &parts[2].coordinator);
   REQUIRE((err) == (ASCIICHAT_OK));
 
   // Verify initial state
-  consensus_state_machine_t coord_state = consensus_coordinator_get_state(parts[2].coordinator);
+  consensus_state_machine_t coord_state =
+      consensus_coordinator_get_state(parts[2].coordinator);
   REQUIRE((coord_state) == (CONSENSUS_STATE_IDLE));
 
   // Check that next round is scheduled
-  uint64_t time_until_next = consensus_coordinator_time_until_next_round(parts[2].coordinator);
+  uint64_t time_until_next =
+      consensus_coordinator_time_until_next_round(parts[2].coordinator);
   REQUIRE((time_until_next) > (0));
   REQUIRE(time_until_next <= 5 * 60 * 1000000000ULL);
 
@@ -367,7 +394,8 @@ TEST_CASE("consensus_integration/coordinator_lifecycle", "[consensus_integration
 /**
  * Test multiple rounds with state persistence
  */
-TEST_CASE("consensus_integration/multiple_election_rounds", "[consensus_integration] [integration]") {
+TEST_CASE("consensus_integration/multiple_election_rounds",
+          "[consensus_integration] [integration]") {
   // Create 3 participants with similar initial metrics
   uint8_t participants[3][16];
   participant_metrics_t metrics[3];
@@ -386,7 +414,8 @@ TEST_CASE("consensus_integration/multiple_election_rounds", "[consensus_integrat
 
   // Verify first round election - participants 0 and 1 should compete
   int best_idx_1, backup_idx_1;
-  asciichat_error_t err = consensus_election_choose_hosts(metrics, 3, &best_idx_1, &backup_idx_1);
+  asciichat_error_t err =
+      consensus_election_choose_hosts(metrics, 3, &best_idx_1, &backup_idx_1);
   REQUIRE((err) == (ASCIICHAT_OK));
   REQUIRE((best_idx_1 == 0 || best_idx_1 == 1));
   REQUIRE((backup_idx_1) == ((best_idx_1 == 0) ? 1 : 0));

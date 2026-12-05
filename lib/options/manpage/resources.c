@@ -8,21 +8,23 @@
  * the complexity of the underlying embedded_resources API.
  */
 
-#include <defer.h>
-#include <ascii-chat/options/manpage/resources.h>
 #include <ascii-chat/embedded_resources.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/options/manpage/resources.h>
+#include <defer.h>
 #include <stdlib.h>
 #include <string.h>
 
 /**
- * @brief Load a single resource (template or content) from embedded or filesystem
+ * @brief Load a single resource (template or content) from embedded or
+ * filesystem
  *
  * Internal helper to load one resource with memory management.
  *
  * @param[out] out_content Pointer to store const char* content
  * @param[out] out_len Pointer to store content length
- * @param[in] get_resource_func Function to call (get_manpage_template or get_manpage_content)
+ * @param[in] get_resource_func Function to call (get_manpage_template or
+ * get_manpage_content)
  * @param[in] resource_name Human-readable name for logging
  * @return ASCIICHAT_OK on success, ERROR_CONFIG on failure
  */
@@ -122,14 +124,16 @@ asciichat_error_t manpage_resources_load(manpage_resources_t *resources) {
   resources->content_len = 0;
 
   // Determine if resources came from embedded binary
-  // In production (NDEBUG), both would be embedded; in development, both would be files
+  // In production (NDEBUG), both would be embedded; in development, both would
+  // be files
 #ifdef NDEBUG
   resources->is_embedded = true;
 #else
   resources->is_embedded = false;
 #endif
 
-  // Mark that we may have allocated memory (only in debug builds for filesystem reads)
+  // Mark that we may have allocated memory (only in debug builds for filesystem
+  // reads)
 #ifdef NDEBUG
   resources->allocated = false;
 #else
@@ -145,10 +149,12 @@ void manpage_resources_destroy(manpage_resources_t *resources) {
     return;
   }
 
-  // Only free content if it was allocated (i.e., loaded from filesystem in debug builds)
+  // Only free content if it was allocated (i.e., loaded from filesystem in
+  // debug builds)
   if (resources->allocated) {
 #ifndef NDEBUG
-    // In debug builds, template and content were allocated by load_single_resource
+    // In debug builds, template and content were allocated by
+    // load_single_resource
     if (resources->template_content) {
       char *template_ptr = (char *)resources->template_content;
       SAFE_FREE(template_ptr);
@@ -174,6 +180,7 @@ bool manpage_resources_is_valid(const manpage_resources_t *resources) {
     return false;
   }
 
-  // Resources are valid if template is loaded (content is now optional/merged into template)
+  // Resources are valid if template is loaded (content is now optional/merged
+  // into template)
   return resources->template_content != NULL && resources->template_len > 0;
 }

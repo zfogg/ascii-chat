@@ -6,14 +6,14 @@
  * Generates bash completions dynamically from the options registry.
  */
 
-#include <string.h>
-#include <stdio.h>
-#include <stdbool.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/options/completions/bash.h>
 #include <ascii-chat/options/completions/completions.h>
-#include <ascii-chat/options/registry.h>
 #include <ascii-chat/options/enums.h>
-#include <ascii-chat/common.h>
+#include <ascii-chat/options/registry.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <string.h>
 
 /**
  * Escape shell special characters in help text
@@ -89,12 +89,14 @@ static void bash_write_footer(FILE *output) {
  * the help system's filtering logic exactly.
  */
 static asciichat_error_t bash_write_all_options(FILE *output) {
-  /* Binary-level options - use MODE_DISCOVERY (the default mode) with for_binary_help=true
-   * This matches how options_print_help_for_mode() filters options for '--help' display */
+  /* Binary-level options - use MODE_DISCOVERY (the default mode) with
+   * for_binary_help=true This matches how options_print_help_for_mode() filters
+   * options for '--help' display */
   size_t binary_count = 0;
   const option_descriptor_t *binary_opts = options_registry_get_for_display(MODE_DISCOVERY, true, &binary_count);
 
-  fprintf(output, "  # Binary-level options (same as 'ascii-chat --help')\n  local -a binary_opts=(\n");
+  fprintf(output, "  # Binary-level options (same as 'ascii-chat --help')\n  "
+                  "local -a binary_opts=(\n");
   if (binary_opts) {
     for (size_t i = 0; i < binary_count; i++) {
       bash_write_option(output, &binary_opts[i]);
@@ -104,11 +106,13 @@ static asciichat_error_t bash_write_all_options(FILE *output) {
   fprintf(output, "  )\n\n");
 
   /* Server options - mode-specific with for_binary_help=false
-   * This matches how options_print_help_for_mode() filters for 'ascii-chat server --help' */
+   * This matches how options_print_help_for_mode() filters for 'ascii-chat
+   * server --help' */
   size_t server_count = 0;
   const option_descriptor_t *server_opts = options_registry_get_for_display(MODE_SERVER, false, &server_count);
 
-  fprintf(output, "  # Server-mode options (same as 'ascii-chat server --help')\n  local -a server_opts=(\n");
+  fprintf(output, "  # Server-mode options (same as 'ascii-chat server "
+                  "--help')\n  local -a server_opts=(\n");
   if (server_opts) {
     for (size_t i = 0; i < server_count; i++) {
       bash_write_option(output, &server_opts[i]);
@@ -121,7 +125,8 @@ static asciichat_error_t bash_write_all_options(FILE *output) {
   size_t client_count = 0;
   const option_descriptor_t *client_opts = options_registry_get_for_display(MODE_CLIENT, false, &client_count);
 
-  fprintf(output, "  # Client-mode options (same as 'ascii-chat client --help')\n  local -a client_opts=(\n");
+  fprintf(output, "  # Client-mode options (same as 'ascii-chat client "
+                  "--help')\n  local -a client_opts=(\n");
   if (client_opts) {
     for (size_t i = 0; i < client_count; i++) {
       bash_write_option(output, &client_opts[i]);
@@ -134,7 +139,8 @@ static asciichat_error_t bash_write_all_options(FILE *output) {
   size_t mirror_count = 0;
   const option_descriptor_t *mirror_opts = options_registry_get_for_display(MODE_MIRROR, false, &mirror_count);
 
-  fprintf(output, "  # Mirror-mode options (same as 'ascii-chat mirror --help')\n  local -a mirror_opts=(\n");
+  fprintf(output, "  # Mirror-mode options (same as 'ascii-chat mirror "
+                  "--help')\n  local -a mirror_opts=(\n");
   if (mirror_opts) {
     for (size_t i = 0; i < mirror_count; i++) {
       bash_write_option(output, &mirror_opts[i]);
@@ -147,7 +153,8 @@ static asciichat_error_t bash_write_all_options(FILE *output) {
   size_t discovery_svc_count = 0;
   const option_descriptor_t *discovery_svc_opts = options_registry_get_for_display(MODE_DISCOVERY_SERVICE, false, &discovery_svc_count);
 
-  fprintf(output, "  # Discovery-service options (same as 'ascii-chat discovery-service --help')\n  local -a "
+  fprintf(output, "  # Discovery-service options (same as 'ascii-chat "
+                  "discovery-service --help')\n  local -a "
                   "discovery_svc_opts=(\n");
   if (discovery_svc_opts) {
     for (size_t i = 0; i < discovery_svc_count; i++) {
@@ -280,7 +287,8 @@ static void bash_write_completion_logic(FILE *output) {
                   "  case \"$prev\" in\n"
                   "  # Options that take file paths\n");
 
-  // Generate file path options dynamically from registry (collect from all modes)
+  // Generate file path options dynamically from registry (collect from all
+  // modes)
   size_t combined_count = 0;
   option_descriptor_t *combined_opts = completions_collect_all_modes_unique(&combined_count);
 

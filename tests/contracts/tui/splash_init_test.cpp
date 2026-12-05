@@ -8,10 +8,12 @@ static void setup(void) {
   REQUIRE((asciichat_shared_init(NULL, false, true)) == (ASCIICHAT_OK));
   log_set_terminal_output(true);
 }
-TEST_CASE("splash_init/notification_first_call_is_serialized", "[splash_init] [contract]") {
+TEST_CASE("splash_init/notification_first_call_is_serialized",
+          "[splash_init] [contract]") {
   REQUIRE(competing_initializers(false));
 }
 
-TEST_CASE("splash_init/discovery_first_call_is_serialized", "[splash_init] [contract]") {
+TEST_CASE("splash_init/discovery_first_call_is_serialized",
+          "[splash_init] [contract]") {
   REQUIRE(competing_initializers(true));
 }

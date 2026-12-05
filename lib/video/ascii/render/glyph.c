@@ -1,18 +1,19 @@
-#include <ascii-chat/otel.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/video/ascii/render/render.h>
-#include <ascii-chat/video/ascii/render/common.h>
-#include <ascii-chat/video/ascii/common.h>
-#include <ascii-chat/video/terminal/ansi.h>
+#include <ascii-chat/otel.h>
 #include <ascii-chat/util/overflow.h>
-#include <string.h>
+#include <ascii-chat/video/ascii/common.h>
+#include <ascii-chat/video/ascii/render/common.h>
+#include <ascii-chat/video/ascii/render/render.h>
+#include <ascii-chat/video/terminal/ansi.h>
 #include <limits.h>
+#include <string.h>
 
 #include "glyph.h"
 
 /* Compare a small spatial image patch against glyph coverage masks.
  * The source is fitted at 8x8 samples per output cell, then averaged to 4x4.
- * ASCII coverage comes from DejaVu Sans Mono; real terminal fonts may differ. */
+ * ASCII coverage comes from DejaVu Sans Mono; real terminal fonts may differ.
+ */
 #include "../glyph_masks.h"
 
 #define GLYPH_ASCII_COUNT 95
@@ -465,7 +466,8 @@ char *ascii_glyph_render(const image_t *image, ascii_color_t mode, const simd_ce
           }
         }
         // The second pass resolves near-ties with the original 8x8 samples.
-        // Keep monochrome's established glyph scoring and its reference behavior.
+        // Keep monochrome's established glyph scoring and its reference
+        // behavior.
         bool previous_scored = false;
         for (size_t n = 0; n < shortlist_count + (prior_coarse_error != UINT64_MAX ? 1u : 0u); ++n) {
           bool prior = n == shortlist_count;

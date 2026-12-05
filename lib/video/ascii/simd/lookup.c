@@ -22,7 +22,8 @@ void FN(simd_lookup_)(const uint8_t *luma, const uint32_t table[64], uint32_t *o
     svst1_u32(pg, out + i, svld1_gather_u32index_u32(pg, table, index));
   }
 #elif defined(SIMD_CELL_NEON)
-  // Deinterleave the four UTF-8 bytes of all 64 palette entries into four tables.
+  // Deinterleave the four UTF-8 bytes of all 64 palette entries into four
+  // tables.
   uint8x16x4_t tables[4];
   for (unsigned group = 0; group < 4; ++group) {
     uint8x16x4_t entries = vld4q_u8((const uint8_t *)(table + 16 * group));
@@ -95,8 +96,9 @@ void FN(simd_lookup_)(const uint8_t *luma, const uint32_t table[64], uint32_t *o
     __m128i zero = _mm_setzero_si128();
     vec_t index = (vec_t)_mm_srli_epi32(_mm_unpacklo_epi16(_mm_unpacklo_epi8(_mm_cvtsi32_si128((int)input), zero), zero), 2);
     vec_t glyph = SET(0);
-    // SSE2 has no byte shuffle or gather. Compare ranges of equal palette entries
-    // in parallel, rather than replacing the stage with four scalar lookups.
+    // SSE2 has no byte shuffle or gather. Compare ranges of equal palette
+    // entries in parallel, rather than replacing the stage with four scalar
+    // lookups.
     for (unsigned group = 0; group < groups; ++group) {
       vec_t in_range = BOTH(LT(SET((int)starts[group] - 1), index), LT(index, SET((int)ends[group])));
       glyph = SELECT(in_range, SET((int32_t)values[group]), glyph);

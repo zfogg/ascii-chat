@@ -13,8 +13,8 @@
  */
 
 #include <ascii-chat/asciichat_errno.h>
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 
 typedef struct h265_server_context h265_server_context_t;
 typedef struct h265_server_client h265_server_client_t;
@@ -53,7 +53,8 @@ h265_server_client_t *h265_server_get_client_decoder(h265_server_context_t *ctx,
  * @param output_rgba Output buffer for RGBA pixel data
  * @param output_width Output: frame width in pixels
  * @param output_height Output: frame height in pixels
- * @param output_size Input: buffer size, Output: actual RGBA size (width*height*4)
+ * @param output_size Input: buffer size, Output: actual RGBA size
+ * (width*height*4)
  * @return Error code (ASCIICHAT_OK on success)
  *
  * RGBA conversion: Each ASCII character (0-255) becomes a grayscale pixel

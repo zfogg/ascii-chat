@@ -5,11 +5,11 @@
 
 #pragma once
 
+#include "metrics.h"
+#include <ascii-chat/common.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "metrics.h"
-#include <ascii-chat/common.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -33,9 +33,11 @@ uint32_t consensus_election_compute_score(const participant_metrics_t *metrics);
  * Returns indices of best and second-best participants.
  * Deterministic tie-breaking ensures identical result on all clients.
  */
-asciichat_error_t consensus_election_choose_hosts(const participant_metrics_t *metrics, int num_metrics,
-                                                  int *out_best_index,  // Index of best host
-                                                  int *out_backup_index // Index of backup host
+asciichat_error_t
+consensus_election_choose_hosts(const participant_metrics_t *metrics,
+                                int num_metrics,
+                                int *out_best_index,  // Index of best host
+                                int *out_backup_index // Index of backup host
 );
 
 /**
@@ -44,8 +46,11 @@ asciichat_error_t consensus_election_choose_hosts(const participant_metrics_t *m
  * Independent verification that leader's decision is correct.
  * Used by all clients to validate election before accepting.
  */
-asciichat_error_t consensus_election_verify(const participant_metrics_t *metrics, int num_metrics, const uint8_t announced_host_id[SESSION_ID_SIZE], const uint8_t announced_backup_id[SESSION_ID_SIZE],
-                                            bool *out_valid);
+asciichat_error_t
+consensus_election_verify(const participant_metrics_t *metrics, int num_metrics,
+                          const uint8_t announced_host_id[SESSION_ID_SIZE],
+                          const uint8_t announced_backup_id[SESSION_ID_SIZE],
+                          bool *out_valid);
 
 #ifdef __cplusplus
 }

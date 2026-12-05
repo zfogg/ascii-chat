@@ -3,14 +3,14 @@
  * @brief Thread-safe circular log buffer for session screens
  */
 
+#include <ascii-chat/common.h>
+#include <ascii-chat/debug/memory.h>
 #include <ascii-chat/session/session_log_buffer.h>
+#include <libplatform/atomic.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/debug/memory.h>
-#include <ascii-chat/common.h>
 #include <string.h>
-#include <libplatform/atomic.h>
 
 /**
  * @brief Thread-safe fixed-size history ring for session-screen log lines
@@ -79,8 +79,9 @@ void session_log_buffer_append(session_log_buffer_t *buf, const char *message) {
 
   mutex_lock(&buf->mutex);
 
-  // Keep every line of multiline notices and split long lines at UTF-8 boundaries.
-  // Hold the lock for the entire message so concurrent producers cannot interleave it.
+  // Keep every line of multiline notices and split long lines at UTF-8
+  // boundaries. Hold the lock for the entire message so concurrent producers
+  // cannot interleave it.
   do {
     const char *newline = strchr(message, '\n');
     size_t length = newline ? (size_t)(newline - message) : strlen(message);

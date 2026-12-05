@@ -6,19 +6,20 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define CONSENSUS_METRICS_INITIAL_CAPACITY 10
 
+#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/network/consensus/metrics.h>
-#include <ascii-chat/common.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/asciichat_errno.h>
-#include <string.h>
 #include <stdio.h>
+#include <string.h>
 
 /**
- * @brief Growable collection of participant-quality measurements. `metrics`, `count`, and `capacity` form the
- * pointer/length/capacity trio; the consensus owner grows and frees the array, while readers use it only during its
- * valid snapshot window.
+ * @brief Growable collection of participant-quality measurements. `metrics`,
+ * `count`, and `capacity` form the pointer/length/capacity trio; the consensus
+ * owner grows and frees the array, while readers use it only during its valid
+ * snapshot window.
  * @brief Metrics collection structure for participant quality measurements
  *
  * Dynamic array storing network quality metrics for all participants
@@ -83,7 +84,8 @@ asciichat_error_t consensus_metrics_collection_create(consensus_metrics_collecti
   consensus_metrics_collection_t *collection = SAFE_MALLOC(sizeof(*collection), consensus_metrics_collection_t *);
   memset(collection, 0, sizeof(*collection));
 
-  collection->capacity = CONSENSUS_METRICS_INITIAL_CAPACITY; // Start with capacity for 10 participants
+  collection->capacity = CONSENSUS_METRICS_INITIAL_CAPACITY; // Start with capacity for 10
+                                                             // participants
   collection->metrics = SAFE_MALLOC(collection->capacity * sizeof(participant_metrics_t), participant_metrics_t *);
   collection->count = 0;
 

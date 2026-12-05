@@ -7,8 +7,9 @@
  * @addtogroup video
  * @{
  *
- * This header provides SIMD-optimized functions for converting images to ASCII art.
- * Supports multiple architectures including SSE2, SSSE3, AVX2 (x86), NEON (ARM), and SVE (ARM).
+ * This header provides SIMD-optimized functions for converting images to ASCII
+ * art. Supports multiple architectures including SSE2, SSSE3, AVX2 (x86), NEON
+ * (ARM), and SVE (ARM).
  *
  * The interface provides:
  * - SIMD initialization and setup
@@ -17,8 +18,8 @@
  * - Cache management
  * - UTF-8 character handling
  *
- * @note SIMD support is automatically detected and enabled based on CPU capabilities.
- *       CMake controls SIMD levels via ENABLE_SIMD_* options.
+ * @note SIMD support is automatically detected and enabled based on CPU
+ * capabilities. CMake controls SIMD levels via ENABLE_SIMD_* options.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date October 2025
@@ -28,19 +29,20 @@
 #define ASCII_LUMINANCE_LEVELS 256
 #define ASCII_PALETTE_BUFFER_SIZE 256
 
+#include "../../common.h"
+#include <ascii-chat/uthash.h>
+#include <ascii-chat/video/rgba/image.h>
+#include <libplatform/atomic.h>
 #include <stdbool.h>
 #include <stddef.h>
-#include <libplatform/atomic.h>
-#include <ascii-chat/video/rgba/image.h>
-#include <ascii-chat/uthash.h>
-#include "../../common.h"
 
 // Check for SIMD support and include architecture-specific headers
-// CMake explicitly controls which SIMD levels to enable via ENABLE_SIMD_* options
-// and defines SIMD_SUPPORT_* to 1 (enabled) or 0 (disabled).
+// CMake explicitly controls which SIMD levels to enable via ENABLE_SIMD_*
+// options and defines SIMD_SUPPORT_* to 1 (enabled) or 0 (disabled).
 //
 // Only auto-detect from compiler macros if CMake hasn't already defined them.
-// This ensures CMake's explicit choices (e.g., AVX2-only, no SSE2/SSSE3) are respected.
+// This ensures CMake's explicit choices (e.g., AVX2-only, no SSE2/SSSE3) are
+// respected.
 //
 // Disable SIMD on Windows with Clang due to intrinsics compatibility issues
 #if defined(_WIN32) && defined(__clang__) && __clang_major__ >= 20
@@ -69,28 +71,35 @@
 #endif
 #endif
 
-// Availability means a backend was compiled, not that the running CPU supports it.
-#if SIMD_SUPPORT_SVE || SIMD_SUPPORT_AVX2 || SIMD_SUPPORT_SSSE3 || SIMD_SUPPORT_SSE2 || SIMD_SUPPORT_NEON
+// Availability means a backend was compiled, not that the running CPU supports
+// it.
+#if SIMD_SUPPORT_SVE || SIMD_SUPPORT_AVX2 || SIMD_SUPPORT_SSSE3 ||             \
+    SIMD_SUPPORT_SSE2 || SIMD_SUPPORT_NEON
 #define SIMD_SUPPORT 1
 #endif
 
 /**
- * @brief Cached decimal text for a small integer. `len` says how many characters are valid in the inline
- * representation, allowing hot rendering paths to avoid formatting and allocation for values from one to three digits.
+ * @brief Cached decimal text for a small integer. `len` says how many
+ * characters are valid in the inline representation, allowing hot rendering
+ * paths to avoid formatting and allocation for values from one to three digits.
  * @brief Global decimal cache for digit conversion
- * @brief Small RGB image view used by the NEON renderer. `w` and `h` describe the image geometry and `pixels` points at
- * row-major RGB storage owned by the caller; the renderer reads it and does not free the pixels.
+ * @brief Small RGB image view used by the NEON renderer. `w` and `h` describe
+ * the image geometry and `pixels` points at row-major RGB storage owned by the
+ * caller; the renderer reads it and does not free the pixels.
  * @brief Run-length encoding state for ANSI color optimization
- * @brief This is the handoff point for simd benchmark. Callers fill `scalar_time`, `sse2_time`, `ssse3_time`,
- * `avx2_time` before passing it on; consumers read the values during the operation and return ownership only where the
- * member contract explicitly says they do.
+ * @brief This is the handoff point for simd benchmark. Callers fill
+ * `scalar_time`, `sse2_time`, `ssse3_time`, `avx2_time` before passing it on;
+ * consumers read the values during the operation and return ownership only
+ * where the member contract explicitly says they do.
  * @brief Growable NUL-terminated buffer used while assembling ASCII output
- * @brief utf8 char is intentionally a small, concrete record. Fields such as `width`, `byte_len`, `_pad` give callers
- * the identity and current value they need. It is normally borrowed from, or owned by, the surrounding subsystem—not
- * independently managed.
- * @brief Owns the temporary storage used by utf8 palette cache. The data pointers and size or cursor fields describe
- * the live portion of the allocation; callers must use the type's cleanup path when the buffer or queue is no longer
- * needed.
+ * @brief utf8 char is intentionally a small, concrete record. Fields such as
+ * `width`, `byte_len`, `_pad` give callers the identity and current value they
+ * need. It is normally borrowed from, or owned by, the surrounding
+ * subsystem—not independently managed.
+ * @brief Owns the temporary storage used by utf8 palette cache. The data
+ * pointers and size or cursor fields describe the live portion of the
+ * allocation; callers must use the type's cleanup path when the buffer or queue
+ * is no longer needed.
  * @name Luminance Calculation Constants
  * @{
  */
@@ -130,9 +139,9 @@ typedef struct {
 extern global_dec3_cache_t g_dec3_cache;
 
 // Pre-computed ANSI escape code templates
-// static const char ANSI_FG_PREFIX[] = "\033[38;2;";  // Unused, replaced by inline constants
-// static const char ANSI_BG_PREFIX[] = "\033[48;2;";  // Unused, replaced by inline constants
-// static const char ANSI_SUFFIX[] = "m";
+// static const char ANSI_FG_PREFIX[] = "\033[38;2;";  // Unused, replaced by
+// inline constants static const char ANSI_BG_PREFIX[] = "\033[48;2;";  //
+// Unused, replaced by inline constants static const char ANSI_SUFFIX[] = "m";
 
 /**
  * @brief Initialize decimal lookup table
@@ -280,7 +289,9 @@ ImageRGB alloc_image(int w, int h);
  *
  * @ingroup video
  */
-void convert_pixels_scalar(const rgb_pixel_t *pixels, char *ascii_chars, int count, const char luminance_palette[ASCII_LUMINANCE_LEVELS]);
+void convert_pixels_scalar(
+    const rgb_pixel_t *pixels, char *ascii_chars, int count,
+    const char luminance_palette[ASCII_LUMINANCE_LEVELS]);
 
 /**
  * @brief Convert image to ASCII with newlines (scalar fallback)
@@ -290,7 +301,8 @@ void convert_pixels_scalar(const rgb_pixel_t *pixels, char *ascii_chars, int cou
  *
  * @ingroup video
  */
-char *convert_pixels_scalar_with_newlines(image_t *image, const char luminance_palette[ASCII_LUMINANCE_LEVELS]);
+char *convert_pixels_scalar_with_newlines(
+    image_t *image, const char luminance_palette[ASCII_LUMINANCE_LEVELS]);
 
 // Row-based functions removed - use image_print_color() instead
 
@@ -319,7 +331,8 @@ typedef struct {
  *
  * @ingroup video
  */
-simd_benchmark_t benchmark_simd_conversion(int width, int height, int iterations);
+simd_benchmark_t benchmark_simd_conversion(int width, int height,
+                                           int iterations);
 
 /**
  * @brief Benchmark SIMD color conversion methods
@@ -331,7 +344,9 @@ simd_benchmark_t benchmark_simd_conversion(int width, int height, int iterations
  *
  * @ingroup video
  */
-simd_benchmark_t benchmark_simd_color_conversion(int width, int height, int iterations, bool background_mode);
+simd_benchmark_t benchmark_simd_color_conversion(int width, int height,
+                                                 int iterations,
+                                                 bool background_mode);
 
 /**
  * @brief Benchmark SIMD conversion with source image
@@ -345,7 +360,9 @@ simd_benchmark_t benchmark_simd_color_conversion(int width, int height, int iter
  *
  * @ingroup video
  */
-simd_benchmark_t benchmark_simd_conversion_with_source(int width, int height, int iterations, bool background_mode, const image_t *source_image, bool use_256color);
+simd_benchmark_t benchmark_simd_conversion_with_source(
+    int width, int height, int iterations, bool background_mode,
+    const image_t *source_image, bool use_256color);
 
 /**
  * @brief Benchmark SIMD color conversion with source image
@@ -359,7 +376,9 @@ simd_benchmark_t benchmark_simd_conversion_with_source(int width, int height, in
  *
  * @ingroup video
  */
-simd_benchmark_t benchmark_simd_color_conversion_with_source(int width, int height, int iterations, bool background_mode, const image_t *source_image, bool use_256color);
+simd_benchmark_t benchmark_simd_color_conversion_with_source(
+    int width, int height, int iterations, bool background_mode,
+    const image_t *source_image, bool use_256color);
 
 /**
  * @brief Print detected SIMD capabilities
@@ -376,11 +395,13 @@ void print_simd_capabilities(void);
  * @param use_background_mode Use background colors
  * @param use_256color Use 256-color mode (vs truecolor)
  * @param ascii_chars Character palette
- * @return Allocated ASCII string with ANSI codes (caller must free), or NULL on error
+ * @return Allocated ASCII string with ANSI codes (caller must free), or NULL on
+ * error
  *
  * @ingroup video
  */
-char *image_print_color_simd(image_t *image, bool use_background_mode, bool use_256color, const char *ascii_chars);
+char *image_print_color_simd(image_t *image, bool use_background_mode,
+                             bool use_256color, const char *ascii_chars);
 
 /**
  * @brief Set color quality mode
@@ -478,8 +499,11 @@ char *get_sgr256_fg_bg_string(uint8_t fg, uint8_t bg, uint8_t *len_out);
  *
  * @ingroup video
  */
-size_t write_row_rep_from_arrays_enhanced(const uint8_t *fg_r, const uint8_t *fg_g, const uint8_t *fg_b, const uint8_t *bg_r, const uint8_t *bg_g, const uint8_t *bg_b, const uint8_t *fg_idx,
-                                          const uint8_t *bg_idx, const char *ascii_chars, int width, char *dst, size_t cap, bool is_truecolor);
+size_t write_row_rep_from_arrays_enhanced(
+    const uint8_t *fg_r, const uint8_t *fg_g, const uint8_t *fg_b,
+    const uint8_t *bg_r, const uint8_t *bg_g, const uint8_t *bg_b,
+    const uint8_t *fg_idx, const uint8_t *bg_idx, const char *ascii_chars,
+    int width, char *dst, size_t cap, bool is_truecolor);
 
 /**
  * @brief UTF-8 character palette cache
@@ -499,19 +523,21 @@ typedef struct {
 } utf8_char_t;
 
 typedef struct utf8_palette_cache {
-  utf8_char_t cache[256];                          /**< Cache of all 256 luminance levels */
-  utf8_char_t cache64[64];                         /**< Cache of 64 most common characters */
-  uint8_t char_index_ramp[ASCII_LUMINANCE_LEVELS]; /**< Luminance to character index mapping */
+  utf8_char_t cache[256];  /**< Cache of all 256 luminance levels */
+  utf8_char_t cache64[64]; /**< Cache of 64 most common characters */
+  uint8_t char_index_ramp[ASCII_LUMINANCE_LEVELS]; /**< Luminance to character
+                                                      index mapping */
   atomic_t last_access_time;                       /**< Last access timestamp */
   atomic_t access_count;                           /**< Total access count */
   uint32_t total_age_seconds;                      /**< Total age in seconds */
-  uint64_t creation_time;                          /**< When this cache was created */
-  double cached_score;                             /**< Eviction score (higher = keep longer) */
-  size_t heap_index;                               /**< Index in the eviction min-heap */
-  uint32_t key;                                    /**< Palette string hash (uthash key) */
-  char palette_hash[ASCII_PALETTE_BUFFER_SIZE];    /**< Original palette string for validation */
-  bool initialized;                                /**< Whether cache is initialized */
-  bool is_valid;                                   /**< Whether cache has valid data */
+  uint64_t creation_time; /**< When this cache was created */
+  double cached_score;    /**< Eviction score (higher = keep longer) */
+  size_t heap_index;      /**< Index in the eviction min-heap */
+  uint32_t key;           /**< Palette string hash (uthash key) */
+  char palette_hash[ASCII_PALETTE_BUFFER_SIZE]; /**< Original palette string for
+                                                   validation */
+  bool initialized; /**< Whether cache is initialized */
+  bool is_valid;    /**< Whether cache has valid data */
 
   // uthash handle for hash table
   UT_hash_handle hh; /**< uthash handle */
@@ -522,7 +548,8 @@ typedef struct utf8_palette_cache {
  *
  * @ingroup video
  */
-void build_utf8_luminance_cache(const char *ascii_chars, utf8_char_t cache[256]);
+void build_utf8_luminance_cache(const char *ascii_chars,
+                                utf8_char_t cache[256]);
 
 /**
  * @brief Build UTF-8 ramp64 cache and character index ramp
@@ -533,7 +560,8 @@ void build_utf8_luminance_cache(const char *ascii_chars, utf8_char_t cache[256])
 extern "C" {
 #endif
 
-void build_utf8_ramp64_cache(const char *ascii_chars, utf8_char_t cache64[64], uint8_t char_index_ramp[ASCII_LUMINANCE_LEVELS]);
+void build_utf8_ramp64_cache(const char *ascii_chars, utf8_char_t cache64[64],
+                             uint8_t char_index_ramp[ASCII_LUMINANCE_LEVELS]);
 
 /**
  * @brief Get UTF-8 palette cache for a character set

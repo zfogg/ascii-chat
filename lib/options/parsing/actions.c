@@ -3,11 +3,13 @@
  * @brief Action option callbacks for ascii-chat
  * @ingroup options
  *
- * Action options are deferred until after all options are fully parsed and initialized.
- * This ensures that options like --width and --height are properly reflected in action
- * output (e.g., --show-capabilities displays the final terminal dimensions).
+ * Action options are deferred until after all options are fully parsed and
+ * initialized. This ensures that options like --width and --height are properly
+ * reflected in action output (e.g., --show-capabilities displays the final
+ * terminal dimensions).
  *
- * Examples: --list-webcams, --list-microphones, --list-speakers, --show-capabilities
+ * Examples: --list-webcams, --list-microphones, --list-speakers,
+ * --show-capabilities
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -21,29 +23,29 @@
 
 #include <options/actions.h>
 #include <options/config.h>
-#include <string.h>
 #include <stddef.h>
+#include <string.h>
 
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/audio/audio.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/debug/coverage.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/network/update_checker.h>
-#include <libflags/builder.h>
-#include <options/config.h>
-#include <options/registry/registry.h>
-#include <libflags/completions/completions.h>
-#include <libplatform/terminal.h>
-#include <libplatform/filesystem.h>
-#include <libplatform/question.h>
-#include <sys/stat.h>
+#include <ascii-chat/util/path.h>
+#include <ascii-chat/util/string.h>
 #include <ascii-chat/version.h>
 #include <ascii-chat/video/webcam/webcam.h>
-#include <ascii-chat/audio/audio.h>
-#include <ascii-chat/util/string.h>
-#include <ascii-chat/util/path.h>
-#include <libflags/manpage/manpage.h>
+#include <libflags/builder.h>
+#include <libflags/completions/completions.h>
 #include <libflags/manpage/formatter.h>
+#include <libflags/manpage/manpage.h>
+#include <libplatform/filesystem.h>
+#include <libplatform/question.h>
+#include <libplatform/terminal.h>
+#include <options/config.h>
+#include <options/registry/registry.h>
+#include <sys/stat.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -73,8 +75,9 @@ static _Noreturn void action_exit(int code) {
 /**
  * @brief Global state for deferred actions
  *
- * Tracks which action to execute and its arguments after options initialization.
- * Only the first action found is stored - subsequent actions are ignored.
+ * Tracks which action to execute and its arguments after options
+ * initialization. Only the first action found is stored - subsequent actions
+ * are ignored.
  */
 static struct {
   deferred_action_t action;
@@ -237,7 +240,8 @@ static void execute_list_speakers(void) {
 // ============================================================================
 
 /**
- * @brief Execute show capabilities immediately (for early binary-level execution)
+ * @brief Execute show capabilities immediately (for early binary-level
+ * execution)
  */
 void action_show_capabilities_immediate(void) {
   terminal_capabilities_t caps;
@@ -253,7 +257,8 @@ void action_show_capabilities_immediate(void) {
     caps.capabilities &= ~((uint32_t)(TERM_CAP_COLOR_TRUE | TERM_CAP_COLOR_256 | TERM_CAP_COLOR_16));
   }
 
-  // Use detected terminal size (immediate execution doesn't have parsed options yet)
+  // Use detected terminal size (immediate execution doesn't have parsed options
+  // yet)
   terminal_size_t size;
   terminal_get_size(&size);
   unsigned short width = (unsigned short)size.cols;
@@ -307,7 +312,8 @@ void action_show_capabilities_immediate(void) {
 
 void action_show_capabilities(void) {
   // Defer execution until after options are fully parsed and dimensions updated
-  // This ensures --width and --height flags are properly reflected in the output
+  // This ensures --width and --height flags are properly reflected in the
+  // output
   actions_defer(ACTION_SHOW_CAPABILITIES, NULL);
 }
 
@@ -366,7 +372,8 @@ static void execute_show_capabilities(void) {
     caps.capabilities &= ~((uint32_t)(TERM_CAP_COLOR_TRUE | TERM_CAP_COLOR_256 | TERM_CAP_COLOR_16));
   }
 
-  // Get width and height from parsed options (respects --width and --height flags)
+  // Get width and height from parsed options (respects --width and --height
+  // flags)
   const options_t *opts = options_get();
   unsigned short width = opts ? (unsigned short)opts->width : 110;
   unsigned short height = opts ? (unsigned short)opts->height : 70;
@@ -495,12 +502,15 @@ void action_create_manpage(const char *output_path) {
   const bool written = flags_manpage_write(flags_schema_builder_schema(builder), &metadata, output) && flags_manpage_write_environment(flags_schema_builder_schema(builder), "ASCII_CHAT_", output);
   if (written) {
     fputs("\n.SH MCP SERVER\n"
-          "ascii-chat mcp-server exposes ASCII rendering tools through the Model Context Protocol.\n"
-          "Use the stdio transport for an MCP client-launched process, or \\fB--transport http\\fR\n"
+          "ascii-chat mcp-server exposes ASCII rendering tools through the "
+          "Model Context Protocol.\n"
+          "Use the stdio transport for an MCP client-launched process, or "
+          "\\fB--transport http\\fR\n"
           "to serve Streamable HTTP at the configured address and port.\n\n"
           "Example:\n\n"
           "ascii-chat mcp-server --transport stdio\n\n"
-          "MCP mode reserves stdin for protocol messages and skips startup update checks.\n",
+          "MCP mode reserves stdin for protocol messages and skips startup "
+          "update checks.\n",
           output);
   }
   if (output != stdout)
@@ -579,7 +589,8 @@ void action_completions(const char *shell_name, const char *output_path) {
       char question[OPTIONS_PARSING_ACTIONS_QUESTION_BUFFER_SIZE];
       safe_snprintf(question, sizeof(question), "File already exists: %s\n\nOverwrite", output_path);
       asciichat_errno_scope_t prompt_scope = errno_checkpoint();
-      bool overwrite = ui_notice_confirm_kind(UI_PROMPT_COMPLETION_OVERWRITE, UI_NOTICE_WARNING, question, 30); // Default to No
+      bool overwrite = ui_notice_confirm_kind(UI_PROMPT_COMPLETION_OVERWRITE, UI_NOTICE_WARNING, question,
+                                              30); // Default to No
       if (!overwrite) {
         log_plain("Completions generation cancelled.");
         asciichat_error_context_t context;

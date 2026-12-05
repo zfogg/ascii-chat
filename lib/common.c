@@ -54,16 +54,9 @@
  * ============================================================================
  */
 
-// These globals are used by libplatform's terminal implementation to detect --color flag
-// during early execution phases (e.g., when --help is processed before
-// options are fully parsed and published to RCU)
-// ASCIICHAT_API is required for proper DLL export on Windows
+// ASCIICHAT_API exports these compatibility symbols on Windows.
 ASCIICHAT_API int g_argc = 0;
 ASCIICHAT_API char **g_argv = NULL;
-
-// Global flags for --color detection (set during options_init before RCU is ready)
-ASCIICHAT_API bool g_color_flag_passed = false; // Was --color explicitly passed in argv?
-ASCIICHAT_API bool g_color_flag_value = false;  // What was the value of --color?
 
 /* ============================================================================
  * Shutdown Check System Implementation
@@ -99,9 +92,15 @@ bool shutdown_is_requested(void) {
  * ============================================================================
  */
 
-#if defined(USE_MIMALLOC_DEBUG) && !defined(NDEBUG)
-static void print_mimalloc_stats(void);
-#endif
+static atomic_t automatic_memory_report_quiet = {0};
+
+void memory_report_set_quiet(bool quiet) {
+  atomic_store_bool(&automatic_memory_report_quiet, quiet);
+}
+
+bool has_action_flag(void) {
+  return atomic_load_bool(&automatic_memory_report_quiet);
+}
 
 // Guard to prevent multiple initialization of shared subsystems
 // (can happen if asciichat_shared_init() is called multiple times during startup)
@@ -333,7 +332,8 @@ void asciichat_shared_destroy(void) {
   //     Note: debug_memory_report() is also called manually during shutdown in server_main()
   //     The function is safe to call multiple times with polling-based locking
 #if defined(USE_MIMALLOC_DEBUG) && !defined(NDEBUG)
-  print_mimalloc_stats();
+  if (!atomic_load_bool(&automatic_memory_report_quiet) || SAFE_GETENV("ASCII_CHAT_MEMORY_DEBUG"))
+    mi_stats_print(NULL);
 #endif
 
 #if defined(DEBUG_MEMORY) && !defined(NDEBUG)
@@ -383,16 +383,3 @@ void asciichat_shared_destroy(void) {
   // No more shutdown diagnostics may scroll pending terminal errors away.
   ui_error_popup_flush();
 }
-
-#if defined(USE_MIMALLOC_DEBUG) && !defined(NDEBUG)
-// Wrapper function for mi_stats_print to use with atexit()
-// mi_stats_print takes a parameter, but atexit requires void(void)
-static void print_mimalloc_stats(void) {
-  // Skip memory report if an action flag was passed (for clean action output)
-  // unless explicitly forced via ASCII_CHAT_MEMORY_DEBUG environment variable
-  if (has_action_flag() && !SAFE_GETENV("ASCII_CHAT_MEMORY_DEBUG")) {
-    return;
-  }
-  mi_stats_print(NULL); // NULL = print to stderr
-}
-#endif

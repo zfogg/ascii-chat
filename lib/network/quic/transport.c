@@ -2,13 +2,13 @@
 #include "datagram.h"
 
 #include <ascii-chat/buffer.h>
-#include <libplatform/atomic.h>
-#include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/network/acip/backpressure.h>
-#include <libplatform/cond.h>
+#include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/time.h>
 #include <errno.h>
+#include <libplatform/atomic.h>
+#include <libplatform/cond.h>
 #include <string.h>
 
 #define QUIC_RECEIVE_BUDGET (16U * 1024U * 1024U)
@@ -38,12 +38,14 @@ typedef struct {
   asciichat_error_t failure;
   bool connected;
   /**
-   * @brief The useful part of received packet is in `next`, `data`, `length`, `cost`: together they describe what is
-   * pending, who owns it, and how much data is valid. Keep the object with its parent operation and use the parent
+   * @brief The useful part of received packet is in `next`, `data`, `length`,
+   * `cost`: together they describe what is pending, who owns it, and how much
+   * data is valid. Keep the object with its parent operation and use the parent
    * cleanup path.
-   * @brief For quic transport, this is the live record that ties `connection`, `lane`, `received`, `security_changed`
-   * together. The owning code creates it, updates it while work is active, and releases its handles and pointed-to
-   * storage before freeing the record.
+   * @brief For quic transport, this is the live record that ties `connection`,
+   * `lane`, `received`, `security_changed` together. The owning code creates
+   * it, updates it while work is active, and releases its handles and
+   * pointed-to storage before freeing the record.
    */
 } quic_transport_t;
 

@@ -1,14 +1,14 @@
-#include <catch2/catch_approx.hpp>
-#include <catch2/catch_test_macros.hpp>
-#include <ascii-chat/common.h>
+#include "common/session/audio.h"
 #include "common/session/capture.h"
 #include "common/session/display.h"
 #include "common/session/host.h"
-#include "common/session/audio.h"
 #include "common/session/participant.h"
 #include "common/session/pipeline.h"
+#include <ascii-chat/common.h>
 #include <ascii-chat/options/rcu.h>
 #include <ascii-chat/util/endian.h>
+#include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
 #include <string.h>
 
 static void setup(void) {
@@ -30,12 +30,15 @@ static void teardown(void) {
   CLEAR_ERRNO_ALL();
   log_destroy();
 }
-#define INVALID(call)                           \
-  do {                                          \
-    REQUIRE(((call)) == (ERROR_INVALID_PARAM)); \
-    CLEAR_ERRNO_ALL();                          \
+#define INVALID(call)                                                          \
+  do {                                                                         \
+    REQUIRE(((call)) == (ERROR_INVALID_PARAM));                                \
+    CLEAR_ERRNO_ALL();                                                         \
   } while (0)
-TEST_CASE("session_api_boundaries/capture_null_queries_and_rejected_transmission_do_not_take_ownership", "[session_api_boundaries] [unit]") {
+TEST_CASE(
+    "session_api_boundaries/"
+    "capture_null_queries_and_rejected_transmission_do_not_take_ownership",
+    "[session_api_boundaries] [unit]") {
   REQUIRE((session_mirror_capture_create(NULL)) == nullptr);
   CLEAR_ERRNO_ALL();
   REQUIRE((session_capture_read_frame(NULL)) == nullptr);
@@ -68,13 +71,17 @@ TEST_CASE("session_api_boundaries/capture_null_queries_and_rejected_transmission
   image_t *image = image_new(2, 2), *workspace = NULL;
   REQUIRE((image) != nullptr);
   memset(image->pixels, 13, 12);
-  INVALID(session_capture_process_for_transmission_into(NULL, image, &workspace));
+  INVALID(
+      session_capture_process_for_transmission_into(NULL, image, &workspace));
   REQUIRE((workspace) == nullptr);
   REQUIRE((((uint8_t *)image->pixels)[0]) == (13));
   image_destroy(image);
   CLEAR_ERRNO_ALL();
 }
-TEST_CASE("session_api_boundaries/missing_display_is_rejected_and_empty_ascii_does_not_publish_a_first_frame", "[session_api_boundaries] [unit]") {
+TEST_CASE("session_api_boundaries/"
+          "missing_display_is_rejected_and_empty_ascii_does_not_publish_a_"
+          "first_frame",
+          "[session_api_boundaries] [unit]") {
   REQUIRE((session_display_get_caps(NULL)) == nullptr);
   REQUIRE((session_display_get_palette_chars(NULL)) == nullptr);
   REQUIRE((session_display_get_luminance_palette(NULL)) == nullptr);
@@ -101,7 +108,9 @@ TEST_CASE("session_api_boundaries/missing_display_is_rejected_and_empty_ascii_do
   INVALID(session_display_encode_frame(NULL, NULL, 0));
   float sample = 0.1f;
   INVALID(session_display_write_audio(NULL, &sample, 1));
-  session_display_config_t config = {.snapshot_mode = true, .palette_type = PALETTE_STANDARD, .color_mode = TERM_COLOR_NONE};
+  session_display_config_t config = {.snapshot_mode = true,
+                                     .palette_type = PALETTE_STANDARD,
+                                     .color_mode = TERM_COLOR_NONE};
   session_display_ctx_t *display = session_display_create(&config);
   REQUIRE((display) != nullptr);
   session_display_render_frame(display, NULL);
@@ -119,7 +128,9 @@ TEST_CASE("session_api_boundaries/missing_display_is_rejected_and_empty_ascii_do
   session_display_reset(display);
   session_display_destroy(display);
 }
-TEST_CASE("session_api_boundaries/host_invalid_mutations_preserve_the_registered_memory_participant", "[session_api_boundaries] [unit]") {
+TEST_CASE("session_api_boundaries/"
+          "host_invalid_mutations_preserve_the_registered_memory_participant",
+          "[session_api_boundaries] [unit]") {
   REQUIRE((session_host_create(NULL)) == nullptr);
   CLEAR_ERRNO_ALL();
   INVALID(session_host_start(NULL));
@@ -134,7 +145,8 @@ TEST_CASE("session_api_boundaries/host_invalid_mutations_preserve_the_registered
   INVALID(session_host_inject_audio(NULL, 1, NULL, 1));
   INVALID(session_host_broadcast_frame(NULL, "x"));
   INVALID(session_host_send_frame(NULL, 1, "x"));
-  INVALID(session_host_set_client_transport(NULL, 1, NULL, ACIP_TRANSPORT_BORROWED));
+  INVALID(session_host_set_client_transport(NULL, 1, NULL,
+                                            ACIP_TRANSPORT_BORROWED));
   INVALID(session_host_receive_packet(NULL, 1, PACKET_TYPE_PING, NULL, 0));
   REQUIRE(!(session_host_is_running(NULL)));
   REQUIRE((session_host_get_client_count(NULL)) == (0));
@@ -164,11 +176,15 @@ TEST_CASE("session_api_boundaries/host_invalid_mutations_preserve_the_registered
   REQUIRE(!(session_host_client_has_transport(host, id)));
   session_host_client_info_t info;
   REQUIRE((session_host_find_client(host, id, &info)) == (ASCIICHAT_OK));
-  REQUIRE((session_host_find_client(host, UINT32_MAX, &info)) == (ERROR_NOT_FOUND));
+  REQUIRE((session_host_find_client(host, UINT32_MAX, &info)) ==
+          (ERROR_NOT_FOUND));
   CLEAR_ERRNO_ALL();
   REQUIRE((session_host_destroy(host)) == (ASCIICHAT_OK));
 }
-TEST_CASE("session_api_boundaries/audio_invalid_sources_and_buffers_do_not_change_a_valid_host_context", "[session_api_boundaries] [unit]") {
+TEST_CASE(
+    "session_api_boundaries/"
+    "audio_invalid_sources_and_buffers_do_not_change_a_valid_host_context",
+    "[session_api_boundaries] [unit]") {
   INVALID(session_audio_start_capture(NULL));
   INVALID(session_audio_start_playback(NULL));
   INVALID(session_audio_start_duplex(NULL));
@@ -192,16 +208,21 @@ TEST_CASE("session_api_boundaries/audio_invalid_sources_and_buffers_do_not_chang
   REQUIRE((session_audio_mix_excluding(audio, 7, output, 0)) == (0));
   REQUIRE((session_audio_read_captured(audio, NULL, 4)) == (0));
   REQUIRE((session_audio_mix_excluding(audio, 7, output, 4)) == (4));
-  REQUIRE(std::memcmp((output), (((float[]){0, 0, 0, 0})), (sizeof(output))) == 0);
+  REQUIRE(std::memcmp((output), (((float[]){0, 0, 0, 0})), (sizeof(output))) ==
+          0);
   session_audio_destroy(audio);
 }
-TEST_CASE("session_api_boundaries/disconnected_participants_reject_media_and_settings_without_consuming_connection_outputs", "[session_api_boundaries] [unit]") {
+TEST_CASE("session_api_boundaries/"
+          "disconnected_participants_reject_media_and_settings_without_"
+          "consuming_connection_outputs",
+          "[session_api_boundaries] [unit]") {
   INVALID(session_participant_connect(NULL));
   INVALID(session_participant_start_video(NULL));
   INVALID(session_participant_start_audio(NULL));
   INVALID(session_participant_get_settings(NULL, NULL));
   INVALID(session_participant_request_settings(NULL, NULL));
-  INVALID(session_participant_set_transport(NULL, NULL, ACIP_TRANSPORT_BORROWED));
+  INVALID(
+      session_participant_set_transport(NULL, NULL, ACIP_TRANSPORT_BORROWED));
   network_connection_t *owner = NULL;
   INVALID(session_participant_set_connection(NULL, &owner));
   INVALID(session_participant_take_connection(NULL, &owner));
@@ -225,7 +246,8 @@ TEST_CASE("session_api_boundaries/disconnected_participants_reject_media_and_set
   REQUIRE((session_participant_start_audio(p)) == (ERROR_INVALID_STATE));
   CLEAR_ERRNO_ALL();
   session_settings_t settings = {0};
-  REQUIRE((session_participant_request_settings(p, &settings)) == (ERROR_INVALID_STATE));
+  REQUIRE((session_participant_request_settings(p, &settings)) ==
+          (ERROR_INVALID_STATE));
   CLEAR_ERRNO_ALL();
   INVALID(session_participant_get_settings(p, NULL));
   INVALID(session_participant_request_settings(p, NULL));

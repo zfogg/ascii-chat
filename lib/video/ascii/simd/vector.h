@@ -1,6 +1,6 @@
+#include <ascii-chat/video/ascii/simd/cells.h>
 #include <stdint.h>
 #include <string.h>
-#include <ascii-chat/video/ascii/simd/cells.h>
 #define JOIN_(a, b) a##b
 #define JOIN(a, b) JOIN_(a, b)
 #define FN(name) JOIN(name, SIMD_CELL_ISA)

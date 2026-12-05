@@ -4,8 +4,8 @@
 #define NETWORK_PACKET_PARSING_HEX_BUFFER_SIZE 256
 
 #include <ascii-chat/stats/runtime.h>
-#include <recast/defer.h>
 #include <ascii-chat/util/time.h>
+#include <recast/defer.h>
 /**
  * @file network/packet_parsing.c
  * @ingroup packet_parsing
@@ -18,12 +18,12 @@
  * @date December 2025
  */
 
-#include <ascii-chat/network/packet/parsing.h>
 #include <ascii-chat/network/compression.h>
-#include <ascii-chat/util/bytes.h>
-#include <ascii-chat/util/format.h>
-#include <ascii-chat/util/endian.h>
 #include <ascii-chat/network/log.h>
+#include <ascii-chat/network/packet/parsing.h>
+#include <ascii-chat/util/bytes.h>
+#include <ascii-chat/util/endian.h>
+#include <ascii-chat/util/format.h>
 #include <string.h>
 
 /**
@@ -165,7 +165,8 @@ asciichat_error_t packet_validate_frame_dimensions(uint32_t width, uint32_t heig
     return SET_ERRNO(ERROR_INVALID_STATE, "Frame dimensions exceed maximum: %ux%u (max %u)", width, height, PACKET_MAX_DIMENSION);
   }
 
-  // Calculate RGB buffer size with overflow checking (width * height * 3 bytes per pixel)
+  // Calculate RGB buffer size with overflow checking (width * height * 3 bytes
+  // per pixel)
   size_t pixel_count = 0;
   if (safe_size_mul(width, height, &pixel_count) != 0) {
     return SET_ERRNO(ERROR_MEMORY, "Frame dimension multiplication overflow: %u * %u", width, height);
@@ -187,9 +188,10 @@ asciichat_error_t packet_validate_frame_dimensions(uint32_t width, uint32_t heig
   return ASCIICHAT_OK;
 }
 
-// NOTE: packet_parse_audio_batch_header has been moved to lib/audio/audio.c as audio_parse_batch_header
-// This module now provides a wrapper inline function in packet_parsing.h for backwards compatibility
-// See lib/audio/audio.h for the canonical implementation
+// NOTE: packet_parse_audio_batch_header has been moved to lib/audio/audio.c as
+// audio_parse_batch_header This module now provides a wrapper inline function
+// in packet_parsing.h for backwards compatibility See lib/audio/audio.h for the
+// canonical implementation
 
 asciichat_error_t packet_parse_opus_batch(const void *packet_data, size_t packet_len, const uint8_t **out_opus_data, size_t *out_opus_size, const uint16_t **out_frame_sizes, int *out_sample_rate,
                                           int *out_frame_duration, int *out_frame_count) {
@@ -197,17 +199,21 @@ asciichat_error_t packet_parse_opus_batch(const void *packet_data, size_t packet
     return SET_ERRNO(ERROR_INVALID_PARAM, "NULL parameter in Opus batch parsing");
   }
 
-  // Verify minimum packet size (16-byte header: sample_rate + frame_duration + frame_count + reserved)
+  // Verify minimum packet size (16-byte header: sample_rate + frame_duration +
+  // frame_count + reserved)
   const size_t header_size = 16;
   if (packet_len < header_size) {
-    // DEBUG: Log first few bytes of corrupted packet to understand what's happening
+    // DEBUG: Log first few bytes of corrupted packet to understand what's
+    // happening
     char hex_buf[NETWORK_PACKET_PARSING_HEX_BUFFER_SIZE];
     size_t bytes_to_show = (packet_len < 32) ? packet_len : 32;
     for (size_t i = 0; i < bytes_to_show; i++) {
       snprintf(hex_buf + i * 2, 3, "%02x", ((uint8_t *)packet_data)[i]);
     }
     hex_buf[bytes_to_show * 2] = '\0';
-    log_error("★ OPUS_BATCH_RCV_DEBUG: packet_len=%zu, expected_min=%zu, first_bytes=%s", packet_len, header_size, hex_buf);
+    log_error("★ OPUS_BATCH_RCV_DEBUG: packet_len=%zu, expected_min=%zu, "
+              "first_bytes=%s",
+              packet_len, header_size, hex_buf);
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Opus batch packet too small: %zu < %zu", packet_len, header_size);
   }
 
@@ -232,7 +238,8 @@ asciichat_error_t packet_parse_opus_batch(const void *packet_data, size_t packet
   if (packet_len < header_size + frame_sizes_bytes) {
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Opus batch packet too small for frame sizes: %zu < %zu", packet_len, header_size + frame_sizes_bytes);
   }
-  // NOTE: Frame sizes are in network byte order - caller must use NET_TO_HOST_U16() when reading
+  // NOTE: Frame sizes are in network byte order - caller must use
+  // NET_TO_HOST_U16() when reading
   *out_frame_sizes = (const uint16_t *)(buf + header_size);
 
   // Extract Opus data (after header + frame sizes)

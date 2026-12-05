@@ -2,30 +2,31 @@
 /**
  * @file palette.c
  * @ingroup palette
- * @brief 🎨 Terminal color palette management with Unicode character width detection
+ * @brief 🎨 Terminal color palette management with Unicode character width
+ * detection
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define VIDEO_ASCII_PALETTE_OLD_LOCALE_BUFFER_SIZE 256
 
 #include <ascii-chat/common/buffer_sizes.h>
-#include <recast/defer.h>
 #include <ascii-chat/video/ascii/common.h>
+#include <locale.h>
+#include <recast/defer.h>
 #include <stdbool.h>
 #include <stddef.h>
-#include <string.h>
-#include <locale.h>
 #include <stdlib.h>
+#include <string.h>
 #include <wchar.h>
 #ifndef _WIN32
 #include <langinfo.h>
 #include <unistd.h>
 #endif
 
-#include <ascii-chat/video/ascii/palette.h>
 #include <ascii-chat/common.h>
-#include <libplatform/terminal.h>
 #include <ascii-chat/util/utf8.h> // For UTF-8 character width detection
+#include <ascii-chat/video/ascii/palette.h>
+#include <libplatform/terminal.h>
 
 /* Default palette constants for legacy functions */
 ASCIICHAT_API const char DEFAULT_ASCII_PALETTE[] = PALETTE_CHARS_STANDARD;
@@ -127,10 +128,14 @@ bool validate_palette_chars(const char *chars, size_t len) {
         return false;
       }
 
-      // Check character width - allow width 1 and 2 (for emoji and wide characters)
+      // Check character width - allow width 1 and 2 (for emoji and wide
+      // characters)
       int width = utf8_display_width((const char *)utf8_buf);
       if (width < 0 || width > 2) {
-        SET_ERRNO(ERROR_INVALID_PARAM, "Palette validation failed: character at position %zu has invalid width %d (must be 1 or 2)", i, width);
+        SET_ERRNO(ERROR_INVALID_PARAM,
+                  "Palette validation failed: character at position %zu has "
+                  "invalid width %d (must be 1 or 2)",
+                  i, width);
         return false;
       }
     }
@@ -239,7 +244,8 @@ palette_type_t select_compatible_palette(palette_type_t requested, bool client_u
   return requested; // Compatible, use as requested
 }
 
-// Apply palette configuration for client-side initialization only (no global cache)
+// Apply palette configuration for client-side initialization only (no global
+// cache)
 int apply_palette_config(palette_type_t type, const char *custom_chars) {
   // This function is now used only for client-side initialization
   // Server uses initialize_client_palette() for per-client palettes
@@ -343,7 +349,9 @@ int initialize_client_palette(palette_type_t palette_type, const char *custom_ch
     return -1;
   }
 
-  log_dev("Initialized client palette: type=%d, %zu chars, first_char='%c', last_char='%c'", palette_type, len_to_use, chars_to_use[0], chars_to_use[len_to_use - 1]);
+  log_dev("Initialized client palette: type=%d, %zu chars, first_char='%c', "
+          "last_char='%c'",
+          palette_type, len_to_use, chars_to_use[0], chars_to_use[len_to_use - 1]);
 
   return 0;
 }
@@ -402,7 +410,8 @@ utf8_palette_t *utf8_palette_create(const char *palette_string) {
   palette->raw_string = SAFE_MALLOC(total_bytes + 1, char *);
   defer_named(release_chars, SAFE_FREE(palette->chars));
   defer_named(release_raw, SAFE_FREE(palette->raw_string));
-  // Explicit NULL checks to satisfy static analyzer (SAFE_MALLOC calls FATAL on failure)
+  // Explicit NULL checks to satisfy static analyzer (SAFE_MALLOC calls FATAL on
+  // failure)
   if (palette->chars == NULL || palette->raw_string == NULL) {
     SET_ERRNO(ERROR_MEMORY, "Failed to allocate palette character array");
     return NULL;

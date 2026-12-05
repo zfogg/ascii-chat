@@ -9,7 +9,8 @@ extern "C" {
 
 #ifndef ASCII_FRAME_DECLARED
 #define ASCII_FRAME_DECLARED
-/** Prepared row storage shared by ISA-owned processing loops. No pixel work occurs here. */
+/** Prepared row storage shared by ISA-owned processing loops. No pixel work
+ * occurs here. */
 typedef struct {
   outbuf_t output;
   outbuf_t *output_target;
@@ -28,10 +29,15 @@ typedef struct {
   // MSVC merely to satisfy an alignment annotation.
   uint32_t inline_scratch[ASCII_INLINE_SCRATCH_COLUMNS * ASCII_SCRATCH_PLANES];
 } ascii_frame_t;
-asciichat_error_t ascii_frame_init(ascii_frame_t *frame, const image_t *image, const char *palette);
-void ascii_frame_emit_row(ascii_frame_t *frame, ascii_color_t mode, bool background, bool more_rows, const simd_cells_t *ops);
+asciichat_error_t ascii_frame_init(ascii_frame_t *frame, const image_t *image,
+                                   const char *palette);
+void ascii_frame_emit_row(ascii_frame_t *frame, ascii_color_t mode,
+                          bool background, bool more_rows,
+                          const simd_cells_t *ops);
 char *ascii_frame_finish(ascii_frame_t *frame);
-#define DECLARE_ASCII_PROCESSOR(isa) char *render_ascii_cells_##isa(const image_t *, const char *, ascii_color_t, bool)
+#define DECLARE_ASCII_PROCESSOR(isa)                                           \
+  char *render_ascii_cells_##isa(const image_t *, const char *, ascii_color_t, \
+                                 bool)
 DECLARE_ASCII_PROCESSOR(sse2);
 DECLARE_ASCII_PROCESSOR(ssse3);
 DECLARE_ASCII_PROCESSOR(avx2);
@@ -39,9 +45,14 @@ DECLARE_ASCII_PROCESSOR(neon);
 DECLARE_ASCII_PROCESSOR(sve);
 #undef DECLARE_ASCII_PROCESSOR
 
-asciichat_error_t ascii_half_frame_init(ascii_frame_t *frame, const uint8_t *rgb, int width, int height, int *stride, ascii_color_t mode);
-void ascii_frame_emit_halfrow(ascii_frame_t *frame, ascii_color_t mode, bool more_rows, const simd_cells_t *ops);
-#define DECLARE_HALF_PROCESSOR(isa) char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)
+asciichat_error_t ascii_half_frame_init(ascii_frame_t *frame,
+                                        const uint8_t *rgb, int width,
+                                        int height, int *stride,
+                                        ascii_color_t mode);
+void ascii_frame_emit_halfrow(ascii_frame_t *frame, ascii_color_t mode,
+                              bool more_rows, const simd_cells_t *ops);
+#define DECLARE_HALF_PROCESSOR(isa)                                            \
+  char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)
 DECLARE_HALF_PROCESSOR(sse2);
 DECLARE_HALF_PROCESSOR(ssse3);
 DECLARE_HALF_PROCESSOR(avx2);
@@ -49,11 +60,17 @@ DECLARE_HALF_PROCESSOR(neon);
 DECLARE_HALF_PROCESSOR(sve);
 #undef DECLARE_HALF_PROCESSOR
 
-void ascii_emit_prepared_row(outbuf_t *out, ascii_color_t mode, const simd_cells_t *ops, const uint32_t *glyph, const uint32_t *fg, const uint32_t *bg, size_t width);
-uint32_t ascii_background_contrast(ascii_color_t mode, uint32_t color, uint8_t luma);
+void ascii_emit_prepared_row(outbuf_t *out, ascii_color_t mode,
+                             const simd_cells_t *ops, const uint32_t *glyph,
+                             const uint32_t *fg, const uint32_t *bg,
+                             size_t width);
+uint32_t ascii_background_contrast(ascii_color_t mode, uint32_t color,
+                                   uint8_t luma);
 
-void ascii_stabilizer_frame_row(ascii_frame_t *frame, ascii_color_t mode, bool background, const simd_cells_t *ops);
-void ascii_stabilizer_halfrow(ascii_frame_t *frame, ascii_color_t mode, const simd_cells_t *ops);
+void ascii_stabilizer_frame_row(ascii_frame_t *frame, ascii_color_t mode,
+                                bool background, const simd_cells_t *ops);
+void ascii_stabilizer_halfrow(ascii_frame_t *frame, ascii_color_t mode,
+                              const simd_cells_t *ops);
 #endif
 
 #ifdef __cplusplus

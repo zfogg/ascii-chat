@@ -11,17 +11,17 @@
 #define OPTIONS_CONFIG_PRESETS_COMBINED_BUF4_BUFFER_SIZE 256
 #define OPTIONS_CONFIG_PRESETS_COMBINED_BUF5_BUFFER_SIZE 256
 
+#include <ascii-chat/common.h>
+#include <ascii-chat/discovery/strings.h> // Added for dynamic session string generation
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/options/actions.h>
 #include <ascii-chat/options/builder.h>
+#include <ascii-chat/options/config.h>
 #include <ascii-chat/options/options.h>
 #include <ascii-chat/options/parsers.h>
-#include <ascii-chat/options/actions.h>
-#include <ascii-chat/options/config.h>
-#include <ascii-chat/common.h>
-#include <libplatform/terminal.h>
-#include <ascii-chat/video/ascii/palette.h>
-#include <ascii-chat/log/log.h>
 #include <ascii-chat/options/registry.h>
-#include <ascii-chat/discovery/strings.h> // Added for dynamic session string generation
+#include <ascii-chat/video/ascii/palette.h>
+#include <libplatform/terminal.h>
 
 // ============================================================================
 // NOTE: All static parser functions and group helper functions have been
@@ -32,8 +32,9 @@
 /**
  * @brief Add binary-level logging options to a builder
  *
- * @deprecated This function is deprecated. Use options_registry_add_all_to_builder() instead.
- * All option definitions are now centralized in the registry.
+ * @deprecated This function is deprecated. Use
+ * options_registry_add_all_to_builder() instead. All option definitions are now
+ * centralized in the registry.
  */
 void options_builder_add_logging_group(options_builder_t *b) {
   (void)b;
@@ -74,8 +75,8 @@ options_config_t *options_preset_unified(const char *program_name, const char *d
   }
 
   // Add positional arguments for each mode
-  // These allow parsing of positional arguments like "192.168.1.1" for client mode
-  // and "[bind-address]" for server mode
+  // These allow parsing of positional arguments like "192.168.1.1" for client
+  // mode and "[bind-address]" for server mode
 
   // Generate random session strings for examples
   // Use static buffers so they persist after the function returns
@@ -102,7 +103,8 @@ options_config_t *options_preset_unified(const char *program_name, const char *d
   const char *example_session_string9 = "adjective-noun-noun";
   const char *example_session_string10 = "adjective-noun-noun";
 
-  // Generate session strings for examples (sodium_init called as needed by acds_string_generate)
+  // Generate session strings for examples (sodium_init called as needed by
+  // acds_string_generate)
   acds_string_generate(session_buf1, sizeof(session_buf1));
   if (session_buf1[0] != '\0') {
     example_session_string1 = session_buf1;
@@ -145,7 +147,8 @@ options_config_t *options_preset_unified(const char *program_name, const char *d
   }
 
   // Build session string examples dynamically for discovery mode
-  // These appear at the beginning of the examples section, right after "start new session"
+  // These appear at the beginning of the examples section, right after "start
+  // new session"
   static char example_buf1[SESSION_STRING_BUFFER_SIZE];
   static char example_buf2[SESSION_STRING_BUFFER_SIZE];
   static char example_buf3[SESSION_STRING_BUFFER_SIZE];
@@ -168,7 +171,8 @@ options_config_t *options_preset_unified(const char *program_name, const char *d
   safe_snprintf(example_buf9, sizeof(example_buf9), "%s", example_session_string9);
   safe_snprintf(example_buf10, sizeof(example_buf10), "%s", example_session_string10);
 
-  // Client mode: [address] - can be IP, hostname, hostname:port, or WebSocket URL
+  // Client mode: [address] - can be IP, hostname, hostname:port, or WebSocket
+  // URL
   static const char *client_examples[] = {"localhost",
                                           "ascii-chat.com",
                                           "0.0.0.0",
@@ -179,18 +183,26 @@ options_config_t *options_preset_unified(const char *program_name, const char *d
                                           "62fb:759e:2bce:21d7:9e5d:13f8:3c11:5084:27224",
                                           "ws://example.com:8080",
                                           "wss://secure.example.com:443"};
-  // Discovery mode: [session-string] - session string or empty to start new session
-  // Use simple static examples for positional arguments section (dynamic strings shown in examples section)
-  static const char *discovery_examples[] = {"(empty/unset) start new session. generates a session string to give someone to connect to you.", (const char *)example_buf7, (const char *)example_buf8,
-                                             (const char *)example_buf9, (const char *)example_buf10};
-  options_builder_add_positional(b, "session-string", "(optional) Random three words in format adjective-noun-noun that connect you to a call.", false, "POSITIONAL ARGUMENTS", discovery_examples,
-                                 ARRAY_SIZE(discovery_examples), OPTION_MODE_DISCOVERY, parse_client_address);
+  // Discovery mode: [session-string] - session string or empty to start new
+  // session Use simple static examples for positional arguments section
+  // (dynamic strings shown in examples section)
+  static const char *discovery_examples[] = {"(empty/unset) start new session. generates a session string to give "
+                                             "someone to connect to you.",
+                                             (const char *)example_buf7, (const char *)example_buf8, (const char *)example_buf9, (const char *)example_buf10};
+  options_builder_add_positional(b, "session-string",
+                                 "(optional) Random three words in format adjective-noun-noun that "
+                                 "connect you to a call.",
+                                 false, "POSITIONAL ARGUMENTS", discovery_examples, ARRAY_SIZE(discovery_examples), OPTION_MODE_DISCOVERY, parse_client_address);
 
-  // Server and Discovery Service modes: [bind-address] [bind-address] - can be IP or hostname, up to 2 for IPv4/IPv6
+  // Server and Discovery Service modes: [bind-address] [bind-address] - can be
+  // IP or hostname, up to 2 for IPv4/IPv6
   static const char *server_examples[] = {
       "localhost", "ascii-chat.com", "0.0.0.0", "::", "234.50.188.236", "9631:54e7:5b5c:80dc:0f62:1f01:7ccf:5512", "105.137.19.11 3a08:7276:ccb4:7b31:e934:5330:9b3a:9598", "::1 192.168.1.100"};
-  options_builder_add_positional(b, "bind-address", "(optional) 0-2 addresses for a server to bind to, one IPv4 and the other IPv6.", false, "POSITIONAL ARGUMENTS", server_examples,
-                                 ARRAY_SIZE(server_examples), OPTION_MODE_SERVER | OPTION_MODE_DISCOVERY_SVC | OPTION_MODE_MCP_SERVER, parse_server_bind_address);
+  options_builder_add_positional(b, "bind-address",
+                                 "(optional) 0-2 addresses for a server to bind to, one IPv4 and the "
+                                 "other IPv6.",
+                                 false, "POSITIONAL ARGUMENTS", server_examples, ARRAY_SIZE(server_examples), OPTION_MODE_SERVER | OPTION_MODE_DISCOVERY_SVC | OPTION_MODE_MCP_SERVER,
+                                 parse_server_bind_address);
 
   options_builder_add_positional(b, "address", "(optional) Server address for client to connect to.", false, "POSITIONAL ARGUMENTS", client_examples, ARRAY_SIZE(client_examples), OPTION_MODE_CLIENT,
                                  parse_client_address);
@@ -207,13 +219,18 @@ options_config_t *options_preset_unified(const char *program_name, const char *d
   options_builder_add_usage(b, NULL, "<session-string>", true, "Join an existing session");
   options_builder_add_usage(b, NULL, "<mode>", true, "Run in a specific mode");
   options_builder_add_usage(b, "mcp-server", "[--transport http|stdio] [--server] [bind-address] [bind-address]", true,
-                            "MCP rendering tools (stdio locally, HTTP with --transport http, default port 27228)");
+                            "MCP rendering tools (stdio locally, HTTP with --transport http, default "
+                            "port 27228)");
   options_builder_add_example(b, OPTION_MODE_MCP_SERVER, "", "Local MCP tools over stdio", false);
   options_builder_add_example(b, OPTION_MODE_MCP_SERVER, "--transport http --address 127.0.0.1 --port 27228", "Local MCP tools over Streamable HTTP", false);
-  options_builder_add_usage(b, "server", "[bind-address] [bind-address]", true, "Start server (can specify 0-2 bind addresses, one IPv4 and the other IPv6)");
+  options_builder_add_usage(b, "server", "[bind-address] [bind-address]", true,
+                            "Start server (can specify 0-2 bind addresses, one "
+                            "IPv4 and the other IPv6)");
   options_builder_add_usage(b, "client", "[address]", true, "Connect to server (defaults to localhost:27224)");
   options_builder_add_usage(b, "mirror", "[file|url]", true, "View local webcam or media file or URL as ASCII art");
-  options_builder_add_usage(b, "discovery-service", "[bind-address] [bind-address]", true, "Start discovery service (can specify 0-2 bind addresses, one IPv4 and the other IPv6)");
+  options_builder_add_usage(b, "discovery-service", "[bind-address] [bind-address]", true,
+                            "Start discovery service (can specify 0-2 bind "
+                            "addresses, one IPv4 and the other IPv6)");
   options_builder_add_usage(b, NULL, "[mode] --help", false, "Show help for a specific mode");
 
   // Add examples for binary-level help and discovery mode
@@ -253,8 +270,10 @@ options_config_t *options_preset_unified(const char *program_name, const char *d
   options_builder_add_example(b, OPTION_MODE_CLIENT_LIKE, "-f video.mp4", "Stream from local video file", false);
   options_builder_add_example(b, OPTION_MODE_CLIENT_LIKE, "--palette-chars '@%#*+=-:. '", "Custom palette characters to use. UTF-8 is allowed.", false);
   options_builder_add_example(b, OPTION_MODE_CLIENT_LIKE, "--snapshot",
-                              "Print ascii art for --snapshot-delay's value of seconds then print the last frame and exit. "
-                              "In snapshot mode, --width, --height, and --color are NOT autodetected when piping stdin in or redirecting "
+                              "Print ascii art for --snapshot-delay's value of seconds then print the "
+                              "last frame and exit. "
+                              "In snapshot mode, --width, --height, and --color are NOT autodetected "
+                              "when piping stdin in or redirecting "
                               "output.",
                               false);
   options_builder_add_example(b, OPTION_MODE_CLIENT_LIKE, "--color-filter cyan --palette cool", "Apply cyan color filter and cool palette", false);
@@ -265,7 +284,10 @@ options_config_t *options_preset_unified(const char *program_name, const char *d
   options_builder_add_example(b, OPTION_MODE_CLIENT, "--color-mode mono --render-mode half-block --width 120", "Connect with custom display options", false);
 
   // Mirror-specific examples (unique to mirror mode)
-  options_builder_add_example(b, OPTION_MODE_MIRROR, NULL, "View the webcam or files or URLs as ASCII art. Like client mode but without network connectivity or a server.", false);
+  options_builder_add_example(b, OPTION_MODE_MIRROR, NULL,
+                              "View the webcam or files or URLs as ASCII art. Like client mode but "
+                              "without network connectivity or a server.",
+                              false);
   options_builder_add_example(b, OPTION_MODE_MIRROR, "--color-mode mono", "View webcam in black and white", false);
   options_builder_add_example(b, OPTION_MODE_MIRROR, "--color-filter green", "View webcam with green monochromatic color filter", false);
   options_builder_add_example(b, OPTION_MODE_MIRROR, "--matrix --color-filter rainbow", "Matrix rain effect with rainbow colors cycling over 3.5s", false);
@@ -281,8 +303,10 @@ options_config_t *options_preset_unified(const char *program_name, const char *d
 
   // Add mode descriptions
   options_builder_add_mode(b, "default",
-                           "When the ascii-chat binary is used without a mode, it operates as either client or server automatically and "
-                           "uses the discovery-service to make peer connections with session strings");
+                           "When the ascii-chat binary is used without a mode, it operates as "
+                           "either client or server automatically and "
+                           "uses the discovery-service to make peer connections with session "
+                           "strings");
   options_builder_add_mode(b, "server", "Run as multi-client video chat server");
   options_builder_add_mode(b, "client", "Run as video chat client (connect to server)");
   options_builder_add_mode(b, "mirror", "View local media as ASCII art (no server)");
@@ -290,19 +314,24 @@ options_config_t *options_preset_unified(const char *program_name, const char *d
   options_builder_add_mode(b, "mcp-server", "MCP media rendering tools");
   options_builder_add_mode(b, "api-server", "HTTP image-to-ASCII API");
 
-  // Add custom help sections for interactive modes (client, mirror, and discovery)
+  // Add custom help sections for interactive modes (client, mirror, and
+  // discovery)
   options_builder_add_custom_section(b, "KEYBINDINGS",
                                      "Available in ascii-chat client, mirror, and discovery modes. "
-                                     "While rendering, press '?' to display a keyboard shortcuts help menu showing:\n"
+                                     "While rendering, press '?' to display a keyboard shortcuts help menu "
+                                     "showing:\n"
                                      "  - Available keybindings (?, Space, arrows, m, c, f, r, -)\n"
-                                     "  - Press - to toggle the FPS counter (always visible in keyboard help).\n"
+                                     "  - Press - to toggle the FPS counter (always visible in keyboard "
+                                     "help).\n"
                                      "  - Current settings (volume, color mode, audio status, etc.)",
                                      OPTION_MODE_CLIENT_LIKE);
 
   // Add environment variables section (all modes)
   options_builder_add_custom_section(b, "ENVIRONMENT",
-                                     "All command-line flags that accept values have corresponding environment variables.\n"
-                                     "  Format: ASCII_CHAT_<FLAG_NAME> where FLAG_NAME is uppercase with hyphens replaced by underscores\n"
+                                     "All command-line flags that accept values have corresponding "
+                                     "environment variables.\n"
+                                     "  Format: ASCII_CHAT_<FLAG_NAME> where FLAG_NAME is uppercase with "
+                                     "hyphens replaced by underscores\n"
                                      "  Example: --color-filter maps to ASCII_CHAT_COLOR_FILTER\n"
                                      "\n"
                                      "  Configuration precedence (lowest to highest):\n"
@@ -310,18 +339,22 @@ options_config_t *options_preset_unified(const char *program_name, const char *d
                                      "    2. Environment variables (ASCII_CHAT_*)\n"
                                      "    3. Command-line flags (--flag-name)\n"
                                      "\n"
-                                     "  Additional environment variables are documented in the ascii-chat(1) man page.",
+                                     "  Additional environment variables are documented in the ascii-chat(1) "
+                                     "man page.",
                                      OPTION_MODE_ALL);
 
   // Add common dependencies (these will be validated after parsing)
-  // Note: Dependencies are validated at runtime, so we add them here for documentation
+  // Note: Dependencies are validated at runtime, so we add them here for
+  // documentation
 
   // ============================================================================
   // Media Source Conflicts
   // ============================================================================
   // URL conflicts: --url cannot be used with --file or --loop
   options_builder_add_dependency_conflicts(b, "url", "file", "Option --url cannot be used with --file (--url takes priority)");
-  options_builder_add_dependency_conflicts(b, "url", "loop", "Option --url cannot be used with --loop (network streams cannot be looped)");
+  options_builder_add_dependency_conflicts(b, "url", "loop",
+                                           "Option --url cannot be used with --loop (network streams cannot be "
+                                           "looped)");
 
   // ============================================================================
   // Encryption & Authentication Conflicts
@@ -331,11 +364,18 @@ options_config_t *options_preset_unified(const char *program_name, const char *d
 
   // Authentication material conflicts with explicitly disabling authentication.
   options_builder_add_dependency_conflicts(b, "no-auth", "key", "Cannot use --no-auth with --key (key requires authentication)");
-  options_builder_add_dependency_conflicts(b, "no-auth", "password", "Cannot use --no-auth with --password (password requires authentication)");
-  options_builder_add_dependency_conflicts(b, "no-auth", "client-keys", "Cannot use --no-auth with --client-keys (key list requires authentication)");
-  options_builder_add_dependency_conflicts(b, "no-auth", "server-key", "Cannot use --no-auth with --server-key (verification requires authentication)");
+  options_builder_add_dependency_conflicts(b, "no-auth", "password",
+                                           "Cannot use --no-auth with --password (password requires "
+                                           "authentication)");
+  options_builder_add_dependency_conflicts(b, "no-auth", "client-keys",
+                                           "Cannot use --no-auth with --client-keys (key list requires "
+                                           "authentication)");
+  options_builder_add_dependency_conflicts(b, "no-auth", "server-key",
+                                           "Cannot use --no-auth with --server-key (verification requires "
+                                           "authentication)");
 
-  // Identity and verification keys can be combined, including with --no-encrypt.
+  // Identity and verification keys can be combined, including with
+  // --no-encrypt.
 
   // ============================================================================
   // Compression Conflicts

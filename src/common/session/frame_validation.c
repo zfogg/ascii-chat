@@ -4,11 +4,11 @@
 
 #include "session/frame_validation.h"
 #include <ascii-chat-deps/utf8proc/utf8proc.h>
-#include <stdbool.h>
 #include <ascii-chat/otel.h>
-#include <string.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/video/anim/digital_rain.h>
+#include <stdbool.h>
+#include <string.h>
 
 /* Current network renderer emits SGR, REP and newline-separated complete rows.
  * A leading cursor home is accepted for older renderers; arbitrary cursor

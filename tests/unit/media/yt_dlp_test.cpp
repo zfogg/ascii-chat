@@ -4,14 +4,15 @@
  * @brief Unit tests for yt_dlp module
  */
 
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/media/yt_dlp.h>
 #include <ascii-chat/tests/logging.h>
-#include <ascii-chat/log/log.h>
 #include <string.h>
 
 /* ============================================================================
  * Basic API Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 // Use verbose logging with debug level enabled and stdout/stderr not disabled
 TEST_CASE("yt_dlp/is_available_returns_bool", "[yt_dlp] [unit]") {
   // Test that yt_dlp_is_available returns a boolean value
@@ -22,18 +23,21 @@ TEST_CASE("yt_dlp/is_available_returns_bool", "[yt_dlp] [unit]") {
 
 /* ============================================================================
  * Parameter Validation Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("yt_dlp/extract_rejects_null_url", "[yt_dlp] [unit]") {
   char output[256] = {0};
 
-  asciichat_error_t err = yt_dlp_extract_stream_url(NULL, NULL, output, sizeof(output));
+  asciichat_error_t err =
+      yt_dlp_extract_stream_url(NULL, NULL, output, sizeof(output));
   REQUIRE((err) != (ASCIICHAT_OK));
   REQUIRE((err) == (ERROR_INVALID_PARAM));
 }
 
 TEST_CASE("yt_dlp/extract_rejects_null_output_buffer", "[yt_dlp] [unit]") {
-  asciichat_error_t err = yt_dlp_extract_stream_url("http://example.com/video.mp4", NULL, NULL, 256);
+  asciichat_error_t err = yt_dlp_extract_stream_url(
+      "http://example.com/video.mp4", NULL, NULL, 256);
   REQUIRE((err) != (ASCIICHAT_OK));
   REQUIRE((err) == (ERROR_INVALID_PARAM));
 }
@@ -41,7 +45,8 @@ TEST_CASE("yt_dlp/extract_rejects_null_output_buffer", "[yt_dlp] [unit]") {
 TEST_CASE("yt_dlp/extract_rejects_output_buffer_too_small", "[yt_dlp] [unit]") {
   char small_buf[10] = {0};
 
-  asciichat_error_t err = yt_dlp_extract_stream_url("http://example.com/video.mp4", NULL, small_buf, 10);
+  asciichat_error_t err = yt_dlp_extract_stream_url(
+      "http://example.com/video.mp4", NULL, small_buf, 10);
   REQUIRE((err) != (ASCIICHAT_OK));
   REQUIRE((err) == (ERROR_INVALID_PARAM));
 }
@@ -49,33 +54,38 @@ TEST_CASE("yt_dlp/extract_rejects_output_buffer_too_small", "[yt_dlp] [unit]") {
 TEST_CASE("yt_dlp/extract_rejects_empty_url", "[yt_dlp] [unit]") {
   char output[256] = {0};
 
-  asciichat_error_t err = yt_dlp_extract_stream_url("", NULL, output, sizeof(output));
+  asciichat_error_t err =
+      yt_dlp_extract_stream_url("", NULL, output, sizeof(output));
   REQUIRE((err) != (ASCIICHAT_OK));
 }
 
 /* ============================================================================
  * Error Handling Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("yt_dlp/extract_handles_invalid_url", "[yt_dlp] [unit]") {
   char output[8192] = {0};
 
   // Use an invalid URL that yt-dlp cannot handle
-  asciichat_error_t err = yt_dlp_extract_stream_url("http://invalid.invalid/fake.mp4", NULL, output, sizeof(output));
+  asciichat_error_t err = yt_dlp_extract_stream_url(
+      "http://invalid.invalid/fake.mp4", NULL, output, sizeof(output));
 
   // May succeed or fail depending on yt-dlp's behavior
   // What matters is that it returns a valid error code
   REQUIRE((err == ASCIICHAT_OK || err != ASCIICHAT_OK));
 }
 
-TEST_CASE("yt_dlp/extract_output_buffer_populated_or_clear", "[yt_dlp] [unit]") {
+TEST_CASE("yt_dlp/extract_output_buffer_populated_or_clear",
+          "[yt_dlp] [unit]") {
   char output[8192] = {0};
 
   // Test that output buffer is properly initialized
   memset(output, 'X', sizeof(output) - 1);
   output[sizeof(output) - 1] = '\0';
 
-  asciichat_error_t err = yt_dlp_extract_stream_url("http://invalid.invalid/fake.mp4", NULL, output, sizeof(output));
+  asciichat_error_t err = yt_dlp_extract_stream_url(
+      "http://invalid.invalid/fake.mp4", NULL, output, sizeof(output));
 
   // If error, buffer should be empty or contain error result
   // If success, buffer should contain valid URL
@@ -86,13 +96,15 @@ TEST_CASE("yt_dlp/extract_output_buffer_populated_or_clear", "[yt_dlp] [unit]") 
 
 /* ============================================================================
  * Options Handling Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("yt_dlp/extract_accepts_null_options", "[yt_dlp] [unit]") {
   char output[8192] = {0};
 
   // Test that NULL options are handled gracefully
-  asciichat_error_t err = yt_dlp_extract_stream_url("http://invalid.invalid/fake.mp4", NULL, output, sizeof(output));
+  asciichat_error_t err = yt_dlp_extract_stream_url(
+      "http://invalid.invalid/fake.mp4", NULL, output, sizeof(output));
 
   REQUIRE((err == ASCIICHAT_OK || err != ASCIICHAT_OK));
 }
@@ -101,7 +113,8 @@ TEST_CASE("yt_dlp/extract_accepts_empty_options", "[yt_dlp] [unit]") {
   char output[8192] = {0};
 
   // Test that empty string options are handled gracefully
-  asciichat_error_t err = yt_dlp_extract_stream_url("http://invalid.invalid/fake.mp4", "", output, sizeof(output));
+  asciichat_error_t err = yt_dlp_extract_stream_url(
+      "http://invalid.invalid/fake.mp4", "", output, sizeof(output));
 
   REQUIRE((err == ASCIICHAT_OK || err != ASCIICHAT_OK));
 }
@@ -109,15 +122,19 @@ TEST_CASE("yt_dlp/extract_accepts_empty_options", "[yt_dlp] [unit]") {
 TEST_CASE("yt_dlp/extract_accepts_custom_options", "[yt_dlp] [unit]") {
   char output[8192] = {0};
 
-  // Test that custom options are accepted (may fail if yt-dlp not available or URL invalid)
-  asciichat_error_t err = yt_dlp_extract_stream_url("http://invalid.invalid/fake.mp4", "--no-warnings", output, sizeof(output));
+  // Test that custom options are accepted (may fail if yt-dlp not available or
+  // URL invalid)
+  asciichat_error_t err =
+      yt_dlp_extract_stream_url("http://invalid.invalid/fake.mp4",
+                                "--no-warnings", output, sizeof(output));
 
   REQUIRE((err == ASCIICHAT_OK || err != ASCIICHAT_OK));
 }
 
 /* ============================================================================
  * Output Validation Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("yt_dlp/extract_null_terminates_output", "[yt_dlp] [unit]") {
   char output[8192] = {0};
@@ -125,7 +142,8 @@ TEST_CASE("yt_dlp/extract_null_terminates_output", "[yt_dlp] [unit]") {
   // Fill entire buffer with non-null characters
   memset(output, 'X', sizeof(output));
 
-  (void)yt_dlp_extract_stream_url("http://invalid.invalid/fake.mp4", NULL, output, sizeof(output));
+  (void)yt_dlp_extract_stream_url("http://invalid.invalid/fake.mp4", NULL,
+                                  output, sizeof(output));
 
   // Regardless of success/failure, output should be null-terminated
   // (The test framework will detect buffer overrun if not)
@@ -137,10 +155,14 @@ TEST_CASE("yt_dlp/extract_respects_buffer_size", "[yt_dlp] [unit]") {
   char large_buffer[8192] = {0};
 
   // Test with small buffer
-  asciichat_error_t err1 = yt_dlp_extract_stream_url("http://invalid.invalid/fake.mp4", NULL, small_buffer, sizeof(small_buffer));
+  asciichat_error_t err1 =
+      yt_dlp_extract_stream_url("http://invalid.invalid/fake.mp4", NULL,
+                                small_buffer, sizeof(small_buffer));
 
   // Test with large buffer
-  asciichat_error_t err2 = yt_dlp_extract_stream_url("http://invalid.invalid/fake.mp4", NULL, large_buffer, sizeof(large_buffer));
+  asciichat_error_t err2 =
+      yt_dlp_extract_stream_url("http://invalid.invalid/fake.mp4", NULL,
+                                large_buffer, sizeof(large_buffer));
 
   // Both should return valid error codes
   REQUIRE((err1 == ASCIICHAT_OK || err1 != ASCIICHAT_OK));
@@ -149,15 +171,18 @@ TEST_CASE("yt_dlp/extract_respects_buffer_size", "[yt_dlp] [unit]") {
 
 /* ============================================================================
  * Cache Behavior Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("yt_dlp/extract_cache_same_url_twice", "[yt_dlp] [unit]") {
   char output1[8192] = {0};
   char output2[8192] = {0};
 
   // Extract same URL twice - second call should use cache
-  asciichat_error_t err1 = yt_dlp_extract_stream_url("http://invalid.invalid/fake.mp4", NULL, output1, sizeof(output1));
-  asciichat_error_t err2 = yt_dlp_extract_stream_url("http://invalid.invalid/fake.mp4", NULL, output2, sizeof(output2));
+  asciichat_error_t err1 = yt_dlp_extract_stream_url(
+      "http://invalid.invalid/fake.mp4", NULL, output1, sizeof(output1));
+  asciichat_error_t err2 = yt_dlp_extract_stream_url(
+      "http://invalid.invalid/fake.mp4", NULL, output2, sizeof(output2));
 
   // Both calls should return the same result (cached)
   REQUIRE((err1) == (err2));
@@ -172,8 +197,10 @@ TEST_CASE("yt_dlp/extract_cache_different_url", "[yt_dlp] [unit]") {
   char output2[8192] = {0};
 
   // Extract different URLs - should not use cache
-  asciichat_error_t err1 = yt_dlp_extract_stream_url("http://invalid.invalid/fake1.mp4", NULL, output1, sizeof(output1));
-  asciichat_error_t err2 = yt_dlp_extract_stream_url("http://invalid.invalid/fake2.mp4", NULL, output2, sizeof(output2));
+  asciichat_error_t err1 = yt_dlp_extract_stream_url(
+      "http://invalid.invalid/fake1.mp4", NULL, output1, sizeof(output1));
+  asciichat_error_t err2 = yt_dlp_extract_stream_url(
+      "http://invalid.invalid/fake2.mp4", NULL, output2, sizeof(output2));
 
   // Different URLs should be handled independently
   REQUIRE((err1 == ASCIICHAT_OK || err1 != ASCIICHAT_OK));
@@ -185,8 +212,11 @@ TEST_CASE("yt_dlp/extract_cache_different_options", "[yt_dlp] [unit]") {
   char output2[8192] = {0};
 
   // Extract same URL with different options - should not use cache
-  asciichat_error_t err1 = yt_dlp_extract_stream_url("http://invalid.invalid/fake.mp4", NULL, output1, sizeof(output1));
-  asciichat_error_t err2 = yt_dlp_extract_stream_url("http://invalid.invalid/fake.mp4", "--no-warnings", output2, sizeof(output2));
+  asciichat_error_t err1 = yt_dlp_extract_stream_url(
+      "http://invalid.invalid/fake.mp4", NULL, output1, sizeof(output1));
+  asciichat_error_t err2 =
+      yt_dlp_extract_stream_url("http://invalid.invalid/fake.mp4",
+                                "--no-warnings", output2, sizeof(output2));
 
   // Different options should be handled independently
   REQUIRE((err1 == ASCIICHAT_OK || err1 != ASCIICHAT_OK));
@@ -195,7 +225,8 @@ TEST_CASE("yt_dlp/extract_cache_different_options", "[yt_dlp] [unit]") {
 
 /* ============================================================================
  * Integration-Style Tests (require yt-dlp)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("yt_dlp/extract_with_yt_dlp_if_available", "[yt_dlp] [unit]") {
   // Skip this test if yt-dlp is not available
@@ -205,8 +236,10 @@ TEST_CASE("yt_dlp/extract_with_yt_dlp_if_available", "[yt_dlp] [unit]") {
 
   char output[8192] = {0};
 
-  // If yt-dlp is available, try a real extraction (may still fail for various reasons)
-  asciichat_error_t err = yt_dlp_extract_stream_url("http://invalid.invalid/fake.mp4", NULL, output, sizeof(output));
+  // If yt-dlp is available, try a real extraction (may still fail for various
+  // reasons)
+  asciichat_error_t err = yt_dlp_extract_stream_url(
+      "http://invalid.invalid/fake.mp4", NULL, output, sizeof(output));
 
   // Just verify we get a valid error code back
   REQUIRE((err == ASCIICHAT_OK || err != ASCIICHAT_OK));
@@ -214,7 +247,8 @@ TEST_CASE("yt_dlp/extract_with_yt_dlp_if_available", "[yt_dlp] [unit]") {
 
 /* ============================================================================
  * Stress Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("yt_dlp/extract_long_url", "[yt_dlp] [unit]") {
   char output[8192] = {0};
@@ -231,9 +265,11 @@ TEST_CASE("yt_dlp/extract_long_url", "[yt_dlp] [unit]") {
   long_url[6] = '/';
   long_url[sizeof(long_url) - 1] = '\0';
 
-  asciichat_error_t err = yt_dlp_extract_stream_url(long_url, NULL, output, sizeof(output));
+  asciichat_error_t err =
+      yt_dlp_extract_stream_url(long_url, NULL, output, sizeof(output));
 
-  // Should handle long URLs gracefully (may fail for invalid URL, but shouldn't crash)
+  // Should handle long URLs gracefully (may fail for invalid URL, but shouldn't
+  // crash)
   REQUIRE((err == ASCIICHAT_OK || err != ASCIICHAT_OK));
 }
 
@@ -245,7 +281,8 @@ TEST_CASE("yt_dlp/extract_long_options", "[yt_dlp] [unit]") {
   memset(long_options, '-', sizeof(long_options) - 1);
   long_options[sizeof(long_options) - 1] = '\0';
 
-  asciichat_error_t err = yt_dlp_extract_stream_url("http://invalid.invalid/fake.mp4", long_options, output, sizeof(output));
+  asciichat_error_t err = yt_dlp_extract_stream_url(
+      "http://invalid.invalid/fake.mp4", long_options, output, sizeof(output));
 
   // Should handle long options gracefully
   REQUIRE((err == ASCIICHAT_OK || err != ASCIICHAT_OK));
@@ -256,12 +293,17 @@ TEST_CASE("yt_dlp/extract_special_characters_in_url", "[yt_dlp] [unit]") {
 
   // Test URL with special characters
   const char *special_urls[] = {
-      "http://example.com/video.mp4?token=abc&id=123", "http://example.com/video.mp4#fragment", "http://example.com/path%20with%20spaces/video.mp4", "http://user:pass@example.com/video.mp4", NULL,
+      "http://example.com/video.mp4?token=abc&id=123",
+      "http://example.com/video.mp4#fragment",
+      "http://example.com/path%20with%20spaces/video.mp4",
+      "http://user:pass@example.com/video.mp4",
+      NULL,
   };
 
   for (int i = 0; special_urls[i] != NULL; i++) {
     memset(output, 0, sizeof(output));
-    asciichat_error_t err = yt_dlp_extract_stream_url(special_urls[i], NULL, output, sizeof(output));
+    asciichat_error_t err = yt_dlp_extract_stream_url(special_urls[i], NULL,
+                                                      output, sizeof(output));
 
     REQUIRE((err == ASCIICHAT_OK || err != ASCIICHAT_OK));
   }

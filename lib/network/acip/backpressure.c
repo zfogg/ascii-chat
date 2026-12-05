@@ -1,14 +1,14 @@
-#include <ascii-chat/network/acip/security.h>
-#include <ascii-chat/otel.h>
-#include <ascii-chat/network/acip/backpressure.h>
-#include <ascii-chat/network/acip/transport.h>
-#include <ascii-chat/network/packet/packet.h>
-#include <libplatform/cond.h>
-#include <libplatform/thread.h>
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/network/acip/backpressure.h>
+#include <ascii-chat/network/acip/security.h>
+#include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/otel.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/time.h>
+#include <libplatform/cond.h>
+#include <libplatform/thread.h>
 #include <string.h>
 
 #define OUTBOUND_MAX_PACKETS 512
@@ -36,14 +36,17 @@ typedef struct {
   uint64_t last_used_ns;
   atomic_t needs_keyframe;
   /**
-   * @brief acip outbound keeps the values that move through the subsystem: `transport`, `mutex`, `changed`, `worker`.
-   * Some members are pointers into caller- or subsystem-owned memory, so lifetime follows the API that populated them
-   * rather than the struct copy itself.
-   * @brief This is the handoff point for outbound packet. Callers fill `next`, `data`, `size`, `cost` before passing it
-   * on; consumers read the values during the operation and return ownership only where the member contract explicitly
-   * says they do.
-   * @brief The useful part of outbound stream is in `type`, `stream`: together they describe what is pending, who owns
-   * it, and how much data is valid. Keep the object with its parent operation and use the parent cleanup path.
+   * @brief acip outbound keeps the values that move through the subsystem:
+   * `transport`, `mutex`, `changed`, `worker`. Some members are pointers into
+   * caller- or subsystem-owned memory, so lifetime follows the API that
+   * populated them rather than the struct copy itself.
+   * @brief This is the handoff point for outbound packet. Callers fill `next`,
+   * `data`, `size`, `cost` before passing it on; consumers read the values
+   * during the operation and return ownership only where the member contract
+   * explicitly says they do.
+   * @brief The useful part of outbound stream is in `type`, `stream`: together
+   * they describe what is pending, who owns it, and how much data is valid.
+   * Keep the object with its parent operation and use the parent cleanup path.
    */
 } outbound_stream_t;
 
@@ -90,7 +93,9 @@ static outbound_stream_t *stream_state(acip_outbound_t *out, uint16_t type, uint
         victim = i;
     }
     if (victim == OUTBOUND_MAX_STREAMS) {
-      log_warn("Outbound stream state limit reached (%u); all stream slots are active", OUTBOUND_MAX_STREAMS);
+      log_warn("Outbound stream state limit reached (%u); all stream slots are "
+               "active",
+               OUTBOUND_MAX_STREAMS);
       return NULL;
     }
     log_warn("Evicting inactive outbound stream state for type %u stream %u", out->streams[victim].type, out->streams[victim].stream);
@@ -354,14 +359,16 @@ static void *outbound_worker(void *arg) {
     out->active_bytes = p->cost - (p->size + WIRE_OVERHEAD);
     mutex_unlock(&out->mutex);
     /* One worker fixes wire/encryption order. Backends receive only complete
-     * packets and must finish a partially submitted packet or fail the stream. */
+     * packets and must finish a partially submitted packet or fail the stream.
+     */
     asciichat_errno_scope_t scope = errno_scope_begin();
     asciichat_error_t result = outbound_send(out, p);
     asciichat_error_context_t cause = {0};
     asciichat_error_context_t detail = {0};
     if (result != ASCIICHAT_OK) {
       // Only this send's matching failure belongs to the submission. A backend
-      // may return a status without context, or leave an unrelated nested error.
+      // may return a status without context, or leave an unrelated nested
+      // error.
       if (!errno_peek_since(scope, &cause) || cause.code != result) {
         SET_ERRNO(result, "Outbound backend submission failed");
         errno_peek_since(scope, &cause);

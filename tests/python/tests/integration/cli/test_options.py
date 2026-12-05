@@ -168,6 +168,34 @@ def test_options(
 
 
 @pytest.mark.parametrize(
+    "flags,expect_color",
+    [
+        (["--color"], True),
+        (["--color=auto"], False),
+        (["--color", "false"], False),
+        (["--color=off"], False),
+        (["--color=false", "--color=true"], True),
+        (["--color=true", "--color=false"], False),
+        (["--color=true", "--color-mode=none"], False),
+        (["--color=true", "--strip-ansi"], False),
+    ],
+)
+def test_color_options_with_piped_output(
+    binary, tmp_path, test_environment, flags, expect_color
+):
+    result = subprocess.run(
+        [str(binary), *flags, "mirror", "--show-capabilities"],
+        cwd=tmp_path,
+        env=test_environment,
+        capture_output=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stderr
+    assert b"Terminal Capabilities:" in result.stdout
+    assert (b"\x1b[" in result.stdout) == expect_color
+
+
+@pytest.mark.parametrize(
     "render_args",
     [
         ["--render-mode", "foreground"],

@@ -23,11 +23,11 @@ Use a separate compatible build tree when changing instrumentation, libc or opti
 
 ```sh
 cmake --preset default -B build_coverage \
-  -DBUILD_TESTS=ON \
-  -DASCIICHAT_ENABLE_COVERAGE=ON
+	-DBUILD_TESTS=ON \
+	-DASCIICHAT_ENABLE_COVERAGE=ON
 cmake --build build_coverage --target ascii-chat tests
 ctest --test-dir build_coverage -L '^unit$' --no-tests=error \
-  --output-junit Testing/ctest-results.xml --output-on-failure --parallel
+	--output-junit Testing/ctest-results.xml --output-on-failure --parallel
 uv sync
 python .github/scripts/generate-coverage.py --build build_coverage --output build_coverage/coverage.xml
 python .github/scripts/criterion-to-junit.py build_coverage/Testing/criterion-xml build_coverage/Testing/junit

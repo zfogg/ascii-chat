@@ -11,20 +11,21 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define NETWORK_WEBRTC_ICE_CANDIDATE_LINE_BUFFER_SIZE 512
 
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/network/webrtc/ice.h>
 #include <ascii-chat/network/webrtc/webrtc.h>
-#include <ascii-chat/log/log.h>
-#include <ascii-chat/util/pcre2.h>
 #include <ascii-chat/util/ip.h>
-#include <string.h>
+#include <ascii-chat/util/pcre2.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #define PCRE2_CODE_UNIT_WIDTH 8
 #include <pcre2.h>
 
 /* ============================================================================
  * Utility Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 const char *ice_candidate_type_name(ice_candidate_type_t type) {
   switch (type) {
@@ -54,7 +55,8 @@ const char *ice_protocol_name(ice_protocol_t protocol) {
 
 /* ============================================================================
  * ICE Candidate Priority
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Calculate local preference based on IP address classification
@@ -77,7 +79,8 @@ static uint16_t ice_calculate_local_preference_by_ip(const char *ip_address) {
     return 0; // Invalid/empty
   }
 
-  // Check for wildcard addresses (should not appear in candidates, but handle gracefully)
+  // Check for wildcard addresses (should not appear in candidates, but handle
+  // gracefully)
   if (strcmp(ip_address, "0.0.0.0") == 0 || strcmp(ip_address, "::") == 0) {
     return 0; // Invalid candidate
   }
@@ -102,7 +105,8 @@ static uint16_t ice_calculate_local_preference_by_ip(const char *ip_address) {
 }
 
 uint32_t ice_calculate_priority(ice_candidate_type_t type, uint16_t local_preference, uint8_t component_id) {
-  // RFC 5245: priority = (2^24 * typePreference) + (2^8 * localPreference) + (256 - componentID)
+  // RFC 5245: priority = (2^24 * typePreference) + (2^8 * localPreference) +
+  // (256 - componentID)
 
   // Type preference (higher is better):
   // - Host: 126 (most preferred, lowest latency)
@@ -146,7 +150,8 @@ uint32_t ice_calculate_priority_for_candidate(const ice_candidate_t *candidate) 
 
 /* ============================================================================
  * ICE Candidate Parsing with PCRE2
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief PCRE2 regex validator for ICE candidate parsing
@@ -208,7 +213,8 @@ static asciichat_error_t ice_parse_candidate_pcre2(const char *line, ice_candida
   int rc = asciichat_pcre2_match(regex, (PCRE2_SPTR8)line, strlen(line), 0, 0, match_data, NULL);
 
   if (rc < 7) {
-    // Must have at least foundation, component, protocol, priority, ip, port, type (7 groups)
+    // Must have at least foundation, component, protocol, priority, ip, port,
+    // type (7 groups)
     pcre2_match_data_free(match_data);
     pcre2_code_free(regex);
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid ICE candidate format");
@@ -324,9 +330,10 @@ asciichat_error_t ice_format_candidate(const ice_candidate_t *candidate, char *l
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid candidate format parameters");
   }
 
-  // Format: foundation component protocol priority ip port typ type [raddr rport] [tcptype type]
-  // Example: 1 1 udp 2130706431 192.168.1.1 54321 typ host
-  // Example with raddr: 1 1 udp 2130706431 203.0.113.45 54321 typ srflx raddr 192.168.1.1 rport 12345
+  // Format: foundation component protocol priority ip port typ type [raddr
+  // rport] [tcptype type] Example: 1 1 udp 2130706431 192.168.1.1 54321 typ
+  // host Example with raddr: 1 1 udp 2130706431 203.0.113.45 54321 typ srflx
+  // raddr 192.168.1.1 rport 12345
 
   int written = safe_snprintf(line, line_size, "%s %u %s %u %s %u typ %s", candidate->foundation, candidate->component_id, ice_protocol_name(candidate->protocol), candidate->priority,
                               candidate->ip_address, candidate->port, ice_candidate_type_name(candidate->type));
@@ -381,7 +388,8 @@ asciichat_error_t ice_format_candidate(const ice_candidate_t *candidate, char *l
 
 /* ============================================================================
  * ICE Candidate Gathering
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t ice_gather_candidates(const ice_config_t *config) {
   if (!config) {
@@ -415,7 +423,8 @@ asciichat_error_t ice_gather_candidates(const ice_config_t *config) {
 
 /* ============================================================================
  * ICE Connectivity
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t ice_add_remote_candidate(webrtc_peer_connection_t *pc, const ice_candidate_t *candidate, const char *mid) {
   if (!pc || !candidate || !mid) {
