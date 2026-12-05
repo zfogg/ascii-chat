@@ -47,9 +47,10 @@
  * character. The output grid stays the same size as the requested terminal
  * dimensions. Braille requires UTF-8 and cannot be selected with \c --utf8=false.
  *
- * Foreground mode colors the active dots. Background mode uses a contrasting
- * dot color over the cell background. Half-block mode uses both the foreground
- * and background colors for the two groups of samples. Monochrome output
+ * Foreground mode colors the active dots. Background mode fills the cell with the
+ * color of the larger sample group and colors the dots with the other group.
+ * Half-block mode uses the terminal background to choose which group gets the
+ * foreground color. Monochrome output
  * retains the dot pattern in all three modes. The terminal background is
  * detected at display setup. Light backgrounds use dark dots for monochrome
  * shading, and foreground fitting accounts for the terminal fill. Use

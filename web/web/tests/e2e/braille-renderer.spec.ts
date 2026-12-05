@@ -65,7 +65,11 @@ test("the shared mirror renderer emits spatial Braille in every style and color 
         // Equal BT.601 integer luminance. Only the RGB fit sees this edge.
         halves.set((i / 4) % 2 === 0 ? [255, 0, 0, 255] : [0, 131, 0, 255], i);
       }
-      const chroma = mirror.convert(halves, width, height, false) ?? "";
+      const chroma = [1, 2].map((style) => {
+        if (wasm.OptionsBinding.patch({ render_mode: style }, -1))
+          throw new Error("Chroma test settings rejected");
+        return mirror.convert(halves, width, height, false) ?? "";
+      });
       const status = wasm.OptionsBinding.patch({ matrix_rain: true }, -1);
       if (status) throw new Error("Matrix settings rejected");
       const matrix = mirror.convert(rgba, width, height, false) ?? "";
@@ -87,9 +91,11 @@ test("the shared mirror renderer emits spatial Braille in every style and color 
   });
 
   expect(frames.results).toHaveLength(12);
-  expect(frames.chroma).toContain("⡇");
-  expect(frames.chroma).toContain("\x1b[38;2;255;0;0m");
-  expect(frames.chroma).toContain("\x1b[48;2;0;131;0m");
+  for (const output of frames.chroma) {
+    expect(output).toContain("⡇");
+    expect(output).toContain("\x1b[38;2;255;0;0m");
+    expect(output).toContain("\x1b[48;2;0;131;0m");
+  }
   for (const output of [frames.matrix, ...frames.audio])
     expect(output).toMatch(/[\u2801-\u28ff]/u);
   for (const { style, color, text } of frames.results) {

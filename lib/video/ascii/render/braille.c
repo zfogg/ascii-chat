@@ -56,7 +56,7 @@ static int64_t fixed_color_score(rgb_sum_t sum, unsigned count, rgb_sum_t color)
   return (int64_t)(2 * dot_product(sum, color) - (int)count * dot_product(color, color)) * SCORE_SCALE;
 }
 
-static braille_fit_t fit_rgb(const rgb_sum_t samples[DOT_COUNT], rgb_sum_t total, rgb_sum_t terminal_bg, bool light, terminal_render_mode_t mode, unsigned previous, bool uniform) {
+static braille_fit_t fit_rgb(const rgb_sum_t samples[DOT_COUNT], rgb_sum_t total, rgb_sum_t terminal_bg, terminal_render_mode_t mode, unsigned previous, bool uniform) {
   const rgb_sum_t mean = average(total, DOT_COUNT);
   const rgb_sum_t ink[2] = {{{0, 0, 0}}, {{255, 255, 255}}};
   if (uniform) {
@@ -67,7 +67,7 @@ static braille_fit_t fit_rgb(const rgb_sum_t samples[DOT_COUNT], rgb_sum_t total
 
   braille_fit_t best = {0};
   int64_t best_score = INT64_MIN;
-  const bool dual = mode == RENDER_MODE_HALF_BLOCK;
+  const bool dual = mode != RENDER_MODE_FOREGROUND;
   // Equal samples can choose the same output color without increasing error.
   // Group them to reduce the search in flat areas and along sharp edges.
   struct {
@@ -78,9 +78,7 @@ static braille_fit_t fit_rgb(const rgb_sum_t samples[DOT_COUNT], rgb_sum_t total
   unsigned group_count = 0;
   for (unsigned i = 0; i < DOT_COUNT; ++i) {
     const uint32_t rgb = color_code(samples[i], ASCII_COLOR_TRUE);
-    // Background mode constrains ink contrast against the average fill, so
-    // retain individual samples there when a split straddles that boundary.
-    unsigned group = mode == RENDER_MODE_BACKGROUND ? group_count : 0;
+    unsigned group = 0;
     while (group < group_count && groups[group].rgb != rgb)
       ++group;
     if (group == group_count)
@@ -114,40 +112,34 @@ static braille_fit_t fit_rgb(const rgb_sum_t samples[DOT_COUNT], rgb_sum_t total
     }
 
     const unsigned off_count = DOT_COUNT - count;
-    int64_t score;
-    rgb_sum_t fixed_ink = ink[!light];
-    if (dual) {
-      score = free_color_score(on, count) + free_color_score(off, off_count);
-    } else if (mode == RENDER_MODE_BACKGROUND) {
-      // Keep the explicitly colored dots legible against the fitted fill.
-      if (off_count)
-        fixed_ink = ink[77 * off.v[0] + 150 * off.v[1] + 29 * off.v[2] < (int)off_count * 128 * 256];
-      score = fixed_color_score(on, count, fixed_ink) + free_color_score(off, off_count);
-    } else {
-      score = free_color_score(on, count) + fixed_color_score(off, off_count, terminal_bg);
-    }
-
-    // A tie can arise from complementary masks or equal-valued samples.
-    // Retain the previous pattern if it still attains the optimal score.
+    const int64_t score = free_color_score(on, count) + (dual ? free_color_score(off, off_count) : fixed_color_score(off, off_count, terminal_bg));
     if (score < best_score)
       continue;
-    const rgb_sum_t fill = mode == RENDER_MODE_FOREGROUND ? terminal_bg : off_count ? average(off, off_count) : mean;
-    if (score == best_score && pattern != previous && !(dual && (pattern ^ 255u) == previous) &&
-        (mode != RENDER_MODE_BACKGROUND || best.pattern == previous || distance_squared(fill, terminal_bg) >= distance_squared(best.bg, terminal_bg)))
-      continue;
 
-    best_score = score;
-    best.pattern = pattern;
-    best.fg = mode == RENDER_MODE_BACKGROUND ? fixed_ink : count ? average(on, count) : mean;
-    best.bg = fill;
+    braille_fit_t fit = {
+        .pattern = pattern,
+        .fg = count ? average(on, count) : mean,
+        .bg = dual ? average(off, off_count) : terminal_bg,
+    };
     if (dual) {
-      if ((pattern ^ 255u) == previous || (pattern != previous && distance_squared(best.bg, terminal_bg) > distance_squared(best.fg, terminal_bg))) {
-        const rgb_sum_t swap = best.fg;
-        best.fg = best.bg;
-        best.bg = swap;
-        best.pattern ^= 255u;
+      // Background mode favors filling most of the cell. For equal coverage
+      // or half-block mode, keep the previous orientation or favor contrasting dots.
+      const bool prefer_complement = mode == RENDER_MODE_BACKGROUND && count != off_count
+                                         ? count > off_count
+                                         : (pattern ^ 255u) == previous || (pattern != previous && distance_squared(fit.bg, terminal_bg) > distance_squared(fit.fg, terminal_bg));
+      if (prefer_complement) {
+        const rgb_sum_t swap = fit.fg;
+        fit.fg = fit.bg;
+        fit.bg = swap;
+        fit.pattern ^= 255u;
       }
     }
+
+    // Retain the previous pattern whenever it still attains the optimal score.
+    if (score == best_score && fit.pattern != previous)
+      continue;
+    best_score = score;
+    best = fit;
   }
   return best;
 }
@@ -209,7 +201,7 @@ char *ascii_braille_render(const image_t *image, ascii_color_t color, terminal_r
       frame.fg[x] = frame.bg[x] = UINT32_MAX;
       unsigned pattern = mono_pattern;
       if (color != ASCII_COLOR_NONE) {
-        const braille_fit_t fit = fit_rgb(samples, total, terminal_bg, light, mode, previous, uniform);
+        const braille_fit_t fit = fit_rgb(samples, total, terminal_bg, mode, previous, uniform);
         pattern = fit.pattern;
         frame.fg[x] = color_code(fit.fg, color);
         if (mode != RENDER_MODE_FOREGROUND)

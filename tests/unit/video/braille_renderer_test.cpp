@@ -152,16 +152,20 @@ TEST_CASE("Braille retains equi-luminant color edges on light and dark terminals
   for (size_t i = 0; i < 8; ++i)
     samples[i] = i % 2 == 0 ? rgb_pixel_t{255, 0, 0} : rgb_pixel_t{0, 131, 0};
   image_t image = {.w = 2, .h = 4, .pixels = samples};
-  ascii_render_options_t options = {.kind = ASCII_RENDERER_BRAILLE, .color = ASCII_COLOR_TRUE, .half_block = true};
+  ascii_render_options_t options = {.kind = ASCII_RENDERER_BRAILLE, .color = ASCII_COLOR_TRUE};
   for (bool light : {false, true}) {
-    CAPTURE(light);
-    options.light_terminal_background = light;
-    char *text = ascii_render_image(&image, &options);
-    REQUIRE(text != nullptr);
-    CHECK(strstr(text, light ? "⢸" : "⡇") != nullptr);
-    CHECK(strstr(text, light ? "\x1b[38;2;0;131;0m" : "\x1b[38;2;255;0;0m") != nullptr);
-    CHECK(strstr(text, light ? "\x1b[48;2;255;0;0m" : "\x1b[48;2;0;131;0m") != nullptr);
-    SAFE_FREE(text);
+    for (bool half_block : {false, true}) {
+      CAPTURE(light, half_block);
+      options.background = !half_block;
+      options.half_block = half_block;
+      options.light_terminal_background = light;
+      char *text = ascii_render_image(&image, &options);
+      REQUIRE(text != nullptr);
+      CHECK(strstr(text, light ? "⢸" : "⡇") != nullptr);
+      CHECK(strstr(text, light ? "\x1b[38;2;0;131;0m" : "\x1b[38;2;255;0;0m") != nullptr);
+      CHECK(strstr(text, light ? "\x1b[48;2;255;0;0m" : "\x1b[48;2;0;131;0m") != nullptr);
+      SAFE_FREE(text);
+    }
   }
 }
 
