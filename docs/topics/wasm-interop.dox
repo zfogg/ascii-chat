@@ -48,7 +48,7 @@
  *
  * Browser discovery hosting probes WebCodecs decoding separately from encoding
  * and announces the supported receive codecs on each session connection.
- * Use ?codec=hevc or ?codec=h264 to request a codec.
+ * Use ?codec=hevc or ?codec=h.264 to request a codec.
  *
  * Browser video upload probes the exact HEVC and H.264 Annex B configurations
  * with no hardware preference, allowing WebCodecs to choose a supported

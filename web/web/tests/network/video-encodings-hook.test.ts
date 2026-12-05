@@ -37,7 +37,7 @@ it("offers codecs in preference order and selects the best without writing prefe
 });
 it("uses stored choices unless a URL overrides them, without overwriting storage", async () => {
   window.localStorage.setItem(VIDEO_ENCODING_STORAGE_KEY, "raw");
-  window.history.replaceState(null, "", "/client?codec=H.264");
+  window.history.replaceState(null, "", "/client?codec=h.264");
   const { result } = renderHook(() => useVideoEncodings());
   await waitFor(() => expect(result.current.loading).toBe(false));
   expect(result.current.selectedEncoding).toBe("h264");
@@ -55,7 +55,7 @@ it("updates the URL, storage and other hook consumers only on explicit selection
   act(() => first.result.current.selectEncoding("h264"));
   expect(window.localStorage.getItem(VIDEO_ENCODING_STORAGE_KEY)).toBe("h264");
   expect(new URLSearchParams(window.location.search).get("codec")).toBe(
-    "H.264",
+    "h.264",
   );
   expect(second.result.current.selectedEncoding).toBe("h264");
 });

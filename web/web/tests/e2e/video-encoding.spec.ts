@@ -311,7 +311,7 @@ async function pixels(page: Page) {
   });
 }
 for (const mode of ["client", "discovery"]) {
-  for (const encoding of ["raw", "hevc", "H.264"]) {
+  for (const encoding of ["raw", "hevc", "h.264"]) {
     test(`${mode}: ${encoding} uploads decode into changing ASCII frames`, async ({
       page,
     }, info) => {
@@ -320,7 +320,7 @@ for (const mode of ["client", "discovery"]) {
       if (encoding !== "raw") {
         const supported = await supportsCodec(
           page,
-          encoding === "H.264" ? "h264" : "hevc",
+          encoding === "h.264" ? "h264" : "hevc",
         );
         test.skip(!supported, `${encoding} WebCodecs is unsupported`);
       }
@@ -349,8 +349,8 @@ for (const mode of ["client", "discovery"]) {
         expect(end.hevc).toBe(0);
         expect(end.h264).toBe(0);
       } else {
-        expect(encoding === "H.264" ? end.h264 : end.hevc).toBeGreaterThan(30);
-        expect(encoding === "H.264" ? end.hevc : end.h264).toBe(0);
+        expect(encoding === "h.264" ? end.h264 : end.hevc).toBeGreaterThan(30);
+        expect(encoding === "h.264" ? end.hevc : end.h264).toBe(0);
         expect(end.raw).toBe(0);
         expect(end.keys).toBeGreaterThan(0);
       }
@@ -561,7 +561,7 @@ for (const mode of ["client", "discovery"]) {
         config,
       });
     });
-    await connect(page, mode, "H.264");
+    await connect(page, mode, "h.264");
     await expect(page.getByRole("alert")).toContainText(
       "H.264 encoding is unsupported",
     );
@@ -644,7 +644,7 @@ for (const mode of ["client", "discovery"]) {
     });
     await page.getByRole("button", { name: "Done", exact: true }).click();
     expect(await storage()).toBe("h264");
-    expect(new URL(page.url()).searchParams.get("codec")).toBe("H.264");
+    expect(new URL(page.url()).searchParams.get("codec")).toBe("h.264");
     await expect.poll(async () => (await probe(page)).h264).toBeGreaterThan(15);
     await expect
       .poll(async () => (await pixels(page)).lit)

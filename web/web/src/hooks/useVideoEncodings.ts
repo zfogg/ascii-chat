@@ -107,7 +107,7 @@ export function useVideoEncodings({
           `${VIDEO_ENCODING_LABELS[encoding]} encoding is unsupported. Use ?codec=raw.`,
         );
       window.localStorage.setItem(VIDEO_ENCODING_STORAGE_KEY, encoding);
-      writeUrlValue("codec", encoding === "h264" ? "H.264" : encoding);
+      writeUrlValue("codec", encoding === "h264" ? "h.264" : encoding);
       window.dispatchEvent(new Event(VIDEO_ENCODING_CHANGED));
     },
     [supportedEncodings],

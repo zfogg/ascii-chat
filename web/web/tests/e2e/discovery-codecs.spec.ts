@@ -49,7 +49,7 @@ function changedFraction(left: string, right: string) {
 async function measure(page: Page, codec: "raw" | "h264" | "hevc") {
   const chosen = await page.evaluate(async (codec) => {
     const url = new URL(location.href);
-    url.searchParams.set("codec", codec);
+    url.searchParams.set("codec", codec === "h264" ? "h.264" : codec);
     history.replaceState(null, "", url);
     return window.handoffProbe.setCodec();
   }, codec);

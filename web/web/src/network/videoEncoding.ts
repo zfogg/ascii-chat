@@ -16,7 +16,7 @@ export function getVideoEncoding(
   if (["h264", "h.264", "avc", "x264"].includes(value ?? "")) return "h264";
   if (value === "raw") return "raw";
   throw new Error(
-    `Unknown encoding "${value}". Use ?codec=hevc, ?codec=H.264, or ?codec=raw.`,
+    `Unknown encoding "${value}". Use ?codec=hevc, ?codec=h.264, or ?codec=raw.`,
   );
 }
 

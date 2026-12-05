@@ -216,7 +216,7 @@ Both `/client` (WebSocket) and `/discovery` (WebRTC) accept `?codec=`:
   If the browser/device cannot encode the requested configuration, capture stops
   with a visible error and a suggestion to use `?codec=raw`. It never silently
   sends raw frames for an explicit HEVC request.
-- `H.264`: require browser AVC/H.264 encoding. `h264`, `avc`, and `x264` are aliases (case-insensitive). The native host must include the H.264 network decoder from this change.
+- `h.264`: require browser AVC/H.264 encoding. `h264`, `avc`, and `x264` are aliases (case-insensitive). The native host must include the H.264 network decoder from this change.
 - `raw`: send RGB24 pixel frames without invoking WebCodecs.
 - `auto` (default): try HEVC, then H.264, then raw pixels. Runtime encoder failures advance through the same order. Explicit codec choices never silently fall back.
 
