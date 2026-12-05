@@ -143,8 +143,11 @@ gpg --verify ascii-chat-0.16.118-Linux-amd64.sh.asc ascii-chat-0.16.118-Linux-am
 
 Replace the example filenames with the asset and signature you downloaded.
 
-The macOS installer signing certificate is self-signed and expired on
-November 6, 2026. [macOS installer signing certificate](deploy/crypto/macos-installer-signing-x509-rsa.pem)
+GitHub Actions signs macOS `.pkg` installers with this self-signed
+certificate. Use `pkgutil --check-signature path/to/installer.pkg` and compare
+the reported SHA-256 fingerprint with
+`ECA145DA7333808CC89F071129733A37FE4F08E9FFC35E30B6912E80D3926195`.
+macOS reports the certificate as untrusted by default. [macOS installer signing certificate](deploy/crypto/macos-installer-signing-x509-rsa.pem)
 
 ## Build From Source
 
