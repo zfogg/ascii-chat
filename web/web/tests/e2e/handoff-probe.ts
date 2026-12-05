@@ -86,6 +86,20 @@ const probe = {
   get hostVideoCodecCapabilities() {
     return session?.hostVideoCodecCapabilities ?? VIDEO_CODEC_CAP_RGBA;
   },
+  async preferredUploadCodec() {
+    const encoder = await selectVideoEncoder(
+      "auto",
+      320,
+      240,
+      20,
+      () => {},
+      undefined,
+      probe.hostVideoCodecCapabilities,
+    );
+    const codec = encoder?.codec ?? "raw";
+    encoder?.destroy();
+    return codec;
+  },
   async setCodec() {
     if (!session) throw new Error("Join before selecting a codec");
     probeEncoder?.destroy();

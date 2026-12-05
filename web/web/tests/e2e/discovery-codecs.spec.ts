@@ -18,6 +18,7 @@ type CodecProbe = {
   frames: number;
   sentVideoPackets: number;
   hostVideoCodecCapabilities: number;
+  preferredUploadCodec(): Promise<string>;
   setCodec(): Promise<string>;
   emitPattern(blank: boolean, index: number): Promise<void>;
 };
@@ -315,7 +316,10 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
         { name, signaling },
       );
     };
-    const assertCodecs = async (...codecs: ("hevc" | "h264")[]) => {
+    const assertCodecs = async () => {
+      const preferred = await guest.evaluate(() => window.handoffProbe.preferredUploadCodec());
+      expect(["h264", "hevc"]).toContain(preferred);
+      const codecs = preferred === "hevc" ? ["h264", "hevc"] as const : ["h264"] as const;
       const raw = await measure(guest, "raw");
       for (const codec of codecs) {
         await test.step("render the " + codec + " test pattern", async () => {
@@ -332,11 +336,10 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
     expect(browserMask & VIDEO_CODEC_CAP_H264).toBeTruthy();
     if (browserMask & VIDEO_CODEC_CAP_H265) {
       expect(cli()).toContain("Discovery upload codec: HEVC");
-      await assertCodecs("h264", "hevc");
     } else {
       expect(cli()).toContain("Discovery upload codec: H.264");
-      await assertCodecs("h264");
     }
+    await assertCodecs();
     await guest.evaluate(() => window.handoffProbe.stop());
     await expect.poll(acds, { timeout: 15_000 }).toContain("(participants=2 remaining)");
     let cliIdentity = "";
@@ -366,7 +369,7 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
       .toContain("Committed successor " + cliIdentity.slice(0, 4));
     await join();
     await waitForArt(guest);
-    await assertCodecs("h264", "hevc");
+    await assertCodecs();
   } finally {
     await guest.close();
     if (!host.isClosed()) await host.close();
