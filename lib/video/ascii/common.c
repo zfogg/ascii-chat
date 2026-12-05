@@ -74,13 +74,15 @@ void build_ramp64(uint8_t ramp64[RAMP64_SIZE], const char *ascii_chars) {
   // Build the ramp64 lookup using UTF-8 character indices
   for (int i = 0; i < RAMP64_SIZE; i++) {
     // Map 0-63 to 0-(char_count-1) using proper character indexing
-    size_t char_idx = (i * (char_count - 1) + (RAMP64_SIZE - 1) / 2) / (RAMP64_SIZE - 1);
+    size_t char_idx =
+        (i * (char_count - 1) + (RAMP64_SIZE - 1) / 2) / (RAMP64_SIZE - 1);
     if (char_idx >= char_count) {
       char_idx = char_count - 1;
     }
 
     // Get the first byte of the character at this character index
-    const utf8_char_info_t *char_info = utf8_palette_get_char(utf8_pal, char_idx);
+    const utf8_char_info_t *char_info =
+        utf8_palette_get_char(utf8_pal, char_idx);
     if (char_info) {
       ramp64[i] = (uint8_t)char_info->bytes[0];
     } else {
@@ -92,11 +94,17 @@ void build_ramp64(uint8_t ramp64[RAMP64_SIZE], const char *ascii_chars) {
 }
 
 // Cache eviction helper functions
-double calculate_cache_eviction_score(uint64_t last_access_time, uint32_t access_count, uint64_t creation_time, uint64_t current_time) {
+double calculate_cache_eviction_score(uint64_t last_access_time,
+                                      uint32_t access_count,
+                                      uint64_t creation_time,
+                                      uint64_t current_time) {
   // Protect against unsigned underflow if times are inconsistent (clock
   // adjustments, etc.)
-  uint64_t age_ns = (current_time >= last_access_time) ? (current_time - last_access_time) : 0;
-  uint64_t total_age_ns = (current_time >= creation_time) ? (current_time - creation_time) : 0;
+  uint64_t age_ns = (current_time >= last_access_time)
+                        ? (current_time - last_access_time)
+                        : 0;
+  uint64_t total_age_ns =
+      (current_time >= creation_time) ? (current_time - creation_time) : 0;
 
   uint64_t age_seconds = age_ns / NS_PER_SEC_INT;
   uint64_t total_age_seconds = total_age_ns / NS_PER_SEC_INT;
@@ -124,17 +132,20 @@ static inline uint32_t hash_palette_string(const char *palette) {
 }
 
 // Forward declarations for eviction functions (defined after globals)
-static bool try_insert_with_eviction_utf8(uint32_t hash, utf8_palette_cache_t *new_cache);
+static bool try_insert_with_eviction_utf8(uint32_t hash,
+                                          utf8_palette_cache_t *new_cache);
 
 // UTF-8 palette cache system with min-heap eviction
-static utf8_palette_cache_t *g_utf8_cache_table = NULL; // uthash uses structure pointer as head
+static utf8_palette_cache_t *g_utf8_cache_table =
+    NULL; // uthash uses structure pointer as head
 static rwlock_t g_utf8_cache_rwlock = {0};
 static lifecycle_t g_utf8_cache_lc = LIFECYCLE_INIT;
 
 // Min-heap for O(log n) intelligent eviction
 static utf8_palette_cache_t **g_utf8_heap = NULL; // Min-heap array
 static size_t g_utf8_heap_size = 0;               // Current entries in heap
-static const size_t g_utf8_heap_capacity = 2048;  // Max heap size (matching uthash capacity)
+static const size_t g_utf8_heap_capacity =
+    2048; // Max heap size (matching uthash capacity)
 
 // char_index_ramp_cache removed - data is already stored in
 // utf8_palette_cache_t.char_index_ramp[64]
@@ -143,7 +154,8 @@ static const size_t g_utf8_heap_capacity = 2048;  // Max heap size (matching uth
 static bool init_utf8_cache_system(void) {
   if (!lifecycle_init_once(&g_utf8_cache_lc)) {
     // A competing renderer must wait for both the lock and heap to exist.
-    while (atomic_load_explicit(&g_utf8_cache_lc.state, memory_order_acquire) == LIFECYCLE_INITIALIZING)
+    while (atomic_load_explicit(&g_utf8_cache_lc.state, memory_order_acquire) ==
+           LIFECYCLE_INITIALIZING)
       platform_sleep_ms(1);
     return lifecycle_is_initialized(&g_utf8_cache_lc);
   }
@@ -156,7 +168,9 @@ static bool init_utf8_cache_system(void) {
 
   // Initialize uthash head to NULL (required)
   g_utf8_cache_table = NULL;
-  g_utf8_heap = SAFE_MALLOC(g_utf8_heap_capacity * sizeof(utf8_palette_cache_t *), utf8_palette_cache_t **);
+  g_utf8_heap =
+      SAFE_MALLOC(g_utf8_heap_capacity * sizeof(utf8_palette_cache_t *),
+                  utf8_palette_cache_t **);
   g_utf8_heap_size = 0;
   if (!g_utf8_heap) {
     rwlock_destroy(&g_utf8_cache_rwlock);
@@ -195,10 +209,12 @@ static void utf8_heap_bubble_down(size_t index) {
     size_t right = 2 * index + 2;
     size_t smallest = index;
 
-    if (left < g_utf8_heap_size && g_utf8_heap[left]->cached_score < g_utf8_heap[smallest]->cached_score) {
+    if (left < g_utf8_heap_size &&
+        g_utf8_heap[left]->cached_score < g_utf8_heap[smallest]->cached_score) {
       smallest = left;
     }
-    if (right < g_utf8_heap_size && g_utf8_heap[right]->cached_score < g_utf8_heap[smallest]->cached_score) {
+    if (right < g_utf8_heap_size && g_utf8_heap[right]->cached_score <
+                                        g_utf8_heap[smallest]->cached_score) {
       smallest = right;
     }
 
@@ -241,7 +257,8 @@ static utf8_palette_cache_t *utf8_heap_extract_min(void) {
   return min_cache;
 }
 
-static void utf8_heap_update_score(utf8_palette_cache_t *cache, double new_score) {
+static void utf8_heap_update_score(utf8_palette_cache_t *cache,
+                                   double new_score) {
   double old_score = cache->cached_score;
   cache->cached_score = new_score;
 
@@ -255,7 +272,8 @@ static void utf8_heap_update_score(utf8_palette_cache_t *cache, double new_score
 // Min-heap functions now replace LRU list management
 
 // Thread-safe cache eviction implementations
-static bool try_insert_with_eviction_utf8(uint32_t hash, utf8_palette_cache_t *new_cache) {
+static bool try_insert_with_eviction_utf8(uint32_t hash,
+                                          utf8_palette_cache_t *new_cache) {
   // Already holding write lock
   // Note: key should already be set by caller, but ensure it's set
   new_cache->key = hash;
@@ -280,7 +298,8 @@ static bool try_insert_with_eviction_utf8(uint32_t hash, utf8_palette_cache_t *n
 
   // Success: add to min-heap
   uint64_t current_time = time_get_ns();
-  double initial_score = calculate_cache_eviction_score(current_time, 1, current_time, current_time);
+  double initial_score = calculate_cache_eviction_score(
+      current_time, 1, current_time, current_time);
   utf8_heap_insert(new_cache, initial_score);
   return true;
 }
@@ -314,7 +333,8 @@ utf8_palette_cache_t *get_utf8_palette_cache(const char *ascii_chars) {
     // Cache hit: Update access tracking (atomics are thread-safe under rdlock)
     uint64_t current_time = time_get_ns();
     atomic_store_u64(&cache->last_access_time, current_time);
-    uint32_t new_access_count = (uint32_t)(atomic_fetch_add_u64(&cache->access_count, 1) + 1);
+    uint32_t new_access_count =
+        (uint32_t)(atomic_fetch_add_u64(&cache->access_count, 1) + 1);
 
     // Every 10th access: Update heap position (requires write lock)
     if (new_access_count % 10 == 0) {
@@ -332,9 +352,13 @@ utf8_palette_cache_t *get_utf8_palette_cache(const char *ascii_chars) {
       HASH_FIND_INT(g_utf8_cache_table, &saved_key, cache_relookup);
       if (cache_relookup) {
         // Cache entry still exists - safe to update heap position
-        uint64_t last_access = atomic_load_u64(&cache_relookup->last_access_time);
-        uint32_t access_count = (uint32_t)atomic_load_u64(&cache_relookup->access_count);
-        double new_score = calculate_cache_eviction_score(last_access, access_count, cache_relookup->creation_time, current_time);
+        uint64_t last_access =
+            atomic_load_u64(&cache_relookup->last_access_time);
+        uint32_t access_count =
+            (uint32_t)atomic_load_u64(&cache_relookup->access_count);
+        double new_score = calculate_cache_eviction_score(
+            last_access, access_count, cache_relookup->creation_time,
+            current_time);
         utf8_heap_update_score(cache_relookup, new_score);
       }
       // If cache_relookup is NULL, entry was evicted - skip update (not an
@@ -403,7 +427,8 @@ utf8_palette_cache_t *get_utf8_palette_cache(const char *ascii_chars) {
 
 // Build 256-entry UTF-8 cache for direct luminance lookup (monochrome
 // renderers)
-void build_utf8_luminance_cache(const char *ascii_chars, utf8_char_t cache[256]) {
+void build_utf8_luminance_cache(const char *ascii_chars,
+                                utf8_char_t cache[256]) {
   if (!ascii_chars || !cache)
     return;
 
@@ -449,7 +474,8 @@ void build_utf8_luminance_cache(const char *ascii_chars, utf8_char_t cache[256])
       char_idx = char_count - 1;
 
     cache[i].byte_len = (uint8_t)char_infos[char_idx].byte_len;
-    memcpy(cache[i].utf8_bytes, char_infos[char_idx].start, char_infos[char_idx].byte_len);
+    memcpy(cache[i].utf8_bytes, char_infos[char_idx].start,
+           char_infos[char_idx].byte_len);
     if (cache[i].byte_len < 4) {
       cache[i].utf8_bytes[cache[i].byte_len] = '\0';
     }
@@ -457,7 +483,8 @@ void build_utf8_luminance_cache(const char *ascii_chars, utf8_char_t cache[256])
 }
 
 // Build 64-entry UTF-8 cache for SIMD color lookup
-void build_utf8_ramp64_cache(const char *ascii_chars, utf8_char_t cache64[64], uint8_t char_index_ramp[ASCII_LUMINANCE_LEVELS]) {
+void build_utf8_ramp64_cache(const char *ascii_chars, utf8_char_t cache64[64],
+                             uint8_t char_index_ramp[ASCII_LUMINANCE_LEVELS]) {
   if (!ascii_chars || !cache64 || !char_index_ramp)
     return;
 
@@ -510,7 +537,8 @@ void build_utf8_ramp64_cache(const char *ascii_chars, utf8_char_t cache64[64], u
 
     // Cache UTF-8 character
     cache64[i].byte_len = (uint8_t)char_infos[char_idx].byte_len;
-    memcpy(cache64[i].utf8_bytes, char_infos[char_idx].start, char_infos[char_idx].byte_len);
+    memcpy(cache64[i].utf8_bytes, char_infos[char_idx].start,
+           char_infos[char_idx].byte_len);
     if (cache64[i].byte_len < 4) {
       cache64[i].utf8_bytes[cache64[i].byte_len] = '\0';
     }

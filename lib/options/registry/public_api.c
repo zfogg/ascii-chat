@@ -22,7 +22,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-static bool registry_flags_validate(const flags_context_t *context, const char *name, const flags_value_t *value, char *error, size_t error_size, void *user_data) {
+static bool registry_flags_validate(const flags_context_t *context,
+                                    const char *name,
+                                    const flags_value_t *value, char *error,
+                                    size_t error_size, void *user_data) {
   (void)context;
   (void)name;
   (void)error;
@@ -33,7 +36,10 @@ static bool registry_flags_validate(const flags_context_t *context, const char *
   return value->number >= 0.0;
 }
 
-static void registry_flags_change(flags_context_t *context, const char *name, const flags_value_t *old_value, const flags_value_t *new_value, void *user_data) {
+static void registry_flags_change(flags_context_t *context, const char *name,
+                                  const flags_value_t *old_value,
+                                  const flags_value_t *new_value,
+                                  void *user_data) {
   (void)name;
   (void)old_value;
   const registry_entry_t *entry = user_data;
@@ -60,9 +66,11 @@ static void registry_flags_change(flags_context_t *context, const char *name, co
   }
 }
 
-static bool registry_flags_parse(flags_context_t *context, const char *text, flags_value_t *value, void *user_data) {
+static bool registry_flags_parse(flags_context_t *context, const char *text,
+                                 flags_value_t *value, void *user_data) {
   const registry_entry_t *entry = user_data;
-  if (!context || !entry || !value || !entry->parse_fn || (!text && !entry->optional_arg))
+  if (!context || !entry || !value || !entry->parse_fn ||
+      (!text && !entry->optional_arg))
     return false;
   void *storage = flags_context_storage(context);
   if (!storage)
@@ -81,17 +89,22 @@ static bool registry_flags_parse(flags_context_t *context, const char *text, fla
   return true;
 }
 
-asciichat_error_t registry_add_all_to_flags_builder(flags_schema_builder_t *builder, option_mode_bitmask_t mode_mask) {
+asciichat_error_t
+registry_add_all_to_flags_builder(flags_schema_builder_t *builder,
+                                  option_mode_bitmask_t mode_mask) {
   if (!builder)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Flags builder is NULL");
   registry_init_size();
   for (size_t i = 0; i < g_registry_size; ++i) {
     const registry_entry_t *entry = &g_options_registry[i];
-    if (!entry->long_name || (entry->mode_bitmask != OPTION_MODE_NONE && !(entry->mode_bitmask & mode_mask) && !(entry->mode_bitmask & OPTION_MODE_BINARY)))
+    if (!entry->long_name || (entry->mode_bitmask != OPTION_MODE_NONE &&
+                              !(entry->mode_bitmask & mode_mask) &&
+                              !(entry->mode_bitmask & OPTION_MODE_BINARY)))
       continue;
     /* These binary commands are handled by ascii-chat's command dispatcher,
      * not stored as values in options_t. */
-    if (entry->type == OPTION_TYPE_STRING && entry->default_value_size == 0 && entry->offset == 0)
+    if (entry->type == OPTION_TYPE_STRING && entry->default_value_size == 0 &&
+        entry->offset == 0)
       continue;
     flags_value_type_t type;
     flags_option_behavior_t behavior = FLAGS_BEHAVIOR_VALUE;
@@ -119,35 +132,56 @@ asciichat_error_t registry_add_all_to_flags_builder(flags_schema_builder_t *buil
     default:
       continue;
     }
-    flags_option_spec_t option = {.name = entry->long_name,
-                                  .short_name = entry->short_name,
-                                  .description = entry->help_text,
-                                  .group = entry->group,
-                                  .required = entry->required,
-                                  .metavar = entry->arg_placeholder,
-                                  .environment_name = entry->env_var_name,
-                                  .type = type,
-                                  .behavior = behavior,
-                                  .default_operation = entry->type == OPTION_TYPE_BOOL ? FLAGS_VALUE_TOGGLE : FLAGS_VALUE_ASSIGN,
-                                  .argument_requirement = entry->type == OPTION_TYPE_BOOL || entry->type == OPTION_TYPE_ACTION ? FLAGS_ARGUMENT_NONE
-                                                          : entry->optional_arg                                                ? FLAGS_ARGUMENT_OPTIONAL
-                                                                                                                               : FLAGS_ARGUMENT_REQUIRED,
-                                  .storage_offset = entry->offset,
-                                  .storage_size = entry->type == OPTION_TYPE_STRING
-                                                      ? (entry->owns_memory ? sizeof(char *) : (entry->default_value_size ? entry->default_value_size : OPTIONS_BUFF_SIZE))
-                                                  : entry->type == OPTION_TYPE_DOUBLE ? (entry->default_value_size ? entry->default_value_size : sizeof(double))
-                                                  : entry->type == OPTION_TYPE_BOOL   ? (entry->default_value_size ? entry->default_value_size : sizeof(bool))
-                                                                                      : (entry->default_value_size ? entry->default_value_size : sizeof(int)),
-                                  .default_value = entry->default_value,
-                                  .enum_values = entry->metadata.enum_values,
-                                  .enum_value_count = 0,
-                                  .dynamic_string = entry->owns_memory,
-                                  .parse = entry->type == OPTION_TYPE_CALLBACK ? registry_flags_parse : NULL,
-                                  .validate = entry->type == OPTION_TYPE_DOUBLE ? registry_flags_validate : NULL,
-                                  .validation_regex = entry->metadata.validation_pattern,
-                                  .on_change = entry->type == OPTION_TYPE_ACTION || (entry->type == OPTION_TYPE_STRING && entry->parse_fn) ? registry_flags_change : NULL,
-                                  .user_data = (void *)entry};
-    if (entry->type == OPTION_TYPE_CALLBACK || entry->type == OPTION_TYPE_ACTION)
+    flags_option_spec_t option = {
+        .name = entry->long_name,
+        .short_name = entry->short_name,
+        .description = entry->help_text,
+        .group = entry->group,
+        .required = entry->required,
+        .metavar = entry->arg_placeholder,
+        .environment_name = entry->env_var_name,
+        .type = type,
+        .behavior = behavior,
+        .default_operation = entry->type == OPTION_TYPE_BOOL
+                                 ? FLAGS_VALUE_TOGGLE
+                                 : FLAGS_VALUE_ASSIGN,
+        .argument_requirement =
+            entry->type == OPTION_TYPE_BOOL || entry->type == OPTION_TYPE_ACTION
+                ? FLAGS_ARGUMENT_NONE
+            : entry->optional_arg ? FLAGS_ARGUMENT_OPTIONAL
+                                  : FLAGS_ARGUMENT_REQUIRED,
+        .storage_offset = entry->offset,
+        .storage_size =
+            entry->type == OPTION_TYPE_STRING
+                ? (entry->owns_memory
+                       ? sizeof(char *)
+                       : (entry->default_value_size ? entry->default_value_size
+                                                    : OPTIONS_BUFF_SIZE))
+            : entry->type == OPTION_TYPE_DOUBLE
+                ? (entry->default_value_size ? entry->default_value_size
+                                             : sizeof(double))
+            : entry->type == OPTION_TYPE_BOOL
+                ? (entry->default_value_size ? entry->default_value_size
+                                             : sizeof(bool))
+                : (entry->default_value_size ? entry->default_value_size
+                                             : sizeof(int)),
+        .default_value = entry->default_value,
+        .enum_values = entry->metadata.enum_values,
+        .enum_value_count = 0,
+        .dynamic_string = entry->owns_memory,
+        .parse =
+            entry->type == OPTION_TYPE_CALLBACK ? registry_flags_parse : NULL,
+        .validate =
+            entry->type == OPTION_TYPE_DOUBLE ? registry_flags_validate : NULL,
+        .validation_regex = entry->metadata.validation_pattern,
+        .on_change =
+            entry->type == OPTION_TYPE_ACTION ||
+                    (entry->type == OPTION_TYPE_STRING && entry->parse_fn)
+                ? registry_flags_change
+                : NULL,
+        .user_data = (void *)entry};
+    if (entry->type == OPTION_TYPE_CALLBACK ||
+        entry->type == OPTION_TYPE_ACTION)
       option.storage_size = 0;
     if (entry->metadata.enum_values) {
       while (entry->metadata.enum_values[option.enum_value_count])
@@ -155,44 +189,54 @@ asciichat_error_t registry_add_all_to_flags_builder(flags_schema_builder_t *buil
     }
     char config_key[256];
     const char *config_field = entry->long_name;
-    if (entry->group && strcmp(entry->group, "OTEL") == 0 && strncmp(config_field, "otel-", 5) == 0)
+    if (entry->group && strcmp(entry->group, "OTEL") == 0 &&
+        strncmp(config_field, "otel-", 5) == 0)
       config_field += 5;
-    if (entry->group && flags_config_make_toml_key(entry->group, config_field, config_key, sizeof(config_key)))
+    if (entry->group &&
+        flags_config_make_toml_key(entry->group, config_field, config_key,
+                                   sizeof(config_key)))
       option.config_key = config_key;
     if (!flags_schema_builder_add_option(builder, &option))
-      return SET_ERRNO(ERROR_MEMORY, "Failed to add %s to libflags schema", entry->long_name);
+      return SET_ERRNO(ERROR_MEMORY, "Failed to add %s to libflags schema",
+                       entry->long_name);
   }
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t options_registry_add_all_to_builder(options_builder_t *builder) {
+asciichat_error_t
+options_registry_add_all_to_builder(options_builder_t *builder) {
   if (!builder)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Builder is NULL");
   registry_init_size();
   for (size_t i = 0; i < g_registry_size; ++i) {
     if (g_options_registry[i].long_name) {
-      option_descriptor_t descriptor = registry_entry_to_descriptor(&g_options_registry[i]);
+      option_descriptor_t descriptor =
+          registry_entry_to_descriptor(&g_options_registry[i]);
       options_builder_add_descriptor(builder, &descriptor);
     }
   }
   return ASCIICHAT_OK;
 }
 
-const option_descriptor_t *options_registry_get_for_mode(asciichat_mode_t mode, size_t *num_options) {
+const option_descriptor_t *options_registry_get_for_mode(asciichat_mode_t mode,
+                                                         size_t *num_options) {
   if (!num_options)
     return NULL;
   registry_init_size();
-  const option_mode_bitmask_t mask = mode == MODE_SERVER              ? OPTION_MODE_SERVER
-                                     : mode == MODE_CLIENT            ? OPTION_MODE_CLIENT
-                                     : mode == MODE_MIRROR            ? OPTION_MODE_MIRROR
-                                     : mode == MODE_DISCOVERY_SERVICE ? OPTION_MODE_DISCOVERY_SVC
-                                     : mode == MODE_DISCOVERY         ? OPTION_MODE_DISCOVERY
-                                     : mode == MODE_MCP_SERVER        ? OPTION_MODE_MCP_SERVER
-                                                                      : OPTION_MODE_NONE;
+  const option_mode_bitmask_t mask =
+      mode == MODE_SERVER              ? OPTION_MODE_SERVER
+      : mode == MODE_CLIENT            ? OPTION_MODE_CLIENT
+      : mode == MODE_MIRROR            ? OPTION_MODE_MIRROR
+      : mode == MODE_DISCOVERY_SERVICE ? OPTION_MODE_DISCOVERY_SVC
+      : mode == MODE_DISCOVERY         ? OPTION_MODE_DISCOVERY
+      : mode == MODE_MCP_SERVER        ? OPTION_MODE_MCP_SERVER
+                                       : OPTION_MODE_NONE;
   size_t count = 0;
   for (size_t i = 0; i < g_registry_size; ++i)
     count += (g_options_registry[i].mode_bitmask & mask) != 0;
-  option_descriptor_t *result = count ? SAFE_MALLOC(count * sizeof(*result), option_descriptor_t *) : NULL;
+  option_descriptor_t *result =
+      count ? SAFE_MALLOC(count * sizeof(*result), option_descriptor_t *)
+            : NULL;
   if (!result) {
     *num_options = 0;
     return NULL;
@@ -205,21 +249,27 @@ const option_descriptor_t *options_registry_get_for_mode(asciichat_mode_t mode, 
   return result;
 }
 
-const option_descriptor_t *options_registry_get_for_display(asciichat_mode_t mode, bool for_binary_help, size_t *num_options) {
+const option_descriptor_t *
+options_registry_get_for_display(asciichat_mode_t mode, bool for_binary_help,
+                                 size_t *num_options) {
   if (!num_options)
     return NULL;
   registry_init_size();
   size_t count = 0;
   for (size_t i = 0; i < g_registry_size; ++i)
-    count += registry_entry_applies_to_mode(&g_options_registry[i], mode, for_binary_help);
-  option_descriptor_t *result = count ? SAFE_MALLOC(count * sizeof(*result), option_descriptor_t *) : NULL;
+    count += registry_entry_applies_to_mode(&g_options_registry[i], mode,
+                                            for_binary_help);
+  option_descriptor_t *result =
+      count ? SAFE_MALLOC(count * sizeof(*result), option_descriptor_t *)
+            : NULL;
   if (!result) {
     *num_options = 0;
     return NULL;
   }
   size_t out = 0;
   for (size_t i = 0; i < g_registry_size; ++i)
-    if (registry_entry_applies_to_mode(&g_options_registry[i], mode, for_binary_help))
+    if (registry_entry_applies_to_mode(&g_options_registry[i], mode,
+                                       for_binary_help))
       result[out++] = registry_entry_to_descriptor(&g_options_registry[i]);
   *num_options = out;
   return result;
@@ -274,7 +324,9 @@ const option_metadata_t *options_registry_get_metadata(const char *long_name) {
   return &empty_metadata;
 }
 
-const char **options_registry_get_enum_values(const char *option_name, const char ***descriptions, size_t *count) {
+const char **options_registry_get_enum_values(const char *option_name,
+                                              const char ***descriptions,
+                                              size_t *count) {
   if (!option_name || !count) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Option name is NULL or count is NULL");
     if (count)
@@ -283,7 +335,8 @@ const char **options_registry_get_enum_values(const char *option_name, const cha
   }
 
   const option_metadata_t *meta = options_registry_get_metadata(option_name);
-  if (!meta || meta->input_type != OPTION_INPUT_ENUM || !meta->enum_values || meta->enum_values[0] == NULL) {
+  if (!meta || meta->input_type != OPTION_INPUT_ENUM || !meta->enum_values ||
+      meta->enum_values[0] == NULL) {
     SET_ERRNO(ERROR_NOT_FOUND, "Option '%s' not found", option_name);
     *count = 0;
     if (descriptions)
@@ -304,9 +357,11 @@ const char **options_registry_get_enum_values(const char *option_name, const cha
   return meta->enum_values;
 }
 
-bool options_registry_get_numeric_range(const char *option_name, int *min_out, int *max_out, int *step_out) {
+bool options_registry_get_numeric_range(const char *option_name, int *min_out,
+                                        int *max_out, int *step_out) {
   if (!option_name || !min_out || !max_out || !step_out) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Option name is NULL or min_out, max_out, or step_out is NULL");
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Option name is NULL or min_out, max_out, or step_out is NULL");
     return false;
   }
 
@@ -324,7 +379,8 @@ bool options_registry_get_numeric_range(const char *option_name, int *min_out, i
   return true;
 }
 
-const char **options_registry_get_examples(const char *option_name, size_t *count) {
+const char **options_registry_get_examples(const char *option_name,
+                                           size_t *count) {
   if (!option_name || !count) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Option name is NULL or count is NULL");
     if (count)

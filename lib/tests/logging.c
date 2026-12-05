@@ -131,9 +131,7 @@ int test_logging_restore(void) {
  * @return true if logging is disabled, false otherwise
  * @ingroup testing
  */
-bool test_logging_is_disabled(void) {
-  return logging_disabled;
-}
+bool test_logging_is_disabled(void) { return logging_disabled; }
 
 #else
 // Windows stub implementations
@@ -165,7 +163,5 @@ int test_logging_restore(void) {
  * @return false (always on Windows)
  * @ingroup testing
  */
-bool test_logging_is_disabled(void) {
-  return false;
-}
+bool test_logging_is_disabled(void) { return false; }
 #endif // !_WIN32

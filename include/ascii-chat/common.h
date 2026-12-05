@@ -35,11 +35,11 @@
 // dependencies)
 #include <ascii-chat/api.h> // IWYU pragma: keep
 #include <ascii-chat/common/error_codes.h>
+#include <ascii-chat/util/string.h>
 #include <libplatform/compiler.h> // shared platform limits and compiler macros
 #include <libplatform/cond.h>
 #include <libplatform/filesystem.h> // platform file and descriptor helpers
 #include <libplatform/mutex.h>
-#include <ascii-chat/util/string.h>
 
 /* Feature test macros for POSIX functions */
 #include <stdbool.h>
@@ -86,12 +86,12 @@ typedef unsigned long long uint64_t;
  * ============================================================================
  */
 
-#include <ascii-chat/common/buffer_sizes.h>       // Standard buffer size constants
-#include <ascii-chat/common/limits.h>             // MAX_CLIENTS, FPS limits, display name length
-#include <ascii-chat/common/log_rates.h>          // Logging rate limit constants
+#include <ascii-chat/common/buffer_sizes.h> // Standard buffer size constants
+#include <ascii-chat/common/limits.h> // MAX_CLIENTS, FPS limits, display name length
+#include <ascii-chat/common/log_rates.h> // Logging rate limit constants
 #include <ascii-chat/common/protocol_constants.h> // Protocol version, features, compression, frames
-#include <ascii-chat/common/shutdown.h>           // Shutdown detection system
-#include <ascii-chat/common/string_constants.h>   // String literal constants (STR_TRUE, STR_FALSE, etc.)
+#include <ascii-chat/common/shutdown.h> // Shutdown detection system
+#include <ascii-chat/common/string_constants.h> // String literal constants (STR_TRUE, STR_FALSE, etc.)
 
 #ifdef __cplusplus
 extern "C" {

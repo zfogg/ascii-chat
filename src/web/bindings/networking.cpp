@@ -10,10 +10,10 @@ extern "C" {
 #include <array>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/protocol_constants.h>
-#include <ascii-chat/version.h>
 #include <ascii-chat/network/acip/messages.h>
 #include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/util/endian.h>
+#include <ascii-chat/version.h>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -24,7 +24,8 @@ extern "C" {
 class ClientSessionBinding {
 public:
   static int errorAction(int code) {
-    return static_cast<int>(network_error_action(static_cast<asciichat_error_t>(code)));
+    return static_cast<int>(
+        network_error_action(static_cast<asciichat_error_t>(code)));
   }
   explicit ClientSessionBinding(OptionsPatch options) {
     transport_.reset(browser_transport_create());
@@ -43,21 +44,18 @@ public:
       owned_ = true;
     }
   }
-  ~ClientSessionBinding() {
-    close();
-  }
+  ~ClientSessionBinding() { close(); }
   ClientSessionBinding(const ClientSessionBinding &) = delete;
   ClientSessionBinding &operator=(const ClientSessionBinding &) = delete;
-  bool valid() const {
-    return owned_;
-  }
+  bool valid() const { return owned_; }
   emscripten::val protocolInfo() const {
     emscripten::val info = emscripten::val::object();
     info.set("protocolVersion", PROTOCOL_VERSION_MAJOR);
     info.set("protocolMinorVersion", PROTOCOL_VERSION_MINOR);
     info.set("protocolPatchVersion", PROTOCOL_VERSION_PATCH);
     info.set("connectionStates", emscripten::val::array());
-    const char *states[] = {"disconnected", "connecting", "handshake", "connected", "error"};
+    const char *states[] = {"disconnected", "connecting", "handshake",
+                            "connected", "error"};
     for (unsigned index = 0; index < 5; ++index)
       info["connectionStates"].set(index, states[index]);
     info.set("cryptoModes", emscripten::val::object());
@@ -147,25 +145,31 @@ public:
     for (const auto &[name, type] : packet_types)
       info["packetTypes"].set(name, static_cast<unsigned>(type));
     info.set("browserCapabilities", emscripten::val::object());
-    info["browserCapabilities"].set("datagrams", browser_capabilities_.datagrams);
-    info["browserCapabilities"].set("maxDatagramPayload", browser_capabilities_.max_datagram_payload);
+    info["browserCapabilities"].set("datagrams",
+                                    browser_capabilities_.datagrams);
+    info["browserCapabilities"].set("maxDatagramPayload",
+                                    browser_capabilities_.max_datagram_payload);
     return info;
   }
-  emscripten::val packetTypes() const {
-    return protocolInfo()["packetTypes"];
-  }
-  int error() const {
-    return result_;
-  }
+  emscripten::val packetTypes() const { return protocolInfo()["packetTypes"]; }
+  int error() const { return result_; }
   emscripten::val snapshot() const {
     if (!owned_)
-      return result(SET_ERRNO(ERROR_INVALID_STATE, "Client session is not initialized"));
+      return result(
+          SET_ERRNO(ERROR_INVALID_STATE, "Client session is not initialized"));
     emscripten::val response = result(0);
     response.set("ready", browser_client_ready(transport_.get()));
-    response.set("queuedBytes", browser_transport_queued_bytes(transport_.get()));
-    response.set("acceptedPackets", emscripten::val::global("BigInt")(std::to_string(browser_transport_accepted_packets(transport_.get()))));
-    response.set("droppedPackets", emscripten::val::global("BigInt")(std::to_string(browser_transport_dropped_packets(transport_.get()))));
-    response.set("droppedBytes", emscripten::val::global("BigInt")(std::to_string(browser_transport_dropped_bytes(transport_.get()))));
+    response.set("queuedBytes",
+                 browser_transport_queued_bytes(transport_.get()));
+    response.set("acceptedPackets",
+                 emscripten::val::global("BigInt")(std::to_string(
+                     browser_transport_accepted_packets(transport_.get()))));
+    response.set("droppedPackets",
+                 emscripten::val::global("BigInt")(std::to_string(
+                     browser_transport_dropped_packets(transport_.get()))));
+    response.set("droppedBytes",
+                 emscripten::val::global("BigInt")(std::to_string(
+                     browser_transport_dropped_bytes(transport_.get()))));
     response.set("writable", browser_transport_writable(transport_.get(), 0));
     return response;
   }
@@ -177,7 +181,8 @@ public:
   }
   emscripten::val process(emscripten::val event) {
     if (!owned_)
-      return result(SET_ERRNO(ERROR_INVALID_STATE, "Client session is not initialized"));
+      return result(
+          SET_ERRNO(ERROR_INVALID_STATE, "Client session is not initialized"));
     const std::string type = event["type"].as<std::string>();
     if (type == "frame-validate") {
       const ClientBytes encoded(event["encoded"]);
@@ -191,8 +196,12 @@ public:
       const size_t metadata_size = contract["length"].as<size_t>();
       const bool compressed = (flags & 2) != 0;
       emscripten::val response = result(0);
-      if (!input_size || input_size > 16 * 1024 * 1024 || !original_size || original_size > 16 * 1024 * 1024 || metadata_size > 275 || (!compressed && input_size != original_size)) {
-        response.set("code", static_cast<int>(SET_ERRNO(ERROR_INVALID_PARAM, "Invalid encoded frame or metadata size")));
+      if (!input_size || input_size > 16 * 1024 * 1024 || !original_size ||
+          original_size > 16 * 1024 * 1024 || metadata_size > 275 ||
+          (!compressed && input_size != original_size)) {
+        response.set("code", static_cast<int>(SET_ERRNO(
+                                 ERROR_INVALID_PARAM,
+                                 "Invalid encoded frame or metadata size")));
         response.set("ok", false);
         response.set("decodeFailed", false);
         response.set("bytes", binding_copy_output(nullptr, 0));
@@ -202,23 +211,33 @@ public:
       auto metadata = binding_copy_input(contract);
       std::vector<uint8_t> decoded(compressed ? original_size : 0);
       const uint8_t *text = compressed ? decoded.data() : input.data();
-      int code = compressed ? browser_client_decode_frame_data(input.data(), input.size(), decoded.data(), decoded.size()) : 0;
+      int code =
+          compressed
+              ? browser_client_decode_frame_data(input.data(), input.size(),
+                                                 decoded.data(), decoded.size())
+              : 0;
       const bool decode_failed = code != 0;
       if (!code)
-        code = browser_client_validate_frame(transport_.get(), reinterpret_cast<const char *>(text), original_size, width, height, checksum, flags, metadata.empty() ? nullptr : metadata.data(),
-                                             metadata.size());
+        code = browser_client_validate_frame(
+            transport_.get(), reinterpret_cast<const char *>(text),
+            original_size, width, height, checksum, flags,
+            metadata.empty() ? nullptr : metadata.data(), metadata.size());
       response.set("code", code);
       response.set("ok", code == 0);
       response.set("decodeFailed", decode_failed);
-      response.set("bytes", binding_copy_output(text, code == 0 ? original_size : 0));
+      response.set("bytes",
+                   binding_copy_output(text, code == 0 ? original_size : 0));
       return response;
     }
     if (type == "settings-receive") {
       auto input = binding_copy_input(event["payload"]);
-      const int code = browser_client_settings_receive(transport_.get(), input.data(), input.size());
+      const int code = browser_client_settings_receive(
+          transport_.get(), input.data(), input.size());
       emscripten::val response = result(code);
-      char *json = code == 0 ? browser_client_settings_values(transport_.get()) : nullptr;
-      response.set("json", json ? emscripten::val(std::string(json)) : emscripten::val::null());
+      char *json = code == 0 ? browser_client_settings_values(transport_.get())
+                             : nullptr;
+      response.set("json", json ? emscripten::val(std::string(json))
+                                : emscripten::val::null());
       if (json)
         SAFE_FREE(json);
       return response;
@@ -226,15 +245,20 @@ public:
     if (type == "settings-values") {
       emscripten::val response = result(0);
       char *json = browser_client_settings_values(transport_.get());
-      response.set("json", json ? emscripten::val(std::string(json)) : emscripten::val::null());
+      response.set("json", json ? emscripten::val(std::string(json))
+                                : emscripten::val::null());
       if (json)
         SAFE_FREE(json);
       return response;
     }
     if (type == "begin-handshake") {
-      const bool discovery = !event["discovery"].isUndefined() && event["discovery"].as<bool>();
+      const bool discovery =
+          !event["discovery"].isUndefined() && event["discovery"].as<bool>();
       const int code =
-          discovery ? static_cast<int>(browser_client_acds_handshake_begin(transport_.get(), event["mode"].as<uint8_t>())) : static_cast<int>(browser_client_handshake_begin(transport_.get()));
+          discovery ? static_cast<int>(browser_client_acds_handshake_begin(
+                          transport_.get(), event["mode"].as<uint8_t>()))
+                    : static_cast<int>(
+                          browser_client_handshake_begin(transport_.get()));
       return code ? result(code) : drainOutputs();
     }
     if (type == "configure-crypto") {
@@ -242,12 +266,17 @@ public:
       auto secret = binding_copy_input(event["identity"]);
       auto key = binding_copy_input(event["expected"]);
       int code;
-      if ((secret.empty() || secret.size() == 64) && (key.empty() || key.size() == 32)) {
+      if ((secret.empty() || secret.size() == 64) &&
+          (key.empty() || key.size() == 32)) {
         pass.push_back(0);
-        code = browser_client_configure_crypto_options(transport_.get(), pass.size() > 1 ? reinterpret_cast<char *>(pass.data()) : nullptr, secret.empty() ? nullptr : secret.data(),
-                                                       key.empty() ? nullptr : key.data());
+        code = browser_client_configure_crypto_options(
+            transport_.get(),
+            pass.size() > 1 ? reinterpret_cast<char *>(pass.data()) : nullptr,
+            secret.empty() ? nullptr : secret.data(),
+            key.empty() ? nullptr : key.data());
       } else {
-        code = SET_ERRNO(ERROR_INVALID_PARAM, "Invalid client identity or verification key length");
+        code = SET_ERRNO(ERROR_INVALID_PARAM,
+                         "Invalid client identity or verification key length");
       }
       if (!pass.empty())
         sodium_memzero(pass.data(), pass.size());
@@ -259,16 +288,19 @@ public:
     }
     if (type == "transport-open") {
       browser_client_reset_handshake(transport_.get());
-      browser_transport_set_state(transport_.get(), BROWSER_TRANSPORT_CONNECTING);
+      browser_transport_set_state(transport_.get(),
+                                  BROWSER_TRANSPORT_CONNECTING);
       return result(0);
     }
     if (type == "transport-connected") {
-      browser_transport_set_state(transport_.get(), BROWSER_TRANSPORT_CONNECTED);
+      browser_transport_set_state(transport_.get(),
+                                  BROWSER_TRANSPORT_CONNECTED);
       return result(0);
     }
     if (type == "transport-closed") {
       browser_client_reset_handshake(transport_.get());
-      browser_transport_set_state(transport_.get(), BROWSER_TRANSPORT_DISCONNECTED);
+      browser_transport_set_state(transport_.get(),
+                                  BROWSER_TRANSPORT_DISCONNECTED);
       return result(0);
     }
     if (type == "snapshot")
@@ -290,43 +322,57 @@ public:
     }
     if (type == "send-packet") {
       const unsigned packet_type = event["packetType"].as<unsigned>();
-      const unsigned client_id = event["clientId"].isUndefined() ? 0 : event["clientId"].as<unsigned>();
-      const bool encrypt = !event["encrypt"].isUndefined() && event["encrypt"].as<bool>();
+      const unsigned client_id = event["clientId"].isUndefined()
+                                     ? 0
+                                     : event["clientId"].as<unsigned>();
+      const bool encrypt =
+          !event["encrypt"].isUndefined() && event["encrypt"].as<bool>();
       auto input = binding_copy_input(event["payload"]);
       if (input.size() > SIZE_MAX - sizeof(packet_header_t) - 512)
-        return result(SET_ERRNO(ERROR_INVALID_PARAM, "Browser client payload is too large"));
+        return result(SET_ERRNO(ERROR_INVALID_PARAM,
+                                "Browser client payload is too large"));
       std::vector<uint8_t> output(input.size() + sizeof(packet_header_t) + 512);
       size_t output_length = 0;
-      const int code =
-          browser_client_send_packet(transport_.get(), packet_type, client_id, encrypt, input.empty() ? nullptr : input.data(), input.size(), output.data(), output.size(), &output_length);
+      const int code = browser_client_send_packet(
+          transport_.get(), packet_type, client_id, encrypt,
+          input.empty() ? nullptr : input.data(), input.size(), output.data(),
+          output.size(), &output_length);
       if (!input.empty())
         sodium_memzero(input.data(), input.size());
       auto response = result(code);
-      response.set("bytes", binding_copy_output(output.data(), code ? 0 : output_length));
+      response.set("bytes", binding_copy_output(output.data(),
+                                                code ? 0 : output_length));
       return response;
     }
     if (type == "receive-transport-packet") {
       if (event["packet"].isUndefined() || event["packet"].isNull())
-        return result(SET_ERRNO(ERROR_INVALID_PARAM, "Transport packet is required"));
+        return result(
+            SET_ERRNO(ERROR_INVALID_PARAM, "Transport packet is required"));
       auto input = binding_copy_input(event["packet"]);
       if (input.size() > SIZE_MAX - 128)
-        return result(SET_ERRNO(ERROR_INVALID_PARAM, "Browser client packet is too large"));
+        return result(SET_ERRNO(ERROR_INVALID_PARAM,
+                                "Browser client packet is too large"));
       std::vector<uint8_t> payload(input.size() + 128);
       browser_client_packet_result_t packet{};
-      const bool discovery = !event["discovery"].isUndefined() && event["discovery"].as<bool>();
-      const int code = browser_client_receive_packet(transport_.get(), discovery, input.data(), input.size(), payload.data(), payload.size(), &packet);
+      const bool discovery =
+          !event["discovery"].isUndefined() && event["discovery"].as<bool>();
+      const int code = browser_client_receive_packet(
+          transport_.get(), discovery, input.data(), input.size(),
+          payload.data(), payload.size(), &packet);
       if (!input.empty())
         sodium_memzero(input.data(), input.size());
       if (code)
         return result(code);
       if (packet.handshake || packet.consumed)
         return drainOutputs();
-      const packet_type_t packet_type = static_cast<packet_type_t>(NET_TO_HOST_U16(packet.header.type));
+      const packet_type_t packet_type =
+          static_cast<packet_type_t>(NET_TO_HOST_U16(packet.header.type));
       auto response = result(0);
       response.set("packet", emscripten::val::object());
       response["packet"].set("type", static_cast<unsigned>(packet_type));
       response["packet"].set("length", NET_TO_HOST_U32(packet.header.length));
-      response["packet"].set("client_id", NET_TO_HOST_U32(packet.header.client_id));
+      response["packet"].set("client_id",
+                             NET_TO_HOST_U32(packet.header.client_id));
       response["packet"].set("crc32", NET_TO_HOST_U32(packet.header.crc32));
       response.set("encrypted", packet.encrypted);
       response.set("kind", acip_is_media_packet(packet_type)       ? "media"
@@ -334,34 +380,51 @@ public:
                            : packet_is_handshake_type(packet_type) ? "crypto"
                            : acip_is_message_packet(packet_type)   ? "message"
                                                                    : "unknown");
-      response.set("payload", binding_copy_output(payload.data(), packet.payload_length));
+      response.set("payload",
+                   binding_copy_output(payload.data(), packet.payload_length));
       if (!payload.empty())
         sodium_memzero(payload.data(), payload.size());
       return response;
     }
     if (type == "resolve-crypto-policy") {
-      const int mode = browser_client_resolve_crypto_policy(transport_.get(), event["wss"].as<bool>(), event["encryption"].as<int>());
-      emscripten::val response = result(mode < 0 ? SET_ERRNO(ERROR_INVALID_PARAM, "Invalid crypto policy") : 0);
+      const int mode = browser_client_resolve_crypto_policy(
+          transport_.get(), event["wss"].as<bool>(),
+          event["encryption"].as<int>());
+      emscripten::val response = result(
+          mode < 0 ? SET_ERRNO(ERROR_INVALID_PARAM, "Invalid crypto policy")
+                   : 0);
       response.set("mode", mode);
       return response;
     }
     if (type == "configure-browser-capabilities") {
-      browser_capabilities_.datagrams = event["datagrams"].isUndefined() ? false : event["datagrams"].as<bool>();
-      const size_t max_datagram_payload = event["maxDatagramPayload"].isUndefined() ? 0 : event["maxDatagramPayload"].as<size_t>();
-      browser_capabilities_.max_datagram_payload = browser_capabilities_.datagrams ? max_datagram_payload : 0;
-      browser_transport_set_capabilities(transport_.get(), browser_capabilities_.datagrams, browser_capabilities_.max_datagram_payload);
+      browser_capabilities_.datagrams = event["datagrams"].isUndefined()
+                                            ? false
+                                            : event["datagrams"].as<bool>();
+      const size_t max_datagram_payload =
+          event["maxDatagramPayload"].isUndefined()
+              ? 0
+              : event["maxDatagramPayload"].as<size_t>();
+      browser_capabilities_.max_datagram_payload =
+          browser_capabilities_.datagrams ? max_datagram_payload : 0;
+      browser_transport_set_capabilities(
+          transport_.get(), browser_capabilities_.datagrams,
+          browser_capabilities_.max_datagram_payload);
       emscripten::val response = result(0);
       response.set("capabilities", emscripten::val::object());
-      response["capabilities"].set("datagrams", browser_capabilities_.datagrams);
-      response["capabilities"].set("maxDatagramPayload", browser_capabilities_.max_datagram_payload);
+      response["capabilities"].set("datagrams",
+                                   browser_capabilities_.datagrams);
+      response["capabilities"].set("maxDatagramPayload",
+                                   browser_capabilities_.max_datagram_payload);
       return response;
     }
     if (type == "set-server") {
       const std::string host = event["host"].as<std::string>();
       const int port = event["port"].as<int>();
       if (host.empty() || port <= 0 || port > 65535)
-        return result(SET_ERRNO(ERROR_INVALID_PARAM, "Invalid client server address or port"));
-      return result(browser_client_set_server_address(transport_.get(), host.c_str(), port));
+        return result(SET_ERRNO(ERROR_INVALID_PARAM,
+                                "Invalid client server address or port"));
+      return result(browser_client_set_server_address(transport_.get(),
+                                                      host.c_str(), port));
     }
     if (type == "quic-event") {
       const std::string operation = event["operation"].as<std::string>();
@@ -369,7 +432,8 @@ public:
         return result(browser_transport_security_init(transport_.get()));
       if (operation == "state") {
         emscripten::val response = result(0);
-        response.set("epoch", browser_transport_security_epoch(transport_.get()));
+        response.set("epoch",
+                     browser_transport_security_epoch(transport_.get()));
         return response;
       }
       if (operation == "tick") {
@@ -380,26 +444,36 @@ public:
         return response;
       }
       if (operation != "seal" && operation != "open")
-        return result(SET_ERRNO(ERROR_INVALID_PARAM, "Unknown QUIC operation: %s", operation.c_str()));
-      if (event["packet"].isUndefined() || event["packet"].isNull() || event["flow"].isUndefined() || event["delivery"].isUndefined())
-        return result(SET_ERRNO(ERROR_INVALID_PARAM, "QUIC packet, flow, and delivery are required"));
+        return result(SET_ERRNO(ERROR_INVALID_PARAM,
+                                "Unknown QUIC operation: %s",
+                                operation.c_str()));
+      if (event["packet"].isUndefined() || event["packet"].isNull() ||
+          event["flow"].isUndefined() || event["delivery"].isUndefined())
+        return result(
+            SET_ERRNO(ERROR_INVALID_PARAM,
+                      "QUIC packet, flow, and delivery are required"));
       auto input = binding_copy_input(event["packet"]);
       const bool seal = operation == "seal";
       std::vector<uint8_t> output(input.size() + (seal ? 94 : 0));
       size_t length = 0;
       uint64_t sequence = 0;
-      const int code = browser_transport_security_packet(transport_.get(), seal, event["flow"].as<unsigned>(), event["delivery"].as<unsigned>(), input.data(), input.size(), output.data(),
-                                                         output.size(), &length, &sequence);
+      const int code = browser_transport_security_packet(
+          transport_.get(), seal, event["flow"].as<unsigned>(),
+          event["delivery"].as<unsigned>(), input.data(), input.size(),
+          output.data(), output.size(), &length, &sequence);
       emscripten::val response = result(code);
-      response.set("bytes", binding_copy_output(output.data(), code ? 0 : length));
-      response.set("sequence", emscripten::val::global("BigInt")(std::to_string(sequence)));
+      response.set("bytes",
+                   binding_copy_output(output.data(), code ? 0 : length));
+      response.set("sequence",
+                   emscripten::val::global("BigInt")(std::to_string(sequence)));
       if (!input.empty())
         sodium_memzero(input.data(), input.size());
       if (!output.empty())
         sodium_memzero(output.data(), output.size());
       return response;
     }
-    return result(SET_ERRNO(ERROR_INVALID_PARAM, "Unknown browser client event: %s", type.c_str()));
+    return result(SET_ERRNO(ERROR_INVALID_PARAM,
+                            "Unknown browser client event: %s", type.c_str()));
   }
   emscripten::val drainOutputs() {
     emscripten::val response = result(0);
@@ -408,23 +482,34 @@ public:
     if (!response["code"].as<int>() && output_code)
       response.set("code", output_code);
     response.set("epoch", browser_transport_security_epoch(transport_.get()));
-    response.set("queuedBytes", browser_transport_queued_bytes(transport_.get()));
-    response.set("acceptedPackets", emscripten::val::global("BigInt")(std::to_string(browser_transport_accepted_packets(transport_.get()))));
-    response.set("droppedPackets", emscripten::val::global("BigInt")(std::to_string(browser_transport_dropped_packets(transport_.get()))));
-    response.set("droppedBytes", emscripten::val::global("BigInt")(std::to_string(browser_transport_dropped_bytes(transport_.get()))));
+    response.set("queuedBytes",
+                 browser_transport_queued_bytes(transport_.get()));
+    response.set("acceptedPackets",
+                 emscripten::val::global("BigInt")(std::to_string(
+                     browser_transport_accepted_packets(transport_.get()))));
+    response.set("droppedPackets",
+                 emscripten::val::global("BigInt")(std::to_string(
+                     browser_transport_dropped_packets(transport_.get()))));
+    response.set("droppedBytes",
+                 emscripten::val::global("BigInt")(std::to_string(
+                     browser_transport_dropped_bytes(transport_.get()))));
     response.set("writable", browser_transport_writable(transport_.get(), 0));
     return response;
   }
   emscripten::val processBatch(emscripten::val events) {
     if (!owned_) {
       emscripten::val batch = emscripten::val::array();
-      batch.call<void>("push", result(SET_ERRNO(ERROR_INVALID_STATE, "Client session is not initialized")));
+      batch.call<void>("push",
+                       result(SET_ERRNO(ERROR_INVALID_STATE,
+                                        "Client session is not initialized")));
       return batch;
     }
     const unsigned count = events["length"].as<unsigned>();
     if (count > 256) {
       emscripten::val batch = emscripten::val::array();
-      batch.call<void>("push", result(SET_ERRNO(ERROR_INVALID_PARAM, "Client event batch exceeds 256 events")));
+      batch.call<void>(
+          "push", result(SET_ERRNO(ERROR_INVALID_PARAM,
+                                   "Client event batch exceeds 256 events")));
       return batch;
     }
     emscripten::val batch = emscripten::val::array();
@@ -438,12 +523,18 @@ private:
     emscripten::val response = emscripten::val::object();
     response.set("ok", code == 0);
     response.set("code", code);
-    response.set("state", static_cast<int>(browser_transport_state(transport_.get())));
+    response.set("state",
+                 static_cast<int>(browser_transport_state(transport_.get())));
     if (code) {
       asciichat_error_context_t context{};
       const bool has_context = errno_has(&context);
-      response.set("message", has_context && context.context_message[0] ? std::string(context.context_message) : std::string(asciichat_error_string(static_cast<asciichat_error_t>(code))));
-      response.set("retryable", network_error_action(static_cast<asciichat_error_t>(code)) == NETWORK_ERROR_RETRY);
+      response.set("message", has_context && context.context_message[0]
+                                  ? std::string(context.context_message)
+                                  : std::string(asciichat_error_string(
+                                        static_cast<asciichat_error_t>(code))));
+      response.set("retryable",
+                   network_error_action(static_cast<asciichat_error_t>(code)) ==
+                       NETWORK_ERROR_RETRY);
     }
     return response;
   }
@@ -452,9 +543,14 @@ private:
     while (browser_transport_output_size(transport_.get())) {
       const size_t length = browser_transport_output_size(transport_.get());
       emscripten::val output = emscripten::val::object();
-      output.set("flow", static_cast<unsigned>(browser_transport_output_traffic(transport_.get())));
-      output.set("delivery", static_cast<unsigned>(browser_transport_output_delivery(transport_.get())));
-      output.set("packet", binding_copy_output(browser_transport_output_data(transport_.get()), length));
+      output.set("flow", static_cast<unsigned>(browser_transport_output_traffic(
+                             transport_.get())));
+      output.set("delivery",
+                 static_cast<unsigned>(
+                     browser_transport_output_delivery(transport_.get())));
+      output.set("packet",
+                 binding_copy_output(
+                     browser_transport_output_data(transport_.get()), length));
       outputs.call<void>("push", output);
       browser_transport_output_pop(transport_.get());
     }
@@ -464,13 +560,15 @@ private:
     // otherwise crypto_record_init() correctly rejects the request as not
     // applicable and would turn a successful auth-only handshake into a
     // spurious ERROR_INVALID_STATE result.
-    const crypto_context_t *crypto = browser_transport_base(transport_.get())->crypto_ctx;
+    const crypto_context_t *crypto =
+        browser_transport_base(transport_.get())->crypto_ctx;
     if (crypto && crypto->encrypt_data) {
       for (unsigned index = 0; index < 32; ++index) {
         uint8_t data[256];
         size_t length = 0;
         uint32_t flow = 0;
-        const int code = browser_transport_security_output(transport_.get(), data, sizeof(data), &length, &flow);
+        const int code = browser_transport_security_output(
+            transport_.get(), data, sizeof(data), &length, &flow);
         if (code) {
           if (output_code)
             *output_code = code;
@@ -486,7 +584,8 @@ private:
     }
     return outputs;
   }
-  std::unique_ptr<browser_transport_t, decltype(&browser_transport_destroy)> transport_{nullptr, &browser_transport_destroy};
+  std::unique_ptr<browser_transport_t, decltype(&browser_transport_destroy)>
+      transport_{nullptr, &browser_transport_destroy};
   struct {
     // Only datagrams affect native ACIP transport policy. WebTransport and
     // WebRTC selection, and HEVC encoder/decoder selection, belong to the

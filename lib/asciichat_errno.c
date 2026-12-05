@@ -29,7 +29,8 @@
 #define ERRNO_BUCKETS 257
 #define NO_FRAME (-1)
 #define RESERVED_FRAMES (2 * ASCIICHAT_ERRNO_MAX_THREADS)
-_Static_assert(ASCIICHAT_ERRNO_MAX_FRAMES > RESERVED_FRAMES, "Reserve root/latest slots for every thread");
+_Static_assert(ASCIICHAT_ERRNO_MAX_FRAMES > RESERVED_FRAMES,
+               "Reserve root/latest slots for every thread");
 
 typedef struct {
   asciichat_error_context_t context;
@@ -126,11 +127,13 @@ bool errno_notifications_suppress(bool suppress) {
   return previous;
 }
 
-size_t errno_notifications_snapshot(asciichat_error_context_t *out, size_t capacity, uint64_t *dropped) {
+size_t errno_notifications_snapshot(asciichat_error_context_t *out,
+                                    size_t capacity, uint64_t *dropped) {
   registry_lock();
   size_t count = MIN(capacity, g_notification_count);
   for (size_t i = 0; out && i < count; ++i)
-    out[i] = g_notifications[(g_notification_first + i) % ASCIICHAT_ERRNO_HISTORY_SIZE];
+    out[i] = g_notifications[(g_notification_first + i) %
+                             ASCIICHAT_ERRNO_HISTORY_SIZE];
   if (dropped)
     *dropped = g_notification_dropped;
   registry_unlock();
@@ -141,9 +144,12 @@ void errno_notifications_dismiss(uint64_t through_id) {
   registry_lock();
   if (through_id > g_title_dismissed_through)
     g_title_dismissed_through = through_id;
-  while (g_notification_count && g_notifications[g_notification_first].error_id <= through_id) {
-    memset(&g_notifications[g_notification_first], 0, sizeof(g_notifications[0]));
-    g_notification_first = (g_notification_first + 1) % ASCIICHAT_ERRNO_HISTORY_SIZE;
+  while (g_notification_count &&
+         g_notifications[g_notification_first].error_id <= through_id) {
+    memset(&g_notifications[g_notification_first], 0,
+           sizeof(g_notifications[0]));
+    g_notification_first =
+        (g_notification_first + 1) % ASCIICHAT_ERRNO_HISTORY_SIZE;
     --g_notification_count;
   }
   g_notification_dropped = 0;
@@ -155,33 +161,43 @@ static void notify_locked(const asciichat_error_context_t *context) {
   if (!g_notifications_enabled || g_suppress_notifications)
     return;
   if (g_notification_count == ASCIICHAT_ERRNO_HISTORY_SIZE) {
-    g_notification_first = (g_notification_first + 1) % ASCIICHAT_ERRNO_HISTORY_SIZE;
+    g_notification_first =
+        (g_notification_first + 1) % ASCIICHAT_ERRNO_HISTORY_SIZE;
     --g_notification_count;
     ++g_notification_dropped;
   }
-  g_notifications[(g_notification_first + g_notification_count++) % ASCIICHAT_ERRNO_HISTORY_SIZE] = *context;
+  g_notifications[(g_notification_first + g_notification_count++) %
+                  ASCIICHAT_ERRNO_HISTORY_SIZE] = *context;
   atomic_store_bool_impl(&g_notifications_pending, true);
 }
 
-const char *asciichat_error_format(const char *message, asciichat_error_t code) {
-  static PLATFORM_THREAD_LOCAL char buffers[ERROR_RENDER_SLOT_COUNT][ASCIICHAT_ERRNO_MESSAGE_MAX + ASCIICHAT_ERRNO_SUFFIX_BUFFER_SIZE];
+const char *asciichat_error_format(const char *message,
+                                   asciichat_error_t code) {
+  static PLATFORM_THREAD_LOCAL char
+      buffers[ERROR_RENDER_SLOT_COUNT]
+             [ASCIICHAT_ERRNO_MESSAGE_MAX + ASCIICHAT_ERRNO_SUFFIX_BUFFER_SIZE];
   static PLATFORM_THREAD_LOCAL unsigned next;
   char *output = buffers[next++ % 8];
   char suffix[ASCIICHAT_ERRNO_SUFFIX_BUFFER_SIZE];
-  snprintf(suffix, sizeof(suffix), "%s (code=%d)", asciichat_error_string(code), code);
+  snprintf(suffix, sizeof(suffix), "%s (code=%d)", asciichat_error_string(code),
+           code);
   if (!message || !*message || !strcmp(message, asciichat_error_string(code))) {
     snprintf(output, sizeof(buffers[0]), "%s", suffix);
   } else {
     size_t length = strlen(message);
     size_t suffix_length = strlen(suffix);
-    if (length >= suffix_length && !strcmp(message + length - suffix_length, suffix))
+    if (length >= suffix_length &&
+        !strcmp(message + length - suffix_length, suffix))
       snprintf(output, sizeof(buffers[0]), "%s", message);
     else {
-      size_t limit = length < ASCIICHAT_ERRNO_MESSAGE_MAX ? length : ASCIICHAT_ERRNO_MESSAGE_MAX - 1;
+      size_t limit = length < ASCIICHAT_ERRNO_MESSAGE_MAX
+                         ? length
+                         : ASCIICHAT_ERRNO_MESSAGE_MAX - 1;
       // Do not cut a UTF-8 character in half when shortening the message.
       while (limit && ((unsigned char)message[limit] & 0xc0) == 0x80)
         --limit;
-      snprintf(output, sizeof(buffers[0]), "%.*s: %s", (int)limit, message, suffix);
+      snprintf(output, sizeof(buffers[0]), "%.*s: %s", (int)limit, message,
+               suffix);
     }
   }
   return output;
@@ -192,16 +208,15 @@ static void registry_lock(void) {
   while (!atomic_cas_int_impl(&g_guard, &expected, 1))
     expected = 0;
 }
-static void registry_unlock(void) {
-  atomic_store_int_impl(&g_guard, 0);
-}
+static void registry_unlock(void) { atomic_store_int_impl(&g_guard, 0); }
 
 static size_t bucket_for(uint64_t id) {
   return (size_t)((id ^ (id >> 32)) % ERRNO_BUCKETS);
 }
 
 static error_thread_t *find_thread(uint64_t id) {
-  for (error_thread_t *thread = g_buckets[bucket_for(id)]; thread; thread = thread->next)
+  for (error_thread_t *thread = g_buckets[bucket_for(id)]; thread;
+       thread = thread->next)
     if (thread->id == id)
       return thread;
   return NULL;
@@ -213,7 +228,8 @@ size_t errno_title_snapshot(asciichat_error_context_t *latest) {
   size_t count = 0;
   for (size_t i = 0; i < ASCIICHAT_ERRNO_MAX_THREADS; ++i) {
     error_thread_t *thread = &g_threads[i];
-    for (int frame = thread->depth ? thread->top : NO_FRAME; frame != NO_FRAME; frame = g_frames[frame].next) {
+    for (int frame = thread->depth ? thread->top : NO_FRAME; frame != NO_FRAME;
+         frame = g_frames[frame].next) {
       const asciichat_error_context_t *entry = &g_frames[frame].context;
       if (entry->error_id <= g_title_dismissed_through)
         continue;
@@ -223,11 +239,14 @@ size_t errno_title_snapshot(asciichat_error_context_t *latest) {
     }
   }
   for (size_t i = 0; i < g_notification_count; ++i) {
-    const asciichat_error_context_t *entry = &g_notifications[(g_notification_first + i) % ASCIICHAT_ERRNO_HISTORY_SIZE];
+    const asciichat_error_context_t *entry =
+        &g_notifications[(g_notification_first + i) %
+                         ASCIICHAT_ERRNO_HISTORY_SIZE];
     error_thread_t *thread = find_thread(entry->thread_id);
     bool pending = false;
     if (thread && thread->generation == entry->generation) {
-      for (int frame = thread->top; frame != NO_FRAME; frame = g_frames[frame].next) {
+      for (int frame = thread->top; frame != NO_FRAME;
+           frame = g_frames[frame].next) {
         if (g_frames[frame].context.error_id == entry->error_id) {
           pending = true;
           break;
@@ -255,7 +274,8 @@ static void initialize_locked(void) {
   g_initialized = true;
 }
 
-static void remember_locked(const asciichat_error_context_t *context, asciichat_errno_outcome_t outcome, uint64_t now) {
+static void remember_locked(const asciichat_error_context_t *context,
+                            asciichat_errno_outcome_t outcome, uint64_t now) {
   asciichat_errno_history_t *event = &g_history[g_history_next];
   event->context = *context;
   event->outcome = outcome;
@@ -267,7 +287,8 @@ static void remember_locked(const asciichat_error_context_t *context, asciichat_
     ++g_stats.overwritten_history;
 }
 
-static void release_frame_locked(int index, asciichat_errno_outcome_t outcome, uint64_t now) {
+static void release_frame_locked(int index, asciichat_errno_outcome_t outcome,
+                                 uint64_t now) {
   remember_locked(&g_frames[index].context, outcome, now);
   memset(&g_frames[index], 0, sizeof(g_frames[index]));
   if (index >= RESERVED_FRAMES) {
@@ -277,7 +298,8 @@ static void release_frame_locked(int index, asciichat_errno_outcome_t outcome, u
   --g_stats.pending_errors;
 }
 
-static void pop_locked(error_thread_t *thread, asciichat_errno_outcome_t outcome, uint64_t now) {
+static void pop_locked(error_thread_t *thread,
+                       asciichat_errno_outcome_t outcome, uint64_t now) {
   int index = thread->top;
   if (index == NO_FRAME)
     return;
@@ -363,8 +385,11 @@ static void push_context(asciichat_error_context_t *context) {
   bool already_notified = false;
   if (context->cause_id) {
     for (size_t i = 0; i < g_notification_count; ++i) {
-      const asciichat_error_context_t *entry = &g_notifications[(g_notification_first + i) % ASCIICHAT_ERRNO_HISTORY_SIZE];
-      if (entry->error_id == context->cause_id || entry->cause_id == context->cause_id) {
+      const asciichat_error_context_t *entry =
+          &g_notifications[(g_notification_first + i) %
+                           ASCIICHAT_ERRNO_HISTORY_SIZE];
+      if (entry->error_id == context->cause_id ||
+          entry->cause_id == context->cause_id) {
         already_notified = true;
         break;
       }
@@ -382,14 +407,17 @@ static void push_context(asciichat_error_context_t *context) {
     return;
   }
   context->generation = thread->generation;
-  if (!context->cause_id && thread->top != NO_FRAME && g_frames[thread->top].context.error_id > thread->cause_after_id)
+  if (!context->cause_id && thread->top != NO_FRAME &&
+      g_frames[thread->top].context.error_id > thread->cause_after_id)
     context->cause_id = g_frames[thread->top].context.error_id;
 
   int reserved = (int)(thread - g_threads) * 2;
   bool has_reserved = !g_frames[reserved].used || !g_frames[reserved + 1].used;
   // Preserve the oldest/root frame and newest context by evicting the second
   // oldest frame when this thread reaches its depth limit or the pool fills.
-  if ((thread->depth == ASCIICHAT_ERRNO_MAX_DEPTH || (!has_reserved && g_free_head == NO_FRAME)) && thread->depth > 1) {
+  if ((thread->depth == ASCIICHAT_ERRNO_MAX_DEPTH ||
+       (!has_reserved && g_free_head == NO_FRAME)) &&
+      thread->depth > 1) {
     int previous = NO_FRAME;
     int victim = thread->top;
     while (g_frames[g_frames[victim].next].next != NO_FRAME) {
@@ -424,7 +452,10 @@ static void push_context(asciichat_error_context_t *context) {
   registry_unlock();
 }
 
-static asciichat_error_t set_formatted(asciichat_error_t code, const char *file, int line, const char *function, int sys_errno, bool system, int wsa, bool windows_socket, const char *format,
+static asciichat_error_t set_formatted(asciichat_error_t code, const char *file,
+                                       int line, const char *function,
+                                       int sys_errno, bool system, int wsa,
+                                       bool windows_socket, const char *format,
                                        va_list args) {
   if (code == ASCIICHAT_OK || g_recording)
     return code;
@@ -446,8 +477,11 @@ static asciichat_error_t set_formatted(asciichat_error_t code, const char *file,
   context.thread_id = thread_current_id();
   context.timestamp = time_ns_to_us(time_get_realtime_ns());
   context.created_ns = time_get_ns();
-  int length = vsnprintf(context.context_message, sizeof(context.context_message), format ? format : "", args);
-  context.message_truncated = length < 0 || (size_t)length >= sizeof(context.context_message);
+  int length =
+      vsnprintf(context.context_message, sizeof(context.context_message),
+                format ? format : "", args);
+  context.message_truncated =
+      length < 0 || (size_t)length >= sizeof(context.context_message);
 #if !defined(NDEBUG) || defined(ENABLE_ERRNO_BACKTRACES)
   backtrace_capture(&context.backtrace);
 #endif
@@ -456,46 +490,68 @@ static asciichat_error_t set_formatted(asciichat_error_t code, const char *file,
   ascii_otel_error_code(code, context.context_message);
 #endif
   if (!g_suppress_logging) {
-    log_debug("%s%s", asciichat_error_format(context.context_message, code), context.message_truncated ? " [message truncated]" : "");
+    log_debug("%s%s", asciichat_error_format(context.context_message, code),
+              context.message_truncated ? " [message truncated]" : "");
   }
   g_recording = false;
   return code;
 }
 
-asciichat_error_t errno_set_with_message(asciichat_error_t code, const char *file, int line, const char *function, const char *format, ...) {
+asciichat_error_t errno_set_with_message(asciichat_error_t code,
+                                         const char *file, int line,
+                                         const char *function,
+                                         const char *format, ...) {
   va_list args;
   va_start(args, format);
-  asciichat_error_t result = set_formatted(code, file, line, function, 0, false, 0, false, format, args);
+  asciichat_error_t result = set_formatted(code, file, line, function, 0, false,
+                                           0, false, format, args);
   va_end(args);
   return result;
 }
 
-asciichat_error_t errno_set(asciichat_error_t code, const char *file, int line, const char *function, const char *message) {
-  return errno_set_with_message(code, file, line, function, "%s", message ? message : "");
+asciichat_error_t errno_set(asciichat_error_t code, const char *file, int line,
+                            const char *function, const char *message) {
+  return errno_set_with_message(code, file, line, function, "%s",
+                                message ? message : "");
 }
 
-asciichat_error_t errno_set_with_system_error_and_message(asciichat_error_t code, const char *file, int line, const char *function, int sys_errno, const char *format, ...) {
+asciichat_error_t errno_set_with_system_error_and_message(
+    asciichat_error_t code, const char *file, int line, const char *function,
+    int sys_errno, const char *format, ...) {
   va_list args;
   va_start(args, format);
-  asciichat_error_t result = set_formatted(code, file, line, function, sys_errno, true, 0, false, format, args);
+  asciichat_error_t result = set_formatted(
+      code, file, line, function, sys_errno, true, 0, false, format, args);
   va_end(args);
   return result;
 }
 
-asciichat_error_t errno_set_with_system_error(asciichat_error_t code, const char *file, int line, const char *function, int sys_errno) {
-  return errno_set_with_system_error_and_message(code, file, line, function, sys_errno, "System operation failed (%d)", sys_errno);
+asciichat_error_t errno_set_with_system_error(asciichat_error_t code,
+                                              const char *file, int line,
+                                              const char *function,
+                                              int sys_errno) {
+  return errno_set_with_system_error_and_message(
+      code, file, line, function, sys_errno, "System operation failed (%d)",
+      sys_errno);
 }
 
 // WSA metadata must be published together with the frame, never patched later.
-static asciichat_error_t set_wsa(asciichat_error_t code, const char *file, int line, const char *function, int wsa, const char *format, ...) {
+static asciichat_error_t set_wsa(asciichat_error_t code, const char *file,
+                                 int line, const char *function, int wsa,
+                                 const char *format, ...) {
   va_list args;
   va_start(args, format);
-  asciichat_error_t result = set_formatted(code, file, line, function, 0, false, wsa, true, format, args);
+  asciichat_error_t result = set_formatted(code, file, line, function, 0, false,
+                                           wsa, true, format, args);
   va_end(args);
   return result;
 }
-asciichat_error_t errno_set_with_wsa_error(asciichat_error_t code, const char *file, int line, const char *function, int wsa_error) {
-  return set_wsa(code, file, line, function, wsa_error, "Socket operation failed (%d)", wsa_error);
+asciichat_error_t errno_set_with_wsa_error(asciichat_error_t code,
+                                           const char *file, int line,
+                                           const char *function,
+                                           int wsa_error) {
+  return set_wsa(code, file, line, function, wsa_error,
+                 "Socket operation failed (%d)", wsa_error);
 }
 
 bool errno_has_thread_error(uint64_t id, asciichat_error_context_t *context) {
@@ -517,7 +573,9 @@ bool errno_has(asciichat_error_context_t *context) {
 asciichat_error_t errno_get_thread_error(uint64_t id) {
   registry_lock();
   error_thread_t *thread = find_thread(id);
-  asciichat_error_t code = thread && thread->depth ? g_frames[thread->top].context.code : ASCIICHAT_OK;
+  asciichat_error_t code = thread && thread->depth
+                               ? g_frames[thread->top].context.code
+                               : ASCIICHAT_OK;
   registry_unlock();
   return code;
 }
@@ -529,10 +587,12 @@ bool errno_has_wsa_error(void) {
   return HAS_ERRNO(&context) && context.has_wsa_error;
 }
 
-static bool has_code_locked(error_thread_t *thread, uint64_t after_id, asciichat_error_t code) {
+static bool has_code_locked(error_thread_t *thread, uint64_t after_id,
+                            asciichat_error_t code) {
   if (!thread || code == ASCIICHAT_OK)
     return false;
-  for (int index = thread->top; index != NO_FRAME; index = g_frames[index].next) {
+  for (int index = thread->top; index != NO_FRAME;
+       index = g_frames[index].next) {
     const asciichat_error_context_t *context = &g_frames[index].context;
     if (context->error_id <= after_id)
       break;
@@ -550,18 +610,23 @@ bool errno_has_code_tid(uint64_t id, asciichat_error_t code) {
 bool errno_has_code(asciichat_error_t code) {
   return errno_has_code_tid(thread_current_id(), code);
 }
-bool errno_has_code_since(asciichat_errno_scope_t scope, asciichat_error_t code) {
+bool errno_has_code_since(asciichat_errno_scope_t scope,
+                          asciichat_error_t code) {
   registry_lock();
   error_thread_t *thread = find_thread(scope.thread_id);
-  bool found = thread && thread->generation == scope.generation && has_code_locked(thread, scope.after_id, code);
+  bool found = thread && thread->generation == scope.generation &&
+               has_code_locked(thread, scope.after_id, code);
   registry_unlock();
   return found;
 }
 
-bool errno_peek_since(asciichat_errno_scope_t scope, asciichat_error_context_t *out) {
+bool errno_peek_since(asciichat_errno_scope_t scope,
+                      asciichat_error_context_t *out) {
   registry_lock();
   error_thread_t *thread = find_thread(scope.thread_id);
-  bool found = thread && thread->generation == scope.generation && thread->top != NO_FRAME && g_frames[thread->top].context.error_id > scope.after_id;
+  bool found = thread && thread->generation == scope.generation &&
+               thread->top != NO_FRAME &&
+               g_frames[thread->top].context.error_id > scope.after_id;
   if (found && out)
     *out = g_frames[thread->top].context;
   registry_unlock();
@@ -596,12 +661,8 @@ static void clear_thread(uint64_t id, bool all) {
   }
   registry_unlock();
 }
-void errno_clear_thread_error(uint64_t id) {
-  clear_thread(id, false);
-}
-void errno_clear_thread_errors(uint64_t id) {
-  clear_thread(id, true);
-}
+void errno_clear_thread_error(uint64_t id) { clear_thread(id, false); }
+void errno_clear_thread_errors(uint64_t id) { clear_thread(id, true); }
 void errno_clear(void) {
   clear_thread(thread_current_id(), false);
   platform_clear_error_state();
@@ -614,13 +675,15 @@ bool errno_clear_if_top(uint64_t id, uint64_t generation, uint64_t error_id) {
   registry_lock();
   uint64_t now = time_get_ns();
   error_thread_t *thread = find_thread(id);
-  bool matches = thread && thread->generation == generation && thread->depth && g_frames[thread->top].context.error_id == error_id;
+  bool matches = thread && thread->generation == generation && thread->depth &&
+                 g_frames[thread->top].context.error_id == error_id;
   if (matches)
     pop_locked(thread, ASCIICHAT_ERRNO_HANDLED, now);
   registry_unlock();
   return matches;
 }
-bool errno_clear_if_current(uint64_t id, uint64_t generation, uint64_t error_id) {
+bool errno_clear_if_current(uint64_t id, uint64_t generation,
+                            uint64_t error_id) {
   registry_lock();
   uint64_t now = time_get_ns();
   error_thread_t *thread = find_thread(id);
@@ -630,7 +693,8 @@ bool errno_clear_if_current(uint64_t id, uint64_t generation, uint64_t error_id)
     previous = index;
     index = g_frames[index].next;
   }
-  bool matches = thread && thread->generation == generation && index != NO_FRAME;
+  bool matches =
+      thread && thread->generation == generation && index != NO_FRAME;
   if (matches) {
     if (previous == NO_FRAME)
       thread->top = g_frames[index].next;
@@ -656,13 +720,10 @@ static asciichat_errno_scope_t checkpoint(bool new_cause) {
   registry_unlock();
   return scope;
 }
-asciichat_errno_scope_t errno_checkpoint(void) {
-  return checkpoint(false);
-}
-asciichat_errno_scope_t errno_scope_begin(void) {
-  return checkpoint(true);
-}
-void errno_scope_end(asciichat_errno_scope_t scope, asciichat_errno_outcome_t outcome) {
+asciichat_errno_scope_t errno_checkpoint(void) { return checkpoint(false); }
+asciichat_errno_scope_t errno_scope_begin(void) { return checkpoint(true); }
+void errno_scope_end(asciichat_errno_scope_t scope,
+                     asciichat_errno_outcome_t outcome) {
   uint64_t now = time_get_ns();
   // Recovery runs on the offending thread. Cross-thread clearing has separate
   // APIs.
@@ -671,19 +732,23 @@ void errno_scope_end(asciichat_errno_scope_t scope, asciichat_errno_outcome_t ou
   registry_lock();
   error_thread_t *thread = find_thread(scope.thread_id);
   if (thread && thread->generation == scope.generation) {
-    while (thread->depth && g_frames[thread->top].context.error_id > scope.after_id)
+    while (thread->depth &&
+           g_frames[thread->top].context.error_id > scope.after_id)
       pop_locked(thread, outcome, now);
     thread->cause_after_id = scope.previous_after_id;
   }
   registry_unlock();
 }
-asciichat_errno_snapshot_t errno_snapshot(uint64_t id, asciichat_error_context_t *out, size_t capacity) {
+asciichat_errno_snapshot_t
+errno_snapshot(uint64_t id, asciichat_error_context_t *out, size_t capacity) {
   registry_lock();
   error_thread_t *thread = find_thread(id);
   size_t depth = thread ? thread->depth : 0;
   asciichat_errno_snapshot_t snapshot = {.total = depth};
   if (thread && out)
-    for (int index = thread->top; index != NO_FRAME && snapshot.copied < capacity; index = g_frames[index].next)
+    for (int index = thread->top;
+         index != NO_FRAME && snapshot.copied < capacity;
+         index = g_frames[index].next)
       out[snapshot.copied++] = g_frames[index].context;
   registry_unlock();
   return snapshot;
@@ -706,14 +771,14 @@ size_t errno_history_snapshot(asciichat_errno_history_t *out, size_t capacity) {
   size_t count = g_history_count;
   if (out)
     for (size_t i = 0; i < count && i < capacity; ++i)
-      out[i] = g_history[(g_history_next + ASCIICHAT_ERRNO_HISTORY_SIZE - 1 - i) % ASCIICHAT_ERRNO_HISTORY_SIZE];
+      out[i] =
+          g_history[(g_history_next + ASCIICHAT_ERRNO_HISTORY_SIZE - 1 - i) %
+                    ASCIICHAT_ERRNO_HISTORY_SIZE];
   registry_unlock();
   return count;
 }
 
-void errno_suppress(bool suppress) {
-  g_suppress_logging = suppress;
-}
+void errno_suppress(bool suppress) { g_suppress_logging = suppress; }
 void errno_destroy(void) {
   uint64_t now = time_get_ns();
   uint64_t id = thread_current_id();
@@ -777,24 +842,38 @@ void asciichat_error_stats_reset(void) {
 }
 void asciichat_error_stats_print(void) {
   asciichat_error_stats_t stats = asciichat_error_stats_get();
-  log_plain("Errors: total=%" PRIu64 " pending=%zu threads=%zu dropped=%" PRIu64 " history_overwritten=%" PRIu64, stats.total_errors, stats.pending_errors, stats.registered_threads,
+  log_plain("Errors: total=%" PRIu64 " pending=%zu threads=%zu dropped=%" PRIu64
+            " history_overwritten=%" PRIu64,
+            stats.total_errors, stats.pending_errors, stats.registered_threads,
             stats.dropped_errors, stats.overwritten_history);
   for (size_t i = 1; i < ARRAY_SIZE(stats.error_counts); ++i)
     if (stats.error_counts[i])
-      log_plain("  %s: %" PRIu64, asciichat_error_string((asciichat_error_t)i), stats.error_counts[i]);
+      log_plain("  %s: %" PRIu64, asciichat_error_string((asciichat_error_t)i),
+                stats.error_counts[i]);
 }
 
-static void print_error_context(const asciichat_error_context_t *context, bool include_backtrace) {
+static void print_error_context(const asciichat_error_context_t *context,
+                                bool include_backtrace) {
   if (!context || context->code == ASCIICHAT_OK)
     return;
   bool previous = g_recording;
   g_recording = true;
   uint64_t now = time_get_ns();
-  log_plain("  Error #%" PRIu64 " thread=%" PRIu64 "/%" PRIu64 " code=%d cause=#%" PRIu64 " age=%.3fs", context->error_id, context->thread_id, context->generation, context->code, context->cause_id,
-            now >= context->created_ns ? (double)(now - context->created_ns) / 1e9 : 0.0);
-  log_plain("  %s%s", asciichat_error_format(context->context_message, context->code), context->message_truncated ? " [truncated]" : "");
+  log_plain("  Error #%" PRIu64 " thread=%" PRIu64 "/%" PRIu64
+            " code=%d cause=#%" PRIu64 " age=%.3fs",
+            context->error_id, context->thread_id, context->generation,
+            context->code, context->cause_id,
+            now >= context->created_ns
+                ? (double)(now - context->created_ns) / 1e9
+                : 0.0);
+  log_plain("  %s%s",
+            asciichat_error_format(context->context_message, context->code),
+            context->message_truncated ? " [truncated]" : "");
   if (context->file)
-    log_plain("  %s:%d in %s()", extract_project_relative_path(context->file, ASCIICHAT_OWNED_SOURCE_DIRS), context->line, context->function ? context->function : "?");
+    log_plain("  %s:%d in %s()",
+              extract_project_relative_path(context->file,
+                                            ASCIICHAT_OWNED_SOURCE_DIRS),
+              context->line, context->function ? context->function : "?");
   if (context->has_system_error)
     log_plain("  System error: %d", context->system_errno);
   if (context->has_wsa_error)
@@ -804,9 +883,12 @@ static void print_error_context(const asciichat_error_context_t *context, bool i
     trace.symbols = NULL;
     trace.tried_symbolize = false;
     // Symbolizer subprocess diagnostics must not leak into a live frame.
-    LOG_IO("symbolizer", { backtrace_symbolize(&trace, ASCIICHAT_OWNED_SOURCE_DIRS); });
+    LOG_IO("symbolizer",
+           { backtrace_symbolize(&trace, ASCIICHAT_OWNED_SOURCE_DIRS); });
     if (trace.symbols)
-      backtrace_print(LOG_ERROR, "Error backtrace", &trace, ERROR_BACKTRACE_INTERNAL_FRAMES, 0, backtrace_filter_error_internal);
+      backtrace_print(LOG_ERROR, "Error backtrace", &trace,
+                      ERROR_BACKTRACE_INTERNAL_FRAMES, 0,
+                      backtrace_filter_error_internal);
     backtrace_t_free(&trace);
   }
   g_recording = previous;
@@ -819,7 +901,8 @@ void asciichat_print_error_context(const asciichat_error_context_t *context) {
 void errno_print_stacks(void) {
   // Copy one bounded thread stack at a time. A generation check prevents a
   // reused thread slot from being attributed to the thread sampled earlier.
-  uint64_t ids[ASCIICHAT_ERRNO_MAX_THREADS], generations[ASCIICHAT_ERRNO_MAX_THREADS];
+  uint64_t ids[ASCIICHAT_ERRNO_MAX_THREADS],
+      generations[ASCIICHAT_ERRNO_MAX_THREADS];
   size_t count = 0;
   registry_lock();
   for (size_t i = 0; i < ASCIICHAT_ERRNO_MAX_THREADS; ++i)
@@ -831,7 +914,8 @@ void errno_print_stacks(void) {
   log_plain("Pending error stacks (%zu threads):", count);
   for (size_t i = 0; i < count; ++i) {
     asciichat_error_context_t contexts[ASCIICHAT_ERRNO_MAX_DEPTH];
-    size_t depth = errno_snapshot(ids[i], contexts, ASCIICHAT_ERRNO_MAX_DEPTH).copied;
+    size_t depth =
+        errno_snapshot(ids[i], contexts, ASCIICHAT_ERRNO_MAX_DEPTH).copied;
     if (!depth || contexts[0].generation != generations[i])
       continue;
     for (size_t j = 0; j < depth; ++j)
@@ -842,11 +926,16 @@ void errno_print_stacks(void) {
 void errno_print_history(void) {
   asciichat_errno_history_t events[ASCIICHAT_ERRNO_HISTORY_SIZE];
   size_t count = errno_history_snapshot(events, ASCIICHAT_ERRNO_HISTORY_SIZE);
-  static const char *outcomes[] = {"handled", "dismissed", "thread-exit", "overflow"};
+  static const char *outcomes[] = {"handled", "dismissed", "thread-exit",
+                                   "overflow"};
   for (size_t i = 0; i < count; ++i) {
     const asciichat_errno_history_t *event = &events[i];
-    log_plain("Error #%" PRIu64 " thread=%" PRIu64 " code=%d %s after %.3fms: %s", event->context.error_id, event->context.thread_id, event->context.code, outcomes[event->outcome],
-              (double)(event->resolved_ns - event->context.created_ns) / 1e6, event->context.context_message);
+    log_plain("Error #%" PRIu64 " thread=%" PRIu64
+              " code=%d %s after %.3fms: %s",
+              event->context.error_id, event->context.thread_id,
+              event->context.code, outcomes[event->outcome],
+              (double)(event->resolved_ns - event->context.created_ns) / 1e6,
+              event->context.context_message);
   }
 }
 void errno_print_hash_stats(void) {
@@ -864,10 +953,14 @@ void errno_print_hash_stats(void) {
   registry_unlock();
   log_plain("Error registry: entries=%zu buckets=%d used=%zu max_chain=%zu "
             "reserved_bytes=%zu",
-            entries, ERRNO_BUCKETS, used, max_chain, sizeof(g_threads) + sizeof(g_buckets) + sizeof(g_frames) + sizeof(g_history));
+            entries, ERRNO_BUCKETS, used, max_chain,
+            sizeof(g_threads) + sizeof(g_buckets) + sizeof(g_frames) +
+                sizeof(g_history));
 }
 
-void asciichat_fatal_with_context(asciichat_error_t code, const char *file, int line, const char *function, const char *format, ...) {
+void asciichat_fatal_with_context(asciichat_error_t code, const char *file,
+                                  int line, const char *function,
+                                  const char *format, ...) {
   // This path must also work when an allocator or a diagnostic itself failed.
   bool previous = g_recording;
   g_recording = true;
@@ -877,7 +970,8 @@ void asciichat_fatal_with_context(asciichat_error_t code, const char *file, int 
   vsnprintf(message, sizeof(message), format ? format : "", args);
   va_end(args);
   NOTICE(FATAL, "FATAL ERROR", "%s", asciichat_error_format(message, code));
-  log_error("Fatal: %s (at %s:%d in %s)", asciichat_error_format(message, code), file ? file : "?", line, function ? function : "?");
+  log_error("Fatal: %s (at %s:%d in %s)", asciichat_error_format(message, code),
+            file ? file : "?", line, function ? function : "?");
   errno_print_stacks();
   g_recording = previous;
 #ifdef EMSCRIPTEN_BUILD
@@ -890,7 +984,9 @@ void asciichat_fatal_with_context(asciichat_error_t code, const char *file, int 
 bool errno_scope_is_clean(asciichat_errno_scope_t scope) {
   registry_lock();
   error_thread_t *thread = find_thread(scope.thread_id);
-  bool clean = !thread || thread->generation != scope.generation || !thread->depth || g_frames[thread->top].context.error_id <= scope.after_id;
+  bool clean = !thread || thread->generation != scope.generation ||
+               !thread->depth ||
+               g_frames[thread->top].context.error_id <= scope.after_id;
   registry_unlock();
   return clean;
 }
@@ -909,7 +1005,9 @@ void errno_print_chain(uint64_t id, uint64_t error_id) {
     }
   }
   if (error_id)
-    log_plain("  Cause #%" PRIu64 " was resolved or evicted; consult handled-error history", error_id);
+    log_plain("  Cause #%" PRIu64
+              " was resolved or evicted; consult handled-error history",
+              error_id);
 }
 
 void errno_request_exit(asciichat_error_t code) {

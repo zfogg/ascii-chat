@@ -13,9 +13,12 @@ void simd_emit_mono_neon(outbuf_t *out, const uint32_t *glyph, size_t count) {
     uint8x16x4_t bytes = vld4q_u8((const uint8_t *)(glyph + i));
     uint8x16_t first = bytes.val[0];
     uint8x16_t lengths = vdupq_n_u8(1);
-    lengths = vbslq_u8(vcgeq_u8(first, vdupq_n_u8(0xc0)), vdupq_n_u8(2), lengths);
-    lengths = vbslq_u8(vcgeq_u8(first, vdupq_n_u8(0xe0)), vdupq_n_u8(3), lengths);
-    lengths = vbslq_u8(vcgeq_u8(first, vdupq_n_u8(0xf0)), vdupq_n_u8(4), lengths);
+    lengths =
+        vbslq_u8(vcgeq_u8(first, vdupq_n_u8(0xc0)), vdupq_n_u8(2), lengths);
+    lengths =
+        vbslq_u8(vcgeq_u8(first, vdupq_n_u8(0xe0)), vdupq_n_u8(3), lengths);
+    lengths =
+        vbslq_u8(vcgeq_u8(first, vdupq_n_u8(0xf0)), vdupq_n_u8(4), lengths);
     uint8_t uniform = vgetq_lane_u8(lengths, 0);
     uint8_t equal[16];
     vst1q_u8(equal, vceqq_u8(lengths, vdupq_n_u8(uniform)));
@@ -58,7 +61,10 @@ void simd_emit_mono_neon(outbuf_t *out, const uint32_t *glyph, size_t count) {
   }
   for (; i < count; ++i) {
     const uint8_t *bytes = (const uint8_t *)(glyph + i);
-    size_t length = bytes[0] < 128 ? 1 : bytes[0] < 224 ? 2 : bytes[0] < 240 ? 3 : 4;
+    size_t length = bytes[0] < 128   ? 1
+                    : bytes[0] < 224 ? 2
+                    : bytes[0] < 240 ? 3
+                                     : 4;
     ob_write(out, bytes, length);
   }
   ob_term(out);

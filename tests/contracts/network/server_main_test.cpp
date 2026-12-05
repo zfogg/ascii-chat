@@ -282,7 +282,7 @@ TEST_CASE("server_main_contract/"
           "[server_main_contract] [contract]") {
   options_t *v = server_options();
   options_identity_key_t keys[] = {"", "bad-file", "good-first",
-                                  "gpg:good-second"};
+                                   "gpg:good-second"};
   v->identity_keys = keys;
   v->num_identity_keys = ARRAY_SIZE(keys);
   SAFE_STRNCPY(v->client_keys, "good-whitelist", sizeof(v->client_keys));
@@ -303,12 +303,12 @@ TEST_CASE("server_main_contract/"
   v->identity_keys = keys;
   v->num_identity_keys = ARRAY_SIZE(keys);
                sizeof(v->identity_keys[1]));
-  server_options_commit(v);
-  REQUIRE((init_server_crypto()) == (-1));
-  REQUIRE((g_num_server_identity_keys) == (0));
-  REQUIRE(!(g_server_encryption_enabled));
-  REQUIRE((GET_ERRNO()) == (ERROR_CRYPTO_KEY));
-  CLEAR_ERRNO_ALL();
+               server_options_commit(v);
+               REQUIRE((init_server_crypto()) == (-1));
+               REQUIRE((g_num_server_identity_keys) == (0));
+               REQUIRE(!(g_server_encryption_enabled));
+               REQUIRE((GET_ERRNO()) == (ERROR_CRYPTO_KEY));
+               CLEAR_ERRNO_ALL();
 }
 TEST_CASE("server_main_contract/"
           "legacy_single_identity_and_whitelist_failures_are_distinct_from_"

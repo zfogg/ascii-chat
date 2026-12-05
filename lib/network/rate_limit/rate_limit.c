@@ -34,29 +34,51 @@ const rate_limit_config_t DEFAULT_RATE_LIMITS[RATE_EVENT_MAX] = {
 // ACDS discovery server limits
 #ifdef NDEBUG
     // Release mode: production limits (144 FPS video, 172 FPS audio)
-    [RATE_EVENT_SESSION_CREATE] = {.max_events = 10, .window_secs = 60}, // 10 creates per minute
-    [RATE_EVENT_SESSION_LOOKUP] = {.max_events = 30, .window_secs = 60}, // 30 lookups per minute
-    [RATE_EVENT_SESSION_JOIN] = {.max_events = 20, .window_secs = 60},   // 20 joins per minute
-    [RATE_EVENT_CONNECTION] = {.max_events = 50, .window_secs = 60},     // 50 connections per minute
-    [RATE_EVENT_IMAGE_FRAME] = {.max_events = 8640, .window_secs = 60},  // 8640 frames/min = 144 FPS
-    [RATE_EVENT_AUDIO] = {.max_events = 10320, .window_secs = 60},       // 10320 packets/min = 172 FPS
-    [RATE_EVENT_PING] = {.max_events = 120, .window_secs = 60},          // 120 pings/min = 2 Hz max
-    [RATE_EVENT_CLIENT_JOIN] = {.max_events = 10, .window_secs = 60},    // 10 joins per minute
-    [RATE_EVENT_CONTROL] = {.max_events = 100, .window_secs = 60},       // 100 control packets/min
-    [RATE_EVENT_HTTP_REQUEST] = {.max_events = 120, .window_secs = 60},  // 120 HTTP requests/minute
+    [RATE_EVENT_SESSION_CREATE] = {.max_events = 10,
+                                   .window_secs = 60}, // 10 creates per minute
+    [RATE_EVENT_SESSION_LOOKUP] = {.max_events = 30,
+                                   .window_secs = 60}, // 30 lookups per minute
+    [RATE_EVENT_SESSION_JOIN] = {.max_events = 20,
+                                 .window_secs = 60}, // 20 joins per minute
+    [RATE_EVENT_CONNECTION] = {.max_events = 50,
+                               .window_secs = 60}, // 50 connections per minute
+    [RATE_EVENT_IMAGE_FRAME] = {.max_events = 8640,
+                                .window_secs = 60}, // 8640 frames/min = 144 FPS
+    [RATE_EVENT_AUDIO] = {.max_events = 10320,
+                          .window_secs = 60}, // 10320 packets/min = 172 FPS
+    [RATE_EVENT_PING] = {.max_events = 120,
+                         .window_secs = 60}, // 120 pings/min = 2 Hz max
+    [RATE_EVENT_CLIENT_JOIN] = {.max_events = 10,
+                                .window_secs = 60}, // 10 joins per minute
+    [RATE_EVENT_CONTROL] = {.max_events = 100,
+                            .window_secs = 60}, // 100 control packets/min
+    [RATE_EVENT_HTTP_REQUEST] = {.max_events = 120,
+                                 .window_secs = 60}, // 120 HTTP requests/minute
 #else
     // Debug mode: slightly relaxed limits for development/testing (1.5x
     // production limits)
-    [RATE_EVENT_SESSION_CREATE] = {.max_events = 15, .window_secs = 60}, // 15 creates per minute
-    [RATE_EVENT_SESSION_LOOKUP] = {.max_events = 45, .window_secs = 60}, // 45 lookups per minute
-    [RATE_EVENT_SESSION_JOIN] = {.max_events = 30, .window_secs = 60},   // 30 joins per minute
-    [RATE_EVENT_CONNECTION] = {.max_events = 75, .window_secs = 60},     // 75 connections per minute
-    [RATE_EVENT_IMAGE_FRAME] = {.max_events = 12960, .window_secs = 60}, // 12960 frames/min = 216 FPS
-    [RATE_EVENT_AUDIO] = {.max_events = 15480, .window_secs = 60},       // 15480 packets/min = 258 FPS
-    [RATE_EVENT_PING] = {.max_events = 180, .window_secs = 60},          // 180 pings/min = 3 Hz
-    [RATE_EVENT_CLIENT_JOIN] = {.max_events = 25, .window_secs = 60},    // 25 joins per minute (for testing reconnects)
-    [RATE_EVENT_CONTROL] = {.max_events = 150, .window_secs = 60},       // 150 control packets/min
-    [RATE_EVENT_HTTP_REQUEST] = {.max_events = 120, .window_secs = 60},  // 120 HTTP requests/minute
+    [RATE_EVENT_SESSION_CREATE] = {.max_events = 15,
+                                   .window_secs = 60}, // 15 creates per minute
+    [RATE_EVENT_SESSION_LOOKUP] = {.max_events = 45,
+                                   .window_secs = 60}, // 45 lookups per minute
+    [RATE_EVENT_SESSION_JOIN] = {.max_events = 30,
+                                 .window_secs = 60}, // 30 joins per minute
+    [RATE_EVENT_CONNECTION] = {.max_events = 75,
+                               .window_secs = 60}, // 75 connections per minute
+    [RATE_EVENT_IMAGE_FRAME] = {.max_events = 12960,
+                                .window_secs =
+                                    60}, // 12960 frames/min = 216 FPS
+    [RATE_EVENT_AUDIO] = {.max_events = 15480,
+                          .window_secs = 60}, // 15480 packets/min = 258 FPS
+    [RATE_EVENT_PING] = {.max_events = 180,
+                         .window_secs = 60}, // 180 pings/min = 3 Hz
+    [RATE_EVENT_CLIENT_JOIN] =
+        {.max_events = 25,
+         .window_secs = 60}, // 25 joins per minute (for testing reconnects)
+    [RATE_EVENT_CONTROL] = {.max_events = 150,
+                            .window_secs = 60}, // 150 control packets/min
+    [RATE_EVENT_HTTP_REQUEST] = {.max_events = 120,
+                                 .window_secs = 60}, // 120 HTTP requests/minute
 #endif
 };
 
@@ -138,7 +160,11 @@ void rate_limiter_destroy(rate_limiter_t *limiter) {
   free(limiter);
 }
 
-asciichat_error_t rate_limiter_check(rate_limiter_t *limiter, const char *ip_address, rate_event_type_t event_type, const rate_limit_config_t *config, bool *allowed) {
+asciichat_error_t rate_limiter_check(rate_limiter_t *limiter,
+                                     const char *ip_address,
+                                     rate_event_type_t event_type,
+                                     const rate_limit_config_t *config,
+                                     bool *allowed) {
   ASCII_OTEL_SCOPE(RATE_LIMITER_CHECK);
   if (!limiter || !limiter->ops || !limiter->ops->check) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid rate limiter");
@@ -152,16 +178,21 @@ asciichat_error_t rate_limiter_check(rate_limiter_t *limiter, const char *ip_add
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid event_type: %d", event_type);
   }
 
-  ASCII_OTEL_ATTR_STRING("rate_limit.event", rate_limiter_event_type_string(event_type));
-  asciichat_error_t result = limiter->ops->check(limiter->backend_data, ip_address, event_type, config, allowed);
+  ASCII_OTEL_ATTR_STRING("rate_limit.event",
+                         rate_limiter_event_type_string(event_type));
+  asciichat_error_t result = limiter->ops->check(
+      limiter->backend_data, ip_address, event_type, config, allowed);
   if (result == ASCIICHAT_OK)
     ASCII_OTEL_ATTR_INT("rate_limit.allowed", *allowed);
   if (result == ASCIICHAT_OK && !*allowed)
-    stats_counter_add(stats_runtime_scope(), STATS_COUNTER_RATE_LIMIT_REJECTIONS, 1);
+    stats_counter_add(stats_runtime_scope(),
+                      STATS_COUNTER_RATE_LIMIT_REJECTIONS, 1);
   return result;
 }
 
-asciichat_error_t rate_limiter_record(rate_limiter_t *limiter, const char *ip_address, rate_event_type_t event_type) {
+asciichat_error_t rate_limiter_record(rate_limiter_t *limiter,
+                                      const char *ip_address,
+                                      rate_event_type_t event_type) {
   if (!limiter || !limiter->ops || !limiter->ops->record) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid rate limiter");
   }
@@ -177,7 +208,8 @@ asciichat_error_t rate_limiter_record(rate_limiter_t *limiter, const char *ip_ad
   return limiter->ops->record(limiter->backend_data, ip_address, event_type);
 }
 
-asciichat_error_t rate_limiter_prune(rate_limiter_t *limiter, uint32_t max_age_secs) {
+asciichat_error_t rate_limiter_prune(rate_limiter_t *limiter,
+                                     uint32_t max_age_secs) {
   ASCII_OTEL_SCOPE(RATE_LIMITER_PRUNE);
   if (!limiter || !limiter->ops || !limiter->ops->cleanup) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid rate limiter");

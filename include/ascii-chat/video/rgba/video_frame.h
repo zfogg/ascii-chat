@@ -139,16 +139,19 @@ typedef struct {
   /** @name Timing Information
    * @{
    */
-  uint64_t capture_timestamp_ns; ///< Timestamp when frame was captured (nanoseconds)
-  uint64_t receive_timestamp_ns; ///< Timestamp when frame was received (nanoseconds)
-  uint64_t sequence_number;      ///< Frame sequence number (for drop detection)
+  uint64_t
+      capture_timestamp_ns; ///< Timestamp when frame was captured (nanoseconds)
+  uint64_t
+      receive_timestamp_ns; ///< Timestamp when frame was received (nanoseconds)
+  uint64_t sequence_number; ///< Frame sequence number (for drop detection)
   /** @} */
 
   /** @name Quality Metrics
    * @{
    */
-  uint64_t encoding_time_ns; ///< Time taken to encode/decode frame (nanoseconds)
-  bool is_keyframe;          ///< True if this is a keyframe (important frame)
+  uint64_t
+      encoding_time_ns; ///< Time taken to encode/decode frame (nanoseconds)
+  bool is_keyframe;     ///< True if this is a keyframe (important frame)
   /** @} */
 } video_frame_t;
 
@@ -275,11 +278,12 @@ typedef struct {
  * @ingroup video_frame
  */
 typedef struct {
-  atomic_t current_frame; ///< Atomic pointer to current frame (stored as uint64_t)
-  video_frame_t frame_a;  ///< First pre-allocated frame
-  video_frame_t frame_b;  ///< Second pre-allocated frame
-  atomic_t use_frame_a;   ///< Atomic flag: true = use frame_a next, false = use
-                          ///< frame_b
+  atomic_t
+      current_frame; ///< Atomic pointer to current frame (stored as uint64_t)
+  video_frame_t frame_a; ///< First pre-allocated frame
+  video_frame_t frame_b; ///< Second pre-allocated frame
+  atomic_t use_frame_a;  ///< Atomic flag: true = use frame_a next, false = use
+                         ///< frame_b
 } simple_frame_swap_t;
 
 /* ============================================================================
@@ -343,7 +347,8 @@ void video_frame_buffer_destroy(video_frame_buffer_t *vfb);
 video_frame_t *video_frame_begin_write(video_frame_buffer_t *vfb);
 
 /** Get the back buffer, growing its budgeted storage when needed. */
-video_frame_t *video_frame_begin_write_sized(video_frame_buffer_t *vfb, size_t size);
+video_frame_t *video_frame_begin_write_sized(video_frame_buffer_t *vfb,
+                                             size_t size);
 
 /**
  * @brief Writer API: Commit the frame and swap buffers
@@ -403,7 +408,8 @@ const video_frame_t *video_frame_peek_latest(video_frame_buffer_t *vfb);
  *
  * @ingroup video_frame
  */
-void video_frame_get_stats(video_frame_buffer_t *vfb, video_frame_stats_t *stats);
+void video_frame_get_stats(video_frame_buffer_t *vfb,
+                           video_frame_stats_t *stats);
 
 /** @} */
 
@@ -458,7 +464,8 @@ void simple_frame_swap_destroy(simple_frame_swap_t *sfs);
  *
  * @ingroup video_frame
  */
-void simple_frame_swap_update(simple_frame_swap_t *sfs, const void *data, size_t size);
+void simple_frame_swap_update(simple_frame_swap_t *sfs, const void *data,
+                              size_t size);
 
 /**
  * @brief Get current frame from simple frame swap

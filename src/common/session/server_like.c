@@ -127,11 +127,13 @@ static void *status_screen_thread_func(void *arg) {
 
   log_debug("Status screen thread started (target %u FPS)", fps);
 
-  int output_fd = platform_isatty(STDOUT_FILENO) ? STDOUT_FILENO : STDERR_FILENO;
+  int output_fd =
+      platform_isatty(STDOUT_FILENO) ? STDOUT_FILENO : STDERR_FILENO;
 
   // Stderr is the status output when stdout is redirected; retain it in that
   // case. The presentation controller suppresses competing terminal log writes.
-  platform_stderr_redirect_handle_t stderr_redirect = {.original_fd = -1, .devnull_fd = -1};
+  platform_stderr_redirect_handle_t stderr_redirect = {.original_fd = -1,
+                                                       .devnull_fd = -1};
   if (output_fd != STDERR_FILENO) {
     stderr_redirect = platform_stderr_redirect_to_null();
   }
@@ -175,9 +177,7 @@ network_server_t *session_server_like_get_network_server(void) {
   return g_network_server;
 }
 
-asciichat_mdns_t *session_server_like_get_mdns_ctx(void) {
-  return g_mdns_ctx;
-}
+asciichat_mdns_t *session_server_like_get_mdns_ctx(void) { return g_mdns_ctx; }
 
 nat_upnp_context_t *session_server_like_get_upnp_ctx(void) {
   return g_upnp_ctx;
@@ -188,7 +188,11 @@ nat_upnp_context_t *session_server_like_get_upnp_ctx(void) {
  * ============================================================================
  */
 
-asciichat_error_t session_server_like_mdns_advertise(const char *name, const char *type, uint16_t port, const char **txt, size_t txt_count) {
+asciichat_error_t session_server_like_mdns_advertise(const char *name,
+                                                     const char *type,
+                                                     uint16_t port,
+                                                     const char **txt,
+                                                     size_t txt_count) {
   if (!g_mdns_ctx) {
     return SET_ERRNO(ERROR_INVALID_STATE, "mDNS context not initialized");
   }
@@ -210,7 +214,8 @@ asciichat_error_t session_server_like_mdns_advertise(const char *name, const cha
     LOG_ERRNO_IF_SET("Failed to advertise mDNS service");
     log_warn("mDNS advertising failed - LAN discovery disabled");
   } else {
-    log_info("mDNS: Service advertised as '%s' type '%s' (port=%d)", name, type, port);
+    log_info("mDNS: Service advertised as '%s' type '%s' (port=%d)", name, type,
+             port);
   }
 
   return result;
@@ -234,7 +239,8 @@ bool session_server_like_shutdown_requested(void) {
  * ============================================================================
  */
 
-asciichat_error_t session_server_like_run(const session_server_like_config_t *config) {
+asciichat_error_t
+session_server_like_run(const session_server_like_config_t *config) {
   if (!config) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "config is NULL");
   }
@@ -255,7 +261,8 @@ asciichat_error_t session_server_like_run(const session_server_like_config_t *co
   bool keepawake_enabled = GET_OPTION(enable_keepawake);
   bool keepawake_disabled = GET_OPTION(disable_keepawake);
   if (keepawake_enabled && keepawake_disabled) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Cannot specify both --keepawake and --no-keepawake");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Cannot specify both --keepawake and --no-keepawake");
   }
   if (keepawake_enabled) {
     asciichat_errno_scope_t scope = errno_scope_begin();
@@ -263,7 +270,8 @@ asciichat_error_t session_server_like_run(const session_server_like_config_t *co
     asciichat_error_t keepawake_result = platform_enable_keepawake();
     errno_notifications_suppress(suppressed);
     if (keepawake_result != ASCIICHAT_OK) {
-      log_warn("Unable to inhibit system sleep: %s", asciichat_error_string(keepawake_result));
+      log_warn("Unable to inhibit system sleep: %s",
+               asciichat_error_string(keepawake_result));
     }
     errno_scope_end(scope, ASCIICHAT_ERRNO_HANDLED);
   }
@@ -290,11 +298,14 @@ asciichat_error_t session_server_like_run(const session_server_like_config_t *co
   const char *address = GET_OPTION(address);
   const char *address6 = GET_OPTION(address6);
 
-  const char *effective_address = (address && strlen(address) > 0) ? address : "127.0.0.1";
-  const char *effective_address6 = (address6 && strlen(address6) > 0) ? address6 : "::1";
+  const char *effective_address =
+      (address && strlen(address) > 0) ? address : "127.0.0.1";
+  const char *effective_address6 =
+      (address6 && strlen(address6) > 0) ? address6 : "::1";
   bool ipv4_has_value = true;
 
-  result = session_quic_listeners_open(port, &g_quic_endpoint, &g_webtransport_endpoint);
+  result = session_quic_listeners_open(port, &g_quic_endpoint,
+                                       &g_webtransport_endpoint);
   if (result != ASCIICHAT_OK)
     goto cleanup;
 
@@ -334,8 +345,10 @@ asciichat_error_t session_server_like_run(const session_server_like_config_t *co
   if (upnp_requested && ipv4_listener) {
     log_info("UPnP status: discovering (TCP port %d)", port);
     asciichat_errno_scope_t mapping_scope = errno_scope_begin();
-    asciichat_error_t upnp_result = nat_upnp_open((uint16_t)port, config->upnp.description, &g_upnp_ctx);
-    if (upnp_result == ASCIICHAT_OK && !nat_upnp_matches_bind_address(g_upnp_ctx, tcp_config.ipv4_address)) {
+    asciichat_error_t upnp_result =
+        nat_upnp_open((uint16_t)port, config->upnp.description, &g_upnp_ctx);
+    if (upnp_result == ASCIICHAT_OK &&
+        !nat_upnp_matches_bind_address(g_upnp_ctx, tcp_config.ipv4_address)) {
       log_warn("NAT: gateway mapping does not target the bound IPv4 listener; "
                "removing it");
       nat_upnp_close(&g_upnp_ctx);
@@ -343,8 +356,10 @@ asciichat_error_t session_server_like_run(const session_server_like_config_t *co
     }
     if (upnp_result == ASCIICHAT_OK && nat_upnp_is_active(g_upnp_ctx)) {
       char public_addr[SESSION_SERVER_LIKE_PUBLIC_ADDR_BUFFER_SIZE];
-      if (nat_upnp_get_address(g_upnp_ctx, public_addr, sizeof(public_addr)) == ASCIICHAT_OK) {
-        log_info("UPnP status: mapped at %s (external reachability unverified)", public_addr);
+      if (nat_upnp_get_address(g_upnp_ctx, public_addr, sizeof(public_addr)) ==
+          ASCIICHAT_OK) {
+        log_info("UPnP status: mapped at %s (external reachability unverified)",
+                 public_addr);
       }
     } else {
       log_warn("UPnP status: unavailable. Listener remains enabled; for "
@@ -358,7 +373,8 @@ asciichat_error_t session_server_like_run(const session_server_like_config_t *co
     log_info("UPnP status: disabled (requires a non-loopback IPv4 listener)");
   } else {
     log_info("UPnP status: disabled");
-    if (ipv4_listener && (!ipv4_has_value || strcmp(address, "0.0.0.0") == 0 || is_lan_ipv4(address))) {
+    if (ipv4_listener && (!ipv4_has_value || strcmp(address, "0.0.0.0") == 0 ||
+                          is_lan_ipv4(address))) {
       log_info("For connections from outside your LAN, try --port-forwarding "
                "or forward TCP port %d on your router.",
                port);
@@ -370,11 +386,14 @@ asciichat_error_t session_server_like_run(const session_server_like_config_t *co
   if (config->mdns.enabled) {
     g_mdns_ctx = asciichat_mdns_init();
     if (!g_mdns_ctx) {
-      LOG_ERRNO_IF_SET("Failed to initialize mDNS (non-fatal, LAN discovery disabled)");
+      LOG_ERRNO_IF_SET(
+          "Failed to initialize mDNS (non-fatal, LAN discovery disabled)");
       log_warn("mDNS disabled - LAN discovery will not be available");
     } else if (config->mdns.service_name) {
       // Immediate advertisement if service_name is provided
-      session_server_like_mdns_advertise(config->mdns.service_name, config->mdns.service_type, (uint16_t)port, NULL, 0);
+      session_server_like_mdns_advertise(config->mdns.service_name,
+                                         config->mdns.service_type,
+                                         (uint16_t)port, NULL, 0);
     }
   }
 
@@ -403,7 +422,8 @@ asciichat_error_t session_server_like_run(const session_server_like_config_t *co
   if (upnp_requested && network_server_websocket_enabled(g_network_server)) {
     // WebSocket binds independently of the raw TCP listener's address.
     asciichat_errno_scope_t ws_mapping_scope = errno_scope_begin();
-    if (nat_upnp_open((uint16_t)GET_OPTION(websocket_port), "ascii-chat WebSocket", &g_ws_upnp_ctx) != ASCIICHAT_OK) {
+    if (nat_upnp_open((uint16_t)GET_OPTION(websocket_port),
+                      "ascii-chat WebSocket", &g_ws_upnp_ctx) != ASCIICHAT_OK) {
       log_warn("WebSocket mapping unavailable; manually forward TCP port %d if "
                "needed",
                GET_OPTION(websocket_port));
@@ -414,10 +434,12 @@ asciichat_error_t session_server_like_run(const session_server_like_config_t *co
   if (g_upnp_ctx || g_ws_upnp_ctx) {
     atomic_store_bool(&g_upnp_stop, false);
     atomic_store_bool(&g_upnp_ready, false);
-    if (platform_thread_create(&g_upnp_thread, "upnp_renewal", upnp_renewal_thread, NULL) == 0) {
+    if (platform_thread_create(&g_upnp_thread, "upnp_renewal",
+                               upnp_renewal_thread, NULL) == 0) {
       g_upnp_thread_started = true;
     } else {
-      log_warn("NAT: could not start lease renewal; removing the temporary mapping");
+      log_warn(
+          "NAT: could not start lease renewal; removing the temporary mapping");
       nat_upnp_close(&g_upnp_ctx);
       nat_upnp_close(&g_ws_upnp_ctx);
     }
@@ -431,14 +453,16 @@ asciichat_error_t session_server_like_run(const session_server_like_config_t *co
   if (config->status_fn) {
     bool status_opt = GET_OPTION(status_screen);
     bool status_explicit = flags_explicit_state_was_set("status-screen");
-    if ((status_opt && terminal_is_interactive()) || (status_explicit && status_opt)) {
+    if ((status_opt && terminal_is_interactive()) ||
+        (status_explicit && status_opt)) {
       atomic_store_bool(&g_status_should_exit, false);
 
       // Store callback and user data for the lifetime of the status thread.
       g_status_fn = config->status_fn;
       g_status_user_data = config->status_user_data;
 
-      if (platform_thread_create(&g_status_screen_thread, "status_screen", status_screen_thread_func, NULL) == 0) {
+      if (platform_thread_create(&g_status_screen_thread, "status_screen",
+                                 status_screen_thread_func, NULL) == 0) {
         g_status_screen_thread_started = true;
         log_info("Status screen thread started");
       } else {
@@ -481,7 +505,8 @@ cleanup:
   /* 11. Stop status screen */
   if (g_status_screen_thread_started) {
     atomic_store_bool(&g_status_should_exit, true);
-    int join_result = thread_join_timeout(&g_status_screen_thread, NULL, 2000 * NS_PER_MS_INT);
+    int join_result = thread_join_timeout(&g_status_screen_thread, NULL,
+                                          2000 * NS_PER_MS_INT);
     if (join_result != 0) {
       log_warn("Status screen thread did not exit within 2s");
     }
@@ -501,7 +526,8 @@ cleanup:
   }
 
   network_server_destroy(&g_network_server);
-  stopped = session_quic_listeners_close(&g_quic_endpoint, &g_webtransport_endpoint);
+  stopped =
+      session_quic_listeners_close(&g_quic_endpoint, &g_webtransport_endpoint);
   if (stopped != ASCIICHAT_OK)
     return stopped;
 

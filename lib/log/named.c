@@ -34,12 +34,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-static int named_format_int(char *buffer, size_t capacity, const char *format, int value) {
+static int named_format_int(char *buffer, size_t capacity, const char *format,
+                            int value) {
   int (*writer)(char *, size_t, const char *, ...) = snprintf;
   return writer(buffer, capacity, format, value);
 }
 
-static int named_format_ptrdiff(char *buffer, size_t capacity, const char *format, ptrdiff_t value) {
+static int named_format_ptrdiff(char *buffer, size_t capacity,
+                                const char *format, ptrdiff_t value) {
   int (*writer)(char *, size_t, const char *, ...) = snprintf;
   return writer(buffer, capacity, format, value);
 }
@@ -86,7 +88,9 @@ static bool is_type_in_registry(const char *type_str, size_t type_len) {
  * Walks backwards from hex address to find "keyword=" pattern where keyword is
  * a known pointer-type name (transport, client, socket, mutex, etc.).
  */
-static const char *find_hex_type_prefix_start(const char *start, const char *p, const char **out_type, size_t *out_type_len) {
+static const char *find_hex_type_prefix_start(const char *start, const char *p,
+                                              const char **out_type,
+                                              size_t *out_type_len) {
   *out_type = NULL;
   *out_type_len = 0;
 
@@ -121,11 +125,14 @@ static const char *find_hex_type_prefix_start(const char *start, const char *p, 
     const char *type;
     size_t len;
   } known_types[] = {
-      {"transport", 9}, {"client", 6}, {"context", 7}, {"crypto", 6}, {"websocket", 9}, {"mutex", 5}, {"rwlock", 6}, {"cond", 4}, {"thread", 6}, {"socket", 6}, {"connection", 10},
+      {"transport", 9}, {"client", 6}, {"context", 7},     {"crypto", 6},
+      {"websocket", 9}, {"mutex", 5},  {"rwlock", 6},      {"cond", 4},
+      {"thread", 6},    {"socket", 6}, {"connection", 10},
   };
 
   for (size_t i = 0; i < sizeof(known_types) / sizeof(known_types[0]); i++) {
-    if (word_len == known_types[i].len && strncmp(check, known_types[i].type, word_len) == 0) {
+    if (word_len == known_types[i].len &&
+        strncmp(check, known_types[i].type, word_len) == 0) {
       *out_type = check;
       *out_type_len = word_len;
       return check;
@@ -152,7 +159,8 @@ static const char *find_fd_prefix_start(const char *start, const char *p) {
   const char *initial_pos = p - 1;
   const char *word_start = initial_pos;
   /* Skip back over whitespace, '=', ':' */
-  while (word_start > start && (*word_start == ' ' || *word_start == '\t' || *word_start == '=' || *word_start == ':')) {
+  while (word_start > start && (*word_start == ' ' || *word_start == '\t' ||
+                                *word_start == '=' || *word_start == ':')) {
     word_start--;
   }
 
@@ -174,8 +182,11 @@ static const char *find_fd_prefix_start(const char *start, const char *p) {
 
     size_t word_len = word_start - check + 1;
     if (word_len >= 2) {
-      if ((word_len == 2 && strncasecmp(check, "fd", 2) == 0) || (word_len == 4 && strncasecmp(check, "file", 4) == 0) || (word_len == 6 && strncasecmp(check, "socket", 6) == 0) ||
-          (word_len == 6 && strncasecmp(check, "sockfd", 6) == 0) || (word_len == 10 && strncasecmp(check, "descriptor", 10) == 0)) {
+      if ((word_len == 2 && strncasecmp(check, "fd", 2) == 0) ||
+          (word_len == 4 && strncasecmp(check, "file", 4) == 0) ||
+          (word_len == 6 && strncasecmp(check, "socket", 6) == 0) ||
+          (word_len == 6 && strncasecmp(check, "sockfd", 6) == 0) ||
+          (word_len == 10 && strncasecmp(check, "descriptor", 10) == 0)) {
         return check; /* Return start of keyword */
       }
     }
@@ -194,14 +205,17 @@ static const char *find_fd_prefix_start(const char *start, const char *p) {
  * Walks backwards from position p to find "packet type", "packet (%d)", "packet
  * %d", etc. Returns pointer to the first character of the keyword.
  */
-static const char *find_packet_type_prefix_start(const char *start, const char *p) {
+static const char *find_packet_type_prefix_start(const char *start,
+                                                 const char *p) {
   if (p == start)
     return p;
 
   const char *initial_pos = p - 1;
   const char *word_start = initial_pos;
   /* Skip back over whitespace, '=', ':', '(' */
-  while (word_start > start && (*word_start == ' ' || *word_start == '\t' || *word_start == '=' || *word_start == ':' || *word_start == '(')) {
+  while (word_start > start &&
+         (*word_start == ' ' || *word_start == '\t' || *word_start == '=' ||
+          *word_start == ':' || *word_start == '(')) {
     word_start--;
   }
 
@@ -223,12 +237,14 @@ static const char *find_packet_type_prefix_start(const char *start, const char *
     if (word_len >= 4 && strncasecmp(check, "type", 4) == 0) {
       /* Look for "packet" before "type" */
       const char *packet_check = check - 1;
-      while (packet_check > start && (*packet_check == ' ' || *packet_check == '\t')) {
+      while (packet_check > start &&
+             (*packet_check == ' ' || *packet_check == '\t')) {
         packet_check--;
       }
       if (packet_check > start) {
         const char *packet_start = packet_check;
-        while (packet_start > start && (isalnum(*packet_start) || *packet_start == '_')) {
+        while (packet_start > start &&
+               (isalnum(*packet_start) || *packet_start == '_')) {
           packet_start--;
         }
         packet_start++;
@@ -284,18 +300,23 @@ static int parse_decimal_digits(const char *start, const char **end) {
   return value;
 }
 
-static bool write_formatted_packet_type(int pkt_value, const char *name, char *output, size_t output_size, size_t *out_pos) {
+static bool write_formatted_packet_type(int pkt_value, const char *name,
+                                        char *output, size_t output_size,
+                                        size_t *out_pos) {
   named_metadata_t metadata;
-  const char *fmt_spec = named_packet_metadata_copy(pkt_value, &metadata) ? metadata.format : "%d";
+  const char *fmt_spec =
+      named_packet_metadata_copy(pkt_value, &metadata) ? metadata.format : "%d";
 
   char id_buffer[LOG_NAMED_ID_BUFFER_SIZE];
-  int id_written = named_format_int(id_buffer, sizeof(id_buffer), fmt_spec, pkt_value);
+  int id_written =
+      named_format_int(id_buffer, sizeof(id_buffer), fmt_spec, pkt_value);
   if (id_written <= 0 || id_written >= (int)sizeof(id_buffer)) {
     return false;
   }
 
   char temp_output[LOG_NAMED_TEMP_OUTPUT_BUFFER_SIZE];
-  int temp_written = snprintf(temp_output, sizeof(temp_output), "packet_type/%s (pkt_type=%s)", name, id_buffer);
+  int temp_written = snprintf(temp_output, sizeof(temp_output),
+                              "packet_type/%s (pkt_type=%s)", name, id_buffer);
   if (temp_written <= 0 || (size_t)temp_written >= sizeof(temp_output)) {
     return false;
   }
@@ -309,18 +330,22 @@ static bool write_formatted_packet_type(int pkt_value, const char *name, char *o
   return true;
 }
 
-static bool write_formatted_fd(int fd_value, const char *name, char *output, size_t output_size, size_t *out_pos) {
+static bool write_formatted_fd(int fd_value, const char *name, char *output,
+                               size_t output_size, size_t *out_pos) {
   named_metadata_t metadata;
-  const char *fmt_spec = named_fd_metadata_copy(fd_value, &metadata) ? metadata.format : "%d";
+  const char *fmt_spec =
+      named_fd_metadata_copy(fd_value, &metadata) ? metadata.format : "%d";
 
   char id_buffer[LOG_NAMED_ID_BUFFER_SIZE];
-  int id_written = named_format_int(id_buffer, sizeof(id_buffer), fmt_spec, fd_value);
+  int id_written =
+      named_format_int(id_buffer, sizeof(id_buffer), fmt_spec, fd_value);
   if (id_written <= 0 || id_written >= (int)sizeof(id_buffer)) {
     return false;
   }
 
   char temp_output[LOG_NAMED_TEMP_OUTPUT_BUFFER_SIZE];
-  int temp_written = snprintf(temp_output, sizeof(temp_output), "fd/%s (fd=%s)", name, id_buffer);
+  int temp_written = snprintf(temp_output, sizeof(temp_output), "fd/%s (fd=%s)",
+                              name, id_buffer);
   if (temp_written <= 0 || (size_t)temp_written >= sizeof(temp_output)) {
     return false;
   }
@@ -334,7 +359,9 @@ static bool write_formatted_fd(int fd_value, const char *name, char *output, siz
   return true;
 }
 
-static bool copy_unformatted_decimal(const char *int_start, const char *int_end, char *output, size_t output_size, size_t *out_pos) {
+static bool copy_unformatted_decimal(const char *int_start, const char *int_end,
+                                     char *output, size_t output_size,
+                                     size_t *out_pos) {
   size_t int_len = int_end - int_start;
   if (int_len >= output_size - *out_pos) {
     return false;
@@ -346,7 +373,8 @@ static bool copy_unformatted_decimal(const char *int_start, const char *int_end,
 
 /* --- Type= pattern detection and parsing --- */
 static bool is_type_equals_pattern(const char *p) {
-  return p[0] == 't' && p[1] == 'y' && p[2] == 'p' && p[3] == 'e' && p[4] == '=';
+  return p[0] == 't' && p[1] == 'y' && p[2] == 'p' && p[3] == 'e' &&
+         p[4] == '=';
 }
 
 static bool type_equals_inside_parens(const char *p, const char *message) {
@@ -361,18 +389,23 @@ static bool type_equals_inside_parens(const char *p, const char *message) {
   return back >= message && *back == '(';
 }
 
-static bool write_formatted_type_equals(int pkt_value, const char *name, char *output, size_t output_size, size_t *out_pos) {
+static bool write_formatted_type_equals(int pkt_value, const char *name,
+                                        char *output, size_t output_size,
+                                        size_t *out_pos) {
   named_metadata_t metadata;
-  const char *fmt_spec = named_packet_metadata_copy(pkt_value, &metadata) ? metadata.format : "%d";
+  const char *fmt_spec =
+      named_packet_metadata_copy(pkt_value, &metadata) ? metadata.format : "%d";
 
   char id_buffer[LOG_NAMED_ID_BUFFER_SIZE];
-  int id_written = named_format_int(id_buffer, sizeof(id_buffer), fmt_spec, pkt_value);
+  int id_written =
+      named_format_int(id_buffer, sizeof(id_buffer), fmt_spec, pkt_value);
   if (id_written <= 0 || id_written >= (int)sizeof(id_buffer)) {
     return false;
   }
 
   char temp_output[LOG_NAMED_TEMP_OUTPUT_BUFFER_SIZE];
-  int temp_written = snprintf(temp_output, sizeof(temp_output), "packet_type/%s (type=%s)", name, id_buffer);
+  int temp_written = snprintf(temp_output, sizeof(temp_output),
+                              "packet_type/%s (type=%s)", name, id_buffer);
   if (temp_written <= 0 || (size_t)temp_written >= sizeof(temp_output)) {
     return false;
   }
@@ -407,14 +440,18 @@ static void copy_char_to_output(char *output, size_t *out_pos, char c) {
  * @param p Current position in input (updated to skip past hex address)
  * @return true if transformation was applied, false otherwise
  */
-static bool try_format_hex_address(const char *message, const char *hex_start, char *output, size_t output_size, size_t *out_pos, const char **p) {
+static bool try_format_hex_address(const char *message, const char *hex_start,
+                                   char *output, size_t output_size,
+                                   size_t *out_pos, const char **p) {
   const char *hex_ptr = hex_start + 2; /* Skip "0x" */
 
   /* Parse hex digits */
   uintptr_t address = 0;
   int hex_count = 0;
   while (*hex_ptr && isxdigit(*hex_ptr) && hex_count < 16) {
-    address = (address << 4) | (unsigned int)(*hex_ptr > '9' ? (*hex_ptr | 0x20) - 'a' + 10 : *hex_ptr - '0');
+    address = (address << 4) |
+              (unsigned int)(*hex_ptr > '9' ? (*hex_ptr | 0x20) - 'a' + 10
+                                            : *hex_ptr - '0');
     hex_ptr++;
     hex_count++;
   }
@@ -433,7 +470,8 @@ static bool try_format_hex_address(const char *message, const char *hex_start, c
    * "transport=0x1234") */
   const char *prefix_type = NULL;
   size_t prefix_type_len = 0;
-  const char *prefix_start = find_hex_type_prefix_start(message, hex_start, &prefix_type, &prefix_type_len);
+  const char *prefix_start = find_hex_type_prefix_start(
+      message, hex_start, &prefix_type, &prefix_type_len);
   bool has_type_prefix = (prefix_type != NULL && prefix_start != hex_start);
 
   /* Check if address is registered */
@@ -444,7 +482,8 @@ static bool try_format_hex_address(const char *message, const char *hex_start, c
     const char *fmt_spec = metadata.format;
 
     char id_buffer[LOG_NAMED_ID_EXTENDED_BUFFER_SIZE];
-    int id_written = named_format_ptrdiff(id_buffer, sizeof(id_buffer), fmt_spec, (ptrdiff_t)address);
+    int id_written = named_format_ptrdiff(id_buffer, sizeof(id_buffer),
+                                          fmt_spec, (ptrdiff_t)address);
     if (id_written <= 0 || id_written >= (int)sizeof(id_buffer)) {
       return false;
     }
@@ -453,7 +492,8 @@ static bool try_format_hex_address(const char *message, const char *hex_start, c
 
     /* Backtrack type prefix if it matches the registered type to avoid
      * redundancy (e.g., "transport=transport/name" becomes "transport/name") */
-    if (has_type_prefix && prefix_type_len == strlen(type) && strncmp(prefix_type, type, prefix_type_len) == 0) {
+    if (has_type_prefix && prefix_type_len == strlen(type) &&
+        strncmp(prefix_type, type, prefix_type_len) == 0) {
       size_t prefix_len = hex_start - prefix_start;
       if (*out_pos >= prefix_len) {
         *out_pos -= prefix_len;
@@ -461,7 +501,8 @@ static bool try_format_hex_address(const char *message, const char *hex_start, c
     }
 
     char temp_output[LOG_NAMED_TEMP_OUTPUT_BUFFER_SIZE];
-    int temp_written = snprintf(temp_output, sizeof(temp_output), "%s/%s (%s)", type, name, id_buffer);
+    int temp_written = snprintf(temp_output, sizeof(temp_output), "%s/%s (%s)",
+                                type, name, id_buffer);
     if (temp_written <= 0 || (size_t)temp_written >= sizeof(temp_output)) {
       *out_pos = saved_pos;
       return false;
@@ -495,7 +536,8 @@ static bool try_format_hex_address(const char *message, const char *hex_start, c
     type_str[prefix_type_len] = '\0';
 
     char temp_output[LOG_NAMED_TEMP_OUTPUT_BUFFER_SIZE];
-    int temp_written = snprintf(temp_output, sizeof(temp_output), "%s/(null)", type_str);
+    int temp_written =
+        snprintf(temp_output, sizeof(temp_output), "%s/(null)", type_str);
     if (temp_written <= 0 || (size_t)temp_written >= sizeof(temp_output)) {
       *out_pos = saved_pos;
       return false;
@@ -515,7 +557,8 @@ static bool try_format_hex_address(const char *message, const char *hex_start, c
   return false;
 }
 
-int log_named_format_message(const char *message, char *output, size_t output_size) {
+int log_named_format_message(const char *message, char *output,
+                             size_t output_size) {
   if (!message || !output || output_size == 0) {
     return -1;
   }
@@ -528,7 +571,8 @@ int log_named_format_message(const char *message, char *output, size_t output_si
     /* Look for "0x" prefix indicating a hex address */
     if (*p == '0' && *(p + 1) == 'x' && isxdigit(*(p + 2))) {
       const char *hex_start = p;
-      if (try_format_hex_address(message, hex_start, output, output_size, &out_pos, &p)) {
+      if (try_format_hex_address(message, hex_start, output, output_size,
+                                 &out_pos, &p)) {
         any_transformed = true;
         continue;
       }
@@ -554,7 +598,8 @@ int log_named_format_message(const char *message, char *output, size_t output_si
       int digit_count = 0;
 
       /* Parse decimal digits */
-      while (*p && isdigit(*p) && digit_count < 6) { /* FDs rarely exceed 999999 */
+      while (*p && isdigit(*p) &&
+             digit_count < 6) { /* FDs rarely exceed 999999 */
         fd_value = fd_value * 10 + (*p - '0');
         p++;
         digit_count++;
@@ -585,7 +630,9 @@ int log_named_format_message(const char *message, char *output, size_t output_si
           check++;
 
           size_t prefix_len = eq_pos - check;
-          if ((prefix_len == 2 && strncmp(check, "fd", 2) == 0) || (prefix_len == 6 && strncmp(check, "socket", 6) == 0) || (prefix_len == 6 && strncmp(check, "sockfd", 6) == 0) ||
+          if ((prefix_len == 2 && strncmp(check, "fd", 2) == 0) ||
+              (prefix_len == 6 && strncmp(check, "socket", 6) == 0) ||
+              (prefix_len == 6 && strncmp(check, "sockfd", 6) == 0) ||
               (prefix_len == 8 && strncmp(check, "pkt_type", 8) == 0)) {
             /* Only mark as already-formatted if inside formatted output:
              * - "(" before keyword: parenthesized value like "(sockfd=15)"
@@ -595,7 +642,8 @@ int log_named_format_message(const char *message, char *output, size_t output_si
             const char *before_kw = check - 1;
             while (before_kw > message && isspace(*before_kw))
               before_kw--;
-            if (before_kw >= message && (*before_kw == '(' || *before_kw == '/')) {
+            if (before_kw >= message &&
+                (*before_kw == '(' || *before_kw == '/')) {
               is_already_formatted = true;
             }
           }
@@ -629,7 +677,8 @@ int log_named_format_message(const char *message, char *output, size_t output_si
              * 1. Preceded by "(" - ensures pattern looks like "(type/name ...)"
              * 2. Type exists in registry - prevents false positives on random
              * text */
-            if (before_type >= message && *before_type == '(' && is_type_in_registry(type_start, type_len)) {
+            if (before_type >= message && *before_type == '(' &&
+                is_type_in_registry(type_start, type_len)) {
               is_already_formatted = true;
             }
           }
@@ -637,11 +686,15 @@ int log_named_format_message(const char *message, char *output, size_t output_si
       }
 
       /* Check if this is a registered packet type */
-      if (!is_already_formatted && digit_count > 0 && has_packet_type_prefix(message, int_start)) {
+      if (!is_already_formatted && digit_count > 0 &&
+          has_packet_type_prefix(message, int_start)) {
         named_metadata_t metadata;
-        const char *name = named_packet_metadata_copy(fd_value, &metadata) ? metadata.name : NULL;
+        const char *name = named_packet_metadata_copy(fd_value, &metadata)
+                               ? metadata.name
+                               : NULL;
         if (name) {
-          const char *prefix_start = find_packet_type_prefix_start(message, int_start);
+          const char *prefix_start =
+              find_packet_type_prefix_start(message, int_start);
           size_t prefix_len = int_start - prefix_start;
           size_t saved_pos = out_pos;
 
@@ -649,7 +702,8 @@ int log_named_format_message(const char *message, char *output, size_t output_si
             out_pos -= prefix_len;
           }
 
-          if (write_formatted_packet_type(fd_value, name, output, output_size, &out_pos)) {
+          if (write_formatted_packet_type(fd_value, name, output, output_size,
+                                          &out_pos)) {
             any_transformed = true;
             continue;
           }
@@ -659,11 +713,14 @@ int log_named_format_message(const char *message, char *output, size_t output_si
       }
 
       /* Check if this is a registered file descriptor */
-      if (!is_already_formatted && digit_count > 0 && has_fd_prefix(message, int_start)) {
+      if (!is_already_formatted && digit_count > 0 &&
+          has_fd_prefix(message, int_start)) {
         named_metadata_t metadata;
-        const char *name = named_fd_metadata_copy(fd_value, &metadata) ? metadata.name : NULL;
+        const char *name =
+            named_fd_metadata_copy(fd_value, &metadata) ? metadata.name : NULL;
         const char *reg_type = NULL;
-        if (!name && named_metadata_copy((uintptr_t)(intptr_t)fd_value, &metadata)) {
+        if (!name &&
+            named_metadata_copy((uintptr_t)(intptr_t)fd_value, &metadata)) {
           name = metadata.name;
           reg_type = metadata.type;
         }
@@ -691,18 +748,22 @@ int log_named_format_message(const char *message, char *output, size_t output_si
               memcpy(kw_buf, prefix_start, kw_len);
               kw_buf[kw_len] = '\0';
             } else {
-              snprintf(kw_buf, sizeof(kw_buf), "%.*s", (int)(sizeof(kw_buf) - 1), reg_type);
+              snprintf(kw_buf, sizeof(kw_buf), "%.*s",
+                       (int)(sizeof(kw_buf) - 1), reg_type);
             }
 
             char temp[LOG_NAMED_TEMP_BUFFER_SIZE];
-            int written = snprintf(temp, sizeof(temp), "%s/%s (%s=%d)", reg_type, name, kw_buf, fd_value);
-            if (written > 0 && (size_t)written < sizeof(temp) && out_pos + (size_t)written < output_size - 1) {
+            int written = snprintf(temp, sizeof(temp), "%s/%s (%s=%d)",
+                                   reg_type, name, kw_buf, fd_value);
+            if (written > 0 && (size_t)written < sizeof(temp) &&
+                out_pos + (size_t)written < output_size - 1) {
               memcpy(output + out_pos, temp, (size_t)written);
               out_pos += (size_t)written;
               formatted = true;
             }
           } else {
-            formatted = write_formatted_fd(fd_value, name, output, output_size, &out_pos);
+            formatted = write_formatted_fd(fd_value, name, output, output_size,
+                                           &out_pos);
           }
 
           if (formatted) {
@@ -715,20 +776,25 @@ int log_named_format_message(const char *message, char *output, size_t output_si
       }
 
       /* Not a registered FD or formatting failed - copy original number */
-      if (!copy_unformatted_decimal(int_start, p, output, output_size, &out_pos)) {
+      if (!copy_unformatted_decimal(int_start, p, output, output_size,
+                                    &out_pos)) {
         break;
       }
     } else {
       /* Check if this is the start of "type=DIGIT" pattern */
-      if (*p == 't' && p + 4 < message + strlen(message) && is_type_equals_pattern(p)) {
+      if (*p == 't' && p + 4 < message + strlen(message) &&
+          is_type_equals_pattern(p)) {
         if (!type_equals_inside_parens(p, message)) {
           const char *digit_end = p + 5;
           int pkt_value = parse_decimal_digits(digit_end, &digit_end);
 
           if (pkt_value > 0) {
             named_metadata_t metadata;
-            const char *name = named_packet_metadata_copy(pkt_value, &metadata) ? metadata.name : NULL;
-            if (name && write_formatted_type_equals(pkt_value, name, output, output_size, &out_pos)) {
+            const char *name = named_packet_metadata_copy(pkt_value, &metadata)
+                                   ? metadata.name
+                                   : NULL;
+            if (name && write_formatted_type_equals(pkt_value, name, output,
+                                                    output_size, &out_pos)) {
               p = digit_end;
               any_transformed = true;
               continue;
@@ -777,7 +843,8 @@ const char *log_named_format_or_original(const char *message) {
                                 transforming already-transformed output) */
 
   for (size_t iter = 0; iter < max_iterations; iter++) {
-    int result = log_named_format_message(current, format_buffer, sizeof(format_buffer));
+    int result =
+        log_named_format_message(current, format_buffer, sizeof(format_buffer));
 
     if (result <= 0) {
       /* No transformation was made, we've reached a fixpoint */
@@ -796,9 +863,11 @@ const char *log_named_format_or_original(const char *message) {
       current = format_buffer;
     } else {
       /* Subsequent iterations, swap buffers */
-      asciichat_error_t strcpy_result = SAFE_STRCPY(work_buffer, sizeof(work_buffer), format_buffer);
+      asciichat_error_t strcpy_result =
+          SAFE_STRCPY(work_buffer, sizeof(work_buffer), format_buffer);
       if (strcpy_result != ASCIICHAT_OK) {
-        log_error("Failed to copy format buffer: %s", asciichat_error_format(NULL, strcpy_result));
+        log_error("Failed to copy format buffer: %s",
+                  asciichat_error_format(NULL, strcpy_result));
         return format_buffer;
       }
       current = work_buffer;
@@ -851,7 +920,8 @@ const char *colorize_named_string(const char *name_str) {
   /* Extract type (before slash) */
   size_t type_len = slash - name_str;
   char type_buf[LOG_NAMED_TYPE_EXTENDED_BUFFER_SIZE];
-  size_t copy_len = type_len < sizeof(type_buf) - 1 ? type_len : sizeof(type_buf) - 1;
+  size_t copy_len =
+      type_len < sizeof(type_buf) - 1 ? type_len : sizeof(type_buf) - 1;
   memcpy(type_buf, name_str, copy_len);
   type_buf[copy_len] = '\0';
 
@@ -870,7 +940,8 @@ const char *colorize_named_string(const char *name_str) {
   }
 
   char name_buf[LOG_NAMED_NAME_BUFFER_SIZE];
-  size_t name_copy_len = name_len < sizeof(name_buf) - 1 ? name_len : sizeof(name_buf) - 1;
+  size_t name_copy_len =
+      name_len < sizeof(name_buf) - 1 ? name_len : sizeof(name_buf) - 1;
   memcpy(name_buf, name_start, name_copy_len);
   name_buf[name_copy_len] = '\0';
 
@@ -886,17 +957,21 @@ const char *colorize_named_string(const char *name_str) {
     if (addr_end) {
       size_t addr_len = addr_end - addr_start;
       char addr_buf[LOG_NAMED_ADDR_BUFFER_SIZE];
-      size_t addr_copy_len = addr_len < sizeof(addr_buf) - 1 ? addr_len : sizeof(addr_buf) - 1;
+      size_t addr_copy_len =
+          addr_len < sizeof(addr_buf) - 1 ? addr_len : sizeof(addr_buf) - 1;
       memcpy(addr_buf, addr_start, addr_copy_len);
       addr_buf[addr_copy_len] = '\0';
 
       const char *addr_colored = colored_string(LOG_COLOR_GREY, addr_buf);
-      safe_snprintf(current_buf, COLORIZE_BUFFER_SIZE, "%s/%s (%s)", type_colored, name_colored, addr_colored);
+      safe_snprintf(current_buf, COLORIZE_BUFFER_SIZE, "%s/%s (%s)",
+                    type_colored, name_colored, addr_colored);
     } else {
-      safe_snprintf(current_buf, COLORIZE_BUFFER_SIZE, "%s/%s %s", type_colored, name_colored, paren);
+      safe_snprintf(current_buf, COLORIZE_BUFFER_SIZE, "%s/%s %s", type_colored,
+                    name_colored, paren);
     }
   } else {
-    safe_snprintf(current_buf, COLORIZE_BUFFER_SIZE, "%s/%s", type_colored, name_colored);
+    safe_snprintf(current_buf, COLORIZE_BUFFER_SIZE, "%s/%s", type_colored,
+                  name_colored);
   }
 
   return current_buf;

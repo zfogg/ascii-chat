@@ -15,8 +15,8 @@ typedef struct {
   bool url;
 } media_playlist_item_t;
 
-/** Owned playlist. Initialize to zero and release with media_playlist_destroy().
- * Use media_playlist_copy() for an independent copy.
+/** Owned playlist. Initialize to zero and release with
+ * media_playlist_destroy(). Use media_playlist_copy() for an independent copy.
  */
 typedef struct {
   media_playlist_item_t *items;

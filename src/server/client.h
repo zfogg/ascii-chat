@@ -79,8 +79,11 @@ extern rwlock_t g_client_manager_rwlock;
 extern bool g_client_manager_rwlock_initialized;
 
 // Client management functions
-client_info_t *add_transport_client(server_context_t *server_ctx, acip_transport_t *transport, const char *client_ip);
-int start_transport_client_threads(server_context_t *server_ctx, const char *client_id);
+client_info_t *add_transport_client(server_context_t *server_ctx,
+                                    acip_transport_t *transport,
+                                    const char *client_ip);
+int start_transport_client_threads(server_context_t *server_ctx,
+                                   const char *client_id);
 int remove_client(server_context_t *server_ctx, const char *client_id);
 client_info_t *find_client_by_id(const char *client_id);
 void cleanup_client_media_buffers(client_info_t *client);

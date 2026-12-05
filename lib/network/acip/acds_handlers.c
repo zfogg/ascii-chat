@@ -28,7 +28,9 @@
 // =============================================================================
 
 // ACDS handler function signature
-typedef asciichat_error_t (*acip_acds_handler_func_t)(const void *payload, size_t payload_len, acip_transport_t *transport, const char *client_ip, const acip_acds_callbacks_t *callbacks);
+typedef asciichat_error_t (*acip_acds_handler_func_t)(
+    const void *payload, size_t payload_len, acip_transport_t *transport,
+    const char *client_ip, const acip_acds_callbacks_t *callbacks);
 
 // Hash table for O(1) packet dispatch
 #define ACDS_HASH_SIZE 32
@@ -45,7 +47,8 @@ typedef struct {
 
 #define ACDS_HASH(type) ((type) % ACDS_HASH_SIZE)
 
-static inline int acds_handler_hash_lookup(const acds_hash_entry_t *table, packet_type_t type) {
+static inline int acds_handler_hash_lookup(const acds_hash_entry_t *table,
+                                           packet_type_t type) {
   uint32_t h = ACDS_HASH(type);
   for (int i = 0; i < ACDS_HASH_SIZE; i++) {
     uint32_t slot = (h + i) % ACDS_HASH_SIZE;
@@ -61,17 +64,49 @@ static inline int acds_handler_hash_lookup(const acds_hash_entry_t *table, packe
 // Forward Declarations
 // =============================================================================
 
-static asciichat_error_t handle_acds_session_create(const void *payload, size_t payload_len, acip_transport_t *transport, const char *client_ip, const acip_acds_callbacks_t *callbacks);
-static asciichat_error_t handle_acds_session_lookup(const void *payload, size_t payload_len, acip_transport_t *transport, const char *client_ip, const acip_acds_callbacks_t *callbacks);
-static asciichat_error_t handle_acds_session_join(const void *payload, size_t payload_len, acip_transport_t *transport, const char *client_ip, const acip_acds_callbacks_t *callbacks);
-static asciichat_error_t handle_acds_session_leave(const void *payload, size_t payload_len, acip_transport_t *transport, const char *client_ip, const acip_acds_callbacks_t *callbacks);
-static asciichat_error_t handle_acds_webrtc_sdp(const void *payload, size_t payload_len, acip_transport_t *transport, const char *client_ip, const acip_acds_callbacks_t *callbacks);
-static asciichat_error_t handle_acds_webrtc_ice(const void *payload, size_t payload_len, acip_transport_t *transport, const char *client_ip, const acip_acds_callbacks_t *callbacks);
-static asciichat_error_t handle_acds_ping(const void *payload, size_t payload_len, acip_transport_t *transport, const char *client_ip, const acip_acds_callbacks_t *callbacks);
-static asciichat_error_t handle_acds_pong(const void *payload, size_t payload_len, acip_transport_t *transport, const char *client_ip, const acip_acds_callbacks_t *callbacks);
-static asciichat_error_t handle_acds_host_announcement(const void *payload, size_t payload_len, acip_transport_t *transport, const char *client_ip, const acip_acds_callbacks_t *callbacks);
-static asciichat_error_t handle_acds_host_lost(const void *payload, size_t payload_len, acip_transport_t *transport, const char *client_ip, const acip_acds_callbacks_t *callbacks);
-static asciichat_error_t handle_acds_network_quality(const void *payload, size_t payload_len, acip_transport_t *transport, const char *client_ip, const acip_acds_callbacks_t *callbacks);
+static asciichat_error_t
+handle_acds_session_create(const void *payload, size_t payload_len,
+                           acip_transport_t *transport, const char *client_ip,
+                           const acip_acds_callbacks_t *callbacks);
+static asciichat_error_t
+handle_acds_session_lookup(const void *payload, size_t payload_len,
+                           acip_transport_t *transport, const char *client_ip,
+                           const acip_acds_callbacks_t *callbacks);
+static asciichat_error_t
+handle_acds_session_join(const void *payload, size_t payload_len,
+                         acip_transport_t *transport, const char *client_ip,
+                         const acip_acds_callbacks_t *callbacks);
+static asciichat_error_t
+handle_acds_session_leave(const void *payload, size_t payload_len,
+                          acip_transport_t *transport, const char *client_ip,
+                          const acip_acds_callbacks_t *callbacks);
+static asciichat_error_t
+handle_acds_webrtc_sdp(const void *payload, size_t payload_len,
+                       acip_transport_t *transport, const char *client_ip,
+                       const acip_acds_callbacks_t *callbacks);
+static asciichat_error_t
+handle_acds_webrtc_ice(const void *payload, size_t payload_len,
+                       acip_transport_t *transport, const char *client_ip,
+                       const acip_acds_callbacks_t *callbacks);
+static asciichat_error_t
+handle_acds_ping(const void *payload, size_t payload_len,
+                 acip_transport_t *transport, const char *client_ip,
+                 const acip_acds_callbacks_t *callbacks);
+static asciichat_error_t
+handle_acds_pong(const void *payload, size_t payload_len,
+                 acip_transport_t *transport, const char *client_ip,
+                 const acip_acds_callbacks_t *callbacks);
+static asciichat_error_t handle_acds_host_announcement(
+    const void *payload, size_t payload_len, acip_transport_t *transport,
+    const char *client_ip, const acip_acds_callbacks_t *callbacks);
+static asciichat_error_t
+handle_acds_host_lost(const void *payload, size_t payload_len,
+                      acip_transport_t *transport, const char *client_ip,
+                      const acip_acds_callbacks_t *callbacks);
+static asciichat_error_t
+handle_acds_network_quality(const void *payload, size_t payload_len,
+                            acip_transport_t *transport, const char *client_ip,
+                            const acip_acds_callbacks_t *callbacks);
 
 // ACDS handler dispatch table
 static const acip_acds_handler_func_t g_acds_handlers[ACDS_HANDLER_COUNT] = {
@@ -109,8 +144,13 @@ static const acds_hash_entry_t g_acds_handler_hash[ACDS_HASH_SIZE] = {
 // Public API
 // =============================================================================
 
-asciichat_error_t acip_handle_acds_packet(acip_transport_t *transport, packet_type_t type, const void *payload, size_t payload_len, const char *client_ip, const acip_acds_callbacks_t *callbacks) {
-  stats_runtime_packet(transport ? transport->stats_peer : NULL, type, payload_len, false, true);
+asciichat_error_t
+acip_handle_acds_packet(acip_transport_t *transport, packet_type_t type,
+                        const void *payload, size_t payload_len,
+                        const char *client_ip,
+                        const acip_acds_callbacks_t *callbacks) {
+  stats_runtime_packet(transport ? transport->stats_peer : NULL, type,
+                       payload_len, false, true);
   if (!callbacks) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid callbacks");
   }
@@ -125,22 +165,28 @@ asciichat_error_t acip_handle_acds_packet(acip_transport_t *transport, packet_ty
   if ((unsigned)type == CONSENSUS_HANDOFF_PACKET) {
     if (!callbacks->on_handoff)
       return SET_ERRNO(ERROR_INVALID_STATE, "Handoff unsupported");
-    return callbacks->on_handoff(payload, payload_len, transport, callbacks->app_ctx);
+    return callbacks->on_handoff(payload, payload_len, transport,
+                                 callbacks->app_ctx);
   }
 
   // O(1) dispatch via hash table lookup
   int idx = acds_handler_hash_lookup(g_acds_handler_hash, type);
   if (idx < 0) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Unhandled ACDS packet type: %d from %s", type, client_ip);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Unhandled ACDS packet type: %d from %s", type, client_ip);
   }
 
   if (type == PACKET_TYPE_ACIP_NETWORK_QUALITY) {
-    log_debug_every(US_PER_SEC_INT, "★ ACIP_HANDLE_ACDS_PACKET: Found handler at index=%d", idx);
+    log_debug_every(US_PER_SEC_INT,
+                    "★ ACIP_HANDLE_ACDS_PACKET: Found handler at index=%d",
+                    idx);
   }
 
   uint64_t stats_start = time_get_ns();
-  asciichat_error_t result = g_acds_handlers[idx](payload, payload_len, transport, client_ip, callbacks);
-  stats_duration_record(stats_runtime_scope(), STATS_DURATION_REQUEST, time_get_ns() - stats_start);
+  asciichat_error_t result = g_acds_handlers[idx](
+      payload, payload_len, transport, client_ip, callbacks);
+  stats_duration_record(stats_runtime_scope(), STATS_DURATION_REQUEST,
+                        time_get_ns() - stats_start);
   if (result != ASCIICHAT_OK)
     stats_counter_add(stats_runtime_scope(), STATS_COUNTER_REQUEST_FAILURES, 1);
   return result;
@@ -150,22 +196,30 @@ asciichat_error_t acip_handle_acds_packet(acip_transport_t *transport, packet_ty
 // ACDS Handler Implementations
 // =============================================================================
 
-static asciichat_error_t handle_acds_session_create(const void *payload, size_t payload_len, acip_transport_t *transport, const char *client_ip, const acip_acds_callbacks_t *callbacks) {
+static asciichat_error_t
+handle_acds_session_create(const void *payload, size_t payload_len,
+                           acip_transport_t *transport, const char *client_ip,
+                           const acip_acds_callbacks_t *callbacks) {
   if (!callbacks->on_session_create) {
     return ASCIICHAT_OK;
   }
 
   if (payload_len < sizeof(acip_session_create_t)) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "SESSION_CREATE payload too small from %s", client_ip);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "SESSION_CREATE payload too small from %s", client_ip);
   }
 
   const acip_session_create_t *req = (const acip_session_create_t *)payload;
 
-  if (req->reserved_string_len >= ACIP_MAX_SESSION_STRING_LEN || payload_len < sizeof(*req) + req->reserved_string_len || !memchr(req->server_address, '\0', sizeof(req->server_address)) ||
-      (req->has_password && !memchr(req->password_hash, '\0', sizeof(req->password_hash))))
+  if (req->reserved_string_len >= ACIP_MAX_SESSION_STRING_LEN ||
+      payload_len < sizeof(*req) + req->reserved_string_len ||
+      !memchr(req->server_address, '\0', sizeof(req->server_address)) ||
+      (req->has_password &&
+       !memchr(req->password_hash, '\0', sizeof(req->password_hash))))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Malformed SESSION_CREATE payload");
 
-  if (req->total_keys > MAX_SESSION_KEYS || req->key_index >= (req->total_keys ? req->total_keys : 1))
+  if (req->total_keys > MAX_SESSION_KEYS ||
+      req->key_index >= (req->total_keys ? req->total_keys : 1))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid session key count/index");
 
   // Multi-key protocol: validate parameters only for first key (key_index == 0)
@@ -173,8 +227,12 @@ static asciichat_error_t handle_acds_session_create(const void *payload, size_t 
   // keys
   if (req->key_index == 0 || req->total_keys == 0) {
     // Validate session parameters for first key or single-key mode
-    if (req->max_participants == 0 || req->max_participants > MAX_SESSION_PARTICIPANTS) {
-      return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid max_participants: %u from %s (expected: 1-%d)", req->max_participants, client_ip, MAX_SESSION_PARTICIPANTS);
+    if (req->max_participants == 0 ||
+        req->max_participants > MAX_SESSION_PARTICIPANTS) {
+      return SET_ERRNO(ERROR_INVALID_PARAM,
+                       "Invalid max_participants: %u from %s (expected: 1-%d)",
+                       req->max_participants, client_ip,
+                       MAX_SESSION_PARTICIPANTS);
     }
 
     if (req->session_type > 1) {
@@ -187,7 +245,9 @@ static asciichat_error_t handle_acds_session_create(const void *payload, size_t 
     // Validate server port (0 = system assigned, 1-65535 = valid)
     // Allow 0 for auto-assignment during WEBRTC mode
     if (req->session_type == 0 && req->server_port == 0) {
-      return SET_ERRNO(ERROR_INVALID_PARAM, "DIRECT_TCP session requires valid server_port from %s", client_ip);
+      return SET_ERRNO(ERROR_INVALID_PARAM,
+                       "DIRECT_TCP session requires valid server_port from %s",
+                       client_ip);
     }
   }
 
@@ -195,24 +255,36 @@ static asciichat_error_t handle_acds_session_create(const void *payload, size_t 
   const uint8_t *extension = (const uint8_t *)payload + base_length;
   size_t extension_length = payload_len - base_length;
   if (extension_length) {
-    if (extension_length < 10 || memcmp(extension, "ACQT", sizeof("ACQT") - 1) || extension[4] != 1 || extension[5])
-      return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid discovery transport extension");
+    if (extension_length < 10 ||
+        memcmp(extension, "ACQT", sizeof("ACQT") - 1) || extension[4] != 1 ||
+        extension[5])
+      return SET_ERRNO(ERROR_INVALID_PARAM,
+                       "Invalid discovery transport extension");
     size_t url_length = ((size_t)extension[8] << 8) | extension[9];
     if (url_length >= 512 || extension_length != 10 + url_length ||
-        (url_length && (url_length < 9 || memcmp(extension + 10, "https://", sizeof("https://") - 1) || memchr(extension + 10, 0, url_length))))
-      return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid discovery WebTransport endpoint");
+        (url_length &&
+         (url_length < 9 ||
+          memcmp(extension + 10, "https://", sizeof("https://") - 1) ||
+          memchr(extension + 10, 0, url_length))))
+      return SET_ERRNO(ERROR_INVALID_PARAM,
+                       "Invalid discovery WebTransport endpoint");
   }
-  callbacks->on_session_create(req, transport, client_ip, extension, extension_length, callbacks->app_ctx);
+  callbacks->on_session_create(req, transport, client_ip, extension,
+                               extension_length, callbacks->app_ctx);
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t handle_acds_session_lookup(const void *payload, size_t payload_len, acip_transport_t *transport, const char *client_ip, const acip_acds_callbacks_t *callbacks) {
+static asciichat_error_t
+handle_acds_session_lookup(const void *payload, size_t payload_len,
+                           acip_transport_t *transport, const char *client_ip,
+                           const acip_acds_callbacks_t *callbacks) {
   if (!callbacks->on_session_lookup) {
     return ASCIICHAT_OK;
   }
 
   if (payload_len < sizeof(acip_session_lookup_t)) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "SESSION_LOOKUP payload too small from %s", client_ip);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "SESSION_LOOKUP payload too small from %s", client_ip);
   }
 
   const acip_session_lookup_t *req = (const acip_session_lookup_t *)payload;
@@ -220,13 +292,17 @@ static asciichat_error_t handle_acds_session_lookup(const void *payload, size_t 
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t handle_acds_session_join(const void *payload, size_t payload_len, acip_transport_t *transport, const char *client_ip, const acip_acds_callbacks_t *callbacks) {
+static asciichat_error_t
+handle_acds_session_join(const void *payload, size_t payload_len,
+                         acip_transport_t *transport, const char *client_ip,
+                         const acip_acds_callbacks_t *callbacks) {
   if (!callbacks->on_session_join) {
     return ASCIICHAT_OK;
   }
 
   if (payload_len < sizeof(acip_session_join_t)) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "SESSION_JOIN payload too small from %s", client_ip);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "SESSION_JOIN payload too small from %s", client_ip);
   }
 
   const acip_session_join_t *req = (const acip_session_join_t *)payload;
@@ -234,13 +310,17 @@ static asciichat_error_t handle_acds_session_join(const void *payload, size_t pa
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t handle_acds_session_leave(const void *payload, size_t payload_len, acip_transport_t *transport, const char *client_ip, const acip_acds_callbacks_t *callbacks) {
+static asciichat_error_t
+handle_acds_session_leave(const void *payload, size_t payload_len,
+                          acip_transport_t *transport, const char *client_ip,
+                          const acip_acds_callbacks_t *callbacks) {
   if (!callbacks->on_session_leave) {
     return ASCIICHAT_OK;
   }
 
   if (payload_len < sizeof(acip_session_leave_t)) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "SESSION_LEAVE payload too small from %s", client_ip);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "SESSION_LEAVE payload too small from %s", client_ip);
   }
 
   const acip_session_leave_t *req = (const acip_session_leave_t *)payload;
@@ -248,13 +328,17 @@ static asciichat_error_t handle_acds_session_leave(const void *payload, size_t p
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t handle_acds_webrtc_sdp(const void *payload, size_t payload_len, acip_transport_t *transport, const char *client_ip, const acip_acds_callbacks_t *callbacks) {
+static asciichat_error_t
+handle_acds_webrtc_sdp(const void *payload, size_t payload_len,
+                       acip_transport_t *transport, const char *client_ip,
+                       const acip_acds_callbacks_t *callbacks) {
   if (!callbacks->on_webrtc_sdp) {
     return ASCIICHAT_OK;
   }
 
   if (payload_len < sizeof(acip_webrtc_sdp_t)) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "WEBRTC_SDP payload too small from %s", client_ip);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "WEBRTC_SDP payload too small from %s", client_ip);
   }
 
   const acip_webrtc_sdp_t *sdp = (const acip_webrtc_sdp_t *)payload;
@@ -264,20 +348,28 @@ static asciichat_error_t handle_acds_webrtc_sdp(const void *payload, size_t payl
   uint16_t sdp_len_host = NET_TO_HOST_U16(sdp->sdp_len);
   size_t expected_size = sizeof(acip_webrtc_sdp_t) + sdp_len_host;
   if (expected_size > payload_len) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "WEBRTC_SDP size mismatch from %s: claims %u bytes but payload is %zu", client_ip, sdp_len_host, payload_len);
+    return SET_ERRNO(
+        ERROR_INVALID_PARAM,
+        "WEBRTC_SDP size mismatch from %s: claims %u bytes but payload is %zu",
+        client_ip, sdp_len_host, payload_len);
   }
 
-  callbacks->on_webrtc_sdp(sdp, payload_len, transport, client_ip, callbacks->app_ctx);
+  callbacks->on_webrtc_sdp(sdp, payload_len, transport, client_ip,
+                           callbacks->app_ctx);
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t handle_acds_webrtc_ice(const void *payload, size_t payload_len, acip_transport_t *transport, const char *client_ip, const acip_acds_callbacks_t *callbacks) {
+static asciichat_error_t
+handle_acds_webrtc_ice(const void *payload, size_t payload_len,
+                       acip_transport_t *transport, const char *client_ip,
+                       const acip_acds_callbacks_t *callbacks) {
   if (!callbacks->on_webrtc_ice) {
     return ASCIICHAT_OK;
   }
 
   if (payload_len < sizeof(acip_webrtc_ice_t)) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "WEBRTC_ICE payload too small from %s", client_ip);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "WEBRTC_ICE payload too small from %s", client_ip);
   }
 
   const acip_webrtc_ice_t *ice = (const acip_webrtc_ice_t *)payload;
@@ -287,15 +379,22 @@ static asciichat_error_t handle_acds_webrtc_ice(const void *payload, size_t payl
   uint16_t candidate_len_host = NET_TO_HOST_U16(ice->candidate_len);
   size_t expected_size = sizeof(acip_webrtc_ice_t) + candidate_len_host;
   if (expected_size > payload_len) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "WEBRTC_ICE size mismatch from %s: claims %u bytes but payload is %zu", client_ip, candidate_len_host, payload_len);
+    return SET_ERRNO(
+        ERROR_INVALID_PARAM,
+        "WEBRTC_ICE size mismatch from %s: claims %u bytes but payload is %zu",
+        client_ip, candidate_len_host, payload_len);
   }
 
-  callbacks->on_webrtc_ice(ice, payload_len, transport, client_ip, callbacks->app_ctx);
+  callbacks->on_webrtc_ice(ice, payload_len, transport, client_ip,
+                           callbacks->app_ctx);
   return ASCIICHAT_OK;
 }
 
 // Keepalive handlers for PING/PONG packets
-static asciichat_error_t handle_acds_ping(const void *payload, size_t payload_len, acip_transport_t *transport, const char *client_ip, const acip_acds_callbacks_t *callbacks) {
+static asciichat_error_t
+handle_acds_ping(const void *payload, size_t payload_len,
+                 acip_transport_t *transport, const char *client_ip,
+                 const acip_acds_callbacks_t *callbacks) {
   (void)payload;
   (void)payload_len;
   (void)transport;
@@ -306,7 +405,10 @@ static asciichat_error_t handle_acds_ping(const void *payload, size_t payload_le
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t handle_acds_pong(const void *payload, size_t payload_len, acip_transport_t *transport, const char *client_ip, const acip_acds_callbacks_t *callbacks) {
+static asciichat_error_t
+handle_acds_pong(const void *payload, size_t payload_len,
+                 acip_transport_t *transport, const char *client_ip,
+                 const acip_acds_callbacks_t *callbacks) {
   (void)payload;
   (void)payload_len;
   (void)transport;
@@ -317,32 +419,45 @@ static asciichat_error_t handle_acds_pong(const void *payload, size_t payload_le
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t handle_acds_host_announcement(const void *payload, size_t payload_len, acip_transport_t *transport, const char *client_ip, const acip_acds_callbacks_t *callbacks) {
+static asciichat_error_t handle_acds_host_announcement(
+    const void *payload, size_t payload_len, acip_transport_t *transport,
+    const char *client_ip, const acip_acds_callbacks_t *callbacks) {
   if (!callbacks->on_host_announcement && !callbacks->on_host_announcement_ex)
     return ASCIICHAT_OK;
   if (payload_len < sizeof(acip_host_announcement_t))
-    return SET_ERRNO(ERROR_INVALID_PARAM, "HOST_ANNOUNCEMENT payload size mismatch from %s", client_ip);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "HOST_ANNOUNCEMENT payload size mismatch from %s",
+                     client_ip);
   const acip_host_announcement_t *announcement = payload;
   const uint8_t *metadata = (const uint8_t *)payload + sizeof(*announcement);
   size_t metadata_length = payload_len - sizeof(*announcement);
   uint16_t port;
   char url[512];
-  if (acds_transport_metadata_decode(metadata, metadata_length, &port, url, sizeof(url)) != ASCIICHAT_OK)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid host transport metadata from %s", client_ip);
+  if (acds_transport_metadata_decode(metadata, metadata_length, &port, url,
+                                     sizeof(url)) != ASCIICHAT_OK)
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid host transport metadata from %s", client_ip);
   if (callbacks->on_host_announcement_ex)
-    callbacks->on_host_announcement_ex(announcement, metadata, metadata_length, transport, client_ip, callbacks->app_ctx);
+    callbacks->on_host_announcement_ex(announcement, metadata, metadata_length,
+                                       transport, client_ip,
+                                       callbacks->app_ctx);
   else
-    callbacks->on_host_announcement(announcement, transport, client_ip, callbacks->app_ctx);
+    callbacks->on_host_announcement(announcement, transport, client_ip,
+                                    callbacks->app_ctx);
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t handle_acds_host_lost(const void *payload, size_t payload_len, acip_transport_t *transport, const char *client_ip, const acip_acds_callbacks_t *callbacks) {
+static asciichat_error_t
+handle_acds_host_lost(const void *payload, size_t payload_len,
+                      acip_transport_t *transport, const char *client_ip,
+                      const acip_acds_callbacks_t *callbacks) {
   if (!callbacks->on_host_lost) {
     return ASCIICHAT_OK;
   }
 
   if (payload_len < sizeof(acip_host_lost_t)) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "HOST_LOST payload too small from %s", client_ip);
+    return SET_ERRNO(ERROR_INVALID_PARAM, "HOST_LOST payload too small from %s",
+                     client_ip);
   }
 
   const acip_host_lost_t *host_lost = (const acip_host_lost_t *)payload;
@@ -350,15 +465,20 @@ static asciichat_error_t handle_acds_host_lost(const void *payload, size_t paylo
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t handle_acds_network_quality(const void *payload, size_t payload_len, acip_transport_t *transport, const char *client_ip, const acip_acds_callbacks_t *callbacks) {
+static asciichat_error_t
+handle_acds_network_quality(const void *payload, size_t payload_len,
+                            acip_transport_t *transport, const char *client_ip,
+                            const acip_acds_callbacks_t *callbacks) {
   if (!callbacks->on_network_quality) {
     return ASCIICHAT_OK;
   }
 
   if (payload_len < sizeof(acip_nat_quality_t)) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "NETWORK_QUALITY payload too small from %s", client_ip);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "NETWORK_QUALITY payload too small from %s", client_ip);
   }
 
-  callbacks->on_network_quality(payload, payload_len, transport, client_ip, callbacks->app_ctx);
+  callbacks->on_network_quality(payload, payload_len, transport, client_ip,
+                                callbacks->app_ctx);
   return ASCIICHAT_OK;
 }

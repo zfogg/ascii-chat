@@ -8,7 +8,8 @@
 #include <libplatform/socket.h>
 #include <stdio.h>
 
-int platform_popen(const char *name, const char *command, const char *mode, FILE **out_stream) {
+int platform_popen(const char *name, const char *command, const char *mode,
+                   FILE **out_stream) {
   (void)name;
   (void)command;
   (void)mode;
@@ -22,10 +23,6 @@ int platform_pclose(FILE **stream_ptr) {
 }
 
 typedef struct app_callbacks_t app_callbacks_t;
-app_callbacks_t *app_callbacks_get(void) {
-  return NULL;
-}
+app_callbacks_t *app_callbacks_get(void) { return NULL; }
 typedef void app_callbacks_reg_t;
-void app_callbacks_register(app_callbacks_reg_t *callbacks) {
-  (void)callbacks;
-}
+void app_callbacks_register(app_callbacks_reg_t *callbacks) { (void)callbacks; }

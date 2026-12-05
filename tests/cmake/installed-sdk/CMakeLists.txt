@@ -6,7 +6,9 @@ add_executable(sdk-consumer main.c)
 # Compile through the installed include root alone, then link the SDK target.
 list(GET ascii-chat_INCLUDE_DIRS 0 sdk_include_root)
 target_include_directories(sdk-consumer PRIVATE "${sdk_include_root}")
-target_link_libraries(sdk-consumer PRIVATE "$<LINK_ONLY:ascii-chat::${SDK_COMPONENT}>")
+target_link_libraries(
+  sdk-consumer
+  PRIVATE "$<LINK_ONLY:ascii-chat::${SDK_COMPONENT}>")
 if(WIN32 AND DEFINED ascii-chat_MSVC_RUNTIME_LIBRARY)
   set_property(
     TARGET sdk-consumer

@@ -175,12 +175,8 @@ public:
     return result;
   }
 
-  [[nodiscard]] bool empty() const {
-    return values_.empty();
-  }
-  [[nodiscard]] size_t size() const {
-    return values_.size();
-  }
+  [[nodiscard]] bool empty() const { return values_.empty(); }
+  [[nodiscard]] size_t size() const { return values_.size(); }
 
 private:
   std::vector<JsonValue> values_;
@@ -222,12 +218,8 @@ public:
     return result;
   }
 
-  [[nodiscard]] bool empty() const {
-    return keys_.empty();
-  }
-  [[nodiscard]] size_t size() const {
-    return keys_.size();
-  }
+  [[nodiscard]] bool empty() const { return keys_.empty(); }
+  [[nodiscard]] size_t size() const { return keys_.size(); }
 
 private:
   std::vector<std::string> keys_;

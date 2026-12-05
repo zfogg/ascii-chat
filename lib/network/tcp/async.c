@@ -71,7 +71,9 @@ static void recycle_packet(async_tcp_t *tcp, async_packet_t *packet) {
   tcp->recycled = packet;
 }
 
-static asciichat_error_t async_sendv(acip_transport_t *transport, const socket_buffer_t *buffers, size_t count) {
+static asciichat_error_t async_sendv(acip_transport_t *transport,
+                                     const socket_buffer_t *buffers,
+                                     size_t count) {
   async_tcp_t *tcp = transport->impl_data;
   /* The outbound worker is the sole writer, but the close callback can clear
    * tcp->stream and destroy its event stream concurrently. Keep the lifetime
@@ -79,12 +81,14 @@ static asciichat_error_t async_sendv(acip_transport_t *transport, const socket_b
    * check and platform_event_stream_write(). */
   mutex_lock(&tcp->mutex);
   platform_event_stream_t *stream = tcp->stream;
-  if (!stream || atomic_load_bool(&tcp->closed) || atomic_load_bool(&tcp->interrupted)) {
+  if (!stream || atomic_load_bool(&tcp->closed) ||
+      atomic_load_bool(&tcp->interrupted)) {
     mutex_unlock(&tcp->mutex);
     return SET_ERRNO(ERROR_NETWORK, "Async transport closed");
   }
   acip_packet_plan_t plan;
-  asciichat_error_t result = acip_packet_plan(transport->crypto_ctx, buffers, count, &plan);
+  asciichat_error_t result =
+      acip_packet_plan(transport->crypto_ctx, buffers, count, &plan);
   if (result != ASCIICHAT_OK) {
     mutex_unlock(&tcp->mutex);
     return result;
@@ -92,14 +96,17 @@ static asciichat_error_t async_sendv(acip_transport_t *transport, const socket_b
   if (!plan.encrypt) {
     result = platform_event_stream_write(stream, buffers, count, NULL, NULL);
   } else {
-    if (buffer_workspace_reserve(&tcp->ciphertext, plan.domain, plan.ciphertext_capacity) != ASCIICHAT_OK) {
+    if (buffer_workspace_reserve(&tcp->ciphertext, plan.domain,
+                                 plan.ciphertext_capacity) != ASCIICHAT_OK) {
       mutex_unlock(&tcp->mutex);
       return SET_ERRNO(ERROR_MEMORY, "Cannot allocate async ciphertext");
     }
     uint8_t *ciphertext = tcp->ciphertext.data;
     size_t length = 0;
     packet_header_t outer;
-    result = acip_packet_encrypt(transport->crypto_ctx, &plan, plan.domain, ciphertext, plan.ciphertext_capacity, &outer, &length);
+    result = acip_packet_encrypt(transport->crypto_ctx, &plan, plan.domain,
+                                 ciphertext, plan.ciphertext_capacity, &outer,
+                                 &length);
     if (result == ERROR_MEMORY) {
       mutex_unlock(&tcp->mutex);
       return result;
@@ -122,15 +129,18 @@ static asciichat_error_t async_sendv(acip_transport_t *transport, const socket_b
   return result;
 }
 
-static asciichat_error_t async_send(acip_transport_t *transport, const void *data, size_t length) {
+static asciichat_error_t async_send(acip_transport_t *transport,
+                                    const void *data, size_t length) {
   socket_buffer_t buffer = {data, length};
   return async_sendv(transport, &buffer, 1);
 }
 
-static asciichat_error_t async_recv(acip_transport_t *transport, void **data, size_t *length, void **allocation) {
+static asciichat_error_t async_recv(acip_transport_t *transport, void **data,
+                                    size_t *length, void **allocation) {
   async_tcp_t *tcp = transport->impl_data;
   if (!tcp->queued_receive || !data || !length || !allocation)
-    return SET_ERRNO(ERROR_INVALID_STATE, "Async server receives through packet callbacks");
+    return SET_ERRNO(ERROR_INVALID_STATE,
+                     "Async server receives through packet callbacks");
   *data = *allocation = NULL;
   *length = 0;
   /* A pooled buffer retains one transport-owned reference while the caller
@@ -153,12 +163,15 @@ static asciichat_error_t async_recv(acip_transport_t *transport, void **data, si
     }
   }
   uint64_t start = time_get_ns();
-  uint64_t timeout = transport->receive_timeout_ns ? transport->receive_timeout_ns : NS_PER_SEC_INT;
+  uint64_t timeout = transport->receive_timeout_ns
+                         ? transport->receive_timeout_ns
+                         : NS_PER_SEC_INT;
   if (!tcp->receive_lock_held) {
     mutex_lock(&tcp->receive_mutex);
     tcp->receive_lock_held = true;
   }
-  while (atomic_load_u64(&tcp->received_count) == 0 && !atomic_load_bool(&tcp->closed)) {
+  while (atomic_load_u64(&tcp->received_count) == 0 &&
+         !atomic_load_bool(&tcp->closed)) {
     if (atomic_load_bool(&tcp->interrupted)) {
       platform_event_stream_request_close(tcp->stream, ERROR_NETWORK);
       mutex_unlock(&tcp->receive_mutex);
@@ -172,7 +185,8 @@ static asciichat_error_t async_recv(acip_transport_t *transport, void **data, si
       // Short receive deadlines drive polling; the enclosing operation owns its
       // final timeout.
       bool previous = errno_notifications_suppress(true);
-      asciichat_error_t result = SET_ERRNO(ERROR_NETWORK_TIMEOUT, "Async receive deadline expired");
+      asciichat_error_t result =
+          SET_ERRNO(ERROR_NETWORK_TIMEOUT, "Async receive deadline expired");
       errno_notifications_suppress(previous);
       return result;
     }
@@ -191,17 +205,25 @@ static asciichat_error_t async_recv(acip_transport_t *transport, void **data, si
   atomic_fetch_sub_u64(&tcp->received_count, 1);
   packet_header_t header;
   memcpy(&header, packet->data, sizeof(header));
-  packet_envelope_t envelope = {
-      .type = NET_TO_HOST_U16(header.type), .data = (uint8_t *)packet->data + sizeof(header), .len = packet->size - sizeof(header), .allocated_buffer = packet->data, .allocated_size = packet->size};
+  packet_envelope_t envelope = {.type = NET_TO_HOST_U16(header.type),
+                                .data =
+                                    (uint8_t *)packet->data + sizeof(header),
+                                .len = packet->size - sizeof(header),
+                                .allocated_buffer = packet->data,
+                                .allocated_size = packet->size};
   asciichat_error_t result = ASCIICHAT_OK;
   if (envelope.type == PACKET_TYPE_ENCRYPTED) {
     result = packet_decrypt_envelope(&envelope, transport->crypto_ctx);
     if (result == ASCIICHAT_OK) {
       memcpy(&header, envelope.allocated_buffer, sizeof(header));
-      if (NET_TO_HOST_U64(header.magic) != PACKET_MAGIC || (envelope.len && asciichat_crc32(envelope.data, envelope.len) != NET_TO_HOST_U32(header.crc32)))
-        result = SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid decrypted async packet");
+      if (NET_TO_HOST_U64(header.magic) != PACKET_MAGIC ||
+          (envelope.len && asciichat_crc32(envelope.data, envelope.len) !=
+                               NET_TO_HOST_U32(header.crc32)))
+        result =
+            SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid decrypted async packet");
     }
-  } else if (transport->crypto_ctx && transport->crypto_ctx->encrypt_data && !packet_is_initial_handshake_type(envelope.type)) {
+  } else if (transport->crypto_ctx && transport->crypto_ctx->encrypt_data &&
+             !packet_is_initial_handshake_type(envelope.type)) {
     result = SET_ERRNO(ERROR_CRYPTO, "Unexpected plaintext packet");
   }
   if (result == ASCIICHAT_OK && envelope.consumed) {
@@ -269,7 +291,8 @@ void acip_async_tcp_transport_detach(acip_transport_t *transport) {
 
 static bool async_connected(acip_transport_t *transport) {
   async_tcp_t *tcp = transport->impl_data;
-  bool connected = !atomic_load_bool(&tcp->closed) && !atomic_load_bool(&tcp->interrupted);
+  bool connected =
+      !atomic_load_bool(&tcp->closed) && !atomic_load_bool(&tcp->interrupted);
   return connected;
 }
 static acip_transport_type_t async_type(acip_transport_t *transport) {
@@ -282,7 +305,9 @@ static socket_t async_socket(acip_transport_t *transport) {
 }
 static bool async_pending(acip_transport_t *transport) {
   async_tcp_t *tcp = transport->impl_data;
-  bool pending = atomic_load_u64(&tcp->received_count) != 0 || atomic_load_bool(&tcp->closed) || atomic_load_bool(&tcp->interrupted);
+  bool pending = atomic_load_u64(&tcp->received_count) != 0 ||
+                 atomic_load_bool(&tcp->closed) ||
+                 atomic_load_bool(&tcp->interrupted);
   return pending;
 }
 static void async_destroy(acip_transport_t *transport) {
@@ -353,34 +378,42 @@ static size_t async_queued_bytes(acip_transport_t *transport) {
   return acip_async_tcp_transport_queued(transport);
 }
 
-static asciichat_error_t async_wait_writable(acip_transport_t *transport, uint64_t timeout_ns) {
+static asciichat_error_t async_wait_writable(acip_transport_t *transport,
+                                             uint64_t timeout_ns) {
   async_tcp_t *tcp = transport->impl_data;
   mutex_lock(&tcp->mutex);
-  while (atomic_load_u64(&tcp->queued_wire_bytes) != 0 && !atomic_load_bool(&tcp->closed) && !atomic_load_bool(&tcp->interrupted)) {
-    if (cond_timedwait(&tcp->writable, &tcp->mutex, timeout_ns) == ERROR_NETWORK_TIMEOUT)
+  while (atomic_load_u64(&tcp->queued_wire_bytes) != 0 &&
+         !atomic_load_bool(&tcp->closed) &&
+         !atomic_load_bool(&tcp->interrupted)) {
+    if (cond_timedwait(&tcp->writable, &tcp->mutex, timeout_ns) ==
+        ERROR_NETWORK_TIMEOUT)
       break;
   }
   bool writable = atomic_load_u64(&tcp->queued_wire_bytes) == 0;
-  bool closed = atomic_load_bool(&tcp->closed) || atomic_load_bool(&tcp->interrupted);
+  bool closed =
+      atomic_load_bool(&tcp->closed) || atomic_load_bool(&tcp->interrupted);
   mutex_unlock(&tcp->mutex);
   if (closed)
-    return SET_ERRNO(ERROR_NETWORK, "Async transport closed while waiting for writable output");
+    return SET_ERRNO(
+        ERROR_NETWORK,
+        "Async transport closed while waiting for writable output");
   return writable ? ASCIICHAT_OK : ERROR_NETWORK_TIMEOUT;
 }
 
-static const acip_transport_methods_t async_methods = {.send = async_send,
-                                                       .reserved_bytes = SOCKET_STREAM_SEND_RESERVE,
-                                                       .queued_bytes = async_queued_bytes,
-                                                       .wait_writable = async_wait_writable,
-                                                       .sendv = async_sendv,
-                                                       .recv = async_recv,
-                                                       .close = async_close,
-                                                       .interrupt = async_interrupt,
-                                                       .get_type = async_type,
-                                                       .get_socket = async_socket,
-                                                       .is_connected = async_connected,
-                                                       .has_pending_data = async_pending,
-                                                       .destroy_impl = async_destroy};
+static const acip_transport_methods_t async_methods = {
+    .send = async_send,
+    .reserved_bytes = SOCKET_STREAM_SEND_RESERVE,
+    .queued_bytes = async_queued_bytes,
+    .wait_writable = async_wait_writable,
+    .sendv = async_sendv,
+    .recv = async_recv,
+    .close = async_close,
+    .interrupt = async_interrupt,
+    .get_type = async_type,
+    .get_socket = async_socket,
+    .is_connected = async_connected,
+    .has_pending_data = async_pending,
+    .destroy_impl = async_destroy};
 
 bool acip_async_tcp_transport_is(const acip_transport_t *transport) {
   return transport && transport->methods == &async_methods;
@@ -401,8 +434,11 @@ static void queue_changed(void *context, size_t bytes) {
   cond_broadcast(&tcp->writable);
 }
 
-acip_transport_t *acip_async_tcp_transport_create(platform_event_stream_t *stream, crypto_context_t *crypto) {
-  acip_transport_t *transport = SAFE_CALLOC(1, sizeof(*transport), acip_transport_t *);
+acip_transport_t *
+acip_async_tcp_transport_create(platform_event_stream_t *stream,
+                                crypto_context_t *crypto) {
+  acip_transport_t *transport =
+      SAFE_CALLOC(1, sizeof(*transport), acip_transport_t *);
   async_tcp_t *tcp = SAFE_CALLOC(1, sizeof(*tcp), async_tcp_t *);
   if (mutex_init(&tcp->mutex, "tcp_packet_io_lifetime_guard") != ASCIICHAT_OK) {
     SAFE_FREE(tcp);
@@ -445,10 +481,12 @@ acip_transport_t *acip_async_tcp_transport_create(platform_event_stream_t *strea
   return transport;
 }
 
-static asciichat_error_t client_packet(const void *data, size_t length, void *arg) {
+static asciichat_error_t client_packet(const void *data, size_t length,
+                                       void *arg) {
   async_tcp_t *tcp = arg;
   uint64_t queued_bytes = atomic_load_u64(&tcp->received_bytes);
-  if (atomic_load_u64(&tcp->received_count) >= 4096 || length > 16 * 1024 * 1024 - queued_bytes) {
+  if (atomic_load_u64(&tcp->received_count) >= 4096 ||
+      length > 16 * 1024 * 1024 - queued_bytes) {
     return SET_ERRNO(ERROR_NETWORK_SIZE, "Async client receive queue full");
   }
   async_packet_t *packet = tcp->recycled;
@@ -456,7 +494,8 @@ static asciichat_error_t client_packet(const void *data, size_t length, void *ar
     tcp->recycled = packet->next;
   else
     packet = SAFE_CALLOC(1, sizeof(*packet), async_packet_t *);
-  if (length <= ASYNC_RECEIVE_POOL_CAPACITY && tcp->receive_free && ringbuffer_read(tcp->receive_free, &packet->data))
+  if (length <= ASYNC_RECEIVE_POOL_CAPACITY && tcp->receive_free &&
+      ringbuffer_read(tcp->receive_free, &packet->data))
     packet->pooled = true;
   else
     packet->data = buffer_alloc(NULL, length);
@@ -482,11 +521,13 @@ static asciichat_error_t client_packet(const void *data, size_t length, void *ar
     cond_signal(&tcp->received);
   return ASCIICHAT_OK;
 }
-static void client_read(platform_event_stream_t *stream, const void *data, size_t length, void *arg) {
+static void client_read(platform_event_stream_t *stream, const void *data,
+                        size_t length, void *arg) {
   async_tcp_t *tcp = arg;
   bool partial = packet_decoder_pending(&tcp->decoder);
   tcp->packet_received = false;
-  asciichat_error_t result = packet_decoder_feed(&tcp->decoder, data, length, client_packet, tcp);
+  asciichat_error_t result =
+      packet_decoder_feed(&tcp->decoder, data, length, client_packet, tcp);
   if (result != ASCIICHAT_OK)
     platform_event_stream_close(stream, result);
   else if (!packet_decoder_pending(&tcp->decoder))
@@ -519,7 +560,8 @@ static void *client_loop(void *arg) {
   platform_event_loop_run(tcp->loop);
   return NULL;
 }
-acip_transport_t *acip_async_tcp_client_create(socket_t *socket, crypto_context_t *crypto) {
+acip_transport_t *acip_async_tcp_client_create(socket_t *socket,
+                                               crypto_context_t *crypto) {
   acip_transport_t *transport = acip_async_tcp_transport_create(NULL, crypto);
   if (!transport)
     return NULL;
@@ -529,7 +571,8 @@ acip_transport_t *acip_async_tcp_client_create(socket_t *socket, crypto_context_
     return NULL;
   }
   tcp->queued_receive = true;
-  tcp->receive_free = ringbuffer_create(sizeof(void *), ASYNC_RECEIVE_POOL_SIZE);
+  tcp->receive_free =
+      ringbuffer_create(sizeof(void *), ASYNC_RECEIVE_POOL_SIZE);
   if (!tcp->receive_free)
     goto client_pool_failure;
   for (size_t i = 0; i < ASYNC_RECEIVE_POOL_SIZE; i++) {
@@ -545,10 +588,12 @@ acip_transport_t *acip_async_tcp_client_create(socket_t *socket, crypto_context_
     acip_transport_destroy(transport);
     return NULL;
   }
-  asciichat_error_t result = platform_event_stream_adopt(tcp->loop, socket, &tcp->stream);
+  asciichat_error_t result =
+      platform_event_stream_adopt(tcp->loop, socket, &tcp->stream);
   if (result == ASCIICHAT_OK) {
     platform_event_stream_observe_queue(tcp->stream, queue_changed, tcp);
-    result = platform_event_stream_start(tcp->stream, client_read, client_closed, tcp);
+    result = platform_event_stream_start(tcp->stream, client_read,
+                                         client_closed, tcp);
   }
   if (result == ASCIICHAT_OK)
     result = platform_event_loop_tick(tcp->loop, 50, client_tick, tcp);
@@ -570,7 +615,8 @@ client_pool_failure:
   return NULL;
 }
 
-acip_transport_t *acip_async_tcp_accepted_create(platform_event_stream_t *stream) {
+acip_transport_t *
+acip_async_tcp_accepted_create(platform_event_stream_t *stream) {
   acip_transport_t *transport = acip_async_tcp_transport_create(stream, NULL);
   if (!transport)
     return NULL;
@@ -583,7 +629,8 @@ acip_transport_t *acip_async_tcp_accepted_create(platform_event_stream_t *stream
     return NULL;
   }
   tcp->queued_receive = true;
-  asciichat_error_t result = platform_event_stream_start(stream, client_read, client_closed, tcp);
+  asciichat_error_t result =
+      platform_event_stream_start(stream, client_read, client_closed, tcp);
   if (result != ASCIICHAT_OK) {
     // The stream retains its callbacks on startup failure; release their state
     // after close completes.

@@ -108,7 +108,8 @@ const mode_descriptor_t *get_mode_descriptor(asciichat_mode_t mode);
  * }
  * @endcode
  */
-const mode_descriptor_t *get_modes_by_group(const char *group, size_t *out_count);
+const mode_descriptor_t *get_modes_by_group(const char *group,
+                                            size_t *out_count);
 
 #ifdef __cplusplus
 }

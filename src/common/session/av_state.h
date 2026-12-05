@@ -25,8 +25,8 @@ typedef enum {
  * so delayed asynchronous completions cannot revive an older stream.
  */
 typedef struct {
-  atomic_t phase;      ///< Current session_av_state_phase_t, queried atomically by
-                       ///< workers.
+  atomic_t phase; ///< Current session_av_state_phase_t, queried atomically by
+                  ///< workers.
   uint32_t generation; ///< Owner-managed startup token used to reject stale
                        ///< asynchronous completions.
 } session_av_state_t;
@@ -56,7 +56,8 @@ uint32_t session_av_state_begin(session_av_state_t *state);
 /** Only the current startup can become active; cancelled completions return
  * false. */
 bool session_av_state_complete(session_av_state_t *state, uint32_t generation);
-bool session_av_state_is_current(session_av_state_t *state, uint32_t generation);
+bool session_av_state_is_current(session_av_state_t *state,
+                                 uint32_t generation);
 bool session_av_state_is_active(session_av_state_t *state);
 bool session_av_state_should_run(session_av_state_t *state);
 /** Invalidate pending startup before the adapter stops and joins/releases

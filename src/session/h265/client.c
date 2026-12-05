@@ -28,17 +28,20 @@ typedef struct h265_client_context {
   void *media_context;
 } h265_client_context_t;
 
-h265_client_context_t *h265_client_context_create(uint16_t width, uint16_t height) {
+h265_client_context_t *h265_client_context_create(uint16_t width,
+                                                  uint16_t height) {
   if (width == 0 || height == 0) {
     SET_ERRNO(ERROR_MEDIA_INIT, "Frame dimensions must be non-zero");
     return NULL;
   }
   if ((size_t)width * height > SIZE_MAX / 3) {
-    SET_ERRNO(ERROR_MEDIA_INIT, "RGB frame dimensions exceed addressable storage");
+    SET_ERRNO(ERROR_MEDIA_INIT,
+              "RGB frame dimensions exceed addressable storage");
     return NULL;
   }
 
-  h265_client_context_t *ctx = SAFE_CALLOC(1, sizeof(h265_client_context_t), h265_client_context_t *);
+  h265_client_context_t *ctx =
+      SAFE_CALLOC(1, sizeof(h265_client_context_t), h265_client_context_t *);
   if (!ctx) {
     SET_ERRNO(ERROR_MEMORY, "Failed to allocate client context");
     return NULL;
@@ -82,7 +85,9 @@ void h265_client_context_destroy(h265_client_context_t *ctx) {
   SAFE_FREE(ctx);
 }
 
-asciichat_error_t h265_client_init_media_source(h265_client_context_t *ctx, h265_media_source_t source_type, const char *source_location) {
+asciichat_error_t h265_client_init_media_source(h265_client_context_t *ctx,
+                                                h265_media_source_t source_type,
+                                                const char *source_location) {
   if (!ctx) {
     return SET_ERRNO(ERROR_INTERNAL, "Invalid client context");
   }
@@ -93,11 +98,14 @@ asciichat_error_t h265_client_init_media_source(h265_client_context_t *ctx, h265
     size_t source_len = strlen(source_location) + 1;
     ctx->source_location = SAFE_MALLOC(source_len, char *);
     if (!ctx->source_location) {
-      return SET_ERRNO(ERROR_MEMORY, "Failed to allocate source location string");
+      return SET_ERRNO(ERROR_MEMORY,
+                       "Failed to allocate source location string");
     }
-    asciichat_error_t strcpy_result = SAFE_STRCPY(ctx->source_location, source_len, source_location);
+    asciichat_error_t strcpy_result =
+        SAFE_STRCPY(ctx->source_location, source_len, source_location);
     if (strcpy_result != ASCIICHAT_OK) {
-      log_error("Failed to copy source location string: %s", asciichat_error_format(NULL, strcpy_result));
+      log_error("Failed to copy source location string: %s",
+                asciichat_error_format(NULL, strcpy_result));
       SAFE_FREE(ctx->source_location);
       return strcpy_result;
     }
@@ -121,7 +129,9 @@ asciichat_error_t h265_client_init_media_source(h265_client_context_t *ctx, h265
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t h265_client_capture_and_encode(h265_client_context_t *ctx, uint8_t *output_buf, size_t *output_size) {
+asciichat_error_t h265_client_capture_and_encode(h265_client_context_t *ctx,
+                                                 uint8_t *output_buf,
+                                                 size_t *output_size) {
   if (!ctx || !output_buf || !output_size) {
     return SET_ERRNO(ERROR_INTERNAL, "Invalid arguments to capture_and_encode");
   }
@@ -132,7 +142,9 @@ asciichat_error_t h265_client_capture_and_encode(h265_client_context_t *ctx, uin
 
   memset(ctx->frame_buf, 128, ctx->frame_buf_size);
 
-  asciichat_error_t result = h265_encode(ctx->encoder, ctx->current_width, ctx->current_height, ctx->frame_buf, output_buf, output_size);
+  asciichat_error_t result =
+      h265_encode(ctx->encoder, ctx->current_width, ctx->current_height,
+                  ctx->frame_buf, output_buf, output_size);
 
   return result;
 }
@@ -143,7 +155,8 @@ void h265_client_request_keyframe(h265_client_context_t *ctx) {
   }
 }
 
-void h265_client_get_stats(h265_client_context_t *ctx, uint64_t *total_frames, uint64_t *keyframes, uint32_t *avg_bitrate) {
+void h265_client_get_stats(h265_client_context_t *ctx, uint64_t *total_frames,
+                           uint64_t *keyframes, uint32_t *avg_bitrate) {
   if (!ctx || !ctx->encoder)
     return;
 

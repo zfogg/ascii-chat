@@ -12,7 +12,8 @@
  * @param frame_size Buffer size
  * @return Position of final ESC[0m, or SIZE_MAX if not found
  */
-static size_t frame_find_final_reset(const char *frame_data, size_t frame_size) {
+static size_t frame_find_final_reset(const char *frame_data,
+                                     size_t frame_size) {
   if (!frame_data || frame_size < 4) {
     return SIZE_MAX;
   }
@@ -38,7 +39,9 @@ bool frame_validate_integrity(const char *frame_data, size_t frame_size) {
   size_t reset_pos = frame_find_final_reset(frame_data, frame_size);
   if (reset_pos == SIZE_MAX) {
     // No reset sequence found - this is suspicious
-    log_warn("FRAME_VALIDATION: No ESC[0m reset sequence found in %zu byte frame", frame_size);
+    log_warn(
+        "FRAME_VALIDATION: No ESC[0m reset sequence found in %zu byte frame",
+        frame_size);
     return false;
   }
 
@@ -56,13 +59,17 @@ bool frame_validate_integrity(const char *frame_data, size_t frame_size) {
     log_warn("FRAME_VALIDATION: Found %zu garbage bytes after reset at offset "
              "%zu (frame size %zu): "
              "[%02x %02x %02x %02x ...]",
-             garbage_size, expected_end, frame_size, garbage[0], garbage_size > 1 ? garbage[1] : 0, garbage_size > 2 ? garbage[2] : 0, garbage_size > 3 ? garbage[3] : 0);
+             garbage_size, expected_end, frame_size, garbage[0],
+             garbage_size > 1 ? garbage[1] : 0,
+             garbage_size > 2 ? garbage[2] : 0,
+             garbage_size > 3 ? garbage[3] : 0);
 
     return false;
   }
 
   // Frame looks valid
-  log_debug("FRAME_VALIDATION: Frame OK (%zu bytes, ends at offset %zu)", frame_size, expected_end);
+  log_debug("FRAME_VALIDATION: Frame OK (%zu bytes, ends at offset %zu)",
+            frame_size, expected_end);
   return true;
 }
 

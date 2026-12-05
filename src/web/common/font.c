@@ -12,5 +12,6 @@ const unsigned char *get_font_default_ptr(int selection) {
 
 unsigned int get_font_default_size(int selection) {
   bool matrix = selection == 0 ? GET_OPTION(matrix_rain) : selection == 2;
-  return (unsigned int)(matrix ? g_font_matrix_resurrected_size : g_font_default_size);
+  return (unsigned int)(matrix ? g_font_matrix_resurrected_size
+                               : g_font_default_size);
 }

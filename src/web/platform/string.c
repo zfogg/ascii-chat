@@ -58,7 +58,8 @@ char *platform_strdup(const char *s) {
   return strdup(s);
 }
 
-int platform_memcpy(void *dest, size_t dest_size, const void *src, size_t count) {
+int platform_memcpy(void *dest, size_t dest_size, const void *src,
+                    size_t count) {
   if (!dest || !src) {
     return ERROR_INVALID_PARAM;
   }
@@ -106,7 +107,8 @@ int platform_strcpy(char *dest, size_t dest_size, const char *src) {
   return ASCIICHAT_OK;
 }
 
-int platform_strncpy(char *dest, size_t dest_size, const char *src, size_t count) {
+int platform_strncpy(char *dest, size_t dest_size, const char *src,
+                     size_t count) {
   if (!dest || !src || dest_size == 0 || count >= dest_size)
     return ERROR_INVALID_PARAM;
   memcpy(dest, src, count);

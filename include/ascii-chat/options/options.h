@@ -1396,8 +1396,8 @@ typedef struct options_state {
   // Diagnostics options
   // ============================================================================
   double debug_errno_stacks_time; ///< Delay before the error report
-  double debug_sync_state_time;         ///< Time parameter for --sync-state
-  double debug_backtrace_time;        ///< Time parameter for --backtrace option
+  double debug_sync_state_time;   ///< Time parameter for --sync-state
+  double debug_backtrace_time;    ///< Time parameter for --backtrace option
   double debug_memory_report_interval; ///< Interval in seconds for periodic
                                        ///< memory reports
 

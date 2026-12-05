@@ -29,10 +29,9 @@ TEST_CASE("mdns_selection/empty_and_noninteractive_lists_never_select_a_server",
   REQUIRE((ui_mdns_select(&server, 1)) == (-1));
 }
 
-TEST_CASE(
-    "mdns_selection/"
-    "local_and_websocket_destinations_are_preserved",
-    "[mdns_selection] [unit]") {
+TEST_CASE("mdns_selection/"
+          "local_and_websocket_destinations_are_preserved",
+          "[mdns_selection] [unit]") {
   options_t options{};
   char *error = NULL;
   REQUIRE((parse_client_address("localhost", &options, NULL, 0, &error)) ==

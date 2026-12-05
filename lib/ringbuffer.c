@@ -34,7 +34,9 @@
 
 ringbuffer_t *ringbuffer_create(size_t element_size, size_t capacity) {
   if (element_size == 0 || capacity == 0) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid ring buffer parameters: element_size=%zu, capacity=%zu", element_size, capacity);
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid ring buffer parameters: element_size=%zu, capacity=%zu",
+              element_size, capacity);
     return NULL;
   }
 
@@ -81,7 +83,8 @@ bool ringbuffer_write(ringbuffer_t *rb, const void *data) {
   size_t next_head = (head + 1) & rb->capacity_mask;
 
   /* Copy data */
-  SAFE_MEMCPY(rb->buffer + (head * rb->element_size), rb->element_size, data, rb->element_size);
+  SAFE_MEMCPY(rb->buffer + (head * rb->element_size), rb->element_size, data,
+              rb->element_size);
 
   /* Update head and size atomically */
   atomic_store_u64(&rb->head, next_head);
@@ -103,7 +106,8 @@ bool ringbuffer_read(ringbuffer_t *rb, void *data) {
   size_t next_tail = (tail + 1) & rb->capacity_mask;
 
   /* Copy data */
-  SAFE_MEMCPY(data, rb->element_size, rb->buffer + (tail * rb->element_size), rb->element_size);
+  SAFE_MEMCPY(data, rb->element_size, rb->buffer + (tail * rb->element_size),
+              rb->element_size);
 
   /* Update tail and size atomically */
   atomic_store_u64(&rb->tail, next_tail);
@@ -124,7 +128,8 @@ bool ringbuffer_peek(ringbuffer_t *rb, void *data) {
   size_t tail = atomic_load_u64(&rb->tail);
 
   /* Copy data without updating tail */
-  SAFE_MEMCPY(data, rb->element_size, rb->buffer + (tail * rb->element_size), rb->element_size);
+  SAFE_MEMCPY(data, rb->element_size, rb->buffer + (tail * rb->element_size),
+              rb->element_size);
 
   return true;
 }
@@ -218,7 +223,8 @@ void framebuffer_destroy(framebuffer_t *fb) {
 
   // Add magic number check to detect double-free using rb pointer
   if (fb->rb == (ringbuffer_t *)(uintptr_t)0xDEADBEEFU) {
-    SET_ERRNO(ERROR_INVALID_STATE, "DOUBLE-FREE DETECTED: framebuffer %p already destroyed!", fb);
+    SET_ERRNO(ERROR_INVALID_STATE,
+              "DOUBLE-FREE DETECTED: framebuffer %p already destroyed!", fb);
     return;
   }
 
@@ -231,13 +237,15 @@ void framebuffer_destroy(framebuffer_t *fb) {
   SAFE_FREE(fb);
 }
 
-bool framebuffer_write_frame(framebuffer_t *fb, const char *frame_data, size_t frame_size) {
+bool framebuffer_write_frame(framebuffer_t *fb, const char *frame_data,
+                             size_t frame_size) {
   if (!fb || !frame_data || frame_size == 0)
     return false;
 
   // Validate frame size to prevent overflow
   if (frame_size > 10 * 1024 * 1024) { // 10MB max for ASCII frames
-    SET_ERRNO(ERROR_INVALID_PARAM, "Rejecting oversized frame: %zu bytes", frame_size);
+    SET_ERRNO(ERROR_INVALID_PARAM, "Rejecting oversized frame: %zu bytes",
+              frame_size);
     return false;
   }
 
@@ -254,7 +262,9 @@ bool framebuffer_write_frame(framebuffer_t *fb, const char *frame_data, size_t f
         // Use buffer_release since data was allocated with buffer_alloc
         buffer_release(old_frame.data);
       } else if (!IS_MAGIC_VALID(old_frame.magic, FRAME_MAGIC)) {
-        SET_ERRNO(ERROR_INVALID_STATE, "CORRUPTION: Invalid old frame magic 0x%x when dropping", old_frame.magic);
+        SET_ERRNO(ERROR_INVALID_STATE,
+                  "CORRUPTION: Invalid old frame magic 0x%x when dropping",
+                  old_frame.magic);
       }
     }
   }
@@ -264,7 +274,9 @@ bool framebuffer_write_frame(framebuffer_t *fb, const char *frame_data, size_t f
   char *frame_copy = (char *)buffer_alloc(NULL, frame_size + 1);
   if (!frame_copy) {
     mutex_unlock(&fb->mutex);
-    SET_ERRNO(ERROR_MEMORY, "Failed to allocate %zu bytes from buffer domain for frame", frame_size + 1);
+    SET_ERRNO(ERROR_MEMORY,
+              "Failed to allocate %zu bytes from buffer domain for frame",
+              frame_size + 1);
     return false;
   }
 
@@ -273,14 +285,16 @@ bool framebuffer_write_frame(framebuffer_t *fb, const char *frame_data, size_t f
 
   // Create a frame_t struct with the copy (store allocated size for proper
   // cleanup)
-  frame_t frame = {.magic = MAGIC_FRAME_VALID, .size = frame_size + 1, .data = frame_copy};
+  frame_t frame = {
+      .magic = MAGIC_FRAME_VALID, .size = frame_size + 1, .data = frame_copy};
 
   bool result = ringbuffer_write(fb->rb, &frame);
 
   if (!result) {
     // If we still couldn't write to ringbuffer, return the buffer to pool
     buffer_release(frame_copy);
-    SET_ERRNO(ERROR_INVALID_STATE, "Failed to write frame to ringbuffer even after dropping oldest");
+    SET_ERRNO(ERROR_INVALID_STATE,
+              "Failed to write frame to ringbuffer even after dropping oldest");
   }
 
   mutex_unlock(&fb->mutex);
@@ -305,7 +319,9 @@ bool framebuffer_read_frame(framebuffer_t *fb, frame_t *frame) {
   // Validate the frame we just read
   if (result) {
     if (!IS_MAGIC_VALID(frame->magic, FRAME_MAGIC)) {
-      SET_ERRNO(ERROR_INVALID_STATE, "CORRUPTION: Invalid frame magic 0x%x (expected 0x%x)", frame->magic, FRAME_MAGIC);
+      SET_ERRNO(ERROR_INVALID_STATE,
+                "CORRUPTION: Invalid frame magic 0x%x (expected 0x%x)",
+                frame->magic, FRAME_MAGIC);
       frame->data = NULL;
       frame->size = 0;
       mutex_unlock(&fb->mutex);
@@ -313,7 +329,8 @@ bool framebuffer_read_frame(framebuffer_t *fb, frame_t *frame) {
     }
 
     if (IS_FRAME_FREED(frame)) {
-      SET_ERRNO(ERROR_INVALID_STATE, "CORRUPTION: Reading already-freed frame!");
+      SET_ERRNO(ERROR_INVALID_STATE,
+                "CORRUPTION: Reading already-freed frame!");
       frame->data = NULL;
       frame->size = 0;
       mutex_unlock(&fb->mutex);
@@ -321,7 +338,8 @@ bool framebuffer_read_frame(framebuffer_t *fb, frame_t *frame) {
     }
 
     if (frame->size > 10 * 1024 * 1024) {
-      SET_ERRNO(ERROR_INVALID_STATE, "CORRUPTION: Frame size too large: %zu", frame->size);
+      SET_ERRNO(ERROR_INVALID_STATE, "CORRUPTION: Frame size too large: %zu",
+                frame->size);
       buffer_release(frame->data);
       frame->data = NULL;
       frame->size = 0;
@@ -347,10 +365,15 @@ void framebuffer_clear(framebuffer_t *fb) {
     multi_source_frame_t multi_frame;
     while (ringbuffer_read(fb->rb, &multi_frame)) {
       if (IS_FRAME_VALID((frame_t *)&multi_frame)) {
-        MARK_FRAME_FREED((frame_t *)&multi_frame); // Mark as freed to detect use-after-free
+        MARK_FRAME_FREED(
+            (frame_t *)&multi_frame); // Mark as freed to detect use-after-free
         buffer_release(multi_frame.data);
-      } else if (!IS_MAGIC_VALID(multi_frame.magic, FRAME_MAGIC) && multi_frame.magic != 0) {
-        SET_ERRNO(ERROR_INVALID_STATE, "CORRUPTION: Invalid multi-source frame magic 0x%x during clear", multi_frame.magic);
+      } else if (!IS_MAGIC_VALID(multi_frame.magic, FRAME_MAGIC) &&
+                 multi_frame.magic != 0) {
+        SET_ERRNO(
+            ERROR_INVALID_STATE,
+            "CORRUPTION: Invalid multi-source frame magic 0x%x during clear",
+            multi_frame.magic);
       }
     }
   } else if (fb->rb->element_size == sizeof(frame_t)) {
@@ -360,12 +383,17 @@ void framebuffer_clear(framebuffer_t *fb) {
       if (IS_FRAME_VALID(&frame)) {
         MARK_FRAME_FREED(&frame); // Mark as freed to detect use-after-free
         buffer_release(frame.data);
-      } else if (!IS_MAGIC_VALID(frame.magic, FRAME_MAGIC) && frame.magic != 0) {
-        SET_ERRNO(ERROR_INVALID_STATE, "CORRUPTION: Invalid frame magic 0x%x during clear", frame.magic);
+      } else if (!IS_MAGIC_VALID(frame.magic, FRAME_MAGIC) &&
+                 frame.magic != 0) {
+        SET_ERRNO(ERROR_INVALID_STATE,
+                  "CORRUPTION: Invalid frame magic 0x%x during clear",
+                  frame.magic);
       }
     }
   } else {
-    SET_ERRNO(ERROR_INVALID_STATE, "Unknown frame buffer type with element size %zu", fb->rb->element_size);
+    SET_ERRNO(ERROR_INVALID_STATE,
+              "Unknown frame buffer type with element size %zu",
+              fb->rb->element_size);
   }
 
   // Clear the ringbuffer indices
@@ -375,7 +403,9 @@ void framebuffer_clear(framebuffer_t *fb) {
   if (fb->rb->buffer) {
     // Check for integer overflow before multiplication
     if (fb->rb->capacity > SIZE_MAX / fb->rb->element_size) {
-      SET_ERRNO(ERROR_INVALID_PARAM, "Buffer size would overflow: capacity=%zu, element_size=%zu", fb->rb->capacity, fb->rb->element_size);
+      SET_ERRNO(ERROR_INVALID_PARAM,
+                "Buffer size would overflow: capacity=%zu, element_size=%zu",
+                fb->rb->capacity, fb->rb->element_size);
       mutex_unlock(&fb->mutex);
       return;
     }
@@ -388,7 +418,10 @@ void framebuffer_clear(framebuffer_t *fb) {
 
 // Multi-source frame functions for multi-user support
 
-bool framebuffer_write_multi_frame(framebuffer_t *fb, const char *frame_data, size_t frame_size, uint32_t source_client_id, uint32_t frame_sequence, uint32_t timestamp) {
+bool framebuffer_write_multi_frame(framebuffer_t *fb, const char *frame_data,
+                                   size_t frame_size, uint32_t source_client_id,
+                                   uint32_t frame_sequence,
+                                   uint32_t timestamp) {
   if (!fb || !fb->rb || !frame_data || frame_size == 0) {
     return false;
   }
@@ -419,7 +452,9 @@ bool framebuffer_write_multi_frame(framebuffer_t *fb, const char *frame_data, si
       .size = frame_size,
       .data = data_copy,
   };
-  SAFE_MEMCPY(multi_frame.source_client_id, sizeof(multi_frame.source_client_id), client_id_str, strlen(client_id_str) + 1);
+  SAFE_MEMCPY(multi_frame.source_client_id,
+              sizeof(multi_frame.source_client_id), client_id_str,
+              strlen(client_id_str) + 1);
 
   // Thread-safe access to framebuffer
   mutex_lock(&fb->mutex);
@@ -429,14 +464,16 @@ bool framebuffer_write_multi_frame(framebuffer_t *fb, const char *frame_data, si
   if (!success) {
     // Buffer full, return the buffer to pool
     buffer_release(data_copy);
-    log_debug("Frame buffer full, dropping multi-source frame from client %u", source_client_id);
+    log_debug("Frame buffer full, dropping multi-source frame from client %u",
+              source_client_id);
   }
 
   mutex_unlock(&fb->mutex);
   return success;
 }
 
-bool framebuffer_read_multi_frame(framebuffer_t *fb, multi_source_frame_t *frame) {
+bool framebuffer_read_multi_frame(framebuffer_t *fb,
+                                  multi_source_frame_t *frame) {
   if (!fb || !fb->rb || !frame) {
     return false;
   }
@@ -449,7 +486,10 @@ bool framebuffer_read_multi_frame(framebuffer_t *fb, multi_source_frame_t *frame
   if (result) {
     // Validate frame magic
     if (!IS_MAGIC_VALID(frame->magic, FRAME_MAGIC)) {
-      SET_ERRNO(ERROR_INVALID_STATE, "CORRUPTION: Invalid multi-source frame magic 0x%x (expected 0x%x)", frame->magic, FRAME_MAGIC);
+      SET_ERRNO(
+          ERROR_INVALID_STATE,
+          "CORRUPTION: Invalid multi-source frame magic 0x%x (expected 0x%x)",
+          frame->magic, FRAME_MAGIC);
       frame->data = NULL;
       frame->size = 0;
       memset(frame->source_client_id, 0, sizeof(frame->source_client_id));
@@ -459,7 +499,10 @@ bool framebuffer_read_multi_frame(framebuffer_t *fb, multi_source_frame_t *frame
 
     // Additional validation
     if (frame->size == 0 || !frame->data) {
-      SET_ERRNO(ERROR_INVALID_STATE, "CORRUPTION: Invalid multi-source frame data (size=%zu, data=%p)", frame->size, frame->data);
+      SET_ERRNO(
+          ERROR_INVALID_STATE,
+          "CORRUPTION: Invalid multi-source frame data (size=%zu, data=%p)",
+          frame->size, frame->data);
       mutex_unlock(&fb->mutex);
       return false;
     }
@@ -469,7 +512,8 @@ bool framebuffer_read_multi_frame(framebuffer_t *fb, multi_source_frame_t *frame
   return result;
 }
 
-bool framebuffer_peek_latest_multi_frame(framebuffer_t *fb, multi_source_frame_t *frame) {
+bool framebuffer_peek_latest_multi_frame(framebuffer_t *fb,
+                                         multi_source_frame_t *frame) {
   if (!fb || !fb->rb || !frame) {
     return false;
   }
@@ -510,7 +554,8 @@ bool framebuffer_peek_latest_multi_frame(framebuffer_t *fb, multi_source_frame_t
     char *data_copy;
     data_copy = (char *)buffer_alloc(NULL, frame->size);
     if (!data_copy) {
-      SET_ERRNO(ERROR_MEMORY, "Failed to allocate memory for frame data copy in peek");
+      SET_ERRNO(ERROR_MEMORY,
+                "Failed to allocate memory for frame data copy in peek");
       mutex_unlock(&fb->mutex);
       return false;
     }

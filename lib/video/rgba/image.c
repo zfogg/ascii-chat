@@ -41,9 +41,12 @@ image_t *image_new(size_t width, size_t height) {
   if (image_validate_dimensions(width, height) != ASCIICHAT_OK)
     return NULL;
   size_t pixels_size;
-  if (checked_size_mul3(width, height, sizeof(rgb_pixel_t), &pixels_size) != ASCIICHAT_OK || pixels_size > IMAGE_MAX_PIXELS_SIZE)
+  if (checked_size_mul3(width, height, sizeof(rgb_pixel_t), &pixels_size) !=
+          ASCIICHAT_OK ||
+      pixels_size > IMAGE_MAX_PIXELS_SIZE)
     return NULL;
-  const size_t offset = (sizeof(image_t) + BUFFER_DEFAULT_ALIGNMENT - 1) & ~(size_t)(BUFFER_DEFAULT_ALIGNMENT - 1);
+  const size_t offset = (sizeof(image_t) + BUFFER_DEFAULT_ALIGNMENT - 1) &
+                        ~(size_t)(BUFFER_DEFAULT_ALIGNMENT - 1);
   size_t total;
   if (checked_size_add(offset, pixels_size, &total) != ASCIICHAT_OK)
     return NULL;
@@ -56,9 +59,7 @@ image_t *image_new(size_t width, size_t height) {
   return image;
 }
 
-void image_destroy(image_t *image) {
-  buffer_release(image);
-}
+void image_destroy(image_t *image) { buffer_release(image); }
 
 void image_clear(image_t *p) {
   if (!p || !p->pixels) {
@@ -135,21 +136,26 @@ void image_resize_interpolation(const image_t *source, image_t *dest) {
 
   // Handle edge cases
   if (src_w <= 0 || src_h <= 0 || dst_w <= 0 || dst_h <= 0) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid image dimensions for resize: src=%dx%d dst=%dx%d", src_w, src_h, dst_w, dst_h);
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid image dimensions for resize: src=%dx%d dst=%dx%d", src_w,
+              src_h, dst_w, dst_h);
     return;
   }
 
   // Defensive checks to prevent invalid shift (UBSan protection)
   if (src_w < 1 || src_h < 1 || dst_w < 1 || dst_h < 1) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid dimensions detected after first check");
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid dimensions detected after first check");
     return;
   }
 
   // Use fixed-point arithmetic for better performance
   // Use uint64_t intermediate to prevent overflow when shifting large
   // dimensions
-  const uint32_t x_ratio = (uint32_t)((((uint64_t)src_w << 16) / (uint64_t)dst_w) + 1);
-  const uint32_t y_ratio = (uint32_t)((((uint64_t)src_h << 16) / (uint64_t)dst_h) + 1);
+  const uint32_t x_ratio =
+      (uint32_t)((((uint64_t)src_w << 16) / (uint64_t)dst_w) + 1);
+  const uint32_t y_ratio =
+      (uint32_t)((((uint64_t)src_h << 16) / (uint64_t)dst_h) + 1);
 
   const rgb_pixel_t *src_pixels = source->pixels;
   rgb_pixel_t *dst_pixels = dest->pixels;
@@ -157,11 +163,13 @@ void image_resize_interpolation(const image_t *source, image_t *dest) {
   for (int y = 0; y < dst_h; y++) {
     const uint32_t src_y = ((uint32_t)(unsigned int)y * y_ratio) >> 16;
     // Explicitly clamp to valid range [0, src_h-1]
-    const uint32_t safe_src_y = src_y >= (uint32_t)(unsigned int)src_h ? (uint32_t)(src_h - 1) : src_y;
+    const uint32_t safe_src_y =
+        src_y >= (uint32_t)(unsigned int)src_h ? (uint32_t)(src_h - 1) : src_y;
 
     // Bounds check: ensure safe_src_y is valid
     if (safe_src_y >= (uint32_t)(unsigned int)src_h) {
-      SET_ERRNO(ERROR_INVALID_PARAM, "safe_src_y out of bounds: %u >= %d", safe_src_y, src_h);
+      SET_ERRNO(ERROR_INVALID_PARAM, "safe_src_y out of bounds: %u >= %d",
+                safe_src_y, src_h);
       return;
     }
 
@@ -172,11 +180,14 @@ void image_resize_interpolation(const image_t *source, image_t *dest) {
     for (int x = 0; x < dst_w; x++) {
       const uint32_t src_x = ((uint32_t)(unsigned int)x * x_ratio) >> 16;
       // Explicitly clamp to valid range [0, src_w-1]
-      const uint32_t safe_src_x = src_x >= (uint32_t)(unsigned int)src_w ? (uint32_t)(src_w - 1) : src_x;
+      const uint32_t safe_src_x = src_x >= (uint32_t)(unsigned int)src_w
+                                      ? (uint32_t)(src_w - 1)
+                                      : src_x;
 
       // Bounds check: ensure safe_src_x is valid
       if (safe_src_x >= (uint32_t)(unsigned int)src_w) {
-        SET_ERRNO(ERROR_INVALID_PARAM, "safe_src_x out of bounds: %u >= %d", safe_src_x, src_w);
+        SET_ERRNO(ERROR_INVALID_PARAM, "safe_src_x out of bounds: %u >= %d",
+                  safe_src_x, src_w);
         return;
       }
 
@@ -188,11 +199,13 @@ void image_resize_interpolation(const image_t *source, image_t *dest) {
 // Note: luminance_palette is now handled by ascii_simd.c via
 // g_ascii_cache.luminance_palette
 
-void precalc_rgb_palettes(const float red, const float green, const float blue) {
+void precalc_rgb_palettes(const float red, const float green,
+                          const float blue) {
   // Validate input parameters to prevent overflow
   // Luminance weights should typically be in range 0.0-1.0
   // But allow slightly larger values for brightness adjustment
-  const float max_weight = 255.0f;  // Maximum value that won't overflow when multiplied by 255
+  const float max_weight =
+      255.0f; // Maximum value that won't overflow when multiplied by 255
   const float min_weight = -255.0f; // Allow negative for color correction
 
   // Note: isfinite() checks are skipped in Release builds due to
@@ -200,13 +213,15 @@ void precalc_rgb_palettes(const float red, const float green, const float blue) 
   // performance. Range checks below are sufficient.
 #if !defined(NDEBUG) && !defined(__FAST_MATH__)
   if (!isfinite(red) || !isfinite(green) || !isfinite(blue)) {
-    log_error("Invalid weight values (non-finite): red=%f, green=%f, blue=%f", red, green, blue);
+    log_error("Invalid weight values (non-finite): red=%f, green=%f, blue=%f",
+              red, green, blue);
     SET_ERRNO(ERROR_INVALID_PARAM, "non-finite weight values");
     return;
   }
 #endif
 
-  if (red < min_weight || red > max_weight || green < min_weight || green > max_weight || blue < min_weight || blue > max_weight) {
+  if (red < min_weight || red > max_weight || green < min_weight ||
+      green > max_weight || blue < min_weight || blue > max_weight) {
     log_warn("Weight values out of expected range: red=%f, green=%f, blue=%f "
              "(clamping to safe range)",
              red, green, blue);
@@ -214,15 +229,26 @@ void precalc_rgb_palettes(const float red, const float green, const float blue) 
 
   // A corrupted startup value must not turn into a black/invalid palette.
   // Restore the canonical luminance weights instead of clamping it to +/-255.
-  const bool invalid_weight = red < min_weight || red > max_weight || green < min_weight || green > max_weight || blue < min_weight || blue > max_weight;
+  const bool invalid_weight = red < min_weight || red > max_weight ||
+                              green < min_weight || green > max_weight ||
+                              blue < min_weight || blue > max_weight;
   const float effective_red = invalid_weight ? 0.2989f : red;
   const float effective_green = invalid_weight ? 0.5866f : green;
   const float effective_blue = invalid_weight ? 0.1145f : blue;
 
   // Clamp weights to safe range to prevent overflow
-  const float safe_red = (effective_red < min_weight) ? min_weight : ((effective_red > max_weight) ? max_weight : effective_red);
-  const float safe_green = (effective_green < min_weight) ? min_weight : ((effective_green > max_weight) ? max_weight : effective_green);
-  const float safe_blue = (effective_blue < min_weight) ? min_weight : ((effective_blue > max_weight) ? max_weight : effective_blue);
+  const float safe_red =
+      (effective_red < min_weight)
+          ? min_weight
+          : ((effective_red > max_weight) ? max_weight : effective_red);
+  const float safe_green =
+      (effective_green < min_weight)
+          ? min_weight
+          : ((effective_green > max_weight) ? max_weight : effective_green);
+  const float safe_blue =
+      (effective_blue < min_weight)
+          ? min_weight
+          : ((effective_blue > max_weight) ? max_weight : effective_blue);
 
   const unsigned short max_ushort = 65535;
   const unsigned short min_ushort = 0;

@@ -23,7 +23,8 @@ h265_server_context_t *volatile g_h265_server;
 static client_info_t *client;
 static uint8_t last_packet[4096];
 static size_t last_length, sends;
-static asciichat_error_t capture(acip_transport_t *transport, const void *data, size_t length) {
+static asciichat_error_t capture(acip_transport_t *transport, const void *data,
+                                 size_t length) {
   (void)transport;
   REQUIRE((length) <= (sizeof(last_packet)));
   memcpy(last_packet, data, length);
@@ -42,7 +43,8 @@ static void setup(void) {
   client = &g_client_manager.clients[0];
   SAFE_STRNCPY(client->client_id, "fixture-client", sizeof(client->client_id));
   REQUIRE((mutex_init(&client->send_mutex, "protocol-send")) == (ASCIICHAT_OK));
-  REQUIRE((mutex_init(&client->client_state_mutex, "protocol-state")) == (ASCIICHAT_OK));
+  REQUIRE((mutex_init(&client->client_state_mutex, "protocol-state")) ==
+          (ASCIICHAT_OK));
   client->transport = &transport;
   g_client_manager.client_count = 1;
   atomic_store_bool(&client->active, true);
@@ -80,12 +82,17 @@ static void expect_disconnect(void) {
   REQUIRE((NET_TO_HOST_U16(header.type)) == (PACKET_TYPE_ERROR_MESSAGE));
 }
 
-TEST_CASE("server_protocol/join_capabilities_update_state_and_reject_invalid_flags", "[server_protocol] [contract]") {
-  client_info_packet_t joined = {.capabilities = HOST_TO_NET_U32(CLIENT_CAP_VIDEO | CLIENT_CAP_AUDIO | CLIENT_CAP_STRETCH)};
+TEST_CASE(
+    "server_protocol/join_capabilities_update_state_and_reject_invalid_flags",
+    "[server_protocol] [contract]") {
+  client_info_packet_t joined = {
+      .capabilities = HOST_TO_NET_U32(CLIENT_CAP_VIDEO | CLIENT_CAP_AUDIO |
+                                      CLIENT_CAP_STRETCH)};
   SAFE_STRNCPY(joined.display_name, "Alice", sizeof(joined.display_name));
   handle_client_join_packet(client, &joined, sizeof(joined));
   REQUIRE(std::strcmp((client->display_name), ("Alice")) == 0);
-  REQUIRE((client->can_send_audio && client->can_send_video && client->wants_stretch));
+  REQUIRE((client->can_send_audio && client->can_send_video &&
+           client->wants_stretch));
   REQUIRE(atomic_load_bool(&client->active));
   joined.capabilities = HOST_TO_NET_U32(CLIENT_CAP_AUDIO);
   handle_client_join_packet(client, &joined, sizeof(joined));
@@ -144,8 +151,11 @@ TEST_CASE("server_protocol/"
   }
 }
 
-TEST_CASE("server_protocol/terminal_resize_bounds_and_disconnect_are_idempotent", "[server_protocol] [contract]") {
-  size_packet_t size = {.width = HOST_TO_NET_U16(120), .height = HOST_TO_NET_U16(40)};
+TEST_CASE(
+    "server_protocol/terminal_resize_bounds_and_disconnect_are_idempotent",
+    "[server_protocol] [contract]") {
+  size_packet_t size = {.width = HOST_TO_NET_U16(120),
+                        .height = HOST_TO_NET_U16(40)};
   handle_size_packet(client, &size, sizeof(size));
   REQUIRE((client->width) == (120));
   REQUIRE((client->height) == (40));
@@ -170,11 +180,12 @@ TEST_CASE("server_protocol/terminal_resize_bounds_and_disconnect_are_idempotent"
 TEST_CASE("server_protocol/"
           "protocol_versions_remain_compatible_but_bad_payloads_disconnect",
           "[server_protocol] [contract]") {
-  protocol_version_packet_t version = {.protocol_version = HOST_TO_NET_U16(PROTOCOL_VERSION_MAJOR),
-                                       .protocol_revision = HOST_TO_NET_U16(PROTOCOL_VERSION_MINOR),
-                                       .supports_encryption = 1,
-                                       .compression_algorithms = 1,
-                                       .feature_flags = HOST_TO_NET_U16(PROTOCOL_FEATURE_RECOVERABLE_ERRORS)};
+  protocol_version_packet_t version = {
+      .protocol_version = HOST_TO_NET_U16(PROTOCOL_VERSION_MAJOR),
+      .protocol_revision = HOST_TO_NET_U16(PROTOCOL_VERSION_MINOR),
+      .supports_encryption = 1,
+      .compression_algorithms = 1,
+      .feature_flags = HOST_TO_NET_U16(PROTOCOL_FEATURE_RECOVERABLE_ERRORS)};
   handle_protocol_version_packet(client, &version, sizeof(version));
   REQUIRE(atomic_load_bool(&client->active));
   REQUIRE(atomic_load_bool(&client->supports_recoverable_errors));
@@ -192,7 +203,9 @@ TEST_CASE("server_protocol/"
   expect_disconnect();
 }
 
-TEST_CASE("server_protocol/leave_notifications_deactivate_without_requiring_a_reason", "[server_protocol] [contract]") {
+TEST_CASE(
+    "server_protocol/leave_notifications_deactivate_without_requiring_a_reason",
+    "[server_protocol] [contract]") {
   const uint8_t printable[] = "leaving\tsoon\n";
   const uint8_t binary[] = {1, 2, 3};
   handle_client_leave_packet(client, NULL, 0);
@@ -255,7 +268,8 @@ TEST_CASE("server_protocol/"
   REQUIRE((client->incoming_video_buffer) != nullptr);
   uint8_t packet[] = {0, 0, 0, 2, 0, 0, 0, 1, 255, 0, 0, 0, 255, 0};
   handle_image_frame_packet(client, packet, sizeof(packet));
-  const video_frame_t *frame = video_frame_get_latest(client->incoming_video_buffer);
+  const video_frame_t *frame =
+      video_frame_get_latest(client->incoming_video_buffer);
   REQUIRE((frame) != nullptr);
   REQUIRE((frame->width) == (2));
   REQUIRE((frame->height) == (1));
@@ -282,12 +296,14 @@ TEST_CASE("server_protocol/"
 TEST_CASE("server_protocol/"
           "raw_and_quantized_audio_are_stored_and_disabled_streams_rejected",
           "[server_protocol] [contract]") {
-  client->incoming_audio_buffer = audio_ring_buffer_create_format(AUDIO_CHANNELS, true);
+  client->incoming_audio_buffer =
+      audio_ring_buffer_create_format(AUDIO_CHANNELS, true);
   REQUIRE((client->incoming_audio_buffer) != nullptr);
   atomic_store_bool(&client->is_sending_audio, true);
   float input[] = {0, .5f, -1, 1}, output[4 * AUDIO_CHANNELS];
   handle_audio_packet(client, input, sizeof(input));
-  REQUIRE((audio_ring_buffer_read(client->incoming_audio_buffer, output, 4 * AUDIO_CHANNELS)) == (4 * AUDIO_CHANNELS));
+  REQUIRE((audio_ring_buffer_read(client->incoming_audio_buffer, output,
+                                  4 * AUDIO_CHANNELS)) == (4 * AUDIO_CHANNELS));
   for (size_t i = 0; i < 4; i++) {
     REQUIRE((output[i * 2]) == (input[i]));
     REQUIRE((output[i * 2 + 1]) == (input[i]));
@@ -295,17 +311,24 @@ TEST_CASE("server_protocol/"
   struct {
     audio_batch_packet_t header;
     uint32_t samples[4];
-  } batch = {.header = {.batch_count = HOST_TO_NET_U32(1), .total_samples = HOST_TO_NET_U32(4), .sample_rate = HOST_TO_NET_U32(48000), .channels = HOST_TO_NET_U32(1)},
-             .samples = {HOST_TO_NET_U32(0), HOST_TO_NET_U32(0x40000000), HOST_TO_NET_U32(0x80000001), HOST_TO_NET_U32(0x7fffffff)}};
+  } batch = {.header = {.batch_count = HOST_TO_NET_U32(1),
+                        .total_samples = HOST_TO_NET_U32(4),
+                        .sample_rate = HOST_TO_NET_U32(48000),
+                        .channels = HOST_TO_NET_U32(1)},
+             .samples = {HOST_TO_NET_U32(0), HOST_TO_NET_U32(0x40000000),
+                         HOST_TO_NET_U32(0x80000001),
+                         HOST_TO_NET_U32(0x7fffffff)}};
   handle_audio_batch_packet(client, &batch, sizeof(batch));
-  REQUIRE((audio_ring_buffer_read(client->incoming_audio_buffer, output, 4 * AUDIO_CHANNELS)) == (4 * AUDIO_CHANNELS));
+  REQUIRE((audio_ring_buffer_read(client->incoming_audio_buffer, output,
+                                  4 * AUDIO_CHANNELS)) == (4 * AUDIO_CHANNELS));
   for (size_t i = 0; i < 4; ++i) {
     REQUIRE((input[i]) == Catch::Approx(output[i * 2]));
     REQUIRE((input[i]) == Catch::Approx(output[i * 2 + 1]));
   }
   batch.header.channels = HOST_TO_NET_U32(2);
   handle_audio_batch_packet(client, &batch, sizeof(batch));
-  REQUIRE((audio_ring_buffer_read(client->incoming_audio_buffer, output, 4)) == (4));
+  REQUIRE((audio_ring_buffer_read(client->incoming_audio_buffer, output, 4)) ==
+          (4));
   for (size_t i = 0; i < 4; i++)
     REQUIRE((input[i]) == Catch::Approx(output[i]));
   reset_disconnect();
@@ -325,7 +348,8 @@ TEST_CASE("server_protocol/"
           "[server_protocol] [contract]") {
   client->incoming_audio_buffer = audio_ring_buffer_create_format(2, true);
   client->opus_decoder = opus_codec_create_decoder(48000);
-  opus_codec_t *encoder = opus_codec_create_encoder(OPUS_APPLICATION_VOIP, 48000, 24000);
+  opus_codec_t *encoder =
+      opus_codec_create_encoder(OPUS_APPLICATION_VOIP, 48000, 24000);
   REQUIRE((client->incoming_audio_buffer) != nullptr);
   REQUIRE((client->opus_decoder) != nullptr);
   REQUIRE((encoder) != nullptr);
@@ -335,7 +359,8 @@ TEST_CASE("server_protocol/"
   for (size_t i = 0; i < 1920; ++i)
     samples[i] = (i % 48 < 24) ? .2f : -.2f;
   uint8_t encoded[1500];
-  size_t encoded_size = opus_codec_encode(encoder, samples, 1920, encoded, sizeof(encoded));
+  size_t encoded_size =
+      opus_codec_encode(encoder, samples, 1920, encoded, sizeof(encoded));
   REQUIRE((encoded_size) > (0));
   REQUIRE((encoded_size) <= (sizeof(encoded)));
   opus_codec_destroy(encoder);
@@ -346,7 +371,8 @@ TEST_CASE("server_protocol/"
   memcpy(single + 16, encoded, encoded_size);
   handle_audio_opus_packet(client, single, 16 + encoded_size);
   float *output = SAFE_CALLOC(33 * 1920, sizeof(float), float *);
-  REQUIRE((audio_ring_buffer_read(client->incoming_audio_buffer, output, 1920)) == (1920));
+  REQUIRE((audio_ring_buffer_read(client->incoming_audio_buffer, output,
+                                  1920)) == (1920));
   double energy = 0;
   for (size_t i = 0; i < 1920; ++i)
     energy += output[i] * output[i];
@@ -354,7 +380,8 @@ TEST_CASE("server_protocol/"
   opus_codec_t *reference = opus_codec_create_decoder(48000);
   REQUIRE((reference) != nullptr);
   float expected[1920];
-  REQUIRE((opus_codec_decode(reference, encoded, encoded_size, expected, 1920)) == (1920));
+  REQUIRE((opus_codec_decode(reference, encoded, encoded_size, expected,
+                             1920)) == (1920));
   const size_t counts[] = {2, 33};
   for (size_t n = 0; n < 2; ++n) {
     size_t count = counts[n], length = 16 + count * (2 + encoded_size);
@@ -370,11 +397,13 @@ TEST_CASE("server_protocol/"
     }
     handle_audio_opus_batch_packet(client, batch, length);
     REQUIRE(!(atomic_load_bool(&client->protocol_disconnect_requested)));
-    REQUIRE((audio_ring_buffer_read(client->incoming_audio_buffer, output, count * 1920)) == (count * 1920));
+    REQUIRE((audio_ring_buffer_read(client->incoming_audio_buffer, output,
+                                    count * 1920)) == (count * 1920));
     energy = 0;
     for (size_t i = 0; i < count * 1920; ++i) {
       if (i % 1920 == 0)
-        REQUIRE((opus_codec_decode(reference, encoded, encoded_size, expected, 1920)) == (1920));
+        REQUIRE((opus_codec_decode(reference, encoded, encoded_size, expected,
+                                   1920)) == (1920));
       REQUIRE((output[i]) == Catch::Approx(expected[i % 1920]));
       energy += output[i] * output[i];
     }
@@ -395,7 +424,8 @@ TEST_CASE("server_protocol/"
   REQUIRE((encoder) != nullptr);
   uint8_t packet[65536];
   size_t length = sizeof(packet);
-  REQUIRE((h265_encode(encoder, 32, 16, input, packet, &length)) == (ASCIICHAT_OK));
+  REQUIRE((h265_encode(encoder, 32, 16, input, packet, &length)) ==
+          (ASCIICHAT_OK));
   REQUIRE((length) > (5));
   h265_encoder_destroy(encoder);
   h265_decoder_t *reference = h265_decoder_create();
@@ -403,16 +433,19 @@ TEST_CASE("server_protocol/"
   uint8_t grayscale[32 * 16];
   uint16_t width = 0, height = 0;
   size_t size = sizeof(grayscale);
-  REQUIRE((h265_decode(reference, packet, length, &width, &height, grayscale, &size)) == (ASCIICHAT_OK));
+  REQUIRE((h265_decode(reference, packet, length, &width, &height, grayscale,
+                       &size)) == (ASCIICHAT_OK));
   REQUIRE((width) == (32));
   REQUIRE((height) == (16));
   h265_decoder_destroy(reference);
   g_h265_server = h265_server_context_create();
   REQUIRE((g_h265_server) != nullptr);
-  h265_server_client_t *first = h265_server_get_client_decoder(g_h265_server, 7);
+  h265_server_client_t *first =
+      h265_server_get_client_decoder(g_h265_server, 7);
   REQUIRE((first) != nullptr);
   REQUIRE((first) == (h265_server_get_client_decoder(g_h265_server, 7)));
-  h265_server_client_t *second = h265_server_get_client_decoder(g_h265_server, 8);
+  h265_server_client_t *second =
+      h265_server_get_client_decoder(g_h265_server, 8);
   REQUIRE((second) != nullptr);
   REQUIRE((first) != (second));
   client->incoming_video_buffer = video_frame_buffer_create(client->client_id);
@@ -420,7 +453,8 @@ TEST_CASE("server_protocol/"
   client->codec_capabilities_video = VIDEO_CODEC_CAP_H265;
   handle_image_frame_h265_packet(client, packet, length);
   REQUIRE(!(atomic_load_bool(&client->protocol_disconnect_requested)));
-  const video_frame_t *frame = video_frame_get_latest(client->incoming_video_buffer);
+  const video_frame_t *frame =
+      video_frame_get_latest(client->incoming_video_buffer);
   REQUIRE((frame) != nullptr);
   REQUIRE((frame->width) == (width));
   REQUIRE((frame->height) == (height));
@@ -448,32 +482,40 @@ TEST_CASE("server_protocol/"
           "render_preferences",
           "[server_protocol] [contract]") {
   log_set_level(LOG_DEV);
-  terminal_capabilities_packet_t caps = {.width = HOST_TO_NET_U16(40),
-                                         .height = HOST_TO_NET_U16(12),
-                                         .color_level = HOST_TO_NET_U32(TERM_COLOR_NONE),
-                                         .palette_type = HOST_TO_NET_U32(PALETTE_STANDARD),
-                                         .codec_capabilities_video = HOST_TO_NET_U32(VIDEO_CODEC_CAP_RGBA)};
+  terminal_capabilities_packet_t caps = {
+      .width = HOST_TO_NET_U16(40),
+      .height = HOST_TO_NET_U16(12),
+      .color_level = HOST_TO_NET_U32(TERM_COLOR_NONE),
+      .palette_type = HOST_TO_NET_U32(PALETTE_STANDARD),
+      .codec_capabilities_video = HOST_TO_NET_U32(VIDEO_CODEC_CAP_RGBA)};
   uint8_t request[ACIP_SETTINGS_MAX_SIZE];
   size_t length;
-  acip_settings_header_t header = {.schema = 1, .expected_revision = UINT32_MAX};
-  REQUIRE((acip_settings_encode(&header, "", request, sizeof(request), &length)) == (ASCIICHAT_OK));
-  REQUIRE((handle_runtime_settings(client, request, length)) == (ERROR_INVALID_STATE));
+  acip_settings_header_t header = {.schema = 1,
+                                   .expected_revision = UINT32_MAX};
+  REQUIRE((acip_settings_encode(&header, "", request, sizeof(request),
+                                &length)) == (ASCIICHAT_OK));
+  REQUIRE((handle_runtime_settings(client, request, length)) ==
+          (ERROR_INVALID_STATE));
   handle_client_capabilities_packet(client, &caps, sizeof(caps));
   REQUIRE(client->has_terminal_caps);
   REQUIRE((client->width) == (40));
   REQUIRE((client->height) == (12));
   caps.width = HOST_TO_NET_U16(80);
-  caps.codec_capabilities_video = HOST_TO_NET_U32(VIDEO_CODEC_CAP_RGBA | VIDEO_CODEC_CAP_H265);
+  caps.codec_capabilities_video =
+      HOST_TO_NET_U32(VIDEO_CODEC_CAP_RGBA | VIDEO_CODEC_CAP_H265);
   handle_client_capabilities_packet(client, &caps, sizeof(caps));
   REQUIRE((client->width) == (40));
-  REQUIRE((client->codec_capabilities_video) == (VIDEO_CODEC_CAP_RGBA | VIDEO_CODEC_CAP_H265));
+  REQUIRE((client->codec_capabilities_video) ==
+          (VIDEO_CODEC_CAP_RGBA | VIDEO_CODEC_CAP_H265));
   size_t before = sends;
   client->transport = NULL;
-  REQUIRE((handle_runtime_settings(client, request, length)) == (ERROR_INVALID_STATE));
+  REQUIRE((handle_runtime_settings(client, request, length)) ==
+          (ERROR_INVALID_STATE));
   REQUIRE((sends) == (before));
   client->transport = &transport;
   atomic_store_bool(&client->shutting_down, true);
-  REQUIRE((handle_runtime_settings(client, request, length)) == (ERROR_INVALID_STATE));
+  REQUIRE((handle_runtime_settings(client, request, length)) ==
+          (ERROR_INVALID_STATE));
   REQUIRE((sends) == (before));
 }
 TEST_CASE("server_protocol/"
@@ -483,7 +525,8 @@ TEST_CASE("server_protocol/"
   handle_client_capabilities_packet(client, NULL, 0);
   expect_disconnect();
   reset_disconnect();
-  terminal_capabilities_packet_t caps = {.width = HOST_TO_NET_U16(40), .height = 0};
+  terminal_capabilities_packet_t caps = {.width = HOST_TO_NET_U16(40),
+                                         .height = 0};
   handle_client_capabilities_packet(client, &caps, sizeof(caps));
   expect_disconnect();
   REQUIRE(!(client->has_terminal_caps));
@@ -523,7 +566,8 @@ TEST_CASE("server_protocol/"
   log_set_level(LOG_DEV);
   atomic_store_bool(&client->is_sending_audio, true);
   uint8_t single[18] = {0};
-  uint32_t rate = HOST_TO_NET_U32(AUDIO_SAMPLE_RATE), duration = HOST_TO_NET_U32(20);
+  uint32_t rate = HOST_TO_NET_U32(AUDIO_SAMPLE_RATE),
+           duration = HOST_TO_NET_U32(20);
   memcpy(single, &rate, sizeof(rate));
   memcpy(single + 4, &duration, sizeof(duration));
   single[16] = single[17] = 0xff;
@@ -531,7 +575,8 @@ TEST_CASE("server_protocol/"
   expect_disconnect();
   reset_disconnect();
   client->opus_decoder = opus_codec_create_decoder(AUDIO_SAMPLE_RATE);
-  client->incoming_audio_buffer = audio_ring_buffer_create_format(AUDIO_CHANNELS, true);
+  client->incoming_audio_buffer =
+      audio_ring_buffer_create_format(AUDIO_CHANNELS, true);
   REQUIRE((client->opus_decoder) != nullptr);
   REQUIRE((client->incoming_audio_buffer) != nullptr);
   handle_audio_opus_batch_packet(client, single, 16);
@@ -554,28 +599,38 @@ TEST_CASE("server_protocol/"
     }
     handle_audio_opus_batch_packet(client, batch, 16 + count * 4);
     REQUIRE(!(atomic_load_bool(&client->protocol_disconnect_requested)));
-    REQUIRE((audio_ring_buffer_available_read(client->incoming_audio_buffer)) == (0));
+    REQUIRE((audio_ring_buffer_available_read(client->incoming_audio_buffer)) ==
+            (0));
   }
 }
-TEST_CASE("server_protocol/oversized_pcm_and_unsupported_formats_never_publish_audio", "[server_protocol] [contract]") {
+TEST_CASE(
+    "server_protocol/oversized_pcm_and_unsupported_formats_never_publish_audio",
+    "[server_protocol] [contract]") {
   log_set_level(LOG_DEV);
   atomic_store_bool(&client->is_sending_audio, true);
-  client->incoming_audio_buffer = audio_ring_buffer_create_format(AUDIO_CHANNELS, true);
+  client->incoming_audio_buffer =
+      audio_ring_buffer_create_format(AUDIO_CHANNELS, true);
   REQUIRE((client->incoming_audio_buffer) != nullptr);
   const uint32_t count = AUDIO_BATCH_SAMPLES * 2 + 1;
   size_t length = sizeof(audio_batch_packet_t) + count * sizeof(uint32_t);
   uint8_t *packet = SAFE_CALLOC(length, 1, uint8_t *);
-  audio_batch_packet_t header = {.batch_count = HOST_TO_NET_U32(1), .total_samples = HOST_TO_NET_U32(count), .sample_rate = HOST_TO_NET_U32(AUDIO_SAMPLE_RATE), .channels = HOST_TO_NET_U32(1)};
+  audio_batch_packet_t header = {.batch_count = HOST_TO_NET_U32(1),
+                                 .total_samples = HOST_TO_NET_U32(count),
+                                 .sample_rate =
+                                     HOST_TO_NET_U32(AUDIO_SAMPLE_RATE),
+                                 .channels = HOST_TO_NET_U32(1)};
   memcpy(packet, &header, sizeof(header));
   handle_audio_batch_packet(client, packet, length);
   expect_disconnect();
-  REQUIRE((audio_ring_buffer_available_read(client->incoming_audio_buffer)) == (0));
+  REQUIRE((audio_ring_buffer_available_read(client->incoming_audio_buffer)) ==
+          (0));
   reset_disconnect();
   header.channels = HOST_TO_NET_U32(3);
   memcpy(packet, &header, sizeof(header));
   handle_audio_batch_packet(client, packet, length);
   expect_disconnect();
-  REQUIRE((audio_ring_buffer_available_read(client->incoming_audio_buffer)) == (0));
+  REQUIRE((audio_ring_buffer_available_read(client->incoming_audio_buffer)) ==
+          (0));
   SAFE_FREE(packet);
 }
 TEST_CASE("server_protocol/"

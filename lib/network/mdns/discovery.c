@@ -56,7 +56,8 @@ typedef struct {
 // Utility Functions
 // ============================================================================
 
-void pubkey_to_hex(const uint8_t pubkey[ED25519_PUBLIC_KEY_SIZE], char hex_out[HEX_STRING_SIZE_32]) {
+void pubkey_to_hex(const uint8_t pubkey[ED25519_PUBLIC_KEY_SIZE],
+                   char hex_out[HEX_STRING_SIZE_32]) {
   if (!pubkey || !hex_out)
     return;
   for (int i = 0; i < 32; i++) {
@@ -65,7 +66,8 @@ void pubkey_to_hex(const uint8_t pubkey[ED25519_PUBLIC_KEY_SIZE], char hex_out[H
   hex_out[64] = '\0';
 }
 
-asciichat_error_t hex_to_pubkey(const char *hex_str, uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]) {
+asciichat_error_t hex_to_pubkey(const char *hex_str,
+                                uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]) {
   if (!hex_str || !pubkey_out) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid hex_str or pubkey_out pointer");
     return ERROR_INVALID_PARAM;
@@ -119,14 +121,16 @@ typedef struct {
  * @brief mDNS callback for discovered services
  * Called by mDNS library when a service is discovered.
  */
-static void discovery_mdns_callback(const asciichat_mdns_discovery_t *discovery, void *user_data) {
+static void discovery_mdns_callback(const asciichat_mdns_discovery_t *discovery,
+                                    void *user_data) {
   mdns_query_state_t *state = (mdns_query_state_t *)user_data;
   if (!state || !discovery) {
     return;
   }
 
   // Check if timeout exceeded
-  int64_t elapsed = (int64_t)time_ns_to_ms(time_get_ns()) - state->start_time_ms;
+  int64_t elapsed =
+      (int64_t)time_ns_to_ms(time_get_ns()) - state->start_time_ms;
   if (elapsed > state->timeout_ms) {
     state->query_complete = true;
     return;
@@ -139,9 +143,13 @@ static void discovery_mdns_callback(const asciichat_mdns_discovery_t *discovery,
 
   // Check if we already have this server (avoid duplicates)
   for (int i = 0; i < state->count; i++) {
-    if (strcmp(state->servers[i].name, discovery->name) == 0 && state->servers[i].port == discovery->port) {
-      if (strncmp(discovery->txt, "session_string=", sizeof("session_string=") - 1) == 0)
-        SAFE_STRNCPY(state->servers[i].session_string, discovery->txt + sizeof("session_string=") - 1, sizeof(state->servers[i].session_string));
+    if (strcmp(state->servers[i].name, discovery->name) == 0 &&
+        state->servers[i].port == discovery->port) {
+      if (strncmp(discovery->txt,
+                  "session_string=", sizeof("session_string=") - 1) == 0)
+        SAFE_STRNCPY(state->servers[i].session_string,
+                     discovery->txt + sizeof("session_string=") - 1,
+                     sizeof(state->servers[i].session_string));
       // Update TTL if newer
       if (discovery->ttl > state->servers[i].ttl) {
         state->servers[i].ttl = discovery->ttl;
@@ -160,8 +168,11 @@ static void discovery_mdns_callback(const asciichat_mdns_discovery_t *discovery,
 
   // Copy service information
   SAFE_STRNCPY(server->name, discovery->name, sizeof(server->name));
-  if (strncmp(discovery->txt, "session_string=", sizeof("session_string=") - 1) == 0)
-    SAFE_STRNCPY(server->session_string, discovery->txt + sizeof("session_string=") - 1, sizeof(server->session_string));
+  if (strncmp(discovery->txt,
+              "session_string=", sizeof("session_string=") - 1) == 0)
+    SAFE_STRNCPY(server->session_string,
+                 discovery->txt + sizeof("session_string=") - 1,
+                 sizeof(server->session_string));
   SAFE_STRNCPY(server->ipv4, discovery->ipv4, sizeof(server->ipv4));
   SAFE_STRNCPY(server->ipv6, discovery->ipv6, sizeof(server->ipv6));
   server->port = discovery->port;
@@ -177,7 +188,8 @@ static void discovery_mdns_callback(const asciichat_mdns_discovery_t *discovery,
   }
 
   state->count++;
-  log_debug("mDNS: Found server '%s' at %s:%u", discovery->name, server->address, discovery->port);
+  log_debug("mDNS: Found server '%s' at %s:%u", discovery->name,
+            server->address, discovery->port);
 }
 
 /**
@@ -191,7 +203,8 @@ static void discovery_mdns_callback(const asciichat_mdns_discovery_t *discovery,
  * @return Array of discovered servers, or NULL on error. Use
  * discovery_mdns_destroy() to free.
  */
-ui_mdns_server_t *discovery_mdns_query(int timeout_ms, int max_servers, bool quiet, int *out_count) {
+ui_mdns_server_t *discovery_mdns_query(int timeout_ms, int max_servers,
+                                       bool quiet, int *out_count) {
   if (!out_count) {
     SET_ERRNO(ERROR_INVALID_PARAM, "out_count pointer is NULL");
     return NULL;
@@ -215,7 +228,8 @@ ui_mdns_server_t *discovery_mdns_query(int timeout_ms, int max_servers, bool qui
   state.start_time_ms = (int64_t)time_ns_to_ms(time_get_ns());
 
   // Allocate server array
-  state.servers = SAFE_MALLOC((size_t)state.capacity * sizeof(ui_mdns_server_t), ui_mdns_server_t *);
+  state.servers = SAFE_MALLOC((size_t)state.capacity * sizeof(ui_mdns_server_t),
+                              ui_mdns_server_t *);
   if (!state.servers) {
     SET_ERRNO(ERROR_MEMORY, "Failed to allocate mDNS discovery server array");
     return NULL;
@@ -242,7 +256,8 @@ ui_mdns_server_t *discovery_mdns_query(int timeout_ms, int max_servers, bool qui
   }
 
   // Start mDNS query for _ascii-chat._tcp services
-  asciichat_error_t query_result = asciichat_mdns_query(mdns, "_ascii-chat._tcp.local", discovery_mdns_callback, &state);
+  asciichat_error_t query_result = asciichat_mdns_query(
+      mdns, "_ascii-chat._tcp.local", discovery_mdns_callback, &state);
 
   if (query_result != ASCIICHAT_OK) {
     log_info("mDNS: Query failed - no servers found via service discovery");
@@ -254,7 +269,8 @@ ui_mdns_server_t *discovery_mdns_query(int timeout_ms, int max_servers, bool qui
 
   // Poll for responses until timeout
   int64_t deadline = state.start_time_ms + state.timeout_ms;
-  while (!state.query_complete && (int64_t)time_ns_to_ms(time_get_ns()) < deadline) {
+  while (!state.query_complete &&
+         (int64_t)time_ns_to_ms(time_get_ns()) < deadline) {
     int poll_timeout = (int)(deadline - (int64_t)time_ns_to_ms(time_get_ns()));
     if (poll_timeout < 0) {
       poll_timeout = 0;
@@ -273,7 +289,8 @@ ui_mdns_server_t *discovery_mdns_query(int timeout_ms, int max_servers, bool qui
 
   if (!quiet) {
     if (state.count > 0) {
-      printf("✅ Found %d ascii-chat server%s on LAN\n", state.count, state.count == 1 ? "" : "s");
+      printf("✅ Found %d ascii-chat server%s on LAN\n", state.count,
+             state.count == 1 ? "" : "s");
       log_info("mDNS: Found %d server(s)", state.count);
     } else {
       printf("❌ No ascii-chat servers found on LAN\n");
@@ -288,9 +305,7 @@ ui_mdns_server_t *discovery_mdns_query(int timeout_ms, int max_servers, bool qui
 /**
  * @brief Free memory from mDNS discovery results
  */
-void discovery_mdns_destroy(ui_mdns_server_t *servers) {
-  SAFE_FREE(servers);
-}
+void discovery_mdns_destroy(ui_mdns_server_t *servers) { SAFE_FREE(servers); }
 
 // ============================================================================
 // mDNS Discovery Thread
@@ -314,10 +329,13 @@ static void *mdns_thread_fn(void *arg) {
 
   // Call the public mDNS query function in this module
   int discovered_count = 0;
-  ui_mdns_server_t *discovered_servers = discovery_mdns_query((int)(ctx->timeout_ms > 0 ? ctx->timeout_ms : 2000), 20, true, &discovered_count);
+  ui_mdns_server_t *discovered_servers =
+      discovery_mdns_query((int)(ctx->timeout_ms > 0 ? ctx->timeout_ms : 2000),
+                           20, true, &discovered_count);
 
   if (!discovered_servers || discovered_count == 0) {
-    log_debug("mDNS: No servers found (this is normal if no servers are on LAN)");
+    log_debug(
+        "mDNS: No servers found (this is normal if no servers are on LAN)");
     if (discovered_servers) {
       discovery_mdns_destroy(discovered_servers);
     }
@@ -333,7 +351,8 @@ static void *mdns_thread_fn(void *arg) {
   for (int i = 0; i < discovered_count; i++) {
     ui_mdns_server_t *server = &discovered_servers[i];
 
-    if (strcmp(server->name, ctx->session_string) == 0 || strcmp(server->session_string, ctx->session_string) == 0) {
+    if (strcmp(server->name, ctx->session_string) == 0 ||
+        strcmp(server->session_string, ctx->session_string) == 0) {
       // Found a match!
       mutex_lock(&ctx->state->lock);
       {
@@ -343,14 +362,22 @@ static void *mdns_thread_fn(void *arg) {
           ctx->state->result->source = DISCOVERY_SOURCE_MDNS;
           ctx->state->result->server_port = server->port;
 
-          const char *best_addr = (server->ipv4[0] != '\0') ? server->ipv4 : server->ipv6;
-          SAFE_STRNCPY(ctx->state->result->server_address, best_addr, sizeof(ctx->state->result->server_address) - 1);
-          ctx->state->result->server_address[sizeof(ctx->state->result->server_address) - 1] = '\0';
+          const char *best_addr =
+              (server->ipv4[0] != '\0') ? server->ipv4 : server->ipv6;
+          SAFE_STRNCPY(ctx->state->result->server_address, best_addr,
+                       sizeof(ctx->state->result->server_address) - 1);
+          ctx->state->result
+              ->server_address[sizeof(ctx->state->result->server_address) - 1] =
+              '\0';
 
-          SAFE_STRNCPY(ctx->state->result->mdns_service_name, server->name, sizeof(ctx->state->result->mdns_service_name) - 1);
-          ctx->state->result->mdns_service_name[sizeof(ctx->state->result->mdns_service_name) - 1] = '\0';
+          SAFE_STRNCPY(ctx->state->result->mdns_service_name, server->name,
+                       sizeof(ctx->state->result->mdns_service_name) - 1);
+          ctx->state->result->mdns_service_name
+              [sizeof(ctx->state->result->mdns_service_name) - 1] = '\0';
 
-          log_info("mDNS: Found session '%s' at %s:%d", ctx->session_string, ctx->state->result->server_address, ctx->state->result->server_port);
+          log_info("mDNS: Found session '%s' at %s:%d", ctx->session_string,
+                   ctx->state->result->server_address,
+                   ctx->state->result->server_port);
           cond_signal(&ctx->state->signal);
         }
       }
@@ -394,14 +421,16 @@ static void *acds_thread_fn(void *arg) {
   acds_client_config_t client_config;
   memset(&client_config, 0, sizeof(client_config));
 
-  SAFE_STRNCPY(client_config.server_address, ctx->config->acds_server, sizeof(client_config.server_address) - 1);
+  SAFE_STRNCPY(client_config.server_address, ctx->config->acds_server,
+               sizeof(client_config.server_address) - 1);
   client_config.server_port = ctx->config->acds_port;
   client_config.timeout_ms = ctx->config->acds_timeout_ms;
 
   // Connect to ACDS server
   asciichat_error_t conn_err = acds_client_connect(&client, &client_config);
   if (conn_err != ASCIICHAT_OK) {
-    log_debug("ACDS: Failed to connect to %s:%d", ctx->config->acds_server, ctx->config->acds_port);
+    log_debug("ACDS: Failed to connect to %s:%d", ctx->config->acds_server,
+              ctx->config->acds_port);
     mutex_lock(&ctx->state->lock);
     ctx->state->acds_done = true;
     cond_signal(&ctx->state->signal);
@@ -414,7 +443,8 @@ static void *acds_thread_fn(void *arg) {
   acds_session_lookup_result_t lookup_result;
   memset(&lookup_result, 0, sizeof(lookup_result));
 
-  asciichat_error_t lookup_err = acds_session_lookup(&client, ctx->session_string, &lookup_result);
+  asciichat_error_t lookup_err =
+      acds_session_lookup(&client, ctx->session_string, &lookup_result);
   if (lookup_err != ASCIICHAT_OK) {
     log_debug("ACDS: Session lookup failed for '%s'", ctx->session_string);
     acds_client_disconnect(&client);
@@ -439,11 +469,13 @@ static void *acds_thread_fn(void *arg) {
 
   // Verify pubkey if provided
   if (ctx->config->expected_pubkey) {
-    if (memcmp(lookup_result.host_pubkey, ctx->config->expected_pubkey, ED25519_PUBLIC_KEY_SIZE) != 0) {
-      NOTICE(DANGER, "DISCOVERED HOST KEY MISMATCH",
-             "The discovered session host key does not match the expected key.\n"
-             "Possible man-in-the-middle attack. This discovery result was "
-             "rejected.");
+    if (memcmp(lookup_result.host_pubkey, ctx->config->expected_pubkey,
+               ED25519_PUBLIC_KEY_SIZE) != 0) {
+      NOTICE(
+          DANGER, "DISCOVERED HOST KEY MISMATCH",
+          "The discovered session host key does not match the expected key.\n"
+          "Possible man-in-the-middle attack. This discovery result was "
+          "rejected.");
       acds_client_disconnect(&client);
       mutex_lock(&ctx->state->lock);
       ctx->state->acds_done = true;
@@ -460,20 +492,24 @@ static void *acds_thread_fn(void *arg) {
   join_params.session_string = ctx->session_string;
 
   if (ctx->config->client_pubkey) {
-    memcpy(join_params.identity_pubkey, ctx->config->client_pubkey, ED25519_PUBLIC_KEY_SIZE);
+    memcpy(join_params.identity_pubkey, ctx->config->client_pubkey,
+           ED25519_PUBLIC_KEY_SIZE);
   }
   if (ctx->config->client_seckey) {
-    memcpy(join_params.identity_seckey, ctx->config->client_seckey, ED25519_PRIVATE_KEY_SIZE);
+    memcpy(join_params.identity_seckey, ctx->config->client_seckey,
+           ED25519_PRIVATE_KEY_SIZE);
   }
   if (ctx->config->password) {
     join_params.has_password = true;
-    SAFE_STRNCPY(join_params.password, ctx->config->password, sizeof(join_params.password) - 1);
+    SAFE_STRNCPY(join_params.password, ctx->config->password,
+                 sizeof(join_params.password) - 1);
   }
 
   acds_session_join_result_t join_result;
   memset(&join_result, 0, sizeof(join_result));
 
-  asciichat_error_t join_err = acds_session_join(&client, &join_params, &join_result);
+  asciichat_error_t join_err =
+      acds_session_join(&client, &join_params, &join_result);
   acds_client_disconnect(&client);
 
   if (join_err != ASCIICHAT_OK || !join_result.success) {
@@ -494,14 +530,21 @@ static void *acds_thread_fn(void *arg) {
       ctx->state->result->success = true;
       ctx->state->result->source = DISCOVERY_SOURCE_ACDS;
 
-      memcpy(ctx->state->result->host_pubkey, lookup_result.host_pubkey, ED25519_PUBLIC_KEY_SIZE);
-      memcpy(ctx->state->result->session_id, join_result.session_id, SESSION_ID_SIZE);
-      memcpy(ctx->state->result->participant_id, join_result.participant_id, SESSION_ID_SIZE);
+      memcpy(ctx->state->result->host_pubkey, lookup_result.host_pubkey,
+             ED25519_PUBLIC_KEY_SIZE);
+      memcpy(ctx->state->result->session_id, join_result.session_id,
+             SESSION_ID_SIZE);
+      memcpy(ctx->state->result->participant_id, join_result.participant_id,
+             SESSION_ID_SIZE);
 
-      SAFE_STRNCPY(ctx->state->result->server_address, join_result.server_address, sizeof(ctx->state->result->server_address) - 1);
+      SAFE_STRNCPY(ctx->state->result->server_address,
+                   join_result.server_address,
+                   sizeof(ctx->state->result->server_address) - 1);
       ctx->state->result->server_port = join_result.server_port;
 
-      log_info("ACDS: Found session '%s' at %s:%d", ctx->session_string, ctx->state->result->server_address, ctx->state->result->server_port);
+      log_info("ACDS: Found session '%s' at %s:%d", ctx->session_string,
+               ctx->state->result->server_address,
+               ctx->state->result->server_port);
       cond_signal(&ctx->state->signal);
     }
   }
@@ -524,10 +567,12 @@ void discovery_config_init_defaults(discovery_config_t *config) {
   // Check if debug or release build
 #ifdef NDEBUG
   // Release: use internet ACDS
-  SAFE_STRNCPY(config->acds_server, "discovery.ascii-chat.com", sizeof(config->acds_server) - 1);
+  SAFE_STRNCPY(config->acds_server, "discovery.ascii-chat.com",
+               sizeof(config->acds_server) - 1);
 #else
   // Debug: use local ACDS
-  SAFE_STRNCPY(config->acds_server, "127.0.0.1", sizeof(config->acds_server) - 1);
+  SAFE_STRNCPY(config->acds_server, "127.0.0.1",
+               sizeof(config->acds_server) - 1);
 #endif
 
   config->acds_port = OPT_ACDS_PORT_INT_DEFAULT;
@@ -537,7 +582,9 @@ void discovery_config_init_defaults(discovery_config_t *config) {
   config->expected_pubkey = NULL;
 }
 
-asciichat_error_t discover_session_parallel(const char *session_string, const discovery_config_t *config, discovery_result_t *result) {
+asciichat_error_t discover_session_parallel(const char *session_string,
+                                            const discovery_config_t *config,
+                                            discovery_result_t *result) {
   if (!session_string || !config || !result) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
     return ERROR_INVALID_PARAM;
@@ -569,7 +616,8 @@ asciichat_error_t discover_session_parallel(const char *session_string, const di
            "vulnerable to man-in-the-middle attacks.");
 
   if (!use_acds) {
-    log_debug("Discovery: mDNS-only mode (no --server-key and no --acds-insecure)");
+    log_debug(
+        "Discovery: mDNS-only mode (no --server-key and no --acds-insecure)");
   }
 
   // Spawn mDNS thread
@@ -577,7 +625,8 @@ asciichat_error_t discover_session_parallel(const char *session_string, const di
   thread_init(&mdns_thread);
 
   if (use_mdns) {
-    mdns_thread_context_t *mdns_ctx = SAFE_MALLOC(sizeof(*mdns_ctx), mdns_thread_context_t *);
+    mdns_thread_context_t *mdns_ctx =
+        SAFE_MALLOC(sizeof(*mdns_ctx), mdns_thread_context_t *);
     if (!mdns_ctx) {
       SET_ERRNO(ERROR_MEMORY, "Failed to allocate mDNS context");
       mutex_destroy(&state.lock);
@@ -589,7 +638,8 @@ asciichat_error_t discover_session_parallel(const char *session_string, const di
     mdns_ctx->state = &state;
     mdns_ctx->expected_pubkey = config->expected_pubkey;
 
-    int thread_err = platform_thread_create(&mdns_thread, "mdns", mdns_thread_fn, mdns_ctx);
+    int thread_err =
+        platform_thread_create(&mdns_thread, "mdns", mdns_thread_fn, mdns_ctx);
     if (thread_err != 0) {
       log_warn("Discovery: Failed to spawn mDNS thread");
       SAFE_FREE(mdns_ctx);
@@ -602,7 +652,8 @@ asciichat_error_t discover_session_parallel(const char *session_string, const di
   thread_init(&acds_thread);
 
   if (use_acds) {
-    acds_thread_context_t *acds_ctx = SAFE_MALLOC(sizeof(*acds_ctx), acds_thread_context_t *);
+    acds_thread_context_t *acds_ctx =
+        SAFE_MALLOC(sizeof(*acds_ctx), acds_thread_context_t *);
     if (!acds_ctx) {
       SET_ERRNO(ERROR_MEMORY, "Failed to allocate ACDS context");
       if (use_mdns && thread_is_initialized(&mdns_thread)) {
@@ -617,7 +668,8 @@ asciichat_error_t discover_session_parallel(const char *session_string, const di
     acds_ctx->state = &state;
     acds_ctx->config = config;
 
-    int thread_err = platform_thread_create(&acds_thread, "acds_client", acds_thread_fn, acds_ctx);
+    int thread_err = platform_thread_create(&acds_thread, "acds_client",
+                                            acds_thread_fn, acds_ctx);
     if (thread_err != 0) {
       log_warn("Discovery: Failed to spawn ACDS thread");
       SAFE_FREE(acds_ctx);
@@ -657,11 +709,13 @@ asciichat_error_t discover_session_parallel(const char *session_string, const di
 
   // Check result
   if (!result->success) {
-    SET_ERRNO(ERROR_NOT_FOUND, "Session '%s' not found (mDNS/ACDS timeout)", session_string);
+    SET_ERRNO(ERROR_NOT_FOUND, "Session '%s' not found (mDNS/ACDS timeout)",
+              session_string);
     return ERROR_NOT_FOUND;
   }
 
-  log_info("Discovery: Session '%s' discovered via %s", session_string, result->source == DISCOVERY_SOURCE_MDNS ? "mDNS" : "ACDS");
+  log_info("Discovery: Session '%s' discovered via %s", session_string,
+           result->source == DISCOVERY_SOURCE_MDNS ? "mDNS" : "ACDS");
 
   return ASCIICHAT_OK;
 }

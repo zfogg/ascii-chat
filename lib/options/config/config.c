@@ -63,9 +63,9 @@
  * Uses log_warn so that config warnings respect the --quiet flag and
  * are routed through the logging system for proper filtering.
  */
-#define CONFIG_WARN(fmt, ...)                     \
-  do {                                            \
-    log_warn("Config file: " fmt, ##__VA_ARGS__); \
+#define CONFIG_WARN(fmt, ...)                                                  \
+  do {                                                                         \
+    log_warn("Config file: " fmt, ##__VA_ARGS__);                              \
   } while (0)
 
 /**
@@ -74,12 +74,12 @@
  * Debug messages use the logging system if it's initialized, otherwise
  * they are silently dropped.
  */
-#define CONFIG_DEBUG(fmt, ...)                                        \
-  do {                                                                \
-    /* Debug messages are only shown in debug builds after logging is \
-     * initialized */                                                 \
-    /* Use log_dev which safely checks initialization itself */       \
-    log_dev(fmt, ##__VA_ARGS__);                                      \
+#define CONFIG_DEBUG(fmt, ...)                                                 \
+  do {                                                                         \
+    /* Debug messages are only shown in debug builds after logging is          \
+     * initialized */                                                          \
+    /* Use log_dev which safely checks initialization itself */                \
+    log_dev(fmt, ##__VA_ARGS__);                                               \
   } while (0)
 
 /** @} */
@@ -171,41 +171,87 @@ typedef union {
  * and formatting output for each option type (bool, int, string, double).
  */
 typedef struct {
-  void (*extract)(toml_datum_t datum, char *value_str, int *int_val, bool *bool_val, double *double_val,
+  void (*extract)(toml_datum_t datum, char *value_str, int *int_val,
+                  bool *bool_val, double *double_val,
                   bool *has_value); ///< Extract value from TOML datum
-  asciichat_error_t (*parse_validate)(const char *value_str, const config_option_metadata_t *meta, option_parsed_value_t *parsed, char *error_msg,
-                                      size_t error_size); ///< Parse and validate value
-  asciichat_error_t (*write_to_struct)(const option_parsed_value_t *parsed, const config_option_metadata_t *meta, options_t *opts, char *error_msg,
-                                       size_t error_size); ///< Write to options struct
-  void (*format_output)(const char *field_ptr, size_t field_size, const config_option_metadata_t *meta, char *buf,
+  asciichat_error_t (*parse_validate)(
+      const char *value_str, const config_option_metadata_t *meta,
+      option_parsed_value_t *parsed, char *error_msg,
+      size_t error_size); ///< Parse and validate value
+  asciichat_error_t (*write_to_struct)(
+      const option_parsed_value_t *parsed, const config_option_metadata_t *meta,
+      options_t *opts, char *error_msg,
+      size_t error_size); ///< Write to options struct
+  void (*format_output)(const char *field_ptr, size_t field_size,
+                        const config_option_metadata_t *meta, char *buf,
                         size_t bufsize); ///< Format for TOML output
 } option_type_handler_t;
 
 // Forward declarations
-static void extract_string(toml_datum_t datum, char *value_str, int *int_val, bool *bool_val, double *double_val, bool *has_value);
-static void extract_int(toml_datum_t datum, char *value_str, int *int_val, bool *bool_val, double *double_val, bool *has_value);
-static void extract_bool(toml_datum_t datum, char *value_str, int *int_val, bool *bool_val, double *double_val, bool *has_value);
-static void extract_double(toml_datum_t datum, char *value_str, int *int_val, bool *bool_val, double *double_val, bool *has_value);
-static asciichat_error_t parse_validate_string(const char *value_str, const config_option_metadata_t *meta, option_parsed_value_t *parsed, char *error_msg, size_t error_size);
-static asciichat_error_t parse_validate_int(const char *value_str, const config_option_metadata_t *meta, option_parsed_value_t *parsed, char *error_msg, size_t error_size);
-static asciichat_error_t parse_validate_bool(const char *value_str, const config_option_metadata_t *meta, option_parsed_value_t *parsed, char *error_msg, size_t error_size);
-static asciichat_error_t parse_validate_double(const char *value_str, const config_option_metadata_t *meta, option_parsed_value_t *parsed, char *error_msg, size_t error_size);
-static asciichat_error_t write_string(const option_parsed_value_t *parsed, const config_option_metadata_t *meta, options_t *opts, char *error_msg, size_t error_size);
-static asciichat_error_t write_int(const option_parsed_value_t *parsed, const config_option_metadata_t *meta, options_t *opts, char *error_msg, size_t error_size);
-static asciichat_error_t write_bool(const option_parsed_value_t *parsed, const config_option_metadata_t *meta, options_t *opts, char *error_msg, size_t error_size);
-static asciichat_error_t write_double(const option_parsed_value_t *parsed, const config_option_metadata_t *meta, options_t *opts, char *error_msg, size_t error_size);
-static void format_string(const char *field_ptr, size_t field_size, const config_option_metadata_t *meta, char *buf, size_t bufsize);
-static void format_int(const char *field_ptr, size_t field_size, const config_option_metadata_t *meta, char *buf, size_t bufsize);
-static void format_bool(const char *field_ptr, size_t field_size, const config_option_metadata_t *meta, char *buf, size_t bufsize);
-static void format_double(const char *field_ptr, size_t field_size, const config_option_metadata_t *meta, char *buf, size_t bufsize);
-static void format_callback(const char *field_ptr, size_t field_size, const config_option_metadata_t *meta, char *buf, size_t bufsize);
+static void extract_string(toml_datum_t datum, char *value_str, int *int_val,
+                           bool *bool_val, double *double_val, bool *has_value);
+static void extract_int(toml_datum_t datum, char *value_str, int *int_val,
+                        bool *bool_val, double *double_val, bool *has_value);
+static void extract_bool(toml_datum_t datum, char *value_str, int *int_val,
+                         bool *bool_val, double *double_val, bool *has_value);
+static void extract_double(toml_datum_t datum, char *value_str, int *int_val,
+                           bool *bool_val, double *double_val, bool *has_value);
+static asciichat_error_t parse_validate_string(
+    const char *value_str, const config_option_metadata_t *meta,
+    option_parsed_value_t *parsed, char *error_msg, size_t error_size);
+static asciichat_error_t
+parse_validate_int(const char *value_str, const config_option_metadata_t *meta,
+                   option_parsed_value_t *parsed, char *error_msg,
+                   size_t error_size);
+static asciichat_error_t
+parse_validate_bool(const char *value_str, const config_option_metadata_t *meta,
+                    option_parsed_value_t *parsed, char *error_msg,
+                    size_t error_size);
+static asciichat_error_t parse_validate_double(
+    const char *value_str, const config_option_metadata_t *meta,
+    option_parsed_value_t *parsed, char *error_msg, size_t error_size);
+static asciichat_error_t write_string(const option_parsed_value_t *parsed,
+                                      const config_option_metadata_t *meta,
+                                      options_t *opts, char *error_msg,
+                                      size_t error_size);
+static asciichat_error_t write_int(const option_parsed_value_t *parsed,
+                                   const config_option_metadata_t *meta,
+                                   options_t *opts, char *error_msg,
+                                   size_t error_size);
+static asciichat_error_t write_bool(const option_parsed_value_t *parsed,
+                                    const config_option_metadata_t *meta,
+                                    options_t *opts, char *error_msg,
+                                    size_t error_size);
+static asciichat_error_t write_double(const option_parsed_value_t *parsed,
+                                      const config_option_metadata_t *meta,
+                                      options_t *opts, char *error_msg,
+                                      size_t error_size);
+static void format_string(const char *field_ptr, size_t field_size,
+                          const config_option_metadata_t *meta, char *buf,
+                          size_t bufsize);
+static void format_int(const char *field_ptr, size_t field_size,
+                       const config_option_metadata_t *meta, char *buf,
+                       size_t bufsize);
+static void format_bool(const char *field_ptr, size_t field_size,
+                        const config_option_metadata_t *meta, char *buf,
+                        size_t bufsize);
+static void format_double(const char *field_ptr, size_t field_size,
+                          const config_option_metadata_t *meta, char *buf,
+                          size_t bufsize);
+static void format_callback(const char *field_ptr, size_t field_size,
+                            const config_option_metadata_t *meta, char *buf,
+                            size_t bufsize);
 
 // Handler registry - indexed by option_type_t
 static const option_type_handler_t g_type_handlers[] = {
-    [OPTION_TYPE_STRING] = {extract_string, parse_validate_string, write_string, format_string},
-    [OPTION_TYPE_INT] = {extract_int, parse_validate_int, write_int, format_int},
-    [OPTION_TYPE_BOOL] = {extract_bool, parse_validate_bool, write_bool, format_bool},
-    [OPTION_TYPE_DOUBLE] = {extract_double, parse_validate_double, write_double, format_double},
+    [OPTION_TYPE_STRING] = {extract_string, parse_validate_string, write_string,
+                            format_string},
+    [OPTION_TYPE_INT] = {extract_int, parse_validate_int, write_int,
+                         format_int},
+    [OPTION_TYPE_BOOL] = {extract_bool, parse_validate_bool, write_bool,
+                          format_bool},
+    [OPTION_TYPE_DOUBLE] = {extract_double, parse_validate_double, write_double,
+                            format_double},
     [OPTION_TYPE_CALLBACK] = {NULL, NULL, NULL, format_callback},
     [OPTION_TYPE_ACTION] = {NULL, NULL, NULL, NULL},
 };
@@ -217,7 +263,9 @@ static const option_type_handler_t g_type_handlers[] = {
 /**
  * @brief Extract STRING value from TOML datum
  */
-static void extract_string(toml_datum_t datum, char *value_str, int *int_val, bool *bool_val, double *double_val, bool *has_value) {
+static void extract_string(toml_datum_t datum, char *value_str, int *int_val,
+                           bool *bool_val, double *double_val,
+                           bool *has_value) {
   (void)int_val;
   (void)bool_val;
   (void)double_val;
@@ -230,7 +278,8 @@ static void extract_string(toml_datum_t datum, char *value_str, int *int_val, bo
     }
   } else if (datum.type == TOML_INT64) {
     // Convert integer to string (e.g., port = 7777)
-    SAFE_SNPRINTF(value_str, BUFFER_SIZE_MEDIUM, "%lld", (long long)datum.u.int64);
+    SAFE_SNPRINTF(value_str, BUFFER_SIZE_MEDIUM, "%lld",
+                  (long long)datum.u.int64);
     *has_value = true;
   }
 }
@@ -238,13 +287,15 @@ static void extract_string(toml_datum_t datum, char *value_str, int *int_val, bo
 /**
  * @brief Extract INT value from TOML datum
  */
-static void extract_int(toml_datum_t datum, char *value_str, int *int_val, bool *bool_val, double *double_val, bool *has_value) {
+static void extract_int(toml_datum_t datum, char *value_str, int *int_val,
+                        bool *bool_val, double *double_val, bool *has_value) {
   (void)int_val;
   (void)bool_val;
   (void)double_val;
 
   if (datum.type == TOML_INT64) {
-    SAFE_SNPRINTF(value_str, BUFFER_SIZE_MEDIUM, "%lld", (long long)datum.u.int64);
+    SAFE_SNPRINTF(value_str, BUFFER_SIZE_MEDIUM, "%lld",
+                  (long long)datum.u.int64);
     *has_value = true;
   } else if (datum.type == TOML_STRING) {
     const char *str = get_toml_string_validated(datum);
@@ -258,14 +309,16 @@ static void extract_int(toml_datum_t datum, char *value_str, int *int_val, bool 
 /**
  * @brief Extract BOOL value from TOML datum
  */
-static void extract_bool(toml_datum_t datum, char *value_str, int *int_val, bool *bool_val, double *double_val, bool *has_value) {
+static void extract_bool(toml_datum_t datum, char *value_str, int *int_val,
+                         bool *bool_val, double *double_val, bool *has_value) {
   (void)int_val;
   (void)double_val;
 
   if (datum.type == TOML_BOOLEAN) {
     *bool_val = datum.u.boolean;
     // Also set value_str for parse_validate phase
-    SAFE_STRNCPY(value_str, *bool_val ? OPT_VALUE_TRUE : OPT_VALUE_FALSE, BUFFER_SIZE_MEDIUM);
+    SAFE_STRNCPY(value_str, *bool_val ? OPT_VALUE_TRUE : OPT_VALUE_FALSE,
+                 BUFFER_SIZE_MEDIUM);
     *has_value = true;
   }
 }
@@ -273,7 +326,9 @@ static void extract_bool(toml_datum_t datum, char *value_str, int *int_val, bool
 /**
  * @brief Extract DOUBLE value from TOML datum
  */
-static void extract_double(toml_datum_t datum, char *value_str, int *int_val, bool *bool_val, double *double_val, bool *has_value) {
+static void extract_double(toml_datum_t datum, char *value_str, int *int_val,
+                           bool *bool_val, double *double_val,
+                           bool *has_value) {
   (void)int_val;
   (void)bool_val;
 
@@ -293,7 +348,9 @@ static void extract_double(toml_datum_t datum, char *value_str, int *int_val, bo
 /**
  * @brief Parse and validate STRING value
  */
-static asciichat_error_t parse_validate_string(const char *value_str, const config_option_metadata_t *meta, option_parsed_value_t *parsed, char *error_msg, size_t error_size) {
+static asciichat_error_t parse_validate_string(
+    const char *value_str, const config_option_metadata_t *meta,
+    option_parsed_value_t *parsed, char *error_msg, size_t error_size) {
   (void)meta;
   (void)error_msg;
   (void)error_size;
@@ -305,7 +362,10 @@ static asciichat_error_t parse_validate_string(const char *value_str, const conf
 /**
  * @brief Parse and validate INT value
  */
-static asciichat_error_t parse_validate_int(const char *value_str, const config_option_metadata_t *meta, option_parsed_value_t *parsed, char *error_msg, size_t error_size) {
+static asciichat_error_t
+parse_validate_int(const char *value_str, const config_option_metadata_t *meta,
+                   option_parsed_value_t *parsed, char *error_msg,
+                   size_t error_size) {
   // Detect enum fields by checking field_offset
   int enum_val = -1;
   bool is_enum = false;
@@ -315,10 +375,12 @@ static asciichat_error_t parse_validate_int(const char *value_str, const config_
     is_enum = true;
   } else if (meta->field_offset == offsetof(options_t, color_filter)) {
     color_filter_t filter = color_filter_from_cli_name(value_str);
-    if (filter != COLOR_FILTER_NONE || strcmp(value_str, OPT_COLOR_FILTER_NONE) == 0) {
+    if (filter != COLOR_FILTER_NONE ||
+        strcmp(value_str, OPT_COLOR_FILTER_NONE) == 0) {
       enum_val = (int)filter;
     } else {
-      SAFE_SNPRINTF(error_msg, error_size, "Invalid color filter '%s'", value_str);
+      SAFE_SNPRINTF(error_msg, error_size, "Invalid color filter '%s'",
+                    value_str);
       enum_val = -1;
     }
     is_enum = true;
@@ -332,24 +394,34 @@ static asciichat_error_t parse_validate_int(const char *value_str, const config_
 
   if (is_enum) {
     // Enum parsing
-    bool named_auto = meta->field_offset == offsetof(options_t, color_mode) && strcmp(value_str, OPT_VALUE_AUTO) == 0;
+    bool named_auto = meta->field_offset == offsetof(options_t, color_mode) &&
+                      strcmp(value_str, OPT_VALUE_AUTO) == 0;
     if (enum_val < 0 && !named_auto) {
       // Backward compatibility: accept numeric enum values too.
       char *endptr = NULL;
       long raw_enum = strtol(value_str, &endptr, 10);
-      bool parsed_numeric = (value_str && *value_str != '\0' && endptr && *endptr == '\0');
+      bool parsed_numeric =
+          (value_str && *value_str != '\0' && endptr && *endptr == '\0');
       bool numeric_valid = false;
 
       if (parsed_numeric && raw_enum >= INT_MIN && raw_enum <= INT_MAX) {
         int enum_int = (int)raw_enum;
         if (meta->field_offset == offsetof(options_t, color_mode)) {
-          numeric_valid = (enum_int == COLOR_MODE_AUTO || enum_int == COLOR_MODE_NONE || enum_int == COLOR_MODE_16_COLOR || enum_int == COLOR_MODE_256_COLOR || enum_int == COLOR_MODE_TRUECOLOR);
+          numeric_valid =
+              (enum_int == COLOR_MODE_AUTO || enum_int == COLOR_MODE_NONE ||
+               enum_int == COLOR_MODE_16_COLOR ||
+               enum_int == COLOR_MODE_256_COLOR ||
+               enum_int == COLOR_MODE_TRUECOLOR);
         } else if (meta->field_offset == offsetof(options_t, color_filter)) {
-          numeric_valid = (enum_int >= COLOR_FILTER_NONE && enum_int < COLOR_FILTER_COUNT);
+          numeric_valid =
+              (enum_int >= COLOR_FILTER_NONE && enum_int < COLOR_FILTER_COUNT);
         } else if (meta->field_offset == offsetof(options_t, render_mode)) {
-          numeric_valid = (enum_int == RENDER_MODE_FOREGROUND || enum_int == RENDER_MODE_BACKGROUND || enum_int == RENDER_MODE_HALF_BLOCK);
+          numeric_valid = (enum_int == RENDER_MODE_FOREGROUND ||
+                           enum_int == RENDER_MODE_BACKGROUND ||
+                           enum_int == RENDER_MODE_HALF_BLOCK);
         } else if (meta->field_offset == offsetof(options_t, palette_type)) {
-          numeric_valid = (enum_int >= PALETTE_STANDARD && enum_int < PALETTE_COUNT);
+          numeric_valid =
+              (enum_int >= PALETTE_STANDARD && enum_int < PALETTE_COUNT);
         }
         if (numeric_valid) {
           enum_val = enum_int;
@@ -358,7 +430,8 @@ static asciichat_error_t parse_validate_int(const char *value_str, const config_
 
       if (!numeric_valid) {
         if (strlen(error_msg) == 0) {
-          SAFE_SNPRINTF(error_msg, error_size, "Invalid enum value: %s", value_str);
+          SAFE_SNPRINTF(error_msg, error_size, "Invalid enum value: %s",
+                        value_str);
         }
         return ERROR_CONFIG;
       }
@@ -373,7 +446,8 @@ static asciichat_error_t parse_validate_int(const char *value_str, const config_
       return ERROR_CONFIG;
     }
     if (parsed_val < INT_MIN || parsed_val > INT_MAX) {
-      SAFE_SNPRINTF(error_msg, error_size, "Integer out of range: %s", value_str);
+      SAFE_SNPRINTF(error_msg, error_size, "Integer out of range: %s",
+                    value_str);
       return ERROR_CONFIG;
     }
 
@@ -384,13 +458,20 @@ static asciichat_error_t parse_validate_int(const char *value_str, const config_
     // bounded integer ranges)
     if (meta && meta->constraints.int_range.max != 0) {
       // Allow 0 as special "use default" value for certain fields
-      bool is_auto_detect_field = (meta->field_offset == offsetof(options_t, width) || meta->field_offset == offsetof(options_t, height) || meta->field_offset == offsetof(options_t, fps) ||
-                                   meta->field_offset == offsetof(options_t, compression_level));
+      bool is_auto_detect_field =
+          (meta->field_offset == offsetof(options_t, width) ||
+           meta->field_offset == offsetof(options_t, height) ||
+           meta->field_offset == offsetof(options_t, fps) ||
+           meta->field_offset == offsetof(options_t, compression_level));
 
       if (int_val == 0 && is_auto_detect_field) {
         // 0 is allowed for these fields (means auto-detect or use default)
-      } else if (int_val < meta->constraints.int_range.min || int_val > meta->constraints.int_range.max) {
-        SAFE_SNPRINTF(error_msg, error_size, "Integer %d out of range [%d-%d]: %s", int_val, meta->constraints.int_range.min, meta->constraints.int_range.max, value_str);
+      } else if (int_val < meta->constraints.int_range.min ||
+                 int_val > meta->constraints.int_range.max) {
+        SAFE_SNPRINTF(error_msg, error_size,
+                      "Integer %d out of range [%d-%d]: %s", int_val,
+                      meta->constraints.int_range.min,
+                      meta->constraints.int_range.max, value_str);
         return ERROR_CONFIG;
       }
     }
@@ -403,21 +484,28 @@ static asciichat_error_t parse_validate_int(const char *value_str, const config_
 /**
  * @brief Parse and validate BOOL value
  */
-static asciichat_error_t parse_validate_bool(const char *value_str, const config_option_metadata_t *meta, option_parsed_value_t *parsed, char *error_msg, size_t error_size) {
+static asciichat_error_t
+parse_validate_bool(const char *value_str, const config_option_metadata_t *meta,
+                    option_parsed_value_t *parsed, char *error_msg,
+                    size_t error_size) {
   (void)meta;
   (void)error_msg;
   (void)error_size;
 
   // Parse boolean from string representation (OPT_VALUE_TRUE or
   // OPT_VALUE_FALSE)
-  parsed->bool_value = value_str && (strcmp(value_str, OPT_VALUE_TRUE) == 0 || strcmp(value_str, "1") == 0 || strcmp(value_str, "yes") == 0);
+  parsed->bool_value = value_str && (strcmp(value_str, OPT_VALUE_TRUE) == 0 ||
+                                     strcmp(value_str, "1") == 0 ||
+                                     strcmp(value_str, "yes") == 0);
   return ASCIICHAT_OK;
 }
 
 /**
  * @brief Parse and validate DOUBLE value
  */
-static asciichat_error_t parse_validate_double(const char *value_str, const config_option_metadata_t *meta, option_parsed_value_t *parsed, char *error_msg, size_t error_size) {
+static asciichat_error_t parse_validate_double(
+    const char *value_str, const config_option_metadata_t *meta,
+    option_parsed_value_t *parsed, char *error_msg, size_t error_size) {
   char *endptr = NULL;
   double parsed_val = strtod(value_str, &endptr);
   if (*endptr != '\0') {
@@ -432,7 +520,9 @@ static asciichat_error_t parse_validate_double(const char *value_str, const conf
     double min = (double)meta->constraints.int_range.min;
     double max = (double)meta->constraints.int_range.max;
     if (parsed_val < min || parsed_val > max) {
-      SAFE_SNPRINTF(error_msg, error_size, "Float %.2f out of range [%.2f-%.2f]: %s", parsed_val, min, max, value_str);
+      SAFE_SNPRINTF(error_msg, error_size,
+                    "Float %.2f out of range [%.2f-%.2f]: %s", parsed_val, min,
+                    max, value_str);
       return ERROR_CONFIG;
     }
   }
@@ -444,7 +534,10 @@ static asciichat_error_t parse_validate_double(const char *value_str, const conf
 /**
  * @brief Write STRING value to struct field
  */
-static asciichat_error_t write_string(const option_parsed_value_t *parsed, const config_option_metadata_t *meta, options_t *opts, char *error_msg, size_t error_size) {
+static asciichat_error_t write_string(const option_parsed_value_t *parsed,
+                                      const config_option_metadata_t *meta,
+                                      options_t *opts, char *error_msg,
+                                      size_t error_size) {
   (void)error_msg;
   (void)error_size;
 
@@ -452,19 +545,25 @@ static asciichat_error_t write_string(const option_parsed_value_t *parsed, const
   const char *final_value = parsed->str_value;
 
   // Special handling for path-based options (keys, log files)
-  bool is_path_option = (strstr(meta->toml_key, "key") != NULL || strstr(meta->toml_key, "log_file") != NULL || strstr(meta->toml_key, "keyfile") != NULL);
+  bool is_path_option = (strstr(meta->toml_key, "key") != NULL ||
+                         strstr(meta->toml_key, "log_file") != NULL ||
+                         strstr(meta->toml_key, "keyfile") != NULL);
   if (is_path_option) {
     // Check if it's a path that needs normalization
     if (path_looks_like_path(final_value)) {
       char *normalized = NULL;
       path_role_t role = PATH_ROLE_CONFIG_FILE; // Default
       if (strstr(meta->toml_key, "key") != NULL) {
-        role = (strstr(meta->toml_key, "server_key") != NULL || strstr(meta->toml_key, "client_keys") != NULL) ? PATH_ROLE_KEY_PUBLIC : PATH_ROLE_KEY_PRIVATE;
+        role = (strstr(meta->toml_key, "server_key") != NULL ||
+                strstr(meta->toml_key, "client_keys") != NULL)
+                   ? PATH_ROLE_KEY_PUBLIC
+                   : PATH_ROLE_KEY_PRIVATE;
       } else if (strstr(meta->toml_key, "log_file") != NULL) {
         role = PATH_ROLE_LOG_FILE;
       }
 
-      asciichat_error_t path_result = path_validate_user_path(final_value, role, &normalized);
+      asciichat_error_t path_result =
+          path_validate_user_path(final_value, role, &normalized);
       if (path_result != ASCIICHAT_OK) {
         SAFE_FREE(normalized);
         return path_result;
@@ -486,7 +585,10 @@ static asciichat_error_t write_string(const option_parsed_value_t *parsed, const
 /**
  * @brief Write INT value to struct field
  */
-static asciichat_error_t write_int(const option_parsed_value_t *parsed, const config_option_metadata_t *meta, options_t *opts, char *error_msg, size_t error_size) {
+static asciichat_error_t write_int(const option_parsed_value_t *parsed,
+                                   const config_option_metadata_t *meta,
+                                   options_t *opts, char *error_msg,
+                                   size_t error_size) {
   (void)error_msg;
   (void)error_size;
 
@@ -505,19 +607,24 @@ static asciichat_error_t write_int(const option_parsed_value_t *parsed, const co
 /**
  * @brief Write BOOL value to struct field
  */
-static asciichat_error_t write_bool(const option_parsed_value_t *parsed, const config_option_metadata_t *meta, options_t *opts, char *error_msg, size_t error_size) {
+static asciichat_error_t write_bool(const option_parsed_value_t *parsed,
+                                    const config_option_metadata_t *meta,
+                                    options_t *opts, char *error_msg,
+                                    size_t error_size) {
   (void)error_msg;
   (void)error_size;
 
   char *field_ptr = ((char *)opts) + meta->field_offset;
   bool bool_value = parsed->bool_value;
   bool is_inverted_no_splash = false;
-  if (meta && meta->field_offset == offsetof(options_t, splash_screen) && meta->toml_key) {
+  if (meta && meta->field_offset == offsetof(options_t, splash_screen) &&
+      meta->toml_key) {
     const char *key = meta->toml_key;
     size_t key_len = strlen(key);
     static const char suffix[] = ".no_splash";
     size_t suffix_len = sizeof(suffix) - 1;
-    is_inverted_no_splash = (key_len >= suffix_len && strcmp(key + (key_len - suffix_len), suffix) == 0);
+    is_inverted_no_splash = (key_len >= suffix_len &&
+                             strcmp(key + (key_len - suffix_len), suffix) == 0);
   }
   if (is_inverted_no_splash) {
     bool_value = !bool_value;
@@ -539,7 +646,10 @@ static asciichat_error_t write_bool(const option_parsed_value_t *parsed, const c
 /**
  * @brief Write DOUBLE value to struct field
  */
-static asciichat_error_t write_double(const option_parsed_value_t *parsed, const config_option_metadata_t *meta, options_t *opts, char *error_msg, size_t error_size) {
+static asciichat_error_t write_double(const option_parsed_value_t *parsed,
+                                      const config_option_metadata_t *meta,
+                                      options_t *opts, char *error_msg,
+                                      size_t error_size) {
   (void)error_msg;
   (void)error_size;
 
@@ -561,7 +671,9 @@ static asciichat_error_t write_double(const option_parsed_value_t *parsed, const
 /**
  * @brief Format STRING value for TOML output
  */
-static void format_string(const char *field_ptr, size_t field_size, const config_option_metadata_t *meta, char *buf, size_t bufsize) {
+static void format_string(const char *field_ptr, size_t field_size,
+                          const config_option_metadata_t *meta, char *buf,
+                          size_t bufsize) {
   (void)field_size;
   (void)meta;
 
@@ -569,7 +681,8 @@ static void format_string(const char *field_ptr, size_t field_size, const config
   if (str_value && strlen(str_value) > 0) {
     char escaped_str[BUFFER_SIZE_MEDIUM * 2]; // Max 2x size for escaping '%'
     size_t j = 0;
-    for (size_t i = 0; i < strlen(str_value) && j < sizeof(escaped_str) - 2; ++i) {
+    for (size_t i = 0; i < strlen(str_value) && j < sizeof(escaped_str) - 2;
+         ++i) {
       if (str_value[i] == '%') {
         escaped_str[j++] = '%';
         escaped_str[j++] = '%';
@@ -588,7 +701,9 @@ static void format_string(const char *field_ptr, size_t field_size, const config
 /**
  * @brief Format INT value for TOML output
  */
-static void format_int(const char *field_ptr, size_t field_size, const config_option_metadata_t *meta, char *buf, size_t bufsize) {
+static void format_int(const char *field_ptr, size_t field_size,
+                       const config_option_metadata_t *meta, char *buf,
+                       size_t bufsize) {
   int int_value = 0;
   if (field_size == sizeof(unsigned short int)) {
     int_value = *(unsigned short int *)field_ptr;
@@ -615,7 +730,8 @@ static void format_int(const char *field_ptr, size_t field_size, const config_op
   if (meta && meta->field_offset == offsetof(options_t, color_filter)) {
     const char *name = OPT_COLOR_FILTER_NONE;
     if (int_value > COLOR_FILTER_NONE && int_value < COLOR_FILTER_COUNT) {
-      const color_filter_def_t *def = color_filter_get_metadata((color_filter_t)int_value);
+      const color_filter_def_t *def =
+          color_filter_get_metadata((color_filter_t)int_value);
       if (def && def->cli_name) {
         name = def->cli_name;
       }
@@ -625,7 +741,8 @@ static void format_int(const char *field_ptr, size_t field_size, const config_op
   }
 
   if (meta && meta->field_offset == offsetof(options_t, renderer)) {
-    SAFE_SNPRINTF(buf, bufsize, "\"%s\"", int_value == ASCII_RENDERER_GLYPH ? "glyph" : "luminance");
+    SAFE_SNPRINTF(buf, bufsize, "\"%s\"",
+                  int_value == ASCII_RENDERER_GLYPH ? "glyph" : "luminance");
     return;
   }
 
@@ -646,7 +763,9 @@ static void format_int(const char *field_ptr, size_t field_size, const config_op
 /**
  * @brief Format BOOL value for TOML output
  */
-static void format_bool(const char *field_ptr, size_t field_size, const config_option_metadata_t *meta, char *buf, size_t bufsize) {
+static void format_bool(const char *field_ptr, size_t field_size,
+                        const config_option_metadata_t *meta, char *buf,
+                        size_t bufsize) {
   bool bool_value = false;
   if (field_size == sizeof(unsigned short int)) {
     bool_value = *(unsigned short int *)field_ptr != 0;
@@ -654,23 +773,28 @@ static void format_bool(const char *field_ptr, size_t field_size, const config_o
     bool_value = *(bool *)field_ptr;
   }
   bool is_inverted_no_splash = false;
-  if (meta && meta->field_offset == offsetof(options_t, splash_screen) && meta->toml_key) {
+  if (meta && meta->field_offset == offsetof(options_t, splash_screen) &&
+      meta->toml_key) {
     const char *key = meta->toml_key;
     size_t key_len = strlen(key);
     static const char suffix[] = ".no_splash";
     size_t suffix_len = sizeof(suffix) - 1;
-    is_inverted_no_splash = (key_len >= suffix_len && strcmp(key + (key_len - suffix_len), suffix) == 0);
+    is_inverted_no_splash = (key_len >= suffix_len &&
+                             strcmp(key + (key_len - suffix_len), suffix) == 0);
   }
   if (is_inverted_no_splash) {
     bool_value = !bool_value;
   }
-  SAFE_SNPRINTF(buf, bufsize, "%s", bool_value ? OPT_VALUE_TRUE : OPT_VALUE_FALSE);
+  SAFE_SNPRINTF(buf, bufsize, "%s",
+                bool_value ? OPT_VALUE_TRUE : OPT_VALUE_FALSE);
 }
 
 /**
  * @brief Format DOUBLE value for TOML output
  */
-static void format_double(const char *field_ptr, size_t field_size, const config_option_metadata_t *meta, char *buf, size_t bufsize) {
+static void format_double(const char *field_ptr, size_t field_size,
+                          const config_option_metadata_t *meta, char *buf,
+                          size_t bufsize) {
   (void)meta;
 
   if (field_size == sizeof(float)) {
@@ -690,7 +814,9 @@ static void format_double(const char *field_ptr, size_t field_size, const config
  * Callback-backed options are stored in regular fields in options_t.
  * For config generation, format them by field width and key semantics.
  */
-static void format_callback(const char *field_ptr, size_t field_size, const config_option_metadata_t *meta, char *buf, size_t bufsize) {
+static void format_callback(const char *field_ptr, size_t field_size,
+                            const config_option_metadata_t *meta, char *buf,
+                            size_t bufsize) {
   if (!field_ptr || !buf || !meta) {
     return;
   }
@@ -703,29 +829,38 @@ static void format_callback(const char *field_ptr, size_t field_size, const conf
   if (meta->field_offset == offsetof(options_t, audio_source)) {
     static const char *const names[] = {"all", "call", "mic", "media"};
     int value = *(const int *)field_ptr;
-    SAFE_SNPRINTF(buf, bufsize, "\"%s\"", value >= 0 && (size_t)value < ARRAY_SIZE(names) ? names[value] : "all");
+    SAFE_SNPRINTF(buf, bufsize, "\"%s\"",
+                  value >= 0 && (size_t)value < ARRAY_SIZE(names) ? names[value]
+                                                                  : "all");
     return;
   }
   if (meta->field_offset == offsetof(options_t, audio_capture_source)) {
-    static const char *const names[] = {"auto", "mic", "media", "both", "remote"};
+    static const char *const names[] = {"auto", "mic", "media", "both",
+                                        "remote"};
     int value = *(const int *)field_ptr;
-    SAFE_SNPRINTF(buf, bufsize, "\"%s\"", value >= 0 && (size_t)value < ARRAY_SIZE(names) ? names[value] : "auto");
+    SAFE_SNPRINTF(buf, bufsize, "\"%s\"",
+                  value >= 0 && (size_t)value < ARRAY_SIZE(names) ? names[value]
+                                                                  : "auto");
     return;
   }
   if (meta->field_offset == offsetof(options_t, test_pattern)) {
-    const options_t *opts = (const options_t *)(field_ptr - offsetof(options_t, test_pattern));
+    const options_t *opts =
+        (const options_t *)(field_ptr - offsetof(options_t, test_pattern));
     if (opts->test_pattern)
       SAFE_SNPRINTF(buf, bufsize, "%d", opts->test_pattern_index);
     else
       SAFE_SNPRINTF(buf, bufsize, "false");
     return;
   }
-  if (meta->field_offset == offsetof(options_t, log_file) || meta->field_offset == offsetof(options_t, palette_custom) || meta->field_offset == offsetof(options_t, yt_dlp_options)) {
+  if (meta->field_offset == offsetof(options_t, log_file) ||
+      meta->field_offset == offsetof(options_t, palette_custom) ||
+      meta->field_offset == offsetof(options_t, yt_dlp_options)) {
     format_string(field_ptr, field_size, meta, buf, bufsize);
     return;
   }
 
-  if (meta->field_offset == offsetof(options_t, media_seek_timestamp) || meta->field_offset == offsetof(options_t, microphone_sensitivity) ||
+  if (meta->field_offset == offsetof(options_t, media_seek_timestamp) ||
+      meta->field_offset == offsetof(options_t, microphone_sensitivity) ||
       meta->field_offset == offsetof(options_t, speakers_volume)) {
     format_double(field_ptr, field_size, meta, buf, bufsize);
     return;
@@ -765,9 +900,12 @@ static void format_callback(const char *field_ptr, size_t field_size, const conf
  * - Type coercion (int/string, float/string)
  * - crypto.no_encrypt special logic
  */
-static asciichat_error_t config_apply_schema(toml_datum_t toptab, asciichat_mode_t detected_mode, options_t *opts, bool strict) {
+static asciichat_error_t config_apply_schema(toml_datum_t toptab,
+                                             asciichat_mode_t detected_mode,
+                                             options_t *opts, bool strict) {
   size_t metadata_count = 0;
-  const config_option_metadata_t *metadata = config_schema_get_all(&metadata_count);
+  const config_option_metadata_t *metadata =
+      config_schema_get_all(&metadata_count);
   asciichat_error_t first_error = ASCIICHAT_OK;
 
   // Track which options were set to avoid duplicates (e.g., log_file vs
@@ -775,7 +913,8 @@ static asciichat_error_t config_apply_schema(toml_datum_t toptab, asciichat_mode
   size_t flags_count = metadata_count > 0 ? metadata_count : 1;
   bool *option_set_flags = SAFE_CALLOC(flags_count, sizeof(bool), bool *);
   if (!option_set_flags) {
-    asciichat_error_t err = SET_ERRNO(ERROR_MEMORY, "Failed to allocate config option flags");
+    asciichat_error_t err =
+        SET_ERRNO(ERROR_MEMORY, "Failed to allocate config option flags");
     return err;
   }
   defer(SAFE_FREE(option_set_flags));
@@ -794,12 +933,14 @@ static asciichat_error_t config_apply_schema(toml_datum_t toptab, asciichat_mode
       // Option has specific mode restrictions - check if current mode matches
       bool applies_to_mode = false;
       if (detected_mode >= 0 && detected_mode < MODE_INVALID) {
-        option_mode_bitmask_t mode_bit = (option_mode_bitmask_t)(1 << detected_mode);
+        option_mode_bitmask_t mode_bit =
+            (option_mode_bitmask_t)(1 << detected_mode);
         applies_to_mode = (meta->mode_bitmask & mode_bit) != 0;
       }
 
       if (!applies_to_mode) {
-        log_dev("Config: Option '%s' is not supported for this mode (skipping)", meta->toml_key);
+        log_dev("Config: Option '%s' is not supported for this mode (skipping)",
+                meta->toml_key);
         continue;
       }
     }
@@ -829,14 +970,18 @@ static asciichat_error_t config_apply_schema(toml_datum_t toptab, asciichat_mode
         }
       } else if (datum.type == TOML_INT64) {
         // Convert integer to string (e.g., port = 8080)
-        SAFE_SNPRINTF(value_str, BUFFER_SIZE_MEDIUM, "%lld", (long long)datum.u.int64);
+        SAFE_SNPRINTF(value_str, BUFFER_SIZE_MEDIUM, "%lld",
+                      (long long)datum.u.int64);
         has_value = true;
-      } else if (datum.type == TOML_BOOLEAN && meta->field_offset == offsetof(options_t, test_pattern)) {
-        SAFE_STRNCPY(value_str, datum.u.boolean ? "true" : "false", BUFFER_SIZE_MEDIUM);
+      } else if (datum.type == TOML_BOOLEAN &&
+                 meta->field_offset == offsetof(options_t, test_pattern)) {
+        SAFE_STRNCPY(value_str, datum.u.boolean ? "true" : "false",
+                     BUFFER_SIZE_MEDIUM);
         has_value = true;
       }
     } else if (g_type_handlers[meta->type].extract) {
-      g_type_handlers[meta->type].extract(datum, value_str, &int_val, &bool_val, &double_val, &has_value);
+      g_type_handlers[meta->type].extract(datum, value_str, &int_val, &bool_val,
+                                          &double_val, &has_value);
     }
 
     if (!has_value) {
@@ -850,14 +995,17 @@ static asciichat_error_t config_apply_schema(toml_datum_t toptab, asciichat_mode
       const char *chars_str = get_toml_string_validated(datum);
       if (chars_str && strlen(chars_str) > 0) {
         if (strlen(chars_str) < sizeof(opts->palette_custom)) {
-          SAFE_STRNCPY(opts->palette_custom, chars_str, sizeof(opts->palette_custom));
+          SAFE_STRNCPY(opts->palette_custom, chars_str,
+                       sizeof(opts->palette_custom));
           opts->palette_custom[sizeof(opts->palette_custom) - 1] = '\0';
           opts->palette_custom_set = true;
           opts->palette_explicit = true;
           opts->palette_type = PALETTE_CUSTOM;
           option_set_flags[i] = true;
         } else {
-          CONFIG_WARN("Invalid palette.chars: too long (%zu chars, max %zu, skipping)", strlen(chars_str), sizeof(opts->palette_custom) - 1);
+          CONFIG_WARN(
+              "Invalid palette.chars: too long (%zu chars, max %zu, skipping)",
+              strlen(chars_str), sizeof(opts->palette_custom) - 1);
           if (strict) {
             SAFE_FREE(option_set_flags);
             return SET_ERRNO(ERROR_CONFIG, "palette.chars too long");
@@ -872,12 +1020,16 @@ static asciichat_error_t config_apply_schema(toml_datum_t toptab, asciichat_mode
     // option)
     if (strcmp(meta->toml_key, "security.no_encrypt") == 0) {
       bool no_encrypt_val = false;
-      if (strcmp(value_str, OPT_VALUE_TRUE) == 0 || strcmp(value_str, "1") == 0) {
+      if (strcmp(value_str, OPT_VALUE_TRUE) == 0 ||
+          strcmp(value_str, "1") == 0) {
         no_encrypt_val = true;
-      } else if (strcmp(value_str, OPT_VALUE_FALSE) == 0 || strcmp(value_str, "0") == 0) {
+      } else if (strcmp(value_str, OPT_VALUE_FALSE) == 0 ||
+                 strcmp(value_str, "0") == 0) {
         no_encrypt_val = false;
       } else {
-        CONFIG_WARN("Invalid no_encrypt value '%s' (expected true/false), skipping", value_str);
+        CONFIG_WARN(
+            "Invalid no_encrypt value '%s' (expected true/false), skipping",
+            value_str);
         if (strict) {
           SAFE_FREE(option_set_flags);
           return SET_ERRNO(ERROR_CONFIG, "Invalid no_encrypt value");
@@ -892,7 +1044,8 @@ static asciichat_error_t config_apply_schema(toml_datum_t toptab, asciichat_mode
     }
 
     // Preserve boolean test_pattern config files; integers select an animation.
-    if (meta->field_offset == offsetof(options_t, test_pattern) && (strcmp(value_str, "true") == 0 || strcmp(value_str, "false") == 0)) {
+    if (meta->field_offset == offsetof(options_t, test_pattern) &&
+        (strcmp(value_str, "true") == 0 || strcmp(value_str, "false") == 0)) {
       opts->test_pattern = strcmp(value_str, "true") == 0;
       option_set_flags[i] = true;
       continue;
@@ -905,12 +1058,15 @@ static asciichat_error_t config_apply_schema(toml_datum_t toptab, asciichat_mode
 
     // MCP bind strings have a CLI parser that also validates address families.
     // Keep their string schema, but apply that parser to TOML values as well.
-    bool mcp_bind = detected_mode == MODE_MCP_SERVER && meta->type == OPTION_TYPE_STRING && meta->parse_fn &&
-                    (meta->field_offset == offsetof(options_t, address) || meta->field_offset == offsetof(options_t, address6));
+    bool mcp_bind = detected_mode == MODE_MCP_SERVER &&
+                    meta->type == OPTION_TYPE_STRING && meta->parse_fn &&
+                    (meta->field_offset == offsetof(options_t, address) ||
+                     meta->field_offset == offsetof(options_t, address6));
     if (meta->type == OPTION_TYPE_CALLBACK || mcp_bind) {
       // Unified generated configs use "localhost"; the bind parser accepts
       // numeric addresses, so preserve that loopback default for MCP.
-      if (mcp_bind && meta->field_offset == offsetof(options_t, address) && !strcmp(value_str, "localhost"))
+      if (mcp_bind && meta->field_offset == offsetof(options_t, address) &&
+          !strcmp(value_str, "localhost"))
         SAFE_STRNCPY(value_str, "127.0.0.1", BUFFER_SIZE_MEDIUM);
       if (meta->parse_fn) {
         // Use custom parse function for callbacks (e.g., port parsing)
@@ -926,20 +1082,24 @@ static asciichat_error_t config_apply_schema(toml_datum_t toptab, asciichat_mode
           // Don't continue - fall through to validation check below
         } else {
           // Parsing failed
-          CONFIG_WARN("Invalid %s value '%s': %s (skipping)", meta->toml_key, value_str, callback_error ? callback_error : "parsing failed");
+          CONFIG_WARN("Invalid %s value '%s': %s (skipping)", meta->toml_key,
+                      value_str,
+                      callback_error ? callback_error : "parsing failed");
           if (callback_error) {
             SAFE_FREE(callback_error);
           }
           if (strict) {
             if (first_error == ASCIICHAT_OK) {
-              first_error = SET_ERRNO(ERROR_CONFIG, "Invalid %s value", meta->toml_key);
+              first_error =
+                  SET_ERRNO(ERROR_CONFIG, "Invalid %s value", meta->toml_key);
             }
           }
           continue;
         }
       } else {
         // No parse function for callback type
-        CONFIG_WARN("No parser for callback %s (parse_fn is NULL) (skipping)", meta->toml_key);
+        CONFIG_WARN("No parser for callback %s (parse_fn is NULL) (skipping)",
+                    meta->toml_key);
         continue;
       }
     } else if (meta->type == OPTION_TYPE_ACTION) {
@@ -947,12 +1107,15 @@ static asciichat_error_t config_apply_schema(toml_datum_t toptab, asciichat_mode
       continue;
     } else if (g_type_handlers[meta->type].parse_validate) {
       // Use standard type handler for parsing/validation
-      parse_result = g_type_handlers[meta->type].parse_validate(value_str, meta, &parsed, error_msg, sizeof(error_msg));
+      parse_result = g_type_handlers[meta->type].parse_validate(
+          value_str, meta, &parsed, error_msg, sizeof(error_msg));
       if (parse_result != ASCIICHAT_OK) {
-        CONFIG_WARN("Invalid %s value '%s': %s (skipping)", meta->toml_key, value_str, error_msg);
+        CONFIG_WARN("Invalid %s value '%s': %s (skipping)", meta->toml_key,
+                    value_str, error_msg);
         if (strict) {
           if (first_error == ASCIICHAT_OK) {
-            first_error = SET_ERRNO(ERROR_CONFIG, "Invalid %s: %s", meta->toml_key, error_msg);
+            first_error = SET_ERRNO(ERROR_CONFIG, "Invalid %s: %s",
+                                    meta->toml_key, error_msg);
           }
         }
         continue;
@@ -961,9 +1124,12 @@ static asciichat_error_t config_apply_schema(toml_datum_t toptab, asciichat_mode
       // Write value to options_t using handler
       if (g_type_handlers[meta->type].write_to_struct) {
         char error_msg_write[BUFFER_SIZE_SMALL] = {0};
-        asciichat_error_t write_result = g_type_handlers[meta->type].write_to_struct(&parsed, meta, opts, error_msg_write, sizeof(error_msg_write));
+        asciichat_error_t write_result =
+            g_type_handlers[meta->type].write_to_struct(
+                &parsed, meta, opts, error_msg_write, sizeof(error_msg_write));
         if (write_result != ASCIICHAT_OK) {
-          CONFIG_WARN("Failed to write %s: %s (skipping)", meta->toml_key, error_msg_write);
+          CONFIG_WARN("Failed to write %s: %s (skipping)", meta->toml_key,
+                      error_msg_write);
           if (strict) {
             if (first_error == ASCIICHAT_OK) {
               first_error = write_result;
@@ -988,9 +1154,12 @@ static asciichat_error_t config_apply_schema(toml_datum_t toptab, asciichat_mode
       if (!meta->validate_fn(opts)) {
         asciichat_error_context_t error;
         bool has_error = errno_peek_since(validation_scope, &error);
-        CONFIG_WARN("Validation failed for %s: %s (skipping)", meta->toml_key, has_error ? error.context_message : "validation failed");
+        CONFIG_WARN("Validation failed for %s: %s (skipping)", meta->toml_key,
+                    has_error ? error.context_message : "validation failed");
         if (strict && first_error == ASCIICHAT_OK) {
-          first_error = SET_ERRNO(ERROR_CONFIG, "Validation failed for %s: %s", meta->toml_key, has_error ? error.context_message : "validation failed");
+          first_error = SET_ERRNO(
+              ERROR_CONFIG, "Validation failed for %s: %s", meta->toml_key,
+              has_error ? error.context_message : "validation failed");
         } else {
           errno_scope_end(validation_scope, ASCIICHAT_ERRNO_DISMISSED);
         }
@@ -1065,7 +1234,9 @@ static asciichat_error_t config_apply_schema(toml_datum_t toptab, asciichat_mode
  *
  * @ingroup config
  */
-asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode, const char *config_path, bool strict, options_t *opts) {
+asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode,
+                                        const char *config_path, bool strict,
+                                        options_t *opts) {
   // detected_mode is used in config_apply_schema for bitmask validation
   char *config_path_expanded = NULL;
   defer(SAFE_FREE(config_path_expanded));
@@ -1107,7 +1278,9 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode, const ch
   // whitelist validator, which quite correctly rejects paths whose parent
   // directory has not been created yet but should not turn that normal case
   // into a configuration error.
-  if (!strict && platform_access(config_path_expanded, PLATFORM_ACCESS_EXISTS) != 0 && errno == ENOENT) {
+  if (!strict &&
+      platform_access(config_path_expanded, PLATFORM_ACCESS_EXISTS) != 0 &&
+      errno == ENOENT) {
     SAFE_FREE(config_path_expanded);
     return ASCIICHAT_OK;
   }
@@ -1122,7 +1295,8 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode, const ch
       return SET_ERRNO(ERROR_MEMORY, "Failed to copy config file path");
     }
   } else {
-    asciichat_error_t validate_result = path_validate_user_path(config_path_expanded, PATH_ROLE_CONFIG_FILE, &validated_config_path);
+    asciichat_error_t validate_result = path_validate_user_path(
+        config_path_expanded, PATH_ROLE_CONFIG_FILE, &validated_config_path);
     if (validate_result != ASCIICHAT_OK) {
       SAFE_FREE(validated_config_path);
       SAFE_FREE(config_path_expanded);
@@ -1149,7 +1323,8 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode, const ch
   struct stat st;
   if (stat(config_path_expanded, &st) != 0) {
     if (strict) {
-      return SET_ERRNO(ERROR_CONFIG, "Config file does not exist: '%s'", display_path);
+      return SET_ERRNO(ERROR_CONFIG, "Config file does not exist: '%s'",
+                       display_path);
     }
     // File doesn't exist, that's OK - not required (non-strict mode)
     return ASCIICHAT_OK;
@@ -1158,9 +1333,12 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode, const ch
   // Verify it's a regular file
   if (!S_ISREG(st.st_mode)) {
     if (strict) {
-      return SET_ERRNO(ERROR_CONFIG, "Config file exists but is not a regular file: '%s'", display_path);
+      return SET_ERRNO(ERROR_CONFIG,
+                       "Config file exists but is not a regular file: '%s'",
+                       display_path);
     }
-    CONFIG_WARN("Config file exists but is not a regular file: '%s' (skipping)", display_path);
+    CONFIG_WARN("Config file exists but is not a regular file: '%s' (skipping)",
+                display_path);
     return ASCIICHAT_OK;
   }
 
@@ -1172,7 +1350,8 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode, const ch
 
   if (!result.ok) {
     // result.errmsg is an array, so check its first character
-    const char *errmsg = (strlen(result.errmsg) > 0) ? result.errmsg : "Unknown parse error";
+    const char *errmsg =
+        (strlen(result.errmsg) > 0) ? result.errmsg : "Unknown parse error";
 
     if (strict) {
       // For strict mode, return detailed error message directly
@@ -1180,16 +1359,20 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode, const ch
       // asciichat_error_string() only returns generic codes So we need to
       // format the error message ourselves here
       char error_buffer[BUFFER_SIZE_MEDIUM];
-      safe_snprintf(error_buffer, sizeof(error_buffer), "Failed to parse config file '%s': %s", display_path, errmsg);
+      safe_snprintf(error_buffer, sizeof(error_buffer),
+                    "Failed to parse config file '%s': %s", display_path,
+                    errmsg);
       return SET_ERRNO(ERROR_CONFIG, "%s", error_buffer);
     }
-    CONFIG_WARN("Failed to parse config file '%s': %s (skipping)", display_path, errmsg);
+    CONFIG_WARN("Failed to parse config file '%s': %s (skipping)", display_path,
+                errmsg);
     return ASCIICHAT_OK; // Non-fatal error
   }
 
   // Apply configuration using schema-driven parser with bitmask validation
   asciichat_errno_scope_t schema_scope = errno_scope_begin();
-  asciichat_error_t schema_result = config_apply_schema(result.toptab, detected_mode, opts, strict);
+  asciichat_error_t schema_result =
+      config_apply_schema(result.toptab, detected_mode, opts, strict);
 
   if (schema_result != ASCIICHAT_OK && strict) {
     return schema_result;
@@ -1214,7 +1397,9 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode, const ch
   if (rcu_result != ASCIICHAT_OK) {
     // Non-fatal - RCU might not be initialized yet in some test scenarios
     // But log as warning so tests can see if this is the issue
-    CONFIG_WARN("Failed to update RCU options state: %d (values may not be persisted)", rcu_result);
+    CONFIG_WARN(
+        "Failed to update RCU options state: %d (values may not be persisted)",
+        rcu_result);
   } else {
     ASSERT_NO_ERRNO_SINCE(rcu_scope);
   }
@@ -1239,7 +1424,8 @@ typedef struct {
  * @param fmt Format string (printf-style)
  * @return true if successful, false if buffer overflow
  */
-static bool config_builder_append(config_builder_t *builder, const char *fmt, ...) {
+static bool config_builder_append(config_builder_t *builder, const char *fmt,
+                                  ...) {
   if (builder->overflow) {
     return false;
   }
@@ -1251,7 +1437,8 @@ static bool config_builder_append(config_builder_t *builder, const char *fmt, ..
 
   va_list args;
   va_start(args, fmt);
-  int written = safe_vsnprintf(builder->buffer + builder->size, builder->capacity - builder->size, fmt, args);
+  int written = safe_vsnprintf(builder->buffer + builder->size,
+                               builder->capacity - builder->size, fmt, args);
   va_end(args);
 
   if (written < 0 || builder->size + written >= builder->capacity) {
@@ -1268,9 +1455,16 @@ static bool config_key_should_be_commented(const char *toml_key) {
     return false;
   }
 
-  return strcmp(toml_key, "display.zalgo") == 0 || strcmp(toml_key, "logging.log_file") == 0 || strcmp(toml_key, "security.password") == 0 || strcmp(toml_key, "security.key") == 0 ||
-         strcmp(toml_key, "security.server_key") == 0 || strcmp(toml_key, "security.client_keys") == 0 || strcmp(toml_key, "media.file") == 0 || strcmp(toml_key, "media.url") == 0 ||
-         strcmp(toml_key, "media.yt_dlp_options") == 0 || strcmp(toml_key, "network.turn_secret") == 0;
+  return strcmp(toml_key, "display.zalgo") == 0 ||
+         strcmp(toml_key, "logging.log_file") == 0 ||
+         strcmp(toml_key, "security.password") == 0 ||
+         strcmp(toml_key, "security.key") == 0 ||
+         strcmp(toml_key, "security.server_key") == 0 ||
+         strcmp(toml_key, "security.client_keys") == 0 ||
+         strcmp(toml_key, "media.file") == 0 ||
+         strcmp(toml_key, "media.url") == 0 ||
+         strcmp(toml_key, "media.yt_dlp_options") == 0 ||
+         strcmp(toml_key, "network.turn_secret") == 0;
 }
 
 /**
@@ -1279,7 +1473,8 @@ static bool config_key_should_be_commented(const char *toml_key) {
  * @param mode_bitmask Bitmask with exactly one mode bit set
  * @return The mode, or MODE_INVALID if bitmask has zero or multiple bits
  */
-static asciichat_mode_t extract_mode_from_bitmask(option_mode_bitmask_t mode_bitmask) {
+static asciichat_mode_t
+extract_mode_from_bitmask(option_mode_bitmask_t mode_bitmask) {
   // Check each mode bit
   if (mode_bitmask == OPTION_MODE_SERVER)
     return MODE_SERVER;
@@ -1321,29 +1516,36 @@ asciichat_error_t config_create_default(const char *config_path) {
   if (!config_builder_append(&builder, "# ascii-chat configuration file\n")) {
     return SET_ERRNO(ERROR_CONFIG, "Config too large to fit in buffer");
   }
-  if (!config_builder_append(&builder, "# Generated by ascii-chat v%d.%d.%d-%s\n", ASCII_CHAT_VERSION_MAJOR, ASCII_CHAT_VERSION_MINOR, ASCII_CHAT_VERSION_PATCH, ASCII_CHAT_GIT_VERSION)) {
+  if (!config_builder_append(
+          &builder, "# Generated by ascii-chat v%d.%d.%d-%s\n",
+          ASCII_CHAT_VERSION_MAJOR, ASCII_CHAT_VERSION_MINOR,
+          ASCII_CHAT_VERSION_PATCH, ASCII_CHAT_GIT_VERSION)) {
     return SET_ERRNO(ERROR_CONFIG, "Config too large to fit in buffer");
   }
   if (!config_builder_append(&builder, "#\n")) {
     return SET_ERRNO(ERROR_CONFIG, "Config too large to fit in buffer");
   }
-  if (!config_builder_append(&builder, "# All options below are commented out because "
-                                       "some configuration options\n")) {
+  if (!config_builder_append(&builder,
+                             "# All options below are commented out because "
+                             "some configuration options\n")) {
     return SET_ERRNO(ERROR_CONFIG, "Config too large to fit in buffer");
   }
-  if (!config_builder_append(&builder, "# conflict with each other (e.g., --file vs "
-                                       "--url, --loop vs --url).\n")) {
+  if (!config_builder_append(&builder,
+                             "# conflict with each other (e.g., --file vs "
+                             "--url, --loop vs --url).\n")) {
     return SET_ERRNO(ERROR_CONFIG, "Config too large to fit in buffer");
   }
-  if (!config_builder_append(&builder, "# Uncomment only the options you need and avoid "
-                                       "conflicting combinations.\n")) {
+  if (!config_builder_append(&builder,
+                             "# Uncomment only the options you need and avoid "
+                             "conflicting combinations.\n")) {
     return SET_ERRNO(ERROR_CONFIG, "Config too large to fit in buffer");
   }
   if (!config_builder_append(&builder, "#\n")) {
     return SET_ERRNO(ERROR_CONFIG, "Config too large to fit in buffer");
   }
-  if (!config_builder_append(&builder, "# If you upgrade ascii-chat and this version "
-                                       "comment changes, you may need to\n")) {
+  if (!config_builder_append(&builder,
+                             "# If you upgrade ascii-chat and this version "
+                             "comment changes, you may need to\n")) {
     return SET_ERRNO(ERROR_CONFIG, "Config too large to fit in buffer");
   }
   if (!config_builder_append(&builder, "# delete and regenerate this file "
@@ -1356,7 +1558,8 @@ asciichat_error_t config_create_default(const char *config_path) {
 
   // Get all options from schema
   size_t metadata_count = 0;
-  const config_option_metadata_t *metadata = config_schema_get_all(&metadata_count);
+  const config_option_metadata_t *metadata =
+      config_schema_get_all(&metadata_count);
   {
     options_config_t *unified_config = options_preset_unified(NULL, NULL);
     if (unified_config) {
@@ -1368,10 +1571,12 @@ asciichat_error_t config_create_default(const char *config_path) {
   }
 
   // Build list of unique categories in order of first appearance
-  const char *categories[CONFIG_CATEGORY_CAPACITY] = {0}; // Max expected categories
+  const char *categories[CONFIG_CATEGORY_CAPACITY] = {
+      0}; // Max expected categories
   size_t category_count = 0;
 
-  for (size_t i = 0; i < metadata_count && category_count < CONFIG_CATEGORY_CAPACITY; i++) {
+  for (size_t i = 0;
+       i < metadata_count && category_count < CONFIG_CATEGORY_CAPACITY; i++) {
     const char *category = metadata[i].category;
     if (!category) {
       continue;
@@ -1400,7 +1605,8 @@ asciichat_error_t config_create_default(const char *config_path) {
 
     // Get all options for this category
     size_t cat_option_count = 0;
-    const config_option_metadata_t **cat_options = config_schema_get_by_category(category, &cat_option_count);
+    const config_option_metadata_t **cat_options =
+        config_schema_get_by_category(category, &cat_option_count);
 
     if (!cat_options || cat_option_count == 0) {
       continue;
@@ -1412,10 +1618,12 @@ asciichat_error_t config_create_default(const char *config_path) {
     }
 
     // Track which options we've written (to avoid duplicates)
-    bool written_flags[CONFIG_WRITTEN_FLAG_CAPACITY] = {0}; // Max options per category
+    bool written_flags[CONFIG_WRITTEN_FLAG_CAPACITY] = {
+        0}; // Max options per category
 
     // Add each option in this category
-    for (size_t opt_idx = 0; opt_idx < cat_option_count && opt_idx < 64; opt_idx++) {
+    for (size_t opt_idx = 0; opt_idx < cat_option_count && opt_idx < 64;
+         opt_idx++) {
       const config_option_metadata_t *meta = cat_options[opt_idx];
       if (!meta || !meta->toml_key) {
         continue;
@@ -1431,7 +1639,8 @@ asciichat_error_t config_create_default(const char *config_path) {
       // server_log_file, client_log_file)
       bool is_duplicate = false;
       for (size_t j = 0; j < opt_idx; j++) {
-        if (cat_options[j] && cat_options[j]->toml_key && meta->toml_key && strcmp(cat_options[j]->toml_key, meta->toml_key) == 0) {
+        if (cat_options[j] && cat_options[j]->toml_key && meta->toml_key &&
+            strcmp(cat_options[j]->toml_key, meta->toml_key) == 0) {
           is_duplicate = true;
           break;
         }
@@ -1456,9 +1665,11 @@ asciichat_error_t config_create_default(const char *config_path) {
           const void *default_value = meta->mode_default_getter(mode);
           if (default_value) {
             // Copy the default value to our buffer based on type
-            if (meta->type == OPTION_TYPE_STRING || meta->type == OPTION_TYPE_CALLBACK) {
+            if (meta->type == OPTION_TYPE_STRING ||
+                meta->type == OPTION_TYPE_CALLBACK) {
               const char *str_value = (const char *)default_value;
-              SAFE_STRNCPY(mode_default_buffer, str_value, sizeof(mode_default_buffer));
+              SAFE_STRNCPY(mode_default_buffer, str_value,
+                           sizeof(mode_default_buffer));
               field_ptr = mode_default_buffer;
             } else if (meta->type == OPTION_TYPE_INT) {
               mode_default_int = *(const int *)default_value;
@@ -1479,19 +1690,24 @@ asciichat_error_t config_create_default(const char *config_path) {
       // conflicts)
       if (g_type_handlers[meta->type].format_output) {
         char formatted_value[BUFFER_SIZE_MEDIUM] = {0};
-        g_type_handlers[meta->type].format_output(field_ptr, meta->field_size, meta, formatted_value, sizeof(formatted_value));
+        g_type_handlers[meta->type].format_output(field_ptr, meta->field_size,
+                                                  meta, formatted_value,
+                                                  sizeof(formatted_value));
         const char *output_key = meta->toml_key;
         size_t category_len = strlen(category);
-        if (strncmp(meta->toml_key, category, category_len) == 0 && meta->toml_key[category_len] == '.') {
+        if (strncmp(meta->toml_key, category, category_len) == 0 &&
+            meta->toml_key[category_len] == '.') {
           output_key = meta->toml_key + category_len + 1; // Strip "<category>."
         }
 
         if (config_key_should_be_commented(meta->toml_key)) {
-          if (!config_builder_append(&builder, "# %s = %s\n", output_key, formatted_value)) {
+          if (!config_builder_append(&builder, "# %s = %s\n", output_key,
+                                     formatted_value)) {
             return SET_ERRNO(ERROR_CONFIG, "Config too large to fit in buffer");
           }
         } else {
-          if (!config_builder_append(&builder, "%s = %s\n", output_key, formatted_value)) {
+          if (!config_builder_append(&builder, "%s = %s\n", output_key,
+                                     formatted_value)) {
             return SET_ERRNO(ERROR_CONFIG, "Config too large to fit in buffer");
           }
         }
@@ -1528,7 +1744,8 @@ asciichat_error_t config_create_default(const char *config_path) {
     }
 
     char *validated_config_path = NULL;
-    asciichat_error_t validate_result = path_validate_user_path(config_path_expanded, PATH_ROLE_CONFIG_FILE, &validated_config_path);
+    asciichat_error_t validate_result = path_validate_user_path(
+        config_path_expanded, PATH_ROLE_CONFIG_FILE, &validated_config_path);
     if (validate_result != ASCIICHAT_OK) {
       SAFE_FREE(validated_config_path);
       SAFE_FREE(config_path_expanded);
@@ -1547,8 +1764,12 @@ asciichat_error_t config_create_default(const char *config_path) {
       log_plain("Config file already exists: %s", config_path_expanded);
 
       char question[OPTIONS_CONFIG_QUESTION_BUFFER_SIZE];
-      safe_snprintf(question, sizeof(question), "File already exists: %s\n\nOverwrite", config_path_expanded);
-      bool overwrite = ui_notice_confirm_kind(UI_PROMPT_CONFIG_OVERWRITE, UI_NOTICE_WARNING, question, 30); // Default to No
+      safe_snprintf(question, sizeof(question),
+                    "File already exists: %s\n\nOverwrite",
+                    config_path_expanded);
+      bool overwrite =
+          ui_notice_confirm_kind(UI_PROMPT_CONFIG_OVERWRITE, UI_NOTICE_WARNING,
+                                 question, 30); // Default to No
       if (!overwrite) {
         log_plain("Config file creation cancelled.");
         return SET_ERRNO(ERROR_CONFIG, "User cancelled overwrite");
@@ -1560,7 +1781,8 @@ asciichat_error_t config_create_default(const char *config_path) {
     // Create directory if needed
     char *dir_path = platform_strdup(config_path_expanded);
     if (!dir_path) {
-      return SET_ERRNO(ERROR_MEMORY, "Failed to allocate memory for directory path");
+      return SET_ERRNO(ERROR_MEMORY,
+                       "Failed to allocate memory for directory path");
     }
     defer(SAFE_FREE(dir_path));
 
@@ -1570,23 +1792,29 @@ asciichat_error_t config_create_default(const char *config_path) {
     if (last_sep) {
       *last_sep = '\0';
       // Create directory recursively
-      asciichat_error_t mkdir_result = platform_mkdir_recursive(dir_path, DIR_PERM_PRIVATE);
+      asciichat_error_t mkdir_result =
+          platform_mkdir_recursive(dir_path, DIR_PERM_PRIVATE);
       if (mkdir_result != ASCIICHAT_OK) {
         return mkdir_result;
       }
     }
 
     // Open file for writing
-    FILE *output_file = platform_fopen("file_stream", config_path_expanded, "w");
+    FILE *output_file =
+        platform_fopen("file_stream", config_path_expanded, "w");
     if (!output_file) {
-      return SET_ERRNO_SYS(ERROR_CONFIG, "Failed to open config file for writing: %s", config_path_expanded);
+      return SET_ERRNO_SYS(ERROR_CONFIG,
+                           "Failed to open config file for writing: %s",
+                           config_path_expanded);
     }
     defer(SAFE_FCLOSE(output_file));
 
     // Write buffer to file
     size_t written = fwrite(builder.buffer, 1, builder.size, output_file);
     if (written != builder.size) {
-      asciichat_error_t error = SET_ERRNO_SYS(ERROR_CONFIG, "Failed to write config to file: %s", config_path_expanded);
+      asciichat_error_t error =
+          SET_ERRNO_SYS(ERROR_CONFIG, "Failed to write config to file: %s",
+                        config_path_expanded);
       SAFE_FCLOSE(output_file);
       return error;
     }
@@ -1595,7 +1823,8 @@ asciichat_error_t config_create_default(const char *config_path) {
     int close_result = fclose(output_file);
     output_file = NULL;
     if (close_result != 0) {
-      return SET_ERRNO_SYS(ERROR_CONFIG, "Failed to close config file: %s", config_path_expanded);
+      return SET_ERRNO_SYS(ERROR_CONFIG, "Failed to close config file: %s",
+                           config_path_expanded);
     }
   } else {
     // No filepath provided - write buffer to stdout with automatic retry on
@@ -1610,11 +1839,13 @@ asciichat_error_t config_create_default(const char *config_path) {
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t config_load_system_and_user(asciichat_mode_t detected_mode, bool strict, options_t *opts) {
+asciichat_error_t config_load_system_and_user(asciichat_mode_t detected_mode,
+                                              bool strict, options_t *opts) {
   // Use platform abstraction to find all config.toml files across standard
   // locations
   config_file_list_t config_files = {0};
-  asciichat_error_t search_result = platform_find_config_file("config.toml", &config_files);
+  asciichat_error_t search_result =
+      platform_find_config_file("config.toml", &config_files);
   defer(config_file_list_destroy(&config_files));
 
   // Keep the application config authoritative even when an older platform
@@ -1625,13 +1856,17 @@ asciichat_error_t config_load_system_and_user(asciichat_mode_t detected_mode, bo
     char *config_dir = get_config_dir();
     if (config_dir) {
       size_t dir_len = strlen(config_dir);
-      bool has_separator = dir_len > 0 && (config_dir[dir_len - 1] == '/' || config_dir[dir_len - 1] == '\\');
-      size_t path_len = dir_len + (has_separator ? 0 : 1) + strlen("config.toml") + 1;
+      bool has_separator = dir_len > 0 && (config_dir[dir_len - 1] == '/' ||
+                                           config_dir[dir_len - 1] == '\\');
+      size_t path_len =
+          dir_len + (has_separator ? 0 : 1) + strlen("config.toml") + 1;
       char *path = SAFE_MALLOC(path_len, char *);
       if (path) {
-        safe_snprintf(path, path_len, "%s%sconfig.toml", config_dir, has_separator ? "" : "\\");
+        safe_snprintf(path, path_len, "%s%sconfig.toml", config_dir,
+                      has_separator ? "" : "\\");
         if (config_files.capacity > config_files.count) {
-          config_file_result_t *file = &config_files.files[config_files.count++];
+          config_file_result_t *file =
+              &config_files.files[config_files.count++];
           file->path = path;
           file->priority = 0;
           file->exists = true;
@@ -1664,10 +1899,13 @@ asciichat_error_t config_load_system_and_user(asciichat_mode_t detected_mode, bo
     bool is_user_config = !file->is_system_config;
     bool file_strict = is_user_config ? strict : false;
 
-    CONFIG_DEBUG("Loading config from %s (system=%s, strict=%s)", file->path, file->is_system_config ? "yes" : "no", file_strict ? OPT_VALUE_TRUE : OPT_VALUE_FALSE);
+    CONFIG_DEBUG("Loading config from %s (system=%s, strict=%s)", file->path,
+                 file->is_system_config ? "yes" : "no",
+                 file_strict ? OPT_VALUE_TRUE : OPT_VALUE_FALSE);
 
     asciichat_errno_scope_t load_scope = errno_scope_begin();
-    asciichat_error_t load_result = config_load_and_apply(detected_mode, file->path, file_strict, opts);
+    asciichat_error_t load_result =
+        config_load_and_apply(detected_mode, file->path, file_strict, opts);
 
     if (load_result != ASCIICHAT_OK) {
       if (file_strict) {
@@ -1676,7 +1914,9 @@ asciichat_error_t config_load_system_and_user(asciichat_mode_t detected_mode, bo
         result = load_result;
       } else {
         // Non-strict mode: errors are non-fatal, just log and continue
-        CONFIG_DEBUG("Non-strict config loading warning for %s: %d (continuing)", file->path, load_result);
+        CONFIG_DEBUG(
+            "Non-strict config loading warning for %s: %d (continuing)",
+            file->path, load_result);
         errno_scope_end(load_scope, ASCIICHAT_ERRNO_DISMISSED);
         ASSERT_NO_ERRNO_SINCE(load_scope);
       }

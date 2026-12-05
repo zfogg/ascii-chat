@@ -66,8 +66,13 @@ const char *sdp_renderer_name(int renderer_type) {
  * ============================================================================
  */
 
-asciichat_error_t sdp_generate_offer(const terminal_capability_t *capabilities, size_t capability_count, const opus_config_t *audio_config, const terminal_format_params_t *format,
-                                     uint32_t video_codec_caps, uint32_t audio_codec_caps, sdp_session_t *offer_out) {
+asciichat_error_t sdp_generate_offer(const terminal_capability_t *capabilities,
+                                     size_t capability_count,
+                                     const opus_config_t *audio_config,
+                                     const terminal_format_params_t *format,
+                                     uint32_t video_codec_caps,
+                                     uint32_t audio_codec_caps,
+                                     sdp_session_t *offer_out) {
   if (!capabilities || capability_count == 0 || !audio_config || !offer_out) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid SDP offer parameters");
   }
@@ -76,12 +81,17 @@ asciichat_error_t sdp_generate_offer(const terminal_capability_t *capabilities, 
 
   // Generate session ID and version from current time
   time_t now = time(NULL);
-  safe_snprintf(offer_out->session_id, sizeof(offer_out->session_id), "%ld", now);
-  safe_snprintf(offer_out->session_version, sizeof(offer_out->session_version), "%ld", now);
+  safe_snprintf(offer_out->session_id, sizeof(offer_out->session_id), "%ld",
+                now);
+  safe_snprintf(offer_out->session_version, sizeof(offer_out->session_version),
+                "%ld", now);
 
   // Allocate and copy video codecs (terminal capabilities)
-  offer_out->video_codecs = SAFE_MALLOC(capability_count * sizeof(terminal_capability_t), terminal_capability_t *);
-  memcpy(offer_out->video_codecs, capabilities, capability_count * sizeof(terminal_capability_t));
+  offer_out->video_codecs =
+      SAFE_MALLOC(capability_count * sizeof(terminal_capability_t),
+                  terminal_capability_t *);
+  memcpy(offer_out->video_codecs, capabilities,
+         capability_count * sizeof(terminal_capability_t));
   offer_out->video_codec_count = capability_count;
 
   // Store codec capabilities (for SDP negotiation)
@@ -106,7 +116,9 @@ asciichat_error_t sdp_generate_offer(const terminal_capability_t *capabilities, 
   sdp += written;
   remaining -= written;
 
-  written = safe_snprintf(sdp, remaining, "o=ascii-chat %s %s IN IP4 0.0.0.0\r\n", offer_out->session_id, offer_out->session_version);
+  written =
+      safe_snprintf(sdp, remaining, "o=ascii-chat %s %s IN IP4 0.0.0.0\r\n",
+                    offer_out->session_id, offer_out->session_version);
   sdp += written;
   remaining -= written;
 
@@ -119,7 +131,8 @@ asciichat_error_t sdp_generate_offer(const terminal_capability_t *capabilities, 
   remaining -= written;
 
   // Audio media section
-  written = safe_snprintf(sdp, remaining, "m=audio 9 UDP/TLS/RTP/SAVPF 111\r\n");
+  written =
+      safe_snprintf(sdp, remaining, "m=audio 9 UDP/TLS/RTP/SAVPF 111\r\n");
   sdp += written;
   remaining -= written;
 
@@ -127,23 +140,29 @@ asciichat_error_t sdp_generate_offer(const terminal_capability_t *capabilities, 
   sdp += written;
   remaining -= written;
 
-  written = safe_snprintf(sdp, remaining, "a=fmtp:111 minptime=10;useinbandfec=1;usedtx=1\r\n");
+  written = safe_snprintf(sdp, remaining,
+                          "a=fmtp:111 minptime=10;useinbandfec=1;usedtx=1\r\n");
   sdp += written;
   remaining -= written;
 
   // Audio codec capabilities (custom attribute)
-  written = safe_snprintf(sdp, remaining, "a=codec-capabilities-audio:0x%x\r\n", audio_codec_caps);
+  written = safe_snprintf(sdp, remaining, "a=codec-capabilities-audio:0x%x\r\n",
+                          audio_codec_caps);
   sdp += written;
   remaining -= written;
 
   // Video media section with terminal capabilities
   char codec_list[NETWORK_WEBRTC_SDP_CODEC_LIST_BUFFER_SIZE] = "96";
   size_t codec_pos = strlen(codec_list);
-  for (size_t i = 1; i < capability_count && codec_pos < sizeof(codec_list) - 1; i++) {
-    codec_pos += safe_snprintf(codec_list + codec_pos, sizeof(codec_list) - codec_pos, " %d", 96 + (int)i);
+  for (size_t i = 1; i < capability_count && codec_pos < sizeof(codec_list) - 1;
+       i++) {
+    codec_pos +=
+        safe_snprintf(codec_list + codec_pos, sizeof(codec_list) - codec_pos,
+                      " %d", 96 + (int)i);
   }
 
-  written = safe_snprintf(sdp, remaining, "m=video 9 UDP/TLS/RTP/SAVPF %s\r\n", codec_list);
+  written = safe_snprintf(sdp, remaining, "m=video 9 UDP/TLS/RTP/SAVPF %s\r\n",
+                          codec_list);
   sdp += written;
   remaining -= written;
 
@@ -152,14 +171,16 @@ asciichat_error_t sdp_generate_offer(const terminal_capability_t *capabilities, 
     int pt = 96 + (int)i;
     const char *codec_name = sdp_codec_name(capabilities[i].codec);
 
-    written = safe_snprintf(sdp, remaining, "a=rtpmap:%d %s/90000\r\n", pt, codec_name);
+    written = safe_snprintf(sdp, remaining, "a=rtpmap:%d %s/90000\r\n", pt,
+                            codec_name);
     sdp += written;
     remaining -= written;
 
     // Format parameters
     const terminal_format_params_t *cap_format = &capabilities[i].format;
     const char *renderer_name = sdp_renderer_name(cap_format->renderer);
-    const char *charset_name = (cap_format->charset == CHARSET_UTF8) ? "utf8" : "ascii";
+    const char *charset_name =
+        (cap_format->charset == CHARSET_UTF8) ? "utf8" : "ascii";
     const char *compression_name = "none";
     if (cap_format->compression == COMPRESSION_RLE) {
       compression_name = "rle";
@@ -171,19 +192,23 @@ asciichat_error_t sdp_generate_offer(const terminal_capability_t *capabilities, 
                             "a=fmtp:%d "
                             "width=%u;height=%u;renderer=%s;charset=%s;"
                             "compression=%s;csi_rep=%d\r\n",
-                            pt, cap_format->width, cap_format->height, renderer_name, charset_name, compression_name, cap_format->csi_rep_support ? 1 : 0);
+                            pt, cap_format->width, cap_format->height,
+                            renderer_name, charset_name, compression_name,
+                            cap_format->csi_rep_support ? 1 : 0);
     sdp += written;
     remaining -= written;
   }
 
   // Video codec capabilities (custom attribute)
-  written = safe_snprintf(sdp, remaining, "a=codec-capabilities-video:0x%x\r\n", video_codec_caps);
+  written = safe_snprintf(sdp, remaining, "a=codec-capabilities-video:0x%x\r\n",
+                          video_codec_caps);
   sdp += written;
   remaining -= written;
 
   offer_out->sdp_length = strlen(offer_out->sdp_string);
 
-  log_debug("SDP: Generated offer with %zu video codecs and Opus audio", capability_count);
+  log_debug("SDP: Generated offer with %zu video codecs and Opus audio",
+            capability_count);
 
   return ASCIICHAT_OK;
 }
@@ -193,41 +218,54 @@ asciichat_error_t sdp_generate_offer(const terminal_capability_t *capabilities, 
  * ============================================================================
  */
 
-asciichat_error_t sdp_generate_answer(const sdp_session_t *offer, const terminal_capability_t *server_capabilities, size_t server_capability_count, const opus_config_t *audio_config,
-                                      const terminal_format_params_t *server_format, uint32_t server_video_codec_caps, uint32_t server_audio_codec_caps, sdp_session_t *answer_out) {
-  if (!offer || !server_capabilities || server_capability_count == 0 || !audio_config || !answer_out) {
+asciichat_error_t sdp_generate_answer(
+    const sdp_session_t *offer,
+    const terminal_capability_t *server_capabilities,
+    size_t server_capability_count, const opus_config_t *audio_config,
+    const terminal_format_params_t *server_format,
+    uint32_t server_video_codec_caps, uint32_t server_audio_codec_caps,
+    sdp_session_t *answer_out) {
+  if (!offer || !server_capabilities || server_capability_count == 0 ||
+      !audio_config || !answer_out) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid SDP answer parameters");
   }
 
   memset(answer_out, 0, sizeof(sdp_session_t));
 
   // Copy session ID from offer, increment version
-  SAFE_STRNCPY(answer_out->session_id, offer->session_id, sizeof(answer_out->session_id));
+  SAFE_STRNCPY(answer_out->session_id, offer->session_id,
+               sizeof(answer_out->session_id));
 
   time_t now = time(NULL);
-  safe_snprintf(answer_out->session_version, sizeof(answer_out->session_version), "%ld", now);
+  safe_snprintf(answer_out->session_version,
+                sizeof(answer_out->session_version), "%ld", now);
 
   // Answer audio section: accept Opus with codec capability negotiation
   answer_out->has_audio = offer->has_audio;
   if (answer_out->has_audio) {
     memcpy(&answer_out->audio_config, audio_config, sizeof(opus_config_t));
     // Negotiate audio codec capabilities: intersection of client and server
-    answer_out->codec_capabilities_audio = offer->codec_capabilities_audio & server_audio_codec_caps;
+    answer_out->codec_capabilities_audio =
+        offer->codec_capabilities_audio & server_audio_codec_caps;
     log_debug("SDP: Audio codec negotiation - client=0x%x server=0x%x "
               "negotiated=0x%x",
-              offer->codec_capabilities_audio, server_audio_codec_caps, answer_out->codec_capabilities_audio);
+              offer->codec_capabilities_audio, server_audio_codec_caps,
+              answer_out->codec_capabilities_audio);
   }
 
   // Answer video section: find best mutually-supported codec with capability
   // negotiation
   answer_out->has_video = offer->has_video;
 
-  if (answer_out->has_video && offer->video_codecs && offer->video_codec_count > 0) {
+  if (answer_out->has_video && offer->video_codecs &&
+      offer->video_codec_count > 0) {
     // Negotiate video codec capabilities: intersection of client and server
-    answer_out->codec_capabilities_video = offer->codec_capabilities_video & server_video_codec_caps;
+    answer_out->codec_capabilities_video =
+        offer->codec_capabilities_video & server_video_codec_caps;
     log_debug("SDP: Video codec negotiation - client=0x%x server=0x%x "
               "negotiated=0x%x",
-              offer->codec_capabilities_video, server_video_codec_caps, answer_out->codec_capabilities_video);
+              offer->codec_capabilities_video, server_video_codec_caps,
+              answer_out->codec_capabilities_video);
 
     // Find best terminal capability codec: iterate through server preferences
     // and find first match in offer
@@ -246,15 +284,18 @@ asciichat_error_t sdp_generate_answer(const sdp_session_t *offer, const terminal
     }
 
     // Allocate and fill selected codec
-    answer_out->video_codecs = SAFE_MALLOC(sizeof(terminal_capability_t), terminal_capability_t *);
+    answer_out->video_codecs =
+        SAFE_MALLOC(sizeof(terminal_capability_t), terminal_capability_t *);
     answer_out->video_codec_count = 1;
 
     // Use server's capability with any server_format overrides
     if (selected_index >= 0) {
-      memcpy(answer_out->video_codecs, &server_capabilities[selected_index], sizeof(terminal_capability_t));
+      memcpy(answer_out->video_codecs, &server_capabilities[selected_index],
+             sizeof(terminal_capability_t));
     } else {
       // Fallback to monochrome
-      memcpy(answer_out->video_codecs, &server_capabilities[0], sizeof(terminal_capability_t));
+      memcpy(answer_out->video_codecs, &server_capabilities[0],
+             sizeof(terminal_capability_t));
     }
 
     // Apply server format constraints if provided
@@ -269,11 +310,13 @@ asciichat_error_t sdp_generate_answer(const sdp_session_t *offer, const terminal
         answer_out->video_codecs[0].format.renderer = server_format->renderer;
       }
       if (server_format->compression != COMPRESSION_NONE) {
-        answer_out->video_codecs[0].format.compression = server_format->compression;
+        answer_out->video_codecs[0].format.compression =
+            server_format->compression;
       }
     }
 
-    memcpy(&answer_out->video_format, &answer_out->video_codecs[0].format, sizeof(terminal_format_params_t));
+    memcpy(&answer_out->video_format, &answer_out->video_codecs[0].format,
+           sizeof(terminal_format_params_t));
   }
 
   // Build complete SDP answer
@@ -286,7 +329,9 @@ asciichat_error_t sdp_generate_answer(const sdp_session_t *offer, const terminal
   sdp += written;
   remaining -= written;
 
-  written = safe_snprintf(sdp, remaining, "o=ascii-chat %s %s IN IP4 0.0.0.0\r\n", answer_out->session_id, answer_out->session_version);
+  written =
+      safe_snprintf(sdp, remaining, "o=ascii-chat %s %s IN IP4 0.0.0.0\r\n",
+                    answer_out->session_id, answer_out->session_version);
   sdp += written;
   remaining -= written;
 
@@ -300,7 +345,8 @@ asciichat_error_t sdp_generate_answer(const sdp_session_t *offer, const terminal
 
   // Audio media section (if present in offer)
   if (answer_out->has_audio) {
-    written = safe_snprintf(sdp, remaining, "m=audio 9 UDP/TLS/RTP/SAVPF 111\r\n");
+    written =
+        safe_snprintf(sdp, remaining, "m=audio 9 UDP/TLS/RTP/SAVPF 111\r\n");
     sdp += written;
     remaining -= written;
 
@@ -308,31 +354,39 @@ asciichat_error_t sdp_generate_answer(const sdp_session_t *offer, const terminal
     sdp += written;
     remaining -= written;
 
-    written = safe_snprintf(sdp, remaining, "a=fmtp:111 minptime=10;useinbandfec=1;usedtx=1\r\n");
+    written = safe_snprintf(
+        sdp, remaining, "a=fmtp:111 minptime=10;useinbandfec=1;usedtx=1\r\n");
     sdp += written;
     remaining -= written;
 
     // Negotiated audio codec capabilities (custom attribute)
-    written = safe_snprintf(sdp, remaining, "a=codec-capabilities-audio:0x%x\r\n", answer_out->codec_capabilities_audio);
+    written =
+        safe_snprintf(sdp, remaining, "a=codec-capabilities-audio:0x%x\r\n",
+                      answer_out->codec_capabilities_audio);
     sdp += written;
     remaining -= written;
   }
 
   // Video media section (if present in offer)
-  if (answer_out->has_video && answer_out->video_codecs && answer_out->video_codec_count > 0) {
-    written = safe_snprintf(sdp, remaining, "m=video 9 UDP/TLS/RTP/SAVPF 96\r\n");
+  if (answer_out->has_video && answer_out->video_codecs &&
+      answer_out->video_codec_count > 0) {
+    written =
+        safe_snprintf(sdp, remaining, "m=video 9 UDP/TLS/RTP/SAVPF 96\r\n");
     sdp += written;
     remaining -= written;
 
     const char *codec_name = sdp_codec_name(answer_out->video_codecs[0].codec);
-    written = safe_snprintf(sdp, remaining, "a=rtpmap:96 %s/90000\r\n", codec_name);
+    written =
+        safe_snprintf(sdp, remaining, "a=rtpmap:96 %s/90000\r\n", codec_name);
     sdp += written;
     remaining -= written;
 
     // Format parameters
-    const terminal_format_params_t *cap_format = &answer_out->video_codecs[0].format;
+    const terminal_format_params_t *cap_format =
+        &answer_out->video_codecs[0].format;
     const char *renderer_name = sdp_renderer_name(cap_format->renderer);
-    const char *charset_name = (cap_format->charset == CHARSET_UTF8) ? "utf8" : "ascii";
+    const char *charset_name =
+        (cap_format->charset == CHARSET_UTF8) ? "utf8" : "ascii";
     const char *compression_name = "none";
     if (cap_format->compression == COMPRESSION_RLE) {
       compression_name = "rle";
@@ -344,19 +398,24 @@ asciichat_error_t sdp_generate_answer(const sdp_session_t *offer, const terminal
                             "a=fmtp:96 "
                             "width=%u;height=%u;renderer=%s;charset=%s;"
                             "compression=%s;csi_rep=%d\r\n",
-                            cap_format->width, cap_format->height, renderer_name, charset_name, compression_name, cap_format->csi_rep_support ? 1 : 0);
+                            cap_format->width, cap_format->height,
+                            renderer_name, charset_name, compression_name,
+                            cap_format->csi_rep_support ? 1 : 0);
     sdp += written;
     remaining -= written;
 
     // Negotiated video codec capabilities (custom attribute)
-    written = safe_snprintf(sdp, remaining, "a=codec-capabilities-video:0x%x\r\n", answer_out->codec_capabilities_video);
+    written =
+        safe_snprintf(sdp, remaining, "a=codec-capabilities-video:0x%x\r\n",
+                      answer_out->codec_capabilities_video);
     sdp += written;
     remaining -= written;
   }
 
   answer_out->sdp_length = strlen(answer_out->sdp_string);
 
-  log_debug("SDP: Generated answer with codec %s", sdp_codec_name(answer_out->video_codecs[0].codec));
+  log_debug("SDP: Generated answer with codec %s",
+            sdp_codec_name(answer_out->video_codecs[0].codec));
 
   return ASCIICHAT_OK;
 }
@@ -373,12 +432,13 @@ asciichat_error_t sdp_generate_answer(const sdp_session_t *offer, const terminal
  * Extracts parameters with one regex match.
  */
 
-static const char *SDP_FMTP_VIDEO_PATTERN = "width=([0-9]+)"                  // 1: width
-                                            ".*?height=([0-9]+)"              // 2: height
-                                            ".*?renderer=([a-z]+)"            // 3: renderer (block/halfblock/braille)
-                                            "(?:.*?charset=([a-z0-9_]+))?"    // 4: charset (optional)
-                                            "(?:.*?compression=([a-z0-9]+))?" // 5: compression (optional)
-                                            "(?:.*?csi_rep=([01]))?";         // 6: csi_rep (optional)
+static const char *SDP_FMTP_VIDEO_PATTERN =
+    "width=([0-9]+)"                  // 1: width
+    ".*?height=([0-9]+)"              // 2: height
+    ".*?renderer=([a-z]+)"            // 3: renderer (block/halfblock/braille)
+    "(?:.*?charset=([a-z0-9_]+))?"    // 4: charset (optional)
+    "(?:.*?compression=([a-z0-9]+))?" // 5: compression (optional)
+    "(?:.*?csi_rep=([01]))?";         // 6: csi_rep (optional)
 
 /**
  * Get compiled SDP fmtp video regex (owned by the caller)
@@ -398,7 +458,8 @@ static pcre2_code *sdp_fmtp_video_regex_get(void) {
  * @param cap Output terminal capability structure
  * @return true if successfully parsed, false otherwise
  */
-static bool sdp_parse_fmtp_video_pcre2(const char *fmtp_params, terminal_capability_t *cap) {
+static bool sdp_parse_fmtp_video_pcre2(const char *fmtp_params,
+                                       terminal_capability_t *cap) {
   if (!fmtp_params || !cap) {
     return false;
   }
@@ -411,30 +472,35 @@ static bool sdp_parse_fmtp_video_pcre2(const char *fmtp_params, terminal_capabil
     return false; // Fall back to manual parser in caller
   }
 
-  pcre2_match_data *match_data = pcre2_match_data_create_from_pattern(regex, NULL);
+  pcre2_match_data *match_data =
+      pcre2_match_data_create_from_pattern(regex, NULL);
   if (!match_data) {
     pcre2_code_free(regex);
     return false;
   }
 
-  int rc = asciichat_pcre2_match(regex, (PCRE2_SPTR8)fmtp_params, strlen(fmtp_params), 0, 0, match_data, NULL);
+  int rc = asciichat_pcre2_match(regex, (PCRE2_SPTR8)fmtp_params,
+                                 strlen(fmtp_params), 0, 0, match_data, NULL);
 
   bool success = false;
   if (rc >= 4) { // At least 4 groups (width, height, renderer must be present)
     // Extract width (group 1)
     unsigned long width;
-    if (asciichat_pcre2_extract_group_ulong(match_data, 1, fmtp_params, &width)) {
+    if (asciichat_pcre2_extract_group_ulong(match_data, 1, fmtp_params,
+                                            &width)) {
       cap->format.width = (uint16_t)width;
     }
 
     // Extract height (group 2)
     unsigned long height;
-    if (asciichat_pcre2_extract_group_ulong(match_data, 2, fmtp_params, &height)) {
+    if (asciichat_pcre2_extract_group_ulong(match_data, 2, fmtp_params,
+                                            &height)) {
       cap->format.height = (uint16_t)height;
     }
 
     // Extract renderer (group 3)
-    char *renderer_str = asciichat_pcre2_extract_group(match_data, 3, fmtp_params);
+    char *renderer_str =
+        asciichat_pcre2_extract_group(match_data, 3, fmtp_params);
     if (renderer_str) {
       if (strcmp(renderer_str, "block") == 0) {
         cap->format.renderer = RENDERER_BLOCK;
@@ -447,7 +513,8 @@ static bool sdp_parse_fmtp_video_pcre2(const char *fmtp_params, terminal_capabil
     }
 
     // Extract charset (group 4, optional)
-    char *charset_str = asciichat_pcre2_extract_group(match_data, 4, fmtp_params);
+    char *charset_str =
+        asciichat_pcre2_extract_group(match_data, 4, fmtp_params);
     if (charset_str) {
       if (strcmp(charset_str, "utf8_wide") == 0) {
         cap->format.charset = CHARSET_UTF8_WIDE;
@@ -460,7 +527,8 @@ static bool sdp_parse_fmtp_video_pcre2(const char *fmtp_params, terminal_capabil
     }
 
     // Extract compression (group 5, optional)
-    char *compression_str = asciichat_pcre2_extract_group(match_data, 5, fmtp_params);
+    char *compression_str =
+        asciichat_pcre2_extract_group(match_data, 5, fmtp_params);
     if (compression_str) {
       if (strcmp(compression_str, "zstd") == 0) {
         cap->format.compression = COMPRESSION_ZSTD;
@@ -473,7 +541,8 @@ static bool sdp_parse_fmtp_video_pcre2(const char *fmtp_params, terminal_capabil
     }
 
     // Extract csi_rep (group 6, optional)
-    char *csi_rep_str = asciichat_pcre2_extract_group(match_data, 6, fmtp_params);
+    char *csi_rep_str =
+        asciichat_pcre2_extract_group(match_data, 6, fmtp_params);
     if (csi_rep_str) {
       cap->format.csi_rep_support = (csi_rep_str[0] == '1');
       SAFE_FREE(csi_rep_str);
@@ -535,7 +604,8 @@ asciichat_error_t sdp_parse(const char *sdp_string, sdp_session_t *session) {
         platform_strtok_r(o_copy, " ", &o_saveptr); // username
         char *session_id_str = platform_strtok_r(NULL, " ", &o_saveptr);
         if (session_id_str) {
-          SAFE_STRNCPY(session->session_id, session_id_str, sizeof(session->session_id));
+          SAFE_STRNCPY(session->session_id, session_id_str,
+                       sizeof(session->session_id));
         }
       }
       break;
@@ -572,12 +642,14 @@ asciichat_error_t sdp_parse(const char *sdp_string, sdp_session_t *session) {
         // Parse video codec capabilities: "codec-capabilities-video:0xHH"
         const char *cap_str = value + strlen("codec-capabilities-video:");
         session->codec_capabilities_video = (uint32_t)strtol(cap_str, NULL, 16);
-        log_debug("SDP: Parsed video codec capabilities: 0x%x", session->codec_capabilities_video);
+        log_debug("SDP: Parsed video codec capabilities: 0x%x",
+                  session->codec_capabilities_video);
       } else if (strstr(value, "codec-capabilities-audio:")) {
         // Parse audio codec capabilities: "codec-capabilities-audio:0xHH"
         const char *cap_str = value + strlen("codec-capabilities-audio:");
         session->codec_capabilities_audio = (uint32_t)strtol(cap_str, NULL, 16);
-        log_debug("SDP: Parsed audio codec capabilities: 0x%x", session->codec_capabilities_audio);
+        log_debug("SDP: Parsed audio codec capabilities: 0x%x",
+                  session->codec_capabilities_audio);
       } else if (strstr(value, "rtpmap:")) {
         const char *rtpmap = value + 7; // Skip "rtpmap:"
 
@@ -593,13 +665,17 @@ asciichat_error_t sdp_parse(const char *sdp_string, sdp_session_t *session) {
           // Opus audio
           session->audio_config.sample_rate = 48000;
           session->audio_config.channels = 2;
-        } else if (in_video_section && video_codec_index < SDP_VIDEO_CODEC_CAPACITY) {
+        } else if (in_video_section &&
+                   video_codec_index < SDP_VIDEO_CODEC_CAPACITY) {
           // Terminal capability codec
           if (!session->video_codecs) {
-            session->video_codecs = SAFE_MALLOC(SDP_VIDEO_CODEC_CAPACITY * sizeof(terminal_capability_t), terminal_capability_t *);
+            session->video_codecs = SAFE_MALLOC(
+                SDP_VIDEO_CODEC_CAPACITY * sizeof(terminal_capability_t),
+                terminal_capability_t *);
           }
 
-          terminal_capability_t *cap = &session->video_codecs[video_codec_index];
+          terminal_capability_t *cap =
+              &session->video_codecs[video_codec_index];
           memset(cap, 0, sizeof(terminal_capability_t));
 
           if (pt == 96 && strstr(codec_name, "ACIP-TC")) {
@@ -641,7 +717,8 @@ asciichat_error_t sdp_parse(const char *sdp_string, sdp_session_t *session) {
           session->audio_config.frame_duration = 20;
         } else if (in_video_section && video_codec_index > 0) {
           // Parse terminal format parameters
-          terminal_capability_t *cap = &session->video_codecs[video_codec_index - 1];
+          terminal_capability_t *cap =
+              &session->video_codecs[video_codec_index - 1];
 
           // Skip PT number in fmtp string (format: "96 width=...")
           const char *params = fmtp;
@@ -674,12 +751,17 @@ asciichat_error_t sdp_parse(const char *sdp_string, sdp_session_t *session) {
  * ============================================================================
  */
 
-asciichat_error_t sdp_get_selected_video_codec(const sdp_session_t *answer, acip_codec_t *selected_codec, terminal_format_params_t *selected_format) {
+asciichat_error_t
+sdp_get_selected_video_codec(const sdp_session_t *answer,
+                             acip_codec_t *selected_codec,
+                             terminal_format_params_t *selected_format) {
   if (!answer || !selected_codec || !selected_format) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters for codec selection");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid parameters for codec selection");
   }
 
-  if (!answer->has_video || !answer->video_codecs || answer->video_codec_count == 0) {
+  if (!answer->has_video || !answer->video_codecs ||
+      answer->video_codec_count == 0) {
     return SET_ERRNO(ERROR_NOT_FOUND, "No video codec in answer");
   }
 
@@ -688,9 +770,12 @@ asciichat_error_t sdp_get_selected_video_codec(const sdp_session_t *answer, acip
   terminal_capability_t *selected_cap = &answer->video_codecs[0];
 
   *selected_codec = selected_cap->codec;
-  memcpy(selected_format, &selected_cap->format, sizeof(terminal_format_params_t));
+  memcpy(selected_format, &selected_cap->format,
+         sizeof(terminal_format_params_t));
 
-  log_debug("SDP: Selected video codec %s with resolution %ux%u", sdp_codec_name(selected_cap->codec), selected_cap->format.width, selected_cap->format.height);
+  log_debug("SDP: Selected video codec %s with resolution %ux%u",
+            sdp_codec_name(selected_cap->codec), selected_cap->format.width,
+            selected_cap->format.height);
 
   return ASCIICHAT_OK;
 }
@@ -700,9 +785,13 @@ asciichat_error_t sdp_get_selected_video_codec(const sdp_session_t *answer, acip
  * ============================================================================
  */
 
-asciichat_error_t sdp_detect_terminal_capabilities(terminal_capability_t *capabilities, size_t capability_count, size_t *detected_count) {
+asciichat_error_t
+sdp_detect_terminal_capabilities(terminal_capability_t *capabilities,
+                                 size_t capability_count,
+                                 size_t *detected_count) {
   if (!capabilities || capability_count == 0 || !detected_count) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid capability detection parameters");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid capability detection parameters");
   }
 
   *detected_count = 0;
@@ -713,7 +802,8 @@ asciichat_error_t sdp_detect_terminal_capabilities(terminal_capability_t *capabi
   const char *term = SAFE_GETENV("TERM");
   terminal_color_mode_t color_level = TERM_COLOR_NONE;
 
-  if (colorterm && (strcmp(colorterm, "truecolor") == 0 || strcmp(colorterm, "24bit") == 0)) {
+  if (colorterm && (strcmp(colorterm, "truecolor") == 0 ||
+                    strcmp(colorterm, "24bit") == 0)) {
     color_level = TERM_COLOR_TRUECOLOR;
   } else if (term) {
     if (strstr(term, "256color") || strstr(term, "256")) {
@@ -740,7 +830,8 @@ asciichat_error_t sdp_detect_terminal_capabilities(terminal_capability_t *capabi
     term_width = (uint16_t)term_size.cols;
     term_height = (uint16_t)term_size.rows;
   } else {
-    log_debug("SDP: Using default terminal size %ux%u", term_width, term_height);
+    log_debug("SDP: Using default terminal size %ux%u", term_width,
+              term_height);
   }
 
   // Fill capabilities array based on detected color level (preference order)
@@ -795,7 +886,8 @@ asciichat_error_t sdp_detect_terminal_capabilities(terminal_capability_t *capabi
 
   log_debug("SDP: Detected %zu terminal capabilities (colors=%d, utf8=%s, "
             "csi_rep=%s, size=%ux%u)",
-            *detected_count, color_level, has_utf8 ? "yes" : "no", has_csi_rep ? "yes" : "no", term_width, term_height);
+            *detected_count, color_level, has_utf8 ? "yes" : "no",
+            has_csi_rep ? "yes" : "no", term_width, term_height);
 
   return ASCIICHAT_OK;
 }

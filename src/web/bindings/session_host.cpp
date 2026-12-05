@@ -195,7 +195,8 @@ EMSCRIPTEN_BINDINGS(ascii_chat_session_host) {
       .function("valid", &BrowserHostBinding::valid)
       .function("error", &BrowserHostBinding::error)
       .function("close", &BrowserHostBinding::close)
-      .function("setVideoDecodeCapabilities", &BrowserHostBinding::setVideoDecodeCapabilities)
+      .function("setVideoDecodeCapabilities",
+                &BrowserHostBinding::setVideoDecodeCapabilities)
       .function("addClient", &BrowserHostBinding::addClient)
       .function("removeClient", &BrowserHostBinding::removeClient)
       .function("setLocalClient", &BrowserHostBinding::setLocalClient)

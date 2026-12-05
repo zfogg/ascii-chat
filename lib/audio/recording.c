@@ -32,7 +32,8 @@ asciichat_error_t audio_recording_create(audio_recording_t **out) {
   return audio_recording_create_channels(out, 1);
 }
 
-asciichat_error_t audio_recording_create_channels(audio_recording_t **out, unsigned channels) {
+asciichat_error_t audio_recording_create_channels(audio_recording_t **out,
+                                                  unsigned channels) {
   if (channels != 1 && channels != 2)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid recording channel count");
   if (!out)
@@ -41,11 +42,14 @@ asciichat_error_t audio_recording_create_channels(audio_recording_t **out, unsig
   static_mutex_lock_named(&recording_mutex, "audio_recording");
   if (active_recording) {
     static_mutex_unlock(&recording_mutex);
-    return SET_ERRNO(ERROR_INVALID_STATE, "A session recording is already active");
+    return SET_ERRNO(ERROR_INVALID_STATE,
+                     "A session recording is already active");
   }
-  audio_recording_t *recording = SAFE_CALLOC(1, sizeof(*recording), audio_recording_t *);
+  audio_recording_t *recording =
+      SAFE_CALLOC(1, sizeof(*recording), audio_recording_t *);
   recording->channels = channels;
-  recording->mix = SAFE_CALLOC(RECORDING_CAPACITY * channels, sizeof(float), float *);
+  recording->mix =
+      SAFE_CALLOC(RECORDING_CAPACITY * channels, sizeof(float), float *);
   active_recording = recording;
   *out = recording;
   static_mutex_unlock(&recording_mutex);
@@ -57,7 +61,8 @@ void audio_recording_destroy(audio_recording_t *recording) {
     return;
   static_mutex_lock_named(&recording_mutex, "audio_recording");
   if (active_recording == recording) {
-    atomic_store_explicit(&recording_accepts_samples, false, memory_order_release);
+    atomic_store_explicit(&recording_accepts_samples, false,
+                          memory_order_release);
     active_recording = NULL;
   }
   SAFE_FREE(recording->mix);
@@ -72,14 +77,19 @@ void audio_recording_start(audio_recording_t *recording, uint64_t epoch_ns) {
   if (!recording->started) {
     recording->epoch_ns = epoch_ns;
     recording->started = true;
-    atomic_store_explicit(&recording_accepts_samples, true, memory_order_release);
+    atomic_store_explicit(&recording_accepts_samples, true,
+                          memory_order_release);
   }
   static_mutex_unlock(&recording_mutex);
 }
 
-void audio_recording_submit(audio_recording_source_t source, const float *samples, size_t count, uint64_t start_ns) {
+void audio_recording_submit(audio_recording_source_t source,
+                            const float *samples, size_t count,
+                            uint64_t start_ns) {
   // This is only a hint: the locked pointer/state check protects destruction.
-  if (!atomic_load_explicit(&recording_accepts_samples, memory_order_acquire) || !samples || !count || source < 0 || source >= AUDIO_RECORDING_SOURCE_COUNT)
+  if (!atomic_load_explicit(&recording_accepts_samples, memory_order_acquire) ||
+      !samples || !count || source < 0 ||
+      source >= AUDIO_RECORDING_SOURCE_COUNT)
     return;
   static_mutex_lock_named(&recording_mutex, "audio_recording");
   audio_recording_t *recording = active_recording;
@@ -87,11 +97,15 @@ void audio_recording_submit(audio_recording_source_t source, const float *sample
     static_mutex_unlock(&recording_mutex);
     return;
   }
-  uint64_t delta = start_ns > recording->epoch_ns ? start_ns - recording->epoch_ns : 0;
-  uint64_t position = delta / 1000000000ULL * RECORDING_RATE + delta % 1000000000ULL * RECORDING_RATE / 1000000000ULL;
+  uint64_t delta =
+      start_ns > recording->epoch_ns ? start_ns - recording->epoch_ns : 0;
+  uint64_t position = delta / 1000000000ULL * RECORDING_RATE +
+                      delta % 1000000000ULL * RECORDING_RATE / 1000000000ULL;
   position *= recording->channels;
   /* Smooth callback jitter while preserving gaps longer than 100 ms. */
-  if (recording->source_started[source] && position < recording->source_position[source] + RECORDING_RATE * recording->channels / 10)
+  if (recording->source_started[source] &&
+      position < recording->source_position[source] +
+                     RECORDING_RATE * recording->channels / 10)
     position = recording->source_position[source];
   if (position < recording->read_position) {
     position = recording->read_position;
@@ -104,7 +118,8 @@ void audio_recording_submit(audio_recording_source_t source, const float *sample
       position += padding;
     }
   }
-  if (position > UINT64_MAX - (recording->channels - 1) || count > UINT64_MAX - position - (recording->channels - 1)) {
+  if (position > UINT64_MAX - (recording->channels - 1) ||
+      count > UINT64_MAX - position - (recording->channels - 1)) {
     static_mutex_unlock(&recording_mutex);
     return;
   }
@@ -113,20 +128,28 @@ void audio_recording_submit(audio_recording_source_t source, const float *sample
   // its missing channels silent rather than shifting the next submission.
   recording->source_position[source] = position + count;
   if (recording->source_position[source] % recording->channels)
-    recording->source_position[source] += recording->channels - recording->source_position[source] % recording->channels;
+    recording->source_position[source] +=
+        recording->channels -
+        recording->source_position[source] % recording->channels;
   for (size_t i = 0; i < count; i++, position++) {
-    if (position >= recording->read_position && position - recording->read_position < RECORDING_CAPACITY * recording->channels && isfinite(samples[i]))
-      recording->mix[position % (RECORDING_CAPACITY * recording->channels)] += samples[i];
+    if (position >= recording->read_position &&
+        position - recording->read_position <
+            RECORDING_CAPACITY * recording->channels &&
+        isfinite(samples[i]))
+      recording->mix[position % (RECORDING_CAPACITY * recording->channels)] +=
+          samples[i];
   }
   static_mutex_unlock(&recording_mutex);
 }
 
-void audio_recording_read(audio_recording_t *recording, float *samples, size_t count) {
+void audio_recording_read(audio_recording_t *recording, float *samples,
+                          size_t count) {
   if (!recording || !samples)
     return;
   static_mutex_lock_named(&recording_mutex, "audio_recording");
   for (size_t i = 0; i < count; i++) {
-    size_t slot = recording->read_position++ % (RECORDING_CAPACITY * recording->channels);
+    size_t slot =
+        recording->read_position++ % (RECORDING_CAPACITY * recording->channels);
     float sample = recording->mix[slot];
     samples[i] = fmaxf(-1.0f, fminf(1.0f, sample));
     recording->mix[slot] = 0;

@@ -235,7 +235,8 @@ const registry_entry_t g_logging_entries[] = {
      false,
      false,
 #ifndef NDEBUG
-     OPTION_MODE_CLIENT | OPTION_MODE_SERVER | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY | OPTION_MODE_DISCOVERY_SVC,
+     OPTION_MODE_CLIENT | OPTION_MODE_SERVER | OPTION_MODE_MIRROR |
+         OPTION_MODE_DISCOVERY | OPTION_MODE_DISCOVERY_SVC,
 #else
      OPTION_MODE_BINARY,
 #endif
@@ -258,7 +259,10 @@ const registry_entry_t g_logging_entries[] = {
      false,
      false,
      OPTION_MODE_BINARY,
-     {.enum_values = g_log_level_values, .enum_descriptions = g_log_level_descs, .enum_integer_values = g_log_level_integers, .input_type = OPTION_INPUT_ENUM},
+     {.enum_values = g_log_level_values,
+      .enum_descriptions = g_log_level_descs,
+      .enum_integer_values = g_log_level_integers,
+      .input_type = OPTION_INPUT_ENUM},
      NULL},
     {"verbose",
      'V',
@@ -320,7 +324,8 @@ const registry_entry_t g_logging_entries[] = {
      false,
      false,
      OPTION_MODE_BINARY,
-     {.examples = (const char *[]){"ERROR", "client\\.c", "network.*failed", NULL}},
+     {.examples =
+          (const char *[]){"ERROR", "client\\.c", "network.*failed", NULL}},
      NULL},
     {"color-scheme",
      '\0',

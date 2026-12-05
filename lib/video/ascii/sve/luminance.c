@@ -4,7 +4,8 @@
 #include <ascii-chat/video/ascii/simd/dispatch.h>
 #include <string.h>
 
-int glyph_shape_correlation_sve(const int16_t samples[16], const int16_t mask[16]) {
+int glyph_shape_correlation_sve(const int16_t samples[16],
+                                const int16_t mask[16]) {
   int sum = 0;
   for (uint64_t i = 0; i < 16; i += svcntw()) {
     svbool_t active = svwhilelt_b32(i, (uint64_t)16);

@@ -121,7 +121,8 @@ typedef struct {
    * @param client_id New client's ID
    * @param user_data User-provided context pointer
    */
-  void (*on_client_join)(session_host_t *h, uint32_t client_id, void *user_data);
+  void (*on_client_join)(session_host_t *h, uint32_t client_id,
+                         void *user_data);
 
   /**
    * @brief Called when a client leaves the session
@@ -129,7 +130,8 @@ typedef struct {
    * @param client_id Departing client's ID
    * @param user_data User-provided context pointer
    */
-  void (*on_client_leave)(session_host_t *h, uint32_t client_id, void *user_data);
+  void (*on_client_leave)(session_host_t *h, uint32_t client_id,
+                          void *user_data);
 
   /**
    * @brief Called when video frame received from a client
@@ -138,7 +140,8 @@ typedef struct {
    * @param frame Video frame image
    * @param user_data User-provided context pointer
    */
-  void (*on_frame_received)(session_host_t *h, uint32_t client_id, const image_t *frame, void *user_data);
+  void (*on_frame_received)(session_host_t *h, uint32_t client_id,
+                            const image_t *frame, void *user_data);
 
   /**
    * @brief Called when audio samples received from a client
@@ -148,7 +151,9 @@ typedef struct {
    * @param count Number of samples
    * @param user_data User-provided context pointer
    */
-  void (*on_audio_received)(session_host_t *h, uint32_t client_id, const float *samples, size_t count, void *user_data);
+  void (*on_audio_received)(session_host_t *h, uint32_t client_id,
+                            const float *samples, size_t count,
+                            void *user_data);
 
   /**
    * @brief Called when an error occurs
@@ -157,7 +162,8 @@ typedef struct {
    * @param message Error message
    * @param user_data User-provided context pointer
    */
-  void (*on_error)(session_host_t *h, asciichat_error_t error, const char *message, void *user_data);
+  void (*on_error)(session_host_t *h, asciichat_error_t error,
+                   const char *message, void *user_data);
 } session_host_callbacks_t;
 
 /**
@@ -226,8 +232,10 @@ typedef struct {
  */
 session_host_t *session_host_create(const session_host_config_t *config);
 
-/** Set the host's receive capabilities before admitting peers (browser WebCodecs). */
-void session_host_set_video_decode_capabilities(session_host_t *host, uint32_t capabilities);
+/** Set the host's receive capabilities before admitting peers (browser
+ * WebCodecs). */
+void session_host_set_video_decode_capabilities(session_host_t *host,
+                                                uint32_t capabilities);
 
 /**
  * @brief Destroy session host and free resources
@@ -289,7 +297,10 @@ bool session_host_is_running(session_host_t *host);
  * and WebRTC. Ownership transfers only on success. NULL registers a participant
  * whose transport will be supplied later. on_client_join runs after admission.
  */
-uint32_t session_host_add_client(session_host_t *host, acip_transport_t *transport, acip_transport_ownership_t ownership, const char *ip, int port);
+uint32_t session_host_add_client(session_host_t *host,
+                                 acip_transport_t *transport,
+                                 acip_transport_ownership_t ownership,
+                                 const char *ip, int port);
 
 /**
  * @brief Add a memory participant (host's own media)
@@ -322,7 +333,9 @@ uint32_t session_host_add_memory_participant(session_host_t *host);
  *
  * @ingroup session
  */
-asciichat_error_t session_host_inject_frame(session_host_t *host, uint32_t participant_id, const image_t *frame);
+asciichat_error_t session_host_inject_frame(session_host_t *host,
+                                            uint32_t participant_id,
+                                            const image_t *frame);
 
 /**
  * @brief Inject audio samples from memory participant
@@ -340,7 +353,9 @@ asciichat_error_t session_host_inject_frame(session_host_t *host, uint32_t parti
  *
  * @ingroup session
  */
-asciichat_error_t session_host_inject_audio(session_host_t *host, uint32_t participant_id, const float *samples, size_t count);
+asciichat_error_t session_host_inject_audio(session_host_t *host,
+                                            uint32_t participant_id,
+                                            const float *samples, size_t count);
 
 /**
  * @brief Remove a client by ID
@@ -354,7 +369,8 @@ asciichat_error_t session_host_inject_audio(session_host_t *host, uint32_t parti
  *
  * @ingroup session
  */
-asciichat_error_t session_host_remove_client(session_host_t *host, uint32_t client_id);
+asciichat_error_t session_host_remove_client(session_host_t *host,
+                                             uint32_t client_id);
 
 /**
  * @brief Find a client by ID
@@ -367,7 +383,9 @@ asciichat_error_t session_host_remove_client(session_host_t *host, uint32_t clie
  *
  * @ingroup session
  */
-asciichat_error_t session_host_find_client(session_host_t *host, uint32_t client_id, session_host_client_info_t *info);
+asciichat_error_t session_host_find_client(session_host_t *host,
+                                           uint32_t client_id,
+                                           session_host_client_info_t *info);
 
 /**
  * @brief Get number of connected clients
@@ -387,7 +405,8 @@ int session_host_get_client_count(session_host_t *host);
  *
  * @ingroup session
  */
-int session_host_get_client_ids(session_host_t *host, uint32_t *ids, int max_ids);
+int session_host_get_client_ids(session_host_t *host, uint32_t *ids,
+                                int max_ids);
 
 /** @} */
 
@@ -406,7 +425,8 @@ int session_host_get_client_ids(session_host_t *host, uint32_t *ids, int max_ids
  *
  * @ingroup session
  */
-asciichat_error_t session_host_broadcast_frame(session_host_t *host, const char *frame);
+asciichat_error_t session_host_broadcast_frame(session_host_t *host,
+                                               const char *frame);
 
 /**
  * @brief Send ASCII frame to a specific client
@@ -417,7 +437,9 @@ asciichat_error_t session_host_broadcast_frame(session_host_t *host, const char 
  *
  * @ingroup session
  */
-asciichat_error_t session_host_send_frame(session_host_t *host, uint32_t client_id, const char *frame);
+asciichat_error_t session_host_send_frame(session_host_t *host,
+                                          uint32_t client_id,
+                                          const char *frame);
 
 /** @} */
 
@@ -441,7 +463,8 @@ asciichat_error_t session_host_send_frame(session_host_t *host, uint32_t client_
  *
  * @ingroup session
  */
-asciichat_error_t session_host_set_display(session_host_t *host, struct session_display_ctx *display);
+asciichat_error_t session_host_set_display(session_host_t *host,
+                                           struct session_display_ctx *display);
 
 /** Rendering inputs for a local display backend. Palette is borrowed during the
  * render cycle. */
@@ -469,8 +492,10 @@ typedef struct {
  */
 typedef struct {
   uint32_t client_id;
-  asciichat_error_t (*get_config)(void *context, session_host_render_config_t *config);
-  void (*render_frame)(void *context, const char *frame, size_t size, int width, int height);
+  asciichat_error_t (*get_config)(void *context,
+                                  session_host_render_config_t *config);
+  void (*render_frame)(void *context, const char *frame, size_t size, int width,
+                       int height);
   void *context;
 } session_host_render_target_t;
 
@@ -478,7 +503,9 @@ typedef struct {
  * A client target is rendered once and delivered through its existing
  * transport. A backend's context must outlive its registration.
  */
-asciichat_error_t session_host_set_render_target(session_host_t *host, const session_host_render_target_t *target);
+asciichat_error_t
+session_host_set_render_target(session_host_t *host,
+                               const session_host_render_target_t *target);
 
 /**
  * @brief Start media rendering thread (video mixing and audio distribution)
@@ -543,7 +570,10 @@ typedef struct acip_transport acip_transport_t;
  *
  * @ingroup session
  */
-asciichat_error_t session_host_set_client_transport(session_host_t *host, uint32_t client_id, acip_transport_t *transport, acip_transport_ownership_t ownership);
+asciichat_error_t
+session_host_set_client_transport(session_host_t *host, uint32_t client_id,
+                                  acip_transport_t *transport,
+                                  acip_transport_ownership_t ownership);
 
 /**
  * @brief Get the current transport for a specific client in the host
@@ -557,7 +587,8 @@ asciichat_error_t session_host_set_client_transport(session_host_t *host, uint32
  *
  * @ingroup session
  */
-acip_transport_t *session_host_get_client_transport(session_host_t *host, uint32_t client_id);
+acip_transport_t *session_host_get_client_transport(session_host_t *host,
+                                                    uint32_t client_id);
 
 /**
  * @brief Check if a specific client has an active ACIP transport
@@ -570,18 +601,23 @@ acip_transport_t *session_host_get_client_transport(session_host_t *host, uint32
  *
  * @ingroup session
  */
-bool session_host_client_has_transport(session_host_t *host, uint32_t client_id);
+bool session_host_client_has_transport(session_host_t *host,
+                                       uint32_t client_id);
 
 /** @} */
 
 /** @} */
 
 /** Process a packet delivered by an event-driven transport. */
-asciichat_error_t session_host_receive_packet(session_host_t *host, uint32_t client_id, packet_type_t type, const void *data, size_t len);
+asciichat_error_t session_host_receive_packet(session_host_t *host,
+                                              uint32_t client_id,
+                                              packet_type_t type,
+                                              const void *data, size_t len);
 /** Run one shared host video cycle without starting a thread. */
 asciichat_error_t session_host_render_video(session_host_t *host);
 
-asciichat_error_t session_host_accept_peer(session_host_t *, acip_transport_t *);
+asciichat_error_t session_host_accept_peer(session_host_t *,
+                                           acip_transport_t *);
 /** Mix and distribute one 20 ms audio frame without starting a thread. */
 asciichat_error_t session_host_render_audio(session_host_t *host);
 

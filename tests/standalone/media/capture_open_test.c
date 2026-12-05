@@ -497,7 +497,8 @@ int main(int argc, char **argv) {
          media_source_get_position(ctx->source) < 0.1));
   media_playlist_t bad_next = {0};
   CHECK(media_playlist_copy(&bad_next, &ctx->playlist) == ASCIICHAT_OK);
-  snprintf(bad_next.items[1].path, sizeof(bad_next.items[1].path), "%s", "fail");
+  snprintf(bad_next.items[1].path, sizeof(bad_next.items[1].path), "%s",
+           "fail");
   active = ctx->source;
   CHECK(capture_load_playlist(ctx, &bad_next, 1, true) == ASCIICHAT_OK);
   media_playlist_destroy(&bad_next);

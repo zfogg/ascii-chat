@@ -48,10 +48,13 @@ static lifecycle_t g_colorscheme_lifecycle = LIFECYCLE_INIT;
  * mutex initialization properly, so we initialize it explicitly in
  * colorscheme_init() like Windows. */
 #if defined(_WIN32) || defined(__EMSCRIPTEN__)
-mutex_t g_colorscheme_mutex = {.impl = {0}, .name = NULL}; /* Windows CRITICAL_SECTION or Emscripten pthread_mutex_t -
-                                                              initialized in colorscheme_init() */
+mutex_t g_colorscheme_mutex = {
+    .impl = {0},
+    .name = NULL}; /* Windows CRITICAL_SECTION or Emscripten pthread_mutex_t -
+                      initialized in colorscheme_init() */
 #else
-mutex_t g_colorscheme_mutex = {.impl = PTHREAD_MUTEX_INITIALIZER, .name = NULL}; /* POSIX pthread_mutex_t */
+mutex_t g_colorscheme_mutex = {.impl = PTHREAD_MUTEX_INITIALIZER,
+                               .name = NULL}; /* POSIX pthread_mutex_t */
 #endif
 
 /* ============================================================================
@@ -63,203 +66,213 @@ mutex_t g_colorscheme_mutex = {.impl = PTHREAD_MUTEX_INITIALIZER, .name = NULL};
  * @brief Pastel color scheme (default ascii-chat theme)
  * Soft, pleasant pastel colors for terminal viewing
  */
-static const color_scheme_t PASTEL_SCHEME = {.name = "pastel",
-                                             .description = "Soft pastel colors (ascii-chat default)",
-                                             .log_colors_dark =
-                                                 {
-                                                     {240, 150, 100}, /* DEV: Orange */
-                                                     {101, 172, 225}, /* DEBUG: Cyan */
-                                                     {144, 224, 112}, /* INFO: Green */
-                                                     {240, 204, 145}, /* WARN: Yellow */
-                                                     {232, 93, 111},  /* ERROR: Red */
-                                                     {200, 160, 216}, /* FATAL: Magenta */
-                                                     {128, 128, 128}, /* GREY */
-                                                     {255, 255, 255}  /* RESET */
-                                                 },
-                                             .has_light_variant = true,
-                                             .log_colors_light =
-                                                 {
-                                                     {156, 97, 65},   /* DEV: Darker orange (matches dark) */
-                                                     {65, 111, 146},  /* DEBUG: Darker cyan (matches dark) */
-                                                     {93, 145, 72},   /* INFO: Darker green (matches dark) */
-                                                     {156, 132, 94},  /* WARN: Darker yellow (matches dark) */
-                                                     {150, 60, 72},   /* ERROR: Darker red (matches dark) */
-                                                     {130, 104, 140}, /* FATAL: Darker magenta (matches dark) */
-                                                     {80, 80, 80},    /* GREY: Darker gray */
-                                                     {0, 0, 0}        /* RESET */
-                                                 },
-                                             .is_builtin = true};
+static const color_scheme_t PASTEL_SCHEME = {
+    .name = "pastel",
+    .description = "Soft pastel colors (ascii-chat default)",
+    .log_colors_dark =
+        {
+            {240, 150, 100}, /* DEV: Orange */
+            {101, 172, 225}, /* DEBUG: Cyan */
+            {144, 224, 112}, /* INFO: Green */
+            {240, 204, 145}, /* WARN: Yellow */
+            {232, 93, 111},  /* ERROR: Red */
+            {200, 160, 216}, /* FATAL: Magenta */
+            {128, 128, 128}, /* GREY */
+            {255, 255, 255}  /* RESET */
+        },
+    .has_light_variant = true,
+    .log_colors_light =
+        {
+            {156, 97, 65},   /* DEV: Darker orange (matches dark) */
+            {65, 111, 146},  /* DEBUG: Darker cyan (matches dark) */
+            {93, 145, 72},   /* INFO: Darker green (matches dark) */
+            {156, 132, 94},  /* WARN: Darker yellow (matches dark) */
+            {150, 60, 72},   /* ERROR: Darker red (matches dark) */
+            {130, 104, 140}, /* FATAL: Darker magenta (matches dark) */
+            {80, 80, 80},    /* GREY: Darker gray */
+            {0, 0, 0}        /* RESET */
+        },
+    .is_builtin = true};
 
 /**
  * @brief Nord color scheme
  * Arctic, muted colors inspired by Nord theme
  */
-static const color_scheme_t NORD_SCHEME = {.name = "nord",
-                                           .description = "Arctic, muted Nord theme colors",
-                                           .log_colors_dark =
-                                               {
-                                                   {191, 144, 97},  /* DEV: Nord orange */
-                                                   {143, 188, 187}, /* DEBUG: Nord frost */
-                                                   {163, 190, 140}, /* INFO: Nord green */
-                                                   {235, 203, 139}, /* WARN: Nord sun */
-                                                   {191, 97, 106},  /* ERROR: Nord red */
-                                                   {180, 142, 173}, /* FATAL: Nord purple */
-                                                   {216, 222, 233}, /* GREY: Nord snow */
-                                                   {255, 255, 255}  /* RESET */
-                                               },
-                                           .has_light_variant = true,
-                                           .log_colors_light =
-                                               {
-                                                   {76, 86, 106},  /* DEV: Nord bg dark */
-                                                   {67, 76, 94},   /* DEBUG: Nord bg darker */
-                                                   {89, 131, 52},  /* INFO: Darker green */
-                                                   {191, 144, 0},  /* WARN: Darker yellow */
-                                                   {129, 30, 44},  /* ERROR: Darker red */
-                                                   {110, 76, 101}, /* FATAL: Darker purple */
-                                                   {76, 86, 106},  /* GREY */
-                                                   {0, 0, 0}       /* RESET */
-                                               },
-                                           .is_builtin = true};
+static const color_scheme_t NORD_SCHEME = {
+    .name = "nord",
+    .description = "Arctic, muted Nord theme colors",
+    .log_colors_dark =
+        {
+            {191, 144, 97},  /* DEV: Nord orange */
+            {143, 188, 187}, /* DEBUG: Nord frost */
+            {163, 190, 140}, /* INFO: Nord green */
+            {235, 203, 139}, /* WARN: Nord sun */
+            {191, 97, 106},  /* ERROR: Nord red */
+            {180, 142, 173}, /* FATAL: Nord purple */
+            {216, 222, 233}, /* GREY: Nord snow */
+            {255, 255, 255}  /* RESET */
+        },
+    .has_light_variant = true,
+    .log_colors_light =
+        {
+            {76, 86, 106},  /* DEV: Nord bg dark */
+            {67, 76, 94},   /* DEBUG: Nord bg darker */
+            {89, 131, 52},  /* INFO: Darker green */
+            {191, 144, 0},  /* WARN: Darker yellow */
+            {129, 30, 44},  /* ERROR: Darker red */
+            {110, 76, 101}, /* FATAL: Darker purple */
+            {76, 86, 106},  /* GREY */
+            {0, 0, 0}       /* RESET */
+        },
+    .is_builtin = true};
 
 /**
  * @brief Solarized color scheme
  * Precision colors for machines and people (auto-adapts to terminal background)
  */
-static const color_scheme_t SOLARIZED_SCHEME = {.name = "solarized",
-                                                .description = "Solarized theme - precision colors",
-                                                .log_colors_dark =
-                                                    {
-                                                        {203, 75, 22},   /* DEV: Orange */
-                                                        {42, 161, 152},  /* DEBUG: Cyan */
-                                                        {133, 153, 0},   /* INFO: Green */
-                                                        {181, 137, 0},   /* WARN: Yellow */
-                                                        {220, 50, 47},   /* ERROR: Red */
-                                                        {108, 113, 196}, /* FATAL: Violet */
-                                                        {101, 123, 142}, /* GREY: Base0 */
-                                                        {255, 255, 255}  /* RESET */
-                                                    },
-                                                .has_light_variant = true,
-                                                .log_colors_light =
-                                                    {
-                                                        {161, 105, 70}, /* DEV: Brown/Orange */
-                                                        {20, 110, 101}, /* DEBUG: Darker cyan */
-                                                        {89, 100, 0},   /* INFO: Darker green */
-                                                        {101, 76, 0},   /* WARN: Darker yellow */
-                                                        {153, 0, 0},    /* ERROR: Darker red */
-                                                        {68, 68, 153},  /* FATAL: Darker violet */
-                                                        {42, 61, 76},   /* GREY */
-                                                        {0, 0, 0}       /* RESET */
-                                                    },
-                                                .is_builtin = true};
+static const color_scheme_t SOLARIZED_SCHEME = {
+    .name = "solarized",
+    .description = "Solarized theme - precision colors",
+    .log_colors_dark =
+        {
+            {203, 75, 22},   /* DEV: Orange */
+            {42, 161, 152},  /* DEBUG: Cyan */
+            {133, 153, 0},   /* INFO: Green */
+            {181, 137, 0},   /* WARN: Yellow */
+            {220, 50, 47},   /* ERROR: Red */
+            {108, 113, 196}, /* FATAL: Violet */
+            {101, 123, 142}, /* GREY: Base0 */
+            {255, 255, 255}  /* RESET */
+        },
+    .has_light_variant = true,
+    .log_colors_light =
+        {
+            {161, 105, 70}, /* DEV: Brown/Orange */
+            {20, 110, 101}, /* DEBUG: Darker cyan */
+            {89, 100, 0},   /* INFO: Darker green */
+            {101, 76, 0},   /* WARN: Darker yellow */
+            {153, 0, 0},    /* ERROR: Darker red */
+            {68, 68, 153},  /* FATAL: Darker violet */
+            {42, 61, 76},   /* GREY */
+            {0, 0, 0}       /* RESET */
+        },
+    .is_builtin = true};
 
 /**
  * @brief Dracula color scheme
  * Dark vampiric theme with vibrant colors
  */
-static const color_scheme_t DRACULA_SCHEME = {.name = "dracula",
-                                              .description = "Dracula dark theme - vampiric colors",
-                                              .log_colors_dark =
-                                                  {
-                                                      {255, 121, 84},  /* DEV: Orange */
-                                                      {139, 233, 253}, /* DEBUG: Cyan */
-                                                      {80, 250, 123},  /* INFO: Green */
-                                                      {241, 250, 140}, /* WARN: Yellow */
-                                                      {255, 121, 198}, /* ERROR: Pink */
-                                                      {189, 147, 249}, /* FATAL: Purple */
-                                                      {98, 114, 164},  /* GREY: Comment */
-                                                      {255, 255, 255}  /* RESET */
-                                                  },
-                                              .has_light_variant = false,
-                                              .is_builtin = true};
+static const color_scheme_t DRACULA_SCHEME = {
+    .name = "dracula",
+    .description = "Dracula dark theme - vampiric colors",
+    .log_colors_dark =
+        {
+            {255, 121, 84},  /* DEV: Orange */
+            {139, 233, 253}, /* DEBUG: Cyan */
+            {80, 250, 123},  /* INFO: Green */
+            {241, 250, 140}, /* WARN: Yellow */
+            {255, 121, 198}, /* ERROR: Pink */
+            {189, 147, 249}, /* FATAL: Purple */
+            {98, 114, 164},  /* GREY: Comment */
+            {255, 255, 255}  /* RESET */
+        },
+    .has_light_variant = false,
+    .is_builtin = true};
 
 /**
  * @brief Gruvbox color scheme
  * Retro warm colors with high contrast (auto-adapts to terminal background)
  */
-static const color_scheme_t GRUVBOX_SCHEME = {.name = "gruvbox",
-                                              .description = "Gruvbox theme - retro warm colors",
-                                              .log_colors_dark =
-                                                  {
-                                                      {254, 128, 25},  /* DEV: bright_orange */
-                                                      {142, 192, 124}, /* DEBUG: bright_green */
-                                                      {142, 192, 124}, /* INFO: bright_green */
-                                                      {250, 189, 47},  /* WARN: bright_yellow */
-                                                      {251, 73, 52},   /* ERROR: bright_red */
-                                                      {211, 134, 155}, /* FATAL: bright_purple */
-                                                      {168, 153, 132}, /* GREY: gray */
-                                                      {255, 255, 255}  /* RESET */
-                                                  },
-                                              .has_light_variant = true,
-                                              .log_colors_light =
-                                                  {
-                                                      {175, 58, 3},   /* DEV: faded_orange */
-                                                      {121, 116, 14}, /* DEBUG: faded_green */
-                                                      {121, 116, 14}, /* INFO: faded_green */
-                                                      {181, 118, 20}, /* WARN: faded_yellow */
-                                                      {157, 0, 6},    /* ERROR: faded_red */
-                                                      {108, 52, 107}, /* FATAL: faded_purple */
-                                                      {105, 104, 98}, /* GREY */
-                                                      {0, 0, 0}       /* RESET */
-                                                  },
-                                              .is_builtin = true};
+static const color_scheme_t GRUVBOX_SCHEME = {
+    .name = "gruvbox",
+    .description = "Gruvbox theme - retro warm colors",
+    .log_colors_dark =
+        {
+            {254, 128, 25},  /* DEV: bright_orange */
+            {142, 192, 124}, /* DEBUG: bright_green */
+            {142, 192, 124}, /* INFO: bright_green */
+            {250, 189, 47},  /* WARN: bright_yellow */
+            {251, 73, 52},   /* ERROR: bright_red */
+            {211, 134, 155}, /* FATAL: bright_purple */
+            {168, 153, 132}, /* GREY: gray */
+            {255, 255, 255}  /* RESET */
+        },
+    .has_light_variant = true,
+    .log_colors_light =
+        {
+            {175, 58, 3},   /* DEV: faded_orange */
+            {121, 116, 14}, /* DEBUG: faded_green */
+            {121, 116, 14}, /* INFO: faded_green */
+            {181, 118, 20}, /* WARN: faded_yellow */
+            {157, 0, 6},    /* ERROR: faded_red */
+            {108, 52, 107}, /* FATAL: faded_purple */
+            {105, 104, 98}, /* GREY */
+            {0, 0, 0}       /* RESET */
+        },
+    .is_builtin = true};
 
 /**
  * @brief Monokai color scheme
  * Vibrant coding theme
  */
-static const color_scheme_t MONOKAI_SCHEME = {.name = "monokai",
-                                              .description = "Monokai theme - vibrant coding colors",
-                                              .log_colors_dark =
-                                                  {
-                                                      {253, 151, 31},  /* DEV: Orange */
-                                                      {166, 226, 46},  /* DEBUG: Green */
-                                                      {174, 213, 129}, /* INFO: Light green */
-                                                      {241, 250, 140}, /* WARN: Yellow */
-                                                      {249, 38, 114},  /* ERROR: Magenta */
-                                                      {174, 129, 255}, /* FATAL: Purple */
-                                                      {117, 113, 94},  /* GREY: Comment */
-                                                      {255, 255, 255}  /* RESET */
-                                                  },
-                                              .has_light_variant = false,
-                                              .is_builtin = true};
+static const color_scheme_t MONOKAI_SCHEME = {
+    .name = "monokai",
+    .description = "Monokai theme - vibrant coding colors",
+    .log_colors_dark =
+        {
+            {253, 151, 31},  /* DEV: Orange */
+            {166, 226, 46},  /* DEBUG: Green */
+            {174, 213, 129}, /* INFO: Light green */
+            {241, 250, 140}, /* WARN: Yellow */
+            {249, 38, 114},  /* ERROR: Magenta */
+            {174, 129, 255}, /* FATAL: Purple */
+            {117, 113, 94},  /* GREY: Comment */
+            {255, 255, 255}  /* RESET */
+        },
+    .has_light_variant = false,
+    .is_builtin = true};
 
 /**
  * @brief Base16 Default color scheme
  * Official Base16 Default colors by Chris Kempson
  */
-static const color_scheme_t BASE16_DEFAULT_SCHEME = {.name = "base16-default",
-                                                     .description = "Base16 Default theme (Chris Kempson)",
-                                                     .log_colors_dark =
-                                                         {
-                                                             {220, 150, 86},  /* DEV: base09 (orange) */
-                                                             {134, 193, 185}, /* DEBUG: base0C (cyan) */
-                                                             {161, 181, 108}, /* INFO: base0B (green) */
-                                                             {247, 202, 136}, /* WARN: base0A (yellow) */
-                                                             {171, 70, 66},   /* ERROR: base08 (red) */
-                                                             {186, 139, 175}, /* FATAL: base0E (magenta) */
-                                                             {88, 88, 88},    /* GREY: base03 */
-                                                             {248, 248, 248}  /* RESET: base07 */
-                                                         },
-                                                     .has_light_variant = true,
-                                                     .log_colors_light =
-                                                         {
-                                                             {161, 105, 70},  /* DEV: base0F (brown) */
-                                                             {124, 175, 194}, /* DEBUG: base0D (blue) */
-                                                             {161, 181, 108}, /* INFO: base0B (green) */
-                                                             {247, 202, 136}, /* WARN: base0A (yellow) */
-                                                             {171, 70, 66},   /* ERROR: base08 (red) */
-                                                             {186, 139, 175}, /* FATAL: base0E (magenta) */
-                                                             {184, 184, 184}, /* GREY: base04 */
-                                                             {24, 24, 24}     /* RESET: base00 */
-                                                         },
-                                                     .is_builtin = true};
+static const color_scheme_t BASE16_DEFAULT_SCHEME = {
+    .name = "base16-default",
+    .description = "Base16 Default theme (Chris Kempson)",
+    .log_colors_dark =
+        {
+            {220, 150, 86},  /* DEV: base09 (orange) */
+            {134, 193, 185}, /* DEBUG: base0C (cyan) */
+            {161, 181, 108}, /* INFO: base0B (green) */
+            {247, 202, 136}, /* WARN: base0A (yellow) */
+            {171, 70, 66},   /* ERROR: base08 (red) */
+            {186, 139, 175}, /* FATAL: base0E (magenta) */
+            {88, 88, 88},    /* GREY: base03 */
+            {248, 248, 248}  /* RESET: base07 */
+        },
+    .has_light_variant = true,
+    .log_colors_light =
+        {
+            {161, 105, 70},  /* DEV: base0F (brown) */
+            {124, 175, 194}, /* DEBUG: base0D (blue) */
+            {161, 181, 108}, /* INFO: base0B (green) */
+            {247, 202, 136}, /* WARN: base0A (yellow) */
+            {171, 70, 66},   /* ERROR: base08 (red) */
+            {186, 139, 175}, /* FATAL: base0E (magenta) */
+            {184, 184, 184}, /* GREY: base04 */
+            {24, 24, 24}     /* RESET: base00 */
+        },
+    .is_builtin = true};
 
 /**
  * @brief Array of all built-in color schemes
  */
-static const color_scheme_t *BUILTIN_SCHEMES[] = {&PASTEL_SCHEME, &NORD_SCHEME, &SOLARIZED_SCHEME, &DRACULA_SCHEME, &GRUVBOX_SCHEME, &MONOKAI_SCHEME, &BASE16_DEFAULT_SCHEME};
+static const color_scheme_t *BUILTIN_SCHEMES[] = {
+    &PASTEL_SCHEME,  &NORD_SCHEME,    &SOLARIZED_SCHEME,     &DRACULA_SCHEME,
+    &GRUVBOX_SCHEME, &MONOKAI_SCHEME, &BASE16_DEFAULT_SCHEME};
 
-#define NUM_BUILTIN_SCHEMES (sizeof(BUILTIN_SCHEMES) / sizeof(BUILTIN_SCHEMES[0]))
+#define NUM_BUILTIN_SCHEMES                                                    \
+  (sizeof(BUILTIN_SCHEMES) / sizeof(BUILTIN_SCHEMES[0]))
 
 /* ============================================================================
  * Internal Functions
@@ -331,7 +344,8 @@ asciichat_error_t colorscheme_init(void) {
 #if !defined(_WIN32) && !defined(__EMSCRIPTEN__)
   // Register the statically initialized mutex without initializing its pthread
   // storage again.
-  g_colorscheme_mutex.name = NAMED_REGISTER_MUTEX(&g_colorscheme_mutex, "colorscheme", NULL);
+  g_colorscheme_mutex.name =
+      NAMED_REGISTER_MUTEX(&g_colorscheme_mutex, "colorscheme", NULL);
 #endif
 
   return ASCIICHAT_OK;
@@ -431,7 +445,10 @@ asciichat_error_t colorscheme_set_active_scheme(const char *name) {
       return result;
     }
   } else {
-    return SET_ERRNO(ERROR_CONFIG, "Unknown color scheme: %s (not a built-in scheme or valid file path)", name);
+    return SET_ERRNO(
+        ERROR_CONFIG,
+        "Unknown color scheme: %s (not a built-in scheme or valid file path)",
+        name);
   }
 
   mutex_lock(&g_colorscheme_mutex);
@@ -443,7 +460,8 @@ asciichat_error_t colorscheme_set_active_scheme(const char *name) {
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t colorscheme_load_builtin(const char *name, color_scheme_t *scheme) {
+asciichat_error_t colorscheme_load_builtin(const char *name,
+                                           color_scheme_t *scheme) {
   if (!name || !scheme) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "NULL name or scheme pointer");
   }
@@ -457,7 +475,8 @@ asciichat_error_t colorscheme_load_builtin(const char *name, color_scheme_t *sch
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t colorscheme_load_from_file(const char *path, color_scheme_t *scheme) {
+asciichat_error_t colorscheme_load_from_file(const char *path,
+                                             color_scheme_t *scheme) {
   if (!path || !scheme) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "NULL path or scheme pointer");
   }
@@ -465,14 +484,16 @@ asciichat_error_t colorscheme_load_from_file(const char *path, color_scheme_t *s
   /* Check if file exists and is readable */
   struct stat sb;
   if (stat(path, &sb) != 0 || !S_ISREG(sb.st_mode)) {
-    return SET_ERRNO(ERROR_FILE_NOT_FOUND, "Color scheme file not found or not readable: %s", path);
+    return SET_ERRNO(ERROR_FILE_NOT_FOUND,
+                     "Color scheme file not found or not readable: %s", path);
   }
 
   /* Parse TOML file */
   toml_result_t result = toml_parse_file_ex(path);
   if (!result.ok) {
     toml_free(result);
-    return SET_ERRNO(ERROR_CONFIG, "Failed to parse color scheme file '%s': %s", path, result.errmsg);
+    return SET_ERRNO(ERROR_CONFIG, "Failed to parse color scheme file '%s': %s",
+                     path, result.errmsg);
   }
 
   /* Extract scheme information */
@@ -490,7 +511,8 @@ asciichat_error_t colorscheme_load_from_file(const char *path, color_scheme_t *s
     /* Get scheme description */
     toml_datum_t desc_datum = toml_get(scheme_section, "description");
     if (desc_datum.type == TOML_STRING) {
-      SAFE_STRNCPY(scheme->description, desc_datum.u.s, sizeof(scheme->description));
+      SAFE_STRNCPY(scheme->description, desc_datum.u.s,
+                   sizeof(scheme->description));
     }
   }
 
@@ -500,11 +522,14 @@ asciichat_error_t colorscheme_load_from_file(const char *path, color_scheme_t *s
     /* Parse dark mode colors */
     toml_datum_t dark_section = toml_get(colors_section, "dark");
     if (dark_section.type == TOML_TABLE) {
-      const char *color_names[] = {"dev", "debug", "info", "warn", "error", "fatal", "grey", "reset"};
+      const char *color_names[] = {"dev",   "debug", "info", "warn",
+                                   "error", "fatal", "grey", "reset"};
       for (int i = 0; i < 8; i++) {
         toml_datum_t color_value = toml_get(dark_section, color_names[i]);
         if (color_value.type == TOML_STRING) {
-          parse_hex_color(color_value.u.s, &scheme->log_colors_dark[i].r, &scheme->log_colors_dark[i].g, &scheme->log_colors_dark[i].b);
+          parse_hex_color(color_value.u.s, &scheme->log_colors_dark[i].r,
+                          &scheme->log_colors_dark[i].g,
+                          &scheme->log_colors_dark[i].b);
         }
       }
     }
@@ -513,11 +538,14 @@ asciichat_error_t colorscheme_load_from_file(const char *path, color_scheme_t *s
     toml_datum_t light_section = toml_get(colors_section, "light");
     if (light_section.type == TOML_TABLE) {
       scheme->has_light_variant = true;
-      const char *color_names[] = {"dev", "debug", "info", "warn", "error", "fatal", "grey", "reset"};
+      const char *color_names[] = {"dev",   "debug", "info", "warn",
+                                   "error", "fatal", "grey", "reset"};
       for (int i = 0; i < 8; i++) {
         toml_datum_t color_value = toml_get(light_section, color_names[i]);
         if (color_value.type == TOML_STRING) {
-          parse_hex_color(color_value.u.s, &scheme->log_colors_light[i].r, &scheme->log_colors_light[i].g, &scheme->log_colors_light[i].b);
+          parse_hex_color(color_value.u.s, &scheme->log_colors_light[i].r,
+                          &scheme->log_colors_light[i].g,
+                          &scheme->log_colors_light[i].b);
         }
       }
     }
@@ -535,7 +563,8 @@ asciichat_error_t colorscheme_load_from_file(const char *path, color_scheme_t *s
  * ============================================================================
  */
 
-asciichat_error_t parse_hex_color(const char *hex, uint8_t *r, uint8_t *g, uint8_t *b) {
+asciichat_error_t parse_hex_color(const char *hex, uint8_t *r, uint8_t *g,
+                                  uint8_t *b) {
   if (!hex || !r || !g || !b) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "NULL parameter");
   }
@@ -547,11 +576,14 @@ asciichat_error_t parse_hex_color(const char *hex, uint8_t *r, uint8_t *g, uint8
 
   /* Validate hex string length */
   if (strlen(hex) != 6) {
-    return SET_ERRNO(ERROR_CONFIG, "Invalid hex color (must be #RRGGBB): %s", hex);
+    return SET_ERRNO(ERROR_CONFIG, "Invalid hex color (must be #RRGGBB): %s",
+                     hex);
   }
 
   for (size_t i = 0; i < 6; ++i) {
-    if (!((hex[i] >= '0' && hex[i] <= '9') || (hex[i] >= 'a' && hex[i] <= 'f') || (hex[i] >= 'A' && hex[i] <= 'F'))) {
+    if (!((hex[i] >= '0' && hex[i] <= '9') ||
+          (hex[i] >= 'a' && hex[i] <= 'f') ||
+          (hex[i] >= 'A' && hex[i] <= 'F'))) {
       return SET_ERRNO(ERROR_CONFIG, "Invalid hex color format: %s", hex);
     }
   }
@@ -573,7 +605,8 @@ asciichat_error_t parse_hex_color(const char *hex, uint8_t *r, uint8_t *g, uint8
  * lib/video/ansi_fast.c We use those definitions instead of duplicating them
  * here. External declarations from ansi_fast.h are used above. */
 
-void rgb_to_truecolor_ansi(uint8_t r, uint8_t g, uint8_t b, char *buf, size_t size) {
+void rgb_to_truecolor_ansi(uint8_t r, uint8_t g, uint8_t b, char *buf,
+                           size_t size) {
   if (!buf || size < 20)
     return;
   safe_snprintf(buf, size, "\x1b[38;2;%d;%d;%dm", r, g, b);
@@ -584,7 +617,9 @@ void rgb_to_truecolor_ansi(uint8_t r, uint8_t g, uint8_t b, char *buf, size_t si
  * ============================================================================
  */
 
-asciichat_error_t colorscheme_compile_scheme(const color_scheme_t *scheme, terminal_color_mode_t mode, terminal_background_t background, compiled_color_scheme_t *compiled) {
+asciichat_error_t colorscheme_compile_scheme(
+    const color_scheme_t *scheme, terminal_color_mode_t mode,
+    terminal_background_t background, compiled_color_scheme_t *compiled) {
   if (!scheme || !compiled) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "NULL scheme or compiled pointer");
   }
@@ -602,14 +637,24 @@ asciichat_error_t colorscheme_compile_scheme(const color_scheme_t *scheme, termi
   }
 
   /* Select color array based on background */
-  const rgb_pixel_t *colors = (background == TERM_BACKGROUND_LIGHT && scheme->has_light_variant) ? scheme->log_colors_light : scheme->log_colors_dark;
+  const rgb_pixel_t *colors =
+      (background == TERM_BACKGROUND_LIGHT && scheme->has_light_variant)
+          ? scheme->log_colors_light
+          : scheme->log_colors_dark;
   // Slot 7 stores the scheme's neutral RGB value, although log entries compile
   // that slot as an ANSI reset. Notices need its actual foreground color.
   rgb_pixel_t foreground = colors[7];
-  uint8_t foreground_index = rgb_to_16color(foreground.r, foreground.g, foreground.b);
-  safe_snprintf(compiled->foreground_16, sizeof(compiled->foreground_16), "\033[%dm", foreground_index < 8 ? 30 + foreground_index : 90 + foreground_index - 8);
-  safe_snprintf(compiled->foreground_256, sizeof(compiled->foreground_256), "\033[38;5;%dm", rgb_to_256color(foreground.r, foreground.g, foreground.b));
-  rgb_to_truecolor_ansi(foreground.r, foreground.g, foreground.b, compiled->foreground_truecolor, sizeof(compiled->foreground_truecolor));
+  uint8_t foreground_index =
+      rgb_to_16color(foreground.r, foreground.g, foreground.b);
+  safe_snprintf(
+      compiled->foreground_16, sizeof(compiled->foreground_16), "\033[%dm",
+      foreground_index < 8 ? 30 + foreground_index : 90 + foreground_index - 8);
+  safe_snprintf(compiled->foreground_256, sizeof(compiled->foreground_256),
+                "\033[38;5;%dm",
+                rgb_to_256color(foreground.r, foreground.g, foreground.b));
+  rgb_to_truecolor_ansi(foreground.r, foreground.g, foreground.b,
+                        compiled->foreground_truecolor,
+                        sizeof(compiled->foreground_truecolor));
   /* Helper: allocate and format a color code string */
   char temp_buf[OPTIONS_COLORSCHEME_TEMP_BUFFER_SIZE];
 
@@ -624,7 +669,8 @@ asciichat_error_t colorscheme_compile_scheme(const color_scheme_t *scheme, termi
       if (color_idx < 8) {
         safe_snprintf(temp_buf, sizeof(temp_buf), "\x1b[%dm", 30 + color_idx);
       } else {
-        safe_snprintf(temp_buf, sizeof(temp_buf), "\x1b[%dm", 90 + (color_idx - 8));
+        safe_snprintf(temp_buf, sizeof(temp_buf), "\x1b[%dm",
+                      90 + (color_idx - 8));
       }
     }
     /* Allocate string with SAFE_MALLOC and copy */
@@ -641,7 +687,8 @@ asciichat_error_t colorscheme_compile_scheme(const color_scheme_t *scheme, termi
     if (i == 7) {
       SAFE_STRNCPY(temp_buf, "\x1b[0m", sizeof(temp_buf));
     } else {
-      uint8_t color_idx = rgb_to_256color(colors[i].r, colors[i].g, colors[i].b);
+      uint8_t color_idx =
+          rgb_to_256color(colors[i].r, colors[i].g, colors[i].b);
       safe_snprintf(temp_buf, sizeof(temp_buf), "\x1b[38;5;%dm", color_idx);
     }
     /* Allocate string with SAFE_MALLOC and copy */
@@ -659,7 +706,8 @@ asciichat_error_t colorscheme_compile_scheme(const color_scheme_t *scheme, termi
     if (i == 7) {
       SAFE_STRNCPY(temp_buf, "\x1b[0m", sizeof(temp_buf));
     } else {
-      rgb_to_truecolor_ansi(colors[i].r, colors[i].g, colors[i].b, temp_buf, sizeof(temp_buf));
+      rgb_to_truecolor_ansi(colors[i].r, colors[i].g, colors[i].b, temp_buf,
+                            sizeof(temp_buf));
     }
     /* Allocate string with SAFE_MALLOC and copy */
     size_t len = strlen(temp_buf) + 1;
@@ -679,7 +727,8 @@ asciichat_error_t colorscheme_compile_scheme(const color_scheme_t *scheme, termi
  * ============================================================================
  */
 
-asciichat_error_t colorscheme_export_scheme(const char *scheme_name, const char *file_path) {
+asciichat_error_t colorscheme_export_scheme(const char *scheme_name,
+                                            const char *file_path) {
   if (!scheme_name) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Scheme name is NULL");
   }
@@ -702,20 +751,29 @@ asciichat_error_t colorscheme_export_scheme(const char *scheme_name, const char 
                           scheme.name, scheme.description);
 
   /* Dark mode colors */
-  const char *color_names[] = {"dev", "debug", "info", "warn", "error", "fatal", "grey", "reset"};
-  offset += safe_snprintf(toml_content + offset, sizeof(toml_content) - offset, "[colors.dark]\n");
+  const char *color_names[] = {"dev",   "debug", "info", "warn",
+                               "error", "fatal", "grey", "reset"};
+  offset += safe_snprintf(toml_content + offset, sizeof(toml_content) - offset,
+                          "[colors.dark]\n");
 
   for (int i = 0; i < 8; i++) {
-    offset += safe_snprintf(toml_content + offset, sizeof(toml_content) - offset, "%s = \"#%02X%02X%02X\"\n", color_names[i], scheme.log_colors_dark[i].r, scheme.log_colors_dark[i].g,
-                            scheme.log_colors_dark[i].b);
+    offset += safe_snprintf(
+        toml_content + offset, sizeof(toml_content) - offset,
+        "%s = \"#%02X%02X%02X\"\n", color_names[i], scheme.log_colors_dark[i].r,
+        scheme.log_colors_dark[i].g, scheme.log_colors_dark[i].b);
   }
 
   /* Light mode colors if available */
   if (scheme.has_light_variant) {
-    offset += safe_snprintf(toml_content + offset, sizeof(toml_content) - offset, "\n[colors.light]\n");
+    offset +=
+        safe_snprintf(toml_content + offset, sizeof(toml_content) - offset,
+                      "\n[colors.light]\n");
     for (int i = 0; i < 8; i++) {
-      offset += safe_snprintf(toml_content + offset, sizeof(toml_content) - offset, "%s = \"#%02X%02X%02X\"\n", color_names[i], scheme.log_colors_light[i].r, scheme.log_colors_light[i].g,
-                              scheme.log_colors_light[i].b);
+      offset += safe_snprintf(
+          toml_content + offset, sizeof(toml_content) - offset,
+          "%s = \"#%02X%02X%02X\"\n", color_names[i],
+          scheme.log_colors_light[i].r, scheme.log_colors_light[i].g,
+          scheme.log_colors_light[i].b);
     }
   }
 
@@ -723,11 +781,13 @@ asciichat_error_t colorscheme_export_scheme(const char *scheme_name, const char 
   if (file_path) {
     FILE *fp = platform_fopen("file_stream", file_path, "w");
     if (!fp) {
-      return SET_ERRNO_SYS(ERROR_FILE_OPERATION, "Cannot open %s for writing", file_path);
+      return SET_ERRNO_SYS(ERROR_FILE_OPERATION, "Cannot open %s for writing",
+                           file_path);
     }
     defer(fclose(fp));
     if (fputs(toml_content, fp) < 0) {
-      return SET_ERRNO_SYS(ERROR_FILE_OPERATION, "Failed to write to %s", file_path);
+      return SET_ERRNO_SYS(ERROR_FILE_OPERATION, "Failed to write to %s",
+                           file_path);
     }
   } else {
     /* Write to stdout */
@@ -824,7 +884,8 @@ static asciichat_error_t load_config_color_scheme(color_scheme_t *scheme) {
 
   /* Use platform abstraction to find colors.toml across standard locations */
   config_file_list_t config_files = {0};
-  asciichat_error_t search_result = platform_find_config_file("colors.toml", &config_files);
+  asciichat_error_t search_result =
+      platform_find_config_file("colors.toml", &config_files);
 
   if (search_result != ASCIICHAT_OK) {
     /* Platform search failed - non-fatal, will use built-in defaults */
@@ -834,7 +895,8 @@ static asciichat_error_t load_config_color_scheme(color_scheme_t *scheme) {
   /* Use first match (highest priority) - override semantics */
   asciichat_error_t load_result = ERROR_NOT_FOUND;
   if (config_files.count > 0) {
-    load_result = colorscheme_load_from_file(config_files.files[0].path, scheme);
+    load_result =
+        colorscheme_load_from_file(config_files.files[0].path, scheme);
   }
 
   /* Clean up search results */
@@ -857,7 +919,8 @@ static asciichat_error_t load_config_color_scheme(color_scheme_t *scheme) {
  * 2. ~/.config/ascii-chat/colors.toml config file
  * 3. Built-in "pastel" default scheme (lowest priority)
  */
-asciichat_error_t options_colorscheme_init_early(int argc, const char *const argv[]) {
+asciichat_error_t options_colorscheme_init_early(int argc,
+                                                 const char *const argv[]) {
   /* Initialize the color system with defaults */
   asciichat_error_t result = colorscheme_init();
   if (result != ASCIICHAT_OK) {
@@ -903,13 +966,17 @@ static terminal_background_t current_background(void) {
   bool keyboard = keyboard_is_initialized();
   uint8_t r, g, b;
   if (keyboard && keyboard_stream_background(&r, &g, &b))
-    atomic_store(&g_live_background, (0.2126 * r + 0.7152 * g + 0.0722 * b) < 127.5 ? TERM_BACKGROUND_DARK : TERM_BACKGROUND_LIGHT);
+    atomic_store(&g_live_background,
+                 (0.2126 * r + 0.7152 * g + 0.0722 * b) < 127.5
+                     ? TERM_BACKGROUND_DARK
+                     : TERM_BACKGROUND_LIGHT);
 #endif
   if (!platform_isatty(STDERR_FILENO))
     return (terminal_background_t)atomic_load(&g_live_background);
   uint64_t now = platform_get_monotonic_time_us();
   uint64_t checked = atomic_load(&g_background_checked_us);
-  if ((!checked || now - checked >= 250000) && !atomic_flag_test_and_set(&g_background_query)) {
+  if ((!checked || now - checked >= 250000) &&
+      !atomic_flag_test_and_set(&g_background_query)) {
 #if !defined(__EMSCRIPTEN__)
     if (keyboard && ui_controller_current_screen() != UI_SCREEN_MEDIA) {
       // Rendering and logging must never wait for an unsupported terminal.
@@ -929,7 +996,8 @@ terminal_background_t colorscheme_current_background(void) {
   return current_background();
 }
 
-void colorscheme_current_palette(colorscheme_palette_t *palette, terminal_color_mode_t mode) {
+void colorscheme_current_palette(colorscheme_palette_t *palette,
+                                 terminal_color_mode_t mode) {
   if (!palette)
     return;
   if (g_resolving_palette)
@@ -941,14 +1009,20 @@ void colorscheme_current_palette(colorscheme_palette_t *palette, terminal_color_
   static _Thread_local terminal_color_mode_t cached_mode;
   static _Thread_local uint64_t cached_revision;
   uint64_t revision = atomic_load(&g_scheme_revision);
-  if (cached_revision == revision && cached_mode == mode && cached.background == palette->background) {
+  if (cached_revision == revision && cached_mode == mode &&
+      cached.background == palette->background) {
     *palette = cached;
     g_resolving_palette = false;
     return;
   }
   const color_scheme_t *active = colorscheme_get_active_scheme();
   rgb_pixel_t colors[COLORSCHEME_LOG_COLOR_COUNT];
-  memcpy(colors, palette->background == TERM_BACKGROUND_LIGHT && active->has_light_variant ? active->log_colors_light : active->log_colors_dark, sizeof(colors));
+  memcpy(colors,
+         palette->background == TERM_BACKGROUND_LIGHT &&
+                 active->has_light_variant
+             ? active->log_colors_light
+             : active->log_colors_dark,
+         sizeof(colors));
   for (int i = 0; i < 9; ++i) {
     char *code = i == 8 ? palette->foreground : palette->codes[i];
     rgb_pixel_t rgb = colors[i == 8 ? 7 : i];
@@ -959,12 +1033,15 @@ void colorscheme_current_palette(colorscheme_palette_t *palette, terminal_color_
       if (i == 7)
         safe_snprintf(background, COLORSCHEME_SGR_BUFFER_SIZE, "\033[49m");
       else if (mode >= TERM_COLOR_TRUECOLOR)
-        safe_snprintf(background, COLORSCHEME_SGR_BUFFER_SIZE, "\033[48;2;%u;%u;%um", rgb.r, rgb.g, rgb.b);
+        safe_snprintf(background, COLORSCHEME_SGR_BUFFER_SIZE,
+                      "\033[48;2;%u;%u;%um", rgb.r, rgb.g, rgb.b);
       else if (mode >= TERM_COLOR_256)
-        safe_snprintf(background, COLORSCHEME_SGR_BUFFER_SIZE, "\033[48;5;%dm", rgb_to_256color(rgb.r, rgb.g, rgb.b));
+        safe_snprintf(background, COLORSCHEME_SGR_BUFFER_SIZE, "\033[48;5;%dm",
+                      rgb_to_256color(rgb.r, rgb.g, rgb.b));
       else {
         unsigned index = rgb_to_16color(rgb.r, rgb.g, rgb.b);
-        safe_snprintf(background, COLORSCHEME_SGR_BUFFER_SIZE, "\033[%um", index < 8 ? 40 + index : 100 + index - 8);
+        safe_snprintf(background, COLORSCHEME_SGR_BUFFER_SIZE, "\033[%um",
+                      index < 8 ? 40 + index : 100 + index - 8);
       }
     }
     if (i == 7)
@@ -972,10 +1049,12 @@ void colorscheme_current_palette(colorscheme_palette_t *palette, terminal_color_
     else if (mode >= TERM_COLOR_TRUECOLOR)
       rgb_to_truecolor_ansi(rgb.r, rgb.g, rgb.b, code, 32);
     else if (mode >= TERM_COLOR_256)
-      safe_snprintf(code, COLORSCHEME_SGR_BUFFER_SIZE, "\033[38;5;%dm", rgb_to_256color(rgb.r, rgb.g, rgb.b));
+      safe_snprintf(code, COLORSCHEME_SGR_BUFFER_SIZE, "\033[38;5;%dm",
+                    rgb_to_256color(rgb.r, rgb.g, rgb.b));
     else {
       unsigned index = rgb_to_16color(rgb.r, rgb.g, rgb.b);
-      safe_snprintf(code, COLORSCHEME_SGR_BUFFER_SIZE, "\033[%um", index < 8 ? 30 + index : 90 + index - 8);
+      safe_snprintf(code, COLORSCHEME_SGR_BUFFER_SIZE, "\033[%um",
+                    index < 8 ? 30 + index : 90 + index - 8);
     }
   }
   cached = *palette;
@@ -999,7 +1078,8 @@ uint8_t colorscheme_highlight_background(void) {
   uint8_t grey = dark ? 70 : 200;
 #if !defined(__EMSCRIPTEN__)
   uint8_t r, g, b;
-  if (keyboard_is_initialized() && keyboard_stream_background(&r, &g, &b) && abs((int)((r + g + b) / 3) - grey) < 40)
+  if (keyboard_is_initialized() && keyboard_stream_background(&r, &g, &b) &&
+      abs((int)((r + g + b) / 3) - grey) < 40)
     grey = dark ? 0 : 255;
 #endif
   return grey;

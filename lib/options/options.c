@@ -106,7 +106,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-static void options_flags_log_event(const flags_log_event_t *event, void *user_data) {
+static void options_flags_log_event(const flags_log_event_t *event,
+                                    void *user_data) {
   (void)user_data;
   if (event && event->message)
     log_error("%s", event->message);
@@ -117,31 +118,46 @@ static const char *options_json_type(const registry_entry_t *entry) {
     return "boolean";
   if (entry->type == OPTION_TYPE_INT || !strcmp(entry->long_name, "zalgo"))
     return "integer";
-  if (entry->type == OPTION_TYPE_DOUBLE || (entry->type == OPTION_TYPE_CALLBACK && !entry->metadata.enum_values && entry->metadata.numeric_range.max && strcmp(entry->long_name, "seek")))
+  if (entry->type == OPTION_TYPE_DOUBLE ||
+      (entry->type == OPTION_TYPE_CALLBACK && !entry->metadata.enum_values &&
+       entry->metadata.numeric_range.max && strcmp(entry->long_name, "seek")))
     return "number";
   return "string";
 }
 
-static asciichat_error_t options_json_validate_value(const registry_entry_t *entry, yyjson_val *value) {
+static asciichat_error_t
+options_json_validate_value(const registry_entry_t *entry, yyjson_val *value) {
   if (!strcmp(entry->long_name, "test-pattern")) {
-    if (yyjson_is_bool(value) || (yyjson_is_int(value) && yyjson_get_sint(value) >= 0 && yyjson_get_sint(value) <= 1) ||
-        (yyjson_is_str(value) && (!strcmp(yyjson_get_str(value), "0") || !strcmp(yyjson_get_str(value), "1"))))
+    if (yyjson_is_bool(value) ||
+        (yyjson_is_int(value) && yyjson_get_sint(value) >= 0 &&
+         yyjson_get_sint(value) <= 1) ||
+        (yyjson_is_str(value) && (!strcmp(yyjson_get_str(value), "0") ||
+                                  !strcmp(yyjson_get_str(value), "1"))))
       return ASCIICHAT_OK;
-    return SET_ERRNO(ERROR_INVALID_PARAM, "test-pattern must be boolean, 0 or 1");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "test-pattern must be boolean, 0 or 1");
   }
   const char *type = options_json_type(entry);
-  bool valid = (!strcmp(type, "boolean") && yyjson_is_bool(value)) || (!strcmp(type, "integer") && yyjson_is_int(value)) || (!strcmp(type, "number") && yyjson_is_num(value)) ||
-               (!strcmp(type, "string") && yyjson_is_str(value)) || (!strcmp(entry->long_name, "seek") && yyjson_is_num(value));
+  bool valid = (!strcmp(type, "boolean") && yyjson_is_bool(value)) ||
+               (!strcmp(type, "integer") && yyjson_is_int(value)) ||
+               (!strcmp(type, "number") && yyjson_is_num(value)) ||
+               (!strcmp(type, "string") && yyjson_is_str(value)) ||
+               (!strcmp(entry->long_name, "seek") && yyjson_is_num(value));
   if (!valid)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Wrong type for %s", entry->long_name);
-  if (yyjson_is_str(value) && (yyjson_get_len(value) > 4096 || strlen(yyjson_get_str(value)) != yyjson_get_len(value)))
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid or oversized option %s", entry->long_name);
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Wrong type for %s",
+                     entry->long_name);
+  if (yyjson_is_str(value) &&
+      (yyjson_get_len(value) > 4096 ||
+       strlen(yyjson_get_str(value)) != yyjson_get_len(value)))
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid or oversized option %s",
+                     entry->long_name);
   if (yyjson_is_num(value) && !isfinite(yyjson_get_num(value)))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Non-finite option");
   return ASCIICHAT_OK;
 }
 
-yyjson_mut_val *options_json_schema_for_option(yyjson_mut_doc *document, const char *name) {
+yyjson_mut_val *options_json_schema_for_option(yyjson_mut_doc *document,
+                                               const char *name) {
   if (!document || !name) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Missing option schema argument");
     return NULL;
@@ -182,7 +198,9 @@ yyjson_mut_val *options_json_schema_for_option(yyjson_mut_doc *document, const c
   return schema;
 }
 
-asciichat_error_t options_json_parse_value(const char *name, yyjson_val *value, char *output, size_t output_size, bool *omitted) {
+asciichat_error_t options_json_parse_value(const char *name, yyjson_val *value,
+                                           char *output, size_t output_size,
+                                           bool *omitted) {
   if (!name || !value || !output || !output_size || !omitted)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing JSON option argument");
   *omitted = false;
@@ -194,11 +212,14 @@ asciichat_error_t options_json_parse_value(const char *name, yyjson_val *value, 
     return error;
   if (yyjson_is_str(value)) {
     size_t length = yyjson_get_len(value);
-    if (length >= output_size || (entry->type == OPTION_TYPE_STRING && entry->default_value_size && length >= entry->default_value_size))
+    if (length >= output_size ||
+        (entry->type == OPTION_TYPE_STRING && entry->default_value_size &&
+         length >= entry->default_value_size))
       return SET_ERRNO(ERROR_INVALID_PARAM, "Option value too long: %s", name);
     SAFE_STRNCPY(output, yyjson_get_str(value), output_size);
   } else if (yyjson_is_bool(value)) {
-    SAFE_SNPRINTF(output, output_size, "%s", yyjson_get_bool(value) ? "true" : "false");
+    SAFE_SNPRINTF(output, output_size, "%s",
+                  yyjson_get_bool(value) ? "true" : "false");
   } else {
     SAFE_SNPRINTF(output, output_size, "%.17g", yyjson_get_num(value));
   }
@@ -212,28 +233,31 @@ asciichat_error_t options_json_parse_value(const char *name, yyjson_val *value, 
   flags_schema_builder_t *builder = flags_schema_builder_create();
   if (!builder)
     return SET_ERRNO(ERROR_MEMORY, "Failed to build JSON validation schema");
-  if (registry_add_all_to_flags_builder(builder, OPTION_MODE_ALL) != ASCIICHAT_OK) {
+  if (registry_add_all_to_flags_builder(builder, OPTION_MODE_ALL) !=
+      ASCIICHAT_OK) {
     flags_schema_builder_destroy(builder);
     return SET_ERRNO(ERROR_CONFIG, "Failed to populate JSON validation schema");
   }
   options_t *scratch = SAFE_CALLOC(1, sizeof(*scratch), options_t *);
-  flags_context_t *context = flags_create(flags_schema_builder_schema(builder), scratch, sizeof(*scratch));
+  flags_context_t *context = flags_create(flags_schema_builder_schema(builder),
+                                          scratch, sizeof(*scratch));
   if (!context) {
     SAFE_FREE(scratch);
     flags_schema_builder_destroy(builder);
     return SET_ERRNO(ERROR_MEMORY, "Failed to create JSON validation context");
   }
-  const bool valid = flags_set_text(context, name, output, FLAGS_SOURCE_COMMAND_LINE);
+  const bool valid =
+      flags_set_text(context, name, output, FLAGS_SOURCE_COMMAND_LINE);
   flags_destroy_preserving_storage(context);
   media_playlist_destroy(&scratch->media_playlist);
   SAFE_FREE(scratch);
   flags_schema_builder_destroy(builder);
-  return valid ? ASCIICHAT_OK : SET_ERRNO(ERROR_INVALID_PARAM, "Invalid value for option: %s", name);
+  return valid ? ASCIICHAT_OK
+               : SET_ERRNO(ERROR_INVALID_PARAM, "Invalid value for option: %s",
+                           name);
 }
 
-static void js_log_options(const char *msg) {
-  (void)msg;
-}
+static void js_log_options(const char *msg) { (void)msg; }
 
 // ============================================================================
 // Mode Detection Helper
@@ -264,7 +288,10 @@ static void js_log_options(const char *msg) {
  * argument
  * @return true if this is a binary-level option
  */
-static bool is_binary_level_option_with_args(const char *arg, bool *out_takes_arg, bool *out_takes_optional_arg, void *user_data) {
+static bool is_binary_level_option_with_args(const char *arg,
+                                             bool *out_takes_arg,
+                                             bool *out_takes_optional_arg,
+                                             void *user_data) {
   (void)user_data;
   if (!arg) {
     SET_ERRNO(ERROR_INVALID_PARAM, "arg is null");
@@ -355,8 +382,13 @@ static bool options_command_mode(const char *name, asciichat_mode_t *mode) {
     const char *name;
     asciichat_mode_t mode;
   } commands[] = {
-      {"server", MODE_SERVER},       {"client", MODE_CLIENT},         {"mirror", MODE_MIRROR},         {"discovery-service", MODE_DISCOVERY_SERVICE},
-      {"discovery", MODE_DISCOVERY}, {"mcp-server", MODE_MCP_SERVER}, {"api-server", MODE_API_SERVER},
+      {"server", MODE_SERVER},
+      {"client", MODE_CLIENT},
+      {"mirror", MODE_MIRROR},
+      {"discovery-service", MODE_DISCOVERY_SERVICE},
+      {"discovery", MODE_DISCOVERY},
+      {"mcp-server", MODE_MCP_SERVER},
+      {"api-server", MODE_API_SERVER},
   };
   if (!name || !mode)
     return false;
@@ -368,7 +400,10 @@ static bool options_command_mode(const char *name, asciichat_mode_t *mode) {
   return false;
 }
 
-static asciichat_error_t options_detect_mode(int argc, char **argv, asciichat_mode_t *out_mode, char *out_session_string, int *out_mode_index) {
+static asciichat_error_t options_detect_mode(int argc, char **argv,
+                                             asciichat_mode_t *out_mode,
+                                             char *out_session_string,
+                                             int *out_mode_index) {
   if (out_mode == NULL || out_mode_index == NULL) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Output parameters must not be NULL");
   }
@@ -381,47 +416,64 @@ static asciichat_error_t options_detect_mode(int argc, char **argv, asciichat_mo
   log_dev("argv[0] '%s' is not a mode name, resolving command and positionals "
           "with libflags",
           argv[0]);
-  flags_command_t *root = flags_command_create(NULL, "ascii-chat", "ascii-chat root command");
+  flags_command_t *root =
+      flags_command_create(NULL, "ascii-chat", "ascii-chat root command");
   flags_command_t *server = flags_command_create(root, "server", "server mode");
   flags_command_t *client = flags_command_create(root, "client", "client mode");
   flags_command_t *mirror = flags_command_create(root, "mirror", "mirror mode");
-  flags_command_t *discovery_service = flags_command_create(root, "discovery-service", "discovery service mode");
-  flags_command_t *discovery = flags_command_create(root, "discovery", "discovery mode");
-  flags_command_t *mcp_server = flags_command_create(root, "mcp-server", "MCP server mode");
-  flags_command_t *api_server = flags_command_create(root, "api-server", "API server mode");
-  if (!root || !server || !client || !mirror || !discovery_service || !discovery || !mcp_server || !api_server) {
+  flags_command_t *discovery_service =
+      flags_command_create(root, "discovery-service", "discovery service mode");
+  flags_command_t *discovery =
+      flags_command_create(root, "discovery", "discovery mode");
+  flags_command_t *mcp_server =
+      flags_command_create(root, "mcp-server", "MCP server mode");
+  flags_command_t *api_server =
+      flags_command_create(root, "api-server", "API server mode");
+  if (!root || !server || !client || !mirror || !discovery_service ||
+      !discovery || !mcp_server || !api_server) {
     flags_command_destroy(root);
     return SET_ERRNO(ERROR_MEMORY, "Failed to construct command schema");
   }
-  if (!flags_command_set_default(root, discovery) || !flags_command_set_implicit_for_option(root, mirror, "file") || !flags_command_set_implicit_for_option(root, mirror, "url")) {
+  if (!flags_command_set_default(root, discovery) ||
+      !flags_command_set_implicit_for_option(root, mirror, "file") ||
+      !flags_command_set_implicit_for_option(root, mirror, "url")) {
     flags_command_destroy(root);
     return SET_ERRNO(ERROR_MEMORY, "Failed to configure command defaults");
   }
   flags_schema_builder_t *schema_builder = flags_schema_builder_create();
-  if (!schema_builder || registry_add_all_to_flags_builder(schema_builder, OPTION_MODE_ALL) != ASCIICHAT_OK) {
+  if (!schema_builder || registry_add_all_to_flags_builder(
+                             schema_builder, OPTION_MODE_ALL) != ASCIICHAT_OK) {
     flags_schema_builder_destroy(schema_builder);
     flags_command_destroy(root);
     return SET_ERRNO(ERROR_CONFIG, "Failed to construct command option schema");
   }
   const flags_schema_t *schema = flags_schema_builder_schema(schema_builder);
-  const option_mode_bitmask_t command_modes[] = {OPTION_MODE_SERVER,    OPTION_MODE_CLIENT,     OPTION_MODE_MIRROR,    OPTION_MODE_DISCOVERY_SVC,
-                                                 OPTION_MODE_DISCOVERY, OPTION_MODE_MCP_SERVER, OPTION_MODE_API_SERVER};
-  flags_command_t *command_nodes[] = {server, client, mirror, discovery_service, discovery, mcp_server, api_server};
+  const option_mode_bitmask_t command_modes[] = {
+      OPTION_MODE_SERVER,        OPTION_MODE_CLIENT,    OPTION_MODE_MIRROR,
+      OPTION_MODE_DISCOVERY_SVC, OPTION_MODE_DISCOVERY, OPTION_MODE_MCP_SERVER,
+      OPTION_MODE_API_SERVER};
+  flags_command_t *command_nodes[] = {
+      server,    client,     mirror,    discovery_service,
+      discovery, mcp_server, api_server};
   for (size_t i = 0; i < schema->option_count; ++i) {
     const flags_option_spec_t *option = &schema->options[i];
     const registry_entry_t *entry = option->user_data;
-    if (entry->mode_bitmask == OPTION_MODE_NONE || (entry->mode_bitmask & OPTION_MODE_BINARY))
+    if (entry->mode_bitmask == OPTION_MODE_NONE ||
+        (entry->mode_bitmask & OPTION_MODE_BINARY))
       if (!flags_command_add_option(root, option)) {
         flags_schema_builder_destroy(schema_builder);
         flags_command_destroy(root);
         return SET_ERRNO(ERROR_MEMORY, "Failed to register binary option");
       }
-    for (size_t mode_index = 0; mode_index < sizeof(command_modes) / sizeof(command_modes[0]); ++mode_index)
+    for (size_t mode_index = 0;
+         mode_index < sizeof(command_modes) / sizeof(command_modes[0]);
+         ++mode_index)
       if (entry->mode_bitmask & command_modes[mode_index])
         if (!flags_command_add_option(command_nodes[mode_index], option)) {
           flags_schema_builder_destroy(schema_builder);
           flags_command_destroy(root);
-          return SET_ERRNO(ERROR_MEMORY, "Failed to register command-specific option");
+          return SET_ERRNO(ERROR_MEMORY,
+                           "Failed to register command-specific option");
         }
   }
   flags_command_resolution_t resolution;
@@ -430,15 +482,19 @@ static asciichat_error_t options_detect_mode(int argc, char **argv, asciichat_mo
     flags_command_destroy(root);
     return SET_ERRNO(ERROR_USAGE, "Unable to resolve command");
   }
-  flags_context_t *command_context = flags_create(flags_schema_builder_schema(schema_builder), NULL, 0);
+  flags_context_t *command_context =
+      flags_create(flags_schema_builder_schema(schema_builder), NULL, 0);
   if (!command_context) {
     flags_schema_builder_destroy(schema_builder);
     flags_command_destroy(root);
-    return SET_ERRNO(ERROR_MEMORY, "Failed to create command validation context");
+    return SET_ERRNO(ERROR_MEMORY,
+                     "Failed to create command validation context");
   }
-  flags_logging_config_t logging = {.callback = options_flags_log_event, .user_data = NULL};
+  flags_logging_config_t logging = {.callback = options_flags_log_event,
+                                    .user_data = NULL};
   flags_set_logging(command_context, &logging);
-  bool order_valid = flags_command_validate_order(command_context, root, argc, argv, &resolution);
+  bool order_valid = flags_command_validate_order(command_context, root, argc,
+                                                  argv, &resolution);
   flags_destroy(command_context);
   if (!order_valid) {
     flags_schema_builder_destroy(schema_builder);
@@ -488,9 +544,11 @@ static asciichat_error_t options_detect_mode(int argc, char **argv, asciichat_mo
   // Unknown positional argument - suggest closest match
   const char *suggestion = asciichat_suggest_mode(positional);
   if (suggestion) {
-    return SET_ERRNO(ERROR_USAGE, "Unknown mode '%s'. Did you mean '%s'?", positional, suggestion);
+    return SET_ERRNO(ERROR_USAGE, "Unknown mode '%s'. Did you mean '%s'?",
+                     positional, suggestion);
   }
-  return SET_ERRNO(ERROR_USAGE, "Unknown mode or invalid argument: %s", positional);
+  return SET_ERRNO(ERROR_USAGE, "Unknown mode or invalid argument: %s",
+                   positional);
 }
 
 // ============================================================================
@@ -520,9 +578,9 @@ typedef struct {
   bool version;
   char config_file[OPTIONS_BUFF_SIZE];
   asciichat_mode_t detected_mode;
-  int color;                    // Color setting (COLOR_SETTING_AUTO/TRUE/FALSE) - binary-level
-                                // option parsed early
-  bool json;                    // JSON logging format - binary-level option
+  int color; // Color setting (COLOR_SETTING_AUTO/TRUE/FALSE) - binary-level
+             // option parsed early
+  bool json; // JSON logging format - binary-level option
   bool log_format_console_only; // Apply log template only to console -
                                 // binary-level option
   bool no_check_update;         // Disable the startup update check
@@ -549,16 +607,22 @@ static inline binary_level_opts_t extract_binary_level(const options_t *opts) {
   SAFE_STRNCPY(binary.log_file, opts->log_file, sizeof(binary.log_file));
   binary.help = opts->help;
   binary.version = opts->version;
-  SAFE_STRNCPY(binary.config_file, opts->config_file, sizeof(binary.config_file));
+  SAFE_STRNCPY(binary.config_file, opts->config_file,
+               sizeof(binary.config_file));
   binary.detected_mode = opts->detected_mode;
   binary.color = opts->color;
-  binary.json = opts->json;                                       // Save JSON logging flag (binary-level option)
-  binary.log_format_console_only = opts->log_format_console_only; // Save log format console setting
+  binary.json = opts->json; // Save JSON logging flag (binary-level option)
+  binary.log_format_console_only =
+      opts->log_format_console_only; // Save log format console setting
   binary.no_check_update = opts->no_check_update;
-  SAFE_STRNCPY(binary.otel_log_level, opts->otel_log_level, sizeof(binary.otel_log_level));
-  SAFE_STRNCPY(binary.otel_endpoint, opts->otel_endpoint, sizeof(binary.otel_endpoint));
-  SAFE_STRNCPY(binary.otel_ca_file, opts->otel_ca_file, sizeof(binary.otel_ca_file));
-  SAFE_STRNCPY(binary.otel_enabled_telemetry, opts->otel_enabled_telemetry, sizeof(binary.otel_enabled_telemetry));
+  SAFE_STRNCPY(binary.otel_log_level, opts->otel_log_level,
+               sizeof(binary.otel_log_level));
+  SAFE_STRNCPY(binary.otel_endpoint, opts->otel_endpoint,
+               sizeof(binary.otel_endpoint));
+  SAFE_STRNCPY(binary.otel_ca_file, opts->otel_ca_file,
+               sizeof(binary.otel_ca_file));
+  SAFE_STRNCPY(binary.otel_enabled_telemetry, opts->otel_enabled_telemetry,
+               sizeof(binary.otel_enabled_telemetry));
   binary.otel_realtime_sample_rate = opts->otel_realtime_sample_rate;
   binary.otel_realtime_max_per_second = opts->otel_realtime_max_per_second;
   binary.otel_metrics_interval = opts->otel_metrics_interval;
@@ -568,7 +632,8 @@ static inline binary_level_opts_t extract_binary_level(const options_t *opts) {
   return binary;
 }
 
-static inline void restore_binary_level(options_t *opts, const binary_level_opts_t *binary) {
+static inline void restore_binary_level(options_t *opts,
+                                        const binary_level_opts_t *binary) {
   if (!opts || !binary)
     return;
   opts->log_level = binary->log_level;
@@ -577,16 +642,22 @@ static inline void restore_binary_level(options_t *opts, const binary_level_opts
   SAFE_STRNCPY(opts->log_file, binary->log_file, sizeof(opts->log_file));
   opts->help = binary->help;
   opts->version = binary->version;
-  SAFE_STRNCPY(opts->config_file, binary->config_file, sizeof(opts->config_file));
+  SAFE_STRNCPY(opts->config_file, binary->config_file,
+               sizeof(opts->config_file));
   opts->detected_mode = binary->detected_mode;
   opts->color = binary->color;
-  opts->json = binary->json;                                       // Restore JSON logging flag (binary-level option)
-  opts->log_format_console_only = binary->log_format_console_only; // Restore log format console setting
+  opts->json = binary->json; // Restore JSON logging flag (binary-level option)
+  opts->log_format_console_only =
+      binary->log_format_console_only; // Restore log format console setting
   opts->no_check_update = binary->no_check_update;
-  SAFE_STRNCPY(opts->otel_log_level, binary->otel_log_level, sizeof(opts->otel_log_level));
-  SAFE_STRNCPY(opts->otel_endpoint, binary->otel_endpoint, sizeof(opts->otel_endpoint));
-  SAFE_STRNCPY(opts->otel_ca_file, binary->otel_ca_file, sizeof(opts->otel_ca_file));
-  SAFE_STRNCPY(opts->otel_enabled_telemetry, binary->otel_enabled_telemetry, sizeof(opts->otel_enabled_telemetry));
+  SAFE_STRNCPY(opts->otel_log_level, binary->otel_log_level,
+               sizeof(opts->otel_log_level));
+  SAFE_STRNCPY(opts->otel_endpoint, binary->otel_endpoint,
+               sizeof(opts->otel_endpoint));
+  SAFE_STRNCPY(opts->otel_ca_file, binary->otel_ca_file,
+               sizeof(opts->otel_ca_file));
+  SAFE_STRNCPY(opts->otel_enabled_telemetry, binary->otel_enabled_telemetry,
+               sizeof(opts->otel_enabled_telemetry));
   opts->otel_realtime_sample_rate = binary->otel_realtime_sample_rate;
   opts->otel_realtime_max_per_second = binary->otel_realtime_max_per_second;
   opts->otel_metrics_interval = binary->otel_metrics_interval;
@@ -619,8 +690,10 @@ options_t options_t_new(void) {
   opts.quiet = OPT_QUIET_DEFAULT;
   opts.verbose_level = OPT_VERBOSE_LEVEL_DEFAULT;
   opts.log_level = OPT_LOG_LEVEL_DEFAULT;
-  SAFE_STRNCPY(opts.otel_endpoint, OPT_OTEL_ENDPOINT_DEFAULT, sizeof(opts.otel_endpoint));
-  SAFE_STRNCPY(opts.otel_enabled_telemetry, "traces,logs,metrics", sizeof(opts.otel_enabled_telemetry));
+  SAFE_STRNCPY(opts.otel_endpoint, OPT_OTEL_ENDPOINT_DEFAULT,
+               sizeof(opts.otel_endpoint));
+  SAFE_STRNCPY(opts.otel_enabled_telemetry, "traces,logs,metrics",
+               sizeof(opts.otel_enabled_telemetry));
   opts.otel_realtime_sample_rate = 0.01;
   opts.otel_realtime_max_per_second = 10;
   opts.otel_metrics_interval = 10000;
@@ -636,7 +709,8 @@ options_t options_t_new(void) {
   }
   opts.grep_pattern[0] = '\0'; // Explicitly ensure grep_pattern is empty
   opts.json = OPT_JSON_DEFAULT;
-  SAFE_STRNCPY(opts.color_scheme_name, OPT_COLOR_SCHEME_NAME_DEFAULT, sizeof(opts.color_scheme_name));
+  SAFE_STRNCPY(opts.color_scheme_name, OPT_COLOR_SCHEME_NAME_DEFAULT,
+               sizeof(opts.color_scheme_name));
   // log_template and log_format are set by get_default_log_template()
 
   // ============================================================================
@@ -713,13 +787,15 @@ options_t options_t_new(void) {
   // Discovery Service (ACDS) Options
   opts.discovery = OPT_ACDS_DEFAULT;
   opts.discovery_port = OPT_ACDS_PORT_INT_DEFAULT;
-  SAFE_STRNCPY(opts.discovery_server, OPT_ENDPOINT_DISCOVERY_SERVICE, sizeof(opts.discovery_server));
+  SAFE_STRNCPY(opts.discovery_server, OPT_ENDPOINT_DISCOVERY_SERVICE,
+               sizeof(opts.discovery_server));
   opts.discovery_expose_ip = OPT_ACDS_EXPOSE_IP_DEFAULT;
   opts.discovery_insecure = OPT_ACDS_INSECURE_DEFAULT;
   opts.require_server_identity = OPT_REQUIRE_SERVER_IDENTITY_DEFAULT;
   opts.require_client_identity = OPT_REQUIRE_CLIENT_IDENTITY_DEFAULT;
   // discovery_service_key is already zeroed by memset
-  opts.discovery_database_path[0] = '\0'; // Explicitly ensure discovery_database_path is empty
+  opts.discovery_database_path[0] =
+      '\0'; // Explicitly ensure discovery_database_path is empty
   // LAN Discovery & WebRTC Options
   opts.lan_discovery = OPT_LAN_DISCOVERY_DEFAULT;
   opts.no_mdns_advertise = OPT_NO_MDNS_ADVERTISE_DEFAULT;
@@ -732,10 +808,14 @@ options_t options_t_new(void) {
   opts.webrtc_disable_turn = OPT_WEBRTC_DISABLE_TURN_DEFAULT;
   opts.webrtc_skip_host = OPT_WEBRTC_SKIP_HOST_DEFAULT;
   opts.webrtc_ice_timeout_ms = OPT_WEBRTC_ICE_TIMEOUT_MS_DEFAULT;
-  SAFE_STRNCPY(opts.stun_servers, OPT_STUN_SERVERS_DEFAULT, sizeof(opts.stun_servers));
-  SAFE_STRNCPY(opts.turn_servers, OPT_TURN_SERVERS_DEFAULT, sizeof(opts.turn_servers));
-  SAFE_STRNCPY(opts.turn_username, OPT_TURN_USERNAME_DEFAULT, sizeof(opts.turn_username));
-  SAFE_STRNCPY(opts.turn_credential, OPT_TURN_CREDENTIAL_DEFAULT, sizeof(opts.turn_credential));
+  SAFE_STRNCPY(opts.stun_servers, OPT_STUN_SERVERS_DEFAULT,
+               sizeof(opts.stun_servers));
+  SAFE_STRNCPY(opts.turn_servers, OPT_TURN_SERVERS_DEFAULT,
+               sizeof(opts.turn_servers));
+  SAFE_STRNCPY(opts.turn_username, OPT_TURN_USERNAME_DEFAULT,
+               sizeof(opts.turn_username));
+  SAFE_STRNCPY(opts.turn_credential, OPT_TURN_CREDENTIAL_DEFAULT,
+               sizeof(opts.turn_credential));
   // turn_secret is already zeroed by memset
 
   // ============================================================================
@@ -819,7 +899,8 @@ options_t options_t_new_preserve_binary(const options_t *source) {
   return opts;
 }
 
-static char *options_get_log_filepath(asciichat_mode_t detected_mode, options_t *opts) {
+static char *options_get_log_filepath(asciichat_mode_t detected_mode,
+                                      options_t *opts) {
   // Use static buffers to avoid SAFE_MALLOC and malloc before memory tracking
   // is initialized
   static char log_filename_buf[OPTIONS_LOG_FILENAME_BUFFER_SIZE];
@@ -857,7 +938,8 @@ static char *options_get_log_filepath(asciichat_mode_t detected_mode, options_t 
     log_filename_literal = "ascii-chat.log";
     break;
   }
-  SAFE_STRNCPY(log_filename_buf, log_filename_literal, sizeof(log_filename_buf) - 1);
+  SAFE_STRNCPY(log_filename_buf, log_filename_literal,
+               sizeof(log_filename_buf) - 1);
   log_filename_buf[sizeof(log_filename_buf) - 1] = '\0';
 
   /* options_init() runs before the tracked allocator is initialized.  Debug
@@ -866,8 +948,10 @@ static char *options_get_log_filepath(asciichat_mode_t detected_mode, options_t 
 #ifndef NDEBUG
   const char *debug_log_dir = ASCIICHAT_SOURCE_ROOT;
   if (debug_log_dir && *debug_log_dir) {
-    safe_snprintf(default_log_path_buf, PLATFORM_MAX_PATH_LENGTH, "%s%s%s", debug_log_dir, PATH_SEPARATOR_STR, log_filename_buf);
-    SAFE_SNPRINTF(opts->log_file, OPTIONS_BUFF_SIZE, "%s", default_log_path_buf);
+    safe_snprintf(default_log_path_buf, PLATFORM_MAX_PATH_LENGTH, "%s%s%s",
+                  debug_log_dir, PATH_SEPARATOR_STR, log_filename_buf);
+    SAFE_SNPRINTF(opts->log_file, OPTIONS_BUFF_SIZE, "%s",
+                  default_log_path_buf);
     SAFE_STRNCPY(result_buf, default_log_path_buf, sizeof(result_buf) - 1);
     result_buf[sizeof(result_buf) - 1] = '\0';
     return result_buf;
@@ -877,14 +961,16 @@ static char *options_get_log_filepath(asciichat_mode_t detected_mode, options_t 
   char *log_dir = get_log_dir();
   if (log_dir) {
     // Build full log file path: log_dir + separator + log_filename
-    safe_snprintf(default_log_path_buf, PLATFORM_MAX_PATH_LENGTH, "%s%s%s", log_dir, PATH_SEPARATOR_STR, log_filename_buf);
+    safe_snprintf(default_log_path_buf, PLATFORM_MAX_PATH_LENGTH, "%s%s%s",
+                  log_dir, PATH_SEPARATOR_STR, log_filename_buf);
 
     // get_log_dir() already selected a trusted application-owned directory.
     // Avoid sending this internally constructed path through the user-path
     // validator during pre-parse startup, where platform services are not
     // fully initialized yet. User-supplied paths are still validated at their
     // parsing sites.
-    SAFE_SNPRINTF(opts->log_file, OPTIONS_BUFF_SIZE, "%s", default_log_path_buf);
+    SAFE_SNPRINTF(opts->log_file, OPTIONS_BUFF_SIZE, "%s",
+                  default_log_path_buf);
 
     // Free log_dir allocated by get_log_dir() using SAFE_MALLOC
     SAFE_FREE(log_dir);
@@ -897,7 +983,8 @@ static char *options_get_log_filepath(asciichat_mode_t detected_mode, options_t 
   } else {
     SAFE_FREE(log_dir);
     if (platform_get_temp_dir(tmp_dir_buf, PLATFORM_MAX_PATH_LENGTH)) {
-      safe_snprintf(default_log_path_buf, PLATFORM_MAX_PATH_LENGTH, "%s%s%s", tmp_dir_buf, PATH_SEPARATOR_STR, "ascii-chat.log");
+      safe_snprintf(default_log_path_buf, PLATFORM_MAX_PATH_LENGTH, "%s%s%s",
+                    tmp_dir_buf, PATH_SEPARATOR_STR, "ascii-chat.log");
       SAFE_STRNCPY(result_buf, default_log_path_buf, sizeof(result_buf) - 1);
       result_buf[sizeof(result_buf) - 1] = '\0';
       return result_buf;
@@ -919,7 +1006,8 @@ static char *options_get_log_filepath(asciichat_mode_t detected_mode, options_t 
 // - --long-name=true/false/yes/no/1/0/on/off → parses value
 // - -X (short form) → sets field to true
 // - -X=value (short form with value) → parses value
-static bool parse_binary_bool_arg(const char *arg, bool *field, const char *long_name, char short_name) {
+static bool parse_binary_bool_arg(const char *arg, bool *field,
+                                  const char *long_name, char short_name) {
   if (!arg || !field || !long_name)
     return false;
 
@@ -936,10 +1024,13 @@ static bool parse_binary_bool_arg(const char *arg, bool *field, const char *long
   snprintf(long_form_eq, sizeof(long_form_eq), "--%s=", long_name);
   if (strncmp(arg, long_form_eq, strlen(long_form_eq)) == 0) {
     const char *value = arg + strlen(long_form_eq);
-    if (strcasecmp(value, "true") == 0 || strcasecmp(value, "yes") == 0 || strcasecmp(value, "1") == 0 || strcasecmp(value, "on") == 0) {
+    if (strcasecmp(value, "true") == 0 || strcasecmp(value, "yes") == 0 ||
+        strcasecmp(value, "1") == 0 || strcasecmp(value, "on") == 0) {
       *field = true;
       return true;
-    } else if (strcasecmp(value, "false") == 0 || strcasecmp(value, "no") == 0 || strcasecmp(value, "0") == 0 || strcasecmp(value, "off") == 0) {
+    } else if (strcasecmp(value, "false") == 0 ||
+               strcasecmp(value, "no") == 0 || strcasecmp(value, "0") == 0 ||
+               strcasecmp(value, "off") == 0) {
       *field = false;
       return true;
     }
@@ -1009,7 +1100,8 @@ static asciichat_error_t validate_options_argv(int argc, char **argv) {
   // Validate all argv elements are non-NULL up to argc
   for (int i = 0; i < argc; i++) {
     if (argv[i] == NULL) {
-      return SET_ERRNO(ERROR_INVALID_PARAM, "argv[%d] is NULL (argc=%d)", i, argc);
+      return SET_ERRNO(ERROR_INVALID_PARAM, "argv[%d] is NULL (argc=%d)", i,
+                       argc);
     }
   }
   return ASCIICHAT_OK;
@@ -1021,7 +1113,8 @@ static void handle_help_option(int argc, char **argv) {
   for (int i = 1; i < argc; i++) {
     if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
       // Scan backwards to find if a mode was specified before --help
-      asciichat_mode_t help_mode = MODE_DISCOVERY; // Default to discovery mode (binary-level help)
+      asciichat_mode_t help_mode =
+          MODE_DISCOVERY; // Default to discovery mode (binary-level help)
       for (int j = i - 1; j >= 1; j--) {
         if (argv[j][0] != '-') {
           if (strcmp(argv[j], "server") == 0) {
@@ -1052,14 +1145,18 @@ static void handle_help_option(int argc, char **argv) {
   }
 }
 
-static asciichat_error_t scan_binary_actions(int argc, char **argv, binary_actions_t *actions) {
+static asciichat_error_t scan_binary_actions(int argc, char **argv,
+                                             binary_actions_t *actions) {
   // THEN: Scan for other binary-level actions (stops at mode name)
   for (int i = 1; i < argc; i++) {
     // Stop scanning at mode name - binary-level options must come before the
     // mode
     if (argv[i][0] != '-') {
       bool is_mode =
-          (strcmp(argv[i], "server") == 0 || strcmp(argv[i], "client") == 0 || strcmp(argv[i], "mirror") == 0 || strcmp(argv[i], "discovery") == 0 || strcmp(argv[i], "discovery-service") == 0);
+          (strcmp(argv[i], "server") == 0 || strcmp(argv[i], "client") == 0 ||
+           strcmp(argv[i], "mirror") == 0 ||
+           strcmp(argv[i], "discovery") == 0 ||
+           strcmp(argv[i], "discovery-service") == 0);
       if (is_mode) {
         break; // Stop processing at mode name
       }
@@ -1191,7 +1288,8 @@ static asciichat_error_t validate_early_color_mode(int argc, char **argv) {
       terminal_color_mode_t parsed = TERM_COLOR_AUTO;
       char *error_msg = NULL;
       if (!parse_color_mode(value, &parsed, &error_msg)) {
-        asciichat_error_t result = SET_ERRNO(ERROR_USAGE, "%s", error_msg ? error_msg : "Invalid color mode");
+        asciichat_error_t result = SET_ERRNO(
+            ERROR_USAGE, "%s", error_msg ? error_msg : "Invalid color mode");
         SAFE_FREE(error_msg);
         return result;
       }
@@ -1201,9 +1299,12 @@ static asciichat_error_t validate_early_color_mode(int argc, char **argv) {
   return ASCIICHAT_OK;
 }
 
-static void initialize_binary_options(options_t *opts, asciichat_mode_t detected_mode, const binary_actions_t *actions) {
+static void initialize_binary_options(options_t *opts,
+                                      asciichat_mode_t detected_mode,
+                                      const binary_actions_t *actions) {
   log_dev("initialize_binary_options: before systemd");
-  opts->no_check_update = actions->no_check_update_flag_seen || platform_systemd_is_managed();
+  opts->no_check_update =
+      actions->no_check_update_flag_seen || platform_systemd_is_managed();
   log_dev("initialize_binary_options: after systemd");
   opts->detected_mode = detected_mode;
   if (actions->has_action) {
@@ -1233,7 +1334,8 @@ static void initialize_binary_options(options_t *opts, asciichat_mode_t detected
   // If an action flag is detected OR user passed --quiet, silence logs for
   // clean output
   if (actions->user_quiet || actions->has_action) {
-    log_set_terminal_output(false); // Suppress console logging for clean action output
+    log_set_terminal_output(
+        false); // Suppress console logging for clean action output
   }
   const options_t *startup = options_get();
   opts->color = startup->color;
@@ -1241,10 +1343,13 @@ static void initialize_binary_options(options_t *opts, asciichat_mode_t detected
   opts->strip_ansi = startup->strip_ansi;
 }
 
-static asciichat_error_t handle_immediate_actions(options_t *opts, const binary_actions_t *actions, bool *handled) {
+static asciichat_error_t
+handle_immediate_actions(options_t *opts, const binary_actions_t *actions,
+                         bool *handled) {
   // Handle output actions before loading configuration files and parsing mode
   // options.
-  if (actions->show_version || actions->create_config || actions->create_manpage) {
+  if (actions->show_version || actions->create_config ||
+      actions->create_manpage) {
     if (actions->show_version) {
       opts->version = true;
       options_state_set(opts);
@@ -1264,7 +1369,8 @@ static asciichat_error_t handle_immediate_actions(options_t *opts, const binary_
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t parse_binary_options(options_t *opts, int argc, char **argv) {
+static asciichat_error_t parse_binary_options(options_t *opts, int argc,
+                                              char **argv) {
   // Check for binary-level options that can appear before or after mode
   // Search entire argv to find --quiet, --log-file, --log-level, -V, etc.
   // These are documented as binary-level options that can appear anywhere
@@ -1294,7 +1400,8 @@ static asciichat_error_t parse_binary_options(options_t *opts, int argc, char **
       if (parse_binary_bool_arg(argv[i], &opts->json, "json", '\0')) {
         continue;
       }
-      if (parse_binary_bool_arg(argv[i], &opts->log_format_console_only, "log-format-console", '\0')) {
+      if (parse_binary_bool_arg(argv[i], &opts->log_format_console_only,
+                                "log-format-console", '\0')) {
         continue;
       }
       // Handle --log-level LEVEL (set log threshold)
@@ -1322,7 +1429,8 @@ static asciichat_error_t parse_binary_options(options_t *opts, int argc, char **
           return ERROR_USAGE;
         }
       }
-      if (strcmp(argv[i], "--config") == 0 || strncmp(argv[i], "--config=", 9) == 0) {
+      if (strcmp(argv[i], "--config") == 0 ||
+          strncmp(argv[i], "--config=", 9) == 0) {
         const char *path = argv[i] + 9;
         if (strcmp(argv[i], "--config") == 0) {
           if (i + 1 >= argc || argv[i + 1][0] == '-')
@@ -1354,7 +1462,8 @@ static asciichat_error_t parse_binary_options(options_t *opts, int argc, char **
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t handle_fallback_actions(options_t *opts, const binary_actions_t *actions) {
+static asciichat_error_t
+handle_fallback_actions(options_t *opts, const binary_actions_t *actions) {
   if (actions->show_version) {
     // Show binary-level version from src/main.c
     opts->version = true;
@@ -1367,7 +1476,8 @@ static asciichat_error_t handle_fallback_actions(options_t *opts, const binary_a
     // Use provided path or default to user config location
     char config_path[PLATFORM_MAX_PATH_LENGTH];
     if (actions->config_create_path) {
-      SAFE_STRNCPY(config_path, actions->config_create_path, sizeof(config_path));
+      SAFE_STRNCPY(config_path, actions->config_create_path,
+                   sizeof(config_path));
     } else {
       // Use default config path: ~/.ascii-chat/config.toml
       char *config_dir = get_config_dir();
@@ -1375,7 +1485,8 @@ static asciichat_error_t handle_fallback_actions(options_t *opts, const binary_a
         log_error("Failed to determine default config directory");
         return ERROR_CONFIG;
       }
-      safe_snprintf(config_path, sizeof(config_path), "%sconfig.toml", config_dir);
+      safe_snprintf(config_path, sizeof(config_path), "%sconfig.toml",
+                    config_dir);
       SAFE_FREE(config_dir);
     }
 
@@ -1401,12 +1512,15 @@ static asciichat_error_t handle_fallback_actions(options_t *opts, const binary_a
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t build_mode_argv(int argc, char **argv, int mode_index, mode_arguments_t *args) {
+static asciichat_error_t build_mode_argv(int argc, char **argv, int mode_index,
+                                         mode_arguments_t *args) {
   if (argc > 256)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Too many arguments: %d", argc);
   int filtered_argc = 0;
   char **filtered_argv = NULL;
-  if (!flags_command_build_argv(argc, argv, mode_index, is_binary_level_option_with_args, NULL, &filtered_argc, &filtered_argv))
+  if (!flags_command_build_argv(argc, argv, mode_index,
+                                is_binary_level_option_with_args, NULL,
+                                &filtered_argc, &filtered_argv))
     return SET_ERRNO(ERROR_MEMORY, "Failed to allocate mode_argv");
   args->argc = filtered_argc;
   args->argv = filtered_argv;
@@ -1414,7 +1528,9 @@ static asciichat_error_t build_mode_argv(int argc, char **argv, int mode_index, 
   return ASCIICHAT_OK;
 }
 
-static void initialize_mode_defaults(options_t *opts, asciichat_mode_t detected_mode, const char *detected_session_string) {
+static void initialize_mode_defaults(options_t *opts,
+                                     asciichat_mode_t detected_mode,
+                                     const char *detected_session_string) {
   // Initialize all defaults using options_t_new_preserve_binary() to keep
   // binary-level options (--quiet, --verbose, --log-level, etc.) from being
   // reset
@@ -1427,8 +1543,10 @@ static void initialize_mode_defaults(options_t *opts, asciichat_mode_t detected_
   // If a session string was detected during mode detection, restore it after
   // options reset This ensures discovery mode knows which session to join
   if (detected_session_string[0] != '\0') {
-    SAFE_STRNCPY(opts->session_string, detected_session_string, sizeof(opts->session_string));
-    log_info("Detected session string from argv: '%s'", detected_session_string);
+    SAFE_STRNCPY(opts->session_string, detected_session_string,
+                 sizeof(opts->session_string));
+    log_info("Detected session string from argv: '%s'",
+             detected_session_string);
   }
 
   // Encryption options default to disabled/empty
@@ -1441,7 +1559,8 @@ static void initialize_mode_defaults(options_t *opts, asciichat_mode_t detected_
   opts->palette_custom[0] = '\0';
 
   // Set different default addresses for different modes
-  if (detected_mode == MODE_CLIENT || detected_mode == MODE_MIRROR || detected_mode == MODE_DISCOVERY) {
+  if (detected_mode == MODE_CLIENT || detected_mode == MODE_MIRROR ||
+      detected_mode == MODE_DISCOVERY) {
     // Client/Mirror/Discovery: connects to localhost by default (discovery uses
     // ACDS to find server)
     SAFE_SNPRINTF(opts->address, OPTIONS_BUFF_SIZE, "localhost");
@@ -1460,7 +1579,8 @@ static void initialize_mode_defaults(options_t *opts, asciichat_mode_t detected_
 
 static void build_options_schema(void) {}
 
-static asciichat_error_t load_options_config(options_t *opts, asciichat_mode_t detected_mode) {
+static asciichat_error_t load_options_config(options_t *opts,
+                                             asciichat_mode_t detected_mode) {
 #ifdef EMSCRIPTEN_BUILD
   // Browser options are supplied through OptionsBinding.  There is no native
   // user/system configuration directory in a WASM module, and probing it
@@ -1482,22 +1602,31 @@ static asciichat_error_t load_options_config(options_t *opts, asciichat_mode_t d
   // Load config files - now uses detected_mode directly for bitmask validation
   // Preserve the existing vertical flip configuration behavior.
   bool saved_flip_y_from_config = opts->flip_y;
-  asciichat_error_t config_result = config_load_system_and_user(detected_mode, false, opts);
+  asciichat_error_t config_result =
+      config_load_system_and_user(detected_mode, false, opts);
   (void)config_result; // Continue with defaults and CLI parsing regardless of
                        // result
   if (binary_before_config.config_file[0]) {
-    config_result = config_load_and_apply(detected_mode, binary_before_config.config_file, true, opts);
+    config_result = config_load_and_apply(
+        detected_mode, binary_before_config.config_file, true, opts);
     if (config_result != ASCIICHAT_OK)
       return config_result;
   }
   // Telemetry CLI values are parsed again after config and environment
   // resolution.
-  SAFE_STRNCPY(binary_before_config.otel_log_level, opts->otel_log_level, sizeof(binary_before_config.otel_log_level));
-  SAFE_STRNCPY(binary_before_config.otel_endpoint, opts->otel_endpoint, sizeof(binary_before_config.otel_endpoint));
-  SAFE_STRNCPY(binary_before_config.otel_ca_file, opts->otel_ca_file, sizeof(binary_before_config.otel_ca_file));
-  SAFE_STRNCPY(binary_before_config.otel_enabled_telemetry, opts->otel_enabled_telemetry, sizeof(binary_before_config.otel_enabled_telemetry));
-  binary_before_config.otel_realtime_sample_rate = opts->otel_realtime_sample_rate;
-  binary_before_config.otel_realtime_max_per_second = opts->otel_realtime_max_per_second;
+  SAFE_STRNCPY(binary_before_config.otel_log_level, opts->otel_log_level,
+               sizeof(binary_before_config.otel_log_level));
+  SAFE_STRNCPY(binary_before_config.otel_endpoint, opts->otel_endpoint,
+               sizeof(binary_before_config.otel_endpoint));
+  SAFE_STRNCPY(binary_before_config.otel_ca_file, opts->otel_ca_file,
+               sizeof(binary_before_config.otel_ca_file));
+  SAFE_STRNCPY(binary_before_config.otel_enabled_telemetry,
+               opts->otel_enabled_telemetry,
+               sizeof(binary_before_config.otel_enabled_telemetry));
+  binary_before_config.otel_realtime_sample_rate =
+      opts->otel_realtime_sample_rate;
+  binary_before_config.otel_realtime_max_per_second =
+      opts->otel_realtime_max_per_second;
   binary_before_config.otel_metrics_interval = opts->otel_metrics_interval;
   binary_before_config.otel_timeout = opts->otel_timeout;
   binary_before_config.otel_queue_capacity = opts->otel_queue_capacity;
@@ -1512,22 +1641,38 @@ static asciichat_error_t load_options_config(options_t *opts, asciichat_mode_t d
 
 static bool add_ascii_chat_dependencies(flags_schema_builder_t *builder) {
   static const flags_dependency_t dependencies[] = {
-      {"url", "file", FLAGS_DEPENDENCY_CONFLICTS, "Option --url cannot be used with --file"},
-      {"url", "loop", FLAGS_DEPENDENCY_CONFLICTS, "Option --url cannot be used with --loop"},
-      {"no-encrypt", "encrypt", FLAGS_DEPENDENCY_CONFLICTS, "Cannot use --no-encrypt with --encrypt"},
-      {"no-auth", "key", FLAGS_DEPENDENCY_CONFLICTS, "Cannot use --no-auth with --key"},
-      {"no-auth", "password", FLAGS_DEPENDENCY_CONFLICTS, "Cannot use --no-auth with --password"},
-      {"no-auth", "client-keys", FLAGS_DEPENDENCY_CONFLICTS, "Cannot use --no-auth with --client-keys"},
-      {"no-auth", "server-key", FLAGS_DEPENDENCY_CONFLICTS, "Cannot use --no-auth with --server-key"},
-      {"no-compress", "compression-level", FLAGS_DEPENDENCY_CONFLICTS, "Cannot use --no-compress with --compression-level"},
-      {"encode-audio", "no-encode-audio", FLAGS_DEPENDENCY_CONFLICTS, "Cannot use both --encode-audio and --no-encode-audio"},
-      {"waveform", "matrix", FLAGS_DEPENDENCY_CONFLICTS, "Option --waveform cannot be used with --matrix"},
-      {"fft", "matrix", FLAGS_DEPENDENCY_CONFLICTS, "Option --fft cannot be used with --matrix"},
-      {"waveform", "fft", FLAGS_DEPENDENCY_CONFLICTS, "Options --waveform and --fft cannot be used together"},
-      {"waveform", "stretch", FLAGS_DEPENDENCY_CONFLICTS, "Option --waveform cannot be used with --stretch"},
-      {"fft", "stretch", FLAGS_DEPENDENCY_CONFLICTS, "Option --fft cannot be used with --stretch"},
-      {"snapshot-delay", "snapshot", FLAGS_DEPENDENCY_REQUIRES, "Option --snapshot-delay requires --snapshot"},
-      {"loop", "file", FLAGS_DEPENDENCY_REQUIRES, "Option --loop requires --file"},
+      {"url", "file", FLAGS_DEPENDENCY_CONFLICTS,
+       "Option --url cannot be used with --file"},
+      {"url", "loop", FLAGS_DEPENDENCY_CONFLICTS,
+       "Option --url cannot be used with --loop"},
+      {"no-encrypt", "encrypt", FLAGS_DEPENDENCY_CONFLICTS,
+       "Cannot use --no-encrypt with --encrypt"},
+      {"no-auth", "key", FLAGS_DEPENDENCY_CONFLICTS,
+       "Cannot use --no-auth with --key"},
+      {"no-auth", "password", FLAGS_DEPENDENCY_CONFLICTS,
+       "Cannot use --no-auth with --password"},
+      {"no-auth", "client-keys", FLAGS_DEPENDENCY_CONFLICTS,
+       "Cannot use --no-auth with --client-keys"},
+      {"no-auth", "server-key", FLAGS_DEPENDENCY_CONFLICTS,
+       "Cannot use --no-auth with --server-key"},
+      {"no-compress", "compression-level", FLAGS_DEPENDENCY_CONFLICTS,
+       "Cannot use --no-compress with --compression-level"},
+      {"encode-audio", "no-encode-audio", FLAGS_DEPENDENCY_CONFLICTS,
+       "Cannot use both --encode-audio and --no-encode-audio"},
+      {"waveform", "matrix", FLAGS_DEPENDENCY_CONFLICTS,
+       "Option --waveform cannot be used with --matrix"},
+      {"fft", "matrix", FLAGS_DEPENDENCY_CONFLICTS,
+       "Option --fft cannot be used with --matrix"},
+      {"waveform", "fft", FLAGS_DEPENDENCY_CONFLICTS,
+       "Options --waveform and --fft cannot be used together"},
+      {"waveform", "stretch", FLAGS_DEPENDENCY_CONFLICTS,
+       "Option --waveform cannot be used with --stretch"},
+      {"fft", "stretch", FLAGS_DEPENDENCY_CONFLICTS,
+       "Option --fft cannot be used with --stretch"},
+      {"snapshot-delay", "snapshot", FLAGS_DEPENDENCY_REQUIRES,
+       "Option --snapshot-delay requires --snapshot"},
+      {"loop", "file", FLAGS_DEPENDENCY_REQUIRES,
+       "Option --loop requires --file"},
   };
   for (size_t i = 0; i < sizeof(dependencies) / sizeof(dependencies[0]); ++i)
     if (!flags_schema_builder_add_dependency(builder, &dependencies[i]))
@@ -1538,32 +1683,47 @@ static bool add_ascii_chat_dependencies(flags_schema_builder_t *builder) {
 asciichat_error_t options_validate_libflags(options_t *options) {
   if (!options)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Options storage is NULL");
-  const option_mode_bitmask_t mode_mask = options->detected_mode == MODE_DISCOVERY ? OPTION_MODE_ALL : (option_mode_bitmask_t)(OPTION_MODE_BINARY | (1U << options->detected_mode));
+  const option_mode_bitmask_t mode_mask =
+      options->detected_mode == MODE_DISCOVERY
+          ? OPTION_MODE_ALL
+          : (option_mode_bitmask_t)(OPTION_MODE_BINARY |
+                                    (1U << options->detected_mode));
   flags_schema_builder_t *builder = flags_schema_builder_create();
   if (!builder)
-    return SET_ERRNO(ERROR_MEMORY, "Failed to create libflags validation schema");
-  if (registry_add_all_to_flags_builder(builder, mode_mask) != ASCIICHAT_OK || !add_ascii_chat_dependencies(builder)) {
+    return SET_ERRNO(ERROR_MEMORY,
+                     "Failed to create libflags validation schema");
+  if (registry_add_all_to_flags_builder(builder, mode_mask) != ASCIICHAT_OK ||
+      !add_ascii_chat_dependencies(builder)) {
     flags_schema_builder_destroy(builder);
-    return SET_ERRNO(ERROR_CONFIG, "Failed to build libflags validation schema");
+    return SET_ERRNO(ERROR_CONFIG,
+                     "Failed to build libflags validation schema");
   }
-  flags_context_t *context = flags_create(flags_schema_builder_schema(builder), options, sizeof(*options));
+  flags_context_t *context = flags_create(flags_schema_builder_schema(builder),
+                                          options, sizeof(*options));
   if (!context) {
     flags_schema_builder_destroy(builder);
-    return SET_ERRNO(ERROR_MEMORY, "Failed to create libflags validation context");
+    return SET_ERRNO(ERROR_MEMORY,
+                     "Failed to create libflags validation context");
   }
   const bool valid = flags_validate(context);
   flags_destroy_preserving_storage(context);
   flags_schema_builder_destroy(builder);
   if (!valid)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "One or more options failed libflags validation");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "One or more options failed libflags validation");
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t parse_mode_options(options_t *opts, asciichat_mode_t detected_mode, int mode_argc, char **mode_argv, int *remaining_argc, char ***remaining_argv) {
+static asciichat_error_t parse_mode_options(options_t *opts,
+                                            asciichat_mode_t detected_mode,
+                                            int mode_argc, char **mode_argv,
+                                            int *remaining_argc,
+                                            char ***remaining_argv) {
   // Extract binary-level options BEFORE applying unified defaults
   // (which might override them from config files)
   binary_level_opts_t binary_before_defaults = extract_binary_level(opts);
-  asciichat_mode_t mode_saved_for_parsing = detected_mode; // Save before defaults reset
+  asciichat_mode_t mode_saved_for_parsing =
+      detected_mode; // Save before defaults reset
   // Save flip_x and flip_y before applying defaults (should not be reset by
   // defaults)
   bool saved_flip_x = opts->flip_x;
@@ -1581,13 +1741,21 @@ static asciichat_error_t parse_mode_options(options_t *opts, asciichat_mode_t de
   bool cli_encrypt = false, cli_no_encrypt = false;
   bool cli_flip_x = false, cli_flip_y = false;
   flags_parse_result_t argument_split = {0};
-  const bool split_ok = flags_split_arguments(mode_argc, mode_argv, &argument_split);
-  const int option_scan_end = split_ok && argument_split.options_ended ? argument_split.first_positional_index : mode_argc;
+  const bool split_ok =
+      flags_split_arguments(mode_argc, mode_argv, &argument_split);
+  const int option_scan_end = split_ok && argument_split.options_ended
+                                  ? argument_split.first_positional_index
+                                  : mode_argc;
   for (int i = 1; i < option_scan_end; ++i) {
-    cli_encrypt |= strcmp(mode_argv[i], "--encrypt") == 0 || strcmp(mode_argv[i], "-E") == 0 || strncmp(mode_argv[i], "--encrypt=", 10) == 0;
-    cli_no_encrypt |= strcmp(mode_argv[i], "--no-encrypt") == 0 || strncmp(mode_argv[i], "--no-encrypt=", 13) == 0;
-    cli_flip_x |= strcmp(mode_argv[i], "--flip-x") == 0 || strncmp(mode_argv[i], "--flip-x=", 9) == 0;
-    cli_flip_y |= strcmp(mode_argv[i], "--flip-y") == 0 || strncmp(mode_argv[i], "--flip-y=", 9) == 0;
+    cli_encrypt |= strcmp(mode_argv[i], "--encrypt") == 0 ||
+                   strcmp(mode_argv[i], "-E") == 0 ||
+                   strncmp(mode_argv[i], "--encrypt=", 10) == 0;
+    cli_no_encrypt |= strcmp(mode_argv[i], "--no-encrypt") == 0 ||
+                      strncmp(mode_argv[i], "--no-encrypt=", 13) == 0;
+    cli_flip_x |= strcmp(mode_argv[i], "--flip-x") == 0 ||
+                  strncmp(mode_argv[i], "--flip-x=", 9) == 0;
+    cli_flip_y |= strcmp(mode_argv[i], "--flip-y") == 0 ||
+                  strncmp(mode_argv[i], "--flip-y=", 9) == 0;
   }
   // Bare boolean CLI flags toggle from false, independent of lower layers.
   if (cli_encrypt)
@@ -1622,43 +1790,59 @@ static asciichat_error_t parse_mode_options(options_t *opts, asciichat_mode_t de
   flags_schema_builder_t *flags_builder = flags_schema_builder_create();
   if (!flags_builder)
     return SET_ERRNO(ERROR_MEMORY, "Failed to create libflags schema builder");
-  if (registry_add_all_to_flags_builder(flags_builder, mode_bitmask) != ASCIICHAT_OK) {
+  if (registry_add_all_to_flags_builder(flags_builder, mode_bitmask) !=
+      ASCIICHAT_OK) {
     flags_schema_builder_destroy(flags_builder);
     return SET_ERRNO(ERROR_CONFIG, "Failed to build libflags option schema");
   }
   // The application interprets positional addresses and media after flags are
   // parsed.
-  const flags_positional_spec_t positionals = {.name = "mode-arguments", .arity = FLAGS_POSITIONAL_ZERO_OR_MORE};
-  if (!flags_schema_builder_add_positional(flags_builder, &positionals) || !flags_schema_builder_set_argument_order(flags_builder, FLAGS_POSITIONAL_PERMUTE) ||
+  const flags_positional_spec_t positionals = {
+      .name = "mode-arguments", .arity = FLAGS_POSITIONAL_ZERO_OR_MORE};
+  if (!flags_schema_builder_add_positional(flags_builder, &positionals) ||
+      !flags_schema_builder_set_argument_order(flags_builder,
+                                               FLAGS_POSITIONAL_PERMUTE) ||
       !add_ascii_chat_dependencies(flags_builder)) {
     flags_schema_builder_destroy(flags_builder);
     return SET_ERRNO(ERROR_CONFIG, "Failed to configure libflags mode schema");
   }
-  flags_context_t *flags_context = flags_create(flags_schema_builder_schema(flags_builder), opts, sizeof(*opts));
+  flags_context_t *flags_context = flags_create(
+      flags_schema_builder_schema(flags_builder), opts, sizeof(*opts));
   if (!flags_context) {
     flags_schema_builder_destroy(flags_builder);
     return SET_ERRNO(ERROR_MEMORY, "Failed to create libflags option context");
   }
-  const flags_environment_config_t environment = {.prefix = "ASCII_CHAT_", .derive_names = true};
-  if (!flags_set_environment_config(flags_context, &environment) || !flags_apply_environment(flags_context)) {
+  const flags_environment_config_t environment = {.prefix = "ASCII_CHAT_",
+                                                  .derive_names = true};
+  if (!flags_set_environment_config(flags_context, &environment) ||
+      !flags_apply_environment(flags_context)) {
     flags_destroy_preserving_storage(flags_context);
     flags_schema_builder_destroy(flags_builder);
     return SET_ERRNO(ERROR_CONFIG, "Failed to apply environment options");
   }
   flags_parse_result_t parsed = {0};
-  const bool parsed_ok = flags_parse(flags_context, mode_argc, mode_argv, &parsed);
+  const bool parsed_ok =
+      flags_parse(flags_context, mode_argc, mode_argv, &parsed);
   if (parsed_ok && parsed.positional_argc > 0) {
     char *error_message = NULL;
     int consumed = 0;
     if (detected_mode == MODE_CLIENT || detected_mode == MODE_DISCOVERY) {
-      consumed = parse_client_address(parsed.positional_argv[0], opts, parsed.positional_argv + 1, parsed.positional_argc - 1, &error_message);
-    } else if (detected_mode == MODE_SERVER || detected_mode == MODE_DISCOVERY_SERVICE) {
-      consumed = parse_server_bind_address(parsed.positional_argv[0], opts, parsed.positional_argv + 1, parsed.positional_argc - 1, &error_message);
+      consumed = parse_client_address(
+          parsed.positional_argv[0], opts, parsed.positional_argv + 1,
+          parsed.positional_argc - 1, &error_message);
+    } else if (detected_mode == MODE_SERVER ||
+               detected_mode == MODE_DISCOVERY_SERVICE) {
+      consumed = parse_server_bind_address(
+          parsed.positional_argv[0], opts, parsed.positional_argv + 1,
+          parsed.positional_argc - 1, &error_message);
     } else if (detected_mode == MODE_MIRROR) {
-      consumed = parse_mirror_media(parsed.positional_argv[0], opts, parsed.positional_argv + 1, parsed.positional_argc - 1, &error_message);
+      consumed = parse_mirror_media(parsed.positional_argv[0], opts,
+                                    parsed.positional_argv + 1,
+                                    parsed.positional_argc - 1, &error_message);
     }
     if (consumed < 0 || consumed != parsed.positional_argc) {
-      const char *detail = error_message ? error_message : "invalid positional argument";
+      const char *detail =
+          error_message ? error_message : "invalid positional argument";
       asciichat_error_t positional_error = SET_ERRNO(ERROR_USAGE, "%s", detail);
       SAFE_FREE(error_message);
       flags_destroy_preserving_storage(flags_context);
@@ -1675,11 +1859,14 @@ static asciichat_error_t parse_mode_options(options_t *opts, asciichat_mode_t de
     return SET_ERRNO(ERROR_MEMORY, "Failed to record explicit option state");
   }
   if (parsed_ok && schema_valid)
-    options_resolve_flip_x(opts, flags_was_explicitly_set(flags_context, "flip-x"));
+    options_resolve_flip_x(opts,
+                           flags_was_explicitly_set(flags_context, "flip-x"));
   flags_destroy_preserving_storage(flags_context);
   flags_schema_builder_destroy(flags_builder);
   if (!parsed_ok || !schema_valid)
-    return SET_ERRNO(ERROR_USAGE, !parsed_ok ? "Failed to parse command-line options" : "Options violate a libflags dependency");
+    return SET_ERRNO(ERROR_USAGE,
+                     !parsed_ok ? "Failed to parse command-line options"
+                                : "Options violate a libflags dependency");
   if (remaining_argc)
     *remaining_argc = parsed.positional_argc;
   if (remaining_argv)
@@ -1705,7 +1892,8 @@ static asciichat_error_t parse_mode_options(options_t *opts, asciichat_mode_t de
       if (HAS_ERRNO(&err_ctx)) {
         error_detail = err_ctx.context_message;
       }
-      return SET_ERRNO(ERROR_USAGE, "Failed to parse options: %s", error_detail);
+      return SET_ERRNO(ERROR_USAGE, "Failed to parse options: %s",
+                       error_detail);
     }
     return result;
   }
@@ -1753,12 +1941,14 @@ static asciichat_error_t validate_custom_palette(options_t *opts) {
       // Non-ASCII characters require UTF-8 support
       // Check if UTF-8 is explicitly disabled or unavailable
       bool utf8_disabled = (opts->force_utf8 == COLOR_SETTING_FALSE);
-      bool utf8_auto_unavailable = (opts->force_utf8 == COLOR_SETTING_AUTO && !terminal_supports_utf8());
+      bool utf8_auto_unavailable =
+          (opts->force_utf8 == COLOR_SETTING_AUTO && !terminal_supports_utf8());
 
       if (utf8_disabled) {
         log_error("--palette-chars contains non-ASCII characters but "
                   "--utf8=false was specified");
-        log_error("       Remove --utf8=false or use ASCII-only palette characters");
+        log_error(
+            "       Remove --utf8=false or use ASCII-only palette characters");
 
         return option_error_invalid();
       }
@@ -1782,8 +1972,10 @@ static asciichat_error_t validate_encryption_key(options_t *opts) {
       .no_encrypt = opts->no_encrypt,
       .no_auth = opts->no_auth,
       .has_password = opts->password[0] != '\0',
-      .has_identity = opts->encrypt_key[0] != '\0' || opts->num_identity_keys > 0,
-      .has_verification_key = opts->server_key[0] != '\0' || opts->client_keys[0] != '\0',
+      .has_identity =
+          opts->encrypt_key[0] != '\0' || opts->num_identity_keys > 0,
+      .has_verification_key =
+          opts->server_key[0] != '\0' || opts->client_keys[0] != '\0',
   };
   uint8_t mode;
   asciichat_error_t result = crypto_policy_resolve(&policy, &mode);
@@ -1801,12 +1993,14 @@ static asciichat_error_t validate_encryption_key(options_t *opts) {
       if (stat(opts->encrypt_key, &st) != 0) {
         log_error("Key file not found: %s", opts->encrypt_key);
 
-        return SET_ERRNO(ERROR_CRYPTO_KEY, "Key file not found: %s", opts->encrypt_key);
+        return SET_ERRNO(ERROR_CRYPTO_KEY, "Key file not found: %s",
+                         opts->encrypt_key);
       }
       if ((st.st_mode & S_IFMT) != S_IFREG) {
         log_error("Key path is not a regular file: %s", opts->encrypt_key);
 
-        return SET_ERRNO(ERROR_CRYPTO_KEY, "Key path is not a regular file: %s", opts->encrypt_key);
+        return SET_ERRNO(ERROR_CRYPTO_KEY, "Key path is not a regular file: %s",
+                         opts->encrypt_key);
       }
     }
     // Identity keys select authentication independently of payload encryption.
@@ -1830,14 +2024,16 @@ static asciichat_error_t validate_color_filter(options_t *opts) {
   return ASCIICHAT_OK;
 }
 
-static void apply_screen_defaults(options_t *opts, int mode_argc, char **mode_argv) {
+static void apply_screen_defaults(options_t *opts, int mode_argc,
+                                  char **mode_argv) {
   // Auto-disable splash when grep is used (since it's one-time startup screen)
   // UNLESS it was explicitly set by the user
   // Status screen is now compatible with --grep since we support auto-loading
   // patterns
   bool grep_was_provided = false;
   for (int i = 0; i < mode_argc; i++) {
-    if (mode_argv[i] && (strcmp(mode_argv[i], "--grep") == 0 || strncmp(mode_argv[i], "--grep=", 7) == 0)) {
+    if (mode_argv[i] && (strcmp(mode_argv[i], "--grep") == 0 ||
+                         strncmp(mode_argv[i], "--grep=", 7) == 0)) {
       grep_was_provided = true;
       break;
     }
@@ -1855,12 +2051,14 @@ static void apply_screen_defaults(options_t *opts, int mode_argc, char **mode_ar
   // automation or non-interactive shells
   bool is_terminal_interactive = terminal_is_interactive();
   bool is_claudecode_set = platform_getenv("CLAUDECODE") != NULL;
-  bool should_auto_disable_screens = !is_terminal_interactive || is_claudecode_set;
+  bool should_auto_disable_screens =
+      !is_terminal_interactive || is_claudecode_set;
 
   if (should_auto_disable_screens) {
     if (!flags_explicit_state_was_set("splash-screen")) {
       opts->splash_screen = false;
-      log_debug("Auto-disabled splash (non-interactive terminal or CLAUDECODE set)");
+      log_debug(
+          "Auto-disabled splash (non-interactive terminal or CLAUDECODE set)");
     }
     if (!flags_explicit_state_was_set("status-screen")) {
       opts->status_screen = false;
@@ -1875,25 +2073,26 @@ static asciichat_error_t validate_option_strings(const options_t *opts) {
 // This prevents crashes and corruption from invalid UTF-8 in any option
 // DISABLED IN RELEASE BUILDS: utf8_is_valid() has performance issues with musl
 #ifndef NDEBUG
-  const char *string_fields[][2] = {{"address", opts->address},
-                                    {"address6", opts->address6},
-                                    {"encrypt_key", opts->encrypt_key},
-                                    {"encrypt_keyfile", opts->encrypt_keyfile},
-                                    {"server_key", opts->server_key},
-                                    {"client_keys", opts->client_keys},
-                                    {"discovery_server", opts->discovery_server},
-                                    {"discovery_service_key", opts->discovery_service_key},
-                                    {"discovery_database_path", opts->discovery_database_path},
-                                    {"log_file", opts->log_file},
-                                    {"media_file", opts->media_file},
-                                    {"palette_custom", opts->palette_custom},
-                                    {"stun_servers", opts->stun_servers},
-                                    {"turn_servers", opts->turn_servers},
-                                    {"turn_username", opts->turn_username},
-                                    {"turn_credential", opts->turn_credential},
-                                    {"turn_secret", opts->turn_secret},
-                                    {"session_string", opts->session_string},
-                                    {NULL, NULL}};
+  const char *string_fields[][2] = {
+      {"address", opts->address},
+      {"address6", opts->address6},
+      {"encrypt_key", opts->encrypt_key},
+      {"encrypt_keyfile", opts->encrypt_keyfile},
+      {"server_key", opts->server_key},
+      {"client_keys", opts->client_keys},
+      {"discovery_server", opts->discovery_server},
+      {"discovery_service_key", opts->discovery_service_key},
+      {"discovery_database_path", opts->discovery_database_path},
+      {"log_file", opts->log_file},
+      {"media_file", opts->media_file},
+      {"palette_custom", opts->palette_custom},
+      {"stun_servers", opts->stun_servers},
+      {"turn_servers", opts->turn_servers},
+      {"turn_username", opts->turn_username},
+      {"turn_credential", opts->turn_credential},
+      {"turn_secret", opts->turn_secret},
+      {"session_string", opts->session_string},
+      {NULL, NULL}};
 
   for (int i = 0; string_fields[i][0] != NULL; i++) {
     const char *field_name = string_fields[i][0];
@@ -1918,11 +2117,14 @@ static asciichat_error_t validate_option_strings(const options_t *opts) {
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t validate_parsed_options(options_t *opts, int remaining_argc, char **remaining_argv) {
+static asciichat_error_t validate_parsed_options(options_t *opts,
+                                                 int remaining_argc,
+                                                 char **remaining_argv) {
   // Validate options
   log_dev("★ VALIDATE_OPTIONS_AND_REPORT: About to call");
   asciichat_error_t result = validate_options_and_report(NULL, opts);
-  log_dev("★ VALIDATE_OPTIONS_AND_REPORT: Returned with result=%s", asciichat_error_format(NULL, result));
+  log_dev("★ VALIDATE_OPTIONS_AND_REPORT: Returned with result=%s",
+          asciichat_error_format(NULL, result));
   if (result != ASCIICHAT_OK) {
     return result;
   }
@@ -1938,13 +2140,15 @@ static asciichat_error_t validate_parsed_options(options_t *opts, int remaining_
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t finalize_mode_defaults(options_t *opts, asciichat_mode_t detected_mode) {
+static asciichat_error_t
+finalize_mode_defaults(options_t *opts, asciichat_mode_t detected_mode) {
   // Mode-specific post-processing
   // Apply mode-specific defaults (port, websocket-port)
   log_dev("★ APPLY_MODE_SPECIFIC: About to call");
   apply_mode_specific_defaults(opts);
   log_dev("★ APPLY_MODE_SPECIFIC: Done");
-  log_dev("Applied mode-specific defaults: port=%d, websocket_port=%d", opts->port, opts->websocket_port);
+  log_dev("Applied mode-specific defaults: port=%d, websocket_port=%d",
+          opts->port, opts->websocket_port);
 
   if (detected_mode == MODE_DISCOVERY_SERVICE) {
     // Set default paths if not specified
@@ -1953,29 +2157,36 @@ static asciichat_error_t finalize_mode_defaults(options_t *opts, asciichat_mode_
       // Database: Try system-wide location first, fall back to user directories
       // Preference: /usr/local/var/ascii-chat/ > ~/.local/share/ascii-chat/ >
       // ~/.config/ascii-chat/
-      log_debug("★ DISCOVERY_SERVICE: About to call get_discovery_database_dir()");
+      log_debug(
+          "★ DISCOVERY_SERVICE: About to call get_discovery_database_dir()");
       char *db_dir = get_discovery_database_dir();
-      log_debug("★ DISCOVERY_SERVICE: get_discovery_database_dir() returned %p", (void *)db_dir);
+      log_debug("★ DISCOVERY_SERVICE: get_discovery_database_dir() returned %p",
+                (void *)db_dir);
       if (!db_dir) {
 
         return SET_ERRNO(ERROR_CONFIG, "Failed to get database directory "
                                        "(tried system and user locations)");
       }
-      safe_snprintf(opts->discovery_database_path, sizeof(opts->discovery_database_path), "%sdiscovery.db", db_dir);
+      safe_snprintf(opts->discovery_database_path,
+                    sizeof(opts->discovery_database_path), "%sdiscovery.db",
+                    db_dir);
       SAFE_FREE(db_dir);
     }
   }
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t collect_server_identity_keys(options_t *opts, asciichat_mode_t detected_mode, int argc, char **argv) {
+static asciichat_error_t
+collect_server_identity_keys(options_t *opts, asciichat_mode_t detected_mode,
+                             int argc, char **argv) {
   // Collect multiple --key flags for multi-key support (server/ACDS only)
   // This enables servers to load both SSH and GPG keys and select the right one
   // during handshake based on what the client expects
   if (detected_mode == MODE_SERVER || detected_mode == MODE_DISCOVERY_SERVICE) {
     log_debug("★ STAGE 7.1: About to collect identity keys");
     int num_keys = options_collect_identity_keys(opts, argc, argv);
-    log_debug("★ STAGE 7.1: options_collect_identity_keys returned %d", num_keys);
+    log_debug("★ STAGE 7.1: options_collect_identity_keys returned %d",
+              num_keys);
     if (num_keys < 0) {
 
       return SET_ERRNO(ERROR_INVALID_PARAM, "Failed to collect identity keys");
@@ -2041,8 +2252,9 @@ static asciichat_error_t finalize_media_options(options_t *opts) {
                                   "exclusive; choose one video source");
   }
   if (opts->test_pattern && (opts->waveform || opts->fft)) {
-    return SET_ERRNO(ERROR_USAGE, "--test-pattern cannot be used with --waveform or --fft; "
-                                  "choose video or audio visualization");
+    return SET_ERRNO(ERROR_USAGE,
+                     "--test-pattern cannot be used with --waveform or --fft; "
+                     "choose video or audio visualization");
   }
 
   // Apply --no-compress interaction with audio encoding
@@ -2059,9 +2271,15 @@ static asciichat_error_t finalize_media_options(options_t *opts) {
   // Let libflags classify the generic file-stream sentinel; ascii-chat keeps
   // ownership of the application-specific seek and output compatibility rules.
   js_log_options("Before media_from_stdin check");
-  static const flags_option_spec_t media_file_schema = {.name = "file", .type = FLAGS_TYPE_FILE, .dash_behavior = FLAGS_DASH_STDIN};
+  static const flags_option_spec_t media_file_schema = {.name = "file",
+                                                        .type = FLAGS_TYPE_FILE,
+                                                        .dash_behavior =
+                                                            FLAGS_DASH_STDIN};
   flags_stream_value_t media_stream = {0};
-  if (opts->media_file[0] != '\0' && flags_classify_stream(&media_file_schema, opts->media_file, &media_stream) && media_stream.kind == FLAGS_STREAM_STDIN) {
+  if (opts->media_file[0] != '\0' &&
+      flags_classify_stream(&media_file_schema, opts->media_file,
+                            &media_stream) &&
+      media_stream.kind == FLAGS_STREAM_STDIN) {
     js_log_options("In media_from_stdin block");
     opts->media_from_stdin = true;
     js_log_options("Set media_from_stdin to true");
@@ -2133,7 +2351,8 @@ static asciichat_error_t finalize_media_options(options_t *opts) {
       js_log_options("URL needs normalization");
       char normalized_url[OPTIONS_NORMALIZED_URL_BUFFER_SIZE];
       js_log_options("Before snprintf");
-      int result = snprintf(normalized_url, sizeof(normalized_url), "http://%s", opts->media_url);
+      int result = snprintf(normalized_url, sizeof(normalized_url), "http://%s",
+                            opts->media_url);
       js_log_options("After snprintf");
       if (result > 0 && result < (int)sizeof(normalized_url)) {
         js_log_options("snprintf successful, before SAFE_STRNCPY");
@@ -2152,7 +2371,9 @@ static asciichat_error_t finalize_media_options(options_t *opts) {
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t publish_final_options(options_t *opts, asciichat_mode_t detected_mode, int mode_index) {
+static asciichat_error_t publish_final_options(options_t *opts,
+                                               asciichat_mode_t detected_mode,
+                                               int mode_index) {
   opts->media_input = opts->media_file[0] != '\0' || opts->media_url[0] != '\0';
   if (opts->test_pattern)
     opts->flip_x = false;
@@ -2182,7 +2403,8 @@ static asciichat_error_t publish_final_options(options_t *opts, asciichat_mode_t
   js_log_options("Before publish_result check");
   if (publish_result != ASCIICHAT_OK) {
     js_log_options("publish_result not OK");
-    log_error("Failed to publish parsed options to RCU state: %d", publish_result);
+    log_error("Failed to publish parsed options to RCU state: %d",
+              publish_result);
 
     return publish_result;
   }
@@ -2205,7 +2427,8 @@ static void apply_logging_color_scheme(const options_t *opts) {
     js_log_options("Color scheme name is set");
     js_log_options("Before colorscheme_set_active_scheme");
     js_log_options("Before colorscheme_set_active_scheme call");
-    asciichat_error_t scheme_result = colorscheme_set_active_scheme(opts->color_scheme_name);
+    asciichat_error_t scheme_result =
+        colorscheme_set_active_scheme(opts->color_scheme_name);
     js_log_options("After colorscheme_set_active_scheme call");
     js_log_options("colorscheme_set_active_scheme returned");
     js_log_options("Before log_info colorscheme done");
@@ -2237,7 +2460,9 @@ static void apply_logging_color_scheme(const options_t *opts) {
 }
 
 asciichat_error_t options_init(int argc, char **argv) {
-  log_dev("starting with argc=%d, argv[0]=%s, argv[1]=%s", argc, (argv && argc > 0 && argv[0]) ? argv[0] : "(null)", (argv && argc > 1 && argv[1]) ? argv[1] : "N/A");
+  log_dev("starting with argc=%d, argv[0]=%s, argv[1]=%s", argc,
+          (argv && argc > 0 && argv[0]) ? argv[0] : "(null)",
+          (argv && argc > 1 && argv[1]) ? argv[1] : "N/A");
   asciichat_error_t result = validate_options_argv(argc, argv);
   if (result != ASCIICHAT_OK) {
     return result;
@@ -2268,7 +2493,8 @@ asciichat_error_t options_init(int argc, char **argv) {
     detected_mode = MODE_DISCOVERY;
     mode_index = -1;
   } else {
-    result = options_detect_mode(argc, argv, &detected_mode, detected_session_string, &mode_index);
+    result = options_detect_mode(argc, argv, &detected_mode,
+                                 detected_session_string, &mode_index);
     if (result != ASCIICHAT_OK) {
       return result;
     }
@@ -2317,7 +2543,8 @@ asciichat_error_t options_init(int argc, char **argv) {
   }
   int remaining_argc = 0;
   char **remaining_argv = NULL;
-  result = parse_mode_options(&opts, detected_mode, mode_args.argc, mode_args.argv, &remaining_argc, &remaining_argv);
+  result = parse_mode_options(&opts, detected_mode, mode_args.argc,
+                              mode_args.argv, &remaining_argc, &remaining_argv);
   if (result != ASCIICHAT_OK) {
     goto cleanup;
   }

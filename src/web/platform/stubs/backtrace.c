@@ -47,7 +47,9 @@ void backtrace_symbolize(backtrace_t *bt, const char *const *owned_dirs) {
 
 typedef bool (*backtrace_frame_filter_t)(const char *frame);
 
-void backtrace_print(int level, const char *label, const backtrace_t *bt, int skip_frames, int max_frames, backtrace_frame_filter_t filter) {
+void backtrace_print(int level, const char *label, const backtrace_t *bt,
+                     int skip_frames, int max_frames,
+                     backtrace_frame_filter_t filter) {
   (void)level;
   (void)label;
   (void)bt;

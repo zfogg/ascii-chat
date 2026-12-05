@@ -174,7 +174,8 @@ color_filter_t color_filter_from_cli_name(const char *cli_name) {
  * This is the centralized rainbow implementation used by both matrix and color
  * filter
  */
-void color_filter_calculate_rainbow(float time, uint8_t *r, uint8_t *g, uint8_t *b) {
+void color_filter_calculate_rainbow(float time, uint8_t *r, uint8_t *g,
+                                    uint8_t *b) {
   // Cycle period: 3.5 seconds
   const float cycle_period = 3.5f;
 
@@ -262,7 +263,10 @@ void color_filter_calculate_rainbow(float time, uint8_t *r, uint8_t *g, uint8_t 
  * @param out_g Output green channel (pointer, modified)
  * @param out_b Output blue channel (pointer, modified)
  */
-static inline void colorize_grayscale_pixel(uint8_t gray, const color_filter_def_t *filter, uint8_t *out_r, uint8_t *out_g, uint8_t *out_b) {
+static inline void colorize_grayscale_pixel(uint8_t gray,
+                                            const color_filter_def_t *filter,
+                                            uint8_t *out_r, uint8_t *out_g,
+                                            uint8_t *out_b) {
   if (filter->foreground_on_bg) {
     // Black-on-white mode: dark pixels get full color, light pixels become
     // white Blend: color * (255 - gray) + white * gray, all / 255 When gray=0
@@ -278,7 +282,8 @@ static inline void colorize_grayscale_pixel(uint8_t gray, const color_filter_def
   }
 }
 
-int apply_color_filter(uint8_t *pixels, uint32_t width, uint32_t height, uint32_t stride, color_filter_t filter, float time) {
+int apply_color_filter(uint8_t *pixels, uint32_t width, uint32_t height,
+                       uint32_t stride, color_filter_t filter, float time) {
   if (!pixels || width == 0 || height == 0 || stride == 0) {
     return -1;
   }
@@ -319,9 +324,11 @@ int apply_color_filter(uint8_t *pixels, uint32_t width, uint32_t height, uint32_
         // Boost grayscale to maintain minimum brightness for rainbow
         // Formula: adjusted = min + gray * (1 - min/255)
         // This ensures: black pixels -> min_brightness, white pixels -> 255
-        uint8_t adjusted_gray = min_brightness + (uint8_t)((gray * (255U - min_brightness)) / 255U);
+        uint8_t adjusted_gray =
+            min_brightness + (uint8_t)((gray * (255U - min_brightness)) / 255U);
 
-        colorize_grayscale_pixel(adjusted_gray, &rainbow_filter, &pixel[0], &pixel[1], &pixel[2]);
+        colorize_grayscale_pixel(adjusted_gray, &rainbow_filter, &pixel[0],
+                                 &pixel[1], &pixel[2]);
       }
     }
     return 0;
@@ -345,7 +352,8 @@ int apply_color_filter(uint8_t *pixels, uint32_t width, uint32_t height, uint32_
       uint8_t gray = rgb_to_grayscale(r, g, b);
 
       // Colorize the grayscale value
-      colorize_grayscale_pixel(gray, filter_def, &pixel[0], &pixel[1], &pixel[2]);
+      colorize_grayscale_pixel(gray, filter_def, &pixel[0], &pixel[1],
+                               &pixel[2]);
     }
   }
 
@@ -354,11 +362,13 @@ int apply_color_filter(uint8_t *pixels, uint32_t width, uint32_t height, uint32_
 
 char *rainbow_replace_ansi_colors(const char *ansi_string, float time_seconds) {
   animation_sample_t sample;
-  animation_config_t config = {.type = ANIMATION_RAINBOW_FILTER, .fps = 60, .speed = 1};
+  animation_config_t config = {
+      .type = ANIMATION_RAINBOW_FILTER, .fps = 60, .speed = 1};
   if (animation_sample_at(config, time_seconds, &sample) != ASCIICHAT_OK)
     return NULL;
   char *output = NULL;
-  animation_target_t target = {.type = ANIMATION_TARGET_ANSI, .ansi = {.input = ansi_string, .out = &output}};
+  animation_target_t target = {.type = ANIMATION_TARGET_ANSI,
+                               .ansi = {.input = ansi_string, .out = &output}};
   if (animation_apply(&sample, &target) != ASCIICHAT_OK)
     return NULL;
   return output;
@@ -371,11 +381,13 @@ char *rainbow_render_ansi_at(const char *ansi_string, float time_seconds) {
 
   // Calculate rainbow color once for this frame
   uint8_t rainbow_r = 0, rainbow_g = 0, rainbow_b = 0;
-  color_filter_calculate_rainbow(time_seconds, &rainbow_r, &rainbow_g, &rainbow_b);
+  color_filter_calculate_rainbow(time_seconds, &rainbow_r, &rainbow_g,
+                                 &rainbow_b);
 
   // Build the replacement ANSI code string once
   char rainbow_code[VIDEO_RGBA_COLOR_FILTER_RAINBOW_CODE_BUFFER_SIZE];
-  snprintf(rainbow_code, sizeof(rainbow_code), "\x1b[38;2;%d;%d;%dm", rainbow_r, rainbow_g, rainbow_b);
+  snprintf(rainbow_code, sizeof(rainbow_code), "\x1b[38;2;%d;%d;%dm", rainbow_r,
+           rainbow_g, rainbow_b);
   size_t rainbow_code_len = strlen(rainbow_code);
 
   // Check if there are any ANSI codes to replace
@@ -393,9 +405,11 @@ char *rainbow_render_ansi_at(const char *ansi_string, float time_seconds) {
     replacements++;
     scan = end + 1;
   }
-  if (input_len == SIZE_MAX || replacements > (SIZE_MAX - input_len - 1) / rainbow_code_len)
+  if (input_len == SIZE_MAX ||
+      replacements > (SIZE_MAX - input_len - 1) / rainbow_code_len)
     return NULL;
-  char *new_result = SAFE_MALLOC(input_len + replacements * rainbow_code_len + 1, char *);
+  char *new_result =
+      SAFE_MALLOC(input_len + replacements * rainbow_code_len + 1, char *);
   if (!new_result) {
     return NULL;
   }

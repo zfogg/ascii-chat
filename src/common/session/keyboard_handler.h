@@ -95,7 +95,9 @@ typedef struct session_display_ctx session_display_ctx_t;
  *
  * @ingroup session
  */
-void session_handle_keyboard_input(session_capture_ctx_t *capture, session_display_ctx_t *display, keyboard_key_t key);
+void session_handle_keyboard_input(session_capture_ctx_t *capture,
+                                   session_display_ctx_t *display,
+                                   keyboard_key_t key);
 
 /** @} */
 /** @} */

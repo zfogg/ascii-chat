@@ -25,23 +25,29 @@
 // Packet Validation
 // ============================================================================
 
-asciichat_error_t acip_server_validate_session_create(const acip_session_create_t *req) {
+asciichat_error_t
+acip_server_validate_session_create(const acip_session_create_t *req) {
   if (!req) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Session create request is NULL");
   }
 
-  if (req->total_keys > MAX_SESSION_KEYS || req->key_index >= (req->total_keys ? req->total_keys : 1)) {
+  if (req->total_keys > MAX_SESSION_KEYS ||
+      req->key_index >= (req->total_keys ? req->total_keys : 1)) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid session key count/index");
   }
 
   // Validate capabilities (only bits 0-1 should be set)
   if (req->capabilities & ~0x03) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid capabilities bits (only 0-1 allowed)");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid capabilities bits (only 0-1 allowed)");
   }
 
   // Validate max_participants (1-128)
-  if (req->max_participants < 1 || req->max_participants > MAX_SESSION_PARTICIPANTS) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid max_participants (must be 1-%d)", MAX_SESSION_PARTICIPANTS);
+  if (req->max_participants < 1 ||
+      req->max_participants > MAX_SESSION_PARTICIPANTS) {
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid max_participants (must be 1-%d)",
+                     MAX_SESSION_PARTICIPANTS);
   }
 
   // Server address can be empty - ACDS will auto-detect from connection source
@@ -55,13 +61,15 @@ asciichat_error_t acip_server_validate_session_create(const acip_session_create_
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t acip_server_validate_session_join(const acip_session_join_t *req) {
+asciichat_error_t
+acip_server_validate_session_join(const acip_session_join_t *req) {
   if (!req) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Session join request is NULL");
   }
 
   // Validate session string length
-  if (req->session_string_len == 0 || req->session_string_len > ACIP_MAX_SESSION_STRING_LEN) {
+  if (req->session_string_len == 0 ||
+      req->session_string_len > ACIP_MAX_SESSION_STRING_LEN) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid session string length");
   }
 
@@ -77,7 +85,9 @@ asciichat_error_t acip_server_validate_session_join(const acip_session_join_t *r
 // Error Response Helpers
 // ============================================================================
 
-asciichat_error_t acip_server_send_error(socket_t sockfd, acip_error_code_t error_code, const char *error_message) {
+asciichat_error_t acip_server_send_error(socket_t sockfd,
+                                         acip_error_code_t error_code,
+                                         const char *error_message) {
   if (sockfd == INVALID_SOCKET_VALUE) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid socket");
   }
@@ -99,7 +109,8 @@ asciichat_error_t acip_server_send_error(socket_t sockfd, acip_error_code_t erro
   error_packet.error_message[msg_len] = '\0';
 
   // Send ACIP_ERROR packet
-  int result = send_packet(sockfd, PACKET_TYPE_ACIP_ERROR, &error_packet, sizeof(error_packet));
+  int result = send_packet(sockfd, PACKET_TYPE_ACIP_ERROR, &error_packet,
+                           sizeof(error_packet));
   if (result < 0) {
     return SET_ERRNO(ERROR_NETWORK, "Failed to send ACIP error packet");
   }

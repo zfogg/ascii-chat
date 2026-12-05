@@ -52,10 +52,13 @@ static double g_mute_saved_volume = 1.0;
  * ============================================================================
  */
 
-static void handle_keyboard_input(session_capture_ctx_t *capture, session_display_ctx_t *display, keyboard_key_t key) {
+static void handle_keyboard_input(session_capture_ctx_t *capture,
+                                  session_display_ctx_t *display,
+                                  keyboard_key_t key) {
   if (ui_errno_stacks_handle_key(key))
     return;
-  if (ui_controller_current_screen() == UI_SCREEN_LOGS && ui_session_logs_key(key))
+  if (ui_controller_current_screen() == UI_SCREEN_LOGS &&
+      ui_session_logs_key(key))
     return;
   ui_session_action_t action = ui_session_key(key, &g_mute_saved_volume);
   if (action == UI_ACTION_HELP || action == UI_ACTION_LOGS)
@@ -79,7 +82,8 @@ static void handle_keyboard_input(session_capture_ctx_t *capture, session_displa
 
   // Debug: log all key codes to help identify unknown keys
   if (key != KEY_NONE) {
-    log_debug("KEYBOARD INPUT: code=%d (0x%02x) char='%c'", key, key, (key >= 32 && key < 127) ? key : '?');
+    log_debug("KEYBOARD INPUT: code=%d (0x%02x) char='%c'", key, key,
+              (key >= 32 && key < 127) ? key : '?');
   }
 
   switch (action) {
@@ -134,8 +138,10 @@ static void handle_keyboard_input(session_capture_ctx_t *capture, session_displa
   // ===== SEEK CONTROLS (file sources only) =====
   case UI_ACTION_SEEK_BACK: { // Seek backward 30 seconds
     if (capture) {
-      media_source_t *source = (media_source_t *)session_capture_get_media_source(capture);
-      if (session_capture_media_active(capture) && source && media_source_get_type(source) == MEDIA_SOURCE_FILE) {
+      media_source_t *source =
+          (media_source_t *)session_capture_get_media_source(capture);
+      if (session_capture_media_active(capture) && source &&
+          media_source_get_type(source) == MEDIA_SOURCE_FILE) {
         double current_pos = media_source_get_position(source);
         if (current_pos >= 0.0) {
           double new_pos = current_pos - 30.0;
@@ -158,8 +164,10 @@ static void handle_keyboard_input(session_capture_ctx_t *capture, session_displa
 
   case UI_ACTION_SEEK_FORWARD: { // Seek forward 30 seconds
     if (capture) {
-      media_source_t *source = (media_source_t *)session_capture_get_media_source(capture);
-      if (session_capture_media_active(capture) && source && media_source_get_type(source) == MEDIA_SOURCE_FILE) {
+      media_source_t *source =
+          (media_source_t *)session_capture_get_media_source(capture);
+      if (session_capture_media_active(capture) && source &&
+          media_source_get_type(source) == MEDIA_SOURCE_FILE) {
         double current_pos = media_source_get_position(source);
         double duration = media_source_get_duration(source);
         if (current_pos >= 0.0) {
@@ -186,12 +194,15 @@ static void handle_keyboard_input(session_capture_ctx_t *capture, session_displa
   case UI_ACTION_TOGGLE_MEDIA:
     session_capture_toggle_media(capture);
     if (capture && session_capture_get_audio_context(capture))
-      audio_flush_playback_buffers((audio_context_t *)session_capture_get_audio_context(capture));
+      audio_flush_playback_buffers(
+          (audio_context_t *)session_capture_get_audio_context(capture));
     break;
   case UI_ACTION_PAUSE: { // Toggle play/pause
     if (capture) {
-      media_source_t *source = (media_source_t *)session_capture_get_media_source(capture);
-      if (session_capture_media_active(capture) && source && media_source_get_type(source) == MEDIA_SOURCE_FILE) {
+      media_source_t *source =
+          (media_source_t *)session_capture_get_media_source(capture);
+      if (session_capture_media_active(capture) && source &&
+          media_source_get_type(source) == MEDIA_SOURCE_FILE) {
         media_source_toggle_pause(source);
         if (media_source_is_paused(source)) {
           log_info("Paused");
@@ -218,13 +229,16 @@ static void handle_keyboard_input(session_capture_ctx_t *capture, session_displa
   default:
     // Unknown key - log it for debugging
     if (key != KEY_NONE) {
-      log_debug("UNKNOWN KEY: code=%d (0x%02x) char='%c'", key, key, (key >= 32 && key < 127) ? key : '?');
+      log_debug("UNKNOWN KEY: code=%d (0x%02x) char='%c'", key, key,
+                (key >= 32 && key < 127) ? key : '?');
     }
     break;
   }
 }
 
-void session_handle_keyboard_input(session_capture_ctx_t *capture, session_display_ctx_t *display, keyboard_key_t key) {
+void session_handle_keyboard_input(session_capture_ctx_t *capture,
+                                   session_display_ctx_t *display,
+                                   keyboard_key_t key) {
   // Panic-exit bindings are global: they must bypass every modal TUI, prompt,
   // log search, and media shortcut so they remain available during a hang.
   if (key == 'Q' || key == KEY_SHIFT_ESCAPE) {
@@ -238,12 +252,16 @@ void session_handle_keyboard_input(session_capture_ctx_t *capture, session_displ
   }
   if (!text_entry && key == KEY_ESCAPE && session_capture_cancel_open(capture))
     return;
-  if (!text_entry && (key == KEY_MEDIA_SUBMIT || key == KEY_PASTE || tui_shortcut_action(key) == TUI_SHORTCUT_MEDIA || key == 'v' || key == 'V')) {
-    if ((tui_shortcut_action(key) == TUI_SHORTCUT_MEDIA) && ui_controller_interactive_screen() == UI_SCREEN_PROMPT) {
+  if (!text_entry && (key == KEY_MEDIA_SUBMIT || key == KEY_PASTE ||
+                      tui_shortcut_action(key) == TUI_SHORTCUT_MEDIA ||
+                      key == 'v' || key == 'V')) {
+    if ((tui_shortcut_action(key) == TUI_SHORTCUT_MEDIA) &&
+        ui_controller_interactive_screen() == UI_SCREEN_PROMPT) {
       ui_prompt_remove();
       return;
     }
-    char input[SESSION_KEYBOARD_HANDLER_INPUT_BUFFER_SIZE] = {0}, normalized[SESSION_KEYBOARD_HANDLER_NORMALIZED_BUFFER_SIZE];
+    char input[SESSION_KEYBOARD_HANDLER_INPUT_BUFFER_SIZE] = {0},
+         normalized[SESSION_KEYBOARD_HANDLER_NORMALIZED_BUFFER_SIZE];
     asciichat_error_t result = ASCIICHAT_OK;
     if (key == KEY_MEDIA_SUBMIT)
       result = ui_input_media_take(input, sizeof(input));

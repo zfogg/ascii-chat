@@ -224,31 +224,37 @@ endif()
 # Recast materializes only headers it transforms. Install the source headers
 # first, then overlay any transformed versions with the same SDK exclusions.
 if(WIN32)
-  set(_sdk_platform_excludes PATTERN "*/posix/*" EXCLUDE
-      PATTERN "*/linux/*" EXCLUDE PATTERN "*/macos/*" EXCLUDE)
+  set(_sdk_platform_excludes
+      PATTERN
+      "*/posix/*"
+      EXCLUDE
+      PATTERN
+      "*/linux/*"
+      EXCLUDE
+      PATTERN
+      "*/macos/*"
+      EXCLUDE)
 elseif(APPLE)
-  set(_sdk_platform_excludes PATTERN "*/windows/*" EXCLUDE
-      PATTERN "*/linux/*" EXCLUDE)
+  set(_sdk_platform_excludes
+      PATTERN "*/windows/*" EXCLUDE PATTERN "*/linux/*" EXCLUDE)
 else()
-  set(_sdk_platform_excludes PATTERN "*/windows/*" EXCLUDE
-      PATTERN "*/macos/*" EXCLUDE)
+  set(_sdk_platform_excludes
+      PATTERN "*/windows/*" EXCLUDE PATTERN "*/macos/*" EXCLUDE)
 endif()
 set(_sdk_optional_headers)
 foreach(_sdk_header_root IN ITEMS "${CMAKE_SOURCE_DIR}"
-                                  "${CMAKE_BINARY_DIR}/recast_headers")
+        "${CMAKE_BINARY_DIR}/recast_headers")
   install(
     DIRECTORY "${_sdk_header_root}/include/ascii-chat/"
     DESTINATION include/ascii-chat
-    COMPONENT Development
-    ${_sdk_optional_headers}
+    COMPONENT Development ${_sdk_optional_headers}
     FILES_MATCHING
     PATTERN "*.h"
     PATTERN "version.h" EXCLUDE
     PATTERN "*/internal/*" EXCLUDE
     PATTERN "*/private/*" EXCLUDE
     PATTERN "discovery/database.h" EXCLUDE
-    PATTERN "otel.h" EXCLUDE
-    ${_sdk_platform_excludes})
+    PATTERN "otel.h" EXCLUDE ${_sdk_platform_excludes})
   set(_sdk_optional_headers OPTIONAL)
 endforeach()
 
@@ -324,19 +330,49 @@ set(ASCIICHAT_SDK_ENABLE_IPO "${ASCIICHAT_ENABLE_IPO}")
 # A static-only SDK needs the same link requirements under either module name.
 if(ASCIICHAT_MACOS_STATIC_SDK)
   if(DEFINED CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE)
-    set(ASCIICHAT_SDK_ENABLE_IPO "${CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE}")
+    set(ASCIICHAT_SDK_ENABLE_IPO "${CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE}"
+    )
   endif()
   set(ASCIICHAT_MACOS_SDK_MODULES
-      libsodium libzstd portaudio-2.0 opus libpcre2-8 sqlite3 libuv libavformat
-      libavcodec libavutil libswscale libswresample miniupnpc libwebsockets
-      fftw3 fftw3f fontconfig freetype2 openssl zlib libnghttp2
-      absl_base absl_strings)
+      libsodium
+      libzstd
+      portaudio-2.0
+      opus
+      libpcre2-8
+      sqlite3
+      libuv
+      libavformat
+      libavcodec
+      libavutil
+      libswscale
+      libswresample
+      miniupnpc
+      libwebsockets
+      fftw3
+      fftw3f
+      fontconfig
+      freetype2
+      openssl
+      zlib
+      libnghttp2
+      absl_base
+      absl_strings)
   if(USE_MIMALLOC)
     list(APPEND ASCIICHAT_MACOS_SDK_MODULES mimalloc)
   endif()
   set(ASCIICHAT_MACOS_SDK_FRAMEWORKS
-      Foundation AppKit AVFoundation CoreFoundation CoreMedia CoreVideo
-      CoreAudio AudioUnit AudioToolbox CoreServices IOKit Security
+      Foundation
+      AppKit
+      AVFoundation
+      CoreFoundation
+      CoreMedia
+      CoreVideo
+      CoreAudio
+      AudioUnit
+      AudioToolbox
+      CoreServices
+      IOKit
+      Security
       SystemConfiguration)
   string(JOIN ", " ASCIICHAT_MACOS_SDK_REQUIRES ${ASCIICHAT_MACOS_SDK_MODULES})
   set(ASCIICHAT_MACOS_SDK_PC_LIBS "-lc++ -lm")
@@ -349,10 +385,12 @@ if(ASCIICHAT_MACOS_STATIC_SDK)
   foreach(_module IN ITEMS libasciichat libasciichat-static)
     configure_file(
       "${CMAKE_SOURCE_DIR}/lib/pkgconfig/libasciichat-macos.pc.in"
-      "${CMAKE_BINARY_DIR}/lib/pkgconfig/${_module}.pc" @ONLY)
+      "${CMAKE_BINARY_DIR}/lib/pkgconfig/${_module}.pc"
+      @ONLY)
     install(
       FILES "${CMAKE_BINARY_DIR}/lib/pkgconfig/${_module}.pc"
-      DESTINATION lib/pkgconfig COMPONENT Development)
+      DESTINATION lib/pkgconfig
+      COMPONENT Development)
   endforeach()
 elseif(CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$")
   # Configure shared library .pc file (simple - no transitive deps needed)

@@ -36,8 +36,14 @@ const char *ui_status_log_controls(void) {
            "%s / %s: close | %s: search logs | %s: keyboard controls | %s / "
            "%s: one log | "
            "%s / %s: page | %s / %s: oldest/newest",
-           colored_string(LOG_COLOR_WARN, "q"), colored_string(LOG_COLOR_WARN, "Esc"), "/", colored_string(LOG_COLOR_WARN, "?"), colored_string(LOG_COLOR_WARN, "Up"),
-           colored_string(LOG_COLOR_WARN, "Down"), colored_string(LOG_COLOR_WARN, "PageUp"), colored_string(LOG_COLOR_WARN, "PageDown"), colored_string(LOG_COLOR_WARN, "Home"),
+           colored_string(LOG_COLOR_WARN, "q"),
+           colored_string(LOG_COLOR_WARN, "Esc"), "/",
+           colored_string(LOG_COLOR_WARN, "?"),
+           colored_string(LOG_COLOR_WARN, "Up"),
+           colored_string(LOG_COLOR_WARN, "Down"),
+           colored_string(LOG_COLOR_WARN, "PageUp"),
+           colored_string(LOG_COLOR_WARN, "PageDown"),
+           colored_string(LOG_COLOR_WARN, "Home"),
            colored_string(LOG_COLOR_WARN, "End"));
   return controls;
 }
@@ -66,8 +72,11 @@ void ui_status_log_clear(void) {
 // Status Display
 // ============================================================================
 
-asciichat_error_t ui_status_gather(network_server_t *server, const char *session_string, const char *ipv4_address, const char *ipv6_address, uint16_t port, time_t start_time, const char *mode_name,
-                                   bool session_is_mdns_only, ui_status_t *out_status) {
+asciichat_error_t
+ui_status_gather(network_server_t *server, const char *session_string,
+                 const char *ipv4_address, const char *ipv6_address,
+                 uint16_t port, time_t start_time, const char *mode_name,
+                 bool session_is_mdns_only, ui_status_t *out_status) {
   if (!server || !out_status || !mode_name) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
   }
@@ -76,19 +85,22 @@ asciichat_error_t ui_status_gather(network_server_t *server, const char *session
 
   // Copy session string
   if (session_string) {
-    SAFE_STRNCPY(out_status->session_string, session_string, sizeof(out_status->session_string));
+    SAFE_STRNCPY(out_status->session_string, session_string,
+                 sizeof(out_status->session_string));
   }
 
   // Format IPv4 address
   out_status->ipv4_bound = (ipv4_address && ipv4_address[0] != '\0');
   if (out_status->ipv4_bound) {
-    snprintf(out_status->ipv4_address, sizeof(out_status->ipv4_address), "%s:%u", ipv4_address, port);
+    snprintf(out_status->ipv4_address, sizeof(out_status->ipv4_address),
+             "%s:%u", ipv4_address, port);
   }
 
   // Format IPv6 address
   out_status->ipv6_bound = (ipv6_address && ipv6_address[0] != '\0');
   if (out_status->ipv6_bound) {
-    snprintf(out_status->ipv6_address, sizeof(out_status->ipv6_address), "[%s]:%u", ipv6_address, port);
+    snprintf(out_status->ipv6_address, sizeof(out_status->ipv6_address),
+             "[%s]:%u", ipv6_address, port);
   }
 
   out_status->port = port;
@@ -110,7 +122,8 @@ void ui_status_display(const ui_status_t *status) {
   // 2. User explicitly set --status-screen on command line (force it regardless
   // of terminal) In non-interactive mode without explicit flag, logs flow to
   // stdout/stderr normally
-  if (!terminal_is_interactive() && !flags_explicit_state_was_set("status-screen")) {
+  if (!terminal_is_interactive() &&
+      !flags_explicit_state_was_set("status-screen")) {
     return;
   }
 
@@ -124,7 +137,8 @@ void ui_status_display(const ui_status_t *status) {
   // If --grep pattern was provided, enter interactive grep mode with it
   // pre-populated Only do this once (check if not already entering)
   static bool grep_mode_entered = false;
-  if (!grep_mode_entered && grep_get_last_pattern() && grep_get_last_pattern()[0] != '\0') {
+  if (!grep_mode_entered && grep_get_last_pattern() &&
+      grep_get_last_pattern()[0] != '\0') {
     log_search_enter_mode();
     grep_mode_entered = true;
   }
@@ -135,7 +149,8 @@ void ui_status_display(const ui_status_t *status) {
     rendered.detail = ui_status_log_controls();
   terminal_screen_config_t config = {
       .screen = UI_SCREEN_STATUS,
-      .output_fd = platform_isatty(STDOUT_FILENO) ? STDOUT_FILENO : STDERR_FILENO,
+      .output_fd =
+          platform_isatty(STDOUT_FILENO) ? STDOUT_FILENO : STDERR_FILENO,
       .user_data_size = sizeof(*status),
       .minimum_cols = 20,
       .fixed_header_lines = 4,
@@ -162,23 +177,27 @@ bool ui_status_display_interactive(const ui_status_t *status) {
   // 2. User explicitly set --status-screen on command line (force it regardless
   // of terminal) In non-interactive mode without explicit flag, logs flow to
   // stdout/stderr normally
-  if (!terminal_is_interactive() && !flags_explicit_state_was_set("status-screen")) {
+  if (!terminal_is_interactive() &&
+      !flags_explicit_state_was_set("status-screen")) {
     return true;
   }
 
   // If --grep pattern was provided, enter interactive grep mode with it
   // pre-populated
   static bool grep_mode_entered = false;
-  if (!grep_mode_entered && grep_get_last_pattern() && grep_get_last_pattern()[0] != '\0') {
+  if (!grep_mode_entered && grep_get_last_pattern() &&
+      grep_get_last_pattern()[0] != '\0') {
     log_search_enter_mode();
     grep_mode_entered = true;
   }
 
   // Status may use stderr when stdout is redirected. Check the descriptors
   // used by this screen instead of requiring stdout to be a terminal.
-  int output_fd = platform_isatty(STDOUT_FILENO) ? STDOUT_FILENO : STDERR_FILENO;
+  int output_fd =
+      platform_isatty(STDOUT_FILENO) ? STDOUT_FILENO : STDERR_FILENO;
   bool keyboard_enabled = false;
-  if (platform_isatty(STDIN_FILENO) && platform_isatty(output_fd) && keyboard_init() == ASCIICHAT_OK) {
+  if (platform_isatty(STDIN_FILENO) && platform_isatty(output_fd) &&
+      keyboard_init() == ASCIICHAT_OK) {
     keyboard_enabled = true;
   }
 
@@ -225,7 +244,9 @@ bool ui_status_display_interactive(const ui_status_t *status) {
   return !should_exit_status; // Return false if user wants to exit
 }
 
-void ui_status_update(network_server_t *server, const char *session_string, const char *ipv4_address, const char *ipv6_address, uint16_t port, time_t start_time, const char *mode_name,
+void ui_status_update(network_server_t *server, const char *session_string,
+                      const char *ipv4_address, const char *ipv6_address,
+                      uint16_t port, time_t start_time, const char *mode_name,
                       bool session_is_mdns_only, uint64_t *last_update_ns) {
   if (!server || !last_update_ns) {
     return;
@@ -249,7 +270,9 @@ void ui_status_update(network_server_t *server, const char *session_string, cons
   }
 
   ui_status_t status;
-  if (ui_status_gather(server, session_string, ipv4_address, ipv6_address, port, start_time, mode_name, session_is_mdns_only, &status) == ASCIICHAT_OK) {
+  if (ui_status_gather(server, session_string, ipv4_address, ipv6_address, port,
+                       start_time, mode_name, session_is_mdns_only,
+                       &status) == ASCIICHAT_OK) {
     ui_status_display(&status);
     *last_update_ns = now_us;
   }

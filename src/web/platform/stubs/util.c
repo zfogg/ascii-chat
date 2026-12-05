@@ -13,7 +13,9 @@
 #include <stddef.h>
 #include <time.h>
 
-void platform_backtrace_print(int skip_frames, void (*write_line)(const char *, void *), void *context) {
+void platform_backtrace_print(int skip_frames,
+                              void (*write_line)(const char *, void *),
+                              void *context) {
   (void)skip_frames;
   (void)write_line;
   (void)context;
@@ -33,7 +35,10 @@ int platform_backtrace(void **buffer, int size) {
   return 0; // No backtrace support in WASM
 }
 
-void platform_print_backtrace_symbols(const char *label, char **symbols, int count, int skip_frames, int max_frames, backtrace_frame_filter_t filter) {
+void platform_print_backtrace_symbols(const char *label, char **symbols,
+                                      int count, int skip_frames,
+                                      int max_frames,
+                                      backtrace_frame_filter_t filter) {
   (void)label;
   (void)symbols;
   (void)count;
@@ -88,7 +93,8 @@ bool platform_prompt_yes_no(const char *question, bool default_yes) {
   return default_yes; // Always return default in WASM
 }
 
-bool platform_prompt_yes_no_timeout(const char *question, bool default_yes, unsigned timeout_seconds) {
+bool platform_prompt_yes_no_timeout(const char *question, bool default_yes,
+                                    unsigned timeout_seconds) {
   (void)timeout_seconds;
   return platform_prompt_yes_no(question, default_yes);
 }

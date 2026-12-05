@@ -26,5 +26,7 @@ typedef struct {
 
 void session_settings_init(session_settings_t *settings);
 asciichat_error_t session_settings_from_options(session_settings_t *settings);
-void session_settings_from_values(const options_t *values, session_settings_t *settings);
-void session_settings_to_options(const session_settings_t *settings, options_t *values);
+void session_settings_from_values(const options_t *values,
+                                  session_settings_t *settings);
+void session_settings_to_options(const session_settings_t *settings,
+                                 options_t *values);

@@ -5,6 +5,4 @@
 
 #include <stdbool.h>
 
-bool update_banner_is_checking(void) {
-  return false;
-}
+bool update_banner_is_checking(void) { return false; }

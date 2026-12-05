@@ -284,7 +284,9 @@ public:
    * @param expand_depth How deep to expand struct members (0 = don't expand)
    * @return VariableInfo or nullopt if not found
    */
-  [[nodiscard]] std::optional<VariableInfo> readVariable(const std::string &name, uint32_t frame_index = 0, uint32_t expand_depth = 0) const;
+  [[nodiscard]] std::optional<VariableInfo>
+  readVariable(const std::string &name, uint32_t frame_index = 0,
+               uint32_t expand_depth = 0) const;
 
   /**
    * @brief List all variables in scope at a frame
@@ -294,7 +296,9 @@ public:
    * @param include_statics Include static variables
    * @return Vector of VariableInfo structs
    */
-  [[nodiscard]] std::vector<VariableInfo> listVariables(uint32_t frame_index = 0, bool include_args = true, bool include_locals = true, bool include_statics = false) const;
+  [[nodiscard]] std::vector<VariableInfo>
+  listVariables(uint32_t frame_index = 0, bool include_args = true,
+                bool include_locals = true, bool include_statics = false) const;
 
   // =========================================================================
   // Breakpoints
@@ -307,7 +311,8 @@ public:
    * @param condition Optional condition expression
    * @return Breakpoint ID, or -1 on failure
    */
-  int32_t setBreakpoint(const std::string &file, uint32_t line, const std::string &condition = "");
+  int32_t setBreakpoint(const std::string &file, uint32_t line,
+                        const std::string &condition = "");
 
   /**
    * @brief Remove a breakpoint
@@ -327,7 +332,8 @@ public:
    * @param breakpoint_id Breakpoint ID
    * @return BreakpointInfo or nullopt if not found
    */
-  [[nodiscard]] std::optional<BreakpointInfo> getBreakpoint(int32_t breakpoint_id) const;
+  [[nodiscard]] std::optional<BreakpointInfo>
+  getBreakpoint(int32_t breakpoint_id) const;
 
   /**
    * @brief Wait for any breakpoint to be hit
@@ -346,7 +352,9 @@ public:
    * @param frame_index Which frame context (0 = current)
    * @return VariableInfo with result, or nullopt on failure
    */
-  [[nodiscard]] std::optional<VariableInfo> evaluateExpression(const std::string &expression, uint32_t frame_index = 0) const;
+  [[nodiscard]] std::optional<VariableInfo>
+  evaluateExpression(const std::string &expression,
+                     uint32_t frame_index = 0) const;
 
 private:
   // LLDB objects (mutable because LLDB's SB API methods aren't const-correct)
@@ -367,16 +375,19 @@ private:
   void syncProcessState() const;
 
   // Wait for process to reach a specific state (with timeout in seconds)
-  bool waitForState(lldb::StateType target_state, uint32_t timeout_sec = 5) const;
+  bool waitForState(lldb::StateType target_state,
+                    uint32_t timeout_sec = 5) const;
 
   [[nodiscard]] lldb::SBThread getSelectedThreadInternal() const;
   [[nodiscard]] lldb::SBFrame getFrameInternal(uint32_t index) const;
 
   // Note: LLDB SB API methods are not const in LLVM 21+, so we use non-const
   // references
-  [[nodiscard]] static ThreadInfo threadToInfo(lldb::SBThread &thread, bool is_selected);
+  [[nodiscard]] static ThreadInfo threadToInfo(lldb::SBThread &thread,
+                                               bool is_selected);
   [[nodiscard]] static FrameInfo frameToInfo(lldb::SBFrame &frame);
-  [[nodiscard]] VariableInfo valueToInfo(lldb::SBValue value, uint32_t expand_depth) const;
+  [[nodiscard]] VariableInfo valueToInfo(lldb::SBValue value,
+                                         uint32_t expand_depth) const;
   [[nodiscard]] static BreakpointInfo breakpointToInfo(lldb::SBBreakpoint bp);
 };
 

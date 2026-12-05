@@ -272,10 +272,14 @@ static int collect_video_sources(image_source_t *sources, int max_sources) {
     }
 
     // Snapshot all needed client state (all atomic reads or stable pointers)
-    SAFE_STRNCPY(client_snapshots[snapshot_count].client_id, client->client_id, sizeof(client_snapshots[snapshot_count].client_id) - 1);
-    client_snapshots[snapshot_count].is_active = atomic_load_bool(&client->active);
-    client_snapshots[snapshot_count].is_sending_video = atomic_load_bool(&client->is_sending_video);
-    client_snapshots[snapshot_count].video_buffer = client->incoming_video_buffer; // Stable pointer
+    SAFE_STRNCPY(client_snapshots[snapshot_count].client_id, client->client_id,
+                 sizeof(client_snapshots[snapshot_count].client_id) - 1);
+    client_snapshots[snapshot_count].is_active =
+        atomic_load_bool(&client->active);
+    client_snapshots[snapshot_count].is_sending_video =
+        atomic_load_bool(&client->is_sending_video);
+    client_snapshots[snapshot_count].video_buffer =
+        client->incoming_video_buffer; // Stable pointer
     snapshot_count++;
   }
 
@@ -285,13 +289,16 @@ static int collect_video_sources(image_source_t *sources, int max_sources) {
     client_snapshot_t *snap = &client_snapshots[i];
 
     if (!snap->is_active) {
-      log_dev_every(5 * NS_PER_MS_INT, "Skipping inactive client %s", snap->client_id);
+      log_dev_every(5 * NS_PER_MS_INT, "Skipping inactive client %s",
+                    snap->client_id);
       continue;
     }
 
-    log_dev_every(5 * NS_PER_MS_INT, "Client %s: is_sending_video=%d", snap->client_id, snap->is_sending_video);
+    log_dev_every(5 * NS_PER_MS_INT, "Client %s: is_sending_video=%d",
+                  snap->client_id, snap->is_sending_video);
 
-    SAFE_STRNCPY(sources[source_count].client_id, snap->client_id, sizeof(sources[source_count].client_id) - 1);
+    SAFE_STRNCPY(sources[source_count].client_id, snap->client_id,
+                 sizeof(sources[source_count].client_id) - 1);
     sources[source_count].image = NULL; // Will be set if video is available
     sources[source_count].has_video = false;
 
@@ -307,7 +314,8 @@ static int collect_video_sources(image_source_t *sources, int max_sources) {
       video_frame_buffer_t *video_buffer = snap->video_buffer;
       mutex_lock(&video_buffer->swap_mutex);
       const video_frame_t *frame = video_buffer->front_buffer;
-      if (!frame || !frame->data || frame->size < sizeof(uint32_t) * 2 || frame->size > buffer_capacity(frame->data)) {
+      if (!frame || !frame->data || frame->size < sizeof(uint32_t) * 2 ||
+          frame->size > buffer_capacity(frame->data)) {
         mutex_unlock(&video_buffer->swap_mutex);
         continue;
       }
@@ -318,17 +326,21 @@ static int collect_video_sources(image_source_t *sources, int max_sources) {
         // PARSE AND VALIDATE DIMENSIONS BEFORE COPYING
         // Don't trust frame->size - calculate correct size from dimensions
         uint32_t peek_width = NET_TO_HOST_U32(read_u32_unaligned(frame->data));
-        uint32_t peek_height = NET_TO_HOST_U32(read_u32_unaligned((const uint8_t *)frame->data + sizeof(uint32_t)));
+        uint32_t peek_height = NET_TO_HOST_U32(read_u32_unaligned(
+            (const uint8_t *)frame->data + sizeof(uint32_t)));
 
         // Reject obviously corrupted dimensions
-        if (peek_width == 0 || peek_height == 0 || peek_width > IMAGE_MAX_WIDTH || peek_height > IMAGE_MAX_HEIGHT) {
-          log_debug("Per-client %s: rejected dimensions %ux%u as corrupted", snap->client_id, peek_width, peek_height);
+        if (peek_width == 0 || peek_height == 0 ||
+            peek_width > IMAGE_MAX_WIDTH || peek_height > IMAGE_MAX_HEIGHT) {
+          log_debug("Per-client %s: rejected dimensions %ux%u as corrupted",
+                    snap->client_id, peek_width, peek_height);
           mutex_unlock(&video_buffer->swap_mutex);
           continue;
         }
 
         // Validate dimensions
-        if (image_validate_dimensions((size_t)peek_width, (size_t)peek_height) != ASCIICHAT_OK) {
+        if (image_validate_dimensions((size_t)peek_width,
+                                      (size_t)peek_height) != ASCIICHAT_OK) {
           mutex_unlock(&video_buffer->swap_mutex);
           continue;
         }
@@ -338,8 +350,10 @@ static int collect_video_sources(image_source_t *sources, int max_sources) {
         size_t correct_frame_size = sizeof(uint32_t) * 2;
         {
           size_t rgb_size = 0;
-          if (image_calc_rgb_size((size_t)peek_width, (size_t)peek_height, &rgb_size) != ASCIICHAT_OK) {
-            log_debug("Per-client: rgb_size calc failed for %ux%u", peek_width, peek_height);
+          if (image_calc_rgb_size((size_t)peek_width, (size_t)peek_height,
+                                  &rgb_size) != ASCIICHAT_OK) {
+            log_debug("Per-client: rgb_size calc failed for %ux%u", peek_width,
+                      peek_height);
             mutex_unlock(&video_buffer->swap_mutex);
             continue;
           }
@@ -349,11 +363,13 @@ static int collect_video_sources(image_source_t *sources, int max_sources) {
         log_debug_every(NS_PER_MS_INT,
                         "Per-client: frame dimensions=%ux%u, frame_size=%zu, "
                         "correct_size=%zu",
-                        peek_width, peek_height, frame_size_val, correct_frame_size);
+                        peek_width, peek_height, frame_size_val,
+                        correct_frame_size);
 
         // Verify frame is at least large enough for the correct size
         if (frame_size_val < correct_frame_size) {
-          log_debug("Per-client: frame too small: got %zu, need %zu", frame_size_val, correct_frame_size);
+          log_debug("Per-client: frame too small: got %zu, need %zu",
+                    frame_size_val, correct_frame_size);
           mutex_unlock(&video_buffer->swap_mutex);
           continue;
         }
@@ -364,8 +380,10 @@ static int collect_video_sources(image_source_t *sources, int max_sources) {
         if (current_frame.data) {
           memcpy(current_frame.data, frame->data, correct_frame_size);
           current_frame.size = correct_frame_size;
-          SAFE_STRNCPY(current_frame.source_client_id, snap->client_id, sizeof(current_frame.source_client_id) - 1);
-          current_frame.timestamp = (uint32_t)(frame->capture_timestamp_ns / NS_PER_SEC_INT);
+          SAFE_STRNCPY(current_frame.source_client_id, snap->client_id,
+                       sizeof(current_frame.source_client_id) - 1);
+          current_frame.timestamp =
+              (uint32_t)(frame->capture_timestamp_ns / NS_PER_SEC_INT);
           got_new_frame = true;
           // Keep the frame for reuse, but mark it consumed before the next
           // swap.
@@ -379,20 +397,27 @@ static int collect_video_sources(image_source_t *sources, int max_sources) {
 
     multi_source_frame_t *frame_to_use = got_new_frame ? &current_frame : NULL;
 
-    if (frame_to_use && frame_to_use->data && frame_to_use->size > sizeof(uint32_t) * 2) {
+    if (frame_to_use && frame_to_use->data &&
+        frame_to_use->size > sizeof(uint32_t) * 2) {
       // Parse the image data
       // Format: [width:4][height:4][rgb_data:w*h*3]
       // Use unaligned read helpers - frame data may not be aligned
-      uint32_t img_width = NET_TO_HOST_U32(read_u32_unaligned(frame_to_use->data));
-      uint32_t img_height = NET_TO_HOST_U32(read_u32_unaligned(frame_to_use->data + sizeof(uint32_t)));
+      uint32_t img_width =
+          NET_TO_HOST_U32(read_u32_unaligned(frame_to_use->data));
+      uint32_t img_height = NET_TO_HOST_U32(
+          read_u32_unaligned(frame_to_use->data + sizeof(uint32_t)));
 
       // Debug logging to understand the data
       if (img_width == 0xBEBEBEBE || img_height == 0xBEBEBEBE) {
-        SET_ERRNO(ERROR_INVALID_STATE, "Uninitialized frame dimensions from client %s: 0x%08x x 0x%08x", snap->client_id, img_width, img_height);
+        SET_ERRNO(
+            ERROR_INVALID_STATE,
+            "Uninitialized frame dimensions from client %s: 0x%08x x 0x%08x",
+            snap->client_id, img_width, img_height);
       }
 
       // Validate dimensions using image utility function
-      if (image_validate_dimensions((size_t)img_width, (size_t)img_height) != ASCIICHAT_OK) {
+      if (image_validate_dimensions((size_t)img_width, (size_t)img_height) !=
+          ASCIICHAT_OK) {
         SET_ERRNO(ERROR_INVALID_STATE,
                   "Per-client: Invalid image dimensions from client %s: %ux%u "
                   "(data may be corrupted)",
@@ -408,8 +433,12 @@ static int collect_video_sources(image_source_t *sources, int max_sources) {
       size_t expected_size = sizeof(uint32_t) * 2;
       {
         size_t rgb_size = 0;
-        if (image_calc_rgb_size((size_t)img_width, (size_t)img_height, &rgb_size) != ASCIICHAT_OK) {
-          SET_ERRNO(ERROR_INVALID_STATE, "Per-client: RGB size calculation failed for client %s: %ux%u", snap->client_id, img_width, img_height);
+        if (image_calc_rgb_size((size_t)img_width, (size_t)img_height,
+                                &rgb_size) != ASCIICHAT_OK) {
+          SET_ERRNO(
+              ERROR_INVALID_STATE,
+              "Per-client: RGB size calculation failed for client %s: %ux%u",
+              snap->client_id, img_width, img_height);
           if (got_new_frame) {
             buffer_release(current_frame.data);
           }
@@ -422,7 +451,8 @@ static int collect_video_sources(image_source_t *sources, int max_sources) {
         SET_ERRNO(ERROR_INVALID_STATE,
                   "Per-client: Frame size mismatch from client %s: got %zu, "
                   "expected %zu for %ux%u image",
-                  snap->client_id, frame_to_use->size, expected_size, img_width, img_height);
+                  snap->client_id, frame_to_use->size, expected_size, img_width,
+                  img_height);
         if (got_new_frame) {
           buffer_release(current_frame.data);
         }
@@ -431,19 +461,22 @@ static int collect_video_sources(image_source_t *sources, int max_sources) {
       }
 
       // Extract pixel data pointer
-      rgb_pixel_t *pixels = (rgb_pixel_t *)(frame_to_use->data + (sizeof(uint32_t) * 2));
+      rgb_pixel_t *pixels =
+          (rgb_pixel_t *)(frame_to_use->data + (sizeof(uint32_t) * 2));
 
       // Create image from buffer domain for consistent video pipeline
       // management
       image_t *img = image_new(img_width, img_height);
       if (!img) {
-        log_error("Per-client: image_new failed for %ux%u", img_width, img_height);
+        log_error("Per-client: image_new failed for %ux%u", img_width,
+                  img_height);
         if (got_new_frame) {
           buffer_release(current_frame.data);
         }
         continue;
       }
-      memcpy(img->pixels, pixels, (size_t)img_width * (size_t)img_height * sizeof(rgb_pixel_t));
+      memcpy(img->pixels, pixels,
+             (size_t)img_width * (size_t)img_height * sizeof(rgb_pixel_t));
       sources[source_count].image = img;
       sources[source_count].has_video = true;
 
@@ -478,8 +511,12 @@ static int collect_video_sources(image_source_t *sources, int max_sources) {
  * @return Composite image or NULL on error
  * @ingroup server_stream
  */
-static image_t *create_single_source_composite(image_source_t *sources, int source_count, const char *target_client_id __attribute__((unused)), unsigned short width __attribute__((unused)),
-                                               unsigned short height __attribute__((unused))) {
+static image_t *
+create_single_source_composite(image_source_t *sources, int source_count,
+                               const char *target_client_id
+                               __attribute__((unused)),
+                               unsigned short width __attribute__((unused)),
+                               unsigned short height __attribute__((unused))) {
   (void)target_client_id;
   (void)width;
   (void)height;
@@ -493,7 +530,8 @@ static image_t *create_single_source_composite(image_source_t *sources, int sour
   }
 
   if (!single_source) {
-    SET_ERRNO(ERROR_INVALID_STATE, "Logic error: sources_with_video=1 but no source found");
+    SET_ERRNO(ERROR_INVALID_STATE,
+              "Logic error: sources_with_video=1 but no source found");
     return NULL;
   }
 
@@ -529,7 +567,9 @@ static image_t *create_single_source_composite(image_source_t *sources, int sour
  *
  * @ingroup server_stream
  */
-static void calculate_optimal_grid_layout(image_source_t *sources, int source_count, int sources_with_video, int terminal_width, int terminal_height, int *out_cols, int *out_rows) {
+static void calculate_optimal_grid_layout(
+    image_source_t *sources, int source_count, int sources_with_video,
+    int terminal_width, int terminal_height, int *out_cols, int *out_rows) {
   // Special cases
   if (sources_with_video == 0) {
     *out_cols = 0;
@@ -602,7 +642,8 @@ static void calculate_optimal_grid_layout(image_source_t *sources, int source_co
       // Calculate VISUAL cell aspect ratio (accounting for character shape)
       // A cell that is cell_width chars wide and cell_height chars tall
       // has visual aspect = cell_width / (cell_height * CHAR_ASPECT)
-      float cell_visual_aspect = (float)cell_width / ((float)cell_height * CHAR_ASPECT);
+      float cell_visual_aspect =
+          (float)cell_width / ((float)cell_height * CHAR_ASPECT);
 
       // Calculate fitted dimensions while preserving aspect ratio
       int fitted_width, fitted_height;
@@ -636,8 +677,13 @@ static void calculate_optimal_grid_layout(image_source_t *sources, int source_co
     float total_available_area = (float)(cell_area * sources_with_video);
     float utilization = total_area_used / total_available_area;
 
-    float test_cell_visual_aspect = (float)cell_width / ((float)cell_height * CHAR_ASPECT);
-    log_dev_every(LOG_RATE_NORMAL, "  Testing %dx%d: cell=%dx%d (visual aspect %.2f), utilization=%.1f%%", cols, rows, cell_width, cell_height, test_cell_visual_aspect, utilization * 100.0f);
+    float test_cell_visual_aspect =
+        (float)cell_width / ((float)cell_height * CHAR_ASPECT);
+    log_dev_every(
+        LOG_RATE_NORMAL,
+        "  Testing %dx%d: cell=%dx%d (visual aspect %.2f), utilization=%.1f%%",
+        cols, rows, cell_width, cell_height, test_cell_visual_aspect,
+        utilization * 100.0f);
 
     // Prefer configurations with better utilization
     if (utilization > best_utilization) {
@@ -650,13 +696,16 @@ static void calculate_optimal_grid_layout(image_source_t *sources, int source_co
   *out_cols = best_cols;
   *out_rows = best_rows;
 
-  float terminal_visual_aspect = (float)terminal_width / ((float)terminal_height * CHAR_ASPECT);
+  float terminal_visual_aspect =
+      (float)terminal_width / ((float)terminal_height * CHAR_ASPECT);
   log_dev_every(LOG_RATE_NORMAL,
                 "Grid layout: %d clients -> %dx%d grid (%.1f%% utilization) | "
                 "terminal=%dx%d (char aspect %.2f, VISUAL "
                 "aspect %.2f), video aspect: %.2f",
-                sources_with_video, best_cols, best_rows, best_utilization * 100.0f, terminal_width, terminal_height, (float)terminal_width / (float)terminal_height, terminal_visual_aspect,
-                avg_aspect);
+                sources_with_video, best_cols, best_rows,
+                best_utilization * 100.0f, terminal_width, terminal_height,
+                (float)terminal_width / (float)terminal_height,
+                terminal_visual_aspect, avg_aspect);
 }
 
 /**
@@ -670,28 +719,33 @@ static void calculate_optimal_grid_layout(image_source_t *sources, int source_co
  * @return Composite image or NULL on error
  * @ingroup server_stream
  */
-static image_t *create_multi_source_composite(image_source_t *sources, int source_count, int sources_with_video, const char *target_client_id, unsigned short width, unsigned short height) {
+static image_t *create_multi_source_composite(
+    image_source_t *sources, int source_count, int sources_with_video,
+    const char *target_client_id, unsigned short width, unsigned short height) {
   (void)target_client_id; // Unused - composite is same for all clients now
 
   // Calculate optimal grid layout using space-maximizing algorithm
   int grid_cols, grid_rows;
-  calculate_optimal_grid_layout(sources, source_count, sources_with_video, width, height, &grid_cols, &grid_rows);
+  calculate_optimal_grid_layout(sources, source_count, sources_with_video,
+                                width, height, &grid_cols, &grid_rows);
 
   // Calculate composite dimensions in PIXELS for half-block mode
   // Terminal dimensions are in CHARACTERS, need to convert to pixels:
   // - Width: 1 char = 1 horizontal pixel
   // - Height: 1 char = 2 vertical pixels (half-block = 2 pixels per char)
   const int PIXELS_PER_CHAR_HEIGHT = 2;
-  int composite_width_px = width;                            // chars = pixels horizontally
-  int composite_height_px = height * PIXELS_PER_CHAR_HEIGHT; // chars * 2 = pixels vertically
+  int composite_width_px = width; // chars = pixels horizontally
+  int composite_height_px =
+      height * PIXELS_PER_CHAR_HEIGHT; // chars * 2 = pixels vertically
 
   // Create composite with final dimensions - no recreation needed
   image_t *composite = image_new(composite_width_px, composite_height_px);
   image_clear(composite);
 
   // Place each source in the grid
-  int video_source_index = 0;                                        // Track only sources with video
-  for (int i = 0; i < source_count && video_source_index < 9; i++) { // Max 9 sources in 3x3 grid
+  int video_source_index = 0; // Track only sources with video
+  for (int i = 0; i < source_count && video_source_index < 9;
+       i++) { // Max 9 sources in 3x3 grid
     if (!sources[i].image)
       continue;
 
@@ -722,8 +776,12 @@ static image_t *create_multi_source_composite(image_source_t *sources, int sourc
       target_width_px = (int)((cell_height_px * src_aspect) + 0.5f);
     }
 
-    log_dev_every(LOG_RATE_NORMAL, "Cell %d: %dx%d px, video %.1f, cell %.2f → target %dx%d px (fill %s)", video_source_index - 1, cell_width_px, cell_height_px, src_aspect, cell_visual_aspect,
-                  target_width_px, target_height_px, (src_aspect > cell_visual_aspect) ? "WIDTH" : "HEIGHT");
+    log_dev_every(
+        LOG_RATE_NORMAL,
+        "Cell %d: %dx%d px, video %.1f, cell %.2f → target %dx%d px (fill %s)",
+        video_source_index - 1, cell_width_px, cell_height_px, src_aspect,
+        cell_visual_aspect, target_width_px, target_height_px,
+        (src_aspect > cell_visual_aspect) ? "WIDTH" : "HEIGHT");
 
     // Create resized image with standard allocation
     image_t *resized = image_new(target_width_px, target_height_px);
@@ -764,12 +822,14 @@ static image_t *create_multi_source_composite(image_source_t *sources, int sourc
         int dst_y = cell_y_offset_px + y_padding_px + y;
 
         // Clip to cell boundaries (prevents bleeding into adjacent cells)
-        if (dst_x < cell_x_min || dst_x > cell_x_max || dst_y < cell_y_min || dst_y > cell_y_max) {
+        if (dst_x < cell_x_min || dst_x > cell_x_max || dst_y < cell_y_min ||
+            dst_y > cell_y_max) {
           continue; // Skip pixels outside cell boundaries
         }
 
         // Additional composite boundary check
-        if (dst_x < 0 || dst_x >= composite->w || dst_y < 0 || dst_y >= composite->h) {
+        if (dst_x < 0 || dst_x >= composite->w || dst_y < 0 ||
+            dst_y >= composite->h) {
           continue; // Skip pixels outside composite
         }
 
@@ -800,13 +860,21 @@ static uint64_t hash_client_id(const char *client_id) {
   return hash ? hash : 1;
 }
 
-static void invalidate_changed_composite_owners(ascii_stabilizer_t *history, image_source_t *sources, int source_count, int sources_with_video, int width, int height) {
-  if (!history->cells || history->width != (size_t)width || sources_with_video <= 0 || (history->height != (size_t)height && history->height != (size_t)height * 2))
+static void invalidate_changed_composite_owners(ascii_stabilizer_t *history,
+                                                image_source_t *sources,
+                                                int source_count,
+                                                int sources_with_video,
+                                                int width, int height) {
+  if (!history->cells || history->width != (size_t)width ||
+      sources_with_video <= 0 ||
+      (history->height != (size_t)height &&
+       history->height != (size_t)height * 2))
     return;
   size_t history_scale = history->height / (size_t)height;
   int cols = 1, rows = 1;
   if (sources_with_video > 1)
-    calculate_optimal_grid_layout(sources, source_count, sources_with_video, width, height, &cols, &rows);
+    calculate_optimal_grid_layout(sources, source_count, sources_with_video,
+                                  width, height, &cols, &rows);
   uint64_t owners[9] = {0};
   int count = 0;
   for (int i = 0; i < source_count && count < 9; ++i) {
@@ -819,10 +887,13 @@ static void invalidate_changed_composite_owners(ascii_stabilizer_t *history, ima
     return;
   for (size_t y = 0; y < history->height; ++y) {
     for (int x = 0; x < width; ++x) {
-      int col = x / cell_width, row = (int)((y * 2 / history_scale) / (size_t)cell_height);
+      int col = x / cell_width,
+          row = (int)((y * 2 / history_scale) / (size_t)cell_height);
       int index = row * cols + col;
-      uint64_t owner = col < cols && row < rows && index < count ? owners[index] : 0;
-      ascii_temporal_cell_t *cell = &history->cells[y * (size_t)width + (size_t)x];
+      uint64_t owner =
+          col < cols && row < rows && index < count ? owners[index] : 0;
+      ascii_temporal_cell_t *cell =
+          &history->cells[y * (size_t)width + (size_t)x];
       if (cell->source_owner != owner)
         cell->valid = false;
       cell->source_owner = owner;
@@ -839,8 +910,10 @@ static void invalidate_changed_composite_owners(ascii_stabilizer_t *history, ima
  * @return Allocated ASCII frame string (caller must free) or NULL on error
  * @ingroup server_stream
  */
-static char *convert_composite_to_ascii(image_t *composite, const char *target_client_id, unsigned short width, unsigned short height, acip_render_settings_t *out_rendering, image_source_t *sources,
-                                        int source_count, int sources_with_video) {
+static char *convert_composite_to_ascii(
+    image_t *composite, const char *target_client_id, unsigned short width,
+    unsigned short height, acip_render_settings_t *out_rendering,
+    image_source_t *sources, int source_count, int sources_with_video) {
   // LOCK OPTIMIZATION: Don't call find_client_by_id() - it would acquire rwlock
   // unnecessarily Instead, the render thread already has snapshot of client
   // state, so we just need palette data which is stable after initialization
@@ -859,12 +932,14 @@ static char *convert_composite_to_ascii(image_t *composite, const char *target_c
   }
 
   if (!render_client) {
-    SET_ERRNO(ERROR_INVALID_STATE, "Per-client %s: Target client not found", target_client_id);
+    SET_ERRNO(ERROR_INVALID_STATE, "Per-client %s: Target client not found",
+              target_client_id);
     return NULL;
   }
 
   mutex_lock(&render_client->client_state_mutex);
-  bool ready = render_client->has_terminal_caps && render_client->client_palette_initialized;
+  bool ready = render_client->has_terminal_caps &&
+               render_client->client_palette_initialized;
   acip_render_settings_t rendering = render_client->render_settings;
   mutex_unlock(&render_client->client_state_mutex);
   if (!ready) {
@@ -877,10 +952,14 @@ static char *convert_composite_to_ascii(image_t *composite, const char *target_c
   width = rendering.width;
   height = rendering.height;
   if (caps_snapshot.stabilize)
-    invalidate_changed_composite_owners(&render_client->render_stabilizer, sources, source_count, sources_with_video, width, height);
+    invalidate_changed_composite_owners(&render_client->render_stabilizer,
+                                        sources, source_count,
+                                        sources_with_video, width, height);
   uint64_t convert_start_ns = time_get_ns();
-  char *ascii_frame = ascii_convert_with_buffers_stabilized(composite, width, height, &caps_snapshot, true, false, rendering.palette, false, NULL, NULL,
-                                                            caps_snapshot.stabilize ? &render_client->render_stabilizer : NULL);
+  char *ascii_frame = ascii_convert_with_buffers_stabilized(
+      composite, width, height, &caps_snapshot, true, false, rendering.palette,
+      false, NULL, NULL,
+      caps_snapshot.stabilize ? &render_client->render_stabilizer : NULL);
   if (!caps_snapshot.stabilize)
     ascii_stabilizer_reset(&render_client->render_stabilizer);
   uint64_t convert_end_ns = time_get_ns();
@@ -888,26 +967,37 @@ static char *convert_composite_to_ascii(image_t *composite, const char *target_c
 
   if (convert_duration_ns > 5 * NS_PER_MS_INT) { // Log if > 5ms
     char duration_str[TIME_DURATION_BUFFER_SIZE];
-    time_pretty((uint64_t)((double)convert_duration_ns), -1, duration_str, sizeof(duration_str));
-    log_warn_every(US_PER_SEC_INT, "SLOW_ASCII_CONVERT: Client %s took %s to convert %dx%d image to ASCII", target_client_id, duration_str, composite->w, composite->h);
+    time_pretty((uint64_t)((double)convert_duration_ns), -1, duration_str,
+                sizeof(duration_str));
+    log_warn_every(
+        US_PER_SEC_INT,
+        "SLOW_ASCII_CONVERT: Client %s took %s to convert %dx%d image to ASCII",
+        target_client_id, duration_str, composite->w, composite->h);
   }
 
-  const bool matrix_rain = (caps_snapshot.capabilities & TERM_CAP_MATRIX_RAIN) != 0;
+  const bool matrix_rain =
+      (caps_snapshot.capabilities & TERM_CAP_MATRIX_RAIN) != 0;
   if (matrix_rain && ascii_frame) {
-    if (!render_client->digital_rain || render_client->digital_rain->num_columns != width || render_client->digital_rain->num_rows != height) {
+    if (!render_client->digital_rain ||
+        render_client->digital_rain->num_columns != width ||
+        render_client->digital_rain->num_rows != height) {
       if (render_client->digital_rain) {
         digital_rain_destroy(render_client->digital_rain);
       }
       render_client->digital_rain = digital_rain_init(width, height);
-      render_client->digital_rain_last_update_time = (double)time_get_ns() / (double)NS_PER_SEC_INT;
+      render_client->digital_rain_last_update_time =
+          (double)time_get_ns() / (double)NS_PER_SEC_INT;
     }
 
     if (render_client->digital_rain) {
       const double now = (double)time_get_ns() / (double)NS_PER_SEC_INT;
-      const float elapsed = (float)(now - render_client->digital_rain_last_update_time);
+      const float elapsed =
+          (float)(now - render_client->digital_rain_last_update_time);
       render_client->digital_rain_last_update_time = now;
-      digital_rain_set_color_from_filter(render_client->digital_rain, caps_snapshot.color_filter);
-      char *rain_frame = digital_rain_apply(render_client->digital_rain, ascii_frame, elapsed);
+      digital_rain_set_color_from_filter(render_client->digital_rain,
+                                         caps_snapshot.color_filter);
+      char *rain_frame =
+          digital_rain_apply(render_client->digital_rain, ascii_frame, elapsed);
       if (rain_frame) {
         SAFE_FREE(ascii_frame);
         ascii_frame = rain_frame;
@@ -918,10 +1008,12 @@ static char *convert_composite_to_ascii(image_t *composite, const char *target_c
     render_client->digital_rain = NULL;
   }
 
-  if (ascii_frame && (size_t)utf8_display_width(rendering.palette) != utf8_char_count(rendering.palette)) {
+  if (ascii_frame && (size_t)utf8_display_width(rendering.palette) !=
+                         utf8_char_count(rendering.palette)) {
     // Normalize display-cell geometry (wide palettes and REP included) with the
     // same row composer as discovery/browser hosts.
-    ascii_frame_source_t source = {.frame_data = ascii_frame, .frame_size = strlen(ascii_frame)};
+    ascii_frame_source_t source = {.frame_data = ascii_frame,
+                                   .frame_size = strlen(ascii_frame)};
     size_t size;
     char *rectangular = ascii_create_grid(&source, 1, width, height, &size);
     SAFE_FREE(ascii_frame);
@@ -1032,15 +1124,20 @@ static char *convert_composite_to_ascii(image_t *composite, const char *target_c
  */
 // Compute hash of all active video sources for cache invalidation
 // Uses hardware-accelerated CRC32 for ultra-fast hashing
-char *create_mixed_ascii_frame_for_client(const char *target_client_id, unsigned short width, unsigned short height, bool wants_stretch, size_t *out_size, bool *out_grid_changed,
-                                          int *out_sources_count, acip_render_settings_t *out_rendering) {
+char *create_mixed_ascii_frame_for_client(
+    const char *target_client_id, unsigned short width, unsigned short height,
+    bool wants_stretch, size_t *out_size, bool *out_grid_changed,
+    int *out_sources_count, acip_render_settings_t *out_rendering) {
   (void)wants_stretch; // Unused - we always handle aspect ratio ourselves
 
   // Register the stream counter once even when per-client render workers enter
   // this function concurrently.
   static _Atomic bool stream_atomics_registered = false;
-  if (!atomic_exchange_explicit(&stream_atomics_registered, true, memory_order_acq_rel)) {
-    NAMED_REGISTER_ATOMIC(&g_previous_active_video_count, "server_video_source_count_for_layout_detection", NULL);
+  if (!atomic_exchange_explicit(&stream_atomics_registered, true,
+                                memory_order_acq_rel)) {
+    NAMED_REGISTER_ATOMIC(&g_previous_active_video_count,
+                          "server_video_source_count_for_layout_detection",
+                          NULL);
   }
 
   uint64_t frame_gen_start_ns = time_get_ns();
@@ -1054,7 +1151,9 @@ char *create_mixed_ascii_frame_for_client(const char *target_client_id, unsigned
   }
 
   if (!out_size || width == 0 || height == 0) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: width=%u, height=%u, out_size=%p", width, height, out_size);
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid parameters: width=%u, height=%u, out_size=%p", width,
+              height, out_size);
     return NULL;
   }
 
@@ -1072,7 +1171,10 @@ char *create_mixed_ascii_frame_for_client(const char *target_client_id, unsigned
     }
   }
 
-  log_dev_every(333 * NS_PER_MS_INT, "FRAME_GEN_START: target_client=%s sources=%d collect=%.1fms", target_client_id, sources_with_video, (collect_end_ns - collect_start_ns) / NS_PER_MS);
+  log_dev_every(333 * NS_PER_MS_INT,
+                "FRAME_GEN_START: target_client=%s sources=%d collect=%.1fms",
+                target_client_id, sources_with_video,
+                (collect_end_ns - collect_start_ns) / NS_PER_MS);
 
   // Return the source count for debugging/tracking
   if (out_sources_count) {
@@ -1088,7 +1190,8 @@ char *create_mixed_ascii_frame_for_client(const char *target_client_id, unsigned
   uint64_t previous_count = atomic_load_u64(&g_previous_active_video_count);
   if (sources_with_video != (int)previous_count) {
     // Use compare-and-swap to ensure only ONE thread detects the change
-    if (atomic_cas_u64(&g_previous_active_video_count, &previous_count, (uint64_t)sources_with_video)) {
+    if (atomic_cas_u64(&g_previous_active_video_count, &previous_count,
+                       (uint64_t)sources_with_video)) {
       log_dev_every(LOG_RATE_DEFAULT,
                     "Grid layout changing: %d -> %d active video sources - "
                     "caller will broadcast clear AFTER buffering frame",
@@ -1114,7 +1217,8 @@ char *create_mixed_ascii_frame_for_client(const char *target_client_id, unsigned
     // Note: create_single_source_composite returns a reference to
     // sources[i].image which could be modified by other threads. Make a copy to
     // prevent concurrent modification during ascii_convert_with_capabilities.
-    image_t *single_source = create_single_source_composite(sources, source_count, target_client_id, width, height);
+    image_t *single_source = create_single_source_composite(
+        sources, source_count, target_client_id, width, height);
     if (single_source) {
       composite = image_new_copy(single_source);
       if (!composite) {
@@ -1125,20 +1229,26 @@ char *create_mixed_ascii_frame_for_client(const char *target_client_id, unsigned
     }
   } else {
     // Multiple sources - create grid layout
-    composite = create_multi_source_composite(sources, source_count, sources_with_video, target_client_id, width, height);
+    composite =
+        create_multi_source_composite(sources, source_count, sources_with_video,
+                                      target_client_id, width, height);
   }
 
   char *out = NULL;
 
   if (!composite) {
-    SET_ERRNO(ERROR_INVALID_STATE, "Per-client %s: Failed to create composite image", target_client_id);
+    SET_ERRNO(ERROR_INVALID_STATE,
+              "Per-client %s: Failed to create composite image",
+              target_client_id);
     *out_size = 0;
     return NULL;
   }
 
   // Convert composite to ASCII using client capabilities
   // Pass terminal dimensions so the frame can be padded to full width
-  char *ascii_frame = convert_composite_to_ascii(composite, target_client_id, width, height, out_rendering, sources, source_count, sources_with_video);
+  char *ascii_frame = convert_composite_to_ascii(
+      composite, target_client_id, width, height, out_rendering, sources,
+      source_count, sources_with_video);
 
   if (ascii_frame) {
     // The frame should have been null-terminated by the padding functions.
@@ -1147,7 +1257,8 @@ char *create_mixed_ascii_frame_for_client(const char *target_client_id, unsigned
 
     // Safety check: don't accept unreasonably large frames (10MB limit)
     if (ascii_len > 10 * 1024 * 1024) {
-      log_error("Frame size exceeds 10MB safety limit (possible buffer overflow)");
+      log_error(
+          "Frame size exceeds 10MB safety limit (possible buffer overflow)");
       SET_ERRNO(ERROR_INVALID_PARAM, "Frame size exceeds 10MB");
       SAFE_FREE(ascii_frame);
       image_destroy(composite);
@@ -1158,17 +1269,21 @@ char *create_mixed_ascii_frame_for_client(const char *target_client_id, unsigned
     *out_size = ascii_len; // Renderer owns complete rows; never truncate to a
                            // color reset.
 
-    log_dev_every(LOG_RATE_SLOW, "Final frame size=%zu bytes for client %s", *out_size, target_client_id);
+    log_dev_every(LOG_RATE_SLOW, "Final frame size=%zu bytes for client %s",
+                  *out_size, target_client_id);
 
     // Debug: Log the last 50 bytes of the frame to see what's really there
     if (*out_size >= 50) {
       char hex_buf[SERVER_STREAM_HEX_BUFFER_SIZE] = {0};
       size_t hex_len = 0;
-      const uint8_t *last_bytes = (const uint8_t *)ascii_frame + (*out_size - 50);
+      const uint8_t *last_bytes =
+          (const uint8_t *)ascii_frame + (*out_size - 50);
       for (int i = 0; i < 50 && hex_len < sizeof(hex_buf) - 5; i++) {
-        hex_len += snprintf(hex_buf + hex_len, sizeof(hex_buf) - hex_len, "%02X ", last_bytes[i]);
+        hex_len += snprintf(hex_buf + hex_len, sizeof(hex_buf) - hex_len,
+                            "%02X ", last_bytes[i]);
       }
-      log_dev_every(4500 * US_PER_MS_INT, "FRAME_LAST_50_BYTES (hex): %s", hex_buf);
+      log_dev_every(4500 * US_PER_MS_INT, "FRAME_LAST_50_BYTES (hex): %s",
+                    hex_buf);
 
       // Also log as ASCII for readability
       char ascii_buf[SERVER_STREAM_ASCII_BUFFER_SIZE] = {0};
@@ -1188,7 +1303,8 @@ char *create_mixed_ascii_frame_for_client(const char *target_client_id, unsigned
 
     out = ascii_frame;
   } else {
-    SET_ERRNO(ERROR_TERMINAL, "Per-client %s: Failed to convert image to ASCII", target_client_id);
+    SET_ERRNO(ERROR_TERMINAL, "Per-client %s: Failed to convert image to ASCII",
+              target_client_id);
     *out_size = 0;
   }
 
@@ -1205,8 +1321,11 @@ char *create_mixed_ascii_frame_for_client(const char *target_client_id, unsigned
   uint64_t frame_gen_duration_ns = frame_gen_end_ns - frame_gen_start_ns;
   if (frame_gen_duration_ns > 10 * NS_PER_MS_INT) { // Log if > 10ms
     char duration_str[TIME_DURATION_BUFFER_SIZE];
-    time_pretty((uint64_t)((double)frame_gen_duration_ns), -1, duration_str, sizeof(duration_str));
-    log_warn_every(LOG_RATE_DEFAULT, "SLOW_FRAME_GENERATION: Client %s full frame gen took %s", target_client_id, duration_str);
+    time_pretty((uint64_t)((double)frame_gen_duration_ns), -1, duration_str,
+                sizeof(duration_str));
+    log_warn_every(LOG_RATE_DEFAULT,
+                   "SLOW_FRAME_GENERATION: Client %s full frame gen took %s",
+                   target_client_id, duration_str);
   }
 
   return out;

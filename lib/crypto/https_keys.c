@@ -36,7 +36,8 @@
  * Internal helper to fetch keys via HTTPS
  * Parses URL to extract hostname and path, then calls https_get
  */
-static asciichat_error_t https_fetch_keys(const char *url, char **response_text, size_t *response_len) {
+static asciichat_error_t https_fetch_keys(const char *url, char **response_text,
+                                          size_t *response_len) {
   if (!url || !response_text || !response_len) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
     return ERROR_INVALID_PARAM;
@@ -67,19 +68,23 @@ static asciichat_error_t https_fetch_keys(const char *url, char **response_text,
 // URL Construction
 // =============================================================================
 
-asciichat_error_t build_github_ssh_url(const char *username, char *url_out, size_t url_size) {
+asciichat_error_t build_github_ssh_url(const char *username, char *url_out,
+                                       size_t url_size) {
   if (!username || !url_out) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: username=%p, url_out=%p", username, url_out);
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid parameters: username=%p, url_out=%p", username, url_out);
     return ERROR_INVALID_PARAM;
   }
 
   if (url_size < 64) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "URL buffer too small: %zu (minimum 64)", url_size);
+    SET_ERRNO(ERROR_INVALID_PARAM, "URL buffer too small: %zu (minimum 64)",
+              url_size);
     return ERROR_INVALID_PARAM;
   }
 
   // Construct GitHub SSH keys URL: https://github.com/username.keys
-  int result = safe_snprintf(url_out, url_size, "https://github.com/%s.keys", username);
+  int result =
+      safe_snprintf(url_out, url_size, "https://github.com/%s.keys", username);
   if (result < 0 || result >= (int)url_size) {
     SET_ERRNO(ERROR_STRING, "Failed to construct GitHub SSH URL");
     return ERROR_STRING;
@@ -88,19 +93,23 @@ asciichat_error_t build_github_ssh_url(const char *username, char *url_out, size
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t build_gitlab_ssh_url(const char *username, char *url_out, size_t url_size) {
+asciichat_error_t build_gitlab_ssh_url(const char *username, char *url_out,
+                                       size_t url_size) {
   if (!username || !url_out) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: username=%p, url_out=%p", username, url_out);
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid parameters: username=%p, url_out=%p", username, url_out);
     return ERROR_INVALID_PARAM;
   }
 
   if (url_size < 64) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "URL buffer too small: %zu (minimum 64)", url_size);
+    SET_ERRNO(ERROR_INVALID_PARAM, "URL buffer too small: %zu (minimum 64)",
+              url_size);
     return ERROR_INVALID_PARAM;
   }
 
   // Construct GitLab SSH keys URL: https://gitlab.com/username.keys
-  int result = safe_snprintf(url_out, url_size, "https://gitlab.com/%s.keys", username);
+  int result =
+      safe_snprintf(url_out, url_size, "https://gitlab.com/%s.keys", username);
   if (result < 0 || result >= (int)url_size) {
     SET_ERRNO(ERROR_STRING, "Failed to construct GitLab SSH URL");
     return ERROR_STRING;
@@ -109,14 +118,17 @@ asciichat_error_t build_gitlab_ssh_url(const char *username, char *url_out, size
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t build_github_gpg_url(const char *username, char *url_out, size_t url_size) {
+asciichat_error_t build_github_gpg_url(const char *username, char *url_out,
+                                       size_t url_size) {
   if (!username || !url_out) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: username=%p, url_out=%p", username, url_out);
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid parameters: username=%p, url_out=%p", username, url_out);
     return ERROR_INVALID_PARAM;
   }
 
   if (url_size < 64) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "URL buffer too small: %zu (minimum 64)", url_size);
+    SET_ERRNO(ERROR_INVALID_PARAM, "URL buffer too small: %zu (minimum 64)",
+              url_size);
     return ERROR_INVALID_PARAM;
   }
 
@@ -129,7 +141,8 @@ asciichat_error_t build_github_gpg_url(const char *username, char *url_out, size
   }
 
   // Construct GitHub GPG keys URL: https://github.com/username.gpg
-  int result = safe_snprintf(url_out, url_size, "https://github.com/%s.gpg", clean_username);
+  int result = safe_snprintf(url_out, url_size, "https://github.com/%s.gpg",
+                             clean_username);
   if (result < 0 || result >= (int)url_size) {
     SET_ERRNO(ERROR_STRING, "Failed to construct GitHub GPG URL");
     return ERROR_STRING;
@@ -138,14 +151,17 @@ asciichat_error_t build_github_gpg_url(const char *username, char *url_out, size
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t build_gitlab_gpg_url(const char *username, char *url_out, size_t url_size) {
+asciichat_error_t build_gitlab_gpg_url(const char *username, char *url_out,
+                                       size_t url_size) {
   if (!username || !url_out) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: username=%p, url_out=%p", username, url_out);
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid parameters: username=%p, url_out=%p", username, url_out);
     return ERROR_INVALID_PARAM;
   }
 
   if (url_size < 64) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "URL buffer too small: %zu (minimum 64)", url_size);
+    SET_ERRNO(ERROR_INVALID_PARAM, "URL buffer too small: %zu (minimum 64)",
+              url_size);
     return ERROR_INVALID_PARAM;
   }
 
@@ -158,7 +174,8 @@ asciichat_error_t build_gitlab_gpg_url(const char *username, char *url_out, size
   }
 
   // Construct GitLab GPG keys URL: https://gitlab.com/username.gpg
-  int result = safe_snprintf(url_out, url_size, "https://gitlab.com/%s.gpg", clean_username);
+  int result = safe_snprintf(url_out, url_size, "https://gitlab.com/%s.gpg",
+                             clean_username);
   if (result < 0 || result >= (int)url_size) {
     SET_ERRNO(ERROR_STRING, "Failed to construct GitLab GPG URL");
     return ERROR_STRING;
@@ -171,15 +188,19 @@ asciichat_error_t build_gitlab_gpg_url(const char *username, char *url_out, size
 // HTTPS Key Fetching Implementation
 // =============================================================================
 
-asciichat_error_t fetch_github_ssh_keys(const char *username, char ***keys_out, size_t *num_keys) {
+asciichat_error_t fetch_github_ssh_keys(const char *username, char ***keys_out,
+                                        size_t *num_keys) {
   if (!username || !keys_out || !num_keys) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: username=%p, keys_out=%p, num_keys=%p", username, keys_out, num_keys);
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid parameters: username=%p, keys_out=%p, num_keys=%p",
+              username, keys_out, num_keys);
     return ERROR_INVALID_PARAM;
   }
 
   // Build the GitHub SSH keys URL
   char url[BUFFER_SIZE_SMALL];
-  asciichat_error_t url_result = build_github_ssh_url(username, url, sizeof(url));
+  asciichat_error_t url_result =
+      build_github_ssh_url(username, url, sizeof(url));
   if (url_result != ASCIICHAT_OK) {
     return url_result;
   }
@@ -187,13 +208,15 @@ asciichat_error_t fetch_github_ssh_keys(const char *username, char ***keys_out, 
   // Fetch the keys using HTTPS
   char *response_text = NULL;
   size_t response_len = 0;
-  asciichat_error_t fetch_result = https_fetch_keys(url, &response_text, &response_len);
+  asciichat_error_t fetch_result =
+      https_fetch_keys(url, &response_text, &response_len);
   if (fetch_result != ASCIICHAT_OK) {
     return fetch_result;
   }
 
   // Parse SSH keys from the response
-  asciichat_error_t parse_result = parse_ssh_keys_from_response(response_text, response_len, keys_out, num_keys, MAX_CLIENTS);
+  asciichat_error_t parse_result = parse_ssh_keys_from_response(
+      response_text, response_len, keys_out, num_keys, MAX_CLIENTS);
 
   // Clean up response text
   SAFE_FREE(response_text);
@@ -201,15 +224,19 @@ asciichat_error_t fetch_github_ssh_keys(const char *username, char ***keys_out, 
   return parse_result;
 }
 
-asciichat_error_t fetch_gitlab_ssh_keys(const char *username, char ***keys_out, size_t *num_keys) {
+asciichat_error_t fetch_gitlab_ssh_keys(const char *username, char ***keys_out,
+                                        size_t *num_keys) {
   if (!username || !keys_out || !num_keys) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: username=%p, keys_out=%p, num_keys=%p", username, keys_out, num_keys);
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid parameters: username=%p, keys_out=%p, num_keys=%p",
+              username, keys_out, num_keys);
     return ERROR_INVALID_PARAM;
   }
 
   // Build the GitLab SSH keys URL
   char url[BUFFER_SIZE_SMALL];
-  asciichat_error_t url_result = build_gitlab_ssh_url(username, url, sizeof(url));
+  asciichat_error_t url_result =
+      build_gitlab_ssh_url(username, url, sizeof(url));
   if (url_result != ASCIICHAT_OK) {
     return url_result;
   }
@@ -217,13 +244,15 @@ asciichat_error_t fetch_gitlab_ssh_keys(const char *username, char ***keys_out, 
   // Fetch the keys using HTTPS
   char *response_text = NULL;
   size_t response_len = 0;
-  asciichat_error_t fetch_result = https_fetch_keys(url, &response_text, &response_len);
+  asciichat_error_t fetch_result =
+      https_fetch_keys(url, &response_text, &response_len);
   if (fetch_result != ASCIICHAT_OK) {
     return fetch_result;
   }
 
   // Parse SSH keys from the response
-  asciichat_error_t parse_result = parse_ssh_keys_from_response(response_text, response_len, keys_out, num_keys, MAX_CLIENTS);
+  asciichat_error_t parse_result = parse_ssh_keys_from_response(
+      response_text, response_len, keys_out, num_keys, MAX_CLIENTS);
 
   // Clean up response text
   SAFE_FREE(response_text);
@@ -231,15 +260,19 @@ asciichat_error_t fetch_gitlab_ssh_keys(const char *username, char ***keys_out, 
   return parse_result;
 }
 
-asciichat_error_t fetch_github_gpg_keys(const char *username, char ***keys_out, size_t *num_keys) {
+asciichat_error_t fetch_github_gpg_keys(const char *username, char ***keys_out,
+                                        size_t *num_keys) {
   if (!username || !keys_out || !num_keys) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: username=%p, keys_out=%p, num_keys=%p", username, keys_out, num_keys);
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid parameters: username=%p, keys_out=%p, num_keys=%p",
+              username, keys_out, num_keys);
     return ERROR_INVALID_PARAM;
   }
 
   // Build the GitHub GPG keys URL
   char url[BUFFER_SIZE_SMALL];
-  asciichat_error_t url_result = build_github_gpg_url(username, url, sizeof(url));
+  asciichat_error_t url_result =
+      build_github_gpg_url(username, url, sizeof(url));
   if (url_result != ASCIICHAT_OK) {
     return url_result;
   }
@@ -247,13 +280,15 @@ asciichat_error_t fetch_github_gpg_keys(const char *username, char ***keys_out, 
   // Fetch the keys using HTTPS
   char *response_text = NULL;
   size_t response_len = 0;
-  asciichat_error_t fetch_result = https_fetch_keys(url, &response_text, &response_len);
+  asciichat_error_t fetch_result =
+      https_fetch_keys(url, &response_text, &response_len);
   if (fetch_result != ASCIICHAT_OK) {
     return fetch_result;
   }
 
   // Parse GPG keys from the response
-  asciichat_error_t parse_result = parse_gpg_keys_from_response(response_text, response_len, keys_out, num_keys, MAX_CLIENTS);
+  asciichat_error_t parse_result = parse_gpg_keys_from_response(
+      response_text, response_len, keys_out, num_keys, MAX_CLIENTS);
 
   // Clean up response text
   SAFE_FREE(response_text);
@@ -261,15 +296,19 @@ asciichat_error_t fetch_github_gpg_keys(const char *username, char ***keys_out, 
   return parse_result;
 }
 
-asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out, size_t *num_keys) {
+asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out,
+                                        size_t *num_keys) {
   if (!username || !keys_out || !num_keys) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: username=%p, keys_out=%p, num_keys=%p", username, keys_out, num_keys);
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid parameters: username=%p, keys_out=%p, num_keys=%p",
+              username, keys_out, num_keys);
     return ERROR_INVALID_PARAM;
   }
 
   // Build the GitLab GPG keys URL
   char url[BUFFER_SIZE_SMALL];
-  asciichat_error_t url_result = build_gitlab_gpg_url(username, url, sizeof(url));
+  asciichat_error_t url_result =
+      build_gitlab_gpg_url(username, url, sizeof(url));
   if (url_result != ASCIICHAT_OK) {
     return url_result;
   }
@@ -277,13 +316,15 @@ asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out, 
   // Fetch the keys using HTTPS
   char *response_text = NULL;
   size_t response_len = 0;
-  asciichat_error_t fetch_result = https_fetch_keys(url, &response_text, &response_len);
+  asciichat_error_t fetch_result =
+      https_fetch_keys(url, &response_text, &response_len);
   if (fetch_result != ASCIICHAT_OK) {
     return fetch_result;
   }
 
   // Parse GPG keys from the response
-  asciichat_error_t parse_result = parse_gpg_keys_from_response(response_text, response_len, keys_out, num_keys, MAX_CLIENTS);
+  asciichat_error_t parse_result = parse_gpg_keys_from_response(
+      response_text, response_len, keys_out, num_keys, MAX_CLIENTS);
 
   // Clean up response text
   SAFE_FREE(response_text);
@@ -295,7 +336,11 @@ asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out, 
 // Key Parsing from HTTPS Responses
 // =============================================================================
 
-asciichat_error_t parse_ssh_keys_from_response(const char *response_text, size_t response_len, char ***keys_out, size_t *num_keys, size_t max_keys) {
+asciichat_error_t parse_ssh_keys_from_response(const char *response_text,
+                                               size_t response_len,
+                                               char ***keys_out,
+                                               size_t *num_keys,
+                                               size_t max_keys) {
   if (!response_text || !keys_out || !num_keys) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters for SSH key parsing");
     return ERROR_INVALID_PARAM;
@@ -348,7 +393,8 @@ asciichat_error_t parse_ssh_keys_from_response(const char *response_text, size_t
     *keys_out = NULL;
   });
 
-  while (parsed_keys < key_count && (line_end = strchr(line_start, '\n')) != NULL) {
+  while (parsed_keys < key_count &&
+         (line_end = strchr(line_start, '\n')) != NULL) {
     size_t line_len = line_end - line_start;
 
     // Skip empty lines
@@ -388,7 +434,11 @@ asciichat_error_t parse_ssh_keys_from_response(const char *response_text, size_t
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t parse_gpg_keys_from_response(const char *response_text, size_t response_len, char ***keys_out, size_t *num_keys, size_t max_keys) {
+asciichat_error_t parse_gpg_keys_from_response(const char *response_text,
+                                               size_t response_len,
+                                               char ***keys_out,
+                                               size_t *num_keys,
+                                               size_t max_keys) {
   (void)max_keys;
   if (!response_text || !keys_out || !num_keys) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters for GPG key parsing");
@@ -407,8 +457,10 @@ asciichat_error_t parse_gpg_keys_from_response(const char *response_text, size_t
   // Write armored block to temp file
   char temp_file[PLATFORM_MAX_PATH_LENGTH];
   int fd = -1;
-  if (platform_create_temp_file(temp_file, sizeof(temp_file), "asc_gpg_import", &fd) != 0) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to create temp file for GPG import");
+  if (platform_create_temp_file(temp_file, sizeof(temp_file), "asc_gpg_import",
+                                &fd) != 0) {
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Failed to create temp file for GPG import");
   }
 
 #ifdef _WIN32
@@ -431,15 +483,19 @@ asciichat_error_t parse_gpg_keys_from_response(const char *response_text, size_t
 
   // Import the key using gpg --import
   char import_cmd[BUFFER_SIZE_MEDIUM];
-  safe_snprintf(import_cmd, sizeof(import_cmd), "gpg --import '%s' 2>&1", temp_file);
+  safe_snprintf(import_cmd, sizeof(import_cmd), "gpg --import '%s' 2>&1",
+                temp_file);
   FILE *import_fp = NULL;
-  if (platform_popen("gpg_https_import", import_cmd, "r", &import_fp) != ASCIICHAT_OK || !import_fp) {
+  if (platform_popen("gpg_https_import", import_cmd, "r", &import_fp) !=
+          ASCIICHAT_OK ||
+      !import_fp) {
     platform_unlink(temp_file);
     return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to run gpg --import");
   }
 
   char import_output[CRYPTO_HTTPS_KEYS_IMPORT_OUTPUT_BUFFER_SIZE];
-  size_t import_len = fread(import_output, 1, sizeof(import_output) - 1, import_fp);
+  size_t import_len =
+      fread(import_output, 1, sizeof(import_output) - 1, import_fp);
   import_output[import_len] = '\0';
   platform_pclose(&import_fp);
   platform_unlink(temp_file);
@@ -447,7 +503,8 @@ asciichat_error_t parse_gpg_keys_from_response(const char *response_text, size_t
   // Extract ALL key IDs from import output (format: "gpg: key KEYID: ...")
   // GitHub often returns multiple keys in one armored block
   const char *key_marker = "gpg: key ";
-  char key_ids[CRYPTO_HTTPS_KEYS_KEY_IDS_COUNT][GPG_KEY_ID_HEX_BUFFER_SIZE]; // Support up to 16 keys
+  char key_ids[CRYPTO_HTTPS_KEYS_KEY_IDS_COUNT]
+              [GPG_KEY_ID_HEX_BUFFER_SIZE]; // Support up to 16 keys
   size_t key_count = 0;
 
   log_debug("GPG import output:\n%s", import_output);
@@ -460,7 +517,8 @@ asciichat_error_t parse_gpg_keys_from_response(const char *response_text, size_t
 
     key_line += strlen(key_marker);
     int i = 0;
-    while (i < 16 && key_line[i] != ':' && key_line[i] != ' ' && key_line[i] != '\n') {
+    while (i < 16 && key_line[i] != ':' && key_line[i] != ' ' &&
+           key_line[i] != '\n') {
       key_ids[key_count][i] = key_line[i];
       i++;
     }
@@ -474,7 +532,8 @@ asciichat_error_t parse_gpg_keys_from_response(const char *response_text, size_t
   }
 
   if (key_count == 0) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to extract any key IDs from GPG import output");
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Failed to extract any key IDs from GPG import output");
   }
 
   log_debug("Total GPG keys extracted from import: %zu", key_count);
@@ -502,7 +561,9 @@ asciichat_error_t parse_gpg_keys_from_response(const char *response_text, size_t
                   "'%s' " PLATFORM_SHELL_NULL_REDIRECT,
                   key_ids[k]);
     FILE *list_fp = NULL;
-    if (platform_popen("gpg_https_list", list_cmd, "r", &list_fp) != ASCIICHAT_OK || !list_fp) {
+    if (platform_popen("gpg_https_list", list_cmd, "r", &list_fp) !=
+            ASCIICHAT_OK ||
+        !list_fp) {
       continue; // Skip this key if we can't list it
     }
 
@@ -534,7 +595,8 @@ asciichat_error_t parse_gpg_keys_from_response(const char *response_text, size_t
       // Now we should be at the start of the fingerprint
       // Extract up to 40 hex characters
       int fpr_len = 0;
-      while (fpr_len < 40 && fpr_line[fpr_len] && fpr_line[fpr_len] != ':' && fpr_line[fpr_len] != '\n') {
+      while (fpr_len < 40 && fpr_line[fpr_len] && fpr_line[fpr_len] != ':' &&
+             fpr_line[fpr_len] != '\n') {
         fingerprint[fpr_len] = fpr_line[fpr_len];
         fpr_len++;
       }
@@ -543,11 +605,13 @@ asciichat_error_t parse_gpg_keys_from_response(const char *response_text, size_t
 
     // If fingerprint extraction failed, use the short key ID
     if (strlen(fingerprint) == 0) {
-      log_warn("Failed to extract fingerprint for key %s, using short key ID", key_ids[k]);
+      log_warn("Failed to extract fingerprint for key %s, using short key ID",
+               key_ids[k]);
       SAFE_STRNCPY(fingerprint, key_ids[k], sizeof(fingerprint));
     }
 
-    log_debug("Key %s -> fingerprint: %s (length: %zu)", key_ids[k], fingerprint, strlen(fingerprint));
+    log_debug("Key %s -> fingerprint: %s (length: %zu)", key_ids[k],
+              fingerprint, strlen(fingerprint));
 
     // Allocate and store this key in gpg:KEYID format
     size_t gpg_key_len = strlen("gpg:") + strlen(fingerprint) + 1;
@@ -557,12 +621,14 @@ asciichat_error_t parse_gpg_keys_from_response(const char *response_text, size_t
     }
 
     safe_snprintf((*keys_out)[valid_keys], gpg_key_len, "gpg:%s", fingerprint);
-    log_debug("Added valid Ed25519 key #%zu: %s", valid_keys, (*keys_out)[valid_keys]);
+    log_debug("Added valid Ed25519 key #%zu: %s", valid_keys,
+              (*keys_out)[valid_keys]);
     valid_keys++;
   }
 
   if (valid_keys == 0) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "No valid Ed25519 keys found in imported GPG keys");
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "No valid Ed25519 keys found in imported GPG keys");
   }
 
   *num_keys = valid_keys;

@@ -8,10 +8,8 @@ string(RANDOM LENGTH 12 ALPHABET 0123456789abcdef _id)
 get_filename_component(_work "${WORK_DIR}/sdk-config-${_id}" ABSOLUTE)
 set(_original "${_work}/original")
 set(_relocated "${_work}/relocated")
-file(
-  MAKE_DIRECTORY "${_original}/include/ascii-chat"
-  "${_original}/lib/cmake/ascii-chat"
-  "${_original}/bin" "${_work}/consumer")
+file(MAKE_DIRECTORY "${_original}/include/ascii-chat"
+     "${_original}/lib/cmake/ascii-chat" "${_original}/bin" "${_work}/consumer")
 set(ASCIICHAT_LIB_VERSION 0.3.0)
 set(PROJECT_VERSION 0.13.5)
 set(USE_MIMALLOC OFF)

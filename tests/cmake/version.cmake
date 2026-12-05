@@ -228,6 +228,7 @@ if(NOT ref_header MATCHES "ASCIICHAT_LIB_VERSION \"0[.]11[.]0\"")
     FATAL_ERROR "A newly reachable library tag did not update the version")
 endif()
 if(NOT ref_header MATCHES "#define PROTOCOL_VERSION_MINOR 7\n")
-  message(FATAL_ERROR
-    "A newly reachable protocol tag did not update the generated version")
+  message(
+    FATAL_ERROR
+      "A newly reachable protocol tag did not update the generated version")
 endif()

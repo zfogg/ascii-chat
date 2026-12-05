@@ -6,7 +6,8 @@
 extern "C" {
 #endif
 
-/** Suppress the automatic allocator report for commands with dedicated output. */
+/** Suppress the automatic allocator report for commands with dedicated output.
+ */
 void memory_report_set_quiet(bool quiet);
 
 #ifdef __cplusplus

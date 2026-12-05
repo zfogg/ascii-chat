@@ -43,7 +43,8 @@
 static config_option_metadata_t *g_dynamic_schema = NULL;
 static size_t g_dynamic_schema_count = 0;
 static bool g_schema_built = false;
-static char **g_dynamic_strings = NULL; // Storage for allocated strings (toml_key, cli_flag, category)
+static char **g_dynamic_strings =
+    NULL; // Storage for allocated strings (toml_key, cli_flag, category)
 static size_t g_dynamic_strings_count = 0;
 static size_t g_dynamic_strings_capacity = 0;
 
@@ -83,7 +84,8 @@ static void dashes_to_underscores(char *str) {
  * @brief Generate TOML key from group and field name
  * Format: "group.field_name" (both lowercase, underscores)
  */
-static char *generate_toml_key(const char *group, const char *field_name, char *buffer, size_t buffer_size) {
+static char *generate_toml_key(const char *group, const char *field_name,
+                               char *buffer, size_t buffer_size) {
   if (!group || !field_name || !buffer || buffer_size == 0) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid arguments");
     return NULL;
@@ -122,7 +124,8 @@ static char *generate_toml_key(const char *group, const char *field_name, char *
  * @brief Generate CLI flag from long_name
  * Format: "--long-name"
  */
-static char *generate_cli_flag(const char *long_name, char *buffer, size_t buffer_size) {
+static char *generate_cli_flag(const char *long_name, char *buffer,
+                               size_t buffer_size) {
   if (!long_name || !buffer || buffer_size < 3) { // Need at least "--" + 1 char
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid arguments");
     return NULL;
@@ -164,7 +167,8 @@ static size_t get_field_size(option_type_t type, size_t offset) {
     return sizeof(int);
   case OPTION_TYPE_DOUBLE:
     // Check if this is a float field instead of double
-    if (offset == offsetof(options_t, microphone_sensitivity) || offset == offsetof(options_t, speakers_volume)) {
+    if (offset == offsetof(options_t, microphone_sensitivity) ||
+        offset == offsetof(options_t, speakers_volume)) {
       return sizeof(float);
     }
     // Check field_size at runtime to distinguish float from double
@@ -175,13 +179,17 @@ static size_t get_field_size(option_type_t type, size_t offset) {
     return OPTIONS_BUFF_SIZE;
   case OPTION_TYPE_CALLBACK:
     // CALLBACK options store into regular options_t fields; infer by offset.
-    if (offset == offsetof(options_t, log_file) || offset == offsetof(options_t, port) || offset == offsetof(options_t, palette_custom) || offset == offsetof(options_t, yt_dlp_options)) {
+    if (offset == offsetof(options_t, log_file) ||
+        offset == offsetof(options_t, port) ||
+        offset == offsetof(options_t, palette_custom) ||
+        offset == offsetof(options_t, yt_dlp_options)) {
       return OPTIONS_BUFF_SIZE;
     }
     if (offset == offsetof(options_t, media_seek_timestamp)) {
       return sizeof(double);
     }
-    if (offset == offsetof(options_t, microphone_sensitivity) || offset == offsetof(options_t, speakers_volume)) {
+    if (offset == offsetof(options_t, microphone_sensitivity) ||
+        offset == offsetof(options_t, speakers_volume)) {
       return sizeof(float);
     }
     if (offset == offsetof(options_t, verbose_level)) {
@@ -203,7 +211,9 @@ static size_t get_field_size(option_type_t type, size_t offset) {
 /**
  * @brief Helper function to check if descriptor should be added to schema
  */
-static bool should_add_descriptor(const option_descriptor_t *desc, const option_descriptor_t **existing, size_t count) {
+static bool should_add_descriptor(const option_descriptor_t *desc,
+                                  const option_descriptor_t **existing,
+                                  size_t count) {
   if (!desc || desc->type == OPTION_TYPE_ACTION) {
     return false; // Skip actions (not an error, just filtering)
   }
@@ -227,8 +237,11 @@ static char *store_dynamic_string(const char *str) {
 
   // Grow string storage if needed
   if (g_dynamic_strings_count >= g_dynamic_strings_capacity) {
-    size_t new_capacity = g_dynamic_strings_capacity == 0 ? SCHEMA_INITIAL_STRING_CAPACITY : g_dynamic_strings_capacity * 2;
-    char **new_strings = SAFE_REALLOC(g_dynamic_strings, new_capacity * sizeof(char *), char **);
+    size_t new_capacity = g_dynamic_strings_capacity == 0
+                              ? SCHEMA_INITIAL_STRING_CAPACITY
+                              : g_dynamic_strings_capacity * 2;
+    char **new_strings =
+        SAFE_REALLOC(g_dynamic_strings, new_capacity * sizeof(char *), char **);
     if (!new_strings) {
       SET_ERRNO(ERROR_MEMORY, "Failed to allocate new strings");
       return NULL;
@@ -248,7 +261,9 @@ static char *store_dynamic_string(const char *str) {
   return stored;
 }
 
-asciichat_error_t config_schema_build_from_configs(const options_config_t **configs, size_t num_configs) {
+asciichat_error_t
+config_schema_build_from_configs(const options_config_t **configs,
+                                 size_t num_configs) {
   // Free existing dynamic schema if any
   if (g_dynamic_schema) {
     SAFE_FREE(g_dynamic_schema);
@@ -269,7 +284,8 @@ asciichat_error_t config_schema_build_from_configs(const options_config_t **conf
 
   // Count total unique descriptors (by offset) across all configs
   // Use a simple approach: collect all descriptors, then deduplicate by offset
-  const option_descriptor_t *all_descriptors[SCHEMA_OPTION_CAPACITY] = {0}; // Max expected options
+  const option_descriptor_t *all_descriptors[SCHEMA_OPTION_CAPACITY] = {
+      0}; // Max expected options
   size_t descriptor_count = 0;
 
   // Collect descriptors from all configs
@@ -285,7 +301,9 @@ asciichat_error_t config_schema_build_from_configs(const options_config_t **conf
       continue;
     }
 
-    for (size_t i = 0; i < config->num_descriptors && descriptor_count < SCHEMA_OPTION_CAPACITY; i++) {
+    for (size_t i = 0; i < config->num_descriptors &&
+                       descriptor_count < SCHEMA_OPTION_CAPACITY;
+         i++) {
       const option_descriptor_t *desc = &config->descriptors[i];
       if (!desc) {
         log_warn("Descriptor at index %zu in config %zu is NULL", i, cfg_idx);
@@ -298,7 +316,9 @@ asciichat_error_t config_schema_build_from_configs(const options_config_t **conf
   }
 
   // Allocate schema array
-  g_dynamic_schema = SAFE_MALLOC(descriptor_count * sizeof(config_option_metadata_t), config_option_metadata_t *);
+  g_dynamic_schema =
+      SAFE_MALLOC(descriptor_count * sizeof(config_option_metadata_t),
+                  config_option_metadata_t *);
   if (!g_dynamic_schema) {
     return SET_ERRNO(ERROR_MEMORY, "Failed to allocate dynamic schema");
   }
@@ -315,7 +335,8 @@ asciichat_error_t config_schema_build_from_configs(const options_config_t **conf
       continue;
     }
 
-    config_option_metadata_t *meta = &g_dynamic_schema[g_dynamic_schema_count++];
+    config_option_metadata_t *meta =
+        &g_dynamic_schema[g_dynamic_schema_count++];
     // Zero-initialize the metadata struct to ensure all fields are initialized
     memset(meta, 0, sizeof(*meta));
 
@@ -330,9 +351,11 @@ asciichat_error_t config_schema_build_from_configs(const options_config_t **conf
     // Generate TOML key: "category.field_name" (category is lowercase group,
     // field_name is long_name with dashes->underscores)
     const char *field_name = desc->long_name;
-    if (strcmp(category_buffer, "otel") == 0 && strncmp(field_name, "otel-", 5) == 0)
+    if (strcmp(category_buffer, "otel") == 0 &&
+        strncmp(field_name, "otel-", 5) == 0)
       field_name += 5;
-    if (!generate_toml_key(category_buffer, field_name, toml_key_buffer, sizeof(toml_key_buffer))) {
+    if (!generate_toml_key(category_buffer, field_name, toml_key_buffer,
+                           sizeof(toml_key_buffer))) {
       g_dynamic_schema_count--; // Skip this entry
       continue;
     }
@@ -347,7 +370,8 @@ asciichat_error_t config_schema_build_from_configs(const options_config_t **conf
     }
 
     // Generate CLI flag: "--long-name"
-    if (generate_cli_flag(desc->long_name, cli_flag_buffer, sizeof(cli_flag_buffer))) {
+    if (generate_cli_flag(desc->long_name, cli_flag_buffer,
+                          sizeof(cli_flag_buffer))) {
       meta->cli_flag = store_dynamic_string(cli_flag_buffer);
       if (!meta->cli_flag) {
         // Failed to allocate, but continue (cli_flag can be NULL)
@@ -357,7 +381,8 @@ asciichat_error_t config_schema_build_from_configs(const options_config_t **conf
     }
 
     // Set other fields
-    meta->context = OPTION_CONTEXT_BOTH; // Most options can appear in both CLI and config
+    meta->context =
+        OPTION_CONTEXT_BOTH; // Most options can appear in both CLI and config
     meta->field_offset = desc->offset;
     meta->field_size = get_field_size(meta->type, desc->offset);
     // Use builder's validate function directly - it receives the full options
@@ -393,7 +418,8 @@ asciichat_error_t config_schema_build_from_configs(const options_config_t **conf
 // Lookup Functions
 // ============================================================================
 
-const config_option_metadata_t *config_schema_get_by_toml_key(const char *toml_key) {
+const config_option_metadata_t *
+config_schema_get_by_toml_key(const char *toml_key) {
   if (!toml_key) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid arguments");
     return NULL;
@@ -406,7 +432,8 @@ const config_option_metadata_t *config_schema_get_by_toml_key(const char *toml_k
   }
 
   for (size_t i = 0; i < g_dynamic_schema_count; i++) {
-    if (g_dynamic_schema[i].toml_key && strcmp(g_dynamic_schema[i].toml_key, toml_key) == 0) {
+    if (g_dynamic_schema[i].toml_key &&
+        strcmp(g_dynamic_schema[i].toml_key, toml_key) == 0) {
       return &g_dynamic_schema[i];
     }
   }
@@ -414,8 +441,10 @@ const config_option_metadata_t *config_schema_get_by_toml_key(const char *toml_k
   return NULL;
 }
 
-const config_option_metadata_t **config_schema_get_by_category(const char *category, size_t *count) {
-  static const config_option_metadata_t *results[SCHEMA_CATEGORY_OPTION_CAPACITY]; // Max options per category
+const config_option_metadata_t **
+config_schema_get_by_category(const char *category, size_t *count) {
+  static const config_option_metadata_t
+      *results[SCHEMA_CATEGORY_OPTION_CAPACITY]; // Max options per category
   size_t result_count = 0;
 
   if (!category) {
@@ -434,8 +463,11 @@ const config_option_metadata_t **config_schema_get_by_category(const char *categ
     return NULL;
   }
 
-  for (size_t i = 0; i < g_dynamic_schema_count && result_count < SCHEMA_CATEGORY_OPTION_CAPACITY; i++) {
-    if (g_dynamic_schema[i].category && strcmp(g_dynamic_schema[i].category, category) == 0) {
+  for (size_t i = 0; i < g_dynamic_schema_count &&
+                     result_count < SCHEMA_CATEGORY_OPTION_CAPACITY;
+       i++) {
+    if (g_dynamic_schema[i].category &&
+        strcmp(g_dynamic_schema[i].category, category) == 0) {
       results[result_count++] = &g_dynamic_schema[i];
     }
   }

@@ -93,7 +93,8 @@ static asciichat_error_t bash_write_all_options(FILE *output) {
    * for_binary_help=true This matches how options_print_help_for_mode() filters
    * options for '--help' display */
   size_t binary_count = 0;
-  const option_descriptor_t *binary_opts = options_registry_get_for_display(MODE_DISCOVERY, true, &binary_count);
+  const option_descriptor_t *binary_opts =
+      options_registry_get_for_display(MODE_DISCOVERY, true, &binary_count);
 
   fprintf(output, "  # Binary-level options (same as 'ascii-chat --help')\n  "
                   "local -a binary_opts=(\n");
@@ -109,7 +110,8 @@ static asciichat_error_t bash_write_all_options(FILE *output) {
    * This matches how options_print_help_for_mode() filters for 'ascii-chat
    * server --help' */
   size_t server_count = 0;
-  const option_descriptor_t *server_opts = options_registry_get_for_display(MODE_SERVER, false, &server_count);
+  const option_descriptor_t *server_opts =
+      options_registry_get_for_display(MODE_SERVER, false, &server_count);
 
   fprintf(output, "  # Server-mode options (same as 'ascii-chat server "
                   "--help')\n  local -a server_opts=(\n");
@@ -123,7 +125,8 @@ static asciichat_error_t bash_write_all_options(FILE *output) {
 
   /* Client options - mode-specific with for_binary_help=false */
   size_t client_count = 0;
-  const option_descriptor_t *client_opts = options_registry_get_for_display(MODE_CLIENT, false, &client_count);
+  const option_descriptor_t *client_opts =
+      options_registry_get_for_display(MODE_CLIENT, false, &client_count);
 
   fprintf(output, "  # Client-mode options (same as 'ascii-chat client "
                   "--help')\n  local -a client_opts=(\n");
@@ -137,7 +140,8 @@ static asciichat_error_t bash_write_all_options(FILE *output) {
 
   /* Mirror options - mode-specific with for_binary_help=false */
   size_t mirror_count = 0;
-  const option_descriptor_t *mirror_opts = options_registry_get_for_display(MODE_MIRROR, false, &mirror_count);
+  const option_descriptor_t *mirror_opts =
+      options_registry_get_for_display(MODE_MIRROR, false, &mirror_count);
 
   fprintf(output, "  # Mirror-mode options (same as 'ascii-chat mirror "
                   "--help')\n  local -a mirror_opts=(\n");
@@ -151,7 +155,9 @@ static asciichat_error_t bash_write_all_options(FILE *output) {
 
   /* Discovery-service options */
   size_t discovery_svc_count = 0;
-  const option_descriptor_t *discovery_svc_opts = options_registry_get_for_display(MODE_DISCOVERY_SERVICE, false, &discovery_svc_count);
+  const option_descriptor_t *discovery_svc_opts =
+      options_registry_get_for_display(MODE_DISCOVERY_SERVICE, false,
+                                       &discovery_svc_count);
 
   fprintf(output, "  # Discovery-service options (same as 'ascii-chat "
                   "discovery-service --help')\n  local -a "
@@ -165,7 +171,8 @@ static asciichat_error_t bash_write_all_options(FILE *output) {
   fprintf(output, "  )\n\n");
 
   size_t mcp_count = 0;
-  const option_descriptor_t *mcp_opts = options_registry_get_for_display(MODE_MCP_SERVER, false, &mcp_count);
+  const option_descriptor_t *mcp_opts =
+      options_registry_get_for_display(MODE_MCP_SERVER, false, &mcp_count);
   fprintf(output, "  local -a mcp_opts=(\n");
   for (size_t i = 0; i < mcp_count; i++) {
     bash_write_option(output, &mcp_opts[i]);
@@ -181,11 +188,13 @@ static asciichat_error_t bash_write_all_options(FILE *output) {
  */
 static void bash_write_enum_cases(FILE *output) {
   size_t combined_count = 0;
-  option_descriptor_t *combined_opts = completions_collect_all_modes_unique(&combined_count);
+  option_descriptor_t *combined_opts =
+      completions_collect_all_modes_unique(&combined_count);
 
   // Also add binary-level options (--log-level, --log-file, etc.)
   size_t binary_count = 0;
-  const option_descriptor_t *binary_opts = options_registry_get_for_display(MODE_DISCOVERY, true, &binary_count);
+  const option_descriptor_t *binary_opts =
+      options_registry_get_for_display(MODE_DISCOVERY, true, &binary_count);
 
   if (binary_opts) {
     for (size_t i = 0; i < binary_count; i++) {
@@ -199,7 +208,9 @@ static void bash_write_enum_cases(FILE *output) {
       }
       if (!already_has) {
         combined_count++;
-        option_descriptor_t *temp = (option_descriptor_t *)SAFE_REALLOC(combined_opts, combined_count * sizeof(option_descriptor_t), option_descriptor_t *);
+        option_descriptor_t *temp = (option_descriptor_t *)SAFE_REALLOC(
+            combined_opts, combined_count * sizeof(option_descriptor_t),
+            option_descriptor_t *);
         if (temp) {
           combined_opts = temp;
           combined_opts[combined_count - 1] = binary_opts[i];
@@ -219,7 +230,8 @@ static void bash_write_enum_cases(FILE *output) {
 
     // Skip options with no enum or examples
     bool has_examples = meta->examples && meta->examples[0] != NULL;
-    if (meta->input_type != OPTION_INPUT_ENUM && !has_examples && meta->numeric_range.max == 0) {
+    if (meta->input_type != OPTION_INPUT_ENUM && !has_examples &&
+        meta->numeric_range.max == 0) {
       continue;
     }
 
@@ -231,7 +243,8 @@ static void bash_write_enum_cases(FILE *output) {
     fprintf(output, "    COMPREPLY=($(compgen -W \"");
 
     // Write enum values
-    if (meta->input_type == OPTION_INPUT_ENUM && meta->enum_values && meta->enum_values[0] != NULL) {
+    if (meta->input_type == OPTION_INPUT_ENUM && meta->enum_values &&
+        meta->enum_values[0] != NULL) {
       for (size_t j = 0; meta->enum_values[j] != NULL; j++) {
         fprintf(output, "%s", meta->enum_values[j]);
         if (meta->enum_values[j + 1] != NULL) {
@@ -253,7 +266,9 @@ static void bash_write_enum_cases(FILE *output) {
       if (meta->numeric_range.min == 1 && meta->numeric_range.max == 9) {
         fprintf(output, "1 2 3 4 5 6 7 8 9");
       } else if (meta->numeric_range.max > 0) {
-        fprintf(output, "%d %d %d", meta->numeric_range.min, (meta->numeric_range.min + meta->numeric_range.max) / 2, meta->numeric_range.max);
+        fprintf(output, "%d %d %d", meta->numeric_range.min,
+                (meta->numeric_range.min + meta->numeric_range.max) / 2,
+                meta->numeric_range.max);
       }
     }
 
@@ -269,34 +284,38 @@ static void bash_write_enum_cases(FILE *output) {
  * Write completion logic
  */
 static void bash_write_completion_logic(FILE *output) {
-  fprintf(output, "  # Modes\n"
-                  "  local modes=\"server client mirror discovery-service mcp-server\"\n"
-                  "\n"
-                  "  # Detect which mode we're in\n"
-                  "  local mode=\"\"\n"
-                  "  local i\n"
-                  "  for ((i = 1; i < cword; i++)); do\n"
-                  "    case \"${words[i]}\" in\n"
-                  "    server | client | mirror | discovery-service | mcp-server)\n"
-                  "      mode=\"${words[i]}\"\n"
-                  "      break\n"
-                  "      ;;\n"
-                  "    esac\n"
-                  "  done\n"
-                  "\n"
-                  "  case \"$prev\" in\n"
-                  "  # Options that take file paths\n");
+  fprintf(
+      output,
+      "  # Modes\n"
+      "  local modes=\"server client mirror discovery-service mcp-server\"\n"
+      "\n"
+      "  # Detect which mode we're in\n"
+      "  local mode=\"\"\n"
+      "  local i\n"
+      "  for ((i = 1; i < cword; i++)); do\n"
+      "    case \"${words[i]}\" in\n"
+      "    server | client | mirror | discovery-service | mcp-server)\n"
+      "      mode=\"${words[i]}\"\n"
+      "      break\n"
+      "      ;;\n"
+      "    esac\n"
+      "  done\n"
+      "\n"
+      "  case \"$prev\" in\n"
+      "  # Options that take file paths\n");
 
   // Generate file path options dynamically from registry (collect from all
   // modes)
   size_t combined_count = 0;
-  option_descriptor_t *combined_opts = completions_collect_all_modes_unique(&combined_count);
+  option_descriptor_t *combined_opts =
+      completions_collect_all_modes_unique(&combined_count);
 
   if (combined_opts) {
     bool first = true;
     for (size_t i = 0; i < combined_count; i++) {
       const option_descriptor_t *opt = &combined_opts[i];
-      const option_metadata_t *meta = options_registry_get_metadata(opt->long_name);
+      const option_metadata_t *meta =
+          options_registry_get_metadata(opt->long_name);
 
       if (meta && meta->input_type == OPTION_INPUT_FILEPATH) {
         if (!first) {
@@ -323,62 +342,64 @@ static void bash_write_completion_logic(FILE *output) {
   /* Write enum cases */
   bash_write_enum_cases(output);
 
-  fprintf(output, "  esac\n"
-                  "\n"
-                  "  # If current word starts with -, complete options\n"
-                  "  if [[ \"$cur\" == -* ]]; then\n"
-                  "    local -a opts_to_complete\n"
-                  "\n"
-                  "    case \"$mode\" in\n"
-                  "    client)\n"
-                  "      opts_to_complete=(\"${binary_opts[@]}\" \"${client_opts[@]}\")\n"
-                  "      ;;\n"
-                  "    server)\n"
-                  "      opts_to_complete=(\"${binary_opts[@]}\" \"${server_opts[@]}\")\n"
-                  "      ;;\n"
-                  "    mirror)\n"
-                  "      opts_to_complete=(\"${binary_opts[@]}\" \"${mirror_opts[@]}\")\n"
-                  "      ;;\n"
-                  "    mcp-server)\n"
-                  "      opts_to_complete=(\"${binary_opts[@]}\" \"${mcp_opts[@]}\")\n"
-                  "      ;;\n"
-                  "    *)\n"
-                  "      opts_to_complete=(\"${binary_opts[@]}\")\n"
-                  "      ;;\n"
-                  "    esac\n"
-                  "\n"
-                  "    # Generate completions with help text\n"
-                  "    local -a completions\n"
-                  "    for ((i = 0; i < ${#opts_to_complete[@]}; i += 2)); do\n"
-                  "      if [[ \"${opts_to_complete[i]}\" == \"$cur\"* ]]; then\n"
-                  "        completions+=(\"${opts_to_complete[i]}\")\n"
-                  "      fi\n"
-                  "    done\n"
-                  "\n"
-                  "    if [[ ${#completions[@]} -gt 0 ]]; then\n"
-                  "      if compopt &>/dev/null 2>&1; then\n"
-                  "        compopt -o nosort 2>/dev/null || true\n"
-                  "        COMPREPLY=()\n"
-                  "        for opt in \"${completions[@]}\"; do\n"
-                  "          for ((i = 0; i < ${#opts_to_complete[@]}; i += 2)); do\n"
-                  "            if [[ \"${opts_to_complete[i]}\" == \"$opt\" ]]; then\n"
-                  "              COMPREPLY+=(\"$opt	${opts_to_complete[i+1]}\")\n"
-                  "              break\n"
-                  "            fi\n"
-                  "          done\n"
-                  "        done\n"
-                  "      else\n"
-                  "        COMPREPLY=($(compgen -W \"${completions[*]}\" -- \"$cur\"))\n"
-                  "      fi\n"
-                  "    fi\n"
-                  "    return\n"
-                  "  fi\n"
-                  "\n"
-                  "  # If no mode specified yet, suggest modes\n"
-                  "  if [[ -z \"$mode\" ]]; then\n"
-                  "    COMPREPLY=($(compgen -W \"$modes\" -- \"$cur\"))\n"
-                  "    return\n"
-                  "  fi\n");
+  fprintf(
+      output,
+      "  esac\n"
+      "\n"
+      "  # If current word starts with -, complete options\n"
+      "  if [[ \"$cur\" == -* ]]; then\n"
+      "    local -a opts_to_complete\n"
+      "\n"
+      "    case \"$mode\" in\n"
+      "    client)\n"
+      "      opts_to_complete=(\"${binary_opts[@]}\" \"${client_opts[@]}\")\n"
+      "      ;;\n"
+      "    server)\n"
+      "      opts_to_complete=(\"${binary_opts[@]}\" \"${server_opts[@]}\")\n"
+      "      ;;\n"
+      "    mirror)\n"
+      "      opts_to_complete=(\"${binary_opts[@]}\" \"${mirror_opts[@]}\")\n"
+      "      ;;\n"
+      "    mcp-server)\n"
+      "      opts_to_complete=(\"${binary_opts[@]}\" \"${mcp_opts[@]}\")\n"
+      "      ;;\n"
+      "    *)\n"
+      "      opts_to_complete=(\"${binary_opts[@]}\")\n"
+      "      ;;\n"
+      "    esac\n"
+      "\n"
+      "    # Generate completions with help text\n"
+      "    local -a completions\n"
+      "    for ((i = 0; i < ${#opts_to_complete[@]}; i += 2)); do\n"
+      "      if [[ \"${opts_to_complete[i]}\" == \"$cur\"* ]]; then\n"
+      "        completions+=(\"${opts_to_complete[i]}\")\n"
+      "      fi\n"
+      "    done\n"
+      "\n"
+      "    if [[ ${#completions[@]} -gt 0 ]]; then\n"
+      "      if compopt &>/dev/null 2>&1; then\n"
+      "        compopt -o nosort 2>/dev/null || true\n"
+      "        COMPREPLY=()\n"
+      "        for opt in \"${completions[@]}\"; do\n"
+      "          for ((i = 0; i < ${#opts_to_complete[@]}; i += 2)); do\n"
+      "            if [[ \"${opts_to_complete[i]}\" == \"$opt\" ]]; then\n"
+      "              COMPREPLY+=(\"$opt	${opts_to_complete[i+1]}\")\n"
+      "              break\n"
+      "            fi\n"
+      "          done\n"
+      "        done\n"
+      "      else\n"
+      "        COMPREPLY=($(compgen -W \"${completions[*]}\" -- \"$cur\"))\n"
+      "      fi\n"
+      "    fi\n"
+      "    return\n"
+      "  fi\n"
+      "\n"
+      "  # If no mode specified yet, suggest modes\n"
+      "  if [[ -z \"$mode\" ]]; then\n"
+      "    COMPREPLY=($(compgen -W \"$modes\" -- \"$cur\"))\n"
+      "    return\n"
+      "  fi\n");
 }
 
 asciichat_error_t completions_generate_bash(FILE *output) {

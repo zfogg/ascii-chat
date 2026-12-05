@@ -147,12 +147,16 @@ bool ssh_agent_has_key(const public_key_t *public_key) {
   return false;
 }
 
-asciichat_error_t ssh_agent_add_key(const private_key_t *private_key, const char *key_path) {
+asciichat_error_t ssh_agent_add_key(const private_key_t *private_key,
+                                    const char *key_path) {
   if (private_key == NULL) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Cannot add key to ssh-agent: private_key is NULL");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Cannot add key to ssh-agent: private_key is NULL");
   }
   if (private_key->type != KEY_TYPE_ED25519) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Cannot add key to ssh-agent: only Ed25519 keys supported");
+    return SET_ERRNO(
+        ERROR_INVALID_PARAM,
+        "Cannot add key to ssh-agent: only Ed25519 keys supported");
   }
 
   log_debug("Adding key to ssh-agent: %s", key_path ? key_path : "(memory)");
@@ -212,7 +216,9 @@ asciichat_error_t ssh_agent_add_key(const private_key_t *private_key, const char
   if (len > max_key_path_len) {
     platform_pipe_close(pipe);
     sodium_memzero(buf, sizeof(buf));
-    return SET_ERRNO(ERROR_BUFFER_OVERFLOW, "SSH key path too long: %u bytes (max %zu)", len, max_key_path_len);
+    return SET_ERRNO(ERROR_BUFFER_OVERFLOW,
+                     "SSH key path too long: %u bytes (max %zu)", len,
+                     max_key_path_len);
   }
 
   write_u32_be(buf + pos, len);
@@ -254,19 +260,27 @@ asciichat_error_t ssh_agent_add_key(const private_key_t *private_key, const char
     log_debug("Successfully added key to ssh-agent");
     return ASCIICHAT_OK;
   } else if (response_type == 5) {
-    return SET_ERRNO(ERROR_CRYPTO, "ssh-agent rejected key (SSH_AGENT_FAILURE)");
+    return SET_ERRNO(ERROR_CRYPTO,
+                     "ssh-agent rejected key (SSH_AGENT_FAILURE)");
   } else {
-    return SET_ERRNO(ERROR_CRYPTO, "ssh-agent returned unexpected response: %d", response_type);
+    return SET_ERRNO(ERROR_CRYPTO, "ssh-agent returned unexpected response: %d",
+                     response_type);
   }
 }
 
-asciichat_error_t ssh_agent_sign(const public_key_t *public_key, const uint8_t *message, size_t message_len, uint8_t signature[ED25519_SIGNATURE_SIZE]) {
+asciichat_error_t ssh_agent_sign(const public_key_t *public_key,
+                                 const uint8_t *message, size_t message_len,
+                                 uint8_t signature[ED25519_SIGNATURE_SIZE]) {
   if (!public_key || !message || !signature) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: public_key=%p, message=%p, signature=%p", public_key, message, signature);
+    return SET_ERRNO(
+        ERROR_INVALID_PARAM,
+        "Invalid parameters: public_key=%p, message=%p, signature=%p",
+        public_key, message, signature);
   }
 
   if (public_key->type != KEY_TYPE_ED25519) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Only Ed25519 keys are supported for SSH agent signing");
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Only Ed25519 keys are supported for SSH agent signing");
   }
 
   // SSH agent protocol limits message size (typical OpenSSH agent limit is
@@ -292,7 +306,8 @@ asciichat_error_t ssh_agent_sign(const public_key_t *public_key, const uint8_t *
   // Calculate total message length
   // 1 (type) + 4 (key_blob_len) + key_blob_size + 4 (data_len) + data_size + 4
   // (flags)
-  uint32_t key_blob_size = 4 + key_type_len + 4 + 32; // string(key_type) + string(pubkey)
+  uint32_t key_blob_size =
+      4 + key_type_len + 4 + 32; // string(key_type) + string(pubkey)
   uint32_t total_len = 1 + 4 + key_blob_size + 4 + (uint32_t)message_len + 4;
 
   uint8_t *buf = SAFE_MALLOC(total_len + 4, uint8_t *); // +4 for length prefix
@@ -353,7 +368,9 @@ asciichat_error_t ssh_agent_sign(const public_key_t *public_key, const uint8_t *
   platform_pipe_close(pipe);
 
   if (read_bytes < 5) {
-    return SET_ERRNO(ERROR_CRYPTO, "Failed to read SSH agent sign response (read %zd bytes)", read_bytes);
+    return SET_ERRNO(ERROR_CRYPTO,
+                     "Failed to read SSH agent sign response (read %zd bytes)",
+                     read_bytes);
   }
 
   // Response format: uint32 length, byte type, data...
@@ -365,22 +382,30 @@ asciichat_error_t ssh_agent_sign(const public_key_t *public_key, const uint8_t *
   // Check for SSH2_AGENT_SIGN_RESPONSE (14)
   if (response_type != 14) {
     if (response_type == 5) {
-      return SET_ERRNO(ERROR_CRYPTO, "ssh-agent refused to sign (SSH_AGENT_FAILURE)");
+      return SET_ERRNO(ERROR_CRYPTO,
+                       "ssh-agent refused to sign (SSH_AGENT_FAILURE)");
     }
-    return SET_ERRNO(ERROR_CRYPTO, "ssh-agent returned unexpected response type: %d (expected 14)", response_type);
+    return SET_ERRNO(
+        ERROR_CRYPTO,
+        "ssh-agent returned unexpected response type: %d (expected 14)",
+        response_type);
   }
 
   // Parse signature blob
   // Response format: uint32 len, byte type(14), string signature_blob
   if (read_bytes < 9) {
-    return SET_ERRNO(ERROR_CRYPTO, "SSH agent response too short (no signature blob length)");
+    return SET_ERRNO(ERROR_CRYPTO,
+                     "SSH agent response too short (no signature blob length)");
   }
 
   uint32_t sig_blob_len = read_u32_be(response + 5);
   uint32_t expected_total = 4 + 1 + 4 + sig_blob_len;
 
   if ((size_t)read_bytes < expected_total) {
-    return SET_ERRNO(ERROR_CRYPTO, "SSH agent response truncated (expected %u bytes, got %zd)", expected_total, read_bytes);
+    return SET_ERRNO(
+        ERROR_CRYPTO,
+        "SSH agent response truncated (expected %u bytes, got %zd)",
+        expected_total, read_bytes);
   }
 
   // Signature blob format for Ed25519: string "ssh-ed25519", string
@@ -390,11 +415,13 @@ asciichat_error_t ssh_agent_sign(const public_key_t *public_key, const uint8_t *
   offset_sig += 4;
 
   if (offset_sig + sig_type_len + 4 > (uint32_t)read_bytes) {
-    return SET_ERRNO(ERROR_CRYPTO, "SSH agent signature blob truncated at signature type");
+    return SET_ERRNO(ERROR_CRYPTO,
+                     "SSH agent signature blob truncated at signature type");
   }
 
   // Verify signature type is "ssh-ed25519"
-  if (sig_type_len != 11 || memcmp(response + offset_sig, "ssh-ed25519", 11) != 0) {
+  if (sig_type_len != 11 ||
+      memcmp(response + offset_sig, "ssh-ed25519", 11) != 0) {
     return SET_ERRNO(ERROR_CRYPTO, "SSH agent returned non-Ed25519 signature");
   }
   offset_sig += sig_type_len;
@@ -404,16 +431,21 @@ asciichat_error_t ssh_agent_sign(const public_key_t *public_key, const uint8_t *
   offset_sig += 4;
 
   if (sig_len != 64) {
-    return SET_ERRNO(ERROR_CRYPTO, "SSH agent returned invalid Ed25519 signature length: %u (expected 64)", sig_len);
+    return SET_ERRNO(
+        ERROR_CRYPTO,
+        "SSH agent returned invalid Ed25519 signature length: %u (expected 64)",
+        sig_len);
   }
 
   if (offset_sig + 64 > (uint32_t)read_bytes) {
-    return SET_ERRNO(ERROR_CRYPTO, "SSH agent signature blob truncated at signature bytes");
+    return SET_ERRNO(ERROR_CRYPTO,
+                     "SSH agent signature blob truncated at signature bytes");
   }
 
   // Copy signature to output
   memcpy(signature, response + offset_sig, ED25519_SIGNATURE_SIZE);
 
-  log_debug("SSH agent successfully signed %zu bytes with Ed25519 key", message_len);
+  log_debug("SSH agent successfully signed %zu bytes with Ed25519 key",
+            message_len);
   return ASCIICHAT_OK;
 }

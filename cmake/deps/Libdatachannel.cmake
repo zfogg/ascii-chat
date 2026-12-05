@@ -2,7 +2,9 @@
 set(ASCIICHAT_WEBRTC_RUNTIME_DLLS ""
     CACHE INTERNAL "WebRTC sanitizer runtime" FORCE)
 # The macOS release SDK carries the complete libdatachannel archive graph.
-if(NOT (USE_MUSL OR PLATFORM_IOS OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE
+if(
+  NOT
+  (USE_MUSL OR PLATFORM_IOS OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE
         OR ASCIICHAT_MACOS_STATIC_SDK))
   find_package(LibDataChannel QUIET CONFIG)
   if(TARGET LibDataChannel::LibDataChannel)
