@@ -43,19 +43,13 @@ jobs:
           echo "SSH_AGENT_PID=$SSH_AGENT_PID" >> "$GITHUB_ENV"
 
           key_file="$(mktemp)"
-          askpass_file="$(mktemp)"
-          trap 'rm -f "$key_file" "$askpass_file"' EXIT
+          trap 'rm -f "$key_file"' EXIT
           printf '%s\n' "$AUR_PRIVATE_KEY" > "$key_file"
           chmod 600 "$key_file"
 
           if [[ -n "${AUR_KEY_PASSWORD:-}" ]]; then
-            printf '%s\n' '#!/bin/sh' 'printf "%s\\n" "\\$AUR_KEY_PASSWORD"' > "$askpass_file"
-            chmod 700 "$askpass_file"
-            export SSH_ASKPASS="$askpass_file"
-            export SSH_ASKPASS_REQUIRE=force
-            export DISPLAY=:0
+            ssh-keygen -p -P "$AUR_KEY_PASSWORD" -N "" -f "$key_file"
           fi
-
           ssh-add "$key_file" < /dev/null
 
       - name: Trust AUR host key
