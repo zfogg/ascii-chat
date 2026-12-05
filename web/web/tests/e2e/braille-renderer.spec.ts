@@ -60,7 +60,19 @@ test("the shared mirror renderer emits spatial Braille in every style and color 
           });
         }
       }
-      return results;
+      const status = wasm.OptionsBinding.patch({ matrix_rain: true }, -1);
+      if (status) throw new Error("Matrix settings rejected");
+      const matrix = mirror.convert(rgba, width, height, false) ?? "";
+      const waveform = new Float32Array(4096);
+      for (let i = 0; i < waveform.length; i++)
+        waveform[i] = Math.sin((2 * Math.PI * 440 * i) / 48000);
+      mirror.submitAudio(waveform, 0);
+      const audio = [false, true].map((fft) => {
+        if (wasm.OptionsBinding.patch({ fft }, -1))
+          throw new Error("Audio visualization settings rejected");
+        return mirror.renderAudio(40, 12, 0) ?? "";
+      });
+      return { results, matrix, audio };
     } finally {
       mirror.delete();
       session.close();
@@ -68,8 +80,10 @@ test("the shared mirror renderer emits spatial Braille in every style and color 
     }
   });
 
-  expect(frames).toHaveLength(12);
-  for (const { style, color, text } of frames) {
+  expect(frames.results).toHaveLength(12);
+  for (const output of [frames.matrix, ...frames.audio])
+    expect(output).toMatch(/[\u2801-\u28ff]/u);
+  for (const { style, color, text } of frames.results) {
     expect(text, `style=${style} color=${color}`).toContain("⠁");
     expect(text).toContain("⢀");
     expect(text.includes("\x1b[")).toBe(color !== 0);

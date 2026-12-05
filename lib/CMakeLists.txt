@@ -491,8 +491,8 @@ set_source_files_properties(
 set_property(SOURCE
     "${CMAKE_SOURCE_DIR}/lib/video/ascii/render/common.c"
     "${CMAKE_SOURCE_DIR}/lib/video/ascii/render/luminance.c"
-    "/lib/video/ascii/render/braille.c"
-    "/lib/video/ascii/render/glyph.c"
+    "${CMAKE_SOURCE_DIR}/lib/video/ascii/render/braille.c"
+    "${CMAKE_SOURCE_DIR}/lib/video/ascii/render/glyph.c"
     "${CMAKE_SOURCE_DIR}/lib/video/ascii/stabilize.c"
     "${CMAKE_SOURCE_DIR}/lib/video/ascii/output_buffer.c"
     "${CMAKE_SOURCE_DIR}/src/common/session/frame_validation.c"

@@ -1,6 +1,8 @@
 #include <catch2/catch_test_macros.hpp>
 #include <ascii-chat/common.h>
+#include <ascii-chat/options/parsers.h>
 #include <ascii-chat/options/validation.h>
+#include <initializer_list>
 #include <ascii-chat/video/ascii/ascii.h>
 #include <ascii-chat/video/ascii/palette.h>
 #include <ascii-chat/video/ascii/render/render.h>
@@ -61,6 +63,12 @@ TEST_CASE("Braille preserves the same dot geometry across styles and color depth
 }
 
 TEST_CASE("Braille selection resolves both names and requires UTF-8", "[unit][braille]") {
+  palette_type_t palette = PALETTE_UNSET;
+  REQUIRE(parse_palette_type("5", &palette, nullptr));
+  CHECK(palette == PALETTE_BRAILLE);
+  REQUIRE(parse_palette_type("6", &palette, nullptr));
+  CHECK(palette == PALETTE_CUSTOM);
+
   options_t options = options_t_new();
   options.palette_type = PALETTE_BRAILLE;
   REQUIRE(resolve_render_palette(&options, false, true) == ASCIICHAT_OK);

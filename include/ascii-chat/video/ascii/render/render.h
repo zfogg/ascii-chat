@@ -4,7 +4,6 @@
 #include <ascii-chat/video/ascii/output_buffer.h>
 #include <ascii-chat/video/ascii/simd/cells.h>
 #include <ascii-chat/video/ascii/render/types.h>
-#include <libplatform/terminal.h>
 
 typedef struct image image_t;
 

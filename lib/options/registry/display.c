@@ -219,7 +219,7 @@ const registry_entry_t g_display_entries[] = {
      &default_palette_type_value,
      sizeof(palette_type_t),
      "Palette type with which to render images to text art. Values: standard, blocks, digital, minimal, cool, "
-     "braille, custom. Some require UTF-8 output (--utf8).",
+     "braille, custom. Some require UTF-8 output (--utf8). All but 'custom' are built-in presets that all look different and nice. Try them out.",
      "DISPLAY",
      NULL,
      false,

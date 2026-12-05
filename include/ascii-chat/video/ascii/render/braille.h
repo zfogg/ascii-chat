@@ -1,5 +1,6 @@
 #pragma once
 #include <ascii-chat/video/ascii/render/render.h>
+#include <libplatform/terminal.h>
 
 #ifdef __cplusplus
 extern "C" {

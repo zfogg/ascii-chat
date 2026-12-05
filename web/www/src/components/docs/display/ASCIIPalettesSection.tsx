@@ -6,12 +6,6 @@ import type { DemoOption } from "../../demo";
 
 const PALETTE_OPTIONS: DemoOption[] = [
   {
-    id: "braille",
-    label: "Braille",
-    description: "--palette braille",
-    settings: { palette: "braille" },
-  },
-  {
     id: "blocks",
     label: "Blocks",
     description: "--palette blocks",
@@ -40,6 +34,12 @@ const PALETTE_OPTIONS: DemoOption[] = [
     label: "Standard",
     description: "--palette standard",
     settings: { palette: "standard" },
+  },
+  {
+    id: "braille",
+    label: "Braille",
+    description: "--palette braille",
+    settings: { palette: "braille" },
   },
 ];
 

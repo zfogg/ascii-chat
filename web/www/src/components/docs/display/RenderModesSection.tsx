@@ -27,12 +27,6 @@ const RENDER_MODE_OPTIONS: DemoOption[] = [
 
 const RENDERER_OPTIONS: DemoOption[] = [
   {
-    id: "braille",
-    label: "Braille",
-    description: "--renderer braille",
-    settings: { palette: "braille", renderer: TextRenderer.Braille },
-  },
-  {
     id: "glyph",
     label: "Glyph (default)",
     description: "--renderer glyph",
@@ -43,6 +37,12 @@ const RENDERER_OPTIONS: DemoOption[] = [
     label: "Luminance",
     description: "--renderer luminance",
     settings: { renderer: TextRenderer.Luminance },
+  },
+  {
+    id: "braille",
+    label: "Braille",
+    description: "--renderer braille",
+    settings: { palette: "braille", renderer: TextRenderer.Braille },
   },
 ];
 
