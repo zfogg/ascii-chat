@@ -6,12 +6,6 @@ import { MirrorDemoWidget } from "../../demo";
 
 const PALETTE_OPTIONS: DemoOption[] = [
   {
-    id: "braille",
-    label: "Braille",
-    description: "--palette braille",
-    settings: { palette: "braille" },
-  },
-  {
     id: "blocks",
     label: "Blocks",
     description: "--palette blocks",
@@ -41,6 +35,12 @@ const PALETTE_OPTIONS: DemoOption[] = [
     description: "--palette standard",
     settings: { palette: "standard" },
   },
+  {
+    id: "braille",
+    label: "Braille",
+    description: "--palette braille",
+    settings: { palette: "braille" },
+  },
 ];
 
 export default function ASCIIPalettesSection() {
@@ -55,10 +55,10 @@ export default function ASCIIPalettesSection() {
           Built-in Palettes
         </Heading>
         <p className="docs-paragraph">
-          Control which ASCII characters represent different brightness levels. Each palette has a different aesthetic:
+          Choose the characters available to the renderer. Luminance maps brightness to a character from the palette. Glyph matching compares character shapes to the image.
         </p>
         <CodeBlock language="bash">
-          {"# Built-in palettes\nascii-chat mirror --palette standard   # Default ASCII characters\nascii-chat mirror --palette blocks      # Unicode block elements\nascii-chat mirror --palette digital     # Digital/matrix style\nascii-chat mirror --palette minimal     # Minimal detail\nascii-chat mirror --palette cool        # Alternative aesthetic\n\n# Short form\nascii-chat mirror -P blocks"}
+          {"# Built-in palettes\nascii-chat mirror --palette standard   # Default ASCII characters\nascii-chat mirror --palette blocks      # Unicode block elements\nascii-chat mirror --palette digital     # Digital/matrix style\nascii-chat mirror --palette minimal     # Minimal detail\nascii-chat mirror --palette cool        # Alternative aesthetic\nascii-chat mirror --palette braille     # Braille patterns, requires UTF-8\n\n# Short form\nascii-chat mirror -P blocks"}
         </CodeBlock>
         <div className="space-y-2 mt-3">
           <div className="card-standard accent-pink">
