@@ -26,6 +26,9 @@ asciichat_error_t validate_glyph_palette(const options_t *opts) {
   if (!opts)
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Missing options for glyph palette validation");
+  if (opts->palette_type == PALETTE_BRAILLE &&
+      opts->force_utf8 == UTF8_SETTING_FALSE)
+    return SET_ERRNO(ERROR_USAGE, "--palette braille requires UTF-8 output");
   if (opts->renderer != ASCII_RENDERER_GLYPH || !opts->palette_explicit)
     return ASCIICHAT_OK;
   const palette_def_t *builtin = get_builtin_palette(opts->palette_type);
@@ -263,6 +266,8 @@ int validate_opt_palette(const char *value_str, char *error_msg,
     return PALETTE_MINIMAL;
   } else if (strcmp(value_str, OPT_PALETTE_COOL) == 0) {
     return PALETTE_COOL;
+  } else if (strcmp(value_str, OPT_PALETTE_BRAILLE) == 0) {
+    return PALETTE_BRAILLE;
   } else if (strcmp(value_str, OPT_PALETTE_CUSTOM) == 0) {
     return PALETTE_CUSTOM;
   } else {

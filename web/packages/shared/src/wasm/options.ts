@@ -40,7 +40,10 @@ export const defaultPalettes = {
   digital: "   -=≡≣▰▱◼",
   minimal: "   .-+*#",
   cool: "   ▁▂▃▄▅▆▇█",
+  braille: "⠀⠁⢁⢑⢕⢝⣝⣟⣿",
 } as const;
+export const brailleGlyphPalette =
+  "⠀⠁⠂⠄⠈⠐⠠⡀⢀⠃⠅⠆⠉⠊⠌⠘⠰⡐⡠⢁⢠⣀⠇⠋⠎⠖⠲⠴⡘⡡⡨⢑⢨⣁⣄⠏⠳⠼⡖⡙⡥⡪⢕⢦⢩⣃⣌⣰⠟⠯⡧⡺⡼⢏⢝⢫⣓⣖⣬⣱⣲⠿⡟⡯⡻⢟⢯⢾⣝⣧⣳⣵⣺⣼⡿⢿⣟⣯⣷⣻⣽⣾⣿";
 /** The glyph renderer's default atlas covers printable ASCII, from space to tilde. */
 export const defaultGlyphPalette = Array.from({ length: 95 }, (_, index) => String.fromCharCode(index + 32)).join("");
 
@@ -99,6 +102,7 @@ export const paletteTypes = {
   minimal: 4,
   cool: 5,
   custom: 6,
+  braille: 7,
 } as const;
 export type Palette = keyof typeof paletteTypes;
 const paletteNames: readonly Palette[] = [
@@ -109,6 +113,7 @@ const paletteNames: readonly Palette[] = [
   "minimal",
   "cool",
   "custom",
+  "braille",
 ];
 export function paletteName(type: number): Palette {
   const name = paletteNames[type];

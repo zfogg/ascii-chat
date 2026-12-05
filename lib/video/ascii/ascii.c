@@ -557,7 +557,9 @@ char *ascii_convert_with_buffers_stabilized(
   const ascii_render_options_t glyph_options = {
       .kind = ASCII_RENDERER_GLYPH,
       .color = glyph_color,
-      .palette = explicit_palette ? palette_chars : NULL,
+      .palette = explicit_palette ? ascii_palette_for_glyphs(caps->palette_type,
+                                                             palette_chars)
+                                  : NULL,
       .backend = simd_cells_backend(),
       .background = caps->render_mode == RENDER_MODE_BACKGROUND};
   char *ascii =

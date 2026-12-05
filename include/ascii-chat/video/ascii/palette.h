@@ -109,6 +109,8 @@ typedef enum {
   PALETTE_COOL,
   /** @brief User-defined via --palette-chars */
   PALETTE_CUSTOM,
+  /** @brief Braille dots, requiring UTF-8 output. */
+  PALETTE_BRAILLE,
   /** @brief Number of palette types (not a valid palette) */
   PALETTE_COUNT
 } palette_type_t;
@@ -215,6 +217,29 @@ typedef struct {
  * @ingroup palette
  */
 #define PALETTE_CHARS_COOL "   ▁▂▃▄▅▆▇█"
+
+/** One evenly spaced tone per dot count, in increasing luminance order. */
+#define PALETTE_CHARS_BRAILLE "⠀⠁⢁⢑⢕⢝⣝⣟⣿"
+
+/** Glyph candidates grouped by dot count. Intermediate groups retain diverse
+ * shapes and the luminance ramp's representative. At 249 UTF-8 bytes, the
+ * complete candidate set fits in a rendered frame's palette field. */
+#define PALETTE_CHARS_BRAILLE_GLYPH                                            \
+  "⠀"                                                                          \
+  "⠁⠂⠄⠈⠐⠠⡀⢀"                                                                   \
+  "⠃⠅⠆⠉⠊⠌⠘⠰⡐⡠⢁⢠⣀"                                                              \
+  "⠇⠋⠎⠖⠲⠴⡘⡡⡨⢑⢨⣁⣄"                                                              \
+  "⠏⠳⠼⡖⡙⡥⡪⢕⢦⢩⣃⣌⣰"                                                              \
+  "⠟⠯⡧⡺⡼⢏⢝⢫⣓⣖⣬⣱⣲"                                                              \
+  "⠿⡟⡯⡻⢟⢯⢾⣝⣧⣳⣵⣺⣼"                                                              \
+  "⡿⢿⣟⣯⣷⣻⣽⣾"                                                                   \
+  "⣿"
+
+/** Use the shape candidates when glyph matching a named Braille palette. */
+static inline const char *ascii_palette_for_glyphs(palette_type_t type,
+                                                   const char *palette) {
+  return type == PALETTE_BRAILLE ? PALETTE_CHARS_BRAILLE_GLYPH : palette;
+}
 
 /** @} */
 

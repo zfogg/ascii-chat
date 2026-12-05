@@ -18,7 +18,8 @@
 
 #define GLYPH_ASCII_COUNT 95
 #define GLYPH_BLOCK_COUNT 20
-#define GLYPH_COUNT (GLYPH_ASCII_COUNT + GLYPH_BLOCK_COUNT)
+#define GLYPH_BRAILLE_START (GLYPH_ASCII_COUNT + GLYPH_BLOCK_COUNT)
+#define GLYPH_COUNT (GLYPH_BRAILLE_START + 256)
 
 static int glyph_palette_index(const uint8_t *p, size_t *length) {
   if (*p >= 32 && *p <= 126) {
@@ -28,6 +29,11 @@ static int glyph_palette_index(const uint8_t *p, size_t *length) {
   if (*p == 0xe2 && p[1] == 0x96 && p[2] >= 0x80 && p[2] <= 0x93) {
     *length = 3;
     return GLYPH_ASCII_COUNT + (int)(p[2] - 0x80);
+  }
+  if (*p == 0xe2 && p[1] >= 0xa0 && p[1] <= 0xa3 && p[2] >= 0x80 &&
+      p[2] <= 0xbf) {
+    *length = 3;
+    return GLYPH_BRAILLE_START + ((p[1] & 3) << 6) + (p[2] & 63);
   }
   return -1;
 }
@@ -64,13 +70,22 @@ static void glyph_block_mask(int block, uint8_t mask[16]) {
 static uint32_t glyph_key(int index) {
   if (index < GLYPH_ASCII_COUNT)
     return (uint32_t)(index + 32);
-  uint32_t cp = 0x2580u + (uint32_t)(index - GLYPH_ASCII_COUNT);
+  uint32_t cp = index < GLYPH_BRAILLE_START
+                    ? 0x2580u + (uint32_t)(index - GLYPH_ASCII_COUNT)
+                    : 0x2800u + (uint32_t)(index - GLYPH_BRAILLE_START);
   const uint8_t bytes[4] = {(uint8_t)(0xe0u | (cp >> 12)),
                             (uint8_t)(0x80u | ((cp >> 6) & 63)),
                             (uint8_t)(0x80u | (cp & 63)), 0};
   uint32_t key = 0;
   memcpy(&key, bytes, sizeof(key));
   return key;
+}
+
+// A Braille dot occupies the two center samples of a 4x2 slot in the
+// existing fine atlas. Use Unicode's column-major dot numbering.
+static uint8_t glyph_braille_pixel(unsigned dots, int x, int y) {
+  static const unsigned bits[4][2] = {{1, 8}, {2, 16}, {4, 32}, {64, 128}};
+  return (dots & bits[y / 2][x / 4]) && (x % 4 == 1 || x % 4 == 2) ? 255 : 0;
 }
 
 bool ascii_glyph_palette_supported_impl(const char *palette) {
@@ -273,17 +288,32 @@ char *ascii_glyph_render(const image_t *image, ascii_color_t mode,
     int g = candidates[c];
     glyph_candidate_t *glyph = &glyphs[c];
     glyph->key = glyph_key(g);
-    uint8_t block_mask[16];
-    const uint8_t *mask = g < GLYPH_ASCII_COUNT ? glyph_masks[g] : block_mask;
-    if (g >= GLYPH_ASCII_COUNT)
-      glyph_block_mask(g - GLYPH_ASCII_COUNT, block_mask);
+    uint8_t generated_mask[16];
+    const uint8_t *mask =
+        g < GLYPH_ASCII_COUNT ? glyph_masks[g] : generated_mask;
+    const bool braille = g >= GLYPH_BRAILLE_START;
+    if (g >= GLYPH_ASCII_COUNT && !braille)
+      glyph_block_mask(g - GLYPH_ASCII_COUNT, generated_mask);
     glyph->fine_mean = 0;
     for (int i = 0; i < 64; ++i) {
       glyph->fine[i] =
-          g < GLYPH_ASCII_COUNT
+          braille ? glyph_braille_pixel((unsigned)(g - GLYPH_BRAILLE_START),
+                                        i % 8, i / 8)
+          : g < GLYPH_ASCII_COUNT
               ? glyph_masks_fine[g][i]
               : glyph_block_pixel(g - GLYPH_ASCII_COUNT, i % 8, i / 8);
       glyph->fine_mean += glyph->fine[i];
+    }
+    if (braille) {
+      for (int y = 0; y < 4; ++y) {
+        for (int x = 0; x < 4; ++x) {
+          const int i = y * 16 + x * 2;
+          generated_mask[y * 4 + x] =
+              (uint8_t)((glyph->fine[i] + glyph->fine[i + 1] +
+                         glyph->fine[i + 8] + glyph->fine[i + 9]) /
+                        4);
+        }
+      }
     }
     glyph->fine_mean /= 64;
     glyph->fine_energy = 0;
@@ -306,8 +336,12 @@ char *ascii_glyph_render(const image_t *image, ascii_color_t mode,
         glyph->mask_row_sum[row] += glyph->mask[row * 4 + x];
     }
     int mean = glyph->sum / 16;
+    // A full Braille cell has gaps between the dots. Give it the top tone
+    // while keeping those gaps in the fine shape mask.
     glyph->tone = glyph->sum * 255 /
-                  (g < GLYPH_ASCII_COUNT ? GLYPH_MASK_MAX_SUM : 16 * 255);
+                  (braille                 ? 16 * 127
+                   : g < GLYPH_ASCII_COUNT ? GLYPH_MASK_MAX_SUM
+                                           : 16 * 255);
     for (int i = 0; i < 16; ++i) {
       glyph->centered[i] = (int16_t)((int)mask[i] - mean);
       glyph->energy += glyph->centered[i] * glyph->centered[i];

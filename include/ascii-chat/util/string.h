@@ -41,6 +41,7 @@
  */
 
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/common/error_codes.h>
 #include <stdarg.h>
 #include <stdbool.h>
 #include <stddef.h>

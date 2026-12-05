@@ -191,6 +191,8 @@ const char *palette_type_to_string(palette_type_t type) {
     return OPT_PALETTE_MINIMAL;
   case PALETTE_COOL:
     return OPT_PALETTE_COOL;
+  case PALETTE_BRAILLE:
+    return OPT_PALETTE_BRAILLE;
   case PALETTE_CUSTOM:
     return OPT_PALETTE_CUSTOM;
   default:

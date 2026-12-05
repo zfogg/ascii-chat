@@ -81,6 +81,15 @@ acip_render_settings_prepare(acip_render_settings_t *candidate,
                                 next.palette, &next.palette_length,
                                 next.luminance))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid rendering palette");
+  if (values->renderer == ASCII_RENDERER_GLYPH &&
+      next.caps.palette_type == PALETTE_BRAILLE && values->palette_explicit &&
+      values->render_mode != RENDER_MODE_HALF_BLOCK &&
+      values->width <= IMAGE_MAX_WIDTH / 8 &&
+      values->height <= IMAGE_MAX_HEIGHT / 8) {
+    SAFE_STRNCPY(next.palette, PALETTE_CHARS_BRAILLE_GLYPH,
+                 sizeof(next.palette));
+    next.palette_length = sizeof(PALETTE_CHARS_BRAILLE_GLYPH) - 1;
+  }
   if (values->renderer == ASCII_RENDERER_GLYPH && values->palette_explicit &&
       !ascii_render_palette_supported(ASCII_RENDERER_GLYPH, next.palette))
     return SET_ERRNO(ERROR_INVALID_PARAM,

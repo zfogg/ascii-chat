@@ -38,6 +38,7 @@ export type BrowserPalette =
   | "digital"
   | "minimal"
   | "cool"
+  | "braille"
   | "custom";
 
 const COLOR_FILTER_VALUES = colorFilterValues;

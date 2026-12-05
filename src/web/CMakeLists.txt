@@ -306,6 +306,7 @@ set(LIB_SRC_COMMON
     ${LIB_ROOT}/video/ascii/render/common.c
     ${LIB_ROOT}/video/ascii/render/luminance.c
     ${LIB_ROOT}/video/ascii/render/glyph.c
+    # ${LIB_ROOT}/video/ascii/render/braille.c # Archived renderer experiment
     ${LIB_ROOT}/video/ascii/stabilize.c
     ${LIB_ROOT}/video/ascii/simd/cells.c
     ${LIB_ROOT}/video/ascii/simd/dispatch.c

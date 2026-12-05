@@ -1,5 +1,5 @@
 import { Heading } from "@ascii-chat/shared/components/Heading";
-import { defaultGlyphPalette, defaultPalettes } from "@ascii-chat/shared/wasm";
+import { brailleGlyphPalette, defaultGlyphPalette, defaultPalettes } from "@ascii-chat/shared/wasm";
 import { useEffect, useId, useRef, useState } from "react";
 import type { useCameraFrameRate } from "../../hooks/useCameraFrameRate";
 import { AsciiChatMode, getOptionHelp } from "../../utils";
@@ -29,6 +29,7 @@ export type Palette =
   | "digital"
   | "minimal"
   | "cool"
+  | "braille"
   | "custom";
 export type Animation = "matrix" | "waveform" | "fft";
 
@@ -440,7 +441,7 @@ export function BinarySettings({
 
           <Tooltip
             helpLabel="Text Art Render Algorithm"
-            text="Choose luminance mapping or experimental glyph-shape matching. Unicode palettes use luminance."
+            text="Choose luminance mapping or glyph-shape matching. Both support the Braille palette."
           >
             <div className="flex-1 min-w-[200px]">
               <label
@@ -518,6 +519,7 @@ export function BinarySettings({
                 <option value="digital">Digital</option>
                 <option value="minimal">Minimal</option>
                 <option value="cool">Cool</option>
+                <option value="braille">Braille</option>
                 <option value="custom">Custom</option>
               </select>
             </div>
@@ -547,6 +549,8 @@ export function BinarySettings({
                     && !config.paletteExplicit
                     && config.palette === "standard"
                 ? defaultGlyphPalette
+                : config.palette === "braille" && config.renderer === "glyph"
+                ? brailleGlyphPalette
                 : defaultPalettes[config.palette]}
               onChange={(event) => updatePaletteDraft(event.target.value)}
               disabled={disabled || config.palette !== "custom"}

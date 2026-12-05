@@ -96,6 +96,7 @@ if(TEST_EMISSION)
       lib/video/ascii/render/common.c
       lib/video/ascii/render/luminance.c
       lib/video/ascii/render/glyph.c
+      # lib/video/ascii/render/braille.c # Archived renderer experiment
       lib/video/ascii/stabilize.c
       lib/video/ascii/sgr.c
       lib/video/ascii/common.c

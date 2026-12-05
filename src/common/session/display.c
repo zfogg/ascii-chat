@@ -670,6 +670,7 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image,
   caps_copy.text_renderer = values->renderer;
   caps_copy.stabilize = values->stabilize;
   caps_copy.palette_explicit = values->palette_explicit;
+  caps_copy.palette_type = values->palette_type;
   terminal_color_mode_t color_mode_opt =
       (terminal_color_mode_t)values->color_mode;
   const palette_def_t *builtin = get_builtin_palette(values->palette_type);
@@ -928,6 +929,9 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image,
               "0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`"
               "abcdefghijklmnopqrstuvwxyz{|}~"
             : palette_chars;
+    if (glyph_match && explicit_palette)
+      contract_palette =
+          ascii_palette_for_glyphs(caps_copy.palette_type, contract_palette);
     SAFE_STRNCPY(rendering.palette, contract_palette,
                  sizeof(rendering.palette));
     uint32_t effects = ctx->digital_rain ? FRAME_RENDER_CONTRACT_RAIN : 0;

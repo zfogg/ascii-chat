@@ -3,6 +3,7 @@
 #include <ascii-chat/video/ascii/output_buffer.h>
 #include <ascii-chat/video/ascii/render/types.h>
 #include <ascii-chat/video/ascii/simd/cells.h>
+#include <ascii-chat/video/ascii/stabilize.h>
 #include <ascii-chat/video/rgba/image.h>
 
 typedef struct image image_t;
@@ -33,6 +34,10 @@ typedef struct {
   bool dither;
 } ascii_render_options_t;
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /**
  * Render an image using the chosen renderer. The caller frees the returned
  * text. Luminance maps one input pixel to one terminal cell. Glyph matching
@@ -44,12 +49,6 @@ char *ascii_render_image(const image_t *image,
                          const ascii_render_options_t *options);
 /** Check whether a renderer accepts a nonempty palette. */
 bool ascii_render_palette_supported(ascii_renderer_t kind, const char *palette);
-
-#include <ascii-chat/video/ascii/stabilize.h>
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 char *ascii_render(const image_t *image, const char *palette,
                    ascii_color_t color, bool background, bool dither,

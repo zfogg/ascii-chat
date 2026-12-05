@@ -256,6 +256,9 @@ char *mirror_convert_frame(mirror_render_context_t *context, uint8_t *rgba_data,
   case PALETTE_COOL:
     palette_chars = PALETTE_CHARS_COOL;
     break;
+  case PALETTE_BRAILLE:
+    palette_chars = PALETTE_CHARS_BRAILLE;
+    break;
   case PALETTE_CUSTOM:
     // Custom palette uses user-provided characters from options
     palette_chars = GET_OPTION(palette_custom);
@@ -367,6 +370,9 @@ validate_output:
               "0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`"
               "abcdefghijklmnopqrstuvwxyz{|}~"
             : palette_chars;
+    if (glyph_match && caps.palette_explicit)
+      contract_palette =
+          ascii_palette_for_glyphs(caps.palette_type, contract_palette);
     SAFE_STRNCPY(rendering.palette, contract_palette,
                  sizeof(rendering.palette));
     uint32_t effects = matrix_rain ? FRAME_RENDER_CONTRACT_RAIN : 0;
