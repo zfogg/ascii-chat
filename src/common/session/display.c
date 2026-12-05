@@ -28,6 +28,7 @@
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/common.h>
 #include <options/colorscheme.h>
+#include <ascii-chat/network/terminal_capabilities.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/tui/splash.h>
 #include <ascii-chat/tui/reconnect.h>
@@ -298,6 +299,9 @@ session_display_ctx_t *session_display_create(const session_display_config_t *co
 
   // Detect terminal capabilities
   ctx->caps = detect_terminal_capabilities(options_terminal_settings());
+  // Cache the OSC/heuristic result here. Rendering frames never queries the terminal.
+  if (colorscheme_render_background() == TERM_BACKGROUND_LIGHT)
+    ctx->caps.capabilities |= TERM_CAP_LIGHT_BACKGROUND;
 
   // Set wants_padding based on terminal output mode
   // Enable padding for all rendering modes (including snapshot) to center output
@@ -854,7 +858,8 @@ static char *session_display_create_visualization_frame(session_display_ctx_t *c
   unsigned int height = terminal_get_effective_height(GET_OPTION(height), 24);
   bool use_color =
       (ctx->caps.color_level == TERM_COLOR_TRUECOLOR || (GET_OPTION(palette_type) == PALETTE_BRAILLE && ctx->caps.color_level != TERM_COLOR_NONE)) && GET_OPTION(color) != COLOR_SETTING_FALSE;
-  int color_mode = colorscheme_current_background() == TERM_BACKGROUND_DARK ? AUDIO_VISUALIZATION_COLOR_BRIGHTER : AUDIO_VISUALIZATION_COLOR_DARKER;
+  const bool light = GET_OPTION(palette_type) == PALETTE_BRAILLE ? (ctx->caps.capabilities & TERM_CAP_LIGHT_BACKGROUND) != 0 : colorscheme_current_background() == TERM_BACKGROUND_LIGHT;
+  int color_mode = light ? AUDIO_VISUALIZATION_COLOR_DARKER : AUDIO_VISUALIZATION_COLOR_BRIGHTER;
   audio_source_t selected_audio = GET_OPTION(audio_source);
   audio_visualization_source_t visual_source = AUDIO_VISUALIZATION_SOURCE_MIX;
   if (selected_audio == AUDIO_SOURCE_MEDIA)

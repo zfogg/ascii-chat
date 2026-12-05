@@ -31,6 +31,7 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/video/rgba/image.h>
 #include <ascii-chat/video/rgba/color_filter.h>
+#include <ascii-chat/network/terminal_capabilities.h>
 #include <ascii-chat/util/aspect_ratio.h>
 #include <ascii-chat/util/overflow.h>
 #include <ascii-chat/util/time.h>
@@ -465,7 +466,8 @@ char *ascii_convert_with_buffers_stabilized(const image_t *original, const ssize
                                                   .palette = explicit_palette ? palette_chars : NULL,
                                                   .backend = simd_cells_backend(),
                                                   .background = caps->render_mode == RENDER_MODE_BACKGROUND,
-                                                  .half_block = caps->render_mode == RENDER_MODE_HALF_BLOCK};
+                                                  .half_block = caps->render_mode == RENDER_MODE_HALF_BLOCK,
+                                                  .light_terminal_background = (caps->capabilities & TERM_CAP_LIGHT_BACKGROUND) != 0};
   char *ascii = (braille || glyph_match) ? ascii_render_image(resized, &spatial_options) : image_print_with_capabilities(resized, caps, palette_chars);
   ascii_render_set_output_target(previous_output);
   ascii_stabilizer_set_target(previous_stabilizer);

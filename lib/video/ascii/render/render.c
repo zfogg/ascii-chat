@@ -17,7 +17,7 @@ char *ascii_render_image(const image_t *image, const ascii_render_options_t *opt
     return ascii_glyph_render(image, options->color, backend, options->palette, options->background);
   case ASCII_RENDERER_BRAILLE: {
     terminal_render_mode_t mode = options->half_block ? RENDER_MODE_HALF_BLOCK : options->background ? RENDER_MODE_BACKGROUND : RENDER_MODE_FOREGROUND;
-    return ascii_braille_render(image, options->color, mode, backend);
+    return ascii_braille_render(image, options->color, mode, options->light_terminal_background, backend);
   }
   }
   SET_ERRNO(ERROR_INVALID_PARAM, "Unknown ASCII renderer");

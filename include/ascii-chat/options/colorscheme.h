@@ -261,6 +261,9 @@ void rgb_to_truecolor_ansi(uint8_t r, uint8_t g, uint8_t b, char *buf, size_t si
  */
 terminal_background_t detect_terminal_background(void);
 
+/** Detect the render background once and reuse it for displays and capabilities. */
+terminal_background_t colorscheme_render_background(void);
+
 /* ============================================================================
  * Early Color Initialization (for main() before log_init)
  * ============================================================================ */

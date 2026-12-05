@@ -14,6 +14,7 @@
 
 #include <defer.h>
 #include <ascii-chat/options/colorscheme.h>
+#include <ascii-chat/common/sync.h>
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/debug/named.h>
@@ -757,6 +758,17 @@ terminal_background_t detect_terminal_background(void) {
    * This checks OSC 11 background color, environment variables, and terminal type */
   bool is_dark = terminal_has_dark_background();
   return is_dark ? TERM_BACKGROUND_DARK : TERM_BACKGROUND_LIGHT;
+}
+
+terminal_background_t colorscheme_render_background(void) {
+  static static_mutex_t lock = STATIC_MUTEX_INIT;
+  static terminal_background_t cached = TERM_BACKGROUND_UNKNOWN;
+  static_mutex_lock(&lock);
+  if (cached == TERM_BACKGROUND_UNKNOWN)
+    cached = detect_terminal_background();
+  terminal_background_t result = cached;
+  static_mutex_unlock(&lock);
+  return result;
 }
 
 /* ============================================================================

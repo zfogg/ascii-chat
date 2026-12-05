@@ -90,3 +90,36 @@ TEST_CASE("Braille selection resolves both names and requires UTF-8", "[unit][br
   caps.palette_type = PALETTE_BRAILLE;
   CHECK(ascii_convert_with_buffers(&image, 1, 1, &caps, false, false, PALETTE_BRAILLE_CONTRACT, false, nullptr, nullptr) == nullptr);
 }
+
+TEST_CASE("Braille retains equi-luminant color edges on light and dark terminals", "[unit][braille]") {
+  rgb_pixel_t samples[8];
+  for (size_t i = 0; i < 8; ++i)
+    samples[i] = i % 2 == 0 ? rgb_pixel_t{255, 0, 0} : rgb_pixel_t{0, 131, 0};
+  image_t image = {.w = 2, .h = 4, .pixels = samples};
+  ascii_render_options_t options = {.kind = ASCII_RENDERER_BRAILLE, .color = ASCII_COLOR_TRUE, .half_block = true};
+  for (bool light : {false, true}) {
+    CAPTURE(light);
+    options.light_terminal_background = light;
+    char *text = ascii_render_image(&image, &options);
+    REQUIRE(text != nullptr);
+    CHECK(strstr(text, light ? "⢸" : "⡇") != nullptr);
+    CHECK(strstr(text, light ? "\x1b[38;2;0;131;0m" : "\x1b[38;2;255;0;0m") != nullptr);
+    CHECK(strstr(text, light ? "\x1b[48;2;255;0;0m" : "\x1b[48;2;0;131;0m") != nullptr);
+    SAFE_FREE(text);
+  }
+}
+
+TEST_CASE("Braille monochrome inverts the same samples for a light terminal", "[unit][braille]") {
+  rgb_pixel_t samples[8] = {{}, {255, 255, 255}, {255, 255, 255}, {255, 255, 255}, {255, 255, 255}, {255, 255, 255}, {255, 255, 255}, {255, 255, 255}};
+  image_t image = {.w = 2, .h = 4, .pixels = samples};
+  ascii_render_options_t options = {.kind = ASCII_RENDERER_BRAILLE, .color = ASCII_COLOR_NONE, .light_terminal_background = true};
+  char *text = ascii_render_image(&image, &options);
+  REQUIRE(text != nullptr);
+  CHECK(strcmp(text, "⠁") == 0);
+  SAFE_FREE(text);
+  options.light_terminal_background = false;
+  text = ascii_render_image(&image, &options);
+  REQUIRE(text != nullptr);
+  CHECK(strcmp(text, "⣾") == 0);
+  SAFE_FREE(text);
+}

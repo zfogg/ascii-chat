@@ -15,6 +15,7 @@
 #include <options/options.h>
 #include <options/rcu.h>
 #include <ascii-chat/network/terminal_capabilities.h>
+#include <options/colorscheme.h>
 #include <libplatform/terminal.h>
 #include <ascii-chat/video/ascii/palette.h>
 #include <ascii-chat/media/codecs.h>
@@ -316,6 +317,8 @@ void session_protocol_build_capabilities(unsigned short width, unsigned short he
     caps.capabilities |= TERM_CAP_EXPLICIT_PALETTE;
   if (opts->stabilize)
     caps.capabilities |= TERM_CAP_STABILIZE;
+  if (colorscheme_render_background() == TERM_BACKGROUND_LIGHT)
+    caps.capabilities |= TERM_CAP_LIGHT_BACKGROUND;
   net_packet.capabilities = HOST_TO_NET_U32(caps.capabilities);
   net_packet.color_level = HOST_TO_NET_U32(caps.color_level);
   net_packet.color_count = HOST_TO_NET_U32(caps.color_count);

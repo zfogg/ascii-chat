@@ -148,7 +148,7 @@ char *audio_visualization_render_fft(unsigned int width, unsigned int height, au
     memcpy(cached, fft_cache.cells, cached_cells);
     memcpy(cached_colors, fft_cache.colors, cached_cells * 3);
     static_mutex_unlock(&fft_cache_mutex);
-    char *frame = visualization_encode(cached, cached_colors, false, width, height, use_color, flip_x, flip_y);
+    char *frame = visualization_encode(cached, cached_colors, false, width, height, use_color, color_mode == AUDIO_VISUALIZATION_COLOR_DARKER, flip_x, flip_y);
     SAFE_FREE(cached);
     SAFE_FREE(cached_colors);
     return frame;
@@ -253,7 +253,7 @@ char *audio_visualization_render_fft(unsigned int width, unsigned int height, au
   fft_cache.updated_ns = time_get_ns();
   fft_cache.valid = true;
   static_mutex_unlock(&fft_cache_mutex);
-  char *frame = visualization_encode(cells, colors, false, width, height, use_color, flip_x, flip_y);
+  char *frame = visualization_encode(cells, colors, false, width, height, use_color, color_mode == AUDIO_VISUALIZATION_COLOR_DARKER, flip_x, flip_y);
   SAFE_FREE(windowed);
   SAFE_FREE(power_spectrum);
   SAFE_FREE(cells);

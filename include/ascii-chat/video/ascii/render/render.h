@@ -24,7 +24,8 @@ typedef struct {
   const simd_cells_t *backend; /**< Optional; NULL selects the current SIMD backend. */
   bool background;
   bool dither;
-  bool half_block; /**< Use both colors in spatial Braille output. */
+  bool half_block;                /**< Use both colors in spatial Braille output. */
+  bool light_terminal_background; /**< Captured at display setup; used by Braille. */
 } ascii_render_options_t;
 
 /**

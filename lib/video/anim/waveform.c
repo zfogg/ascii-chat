@@ -89,7 +89,7 @@ char *audio_visualization_render_waveform(unsigned int width, unsigned int heigh
     }
   }
 
-  char *frame = visualization_encode(cells, &palette[0][0], true, width, grid_height, use_color, flip_x, flip_y);
+  char *frame = visualization_encode(cells, &palette[0][0], true, width, grid_height, use_color, color_mode == AUDIO_VISUALIZATION_COLOR_DARKER, flip_x, flip_y);
   SAFE_FREE(cells);
   SAFE_FREE(samples);
   return frame;

@@ -66,7 +66,7 @@ Patches are JavaScript objects, validated and committed atomically in C. A bad
 field or stale revision leaves the entire state unchanged.
 Custom palettes are limited to 255 UTF-8 bytes by the native options buffer.
 Use `renderer.options.palette("custom", " .:-=+*#%@")` for a custom palette,
-or select `standard`, `blocks`, `digital`, `minimal`, or `cool`. Options
+or select `standard`, `blocks`, `digital`, `minimal`, `cool`, or `braille`. The Braille preset selects `TextRenderer.Braille`, using a 2×4 grid per cell. Options
 include `width`, `height`, `color_mode`, `render_mode`, `renderer`,
 `color_filter`, `flip_x`, `flip_y`, `stabilize`, `fps`, `matrix_rain`, `zalgo`,
 `waveform`, and `fft`. `ColorMode`, `RenderMode`, `TextRenderer`, and

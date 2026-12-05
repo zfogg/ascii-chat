@@ -1,14 +1,39 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/video/ascii/palette.h>
+#include <ascii-chat/video/ascii/render/braille.h>
 #include <ascii-chat/video/ascii/render/common.h>
 #include <ascii-chat/video/terminal/ansi.h>
 
-#include <ascii-chat/video/ascii/render/braille.h>
+enum { DOT_COUNT = 8, RGB_CHANNELS = 3, SCORE_SCALE = 840 };
+typedef struct {
+  int v[RGB_CHANNELS];
+} rgb_sum_t;
+typedef struct {
+  unsigned pattern;
+  rgb_sum_t fg, bg;
+} braille_fit_t;
 
-static uint32_t braille_color(const unsigned rgb[3], unsigned count, ascii_color_t mode) {
-  uint8_t r = (uint8_t)(rgb[0] / count);
-  uint8_t g = (uint8_t)(rgb[1] / count);
-  uint8_t b = (uint8_t)(rgb[2] / count);
+// The fourth row is dots 7 and 8. The first three rows are column-major.
+static const unsigned dot_bit[DOT_COUNT] = {1, 8, 2, 16, 4, 32, 64, 128};
+
+static int dot_product(rgb_sum_t a, rgb_sum_t b) {
+  return a.v[0] * b.v[0] + a.v[1] * b.v[1] + a.v[2] * b.v[2];
+}
+
+static int distance_squared(rgb_sum_t a, rgb_sum_t b) {
+  for (size_t channel = 0; channel < RGB_CHANNELS; ++channel)
+    a.v[channel] -= b.v[channel];
+  return dot_product(a, a);
+}
+
+static rgb_sum_t average(rgb_sum_t sum, unsigned count) {
+  for (size_t channel = 0; channel < RGB_CHANNELS; ++channel)
+    sum.v[channel] /= (int)count;
+  return sum;
+}
+
+static uint32_t color_code(rgb_sum_t rgb, ascii_color_t mode) {
+  const uint8_t r = (uint8_t)rgb.v[0], g = (uint8_t)rgb.v[1], b = (uint8_t)rgb.v[2];
   if (mode == ASCII_COLOR_16)
     return rgb_to_16color(r, g, b);
   if (mode == ASCII_COLOR_256)
@@ -16,40 +41,95 @@ static uint32_t braille_color(const unsigned rgb[3], unsigned count, ascii_color
   return ((uint32_t)r << 16) | ((uint32_t)g << 8) | b;
 }
 
-/* In one-dimensional two-cluster least squares, the optimal clusters are
- * contiguous in sorted order. Test every distinct split of the eight values. */
-static int braille_contrast_threshold(const unsigned luma[8], unsigned total) {
-  unsigned sorted[8];
-  for (size_t i = 0; i < 8; ++i) {
-    size_t slot = i;
-    while (slot > 0 && sorted[slot - 1] > luma[i]) {
-      sorted[slot] = sorted[slot - 1];
-      --slot;
-    }
-    sorted[slot] = luma[i];
+static unsigned luma(rgb_sum_t pixel) {
+  return (unsigned)(77 * pixel.v[0] + 150 * pixel.v[1] + 29 * pixel.v[2]) >> 8;
+}
+
+// The input energy is constant across masks. Maximizing these scores
+// minimizes RGB squared error. The scale is divisible by all eight counts.
+static int64_t free_color_score(rgb_sum_t sum, unsigned count) {
+  static const int scale[DOT_COUNT + 1] = {0, 840, 420, 280, 210, 168, 140, 120, 105};
+  return (int64_t)dot_product(sum, sum) * scale[count];
+}
+
+static int64_t fixed_color_score(rgb_sum_t sum, unsigned count, rgb_sum_t color) {
+  return (int64_t)(2 * dot_product(sum, color) - (int)count * dot_product(color, color)) * SCORE_SCALE;
+}
+
+static braille_fit_t fit_rgb(const rgb_sum_t samples[DOT_COUNT], rgb_sum_t total, rgb_sum_t terminal_bg, bool light, terminal_render_mode_t mode, unsigned previous, bool uniform) {
+  const rgb_sum_t mean = average(total, DOT_COUNT);
+  const rgb_sum_t ink[2] = {{{0, 0, 0}}, {{255, 255, 255}}};
+  if (uniform) {
+    if (mode == RENDER_MODE_FOREGROUND)
+      return (braille_fit_t){.pattern = distance_squared(mean, terminal_bg) ? 255u : 0u, .fg = mean, .bg = terminal_bg};
+    return (braille_fit_t){.fg = ink[luma(mean) < 128], .bg = mean};
   }
 
-  unsigned low_sum = 0;
-  uint64_t best_score = 0;
-  unsigned best_weight = 1;
-  int best = 128;
-  for (unsigned count = 1; count < 8; ++count) {
-    low_sum += sorted[count - 1];
-    if (sorted[count - 1] == sorted[count])
+  braille_fit_t best = {0};
+  int64_t best_score = INT64_MIN;
+  const bool dual = mode == RENDER_MODE_HALF_BLOCK;
+  // Gray order visits every mask with one sample moving between groups.
+  // Dual-color fits are symmetric, so one representative per pair suffices.
+  const unsigned limit = dual ? 128 : 256;
+  rgb_sum_t on = {{0, 0, 0}}, off = total;
+  unsigned count = 0, pattern = 0;
+
+  for (unsigned step = 0; step < limit; ++step) {
+    if (step) {
+      // The bit that changes at each Gray-code step is its lowest set bit.
+      unsigned position = 0;
+      while (!(step & (1u << position)))
+        ++position;
+      pattern ^= dot_bit[position];
+      const bool lit = (pattern & dot_bit[position]) != 0;
+      count = lit ? count + 1 : count - 1;
+      for (size_t channel = 0; channel < RGB_CHANNELS; ++channel) {
+        const int delta = lit ? samples[position].v[channel] : -samples[position].v[channel];
+        on.v[channel] += delta;
+        off.v[channel] -= delta;
+      }
+    }
+
+    const unsigned off_count = DOT_COUNT - count;
+    int64_t score;
+    rgb_sum_t fixed_ink = ink[!light];
+    if (dual) {
+      score = free_color_score(on, count) + free_color_score(off, off_count);
+    } else if (mode == RENDER_MODE_BACKGROUND) {
+      // Keep the explicitly colored dots legible against the fitted fill.
+      if (off_count)
+        fixed_ink = ink[77 * off.v[0] + 150 * off.v[1] + 29 * off.v[2] < (int)off_count * 128 * 256];
+      score = fixed_color_score(on, count, fixed_ink) + free_color_score(off, off_count);
+    } else {
+      score = free_color_score(on, count) + fixed_color_score(off, off_count, terminal_bg);
+    }
+
+    // A tie can arise from complementary masks or equal-valued samples.
+    // Retain the previous pattern if it still attains the optimal score.
+    if (score < best_score)
       continue;
-    uint64_t difference = total * count - low_sum * 8;
-    uint64_t score = difference * difference;
-    unsigned weight = count * (8 - count);
-    if (score * best_weight > best_score * weight) {
-      best_score = score;
-      best_weight = weight;
-      best = (int)((sorted[count - 1] + sorted[count] + 1) / 2);
+    const rgb_sum_t fill = mode == RENDER_MODE_FOREGROUND ? terminal_bg : off_count ? average(off, off_count) : mean;
+    if (score == best_score && pattern != previous && !(dual && (pattern ^ 255u) == previous) &&
+        (mode != RENDER_MODE_BACKGROUND || best.pattern == previous || distance_squared(fill, terminal_bg) >= distance_squared(best.bg, terminal_bg)))
+      continue;
+
+    best_score = score;
+    best.pattern = pattern;
+    best.fg = mode == RENDER_MODE_BACKGROUND ? fixed_ink : count ? average(on, count) : mean;
+    best.bg = fill;
+    if (dual) {
+      if ((pattern ^ 255u) == previous || (pattern != previous && distance_squared(best.bg, terminal_bg) > distance_squared(best.fg, terminal_bg))) {
+        const rgb_sum_t swap = best.fg;
+        best.fg = best.bg;
+        best.bg = swap;
+        best.pattern ^= 255u;
+      }
     }
   }
   return best;
 }
 
-char *ascii_braille_render(const image_t *image, ascii_color_t color, terminal_render_mode_t mode, const simd_cells_t *ops) {
+char *ascii_braille_render(const image_t *image, ascii_color_t color, terminal_render_mode_t mode, bool light, const simd_cells_t *ops) {
   if (!image || !image->pixels || image->w < 2 || image->h < 4 || image->w % 2 || image->h % 4 || !ops || color < ASCII_COLOR_NONE || color > ASCII_COLOR_TRUE) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Braille rendering requires complete 2x4 pixel cells and a valid color mode");
     return NULL;
@@ -60,75 +140,63 @@ char *ascii_braille_render(const image_t *image, ascii_color_t color, terminal_r
   if (ascii_frame_init(&frame, &cells, " ") != ASCIICHAT_OK)
     return NULL;
 
-  // The fourth row is dots 7 and 8. The first three rows are column-major.
-  static const uint8_t dots[8] = {1, 8, 2, 16, 4, 32, 64, 128};
-  static const uint8_t tone_thresholds[8] = {16, 144, 208, 80, 112, 240, 176, 48};
+  uint8_t r, g, b;
+  terminal_get_default_background_color(light ? 1 : 0, &r, &g, &b);
+  const rgb_sum_t terminal_bg = {{r, g, b}};
+  static const unsigned tone_threshold[DOT_COUNT] = {16, 144, 208, 80, 112, 240, 176, 48};
   const char *patterns = get_builtin_palette(PALETTE_BRAILLE)->chars;
   for (size_t y = 0; y < (size_t)cells.h; ++y) {
     for (size_t x = 0; x < frame.width; ++x) {
-      rgb_pixel_t samples[8];
-      unsigned luma[8], min = 255, max = 0, total = 0;
+      ascii_temporal_cell_t *history = frame.stabilizer ? &frame.stabilizer->cells[y * frame.width + x] : NULL;
+      unsigned previous = 256;
+      if (history && history->valid) {
+        unsigned char utf8[sizeof(uint32_t)];
+        memcpy(utf8, &history->glyph, sizeof(utf8));
+        previous = ((utf8[1] & 3u) << 6) | (utf8[2] & 63u);
+      }
+
+      rgb_sum_t samples[DOT_COUNT];
+      rgb_sum_t total = {{0, 0, 0}};
+      unsigned mono_pattern = 0;
+      bool uniform = true;
       for (size_t row = 0; row < 4; ++row) {
         const rgb_pixel_t *source = image->pixels + (y * 4 + row) * (size_t)image->w + x * 2;
         for (size_t col = 0; col < 2; ++col) {
-          size_t i = row * 2 + col;
-          rgb_pixel_t p = samples[i] = source[col];
-          unsigned value = (77u * p.r + 150u * p.g + 29u * p.b) >> 8;
-          luma[i] = value;
-          total += value;
-          if (value < min)
-            min = value;
-          if (value > max)
-            max = value;
+          const size_t i = row * 2 + col;
+          const rgb_pixel_t pixel = source[col];
+          const rgb_sum_t sample = {{pixel.r, pixel.g, pixel.b}};
+          if (color == ASCII_COLOR_NONE) {
+            const unsigned brightness = luma(sample);
+            const unsigned coverage = light ? 255 - brightness : brightness;
+            int threshold = (int)tone_threshold[i];
+            if (previous < 256)
+              threshold += (previous & dot_bit[i]) ? -4 : 4;
+            if ((int)coverage >= threshold)
+              mono_pattern |= dot_bit[i];
+          } else {
+            samples[i] = sample;
+            for (size_t channel = 0; channel < RGB_CHANNELS; ++channel) {
+              total.v[channel] += sample.v[channel];
+              uniform &= sample.v[channel] == samples[0].v[channel];
+            }
+          }
         }
       }
 
-      const bool edge = max - min >= 32;
-      const int split = edge ? braille_contrast_threshold(luma, total) : 0;
-      unsigned pattern = 0, counts[2] = {0}, sums[2][3] = {{0}};
-      ascii_temporal_cell_t *history = frame.stabilizer ? &frame.stabilizer->cells[y * frame.width + x] : NULL;
-      unsigned char previous_bytes[sizeof(uint32_t)] = {0};
-      if (history && history->valid)
-        memcpy(previous_bytes, &history->glyph, sizeof(previous_bytes));
-      unsigned previous_dots = ((previous_bytes[1] & 3u) << 6) | (previous_bytes[2] & 63u);
-      for (size_t i = 0; i < 8; ++i) {
-        // Local contrast preserves edges. Ordered thresholds retain tone in flat areas.
-        int threshold = edge ? split : tone_thresholds[i];
-        if (history && history->valid && edge)
-          threshold += previous_dots & dots[i] ? -4 : 4;
-        bool lit = (int)luma[i] >= threshold;
-        if (lit)
-          pattern |= dots[i];
-        ++counts[lit];
-        sums[lit][0] += samples[i].r;
-        sums[lit][1] += samples[i].g;
-        sums[lit][2] += samples[i].b;
+      frame.fg[x] = frame.bg[x] = UINT32_MAX;
+      unsigned pattern = mono_pattern;
+      if (color != ASCII_COLOR_NONE) {
+        const braille_fit_t fit = fit_rgb(samples, total, terminal_bg, light, mode, previous, uniform);
+        pattern = fit.pattern;
+        frame.fg[x] = color_code(fit.fg, color);
+        if (mode != RENDER_MODE_FOREGROUND)
+          frame.bg[x] = color_code(fit.bg, color);
       }
-
       frame.glyph[x] = 0;
       memcpy(&frame.glyph[x], patterns + pattern * 3, 3);
       if (history) {
         history->glyph = frame.glyph[x];
         history->valid = true;
-      }
-
-      frame.fg[x] = frame.bg[x] = UINT32_MAX;
-      if (color == ASCII_COLOR_NONE)
-        continue;
-      unsigned average[3] = {sums[0][0] + sums[1][0], sums[0][1] + sums[1][1], sums[0][2] + sums[1][2]};
-      for (size_t channel = 0; channel < 3; ++channel) {
-        if (counts[0] == 0)
-          sums[0][channel] = sums[1][channel];
-        if (counts[1] == 0)
-          sums[1][channel] = sums[0][channel];
-      }
-      if (mode == RENDER_MODE_BACKGROUND) {
-        frame.bg[x] = braille_color(average, 8, color);
-        frame.fg[x] = ascii_background_contrast(color, frame.bg[x], (uint8_t)(total / 8));
-      } else {
-        frame.fg[x] = braille_color(sums[1], counts[1] ? counts[1] : 8, color);
-        if (mode == RENDER_MODE_HALF_BLOCK)
-          frame.bg[x] = braille_color(sums[0], counts[0] ? counts[0] : 8, color);
       }
     }
     ascii_emit_prepared_row(&frame.output, color, ops, frame.glyph, frame.fg, frame.bg, frame.width);

@@ -9,6 +9,7 @@
 #include <ascii-chat/network/acip/settings.h>
 #include <ascii-chat/video/anim/digital_rain.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/network/terminal_capabilities.h>
 #include <ascii-chat/stats/runtime.h>
 #include <ascii-chat/otel.h>
 #include <ascii-chat/audio/recording.h>
@@ -34,6 +35,7 @@
 #include "session/display.h"
 #include <ascii-chat/tui/splash.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/network/terminal_capabilities.h>
 #include <options/options.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/app_callbacks.h>
@@ -719,11 +721,11 @@ static void host_render_video(session_host_t *host, bool waiting_for_peer) {
       if (!caps.stabilize)
         host_forget_viewer_history(host, viewer_id);
       int cached = 0;
-      while (cached < grid_count &&
-             (grids[cached].caps.stabilize != caps.stabilize || (caps.stabilize && grids[cached].viewer_id != viewer_id) || grids[cached].width != width || grids[cached].height != height ||
-              grids[cached].caps.render_mode != caps.render_mode || grids[cached].caps.text_renderer != caps.text_renderer || grids[cached].caps.palette_type != caps.palette_type ||
-              grids[cached].caps.palette_explicit != caps.palette_explicit || grids[cached].caps.color_level != caps.color_level || grids[cached].caps.utf8_support != caps.utf8_support ||
-              grids[cached].caps.color_filter != caps.color_filter || strcmp(grids[cached].palette, palette) != 0))
+      while (cached < grid_count && (grids[cached].caps.stabilize != caps.stabilize || (caps.stabilize && grids[cached].viewer_id != viewer_id) || grids[cached].width != width ||
+                                     grids[cached].height != height || grids[cached].caps.render_mode != caps.render_mode || grids[cached].caps.text_renderer != caps.text_renderer ||
+                                     ((grids[cached].caps.capabilities ^ caps.capabilities) & TERM_CAP_LIGHT_BACKGROUND) || grids[cached].caps.palette_type != caps.palette_type ||
+                                     grids[cached].caps.palette_explicit != caps.palette_explicit || grids[cached].caps.color_level != caps.color_level ||
+                                     grids[cached].caps.utf8_support != caps.utf8_support || grids[cached].caps.color_filter != caps.color_filter || strcmp(grids[cached].palette, palette) != 0))
         ++cached;
       if (cached == grid_count) {
         grids[cached].viewer_id = viewer_id;
