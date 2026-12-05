@@ -173,7 +173,7 @@ test("fixed encoder failure permits webcam restart", async ({ page }) => {
     Object.defineProperty(window, "VideoEncoder", { value: FailingEncoder });
   });
   await page.goto(
-    `/client?test&encoding=H.264&testServerUrl=${encodeURIComponent(server.getUrl())}`,
+    `/client?test&codec=h.264&testServerUrl=${encodeURIComponent(server.getUrl())}`,
   );
   await expect(page.locator(".status")).toContainText("Connected", {
     timeout: 30000,
@@ -207,7 +207,7 @@ for (const direct of [true, false]) {
       HTMLMediaElement.prototype.play = () => Promise.reject(new Error("Injected preview failure"));
     }, direct);
     await page.goto(
-      `/client?test&encoding=raw&testServerUrl=${encodeURIComponent(server.getUrl())}`,
+      `/client?test&codec=raw&testServerUrl=${encodeURIComponent(server.getUrl())}`,
     );
     await expect(page.locator(".status")).toContainText("Connected", {
       timeout: 30000,

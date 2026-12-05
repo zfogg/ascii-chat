@@ -229,7 +229,7 @@ const registry_entry_t g_media_entries[] = {{"file",
                                              NULL,
                                              false,
                                              false,
-                                             OPTION_MODE_CLIENT | OPTION_MODE_MIRROR,
+                                             OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
                                              {0},
                                              NULL},
 

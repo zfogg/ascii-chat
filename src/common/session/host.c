@@ -27,6 +27,7 @@
 #include "session/host.h"
 #ifndef __EMSCRIPTEN__
 #include "quic_listeners.h"
+#include <ascii-chat/video/h265/decoder.h>
 #endif
 #include "session/audio.h"
 #include "session/display.h"
@@ -112,6 +113,9 @@ typedef struct {
 
   /** @brief Incoming video frame buffer (for host render thread) */
   image_t *incoming_video;
+#ifndef __EMSCRIPTEN__
+  struct video_rgb_decoder *video_decoder;
+#endif
 
   /** @brief Incoming audio ringbuffer (written by receive loop, read by render
    * thread) */
@@ -122,6 +126,10 @@ typedef struct {
 } session_host_client_t;
 
 static void host_client_release_transport(session_host_client_t *client) {
+#ifndef __EMSCRIPTEN__
+  video_rgb_decoder_destroy(client->video_decoder);
+  client->video_decoder = NULL;
+#endif
   if (client->opus_decoder) {
     opus_codec_destroy(client->opus_decoder);
     client->opus_decoder = NULL;
@@ -162,6 +170,7 @@ typedef struct host_render_history {
 typedef struct session_host {
   acip_frame_workspace_t frame_workspace; // Protected by clients_mutex.
   host_render_history_t *render_histories;
+  uint32_t video_decode_capabilities;
   /** @brief Port to listen on */
   int port;
 
@@ -350,11 +359,80 @@ asciichat_error_t session_host_destroy(session_host_t *host) {
  * ============================================================================
  */
 
+void session_host_set_video_decode_capabilities(session_host_t *host, uint32_t capabilities) {
+  if (host)
+    host->video_decode_capabilities = capabilities | VIDEO_CODEC_CAP_RGBA;
+}
+
+#ifndef __EMSCRIPTEN__
+typedef struct {
+  session_host_client_t *client;
+  image_t *replacement;
+} host_video_output_t;
+
+static bool host_admit_decoded_video(uint32_t width, uint32_t height, void *context) {
+  host_video_output_t *output = context;
+  if (width > IMAGE_MAX_WIDTH || height > IMAGE_MAX_HEIGHT)
+    return false;
+  const image_t *image = output->client->incoming_video;
+  if (image && image->w == (int)width && image->h == (int)height)
+    return true;
+  const asciichat_errno_scope_t scope = errno_checkpoint();
+  output->replacement = image_new(width, height);
+  if (!output->replacement) {
+    LOG_ERRNO_IF_SET("Discarding decoded discovery video frame");
+    errno_scope_end(scope, ASCIICHAT_ERRNO_HANDLED);
+  }
+  return output->replacement != NULL;
+}
+
+static void host_store_decoded_video(const uint8_t *pixels, size_t stride, uint32_t width, uint32_t height, void *context) {
+  host_video_output_t *output = context;
+  session_host_client_t *client = output->client;
+  image_t *image = client->incoming_video;
+  if (output->replacement) {
+    image_destroy(image);
+    client->incoming_video = image = output->replacement;
+    output->replacement = NULL;
+  }
+  const size_t row = (size_t)width * 3;
+  for (uint32_t y = 0; y < height; ++y)
+    memcpy((uint8_t *)image->pixels + y * row, pixels + y * stride, row);
+}
+#endif
+
 asciichat_error_t session_host_receive_packet(session_host_t *host, uint32_t client_id, packet_type_t ptype, const void *data, size_t len) {
   if (!host || !host->initialized || (!data && len))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid host packet");
   acip_transport_t *client_transport = session_host_get_client_transport(host, client_id);
   switch (ptype) {
+#ifndef __EMSCRIPTEN__
+  case PACKET_TYPE_IMAGE_FRAME_H264:
+  case PACKET_TYPE_IMAGE_FRAME_H265: {
+    if (!data || len <= 5)
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Missing discovery video access unit");
+    const uint8_t *bytes = data;
+    const uint32_t width = ((uint32_t)bytes[1] << 8) | bytes[2], height = ((uint32_t)bytes[3] << 8) | bytes[4];
+    const video_codec_t codec = ptype == PACKET_TYPE_IMAGE_FRAME_H264 ? VIDEO_CODEC_H264 : VIDEO_CODEC_H265;
+    mutex_lock(&host->clients_mutex);
+    asciichat_error_t result = ASCIICHAT_OK;
+    for (int i = 0; i < host->max_clients; ++i) {
+      session_host_client_t *client = &host->clients[i];
+      if (client->active && client->client_id == client_id) {
+        host_video_output_t output = {.client = client};
+        result = video_rgb_decode(&client->video_decoder, codec, width, height, bytes[0], bytes + 5, len - 5, host_admit_decoded_video, host_store_decoded_video, &output);
+        image_destroy(output.replacement);
+        break;
+      }
+    }
+    mutex_unlock(&host->clients_mutex);
+    if (result == ERROR_MEDIA_DECODE) {
+      LOG_ERRNO_IF_SET("Discarding damaged discovery video frame");
+      return ASCIICHAT_OK;
+    }
+    return result;
+  }
+#endif
   case PACKET_TYPE_IMAGE_FRAME:
     // Client sent a video frame - parse and store in incoming buffer
     if (data && len >= sizeof(image_frame_packet_t)) {
@@ -549,6 +627,10 @@ asciichat_error_t session_host_receive_packet(session_host_t *host, uint32_t cli
         host_forget_render_history(host, client_id);
         host->clients[j].video_active = false;
         host->clients[j].audio_active = false;
+#ifndef __EMSCRIPTEN__
+        video_rgb_decoder_destroy(host->clients[j].video_decoder);
+        host->clients[j].video_decoder = NULL;
+#endif
         break;
       }
     }
@@ -1701,6 +1783,11 @@ asciichat_error_t session_host_set_client_transport(session_host_t *host, uint32
         }
         state.connected_client_count = HOST_TO_NET_U32(active_count);
         state.active_client_count = HOST_TO_NET_U32(active_count);
+#ifdef __EMSCRIPTEN__
+        state.video_decode_capabilities = HOST_TO_NET_U32(host->video_decode_capabilities | VIDEO_CODEC_CAP_RGBA);
+#else
+        state.video_decode_capabilities = HOST_TO_NET_U32(video_rgb_decoder_capabilities());
+#endif
       }
       if (transport) {
         asciichat_error_t result = acip_send_server_state(transport, &state);

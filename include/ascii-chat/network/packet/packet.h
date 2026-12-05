@@ -798,8 +798,10 @@ typedef struct {
   uint32_t connected_client_count;
   /** @brief Number of clients actively sending video/audio streams */
   uint32_t active_client_count;
+  /** @brief Network-order VIDEO_CODEC_CAP_* receive mask. Raw video support is required. */
+  uint32_t video_decode_capabilities;
   /** @brief Reserved fields for future use (must be zero) */
-  uint32_t reserved[6];
+  uint32_t reserved[5];
 } /** @cond */
 PACKED_ATTR /** @endcond */ server_state_packet_t;
 

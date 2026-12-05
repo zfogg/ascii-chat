@@ -4,21 +4,21 @@
 #define WEB_CLIENT_CRYPTO_PASSWORD_BUFFER_SIZE 256
 
 #include "security.h"
-#include "session/frame_validation.h"
-#include <ascii-chat/common.h>
-#include <ascii-chat/common/protocol_constants.h>
-#include <ascii-chat/crypto/policy.h>
 #include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/network/acip/settings.h>
+#include <ascii-chat/common/protocol_constants.h>
+#include <ascii-chat/version.h>
 #include <ascii-chat/network/compression.h>
+#include "session/frame_validation.h"
 #include <ascii-chat/network/crc32.h>
+#include <ascii-chat/crypto/policy.h>
 #include <emscripten.h>
+#include <ascii-chat/common.h>
 #include <string.h>
+#include <ascii-chat/network/acip/settings.h>
 
 static acip_render_settings_t remote_render_settings;
 
-/** Effective remote state is separate from this participant's saved
- * preferences. */
+/** Effective remote state is separate from this participant's saved preferences. */
 asciichat_error_t client_settings_receive(const void *payload, size_t length) {
   acip_settings_header_t header;
   const char *json;
@@ -53,13 +53,12 @@ char *client_settings_values(void) {
 
 #include <emscripten.h>
 #include <emscripten/html5.h>
-#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdint.h>
 
 // JavaScript callback for sending complete ACIP packets from WASM to WebSocket
-// This will be called by the WASM transport to send complete packets (header +
-// payload)
+// This will be called by the WASM transport to send complete packets (header + payload)
 // clang-format off
 EM_JS(void, js_send_raw_packet, (const uint8_t *packet_data, size_t packet_len), {
   if (!Module.sendPacketCallback) {
@@ -76,28 +75,28 @@ EM_JS(void, js_send_raw_packet, (const uint8_t *packet_data, size_t packet_len),
 });
 // clang-format on
 
-#include <ascii-chat/asciichat_errno.h>
-#include <ascii-chat/common/sync.h>
-#include <ascii-chat/crypto/crypto.h>
-#include <ascii-chat/crypto/gpg/openpgp.h>
-#include <ascii-chat/crypto/handshake/client.h>
-#include <ascii-chat/crypto/handshake/common.h>
-#include <ascii-chat/crypto/ssh/ssh_keys.h>
-#include <ascii-chat/log/log.h>
-#include <ascii-chat/network/acip/acds_protocol.h>
-#include <ascii-chat/network/acip/send.h>
-#include <ascii-chat/network/acip/transport.h>
-#include <ascii-chat/network/compression.h>
-#include <ascii-chat/network/crc32.h>
-#include <ascii-chat/network/packet/packet.h>
-#include <ascii-chat/network/packet/parsing.h>
-#include <ascii-chat/video/ascii/ascii.h>
-#include <ascii-chat/video/terminal/ansi.h>
 #include <options/options.h>
 #include <options/rcu.h>
+#include <ascii-chat/common/sync.h>
+#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/crypto/crypto.h>
+#include <ascii-chat/crypto/handshake/client.h>
+#include <ascii-chat/network/acip/acds_protocol.h>
+#include <ascii-chat/crypto/ssh/ssh_keys.h>
+#include <ascii-chat/crypto/gpg/openpgp.h>
+#include <ascii-chat/crypto/handshake/common.h>
+#include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/network/packet/parsing.h>
+#include <ascii-chat/network/crc32.h>
+#include <ascii-chat/network/compression.h>
+#include <ascii-chat/network/acip/send.h>
+#include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/video/ascii/ascii.h>
+#include <ascii-chat/video/terminal/ansi.h>
 
-#include <ascii-chat/buffer.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/buffer.h>
 #include <ascii-chat/util/format.h>
 #include <ascii-chat/util/magic.h>
 #include <opus.h>
@@ -209,8 +208,7 @@ static int apply_client_crypto_options(void) {
   return 0;
 }
 
-/** Configure browser-provided authentication material for the next handshake.
- */
+/** Configure browser-provided authentication material for the next handshake. */
 int client_configure_crypto_options(const char *password, const uint8_t *identity_secret_key, const uint8_t *expected_server_public_key) {
   if (!g_initialized) {
     SET_ERRNO(ERROR_INVALID_STATE, "Client is not initialized");
@@ -302,8 +300,7 @@ int client_parse_gpg_public_key_binary(const uint8_t *key_data, size_t key_data_
   return openpgp_parse_binary_pubkey(key_data, key_data_len, public_key_out) == ASCIICHAT_OK ? 0 : -1;
 }
 
-/** Parse an unencrypted armored OpenPGP Ed25519 private key through the shared
- * C parser. */
+/** Parse an unencrypted armored OpenPGP Ed25519 private key through the shared C parser. */
 int client_parse_gpg_private_key(const char *armored_key, uint8_t *secret_key_out) {
   if (!armored_key || !secret_key_out) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid OpenPGP private key input or output");
@@ -453,9 +450,8 @@ int client_generate_keypair(void) {
     return -1;
   }
 
-  // A replacement handshake must not retain the previous connection's sequence
-  // state. Reset handshake context if previously used (reconnection / React
-  // Strict Mode remount)
+  // A replacement handshake must not retain the previous connection's sequence state.
+  // Reset handshake context if previously used (reconnection / React Strict Mode remount)
   if (g_crypto_handshake_ctx.state != CRYPTO_HANDSHAKE_DISABLED) {
     crypto_handshake_destroy(&g_crypto_handshake_ctx);
     memset(&g_crypto_handshake_ctx, 0, sizeof(g_crypto_handshake_ctx));
@@ -553,10 +549,9 @@ int client_handle_key_exchange_init(const uint8_t *packet, size_t packet_len) {
   const uint8_t *payload_src = packet + sizeof(packet_header_t);
   size_t payload_len = packet_len - sizeof(packet_header_t);
 
-  // Allocate payload copy from buffer domain (crypto function takes ownership
-  // and frees it) The raw packet pointer from JS cannot be passed directly
-  // because the crypto handshake function calls buffer_release() on the payload
-  // when done.
+  // Allocate payload copy from buffer domain (crypto function takes ownership and frees it)
+  // The raw packet pointer from JS cannot be passed directly because the crypto
+  // handshake function calls buffer_release() on the payload when done.
   uint8_t *payload = NULL;
   if (payload_len > 0) {
     payload = buffer_alloc(NULL, payload_len);
@@ -670,8 +665,7 @@ int client_handle_auth_challenge(const uint8_t *packet, size_t packet_len) {
   const uint8_t *payload_src = packet + sizeof(packet_header_t);
   size_t payload_len = packet_len - sizeof(packet_header_t);
 
-  // Allocate payload copy from buffer domain (crypto function takes ownership
-  // and frees it)
+  // Allocate payload copy from buffer domain (crypto function takes ownership and frees it)
   uint8_t *payload = NULL;
   if (payload_len > 0) {
     payload = buffer_alloc(NULL, payload_len);
@@ -717,8 +711,7 @@ int client_handle_handshake_complete(const uint8_t *packet, size_t packet_len) {
   const uint8_t *payload_src = packet + sizeof(packet_header_t);
   size_t payload_len = packet_len - sizeof(packet_header_t);
 
-  // Allocate payload copy from buffer domain (crypto function takes ownership
-  // and frees it)
+  // Allocate payload copy from buffer domain (crypto function takes ownership and frees it)
   uint8_t *payload = NULL;
   if (payload_len > 0) {
     payload = buffer_alloc(NULL, payload_len);
@@ -740,8 +733,7 @@ int client_handle_handshake_complete(const uint8_t *packet, size_t packet_len) {
   g_handshake_complete = true;
   g_connection_state = CONNECTION_STATE_CONNECTED;
 
-  // Update transport with the crypto context so ACIP can encrypt/decrypt
-  // packets
+  // Update transport with the crypto context so ACIP can encrypt/decrypt packets
   g_wasm_transport.crypto_ctx = &g_crypto_handshake_ctx.crypto_ctx;
 
   return 0;
@@ -755,8 +747,7 @@ int client_handle_handshake_complete(const uint8_t *packet, size_t packet_len) {
  * Encrypt a plaintext packet
  * @param plaintext Input plaintext data
  * @param plaintext_len Length of plaintext
- * @param ciphertext Output buffer (allocated by caller, must be at least
- * plaintext_len + crypto_aead_overhead)
+ * @param ciphertext Output buffer (allocated by caller, must be at least plaintext_len + crypto_aead_overhead)
  * @param ciphertext_size Size of ciphertext buffer
  * @param out_len Output parameter for ciphertext length
  * @return 0 on success, -1 on error
@@ -794,8 +785,7 @@ int client_encrypt_packet(const uint8_t *plaintext, size_t plaintext_len, uint8_
  * Decrypt a ciphertext packet
  * @param ciphertext Input ciphertext data
  * @param ciphertext_len Length of ciphertext
- * @param plaintext Output buffer (allocated by caller, must be at least
- * ciphertext_len)
+ * @param plaintext Output buffer (allocated by caller, must be at least ciphertext_len)
  * @param plaintext_size Size of plaintext buffer
  * @param out_len Output parameter for plaintext length
  * @return 0 on success, -1 on error
@@ -991,8 +981,7 @@ asciichat_error_t client_acds_handshake_receive(uint32_t type, const void *paylo
   return ASCIICHAT_OK;
 }
 
-/** Resolve browser inputs through the same policy as native and mobile clients.
- */
+/** Resolve browser inputs through the same policy as native and mobile clients. */
 int client_resolve_crypto_policy(bool secure, int encryption) {
   crypto_policy_t policy = {
       .transport_secure = secure,

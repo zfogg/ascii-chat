@@ -5,11 +5,18 @@ import struct
 from pathlib import Path
 
 
-def version_packet(encryption=0, feature_flags=0):
-    constants = (
-        Path(__file__).resolve().parents[3]
-        / "include/ascii-chat/common/protocol_constants.h"
-    ).read_text()
+def version_packet(binary, encryption=0, feature_flags=0):
+    for parent in Path(binary).resolve().parents:
+        for directory in ("generated", "include"):
+            header = parent / directory / "ascii-chat/version.h"
+            if header.is_file():
+                break
+        else:
+            continue
+        break
+    else:
+        raise FileNotFoundError(f"Cannot locate the generated version.h for {binary}")
+    constants = header.read_text(encoding="utf-8")
     versions = []
     for part in ("MAJOR", "MINOR", "PATCH"):
         match = re.search(

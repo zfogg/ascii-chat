@@ -10,6 +10,13 @@
 #define ASCII_CHAT_VERSION_MINOR @PROJECT_VERSION_MINOR@
 #define ASCII_CHAT_VERSION_PATCH @PROJECT_VERSION_PATCH@
 #define ASCII_CHAT_VERSION_STRING "@PROJECT_VERSION@"
+#define ASCIICHAT_LIB_VERSION "@ASCIICHAT_LIB_VERSION@"
+#define ASCIICHAT_LIB_VERSION_MAJOR @ASCIICHAT_LIB_VERSION_MAJOR@
+#define ASCIICHAT_LIB_VERSION_MINOR @ASCIICHAT_LIB_VERSION_MINOR@
+#define ASCIICHAT_LIB_VERSION_PATCH @ASCIICHAT_LIB_VERSION_PATCH@
+#define PROTOCOL_VERSION_MAJOR @ASCIICHAT_PROTOCOL_VERSION_MAJOR@
+#define PROTOCOL_VERSION_MINOR @ASCIICHAT_PROTOCOL_VERSION_MINOR@
+#define PROTOCOL_VERSION_PATCH @ASCIICHAT_PROTOCOL_VERSION_PATCH@
 #define ASCII_CHAT_GIT_VERSION "@GIT_VERSION_STRING@"
 #define ASCII_CHAT_GIT_COMMIT_HASH "@GIT_COMMIT_HASH@"
 #define ASCII_CHAT_GIT_IS_DIRTY @GIT_IS_DIRTY@
@@ -39,6 +46,10 @@
 #define ASCII_CHAT_DOT_ASCII_CHAT_STRING \
   ASCII_CHAT_DOT_COMMENT_STRING "\n"     \
                                 "coded with 🖤 by Zachary Fogg <me@zfo.gg>"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 // Runtime version accessors
 const char *ascii_chat_get_version(void);
@@ -77,3 +88,7 @@ semantic_version_t version_parse(const char *version_string);
  * @return -1 if a < b, 0 if a == b, 1 if a > b
  */
 int version_compare(semantic_version_t a, semantic_version_t b);
+
+#ifdef __cplusplus
+}
+#endif

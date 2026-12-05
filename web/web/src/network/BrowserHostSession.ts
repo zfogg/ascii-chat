@@ -14,6 +14,7 @@ const HOST_START_TIMEOUT_MS = 30_000;
 
 type Peer = {
   outbound?: OutboundQueue;
+  channel?: RTCDataChannel;
   pc: RTCPeerConnection;
   bridge: WebRTCBridge | null;
   crypto: BrowserSession | null;
@@ -273,11 +274,7 @@ export class BrowserHostSession implements ClientSession {
             );
           }
         };
-        const channel = pc.createDataChannel("acip", {
-          negotiated: true,
-          id: 0,
-          ordered: true,
-        });
+        pc.ondatachannel = ({ channel }) => this.attachPeerChannel(key, remote, channel);
         remote.crypto = await BrowserSession.create(
           {
             ...this.options.cryptoOptions,
@@ -294,47 +291,6 @@ export class BrowserHostSession implements ClientSession {
           remote.crypto.close();
           return;
         }
-        channel.onopen = () => {
-          if (this.closed) return;
-          remote.bridge = new WebRTCBridge(
-            channel,
-            (bytes) => {
-              try {
-                const decoded = remote.crypto!.receive(bytes);
-                if (remote.crypto!.ready && !remote.id) {
-                  remote.id = this.runtime!.addClient();
-                  if (!remote.id) {
-                    throw new Error("Cannot admit authenticated peer");
-                  }
-                  this.options.onProgress?.(
-                    "Hosting — peer security negotiated",
-                  );
-                }
-                if (!decoded) return;
-                const parsed = processClientEvent({
-                  type: "receive-transport-packet",
-                  packet: decoded,
-                });
-                if (parsed.code || !parsed.packet) {
-                  throw new Error(
-                    `Peer packet parsing failed (${parsed.code})`,
-                  );
-                }
-                const packet = parsed.packet;
-                this.receive(remote.id, packet.type, decoded.slice(22));
-              } catch (error) {
-                this.removePeer(key);
-                this.options.onProgress?.(`Peer rejected: ${String(error)}`);
-              }
-            },
-            () => this.removePeer(key),
-            pc.sctp?.maxMessageSize,
-          );
-          remote.crypto!.flush();
-        };
-        channel.onclose = () => {
-          if (!this.closed) this.removePeer(key);
-        };
       }
       if (type === AcdsType.SDP) {
         const description = parseSignal(
@@ -344,6 +300,17 @@ export class BrowserHostSession implements ClientSession {
         ) as RTCSessionDescriptionInit;
         if (description.type !== "offer") {
           throw new Error("Expected a participant offer.");
+        }
+        if (
+          !peer.channel
+          && description.sdp?.split(/\r?\n/).includes("a=dcmap:0 label=\"acip\"")
+        ) {
+          const channel = peer.pc.createDataChannel("acip", {
+            negotiated: true,
+            id: 0,
+            ordered: true,
+          });
+          this.attachPeerChannel(key, peer, channel);
         }
         await peer.pc.setRemoteDescription(description);
         for (const candidate of peer.ice.splice(0)) {
@@ -367,6 +334,49 @@ export class BrowserHostSession implements ClientSession {
         else peer.ice.push(ice);
       }
     }
+  }
+  private attachPeerChannel(key: string, peer: Peer, channel: RTCDataChannel) {
+    if (this.closed || peer.channel || channel.label !== "acip") {
+      channel.close();
+      return;
+    }
+    peer.channel = channel;
+    const open = () => {
+      if (this.closed) return;
+      peer.bridge = new WebRTCBridge(
+        channel,
+        (bytes) => {
+          try {
+            const decoded = peer.crypto!.receive(bytes);
+            if (peer.crypto!.ready && !peer.id) {
+              peer.id = this.runtime!.addClient();
+              if (!peer.id) throw new Error("Cannot admit authenticated peer");
+              this.options.onProgress?.("Hosting — peer security negotiated");
+            }
+            if (!decoded) return;
+            const parsed = processClientEvent({
+              type: "receive-transport-packet",
+              packet: decoded,
+            });
+            if (parsed.code || !parsed.packet) {
+              throw new Error(`Peer packet parsing failed (${parsed.code})`);
+            }
+            this.receive(peer.id, parsed.packet.type, decoded.slice(22));
+          } catch (error) {
+            this.removePeer(key);
+            this.options.onProgress?.(`Peer rejected: ${String(error)}`);
+          }
+        },
+        () => this.removePeer(key),
+        peer.pc.sctp?.maxMessageSize,
+      );
+      peer.crypto!.flush();
+    };
+    channel.onclose = () => {
+      if (!this.closed) this.removePeer(key);
+    };
+    if (channel.readyState === "open") open();
+    else channel.onopen = open;
   }
   private receive(id: number, type: number, payload: Uint8Array) {
     // A reporting participant does not terminate the host or other participants.

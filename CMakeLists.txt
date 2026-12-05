@@ -541,16 +541,8 @@ ascii_query_finalize()
 if(BUILD_WEB)
   message(
     STATUS "Web components ${BoldGreen}enabled${ColorReset} (BUILD_WEB=ON)")
-  # Only use add_subdirectory for native build if Emscripten not found
-  # (Emscripten build is handled separately with correct toolchain below)
-  if(NOT EMSCRIPTEN_TOOLCHAIN_FILE)
-    add_subdirectory(${CMAKE_SOURCE_DIR}/src/web ${CMAKE_BINARY_DIR}/web)
-    get_property(
-      _defer_web_targets
-      DIRECTORY "${CMAKE_SOURCE_DIR}/src/web"
-      PROPERTY BUILDSYSTEM_TARGETS)
-    recast_targets(${_defer_web_targets})
-  endif()
+  set(EMSCRIPTEN_TOOLCHAIN_FILE
+      "${CMAKE_CURRENT_SOURCE_DIR}/cmake/toolchains/Emscripten.cmake")
 else()
   message(
     STATUS "Web components ${BoldYellow}disabled${ColorReset} (BUILD_WEB=OFF)")
@@ -563,16 +555,26 @@ endif()
 # --build.
 # WASM is built separately because it requires a different compiler (emcc) than
 # the native project
-if(EMSCRIPTEN_TOOLCHAIN_FILE)
+if(BUILD_WEB)
   set(WASM_SOURCE_DIR "${CMAKE_SOURCE_DIR}/src/web")
   set(WASM_BUILD_DIR "${CMAKE_BINARY_DIR}/web")
   set(WASM_CONFIG_STAMP "${CMAKE_BINARY_DIR}/.wasm_configured")
 
-  if(ASCIICHAT_MSYS2_ROOT AND EXISTS "${WASM_BUILD_DIR}/CMakeCache.txt")
-    load_cache("${WASM_BUILD_DIR}" READ_WITH_PREFIX _WASM_ ASCIICHAT_MSYS2_ROOT)
+  if(EXISTS "${WASM_BUILD_DIR}/CMakeCache.txt")
+    load_cache(
+      "${WASM_BUILD_DIR}"
+      READ_WITH_PREFIX _WASM_ ASCIICHAT_MSYS2_ROOT ASCIICHAT_LIB_VERSION)
   endif()
   if(
-    NOT EXISTS "${WASM_CONFIG_STAMP}" OR
+    NOT
+    EXISTS
+    "${WASM_CONFIG_STAMP}"
+    OR
+    NOT
+    "${ASCIICHAT_LIB_VERSION}"
+    STREQUAL
+    "${_WASM_ASCIICHAT_LIB_VERSION}"
+    OR
     (ASCIICHAT_MSYS2_ROOT AND NOT "${ASCIICHAT_MSYS2_ROOT}" STREQUAL "${_WASM_ASCIICHAT_MSYS2_ROOT}")
   )
     message(STATUS "Configuring WASM targets with Emscripten toolchain")
@@ -645,6 +647,7 @@ if(EMSCRIPTEN_TOOLCHAIN_FILE)
         -DASCIICHAT_DEPS_CACHE_ROOT=${ASCIICHAT_DEPS_CACHE_ROOT}
         -DASCIICHAT_DEPS_CACHE_DIR=${WEB_DEPS_CACHE_DIR}
         -DPARENT_CMAKE_BINARY_DIR=${CMAKE_BINARY_DIR}
+        -DASCIICHAT_LIB_VERSION=${ASCIICHAT_LIB_VERSION}
         "-DRECAST_SOURCE_ROOT=${CMAKE_SOURCE_DIR}"
         "-DRECAST_NATIVE_BINARY=${_asciichat_wasm_recast_binary}")
     if(ASCIICHAT_MSYS2_ROOT)
@@ -672,13 +675,9 @@ if(EMSCRIPTEN_TOOLCHAIN_FILE)
     # Create stamp file to mark WASM as configured
     file(WRITE "${WASM_CONFIG_STAMP}" "WASM configured\n")
   endif()
-endif()
 
-# Reuse the same locked parent targets when the src directory did not define
-# them.
-if(EMSCRIPTEN_TOOLCHAIN_FILE)
   include("${CMAKE_SOURCE_DIR}/cmake/targets/Wasm.cmake")
-  asciichat_add_wasm_targets("${CMAKE_BINARY_DIR}/web")
+  asciichat_add_wasm_targets("${WASM_BUILD_DIR}")
 endif()
 
 if(EXISTS ${CMAKE_SOURCE_DIR}/tests/CMakeLists.txt)

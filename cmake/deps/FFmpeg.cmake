@@ -270,6 +270,20 @@ function(asciichat_configure_ffmpeg)
         REQUIRED)
       list(APPEND _ffmpeg_windows_libs "${_ffmpeg_${_ffmpeg_lib}_library}")
     endforeach()
+    if(VCPKG_TARGET_TRIPLET MATCHES "-static")
+      find_library(
+        _ffmpeg_x264_library
+        NAMES x264 libx264
+        PATHS "${VCPKG_LIB_PATH}"
+        REQUIRED)
+      find_library(
+        _ffmpeg_x265_library
+        NAMES x265 libx265 x265-static
+        PATHS "${VCPKG_LIB_PATH}"
+        REQUIRED)
+      list(APPEND _ffmpeg_windows_libs "${_ffmpeg_x264_library}"
+           "${_ffmpeg_x265_library}")
+    endif()
     if(NOT TARGET asciichat-ffmpeg)
       add_library(asciichat-ffmpeg INTERFACE IMPORTED GLOBAL)
       set_target_properties(
@@ -621,10 +635,14 @@ function(asciichat_configure_ffmpeg)
     # Find FFmpeg components
     pkg_check_modules(
       FFMPEG
-      IMPORTED_TARGET libavformat libavcodec libavutil libswscale libswresample)
+      IMPORTED_TARGET
+        libavformat "libavcodec>=59.63.100" libavutil libswscale libswresample)
 
     if(NOT FFMPEG_FOUND)
-      message(FATAL_ERROR "FFmpeg development libraries are required")
+      message(
+        FATAL_ERROR
+          "FFmpeg development libraries with libavcodec >= 59.63.100 are required"
+      )
       message(STATUS "Install FFmpeg development libraries:")
       message(
         STATUS

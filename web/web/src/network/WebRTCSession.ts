@@ -8,6 +8,7 @@ import { DiscoveryProtocol } from "./DiscoveryProtocol";
 import { encodeBrowserError, presentRemoteError, RemoteErrorAction } from "./errorProtocol";
 import { HandoffProtocol } from "./HandoffProtocol";
 import { OutboundQueue } from "./OutboundQueue";
+import { VIDEO_CODEC_CAP_RGBA } from "./packetBuilders";
 import type { ClientSession } from "./Transport";
 import { WebRTCBridge } from "./WebRTCBridge";
 import { WebTransportClientSession } from "./WebTransportClientSession";
@@ -84,6 +85,11 @@ export class WebRTCSession implements ClientSession {
   private securitySession: BrowserSession | null = null;
   private joined: JoinedSession | null = null;
   private state = ConnectionState.DISCONNECTED;
+  hostVideoCodecCapabilities?: number;
+  videoUploadEpoch = 0;
+  get sendVideoFrame(): ClientSession["sendVideoFrame"] {
+    return this.promoted?.sendVideoFrame.bind(this.promoted);
+  }
   private stateCallback: ((state: ConnectionState) => void) | null = null;
   private packetCallback:
     | ((packet: ParsedPacket, payload: Uint8Array) => void)
@@ -104,6 +110,21 @@ export class WebRTCSession implements ClientSession {
    * initial SERVER_STATE packet is sent after that registration, so it is the
    * protocol-ready acknowledgement for browser control traffic.
    */
+  private recordHostVideoCapabilities(payload: Uint8Array): void {
+    if (payload.byteLength !== 32) {
+      throw new Error("Invalid discovery host advertisement");
+    }
+    const mask = new DataView(
+      payload.buffer,
+      payload.byteOffset,
+      payload.byteLength,
+    ).getUint32(8, false);
+    if (!(mask & VIDEO_CODEC_CAP_RGBA)) {
+      throw new Error("Missing discovery host video decode capabilities");
+    }
+    this.hostVideoCodecCapabilities = mask;
+  }
+
   private completeConnection(): void {
     if (this.closed || this.state === ConnectionState.CONNECTED) return;
     if (this.disconnectedTimer) clearTimeout(this.disconnectedTimer);
@@ -335,7 +356,17 @@ export class WebRTCSession implements ClientSession {
       if (packet.type === PacketType.PING) {
         session.sendPacket(PacketType.PONG, payload);
       } else {
-        if (packet.type === PacketType.SERVER_STATE) this.completeConnection();
+        if (packet.type === PacketType.SERVER_STATE) {
+          try {
+            this.recordHostVideoCapabilities(payload);
+            this.completeConnection();
+          } catch (error) {
+            this.fail(
+              error instanceof Error ? error : new Error(String(error)),
+            );
+            return;
+          }
+        }
         this.packetCallback?.(packet, payload);
       }
     });
@@ -471,14 +502,8 @@ export class WebRTCSession implements ClientSession {
               // native host may still be replacing its peer-manager
               // callback with the transport callback, which drops those
               // first packets. SERVER_STATE is emitted after registration.
-              // A legacy/native host may begin streaming before emitting
-              // SERVER_STATE. The first valid ASCII frame proves the data
-              // channel and protocol callback are ready, so do not leave
-              // the browser stuck in the connection timeout.
-              if (
-                packet.type === PacketType.SERVER_STATE
-                || packet.type === PacketType.ASCII_FRAME
-              ) {
+              if (packet.type === PacketType.SERVER_STATE) {
+                this.recordHostVideoCapabilities(bytes.subarray(22));
                 this.completeConnection();
               }
               this.packetCallback?.(packet, bytes.slice(22));
@@ -541,6 +566,7 @@ export class WebRTCSession implements ClientSession {
   }
   private async changeHost(id: Uint8Array): Promise<void> {
     if (!this.joined || this.closed) return;
+    this.videoUploadEpoch++;
     this.setState(ConnectionState.CONNECTING);
     this.options.onProgress?.("Migrating to elected successor");
     if (this.disconnectedTimer) clearTimeout(this.disconnectedTimer);
@@ -548,6 +574,7 @@ export class WebRTCSession implements ClientSession {
     this.closePeer();
     this.joined.hostId = id;
     // Endpoint advertisements belong to the previous host.
+    delete this.hostVideoCodecCapabilities;
     delete this.joined.webtransportUrl;
     delete this.joined.quicPort;
     if (id.every((value, i) => value === this.joined!.participantId[i])) {

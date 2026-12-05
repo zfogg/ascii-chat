@@ -18,6 +18,7 @@
 #include <ascii-chat/network/network.h>
 #include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/source_root.h>
+#include <ascii-chat/version.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/overflow.h>
 #include <ascii-chat/util/path.h>

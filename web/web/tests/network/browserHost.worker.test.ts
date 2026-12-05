@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from "vite-plus/test";
 type BrowserHostBindingMock = {
+  setVideoDecodeCapabilities: ReturnType<typeof vi.fn>;
   valid: ReturnType<typeof vi.fn>;
   addClient: ReturnType<typeof vi.fn>;
   setLocalClient: ReturnType<typeof vi.fn>;
@@ -13,6 +14,7 @@ const wasm = vi.hoisted(() => ({
     constructor() {
       wasm.host = this;
     }
+    setVideoDecodeCapabilities = vi.fn();
     valid = vi.fn(() => true);
     addClient = vi.fn(() => 1);
     setLocalClient = vi.fn(() => 0);
@@ -30,6 +32,7 @@ vi.mock("../../src/wasm/client", () => ({
 }));
 vi.mock("../../src/network/BrowserVideoDecoder", () => ({
   BrowserVideoDecoder: class {},
+  browserVideoDecodeCapabilities: async () => 1,
 }));
 afterEach(() => {
   vi.useRealTimers();

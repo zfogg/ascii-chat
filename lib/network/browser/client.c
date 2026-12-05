@@ -9,6 +9,7 @@
 #include <ascii-chat/crypto/policy.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/network/acip/security.h>
+#include <ascii-chat/version.h>
 #include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/acip/settings.h>
 #include <ascii-chat/network/browser/transport.h>

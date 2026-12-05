@@ -2582,9 +2582,7 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN AND BUILD_TESTS)
     test-host-render
     EXCLUDE_FROM_ALL contracts/session/host_render_test.cpp)
   asciichat_configure_contract(test-host-render)
-  target_link_libraries(
-    test-host-render
-    PRIVATE ascii-chat-static asciichat-mimalloc)
+  target_link_libraries(test-host-render PRIVATE ascii-chat-static)
   if(WIN32)
     target_link_libraries(test-host-render PRIVATE ws2_32)
   endif()

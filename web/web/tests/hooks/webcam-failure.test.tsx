@@ -199,6 +199,36 @@ it("sends selected file pixels without acquiring a webcam and respects backpress
   expect(sendPacket).toHaveBeenCalledTimes(1);
 });
 
+it("reselects a discovery encoder for file playback without starting the webcam", async () => {
+  const { result, options, send } = setup();
+  const conn = options.clientRef.current!;
+  const firstEncoder = { codec: "hevc", destroy: vi.fn() };
+  const secondEncoder = { codec: "h264", destroy: vi.fn() };
+  media.encoder.mockResolvedValueOnce(firstEncoder).mockResolvedValueOnce(secondEncoder);
+  Object.assign(conn, { videoUploadEpoch: 0, hostVideoCodecCapabilities: 5 });
+  const frame = { data: new Uint8Array(16), width: 2, height: 2 };
+  const canvas = options.canvasRef.current!;
+
+  await act(async () => result.current.sendFileFrame(frame, canvas));
+  expect(media.encoder.mock.calls[0]!.at(-1)).toBe(5);
+  Object.assign(conn, { videoUploadEpoch: 1, hostVideoCodecCapabilities: 3 });
+  await act(async () => result.current.sendFileFrame(frame, canvas));
+  expect(firstEncoder.destroy).toHaveBeenCalledOnce();
+  expect(media.encoder.mock.calls[1]!.at(-1)).toBe(3);
+
+  const chunk = { flags: 1, width: 2, height: 2, data: new Uint8Array([1]) };
+  media.encoder.mock.calls[0]![3](chunk, "hevc");
+  media.encoder.mock.calls[1]![3](chunk, "h264");
+  expect(send.mock.calls.map(([type]) => type)).toEqual([
+    PacketType.STREAM_START,
+    PacketType.CLIENT_CAPABILITIES,
+    PacketType.STREAM_START,
+    PacketType.CLIENT_CAPABILITIES,
+    PacketType.IMAGE_FRAME_H264,
+  ]);
+  expect(result.current.isWebcamRunning).toBe(false);
+});
+
 function setup() {
   const send = vi.fn();
   const options = {

@@ -46,6 +46,10 @@
  * cannot be reliably wiped. C error snapshots are copied into JavaScript values
  * before reporting them.
  *
+ * Browser discovery hosting probes WebCodecs decoding separately from encoding
+ * and announces the supported receive codecs on each session connection.
+ * Use ?codec=hevc or ?codec=h.264 to request a codec.
+ *
  * Browser video upload probes the exact HEVC and H.264 Annex B configurations
  * with no hardware preference, allowing WebCodecs to choose a supported
  * hardware or software encoder before automatic selection falls back to raw

@@ -16,7 +16,6 @@ from ascii_chat_tests.process import free_port
 pytestmark = [pytest.mark.integration, pytest.mark.network, pytest.mark.terminal]
 HEADER = struct.Struct("!QHIII")
 MAGIC = 0xA5C11C4A1
-VERSION = version_packet(feature_flags=4)
 # terminal_capabilities_packet_t: monochrome 40x12 viewer, 1 FPS, no media upload.
 CAPABILITIES = struct.pack(
     "!IIIIHH32s32sBII64sBBBII",
@@ -129,8 +128,9 @@ def test_remote_error_popup(binary, tmp_path, terminal_factory):
     try:
         expect(server, "ascii-chat Server")
         with socket.create_connection(("127.0.0.1", port), timeout=10) as peer:
-            send(peer, 1, VERSION)
-            assert receive(peer, 1) == VERSION
+            version = version_packet(binary, feature_flags=4)
+            send(peer, 1, version)
+            assert receive(peer, 1) == version
             send(peer, 5000, CAPABILITIES)
             receive(peer, 6064)  # Admission and render settings completed.
             error(peer, 23)  # ERROR_AUDIO: still connected.

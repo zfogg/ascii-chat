@@ -1,5 +1,86 @@
 import { PacketType } from "../wasm/client";
-import { buildImageFramePayload } from "./packetBuilders";
+import {
+  buildImageFramePayload,
+  VIDEO_CODEC_CAP_H264,
+  VIDEO_CODEC_CAP_H265,
+  VIDEO_CODEC_CAP_RGBA,
+} from "./packetBuilders";
+
+function configuration(
+  hevc: boolean,
+  width: number,
+  height: number,
+): VideoDecoderConfig {
+  return {
+    codec: hevc ? "hev1.1.6.L120.B0" : "avc1.42E01F",
+    codedWidth: width,
+    codedHeight: height,
+    optimizeForLatency: true,
+    // WebCodecs expects Annex B for these codecs when description is absent.
+  };
+}
+
+// Single black 320×240 Annex B keyframes, including parameter sets. A decoder
+// can report config support before it has actually opened the platform codec.
+const decodeSamples = [
+  {
+    bit: VIDEO_CODEC_CAP_H264,
+    hevc: false,
+    keyframe:
+      "AAAAAWdCwA3aBQfsBEAAAAMAQAAADyPFCqgAAAABaM4PyAAAAWWIhDomKAAJAsnJycnJycnJycnJycnJycnJycnXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXgAAABZQMoiEOiYoAAkCycnJycnJycnJycnJycnJycnJyddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddeAAABZQGSIhDomKAAJAsnJycnJycnJycnJycnJycnJycnXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXgA==",
+  },
+  {
+    bit: VIDEO_CODEC_CAP_H265,
+    hevc: true,
+    keyframe:
+      "AAAAAUABDAH//wFgAAADAJAAAAMAAAMAPLoCQAAAAAFCAQEBYAAAAwCQAAADAAADADygCggPFlukpMLwFoCAAAADAIAAAA8EAAAAAUQBwHGBEgAAASgBreDRF//TkXMi7rrtpxigAAADAAADAAADAAADAAADAAK8AAADAHhA",
+  },
+];
+
+async function canDecodeSample({ keyframe, hevc }: typeof decodeSamples[number]): Promise<boolean> {
+  const config = configuration(hevc, 320, 240);
+  let decoder: VideoDecoder | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    if (!(await VideoDecoder.isConfigSupported(config)).supported) return false;
+    return await new Promise<boolean>((resolve) => {
+      timer = setTimeout(() => resolve(false), 3000);
+      decoder = new VideoDecoder({
+        output(frame) {
+          frame.close();
+          resolve(true);
+        },
+        error: () => resolve(false),
+      });
+      decoder.configure(config);
+      decoder.decode(new EncodedVideoChunk({
+        type: "key",
+        timestamp: 0,
+        data: Uint8Array.from(atob(keyframe), (byte) => byte.charCodeAt(0)),
+      }));
+      void decoder.flush().then(() => resolve(false), () => resolve(false));
+    });
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+    if (decoder && decoder.state !== "closed") decoder.close();
+  }
+}
+
+export async function browserVideoDecodeCapabilities(): Promise<number> {
+  if (
+    typeof VideoDecoder === "undefined"
+    || typeof EncodedVideoChunk === "undefined"
+    || typeof VideoDecoder.isConfigSupported !== "function"
+  ) {
+    return VIDEO_CODEC_CAP_RGBA;
+  }
+  const bits = await Promise.all(
+    decodeSamples.map(async (sample) => await canDecodeSample(sample) ? sample.bit : 0),
+  );
+  return VIDEO_CODEC_CAP_RGBA | bits.reduce((mask, bit) => mask | bit, 0);
+}
 
 /** Decode ACIP Annex B uploads; the shared C host owns composition and rendering. */
 export class BrowserVideoDecoder {
@@ -38,6 +119,7 @@ export class BrowserVideoDecoder {
     const signature = `${type}:${width}:${height}`;
     if (signature !== this.signature || payload[0]! & 2) {
       this.destroy();
+      if (!(payload[0]! & 1)) return;
       this.signature = signature;
       const generation = this.generation;
       this.decoder = new VideoDecoder({
@@ -55,22 +137,7 @@ export class BrowserVideoDecoder {
           }
         },
       });
-      this.decoder.configure(
-        {
-          codec: type === PacketType.IMAGE_FRAME_H265
-            ? "hev1.1.6.L120.B0"
-            : "avc1.42E01F",
-          codedWidth: width,
-          codedHeight: height,
-          optimizeForLatency: true,
-          ...(type === PacketType.IMAGE_FRAME_H265
-            ? { hevc: { format: "annexb" } }
-            : { avc: { format: "annexb" } }),
-        } as VideoDecoderConfig & {
-          avc?: { format: "annexb" };
-          hevc?: { format: "annexb" };
-        },
-      );
+      this.decoder.configure(configuration(label === "HEVC", width, height));
     }
     this.decoder!.decode(
       new EncodedVideoChunk({

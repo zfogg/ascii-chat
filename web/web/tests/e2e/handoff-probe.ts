@@ -1,12 +1,31 @@
+import { createWasmModule, initMirrorWasm, type MirrorModule } from "@ascii-chat/shared/wasm";
+import {
+  drawSelectedTestPatternFrame,
+  getTestPatternMode,
+  releaseTestPatternFrame,
+} from "../../../packages/shared/src/testPattern";
 import { AudioPipeline } from "../../src/audio/AudioPipeline";
 import { parseAsciiFrame } from "../../src/network/AsciiFrameParser";
 import { BrowserHostSession } from "../../src/network/BrowserHostSession";
-import { buildCapabilitiesPacket, buildStreamStartPacket } from "../../src/network/packetBuilders";
+import {
+  buildCapabilitiesPacket,
+  buildImageFrameH265Payload,
+  buildImageFramePayload,
+  buildStreamStartPacket,
+  VIDEO_CODEC_CAP_H264,
+  VIDEO_CODEC_CAP_H265,
+  VIDEO_CODEC_CAP_RGBA,
+} from "../../src/network/packetBuilders";
 import type { ClientSession } from "../../src/network/Transport";
+import { getVideoEncoding, selectVideoEncoder } from "../../src/network/videoEncoding";
+import type { VideoUploadEncoder } from "../../src/network/VideoUploadEncoder";
 import { WebRTCSession } from "../../src/network/WebRTCSession";
 import { ConnectionState, PacketType } from "../../src/wasm/client";
 
 let session: ClientSession | null = null;
+let manualVideo = false;
+let audioRequested = false;
+let probeEncoder: VideoUploadEncoder | null = null;
 let audio: AudioPipeline | null = null;
 const peers: RTCPeerConnection[] = [];
 const OriginalPeer = window.RTCPeerConnection;
@@ -17,6 +36,7 @@ window.RTCPeerConnection = class extends OriginalPeer {
   }
 };
 interface ProbeOptions {
+  manualVideo?: boolean;
   audio?: boolean;
   turnServers?: string[];
   turnUsername?: string;
@@ -62,12 +82,128 @@ const probe = {
   error: "",
   art: "",
   states: [] as number[],
+  sentVideoPackets: 0,
+  get hostVideoCodecCapabilities() {
+    return session?.hostVideoCodecCapabilities ?? VIDEO_CODEC_CAP_RGBA;
+  },
+  async preferredUploadCodec() {
+    const encoder = await selectVideoEncoder(
+      "auto",
+      320,
+      240,
+      20,
+      () => {},
+      undefined,
+      probe.hostVideoCodecCapabilities,
+    );
+    const codec = encoder?.codec ?? "raw";
+    encoder?.destroy();
+    return codec;
+  },
+  async setCodec() {
+    if (!session) throw new Error("Join before selecting a codec");
+    probeEncoder?.destroy();
+    probeEncoder = null;
+    const current = session;
+    const preference = getVideoEncoding();
+    probeEncoder = await selectVideoEncoder(
+      preference,
+      320,
+      240,
+      20,
+      (chunk, codec) => {
+        probe.sentVideoPackets++;
+        current.sendPacket(
+          codec === "hevc"
+            ? PacketType.IMAGE_FRAME_H265
+            : PacketType.IMAGE_FRAME_H264,
+          buildImageFrameH265Payload(
+            chunk.flags,
+            chunk.width,
+            chunk.height,
+            chunk.data,
+          ),
+        );
+      },
+      undefined,
+      current.hostVideoCodecCapabilities,
+    );
+    const bit = probeEncoder?.codec === "hevc"
+      ? VIDEO_CODEC_CAP_H265
+      : probeEncoder?.codec === "h264"
+      ? VIDEO_CODEC_CAP_H264
+      : 0;
+    current.sendPacket(
+      PacketType.CLIENT_CAPABILITIES,
+      buildCapabilitiesPacket(
+        40,
+        16,
+        20,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        VIDEO_CODEC_CAP_RGBA | bit,
+      ),
+    );
+    current.sendPacket(PacketType.STREAM_START, buildStreamStartPacket(audioRequested));
+    await initMirrorWasm((options) => createWasmModule<MirrorModule>("mirror", options));
+    return probeEncoder?.codec ?? "raw";
+  },
+  async emitPattern(blank: boolean, index: number) {
+    if (!session) throw new Error("Join before sending video");
+    const canvas = document.createElement("canvas");
+    canvas.width = 320;
+    canvas.height = 240;
+    const context = canvas.getContext("2d")!;
+    if (blank) {
+      context.fillStyle = "#000";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+    } else {
+      if (getTestPatternMode() !== "test") throw new Error("Expected ?test");
+      if (
+        !drawSelectedTestPatternFrame(
+          "test",
+          context,
+          canvas.width,
+          canvas.height,
+          1000,
+        )
+      ) {
+        throw new Error("Could not render the test pattern");
+      }
+      releaseTestPatternFrame(context);
+    }
+    if (probeEncoder) {
+      const frame = new VideoFrame(canvas, { timestamp: index * 50_000 });
+      try {
+        probeEncoder.encode(frame, 20, true);
+      } finally {
+        frame.close();
+      }
+    } else {
+      probe.sentVideoPackets++;
+      session.sendPacket(
+        PacketType.IMAGE_FRAME,
+        buildImageFramePayload(
+          new Uint8Array(
+            context.getImageData(0, 0, canvas.width, canvas.height).data.buffer,
+          ),
+          canvas.width,
+          canvas.height,
+        ),
+      );
+    }
+  },
   async start(
     create: boolean,
     name: string,
     signalingUrl: string,
     config: ProbeOptions = {},
   ) {
+    manualVideo = config.manualVideo ?? false;
+    audioRequested = Boolean(config.audio);
     const options = {
       createSession: create,
       sessionName: name,
@@ -97,10 +233,12 @@ const probe = {
           PacketType.CLIENT_CAPABILITIES,
           buildCapabilitiesPacket(40, 16, 20),
         );
-        session!.sendPacket(
-          PacketType.STREAM_START,
-          buildStreamStartPacket(Boolean(config.audio)),
-        );
+        if (create || !manualVideo) {
+          session!.sendPacket(
+            PacketType.STREAM_START,
+            buildStreamStartPacket(Boolean(config.audio)),
+          );
+        }
       }
     });
     session.onPacketReceived((packet, payload) => {
@@ -117,7 +255,12 @@ const probe = {
       }
       if (packet.type !== PacketType.ASCII_FRAME) return;
       const frame = parseAsciiFrame(payload);
-      const art = frame.ansiString.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "");
+      const art = frame.ansiString
+        .replace(
+          /([^\x1b\r\n])\x1b\[(\d+)b/g,
+          (_, glyph: string, count: string) => glyph.repeat(1 + Math.min(40, Number(count))),
+        )
+        .replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "");
       probe.frames++;
       if (art !== probe.art) probe.unique++;
       probe.art = art;
@@ -157,6 +300,8 @@ const probe = {
     probe.participant = Array.from(identity.slice(0, 4), (n) => n.toString(16).padStart(2, "0")).join("");
   },
   stop() {
+    probeEncoder?.destroy();
+    probeEncoder = null;
     audio?.close();
     audio = null;
     session?.disconnect();
@@ -165,7 +310,13 @@ const probe = {
 };
 let frame = 0;
 setInterval(() => {
-  if (!session || session.getState() !== ConnectionState.CONNECTED) return;
+  if (
+    manualVideo
+    || !session
+    || session.getState() !== ConnectionState.CONNECTED
+  ) {
+    return;
+  }
   const width = 80,
     height = 48;
   const bytes = new Uint8Array(24 + width * height * 3),

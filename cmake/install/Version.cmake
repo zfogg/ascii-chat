@@ -23,6 +23,8 @@ get_filename_component(
   ASCIICHAT_SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/../.."
   ABSOLUTE)
 
+include("${CMAKE_CURRENT_LIST_DIR}/ProtocolVersion.cmake")
+
 # Use CMake's process timeout and the platform-native Git executable. In
 # particular, invoking `bash` on Windows may start WSL, where accessing a
 # Windows-mounted checkout can exceed the timeout before Git produces output.
@@ -187,66 +189,50 @@ macro(version_detect)
 endmacro()
 
 # =============================================================================
-# library_version_detect() - Detect library version from lib/v* tags
+# library_version_detect() - Detect the library version from Git or an override
 # Sets: ASCIICHAT_LIB_VERSION, ASCIICHAT_LIB_VERSION_MAJOR/MINOR/PATCH
-# Call AFTER version_detect() but can be called before or after project()
 # =============================================================================
 macro(library_version_detect)
-  # If ASCIICHAT_LIB_VERSION was already provided via command-line, skip git
-  # detection
   if(ASCIICHAT_LIB_VERSION)
-    # Parse the provided version
-    if(ASCIICHAT_LIB_VERSION MATCHES "^([0-9]+)\\.([0-9]+)\\.([0-9]+)$")
-      set(ASCIICHAT_LIB_VERSION_MAJOR "${CMAKE_MATCH_1}")
-      set(ASCIICHAT_LIB_VERSION_MINOR "${CMAKE_MATCH_2}")
-      set(ASCIICHAT_LIB_VERSION_PATCH "${CMAKE_MATCH_3}")
-      set(_LIB_VERSION_TYPE "command-line")
-    else()
-      message(
-        WARNING
-          "Invalid version format: ${ASCIICHAT_LIB_VERSION} (expected X.Y.Z)")
-      set(_LIB_VERSION_TYPE "command-line-invalid")
-    endif()
-  else()
-    # Get the highest lib/v* tag (sorted by version)
+    set(_LIB_VERSION_TYPE "command-line")
+  elseif(GIT_EXECUTABLE AND EXISTS "${ASCIICHAT_SOURCE_DIR}/.git")
     execute_process(
       COMMAND
-        "${GIT_EXECUTABLE}" tag -l "lib/v[0-9]*.[0-9]*.[0-9]*" --sort=-v:refname
+        "${GIT_EXECUTABLE}"
+        tag
+        --merged
+        HEAD
+        --sort=-version:refname
+        --list
+        "lib/v[0-9]*.[0-9]*.[0-9]*"
       WORKING_DIRECTORY "${ASCIICHAT_SOURCE_DIR}"
       OUTPUT_VARIABLE _LIB_TAGS OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
-      TIMEOUT 3)
-
-    # Extract the first (highest) tag
-    if(_LIB_TAGS)
-      string(REGEX MATCH "^lib/v([0-9]+)\\.([0-9]+)\\.([0-9]+)" _LIB_TAG_MATCH
-             "${_LIB_TAGS}")
-      if(_LIB_TAG_MATCH)
-        set(ASCIICHAT_LIB_VERSION_MAJOR "${CMAKE_MATCH_1}")
-        set(ASCIICHAT_LIB_VERSION_MINOR "${CMAKE_MATCH_2}")
-        set(ASCIICHAT_LIB_VERSION_PATCH "${CMAKE_MATCH_3}")
-        set(ASCIICHAT_LIB_VERSION
-            "${ASCIICHAT_LIB_VERSION_MAJOR}.${ASCIICHAT_LIB_VERSION_MINOR}.${ASCIICHAT_LIB_VERSION_PATCH}"
-        )
+      TIMEOUT 10)
+    string(REPLACE "\n" ";" _LIB_TAGS "${_LIB_TAGS}")
+    foreach(_LIB_TAG IN LISTS _LIB_TAGS)
+      if(_LIB_TAG MATCHES "^lib/v([0-9]+\\.[0-9]+\\.[0-9]+)$")
+        set(ASCIICHAT_LIB_VERSION "${CMAKE_MATCH_1}")
         set(_LIB_VERSION_TYPE "tagged")
-      else()
-        # Fallback if regex didn't match
-        set(ASCIICHAT_LIB_VERSION_MAJOR "0")
-        set(ASCIICHAT_LIB_VERSION_MINOR "1")
-        set(ASCIICHAT_LIB_VERSION_PATCH "0")
-        set(ASCIICHAT_LIB_VERSION "0.1.0")
-        set(_LIB_VERSION_TYPE "fallback")
+        break()
       endif()
-    else()
-      # No lib/v* tags found - use fallback
-      set(ASCIICHAT_LIB_VERSION_MAJOR "0")
-      set(ASCIICHAT_LIB_VERSION_MINOR "1")
-      set(ASCIICHAT_LIB_VERSION_PATCH "0")
-      set(ASCIICHAT_LIB_VERSION "0.1.0")
-      set(_LIB_VERSION_TYPE "fallback")
-    endif()
+    endforeach()
   endif()
 
-  # Print library version info
+  if(NOT ASCIICHAT_LIB_VERSION)
+    set(ASCIICHAT_LIB_VERSION "0.4.0")
+    set(_LIB_VERSION_TYPE "fallback")
+  endif()
+
+  if(ASCIICHAT_LIB_VERSION MATCHES "^([0-9]+)\\.([0-9]+)\\.([0-9]+)$")
+    set(ASCIICHAT_LIB_VERSION_MAJOR "${CMAKE_MATCH_1}")
+    set(ASCIICHAT_LIB_VERSION_MINOR "${CMAKE_MATCH_2}")
+    set(ASCIICHAT_LIB_VERSION_PATCH "${CMAKE_MATCH_3}")
+  else()
+    message(
+      FATAL_ERROR
+        "Invalid library version ${ASCIICHAT_LIB_VERSION}; expected X.Y.Z")
+  endif()
+
   if(_LIB_VERSION_TYPE STREQUAL "command-line")
     message(
       STATUS
@@ -260,7 +246,7 @@ macro(library_version_detect)
   else()
     message(
       STATUS
-        "Library version: ${BoldYellow}${ASCIICHAT_LIB_VERSION}${ColorReset} (no lib/v* tags found)"
+        "Library version: ${BoldYellow}${ASCIICHAT_LIB_VERSION}${ColorReset} (no reachable lib/v* tags)"
     )
   endif()
 endmacro()
@@ -270,6 +256,11 @@ endmacro()
 # Creates: generate_version target, version.h generation
 # =============================================================================
 function(version_setup_targets)
+  if(NOT DEFINED ASCIICHAT_LIB_VERSION_MAJOR)
+    library_version_detect()
+  endif()
+  protocol_version_detect()
+
   # Create a script that generates version.h on every build
   set(VERSION_SCRIPT_PATH "${CMAKE_BINARY_DIR}/generate_version.cmake")
   file(
@@ -480,6 +471,21 @@ else()
     set(REPO_HASH \"\")
 endif()
 
+set(ASCIICHAT_LIB_VERSION \"${ASCIICHAT_LIB_VERSION}\")
+set(ASCIICHAT_LIB_VERSION_MAJOR \"${ASCIICHAT_LIB_VERSION_MAJOR}\")
+set(ASCIICHAT_LIB_VERSION_MINOR \"${ASCIICHAT_LIB_VERSION_MINOR}\")
+set(ASCIICHAT_LIB_VERSION_PATCH \"${ASCIICHAT_LIB_VERSION_PATCH}\")
+# The application build can suppress implicit CMake regeneration. Refresh the
+# tag-derived versions when Git refs trigger this command.
+include(\"${CMAKE_CURRENT_FUNCTION_LIST_FILE}\")
+set(ASCIICHAT_SOURCE_DIR \"${ASCIICHAT_SOURCE_DIR}\")
+set(GIT_EXECUTABLE \"${GIT_EXECUTABLE}\")
+protocol_version_detect()
+if(NOT \"${_LIB_VERSION_TYPE}\" STREQUAL \"command-line\")
+    unset(ASCIICHAT_LIB_VERSION)
+    library_version_detect()
+endif()
+
 # Generate version header to temp file first
 # This will be copied to final location only if content changed
 configure_file(
@@ -550,6 +556,38 @@ configure_file(
       APPEND
       PROPERTY CMAKE_CONFIGURE_DEPENDS "${_GIT_DIR}/HEAD")
   endif()
+
+  if(GIT_EXECUTABLE AND EXISTS "${ASCIICHAT_SOURCE_DIR}/.git")
+    execute_process(
+      COMMAND
+        "${GIT_EXECUTABLE}" rev-parse --path-format=absolute --git-common-dir
+      WORKING_DIRECTORY "${ASCIICHAT_SOURCE_DIR}"
+      OUTPUT_VARIABLE
+        _git_common_dir OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
+      TIMEOUT 10)
+    if(IS_DIRECTORY "${_git_common_dir}")
+      file(GLOB_RECURSE _version_branch_refs CONFIGURE_DEPENDS
+           "${_git_common_dir}/refs/heads/*")
+      file(
+        GLOB _version_tag_refs CONFIGURE_DEPENDS
+        "${_git_common_dir}/refs/tags/lib/v*"
+        "${_git_common_dir}/refs/tags/protocol/v*"
+        "${_git_common_dir}/packed-refs")
+      set_property(
+        DIRECTORY
+        APPEND
+        PROPERTY
+          CMAKE_CONFIGURE_DEPENDS ${_version_branch_refs} ${_version_tag_refs})
+      list(APPEND VERSION_DEPENDENCIES ${_version_branch_refs}
+           ${_version_tag_refs})
+    endif()
+  endif()
+  set_property(
+    DIRECTORY
+    APPEND
+    PROPERTY
+      CMAKE_CONFIGURE_DEPENDS
+      "${ASCIICHAT_SOURCE_DIR}/cmake/install/ProtocolVersion.txt")
   file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/generated/ascii-chat")
   add_custom_command(
     OUTPUT
@@ -567,7 +605,9 @@ configure_file(
     COMMAND
       ${CMAKE_COMMAND} -E remove -f
       "${CMAKE_BINARY_DIR}/generated/ascii-chat/version.h.tmp"
-    DEPENDS ${VERSION_DEPENDENCIES}
+    DEPENDS
+      "${VERSION_SCRIPT_PATH}" ${VERSION_DEPENDENCIES}
+      "${ASCIICHAT_SOURCE_DIR}/cmake/install/ProtocolVersion.txt"
     COMMENT "Generating version header with current git state..."
     VERBATIM)
 

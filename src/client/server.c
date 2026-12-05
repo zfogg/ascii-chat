@@ -568,45 +568,12 @@ asciichat_error_t threaded_send_image_frame_encoded(client_connection_t *connect
       return GET_ERRNO();
     }
   }
-  h265_encoder_t *encoder = connection->video_encoder;
-#ifndef __EMSCRIPTEN__
-  acip_transport_t *encoder_transport = server_connection_get_transport(connection);
-  if (acip_outbound_needs_keyframe(encoder_transport, codec == VIDEO_CODEC_H264 ? PACKET_TYPE_IMAGE_FRAME_H264 : PACKET_TYPE_IMAGE_FRAME_H265, 0))
-    h265_encoder_request_keyframe(encoder);
-#endif
-  size_t output_buffer_size = 5 + ((size_t)width * height * 3) + 65536;
-  if (buffer_workspace_reserve(&connection->encoded_video_workspace, NULL, output_buffer_size) != ASCIICHAT_OK)
-    return SET_ERRNO(ERROR_MEMORY, "Failed to allocate video output buffer: %zu bytes", output_buffer_size);
-  uint8_t *output_buffer = connection->encoded_video_workspace.data;
-
-  // h265_encode already writes the five-byte ACIP envelope for either codec.
-  size_t total_size = output_buffer_size;
-  asciichat_error_t encode_result = h265_encode(encoder, (uint16_t)width, (uint16_t)height, (const uint8_t *)pixel_data, output_buffer, &total_size);
-  if (encode_result != ASCIICHAT_OK || total_size == 0) {
-    *encoding_failed = encode_result != ASCIICHAT_OK;
-    return encode_result;
-  }
-
-  // NOW acquire the send mutex just for the actual network transmission
-  log_debug_every(US_PER_SEC_INT, "[H265_SEND_FRAME_3] About to acquire g_send_mutex for network send");
-  log_debug_every(US_PER_SEC_INT, "[H265_SEND_FRAME_4] ✅ Acquired g_send_mutex, checking transport");
-
-  // Get transport reference - may be NULL if connection was lost
   acip_transport_t *transport = server_connection_get_transport(connection);
-  if (!transport || !server_connection_is_active(connection)) {
-    log_debug_every(US_PER_SEC_INT, "[H265_SEND_FRAME_5] Transport unavailable, releasing mutex");
+  if (!transport || !server_connection_is_active(connection))
     return SET_ERRNO(ERROR_NETWORK, "Transport unavailable");
-  }
-
-  // Submit through the connection-owned outbound scheduler.
-  log_debug_every(US_PER_SEC_INT, "[H265_SEND_FRAME_6] Sending packet via transport (%zu bytes)", total_size);
-  asciichat_error_t result = packet_send_via_transport(transport, codec == VIDEO_CODEC_H264 ? PACKET_TYPE_IMAGE_FRAME_H264 : PACKET_TYPE_IMAGE_FRAME_H265, output_buffer, total_size, 0);
-  log_debug_every(US_PER_SEC_INT, "[H265_SEND_FRAME_7] packet_send_via_transport returned: %d", result);
-
-  // Unlock after send completes
-  log_debug_every(US_PER_SEC_INT, "[H265_SEND_FRAME_8] ✅ Released g_send_mutex");
-
-  log_debug_every(US_PER_SEC_INT, "[H265_SEND_FRAME_9] Retained video output workspace");
+  asciichat_error_t result = acip_send_image_frame_encoded(transport, connection->video_encoder, codec, pixel_data, width, height, &connection->encoded_video_workspace, encoding_failed);
+  if (*encoding_failed)
+    return result;
 
   // If send failed due to network error, signal connection loss
   if (result != ASCIICHAT_OK) {

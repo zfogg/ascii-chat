@@ -10,15 +10,21 @@
 #include <ascii-chat/network/connection.h>
 #include <ascii-chat/network/negotiation.h>
 #include <ascii-chat/util/time.h>
+#include <cstdio>
+#include <array>
+#include <sstream>
 #include <libplatform/filesystem.h>
 
+extern "C" {
 #include "session/protocol.h"
+}
 #include <ascii-chat/common.h>
 #include <ascii-chat/options/rcu.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/video/ascii/common.h>
 #include <ascii-chat/video/ascii/palette.h>
+#include <ascii-chat/video/ascii/rle.h>
+#include <ascii-chat/video/rgba/video_frame.h>
 
 typedef struct {
   session_protocol_t protocol;
@@ -26,9 +32,8 @@ typedef struct {
   unsigned frames;
 } sink_t;
 
-static asciichat_error_t receive_frame(const ascii_frame_packet_t *header,
-                                       const char *text, void *context) {
-  sink_t *sink = context;
+static asciichat_error_t receive_frame(const ascii_frame_packet_t *header, const char *text, void *context) {
+  auto *sink = static_cast<sink_t *>(context);
   REQUIRE((header->width == 40 && header->height == 12));
   SAFE_FREE(sink->frame);
   SAFE_STRDUP(sink->frame, text);
@@ -36,9 +41,7 @@ static asciichat_error_t receive_frame(const ascii_frame_packet_t *header,
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t send_frame(acip_transport_t *transport,
-                                    const socket_buffer_t *buffers,
-                                    size_t count) {
+static asciichat_error_t send_frame(acip_transport_t *transport, const socket_buffer_t *buffers, size_t count) {
   size_t length = 0;
   for (size_t i = 0; i < count; ++i)
     length += buffers[i].len;
@@ -56,59 +59,43 @@ static asciichat_error_t send_frame(acip_transport_t *transport,
     SAFE_FREE(packet);
     return ASCIICHAT_OK;
   }
-  sink_t *sink = transport->impl_data;
-  asciichat_error_t result = session_protocol_dispatch(
-      &sink->protocol, PACKET_TYPE_ASCII_FRAME, packet + sizeof(header),
-      length - sizeof(header));
-  asciichat_error_context_t error = {0};
+  auto *sink = static_cast<sink_t *>(transport->impl_data);
+  asciichat_error_t result = session_protocol_dispatch(&sink->protocol, PACKET_TYPE_ASCII_FRAME, packet + sizeof(header), length - sizeof(header));
+  asciichat_error_context_t error{};
   errno_has(&error);
   REQUIRE((result) == (ASCIICHAT_OK));
   SAFE_FREE(packet);
   return result;
 }
 
-static terminal_capabilities_packet_t capabilities(terminal_color_mode_t color,
-                                                   palette_type_t palette,
-                                                   const char *custom) {
+static terminal_capabilities_packet_t capabilities(terminal_color_mode_t color, palette_type_t palette, const char *custom) {
   terminal_capabilities_packet_t packet = {
-      .width = HOST_TO_NET_U16(40),
-      .height = HOST_TO_NET_U16(12),
-      .color_level = HOST_TO_NET_U32(color),
-      .utf8_support = HOST_TO_NET_U32(1),
-      .palette_type = HOST_TO_NET_U32(palette)};
+      .width = HOST_TO_NET_U16(40), .height = HOST_TO_NET_U16(12), .color_level = HOST_TO_NET_U32(color), .utf8_support = HOST_TO_NET_U32(1), .palette_type = HOST_TO_NET_U32(palette)};
   if (custom)
-    SAFE_STRNCPY(packet.palette_custom, custom, sizeof(packet.palette_custom));
+    std::snprintf(packet.palette_custom, sizeof(packet.palette_custom), "%s", custom);
   return packet;
 }
 
 static void patch(session_host_t *host, uint32_t id, const char *json) {
   uint8_t payload[ACIP_SETTINGS_MAX_SIZE];
   size_t length;
-  acip_settings_header_t header = {
-      .schema = 1, .request = 1, .expected_revision = UINT32_MAX};
-  REQUIRE((acip_settings_encode(&header, json, payload, sizeof(payload),
-                                &length)) == (ASCIICHAT_OK));
-  REQUIRE((session_host_receive_packet(host, id, PACKET_TYPE_ACIP_SETTINGS_SYNC,
-                                       payload, length)) == (ASCIICHAT_OK));
+  acip_settings_header_t header = {.schema = 1, .request = 1, .expected_revision = UINT32_MAX};
+  REQUIRE((acip_settings_encode(&header, json, payload, sizeof(payload), &length)) == (ASCIICHAT_OK));
+  REQUIRE((session_host_receive_packet(host, id, PACKET_TYPE_ACIP_SETTINGS_SYNC, payload, length)) == (ASCIICHAT_OK));
 }
 
-TEST_CASE("host_render/default_remote_fps_is_serialized_as_auto",
-          "[host_render] [contract]") {
-  options_t values = {0};
+TEST_CASE("host_render/default_remote_fps_is_serialized_as_auto", "[host_render] [contract]") {
+  options_t values{};
   char *json = options_values_json(&values, true);
   REQUIRE(json);
   REQUIRE(strstr(json, "\"fps\":0") != NULL);
   SAFE_FREE(json);
 }
 
-static void update(session_host_t *host, uint32_t id,
-                   const terminal_capabilities_packet_t *caps) {
-  REQUIRE(
-      (session_host_receive_packet(host, id, PACKET_TYPE_CLIENT_CAPABILITIES,
-                                   caps, sizeof(*caps))) == (ASCIICHAT_OK));
-  acip_render_settings_t settings = {0};
-  REQUIRE((acip_render_settings_capabilities(&settings, caps)) ==
-          (ASCIICHAT_OK));
+static void update(session_host_t *host, uint32_t id, const terminal_capabilities_packet_t *caps) {
+  REQUIRE((session_host_receive_packet(host, id, PACKET_TYPE_CLIENT_CAPABILITIES, caps, sizeof(*caps))) == (ASCIICHAT_OK));
+  acip_render_settings_t settings{};
+  REQUIRE((acip_render_settings_capabilities(&settings, caps)) == (ASCIICHAT_OK));
   options_t *values = SAFE_MALLOC(sizeof(*values), options_t *);
   acip_render_settings_options(&settings, values);
   char *json = options_values_json(values, true);
@@ -145,62 +132,47 @@ typedef struct {
   sink_t sink;
 } display_t;
 
-static asciichat_error_t display_config(void *context,
-                                        session_host_render_config_t *config) {
+static asciichat_error_t display_config(void *context, session_host_render_config_t *config) {
   *config = ((display_t *)context)->config;
   return ASCIICHAT_OK;
 }
 
-static void display_frame(void *context, const char *text, size_t size,
-                          int width, int height) {
+static void display_frame(void *context, const char *text, size_t size, int width, int height) {
   REQUIRE((size) == (strlen(text)));
-  ascii_frame_packet_t header = {.width = (uint32_t)width,
-                                 .height = (uint32_t)height};
-  REQUIRE((receive_frame(&header, text, &((display_t *)context)->sink)) ==
-          (ASCIICHAT_OK));
+  ascii_frame_packet_t header = {.width = (uint32_t)width, .height = (uint32_t)height};
+  REQUIRE((receive_frame(&header, text, &((display_t *)context)->sink)) == (ASCIICHAT_OK));
 }
 
 static uint16_t unused_port(void) {
   socket_t probe = socket_create("render_port", AF_INET, SOCK_STREAM, 0);
   REQUIRE((probe) != (INVALID_SOCKET_VALUE));
-  struct sockaddr_in address = {.sin_family = AF_INET,
-                                .sin_addr.s_addr =
-                                    HOST_TO_NET_U32(INADDR_LOOPBACK)};
-  REQUIRE((socket_bind(probe, (struct sockaddr *)&address, sizeof(address))) ==
-          (0));
+  struct sockaddr_in address = {.sin_family = AF_INET, .sin_addr.s_addr = HOST_TO_NET_U32(INADDR_LOOPBACK)};
+  REQUIRE((socket_bind(probe, (struct sockaddr *)&address, sizeof(address))) == (0));
   socklen_t length = sizeof(address);
-  REQUIRE((socket_getsockname(probe, (struct sockaddr *)&address, &length)) ==
-          (0));
+  REQUIRE((socket_getsockname(probe, (struct sockaddr *)&address, &length)) == (0));
   uint16_t port = NET_TO_HOST_U16(address.sin_port);
   socket_close(probe);
   return port;
 }
 static network_connection_t *connect_host(uint16_t port) {
   network_connection_t *owner = NULL;
-  REQUIRE((network_connection_open("host_render_peer", "127.0.0.1", port, NULL,
-                                   &owner, NULL)) == (ASCIICHAT_OK));
-  REQUIRE((network_connection_prepare_security(owner, false, NULL)) ==
-          (ASCIICHAT_OK));
-  REQUIRE((network_client_negotiate(network_connection_transport(owner),
-                                    network_connection_handshake(owner),
-                                    network_connection_crypto_mode(owner),
-                                    NETWORK_PROTOCOL_MEDIA)) == (ASCIICHAT_OK));
+  REQUIRE((network_connection_open("host_render_peer", "127.0.0.1", port, NULL, &owner, NULL)) == (ASCIICHAT_OK));
+  REQUIRE((network_connection_prepare_security(owner, false, NULL)) == (ASCIICHAT_OK));
+  REQUIRE((network_client_negotiate(network_connection_transport(owner), network_connection_handshake(owner), network_connection_crypto_mode(owner), NETWORK_PROTOCOL_MEDIA)) == (ASCIICHAT_OK));
   network_connection_ready(owner);
   // A ready host must acknowledge admission before clients send capabilities
-  // or stream control. Drain and validate that packet before ping/interrupt
-  // tests.
-  packet_type_t type = 0;
+  // or stream control. Drain and validate that packet before ping/interrupt tests.
+  packet_type_t type{};
   void *payload = NULL, *allocation = NULL;
   size_t length = 0;
-  REQUIRE((packet_receive_via_transport(network_connection_transport(owner),
-                                        &type, &payload, &length,
-                                        &allocation)) == (ASCIICHAT_OK));
+  REQUIRE((packet_receive_via_transport(network_connection_transport(owner), &type, &payload, &length, &allocation)) == (ASCIICHAT_OK));
   REQUIRE((type) == (PACKET_TYPE_SERVER_STATE));
   REQUIRE((length) == (sizeof(server_state_packet_t)));
   server_state_packet_t state;
   memcpy(&state, payload, sizeof(state));
   REQUIRE((NET_TO_HOST_U32(state.connected_client_count)) == (1));
   REQUIRE((NET_TO_HOST_U32(state.active_client_count)) == (1));
+  CHECK((NET_TO_HOST_U32(state.video_decode_capabilities) & VIDEO_CODEC_CAP_RGBA) != 0);
   buffer_release(allocation);
   return owner;
 }
@@ -208,11 +180,8 @@ static void receive_render(sink_t *sink) {
   packet_type_t type;
   void *payload = NULL, *allocation = NULL;
   size_t size = 0;
-  REQUIRE((packet_receive_via_transport(sink->protocol.transport, &type,
-                                        &payload, &size, &allocation)) ==
-          (ASCIICHAT_OK));
-  REQUIRE((session_protocol_dispatch(&sink->protocol, type, payload, size)) ==
-          (ASCIICHAT_OK));
+  REQUIRE((packet_receive_via_transport(sink->protocol.transport, &type, &payload, &size, &allocation)) == (ASCIICHAT_OK));
+  REQUIRE((session_protocol_dispatch(&sink->protocol, type, payload, size)) == (ASCIICHAT_OK));
   buffer_release(allocation);
 }
 static void test_ascii_only_display(const image_t *image) {
@@ -220,22 +189,13 @@ static void test_ascii_only_display(const image_t *image) {
   session_host_t *host = session_host_create(&config);
   REQUIRE(host);
   uint32_t source = session_host_add_memory_participant(host);
-  REQUIRE((source &&
-           session_host_inject_frame(host, source, image) == ASCIICHAT_OK));
-  display_t display = {
-      .config = {.width = 40,
-                 .height = 12,
-                 .caps = {.color_level = TERM_COLOR_NONE,
-                          .render_mode = RENDER_MODE_HALF_BLOCK},
-                 .palette = get_builtin_palette(PALETTE_BLOCKS)->chars}};
-  session_host_render_target_t target = {.get_config = display_config,
-                                         .render_frame = display_frame,
-                                         .context = &display};
+  REQUIRE((source && session_host_inject_frame(host, source, image) == ASCIICHAT_OK));
+  display_t display = {.config = {.width = 40, .height = 12, .caps = {.color_level = TERM_COLOR_NONE, .render_mode = RENDER_MODE_HALF_BLOCK}, .palette = get_builtin_palette(PALETTE_BLOCKS)->chars}};
+  session_host_render_target_t target = {.get_config = display_config, .render_frame = display_frame, .context = &display};
   REQUIRE((session_host_set_render_target(host, &target)) == (ASCIICHAT_OK));
   REQUIRE((render_tick(host)) == (ASCIICHAT_OK));
   REQUIRE(display.sink.frame);
-  for (const unsigned char *p = (const unsigned char *)display.sink.frame; *p;
-       ++p)
+  for (const unsigned char *p = (const unsigned char *)display.sink.frame; *p; ++p)
     REQUIRE(*p < 128);
   SAFE_FREE(display.sink.frame);
   session_host_destroy(host);
@@ -243,23 +203,17 @@ static void test_ascii_only_display(const image_t *image) {
 
 static void test_tcp_delivery(const image_t *image) {
   REQUIRE((socket_init()) == (ASCIICHAT_OK));
-  session_host_config_t config = {
-      .port = unused_port(), .ipv4_address = "127.0.0.1", .max_clients = 2};
+  session_host_config_t config = {.port = unused_port(), .ipv4_address = "127.0.0.1", .max_clients = 2};
   session_host_t *host = session_host_create(&config);
   REQUIRE((host && session_host_start(host) == ASCIICHAT_OK));
   network_connection_t *owner = connect_host(config.port);
   uint32_t client = 0;
   REQUIRE((session_host_get_client_ids(host, &client, 1) == 1 && client));
   uint32_t source = session_host_add_memory_participant(host);
-  REQUIRE((source &&
-           session_host_inject_frame(host, source, image) == ASCIICHAT_OK));
+  REQUIRE((source && session_host_inject_frame(host, source, image) == ASCIICHAT_OK));
   sink_t sink = {0};
-  session_protocol_init(
-      &sink.protocol, network_connection_transport(owner),
-      (session_protocol_media_t){.on_frame = receive_frame, .context = &sink},
-      (acip_client_callbacks_t){0});
-  terminal_capabilities_packet_t caps =
-      capabilities(TERM_COLOR_NONE, PALETTE_CUSTOM, "TT");
+  session_protocol_init(&sink.protocol, network_connection_transport(owner), (session_protocol_media_t){.on_frame = receive_frame, .context = &sink}, (acip_client_callbacks_t){0});
+  terminal_capabilities_packet_t caps = capabilities(TERM_COLOR_NONE, PALETTE_CUSTOM, "TT");
   update(host, client, &caps);
   REQUIRE((render_tick(host)) == (ASCIICHAT_OK));
   while (sink.frames < 1)
@@ -279,15 +233,13 @@ static void test_tcp_delivery(const image_t *image) {
   SAFE_FREE(sink.frame);
 }
 
-static asciichat_error_t accept_send(acip_transport_t *transport,
-                                     const void *data, size_t length) {
+static asciichat_error_t accept_send(acip_transport_t *transport, const void *data, size_t length) {
   (void)transport;
   (void)data;
   (void)length;
   return ASCIICHAT_OK;
 }
-static asciichat_error_t reject_send(acip_transport_t *transport,
-                                     const void *data, size_t length) {
+static asciichat_error_t reject_send(acip_transport_t *transport, const void *data, size_t length) {
   (void)transport;
   (void)data;
   (void)length;
@@ -301,32 +253,22 @@ static void test_transport_ownership(void) {
   session_host_t *host = session_host_create(&config);
   REQUIRE(host);
   int destroyed = 0;
-  const acip_transport_methods_t good = {.send = accept_send,
-                                         .destroy_impl = count_destroy};
-  const acip_transport_methods_t bad = {.send = reject_send,
-                                        .destroy_impl = count_destroy};
-  acip_transport_t *original =
-      SAFE_CALLOC(1, sizeof(*original), acip_transport_t *);
+  const acip_transport_methods_t good = {.send = accept_send, .destroy_impl = count_destroy};
+  const acip_transport_methods_t bad = {.send = reject_send, .destroy_impl = count_destroy};
+  acip_transport_t *original = SAFE_CALLOC(1, sizeof(*original), acip_transport_t *);
   original->methods = &good;
   original->user_data = &destroyed;
-  uint32_t id =
-      session_host_add_client(host, original, ACIP_TRANSPORT_OWNED, "owned", 0);
+  uint32_t id = session_host_add_client(host, original, ACIP_TRANSPORT_OWNED, "owned", 0);
   REQUIRE(id);
-  REQUIRE((session_host_set_client_transport(host, id, original,
-                                             ACIP_TRANSPORT_BORROWED)) ==
-          (ERROR_INVALID_STATE));
-  acip_transport_t *candidate =
-      SAFE_CALLOC(1, sizeof(*candidate), acip_transport_t *);
+  REQUIRE((session_host_set_client_transport(host, id, original, ACIP_TRANSPORT_BORROWED)) == (ERROR_INVALID_STATE));
+  acip_transport_t *candidate = SAFE_CALLOC(1, sizeof(*candidate), acip_transport_t *);
   candidate->methods = &bad;
   candidate->user_data = &destroyed;
-  REQUIRE((session_host_set_client_transport(
-              host, id, candidate, ACIP_TRANSPORT_OWNED)) == (ERROR_NETWORK));
-  REQUIRE((session_host_get_client_transport(host, id) == original &&
-           destroyed == 0));
+  REQUIRE((session_host_set_client_transport(host, id, candidate, ACIP_TRANSPORT_OWNED)) == (ERROR_NETWORK));
+  REQUIRE((session_host_get_client_transport(host, id) == original && destroyed == 0));
   acip_transport_destroy(candidate);
   REQUIRE((destroyed) == (1));
-  REQUIRE((session_host_set_client_transport(
-              host, id, NULL, ACIP_TRANSPORT_BORROWED)) == (ASCIICHAT_OK));
+  REQUIRE((session_host_set_client_transport(host, id, NULL, ACIP_TRANSPORT_BORROWED)) == (ASCIICHAT_OK));
   REQUIRE((!session_host_get_client_transport(host, id) && destroyed == 2));
   session_host_destroy(host);
   REQUIRE((destroyed) == (2));
@@ -338,19 +280,17 @@ typedef struct {
   atomic_t entered;
 } receive_wait_t;
 static void *receive_wait(void *context) {
-  receive_wait_t *wait = context;
+  auto *wait = static_cast<receive_wait_t *>(context);
   void *data = NULL, *allocation = NULL;
   size_t size = 0;
   atomic_store_bool(&wait->entered, true);
-  wait->result =
-      acip_transport_recv(wait->transport, &data, &size, &allocation);
+  wait->result = acip_transport_recv(wait->transport, &data, &size, &allocation);
   buffer_release(allocation);
   return NULL;
 }
 static void test_listener_interrupt(void) {
   REQUIRE((socket_init()) == (ASCIICHAT_OK));
-  session_host_config_t config = {
-      .port = unused_port(), .ipv4_address = "127.0.0.1", .max_clients = 1};
+  session_host_config_t config = {.port = unused_port(), .ipv4_address = "127.0.0.1", .max_clients = 1};
   session_host_t *host = session_host_create(&config);
   REQUIRE((host && session_host_start(host) == ASCIICHAT_OK));
   network_connection_t *peer = connect_host(config.port);
@@ -358,15 +298,12 @@ static void test_listener_interrupt(void) {
   transport->receive_timeout_ns = 5 * NS_PER_SEC_INT;
   receive_wait_t wait = {.transport = transport};
   platform_thread_t thread;
-  REQUIRE((platform_thread_create(&thread, "accepted_receive", receive_wait,
-                                  &wait)) == (ASCIICHAT_OK));
+  REQUIRE((platform_thread_create(&thread, "accepted_receive", receive_wait, &wait)) == (ASCIICHAT_OK));
   while (!atomic_load_bool(&wait.entered))
     platform_sleep_ms(1);
   acip_transport_interrupt(transport);
-  REQUIRE((thread_join_timeout(&thread, NULL, NS_PER_SEC_INT)) ==
-          (ASCIICHAT_OK));
-  REQUIRE(
-      (wait.result != ASCIICHAT_OK && !acip_transport_is_connected(transport)));
+  REQUIRE((thread_join_timeout(&thread, NULL, NS_PER_SEC_INT)) == (ASCIICHAT_OK));
+  REQUIRE((wait.result != ASCIICHAT_OK && !acip_transport_is_connected(transport)));
   REQUIRE((session_host_stop(host)) == (ASCIICHAT_OK));
   REQUIRE((session_host_stop(host)) == (ASCIICHAT_OK));
   network_connection_destroy(&peer);
@@ -378,12 +315,10 @@ static void test_host_listener(void) {
   REQUIRE((socket_init()) == (ASCIICHAT_OK));
   session_host_config_t invalid = {.port = UINT16_MAX + 1};
   session_host_t *invalid_host = session_host_create(&invalid);
-  REQUIRE((invalid_host &&
-           session_host_start(invalid_host) == ERROR_INVALID_PARAM));
+  REQUIRE((invalid_host && session_host_start(invalid_host) == ERROR_INVALID_PARAM));
   session_host_destroy(invalid_host);
   uint16_t port = unused_port();
-  session_host_config_t config = {
-      .port = port, .ipv4_address = "127.0.0.1", .max_clients = 1};
+  session_host_config_t config = {.port = port, .ipv4_address = "127.0.0.1", .max_clients = 1};
   session_host_t *host = session_host_create(&config);
   REQUIRE((host && session_host_start(host) == ASCIICHAT_OK));
   network_connection_t *peer_owner = connect_host(port);
@@ -393,35 +328,28 @@ static void test_host_listener(void) {
   while (!session_host_get_client_ids(host, &id, 1) && time_get_ns() < deadline)
     platform_sleep_ms(1);
   REQUIRE(id);
-  REQUIRE((packet_send_via_transport(peer, PACKET_TYPE_PING, NULL, 0, 0)) ==
-          (ASCIICHAT_OK));
-  packet_type_t type = 0;
+  REQUIRE((packet_send_via_transport(peer, PACKET_TYPE_PING, NULL, 0, 0)) == (ASCIICHAT_OK));
+  packet_type_t type{};
   void *payload = NULL, *allocation = NULL;
   size_t length = 0;
-  REQUIRE((packet_receive_via_transport(peer, &type, &payload, &length,
-                                        &allocation)) == (ASCIICHAT_OK));
+  REQUIRE((packet_receive_via_transport(peer, &type, &payload, &length, &allocation)) == (ASCIICHAT_OK));
   REQUIRE((type == PACKET_TYPE_PONG && length == 0));
   buffer_release(allocation);
   // An over-capacity peer is rejected through transport cleanup on the library
   // loop.
   network_connection_t *excess_owner = NULL;
-  REQUIRE((network_connection_open("host_excess_peer", "127.0.0.1", port, NULL,
-                                   &excess_owner, NULL)) == (ASCIICHAT_OK));
+  REQUIRE((network_connection_open("host_excess_peer", "127.0.0.1", port, NULL, &excess_owner, NULL)) == (ASCIICHAT_OK));
   acip_transport_t *excess = network_connection_transport(excess_owner);
-  REQUIRE((packet_receive_via_transport(excess, &type, &payload, &length,
-                                        &allocation)) != (ASCIICHAT_OK));
+  REQUIRE((packet_receive_via_transport(excess, &type, &payload, &length, &allocation)) != (ASCIICHAT_OK));
   buffer_release(allocation);
   network_connection_destroy(&excess_owner);
-  REQUIRE((packet_send_via_transport(peer, PACKET_TYPE_PING, NULL, 0, 0)) ==
-          (ASCIICHAT_OK));
-  REQUIRE((packet_receive_via_transport(peer, &type, &payload, &length,
-                                        &allocation)) == (ASCIICHAT_OK));
+  REQUIRE((packet_send_via_transport(peer, PACKET_TYPE_PING, NULL, 0, 0)) == (ASCIICHAT_OK));
+  REQUIRE((packet_receive_via_transport(peer, &type, &payload, &length, &allocation)) == (ASCIICHAT_OK));
   REQUIRE((type) == (PACKET_TYPE_PONG));
   buffer_release(allocation);
   session_host_stop(host);
   REQUIRE(!session_host_is_running(host));
-  REQUIRE((packet_receive_via_transport(peer, &type, &payload, &length,
-                                        &allocation)) != (ASCIICHAT_OK));
+  REQUIRE((packet_receive_via_transport(peer, &type, &payload, &length, &allocation)) != (ASCIICHAT_OK));
   buffer_release(allocation);
   network_connection_destroy(&peer_owner);
   session_host_destroy(host);
@@ -431,8 +359,7 @@ static void test_host_listener(void) {
 static void test_host_reentry(void) {
   REQUIRE((socket_init()) == (ASCIICHAT_OK));
   uint16_t port = unused_port();
-  session_host_config_t config = {
-      .port = port, .ipv4_address = "127.0.0.1", .max_clients = 1};
+  session_host_config_t config = {.port = port, .ipv4_address = "127.0.0.1", .max_clients = 1};
   session_host_t *host = session_host_create(&config);
   REQUIRE((host && session_host_start(host) == ASCIICHAT_OK));
   for (int reentry = 0; reentry < 3; ++reentry) {
@@ -474,15 +401,13 @@ static void setup(void) {
   values->no_encrypt = true;
   REQUIRE((options_state_set(values)) == (ASCIICHAT_OK));
   SAFE_FREE(values);
-  ascii_simd_init();
 }
 
 static void teardown(void) {
   options_state_destroy();
   log_destroy();
 }
-TEST_CASE("host_render/recipient_settings_and_delivery",
-          "[host_render] [contract]") {
+TEST_CASE("host_render/recipient_settings_and_delivery", "[host_render] [contract]") {
   session_host_config_t config = {.max_clients = 4};
   session_host_t *host = session_host_create(&config);
   REQUIRE(host);
@@ -491,58 +416,36 @@ TEST_CASE("host_render/recipient_settings_and_delivery",
   image_t *image = image_new(8, 4);
   REQUIRE(image);
   for (int i = 0; i < image->w * image->h; ++i)
-    image->pixels[i] =
-        (rgb_pixel_t){.r = (uint8_t)(40 + i * 6), .g = 25, .b = 100};
+    image->pixels[i] = (rgb_pixel_t){.r = (uint8_t)(40 + i * 6), .g = 25, .b = 100};
   REQUIRE((session_host_inject_frame(host, source, image)) == (ASCIICHAT_OK));
 
   sink_t sinks[3] = {0};
-  acip_transport_t transports[3];
+  acip_transport_t transports[3]{};
   uint32_t ids[3];
   const acip_transport_methods_t methods = {.sendv = send_frame};
   for (int i = 0; i < 3; ++i) {
-    transports[i] =
-        (acip_transport_t){.methods = &methods, .impl_data = &sinks[i]};
-    session_protocol_init(&sinks[i].protocol, &transports[i],
-                          (session_protocol_media_t){.on_frame = receive_frame,
-                                                     .context = &sinks[i]},
-                          (acip_client_callbacks_t){0});
-    ids[i] =
-        session_host_add_client(host, NULL, ACIP_TRANSPORT_BORROWED, "test", 0);
+    transports[i].methods = &methods;
+    transports[i].impl_data = &sinks[i];
+    session_protocol_init(&sinks[i].protocol, &transports[i], (session_protocol_media_t){.on_frame = receive_frame, .context = &sinks[i]}, (acip_client_callbacks_t){0});
+    ids[i] = session_host_add_client(host, NULL, ACIP_TRANSPORT_BORROWED, "test", 0);
     REQUIRE(ids[i]);
     uint8_t query[ACIP_SETTINGS_HEADER_SIZE];
     size_t query_length;
-    acip_settings_header_t header = {.schema = 1,
-                                     .expected_revision = UINT32_MAX};
-    REQUIRE((acip_settings_encode(&header, "", query, sizeof(query),
-                                  &query_length)) == (ASCIICHAT_OK));
-    REQUIRE((session_host_receive_packet(
-                host, ids[i], PACKET_TYPE_ACIP_SETTINGS_SYNC, query,
-                query_length)) == (ERROR_INVALID_STATE));
+    acip_settings_header_t header = {.schema = 1, .expected_revision = UINT32_MAX};
+    REQUIRE((acip_settings_encode(&header, "", query, sizeof(query), &query_length)) == (ASCIICHAT_OK));
+    REQUIRE((session_host_receive_packet(host, ids[i], PACKET_TYPE_ACIP_SETTINGS_SYNC, query, query_length)) == (ERROR_INVALID_STATE));
     CLEAR_ERRNO();
-    REQUIRE((session_host_set_client_transport(host, ids[i], &transports[i],
-                                               ACIP_TRANSPORT_BORROWED)) ==
-            (ASCIICHAT_OK));
-    REQUIRE((session_host_set_client_transport(host, ids[i], NULL,
-                                               ACIP_TRANSPORT_BORROWED)) ==
-            (ASCIICHAT_OK));
+    REQUIRE((session_host_set_client_transport(host, ids[i], &transports[i], ACIP_TRANSPORT_BORROWED)) == (ASCIICHAT_OK));
+    REQUIRE((session_host_set_client_transport(host, ids[i], NULL, ACIP_TRANSPORT_BORROWED)) == (ASCIICHAT_OK));
     REQUIRE((session_host_get_client_transport(host, ids[i])) == (NULL));
-    REQUIRE((session_host_set_client_transport(host, ids[i], &transports[i],
-                                               ACIP_TRANSPORT_BORROWED)) ==
-            (ASCIICHAT_OK));
+    REQUIRE((session_host_set_client_transport(host, ids[i], &transports[i], ACIP_TRANSPORT_BORROWED)) == (ASCIICHAT_OK));
   }
-  display_t display = {.config = {.caps = {.color_level = TERM_COLOR_NONE},
-                                  .palette = "ZZ",
-                                  .width = 40,
-                                  .height = 12}};
-  session_host_render_target_t target = {.get_config = display_config,
-                                         .render_frame = display_frame,
-                                         .context = &display};
+  display_t display = {.config = {.caps = {.color_level = TERM_COLOR_NONE}, .palette = "ZZ", .width = 40, .height = 12}};
+  session_host_render_target_t target = {.get_config = display_config, .render_frame = display_frame, .context = &display};
   REQUIRE((session_host_set_render_target(host, &target)) == (ASCIICHAT_OK));
 
-  terminal_capabilities_packet_t caps[3] = {
-      capabilities(TERM_COLOR_TRUECOLOR, PALETTE_CUSTOM, "XY"),
-      capabilities(TERM_COLOR_256, PALETTE_CUSTOM, "XY"),
-      capabilities(TERM_COLOR_NONE, PALETTE_CUSTOM, "XY")};
+  terminal_capabilities_packet_t caps[3] = {capabilities(TERM_COLOR_TRUECOLOR, PALETTE_CUSTOM, "XY"), capabilities(TERM_COLOR_256, PALETTE_CUSTOM, "XY"),
+                                            capabilities(TERM_COLOR_NONE, PALETTE_CUSTOM, "XY")};
   for (int i = 0; i < 3; ++i)
     update(host, ids[i], &caps[i]);
   REQUIRE((render_tick(host)) == (ASCIICHAT_OK));
@@ -567,8 +470,7 @@ TEST_CASE("host_render/recipient_settings_and_delivery",
 
   // Filters also distinguish cache entries and must leave the shared source
   // intact.
-  caps[0] = caps[1] = caps[2] =
-      capabilities(TERM_COLOR_TRUECOLOR, PALETTE_STANDARD, NULL);
+  caps[0] = caps[1] = caps[2] = capabilities(TERM_COLOR_TRUECOLOR, PALETTE_STANDARD, NULL);
   caps[1].color_filter = COLOR_FILTER_GREEN;
   for (int i = 0; i < 3; ++i)
     update(host, ids[i], &caps[i]);
@@ -592,16 +494,14 @@ TEST_CASE("host_render/recipient_settings_and_delivery",
   caps[2].color_level = HOST_TO_NET_U32(TERM_COLOR_NONE);
   update(host, ids[2], &caps[2]);
   REQUIRE((render_tick(host)) == (ASCIICHAT_OK));
-  REQUIRE((strstr(sinks[2].frame, "░") || strstr(sinks[2].frame, "▒") ||
-           strstr(sinks[2].frame, "▓") || strstr(sinks[2].frame, "█")));
+  REQUIRE((strstr(sinks[2].frame, "░") || strstr(sinks[2].frame, "▒") || strstr(sinks[2].frame, "▓") || strstr(sinks[2].frame, "█")));
   // Invalid runtime transactions leave all recipients' last committed values
   // intact.
   for (int i = 0; i < 3; ++i) {
     caps[i] = capabilities(TERM_COLOR_NONE, PALETTE_STANDARD, NULL);
     update(host, ids[i], &caps[i]);
   }
-  patch(host, ids[1],
-        "{\"color_mode\":999,\"palette_type\":6,\"palette_custom\":\"XX\"}");
+  patch(host, ids[1], "{\"color_mode\":999,\"palette_type\":6,\"palette_custom\":\"XX\"}");
   REQUIRE((render_tick(host)) == (ASCIICHAT_OK));
   REQUIRE((strcmp(sinks[0].frame, sinks[1].frame)) == (0));
   REQUIRE((strcmp(sinks[0].frame, sinks[2].frame)) == (0));
@@ -629,8 +529,7 @@ TEST_CASE("host_render/recipient_settings_and_delivery",
   check_palette(sinks[1].frame, "W");
   REQUIRE((display.sink.frames) == (9));
   for (int i = 0; i < 3; ++i) {
-    REQUIRE((sinks[i].frames) ==
-            (10)); // Local clients receive exactly one frame per tick.
+    REQUIRE((sinks[i].frames) == (10)); // Local clients receive exactly one frame per tick.
     SAFE_FREE(sinks[i].frame);
   }
   REQUIRE((session_host_remove_client(host, ids[1])) == (ASCIICHAT_OK));
@@ -664,8 +563,7 @@ TEST_CASE("host_render/tcp_delivery", "[host_render] [contract]") {
   image_t *image = image_new(8, 4);
   REQUIRE((image) != nullptr);
   for (int i = 0; i < image->w * image->h; ++i)
-    image->pixels[i] =
-        (rgb_pixel_t){.r = (uint8_t)(40 + i * 6), .g = 25, .b = 100};
+    image->pixels[i] = (rgb_pixel_t){.r = (uint8_t)(40 + i * 6), .g = 25, .b = 100};
   test_tcp_delivery(image);
   image_destroy(image);
 }
@@ -674,8 +572,7 @@ TEST_CASE("host_render/ascii_only_display", "[host_render] [contract]") {
   image_t *image = image_new(8, 4);
   REQUIRE((image) != nullptr);
   for (int i = 0; i < image->w * image->h; ++i)
-    image->pixels[i] =
-        (rgb_pixel_t){.r = (uint8_t)(40 + i * 6), .g = 25, .b = 100};
+    image->pixels[i] = (rgb_pixel_t){.r = (uint8_t)(40 + i * 6), .g = 25, .b = 100};
   test_ascii_only_display(image);
   image_destroy(image);
 }
@@ -684,40 +581,29 @@ TEST_CASE("host_render/mirror_output_validation", "[host_render] [contract]") {
   REQUIRE((options_set_int("width", 40)) == (ASCIICHAT_OK));
   REQUIRE((options_set_int("height", 12)) == (ASCIICHAT_OK));
   options_edit_t edits[] = {
-      {.name = "palette_type",
-       .type = OPTIONS_VALUE_INT,
-       .value.integer = PALETTE_CUSTOM},
-      {.name = "palette_custom",
-       .type = OPTIONS_VALUE_STRING,
-       .value.string = "XX"},
+      {.name = "palette_type", .type = OPTIONS_VALUE_INT, .value.integer = PALETTE_CUSTOM},
+      {.name = "palette_custom", .type = OPTIONS_VALUE_STRING, .value.string = "XX"},
   };
-  options_patch_t patch = {
-      .edits = edits, .count = 2, .expected_revision = OPTIONS_REVISION_ANY};
+  options_patch_t patch = {.edits = edits, .count = 2, .expected_revision = OPTIONS_REVISION_ANY};
   REQUIRE((options_apply_patch(&patch, NULL)) == (ASCIICHAT_OK));
   image_t *image = image_new(8, 4);
   REQUIRE((image) != nullptr);
   for (int i = 0; i < image->w * image->h; ++i)
     image->pixels[i] = (rgb_pixel_t){.r = 120, .g = 80, .b = 40};
-  session_display_config_t config = {.snapshot_mode = true,
-                                     .palette_type = PALETTE_CUSTOM,
-                                     .custom_palette = "XX",
-                                     .color_mode = TERM_COLOR_NONE};
+  session_display_config_t config = {.snapshot_mode = true, .palette_type = PALETTE_CUSTOM, .custom_palette = "XX", .color_mode = TERM_COLOR_NONE};
   session_display_ctx_t *display = session_display_create(&config);
   REQUIRE((display) != nullptr);
-  for (int mode = RENDER_MODE_FOREGROUND; mode <= RENDER_MODE_HALF_BLOCK;
-       ++mode) {
+  for (int mode = RENDER_MODE_FOREGROUND; mode <= RENDER_MODE_HALF_BLOCK; ++mode) {
     REQUIRE((options_set_int("render_mode", mode)) == (ASCIICHAT_OK));
     for (int color = TERM_COLOR_NONE; color <= TERM_COLOR_TRUECOLOR; ++color) {
       REQUIRE((options_set_int("color_mode", color)) == (ASCIICHAT_OK));
       char *text = session_display_convert_to_ascii_reuse(display, image);
       REQUIRE((text) != nullptr);
-      REQUIRE((session_frame_validate(text, strlen(text), 40, 12)) ==
-              (ASCIICHAT_OK));
+      REQUIRE((session_frame_validate(text, strlen(text), 40, 12)) == (ASCIICHAT_OK));
       session_display_release_ascii(display, text);
     }
   }
-  REQUIRE((options_set_int("render_mode", RENDER_MODE_FOREGROUND)) ==
-          (ASCIICHAT_OK));
+  REQUIRE((options_set_int("render_mode", RENDER_MODE_FOREGROUND)) == (ASCIICHAT_OK));
   // Live options restore the renderer palette before the next frame.
   char *palette = (char *)session_display_get_palette_chars(display);
   palette[0] = '\x1b';
@@ -725,8 +611,7 @@ TEST_CASE("host_render/mirror_output_validation", "[host_render] [contract]") {
   CLEAR_ERRNO();
   char *recovered = session_display_convert_to_ascii_reuse(display, image);
   REQUIRE((recovered) != nullptr);
-  REQUIRE((session_frame_validate(recovered, strlen(recovered), 40, 12)) ==
-          (ASCIICHAT_OK));
+  REQUIRE((session_frame_validate(recovered, strlen(recovered), 40, 12)) == (ASCIICHAT_OK));
   session_display_release_ascii(display, recovered);
   session_display_destroy(display);
   config.custom_palette = "界é";
@@ -736,8 +621,7 @@ TEST_CASE("host_render/mirror_output_validation", "[host_render] [contract]") {
   REQUIRE((display) != nullptr);
   char *wide = session_display_convert_to_ascii_reuse(display, image);
   REQUIRE((wide) != nullptr);
-  REQUIRE((session_frame_validate(wide, strlen(wide), 40, 12)) ==
-          (ASCIICHAT_OK));
+  REQUIRE((session_frame_validate(wide, strlen(wide), 40, 12)) == (ASCIICHAT_OK));
   session_display_release_ascii(display, wide);
   session_display_destroy(display);
   image_destroy(image);
@@ -748,43 +632,33 @@ typedef struct {
   bool fail;
   char text[4096];
 } broadcast_sink_t;
-static asciichat_error_t
-broadcast_frame_received(const ascii_frame_packet_t *header, const char *text,
-                         void *context) {
-  broadcast_sink_t *sink = context;
+static asciichat_error_t broadcast_frame_received(const ascii_frame_packet_t *header, const char *text, void *context) {
+  auto *sink = static_cast<broadcast_sink_t *>(context);
   REQUIRE((header->width) == (80));
   REQUIRE((header->height) == (24));
   ++sink->frames;
-  SAFE_STRNCPY(sink->text, text, sizeof(sink->text));
+  std::snprintf(sink->text, sizeof(sink->text), "%s", text);
   return ASCIICHAT_OK;
 }
-static asciichat_error_t broadcast_send(acip_transport_t *transport,
-                                        const void *data, size_t length) {
+static asciichat_error_t broadcast_send(acip_transport_t *transport, const void *data, size_t length) {
   packet_header_t header;
   REQUIRE((length) >= (sizeof(header)));
   memcpy(&header, data, sizeof(header));
   if (NET_TO_HOST_U16(header.type) != PACKET_TYPE_ASCII_FRAME)
     return ASCIICHAT_OK;
-  broadcast_sink_t *sink = transport->impl_data;
+  auto *sink = static_cast<broadcast_sink_t *>(transport->impl_data);
   if (sink->fail)
     return ERROR_NETWORK;
   session_protocol_t protocol;
-  session_protocol_init(
-      &protocol, transport,
-      (session_protocol_media_t){.on_frame = broadcast_frame_received,
-                                 .context = sink},
-      (acip_client_callbacks_t){0});
-  return session_protocol_dispatch(&protocol, PACKET_TYPE_ASCII_FRAME,
-                                   (const uint8_t *)data + sizeof(header),
-                                   length - sizeof(header));
+  session_protocol_init(&protocol, transport, (session_protocol_media_t){.on_frame = broadcast_frame_received, .context = sink}, (acip_client_callbacks_t){0});
+  return session_protocol_dispatch(&protocol, PACKET_TYPE_ASCII_FRAME, (const uint8_t *)data + sizeof(header), length - sizeof(header));
 }
 TEST_CASE("host_render/"
           "broadcast_and_targeted_frames_preserve_membership_when_one_"
           "recipient_fails",
           "[host_render] [contract]") {
   socket_init();
-  session_host_config_t config = {
-      .port = unused_port(), .ipv4_address = "127.0.0.1", .max_clients = 3};
+  session_host_config_t config = {.port = unused_port(), .ipv4_address = "127.0.0.1", .max_clients = 3};
   session_host_t *host = session_host_create(&config);
   REQUIRE((host) != nullptr);
   char frame[1945];
@@ -800,14 +674,13 @@ TEST_CASE("host_render/"
   REQUIRE((session_host_start(host)) == (ASCIICHAT_OK));
   REQUIRE((session_host_start(host)) == (ASCIICHAT_OK));
   broadcast_sink_t sinks[2] = {0};
-  acip_transport_t transports[2];
+  acip_transport_t transports[2]{};
   uint32_t ids[2];
   const acip_transport_methods_t methods = {.send = broadcast_send};
   for (unsigned i = 0; i < 2; ++i) {
-    transports[i] =
-        (acip_transport_t){.methods = &methods, .impl_data = &sinks[i]};
-    ids[i] = session_host_add_client(host, &transports[i],
-                                     ACIP_TRANSPORT_BORROWED, "local", 0);
+    transports[i].methods = &methods;
+    transports[i].impl_data = &sinks[i];
+    ids[i] = session_host_add_client(host, &transports[i], ACIP_TRANSPORT_BORROWED, "local", 0);
     REQUIRE((ids[i]) != (0));
   }
   uint32_t local = session_host_add_memory_participant(host);
@@ -823,10 +696,8 @@ TEST_CASE("host_render/"
   REQUIRE((session_host_broadcast_frame(host, frame)) == (ERROR_NETWORK));
   REQUIRE((sinks[1].frames) == (3));
   REQUIRE((session_host_get_client_count(host)) == (3));
-  REQUIRE((session_host_send_frame(host, local, frame)) ==
-          (ERROR_INVALID_STATE));
-  REQUIRE((session_host_send_frame(host, UINT32_MAX, frame)) ==
-          (ERROR_NOT_FOUND));
+  REQUIRE((session_host_send_frame(host, local, frame)) == (ERROR_INVALID_STATE));
+  REQUIRE((session_host_send_frame(host, UINT32_MAX, frame)) == (ERROR_NOT_FOUND));
   sinks[0].fail = false;
   REQUIRE((session_host_send_frame(host, ids[0], frame)) == (ASCIICHAT_OK));
   REQUIRE((sinks[0].frames) == (2));
@@ -842,24 +713,18 @@ TEST_CASE("host_render/"
   REQUIRE((host) != nullptr);
   const acip_transport_methods_t methods = {.send = accept_send};
   acip_transport_t transport = {.methods = &methods};
-  uint32_t id = session_host_add_client(host, &transport,
-                                        ACIP_TRANSPORT_BORROWED, "local", 0);
+  uint32_t id = session_host_add_client(host, &transport, ACIP_TRANSPORT_BORROWED, "local", 0);
   REQUIRE((id) != (0));
-  REQUIRE((session_host_set_client_transport(host, id, &transport,
-                                             (acip_transport_ownership_t)99)) ==
-          (ERROR_INVALID_PARAM));
+  REQUIRE((session_host_set_client_transport(host, id, &transport, (acip_transport_ownership_t)99)) == (ERROR_INVALID_PARAM));
   REQUIRE((session_host_get_client_transport(host, id)) == (&transport));
   REQUIRE(session_host_client_has_transport(host, id));
-  REQUIRE((session_host_set_client_transport(host, UINT32_MAX, &transport,
-                                             ACIP_TRANSPORT_BORROWED)) ==
-          (ERROR_NOT_FOUND));
+  REQUIRE((session_host_set_client_transport(host, UINT32_MAX, &transport, ACIP_TRANSPORT_BORROWED)) == (ERROR_NOT_FOUND));
   REQUIRE((session_host_get_client_transport(host, UINT32_MAX)) == nullptr);
   REQUIRE(!(session_host_client_has_transport(host, UINT32_MAX)));
   REQUIRE((session_host_remove_client(host, UINT32_MAX)) == (ERROR_NOT_FOUND));
   REQUIRE((session_host_get_client_count(host)) == (1));
   REQUIRE((session_host_add_memory_participant(host)) == (0));
-  REQUIRE((session_host_add_client(host, &transport, ACIP_TRANSPORT_BORROWED,
-                                   "full", 0)) == (0));
+  REQUIRE((session_host_add_client(host, &transport, ACIP_TRANSPORT_BORROWED, "full", 0)) == (0));
   REQUIRE((session_host_destroy(host)) == (ASCIICHAT_OK));
 }
 
@@ -873,10 +738,7 @@ TEST_CASE("host_render/"
   int saved = platform_dup(1);
   REQUIRE((saved) >= (0));
   REQUIRE((platform_dup2(fileno(output), 1)) == (ASCIICHAT_OK));
-  session_display_config_t display_config = {.snapshot_mode = true,
-                                             .color_mode = TERM_COLOR_NONE,
-                                             .palette_type = PALETTE_CUSTOM,
-                                             .custom_palette = "XX"};
+  session_display_config_t display_config = {.snapshot_mode = true, .color_mode = TERM_COLOR_NONE, .palette_type = PALETTE_CUSTOM, .custom_palette = "XX"};
   session_display_ctx_t *display = session_display_create(&display_config);
   REQUIRE((display) != nullptr);
   session_host_config_t config = {.max_clients = 1};
@@ -912,4 +774,94 @@ TEST_CASE("host_render/"
   REQUIRE((platform_dup2(saved, 1)) == (ASCIICHAT_OK));
   platform_close(saved);
   fclose(output);
+}
+
+TEST_CASE("host_render/decodes_and_renders_compressed_discovery_uploads", "[host_render] [contract]") {
+  setup();
+  session_host_config_t config = {.max_clients = 1};
+  session_host_t *host = session_host_create(&config);
+  REQUIRE(host);
+  const uint32_t source = session_host_add_memory_participant(host);
+  REQUIRE(source);
+  display_t display = {.config = {.width = 40, .height = 12, .caps = {.color_level = TERM_COLOR_NONE, .render_mode = RENDER_MODE_FOREGROUND}, .palette = get_builtin_palette(PALETTE_STANDARD)->chars}};
+  session_host_render_target_t target = {.get_config = display_config, .render_frame = display_frame, .context = &display};
+  REQUIRE((session_host_set_render_target(host, &target)) == (ASCIICHAT_OK));
+  REQUIRE((session_host_receive_packet(host, source, PACKET_TYPE_STREAM_START, nullptr, 0)) == (ASCIICHAT_OK));
+
+  // Annex B keyframes of the same black-and-white 64x32 checkerboard.
+  // The first five bytes are the ACIP keyframe flag, width, and height.
+  static const uint8_t hevcFrame[] = {0x01, 0x00, 0x40, 0x00, 0x20, 0x00, 0x00, 0x00, 0x01, 0x40, 0x01, 0x0c, 0x01, 0xff, 0xff, 0x01, 0x60, 0x00, 0x00, 0x03, 0x00, 0x90, 0x00,
+                                      0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0x1e, 0xba, 0x02, 0x40, 0x00, 0x00, 0x00, 0x01, 0x42, 0x01, 0x01, 0x01, 0x60, 0x00, 0x00, 0x03, 0x00,
+                                      0x90, 0x00, 0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0x1e, 0xa0, 0x20, 0x82, 0x16, 0x5b, 0xa4, 0xa4, 0xc2, 0xe6, 0x80, 0x80, 0x00, 0x00, 0x03,
+                                      0x00, 0x80, 0x00, 0x00, 0x0c, 0x84, 0x00, 0x00, 0x00, 0x01, 0x44, 0x01, 0xc0, 0x71, 0x81, 0x12, 0x00, 0x00, 0x01, 0x28, 0x01, 0xad, 0xe0,
+                                      0x6d, 0xf2, 0x17, 0x8f, 0x10, 0x9f, 0xab, 0xff, 0x37, 0xce, 0x6f, 0xea, 0xff, 0xef, 0xfc, 0x14, 0x5a, 0x27, 0x57, 0x4a, 0x86};
+  static const uint8_t h264Frame[] = {0x01, 0x00, 0x40, 0x00, 0x20, 0x00, 0x00, 0x00, 0x01, 0x67, 0x42, 0xc0, 0x0a, 0xda, 0x11, 0x68, 0x40, 0x00, 0x00, 0x03, 0x00, 0x40, 0x00, 0x00, 0x0c, 0xa3, 0xc4,
+                                      0x89, 0xa8, 0x00, 0x00, 0x00, 0x01, 0x68, 0xce, 0x0f, 0xc8, 0x00, 0x00, 0x01, 0x65, 0x88, 0x84, 0x3a, 0x26, 0x28, 0x00, 0x08, 0xf6, 0x49, 0xc9, 0x8a, 0x00, 0x02,
+                                      0x82, 0xb2, 0x75, 0x8a, 0x00, 0x02, 0x82, 0xb7, 0xc2, 0x38, 0x00, 0x5e, 0x1e, 0x28, 0x1f, 0x30, 0x5e, 0x57, 0xc8, 0xbb, 0x70, 0x00, 0x12, 0x48, 0x80, 0xe2, 0x7c,
+                                      0x1c, 0x4f, 0x83, 0x89, 0xf1, 0xc4, 0xf8, 0x38, 0x9f, 0x07, 0x13, 0xe3, 0x89, 0xfc, 0x1c, 0x4f, 0x8e, 0x27, 0xc1, 0xc4, 0xff, 0xf7, 0x9a, 0x90};
+  const auto quadrants = [](const char *frame) {
+    char *expanded = ansi_expand_rle(frame, strlen(frame));
+    REQUIRE(expanded);
+    std::istringstream rows(expanded);
+    SAFE_FREE(expanded);
+    std::string row;
+    std::array<char, 4> samples{};
+    for (int y = 0; y <= 9; ++y) {
+      REQUIRE(static_cast<bool>(std::getline(rows, row)));
+      if (y == 3 || y == 9) {
+        row.resize(40, ' ');
+        size_t index = y == 3 ? 0 : 2;
+        samples[index] = row[10];
+        samples[index + 1] = row[30];
+      }
+    }
+    return samples;
+  };
+  const image_frame_packet_t raw_header = {.width = HOST_TO_NET_U32(64), .height = HOST_TO_NET_U32(32), .pixel_format = HOST_TO_NET_U32(PIXEL_FORMAT_RGB)};
+  std::array<uint8_t, sizeof(raw_header) + 64 * 32 * 3> blank{};
+  memcpy(blank.data(), &raw_header, sizeof(raw_header));
+  std::array<char, 4> reference{};
+  for (const auto type : {PACKET_TYPE_IMAGE_FRAME_H265, PACKET_TYPE_IMAGE_FRAME_H264, PACKET_TYPE_IMAGE_FRAME_H265}) {
+    CAPTURE(type);
+    // Clear the existing image without resetting the codec under test.
+    REQUIRE(session_host_receive_packet(host, source, PACKET_TYPE_IMAGE_FRAME, blank.data(), blank.size()) == ASCIICHAT_OK);
+    const bool hevc = type == PACKET_TYPE_IMAGE_FRAME_H265;
+    REQUIRE(session_host_receive_packet(host, source, type, hevc ? hevcFrame : h264Frame, hevc ? sizeof(hevcFrame) : sizeof(h264Frame)) == ASCIICHAT_OK);
+    REQUIRE(render_tick(host) == ASCIICHAT_OK);
+    REQUIRE(display.sink.frame);
+    INFO("Rendered frame:\n" << display.sink.frame);
+    const auto samples = quadrants(display.sink.frame);
+    CHECK(samples[0] == samples[3]);
+    CHECK(samples[1] == samples[2]);
+    CHECK(samples[0] != samples[1]);
+    if (display.sink.frames == 1)
+      reference = samples;
+    else
+      CHECK(samples == reference);
+  }
+  CHECK(display.sink.frames == 3);
+  SAFE_FREE(display.sink.frame);
+  REQUIRE((session_host_destroy(host)) == (ASCIICHAT_OK));
+  teardown();
+}
+
+TEST_CASE("host_render/large_video_frames_grow_only_the_back_buffer", "[host_render] [contract]") {
+  video_frame_buffer_t *buffer = video_frame_buffer_create("large-video");
+  REQUIRE(buffer);
+  const size_t initial = buffer_capacity(buffer->front_buffer->data);
+  const size_t frame_size = (size_t)3840 * 2160 * 3 + 2 * sizeof(uint32_t);
+  REQUIRE(initial < frame_size);
+  video_frame_t *frame = video_frame_begin_write_sized(buffer, frame_size);
+  REQUIRE(frame);
+  CHECK(buffer_capacity(frame->data) >= frame_size);
+  CHECK(buffer_capacity(buffer->front_buffer->data) == initial);
+  frame->size = frame_size;
+  video_frame_commit(buffer);
+
+  CHECK_FALSE(video_frame_begin_write_sized(buffer, (size_t)VIDEO_FRAME_BUFFER_MAX_SIZE + 1));
+  CLEAR_ERRNO();
+  REQUIRE(video_frame_peek_latest(buffer) == frame);
+  CHECK(frame->size == frame_size);
+  CHECK(buffer_capacity(buffer->back_buffer->data) == initial);
+  video_frame_buffer_destroy(buffer);
 }

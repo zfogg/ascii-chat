@@ -12,8 +12,12 @@ export interface ClientSession {
   needsKeyframe?(type: number): boolean;
   readonly canReconnect?: boolean;
   /** Local host input does not cross a network and needs no codec round trip. */
-  sendVideoFrame?(frame: VideoFrame): void;
+  sendVideoFrame?: ((frame: VideoFrame) => void) | undefined;
   videoCodecCapabilities?: number;
+  /** Discovery host receive capabilities, when advertised by SERVER_STATE. */
+  hostVideoCodecCapabilities?: number;
+  /** Changes when discovery replaces the host and starts a new upload stream. */
+  readonly videoUploadEpoch?: number;
   getBufferedAmount?(): number;
   readonly transportType?: "websocket" | "webrtc" | "webtransport";
   connect(): Promise<void>;

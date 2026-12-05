@@ -1,8 +1,7 @@
 /**
  * @file server/protocol.c
  * @ingroup server_protocol
- * @brief 📡 Server packet processor: client communication handling, protocol
- * state management, and packet dispatch
+ * @brief 📡 Server packet processor: client communication handling, protocol state management, and packet dispatch
  *
  * CORE RESPONSIBILITIES
  * ======================
@@ -121,9 +120,9 @@
 #define SERVER_H265_RGBA_BUFFER_SIZE (SERVER_H265_RGBA_WIDTH * SERVER_H265_RGBA_HEIGHT * 4)
 
 #include <ascii-chat/audio/limits.h>
-#include <libplatform/atomic.h>
 #include <math.h>
 #include <stdarg.h>
+#include <libplatform/atomic.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
@@ -134,28 +133,32 @@
 #include "client.h"
 #include "session/h265/server.h"
 #include <ascii-chat/app_callbacks.h>
-#include <ascii-chat/audio/audio.h>
-#include <ascii-chat/audio/opus.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/buffer_sizes.h>
-#include <ascii-chat/crypto/handshake/common.h>
-#include <ascii-chat/media/codecs.h>
-#include <ascii-chat/network/acip/send.h>
-#include <ascii-chat/network/acip/server.h>
-#include <ascii-chat/network/compression.h>
-#include <ascii-chat/network/frame_validator.h>
-#include <ascii-chat/network/log.h>
-#include <ascii-chat/network/packet/parsing.h>
-#include <ascii-chat/util/bytes.h>
+#include <ascii-chat/version.h>
 #include <ascii-chat/util/endian.h>
-#include <ascii-chat/util/format.h>
+#include <ascii-chat/util/validation.h>
+#include <ascii-chat/util/endian.h>
+#include <ascii-chat/util/bytes.h>
 #include <ascii-chat/util/image.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/util/validation.h>
-#include <ascii-chat/video/ascii/palette.h>
-#include <ascii-chat/video/rgba/image.h>
 #include <ascii-chat/video/rgba/video_frame.h>
+#include <ascii-chat/audio/audio.h>
+#include <ascii-chat/video/ascii/palette.h>
+#include <ascii-chat/media/codecs.h>
+#include <ascii-chat/video/rgba/image.h>
+#include <ascii-chat/network/compression.h>
+#include <ascii-chat/network/packet/parsing.h>
+#include <ascii-chat/network/frame_validator.h>
+#include <ascii-chat/network/acip/send.h>
+#include <ascii-chat/network/acip/server.h>
+#include <ascii-chat/video/h265/decoder.h>
+#include <ascii-chat/util/format.h>
 #include <libplatform/system.h>
+#include <ascii-chat/audio/opus.h>
+#include <ascii-chat/network/packet/parsing.h>
+#include <ascii-chat/network/log.h>
+#include <ascii-chat/crypto/handshake/common.h>
 
 static void protocol_cleanup_thread_locals(void) {
   // Placeholder for thread-local resources owned by the receive thread.
@@ -210,8 +213,7 @@ void disconnect_client_for_bad_data(client_info_t *client, const char *format, .
  */
 
 /**
- * @brief Process CLIENT_JOIN packet - client announces identity and
- * capabilities
+ * @brief Process CLIENT_JOIN packet - client announces identity and capabilities
  *
  * This is the first substantive packet clients send after establishing a TCP
  * connection. It provides the server with essential information for managing
@@ -290,8 +292,7 @@ void handle_client_join_packet(client_info_t *client, const void *data, size_t l
  *
  * PACKET STRUCTURE EXPECTED:
  * - protocol_version_packet_t containing:
- *   - protocol_version: Major version number (must match
- * PROTOCOL_VERSION_MAJOR)
+ *   - protocol_version: Major version number (must match PROTOCOL_VERSION_MAJOR)
  *   - protocol_revision: Minor version number
  *   - protocol_patch: Patch version number
  *   - supports_encryption: Encryption capability flag
@@ -337,9 +338,8 @@ void handle_protocol_version_packet(client_info_t *client, const void *data, siz
     // Note: We don't disconnect on version mismatch for backward compatibility
     // Clients may be older or newer than server
   } else if (client_minor != PROTOCOL_VERSION_MINOR) {
-    log_info("Client %s has different protocol revision: client=%u.%u.%u, "
-             "server=%u.%u.%u",
-             client->client_id, client_major, client_minor, client_patch, PROTOCOL_VERSION_MAJOR, PROTOCOL_VERSION_MINOR, PROTOCOL_VERSION_PATCH);
+    log_info("Client %s has different protocol revision: client=%u.%u.%u, server=%u.%u.%u", client->client_id, client_major, client_minor, client_patch, PROTOCOL_VERSION_MAJOR, PROTOCOL_VERSION_MINOR,
+             PROTOCOL_VERSION_PATCH);
   }
 
   // Validate reserved bytes are zero
@@ -405,10 +405,7 @@ void handle_client_leave_packet(client_info_t *client, const void *data, size_t 
   } else if (len <= 256) {
     // Reason provided - extract and log it
     if (!data) {
-      SET_ERRNO(ERROR_INVALID_STATE,
-                "Client %s sent leave notification with non-zero length but "
-                "NULL data",
-                client_id);
+      SET_ERRNO(ERROR_INVALID_STATE, "Client %s sent leave notification with non-zero length but NULL data", client_id);
       return;
     }
 
@@ -429,9 +426,7 @@ void handle_client_leave_packet(client_info_t *client, const void *data, size_t 
     if (all_printable) {
       log_info("Client %s sent leave notification: %s", client_id, reason);
     } else {
-      log_info("Client %s sent leave notification (reason contains "
-               "non-printable characters)",
-               client_id);
+      log_info("Client %s sent leave notification (reason contains non-printable characters)", client_id);
     }
   } else {
     // Oversized reason - shouldn't happen with validation.h checks
@@ -439,8 +434,7 @@ void handle_client_leave_packet(client_info_t *client, const void *data, size_t 
   }
 
   // Deactivate client to stop processing packets
-  // Sets client->active = false immediately - triggers client cleanup
-  // procedures
+  // Sets client->active = false immediately - triggers client cleanup procedures
   log_debug("Setting active=false (client_id=%s)", client_id);
   atomic_store_bool(&client->active, false);
 
@@ -454,8 +448,7 @@ void handle_client_leave_packet(client_info_t *client, const void *data, size_t 
 }
 
 /**
- * @brief Process STREAM_START packet - client requests to begin media
- * transmission
+ * @brief Process STREAM_START packet - client requests to begin media transmission
  *
  * Clients send this packet to indicate they're ready to start sending video
  * and/or audio data. The server updates its internal state to expect and
@@ -466,8 +459,7 @@ void handle_client_leave_packet(client_info_t *client, const void *data, size_t 
  * - Bitmask containing STREAM_TYPE_VIDEO and/or STREAM_TYPE_AUDIO
  *
  * STATE CHANGES PERFORMED:
- * - VIDEO: Records intention to send video (is_sending_video set by first
- * IMAGE_FRAME)
+ * - VIDEO: Records intention to send video (is_sending_video set by first IMAGE_FRAME)
  * - AUDIO: Sets client->is_sending_audio = true if STREAM_TYPE_AUDIO present
  * - Enables render threads to include this client in output generation
  *
@@ -549,8 +541,7 @@ void handle_stream_start_packet(client_info_t *client, const void *data, size_t 
 }
 
 /**
- * @brief Process STREAM_STOP packet - client requests to halt media
- * transmission
+ * @brief Process STREAM_STOP packet - client requests to halt media transmission
  *
  * Clients send this packet to gracefully stop sending video and/or audio data.
  * The server updates its state to exclude this client from active media
@@ -680,8 +671,7 @@ void handle_pong_packet(client_info_t *client, const void *data, size_t len) {
  * - Updates client dimensions if changed
  *
  * BUFFER MANAGEMENT:
- * - Stores entire packet (including dimensions) in
- * client->incoming_video_buffer
+ * - Stores entire packet (including dimensions) in client->incoming_video_buffer
  * - Uses multi-frame ringbuffer for burst handling
  * - Buffer overflow drops oldest frames (maintains real-time performance)
  * - render.c threads consume frames for ASCII conversion
@@ -713,19 +703,15 @@ void handle_pong_packet(client_info_t *client, const void *data, size_t len) {
  */
 void handle_image_frame_packet(client_info_t *client, void *data, size_t len) {
   // Handle incoming image data from client
-  // New format:
-  // [width:4][height:4][compressed_flag:4][data_size:4][rgb_data:data_size] Old
-  // format: [width:4][height:4][rgb_data:w*h*3] (for backward compatibility)
-  // Use atomic compare-and-swap to avoid race condition - ensures thread-safe
-  // auto-enabling of video stream
+  // New format: [width:4][height:4][compressed_flag:4][data_size:4][rgb_data:data_size]
+  // Old format: [width:4][height:4][rgb_data:w*h*3] (for backward compatibility)
+  // Use atomic compare-and-swap to avoid race condition - ensures thread-safe auto-enabling of video stream
 
   log_debug_every(US_PER_SEC_INT, "RECV_IMAGE_FRAME: client_id=%s, len=%zu", client->client_id, len);
 
   // Validate codec capability for RGBA frames
   if (!VIDEO_CODEC_SUPPORTED(client->codec_capabilities_video, VIDEO_CODEC_RGBA)) {
-    log_error("Client %s sent RGBA frame but does not support VIDEO_CODEC_RGBA "
-              "(capabilities=0x%x)",
-              client->client_id, client->codec_capabilities_video);
+    log_error("Client %s sent RGBA frame but does not support VIDEO_CODEC_RGBA (capabilities=0x%x)", client->client_id, client->codec_capabilities_video);
     disconnect_client_for_bad_data(client, "VIDEO_CODEC_RGBA not supported by client (capabilities=0x%x)", client->codec_capabilities_video);
     return;
   }
@@ -747,8 +733,7 @@ void handle_image_frame_packet(client_info_t *client, void *data, size_t len) {
     }
   } else {
     // Log periodically to confirm we're receiving frames
-    // Use per-client counter protected by client_state_mutex to avoid race
-    // conditions
+    // Use per-client counter protected by client_state_mutex to avoid race conditions
     mutex_lock(&client->client_state_mutex);
     client->frames_received_logged++;
     if (client->frames_received_logged % 25000 == 0) {
@@ -814,13 +799,16 @@ void handle_image_frame_packet(client_info_t *client, void *data, size_t len) {
   bool needs_free = false;
 
   if (client->incoming_video_buffer) {
-    // Get the write buffer
-    video_frame_t *frame = video_frame_begin_write(client->incoming_video_buffer);
+    size_t old_packet_size = FRAME_HEADER_SIZE_LEGACY + rgb_data_size;
+    if (old_packet_size > VIDEO_FRAME_BUFFER_MAX_SIZE) {
+      disconnect_client_for_bad_data(client, "IMAGE_FRAME repacked frame too large (%zu bytes)", old_packet_size);
+      return;
+    }
+    video_frame_t *frame = video_frame_begin_write_sized(client->incoming_video_buffer, old_packet_size);
 
     if (frame && frame->data) {
-      // Build the packet in the old format for internal storage:
-      // [width:4][height:4][rgb_data:w*h*3] Use frame_check_size_overflow to
-      // validate overflow before repacking
+      // Build the packet in the old format for internal storage: [width:4][height:4][rgb_data:w*h*3]
+      // Use frame_check_size_overflow to validate overflow before repacking
       asciichat_error_t overflow_check = frame_check_size_overflow(FRAME_HEADER_SIZE_LEGACY, rgb_data_size);
       if (overflow_check != ASCIICHAT_OK) {
         if (needs_free && rgb_data) {
@@ -829,54 +817,42 @@ void handle_image_frame_packet(client_info_t *client, void *data, size_t len) {
         disconnect_client_for_bad_data(client, "IMAGE_FRAME size overflow while repacking");
         return;
       }
-      size_t old_packet_size = FRAME_HEADER_SIZE_LEGACY + rgb_data_size;
+      uint32_t width_net = HOST_TO_NET_U32(img_width);
+      uint32_t height_net = HOST_TO_NET_U32(img_height);
 
-      if (old_packet_size <= MAX_FRAME_BUFFER_SIZE) { // Max frame buffer size
-        uint32_t width_net = HOST_TO_NET_U32(img_width);
-        uint32_t height_net = HOST_TO_NET_U32(img_height);
+      // Pack in old format for internal consistency
+      memcpy(frame->data, &width_net, sizeof(uint32_t));
+      memcpy((char *)frame->data + sizeof(uint32_t), &height_net, sizeof(uint32_t));
+      memcpy((char *)frame->data + sizeof(uint32_t) * 2, rgb_data, rgb_data_size);
 
-        // Pack in old format for internal consistency
-        memcpy(frame->data, &width_net, sizeof(uint32_t));
-        memcpy((char *)frame->data + sizeof(uint32_t), &height_net, sizeof(uint32_t));
-        memcpy((char *)frame->data + sizeof(uint32_t) * 2, rgb_data, rgb_data_size);
+      frame->size = old_packet_size;
+      frame->width = img_width;
+      frame->height = img_height;
+      frame->capture_timestamp_ns = (uint64_t)time(NULL) * NS_PER_SEC_INT;
+      frame->sequence_number = ++client->frames_received;
 
-        frame->size = old_packet_size;
-        frame->width = img_width;
-        frame->height = img_height;
-        frame->capture_timestamp_ns = (uint64_t)time(NULL) * NS_PER_SEC_INT;
-        frame->sequence_number = ++client->frames_received;
-
-        // DEBUG: Compute hash of incoming RGB data to detect duplicates
-        uint32_t incoming_rgb_hash = 0;
-        for (size_t i = 0; i < rgb_data_size && i < 1000; i++) {
-          incoming_rgb_hash = (uint32_t)((uint64_t)incoming_rgb_hash * 31 + ((unsigned char *)rgb_data)[i]);
-        }
-
-        // Per-client hash tracking (not static!) to avoid cross-client
-        // interference
-        const char *client_id = client->client_id;
-        bool is_new_frame = (incoming_rgb_hash != client->last_received_frame_hash);
-
-        if (is_new_frame) {
-          log_debug_every(US_PER_SEC_INT,
-                          "RECV_FRAME #%llu NEW: Client %s size=%zu dims=%ux%u "
-                          "hash=0x%08x (prev=0x%08x)",
-                          (unsigned long long)client->frames_received, client_id, rgb_data_size, img_width, img_height, incoming_rgb_hash, client->last_received_frame_hash);
-          client->last_received_frame_hash = incoming_rgb_hash;
-        } else {
-          log_debug_every(US_PER_SEC_INT, "RECV_FRAME #%llu DUP: Client %s size=%zu dims=%ux%u hash=0x%08x", (unsigned long long)client->frames_received, client_id, rgb_data_size, img_width,
-                          img_height, incoming_rgb_hash);
-        }
-
-        video_frame_commit(client->incoming_video_buffer);
-      } else {
-        if (needs_free && rgb_data) {
-          SAFE_FREE(rgb_data);
-        }
-        disconnect_client_for_bad_data(client, "IMAGE_FRAME repacked frame too large (%zu bytes)", old_packet_size);
-        return;
+      // DEBUG: Compute hash of incoming RGB data to detect duplicates
+      uint32_t incoming_rgb_hash = 0;
+      for (size_t i = 0; i < rgb_data_size && i < 1000; i++) {
+        incoming_rgb_hash = (uint32_t)((uint64_t)incoming_rgb_hash * 31 + ((unsigned char *)rgb_data)[i]);
       }
+
+      // Per-client hash tracking (not static!) to avoid cross-client interference
+      const char *client_id = client->client_id;
+      bool is_new_frame = (incoming_rgb_hash != client->last_received_frame_hash);
+
+      if (is_new_frame) {
+        log_debug_every(US_PER_SEC_INT, "RECV_FRAME #%llu NEW: Client %s size=%zu dims=%ux%u hash=0x%08x (prev=0x%08x)", (unsigned long long)client->frames_received, client_id, rgb_data_size,
+                        img_width, img_height, incoming_rgb_hash, client->last_received_frame_hash);
+        client->last_received_frame_hash = incoming_rgb_hash;
+      } else {
+        log_debug_every(US_PER_SEC_INT, "RECV_FRAME #%llu DUP: Client %s size=%zu dims=%ux%u hash=0x%08x", (unsigned long long)client->frames_received, client_id, rgb_data_size, img_width, img_height,
+                        incoming_rgb_hash);
+      }
+
+      video_frame_commit(client->incoming_video_buffer);
     } else {
+      LOG_ERRNO_IF_SET("Discarding incoming video frame");
       log_warn("Failed to get write buffer for client %s (frame=%p, frame->data=%p)", client->client_id, (void *)frame, frame ? frame->data : NULL);
     }
   } else {
@@ -920,9 +896,7 @@ void handle_image_frame_packet(client_info_t *client, void *data, size_t len) {
 void handle_image_frame_h265_packet(client_info_t *client, const void *data, size_t len) {
   // Validate codec capability for H.265 frames
   if (!VIDEO_CODEC_SUPPORTED(client->codec_capabilities_video, VIDEO_CODEC_H265)) {
-    log_error("Client %s sent H.265 frame but does not support "
-              "VIDEO_CODEC_H265 (capabilities=0x%x)",
-              client->client_id, client->codec_capabilities_video);
+    log_error("Client %s sent H.265 frame but does not support VIDEO_CODEC_H265 (capabilities=0x%x)", client->client_id, client->codec_capabilities_video);
     disconnect_client_for_bad_data(client, "VIDEO_CODEC_H265 not supported by client (capabilities=0x%x)", client->codec_capabilities_video);
     return;
   }
@@ -984,9 +958,8 @@ void handle_image_frame_h265_packet(client_info_t *client, const void *data, siz
   }
 
   // Allocate temporary RGBA buffer for decoding
-  // H.265 frames from client are sent as
-  // [flags:u8][width:u16][height:u16][h265_data...] Existing scratch budget for
-  // a 512-by-512 RGBA image.
+  // H.265 frames from client are sent as [flags:u8][width:u16][height:u16][h265_data...]
+  // Existing scratch budget for a 512-by-512 RGBA image.
   uint8_t *rgba_buf = SAFE_MALLOC(SERVER_H265_RGBA_BUFFER_SIZE, uint8_t *);
   if (!rgba_buf) {
     log_error("Failed to allocate RGBA buffer for H.265 decoding");
@@ -1009,7 +982,7 @@ void handle_image_frame_h265_packet(client_info_t *client, const void *data, siz
   }
 
   // Write decoded frame to video buffer
-  video_frame_t *frame = video_frame_begin_write(client->incoming_video_buffer);
+  video_frame_t *frame = video_frame_begin_write_sized(client->incoming_video_buffer, rgba_size);
   if (frame && frame->data) {
     memcpy(frame->data, rgba_buf, rgba_size);
     frame->size = rgba_size;
@@ -1035,9 +1008,9 @@ void handle_image_frame_h265_packet(client_info_t *client, const void *data, siz
 /**
  * @brief Process AUDIO packet - store single audio sample batch (legacy format)
  *
- * Handles the original audio packet format that sends one batch of float
- * samples per packet. This format is less efficient than AUDIO_BATCH but still
- * supported for backward compatibility.
+ * Handles the original audio packet format that sends one batch of float samples
+ * per packet. This format is less efficient than AUDIO_BATCH but still supported
+ * for backward compatibility.
  *
  * PACKET STRUCTURE:
  * - float samples[len/sizeof(float)] (IEEE 754 format)
@@ -1173,10 +1146,7 @@ void handle_remote_log_packet_from_client(client_info_t *client, const void *dat
  */
 void handle_audio_batch_packet(client_info_t *client, const void *data, size_t len) {
   // Log every audio batch packet reception
-  log_debug_every(LOG_RATE_DEFAULT,
-                  "Received audio batch packet from client %s (len=%zu, "
-                  "is_sending_audio=%d)",
-                  client->client_id, len, atomic_load_bool(&client->is_sending_audio));
+  log_debug_every(LOG_RATE_DEFAULT, "Received audio batch packet from client %s (len=%zu, is_sending_audio=%d)", client->client_id, len, atomic_load_bool(&client->is_sending_audio));
 
   VALIDATE_NOTNULL_DATA(client, data, "AUDIO_BATCH");
   VALIDATE_MIN_SIZE(client, len, sizeof(audio_batch_packet_t), "AUDIO_BATCH");
@@ -1227,8 +1197,7 @@ void handle_audio_batch_packet(client_info_t *client, const void *data, size_t l
 
   const uint8_t *samples_ptr = (const uint8_t *)data + sizeof(audio_batch_packet_t);
 
-  // Safe allocation: total_samples is bounded above, so multiplication won't
-  // overflow
+  // Safe allocation: total_samples is bounded above, so multiplication won't overflow
   size_t alloc_size = (size_t)total_samples * AUDIO_CHANNELS * sizeof(float);
   float *samples = SAFE_MALLOC(alloc_size, float *);
   if (!samples) {
@@ -1272,12 +1241,11 @@ void handle_audio_batch_packet(client_info_t *client, const void *data, size_t l
 }
 
 /**
- * @brief Process AUDIO_OPUS_BATCH packet - efficient Opus-encoded audio batch
- * from client
+ * @brief Process AUDIO_OPUS_BATCH packet - efficient Opus-encoded audio batch from client
  *
  * Handles batched Opus-encoded audio frames sent by the client. This provides
- * ~98% bandwidth reduction compared to raw PCM audio while maintaining
- * excellent audio quality.
+ * ~98% bandwidth reduction compared to raw PCM audio while maintaining excellent
+ * audio quality.
  *
  * PACKET STRUCTURE EXPECTED:
  * - opus_batch_header_t (16 bytes):
@@ -1289,13 +1257,11 @@ void handle_audio_batch_packet(client_info_t *client, const void *data, size_t l
  *
  * PROCESSING FLOW:
  * 1. Parse batch header
- * 2. Decode each Opus frame back to PCM samples (OPUS_FRAME_SAMPLES
- * samples/frame @ 48kHz)
+ * 2. Decode each Opus frame back to PCM samples (OPUS_FRAME_SAMPLES samples/frame @ 48kHz)
  * 3. Write decoded samples to client's incoming audio buffer
  *
  * PERFORMANCE:
- * - Bandwidth: ~60 bytes/frame vs ~3840 bytes/frame for raw PCM (64:1
- * compression)
+ * - Bandwidth: ~60 bytes/frame vs ~3840 bytes/frame for raw PCM (64:1 compression)
  * - Quality: Excellent at 24 kbps VOIP mode
  * - Latency: 20ms frames for real-time audio
  *
@@ -1339,8 +1305,8 @@ void handle_audio_opus_batch_packet(client_info_t *client, const void *data, siz
   VALIDATE_RANGE(client, samples_per_frame, 1, AUDIO_OPUS_MAX_DECODE_SAMPLES * AUDIO_CHANNELS, "samples_per_frame", "AUDIO_OPUS_BATCH");
 
   // Use static buffer for common case to avoid malloc in hot path
-  // Typical batches: 1-32 frames of OPUS_FRAME_SAMPLES samples = up to 30,720
-  // samples Static buffer holds 32 frames @ 48kHz 20ms = 30,720 samples (120KB)
+  // Typical batches: 1-32 frames of OPUS_FRAME_SAMPLES samples = up to 30,720 samples
+  // Static buffer holds 32 frames @ 48kHz 20ms = 30,720 samples (120KB)
 #define OPUS_DECODE_STATIC_MAX_SAMPLES (32 * OPUS_FRAME_SAMPLES * AUDIO_CHANNELS)
   // Each client receive thread decodes independently. Sharing this scratch
   // buffer lets concurrent clients overwrite one another's PCM before it is
@@ -1369,36 +1335,27 @@ void handle_audio_opus_batch_packet(client_info_t *client, const void *data, siz
   size_t opus_offset = 0;
 
   for (int i = 0; i < frame_count; i++) {
-    // Get exact frame size from frame_sizes array (convert from network byte
-    // order)
+    // Get exact frame size from frame_sizes array (convert from network byte order)
     size_t frame_size = (size_t)NET_TO_HOST_U16(frame_sizes[i]);
 
     // DEBUG: Log the actual bytes of each Opus frame
     if (frame_size > 0) {
-      log_debug_every(LOG_RATE_DEFAULT,
-                      "Client %s: Opus frame %d: size=%zu, "
-                      "first_bytes=[0x%02x,0x%02x,0x%02x,0x%02x]",
-                      client->client_id, i, frame_size, opus_data[opus_offset] & 0xFF, frame_size > 1 ? (opus_data[opus_offset + 1] & 0xFF) : 0,
-                      frame_size > 2 ? (opus_data[opus_offset + 2] & 0xFF) : 0, frame_size > 3 ? (opus_data[opus_offset + 3] & 0xFF) : 0);
+      log_debug_every(LOG_RATE_DEFAULT, "Client %s: Opus frame %d: size=%zu, first_bytes=[0x%02x,0x%02x,0x%02x,0x%02x]", client->client_id, i, frame_size, opus_data[opus_offset] & 0xFF,
+                      frame_size > 1 ? (opus_data[opus_offset + 1] & 0xFF) : 0, frame_size > 2 ? (opus_data[opus_offset + 2] & 0xFF) : 0, frame_size > 3 ? (opus_data[opus_offset + 3] & 0xFF) : 0);
     }
 
     if (opus_offset + frame_size > opus_size) {
-      log_error("Client %s: Frame %d size overflow (offset=%zu, "
-                "frame_size=%zu, total=%zu)",
-                client->client_id, i + 1, opus_offset, frame_size, opus_size);
+      log_error("Client %s: Frame %d size overflow (offset=%zu, frame_size=%zu, total=%zu)", client->client_id, i + 1, opus_offset, frame_size, opus_size);
       if (used_malloc) {
         SAFE_FREE(decoded_samples);
       }
       return;
     }
 
-    // SECURITY: Bounds check before writing decoded samples to prevent buffer
-    // overflow An attacker could send malicious Opus frames that decode to more
-    // samples than expected
+    // SECURITY: Bounds check before writing decoded samples to prevent buffer overflow
+    // An attacker could send malicious Opus frames that decode to more samples than expected
     if ((size_t)total_decoded + (size_t)samples_per_frame > total_samples) {
-      log_error("Client %s: Opus decode would overflow buffer (decoded=%d, "
-                "frame_samples=%d, max=%zu)",
-                client->client_id, total_decoded, samples_per_frame, total_samples);
+      log_error("Client %s: Opus decode would overflow buffer (decoded=%d, frame_samples=%d, max=%zu)", client->client_id, total_decoded, samples_per_frame, total_samples);
       if (used_malloc) {
         SAFE_FREE(decoded_samples);
       }
@@ -1434,17 +1391,13 @@ void handle_audio_opus_batch_packet(client_info_t *client, const void *data, siz
     }
     rms = sqrtf(rms / (total_decoded > 100 ? 100 : total_decoded));
     // Log first 4 bytes of Opus data to compare with client encode
-    log_debug_every(US_PER_SEC_INT,
-                    "SERVER OPUS DECODE #%d from client %s: decoded_rms=%.6f, "
-                    "opus_first4=[0x%02x,0x%02x,0x%02x,0x%02x]",
-                    server_decode_count, client->client_id, rms, opus_size > 0 ? opus_data[0] : 0, opus_size > 1 ? opus_data[1] : 0, opus_size > 2 ? opus_data[2] : 0,
-                    opus_size > 3 ? opus_data[3] : 0);
+    log_debug_every(US_PER_SEC_INT, "SERVER OPUS DECODE #%d from client %s: decoded_rms=%.6f, opus_first4=[0x%02x,0x%02x,0x%02x,0x%02x]", server_decode_count, client->client_id, rms,
+                    opus_size > 0 ? opus_data[0] : 0, opus_size > 1 ? opus_data[1] : 0, opus_size > 2 ? opus_data[2] : 0, opus_size > 3 ? opus_data[3] : 0);
   }
 
   // Write decoded samples to client's incoming audio buffer
   // Note: audio_ring_buffer_write returns error code, not sample count
-  // Buffer overflow warnings are logged inside audio_ring_buffer_write if
-  // buffer is full
+  // Buffer overflow warnings are logged inside audio_ring_buffer_write if buffer is full
   if (client->incoming_audio_buffer && total_decoded > 0) {
     asciichat_error_t write_result = audio_ring_buffer_write(client->incoming_audio_buffer, decoded_samples, total_decoded);
     if (write_result != ASCIICHAT_OK) {
@@ -1565,8 +1518,7 @@ static void publish_render_settings(client_info_t *client) {
   client->client_palette_type = state->caps.palette_type;
   client->client_palette_initialized = true;
   client->has_terminal_caps = true;
-  log_info("Client %s render settings: width=%u height=%u color=%u filter=%u "
-           "palette=%u mode=%u fps=%u matrix=%u "
+  log_info("Client %s render settings: width=%u height=%u color=%u filter=%u palette=%u mode=%u fps=%u matrix=%u "
            "revision=%u",
            client->client_id, state->width, state->height, state->caps.color_level, state->caps.color_filter, state->caps.palette_type, state->caps.render_mode, state->caps.desired_fps,
            (state->caps.capabilities & TERM_CAP_MATRIX_RAIN) != 0, state->revision);
@@ -1575,8 +1527,7 @@ static void publish_render_settings(client_info_t *client) {
 /**
  * Bootstrap a viewer's rendering state from its initial terminal capabilities.
  * Later advertisements update codecs while SETTINGS_SYNC owns live preferences.
- * Publish under the client mutex, then send the initial effective settings
- * unlocked.
+ * Publish under the client mutex, then send the initial effective settings unlocked.
  */
 void handle_client_capabilities_packet(client_info_t *client, const void *data, size_t len) {
   if (!data || len != sizeof(terminal_capabilities_packet_t)) {
@@ -1588,8 +1539,7 @@ void handle_client_capabilities_packet(client_info_t *client, const void *data, 
   mutex_lock(&client->client_state_mutex);
   client->codec_capabilities_video = NET_TO_HOST_U32(packet.codec_capabilities_video);
   client->codec_capabilities_audio = NET_TO_HOST_U32(packet.codec_capabilities_audio);
-  // Encoder changes advertise codec support without overwriting live
-  // preferences.
+  // Encoder changes advertise codec support without overwriting live preferences.
   if (client->has_terminal_caps) {
     mutex_unlock(&client->client_state_mutex);
     return;
@@ -1598,10 +1548,8 @@ void handle_client_capabilities_packet(client_info_t *client, const void *data, 
   asciichat_error_t result = acip_render_settings_capabilities(&client->render_settings, &packet);
   if (result == ASCIICHAT_OK) {
     publish_render_settings(client);
-    log_info("Client %s rendering configured: %ux%u, color=%u, palette=%u, mode=%u, "
-             "fps=%u",
-             client->client_id, client->width, client->height, client->terminal_caps.color_level, client->terminal_caps.palette_type, client->terminal_caps.render_mode,
-             client->terminal_caps.desired_fps);
+    log_info("Client %s rendering configured: %ux%u, color=%u, palette=%u, mode=%u, fps=%u", client->client_id, client->width, client->height, client->terminal_caps.color_level,
+             client->terminal_caps.palette_type, client->terminal_caps.render_mode, client->terminal_caps.desired_fps);
   }
   mutex_unlock(&client->client_state_mutex);
   if (result != ASCIICHAT_OK)
@@ -1752,8 +1700,7 @@ int send_server_state_to_client(client_info_t *client) {
     return -1;
   }
 
-  // Count active clients - LOCK OPTIMIZATION: Use atomic reads, no rwlock
-  // needed
+  // Count active clients - LOCK OPTIMIZATION: Use atomic reads, no rwlock needed
   int active_count = 0;
   for (int i = 0; i < MAX_CLIENTS; i++) {
     if (atomic_load_bool(&g_client_manager.clients[i].active)) {
@@ -1772,6 +1719,7 @@ int send_server_state_to_client(client_info_t *client) {
   net_state.connected_client_count = HOST_TO_NET_U32(state.connected_client_count);
   net_state.active_client_count = HOST_TO_NET_U32(state.active_client_count);
   memset(net_state.reserved, 0, sizeof(net_state.reserved));
+  net_state.video_decode_capabilities = HOST_TO_NET_U32(video_rgb_decoder_capabilities());
 
   // Send server state via ACIP transport
   // Protect socket writes with send_mutex to prevent race with send_thread.
@@ -1789,13 +1737,11 @@ int send_server_state_to_client(client_info_t *client) {
 }
 
 /**
- * @brief Signal all active clients to clear their displays before next video
- * frame
+ * @brief Signal all active clients to clear their displays before next video frame
  *
- * Sets the needs_display_clear flag for all currently connected and active
- * clients. This is used when the grid layout changes (clients join/leave) to
- * ensure all clients clear their displays before receiving frames with the new
- * layout.
+ * Sets the needs_display_clear flag for all currently connected and active clients.
+ * This is used when the grid layout changes (clients join/leave) to ensure
+ * all clients clear their displays before receiving frames with the new layout.
  *
  * ARCHITECTURE:
  * - Uses atomic flag (needs_display_clear) instead of packet queue

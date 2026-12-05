@@ -63,3 +63,17 @@ file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include"
      "${CURRENT_PACKAGES_DIR}/debug/share" "${CURRENT_PACKAGES_DIR}/share/doc")
 
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.txt")
+if(VCPKG_TARGET_IS_WINDOWS)
+  set(portaudio_backend "wasapi/pa_win_wasapi.c")
+elseif(VCPKG_TARGET_IS_LINUX)
+  set(portaudio_backend "alsa/pa_linux_alsa.c")
+endif()
+if(portaudio_backend)
+  file(
+    STRINGS "${SOURCE_PATH}/src/hostapi/${portaudio_backend}"
+    portaudio_copyright
+    REGEX "^ \\* Copyright \\(c\\)")
+  string(JOIN "\n" portaudio_copyright ${portaudio_copyright})
+  file(APPEND "${CURRENT_PACKAGES_DIR}/share/${PORT}/copyright"
+       "\n${portaudio_backend}\n${portaudio_copyright}\n")
+endif()

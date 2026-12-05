@@ -4,9 +4,13 @@
  * @brief Per-peer application state layered on the shared network runtime.
  *
  * `src/server/client.c` manages application state for each authenticated peer.
- * It is not the socket server: `network_server_t` owns listeners and connection
- * callbacks, while each `client_info_t` associates a connection with media,
- * terminal capabilities, queues, and render workers.
+ * The network server owns listeners and connection callbacks. Each
+ * client_info_t associates a connection with media, terminal capabilities,
+ * queues, and render workers.
+ *
+ * The persistent RGB decoder owns its FFmpeg context, packet and frame
+ * storage. Standalone and discovery hosts use it to decode compressed uploads
+ * before publishing pixels to their renderer.
  *
  * @section server_client_open Open and negotiate
  *

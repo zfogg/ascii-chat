@@ -97,8 +97,6 @@ include(${_cmake_dir}/deps/Libvterm.cmake)
 include(${_cmake_dir}/deps/FFTW.cmake)
 include(${_cmake_dir}/deps/Utf8proc.cmake)
 include(${_cmake_dir}/deps/RNNoise.cmake)
-set(LIBPLATFORM_WASM_APPLICATION_ADAPTERS ON)
-include(${_cmake_dir}/dependencies/Libplatform.cmake)
 
 # Path to main ascii-chat library
 set(LIB_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../lib)
@@ -144,6 +142,9 @@ if(EMSCRIPTEN)
     include_directories(SYSTEM ${ASCIICHAT_EMSCRIPTEN_SYSROOT_INCLUDE})
   endif()
 endif()
+
+set(LIBPLATFORM_WASM_APPLICATION_ADAPTERS ON)
+include(${_cmake_dir}/dependencies/Libplatform.cmake)
 
 # Source files for WASM mirror entry point
 # IMPORTANT: Do NOT include src/mirror/main.c or session/*.c files
@@ -351,10 +352,6 @@ set(LIB_SRC_COMMON
     # Terminal abstraction is supplied by the linked libplatform WASM backend.
     # Media source handling (webcam, files, URLs)
     ${LIB_ROOT}/media/source.c
-    # FFmpeg support not available in Emscripten - would require ffmpeg.wasm
-    # integration
-    # ${LIB_ROOT}/media/ffmpeg_decoder.c
-    # ${LIB_ROOT}/media/ffmpeg_encoder.c
     ${LIB_ROOT}/media/yt_dlp.c
     # Video/image handling (needed by webcam and ffmpeg backends)
     ${LIB_ROOT}/video/rgba/image.c
@@ -476,8 +473,7 @@ target_link_libraries(
     asciichat-utf8proc asciichat-libsodium asciichat-pcre2 asciichat-vterm
     libflags::flags)
 
-# NOTE: FFmpeg is loaded at runtime via ffmpeg.wasm (npm package)
-# See web/web/package.json for ffmpeg.wasm dependency
+# Live H.264 and HEVC use browser WebCodecs outside the Emscripten modules.
 
 # Apply sanitizers
 apply_sanitizers_to_target(wasm-common)

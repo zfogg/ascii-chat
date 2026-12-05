@@ -92,9 +92,9 @@ def receive_packet(peer):
     return kind, payload
 
 
-def legacy_identity_handshake(port):
+def legacy_identity_handshake(binary, port):
     with socket.create_connection(("127.0.0.1", port), timeout=5) as peer:
-        send_packet(peer, 1, version_packet(encryption=3))
+        send_packet(peer, 1, version_packet(binary, encryption=3))
         assert receive_packet(peer)[0] == 1
         send_packet(peer, 1100, struct.pack("!HHHBBBB", 1, 1, 1, 1, 1, 1, 1))
         assert receive_packet(peer)[0] == 1101
@@ -264,7 +264,7 @@ def test_event_io(binary, tmp_path):
         server_options(port, ws_port) + ["--key", str(identity)],
     ) as server:
         server.wait_for("TCP event backend:")
-        legacy_identity_handshake(port)
+        legacy_identity_handshake(binary, port)
         check_client(
             binary,
             directory,

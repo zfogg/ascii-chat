@@ -542,7 +542,8 @@ asciichat_error_t log_search_handle_key(keyboard_key_t key) {
       .key = key                           // Pass the pre-read key
   };
 
-  keyboard_line_edit_result_t result = keyboard_read_line_interactive(&opts);
+  const bool inserting = key >= 32 && key < 0x110000 && key != 127;
+  keyboard_line_edit_result_t result = inserting && *opts.len >= opts.max_len - 1 ? LINE_EDIT_NO_INPUT : keyboard_read_line_interactive(&opts);
 
   switch (result) {
   case LINE_EDIT_ACCEPTED:

@@ -1,4 +1,5 @@
 #include <ascii-chat/common/protocol_constants.h>
+#include <ascii-chat/version.h>
 #include <ascii-chat/crypto/handshake/client.h>
 #include <ascii-chat/crypto/handshake/server.h>
 #include <ascii-chat/crypto/session.h>
