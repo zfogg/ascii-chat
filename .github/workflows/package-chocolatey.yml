@@ -1,0 +1,100 @@
+name: Publish Chocolatey packages
+
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, for example v0.16.34
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: >-
+      (github.event_name == 'workflow_dispatch') ||
+      (github.event.workflow_run.conclusion == 'success')
+    runs-on: windows-latest
+    env:
+      CHOCO_API_KEY: ${{ secrets.CHOCO_API_KEY }}
+      REPOSITORY: ${{ github.repository }}
+      MANUAL_TAG: ${{ inputs.tag }}
+      RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Select release
+        id: selection
+        shell: bash
+        run: |
+          git init source
+          git -C source remote add origin "https://github.com/$REPOSITORY.git"
+          if [[ -n "$MANUAL_TAG" ]]; then
+            tag="$MANUAL_TAG"
+          else
+            [[ -n "$RUN_SHA" ]] || { echo "Release workflow SHA is missing" >&2; exit 1; }
+            git -C source fetch --quiet --depth=1 origin "$RUN_SHA"
+            tag="$(git -C source tag --points-at FETCH_HEAD --list 'v*' | head -n 1)"
+          fi
+          [[ "$tag" =~ ^v[0-9]+.[0-9]+.[0-9]+$ ]] || { echo "Invalid release tag: $tag" >&2; exit 1; }
+          git -C source fetch --quiet --depth=1 origin "refs/tags/$tag:refs/tags/$tag"
+          tag_sha="$(git -C source rev-list -n 1 "$tag")"
+          if [[ -n "$RUN_SHA" && "$tag_sha" != "$RUN_SHA" ]]; then
+            echo "Release tag $tag points to $tag_sha, not triggering commit $RUN_SHA" >&2
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Check out package tooling
+        uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - name: Install gomplate
+        shell: bash
+        run: |
+          curl --fail --location --retry 3 \
+            https://github.com/hairyhenderson/gomplate/releases/download/v4.3.0/gomplate_windows-amd64.exe \
+            --output "$RUNNER_TEMP/gomplate.exe"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/gomplate.exe" --version
+
+      - name: Render Chocolatey packages
+        shell: bash
+        env:
+          VERSION: ${{ steps.selection.outputs.version }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/chocolatey"
+          mkdir -p "$work/ascii-chat/tools" "$work/libasciichat/tools"
+          export TEMPLATE_ROOT=deploy/package-managers
+          export DESCRIPTION='ascii-chat turns your terminal into a tiny enchanted video-chat room: webcams, microphones, multi-person rooms, local and online media, colorful ASCII/glyph/braille rendering, encrypted communication, snapshots, discovery, and modern network transports.'
+          export DISPLAY_TITLE='ascii-chat - Video chat in your terminal'
+          export MSI_URL="https://github.com/$REPOSITORY/releases/download/v$VERSION/ascii-chat-$VERSION-Windows-amd64.msi"
+          export RUNTIME_X64_URL="https://github.com/$REPOSITORY/releases/download/v$VERSION/ascii-chat-$VERSION-Windows-amd64.zip"
+          export RUNTIME_ARM64_URL="https://github.com/$REPOSITORY/releases/download/v$VERSION/ascii-chat-$VERSION-Windows-arm64.zip"
+          export LIB_X64_URL="https://github.com/$REPOSITORY/releases/download/v$VERSION/libasciichat-$VERSION-Windows-amd64.zip"
+          export LIB_ARM64_URL="https://github.com/$REPOSITORY/releases/download/v$VERSION/libasciichat-$VERSION-Windows-arm64.zip"
+          gomplate.exe --config="" --file "$TEMPLATE_ROOT/chocolatey/ascii-chat.nuspec.tmpl" --out "$work/ascii-chat/ascii-chat.nuspec"
+          gomplate.exe --config="" --file "$TEMPLATE_ROOT/chocolatey/ascii-chat-install.ps1.tmpl" --out "$work/ascii-chat/tools/chocolateyInstall.ps1"
+          gomplate.exe --config="" --file "$TEMPLATE_ROOT/chocolatey/libasciichat.nuspec.tmpl" --out "$work/libasciichat/libasciichat.nuspec"
+          gomplate.exe --config="" --file "$TEMPLATE_ROOT/chocolatey/libasciichat-install.ps1.tmpl" --out "$work/libasciichat/tools/chocolateyInstall.ps1"
+          choco pack "$work/ascii-chat/ascii-chat.nuspec" --outputdirectory "$work/out"
+          choco pack "$work/libasciichat/libasciichat.nuspec" --outputdirectory "$work/out"
+
+      - name: Push packages to Chocolatey Community Repository
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.selection.outputs.version }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:CHOCO_API_KEY)) {
+            throw "CHOCO_API_KEY repository secret is required"
+          }
+          Get-ChildItem "$env:RUNNER_TEMP/chocolatey/out/*.nupkg" | ForEach-Object {
+            choco push $_.FullName --source https://push.chocolatey.org/ --api-key $env:CHOCO_API_KEY --yes
+          }
