@@ -87,8 +87,15 @@ include(${_cmake_dir}/dependencies/Libplatform.cmake)
 set(LIB_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../lib)
 set(INCLUDE_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../include)
 set(DEPS_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../deps)
-# The pinned libplatform WASM adapters still include ascii-chat compatibility headers.
-target_include_directories(libplatform-objects PRIVATE "${INCLUDE_ROOT}" "${CMAKE_BINARY_DIR}/generated")
+# Use the browser adapters and application stubs listed below. Older libplatform
+# pins still add their own copies even with LIBPLATFORM_WASM_APPLICATION_ADAPTERS.
+get_target_property(_libplatform_sources libplatform-objects SOURCES)
+list(FILTER _libplatform_sources EXCLUDE REGEX "(^|/)lib/wasm/(backtrace|filesystem|init|string|system|terminal|stubs/(actions|crypto|ffmpeg_decoder|log|mode_defaults|network|stats|util|video))[.]c$")
+set_property(TARGET libplatform-objects PROPERTY SOURCES "${_libplatform_sources}")
+unset(_libplatform_sources)
+target_include_directories(libplatform-objects PRIVATE
+    "${INCLUDE_ROOT}" "${DEPS_ROOT}" "${CMAKE_BINARY_DIR}/generated")
+target_link_libraries(libplatform-objects PRIVATE asciichat-libsodium)
 set(LIBFLAGS_ROOT "${ASCIICHAT_DEPS_CACHE_ROOT}/libflags-src")
 if(NOT EXISTS "${LIBFLAGS_ROOT}/include/libflags/flags.h")
     set(LIBFLAGS_ROOT "${ASCIICHAT_DEPS_CACHE_ROOT}/../libflags-src")
