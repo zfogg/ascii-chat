@@ -12,8 +12,6 @@
 
 #pragma once
 
-#include <ascii-chat/version.h>
-
 #ifdef __cplusplus
 extern "C" {
 #endif

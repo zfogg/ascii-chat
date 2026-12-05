@@ -135,6 +135,7 @@
 #include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/buffer_sizes.h>
+#include <ascii-chat/version.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/validation.h>
 #include <ascii-chat/util/endian.h>

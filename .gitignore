@@ -21,6 +21,7 @@ acds.json
 discovery.json
 *.txt
 !CMakeLists.txt
+!/cmake/install/ProtocolVersion.txt
 *.old
 .cache
 *.o

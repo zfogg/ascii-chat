@@ -5,6 +5,7 @@
 #include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/acip/security.h>
 #include <ascii-chat/common/protocol_constants.h>
+#include <ascii-chat/version.h>
 #ifndef __EMSCRIPTEN__
 #include <ascii-chat/network/quic/quic.h>
 #endif

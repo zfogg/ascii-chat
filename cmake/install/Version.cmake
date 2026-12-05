@@ -20,10 +20,7 @@
 include_guard(GLOBAL)
 get_filename_component(ASCIICHAT_SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 
-# ACIP wire compatibility is versioned independently of the library ABI.
-set(ASCIICHAT_PROTOCOL_VERSION_MAJOR 2)
-set(ASCIICHAT_PROTOCOL_VERSION_MINOR 4)
-set(ASCIICHAT_PROTOCOL_VERSION_PATCH 0)
+include("${CMAKE_CURRENT_LIST_DIR}/ProtocolVersion.cmake")
 
 # Use CMake's process timeout and the platform-native Git executable. In
 # particular, invoking `bash` on Windows may start WSL, where accessing a
@@ -209,6 +206,7 @@ function(version_setup_targets)
     if(NOT DEFINED ASCIICHAT_LIB_VERSION_MAJOR)
         library_version_detect()
     endif()
+    protocol_version_detect()
 
     # Create a script that generates version.h on every build
     set(VERSION_SCRIPT_PATH "${CMAKE_BINARY_DIR}/generate_version.cmake")
@@ -496,6 +494,26 @@ configure_file(
         endif()
         set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_GIT_DIR}/HEAD")
     endif()
+
+    if(GIT_EXECUTABLE AND EXISTS "${ASCIICHAT_SOURCE_DIR}/.git")
+        execute_process(
+            COMMAND "${GIT_EXECUTABLE}" rev-parse --path-format=absolute --git-common-dir
+            WORKING_DIRECTORY "${ASCIICHAT_SOURCE_DIR}"
+            OUTPUT_VARIABLE _git_common_dir
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+            ERROR_QUIET
+            TIMEOUT 10
+        )
+        if(IS_DIRECTORY "${_git_common_dir}")
+            file(GLOB _version_tag_refs CONFIGURE_DEPENDS
+                "${_git_common_dir}/refs/tags/lib/v*"
+                "${_git_common_dir}/refs/tags/protocol/v*"
+                "${_git_common_dir}/packed-refs")
+            set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${_version_tag_refs})
+        endif()
+    endif()
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+        "${ASCIICHAT_SOURCE_DIR}/cmake/install/ProtocolVersion.txt")
     file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/generated/ascii-chat")
     add_custom_command(
         OUTPUT "${CMAKE_BINARY_DIR}/generated/ascii-chat/version.h"

@@ -6,6 +6,7 @@
 #include "security.h"
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/common/protocol_constants.h>
+#include <ascii-chat/version.h>
 #include <ascii-chat/network/compression.h>
 #include "session/frame_validation.h"
 #include <ascii-chat/network/crc32.h>

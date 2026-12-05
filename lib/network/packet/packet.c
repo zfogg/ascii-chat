@@ -11,6 +11,7 @@
 #include <ascii-chat/common.h>
 #include <recast/defer.h>
 #include <ascii-chat/common/protocol_constants.h>
+#include <ascii-chat/version.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <libplatform/socket.h>
 #include <libplatform/thread.h>

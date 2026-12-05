@@ -230,8 +230,6 @@ if (
       throw new Error(`WASM declaration mismatch: ${file}`);
   }
 } else {
-  const { protocolVersion } =
-    await import("../../../scripts/wasm-protocol-version.mjs");
   const artifactDirectory = process.env.ASCII_CHAT_WASM_ARTIFACT_DIR;
   const build = resolve(repo, process.env.ASCII_CHAT_WASM_BUILD_DIR || "build");
   if (!artifactDirectory)
@@ -247,6 +245,22 @@ if (
     : existsSync(resolve(build, "client.wasm"))
       ? build
       : resolve(build, "web");
+  const versionHeader = readFileSync(
+    resolve(source, "generated/ascii-chat/version.h"),
+    "utf8",
+  );
+  const protocolVersion = ["MAJOR", "MINOR", "PATCH"]
+    .map((part) => {
+      const match = versionHeader.match(
+        new RegExp(`^#define PROTOCOL_VERSION_${part} (\\d+)$`, "m"),
+      );
+      if (!match)
+        throw new Error(
+          `Missing protocol version ${part} in generated version.h`,
+        );
+      return match[1];
+    })
+    .join(".");
   mkdirSync(output, { recursive: true });
   for (const file of files)
     copyArtifact(resolve(source, file), resolve(output, file));

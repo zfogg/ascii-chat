@@ -10,6 +10,7 @@
 #include <ascii-chat/network/crc32.h>
 #include <ascii-chat/crypto/policy.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/version.h>
 #include <string.h>
 #include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/acip/settings.h>

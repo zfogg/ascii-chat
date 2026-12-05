@@ -11,9 +11,10 @@ foreach(variable VERSION PROJECT_VERSION_OVERRIDE SOURCE_COMMIT)
 endforeach()
 string(RANDOM LENGTH 12 ALPHABET 0123456789abcdef run_id)
 set(fixture "${VERSION_TEST_BINARY_DIR}/${run_id}")
-file(MAKE_DIRECTORY "${fixture}/include/ascii-chat")
+file(MAKE_DIRECTORY "${fixture}/include/ascii-chat" "${fixture}/cmake/install")
 configure_file("${REPO_ROOT}/include/ascii-chat/version.h.in"
     "${fixture}/include/ascii-chat/version.h.in" COPYONLY)
+file(WRITE "${fixture}/cmake/install/ProtocolVersion.txt" "protocol/v2.4.0\n")
 file(WRITE "${fixture}/probe.c" "#include <stdio.h>\n#include <ascii-chat/version.h>\nint main(void) { puts(ASCII_CHAT_VERSION_FULL); return 0; }\n")
 file(WRITE "${fixture}/CMakeLists.txt" "cmake_minimum_required(VERSION 3.30)\ninclude(\"${REPO_ROOT}/cmake/install/Version.cmake\")\nset(ASCIICHAT_SOURCE_DIR \"\${CMAKE_CURRENT_SOURCE_DIR}\")\nversion_detect()\nproject(version_probe VERSION \${PROJECT_VERSION_FROM_GIT} LANGUAGES NONE)\nif(VERSION_TEST_NO_GIT)\n  set(GIT_EXECUTABLE \"${CMAKE_COMMAND}/missing-git\")\nendif()\nversion_setup_targets()\n")
 
@@ -44,10 +45,12 @@ function(check_version name expected)
 endfunction()
 
 run("${GIT_EXECUTABLE}" init)
-run("${GIT_EXECUTABLE}" add CMakeLists.txt probe.c include/ascii-chat/version.h.in)
+run("${GIT_EXECUTABLE}" add CMakeLists.txt probe.c include/ascii-chat/version.h.in cmake/install/ProtocolVersion.txt)
 run("${GIT_EXECUTABLE}" -c user.name=VersionTest -c user.email=version@example.invalid -c commit.gpgsign=false commit -m initial)
 run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag v1.2.3)
 run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag lib/v0.10.2)
+run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag -a protocol/v2.5.1 -m "Fixture wire version")
+run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag protocol/v2.6.0-rc.1)
 check_version(tag "^v1[.]2[.]3$")
 file(READ "${fixture}-build-tag/generated/ascii-chat/version.h" version_header)
 foreach(definition
@@ -56,8 +59,8 @@ foreach(definition
         "ASCIICHAT_LIB_VERSION_MINOR 10"
         "ASCIICHAT_LIB_VERSION_PATCH 2"
         "PROTOCOL_VERSION_MAJOR 2"
-        "PROTOCOL_VERSION_MINOR 4"
-        "PROTOCOL_VERSION_PATCH 0")
+        "PROTOCOL_VERSION_MINOR 5"
+        "PROTOCOL_VERSION_PATCH 1")
     string(FIND "${version_header}" "#define ${definition}\n" offset)
     if(offset EQUAL -1)
         message(FATAL_ERROR "Missing version definition: ${definition}")
@@ -81,6 +84,10 @@ unset(ENV{VERSION})
 unset(ENV{SOURCE_COMMIT})
 check_version(configured "^v4[.]5[.]6$" -DPROJECT_VERSION_FROM_GIT=4.5.6)
 check_version(configured_without_git "^v4[.]5[.]6$" -DPROJECT_VERSION_FROM_GIT=4.5.6 -DVERSION_TEST_NO_GIT=ON)
+file(READ "${fixture}-build-configured_without_git/generated/ascii-chat/version.h" archive_header)
+if(NOT archive_header MATCHES "#define PROTOCOL_VERSION_MINOR 4\n#define PROTOCOL_VERSION_PATCH 0\n")
+    message(FATAL_ERROR "Build without Git did not use the recorded protocol tag")
+endif()
 
 # Git can replace a loose branch ref with packed-refs between builds, then
 # recreate the loose ref on the next commit. Neither transition needs a manual configure.

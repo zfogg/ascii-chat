@@ -9,6 +9,7 @@ extern "C" {
 #include "client_bytes.h"
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/protocol_constants.h>
+#include <ascii-chat/version.h>
 #include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/network/acip/messages.h>
 #include <ascii-chat/util/endian.h>

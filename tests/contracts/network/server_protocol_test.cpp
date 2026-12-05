@@ -9,6 +9,7 @@
 #include <ascii-chat/network/acip/transport.h>
 #include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/util/endian.h>
+#include <ascii-chat/version.h>
 #include <ascii-chat/video/rgba/video_frame.h>
 #include <string.h>
 #include <ascii-chat/video/h265/encoder.h>

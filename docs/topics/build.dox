@@ -250,6 +250,21 @@
  * Set ASCIICHAT_LIB_VERSION explicitly when configuring an archive with a
  * different library version.
  * The generated `ascii-chat/version.h` exposes the library version and its
- * components to C and C++. CMake also generates the independent ACIP wire
- * version in that header so package and protocol versions can evolve separately.
+ * components to C and C++.
+ *
+ * @section build_protocol_version ACIP protocol version
+ *
+ * CMake selects the highest stable `protocol/vX.Y.Z` Git tag reachable from
+ * the checked-out commit and writes its components into `ascii-chat/version.h`.
+ * The WASM manifest reads the generated header from the WASM build. Keep the
+ * `generated/ascii-chat/version.h` file alongside any externally supplied
+ * WASM build artifacts.
+ *
+ * When changing the wire contract, create an annotated `protocol/vX.Y.Z` tag
+ * on the compatibility-changing commit. Run
+ * `cmake -P cmake/install/ProtocolVersion.cmake` from the checkout and commit
+ * the updated `cmake/install/ProtocolVersion.txt`. Source archives, Docker
+ * contexts and shallow checkouts use this recorded tag when the Git tag is
+ * unavailable. Push the annotated tag with the change and rebuild the WASM
+ * artifacts so their manifest records the new wire version.
  */
