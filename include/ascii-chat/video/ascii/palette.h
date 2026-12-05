@@ -207,13 +207,6 @@ typedef struct {
  */
 #define PALETTE_CHARS_MINIMAL "   .-+*#"
 
-/**
- * @brief Cool ascending blocks palette character string
- *
- * Unicode ascending blocks for smooth gradient effect.
- *
- * @ingroup palette
- */
 /** @brief All 256 spatial Braille patterns, in Unicode code point order. */
 #define PALETTE_CHARS_BRAILLE \
   "⠀⠁⠂⠃⠄⠅⠆⠇⠈⠉⠊⠋⠌⠍⠎⠏"          \
@@ -234,6 +227,14 @@ typedef struct {
   "⣰⣱⣲⣳⣴⣵⣶⣷⣸⣹⣺⣻⣼⣽⣾⣿"
 /** Compact metadata for frames marked as spatial Braille. */
 #define PALETTE_BRAILLE_CONTRACT "⠀⣿"
+
+/**
+ * @brief Cool ascending blocks palette character string
+ *
+ * Unicode ascending blocks for smooth gradient effect.
+ *
+ * @ingroup palette
+ */
 #define PALETTE_CHARS_COOL "   ▁▂▃▄▅▆▇█"
 
 /** @} */

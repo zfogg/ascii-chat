@@ -28,7 +28,7 @@ asciichat_error_t resolve_render_palette(options_t *opts, bool renderer_explicit
   if (braille_renderer == braille_palette)
     return ASCIICHAT_OK;
   if (renderer_explicit && palette_explicit)
-    return SET_ERRNO(ERROR_USAGE, "The Braille palette and renderer must be selected together");
+    return SET_ERRNO(ERROR_USAGE, braille_palette ? "--palette braille conflicts with a different --renderer" : "--renderer braille conflicts with a different --palette");
   if (renderer_explicit || (!palette_explicit && braille_renderer)) {
     opts->palette_type = braille_renderer ? PALETTE_BRAILLE : PALETTE_STANDARD;
     opts->palette_explicit = braille_renderer;
