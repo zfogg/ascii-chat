@@ -1,24 +1,34 @@
 import { expect, test } from "./browser-fixture";
 
-test("the mirror keeps Braille available with either text renderer", async ({ page }) => {
+test("the mirror keeps Braille available with either text renderer", async ({
+  page,
+}) => {
   await page.goto("/mirror?test");
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   const palette = page.getByLabel("Palette", { exact: true });
-  const renderer = page.getByLabel("Text Art Render Algorithm", { exact: true });
+  const renderer = page.getByLabel("Text Art Render Algorithm", {
+    exact: true,
+  });
   await renderer.selectOption("luminance");
   await palette.selectOption("braille");
   await expect(renderer).toHaveValue("luminance");
-  await expect(page.getByLabel("Palette characters", { exact: true })).toHaveValue("⠀⠁⢁⢑⢕⢝⣝⣟⣿");
+  await expect(
+    page.getByLabel("Palette characters", { exact: true }),
+  ).toHaveValue("⠀⠁⢁⢑⢕⢝⣝⣟⣿");
   await renderer.selectOption("glyph");
   await expect(palette).toHaveValue("braille");
-  await expect(page.getByLabel("Palette characters", { exact: true })).toHaveValue(/^[\u2800-\u28ff]{83}$/u);
+  await expect(
+    page.getByLabel("Palette characters", { exact: true }),
+  ).toHaveValue(/^[\u2800-\u28ff]{83}$/u);
   await expect(renderer.locator("option")).toHaveCount(2);
 });
 
 test("both native WASM algorithms emit Braille", async ({ page }) => {
   await page.goto("/mirror?test");
   const frames = await page.evaluate(async () => {
-    const { default: create } = await import(/* @vite-ignore */ String("/wasm/mirror.js"));
+    const { default: create } = await import(
+      /* @vite-ignore */ String("/wasm/mirror.js")
+    );
     const wasm = await create({
       print: () => {},
       printErr: () => {},
@@ -28,7 +38,8 @@ test("both native WASM algorithms emit Braille", async ({ page }) => {
     if (!session.valid()) throw new Error("Mirror initialization failed");
     const mirror = new wasm.MirrorFrameBinding();
     try {
-      const width = 80, height = 48;
+      const width = 80,
+        height = 48;
       const pixels = new Uint8Array(width * height * 4);
       for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
@@ -37,7 +48,17 @@ test("both native WASM algorithms emit Braille", async ({ page }) => {
         }
       }
       return [0, 1].map((renderer) => {
-        if (wasm.OptionsBinding.patch({ renderer, palette_type: 7, palette_explicit: true, color_mode: 0 }, -1)) {
+        if (
+          wasm.OptionsBinding.patch(
+            {
+              renderer,
+              palette_type: 7,
+              palette_explicit: true,
+              color_mode: 0,
+            },
+            -1,
+          )
+        ) {
           throw new Error("Braille settings rejected");
         }
         return mirror.convert(pixels, width, height, false) ?? "";
