@@ -80,8 +80,6 @@ include(${_cmake_dir}/deps/Libvterm.cmake)
 include(${_cmake_dir}/deps/FFTW.cmake)
 include(${_cmake_dir}/deps/Utf8proc.cmake)
 include(${_cmake_dir}/deps/RNNoise.cmake)
-set(LIBPLATFORM_WASM_APPLICATION_ADAPTERS ON)
-include(${_cmake_dir}/dependencies/Libplatform.cmake)
 
 # Path to main ascii-chat library
 set(LIB_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../lib)
@@ -123,6 +121,9 @@ if(EMSCRIPTEN)
         include_directories(SYSTEM ${ASCIICHAT_EMSCRIPTEN_SYSROOT_INCLUDE})
     endif()
 endif()
+
+set(LIBPLATFORM_WASM_APPLICATION_ADAPTERS ON)
+include(${_cmake_dir}/dependencies/Libplatform.cmake)
 
 # Source files for WASM mirror entry point
 # IMPORTANT: Do NOT include src/mirror/main.c or session/*.c files
