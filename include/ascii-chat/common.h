@@ -617,7 +617,7 @@ static inline void *asciichat_safe_realloc(void *ptr, size_t size) {
 
 /* Include logging.h to provide logging macros to all files that include
  * common.h */
-#include "log/log.h" // IWYU pragma: keep
+#include <ascii-chat/log/log.h> // IWYU pragma: keep
 
 /** @} */
 
