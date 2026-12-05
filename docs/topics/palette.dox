@@ -18,7 +18,7 @@
  * The Palette Management module provides comprehensive ASCII character palette
  * management for converting video frames to ASCII art in ascii-chat. Here's
  * what it gives you:
- * - **Five built-in palette types** (standard, blocks, digital, minimal, cool)
+ * - **Built-in palettes** include standard, blocks, digital, minimal, cool, and braille
  *   so you can choose the style that fits your terminal
  * - **Custom user-defined palettes** via command-line options (if you want
  *   something unique, you can create your own)
@@ -34,6 +34,19 @@
  *   doesn't support UTF-8, we fall back to ASCII automatically)
  *
  * **Implementation**: lib/palette.h
+ *
+ *
+ * @section palette_spatial_braille Spatial Braille
+ *
+ * Select Braille with \c --palette=braille. Each terminal cell samples a 2×4
+ * region of the image and stores the result as eight dots in a Unicode Braille
+ * character. The output grid stays the same size as the requested terminal
+ * dimensions. Braille requires UTF-8 and cannot be selected with \c --utf8=false.
+ *
+ * Foreground mode colors the active dots. Background mode uses a contrasting
+ * dot color over the cell background. Half-block mode uses both the foreground
+ * and background colors for the two groups of samples. Monochrome output
+ * retains the dot pattern in all three modes.
  *
  * @section palette_builtin Built-in Palettes
  *
