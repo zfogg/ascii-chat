@@ -441,7 +441,7 @@ export function BinarySettings({
 
           <Tooltip
             helpLabel="Text Art Render Algorithm"
-            text="Choose luminance mapping or experimental glyph-shape matching. Unicode palettes use luminance."
+            text="Choose luminance mapping or glyph-shape matching. Both support the Braille palette."
           >
             <div className="flex-1 min-w-[200px]">
               <label

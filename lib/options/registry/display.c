@@ -253,7 +253,7 @@ const registry_entry_t g_display_entries[] = {
      .default_value = &default_renderer,
      .default_value_size = sizeof(ascii_renderer_t),
      .help_text = "Character selection: glyph (default) or luminance matching. Glyph supports printable "
-                  "ASCII and Unicode block elements; unsupported palette characters are rejected.",
+                  "ASCII, Unicode block elements, and Braille.",
      .group = "DISPLAY",
      .arg_placeholder = "luminance|glyph",
      .env_var_name = "ASCII_CHAT_RENDERER",
