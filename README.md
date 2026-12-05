@@ -57,6 +57,7 @@ https://github.com/user-attachments/assets/98ea116a-627a-4f4f-a33e-47854473cdf2
   - [Table of Contents](#table-of-contents)
   - [Get ascii-chat](#get-ascii-chat)
     - [Verify release signatures](#verify-release-signatures)
+    - [Install from a package manager](#install-from-a-package-manager)
   - [Build From Source](#build-from-source)
   - [Usage and --flags](#usage-and---flags)
   - [MCP Server](#mcp-server)
@@ -70,6 +71,34 @@ https://github.com/user-attachments/assets/98ea116a-627a-4f4f-a33e-47854473cdf2
   - [Notes](#notes)
 
 ## Get ascii-chat
+
+Download installers and find release notes at [GitHub Releases](https://github.com/zfogg/ascii-chat/releases/latest).
+
+### Verify release signatures
+
+<!-- release-signing-keys:start -->
+- **OpenPGP key** — `F315D1B948F33B2102FBD7B6B95124621822044A`. [Public key](deploy/crypto/release-signing-openpgp-ed25519.asc)
+- **macOS installer certificate** — `ECA145DA7333808CC89F071129733A37FE4F08E9FFC35E30B6912E80D3926195`. [Public certificate](deploy/crypto/macos-installer-signing-x509-rsa.pem)
+<!-- release-signing-keys:end -->
+
+Match the full fingerprint against the one in the release notes before verifying
+a download. Each `.asc` signs the release asset with the same filename minus
+`.asc`. [Release notes and verification examples](https://github.com/zfogg/ascii-chat/releases/latest#signing-keys-and-verification)
+
+```bash
+gpg --show-keys --fingerprint release-signing-openpgp-ed25519.asc
+gpg --import release-signing-openpgp-ed25519.asc
+gpg --verify ascii-chat-0.16.118-Linux-amd64.sh.asc ascii-chat-0.16.118-Linux-amd64.sh
+```
+
+Replace the example filenames with the asset and signature you downloaded.
+For macOS installers with an embedded signature, use
+`pkgutil --check-signature path/to/installer.pkg` and compare the certificate’s
+SHA-256 fingerprint. macOS reports the self-signed certificate as untrusted by default.
+
+The [README signing keys workflow](.github/workflows/readme-signing-keys.yml) refreshes the short identifiers when the public key files change.
+
+### Install from a package manager
 
 **macOS (Homebrew):**
 
@@ -125,29 +154,8 @@ On ARM64, use `ascii-chat-arm64`. Development packages are `libasciichat` and
 
 **All Platforms:**
 
-- All downloads: [GitHub Releases](https://github.com/zfogg/ascii-chat/releases)
 - Documentation: **[ascii-chat.com/man3](https://ascii-chat.com/man3)** — C library API reference and man3 pages
 - Source installation: follow the [Build from source](#build-from-source) steps
-
-### Verify release signatures
-
-Download the release asset and its matching `.asc` signature from GitHub Releases. Download the [release signing public key](deploy/crypto/release-signing-openpgp-ed25519.asc).
-
-Check that the key fingerprint is `F315D1B948F33B2102FBD7B6B95124621822044A`.
-
-```bash
-gpg --show-keys --fingerprint release-signing-openpgp-ed25519.asc
-gpg --import release-signing-openpgp-ed25519.asc
-gpg --verify ascii-chat-0.16.118-Linux-amd64.sh.asc ascii-chat-0.16.118-Linux-amd64.sh
-```
-
-Replace the example filenames with the asset and signature you downloaded.
-
-GitHub Actions signs macOS `.pkg` installers with this self-signed
-certificate. Use `pkgutil --check-signature path/to/installer.pkg` and compare
-the reported SHA-256 fingerprint with
-`ECA145DA7333808CC89F071129733A37FE4F08E9FFC35E30B6912E80D3926195`.
-macOS reports the certificate as untrusted by default. [macOS installer signing certificate](deploy/crypto/macos-installer-signing-x509-rsa.pem)
 
 ## Build From Source
 

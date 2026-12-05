@@ -1,0 +1,47 @@
+name: Update README signing keys
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - deploy/crypto/release-signing-openpgp-ed25519.asc
+      - deploy/crypto/macos-installer-signing-x509-rsa.pem
+      - scripts/update-readme-signing-keys.sh
+      - .github/workflows/readme-signing-keys.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: readme-signing-keys
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Update the keys listed in the README
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3 4 5; do
+            git fetch --depth=1 origin master
+            git checkout --detach FETCH_HEAD
+            bash scripts/update-readme-signing-keys.sh
+            git diff --check
+            if git diff --quiet -- README.md; then
+              echo 'README signing keys are up to date.'
+              exit 0
+            fi
+            git add -- README.md
+            git commit -m 'docs: refresh README signing keys [skip ci]'
+            if git push origin HEAD:refs/heads/master; then
+              exit 0
+            fi
+            echo "Push attempt $attempt failed. Refreshing master before retrying."
+            sleep 3
+          done
+          exit 1
