@@ -17,8 +17,6 @@ jobs:
   publish:
     name: Update AUR packages
     runs-on: ubuntu-latest
-    env:
-      AUR_KEY_PASSWORD: ${{ secrets.AUR_SSH_PRIVATE_KEY_PASSWORD }}
     steps:
       - name: Resolve release version
         id: version
@@ -37,6 +35,7 @@ jobs:
       - name: Configure AUR SSH agent
         env:
           AUR_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+          AUR_KEY_PASSWORD: ${{ secrets.AUR_SSH_PRIVATE_KEY_PASSWORD }}
         shell: bash
         run: |
           eval "$(ssh-agent -s)"
