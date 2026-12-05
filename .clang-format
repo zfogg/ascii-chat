@@ -8,6 +8,16 @@ AlignEscapedNewlines: Left
 
 SortIncludes: Never
 
+# Recast requires these wrapper invocations to stay on one line.
+WhitespaceSensitiveMacros:
+  - BOOST_PP_STRINGIZE
+  - CF_SWIFT_NAME
+  - NS_SWIFT_NAME
+  - PP_STRINGIZE
+  - STRINGIZE
+  - SAFE_MALLOC_DEFER_FREE
+  - SAFE_CALLOC_DEFER_FREE
+
 # Additional formatting preferences
 AllowShortFunctionsOnASingleLine: Empty
 AllowShortIfStatementsOnASingleLine: false

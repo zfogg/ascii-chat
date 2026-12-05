@@ -50,6 +50,10 @@
  * statement in a block. CMake discovers wrappers declared in project headers;
  * set `DEFER_WRAPPER_HEADER_DIRS` to a semicolon-separated list of
  * additional header directories when wrappers are declared outside the project.
+ * Keep wrapper calls on one physical line. The dprint and standalone
+ * clang-format configurations preserve whitespace inside the two allocation
+ * wrappers. Add new wrapper names to both `WhitespaceSensitiveMacros` lists
+ * so automatic formatting preserves their calls too.
  *
  * Reaching a defer registers it. Actions run in reverse registration order,
  * with inner blocks cleaned up first. They evaluate their expressions at exit,

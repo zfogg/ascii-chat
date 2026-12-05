@@ -23,6 +23,15 @@
   "shuck": {
   },
   "clangFormat": {
+    "WhitespaceSensitiveMacros": [
+      "BOOST_PP_STRINGIZE",
+      "CF_SWIFT_NAME",
+      "NS_SWIFT_NAME",
+      "PP_STRINGIZE",
+      "STRINGIZE",
+      "SAFE_MALLOC_DEFER_FREE",
+      "SAFE_CALLOC_DEFER_FREE"
+    ]
   },
   "cmakefmt": {
   },
