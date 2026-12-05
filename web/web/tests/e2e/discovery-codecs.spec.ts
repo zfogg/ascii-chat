@@ -98,12 +98,18 @@ async function measure(
       sent: window.handoffProbe.sentVideoPackets,
     }));
     for (let frame = 0; frame < 6; frame++) {
-      await page.evaluate(
-        ({ blank, index }) => window.handoffProbe.emitPattern(blank, index),
-        { blank, index: index++ },
-      );
       await expect
-        .poll(() => page.evaluate(() => window.handoffProbe.sentVideoPackets))
+        .poll(() =>
+          page.evaluate(
+            async ({ blank, index, sent }) => {
+              const probe = window.handoffProbe;
+              if (probe.sentVideoPackets <= sent)
+                await probe.emitPattern(blank, index);
+              return probe.sentVideoPackets;
+            },
+            { blank, index: index++, sent: before.sent + frame },
+          ),
+        )
         .toBeGreaterThan(before.sent + frame);
     }
     await expect
