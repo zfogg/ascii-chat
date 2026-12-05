@@ -77,10 +77,8 @@ Download installers and find release notes at [GitHub Releases](https://github.c
 ### Verify release signatures
 
 <!-- release-signing-keys:start -->
-
 - **OpenPGP** (key ID `B95124621822044A`). [Public key](deploy/crypto/release-signing-openpgp-ed25519.asc)
 - **macOS installer** (SHA-256 prefix `ECA145DA7333808C`). [Public certificate](deploy/crypto/macos-installer-signing-x509-rsa.pem)
-
 <!-- release-signing-keys:end -->
 
 Match the full fingerprint against the one in the release notes before verifying
