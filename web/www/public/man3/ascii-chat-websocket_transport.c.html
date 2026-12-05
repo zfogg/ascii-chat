@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>transport.c(3)</title>
   </head>
@@ -122,24 +122,20 @@
             <br />
             Drain client messages from the send queue on the service thread.
             <b>asciichat_error_t</b> <b>websocket_transport_send</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, const void *data, size_t len)
             <br />
             <b>asciichat_error_t</b> <b>acip_websocket_transport_flush</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, <b>uint64_t</b> timeout_ns)
             <br />
             Create WebSocket client transport. <b>asciichat_error_t</b>
             <b>acip_websocket_runtime_create</b> (<b
-              >acip_websocket_runtime_t</b
-            >
+            >acip_websocket_runtime_t</b>
             **out)
             <br />
             void <b>acip_websocket_runtime_destroy</b> (<b
-              >acip_websocket_runtime_t</b
-            >
+            >acip_websocket_runtime_t</b>
             **runtime)
             <br />
             <b>acip_transport_t</b> *
@@ -158,8 +154,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">WebSocket transport implementation for ACIP protocol.</p>
         <p class="Pp">
@@ -213,8 +208,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -224,8 +218,7 @@
             <a
               class="permalink"
               href="#_define_NETWORK_WEBSOCKET_TRANSPORT_RECV_NAME_BUFFER_SIZE___64"
-              >#define NETWORK_WEBSOCKET_TRANSPORT_RECV_NAME_BUFFER_SIZE 64</a
-            >
+            >#define NETWORK_WEBSOCKET_TRANSPORT_RECV_NAME_BUFFER_SIZE 64</a>
           </h2>
           <p class="Pp">
             Definition at line <b>4</b> of file <b>websocket/transport.c</b>.
@@ -239,8 +232,7 @@
             <a
               class="permalink"
               href="#_define_NETWORK_WEBSOCKET_TRANSPORT_SEND_NAME_BUFFER_SIZE___64"
-              >#define NETWORK_WEBSOCKET_TRANSPORT_SEND_NAME_BUFFER_SIZE 64</a
-            >
+            >#define NETWORK_WEBSOCKET_TRANSPORT_SEND_NAME_BUFFER_SIZE 64</a>
           </h2>
           <p class="Pp">
             Definition at line <b>6</b> of file <b>websocket/transport.c</b>.
@@ -254,8 +246,7 @@
             <a
               class="permalink"
               href="#_define_NETWORK_WEBSOCKET_TRANSPORT_SSL_ERR_BUFFER_SIZE___256"
-              >#define NETWORK_WEBSOCKET_TRANSPORT_SSL_ERR_BUFFER_SIZE 256</a
-            >
+            >#define NETWORK_WEBSOCKET_TRANSPORT_SSL_ERR_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">
             Definition at line <b>3</b> of file <b>websocket/transport.c</b>.
@@ -269,8 +260,7 @@
             <a
               class="permalink"
               href="#_define_NETWORK_WEBSOCKET_TRANSPORT_STATE_NAME_BUFFER_SIZE___64"
-              >#define NETWORK_WEBSOCKET_TRANSPORT_STATE_NAME_BUFFER_SIZE 64</a
-            >
+            >#define NETWORK_WEBSOCKET_TRANSPORT_STATE_NAME_BUFFER_SIZE 64</a>
           </h2>
           <p class="Pp">
             Definition at line <b>5</b> of file <b>websocket/transport.c</b>.
@@ -284,8 +274,7 @@
             <a
               class="permalink"
               href="#_define_WEBSOCKET_MESSAGE_QUEUE_SIZE_INCOMING___64"
-              >#define WEBSOCKET_MESSAGE_QUEUE_SIZE_INCOMING 64</a
-            >
+            >#define WEBSOCKET_MESSAGE_QUEUE_SIZE_INCOMING 64</a>
           </h2>
           <p class="Pp">
             Maximum incoming message queue size (frames received from peer). Set
@@ -306,8 +295,7 @@
             <a
               class="permalink"
               href="#_define_WEBSOCKET_MESSAGE_QUEUE_SIZE_OUTGOING___512"
-              >#define WEBSOCKET_MESSAGE_QUEUE_SIZE_OUTGOING 512</a
-            >
+            >#define WEBSOCKET_MESSAGE_QUEUE_SIZE_OUTGOING 512</a>
           </h2>
           <p class="Pp">
             Maximum outgoing message queue size (frames to send to peer). Set to
@@ -321,10 +309,11 @@
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_WEBSOCKET_RECV_QUEUE_SIZE___">
-            <a class="permalink" href="#_define_WEBSOCKET_RECV_QUEUE_SIZE___"
-              >#define WEBSOCKET_RECV_QUEUE_SIZE
-              <b>WEBSOCKET_MESSAGE_QUEUE_SIZE_INCOMING</b></a
-            >
+            <a
+              class="permalink"
+              href="#_define_WEBSOCKET_RECV_QUEUE_SIZE___"
+            >#define WEBSOCKET_RECV_QUEUE_SIZE
+              <b>WEBSOCKET_MESSAGE_QUEUE_SIZE_INCOMING</b></a>
           </h2>
           <p class="Pp">
             Definition at line <b>83</b> of file <b>websocket/transport.c</b>.
@@ -332,10 +321,11 @@
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_WEBSOCKET_SEND_QUEUE_SIZE___">
-            <a class="permalink" href="#_define_WEBSOCKET_SEND_QUEUE_SIZE___"
-              >#define WEBSOCKET_SEND_QUEUE_SIZE
-              <b>WEBSOCKET_MESSAGE_QUEUE_SIZE_OUTGOING</b></a
-            >
+            <a
+              class="permalink"
+              href="#_define_WEBSOCKET_SEND_QUEUE_SIZE___"
+            >#define WEBSOCKET_SEND_QUEUE_SIZE
+              <b>WEBSOCKET_MESSAGE_QUEUE_SIZE_OUTGOING</b></a>
           </h2>
           <p class="Pp">
             Definition at line <b>84</b> of file <b>websocket/transport.c</b>.
@@ -345,8 +335,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -541,8 +530,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_websocket_runtime_create (<b
-              >acip_websocket_runtime_t</b
-            >
+            >acip_websocket_runtime_t</b>
             ** out)
           </h2>
           <p class="Pp">
@@ -582,11 +570,9 @@
         <section class="Ss">
           <h2 class="Ss" id="void_acip_websocket_runtime_destroy_(">
             <a class="permalink" href="#void_acip_websocket_runtime_destroy_("
-              >void acip_websocket_runtime_destroy (<b
-                >acip_websocket_runtime_t</b
-              >
-              ** runtime)</a
-            >
+            >void acip_websocket_runtime_destroy (<b
+              >acip_websocket_runtime_t</b>
+              ** runtime)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>1425</b> of file <b>websocket/transport.c</b>.
@@ -718,8 +704,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_websocket_transport_flush (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, <b>uint64_t</b> timeout_ns)
           </h2>
           <p class="Pp">
@@ -796,8 +781,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> websocket_transport_send (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, const void * data, size_t len)
           </h2>
           <p class="Pp">
@@ -894,9 +878,8 @@
             <a
               class="permalink"
               href="#void_websocket_transport_write_pending_(struct_lws_*_wsi,_"
-              >void websocket_transport_write_pending (struct lws * wsi,
-              <b>websocket_transport_data_t</b> * ws_data)</a
-            >
+            >void websocket_transport_write_pending (struct lws * wsi,
+              <b>websocket_transport_data_t</b> * ws_data)</a>
           </h2>
           <p class="Pp">
             Drain client messages from the send queue on the service thread.

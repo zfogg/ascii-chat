@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>webrtc(3)</title>
   </head>
@@ -115,44 +115,37 @@
             <b>webrtc_data_channel_t</b>
             <br />
             typedef void(*) <b>webrtc_state_callback_t</b>(<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             *pc, <b>webrtc_state_t</b> state, void *user_data)
             <br />
             Callback for state changes. typedef void(*)
             <b>webrtc_local_description_callback_t</b>(<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             *pc, const char *sdp, const char *type, void *user_data)
             <br />
             Callback for local SDP offer/answer generation. typedef void(*)
             <b>webrtc_local_candidate_callback_t</b>(<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             *pc, const char *candidate, const char *mid, void *user_data)
             <br />
             Callback for local ICE candidate discovery. typedef void(*)
             <b>webrtc_gathering_state_callback_t</b>(<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             *pc, <b>webrtc_gathering_state_t</b> state, void *user_data)
             <br />
             Callback for ICE gathering state changes. typedef void(*)
             <b>webrtc_datachannel_open_callback_t</b>(<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, void *user_data)
             <br />
             Callback for DataChannel open event. typedef void(*)
             <b>webrtc_datachannel_message_callback_t</b>(<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, const <b>uint8_t</b> *data, size_t size, void *user_data)
             <br />
             Callback for DataChannel message received. typedef void(*)
             <b>webrtc_datachannel_error_callback_t</b>(<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, const char *error, void *user_data)
             <br />
             Callback for DataChannel error.
@@ -208,8 +201,7 @@
             <br />
             Get current ICE gathering state. <b>bool</b>
             <b>webrtc_is_gathering_timed_out</b> (<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             *pc, <b>uint32_t</b> timeout_ms)
             <br />
             Check if ICE gathering has timed out. void *
@@ -221,8 +213,7 @@
             <br />
             Create and set local SDP offer (for connection initiator).
             <b>asciichat_error_t</b> <b>webrtc_set_remote_description</b> (<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             *pc, const char *sdp, const char *type)
             <br />
             Set remote SDP offer/answer. <b>asciichat_error_t</b>
@@ -235,31 +226,26 @@
             <br />
             Create a DataChannel (for connection initiator).
             <b>asciichat_error_t</b> <b>webrtc_datachannel_send</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, const <b>uint8_t</b> *data, size_t size)
             <br />
             Send data over DataChannel. <b>asciichat_error_t</b>
             <b>webrtc_datachannel_get_buffered_amount</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, size_t *amount)
             <br />
             <b>asciichat_error_t</b>
             <b>webrtc_datachannel_get_max_message_size</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, size_t *size)
             <br />
             <b>bool</b> <b>webrtc_datachannel_is_open</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc)
             <br />
             Check if DataChannel is open and ready. void
             <b>webrtc_datachannel_set_open_state</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, <b>bool</b> is_open)
             <br />
             Set DataChannel open state (internal use). const char *
@@ -268,18 +254,15 @@
             <br />
             Get DataChannel label. <b>asciichat_error_t</b>
             <b>webrtc_datachannel_set_callbacks</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, const <b>webrtc_datachannel_callbacks_t</b> *callbacks)
             <br />
             Set DataChannel callbacks. void <b>webrtc_close_datachannel</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc)
             <br />
             Close a DataChannel. void <b>webrtc_datachannel_destroy</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc)
             <br />
             Destroy a DataChannel and free resources. void
@@ -288,8 +271,7 @@
             <br />
             Close a peer connection. void
             <b>webrtc_peer_connection_destroy</b> (<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             *pc)
             <br />
             Destroy a peer connection and free resources. int
@@ -304,8 +286,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">WebRTC DataChannel transport for ACIP packets.</p>
         <p class="Pp"></p>
@@ -314,8 +295,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -323,8 +303,8 @@
             <b>webrtc_data_channel_t</b>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>36</b> of file
@@ -339,15 +319,13 @@
             <a
               class="permalink"
               href="#typedef_void(*)_webrtc_datachannel_error_callback_t("
-              >typedef void(*) webrtc_datachannel_error_callback_t(<b
-                >webrtc_data_channel_t</b
-              >
-              *dc, const char *error, void *user_data)</a
-            >
+            >typedef void(*) webrtc_datachannel_error_callback_t(<b
+              >webrtc_data_channel_t</b>
+              *dc, const char *error, void *user_data)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Callback for DataChannel error.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -371,15 +349,13 @@
             <a
               class="permalink"
               href="#typedef_void(*)_webrtc_datachannel_message_callback_t("
-              >typedef void(*) webrtc_datachannel_message_callback_t(<b
-                >webrtc_data_channel_t</b
-              >
-              *dc, const <b>uint8_t</b> *data, size_t size, void *user_data)</a
-            >
+            >typedef void(*) webrtc_datachannel_message_callback_t(<b
+              >webrtc_data_channel_t</b>
+              *dc, const <b>uint8_t</b> *data, size_t size, void *user_data)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Callback for DataChannel message received.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -405,15 +381,13 @@
             <a
               class="permalink"
               href="#typedef_void(*)_webrtc_datachannel_open_callback_t("
-              >typedef void(*) webrtc_datachannel_open_callback_t(<b
-                >webrtc_data_channel_t</b
-              >
-              *dc, void *user_data)</a
-            >
+            >typedef void(*) webrtc_datachannel_open_callback_t(<b
+              >webrtc_data_channel_t</b>
+              *dc, void *user_data)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Callback for DataChannel open event.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -435,15 +409,13 @@
             <a
               class="permalink"
               href="#typedef_void(*)_webrtc_gathering_state_callback_t("
-              >typedef void(*) webrtc_gathering_state_callback_t(<b
-                >webrtc_peer_connection_t</b
-              >
-              *pc, <b>webrtc_gathering_state_t</b> state, void *user_data)</a
-            >
+            >typedef void(*) webrtc_gathering_state_callback_t(<b
+              >webrtc_peer_connection_t</b>
+              *pc, <b>webrtc_gathering_state_t</b> state, void *user_data)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Callback for ICE gathering state changes.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -467,15 +439,13 @@
             <a
               class="permalink"
               href="#typedef_void(*)_webrtc_local_candidate_callback_t("
-              >typedef void(*) webrtc_local_candidate_callback_t(<b
-                >webrtc_peer_connection_t</b
-              >
-              *pc, const char *candidate, const char *mid, void *user_data)</a
-            >
+            >typedef void(*) webrtc_local_candidate_callback_t(<b
+              >webrtc_peer_connection_t</b>
+              *pc, const char *candidate, const char *mid, void *user_data)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Callback for local ICE candidate discovery.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -505,15 +475,13 @@
             <a
               class="permalink"
               href="#typedef_void(*)_webrtc_local_description_callback_t("
-              >typedef void(*) webrtc_local_description_callback_t(<b
-                >webrtc_peer_connection_t</b
-              >
-              *pc, const char *sdp, const char *type, void *user_data)</a
-            >
+            >typedef void(*) webrtc_local_description_callback_t(<b
+              >webrtc_peer_connection_t</b>
+              *pc, const char *sdp, const char *type, void *user_data)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Callback for local SDP offer/answer generation.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -541,8 +509,8 @@
             <b>webrtc_peer_connection_t</b>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>35</b> of file
@@ -554,15 +522,13 @@
             <a
               class="permalink"
               href="#typedef_void(*)_webrtc_state_callback_t("
-              >typedef void(*) webrtc_state_callback_t(<b
-                >webrtc_peer_connection_t</b
-              >
-              *pc, <b>webrtc_state_t</b> state, void *user_data)</a
-            >
+            >typedef void(*) webrtc_state_callback_t(<b
+              >webrtc_peer_connection_t</b>
+              *pc, <b>webrtc_state_t</b> state, void *user_data)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Callback for state changes.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -582,14 +548,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">enum <b>webrtc_gathering_state_t</b></h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">ICE gathering state.</p>
           <p class="Pp">
@@ -598,21 +563,21 @@
           </p>
           <dl class="Bl-tag">
             <dt id="WEBRTC_GATHERING_NEW">
-              <a class="permalink" href="#WEBRTC_GATHERING_NEW"
-                ><b><i>WEBRTC_GATHERING_NEW </i></b></a
-              >
+              <a class="permalink" href="#WEBRTC_GATHERING_NEW"><b><i
+                  >WEBRTC_GATHERING_NEW
+                  </i></b></a>
             </dt>
             <dd>Not started.</dd>
             <dt id="WEBRTC_GATHERING_GATHERING">
-              <a class="permalink" href="#WEBRTC_GATHERING_GATHERING"
-                ><b><i>WEBRTC_GATHERING_GATHERING </i></b></a
-              >
+              <a class="permalink" href="#WEBRTC_GATHERING_GATHERING"><b><i
+                  >WEBRTC_GATHERING_GATHERING
+                  </i></b></a>
             </dt>
             <dd>Gathering candidates.</dd>
             <dt id="WEBRTC_GATHERING_COMPLETE">
-              <a class="permalink" href="#WEBRTC_GATHERING_COMPLETE"
-                ><b><i>WEBRTC_GATHERING_COMPLETE </i></b></a
-              >
+              <a class="permalink" href="#WEBRTC_GATHERING_COMPLETE"><b><i
+                  >WEBRTC_GATHERING_COMPLETE
+                  </i></b></a>
             </dt>
             <dd>All candidates gathered.</dd>
           </dl>
@@ -632,8 +597,8 @@
         <section class="Ss">
           <h2 class="Ss">enum <b>webrtc_state_t</b></h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">WebRTC connection state.</p>
           <p class="Pp">
@@ -642,39 +607,39 @@
           </p>
           <dl class="Bl-tag">
             <dt id="WEBRTC_STATE_NEW">
-              <a class="permalink" href="#WEBRTC_STATE_NEW"
-                ><b><i>WEBRTC_STATE_NEW </i></b></a
-              >
+              <a class="permalink" href="#WEBRTC_STATE_NEW"><b><i
+                  >WEBRTC_STATE_NEW
+                  </i></b></a>
             </dt>
             <dd>Connection created but not started.</dd>
             <dt id="WEBRTC_STATE_CONNECTING">
-              <a class="permalink" href="#WEBRTC_STATE_CONNECTING"
-                ><b><i>WEBRTC_STATE_CONNECTING </i></b></a
-              >
+              <a class="permalink" href="#WEBRTC_STATE_CONNECTING"><b><i
+                  >WEBRTC_STATE_CONNECTING
+                  </i></b></a>
             </dt>
             <dd>ICE gathering/connection in progress.</dd>
             <dt id="WEBRTC_STATE_CONNECTED">
-              <a class="permalink" href="#WEBRTC_STATE_CONNECTED"
-                ><b><i>WEBRTC_STATE_CONNECTED </i></b></a
-              >
+              <a class="permalink" href="#WEBRTC_STATE_CONNECTED"><b><i
+                  >WEBRTC_STATE_CONNECTED
+                  </i></b></a>
             </dt>
             <dd>DataChannel established and ready.</dd>
             <dt id="WEBRTC_STATE_DISCONNECTED">
-              <a class="permalink" href="#WEBRTC_STATE_DISCONNECTED"
-                ><b><i>WEBRTC_STATE_DISCONNECTED </i></b></a
-              >
+              <a class="permalink" href="#WEBRTC_STATE_DISCONNECTED"><b><i
+                  >WEBRTC_STATE_DISCONNECTED
+                  </i></b></a>
             </dt>
             <dd>Connection lost.</dd>
             <dt id="WEBRTC_STATE_FAILED">
-              <a class="permalink" href="#WEBRTC_STATE_FAILED"
-                ><b><i>WEBRTC_STATE_FAILED </i></b></a
-              >
+              <a class="permalink" href="#WEBRTC_STATE_FAILED"><b><i
+                  >WEBRTC_STATE_FAILED
+                  </i></b></a>
             </dt>
             <dd>Connection failed (fatal).</dd>
             <dt id="WEBRTC_STATE_CLOSED">
-              <a class="permalink" href="#WEBRTC_STATE_CLOSED"
-                ><b><i>WEBRTC_STATE_CLOSED </i></b></a
-              >
+              <a class="permalink" href="#WEBRTC_STATE_CLOSED"><b><i
+                  >WEBRTC_STATE_CLOSED
+                  </i></b></a>
             </dt>
             <dd>Connection closed cleanly.</dd>
           </dl>
@@ -698,19 +663,17 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> webrtc_add_remote_candidate (<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             * pc, const char * candidate, const char * mid)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Add remote ICE candidate.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -766,13 +729,12 @@
         <section class="Ss">
           <h2 class="Ss" id="void_webrtc_close_datachannel_(">
             <a class="permalink" href="#void_webrtc_close_datachannel_("
-              >void webrtc_close_datachannel (<b>webrtc_data_channel_t</b> *
-              dc)</a
-            >
+            >void webrtc_close_datachannel (<b>webrtc_data_channel_t</b> *
+              dc)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Close a DataChannel.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -820,15 +782,12 @@
         <section class="Ss">
           <h2 class="Ss" id="void_webrtc_close_peer_connection_(">
             <a class="permalink" href="#void_webrtc_close_peer_connection_("
-              >void webrtc_close_peer_connection (<b
-                >webrtc_peer_connection_t</b
-              >
-              * pc)</a
-            >
+            >void webrtc_close_peer_connection (<b>webrtc_peer_connection_t</b>
+              * pc)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Close and destroy a peer connection.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -875,13 +834,12 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> webrtc_create_datachannel (<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             * pc, const char * label, <b>webrtc_data_channel_t</b> ** dc_out)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Create a DataChannel (for connection initiator).</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -966,13 +924,12 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> webrtc_create_offer (<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             * pc)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Create and set local SDP offer (for connection initiator).
@@ -1024,8 +981,8 @@
             pc_out)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Create a new WebRTC peer connection.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1222,13 +1179,12 @@
         <section class="Ss">
           <h2 class="Ss" id="void_webrtc_datachannel_destroy_(">
             <a class="permalink" href="#void_webrtc_datachannel_destroy_("
-              >void webrtc_datachannel_destroy (<b>webrtc_data_channel_t</b> *
-              dc)</a
-            >
+            >void webrtc_datachannel_destroy (<b>webrtc_data_channel_t</b> *
+              dc)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Destroy a DataChannel and free resources.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1264,13 +1220,12 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> webrtc_datachannel_get_buffered_amount (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             * dc, size_t * amount)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>863</b> of file
@@ -1303,15 +1258,13 @@
             <a
               class="permalink"
               href="#const_char_*_webrtc_datachannel_get_label_("
-              >const char * webrtc_datachannel_get_label (<b
-                >webrtc_data_channel_t</b
-              >
-              * dc)</a
-            >
+            >const char * webrtc_datachannel_get_label (<b
+              >webrtc_data_channel_t</b>
+              * dc)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Get DataChannel label.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1352,13 +1305,12 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> webrtc_datachannel_get_max_message_size (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             * dc, size_t * size)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>873</b> of file
@@ -1392,8 +1344,8 @@
             * dc)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Check if DataChannel is open and ready.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1425,13 +1377,12 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> webrtc_datachannel_send (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             * dc, const <b>uint8_t</b> * data, size_t size)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Send data over DataChannel.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1502,13 +1453,12 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> webrtc_datachannel_set_callbacks (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             * dc, const <b>webrtc_datachannel_callbacks_t</b> * callbacks)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Set DataChannel callbacks.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1596,15 +1546,13 @@
             <a
               class="permalink"
               href="#void_webrtc_datachannel_set_open_state_("
-              >void webrtc_datachannel_set_open_state (<b
-                >webrtc_data_channel_t</b
-              >
-              * dc, <b>bool</b> is_open)</a
-            >
+            >void webrtc_datachannel_set_open_state (<b
+              >webrtc_data_channel_t</b>
+              * dc, <b>bool</b> is_open)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Set DataChannel open state (internal use).</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1643,12 +1591,11 @@
         <section class="Ss">
           <h2 class="Ss" id="void_webrtc_destroy_(void_)">
             <a class="permalink" href="#void_webrtc_destroy_(void_)"
-              >void webrtc_destroy (void )</a
-            >
+            >void webrtc_destroy (void )</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Cleanup WebRTC library resources. Should be called at program exit
@@ -1670,13 +1617,12 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>webrtc_gathering_state_t</b> webrtc_get_gathering_state (<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             * pc)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Get current ICE gathering state.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1711,12 +1657,11 @@
         <section class="Ss">
           <h2 class="Ss" id="int_webrtc_get_rtc_id_(">
             <a class="permalink" href="#int_webrtc_get_rtc_id_("
-              >int webrtc_get_rtc_id (<b>webrtc_peer_connection_t</b> * pc)</a
-            >
+            >int webrtc_get_rtc_id (<b>webrtc_peer_connection_t</b> * pc)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Get the internal libdatachannel peer connection ID. Helper function
@@ -1779,13 +1724,12 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>webrtc_state_t</b> webrtc_get_state (<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             * pc)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Get current connection state.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1821,13 +1765,12 @@
         <section class="Ss">
           <h2 class="Ss" id="void_*_webrtc_get_user_data_(">
             <a class="permalink" href="#void_*_webrtc_get_user_data_("
-              >void * webrtc_get_user_data (<b>webrtc_peer_connection_t</b> *
-              pc)</a
-            >
+            >void * webrtc_get_user_data (<b>webrtc_peer_connection_t</b> *
+              pc)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Get user data pointer from connection.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1860,8 +1803,8 @@
         <section class="Ss">
           <h2 class="Ss"><b>asciichat_error_t</b> webrtc_init (void )</h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Initialize WebRTC library (libdatachannel).</p>
           <p class="Pp"><b>Returns</b></p>
@@ -1888,13 +1831,12 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>bool</b> webrtc_is_gathering_timed_out (<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             * pc, <b>uint32_t</b> timeout_ms)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Check if ICE gathering has timed out.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1957,15 +1899,12 @@
         <section class="Ss">
           <h2 class="Ss" id="void_webrtc_peer_connection_close_(">
             <a class="permalink" href="#void_webrtc_peer_connection_close_("
-              >void webrtc_peer_connection_close (<b
-                >webrtc_peer_connection_t</b
-              >
-              * pc)</a
-            >
+            >void webrtc_peer_connection_close (<b>webrtc_peer_connection_t</b>
+              * pc)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Close a peer connection.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2001,15 +1940,13 @@
         <section class="Ss">
           <h2 class="Ss" id="void_webrtc_peer_connection_destroy_(">
             <a class="permalink" href="#void_webrtc_peer_connection_destroy_("
-              >void webrtc_peer_connection_destroy (<b
-                >webrtc_peer_connection_t</b
-              >
-              * pc)</a
-            >
+            >void webrtc_peer_connection_destroy (<b
+              >webrtc_peer_connection_t</b>
+              * pc)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Destroy a peer connection and free resources.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2051,13 +1988,12 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> webrtc_set_remote_description (<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             * pc, const char * sdp, const char * type)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/webrtc.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Set remote SDP offer/answer.</p>
           <p class="Pp"><b>Parameters</b></p>
