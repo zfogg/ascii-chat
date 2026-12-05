@@ -26,8 +26,32 @@ declare global {
 }
 
 async function probePage(page: Page) {
+  const errors: string[] = [];
+  const onError = (error: Error) => errors.push(error.message);
+  const onRequestFailed = (request: import("@playwright/test").Request) =>
+    errors.push(`${request.failure()?.errorText} for ${request.url()}`);
+  page.on("pageerror", onError);
+  page.on("requestfailed", onRequestFailed);
   await page.goto("/tests/e2e/handoff-probe.html?test");
-  await page.waitForFunction(() => Boolean(window.handoffProbe));
+  try {
+    await page.waitForFunction(() => Boolean(window.handoffProbe), null, {
+      timeout: 15_000,
+    });
+  } catch (error) {
+    if (
+      !errors.some((message) => message.includes("ERR_INSUFFICIENT_RESOURCES"))
+    )
+      throw new Error(`Could not load handoff probe: ${errors.join("\n")}`, {
+        cause: error,
+      });
+    await page.reload();
+    await page.waitForFunction(() => Boolean(window.handoffProbe), null, {
+      timeout: 15_000,
+    });
+  } finally {
+    page.off("pageerror", onError);
+    page.off("requestfailed", onRequestFailed);
+  }
 }
 
 function rightTile(art: string) {
@@ -112,7 +136,7 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
     mkdirSync(appData);
     const processHandle = spawn(
       binary,
-      ["--log-level", "debug", "--log-file", log, ...args],
+      ["--no-check-update", "--log-level", "debug", "--log-file", log, ...args],
       {
         env: { ...process.env, APPDATA: appData },
         stdio: ["ignore", "pipe", "pipe"],
@@ -129,6 +153,9 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
     });
     processHandle.on("error", (error) => {
       consoleOutput += String(error);
+    });
+    processHandle.on("exit", (code, signal) => {
+      consoleOutput += `\n${name} exited with ${code ?? signal}`;
     });
     return () =>
       (existsSync(log) ? readFileSync(log, "utf8") : "") + consoleOutput;
@@ -147,7 +174,7 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
   });
   const guest = await browser.newPage();
   try {
-    start("acds", [
+    const acds = start("acds", [
       "discovery-service",
       "--port",
       String(signalPort),
@@ -157,7 +184,13 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
       path.join(root, "acds.db"),
       "--status-screen=false",
     ]);
-    await waitForPort(wsPort, "127.0.0.1");
+    try {
+      await waitForPort(wsPort, "127.0.0.1");
+    } catch (error) {
+      throw new Error(`Discovery service did not start.\n${acds()}`, {
+        cause: error,
+      });
+    }
     await probePage(host);
     await host.evaluate(
       (signaling) =>

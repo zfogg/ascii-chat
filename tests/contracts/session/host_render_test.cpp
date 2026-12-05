@@ -11,8 +11,11 @@
 #include <ascii-chat/buffer.h>
 #include <libplatform/filesystem.h>
 #include <ascii-chat/util/time.h>
+#include <cstdio>
 
+extern "C" {
 #include "session/protocol.h"
+}
 #include <ascii-chat/common.h>
 #include <ascii-chat/options/rcu.h>
 #include <ascii-chat/util/endian.h>
@@ -67,7 +70,7 @@ static terminal_capabilities_packet_t capabilities(terminal_color_mode_t color, 
   terminal_capabilities_packet_t packet = {
       .width = HOST_TO_NET_U16(40), .height = HOST_TO_NET_U16(12), .color_level = HOST_TO_NET_U32(color), .utf8_support = HOST_TO_NET_U32(1), .palette_type = HOST_TO_NET_U32(palette)};
   if (custom)
-    SAFE_STRNCPY(packet.palette_custom, custom, sizeof(packet.palette_custom));
+    std::snprintf(packet.palette_custom, sizeof(packet.palette_custom), "%s", custom);
   return packet;
 }
 
@@ -628,7 +631,7 @@ static asciichat_error_t broadcast_frame_received(const ascii_frame_packet_t *he
   REQUIRE((header->width) == (80));
   REQUIRE((header->height) == (24));
   ++sink->frames;
-  SAFE_STRNCPY(sink->text, text, sizeof(sink->text));
+  std::snprintf(sink->text, sizeof(sink->text), "%s", text);
   return ASCIICHAT_OK;
 }
 static asciichat_error_t broadcast_send(acip_transport_t *transport, const void *data, size_t length) {
@@ -760,6 +763,7 @@ TEST_CASE("host_render/native_display_backend_renders_borrowed_source_and_can_be
 }
 
 TEST_CASE("host_render/decodes_and_renders_compressed_discovery_uploads", "[host_render] [contract]") {
+  setup();
   session_host_config_t config = {.max_clients = 1};
   session_host_t *host = session_host_create(&config);
   REQUIRE(host);
@@ -802,4 +806,5 @@ TEST_CASE("host_render/decodes_and_renders_compressed_discovery_uploads", "[host
   SAFE_FREE(previous);
   SAFE_FREE(display.sink.frame);
   REQUIRE((session_host_destroy(host)) == (ASCIICHAT_OK));
+  teardown();
 }
