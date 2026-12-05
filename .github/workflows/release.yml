@@ -38,7 +38,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0 # Need full history for version calculation
           fetch-tags: true # Explicitly fetch tags for version detection
@@ -198,7 +198,7 @@ jobs:
             > "$RUNNER_TEMP/release-man1"
 
       - name: Upload Windows ARM manual artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: release-man1
           path: ${{ runner.temp }}/release-man1
@@ -292,7 +292,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload source artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: release-source
           path: ${{ steps.tarball.outputs.tarball }}
@@ -317,7 +317,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
           fetch-tags: true
@@ -366,7 +366,7 @@ jobs:
 
       - name: Save CMake dependency cache
         if: success() && steps.install-deps.outputs.cmake-cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: |
             .deps-cache
@@ -478,14 +478,14 @@ jobs:
 
       - name: Save sccache directory
         if: success()
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: ~/.cache/sccache
           key: ${{ steps.install-deps.outputs.ccache-key }}
 
       - name: Save build directory
         if: always()
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: build_release
           key: ${{ steps.install-deps.outputs.build-cache-key }}
@@ -556,7 +556,7 @@ jobs:
           ls -lh *.asc
 
       - name: Upload Linux packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: release-linux-${{ matrix.runner }}
           path: dist
@@ -577,7 +577,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
           fetch-tags: true
@@ -667,7 +667,7 @@ jobs:
 
       - name: Save CMake dependency cache
         if: success() && steps.install-deps.outputs.cmake-cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: |
             .deps-cache
@@ -735,14 +735,14 @@ jobs:
 
       - name: Save sccache directory
         if: success()
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: ~/Library/Caches/Mozilla.sccache
           key: ${{ steps.install-deps.outputs.ccache-key }}
 
       - name: Save build directory
         if: always()
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: build_release
           key: ${{ steps.install-deps.outputs.build-cache-key }}
@@ -808,7 +808,7 @@ jobs:
           ls -lh *.asc
 
       - name: Upload macOS packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: release-macos-${{ matrix.os }}
           path: dist
@@ -835,7 +835,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
           fetch-tags: true
@@ -920,14 +920,14 @@ jobs:
 
       - name: Save vcpkg cache
         if: success() && steps.install-deps.outputs.vcpkg-cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: .vcpkg
           key: Windows-${{ runner.arch }}-vcpkg-v1-530d2d2-${{ matrix.vcpkg-triplet }}-${{ matrix.vcpkg-static-triplet }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'vcpkg-overlay/**', 'vcpkg-triplets/**') }}
 
       - name: Save CMake dependency cache
         if: success() && steps.install-deps.outputs.cmake-cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: |
             .deps-cache
@@ -987,14 +987,14 @@ jobs:
 
       - name: Save sccache directory
         if: success()
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: ~/AppData/Local/Temp/sccache
           key: ${{ steps.install-deps.outputs.ccache-key }}
 
       - name: Save build directory
         if: always()
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: build_release
           key: ${{ steps.install-deps.outputs.build-cache-key }}
@@ -1038,7 +1038,7 @@ jobs:
           Write-Host "All required packages found (runtime + development)"
 
       - name: Upload Windows packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: release-windows-${{ matrix.arch }}
           path: dist
