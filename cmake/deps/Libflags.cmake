@@ -42,6 +42,9 @@ set(LIBFLAGS_YYJSON_LIBRARIES asciichat-yyjson
 set(LIBFLAGS_TOMLC17_SOURCE_DIR
     "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/tomlc17"
     CACHE PATH "tomlc17 source shared with ascii-chat" FORCE)
+set(LIBFLAGS_CYAML_SOURCE_DIR
+    "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/cyaml"
+    CACHE PATH "cyaml source shared with ascii-chat" FORCE)
 # Reuse ascii-chat's already-configured utf8proc target. The libflags main
 # branch supports this embedding point; do not create a second copy.
 set(LIBFLAGS_UTF8PROC_TARGET utf8proc
@@ -53,7 +56,7 @@ set(LIBFLAGS_UTF8PROC_SOURCE_DIR ""
 # target instead of creating a second copy in the embedded dependency.
 set(LIBPLATFORM_UTF8PROC_TARGET utf8proc
     CACHE STRING "utf8proc target supplied by ascii-chat" FORCE)
-set(_asciichat_libflags_revision 5ba5ceec473807b228652bc0d76359d245ee6219
+set(_asciichat_libflags_revision 0adb17544bc0bbdcd746408504f681a5675bc1e4
     CACHE INTERNAL "Pinned libflags revision" FORCE)
 set(_ascii_chat_libflags_source
     "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libflags")
