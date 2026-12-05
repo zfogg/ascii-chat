@@ -35,7 +35,7 @@ curl 'localhost:9999/query?file=src/server.c&line=100&name=client_count'
 
 # Interactive breakpoint mode
 curl 'localhost:9999/query?file=src/server.c&line=100&name=x&break'
-curl 'localhost:9999/query?name=other_var'  # While stopped
+curl 'localhost:9999/query?name=other_var' # While stopped
 curl -X POST 'localhost:9999/continue'
 ```
 
@@ -95,14 +95,14 @@ curl localhost:9999/process
 
 # Interactive debugging
 curl 'localhost:9999/query?file=src/server.c&line=100&name=count&break'
-curl 'localhost:9999/query?name=options.port'    # No file:line needed
-curl 'localhost:9999/query?name=client&expand'   # Expand struct
-curl localhost:9999/frames                        # Show call stack
-curl -X POST localhost:9999/continue              # Resume
+curl 'localhost:9999/query?name=options.port'  # No file:line needed
+curl 'localhost:9999/query?name=client&expand' # Expand struct
+curl localhost:9999/frames                     # Show call stack
+curl -X POST localhost:9999/continue           # Resume
 
 # Set persistent breakpoint
 curl -X POST 'localhost:9999/breakpoints?file=src/server.c&line=200'
-curl localhost:9999/breakpoints                   # List breakpoints
+curl localhost:9999/breakpoints # List breakpoints
 
 # Cleanup
 curl -X POST localhost:9999/detach

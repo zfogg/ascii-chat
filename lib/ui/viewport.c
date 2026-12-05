@@ -1,7 +1,8 @@
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/ui/viewport.h>
 
-ui_viewport_range_t ui_viewport_update(ui_viewport_t *v, size_t count, size_t rows) {
+ui_viewport_range_t ui_viewport_update(ui_viewport_t *v, size_t count,
+                                       size_t rows) {
   ui_viewport_range_t r = {.pages = 1};
   if (!v) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Viewport state is NULL");
@@ -19,7 +20,8 @@ ui_viewport_range_t ui_viewport_update(ui_viewport_t *v, size_t count, size_t ro
   r.page = v->selected / page_size;
   r.pages = 1 + (count - 1) / page_size;
   r.page_first = r.page * page_size;
-  r.page_count = count - r.page_first < page_size ? count - r.page_first : page_size;
+  r.page_count =
+      count - r.page_first < page_size ? count - r.page_first : page_size;
   size_t selected = v->selected - r.page_first;
   size_t last = r.page_count > rows ? r.page_count - rows : 0;
   if (v->first_visible > last)
@@ -35,7 +37,8 @@ ui_viewport_range_t ui_viewport_update(ui_viewport_t *v, size_t count, size_t ro
   return r;
 }
 
-bool ui_viewport_key(ui_viewport_t *v, size_t count, size_t rows, keyboard_key_t key) {
+bool ui_viewport_key(ui_viewport_t *v, size_t count, size_t rows,
+                     keyboard_key_t key) {
   if (!v) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Viewport state is NULL");
     return false;

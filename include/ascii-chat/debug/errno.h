@@ -1,6 +1,7 @@
 #pragma once
 /** @file errno.h
- * @brief Dedicated worker for all pending errno stacks and handled history. Signal handlers may only request a report.
+ * @brief Dedicated worker for all pending errno stacks and handled history.
+ * Signal handlers may only request a report.
  */
 #include <ascii-chat/common/error_codes.h>
 #include <stdbool.h>

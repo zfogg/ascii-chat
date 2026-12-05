@@ -56,9 +56,9 @@ extern "C" {
  * @date October 2025
  */
 
-#include <stdint.h>
-#include <stddef.h>
 #include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
 
 /**
  * @brief Compute CRC32 checksum with hardware acceleration (if available)
@@ -84,8 +84,10 @@ extern "C" {
  *       compatible with SSE4.2 and ARM CRC32-C instructions.
  */
 /** Extend a finalized CRC32-C; pass zero for the first slice. */
-uint32_t asciichat_crc32_update(uint32_t previous, const void *data, size_t len);
-uint32_t asciichat_crc32_sw_update(uint32_t previous, const void *data, size_t len);
+uint32_t asciichat_crc32_update(uint32_t previous, const void *data,
+                                size_t len);
+uint32_t asciichat_crc32_sw_update(uint32_t previous, const void *data,
+                                   size_t len);
 
 uint32_t asciichat_crc32_hw(const void *data, size_t len);
 

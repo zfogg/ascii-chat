@@ -49,7 +49,9 @@
  */
 
 #include "../util/aspect_ratio.h"
+#include "../util/atomic.h"
 #include "../util/bytes.h"
+#include "../util/endian.h"
 #include "../util/fnv1a.h"
 #include "../util/format.h"
 #include "../util/ip.h"
@@ -57,7 +59,5 @@
 #include "../util/parsing.h"
 #include "../util/path.h"
 #include "../util/string.h"
-#include "../util/utf8.h"
 #include "../util/thread.h"
-#include "../util/atomic.h"
-#include "../util/endian.h"
+#include "../util/utf8.h"

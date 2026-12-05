@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>shutdown(3)</title>
   </head>
@@ -117,8 +117,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           Clean shutdown detection without library accessing application state.
@@ -135,21 +134,19 @@
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          Library code (logging.c, debug/lock.c, etc.): if
-          (<b>shutdown_is_requested()</b>) { return; }
+          Library code (logging.c, debug/lock.c, etc.): if (<b
+          >shutdown_is_requested()</b>) { return; }
         </p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_">
             <a class="permalink" href="#typedef_"
-              >typedef <b>bool</b>(*) shutdown_check_fn(void)</a
-            >
+            >typedef <b>bool</b>(*) shutdown_check_fn(void)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common/shutdown.h</b>&gt;<b></b>
@@ -167,8 +164,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>bool</b> shutdown_is_requested (void )</h2>
@@ -218,9 +214,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_shutdown_register_callback_(">
             <a class="permalink" href="#void_shutdown_register_callback_("
-              >void shutdown_register_callback (<b>shutdown_check_fn</b>
-              callback)</a
-            >
+            >void shutdown_register_callback (<b>shutdown_check_fn</b>
+              callback)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common/shutdown.h</b>&gt;<b></b>
@@ -259,13 +254,11 @@
         <section class="Ss">
           <h2 class="Ss" id="void_shutdown_request_(void_)">
             <a class="permalink" href="#void_shutdown_request_(void_)"
-              >void shutdown_request (void )</a
-            >
+            >void shutdown_request (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common/shutdown.h</b>&gt;<b
-              >Request a clean application shutdown from shared library code.</b
-            >
+            >Request a clean application shutdown from shared library code.</b>
           </p>
           <p class="Pp">
             Definition at line <b>81</b> of file <b>common.c</b>.

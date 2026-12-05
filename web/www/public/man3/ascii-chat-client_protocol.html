@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>client_protocol(3)</title>
   </head>
@@ -73,8 +73,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F4E1; Client-side packet processing and data reception thread
@@ -98,8 +97,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Data_Reception_Thread">
           <a class="permalink" href="#Data_Reception_Thread"
-            >Data Reception Thread</a
-          >
+          >Data Reception Thread</a>
         </h1>
         <pre>static void *data_reception_thread(void *arg)
 {
@@ -158,8 +156,7 @@
         <section class="Ss">
           <h2 class="Ss" id="ASCII_Frame_Handler">
             <a class="permalink" href="#ASCII_Frame_Handler"
-              >ASCII Frame Handler</a
-            >
+            >ASCII Frame Handler</a>
           </h2>
           <pre>static void handle_ascii_frame(const void *payload, size_t payload_len)
 {
@@ -180,8 +177,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Audio_Batch_Handler">
             <a class="permalink" href="#Audio_Batch_Handler"
-              >Audio Batch Handler</a
-            >
+            >Audio Batch Handler</a>
           </h2>
           <pre>static void handle_audio_batch(const void *payload, size_t payload_len)
 {
@@ -210,8 +206,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Clear_Console_Handler">
             <a class="permalink" href="#Clear_Console_Handler"
-              >Clear Console Handler</a
-            >
+            >Clear Console Handler</a>
           </h2>
           <pre>static void handle_clear_console(void)
 {
@@ -224,8 +219,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Server_State_Handler">
             <a class="permalink" href="#Server_State_Handler"
-              >Server State Handler</a
-            >
+            >Server State Handler</a>
           </h2>
           <pre>static void handle_server_state(const void *payload, size_t payload_len)
 {
@@ -239,8 +233,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Connection_Loss_Detection">
           <a class="permalink" href="#Connection_Loss_Detection"
-            >Connection Loss Detection</a
-          >
+          >Connection Loss Detection</a>
         </h1>
         <p class="Pp"><b>Loss triggers in protocol thread</b>:</p>
         <ul class="Bl-bullet">

@@ -39,10 +39,10 @@
  * @date December 2025
  */
 
+#include <limits.h>
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <stdbool.h>
-#include <limits.h>
 
 #include "../common.h"
 
@@ -115,8 +115,10 @@ static inline bool size_add_would_overflow(size_t a, size_t b) {
  * @brief Safely multiply two size_t values
  * @param a First operand
  * @param b Second operand
- * @param result Pointer to store result (only valid if function returns ASCIICHAT_OK)
- * @return ASCIICHAT_OK on success, ERROR_OVERFLOW if multiplication would overflow
+ * @param result Pointer to store result (only valid if function returns
+ * ASCIICHAT_OK)
+ * @return ASCIICHAT_OK on success, ERROR_OVERFLOW if multiplication would
+ * overflow
  *
  * Multiplies two size_t values, returning the result through the output
  * parameter and an error code indicating success or overflow.
@@ -135,7 +137,8 @@ static inline bool size_add_would_overflow(size_t a, size_t b) {
  *
  * @ingroup util
  */
-static inline asciichat_error_t checked_size_mul(size_t a, size_t b, size_t *result) {
+static inline asciichat_error_t checked_size_mul(size_t a, size_t b,
+                                                 size_t *result) {
   if (size_mul_would_overflow(a, b)) {
     return 1; // ERROR_OVERFLOW - see asciichat_errno.h for exact value
   }
@@ -147,7 +150,8 @@ static inline asciichat_error_t checked_size_mul(size_t a, size_t b, size_t *res
  * @brief Safely add two size_t values
  * @param a First operand
  * @param b Second operand
- * @param result Pointer to store result (only valid if function returns ASCIICHAT_OK)
+ * @param result Pointer to store result (only valid if function returns
+ * ASCIICHAT_OK)
  * @return ASCIICHAT_OK on success, ERROR_OVERFLOW if addition would overflow
  *
  * Adds two size_t values, returning the result through the output
@@ -156,15 +160,15 @@ static inline asciichat_error_t checked_size_mul(size_t a, size_t b, size_t *res
  * @par Example
  * @code
  * size_t total_size;
- * asciichat_error_t err = checked_size_add(header_size, payload_size, &total_size);
- * if (err != ASCIICHAT_OK) {
- *     return err;  // Overflow detected
+ * asciichat_error_t err = checked_size_add(header_size, payload_size,
+ * &total_size); if (err != ASCIICHAT_OK) { return err;  // Overflow detected
  * }
  * @endcode
  *
  * @ingroup util
  */
-static inline asciichat_error_t checked_size_add(size_t a, size_t b, size_t *result) {
+static inline asciichat_error_t checked_size_add(size_t a, size_t b,
+                                                 size_t *result) {
   if (size_add_would_overflow(a, b)) {
     return 1; // ERROR_OVERFLOW
   }
@@ -177,8 +181,10 @@ static inline asciichat_error_t checked_size_add(size_t a, size_t b, size_t *res
  * @param width First dimension
  * @param height Second dimension
  * @param depth Third dimension (bytes per pixel, etc.)
- * @param result Pointer to store result (only valid if function returns ASCIICHAT_OK)
- * @return ASCIICHAT_OK on success, ERROR_OVERFLOW if any multiplication would overflow
+ * @param result Pointer to store result (only valid if function returns
+ * ASCIICHAT_OK)
+ * @return ASCIICHAT_OK on success, ERROR_OVERFLOW if any multiplication would
+ * overflow
  *
  * Common operation for calculating buffer sizes from dimensions:
  * buffer_size = width * height * depth
@@ -196,7 +202,8 @@ static inline asciichat_error_t checked_size_add(size_t a, size_t b, size_t *res
  *
  * @ingroup util
  */
-static inline asciichat_error_t checked_size_mul3(size_t width, size_t height, size_t depth, size_t *result) {
+static inline asciichat_error_t
+checked_size_mul3(size_t width, size_t height, size_t depth, size_t *result) {
   // First multiply width * height
   if (size_mul_would_overflow(width, height)) {
     return 1; // ERROR_OVERFLOW
@@ -230,7 +237,8 @@ static inline asciichat_error_t checked_size_mul3(size_t width, size_t height, s
  *
  * @ingroup util
  */
-#define SIZE_MUL_SAFE(a, b) (size_mul_would_overflow(a, b) ? SIZE_MAX : (a) * (b))
+#define SIZE_MUL_SAFE(a, b)                                                    \
+  (size_mul_would_overflow(a, b) ? SIZE_MAX : (a) * (b))
 
 /**
  * @brief Add with overflow check inline (macro form for tight loops)
@@ -245,7 +253,8 @@ static inline asciichat_error_t checked_size_mul3(size_t width, size_t height, s
  *
  * @ingroup util
  */
-#define SIZE_ADD_SAFE(a, b) (size_add_would_overflow(a, b) ? SIZE_MAX : (a) + (b))
+#define SIZE_ADD_SAFE(a, b)                                                    \
+  (size_add_would_overflow(a, b) ? SIZE_MAX : (a) + (b))
 
 /** @} */
 

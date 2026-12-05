@@ -6,8 +6,9 @@
  * Simple macro to check if an option was explicitly provided by the user
  * (as opposed to using a default value).
  *
- * Explicit tracking fields are stored directly in options_t as `${optionName}_explicit`.
- * Only frequently-checked options have explicit tracking to avoid struct bloat.
+ * Explicit tracking fields are stored directly in options_t as
+ * `${optionName}_explicit`. Only frequently-checked options have explicit
+ * tracking to avoid struct bloat.
  *
  * ## Usage
  *
@@ -40,7 +41,8 @@ extern "C" {
  * to avoid bloating the struct. Check the options struct definition for which
  * options have `${name}_explicit` fields.
  *
- * @param option_name Name of the option (e.g., "splash_screen", "status_screen")
+ * @param option_name Name of the option (e.g., "splash_screen",
+ * "status_screen")
  * @param opts Pointer to options_t struct (typically GET_OPTION convenience)
  * @return true if option was explicitly set, false otherwise
  *

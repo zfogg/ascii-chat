@@ -14,8 +14,9 @@ extern "C" {
 /** Mono streaming STFT processor. One owner thread per instance. */
 typedef struct spectral_processor spectral_processor_t;
 /**
- * @brief For spectral config, this is the live record that ties `sample_rate`, `fft_size`, `noise_gate`, `compressor`
- * together. The owning code creates it, updates it while work is active, and releases its handles and pointed-to
+ * @brief For spectral config, this is the live record that ties `sample_rate`,
+ * `fft_size`, `noise_gate`, `compressor` together. The owning code creates it,
+ * updates it while work is active, and releases its handles and pointed-to
  * storage before freeing the record.
  */
 typedef struct {
@@ -24,7 +25,8 @@ typedef struct {
   bool noise_gate;
   bool compressor;
   bool adaptive_eq;
-  bool pitch_correct; /**< Optional monophonic correction to nearest equal-tempered semitone. */
+  bool pitch_correct; /**< Optional monophonic correction to nearest
+                         equal-tempered semitone. */
   bool auto_gain;
   float reduction_db;
   float crossovers[SPECTRAL_BAND_COUNT - 1];
@@ -33,14 +35,19 @@ typedef struct {
 } spectral_config_t;
 
 spectral_config_t spectral_default_config(int sample_rate);
-asciichat_error_t spectral_create(const spectral_config_t *config, spectral_processor_t **out);
+asciichat_error_t spectral_create(const spectral_config_t *config,
+                                  spectral_processor_t **out);
 void spectral_destroy(spectral_processor_t *processor);
 void spectral_reset(spectral_processor_t *processor);
 /** Arbitrary block sizes and in-place operation; no allocation or locks. */
-asciichat_error_t spectral_process(spectral_processor_t *processor, const float *input, float *output, size_t count);
-/** Latest input spectrum, normalized to sinusoidal peak amplitude; owner thread only. */
+asciichat_error_t spectral_process(spectral_processor_t *processor,
+                                   const float *input, float *output,
+                                   size_t count);
+/** Latest input spectrum, normalized to sinusoidal peak amplitude; owner thread
+ * only. */
 float spectral_pitch_hz(const spectral_processor_t *processor);
-const float *spectral_spectrum(const spectral_processor_t *processor, size_t *bins);
+const float *spectral_spectrum(const spectral_processor_t *processor,
+                               size_t *bins);
 
 #ifdef __cplusplus
 }

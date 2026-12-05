@@ -1,5 +1,6 @@
 import pytest
 from types import SimpleNamespace
+
 """Compile ABI checks for every field mirrored by the audio ctypes bindings."""
 
 import ctypes as c
@@ -8,7 +9,10 @@ import subprocess
 import tempfile
 
 from ascii_chat_tests.pipeline_ctypes import Config, Flags
-from ascii_chat_tests.processor_ctypes import Config as ProcessorConfig, Flags as ProcessorFlags
+from ascii_chat_tests.processor_ctypes import (
+    Config as ProcessorConfig,
+    Flags as ProcessorFlags,
+)
 from ascii_chat_tests.audio_spectral import Config as SpectralConfig
 
 
@@ -16,7 +20,10 @@ pytestmark = pytest.mark.unit
 
 
 def test_audio_ctypes_layouts(c_compiler, request):
-    args = SimpleNamespace(compiler=c_compiler, include=[Path(value) for value in request.config.getoption("--native-include")])
+    args = SimpleNamespace(
+        compiler=c_compiler,
+        include=[Path(value) for value in request.config.getoption("--native-include")],
+    )
     layouts = {
         "spectral_config_t": SpectralConfig,
         "audio_processor_flags_t": ProcessorFlags,

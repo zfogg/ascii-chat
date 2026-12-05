@@ -1,10 +1,11 @@
 /**
  * @file mirror/main.c
  * @ingroup mirror
- * @brief Local media mirror mode: view webcam or media files as ASCII art without network
+ * @brief Local media mirror mode: view webcam or media files as ASCII art
+ * without network
  *
- * Mirror mode is a standalone, self-contained ASCII video viewer that requires no
- * server or network connection. It's ideal for:
+ * Mirror mode is a standalone, self-contained ASCII video viewer that requires
+ * no server or network connection. It's ideal for:
  * - Testing webcam capture and ASCII conversion pipelines locally
  * - Viewing video files as ASCII art
  * - Previewing terminal rendering without networking complexity
@@ -12,7 +13,8 @@
  *
  * ## Architecture Overview
  *
- * Mirror mode uses the unified session library to manage initialization and rendering:
+ * Mirror mode uses the unified session library to manage initialization and
+ * rendering:
  *
  * ```
  * mirror_main()
@@ -66,9 +68,11 @@
  * ### 2. ASCII Conversion
  *
  * `session_display_convert_to_ascii()` transforms raw video to ASCII art:
- * - **Palette Selection**: Choose from standard, compact, or custom ASCII characters
+ * - **Palette Selection**: Choose from standard, compact, or custom ASCII
+ * characters
  * - **Luminance Mapping**: Convert RGB to brightness, map to character palette
- * - **Color Rendering**: Terminal color codes (256-color or true color if supported)
+ * - **Color Rendering**: Terminal color codes (256-color or true color if
+ * supported)
  * - **Compression**: Optional RLE compression for efficient transmission
  *
  * Output: ASCII frame with embedded ANSI color codes.
@@ -76,7 +80,8 @@
  * ### 3. Terminal Rendering
  *
  * `session_display_render_frame()` writes ASCII to terminal:
- * - **Terminal Detection**: Detect color capability (256-color, true color, monochrome)
+ * - **Terminal Detection**: Detect color capability (256-color, true color,
+ * monochrome)
  * - **Cursor Management**: Minimize flicker with intelligent cursor positioning
  * - **Atomic Writes**: Serialized output prevents visual artifacts
  *
@@ -97,7 +102,8 @@
  * - Media file playback (video/audio files, animated GIFs, URLs)
  * - Smart media resolution (FFmpeg + yt-dlp for 1000+ streaming sites)
  * - Loop playback for media files
- * - Terminal capability detection for optimal color output (256-color, true color)
+ * - Terminal capability detection for optimal color output (256-color, true
+ * color)
  * - Adaptive frame rate limiting for smooth display
  * - Audio playback from media files or microphone
  * - Keyboard input support for interactive controls
@@ -129,13 +135,15 @@
  *
  * ## Integration with Session Library
  *
- * Mirror mode delegates initialization and lifecycle management to `session_client_like_run()`:
+ * Mirror mode delegates initialization and lifecycle management to
+ * `session_client_like_run()`:
  *
  * - **Initialization**: Media source creation, FPS probing, display setup
  * - **Splash Screen**: Animated intro with embedded log capture
  * - **Render Loop**: Delegates to `session_render_loop()` for frame processing
  * - **Cleanup**: Proper teardown of audio, display, and media resources
- * - **Keyboard Handler**: Optional interactive controls via mirror_keyboard_handler()
+ * - **Keyboard Handler**: Optional interactive controls via
+ * mirror_keyboard_handler()
  *
  * ## Keyboard Controls
  *
@@ -158,7 +166,8 @@
  *
  * ## Terminal Requirements
  *
- * - TTY output (not suitable for piped output - detection and auto-fallback implemented)
+ * - TTY output (not suitable for piped output - detection and auto-fallback
+ * implemented)
  * - ANSI escape sequence support (16, 256, or true color)
  * - Minimum 60x20 terminal size (uses full available space)
  *
@@ -203,24 +212,25 @@
 #include <ascii-chat/tui/notice.h>
 
 #include "main.h"
-#include "session/client_like.h"
 #include "session/capture.h"
+#include "session/client_like.h"
 #include "session/display.h"
-#include "session/render.h"
 #include "session/keyboard_handler.h"
+#include "session/render.h"
 #include <ascii-chat/log/log.h>
-#include <options/options.h>
+#include <ascii-chat/util/time.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/util/time.h>
-#include <unistd.h>
-#include <string.h>
+#include <options/options.h>
 #include <stdint.h>
+#include <string.h>
+#include <unistd.h>
 
 /* ============================================================================
  * Mode-Specific Keyboard Handler
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * Mirror mode keyboard handler callback
@@ -229,14 +239,16 @@
  * @param key Keyboard key code
  * @param user_data Display context for help screen toggle (borrowed reference)
  */
-static void mirror_keyboard_handler(session_capture_ctx_t *capture, int key, void *user_data) {
+static void mirror_keyboard_handler(session_capture_ctx_t *capture, int key,
+                                    void *user_data) {
   session_display_ctx_t *display = (session_display_ctx_t *)user_data;
   session_handle_keyboard_input(capture, display, (keyboard_key_t)key);
 }
 
 /* ============================================================================
  * Mode-Specific Main Loop
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * Mirror mode run callback
@@ -251,35 +263,41 @@ static void mirror_keyboard_handler(session_capture_ctx_t *capture, int key, voi
  * @return ASCIICHAT_OK on success, error code on failure
  */
 
-static asciichat_error_t mirror_run(session_capture_ctx_t *capture, session_display_ctx_t *display, void *user_data) {
+static asciichat_error_t mirror_run(session_capture_ctx_t *capture,
+                                    session_display_ctx_t *display,
+                                    void *user_data) {
   (void)user_data; // Unused
 
   log_debug("capture=%p display=%p", (void *)capture, (void *)display);
 
   // Get the render loop's should_exit callback from session_client_like
-  bool (*render_should_exit)(void *) = session_client_like_get_render_should_exit();
+  bool (*render_should_exit)(void *) =
+      session_client_like_get_render_should_exit();
   if (!render_should_exit) {
     log_error("render_should_exit callback not initialized");
-    return SET_ERRNO(ERROR_INVALID_STATE, "Render should_exit callback not initialized");
+    return SET_ERRNO(ERROR_INVALID_STATE,
+                     "Render should_exit callback not initialized");
   }
 
   log_debug("Calling session_render_loop in synchronous mode");
   // Run the unified render loop with keyboard support using synchronous mode
   // Pass capture context directly (not as callbacks) for proper frame capture
-  asciichat_error_t result = session_render_loop(capture, // Capture context (synchronous mode)
-                                                 display,
-                                                 render_should_exit,      // Exit check (checks global + custom)
-                                                 NULL,                    // No capture callback (using capture context)
-                                                 NULL,                    // No sleep callback (built-in FPS limiting)
-                                                 mirror_keyboard_handler, // Keyboard handler
-                                                 display);                // Pass display as user_data for help screen toggle
+  asciichat_error_t result = session_render_loop(
+      capture, // Capture context (synchronous mode)
+      display,
+      render_should_exit,      // Exit check (checks global + custom)
+      NULL,                    // No capture callback (using capture context)
+      NULL,                    // No sleep callback (built-in FPS limiting)
+      mirror_keyboard_handler, // Keyboard handler
+      display); // Pass display as user_data for help screen toggle
   log_debug("session_render_loop returned with result=%d", result);
   return result;
 }
 
 /* ============================================================================
  * Mirror Mode Entry Point
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Run mirror mode main loop
@@ -299,7 +317,8 @@ int mirror_main(void) {
       .run_user_data = NULL,
       .kind = SESSION_CLIENT_LIKE_KIND_MIRROR,
       .keyboard_handler = mirror_keyboard_handler,
-      .print_newline_on_tty_exit = true, // Mirror prints newline to separate frame from prompt
+      .print_newline_on_tty_exit =
+          true, // Mirror prints newline to separate frame from prompt
   };
 
   // Run shared initialization/teardown with mode-specific loop
@@ -308,7 +327,8 @@ int mirror_main(void) {
 
   if (result != ASCIICHAT_OK) {
     log_set_terminal_output(true);
-    NOTICE(WARNING, "MIRROR FAILED", "%s", asciichat_error_format("Mirror mode failed", result));
+    NOTICE(WARNING, "MIRROR FAILED", "%s",
+           asciichat_error_format("Mirror mode failed", result));
   }
 
   return (int)result;

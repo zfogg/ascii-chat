@@ -1,6 +1,7 @@
 /**
  * @file tui/splash.c
- * @brief Intro and status screen display implementation with animated rainbow effects
+ * @brief Intro and status screen display implementation with animated rainbow
+ * effects
  * @ingroup session
  *
  * Implements splash screen functionality including:
@@ -17,64 +18,66 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define TUI_SPLASH_UPDATE_NOTIFICATION_BUFFER_SIZE 1024
 
-#include <ascii-chat/video/anim/controller.h>
-#include <ascii-chat/tui/input.h>
-#include <ascii-chat/tui/controller.h>
-#include <ascii-chat/tui/splash.h>
-#include <ascii-chat/tui/session.h>
-#include <ascii-chat/tui/errno_stacks.h>
-#include <ascii-chat/tui/invitation.h>
+#include "session/display.h"
+#include <ascii-chat/common.h>
+#include <ascii-chat/common/sync.h>
+#include <ascii-chat/debug/sync.h>
 #include <ascii-chat/discovery/strings.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/log/search.h>
+#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/errno_stacks.h>
+#include <ascii-chat/tui/input.h>
+#include <ascii-chat/tui/invitation.h>
+#include <ascii-chat/tui/session.h>
+#include <ascii-chat/tui/splash.h>
 #include <ascii-chat/tui/terminal_screen.h>
 #include <ascii-chat/ui/frame_buffer.h>
-#include <ascii-chat/log/search.h>
-#include "session/display.h"
-#include <ascii-chat/session/session_log_buffer.h>
 #include <ascii-chat/util/display.h>
-#include <libplatform/lifecycle.h>
 #include <ascii-chat/util/ip.h>
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/util/time.h>
-#include <libplatform/terminal.h>
-#include <libplatform/keyboard.h>
-#include <libplatform/system.h>
-#include <libplatform/compiler.h>
-#include <libplatform/system.h>
-#include <libplatform/terminal.h>
-#include <ascii-chat/common/sync.h>
-#include <ascii-chat/debug/sync.h>
+#include <ascii-chat/video/anim/controller.h>
 #include <ascii-chat/video/rgba/image.h>
 #include <ascii-chat/video/terminal/ansi.h>
-#include <options/options.h>
 #include <libflags/explicit.h>
-#include <ascii-chat/log/log.h>
-#include <ascii-chat/common.h>
+#include <libplatform/compiler.h>
+#include <libplatform/keyboard.h>
+#include <libplatform/lifecycle.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
+#include <options/options.h>
 
+#include <fcntl.h>
+#include <libplatform/atomic.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdint.h>
-#include <libplatform/atomic.h>
 #include <time.h>
 #include <unistd.h>
-#include <fcntl.h>
 
 // ============================================================================
 // ASCII Art and Constants
 // ============================================================================
 
 // Global update notification (set via splash_set_update_notification)
-static char g_update_notification[TUI_SPLASH_UPDATE_NOTIFICATION_BUFFER_SIZE] = {0};
+static char g_update_notification[TUI_SPLASH_UPDATE_NOTIFICATION_BUFFER_SIZE] =
+    {0};
 static mutex_t g_update_notification_mutex;
-static lifecycle_t g_update_notification_lifecycle = LIFECYCLE_INIT_MUTEX(&g_update_notification_mutex);
+static lifecycle_t g_update_notification_lifecycle =
+    LIFECYCLE_INIT_MUTEX(&g_update_notification_mutex);
 
 typedef ui_discovery_view_t discovery_splash_t;
 
 static discovery_splash_t g_discovery_splash;
 static mutex_t g_discovery_splash_mutex;
-static lifecycle_t g_discovery_splash_lifecycle = LIFECYCLE_INIT_MUTEX(&g_discovery_splash_mutex);
+static lifecycle_t g_discovery_splash_lifecycle =
+    LIFECYCLE_INIT_MUTEX(&g_discovery_splash_mutex);
 
-static void splash_mutex_init(lifecycle_t *lifecycle, mutex_t *mutex, const char *name) {
+static void splash_mutex_init(lifecycle_t *lifecycle, mutex_t *mutex,
+                              const char *name) {
   for (;;) {
     if (lifecycle_init_once(lifecycle)) {
       mutex_init(mutex, name);
@@ -83,13 +86,15 @@ static void splash_mutex_init(lifecycle_t *lifecycle, mutex_t *mutex, const char
     }
     if (lifecycle_is_initialized(lifecycle))
       return;
-    // A losing caller must not enter the native lock while its owner initializes it.
+    // A losing caller must not enter the native lock while its owner
+    // initializes it.
     platform_sleep_ms(1);
   }
 }
 
 static void discovery_splash_init(void) {
-  splash_mutex_init(&g_discovery_splash_lifecycle, &g_discovery_splash_mutex, "discovery_splash");
+  splash_mutex_init(&g_discovery_splash_lifecycle, &g_discovery_splash_mutex,
+                    "discovery_splash");
 }
 
 void splash_set_discovery_session(const char *session, bool joining) {
@@ -98,7 +103,8 @@ void splash_set_discovery_session(const char *session, bool joining) {
   g_discovery_splash.enabled = true;
   g_discovery_splash.joining = joining;
   ui_controller_title_discovery(session && session[0], joining);
-  SAFE_STRNCPY(g_discovery_splash.session_string, session ? session : "", sizeof(g_discovery_splash.session_string));
+  SAFE_STRNCPY(g_discovery_splash.session_string, session ? session : "",
+               sizeof(g_discovery_splash.session_string));
   mutex_unlock(&g_discovery_splash_mutex);
 }
 
@@ -134,21 +140,23 @@ void splash_log_destroy(void) {
   terminal_screen_log_destroy();
 }
 
-void splash_log_clear(void) {
-  terminal_screen_log_clear();
-}
+void splash_log_clear(void) { terminal_screen_log_clear(); }
 
 /**
  * @brief Animation state for intro splash
  */
 static struct {
-  atomic_t is_running;              // true while animation should continue
-  atomic_t should_stop;             // set to true when splash should stop
-  atomic_t thread_created;          // true if monitor thread was successfully created
+  atomic_t is_running;     // true while animation should continue
+  atomic_t should_stop;    // set to true when splash should stop
+  atomic_t thread_created; // true if monitor thread was successfully created
   platform_thread_t monitor_thread; // monitor thread handle
-  uint64_t start_time_ns;           // when splash was started (for minimum display time)
-  atomic_t intro_done_time_ns;      // when splash_intro_done() was called
-} g_splash_state = {.is_running = {0}, .should_stop = {0}, .thread_created = {0}, .start_time_ns = 0, .intro_done_time_ns = {0}};
+  uint64_t start_time_ns; // when splash was started (for minimum display time)
+  atomic_t intro_done_time_ns; // when splash_intro_done() was called
+} g_splash_state = {.is_running = {0},
+                    .should_stop = {0},
+                    .thread_created = {0},
+                    .start_time_ns = 0,
+                    .intro_done_time_ns = {0}};
 
 // ============================================================================
 // Header Rendering (callback for terminal_screen)
@@ -222,7 +230,8 @@ static void build_connection_target(char *buffer, size_t buffer_size) {
 }
 
 /**
- * @brief Render splash header with rainbow animation (callback for terminal_screen)
+ * @brief Render splash header with rainbow animation (callback for
+ * terminal_screen)
  *
  * Renders exactly 8 lines:
  * - Line 1: Top border
@@ -240,19 +249,22 @@ static void build_connection_target(char *buffer, size_t buffer_size) {
 // ============================================================================
 
 bool splash_should_display(bool is_intro) {
-  // Check option flags (display splash if enabled, regardless of TTY for testing)
+  // Check option flags (display splash if enabled, regardless of TTY for
+  // testing)
   if (is_intro) {
     // Allow splash in snapshot mode if loading from URL/file (has loading time)
     // Skip splash only for quick webcam snapshots (unless explicitly enabled)
     bool splash_screen_opt = GET_OPTION(splash_screen);
     bool splash_explicitly_set = flags_explicit_state_was_set("splash-screen");
     bool is_snapshot = GET_OPTION(snapshot_mode);
-    bool has_media = strlen(GET_OPTION(media_url)) > 0 || strlen(GET_OPTION(media_file)) > 0;
+    bool has_media =
+        strlen(GET_OPTION(media_url)) > 0 || strlen(GET_OPTION(media_file)) > 0;
 
     // Show splash if enabled, but in snapshot mode only if:
     // 1. Has media file/URL, OR
     // 2. Explicitly enabled with --splash-screen=true
-    bool should_display = splash_screen_opt && (!is_snapshot || has_media || splash_explicitly_set);
+    bool should_display = splash_screen_opt &&
+                          (!is_snapshot || has_media || splash_explicitly_set);
     // Show splash if:
     // 1. Not in snapshot mode, OR
     // 2. In snapshot mode but loading from URL/file (needs splash during load)
@@ -265,7 +277,8 @@ bool splash_should_display(bool is_intro) {
 /**
  * @brief Bind native splash metadata to the common presentation clock
  */
-static void render_splash_header(frame_buffer_t *buffer, terminal_size_t size, void *data) {
+static void render_splash_header(frame_buffer_t *buffer, terminal_size_t size,
+                                 void *data) {
   splash_header_ctx_t view = *(splash_header_ctx_t *)data;
   const animation_sample_t *animation = ui_controller_animation_sample();
   if (animation)
@@ -286,12 +299,15 @@ static void splash_help(terminal_size_t size, const void *snapshot) {
 static void *splash_monitor_thread(void *arg) {
   (void)arg;
   bool keyboard_enabled = terminal_is_interactive();
-  bool use_colors = terminal_should_color_output(STDOUT_FILENO, options_terminal_settings());
+  bool use_colors =
+      terminal_should_color_output(STDOUT_FILENO, options_terminal_settings());
   splash_header_ctx_t previous = {0};
   bool published = false;
-  while (!atomic_load_bool(&g_splash_state.should_stop) && !shutdown_is_requested()) {
+  while (!atomic_load_bool(&g_splash_state.should_stop) &&
+         !shutdown_is_requested()) {
     uint64_t now = time_get_ns();
-    if (atomic_load_u64(&g_splash_state.intro_done_time_ns) && now - g_splash_state.start_time_ns >= 2 * NS_PER_SEC_INT)
+    if (atomic_load_u64(&g_splash_state.intro_done_time_ns) &&
+        now - g_splash_state.start_time_ns >= 2 * NS_PER_SEC_INT)
       break;
     if (keyboard_enabled) {
       keyboard_key_t key = ui_input_read_key(UI_SCREEN_SPLASH);
@@ -299,25 +315,33 @@ static void *splash_monitor_thread(void *arg) {
         continue;
       } else if (key == KEY_BACKTICK) {
         ui_errno_stacks_toggle();
-      } else if (discovery_splash_snapshot().enabled && key != ']' && key != KEY_QUESTION && ui_controller_current_screen() != UI_SCREEN_LOGS)
+      } else if (discovery_splash_snapshot().enabled && key != ']' &&
+                 key != KEY_QUESTION &&
+                 ui_controller_current_screen() != UI_SCREEN_LOGS)
         key = KEY_NONE;
-      if (ui_controller_current_screen() == UI_SCREEN_LOGS && ui_session_logs_key(key)) {
+      if (ui_controller_current_screen() == UI_SCREEN_LOGS &&
+          ui_session_logs_key(key)) {
         // Search consumed the key.
       } else if (key == ']') {
         ui_controller_toggle_logs();
-      } else if (key == KEY_QUESTION || (key == KEY_ESCAPE && ui_controller_current_screen() == UI_SCREEN_HELP)) {
+      } else if (key == KEY_QUESTION ||
+                 (key == KEY_ESCAPE &&
+                  ui_controller_current_screen() == UI_SCREEN_HELP)) {
         if (ui_controller_current_screen() == UI_SCREEN_HELP) {
           ui_controller_remove(UI_SCREEN_HELP);
         } else {
           terminal_size_t minimum;
-          char *text = ui_session_help_render(ui_controller_size(), false, false, &minimum);
+          char *text = ui_session_help_render(ui_controller_size(), false,
+                                              false, &minimum);
           if (text) {
             const bool snapshot = true;
-            ui_controller_submit(UI_SCREEN_HELP, STDOUT_FILENO, minimum, splash_help, &snapshot, sizeof(snapshot));
+            ui_controller_submit(UI_SCREEN_HELP, STDOUT_FILENO, minimum,
+                                 splash_help, &snapshot, sizeof(snapshot));
             SAFE_FREE(text);
           }
         }
-      } else if (key == KEY_ESCAPE && ui_controller_current_screen() == UI_SCREEN_LOGS) {
+      } else if (key == KEY_ESCAPE &&
+                 ui_controller_current_screen() == UI_SCREEN_LOGS) {
         ui_controller_hide_logs();
       } else if (key == KEY_ESCAPE) {
         if (log_search_is_active())
@@ -326,22 +350,31 @@ static void *splash_monitor_thread(void *arg) {
           break;
       }
     }
-    splash_header_ctx_t view = {.discovery = discovery_splash_snapshot(), .use_colors = use_colors};
-    splash_mutex_init(&g_update_notification_lifecycle, &g_update_notification_mutex, "update_notification");
+    splash_header_ctx_t view = {.discovery = discovery_splash_snapshot(),
+                                .use_colors = use_colors};
+    splash_mutex_init(&g_update_notification_lifecycle,
+                      &g_update_notification_mutex, "update_notification");
     mutex_lock(&g_update_notification_mutex);
-    SAFE_STRNCPY(view.update_notification, g_update_notification, sizeof(view.update_notification));
+    SAFE_STRNCPY(view.update_notification, g_update_notification,
+                 sizeof(view.update_notification));
     mutex_unlock(&g_update_notification_mutex);
-    build_connection_target(view.connection_target, sizeof(view.connection_target));
-    bool should_render = terminal_is_interactive() || flags_explicit_state_was_set("splash-screen");
+    build_connection_target(view.connection_target,
+                            sizeof(view.connection_target));
+    bool should_render = terminal_is_interactive() ||
+                         flags_explicit_state_was_set("splash-screen");
     // Only publish model changes. The presentation runtime owns the animation
     // clock while this monitor handles startup and input.
-    if (should_render && (!published || memcmp(&view, &previous, sizeof(view)))) {
+    if (should_render &&
+        (!published || memcmp(&view, &previous, sizeof(view)))) {
       terminal_screen_config_t config = {
           .screen = UI_SCREEN_SPLASH,
-          .output_fd = platform_isatty(STDOUT_FILENO) ? STDOUT_FILENO : STDERR_FILENO,
+          .output_fd =
+              platform_isatty(STDOUT_FILENO) ? STDOUT_FILENO : STDERR_FILENO,
           .user_data_size = sizeof(view),
           .minimum_cols = view.discovery.enabled ? 2 : 52,
-          .fixed_header_lines = view.discovery.enabled ? 0 : (view.update_notification[0] ? 9 : 8),
+          .fixed_header_lines = view.discovery.enabled
+                                    ? 0
+                                    : (view.update_notification[0] ? 9 : 8),
           .render_header = render_splash_header,
           .user_data = &view,
           .show_logs = !view.discovery.enabled,
@@ -354,12 +387,19 @@ static void *splash_monitor_thread(void *arg) {
     platform_sleep_ms(16);
   }
   // Keep the startup frame until a URL-backed mirror has a media frame ready.
-  // Its capture may still be resolving a remote source after this monitor stops.
+  // Its capture may still be resolving a remote source after this monitor
+  // stops.
   const char *media_url = GET_OPTION(media_url);
   const char *render_file = GET_OPTION(render_file);
-  bool binary_stdout = GET_OPTION(render_kitty) || (render_file && (strcmp(render_file, "-") == 0 || strcmp(render_file, "pipe:") == 0 || strcmp(render_file, "--kitty") == 0));
-  bool retain_for_media = GET_OPTION(detected_mode) == MODE_MIRROR && media_url && media_url[0] && atomic_load_u64(&g_splash_state.intro_done_time_ns) != 0 && terminal_is_stdout_tty() &&
-                          !binary_stdout && !GET_OPTION(snapshot_mode) && !shutdown_is_requested();
+  bool binary_stdout = GET_OPTION(render_kitty) ||
+                       (render_file && (strcmp(render_file, "-") == 0 ||
+                                        strcmp(render_file, "pipe:") == 0 ||
+                                        strcmp(render_file, "--kitty") == 0));
+  bool retain_for_media =
+      GET_OPTION(detected_mode) == MODE_MIRROR && media_url && media_url[0] &&
+      atomic_load_u64(&g_splash_state.intro_done_time_ns) != 0 &&
+      terminal_is_stdout_tty() && !binary_stdout &&
+      !GET_OPTION(snapshot_mode) && !shutdown_is_requested();
   if (!retain_for_media)
     ui_controller_remove(UI_SCREEN_SPLASH);
   ui_controller_remove(UI_SCREEN_HELP);
@@ -376,7 +416,9 @@ int splash_intro_start(session_display_ctx_t *ctx) {
   }
 
   discovery_splash_t discovery = discovery_splash_snapshot();
-  if (discovery.enabled && (!terminal_is_interactive() || !terminal_is_stdout_tty() || GET_OPTION(snapshot_mode))) {
+  if (discovery.enabled &&
+      (!terminal_is_interactive() || !terminal_is_stdout_tty() ||
+       GET_OPTION(snapshot_mode))) {
     return 0;
   }
   if (atomic_load_bool(&g_splash_state.thread_created))
@@ -407,7 +449,9 @@ int splash_intro_start(session_display_ctx_t *ctx) {
     return 0;
   }
 
-  int err = platform_thread_create(&g_splash_state.monitor_thread, "splash_monitor", splash_monitor_thread, NULL);
+  int err =
+      platform_thread_create(&g_splash_state.monitor_thread, "splash_monitor",
+                             splash_monitor_thread, NULL);
   if (err != ASCIICHAT_OK) {
     log_warn("Failed to create splash monitor thread: error=%d", err);
     atomic_store_bool(&g_splash_state.thread_created, false);
@@ -420,7 +464,8 @@ int splash_intro_start(session_display_ctx_t *ctx) {
 
 int splash_intro_done(void) {
   atomic_store_u64(&g_splash_state.intro_done_time_ns, time_get_ns());
-  if (discovery_splash_snapshot().enabled || (GET_OPTION(snapshot_mode) && GET_OPTION(snapshot_delay) == 0.0))
+  if (discovery_splash_snapshot().enabled ||
+      (GET_OPTION(snapshot_mode) && GET_OPTION(snapshot_delay) == 0.0))
     atomic_store_bool(&g_splash_state.should_stop, true);
   // The monitor retires the splash snapshot before clearing is_running. Keep
   // thread_created set until splash_wait_for_animation() joins that monitor.
@@ -467,22 +512,26 @@ void splash_wait_for_animation(void) {
   // The monitor clears is_running after retiring its presentation snapshot.
   asciichat_error_t err = thread_join(&g_splash_state.monitor_thread, NULL);
   if (err != ASCIICHAT_OK) {
-    log_warn("Splash animation join failed: %s", asciichat_error_format(NULL, err));
+    log_warn("Splash animation join failed: %s",
+             asciichat_error_format(NULL, err));
     return;
   }
   atomic_store_bool(&g_splash_state.thread_created, false);
 }
 
 void splash_set_update_notification(const char *notification) {
-  splash_mutex_init(&g_update_notification_lifecycle, &g_update_notification_mutex, "update_notification");
+  splash_mutex_init(&g_update_notification_lifecycle,
+                    &g_update_notification_mutex, "update_notification");
   mutex_lock(&g_update_notification_mutex);
 
   if (!notification || notification[0] == '\0') {
     g_update_notification[0] = '\0';
     log_debug("Cleared update notification for splash/status screens");
   } else {
-    SAFE_STRNCPY(g_update_notification, notification, sizeof(g_update_notification));
-    log_debug("Set update notification for splash/status screens: %s", notification);
+    SAFE_STRNCPY(g_update_notification, notification,
+                 sizeof(g_update_notification));
+    log_debug("Set update notification for splash/status screens: %s",
+              notification);
   }
 
   mutex_unlock(&g_update_notification_mutex);

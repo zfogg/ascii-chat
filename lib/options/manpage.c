@@ -19,41 +19,43 @@
 
 #include <ascii-chat/tui/notice.h>
 
-#include <ascii-chat/options/manpage.h>
-#include <ascii-chat/options/manpage/resources.h>
-#include <ascii-chat/options/manpage/parser.h>
-#include <ascii-chat/options/manpage/formatter.h>
-#include <ascii-chat/options/manpage/merger.h>
-#include <ascii-chat/options/manpage/content/options.h>
-#include <ascii-chat/options/manpage/content/environment.h>
-#include <ascii-chat/options/manpage/content/usage.h>
-#include <ascii-chat/options/manpage/content/examples.h>
-#include <ascii-chat/options/manpage/content/positional.h>
-#include <ascii-chat/options/builder.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/options/builder.h>
+#include <ascii-chat/options/manpage.h>
+#include <ascii-chat/options/manpage/content/environment.h>
+#include <ascii-chat/options/manpage/content/examples.h>
+#include <ascii-chat/options/manpage/content/options.h>
+#include <ascii-chat/options/manpage/content/positional.h>
+#include <ascii-chat/options/manpage/content/usage.h>
+#include <ascii-chat/options/manpage/formatter.h>
+#include <ascii-chat/options/manpage/merger.h>
+#include <ascii-chat/options/manpage/parser.h>
+#include <ascii-chat/options/manpage/resources.h>
+#include <ctype.h>
 #include <libplatform/question.h>
-#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <ctype.h>
+#include <sys/stat.h>
 
 // =============================================================================
 // Helper Functions (exported for content generators)
 // =============================================================================
 
-const char *escape_groff_special(const char *str) {
-  return str ? str : "";
-}
+const char *escape_groff_special(const char *str) { return str ? str : ""; }
 
 const char *format_mode_names(option_mode_bitmask_t mode_bitmask) {
   if (mode_bitmask == 0) {
     return NULL;
   }
 
-  option_mode_bitmask_t user_modes_mask = (1 << MODE_SERVER) | (1 << MODE_CLIENT) | (1 << MODE_MIRROR) | (1 << MODE_DISCOVERY_SERVICE) | (1 << MODE_DISCOVERY) | (1 << MODE_MCP_SERVER);
-  if ((mode_bitmask & OPTION_MODE_BINARY) && !(mode_bitmask & user_modes_mask)) {
+  option_mode_bitmask_t user_modes_mask =
+      (1 << MODE_SERVER) | (1 << MODE_CLIENT) | (1 << MODE_MIRROR) |
+      (1 << MODE_DISCOVERY_SERVICE) | (1 << MODE_DISCOVERY) |
+      (1 << MODE_MCP_SERVER);
+  if ((mode_bitmask & OPTION_MODE_BINARY) &&
+      !(mode_bitmask & user_modes_mask)) {
     return "global";
   }
   if ((mode_bitmask & user_modes_mask) == user_modes_mask) {
@@ -75,23 +77,29 @@ const char *format_mode_names(option_mode_bitmask_t mode_bitmask) {
 
   // List modes in order: default, client, server, mirror, discovery-service
   if (mode_bitmask & (1 << MODE_DISCOVERY)) {
-    pos += safe_snprintf(mode_str + pos, sizeof(mode_str) - pos, "%sdefault", pos > 0 ? ", " : "");
+    pos += safe_snprintf(mode_str + pos, sizeof(mode_str) - pos, "%sdefault",
+                         pos > 0 ? ", " : "");
   }
   if (mode_bitmask & (1 << MODE_CLIENT)) {
-    pos += safe_snprintf(mode_str + pos, sizeof(mode_str) - pos, "%sclient", pos > 0 ? ", " : "");
+    pos += safe_snprintf(mode_str + pos, sizeof(mode_str) - pos, "%sclient",
+                         pos > 0 ? ", " : "");
   }
   if (mode_bitmask & (1 << MODE_SERVER)) {
-    pos += safe_snprintf(mode_str + pos, sizeof(mode_str) - pos, "%sserver", pos > 0 ? ", " : "");
+    pos += safe_snprintf(mode_str + pos, sizeof(mode_str) - pos, "%sserver",
+                         pos > 0 ? ", " : "");
   }
   if (mode_bitmask & (1 << MODE_MIRROR)) {
-    pos += safe_snprintf(mode_str + pos, sizeof(mode_str) - pos, "%smirror", pos > 0 ? ", " : "");
+    pos += safe_snprintf(mode_str + pos, sizeof(mode_str) - pos, "%smirror",
+                         pos > 0 ? ", " : "");
   }
   if (mode_bitmask & (1 << MODE_DISCOVERY_SERVICE)) {
-    pos += safe_snprintf(mode_str + pos, sizeof(mode_str) - pos, "%sdiscovery-service", pos > 0 ? ", " : "");
+    pos += safe_snprintf(mode_str + pos, sizeof(mode_str) - pos,
+                         "%sdiscovery-service", pos > 0 ? ", " : "");
   }
 
   if (mode_bitmask & (1 << MODE_MCP_SERVER)) {
-    pos += safe_snprintf(mode_str + pos, sizeof(mode_str) - pos, "%smcp-server", pos > 0 ? ", " : "");
+    pos += safe_snprintf(mode_str + pos, sizeof(mode_str) - pos, "%smcp-server",
+                         pos > 0 ? ", " : "");
   }
 
   return pos > 0 ? mode_str : NULL;
@@ -101,9 +109,13 @@ const char *format_mode_names(option_mode_bitmask_t mode_bitmask) {
 // Main Public API Functions
 // =============================================================================
 
-asciichat_error_t options_config_generate_manpage_template(const options_config_t *config, const char *program_name, const char *mode_name, const char *output_path, const char *brief_description) {
+asciichat_error_t options_config_generate_manpage_template(
+    const options_config_t *config, const char *program_name,
+    const char *mode_name, const char *output_path,
+    const char *brief_description) {
   if (!config || !program_name || !brief_description) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Missing required parameters for man page generation");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Missing required parameters for man page generation");
   }
 
   FILE *f = NULL;
@@ -112,7 +124,8 @@ asciichat_error_t options_config_generate_manpage_template(const options_config_
   if (output_path) {
     f = platform_fopen("file_stream", output_path, "w");
     if (!f) {
-      return SET_ERRNO_SYS(ERROR_CONFIG, "Failed to open output file: %s", output_path);
+      return SET_ERRNO_SYS(ERROR_CONFIG, "Failed to open output file: %s",
+                           output_path);
     }
     should_close = true;
   } else {
@@ -125,7 +138,8 @@ asciichat_error_t options_config_generate_manpage_template(const options_config_
   // Write SYNOPSIS
   char *synopsis_content = NULL;
   size_t synopsis_len = 0;
-  asciichat_error_t err = manpage_merger_generate_synopsis(mode_name, &synopsis_content, &synopsis_len);
+  asciichat_error_t err = manpage_merger_generate_synopsis(
+      mode_name, &synopsis_content, &synopsis_len);
   if (err == ASCIICHAT_OK && synopsis_content && synopsis_len > 0) {
     fprintf(f, "%s", synopsis_content);
     manpage_merger_free_content(synopsis_content);
@@ -142,9 +156,12 @@ asciichat_error_t options_config_generate_manpage_template(const options_config_
 
   // Write DESCRIPTION
   manpage_fmt_write_section(f, "DESCRIPTION");
-  fprintf(f, ".B ascii-chat\nis a terminal-based video chat application that converts webcam video to ASCII\n");
-  fprintf(f, "art in real-time. It enables video chat directly in your terminal, whether you're\n");
-  fprintf(f, "using a local console, a remote SSH session, or any terminal emulator.\n");
+  fprintf(f, ".B ascii-chat\nis a terminal-based video chat application that "
+             "converts webcam video to ASCII\n");
+  fprintf(f, "art in real-time. It enables video chat directly in your "
+             "terminal, whether you're\n");
+  fprintf(f, "using a local console, a remote SSH session, or any terminal "
+             "emulator.\n");
   manpage_fmt_write_blank_line(f);
 
   // Write USAGE
@@ -198,7 +215,8 @@ asciichat_error_t options_config_generate_manpage_template(const options_config_
   manpage_fmt_write_blank_line(f);
 
   manpage_fmt_write_section(f, "NOTES");
-  fprintf(f, "For more information and examples, visit the project repository.\n");
+  fprintf(f,
+          "For more information and examples, visit the project repository.\n");
   manpage_fmt_write_blank_line(f);
 
   manpage_fmt_write_section(f, "BUGS");
@@ -218,11 +236,14 @@ asciichat_error_t options_config_generate_manpage_template(const options_config_
     fclose(f);
   }
 
-  log_debug("Generated man page template to %s", output_path ? output_path : "stdout");
+  log_debug("Generated man page template to %s",
+            output_path ? output_path : "stdout");
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t options_builder_generate_manpage_template(options_builder_t *builder, const char *program_name, const char *mode_name, const char *output_path, const char *brief_description) {
+asciichat_error_t options_builder_generate_manpage_template(
+    options_builder_t *builder, const char *program_name, const char *mode_name,
+    const char *output_path, const char *brief_description) {
   if (!builder || !program_name || !brief_description) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing required parameters");
   }
@@ -232,7 +253,8 @@ asciichat_error_t options_builder_generate_manpage_template(options_builder_t *b
     return SET_ERRNO(ERROR_CONFIG, "Failed to build options configuration");
   }
 
-  return options_config_generate_manpage_template(config, program_name, mode_name, output_path, brief_description);
+  return options_config_generate_manpage_template(
+      config, program_name, mode_name, output_path, brief_description);
 }
 
 typedef struct {
@@ -247,13 +269,17 @@ typedef struct {
   size_t manual_env_count;
   size_t manual_env_capacity;
   /**
-   * @brief This is the handoff point for manpage merge state. Callers fill `in_auto_section`, `found_section_header`,
-   * `in_merge_section`, `merge_content_generated` before passing it on; consumers read the values during the operation
-   * and return ownership only where the member contract explicitly says they do.
+   * @brief This is the handoff point for manpage merge state. Callers fill
+   * `in_auto_section`, `found_section_header`, `in_merge_section`,
+   * `merge_content_generated` before passing it on; consumers read the values
+   * during the operation and return ownership only where the member contract
+   * explicitly says they do.
    */
 } manpage_merge_state_t;
 
-static asciichat_error_t manpage_open_merged_output(const char *output_path, FILE **output, bool *close_output) {
+static asciichat_error_t manpage_open_merged_output(const char *output_path,
+                                                    FILE **output,
+                                                    bool *close_output) {
   FILE *f = NULL;
   bool should_close = false;
 
@@ -265,8 +291,11 @@ static asciichat_error_t manpage_open_merged_output(const char *output_path, FIL
       log_plain("Man page file already exists: %s", output_path);
 
       char question[OPTIONS_MANPAGE_QUESTION_BUFFER_SIZE];
-      safe_snprintf(question, sizeof(question), "File already exists: %s\n\nOverwrite", output_path);
-      bool overwrite = ui_notice_confirm_kind(UI_PROMPT_MANPAGE_OVERWRITE, UI_NOTICE_WARNING, question, 30); // Default to No
+      safe_snprintf(question, sizeof(question),
+                    "File already exists: %s\n\nOverwrite", output_path);
+      bool overwrite =
+          ui_notice_confirm_kind(UI_PROMPT_MANPAGE_OVERWRITE, UI_NOTICE_WARNING,
+                                 question, 30); // Default to No
       if (!overwrite) {
         log_plain("Man page generation cancelled.");
         return SET_ERRNO(ERROR_FILE_OPERATION, "User cancelled overwrite");
@@ -277,7 +306,8 @@ static asciichat_error_t manpage_open_merged_output(const char *output_path, FIL
 
     f = platform_fopen("file_stream", output_path, "w");
     if (!f) {
-      return SET_ERRNO_SYS(ERROR_CONFIG, "Failed to open output file: %s", output_path);
+      return SET_ERRNO_SYS(ERROR_CONFIG, "Failed to open output file: %s",
+                           output_path);
     }
     should_close = true;
   } else {
@@ -289,7 +319,8 @@ static asciichat_error_t manpage_open_merged_output(const char *output_path, FIL
   return ASCIICHAT_OK;
 }
 
-static const char *manpage_begin_merge(FILE *f, manpage_merge_state_t *state, const char *p, const char *line_end) {
+static const char *manpage_begin_merge(FILE *f, manpage_merge_state_t *state,
+                                       const char *p, const char *line_end) {
   state->in_merge_section = true;
   state->merge_content_generated = false;
   state->manual_env_count = 0; // Reset manual variable collection
@@ -299,7 +330,8 @@ static const char *manpage_begin_merge(FILE *f, manpage_merge_state_t *state, co
   const char *section_start = strstr(p, "MERGE-START:");
   if (section_start && section_start < line_end) {
     section_start += strlen("MERGE-START:");
-    while (*section_start && section_start < line_end && isspace(*section_start))
+    while (*section_start && section_start < line_end &&
+           isspace(*section_start))
       section_start++;
 
     const char *section_name_end = section_start;
@@ -309,13 +341,16 @@ static const char *manpage_begin_merge(FILE *f, manpage_merge_state_t *state, co
     }
 
     // Trim trailing whitespace
-    while (section_name_end > section_start && isspace(*(section_name_end - 1))) {
+    while (section_name_end > section_start &&
+           isspace(*(section_name_end - 1))) {
       section_name_end--;
     }
 
     size_t section_name_len = (size_t)(section_name_end - section_start);
-    if (section_name_len > 0 && section_name_len < sizeof(state->current_merge_section)) {
-      // Use memcpy instead of SAFE_STRNCPY because source is not null-terminated
+    if (section_name_len > 0 &&
+        section_name_len < sizeof(state->current_merge_section)) {
+      // Use memcpy instead of SAFE_STRNCPY because source is not
+      // null-terminated
       memcpy(state->current_merge_section, section_start, section_name_len);
       state->current_merge_section[section_name_len] = '\0';
     }
@@ -387,14 +422,20 @@ static void manpage_clear_manual_environment(manpage_merge_state_t *state) {
   state->manual_env_capacity = 0;
 }
 
-static void manpage_end_merge(FILE *f, const options_config_t *config, manpage_merge_state_t *state) {
+static void manpage_end_merge(FILE *f, const options_config_t *config,
+                              manpage_merge_state_t *state) {
   // Before writing MERGE-END, generate content if not already done
   if (!state->merge_content_generated) {
     if (strcmp(state->current_merge_section, "ENVIRONMENT") == 0) {
-      log_debug("[MANPAGE] Generating ENVIRONMENT with %zu manual + %zu auto variables", state->manual_env_count, config->num_descriptors);
-      char *env_content = manpage_content_generate_environment_with_manual(config, state->manual_env_vars, state->manual_env_count, state->manual_env_descs);
+      log_debug("[MANPAGE] Generating ENVIRONMENT with %zu manual + %zu auto "
+                "variables",
+                state->manual_env_count, config->num_descriptors);
+      char *env_content = manpage_content_generate_environment_with_manual(
+          config, state->manual_env_vars, state->manual_env_count,
+          state->manual_env_descs);
       if (env_content && *env_content != '\0') {
-        log_debug("[MANPAGE] Writing ENVIRONMENT content: %zu bytes", strlen(env_content));
+        log_debug("[MANPAGE] Writing ENVIRONMENT content: %zu bytes",
+                  strlen(env_content));
         fprintf(f, "%s", env_content);
       } else {
         log_warn("[MANPAGE] ENVIRONMENT content is empty!");
@@ -411,10 +452,15 @@ static void manpage_end_merge(FILE *f, const options_config_t *config, manpage_m
   manpage_clear_manual_environment(state);
 }
 
-static void manpage_collect_environment(manpage_merge_state_t *state, const char *p, const char *line_end, size_t line_len) {
+static void manpage_collect_environment(manpage_merge_state_t *state,
+                                        const char *p, const char *line_end,
+                                        size_t line_len) {
   // Check if line starts with ".TP" or ".B " (groff markers)
-  bool is_tp_marker = (line_len >= 3 && strncmp(p, ".TP", sizeof(".TP") - 1) == 0 && (line_len == 3 || isspace(p[3])));
-  bool is_b_marker = (line_len >= 3 && strncmp(p, ".B ", sizeof(".B ") - 1) == 0);
+  bool is_tp_marker =
+      (line_len >= 3 && strncmp(p, ".TP", sizeof(".TP") - 1) == 0 &&
+       (line_len == 3 || isspace(p[3])));
+  bool is_b_marker =
+      (line_len >= 3 && strncmp(p, ".B ", sizeof(".B ") - 1) == 0);
 
   if (is_b_marker) {
     // Extract variable name after ".B "
@@ -440,13 +486,20 @@ static void manpage_collect_environment(manpage_merge_state_t *state, const char
 
       // Store the variable name
       if (state->manual_env_count >= state->manual_env_capacity) {
-        state->manual_env_capacity = state->manual_env_capacity == 0 ? 16 : state->manual_env_capacity * 2;
-        state->manual_env_vars = SAFE_REALLOC(state->manual_env_vars, state->manual_env_capacity * sizeof(const char *), const char **);
-        state->manual_env_descs = SAFE_REALLOC(state->manual_env_descs, state->manual_env_capacity * sizeof(const char *), const char **);
+        state->manual_env_capacity = state->manual_env_capacity == 0
+                                         ? 16
+                                         : state->manual_env_capacity * 2;
+        state->manual_env_vars = SAFE_REALLOC(
+            state->manual_env_vars,
+            state->manual_env_capacity * sizeof(const char *), const char **);
+        state->manual_env_descs = SAFE_REALLOC(
+            state->manual_env_descs,
+            state->manual_env_capacity * sizeof(const char *), const char **);
       }
 
       state->manual_env_vars[state->manual_env_count] = var_name;
-      state->manual_env_descs[state->manual_env_count] = NULL; // Will be set from next line(s)
+      state->manual_env_descs[state->manual_env_count] =
+          NULL; // Will be set from next line(s)
       state->manual_env_count++;
     }
   } else if (state->manual_env_count > 0 && !is_tp_marker && !is_b_marker) {
@@ -457,7 +510,8 @@ static void manpage_collect_environment(manpage_merge_state_t *state, const char
       desc_start++;
 
     size_t desc_len = (size_t)(line_end - desc_start);
-    if (desc_len > 0 && state->manual_env_descs[state->manual_env_count - 1] == NULL) {
+    if (desc_len > 0 &&
+        state->manual_env_descs[state->manual_env_count - 1] == NULL) {
       char *desc = SAFE_MALLOC(desc_len + 1, char *);
       memcpy(desc, desc_start, desc_len);
       desc[desc_len] = '\0';
@@ -476,7 +530,8 @@ static void manpage_collect_environment(manpage_merge_state_t *state, const char
   }
 }
 
-static void manpage_begin_auto(manpage_merge_state_t *state, const char *p, const char *line_end) {
+static void manpage_begin_auto(manpage_merge_state_t *state, const char *p,
+                               const char *line_end) {
   state->in_auto_section = true;
   state->found_section_header = false;
 
@@ -484,48 +539,57 @@ static void manpage_begin_auto(manpage_merge_state_t *state, const char *p, cons
   const char *section_start = strstr(p, "AUTO-START:");
   if (section_start && section_start < line_end) {
     section_start += strlen("AUTO-START:");
-    while (*section_start && section_start < line_end && isspace(*section_start))
+    while (*section_start && section_start < line_end &&
+           isspace(*section_start))
       section_start++;
 
     const char *section_name_end = section_start;
     // Extract section name: everything from section_start until line_end
-    // Do NOT use a condition based on '\n' - just advance until we reach line_end
+    // Do NOT use a condition based on '\n' - just advance until we reach
+    // line_end
     while (section_name_end < line_end) {
       section_name_end++;
     }
 
     // Now trim trailing whitespace from the section name
-    while (section_name_end > section_start && isspace(*(section_name_end - 1))) {
+    while (section_name_end > section_start &&
+           isspace(*(section_name_end - 1))) {
       section_name_end--;
     }
 
     size_t section_name_len = (size_t)(section_name_end - section_start);
-    if (section_name_len > 0 && section_name_len < sizeof(state->current_auto_section)) {
-      // Use memcpy instead of SAFE_STRNCPY because source is not null-terminated
-      // SAFE_STRNCPY uses strlcpy which only copies size-1 bytes
+    if (section_name_len > 0 &&
+        section_name_len < sizeof(state->current_auto_section)) {
+      // Use memcpy instead of SAFE_STRNCPY because source is not
+      // null-terminated SAFE_STRNCPY uses strlcpy which only copies size-1
+      // bytes
       memcpy(state->current_auto_section, section_start, section_name_len);
       state->current_auto_section[section_name_len] = '\0';
-      log_debug("[MANPAGE] Found AUTO-START section: '%s' (%zu bytes)", state->current_auto_section, section_name_len);
+      log_debug("[MANPAGE] Found AUTO-START section: '%s' (%zu bytes)",
+                state->current_auto_section, section_name_len);
     }
   }
 
   // Don't write the AUTO-START marker line - it's an internal control comment
 }
 
-static void manpage_write_auto_content(FILE *f, const options_config_t *config, const manpage_merge_state_t *state) {
+static void manpage_write_auto_content(FILE *f, const options_config_t *config,
+                                       const manpage_merge_state_t *state) {
   // Generate content for this AUTO section
   if (strcmp(state->current_auto_section, "SYNOPSIS") == 0) {
     log_debug("[MANPAGE] Generating SYNOPSIS section");
     char *synopsis_content = NULL;
     size_t synopsis_len = 0;
-    asciichat_error_t gen_err = manpage_merger_generate_synopsis(NULL, &synopsis_content, &synopsis_len);
+    asciichat_error_t gen_err = manpage_merger_generate_synopsis(
+        NULL, &synopsis_content, &synopsis_len);
     log_debug("[MANPAGE] SYNOPSIS: err=%d, len=%zu", gen_err, synopsis_len);
     if (gen_err == ASCIICHAT_OK && synopsis_content && synopsis_len > 0) {
       fprintf(f, "%s", synopsis_content);
       manpage_merger_free_content(synopsis_content);
     }
   } else if (strcmp(state->current_auto_section, "POSITIONAL ARGUMENTS") == 0) {
-    log_debug("[MANPAGE] Generating POSITIONAL ARGUMENTS (config has %zu args)", config->num_positional_args);
+    log_debug("[MANPAGE] Generating POSITIONAL ARGUMENTS (config has %zu args)",
+              config->num_positional_args);
     char *pos_content = manpage_content_generate_positional(config);
     if (pos_content) {
       size_t pos_len = strlen(pos_content);
@@ -536,17 +600,20 @@ static void manpage_write_auto_content(FILE *f, const options_config_t *config, 
     }
     manpage_content_free_positional(pos_content);
   } else if (strcmp(state->current_auto_section, "USAGE") == 0) {
-    log_debug("[MANPAGE] Generating USAGE (config has %zu usage lines)", config->num_usage_lines);
+    log_debug("[MANPAGE] Generating USAGE (config has %zu usage lines)",
+              config->num_usage_lines);
     char *usage_content = NULL;
     size_t usage_len = 0;
-    asciichat_error_t usage_err = manpage_merger_generate_usage(config, &usage_content, &usage_len);
+    asciichat_error_t usage_err =
+        manpage_merger_generate_usage(config, &usage_content, &usage_len);
     log_debug("[MANPAGE] USAGE: err=%d, len=%zu", usage_err, usage_len);
     if (usage_err == ASCIICHAT_OK && usage_content && usage_len > 0) {
       fprintf(f, "%s", usage_content);
       manpage_merger_free_content(usage_content);
     }
   } else if (strcmp(state->current_auto_section, "EXAMPLES") == 0) {
-    log_debug("[MANPAGE] Generating EXAMPLES (config has %zu examples)", config->num_examples);
+    log_debug("[MANPAGE] Generating EXAMPLES (config has %zu examples)",
+              config->num_examples);
     char *examples_content = manpage_content_generate_examples(config);
     if (examples_content) {
       size_t ex_len = strlen(examples_content);
@@ -557,7 +624,8 @@ static void manpage_write_auto_content(FILE *f, const options_config_t *config, 
     }
     manpage_content_free_examples(examples_content);
   } else if (strcmp(state->current_auto_section, "OPTIONS") == 0) {
-    log_debug("[MANPAGE] Generating OPTIONS (config has %zu descriptors)", config->num_descriptors);
+    log_debug("[MANPAGE] Generating OPTIONS (config has %zu descriptors)",
+              config->num_descriptors);
     char *options_content = manpage_content_generate_options(config);
     if (options_content) {
       size_t opt_len = strlen(options_content);
@@ -570,17 +638,22 @@ static void manpage_write_auto_content(FILE *f, const options_config_t *config, 
   }
 }
 
-static void manpage_write_auto_line(FILE *f, const options_config_t *config, manpage_merge_state_t *state, const char *p, const char *line_end, size_t line_len) {
+static void manpage_write_auto_line(FILE *f, const options_config_t *config,
+                                    manpage_merge_state_t *state, const char *p,
+                                    const char *line_end, size_t line_len) {
   // Preserve comment lines that come before the section header
-  if (!state->found_section_header && strstr(p, ".\\\"") != NULL && strstr(p, ".\\\"") < line_end) {
+  if (!state->found_section_header && strstr(p, ".\\\"") != NULL &&
+      strstr(p, ".\\\"") < line_end) {
     // Skip comment lines in AUTO sections that contain "auto-generated" text
     if (strstr(p, "auto-generated") == NULL) {
       // Non-marker comment lines can be preserved
       fwrite(p, 1, line_len + 1, f);
     }
     // Skip comment lines with "auto-generated" marker text
-  } else if (!state->found_section_header && strstr(p, ".SH ") != NULL && strstr(p, ".SH ") < line_end) {
-    // If this is the section header line (.SH ...), write it and generate content
+  } else if (!state->found_section_header && strstr(p, ".SH ") != NULL &&
+             strstr(p, ".SH ") < line_end) {
+    // If this is the section header line (.SH ...), write it and generate
+    // content
     fwrite(p, 1, line_len + 1, f);
     state->found_section_header = true;
 
@@ -589,7 +662,8 @@ static void manpage_write_auto_line(FILE *f, const options_config_t *config, man
   // Otherwise skip old content between section header and AUTO-END
 }
 
-static void manpage_merge_template(FILE *f, const options_config_t *config, const char *p) {
+static void manpage_merge_template(FILE *f, const options_config_t *config,
+                                   const char *p) {
   manpage_merge_state_t storage = {0};
   manpage_merge_state_t *state = &storage;
   while (*p) {
@@ -607,14 +681,16 @@ static void manpage_merge_template(FILE *f, const options_config_t *config, cons
 
     // Check for MERGE-START marker (only in current line)
     bool has_merge_start = false;
-    if (strstr(p, "MERGE-START:") != NULL && strstr(p, "MERGE-START:") < line_end) {
+    if (strstr(p, "MERGE-START:") != NULL &&
+        strstr(p, "MERGE-START:") < line_end) {
       has_merge_start = true;
     }
 
     if (has_merge_start) {
       p = manpage_begin_merge(f, state, p, line_end);
       continue;
-    } else if (state->in_merge_section && strstr(p, "MERGE-END:") != NULL && strstr(p, "MERGE-END:") < line_end) {
+    } else if (state->in_merge_section && strstr(p, "MERGE-END:") != NULL &&
+               strstr(p, "MERGE-END:") < line_end) {
       manpage_end_merge(f, config, state);
       p = line_end + 1;
       continue;
@@ -647,10 +723,12 @@ static void manpage_merge_template(FILE *f, const options_config_t *config, cons
 
     if (has_auto_start) {
       manpage_begin_auto(state, p, line_end);
-    } else if (strstr(p, "AUTO-END:") != NULL && strstr(p, "AUTO-END:") < line_end) {
+    } else if (strstr(p, "AUTO-END:") != NULL &&
+               strstr(p, "AUTO-END:") < line_end) {
       state->in_auto_section = false;
       // Don't write the AUTO-END marker line - it's an internal control comment
-      memset(state->current_auto_section, 0, sizeof(state->current_auto_section));
+      memset(state->current_auto_section, 0,
+             sizeof(state->current_auto_section));
       state->found_section_header = false;
 
     } else if (state->in_auto_section) {
@@ -659,8 +737,12 @@ static void manpage_merge_template(FILE *f, const options_config_t *config, cons
       // Write all manual content (not in AUTO section)
       // Skip marker comment lines: .\" AUTO-*, .\" MANUAL-*, .\" MERGE-*
       // These are internal build-time control comments
-      bool is_marker_comment = (strstr(p, ".\\\" AUTO-") != NULL && strstr(p, ".\\\" AUTO-") < line_end) || (strstr(p, ".\\\" MANUAL-") != NULL && strstr(p, ".\\\" MANUAL-") < line_end) ||
-                               (strstr(p, ".\\\" MERGE-") != NULL && strstr(p, ".\\\" MERGE-") < line_end);
+      bool is_marker_comment = (strstr(p, ".\\\" AUTO-") != NULL &&
+                                strstr(p, ".\\\" AUTO-") < line_end) ||
+                               (strstr(p, ".\\\" MANUAL-") != NULL &&
+                                strstr(p, ".\\\" MANUAL-") < line_end) ||
+                               (strstr(p, ".\\\" MERGE-") != NULL &&
+                                strstr(p, ".\\\" MERGE-") < line_end);
       if (!is_marker_comment) {
         fwrite(p, 1, line_len + 1, f);
       }
@@ -671,18 +753,23 @@ static void manpage_merge_template(FILE *f, const options_config_t *config, cons
   }
 }
 
-asciichat_error_t options_config_generate_manpage_merged(const options_config_t *config, const char *program_name, const char *mode_name, const char *output_path, const char *brief_description) {
+asciichat_error_t options_config_generate_manpage_merged(
+    const options_config_t *config, const char *program_name,
+    const char *mode_name, const char *output_path,
+    const char *brief_description) {
   (void)mode_name;         // Not used
   (void)program_name;      // Not used
   (void)brief_description; // Not used
 
   if (!config) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "config is required for man page generation");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "config is required for man page generation");
   }
 
   FILE *f = NULL;
   bool should_close = false;
-  asciichat_error_t err = manpage_open_merged_output(output_path, &f, &should_close);
+  asciichat_error_t err =
+      manpage_open_merged_output(output_path, &f, &should_close);
   if (err != ASCIICHAT_OK) {
     return err;
   }
@@ -713,11 +800,13 @@ asciichat_error_t options_config_generate_manpage_merged(const options_config_t 
     fclose(f);
   }
 
-  log_debug("Generated merged man page to %s", output_path ? output_path : "stdout");
+  log_debug("Generated merged man page to %s",
+            output_path ? output_path : "stdout");
   return ASCIICHAT_OK;
 }
 
-parsed_section_t *parse_manpage_sections(const char *filepath, size_t *num_sections) {
+parsed_section_t *parse_manpage_sections(const char *filepath,
+                                         size_t *num_sections) {
   if (!filepath || !num_sections) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
     return NULL;
@@ -744,12 +833,16 @@ void free_parsed_sections(parsed_section_t *sections, size_t num_sections) {
   manpage_parser_free_sections(sections, num_sections);
 }
 
-const parsed_section_t *find_section(const parsed_section_t *sections, size_t num_sections, const char *section_name) {
+const parsed_section_t *find_section(const parsed_section_t *sections,
+                                     size_t num_sections,
+                                     const char *section_name) {
   return manpage_parser_find_section(sections, num_sections, section_name);
 }
 
 #ifndef NDEBUG
-asciichat_error_t options_config_generate_final_manpage(const char *template_path, const char *output_path, const char *version_string, const char *content_file_path) {
+asciichat_error_t options_config_generate_final_manpage(
+    const char *template_path, const char *output_path,
+    const char *version_string, const char *content_file_path) {
   (void)template_path;
   (void)output_path;
   (void)version_string;

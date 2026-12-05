@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>backpressure.c(3)</title>
   </head>
@@ -113,8 +113,7 @@
           <br />
           <p class="Pp">
             <b>asciichat_error_t</b> <b>acip_outbound_create</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport)
             <br />
             void <b>acip_outbound_stop</b> (<b>acip_transport_t</b> *transport)
@@ -123,19 +122,16 @@
             *transport)
             <br />
             <b>asciichat_error_t</b> <b>acip_outbound_submitv</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, const <b>socket_buffer_t</b> *buffers, size_t count,
             <b>acip_admission_t</b> *admission)
             <br />
             <b>asciichat_error_t</b> <b>acip_outbound_snapshot</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, <b>acip_outbound_stats_t</b> *stats)
             <br />
             <b>bool</b> <b>acip_outbound_needs_keyframe</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, <b>uint16_t</b> type, <b>uint32_t</b> id)
             <br />
             <br />
@@ -145,14 +141,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_OUTBOUND_MAX_PACKETS___512">
             <a class="permalink" href="#_define_OUTBOUND_MAX_PACKETS___512"
-              >#define OUTBOUND_MAX_PACKETS 512</a
-            >
+            >#define OUTBOUND_MAX_PACKETS 512</a>
           </h2>
           <p class="Pp">
             Definition at line <b>13</b> of file <b>backpressure.c</b>.
@@ -162,8 +156,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_OUTBOUND_MAX_STREAMS___64">
             <a class="permalink" href="#_define_OUTBOUND_MAX_STREAMS___64"
-              >#define OUTBOUND_MAX_STREAMS 64</a
-            >
+            >#define OUTBOUND_MAX_STREAMS 64</a>
           </h2>
           <p class="Pp">
             Definition at line <b>14</b> of file <b>backpressure.c</b>.
@@ -172,9 +165,8 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_WIRE_OVERHEAD___(sizeof(">
             <a class="permalink" href="#_define_WIRE_OVERHEAD___(sizeof("
-              >#define WIRE_OVERHEAD (sizeof(<b>packet_header_t</b>) +
-              <b>CRYPTO_NONCE_SIZE</b> + <b>CRYPTO_MAC_SIZE</b>)</a
-            >
+            >#define WIRE_OVERHEAD (sizeof(<b>packet_header_t</b>) +
+              <b>CRYPTO_NONCE_SIZE</b> + <b>CRYPTO_MAC_SIZE</b>)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>15</b> of file <b>backpressure.c</b>.
@@ -185,28 +177,24 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_">
-            <a class="permalink" href="#typedef_struct_"
-              >typedef struct <b>outbound_packet</b> <b>outbound_packet_t</b></a
-            >
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >outbound_packet</b> <b>outbound_packet_t</b></a>
           </h2>
         </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_outbound_create (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport)
           </h2>
           <p class="Pp">
@@ -265,9 +253,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_acip_outbound_destroy_(">
             <a class="permalink" href="#void_acip_outbound_destroy_("
-              >void acip_outbound_destroy (<b>acip_transport_t</b> *
-              transport)</a
-            >
+            >void acip_outbound_destroy (<b>acip_transport_t</b> *
+              transport)</a>
           </h2>
           <p class="Pp">
             Stop admission, interrupt writes, join the worker, and release every
@@ -363,8 +350,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_outbound_snapshot (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, <b>acip_outbound_stats_t</b> * stats)
           </h2>
           <p class="Pp">
@@ -410,8 +396,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_acip_outbound_stop_(">
             <a class="permalink" href="#void_acip_outbound_stop_("
-              >void acip_outbound_stop (<b>acip_transport_t</b> * transport)</a
-            >
+            >void acip_outbound_stop (<b>acip_transport_t</b> * transport)</a>
           </h2>
           <p class="Pp">
             Stop admission and wake queued producers without joining the worker
@@ -445,8 +430,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_outbound_submitv (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, const <b>socket_buffer_t</b> * buffers, size_t count,
             <b>acip_admission_t</b> * admission)
           </h2>

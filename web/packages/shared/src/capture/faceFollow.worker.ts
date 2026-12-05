@@ -57,8 +57,9 @@ self.onmessage = async (
     context.drawImage(bitmap, 0, 0, width, height);
     const pixels = context.getImageData(0, 0, width, height).data;
     lastFrame = performance.now();
-    if (detector!.detect(pixels, width, height, lastFrame / 1000))
+    if (detector!.detect(pixels, width, height, lastFrame / 1000)) {
       throw new Error("Invalid face detection frame");
+    }
     self.postMessage({ type: "done" });
   } catch (error) {
     self.postMessage({ type: "error", message: String(error) });

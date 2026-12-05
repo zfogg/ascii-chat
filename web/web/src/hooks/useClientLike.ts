@@ -1,9 +1,9 @@
-import { useAutoGridSize } from "./useAutoGridSize";
-import { useUrlState } from "./useUrlState";
-import { useCallback, useEffect, useRef, useState, RefObject } from "react";
-import type { BinarySettingsConfig, AsciiRendererHandle } from "../components";
 import { useCanvasCapture } from "@ascii-chat/shared/hooks";
+import { RefObject, useCallback, useEffect, useRef, useState } from "react";
+import type { AsciiRendererHandle, BinarySettingsConfig } from "../components";
+import { useAutoGridSize } from "./useAutoGridSize";
 import { useRenderSettings } from "./useRenderSettings";
+import { useUrlState } from "./useUrlState";
 
 /**
  * Shared hook for client-like modes (Mirror, Client)
@@ -20,8 +20,8 @@ export interface UseClientLikeOptions {
   onDimensionsChange?: (dims: { cols: number; rows: number }) => void;
 }
 
-import { MediaSourceType, type MediaSource } from "@ascii-chat/shared/utils";
-export { MediaSourceType, type MediaSource };
+import { type MediaSource, MediaSourceType } from "@ascii-chat/shared/utils";
+export { type MediaSource, MediaSourceType };
 
 export interface UseClientLikeReturn {
   // Refs
@@ -73,8 +73,7 @@ export interface UseClientLikeReturn {
 export function useClientLike(
   options: UseClientLikeOptions,
 ): UseClientLikeReturn {
-  const { initWasm, isWasmReady, setWasmDimensions, onDimensionsChange } =
-    options;
+  const { initWasm, isWasmReady, setWasmDimensions, onDimensionsChange } = options;
 
   // Refs
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -126,9 +125,9 @@ export function useClientLike(
   // Update WASM terminal dimensions when terminal size changes
   useEffect(() => {
     if (
-      isWasmReady() &&
-      terminalDimensions.cols > 0 &&
-      terminalDimensions.rows > 0
+      isWasmReady()
+      && terminalDimensions.cols > 0
+      && terminalDimensions.rows > 0
     ) {
       try {
         setWasmDimensions(terminalDimensions.cols, terminalDimensions.rows);

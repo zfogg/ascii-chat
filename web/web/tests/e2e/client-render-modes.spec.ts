@@ -7,14 +7,14 @@ import { ServerFixture } from "./server-fixture";
 test.describe.configure({ mode: "serial" });
 
 for (const [modeIndex, renderMode] of [0, 1, 2].entries()) {
-  test(`render mode ${renderMode} preserves terminal rows after resize`, async ({
-    page,
-  }) => {
+  test(`render mode ${renderMode} preserves terminal rows after resize`, async ({ page }) => {
     const server = new ServerFixture(38240 + modeIndex * 2);
     await server.start();
     try {
       await page.goto(
-        `/client?test&testServerUrl=${encodeURIComponent(server.getUrl())}&settings=true&fit=cover&colorMode=truecolor&renderMode=${renderMode}`,
+        `/client?test&testServerUrl=${
+          encodeURIComponent(server.getUrl())
+        }&settings=true&fit=cover&colorMode=truecolor&renderMode=${renderMode}`,
       );
       await expect(page.locator(".status")).toContainText("Connected", {
         timeout: 20_000,
@@ -59,9 +59,7 @@ for (const [modeIndex, renderMode] of [0, 1, 2].entries()) {
           .poll(() => page.evaluate(() => window.location.search))
           .toContain("matrixRain=true");
         await expect
-          .poll(() =>
-            page.evaluate(() => window.__clientFrameMetrics?.rendered ?? 0),
-          )
+          .poll(() => page.evaluate(() => window.__clientFrameMetrics?.rendered ?? 0))
           .toBeGreaterThan(rendered + 2);
         await expectRows(13);
       }
@@ -75,7 +73,7 @@ for (const [modeIndex, renderMode] of [0, 1, 2].entries()) {
               .getContext("2d")!
               .getImageData(0, 0, canvas.width, canvas.height).data;
             return pixels.some((value, index) => index % 4 !== 3 && value > 8);
-          }),
+          })
         )
         .toBe(true);
     } finally {

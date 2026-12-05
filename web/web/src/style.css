@@ -253,22 +253,14 @@
     [type="range"],
     [type="file"]
   ),
-  label:has(
-    select,
-    input:is([type="checkbox"], [type="radio"], [type="range"], [type="file"])
-  ) {
+  label:has(select, input:is([type="checkbox"], [type="radio"], [type="range"], [type="file"])) {
     cursor: pointer;
   }
 
   :is(button, input, select, textarea):disabled,
   label:has(
     select:disabled,
-    input:is(
-        [type="checkbox"],
-        [type="radio"],
-        [type="range"],
-        [type="file"]
-      ):disabled
+    input:is([type="checkbox"], [type="radio"], [type="range"], [type="file"]):disabled
   ) {
     cursor: not-allowed;
   }

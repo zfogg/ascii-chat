@@ -1,23 +1,15 @@
-import { useUrlState } from "../hooks/useUrlState";
 import { useEffect, useState } from "react";
+import { useUrlState } from "../hooks/useUrlState";
 import { Modal, ModalTitle } from "./Modal";
 import "./SecuritySetupModal.css";
-import {
-  readCryptoKeyFile,
-  validateSshPrivateKey,
-  validateSshPublicKey,
-} from "../wasm/client";
-import {
-  MAX_CRYPTO_KEYS,
-  readCryptoUrl,
-  writeCryptoUrl,
-} from "../utils/cryptoSettings";
 import type {
   CryptoSettings,
   StoredIdentityKey,
   StoredVerificationKey,
   VerificationKeyTarget,
 } from "../utils/cryptoSettings";
+import { MAX_CRYPTO_KEYS, readCryptoUrl, writeCryptoUrl } from "../utils/cryptoSettings";
+import { readCryptoKeyFile, validateSshPrivateKey, validateSshPublicKey } from "../wasm/client";
 
 interface Props {
   open: boolean;
@@ -63,8 +55,10 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
     "verificationContents",
     "",
   );
-  const [verificationTarget, setVerificationTarget] =
-    useUrlState<VerificationKeyTarget>("verificationTarget", "client-server");
+  const [verificationTarget, setVerificationTarget] = useUrlState<VerificationKeyTarget>(
+    "verificationTarget",
+    "client-server",
+  );
   const [verificationError, setVerificationError] = useState("");
   const [fingerprints, setFingerprints] = useState<Record<string, string>>({});
   const [privateEntryOpen, setPrivateEntryOpen] = useUrlState(
@@ -112,8 +106,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
 
   if (!open) return null;
 
-  const update = (changes: Partial<CryptoSettings>) =>
-    setDraft((current) => ({ ...current, ...changes }));
+  const update = (changes: Partial<CryptoSettings>) => setDraft((current) => ({ ...current, ...changes }));
 
   const addPrivateKey = async () => {
     if (draft.privateKeys.length >= MAX_CRYPTO_KEYS || addingPrivateKey) return;
@@ -129,10 +122,10 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
         current.privateKeys.length >= MAX_CRYPTO_KEYS
           ? current
           : {
-              ...current,
-              privateKeys: [...current.privateKeys, key],
-              activePrivateKeyId: key.id,
-            },
+            ...current,
+            privateKeys: [...current.privateKeys, key],
+            activePrivateKeyId: key.id,
+          }
       );
       setPrivateName("");
       setPrivateContents("");
@@ -147,18 +140,18 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
 
   const addVerificationKey = async () => {
     if (
-      draft.verificationKeys.length >= MAX_CRYPTO_KEYS ||
-      addingVerificationKey
-    )
+      draft.verificationKeys.length >= MAX_CRYPTO_KEYS
+      || addingVerificationKey
+    ) {
       return;
+    }
     setAddingVerificationKey(true);
     try {
       const parsedKey = await validateSshPublicKey(verificationContents);
       const key: StoredVerificationKey = {
         id: newId(),
-        name:
-          verificationName.trim() ||
-          `Verification key ${draft.verificationKeys.length + 1}`,
+        name: verificationName.trim()
+          || `Verification key ${draft.verificationKeys.length + 1}`,
         contents: verificationContents.trim(),
         target: verificationTarget,
       };
@@ -168,13 +161,13 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
         current.verificationKeys.length >= MAX_CRYPTO_KEYS
           ? current
           : {
-              ...current,
-              verificationKeys: [...current.verificationKeys, key],
-              activeVerificationKeyIds: {
-                ...current.activeVerificationKeyIds,
-                [verificationTarget]: key.id,
-              },
+            ...current,
+            verificationKeys: [...current.verificationKeys, key],
+            activeVerificationKeyIds: {
+              ...current.activeVerificationKeyIds,
+              [verificationTarget]: key.id,
             },
+          }
       );
       setVerificationName("");
       setVerificationContents("");
@@ -230,8 +223,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                 (item) => item.id !== key.id,
               ),
               activePrivateKeyId: active ? null : draft.activePrivateKeyId,
-            })
-          }
+            })}
         >
           Delete key
         </button>
@@ -241,8 +233,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
 
   const verificationRows = draft.verificationKeys.map((key) => {
     const active = draft.activeVerificationKeyIds[key.target] === key.id;
-    const targetLabel =
-      key.target === "client-server" ? "CHAT SERVER" : "DISCOVERY SERVICE";
+    const targetLabel = key.target === "client-server" ? "CHAT SERVER" : "DISCOVERY SERVICE";
     return (
       <div
         key={key.id}
@@ -264,8 +255,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                 ...draft.activeVerificationKeyIds,
                 [key.target]: key.id,
               },
-            })
-          }
+            })}
         >
           {active ? "Active" : "Set active"}
         </button>
@@ -293,10 +283,9 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
     );
   });
 
-  const passwordError =
-    draft.authenticationEnabled &&
-    draft.password.length > 0 &&
-    (draft.password.length < 8 || draft.password.length > 255);
+  const passwordError = draft.authenticationEnabled
+    && draft.password.length > 0
+    && (draft.password.length < 8 || draft.password.length > 255);
 
   return (
     <Modal
@@ -311,8 +300,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
             Crypto
           </ModalTitle>
           <p>
-            Set up ascii-chat encryption, authentication, and server
-            verification.
+            Set up ascii-chat encryption, authentication, and server verification.
           </p>
         </div>
         <button
@@ -344,32 +332,26 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
               <div className="crypto-toggle-copy">
                 <strong>ascii-chat&apos;s custom end-to-end encryption</strong>
                 <small>
-                  Encrypt ascii-chat call traffic between this browser and the
-                  peer.
+                  Encrypt ascii-chat call traffic between this browser and the peer.
                 </small>
                 <small>
-                  Automatic enables ACIP encryption for WS and for password
-                  authentication. WSS uses TLS by default. Disabled keeps
-                  authentication available without ACIP payload encryption.
+                  Automatic enables ACIP encryption for WS and for password authentication. WSS uses TLS by default.
+                  Disabled keeps authentication available without ACIP payload encryption.
                 </small>
               </div>
               <select
                 aria-label="ascii-chat's custom end-to-end encryption"
-                value={
-                  draft.customEncryption === null
-                    ? "auto"
-                    : draft.customEncryption
-                      ? "on"
-                      : "off"
-                }
+                value={draft.customEncryption === null
+                  ? "auto"
+                  : draft.customEncryption
+                  ? "on"
+                  : "off"}
                 onChange={(event) =>
                   update({
-                    customEncryption:
-                      event.target.value === "auto"
-                        ? null
-                        : event.target.value === "on",
-                  })
-                }
+                    customEncryption: event.target.value === "auto"
+                      ? null
+                      : event.target.value === "on",
+                  })}
               >
                 <option value="auto">Automatic</option>
                 <option value="on">Enabled</option>
@@ -381,8 +363,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
               <div className="crypto-toggle-copy">
                 <strong>Require authentication</strong>
                 <small>
-                  Prove identity with a password, an identity key, or both when
-                  requested.
+                  Prove identity with a password, an identity key, or both when requested.
                 </small>
               </div>
               <button
@@ -394,8 +375,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                 onClick={() =>
                   update({
                     authenticationEnabled: !draft.authenticationEnabled,
-                  })
-                }
+                  })}
               />
             </div>
 
@@ -416,13 +396,12 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                 }}
               />
               <p className="crypto-help">
-                Optional. Use the same password as the server. Password plus
-                identity key enables both checks.
+                Optional. Use the same password as the server. Password plus identity key enables both checks.
               </p>
               {(authError || passwordError) && (
                 <p role="alert" className="crypto-error">
-                  {authError ||
-                    "Use a password between 8 and 255 characters, or clear the field."}
+                  {authError
+                    || "Use a password between 8 and 255 characters, or clear the field."}
                 </p>
               )}
             </div>
@@ -430,8 +409,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
             <div className="crypto-field">
               <span className="crypto-field-label">Private keys</span>
               <p className="crypto-help">
-                Choose which identity this browser presents. Keep multiple keys
-                here and switch without importing again.
+                Choose which identity this browser presents. Keep multiple keys here and switch without importing again.
               </p>
               <div className="crypto-key-actions">
                 <span className="crypto-help">
@@ -456,19 +434,13 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                   type="button"
                   className="crypto-row-button is-delete"
                   disabled={draft.privateKeys.length === 0}
-                  onClick={() =>
-                    update({ privateKeys: [], activePrivateKeyId: null })
-                  }
+                  onClick={() => update({ privateKeys: [], activePrivateKeyId: null })}
                 >
                   Delete all private keys
                 </button>
               </div>
               <div className="crypto-key-list">
-                {privateRows.length ? (
-                  privateRows
-                ) : (
-                  <p className="crypto-help">No private keys added yet.</p>
-                )}
+                {privateRows.length ? privateRows : <p className="crypto-help">No private keys added yet.</p>}
               </div>
               {privateEntryOpen && (
                 <div className="crypto-key-entry">
@@ -476,10 +448,9 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                     Unencrypted OpenSSH or OpenPGP Ed25519 private key
                   </div>
                   <p className="crypto-help">
-                    Both OpenSSH and OpenPGP Ed25519 private keys must be
-                    unencrypted. Other key algorithms are not supported in the
-                    browser. OpenPGP files may be armored (.asc) or binary
-                    (.gpg/.pgp); select binary keys with Choose file…
+                    Both OpenSSH and OpenPGP Ed25519 private keys must be unencrypted. Other key algorithms are not
+                    supported in the browser. OpenPGP files may be armored (.asc) or binary (.gpg/.pgp); select binary
+                    keys with Choose file…
                   </p>
                   <div className="crypto-input-action">
                     <input
@@ -492,9 +463,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                     <button
                       type="button"
                       className="crypto-add"
-                      onClick={() =>
-                        document.getElementById("private-key-file")?.click()
-                      }
+                      onClick={() => document.getElementById("private-key-file")?.click()}
                     >
                       Choose file…
                     </button>
@@ -521,8 +490,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                               );
                             }
                           },
-                        )
-                      }
+                        )}
                     />
                   </div>
                   <div className="crypto-field">
@@ -534,9 +502,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                       aria-label="Private key text"
                       placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"
                       value={privateContents}
-                      onChange={(event) =>
-                        setPrivateContents(event.target.value)
-                      }
+                      onChange={(event) => setPrivateContents(event.target.value)}
                     />
                     {privateError && (
                       <p role="alert" className="crypto-error">
@@ -546,17 +512,14 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                   </div>
                   <div className="crypto-key-actions">
                     <span className="crypto-help">
-                      Key contents stay in this browser profile. OpenPGP public
-                      keys may be armored (.asc) or binary (.gpg/.pgp); select
-                      binary keys with Choose file…
+                      Key contents stay in this browser profile. OpenPGP public keys may be armored (.asc) or binary
+                      (.gpg/.pgp); select binary keys with Choose file…
                     </span>
                     <button
                       type="button"
                       className="crypto-add"
-                      disabled={
-                        addingPrivateKey ||
-                        draft.privateKeys.length >= MAX_CRYPTO_KEYS
-                      }
+                      disabled={addingPrivateKey
+                        || draft.privateKeys.length >= MAX_CRYPTO_KEYS}
                       onClick={() => void addPrivateKey()}
                     >
                       {addingPrivateKey ? "Validating…" : "Add to list"}
@@ -569,10 +532,10 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
             <div className="crypto-warning">
               <span>◆</span>
               <span>
-                <b>Private key storage:</b> saving remembers the key contents in
-                this browser&apos;s local storage so both modes can use them.
-                Anyone with access to this browser profile can read them. Use a
-                dedicated key without a passphrase for this browser.
+                <b>Private key storage:</b>{" "}
+                saving remembers the key contents in this browser&apos;s local storage so both modes can use them.
+                Anyone with access to this browser profile can read them. Use a dedicated key without a passphrase for
+                this browser.
               </span>
             </div>
           </div>
@@ -587,8 +550,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                 Server verification keys
               </span>
               <p className="crypto-help">
-                Select the trusted public key for each service. An unmatched
-                identity is rejected.
+                Select the trusted public key for each service. An unmatched identity is rejected.
               </p>
               <div className="crypto-key-actions is-verification-actions">
                 <span className="crypto-help">
@@ -625,9 +587,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                 </button>
               </div>
               <div className="crypto-key-list">
-                {verificationRows.length ? (
-                  verificationRows
-                ) : (
+                {verificationRows.length ? verificationRows : (
                   <p className="crypto-help">
                     No server verification keys added yet.
                   </p>
@@ -648,8 +608,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                     onChange={(event) =>
                       setVerificationTarget(
                         event.target.value as VerificationKeyTarget,
-                      )
-                    }
+                      )}
                   >
                     <option value="client-server">Chat server</option>
                     <option value="discovery-service">Discovery service</option>
@@ -662,9 +621,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                       type="text"
                       placeholder="e.g. Home server"
                       value={verificationName}
-                      onChange={(event) =>
-                        setVerificationName(event.target.value)
-                      }
+                      onChange={(event) => setVerificationName(event.target.value)}
                     />
                   </div>
                   <div className="crypto-field">
@@ -681,8 +638,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                         onClick={() =>
                           document
                             .getElementById("verification-key-file")
-                            ?.click()
-                        }
+                            ?.click()}
                       >
                         Choose file…
                       </button>
@@ -709,8 +665,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                                 );
                               }
                             },
-                          )
-                        }
+                          )}
                       />
                     </div>
                     <textarea
@@ -718,9 +673,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                       aria-label="Verification key text"
                       placeholder="Paste public-key contents"
                       value={verificationContents}
-                      onChange={(event) =>
-                        setVerificationContents(event.target.value)
-                      }
+                      onChange={(event) => setVerificationContents(event.target.value)}
                     />
                     {verificationError && (
                       <p role="alert" className="crypto-error">
@@ -735,10 +688,8 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                     <button
                       type="button"
                       className="crypto-add"
-                      disabled={
-                        addingVerificationKey ||
-                        draft.verificationKeys.length >= MAX_CRYPTO_KEYS
-                      }
+                      disabled={addingVerificationKey
+                        || draft.verificationKeys.length >= MAX_CRYPTO_KEYS}
                       onClick={() => void addVerificationKey()}
                     >
                       {addingVerificationKey ? "Validating…" : "Add to list"}
@@ -752,8 +703,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
               <div className="crypto-toggle-copy">
                 <strong>Skip server identity verification</strong>
                 <small>
-                  Allow connecting without a matching trusted server key. This
-                  can expose you to impersonation.
+                  Allow connecting without a matching trusted server key. This can expose you to impersonation.
                 </small>
               </div>
               <button
@@ -765,8 +715,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                 onClick={() =>
                   update({
                     skipServerVerification: !draft.skipServerVerification,
-                  })
-                }
+                  })}
               />
             </div>
           </div>

@@ -1,10 +1,10 @@
-import { defineConfig } from "vite-plus";
 import react from "@vitejs/plugin-react";
-import sitemap from "vite-plugin-sitemap";
 import { execSync } from "child_process";
+import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
-import dotenv from "dotenv";
+import sitemap from "vite-plugin-sitemap";
+import { defineConfig } from "vite-plus";
 
 // Load .env file
 dotenv.config();

@@ -4,7 +4,8 @@
  * @ingroup options
  *
  * This header declares internal helper functions and global registry data
- * that are used by core.c and public_api.c. These are NOT part of the public API.
+ * that are used by core.c and public_api.c. These are NOT part of the public
+ * API.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
@@ -15,9 +16,9 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define OPTIONS_REGISTRY_CAPACITY 2048
 
-#include <ascii-chat/options/registry/common.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/options/builder.h>
+#include <ascii-chat/options/registry/common.h>
 #include <stdbool.h>
 #include <stddef.h>
 
@@ -47,7 +48,9 @@ void registry_init_size(void);
 const registry_entry_t *registry_find_entry_by_name(const char *long_name);
 const registry_entry_t *registry_find_entry_by_short(char short_name);
 option_descriptor_t registry_entry_to_descriptor(const registry_entry_t *entry);
-bool registry_entry_applies_to_mode(const registry_entry_t *entry, asciichat_mode_t mode, bool for_binary_help);
+bool registry_entry_applies_to_mode(const registry_entry_t *entry,
+                                    asciichat_mode_t mode,
+                                    bool for_binary_help);
 
 #ifdef __cplusplus
 }

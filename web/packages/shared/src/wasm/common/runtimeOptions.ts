@@ -39,7 +39,7 @@ export class RuntimeOptionsStore {
     if (this.listeners.size) this.frame = requestAnimationFrame(this.poll);
   };
 
-  readonly subscribe = (listener: () => void): (() => void) => {
+  readonly subscribe = (listener: () => void): () => void => {
     if (!this.listeners.size) this.notified = this.getSnapshot();
     this.listeners.add(listener);
     if (this.frame === null) this.frame = requestAnimationFrame(this.poll);
@@ -54,13 +54,12 @@ export class RuntimeOptionsStore {
 
   applyPatch(values: RuntimeValues, expectedRevision = -1): RuntimeSnapshot {
     const committed = new Options(this.module).patch(values, expectedRevision);
-    const snapshot =
-      this.snapshot?.revision === committed.revision
-        ? this.snapshot
-        : (this.snapshot = {
-            revision: committed.revision,
-            values: Object.freeze(committed.values),
-          });
+    const snapshot = this.snapshot?.revision === committed.revision
+      ? this.snapshot
+      : (this.snapshot = {
+        revision: committed.revision,
+        values: Object.freeze(committed.values),
+      });
     if (this.notified !== snapshot) {
       this.notified = snapshot;
       for (const listener of this.listeners) listener();

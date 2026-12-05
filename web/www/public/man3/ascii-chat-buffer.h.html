@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>buffer.h(3)</title>
   </head>
@@ -132,15 +132,13 @@
             size_t <b>buffer_process_reserved</b> (void)
             <br />
             <b>asciichat_error_t</b> <b>buffer_budget_reserve</b> (<b
-              >buffer_budget_t</b
-            >
+            >buffer_budget_t</b>
             *budget, size_t bytes)
             <br />
             void <b>buffer_budget_release</b> (<b>buffer_budget_t</b> *budget)
             <br />
             <b>asciichat_error_t</b> <b>buffer_acquire</b> (<b
-              >buffer_domain_t</b
-            >
+            >buffer_domain_t</b>
             *domain, size_t size, size_t alignment, void **out)
             <br />
             void * <b>buffer_alloc</b> (<b>buffer_domain_t</b> *domain, size_t
@@ -160,8 +158,7 @@
             void <b>buffer_unref</b> (const void *data)
             <br />
             <b>asciichat_error_t</b> <b>buffer_workspace_reserve</b> (<b
-              >buffer_workspace_t</b
-            >
+            >buffer_workspace_t</b>
             *workspace, <b>buffer_domain_t</b> *domain, size_t capacity)
             <br />
             void <b>buffer_workspace_destroy</b> (<b>buffer_workspace_t</b>
@@ -182,8 +179,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -193,8 +189,7 @@
             <a
               class="permalink"
               href="#_define_BUFFER_CONTROL_RESERVE___((size_t)8_*_1024_*_1024)"
-              >#define BUFFER_CONTROL_RESERVE ((size_t)8 * 1024 * 1024)</a
-            >
+            >#define BUFFER_CONTROL_RESERVE ((size_t)8 * 1024 * 1024)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>28</b> of file <b>buffer.h</b>.
@@ -204,8 +199,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_BUFFER_DEFAULT_ALIGNMENT___64u">
             <a class="permalink" href="#_define_BUFFER_DEFAULT_ALIGNMENT___64u"
-              >#define BUFFER_DEFAULT_ALIGNMENT 64u</a
-            >
+            >#define BUFFER_DEFAULT_ALIGNMENT 64u</a>
           </h2>
           <p class="Pp">
             Definition at line <b>26</b> of file <b>buffer.h</b>.
@@ -218,9 +212,8 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_BUFFER_DOMAIN_LIMIT___(">
             <a class="permalink" href="#_define_BUFFER_DOMAIN_LIMIT___("
-              >#define BUFFER_DOMAIN_LIMIT (<b>BUFFER_PROCESS_LIMIT</b> -
-              <b>BUFFER_CONTROL_RESERVE</b>)</a
-            >
+            >#define BUFFER_DOMAIN_LIMIT (<b>BUFFER_PROCESS_LIMIT</b> -
+              <b>BUFFER_CONTROL_RESERVE</b>)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>29</b> of file <b>buffer.h</b>.
@@ -235,8 +228,7 @@
             <a
               class="permalink"
               href="#_define_BUFFER_PROCESS_LIMIT___((size_t)512_*_1024_*_1024)"
-              >#define BUFFER_PROCESS_LIMIT ((size_t)512 * 1024 * 1024)</a
-            >
+            >#define BUFFER_PROCESS_LIMIT ((size_t)512 * 1024 * 1024)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>27</b> of file <b>buffer.h</b>.
@@ -245,8 +237,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_buffer_release(_data)">
             <a class="permalink" href="#_define_buffer_release(_data)"
-              >#define buffer_release( data)</a
-            >
+            >#define buffer_release( data)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>do {                                                                                                                 \
@@ -298,14 +289,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_">
-            <a class="permalink" href="#typedef_struct_"
-              >typedef struct <b>buffer_domain</b> <b>buffer_domain_t</b></a
-            >
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >buffer_domain</b> <b>buffer_domain_t</b></a>
           </h2>
           <p class="Pp">
             Owned, aligned payloads for synchronous and asynchronous media
@@ -340,8 +329,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -486,9 +474,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_*_buffer_alloc_(">
             <a class="permalink" href="#void_*_buffer_alloc_("
-              >void * buffer_alloc (<b>buffer_domain_t</b> * domain, size_t
-              size)</a
-            >
+            >void * buffer_alloc (<b>buffer_domain_t</b> * domain, size_t
+              size)</a>
           </h2>
           <p class="Pp">
             Convenience for typed C callers; failures set asciichat_errno and
@@ -535,8 +522,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_buffer_budget_release_(">
             <a class="permalink" href="#void_buffer_budget_release_("
-              >void buffer_budget_release (<b>buffer_budget_t</b> * budget)</a
-            >
+            >void buffer_budget_release (<b>buffer_budget_t</b> * budget)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>78</b> of file <b>buffer.c</b>.
@@ -563,8 +549,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> buffer_budget_reserve (<b
-              >buffer_budget_t</b
-            >
+            >buffer_budget_t</b>
             * budget, size_t bytes)
           </h2>
           <p class="Pp">
@@ -602,8 +587,7 @@
             <a
               class="permalink"
               href="#size_t_buffer_capacity_(const_void_*_data)"
-              >size_t buffer_capacity (const void * data)</a
-            >
+            >size_t buffer_capacity (const void * data)</a>
           </h2>
           <p class="Pp">
             Query only a live owning payload pointer (NULL returns zero).
@@ -692,8 +676,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_buffer_domain_close_(">
             <a class="permalink" href="#void_buffer_domain_close_("
-              >void buffer_domain_close (<b>buffer_domain_t</b> ** domain)</a
-            >
+            >void buffer_domain_close (<b>buffer_domain_t</b> ** domain)</a>
           </h2>
           <p class="Pp">
             Stop admissions and trim cached storage. Outstanding buffers keep
@@ -788,9 +771,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_buffer_domain_log_stats_(">
             <a class="permalink" href="#void_buffer_domain_log_stats_("
-              >void buffer_domain_log_stats (<b>buffer_domain_t</b> * domain,
-              const char * name)</a
-            >
+            >void buffer_domain_log_stats (<b>buffer_domain_t</b> * domain,
+              const char * name)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>382</b> of file <b>buffer.c</b>.
@@ -822,9 +804,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_buffer_domain_stats_(">
             <a class="permalink" href="#void_buffer_domain_stats_("
-              >void buffer_domain_stats (<b>buffer_domain_t</b> * domain,
-              <b>buffer_stats_t</b> * out)</a
-            >
+            >void buffer_domain_stats (<b>buffer_domain_t</b> * domain,
+              <b>buffer_stats_t</b> * out)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>371</b> of file <b>buffer.c</b>.
@@ -855,8 +836,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_buffer_domain_trim_(">
             <a class="permalink" href="#void_buffer_domain_trim_("
-              >void buffer_domain_trim (<b>buffer_domain_t</b> * domain)</a
-            >
+            >void buffer_domain_trim (<b>buffer_domain_t</b> * domain)</a>
           </h2>
           <p class="Pp">
             Maintenance operation; never called implicitly from the steady-state
@@ -909,8 +889,7 @@
         <section class="Ss">
           <h2 class="Ss" id="size_t_buffer_process_reserved_(void_)">
             <a class="permalink" href="#size_t_buffer_process_reserved_(void_)"
-              >size_t buffer_process_reserved (void )</a
-            >
+            >size_t buffer_process_reserved (void )</a>
           </h2>
           <p class="Pp">
             Definition at line <b>65</b> of file <b>buffer.c</b>.
@@ -975,8 +954,7 @@
             <a
               class="permalink"
               href="#const_void_*_buffer_share_(const_void_*_data)"
-              >const void * buffer_share (const void * data)</a
-            >
+            >const void * buffer_share (const void * data)</a>
           </h2>
           <p class="Pp">
             Acquire another immutable reference while an existing reference is
@@ -1012,8 +990,7 @@
         <section class="Ss">
           <h2 class="Ss" id="size_t_buffer_size_(const_void_*_data)">
             <a class="permalink" href="#size_t_buffer_size_(const_void_*_data)"
-              >size_t buffer_size (const void * data)</a
-            >
+            >size_t buffer_size (const void * data)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>273</b> of file <b>buffer.c</b>.
@@ -1046,8 +1023,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_buffer_system_cleanup_(void_)">
             <a class="permalink" href="#void_buffer_system_cleanup_(void_)"
-              >void buffer_system_cleanup (void )</a
-            >
+            >void buffer_system_cleanup (void )</a>
           </h2>
           <p class="Pp">
             Definition at line <b>418</b> of file <b>buffer.c</b>.
@@ -1075,8 +1051,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_buffer_system_init_(void_)">
             <a class="permalink" href="#void_buffer_system_init_(void_)"
-              >void buffer_system_init (void )</a
-            >
+            >void buffer_system_init (void )</a>
           </h2>
           <p class="Pp">
             Application startup/shutdown, serialized against starting/stopping
@@ -1127,8 +1102,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_buffer_unref_(const_void_*_data)">
             <a class="permalink" href="#void_buffer_unref_(const_void_*_data)"
-              >void buffer_unref (const void * data)</a
-            >
+            >void buffer_unref (const void * data)</a>
           </h2>
           <p class="Pp">
             Low-level release for ownership passed by value. Prefer
@@ -1193,9 +1167,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_buffer_workspace_destroy_(">
             <a class="permalink" href="#void_buffer_workspace_destroy_("
-              >void buffer_workspace_destroy (<b>buffer_workspace_t</b> *
-              workspace)</a
-            >
+            >void buffer_workspace_destroy (<b>buffer_workspace_t</b> *
+              workspace)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>364</b> of file <b>buffer.c</b>.
@@ -1222,8 +1195,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> buffer_workspace_reserve (<b
-              >buffer_workspace_t</b
-            >
+            >buffer_workspace_t</b>
             * workspace, <b>buffer_domain_t</b> * domain, size_t capacity)
           </h2>
           <p class="Pp">

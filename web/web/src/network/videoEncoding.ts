@@ -1,8 +1,4 @@
-import {
-  VideoUploadEncoder,
-  type CompressedVideoEncoding,
-  type VideoChunk,
-} from "./VideoUploadEncoder";
+import { type CompressedVideoEncoding, type VideoChunk, VideoUploadEncoder } from "./VideoUploadEncoder";
 export type VideoEncoding = "auto" | CompressedVideoEncoding | "raw";
 
 /** Explicit HEVC requests must never silently fall back to raw pixels. */
@@ -28,16 +24,15 @@ export async function selectVideoEncoder(
   output: (chunk: VideoChunk, codec: CompressedVideoEncoding) => void,
   after?: CompressedVideoEncoding,
 ): Promise<VideoUploadEncoder | null> {
-  const candidates: CompressedVideoEncoding[] =
-    encoding === "auto"
-      ? after === "h264"
-        ? []
-        : after === "hevc"
-          ? ["h264"]
-          : ["hevc", "h264"]
-      : encoding === "raw"
-        ? []
-        : [encoding];
+  const candidates: CompressedVideoEncoding[] = encoding === "auto"
+    ? after === "h264"
+      ? []
+      : after === "hevc"
+      ? ["h264"]
+      : ["hevc", "h264"]
+    : encoding === "raw"
+    ? []
+    : [encoding];
   for (const codec of candidates) {
     const encoder = new VideoUploadEncoder(
       (chunk) => output(chunk, codec),

@@ -1,11 +1,4 @@
-import React, {
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 interface TooltipProps {
@@ -55,14 +48,12 @@ export function Tooltip({
     const bounds = tooltip.getBoundingClientRect();
     const margin = 8;
     const offset = 12;
-    const left =
-      point.x + offset + bounds.width <= window.innerWidth - margin
-        ? point.x + offset
-        : point.x - offset - bounds.width;
-    const top =
-      point.y + offset + bounds.height <= window.innerHeight - margin
-        ? point.y + offset
-        : point.y - offset - bounds.height;
+    const left = point.x + offset + bounds.width <= window.innerWidth - margin
+      ? point.x + offset
+      : point.x - offset - bounds.width;
+    const top = point.y + offset + bounds.height <= window.innerHeight - margin
+      ? point.y + offset
+      : point.y - offset - bounds.height;
     setPosition({
       left: Math.max(
         margin,
@@ -99,8 +90,9 @@ export function Tooltip({
     },
     onMouseLeave: () => {
       cancelTimer();
-      if (!focusedRef.current)
+      if (!focusedRef.current) {
         timerRef.current = setTimeout(() => setVisible(false), 150);
+      }
     },
     onFocusCapture: (event: React.FocusEvent) => {
       cancelTimer();
@@ -125,30 +117,32 @@ export function Tooltip({
       <span aria-hidden="true">i</span>
     </button>
   );
-  const trigger = inline ? (
-    <span
-      ref={triggerRef as React.RefObject<HTMLSpanElement>}
-      className={helpLabel ? `${className} relative` : className}
-      {...handlers}
-    >
-      {children}
-      {help}
-    </span>
-  ) : (
-    <div
-      ref={triggerRef as React.RefObject<HTMLDivElement>}
-      className={helpLabel ? `${className} relative` : className}
-      {...handlers}
-    >
-      {children}
-      {help}
-    </div>
-  );
+  const trigger = inline
+    ? (
+      <span
+        ref={triggerRef as React.RefObject<HTMLSpanElement>}
+        className={helpLabel ? `${className} relative` : className}
+        {...handlers}
+      >
+        {children}
+        {help}
+      </span>
+    )
+    : (
+      <div
+        ref={triggerRef as React.RefObject<HTMLDivElement>}
+        className={helpLabel ? `${className} relative` : className}
+        {...handlers}
+      >
+        {children}
+        {help}
+      </div>
+    );
   return (
     <>
       {trigger}
-      {(visible || tooltipId) &&
-        createPortal(
+      {(visible || tooltipId)
+        && createPortal(
           <div
             id={tooltipId}
             ref={tooltipRef}

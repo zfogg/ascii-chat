@@ -1,7 +1,7 @@
-import { MAX_MEDIA_FILE_SIZE } from "./mediaUpload";
-import { FFmpeg } from "@ffmpeg/ffmpeg";
-import coreURL from "@ffmpeg/core?url";
 import wasmURL from "@ffmpeg/core/wasm?url";
+import coreURL from "@ffmpeg/core?url";
+import { FFmpeg } from "@ffmpeg/ffmpeg";
+import { MAX_MEDIA_FILE_SIZE } from "./mediaUpload";
 /** Lazy, same-origin FFmpeg worker; no media leaves the browser. */
 export async function transcodeMedia(
   file: File,
@@ -9,10 +9,11 @@ export async function transcodeMedia(
   status: (message: string) => void,
   allowNative = false,
 ) {
-  if (file.size > MAX_MEDIA_FILE_SIZE)
+  if (file.size > MAX_MEDIA_FILE_SIZE) {
     throw new Error(
       "Browser media inspection and conversion are limited to 8 GB. Trim or compress this file locally first.",
     );
+  }
   signal.throwIfAborted();
   const ffmpeg = new FFmpeg();
   const cancel = () => ffmpeg.terminate();
@@ -48,21 +49,21 @@ export async function transcodeMedia(
         };
         const audio = info.streams?.[0];
         const types: Record<string, string> = {
-          opus: 'audio/webm; codecs="opus"',
-          vorbis: 'audio/webm; codecs="vorbis"',
+          opus: "audio/webm; codecs=\"opus\"",
+          vorbis: "audio/webm; codecs=\"vorbis\"",
           mp3: "audio/mpeg",
         };
-        const type =
-          audio?.codec_name === "aac" && audio.profile === "LC"
-            ? 'audio/mp4; codecs="mp4a.40.2"'
-            : types[audio?.codec_name ?? ""];
+        const type = audio?.codec_name === "aac" && audio.profile === "LC"
+          ? "audio/mp4; codecs=\"mp4a.40.2\""
+          : types[audio?.codec_name ?? ""];
         if (
-          info.streams &&
-          (!audio ||
-            (type &&
-              document.createElement("audio").canPlayType(type) === "probably"))
-        )
+          info.streams
+          && (!audio
+            || (type
+              && document.createElement("audio").canPlayType(type) === "probably"))
+        ) {
           return file;
+        }
       }
     }
     status("Converting video and audio...");
@@ -93,13 +94,15 @@ export async function transcodeMedia(
       "+faststart",
       "output.mp4",
     ]);
-    if (result !== 0)
+    if (result !== 0) {
       throw new Error(
         "FFmpeg could not decode this file's video/audio tracks.",
       );
+    }
     const output = await ffmpeg.readFile("output.mp4");
-    if (typeof output === "string")
+    if (typeof output === "string") {
       throw new Error("Converter returned no video data.");
+    }
     return new Blob([new Uint8Array(output)], { type: "video/mp4" });
   } finally {
     signal.removeEventListener("abort", cancel);

@@ -3,13 +3,15 @@
  * @brief Network error handling utilities implementation
  */
 
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/network/errors.h>
 #include <ascii-chat/network/network.h>
-#include <ascii-chat/log/log.h>
 #include <string.h>
 
 bool network_error_is_local_rejection(asciichat_error_t code) {
-  return code == ERROR_INVALID_PARAM || code == ERROR_INVALID_FRAME || code == ERROR_NETWORK_SIZE || code == ERROR_BUFFER_OVERFLOW || code == ERROR_BUFFER_FULL || code == ERROR_MEMORY;
+  return code == ERROR_INVALID_PARAM || code == ERROR_INVALID_FRAME ||
+         code == ERROR_NETWORK_SIZE || code == ERROR_BUFFER_OVERFLOW ||
+         code == ERROR_BUFFER_FULL || code == ERROR_MEMORY;
 }
 network_error_action_t network_error_action(asciichat_error_t code) {
   switch (code) {
@@ -65,40 +67,51 @@ asciichat_error_t network_error_from_acip(uint8_t code) {
     return ERROR_INTERNAL;
   }
 }
-asciichat_error_t network_error_decode(packet_type_t type, const void *payload, size_t size) {
+asciichat_error_t network_error_decode(packet_type_t type, const void *payload,
+                                       size_t size) {
   asciichat_error_t code;
   if (!payload)
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Missing remote error payload");
   if (type == PACKET_TYPE_ACIP_ERROR) {
     if (size != sizeof(acip_error_t))
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid discovery error payload length");
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+                       "Invalid discovery error payload length");
     code = network_error_from_acip(((const acip_error_t *)payload)->error_code);
   } else if (type == PACKET_TYPE_ERROR_MESSAGE) {
     char message[MAX_ERROR_MESSAGE_LENGTH + 1];
-    asciichat_error_t result = packet_parse_error_message(payload, size, &code, message, sizeof(message), NULL);
+    asciichat_error_t result = packet_parse_error_message(
+        payload, size, &code, message, sizeof(message), NULL);
     if (result != ASCIICHAT_OK)
       return result;
     code = network_error_public_code(code);
     /* Preserve the server's sanitized diagnostic.  The previous code parsed
      * this message and then discarded it, making policy/protocol failures
      * indistinguishable from real authentication failures. */
-    return SET_ERRNO(code, "Remote request rejected: %s", message[0] ? message : asciichat_error_string(code));
+    return SET_ERRNO(code, "Remote request rejected: %s",
+                     message[0] ? message : asciichat_error_string(code));
   } else {
-    return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Unexpected rejection packet type");
+    return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+                     "Unexpected rejection packet type");
   }
-  return SET_ERRNO(code, "Remote request rejected: %s", asciichat_error_string(code));
+  return SET_ERRNO(code, "Remote request rejected: %s",
+                   asciichat_error_string(code));
 }
 
-asciichat_error_t send_error_packet(socket_t sockfd, asciichat_error_t error_code) {
-  return send_error_packet_message(sockfd, error_code, asciichat_error_string(error_code));
+asciichat_error_t send_error_packet(socket_t sockfd,
+                                    asciichat_error_t error_code) {
+  return send_error_packet_message(sockfd, error_code,
+                                   asciichat_error_string(error_code));
 }
 
-asciichat_error_t send_error_packet_message(socket_t sockfd, asciichat_error_t error_code, const char *message) {
+asciichat_error_t send_error_packet_message(socket_t sockfd,
+                                            asciichat_error_t error_code,
+                                            const char *message) {
   if (sockfd == INVALID_SOCKET_VALUE) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid socket");
   }
 
-  // Keep the legacy parameter for source compatibility; only allowlisted text goes on the wire.
+  // Keep the legacy parameter for source compatibility; only allowlisted text
+  // goes on the wire.
   (void)message;
 
   // Construct ACIP error packet
@@ -129,10 +142,13 @@ asciichat_error_t send_error_packet_message(socket_t sockfd, asciichat_error_t e
     error.error_code = ACIP_ERROR_INTERNAL;
     break;
   }
-  SAFE_STRNCPY(error.error_message, asciichat_error_string(network_error_public_code(error_code)), sizeof(error.error_message));
+  SAFE_STRNCPY(error.error_message,
+               asciichat_error_string(network_error_public_code(error_code)),
+               sizeof(error.error_message));
 
   // Send error packet
-  int result = send_packet(sockfd, PACKET_TYPE_ACIP_ERROR, &error, sizeof(error));
+  int result =
+      send_packet(sockfd, PACKET_TYPE_ACIP_ERROR, &error, sizeof(error));
   if (result < 0) {
     return SET_ERRNO(ERROR_NETWORK, "Failed to send error packet");
   }
@@ -140,11 +156,15 @@ asciichat_error_t send_error_packet_message(socket_t sockfd, asciichat_error_t e
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t check_and_record_rate_limit(rate_limiter_t *rate_limiter, const char *client_ip, rate_event_type_t event_type, bool *allowed) {
+asciichat_error_t check_and_record_rate_limit(rate_limiter_t *rate_limiter,
+                                              const char *client_ip,
+                                              rate_event_type_t event_type,
+                                              bool *allowed) {
   if (!allowed)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing rate-limit decision output");
   *allowed = false;
-  asciichat_error_t result = rate_limiter_check(rate_limiter, client_ip, event_type, NULL, allowed);
+  asciichat_error_t result =
+      rate_limiter_check(rate_limiter, client_ip, event_type, NULL, allowed);
   if (result != ASCIICHAT_OK) {
     *allowed = false;
     return result;
@@ -157,7 +177,10 @@ asciichat_error_t check_and_record_rate_limit(rate_limiter_t *rate_limiter, cons
   return result;
 }
 
-asciichat_error_t check_and_record_packet_rate_limit(rate_limiter_t *rate_limiter, const char *client_ip, packet_type_t packet_type, bool *allowed) {
+asciichat_error_t
+check_and_record_packet_rate_limit(rate_limiter_t *rate_limiter,
+                                   const char *client_ip,
+                                   packet_type_t packet_type, bool *allowed) {
   if (!allowed)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing rate-limit decision output");
   *allowed = false;
@@ -197,5 +220,6 @@ asciichat_error_t check_and_record_packet_rate_limit(rate_limiter_t *rate_limite
   }
 
   // Use the existing check_and_record_rate_limit function
-  return check_and_record_rate_limit(rate_limiter, client_ip, event_type, allowed);
+  return check_and_record_rate_limit(rate_limiter, client_ip, event_type,
+                                     allowed);
 }

@@ -22,13 +22,17 @@ static float face_follow_overlap(face_follow_rect_t a, face_follow_rect_t b) {
   return intersection / fmaxf(0.000001f, a.w * a.h + b.w * b.h - intersection);
 }
 
-void face_follow_observe(face_follow_state_t *state, const face_follow_detection_t *faces, size_t count, double now) {
+void face_follow_observe(face_follow_state_t *state,
+                         const face_follow_detection_t *faces, size_t count,
+                         double now) {
   int selected = -1;
   float best = -1;
   bool retain = state->tracking && now - state->last_seen < 1.5;
   for (size_t i = 0; i < count; i++) {
     face_follow_rect_t box = faces[i].box;
-    if (!isfinite(box.x) || !isfinite(box.y) || !isfinite(box.w) || !isfinite(box.h) || faces[i].confidence < 0.65f || box.w <= 0 || box.h <= 0)
+    if (!isfinite(box.x) || !isfinite(box.y) || !isfinite(box.w) ||
+        !isfinite(box.h) || faces[i].confidence < 0.65f || box.w <= 0 ||
+        box.h <= 0)
       continue;
     float cx = box.x + box.w * 0.5f, cy = box.y + box.h * 0.5f;
     float score;
@@ -37,7 +41,8 @@ void face_follow_observe(face_follow_state_t *state, const face_follow_detection
       float dy = cy - (state->face.y + state->face.h * 0.5f);
       float distance = sqrtf(dx * dx + dy * dy);
       float match = face_follow_overlap(box, state->face);
-      // A bystander must not steal the crop while the selected subject is absent.
+      // A bystander must not steal the crop while the selected subject is
+      // absent.
       if (match < 0.08f && distance > fmaxf(0.12f, state->face.w * 0.8f))
         continue;
       score = 3 * match - distance;
@@ -62,15 +67,20 @@ void face_follow_observe(face_follow_state_t *state, const face_follow_detection
   state->tracking = true;
   state->misses = 0;
   face_follow_rect_t box = state->face;
-  // Retain the source aspect ratio and let the face fill about two thirds of the view.
+  // Retain the source aspect ratio and let the face fill about two thirds of
+  // the view.
   float size = clampf(fmaxf(box.w * 1.8f, box.h * 1.6f), 0.35f, 1.0f);
   float cx = box.x + box.w * 0.5f;
   float cy = box.y + box.h * 0.55f;
-  // Measure against the last accepted face position, not the moving/clamped crop.
-  // Keep the entire composition fixed through breathing and detector box noise.
+  // Measure against the last accepted face position, not the moving/clamped
+  // crop. Keep the entire composition fixed through breathing and detector box
+  // noise.
   float dx = fabsf(cx - state->anchor_x) / state->target.w;
   float dy = fabsf(cy - state->anchor_y) / state->target.h;
-  if (state->pan_pending && (cx - state->anchor_x) * state->pan_direction_x + (cy - state->anchor_y) * state->pan_direction_y <= 0)
+  if (state->pan_pending &&
+      (cx - state->anchor_x) * state->pan_direction_x +
+              (cy - state->anchor_y) * state->pan_direction_y <=
+          0)
     state->pan_pending = false;
   if (dx < 0.12f && dy < 0.09f)
     state->pan_pending = false;
@@ -82,7 +92,8 @@ void face_follow_observe(face_follow_state_t *state, const face_follow_detection
   }
   // Large moves near the edge still need two or more consistent detections.
   double pan_grace = dx > 0.35f || dy > 0.25f ? 0.2 : 0.85;
-  bool pan = acquired || (state->pan_pending && now - state->pan_outside_since >= pan_grace);
+  bool pan = acquired || (state->pan_pending &&
+                          now - state->pan_outside_since >= pan_grace);
   float zoom_delta = logf(size / state->target.w);
   float zoom_change = fabsf(zoom_delta);
   if (state->zoom_pending && zoom_delta * state->zoom_direction <= 0)
@@ -94,7 +105,8 @@ void face_follow_observe(face_follow_state_t *state, const face_follow_detection
     state->zoom_outside_since = now;
     state->zoom_direction = zoom_delta;
   }
-  bool zoom = acquired || (state->zoom_pending && now - state->zoom_outside_since >= 1.2);
+  bool zoom = acquired ||
+              (state->zoom_pending && now - state->zoom_outside_since >= 1.2);
   if (pan) {
     state->anchor_x = cx;
     state->anchor_y = cy;
@@ -105,8 +117,10 @@ void face_follow_observe(face_follow_state_t *state, const face_follow_detection
     state->zoom_pending = false;
   }
   if (pan || zoom) {
-    state->target.x = clampf(state->anchor_x - state->target.w * 0.5f, 0, 1 - state->target.w);
-    state->target.y = clampf(state->anchor_y - state->target.h * 0.5f, 0, 1 - state->target.h);
+    state->target.x = clampf(state->anchor_x - state->target.w * 0.5f, 0,
+                             1 - state->target.w);
+    state->target.y = clampf(state->anchor_y - state->target.h * 0.5f, 0,
+                             1 - state->target.h);
   }
 }
 
@@ -133,8 +147,11 @@ void face_follow_tick(face_follow_state_t *state, double now, bool enabled) {
     cx = target.x + target.w * 0.5f;
   if (fabsf(cy - (target.y + target.h * 0.5f)) < 0.0001f)
     cy = target.y + target.h * 0.5f;
-  float size = expf(logf(state->crop.w) + (logf(target.w) - logf(state->crop.w)) * zoom);
+  float size =
+      expf(logf(state->crop.w) + (logf(target.w) - logf(state->crop.w)) * zoom);
   if (fabsf(size - target.w) < 0.0001f)
     size = target.w;
-  state->crop = (face_follow_rect_t){clampf(cx - size * 0.5f, 0, 1 - size), clampf(cy - size * 0.5f, 0, 1 - size), size, size};
+  state->crop =
+      (face_follow_rect_t){clampf(cx - size * 0.5f, 0, 1 - size),
+                           clampf(cy - size * 0.5f, 0, 1 - size), size, size};
 }

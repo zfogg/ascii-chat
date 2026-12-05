@@ -1,7 +1,4 @@
-import {
-  createWasmModule,
-  type ClientWasmBindings,
-} from "@ascii-chat/shared/wasm";
+import { type ClientWasmBindings, createWasmModule } from "@ascii-chat/shared/wasm";
 import type { BrowserErrorFrame } from "../errors/errorBus";
 
 const MAX_OPENPGP_KEY_FILE_BYTES = 1024 * 1024;
@@ -44,14 +41,15 @@ self.onmessage = async (
       module.FS.writeFile(path, contents, { mode: 0o600 });
       input = new TextEncoder().encode(path);
     } else if (
-      kind.startsWith("gpg-") &&
-      contents.startsWith(BINARY_OPENPGP_KEY_PREFIX)
+      kind.startsWith("gpg-")
+      && contents.startsWith(BINARY_OPENPGP_KEY_PREFIX)
     ) {
       const encoded = atob(contents.slice(BINARY_OPENPGP_KEY_PREFIX.length));
-      if (!encoded.length || encoded.length > MAX_OPENPGP_KEY_FILE_BYTES)
+      if (!encoded.length || encoded.length > MAX_OPENPGP_KEY_FILE_BYTES) {
         throw new Error(
           "Binary OpenPGP key file must be between 1 byte and 1 MiB",
         );
+      }
       input = Uint8Array.from(encoded, (character) => character.charCodeAt(0));
       binary = true;
     } else {
@@ -65,8 +63,9 @@ self.onmessage = async (
     } as const;
     const result = module.KeyParserBinding.parse(kinds[kind], binary, input);
     frames = result.frames;
-    if (result.code !== 0)
+    if (result.code !== 0) {
       throw new Error(frames[0]?.message ?? "Cannot parse browser key");
+    }
     const bytes = result.bytes;
     postMessageToWorker({ id, bytes: bytes.buffer }, [
       bytes.buffer as ArrayBuffer,

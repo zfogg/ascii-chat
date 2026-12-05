@@ -15,15 +15,13 @@ export default function SecuritySection({
         🔒 Security
       </Heading>
       <p className="leading-relaxed mb-4 text-base md:text-lg">
-        The discovery service uses the same crypto protocol and code as the
-        client/server. You can find more about the crypto protocol in the{" "}
+        The discovery service uses the same crypto protocol and code as the client/server. You can find more about the
+        crypto protocol in the{" "}
         <Link
           href={SITES.CRYPTO_DOCS}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() =>
-            handleLinkClick(SITES.CRYPTO_DOCS, "Crypto docs (security)")
-          }
+          onClick={() => handleLinkClick(SITES.CRYPTO_DOCS, "Crypto docs (security)")}
         >
           ascii-chat docs
         </Link>
@@ -36,8 +34,7 @@ export default function SecuritySection({
             handleLinkClick(
               SITES.MAIN + "/man1#SECURITY",
               "Man page SECURITY section",
-            )
-          }
+            )}
         >
           man page
         </Link>{" "}

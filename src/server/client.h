@@ -54,7 +54,8 @@ typedef struct server_context_t server_context_t;
  * - mutex: Legacy mutex (mostly replaced by rwlock)
  * - next_client_id: Monotonic counter for unique client IDs
  *
- * @note The hashtable uses client_id as key and points to elements in clients[] array.
+ * @note The hashtable uses client_id as key and points to elements in clients[]
+ * array.
  * @note next_client_id is atomic for thread-safe ID assignment.
  * @note All client access should go through find_client_by_id()
  *       to ensure proper locking.
@@ -78,8 +79,11 @@ extern rwlock_t g_client_manager_rwlock;
 extern bool g_client_manager_rwlock_initialized;
 
 // Client management functions
-client_info_t *add_transport_client(server_context_t *server_ctx, acip_transport_t *transport, const char *client_ip);
-int start_transport_client_threads(server_context_t *server_ctx, const char *client_id);
+client_info_t *add_transport_client(server_context_t *server_ctx,
+                                    acip_transport_t *transport,
+                                    const char *client_ip);
+int start_transport_client_threads(server_context_t *server_ctx,
+                                   const char *client_id);
 int remove_client(server_context_t *server_ctx, const char *client_id);
 client_info_t *find_client_by_id(const char *client_id);
 void cleanup_client_media_buffers(client_info_t *client);

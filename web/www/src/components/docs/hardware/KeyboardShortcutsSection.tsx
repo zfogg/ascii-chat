@@ -12,9 +12,8 @@ export default function KeyboardShortcutsSection() {
           Help & Documentation
         </Heading>
         <p className="docs-paragraph">
-          Press <code className="text-cyan-300">?</code> to toggle the
-          interactive keyboard shortcuts help TUI showing all available
-          commands.
+          Press <code className="text-cyan-300">?</code>{" "}
+          to toggle the interactive keyboard shortcuts help TUI showing all available commands.
         </p>
       </div>
 

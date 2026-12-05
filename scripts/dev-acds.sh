@@ -26,8 +26,8 @@ echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━�
 
 # Initial build
 if ! cmake --build build --target acds; then
-    echo -e "${RED}❌ Initial build failed${NC}"
-    exit 1
+	echo -e "${RED}❌ Initial build failed${NC}"
+	exit 1
 fi
 
 echo -e "${GREEN}✅ Build successful${NC}"
@@ -41,7 +41,7 @@ echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━�
 echo ""
 
 # Create inline rebuild script
-cat > /tmp/acds-rebuild.sh << 'REBUILD_SCRIPT'
+cat >/tmp/acds-rebuild.sh <<'REBUILD_SCRIPT'
 #!/bin/bash
 cd /home/zfogg/src/github.com/zfogg/ascii-chat
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -64,5 +64,5 @@ chmod +x /tmp/acds-rebuild.sh
 # Watch for changes and rebuild+restart
 # -r: restart command on file change
 # -c: clear screen before running
-find src/acds src/common lib/network lib/util/path.c \( -name 'options*.c' -o -name '*.h' \) 2>/dev/null | \
-    entr -rc /tmp/acds-rebuild.sh "$@"
+find src/acds src/common lib/network lib/util/path.c \( -name 'options*.c' -o -name '*.h' \) 2>/dev/null |
+	entr -rc /tmp/acds-rebuild.sh "$@"

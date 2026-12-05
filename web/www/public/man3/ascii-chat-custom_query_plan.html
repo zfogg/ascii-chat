@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>custom_query_plan(3)</title>
   </head>
@@ -72,15 +72,13 @@
         <section class="Ss">
           <h2 class="Ss" id="Action_Plan:_From_Zero_to_Merged">
             <a class="permalink" href="#Action_Plan:_From_Zero_to_Merged"
-              >Action Plan: From Zero to Merged</a
-            >
+            >Action Plan: From Zero to Merged</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Phase_1:_Foundation_(Commits_1-3)">
             <a class="permalink" href="#Phase_1:_Foundation_(Commits_1-3)"
-              >Phase 1: Foundation (Commits 1-3)</a
-            >
+            >Phase 1: Foundation (Commits 1-3)</a>
           </h2>
           <div class="Bd-indent">
             <b>STATUS: COMPLETE</b> - All items implemented in initial commit
@@ -119,8 +117,8 @@
               (6e4b546)
             </li>
             <li>
-              LLDBController in <b>src/tooling/query/lldb_controller.cpp</b
-              ><b> implements full LLDB SB API integration</b>
+              LLDBController in <b>src/tooling/query/lldb_controller.cpp</b><b>
+                implements full LLDB SB API integration</b>
             </li>
             <li>
               HTTP server uses single-threaded design with routes for /,
@@ -131,8 +129,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Phase_2:_Core_Features_(Commits_4-7)">
             <a class="permalink" href="#Phase_2:_Core_Features_(Commits_4-7)"
-              >Phase 2: Core Features (Commits 4-7)</a
-            >
+            >Phase 2: Core Features (Commits 4-7)</a>
           </h2>
           <div class="Bd-indent">
             <b>STATUS: COMPLETE</b> - All Phase 2 items implemented (4.x-7.x)
@@ -174,8 +171,7 @@
             </li>
             <li>
               queryVariable() method in <b>lldb_controller.cpp</b>:346-462<b>
-                handles file:line:name lookup</b
-              >
+                handles file:line:name lookup</b>
             </li>
             <li>
               Supports primitives, pointers, and struct member access via dot
@@ -255,8 +251,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Phase_3:_Build_Integration_(Commit_8)">
             <a class="permalink" href="#Phase_3:_Build_Integration_(Commit_8)"
-              >Phase 3: Build Integration (Commit 8)</a
-            >
+            >Phase 3: Build Integration (Commit 8)</a>
           </h2>
           <div class="Bd-indent">
             <b>STATUS: COMPLETE</b> - CMake integration working, tested on macOS
@@ -292,8 +287,8 @@
               linked to ascii-chat
             </li>
             <li>
-              Include path fixed to allow #include
-              &quot;<b>tooling/query/query.h</b>&quot;<b></b>
+              Include path fixed to allow #include &quot;<b
+              >tooling/query/query.h</b>&quot;<b></b>
             </li>
             <li>
               Requires code signing on macOS (entitlements in
@@ -309,8 +304,7 @@
             <a
               class="permalink"
               href="#Phase_4:_Platform_Testing_(Commits_9-11)"
-              >Phase 4: Platform Testing (Commits 9-11)</a
-            >
+            >Phase 4: Platform Testing (Commits 9-11)</a>
           </h2>
           <pre>
 [x] 9.1  Test on macOS ARM64 (Apple Silicon)
@@ -351,10 +345,10 @@
             </dd>
             <dt>3.</dt>
             <dd>
-              <b>src/tooling/query/main.cpp</b
-              ><b> - Fixed printf format specifiers using </b>llu<b>
-                with casts</b
-              >
+              <b>src/tooling/query/main.cpp</b><b>
+                - Fixed printf format specifiers using
+              </b>llu<b>
+                with casts</b>
             </dd>
             <dt>4.</dt>
             <dd>
@@ -398,8 +392,7 @@
             <a
               class="permalink"
               href="#Phase_5:_Testing_&amp;_Quality_(Commits_12-13)"
-              >Phase 5: Testing &amp; Quality (Commits 12-13)</a
-            >
+            >Phase 5: Testing &amp; Quality (Commits 12-13)</a>
           </h2>
           <div class="Bd-indent">
             <b>STATUS: COMPLETE</b> - Unit and integration tests created (commit
@@ -515,8 +508,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Phase_6:_Documentation_(Commit_14)">
             <a class="permalink" href="#Phase_6:_Documentation_(Commit_14)"
-              >Phase 6: Documentation (Commit 14)</a
-            >
+            >Phase 6: Documentation (Commit 14)</a>
           </h2>
           <div class="Bd-indent">
             <b>STATUS: COMPLETE</b> - All documentation in place
@@ -543,21 +535,19 @@
           <dl class="Bl-tag">
             <dt>&#x2022;</dt>
             <dd>
-              <b>docs/tooling/query.md</b
-              ><b>
+              <b>docs/tooling/query.md</b><b>
                 - User guide with quick start, key concepts, common workflows,
-                editor integration</b
-              >
+                editor integration</b>
             </dd>
             <dt>&#x2022;</dt>
             <dd>
-              <b>docs/tooling/query-api.md</b
-              ><b> - Full HTTP API reference for all endpoints</b>
+              <b>docs/tooling/query-api.md</b><b>
+                - Full HTTP API reference for all endpoints</b>
             </dd>
             <dt>&#x2022;</dt>
             <dd>
-              <b>docs/tooling/query-troubleshooting.md</b
-              ><b> - Common issues and solutions</b>
+              <b>docs/tooling/query-troubleshooting.md</b><b>
+                - Common issues and solutions</b>
             </dd>
           </dl>
           <dl class="Bl-tag">

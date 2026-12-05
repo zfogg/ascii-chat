@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>options.c(3)</title>
   </head>
@@ -136,16 +136,15 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x2699;&#xFE0F; Main entry point for unified options parsing with
           mode detection
         </p>
         <p class="Pp">
-          <b>Purpose</b>: Implements <b>options_init()</b
-          ><b> - the unified entry point that:</b>
+          <b>Purpose</b>: Implements <b>options_init()</b><b>
+            - the unified entry point that:</b>
         </p>
         <p class="Pp"></p>
         <dl class="Bl-tag">
@@ -205,12 +204,10 @@
         </dl>
         <p class="Pp">
           The stage helpers borrow options and parser state.
-          <b>options_init()</b
-          ><b>
+          <b>options_init()</b><b>
             owns the unified configuration and filtered argv array and releases
             both on errors. The configuration is released after validation; argv
-            survives deferred actions.</b
-          >
+            survives deferred actions.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp"><b>Error Handling</b>:</p>
@@ -230,15 +227,15 @@
         <p class="Pp"></p>
         <ul class="Bl-bullet">
           <li>
-            <b>options_init()</b
-            ><b> must be called exactly once before worker threads</b>
+            <b>options_init()</b><b>
+              must be called exactly once before worker threads</b>
           </li>
           <li>
             After <b>options_init()</b><b> completes, options are read-only</b>
           </li>
           <li>
-            Access via lock-free <b>GET_OPTION()</b
-            ><b> macro from worker threads</b>
+            Access via lock-free <b>GET_OPTION()</b><b>
+              macro from worker threads</b>
           </li>
           <li>Optional updates via options_set_*() functions</li>
         </ul>
@@ -251,16 +248,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_OPTIONS_LOG_FILENAME_BUFFER_SIZE___256">
             <a
               class="permalink"
               href="#_define_OPTIONS_LOG_FILENAME_BUFFER_SIZE___256"
-              >#define OPTIONS_LOG_FILENAME_BUFFER_SIZE 256</a
-            >
+            >#define OPTIONS_LOG_FILENAME_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">
             Definition at line <b>50</b> of file <b>lib/options/options.c</b>.
@@ -271,8 +266,7 @@
             <a
               class="permalink"
               href="#_define_OPTIONS_LONG_FORM_BUFFER_SIZE___256"
-              >#define OPTIONS_LONG_FORM_BUFFER_SIZE 256</a
-            >
+            >#define OPTIONS_LONG_FORM_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">
             Definition at line <b>52</b> of file <b>lib/options/options.c</b>.
@@ -283,8 +277,7 @@
             <a
               class="permalink"
               href="#_define_OPTIONS_LONG_FORM_EQ_BUFFER_SIZE___256"
-              >#define OPTIONS_LONG_FORM_EQ_BUFFER_SIZE 256</a
-            >
+            >#define OPTIONS_LONG_FORM_EQ_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">
             Definition at line <b>53</b> of file <b>lib/options/options.c</b>.
@@ -295,8 +288,7 @@
             <a
               class="permalink"
               href="#_define_OPTIONS_NORMALIZED_URL_BUFFER_SIZE___2048"
-              >#define OPTIONS_NORMALIZED_URL_BUFFER_SIZE 2048</a
-            >
+            >#define OPTIONS_NORMALIZED_URL_BUFFER_SIZE 2048</a>
           </h2>
           <p class="Pp">
             Definition at line <b>54</b> of file <b>lib/options/options.c</b>.
@@ -305,8 +297,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_OPTIONS_OPT_BUFFER_SIZE___64">
             <a class="permalink" href="#_define_OPTIONS_OPT_BUFFER_SIZE___64"
-              >#define OPTIONS_OPT_BUFFER_SIZE 64</a
-            >
+            >#define OPTIONS_OPT_BUFFER_SIZE 64</a>
           </h2>
           <p class="Pp">
             Definition at line <b>49</b> of file <b>lib/options/options.c</b>.
@@ -317,8 +308,7 @@
             <a
               class="permalink"
               href="#_define_OPTIONS_RESULT_BUFFER_SIZE___512"
-              >#define OPTIONS_RESULT_BUFFER_SIZE 512</a
-            >
+            >#define OPTIONS_RESULT_BUFFER_SIZE 512</a>
           </h2>
           <p class="Pp">
             Definition at line <b>51</b> of file <b>lib/options/options.c</b>.
@@ -328,14 +318,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_options_resolve_flip_x_(">
             <a class="permalink" href="#void_options_resolve_flip_x_("
-              >void options_resolve_flip_x (<b>options_t</b> * opts)</a
-            >
+            >void options_resolve_flip_x (<b>options_t</b> * opts)</a>
           </h2>
           <p class="Pp">
             Resolve source defaults without turning them into a user selection.

@@ -140,7 +140,7 @@ Clients fetch keys via HTTPS (CA-verified), then use them to verify TCP connecti
 **Local Dev**:
 
 ```bash
-bun run dev           # Watch mode with HMR
+bun run dev # Watch mode with HMR
 # Open http://localhost:5173 (or printed URL)
 ```
 
@@ -161,8 +161,8 @@ bun run dev           # Watch mode with HMR
 
 ```bash
 # Add specific files only (never git add . in web/)
-bun run format        # Auto-format before commit
-git add file1 file2   # Stage individually
+bun run format      # Auto-format before commit
+git add file1 file2 # Stage individually
 git commit -m "message"
 
 # Co-Author Claude changes with:

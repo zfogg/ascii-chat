@@ -2,28 +2,28 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define NETWORK_CONNECTION_PEER_BUFFER_SIZE 256
 
-#include <ascii-chat/otel.h>
-#include <ascii-chat/network/connection.h>
-#include <ascii-chat/network/tcp/server.h>
-#include <ascii-chat/network/tcp/async.h>
-#include <ascii-chat/network/websocket/server.h>
-#include <ascii-chat/network/packet/decoder.h>
-#include <ascii-chat/network/packet/parsing.h>
-#include <ascii-chat/network/crc32.h>
-#include <ascii-chat/network/network.h>
-#include <ascii-chat/network/parallel_connect.h>
 #include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/debug/named.h>
-#include <ascii-chat/network/acip/send.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/network/acip/security.h>
+#include <ascii-chat/network/acip/send.h>
+#include <ascii-chat/network/connection.h>
+#include <ascii-chat/network/crc32.h>
+#include <ascii-chat/network/network.h>
+#include <ascii-chat/network/packet/decoder.h>
+#include <ascii-chat/network/packet/parsing.h>
+#include <ascii-chat/network/parallel_connect.h>
 #include <ascii-chat/network/quic/quic.h>
-#include <libplatform/system.h>
+#include <ascii-chat/network/tcp/async.h>
+#include <ascii-chat/network/tcp/server.h>
+#include <ascii-chat/network/websocket/server.h>
+#include <ascii-chat/otel.h>
 #include <ascii-chat/thread_pool.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/ip.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/log/log.h>
+#include <libplatform/system.h>
 #include <string.h>
 
 #ifdef _WIN32
@@ -46,16 +46,19 @@ struct network_server {
   network_connection_t *connections;
   size_t count;
   atomic_t stopping, executing;
-  bool listener_initialized, websocket_initialized, websocket_started, quic_failed, webtransport_failed;
+  bool listener_initialized, websocket_initialized, websocket_started,
+      quic_failed, webtransport_failed;
 };
 
 /**
- * @brief network server is intentionally a small, concrete record. Fields such as `config`, `listener`, `websocket`,
- * `websocket_thread` give callers the identity and current value they need. It is normally borrowed from, or owned by,
- * the surrounding subsystem—not independently managed.
- * @brief network connection keeps the values that move through the subsystem: `server`, `callbacks`,
- * `callback_context`, `policy`. Some members are pointers into caller- or subsystem-owned memory, so lifetime follows
- * the API that populated them rather than the struct copy itself.
+ * @brief network server is intentionally a small, concrete record. Fields such
+ * as `config`, `listener`, `websocket`, `websocket_thread` give callers the
+ * identity and current value they need. It is normally borrowed from, or owned
+ * by, the surrounding subsystem—not independently managed.
+ * @brief network connection keeps the values that move through the subsystem:
+ * `server`, `callbacks`, `callback_context`, `policy`. Some members are
+ * pointers into caller- or subsystem-owned memory, so lifetime follows the API
+ * that populated them rather than the struct copy itself.
  */
 struct network_connection {
   network_server_t *server;
@@ -90,12 +93,8 @@ void *network_connection_context(network_connection_t *c) {
 void network_connection_set_context(network_connection_t *c, void *context) {
   atomic_ptr_store(&c->context, context);
 }
-const char *network_connection_peer(network_connection_t *c) {
-  return c->peer;
-}
-bool network_connection_secure(network_connection_t *c) {
-  return c->secure;
-}
+const char *network_connection_peer(network_connection_t *c) { return c->peer; }
+bool network_connection_secure(network_connection_t *c) { return c->secure; }
 network_connection_state_t network_connection_state(network_connection_t *c) {
   return atomic_load_int(&c->state);
 }
@@ -110,20 +109,27 @@ void network_connection_request_stop(network_connection_t *c) {
   acip_transport_interrupt(c->transport);
 }
 
-crypto_handshake_context_t *network_connection_handshake(network_connection_t *c) {
+crypto_handshake_context_t *
+network_connection_handshake(network_connection_t *c) {
   if (c->adopted_security)
     return &c->adopted_security->handshake;
   c->security_claimed = true;
   return &c->security.handshake;
 }
-asciichat_error_t network_connection_prepare_security(network_connection_t *c, bool server, const char *password) {
-  if (!c || c->security_claimed || network_connection_state(c) != NETWORK_NEGOTIATING)
-    return SET_ERRNO(ERROR_INVALID_STATE, "Connection security already configured");
+asciichat_error_t network_connection_prepare_security(network_connection_t *c,
+                                                      bool server,
+                                                      const char *password) {
+  if (!c || c->security_claimed ||
+      network_connection_state(c) != NETWORK_NEGOTIATING)
+    return SET_ERRNO(ERROR_INVALID_STATE,
+                     "Connection security already configured");
   c->security_claimed = c->security_options = true;
   /* QUIC protects its own endpoints, but ACIP encryption is also required
    * for the application identity and intermediary trust boundary. */
-  bool transport_satisfies_acip_encryption = c->secure && acip_transport_get_type(c->transport) != ACIP_TRANSPORT_QUIC;
-  asciichat_error_t result = acip_security_init_options(&c->security, server, transport_satisfies_acip_encryption, password);
+  bool transport_satisfies_acip_encryption =
+      c->secure && acip_transport_get_type(c->transport) != ACIP_TRANSPORT_QUIC;
+  asciichat_error_t result = acip_security_init_options(
+      &c->security, server, transport_satisfies_acip_encryption, password);
   if (result == ASCIICHAT_OK && !server) {
     crypto_handshake_context_t *ctx = &c->security.handshake;
     SAFE_STRNCPY(ctx->server_hostname, c->peer, sizeof(ctx->server_hostname));
@@ -133,7 +139,10 @@ asciichat_error_t network_connection_prepare_security(network_connection_t *c, b
   return result;
 }
 
-static network_connection_t *connection_create(network_server_t *s, acip_transport_t *transport, const char *peer, bool secure, bool ready) {
+static network_connection_t *connection_create(network_server_t *s,
+                                               acip_transport_t *transport,
+                                               const char *peer, bool secure,
+                                               bool ready) {
   network_connection_t *c = SAFE_CALLOC(1, sizeof(*c), network_connection_t *);
   if (!c)
     return NULL;
@@ -152,7 +161,8 @@ static network_connection_t *connection_create(network_server_t *s, acip_transpo
     c->callback_context = s->config.user_data;
     c->decoder.max_payload = s->config.max_payload;
     mutex_lock(&s->registry_mutex);
-    if (atomic_load_bool(&s->stopping) || s->count >= s->config.max_connections) {
+    if (atomic_load_bool(&s->stopping) ||
+        s->count >= s->config.max_connections) {
       mutex_unlock(&s->registry_mutex);
       NAMED_UNREGISTER(&c->state);
       SAFE_FREE(c);
@@ -167,7 +177,8 @@ static network_connection_t *connection_create(network_server_t *s, acip_transpo
   return c;
 }
 
-void network_server_foreach(network_server_t *s, network_connection_visit_fn visit, void *context) {
+void network_server_foreach(network_server_t *s,
+                            network_connection_visit_fn visit, void *context) {
   if (!s || !visit)
     return;
   network_connection_t *snapshot[NETWORK_CONNECTION_LIMIT];
@@ -260,37 +271,51 @@ static asciichat_error_t connection_open(network_connection_t *c) {
   if (c->opened)
     return ASCIICHAT_OK;
   c->opened = true;
-  return c->callbacks.open ? c->callbacks.open(c, c->callback_context) : ASCIICHAT_OK;
+  return c->callbacks.open ? c->callbacks.open(c, c->callback_context)
+                           : ASCIICHAT_OK;
 }
 
-static asciichat_error_t connection_packet(const void *data, size_t length, void *arg) {
+static asciichat_error_t connection_packet(const void *data, size_t length,
+                                           void *arg) {
   ASCII_OTEL_SCOPE(NETWORK_PACKET_DISPATCH);
   network_connection_t *c = arg;
   if (atomic_load_int(&c->state) >= NETWORK_CLOSING)
     return SET_ERRNO(ERROR_NETWORK, "Connection is stopping");
   packet_header_t header;
   memcpy(&header, data, sizeof(header));
-  packet_envelope_t envelope = {.type = NET_TO_HOST_U16(header.type), .data = (uint8_t *)data + sizeof(header), .len = length - sizeof(header)};
+  packet_envelope_t envelope = {.type = NET_TO_HOST_U16(header.type),
+                                .data = (uint8_t *)data + sizeof(header),
+                                .len = length - sizeof(header)};
   asciichat_error_t result = ASCIICHAT_OK;
-  if (!c->authenticated_peer && network_connection_state(c) == NETWORK_READY && c->transport->crypto_ctx && c->transport->crypto_ctx->encrypt_data) {
-    acip_transport_type_t transport_type = acip_transport_get_type(c->transport);
-    bool backend_decrypted = !c->stream && (transport_type == ACIP_TRANSPORT_TCP || transport_type == ACIP_TRANSPORT_QUIC);
+  if (!c->authenticated_peer && network_connection_state(c) == NETWORK_READY &&
+      c->transport->crypto_ctx && c->transport->crypto_ctx->encrypt_data) {
+    acip_transport_type_t transport_type =
+        acip_transport_get_type(c->transport);
+    bool backend_decrypted =
+        !c->stream && (transport_type == ACIP_TRANSPORT_TCP ||
+                       transport_type == ACIP_TRANSPORT_QUIC);
     if (envelope.type != PACKET_TYPE_ENCRYPTED && !backend_decrypted)
-      return SET_ERRNO(ERROR_CRYPTO, "Plaintext application packet on encrypted connection");
+      return SET_ERRNO(ERROR_CRYPTO,
+                       "Plaintext application packet on encrypted connection");
     if (envelope.type == PACKET_TYPE_ENCRYPTED)
       result = packet_decrypt_envelope(&envelope, c->transport->crypto_ctx);
     if (result == ASCIICHAT_OK && envelope.allocated_buffer) {
       const packet_header_t *inner = envelope.allocated_buffer;
-      if (NET_TO_HOST_U64(inner->magic) != PACKET_MAGIC || envelope.type == PACKET_TYPE_ENCRYPTED || asciichat_crc32(envelope.data, envelope.len) != NET_TO_HOST_U32(inner->crc32))
+      if (NET_TO_HOST_U64(inner->magic) != PACKET_MAGIC ||
+          envelope.type == PACKET_TYPE_ENCRYPTED ||
+          asciichat_crc32(envelope.data, envelope.len) !=
+              NET_TO_HOST_U32(inner->crc32))
         result = SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid encrypted packet");
     }
   }
-  ASCII_OTEL_PACKET(envelope.type, envelope.len, "dispatch", acip_transport_get_type(c->transport));
+  ASCII_OTEL_PACKET(envelope.type, envelope.len, "dispatch",
+                    acip_transport_get_type(c->transport));
   ASCII_OTEL_ATTR_INT("acip.wire.packet.type", NET_TO_HOST_U16(header.type));
   ASCII_OTEL_ATTR_INT("acip.wire.packet.size", (int64_t)length);
   c->last_packet = time_get_ns();
   if (result == ASCIICHAT_OK && !envelope.consumed)
-    result = c->callbacks.packet(c, envelope.type, envelope.data, envelope.len, c->callback_context);
+    result = c->callbacks.packet(c, envelope.type, envelope.data, envelope.len,
+                                 c->callback_context);
   buffer_release(envelope.allocated_buffer);
   return result;
 }
@@ -307,14 +332,16 @@ static uint64_t connection_deadline(network_connection_t *c) {
   return !end ? 0 : now >= end ? 1 : (end - now) / NS_PER_MS_INT + 1;
 }
 
-static void connection_notify_error(network_connection_t *c, asciichat_error_t reason) {
+static void connection_notify_error(network_connection_t *c,
+                                    asciichat_error_t reason) {
   // A closed backend can retain queued bytes until teardown. Enqueuing a
   // reliable rejection there would delay producer shutdown behind dead output.
   if (!acip_transport_is_connected(c->transport))
     return;
   asciichat_errno_scope_t scope = errno_scope_begin();
   asciichat_error_t result = acip_send_error(c->transport, reason, NULL);
-  if (result == ASCIICHAT_OK && acip_transport_get_type(c->transport) == ACIP_TRANSPORT_WEBSOCKET)
+  if (result == ASCIICHAT_OK &&
+      acip_transport_get_type(c->transport) == ACIP_TRANSPORT_WEBSOCKET)
     result = acip_websocket_transport_flush(c->transport, 500 * NS_PER_MS_INT);
   if (result == ASCIICHAT_OK && c->stream) {
     // This runs on a worker. Give the event loop time to deliver the rejection
@@ -322,14 +349,16 @@ static void connection_notify_error(network_connection_t *c, asciichat_error_t r
     uint64_t deadline = time_get_ns() + 500 * NS_PER_MS_INT;
     while (platform_event_stream_queued_bytes(c->stream)) {
       if (time_get_ns() >= deadline) {
-        result = SET_ERRNO(ERROR_NETWORK_TIMEOUT, "Connection rejection did not drain");
+        result = SET_ERRNO(ERROR_NETWORK_TIMEOUT,
+                           "Connection rejection did not drain");
         break;
       }
       platform_sleep_ms(1);
     }
   }
   if (result != ASCIICHAT_OK)
-    log_debug("Could not send connection error to %s: %s", c->peer, asciichat_error_format(NULL, result));
+    log_debug("Could not send connection error to %s: %s", c->peer,
+              asciichat_error_format(NULL, result));
   errno_scope_end(scope, ASCIICHAT_ERRNO_HANDLED);
 }
 
@@ -339,8 +368,10 @@ static void connection_work(void *arg) {
   if (c->result == ASCIICHAT_OK && c->input_length) {
     uint64_t previous_packet = c->last_packet;
     bool partial = packet_decoder_pending(&c->decoder);
-    c->result = packet_decoder_feed(&c->decoder, c->input, c->input_length, connection_packet, c);
-    if (packet_decoder_pending(&c->decoder) && (!partial || previous_packet != c->last_packet))
+    c->result = packet_decoder_feed(&c->decoder, c->input, c->input_length,
+                                    connection_packet, c);
+    if (packet_decoder_pending(&c->decoder) &&
+        (!partial || previous_packet != c->last_packet))
       c->partial_since = time_get_ns();
     if (!packet_decoder_pending(&c->decoder))
       c->partial_since = 0;
@@ -348,35 +379,44 @@ static void connection_work(void *arg) {
   if (c->result != ASCIICHAT_OK && c->server && c->stream)
     connection_notify_error(c, c->result);
 }
-static void stream_done(platform_event_stream_t *stream, void *arg, bool closing) {
+static void stream_done(platform_event_stream_t *stream, void *arg,
+                        bool closing) {
   network_connection_t *c = arg;
   if (closing)
     return;
-  if (c->result != ASCIICHAT_OK || network_connection_state(c) >= NETWORK_CLOSING) {
-    platform_event_stream_close(stream, c->result != ASCIICHAT_OK ? c->result : ERROR_NETWORK);
+  if (c->result != ASCIICHAT_OK ||
+      network_connection_state(c) >= NETWORK_CLOSING) {
+    platform_event_stream_close(
+        stream, c->result != ASCIICHAT_OK ? c->result : ERROR_NETWORK);
     return;
   }
-  asciichat_error_t result = platform_event_stream_deadline(stream, connection_deadline(c));
+  asciichat_error_t result =
+      platform_event_stream_deadline(stream, connection_deadline(c));
   if (result == ASCIICHAT_OK)
     result = platform_event_stream_resume(stream);
   if (result != ASCIICHAT_OK)
     platform_event_stream_close(stream, result);
 }
-static void stream_read(platform_event_stream_t *stream, const void *data, size_t length, void *arg) {
+static void stream_read(platform_event_stream_t *stream, const void *data,
+                        size_t length, void *arg) {
   network_connection_t *c = arg;
   c->input = data;
   c->input_length = length;
-  asciichat_error_t result = platform_event_stream_work(stream, connection_work, stream_done, c);
+  asciichat_error_t result =
+      platform_event_stream_work(stream, connection_work, stream_done, c);
   if (result != ASCIICHAT_OK)
     platform_event_stream_close(stream, result);
 }
 static void stream_closed(void *arg, asciichat_error_t reason) {
   network_connection_t *c = arg;
-  log_debug("TCP connection %s closed: %s", c->peer, asciichat_error_format(NULL, reason));
+  log_debug("TCP connection %s closed: %s", c->peer,
+            asciichat_error_format(NULL, reason));
   c->result = reason;
   acip_async_tcp_transport_detach(c->transport);
   c->stream = NULL;
-  if (platform_event_loop_work(c->server->listener.event_loop, connection_finish, connection_free, c) != ASCIICHAT_OK) {
+  if (platform_event_loop_work(c->server->listener.event_loop,
+                               connection_finish, connection_free,
+                               c) != ASCIICHAT_OK) {
     c->cleanup_failed = true;
     network_server_request_stop(c->server);
   }
@@ -387,9 +427,11 @@ static void listener_accept(platform_event_stream_t *stream, void *arg) {
   struct sockaddr_storage address;
   socklen_t length = sizeof(address);
   if (platform_event_stream_peer(stream, &address, &length) == ASCIICHAT_OK)
-    format_ip_address(address.ss_family, (struct sockaddr *)&address, peer, sizeof(peer));
+    format_ip_address(address.ss_family, (struct sockaddr *)&address, peer,
+                      sizeof(peer));
   acip_transport_t *transport = acip_async_tcp_transport_create(stream, NULL);
-  network_connection_t *c = transport ? connection_create(s, transport, peer, false, false) : NULL;
+  network_connection_t *c =
+      transport ? connection_create(s, transport, peer, false, false) : NULL;
   if (!c) {
     if (transport) {
       acip_async_tcp_transport_detach(transport);
@@ -399,11 +441,13 @@ static void listener_accept(platform_event_stream_t *stream, void *arg) {
     return;
   }
   c->stream = stream;
-  asciichat_error_t result = platform_event_stream_start(stream, stream_read, stream_closed, c);
+  asciichat_error_t result =
+      platform_event_stream_start(stream, stream_read, stream_closed, c);
   if (result == ASCIICHAT_OK)
     result = platform_event_stream_deadline(stream, connection_deadline(c));
   if (result == ASCIICHAT_OK)
-    result = platform_event_stream_work(stream, connection_work, stream_done, c);
+    result =
+        platform_event_stream_work(stream, connection_work, stream_done, c);
   if (result != ASCIICHAT_OK)
     platform_event_stream_close(stream, result);
 }
@@ -419,7 +463,9 @@ static void *connection_receive(void *arg) {
   if (c->server)
     errno_scope_end(open_scope, ASCIICHAT_ERRNO_HANDLED);
   c->transport->receive_timeout_ns = 100 * NS_PER_MS_INT;
-  while (result == ASCIICHAT_OK && !APP_CALLBACK_BOOL(should_exit) && (!c->server || !atomic_load_bool(&c->server->stopping)) && network_connection_state(c) < NETWORK_CLOSING) {
+  while (result == ASCIICHAT_OK && !APP_CALLBACK_BOOL(should_exit) &&
+         (!c->server || !atomic_load_bool(&c->server->stopping)) &&
+         network_connection_state(c) < NETWORK_CLOSING) {
     if (connection_deadline(c) == 1) {
       result = ERROR_NETWORK_TIMEOUT;
       if (c->server)
@@ -449,7 +495,8 @@ static void *connection_receive(void *arg) {
     buffer_release(allocation);
     errno_scope_end(scope, ASCIICHAT_ERRNO_HANDLED);
   }
-  log_debug("Connection %s receive stopped: %s", c->peer, asciichat_error_format(NULL, result));
+  log_debug("Connection %s receive stopped: %s", c->peer,
+            asciichat_error_format(NULL, result));
   acip_transport_close(c->transport);
   c->result = result;
   if (c->server) {
@@ -460,19 +507,25 @@ static void *connection_receive(void *arg) {
 }
 static void *websocket_accept(void *arg) {
   websocket_client_context_t *ctx = arg;
-  network_connection_t *c = connection_create(ctx->user_data, ctx->transport, ctx->client_ip, ctx->is_secure, false);
+  network_connection_t *c = connection_create(
+      ctx->user_data, ctx->transport, ctx->client_ip, ctx->is_secure, false);
   if (!c)
     acip_transport_destroy(ctx->transport);
   SAFE_FREE(ctx);
   return c ? connection_receive(c) : NULL;
 }
-static asciichat_error_t server_adopt(network_server_t *s, acip_transport_t *transport, const char *peer, bool secure, bool ready) {
+static asciichat_error_t server_adopt(network_server_t *s,
+                                      acip_transport_t *transport,
+                                      const char *peer, bool secure,
+                                      bool ready) {
   if (!s || !transport)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing adopted connection");
-  network_connection_t *c = connection_create(s, transport, peer, secure, ready);
+  network_connection_t *c =
+      connection_create(s, transport, peer, secure, ready);
   if (!c)
     return SET_ERRNO(ERROR_RESOURCE_EXHAUSTED, "Cannot admit peer connection");
-  asciichat_error_t result = thread_pool_spawn(s->peers, connection_receive, c, 0, "network_peer");
+  asciichat_error_t result =
+      thread_pool_spawn(s->peers, connection_receive, c, 0, "network_peer");
   if (result != ASCIICHAT_OK) {
     c->transport = NULL;
     connection_finish(c);
@@ -480,10 +533,15 @@ static asciichat_error_t server_adopt(network_server_t *s, acip_transport_t *tra
   }
   return result;
 }
-asciichat_error_t network_server_adopt(network_server_t *s, acip_transport_t *transport, const char *peer, bool secure) {
+asciichat_error_t network_server_adopt(network_server_t *s,
+                                       acip_transport_t *transport,
+                                       const char *peer, bool secure) {
   return server_adopt(s, transport, peer, secure, true);
 }
-asciichat_error_t network_server_adopt_negotiating(network_server_t *s, acip_transport_t *transport, const char *peer, bool secure) {
+asciichat_error_t network_server_adopt_negotiating(network_server_t *s,
+                                                   acip_transport_t *transport,
+                                                   const char *peer,
+                                                   bool secure) {
   return server_adopt(s, transport, peer, secure, false);
 }
 static void *websocket_run(void *arg) {
@@ -501,9 +559,11 @@ static void server_tick(void *arg) {
   mutex_unlock(&s->registry_mutex);
   for (size_t i = 0; i < count; ++i)
     platform_event_stream_close(closing[i], ASCIICHAT_OK);
-  quic_endpoint_t *listeners[] = {s->config.quic_endpoint, s->config.webtransport_endpoint};
+  quic_endpoint_t *listeners[] = {s->config.quic_endpoint,
+                                  s->config.webtransport_endpoint};
   bool *failed[] = {&s->quic_failed, &s->webtransport_failed};
-  for (size_t listener = 0; listener < 2 && !atomic_load_bool(&s->stopping); ++listener) {
+  for (size_t listener = 0; listener < 2 && !atomic_load_bool(&s->stopping);
+       ++listener) {
     if (!listeners[listener] || *failed[listener])
       continue;
     for (unsigned i = 0; i < 16; ++i) {
@@ -515,7 +575,8 @@ static void server_tick(void *arg) {
         break;
       }
       if (result != ASCIICHAT_OK) {
-        log_warn("QUIC listener stopped accepting: %s", asciichat_error_format(NULL, result));
+        log_warn("QUIC listener stopped accepting: %s",
+                 asciichat_error_format(NULL, result));
         *failed[listener] = true;
         errno_scope_end(scope, ASCIICHAT_ERRNO_HANDLED);
         break;
@@ -525,11 +586,14 @@ static void server_tick(void *arg) {
       char peer[INET6_ADDRSTRLEN] = "";
       result = quic_transport_peer_address(transport, &address, &length);
       if (result == ASCIICHAT_OK)
-        result = format_ip_address(address.ss_family, (const struct sockaddr *)&address, peer, sizeof(peer));
+        result = format_ip_address(address.ss_family,
+                                   (const struct sockaddr *)&address, peer,
+                                   sizeof(peer));
       if (result == ASCIICHAT_OK)
         result = network_server_adopt_negotiating(s, transport, peer, true);
       if (result != ASCIICHAT_OK) {
-        log_debug("Cannot admit QUIC peer: %s", asciichat_error_format(NULL, result));
+        log_debug("Cannot admit QUIC peer: %s",
+                  asciichat_error_format(NULL, result));
         acip_transport_destroy(transport);
       }
       errno_scope_end(scope, ASCIICHAT_ERRNO_HANDLED);
@@ -540,15 +604,20 @@ static void server_tick(void *arg) {
   else if (s->config.tick)
     s->config.tick(s->config.tick_context);
 }
-asciichat_error_t network_server_create(const network_server_config_t *config, network_server_t **out) {
+asciichat_error_t network_server_create(const network_server_config_t *config,
+                                        network_server_t **out) {
   if (!config || !out || !config->callbacks.packet)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Missing network server configuration");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Missing network server configuration");
   *out = NULL;
   network_server_t *s = SAFE_CALLOC(1, sizeof(*s), network_server_t *);
   if (!s)
     return SET_ERRNO(ERROR_MEMORY, "Cannot allocate network server");
   s->config = *config;
-  s->config.max_connections = config->max_connections ? MIN(config->max_connections, NETWORK_CONNECTION_LIMIT) : NETWORK_CONNECTION_LIMIT;
+  s->config.max_connections =
+      config->max_connections
+          ? MIN(config->max_connections, NETWORK_CONNECTION_LIMIT)
+          : NETWORK_CONNECTION_LIMIT;
   if (!s->config.handshake_timeout_ms)
     s->config.handshake_timeout_ms = 30000;
   if (!s->config.partial_timeout_ms)
@@ -577,7 +646,9 @@ asciichat_error_t network_server_create(const network_server_config_t *config, n
   s->listener_initialized = result == ASCIICHAT_OK;
   if (result == ASCIICHAT_OK && config->websocket_enabled) {
     websocket_server_config_t ws = {.port = config->websocket_port,
-                                    .bind_address = config->ipv4_address ? config->ipv4_address : config->ipv6_address,
+                                    .bind_address = config->ipv4_address
+                                                        ? config->ipv4_address
+                                                        : config->ipv6_address,
                                     .client_handler = websocket_accept,
                                     .user_data = s,
                                     .tls_cert_path = config->tls_cert_path,
@@ -594,9 +665,11 @@ asciichat_error_t network_server_create(const network_server_config_t *config, n
 }
 asciichat_error_t network_server_start(network_server_t *s) {
   if (!s || atomic_load_bool(&s->stopping))
-    return SET_ERRNO(ERROR_INVALID_STATE, "Network server stopped before startup");
+    return SET_ERRNO(ERROR_INVALID_STATE,
+                     "Network server stopped before startup");
   if (s->websocket_initialized && !s->websocket_started) {
-    asciichat_error_t result = platform_thread_create(&s->websocket_thread, "websocket_io", websocket_run, &s->websocket);
+    asciichat_error_t result = platform_thread_create(
+        &s->websocket_thread, "websocket_io", websocket_run, &s->websocket);
     if (result != ASCIICHAT_OK)
       return result;
     s->websocket_started = true;
@@ -606,7 +679,8 @@ asciichat_error_t network_server_start(network_server_t *s) {
 asciichat_error_t network_server_run(network_server_t *s) {
   int expected = false;
   if (!s || !atomic_cas_int(&s->executing, &expected, true))
-    return SET_ERRNO(ERROR_INVALID_STATE, "Network server already has an execution owner");
+    return SET_ERRNO(ERROR_INVALID_STATE,
+                     "Network server already has an execution owner");
   asciichat_error_t result = tcp_server_run(&s->listener);
   atomic_store_bool(&s->executing, false);
   return result;
@@ -624,7 +698,8 @@ asciichat_error_t network_server_stop(network_server_t *s) {
     return ASCIICHAT_OK;
   network_server_request_stop(s);
   if (atomic_load_bool(&s->executing))
-    return SET_ERRNO(ERROR_THREAD, "Join the network execution owner before releasing server dependencies");
+    return SET_ERRNO(ERROR_THREAD, "Join the network execution owner before "
+                                   "releasing server dependencies");
   network_server_foreach(s, stop_connection, NULL);
   if (s->websocket_started) {
     atomic_store_bool(&s->websocket.running, false);
@@ -652,7 +727,9 @@ asciichat_error_t network_server_stop(network_server_t *s) {
     }
     c = next;
   }
-  return s->count ? SET_ERRNO(ERROR_THREAD, "Connections still retain server dependencies") : ASCIICHAT_OK;
+  return s->count ? SET_ERRNO(ERROR_THREAD,
+                              "Connections still retain server dependencies")
+                  : ASCIICHAT_OK;
 }
 void network_server_destroy(network_server_t **owner) {
   if (!owner || !*owner)
@@ -686,34 +763,50 @@ const network_server_config_t *network_server_config(network_server_t *s) {
 
 static bool connect_cancelled(void *data) {
   const network_connect_config_t *config = data;
-  return APP_CALLBACK_BOOL(should_exit) || (config && config->should_exit_callback && config->should_exit_callback(config->callback_data));
+  return APP_CALLBACK_BOOL(should_exit) ||
+         (config && config->should_exit_callback &&
+          config->should_exit_callback(config->callback_data));
 }
-static asciichat_error_t connection_open_tcp(const char *name, const connection_endpoint_t *endpoint, const network_connect_config_t *settings, crypto_context_t *crypto, acip_transport_t **out) {
+static asciichat_error_t
+connection_open_tcp(const char *name, const connection_endpoint_t *endpoint,
+                    const network_connect_config_t *settings,
+                    crypto_context_t *crypto, acip_transport_t **out) {
   (void)name;
   socket_t socket = INVALID_SOCKET_VALUE;
   parallel_connect_config_t config = {
-      .hostname = endpoint->host, .port = endpoint->port, .timeout_ms = settings ? settings->timeout_ms : 3000, .should_exit_callback = connect_cancelled, .callback_data = (void *)settings};
+      .hostname = endpoint->host,
+      .port = endpoint->port,
+      .timeout_ms = settings ? settings->timeout_ms : 3000,
+      .should_exit_callback = connect_cancelled,
+      .callback_data = (void *)settings};
   asciichat_error_t result = parallel_connect(&config, &socket);
   if (result != ASCIICHAT_OK)
     return result;
   *out = acip_async_tcp_client_create(&socket, crypto);
   if (socket != INVALID_SOCKET_VALUE)
     socket_close(socket);
-  return *out ? ASCIICHAT_OK : SET_ERRNO(ERROR_NETWORK, "Cannot adopt connected TCP socket");
+  return *out ? ASCIICHAT_OK
+              : SET_ERRNO(ERROR_NETWORK, "Cannot adopt connected TCP socket");
 }
 
-static asciichat_error_t connection_open_quic(const connection_endpoint_t *endpoint, const network_connect_config_t *settings, quic_endpoint_t **owner, acip_transport_t **transport) {
+static asciichat_error_t
+connection_open_quic(const connection_endpoint_t *endpoint,
+                     const network_connect_config_t *settings,
+                     quic_endpoint_t **owner, acip_transport_t **transport) {
   struct sockaddr_storage remote, local;
   socklen_t remote_length = 0, local_length = sizeof(local);
   asciichat_errno_scope_t scope = errno_scope_begin();
-  asciichat_error_t result = parse_numeric_socket_address(endpoint->host, endpoint->port, &remote, &remote_length);
+  asciichat_error_t result = parse_numeric_socket_address(
+      endpoint->host, endpoint->port, &remote, &remote_length);
   if (result != ASCIICHAT_OK) {
     errno_scope_end(scope, ASCIICHAT_ERRNO_DISMISSED);
     char resolved[INET_ADDRSTRLEN];
-    result = platform_resolve_hostname_to_ipv4(endpoint->host, resolved, sizeof(resolved));
+    result = platform_resolve_hostname_to_ipv4(endpoint->host, resolved,
+                                               sizeof(resolved));
     if (result != ASCIICHAT_OK)
       return result;
-    result = parse_numeric_socket_address(resolved, endpoint->port, &remote, &remote_length);
+    result = parse_numeric_socket_address(resolved, endpoint->port, &remote,
+                                          &remote_length);
   } else {
     errno_scope_end(scope, ASCIICHAT_ERRNO_HANDLED);
   }
@@ -722,7 +815,10 @@ static asciichat_error_t connection_open_quic(const connection_endpoint_t *endpo
   socket_t route = socket_create("quic_route", remote.ss_family, SOCK_DGRAM, 0);
   if (route == INVALID_SOCKET_VALUE)
     return SET_ERRNO(ERROR_NETWORK, "Cannot determine QUIC local route");
-  if (socket_connect(route, (const struct sockaddr *)&remote, remote_length) != 0 || socket_getsockname(route, (struct sockaddr *)&local, &local_length) != 0) {
+  if (socket_connect(route, (const struct sockaddr *)&remote, remote_length) !=
+          0 ||
+      socket_getsockname(route, (struct sockaddr *)&local, &local_length) !=
+          0) {
     socket_close(route);
     return SET_ERRNO(ERROR_NETWORK, "Cannot determine QUIC local route");
   }
@@ -733,16 +829,20 @@ static asciichat_error_t connection_open_quic(const connection_endpoint_t *endpo
     ((struct sockaddr_in6 *)&local)->sin6_port = 0;
   else
     return SET_ERRNO(ERROR_NETWORK, "Unsupported QUIC local route");
-  quic_config_t config = {.ca_file = settings ? settings->tls_ca_file : NULL,
-                          .enable_datagrams = true,
-                          .prefer_audio_datagrams = settings && settings->quic_audio_datagrams,
-                          .prefer_visual_datagrams = settings && settings->quic_visual_datagrams};
-  result = quic_endpoint_open((struct sockaddr *)&local, local_length, false, &config, owner);
+  quic_config_t config = {
+      .ca_file = settings ? settings->tls_ca_file : NULL,
+      .enable_datagrams = true,
+      .prefer_audio_datagrams = settings && settings->quic_audio_datagrams,
+      .prefer_visual_datagrams = settings && settings->quic_visual_datagrams};
+  result = quic_endpoint_open((struct sockaddr *)&local, local_length, false,
+                              &config, owner);
   if (result == ASCIICHAT_OK)
-    result = quic_connect(*owner, (struct sockaddr *)&remote, remote_length, endpoint->host, transport);
+    result = quic_connect(*owner, (struct sockaddr *)&remote, remote_length,
+                          endpoint->host, transport);
   if (result == ASCIICHAT_OK) {
     uint64_t start = time_get_ns();
-    uint64_t timeout = (settings ? (uint64_t)settings->timeout_ms : 10000) * NS_PER_MS_INT;
+    uint64_t timeout =
+        (settings ? (uint64_t)settings->timeout_ms : 10000) * NS_PER_MS_INT;
     for (;;) {
       acip_transport_capabilities_t capabilities;
       asciichat_errno_scope_t attempt_scope = errno_scope_begin();
@@ -752,10 +852,14 @@ static asciichat_error_t connection_open_quic(const connection_endpoint_t *endpo
         break;
       }
       bool cancelled = connect_cancelled((void *)settings);
-      if (result != ERROR_INVALID_STATE || cancelled || time_get_ns() - start >= timeout) {
+      if (result != ERROR_INVALID_STATE || cancelled ||
+          time_get_ns() - start >= timeout) {
         if (result == ERROR_INVALID_STATE) {
           errno_scope_end(attempt_scope, ASCIICHAT_ERRNO_DISMISSED);
-          result = cancelled ? SET_ERRNO(ERROR_NETWORK_CONNECT, "QUIC connection cancelled") : SET_ERRNO(ERROR_NETWORK_TIMEOUT, "QUIC TLS connection timed out");
+          result = cancelled ? SET_ERRNO(ERROR_NETWORK_CONNECT,
+                                         "QUIC connection cancelled")
+                             : SET_ERRNO(ERROR_NETWORK_TIMEOUT,
+                                         "QUIC TLS connection timed out");
         } else {
           errno_scope_end(attempt_scope, ASCIICHAT_ERRNO_HANDLED);
         }
@@ -774,53 +878,81 @@ static asciichat_error_t connection_open_quic(const connection_endpoint_t *endpo
       (void)quic_endpoint_stop(*owner);
       asciichat_error_t cleanup = quic_endpoint_destroy(owner);
       if (cleanup != ASCIICHAT_OK || *owner)
-        return SET_ERRNO(ERROR_THREAD, "Cannot clean up failed QUIC connection");
+        return SET_ERRNO(ERROR_THREAD,
+                         "Cannot clean up failed QUIC connection");
     }
     return SET_ERRNO(result, "QUIC connection establishment failed");
   }
   return result;
 }
 
-asciichat_error_t network_connection_open(const char *name, const char *address, uint16_t port, const network_connect_config_t *settings, network_connection_t **out, connection_endpoint_t *resolved) {
+asciichat_error_t
+network_connection_open(const char *name, const char *address, uint16_t port,
+                        const network_connect_config_t *settings,
+                        network_connection_t **out,
+                        connection_endpoint_t *resolved) {
   ASCII_OTEL_SCOPE(CONNECTION_CREATE);
   if (!out)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing connection output");
   *out = NULL;
   if (connect_cancelled((void *)settings))
-    return SET_ERRNO(ERROR_NETWORK_CONNECT, "Connection establishment cancelled");
+    return SET_ERRNO(ERROR_NETWORK_CONNECT,
+                     "Connection establishment cancelled");
   connection_endpoint_t endpoint;
-  asciichat_error_t result = connection_endpoint_resolve(address, port, &endpoint);
+  asciichat_error_t result =
+      connection_endpoint_resolve(address, port, &endpoint);
   if (result != ASCIICHAT_OK)
     return result;
   acip_transport_t *transport = NULL;
   quic_endpoint_t *quic_endpoint = NULL;
-  ASCII_OTEL_ATTR_STRING("network.connection.endpoint_protocol", endpoint.protocol == CONNECTION_ENDPOINT_WEBSOCKET ? "websocket" : endpoint.protocol == CONNECTION_ENDPOINT_QUIC ? "quic" : "tcp");
+  ASCII_OTEL_ATTR_STRING(
+      "network.connection.endpoint_protocol",
+      endpoint.protocol == CONNECTION_ENDPOINT_WEBSOCKET ? "websocket"
+      : endpoint.protocol == CONNECTION_ENDPOINT_QUIC    ? "quic"
+                                                         : "tcp");
   ASCII_OTEL_ATTR_INT("server.port", endpoint.port);
-  ASCII_OTEL_ATTR_INT("network.connection.timeout_ms", settings ? settings->timeout_ms : endpoint.protocol == CONNECTION_ENDPOINT_WEBSOCKET ? 15000 : 3000);
+  ASCII_OTEL_ATTR_INT("network.connection.timeout_ms",
+                      settings ? settings->timeout_ms
+                      : endpoint.protocol == CONNECTION_ENDPOINT_WEBSOCKET
+                          ? 15000
+                          : 3000);
   if (endpoint.protocol == CONNECTION_ENDPOINT_QUIC) {
-    result = connection_open_quic(&endpoint, settings, &quic_endpoint, &transport);
+    result =
+        connection_open_quic(&endpoint, settings, &quic_endpoint, &transport);
     if (result != ASCIICHAT_OK)
       return result;
-    log_info("Connected to %s:%u using native QUIC", endpoint.host, (unsigned)endpoint.port);
+    log_info("Connected to %s:%u using native QUIC", endpoint.host,
+             (unsigned)endpoint.port);
   } else if (endpoint.protocol == CONNECTION_ENDPOINT_WEBSOCKET) {
-    transport = acip_websocket_client_transport_create(name, endpoint.input, NULL);
+    transport =
+        acip_websocket_client_transport_create(name, endpoint.input, NULL);
   } else {
     result = connection_open_tcp(name, &endpoint, settings, NULL, &transport);
     if (result != ASCIICHAT_OK)
       return result;
   }
   if (!transport)
-    return SET_ERRNO(ERROR_NETWORK_CONNECT, "Cannot establish connection to %s", address);
+    return SET_ERRNO(ERROR_NETWORK_CONNECT, "Cannot establish connection to %s",
+                     address);
   if (endpoint.protocol == CONNECTION_ENDPOINT_WEBSOCKET) {
-    uint64_t deadline = time_get_ns() + (settings ? (uint64_t)settings->timeout_ms * NS_PER_MS_INT : 15 * NS_PER_SEC_INT);
-    while (!acip_transport_is_connected(transport) && time_get_ns() < deadline && !connect_cancelled((void *)settings))
+    uint64_t deadline =
+        time_get_ns() + (settings
+                             ? (uint64_t)settings->timeout_ms * NS_PER_MS_INT
+                             : 15 * NS_PER_SEC_INT);
+    while (!acip_transport_is_connected(transport) &&
+           time_get_ns() < deadline && !connect_cancelled((void *)settings))
       platform_sleep_ms(10);
     if (!acip_transport_is_connected(transport)) {
       acip_transport_destroy(transport);
-      return SET_ERRNO(ERROR_NETWORK_CONNECT, "WebSocket establishment failed or cancelled");
+      return SET_ERRNO(ERROR_NETWORK_CONNECT,
+                       "WebSocket establishment failed or cancelled");
     }
   }
-  network_connection_t *c = connection_create(NULL, transport, endpoint.host, endpoint.protocol == CONNECTION_ENDPOINT_QUIC || strncmp(endpoint.input, "wss://", sizeof("wss://") - 1) == 0, false);
+  network_connection_t *c = connection_create(
+      NULL, transport, endpoint.host,
+      endpoint.protocol == CONNECTION_ENDPOINT_QUIC ||
+          strncmp(endpoint.input, "wss://", sizeof("wss://") - 1) == 0,
+      false);
   if (!c) {
     acip_transport_destroy(transport);
     if (quic_endpoint) {
@@ -837,17 +969,25 @@ asciichat_error_t network_connection_open(const char *name, const char *address,
   ascii_otel_metric(ASCII_OTEL_METRIC_CONNECTION_ESTABLISHED, 1);
   return ASCIICHAT_OK;
 }
-asciichat_error_t network_connection_adopt(acip_transport_t *transport, network_connection_t **out) {
+asciichat_error_t network_connection_adopt(acip_transport_t *transport,
+                                           network_connection_t **out) {
   if (!transport || !out)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Missing connection adoption parameters");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Missing connection adoption parameters");
   *out = connection_create(NULL, transport, "peer", true, true);
-  return *out ? ASCIICHAT_OK : SET_ERRNO(ERROR_MEMORY, "Cannot own authenticated transport");
+  return *out ? ASCIICHAT_OK
+              : SET_ERRNO(ERROR_MEMORY, "Cannot own authenticated transport");
 }
-asciichat_error_t network_connection_adopt_negotiating(acip_transport_t *transport, const char *peer, bool secure, network_connection_t **out) {
+asciichat_error_t
+network_connection_adopt_negotiating(acip_transport_t *transport,
+                                     const char *peer, bool secure,
+                                     network_connection_t **out) {
   if (!transport || !out)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Missing connection adoption parameters");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Missing connection adoption parameters");
   *out = connection_create(NULL, transport, peer, secure, false);
-  return *out ? ASCIICHAT_OK : SET_ERRNO(ERROR_MEMORY, "Cannot own negotiating transport");
+  return *out ? ASCIICHAT_OK
+              : SET_ERRNO(ERROR_MEMORY, "Cannot own negotiating transport");
 }
 void network_connection_destroy(network_connection_t **owner) {
   if (!owner || !*owner)
@@ -863,9 +1003,13 @@ uint8_t network_connection_crypto_mode(network_connection_t *c) {
   return c->adopted_security ? c->adopted_security->mode : c->security.mode;
 }
 
-asciichat_error_t network_connection_run(network_connection_t *c, const network_connection_callbacks_t *callbacks, void *context) {
+asciichat_error_t
+network_connection_run(network_connection_t *c,
+                       const network_connection_callbacks_t *callbacks,
+                       void *context) {
   if (!c || c->server || !callbacks || !callbacks->packet || c->opened)
-    return SET_ERRNO(ERROR_INVALID_STATE, "Connection already has an execution owner");
+    return SET_ERRNO(ERROR_INVALID_STATE,
+                     "Connection already has an execution owner");
   c->callbacks = *callbacks;
   c->callback_context = context;
   connection_receive(c);

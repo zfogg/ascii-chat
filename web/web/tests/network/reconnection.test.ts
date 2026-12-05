@@ -9,8 +9,9 @@ let bridge: SocketBridge | undefined;
 afterEach(async () => {
   bridge?.close();
   server?.clients.forEach((client) => client.terminate());
-  if (server)
+  if (server) {
     await new Promise<void>((resolve) => server!.close(() => resolve()));
+  }
   server = undefined;
   bridge = undefined;
 });

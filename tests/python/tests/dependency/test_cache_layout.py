@@ -21,19 +21,36 @@ project(docker_cache_root NONE)
 include("{ROOT.as_posix()}/cmake/init/DependencyCache.cmake")
 file(WRITE "${{CMAKE_BINARY_DIR}}/paths.txt"
     "${{ASCIICHAT_DEPS_CACHE_ROOT}}\n${{ASCIICHAT_DEPS_CACHE_DIR}}\n")
-''', encoding="utf-8")
-    command = ["cmake", "-S", str(source), "-B", str(tmp_path / "build"), "-DCMAKE_BUILD_TYPE=Debug"]
+''',
+        encoding="utf-8",
+    )
+    command = [
+        "cmake",
+        "-S",
+        str(source),
+        "-B",
+        str(tmp_path / "build"),
+        "-DCMAKE_BUILD_TYPE=Debug",
+    ]
     expected = source / ".deps-cache" / "docker" / architecture
     if explicit_root:
         expected = tmp_path / "mounted cache"
         command.append(f"-DASCIICHAT_DEPS_CACHE_ROOT={expected}")
-    subprocess.run(command, check=True, capture_output=True, text=True, env=dict(os.environ, DOCKER_OS=architecture))
+    subprocess.run(
+        command,
+        check=True,
+        capture_output=True,
+        text=True,
+        env=dict(os.environ, DOCKER_OS=architecture),
+    )
     actual = (tmp_path / "build" / "paths.txt").read_text(encoding="utf-8").splitlines()
     assert actual == [expected.as_posix(), (expected / "Debug").as_posix()]
 
 
 @pytest.mark.parametrize("layout", ["default", "flat", "normalized-flat", "custom"])
-@pytest.mark.parametrize("partition", ["native", "docker/amd64", "docker/arm64", "wsl/Arch", "wsl/Ubuntu"])
+@pytest.mark.parametrize(
+    "partition", ["native", "docker/amd64", "docker/arm64", "wsl/Arch", "wsl/Ubuntu"]
+)
 def test_dependency_cache_layout(tmp_path, layout, partition):
     source = tmp_path / "source"
     source.mkdir()
@@ -53,10 +70,17 @@ project(cache_layout NONE)
 include("{ROOT.as_posix()}/cmake/init/DependencyCache.cmake")
 file(WRITE "${{CMAKE_BINARY_DIR}}/paths.txt"
     "${{ASCIICHAT_DEPS_CACHE_DIR}}\n${{FETCHCONTENT_BASE_DIR}}\n")
-''', encoding="utf-8")
+''',
+        encoding="utf-8",
+    )
     command = [
-        "cmake", "-S", str(source), "-B", str(tmp_path / "build"),
-        "-DCMAKE_BUILD_TYPE=Debug", f"-DASCIICHAT_DEPS_CACHE_ROOT={cache}",
+        "cmake",
+        "-S",
+        str(source),
+        "-B",
+        str(tmp_path / "build"),
+        "-DCMAKE_BUILD_TYPE=Debug",
+        f"-DASCIICHAT_DEPS_CACHE_ROOT={cache}",
     ]
     if configured:
         command.append(f"-DASCIICHAT_DEPS_CACHE_DIR={configured}")
@@ -88,7 +112,9 @@ include("{ROOT.as_posix()}/cmake/utils/Patching.cmake")
 apply_patch(TARGET_DIR "${{CMAKE_CURRENT_SOURCE_DIR}}/example-dependency"
     PATCH_FILE "${{CMAKE_CURRENT_SOURCE_DIR}}/change.patch"
     PATCH_NUM 0 DESCRIPTION "Fixture patch")
-''', encoding="utf-8")
+''',
+        encoding="utf-8",
+    )
     build = tmp_path / "build"
     command = ["cmake", "-S", str(source), "-B", str(build)]
     for _ in range(2):

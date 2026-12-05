@@ -35,13 +35,15 @@
  * This file contains BearSSL tools utilities adapted to work with in-memory
  * PEM data instead of files. Original code from BearSSL tools (ISC license).
  *
- * These utilities are used for loading system CA certificates for TLS validation.
+ * These utilities are used for loading system CA certificates for TLS
+ * validation.
  *
  * @note BearSSL adaptation: Original BearSSL tools read PEM data from files.
  *       This version works with in-memory PEM data for better flexibility.
  *
- * @note Trust anchors: Trust anchors are root CA certificates used for TLS validation.
- *       Loaded from system CA certificate store and used to validate server certificates.
+ * @note Trust anchors: Trust anchors are root CA certificates used for TLS
+ * validation. Loaded from system CA certificate store and used to validate
+ * server certificates.
  *
  * @note Memory management: Trust anchors contain dynamically allocated memory.
  *       Must call free_ta_contents() for each anchor and free anchor_list.buf.
@@ -68,22 +70,25 @@ extern "C" {
  * @brief Vector type for trust anchors
  *
  * Dynamic array of trust anchors, used to accumulate root CA certificates
- * for TLS validation. Trust anchors are loaded from system CA certificate store.
+ * for TLS validation. Trust anchors are loaded from system CA certificate
+ * store.
  *
  * @note Structure fields:
  *       - buf: Pointer to array of trust anchors (dynamically allocated)
  *       - ptr: Current number of trust anchors in array
  *       - len: Total capacity of array (may be larger than ptr)
  *
- * @note Memory management: buf must be allocated with malloc() and freed with free().
- *       Each trust anchor must be freed with free_ta_contents() before freeing buf.
+ * @note Memory management: buf must be allocated with malloc() and freed with
+ * free(). Each trust anchor must be freed with free_ta_contents() before
+ * freeing buf.
  *
  * @ingroup crypto
  */
 typedef struct {
-  br_x509_trust_anchor *buf; /**< Array of trust anchors (dynamically allocated) */
-  size_t ptr;                /**< Current number of trust anchors */
-  size_t len;                /**< Total capacity of array */
+  br_x509_trust_anchor
+      *buf;   /**< Array of trust anchors (dynamically allocated) */
+  size_t ptr; /**< Current number of trust anchors */
+  size_t len; /**< Total capacity of array */
 } anchor_list;
 
 /**
@@ -100,7 +105,8 @@ typedef struct {
 
 /**
  * @brief Read trust anchors from PEM-encoded data in memory
- * @param dst Pointer to anchor_list to append trust anchors to (must not be NULL)
+ * @param dst Pointer to anchor_list to append trust anchors to (must not be
+ * NULL)
  * @param pem_data Pointer to PEM-encoded certificate data (must not be NULL)
  * @param pem_len Length of PEM data in bytes (must be > 0)
  * @return Number of trust anchors successfully decoded and added, or 0 on error
@@ -109,8 +115,9 @@ typedef struct {
  * to BearSSL trust anchors. The trust anchors are appended to the provided
  * anchor_list.
  *
- * @note PEM format: Accepts PEM-encoded certificates (-----BEGIN CERTIFICATE-----).
- *       Supports multiple certificates in single PEM data (concatenated).
+ * @note PEM format: Accepts PEM-encoded certificates (-----BEGIN
+ * CERTIFICATE-----). Supports multiple certificates in single PEM data
+ * (concatenated).
  *
  * @note Trust anchor parsing: Parses each certificate in PEM data and creates
  *       trust anchor structure. Appends trust anchors to anchor_list.
@@ -121,15 +128,18 @@ typedef struct {
  * @note Error handling: Returns 0 on error (parse error, memory error, etc.).
  *       Partially parsed trust anchors are retained (not rolled back).
  *
- * @warning Memory management: Trust anchors contain dynamically allocated memory.
- *          Must call free_ta_contents() for each anchor and free anchor_list.buf.
+ * @warning Memory management: Trust anchors contain dynamically allocated
+ * memory. Must call free_ta_contents() for each anchor and free
+ * anchor_list.buf.
  *
  * @warning PEM data format: PEM data must be valid PEM-encoded certificates.
  *          Invalid PEM data may cause parse errors or crashes.
  *
  * @ingroup crypto
  */
-size_t read_trust_anchors_from_memory(anchor_list *dst, const unsigned char *pem_data, size_t pem_len);
+size_t read_trust_anchors_from_memory(anchor_list *dst,
+                                      const unsigned char *pem_data,
+                                      size_t pem_len);
 
 /**
  * @brief Free the contents of a trust anchor
@@ -142,8 +152,8 @@ size_t read_trust_anchors_from_memory(anchor_list *dst, const unsigned char *pem
  * @note Memory cleanup: Frees certificate data, public key, and other
  *       dynamically allocated fields within trust anchor structure.
  *
- * @note Structure preservation: Does not free the trust anchor structure itself.
- *       Only frees dynamically allocated fields within the structure.
+ * @note Structure preservation: Does not free the trust anchor structure
+ * itself. Only frees dynamically allocated fields within the structure.
  *
  * @note Usage: Must be called for each trust anchor in anchor_list.buf before
  *       freeing anchor_list.buf. Loop through anchors and call for each one.

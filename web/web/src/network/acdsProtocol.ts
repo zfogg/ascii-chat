@@ -58,8 +58,7 @@ export function signalPacket(
   mid = "0",
 ): Uint8Array {
   const text = encoder.encode(value);
-  const suffix =
-    type === "ice" ? encoder.encode(`\0${mid}\0`) : new Uint8Array(0);
+  const suffix = type === "ice" ? encoder.encode(`\0${mid}\0`) : new Uint8Array(0);
   if (text.length > 65535) throw new Error("Signaling message is too large");
   const header = type === "ice" ? 50 : 51;
   const bytes = new Uint8Array(header + text.length + suffix.length);
@@ -83,27 +82,29 @@ export function parseSignal(
 ): RTCSessionDescriptionInit | RTCIceCandidateInit {
   const header = ice ? 50 : 51;
   if (bytes.length < header) throw new Error("Truncated signaling message");
-  const same = (offset: number, id: Uint8Array) =>
-    id.every((value, index) => bytes[offset + index] === value);
+  const same = (offset: number, id: Uint8Array) => id.every((value, index) => bytes[offset + index] === value);
   if (
-    !same(0, session.sessionId) ||
-    !same(16, session.hostId) ||
-    (!same(32, session.participantId) && bytes.subarray(32, 48).some(Boolean))
-  )
+    !same(0, session.sessionId)
+    || !same(16, session.hostId)
+    || (!same(32, session.participantId) && bytes.subarray(32, 48).some(Boolean))
+  ) {
     throw new Error("Signaling participant mismatch");
+  }
   const length = new DataView(
     bytes.buffer,
     bytes.byteOffset,
     bytes.byteLength,
   ).getUint16(ice ? 48 : 49, false);
-  if (!length || bytes.length < header + length)
+  if (!length || bytes.length < header + length) {
     throw new Error("Invalid signaling length");
+  }
   const value = decoder.decode(bytes.subarray(header, header + length));
-  if (ice)
+  if (ice) {
     return {
       candidate: value,
       sdpMid: readString(bytes, header + length + 1, bytes.length) || "0",
     };
+  }
   if (bytes[48] !== 0 && bytes[48] !== 1) throw new Error("Invalid SDP type");
   return { type: bytes[48] === 0 ? "offer" : "answer", sdp: value };
 }

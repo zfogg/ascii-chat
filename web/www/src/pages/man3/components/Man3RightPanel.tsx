@@ -1,7 +1,7 @@
-import { Man3NotFound } from "./Man3NotFound";
+import type { RefObject } from "react";
 import { Man3ContentViewer } from "./Man3ContentViewer";
 import { Man3EmptyState } from "./Man3EmptyState";
-import type { RefObject } from "react";
+import { Man3NotFound } from "./Man3NotFound";
 
 interface Man3RightPanelProps {
   pageNotFound: boolean;
@@ -27,19 +27,17 @@ export function Man3RightPanel({
 }: Man3RightPanelProps) {
   return (
     <div className="flex-1 flex min-w-0">
-      {pageNotFound ? (
-        <Man3NotFound selectedPageName={selectedPageName} />
-      ) : selectedPageContent ? (
-        <Man3ContentViewer
-          contentViewerRef={contentViewerRef}
-          selectedPageName={selectedPageName}
-          selectedPageContent={selectedPageContent}
-          searchQuery={searchQuery}
-          targetLineNumber={targetLineNumber}
-        />
-      ) : (
-        <Man3EmptyState searchResults={searchResults} />
-      )}
+      {pageNotFound ? <Man3NotFound selectedPageName={selectedPageName} /> : selectedPageContent
+        ? (
+          <Man3ContentViewer
+            contentViewerRef={contentViewerRef}
+            selectedPageName={selectedPageName}
+            selectedPageContent={selectedPageContent}
+            searchQuery={searchQuery}
+            targetLineNumber={targetLineNumber}
+          />
+        )
+        : <Man3EmptyState searchResults={searchResults} />}
     </div>
   );
 }

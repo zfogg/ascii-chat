@@ -1,14 +1,12 @@
 import type { ClientLikeKind } from "../../wasm/assetUrl";
-import type { MirrorModule } from "../../wasm/mirror";
 import type { SessionUiBinding } from "../../wasm/generated/mirror-bindings";
+import type { MirrorModule } from "../../wasm/mirror";
 
-export type SessionReconnectView =
-  Parameters<SessionUiBinding["reconnecting"]> extends [
-    boolean,
-    ...infer Details,
-  ]
-    ? Details
-    : never;
+export type SessionReconnectView = Parameters<SessionUiBinding["reconnecting"]> extends [
+  boolean,
+  ...infer Details,
+] ? Details
+  : never;
 
 export interface SessionUiEvent {
   action: number;

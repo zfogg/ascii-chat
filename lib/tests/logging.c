@@ -1,22 +1,23 @@
 /**
  * @file tests/logging.c
  * @ingroup testing
- * @brief 🧪 Test utilities for logging: stdout/stderr redirection and capture helpers
+ * @brief 🧪 Test utilities for logging: stdout/stderr redirection and capture
+ * helpers
  */
 
-#include <stdint.h>
+#include <ascii-chat/log/log.h>
 #include <libplatform/atomic.h>
 #include <stdbool.h>
-#include <ascii-chat/log/log.h>
+#include <stdint.h>
 
 #ifndef _WIN32
 // POSIX-only test utilities for redirecting stdout/stderr
 
+#include <fcntl.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/system.h>
 #include <stdio.h>
 #include <unistd.h>
-#include <fcntl.h>
 
 // Global variables to store original file descriptors for restoration
 static int original_stdout_fd = -1;
@@ -130,9 +131,7 @@ int test_logging_restore(void) {
  * @return true if logging is disabled, false otherwise
  * @ingroup testing
  */
-bool test_logging_is_disabled(void) {
-  return logging_disabled;
-}
+bool test_logging_is_disabled(void) { return logging_disabled; }
 
 #else
 // Windows stub implementations
@@ -164,7 +163,5 @@ int test_logging_restore(void) {
  * @return false (always on Windows)
  * @ingroup testing
  */
-bool test_logging_is_disabled(void) {
-  return false;
-}
+bool test_logging_is_disabled(void) { return false; }
 #endif // !_WIN32

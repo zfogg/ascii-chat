@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>session(3)</title>
   </head>
@@ -282,8 +282,7 @@
           <br />
           <p class="Pp">
             <b>session_audio_ctx_t</b> * <b>session_audio_create</b> (<b
-              >bool</b
-            >
+            >bool</b>
             is_host)
             <br />
             Create a new session audio context. void
@@ -292,8 +291,7 @@
             <br />
             Destroy session audio context and free resources.
             <b>asciichat_error_t</b> <b>session_audio_start_capture</b> (<b
-              >session_audio_ctx_t</b
-            >
+            >session_audio_ctx_t</b>
             *ctx)
             <br />
             Start audio capture (microphone input). <b>asciichat_error_t</b>
@@ -328,8 +326,7 @@
             <br />
             Remove an audio source from mixing (host only).
             <b>asciichat_error_t</b> <b>session_audio_write_source</b> (<b
-              >session_audio_ctx_t</b
-            >
+            >session_audio_ctx_t</b>
             *ctx, <b>uint32_t</b> source_id, const float *samples, size_t
             num_samples)
             <br />
@@ -378,8 +375,7 @@
             <br />
             Get the current FPS being achieved by the capture source.
             <b>uint32_t</b> <b>session_capture_get_target_fps</b> (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             *ctx)
             <br />
             Get the target FPS configured for this capture context. <b>bool</b>
@@ -391,14 +387,12 @@
             <br />
             Read audio samples from capture source. <b>bool</b>
             <b>session_capture_using_file_audio</b> (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             *ctx)
             <br />
             Check if currently using file audio vs microphone fallback. void *
             <b>session_capture_get_media_source</b> (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             *ctx)
             <br />
             Get the underlying media source from capture context.
@@ -415,16 +409,14 @@
             Get the global display context (used for signal handlers and special
             cleanup). void
             <b>session_display_set_global_context_public</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx)
             <br />
             Set the global display context (public setter for discovery
             cleanup).
             <b>asciichat_error_t</b>
             <b>session_display_finish_render_file</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx)
             <br />
             Destroy session display context and free resources. void
@@ -435,8 +427,7 @@
             *ctx)
             <br />
             void <b>session_display_set_stdin_reader</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx, void *reader)
             <br />
             Set stdin frame reader for ASCII-to-video rendering. <b>bool</b>
@@ -444,14 +435,12 @@
             <br />
             Check if display has a TTY (terminal) available. const
             <b>terminal_capabilities_t</b> * <b>session_display_get_caps</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx)
             <br />
             Get detected terminal capabilities. const char *
             <b>session_display_get_palette_chars</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx)
             <br />
             Get the palette characters string. size_t
@@ -460,8 +449,7 @@
             <br />
             Get the palette character count. const char *
             <b>session_display_get_luminance_palette</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx)
             <br />
             Get the luminance mapping palette. int
@@ -470,8 +458,7 @@
             <br />
             Get the TTY file descriptor. void *
             <b>session_display_get_stdin_reader</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx)
             <br />
             Get the stdin frame reader for ASCII-to-video rendering. <b>bool</b>
@@ -492,15 +479,13 @@
             <br />
             Check if the display has rendered its first frame. void
             <b>session_display_reset_first_frame</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx)
             <br />
             Reset the first frame flag to allow splash screen to show again on
             next render. char *
             <b>session_display_convert_to_ascii</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx, const <b>image_t</b> *image)
             <br />
             Convert an image to ASCII art using display context and command-line
@@ -510,8 +495,7 @@
             <br />
             Write ASCII frame to terminal only (no encoding).
             <b>asciichat_error_t</b> <b>session_display_encode_frame</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx, const <b>image_t</b> *image, <b>uint64_t</b> captured_ns)
             <br />
             Encode frame to render-file (FFmpeg only, no terminal output). void
@@ -540,14 +524,12 @@
             <br />
             Move cursor to home position (top-left). <b>bool</b>
             <b>session_display_has_audio_playback</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx)
             <br />
             Check if display has audio playback configured.
             <b>asciichat_error_t</b> <b>session_display_write_audio</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx, const float *buffer, size_t num_samples)
             <br />
             Write audio samples to playback buffer. <b>session_host_t</b> *
@@ -573,21 +555,18 @@
             <br />
             Add a memory participant (host's own media).
             <b>asciichat_error_t</b> <b>session_host_inject_frame</b> (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             *host, <b>uint32_t</b> participant_id, const <b>image_t</b> *frame)
             <br />
             Inject a video frame from memory participant.
             <b>asciichat_error_t</b> <b>session_host_inject_audio</b> (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             *host, <b>uint32_t</b> participant_id, const float *samples, size_t
             count)
             <br />
             Inject audio samples from memory participant.
             <b>asciichat_error_t</b> <b>session_host_remove_client</b> (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             *host, <b>uint32_t</b> client_id)
             <br />
             Remove a client by ID. <b>asciichat_error_t</b>
@@ -595,8 +574,7 @@
             <b>uint32_t</b> client_id, <b>session_host_client_info_t</b> *info)
             <br />
             Find a client by ID. int <b>session_host_get_client_count</b> (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             *host)
             <br />
             Get number of connected clients. int
@@ -618,8 +596,7 @@
             <br />
             Set a native terminal display context for local frame rendering.
             <b>asciichat_error_t</b> <b>session_host_start_render</b> (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             *host)
             <br />
             Start media rendering thread (video mixing and audio distribution).
@@ -639,8 +616,7 @@
             <br />
             Get the current transport for a specific client in the host.
             <b>bool</b> <b>session_host_client_has_transport</b> (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             *host, <b>uint32_t</b> client_id)
             <br />
             Check if a specific client has an active ACIP transport. void
@@ -659,8 +635,7 @@
             <br />
             Destroy session participant and free resources.
             <b>asciichat_error_t</b> <b>session_participant_connect</b> (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             *p)
             <br />
             Connect to session server. void
@@ -669,14 +644,12 @@
             <br />
             Disconnect from session server. <b>bool</b>
             <b>session_participant_is_connected</b> (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             *p)
             <br />
             Check if participant is connected. <b>uint32_t</b>
             <b>session_participant_get_client_id</b> (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             *p)
             <br />
             Get assigned client ID. <b>asciichat_error_t</b>
@@ -690,8 +663,7 @@
             Stop and join video capture, then release its resources Also stops
             audio when it may borrow the video media source. <b>bool</b>
             <b>session_participant_is_video_active</b> (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             *p)
             <br />
             Check if video is streaming. <b>asciichat_error_t</b>
@@ -704,27 +676,23 @@
             <br />
             Stop audio capture and streaming. <b>bool</b>
             <b>session_participant_is_audio_active</b> (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             *p)
             <br />
             Check if audio is streaming. <b>asciichat_error_t</b>
             <b>session_participant_get_settings</b> (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             *p, <b>session_settings_t</b> *settings)
             <br />
             Get current session settings. <b>asciichat_error_t</b>
             <b>session_participant_request_settings</b> (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             *p, const <b>session_settings_t</b> *settings)
             <br />
             Request this participant's remote rendering update.
             <b>asciichat_error_t</b>
             <b>session_participant_set_transport</b> (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             *p, <b>acip_transport_t</b> *transport,
             <b>acip_transport_ownership_t</b>
             ownership)
@@ -732,20 +700,17 @@
             Select a transport and its ownership mode for the participant.
             <b>acip_transport_t</b> *
             <b>session_participant_get_transport</b> (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             *p)
             <br />
             Get the current transport for the participant. <b>bool</b>
             <b>session_participant_has_transport</b> (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             *p)
             <br />
             Check if participant has a selected transport.
             <b>asciichat_error_t</b> <b>session_render_loop</b> (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             *capture, <b>session_display_ctx_t</b> *display,
             <b>session_should_exit_fn</b> should_exit,
             <b>session_capture_fn</b> capture_cb,
@@ -765,8 +730,7 @@
             const char * <b>keyboard_help_screen_name</b> (int parent)
             <br />
             <b>bool</b> <b>keyboard_help_is_active</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx)
             <br />
             Check if keyboard help is currently active. void
@@ -775,8 +739,7 @@
             <br />
             Render keyboard help TUI overlay. void
             <b>session_display_set_global_context</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx)
             <br />
             Set the global display context (for signal handlers like Ctrl+C).
@@ -871,8 +834,7 @@
             <b>fps_counter_t</b> * <b>fps_counter_create</b> (void)
             <br />
             Create a new FPS counter. void <b>fps_counter_destroy</b> (<b
-              >fps_counter_t</b
-            >
+            >fps_counter_t</b>
             *counter)
             <br />
             Destroy FPS counter and free resources. void
@@ -880,13 +842,11 @@
             *counter)
             <br />
             Record a frame timestamp. float <b>fps_counter_get</b> (<b
-              >fps_counter_t</b
-            >
+            >fps_counter_t</b>
             *counter)
             <br />
             Get the current FPS value. void <b>fps_counter_reset</b> (<b
-              >fps_counter_t</b
-            >
+            >fps_counter_t</b>
             *counter)
             <br />
             void <b>fps_counter_tick_at</b> (<b>fps_counter_t</b> *counter,
@@ -920,8 +880,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Real-time audio-video session abstraction layer.</p>
         <p class="Pp">
@@ -954,8 +913,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Module_Organization">
             <a class="permalink" href="#Module_Organization"
-              >Module Organization</a
-            >
+            >Module Organization</a>
           </h2>
           <p class="Pp">The session module is organized into several layers:</p>
           <p class="Pp"></p>
@@ -981,8 +939,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Shared_Infrastructure">
             <a class="permalink" href="#Shared_Infrastructure"
-              >Shared Infrastructure</a
-            >
+            >Shared Infrastructure</a>
           </h2>
           <ul class="Bl-bullet">
             <li>
@@ -1030,8 +987,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Architecture_Overview">
             <a class="permalink" href="#Architecture_Overview"
-              >Architecture Overview</a
-            >
+            >Architecture Overview</a>
           </h2>
           <pre>
 &#x250C;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2510;
@@ -1063,8 +1019,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Session_State_Machines">
             <a class="permalink" href="#Session_State_Machines"
-              >Session State Machines</a
-            >
+            >Session State Machines</a>
           </h2>
           <p class="Pp">
             Each major component in the session module has a well-defined state
@@ -1075,8 +1030,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Host_State_Machine">
             <a class="permalink" href="#Host_State_Machine"
-              >Host State Machine</a
-            >
+            >Host State Machine</a>
           </h2>
           <pre>
 &#x250C;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2510;
@@ -1132,8 +1086,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Participant_State_Machine">
             <a class="permalink" href="#Participant_State_Machine"
-              >Participant State Machine</a
-            >
+            >Participant State Machine</a>
           </h2>
           <pre>
 &#x250C;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2510;
@@ -1207,8 +1160,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Capture_Context_State_Machine">
             <a class="permalink" href="#Capture_Context_State_Machine"
-              >Capture Context State Machine</a
-            >
+            >Capture Context State Machine</a>
           </h2>
           <pre>
 &#x250C;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2510;
@@ -1253,8 +1205,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Thread_Coordination">
             <a class="permalink" href="#Thread_Coordination"
-              >Thread Coordination</a
-            >
+            >Thread Coordination</a>
           </h2>
           <p class="Pp">
             The session module uses thread-safe components and clear ownership
@@ -1265,8 +1216,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Thread_Safety_by_Component">
             <a class="permalink" href="#Thread_Safety_by_Component"
-              >Thread Safety by Component</a
-            >
+            >Thread Safety by Component</a>
           </h2>
           <p class="Pp">
             <b>Fully Thread-Safe (Can be accessed from multiple threads):</b>
@@ -1313,8 +1263,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Render_Loop_Threading_Pattern">
             <a class="permalink" href="#Render_Loop_Threading_Pattern"
-              >Render Loop Threading Pattern</a
-            >
+            >Render Loop Threading Pattern</a>
           </h2>
           <pre>Main Thread                   Render Thread
 &#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;
@@ -1367,8 +1316,7 @@ session_client_like_run()
         <section class="Ss">
           <h2 class="Ss" id="Synchronization_Primitives">
             <a class="permalink" href="#Synchronization_Primitives"
-              >Synchronization Primitives</a
-            >
+            >Synchronization Primitives</a>
           </h2>
           <p class="Pp"><b>RCU (Read-Copy-Update) for Settings:</b></p>
           <ul class="Bl-bullet">
@@ -1391,8 +1339,7 @@ session_client_like_run()
         <section class="Ss">
           <h2 class="Ss" id="Capture_Integration">
             <a class="permalink" href="#Capture_Integration"
-              >Capture Integration</a
-            >
+            >Capture Integration</a>
           </h2>
           <p class="Pp">
             The capture abstraction integrates seamlessly with the render loop
@@ -1403,8 +1350,7 @@ session_client_like_run()
         <section class="Ss">
           <h2 class="Ss" id="Capture_Sources_and_Behavior">
             <a class="permalink" href="#Capture_Sources_and_Behavior"
-              >Capture Sources and Behavior</a
-            >
+            >Capture Sources and Behavior</a>
           </h2>
           <p class="Pp"><b>Webcam Source (Direct Platform Camera):</b></p>
           <ul class="Bl-bullet">
@@ -1454,8 +1400,7 @@ session_client_like_run()
         <section class="Ss">
           <h2 class="Ss" id="FPS_Detection_and_Adaptation">
             <a class="permalink" href="#FPS_Detection_and_Adaptation"
-              >FPS Detection and Adaptation</a
-            >
+            >FPS Detection and Adaptation</a>
           </h2>
           <p class="Pp">The client_like framework probes source FPS:</p>
           <p class="Pp"></p>
@@ -1477,8 +1422,7 @@ session_capture_sleep_for_fps(capture)  // Adaptive sleep</pre>
         <section class="Ss">
           <h2 class="Ss" id="Pause/Resume_Behavior">
             <a class="permalink" href="#Pause/Resume_Behavior"
-              >Pause/Resume Behavior</a
-            >
+            >Pause/Resume Behavior</a>
           </h2>
           <p class="Pp">Pause is coordinated via session_settings_*:</p>
           <p class="Pp"></p>
@@ -1500,8 +1444,7 @@ while (!exit) {
         <section class="Ss">
           <h2 class="Ss" id="Resource_Lifecycle">
             <a class="permalink" href="#Resource_Lifecycle"
-              >Resource Lifecycle</a
-            >
+            >Resource Lifecycle</a>
           </h2>
           <p class="Pp">Complete lifecycle from creation to destruction:</p>
           <p class="Pp"></p>
@@ -1511,8 +1454,7 @@ while (!exit) {
             <a
               class="permalink"
               href="#Initialization_Sequence_(session_client_like_run)"
-              >Initialization Sequence (session_client_like_run)</a
-            >
+            >Initialization Sequence (session_client_like_run)</a>
           </h2>
           <pre>1. Keepawake System
 <br/>
@@ -1560,8 +1502,7 @@ while (!exit) {
             <a
               class="permalink"
               href="#Cleanup_Sequence_(Error_Recovery_and_Normal_Exit)"
-              >Cleanup Sequence (Error Recovery and Normal Exit)</a
-            >
+            >Cleanup Sequence (Error Recovery and Normal Exit)</a>
           </h2>
           <pre>1. Exit Render Loop
 <br/>
@@ -1810,8 +1751,7 @@ Result: all allocated resources freed, terminal restored
         <section class="Ss">
           <h2 class="Ss" id="Consensus_Protocol">
             <a class="permalink" href="#Consensus_Protocol"
-              >Consensus Protocol</a
-            >
+            >Consensus Protocol</a>
           </h2>
           <p class="Pp">
             The consensus module (<b>session_consensus_t</b>) implements a
@@ -1916,8 +1856,7 @@ session_participant_destroy(p);</pre>
         <section class="Ss">
           <h2 class="Ss" id="Mirror_Mode_(via_client_like_framework)">
             <a class="permalink" href="#Mirror_Mode_(via_client_like_framework)"
-              >Mirror Mode (via client_like framework)</a
-            >
+            >Mirror Mode (via client_like framework)</a>
           </h2>
           <pre>// Configure unified framework
 session_client_like_config_t config = {
@@ -1964,8 +1903,8 @@ if (result != ASCIICHAT_OK) {
           <dl class="Bl-tag">
             <dt>&#x2022;</dt>
             <dd>
-              <b></b><b>session_host_t</b><b></b
-              ><b>: Fully thread-safe for all operations</b>
+              <b></b><b>session_host_t</b><b></b><b>: Fully thread-safe for all
+                operations</b>
             </dd>
           </dl>
           <dl class="Bl-tag">
@@ -1977,8 +1916,8 @@ if (result != ASCIICHAT_OK) {
           <dl class="Bl-tag">
             <dt>&#x2022;</dt>
             <dd>
-              <b></b><b>session_participant_t</b><b></b
-              ><b>: Thread-safe for stream control</b>
+              <b></b><b>session_participant_t</b><b></b><b>: Thread-safe for
+                stream control</b>
             </dd>
           </dl>
           <dl class="Bl-tag">
@@ -1990,8 +1929,8 @@ if (result != ASCIICHAT_OK) {
           <dl class="Bl-tag">
             <dt>&#x2022;</dt>
             <dd>
-              <b></b><b>session_capture_ctx_t</b><b></b
-              ><b>: Single-threaded design</b>
+              <b></b><b>session_capture_ctx_t</b><b></b><b>: Single-threaded
+                design</b>
             </dd>
           </dl>
           <dl class="Bl-tag">
@@ -2003,8 +1942,8 @@ if (result != ASCIICHAT_OK) {
           <dl class="Bl-tag">
             <dt>&#x2022;</dt>
             <dd>
-              <b></b><b>session_display_ctx_t</b><b></b
-              ><b>: Single-threaded design</b>
+              <b></b><b>session_display_ctx_t</b><b></b><b>: Single-threaded
+                design</b>
             </dd>
           </dl>
           <dl class="Bl-tag">
@@ -2028,8 +1967,8 @@ if (result != ASCIICHAT_OK) {
           <dl class="Bl-tag">
             <dt>&#x2022;</dt>
             <dd>
-              <b></b><b>session_handle_keyboard_input()</b><b></b
-              ><b>: Thread-safe</b>
+              <b></b><b>session_handle_keyboard_input()</b><b></b><b>:
+                Thread-safe</b>
             </dd>
           </dl>
           <dl class="Bl-tag">
@@ -2057,8 +1996,7 @@ SAFE_FREE(buffer);</pre>
         <section class="Ss">
           <h2 class="Ss" id="Encryption_and_Authentication">
             <a class="permalink" href="#Encryption_and_Authentication"
-              >Encryption and Authentication</a
-            >
+            >Encryption and Authentication</a>
           </h2>
           <p class="Pp">All connections are encrypted by default using:</p>
           <ul class="Bl-bullet">
@@ -2428,8 +2366,7 @@ fps_counter_destroy(fps);</pre>
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -2595,8 +2532,8 @@ fps_counter_destroy(fps);</pre>
             <b>session_display_ctx_t</b>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/tui/keyboard_help.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tui/keyboard_help.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>33</b> of file <b>keyboard_help.h</b>.
@@ -2678,11 +2615,9 @@ fps_counter_destroy(fps);</pre>
             <a
               class="permalink"
               href="#typedef_void(*)_session_keyboard_handler_fn("
-              >typedef void(*) session_keyboard_handler_fn(<b
-                >session_capture_ctx_t</b
-              >
-              *capture, int key, void *user_data)</a
-            >
+            >typedef void(*) session_keyboard_handler_fn(<b
+              >session_capture_ctx_t</b>
+              *capture, int key, void *user_data)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/render.h</b>&gt;<b></b>
@@ -2765,8 +2700,7 @@ fps_counter_destroy(fps);</pre>
             <a
               class="permalink"
               href="#typedef_void(*)_session_sleep_for_frame_fn(void_*user_data)"
-              >typedef void(*) session_sleep_for_frame_fn(void *user_data)</a
-            >
+            >typedef void(*) session_sleep_for_frame_fn(void *user_data)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/render.h</b>&gt;<b></b>
@@ -2794,8 +2728,7 @@ fps_counter_destroy(fps);</pre>
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>fps_counter_t</b> * fps_counter_create (void )</h2>
@@ -2847,8 +2780,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_fps_counter_destroy_(">
             <a class="permalink" href="#void_fps_counter_destroy_("
-              >void fps_counter_destroy (<b>fps_counter_t</b> * counter)</a
-            >
+            >void fps_counter_destroy (<b>fps_counter_t</b> * counter)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/ui/fps_counter.h</b>&gt;<b></b>
@@ -2877,9 +2809,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_fps_counter_frame_begin_(">
             <a class="permalink" href="#void_fps_counter_frame_begin_("
-              >void fps_counter_frame_begin (<b>fps_counter_t</b> * counter,
-              <b>bool</b> measure)</a
-            >
+            >void fps_counter_frame_begin (<b>fps_counter_t</b> * counter,
+              <b>bool</b> measure)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/ui/fps_counter.h</b>&gt;<b></b>
@@ -2912,15 +2843,13 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_fps_counter_frame_end_(">
             <a class="permalink" href="#void_fps_counter_frame_end_("
-              >void fps_counter_frame_end (<b>fps_counter_t</b> * counter,
-              <b>uint64_t</b> now)</a
-            >
+            >void fps_counter_frame_end (<b>fps_counter_t</b> * counter,
+              <b>uint64_t</b> now)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ui/fps_counter.h</b>&gt;<b
-              >Finish at the supplied monotonic timestamp; failed or empty
-              presentations do not count.</b
-            >
+            #include &lt;<b>include/ascii-chat/ui/fps_counter.h</b>&gt;<b>Finish
+              at the supplied monotonic timestamp; failed or empty presentations
+              do not count.</b>
           </p>
           <p class="Pp">
             Definition at line <b>178</b> of file <b>fps_counter.c</b>.
@@ -2955,8 +2884,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="float_fps_counter_get_(">
             <a class="permalink" href="#float_fps_counter_get_("
-              >float fps_counter_get (<b>fps_counter_t</b> * counter)</a
-            >
+            >float fps_counter_get (<b>fps_counter_t</b> * counter)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/ui/fps_counter.h</b>&gt;<b></b>
@@ -2994,9 +2922,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="float_fps_counter_get_at_(">
             <a class="permalink" href="#float_fps_counter_get_at_("
-              >float fps_counter_get_at (<b>fps_counter_t</b> * counter,
-              <b>uint64_t</b> now)</a
-            >
+            >float fps_counter_get_at (<b>fps_counter_t</b> * counter,
+              <b>uint64_t</b> now)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/ui/fps_counter.h</b>&gt;<b></b>
@@ -3047,15 +2974,13 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_fps_counter_render_(">
             <a class="permalink" href="#void_fps_counter_render_("
-              >void fps_counter_render (<b>fps_counter_t</b> * counter, int fd,
-              int columns, <b>bool</b> redrawn)</a
-            >
+            >void fps_counter_render (<b>fps_counter_t</b> * counter, int fd,
+              int columns, <b>bool</b> redrawn)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ui/fps_counter.h</b>&gt;<b
-              >Draw the overlay if visible and changed, and periodically report
-              output timing.</b
-            >
+            #include &lt;<b>include/ascii-chat/ui/fps_counter.h</b>&gt;<b>Draw
+              the overlay if visible and changed, and periodically report output
+              timing.</b>
           </p>
           <p class="Pp">
             Definition at line <b>191</b> of file <b>fps_counter.c</b>.
@@ -3096,14 +3021,11 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_fps_counter_reset_(">
             <a class="permalink" href="#void_fps_counter_reset_("
-              >void fps_counter_reset (<b>fps_counter_t</b> * counter)</a
-            >
+            >void fps_counter_reset (<b>fps_counter_t</b> * counter)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ui/fps_counter.h</b>&gt;<b
-              >Clear samples when the displayed screen changes. Single-owner
-              API.</b
-            >
+            #include &lt;<b>include/ascii-chat/ui/fps_counter.h</b>&gt;<b>Clear
+              samples when the displayed screen changes. Single-owner API.</b>
           </p>
           <p class="Pp">
             Definition at line <b>76</b> of file <b>fps_counter.c</b>.
@@ -3133,9 +3055,8 @@ fps_counter_destroy(fps);</pre>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/ui/fps_counter.h</b>&gt;<b
-              >Presentation hooks. All calls for a counter must run on its
-              owning thread.</b
-            >
+            >Presentation hooks. All calls for a counter must run on its owning
+              thread.</b>
           </p>
           <p class="Pp">
             Definition at line <b>138</b> of file <b>fps_counter.c</b>.
@@ -3161,8 +3082,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_fps_counter_tick_(">
             <a class="permalink" href="#void_fps_counter_tick_("
-              >void fps_counter_tick (<b>fps_counter_t</b> * counter)</a
-            >
+            >void fps_counter_tick (<b>fps_counter_t</b> * counter)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/ui/fps_counter.h</b>&gt;<b></b>
@@ -3194,15 +3114,13 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_fps_counter_tick_at_(">
             <a class="permalink" href="#void_fps_counter_tick_at_("
-              >void fps_counter_tick_at (<b>fps_counter_t</b> * counter,
-              <b>uint64_t</b> now)</a
-            >
+            >void fps_counter_tick_at (<b>fps_counter_t</b> * counter,
+              <b>uint64_t</b> now)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/ui/fps_counter.h</b>&gt;<b
-              >Record/read using an explicit monotonic timestamp, in
-              nanoseconds.</b
-            >
+            >Record/read using an explicit monotonic timestamp, in
+              nanoseconds.</b>
           </p>
           <p class="Pp">
             Definition at line <b>83</b> of file <b>fps_counter.c</b>.
@@ -3245,8 +3163,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_fps_counter_write_begin_(">
             <a class="permalink" href="#void_fps_counter_write_begin_("
-              >void fps_counter_write_begin (<b>fps_counter_t</b> * counter)</a
-            >
+            >void fps_counter_write_begin (<b>fps_counter_t</b> * counter)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/ui/fps_counter.h</b>&gt;<b></b>
@@ -3274,9 +3191,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_fps_counter_write_end_(">
             <a class="permalink" href="#void_fps_counter_write_end_("
-              >void fps_counter_write_end (<b>fps_counter_t</b> * counter,
-              <b>bool</b> complete)</a
-            >
+            >void fps_counter_write_end (<b>fps_counter_t</b> * counter,
+              <b>bool</b> complete)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/ui/fps_counter.h</b>&gt;<b></b>
@@ -3312,8 +3228,8 @@ fps_counter_destroy(fps);</pre>
             <b>bool</b> keyboard_help_check_signal_cancel (void )
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/tui/keyboard_help.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tui/keyboard_help.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Check if help screen closure was requested by signal handler.
@@ -3357,8 +3273,8 @@ fps_counter_destroy(fps);</pre>
             ctx)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/tui/keyboard_help.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tui/keyboard_help.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Check if keyboard help is currently active.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -3407,8 +3323,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss"><b>bool</b> keyboard_help_is_active_global (void )</h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/tui/keyboard_help.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tui/keyboard_help.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Check if keyboard help is active (global accessor for signal
@@ -3449,12 +3365,11 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="int_keyboard_help_parent_screen_(void_)">
             <a class="permalink" href="#int_keyboard_help_parent_screen_(void_)"
-              >int keyboard_help_parent_screen (void )</a
-            >
+            >int keyboard_help_parent_screen (void )</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/tui/keyboard_help.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tui/keyboard_help.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>16</b> of file <b>keyboard_help.c</b>.
@@ -3476,12 +3391,11 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_keyboard_help_render_(">
             <a class="permalink" href="#void_keyboard_help_render_("
-              >void keyboard_help_render (<b>session_display_ctx_t</b> * ctx)</a
-            >
+            >void keyboard_help_render (<b>session_display_ctx_t</b> * ctx)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/tui/keyboard_help.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tui/keyboard_help.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Render keyboard help TUI overlay.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -3560,14 +3474,12 @@ fps_counter_destroy(fps);</pre>
             <a
               class="permalink"
               href="#const_char_*_keyboard_help_screen_name_(int_parent)"
-              >const char * keyboard_help_screen_name (int parent)</a
-            >
+            >const char * keyboard_help_screen_name (int parent)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/tui/keyboard_help.h</b>&gt;<b
-              >Fixed telemetry identity matching the help menu rendered for this
-              parent.</b
-            >
+            >Fixed telemetry identity matching the help menu rendered for this
+              parent.</b>
           </p>
           <p class="Pp">
             Definition at line <b>20</b> of file <b>keyboard_help.c</b>.
@@ -3612,12 +3524,11 @@ fps_counter_destroy(fps);</pre>
             <a
               class="permalink"
               href="#void_keyboard_help_signal_cancel_(void_)"
-              >void keyboard_help_signal_cancel (void )</a
-            >
+            >void keyboard_help_signal_cancel (void )</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/tui/keyboard_help.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tui/keyboard_help.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Request help screen closure from signal handler (Ctrl+C).
@@ -3650,12 +3561,11 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_keyboard_help_toggle_(">
             <a class="permalink" href="#void_keyboard_help_toggle_("
-              >void keyboard_help_toggle (<b>session_display_ctx_t</b> * ctx)</a
-            >
+            >void keyboard_help_toggle (<b>session_display_ctx_t</b> * ctx)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/tui/keyboard_help.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tui/keyboard_help.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Toggle keyboard help on/off.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -3696,12 +3606,11 @@ fps_counter_destroy(fps);</pre>
             <a
               class="permalink"
               href="#void_keyboard_help_toggle_global_(void_)"
-              >void keyboard_help_toggle_global (void )</a
-            >
+            >void keyboard_help_toggle_global (void )</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/tui/keyboard_help.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tui/keyboard_help.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Toggle keyboard help (global accessor for signal handlers).
@@ -3733,13 +3642,11 @@ fps_counter_destroy(fps);</pre>
             <a
               class="permalink"
               href="#void_keyboard_help_toggle_terminal_(int_fd)"
-              >void keyboard_help_toggle_terminal (int fd)</a
-            >
+            >void keyboard_help_toggle_terminal (int fd)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/tui/keyboard_help.h</b>&gt;<b
-              >Shared mode-aware help without a media display dependency.</b
-            >
+            >Shared mode-aware help without a media display dependency.</b>
           </p>
           <p class="Pp">
             Definition at line <b>51</b> of file <b>keyboard_help.c</b>.
@@ -3793,8 +3700,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_audio_add_source (<b
-              >session_audio_ctx_t</b
-            >
+            >session_audio_ctx_t</b>
             * ctx, <b>uint32_t</b> source_id)
           </h2>
           <p class="Pp">
@@ -3973,8 +3879,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_session_audio_destroy_(">
             <a class="permalink" href="#void_session_audio_destroy_("
-              >void session_audio_destroy (<b>session_audio_ctx_t</b> * ctx)</a
-            >
+            >void session_audio_destroy (<b>session_audio_ctx_t</b> * ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/audio.h</b>&gt;<b></b>
@@ -4083,10 +3988,9 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="size_t_session_audio_mix_excluding_(">
             <a class="permalink" href="#size_t_session_audio_mix_excluding_("
-              >size_t session_audio_mix_excluding (<b>session_audio_ctx_t</b> *
+            >size_t session_audio_mix_excluding (<b>session_audio_ctx_t</b> *
               ctx, <b>uint32_t</b> exclude_id, float * output, size_t
-              num_samples)</a
-            >
+              num_samples)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/audio.h</b>&gt;<b></b>
@@ -4202,9 +4106,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="size_t_session_audio_read_captured_(">
             <a class="permalink" href="#size_t_session_audio_read_captured_("
-              >size_t session_audio_read_captured (<b>session_audio_ctx_t</b> *
-              ctx, float * buffer, size_t num_samples)</a
-            >
+            >size_t session_audio_read_captured (<b>session_audio_ctx_t</b> *
+              ctx, float * buffer, size_t num_samples)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/audio.h</b>&gt;<b></b>
@@ -4250,9 +4153,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_session_audio_remove_source_(">
             <a class="permalink" href="#void_session_audio_remove_source_("
-              >void session_audio_remove_source (<b>session_audio_ctx_t</b> *
-              ctx, <b>uint32_t</b> source_id)</a
-            >
+            >void session_audio_remove_source (<b>session_audio_ctx_t</b> * ctx,
+              <b>uint32_t</b> source_id)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/audio.h</b>&gt;<b></b>
@@ -4311,8 +4213,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_audio_start_capture (<b
-              >session_audio_ctx_t</b
-            >
+            >session_audio_ctx_t</b>
             * ctx)
           </h2>
           <p class="Pp">
@@ -4358,8 +4259,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_audio_start_duplex (<b
-              >session_audio_ctx_t</b
-            >
+            >session_audio_ctx_t</b>
             * ctx)
           </h2>
           <p class="Pp">
@@ -4433,8 +4333,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_audio_start_playback (<b
-              >session_audio_ctx_t</b
-            >
+            >session_audio_ctx_t</b>
             * ctx)
           </h2>
           <p class="Pp">
@@ -4480,8 +4379,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_session_audio_stop_(">
             <a class="permalink" href="#void_session_audio_stop_("
-              >void session_audio_stop (<b>session_audio_ctx_t</b> * ctx)</a
-            >
+            >void session_audio_stop (<b>session_audio_ctx_t</b> * ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/audio.h</b>&gt;<b></b>
@@ -4520,8 +4418,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_audio_write_playback (<b
-              >session_audio_ctx_t</b
-            >
+            >session_audio_ctx_t</b>
             * ctx, const float * buffer, size_t num_samples)
           </h2>
           <p class="Pp">
@@ -4569,8 +4466,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_audio_write_source (<b
-              >session_audio_ctx_t</b
-            >
+            >session_audio_ctx_t</b>
             * ctx, <b>uint32_t</b> source_id, const float * samples, size_t
             num_samples)
           </h2>
@@ -4990,9 +4886,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_session_capture_destroy_(">
             <a class="permalink" href="#void_session_capture_destroy_("
-              >void session_capture_destroy (<b>session_capture_ctx_t</b> *
-              ctx)</a
-            >
+            >void session_capture_destroy (<b>session_capture_ctx_t</b> *
+              ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/capture.h</b>&gt;<b></b>
@@ -5098,11 +4993,9 @@ fps_counter_destroy(fps);</pre>
             <a
               class="permalink"
               href="#double_session_capture_get_current_fps_("
-              >double session_capture_get_current_fps (<b
-                >session_capture_ctx_t</b
-              >
-              * ctx)</a
-            >
+            >double session_capture_get_current_fps (<b
+              >session_capture_ctx_t</b>
+              * ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/capture.h</b>&gt;<b></b>
@@ -5156,11 +5049,9 @@ fps_counter_destroy(fps);</pre>
             <a
               class="permalink"
               href="#void_*_session_capture_get_media_source_("
-              >void * session_capture_get_media_source (<b
-                >session_capture_ctx_t</b
-              >
-              * ctx)</a
-            >
+            >void * session_capture_get_media_source (<b
+              >session_capture_ctx_t</b>
+              * ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/capture.h</b>&gt;<b></b>
@@ -5220,8 +5111,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>uint32_t</b> session_capture_get_target_fps (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             * ctx)
           </h2>
           <p class="Pp">
@@ -5332,8 +5222,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>image_t</b> * session_capture_process_for_transmission (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             * ctx, <b>image_t</b> * frame)
           </h2>
           <p class="Pp">
@@ -5394,9 +5283,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="size_t_session_capture_read_audio_(">
             <a class="permalink" href="#size_t_session_capture_read_audio_("
-              >size_t session_capture_read_audio (<b>session_capture_ctx_t</b> *
-              ctx, float * buffer, size_t num_samples)</a
-            >
+            >size_t session_capture_read_audio (<b>session_capture_ctx_t</b> *
+              ctx, float * buffer, size_t num_samples)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/capture.h</b>&gt;<b></b>
@@ -5448,8 +5336,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>image_t</b> * session_capture_read_frame (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             * ctx)
           </h2>
           <p class="Pp">
@@ -5505,9 +5392,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_session_capture_sleep_for_fps_(">
             <a class="permalink" href="#void_session_capture_sleep_for_fps_("
-              >void session_capture_sleep_for_fps (<b>session_capture_ctx_t</b>
-              * ctx)</a
-            >
+            >void session_capture_sleep_for_fps (<b>session_capture_ctx_t</b>
+              * ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/capture.h</b>&gt;<b></b>
@@ -5563,8 +5449,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>bool</b> session_capture_using_file_audio (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             * ctx)
           </h2>
           <p class="Pp">
@@ -5612,10 +5497,9 @@ fps_counter_destroy(fps);</pre>
             (void )
           </h2>
           <p class="Pp">
-            #include &lt;<b>src/common/session/client_like.h</b>&gt;<b
-              >Get the stdin frame reader for ASCII-to-video rendering (stdin
-              render mode only).</b
-            >
+            #include &lt;<b>src/common/session/client_like.h</b>&gt;<b>Get the
+              stdin frame reader for ASCII-to-video rendering (stdin render mode
+              only).</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -5649,9 +5533,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_session_display_begin_drain_(">
             <a class="permalink" href="#void_session_display_begin_drain_("
-              >void session_display_begin_drain (<b>session_display_ctx_t</b> *
-              ctx, <b>uint64_t</b> total, <b>bool</b> total_known)</a
-            >
+            >void session_display_begin_drain (<b>session_display_ctx_t</b> *
+              ctx, <b>uint64_t</b> total, <b>bool</b> total_known)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/display.h</b>&gt;<b></b>
@@ -5683,9 +5566,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_session_display_clear_(">
             <a class="permalink" href="#void_session_display_clear_("
-              >void session_display_clear (<b>session_display_ctx_t</b> *
-              ctx)</a
-            >
+            >void session_display_clear (<b>session_display_ctx_t</b> * ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/display.h</b>&gt;<b></b>
@@ -5721,11 +5602,9 @@ fps_counter_destroy(fps);</pre>
             <a
               class="permalink"
               href="#char_*_session_display_convert_to_ascii_("
-              >char * session_display_convert_to_ascii (<b
-                >session_display_ctx_t</b
-              >
-              * ctx, const <b>image_t</b> * image)</a
-            >
+            >char * session_display_convert_to_ascii (<b
+              >session_display_ctx_t</b>
+              * ctx, const <b>image_t</b> * image)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/display.h</b>&gt;<b></b>
@@ -6067,9 +5946,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_session_display_cursor_home_(">
             <a class="permalink" href="#void_session_display_cursor_home_("
-              >void session_display_cursor_home (<b>session_display_ctx_t</b> *
-              ctx)</a
-            >
+            >void session_display_cursor_home (<b>session_display_ctx_t</b> *
+              ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/display.h</b>&gt;<b></b>
@@ -6103,9 +5981,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_session_display_destroy_(">
             <a class="permalink" href="#void_session_display_destroy_("
-              >void session_display_destroy (<b>session_display_ctx_t</b> *
-              ctx)</a
-            >
+            >void session_display_destroy (<b>session_display_ctx_t</b> *
+              ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/display.h</b>&gt;<b></b>
@@ -6194,8 +6071,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_display_encode_frame (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             * ctx, const <b>image_t</b> * image, <b>uint64_t</b> captured_ns)
           </h2>
           <p class="Pp">
@@ -6299,8 +6175,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_display_finish_render_file (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             * ctx)
           </h2>
           <p class="Pp">
@@ -6343,9 +6218,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="const_">
             <a class="permalink" href="#const_"
-              >const <b>terminal_capabilities_t</b> * session_display_get_caps
-              (<b>session_display_ctx_t</b> * ctx)</a
-            >
+            >const <b>terminal_capabilities_t</b> * session_display_get_caps (<b
+              >session_display_ctx_t</b> * ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/display.h</b>&gt;<b></b>
@@ -6436,11 +6310,9 @@ fps_counter_destroy(fps);</pre>
             <a
               class="permalink"
               href="#const_char_*_session_display_get_luminance_palette_("
-              >const char * session_display_get_luminance_palette (<b
-                >session_display_ctx_t</b
-              >
-              * ctx)</a
-            >
+            >const char * session_display_get_luminance_palette (<b
+              >session_display_ctx_t</b>
+              * ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/display.h</b>&gt;<b></b>
@@ -6488,11 +6360,9 @@ fps_counter_destroy(fps);</pre>
             <a
               class="permalink"
               href="#const_char_*_session_display_get_palette_chars_("
-              >const char * session_display_get_palette_chars (<b
-                >session_display_ctx_t</b
-              >
-              * ctx)</a
-            >
+            >const char * session_display_get_palette_chars (<b
+              >session_display_ctx_t</b>
+              * ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/display.h</b>&gt;<b></b>
@@ -6537,11 +6407,9 @@ fps_counter_destroy(fps);</pre>
             <a
               class="permalink"
               href="#size_t_session_display_get_palette_len_("
-              >size_t session_display_get_palette_len (<b
-                >session_display_ctx_t</b
-              >
-              * ctx)</a
-            >
+            >size_t session_display_get_palette_len (<b
+              >session_display_ctx_t</b>
+              * ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/display.h</b>&gt;<b></b>
@@ -6580,8 +6448,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>uint32_t</b> session_display_get_render_fps (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             * ctx)
           </h2>
           <p class="Pp">
@@ -6618,11 +6485,9 @@ fps_counter_destroy(fps);</pre>
             <a
               class="permalink"
               href="#void_*_session_display_get_stdin_reader_("
-              >void * session_display_get_stdin_reader (<b
-                >session_display_ctx_t</b
-              >
-              * ctx)</a
-            >
+            >void * session_display_get_stdin_reader (<b
+              >session_display_ctx_t</b>
+              * ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/display.h</b>&gt;<b></b>
@@ -6666,9 +6531,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="int_session_display_get_tty_fd_(">
             <a class="permalink" href="#int_session_display_get_tty_fd_("
-              >int session_display_get_tty_fd (<b>session_display_ctx_t</b> *
-              ctx)</a
-            >
+            >int session_display_get_tty_fd (<b>session_display_ctx_t</b> *
+              ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/display.h</b>&gt;<b></b>
@@ -6707,8 +6571,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>bool</b> session_display_has_audio_playback (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             * ctx)
           </h2>
           <p class="Pp">
@@ -6749,8 +6612,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>bool</b> session_display_has_first_frame (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             * ctx)
           </h2>
           <p class="Pp">
@@ -6790,8 +6652,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>bool</b> session_display_has_render_file (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             * ctx)
           </h2>
           <p class="Pp">
@@ -6873,9 +6734,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_session_display_render_frame_(">
             <a class="permalink" href="#void_session_display_render_frame_("
-              >void session_display_render_frame (<b>session_display_ctx_t</b> *
-              ctx, const char * frame_data)</a
-            >
+            >void session_display_render_frame (<b>session_display_ctx_t</b> *
+              ctx, const char * frame_data)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/display.h</b>&gt;<b></b>
@@ -6953,9 +6813,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_session_display_reset_(">
             <a class="permalink" href="#void_session_display_reset_("
-              >void session_display_reset (<b>session_display_ctx_t</b> *
-              ctx)</a
-            >
+            >void session_display_reset (<b>session_display_ctx_t</b> * ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/display.h</b>&gt;<b></b>
@@ -6995,11 +6853,9 @@ fps_counter_destroy(fps);</pre>
             <a
               class="permalink"
               href="#void_session_display_reset_first_frame_("
-              >void session_display_reset_first_frame (<b
-                >session_display_ctx_t</b
-              >
-              * ctx)</a
-            >
+            >void session_display_reset_first_frame (<b
+              >session_display_ctx_t</b>
+              * ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/display.h</b>&gt;<b></b>
@@ -7046,15 +6902,13 @@ fps_counter_destroy(fps);</pre>
             <a
               class="permalink"
               href="#void_session_display_set_global_context_("
-              >void session_display_set_global_context (<b
-                >session_display_ctx_t</b
-              >
-              * ctx)</a
-            >
+            >void session_display_set_global_context (<b
+              >session_display_ctx_t</b>
+              * ctx)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/tui/keyboard_help.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tui/keyboard_help.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Set the global display context (for signal handlers like Ctrl+C).
@@ -7098,11 +6952,9 @@ fps_counter_destroy(fps);</pre>
             <a
               class="permalink"
               href="#void_session_display_set_global_context_public_("
-              >void session_display_set_global_context_public (<b
-                >session_display_ctx_t</b
-              >
-              * ctx)</a
-            >
+            >void session_display_set_global_context_public (<b
+              >session_display_ctx_t</b>
+              * ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/display.h</b>&gt;<b></b>
@@ -7142,9 +6994,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_session_display_set_render_fps_(">
             <a class="permalink" href="#void_session_display_set_render_fps_("
-              >void session_display_set_render_fps (<b>session_display_ctx_t</b>
-              * ctx, <b>uint32_t</b> fps)</a
-            >
+            >void session_display_set_render_fps (<b>session_display_ctx_t</b>
+              * ctx, <b>uint32_t</b> fps)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/display.h</b>&gt;<b></b>
@@ -7187,11 +7038,9 @@ fps_counter_destroy(fps);</pre>
             <a
               class="permalink"
               href="#void_session_display_set_snapshot_actual_duration_("
-              >void session_display_set_snapshot_actual_duration (<b
-                >session_display_ctx_t</b
-              >
-              * ctx, double actual_duration_sec)</a
-            >
+            >void session_display_set_snapshot_actual_duration (<b
+              >session_display_ctx_t</b>
+              * ctx, double actual_duration_sec)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/display.h</b>&gt;<b></b>
@@ -7250,11 +7099,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_session_display_set_stdin_reader_(">
             <a class="permalink" href="#void_session_display_set_stdin_reader_("
-              >void session_display_set_stdin_reader (<b
-                >session_display_ctx_t</b
-              >
-              * ctx, void * reader)</a
-            >
+            >void session_display_set_stdin_reader (<b>session_display_ctx_t</b>
+              * ctx, void * reader)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/display.h</b>&gt;<b></b>
@@ -7297,9 +7143,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_session_display_write_ascii_(">
             <a class="permalink" href="#void_session_display_write_ascii_("
-              >void session_display_write_ascii (<b>session_display_ctx_t</b> *
-              ctx, const char * frame_data)</a
-            >
+            >void session_display_write_ascii (<b>session_display_ctx_t</b> *
+              ctx, const char * frame_data)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/display.h</b>&gt;<b></b>
@@ -7337,8 +7182,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_display_write_audio (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             * ctx, const float * buffer, size_t num_samples)
           </h2>
           <p class="Pp">
@@ -7437,9 +7281,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_session_display_write_raw_(">
             <a class="permalink" href="#void_session_display_write_raw_("
-              >void session_display_write_raw (<b>session_display_ctx_t</b> *
-              ctx, const char * data, size_t len)</a
-            >
+            >void session_display_write_raw (<b>session_display_ctx_t</b> * ctx,
+              const char * data, size_t len)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/display.h</b>&gt;<b></b>
@@ -7499,10 +7342,9 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_session_handle_keyboard_input_(">
             <a class="permalink" href="#void_session_handle_keyboard_input_("
-              >void session_handle_keyboard_input (<b>session_capture_ctx_t</b>
+            >void session_handle_keyboard_input (<b>session_capture_ctx_t</b>
               * capture, <b>session_display_ctx_t</b> * display,
-              <b>keyboard_key_t</b> key)</a
-            >
+              <b>keyboard_key_t</b> key)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/keyboard_handler.h</b>&gt;<b></b>
@@ -7720,8 +7562,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>uint32_t</b> session_host_add_memory_participant (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             * host)
           </h2>
           <p class="Pp">
@@ -7866,8 +7707,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_host_broadcast_frame (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             * host, const char * frame)
           </h2>
           <p class="Pp">
@@ -8209,8 +8049,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_host_find_client (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             * host, <b>uint32_t</b> client_id,
             <b>session_host_client_info_t</b> * info)
           </h2>
@@ -8287,9 +8126,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="int_session_host_get_client_count_(">
             <a class="permalink" href="#int_session_host_get_client_count_("
-              >int session_host_get_client_count (<b>session_host_t</b> *
-              host)</a
-            >
+            >int session_host_get_client_count (<b>session_host_t</b> *
+              host)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/host.h</b>&gt;<b></b>
@@ -8323,9 +8161,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="int_session_host_get_client_ids_(">
             <a class="permalink" href="#int_session_host_get_client_ids_("
-              >int session_host_get_client_ids (<b>session_host_t</b> * host,
-              <b>uint32_t</b> * ids, int max_ids)</a
-            >
+            >int session_host_get_client_ids (<b>session_host_t</b> * host,
+              <b>uint32_t</b> * ids, int max_ids)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/host.h</b>&gt;<b></b>
@@ -8377,8 +8214,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>acip_transport_t</b> * session_host_get_client_transport (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             * host, <b>uint32_t</b> client_id)
           </h2>
           <p class="Pp">
@@ -8442,8 +8278,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_host_inject_audio (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             * host, <b>uint32_t</b> participant_id, const float * samples,
             size_t count)
           </h2>
@@ -8542,8 +8377,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_host_inject_frame (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             * host, <b>uint32_t</b> participant_id, const <b>image_t</b> *
             frame)
           </h2>
@@ -8681,8 +8515,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_host_remove_client (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             * host, <b>uint32_t</b> client_id)
           </h2>
           <p class="Pp">
@@ -8789,8 +8622,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_host_send_frame (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             * host, <b>uint32_t</b> client_id, const char * frame)
           </h2>
           <p class="Pp">
@@ -8859,8 +8691,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_host_set_client_transport (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             * host, <b>uint32_t</b> client_id, <b>acip_transport_t</b> *
             transport, <b>acip_transport_ownership_t</b> ownership)
           </h2>
@@ -8977,8 +8808,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_host_set_display (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             * host, struct <b>session_display_ctx</b> * display)
           </h2>
           <p class="Pp">
@@ -9111,8 +8941,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_host_start_render (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             * host)
           </h2>
           <p class="Pp">
@@ -9269,8 +9098,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_session_host_stop_render_(">
             <a class="permalink" href="#void_session_host_stop_render_("
-              >void session_host_stop_render (<b>session_host_t</b> * host)</a
-            >
+            >void session_host_stop_render (<b>session_host_t</b> * host)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/host.h</b>&gt;<b></b>
@@ -9412,8 +9240,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>session_capture_ctx_t</b> * session_network_capture_create (<b
-              >uint32_t</b
-            >
+            >uint32_t</b>
             target_fps)
           </h2>
           <p class="Pp">
@@ -9500,8 +9327,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_participant_connect (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             * p)
           </h2>
           <p class="Pp">
@@ -9743,9 +9569,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_session_participant_destroy_(">
             <a class="permalink" href="#void_session_participant_destroy_("
-              >void session_participant_destroy (<b>session_participant_t</b> *
-              p)</a
-            >
+            >void session_participant_destroy (<b>session_participant_t</b> *
+              p)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/participant.h</b>&gt;<b></b>
@@ -9807,9 +9632,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_session_participant_disconnect_(">
             <a class="permalink" href="#void_session_participant_disconnect_("
-              >void session_participant_disconnect (<b>session_participant_t</b>
-              * p)</a
-            >
+            >void session_participant_disconnect (<b>session_participant_t</b>
+              * p)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/participant.h</b>&gt;<b></b>
@@ -9866,8 +9690,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>uint32_t</b> session_participant_get_client_id (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             * p)
           </h2>
           <p class="Pp">
@@ -9903,8 +9726,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_participant_get_settings (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             * p, <b>session_settings_t</b> * settings)
           </h2>
           <p class="Pp">
@@ -9951,8 +9773,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>acip_transport_t</b> * session_participant_get_transport (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             * p)
           </h2>
           <p class="Pp">
@@ -9999,8 +9820,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>bool</b> session_participant_has_transport (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             * p)
           </h2>
           <p class="Pp">
@@ -10041,8 +9861,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>bool</b> session_participant_is_audio_active (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             * p)
           </h2>
           <p class="Pp">
@@ -10075,8 +9894,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>bool</b> session_participant_is_connected (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             * p)
           </h2>
           <p class="Pp">
@@ -10111,8 +9929,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>bool</b> session_participant_is_video_active (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             * p)
           </h2>
           <p class="Pp">
@@ -10145,8 +9962,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_participant_request_settings (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             * p, const <b>session_settings_t</b> * settings)
           </h2>
           <p class="Pp">
@@ -10229,8 +10045,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_participant_set_transport (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             * p, <b>acip_transport_t</b> * transport,
             <b>acip_transport_ownership_t</b> ownership)
           </h2>
@@ -10348,8 +10163,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_participant_start_audio (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             * p)
           </h2>
           <p class="Pp">
@@ -10484,8 +10298,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_participant_start_video (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             * p)
           </h2>
           <p class="Pp">
@@ -10603,9 +10416,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_session_participant_stop_audio_(">
             <a class="permalink" href="#void_session_participant_stop_audio_("
-              >void session_participant_stop_audio (<b>session_participant_t</b>
-              * p)</a
-            >
+            >void session_participant_stop_audio (<b>session_participant_t</b>
+              * p)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/participant.h</b>&gt;<b></b>
@@ -10669,9 +10481,8 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_session_participant_stop_video_(">
             <a class="permalink" href="#void_session_participant_stop_video_("
-              >void session_participant_stop_video (<b>session_participant_t</b>
-              * p)</a
-            >
+            >void session_participant_stop_video (<b>session_participant_t</b>
+              * p)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>src/common/session/participant.h</b>&gt;<b></b>
@@ -10733,8 +10544,7 @@ fps_counter_destroy(fps);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_render_loop (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             * capture, <b>session_display_ctx_t</b> * display,
             <b>session_should_exit_fn</b> should_exit,
             <b>session_capture_fn</b> capture_cb,
@@ -11380,8 +11190,7 @@ int main(void) {
             <a
               class="permalink"
               href="#void_splash_clear_display_context_(void_)"
-              >void splash_clear_display_context (void )</a
-            >
+            >void splash_clear_display_context (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/tui/splash.h</b>&gt;<b></b>
@@ -11418,8 +11227,7 @@ int main(void) {
         <section class="Ss">
           <h2 class="Ss" id="int_splash_intro_done_(void_)">
             <a class="permalink" href="#int_splash_intro_done_(void_)"
-              >int splash_intro_done (void )</a
-            >
+            >int splash_intro_done (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/tui/splash.h</b>&gt;<b></b>
@@ -11484,8 +11292,7 @@ int main(void) {
         <section class="Ss">
           <h2 class="Ss" id="int_splash_intro_start_(">
             <a class="permalink" href="#int_splash_intro_start_("
-              >int splash_intro_start (<b>session_display_ctx_t</b> * ctx)</a
-            >
+            >int splash_intro_start (<b>session_display_ctx_t</b> * ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/tui/splash.h</b>&gt;<b></b>
@@ -11664,8 +11471,7 @@ int main(void) {
             <a
               class="permalink"
               href="#void_splash_log_append_(const_char_*_message)"
-              >void splash_log_append (const char * message)</a
-            >
+            >void splash_log_append (const char * message)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/tui/splash.h</b>&gt;<b></b>
@@ -11691,8 +11497,7 @@ int main(void) {
         <section class="Ss">
           <h2 class="Ss" id="void_splash_log_clear_(void_)">
             <a class="permalink" href="#void_splash_log_clear_(void_)"
-              >void splash_log_clear (void )</a
-            >
+            >void splash_log_clear (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/tui/splash.h</b>&gt;<b></b>
@@ -11722,8 +11527,7 @@ int main(void) {
         <section class="Ss">
           <h2 class="Ss" id="void_splash_log_destroy_(void_)">
             <a class="permalink" href="#void_splash_log_destroy_(void_)"
-              >void splash_log_destroy (void )</a
-            >
+            >void splash_log_destroy (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/tui/splash.h</b>&gt;<b></b>
@@ -11752,8 +11556,7 @@ int main(void) {
         <section class="Ss">
           <h2 class="Ss" id="void_splash_log_init_(void_)">
             <a class="permalink" href="#void_splash_log_init_(void_)"
-              >void splash_log_init (void )</a
-            >
+            >void splash_log_init (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/tui/splash.h</b>&gt;<b></b>
@@ -11787,8 +11590,7 @@ int main(void) {
         <section class="Ss">
           <h2 class="Ss" id="void_splash_notify_first_frame_(void_)">
             <a class="permalink" href="#void_splash_notify_first_frame_(void_)"
-              >void splash_notify_first_frame (void )</a
-            >
+            >void splash_notify_first_frame (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/tui/splash.h</b>&gt;<b></b>
@@ -11826,8 +11628,7 @@ int main(void) {
         <section class="Ss">
           <h2 class="Ss" id="void_splash_restore_stderr_(void_)">
             <a class="permalink" href="#void_splash_restore_stderr_(void_)"
-              >void splash_restore_stderr (void )</a
-            >
+            >void splash_restore_stderr (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/tui/splash.h</b>&gt;<b></b>
@@ -11872,9 +11673,7 @@ int main(void) {
             <a
               class="permalink"
               href="#void_splash_set_update_notification_(const_char_*_notification)"
-              >void splash_set_update_notification (const char *
-              notification)</a
-            >
+            >void splash_set_update_notification (const char * notification)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/tui/splash.h</b>&gt;<b></b>
@@ -12009,8 +11808,7 @@ int main(void) {
         <section class="Ss">
           <h2 class="Ss" id="void_splash_wait_for_animation_(void_)">
             <a class="permalink" href="#void_splash_wait_for_animation_(void_)"
-              >void splash_wait_for_animation (void )</a
-            >
+            >void splash_wait_for_animation (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/tui/splash.h</b>&gt;<b></b>
@@ -12087,14 +11885,12 @@ int main(void) {
         <section class="Ss">
           <h2 class="Ss" id="void_update_banner_cancel_check_(void_)">
             <a class="permalink" href="#void_update_banner_cancel_check_(void_)"
-              >void update_banner_cancel_check (void )</a
-            >
+            >void update_banner_cancel_check (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/tui/update_banner.h</b>&gt;<b
-              >Cancel an in-flight background startup check before joining its
-              worker.</b
-            >
+            >Cancel an in-flight background startup check before joining its
+              worker.</b>
           </p>
           <p class="Pp">
             Definition at line <b>729</b> of file <b>update_banner.c</b>.
@@ -12112,9 +11908,8 @@ int main(void) {
           <h2 class="Ss"><b>bool</b> update_banner_handle_key (int key)</h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/tui/update_banner.h</b>&gt;<b
-              >Consumes F12 and overlay-local keys before mode-specific shortcut
-              handling.</b
-            >
+            >Consumes F12 and overlay-local keys before mode-specific shortcut
+              handling.</b>
           </p>
           <p class="Pp">
             Definition at line <b>665</b> of file <b>update_banner.c</b>.
@@ -12188,8 +11983,8 @@ int main(void) {
         <section class="Ss">
           <h2 class="Ss"><b>bool</b> update_banner_has_update (void )</h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/tui/update_banner.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tui/update_banner.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Check if an update is available (thread-safe).</p>
           <p class="Pp"><b>Returns</b></p>
@@ -12216,10 +12011,9 @@ int main(void) {
         <section class="Ss">
           <h2 class="Ss"><b>bool</b> update_banner_install_update (void )</h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/tui/update_banner.h</b>&gt;<b
-              >Run the installation command associated with this binary and
-              request exit on success.</b
-            >
+            #include &lt;<b>include/ascii-chat/tui/update_banner.h</b>&gt;<b>Run
+              the installation command associated with this binary and request
+              exit on success.</b>
           </p>
           <p class="Pp">
             Definition at line <b>355</b> of file <b>update_banner.c</b>.
@@ -12310,9 +12104,8 @@ int main(void) {
           <h2 class="Ss"><b>bool</b> update_banner_is_checking (void )</h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/tui/update_banner.h</b>&gt;<b
-              >True while the shared startup or explicit update request is in
-              flight.</b
-            >
+            >True while the shared startup or explicit update request is in
+              flight.</b>
           </p>
           <p class="Pp">Definition at line <b>25</b> of file <b>misc.c</b>.</p>
           <pre>
@@ -12335,9 +12128,8 @@ int main(void) {
           <h2 class="Ss"><b>bool</b> update_banner_is_overlay_open (void )</h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/tui/update_banner.h</b>&gt;<b
-              >True only while the F12 overlay, rather than the startup prompt,
-              owns the update screen.</b
-            >
+            >True only while the F12 overlay, rather than the startup prompt,
+              owns the update screen.</b>
           </p>
           <p class="Pp">
             Definition at line <b>634</b> of file <b>update_banner.c</b>.
@@ -12359,12 +12151,11 @@ int main(void) {
             <a
               class="permalink"
               href="#void_update_banner_print_instructions_(void_)"
-              >void update_banner_print_instructions (void )</a
-            >
+            >void update_banner_print_instructions (void )</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/tui/update_banner.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tui/update_banner.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Print upgrade instructions to stdout and prepare for clean exit.
@@ -12421,13 +12212,12 @@ int main(void) {
         <section class="Ss">
           <h2 class="Ss" id="void_update_banner_set_result_(const_">
             <a class="permalink" href="#void_update_banner_set_result_(const_"
-              >void update_banner_set_result (const
-              <b>update_check_result_t</b> * result)</a
-            >
+            >void update_banner_set_result (const
+              <b>update_check_result_t</b> * result)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/tui/update_banner.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tui/update_banner.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Store the update check result (thread-safe). Called from the
@@ -12487,8 +12277,8 @@ int main(void) {
             <b>session_display_ctx</b> * ctx)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/tui/update_banner.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tui/update_banner.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Show the update prompt screen and wait for user input. Renders a
@@ -12574,12 +12364,11 @@ int main(void) {
         <section class="Ss">
           <h2 class="Ss" id="void_update_banner_start_check_(void_)">
             <a class="permalink" href="#void_update_banner_start_check_(void_)"
-              >void update_banner_start_check (void )</a
-            >
+            >void update_banner_start_check (void )</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/tui/update_banner.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tui/update_banner.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Start the background update check thread. Spawns a background thread
@@ -12606,14 +12395,12 @@ int main(void) {
             <a
               class="permalink"
               href="#void_update_banner_toggle_overlay_(void_)"
-              >void update_banner_toggle_overlay (void )</a
-            >
+            >void update_banner_toggle_overlay (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/tui/update_banner.h</b>&gt;<b
-              >Toggle the retained update overlay. This is safe from every
-              mode's shared input path.</b
-            >
+            >Toggle the retained update overlay. This is safe from every mode's
+              shared input path.</b>
           </p>
           <p class="Pp">
             Definition at line <b>590</b> of file <b>update_banner.c</b>.
@@ -12663,12 +12450,11 @@ int main(void) {
             <a
               class="permalink"
               href="#void_update_banner_wait_for_check_(void_)"
-              >void update_banner_wait_for_check (void )</a
-            >
+            >void update_banner_wait_for_check (void )</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/tui/update_banner.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tui/update_banner.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Wait for the background update check thread to finish. Blocks up to

@@ -13,25 +13,26 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/json.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/source_root.h>
+#include <ascii-chat/util/path.h>
+#include <ascii-chat/util/time.h>
+#include <ascii-chat/util/utf8.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/util/time.h>
-#include <ascii-chat/util/path.h>
-#include <ascii-chat/source_root.h>
-#include <ascii-chat/util/utf8.h>
-#include <yyjson.h>
 #include <stdint.h>
 #include <string.h>
 #include <time.h>
+#include <yyjson.h>
 
 /* ============================================================================
  * Note: log_set_json_output() is implemented in logging.c where the g_log
  * struct is defined.
- * ============================================================================ */
+ * ============================================================================
+ */
 
-#include <unistd.h>
 #include <stdarg.h>
+#include <unistd.h>
 
 /**
  * @brief Format nanoseconds as HH:MM:SS.microseconds
@@ -41,7 +42,8 @@
  * @param buf_size Buffer size (must be at least 32 bytes)
  * @return Number of characters written, or 0 on error
  */
-static size_t format_timestamp_microseconds(uint64_t time_nanoseconds, char *buf, size_t buf_size) {
+static size_t format_timestamp_microseconds(uint64_t time_nanoseconds,
+                                            char *buf, size_t buf_size) {
   if (buf_size < 32) {
     return 0;
   }
@@ -101,7 +103,9 @@ static const char *log_level_to_string(log_level_t level) {
   }
 }
 
-void log_json_write(int fd, log_level_t level, uint64_t time_nanoseconds, const char *file, int line, const char *func, const char *message) {
+void log_json_write(int fd, log_level_t level, uint64_t time_nanoseconds,
+                    const char *file, int line, const char *func,
+                    const char *message) {
   if (fd < 0 || !message) {
     return;
   }
@@ -126,9 +130,11 @@ void log_json_write(int fd, log_level_t level, uint64_t time_nanoseconds, const 
 
     /* Add timestamp (HH:MM:SS.microseconds) */
     char timestamp_buf[LOG_TIMESTAMP_BUFFER_SIZE];
-    size_t ts_len = format_timestamp_microseconds(time_nanoseconds, timestamp_buf, sizeof(timestamp_buf));
+    size_t ts_len = format_timestamp_microseconds(
+        time_nanoseconds, timestamp_buf, sizeof(timestamp_buf));
     if (ts_len > 0) {
-      yyjson_mut_obj_add_strncpy(doc, header, "timestamp", timestamp_buf, ts_len);
+      yyjson_mut_obj_add_strncpy(doc, header, "timestamp", timestamp_buf,
+                                 ts_len);
     }
 
     /* Add level */
@@ -140,7 +146,8 @@ void log_json_write(int fd, log_level_t level, uint64_t time_nanoseconds, const 
 
     /* Add file (if not NULL) - normalize to project-relative path */
     if (file) {
-      const char *rel_file = extract_project_relative_path(file, ASCIICHAT_OWNED_SOURCE_DIRS);
+      const char *rel_file =
+          extract_project_relative_path(file, ASCIICHAT_OWNED_SOURCE_DIRS);
       yyjson_mut_obj_add_str(doc, header, "file", rel_file);
     }
 
@@ -167,7 +174,8 @@ void log_json_write(int fd, log_level_t level, uint64_t time_nanoseconds, const 
   char *json_str = yyjson_mut_write(doc, 0, &json_len);
 
   if (json_str && json_len > 0) {
-    // Include the delimiter in the same write so concurrent records stay on separate lines.
+    // Include the delimiter in the same write so concurrent records stay on
+    // separate lines.
     json_str[json_len] = '\n';
     platform_write_all(fd, (const uint8_t *)json_str, json_len + 1);
 
@@ -190,7 +198,8 @@ void log_json_write(int fd, log_level_t level, uint64_t time_nanoseconds, const 
  * @param dest_size Size of destination buffer
  * @return Number of characters written (not including null terminator)
  */
-static size_t json_escape_async_safe(const char *src, char *dest, size_t dest_size) {
+static size_t json_escape_async_safe(const char *src, char *dest,
+                                     size_t dest_size) {
   if (!src || !dest || dest_size < 2) {
     return 0;
   }
@@ -262,14 +271,16 @@ static size_t json_escape_async_safe(const char *src, char *dest, size_t dest_si
  *
  * Suitable for calling from signal handlers (SIGTERM, SIGINT, etc.)
  *
- * @param fd File descriptor to write to (typically STDOUT_FILENO or STDERR_FILENO)
+ * @param fd File descriptor to write to (typically STDOUT_FILENO or
+ * STDERR_FILENO)
  * @param level Log level
  * @param file Source file name (may be NULL)
  * @param line Source line number
  * @param func Function name (may be NULL)
  * @param message Log message (must not be NULL)
  */
-void log_json_async_safe(int fd, log_level_t level, const char *file, int line, const char *func, const char *message) {
+void log_json_async_safe(int fd, log_level_t level, const char *file, int line,
+                         const char *func, const char *message) {
   if (fd < 0 || !message) {
     return;
   }
@@ -284,7 +295,8 @@ void log_json_async_safe(int fd, log_level_t level, const char *file, int line, 
   /* Escape the strings (normalize file path to project-relative) */
   json_escape_async_safe(message, escaped_message, sizeof(escaped_message));
   if (file) {
-    const char *rel_file = extract_project_relative_path(file, ASCIICHAT_OWNED_SOURCE_DIRS);
+    const char *rel_file =
+        extract_project_relative_path(file, ASCIICHAT_OWNED_SOURCE_DIRS);
     json_escape_async_safe(rel_file, escaped_file, sizeof(escaped_file));
   } else {
     escaped_file[0] = '\0';
@@ -299,11 +311,14 @@ void log_json_async_safe(int fd, log_level_t level, const char *file, int line, 
   uint64_t tid = (uint64_t)thread_current_id();
 
   /* Format complete JSON object with timestamp */
-  int written = snprintf(json_buffer, sizeof(json_buffer),
-                         "{\"header\":{\"timestamp\":\"%s\",\"level\":\"%s\",\"tid\":%lu,"
-                         "\"file\":\"%s\",\"line\":%d,\"func\":\"%s\"},"
-                         "\"body\":{\"message\":\"%s\"}}\n",
-                         timestamp_buf, log_level_to_string(level), (unsigned long)tid, file ? escaped_file : "", line, func ? escaped_func : "", escaped_message);
+  int written =
+      snprintf(json_buffer, sizeof(json_buffer),
+               "{\"header\":{\"timestamp\":\"%s\",\"level\":\"%s\",\"tid\":%lu,"
+               "\"file\":\"%s\",\"line\":%d,\"func\":\"%s\"},"
+               "\"body\":{\"message\":\"%s\"}}\n",
+               timestamp_buf, log_level_to_string(level), (unsigned long)tid,
+               file ? escaped_file : "", line, func ? escaped_func : "",
+               escaped_message);
 
   /* Write to fd if successful */
   if (written > 0 && written < (int)sizeof(json_buffer)) {

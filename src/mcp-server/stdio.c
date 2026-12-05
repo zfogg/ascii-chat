@@ -1,8 +1,8 @@
 #include "mcp.h"
-#include <stdio.h>
-#include <string.h>
-#include <stdlib.h>
 #include <ctoon.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 static int protocol_fd = -1;
 asciichat_error_t mcp_stdio_reserve(void) {
@@ -37,7 +37,8 @@ void mcp_stdio_send(mcp_server_t *s, yyjson_mut_doc *response) {
   if (!toon)
     return;
   mutex_lock(&s->output_mutex);
-  bool ok = platform_write_all(protocol_fd, toon, size) == size && platform_write_all(protocol_fd, "\n", 1) == 1;
+  bool ok = platform_write_all(protocol_fd, toon, size) == size &&
+            platform_write_all(protocol_fd, "\n", 1) == 1;
   mutex_unlock(&s->output_mutex);
   free(toon);
   if (!ok)
@@ -62,9 +63,13 @@ asciichat_error_t mcp_stdio_run(mcp_server_t *s) {
       --n;
     if (!n && !overflow)
       continue;
-    yyjson_doc *doc = overflow ? NULL : yyjson_read(line, n, YYJSON_READ_NOFLAG);
+    yyjson_doc *doc =
+        overflow ? NULL : yyjson_read(line, n, YYJSON_READ_NOFLAG);
     bool pending = false;
-    yyjson_mut_doc *response = doc ? mcp_dispatch(s, doc, NULL, NULL, &pending) : mcp_error(NULL, overflow ? -32600 : -32700, overflow ? "Request exceeds 24 MiB" : "Parse error");
+    yyjson_mut_doc *response =
+        doc ? mcp_dispatch(s, doc, NULL, NULL, &pending)
+            : mcp_error(NULL, overflow ? -32600 : -32700,
+                        overflow ? "Request exceeds 24 MiB" : "Parse error");
     if (response) {
       mcp_stdio_send(s, response);
       yyjson_mut_doc_free(response);

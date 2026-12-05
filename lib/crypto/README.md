@@ -81,26 +81,26 @@ uint8_t our_pubkey[32];
 crypto_get_public_key(&ctx, our_pubkey);
 
 // Step 2: Receive peer's ephemeral public key and compute shared secret
-uint8_t peer_pubkey[32];  // Received from peer
+uint8_t peer_pubkey[32]; // Received from peer
 crypto_set_peer_public_key(&ctx, peer_pubkey);
 
 // Step 3: Check if ready for encryption
 if (crypto_is_ready(&ctx)) {
-    printf("Key exchange complete, ready for encryption\n");
+  printf("Key exchange complete, ready for encryption\n");
 }
 
 // Encrypt data
 uint8_t plaintext[] = "Hello, World!";
 uint8_t ciphertext[1024];
 size_t ciphertext_len;
-crypto_encrypt(&ctx, plaintext, strlen((char*)plaintext),
-               ciphertext, sizeof(ciphertext), &ciphertext_len);
+crypto_encrypt(&ctx, plaintext, strlen((char *)plaintext), ciphertext,
+               sizeof(ciphertext), &ciphertext_len);
 
 // Decrypt data
 uint8_t decrypted[1024];
 size_t decrypted_len;
-crypto_decrypt(&ctx, ciphertext, ciphertext_len,
-               decrypted, sizeof(decrypted), &decrypted_len);
+crypto_decrypt(&ctx, ciphertext, ciphertext_len, decrypted, sizeof(decrypted),
+               &decrypted_len);
 
 crypto_destroy(&ctx);
 ```
@@ -120,9 +120,9 @@ ssh_keys_parse(key_data, key_len, &key);
 
 // Check if SSH agent is available
 if (ssh_agent_is_available()) {
-    // Use agent for signing (no passphrase prompt)
-    uint8_t signature[64];
-    ssh_agent_sign(&key, data_to_sign, sizeof(data_to_sign), signature);
+  // Use agent for signing (no passphrase prompt)
+  uint8_t signature[64];
+  ssh_agent_sign(&key, data_to_sign, sizeof(data_to_sign), signature);
 }
 ```
 
@@ -146,16 +146,16 @@ gpg_agent_sign("zfogg", data_to_sign, sizeof(data_to_sign), signature);
 #include "ascii-chat/crypto/known_hosts.h"
 
 // Verify server identity key
-uint8_t server_key[32];  // Received from server during handshake
+uint8_t server_key[32]; // Received from server during handshake
 if (!known_hosts_verify("localhost:27224", server_key)) {
-    if (known_hosts_key_changed("localhost:27224", server_key)) {
-        printf("ERROR: Server key has changed! Possible MITM attack!\n");
-        return -1;
-    }
-    // New server: Ask user to trust
-    if (user_confirms_server_key("localhost:27224", server_key)) {
-        known_hosts_add("localhost:27224", server_key);
-    }
+  if (known_hosts_key_changed("localhost:27224", server_key)) {
+    printf("ERROR: Server key has changed! Possible MITM attack!\n");
+    return -1;
+  }
+  // New server: Ask user to trust
+  if (user_confirms_server_key("localhost:27224", server_key)) {
+    known_hosts_add("localhost:27224", server_key);
+  }
 }
 ```
 
@@ -170,9 +170,9 @@ size_t keys_len;
 https_keys_fetch_github("zfogg", github_keys, sizeof(github_keys), &keys_len);
 
 // Verify server identity against GitHub key
-uint8_t server_identity_key[32];  // From handshake
+uint8_t server_identity_key[32]; // From handshake
 if (verify_key_in_buffer(server_identity_key, github_keys, keys_len)) {
-    printf("Server identity verified via GitHub!\n");
+  printf("Server identity verified via GitHub!\n");
 }
 ```
 
@@ -318,14 +318,14 @@ cat ~/.ascii-chat/known_hosts
 ### Check SSH Agent
 
 ```bash
-ssh-add -L  # List available keys
+ssh-add -L # List available keys
 ```
 
 ### Check GPG Agent
 
 ```bash
 gpg --list-keys
-echo "test" | gpg -s  # Test agent availability
+echo "test" | gpg -s # Test agent availability
 ```
 
 ## Further Reading

@@ -23,10 +23,9 @@
  * const char *template_str = NULL;
  * size_t template_len = 0;
  *
- * int result = get_manpage_template(&template_file, &template_str, &template_len);
- * if (result != 0) {
- *     log_error("Failed to load man page template");
- *     return;
+ * int result = get_manpage_template(&template_file, &template_str,
+ * &template_len); if (result != 0) { log_error("Failed to load man page
+ * template"); return;
  * }
  *
  * // Use template (either from FILE* or const char*)
@@ -60,7 +59,8 @@ extern "C" {
  * @brief Behavior based on build type
  *
  * In CMake:
- * - `NDEBUG` is defined in Release/RelWithDebInfo builds → use embedded resources
+ * - `NDEBUG` is defined in Release/RelWithDebInfo builds → use embedded
+ * resources
  * - `NDEBUG` is undefined in Debug/Dev builds → use filesystem resources
  */
 
@@ -109,7 +109,8 @@ extern const size_t embedded_manpage_template_size;
  *
  * @ingroup embedded
  */
-int get_manpage_template(FILE **out_file, const char **out_content, size_t *out_len);
+int get_manpage_template(FILE **out_file, const char **out_content,
+                         size_t *out_len);
 
 /**
  * @brief Get man page content source (embedded or filesystem)
@@ -124,7 +125,8 @@ int get_manpage_template(FILE **out_file, const char **out_content, size_t *out_
  *
  * @ingroup embedded
  */
-int get_manpage_content(FILE **out_file, const char **out_content, size_t *out_len);
+int get_manpage_content(FILE **out_file, const char **out_content,
+                        size_t *out_len);
 
 /**
  * @brief Release resources obtained from get_manpage_*

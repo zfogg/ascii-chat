@@ -20,11 +20,13 @@ const rendererTypes = await readFile(
   new URL("renderer-bindings.d.ts", dest),
   "utf8",
 );
-if (!rendererSource.length)
+if (!rendererSource.length) {
   throw new Error("Renderer JavaScript artifact is empty");
+}
 for (const binding of ["AsciiRendererBinding"]) {
-  if (!rendererTypes.includes(binding))
+  if (!rendererTypes.includes(binding)) {
     throw new Error(`Renderer artifact does not export ${binding}`);
+  }
 }
 await copyFile(
   new URL("../../../LICENSE.txt", import.meta.url),
@@ -32,22 +34,24 @@ await copyFile(
 );
 await writeFile(
   new URL("renderer-manifest.json", dest),
-  `${JSON.stringify(
-    {
-      module: "renderer",
-      protocolVersion,
-      codecs: ["raw"],
-      transports: [],
-      rendererModes: ["luminance", "glyph"],
-      features: {
-        stabilization: true,
-        frameStabilization: true,
-        faceStabilization: false,
-        renderLoop: true,
-        pixelCallback: true,
+  `${
+    JSON.stringify(
+      {
+        module: "renderer",
+        protocolVersion,
+        codecs: ["raw"],
+        transports: [],
+        rendererModes: ["luminance", "glyph"],
+        features: {
+          stabilization: true,
+          frameStabilization: true,
+          faceStabilization: false,
+          renderLoop: true,
+          pixelCallback: true,
+        },
       },
-    },
-    null,
-    2,
-  )}\n`,
+      null,
+      2,
+    )
+  }\n`,
 );

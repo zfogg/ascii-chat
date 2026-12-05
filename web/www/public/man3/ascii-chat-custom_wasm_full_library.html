@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>custom_wasm_full_library(3)</title>
   </head>
@@ -71,8 +71,7 @@
           <a
             class="permalink"
             href="#Web_Mirror_Mode:_Full_Library_WASM_Build_with_Settings_Panel"
-            >Web Mirror Mode: Full Library WASM Build with Settings Panel</a
-          >
+          >Web Mirror Mode: Full Library WASM Build with Settings Panel</a>
         </h1>
         <p class="Pp">
           <b>Date:</b> 2026-02-06 <b>Status:</b> Design Phase
@@ -145,8 +144,8 @@
               modes, ANSI output)
             </li>
             <li>
-              &#x2705; Runtime-configurable settings via <b>options_set_int()</b
-              ><b></b>
+              &#x2705; Runtime-configurable settings via <b
+              >options_set_int()</b><b></b>
             </li>
             <li>&#x2705; Interactive settings panel in web UI</li>
             <li>
@@ -163,12 +162,10 @@
           <p class="Pp">
             <b>Full library integration from the start</b> - Build with
             threading support (Emscripten pthreads) to enable proper
-            <b>options_set_int()</b
-            ><b>
+            <b>options_set_int()</b><b>
               integration, even though we'll start in single-threaded mode
               (pthreads as no-ops). This gives us a clear upgrade path to true
-              multithreading later if needed.</b
-            >
+              multithreading later if needed.</b>
           </p>
           <p class="Pp"></p>
         </section>
@@ -180,8 +177,7 @@
         <section class="Ss">
           <h2 class="Ss" id="High-Level_Structure">
             <a class="permalink" href="#High-Level_Structure"
-              >High-Level Structure</a
-            >
+            >High-Level Structure</a>
           </h2>
           <pre>web/web.ascii-chat.com/wasm/
 &#x251C;&#x2500;&#x2500; CMakeLists.txt          # New WASM build config (Emscripten)
@@ -251,8 +247,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Module_Dependencies">
             <a class="permalink" href="#Module_Dependencies"
-              >Module Dependencies</a
-            >
+            >Module Dependencies</a>
           </h2>
         </section>
         <section class="Ss">
@@ -305,8 +300,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Conditional_Compilation_Flags">
             <a class="permalink" href="#Conditional_Compilation_Flags"
-              >Conditional Compilation Flags</a
-            >
+            >Conditional Compilation Flags</a>
           </h2>
           <pre>
 // Defined in CMakeLists.txt, used in source code
@@ -323,8 +317,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Source_Files_Compiled">
             <a class="permalink" href="#Source_Files_Compiled"
-              >Source Files Compiled</a
-            >
+            >Source Files Compiled</a>
           </h2>
           <pre>set(WASM_SOURCES
 <br/>
@@ -412,8 +405,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Platform_Layer:_WASM_Implementation">
             <a class="permalink" href="#Platform_Layer:_WASM_Implementation"
-              >Platform Layer: WASM Implementation</a
-            >
+            >Platform Layer: WASM Implementation</a>
           </h2>
         </section>
         <section class="Ss">
@@ -436,8 +428,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Directory_Structure">
             <a class="permalink" href="#Directory_Structure"
-              >Directory Structure</a
-            >
+            >Directory Structure</a>
           </h2>
           <pre>lib/platform/
 &#x251C;&#x2500;&#x2500; posix/          # Existing (Linux/macOS)
@@ -459,8 +450,7 @@
             <a
               class="permalink"
               href="#Terminal_Integration_(Bidirectional_Bridge)"
-              >Terminal Integration (Bidirectional Bridge)</a
-            >
+            >Terminal Integration (Bidirectional Bridge)</a>
           </h2>
           <p class="Pp"><b>WASM &#x2192; JavaScript (via EM_JS):</b></p>
           <p class="Pp"></p>
@@ -577,8 +567,7 @@ export async function initMirrorWasm(xtermInstance: Terminal): Promise&lt;Mirror
         <section class="Ss">
           <h2 class="Ss" id="Threading_Implementation">
             <a class="permalink" href="#Threading_Implementation"
-              >Threading Implementation</a
-            >
+            >Threading Implementation</a>
           </h2>
           <pre>// lib/platform/wasm/thread.c
 #include &lt;ascii-chat/platform/abstraction.h&gt;
@@ -615,8 +604,7 @@ int thread_join(asciichat_thread_t thread, void **retval) {
         <section class="Ss">
           <h2 class="Ss" id="Environment_and_Utilities">
             <a class="permalink" href="#Environment_and_Utilities"
-              >Environment and Utilities</a
-            >
+            >Environment and Utilities</a>
           </h2>
           <pre>// lib/platform/wasm/environment.c
 #include &lt;ascii-chat/platform/abstraction.h&gt;
@@ -954,8 +942,7 @@ void mirror_free_string(char *ptr) {
         <section class="Ss">
           <h2 class="Ss" id="Exported_Functions_List">
             <a class="permalink" href="#Exported_Functions_List"
-              >Exported Functions List</a
-            >
+            >Exported Functions List</a>
           </h2>
           <pre>
 // Exported to JavaScript via EXPORTED_FUNCTIONS
@@ -979,8 +966,7 @@ _free; // Free WASM memory</pre>
         <section class="Ss">
           <h2 class="Ss" id="Build_Configuration">
             <a class="permalink" href="#Build_Configuration"
-              >Build Configuration</a
-            >
+            >Build Configuration</a>
           </h2>
         </section>
         <section class="Ss">
@@ -1282,8 +1268,7 @@ src/wasm/dist/
         <section class="Ss">
           <h2 class="Ss" id="TypeScript_Integration">
             <a class="permalink" href="#TypeScript_Integration"
-              >TypeScript Integration</a
-            >
+            >TypeScript Integration</a>
           </h2>
         </section>
         <section class="Ss">
@@ -1389,8 +1374,7 @@ export interface MirrorWasmModule extends EmscriptenModule {
         <section class="Ss">
           <h2 class="Ss" id="WASM_Wrapper_Class">
             <a class="permalink" href="#WASM_Wrapper_Class"
-              >WASM Wrapper Class</a
-            >
+            >WASM Wrapper Class</a>
           </h2>
           <pre>// src/wasm/mirror.ts
 import { Terminal } from &quot;xterm&quot;;
@@ -1643,8 +1627,7 @@ export function isWasmReady(): boolean {
         <section class="Ss">
           <h2 class="Ss" id="Settings_Panel_Design">
             <a class="permalink" href="#Settings_Panel_Design"
-              >Settings Panel Design</a
-            >
+            >Settings Panel Design</a>
           </h2>
           <p class="Pp">
             <b>Layout:</b> Floating overlay panel (right side of screen)
@@ -1973,8 +1956,7 @@ export function MirrorSettings({ wasm, isRunning, onDimensionsChange }: MirrorSe
         <section class="Ss">
           <h2 class="Ss" id="Updated_Mirror_Page">
             <a class="permalink" href="#Updated_Mirror_Page"
-              >Updated Mirror Page</a
-            >
+            >Updated Mirror Page</a>
           </h2>
           <pre>// src/pages/Mirror.tsx (updated)
 import { useEffect, useRef, useState } from 'react'
@@ -2241,15 +2223,13 @@ export function MirrorPage() {
         <section class="Ss">
           <h2 class="Ss" id="Implementation_Plan">
             <a class="permalink" href="#Implementation_Plan"
-              >Implementation Plan</a
-            >
+            >Implementation Plan</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Phase_1:_Platform_Layer_(1-2_days)">
             <a class="permalink" href="#Phase_1:_Platform_Layer_(1-2_days)"
-              >Phase 1: Platform Layer (1-2 days)</a
-            >
+            >Phase 1: Platform Layer (1-2 days)</a>
           </h2>
           <p class="Pp"><b>Tasks:</b></p>
           <p class="Pp"></p>
@@ -2285,8 +2265,7 @@ export function MirrorPage() {
         <section class="Ss">
           <h2 class="Ss" id="Phase_2:_WASM_Build_System_(1_day)">
             <a class="permalink" href="#Phase_2:_WASM_Build_System_(1_day)"
-              >Phase 2: WASM Build System (1 day)</a
-            >
+            >Phase 2: WASM Build System (1 day)</a>
           </h2>
           <p class="Pp"><b>Tasks:</b></p>
           <p class="Pp"></p>
@@ -2313,8 +2292,7 @@ export function MirrorPage() {
         <section class="Ss">
           <h2 class="Ss" id="Phase_3:_TypeScript_Integration_(1_day)">
             <a class="permalink" href="#Phase_3:_TypeScript_Integration_(1_day)"
-              >Phase 3: TypeScript Integration (1 day)</a
-            >
+            >Phase 3: TypeScript Integration (1 day)</a>
           </h2>
           <p class="Pp"><b>Tasks:</b></p>
           <p class="Pp"></p>
@@ -2339,8 +2317,7 @@ export function MirrorPage() {
         <section class="Ss">
           <h2 class="Ss" id="Phase_4:_Settings_Panel_UI_(1_day)">
             <a class="permalink" href="#Phase_4:_Settings_Panel_UI_(1_day)"
-              >Phase 4: Settings Panel UI (1 day)</a
-            >
+            >Phase 4: Settings Panel UI (1 day)</a>
           </h2>
           <p class="Pp"><b>Tasks:</b></p>
           <p class="Pp"></p>
@@ -2370,8 +2347,7 @@ export function MirrorPage() {
             <a
               class="permalink"
               href="#Phase_5:_Testing_&amp;_Optimization_(1_day)"
-              >Phase 5: Testing &amp; Optimization (1 day)</a
-            >
+            >Phase 5: Testing &amp; Optimization (1 day)</a>
           </h2>
           <p class="Pp"><b>Tasks:</b></p>
           <p class="Pp"></p>
@@ -2401,8 +2377,7 @@ export function MirrorPage() {
         <section class="Ss">
           <h2 class="Ss" id="Phase_6:_Documentation_&amp;_Cleanup_(0">
             <a class="permalink" href="#Phase_6:_Documentation_&amp;_Cleanup_(0"
-              >Phase 6: Documentation &amp; Cleanup (0.5 days)</a
-            >
+            >Phase 6: Documentation &amp; Cleanup (0.5 days)</a>
           </h2>
           <p class="Pp"><b>Tasks:</b></p>
           <p class="Pp"></p>
@@ -2462,8 +2437,7 @@ export function MirrorPage() {
         <section class="Ss">
           <h2 class="Ss" id="Future_Enhancements">
             <a class="permalink" href="#Future_Enhancements"
-              >Future Enhancements</a
-            >
+            >Future Enhancements</a>
           </h2>
           <p class="Pp"><b>Phase 2 Features (Post-MVP):</b></p>
           <p class="Pp"></p>

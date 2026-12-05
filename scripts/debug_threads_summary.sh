@@ -5,13 +5,13 @@
 PID="${1:-$(pgrep -f 'ascii-chat.*server' | head -1)}"
 
 if [ -z "$PID" ]; then
-    echo "Error: No ascii-chat process found"
-    exit 1
+	echo "Error: No ascii-chat process found"
+	exit 1
 fi
 
 # Create temporary lldb command file
 LLDB_CMD_FILE=$(mktemp)
-cat > "$LLDB_CMD_FILE" << 'EOF'
+cat >"$LLDB_CMD_FILE" <<'EOF'
 process attach --pid $PID_PLACEHOLDER
 thread backtrace all
 quit

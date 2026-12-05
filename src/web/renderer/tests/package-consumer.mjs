@@ -11,20 +11,20 @@ const sample = await mkdtemp(resolve(buildDir, "npm-consumer-"));
 const { version } = JSON.parse(
   await readFile(resolve(packageDir, "package.json"), "utf8"),
 );
-const runNpm = (args, cwd) =>
-  execFileSync("npm", args, { cwd, stdio: "inherit" });
+const runNpm = (args, cwd) => execFileSync("npm", args, { cwd, stdio: "inherit" });
 try {
   runNpm(["pack", "--pack-destination", sample], packageDir);
   const packageManifest = JSON.parse(
     await readFile(resolve(packageDir, "dist/renderer-manifest.json"), "utf8"),
   );
   if (
-    packageManifest.module !== "renderer" ||
-    !packageManifest.features?.renderLoop ||
-    !packageManifest.features?.pixelCallback ||
-    !packageManifest.codecs?.includes("raw")
-  )
+    packageManifest.module !== "renderer"
+    || !packageManifest.features?.renderLoop
+    || !packageManifest.features?.pixelCallback
+    || !packageManifest.codecs?.includes("raw")
+  ) {
     throw new Error("Renderer capability manifest is incomplete");
+  }
   await writeFile(
     resolve(sample, "package.json"),
     JSON.stringify({ private: true, type: "module" }),
@@ -79,7 +79,8 @@ void [factory, color, compatible, paletteTypes.standard];
     "Packed renderer works in an isolated JavaScript and TypeScript project",
   );
 } finally {
-  if (!resolve(sample).startsWith(buildDir + sep))
+  if (!resolve(sample).startsWith(buildDir + sep)) {
     throw new Error("Refusing to clean outside build-wasm");
+  }
   await rm(sample, { recursive: true, force: true });
 }

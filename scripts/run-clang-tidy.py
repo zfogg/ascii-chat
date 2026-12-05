@@ -621,17 +621,27 @@ async def main() -> None:
         print(f"Verifying clang-tidy configuration at {repo_config_file}...")
 
     try:
-        verify_invocation = [clang_tidy_binary, "--verify-config", f"--config-file={repo_config_file}"]
+        verify_invocation = [
+            clang_tidy_binary,
+            "--verify-config",
+            f"--config-file={repo_config_file}",
+        ]
         subprocess.check_call(
             verify_invocation,
             stdout=subprocess.DEVNULL,
-            stderr=None if not args.quiet else subprocess.DEVNULL
+            stderr=None if not args.quiet else subprocess.DEVNULL,
         )
     except subprocess.CalledProcessError:
-        print(f"Error: clang-tidy configuration verification failed for {repo_config_file}", file=sys.stderr)
+        print(
+            f"Error: clang-tidy configuration verification failed for {repo_config_file}",
+            file=sys.stderr,
+        )
         sys.exit(1)
     except FileNotFoundError:
-        print(f"Error: .clang-tidy config file not found at {repo_config_file}", file=sys.stderr)
+        print(
+            f"Error: .clang-tidy config file not found at {repo_config_file}",
+            file=sys.stderr,
+        )
         sys.exit(1)
     except Exception as e:
         print(f"Unable to verify clang-tidy configuration: {e}", file=sys.stderr)
@@ -754,7 +764,9 @@ async def main() -> None:
 
     if not args.hide_progress:
         dependency_note = (
-            " (project code only: lib/, src/, tests/)" if not args.include_dependencies else ""
+            " (project code only: lib/, src/, tests/)"
+            if not args.include_dependencies
+            else ""
         )
         print(
             f"Running clang-tidy in {max_task} threads for {len(files)} files "

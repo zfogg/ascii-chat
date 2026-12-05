@@ -50,8 +50,8 @@
 
 #pragma once
 
-#include <string.h>
 #include <libplatform/thread.h>
+#include <string.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -77,33 +77,36 @@ extern "C" {
  * This is a direct call to platform_thread_create with no error handling.
  * Caller should check return value and log if needed.
  */
-#define THREAD_CREATE_SAFE(thread_var, func, arg) platform_thread_create(&(thread_var), (func), (arg))
+#define THREAD_CREATE_SAFE(thread_var, func, arg)                              \
+  platform_thread_create(&(thread_var), (func), (arg))
 
 /**
- * Create a thread with automatic error handling and logging (void return version).
+ * Create a thread with automatic error handling and logging (void return
+ * version).
  *
  * @param thread_var Thread handle (platform_thread_t)
  * @param func Thread function pointer
  * @param arg Thread argument
  * @param error_msg Message to log on failure
  *
- * On failure, logs an error and the macro exits the enclosing function with return.
- * Useful for mandatory thread creation where failure is fatal.
+ * On failure, logs an error and the macro exits the enclosing function with
+ * return. Useful for mandatory thread creation where failure is fatal.
  *
  * Note: Use THREAD_CREATE_OR_RETURN from common.h for int-returning functions.
  * This version is for void-returning functions with custom error messages.
  *
  * Usage:
  * @code
- * THREAD_CREATE_OR_RETURN_VOID(g_worker_thread, worker_func, NULL, "Failed to create worker");
+ * THREAD_CREATE_OR_RETURN_VOID(g_worker_thread, worker_func, NULL, "Failed to
+ * create worker");
  * @endcode
  */
-#define THREAD_CREATE_OR_RETURN_VOID(thread_var, func, arg, error_msg) \
-  do {                                                                 \
-    if (platform_thread_create(&(thread_var), (func), (arg)) != 0) {   \
-      log_error("%s", (error_msg));                                    \
-      return;                                                          \
-    }                                                                  \
+#define THREAD_CREATE_OR_RETURN_VOID(thread_var, func, arg, error_msg)         \
+  do {                                                                         \
+    if (platform_thread_create(&(thread_var), (func), (arg)) != 0) {           \
+      log_error("%s", (error_msg));                                            \
+      return;                                                                  \
+    }                                                                          \
   } while (asciichat_macro_block_continue())
 
 /**
@@ -111,7 +114,8 @@ extern "C" {
  * Returns the thread's exit code in the output parameter.
  *
  * @param thread_var Thread handle (platform_thread_t)
- * @param exit_code Pointer to store thread exit code (void **), or NULL to ignore
+ * @param exit_code Pointer to store thread exit code (void **), or NULL to
+ * ignore
  *
  * Usage:
  * @code
@@ -120,7 +124,8 @@ extern "C" {
  * log_debug("Worker thread exited with code %p", exit_code);
  * @endcode
  */
-#define THREAD_JOIN_SAFE(thread_var, exit_code) thread_join(&(thread_var), (exit_code))
+#define THREAD_JOIN_SAFE(thread_var, exit_code)                                \
+  thread_join(&(thread_var), (exit_code))
 
 /**
  * Join a thread without capturing its exit code.
@@ -146,7 +151,8 @@ extern "C" {
  * static platform_thread_t g_worker = THREAD_INVALID;
  * @endcode
  */
-#define THREAD_CLEAR_HANDLE(thread_var) memset(&(thread_var), 0, sizeof(thread_var))
+#define THREAD_CLEAR_HANDLE(thread_var)                                        \
+  memset(&(thread_var), 0, sizeof(thread_var))
 
 #ifdef __cplusplus
 }

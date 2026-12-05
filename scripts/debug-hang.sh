@@ -26,18 +26,18 @@ echo ""
 
 echo ""
 if kill -0 $SERVER_PID 2>/dev/null; then
-  echo "=== ATTACHING LLDB TO SERVER (PID $SERVER_PID) ==="
-  lldb -p $SERVER_PID -o "bt all" -o "quit" 2>&1 | head -150
+	echo "=== ATTACHING LLDB TO SERVER (PID $SERVER_PID) ==="
+	lldb -p $SERVER_PID -o "bt all" -o "quit" 2>&1 | head -150
 else
-  echo "Server process (PID $SERVER_PID) is not running"
+	echo "Server process (PID $SERVER_PID) is not running"
 fi
 
 echo ""
 if kill -0 $CLIENT_PID 2>/dev/null; then
-  echo "=== ATTACHING LLDB TO CLIENT (PID $CLIENT_PID) ==="
-  lldb -p $CLIENT_PID -o "bt all" -o "quit" 2>&1 | head -150
+	echo "=== ATTACHING LLDB TO CLIENT (PID $CLIENT_PID) ==="
+	lldb -p $CLIENT_PID -o "bt all" -o "quit" 2>&1 | head -150
 else
-  echo "Client process (PID $CLIENT_PID) is not running"
+	echo "Client process (PID $CLIENT_PID) is not running"
 fi
 
 echo ""

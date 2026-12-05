@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>md_docs_2face-follow(3)</title>
   </head>
@@ -75,19 +75,16 @@ ascii-chat mirror --file interview.mp4 --face-follow</pre>
           Enable <b>Face Follow</b> in the browser Settings panel, or open
           /mirror?faceFollow (also supported on /client and /discovery). The
           setting is stored as an individual URL parameter and survives reload.
-          faceFollow=<b>false</b
-          ><b>
+          faceFollow=<b>false</b><b>
             disables it. The cropped image is the image rendered and sent to
-            peers, rather than a cosmetic crop of the local preview.</b
-          >
+            peers, rather than a cosmetic crop of the local preview.</b>
         </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Tracking_and_fallback">
           <a class="permalink" href="#Tracking_and_fallback"
-            >Tracking and fallback</a
-          >
+          >Tracking and fallback</a>
         </h1>
         <p class="Pp">
           The first subject is selected using face size and proximity to the
@@ -162,18 +159,15 @@ ascii-chat mirror --file interview.mp4 --face-follow</pre>
       <section class="Sh">
         <h1 class="Sh" id="Detector_and_builds">
           <a class="permalink" href="#Detector_and_builds"
-            >Detector and builds</a
-          >
+          >Detector and builds</a>
         </h1>
         <p class="Pp">
           Native and browser use the same pinned BSD-3-Clause libfacedetection
           sources and embedded model in deps/libfacedetection. No OpenCV,
           external model download, or cloud inference is required.
-          <b>lib/video/face_follow.c</b
-          ><b>
+          <b>lib/video/face_follow.c</b><b>
             implements the shared controller; a narrow C++ adapter isolates the
-            detector from C consumers.</b
-          >
+            detector from C consumers.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -190,8 +184,7 @@ ascii-chat mirror --file interview.mp4 --face-follow</pre>
       <section class="Sh">
         <h1 class="Sh" id="Repeatable_visual_verification">
           <a class="permalink" href="#Repeatable_visual_verification"
-            >Repeatable visual verification</a
-          >
+          >Repeatable visual verification</a>
         </h1>
         <p class="Pp">
           Generate an 18-second fixture from OpenCV's moving-face/occlusion

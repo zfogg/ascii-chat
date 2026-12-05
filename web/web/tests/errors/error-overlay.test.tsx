@@ -17,21 +17,23 @@ describe("browser error overlay", () => {
     const dropped = vi.fn();
     render(<ErrorOverlay />);
     act(() => {
-      for (let i = 0; i < 33; i++)
+      for (let i = 0; i < 33; i++) {
         publishBrowserError({
           source: "JavaScript",
           title: `Error ${i}`,
           frames: [{ message: `Failure ${i}` }],
           ...(i === 31 ? { dismiss: dropped } : {}),
         });
+      }
     });
     expect(dropped).toHaveBeenCalledOnce();
     expect(screen.getByText("Error 0")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Dismiss (32)" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Dismiss (32)" }));
     expect(screen.getByText("Error 1")).toBeTruthy();
-    for (let i = 0; i < 30; i++)
+    for (let i = 0; i < 30; i++) {
       fireEvent.click(screen.getByRole("button", { name: /^Dismiss/ }));
+    }
     expect(screen.getByText("Error 32")).toBeTruthy();
   });
   it("renders every C stack frame and copies its debug-only full path", () => {
@@ -78,8 +80,8 @@ describe("browser error overlay", () => {
     const outerMetadata = outerPath.parentElement!;
     const outerMessage = screen.getByText("outer failure");
     expect(
-      outerMetadata.compareDocumentPosition(outerMessage) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
+      outerMetadata.compareDocumentPosition(outerMessage)
+        & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(outerMetadata.closest("li")?.className).toContain("border");
     expect(outerPath.textContent).toBe("lib/network/browser/client.c:1196");

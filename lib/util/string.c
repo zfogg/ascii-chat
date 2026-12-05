@@ -1,18 +1,19 @@
 /**
  * @file util/string.c
  * @ingroup util
- * @brief 🔤 String manipulation utilities: ASCII escaping, trimming, case conversion, and formatting
+ * @brief 🔤 String manipulation utilities: ASCII escaping, trimming, case
+ * conversion, and formatting
  */
 
+#include <ascii-chat/common.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/util/utf8.h>
-#include <ascii-chat/common.h>
+#include <ctype.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
 #include <options/rcu.h>
-#include <ascii-chat/log/log.h>
 #include <string.h>
-#include <ctype.h>
 
 #if 0 /* Shell escaping is provided by libplatform. */
 void escape_ascii(const char *str, const char *escape_char, char *out_buffer, size_t out_buffer_size) {
@@ -301,7 +302,8 @@ const char *colored_string(log_color_t color, const char *text) {
   }
   // Priority 2: If --color NOT explicitly passed, use terminal detection
   else if (!g_color_flag_passed) {
-    use_colors = terminal_should_color_output(g_colored_string_fd, options_terminal_settings());
+    use_colors = terminal_should_color_output(g_colored_string_fd,
+                                              options_terminal_settings());
   }
   // Priority 3: If --color=false was explicitly passed, disable colors
   // (use_colors stays false)
@@ -327,11 +329,13 @@ const char *colored_string(log_color_t color, const char *text) {
     reset_code = "";
 
   // Format into rotating static buffer: color_code + text + reset_code
-  safe_snprintf(current_buf, COLORED_BUFFER_SIZE, "%s%s%s", color_code, text, reset_code);
+  safe_snprintf(current_buf, COLORED_BUFFER_SIZE, "%s%s%s", color_code, text,
+                reset_code);
   return current_buf;
 }
 
-void truncate_with_ellipsis_mode(const char *input, char *output, size_t output_size, int max_width, bool utf8) {
+void truncate_with_ellipsis_mode(const char *input, char *output,
+                                 size_t output_size, int max_width, bool utf8) {
   if (!output || output_size == 0) {
     return;
   }
@@ -341,7 +345,8 @@ void truncate_with_ellipsis_mode(const char *input, char *output, size_t output_
   }
 
   size_t input_size = strlen(input);
-  size_t byte_limit = input_size < output_size - 1 ? input_size : output_size - 1;
+  size_t byte_limit =
+      input_size < output_size - 1 ? input_size : output_size - 1;
   size_t copy = utf8_prefix_bytes_for_width(input, byte_limit, max_width);
   if (copy == input_size) {
     memcpy(output, input, copy);
@@ -349,7 +354,8 @@ void truncate_with_ellipsis_mode(const char *input, char *output, size_t output_
     return;
   }
 
-  // Reserve the complete reset, terminal-appropriate ellipsis, and terminator before copying content.
+  // Reserve the complete reset, terminal-appropriate ellipsis, and terminator
+  // before copying content.
   static const char utf8_suffix[] = "\033[0m…";
   static const char ascii_suffix[] = "\033[0m...";
   const char *suffix = utf8 ? utf8_suffix : ascii_suffix;
@@ -362,13 +368,16 @@ void truncate_with_ellipsis_mode(const char *input, char *output, size_t output_
   if (byte_limit > input_size) {
     byte_limit = input_size;
   }
-  copy = utf8_prefix_bytes_for_width(input, byte_limit, max_width - suffix_width);
+  copy =
+      utf8_prefix_bytes_for_width(input, byte_limit, max_width - suffix_width);
   memcpy(output, input, copy);
   memcpy(output + copy, suffix, suffix_size);
 }
 
-void truncate_with_ellipsis(const char *input, char *output, size_t output_size, int max_width) {
-  truncate_with_ellipsis_mode(input, output, output_size, max_width, utf8_output_enabled());
+void truncate_with_ellipsis(const char *input, char *output, size_t output_size,
+                            int max_width) {
+  truncate_with_ellipsis_mode(input, output, output_size, max_width,
+                              utf8_output_enabled());
 }
 
 void strip_ansi_codes(const char *input, char *output, size_t output_size) {
@@ -385,10 +394,12 @@ void strip_ansi_codes(const char *input, char *output, size_t output_size) {
     if (input[in_idx] == '\033' && input[in_idx + 1] == '[') {
       in_idx += 2; // Skip \033[
 
-      // Skip until we find the terminating letter (m is most common, also H, J, K, etc.)
-      // This handles patterns like: 38;5;74m, 0m, 38;2;255;0;0m, 2J, H, etc.
+      // Skip until we find the terminating letter (m is most common, also H, J,
+      // K, etc.) This handles patterns like: 38;5;74m, 0m, 38;2;255;0;0m, 2J,
+      // H, etc.
       while (input[in_idx] != '\0') {
-        if ((input[in_idx] >= 'A' && input[in_idx] <= 'Z') || (input[in_idx] >= 'a' && input[in_idx] <= 'z')) {
+        if ((input[in_idx] >= 'A' && input[in_idx] <= 'Z') ||
+            (input[in_idx] >= 'a' && input[in_idx] <= 'z')) {
           in_idx++; // Skip the terminating letter
           break;
         }

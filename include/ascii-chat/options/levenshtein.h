@@ -13,8 +13,8 @@
 #ifndef LEVENSHTEIN_H
 #define LEVENSHTEIN_H
 
-#include <stddef.h>
 #include "../common.h"
+#include <stddef.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -55,7 +55,8 @@ ASCIICHAT_API size_t levenshtein(const char *a, const char *b);
  * @param bLength Length of second string
  * @return Edit distance, or SIZE_MAX on error
  */
-ASCIICHAT_API size_t levenshtein_n(const char *a, const size_t length, const char *b, const size_t bLength);
+ASCIICHAT_API size_t levenshtein_n(const char *a, const size_t length,
+                                   const char *b, const size_t bLength);
 
 /**
  * @brief Find the most similar string from a NULL-terminated array
@@ -67,7 +68,8 @@ ASCIICHAT_API size_t levenshtein_n(const char *a, const size_t length, const cha
  * @param candidates NULL-terminated array of candidate strings
  * @return Best matching string, or NULL if no match within threshold
  */
-ASCIICHAT_API const char *levenshtein_find_similar(const char *unknown, const char *const *candidates);
+ASCIICHAT_API const char *
+levenshtein_find_similar(const char *unknown, const char *const *candidates);
 
 /** @} */
 

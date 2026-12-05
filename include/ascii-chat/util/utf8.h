@@ -41,9 +41,9 @@
 
 #pragma once
 
-#include <stdint.h>
-#include <stddef.h>
 #include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 
 #ifdef __cplusplus
@@ -62,11 +62,14 @@ extern "C" {
  *
  * Decodes a UTF-8 byte sequence starting at s to a Unicode codepoint. Validates
  * the UTF-8 encoding during decoding and returns the number of bytes consumed.
- * Returns -1 if the sequence is invalid (overlong encoding, invalid bytes, etc.).
+ * Returns -1 if the sequence is invalid (overlong encoding, invalid bytes,
+ * etc.).
  *
  * @note Input pointer must point to the start of a valid UTF-8 sequence.
- * @note Output codepoint is set even if sequence is invalid (check return value).
- * @note Function does not advance the pointer - caller must advance by return value.
+ * @note Output codepoint is set even if sequence is invalid (check return
+ * value).
+ * @note Function does not advance the pointer - caller must advance by return
+ * value.
  * @note Return value of -1 indicates invalid UTF-8 sequence.
  *
  * @par Example
@@ -97,8 +100,8 @@ int utf8_decode(const uint8_t *s, uint32_t *codepoint);
  * @param str UTF-8 string (must not be NULL)
  * @return Display width in terminal columns (0 on empty or invalid input)
  *
- * Converts UTF-8 byte sequences to Unicode codepoints and calculates the terminal
- * display width using utf8proc_charwidth(). Properly handles:
+ * Converts UTF-8 byte sequences to Unicode codepoints and calculates the
+ * terminal display width using utf8proc_charwidth(). Properly handles:
  * - Multi-byte UTF-8 sequences (1-4 bytes per character)
  * - Wide characters (CJK, emoji - typically 2 columns)
  * - Control characters and combining marks (0 width)
@@ -118,8 +121,9 @@ int utf8_decode(const uint8_t *s, uint32_t *codepoint);
  * @code
  * int width = utf8_display_width("Hello");      // Returns 5 (5 ASCII chars)
  * int width = utf8_display_width("Café");       // Returns 4 (é is 1 column)
- * int width = utf8_display_width("中国");       // Returns 4 (2 CJK chars × 2 columns)
- * int width = utf8_display_width("😀");         // Returns 2 (emoji is 2 columns)
+ * int width = utf8_display_width("中国");       // Returns 4 (2 CJK chars × 2
+ * columns) int width = utf8_display_width("😀");         // Returns 2 (emoji is
+ * 2 columns)
  * @endcode
  *
  * @ingroup util
@@ -133,9 +137,11 @@ int utf8_display_width(const char *str);
  * @return Display width in terminal columns
  *
  * Like utf8_display_width() but stops after processing max_bytes bytes.
- * Useful for calculating display width of substrings or with length-limited buffers.
+ * Useful for calculating display width of substrings or with length-limited
+ * buffers.
  *
- * @note Stops processing at max_bytes boundary or null terminator, whichever comes first
+ * @note Stops processing at max_bytes boundary or null terminator, whichever
+ * comes first
  * @note Invalid UTF-8 sequences stop processing (partial width returned)
  * @note Uses utf8proc library for accurate Unicode character-width computation
  *
@@ -158,11 +164,13 @@ int utf8_display_width_n(const char *str, size_t max_bytes);
  *
  * Stops at NUL, invalid/incomplete UTF-8, or an incomplete/unsupported escape.
  * Complete ANSI CSI sequences consume zero columns. Codepoints are never split;
- * combining marks and trailing CSI sequences are included even at the width limit.
- * Widths follow utf8proc_charwidth(), not grapheme-cluster or terminal-specific
- * emoji shaping. A zero-column limit may include leading zero-width tokens.
+ * combining marks and trailing CSI sequences are included even at the width
+ * limit. Widths follow utf8proc_charwidth(), not grapheme-cluster or
+ * terminal-specific emoji shaping. A zero-column limit may include leading
+ * zero-width tokens.
  */
-size_t utf8_prefix_bytes_for_width(const char *str, size_t max_bytes, int max_width);
+size_t utf8_prefix_bytes_for_width(const char *str, size_t max_bytes,
+                                   int max_width);
 
 /**
  * @brief Return whether terminal output should use UTF-8 according to --utf8.
@@ -189,7 +197,8 @@ bool utf8_output_enabled(void);
  *
  * @note Returns true for empty string (valid)
  * @note Returns false for NULL input (not validated)
- * @note More efficient than decoding all codepoints if only validation is needed
+ * @note More efficient than decoding all codepoints if only validation is
+ * needed
  *
  * @par Example
  * @code
@@ -206,7 +215,8 @@ bool utf8_is_valid(const char *str);
 /**
  * @brief Check if a string contains only ASCII characters
  * @param str String to check (must not be NULL)
- * @return true if all characters are ASCII (0x00-0x7F), false if any non-ASCII found
+ * @return true if all characters are ASCII (0x00-0x7F), false if any non-ASCII
+ * found
  *
  * Validates UTF-8 encoding and checks that all decoded codepoints are ASCII.
  * Useful for security-sensitive strings that should only contain ASCII
@@ -244,7 +254,8 @@ bool utf8_is_ascii_only(const char *str);
  * @note Empty string has 0 characters
  * @note Returns SIZE_MAX for NULL input or invalid UTF-8
  * @note Slower than strlen() but necessary for correct UTF-8 processing
- * @note Used by Levenshtein distance and other algorithms needing character counts
+ * @note Used by Levenshtein distance and other algorithms needing character
+ * counts
  *
  * @par Example
  * @code
@@ -276,8 +287,10 @@ size_t utf8_char_count(const char *str);
  *
  * Returns SIZE_MAX if invalid UTF-8 sequences are encountered during decoding.
  *
- * @note Returns 0 if str is NULL, out_codepoints is NULL, or max_codepoints is 0
- * @note Used by fuzzy matching (Levenshtein), Unicode algorithms, and validation
+ * @note Returns 0 if str is NULL, out_codepoints is NULL, or max_codepoints is
+ * 0
+ * @note Used by fuzzy matching (Levenshtein), Unicode algorithms, and
+ * validation
  * @note More efficient than calling utf8_decode multiple times in a loop
  *
  * @par Example
@@ -303,7 +316,8 @@ size_t utf8_char_count(const char *str);
  *
  * @ingroup util
  */
-size_t utf8_to_codepoints(const char *str, uint32_t *out_codepoints, size_t max_codepoints);
+size_t utf8_to_codepoints(const char *str, uint32_t *out_codepoints,
+                          size_t max_codepoints);
 
 /**
  * @brief Get byte length of next UTF-8 character
@@ -340,7 +354,8 @@ int utf8_next_char_bytes(const char *str, size_t max_bytes);
  * @brief Case-insensitive substring search with full Unicode support
  * @param haystack String to search in (must not be NULL)
  * @param needle Substring to search for (must not be NULL)
- * @return Pointer to first occurrence of needle in haystack, or NULL if not found
+ * @return Pointer to first occurrence of needle in haystack, or NULL if not
+ * found
  *
  * Performs case-insensitive substring search using Unicode case folding.
  * Properly handles all Unicode characters including accented letters, Greek,
@@ -355,7 +370,8 @@ int utf8_next_char_bytes(const char *str, size_t max_bytes);
  *
  * @note Returns NULL if needle is empty string
  * @note Returns haystack if needle is empty
- * @note Case folding follows Unicode standard (more complex than simple toupper/tolower)
+ * @note Case folding follows Unicode standard (more complex than simple
+ * toupper/tolower)
  * @note Uses utf8proc for accurate Unicode handling
  *
  * @par Example
@@ -381,10 +397,12 @@ const char *utf8_strcasestr(const char *haystack, const char *needle);
  * This is UTF-8 aware and does not modify non-ASCII characters.
  *
  * Useful for terminal output where uppercase letters should be displayed as
- * lowercase while preserving Unicode characters like emoji and accented letters.
+ * lowercase while preserving Unicode characters like emoji and accented
+ * letters.
  *
  * @note If text is NULL, function returns immediately without writing anything
- * @note Multi-byte UTF-8 sequences (e.g., emoji, CJK characters) are copied unchanged
+ * @note Multi-byte UTF-8 sequences (e.g., emoji, CJK characters) are copied
+ * unchanged
  * @note Only ASCII uppercase (A-Z) is converted to lowercase (a-z)
  * @note Continuation bytes in multi-byte sequences are never modified
  *
@@ -396,10 +414,12 @@ const char *utf8_strcasestr(const char *haystack, const char *needle);
  * utf8_write_lowercase(fp, "HELLO World");    // Writes "hello world"
  *
  * // UTF-8 emoji and non-ASCII: preserved
- * utf8_write_lowercase(fp, "CAFÉ 😀");       // Writes "café 😀" (emoji unchanged)
+ * utf8_write_lowercase(fp, "CAFÉ 😀");       // Writes "café 😀" (emoji
+ * unchanged)
  *
  * // Mixed case with non-ASCII
- * utf8_write_lowercase(fp, "HELLO 世界");     // Writes "hello 世界" (CJK unchanged)
+ * utf8_write_lowercase(fp, "HELLO 世界");     // Writes "hello 世界" (CJK
+ * unchanged)
  *
  * fclose(fp);
  * @endcode

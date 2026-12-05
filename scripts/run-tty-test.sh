@@ -30,7 +30,7 @@ echo "3. Via pipe (should show piped stdout):"
 echo ""
 
 echo "4. With stdout redirected (should show piped stdout):"
-/tmp/tty-test > /tmp/tty-output.txt 2>&1
+/tmp/tty-test >/tmp/tty-output.txt 2>&1
 cat /tmp/tty-output.txt
 echo ""
 

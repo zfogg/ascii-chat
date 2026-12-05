@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>video_frame(3)</title>
   </head>
@@ -138,14 +138,12 @@
             <br />
             Writer API: Commit the frame and swap buffers. const
             <b>video_frame_t</b> * <b>video_frame_get_latest</b> (<b
-              >video_frame_buffer_t</b
-            >
+            >video_frame_buffer_t</b>
             *vfb)
             <br />
             Reader API: Get latest frame if available. const
             <b>video_frame_t</b> * <b>video_frame_peek_latest</b> (<b
-              >video_frame_buffer_t</b
-            >
+            >video_frame_buffer_t</b>
             *vfb)
             <br />
             void <b>video_frame_get_stats</b> (<b>video_frame_buffer_t</b> *vfb,
@@ -173,8 +171,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F4F9; High-performance video frame management with
@@ -245,8 +242,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="PERFORMANCE_BENEFITS:">
-          <a class="permalink" href="#PERFORMANCE_BENEFITS:"
-            >PERFORMANCE BENEFITS:
+          <a class="permalink" href="#PERFORMANCE_BENEFITS:">PERFORMANCE
+            BENEFITS:
           </a>
         </h1>
         <ul class="Bl-bullet">
@@ -359,8 +356,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Double-Buffering_API">
             <a class="permalink" href="#Double-Buffering_API"
-              >Double-Buffering API</a
-            >
+            >Double-Buffering API</a>
           </h2>
           <p class="Pp">
             The recommended way to use video frames is through the lock-free
@@ -392,8 +388,7 @@ if (frame) {
         <section class="Ss">
           <h2 class="Ss" id="Manual_Creation_(for_special_cases)">
             <a class="permalink" href="#Manual_Creation_(for_special_cases)"
-              >Manual Creation (for special cases)</a
-            >
+            >Manual Creation (for special cases)</a>
           </h2>
           <p class="Pp">
             For cases where you need standalone frames without the
@@ -532,12 +527,12 @@ frame = NULL;
         <p class="Pp"><b>Ownership Flag</b>:</p>
         <ul class="Bl-bullet">
           <li>
-            owns_data = <b>true</b
-            ><b>: Frame owns the data buffer, must free on cleanup</b>
+            owns_data = <b>true</b><b>: Frame owns the data buffer, must free on
+              cleanup</b>
           </li>
           <li>
-            owns_data = <b>false</b
-            ><b>: Frame references external data, do NOT free</b>
+            owns_data = <b>false</b><b>: Frame references external data, do NOT
+              free</b>
           </li>
         </ul>
         <p class="Pp"><b>Ownership Transfer</b>:</p>
@@ -673,8 +668,7 @@ if (age_ms &gt; 100.0) {
       <section class="Sh">
         <h1 class="Sh" id="Integration_Example">
           <a class="permalink" href="#Integration_Example"
-            >Integration Example</a
-          >
+          >Integration Example</a>
         </h1>
         <p class="Pp"><b>Complete Usage</b>:</p>
         <p class="Pp"></p>
@@ -714,18 +708,16 @@ free(frame);
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_MAX_FRAME_BUFFERS___2">
             <a class="permalink" href="#_define_MAX_FRAME_BUFFERS___2"
-              >#define MAX_FRAME_BUFFERS 2</a
-            >
+            >#define MAX_FRAME_BUFFERS 2</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Maximum number of frame buffers (double buffering).</p>
           <p class="Pp">
@@ -734,13 +726,14 @@ free(frame);
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_VIDEO_FRAME_BUFFER_SIZE___">
-            <a class="permalink" href="#_define_VIDEO_FRAME_BUFFER_SIZE___"
-              >#define VIDEO_FRAME_BUFFER_SIZE <b>MAX_FRAME_BUFFER_SIZE</b></a
-            >
+            <a
+              class="permalink"
+              href="#_define_VIDEO_FRAME_BUFFER_SIZE___"
+            >#define VIDEO_FRAME_BUFFER_SIZE <b>MAX_FRAME_BUFFER_SIZE</b></a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Video frame buffer size (2MB per frame).</p>
           <p class="Pp">
@@ -751,16 +744,15 @@ free(frame);
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>simple_frame_swap_t</b> * simple_frame_swap_create (void )
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Create a simple atomic frame swap.</p>
           <p class="Pp"><b>Returns</b></p>
@@ -822,13 +814,12 @@ free(frame);
         <section class="Ss">
           <h2 class="Ss" id="void_simple_frame_swap_destroy_(">
             <a class="permalink" href="#void_simple_frame_swap_destroy_("
-              >void simple_frame_swap_destroy (<b>simple_frame_swap_t</b> *
-              sfs)</a
-            >
+            >void simple_frame_swap_destroy (<b>simple_frame_swap_t</b> *
+              sfs)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Destroy simple frame swap and free resources.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -865,13 +856,12 @@ free(frame);
         <section class="Ss">
           <h2 class="Ss">
             const <b>video_frame_t</b> * simple_frame_swap_get (<b
-              >simple_frame_swap_t</b
-            >
+            >simple_frame_swap_t</b>
             * sfs)
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Get current frame from simple frame swap.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -918,13 +908,12 @@ free(frame);
         <section class="Ss">
           <h2 class="Ss" id="void_simple_frame_swap_update_(">
             <a class="permalink" href="#void_simple_frame_swap_update_("
-              >void simple_frame_swap_update (<b>simple_frame_swap_t</b> * sfs,
-              const void * data, size_t size)</a
-            >
+            >void simple_frame_swap_update (<b>simple_frame_swap_t</b> * sfs,
+              const void * data, size_t size)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Update frame data in simple frame swap.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1003,13 +992,12 @@ free(frame);
         <section class="Ss">
           <h2 class="Ss">
             <b>video_frame_t</b> * video_frame_begin_write (<b
-              >video_frame_buffer_t</b
-            >
+            >video_frame_buffer_t</b>
             * vfb)
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Writer API: Start writing a new frame.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1084,8 +1072,8 @@ free(frame);
             * client_id)
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Create a double-buffered video frame manager.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1236,13 +1224,12 @@ free(frame);
         <section class="Ss">
           <h2 class="Ss" id="void_video_frame_buffer_destroy_(">
             <a class="permalink" href="#void_video_frame_buffer_destroy_("
-              >void video_frame_buffer_destroy (<b>video_frame_buffer_t</b> *
-              vfb)</a
-            >
+            >void video_frame_buffer_destroy (<b>video_frame_buffer_t</b> *
+              vfb)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Destroy frame buffer and free all resources.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1312,12 +1299,11 @@ free(frame);
         <section class="Ss">
           <h2 class="Ss" id="void_video_frame_commit_(">
             <a class="permalink" href="#void_video_frame_commit_("
-              >void video_frame_commit (<b>video_frame_buffer_t</b> * vfb)</a
-            >
+            >void video_frame_commit (<b>video_frame_buffer_t</b> * vfb)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Writer API: Commit the frame and swap buffers.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1415,13 +1401,12 @@ free(frame);
         <section class="Ss">
           <h2 class="Ss">
             const <b>video_frame_t</b> * video_frame_get_latest (<b
-              >video_frame_buffer_t</b
-            >
+            >video_frame_buffer_t</b>
             * vfb)
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Reader API: Get latest frame if available.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1495,13 +1480,12 @@ free(frame);
         <section class="Ss">
           <h2 class="Ss" id="void_video_frame_get_stats_(">
             <a class="permalink" href="#void_video_frame_get_stats_("
-              >void video_frame_get_stats (<b>video_frame_buffer_t</b> * vfb,
-              <b>video_frame_stats_t</b> * stats)</a
-            >
+            >void video_frame_get_stats (<b>video_frame_buffer_t</b> * vfb,
+              <b>video_frame_stats_t</b> * stats)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Get frame statistics for quality monitoring.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1566,16 +1550,15 @@ free(frame);
         <section class="Ss">
           <h2 class="Ss">
             const <b>video_frame_t</b> * video_frame_peek_latest (<b
-              >video_frame_buffer_t</b
-            >
+            >video_frame_buffer_t</b>
             * vfb)
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b
-              >Return the latest committed frame without consuming the new-frame
-              flag. The returned pointer has the same borrowed lifetime as </b
-            ><b>video_frame_get_latest()</b><b>.</b>
+            #include &lt;<b
+            >include/ascii-chat/video/rgba/video_frame.h</b>&gt;<b>Return the
+              latest committed frame without consuming the new-frame flag. The
+              returned pointer has the same borrowed lifetime as
+            </b><b>video_frame_get_latest()</b><b>.</b>
           </p>
           <p class="Pp">
             Definition at line <b>197</b> of file <b>video_frame.c</b>.

@@ -1,14 +1,9 @@
-import { expect, test, type Page } from "./browser-fixture";
-import { spawn, type ChildProcess } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
+import { installOutputMeter, moduleUrl, observeAudioVisualization, selectAudioVisualization } from "./audio-proof";
+import { expect, type Page, test } from "./browser-fixture";
 import { getRandomPort, waitForPort } from "./server-fixture";
-import {
-  observeAudioVisualization,
-  installOutputMeter,
-  selectAudioVisualization,
-  moduleUrl,
-} from "./audio-proof";
 
 const manifestText = readFileSync(
   new URL("../../src/wasm/dist/manifest.json", import.meta.url),
@@ -34,14 +29,15 @@ test("rebuilt client executes full C initialization with matching versioned asse
     hash: string;
   }>[] = [];
   page.on("console", (message) => {
-    if (message.text().includes("[Client WASM] Session initialized"))
+    if (message.text().includes("[Client WASM] Session initialized")) {
       initLogs.push(message.text());
+    }
   });
   page.on("response", (response) => {
     const match = new URL(response.url()).pathname.match(
       /\/wasm\/([^/]+)\/(client\.(?:js|wasm))$/,
     );
-    if (match)
+    if (match) {
       assets.push(
         response.body().then((body) => ({
           url: response.url(),
@@ -50,6 +46,7 @@ test("rebuilt client executes full C initialization with matching versioned asse
           hash: createHash("sha256").update(body).digest("hex"),
         })),
       );
+    }
   });
   await page.goto("/client");
   try {
@@ -202,13 +199,15 @@ async function redPixels(page: Page) {
       .getContext("2d")!
       .getImageData(0, 0, canvas.width, canvas.height).data;
     let red = 0;
-    for (let i = 0; i < pixels.length; i += 4)
+    for (let i = 0; i < pixels.length; i += 4) {
       if (
-        pixels[i]! > 50 &&
-        pixels[i]! > pixels[i + 1]! * 1.5 &&
-        pixels[i]! > pixels[i + 2]! * 1.5
-      )
+        pixels[i]! > 50
+        && pixels[i]! > pixels[i + 1]! * 1.5
+        && pixels[i]! > pixels[i + 2]! * 1.5
+      ) {
         red++;
+      }
+    }
     return red;
   });
 }
@@ -220,12 +219,13 @@ async function leftColorBalance(page: Page) {
       .getContext("2d")!
       .getImageData(0, 0, canvas.width, canvas.height).data;
     let balance = 0;
-    for (let y = 0; y < canvas.height; y++)
+    for (let y = 0; y < canvas.height; y++) {
       for (let x = 0; x < canvas.width / 2; x++) {
         const i = (y * canvas.width + x) * 4;
         if (pixels[i]! > 80 && pixels[i]! > pixels[i + 2]! * 1.5) balance++;
         if (pixels[i + 2]! > 80 && pixels[i + 2]! > pixels[i]! * 1.5) balance--;
       }
+    }
     return balance;
   });
 }
@@ -237,8 +237,9 @@ async function litPixels(page: Page) {
       .getContext("2d")!
       .getImageData(0, 0, canvas.width, canvas.height).data;
     let lit = 0;
-    for (let i = 0; i < pixels.length; i += 4)
+    for (let i = 0; i < pixels.length; i += 4) {
       if (Math.max(pixels[i]!, pixels[i + 1]!, pixels[i + 2]!) > 60) lit++;
+    }
     return lit;
   });
 }
@@ -256,16 +257,14 @@ async function fullPageProof(page: Page, file: string, screenVideo = true) {
     style.height = `${height}px`;
     style.maxHeight = `${height}px`;
   });
-  if (screenVideo)
+  if (screenVideo) {
     await expect.poll(() => redPixels(page)).toBeGreaterThan(1000);
-  else await expect.poll(() => litPixels(page)).toBeGreaterThan(1000);
+  } else await expect.poll(() => litPixels(page)).toBeGreaterThan(1000);
   const upload = page.getByRole("button", { name: "Upload file", exact: true });
   const share = page.getByRole("button", { name: "Share screen", exact: true });
   await expect(share).toHaveClass(/bg-terminal-5/);
   expect(
-    await share.evaluate((button) =>
-      button.parentElement?.previousElementSibling?.textContent?.trim(),
-    ),
+    await share.evaluate((button) => button.parentElement?.previousElementSibling?.textContent?.trim()),
   ).toBe("Upload file");
   const uploadBox = await upload.boundingBox(),
     shareBox = await share.boundingBox();
@@ -276,10 +275,10 @@ async function fullPageProof(page: Page, file: string, screenVideo = true) {
       const shareRect = await share.boundingBox(),
         uploadRect = await upload.boundingBox();
       return Math.abs(
-        shareRect!.y +
-          shareRect!.height / 2 -
-          uploadRect!.y -
-          uploadRect!.height / 2,
+        shareRect!.y
+          + shareRect!.height / 2
+          - uploadRect!.y
+          - uploadRect!.height / 2,
       );
     })
     .toBeLessThan(2);
@@ -310,9 +309,11 @@ async function fullPageProof(page: Page, file: string, screenVideo = true) {
               Math.floor(rect!.height),
             ).data;
             let lit = 0;
-            for (let i = 0; i < pixels.length; i += 4)
-              if (Math.max(pixels[i]!, pixels[i + 1]!, pixels[i + 2]!) > 60)
+            for (let i = 0; i < pixels.length; i += 4) {
+              if (Math.max(pixels[i]!, pixels[i + 1]!, pixels[i + 2]!) > 60) {
                 lit++;
+              }
+            }
             return lit;
           },
           { png: screenshot.toString("base64"), rect: canvasRect },
@@ -356,8 +357,8 @@ test("Mirror renders display ASCII, cancels, replaces, ends and restores the mic
       .locator("video[autoplay]")
       .evaluate(
         (video) =>
-          (video as HTMLVideoElement).srcObject instanceof MediaStream &&
-          (
+          (video as HTMLVideoElement).srcObject instanceof MediaStream
+          && (
             (video as HTMLVideoElement).srcObject as MediaStream
           ).getAudioTracks().length,
       ),
@@ -386,7 +387,7 @@ test("Mirror renders display ASCII, cancels, replaces, ends and restores the mic
     .poll(() =>
       page.evaluate(
         () => window.displayTest.streams[0]!.getVideoTracks()[0]!.readyState,
-      ),
+      )
     )
     .toBe("ended");
   await page.getByRole("button", { name: "Stop sharing", exact: true }).click();
@@ -404,7 +405,7 @@ test("Mirror renders display ASCII, cancels, replaces, ends and restores the mic
         ) as HTMLVideoElement;
         return (video.srcObject as MediaStream)?.getVideoTracks()[0]
           ?.readyState;
-      }),
+      })
     )
     .toBe("live");
   expect(await page.evaluate(() => window.retainedMicrophone?.readyState)).toBe(
@@ -440,9 +441,7 @@ test("Mirror renders display ASCII, cancels, replaces, ends and restores the mic
   await page.getByRole("button", { name: "Stop", exact: true }).click();
 });
 
-test("Mirror shares display video when microphone permission is denied", async ({
-  page,
-}) => {
+test("Mirror shares display video when microphone permission is denied", async ({ page }) => {
   await installPicker(page);
   await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = async () => {
@@ -471,9 +470,7 @@ test("Mirror shares display video when microphone permission is denied", async (
   ).toBeVisible();
 });
 
-test("Mirror screen sharing from idle returns to idle, and file sharing restores the file", async ({
-  page,
-}) => {
+test("Mirror screen sharing from idle returns to idle, and file sharing restores the file", async ({ page }) => {
   await installPicker(page);
   await page.goto("/mirror");
   await expect(
@@ -520,9 +517,7 @@ test("Mirror screen sharing from idle returns to idle, and file sharing restores
   await expect.poll(() => redPixels(page)).toBeLessThan(100);
 });
 
-test("C resolves source orientation and transforms upload pixels once while preserving local input", async ({
-  page,
-}) => {
+test("C resolves source orientation and transforms upload pixels once while preserving local input", async ({ page }) => {
   await page.goto("/mirror");
   await expect(
     page.getByRole("button", { name: "Share screen", exact: true }),
@@ -542,7 +537,22 @@ test("C resolves source orientation and transforms upload pixels once while pres
     canvas.width = canvas.height = 2;
     const context = canvas.getContext("2d")!;
     const original = new Uint8Array([
-      10, 0, 0, 255, 20, 0, 0, 255, 30, 0, 0, 255, 40, 0, 0, 255,
+      10,
+      0,
+      0,
+      255,
+      20,
+      0,
+      0,
+      255,
+      30,
+      0,
+      0,
+      255,
+      40,
+      0,
+      0,
+      255,
     ]);
     const results = [];
     for (const patch of [
@@ -577,8 +587,8 @@ test("C resolves source orientation and transforms upload pixels once while pres
           return false;
         } catch (error) {
           return (
-            error instanceof Error &&
-            error.message === "Invalid capture dimensions"
+            error instanceof Error
+            && error.message === "Invalid capture dimensions"
           );
         }
       })(),
@@ -594,7 +604,22 @@ test("C resolves source orientation and transforms upload pixels once while pres
   }, moduleUrl);
   expect(proof.fractionalRejected).toBe(true);
   const reversedRows = [
-    20, 0, 0, 255, 10, 0, 0, 255, 40, 0, 0, 255, 30, 0, 0, 255,
+    20,
+    0,
+    0,
+    255,
+    10,
+    0,
+    0,
+    255,
+    40,
+    0,
+    0,
+    255,
+    30,
+    0,
+    0,
+    255,
   ];
   expect(proof.results.map((result: { flip: boolean }) => result.flip)).toEqual(
     [false, true, false, false, true, true],
@@ -611,8 +636,7 @@ test("C resolves source orientation and transforms upload pixels once while pres
   ]);
   expect(
     proof.results.every(
-      (result: { local: number[] }) =>
-        JSON.stringify(result.local) === JSON.stringify(proof.original),
+      (result: { local: number[] }) => JSON.stringify(result.local) === JSON.stringify(proof.original),
     ),
   ).toBe(true);
   expect(proof.invalid).toBe(86);
@@ -672,7 +696,7 @@ test("Mirror visualizes captured audio in waveform and FFT while its enabled spe
         .getAudioTracks()
         .forEach((track) => {
           track.enabled = false;
-        }),
+        })
     );
     await expect
       .poll(() => page.evaluate(() => window.audioProof!.inputRms))
@@ -687,7 +711,7 @@ test("Mirror visualizes captured audio in waveform and FFT while its enabled spe
         .getAudioTracks()
         .forEach((track) => {
           track.enabled = true;
-        }),
+        })
     );
     await expect
       .poll(() => page.evaluate(() => window.audioProof!.inputRms))
@@ -714,9 +738,7 @@ test("Mirror visualizes captured audio in waveform and FFT while its enabled spe
   await page.getByRole("button", { name: "Stop sharing", exact: true }).click();
   expect(
     await page.evaluate(() =>
-      window.displayTest.streams.every((stream) =>
-        stream.getTracks().every((track) => track.readyState === "ended"),
-      ),
+      window.displayTest.streams.every((stream) => stream.getTracks().every((track) => track.readyState === "ended"))
     ),
   ).toBe(true);
   writeFileSync(
@@ -737,36 +759,40 @@ for (const mode of ["client", "discovery"]) {
       try {
         const parsed: unknown = JSON.parse(configuredCommand);
         if (
-          Array.isArray(parsed) &&
-          parsed.length > 0 &&
-          parsed.every((value): value is string => typeof value === "string")
-        )
+          Array.isArray(parsed)
+          && parsed.length > 0
+          && parsed.every((value): value is string => typeof value === "string")
+        ) {
           command = parsed;
+        }
       } catch {
         /* The skip below reports the required command format. */
       }
     } else if (binary) command = [binary];
     test.skip(
       !command,
-      'Set ASCII_CHAT_TEST_BINARY or JSON ASCII_CHAT_TEST_COMMAND, e.g. ["wsl.exe","-d","Arch","--","/tmp/ascii-chat-native-tests/bin/ascii-chat"]',
+      "Set ASCII_CHAT_TEST_BINARY or JSON ASCII_CHAT_TEST_COMMAND, e.g. [\"wsl.exe\",\"-d\",\"Arch\",\"--\",\"/tmp/ascii-chat-native-tests/bin/ascii-chat\"]",
     );
     const processes: ChildProcess[] = [];
     const clientInitLogs: string[] = [];
     const uploadEncodingLogs: string[] = [];
     const clientAssets: string[] = [];
     page.on("console", (message) => {
-      if (message.text().includes("[Client] Upload encoding:"))
+      if (message.text().includes("[Client] Upload encoding:")) {
         uploadEncodingLogs.push(message.text());
-      if (message.text().includes("[Client WASM] Session initialized"))
+      }
+      if (message.text().includes("[Client WASM] Session initialized")) {
         clientInitLogs.push(message.text());
+      }
     });
     page.on("request", (request) => {
       if (
         /\/wasm\/[^/]+\/client\.(js|wasm)$/.test(
           new URL(request.url()).pathname,
         )
-      )
+      ) {
         clientAssets.push(request.url());
+      }
     });
     let output = "";
     const start = (args: string[]) => {
@@ -798,12 +824,13 @@ for (const mode of ["client", "discovery"]) {
         "--port",
         String(port),
       ];
-      if (mode === "client")
+      if (mode === "client") {
         server.push(
           "--websocket-port",
           String(port + 1),
           "--status-screen=false",
         );
+      }
       if (mode === "discovery") {
         const acds = port + 1000;
         start([
@@ -839,23 +866,24 @@ for (const mode of ["client", "discovery"]) {
         query.set("turnUrls", "");
       }
       start(server);
-      if (mode === "client")
+      if (mode === "client") {
         await waitForPort(port + 1, "127.0.0.1", { timeoutMs: 20000 });
+      }
       if (mode === "discovery") {
         await expect
           .poll(
             () =>
-              output.match(/Session created: ([a-z]+-[a-z]+-[a-z]+)/i)?.[1] ??
-              "",
+              output.match(/Session created: ([a-z]+-[a-z]+-[a-z]+)/i)?.[1]
+                ?? "",
             {
               timeout: 30000,
             },
           )
           .not.toBe("");
       }
-      if (mode === "client")
+      if (mode === "client") {
         query.set("serverUrl", `ws://127.0.0.1:${port + 1}`);
-      else {
+      } else {
         query.set(
           "session",
           output.match(/Session created: ([a-z]+-[a-z]+-[a-z]+)/i)![1]!,
@@ -863,10 +891,11 @@ for (const mode of ["client", "discovery"]) {
       }
       await installPicker(page);
       await page.goto(`/${mode}?${query}`);
-      if (mode === "discovery")
+      if (mode === "discovery") {
         await page
           .getByLabel("Session password", { exact: true })
           .fill("screen-test");
+      }
       await page
         .getByRole("button", {
           name: mode === "client" ? "Connect" : "Join session",
@@ -878,11 +907,11 @@ for (const mode of ["client", "discovery"]) {
       ).toBeVisible({
         timeout: 45000,
       });
-      if (mode === "client")
+      if (mode === "client") {
         await expect
           .poll(() => output, { timeout: 20000 })
           .toMatch(/rendering configured: \d+x\d+/);
-      else {
+      } else {
         await expect
           .poll(() => output, { timeout: 20000 })
           .toContain("Host render thread started");
@@ -890,13 +919,13 @@ for (const mode of ["client", "discovery"]) {
       }
       expect(output).not.toContain("Invalid capabilities size");
       expect(clientInitLogs).toContain("[Client WASM] Session initialized");
-      for (const file of ["client.js", "client.wasm"])
+      for (const file of ["client.js", "client.wasm"]) {
         expect(
           clientAssets.some(
-            (url) =>
-              new URL(url).pathname === `/wasm/${artifactVersion}/${file}`,
+            (url) => new URL(url).pathname === `/wasm/${artifactVersion}/${file}`,
           ),
         ).toBe(true);
+      }
       const initProofPath = info.outputPath(`${mode}-client-init.json`);
       writeFileSync(
         initProofPath,
@@ -935,11 +964,7 @@ for (const mode of ["client", "discovery"]) {
         page.getByRole("button", { name: "Stop sharing", exact: true }),
       ).toBeVisible();
       await expect
-        .poll(() =>
-          uploadEncodingLogs.some((line) =>
-            line.includes(`Upload encoding: ${query.get("encoding")}`),
-          ),
-        )
+        .poll(() => uploadEncodingLogs.some((line) => line.includes(`Upload encoding: ${query.get("encoding")}`)))
         .toBe(true);
       await expect(
         page.getByRole("button", { name: "Switch to webcam", exact: true }),
@@ -964,10 +989,11 @@ for (const mode of ["client", "discovery"]) {
       );
       const observer = await page.context().newPage();
       await observer.goto(`/${mode}?${query}`);
-      if (mode === "discovery")
+      if (mode === "discovery") {
         await observer
           .getByLabel("Session password", { exact: true })
           .fill("screen-test");
+      }
       await observer
         .getByRole("button", {
           name: mode === "client" ? "Connect" : "Join session",
@@ -1068,7 +1094,7 @@ for (const mode of ["client", "discovery"]) {
           .getAudioTracks()
           .forEach((track) => {
             track.enabled = false;
-          }),
+          })
       );
       await expect
         .poll(
@@ -1093,7 +1119,7 @@ for (const mode of ["client", "discovery"]) {
           .getAudioTracks()
           .forEach((track) => {
             track.enabled = true;
-          }),
+          })
       );
       await expect
         .poll(
@@ -1137,8 +1163,8 @@ for (const mode of ["client", "discovery"]) {
           window.displayTest.streams.every((stream) =>
             stream
               .getVideoTracks()
-              .every((track) => track.readyState === "ended"),
-          ),
+              .every((track) => track.readyState === "ended")
+          )
         ),
       ).toBe(true);
     } finally {

@@ -1,14 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  VideoUploadEncoder,
-  type CompressedVideoEncoding,
-  type VideoChunk,
-} from "../network/VideoUploadEncoder";
-import {
-  getVideoEncoding,
-  selectVideoEncoder,
-  type VideoEncoding,
-} from "../network/videoEncoding";
+import { getVideoEncoding, selectVideoEncoder, type VideoEncoding } from "../network/videoEncoding";
+import { type CompressedVideoEncoding, type VideoChunk, VideoUploadEncoder } from "../network/VideoUploadEncoder";
 import { writeUrlValue } from "../utils/urlState";
 
 export const VIDEO_ENCODING_STORAGE_KEY = "ascii-chat.video-encoding";
@@ -34,12 +26,13 @@ function readPreference(): {
   }
   try {
     const saved = window.localStorage.getItem(VIDEO_ENCODING_STORAGE_KEY);
-    if (saved)
+    if (saved) {
       return {
         preference: getVideoEncoding(`?encoding=${encodeURIComponent(saved)}`),
         source: "saved",
         error: null,
       };
+    }
   } catch {
     /* Storage can be unavailable or contain an obsolete value. */
   }
@@ -94,18 +87,18 @@ export function useVideoEncodings({
     };
   }, [width, height, fps, configurationKey]);
   const bestEncoding = supportedEncodings[0]!;
-  const selectedEncoding =
-    choice.preference === "auto" ? bestEncoding : choice.preference;
+  const selectedEncoding = choice.preference === "auto" ? bestEncoding : choice.preference;
   const validate = useCallback(() => {
     if (choice.error) throw new Error(choice.error);
   }, [choice.error]);
   // Only the modal calls this explicit setter. Probing/URL restoration never writes storage.
   const selectEncoding = useCallback(
     (encoding: VideoEncoding) => {
-      if (encoding !== "auto" && !supportedEncodings.includes(encoding))
+      if (encoding !== "auto" && !supportedEncodings.includes(encoding)) {
         throw new Error(
           `${VIDEO_ENCODING_LABELS[encoding]} encoding is unsupported. Use ?encoding=raw.`,
         );
+      }
       window.localStorage.setItem(VIDEO_ENCODING_STORAGE_KEY, encoding);
       writeUrlValue("encoding", encoding === "h264" ? "H.264" : encoding);
       window.dispatchEvent(new Event(VIDEO_ENCODING_CHANGED));

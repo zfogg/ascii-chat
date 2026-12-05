@@ -7,7 +7,7 @@ const $ = (s) => document.querySelector(s),
           "&": "&amp;",
           "<": "&lt;",
           ">": "&gt;",
-          '"': "&quot;",
+          "\"": "&quot;",
           "'": "&#39;",
         })[c],
     );
@@ -93,8 +93,7 @@ function restoreUrlState() {
     guide.id,
     guide.chapters.findIndex((c) => c.id === chapter),
   );
-  const file =
-    params.get("file") || (hash.startsWith("file=") ? hash.slice(5) : null);
+  const file = params.get("file") || (hash.startsWith("file=") ? hash.slice(5) : null);
   if (file && byId.has(file)) {
     const fn = byId
       .get(file)
@@ -106,9 +105,9 @@ function restoreUrlState() {
   if (node && byId.has(node)) select(node);
   const edgeIndex = connections.findIndex(
     (e) =>
-      e.source === params.get("edgeSource") &&
-      e.target === params.get("edgeTarget") &&
-      e.kind === params.get("edgeKind"),
+      e.source === params.get("edgeSource")
+      && e.target === params.get("edgeTarget")
+      && e.kind === params.get("edgeKind"),
   );
   if (edgeIndex >= 0) inspectEdge(connections[edgeIndex], edgeIndex);
   const detailFile = params.get("detailFile");
@@ -126,11 +125,11 @@ function restoreUrlState() {
     savedX = number("x"),
     savedY = number("y");
   if (
-    Number.isFinite(savedScale) &&
-    savedScale >= 0.18 &&
-    savedScale <= 2 &&
-    Number.isFinite(savedX) &&
-    Number.isFinite(savedY)
+    Number.isFinite(savedScale)
+    && savedScale >= 0.18
+    && savedScale <= 2
+    && Number.isFinite(savedX)
+    && Number.isFinite(savedY)
   ) {
     scale = savedScale;
     tx = savedX;
@@ -188,19 +187,18 @@ function layout(columns) {
   height = Math.max(...columns.map((c) => c.length)) * 135 + 100;
   columns.forEach((col, i) =>
     col.forEach(
-      (id, j) =>
-        (positions[id] = {
-          x: i * columnStep,
-          y: 100 + j * 135 + (height - 100 - col.length * 135) / 2,
-          col: i,
-        }),
-    ),
+      (id, j) => (positions[id] = {
+        x: i * columnStep,
+        y: 100 + j * 135 + (height - 100 - col.length * 135) / 2,
+        col: i,
+      }),
+    )
   );
   shown = columns.flat();
   connections = scopeEdges
     ? scopeEdges.filter(
-        (e) => shown.includes(e.source) && shown.includes(e.target),
-      )
+      (e) => shown.includes(e.source) && shown.includes(e.target),
+    )
     : mappedSourceEdges(shown);
   render();
   fit();
@@ -212,7 +210,11 @@ function render() {
     .map((id) => {
       const n = byId.get(id),
         p = positions[id];
-      return `<button class="node ${n.kind}" data-id="${esc(id)}" style="left:${p.x}px;top:${p.y}px" title="${esc(n.description)}"><small>${sourceNodeLabel(n)}</small><strong>${esc(n.name)}</strong><span class="path">${esc(id.slice(0, id.lastIndexOf("/")))}</span></button>`;
+      return `<button class="node ${n.kind}" data-id="${esc(id)}" style="left:${p.x}px;top:${p.y}px" title="${
+        esc(n.description)
+      }"><small>${sourceNodeLabel(n)}</small><strong>${esc(n.name)}</strong><span class="path">${
+        esc(id.slice(0, id.lastIndexOf("/")))
+      }</span></button>`;
     })
     .join("");
   const svg = $("#edges");
@@ -220,8 +222,8 @@ function render() {
   svg.setAttribute("height", height);
   let longCount = 0;
   svg.innerHTML =
-    '<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8cafa7"/></marker></defs>' +
-    connections
+    "<defs><marker id=\"arrow\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#8cafa7\"/></marker></defs>"
+    + connections
       .map((e, i) => {
         const a = positions[e.source],
           b = positions[e.target],
@@ -240,11 +242,14 @@ function render() {
           const lane = 10 + (longCount++ % 10) * 7;
           d = `M${x1},${y1} H${x1 + (forward ? 20 : -20)} V${lane} H${x2 + (forward ? -20 : 20)} V${y2} H${x2}`;
         }
-        return `<g data-edge="${i}" tabindex="0" role="button" aria-label="${esc(e.source + " to " + e.target)}"><path class="wire ${e.kind}" d="${d}" marker-end="url(#arrow)"/><path class="hit" d="${d}"><title>${esc(e.source + " → " + e.target + " (" + e.kind + ")")}</title></path></g>`;
+        return `<g data-edge="${i}" tabindex="0" role="button" aria-label="${
+          esc(e.source + " to " + e.target)
+        }"><path class="wire ${e.kind}" d="${d}" marker-end="url(#arrow)"/><path class="hit" d="${d}"><title>${
+          esc(e.source + " → " + e.target + " (" + e.kind + ")")
+        }</title></path></g>`;
       })
       .join("");
-  $("#counts").textContent =
-    `${shown.length} source nodes / ${connections.length} connections`;
+  $("#counts").textContent = `${shown.length} source nodes / ${connections.length} connections`;
   $("#empty").hidden = connections.length > 0;
   $("#nodes")
     .querySelectorAll(".node")
@@ -254,24 +259,21 @@ function render() {
         const n = byId.get(el.dataset.id),
           r = el.getBoundingClientRect(),
           tip = $("#tooltip");
-        tip.innerHTML =
-          "<strong>" +
-          esc(n.id) +
-          "</strong><p>" +
-          esc(n.description) +
-          "</p><small>" +
-          n.functions.length +
-          " symbols · Click to inspect</small>";
+        tip.innerHTML = "<strong>"
+          + esc(n.id)
+          + "</strong><p>"
+          + esc(n.description)
+          + "</p><small>"
+          + n.functions.length
+          + " symbols · Click to inspect</small>";
         tip.hidden = false;
-        tip.style.left =
-          Math.min(window.innerWidth - 300, Math.max(12, r.left)) + "px";
+        tip.style.left = Math.min(window.innerWidth - 300, Math.max(12, r.left)) + "px";
         tip.style.top = Math.max(80, r.top - 120) + "px";
       };
       el.onmouseleave = () => ($("#tooltip").hidden = true);
     });
   svg.querySelectorAll("[data-edge]").forEach((el) => {
-    el.onclick = () =>
-      inspectEdge(connections[+el.dataset.edge], +el.dataset.edge);
+    el.onclick = () => inspectEdge(connections[+el.dataset.edge], +el.dataset.edge);
     el.onkeydown = (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
@@ -324,25 +326,38 @@ function select(id) {
   $("#inspect-kind").textContent = "FILE";
   const incoming = (scopeEdges || data.edges).filter((e) => e.target === id),
     outgoing = (scopeEdges || data.edges).filter((e) => e.source === id);
-  $("#details").innerHTML =
-    `<div class="eyebrow accent">${sourceNodeLabel(n)}</div><h3>${esc(n.name)}</h3><div class="filepath">${esc(id)}</div><p>${esc(n.description)}</p><div class="file-stats"><span class="pill">${n.lines.toLocaleString()} lines</span><span class="pill">${n.functions.length} indexed symbols</span></div><div class="actions"><button id="explore">Explore file →</button><a target="_blank" rel="noopener" href="${sourceLink(id)}">Source ↗</a></div><h4>INDEXED SYMBOLS</h4><div id="symbols">${n.functions.length ? n.functions.map((f, i) => `<button class="symbol" data-fn="${i}">${esc(f.name)}<span>L${f.line}</span></button>`).join("") : "<p>No top-level symbols indexed.</p>"}</div><div id="code"></div><h4>DEPENDENCIES <span> / ${outgoing.length}</span></h4>${outgoing.map((e) => `<button class="neighbor" data-target="${esc(e.target)}">→ ${esc(e.target)}</button>`).join("") || "<p>No indexed outgoing relationships.</p>"}<h4>REFERENCED BY / ${incoming.length}</h4>${incoming.map((e) => `<button class="neighbor" data-target="${esc(e.source)}">← ${esc(e.source)}</button>`).join("")}`;
+  $("#details").innerHTML = `<div class="eyebrow accent">${sourceNodeLabel(n)}</div><h3>${
+    esc(n.name)
+  }</h3><div class="filepath">${esc(id)}</div><p>${
+    esc(n.description)
+  }</p><div class="file-stats"><span class="pill">${n.lines.toLocaleString()} lines</span><span class="pill">${n.functions.length} indexed symbols</span></div><div class="actions"><button id="explore">Explore file →</button><a target="_blank" rel="noopener" href="${
+    sourceLink(id)
+  }">Source ↗</a></div><h4>INDEXED SYMBOLS</h4><div id="symbols">${
+    n.functions.length
+      ? n.functions.map((f, i) =>
+        `<button class="symbol" data-fn="${i}">${esc(f.name)}<span>L${f.line}</span></button>`
+      ).join("")
+      : "<p>No top-level symbols indexed.</p>"
+  }</div><div id="code"></div><h4>DEPENDENCIES <span> / ${outgoing.length}</span></h4>${
+    outgoing.map((e) => `<button class="neighbor" data-target="${esc(e.target)}">→ ${esc(e.target)}</button>`).join("")
+    || "<p>No indexed outgoing relationships.</p>"
+  }<h4>REFERENCED BY / ${incoming.length}</h4>${
+    incoming.map((e) => `<button class="neighbor" data-target="${esc(e.source)}">← ${esc(e.source)}</button>`).join("")
+  }`;
   $("#explore").onclick = () => explore(id.split("::")[0]);
   $("#symbols")
     .querySelectorAll("button")
     .forEach(
-      (el) =>
-        (el.onclick = () =>
-          showFunctionReference(id, n.functions[+el.dataset.fn])),
+      (el) => (el.onclick = () => showFunctionReference(id, n.functions[+el.dataset.fn])),
     );
   $("#details")
     .querySelectorAll("[data-target]")
     .forEach(
-      (el) =>
-        (el.onclick = () => {
-          const target = el.dataset.target;
-          if (shown.includes(target)) select(target);
-          else explore(target);
-        }),
+      (el) => (el.onclick = () => {
+        const target = el.dataset.target;
+        if (shown.includes(target)) select(target);
+        else explore(target);
+      }),
     );
 }
 function showFunctionReference(id, f) {
@@ -350,11 +365,17 @@ function showFunctionReference(id, f) {
   inspectorDetail = { file, symbol: f.name };
   setInspectorOpen(true);
   $("#inspect-kind").textContent = "FUNCTION";
-  $("#details").innerHTML =
-    `<button id="reference-back">← File</button><h3>${esc(f.name)}</h3><div class="filepath">${esc(file)}:${f.line}–${f.end}</div><div id="code">${f.snippetHtml || `<pre class="snippet">${esc(f.snippet)}</pre>`}</div><a href="${sourceLink(file, f.line)}" target="_blank" rel="noopener">Source ↗</a>${file.endsWith(".c") ? '<button id="reference-trace">Trace function →</button>' : ""}`;
+  $("#details").innerHTML = `<button id="reference-back">← File</button><h3>${esc(f.name)}</h3><div class="filepath">${
+    esc(file)
+  }:${f.line}–${f.end}</div><div id="code">${
+    f.snippetHtml || `<pre class="snippet">${esc(f.snippet)}</pre>`
+  }</div><a href="${sourceLink(file, f.line)}" target="_blank" rel="noopener">Source ↗</a>${
+    file.endsWith(".c") ? "<button id=\"reference-trace\">Trace function →</button>" : ""
+  }`;
   $("#reference-back").onclick = () => select(file);
-  if ($("#reference-trace"))
+  if ($("#reference-trace")) {
     $("#reference-trace").onclick = () => traceFunction(file, f);
+  }
   $(".inspector").scrollTop = 0;
 }
 
@@ -398,16 +419,15 @@ function traceFunction(id, f) {
     name: f.name + "()",
     functions: [f],
     lines: f.end - f.line + 1,
-    description:
-      "Function scope in " +
-      id +
-      ". Incoming arrows reference this function; outgoing arrows reference symbols within its body. Lexical analysis does not resolve callback execution.",
+    description: "Function scope in "
+      + id
+      + ". Incoming arrows reference this function; outgoing arrows reference symbols within its body. Lexical analysis does not resolve callback execution.",
   });
   const incoming = data.edges
     .filter(
       (e) =>
-        e.target === id &&
-        e.evidence.some((x) => x.symbol.replace(/^_/, "") === f.name),
+        e.target === id
+        && e.evidence.some((x) => x.symbol.replace(/^_/, "") === f.name),
     )
     .map((e) => ({
       ...e,
@@ -417,8 +437,8 @@ function traceFunction(id, f) {
   const outgoing = data.edges
     .filter(
       (e) =>
-        e.source === id &&
-        e.evidence.some((x) => x.line >= f.line && x.line <= f.end),
+        e.source === id
+        && e.evidence.some((x) => x.line >= f.line && x.line <= f.end),
     )
     .map((e) => ({
       ...e,
@@ -433,13 +453,12 @@ function traceFunction(id, f) {
   $("#back").hidden = false;
   $("#title").textContent = f.name + "()";
   $("#path-number").textContent = "FUNCTION TRACE / C";
-  $("#subtitle").textContent =
-    id +
-    " · lines " +
-    f.line +
-    "–" +
-    f.end +
-    " · source references within this function scope";
+  $("#subtitle").textContent = id
+    + " · lines "
+    + f.line
+    + "–"
+    + f.end
+    + " · source references within this function scope";
   layout([left, [virtual], right]);
   select(virtual);
 }
@@ -463,8 +482,23 @@ function inspectEdge(e, i) {
   $("#edges")
     .querySelector(`[data-edge="${i}"] .wire`)
     .classList.add("selected");
-  $("#details").innerHTML =
-    `<div class="eyebrow accent">SOURCE EVIDENCE</div><h3>${e.kind === "import" ? "Module import" : e.kind === "resource" ? "Module resource" : "Symbol reference"}</h3><p class="filepath">${esc(e.source)}<br>↓<br>${esc(e.target)}</p><p>${e.kind === "resource" ? "The source constructs a URL for this local module or worker resource. URL construction alone is not execution." : e.kind === "import" ? "The source imports this relative module." : "The source references an indexed symbol through call syntax or a callback registration. This is lexical evidence; build variants and runtime dispatch can change execution."}</p>${e.evidence.map((x) => `<div class="evidence"><code>${esc(x.symbol)}</code>${x.html || `<pre class="snippet">${esc(x.text)}</pre>`}<a href="${sourceLink(e.source, x.line)}" target="_blank" rel="noopener">${esc(byId.get(e.source).name)}:${x.line} ↗</a></div>`).join("")}<button id="edge-source">Inspect source</button> <button id="edge-target">Inspect target</button>`;
+  $("#details").innerHTML = `<div class="eyebrow accent">SOURCE EVIDENCE</div><h3>${
+    e.kind === "import" ? "Module import" : e.kind === "resource" ? "Module resource" : "Symbol reference"
+  }</h3><p class="filepath">${esc(e.source)}<br>↓<br>${esc(e.target)}</p><p>${
+    e.kind === "resource"
+      ? "The source constructs a URL for this local module or worker resource. URL construction alone is not execution."
+      : e.kind === "import"
+      ? "The source imports this relative module."
+      : "The source references an indexed symbol through call syntax or a callback registration. This is lexical evidence; build variants and runtime dispatch can change execution."
+  }</p>${
+    e.evidence.map((x) =>
+      `<div class="evidence"><code>${esc(x.symbol)}</code>${
+        x.html || `<pre class="snippet">${esc(x.text)}</pre>`
+      }<a href="${sourceLink(e.source, x.line)}" target="_blank" rel="noopener">${
+        esc(byId.get(e.source).name)
+      }:${x.line} ↗</a></div>`
+    ).join("")
+  }<button id="edge-source">Inspect source</button> <button id="edge-target">Inspect target</button>`;
   $("#edge-source").onclick = () => select(e.source);
   $("#edge-target").onclick = () => select(e.target);
 }
@@ -474,8 +508,11 @@ async function init() {
     : await (await fetch("data.json")).json();
   byId = new Map(data.nodes.map((n) => [n.id, n]));
   prepareGuideNodes();
-  $("#snapshot").innerHTML =
-    `SOURCE SNAPSHOT · OCT 18, 2026<br>${data.sha.slice(0, 12)} · working tree<br>${data.nodes.length} files · ${data.nodes.reduce((a, n) => a + n.functions.length, 0).toLocaleString()} symbols`;
+  $("#snapshot").innerHTML = `SOURCE SNAPSHOT · OCT 18, 2026<br>${
+    data.sha.slice(0, 12)
+  } · working tree<br>${data.nodes.length} files · ${
+    data.nodes.reduce((a, n) => a + n.functions.length, 0).toLocaleString()
+  } symbols`;
   $("#method-note").textContent = data.note;
   initializeGuideNavigation();
   restoreUrlState();
@@ -518,37 +555,34 @@ $("#search").oninput = () => {
   let matches = data.nodes
     .filter(
       (n) =>
-        n.id.toLowerCase().includes(q) ||
-        n.functions.some((f) => f.name.toLowerCase().includes(q)),
+        n.id.toLowerCase().includes(q)
+        || n.functions.some((f) => f.name.toLowerCase().includes(q)),
     )
     .sort((a, b) => (a.kind === "lib") - (b.kind === "lib"))
     .slice(0, 35);
   const guides = data.views
-    .filter((v) =>
-      (v.title + " " + v.question + " " + v.goal).toLowerCase().includes(q),
-    )
+    .filter((v) => (v.title + " " + v.question + " " + v.goal).toLowerCase().includes(q))
     .slice(0, 6);
-  res.innerHTML =
-    guides
-      .map(
-        (v) =>
-          `<button data-guide="${v.id}">${esc(v.title)}<small>GUIDED PATH · ${esc(v.scope)}</small></button>`,
-      )
-      .join("") +
-      matches
+  res.innerHTML = guides
+    .map(
+      (v) => `<button data-guide="${v.id}">${esc(v.title)}<small>GUIDED PATH · ${esc(v.scope)}</small></button>`,
+    )
+    .join("")
+      + matches
         .map((n) => {
           let f = n.functions.find((f) => f.name.toLowerCase().includes(q));
-          return `<button data-id="${esc(n.id)}">${esc(n.name)}<small>${esc(n.id)}</small>${f ? `<small>ƒ ${esc(f.name)}</small>` : ""}</button>`;
+          return `<button data-id="${esc(n.id)}">${esc(n.name)}<small>${esc(n.id)}</small>${
+            f ? `<small>ƒ ${esc(f.name)}</small>` : ""
+          }</button>`;
         })
-        .join("") || '<p style="padding:12px">No source matches.</p>';
+        .join("") || "<p style=\"padding:12px\">No source matches.</p>";
   res.querySelectorAll("button").forEach(
-    (el) =>
-      (el.onclick = () => {
-        if (el.dataset.guide) showGuide(el.dataset.guide);
-        else explore(el.dataset.id);
-        res.hidden = true;
-        $("#search").value = "";
-      }),
+    (el) => (el.onclick = () => {
+      if (el.dataset.guide) showGuide(el.dataset.guide);
+      else explore(el.dataset.id);
+      res.hidden = true;
+      $("#search").value = "";
+    }),
   );
 };
 document.addEventListener("keydown", (e) => {

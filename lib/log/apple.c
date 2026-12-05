@@ -12,10 +12,10 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define LOG_APPLE_CLEAN_BUFFER_SIZE 4096
 
-#include <os/log.h>
-#include <string.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/util/string.h>
+#include <os/log.h>
+#include <string.h>
 
 #define APPLE_LOG_SUBSYSTEM "com.ascii-chat"
 #define APPLE_LOG_CATEGORY "default"

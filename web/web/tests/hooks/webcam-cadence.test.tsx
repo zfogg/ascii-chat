@@ -1,8 +1,8 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import { useWebcamStream } from "../../src/hooks/useWebcamStream";
-import { ConnectionState, PacketType } from "../../src/wasm/client";
 import { DEFAULT_SETTINGS } from "../../src/utils/defaultSettings";
+import { ConnectionState, PacketType } from "../../src/wasm/client";
 
 // Cadence is measured independently of the C pixel transform, exercised by the
 // browser's asymmetric source and independent receiving participant checks.
@@ -82,13 +82,12 @@ async function startCapture(
     paused: { value: false },
     currentTime: { get: () => mediaTime },
     requestVideoFrameCallback: {
-      value:
-        path === "video-callback"
-          ? (next: typeof callback) => {
-              callback = next;
-              return 1;
-            }
-          : undefined,
+      value: path === "video-callback"
+        ? (next: typeof callback) => {
+          callback = next;
+          return 1;
+        }
+        : undefined,
     },
     cancelVideoFrameCallback: { value: vi.fn() },
   });
@@ -127,12 +126,12 @@ async function startCapture(
     "MediaStreamTrackProcessor",
     path === "track"
       ? class {
-          readable = new ReadableStream<VideoFrame>({
-            start(value) {
-              controller = value;
-            },
-          });
-        }
+        readable = new ReadableStream<VideoFrame>({
+          start(value) {
+            controller = value;
+          },
+        });
+      }
       : undefined,
   );
   vi.stubGlobal("requestAnimationFrame", (next: FrameRequestCallback) => {
@@ -202,8 +201,9 @@ async function startCapture(
 it("advertises the receive FPS independently of a saved low camera upload limit", async () => {
   const capture = await startCapture("track", 20, 60);
   expect(capture.receiveFps()).toBe(60);
-  for (let frame = 0; frame < 120; frame++)
+  for (let frame = 0; frame < 120; frame++) {
     await capture.deliver(frame / 60, 1000 + (frame * 1000) / 60);
+  }
   expect(capture.sent()).toBe(40);
 });
 

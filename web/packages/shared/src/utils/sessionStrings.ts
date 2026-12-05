@@ -22,9 +22,9 @@ function randomIndex(length: number): number {
 
 /** Generate a memorable session string in the format adjective-noun-noun. */
 export function generateSessionString(): string {
-  return `${adjectives[randomIndex(adjectives_count)]}-${
+  return `${adjectives[randomIndex(adjectives_count)]}-${nouns[randomIndex(nouns_count)]}-${
     nouns[randomIndex(nouns_count)]
-  }-${nouns[randomIndex(nouns_count)]}`;
+  }`;
 }
 
 /** Generate the requested number of independent session strings. */

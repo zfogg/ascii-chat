@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>atomic.h(3)</title>
   </head>
@@ -150,8 +150,7 @@
             void <b>atomic_store_int</b> (<b>atomic_t</b> *a, int value)
             <br />
             Atomically store an int value. void <b>atomic_store_int_impl</b> (<b
-              >atomic_t</b
-            >
+            >atomic_t</b>
             *a, <b>uint64_t</b> value)
             <br />
             int <b>atomic_fetch_add_int</b> (<b>atomic_t</b> *a, int delta)
@@ -195,8 +194,7 @@
             <br />
             Atomically subtract from a <b>uint64_t</b> and return the previous
             value. <b>uint64_t</b> <b>atomic_fetch_sub_u64_impl</b> (<b
-              >atomic_t</b
-            >
+            >atomic_t</b>
             *a, <b>uint64_t</b> delta)
             <br />
             <b>bool</b> <b>atomic_cas_u64</b> (<b>atomic_t</b> *a,
@@ -221,8 +219,7 @@
             void <b>atomic_ptr_store</b> (<b>atomic_ptr_t</b> *a, void *value)
             <br />
             Atomically store a pointer. void <b>atomic_ptr_store_impl</b> (<b
-              >atomic_ptr_t</b
-            >
+            >atomic_ptr_t</b>
             *a, void *value)
             <br />
             <b>bool</b> <b>atomic_ptr_cas</b> (<b>atomic_ptr_t</b> *a, void
@@ -276,8 +273,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x269B;&#xFE0F; Atomic operations abstraction layer with debug
@@ -342,14 +338,12 @@ atomic_store_bool(&amp;g_should_exit, true);
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define__atomic_init_auto(_name)">
             <a class="permalink" href="#_define__atomic_init_auto(_name)"
-              >#define _atomic_init_auto( name)</a
-            >
+            >#define _atomic_init_auto( name)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>{0};                                                                                                                 \
@@ -367,8 +361,7 @@ typedef int _atomic_assert_##name</pre>
         <section class="Ss">
           <h2 class="Ss" id="_define__atomic_ptr_init_auto(_name)">
             <a class="permalink" href="#_define__atomic_ptr_init_auto(_name)"
-              >#define _atomic_ptr_init_auto( name)</a
-            >
+            >#define _atomic_ptr_init_auto( name)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>{0};                                                                                                                 \
@@ -386,8 +379,7 @@ typedef int _atomic_ptr_assert_##name</pre>
         <section class="Ss">
           <h2 class="Ss" id="_define_ATOMIC_INIT_AUTO(_">
             <a class="permalink" href="#_define_ATOMIC_INIT_AUTO(_"
-              >#define ATOMIC_INIT_AUTO( ...)</a
-            >
+            >#define ATOMIC_INIT_AUTO( ...)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>= _atomic_init_auto(__VA_ARGS__)</pre>
@@ -420,8 +412,7 @@ static atomic_t g_counter ATOMIC_INIT_AUTO();
         <section class="Ss">
           <h2 class="Ss" id="_define_ATOMIC_PTR_INIT_AUTO(_">
             <a class="permalink" href="#_define_ATOMIC_PTR_INIT_AUTO(_"
-              >#define ATOMIC_PTR_INIT_AUTO( ...)</a
-            >
+            >#define ATOMIC_PTR_INIT_AUTO( ...)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>= _atomic_ptr_init_auto(__VA_ARGS__)</pre>
@@ -438,8 +429,7 @@ static atomic_t g_counter ATOMIC_INIT_AUTO();
         <section class="Ss">
           <h2 class="Ss" id="_define_ATOMIC_PTR_REGISTER_AUTO(_name)">
             <a class="permalink" href="#_define_ATOMIC_PTR_REGISTER_AUTO(_name)"
-              >#define ATOMIC_PTR_REGISTER_AUTO( name)</a
-            >
+            >#define ATOMIC_PTR_REGISTER_AUTO( name)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>NAMED_REGISTER_ATOMIC_PTR(&amp;(name), #name)</pre>
@@ -466,8 +456,7 @@ ATOMIC_PTR_REGISTER_AUTO(g_buffer);
             <a
               class="permalink"
               href="#_define_ATOMIC_REGISTER_AUTO(_name,__parent_ptr)"
-              >#define ATOMIC_REGISTER_AUTO( name, parent_ptr)</a
-            >
+            >#define ATOMIC_REGISTER_AUTO( name, parent_ptr)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>
@@ -499,8 +488,7 @@ ATOMIC_REGISTER_AUTO(g_counter, NULL);
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -781,8 +769,7 @@ ATOMIC_REGISTER_AUTO(g_counter, NULL);
         <section class="Ss">
           <h2 class="Ss" id="int_atomic_exchange_int_(">
             <a class="permalink" href="#int_atomic_exchange_int_("
-              >int atomic_exchange_int (<b>atomic_t</b> * a, int new_value)</a
-            >
+            >int atomic_exchange_int (<b>atomic_t</b> * a, int new_value)</a>
           </h2>
           <p class="Pp">Atomically exchange an int and return the old value.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -817,9 +804,8 @@ ATOMIC_REGISTER_AUTO(g_counter, NULL);
         <section class="Ss">
           <h2 class="Ss" id="int_atomic_exchange_int_impl_(">
             <a class="permalink" href="#int_atomic_exchange_int_impl_("
-              >int atomic_exchange_int_impl (<b>atomic_t</b> * a, int
-              new_value)</a
-            >
+            >int atomic_exchange_int_impl (<b>atomic_t</b> * a, int
+              new_value)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>151</b> of file <b>atomic.c</b>.
@@ -906,8 +892,7 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="int_atomic_fetch_add_int_(">
             <a class="permalink" href="#int_atomic_fetch_add_int_("
-              >int atomic_fetch_add_int (<b>atomic_t</b> * a, int delta)</a
-            >
+            >int atomic_fetch_add_int (<b>atomic_t</b> * a, int delta)</a>
           </h2>
           <p class="Pp">
             Atomically add to an int and return the previous value.
@@ -947,9 +932,8 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="int_atomic_fetch_add_int_impl_(">
             <a class="permalink" href="#int_atomic_fetch_add_int_impl_("
-              >int atomic_fetch_add_int_impl (<b>atomic_t</b> * a, int64_t
-              delta)</a
-            >
+            >int atomic_fetch_add_int_impl (<b>atomic_t</b> * a, int64_t
+              delta)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>61</b> of file <b>atomic.c</b>.
@@ -1038,8 +1022,7 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="int_atomic_fetch_sub_int_(">
             <a class="permalink" href="#int_atomic_fetch_sub_int_("
-              >int atomic_fetch_sub_int (<b>atomic_t</b> * a, int delta)</a
-            >
+            >int atomic_fetch_sub_int (<b>atomic_t</b> * a, int delta)</a>
           </h2>
           <p class="Pp">
             Atomically subtract from an int and return the previous value.
@@ -1079,9 +1062,8 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="int_atomic_fetch_sub_int_impl_(">
             <a class="permalink" href="#int_atomic_fetch_sub_int_impl_("
-              >int atomic_fetch_sub_int_impl (<b>atomic_t</b> * a, int64_t
-              delta)</a
-            >
+            >int atomic_fetch_sub_int_impl (<b>atomic_t</b> * a, int64_t
+              delta)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>67</b> of file <b>atomic.c</b>.
@@ -1261,8 +1243,7 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="int_atomic_load_int_(">
             <a class="permalink" href="#int_atomic_load_int_("
-              >int atomic_load_int (<b>atomic_t</b> * a)</a
-            >
+            >int atomic_load_int (<b>atomic_t</b> * a)</a>
           </h2>
           <p class="Pp">Atomically load an int value.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1309,8 +1290,7 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="int_atomic_load_int_impl_(const_">
             <a class="permalink" href="#int_atomic_load_int_impl_(const_"
-              >int atomic_load_int_impl (const <b>atomic_t</b> * a)</a
-            >
+            >int atomic_load_int_impl (const <b>atomic_t</b> * a)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>49</b> of file <b>atomic.c</b>.
@@ -1426,8 +1406,7 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="void_atomic_on_cas_(">
             <a class="permalink" href="#void_atomic_on_cas_("
-              >void atomic_on_cas (<b>atomic_t</b> * a, <b>bool</b> success)</a
-            >
+            >void atomic_on_cas (<b>atomic_t</b> * a, <b>bool</b> success)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>380</b> of file <b>atomic.c</b>.
@@ -1456,8 +1435,7 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="void_atomic_on_fetch_(">
             <a class="permalink" href="#void_atomic_on_fetch_("
-              >void atomic_on_fetch (<b>atomic_t</b> * a)</a
-            >
+            >void atomic_on_fetch (<b>atomic_t</b> * a)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>390</b> of file <b>atomic.c</b>.
@@ -1484,8 +1462,7 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="void_atomic_on_load_(">
             <a class="permalink" href="#void_atomic_on_load_("
-              >void atomic_on_load (<b>atomic_t</b> * a)</a
-            >
+            >void atomic_on_load (<b>atomic_t</b> * a)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>366</b> of file <b>atomic.c</b>.
@@ -1511,8 +1488,7 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="void_atomic_on_store_(">
             <a class="permalink" href="#void_atomic_on_store_("
-              >void atomic_on_store (<b>atomic_t</b> * a)</a
-            >
+            >void atomic_on_store (<b>atomic_t</b> * a)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>373</b> of file <b>atomic.c</b>.
@@ -1595,9 +1571,8 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="void_*_atomic_ptr_exchange_(">
             <a class="permalink" href="#void_*_atomic_ptr_exchange_("
-              >void * atomic_ptr_exchange (<b>atomic_ptr_t</b> * a, void *
-              new_value)</a
-            >
+            >void * atomic_ptr_exchange (<b>atomic_ptr_t</b> * a, void *
+              new_value)</a>
           </h2>
           <p class="Pp">
             Atomically exchange a pointer and return the old value.
@@ -1639,9 +1614,8 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="void_*_atomic_ptr_exchange_impl_(">
             <a class="permalink" href="#void_*_atomic_ptr_exchange_impl_("
-              >void * atomic_ptr_exchange_impl (<b>atomic_ptr_t</b> * a, void *
-              new_value)</a
-            >
+            >void * atomic_ptr_exchange_impl (<b>atomic_ptr_t</b> * a, void *
+              new_value)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>139</b> of file <b>atomic.c</b>.
@@ -1660,8 +1634,7 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="void_*_atomic_ptr_load_(">
             <a class="permalink" href="#void_*_atomic_ptr_load_("
-              >void * atomic_ptr_load (<b>atomic_ptr_t</b> * a)</a
-            >
+            >void * atomic_ptr_load (<b>atomic_ptr_t</b> * a)</a>
           </h2>
           <p class="Pp">Atomically load a pointer.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1698,8 +1671,7 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="void_*_atomic_ptr_load_impl_(const_">
             <a class="permalink" href="#void_*_atomic_ptr_load_impl_(const_"
-              >void * atomic_ptr_load_impl (const <b>atomic_ptr_t</b> * a)</a
-            >
+            >void * atomic_ptr_load_impl (const <b>atomic_ptr_t</b> * a)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>121</b> of file <b>atomic.c</b>.
@@ -1718,9 +1690,8 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="void_atomic_ptr_on_cas_(">
             <a class="permalink" href="#void_atomic_ptr_on_cas_("
-              >void atomic_ptr_on_cas (<b>atomic_ptr_t</b> * a,
-              <b>bool</b> success)</a
-            >
+            >void atomic_ptr_on_cas (<b>atomic_ptr_t</b> * a,
+              <b>bool</b> success)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>411</b> of file <b>atomic.c</b>.
@@ -1749,8 +1720,7 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="void_atomic_ptr_on_exchange_(">
             <a class="permalink" href="#void_atomic_ptr_on_exchange_("
-              >void atomic_ptr_on_exchange (<b>atomic_ptr_t</b> * a)</a
-            >
+            >void atomic_ptr_on_exchange (<b>atomic_ptr_t</b> * a)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>421</b> of file <b>atomic.c</b>.
@@ -1776,8 +1746,7 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="void_atomic_ptr_on_load_(">
             <a class="permalink" href="#void_atomic_ptr_on_load_("
-              >void atomic_ptr_on_load (<b>atomic_ptr_t</b> * a)</a
-            >
+            >void atomic_ptr_on_load (<b>atomic_ptr_t</b> * a)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>397</b> of file <b>atomic.c</b>.
@@ -1803,8 +1772,7 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="void_atomic_ptr_on_store_(">
             <a class="permalink" href="#void_atomic_ptr_on_store_("
-              >void atomic_ptr_on_store (<b>atomic_ptr_t</b> * a)</a
-            >
+            >void atomic_ptr_on_store (<b>atomic_ptr_t</b> * a)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>404</b> of file <b>atomic.c</b>.
@@ -1830,8 +1798,7 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="void_atomic_ptr_store_(">
             <a class="permalink" href="#void_atomic_ptr_store_("
-              >void atomic_ptr_store (<b>atomic_ptr_t</b> * a, void * value)</a
-            >
+            >void atomic_ptr_store (<b>atomic_ptr_t</b> * a, void * value)</a>
           </h2>
           <p class="Pp">Atomically store a pointer.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1873,9 +1840,8 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="void_atomic_ptr_store_impl_(">
             <a class="permalink" href="#void_atomic_ptr_store_impl_("
-              >void atomic_ptr_store_impl (<b>atomic_ptr_t</b> * a, void *
-              value)</a
-            >
+            >void atomic_ptr_store_impl (<b>atomic_ptr_t</b> * a, void *
+              value)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>127</b> of file <b>atomic.c</b>.
@@ -1894,9 +1860,8 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="void_atomic_store_bool_(">
             <a class="permalink" href="#void_atomic_store_bool_("
-              >void atomic_store_bool (<b>atomic_t</b> * a,
-              <b>bool</b> value)</a
-            >
+            >void atomic_store_bool (<b>atomic_t</b> * a,
+              <b>bool</b> value)</a>
           </h2>
           <p class="Pp">Atomically store a boolean value.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1985,9 +1950,8 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="void_atomic_store_bool_impl_(">
             <a class="permalink" href="#void_atomic_store_bool_impl_("
-              >void atomic_store_bool_impl (<b>atomic_t</b> * a,
-              <b>uint64_t</b> value)</a
-            >
+            >void atomic_store_bool_impl (<b>atomic_t</b> * a,
+              <b>uint64_t</b> value)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>30</b> of file <b>atomic.c</b>.
@@ -2020,8 +1984,7 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="void_atomic_store_int_(">
             <a class="permalink" href="#void_atomic_store_int_("
-              >void atomic_store_int (<b>atomic_t</b> * a, int value)</a
-            >
+            >void atomic_store_int (<b>atomic_t</b> * a, int value)</a>
           </h2>
           <p class="Pp">Atomically store an int value.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2072,9 +2035,8 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="void_atomic_store_int_impl_(">
             <a class="permalink" href="#void_atomic_store_int_impl_("
-              >void atomic_store_int_impl (<b>atomic_t</b> * a,
-              <b>uint64_t</b> value)</a
-            >
+            >void atomic_store_int_impl (<b>atomic_t</b> * a,
+              <b>uint64_t</b> value)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>55</b> of file <b>atomic.c</b>.
@@ -2093,9 +2055,8 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="void_atomic_store_u64_(">
             <a class="permalink" href="#void_atomic_store_u64_("
-              >void atomic_store_u64 (<b>atomic_t</b> * a,
-              <b>uint64_t</b> value)</a
-            >
+            >void atomic_store_u64 (<b>atomic_t</b> * a,
+              <b>uint64_t</b> value)</a>
           </h2>
           <p class="Pp">Atomically store a <b>uint64_t</b> value.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2160,9 +2121,8 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="void_atomic_store_u64_impl_(">
             <a class="permalink" href="#void_atomic_store_u64_impl_("
-              >void atomic_store_u64_impl (<b>atomic_t</b> * a,
-              <b>uint64_t</b> value)</a
-            >
+            >void atomic_store_u64_impl (<b>atomic_t</b> * a,
+              <b>uint64_t</b> value)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>83</b> of file <b>atomic.c</b>.
@@ -2184,8 +2144,7 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="void_debug_atomic_init_(void_)">
             <a class="permalink" href="#void_debug_atomic_init_(void_)"
-              >void debug_atomic_init (void )</a
-            >
+            >void debug_atomic_init (void )</a>
           </h2>
           <p class="Pp">
             Definition at line <b>36</b> of file <b>debug/atomic.c</b>.
@@ -2212,8 +2171,7 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="void_debug_atomic_print_state_(void_)">
             <a class="permalink" href="#void_debug_atomic_print_state_(void_)"
-              >void debug_atomic_print_state (void )</a
-            >
+            >void debug_atomic_print_state (void )</a>
           </h2>
           <p class="Pp">
             Definition at line <b>144</b> of file <b>debug/atomic.c</b>.
@@ -2234,8 +2192,7 @@ uint64_t old = atomic_exchange_u64(&amp;stats-&gt;min_val, 0);
         <section class="Ss">
           <h2 class="Ss" id="void_debug_atomic_shutdown_(void_)">
             <a class="permalink" href="#void_debug_atomic_shutdown_(void_)"
-              >void debug_atomic_shutdown (void )</a
-            >
+            >void debug_atomic_shutdown (void )</a>
           </h2>
           <p class="Pp">
             Definition at line <b>40</b> of file <b>debug/atomic.c</b>.

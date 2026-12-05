@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>custom_panic_plan(3)</title>
   </head>
@@ -65,8 +65,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Full_Panic_Instrumentation_Pipeline_Plan">
           <a class="permalink" href="#Full_Panic_Instrumentation_Pipeline_Plan"
-            >Full Panic Instrumentation Pipeline Plan</a
-          >
+          >Full Panic Instrumentation Pipeline Plan</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Goals">
@@ -101,18 +100,17 @@
         <section class="Ss">
           <h2 class="Ss" id="Runtime_Logging_Library_(lib/tooling/)">
             <a class="permalink" href="#Runtime_Logging_Library_(lib/tooling/)"
-              >Runtime Logging Library (lib/tooling/)</a
-            >
+            >Runtime Logging Library (lib/tooling/)</a>
           </h2>
           <dl class="Bl-tag">
             <dt>[x]</dt>
             <dd>
               Create lib/tooling/instrument_log.h and
               lib/tooling/instrument_log.c implementing
-              <b>asciichat_instr_log_line()</b
-              ><b> using async-signal-safe </b>write()<b
-                >; include PID/TID, timestamp, macro flag, snippet.</b
-              >
+              <b>asciichat_instr_log_line()</b><b>
+                using async-signal-safe
+              </b>write()<b>; include PID/TID, timestamp, macro flag,
+                snippet.</b>
             </dd>
             <dt>[x]</dt>
             <dd>
@@ -134,18 +132,17 @@
         <section class="Ss">
           <h2 class="Ss" id="Panic_Instrumentation_Tool_(">
             <a class="permalink" href="#Panic_Instrumentation_Tool_("
-              >Panic Instrumentation Tool (src/tooling/)</a
-            >
+            >Panic Instrumentation Tool (src/tooling/)</a>
           </h2>
           <dl class="Bl-tag">
             <dt>[x]</dt>
             <dd>
               Implement src/tooling/asciichat_instr_tool.cpp using Clang
               libTooling + AST visitors to insert
-              <b>asciichat_instr_log_line()</b
-              ><b> before each executable </b>Stmt<b
-                >, capturing original source text via </b
-              >SourceManager<b>.</b>
+              <b>asciichat_instr_log_line()</b><b>
+                before each executable
+              </b>Stmt<b>, capturing original source text via
+              </b>SourceManager<b>.</b>
             </dd>
             <dt>[x]</dt>
             <dd>
@@ -174,8 +171,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Build_System_Integration_(">
             <a class="permalink" href="#Build_System_Integration_("
-              >Build System Integration (cmake/tooling/)</a
-            >
+            >Build System Integration (cmake/tooling/)</a>
           </h2>
           <dl class="Bl-tag">
             <dt>[x]</dt>
@@ -200,14 +196,13 @@
         <section class="Ss">
           <h2 class="Ss" id="Developer_Documentation_&amp;_Usage">
             <a class="permalink" href="#Developer_Documentation_&amp;_Usage"
-              >Developer Documentation &amp; Usage</a
-            >
+            >Developer Documentation &amp; Usage</a>
           </h2>
           <dl class="Bl-tag">
             <dt>[x]</dt>
             <dd>
-              Document workflow in <b>docs/tooling-instrumentation.md</b
-              ><b>: configuration, environment filters, per-thread logs.</b>
+              Document workflow in <b>docs/tooling-instrumentation.md</b><b>:
+                configuration, environment filters, per-thread logs.</b>
             </dd>
             <dt>[x]</dt>
             <dd>
@@ -224,8 +219,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Optional_Enhancements_(time_permitting)">
             <a class="permalink" href="#Optional_Enhancements_(time_permitting)"
-              >Optional Enhancements (time permitting)</a
-            >
+            >Optional Enhancements (time permitting)</a>
           </h2>
           <dl class="Bl-tag">
             <dt>[x]</dt>
@@ -243,8 +237,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Part_Two_">
             <a class="permalink" href="#Part_Two_"
-              >Part Two &#x2013; Expanded Ideas from NOTES.md</a
-            >
+            >Part Two &#x2013; Expanded Ideas from NOTES.md</a>
           </h2>
           <dl class="Bl-tag">
             <dt>1.</dt>
@@ -299,11 +292,9 @@
             <dd><b>SanitizerCoverage Mode (Alternate Path)</b></dd>
             <dt>[x]</dt>
             <dd>
-              Prototype the lightweight <b>__sanitizer_cov_trace_pc_guard</b
-              ><b>
+              Prototype the lightweight <b>__sanitizer_cov_trace_pc_guard</b><b>
                 variant to cross-check crash locations without source
-                rewriting.</b
-              >
+                rewriting.</b>
             </dd>
             <dt>[ ]</dt>
             <dd>
@@ -328,12 +319,10 @@
             <dd><b>Documentation &amp; Examples</b></dd>
             <dt>[x]</dt>
             <dd>
-              Add <b>docs/tooling-instrumentation.md</b
-              ><b>
+              Add <b>docs/tooling-instrumentation.md</b><b>
                 with configuration walk-throughs, env var reference, and example
                 workflows (e.g., &quot;instrument only client display
-                code&quot;).</b
-              >
+                code&quot;).</b>
             </dd>
             <dt>[x]</dt>
             <dd>
@@ -357,8 +346,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Part_Three_">
             <a class="permalink" href="#Part_Three_"
-              >Part Three &#x2013; Longer-Term Exploration</a
-            >
+            >Part Three &#x2013; Longer-Term Exploration</a>
           </h2>
           <dl class="Bl-tag">
             <dt>1.</dt>
@@ -454,19 +442,16 @@
         <section class="Ss">
           <h2 class="Ss" id="Part_Four_">
             <a class="permalink" href="#Part_Four_"
-              >Part Four &#x2013; Execution Roadmap (Next 2 Sprints)</a
-            >
+            >Part Four &#x2013; Execution Roadmap (Next 2 Sprints)</a>
           </h2>
           <dl class="Bl-tag">
             <dt>1.</dt>
             <dd><b>Finalize Documentation</b></dd>
             <dt>[x]</dt>
             <dd>
-              Complete <b>docs/tooling-instrumentation.md</b
-              ><b>
+              Complete <b>docs/tooling-instrumentation.md</b><b>
                 with end-to-end workflow, env var reference, and
-                troubleshooting.</b
-              >
+                troubleshooting.</b>
             </dd>
             <dt>[ ]</dt>
             <dd>
@@ -514,8 +499,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Part_Five_">
             <a class="permalink" href="#Part_Five_"
-              >Part Five &#x2013; Risks, Mitigations, and Success Metrics</a
-            >
+            >Part Five &#x2013; Risks, Mitigations, and Success Metrics</a>
           </h2>
           <dl class="Bl-tag">
             <dt>1.</dt>

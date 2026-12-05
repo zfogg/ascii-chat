@@ -7,8 +7,9 @@
  * @addtogroup util
  * @{
  *
- * This header provides robust URL validation and parsing using PCRE2 regular expressions.
- * Based on the production-grade HTTP(S) URL regex by Diego Perini (MIT License), extended for WebSocket.
+ * This header provides robust URL validation and parsing using PCRE2 regular
+ * expressions. Based on the production-grade HTTP(S) URL regex by Diego Perini
+ * (MIT License), extended for WebSocket.
  *
  * CORE FEATURES:
  * ==============
@@ -46,9 +47,9 @@
  * @date February 2026
  */
 
-#include <stdint.h>
-#include <stdbool.h>
 #include "../asciichat_errno.h"
+#include <stdbool.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -56,23 +57,29 @@ extern "C" {
 
 /** Convert a UTF-8 DNS hostname to its canonical ASCII form using ICU UTS #46.
  * Underscore hostnames remain accepted for local-service compatibility.
- * Nontransitional processing preserves distinct names such as faß.de and fass.de.
- * Valid IP literals are copied unchanged. Capacity includes NUL; output is unchanged
- * on error. DNS label/name limits apply after conversion. URL paths are not processed. */
-asciichat_error_t hostname_to_ascii(const char *hostname, char *output, size_t capacity);
+ * Nontransitional processing preserves distinct names such as faß.de and
+ * fass.de. Valid IP literals are copied unchanged. Capacity includes NUL;
+ * output is unchanged on error. DNS label/name limits apply after conversion.
+ * URL paths are not processed. */
+asciichat_error_t hostname_to_ascii(const char *hostname, char *output,
+                                    size_t capacity);
 
 /**
  * @brief Structure containing parsed URL components
  * @brief Structure containing parsed URL components
- * @note All string fields are allocated with SAFE_MALLOC() and must be freed by caller
+ * @note All string fields are allocated with SAFE_MALLOC() and must be freed by
+ * caller
  */
 typedef struct {
   char *scheme;   ///< Extracted scheme: "http" or "https" (allocated)
-  char *userinfo; ///< Optional userinfo (user:pass) - may be NULL (allocated if present)
+  char *userinfo; ///< Optional userinfo (user:pass) - may be NULL (allocated if
+                  ///< present)
   char *host;     ///< Canonical ASCII hostname or IP address (allocated)
-  char *ipv6;     ///< IPv6 address if host is bracketed IPv6 - may be NULL (allocated if present)
+  char *ipv6;     ///< IPv6 address if host is bracketed IPv6 - may be NULL
+                  ///< (allocated if present)
   int port;       ///< Extracted port number (0 if not specified)
-  char *path;     ///< Extracted path, query, and fragment (allocated if present, may be NULL)
+  char *path; ///< Extracted path, query, and fragment (allocated if present,
+              ///< may be NULL)
 } url_parts_t;
 
 /**
@@ -80,8 +87,8 @@ typedef struct {
  * @param url Input URL string to validate
  * @return True if URL is valid, false otherwise
  *
- * Validates with the same parser and IDNA checks used by url_parse(), then frees
- * the extracted components.
+ * Validates with the same parser and IDNA checks used by url_parse(), then
+ * frees the extracted components.
  *
  * URL ACCEPTANCE CRITERIA:
  * - Scheme: http, https, ws, wss, or tcp (case-insensitive)
@@ -107,8 +114,8 @@ bool url_is_valid(const char *url);
  * @param parts_out Output structure for parsed components (must not be NULL)
  * @return ASCIICHAT_OK on success, error code on failure
  *
- * Validates and parses an HTTP(S), WebSocket, or TCP URL into its component parts using
- * production-grade PCRE2 regex with JIT compilation.
+ * Validates and parses an HTTP(S), WebSocket, or TCP URL into its component
+ * parts using production-grade PCRE2 regex with JIT compilation.
  *
  * URL ACCEPTANCE CRITERIA:
  * - Scheme: http, https, ws, wss, or tcp (case-insensitive)
@@ -135,9 +142,9 @@ bool url_is_valid(const char *url);
  * @par Example
  * @code
  * url_parts_t parts = {0};
- * if (url_parse("https://user:pass@example.com:8443/api/v1?key=val#section", &parts) == ASCIICHAT_OK) {
- *     printf("Host: %s, Port: %d, Path: %s\\n", parts.host, parts.port, parts.path);
- *     url_parts_destroy(&parts);
+ * if (url_parse("https://user:pass@example.com:8443/api/v1?key=val#section",
+ * &parts) == ASCIICHAT_OK) { printf("Host: %s, Port: %d, Path: %s\\n",
+ * parts.host, parts.port, parts.path); url_parts_destroy(&parts);
  * }
  * @endcode
  *
@@ -190,7 +197,8 @@ bool url_is_websocket_scheme(const char *scheme);
 /**
  * @brief Check if a URL string is a valid WebSocket URL
  * @param url URL string to validate
- * @return True if URL is valid and has WebSocket scheme (ws or wss), false otherwise
+ * @return True if URL is valid and has WebSocket scheme (ws or wss), false
+ * otherwise
  *
  * Parses a URL and checks if it has a WebSocket scheme. This is the primary
  * function for WebSocket URL validation - use this instead of manually calling

@@ -10,20 +10,20 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define GPG_EXPORT_PACKET_CAPACITY 8192
 
-#include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/crypto/gpg/export.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/crypto/gpg/agent.h>
+#include <ascii-chat/crypto/gpg/export.h>
 #include <ascii-chat/crypto/keys.h>
 #include <ascii-chat/crypto/regex.h>
-#include <ascii-chat/common.h>
+#include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/log/io.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/util/validation.h>
-#include <ascii-chat/log/log.h>
-#include <ascii-chat/log/io.h>
-#include <libplatform/system.h>
 #include <libplatform/filesystem.h>
-#include <libplatform/process.h>
 #include <libplatform/pipe.h>
+#include <libplatform/process.h>
+#include <libplatform/system.h>
 
 #include <ctype.h>
 #include <errno.h>
@@ -35,10 +35,11 @@
 #endif
 
 /**
- * @brief Extract Ed25519 public key from GPG using gpg --export (fallback when agent unavailable)
+ * @brief Extract Ed25519 public key from GPG using gpg --export (fallback when
+ * agent unavailable)
  *
- * This function uses `gpg --export` to get the public key in OpenPGP packet format,
- * then parses the packet to extract the raw Ed25519 public key bytes.
+ * This function uses `gpg --export` to get the public key in OpenPGP packet
+ * format, then parses the packet to extract the raw Ed25519 public key bytes.
  *
  * @param key_id GPG key ID (e.g., "7FE90A79F2E80ED3")
  * @param public_key_out Output buffer for 32-byte Ed25519 public key
@@ -53,7 +54,8 @@ static int gpg_export_public_key(const char *key_id, uint8_t *public_key_out) {
   // Create temp file for exported key
   char temp_path[PLATFORM_MAX_PATH_LENGTH];
   int temp_fd = -1;
-  if (platform_create_temp_file(temp_path, sizeof(temp_path), "asciichat_gpg_export", &temp_fd) != 0) {
+  if (platform_create_temp_file(temp_path, sizeof(temp_path),
+                                "asciichat_gpg_export", &temp_fd) != 0) {
     log_error("Failed to create temp file for GPG export");
     return -1;
   }
@@ -62,11 +64,15 @@ static int gpg_export_public_key(const char *key_id, uint8_t *public_key_out) {
   }
 
   // Use gpg --export to export the public key in binary format
-  const char *argv[] = {"gpg", "--batch", "--yes", "--output", temp_path, "--export", key_id, NULL};
+  const char *argv[] = {"gpg",     "--batch",  "--yes", "--output",
+                        temp_path, "--export", key_id,  NULL};
   int result = 0;
-  LOG_IO("gpg", { result = platform_execute_subprocess("gpg", argv, NULL, 0, NULL, NULL); });
+  LOG_IO("gpg", {
+    result = platform_execute_subprocess("gpg", argv, NULL, 0, NULL, NULL);
+  });
   if (result != 0) {
-    log_error("Failed to export GPG public key for key ID: %s (exit code: %d)", key_id, result);
+    log_error("Failed to export GPG public key for key ID: %s (exit code: %d)",
+              key_id, result);
     platform_delete_temp_file(temp_path);
     return -1;
   }
@@ -95,7 +101,8 @@ static int gpg_export_public_key(const char *key_id, uint8_t *public_key_out) {
 
   // Parse OpenPGP packet to extract Ed25519 public key
   // OpenPGP public key packet format (simplified):
-  // - Packet tag (1 byte): 0x99 for public key packet (old format) or 0xC6 (new format)
+  // - Packet tag (1 byte): 0x99 for public key packet (old format) or 0xC6 (new
+  // format)
   // - Packet length (variable)
   // - Version (1 byte): 0x04 for modern keys
   // - Creation time (4 bytes)
@@ -122,7 +129,8 @@ static int gpg_export_public_key(const char *key_id, uint8_t *public_key_out) {
     if ((tag & 0x40) == 0) {
       // Old format packet
       uint8_t packet_type = (tag >> 2) & 0x0F;
-      is_public_key = (packet_type == 6 || packet_type == 14); // Public key or subkey
+      is_public_key =
+          (packet_type == 6 || packet_type == 14); // Public key or subkey
 
       uint8_t length_type = tag & 0x03;
       offset++; // Move past tag
@@ -133,7 +141,9 @@ static int gpg_export_public_key(const char *key_id, uint8_t *public_key_out) {
         packet_len = (packet_data[offset] << 8) | packet_data[offset + 1];
         offset += 2;
       } else if (length_type == 2) {
-        packet_len = (packet_data[offset] << 24) | (packet_data[offset + 1] << 16) | (packet_data[offset + 2] << 8) | packet_data[offset + 3];
+        packet_len = (packet_data[offset] << 24) |
+                     (packet_data[offset + 1] << 16) |
+                     (packet_data[offset + 2] << 8) | packet_data[offset + 3];
         offset += 4;
       } else {
         // Indeterminate length - skip
@@ -142,8 +152,9 @@ static int gpg_export_public_key(const char *key_id, uint8_t *public_key_out) {
     } else {
       // New format packet
       uint8_t packet_type = tag & 0x3F;
-      is_public_key = (packet_type == 6 || packet_type == 14); // Public key or subkey
-      offset++;                                                // Move past tag
+      is_public_key =
+          (packet_type == 6 || packet_type == 14); // Public key or subkey
+      offset++;                                    // Move past tag
 
       // Parse new format length
       if (offset >= bytes_read)
@@ -159,7 +170,9 @@ static int gpg_export_public_key(const char *key_id, uint8_t *public_key_out) {
       } else if (first_len == 255) {
         if (offset + 4 > bytes_read)
           break;
-        packet_len = (packet_data[offset] << 24) | (packet_data[offset + 1] << 16) | (packet_data[offset + 2] << 8) | packet_data[offset + 3];
+        packet_len = (packet_data[offset] << 24) |
+                     (packet_data[offset + 1] << 16) |
+                     (packet_data[offset + 2] << 8) | packet_data[offset + 3];
         offset += 4;
       } else {
         // Partial body length - not expected for key packets
@@ -215,8 +228,8 @@ static int gpg_export_public_key(const char *key_id, uint8_t *public_key_out) {
     uint16_t mpi_bits = (packet_data[offset] << 8) | packet_data[offset + 1];
     offset += 2;
 
-    // Ed25519 public keys should be 263 bits (0x0107) - includes 0x40 prefix byte
-    // Or 256 bits for just the key without prefix
+    // Ed25519 public keys should be 263 bits (0x0107) - includes 0x40 prefix
+    // byte Or 256 bits for just the key without prefix
     size_t mpi_bytes = (mpi_bits + 7) / 8;
 
     if (offset + mpi_bytes > packet_start + packet_len) {
@@ -228,12 +241,14 @@ static int gpg_export_public_key(const char *key_id, uint8_t *public_key_out) {
     if (mpi_bytes == 33 && packet_data[offset] == 0x40) {
       // Found it! Extract the 32-byte public key (skip 0x40 prefix)
       memcpy(public_key_out, &packet_data[offset + 1], ED25519_PUBLIC_KEY_SIZE);
-      log_debug("Extracted Ed25519 public key from gpg --export (fallback method)");
+      log_debug(
+          "Extracted Ed25519 public key from gpg --export (fallback method)");
       return 0;
     } else if (mpi_bytes == 32) {
       // Key without prefix (less common but valid)
       memcpy(public_key_out, &packet_data[offset], ED25519_PUBLIC_KEY_SIZE);
-      log_debug("Extracted Ed25519 public key from gpg --export (fallback method)");
+      log_debug(
+          "Extracted Ed25519 public key from gpg --export (fallback method)");
       return 0;
     }
 
@@ -244,7 +259,8 @@ static int gpg_export_public_key(const char *key_id, uint8_t *public_key_out) {
   return -1;
 }
 
-int gpg_get_public_key(const char *key_id, uint8_t *public_key_out, char *keygrip_out) {
+int gpg_get_public_key(const char *key_id, uint8_t *public_key_out,
+                       char *keygrip_out) {
   if (!key_id || !public_key_out) {
     log_error("Invalid arguments");
     return -1;
@@ -253,7 +269,8 @@ int gpg_get_public_key(const char *key_id, uint8_t *public_key_out, char *keygri
   // SECURITY: Validate key_id to prevent command injection
   // GPG key IDs should be hexadecimal (0-9, a-f, A-F)
   if (!validate_shell_safe(key_id, NULL)) {
-    log_error("Invalid GPG key ID format - contains unsafe characters: %s", key_id);
+    log_error("Invalid GPG key ID format - contains unsafe characters: %s",
+              key_id);
     return -1;
   }
 
@@ -267,14 +284,18 @@ int gpg_get_public_key(const char *key_id, uint8_t *public_key_out, char *keygri
 
   // Escape key_id for safe use in shell command (single quotes)
   char escaped_key_id[BUFFER_SIZE_MEDIUM];
-  if (!escape_shell_single_quotes(key_id, escaped_key_id, sizeof(escaped_key_id))) {
+  if (!escape_shell_single_quotes(key_id, escaped_key_id,
+                                  sizeof(escaped_key_id))) {
     log_error("Failed to escape GPG key ID for shell command");
     return -1;
   }
 
   // Use gpg to list the key and get the keygrip
   char cmd[BUFFER_SIZE_LARGE];
-  safe_snprintf(cmd, sizeof(cmd), "gpg --list-keys --with-keygrip --with-colons 0x%s " PLATFORM_SHELL_NULL_REDIRECT, escaped_key_id);
+  safe_snprintf(cmd, sizeof(cmd),
+                "gpg --list-keys --with-keygrip --with-colons "
+                "0x%s " PLATFORM_SHELL_NULL_REDIRECT,
+                escaped_key_id);
 
   FILE *fp = NULL;
   if (platform_popen("gpg_export", cmd, "r", &fp) != ASCIICHAT_OK || !fp) {
@@ -356,10 +377,12 @@ int gpg_get_public_key(const char *key_id, uint8_t *public_key_out, char *keygri
 
   log_debug("Found keygrip for key %s: %s", key_id, found_keygrip);
 
-  // Try to use GPG agent API to read the public key directly via READKEY command
+  // Try to use GPG agent API to read the public key directly via READKEY
+  // command
   int agent_sock = gpg_agent_connect();
   if (agent_sock < 0) {
-    log_debug("GPG agent not available, falling back to gpg --export for public key extraction");
+    log_debug("GPG agent not available, falling back to gpg --export for "
+              "public key extraction");
     // Fallback: Use gpg --export to get the public key
     int export_result = gpg_export_public_key(key_id, public_key_out);
     if (export_result == 0) {
@@ -372,11 +395,14 @@ int gpg_get_public_key(const char *key_id, uint8_t *public_key_out, char *keygri
 
   // Send READKEY command with keygrip to get the public key S-expression
   char readkey_cmd[BUFFER_SIZE_SMALL];
-  safe_snprintf(readkey_cmd, sizeof(readkey_cmd), "READKEY %s\n", found_keygrip);
+  safe_snprintf(readkey_cmd, sizeof(readkey_cmd), "READKEY %s\n",
+                found_keygrip);
 
-  // Cast agent_sock back to pipe_t (gpg_agent_connect returns pipe_t cast to int for portability)
+  // Cast agent_sock back to pipe_t (gpg_agent_connect returns pipe_t cast to
+  // int for portability)
   pipe_t agent_pipe = (pipe_t)(intptr_t)agent_sock;
-  ssize_t bytes_written = platform_pipe_write(agent_pipe, (const unsigned char *)readkey_cmd, strlen(readkey_cmd));
+  ssize_t bytes_written = platform_pipe_write(
+      agent_pipe, (const unsigned char *)readkey_cmd, strlen(readkey_cmd));
   if (bytes_written != (ssize_t)strlen(readkey_cmd)) {
     log_error("Failed to send READKEY command to GPG agent");
     gpg_agent_disconnect(agent_sock);
@@ -386,7 +412,8 @@ int gpg_get_public_key(const char *key_id, uint8_t *public_key_out, char *keygri
   // Read the response (public key S-expression)
   char response[BUFFER_SIZE_XXXLARGE];
   memset(response, 0, sizeof(response));
-  ssize_t bytes_read = platform_pipe_read(agent_pipe, (unsigned char *)response, sizeof(response) - 1);
+  ssize_t bytes_read = platform_pipe_read(agent_pipe, (unsigned char *)response,
+                                          sizeof(response) - 1);
 
   gpg_agent_disconnect(agent_sock);
 
@@ -395,12 +422,17 @@ int gpg_get_public_key(const char *key_id, uint8_t *public_key_out, char *keygri
     return -1;
   }
 
-  // Assuan data lines escape %, CR and LF, including bytes inside the S-expression.
+  // Assuan data lines escape %, CR and LF, including bytes inside the
+  // S-expression.
   size_t decoded = 0;
   for (size_t i = 0; i < (size_t)bytes_read; ++i) {
-    if (response[i] == '%' && i + 2 < (size_t)bytes_read && isxdigit((unsigned char)response[i + 1]) && isxdigit((unsigned char)response[i + 2])) {
-      unsigned char high = (unsigned char)tolower((unsigned char)response[i + 1]);
-      unsigned char low = (unsigned char)tolower((unsigned char)response[i + 2]);
+    if (response[i] == '%' && i + 2 < (size_t)bytes_read &&
+        isxdigit((unsigned char)response[i + 1]) &&
+        isxdigit((unsigned char)response[i + 2])) {
+      unsigned char high =
+          (unsigned char)tolower((unsigned char)response[i + 1]);
+      unsigned char low =
+          (unsigned char)tolower((unsigned char)response[i + 2]);
       high = high <= '9' ? high - '0' : high - 'a' + 10;
       low = low <= '9' ? low - '0' : low - 'a' + 10;
       response[decoded++] = (char)((high << 4) | low);
@@ -412,18 +444,22 @@ int gpg_get_public_key(const char *key_id, uint8_t *public_key_out, char *keygri
   response[decoded] = '\0';
 
   // Parse the S-expression to extract Ed25519 public key (q value)
-  // GPG agent returns binary S-expressions in format: (1:q<length>:<binary-data>)
-  // Example: (1:q33:<33-bytes>) where first byte is 0x40 (Ed25519 prefix), then 32-byte key
+  // GPG agent returns binary S-expressions in format:
+  // (1:q<length>:<binary-data>) Example: (1:q33:<33-bytes>) where first byte is
+  // 0x40 (Ed25519 prefix), then 32-byte key
   const char *q_marker = strstr(response, "(1:q");
   if (!q_marker) {
-    log_warn("Failed to find public key (1:q) in GPG agent READKEY response, trying gpg --export fallback");
-    log_debug("Response was: %.*s", (int)(bytes_read < 200 ? bytes_read : 200), response);
+    log_warn("Failed to find public key (1:q) in GPG agent READKEY response, "
+             "trying gpg --export fallback");
+    log_debug("Response was: %.*s", (int)(bytes_read < 200 ? bytes_read : 200),
+              response);
     gpg_agent_disconnect(agent_sock);
 
     // Fallback: Use gpg --export for public-only keys
     int export_result = gpg_export_public_key(key_id, public_key_out);
     if (export_result == 0) {
-      log_debug("Successfully extracted public key using gpg --export fallback");
+      log_debug(
+          "Successfully extracted public key using gpg --export fallback");
     } else {
       log_error("Fallback public key extraction failed for key ID: %s", key_id);
     }
@@ -442,20 +478,24 @@ int gpg_get_public_key(const char *key_id, uint8_t *public_key_out, char *keygri
 
   size_t key_len = strtoul(len_start, NULL, 10);
   if (key_len != 33) {
-    log_error("Unexpected Ed25519 public key length: %zu bytes (expected 33)", key_len);
+    log_error("Unexpected Ed25519 public key length: %zu bytes (expected 33)",
+              key_len);
     return -1;
   }
 
   // Skip the colon to get to the binary data
   const unsigned char *binary_start = (const unsigned char *)(colon + 1);
-  if ((size_t)(binary_start - (const unsigned char *)response) + key_len > decoded) {
+  if ((size_t)(binary_start - (const unsigned char *)response) + key_len >
+      decoded) {
     log_error("Truncated Ed25519 public key in GPG agent response");
     return -1;
   }
 
-  // Ed25519 public keys in GPG format have a 0x40 prefix byte, then 32 bytes of actual key
+  // Ed25519 public keys in GPG format have a 0x40 prefix byte, then 32 bytes of
+  // actual key
   if (binary_start[0] != 0x40) {
-    log_error("Invalid Ed25519 public key prefix: 0x%02x (expected 0x40)", binary_start[0]);
+    log_error("Invalid Ed25519 public key prefix: 0x%02x (expected 0x40)",
+              binary_start[0]);
     return -1;
   }
 

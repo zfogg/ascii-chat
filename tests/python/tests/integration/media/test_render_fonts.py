@@ -1,4 +1,5 @@
 """Check font validation, HVF detection, and Apple HVF rendering."""
+
 import os
 from pathlib import Path
 import struct
@@ -15,11 +16,30 @@ def render(binary, tmp_path, test_environment):
     def invoke(font):
         output = tmp_path / "output.png"
         log = tmp_path / "render-font.log"
-        result = run_cli(binary, "mirror", "--test-pattern", "--snapshot", "--snapshot-delay", "0",
-                         "--width", "40", "--height", "20", "--render-font", str(font),
-                         "--render-file", str(output), "--log-file", str(log), capture_output=True, timeout=45,
-                         cwd=tmp_path, env=test_environment)
+        result = run_cli(
+            binary,
+            "mirror",
+            "--test-pattern",
+            "--snapshot",
+            "--snapshot-delay",
+            "0",
+            "--width",
+            "40",
+            "--height",
+            "20",
+            "--render-font",
+            str(font),
+            "--render-file",
+            str(output),
+            "--log-file",
+            str(log),
+            capture_output=True,
+            timeout=45,
+            cwd=tmp_path,
+            env=test_environment,
+        )
         return result, output, log
+
     return invoke
 
 
@@ -46,7 +66,9 @@ def test_unsupported_font_is_rejected(render, tmp_path, relative):
 
 @pytest.mark.parametrize("relative", [False, True])
 def test_missing_explicit_font_does_not_fall_back(render, tmp_path, relative):
-    result, output, _log = render(os.path.join(".", "missing.ttf") if relative else tmp_path / "missing.ttf")
+    result, output, _log = render(
+        os.path.join(".", "missing.ttf") if relative else tmp_path / "missing.ttf"
+    )
     assert result.returncode != 0 and not output.exists()
 
 
@@ -64,7 +86,9 @@ def test_hvf_table_is_rejected_without_hvf_outlines(render, tmp_path):
     builder.setupHorizontalMetrics({name: (500, 0) for name in [".notdef", "space"]})
     builder.setupHorizontalHeader(ascent=800, descent=-200)
     builder.setupNameTable({"familyName": "HVF Test", "styleName": "Regular"})
-    builder.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
+    builder.setupOS2(
+        sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200
+    )
     builder.setupPost()
     builder.setupMaxp()
     table = newTable("hvgl")
@@ -79,7 +103,13 @@ def test_hvf_table_is_rejected_without_hvf_outlines(render, tmp_path):
 
 
 if sys.platform == "darwin":
+
     def test_apple_hvf_font(render):
-        hvf = Path(os.environ.get("ASCIICHAT_TEST_HVF_FONT", "/System/Library/PrivateFrameworks/FontServices.framework/Versions/A/Resources/Reserved/PingFangUI.ttc"))
+        hvf = Path(
+            os.environ.get(
+                "ASCIICHAT_TEST_HVF_FONT",
+                "/System/Library/PrivateFrameworks/FontServices.framework/Versions/A/Resources/Reserved/PingFangUI.ttc",
+            )
+        )
         assert hvf.is_file(), f"Apple HVF font missing: {hvf}"
         check_png(*render(hvf))

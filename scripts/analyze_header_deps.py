@@ -14,6 +14,7 @@ import argparse
 from pathlib import Path
 from collections import defaultdict
 
+
 def find_headers(directories=["lib", "src"], include_source=True):
     """
     Find all .h files (and optionally .c files) in specified directories
@@ -24,7 +25,7 @@ def find_headers(directories=["lib", "src"], include_source=True):
     """
     # Skip files that are build-generated or have unresolvable dependencies
     skip_files = {
-        'version.c',  # Includes generated version.h from build/
+        "version.c",  # Includes generated version.h from build/
     }
 
     files = []
@@ -39,11 +40,12 @@ def find_headers(directories=["lib", "src"], include_source=True):
     files = [f for f in files if f.name not in skip_files]
     return files
 
+
 def extract_includes(header_path):
     """Extract all #include "..." statements from a header"""
     includes = []
     try:
-        with open(header_path, 'r', encoding='utf-8', errors='ignore') as f:
+        with open(header_path, "r", encoding="utf-8", errors="ignore") as f:
             for line in f:
                 # Match #include "..."
                 match = re.match(r'^\s*#\s*include\s*"([^"]+)"', line)
@@ -52,6 +54,7 @@ def extract_includes(header_path):
     except Exception as e:
         print(f"Warning: Could not read {header_path}: {e}")
     return includes
+
 
 def resolve_include(header_path, include_str, base_dirs=["lib", "src"]):
     """
@@ -64,7 +67,7 @@ def resolve_include(header_path, include_str, base_dirs=["lib", "src"]):
     4. Relative to src/ directory: "client/display.h" → src/client/display.h (due to -Isrc/ flag)
     """
     # Skip external dependencies
-    if include_str.startswith('deps/') or include_str.startswith('/'):
+    if include_str.startswith("deps/") or include_str.startswith("/"):
         return None
 
     # Strategy 1: Try relative to the header's directory first (handles subdirectory includes)
@@ -90,13 +93,14 @@ def resolve_include(header_path, include_str, base_dirs=["lib", "src"]):
 
     # Strategy 3: For src/ headers, also try src/server/ and src/client/ subdirectories
     # (compiler uses -Isrc/server/ and -Isrc/client/)
-    if 'src' in base_dirs:
-        for subdir in ['server', 'client']:
-            resolved = Path('src') / subdir / include_str
+    if "src" in base_dirs:
+        for subdir in ["server", "client"]:
+            resolved = Path("src") / subdir / include_str
             if resolved.exists() and resolved.is_file():
                 return resolved
 
     return None
+
 
 def normalize_path(path, base_dirs=["lib", "src"]):
     """Convert lib/foo/bar.h or src/client/main.h to foo_bar or src_client_main"""
@@ -114,9 +118,12 @@ def normalize_path(path, base_dirs=["lib", "src"]):
             continue
 
     # Fallback: use full path
-    return str(path.with_suffix('')).replace('/', '_').replace('\\', '_')
+    return str(path.with_suffix("")).replace("/", "_").replace("\\", "_")
 
-def generate_dot_file(output_file="header_deps.dot", base_dirs=["lib", "src"], use_transitive=True):
+
+def generate_dot_file(
+    output_file="header_deps.dot", base_dirs=["lib", "src"], use_transitive=True
+):
     """
     Generate Graphviz DOT file from header dependencies
 
@@ -164,33 +171,48 @@ def generate_dot_file(output_file="header_deps.dot", base_dirs=["lib", "src"], u
     # Categorize nodes by module
     def categorize_node(node):
         # Handle both lib_ and src_ prefixes
-        if node.startswith('src_'):
-            if node.startswith('src_server'):
-                return 'src_server'
-            elif node.startswith('src_client'):
-                return 'src_client'
-            return 'src_other'
-        elif node.startswith('lib_crypto'):
-            return 'crypto'
-        elif node.startswith('lib_platform'):
-            return 'platform'
-        elif node.startswith('lib_util'):
-            return 'util'
-        elif node.startswith('lib_image2ascii') or node.startswith('lib_os_'):
-            return 'simd'
-        elif node.startswith('lib_network') or node.startswith('lib_packet') or \
-             node.startswith('lib_buffer') or node.startswith('lib_compression') or \
-             node.startswith('lib_crc32'):
-            return 'network'
-        elif node.startswith('lib_audio') or node.startswith('lib_video') or \
-             node.startswith('lib_mixer') or node.startswith('lib_ringbuffer'):
-            return 'media'
-        elif node == 'lib_common' or node.startswith('lib_logging') or node.startswith('lib_options') or \
-             node.startswith('lib_config') or node.startswith('lib_palette') or \
-             node.startswith('lib_asciichat') or node.startswith('lib_lock_debug') or \
-             node.startswith('lib_version') or node.startswith('lib_tests'):
-            return 'core'
-        return 'other'
+        if node.startswith("src_"):
+            if node.startswith("src_server"):
+                return "src_server"
+            elif node.startswith("src_client"):
+                return "src_client"
+            return "src_other"
+        elif node.startswith("lib_crypto"):
+            return "crypto"
+        elif node.startswith("lib_platform"):
+            return "platform"
+        elif node.startswith("lib_util"):
+            return "util"
+        elif node.startswith("lib_image2ascii") or node.startswith("lib_os_"):
+            return "simd"
+        elif (
+            node.startswith("lib_network")
+            or node.startswith("lib_packet")
+            or node.startswith("lib_buffer")
+            or node.startswith("lib_compression")
+            or node.startswith("lib_crc32")
+        ):
+            return "network"
+        elif (
+            node.startswith("lib_audio")
+            or node.startswith("lib_video")
+            or node.startswith("lib_mixer")
+            or node.startswith("lib_ringbuffer")
+        ):
+            return "media"
+        elif (
+            node == "lib_common"
+            or node.startswith("lib_logging")
+            or node.startswith("lib_options")
+            or node.startswith("lib_config")
+            or node.startswith("lib_palette")
+            or node.startswith("lib_asciichat")
+            or node.startswith("lib_lock_debug")
+            or node.startswith("lib_version")
+            or node.startswith("lib_tests")
+        ):
+            return "core"
+        return "other"
 
     categorized = defaultdict(list)
     for node in sorted(all_nodes):
@@ -198,49 +220,54 @@ def generate_dot_file(output_file="header_deps.dot", base_dirs=["lib", "src"], u
         categorized[category].append(node)
 
     # Write DOT file
-    with open(output_file, 'w') as f:
-        f.write('digraph header_deps {\n')
-        f.write('  overlap=false;\n')
-        f.write(f'  graph [fontname="Arial", label="{graph_label}", labelloc=t, fontsize=20];\n')
-        f.write('  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=14];\n')
+    with open(output_file, "w") as f:
+        f.write("digraph header_deps {\n")
+        f.write("  overlap=false;\n")
+        f.write(
+            f'  graph [fontname="Arial", label="{graph_label}", labelloc=t, fontsize=20];\n'
+        )
+        f.write(
+            '  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=14];\n'
+        )
         f.write('  edge [fontname="Arial", fontsize=10, color="#666666"];\n')
-        f.write('\n')
-        f.write('  // Default color\n')
-        f.write('  node [fillcolor=lightblue];\n')
-        f.write('\n')
+        f.write("\n")
+        f.write("  // Default color\n")
+        f.write("  node [fillcolor=lightblue];\n")
+        f.write("\n")
 
         # Write categorized nodes with colors
         colors = {
-            'crypto': ('lightcoral', 'Crypto module'),
-            'platform': ('lightgreen', 'Platform abstraction'),
-            'util': ('lightyellow', 'Utilities'),
-            'simd': ('lightcyan', 'SIMD/Image processing'),
-            'network': ('plum', 'Network'),
-            'media': ('wheat', 'Media'),
-            'core': ('lightgray', 'Core/Common'),
-            'src_server': ('lightblue', 'Server application'),
-            'src_client': ('lightpink', 'Client application'),
-            'src_other': ('lavender', 'Other src'),
+            "crypto": ("lightcoral", "Crypto module"),
+            "platform": ("lightgreen", "Platform abstraction"),
+            "util": ("lightyellow", "Utilities"),
+            "simd": ("lightcyan", "SIMD/Image processing"),
+            "network": ("plum", "Network"),
+            "media": ("wheat", "Media"),
+            "core": ("lightgray", "Core/Common"),
+            "src_server": ("lightblue", "Server application"),
+            "src_client": ("lightpink", "Client application"),
+            "src_other": ("lavender", "Other src"),
         }
 
         for category, (color, label) in colors.items():
             if category in categorized:
-                f.write(f'  // {label} ({color})\n')
-                f.write(f'  node [fillcolor={color}] {{\n')
+                f.write(f"  // {label} ({color})\n")
+                f.write(f"  node [fillcolor={color}] {{\n")
                 for node in categorized[category]:
                     f.write(f'    "{node}";\n')
-                f.write('  }\n\n')
+                f.write("  }\n\n")
 
         # Write dependencies
-        f.write('  // Dependencies\n\n')
+        f.write("  // Dependencies\n\n")
         for from_node in sorted(deps_to_write.keys()):
             for to_node in sorted(deps_to_write[from_node]):
                 f.write(f'  "{from_node}" -> "{to_node}";\n')
 
-        f.write('}\n')
+        f.write("}\n")
 
     print(f"Generated {output_file}")
     return dependencies, all_nodes  # Always return direct dependencies for stats
+
 
 def compute_transitive_closure(dependencies):
     """
@@ -256,7 +283,9 @@ def compute_transitive_closure(dependencies):
         transitive[node] = set(deps)
 
     # Floyd-Warshall algorithm for transitive closure
-    all_nodes = set(dependencies.keys()) | set(dep for deps in dependencies.values() for dep in deps)
+    all_nodes = set(dependencies.keys()) | set(
+        dep for deps in dependencies.values() for dep in deps
+    )
 
     changed = True
     iterations = 0
@@ -278,6 +307,7 @@ def compute_transitive_closure(dependencies):
                 changed = True
 
     return transitive
+
 
 def generate_stats(dependencies):
     """Generate and print dependency statistics"""
@@ -322,15 +352,22 @@ def generate_stats(dependencies):
         direct_count = direct_fanout.get(node, 0)
         print(f"{trans_count:6d}  {node}  (direct: {direct_count})")
 
-def render_graph(dot_file="header_deps.dot", layout='fdp'):
+
+def render_graph(dot_file="header_deps.dot", layout="fdp"):
     """Render DOT file to SVG and PNG using graphviz with specified layout"""
     try:
         # PNG
-        subprocess.run(['dot', f'-K{layout}', '-Tpng', dot_file, '-o', 'header_deps.png'], check=True)
+        subprocess.run(
+            ["dot", f"-K{layout}", "-Tpng", dot_file, "-o", "header_deps.png"],
+            check=True,
+        )
         print(f"Generated header_deps.png (using {layout} layout)")
 
         # SVG
-        subprocess.run(['dot', f'-K{layout}', '-Tsvg', dot_file, '-o', 'header_deps.svg'], check=True)
+        subprocess.run(
+            ["dot", f"-K{layout}", "-Tsvg", dot_file, "-o", "header_deps.svg"],
+            check=True,
+        )
         print(f"Generated header_deps.svg (using {layout} layout)")
 
         return True
@@ -345,9 +382,10 @@ def render_graph(dot_file="header_deps.dot", layout='fdp'):
         print(f"Error rendering graph: {e}")
         return False
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description='Analyze header dependencies and generate dependency graph',
+        description="Analyze header dependencies and generate dependency graph",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 The graph always shows DIRECT dependencies by default (for readability).
@@ -377,37 +415,40 @@ Examples:
 
   # Custom output file
   uv run --frozen python scripts/analyze_header_deps.py -o my_deps.dot
-        """
+        """,
     )
     parser.add_argument(
-        '--transitive-graph',
-        action='store_true',
-        help='Show transitive dependencies in graph (creates very dense graph with 1000+ edges)'
+        "--transitive-graph",
+        action="store_true",
+        help="Show transitive dependencies in graph (creates very dense graph with 1000+ edges)",
     )
     parser.add_argument(
-        '-o', '--output',
-        default='header_deps.dot',
-        help='Output DOT file path (default: header_deps.dot)'
+        "-o",
+        "--output",
+        default="header_deps.dot",
+        help="Output DOT file path (default: header_deps.dot)",
     )
     parser.add_argument(
-        '--layout',
-        choices=['neato', 'fdp', 'sfdp'],
-        default='fdp',
-        help='Graph layout algorithm (default: fdp) - neato=compact, fdp=balanced, sfdp=spread out'
+        "--layout",
+        choices=["neato", "fdp", "sfdp"],
+        default="fdp",
+        help="Graph layout algorithm (default: fdp) - neato=compact, fdp=balanced, sfdp=spread out",
     )
     parser.add_argument(
-        'directories',
-        nargs='*',
-        default=['lib', 'src'],
-        help='Directories to analyze (default: lib src)'
+        "directories",
+        nargs="*",
+        default=["lib", "src"],
+        help="Directories to analyze (default: lib src)",
     )
     args = parser.parse_args()
 
-    use_transitive = args.transitive_graph  # Only show transitive in graph if explicitly requested
+    use_transitive = (
+        args.transitive_graph
+    )  # Only show transitive in graph if explicitly requested
 
     # Handle directories argument
-    dirs = args.directories if args.directories else ['lib', 'src']
-    dirs_str = ', '.join(dirs)
+    dirs = args.directories if args.directories else ["lib", "src"]
+    dirs_str = ", ".join(dirs)
 
     print(f"Analyzing header dependencies in {dirs_str}...")
     if use_transitive:
@@ -418,9 +459,7 @@ Examples:
     print(f"Layout: {args.layout}")
 
     dependencies, all_nodes = generate_dot_file(
-        output_file=args.output,
-        use_transitive=use_transitive,
-        base_dirs=dirs
+        output_file=args.output, use_transitive=use_transitive, base_dirs=dirs
     )
     generate_stats(dependencies)
     render_graph(args.output, layout=args.layout)

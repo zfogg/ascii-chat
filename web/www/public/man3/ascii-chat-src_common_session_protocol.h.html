@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>protocol.h(3)</title>
   </head>
@@ -103,8 +103,7 @@
             control)
             <br />
             <b>asciichat_error_t</b> <b>session_protocol_dispatch</b> (<b
-              >session_protocol_t</b
-            >
+            >session_protocol_t</b>
             *protocol, <b>packet_type_t</b> type, const void *payload, size_t
             length)
             <br />
@@ -113,8 +112,7 @@
             <b>terminal_capabilities_packet_t</b> *packet)
             <br />
             <b>asciichat_error_t</b> <b>session_protocol_update_settings</b> (<b
-              >terminal_size_t</b
-            >
+            >terminal_size_t</b>
             *advertised, <b>uint64_t</b> *advertised_revision,
             <b>session_protocol_send_settings_fn</b> send, void *context)
             <br />
@@ -125,16 +123,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_">
             <a class="permalink" href="#typedef_"
-              >typedef <b>asciichat_error_t</b>(*)
+            >typedef <b>asciichat_error_t</b>(*)
               session_protocol_send_settings_fn(const <b>options_t</b> *values,
-              <b>uint32_t</b> request, void *context)</a
-            >
+              <b>uint32_t</b> request, void *context)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>48</b> of file
@@ -145,8 +141,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -156,10 +151,9 @@
             <a
               class="permalink"
               href="#void_session_protocol_build_capabilities_(unsigned_short_width,_unsigned_short_height,_"
-              >void session_protocol_build_capabilities (unsigned short width,
+            >void session_protocol_build_capabilities (unsigned short width,
               unsigned short height, <b>terminal_capabilities_packet_t</b> *
-              packet)</a
-            >
+              packet)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>272</b> of file
@@ -321,8 +315,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_protocol_dispatch (<b
-              >session_protocol_t</b
-            >
+            >session_protocol_t</b>
             * protocol, <b>packet_type_t</b> type, const void * payload, size_t
             length)
           </h2>
@@ -430,11 +423,10 @@
         <section class="Ss">
           <h2 class="Ss" id="void_session_protocol_init_(">
             <a class="permalink" href="#void_session_protocol_init_("
-              >void session_protocol_init (<b>session_protocol_t</b> * protocol,
+            >void session_protocol_init (<b>session_protocol_t</b> * protocol,
               <b>acip_transport_t</b> * transport,
               <b>session_protocol_media_t</b> media,
-              <b>acip_client_callbacks_t</b> control)</a
-            >
+              <b>acip_client_callbacks_t</b> control)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>202</b> of file
@@ -462,8 +454,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_protocol_update_settings (<b
-              >terminal_size_t</b
-            >
+            >terminal_size_t</b>
             * advertised, <b>uint64_t</b> * advertised_revision,
             <b>session_protocol_send_settings_fn</b> send, void * context)
           </h2>

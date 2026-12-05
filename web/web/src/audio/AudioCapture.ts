@@ -1,8 +1,4 @@
-import {
-  AUDIO_CHANNELS,
-  AUDIO_SAMPLE_RATE,
-  OPUS_FRAME_SAMPLES,
-} from "./limits";
+import { AUDIO_CHANNELS, AUDIO_SAMPLE_RATE, OPUS_FRAME_SAMPLES } from "./limits";
 export interface AudioCaptureOptions {
   bypass: boolean;
   microphoneChannels?: 1 | 2;
@@ -23,12 +19,14 @@ export class AudioCapture {
     context: AudioContext,
     options: AudioCaptureOptions,
   ): Promise<AudioCapture> {
-    if (context.sampleRate !== AUDIO_SAMPLE_RATE)
+    if (context.sampleRate !== AUDIO_SAMPLE_RATE) {
       throw new Error("Audio capture requires a 48 kHz AudioContext");
-    if (!context.audioWorklet)
+    }
+    if (!context.audioWorklet) {
       throw new Error(
         "This browser does not support AudioWorklet microphone capture",
       );
+    }
     await context.audioWorklet.addModule(
       new URL("./capture-worklet.js", import.meta.url),
     );
@@ -69,8 +67,7 @@ export class AudioCapture {
           clearTimeout(timeout);
           reject(error);
         };
-        worker.onerror = (event) =>
-          fail(new Error(event.message || "Audio processor worker failed"));
+        worker.onerror = (event) => fail(new Error(event.message || "Audio processor worker failed"));
         worker.onmessage = ({ data }) => {
           if (data.error) {
             fail(new Error(data.error));
@@ -89,10 +86,9 @@ export class AudioCapture {
             bypass: options.bypass,
             sampleRate: context.sampleRate,
             encoderChannels: AUDIO_CHANNELS,
-            bitrate:
-              options.media || options.microphoneChannels === 2
-                ? 128000
-                : 32000,
+            bitrate: options.media || options.microphoneChannels === 2
+              ? 128000
+              : 32000,
           },
           [channel.port2],
         );
@@ -105,8 +101,7 @@ export class AudioCapture {
         if (data.error) options.onError(new Error(data.error));
         else if (data.payload) options.onFrame(data.payload, data.samples);
       };
-      node.onprocessorerror = () =>
-        options.onError(new Error("Microphone capture worklet failed"));
+      node.onprocessorerror = () => options.onError(new Error("Microphone capture worklet failed"));
       // The capture worklet emits silence, keeping it scheduled without microphone monitoring.
       node.connect(context.destination);
       return capture;

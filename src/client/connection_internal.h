@@ -3,40 +3,43 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define MAX_BATCH_FRAMES 16
 
-#include <ascii-chat/common/limits.h>
-#include <ascii-chat/audio/limits.h>
-#include <ascii-chat/otel.h>
 #include "connection.h"
-#include "session/connection.h"
-#include "session/protocol.h"
 #include "session/capture.h"
+#include "session/connection.h"
 #include "session/display.h"
+#include "session/protocol.h"
 #include <ascii-chat/audio/audio.h>
+#include <ascii-chat/audio/limits.h>
+#include <ascii-chat/common/limits.h>
+#include <ascii-chat/otel.h>
 
-#include <ascii-chat/common.h>
+#include <ascii-chat/audio/client_pipeline.h>
 #include <ascii-chat/buffer.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/crypto/handshake/common.h>
+#include <ascii-chat/network/connection.h>
+#include <ascii-chat/thread_pool.h>
+#include <ascii-chat/util/fps.h>
+#include <ascii-chat/video/h265/encoder.h>
 #include <libplatform/atomic.h>
 #include <libplatform/compiler.h>
+#include <libplatform/lifecycle.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/thread_pool.h>
-#include <libplatform/lifecycle.h>
-#include <ascii-chat/util/fps.h>
-#include <ascii-chat/audio/client_pipeline.h>
-#include <ascii-chat/network/connection.h>
-#include <ascii-chat/crypto/handshake/common.h>
-#include <ascii-chat/video/h265/encoder.h>
 
 typedef struct {
-  uint8_t data[MAX_BATCH_FRAMES * CLIENT_AUDIO_PIPELINE_MAX_OPUS_PACKET]; // Queue storage permits the pipeline packet
-                                                                          // budget for each frame.
+  uint8_t data[MAX_BATCH_FRAMES *
+               CLIENT_AUDIO_PIPELINE_MAX_OPUS_PACKET]; // Queue storage permits
+                                                       // the pipeline packet
+                                                       // budget for each frame.
   size_t size;
   uint16_t frame_sizes[MAX_BATCH_FRAMES];
   int frame_count;
   gotel_context_t telemetry_context;
   /**
-   * @brief For audio send packet, this is the live record that ties `size`, `frame_count`, `telemetry_context`
-   * together. The owning code creates it, updates it while work is active, and releases its handles and pointed-to
+   * @brief For audio send packet, this is the live record that ties `size`,
+   * `frame_count`, `telemetry_context` together. The owning code creates it,
+   * updates it while work is active, and releases its handles and pointed-to
    * storage before freeing the record.
    */
 } audio_send_packet_t;
@@ -44,7 +47,8 @@ typedef struct {
 /** Ring buffer queue for async audio packets */
 #define AUDIO_SEND_QUEUE_SIZE 32
 
-/* Mutable state belongs to one attempt. Application devices and UI outlive it. */
+/* Mutable state belongs to one attempt. Application devices and UI outlive it.
+ */
 struct client_connection {
   network_connection_t *network;
   atomic_ptr_t transport;
@@ -76,15 +80,19 @@ struct client_connection {
   char server_ip[HOSTNAME_BUFFER_SIZE];
   int server_port;
   mutex_t send_mutex;
-  crypto_handshake_context_t *crypto_ctx; // Borrowed from network until its users join.
+  crypto_handshake_context_t
+      *crypto_ctx; // Borrowed from network until its users join.
   h265_encoder_t *volatile video_encoder;
-  buffer_workspace_t encoded_video_workspace; // Owned exclusively by the capture worker.
-  buffer_workspace_t decoded_ascii_workspace; // Owned exclusively by the receive worker.
+  buffer_workspace_t
+      encoded_video_workspace; // Owned exclusively by the capture worker.
+  buffer_workspace_t
+      decoded_ascii_workspace; // Owned exclusively by the receive worker.
   atomic_t data_thread_exited;
   atomic_t frames_rendered;
   atomic_t snapshot_first_frame_time_ns;
   session_protocol_t protocol;
-  terminal_size_t advertised_dimensions; // Last dimensions successfully sent to this server.
+  terminal_size_t advertised_dimensions; // Last dimensions successfully sent to
+                                         // this server.
   bool capture_thread_created;
   atomic_t capture_thread_exited;
   bool audio_capture_thread_created;
@@ -96,7 +104,8 @@ struct client_connection {
   cond_t audio_send_queue_cond;
   lifecycle_t audio_send_queue_lc;
   bool audio_sender_thread_created;
-  bool audio_send_direct; // The transport already owns an asynchronous outbound queue.
+  bool audio_send_direct; // The transport already owns an asynchronous outbound
+                          // queue.
   atomic_t audio_sender_should_exit;
   atomic_t audio_sender_exited;
   bool ping_thread_created;
@@ -107,7 +116,9 @@ struct client_connection {
 };
 
 // Zero means no outstanding ping; the clock itself may return zero at startup.
-static inline void client_connection_mark_ping_sent(client_connection_t *connection, uint64_t timestamp_ns) {
+static inline void
+client_connection_mark_ping_sent(client_connection_t *connection,
+                                 uint64_t timestamp_ns) {
   uint64_t empty = 0;
   if (!timestamp_ns)
     timestamp_ns = 1;

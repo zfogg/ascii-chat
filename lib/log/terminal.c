@@ -1,5 +1,4 @@
 #include <ascii-chat/log/log.h>
-#include <libplatform/terminal.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>

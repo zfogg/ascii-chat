@@ -42,8 +42,8 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define TESTS_COMMON_VERSION_BUFFER_SIZE 256
 
-#include <stdint.h>
 #include <stdbool.h>
+#include <stdint.h>
 
 #ifdef _WIN32
 #ifndef F_OK
@@ -114,7 +114,8 @@ static inline bool test_is_in_headless_environment(void) {
   if (version_file) {
     char version_buf[TESTS_COMMON_VERSION_BUFFER_SIZE];
     if (fgets(version_buf, sizeof(version_buf), version_file)) {
-      if (strstr(version_buf, "microsoft") || strstr(version_buf, "Microsoft") || strstr(version_buf, "WSL")) {
+      if (strstr(version_buf, "microsoft") ||
+          strstr(version_buf, "Microsoft") || strstr(version_buf, "WSL")) {
         (void)fclose(version_file);
         return true;
       }
@@ -134,8 +135,8 @@ static inline bool test_is_in_headless_environment(void) {
  * @brief Get the path to the ascii-chat binary for integration tests
  *
  * This function finds the ascii-chat binary by trying multiple candidate paths.
- * It handles both direct test invocation from the repo root and ctest invocation
- * from the build directory.
+ * It handles both direct test invocation from the repo root and ctest
+ * invocation from the build directory.
  *
  * Search order:
  * 1. BUILD_DIR environment variable (if set)

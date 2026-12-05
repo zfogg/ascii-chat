@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>browser_discovery.c(3)</title>
   </head>
@@ -131,14 +131,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>EMSCRIPTEN_KEEPALIVE</b> void browser_discovery_destroy (<b
-              >acds_protocol_t</b
-            >
+            >acds_protocol_t</b>
             * p)
           </h2>
           <p class="Pp">
@@ -164,8 +162,7 @@
           <h2 class="Ss">
             <b>EMSCRIPTEN_KEEPALIVE</b>
             <b>asciichat_error_t</b> browser_discovery_enter (<b
-              >acds_protocol_t</b
-            >
+            >acds_protocol_t</b>
             * p, <b>bool</b> create, const char * name, const char * password)
           </h2>
           <p class="Pp">
@@ -187,8 +184,7 @@
           <h2 class="Ss">
             <b>EMSCRIPTEN_KEEPALIVE</b>
             <b>asciichat_error_t</b> browser_discovery_leave (<b
-              >acds_protocol_t</b
-            >
+            >acds_protocol_t</b>
             * p)
           </h2>
           <p class="Pp">
@@ -234,8 +230,7 @@
           <h2 class="Ss">
             <b>EMSCRIPTEN_KEEPALIVE</b>
             <b>asciichat_error_t</b> browser_discovery_receive (<b
-              >acds_protocol_t</b
-            >
+            >acds_protocol_t</b>
             * p, <b>uint32_t</b> type, const void * data, size_t length)
           </h2>
           <p class="Pp">
@@ -256,8 +251,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>EMSCRIPTEN_KEEPALIVE</b> void browser_discovery_snapshot (<b
-              >acds_protocol_t</b
-            >
+            >acds_protocol_t</b>
             * p)
           </h2>
           <p class="Pp">
@@ -344,10 +338,9 @@
         <section class="Ss">
           <h2 class="Ss" id="EM_JS_(void_,_discovery_send_,_(">
             <a class="permalink" href="#EM_JS_(void_,_discovery_send_,_("
-              >EM_JS (void , discovery_send , (<b>acds_protocol_t</b> *p, int
+            >EM_JS (void , discovery_send , (<b>acds_protocol_t</b> *p, int
               type, const void *data, size_t length) , { Module.discoverySend(p,
-              type, HEAPU8.slice(data, data+length));} )</a
-            >
+              type, HEAPU8.slice(data, data+length));} )</a>
           </h2>
           <p class="Pp">References <b>EM_JS()</b>.</p>
         </section>
@@ -356,7 +349,7 @@
             <a
               class="permalink"
               href="#EM_JS_(void_,_discovery_snapshot_,_(int_state,_"
-              >EM_JS (void , discovery_snapshot , (int state,
+            >EM_JS (void , discovery_snapshot , (int state,
               <b>bool</b> terminal, const char *error, const char *name, const
               <b>uint8_t</b> *participant, const <b>uint8_t</b> *session, const
               <b>uint8_t</b> *host, const char *user, const char *password) , {
@@ -365,8 +358,7 @@
               participantId :HEAPU8.slice(participant, participant+16),
               sessionId :HEAPU8.slice(session, session+16), hostId
               :HEAPU8.slice(host, host+16), turnUsername :UTF8ToString(user),
-              turnPassword :UTF8ToString(password) } };} )</a
-            >
+              turnPassword :UTF8ToString(password) } };} )</a>
           </h2>
           <p class="Pp">References <b>EM_JS()</b>.</p>
         </section>
@@ -378,11 +370,11 @@
             <a
               class="permalink"
               href="#EM_JS_(void_,_handoff_snapshot_,_(int_kind,_const_"
-              >EM_JS (void , handoff_snapshot , (int kind, const
+            >EM_JS (void , handoff_snapshot , (int kind, const
               <b>uint8_t</b> *id, <b>uint32_t</b> generation,
               <b>uint32_t</b> sequence) , { Module.handoffResult={kind,
-              participant :HEAPU8.slice(id, id+16), generation, sequence};} )</a
-            >
+              participant :HEAPU8.slice(id, id+16), generation, sequence};}
+              )</a>
           </h2>
           <p class="Pp">References <b>EM_JS()</b>.</p>
         </section>

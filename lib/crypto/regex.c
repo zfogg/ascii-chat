@@ -8,17 +8,18 @@
  */
 
 #include "ascii-chat/asciichat_errno.h"
-#include <recast/defer.h>
-#include <ascii-chat/crypto/regex.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/crypto/regex.h>
 #include <ascii-chat/util/pcre2.h>
 #include <pcre2.h>
-#include <string.h>
+#include <recast/defer.h>
 #include <stdlib.h>
+#include <string.h>
 
 /* ═══════════════════════════════════════════════════════════════════════════
  * PCRE2 REGEX PATTERNS
- * ═══════════════════════════════════════════════════════════════════════════ */
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
 
 /**
  * SSH known_hosts line format:
@@ -30,14 +31,15 @@
  *   - hex_key: 64-character hex key (optional)
  *   - comment: Trailing comment (optional)
  */
-static const char *KNOWN_HOSTS_REGEX_PATTERN = "^(?<ip_port>\\S+)"            // IP:port (non-whitespace)
-                                               "\\s+"                         // Whitespace separator
-                                               "(?<key_type>\\S+)"            // Key type (x25519 or no-identity)
-                                               "(?:"                          // Optional key and comment group
-                                               "\\s+"                         // Whitespace separator
-                                               "(?<hex_key>[0-9a-fA-F]{64})?" // Optional 64-char hex key
-                                               "(?:\\s+(?<comment>.*))?)"     // Optional comment
-                                               "\\s*$";                       // Optional trailing whitespace
+static const char *KNOWN_HOSTS_REGEX_PATTERN =
+    "^(?<ip_port>\\S+)"            // IP:port (non-whitespace)
+    "\\s+"                         // Whitespace separator
+    "(?<key_type>\\S+)"            // Key type (x25519 or no-identity)
+    "(?:"                          // Optional key and comment group
+    "\\s+"                         // Whitespace separator
+    "(?<hex_key>[0-9a-fA-F]{64})?" // Optional 64-char hex key
+    "(?:\\s+(?<comment>.*))?)"     // Optional comment
+    "\\s*$";                       // Optional trailing whitespace
 
 /**
  * SSH Ed25519 public key format:
@@ -47,10 +49,11 @@ static const char *KNOWN_HOSTS_REGEX_PATTERN = "^(?<ip_port>\\S+)"            //
  *   - base64_key: Base64-encoded SSH key
  *   - comment: Optional comment after key
  */
-static const char *SSH_PUBLIC_KEY_REGEX_PATTERN = "ssh-ed25519"                     // Literal prefix
-                                                  "\\s+"                            // Whitespace separator
-                                                  "(?<base64_key>[A-Za-z0-9+/]+=*)" // Base64 key with optional padding
-                                                  "(?:\\s+(?<comment>.*))?";        // Optional comment
+static const char *SSH_PUBLIC_KEY_REGEX_PATTERN =
+    "ssh-ed25519"                     // Literal prefix
+    "\\s+"                            // Whitespace separator
+    "(?<base64_key>[A-Za-z0-9+/]+=*)" // Base64 key with optional padding
+    "(?:\\s+(?<comment>.*))?";        // Optional comment
 
 /**
  * OpenSSH private key PEM format:
@@ -61,56 +64,67 @@ static const char *SSH_PUBLIC_KEY_REGEX_PATTERN = "ssh-ed25519"                 
  * Captures:
  *   - base64_data: Multiline base64 content (including newlines/whitespace)
  */
-static const char *OPENSSH_PEM_REGEX_PATTERN = "-----BEGIN OPENSSH PRIVATE KEY-----\\s*" // Header with optional whitespace
-                                               "(?<base64_data>[A-Za-z0-9+/=\\s]+?)"     // Multiline base64 (lazy match)
-                                               "\\s*-----END OPENSSH PRIVATE KEY-----";  // Footer with optional whitespace
+static const char *OPENSSH_PEM_REGEX_PATTERN =
+    "-----BEGIN OPENSSH PRIVATE KEY-----\\s*" // Header with optional whitespace
+    "(?<base64_data>[A-Za-z0-9+/=\\s]+?)"     // Multiline base64 (lazy match)
+    "\\s*-----END OPENSSH PRIVATE KEY-----";  // Footer with optional whitespace
 
 /**
  * GPG keygrip extraction format:
  *   grp:::::::::D52FF935FBA59609EE65E1685287828242A1EA1A:
  *
  * Captures:
- *   - keygrip: 40-character hexadecimal keygrip (skips 8 colon-delimited empty fields)
+ *   - keygrip: 40-character hexadecimal keygrip (skips 8 colon-delimited empty
+ * fields)
  */
-static const char *GPG_KEYGRIP_REGEX_PATTERN = "^grp:(?:[^:]*:){8}(?<keygrip>[A-Fa-f0-9]{40}):"; // GPG keygrip format
+static const char *GPG_KEYGRIP_REGEX_PATTERN =
+    "^grp:(?:[^:]*:){8}(?<keygrip>[A-Fa-f0-9]{40}):"; // GPG keygrip format
 
 /* ═══════════════════════════════════════════════════════════════════════════
  * PCRE2 REGEX SINGLETONS
  *
  * Patterns are compiled for each operation.
  * Each operation owns its compiled pattern.
- * ═══════════════════════════════════════════════════════════════════════════ */
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
 
 /**
  * Get compiled known_hosts regex (owned by the caller)
  */
 static pcre2_code *crypto_regex_get_known_hosts(void) {
-  return asciichat_pcre2_compile(KNOWN_HOSTS_REGEX_PATTERN, PCRE2_MULTILINE | PCRE2_UCP | PCRE2_UTF);
+  return asciichat_pcre2_compile(KNOWN_HOSTS_REGEX_PATTERN,
+                                 PCRE2_MULTILINE | PCRE2_UCP | PCRE2_UTF);
 }
 
 /**
  * Get compiled SSH public key regex (owned by the caller)
  */
 static pcre2_code *crypto_regex_get_ssh_public_key(void) {
-  return asciichat_pcre2_compile(SSH_PUBLIC_KEY_REGEX_PATTERN, PCRE2_CASELESS | PCRE2_UCP | PCRE2_UTF);
+  return asciichat_pcre2_compile(SSH_PUBLIC_KEY_REGEX_PATTERN,
+                                 PCRE2_CASELESS | PCRE2_UCP | PCRE2_UTF);
 }
 
 /**
  * Get compiled OpenSSH PEM regex (owned by the caller)
  */
 static pcre2_code *crypto_regex_get_openssh_pem(void) {
-  return asciichat_pcre2_compile(OPENSSH_PEM_REGEX_PATTERN, PCRE2_MULTILINE | PCRE2_DOTALL | PCRE2_UCP | PCRE2_UTF);
+  return asciichat_pcre2_compile(OPENSSH_PEM_REGEX_PATTERN,
+                                 PCRE2_MULTILINE | PCRE2_DOTALL | PCRE2_UCP |
+                                     PCRE2_UTF);
 }
 
 /**
  * Get compiled GPG keygrip regex (owned by the caller)
  */
 static pcre2_code *crypto_regex_get_gpg_keygrip(void) {
-  return asciichat_pcre2_compile(GPG_KEYGRIP_REGEX_PATTERN, PCRE2_UCP | PCRE2_UTF);
+  return asciichat_pcre2_compile(GPG_KEYGRIP_REGEX_PATTERN,
+                                 PCRE2_UCP | PCRE2_UTF);
 }
 
-static int crypto_regex_match(pcre2_code *regex, PCRE2_SPTR subject, PCRE2_SIZE length, pcre2_match_data *match_data) {
-  int result = asciichat_pcre2_match(regex, subject, length, 0, 0, match_data, NULL);
+static int crypto_regex_match(pcre2_code *regex, PCRE2_SPTR subject,
+                              PCRE2_SIZE length, pcre2_match_data *match_data) {
+  int result =
+      asciichat_pcre2_match(regex, subject, length, 0, 0, match_data, NULL);
   if (result == PCRE2_ERROR_JIT_BADOPTION) {
     result = pcre2_match(regex, subject, length, 0, 0, match_data, NULL);
   }
@@ -127,9 +141,12 @@ static void crypto_regex_free_match_data(pcre2_match_data *match_data) {
 
 /* ═══════════════════════════════════════════════════════════════════════════
  * PUBLIC API IMPLEMENTATION
- * ═══════════════════════════════════════════════════════════════════════════ */
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
 
-bool crypto_regex_match_known_hosts(const char *line, char **ip_port_out, char **key_type_out, char **hex_key_out, char **comment_out) {
+bool crypto_regex_match_known_hosts(const char *line, char **ip_port_out,
+                                    char **key_type_out, char **hex_key_out,
+                                    char **comment_out) {
   if (!line || !ip_port_out || !key_type_out || !hex_key_out || !comment_out) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
     return false;
@@ -142,23 +159,29 @@ bool crypto_regex_match_known_hosts(const char *line, char **ip_port_out, char *
   }
 
   defer(crypto_regex_free_code(regex));
-  pcre2_match_data *match_data = pcre2_match_data_create_from_pattern(regex, NULL);
+  pcre2_match_data *match_data =
+      pcre2_match_data_create_from_pattern(regex, NULL);
   if (!match_data) {
     return false;
   }
 
   defer(crypto_regex_free_match_data(match_data));
-  int rc = crypto_regex_match(regex, (PCRE2_SPTR)line, strlen(line), match_data);
+  int rc =
+      crypto_regex_match(regex, (PCRE2_SPTR)line, strlen(line), match_data);
 
   if (rc < 0) {
     return false;
   }
 
   /* Extract named groups */
-  *ip_port_out = asciichat_pcre2_extract_named_group(regex, match_data, "ip_port", line);
-  *key_type_out = asciichat_pcre2_extract_named_group(regex, match_data, "key_type", line);
-  *hex_key_out = asciichat_pcre2_extract_named_group(regex, match_data, "hex_key", line);
-  *comment_out = asciichat_pcre2_extract_named_group(regex, match_data, "comment", line);
+  *ip_port_out =
+      asciichat_pcre2_extract_named_group(regex, match_data, "ip_port", line);
+  *key_type_out =
+      asciichat_pcre2_extract_named_group(regex, match_data, "key_type", line);
+  *hex_key_out =
+      asciichat_pcre2_extract_named_group(regex, match_data, "hex_key", line);
+  *comment_out =
+      asciichat_pcre2_extract_named_group(regex, match_data, "comment", line);
 
   /* Verify we got required fields */
   if (!*ip_port_out || !*key_type_out) {
@@ -172,7 +195,8 @@ bool crypto_regex_match_known_hosts(const char *line, char **ip_port_out, char *
   return true;
 }
 
-bool crypto_regex_match_public_key(const char *line, char **base64_key_out, char **comment_out) {
+bool crypto_regex_match_public_key(const char *line, char **base64_key_out,
+                                   char **comment_out) {
   if (!line || !base64_key_out || !comment_out) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
     return false;
@@ -185,21 +209,25 @@ bool crypto_regex_match_public_key(const char *line, char **base64_key_out, char
   }
 
   defer(crypto_regex_free_code(regex));
-  pcre2_match_data *match_data = pcre2_match_data_create_from_pattern(regex, NULL);
+  pcre2_match_data *match_data =
+      pcre2_match_data_create_from_pattern(regex, NULL);
   if (!match_data) {
     return false;
   }
 
   defer(crypto_regex_free_match_data(match_data));
-  int rc = crypto_regex_match(regex, (PCRE2_SPTR)line, strlen(line), match_data);
+  int rc =
+      crypto_regex_match(regex, (PCRE2_SPTR)line, strlen(line), match_data);
 
   if (rc < 0) {
     return false;
   }
 
   /* Extract named groups */
-  *base64_key_out = asciichat_pcre2_extract_named_group(regex, match_data, "base64_key", line);
-  *comment_out = asciichat_pcre2_extract_named_group(regex, match_data, "comment", line);
+  *base64_key_out = asciichat_pcre2_extract_named_group(regex, match_data,
+                                                        "base64_key", line);
+  *comment_out =
+      asciichat_pcre2_extract_named_group(regex, match_data, "comment", line);
 
   /* Verify we got required field */
   if (!*base64_key_out) {
@@ -211,7 +239,8 @@ bool crypto_regex_match_public_key(const char *line, char **base64_key_out, char
   return true;
 }
 
-bool crypto_regex_extract_pem_base64(const char *file_content, char **base64_data_out) {
+bool crypto_regex_extract_pem_base64(const char *file_content,
+                                     char **base64_data_out) {
   if (!file_content || !base64_data_out) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
     return false;
@@ -224,20 +253,23 @@ bool crypto_regex_extract_pem_base64(const char *file_content, char **base64_dat
   }
 
   defer(crypto_regex_free_code(regex));
-  pcre2_match_data *match_data = pcre2_match_data_create_from_pattern(regex, NULL);
+  pcre2_match_data *match_data =
+      pcre2_match_data_create_from_pattern(regex, NULL);
   if (!match_data) {
     return false;
   }
 
   defer(crypto_regex_free_match_data(match_data));
-  int rc = crypto_regex_match(regex, (PCRE2_SPTR)file_content, strlen(file_content), match_data);
+  int rc = crypto_regex_match(regex, (PCRE2_SPTR)file_content,
+                              strlen(file_content), match_data);
 
   if (rc < 0) {
     return false;
   }
 
   /* Extract base64 data */
-  *base64_data_out = asciichat_pcre2_extract_named_group(regex, match_data, "base64_data", file_content);
+  *base64_data_out = asciichat_pcre2_extract_named_group(
+      regex, match_data, "base64_data", file_content);
 
   return *base64_data_out != NULL;
 }
@@ -255,20 +287,23 @@ bool crypto_regex_extract_gpg_keygrip(const char *line, char **keygrip_out) {
   }
 
   defer(crypto_regex_free_code(regex));
-  pcre2_match_data *match_data = pcre2_match_data_create_from_pattern(regex, NULL);
+  pcre2_match_data *match_data =
+      pcre2_match_data_create_from_pattern(regex, NULL);
   if (!match_data) {
     return false;
   }
 
   defer(crypto_regex_free_match_data(match_data));
-  int rc = crypto_regex_match(regex, (PCRE2_SPTR)line, strlen(line), match_data);
+  int rc =
+      crypto_regex_match(regex, (PCRE2_SPTR)line, strlen(line), match_data);
 
   if (rc < 0) {
     return false;
   }
 
   /* Extract keygrip from named group */
-  *keygrip_out = asciichat_pcre2_extract_named_group(regex, match_data, "keygrip", line);
+  *keygrip_out =
+      asciichat_pcre2_extract_named_group(regex, match_data, "keygrip", line);
 
   return *keygrip_out != NULL;
 }

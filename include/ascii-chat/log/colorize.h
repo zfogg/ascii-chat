@@ -15,8 +15,8 @@
 #ifndef LOG_COLORIZE_H
 #define LOG_COLORIZE_H
 
-#include <stddef.h>
 #include <stdbool.h>
+#include <stddef.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -33,7 +33,8 @@ extern "C" {
  * @param message The log message to colorize
  * @return Colorized string in static buffer (reused across calls)
  * @note Caller must use returned string immediately before next call
- * @note Only colorizes if output is going to TTY, otherwise returns message unchanged
+ * @note Only colorizes if output is going to TTY, otherwise returns message
+ * unchanged
  */
 const char *colorize_log_message(const char *message);
 

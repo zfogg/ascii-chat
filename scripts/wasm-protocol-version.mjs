@@ -10,10 +10,11 @@ export const protocolVersion = ["MAJOR", "MINOR", "PATCH"]
     const match = header.match(
       new RegExp(`^#define\\s+PROTOCOL_VERSION_${part}\\s+(\\d+)\\s*$`, "m"),
     );
-    if (!match)
+    if (!match) {
       throw new Error(
         `Missing protocol version ${part} in protocol_constants.h`,
       );
+    }
     return match[1];
   })
   .join(".");

@@ -4,8 +4,8 @@
  * @ingroup discovery
  */
 
-#include <ascii-chat/crypto/sizes.h>
 #include "negotiate.h"
+#include <ascii-chat/crypto/sizes.h>
 
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
@@ -13,7 +13,10 @@
 
 #include <string.h>
 
-void negotiate_init(negotiate_ctx_t *ctx, const uint8_t session_id[SESSION_ID_SIZE], const uint8_t participant_id[SESSION_ID_SIZE], bool is_initiator) {
+void negotiate_init(negotiate_ctx_t *ctx,
+                    const uint8_t session_id[SESSION_ID_SIZE],
+                    const uint8_t participant_id[SESSION_ID_SIZE],
+                    bool is_initiator) {
   if (!ctx)
     return;
 
@@ -64,13 +67,15 @@ asciichat_error_t negotiate_determine_result(negotiate_ctx_t *ctx) {
   }
 
   if (!ctx->our_quality.detection_complete || !ctx->peer_quality_received) {
-    return SET_ERRNO(ERROR_INVALID_STATE, "Cannot determine result: detection incomplete");
+    return SET_ERRNO(ERROR_INVALID_STATE,
+                     "Cannot determine result: detection incomplete");
   }
 
   ctx->state = NEGOTIATE_STATE_COMPARING;
 
   // Compare NAT qualities
-  int result = nat_compare_quality(&ctx->our_quality, &ctx->peer_quality, ctx->is_initiator);
+  int result = nat_compare_quality(&ctx->our_quality, &ctx->peer_quality,
+                                   ctx->is_initiator);
 
   if (result <= 0) {
     // We should host
@@ -79,16 +84,20 @@ asciichat_error_t negotiate_determine_result(negotiate_ctx_t *ctx) {
 
     // Set our address as host address
     if (ctx->our_quality.public_address[0]) {
-      SAFE_STRNCPY(ctx->host_address, ctx->our_quality.public_address, sizeof(ctx->host_address));
+      SAFE_STRNCPY(ctx->host_address, ctx->our_quality.public_address,
+                   sizeof(ctx->host_address));
     } else {
       // Fall back to localhost for testing
       SAFE_STRNCPY(ctx->host_address, "127.0.0.1", sizeof(ctx->host_address));
     }
 
-    ctx->host_port = ctx->our_quality.upnp_available ? ctx->our_quality.upnp_mapped_port : ACIP_HOST_DEFAULT_PORT;
+    ctx->host_port = ctx->our_quality.upnp_available
+                         ? ctx->our_quality.upnp_mapped_port
+                         : ACIP_HOST_DEFAULT_PORT;
     ctx->connection_type = determine_connection_type(&ctx->our_quality);
 
-    log_info("Negotiation result: WE ARE HOST (addr=%s:%u, type=%d)", ctx->host_address, ctx->host_port, ctx->connection_type);
+    log_info("Negotiation result: WE ARE HOST (addr=%s:%u, type=%d)",
+             ctx->host_address, ctx->host_port, ctx->connection_type);
   } else {
     // They should host
     ctx->we_are_host = false;
@@ -96,13 +105,17 @@ asciichat_error_t negotiate_determine_result(negotiate_ctx_t *ctx) {
 
     // Set peer address as host address
     if (ctx->peer_quality.public_address[0]) {
-      SAFE_STRNCPY(ctx->host_address, ctx->peer_quality.public_address, sizeof(ctx->host_address));
+      SAFE_STRNCPY(ctx->host_address, ctx->peer_quality.public_address,
+                   sizeof(ctx->host_address));
     }
 
-    ctx->host_port = ctx->peer_quality.upnp_available ? ctx->peer_quality.upnp_mapped_port : ACIP_HOST_DEFAULT_PORT;
+    ctx->host_port = ctx->peer_quality.upnp_available
+                         ? ctx->peer_quality.upnp_mapped_port
+                         : ACIP_HOST_DEFAULT_PORT;
     ctx->connection_type = determine_connection_type(&ctx->peer_quality);
 
-    log_info("Negotiation result: THEY ARE HOST (addr=%s:%u, type=%d)", ctx->host_address, ctx->host_port, ctx->connection_type);
+    log_info("Negotiation result: THEY ARE HOST (addr=%s:%u, type=%d)",
+             ctx->host_address, ctx->host_port, ctx->connection_type);
   }
 
   ctx->state = NEGOTIATE_STATE_COMPLETE;

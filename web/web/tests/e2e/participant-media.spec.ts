@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ServerFixture, getRandomPort } from "./server-fixture";
+import { getRandomPort, ServerFixture } from "./server-fixture";
 
 let server: ServerFixture;
 test.beforeAll(async () => {
@@ -10,9 +10,7 @@ test.afterAll(async () => {
   await server?.stop();
 });
 
-test("shared C avState and browser media survive stop and restart", async ({
-  page,
-}) => {
+test("shared C avState and browser media survive stop and restart", async ({ page }) => {
   test.setTimeout(90000);
   await page.goto(
     `/client?test&testServerUrl=${encodeURIComponent(server.getUrl())}`,
@@ -107,9 +105,7 @@ test("shared C avState and browser media survive stop and restart", async ({
   });
 });
 
-test("real WASM rejects late microphone startup after cancellation", async ({
-  page,
-}) => {
+test("real WASM rejects late microphone startup after cancellation", async ({ page }) => {
   await page.goto("/client");
   const result = await page.evaluate(async () => {
     const clientPath = "/src/wasm/client.ts";
@@ -196,25 +192,19 @@ test("fixed encoder failure permits webcam restart", async ({ page }) => {
     page.getByRole("button", { name: "Disable webcam", exact: true }),
   ).toBeVisible();
   await expect
-    .poll(() =>
-      page.evaluate(() =>
-        Number(document.documentElement.dataset["encodedFrames"]),
-      ),
-    )
+    .poll(() => page.evaluate(() => Number(document.documentElement.dataset["encodedFrames"])))
     .toBeGreaterThan(5);
 });
 
 for (const direct of [true, false]) {
-  test(`preview playback rejection with direct capture ${direct}`, async ({
-    page,
-  }) => {
+  test(`preview playback rejection with direct capture ${direct}`, async ({ page }) => {
     await page.addInitScript((direct) => {
-      if (!direct)
+      if (!direct) {
         Object.defineProperty(window, "MediaStreamTrackProcessor", {
           value: undefined,
         });
-      HTMLMediaElement.prototype.play = () =>
-        Promise.reject(new Error("Injected preview failure"));
+      }
+      HTMLMediaElement.prototype.play = () => Promise.reject(new Error("Injected preview failure"));
     }, direct);
     await page.goto(
       `/client?test&encoding=raw&testServerUrl=${encodeURIComponent(server.getUrl())}`,

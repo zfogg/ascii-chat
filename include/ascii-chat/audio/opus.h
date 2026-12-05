@@ -20,12 +20,14 @@
  * ==============
  * @code
  * // Create encoder for voice at 24 kbps
- * opus_codec_t *encoder = opus_codec_create_encoder(OPUS_APPLICATION_VOIP, 44100, 24000);
+ * opus_codec_t *encoder = opus_codec_create_encoder(OPUS_APPLICATION_VOIP,
+ * 44100, 24000);
  *
  * // Encode audio (882 samples = 20ms at 44.1kHz)
  * float samples[882];
  * uint8_t compressed[250];
- * size_t encoded_bytes = opus_codec_encode(encoder, samples, 882, compressed, 250);
+ * size_t encoded_bytes = opus_codec_encode(encoder, samples, 882, compressed,
+ * 250);
  *
  * // Send over network...
  *
@@ -34,15 +36,17 @@
  *
  * // Decode received audio
  * float decoded[882];
- * int decoded_samples = opus_codec_decode(decoder, compressed, encoded_bytes, decoded, 882);
+ * int decoded_samples = opus_codec_decode(decoder, compressed, encoded_bytes,
+ * decoded, 882);
  *
  * // Cleanup
  * opus_codec_destroy(encoder);
  * opus_codec_destroy(decoder);
  * @endcode
  *
- * @note Thread-safety: Each codec instance must not be accessed from multiple threads
- *       simultaneously. Create separate encoder and decoder instances per thread if needed.
+ * @note Thread-safety: Each codec instance must not be accessed from multiple
+ * threads simultaneously. Create separate encoder and decoder instances per
+ * thread if needed.
  *
  * @note Frame sizes: Opus works with fixed frame sizes. Recommended:
  *       - 20ms (882 samples @ 44.1kHz) for voice
@@ -54,9 +58,9 @@
 
 #pragma once
 
+#include "../common.h"
 #include <stddef.h>
 #include <stdint.h>
-#include "../common.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -64,17 +68,20 @@ extern "C" {
 
 /* ============================================================================
  * Forward Declarations
- * ============================================================================ */
+ * ============================================================================
+ */
 
 typedef struct OpusEncoder OpusEncoder;
 typedef struct OpusDecoder OpusDecoder;
 
 /** Configure continuous VBR output consistently for native encoders. */
-asciichat_error_t audio_opus_configure_encoder(OpusEncoder *encoder, int bitrate);
+asciichat_error_t audio_opus_configure_encoder(OpusEncoder *encoder,
+                                               int bitrate);
 
 /* ============================================================================
  * Opus Application Modes
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief State for one Opus encoding or decoding direction
@@ -82,14 +89,15 @@ asciichat_error_t audio_opus_configure_encoder(OpusEncoder *encoder, int bitrate
  * @ingroup audio
  */
 typedef enum {
-  OPUS_APPLICATION_VOIP = 2048,               ///< Voice over IP (optimized for speech)
-  OPUS_APPLICATION_AUDIO = 2049,              ///< General audio (optimized for music)
+  OPUS_APPLICATION_VOIP = 2048,  ///< Voice over IP (optimized for speech)
+  OPUS_APPLICATION_AUDIO = 2049, ///< General audio (optimized for music)
   OPUS_APPLICATION_RESTRICTED_LOWDELAY = 2051 ///< Low-latency mode
 } opus_application_t;
 
 /* ============================================================================
  * Codec Context Structure
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief State for one Opus encoding or decoding direction.
@@ -106,14 +114,15 @@ typedef struct {
   OpusEncoder *encoder; ///< Encoder state (NULL if decoder)
   OpusDecoder *decoder; ///< Decoder state (NULL if encoder)
   int sample_rate;      ///< Sample rate in Hz (e.g., 44100)
-  int channels;         ///< PCM channels (1 or 2); sample counts include all channels
-  int bitrate;          ///< Bitrate in bits per second (encoder only)
-  uint8_t *tmp_buffer;  ///< Temporary buffer for internal use
+  int channels; ///< PCM channels (1 or 2); sample counts include all channels
+  int bitrate;  ///< Bitrate in bits per second (encoder only)
+  uint8_t *tmp_buffer; ///< Temporary buffer for internal use
 } opus_codec_t;
 
 /* ============================================================================
  * Encoder Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Create an Opus encoder
@@ -122,7 +131,8 @@ typedef struct {
  * @param bitrate Target bitrate in bits per second (6000-128000 typical)
  * @return Pointer to new encoder, NULL on error
  *
- * Creates a stereo Opus encoder. The explicit-channel variant accepts mono or stereo.
+ * Creates a stereo Opus encoder. The explicit-channel variant accepts mono or
+ * stereo.
  *
  * @note Common bitrates:
  *   - 16 kbps: Good quality voice
@@ -133,15 +143,19 @@ typedef struct {
  *
  * @ingroup audio
  */
-opus_codec_t *opus_codec_create_encoder(opus_application_t application, int sample_rate, int bitrate);
-opus_codec_t *opus_codec_create_encoder_channels(opus_application_t application, int sample_rate, int bitrate, int channels);
+opus_codec_t *opus_codec_create_encoder(opus_application_t application,
+                                        int sample_rate, int bitrate);
+opus_codec_t *opus_codec_create_encoder_channels(opus_application_t application,
+                                                 int sample_rate, int bitrate,
+                                                 int channels);
 
 /**
  * @brief Create an Opus decoder
  * @param sample_rate Sample rate in Hz (must match encoder)
  * @return Pointer to new decoder, NULL on error
  *
- * Creates a stereo Opus decoder. The explicit-channel variant accepts mono or stereo.
+ * Creates a stereo Opus decoder. The explicit-channel variant accepts mono or
+ * stereo.
  *
  * @warning Returned pointer must be freed with opus_codec_destroy()
  *
@@ -154,7 +168,8 @@ opus_codec_t *opus_codec_create_decoder_channels(int sample_rate, int channels);
  * @brief Encode audio frame with Opus
  * @param codec Opus encoder (created with opus_codec_create_encoder)
  * @param samples Input audio samples (float, -1.0 to 1.0 range)
- * @param num_samples Total interleaved input samples (1920 for 20ms of stereo at 48kHz)
+ * @param num_samples Total interleaved input samples (1920 for 20ms of stereo
+ * at 48kHz)
  * @param out_data Output buffer for compressed audio
  * @param out_size Maximum output buffer size in bytes
  * @return Number of bytes written to out_data, negative on error
@@ -167,11 +182,13 @@ opus_codec_t *opus_codec_create_decoder_channels(int sample_rate, int channels);
  *
  * @ingroup audio
  */
-size_t opus_codec_encode(opus_codec_t *codec, const float *samples, int num_samples, uint8_t *out_data, size_t out_size);
+size_t opus_codec_encode(opus_codec_t *codec, const float *samples,
+                         int num_samples, uint8_t *out_data, size_t out_size);
 
 /* ============================================================================
  * Decoder Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Decode Opus audio frame
@@ -184,17 +201,20 @@ size_t opus_codec_encode(opus_codec_t *codec, const float *samples, int num_samp
  *
  * Decodes a compressed Opus frame back to PCM audio samples.
  *
- * @note To handle packet loss, pass NULL for data to enable PLC (Packet Loss Concealment)
+ * @note To handle packet loss, pass NULL for data to enable PLC (Packet Loss
+ * Concealment)
  * @note Output will be exactly the frame size (typically 882 samples)
  * @note This function is NOT thread-safe for the same codec instance
  *
  * @ingroup audio
  */
-int opus_codec_decode(opus_codec_t *codec, const uint8_t *data, size_t data_len, float *out_samples, int out_num_samples);
+int opus_codec_decode(opus_codec_t *codec, const uint8_t *data, size_t data_len,
+                      float *out_samples, int out_num_samples);
 
 /* ============================================================================
  * Configuration Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Set encoder bitrate
@@ -233,7 +253,8 @@ asciichat_error_t opus_codec_set_dtx(opus_codec_t *codec, int enable);
 
 /* ============================================================================
  * Lifecycle Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Destroy an Opus codec instance

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>queue.h(3)</title>
   </head>
@@ -119,31 +119,26 @@
             void <b>packet_queue_clear</b> (<b>packet_queue_t</b> *queue)
             <br />
             <b>asciichat_error_t</b> <b>packet_queue_push_copy</b> (<b
-              >packet_queue_t</b
-            >
+            >packet_queue_t</b>
             *queue, <b>packet_type_t</b> type, const void *data, size_t length,
             <b>uint32_t</b> client_id)
             <br />
             <b>asciichat_error_t</b> <b>packet_queue_push_take</b> (<b
-              >packet_queue_t</b
-            >
+            >packet_queue_t</b>
             *queue, <b>packet_type_t</b> type, void **data, size_t length,
             <b>uint32_t</b> client_id)
             <br />
             <b>asciichat_error_t</b> <b>packet_queue_push_shared</b> (<b
-              >packet_queue_t</b
-            >
+            >packet_queue_t</b>
             *queue, <b>packet_type_t</b> type, const void *data, size_t length,
             <b>uint32_t</b> client_id)
             <br />
             <b>queued_packet_t</b> * <b>packet_queue_dequeue</b> (<b
-              >packet_queue_t</b
-            >
+            >packet_queue_t</b>
             *queue)
             <br />
             <b>queued_packet_t</b> * <b>packet_queue_try_dequeue</b> (<b
-              >packet_queue_t</b
-            >
+            >packet_queue_t</b>
             *queue)
             <br />
             void <b>packet_queue_free_packet</b> (<b>queued_packet_t</b>
@@ -173,14 +168,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_">
-            <a class="permalink" href="#typedef_struct_"
-              >typedef struct <b>packet_queue</b> <b>packet_queue_t</b></a
-            >
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >packet_queue</b> <b>packet_queue_t</b></a>
           </h2>
           <p class="Pp">Definition at line <b>12</b> of file <b>queue.h</b>.</p>
         </section>
@@ -188,14 +181,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
-            <a class="permalink" href="#enum_"
-              >enum <b>packet_queue_overflow_t</b></a
-            >
+            <a class="permalink" href="#enum_">enum <b
+              >packet_queue_overflow_t</b></a>
           </h2>
           <p class="Pp">
             <b>Enumerator</b>
@@ -203,15 +194,15 @@
           </p>
           <dl class="Bl-tag">
             <dt id="PACKET_QUEUE_REJECT">
-              <a class="permalink" href="#PACKET_QUEUE_REJECT"
-                ><b><i>PACKET_QUEUE_REJECT </i></b></a
-              >
+              <a class="permalink" href="#PACKET_QUEUE_REJECT"><b><i
+                  >PACKET_QUEUE_REJECT
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="PACKET_QUEUE_DROP_OLDEST">
-              <a class="permalink" href="#PACKET_QUEUE_DROP_OLDEST"
-                ><b><i>PACKET_QUEUE_DROP_OLDEST </i></b></a
-              >
+              <a class="permalink" href="#PACKET_QUEUE_DROP_OLDEST"><b><i
+                  >PACKET_QUEUE_DROP_OLDEST
+                  </i></b></a>
             </dt>
             <dd></dd>
           </dl>
@@ -225,14 +216,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_packet_queue_clear_(">
             <a class="permalink" href="#void_packet_queue_clear_("
-              >void packet_queue_clear (<b>packet_queue_t</b> * queue)</a
-            >
+            >void packet_queue_clear (<b>packet_queue_t</b> * queue)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>184</b> of file <b>queue.c</b>.
@@ -349,8 +338,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_packet_queue_destroy_(">
             <a class="permalink" href="#void_packet_queue_destroy_("
-              >void packet_queue_destroy (<b>packet_queue_t</b> * queue)</a
-            >
+            >void packet_queue_destroy (<b>packet_queue_t</b> * queue)</a>
           </h2>
           <p class="Pp">
             Join queue users before destruction. Dequeued packets may outlive
@@ -383,9 +371,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_packet_queue_free_packet_(">
             <a class="permalink" href="#void_packet_queue_free_packet_("
-              >void packet_queue_free_packet (<b>queued_packet_t</b> *
-              packet)</a
-            >
+            >void packet_queue_free_packet (<b>queued_packet_t</b> * packet)</a>
           </h2>
           <p class="Pp">Definition at line <b>67</b> of file <b>queue.c</b>.</p>
           <pre>
@@ -411,10 +397,9 @@
         <section class="Ss">
           <h2 class="Ss" id="void_packet_queue_get_stats_(">
             <a class="permalink" href="#void_packet_queue_get_stats_("
-              >void packet_queue_get_stats (<b>packet_queue_t</b> * queue,
+            >void packet_queue_get_stats (<b>packet_queue_t</b> * queue,
               <b>uint64_t</b> * enqueued, <b>uint64_t</b> * dequeued,
-              <b>uint64_t</b> * dropped)</a
-            >
+              <b>uint64_t</b> * dropped)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>235</b> of file <b>queue.c</b>.
@@ -492,8 +477,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> packet_queue_push_copy (<b
-              >packet_queue_t</b
-            >
+            >packet_queue_t</b>
             * queue, <b>packet_type_t</b> type, const void * data, size_t
             length, <b>uint32_t</b> client_id)
           </h2>
@@ -531,8 +515,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> packet_queue_push_shared (<b
-              >packet_queue_t</b
-            >
+            >packet_queue_t</b>
             * queue, <b>packet_type_t</b> type, const void * data, size_t
             length, <b>uint32_t</b> client_id)
           </h2>
@@ -567,8 +550,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> packet_queue_push_take (<b
-              >packet_queue_t</b
-            >
+            >packet_queue_t</b>
             * queue, <b>packet_type_t</b> type, void ** data, size_t length,
             <b>uint32_t</b> client_id)
           </h2>
@@ -603,8 +585,7 @@
         <section class="Ss">
           <h2 class="Ss" id="size_t_packet_queue_size_(">
             <a class="permalink" href="#size_t_packet_queue_size_("
-              >size_t packet_queue_size (<b>packet_queue_t</b> * queue)</a
-            >
+            >size_t packet_queue_size (<b>packet_queue_t</b> * queue)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>212</b> of file <b>queue.c</b>.
@@ -633,8 +614,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_packet_queue_stop_(">
             <a class="permalink" href="#void_packet_queue_stop_("
-              >void packet_queue_stop (<b>packet_queue_t</b> * queue)</a
-            >
+            >void packet_queue_stop (<b>packet_queue_t</b> * queue)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>194</b> of file <b>queue.c</b>.
@@ -662,8 +642,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>queued_packet_t</b> * packet_queue_try_dequeue (<b
-              >packet_queue_t</b
-            >
+            >packet_queue_t</b>
             * queue)
           </h2>
           <p class="Pp">

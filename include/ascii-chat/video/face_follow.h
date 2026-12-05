@@ -15,13 +15,15 @@ extern "C" {
 
 /** Normalized coordinates in the original, unmirrored source. */
 /**
- * @brief When code needs to work with face follow detection, it keeps `box`, `confidence` here instead of scattering it
- * across globals. Initialization establishes the handles and sizes; teardown must release any allocation, lock, thread,
- * or callback context recorded in those fields.
+ * @brief When code needs to work with face follow detection, it keeps `box`,
+ * `confidence` here instead of scattering it across globals. Initialization
+ * establishes the handles and sizes; teardown must release any allocation,
+ * lock, thread, or callback context recorded in those fields.
  */
 /**
- * @brief For face follow rect, this is the live record that ties `x`, `y`, `w`, `h` together. The owning code creates
- * it, updates it while work is active, and releases its handles and pointed-to storage before freeing the record.
+ * @brief For face follow rect, this is the live record that ties `x`, `y`, `w`,
+ * `h` together. The owning code creates it, updates it while work is active,
+ * and releases its handles and pointed-to storage before freeing the record.
  */
 typedef struct {
   float x, y, w, h;
@@ -34,8 +36,9 @@ typedef struct {
 
 /** One instance per capture source; times are monotonic seconds. */
 /**
- * @brief face follow state keeps the values that move through the subsystem: `crop`, `target`, `face`, `last_tick`.
- * Some members are pointers into caller- or subsystem-owned memory, so lifetime follows the API that populated them
+ * @brief face follow state keeps the values that move through the subsystem:
+ * `crop`, `target`, `face`, `last_tick`. Some members are pointers into caller-
+ * or subsystem-owned memory, so lifetime follows the API that populated them
  * rather than the struct copy itself.
  */
 typedef struct {
@@ -50,11 +53,15 @@ typedef struct {
 } face_follow_state_t;
 
 void face_follow_init(face_follow_state_t *state);
-void face_follow_observe(face_follow_state_t *state, const face_follow_detection_t *faces, size_t count, double now);
+void face_follow_observe(face_follow_state_t *state,
+                         const face_follow_detection_t *faces, size_t count,
+                         double now);
 void face_follow_tick(face_follow_state_t *state, double now, bool enabled);
 
 /** The caller supplies a 0x9000-byte result buffer and packed BGR input. */
-void face_follow_detect(unsigned char *results, unsigned char *bgr, int width, int height, face_follow_detection_t *faces, size_t capacity, size_t *count);
+void face_follow_detect(unsigned char *results, unsigned char *bgr, int width,
+                        int height, face_follow_detection_t *faces,
+                        size_t capacity, size_t *count);
 
 #ifdef __cplusplus
 }

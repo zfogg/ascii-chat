@@ -1,8 +1,8 @@
-#include <ascii-chat/network/event.h>
-#include <ascii-chat/common.h>
-#include <uv.h>
-#include <string.h>
 #include <ascii-chat/buffer.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/network/event.h>
+#include <string.h>
+#include <uv.h>
 
 #define EVENT_COMMAND_LIMIT 1024
 #define EVENT_WRITE_LIMIT (16U * 1024U * 1024U)
@@ -33,12 +33,14 @@ struct platform_event_loop {
 };
 
 /**
- * @brief The useful part of event write is in `request`, `stream`, `done`, `arg`: together they describe what is
- * pending, who owns it, and how much data is valid. Keep the object with its parent operation and use the parent
+ * @brief The useful part of event write is in `request`, `stream`, `done`,
+ * `arg`: together they describe what is pending, who owns it, and how much data
+ * is valid. Keep the object with its parent operation and use the parent
  * cleanup path.
- * @brief When code needs to work with platform event loop, it keeps `uv`, `wake`, `tick`, `tick_fn` here instead of
- * scattering it across globals. Initialization establishes the handles and sizes; teardown must release any allocation,
- * lock, thread, or callback context recorded in those fields.
+ * @brief When code needs to work with platform event loop, it keeps `uv`,
+ * `wake`, `tick`, `tick_fn` here instead of scattering it across globals.
+ * Initialization establishes the handles and sizes; teardown must release any
+ * allocation, lock, thread, or callback context recorded in those fields.
  */
 struct platform_event_stream {
   bool listener;
@@ -69,8 +71,9 @@ struct platform_event_stream {
 };
 
 /**
- * @brief platform event stream is intentionally a small, concrete record. Fields such as `listener`, `owner`, `tcp`,
- * `timer` give callers the identity and current value they need. It is normally borrowed from, or owned by, the
+ * @brief platform event stream is intentionally a small, concrete record.
+ * Fields such as `listener`, `owner`, `tcp`, `timer` give callers the identity
+ * and current value they need. It is normally borrowed from, or owned by, the
  * surrounding subsystem—not independently managed.
  */
 struct platform_event_listener {
@@ -117,7 +120,8 @@ static void stream_closed(uv_handle_t *handle) {
   SAFE_FREE(stream);
 }
 
-void platform_event_stream_close(platform_event_stream_t *stream, asciichat_error_t reason) {
+void platform_event_stream_close(platform_event_stream_t *stream,
+                                 asciichat_error_t reason) {
   if (!stream)
     return;
   uv_mutex_lock(&stream->mutex);
@@ -176,7 +180,8 @@ static void stop_handle(uv_handle_t *handle, void *arg) {
       platform_event_listener_close(handle->data);
     else
       platform_event_stream_close(handle->data, ERROR_NETWORK);
-  } else if (handle == (uv_handle_t *)&loop->wake || handle == (uv_handle_t *)&loop->tick) {
+  } else if (handle == (uv_handle_t *)&loop->wake ||
+             handle == (uv_handle_t *)&loop->tick) {
     uv_close(handle, NULL);
   }
 }
@@ -206,7 +211,8 @@ asciichat_error_t platform_event_loop_create(platform_event_loop_t **out) {
   if (!out)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing event loop output");
   *out = NULL;
-  platform_event_loop_t *loop = SAFE_CALLOC(1, sizeof(*loop), platform_event_loop_t *);
+  platform_event_loop_t *loop =
+      SAFE_CALLOC(1, sizeof(*loop), platform_event_loop_t *);
   int status = uv_loop_init(&loop->uv);
   if (status < 0) {
     SAFE_FREE(loop);
@@ -238,7 +244,9 @@ asciichat_error_t platform_event_loop_run(platform_event_loop_t *loop) {
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t platform_event_loop_post(platform_event_loop_t *loop, platform_event_task_fn fn, void *arg) {
+asciichat_error_t platform_event_loop_post(platform_event_loop_t *loop,
+                                           platform_event_task_fn fn,
+                                           void *arg) {
   if (!loop || !fn)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing event command");
   uv_mutex_lock(&loop->mutex);
@@ -246,7 +254,8 @@ asciichat_error_t platform_event_loop_post(platform_event_loop_t *loop, platform
     uv_mutex_unlock(&loop->mutex);
     return SET_ERRNO(ERROR_INVALID_STATE, "Event queue stopped or full");
   }
-  loop->commands[(loop->head + loop->count) % EVENT_COMMAND_LIMIT] = (event_command_t){fn, arg};
+  loop->commands[(loop->head + loop->count) % EVENT_COMMAND_LIMIT] =
+      (event_command_t){fn, arg};
   ++loop->count;
   // Keep the wake handle alive until this send has finished.
   uv_async_send(&loop->wake);
@@ -281,7 +290,8 @@ const char *platform_event_backend(void) {
   return "iocp";
 #elif defined(__linux__)
   return "epoll";
-#elif defined(__APPLE__) || defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__)
+#elif defined(__APPLE__) || defined(__FreeBSD__) || defined(__OpenBSD__) ||    \
+    defined(__NetBSD__)
   return "kqueue";
 #else
   return "libuv";
@@ -293,7 +303,10 @@ static void tick_loop(uv_timer_t *timer) {
   loop->tick_fn(loop->tick_arg);
 }
 
-asciichat_error_t platform_event_loop_tick(platform_event_loop_t *loop, uint64_t interval, platform_event_task_fn fn, void *arg) {
+asciichat_error_t platform_event_loop_tick(platform_event_loop_t *loop,
+                                           uint64_t interval,
+                                           platform_event_task_fn fn,
+                                           void *arg) {
   if (!loop || !interval || !fn || loop->tick_initialized)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid event loop tick");
   int status = uv_timer_init(&loop->uv, &loop->tick);
@@ -307,22 +320,28 @@ asciichat_error_t platform_event_loop_tick(platform_event_loop_t *loop, uint64_t
   return status < 0 ? event_error(status, "Start loop timer") : ASCIICHAT_OK;
 }
 
-static void allocate_read(uv_handle_t *handle, size_t suggested, uv_buf_t *buffer) {
+static void allocate_read(uv_handle_t *handle, size_t suggested,
+                          uv_buf_t *buffer) {
   (void)suggested;
   platform_event_stream_t *stream = handle->data;
   *buffer = uv_buf_init(stream->input, sizeof(stream->input));
 }
 
-static void read_stream(uv_stream_t *handle, ssize_t count, const uv_buf_t *buffer) {
+static void read_stream(uv_stream_t *handle, ssize_t count,
+                        const uv_buf_t *buffer) {
   platform_event_stream_t *stream = handle->data;
   if (count < 0) {
-    platform_event_stream_close(stream, count == UV_EOF ? ASCIICHAT_OK : ERROR_NETWORK);
+    platform_event_stream_close(stream,
+                                count == UV_EOF ? ASCIICHAT_OK : ERROR_NETWORK);
   } else if (count && !stream->closing && stream->read) {
     stream->read(stream, buffer->base, (size_t)count, stream->arg);
   }
 }
 
-asciichat_error_t platform_event_stream_start(platform_event_stream_t *stream, platform_event_read_fn read, platform_event_close_fn close, void *arg) {
+asciichat_error_t platform_event_stream_start(platform_event_stream_t *stream,
+                                              platform_event_read_fn read,
+                                              platform_event_close_fn close,
+                                              void *arg) {
   if (!stream || stream->closing || !read)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid stream callbacks");
   // Retain cleanup callbacks even when configuring or starting reads fails.
@@ -341,10 +360,12 @@ void platform_event_stream_pause(platform_event_stream_t *stream) {
     uv_read_stop((uv_stream_t *)&stream->tcp);
 }
 
-asciichat_error_t platform_event_stream_resume(platform_event_stream_t *stream) {
+asciichat_error_t
+platform_event_stream_resume(platform_event_stream_t *stream) {
   if (!stream || stream->closing || !stream->read)
     return SET_ERRNO(ERROR_INVALID_STATE, "Stream cannot resume");
-  int status = uv_read_start((uv_stream_t *)&stream->tcp, allocate_read, read_stream);
+  int status =
+      uv_read_start((uv_stream_t *)&stream->tcp, allocate_read, read_stream);
   return status < 0 ? event_error(status, "Start stream read") : ASCIICHAT_OK;
 }
 
@@ -352,16 +373,21 @@ static void deadline_expired(uv_timer_t *timer) {
   platform_event_stream_close(timer->data, ERROR_NETWORK_TIMEOUT);
 }
 
-asciichat_error_t platform_event_stream_deadline(platform_event_stream_t *stream, uint64_t timeout_ms) {
+asciichat_error_t
+platform_event_stream_deadline(platform_event_stream_t *stream,
+                               uint64_t timeout_ms) {
   if (!stream || stream->closing)
     return SET_ERRNO(ERROR_INVALID_STATE, "Stream is closing");
   uv_timer_stop(&stream->timer);
-  int status = timeout_ms ? uv_timer_start(&stream->timer, deadline_expired, timeout_ms, 0) : 0;
+  int status = timeout_ms ? uv_timer_start(&stream->timer, deadline_expired,
+                                           timeout_ms, 0)
+                          : 0;
   return status < 0 ? event_error(status, "Set stream deadline") : ASCIICHAT_OK;
 }
 
 static platform_event_stream_t *create_stream(uv_loop_t *loop) {
-  platform_event_stream_t *stream = SAFE_CALLOC(1, sizeof(*stream), platform_event_stream_t *);
+  platform_event_stream_t *stream =
+      SAFE_CALLOC(1, sizeof(*stream), platform_event_stream_t *);
   int status = uv_mutex_init(&stream->mutex);
   if (status < 0) {
     SAFE_FREE(stream);
@@ -405,7 +431,9 @@ static platform_event_stream_t *create_stream(uv_loop_t *loop) {
   return stream;
 }
 
-asciichat_error_t platform_event_stream_adopt(platform_event_loop_t *loop, socket_t *socket, platform_event_stream_t **out) {
+asciichat_error_t platform_event_stream_adopt(platform_event_loop_t *loop,
+                                              socket_t *socket,
+                                              platform_event_stream_t **out) {
   if (!loop || !socket || !out)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid socket adoption");
   *out = NULL;
@@ -445,11 +473,16 @@ static void accepted(uv_stream_t *handle, int status) {
   listener->accept(stream, listener->arg);
 }
 
-asciichat_error_t platform_event_listen(platform_event_loop_t *loop, socket_t *socket, platform_event_accept_fn accept, void *arg, platform_event_listener_t **out) {
+asciichat_error_t platform_event_listen(platform_event_loop_t *loop,
+                                        socket_t *socket,
+                                        platform_event_accept_fn accept,
+                                        void *arg,
+                                        platform_event_listener_t **out) {
   if (!loop || !socket || !accept || !out)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid event listener");
   *out = NULL;
-  platform_event_listener_t *listener = SAFE_CALLOC(1, sizeof(*listener), platform_event_listener_t *);
+  platform_event_listener_t *listener =
+      SAFE_CALLOC(1, sizeof(*listener), platform_event_listener_t *);
   int status = uv_tcp_init(&loop->uv, &listener->tcp);
   if (status < 0) {
     SAFE_FREE(listener);
@@ -467,7 +500,8 @@ asciichat_error_t platform_event_listen(platform_event_loop_t *loop, socket_t *s
   *socket = INVALID_SOCKET_VALUE;
   status = uv_listen((uv_stream_t *)&listener->tcp, 128, accepted);
   if (status < 0) {
-    // Adoption has succeeded: the loop owns the descriptor even if listen fails.
+    // Adoption has succeeded: the loop owns the descriptor even if listen
+    // fails.
     uv_close((uv_handle_t *)&listener->tcp, listener_closed);
     return event_error(status, "Listen");
   }
@@ -487,7 +521,9 @@ static void write_complete(uv_write_t *request, int status) {
   if (stream->queue_changed)
     stream->queue_changed(stream->queue_context, stream->queued);
   --stream->writes;
-  bool recycle = !stream->closing && stream->recycled_count < 8 && !write->storage.mapped && write->storage.capacity <= 256 * 1024;
+  bool recycle = !stream->closing && stream->recycled_count < 8 &&
+                 !write->storage.mapped &&
+                 write->storage.capacity <= 256 * 1024;
   if (recycle) {
     write->next = stream->recycled;
     stream->recycled = write;
@@ -518,10 +554,13 @@ static void submit_output(platform_event_stream_t *stream) {
   uv_mutex_lock(&stream->mutex);
   bool zerocopy = stream->zerocopy;
   uv_mutex_unlock(&stream->mutex);
-  if (zerocopy && write->storage.mapped && write->size - write->offset >= SOCKET_ZEROCOPY_THRESHOLD) {
+  if (zerocopy && write->storage.mapped &&
+      write->size - write->offset >= SOCKET_ZEROCOPY_THRESHOLD) {
     size_t sent = 0;
     bool supported;
-    asciichat_error_t result = socket_zerocopy_try(stream_socket(stream), &write->storage, write->offset, write->size - write->offset, &sent, &supported);
+    asciichat_error_t result = socket_zerocopy_try(
+        stream_socket(stream), &write->storage, write->offset,
+        write->size - write->offset, &sent, &supported);
     if (result != ASCIICHAT_OK) {
       write_complete(&write->request, UV_EIO);
       return;
@@ -539,8 +578,10 @@ static void submit_output(platform_event_stream_t *stream) {
   }
   // No kernel-pinned submission is outstanding here. libuv handles readiness,
   // partial writes, and completion on every platform for the remaining bytes.
-  uv_buf_t buffer = uv_buf_init((char *)write->storage.data + write->offset, (unsigned int)(write->size - write->offset));
-  int status = uv_write(&write->request, (uv_stream_t *)&stream->tcp, &buffer, 1, write_complete);
+  uv_buf_t buffer = uv_buf_init((char *)write->storage.data + write->offset,
+                                (unsigned int)(write->size - write->offset));
+  int status = uv_write(&write->request, (uv_stream_t *)&stream->tcp, &buffer,
+                        1, write_complete);
   if (status < 0)
     write_complete(&write->request, status);
 }
@@ -557,7 +598,8 @@ static void output_progress(uv_timer_t *timer) {
   if (!write->waiting)
     return;
   bool completed, copied;
-  asciichat_error_t result = socket_zerocopy_poll(stream_socket(stream), &completed, &copied);
+  asciichat_error_t result =
+      socket_zerocopy_poll(stream_socket(stream), &completed, &copied);
   if (result != ASCIICHAT_OK) {
     platform_event_stream_close(stream, result);
     return;
@@ -599,7 +641,8 @@ static void flush_output(uv_async_t *output) {
   // Only copy-avoidance submissions need completion probing. Ordinary writes
   // use this timer solely for their deadline.
   uint64_t interval = write->storage.mapped ? 5 : 30000;
-  int status = uv_timer_start(&stream->output_timer, output_progress, interval, interval);
+  int status = uv_timer_start(&stream->output_timer, output_progress, interval,
+                              interval);
   if (status < 0) {
     write_complete(&write->request, status);
     return;
@@ -607,7 +650,8 @@ static void flush_output(uv_async_t *output) {
   submit_output(stream);
 }
 
-void platform_event_stream_set_zerocopy(platform_event_stream_t *stream, bool enabled) {
+void platform_event_stream_set_zerocopy(platform_event_stream_t *stream,
+                                        bool enabled) {
   if (!stream)
     return;
   uv_mutex_lock(&stream->mutex);
@@ -615,7 +659,8 @@ void platform_event_stream_set_zerocopy(platform_event_stream_t *stream, bool en
   uv_mutex_unlock(&stream->mutex);
 }
 
-void platform_event_stream_request_close(platform_event_stream_t *stream, asciichat_error_t reason) {
+void platform_event_stream_request_close(platform_event_stream_t *stream,
+                                         asciichat_error_t reason) {
   if (!stream)
     return;
   uv_mutex_lock(&stream->mutex);
@@ -627,17 +672,24 @@ void platform_event_stream_request_close(platform_event_stream_t *stream, asciic
   uv_mutex_unlock(&stream->mutex);
 }
 
-asciichat_error_t platform_event_stream_write(platform_event_stream_t *stream, const socket_buffer_t *buffers, size_t count, platform_event_write_fn done, void *arg) {
+asciichat_error_t platform_event_stream_write(platform_event_stream_t *stream,
+                                              const socket_buffer_t *buffers,
+                                              size_t count,
+                                              platform_event_write_fn done,
+                                              void *arg) {
   if (!stream || !buffers || !count || count > SOCKET_IOV_MAX)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid asynchronous write");
   size_t size = 0;
   for (size_t i = 0; i < count; ++i) {
-    if ((!buffers[i].data && buffers[i].len) || buffers[i].len > EVENT_WRITE_LIMIT - size)
+    if ((!buffers[i].data && buffers[i].len) ||
+        buffers[i].len > EVENT_WRITE_LIMIT - size)
       return SET_ERRNO(ERROR_NETWORK_SIZE, "Asynchronous write too large");
     size += buffers[i].len;
   }
   uv_mutex_lock(&stream->mutex);
-  if (stream->closing || stream->close_requested || !size || stream->writes >= EVENT_WRITE_COUNT_LIMIT || size > EVENT_WRITE_LIMIT - stream->queued) {
+  if (stream->closing || stream->close_requested || !size ||
+      stream->writes >= EVENT_WRITE_COUNT_LIMIT ||
+      size > EVENT_WRITE_LIMIT - stream->queued) {
     uv_mutex_unlock(&stream->mutex);
     return SET_ERRNO(ERROR_NETWORK_SIZE, "Asynchronous output queue full");
   }
@@ -654,17 +706,26 @@ asciichat_error_t platform_event_stream_write(platform_event_stream_t *stream, c
   } else {
     write = SAFE_MALLOC(sizeof(*write), event_write_t *);
   }
-  *write = (event_write_t){.stream = stream, .done = done, .arg = arg, .size = size, .storage = storage};
-  if (!write->storage.data && socket_send_buffer_alloc(size, &write->storage) != ASCIICHAT_OK) {
+  *write = (event_write_t){.stream = stream,
+                           .done = done,
+                           .arg = arg,
+                           .size = size,
+                           .storage = storage};
+  if (!write->storage.data &&
+      socket_send_buffer_alloc(size, &write->storage) != ASCIICHAT_OK) {
     SAFE_FREE(write);
     uv_mutex_unlock(&stream->mutex);
-    return SET_ERRNO(ERROR_MEMORY, mapped ? "Async copy avoidance exceeds process buffer budget" : "Async output exceeds process buffer budget");
+    return SET_ERRNO(ERROR_MEMORY,
+                     mapped
+                         ? "Async copy avoidance exceeds process buffer budget"
+                         : "Async output exceeds process buffer budget");
   }
   write->request.data = write;
   size_t offset = 0;
   for (size_t i = 0; i < count; ++i) {
     if (buffers[i].len)
-      memcpy((char *)write->storage.data + offset, buffers[i].data, buffers[i].len);
+      memcpy((char *)write->storage.data + offset, buffers[i].data,
+             buffers[i].len);
     offset += buffers[i].len;
   }
   stream->queued += size;
@@ -681,7 +742,8 @@ asciichat_error_t platform_event_stream_write(platform_event_stream_t *stream, c
   return ASCIICHAT_OK;
 }
 
-size_t platform_event_stream_queued_bytes(const platform_event_stream_t *stream) {
+size_t
+platform_event_stream_queued_bytes(const platform_event_stream_t *stream) {
   if (!stream)
     return 0;
   uv_mutex_lock((uv_mutex_t *)&stream->mutex);
@@ -690,7 +752,9 @@ size_t platform_event_stream_queued_bytes(const platform_event_stream_t *stream)
   return bytes;
 }
 
-void platform_event_stream_observe_queue(platform_event_stream_t *stream, platform_event_queue_fn observer, void *context) {
+void platform_event_stream_observe_queue(platform_event_stream_t *stream,
+                                         platform_event_queue_fn observer,
+                                         void *context) {
   if (!stream)
     return;
   uv_mutex_lock(&stream->mutex);
@@ -702,8 +766,9 @@ void platform_event_stream_observe_queue(platform_event_stream_t *stream, platfo
 }
 
 /**
- * @brief event command keeps the values that move through the subsystem: `fn`, `arg`. Some members are pointers into
- * caller- or subsystem-owned memory, so lifetime follows the API that populated them rather than the struct copy
+ * @brief event command keeps the values that move through the subsystem: `fn`,
+ * `arg`. Some members are pointers into caller- or subsystem-owned memory, so
+ * lifetime follows the API that populated them rather than the struct copy
  * itself.
  */
 typedef struct {
@@ -713,25 +778,28 @@ typedef struct {
   platform_event_work_done_fn done;
   void *arg;
   /**
-   * @brief The useful part of platform event listener is in `listener`, `tcp`, `accept`, `arg`: together they describe
-   * what is pending, who owns it, and how much data is valid. Keep the object with its parent operation and use the
-   * parent cleanup path.
+   * @brief The useful part of platform event listener is in `listener`, `tcp`,
+   * `accept`, `arg`: together they describe what is pending, who owns it, and
+   * how much data is valid. Keep the object with its parent operation and use
+   * the parent cleanup path.
    */
 } event_work_t;
 
 /**
- * @brief This is the handoff point for event work. Callers fill `work`, `stream`, `run`, `done` before passing it on;
- * consumers read the values during the operation and return ownership only where the member contract explicitly says
- * they do.
+ * @brief This is the handoff point for event work. Callers fill `work`,
+ * `stream`, `run`, `done` before passing it on; consumers read the values
+ * during the operation and return ownership only where the member contract
+ * explicitly says they do.
  */
 typedef struct {
   uv_work_t request;
   platform_event_task_fn work, done;
   void *arg;
   /**
-   * @brief For loop work, this is the live record that ties `request`, `work`, `done`, `arg` together. The owning code
-   * creates it, updates it while work is active, and releases its handles and pointed-to storage before freeing the
-   * record.
+   * @brief For loop work, this is the live record that ties `request`, `work`,
+   * `done`, `arg` together. The owning code creates it, updates it while work
+   * is active, and releases its handles and pointed-to storage before freeing
+   * the record.
    */
 } loop_work_t;
 
@@ -745,7 +813,10 @@ static void loop_work_done(uv_work_t *request, int status) {
   work->done(work->arg);
   SAFE_FREE(work);
 }
-asciichat_error_t platform_event_loop_work(platform_event_loop_t *loop, platform_event_task_fn run, platform_event_task_fn done, void *arg) {
+asciichat_error_t platform_event_loop_work(platform_event_loop_t *loop,
+                                           platform_event_task_fn run,
+                                           platform_event_task_fn done,
+                                           void *arg) {
   if (!loop || !run || !done)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid event worker");
   loop_work_t *work = SAFE_CALLOC(1, sizeof(*work), loop_work_t *);
@@ -753,7 +824,8 @@ asciichat_error_t platform_event_loop_work(platform_event_loop_t *loop, platform
   work->work = run;
   work->done = done;
   work->arg = arg;
-  int status = uv_queue_work(&loop->uv, &work->request, loop_work_run, loop_work_done);
+  int status =
+      uv_queue_work(&loop->uv, &work->request, loop_work_run, loop_work_done);
   if (status < 0) {
     SAFE_FREE(work);
     return event_error(status, "Queue loop work");
@@ -773,13 +845,18 @@ static void finish_work(uv_work_t *request, int status) {
   stream->working = false;
   work->done(stream, work->arg, stream->closing);
   SAFE_FREE(work);
-  // The extra reference keeps application state alive through worker completion.
+  // The extra reference keeps application state alive through worker
+  // completion.
   stream_closed((uv_handle_t *)&stream->tcp);
 }
 
-asciichat_error_t platform_event_stream_work(platform_event_stream_t *stream, platform_event_work_fn run, platform_event_work_done_fn done, void *arg) {
+asciichat_error_t platform_event_stream_work(platform_event_stream_t *stream,
+                                             platform_event_work_fn run,
+                                             platform_event_work_done_fn done,
+                                             void *arg) {
   if (!stream || stream->closing || stream->working || !run || !done)
-    return SET_ERRNO(ERROR_INVALID_STATE, "Stream work already active or closing");
+    return SET_ERRNO(ERROR_INVALID_STATE,
+                     "Stream work already active or closing");
   event_work_t *work = SAFE_CALLOC(1, sizeof(*work), event_work_t *);
   work->stream = stream;
   work->run = run;
@@ -787,7 +864,8 @@ asciichat_error_t platform_event_stream_work(platform_event_stream_t *stream, pl
   work->arg = arg;
   work->work.data = work;
   platform_event_stream_pause(stream);
-  int status = uv_queue_work(stream->tcp.loop, &work->work, run_work, finish_work);
+  int status =
+      uv_queue_work(stream->tcp.loop, &work->work, run_work, finish_work);
   if (status < 0) {
     SAFE_FREE(work);
     return event_error(status, "Queue stream work");
@@ -797,11 +875,14 @@ asciichat_error_t platform_event_stream_work(platform_event_stream_t *stream, pl
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t platform_event_stream_peer(platform_event_stream_t *stream, struct sockaddr_storage *address, socklen_t *length) {
+asciichat_error_t platform_event_stream_peer(platform_event_stream_t *stream,
+                                             struct sockaddr_storage *address,
+                                             socklen_t *length) {
   if (!stream || !address || !length)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid peer address output");
   int size = (int)*length;
-  int status = uv_tcp_getpeername(&stream->tcp, (struct sockaddr *)address, &size);
+  int status =
+      uv_tcp_getpeername(&stream->tcp, (struct sockaddr *)address, &size);
   *length = (socklen_t)size;
   return status < 0 ? event_error(status, "Get stream peer") : ASCIICHAT_OK;
 }

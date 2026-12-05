@@ -1,5 +1,5 @@
 /// <reference types="node" />
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
 test("renderer WASM does not embed oversized zero-filled buffers", () => {
@@ -11,8 +11,7 @@ test("rendering changes invalidate stabilization history", async ({ page }) => {
   await page.goto("/");
   const result = await page.evaluate(async () => {
     const url = "/index.js";
-    const { createRenderer, ColorMode, RenderMode, TextRenderer } =
-      await import(url);
+    const { createRenderer, ColorMode, RenderMode, TextRenderer } = await import(url);
     const renderer = await createRenderer();
     try {
       renderer.configure({
@@ -51,9 +50,7 @@ test("rendering changes invalidate stabilization history", async ({ page }) => {
   expect(result).toEqual([true, true, true, true, true]);
 });
 
-test("native audio visualizations honor palettes and color modes", async ({
-  page,
-}) => {
+test("native audio visualizations honor palettes and color modes", async ({ page }) => {
   await page.goto("/");
   const result = await page.evaluate(async () => {
     const url = "/index.js";
@@ -98,14 +95,11 @@ test("native audio visualizations honor palettes and color modes", async ({
   expect(result.background).toMatch(/\[(4|10)\d+m/);
 });
 
-test("standalone package renders modes, visualizations and canvas at 60 fps", async ({
-  page,
-}) => {
+test("standalone package renders modes, visualizations and canvas at 60 fps", async ({ page }) => {
   await page.goto("/");
   const results = await page.evaluate(async () => {
     const url = "/index.js";
-    const { createRenderer, ColorMode, RenderMode, TextRenderer } =
-      await import(url);
+    const { createRenderer, ColorMode, RenderMode, TextRenderer } = await import(url);
     const renderer = await createRenderer();
     const canvas = document.querySelector("canvas")!;
     try {
@@ -118,12 +112,12 @@ test("standalone package renders modes, visualizations and canvas at 60 fps", as
         ColorMode.Ansi16,
         ColorMode.Ansi256,
         ColorMode.Truecolor,
-      ])
+      ]) {
         for (const render of [
           RenderMode.Foreground,
           RenderMode.Background,
           RenderMode.HalfBlock,
-        ])
+        ]) {
           for (const text of [TextRenderer.Luminance, TextRenderer.Glyph]) {
             renderer.configure({
               width: 40,
@@ -134,11 +128,14 @@ test("standalone package renders modes, visualizations and canvas at 60 fps", as
               matrix_rain: false,
             });
             const output = renderer.render(input, 160, 120);
-            if (!output.trim())
+            if (!output.trim()) {
               throw new Error(`Empty frame: ${color},${render},${text}`);
+            }
             modes.push(output.length);
             frames.push(output);
           }
+        }
+      }
       const uniqueFrames = new Set(frames).size;
       renderer.options.palette("custom", " .:-=+*#%@");
       renderer.configure({
@@ -207,9 +204,7 @@ test("standalone package renders modes, visualizations and canvas at 60 fps", as
   );
 });
 
-test("renderer render loop honors an FPS limit and pixel callback", async ({
-  page,
-}) => {
+test("renderer render loop honors an FPS limit and pixel callback", async ({ page }) => {
   await page.goto("/");
   const result = await page.evaluate(async () => {
     const url = "/index.js";
@@ -242,9 +237,7 @@ test("renderer render loop honors an FPS limit and pixel callback", async ({
   expect(result.text).toBe(true);
 });
 
-test("renderer render loop reports frame-source errors and stops", async ({
-  page,
-}) => {
+test("renderer render loop reports frame-source errors and stops", async ({ page }) => {
   await page.goto("/");
   const result = await page.evaluate(async () => {
     const { createRenderer } = await import("/index.js");
@@ -267,9 +260,7 @@ test("renderer render loop reports frame-source errors and stops", async ({
   expect(result).toEqual({ message: "frame source failed", running: false });
 });
 
-test("explicit palette selection wins regardless of patch order", async ({
-  page,
-}) => {
+test("explicit palette selection wins regardless of patch order", async ({ page }) => {
   await page.goto("/");
   const result = await page.evaluate(async () => {
     const url = "/index.js";
@@ -296,9 +287,7 @@ test("explicit palette selection wins regardless of patch order", async ({
   expect(result).toEqual([false, false]);
 });
 
-test("Embind session owns native initialization and cleanup", async ({
-  page,
-}) => {
+test("Embind session owns native initialization and cleanup", async ({ page }) => {
   await page.goto("/");
   const result = await page.evaluate(async () => {
     const url = "/renderer.js";
@@ -339,9 +328,7 @@ test("Embind session owns native initialization and cleanup", async ({
   expect(result.error).not.toBe(0);
 });
 
-test("object options patches commit atomically and respect revisions", async ({
-  page,
-}) => {
+test("object options patches commit atomically and respect revisions", async ({ page }) => {
   await page.goto("/");
   const result = await page.evaluate(async () => {
     const url = "/renderer.js";
@@ -392,9 +379,7 @@ test("object options patches commit atomically and respect revisions", async ({
   expect(result.badInput).not.toBe(0);
 });
 
-test("shared rendering constants match the native definitions", async ({
-  page,
-}) => {
+test("shared rendering constants match the native definitions", async ({ page }) => {
   const terminal = readFileSync(
     new URL(
       "../../../../deps/ascii-chat-deps/libplatform/include/libplatform/terminal.h",
@@ -451,26 +436,30 @@ test("shared rendering constants match the native definitions", async ({
     Ansi16: "16",
     Ansi256: "256",
     Truecolor: "TRUECOLOR",
-  }))
+  })) {
     expect(values.ColorMode[key]).toBe(
       nativeNumber(terminal, "TERM_COLOR_" + name),
     );
+  }
   for (const [key, name] of Object.entries({
     Foreground: "FOREGROUND",
     Background: "BACKGROUND",
     HalfBlock: "HALF_BLOCK",
-  }))
+  })) {
     expect(values.RenderMode[key]).toBe(
       nativeNumber(terminal, "RENDER_MODE_" + name),
     );
-  for (const [key, value] of Object.entries(values.ColorFilter))
+  }
+  for (const [key, value] of Object.entries(values.ColorFilter)) {
     expect(value).toBe(
       nativeNumber(terminal, "COLOR_FILTER_" + key.toUpperCase()),
     );
-  for (const [key, value] of Object.entries(values.TextRenderer))
+  }
+  for (const [key, value] of Object.entries(values.TextRenderer)) {
     expect(value).toBe(
       nativeNumber(render, "ASCII_RENDERER_" + key.toUpperCase()),
     );
+  }
   const paletteLimit = options.match(
     /#define\s+OPTIONS_PALETTE_CUSTOM_BUFFER_SIZE\s+(\d+)/,
   );
@@ -479,7 +468,7 @@ test("shared rendering constants match the native definitions", async ({
   for (const [key, value] of Object.entries(values.defaultPalettes)) {
     const match = palette.match(
       new RegExp(
-        "#define PALETTE_CHARS_" + key.toUpperCase() + '\\s+"([^"]*)"',
+        "#define PALETTE_CHARS_" + key.toUpperCase() + "\\s+\"([^\"]*)\"",
       ),
     );
     if (!match) throw new Error("Missing native palette " + key);

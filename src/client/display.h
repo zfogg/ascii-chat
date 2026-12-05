@@ -22,8 +22,8 @@
 
 #pragma once
 
-#include <stdbool.h>
 #include <libplatform/terminal.h>
+#include <stdbool.h>
 
 /* Forward declarations */
 typedef struct session_display_ctx session_display_ctx_t;
@@ -46,8 +46,10 @@ void display_set_context(session_display_ctx_t *display_ctx);
  * Sets up terminal for ASCII rendering and detects terminal capabilities.
  *
  * Initialization steps:
- * 1. Checks if stdout is a TTY (error if not, unless snapshot mode or test pattern)
- * 2. Detects terminal color depth (24-bit true color, 256-color, 16-color, or ANSI)
+ * 1. Checks if stdout is a TTY (error if not, unless snapshot mode or test
+ * pattern)
+ * 2. Detects terminal color depth (24-bit true color, 256-color, 16-color, or
+ * ANSI)
  * 3. Detects Unicode/UTF-8 support
  * 4. Detects half-block character support (for 2x vertical resolution)
  * 5. Sets raw terminal mode (disables echo, canonical mode)
@@ -75,13 +77,15 @@ int display_init();
 /**
  * @brief Check if display has TTY capability
  *
- * Checks if stdout is connected to a terminal (TTY) or redirected to a file/pipe.
- * The client requires TTY for interactive rendering unless in snapshot or test mode.
+ * Checks if stdout is connected to a terminal (TTY) or redirected to a
+ * file/pipe. The client requires TTY for interactive rendering unless in
+ * snapshot or test mode.
  *
- * @return true if TTY available (interactive terminal), false if piped/redirected
+ * @return true if TTY available (interactive terminal), false if
+ * piped/redirected
  *
- * @note Test pattern and snapshot modes can proceed without TTY, but real webcam
- *       streaming requires a terminal for rendering.
+ * @note Test pattern and snapshot modes can proceed without TTY, but real
+ * webcam streaming requires a terminal for rendering.
  *
  * @ingroup client_display
  */
@@ -109,11 +113,13 @@ void display_full_reset();
  * @brief Reset display state for new connection
  *
  * Call this when starting a new connection after reconnection to reset
- * first-frame tracking and clear any residual state from the previous connection.
+ * first-frame tracking and clear any residual state from the previous
+ * connection.
  *
  * The reset:
  * 1. Clears the terminal screen (like display_full_reset)
- * 2. Resets first-frame flag to suppress logging on first frame of new connection
+ * 2. Resets first-frame flag to suppress logging on first frame of new
+ * connection
  * 3. Prepares for fresh frame rendering
  *
  * @ingroup client_display
@@ -157,7 +163,8 @@ void display_disable_logging_for_first_frame(client_connection_t *connection);
  *
  * In snapshot mode, exits immediately after rendering.
  *
- * @param frame_data ASCII frame data to render (null-terminated string or binary data)
+ * @param frame_data ASCII frame data to render (null-terminated string or
+ * binary data)
  *
  * @note Called by protocol thread - must be thread-safe with respect to
  *       terminal state (stdout writes are atomic for single call).
@@ -166,16 +173,19 @@ void display_disable_logging_for_first_frame(client_connection_t *connection);
  *
  * @see display_init "Initialize display subsystem"
  */
-void display_render_frame(client_connection_t *connection, const char *frame_data);
+void display_render_frame(client_connection_t *connection,
+                          const char *frame_data);
 
-/** Poll interactive controls from the connection owner, independently of received frames. */
+/** Poll interactive controls from the connection owner, independently of
+ * received frames. */
 void display_poll_keyboard(client_connection_t *connection);
 
 /**
  * @brief Cleanup display subsystem
  *
  * Restores terminal to original state and releases display resources.
- * Must be called before process exit to ensure terminal is left in a usable state.
+ * Must be called before process exit to ensure terminal is left in a usable
+ * state.
  *
  * The cleanup process:
  * 1. Re-enables terminal echo (if it was disabled)
@@ -185,7 +195,8 @@ void display_poll_keyboard(client_connection_t *connection);
  * 5. Restores original terminal settings
  * 6. Releases terminal state structures
  *
- * **Critical**: Must be called even if display_init() failed - partial init may need cleanup.
+ * **Critical**: Must be called even if display_init() failed - partial init may
+ * need cleanup.
  *
  * @ingroup client_display
  *

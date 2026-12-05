@@ -1,8 +1,8 @@
-import { useCallback, useMemo, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import {
   drawSelectedTestPatternFrame,
-  releaseTestPatternFrame,
   getTestPatternMode,
+  releaseTestPatternFrame,
   type TestPatternMode,
 } from "../testPattern";
 
@@ -34,8 +34,9 @@ export function useTestPattern(search = window.location.search): {
       time?: number,
     ) => {
       contexts.current.add(context);
-      if (mode !== "none")
+      if (mode !== "none") {
         return drawSelectedTestPatternFrame(mode, context, width, height, time);
+      }
       return undefined;
     },
     [mode],

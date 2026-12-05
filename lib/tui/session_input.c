@@ -1,10 +1,10 @@
-#include <options/runtime.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/tui/session.h>
-#include <options/options.h>
 #include <ascii-chat/log/log.h>
-#include <ascii-chat/video/rgba/color_filter.h>
+#include <ascii-chat/tui/session.h>
 #include <ascii-chat/video/anim/fft.h>
+#include <ascii-chat/video/rgba/color_filter.h>
+#include <options/options.h>
+#include <options/runtime.h>
 /** Color filter names - must match color_filter_t enum exactly */
 static const char *COLOR_FILTER_NAMES[COLOR_FILTER_COUNT] = {
     "None",    // COLOR_FILTER_NONE = 0
@@ -47,7 +47,8 @@ static double clamp_volume(double volume) {
  * @brief Get next color mode in cycle
  */
 static int next_color_mode(int current) {
-  // Cycle: TERM_COLOR_NONE → TERM_COLOR_16 → TERM_COLOR_256 → TERM_COLOR_TRUECOLOR → TERM_COLOR_NONE
+  // Cycle: TERM_COLOR_NONE → TERM_COLOR_16 → TERM_COLOR_256 →
+  // TERM_COLOR_TRUECOLOR → TERM_COLOR_NONE
   switch (current) {
   case 0:     // TERM_COLOR_NONE
     return 1; // TERM_COLOR_16
@@ -76,7 +77,8 @@ static int next_color_filter(int current) {
 }
 
 static asciichat_error_t toggle_mute(double *saved_volume) {
-  options_snapshot_t *snapshot = SAFE_MALLOC(sizeof(*snapshot), options_snapshot_t *);
+  options_snapshot_t *snapshot =
+      SAFE_MALLOC(sizeof(*snapshot), options_snapshot_t *);
   asciichat_error_t result;
   for (;;) {
     result = options_read_snapshot(snapshot);
@@ -84,8 +86,11 @@ static asciichat_error_t toggle_mute(double *saved_volume) {
       break;
     double current = snapshot->values.speakers_volume;
     double restore = *saved_volume > 0.0 ? *saved_volume : 0.5;
-    options_edit_t edit = {.name = "speakers_volume", .type = OPTIONS_VALUE_DOUBLE, .value.number = current > 0.01 ? 0.0 : restore};
-    options_patch_t patch = {.edits = &edit, .count = 1, .expected_revision = snapshot->revision};
+    options_edit_t edit = {.name = "speakers_volume",
+                           .type = OPTIONS_VALUE_DOUBLE,
+                           .value.number = current > 0.01 ? 0.0 : restore};
+    options_patch_t patch = {
+        .edits = &edit, .count = 1, .expected_revision = snapshot->revision};
     result = options_apply_patch(&patch, NULL);
     if (result == ERROR_INVALID_STATE) {
       CLEAR_ERRNO();
@@ -94,7 +99,8 @@ static asciichat_error_t toggle_mute(double *saved_volume) {
     if (result == ASCIICHAT_OK) {
       if (current > 0.01)
         *saved_volume = current;
-      log_info("%s: %.0f%%", current > 0.01 ? "Muted" : "Unmuted", edit.value.number * 100.0);
+      log_info("%s: %.0f%%", current > 0.01 ? "Muted" : "Unmuted",
+               edit.value.number * 100.0);
     }
     break;
   }
@@ -136,7 +142,8 @@ ui_session_action_t ui_session_key(keyboard_key_t key, double *saved_volume) {
     options_adjust("speakers_volume", key == KEY_DOWN ? -0.1 : 0.1);
 
     double verify_volume = GET_OPTION(speakers_volume);
-    log_info("Volume DOWN: %.0f%% → %.0f%% (verified: %.0f%%)", current_volume * 100.0, new_volume * 100.0, verify_volume * 100.0);
+    log_info("Volume DOWN: %.0f%% → %.0f%% (verified: %.0f%%)",
+             current_volume * 100.0, new_volume * 100.0, verify_volume * 100.0);
     return UI_ACTION_VOLUME;
   }
 
@@ -146,7 +153,8 @@ ui_session_action_t ui_session_key(keyboard_key_t key, double *saved_volume) {
     options_adjust("speakers_volume", key == KEY_DOWN ? -0.1 : 0.1);
 
     double verify_volume = GET_OPTION(speakers_volume);
-    log_info("Volume UP: %.0f%% → %.0f%% (verified: %.0f%%)", current_volume * 100.0, new_volume * 100.0, verify_volume * 100.0);
+    log_info("Volume UP: %.0f%% → %.0f%% (verified: %.0f%%)",
+             current_volume * 100.0, new_volume * 100.0, verify_volume * 100.0);
     return UI_ACTION_SETTINGS;
   }
 
@@ -192,7 +200,9 @@ ui_session_action_t ui_session_key(keyboard_key_t key, double *saved_volume) {
       log_warn("Could not change text renderer");
       return UI_ACTION_SETTINGS;
     }
-    log_info("Text renderer: %s", GET_OPTION(renderer) == ASCII_RENDERER_GLYPH ? "Glyph" : "Luminance");
+    log_info("Text renderer: %s", GET_OPTION(renderer) == ASCII_RENDERER_GLYPH
+                                      ? "Glyph"
+                                      : "Luminance");
     return UI_ACTION_SETTINGS;
   }
 
@@ -201,7 +211,8 @@ ui_session_action_t ui_session_key(keyboard_key_t key, double *saved_volume) {
     if (options_toggle("stabilize") != ASCIICHAT_OK)
       log_warn("Could not toggle frame stabilization");
     else
-      log_info("Frame stabilization: %s", GET_OPTION(stabilize) ? "enabled" : "disabled");
+      log_info("Frame stabilization: %s",
+               GET_OPTION(stabilize) ? "enabled" : "disabled");
     return UI_ACTION_SETTINGS;
   }
 
@@ -224,7 +235,9 @@ ui_session_action_t ui_session_key(keyboard_key_t key, double *saved_volume) {
     log_info("✓ X KEY PRESSED - handling horizontal flip");
     bool current_flip_x = (bool)GET_OPTION(flip_x);
     options_toggle("flip_x");
-    log_info("Horizontal flip: %s (was: %s)", !current_flip_x ? "enabled" : "disabled", current_flip_x ? "enabled" : "disabled");
+    log_info("Horizontal flip: %s (was: %s)",
+             !current_flip_x ? "enabled" : "disabled",
+             current_flip_x ? "enabled" : "disabled");
     return UI_ACTION_SETTINGS;
   }
 
@@ -242,7 +255,8 @@ ui_session_action_t ui_session_key(keyboard_key_t key, double *saved_volume) {
     bool current_matrix = (bool)GET_OPTION(matrix_rain);
     if (options_toggle("matrix_rain") != ASCIICHAT_OK)
       return UI_ACTION_SETTINGS;
-    log_info("Matrix rain effect: %s", !current_matrix ? "enabled" : "disabled");
+    log_info("Matrix rain effect: %s",
+             !current_matrix ? "enabled" : "disabled");
     return UI_ACTION_SETTINGS;
   }
 
@@ -277,7 +291,8 @@ ui_session_action_t ui_session_key(keyboard_key_t key, double *saved_volume) {
   case 'w':
   case 'W': {
     if (options_toggle("face_follow") == ASCIICHAT_OK)
-      log_info("Face follow: %s", GET_OPTION(face_follow) ? "enabled" : "disabled");
+      log_info("Face follow: %s",
+               GET_OPTION(face_follow) ? "enabled" : "disabled");
     return UI_ACTION_SETTINGS;
   }
 

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>mixer.h(3)</title>
   </head>
@@ -171,8 +171,7 @@
             sample_rate)
             <br />
             Initialize a compressor. void <b>compressor_set_params</b> (<b
-              >compressor_t</b
-            >
+            >compressor_t</b>
             *comp, float threshold_dB, float ratio, <b>uint64_t</b> attack_ns,
             <b>uint64_t</b> release_ns, float makeup_dB)
             <br />
@@ -192,19 +191,16 @@
             float sample_rate)
             <br />
             Initialize ducking system. void <b>ducking_destroy</b> (<b
-              >ducking_t</b
-            >
+            >ducking_t</b>
             *duck)
             <br />
             Free ducking system resources. void <b>ducking_set_params</b> (<b
-              >ducking_t</b
-            >
+            >ducking_t</b>
             *duck, float threshold_dB, float leader_margin_dB, float atten_dB,
             <b>uint64_t</b> attack_ns, <b>uint64_t</b> release_ns)
             <br />
             Set ducking parameters. void <b>ducking_process_frame</b> (<b
-              >ducking_t</b
-            >
+            >ducking_t</b>
             *duck, float *envelopes, float *gains, int num_sources)
             <br />
             Process a frame of audio through ducking system.
@@ -219,8 +215,7 @@
             sample_rate)
             <br />
             Initialize a noise gate. void <b>noise_gate_set_params</b> (<b
-              >noise_gate_t</b
-            >
+            >noise_gate_t</b>
             *gate, float threshold, <b>uint64_t</b> attack_ns,
             <b>uint64_t</b> release_ns, float hysteresis)
             <br />
@@ -247,8 +242,7 @@
             float cutoff_hz, float sample_rate)
             <br />
             Initialize a high-pass filter. void <b>highpass_filter_reset</b> (<b
-              >highpass_filter_t</b
-            >
+            >highpass_filter_t</b>
             *filter)
             <br />
             Reset high-pass filter state. float
@@ -271,8 +265,7 @@
             float cutoff_hz, float sample_rate)
             <br />
             Initialize a low-pass filter. void <b>lowpass_filter_reset</b> (<b
-              >lowpass_filter_t</b
-            >
+            >lowpass_filter_t</b>
             *filter)
             <br />
             Reset low-pass filter state. float
@@ -347,8 +340,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Source_Management_Functions">
             <a class="permalink" href="#Source_Management_Functions"
-              >Source Management Functions</a
-            >
+            >Source Management Functions</a>
           </h2>
           <br />
           <p class="Pp">
@@ -375,8 +367,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Multi-Source Audio Mixing and Processing System.</p>
         <p class="Pp"></p>

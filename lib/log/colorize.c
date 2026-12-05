@@ -18,13 +18,13 @@
 #include <ascii-chat/log/colorize.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/util/string.h>
-#include <libplatform/system.h>
-#include <libplatform/terminal.h>
 #include <ascii-chat/video/terminal/ansi.h>
 #include <ctype.h>
-#include <string.h>
-#include <stdio.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
 #include <stdbool.h>
+#include <stdio.h>
+#include <string.h>
 
 /**
  * @brief Check if a string is a known unit (MB, GB, ms, Hz, etc.)
@@ -38,7 +38,8 @@ static bool is_known_unit(const char *str, size_t max_len) {
     return false;
   }
 
-  // Known units: byte sizes, time units, frequency, percentage, and count descriptors
+  // Known units: byte sizes, time units, frequency, percentage, and count
+  // descriptors
   const char *known_units[] = {
       // Byte sizes
       "B",
@@ -114,7 +115,8 @@ static bool is_known_unit(const char *str, size_t max_len) {
       continue;
     }
     // Case-insensitive comparison for units
-    if (platform_strncasecmp(str, known_units[i], unit_len) == 0 && (unit_len == max_len || !isalpha(str[unit_len]))) {
+    if (platform_strncasecmp(str, known_units[i], unit_len) == 0 &&
+        (unit_len == max_len || !isalpha(str[unit_len]))) {
       return true;
     }
   }
@@ -125,8 +127,9 @@ static bool is_known_unit(const char *str, size_t max_len) {
 /**
  * @brief Check if character at position is the start of a numeric pattern
  *
- * Detects: numbers, hex, decimals, dimensions (1920x1080), units (25 MB, 1024 GiB, etc.)
- * Does NOT match numbers in the middle of words (e.g., "0KXNWM" won't match the 0)
+ * Detects: numbers, hex, decimals, dimensions (1920x1080), units (25 MB, 1024
+ * GiB, etc.) Does NOT match numbers in the middle of words (e.g., "0KXNWM"
+ * won't match the 0)
  *
  * @param str Full string
  * @param pos Current position
@@ -138,8 +141,10 @@ static bool is_numeric_pattern(const char *str, size_t pos, size_t *end_pos) {
     return false;
   }
 
-  // Don't match numbers in the middle of words - check if preceded by alphanumeric, hyphen, or underscore
-  if (pos > 0 && (isalnum(str[pos - 1]) || str[pos - 1] == '-' || str[pos - 1] == '_')) {
+  // Don't match numbers in the middle of words - check if preceded by
+  // alphanumeric, hyphen, or underscore
+  if (pos > 0 &&
+      (isalnum(str[pos - 1]) || str[pos - 1] == '-' || str[pos - 1] == '_')) {
     return false;
   }
 
@@ -193,8 +198,9 @@ static bool is_numeric_pattern(const char *str, size_t pos, size_t *end_pos) {
     }
   }
 
-  // Check for known units with optional spaces (e.g., "25 MB", "1024 GiB", "69.9%")
-  // Only include units if they're in the known units list to avoid colorizing random words
+  // Check for known units with optional spaces (e.g., "25 MB", "1024 GiB",
+  // "69.9%") Only include units if they're in the known units list to avoid
+  // colorizing random words
   size_t j = i;
   bool has_space = false;
 
@@ -263,8 +269,10 @@ static bool is_file_path(const char *str, size_t pos, size_t *end_pos) {
 
   // Check for Windows absolute path (C:\...)
   // NOLINTNEXTLINE(bugprone-branch-clone)
-  // NOLINTNEXTLINE(bugprone-branch-clone) - Each path type requires distinct handling
-  if (pos > 0 && isalpha(str[pos]) && str[pos + 1] == ':' && str[pos + 2] == '\\') {
+  // NOLINTNEXTLINE(bugprone-branch-clone) - Each path type requires distinct
+  // handling
+  if (pos > 0 && isalpha(str[pos]) && str[pos + 1] == ':' &&
+      str[pos + 2] == '\\') {
     i = pos + 2; // Start after the colon
     found = true;
   }
@@ -274,14 +282,19 @@ static bool is_file_path(const char *str, size_t pos, size_t *end_pos) {
     found = true;
   }
   // Check for relative path (., .., or alphanumeric followed by /)
-  else if ((str[pos] == '.' && (str[pos + 1] == '/' || str[pos + 1] == '\\')) || (str[pos] == '.' && str[pos + 1] == '.' && (str[pos + 2] == '/' || str[pos + 2] == '\\'))) {
+  else if ((str[pos] == '.' && (str[pos + 1] == '/' || str[pos + 1] == '\\')) ||
+           (str[pos] == '.' && str[pos + 1] == '.' &&
+            (str[pos + 2] == '/' || str[pos + 2] == '\\'))) {
     i = pos;
     found = true;
   } else if (isalnum(str[pos]) || str[pos] == '_' || str[pos] == '-') {
     // Could be start of relative path like "src/main.c"
     // Look ahead for slash to confirm it's a path
     size_t lookahead = pos;
-    while ((isalnum(str[lookahead]) || str[lookahead] == '_' || str[lookahead] == '-' || str[lookahead] == '.' || str[lookahead] == '/' || str[lookahead] == '\\') && str[lookahead] != '\0') {
+    while ((isalnum(str[lookahead]) || str[lookahead] == '_' ||
+            str[lookahead] == '-' || str[lookahead] == '.' ||
+            str[lookahead] == '/' || str[lookahead] == '\\') &&
+           str[lookahead] != '\0') {
       if (str[lookahead] == '/' || str[lookahead] == '\\') {
         // Found a slash, this is a path
         i = pos;
@@ -297,8 +310,11 @@ static bool is_file_path(const char *str, size_t pos, size_t *end_pos) {
   }
 
   // Collect the path characters
-  while (str[i] != '\0' && str[i] != ' ' && str[i] != '\t' && str[i] != '\n' && str[i] != ':' && str[i] != ',' && str[i] != ')' && str[i] != ']' && str[i] != '}' && str[i] != '"' && str[i] != '\'') {
-    if ((str[i] == '/' || str[i] == '\\') || isalnum(str[i]) || strchr("._-~", str[i])) {
+  while (str[i] != '\0' && str[i] != ' ' && str[i] != '\t' && str[i] != '\n' &&
+         str[i] != ':' && str[i] != ',' && str[i] != ')' && str[i] != ']' &&
+         str[i] != '}' && str[i] != '"' && str[i] != '\'') {
+    if ((str[i] == '/' || str[i] == '\\') || isalnum(str[i]) ||
+        strchr("._-~", str[i])) {
       i++;
     } else {
       break;
@@ -345,8 +361,10 @@ static bool is_url(const char *str, size_t pos, size_t *end_pos) {
 
       // URL continues until whitespace, common punctuation, or special chars
       // Stop at: space, tab, newline, ), ], }, ", ', <, >
-      while (str[i] != '\0' && str[i] != ' ' && str[i] != '\t' && str[i] != '\n' && str[i] != ')' && str[i] != ']' && str[i] != '}' && str[i] != '"' && str[i] != '\'' && str[i] != '<' &&
-             str[i] != '>' && str[i] != ',') {
+      while (str[i] != '\0' && str[i] != ' ' && str[i] != '\t' &&
+             str[i] != '\n' && str[i] != ')' && str[i] != ']' &&
+             str[i] != '}' && str[i] != '"' && str[i] != '\'' &&
+             str[i] != '<' && str[i] != '>' && str[i] != ',') {
         i++;
       }
 
@@ -383,7 +401,8 @@ static bool is_env_var(const char *str, size_t pos, size_t *end_pos) {
     return false;
   }
 
-  while ((isupper(str[i]) || str[i] == '_' || isdigit(str[i])) && str[i] != '\0') {
+  while ((isupper(str[i]) || str[i] == '_' || isdigit(str[i])) &&
+         str[i] != '\0') {
     i++;
   }
 
@@ -427,8 +446,9 @@ static log_color_t get_value_color(const char *value) {
   }
 
   // Check for quoted strings or common value patterns
-  if ((value[0] == '"' || value[0] == '\'' || value[0] == '`') || strchr(value, ' ') != NULL) { // Space indicates likely string value
-    return LOG_COLOR_FATAL;                                                                     // Magenta for strings/unknown values
+  if ((value[0] == '"' || value[0] == '\'' || value[0] == '`') ||
+      strchr(value, ' ') != NULL) { // Space indicates likely string value
+    return LOG_COLOR_FATAL;         // Magenta for strings/unknown values
   }
 
   // Default: magenta for unrecognized values
@@ -439,22 +459,26 @@ static log_color_t get_value_color(const char *value) {
  * @brief Check if character at position is the start of a key=value pair
  *
  * Detects: key=value, connection_id=12345, status=ACTIVE, etc.
- * Key must be alphanumeric/underscore. Value extends until space or special chars.
+ * Key must be alphanumeric/underscore. Value extends until space or special
+ * chars.
  *
  * @param str Full string
  * @param pos Current position
  * @param key_end Output: position after the key (excluding the equals sign)
- * @param value_start Output: position where the value begins (after = and whitespace)
+ * @param value_start Output: position where the value begins (after = and
+ * whitespace)
  * @param value_end Output: position after the value
  * @return true if key=value pair found
  */
-static bool is_key_value_pair(const char *str, size_t pos, size_t *key_end, size_t *value_start, size_t *value_end) {
+static bool is_key_value_pair(const char *str, size_t pos, size_t *key_end,
+                              size_t *value_start, size_t *value_end) {
   // Check if we're at the start of an identifier (key)
   if (!isalpha(str[pos]) && str[pos] != '_') {
     return false;
   }
 
-  // Must not be preceded by alphanumeric or underscore (to avoid matching mid-word)
+  // Must not be preceded by alphanumeric or underscore (to avoid matching
+  // mid-word)
   if (pos > 0 && (isalnum(str[pos - 1]) || str[pos - 1] == '_')) {
     return false;
   }
@@ -485,7 +509,9 @@ static bool is_key_value_pair(const char *str, size_t pos, size_t *key_end, size
 
   // Value continues until we hit whitespace or special ending characters
   // Stop at: space, tab, newline, comma, semicolon, ), ], }, or null terminator
-  while (str[i] != '\0' && str[i] != ' ' && str[i] != '\t' && str[i] != '\n' && str[i] != ',' && str[i] != ';' && str[i] != ')' && str[i] != ']' && str[i] != '}') {
+  while (str[i] != '\0' && str[i] != ' ' && str[i] != '\t' && str[i] != '\n' &&
+         str[i] != ',' && str[i] != ';' && str[i] != ')' && str[i] != ']' &&
+         str[i] != '}') {
     i++;
   }
 
@@ -511,11 +537,15 @@ static bool is_key_value_pair(const char *str, size_t pos, size_t *key_end, size
  * Only applies colors if output is going to a TTY (not piped/redirected).
  * Only colorizes text that is not already colored (in reset state).
  */
-static void append_colored_token(char *output, size_t capacity, size_t *position, log_color_t color, const char *text) {
+static void append_colored_token(char *output, size_t capacity,
+                                 size_t *position, log_color_t color,
+                                 const char *text) {
   const char *start = log_level_color_for_output(color, true);
   const char *reset = log_level_color_for_output(LOG_COLOR_RESET, true);
-  size_t start_len = start ? strlen(start) : 0, text_len = strlen(text), reset_len = reset ? strlen(reset) : 0;
-  if (*position >= capacity || start_len + text_len + reset_len >= capacity - *position)
+  size_t start_len = start ? strlen(start) : 0, text_len = strlen(text),
+         reset_len = reset ? strlen(reset) : 0;
+  if (*position >= capacity ||
+      start_len + text_len + reset_len >= capacity - *position)
     return;
   if (start_len)
     memcpy(output + *position, start, start_len);
@@ -530,7 +560,9 @@ static void append_colored_token(char *output, size_t capacity, size_t *position
 const char *colorize_log_message(const char *message) {
   if (!message)
     return message;
-  return colorize_log_message_with_color(message, terminal_should_color_output(STDOUT_FILENO, options_terminal_settings()));
+  return colorize_log_message_with_color(
+      message,
+      terminal_should_color_output(STDOUT_FILENO, options_terminal_settings()));
 }
 
 const char *colorize_log_message_with_color(const char *message, bool enabled) {
@@ -539,7 +571,8 @@ const char *colorize_log_message_with_color(const char *message, bool enabled) {
   }
 
   // Keep concurrent report formatting separate while allowing nested calls.
-  static _Thread_local char buffers[LOG_COLORIZE_SLOT_COUNT][LOG_MSG_BUFFER_SIZE];
+  static _Thread_local char buffers[LOG_COLORIZE_SLOT_COUNT]
+                                   [LOG_MSG_BUFFER_SIZE];
   static _Thread_local int buffer_index = 0;
 
   char *output = buffers[buffer_index];
@@ -557,29 +590,34 @@ const char *colorize_log_message_with_color(const char *message, bool enabled) {
 
     // Try key=value pair first (highest priority pattern)
     size_t key_end = 0, value_start = 0, value_end = 0;
-    if (can_colorize && is_key_value_pair(message, i, &key_end, &value_start, &value_end)) {
+    if (can_colorize &&
+        is_key_value_pair(message, i, &key_end, &value_start, &value_end)) {
       size_t key_len = key_end - i;
       size_t value_len = value_end - value_start;
 
       // Extract key
       char key_buf[LOG_COLORIZE_KEY_BUFFER_SIZE];
-      safe_snprintf(key_buf, sizeof(key_buf), "%.*s", (int)key_len, message + i);
+      safe_snprintf(key_buf, sizeof(key_buf), "%.*s", (int)key_len,
+                    message + i);
 
       // Extract value
       char value_buf[LOG_COLORIZE_VALUE_BUFFER_SIZE];
-      safe_snprintf(value_buf, sizeof(value_buf), "%.*s", (int)value_len, message + value_start);
+      safe_snprintf(value_buf, sizeof(value_buf), "%.*s", (int)value_len,
+                    message + value_start);
 
       // Check if we have enough space for key + equals + value
       // including the bounded color prefixes and resets.
       if (out_pos + key_len + 1 + value_len + 100 < max_size) {
-        append_colored_token(output, max_size, &out_pos, LOG_COLOR_FATAL, key_buf);
+        append_colored_token(output, max_size, &out_pos, LOG_COLOR_FATAL,
+                             key_buf);
 
         // Add uncolored equals sign
         output[out_pos++] = '=';
 
         // Determine value color and add colored value
         log_color_t value_color = get_value_color(value_buf);
-        append_colored_token(output, max_size, &out_pos, value_color, value_buf);
+        append_colored_token(output, max_size, &out_pos, value_color,
+                             value_buf);
       }
       i = value_end - 1;
       continue;
@@ -589,9 +627,11 @@ const char *colorize_log_message_with_color(const char *message, bool enabled) {
     if (can_colorize && is_numeric_pattern(message, i, &end_pos)) {
       size_t pattern_len = end_pos - i;
       char pattern_buf[LOG_COLORIZE_PATTERN_BUFFER_SIZE];
-      safe_snprintf(pattern_buf, sizeof(pattern_buf), "%.*s", (int)pattern_len, message + i);
+      safe_snprintf(pattern_buf, sizeof(pattern_buf), "%.*s", (int)pattern_len,
+                    message + i);
 
-      append_colored_token(output, max_size, &out_pos, LOG_COLOR_GREY, pattern_buf);
+      append_colored_token(output, max_size, &out_pos, LOG_COLOR_GREY,
+                           pattern_buf);
       i = end_pos - 1;
       continue;
     }
@@ -600,9 +640,11 @@ const char *colorize_log_message_with_color(const char *message, bool enabled) {
     if (can_colorize && is_file_path(message, i, &end_pos)) {
       size_t path_len = end_pos - i;
       char path_buf[LOG_COLORIZE_PATH_BUFFER_SIZE];
-      safe_snprintf(path_buf, sizeof(path_buf), "%.*s", (int)path_len, message + i);
+      safe_snprintf(path_buf, sizeof(path_buf), "%.*s", (int)path_len,
+                    message + i);
 
-      append_colored_token(output, max_size, &out_pos, LOG_COLOR_DEBUG, path_buf);
+      append_colored_token(output, max_size, &out_pos, LOG_COLOR_DEBUG,
+                           path_buf);
       i = end_pos - 1;
       continue;
     }
@@ -611,7 +653,8 @@ const char *colorize_log_message_with_color(const char *message, bool enabled) {
     if (can_colorize && is_env_var(message, i, &end_pos)) {
       size_t var_len = end_pos - i;
       char var_buf[LOG_COLORIZE_VAR_BUFFER_SIZE];
-      safe_snprintf(var_buf, sizeof(var_buf), "%.*s", (int)var_len, message + i);
+      safe_snprintf(var_buf, sizeof(var_buf), "%.*s", (int)var_len,
+                    message + i);
 
       append_colored_token(output, max_size, &out_pos, LOG_COLOR_GREY, var_buf);
       i = end_pos - 1;
@@ -622,7 +665,8 @@ const char *colorize_log_message_with_color(const char *message, bool enabled) {
     if (can_colorize && is_url(message, i, &end_pos)) {
       size_t url_len = end_pos - i;
       char url_buf[LOG_COLORIZE_URL_BUFFER_SIZE];
-      safe_snprintf(url_buf, sizeof(url_buf), "%.*s", (int)url_len, message + i);
+      safe_snprintf(url_buf, sizeof(url_buf), "%.*s", (int)url_len,
+                    message + i);
 
       append_colored_token(output, max_size, &out_pos, LOG_COLOR_INFO, url_buf);
       i = end_pos - 1;

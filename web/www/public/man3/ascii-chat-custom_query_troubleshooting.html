@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>custom_query_troubleshooting(3)</title>
   </head>
@@ -65,8 +65,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Query_Tool_Troubleshooting">
           <a class="permalink" href="#Query_Tool_Troubleshooting"
-            >Query Tool Troubleshooting</a
-          >
+          >Query Tool Troubleshooting</a>
         </h1>
         <p class="Pp">
           This guide covers common issues and solutions when using the query
@@ -81,8 +80,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Connection_refused__when_curling_">
             <a class="permalink" href="#Connection_refused__when_curling_">
-              Connection refused&quot; when curling&quot;</a
-            >
+              Connection refused&quot; when curling&quot;</a>
           </h2>
           <p class="Pp">
             <b>Symptom</b>: curl: (7) Failed to connect to localhost port 9999
@@ -130,8 +128,7 @@ lsof -i -P | grep ascii-query</pre>
         <section class="Ss">
           <h2 class="Ss" id="Failed_to_attach_to_process__">
             <a class="permalink" href="#Failed_to_attach_to_process__">
-              Failed to attach to process&quot;&quot;</a
-            >
+              Failed to attach to process&quot;&quot;</a>
           </h2>
           <p class="Pp"><b>macOS - Code signing required</b>:</p>
           <p class="Pp"></p>
@@ -176,8 +173,7 @@ docker run --cap-add=SYS_PTRACE ...</pre>
         <section class="Ss">
           <h2 class="Ss" id="Process_is_already_being_debugged__">
             <a class="permalink" href="#Process_is_already_being_debugged__">
-              Process is already being debugged&quot;&quot;</a
-            >
+              Process is already being debugged&quot;&quot;</a>
           </h2>
           <p class="Pp">Only one debugger can attach at a time. Check for:</p>
           <p class="Pp"></p>
@@ -198,8 +194,7 @@ pkill -f ascii-query-server</pre>
         <section class="Ss">
           <h2 class="Ss" id="Variable_not_found_in_current_scope__">
             <a class="permalink" href="#Variable_not_found_in_current_scope__">
-              Variable not found in current scope&quot;&quot;</a
-            >
+              Variable not found in current scope&quot;&quot;</a>
           </h2>
           <p class="Pp"><b>Causes</b>:</p>
           <p class="Pp"></p>
@@ -239,8 +234,7 @@ pkill -f ascii-query-server</pre>
         <section class="Ss">
           <h2 class="Ss" id="No_debug_info_for_file:line__">
             <a class="permalink" href="#No_debug_info_for_file:line__">
-              No debug info for file:line&quot;&quot;</a
-            >
+              No debug info for file:line&quot;&quot;</a>
           </h2>
           <p class="Pp"><b>Causes</b>:</p>
           <p class="Pp"></p>
@@ -265,8 +259,7 @@ cmake --build build</pre>
         <section class="Ss">
           <h2 class="Ss" id="Timeout_waiting_for_breakpoint__">
             <a class="permalink" href="#Timeout_waiting_for_breakpoint__">
-              Timeout waiting for breakpoint&quot;&quot;</a
-            >
+              Timeout waiting for breakpoint&quot;&quot;</a>
           </h2>
           <p class="Pp"><b>Causes</b>:</p>
           <p class="Pp"></p>
@@ -303,8 +296,7 @@ curl 'localhost:9999/query?file=/full/path/to/src/server.c&amp;line=100&amp;name
         <section class="Ss">
           <h2 class="Ss" id="Performance_Issues">
             <a class="permalink" href="#Performance_Issues"
-              >Performance Issues</a
-            >
+            >Performance Issues</a>
           </h2>
         </section>
         <section class="Ss">
@@ -331,8 +323,7 @@ curl 'localhost:9999/query?file=/full/path/to/src/server.c&amp;line=100&amp;name
             <a
               class="permalink"
               href="#Target_runs_slowly_when_controller_attached"
-              >Target runs slowly when controller attached</a
-            >
+            >Target runs slowly when controller attached</a>
           </h2>
           <p class="Pp">
             LLDB attachment has some overhead. This is expected but should be
@@ -355,8 +346,7 @@ curl 'localhost:9999/query?file=/full/path/to/src/server.c&amp;line=100&amp;name
         <section class="Ss">
           <h2 class="Ss" id="LLDB_not_found__during_CMake_">
             <a class="permalink" href="#LLDB_not_found__during_CMake_">
-              LLDB not found&quot; during CMake&quot;</a
-            >
+              LLDB not found&quot; during CMake&quot;</a>
           </h2>
           <pre>
 # macOS - Install Xcode command line tools
@@ -368,8 +358,7 @@ sudo dnf install lldb-devel        # Fedora</pre>
         <section class="Ss">
           <h2 class="Ss" id="Query_tool_not_built">
             <a class="permalink" href="#Query_tool_not_built"
-              >Query tool not built</a
-            >
+            >Query tool not built</a>
           </h2>
           <p class="Pp">Ensure you enable the option:</p>
           <p class="Pp"></p>
@@ -387,15 +376,13 @@ cmake --build build</pre>
         <section class="Ss">
           <h2 class="Ss" id="Platform-Specific_Issues">
             <a class="permalink" href="#Platform-Specific_Issues"
-              >Platform-Specific Issues</a
-            >
+            >Platform-Specific Issues</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="macOS:_Debugger_was_denied_access__">
             <a class="permalink" href="#macOS:_Debugger_was_denied_access__"
-              >macOS: Debugger was denied access&quot;&quot;</a
-            >
+            >macOS: Debugger was denied access&quot;&quot;</a>
           </h2>
           <p class="Pp">
             System Integrity Protection may block debugging. Either:
@@ -411,8 +398,7 @@ cmake --build build</pre>
         <section class="Ss">
           <h2 class="Ss" id="Linux:_Operation_not_permitted__">
             <a class="permalink" href="#Linux:_Operation_not_permitted__"
-              >Linux: Operation not permitted&quot;&quot;</a
-            >
+            >Linux: Operation not permitted&quot;&quot;</a>
           </h2>
           <p class="Pp">See ptrace restrictions above. Also check:</p>
           <p class="Pp"></p>
@@ -426,8 +412,7 @@ sudo setenforce 0</pre>
         <section class="Ss">
           <h2 class="Ss" id="Windows:_Access_denied__">
             <a class="permalink" href="#Windows:_Access_denied__"
-              >Windows: Access denied&quot;&quot;</a
-            >
+            >Windows: Access denied&quot;&quot;</a>
           </h2>
           <p class="Pp">
             Run as Administrator, or ensure target was started by same user.
@@ -442,8 +427,7 @@ sudo setenforce 0</pre>
         <section class="Ss">
           <h2 class="Ss" id="Enable_debug_logging">
             <a class="permalink" href="#Enable_debug_logging"
-              >Enable debug logging</a
-            >
+            >Enable debug logging</a>
           </h2>
           <pre>
 export LOG_LEVEL=0  # DEBUG level
@@ -452,8 +436,7 @@ export LOG_LEVEL=0  # DEBUG level
         <section class="Ss">
           <h2 class="Ss" id="Check_controller_health">
             <a class="permalink" href="#Check_controller_health"
-              >Check controller health</a
-            >
+            >Check controller health</a>
           </h2>
           <pre>
 curl localhost:9999/
@@ -462,8 +445,7 @@ curl localhost:9999/process</pre>
         <section class="Ss">
           <h2 class="Ss" id="Collect_diagnostic_info">
             <a class="permalink" href="#Collect_diagnostic_info"
-              >Collect diagnostic info</a
-            >
+            >Collect diagnostic info</a>
           </h2>
           <pre>
 # Controller version/state

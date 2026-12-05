@@ -11,21 +11,21 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define DEBUG_NAMED_FINAL_BASE_NAME_BUFFER_SIZE 256
 
-#include <ascii-chat/debug/named.h>
 #include "ascii-chat/debug/named.h"
-#include "libplatform/rwlock.h"
-#include <ascii-chat/util/string.h>
-#include <ascii-chat/source_root.h>
-#include "libplatform/thread.h"
-#include <ascii-chat/uthash.h>
 #include "ascii-chat/log/log.h"
 #include "ascii-chat/util/path.h"
+#include "libplatform/rwlock.h"
+#include "libplatform/thread.h"
+#include <ascii-chat/debug/named.h>
+#include <ascii-chat/source_root.h>
+#include <ascii-chat/uthash.h>
+#include <ascii-chat/util/string.h>
 #include <libplatform/lifecycle.h>
 
+#include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <inttypes.h>
 
 // Hash table growth runs under entries_lock. Memory tracking looks up names
 // under the same lock, so registry metadata must use untracked allocations.
@@ -53,7 +53,8 @@ static char *entry_strdup(const char *s) {
   if (dup) {
     asciichat_error_t strcpy_result = SAFE_STRCPY(dup, len, s);
     if (strcpy_result != ASCIICHAT_OK) {
-      log_error("Failed to duplicate string: %s", asciichat_error_format(NULL, strcpy_result));
+      log_error("Failed to duplicate string: %s",
+                asciichat_error_format(NULL, strcpy_result));
       free(dup);
       return NULL;
     }
@@ -115,8 +116,9 @@ typedef struct {
   size_t capacity;
   named_metadata_entry_t *entries;
   /**
-   * @brief This is the handoff point for named metadata entry. Callers fill `key`, `valid`, `metadata` before passing
-   * it on; consumers read the values during the operation and return ownership only where the member contract
+   * @brief This is the handoff point for named metadata entry. Callers fill
+   * `key`, `valid`, `metadata` before passing it on; consumers read the values
+   * during the operation and return ownership only where the member contract
    * explicitly says they do.
    */
 } named_metadata_cache_t;
@@ -138,11 +140,14 @@ static int metadata_compare(const void *left, const void *right) {
   return (a > b) - (a < b);
 }
 
-static bool metadata_copy_entry(const named_entry_t *entry, named_metadata_t *output) {
+static bool metadata_copy_entry(const named_entry_t *entry,
+                                named_metadata_t *output) {
   const char *name = entry->name ? entry->name : "?";
   const char *type = entry->type ? entry->type : "object";
   const char *format = entry->format_spec ? entry->format_spec : "0x%tx";
-  if (strlen(name) >= sizeof(output->name) || strlen(type) >= sizeof(output->type) || strlen(format) >= sizeof(output->format))
+  if (strlen(name) >= sizeof(output->name) ||
+      strlen(type) >= sizeof(output->type) ||
+      strlen(format) >= sizeof(output->format))
     return false;
   memcpy(output->name, name, strlen(name) + 1);
   memcpy(output->type, type, strlen(type) + 1);
@@ -151,7 +156,8 @@ static bool metadata_copy_entry(const named_entry_t *entry, named_metadata_t *ou
 }
 
 static named_metadata_cache_t *metadata_snapshot(void) {
-  if (!g_metadata_tls_ready || !lifecycle_is_initialized(&g_named_registry.lifecycle))
+  if (!g_metadata_tls_ready ||
+      !lifecycle_is_initialized(&g_named_registry.lifecycle))
     return NULL;
   named_metadata_cache_t *cache = g_thread_metadata;
   if (cache && cache->revision == atomic_load(&g_metadata_revision))
@@ -168,32 +174,39 @@ static named_metadata_cache_t *metadata_snapshot(void) {
     g_thread_metadata = cache;
   }
   bool acquired = false;
-  if (rwlock_tryrdlock(&g_named_registry.entries_lock, &acquired) != ASCIICHAT_OK || !acquired)
+  if (rwlock_tryrdlock(&g_named_registry.entries_lock, &acquired) !=
+          ASCIICHAT_OK ||
+      !acquired)
     return NULL;
   size_t required = HASH_COUNT(g_named_registry.entries);
   rwlock_rdunlock(&g_named_registry.entries_lock);
   if (required > cache->capacity) {
     if (required > SIZE_MAX / sizeof(*cache->entries))
       return NULL;
-    named_metadata_entry_t *entries = UNTRACKED_MALLOC(required * sizeof(*entries), named_metadata_entry_t *);
+    named_metadata_entry_t *entries =
+        UNTRACKED_MALLOC(required * sizeof(*entries), named_metadata_entry_t *);
     if (!entries)
       return NULL;
     UNTRACKED_FREE(cache->entries);
     cache->entries = entries;
     cache->capacity = required;
   }
-  if (rwlock_tryrdlock(&g_named_registry.entries_lock, &acquired) != ASCIICHAT_OK || !acquired)
+  if (rwlock_tryrdlock(&g_named_registry.entries_lock, &acquired) !=
+          ASCIICHAT_OK ||
+      !acquired)
     return NULL;
   if (HASH_COUNT(g_named_registry.entries) > cache->capacity) {
     rwlock_rdunlock(&g_named_registry.entries_lock);
     return NULL;
   }
   cache->count = 0;
-  for (named_entry_t *entry = g_named_registry.entries; entry; entry = entry->hh.next) {
+  for (named_entry_t *entry = g_named_registry.entries; entry;
+       entry = entry->hh.next) {
     // An initializer and owner can register the same address. Keep the latest
     // hash entry, matching HASH_FIND, rather than returning an older alias.
     named_entry_t *latest = NULL;
-    HASH_FIND(hh, g_named_registry.entries, &entry->key, sizeof(entry->key), latest);
+    HASH_FIND(hh, g_named_registry.entries, &entry->key, sizeof(entry->key),
+              latest);
     if (latest != entry)
       continue;
     named_metadata_entry_t *copy = &cache->entries[cache->count++];
@@ -203,7 +216,8 @@ static named_metadata_cache_t *metadata_snapshot(void) {
   cache->revision = atomic_load(&g_metadata_revision);
   rwlock_rdunlock(&g_named_registry.entries_lock);
   if (cache->count > 1)
-    qsort(cache->entries, cache->count, sizeof(*cache->entries), metadata_compare);
+    qsort(cache->entries, cache->count, sizeof(*cache->entries),
+          metadata_compare);
   return cache;
 }
 
@@ -217,7 +231,9 @@ bool named_metadata_copy(uintptr_t key, named_metadata_t *output) {
     if (!lifecycle_is_initialized(&g_named_registry.lifecycle))
       return false;
     bool acquired = false;
-    if (rwlock_tryrdlock(&g_named_registry.entries_lock, &acquired) != ASCIICHAT_OK || !acquired)
+    if (rwlock_tryrdlock(&g_named_registry.entries_lock, &acquired) !=
+            ASCIICHAT_OK ||
+        !acquired)
       return false;
     named_entry_t *entry = NULL;
     HASH_FIND(hh, g_named_registry.entries, &key, sizeof(key), entry);
@@ -226,7 +242,10 @@ bool named_metadata_copy(uintptr_t key, named_metadata_t *output) {
     return copied;
   }
   named_metadata_entry_t lookup = {.key = key};
-  const named_metadata_entry_t *entry = cache->count ? bsearch(&lookup, cache->entries, cache->count, sizeof(*cache->entries), metadata_compare) : NULL;
+  const named_metadata_entry_t *entry =
+      cache->count ? bsearch(&lookup, cache->entries, cache->count,
+                             sizeof(*cache->entries), metadata_compare)
+                   : NULL;
   if (!entry || !entry->valid)
     return false;
   *output = entry->metadata;
@@ -248,7 +267,8 @@ asciichat_error_t named_init(void) {
     return ASCIICHAT_OK; // Continue even if rwlock init fails
   }
 
-  g_metadata_tls_ready = platform_tls_key_create(&g_metadata_tls, metadata_cache_destroy) == 0;
+  g_metadata_tls_ready =
+      platform_tls_key_create(&g_metadata_tls, metadata_cache_destroy) == 0;
   atomic_fetch_add(&g_metadata_revision, 1);
   lifecycle_init_commit(&g_named_registry.lifecycle);
   return ASCIICHAT_OK;
@@ -285,9 +305,10 @@ void named_destroy(void) {
 }
 
 /**
- * @brief Owns the temporary storage used by named metadata cache. The data pointers and size or cursor fields describe
- * the live portion of the allocation; callers must use the type's cleanup path when the buffer or queue is no longer
- * needed.
+ * @brief Owns the temporary storage used by named metadata cache. The data
+ * pointers and size or cursor fields describe the live portion of the
+ * allocation; callers must use the type's cleanup path when the buffer or queue
+ * is no longer needed.
  * @brief Lock-free atomic counters for unique naming
  */
 static uint64_t mutex_counter = 0;
@@ -298,19 +319,25 @@ static _Atomic uint64_t named_generation = 0;
 
 /**
  * @brief Initialize a named registry entry with all fields
- * @note Assumes entry->name is already set (may be pre-allocated or via entry_strdup)
+ * @note Assumes entry->name is already set (may be pre-allocated or via
+ * entry_strdup)
  */
-static void named_entry_init(named_entry_t *entry, const char *type, const char *format_spec, const char *file, int line, const char *func) {
+static void named_entry_init(named_entry_t *entry, const char *type,
+                             const char *format_spec, const char *file,
+                             int line, const char *func) {
   entry->generation = ++named_generation;
   entry->type = entry_strdup(type);
   entry->format_spec = entry_strdup(format_spec);
-  entry->file = file ? entry_strdup(extract_project_relative_path(file, ASCIICHAT_OWNED_SOURCE_DIRS)) : NULL;
+  entry->file = file ? entry_strdup(extract_project_relative_path(
+                           file, ASCIICHAT_OWNED_SOURCE_DIRS))
+                     : NULL;
   entry->line = line;
   entry->func = func ? entry_strdup(func) : NULL;
 }
 
 /**
- * @brief Look up a registered name by key (internal helper for parent resolution)
+ * @brief Look up a registered name by key (internal helper for parent
+ * resolution)
  * @param parent_key The key to look up
  * @return The registered name or NULL if not found
  * @note Caller must hold read lock
@@ -319,11 +346,15 @@ static const char *named_lookup_name_unlocked(uintptr_t parent_key) {
   if (parent_key == 0)
     return NULL;
   named_entry_t *entry = NULL;
-  HASH_FIND(hh, g_named_registry.entries, &parent_key, sizeof(uintptr_t), entry);
+  HASH_FIND(hh, g_named_registry.entries, &parent_key, sizeof(uintptr_t),
+            entry);
   return entry ? entry->name : NULL;
 }
 
-const char *named_register(uintptr_t key, const char *base_name, const char *type, const char *format_spec, const char *file, int line, const char *func, uintptr_t parent_key) {
+const char *named_register(uintptr_t key, const char *base_name,
+                           const char *type, const char *format_spec,
+                           const char *file, int line, const char *func,
+                           uintptr_t parent_key) {
 #ifdef NDEBUG
   // In release builds, skip debug registry and return the base name
   return base_name ? base_name : "?";
@@ -345,7 +376,8 @@ const char *named_register(uintptr_t key, const char *base_name, const char *typ
     rwlock_rdunlock(&g_named_registry.entries_lock);
 
     if (parent_name) {
-      snprintf(final_base_name, sizeof(final_base_name), "%s#%s", parent_name, base_name);
+      snprintf(final_base_name, sizeof(final_base_name), "%s#%s", parent_name,
+               base_name);
     } else {
       // Parent not found, fall back to base name
       snprintf(final_base_name, sizeof(final_base_name), "%s", base_name);
@@ -354,7 +386,8 @@ const char *named_register(uintptr_t key, const char *base_name, const char *typ
     snprintf(final_base_name, sizeof(final_base_name), "%s", base_name);
   }
 
-  // Generate unique name using atomic counters (only for non-hierarchical names)
+  // Generate unique name using atomic counters (only for non-hierarchical
+  // names)
   char name_buffer[DEBUG_NAMED_NAME_BUFFER_SIZE];
   if (parent_key == 0) {
     uint64_t counter = 0;
@@ -367,7 +400,8 @@ const char *named_register(uintptr_t key, const char *base_name, const char *typ
     } else if (strcmp(type, "atomic") == 0) {
       counter = __sync_fetch_and_add(&atomic_counter, 1);
     }
-    snprintf(name_buffer, sizeof(name_buffer), "%s.%" PRIu64, final_base_name, counter);
+    snprintf(name_buffer, sizeof(name_buffer), "%s.%" PRIu64, final_base_name,
+             counter);
   } else {
     // Hierarchical names don't get counters - parent already has one
     snprintf(name_buffer, sizeof(name_buffer), "%s", final_base_name);
@@ -383,7 +417,9 @@ const char *named_register(uintptr_t key, const char *base_name, const char *typ
   named_entry_init(entry, type, format_spec, file, line, func);
 
   // Only hold lock for the hash table operation
-  log_dev("[NAMED_REGISTER_LOCK_1] About to acquire entries_lock for key=%p type=%s", (void *)key, type);
+  log_dev("[NAMED_REGISTER_LOCK_1] About to acquire entries_lock for key=%p "
+          "type=%s",
+          (void *)key, type);
   rwlock_wrlock(&g_named_registry.entries_lock);
   HASH_ADD(hh, g_named_registry.entries, key, sizeof(uintptr_t), entry);
   atomic_fetch_add(&g_metadata_revision, 1);
@@ -393,7 +429,10 @@ const char *named_register(uintptr_t key, const char *base_name, const char *typ
   return entry->name;
 }
 
-const char *named_register_fmt(uintptr_t key, const char *type, const char *format_spec, const char *file, int line, const char *func, const char *fmt, ...) {
+const char *named_register_fmt(uintptr_t key, const char *type,
+                               const char *format_spec, const char *file,
+                               int line, const char *func, const char *fmt,
+                               ...) {
   if (!type || !format_spec || !fmt) {
     return "?";
   }
@@ -469,7 +508,8 @@ const char *named_update_name(uintptr_t key, const char *new_base_name) {
   if (!new_base_name || !lifecycle_is_initialized(&g_named_registry.lifecycle))
     return NULL;
   char name[MAX_NAME_LEN];
-  snprintf(name, sizeof(name), "%s.%" PRIu64, new_base_name, ++named_generation);
+  snprintf(name, sizeof(name), "%s.%" PRIu64, new_base_name,
+           ++named_generation);
   char *replacement = entry_strdup(name);
   if (!replacement)
     return NULL;
@@ -515,7 +555,8 @@ bool named_registry_has_type(const char *type, size_t length) {
     return false;
   for (size_t i = 0; i < cache->count; ++i) {
     const named_metadata_entry_t *entry = &cache->entries[i];
-    if (entry->valid && strlen(entry->metadata.type) == length && memcmp(entry->metadata.type, type, length) == 0)
+    if (entry->valid && strlen(entry->metadata.type) == length &&
+        memcmp(entry->metadata.type, type, length) == 0)
       return true;
   }
   return false;
@@ -567,12 +608,15 @@ const char *named_describe(uintptr_t key, const char *type_hint) {
     const char *type = entry->type ? entry->type : type_hint;
     const char *name = entry->name ? entry->name : "unknown";
     if (entry->file && entry->func && entry->line > 0) {
-      snprintf(buffer, sizeof(buffer), "%s/%s (0x%tx) @ %s:%d:%s()", type, name, (ptrdiff_t)key, entry->file, entry->line, entry->func);
+      snprintf(buffer, sizeof(buffer), "%s/%s (0x%tx) @ %s:%d:%s()", type, name,
+               (ptrdiff_t)key, entry->file, entry->line, entry->func);
     } else {
-      snprintf(buffer, sizeof(buffer), "%s/%s (0x%tx)", type, name, (ptrdiff_t)key);
+      snprintf(buffer, sizeof(buffer), "%s/%s (0x%tx)", type, name,
+               (ptrdiff_t)key);
     }
   } else {
-    snprintf(buffer, sizeof(buffer), "%s (0x%tx)", type_hint ? type_hint : "unknown", (ptrdiff_t)key);
+    snprintf(buffer, sizeof(buffer), "%s (0x%tx)",
+             type_hint ? type_hint : "unknown", (ptrdiff_t)key);
   }
 
   return buffer;
@@ -587,15 +631,18 @@ typedef struct {
   uintptr_t key;
   char name[MAX_NAME_LEN];
   /**
-   * @brief named iter entry keeps the values that move through the subsystem: `key`. Some members are pointers into
-   * caller- or subsystem-owned memory, so lifetime follows the API that populated them rather than the struct copy
+   * @brief named iter entry keeps the values that move through the subsystem:
+   * `key`. Some members are pointers into caller- or subsystem-owned memory, so
+   * lifetime follows the API that populated them rather than the struct copy
    * itself.
    */
 } named_iter_entry_t;
 
-asciichat_error_t named_registry_for_each(named_iter_callback_t callback, void *user_data, bool *completed) {
+asciichat_error_t named_registry_for_each(named_iter_callback_t callback,
+                                          void *user_data, bool *completed) {
   if (!callback || !completed)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Registry iteration requires a callback");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Registry iteration requires a callback");
   *completed = false;
   // Logging also enumerates names during startup and teardown.
   if (!lifecycle_is_initialized(&g_named_registry.lifecycle)) {
@@ -603,7 +650,8 @@ asciichat_error_t named_registry_for_each(named_iter_callback_t callback, void *
     return ASCIICHAT_OK;
   }
   bool acquired = false;
-  asciichat_error_t err = rwlock_tryrdlock(&g_named_registry.entries_lock, &acquired);
+  asciichat_error_t err =
+      rwlock_tryrdlock(&g_named_registry.entries_lock, &acquired);
   if (err != ASCIICHAT_OK || !acquired)
     return err;
   size_t capacity = HASH_COUNT(g_named_registry.entries);
@@ -615,7 +663,8 @@ asciichat_error_t named_registry_for_each(named_iter_callback_t callback, void *
   if (capacity > SIZE_MAX / sizeof(named_iter_entry_t))
     return SET_ERRNO(ERROR_MEMORY, "Named registry snapshot size overflow");
   // Snapshot metadata must not re-enter the registry through memory tracking.
-  named_iter_entry_t *entries = UNTRACKED_MALLOC(capacity * sizeof(*entries), named_iter_entry_t *);
+  named_iter_entry_t *entries =
+      UNTRACKED_MALLOC(capacity * sizeof(*entries), named_iter_entry_t *);
   if (!entries)
     return SET_ERRNO(ERROR_MEMORY, "Cannot allocate named registry snapshot");
   err = rwlock_tryrdlock(&g_named_registry.entries_lock, &acquired);
@@ -650,9 +699,13 @@ asciichat_error_t named_registry_for_each(named_iter_callback_t callback, void *
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t named_registry_try_snapshot(size_t capacity, size_t *required, bool *completed, named_snapshot_fn copy, void *data) {
+asciichat_error_t named_registry_try_snapshot(size_t capacity, size_t *required,
+                                              bool *completed,
+                                              named_snapshot_fn copy,
+                                              void *data) {
   if (!required || !completed || !copy)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid protected registry snapshot");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid protected registry snapshot");
   *completed = false;
   *required = 0;
   if (!lifecycle_is_initialized(&g_named_registry.lifecycle)) {
@@ -660,7 +713,8 @@ asciichat_error_t named_registry_try_snapshot(size_t capacity, size_t *required,
     return ASCIICHAT_OK;
   }
   bool acquired = false;
-  asciichat_error_t result = rwlock_tryrdlock(&g_named_registry.entries_lock, &acquired);
+  asciichat_error_t result =
+      rwlock_tryrdlock(&g_named_registry.entries_lock, &acquired);
   if (result != ASCIICHAT_OK || !acquired)
     return result;
   *required = HASH_COUNT(g_named_registry.entries);
@@ -673,11 +727,16 @@ asciichat_error_t named_registry_try_snapshot(size_t capacity, size_t *required,
   return ASCIICHAT_OK;
 }
 
-bool named_registry_read(uintptr_t key, const char *type, void (*read_object)(uintptr_t, void *), void *user_data) {
-  if (!type || !read_object || !lifecycle_is_initialized(&g_named_registry.lifecycle))
+bool named_registry_read(uintptr_t key, const char *type,
+                         void (*read_object)(uintptr_t, void *),
+                         void *user_data) {
+  if (!type || !read_object ||
+      !lifecycle_is_initialized(&g_named_registry.lifecycle))
     return false;
   bool acquired = false;
-  if (rwlock_tryrdlock(&g_named_registry.entries_lock, &acquired) != ASCIICHAT_OK || !acquired)
+  if (rwlock_tryrdlock(&g_named_registry.entries_lock, &acquired) !=
+          ASCIICHAT_OK ||
+      !acquired)
     return false;
   named_entry_t *entry = NULL;
   HASH_FIND(hh, g_named_registry.entries, &key, sizeof(key), entry);
@@ -713,10 +772,12 @@ bool named_fd_metadata_copy(int fd, named_metadata_t *output) {
 }
 
 bool named_packet_metadata_copy(int packet_type, named_metadata_t *output) {
-  return packet_type >= 0 && named_metadata_copy(encode_pkt_type_key(packet_type), output);
+  return packet_type >= 0 &&
+         named_metadata_copy(encode_pkt_type_key(packet_type), output);
 }
 
-const char *named_register_fd(int fd, const char *name, const char *file, int line, const char *func) {
+const char *named_register_fd(int fd, const char *name, const char *file,
+                              int line, const char *func) {
   if (fd < 0) {
     return "?";
   }
@@ -785,7 +846,8 @@ const char *named_get_fd_format_spec(int fd) {
   return result;
 }
 
-const char *named_register_packet_type(int pkt_type, const char *file, int line, const char *func) {
+const char *named_register_packet_type(int pkt_type, const char *file, int line,
+                                       const char *func) {
   if (pkt_type < 0) {
     return "?";
   }
@@ -859,7 +921,9 @@ void named_print_hash_stats(void) {
     return;
   rwlock_rdlock(&g_named_registry.entries_lock);
   size_t entries = HASH_COUNT(g_named_registry.entries);
-  size_t buckets = g_named_registry.entries ? g_named_registry.entries->hh.tbl->num_buckets : 0;
+  size_t buckets = g_named_registry.entries
+                       ? g_named_registry.entries->hh.tbl->num_buckets
+                       : 0;
   rwlock_rdunlock(&g_named_registry.entries_lock);
   log_plain("Named registry: entries=%zu buckets=%zu", entries, buckets);
 }

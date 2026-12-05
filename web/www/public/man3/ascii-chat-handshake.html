@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>handshake(3)</title>
   </head>
@@ -141,8 +141,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F91D; Cryptographic handshake implementation for key exchange and
@@ -212,8 +211,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Phase_0:_Algorithm_Negotiation">
             <a class="permalink" href="#Phase_0:_Algorithm_Negotiation"
-              >Phase 0: Algorithm Negotiation</a
-            >
+            >Phase 0: Algorithm Negotiation</a>
           </h2>
           <p class="Pp"><b>Client &#x2192; Server: CRYPTO_CAPABILITIES</b></p>
           <ul class="Bl-bullet">
@@ -292,8 +290,7 @@ typedef struct {
         <section class="Ss">
           <h2 class="Ss" id="Phase_1:_Key_Exchange_Init_(Server_">
             <a class="permalink" href="#Phase_1:_Key_Exchange_Init_(Server_"
-              >Phase 1: Key Exchange Init (Server &#x2192; Client)</a
-            >
+            >Phase 1: Key Exchange Init (Server &#x2192; Client)</a>
           </h2>
           <p class="Pp"><b>Server sends: CRYPTO_KEY_EXCHANGE_INIT</b></p>
           <p class="Pp"></p>
@@ -354,8 +351,7 @@ typedef struct {
         <section class="Ss">
           <h2 class="Ss" id="Phase_2:_Key_Exchange_Response_(Client_">
             <a class="permalink" href="#Phase_2:_Key_Exchange_Response_(Client_"
-              >Phase 2: Key Exchange Response (Client &#x2192; Server)</a
-            >
+            >Phase 2: Key Exchange Response (Client &#x2192; Server)</a>
           </h2>
           <p class="Pp"><b>Client sends: CRYPTO_KEY_EXCHANGE_RESP</b></p>
           <p class="Pp"></p>
@@ -414,8 +410,7 @@ typedef struct {
             <a
               class="permalink"
               href="#Phase_3:_Authentication_Challenge_(Server_"
-              >Phase 3: Authentication Challenge (Server &#x2192; Client)</a
-            >
+            >Phase 3: Authentication Challenge (Server &#x2192; Client)</a>
           </h2>
           <p class="Pp"><b>Server sends: CRYPTO_AUTH_CHALLENGE</b></p>
           <p class="Pp"></p>
@@ -434,14 +429,12 @@ typedef struct {
           <p class="Pp"><b>Flags</b>:</p>
           <ul class="Bl-bullet">
             <li>
-              <b>AUTH_REQUIRE_PASSWORD</b> (0x01)<b
-                >: Server requires password authentication</b
-              >
+              <b>AUTH_REQUIRE_PASSWORD</b> (0x01)<b>: Server requires password
+                authentication</b>
             </li>
             <li>
-              <b>AUTH_REQUIRE_CLIENT_KEY</b> (0x02)<b
-                >: Server requires client key authentication (whitelist)</b
-              >
+              <b>AUTH_REQUIRE_CLIENT_KEY</b> (0x02)<b>: Server requires client
+                key authentication (whitelist)</b>
             </li>
           </ul>
           <p class="Pp"><b>Client Processing</b>:</p>
@@ -483,8 +476,7 @@ typedef struct {
             <a
               class="permalink"
               href="#Phase_4:_Authentication_Response_(Client_"
-              >Phase 4: Authentication Response (Client &#x2192; Server)</a
-            >
+            >Phase 4: Authentication Response (Client &#x2192; Server)</a>
           </h2>
           <p class="Pp"><b>Client sends: CRYPTO_AUTH_RESPONSE</b></p>
           <p class="Pp"></p>
@@ -550,9 +542,8 @@ typedef struct {
             <a
               class="permalink"
               href="#Phase_5:_Server_Authentication_(Optional_-_Server_"
-              >Phase 5: Server Authentication (Optional - Server &#x2192;
-              Client)</a
-            >
+            >Phase 5: Server Authentication (Optional - Server &#x2192;
+              Client)</a>
           </h2>
           <p class="Pp"><b>Server sends: CRYPTO_SERVER_AUTH_RESP</b></p>
           <p class="Pp"></p>
@@ -596,8 +587,7 @@ typedef struct {
         <section class="Ss">
           <h2 class="Ss" id="Phase_6:_Handshake_Complete_(Server_">
             <a class="permalink" href="#Phase_6:_Handshake_Complete_(Server_"
-              >Phase 6: Handshake Complete (Server &#x2192; Client)</a
-            >
+            >Phase 6: Handshake Complete (Server &#x2192; Client)</a>
           </h2>
           <p class="Pp"><b>Server sends: CRYPTO_HANDSHAKE_COMPLETE</b></p>
           <p class="Pp"></p>
@@ -634,8 +624,9 @@ typedef struct {
               packet_is_handshake_type() check)
             </li>
             <li>
-              Encryption is automatic via <b>send_packet_secure()</b><b> / </b
-              ><b>receive_packet_secure()</b><b></b>
+              Encryption is automatic via <b>send_packet_secure()</b><b>
+                /
+              </b><b>receive_packet_secure()</b><b></b>
             </li>
           </ul>
         </section>
@@ -689,14 +680,12 @@ ANY &#x2192; FAILED (on error)</pre>
       <section class="Sh">
         <h1 class="Sh" id="Authentication_Methods">
           <a class="permalink" href="#Authentication_Methods"
-            >Authentication Methods</a
-          >
+          >Authentication Methods</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Password_Authentication">
             <a class="permalink" href="#Password_Authentication"
-              >Password Authentication</a
-            >
+            >Password Authentication</a>
           </h2>
           <p class="Pp">
             Password-based authentication uses Argon2id key derivation:
@@ -754,8 +743,7 @@ crypto_generichash_final(&amp;state, hmac, 32);
         <section class="Ss">
           <h2 class="Ss" id="Client_Key_Authentication">
             <a class="permalink" href="#Client_Key_Authentication"
-              >Client Key Authentication</a
-            >
+            >Client Key Authentication</a>
           </h2>
           <p class="Pp">
             SSH Ed25519 key-based authentication for client identity:
@@ -812,8 +800,7 @@ if (!client_authorized &amp;&amp; require_client_auth) {
         <section class="Ss">
           <h2 class="Ss" id="Server_Identity_Verification">
             <a class="permalink" href="#Server_Identity_Verification"
-              >Server Identity Verification</a
-            >
+            >Server Identity Verification</a>
           </h2>
           <p class="Pp">
             Server identity verification via known_hosts (TOFU - Trust On First
@@ -995,8 +982,7 @@ if (server_has_identity_key) {
       <section class="Sh">
         <h1 class="Sh" id="Security_Considerations">
           <a class="permalink" href="#Security_Considerations"
-            >Security Considerations</a
-          >
+          >Security Considerations</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Forward_Secrecy">
@@ -1093,8 +1079,7 @@ if (server_has_identity_key) {
         <section class="Ss">
           <h2 class="Ss" id="Timing_Attack_Resistance">
             <a class="permalink" href="#Timing_Attack_Resistance"
-              >Timing Attack Resistance</a
-            >
+            >Timing Attack Resistance</a>
           </h2>
           <p class="Pp"><b>Constant-Time Operations</b>:</p>
           <ul class="Bl-bullet">
@@ -1112,8 +1097,7 @@ if (server_has_identity_key) {
         <section class="Ss">
           <h2 class="Ss" id="Server-Side_Handshake">
             <a class="permalink" href="#Server-Side_Handshake"
-              >Server-Side Handshake</a
-            >
+            >Server-Side Handshake</a>
           </h2>
           <pre>// Initialize server handshake context
 crypto_handshake_context_t ctx;
@@ -1199,8 +1183,7 @@ err = crypto_handshake_set_parameters(&amp;ctx, &amp;params);</pre>
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -1210,13 +1193,12 @@ err = crypto_handshake_set_parameters(&amp;ctx, &amp;params);</pre>
             <a
               class="permalink"
               href="#typedef_struct_crypto_handshake_context_t_crypto_handshake_context_t"
-              >typedef struct crypto_handshake_context_t
-              crypto_handshake_context_t</a
-            >
+            >typedef struct crypto_handshake_context_t
+              crypto_handshake_context_t</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/crypto/handshake/common.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/handshake/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Cryptographic handshake context structure. Manages the complete
@@ -1265,18 +1247,16 @@ err = crypto_handshake_set_parameters(&amp;ctx, &amp;params);</pre>
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
-            <a class="permalink" href="#enum_"
-              >enum <b>crypto_handshake_state_t</b></a
-            >
+            <a class="permalink" href="#enum_">enum <b
+              >crypto_handshake_state_t</b></a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/crypto/handshake/common.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/handshake/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Cryptographic handshake state enumeration. Represents the current
@@ -1289,39 +1269,39 @@ err = crypto_handshake_set_parameters(&amp;ctx, &amp;params);</pre>
           </p>
           <dl class="Bl-tag">
             <dt id="CRYPTO_HANDSHAKE_DISABLED">
-              <a class="permalink" href="#CRYPTO_HANDSHAKE_DISABLED"
-                ><b><i>CRYPTO_HANDSHAKE_DISABLED </i></b></a
-              >
+              <a class="permalink" href="#CRYPTO_HANDSHAKE_DISABLED"><b><i
+                  >CRYPTO_HANDSHAKE_DISABLED
+                  </i></b></a>
             </dt>
             <dd>No encryption (handshake disabled)</dd>
             <dt id="CRYPTO_HANDSHAKE_INIT">
-              <a class="permalink" href="#CRYPTO_HANDSHAKE_INIT"
-                ><b><i>CRYPTO_HANDSHAKE_INIT </i></b></a
-              >
+              <a class="permalink" href="#CRYPTO_HANDSHAKE_INIT"><b><i
+                  >CRYPTO_HANDSHAKE_INIT
+                  </i></b></a>
             </dt>
             <dd>Initial state (ready to start handshake)</dd>
             <dt id="CRYPTO_HANDSHAKE_KEY_EXCHANGE">
-              <a class="permalink" href="#CRYPTO_HANDSHAKE_KEY_EXCHANGE"
-                ><b><i>CRYPTO_HANDSHAKE_KEY_EXCHANGE </i></b></a
-              >
+              <a class="permalink" href="#CRYPTO_HANDSHAKE_KEY_EXCHANGE"><b><i
+                  >CRYPTO_HANDSHAKE_KEY_EXCHANGE
+                  </i></b></a>
             </dt>
             <dd>DH key exchange in progress</dd>
             <dt id="CRYPTO_HANDSHAKE_AUTHENTICATING">
-              <a class="permalink" href="#CRYPTO_HANDSHAKE_AUTHENTICATING"
-                ><b><i>CRYPTO_HANDSHAKE_AUTHENTICATING </i></b></a
-              >
+              <a class="permalink" href="#CRYPTO_HANDSHAKE_AUTHENTICATING"><b><i
+                  >CRYPTO_HANDSHAKE_AUTHENTICATING
+                  </i></b></a>
             </dt>
             <dd>Authentication challenge/response</dd>
             <dt id="CRYPTO_HANDSHAKE_READY">
-              <a class="permalink" href="#CRYPTO_HANDSHAKE_READY"
-                ><b><i>CRYPTO_HANDSHAKE_READY </i></b></a
-              >
+              <a class="permalink" href="#CRYPTO_HANDSHAKE_READY"><b><i
+                  >CRYPTO_HANDSHAKE_READY
+                  </i></b></a>
             </dt>
             <dd>Handshake complete, encryption ready</dd>
             <dt id="CRYPTO_HANDSHAKE_FAILED">
-              <a class="permalink" href="#CRYPTO_HANDSHAKE_FAILED"
-                ><b><i>CRYPTO_HANDSHAKE_FAILED </i></b></a
-              >
+              <a class="permalink" href="#CRYPTO_HANDSHAKE_FAILED"><b><i
+                  >CRYPTO_HANDSHAKE_FAILED
+                  </i></b></a>
             </dt>
             <dd>Handshake failed (cannot recover)</dd>
           </dl>

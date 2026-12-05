@@ -1,15 +1,7 @@
 import { expect, test } from "@playwright/test";
-import {
-  getRandomPort,
-  NativeClientFixture,
-  ServerFixture,
-  expectMeaningful60Fps,
-} from "./server-fixture";
+import { expectMeaningful60Fps, getRandomPort, NativeClientFixture, ServerFixture } from "./server-fixture";
 
-test("native CLI producer and browser WebSocket client render near 60 FPS", async ({
-  page,
-  context,
-}) => {
+test("native CLI producer and browser WebSocket client render near 60 FPS", async ({ page, context }) => {
   test.setTimeout(45_000);
   const server = new ServerFixture(getRandomPort(), ["--max-clients", "2"]);
   const cli = new NativeClientFixture(server.getPort(), 60, [

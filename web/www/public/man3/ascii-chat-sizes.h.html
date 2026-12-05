@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>sizes.h(3)</title>
   </head>
@@ -73,8 +73,7 @@
             #define <b>GPG_SIGNATURE_PACKET_CAPACITY</b> 512
             <br />
             #define <b>ED25519_SIGNATURE_PART_SIZE</b> (<b
-              >ED25519_SIGNATURE_SIZE</b
-            >
+            >ED25519_SIGNATURE_SIZE</b>
             / 2)
             <br />
             #define <b>SERVER_AUTH_RESPONSE_SIZE</b> <b>AUTH_HMAC_SIZE</b>
@@ -85,8 +84,7 @@
             #define <b>GPG_FINGERPRINT_SIZE</b> 20
             <br />
             #define <b>GPG_FINGERPRINT_HEX_BUFFER_SIZE</b> (<b
-              >GPG_FINGERPRINT_SIZE</b
-            >
+            >GPG_FINGERPRINT_SIZE</b>
             * 2 + 1)
             <br />
             #define <b>GPG_KEY_ID_SIZE</b> 8
@@ -302,15 +300,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_AES256_DERIVED_SIZE___(">
             <a class="permalink" href="#_define_AES256_DERIVED_SIZE___("
-              >#define AES256_DERIVED_SIZE (<b>AES256_KEY_SIZE</b> +
-              <b>AES_IV_SIZE</b>)</a
-            >
+            >#define AES256_DERIVED_SIZE (<b>AES256_KEY_SIZE</b> +
+              <b>AES_IV_SIZE</b>)</a>
           </h2>
           <p class="Pp">
             AES-256 key + IV derived size in bytes (for bcrypt_pbkdf).
@@ -320,8 +316,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_AES256_KEY_SIZE___32">
             <a class="permalink" href="#_define_AES256_KEY_SIZE___32"
-              >#define AES256_KEY_SIZE 32</a
-            >
+            >#define AES256_KEY_SIZE 32</a>
           </h2>
           <p class="Pp">AES-256 key size in bytes.</p>
           <p class="Pp">Definition at line <b>51</b> of file <b>sizes.h</b>.</p>
@@ -329,8 +324,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_AES_IV_SIZE___16">
             <a class="permalink" href="#_define_AES_IV_SIZE___16"
-              >#define AES_IV_SIZE 16</a
-            >
+            >#define AES_IV_SIZE 16</a>
           </h2>
           <p class="Pp">AES initialization vector (IV) size in bytes.</p>
           <p class="Pp">Definition at line <b>53</b> of file <b>sizes.h</b>.</p>
@@ -338,8 +332,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_ARGON2ID_SALT_SIZE___32">
             <a class="permalink" href="#_define_ARGON2ID_SALT_SIZE___32"
-              >#define ARGON2ID_SALT_SIZE 32</a
-            >
+            >#define ARGON2ID_SALT_SIZE 32</a>
           </h2>
           <p class="Pp">Argon2id salt size in bytes.</p>
           <p class="Pp">Definition at line <b>47</b> of file <b>sizes.h</b>.</p>
@@ -352,8 +345,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_AUTH_CHALLENGE_FLAGS_SIZE___1">
             <a class="permalink" href="#_define_AUTH_CHALLENGE_FLAGS_SIZE___1"
-              >#define AUTH_CHALLENGE_FLAGS_SIZE 1</a
-            >
+            >#define AUTH_CHALLENGE_FLAGS_SIZE 1</a>
           </h2>
           <p class="Pp">Authentication flags size (1 byte).</p>
           <p class="Pp">
@@ -367,11 +359,9 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_AUTH_CHALLENGE_PACKET_SIZE___(">
             <a class="permalink" href="#_define_AUTH_CHALLENGE_PACKET_SIZE___("
-              >#define AUTH_CHALLENGE_PACKET_SIZE (<b
-                >AUTH_CHALLENGE_FLAGS_SIZE</b
-              >
-              + <b>AUTH_CHALLENGE_SIZE</b>)</a
-            >
+            >#define AUTH_CHALLENGE_PACKET_SIZE (<b
+              >AUTH_CHALLENGE_FLAGS_SIZE</b>
+              + <b>AUTH_CHALLENGE_SIZE</b>)</a>
           </h2>
           <p class="Pp">
             Complete authentication challenge packet size (1 + 32 = 33 bytes).
@@ -383,8 +373,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_AUTH_CHALLENGE_SIZE___32">
             <a class="permalink" href="#_define_AUTH_CHALLENGE_SIZE___32"
-              >#define AUTH_CHALLENGE_SIZE 32</a
-            >
+            >#define AUTH_CHALLENGE_SIZE 32</a>
           </h2>
           <p class="Pp">Challenge nonce size (32 bytes).</p>
           <p class="Pp">Definition at line <b>99</b> of file <b>sizes.h</b>.</p>
@@ -401,9 +390,8 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_AUTH_COMBINED_SIZE___(">
             <a class="permalink" href="#_define_AUTH_COMBINED_SIZE___("
-              >#define AUTH_COMBINED_SIZE (<b>AUTH_HMAC_SIZE</b> +
-              <b>AUTH_CHALLENGE_SIZE</b>)</a
-            >
+            >#define AUTH_COMBINED_SIZE (<b>AUTH_HMAC_SIZE</b> +
+              <b>AUTH_CHALLENGE_SIZE</b>)</a>
           </h2>
           <p class="Pp">
             Combined authentication data size (HMAC + challenge, 64 bytes).
@@ -415,8 +403,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_AUTH_HMAC_SIZE___32">
             <a class="permalink" href="#_define_AUTH_HMAC_SIZE___32"
-              >#define AUTH_HMAC_SIZE 32</a
-            >
+            >#define AUTH_HMAC_SIZE 32</a>
           </h2>
           <p class="Pp">HMAC size in authentication packets (32 bytes).</p>
           <p class="Pp">Definition at line <b>97</b> of file <b>sizes.h</b>.</p>
@@ -425,9 +412,8 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_AUTH_RESPONSE_PASSWORD_SIZE___(">
             <a class="permalink" href="#_define_AUTH_RESPONSE_PASSWORD_SIZE___("
-              >#define AUTH_RESPONSE_PASSWORD_SIZE (<b>AUTH_HMAC_SIZE</b> +
-              <b>AUTH_CHALLENGE_SIZE</b>)</a
-            >
+            >#define AUTH_RESPONSE_PASSWORD_SIZE (<b>AUTH_HMAC_SIZE</b> +
+              <b>AUTH_CHALLENGE_SIZE</b>)</a>
           </h2>
           <p class="Pp">
             Password-based authentication response size (HMAC + challenge, 64
@@ -442,9 +428,8 @@
             <a
               class="permalink"
               href="#_define_AUTH_RESPONSE_SIGNATURE_SIZE___("
-              >#define AUTH_RESPONSE_SIGNATURE_SIZE (<b>AUTH_SIGNATURE_SIZE</b>
-              + <b>AUTH_CHALLENGE_SIZE</b>)</a
-            >
+            >#define AUTH_RESPONSE_SIGNATURE_SIZE (<b>AUTH_SIGNATURE_SIZE</b>
+              + <b>AUTH_CHALLENGE_SIZE</b>)</a>
           </h2>
           <p class="Pp">
             Signature-based authentication response size (signature + challenge,
@@ -459,9 +444,8 @@
             <a
               class="permalink"
               href="#_define_AUTH_SIGNATURE_COMBINED_SIZE___("
-              >#define AUTH_SIGNATURE_COMBINED_SIZE (<b>AUTH_SIGNATURE_SIZE</b>
-              + <b>AUTH_CHALLENGE_SIZE</b>)</a
-            >
+            >#define AUTH_SIGNATURE_COMBINED_SIZE (<b>AUTH_SIGNATURE_SIZE</b>
+              + <b>AUTH_CHALLENGE_SIZE</b>)</a>
           </h2>
           <p class="Pp">Combined signature + challenge size (96 bytes).</p>
           <p class="Pp">
@@ -471,8 +455,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_AUTH_SIGNATURE_SIZE___64">
             <a class="permalink" href="#_define_AUTH_SIGNATURE_SIZE___64"
-              >#define AUTH_SIGNATURE_SIZE 64</a
-            >
+            >#define AUTH_SIGNATURE_SIZE 64</a>
           </h2>
           <p class="Pp">Ed25519 signature size (64 bytes).</p>
           <p class="Pp">
@@ -484,9 +467,8 @@
             <a
               class="permalink"
               href="#_define_CRYPTO_ED25519_PRIVATE_KEY_SIZE___"
-              >#define CRYPTO_ED25519_PRIVATE_KEY_SIZE
-              <b>ED25519_PRIVATE_KEY_SIZE</b></a
-            >
+            >#define CRYPTO_ED25519_PRIVATE_KEY_SIZE
+              <b>ED25519_PRIVATE_KEY_SIZE</b></a>
           </h2>
           <p class="Pp">Ed25519 private key size.</p>
           <p class="Pp">Definition at line <b>75</b> of file <b>sizes.h</b>.</p>
@@ -496,9 +478,8 @@
             <a
               class="permalink"
               href="#_define_CRYPTO_ED25519_PUBLIC_KEY_SIZE___"
-              >#define CRYPTO_ED25519_PUBLIC_KEY_SIZE
-              <b>ED25519_PUBLIC_KEY_SIZE</b></a
-            >
+            >#define CRYPTO_ED25519_PUBLIC_KEY_SIZE
+              <b>ED25519_PUBLIC_KEY_SIZE</b></a>
           </h2>
           <p class="Pp">Ed25519 public key size.</p>
           <p class="Pp">Definition at line <b>73</b> of file <b>sizes.h</b>.</p>
@@ -508,36 +489,34 @@
             <a
               class="permalink"
               href="#_define_CRYPTO_ED25519_SIGNATURE_SIZE___"
-              >#define CRYPTO_ED25519_SIGNATURE_SIZE
-              <b>ED25519_SIGNATURE_SIZE</b></a
-            >
+            >#define CRYPTO_ED25519_SIGNATURE_SIZE
+              <b>ED25519_SIGNATURE_SIZE</b></a>
           </h2>
           <p class="Pp">Ed25519 signature size.</p>
           <p class="Pp">Definition at line <b>77</b> of file <b>sizes.h</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_CRYPTO_ENCRYPTION_KEY_SIZE___">
-            <a class="permalink" href="#_define_CRYPTO_ENCRYPTION_KEY_SIZE___"
-              >#define CRYPTO_ENCRYPTION_KEY_SIZE <b>SECRETBOX_KEY_SIZE</b></a
-            >
+            <a
+              class="permalink"
+              href="#_define_CRYPTO_ENCRYPTION_KEY_SIZE___"
+            >#define CRYPTO_ENCRYPTION_KEY_SIZE <b>SECRETBOX_KEY_SIZE</b></a>
           </h2>
           <p class="Pp">Encryption key size (XSalsa20-Poly1305).</p>
           <p class="Pp">Definition at line <b>83</b> of file <b>sizes.h</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_CRYPTO_HMAC_SIZE___">
-            <a class="permalink" href="#_define_CRYPTO_HMAC_SIZE___"
-              >#define CRYPTO_HMAC_SIZE <b>HMAC_SHA256_SIZE</b></a
-            >
+            <a class="permalink" href="#_define_CRYPTO_HMAC_SIZE___">#define
+              CRYPTO_HMAC_SIZE <b>HMAC_SHA256_SIZE</b></a>
           </h2>
           <p class="Pp">HMAC size (HMAC-SHA256).</p>
           <p class="Pp">Definition at line <b>87</b> of file <b>sizes.h</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_CRYPTO_MAC_SIZE___">
-            <a class="permalink" href="#_define_CRYPTO_MAC_SIZE___"
-              >#define CRYPTO_MAC_SIZE <b>POLY1305_MAC_SIZE</b></a
-            >
+            <a class="permalink" href="#_define_CRYPTO_MAC_SIZE___">#define
+              CRYPTO_MAC_SIZE <b>POLY1305_MAC_SIZE</b></a>
           </h2>
           <p class="Pp">MAC size (Poly1305).</p>
           <p class="Pp">Definition at line <b>85</b> of file <b>sizes.h</b>.</p>
@@ -548,9 +527,8 @@
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_CRYPTO_NONCE_SIZE___">
-            <a class="permalink" href="#_define_CRYPTO_NONCE_SIZE___"
-              >#define CRYPTO_NONCE_SIZE <b>XSALSA20_NONCE_SIZE</b></a
-            >
+            <a class="permalink" href="#_define_CRYPTO_NONCE_SIZE___">#define
+              CRYPTO_NONCE_SIZE <b>XSALSA20_NONCE_SIZE</b></a>
           </h2>
           <p class="Pp">Nonce size (XSalsa20).</p>
           <p class="Pp">Definition at line <b>79</b> of file <b>sizes.h</b>.</p>
@@ -561,18 +539,20 @@
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_CRYPTO_PRIVATE_KEY_SIZE___">
-            <a class="permalink" href="#_define_CRYPTO_PRIVATE_KEY_SIZE___"
-              >#define CRYPTO_PRIVATE_KEY_SIZE <b>X25519_KEY_SIZE</b></a
-            >
+            <a
+              class="permalink"
+              href="#_define_CRYPTO_PRIVATE_KEY_SIZE___"
+            >#define CRYPTO_PRIVATE_KEY_SIZE <b>X25519_KEY_SIZE</b></a>
           </h2>
           <p class="Pp">Private key size (X25519).</p>
           <p class="Pp">Definition at line <b>69</b> of file <b>sizes.h</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_CRYPTO_PUBLIC_KEY_SIZE___">
-            <a class="permalink" href="#_define_CRYPTO_PUBLIC_KEY_SIZE___"
-              >#define CRYPTO_PUBLIC_KEY_SIZE <b>X25519_KEY_SIZE</b></a
-            >
+            <a
+              class="permalink"
+              href="#_define_CRYPTO_PUBLIC_KEY_SIZE___"
+            >#define CRYPTO_PUBLIC_KEY_SIZE <b>X25519_KEY_SIZE</b></a>
           </h2>
           <p class="Pp">Public key size (X25519).</p>
           <p class="Pp">Definition at line <b>67</b> of file <b>sizes.h</b>.</p>
@@ -586,18 +566,18 @@
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_CRYPTO_SALT_SIZE___">
-            <a class="permalink" href="#_define_CRYPTO_SALT_SIZE___"
-              >#define CRYPTO_SALT_SIZE <b>ARGON2ID_SALT_SIZE</b></a
-            >
+            <a class="permalink" href="#_define_CRYPTO_SALT_SIZE___">#define
+              CRYPTO_SALT_SIZE <b>ARGON2ID_SALT_SIZE</b></a>
           </h2>
           <p class="Pp">Salt size (Argon2id).</p>
           <p class="Pp">Definition at line <b>81</b> of file <b>sizes.h</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_CRYPTO_SHARED_KEY_SIZE___">
-            <a class="permalink" href="#_define_CRYPTO_SHARED_KEY_SIZE___"
-              >#define CRYPTO_SHARED_KEY_SIZE <b>X25519_KEY_SIZE</b></a
-            >
+            <a
+              class="permalink"
+              href="#_define_CRYPTO_SHARED_KEY_SIZE___"
+            >#define CRYPTO_SHARED_KEY_SIZE <b>X25519_KEY_SIZE</b></a>
           </h2>
           <p class="Pp">Shared key size (X25519).</p>
           <p class="Pp">Definition at line <b>71</b> of file <b>sizes.h</b>.</p>
@@ -613,8 +593,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_ED25519_PRIVATE_KEY_SIZE___64">
             <a class="permalink" href="#_define_ED25519_PRIVATE_KEY_SIZE___64"
-              >#define ED25519_PRIVATE_KEY_SIZE 64</a
-            >
+            >#define ED25519_PRIVATE_KEY_SIZE 64</a>
           </h2>
           <p class="Pp">Ed25519 private key size (seed + public) in bytes.</p>
           <p class="Pp">Definition at line <b>35</b> of file <b>sizes.h</b>.</p>
@@ -631,8 +610,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_ED25519_PUBLIC_KEY_SIZE___32">
             <a class="permalink" href="#_define_ED25519_PUBLIC_KEY_SIZE___32"
-              >#define ED25519_PUBLIC_KEY_SIZE 32</a
-            >
+            >#define ED25519_PUBLIC_KEY_SIZE 32</a>
           </h2>
           <p class="Pp">Ed25519 public key size in bytes.</p>
           <p class="Pp">Definition at line <b>33</b> of file <b>sizes.h</b>.</p>
@@ -694,8 +672,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_ED25519_SEED_SIZE___32">
             <a class="permalink" href="#_define_ED25519_SEED_SIZE___32"
-              >#define ED25519_SEED_SIZE 32</a
-            >
+            >#define ED25519_SEED_SIZE 32</a>
           </h2>
           <p class="Pp">
             Raw Ed25519 seeds used by OpenPGP, before expansion to a secret key.
@@ -714,11 +691,8 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_ED25519_SIGNATURE_PART_SIZE___(">
             <a class="permalink" href="#_define_ED25519_SIGNATURE_PART_SIZE___("
-              >#define ED25519_SIGNATURE_PART_SIZE (<b
-                >ED25519_SIGNATURE_SIZE</b
-              >
-              / 2)</a
-            >
+            >#define ED25519_SIGNATURE_PART_SIZE (<b>ED25519_SIGNATURE_SIZE</b>
+              / 2)</a>
           </h2>
           <p class="Pp">Definition at line <b>7</b> of file <b>sizes.h</b>.</p>
           <p class="Pp">Referenced by <b>gpg_agent_sign()</b>.</p>
@@ -726,8 +700,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_ED25519_SIGNATURE_SIZE___64">
             <a class="permalink" href="#_define_ED25519_SIGNATURE_SIZE___64"
-              >#define ED25519_SIGNATURE_SIZE 64</a
-            >
+            >#define ED25519_SIGNATURE_SIZE 64</a>
           </h2>
           <p class="Pp">Ed25519 signature size in bytes.</p>
           <p class="Pp">Definition at line <b>37</b> of file <b>sizes.h</b>.</p>
@@ -754,11 +727,9 @@
             <a
               class="permalink"
               href="#_define_GPG_FINGERPRINT_HEX_BUFFER_SIZE___("
-              >#define GPG_FINGERPRINT_HEX_BUFFER_SIZE (<b
-                >GPG_FINGERPRINT_SIZE</b
-              >
-              * 2 + 1)</a
-            >
+            >#define GPG_FINGERPRINT_HEX_BUFFER_SIZE (<b
+              >GPG_FINGERPRINT_SIZE</b>
+              * 2 + 1)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>168</b> of file <b>sizes.h</b>.
@@ -772,8 +743,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_GPG_FINGERPRINT_SIZE___20">
             <a class="permalink" href="#_define_GPG_FINGERPRINT_SIZE___20"
-              >#define GPG_FINGERPRINT_SIZE 20</a
-            >
+            >#define GPG_FINGERPRINT_SIZE 20</a>
           </h2>
           <p class="Pp">OpenPGP v4 fingerprint and long key ID widths.</p>
           <p class="Pp">
@@ -784,9 +754,8 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_GPG_KEY_ID_HEX_BUFFER_SIZE___(">
             <a class="permalink" href="#_define_GPG_KEY_ID_HEX_BUFFER_SIZE___("
-              >#define GPG_KEY_ID_HEX_BUFFER_SIZE (<b>GPG_KEY_ID_SIZE</b> * 2 +
-              1)</a
-            >
+            >#define GPG_KEY_ID_HEX_BUFFER_SIZE (<b>GPG_KEY_ID_SIZE</b> * 2 +
+              1)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>170</b> of file <b>sizes.h</b>.
@@ -796,8 +765,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_GPG_KEY_ID_SIZE___8">
             <a class="permalink" href="#_define_GPG_KEY_ID_SIZE___8"
-              >#define GPG_KEY_ID_SIZE 8</a
-            >
+            >#define GPG_KEY_ID_SIZE 8</a>
           </h2>
           <p class="Pp">
             Definition at line <b>169</b> of file <b>sizes.h</b>.
@@ -812,8 +780,7 @@
             <a
               class="permalink"
               href="#_define_GPG_SIGNATURE_PACKET_CAPACITY___512"
-              >#define GPG_SIGNATURE_PACKET_CAPACITY 512</a
-            >
+            >#define GPG_SIGNATURE_PACKET_CAPACITY 512</a>
           </h2>
           <p class="Pp">Definition at line <b>4</b> of file <b>sizes.h</b>.</p>
           <p class="Pp">
@@ -826,8 +793,7 @@
             <a
               class="permalink"
               href="#_define_HEX_STRING_SIZE_32___(32_*_2_+_1)"
-              >#define HEX_STRING_SIZE_32 (32 * 2 + 1)</a
-            >
+            >#define HEX_STRING_SIZE_32 (32 * 2 + 1)</a>
           </h2>
           <p class="Pp">
             Hex string size for 32-byte values (64 hex chars + null terminator).
@@ -853,8 +819,7 @@
             <a
               class="permalink"
               href="#_define_HEX_STRING_SIZE_64___(64_*_2_+_1)"
-              >#define HEX_STRING_SIZE_64 (64 * 2 + 1)</a
-            >
+            >#define HEX_STRING_SIZE_64 (64 * 2 + 1)</a>
           </h2>
           <p class="Pp">
             Hex string size for 64-byte values (128 hex chars + null
@@ -871,8 +836,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_HMAC_SHA256_KEY_SIZE___32">
             <a class="permalink" href="#_define_HMAC_SHA256_KEY_SIZE___32"
-              >#define HMAC_SHA256_KEY_SIZE 32</a
-            >
+            >#define HMAC_SHA256_KEY_SIZE 32</a>
           </h2>
           <p class="Pp">Fixed HMAC key width used by the authentication API.</p>
           <p class="Pp">Definition at line <b>45</b> of file <b>sizes.h</b>.</p>
@@ -885,8 +849,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_HMAC_SHA256_SIZE___32">
             <a class="permalink" href="#_define_HMAC_SHA256_SIZE___32"
-              >#define HMAC_SHA256_SIZE 32</a
-            >
+            >#define HMAC_SHA256_SIZE 32</a>
           </h2>
           <p class="Pp">HMAC-SHA256 output size in bytes.</p>
           <p class="Pp">Definition at line <b>43</b> of file <b>sizes.h</b>.</p>
@@ -906,8 +869,7 @@
             <a
               class="permalink"
               href="#_define_MAX_AUTH_FAILED_PACKET_SIZE___256"
-              >#define MAX_AUTH_FAILED_PACKET_SIZE 256</a
-            >
+            >#define MAX_AUTH_FAILED_PACKET_SIZE 256</a>
           </h2>
           <p class="Pp">Maximum AUTH_FAILED packet size (256 bytes).</p>
           <p class="Pp">
@@ -920,8 +882,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_MAX_COMMENT_LEN___256">
             <a class="permalink" href="#_define_MAX_COMMENT_LEN___256"
-              >#define MAX_COMMENT_LEN 256</a
-            >
+            >#define MAX_COMMENT_LEN 256</a>
           </h2>
           <p class="Pp">Existing text storage budgets, including NUL.</p>
           <p class="Pp">
@@ -937,8 +898,7 @@
             <a
               class="permalink"
               href="#_define_MAX_ENCRYPTED_PACKET_SIZE___65536"
-              >#define MAX_ENCRYPTED_PACKET_SIZE 65536</a
-            >
+            >#define MAX_ENCRYPTED_PACKET_SIZE 65536</a>
           </h2>
           <p class="Pp">Maximum encrypted packet size (64KB).</p>
           <p class="Pp">
@@ -951,8 +911,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_MAX_GPG_KEYGRIP_LEN___64">
             <a class="permalink" href="#_define_MAX_GPG_KEYGRIP_LEN___64"
-              >#define MAX_GPG_KEYGRIP_LEN 64</a
-            >
+            >#define MAX_GPG_KEYGRIP_LEN 64</a>
           </h2>
           <p class="Pp">
             Definition at line <b>173</b> of file <b>sizes.h</b>.
@@ -965,8 +924,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_MAX_PASSWORD_LENGTH___256">
             <a class="permalink" href="#_define_MAX_PASSWORD_LENGTH___256"
-              >#define MAX_PASSWORD_LENGTH 256</a
-            >
+            >#define MAX_PASSWORD_LENGTH 256</a>
           </h2>
           <p class="Pp">Maximum password length (256 characters).</p>
           <p class="Pp">Definition at line <b>21</b> of file <b>sizes.h</b>.</p>
@@ -975,8 +933,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_MIN_PASSWORD_LENGTH___8">
             <a class="permalink" href="#_define_MIN_PASSWORD_LENGTH___8"
-              >#define MIN_PASSWORD_LENGTH 8</a
-            >
+            >#define MIN_PASSWORD_LENGTH 8</a>
           </h2>
           <p class="Pp">Minimum password length (8 characters).</p>
           <p class="Pp">Definition at line <b>19</b> of file <b>sizes.h</b>.</p>
@@ -985,8 +942,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_PASSWORD_BUFFER_SIZE___256">
             <a class="permalink" href="#_define_PASSWORD_BUFFER_SIZE___256"
-              >#define PASSWORD_BUFFER_SIZE 256</a
-            >
+            >#define PASSWORD_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">Password input buffer size (256 bytes).</p>
           <p class="Pp">
@@ -1002,8 +958,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_POLY1305_MAC_SIZE___16">
             <a class="permalink" href="#_define_POLY1305_MAC_SIZE___16"
-              >#define POLY1305_MAC_SIZE 16</a
-            >
+            >#define POLY1305_MAC_SIZE 16</a>
           </h2>
           <p class="Pp">Poly1305 MAC size in bytes.</p>
           <p class="Pp">Definition at line <b>41</b> of file <b>sizes.h</b>.</p>
@@ -1015,8 +970,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_SECRETBOX_KEY_SIZE___32">
             <a class="permalink" href="#_define_SECRETBOX_KEY_SIZE___32"
-              >#define SECRETBOX_KEY_SIZE 32</a
-            >
+            >#define SECRETBOX_KEY_SIZE 32</a>
           </h2>
           <p class="Pp">Secretbox key size in bytes.</p>
           <p class="Pp">Definition at line <b>49</b> of file <b>sizes.h</b>.</p>
@@ -1027,9 +981,10 @@
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_SERVER_AUTH_RESPONSE_SIZE___">
-            <a class="permalink" href="#_define_SERVER_AUTH_RESPONSE_SIZE___"
-              >#define SERVER_AUTH_RESPONSE_SIZE <b>AUTH_HMAC_SIZE</b></a
-            >
+            <a
+              class="permalink"
+              href="#_define_SERVER_AUTH_RESPONSE_SIZE___"
+            >#define SERVER_AUTH_RESPONSE_SIZE <b>AUTH_HMAC_SIZE</b></a>
           </h2>
           <p class="Pp">Server authentication response size (32 bytes).</p>
           <p class="Pp">
@@ -1039,8 +994,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_X25519_KEY_SIZE___32">
             <a class="permalink" href="#_define_X25519_KEY_SIZE___32"
-              >#define X25519_KEY_SIZE 32</a
-            >
+            >#define X25519_KEY_SIZE 32</a>
           </h2>
           <p class="Pp">X25519 key size in bytes.</p>
           <p class="Pp">Definition at line <b>31</b> of file <b>sizes.h</b>.</p>
@@ -1059,8 +1013,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_XSALSA20_NONCE_SIZE___24">
             <a class="permalink" href="#_define_XSALSA20_NONCE_SIZE___24"
-              >#define XSALSA20_NONCE_SIZE 24</a
-            >
+            >#define XSALSA20_NONCE_SIZE 24</a>
           </h2>
           <p class="Pp">XSalsa20 nonce size in bytes.</p>
           <p class="Pp">Definition at line <b>39</b> of file <b>sizes.h</b>.</p>
@@ -1072,9 +1025,8 @@
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_ZERO_KEY_SIZE___">
-            <a class="permalink" href="#_define_ZERO_KEY_SIZE___"
-              >#define ZERO_KEY_SIZE <b>X25519_KEY_SIZE</b></a
-            >
+            <a class="permalink" href="#_define_ZERO_KEY_SIZE___">#define
+              ZERO_KEY_SIZE <b>X25519_KEY_SIZE</b></a>
           </h2>
           <p class="Pp">
             Zero key array size (32 bytes, used for no-identity entries).

@@ -33,9 +33,9 @@ export function startGridStabilityProbe(canvas: HTMLCanvasElement): void {
         for (let x = 0; x < canvas.width; x += 2) {
           const offset = (y * canvas.width + x) * 4;
           if (
-            pixels[offset]! < 30 &&
-            pixels[offset + 1]! > 180 &&
-            pixels[offset + 2]! < 30
+            pixels[offset]! < 30
+            && pixels[offset + 1]! > 180
+            && pixels[offset + 2]! < 30
           ) {
             patternTop = y;
             break;

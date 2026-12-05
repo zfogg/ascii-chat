@@ -9,7 +9,7 @@ STATS_FILE="$REPO_ROOT/ws_callback_stats.txt"
 
 echo "Generating CALLBACK_EFFICIENCY.md..."
 
-cat > "$OUTPUT_FILE" << 'EOF'
+cat >"$OUTPUT_FILE" <<'EOF'
 # WebSocket Callback Efficiency Analysis
 
 Generated: $(date)
@@ -56,15 +56,15 @@ EOF
 
 # Append statistics if available
 if [ -f "$STATS_FILE" ]; then
-    echo "#### Collected Statistics" >> "$OUTPUT_FILE"
-    echo "" >> "$OUTPUT_FILE"
-    echo '```' >> "$OUTPUT_FILE"
-    cat "$STATS_FILE" >> "$OUTPUT_FILE"
-    echo '```' >> "$OUTPUT_FILE"
-    echo "" >> "$OUTPUT_FILE"
+	echo "#### Collected Statistics" >>"$OUTPUT_FILE"
+	echo "" >>"$OUTPUT_FILE"
+	echo '```' >>"$OUTPUT_FILE"
+	cat "$STATS_FILE" >>"$OUTPUT_FILE"
+	echo '```' >>"$OUTPUT_FILE"
+	echo "" >>"$OUTPUT_FILE"
 fi
 
-cat >> "$OUTPUT_FILE" << 'EOF'
+cat >>"$OUTPUT_FILE" <<'EOF'
 
 ## Callback Efficiency Analysis
 

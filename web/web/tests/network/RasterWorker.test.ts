@@ -26,8 +26,9 @@ it.each(["mirror", "client"] as const)(
     );
     const present = vi.fn();
     const raster = new RasterWorker(mode, present, vi.fn());
-    for (const text of ["first", "second", "stale", "newest"])
+    for (const text of ["first", "second", "stale", "newest"]) {
       raster.write({ text, cols: 80, rows: 40, matrix: false, zalgo: 0 });
+    }
     expect(sent.map((x) => x["text"])).toEqual(["first", "second"]);
     expect(sent.every((x) => x["clientLikeKind"] === mode)).toBe(true);
     worker.onmessage({

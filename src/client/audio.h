@@ -12,7 +12,8 @@
  * ## Audio Pipeline
  *
  * - **Capture**: Microphone → PortAudio → Opus encoder → Send to server
- * - **Playback**: Server packet → Opus decoder → Ring buffer → PortAudio → Speaker
+ * - **Playback**: Server packet → Opus decoder → Ring buffer → PortAudio →
+ * Speaker
  *
  * ## Configuration
  *
@@ -38,8 +39,8 @@
 #include "connection.h"
 
 #include <stdbool.h>
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #include <ascii-chat/audio/audio.h>
 #include <ascii-chat/audio/client_pipeline.h>
@@ -54,7 +55,8 @@
  * The samples are queued in a ring buffer that smooths out timing
  * variations. The playback thread drains this buffer at a constant rate.
  *
- * @param samples Audio sample data from server (32-bit float, interleaved stereo)
+ * @param samples Audio sample data from server (32-bit float, interleaved
+ * stereo)
  * @param num_samples Number of samples in buffer
  *
  * @note This is called by the protocol thread - must be thread-safe.
@@ -62,7 +64,8 @@
  *
  * @ingroup client_audio
  */
-void audio_process_received_samples(client_connection_t *connection, const float *samples, int num_samples);
+void audio_process_received_samples(client_connection_t *connection,
+                                    const float *samples, int num_samples);
 
 /**
  * @brief Initialize audio subsystem
@@ -80,7 +83,8 @@ void audio_process_received_samples(client_connection_t *connection, const float
  * 7. Start PortAudio stream
  *
  * **Options affecting initialization**:
- * - `--audio-device <index>`: Which audio device to use (default: system default)
+ * - `--audio-device <index>`: Which audio device to use (default: system
+ * default)
  * - `--audio` flag must be set (audio disabled by default)
  *
  * @return 0 on success, negative on error:
@@ -115,10 +119,12 @@ int audio_client_init(void);
  */
 asciichat_error_t audio_sender_init(client_connection_t *connection);
 
-/** Signal the asynchronous audio sender to stop before worker threads are joined. */
+/** Signal the asynchronous audio sender to stop before worker threads are
+ * joined. */
 void audio_sender_cleanup(client_connection_t *connection);
 
-/** Release asynchronous audio sender resources after its worker has been joined. */
+/** Release asynchronous audio sender resources after its worker has been
+ * joined. */
 void audio_sender_finalize(client_connection_t *connection);
 
 /**
@@ -238,13 +244,15 @@ client_audio_pipeline_t *audio_get_pipeline(client_connection_t *connection);
  *
  * @ingroup client_audio
  */
-int audio_decode_opus(client_connection_t *connection, const uint8_t *opus_data, size_t opus_len, float *output, int max_samples);
+int audio_decode_opus(client_connection_t *connection, const uint8_t *opus_data,
+                      size_t opus_len, float *output, int max_samples);
 
 /**
  * @brief Get the global audio context for use by other subsystems
  *
  * Returns the audio context for access to low-level audio state.
- * Used by capture subsystem to enable microphone fallback when media file has no audio.
+ * Used by capture subsystem to enable microphone fallback when media file has
+ * no audio.
  *
  * @return Pointer to the audio context, or NULL if not initialized
  *

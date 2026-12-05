@@ -5,7 +5,18 @@ Run with the same dependencies as terminal_ui.py.
 # Apply the shared test policy before importing helpers or starting native children.
 from pathlib import Path as _TestPath
 import sys as _test_sys
-_test_sys.path.insert(0, str(next(p for p in _TestPath(__file__).resolve().parents if (p / "tests" / "_environment.py").is_file()) / "tests"))
+
+_test_sys.path.insert(
+    0,
+    str(
+        next(
+            p
+            for p in _TestPath(__file__).resolve().parents
+            if (p / "tests" / "_environment.py").is_file()
+        )
+        / "tests"
+    ),
+)
 import _environment  # noqa: F401
 from ascii_chat_tests.cli import cli_command
 
@@ -38,7 +49,9 @@ def main():
 
     def launch(name, argv):
         p = Terminal(
-            cli_command(binary, "--log-file",
+            cli_command(
+                binary,
+                "--log-file",
                 str(root / (name + ".log")),
                 *argv,
             ),
@@ -100,8 +113,13 @@ def main():
             ],
         )
         client.expect(
-            lambda s: sum(len(line) > 70 and not any(c.isspace() for c in line)
-                          for line in s.splitlines()) >= 20,
+            lambda s: (
+                sum(
+                    len(line) > 70 and not any(c.isspace() for c in line)
+                    for line in s.splitlines()
+                )
+                >= 20
+            ),
             "client media ready",
         )
         client.pump(0.5)

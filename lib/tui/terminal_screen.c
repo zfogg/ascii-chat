@@ -3,8 +3,8 @@
  * @file tui/terminal_screen.c
  * @brief Reusable "fixed header + scrolling logs" terminal screen abstraction
  *
- * This module extracts the common rendering logic from splash.c and server_status.c
- * into a unified, testable abstraction.
+ * This module extracts the common rendering logic from splash.c and
+ * server_status.c into a unified, testable abstraction.
  *
  * Design:
  * - Callback-based architecture for header content generation
@@ -14,32 +14,32 @@
  * - Color scheme integration
  */
 
-#include <ascii-chat/tui/controller.h>
-#include "ascii-chat/tui/terminal_screen.h"
-#include "ascii-chat/ui/frame_buffer.h"
-#include "ascii-chat/log/search.h"
-#include <ascii-chat/session/session_log_buffer.h>
-#include "ascii-chat/util/display.h"
-#include "ascii-chat/util/time.h"
-#include <libplatform/system.h>
-#include <libplatform/compiler.h>
-#include <libplatform/system.h>
-#include <libplatform/terminal.h>
-#include <libplatform/keyboard.h>
-#include <libplatform/mutex.h>
+#include "ascii-chat/common.h"
 #include "ascii-chat/log/grep.h"
 #include "ascii-chat/log/log.h"
-#include <options/options.h>
-#include "ascii-chat/common.h"
-#include <libplatform/atomic.h>
+#include "ascii-chat/log/search.h"
+#include "ascii-chat/tui/terminal_screen.h"
+#include "ascii-chat/ui/frame_buffer.h"
+#include "ascii-chat/util/display.h"
+#include "ascii-chat/util/time.h"
 #include <ascii-chat/debug/named.h>
+#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/tui/controller.h>
+#include <errno.h>
+#include <libplatform/atomic.h>
+#include <libplatform/compiler.h>
+#include <libplatform/keyboard.h>
+#include <libplatform/mutex.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
+#include <limits.h>
+#include <options/options.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
-#include <stdbool.h>
-#include <errno.h>
-#include <limits.h>
 
-// Module-level static frame buffer (reused across renders to avoid malloc per frame)
+// Module-level static frame buffer (reused across renders to avoid malloc per
+// frame)
 static frame_buffer_t *g_frame_buf = NULL;
 
 // Cleanup never waits for terminal I/O. An active renderer retains ownership
@@ -62,7 +62,12 @@ static bool g_log_help;
 static bool g_log_help_too_small;
 static uint64_t g_log_last_tail_sequence;
 static mutex_t g_log_viewer_mutex;
-enum { LOG_VIEWER_MUTEX_UNINITIALIZED, LOG_VIEWER_MUTEX_INITIALIZING, LOG_VIEWER_MUTEX_READY, LOG_VIEWER_MUTEX_DESTROYING };
+enum {
+  LOG_VIEWER_MUTEX_UNINITIALIZED,
+  LOG_VIEWER_MUTEX_INITIALIZING,
+  LOG_VIEWER_MUTEX_READY,
+  LOG_VIEWER_MUTEX_DESTROYING
+};
 static atomic_t g_log_viewer_mutex_state = {0};
 
 static bool terminal_screen_logs_mutex_init(void) {
@@ -72,10 +77,12 @@ static bool terminal_screen_logs_mutex_init(void) {
       return true;
     if (state == LOG_VIEWER_MUTEX_UNINITIALIZED) {
       int expected = LOG_VIEWER_MUTEX_UNINITIALIZED;
-      if (!atomic_cas_int(&g_log_viewer_mutex_state, &expected, LOG_VIEWER_MUTEX_INITIALIZING))
+      if (!atomic_cas_int(&g_log_viewer_mutex_state, &expected,
+                          LOG_VIEWER_MUTEX_INITIALIZING))
         continue;
       if (mutex_init(&g_log_viewer_mutex, "log_viewer") != 0) {
-        atomic_store_int(&g_log_viewer_mutex_state, LOG_VIEWER_MUTEX_UNINITIALIZED);
+        atomic_store_int(&g_log_viewer_mutex_state,
+                         LOG_VIEWER_MUTEX_UNINITIALIZED);
         return false;
       }
       atomic_store_int(&g_log_viewer_mutex_state, LOG_VIEWER_MUTEX_READY);
@@ -121,11 +128,14 @@ void terminal_screen_logs_set_offset(size_t rows) {
   mutex_unlock(&g_log_viewer_mutex);
 }
 
-size_t terminal_screen_logs_retain_position(uint64_t tail_sequence, size_t appended_rows, size_t maximum_offset) {
+size_t terminal_screen_logs_retain_position(uint64_t tail_sequence,
+                                            size_t appended_rows,
+                                            size_t maximum_offset) {
   if (!terminal_screen_logs_mutex_init())
     return 0;
   mutex_lock(&g_log_viewer_mutex);
-  if (g_log_scroll_rows && g_log_last_tail_sequence && tail_sequence > g_log_last_tail_sequence) {
+  if (g_log_scroll_rows && g_log_last_tail_sequence &&
+      tail_sequence > g_log_last_tail_sequence) {
     if (SIZE_MAX - g_log_scroll_rows < appended_rows)
       g_log_scroll_rows = SIZE_MAX;
     else
@@ -151,10 +161,12 @@ uint64_t terminal_screen_logs_last_tail_sequence(void) {
 static size_t terminal_screen_log_step_locked(int width) {
   if (!g_session_log_buffer)
     return 1;
-  session_log_entry_t *entries = SAFE_MALLOC(SESSION_LOG_BUFFER_SIZE * sizeof(*entries), session_log_entry_t *);
+  session_log_entry_t *entries = SAFE_MALLOC(
+      SESSION_LOG_BUFFER_SIZE * sizeof(*entries), session_log_entry_t *);
   if (!entries)
     return 1;
-  size_t count = session_log_buffer_get_recent(g_session_log_buffer, entries, SESSION_LOG_BUFFER_SIZE);
+  size_t count = session_log_buffer_get_recent(g_session_log_buffer, entries,
+                                               SESSION_LOG_BUFFER_SIZE);
   size_t offset = g_log_scroll_rows;
   size_t step = 1;
   for (size_t index = count; index; --index) {
@@ -224,7 +236,8 @@ bool terminal_screen_logs_handle_key_sized(int key, terminal_size_t size) {
     return false;
   }
 
-  ascii_otel_ui_usage("logs", direction > 0 ? "scroll_older" : "scroll_newer", 0);
+  ascii_otel_ui_usage("logs", direction > 0 ? "scroll_older" : "scroll_newer",
+                      0);
   size_t step = 1;
   if (direction == 1 || direction == -1) {
     /* Arrow keys move by one complete log entry, including wrapped rows. */
@@ -269,7 +282,8 @@ bool terminal_screen_logs_help_too_small(void) {
   return too_small;
 }
 
-static void terminal_screen_render_impl(const terminal_screen_config_t *config) {
+static void
+terminal_screen_render_impl(const terminal_screen_config_t *config) {
   if (!config || !config->render_header)
     return;
   terminal_size_t size = ui_controller_size();
@@ -279,10 +293,13 @@ static void terminal_screen_render_impl(const terminal_screen_config_t *config) 
     return;
   frame_buffer_reset(g_frame_buf);
   terminal_screen_compose(g_frame_buf, size, config, g_session_log_buffer);
-  ui_controller_write(frame_buffer_get_screen_output_fd(), frame_buffer_get_content(g_frame_buf), frame_buffer_get_length(g_frame_buf));
+  ui_controller_write(frame_buffer_get_screen_output_fd(),
+                      frame_buffer_get_content(g_frame_buf),
+                      frame_buffer_get_length(g_frame_buf));
 }
 
-static void terminal_screen_render_owned(const terminal_screen_config_t *config) {
+static void
+terminal_screen_render_owned(const terminal_screen_config_t *config) {
   int expected = SCREEN_IDLE;
   if (!atomic_cas_int(&g_screen_state, &expected, SCREEN_RENDERING))
     return;
@@ -303,7 +320,8 @@ void terminal_screen_cleanup(void) {
     int state = atomic_load_int(&g_screen_state);
     if (state == SCREEN_CLEANUP_PENDING || state == SCREEN_CLEANING)
       return;
-    int next = state == SCREEN_RENDERING ? SCREEN_CLEANUP_PENDING : SCREEN_CLEANING;
+    int next =
+        state == SCREEN_RENDERING ? SCREEN_CLEANUP_PENDING : SCREEN_CLEANING;
     if (!atomic_cas_int(&g_screen_state, &state, next))
       continue;
     if (next == SCREEN_CLEANING) {
@@ -341,7 +359,8 @@ void terminal_screen_log_destroy(void) {
   }
   terminal_screen_logs_reset();
   int expected = LOG_VIEWER_MUTEX_READY;
-  if (atomic_cas_int(&g_log_viewer_mutex_state, &expected, LOG_VIEWER_MUTEX_DESTROYING)) {
+  if (atomic_cas_int(&g_log_viewer_mutex_state, &expected,
+                     LOG_VIEWER_MUTEX_DESTROYING)) {
     mutex_destroy(&g_log_viewer_mutex);
     atomic_store_int(&g_log_viewer_mutex_state, LOG_VIEWER_MUTEX_UNINITIALIZED);
   }
@@ -374,7 +393,8 @@ static void render_screen_snapshot(terminal_size_t size, const void *data) {
   terminal_screen_render_owned(&config);
 }
 void terminal_screen_render(const terminal_screen_config_t *config) {
-  if (!config || !config->render_header || !config->user_data || !config->user_data_size)
+  if (!config || !config->render_header || !config->user_data ||
+      !config->user_data_size)
     return;
   size_t bytes = sizeof(screen_snapshot_t) + config->user_data_size;
   screen_snapshot_t *snapshot = SAFE_MALLOC(bytes, screen_snapshot_t *);
@@ -382,7 +402,10 @@ void terminal_screen_render(const terminal_screen_config_t *config) {
     return;
   snapshot->config = *config;
   memcpy(snapshot->header, config->user_data, config->user_data_size);
-  terminal_size_t minimum = {.cols = config->minimum_cols, .rows = config->fixed_header_lines + (log_search_is_entering() ? 4 : 2)};
-  (void)ui_controller_submit(config->screen, config->output_fd, minimum, render_screen_snapshot, snapshot, bytes);
+  terminal_size_t minimum = {.cols = config->minimum_cols,
+                             .rows = config->fixed_header_lines +
+                                     (log_search_is_entering() ? 4 : 2)};
+  (void)ui_controller_submit(config->screen, config->output_fd, minimum,
+                             render_screen_snapshot, snapshot, bytes);
   SAFE_FREE(snapshot);
 }

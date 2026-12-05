@@ -6,9 +6,9 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define UTIL_ENV_NEW_ENV_BUFFER_SIZE 1024
 
-#include <ascii-chat/util/env.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/util/env.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,7 +16,8 @@
 /**
  * @brief Find the first unescaped semicolon in a string
  *
- * Supports backslash escaping: \; is treated as a literal semicolon, \\ as a literal backslash.
+ * Supports backslash escaping: \; is treated as a literal semicolon, \\ as a
+ * literal backslash.
  *
  * @param str String to search
  * @return Pointer to first unescaped semicolon, or NULL if not found
@@ -72,8 +73,8 @@ static void unescape_response(char *str) {
  * @brief Pop the first response from ASCII_CHAT_QUESTION_PROMPT_RESPONSE stack
  *
  * Format: "response1;response2;response3" or "response1;response2;response3;"
- * This function extracts the first response and updates the environment variable
- * to contain the remaining responses.
+ * This function extracts the first response and updates the environment
+ * variable to contain the remaining responses.
  *
  * Escaping: Use backslash to include literal semicolons or backslashes:
  * - \; → ; (literal semicolon)
@@ -89,7 +90,8 @@ static void unescape_response(char *str) {
  * - ";;y" -> returns NULL (invalid format)
  * - ";y" -> returns NULL (invalid format)
  *
- * @param response_out Buffer to store the popped response (must be at least 256 bytes)
+ * @param response_out Buffer to store the popped response (must be at least 256
+ * bytes)
  * @param response_size Size of response_out buffer
  * @return true if a response was successfully popped, false otherwise
  */
@@ -105,7 +107,8 @@ bool env_pop_prompt_response(char *response_out, size_t response_size) {
 
   // Validate: no leading semicolon (unless escaped)
   if (env_value[0] == ';') {
-    log_warn("Invalid ASCII_CHAT_QUESTION_PROMPT_RESPONSE format: leading semicolon");
+    log_warn("Invalid ASCII_CHAT_QUESTION_PROMPT_RESPONSE format: leading "
+             "semicolon");
     return false;
   }
 
@@ -121,7 +124,8 @@ bool env_pop_prompt_response(char *response_out, size_t response_size) {
 
     // Validate: ensure it's not empty
     if (len >= response_size) {
-      log_warn("Response too long: %zu bytes (max: %zu)", len, response_size - 1);
+      log_warn("Response too long: %zu bytes (max: %zu)", len,
+               response_size - 1);
       return false;
     }
 
@@ -134,7 +138,8 @@ bool env_pop_prompt_response(char *response_out, size_t response_size) {
     // Clear the environment variable
     platform_unsetenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE");
 
-    log_dev("Popped last response from stack: '%s' (cleared env)", response_out);
+    log_dev("Popped last response from stack: '%s' (cleared env)",
+            response_out);
     return true;
   }
 
@@ -143,12 +148,14 @@ bool env_pop_prompt_response(char *response_out, size_t response_size) {
 
   // Validate: no empty segment
   if (response_len == 0) {
-    log_warn("Invalid ASCII_CHAT_QUESTION_PROMPT_RESPONSE format: empty segment");
+    log_warn(
+        "Invalid ASCII_CHAT_QUESTION_PROMPT_RESPONSE format: empty segment");
     return false;
   }
 
   if (response_len >= response_size) {
-    log_warn("Response too long: %zu bytes (max: %zu)", response_len, response_size - 1);
+    log_warn("Response too long: %zu bytes (max: %zu)", response_len,
+             response_size - 1);
     return false;
   }
 
@@ -174,18 +181,21 @@ bool env_pop_prompt_response(char *response_out, size_t response_size) {
   // Update environment variable with remaining responses
   if (remaining_valid && remaining[0] != '\0') {
     char new_env[UTIL_ENV_NEW_ENV_BUFFER_SIZE];
-    int written = snprintf(new_env, sizeof(new_env), "ASCII_CHAT_QUESTION_PROMPT_RESPONSE=%s", remaining);
+    int written = snprintf(new_env, sizeof(new_env),
+                           "ASCII_CHAT_QUESTION_PROMPT_RESPONSE=%s", remaining);
     if (written < 0 || (size_t)written >= sizeof(new_env)) {
       log_warn("Failed to format new environment variable");
       return false;
     }
 
-    if (platform_setenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE", remaining) != 0) {
+    if (platform_setenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE", remaining) !=
+        0) {
       log_warn("Failed to update ASCII_CHAT_QUESTION_PROMPT_RESPONSE");
       return false;
     }
 
-    log_debug("Popped response from stack: '%s' (remaining: '%s')", response_out, remaining);
+    log_debug("Popped response from stack: '%s' (remaining: '%s')",
+              response_out, remaining);
   } else {
     // No valid remaining responses - clear the env
     platform_unsetenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE");
@@ -197,7 +207,8 @@ bool env_pop_prompt_response(char *response_out, size_t response_size) {
 }
 
 /**
- * @brief Check if ASCII_CHAT_QUESTION_PROMPT_RESPONSE has any responses available
+ * @brief Check if ASCII_CHAT_QUESTION_PROMPT_RESPONSE has any responses
+ * available
  *
  * @return true if at least one response is available, false otherwise
  */

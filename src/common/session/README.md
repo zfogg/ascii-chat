@@ -268,14 +268,14 @@ typedef struct session_log_buffer session_log_buffer_t;
 ```c
 typedef struct {
   int port;                           // Listen port (27224)
-  const char *ipv4_address;          // IPv4 bind address
-  const char *ipv6_address;          // IPv6 bind address
-  int max_clients;                   // Max concurrent clients
+  const char *ipv4_address;           // IPv4 bind address
+  const char *ipv6_address;           // IPv6 bind address
+  int max_clients;                    // Max concurrent clients
   bool encryption_enabled;            // E2E encryption
-  const char *key_path;              // Server identity key
-  const char *password;              // Optional password auth
+  const char *key_path;               // Server identity key
+  const char *password;               // Optional password auth
   session_host_callbacks_t callbacks; // Event callbacks
-  void *user_data;                   // Context for callbacks
+  void *user_data;                    // Context for callbacks
 } session_host_config_t;
 ```
 
@@ -283,13 +283,13 @@ typedef struct {
 
 ```c
 typedef struct {
-  const char *address;               // Server address
-  int port;                          // Server port
-  bool encryption_enabled;            // E2E encryption
-  const char *key_path;              // Client key (optional)
-  const char *password;              // Password auth (optional)
+  const char *address;     // Server address
+  int port;                // Server port
+  bool encryption_enabled; // E2E encryption
+  const char *key_path;    // Client key (optional)
+  const char *password;    // Password auth (optional)
   session_participant_callbacks_t callbacks;
-  void *user_data;                   // Context for callbacks
+  void *user_data; // Context for callbacks
 } session_participant_config_t;
 ```
 
@@ -297,9 +297,9 @@ typedef struct {
 
 ```c
 typedef struct {
-  session_media_source_t media_source;  // What to capture
-  session_client_like_run_fn run_fn;    // Mode-specific loop
-  void *run_user_data;                  // Context for run_fn
+  session_media_source_t media_source; // What to capture
+  session_client_like_run_fn run_fn;   // Mode-specific loop
+  void *run_user_data;                 // Context for run_fn
   // ... audio, display, keyboard config ...
 } session_client_like_config_t;
 ```
@@ -313,11 +313,11 @@ typedef struct {
   void (*on_client_join)(session_host_t *h, uint32_t client_id, void *data);
   void (*on_client_leave)(session_host_t *h, uint32_t client_id, void *data);
   void (*on_frame_received)(session_host_t *h, uint32_t client_id,
-                           const image_t *frame, void *data);
+                            const image_t *frame, void *data);
   void (*on_audio_received)(session_host_t *h, uint32_t client_id,
-                           const float *samples, size_t count, void *data);
+                            const float *samples, size_t count, void *data);
   void (*on_error)(session_host_t *h, asciichat_error_t error,
-                  const char *message, void *data);
+                   const char *message, void *data);
 } session_host_callbacks_t;
 ```
 
@@ -327,11 +327,12 @@ typedef struct {
 typedef struct {
   void (*on_connected)(session_participant_t *p, uint32_t id, void *data);
   void (*on_disconnected)(session_participant_t *p, void *data);
-  void (*on_frame_received)(session_participant_t *p, const char *frame, void *data);
-  void (*on_audio_received)(session_participant_t *p,
-                           const float *samples, size_t count, void *data);
+  void (*on_frame_received)(session_participant_t *p, const char *frame,
+                            void *data);
+  void (*on_audio_received)(session_participant_t *p, const float *samples,
+                            size_t count, void *data);
   void (*on_error)(session_participant_t *p, asciichat_error_t error,
-                  const char *message, void *data);
+                   const char *message, void *data);
 } session_participant_callbacks_t;
 ```
 
@@ -339,7 +340,7 @@ typedef struct {
 
 ```c
 typedef struct {
-  char message[SESSION_LOG_LINE_MAX];  // Formatted log (with ANSI colors)
+  char message[SESSION_LOG_LINE_MAX]; // Formatted log (with ANSI colors)
   uint64_t sequence;                  // Monotonic ordering sequence
 } session_log_entry_t;
 ```
@@ -396,8 +397,8 @@ typedef struct {
 1. **Synchronous Mode** (with capture context)
 
    ```c
-   session_render_loop(capture, display, should_exit_fn,
-                      NULL, NULL, keyboard_handler, user_data);
+   session_render_loop(capture, display, should_exit_fn, NULL, NULL,
+                       keyboard_handler, user_data);
    ```
 
    - Capture → ASCII conversion → Render loop
@@ -406,8 +407,8 @@ typedef struct {
 2. **Event-Driven Mode** (with callbacks, no capture)
 
    ```c
-   session_render_loop(NULL, display, should_exit_fn,
-                      capture_fn, sleep_fn, keyboard_handler, user_data);
+   session_render_loop(NULL, display, should_exit_fn, capture_fn, sleep_fn,
+                       keyboard_handler, user_data);
    ```
 
    - Custom frame/sleep callbacks
@@ -608,16 +609,15 @@ The session module implements a **consensus protocol** for coordinating state ac
 
 ```c
 // Create server host
-session_host_config_t config = {
-  .port = 27224,
-  .max_clients = 32,
-  .callbacks = {
-    .on_client_join = handle_client_join,
-    .on_frame_received = handle_frame,
-    // ...
-  },
-  .user_data = app_context
-};
+session_host_config_t config = {.port = 27224,
+                                .max_clients = 32,
+                                .callbacks =
+                                    {
+                                        .on_client_join = handle_client_join,
+                                        .on_frame_received = handle_frame,
+                                        // ...
+                                    },
+                                .user_data = app_context};
 session_host_t *host = session_host_create(&config);
 
 // Start accepting clients
@@ -640,15 +640,15 @@ session_host_destroy(host);
 ```c
 // Create client participant
 session_participant_config_t config = {
-  .address = "127.0.0.1",
-  .port = 27224,
-  .callbacks = {
-    .on_connected = handle_connected,
-    .on_frame_received = render_frame,
-    // ...
-  },
-  .user_data = app_context
-};
+    .address = "127.0.0.1",
+    .port = 27224,
+    .callbacks =
+        {
+            .on_connected = handle_connected,
+            .on_frame_received = render_frame,
+            // ...
+        },
+    .user_data = app_context};
 session_participant_t *p = session_participant_create(&config);
 
 // Connect to server
@@ -667,16 +667,14 @@ session_participant_destroy(p);
 
 ```c
 // Configure media source
-session_media_source_t source = {
-  .type = MEDIA_SOURCE_WEBCAM
-};
+session_media_source_t source = {.type = MEDIA_SOURCE_WEBCAM};
 
 // Configure client-like framework
 session_client_like_config_t config = {
-  .media_source = source,
-  .run_fn = my_render_loop,
-  .run_user_data = my_context,
-  // ... audio, display config ...
+    .media_source = source,
+    .run_fn = my_render_loop,
+    .run_user_data = my_context,
+    // ... audio, display config ...
 };
 
 // Run unified initialization and mode loop
@@ -774,7 +772,7 @@ Check every start result before claiming streaming success:
 ```c
 asciichat_error_t error = session_participant_start_video(participant);
 if (error != ASCIICHAT_OK) {
-    session_participant_destroy(participant);
-    return error;
+  session_participant_destroy(participant);
+  return error;
 }
 ```

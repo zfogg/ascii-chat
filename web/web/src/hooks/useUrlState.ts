@@ -1,15 +1,5 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type SetStateAction,
-} from "react";
-import {
-  migrateLegacyUrlState,
-  readUrlValue,
-  writeUrlValue,
-} from "../utils/urlState";
+import { type SetStateAction, useCallback, useEffect, useRef, useState } from "react";
+import { migrateLegacyUrlState, readUrlValue, writeUrlValue } from "../utils/urlState";
 
 export function useUrlState<T>(
   key: string,
@@ -17,9 +7,7 @@ export function useUrlState<T>(
   fragment = false,
   migrateInitial?: (value: T) => T,
 ) {
-  const [fallback] = useState(() =>
-    initial instanceof Function ? initial() : initial,
-  );
+  const [fallback] = useState(() => initial instanceof Function ? initial() : initial);
   const [value, setValue] = useState(() => {
     const restored = readUrlValue(key, fallback, fragment);
     return migrateInitial ? migrateInitial(restored) : restored;
@@ -27,8 +15,7 @@ export function useUrlState<T>(
   const current = useRef(value);
   const update = useCallback(
     (action: SetStateAction<T>) => {
-      const next =
-        action instanceof Function ? action(current.current) : action;
+      const next = action instanceof Function ? action(current.current) : action;
       current.current = next;
       writeUrlValue(key, next, fragment, fallback);
       setValue(next);

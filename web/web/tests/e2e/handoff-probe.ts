@@ -1,13 +1,10 @@
-import { BrowserHostSession } from "../../src/network/BrowserHostSession";
-import { WebRTCSession } from "../../src/network/WebRTCSession";
-import { parseAsciiFrame } from "../../src/network/AsciiFrameParser";
-import {
-  buildCapabilitiesPacket,
-  buildStreamStartPacket,
-} from "../../src/network/packetBuilders";
-import { ConnectionState, PacketType } from "../../src/wasm/client";
 import { AudioPipeline } from "../../src/audio/AudioPipeline";
+import { parseAsciiFrame } from "../../src/network/AsciiFrameParser";
+import { BrowserHostSession } from "../../src/network/BrowserHostSession";
+import { buildCapabilitiesPacket, buildStreamStartPacket } from "../../src/network/packetBuilders";
 import type { ClientSession } from "../../src/network/Transport";
+import { WebRTCSession } from "../../src/network/WebRTCSession";
+import { ConnectionState, PacketType } from "../../src/wasm/client";
 
 let session: ClientSession | null = null;
 let audio: AudioPipeline | null = null;
@@ -38,8 +35,9 @@ const probe = {
       if (connection.connectionState !== "connected") continue;
       const stats = await connection.getStats();
       for (const report of stats.values()) {
-        if (report.type !== "transport" || !report.selectedCandidatePairId)
+        if (report.type !== "transport" || !report.selectedCandidatePairId) {
           continue;
+        }
         const pair = stats.get(report.selectedCandidatePairId);
         const local = stats.get(pair.localCandidateId);
         const remote = stats.get(pair.remoteCandidateId);
@@ -107,8 +105,8 @@ const probe = {
     });
     session.onPacketReceived((packet, payload) => {
       if (
-        packet.type === PacketType.AUDIO_BATCH ||
-        packet.type === PacketType.AUDIO_OPUS_BATCH
+        packet.type === PacketType.AUDIO_BATCH
+        || packet.type === PacketType.AUDIO_OPUS_BATCH
       ) {
         try {
           audio?.playPacket(packet.type, payload);
@@ -129,8 +127,9 @@ const probe = {
     if (config.audio) {
       audio = new AudioPipeline({
         onAudioData(payload) {
-          if (session?.getState() === ConnectionState.CONNECTED)
+          if (session?.getState() === ConnectionState.CONNECTED) {
             session.sendPacket(PacketType.AUDIO_OPUS_BATCH, payload);
+          }
         },
         onError(error) {
           probe.error = String(error);
@@ -155,9 +154,7 @@ const probe = {
     const identity = (
       session as unknown as { joined: { participantId: Uint8Array } }
     ).joined.participantId;
-    probe.participant = Array.from(identity.slice(0, 4), (n) =>
-      n.toString(16).padStart(2, "0"),
-    ).join("");
+    probe.participant = Array.from(identity.slice(0, 4), (n) => n.toString(16).padStart(2, "0")).join("");
   },
   stop() {
     audio?.close();
@@ -177,7 +174,7 @@ setInterval(() => {
   view.setUint32(4, height);
   view.setUint32(8, 1);
   frame++;
-  for (let y = 0; y < height; ++y)
+  for (let y = 0; y < height; ++y) {
     for (let x = 0; x < width; ++x) {
       const offset = 24 + (y * width + x) * 3;
       const value = Math.floor(
@@ -187,6 +184,7 @@ setInterval(() => {
       bytes[offset + 1] = value;
       bytes[offset + 2] = value;
     }
+  }
   try {
     session.sendPacket(PacketType.IMAGE_FRAME, bytes);
   } catch (error) {

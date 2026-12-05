@@ -3,8 +3,8 @@
  * @brief Buffered terminal frame rendering
  *
  * Accumulates terminal output (ANSI codes, text, colors) into a single buffer,
- * then flushes the entire frame in one atomic write. This eliminates the flicker
- * that occurs when clearing the screen and rendering line-by-line.
+ * then flushes the entire frame in one atomic write. This eliminates the
+ * flicker that occurs when clearing the screen and rendering line-by-line.
  *
  * Usage pattern:
  *   frame_buffer_t *buf = frame_buffer_create(rows, cols);
@@ -42,7 +42,8 @@ typedef struct frame_buffer frame_buffer_t;
  * @param cols Terminal column count (used for initial capacity estimate)
  * @return Newly allocated frame buffer, or NULL on allocation failure
  *
- * Initial capacity is set to `rows * cols * 16` to account for ANSI escape overhead.
+ * Initial capacity is set to `rows * cols * 16` to account for ANSI escape
+ * overhead.
  */
 frame_buffer_t *frame_buffer_create(int rows, int cols);
 
@@ -127,22 +128,26 @@ size_t frame_buffer_get_length(const frame_buffer_t *buf);
  * @param buf Frame buffer
  * @return Pointer to the buffer data (NULL if buffer is empty or NULL)
  *
- * Returns the raw buffer content for reading. The content is NOT null-terminated.
- * Use frame_buffer_get_length() to get the actual size.
+ * Returns the raw buffer content for reading. The content is NOT
+ * null-terminated. Use frame_buffer_get_length() to get the actual size.
  */
 const char *frame_buffer_get_content(const frame_buffer_t *buf);
 
 /**
- * @brief Render a horizontal border line (used by both splash and status screens)
+ * @brief Render a horizontal border line (used by both splash and status
+ * screens)
  *
  * @param buf Frame buffer to write into
  * @param cols Terminal width (number of columns)
- * @param color ANSI color code (e.g., "\033[1;36m" for cyan) or NULL for no color
+ * @param color ANSI color code (e.g., "\033[1;36m" for cyan) or NULL for no
+ * color
  */
-void frame_buffer_render_border(frame_buffer_t *buf, int cols, const char *color);
+void frame_buffer_render_border(frame_buffer_t *buf, int cols,
+                                const char *color);
 
 /** Theme-blue divider of exactly width cells, followed by a newline. */
-void frame_buffer_render_divider(frame_buffer_t *buf, int width, bool use_utf8, bool use_colors);
+void frame_buffer_render_divider(frame_buffer_t *buf, int width, bool use_utf8,
+                                 bool use_colors);
 
 /**
  * @brief Render centered text (used by both splash and status screens)
@@ -154,12 +159,15 @@ void frame_buffer_render_divider(frame_buffer_t *buf, int width, bool use_utf8, 
  *
  * Automatically centers the text accounting for ANSI escape codes.
  */
-int frame_buffer_render_centered(frame_buffer_t *buf, const char *text, int cols);
+int frame_buffer_render_centered(frame_buffer_t *buf, const char *text,
+                                 int cols);
 
 /**
- * @brief Set output file descriptor for terminal screen (splash/status) rendering
+ * @brief Set output file descriptor for terminal screen (splash/status)
+ * rendering
  *
- * @param fd File descriptor (STDOUT_FILENO for TTY, STDERR_FILENO for piped output)
+ * @param fd File descriptor (STDOUT_FILENO for TTY, STDERR_FILENO for piped
+ * output)
  *
  * Controls where splash and status screens write their output.
  * Used internally by terminal_screen_render() for consistent output routing.

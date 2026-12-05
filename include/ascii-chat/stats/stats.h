@@ -1,6 +1,7 @@
 #pragma once
 
-/** Typed, process-local measurements. No UI, mode globals, or worker threads. */
+/** Typed, process-local measurements. No UI, mode globals, or worker threads.
+ */
 #include <ascii-chat/asciichat_errno.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -95,14 +96,16 @@ typedef struct {
    */
 } stats_descriptor_t;
 
-/** Static metadata; NULL for an invalid ID. Names are stable, lowercase identifiers. */
+/** Static metadata; NULL for an invalid ID. Names are stable, lowercase
+ * identifiers. */
 const stats_descriptor_t *stats_counter_descriptor(stats_counter_id_t id);
 const stats_descriptor_t *stats_gauge_descriptor(stats_gauge_id_t id);
 const stats_descriptor_t *stats_duration_descriptor(stats_duration_id_t id);
 
 /**
- * @brief stats descriptor is intentionally a small, concrete record. Fields such as `name`, `unit`, `description` give
- * callers the identity and current value they need. It is normally borrowed from, or owned by, the surrounding
+ * @brief stats descriptor is intentionally a small, concrete record. Fields
+ * such as `name`, `unit`, `description` give callers the identity and current
+ * value they need. It is normally borrowed from, or owned by, the surrounding
  * subsystem—not independently managed.
  */
 typedef struct {
@@ -128,46 +131,64 @@ typedef struct {
   uint64_t gauges[STATS_GAUGE_COUNT];
   stats_duration_snapshot_t durations[STATS_DURATION_COUNT];
   /**
-   * @brief The useful part of stats snapshot is in `scope_id`, `started_ns`, `sampled_ns`, `capabilities`: together
-   * they describe what is pending, who owns it, and how much data is valid. Keep the object with its parent operation
-   * and use the parent cleanup path.
+   * @brief The useful part of stats snapshot is in `scope_id`, `started_ns`,
+   * `sampled_ns`, `capabilities`: together they describe what is pending, who
+   * owns it, and how much data is valid. Keep the object with its parent
+   * operation and use the parent cleanup path.
    */
 } stats_snapshot_t;
 
-/** Copies capabilities. Create before workers start; destroy after all users join.
- * No reset or automatic parent aggregation. New sessions should get new scopes.
+/** Copies capabilities. Create before workers start; destroy after all users
+ * join. No reset or automatic parent aggregation. New sessions should get new
+ * scopes.
  */
-asciichat_error_t stats_scope_create(const stats_capabilities_t *capabilities, stats_scope_t **out_scope);
+asciichat_error_t stats_scope_create(const stats_capabilities_t *capabilities,
+                                     stats_scope_t **out_scope);
 void stats_scope_destroy(stats_scope_t *scope);
 
-typedef enum { STATS_RECORD_COUNTER, STATS_RECORD_GAUGE, STATS_RECORD_DURATION } stats_record_kind_t;
-/** Called concurrently by producers with counter deltas, gauge values or duration nanoseconds.
- * Configure before producers start; detach only after they join. The observer must not
- * record back into this scope. Peer scopes do not inherit the observer.
+typedef enum {
+  STATS_RECORD_COUNTER,
+  STATS_RECORD_GAUGE,
+  STATS_RECORD_DURATION
+} stats_record_kind_t;
+/** Called concurrently by producers with counter deltas, gauge values or
+ * duration nanoseconds. Configure before producers start; detach only after
+ * they join. The observer must not record back into this scope. Peer scopes do
+ * not inherit the observer.
  */
-typedef void (*stats_observer_fn)(stats_record_kind_t kind, unsigned id, uint64_t value, void *context);
-void stats_scope_set_observer(stats_scope_t *scope, stats_observer_fn observer, void *context);
+typedef void (*stats_observer_fn)(stats_record_kind_t kind, unsigned id,
+                                  uint64_t value, void *context);
+void stats_scope_set_observer(stats_scope_t *scope, stats_observer_fn observer,
+                              void *context);
 
-/** Thread-safe recording with no module allocations. Platform mutex diagnostics may
- * initialize per-thread storage on first use in debug builds. NULL, invalid IDs, and unsupported metrics
- * are ignored. Counters and duration totals wrap at UINT64_MAX; samplers rebaseline
- * on observed decreases. Durations measure attempts (including failures); successful
- * operations are counted separately. A gauge's producer owns its current value.
+/** Thread-safe recording with no module allocations. Platform mutex diagnostics
+ * may initialize per-thread storage on first use in debug builds. NULL, invalid
+ * IDs, and unsupported metrics are ignored. Counters and duration totals wrap
+ * at UINT64_MAX; samplers rebaseline on observed decreases. Durations measure
+ * attempts (including failures); successful operations are counted separately.
+ * A gauge's producer owns its current value.
  */
-void stats_counter_add(stats_scope_t *scope, stats_counter_id_t id, uint64_t amount);
+void stats_counter_add(stats_scope_t *scope, stats_counter_id_t id,
+                       uint64_t amount);
 void stats_gauge_set(stats_scope_t *scope, stats_gauge_id_t id, uint64_t value);
-void stats_duration_record(stats_scope_t *scope, stats_duration_id_t id, uint64_t elapsed_ns);
+void stats_duration_record(stats_scope_t *scope, stats_duration_id_t id,
+                           uint64_t elapsed_ns);
 
-/** Owned value copy. Concurrent snapshots are serialized. Each duration tuple is
- * @brief stats sampler config keeps the values that move through the subsystem: `window_ns`, `resolution_ns`. Some
- * members are pointers into caller- or subsystem-owned memory, so lifetime follows the API that populated them rather
- * than the struct copy itself.
- * @brief stats rates is intentionally a small, concrete record. Fields such as `ready`, `elapsed_ns` give callers the
- * identity and current value they need. It is normally borrowed from, or owned by, the surrounding subsystem—not
- * independently managed. coherent, but independent metrics need not describe one atomic application event. Empty
- * durations have observations/min/max/last/total equal to zero.
+/** Owned value copy. Concurrent snapshots are serialized. Each duration tuple
+ * is
+ * @brief stats sampler config keeps the values that move through the subsystem:
+ * `window_ns`, `resolution_ns`. Some members are pointers into caller- or
+ * subsystem-owned memory, so lifetime follows the API that populated them
+ * rather than the struct copy itself.
+ * @brief stats rates is intentionally a small, concrete record. Fields such as
+ * `ready`, `elapsed_ns` give callers the identity and current value they need.
+ * It is normally borrowed from, or owned by, the surrounding subsystem—not
+ * independently managed. coherent, but independent metrics need not describe
+ * one atomic application event. Empty durations have
+ * observations/min/max/last/total equal to zero.
  */
-asciichat_error_t stats_scope_snapshot(const stats_scope_t *scope, stats_snapshot_t *out);
+asciichat_error_t stats_scope_snapshot(const stats_scope_t *scope,
+                                       stats_snapshot_t *out);
 
 typedef struct {
   uint64_t window_ns;
@@ -182,21 +203,26 @@ typedef struct {
   double duration_mean_ns[STATS_DURATION_COUNT];
 } stats_rates_t;
 
-/** Bounded history: ceil(window/resolution) must be in [1, 4096]. Both durations
- * must be nonzero and resolution <= window. Each consumer owns its own sampler;
- * sampler operations are not thread-safe. All allocation happens at creation.
+/** Bounded history: ceil(window/resolution) must be in [1, 4096]. Both
+ * durations must be nonzero and resolution <= window. Each consumer owns its
+ * own sampler; sampler operations are not thread-safe. All allocation happens
+ * at creation.
  */
-asciichat_error_t stats_sampler_create(const stats_sampler_config_t *config, stats_sampler_t **out_sampler);
+asciichat_error_t stats_sampler_create(const stats_sampler_config_t *config,
+                                       stats_sampler_t **out_sampler);
 
-/** Samples must be supplied regularly, even while idle. Rates use actual elapsed
- * time from the latest retained sample at/before the window boundary (or the oldest
- * available sample during warmup). Resolution controls history retention, not calls.
- * ready becomes true with a positive interval; elapsed_ns exposes window warmup.
- * Scope/capability changes, nonincreasing timestamps, or decreasing totals reset the
- * baseline and return ready=false. Unsupported values are zero/invalid; consult the
- * snapshot capabilities to distinguish unsupported counters from measured zero.
+/** Samples must be supplied regularly, even while idle. Rates use actual
+ * elapsed time from the latest retained sample at/before the window boundary
+ * (or the oldest available sample during warmup). Resolution controls history
+ * retention, not calls. ready becomes true with a positive interval; elapsed_ns
+ * exposes window warmup. Scope/capability changes, nonincreasing timestamps, or
+ * decreasing totals reset the baseline and return ready=false. Unsupported
+ * values are zero/invalid; consult the snapshot capabilities to distinguish
+ * unsupported counters from measured zero.
  */
-asciichat_error_t stats_sampler_update(stats_sampler_t *sampler, const stats_snapshot_t *snapshot, stats_rates_t *out_rates);
+asciichat_error_t stats_sampler_update(stats_sampler_t *sampler,
+                                       const stats_snapshot_t *snapshot,
+                                       stats_rates_t *out_rates);
 void stats_sampler_destroy(stats_sampler_t *sampler);
 
 #ifdef __cplusplus

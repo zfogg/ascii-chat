@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import {
-  AcipQuicDatagramDecoder,
-  encodeAcipQuicDatagram,
-} from "../../src/network/AcipQuicDatagramDecoder";
+import { AcipQuicDatagramDecoder, encodeAcipQuicDatagram } from "../../src/network/AcipQuicDatagramDecoder";
 
 function fragment(
   flow: 1 | 2,
@@ -30,10 +27,11 @@ function fragment(
 describe("ACIP QUIC datagrams", () => {
   it("encodes the native ACQD wire format and validates fragment bounds", () => {
     const packet = Uint8Array.from([1, 2, 3, 4, 5]);
-    for (let index = 0; index < 3; index++)
+    for (let index = 0; index < 3; index++) {
       expect(encodeAcipQuicDatagram(2, 99n, packet, 2, index)).toEqual(
         fragment(2, 99n, packet, 2, index),
       );
+    }
     expect(() => encodeAcipQuicDatagram(1, 0n, packet, 2, 0)).toThrow();
     expect(() => encodeAcipQuicDatagram(1, 1n, packet, 2, 3)).toThrow();
     expect(() => encodeAcipQuicDatagram(1, 1n, packet, 0, 0)).toThrow();
@@ -85,8 +83,9 @@ describe("ACIP QUIC datagrams", () => {
   it("bounds incomplete packets per flow and expires them independently", () => {
     const reader = new AcipQuicDatagramDecoder();
     const packet = Uint8Array.from([1, 2]);
-    for (let id = 1n; id <= 4n; id++)
+    for (let id = 1n; id <= 4n; id++) {
       expect(reader.feed(fragment(2, id, packet, 1, 0), 1)).toBeNull();
+    }
     expect(() => reader.feed(fragment(2, 5n, packet, 1, 0), 2)).toThrow(
       /budget/,
     );

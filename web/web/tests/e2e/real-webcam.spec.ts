@@ -1,5 +1,5 @@
-import { test, expect } from "@playwright/test";
-import { ServerFixture, getRandomPort } from "./server-fixture";
+import { expect, test } from "@playwright/test";
+import { getRandomPort, ServerFixture } from "./server-fixture";
 
 let server: ServerFixture | null = null;
 let serverUrl: string = "";

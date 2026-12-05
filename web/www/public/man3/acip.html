@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>acip(3)</title>
   </head>
@@ -96,8 +96,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           This module documents the complete ascii-chat binary network protocol,
@@ -113,14 +112,12 @@
       <section class="Sh">
         <h1 class="Sh" id="ASCII-CHAT_BINARY_PROTOCOL_ARCHITECTURE">
           <a class="permalink" href="#ASCII-CHAT_BINARY_PROTOCOL_ARCHITECTURE"
-            >ASCII-CHAT BINARY PROTOCOL ARCHITECTURE</a
-          >
+          >ASCII-CHAT BINARY PROTOCOL ARCHITECTURE</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Complete_Protocol_Overview">
             <a class="permalink" href="#Complete_Protocol_Overview"
-              >Complete Protocol Overview</a
-            >
+            >Complete Protocol Overview</a>
           </h2>
           <ul class="Bl-bullet">
             <li>
@@ -148,8 +145,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Universal_Packet_Structure">
             <a class="permalink" href="#Universal_Packet_Structure"
-              >Universal Packet Structure</a
-            >
+            >Universal Packet Structure</a>
           </h2>
           <p class="Pp">
             ALL packets in ascii-chat (regardless of type) use the same 22-byte
@@ -172,8 +168,7 @@ Total: 22 + payload_length bytes
         <section class="Ss">
           <h2 class="Ss" id="Complete_Packet_Type_System">
             <a class="permalink" href="#Complete_Packet_Type_System"
-              >Complete Packet Type System</a
-            >
+            >Complete Packet Type System</a>
           </h2>
           <p class="Pp">
             The ascii-chat binary protocol uses multiple packet type ranges for
@@ -256,8 +251,7 @@ Total: 22 + payload_length bytes
         <section class="Ss">
           <h2 class="Ss" id="Encryption_&amp;_Handshake_Flow">
             <a class="permalink" href="#Encryption_&amp;_Handshake_Flow"
-              >Encryption &amp; Handshake Flow</a
-            >
+            >Encryption &amp; Handshake Flow</a>
           </h2>
           <p class="Pp"><b>Unencrypted Phase</b> (connection establishment):</p>
           <dl class="Bl-tag">
@@ -291,8 +285,7 @@ Total: 22 + payload_length bytes
         <section class="Ss">
           <h2 class="Ss" id="ACIP_(ASCII-Chat_IP)_Discovery_Service">
             <a class="permalink" href="#ACIP_(ASCII-Chat_IP)_Discovery_Service"
-              >ACIP (ASCII-Chat IP) Discovery Service</a
-            >
+            >ACIP (ASCII-Chat IP) Discovery Service</a>
           </h2>
           <p class="Pp">
             ACIP is the discovery protocol layer that runs on top of the core
@@ -327,8 +320,7 @@ Total: 22 + payload_length bytes
         <section class="Ss">
           <h2 class="Ss" id="Integration_with_Other_Modules">
             <a class="permalink" href="#Integration_with_Other_Modules"
-              >Integration with Other Modules</a
-            >
+            >Integration with Other Modules</a>
           </h2>
           <ul class="Bl-bullet">
             <li>
@@ -336,24 +328,24 @@ Total: 22 + payload_length bytes
               all ranges
             </li>
             <li>
-              <b></b><b>network/packet/parsing.h</b><b></b
-              ><b>: Packet parsing and serialization</b>
+              <b></b><b>network/packet/parsing.h</b><b></b><b>: Packet parsing
+                and serialization</b>
             </li>
             <li>
-              <b></b><b>network/acip/acds.h</b><b></b
-              ><b>: ACDS message payload structures</b>
+              <b></b><b>network/acip/acds.h</b><b></b><b>: ACDS message payload
+                structures</b>
             </li>
             <li>
-              <b></b><b>network/acip/transport.h</b><b></b
-              ><b>: Transport abstraction (TCP, WebSocket, WebRTC)</b>
+              <b></b><b>network/acip/transport.h</b><b></b><b>: Transport
+                abstraction (TCP, WebSocket, WebRTC)</b>
             </li>
             <li>
-              <b></b><b>network/acip/acds_client.h</b><b></b
-              ><b>: ACDS client connection API</b>
+              <b></b><b>network/acip/acds_client.h</b><b></b><b>: ACDS client
+                connection API</b>
             </li>
             <li>
-              <b></b><b>crypto/crypto.h</b><b></b
-              ><b>: Encryption/decryption operations</b>
+              <b></b><b>crypto/crypto.h</b><b></b><b>: Encryption/decryption
+                operations</b>
             </li>
             <li>
               <b>lib/network/acip</b> (<b>send.c</b>, handlers.c, etc.):
@@ -364,8 +356,7 @@ Total: 22 + payload_length bytes
         <section class="Ss">
           <h2 class="Ss" id="Version_Information">
             <a class="permalink" href="#Version_Information"
-              >Version Information</a
-            >
+            >Version Information</a>
           </h2>
           <ul class="Bl-bullet">
             <li><b>Protocol Version</b>: 1.0</li>

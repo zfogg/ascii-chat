@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>acip_transport_methods_t(3)</title>
   </head>
@@ -94,8 +94,7 @@
             *transport)
             <br />
             Get transport type. <b>socket_t</b>(* <b>get_socket</b> )(<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport)
             <br />
             Get underlying socket (if applicable). <b>bool</b>(*
@@ -103,8 +102,7 @@
             *transport)
             <br />
             Check if transport is connected. void(* <b>destroy_impl</b> )(<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport)
             <br />
             Custom destroy implementation (optional).
@@ -115,8 +113,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Transport method table (virtual function table).</p>
         <p class="Pp">
@@ -130,14 +127,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
           <a class="permalink" href="#Field_Documentation"
-            >Field Documentation</a
-          >
+          >Field Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b>(* acip_transport_methods_t::close) (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport)
           </h2>
           <p class="Pp">Close this transport.</p>
@@ -163,11 +158,9 @@
             <a
               class="permalink"
               href="#void(*_acip_transport_methods_t::destroy_impl)_("
-              >void(* acip_transport_methods_t::destroy_impl) (<b
-                >acip_transport_t</b
-              >
-              *transport)</a
-            >
+            >void(* acip_transport_methods_t::destroy_impl) (<b
+              >acip_transport_t</b>
+              *transport)</a>
           </h2>
           <p class="Pp">Custom destroy implementation (optional).</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -190,8 +183,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>socket_t</b>(* acip_transport_methods_t::get_socket) (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport)
           </h2>
           <p class="Pp">Get underlying socket (if applicable).</p>
@@ -232,8 +224,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>bool</b>(* acip_transport_methods_t::is_connected) (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport)
           </h2>
           <p class="Pp">Check if transport is connected.</p>
@@ -253,8 +244,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b>(* acip_transport_methods_t::recv) (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, void **buffer, size_t *out_len, void
             **out_allocated_buffer)
           </h2>
@@ -295,8 +285,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b>(* acip_transport_methods_t::send) (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, const void *data, size_t len)
           </h2>
           <p class="Pp">Send data through this transport.</p>

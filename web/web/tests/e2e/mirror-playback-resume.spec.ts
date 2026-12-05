@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 async function expectPlayback(page: Page) {
   await expect(
@@ -10,10 +10,10 @@ async function expectPlayback(page: Page) {
         const stream = (video as HTMLVideoElement)
           .srcObject as MediaStream | null;
         return (
-          !(video as HTMLVideoElement).paused &&
-          stream?.getVideoTracks().some((track) => track.readyState === "live")
+          !(video as HTMLVideoElement).paused
+          && stream?.getVideoTracks().some((track) => track.readyState === "live")
         );
-      }),
+      })
     )
     .toBe(true);
   const pixels = () =>
@@ -43,9 +43,7 @@ async function fastRefresh(page: Page) {
   });
 }
 
-test("Mirror resumes webcam playback after reload and Fast Refresh", async ({
-  page,
-}) => {
+test("Mirror resumes webcam playback after reload and Fast Refresh", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/mirror?playing=true", { waitUntil: "domcontentloaded" });
   await expectPlayback(page);
@@ -70,7 +68,7 @@ test("Mirror resumes webcam playback after reload and Fast Refresh", async ({
               (
                 (video as HTMLVideoElement).srcObject as MediaStream | null
               )?.getVideoTracks()[0]?.id ?? "",
-          ),
+          )
       )
       .not.toBe(trackId);
     await expectPlayback(page);

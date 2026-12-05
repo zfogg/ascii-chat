@@ -7,22 +7,22 @@
  * Accumulates terminal output into a growable buffer and flushes atomically.
  */
 
-#include <ascii-chat/ui/output.h>
+#include "ascii-chat/common.h"
 #include "ascii-chat/ui/frame_buffer.h"
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/ui/output.h>
+#include <ascii-chat/util/display.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/util/display.h>
-#include "ascii-chat/common.h"
 #include <options/options.h>
-#include <ascii-chat/log/log.h>
 
+#include <stdarg.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 #include <unistd.h>
-#include <stdarg.h>
 
 /**
  * @brief Growable byte buffer for assembling one complete terminal frame
@@ -46,7 +46,8 @@ frame_buffer_t *frame_buffer_create(int rows, int cols) {
   }
 
   // Initial capacity: rows * cols * 16 to account for ANSI codes
-  size_t initial_capacity = (rows > 0 && cols > 0) ? (size_t)rows * cols * 16 : 4096;
+  size_t initial_capacity =
+      (rows > 0 && cols > 0) ? (size_t)rows * cols * 16 : 4096;
 
   buf->data = SAFE_MALLOC(initial_capacity, char *);
   if (!buf->data) {
@@ -164,7 +165,8 @@ void frame_buffer_clear_screen(frame_buffer_t *buf) {
   frame_buffer_append(buf, clear, sizeof(clear) - 1);
 }
 
-// Global configuration for terminal screen output FD (used by splash/status screens)
+// Global configuration for terminal screen output FD (used by splash/status
+// screens)
 static _Thread_local int g_terminal_screen_output_fd = STDOUT_FILENO;
 
 void frame_buffer_flush(frame_buffer_t *buf) {
@@ -231,7 +233,8 @@ const char *frame_buffer_get_content(const frame_buffer_t *buf) {
   return buf->data;
 }
 
-static void render_rule(frame_buffer_t *buf, int width, const char *color, bool use_utf8) {
+static void render_rule(frame_buffer_t *buf, int width, const char *color,
+                        bool use_utf8) {
   if (!buf || width <= 0)
     return;
   if (color)
@@ -243,15 +246,21 @@ static void render_rule(frame_buffer_t *buf, int width, const char *color, bool 
   frame_buffer_printf(buf, "\n");
 }
 
-void frame_buffer_render_border(frame_buffer_t *buf, int cols, const char *color) {
-  render_rule(buf, cols - 1, color, terminal_should_use_utf8(GET_OPTION(force_utf8)));
+void frame_buffer_render_border(frame_buffer_t *buf, int cols,
+                                const char *color) {
+  render_rule(buf, cols - 1, color,
+              terminal_should_use_utf8(GET_OPTION(force_utf8)));
 }
 
-void frame_buffer_render_divider(frame_buffer_t *buf, int width, bool use_utf8, bool use_colors) {
-  render_rule(buf, width, use_colors ? ui_text_color_prefix(LOG_COLOR_DEBUG) : NULL, use_utf8);
+void frame_buffer_render_divider(frame_buffer_t *buf, int width, bool use_utf8,
+                                 bool use_colors) {
+  render_rule(buf, width,
+              use_colors ? ui_text_color_prefix(LOG_COLOR_DEBUG) : NULL,
+              use_utf8);
 }
 
-int frame_buffer_render_centered(frame_buffer_t *buf, const char *text, int cols) {
+int frame_buffer_render_centered(frame_buffer_t *buf, const char *text,
+                                 int cols) {
   if (!buf || !text || cols <= 0) {
     return 0;
   }

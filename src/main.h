@@ -13,8 +13,8 @@
 
 #pragma once
 
-#include <stdbool.h>
 #include <libplatform/atomic.h>
+#include <stdbool.h>
 
 /**
  * Global exit flag used by all modes
@@ -38,7 +38,8 @@ bool should_exit(void);
  *
  * Sets the global exit flag and calls the registered interrupt callback if set.
  * Safe to call from signal handlers (uses only atomics and function pointers).
- * Called by signal handlers (SIGTERM, Ctrl+C) and normal code (errors, timeouts).
+ * Called by signal handlers (SIGTERM, Ctrl+C) and normal code (errors,
+ * timeouts).
  */
 void signal_exit(void);
 

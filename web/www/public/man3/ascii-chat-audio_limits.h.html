@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>limits.h(3)</title>
   </head>
@@ -90,8 +90,7 @@
             <b>CLIENT_AUDIO_PIPELINE_FRAME_MS</b> / 1000)
             <br />
             #define <b>CLIENT_AUDIO_PIPELINE_ECHO_REF_SIZE</b> (<b
-              >AUDIO_SAMPLE_RATE</b
-            >
+            >AUDIO_SAMPLE_RATE</b>
             / 2)
             <br />
             #define <b>CLIENT_AUDIO_PIPELINE_MAX_OPUS_PACKET</b> 4000
@@ -103,8 +102,7 @@
             #define <b>AUDIO_OPUS_MAX_DECODE_MS</b> 120
             <br />
             #define <b>AUDIO_OPUS_MAX_DECODE_SAMPLES</b> (<b
-              >AUDIO_SAMPLE_RATE</b
-            >
+            >AUDIO_SAMPLE_RATE</b>
             * <b>AUDIO_OPUS_MAX_DECODE_MS</b> / 1000)
             <br />
             <br />
@@ -114,15 +112,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_AUDIO_BUFFER_SIZE___(">
             <a class="permalink" href="#_define_AUDIO_BUFFER_SIZE___("
-              >#define AUDIO_BUFFER_SIZE (<b>AUDIO_FRAMES_PER_BUFFER</b> *
-              <b>AUDIO_CHANNELS</b>)</a
-            >
+            >#define AUDIO_BUFFER_SIZE (<b>AUDIO_FRAMES_PER_BUFFER</b> *
+              <b>AUDIO_CHANNELS</b>)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>11</b> of file <b>audio/limits.h</b>.
@@ -132,8 +128,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_AUDIO_CAPTURE_FRAME_MS___10">
             <a class="permalink" href="#_define_AUDIO_CAPTURE_FRAME_MS___10"
-              >#define AUDIO_CAPTURE_FRAME_MS 10</a
-            >
+            >#define AUDIO_CAPTURE_FRAME_MS 10</a>
           </h2>
           <p class="Pp">Capture uses 10-ms blocks for WebRTC AEC3.</p>
           <p class="Pp">
@@ -143,8 +138,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_AUDIO_CHANNELS___2">
             <a class="permalink" href="#_define_AUDIO_CHANNELS___2"
-              >#define AUDIO_CHANNELS 2</a
-            >
+            >#define AUDIO_CHANNELS 2</a>
           </h2>
           <p class="Pp">
             Definition at line <b>5</b> of file <b>audio/limits.h</b>.
@@ -174,8 +168,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_AUDIO_DEVICE_MAX_CHANNELS___64">
             <a class="permalink" href="#_define_AUDIO_DEVICE_MAX_CHANNELS___64"
-              >#define AUDIO_DEVICE_MAX_CHANNELS 64</a
-            >
+            >#define AUDIO_DEVICE_MAX_CHANNELS 64</a>
           </h2>
           <p class="Pp">Maximum channels exposed by a native audio device.</p>
           <p class="Pp">
@@ -186,9 +179,8 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_AUDIO_FRAMES_PER_BUFFER___(">
             <a class="permalink" href="#_define_AUDIO_FRAMES_PER_BUFFER___("
-              >#define AUDIO_FRAMES_PER_BUFFER (<b>AUDIO_SAMPLE_RATE</b> *
-              <b>AUDIO_CAPTURE_FRAME_MS</b> / 1000)</a
-            >
+            >#define AUDIO_FRAMES_PER_BUFFER (<b>AUDIO_SAMPLE_RATE</b> *
+              <b>AUDIO_CAPTURE_FRAME_MS</b> / 1000)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>10</b> of file <b>audio/limits.h</b>.
@@ -198,8 +190,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_AUDIO_OPUS_MAX_DECODE_MS___120">
             <a class="permalink" href="#_define_AUDIO_OPUS_MAX_DECODE_MS___120"
-              >#define AUDIO_OPUS_MAX_DECODE_MS 120</a
-            >
+            >#define AUDIO_OPUS_MAX_DECODE_MS 120</a>
           </h2>
           <p class="Pp">
             Decoder storage permits packets representing up to 120 ms per
@@ -214,9 +205,8 @@
             <a
               class="permalink"
               href="#_define_AUDIO_OPUS_MAX_DECODE_SAMPLES___("
-              >#define AUDIO_OPUS_MAX_DECODE_SAMPLES (<b>AUDIO_SAMPLE_RATE</b> *
-              <b>AUDIO_OPUS_MAX_DECODE_MS</b> / 1000)</a
-            >
+            >#define AUDIO_OPUS_MAX_DECODE_SAMPLES (<b>AUDIO_SAMPLE_RATE</b> *
+              <b>AUDIO_OPUS_MAX_DECODE_MS</b> / 1000)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>24</b> of file <b>audio/limits.h</b>.
@@ -233,8 +223,7 @@
             <a
               class="permalink"
               href="#_define_AUDIO_OPUS_SERVER_PACKET_CAPACITY___1024"
-              >#define AUDIO_OPUS_SERVER_PACKET_CAPACITY 1024</a
-            >
+            >#define AUDIO_OPUS_SERVER_PACKET_CAPACITY 1024</a>
           </h2>
           <p class="Pp">
             Definition at line <b>21</b> of file <b>audio/limits.h</b>.
@@ -246,8 +235,7 @@
             <a
               class="permalink"
               href="#_define_AUDIO_OPUS_SESSION_PACKET_CAPACITY___1000"
-              >#define AUDIO_OPUS_SESSION_PACKET_CAPACITY 1000</a
-            >
+            >#define AUDIO_OPUS_SESSION_PACKET_CAPACITY 1000</a>
           </h2>
           <p class="Pp">
             Definition at line <b>20</b> of file <b>audio/limits.h</b>.
@@ -257,8 +245,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_AUDIO_SAMPLE_RATE___48000">
             <a class="permalink" href="#_define_AUDIO_SAMPLE_RATE___48000"
-              >#define AUDIO_SAMPLE_RATE 48000</a
-            >
+            >#define AUDIO_SAMPLE_RATE 48000</a>
           </h2>
           <p class="Pp">
             Audio rate and channel configuration shared by capture, mixing, and
@@ -286,11 +273,9 @@
             <a
               class="permalink"
               href="#_define_CLIENT_AUDIO_PIPELINE_ECHO_REF_SIZE___("
-              >#define CLIENT_AUDIO_PIPELINE_ECHO_REF_SIZE (<b
-                >AUDIO_SAMPLE_RATE</b
-              >
-              / 2)</a
-            >
+            >#define CLIENT_AUDIO_PIPELINE_ECHO_REF_SIZE (<b
+              >AUDIO_SAMPLE_RATE</b>
+              / 2)</a>
           </h2>
           <p class="Pp">
             Echo-reference storage holds half a second at the configured rate.
@@ -304,8 +289,7 @@
             <a
               class="permalink"
               href="#_define_CLIENT_AUDIO_PIPELINE_FRAME_MS___20"
-              >#define CLIENT_AUDIO_PIPELINE_FRAME_MS 20</a
-            >
+            >#define CLIENT_AUDIO_PIPELINE_FRAME_MS 20</a>
           </h2>
           <p class="Pp">
             Opus capture and mixing use 20-ms frames; sample counts below are
@@ -329,8 +313,7 @@
             <a
               class="permalink"
               href="#_define_CLIENT_AUDIO_PIPELINE_MAX_OPUS_PACKET___4000"
-              >#define CLIENT_AUDIO_PIPELINE_MAX_OPUS_PACKET 4000</a
-            >
+            >#define CLIENT_AUDIO_PIPELINE_MAX_OPUS_PACKET 4000</a>
           </h2>
           <p class="Pp">
             Existing encoder byte budgets; these are not codec-wide packet
@@ -343,9 +326,8 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_OPUS_FRAME_SAMPLES___(">
             <a class="permalink" href="#_define_OPUS_FRAME_SAMPLES___("
-              >#define OPUS_FRAME_SAMPLES (<b>AUDIO_SAMPLE_RATE</b> *
-              <b>CLIENT_AUDIO_PIPELINE_FRAME_MS</b> / 1000)</a
-            >
+            >#define OPUS_FRAME_SAMPLES (<b>AUDIO_SAMPLE_RATE</b> *
+              <b>CLIENT_AUDIO_PIPELINE_FRAME_MS</b> / 1000)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>15</b> of file <b>audio/limits.h</b>.

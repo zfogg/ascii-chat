@@ -9,17 +9,17 @@
 #define CRYPTO_GPG_VERIFICATION_OUTPUT_BUFFER_SIZE 4096
 #define CRYPTO_GPG_VERIFICATION_MSG_HEX_BUFFER_SIZE 128
 
-#include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/crypto/gpg/verification.h>
-#include <ascii-chat/crypto/gpg/signing.h>
-#include <ascii-chat/crypto/keys.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/crypto/gpg/signing.h>
+#include <ascii-chat/crypto/gpg/verification.h>
+#include <ascii-chat/crypto/keys.h>
+#include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/util/validation.h>
-#include <ascii-chat/log/log.h>
-#include <libplatform/system.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/process.h>
+#include <libplatform/system.h>
 
 #include <ctype.h>
 #include <errno.h>
@@ -34,9 +34,12 @@
 #include <gcrypt.h>
 #endif
 
-int gpg_verify_detached_ed25519(const char *key_id, const uint8_t *message, size_t message_len, const uint8_t signature[ED25519_SIGNATURE_SIZE]) {
+int gpg_verify_detached_ed25519(
+    const char *key_id, const uint8_t *message, size_t message_len,
+    const uint8_t signature[ED25519_SIGNATURE_SIZE]) {
   // Note: We don't use the raw signature parameter directly.
-  // Instead, we regenerate the OpenPGP signature using GPG (Ed25519 is deterministic).
+  // Instead, we regenerate the OpenPGP signature using GPG (Ed25519 is
+  // deterministic).
   (void)signature;
 
   log_debug("Verifying signature with key ID %s using gpg --verify", key_id);
@@ -51,7 +54,8 @@ int gpg_verify_detached_ed25519(const char *key_id, const uint8_t *message, size
   uint8_t openpgp_signature[GPG_SIGNATURE_PACKET_CAPACITY];
   size_t openpgp_len = 0;
 
-  int sign_result = gpg_sign_with_key(key_id, message, message_len, openpgp_signature, &openpgp_len);
+  int sign_result = gpg_sign_with_key(key_id, message, message_len,
+                                      openpgp_signature, &openpgp_len);
   if (sign_result != 0) {
     log_error("Failed to create reference signature for verification");
     return -1;
@@ -63,19 +67,22 @@ int gpg_verify_detached_ed25519(const char *key_id, const uint8_t *message, size
   int msg_fd = -1;
   int sig_fd = -1;
 
-  if (platform_create_temp_file(msg_path, sizeof(msg_path), "gpg_verify_msg", &msg_fd) != 0) {
+  if (platform_create_temp_file(msg_path, sizeof(msg_path), "gpg_verify_msg",
+                                &msg_fd) != 0) {
     log_error("Failed to create temporary message file");
     return -1;
   }
 
-  if (platform_create_temp_file(sig_path, sizeof(sig_path), "gpg_verify_sig", &sig_fd) != 0) {
+  if (platform_create_temp_file(sig_path, sizeof(sig_path), "gpg_verify_sig",
+                                &sig_fd) != 0) {
     platform_delete_temp_file(msg_path);
     log_error("Failed to create temporary signature file");
     return -1;
   }
 
   // Write message
-  if (write(msg_fd, message, (unsigned int)message_len) != (ssize_t)message_len) {
+  if (write(msg_fd, message, (unsigned int)message_len) !=
+      (ssize_t)message_len) {
     log_error("Failed to write message to temp file");
     close(msg_fd);
     close(sig_fd);
@@ -86,7 +93,8 @@ int gpg_verify_detached_ed25519(const char *key_id, const uint8_t *message, size
   close(msg_fd);
 
   // Write OpenPGP signature
-  if (write(sig_fd, openpgp_signature, (unsigned int)openpgp_len) != (ssize_t)openpgp_len) {
+  if (write(sig_fd, openpgp_signature, (unsigned int)openpgp_len) !=
+      (ssize_t)openpgp_len) {
     log_error("Failed to write signature to temp file");
     close(sig_fd);
     platform_delete_temp_file(msg_path);
@@ -97,7 +105,8 @@ int gpg_verify_detached_ed25519(const char *key_id, const uint8_t *message, size
 
   // Call gpg --verify
   char cmd[CRYPTO_GPG_VERIFICATION_CMD_BUFFER_SIZE];
-  safe_snprintf(cmd, sizeof(cmd), "gpg --verify '%s' '%s' 2>&1", sig_path, msg_path);
+  safe_snprintf(cmd, sizeof(cmd), "gpg --verify '%s' '%s' 2>&1", sig_path,
+                msg_path);
   log_debug("Running: %s", cmd);
 
   FILE *fp;
@@ -129,7 +138,8 @@ int gpg_verify_detached_ed25519(const char *key_id, const uint8_t *message, size
   }
 }
 
-int gpg_verify_signature(const uint8_t *public_key, const uint8_t *message, size_t message_len, const uint8_t *signature) {
+int gpg_verify_signature(const uint8_t *public_key, const uint8_t *message,
+                         size_t message_len, const uint8_t *signature) {
 #ifdef HAVE_LIBGCRYPT
   gcry_error_t err;
   gcry_sexp_t s_pubkey = NULL;
@@ -143,18 +153,23 @@ int gpg_verify_signature(const uint8_t *public_key, const uint8_t *message, size
     gcry_control(GCRYCTL_INITIALIZATION_FINISHED, 0);
   }
 
-  // Build public key S-expression: (public-key (ecc (curve Ed25519) (flags eddsa) (q %b)))
-  // Must include (flags eddsa) to match libgcrypt's Ed25519 test suite.
-  // See libgcrypt/tests/t-ed25519.c line 246-251.
-  err = gcry_sexp_build(&s_pubkey, NULL, "(public-key (ecc (curve Ed25519) (flags eddsa) (q %b)))", 32, public_key);
+  // Build public key S-expression: (public-key (ecc (curve Ed25519) (flags
+  // eddsa) (q %b))) Must include (flags eddsa) to match libgcrypt's Ed25519
+  // test suite. See libgcrypt/tests/t-ed25519.c line 246-251.
+  err =
+      gcry_sexp_build(&s_pubkey, NULL,
+                      "(public-key (ecc (curve Ed25519) (flags eddsa) (q %b)))",
+                      32, public_key);
   if (err) {
-    log_error("Failed to build public key S-expression: %s", gcry_strerror(err));
+    log_error("Failed to build public key S-expression: %s",
+              gcry_strerror(err));
     return -1;
   }
 
   // Build signature S-expression: (sig-val (eddsa (r %b) (s %b)))
   // Signature is 64 bytes: first 32 bytes are R, last 32 bytes are S
-  err = gcry_sexp_build(&s_sig, NULL, "(sig-val (eddsa (r %b) (s %b)))", 32, signature, 32, signature + 32);
+  err = gcry_sexp_build(&s_sig, NULL, "(sig-val (eddsa (r %b) (s %b)))", 32,
+                        signature, 32, signature + 32);
   if (err) {
     log_error("Failed to build signature S-expression: %s", gcry_strerror(err));
     gcry_sexp_release(s_pubkey);
@@ -165,8 +180,10 @@ int gpg_verify_signature(const uint8_t *public_key, const uint8_t *message, size
   // According to libgcrypt's test suite (t-ed25519.c line 273),
   // Ed25519 data should be: (data (value %b)) with no flags.
   // The (flags eddsa) belongs in the key S-expression above, not in the data.
-  // GPG agent's internal format is different - this is the correct libgcrypt API usage.
-  err = gcry_sexp_build(&s_data, NULL, "(data (value %b))", message_len, message);
+  // GPG agent's internal format is different - this is the correct libgcrypt
+  // API usage.
+  err =
+      gcry_sexp_build(&s_data, NULL, "(data (value %b))", message_len, message);
   if (err) {
     log_error("Failed to build data S-expression: %s", gcry_strerror(err));
     gcry_sexp_release(s_pubkey);
@@ -220,10 +237,14 @@ int gpg_verify_signature(const uint8_t *public_key, const uint8_t *message, size
 #endif
 }
 
-int gpg_verify_signature_with_binary(const uint8_t *signature, size_t signature_len, const uint8_t *message, size_t message_len, const char *expected_key_id) {
+int gpg_verify_signature_with_binary(const uint8_t *signature,
+                                     size_t signature_len,
+                                     const uint8_t *message, size_t message_len,
+                                     const char *expected_key_id) {
   // Validate inputs
   if (!signature || signature_len == 0 || signature_len > 512) {
-    log_error("Invalid signature (expected 1-512 bytes, got %zu)", signature_len);
+    log_error("Invalid signature (expected 1-512 bytes, got %zu)",
+              signature_len);
     return -1;
   }
   if (!message || message_len == 0) {
@@ -239,12 +260,14 @@ int gpg_verify_signature_with_binary(const uint8_t *signature, size_t signature_
   int result = -1;
 
   // Create temp files using platform abstraction
-  if (platform_create_temp_file(sig_path, sizeof(sig_path), "asciichat_sig", &sig_fd) != 0) {
+  if (platform_create_temp_file(sig_path, sizeof(sig_path), "asciichat_sig",
+                                &sig_fd) != 0) {
     log_error("Failed to create signature temp file");
     return -1;
   }
 
-  if (platform_create_temp_file(msg_path, sizeof(msg_path), "asciichat_msg", &msg_fd) != 0) {
+  if (platform_create_temp_file(msg_path, sizeof(msg_path), "asciichat_msg",
+                                &msg_fd) != 0) {
     log_error("Failed to create message temp file");
     platform_delete_temp_file(sig_path);
     return -1;
@@ -252,7 +275,9 @@ int gpg_verify_signature_with_binary(const uint8_t *signature, size_t signature_
 
 #ifdef _WIN32
   // Windows: Write to already-created files using CreateFileA
-  HANDLE sig_handle = CreateFileA(sig_path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_TEMPORARY, NULL);
+  HANDLE sig_handle =
+      CreateFileA(sig_path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS,
+                  FILE_ATTRIBUTE_TEMPORARY, NULL);
   if (sig_handle == INVALID_HANDLE_VALUE) {
     log_error("Failed to open signature temp file: %lu", GetLastError());
     platform_delete_temp_file(sig_path);
@@ -261,7 +286,9 @@ int gpg_verify_signature_with_binary(const uint8_t *signature, size_t signature_
   }
 
   DWORD bytes_written;
-  if (!WriteFile(sig_handle, signature, (DWORD)signature_len, &bytes_written, NULL) || bytes_written != signature_len) {
+  if (!WriteFile(sig_handle, signature, (DWORD)signature_len, &bytes_written,
+                 NULL) ||
+      bytes_written != signature_len) {
     log_error("Failed to write signature to temp file: %lu", GetLastError());
     CloseHandle(sig_handle);
     platform_delete_temp_file(sig_path);
@@ -270,7 +297,9 @@ int gpg_verify_signature_with_binary(const uint8_t *signature, size_t signature_
   }
   CloseHandle(sig_handle);
 
-  HANDLE msg_handle = CreateFileA(msg_path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_TEMPORARY, NULL);
+  HANDLE msg_handle =
+      CreateFileA(msg_path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS,
+                  FILE_ATTRIBUTE_TEMPORARY, NULL);
   if (msg_handle == INVALID_HANDLE_VALUE) {
     log_error("Failed to open message temp file: %lu", GetLastError());
     platform_delete_temp_file(sig_path);
@@ -278,7 +307,9 @@ int gpg_verify_signature_with_binary(const uint8_t *signature, size_t signature_
     return -1;
   }
 
-  if (!WriteFile(msg_handle, message, (DWORD)message_len, &bytes_written, NULL) || bytes_written != message_len) {
+  if (!WriteFile(msg_handle, message, (DWORD)message_len, &bytes_written,
+                 NULL) ||
+      bytes_written != message_len) {
     log_error("Failed to write message to temp file: %lu", GetLastError());
     CloseHandle(msg_handle);
     platform_delete_temp_file(sig_path);
@@ -291,7 +322,8 @@ int gpg_verify_signature_with_binary(const uint8_t *signature, size_t signature_
   // Unix: Write to open file descriptors returned by platform_create_temp_file
   ssize_t sig_written = write(sig_fd, signature, signature_len);
   if (sig_written != (ssize_t)signature_len) {
-    log_error("Failed to write signature to temp file: %s", SAFE_STRERROR(errno));
+    log_error("Failed to write signature to temp file: %s",
+              SAFE_STRERROR(errno));
     close(sig_fd);
     close(msg_fd);
     platform_delete_temp_file(sig_path);
@@ -314,9 +346,11 @@ int gpg_verify_signature_with_binary(const uint8_t *signature, size_t signature_
   // Build gpg --verify command
   char cmd[BUFFER_SIZE_LARGE];
 #ifdef _WIN32
-  safe_snprintf(cmd, sizeof(cmd), "gpg --verify \"%s\" \"%s\" 2>&1", sig_path, msg_path);
+  safe_snprintf(cmd, sizeof(cmd), "gpg --verify \"%s\" \"%s\" 2>&1", sig_path,
+                msg_path);
 #else
-  safe_snprintf(cmd, sizeof(cmd), "gpg --verify '%s' '%s' 2>&1", sig_path, msg_path);
+  safe_snprintf(cmd, sizeof(cmd), "gpg --verify '%s' '%s' 2>&1", sig_path,
+                msg_path);
 #endif
 
   log_debug("Running GPG verify command: %s", cmd);
@@ -342,7 +376,8 @@ int gpg_verify_signature_with_binary(const uint8_t *signature, size_t signature_
       found_good_sig = true;
     }
 
-    // Check if this line contains the expected key ID (GPG outputs key ID on separate line)
+    // Check if this line contains the expected key ID (GPG outputs key ID on
+    // separate line)
     if (expected_key_id && strlen(expected_key_id) > 0) {
       if (strstr(line, expected_key_id)) {
         found_key_id = true;
@@ -382,7 +417,8 @@ int gpg_verify_signature_with_binary(const uint8_t *signature, size_t signature_
   // If expected_key_id was provided, verify we found it in the output
   if (expected_key_id && strlen(expected_key_id) > 0) {
     if (!found_key_id) {
-      log_error("GPG signature key ID does not match expected key ID: %s", expected_key_id);
+      log_error("GPG signature key ID does not match expected key ID: %s",
+                expected_key_id);
       goto cleanup;
     }
   }

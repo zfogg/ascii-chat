@@ -2,42 +2,46 @@
  * @file layout.c
  * @brief Two-column layout implementation
  *
- * Implements reusable layout functions for two-column formatting with text wrapping.
- * Uses utf8proc library for accurate UTF-8 display width calculation.
+ * Implements reusable layout functions for two-column formatting with text
+ * wrapping. Uses utf8proc library for accurate UTF-8 display width calculation.
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define OPTIONS_LAYOUT_BUF_BUFFER_SIZE 256
 
-#include <ascii-chat/options/layout.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/options/layout.h>
 #include <ascii-chat/util/utf8.h>
 #include <ascii-chat/video/terminal/ansi.h>
-#include <ascii-chat/common.h>
-#include <string.h>
 #include <stdio.h>
+#include <string.h>
 
 /* ============================================================================
  * Colored Segment Printing
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Print text segment as-is
  *
- * All coloring is handled by colored_string() in builder.c before passing to layout functions.
- * This function just prints the text without any color processing.
+ * All coloring is handled by colored_string() in builder.c before passing to
+ * layout functions. This function just prints the text without any color
+ * processing.
  */
 static void layout_print_colored_segment(FILE *stream, const char *seg) {
   if (!seg || !stream)
     return;
 
-  // Just print the text as-is. All coloring is done in builder.c using colored_string()
-  // before passing to layout functions. Layout functions only handle positioning and wrapping.
+  // Just print the text as-is. All coloring is done in builder.c using
+  // colored_string() before passing to layout functions. Layout functions only
+  // handle positioning and wrapping.
   fprintf(stream, "%s", seg);
 }
 
 /** Copy a bounded layout segment and always terminate it. */
-static void layout_copy_segment(char *dst, size_t dst_size, const char *src, size_t length) {
+static void layout_copy_segment(char *dst, size_t dst_size, const char *src,
+                                size_t length) {
   if (!dst || dst_size == 0)
     return;
 
@@ -49,12 +53,14 @@ static void layout_copy_segment(char *dst, size_t dst_size, const char *src, siz
 
 /* ============================================================================
  * Wrapped Description Printing
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Calculate display width of text segment, excluding ANSI escape codes
  *
- * Strips ANSI codes and calculates actual display width using UTF-8 aware calculation.
+ * Strips ANSI codes and calculates actual display width using UTF-8 aware
+ * calculation.
  */
 static int calculate_segment_display_width(const char *text, int len) {
   if (!text || len <= 0)
@@ -109,7 +115,9 @@ static bool is_metadata_start(const char *p) {
   return strncmp(buf, "(default:", 9) == 0 || strncmp(buf, "(env:", 5) == 0;
 }
 
-void layout_print_wrapped_description(FILE *stream, const char *text, int indent_width, int term_width, int continuation_indent_extra) {
+void layout_print_wrapped_description(FILE *stream, const char *text,
+                                      int indent_width, int term_width,
+                                      int continuation_indent_extra) {
   if (!text || !stream)
     return;
 
@@ -118,10 +126,11 @@ void layout_print_wrapped_description(FILE *stream, const char *text, int indent
     term_width = 80;
 
   // Available width for text after indentation, capped at 130 for readability
-  // Account for continuation lines having extra indent, so reduce available width accordingly
-  // This allows the description column itself to be up to 130 chars wide,
-  // starting from indent_width, for a max total line of indent_width + 130 (first line)
-  // or indent_width + continuation_indent_extra + 130 (continuation lines)
+  // Account for continuation lines having extra indent, so reduce available
+  // width accordingly This allows the description column itself to be up to 130
+  // chars wide, starting from indent_width, for a max total line of
+  // indent_width + 130 (first line) or indent_width + continuation_indent_extra
+  // + 130 (continuation lines)
   int available_width = term_width - indent_width - continuation_indent_extra;
   if (available_width > 130)
     available_width = 130;
@@ -171,12 +180,14 @@ void layout_print_wrapped_description(FILE *stream, const char *text, int indent
     }
 
     // Track spaces for word wrapping, including inside metadata blocks
-    // Prefer breaks before metadata blocks by updating last_space even if we already have one
+    // Prefer breaks before metadata blocks by updating last_space even if we
+    // already have one
     if (*p == ' ') {
       const char *next = p + 1;
       while (*next == ' ')
         next++;
-      // Track space as break point if it's before metadata or a normal space (not before parenthetical)
+      // Track space as break point if it's before metadata or a normal space
+      // (not before parenthetical)
       if (is_metadata_start(next) || !last_space || *next != '(') {
         last_space = p;
       }
@@ -193,11 +204,14 @@ void layout_print_wrapped_description(FILE *stream, const char *text, int indent
     // Advance to next character first
     p += char_bytes;
 
-    // Calculate actual display width from line_start to current position (excluding ANSI codes)
-    int actual_width = calculate_segment_display_width(line_start, (int)(p - line_start));
+    // Calculate actual display width from line_start to current position
+    // (excluding ANSI codes)
+    int actual_width =
+        calculate_segment_display_width(line_start, (int)(p - line_start));
 
     // Check if we need to wrap
-    if (actual_width >= available_width && last_space && last_space > line_start) {
+    if (actual_width >= available_width && last_space &&
+        last_space > line_start) {
       // Print text up to break point with colors applied
       int text_len = (int)(last_space - line_start);
       char seg[BUFFER_SIZE_MEDIUM];
@@ -228,25 +242,31 @@ void layout_print_wrapped_description(FILE *stream, const char *text, int indent
 
 /* ============================================================================
  * Two-Column Row Printing
- * ============================================================================ */
+ * ============================================================================
+ */
 
-void layout_print_two_column_row(FILE *stream, const char *first_column, const char *second_column, int first_col_len, int term_width, int continuation_indent_extra) {
+void layout_print_two_column_row(FILE *stream, const char *first_column,
+                                 const char *second_column, int first_col_len,
+                                 int term_width,
+                                 int continuation_indent_extra) {
   if (!stream || !first_column || !second_column)
     return;
 
   // Strip ANSI escape codes before calculating display width
   char *stripped = ansi_strip_escapes(first_column, strlen(first_column));
 
-  // Calculate actual display width of first column (accounts for UTF-8, excluding ANSI codes)
+  // Calculate actual display width of first column (accounts for UTF-8,
+  // excluding ANSI codes)
   int display_width = utf8_display_width(stripped ? stripped : first_column);
   if (display_width < 0)
     display_width = first_col_len; // Fallback to provided value if available
 
   SAFE_FREE(stripped);
 
-  // Use calculated first_col_len if provided (accounts for UTF-8 and ANSI codes),
-  // otherwise default to 35. The provided width respects both colored text and UTF-8 characters.
-  // Allow the first column to expand up to 60% of terminal width, but leave room for description.
+  // Use calculated first_col_len if provided (accounts for UTF-8 and ANSI
+  // codes), otherwise default to 35. The provided width respects both colored
+  // text and UTF-8 characters. Allow the first column to expand up to 60% of
+  // terminal width, but leave room for description.
   int fixed_first_col_width = (first_col_len > 0) ? first_col_len : 35;
   // Keep enough room for a useful description column.  Letting the first
   // column grow to 60% of a narrow terminal makes descriptions wrap one word
@@ -273,7 +293,8 @@ void layout_print_two_column_row(FILE *stream, const char *first_column, const c
   // Check if first column fits within the fixed width
   bool fits_in_first_column_width = (display_width <= fixed_first_col_width);
 
-  // If first column fits within its width and we're not forcing single column, try same-line layout
+  // If first column fits within its width and we're not forcing single column,
+  // try same-line layout
   if (fits_in_first_column_width && !force_single_column) {
     // Print first column
     fprintf(stream, "  %s", first_column);
@@ -287,7 +308,8 @@ void layout_print_two_column_row(FILE *stream, const char *first_column, const c
     }
 
     // Print description with wrapping at second column position
-    layout_print_wrapped_description(stream, second_column, second_col_start, term_width, continuation_indent_extra);
+    layout_print_wrapped_description(stream, second_column, second_col_start,
+                                     term_width, continuation_indent_extra);
     fprintf(stream, "\n");
   } else if (force_single_column) {
     // Terminal too narrow, put description on next line with indent
@@ -299,7 +321,9 @@ void layout_print_two_column_row(FILE *stream, const char *first_column, const c
       for (int i = 0; i < description_indent; i++)
         fprintf(stream, " ");
 
-      layout_print_wrapped_description(stream, second_column, description_indent, term_width, continuation_indent_extra);
+      layout_print_wrapped_description(stream, second_column,
+                                       description_indent, term_width,
+                                       continuation_indent_extra);
       fprintf(stream, "\n");
     }
   } else {
@@ -309,10 +333,12 @@ void layout_print_two_column_row(FILE *stream, const char *first_column, const c
 
     // Only print description if it exists
     if (second_column && second_column[0] != '\0') {
-      // Print description on next line at second column position, with wide wrapping
+      // Print description on next line at second column position, with wide
+      // wrapping
       for (int i = 0; i < second_col_start; i++)
         fprintf(stream, " ");
-      layout_print_wrapped_description(stream, second_column, second_col_start, term_width, continuation_indent_extra);
+      layout_print_wrapped_description(stream, second_column, second_col_start,
+                                       term_width, continuation_indent_extra);
       fprintf(stream, "\n");
     }
   }

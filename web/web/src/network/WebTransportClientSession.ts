@@ -1,21 +1,21 @@
-import { clientEndpoint } from "./clientEndpoint";
-import { serializeClientInitialization } from "./ClientInitialization";
-import { OutboundQueue } from "./OutboundQueue";
-import type { ClientSession } from "./Transport";
-import { WebTransportAcipChannel } from "./WebTransportAcipChannel";
 import {
+  BrowserSession,
   cleanupClientWasm,
+  type ClientCryptoOptions,
   configureClientCrypto,
   ConnectionState,
   generateKeypair,
   initClientWasm,
   PacketType,
-  BrowserSession,
+  type ParsedPacket,
   processClientEvent,
   throwWasmError,
-  type ClientCryptoOptions,
-  type ParsedPacket,
 } from "../wasm/client";
+import { clientEndpoint } from "./clientEndpoint";
+import { serializeClientInitialization } from "./ClientInitialization";
+import { OutboundQueue } from "./OutboundQueue";
+import type { ClientSession } from "./Transport";
+import { WebTransportAcipChannel } from "./WebTransportAcipChannel";
 
 export interface WebTransportClientOptions {
   serverUrl: string;
@@ -49,8 +49,9 @@ export class WebTransportClientSession implements ClientSession {
 
   constructor(private readonly options: WebTransportClientOptions) {
     const endpoint = clientEndpoint(options.serverUrl);
-    if (endpoint.mode === "websocket")
+    if (endpoint.mode === "websocket") {
       throw new Error("WebTransport requires a quic:// or https:// endpoint");
+    }
     this.options = { ...options, serverUrl: endpoint.url };
   }
 
@@ -63,60 +64,63 @@ export class WebTransportClientSession implements ClientSession {
     if (this.cancelled) throw new Error("WebTransport session is closed");
     this.setState(ConnectionState.CONNECTING);
     try {
-      if (this.options.applicationEncryption === false)
+      if (this.options.applicationEncryption === false) {
         throw new Error("WebTransport requires ACIP application encryption");
+      }
       const prepared = this.options.discoveryPeer
         ? true
         : await serializeClientInitialization(async () => {
-            if (this.cancelled) return false;
-            this.preparing = true;
-            let succeeded = false;
-            try {
-              const init = {
-                ...(this.options.width !== undefined
-                  ? { width: this.options.width }
-                  : {}),
-                ...(this.options.height !== undefined
-                  ? { height: this.options.height }
-                  : {}),
-              };
-              await initClientWasm(init);
-              this.ownsWasm = true;
-              if (this.cancelled) {
-                this.releaseWasm();
-                return false;
-              }
-              await configureClientCrypto(this.options.cryptoOptions ?? {});
-              if (this.cancelled) {
-                this.releaseWasm();
-                return false;
-              }
-              const publicKey = await generateKeypair();
-              if (this.cancelled) {
-                this.releaseWasm();
-                return false;
-              }
-              const url = new URL(this.options.serverUrl);
-              if (url.protocol !== "https:")
-                throw new Error("WebTransport requires an HTTPS URL");
-              const serverResult = processClientEvent({
-                type: "set-server",
-                host: url.hostname,
-                port: Number(url.port) || 443,
-              });
-              if (serverResult.code)
-                throwWasmError(
-                  serverResult.code,
-                  "Failed to set server address",
-                );
-              this.publicKey = publicKey;
-              succeeded = true;
-              return true;
-            } finally {
-              this.preparing = false;
-              if (this.cancelled || !succeeded) this.releaseWasm();
+          if (this.cancelled) return false;
+          this.preparing = true;
+          let succeeded = false;
+          try {
+            const init = {
+              ...(this.options.width !== undefined
+                ? { width: this.options.width }
+                : {}),
+              ...(this.options.height !== undefined
+                ? { height: this.options.height }
+                : {}),
+            };
+            await initClientWasm(init);
+            this.ownsWasm = true;
+            if (this.cancelled) {
+              this.releaseWasm();
+              return false;
             }
-          });
+            await configureClientCrypto(this.options.cryptoOptions ?? {});
+            if (this.cancelled) {
+              this.releaseWasm();
+              return false;
+            }
+            const publicKey = await generateKeypair();
+            if (this.cancelled) {
+              this.releaseWasm();
+              return false;
+            }
+            const url = new URL(this.options.serverUrl);
+            if (url.protocol !== "https:") {
+              throw new Error("WebTransport requires an HTTPS URL");
+            }
+            const serverResult = processClientEvent({
+              type: "set-server",
+              host: url.hostname,
+              port: Number(url.port) || 443,
+            });
+            if (serverResult.code) {
+              throwWasmError(
+                serverResult.code,
+                "Failed to set server address",
+              );
+            }
+            this.publicKey = publicKey;
+            succeeded = true;
+            return true;
+          } finally {
+            this.preparing = false;
+            if (this.cancelled || !succeeded) this.releaseWasm();
+          }
+        });
       if (!prepared || this.cancelled) return;
       if (this.options.discoveryPeer) {
         this.securitySession = await BrowserSession.create(
@@ -150,19 +154,17 @@ export class WebTransportClientSession implements ClientSession {
                   wire.byteOffset,
                   wire.byteLength,
                 ).getUint16(8);
-                const media =
-                  type === 2001 ||
-                  type === 4000 ||
-                  type === 4001 ||
-                  (type >= 3000 && type <= 3003);
-                const datagram =
-                  media &&
+                const media = type === 2001
+                  || type === 4000
+                  || type === 4001
+                  || (type >= 3000 && type <= 3003);
+                const datagram = media
                   // Large raw frames need too many lossy fragments to complete
                   // within the media deadline. Select the visual stream before
                   // admission so an expired datagram is never retransmitted.
-                  wire.length <= 64 * 1024 &&
-                  this.options.preferDatagrams !== false &&
-                  channel.supportsDatagrams();
+                  && wire.length <= 64 * 1024
+                  && this.options.preferDatagrams !== false
+                  && channel.supportsDatagrams();
                 channel.send(
                   type,
                   wire.subarray(22),
@@ -180,13 +182,13 @@ export class WebTransportClientSession implements ClientSession {
               type: "receive-transport-packet",
               packet,
             });
-            if (parsedResult.code || !parsedResult.packet)
+            if (parsedResult.code || !parsedResult.packet) {
               throw new Error(`Packet parsing failed (${parsedResult.code})`);
+            }
             const parsed = parsedResult.packet;
             this.onPacket?.(parsed, packet.slice(22));
           },
-          keyframe: (type, stream) =>
-            this.outbound?.requestKeyframe(type, stream),
+          keyframe: (type, stream) => this.outbound?.requestKeyframe(type, stream),
           datagramDropped: () => {
             ++this.droppedDatagrams;
           },
@@ -196,23 +198,23 @@ export class WebTransportClientSession implements ClientSession {
         undefined,
         peer
           ? {
-              init: () => peer.initQuic(),
-              tick: () => peer.tickQuic(),
-              seal: (flow, delivery, packet) =>
-                peer.quicPacket(
-                  "seal",
-                  flow,
-                  delivery === "datagram" ? 1 : 0,
-                  packet,
-                ).packet,
-              open: (flow, delivery, packet) =>
-                peer.quicPacket(
-                  "open",
-                  flow,
-                  delivery === "datagram" ? 1 : 0,
-                  packet,
-                ),
-            }
+            init: () => peer.initQuic(),
+            tick: () => peer.tickQuic(),
+            seal: (flow, delivery, packet) =>
+              peer.quicPacket(
+                "seal",
+                flow,
+                delivery === "datagram" ? 1 : 0,
+                packet,
+              ).packet,
+            open: (flow, delivery, packet) =>
+              peer.quicPacket(
+                "open",
+                flow,
+                delivery === "datagram" ? 1 : 0,
+                packet,
+              ),
+          }
           : undefined,
       );
       this.channel = channel;
@@ -221,11 +223,13 @@ export class WebTransportClientSession implements ClientSession {
         if (!this.cancelled) peer.flush();
       } else await channel.connectWithWasmHandshake();
       if (this.cancelled) channel.close();
-      else if (this.state === ConnectionState.ERROR)
+      else if (this.state === ConnectionState.ERROR) {
         throw new Error("WebTransport handshake failed");
+      }
     } catch (error) {
-      if (!this.cancelled)
+      if (!this.cancelled) {
         this.fail(error instanceof Error ? error : new Error(String(error)));
+      }
       throw error;
     }
   }
@@ -246,15 +250,15 @@ export class WebTransportClientSession implements ClientSession {
   }
   getBufferedAmount(): number {
     return (
-      (this.channel?.getBufferedAmount() ?? 0) +
-      (this.outbound?.snapshot().applicationBytes ?? 0)
+      (this.channel?.getBufferedAmount() ?? 0)
+      + (this.outbound?.snapshot().applicationBytes ?? 0)
     );
   }
   getCryptoEpoch(): number {
     return this.securitySession
       ? this.securitySession.quicEpoch
-      : (processClientEvent({ type: "quic-event", operation: "state" }).epoch ??
-          -1);
+      : (processClientEvent({ type: "quic-event", operation: "state" }).epoch
+        ?? -1);
   }
 
   getUploadFeedback() {
@@ -269,8 +273,9 @@ export class WebTransportClientSession implements ClientSession {
     return this.outbound?.needsKeyframe(type) ?? true;
   }
   sendPacket(type: number, payload: Uint8Array): void {
-    if (this.state !== ConnectionState.CONNECTED || !this.outbound)
+    if (this.state !== ConnectionState.CONNECTED || !this.outbound) {
       throw new Error("Security negotiation is not complete");
+    }
     const serialized = processClientEvent({
       type: "send-packet",
       packetType: type,
@@ -278,17 +283,19 @@ export class WebTransportClientSession implements ClientSession {
       clientId: 0,
       encrypt: false,
     });
-    if (serialized.code || !serialized.bytes)
+    if (serialized.code || !serialized.bytes) {
       throw new Error(`Packet serialization failed (${serialized.code})`);
+    }
     const admission = this.outbound.submit(serialized.bytes);
     if (
-      admission === "congested" &&
-      type !== PacketType.IMAGE_FRAME &&
-      type !== PacketType.ASCII_FRAME &&
-      type !== PacketType.IMAGE_FRAME_H264 &&
-      type !== PacketType.IMAGE_FRAME_H265
-    )
+      admission === "congested"
+      && type !== PacketType.IMAGE_FRAME
+      && type !== PacketType.ASCII_FRAME
+      && type !== PacketType.IMAGE_FRAME_H264
+      && type !== PacketType.IMAGE_FRAME_H265
+    ) {
       throw new Error("Reliable outbound queue is congested");
+    }
   }
   disconnect(): void {
     if (this.cancelled) return;

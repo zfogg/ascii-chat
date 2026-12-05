@@ -7,22 +7,23 @@
 
 #include "mcp.h"
 #include "windows_service.h"
-#include <ascii-chat/stats/runtime.h>
-#include <options/options.h>
-#include <ascii-chat/tui/status.h>
-#include <ascii-chat/tui/controller.h>
-#include <ascii-chat/util/time.h>
 #include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/network/nat/upnp.h>
+#include <ascii-chat/stats/runtime.h>
+#include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/status.h>
+#include <ascii-chat/util/time.h>
 #include <libplatform/systemd.h>
+#include <options/options.h>
 #include <sodium.h>
-#include <string.h>
 #include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
 #include <time.h>
 #include <uv.h>
-#include <sys/stat.h>
 
-static const char *shared_header(const http_request_info_t *info, const char *name) {
+static const char *shared_header(const http_request_info_t *info,
+                                 const char *name) {
   for (size_t i = 0; i < info->header_count; ++i)
     if (!platform_strcasecmp(info->headers[i].name, name))
       return info->headers[i].value;
@@ -38,7 +39,8 @@ static void shared_http_finish(http_response_t *response, unsigned status) {
   (void)http_response_set_status(response, status);
   ASCII_OTEL_SCOPE(MCP_HTTP_RESPONSE);
   ASCII_OTEL_ATTR_INT("http.response.status_code", status);
-  ASCII_OTEL_ATTR_INT("http.response.body.size", (int64_t)http_response_body_length(response));
+  ASCII_OTEL_ATTR_INT("http.response.body.size",
+                      (int64_t)http_response_body_length(response));
   stats_counter_add(stats_runtime_scope(), STATS_COUNTER_MCP_HTTP_RESPONSES, 1);
   (void)http_response_finish(response);
 }
@@ -47,7 +49,8 @@ static void shared_http_wakeup(void *user_data) {
   mcp_server_t *s = user_data;
   for (unsigned i = 0; i < s->policy.max_jobs; ++i) {
     mcp_job_t *j = &s->jobs[i];
-    if (!j->renderer_job.started || !j->connection || !http_renderer_job_is_done(&j->renderer_job))
+    if (!j->renderer_job.started || !j->connection ||
+        !http_renderer_job_is_done(&j->renderer_job))
       continue;
     http_response_t *response = j->connection;
     if (http_response_is_cancelled(response)) {
@@ -55,12 +58,15 @@ static void shared_http_wakeup(void *user_data) {
       http_response_release(&response);
       continue;
     }
-    if (s->policy.restricted && mcp_download_finalize(&s->policy, j->response, (int64_t)time(NULL)) != ASCIICHAT_OK) {
+    if (s->policy.restricted &&
+        mcp_download_finalize(&s->policy, j->response, (int64_t)time(NULL)) !=
+            ASCIICHAT_OK) {
       yyjson_mut_val *root = yyjson_mut_doc_get_root(j->response);
       yyjson_mut_obj_remove_str(root, "result");
       yyjson_mut_val *error = yyjson_mut_obj(j->response);
       yyjson_mut_obj_add_int(j->response, error, "code", -32603);
-      yyjson_mut_obj_add_str(j->response, error, "message", "Cannot publish download");
+      yyjson_mut_obj_add_str(j->response, error, "message",
+                             "Cannot publish download");
       yyjson_mut_obj_add_val(j->response, root, "error", error);
     }
     size_t length = 0;
@@ -80,7 +86,8 @@ static void shared_http_wakeup(void *user_data) {
   mcp_jobs_reap(s, false);
 }
 
-static void shared_http_request(http_request_t *request, http_response_t *response, void *user_data) {
+static void shared_http_request(http_request_t *request,
+                                http_response_t *response, void *user_data) {
   mcp_server_t *s = user_data;
   const http_request_info_t *info = http_request_info(request);
   const char *origin = shared_header(info, "origin");
@@ -88,7 +95,8 @@ static void shared_http_request(http_request_t *request, http_response_t *respon
     shared_http_finish(response, 403);
     return;
   }
-  if (s->policy.restricted && !strncmp(info->path, "/downloads/", sizeof("/downloads/") - 1)) {
+  if (s->policy.restricted &&
+      !strncmp(info->path, "/downloads/", sizeof("/downloads/") - 1)) {
     if (strcmp(info->method, "GET")) {
       shared_http_finish(response, 405);
       return;
@@ -96,13 +104,16 @@ static void shared_http_request(http_request_t *request, http_response_t *respon
     const char *name = info->path + sizeof("/downloads/") - 1;
     int64_t expires = 0;
     char path[PLATFORM_MAX_PATH_LENGTH];
-    int n = safe_snprintf(path, sizeof(path), "%s/%s", s->policy.downloads_dir, name);
-    if (n < 0 || (size_t)n >= sizeof(path) || !mcp_download_name(name, &expires) || expires <= (int64_t)time(NULL)) {
+    int n = safe_snprintf(path, sizeof(path), "%s/%s", s->policy.downloads_dir,
+                          name);
+    if (n < 0 || (size_t)n >= sizeof(path) ||
+        !mcp_download_name(name, &expires) || expires <= (int64_t)time(NULL)) {
       shared_http_finish(response, 404);
       return;
     }
     uv_fs_t fs = {0};
-    int rc = uv_fs_open(NULL, &fs, path, UV_FS_O_RDONLY | UV_FS_O_NOFOLLOW, 0, NULL);
+    int rc =
+        uv_fs_open(NULL, &fs, path, UV_FS_O_RDONLY | UV_FS_O_NOFOLLOW, 0, NULL);
     uv_fs_req_cleanup(&fs);
     if (rc < 0) {
       shared_http_finish(response, 404);
@@ -124,15 +135,19 @@ static void shared_http_request(http_request_t *request, http_response_t *respon
     uv_fs_req_cleanup(&fs);
     uv_fs_close(NULL, &fs, file, NULL);
     uv_fs_req_cleanup(&fs);
-    if (rc != (int)size || http_response_write(response, contents, size) != ASCIICHAT_OK) {
+    if (rc != (int)size ||
+        http_response_write(response, contents, size) != ASCIICHAT_OK) {
       SAFE_FREE(contents);
       shared_http_finish(response, 500);
       return;
     }
     SAFE_FREE(contents);
     const char *extension = strrchr(name, '.');
-    if (http_response_set_header(response, "Content-Type", mcp_output_mime(extension ? extension + 1 : "")) != ASCIICHAT_OK ||
-        http_response_set_header(response, "Cache-Control", "no-store") != ASCIICHAT_OK) {
+    if (http_response_set_header(
+            response, "Content-Type",
+            mcp_output_mime(extension ? extension + 1 : "")) != ASCIICHAT_OK ||
+        http_response_set_header(response, "Cache-Control", "no-store") !=
+            ASCIICHAT_OK) {
       shared_http_finish(response, 500);
       return;
     }
@@ -147,22 +162,26 @@ static void shared_http_request(http_request_t *request, http_response_t *respon
     shared_http_finish(response, 405);
     return;
   }
-  if (http_response_set_header(response, "Content-Type", "text/toon; charset=utf-8") != ASCIICHAT_OK) {
+  if (http_response_set_header(response, "Content-Type",
+                               "text/toon; charset=utf-8") != ASCIICHAT_OK) {
     shared_http_finish(response, 500);
     return;
   }
   const char *type = shared_header(info, "content-type");
-  if (!type || strncmp(type, "application/json", sizeof("application/json") - 1)) {
+  if (!type ||
+      strncmp(type, "application/json", sizeof("application/json") - 1)) {
     shared_http_finish(response, 415);
     return;
   }
   const char *accept = shared_header(info, "accept");
-  if (!accept || !strstr(accept, "text/toon") || !strstr(accept, "text/event-stream")) {
+  if (!accept || !strstr(accept, "text/toon") ||
+      !strstr(accept, "text/event-stream")) {
     shared_http_finish(response, 406);
     return;
   }
   const char *version = shared_header(info, "mcp-protocol-version");
-  if (version && strcmp(version, "2025-11-25") && strcmp(version, "2025-06-18") && strcmp(version, "2025-03-26")) {
+  if (version && strcmp(version, "2025-11-25") &&
+      strcmp(version, "2025-06-18") && strcmp(version, "2025-03-26")) {
     shared_http_finish(response, 400);
     return;
   }
@@ -189,7 +208,8 @@ static void shared_http_request(http_request_t *request, http_response_t *respon
       return;
     }
     for (size_t i = 0; i < MCP_SESSION_ID_LENGTH; ++i) {
-      if (!((session[i] >= '0' && session[i] <= '9') || (session[i] >= 'a' && session[i] <= 'f'))) {
+      if (!((session[i] >= '0' && session[i] <= '9') ||
+            (session[i] >= 'a' && session[i] <= 'f'))) {
         yyjson_doc_free(doc);
         shared_http_finish(response, 400);
         return;
@@ -198,8 +218,10 @@ static void shared_http_request(http_request_t *request, http_response_t *respon
     SAFE_STRNCPY(session_id, session, sizeof(session_id));
   }
   bool issue_session = false;
-  yyjson_val *root = yyjson_doc_get_root(doc), *method = mcp_get(root, "method");
-  if (yyjson_is_str(method) && yyjson_equals_str(method, "initialize") && mcp_get(root, "id")) {
+  yyjson_val *root = yyjson_doc_get_root(doc),
+             *method = mcp_get(root, "method");
+  if (yyjson_is_str(method) && yyjson_equals_str(method, "initialize") &&
+      mcp_get(root, "id")) {
     unsigned char random[16];
     randombytes_buf(random, sizeof(random));
     sodium_bin2hex(session_id, sizeof(session_id), random, sizeof(random));
@@ -221,14 +243,16 @@ static void shared_http_request(http_request_t *request, http_response_t *respon
   }
   size_t encoded_length = 0;
   bool has_reply = reply != NULL;
-  char *encoded = reply ? mcp_response_encode_toon(reply, &encoded_length) : NULL;
+  char *encoded =
+      reply ? mcp_response_encode_toon(reply, &encoded_length) : NULL;
   if (reply)
     yyjson_mut_doc_free(reply);
   if (encoded) {
     (void)http_response_write(response, encoded, encoded_length);
     free(encoded);
   }
-  if (issue_session && http_response_set_header(response, "MCP-Session-Id", session_id) != ASCIICHAT_OK) {
+  if (issue_session && http_response_set_header(response, "MCP-Session-Id",
+                                                session_id) != ASCIICHAT_OK) {
     shared_http_finish(response, 500);
     return;
   }
@@ -236,20 +260,22 @@ static void shared_http_request(http_request_t *request, http_response_t *respon
 }
 
 asciichat_error_t mcp_http_run(mcp_server_t *s) {
-  http_server_config_t config = {.bind_address = s->policy.address,
-                                 .bind_address6 = s->policy.address6,
-                                 .port = (uint16_t)s->policy.port,
-                                 .enable_http1 = true,
-                                 .enable_http2 = true,
-                                 .tls_cert_path = s->policy.tls_cert[0] ? s->policy.tls_cert : NULL,
-                                 .tls_key_path = s->policy.tls_key[0] ? s->policy.tls_key : NULL,
-                                 .tls_key_password = s->policy.tls_password[0] ? s->policy.tls_password : NULL,
-                                 .max_connections = s->policy.max_jobs * 4U,
-                                 .max_request_body_bytes = MCP_MAX_INPUT,
-                                 .max_response_body_bytes = MCP_MAX_DOWNLOAD,
-                                 .on_request = shared_http_request,
-                                 .on_wakeup = shared_http_wakeup,
-                                 .user_data = s};
+  http_server_config_t config = {
+      .bind_address = s->policy.address,
+      .bind_address6 = s->policy.address6,
+      .port = (uint16_t)s->policy.port,
+      .enable_http1 = true,
+      .enable_http2 = true,
+      .tls_cert_path = s->policy.tls_cert[0] ? s->policy.tls_cert : NULL,
+      .tls_key_path = s->policy.tls_key[0] ? s->policy.tls_key : NULL,
+      .tls_key_password =
+          s->policy.tls_password[0] ? s->policy.tls_password : NULL,
+      .max_connections = s->policy.max_jobs * 4U,
+      .max_request_body_bytes = MCP_MAX_INPUT,
+      .max_response_body_bytes = MCP_MAX_DOWNLOAD,
+      .on_request = shared_http_request,
+      .on_wakeup = shared_http_wakeup,
+      .user_data = s};
   if (!config.max_connections)
     config.max_connections = 1;
   asciichat_error_t result = http_server_init(&s->shared_http, &config);
@@ -265,7 +291,8 @@ asciichat_error_t mcp_http_run(mcp_server_t *s) {
   windows_service_ready();
   nat_upnp_context_t *mapping = NULL;
   if (GET_OPTION(enable_upnp)) {
-    asciichat_error_t err = nat_upnp_open((uint16_t)s->policy.port, "ascii-chat MCP", &mapping);
+    asciichat_error_t err =
+        nat_upnp_open((uint16_t)s->policy.port, "ascii-chat MCP", &mapping);
     if (err != ASCIICHAT_OK)
       LOG_ERRNO_IF_SET("MCP port forwarding unavailable");
   }

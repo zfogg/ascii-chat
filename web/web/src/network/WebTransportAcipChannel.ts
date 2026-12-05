@@ -1,8 +1,4 @@
-import {
-  processClientEvent,
-  drainClientOutputs,
-  ConnectionState,
-} from "../wasm/client";
+import { ConnectionState, drainClientOutputs, processClientEvent } from "../wasm/client";
 import { AcipQuicProtocol } from "./AcipQuicProtocol";
 import {
   createBrowserWebTransportBridge,
@@ -44,15 +40,17 @@ export class WebTransportAcipChannel {
             type: "quic-event",
             operation: "init",
           });
-          if (result.code)
+          if (result.code) {
             throw new Error(
               `QUIC security initialization failed (${result.code})`,
             );
+          }
         },
         tick: () => {
           const result = drainClientOutputs();
-          if (result.code)
+          if (result.code) {
             throw new Error(`QUIC rekey failed (${result.code})`);
+          }
           return result.outputs ?? [];
         },
         seal: (flow, delivery, packet) => {
@@ -63,8 +61,9 @@ export class WebTransportAcipChannel {
             delivery: delivery === "datagram" ? 1 : 0,
             packet,
           });
-          if (result.code || !result.bytes || result.sequence === undefined)
+          if (result.code || !result.bytes || result.sequence === undefined) {
             throw new Error(`QUIC packet seal failed (${result.code})`);
+          }
           return result.bytes;
         },
         open: (flow, delivery, packet) => {
@@ -76,8 +75,9 @@ export class WebTransportAcipChannel {
             packet,
           });
           if (result.code) {
-            if (delivery === "datagram")
+            if (delivery === "datagram") {
               throw new Error(`QUIC packet open failed (${result.code})`);
+            }
             throw new Error(`QUIC packet open failed (${result.code})`);
           }
           return {
@@ -87,8 +87,7 @@ export class WebTransportAcipChannel {
         },
       },
       {
-        send: (flow, delivery, packet, deadline) =>
-          this.bridge.send(flow, delivery, packet, deadline),
+        send: (flow, delivery, packet, deadline) => this.bridge.send(flow, delivery, packet, deadline),
         serialize: (type, payload) => {
           const result = processClientEvent({
             type: "send-packet",
@@ -97,8 +96,9 @@ export class WebTransportAcipChannel {
             clientId: 0,
             encrypt: false,
           });
-          if (result.code || !result.bytes)
+          if (result.code || !result.bytes) {
             throw new Error(`Packet serialization failed (${result.code})`);
+          }
           return result.bytes;
         },
         handshake: (packet) => {
@@ -108,8 +108,7 @@ export class WebTransportAcipChannel {
         packet: (packet) => callbacks.packet(packet),
         ready: () => callbacks.ready(),
         keyframe: (type, stream) => callbacks.keyframe(type, stream),
-        datagramDropped: (type, error) =>
-          callbacks.datagramDropped?.(type, error),
+        datagramDropped: (type, error) => callbacks.datagramDropped?.(type, error),
         failed: (error) => this.fail(error),
       },
     );
@@ -128,15 +127,17 @@ export class WebTransportAcipChannel {
   /** Start the existing WASM ACIP handshake after the owner initializes the
    * client context, installs credentials, and generates its keypair. */
   async connectWithWasmHandshake(): Promise<void> {
-    if (this.automaticHandshake || this.closed)
+    if (this.automaticHandshake || this.closed) {
       throw new Error("QUIC handshake already started");
+    }
     const policy = processClientEvent({
       type: "resolve-crypto-policy",
       wss: new URL(this.url).protocol === "wss:",
       encryption: 1,
     });
-    if (policy.code)
+    if (policy.code) {
       throw new Error(`Crypto policy resolution failed (${policy.code})`);
+    }
     this.automaticHandshake = true;
     try {
       await this.bridge.connect();
@@ -159,10 +160,12 @@ export class WebTransportAcipChannel {
       discovery: false,
       packet,
     });
-    if (nextResult.code)
+    if (nextResult.code) {
       throw new Error(`Security handshake rejected (${nextResult.code})`);
-    for (const { packet } of nextResult.outputs ?? [])
+    }
+    for (const { packet } of nextResult.outputs ?? []) {
       this.sendHandshake(packet);
+    }
     const next = nextResult.state;
     if (next === ConnectionState.CONNECTED) this.authenticated();
   }

@@ -1,7 +1,8 @@
 /**
  * @file util/aspect_ratio.c
  * @ingroup util
- * @brief 📐 Terminal cell aspect ratio calculations for accurate image dimension scaling
+ * @brief 📐 Terminal cell aspect ratio calculations for accurate image
+ * dimension scaling
  */
 
 #include <ascii-chat/common.h>
@@ -15,7 +16,8 @@ enum {
 };
 
 // Helper functions for aspect ratio calculations
-static inline ssize_t calc_width_from_height(ssize_t height, ssize_t img_w, ssize_t img_h) {
+static inline ssize_t calc_width_from_height(ssize_t height, ssize_t img_w,
+                                             ssize_t img_h) {
   if (img_h == 0) {
     return MIN_DIMENSION;
   }
@@ -25,7 +27,8 @@ static inline ssize_t calc_width_from_height(ssize_t height, ssize_t img_w, ssiz
   return (result > 0) ? result : MIN_DIMENSION;
 }
 
-static inline ssize_t calc_height_from_width(ssize_t width, ssize_t img_w, ssize_t img_h) {
+static inline ssize_t calc_height_from_width(ssize_t width, ssize_t img_w,
+                                             ssize_t img_h) {
   if (img_w == 0) {
     return MIN_DIMENSION;
   }
@@ -35,7 +38,9 @@ static inline ssize_t calc_height_from_width(ssize_t width, ssize_t img_w, ssize
   return (result > 0) ? result : MIN_DIMENSION;
 }
 
-static void calculate_fit_dimensions(ssize_t img_w, ssize_t img_h, ssize_t max_w, ssize_t max_h, ssize_t *out_width, ssize_t *out_height) {
+static void calculate_fit_dimensions(ssize_t img_w, ssize_t img_h,
+                                     ssize_t max_w, ssize_t max_h,
+                                     ssize_t *out_width, ssize_t *out_height) {
   if (!out_width || !out_height) {
     log_error("out_width or out_height is NULL");
     return;
@@ -65,7 +70,9 @@ static void calculate_fit_dimensions(ssize_t img_w, ssize_t img_h, ssize_t max_w
   }
 }
 
-void aspect_ratio(const ssize_t img_w, const ssize_t img_h, const ssize_t width, const ssize_t height, const bool stretch, ssize_t *out_width, ssize_t *out_height) {
+void aspect_ratio(const ssize_t img_w, const ssize_t img_h, const ssize_t width,
+                  const ssize_t height, const bool stretch, ssize_t *out_width,
+                  ssize_t *out_height) {
   // Input validation
   if (!out_width || !out_height) {
     return; // or log error
@@ -84,13 +91,16 @@ void aspect_ratio(const ssize_t img_w, const ssize_t img_h, const ssize_t width,
     *out_height = height;
   } else {
     // Calculate aspect-correct dimensions to fit within the given width/height
-    calculate_fit_dimensions(img_w, img_h, width, height, out_width, out_height);
+    calculate_fit_dimensions(img_w, img_h, width, height, out_width,
+                             out_height);
   }
 }
 
 // Simple aspect ratio calculation without terminal character correction
 // Used for image resizing where we want pixel-perfect aspect ratio
-void aspect_ratio2(const ssize_t img_w, const ssize_t img_h, const ssize_t target_w, const ssize_t target_h, ssize_t *out_width, ssize_t *out_height) {
+void aspect_ratio2(const ssize_t img_w, const ssize_t img_h,
+                   const ssize_t target_w, const ssize_t target_h,
+                   ssize_t *out_width, ssize_t *out_height) {
   // Input validation
   if (!out_width || !out_height) {
     return;
@@ -138,9 +148,12 @@ void aspect_ratio2(const ssize_t img_w, const ssize_t img_h, const ssize_t targe
   }
 }
 
-// Calculate the best dimensions to fit an image in a terminal area while preserving aspect ratio
-// Returns the dimensions in characters/pixels (1:1 for our use case with stretch=false)
-void calculate_fit_dimensions_pixel(int img_width, int img_height, int max_width, int max_height, int *out_width, int *out_height) {
+// Calculate the best dimensions to fit an image in a terminal area while
+// preserving aspect ratio Returns the dimensions in characters/pixels (1:1 for
+// our use case with stretch=false)
+void calculate_fit_dimensions_pixel(int img_width, int img_height,
+                                    int max_width, int max_height,
+                                    int *out_width, int *out_height) {
   if (!out_width || !out_height || img_width <= 0 || img_height <= 0) {
     if (out_width)
       *out_width = max_width;
@@ -159,20 +172,24 @@ void calculate_fit_dimensions_pixel(int img_width, int img_height, int max_width
   int width_if_fill_h = (int)(((float)max_height * src_aspect) + 0.5f);
   int height_if_fill_h = max_height;
 
-  // log_debug("calculate_fit_dimensions: img %dx%d (aspect %.3f), max %dx%d", img_width, img_height, src_aspect,
+  // log_debug("calculate_fit_dimensions: img %dx%d (aspect %.3f), max %dx%d",
+  // img_width, img_height, src_aspect,
   //           max_width, max_height);
-  // log_debug("  Fill width: %dx%d, Fill height: %dx%d", width_if_fill_w, height_if_fill_w, width_if_fill_h,
+  // log_debug("  Fill width: %dx%d, Fill height: %dx%d", width_if_fill_w,
+  // height_if_fill_w, width_if_fill_h,
   //           height_if_fill_h);
 
   // Choose the option that fits
   if (height_if_fill_w <= max_height) {
     // Filling width fits
-    // log_debug("  Choosing fill width: %dx%d", width_if_fill_w, height_if_fill_w);
+    // log_debug("  Choosing fill width: %dx%d", width_if_fill_w,
+    // height_if_fill_w);
     *out_width = width_if_fill_w;
     *out_height = height_if_fill_w;
   } else {
     // Fill height instead
-    // log_debug("  Choosing fill height: %dx%d", width_if_fill_h, height_if_fill_h);
+    // log_debug("  Choosing fill height: %dx%d", width_if_fill_h,
+    // height_if_fill_h);
     *out_width = width_if_fill_h;
     *out_height = height_if_fill_h;
   }

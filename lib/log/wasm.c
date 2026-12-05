@@ -8,16 +8,17 @@
 #define LOG_WASM_CLEAN_MESSAGE_BUFFER_SIZE 4096
 #define LOG_WASM_MSG_BUFFER_SIZE 4096
 
-#include <emscripten.h>
-#include <string.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/util/string.h>
-#include <stdint.h>
+#include <emscripten.h>
 #include <stddef.h>
+#include <stdint.h>
+#include <string.h>
 
 // EM_JS bridge: route to appropriate console method based on log level
 // level: 0=DEV, 1=DEBUG, 2=INFO, 3=WARN, 4=ERROR, 5=FATAL
-// Message contains the COMPLETE formatted log line with timestamp, level, thread, file:line, etc.
+// Message contains the COMPLETE formatted log line with timestamp, level,
+// thread, file:line, etc.
 // clang-format off
 EM_JS(void, js_console_log, (int level, const char *message), {
   const msg = UTF8ToString(message);
@@ -42,8 +43,9 @@ EM_JS(void, js_console_log, (int level, const char *message), {
 // clang-format on
 
 // Platform hook called by logging system
-// This is called after each log message is formatted, before printing to stderr/stdout
-// Strip ANSI codes from the formatted message before sending it to the console.
+// This is called after each log message is formatted, before printing to
+// stderr/stdout Strip ANSI codes from the formatted message before sending it
+// to the console.
 void platform_log_hook(log_level_t level, const char *message) {
   if (message) {
     // Strip ANSI codes for clean browser console output
@@ -115,7 +117,8 @@ void wasm_log_to_console(int fd, const uint8_t *buf, size_t count) {
       // Create null-terminated string for console output
       // Copy buffer to local array and null-terminate
       static char msg_buffer[LOG_WASM_MSG_BUFFER_SIZE];
-      size_t copy_len = (count < sizeof(msg_buffer) - 1) ? count : (sizeof(msg_buffer) - 1);
+      size_t copy_len =
+          (count < sizeof(msg_buffer) - 1) ? count : (sizeof(msg_buffer) - 1);
       memcpy(msg_buffer, buf, copy_len);
       msg_buffer[copy_len] = '\0';
 

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>encoder.h(3)</title>
   </head>
@@ -90,8 +90,7 @@
             initial_width, <b>uint16_t</b> initial_height)
             <br />
             <b>h265_encoder_t</b> * <b>video_encoder_create</b> (<b
-              >video_codec_t</b
-            >
+            >video_codec_t</b>
             codec, <b>uint16_t</b> initial_width,
             <b>uint16_t</b> initial_height)
             <br />
@@ -106,8 +105,7 @@
             *encoder)
             <br />
             <b>asciichat_error_t</b> <b>h265_encoder_flush</b> (<b
-              >h265_encoder_t</b
-            >
+            >h265_encoder_t</b>
             *encoder, <b>uint8_t</b> *output_buf, size_t *output_size)
             <br />
             void <b>h265_encoder_get_stats</b> (<b>h265_encoder_t</b> *encoder,
@@ -122,8 +120,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">HEVC/H.265 encoder for ASCII art frames using libx265.</p>
         <p class="Pp">
@@ -153,16 +150,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_H265_ENCODER_FLAG_KEYFRAME___0x01">
             <a
               class="permalink"
               href="#_define_H265_ENCODER_FLAG_KEYFRAME___0x01"
-              >#define H265_ENCODER_FLAG_KEYFRAME 0x01</a
-            >
+            >#define H265_ENCODER_FLAG_KEYFRAME 0x01</a>
           </h2>
           <p class="Pp">Encoder flags</p>
           <p class="Pp">
@@ -177,8 +172,7 @@
             <a
               class="permalink"
               href="#_define_H265_ENCODER_FLAG_SIZE_CHANGE___0x02"
-              >#define H265_ENCODER_FLAG_SIZE_CHANGE 0x02</a
-            >
+            >#define H265_ENCODER_FLAG_SIZE_CHANGE 0x02</a>
           </h2>
           <p class="Pp">
             Definition at line <b>35</b> of file <b>encoder.h</b>.
@@ -189,8 +183,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -298,8 +291,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_h265_encoder_destroy_(">
             <a class="permalink" href="#void_h265_encoder_destroy_("
-              >void h265_encoder_destroy (<b>h265_encoder_t</b> * encoder)</a
-            >
+            >void h265_encoder_destroy (<b>h265_encoder_t</b> * encoder)</a>
           </h2>
           <p class="Pp">Destroy an x265 encoder</p>
           <p class="Pp"></p>
@@ -390,10 +382,9 @@
         <section class="Ss">
           <h2 class="Ss" id="void_h265_encoder_get_stats_(">
             <a class="permalink" href="#void_h265_encoder_get_stats_("
-              >void h265_encoder_get_stats (<b>h265_encoder_t</b> * encoder,
+            >void h265_encoder_get_stats (<b>h265_encoder_t</b> * encoder,
               <b>uint64_t</b> * total_frames, <b>uint64_t</b> * keyframes,
-              <b>uint32_t</b> * avg_bitrate)</a
-            >
+              <b>uint32_t</b> * avg_bitrate)</a>
           </h2>
           <p class="Pp">Get encoder statistics</p>
           <p class="Pp"></p>
@@ -433,9 +424,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_h265_encoder_request_keyframe_(">
             <a class="permalink" href="#void_h265_encoder_request_keyframe_("
-              >void h265_encoder_request_keyframe (<b>h265_encoder_t</b> *
-              encoder)</a
-            >
+            >void h265_encoder_request_keyframe (<b>h265_encoder_t</b> *
+              encoder)</a>
           </h2>
           <p class="Pp">Request a keyframe on the next encode</p>
           <p class="Pp"></p>

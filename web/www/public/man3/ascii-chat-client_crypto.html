@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>client_crypto(3)</title>
   </head>
@@ -76,19 +76,16 @@
           <br />
           <p class="Pp">
             <b>bool</b> <b>crypto_client_should_rekey</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             <b>asciichat_error_t</b> <b>crypto_client_initiate_rekey</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             <b>asciichat_error_t</b>
             <b>crypto_client_process_rekey_request</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection, const <b>uint8_t</b> *packet, size_t packet_len)
             <br />
             <b>asciichat_error_t</b>
@@ -97,8 +94,7 @@
             <br />
             <b>asciichat_error_t</b>
             <b>crypto_client_process_rekey_response</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection, const <b>uint8_t</b> *packet, size_t packet_len)
             <br />
             <b>asciichat_error_t</b>
@@ -112,8 +108,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F510; Client-side cryptographic handshake and key management
@@ -233,8 +228,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Known_Hosts_Verification">
           <a class="permalink" href="#Known_Hosts_Verification"
-            >Known Hosts Verification</a
-          >
+          >Known Hosts Verification</a>
         </h1>
         <p class="Pp"><b>TOFU (Trust On First Use)</b>:</p>
         <ul class="Bl-bullet">
@@ -260,20 +254,17 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> crypto_client_initiate_rekey (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             * connection)
           </h2>
           <p class="Pp">
-            #include &lt;<b>src/client/crypto.c</b>&gt;<b
-              >Initiate session rekeying (client-initiated)</b
-            >
+            #include &lt;<b>src/client/crypto.c</b>&gt;<b>Initiate session
+              rekeying (client-initiated)</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Returns</b></p>
@@ -317,14 +308,12 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> crypto_client_process_rekey_request (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             * connection, const <b>uint8_t</b> * packet, size_t packet_len)
           </h2>
           <p class="Pp">
-            #include &lt;<b>src/client/crypto.c</b>&gt;<b
-              >Process received REKEY_REQUEST packet from server</b
-            >
+            #include &lt;<b>src/client/crypto.c</b>&gt;<b>Process received
+              REKEY_REQUEST packet from server</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Parameters</b></p>
@@ -369,14 +358,12 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> crypto_client_process_rekey_response (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             * connection, const <b>uint8_t</b> * packet, size_t packet_len)
           </h2>
           <p class="Pp">
-            #include &lt;<b>src/client/crypto.c</b>&gt;<b
-              >Process received REKEY_RESPONSE packet from server</b
-            >
+            #include &lt;<b>src/client/crypto.c</b>&gt;<b>Process received
+              REKEY_RESPONSE packet from server</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Parameters</b></p>
@@ -421,14 +408,12 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> crypto_client_send_rekey_complete (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             * connection)
           </h2>
           <p class="Pp">
-            #include &lt;<b>src/client/crypto.c</b>&gt;<b
-              >Send REKEY_COMPLETE packet to server and commit to new key</b
-            >
+            #include &lt;<b>src/client/crypto.c</b>&gt;<b>Send REKEY_COMPLETE
+              packet to server and commit to new key</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Returns</b></p>
@@ -474,14 +459,12 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> crypto_client_send_rekey_response (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             * connection)
           </h2>
           <p class="Pp">
-            #include &lt;<b>src/client/crypto.c</b>&gt;<b
-              >Send REKEY_RESPONSE packet to server</b
-            >
+            #include &lt;<b>src/client/crypto.c</b>&gt;<b>Send REKEY_RESPONSE
+              packet to server</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Returns</b></p>
@@ -530,9 +513,8 @@
             connection)
           </h2>
           <p class="Pp">
-            #include &lt;<b>src/client/crypto.c</b>&gt;<b
-              >Check if session rekeying should be triggered</b
-            >
+            #include &lt;<b>src/client/crypto.c</b>&gt;<b>Check if session
+              rekeying should be triggered</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Returns</b></p>

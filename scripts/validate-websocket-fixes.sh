@@ -25,7 +25,7 @@ echo "Output directory: $OUTPUT_DIR"
 echo ""
 
 # Initialize metrics file
-echo "run,fps,frames_captured,connection_time_ms,max_memory_mb,crashed,duration_sec" > "$METRICS_FILE"
+echo "run,fps,frames_captured,connection_time_ms,max_memory_mb,crashed,duration_sec" >"$METRICS_FILE"
 
 # Track statistics
 total_fps=0
@@ -40,80 +40,80 @@ echo "Starting test runs..."
 echo ""
 
 for i in $(seq 1 $NUM_RUNS); do
-  RUN_OUTPUT_DIR="$OUTPUT_DIR/run-$i"
-  mkdir -p "$RUN_OUTPUT_DIR"
+	RUN_OUTPUT_DIR="$OUTPUT_DIR/run-$i"
+	mkdir -p "$RUN_OUTPUT_DIR"
 
-  TEST_LOG="$RUN_OUTPUT_DIR/test.log"
+	TEST_LOG="$RUN_OUTPUT_DIR/test.log"
 
-  printf "[%2d/$NUM_RUNS] " "$i"
+	printf "[%2d/$NUM_RUNS] " "$i"
 
-  # Run test and capture output
-  START_TIME=$(date +%s%N)
-  if bash "$TEST_SCRIPT" > "$TEST_LOG" 2>&1; then
-    END_TIME=$(date +%s%N)
-    DURATION=$(( (END_TIME - START_TIME) / 1000000 ))
-    DURATION_SEC=$(echo "scale=3; $DURATION / 1000" | bc)
+	# Run test and capture output
+	START_TIME=$(date +%s%N)
+	if bash "$TEST_SCRIPT" >"$TEST_LOG" 2>&1; then
+		END_TIME=$(date +%s%N)
+		DURATION=$(((END_TIME - START_TIME) / 1000000))
+		DURATION_SEC=$(echo "scale=3; $DURATION / 1000" | bc)
 
-    # Extract metrics from logs
-    CLIENT_STDOUT=$(grep "Client stdout:" "$TEST_LOG" | awk '{print $NF}')
-    SERVER_LOG=$(grep "Server:" "$TEST_LOG" | tail -1 | awk '{print $NF}')
+		# Extract metrics from logs
+		CLIENT_STDOUT=$(grep "Client stdout:" "$TEST_LOG" | awk '{print $NF}')
+		SERVER_LOG=$(grep "Server:" "$TEST_LOG" | tail -1 | awk '{print $NF}')
 
-    # Count frames in client output (lines starting with frame indicators)
-    FRAMES_CAPTURED=$(grep -c "Frame\|frame" "$CLIENT_STDOUT" 2>/dev/null || echo "0")
+		# Count frames in client output (lines starting with frame indicators)
+		FRAMES_CAPTURED=$(grep -c "Frame\|frame" "$CLIENT_STDOUT" 2>/dev/null || echo "0")
 
-    # Calculate FPS
-    if [ "$DURATION_SEC" != "0" ]; then
-      FPS=$(echo "scale=2; $FRAMES_CAPTURED / $DURATION_SEC" | bc)
-    else
-      FPS="0"
-    fi
+		# Calculate FPS
+		if [ "$DURATION_SEC" != "0" ]; then
+			FPS=$(echo "scale=2; $FRAMES_CAPTURED / $DURATION_SEC" | bc)
+		else
+			FPS="0"
+		fi
 
-    # Check for crashes
-    if grep -q "AddressSanitizer\|SUMMARY:\|Segmentation" "$CLIENT_STDOUT" 2>/dev/null; then
-      STATUS="❌ CRASH"
-      crashed="1"
-      ((crash_count++))
-    else
-      STATUS="✅ OK"
-      crashed="0"
-      ((success_count++))
-    fi
+		# Check for crashes
+		if grep -q "AddressSanitizer\|SUMMARY:\|Segmentation" "$CLIENT_STDOUT" 2>/dev/null; then
+			STATUS="❌ CRASH"
+			crashed="1"
+			((crash_count++))
+		else
+			STATUS="✅ OK"
+			crashed="0"
+			((success_count++))
+		fi
 
-    # Get memory usage from process logs (approximate)
-    MAX_MEM=0
-    if [ -f "$SERVER_LOG" ]; then
-      MAX_MEM=$(grep -oP 'memory[:\s]+\K[0-9.]+' "$SERVER_LOG" 2>/dev/null | tail -1 || echo "0")
-    fi
-    if [ -z "$MAX_MEM" ]; then
-      MAX_MEM="0"
-    fi
+		# Get memory usage from process logs (approximate)
+		MAX_MEM=0
+		if [ -f "$SERVER_LOG" ]; then
+			MAX_MEM=$(grep -oP 'memory[:\s]+\K[0-9.]+' "$SERVER_LOG" 2>/dev/null | tail -1 || echo "0")
+		fi
+		if [ -z "$MAX_MEM" ]; then
+			MAX_MEM="0"
+		fi
 
-    # Measure connection time (time from start to first frame received)
-    CONNECTION_TIME=0
-    if [ -f "$CLIENT_STDOUT" ]; then
-      # Simple heuristic: connection successful if we see frame data
-      if grep -q "Frame\|frame" "$CLIENT_STDOUT"; then
-        CONNECTION_TIME=$(head -100 "$CLIENT_STDOUT" | grep -n "Frame\|frame" | head -1 | cut -d: -f1)
-        CONNECTION_TIME=$((CONNECTION_TIME * 50)) # Approximate ms
-      fi
-    fi
+		# Measure connection time (time from start to first frame received)
+		CONNECTION_TIME=0
+		if [ -f "$CLIENT_STDOUT" ]; then
+			# Simple heuristic: connection successful if we see frame data
+			if grep -q "Frame\|frame" "$CLIENT_STDOUT"; then
+				CONNECTION_TIME=$(head -100 "$CLIENT_STDOUT" | grep -n "Frame\|frame" | head -1 | cut -d: -f1)
+				CONNECTION_TIME=$((CONNECTION_TIME * 50)) # Approximate ms
+			fi
+		fi
 
-    # Accumulate statistics
-    total_fps=$(echo "$total_fps + $FPS" | bc)
-    total_frames=$((total_frames + FRAMES_CAPTURED))
-    total_connections=$((total_connections + CONNECTION_TIME))
-    total_memory=$(echo "$total_memory + $MAX_MEM" | bc)
+		# Accumulate statistics
+		total_fps=$(echo "$total_fps + $FPS" | bc)
+		total_frames=$((total_frames + FRAMES_CAPTURED))
+		total_connections=$((total_connections + CONNECTION_TIME))
+		total_memory=$(echo "$total_memory + $MAX_MEM" | bc)
 
-    # Log metrics
-    echo "$i,$FPS,$FRAMES_CAPTURED,$CONNECTION_TIME,$MAX_MEM,$crashed,$DURATION_SEC" >> "$METRICS_FILE"
+		# Log metrics
+		echo "$i,$FPS,$FRAMES_CAPTURED,$CONNECTION_TIME,$MAX_MEM,$crashed,$DURATION_SEC" >>"$METRICS_FILE"
 
-    echo "$STATUS - FPS: $FPS, Frames: $FRAMES_CAPTURED, Memory: ${MAX_MEM}MB, Duration: ${DURATION_SEC}s"
-  else
-    STATUS="❌ FAILED"
-    ((connection_failures++))
-    echo "$STATUS - Test execution failed"
-    echo "$i,0,0,0,0,1,0" >> "$METRICS_FILE"
-  fi
+		echo "$STATUS - FPS: $FPS, Frames: $FRAMES_CAPTURED, Memory: ${MAX_MEM}MB, Duration: ${DURATION_SEC}s"
+	else
+		STATUS="❌ FAILED"
+		((connection_failures++))
+		echo "$STATUS - Test execution failed"
+		echo "$i,0,0,0,0,1,0" >>"$METRICS_FILE"
+	fi
 done
 
 echo ""
@@ -140,44 +140,44 @@ echo "Average memory: ${AVG_MEMORY}MB"
 echo ""
 
 # Check if FPS is still <1
-if (( $(echo "$AVG_FPS < 1" | bc -l) )); then
-  echo "⚠️  WARNING: Average FPS is below 1 fps ($AVG_FPS)"
-  echo "Analyzing remaining bottlenecks..."
+if (($(echo "$AVG_FPS < 1" | bc -l))); then
+	echo "⚠️  WARNING: Average FPS is below 1 fps ($AVG_FPS)"
+	echo "Analyzing remaining bottlenecks..."
 
-  # Check log files for clues
-  echo ""
-  echo "🔍 Potential Bottlenecks:"
+	# Check log files for clues
+	echo ""
+	echo "🔍 Potential Bottlenecks:"
 
-  # Look for timeout or throttling issues
-  for RUN_LOG in "$OUTPUT_DIR"/run-*/test.log; do
-    if grep -q "timeout\|throttle\|queue\|dropped" "$RUN_LOG" 2>/dev/null; then
-      echo "  - Queue/throttling issues detected in $(basename $(dirname "$RUN_LOG"))"
-    fi
-  done
+	# Look for timeout or throttling issues
+	for RUN_LOG in "$OUTPUT_DIR"/run-*/test.log; do
+		if grep -q "timeout\|throttle\|queue\|dropped" "$RUN_LOG" 2>/dev/null; then
+			echo "  - Queue/throttling issues detected in $(basename $(dirname "$RUN_LOG"))"
+		fi
+	done
 
-  # Look for memory issues
-  if (( $(echo "$AVG_MEMORY > 500" | bc -l) )); then
-    echo "  - High memory usage detected: ${AVG_MEMORY}MB"
-  fi
+	# Look for memory issues
+	if (($(echo "$AVG_MEMORY > 500" | bc -l))); then
+		echo "  - High memory usage detected: ${AVG_MEMORY}MB"
+	fi
 
-  # Look for connection instability
-  if [ $connection_failures -gt 0 ]; then
-    echo "  - Connection failures: $connection_failures runs"
-  fi
+	# Look for connection instability
+	if [ $connection_failures -gt 0 ]; then
+		echo "  - Connection failures: $connection_failures runs"
+	fi
 
-  echo ""
-  echo "📝 Recomm endations:"
-  echo "  1. Check packet queue depth and delivery timing"
-  echo "  2. Review frame buffering strategy"
-  echo "  3. Analyze WebSocket callback timing (see analysis_websocket_test.md)"
-  echo "  4. Look for thread synchronization issues"
+	echo ""
+	echo "📝 Recomm endations:"
+	echo "  1. Check packet queue depth and delivery timing"
+	echo "  2. Review frame buffering strategy"
+	echo "  3. Analyze WebSocket callback timing (see analysis_websocket_test.md)"
+	echo "  4. Look for thread synchronization issues"
 else
-  echo "✅ Good: Average FPS is $AVG_FPS (>= 1 fps)"
+	echo "✅ Good: Average FPS is $AVG_FPS (>= 1 fps)"
 fi
 
 # Copy metrics to repo
 RESULTS_FILE="$REPO_ROOT/VALIDATION_RESULTS.md"
-cat > "$RESULTS_FILE" << 'EOF'
+cat >"$RESULTS_FILE" <<'EOF'
 # WebSocket Fixes Validation Results
 
 ## Test Configuration
@@ -275,28 +275,28 @@ sed -i "s|CRASH_RATE_PLACEHOLDER|$CRASH_RATE|g" "$RESULTS_FILE"
 
 # Calculate connection failure rate
 if [ $NUM_RUNS -gt 0 ]; then
-  CONN_FAIL_RATE=$((connection_failures * 100 / NUM_RUNS))
+	CONN_FAIL_RATE=$((connection_failures * 100 / NUM_RUNS))
 else
-  CONN_FAIL_RATE=0
+	CONN_FAIL_RATE=0
 fi
 sed -i "s|CONN_FAILURE_RATE_PLACEHOLDER|$CONN_FAIL_RATE|g" "$RESULTS_FILE"
 
 # Add FPS status
-if (( $(echo "$AVG_FPS < 1" | bc -l) )); then
-  FPS_STATUS="⚠️  BELOW TARGET (< 1 fps)"
-  MEMORY_STATUS="Check for leaks"
+if (($(echo "$AVG_FPS < 1" | bc -l))); then
+	FPS_STATUS="⚠️  BELOW TARGET (< 1 fps)"
+	MEMORY_STATUS="Check for leaks"
 else
-  FPS_STATUS="✅ GOOD ($AVG_FPS fps)"
-  MEMORY_STATUS="Normal"
+	FPS_STATUS="✅ GOOD ($AVG_FPS fps)"
+	MEMORY_STATUS="Normal"
 fi
 sed -i "s|FPS_STATUS_PLACEHOLDER|$FPS_STATUS|g" "$RESULTS_FILE"
 sed -i "s|MEMORY_STATUS_PLACEHOLDER|$MEMORY_STATUS|g" "$RESULTS_FILE"
 
 # Add connection status
-if (( $(echo "$AVG_CONN_TIME < 100" | bc -l) )); then
-  CONNECTION_STATUS="Fast connection (< 100ms)"
+if (($(echo "$AVG_CONN_TIME < 100" | bc -l))); then
+	CONNECTION_STATUS="Fast connection (< 100ms)"
 else
-  CONNECTION_STATUS="Slow connection (>= 100ms)"
+	CONNECTION_STATUS="Slow connection (>= 100ms)"
 fi
 sed -i "s|CONNECTION_STATUS_PLACEHOLDER|$CONNECTION_STATUS|g" "$RESULTS_FILE"
 
@@ -305,8 +305,8 @@ sed -i "s|MEMORY_ISSUES_PLACEHOLDER|Memory tracking: $AVG_MEMORY MB average|g" "
 sed -i "s|CONN_ISSUES_PLACEHOLDER|Connection stability: $connection_failures failures observed|g" "$RESULTS_FILE"
 
 # Add bottleneck analysis
-if (( $(echo "$AVG_FPS < 1" | bc -l) )); then
-  BOTTLENECK_TEXT="### Critical Findings
+if (($(echo "$AVG_FPS < 1" | bc -l))); then
+	BOTTLENECK_TEXT="### Critical Findings
 - **FPS Throttling**: Frames are still being delivered below target
 - **Potential Issues**:
   1. WebSocket callback timing may still have delays
@@ -320,7 +320,7 @@ if (( $(echo "$AVG_FPS < 1" | bc -l) )); then
 - Profile frame capture timing
 - Verify thread synchronization in buffer management"
 else
-  BOTTLENECK_TEXT="### Status
+	BOTTLENECK_TEXT="### Status
 No significant bottlenecks detected. Frame delivery meets targets.
 
 ### Performance Notes
@@ -331,14 +331,14 @@ fi
 sed -i "s|BOTTLENECK_ANALYSIS_PLACEHOLDER|$BOTTLENECK_TEXT|g" "$RESULTS_FILE"
 
 # Add recommendations
-if (( $(echo "$AVG_FPS < 1" | bc -l) )); then
-  RECS_TEXT="1. **Investigate WebSocket Timing**: Review callback profiling in docs/
+if (($(echo "$AVG_FPS < 1" | bc -l))); then
+	RECS_TEXT="1. **Investigate WebSocket Timing**: Review callback profiling in docs/
 2. **Profile Frame Delivery**: Use \`--log-level debug --grep 'frame\\|callback'\`
 3. **Check Packet Queues**: Monitor queue depth during playback
 4. **Thread Sync Analysis**: Look for lock contention in frame buffering
 5. **Consider Batching**: May need to batch frame deliveries"
 else
-  RECS_TEXT="1. Monitor frame delivery rates in production
+	RECS_TEXT="1. Monitor frame delivery rates in production
 2. Watch for memory growth over long sessions
 3. Test with multiple simultaneous connections
 4. Validate fixes with various frame rates (30fps, 60fps)
@@ -359,5 +359,5 @@ echo "📄 Full report saved to: $RESULTS_FILE"
 echo ""
 echo "Detailed metrics available in:"
 for csv in "$OUTPUT_DIR"/metrics.csv; do
-  [ -f "$csv" ] && echo "  $csv"
+	[ -f "$csv" ] && echo "  $csv"
 done

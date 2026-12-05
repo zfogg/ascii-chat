@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>crypto(3)</title>
   </head>
@@ -246,8 +246,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Known_Hosts_Management">
             <a class="permalink" href="#Known_Hosts_Management"
-              >Known Hosts Management</a
-            >
+            >Known Hosts Management</a>
           </h2>
           <br />
           <p class="Pp">
@@ -268,8 +267,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Core_Initialization_and_Setup">
             <a class="permalink" href="#Core_Initialization_and_Setup"
-              >Core Initialization and Setup</a
-            >
+            >Core Initialization and Setup</a>
           </h2>
           <br />
           <p class="Pp">
@@ -286,8 +284,7 @@
             <br />
             Cleanup crypto context with secure memory wiping.
             <b>crypto_result_t</b> <b>crypto_generate_keypair</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx)
             <br />
             Generate new X25519 key pair for key exchange.
@@ -297,8 +294,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Key_Exchange_Protocol">
             <a class="permalink" href="#Key_Exchange_Protocol"
-              >Key Exchange Protocol</a
-            >
+            >Key Exchange Protocol</a>
           </h2>
           <p class="Pp">
             Automatic HTTPS-like key exchange using X25519 Diffie-Hellman. Both
@@ -309,8 +305,7 @@
             <br />
             Get public key for sending to peer (step 1 of handshake).
             <b>crypto_result_t</b> <b>crypto_set_peer_public_key</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx, const <b>uint8_t</b> *peer_public_key)
             <br />
             Set peer's public key and compute shared secret (step 2 of
@@ -325,8 +320,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Password-Based_Encryption">
             <a class="permalink" href="#Password-Based_Encryption"
-              >Password-Based Encryption</a
-            >
+            >Password-Based Encryption</a>
           </h2>
           <p class="Pp">
             Optional additional encryption layer using password-derived keys.
@@ -355,8 +349,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Encryption/Decryption_Operations">
             <a class="permalink" href="#Encryption/Decryption_Operations"
-              >Encryption/Decryption Operations</a
-            >
+            >Encryption/Decryption Operations</a>
           </h2>
           <p class="Pp">
             Encrypt/decrypt data using XSalsa20-Poly1305 (via libsodium
@@ -364,8 +357,7 @@
             verification.
             <br />
             <b>crypto_result_t</b> <b>crypto_encrypt</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx, const <b>uint8_t</b> *plaintext, size_t plaintext_len,
             <b>uint8_t</b>
             *ciphertext_out, size_t ciphertext_out_size, size_t
@@ -409,8 +401,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Authentication_and_Handshake">
             <a class="permalink" href="#Authentication_and_Handshake"
-              >Authentication and Handshake</a
-            >
+            >Authentication and Handshake</a>
           </h2>
           <p class="Pp">
             HMAC-based authentication using HMAC-SHA256. Used for password
@@ -446,8 +437,7 @@
         <section class="Ss">
           <h2 class="Ss" id="High-Level_Authentication_Helpers">
             <a class="permalink" href="#High-Level_Authentication_Helpers"
-              >High-Level Authentication Helpers</a
-            >
+            >High-Level Authentication Helpers</a>
           </h2>
           <p class="Pp">
             Authentication helpers that bind password/key authentication to the
@@ -483,8 +473,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Network_Integration_Helpers">
             <a class="permalink" href="#Network_Integration_Helpers"
-              >Network Integration Helpers</a
-            >
+            >Network Integration Helpers</a>
           </h2>
           <p class="Pp">
             Packet creation and processing functions for network transmission.
@@ -496,8 +485,7 @@
             <br />
             Create public key packet for network transmission.
             <b>crypto_result_t</b> <b>crypto_process_public_key_packet</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx, const <b>uint8_t</b> *packet, size_t packet_len)
             <br />
             Process received public key packet from peer. <b>crypto_result_t</b>
@@ -508,8 +496,7 @@
             <br />
             Create encrypted data packet for network transmission.
             <b>crypto_result_t</b> <b>crypto_process_encrypted_packet</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx, const <b>uint8_t</b> *packet, size_t packet_len,
             <b>uint8_t</b> *data_out, size_t data_size, size_t *data_len_out)
             <br />
@@ -520,16 +507,14 @@
         <section class="Ss">
           <h2 class="Ss" id="Shared_Cryptographic_Operations">
             <a class="permalink" href="#Shared_Cryptographic_Operations"
-              >Shared Cryptographic Operations</a
-            >
+            >Shared Cryptographic Operations</a>
           </h2>
           <p class="Pp">
             Low-level cryptographic operations used by both client and server
             for authentication and key exchange.
             <br />
             <b>asciichat_error_t</b> <b>crypto_compute_password_hmac</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx, const <b>uint8_t</b> *password_key, const
             <b>uint8_t</b> *nonce, const <b>uint8_t</b> *shared_secret,
             <b>uint8_t</b>
@@ -563,8 +548,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Session_Rekeying_Protocol">
             <a class="permalink" href="#Session_Rekeying_Protocol"
-              >Session Rekeying Protocol</a
-            >
+            >Session Rekeying Protocol</a>
           </h2>
           <p class="Pp">
             Periodic key rotation to limit exposure if keys are compromised.
@@ -619,26 +603,22 @@
             Check if rekeying should be triggered based on time or packet count
             thresholds.
             <b>crypto_result_t</b> <b>crypto_rekey_init</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx)
             <br />
             Initiate rekeying by generating new ephemeral keys.
             <b>crypto_result_t</b> <b>crypto_rekey_process_request</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx, const <b>uint8_t</b> *peer_new_public_key)
             <br />
             Process REKEY_REQUEST from peer (responder side).
             <b>crypto_result_t</b> <b>crypto_rekey_process_response</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx, const <b>uint8_t</b> *peer_new_public_key)
             <br />
             Process REKEY_RESPONSE from peer (initiator side).
             <b>crypto_result_t</b> <b>crypto_rekey_commit</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx)
             <br />
             Commit to new keys after successful REKEY_COMPLETE. void
@@ -678,8 +658,7 @@
         <section class="Ss">
           <h2 class="Ss" id="GPG_Agent_Connection_Management">
             <a class="permalink" href="#GPG_Agent_Connection_Management"
-              >GPG Agent Connection Management</a
-            >
+            >GPG Agent Connection Management</a>
           </h2>
           <br />
           <p class="Pp">
@@ -697,8 +676,7 @@
         <section class="Ss">
           <h2 class="Ss" id="GPG_Agent_Signing_Operations">
             <a class="permalink" href="#GPG_Agent_Signing_Operations"
-              >GPG Agent Signing Operations</a
-            >
+            >GPG Agent Signing Operations</a>
           </h2>
           <br />
           <p class="Pp">
@@ -726,8 +704,7 @@
         <section class="Ss">
           <h2 class="Ss" id="PGP_Armored_Format_Parsing">
             <a class="permalink" href="#PGP_Armored_Format_Parsing"
-              >PGP Armored Format Parsing</a
-            >
+            >PGP Armored Format Parsing</a>
           </h2>
           <br />
           <p class="Pp">
@@ -754,8 +731,7 @@
         <section class="Ss">
           <h2 class="Ss" id="OpenPGP_Packet_Parsing">
             <a class="permalink" href="#OpenPGP_Packet_Parsing"
-              >OpenPGP Packet Parsing</a
-            >
+            >OpenPGP Packet Parsing</a>
           </h2>
           <br />
           <p class="Pp">
@@ -785,8 +761,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Base64_Decoding_for_PGP_Armor">
             <a class="permalink" href="#Base64_Decoding_for_PGP_Armor"
-              >Base64 Decoding for PGP Armor</a
-            >
+            >Base64 Decoding for PGP Armor</a>
           </h2>
           <br />
           <p class="Pp">
@@ -801,8 +776,7 @@
         <section class="Ss">
           <h2 class="Ss" id="GPG_Signing_Operations">
             <a class="permalink" href="#GPG_Signing_Operations"
-              >GPG Signing Operations</a
-            >
+            >GPG Signing Operations</a>
           </h2>
           <br />
           <p class="Pp">
@@ -822,8 +796,7 @@
         <section class="Ss">
           <h2 class="Ss" id="GPG_Signature_Verification">
             <a class="permalink" href="#GPG_Signature_Verification"
-              >GPG Signature Verification</a
-            >
+            >GPG Signature Verification</a>
           </h2>
           <br />
           <p class="Pp">
@@ -850,8 +823,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Known_Hosts_Verification">
             <a class="permalink" href="#Known_Hosts_Verification"
-              >Known Hosts Verification</a
-            >
+            >Known Hosts Verification</a>
           </h2>
           <br />
           <p class="Pp">
@@ -900,8 +872,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Key_Fingerprinting">
             <a class="permalink" href="#Key_Fingerprinting"
-              >Key Fingerprinting</a
-            >
+            >Key Fingerprinting</a>
           </h2>
           <br />
           <p class="Pp">
@@ -927,8 +898,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Trust_Anchor_Management">
             <a class="permalink" href="#Trust_Anchor_Management"
-              >Trust Anchor Management</a
-            >
+            >Trust Anchor Management</a>
           </h2>
           <br />
           <p class="Pp">
@@ -948,8 +918,7 @@
         <section class="Ss">
           <h2 class="Ss" id="SSH_Agent_Detection">
             <a class="permalink" href="#SSH_Agent_Detection"
-              >SSH Agent Detection</a
-            >
+            >SSH Agent Detection</a>
           </h2>
           <br />
           <p class="Pp">
@@ -962,8 +931,7 @@
         <section class="Ss">
           <h2 class="Ss" id="SSH_Agent_Key_Management">
             <a class="permalink" href="#SSH_Agent_Key_Management"
-              >SSH Agent Key Management</a
-            >
+            >SSH Agent Key Management</a>
           </h2>
           <br />
           <p class="Pp">
@@ -989,8 +957,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Encryption_Size_Limits">
             <a class="permalink" href="#Encryption_Size_Limits"
-              >Encryption Size Limits</a
-            >
+            >Encryption Size Limits</a>
           </h2>
           <br />
           <p class="Pp">
@@ -1007,8 +974,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Hex_String_Size_Constants">
             <a class="permalink" href="#Hex_String_Size_Constants"
-              >Hex String Size Constants</a
-            >
+            >Hex String Size Constants</a>
           </h2>
           <br />
           <p class="Pp">
@@ -1031,8 +997,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Cryptographic_String_Literals">
             <a class="permalink" href="#Cryptographic_String_Literals"
-              >Cryptographic String Literals</a
-            >
+            >Cryptographic String Literals</a>
           </h2>
           <br />
           <p class="Pp">
@@ -1080,8 +1045,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">&#x1F510; Core cryptographic operations for ascii-chat</p>
         <p class="Pp">
@@ -1508,14 +1472,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_ANCHOR_LIST_INIT____NULL,_0,_0_">
             <a class="permalink" href="#_define_ANCHOR_LIST_INIT____NULL,_0,_0_"
-              >#define ANCHOR_LIST_INIT {NULL, 0, 0}</a
-            >
+            >#define ANCHOR_LIST_INIT {NULL, 0, 0}</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/pem.h</b>&gt;<b></b>
@@ -1530,8 +1492,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_CRYPTO_FINGERPRINT_SIZE___32">
             <a class="permalink" href="#_define_CRYPTO_FINGERPRINT_SIZE___32"
-              >#define CRYPTO_FINGERPRINT_SIZE 32</a
-            >
+            >#define CRYPTO_FINGERPRINT_SIZE 32</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -1548,8 +1509,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_CRYPTO_HEX_KEY64_SIZE___128">
             <a class="permalink" href="#_define_CRYPTO_HEX_KEY64_SIZE___128"
-              >#define CRYPTO_HEX_KEY64_SIZE 128</a
-            >
+            >#define CRYPTO_HEX_KEY64_SIZE 128</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -1567,8 +1527,7 @@
             <a
               class="permalink"
               href="#_define_CRYPTO_HEX_KEY64_SIZE_NULL___129"
-              >#define CRYPTO_HEX_KEY64_SIZE_NULL 129</a
-            >
+            >#define CRYPTO_HEX_KEY64_SIZE_NULL 129</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -1584,8 +1543,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_CRYPTO_HEX_KEY_SIZE___64">
             <a class="permalink" href="#_define_CRYPTO_HEX_KEY_SIZE___64"
-              >#define CRYPTO_HEX_KEY_SIZE 64</a
-            >
+            >#define CRYPTO_HEX_KEY_SIZE 64</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -1603,8 +1561,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_CRYPTO_HEX_KEY_SIZE_NULL___65">
             <a class="permalink" href="#_define_CRYPTO_HEX_KEY_SIZE_NULL___65"
-              >#define CRYPTO_HEX_KEY_SIZE_NULL 65</a
-            >
+            >#define CRYPTO_HEX_KEY_SIZE_NULL 65</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -1624,8 +1581,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_CRYPTO_KEY_SIZE___32">
             <a class="permalink" href="#_define_CRYPTO_KEY_SIZE___32"
-              >#define CRYPTO_KEY_SIZE 32</a
-            >
+            >#define CRYPTO_KEY_SIZE 32</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -1642,11 +1598,9 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_CRYPTO_MAX_CIPHERTEXT_SIZE___(">
             <a class="permalink" href="#_define_CRYPTO_MAX_CIPHERTEXT_SIZE___("
-              >#define CRYPTO_MAX_CIPHERTEXT_SIZE (<b
-                >CRYPTO_MAX_PLAINTEXT_SIZE</b
-              >
-              + <b>CRYPTO_MAC_SIZE</b>)</a
-            >
+            >#define CRYPTO_MAX_CIPHERTEXT_SIZE (<b
+              >CRYPTO_MAX_PLAINTEXT_SIZE</b>
+              + <b>CRYPTO_MAC_SIZE</b>)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -1667,8 +1621,7 @@
             <a
               class="permalink"
               href="#_define_CRYPTO_MAX_PLAINTEXT_SIZE___((size_t)1024_*_1024)"
-              >#define CRYPTO_MAX_PLAINTEXT_SIZE ((size_t)1024 * 1024)</a
-            >
+            >#define CRYPTO_MAX_PLAINTEXT_SIZE ((size_t)1024 * 1024)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -1687,8 +1640,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_NO_IDENTITY_MARKER___'no">
             <a class="permalink" href="#_define_NO_IDENTITY_MARKER___'no"
-              >#define NO_IDENTITY_MARKER 'no-identity'</a
-            >
+            >#define NO_IDENTITY_MARKER 'no-identity'</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -1706,12 +1658,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_OPENPGP_ALGO_ECDH___18">
             <a class="permalink" href="#_define_OPENPGP_ALGO_ECDH___18"
-              >#define OPENPGP_ALGO_ECDH 18</a
-            >
+            >#define OPENPGP_ALGO_ECDH 18</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b></b>
           </p>
           <p class="Pp">OpenPGP algorithm ID for ECDH (Curve25519).</p>
           <p class="Pp">
@@ -1721,12 +1672,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_OPENPGP_ALGO_EDDSA___22">
             <a class="permalink" href="#_define_OPENPGP_ALGO_EDDSA___22"
-              >#define OPENPGP_ALGO_EDDSA 22</a
-            >
+            >#define OPENPGP_ALGO_EDDSA 22</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b></b>
           </p>
           <p class="Pp">OpenPGP algorithm ID for EdDSA (Ed25519).</p>
           <p class="Pp">
@@ -1740,12 +1690,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_OPENPGP_TAG_PUBLIC_KEY___6">
             <a class="permalink" href="#_define_OPENPGP_TAG_PUBLIC_KEY___6"
-              >#define OPENPGP_TAG_PUBLIC_KEY 6</a
-            >
+            >#define OPENPGP_TAG_PUBLIC_KEY 6</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b></b>
           </p>
           <p class="Pp">OpenPGP packet tag for Public Key Packet.</p>
           <p class="Pp">
@@ -1756,12 +1705,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_OPENPGP_TAG_SECRET_KEY___5">
             <a class="permalink" href="#_define_OPENPGP_TAG_SECRET_KEY___5"
-              >#define OPENPGP_TAG_SECRET_KEY 5</a
-            >
+            >#define OPENPGP_TAG_SECRET_KEY 5</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b></b>
           </p>
           <p class="Pp">OpenPGP packet tag for Secret Key Packet.</p>
           <p class="Pp">
@@ -1775,12 +1723,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_OPENPGP_TAG_SIGNATURE___2">
             <a class="permalink" href="#_define_OPENPGP_TAG_SIGNATURE___2"
-              >#define OPENPGP_TAG_SIGNATURE 2</a
-            >
+            >#define OPENPGP_TAG_SIGNATURE 2</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b></b>
           </p>
           <p class="Pp">OpenPGP packet tag for Signature Packet.</p>
           <p class="Pp">
@@ -1790,12 +1737,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_OPENPGP_TAG_USER_ID___13">
             <a class="permalink" href="#_define_OPENPGP_TAG_USER_ID___13"
-              >#define OPENPGP_TAG_USER_ID 13</a
-            >
+            >#define OPENPGP_TAG_USER_ID 13</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b></b>
           </p>
           <p class="Pp">OpenPGP packet tag for User ID Packet.</p>
           <p class="Pp">
@@ -1807,8 +1753,7 @@
             <a
               class="permalink"
               href="#_define_REKEY_DEFAULT_PACKET_THRESHOLD___1000000"
-              >#define REKEY_DEFAULT_PACKET_THRESHOLD 1000000</a
-            >
+            >#define REKEY_DEFAULT_PACKET_THRESHOLD 1000000</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -1825,9 +1770,8 @@
             <a
               class="permalink"
               href="#_define_REKEY_DEFAULT_TIME_THRESHOLD___(3600LL_*_"
-              >#define REKEY_DEFAULT_TIME_THRESHOLD (3600LL *
-              <b>NS_PER_SEC_INT</b>)</a
-            >
+            >#define REKEY_DEFAULT_TIME_THRESHOLD (3600LL *
+              <b>NS_PER_SEC_INT</b>)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -1844,8 +1788,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_REKEY_MAX_FAILURE_COUNT___10">
             <a class="permalink" href="#_define_REKEY_MAX_FAILURE_COUNT___10"
-              >#define REKEY_MAX_FAILURE_COUNT 10</a
-            >
+            >#define REKEY_MAX_FAILURE_COUNT 10</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -1860,8 +1803,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_REKEY_MIN_INTERVAL___(3LL_*_">
             <a class="permalink" href="#_define_REKEY_MIN_INTERVAL___(3LL_*_"
-              >#define REKEY_MIN_INTERVAL (3LL * <b>NS_PER_SEC_INT</b>)</a
-            >
+            >#define REKEY_MIN_INTERVAL (3LL * <b>NS_PER_SEC_INT</b>)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -1881,9 +1823,8 @@
             <a
               class="permalink"
               href="#_define_REKEY_MIN_REQUEST_INTERVAL___(60LL_*_"
-              >#define REKEY_MIN_REQUEST_INTERVAL (60LL *
-              <b>NS_PER_SEC_INT</b>)</a
-            >
+            >#define REKEY_MIN_REQUEST_INTERVAL (60LL *
+              <b>NS_PER_SEC_INT</b>)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -1905,8 +1846,7 @@
             <a
               class="permalink"
               href="#_define_REKEY_TEST_PACKET_THRESHOLD___1000"
-              >#define REKEY_TEST_PACKET_THRESHOLD 1000</a
-            >
+            >#define REKEY_TEST_PACKET_THRESHOLD 1000</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -1923,9 +1863,8 @@
             <a
               class="permalink"
               href="#_define_REKEY_TEST_TIME_THRESHOLD___(30LL_*_"
-              >#define REKEY_TEST_TIME_THRESHOLD (30LL *
-              <b>NS_PER_SEC_INT</b>)</a
-            >
+            >#define REKEY_TEST_TIME_THRESHOLD (30LL *
+              <b>NS_PER_SEC_INT</b>)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -1942,8 +1881,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_SSH_ED25519_KEY_TYPE___'ssh">
             <a class="permalink" href="#_define_SSH_ED25519_KEY_TYPE___'ssh"
-              >#define SSH_ED25519_KEY_TYPE 'ssh-ed25519'</a
-            >
+            >#define SSH_ED25519_KEY_TYPE 'ssh-ed25519'</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -1959,11 +1897,10 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_SSH_KEY_HEADER_SIZE___(">
             <a class="permalink" href="#_define_SSH_KEY_HEADER_SIZE___("
-              >#define SSH_KEY_HEADER_SIZE (<b>SSH_KEY_TYPE_LENGTH_SIZE</b> +
+            >#define SSH_KEY_HEADER_SIZE (<b>SSH_KEY_TYPE_LENGTH_SIZE</b> +
               <b>SSH_KEY_TYPE_STRING_SIZE</b> +
               <b>SSH_KEY_PUBLIC_KEY_LENGTH_SIZE</b> +
-              <b>SSH_KEY_PUBLIC_KEY_SIZE</b>)</a
-            >
+              <b>SSH_KEY_PUBLIC_KEY_SIZE</b>)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -1982,8 +1919,7 @@
             <a
               class="permalink"
               href="#_define_SSH_KEY_PERMISSIONS_MASK___(S_IRWXG___S_IRWXO)"
-              >#define SSH_KEY_PERMISSIONS_MASK (S_IRWXG | S_IRWXO)</a
-            >
+            >#define SSH_KEY_PERMISSIONS_MASK (S_IRWXG | S_IRWXO)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -1999,8 +1935,7 @@
             <a
               class="permalink"
               href="#_define_SSH_KEY_PUBLIC_KEY_LENGTH_SIZE___4"
-              >#define SSH_KEY_PUBLIC_KEY_LENGTH_SIZE 4</a
-            >
+            >#define SSH_KEY_PUBLIC_KEY_LENGTH_SIZE 4</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -2013,8 +1948,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_SSH_KEY_PUBLIC_KEY_SIZE___32">
             <a class="permalink" href="#_define_SSH_KEY_PUBLIC_KEY_SIZE___32"
-              >#define SSH_KEY_PUBLIC_KEY_SIZE 32</a
-            >
+            >#define SSH_KEY_PUBLIC_KEY_SIZE 32</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -2029,8 +1963,7 @@
             <a
               class="permalink"
               href="#_define_SSH_KEY_RECOMMENDED_PERMISSIONS___0600"
-              >#define SSH_KEY_RECOMMENDED_PERMISSIONS 0600</a
-            >
+            >#define SSH_KEY_RECOMMENDED_PERMISSIONS 0600</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -2043,8 +1976,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_SSH_KEY_TYPE_LENGTH_SIZE___4">
             <a class="permalink" href="#_define_SSH_KEY_TYPE_LENGTH_SIZE___4"
-              >#define SSH_KEY_TYPE_LENGTH_SIZE 4</a
-            >
+            >#define SSH_KEY_TYPE_LENGTH_SIZE 4</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -2057,8 +1989,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_SSH_KEY_TYPE_STRING_SIZE___11">
             <a class="permalink" href="#_define_SSH_KEY_TYPE_STRING_SIZE___11"
-              >#define SSH_KEY_TYPE_STRING_SIZE 11</a
-            >
+            >#define SSH_KEY_TYPE_STRING_SIZE 11</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -2071,8 +2002,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_X25519_KEY_TYPE___'x25519'">
             <a class="permalink" href="#_define_X25519_KEY_TYPE___'x25519'"
-              >#define X25519_KEY_TYPE 'x25519'</a
-            >
+            >#define X25519_KEY_TYPE 'x25519'</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -2088,16 +2018,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_crypto_context_t_crypto_context_t">
             <a
               class="permalink"
               href="#typedef_struct_crypto_context_t_crypto_context_t"
-              >typedef struct crypto_context_t crypto_context_t</a
-            >
+            >typedef struct crypto_context_t crypto_context_t</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -2147,8 +2075,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
@@ -2164,99 +2091,98 @@
           </p>
           <dl class="Bl-tag">
             <dt id="CRYPTO_OK">
-              <a class="permalink" href="#CRYPTO_OK"
-                ><b><i>CRYPTO_OK </i></b></a
-              >
+              <a class="permalink" href="#CRYPTO_OK"><b><i>CRYPTO_OK
+                  </i></b></a>
             </dt>
             <dd>Operation succeeded</dd>
             <dt id="CRYPTO_ERROR_INIT_FAILED">
-              <a class="permalink" href="#CRYPTO_ERROR_INIT_FAILED"
-                ><b><i>CRYPTO_ERROR_INIT_FAILED </i></b></a
-              >
+              <a class="permalink" href="#CRYPTO_ERROR_INIT_FAILED"><b><i
+                  >CRYPTO_ERROR_INIT_FAILED
+                  </i></b></a>
             </dt>
             <dd>Initialization failed</dd>
             <dt id="CRYPTO_ERROR_INVALID_PARAMS">
-              <a class="permalink" href="#CRYPTO_ERROR_INVALID_PARAMS"
-                ><b><i>CRYPTO_ERROR_INVALID_PARAMS </i></b></a
-              >
+              <a class="permalink" href="#CRYPTO_ERROR_INVALID_PARAMS"><b><i
+                  >CRYPTO_ERROR_INVALID_PARAMS
+                  </i></b></a>
             </dt>
             <dd>Invalid parameters provided</dd>
             <dt id="CRYPTO_ERROR_MEMORY">
-              <a class="permalink" href="#CRYPTO_ERROR_MEMORY"
-                ><b><i>CRYPTO_ERROR_MEMORY </i></b></a
-              >
+              <a class="permalink" href="#CRYPTO_ERROR_MEMORY"><b><i
+                  >CRYPTO_ERROR_MEMORY
+                  </i></b></a>
             </dt>
             <dd>Memory allocation failed</dd>
             <dt id="CRYPTO_ERROR_LIBSODIUM">
-              <a class="permalink" href="#CRYPTO_ERROR_LIBSODIUM"
-                ><b><i>CRYPTO_ERROR_LIBSODIUM </i></b></a
-              >
+              <a class="permalink" href="#CRYPTO_ERROR_LIBSODIUM"><b><i
+                  >CRYPTO_ERROR_LIBSODIUM
+                  </i></b></a>
             </dt>
             <dd>libsodium operation failed</dd>
             <dt id="CRYPTO_ERROR_KEY_GENERATION">
-              <a class="permalink" href="#CRYPTO_ERROR_KEY_GENERATION"
-                ><b><i>CRYPTO_ERROR_KEY_GENERATION </i></b></a
-              >
+              <a class="permalink" href="#CRYPTO_ERROR_KEY_GENERATION"><b><i
+                  >CRYPTO_ERROR_KEY_GENERATION
+                  </i></b></a>
             </dt>
             <dd>Key generation failed</dd>
             <dt id="CRYPTO_ERROR_PASSWORD_DERIVATION">
-              <a class="permalink" href="#CRYPTO_ERROR_PASSWORD_DERIVATION"
-                ><b><i>CRYPTO_ERROR_PASSWORD_DERIVATION </i></b></a
-              >
+              <a class="permalink" href="#CRYPTO_ERROR_PASSWORD_DERIVATION"><b
+                ><i>CRYPTO_ERROR_PASSWORD_DERIVATION </i></b></a>
             </dt>
             <dd>Password-based key derivation failed</dd>
             <dt id="CRYPTO_ERROR_ENCRYPTION">
-              <a class="permalink" href="#CRYPTO_ERROR_ENCRYPTION"
-                ><b><i>CRYPTO_ERROR_ENCRYPTION </i></b></a
-              >
+              <a class="permalink" href="#CRYPTO_ERROR_ENCRYPTION"><b><i
+                  >CRYPTO_ERROR_ENCRYPTION
+                  </i></b></a>
             </dt>
             <dd>Encryption operation failed</dd>
             <dt id="CRYPTO_ERROR_DECRYPTION">
-              <a class="permalink" href="#CRYPTO_ERROR_DECRYPTION"
-                ><b><i>CRYPTO_ERROR_DECRYPTION </i></b></a
-              >
+              <a class="permalink" href="#CRYPTO_ERROR_DECRYPTION"><b><i
+                  >CRYPTO_ERROR_DECRYPTION
+                  </i></b></a>
             </dt>
             <dd>Decryption operation failed</dd>
             <dt id="CRYPTO_ERROR_INVALID_MAC">
-              <a class="permalink" href="#CRYPTO_ERROR_INVALID_MAC"
-                ><b><i>CRYPTO_ERROR_INVALID_MAC </i></b></a
-              >
+              <a class="permalink" href="#CRYPTO_ERROR_INVALID_MAC"><b><i
+                  >CRYPTO_ERROR_INVALID_MAC
+                  </i></b></a>
             </dt>
             <dd>MAC verification failed (possible tampering)</dd>
             <dt id="CRYPTO_ERROR_BUFFER_TOO_SMALL">
-              <a class="permalink" href="#CRYPTO_ERROR_BUFFER_TOO_SMALL"
-                ><b><i>CRYPTO_ERROR_BUFFER_TOO_SMALL </i></b></a
-              >
+              <a class="permalink" href="#CRYPTO_ERROR_BUFFER_TOO_SMALL"><b><i
+                  >CRYPTO_ERROR_BUFFER_TOO_SMALL
+                  </i></b></a>
             </dt>
             <dd>Output buffer too small</dd>
             <dt id="CRYPTO_ERROR_KEY_EXCHANGE_INCOMPLETE">
-              <a class="permalink" href="#CRYPTO_ERROR_KEY_EXCHANGE_INCOMPLETE"
-                ><b><i>CRYPTO_ERROR_KEY_EXCHANGE_INCOMPLETE </i></b></a
-              >
+              <a
+                class="permalink"
+                href="#CRYPTO_ERROR_KEY_EXCHANGE_INCOMPLETE"
+              ><b><i>CRYPTO_ERROR_KEY_EXCHANGE_INCOMPLETE </i></b></a>
             </dt>
             <dd>Key exchange not complete</dd>
             <dt id="CRYPTO_ERROR_NONCE_EXHAUSTED">
-              <a class="permalink" href="#CRYPTO_ERROR_NONCE_EXHAUSTED"
-                ><b><i>CRYPTO_ERROR_NONCE_EXHAUSTED </i></b></a
-              >
+              <a class="permalink" href="#CRYPTO_ERROR_NONCE_EXHAUSTED"><b><i
+                  >CRYPTO_ERROR_NONCE_EXHAUSTED
+                  </i></b></a>
             </dt>
             <dd>Nonce counter exhausted (should rekey)</dd>
             <dt id="CRYPTO_ERROR_REKEY_IN_PROGRESS">
-              <a class="permalink" href="#CRYPTO_ERROR_REKEY_IN_PROGRESS"
-                ><b><i>CRYPTO_ERROR_REKEY_IN_PROGRESS </i></b></a
-              >
+              <a class="permalink" href="#CRYPTO_ERROR_REKEY_IN_PROGRESS"><b><i
+                  >CRYPTO_ERROR_REKEY_IN_PROGRESS
+                  </i></b></a>
             </dt>
             <dd>Rekey already in progress</dd>
             <dt id="CRYPTO_ERROR_REKEY_FAILED">
-              <a class="permalink" href="#CRYPTO_ERROR_REKEY_FAILED"
-                ><b><i>CRYPTO_ERROR_REKEY_FAILED </i></b></a
-              >
+              <a class="permalink" href="#CRYPTO_ERROR_REKEY_FAILED"><b><i
+                  >CRYPTO_ERROR_REKEY_FAILED
+                  </i></b></a>
             </dt>
             <dd>Rekey handshake failed</dd>
             <dt id="CRYPTO_ERROR_REKEY_RATE_LIMITED">
-              <a class="permalink" href="#CRYPTO_ERROR_REKEY_RATE_LIMITED"
-                ><b><i>CRYPTO_ERROR_REKEY_RATE_LIMITED </i></b></a
-              >
+              <a class="permalink" href="#CRYPTO_ERROR_REKEY_RATE_LIMITED"><b><i
+                  >CRYPTO_ERROR_REKEY_RATE_LIMITED
+                  </i></b></a>
             </dt>
             <dd>Too many rekey attempts (DDoS protection)</dd>
           </dl>
@@ -2290,8 +2216,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -2299,8 +2224,8 @@
             <b>uint16_t</b> port, const <b>uint8_t</b> server_key[32])
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/known_hosts.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/known_hosts.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Add server to known_hosts.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2364,8 +2289,8 @@
             <b>uint16_t</b> port, const <b>uint8_t</b> server_key[32])
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/known_hosts.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/known_hosts.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Check if server key is in known_hosts.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2464,8 +2389,8 @@
             server_ip, <b>uint16_t</b> port)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/known_hosts.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/known_hosts.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Check known_hosts for servers without identity key (no-identity
@@ -2644,11 +2569,10 @@
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/known_hosts.h</b>&gt;<b
-              >Same trust decision; optionally return the first stored nonzero
+            >Same trust decision; optionally return the first stored nonzero
               identity for diagnostics. A mismatch can have multiple stored
               candidates. No fabricated key is returned for no-identity
-              entries.</b
-            >
+              entries.</b>
           </p>
           <p class="Pp">
             References <b>check_known_host_no_identity()</b>,
@@ -2659,13 +2583,12 @@
         <section class="Ss">
           <h2 class="Ss" id="void_compute_key_fingerprint_(const_">
             <a class="permalink" href="#void_compute_key_fingerprint_(const_"
-              >void compute_key_fingerprint (const <b>uint8_t</b> key[32], char
-              fingerprint[(32 *2+1)])</a
-            >
+            >void compute_key_fingerprint (const <b>uint8_t</b> key[32], char
+              fingerprint[(32 *2+1)])</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/known_hosts.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/known_hosts.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Compute SHA256 fingerprint of Ed25519 key for display.
@@ -2718,10 +2641,9 @@
         <section class="Ss">
           <h2 class="Ss" id="void_crypto_combine_auth_data_(const_">
             <a class="permalink" href="#void_crypto_combine_auth_data_(const_"
-              >void crypto_combine_auth_data (const <b>uint8_t</b> * hmac, const
+            >void crypto_combine_auth_data (const <b>uint8_t</b> * hmac, const
               <b>uint8_t</b> * challenge_nonce, <b>uint8_t</b> *
-              combined_out)</a
-            >
+              combined_out)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -3004,8 +2926,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> crypto_compute_password_hmac (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             * ctx, const <b>uint8_t</b> * password_key, const <b>uint8_t</b> *
             nonce, const <b>uint8_t</b> * shared_secret, <b>uint8_t</b> *
             hmac_out)
@@ -3173,8 +3094,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>crypto_result_t</b> crypto_create_encrypted_packet (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             * ctx, const <b>uint8_t</b> * data, size_t data_len,
             <b>uint8_t</b> * packet_out, size_t packet_size, size_t *
             packet_len_out)
@@ -3658,8 +3578,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>crypto_result_t</b> crypto_derive_password_key (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             * ctx, const char * password)
           </h2>
           <p class="Pp">
@@ -3768,8 +3687,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_crypto_destroy_(">
             <a class="permalink" href="#void_crypto_destroy_("
-              >void crypto_destroy (<b>crypto_context_t</b> * ctx)</a
-            >
+            >void crypto_destroy (<b>crypto_context_t</b> * ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -4023,10 +3941,9 @@
         <section class="Ss">
           <h2 class="Ss" id="void_crypto_extract_auth_data_(const_">
             <a class="permalink" href="#void_crypto_extract_auth_data_(const_"
-              >void crypto_extract_auth_data (const <b>uint8_t</b> *
+            >void crypto_extract_auth_data (const <b>uint8_t</b> *
               combined_data, <b>uint8_t</b> * hmac_out, <b>uint8_t</b> *
-              challenge_out)</a
-            >
+              challenge_out)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -4077,8 +3994,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>crypto_result_t</b> crypto_generate_keypair (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             * ctx)
           </h2>
           <p class="Pp">
@@ -4245,9 +4161,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_crypto_get_rekey_status_(const_">
             <a class="permalink" href="#void_crypto_get_rekey_status_(const_"
-              >void crypto_get_rekey_status (const <b>crypto_context_t</b> *
-              ctx, char * status_buffer, size_t buffer_size)</a
-            >
+            >void crypto_get_rekey_status (const <b>crypto_context_t</b> * ctx,
+              char * status_buffer, size_t buffer_size)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -4321,9 +4236,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_crypto_get_status_(const_">
             <a class="permalink" href="#void_crypto_get_status_(const_"
-              >void crypto_get_status (const <b>crypto_context_t</b> * ctx, char
-              * status_buffer, size_t buffer_size)</a
-            >
+            >void crypto_get_status (const <b>crypto_context_t</b> * ctx, char *
+              status_buffer, size_t buffer_size)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -4548,8 +4462,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>crypto_result_t</b> crypto_init_with_password (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             * ctx, const char * password)
           </h2>
           <p class="Pp">
@@ -4677,8 +4590,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>crypto_result_t</b> crypto_process_auth_challenge (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             * ctx, const <b>uint8_t</b> * packet, size_t packet_len)
           </h2>
           <p class="Pp">
@@ -4766,8 +4678,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>crypto_result_t</b> crypto_process_auth_response (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             * ctx, const <b>uint8_t</b> * packet, size_t packet_len)
           </h2>
           <p class="Pp">
@@ -4863,8 +4774,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>crypto_result_t</b> crypto_process_encrypted_packet (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             * ctx, const <b>uint8_t</b> * packet, size_t packet_len,
             <b>uint8_t</b> * data_out, size_t data_size, size_t * data_len_out)
           </h2>
@@ -4973,8 +4883,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>crypto_result_t</b> crypto_process_public_key_packet (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             * ctx, const <b>uint8_t</b> * packet, size_t packet_len)
           </h2>
           <p class="Pp">
@@ -5117,8 +5026,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_crypto_rekey_abort_(">
             <a class="permalink" href="#void_crypto_rekey_abort_("
-              >void crypto_rekey_abort (<b>crypto_context_t</b> * ctx)</a
-            >
+            >void crypto_rekey_abort (<b>crypto_context_t</b> * ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -5408,8 +5316,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>crypto_result_t</b> crypto_rekey_process_request (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             * ctx, const <b>uint8_t</b> * peer_new_public_key)
           </h2>
           <p class="Pp">
@@ -5495,8 +5402,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>crypto_result_t</b> crypto_rekey_process_response (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             * ctx, const <b>uint8_t</b> * peer_new_public_key)
           </h2>
           <p class="Pp">
@@ -5578,9 +5484,8 @@
         <section class="Ss">
           <h2 class="Ss" id="const_char_*_crypto_result_to_string_(">
             <a class="permalink" href="#const_char_*_crypto_result_to_string_("
-              >const char * crypto_result_to_string (<b>crypto_result_t</b>
-              result)</a
-            >
+            >const char * crypto_result_to_string (<b>crypto_result_t</b>
+              result)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/crypto.h</b>&gt;<b></b>
@@ -5683,8 +5588,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>crypto_result_t</b> crypto_set_peer_public_key (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             * ctx, const <b>uint8_t</b> * peer_public_key)
           </h2>
           <p class="Pp">
@@ -6375,8 +6279,8 @@
             <b>uint8_t</b> received_key[32])
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/known_hosts.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/known_hosts.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Display MITM warning with key comparison and prompt user for
@@ -6454,8 +6358,7 @@
             <a
               class="permalink"
               href="#void_free_ta_contents_(br_x509_trust_anchor_*_ta)"
-              >void free_ta_contents (br_x509_trust_anchor * ta)</a
-            >
+            >void free_ta_contents (br_x509_trust_anchor * ta)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/pem.h</b>&gt;<b></b>
@@ -6530,8 +6433,7 @@
             <a
               class="permalink"
               href="#const_char_*_get_known_hosts_path_(void_)"
-              >const char * get_known_hosts_path (void )</a
-            >
+            >const char * get_known_hosts_path (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>lib/crypto/known_hosts.c</b>&gt;<b></b>
@@ -6542,8 +6444,8 @@
           <p class="Pp"></p>
           <p class="Pp">
             Returns the path to the known_hosts file, using the same directory
-            as all other ascii-chat configuration files
-            (<b>get_config_dir()</b>).
+            as all other ascii-chat configuration files (<b
+            >get_config_dir()</b>).
           </p>
           <p class="Pp"></p>
           <p class="Pp">PATH RESOLUTION:</p>
@@ -6650,8 +6552,7 @@
         <section class="Ss">
           <h2 class="Ss" id="int_gpg_agent_connect_(void_)">
             <a class="permalink" href="#int_gpg_agent_connect_(void_)"
-              >int gpg_agent_connect (void )</a
-            >
+            >int gpg_agent_connect (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/gpg/agent.h</b>&gt;<b></b>
@@ -6780,8 +6681,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_gpg_agent_disconnect_(int_sock)">
             <a class="permalink" href="#void_gpg_agent_disconnect_(int_sock)"
-              >void gpg_agent_disconnect (int sock)</a
-            >
+            >void gpg_agent_disconnect (int sock)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/gpg/agent.h</b>&gt;<b></b>
@@ -6912,10 +6812,9 @@
             <a
               class="permalink"
               href="#int_gpg_agent_sign_(int_sock,_const_char_*_keygrip,_const_"
-              >int gpg_agent_sign (int sock, const char * keygrip, const
+            >int gpg_agent_sign (int sock, const char * keygrip, const
               <b>uint8_t</b> * message, size_t message_len, <b>uint8_t</b> *
-              signature_out, size_t * signature_len_out)</a
-            >
+              signature_out, size_t * signature_len_out)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/gpg/agent.h</b>&gt;<b></b>
@@ -7211,13 +7110,12 @@
             <a
               class="permalink"
               href="#int_gpg_get_public_key_(const_char_*_key_id,_"
-              >int gpg_get_public_key (const char * key_id, <b>uint8_t</b> *
-              public_key_out, char * keygrip_out)</a
-            >
+            >int gpg_get_public_key (const char * key_id, <b>uint8_t</b> *
+              public_key_out, char * keygrip_out)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/gpg/export.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/gpg/export.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Get public key from GPG keyring by key ID.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -7561,14 +7459,13 @@
             <a
               class="permalink"
               href="#int_gpg_sign_detached_ed25519_(const_char_*_key_id,_const_"
-              >int gpg_sign_detached_ed25519 (const char * key_id, const
+            >int gpg_sign_detached_ed25519 (const char * key_id, const
               <b>uint8_t</b> * message, size_t message_len,
-              <b>uint8_t</b> signature_out[ED25519_SIGNATURE_SIZE])</a
-            >
+              <b>uint8_t</b> signature_out[ED25519_SIGNATURE_SIZE])</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/gpg/signing.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/gpg/signing.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Sign message with GPG and extract raw Ed25519 signature.
@@ -7898,14 +7795,13 @@
             <a
               class="permalink"
               href="#int_gpg_sign_with_key_(const_char_*_key_id,_const_"
-              >int gpg_sign_with_key (const char * key_id, const
+            >int gpg_sign_with_key (const char * key_id, const
               <b>uint8_t</b> * message, size_t message_len, <b>uint8_t</b> *
-              signature_out, size_t * signature_len_out)</a
-            >
+              signature_out, size_t * signature_len_out)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/gpg/signing.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/gpg/signing.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Sign a message using GPG key and return OpenPGP signature. Sign a
@@ -8165,14 +8061,13 @@
             <a
               class="permalink"
               href="#int_gpg_verify_detached_ed25519_(const_char_*_key_id,_const_"
-              >int gpg_verify_detached_ed25519 (const char * key_id, const
+            >int gpg_verify_detached_ed25519 (const char * key_id, const
               <b>uint8_t</b> * message, size_t message_len, const
-              <b>uint8_t</b> signature[ED25519_SIGNATURE_SIZE])</a
-            >
+              <b>uint8_t</b> signature[ED25519_SIGNATURE_SIZE])</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/crypto/gpg/verification.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/gpg/verification.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Verify Ed25519 signature using GPG binary.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -8388,14 +8283,13 @@
         <section class="Ss">
           <h2 class="Ss" id="int_gpg_verify_signature_(const_">
             <a class="permalink" href="#int_gpg_verify_signature_(const_"
-              >int gpg_verify_signature (const <b>uint8_t</b> * public_key,
-              const <b>uint8_t</b> * message, size_t message_len, const
-              <b>uint8_t</b> * signature)</a
-            >
+            >int gpg_verify_signature (const <b>uint8_t</b> * public_key, const
+              <b>uint8_t</b> * message, size_t message_len, const
+              <b>uint8_t</b> * signature)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/crypto/gpg/verification.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/gpg/verification.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Verify Ed25519 signature using libgcrypt (no GPG binary required).
@@ -8604,14 +8498,13 @@
             <a
               class="permalink"
               href="#int_gpg_verify_signature_with_binary_(const_"
-              >int gpg_verify_signature_with_binary (const <b>uint8_t</b> *
+            >int gpg_verify_signature_with_binary (const <b>uint8_t</b> *
               signature, size_t signature_len, const <b>uint8_t</b> * message,
-              size_t message_len, const char * expected_key_id)</a
-            >
+              size_t message_len, const char * expected_key_id)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/crypto/gpg/verification.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/gpg/verification.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Verify OpenPGP signature using GPG binary.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -8950,12 +8843,11 @@
         <section class="Ss">
           <h2 class="Ss" id="void_known_hosts_destroy_(void_)">
             <a class="permalink" href="#void_known_hosts_destroy_(void_)"
-              >void known_hosts_destroy (void )</a
-            >
+            >void known_hosts_destroy (void )</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/known_hosts.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/known_hosts.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Cleanup function to free cached known_hosts path. Frees cached
@@ -9000,8 +8892,8 @@
             binary_len)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Decode PGP armored base64 data.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -9085,8 +8977,8 @@
             <b>uint8_t</b> * mpi, size_t mpi_len, <b>uint8_t</b> ed25519_pk[32])
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Extract Ed25519 public key from MPI-encoded data.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -9125,8 +9017,8 @@
             armored_text, <b>uint8_t</b> ed25519_pk[32])
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Parse PGP armored key block and extract Ed25519 public key.
@@ -9185,8 +9077,8 @@ yqG5PFO0MmFzY2lpLWNoYXQgRGlzY292ZXJ5IFNlcnZpY2UgPGFjZHNAYXNjaWkt
             <b>uint8_t</b> ed25519_sk[32])
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Parse PGP armored secret key block and extract Ed25519 keypair.
@@ -9251,9 +9143,8 @@ yqG5PFMAAQDm8...
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b
-              >Parse a binary OpenPGP public-key packet stream and extract its
-              Ed25519 key.</b
-            >
+            >Parse a binary OpenPGP public-key packet stream and extract its
+              Ed25519 key.</b>
           </p>
           <p class="Pp">
             References <b>ED25519_PUBLIC_KEY_SIZE</b>, and
@@ -9268,8 +9159,7 @@ yqG5PFMAAQDm8...
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b
-              >Parse an unencrypted binary OpenPGP secret-key packet stream.</b
-            >
+            >Parse an unencrypted binary OpenPGP secret-key packet stream.</b>
           </p>
           <p class="Pp">
             References <b>ED25519_PUBLIC_KEY_SIZE</b>, <b>ED25519_SEED_SIZE</b>,
@@ -9286,8 +9176,8 @@ yqG5PFMAAQDm8...
             <b>openpgp_packet_header_t</b> * header)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Parse OpenPGP packet header.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -9433,8 +9323,8 @@ yqG5PFMAAQDm8...
             <b>openpgp_public_key_t</b> * pubkey)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Parse OpenPGP Public Key Packet (tag 6).</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -9569,8 +9459,8 @@ yqG5PFMAAQDm8...
             <b>openpgp_secret_key_t</b> * seckey)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Parse OpenPGP Secret Key Packet (tag 5).</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -9736,8 +9626,8 @@ yqG5PFMAAQDm8...
             <b>uint16_t</b> port, const <b>uint8_t</b> server_key[32])
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/known_hosts.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/known_hosts.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Interactive prompt for unknown host - returns true if user wants to
@@ -9800,8 +9690,8 @@ yqG5PFMAAQDm8...
             <b>uint16_t</b> port)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/known_hosts.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/known_hosts.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Interactive prompt for unknown host without identity key - returns
@@ -9936,9 +9826,8 @@ yqG5PFMAAQDm8...
         <section class="Ss">
           <h2 class="Ss" id="size_t_read_trust_anchors_from_memory_(">
             <a class="permalink" href="#size_t_read_trust_anchors_from_memory_("
-              >size_t read_trust_anchors_from_memory (<b>anchor_list</b> * dst,
-              const unsigned char * pem_data, size_t pem_len)</a
-            >
+            >size_t read_trust_anchors_from_memory (<b>anchor_list</b> * dst,
+              const unsigned char * pem_data, size_t pem_len)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/crypto/pem.h</b>&gt;<b></b>
@@ -10048,8 +9937,8 @@ yqG5PFMAAQDm8...
             <b>uint16_t</b> port)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/known_hosts.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/known_hosts.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Remove server from known_hosts.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -10203,8 +10092,8 @@ yqG5PFMAAQDm8...
             <b>private_key_t</b> * private_key, const char * key_path)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/ssh/ssh_agent.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/ssh/ssh_agent.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Add a private key to ssh-agent.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -10423,8 +10312,8 @@ yqG5PFMAAQDm8...
             <b>public_key_t</b> * public_key, <b>private_key_t</b> * key_out)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/ssh/ssh_agent.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/ssh/ssh_agent.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Retrieve a private key from ssh-agent by matching public key.
@@ -10470,8 +10359,8 @@ yqG5PFMAAQDm8...
             public_key)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/ssh/ssh_agent.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/ssh/ssh_agent.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Check if a public key is already in ssh-agent.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -10646,8 +10535,8 @@ yqG5PFMAAQDm8...
         <section class="Ss">
           <h2 class="Ss"><b>bool</b> ssh_agent_is_available (void )</h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/ssh/ssh_agent.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/ssh/ssh_agent.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Check if ssh-agent is running and available.</p>
           <p class="Pp"><b>Returns</b></p>
@@ -10737,8 +10626,8 @@ yqG5PFMAAQDm8...
             <b>uint8_t</b> signature[64])
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/crypto/ssh/ssh_agent.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/crypto/ssh/ssh_agent.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Sign data using SSH agent with the specified public key.
@@ -10956,14 +10845,12 @@ yqG5PFMAAQDm8...
       <section class="Sh">
         <h1 class="Sh" id="Variable_Documentation">
           <a class="permalink" href="#Variable_Documentation"
-            >Variable Documentation</a
-          >
+          >Variable Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="br_x509_trust_anchor*_anchor_list::buf">
             <a class="permalink" href="#br_x509_trust_anchor*_anchor_list::buf"
-              >br_x509_trust_anchor* anchor_list::buf</a
-            >
+            >br_x509_trust_anchor* anchor_list::buf</a>
           </h2>
           <p class="Pp">Array of trust anchors (dynamically allocated)</p>
           <p class="Pp">Definition at line <b>79</b> of file <b>pem.h</b>.</p>
@@ -10972,8 +10859,7 @@ yqG5PFMAAQDm8...
         <section class="Ss">
           <h2 class="Ss" id="size_t_anchor_list::len">
             <a class="permalink" href="#size_t_anchor_list::len"
-              >size_t anchor_list::len</a
-            >
+            >size_t anchor_list::len</a>
           </h2>
           <p class="Pp">Total capacity of array</p>
           <p class="Pp">Definition at line <b>81</b> of file <b>pem.h</b>.</p>
@@ -10981,8 +10867,7 @@ yqG5PFMAAQDm8...
         <section class="Ss">
           <h2 class="Ss" id="size_t_anchor_list::ptr">
             <a class="permalink" href="#size_t_anchor_list::ptr"
-              >size_t anchor_list::ptr</a
-            >
+            >size_t anchor_list::ptr</a>
           </h2>
           <p class="Pp">Current number of trust anchors</p>
           <p class="Pp">Definition at line <b>80</b> of file <b>pem.h</b>.</p>

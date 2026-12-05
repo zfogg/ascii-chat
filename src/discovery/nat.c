@@ -11,27 +11,27 @@
 #define STUN_BINDING_HEADER_SIZE 20
 #define STUN_PROBE_RESPONSE_BUFFER_SIZE 512
 
-#include <ascii-chat/common/limits.h>
 #include "nat.h"
+#include <ascii-chat/common/limits.h>
 
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/buffer_sizes.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/network/webrtc/stun.h>
-#include <libplatform/compiler.h>
-#include <libplatform/system.h>
-#include <libplatform/terminal.h>
-#include <libplatform/socket.h>
 #include <ascii-chat/util/ip.h>
 #include <ascii-chat/util/time.h>
+#include <libplatform/compiler.h>
+#include <libplatform/socket.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
 
 #include <string.h>
 #ifndef _WIN32
 #include <netdb.h>
 #endif
-#include <stdio.h>
 #include <errno.h>
 #include <limits.h>
+#include <stdio.h>
 
 // Bandwidth override threshold: 10x difference can override NAT priority
 #define BANDWIDTH_OVERRIDE_RATIO 10
@@ -58,7 +58,8 @@ int nat_compute_tier(const nat_quality_t *quality) {
   return 4;   // TURN relay required
 }
 
-int nat_compare_quality(const nat_quality_t *ours, const nat_quality_t *theirs, bool we_are_initiator) {
+int nat_compare_quality(const nat_quality_t *ours, const nat_quality_t *theirs,
+                        bool we_are_initiator) {
   if (!ours || !theirs) {
     return we_are_initiator ? -1 : 1;
   }
@@ -66,14 +67,19 @@ int nat_compare_quality(const nat_quality_t *ours, const nat_quality_t *theirs, 
   int our_tier = nat_compute_tier(ours);
   int their_tier = nat_compute_tier(theirs);
 
-  // Check for bandwidth override: massive bandwidth advantage can override NAT tier
+  // Check for bandwidth override: massive bandwidth advantage can override NAT
+  // tier
   if (ours->upload_kbps > 0 && theirs->upload_kbps > 0) {
-    if ((uint64_t)ours->upload_kbps >= (uint64_t)theirs->upload_kbps * BANDWIDTH_OVERRIDE_RATIO) {
-      log_debug("NAT compare: we win by bandwidth override (%u vs %u kbps)", ours->upload_kbps, theirs->upload_kbps);
+    if ((uint64_t)ours->upload_kbps >=
+        (uint64_t)theirs->upload_kbps * BANDWIDTH_OVERRIDE_RATIO) {
+      log_debug("NAT compare: we win by bandwidth override (%u vs %u kbps)",
+                ours->upload_kbps, theirs->upload_kbps);
       return -1;
     }
-    if ((uint64_t)theirs->upload_kbps >= (uint64_t)ours->upload_kbps * BANDWIDTH_OVERRIDE_RATIO) {
-      log_debug("NAT compare: they win by bandwidth override (%u vs %u kbps)", theirs->upload_kbps, ours->upload_kbps);
+    if ((uint64_t)theirs->upload_kbps >=
+        (uint64_t)ours->upload_kbps * BANDWIDTH_OVERRIDE_RATIO) {
+      log_debug("NAT compare: they win by bandwidth override (%u vs %u kbps)",
+                theirs->upload_kbps, ours->upload_kbps);
       return 1;
     }
   }
@@ -90,26 +96,31 @@ int nat_compare_quality(const nat_quality_t *ours, const nat_quality_t *theirs, 
 
   // Same tier - bandwidth is tiebreaker
   if (ours->upload_kbps > theirs->upload_kbps) {
-    log_debug("NAT compare: we win by bandwidth (%u vs %u kbps)", ours->upload_kbps, theirs->upload_kbps);
+    log_debug("NAT compare: we win by bandwidth (%u vs %u kbps)",
+              ours->upload_kbps, theirs->upload_kbps);
     return -1;
   }
   if (ours->upload_kbps < theirs->upload_kbps) {
-    log_debug("NAT compare: they win by bandwidth (%u vs %u kbps)", theirs->upload_kbps, ours->upload_kbps);
+    log_debug("NAT compare: they win by bandwidth (%u vs %u kbps)",
+              theirs->upload_kbps, ours->upload_kbps);
     return 1;
   }
 
   // Same bandwidth - latency is tiebreaker
   if (ours->rtt_to_acds_ns < theirs->rtt_to_acds_ns) {
-    log_debug("NAT compare: we win by latency (%lu ns vs %lu ns)", ours->rtt_to_acds_ns, theirs->rtt_to_acds_ns);
+    log_debug("NAT compare: we win by latency (%lu ns vs %lu ns)",
+              ours->rtt_to_acds_ns, theirs->rtt_to_acds_ns);
     return -1;
   }
   if (ours->rtt_to_acds_ns > theirs->rtt_to_acds_ns) {
-    log_debug("NAT compare: they win by latency (%lu ns vs %lu ns)", theirs->rtt_to_acds_ns, ours->rtt_to_acds_ns);
+    log_debug("NAT compare: they win by latency (%lu ns vs %lu ns)",
+              theirs->rtt_to_acds_ns, ours->rtt_to_acds_ns);
     return 1;
   }
 
   // Everything equal - initiator hosts
-  log_debug("NAT compare: equal quality, initiator wins (we_are_initiator=%d)", we_are_initiator);
+  log_debug("NAT compare: equal quality, initiator wins (we_are_initiator=%d)",
+            we_are_initiator);
   return we_are_initiator ? -1 : 1;
 }
 
@@ -121,7 +132,10 @@ int nat_compare_quality(const nat_quality_t *ours, const nat_quality_t *theirs, 
  * @param reflexive_port Output for reflexive port
  * @return ASCIICHAT_OK on success, error code if address not found
  */
-static asciichat_error_t nat_parse_stun_response(const uint8_t *response, size_t response_len, char *reflexive_addr, uint16_t *reflexive_port) {
+static asciichat_error_t nat_parse_stun_response(const uint8_t *response,
+                                                 size_t response_len,
+                                                 char *reflexive_addr,
+                                                 uint16_t *reflexive_port) {
   if (!response || response_len < 20 || !reflexive_addr || !reflexive_port) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid STUN response parameters");
   }
@@ -147,14 +161,18 @@ static asciichat_error_t nat_parse_stun_response(const uint8_t *response, size_t
       uint8_t family = current[5];
       if (family == 1) { // IPv4
         uint16_t port = ((uint16_t)current[6] << 8) | current[7];
-        uint32_t addr = ((uint32_t)current[8] << 24) | ((uint32_t)current[9] << 16) | ((uint32_t)current[10] << 8) | current[11];
+        uint32_t addr = ((uint32_t)current[8] << 24) |
+                        ((uint32_t)current[9] << 16) |
+                        ((uint32_t)current[10] << 8) | current[11];
         if (attr_type == 0x0020) {
           port ^= 0x2112;
           addr ^= 0x2112a442;
         }
 
         // Convert to dotted quad notation
-        safe_snprintf(reflexive_addr, IP_ADDRESS_BUFFER_SIZE, "%u.%u.%u.%u", (addr >> 24) & 0xFF, (addr >> 16) & 0xFF, (addr >> 8) & 0xFF, addr & 0xFF);
+        safe_snprintf(reflexive_addr, IP_ADDRESS_BUFFER_SIZE, "%u.%u.%u.%u",
+                      (addr >> 24) & 0xFF, (addr >> 16) & 0xFF,
+                      (addr >> 8) & 0xFF, addr & 0xFF);
         *reflexive_port = port;
         return ASCIICHAT_OK;
       }
@@ -165,7 +183,8 @@ static asciichat_error_t nat_parse_stun_response(const uint8_t *response, size_t
     current += 4 + padded_len;
   }
 
-  return SET_ERRNO(ERROR_FORMAT, "STUN response missing a supported mapped address");
+  return SET_ERRNO(ERROR_FORMAT,
+                   "STUN response missing a supported mapped address");
 }
 
 /**
@@ -175,12 +194,15 @@ static asciichat_error_t nat_parse_stun_response(const uint8_t *response, size_t
  * @param local_port Local port to use for probe
  * @return ASCIICHAT_OK on success, error code on failure
  */
-static asciichat_error_t nat_stun_probe(nat_quality_t *quality, const char *stun_server, uint16_t local_port) {
+static asciichat_error_t nat_stun_probe(nat_quality_t *quality,
+                                        const char *stun_server,
+                                        uint16_t local_port) {
   if (!quality || !stun_server || !stun_server[0]) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters for STUN probe");
   }
 
-  log_debug("Starting STUN probe to %s (local_port=%u)", stun_server, local_port);
+  log_debug("Starting STUN probe to %s (local_port=%u)", stun_server,
+            local_port);
 
   // Parse stun_server for hostname and port
   char host_buf[BUFFER_SIZE_SMALL] = {0};
@@ -205,7 +227,8 @@ static asciichat_error_t nat_stun_probe(nat_quality_t *quality, const char *stun
   int stun_family = is_valid_ipv6(host_buf) ? AF_INET6 : AF_INET;
 
   // Create UDP socket for STUN probe
-  const char *socket_name = stun_family == AF_INET6 ? "probe_ipv6" : "probe_ipv4";
+  const char *socket_name =
+      stun_family == AF_INET6 ? "probe_ipv6" : "probe_ipv4";
   socket_t sock = socket_create(socket_name, stun_family, SOCK_DGRAM, 0);
   if (sock == INVALID_SOCKET_VALUE) {
     log_warn("Failed to create UDP socket for STUN probe");
@@ -226,9 +249,11 @@ static asciichat_error_t nat_stun_probe(nat_quality_t *quality, const char *stun
 
   int ret = getaddrinfo(host_buf, port_str, &hints, &result);
   if (ret != 0) {
-    log_warn("Failed to resolve STUN server %s: %s", host_buf, gai_strerror(ret));
+    log_warn("Failed to resolve STUN server %s: %s", host_buf,
+             gai_strerror(ret));
     socket_close(sock);
-    return SET_ERRNO(ERROR_NETWORK_CONNECT, "Cannot resolve STUN server hostname");
+    return SET_ERRNO(ERROR_NETWORK_CONNECT,
+                     "Cannot resolve STUN server hostname");
   }
 
   // Build minimal STUN binding request (RFC 5389)
@@ -250,7 +275,8 @@ static asciichat_error_t nat_stun_probe(nat_quality_t *quality, const char *stun
 
   // Send STUN binding request
   uint64_t start_time = time_get_ns();
-  ssize_t sent = socket_sendto(sock, stun_request, sizeof(stun_request), 0, result->ai_addr, result->ai_addrlen);
+  ssize_t sent = socket_sendto(sock, stun_request, sizeof(stun_request), 0,
+                               result->ai_addr, result->ai_addrlen);
 
   if (sent < 0) {
     log_warn("Failed to send STUN request");
@@ -264,7 +290,9 @@ static asciichat_error_t nat_stun_probe(nat_quality_t *quality, const char *stun
   struct sockaddr_in peer_addr;
   socklen_t peer_addr_len = sizeof(peer_addr);
 
-  ssize_t recv_len = socket_recvfrom(sock, stun_response, sizeof(stun_response), 0, (struct sockaddr *)&peer_addr, &peer_addr_len);
+  ssize_t recv_len =
+      socket_recvfrom(sock, stun_response, sizeof(stun_response), 0,
+                      (struct sockaddr *)&peer_addr, &peer_addr_len);
 
   uint64_t end_time = time_get_ns();
   uint32_t rtt_ms = (uint32_t)(time_ns_to_ms(end_time - start_time));
@@ -280,23 +308,28 @@ static asciichat_error_t nat_stun_probe(nat_quality_t *quality, const char *stun
   // Parse STUN response to extract reflexive address
   char reflexive_addr[IP_ADDRESS_BUFFER_SIZE] = {0};
   uint16_t reflexive_port = 0;
-  asciichat_error_t parse_result = nat_parse_stun_response(stun_response, (size_t)recv_len, reflexive_addr, &reflexive_port);
+  asciichat_error_t parse_result = nat_parse_stun_response(
+      stun_response, (size_t)recv_len, reflexive_addr, &reflexive_port);
 
   if (parse_result != ASCIICHAT_OK) {
     log_warn("Failed to parse STUN response");
     return parse_result;
   }
 
-  SAFE_STRNCPY(quality->public_address, reflexive_addr, sizeof(quality->public_address));
+  SAFE_STRNCPY(quality->public_address, reflexive_addr,
+               sizeof(quality->public_address));
   quality->public_port = reflexive_port;
   quality->stun_latency_ns = (uint64_t)rtt_ms * NS_PER_MS_INT;
 
-  log_info("STUN probe successful: reflexive_address=%s:%u, rtt=%u ms", reflexive_addr, reflexive_port, rtt_ms);
+  log_info("STUN probe successful: reflexive_address=%s:%u, rtt=%u ms",
+           reflexive_addr, reflexive_port, rtt_ms);
 
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t nat_detect_quality(nat_quality_t *quality, const char *stun_server, uint16_t local_port) {
+asciichat_error_t nat_detect_quality(nat_quality_t *quality,
+                                     const char *stun_server,
+                                     uint16_t local_port) {
   if (!quality) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "quality is NULL");
   }
@@ -313,9 +346,12 @@ asciichat_error_t nat_detect_quality(nat_quality_t *quality, const char *stun_se
     // publishing a fatal-looking notification for a successful detection.
     asciichat_errno_scope_t probe_scope = errno_scope_begin();
     bool notifications_were_suppressed = errno_notifications_suppress(true);
-    asciichat_error_t stun_result = nat_stun_probe(quality, stun_server, local_port);
+    asciichat_error_t stun_result =
+        nat_stun_probe(quality, stun_server, local_port);
     errno_notifications_suppress(notifications_were_suppressed);
-    errno_scope_end(probe_scope, stun_result == ASCIICHAT_OK ? ASCIICHAT_ERRNO_HANDLED : ASCIICHAT_ERRNO_DISMISSED);
+    errno_scope_end(probe_scope, stun_result == ASCIICHAT_OK
+                                     ? ASCIICHAT_ERRNO_HANDLED
+                                     : ASCIICHAT_ERRNO_DISMISSED);
     if (stun_result == ASCIICHAT_OK) {
       // Successfully got reflexive address via STUN
       quality->has_srflx_candidates = true;
@@ -331,7 +367,9 @@ asciichat_error_t nat_detect_quality(nat_quality_t *quality, const char *stun_se
 
   // Set ICE candidate flags based on what we found
   quality->has_host_candidates = true; // We always have local IP
-  quality->has_srflx_candidates = quality->upnp_available || quality->has_public_ip || quality->has_srflx_candidates;
+  quality->has_srflx_candidates = quality->upnp_available ||
+                                  quality->has_public_ip ||
+                                  quality->has_srflx_candidates;
 
   // Check if TURN relay servers are available (configured via options or ACDS)
   const options_t *opts = options_get();
@@ -342,8 +380,10 @@ asciichat_error_t nat_detect_quality(nat_quality_t *quality, const char *stun_se
   }
 
   quality->detection_complete = true;
-  log_info("NAT detection complete: tier=%d, upnp=%d, has_public_ip=%d, nat_type=%s", nat_compute_tier(quality), quality->upnp_available, quality->has_public_ip,
-           nat_type_to_string(quality->nat_type));
+  log_info(
+      "NAT detection complete: tier=%d, upnp=%d, has_public_ip=%d, nat_type=%s",
+      nat_compute_tier(quality), quality->upnp_available,
+      quality->has_public_ip, nat_type_to_string(quality->nat_type));
 
   return ASCIICHAT_OK;
 }

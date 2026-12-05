@@ -10,8 +10,8 @@
  *
  * This header provides professional-quality audio mixing for ascii-chat's
  * multi-client audio chat functionality. The mixer combines audio from multiple
- * clients with advanced processing including compression, ducking, noise gating,
- * and high-pass filtering.
+ * clients with advanced processing including compression, ducking, noise
+ * gating, and high-pass filtering.
  *
  * CORE FEATURES:
  * ==============
@@ -80,9 +80,9 @@
 #include <stdint.h>
 
 // Include ringbuffer.h to get the audio_ring_buffer_t type
+#include "../asciichat_errno.h"
 #include "../ringbuffer.h"
 #include <libplatform/rwlock.h>
-#include "../asciichat_errno.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -163,10 +163,12 @@ typedef struct {
 } compressor_t;
 
 /**
- * @brief This is the handoff point for compressor. Callers fill `threshold_dB`, `knee_dB`, `ratio`, `attack_ns` before
- * passing it on; consumers read the values during the operation and return ownership only where the member contract
- * explicitly says they do.
- * @brief Noise-gate thresholds, smoothing coefficients, and live open/closed state.
+ * @brief This is the handoff point for compressor. Callers fill `threshold_dB`,
+ * `knee_dB`, `ratio`, `attack_ns` before passing it on; consumers read the
+ * values during the operation and return ownership only where the member
+ * contract explicitly says they do.
+ * @brief Noise-gate thresholds, smoothing coefficients, and live open/closed
+ * state.
  *
  * This object suppresses microphone or mixed-audio samples below `threshold`.
  * Uses hysteresis to prevent gate chatter (rapid opening/closing).
@@ -205,9 +207,10 @@ typedef struct {
 } noise_gate_t;
 
 /**
- * @brief noise gate keeps the values that move through the subsystem: `threshold`, `attack_ns`, `release_ns`,
- * `hysteresis`. Some members are pointers into caller- or subsystem-owned memory, so lifetime follows the API that
- * populated them rather than the struct copy itself.
+ * @brief noise gate keeps the values that move through the subsystem:
+ * `threshold`, `attack_ns`, `release_ns`, `hysteresis`. Some members are
+ * pointers into caller- or subsystem-owned memory, so lifetime follows the API
+ * that populated them rather than the struct copy itself.
  * @brief High-pass filter settings and state
  *
  * Implements first-order IIR high-pass filter to remove low-frequency
@@ -238,11 +241,13 @@ typedef struct {
 } highpass_filter_t;
 
 /**
- * @brief This is the handoff point for highpass filter. Callers fill `cutoff_hz`, `sample_rate`, `alpha`, `prev_input`
- * before passing it on; consumers read the values during the operation and return ownership only where the member
- * contract explicitly says they do.
- * @brief lowpass filter keeps the values that move through the subsystem: `cutoff_hz`, `sample_rate`, `alpha`,
- * `prev_output`. Some members are pointers into caller- or subsystem-owned memory, so lifetime follows the API that
+ * @brief This is the handoff point for highpass filter. Callers fill
+ * `cutoff_hz`, `sample_rate`, `alpha`, `prev_input` before passing it on;
+ * consumers read the values during the operation and return ownership only
+ * where the member contract explicitly says they do.
+ * @brief lowpass filter keeps the values that move through the subsystem:
+ * `cutoff_hz`, `sample_rate`, `alpha`, `prev_output`. Some members are pointers
+ * into caller- or subsystem-owned memory, so lifetime follows the API that
  * populated them rather than the struct copy itself.
  * @brief Low-pass filter state
  *
@@ -298,21 +303,24 @@ typedef struct {
   float attack_coeff;
   /** @brief Release coefficient (converted from release_ms) */
   float release_coeff;
-  /** @brief Per-source envelope follower state (linear, allocated per source) */
+  /** @brief Per-source envelope follower state (linear, allocated per source)
+   */
   float *envelope;
   /** @brief Per-source ducking gain (linear, calculated from envelope) */
   float *gain;
 } ducking_t;
 
 /**
- * @brief For ducking, this is the live record that ties `threshold_dB`, `leader_margin_dB`, `atten_dB`, `attack_ns`
- * together. The owning code creates it, updates it while work is active, and releases its handles and pointed-to
+ * @brief For ducking, this is the live record that ties `threshold_dB`,
+ * `leader_margin_dB`, `atten_dB`, `attack_ns` together. The owning code creates
+ * it, updates it while work is active, and releases its handles and pointed-to
  * storage before freeing the record.
  * @brief Main mixer structure for multi-source audio processing
  *
  * Manages multiple audio sources (clients) and processes them through
  * a professional audio processing pipeline. Supports up to MIXER_MAX_SOURCES
- * simultaneous sources with automatic crowd scaling and active speaker detection.
+ * simultaneous sources with automatic crowd scaling and active speaker
+ * detection.
  *
  * MIXER ARCHITECTURE:
  * - Source Management: Array of audio ring buffers, one per client
@@ -355,17 +363,22 @@ typedef struct {
   /** @brief Array of pointers to client audio ring buffers */
   audio_ring_buffer_t **source_buffers;
   // Each listener owns its unread samples from each remote source.
-  struct mixer_listener_buffer *listener_buffers[MIXER_MAX_SOURCES][MIXER_MAX_SOURCES];
+  struct mixer_listener_buffer
+      *listener_buffers[MIXER_MAX_SOURCES][MIXER_MAX_SOURCES];
   /** @brief Array of client ID strings (one per source slot) */
   const char **source_ids;
   /** @brief Array of active flags (true if source is active) */
   bool *source_active;
 
-  /** @brief Bitset of active sources (bit i = source i is active, O(1) iteration) */
+  /** @brief Bitset of active sources (bit i = source i is active, O(1)
+   * iteration) */
   uint64_t active_sources_mask[MIXER_MASK_WORDS];
-  /** @brief Hash table mapping client_id → mixer source index (uses hash function for strings) */
-  uint8_t source_id_to_index[256]; // One entry for each possible uint8_t source ID.
-  /** @brief Client ID strings stored at each hash index for collision detection */
+  /** @brief Hash table mapping client_id → mixer source index (uses hash
+   * function for strings) */
+  uint8_t
+      source_id_to_index[256]; // One entry for each possible uint8_t source ID.
+  /** @brief Client ID strings stored at each hash index for collision detection
+   */
   const char *source_id_at_hash[256];
 
   /** @brief Reader-writer lock protecting source arrays and bitset */
@@ -405,8 +418,10 @@ typedef struct {
  * @ingroup audio
  */
 mixer_t *mixer_create(int max_sources, int sample_rate);
-mixer_t *mixer_create_channels(int max_sources, int sample_rate, unsigned channels);
-/** Return the current number of registered audio sources without taking the mixer lock. */
+mixer_t *mixer_create_channels(int max_sources, int sample_rate,
+                               unsigned channels);
+/** Return the current number of registered audio sources without taking the
+ * mixer lock. */
 int mixer_source_count(const mixer_t *mixer);
 
 /**
@@ -446,7 +461,8 @@ void mixer_destroy(mixer_t *mixer);
  *
  * @ingroup audio
  */
-int mixer_add_source(mixer_t *mixer, const char *client_id, audio_ring_buffer_t *buffer);
+int mixer_add_source(mixer_t *mixer, const char *client_id,
+                     audio_ring_buffer_t *buffer);
 
 /**
  * @brief Remove an audio source from the mixer
@@ -479,11 +495,13 @@ void mixer_remove_source(mixer_t *mixer, const char *client_id);
  *
  * @ingroup audio
  */
-void mixer_set_source_active(mixer_t *mixer, const char *client_id, bool active);
+void mixer_set_source_active(mixer_t *mixer, const char *client_id,
+                             bool active);
 
 /* ============================================================================
  * Mixer Hash Table Helpers (Internal API)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /** @brief Invalid index sentinel value for mixer hash table */
 #define MIXER_HASH_INVALID 0xFF
@@ -506,7 +524,8 @@ static inline uint8_t mixer_hash_client_id(uint32_t client_id) {
  */
 static inline void mixer_hash_mark_invalid(mixer_t *mixer, uint32_t client_id) {
   if (mixer) {
-    mixer->source_id_to_index[mixer_hash_client_id(client_id)] = MIXER_HASH_INVALID;
+    mixer->source_id_to_index[mixer_hash_client_id(client_id)] =
+        MIXER_HASH_INVALID;
   }
 }
 
@@ -517,7 +536,8 @@ static inline void mixer_hash_mark_invalid(mixer_t *mixer, uint32_t client_id) {
  * @param slot Slot index to assign
  * @ingroup audio
  */
-static inline void mixer_hash_set_slot(mixer_t *mixer, uint32_t client_id, uint8_t slot) {
+static inline void mixer_hash_set_slot(mixer_t *mixer, uint32_t client_id,
+                                       uint8_t slot) {
   if (mixer) {
     mixer->source_id_to_index[mixer_hash_client_id(client_id)] = slot;
   }
@@ -533,7 +553,8 @@ static inline void mixer_hash_set_slot(mixer_t *mixer, uint32_t client_id, uint8
 static inline bool mixer_hash_is_invalid(mixer_t *mixer, uint32_t client_id) {
   if (!mixer)
     return true;
-  return mixer->source_id_to_index[mixer_hash_client_id(client_id)] == MIXER_HASH_INVALID;
+  return mixer->source_id_to_index[mixer_hash_client_id(client_id)] ==
+         MIXER_HASH_INVALID;
 }
 
 /**
@@ -597,7 +618,8 @@ int mixer_process(mixer_t *mixer, float *output, int num_samples);
  *
  * @ingroup audio
  */
-int mixer_process_excluding_source(mixer_t *mixer, float *output, int num_samples, uint32_t exclude_client_id);
+int mixer_process_excluding_source(mixer_t *mixer, float *output,
+                                   int num_samples, uint32_t exclude_client_id);
 
 /** @} */
 
@@ -677,7 +699,9 @@ void compressor_init(compressor_t *comp, float sample_rate);
  *
  * @ingroup audio
  */
-void compressor_set_params(compressor_t *comp, float threshold_dB, float ratio, uint64_t attack_ns, uint64_t release_ns, float makeup_dB);
+void compressor_set_params(compressor_t *comp, float threshold_dB, float ratio,
+                           uint64_t attack_ns, uint64_t release_ns,
+                           float makeup_dB);
 
 /**
  * @brief Process a single sample through compressor
@@ -686,7 +710,8 @@ void compressor_set_params(compressor_t *comp, float threshold_dB, float ratio, 
  * @return Compressed output level
  *
  * Processes sidechain input through compressor to calculate gain reduction.
- * Returns compressed output level (not actual audio sample - use for sidechain).
+ * Returns compressed output level (not actual audio sample - use for
+ * sidechain).
  *
  * @note This calculates gain reduction, not actual audio compression.
  *       Apply the gain to audio samples separately.
@@ -743,7 +768,9 @@ void ducking_destroy(ducking_t *duck);
  *
  * @ingroup audio
  */
-void ducking_set_params(ducking_t *duck, float threshold_dB, float leader_margin_dB, float atten_dB, uint64_t attack_ns, uint64_t release_ns);
+void ducking_set_params(ducking_t *duck, float threshold_dB,
+                        float leader_margin_dB, float atten_dB,
+                        uint64_t attack_ns, uint64_t release_ns);
 
 /**
  * @brief Process a frame of audio through ducking system
@@ -760,7 +787,8 @@ void ducking_set_params(ducking_t *duck, float threshold_dB, float leader_margin
  *
  * @ingroup audio
  */
-void ducking_process_frame(ducking_t *duck, float *envelopes, float *gains, int num_sources);
+void ducking_process_frame(ducking_t *duck, float *envelopes, float *gains,
+                           int num_sources);
 
 /** @} */
 
@@ -795,7 +823,9 @@ void noise_gate_init(noise_gate_t *gate, float sample_rate);
  *
  * @ingroup audio
  */
-void noise_gate_set_params(noise_gate_t *gate, float threshold, uint64_t attack_ns, uint64_t release_ns, float hysteresis);
+void noise_gate_set_params(noise_gate_t *gate, float threshold,
+                           uint64_t attack_ns, uint64_t release_ns,
+                           float hysteresis);
 
 /**
  * @brief Process a single sample through noise gate
@@ -811,7 +841,8 @@ void noise_gate_set_params(noise_gate_t *gate, float threshold, uint64_t attack_
  *
  * @ingroup audio
  */
-float noise_gate_process_sample(noise_gate_t *gate, float input, float peak_amplitude);
+float noise_gate_process_sample(noise_gate_t *gate, float input,
+                                float peak_amplitude);
 
 /**
  * @brief Process a buffer of samples through noise gate
@@ -825,7 +856,8 @@ float noise_gate_process_sample(noise_gate_t *gate, float input, float peak_ampl
  *
  * @ingroup audio
  */
-void noise_gate_process_buffer(noise_gate_t *gate, float *buffer, int num_samples);
+void noise_gate_process_buffer(noise_gate_t *gate, float *buffer,
+                               int num_samples);
 
 /**
  * @brief Check if noise gate is currently open
@@ -857,7 +889,8 @@ bool noise_gate_is_open(const noise_gate_t *gate);
  *
  * @ingroup audio
  */
-void highpass_filter_init(highpass_filter_t *filter, float cutoff_hz, float sample_rate);
+void highpass_filter_init(highpass_filter_t *filter, float cutoff_hz,
+                          float sample_rate);
 
 /**
  * @brief Reset high-pass filter state
@@ -889,11 +922,13 @@ float highpass_filter_process_sample(highpass_filter_t *filter, float input);
  * @param buffer Audio buffer (modified in-place)
  * @param num_samples Number of samples to process
  *
- * Processes entire buffer through high-pass filter. Buffer is modified in-place.
+ * Processes entire buffer through high-pass filter. Buffer is modified
+ * in-place.
  *
  * @ingroup audio
  */
-void highpass_filter_process_buffer(highpass_filter_t *filter, float *buffer, int num_samples);
+void highpass_filter_process_buffer(highpass_filter_t *filter, float *buffer,
+                                    int num_samples);
 
 /** @} */
 
@@ -914,7 +949,8 @@ void highpass_filter_process_buffer(highpass_filter_t *filter, float *buffer, in
  *
  * @ingroup audio
  */
-void lowpass_filter_init(lowpass_filter_t *filter, float cutoff_hz, float sample_rate);
+void lowpass_filter_init(lowpass_filter_t *filter, float cutoff_hz,
+                         float sample_rate);
 
 /**
  * @brief Reset low-pass filter state
@@ -949,7 +985,8 @@ float lowpass_filter_process_sample(lowpass_filter_t *filter, float input);
  *
  * @ingroup audio
  */
-void lowpass_filter_process_buffer(lowpass_filter_t *filter, float *buffer, int num_samples);
+void lowpass_filter_process_buffer(lowpass_filter_t *filter, float *buffer,
+                                   int num_samples);
 
 /** @} */
 
@@ -1051,7 +1088,8 @@ void apply_gain_buffer(float *buffer, int count, float gain);
  * @param end_gain Gain at end of buffer
  *
  * Applies linear interpolation from start_gain to end_gain across buffer.
- * Use start_gain=0, end_gain=1 for fade-in; start_gain=1, end_gain=0 for fade-out.
+ * Use start_gain=0, end_gain=1 for fade-in; start_gain=1, end_gain=0 for
+ * fade-out.
  *
  * @ingroup audio
  */
@@ -1095,11 +1133,13 @@ void copy_buffer_with_gain(const float *src, float *dst, int count, float gain);
  * @brief Apply soft clipping to a sample
  * @param sample Input sample value
  * @param threshold Clipping threshold (e.g., 0.7 for 3dB headroom)
- * @param steepness How aggressively the curve bends (1.0 = gentle, 10.0 = sharp)
+ * @param steepness How aggressively the curve bends (1.0 = gentle, 10.0 =
+ * sharp)
  * @return Soft-clipped output sample (always in [-1.0, 1.0] range)
  *
  * Applies soft clipping using tanh curve. The formula is:
- *   output = threshold + (1.0 - threshold) * tanh((sample - threshold) * steepness)
+ *   output = threshold + (1.0 - threshold) * tanh((sample - threshold) *
+ * steepness)
  *
  * This maps samples above threshold asymptotically toward 1.0, preventing
  * hard clipping artifacts while maintaining perceptual loudness.
@@ -1124,7 +1164,8 @@ float soft_clip(float sample, float threshold, float steepness);
  *
  * @ingroup audio
  */
-void soft_clip_buffer(float *buffer, int num_samples, float threshold, float steepness);
+void soft_clip_buffer(float *buffer, int num_samples, float threshold,
+                      float steepness);
 
 /** @} */
 

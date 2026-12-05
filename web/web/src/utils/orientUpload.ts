@@ -12,8 +12,9 @@ export function orientUpload(
   frame: CapturedFrame,
 ): CapturedFrame {
   const module = getMirrorModule();
-  if (!module)
+  if (!module) {
     throw new Error("Initialize C rendering before uploading frames");
+  }
   if (!module.MirrorFrameBinding.transformRequired()) return frame;
   const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) throw new Error("Capture canvas is unavailable");

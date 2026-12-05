@@ -14,9 +14,8 @@ export default function ACIPProtocolSection() {
           What is ACIP?
         </Heading>
         <p className="docs-paragraph">
-          ACIP (ascii-chat Internet Protocol) is a custom binary protocol
-          designed specifically for low-latency, encrypted terminal-based video
-          conferencing. Unlike HTTP, RTP, RTSP, or VNC, ACIP is optimized for:
+          ACIP (ascii-chat Internet Protocol) is a custom binary protocol designed specifically for low-latency,
+          encrypted terminal-based video conferencing. Unlike HTTP, RTP, RTSP, or VNC, ACIP is optimized for:
         </p>
         <ul className="space-y-1 text-gray-300 text-sm ml-4 list-disc">
           <li>Efficient binary encoding (22-byte headers)</li>
@@ -35,9 +34,7 @@ export default function ACIPProtocolSection() {
           Every ACIP packet follows a consistent 22-byte header format:
         </p>
         <CodeBlock language="bash">
-          {
-            "Packet Header (22 bytes):\n├─ Magic        (8 bytes) = 0xA5C11C4A1 (ASCIICHAT in hex)\n├─ Type         (2 bytes) = packet type (1-6199)\n├─ Length       (4 bytes) = payload size\n├─ CRC32C       (4 bytes) = hardware-accelerated checksum\n└─ Client ID    (4 bytes) = source client (0 = server)\n\nMax packet size: 5 MB\nData channel max: 16 KB (sufficient for compressed frames)"
-          }
+          {"Packet Header (22 bytes):\n├─ Magic        (8 bytes) = 0xA5C11C4A1 (ASCIICHAT in hex)\n├─ Type         (2 bytes) = packet type (1-6199)\n├─ Length       (4 bytes) = payload size\n├─ CRC32C       (4 bytes) = hardware-accelerated checksum\n└─ Client ID    (4 bytes) = source client (0 = server)\n\nMax packet size: 5 MB\nData channel max: 16 KB (sufficient for compressed frames)"}
         </CodeBlock>
       </div>
 
@@ -52,11 +49,10 @@ export default function ACIPProtocolSection() {
               Type 1: Protocol Negotiation
             </Heading>
             <p className="text-gray-400 text-sm">
-              <code className="code-inline">1</code> = PROTOCOL_VERSION
-              (UNENCRYPTED)
+              <code className="code-inline">1</code> = PROTOCOL_VERSION (UNENCRYPTED)
               <br />
-              Version and capabilities negotiation. Exchanged before encryption
-              setup to ensure both peers support compatible features.
+              Version and capabilities negotiation. Exchanged before encryption setup to ensure both peers support
+              compatible features.
             </p>
           </div>
 
@@ -66,10 +62,9 @@ export default function ACIPProtocolSection() {
               Types 1000-1109: Crypto Client Hello & Handshake
             </Heading>
             <p className="text-gray-400 text-sm mb-3">
-              <strong>🔒 ALWAYS UNENCRYPTED</strong> - Exchanged before
-              encryption keys are established. Uses X25519 (ECDH) for key
-              agreement and Ed25519 for authentication. For detailed information
-              about the crypto protocol, see the{" "}
+              <strong>🔒 ALWAYS UNENCRYPTED</strong>{" "}
+              - Exchanged before encryption keys are established. Uses X25519 (ECDH) for key agreement and Ed25519 for
+              authentication. For detailed information about the crypto protocol, see the{" "}
               <TrackedLink
                 to="/docs/crypto"
                 label="Cryptography"
@@ -80,68 +75,57 @@ export default function ACIPProtocolSection() {
               documentation.
             </p>
             <p className="text-gray-400 text-sm">
-              <code className="code-inline">1000</code> = CRYPTO_CLIENT_HELLO
-              (Client → Server)
+              <code className="code-inline">1000</code> = CRYPTO_CLIENT_HELLO (Client → Server)
               <br />
               Expected server key fingerprint for multi-key selection
               <br />
               <br />
-              <code className="code-inline">1100</code> = CRYPTO_CAPABILITIES
-              (Client → Server)
+              <code className="code-inline">1100</code> = CRYPTO_CAPABILITIES (Client → Server)
               <br />
               Supported algorithms, compression methods
               <br />
               <br />
-              <code className="code-inline">1101</code> = CRYPTO_PARAMETERS
-              (Server → Client)
+              <code className="code-inline">1101</code> = CRYPTO_PARAMETERS (Server → Client)
               <br />
               Chosen algorithms and cryptographic parameters
               <br />
               <br />
-              <code className="code-inline">1102</code> =
-              CRYPTO_KEY_EXCHANGE_INIT (Server → Client)
+              <code className="code-inline">1102</code> = CRYPTO_KEY_EXCHANGE_INIT (Server → Client)
               <br />
               Server's ephemeral X25519 public key [32 bytes]
               <br />
               <br />
-              <code className="code-inline">1103</code> =
-              CRYPTO_KEY_EXCHANGE_RESP (Client → Server)
+              <code className="code-inline">1103</code> = CRYPTO_KEY_EXCHANGE_RESP (Client → Server)
               <br />
               Client's ephemeral X25519 public key [32 bytes]
               <br />
               <br />
-              <code className="code-inline">1104</code> = CRYPTO_AUTH_CHALLENGE
-              (Server → Client)
+              <code className="code-inline">1104</code> = CRYPTO_AUTH_CHALLENGE (Server → Client)
               <br />
               Random nonce [32 bytes] for authentication
               <br />
               <br />
-              <code className="code-inline">1105</code> = CRYPTO_AUTH_RESPONSE
-              (Client → Server)
+              <code className="code-inline">1105</code> = CRYPTO_AUTH_RESPONSE (Client → Server)
               <br />
               HMAC over shared secret proving client identity
               <br />
               <br />
-              <code className="code-inline">1106</code> = CRYPTO_AUTH_FAILED
-              (Server → Client)
+              <code className="code-inline">1106</code> = CRYPTO_AUTH_FAILED (Server → Client)
               <br />
               Authentication rejected (invalid key or signature)
               <br />
               <br />
-              <code className="code-inline">1107</code> =
-              CRYPTO_SERVER_AUTH_RESP (Server → Client)
+              <code className="code-inline">1107</code> = CRYPTO_SERVER_AUTH_RESP (Server → Client)
               <br />
               Server proves knowledge of shared secret
               <br />
               <br />
-              <code className="code-inline">1108</code> =
-              CRYPTO_HANDSHAKE_COMPLETE (Server → Client)
+              <code className="code-inline">1108</code> = CRYPTO_HANDSHAKE_COMPLETE (Server → Client)
               <br />
               Encryption ready, session begins
               <br />
               <br />
-              <code className="code-inline">1109</code> = CRYPTO_NO_ENCRYPTION
-              (Client → Server)
+              <code className="code-inline">1109</code> = CRYPTO_NO_ENCRYPTION (Client → Server)
               <br />
               Request to proceed without encryption (plaintext mode)
             </p>
@@ -155,26 +139,22 @@ export default function ACIPProtocolSection() {
             <p className="text-gray-400 text-sm">
               <code className="code-inline">1200</code> = PACKET_ENCRYPTED
               <br />
-              Encrypted session packet wrapper (XSalsa20-Poly1305 AEAD). After
-              handshake completion, all packet types ≥ 2000 are wrapped in
-              PACKET_ENCRYPTED before transmission. The original packet type is
-              included in the encrypted payload, not the packet header.
+              Encrypted session packet wrapper (XSalsa20-Poly1305 AEAD). After handshake completion, all packet types ≥
+              2000 are wrapped in PACKET_ENCRYPTED before transmission. The original packet type is included in the
+              encrypted payload, not the packet header.
               <br />
               <br />
-              <code className="code-inline">1201</code> = CRYPTO_REKEY_REQUEST
-              (Initiator → Responder)
+              <code className="code-inline">1201</code> = CRYPTO_REKEY_REQUEST (Initiator → Responder)
               <br />
               Request new ephemeral key [32 bytes]
               <br />
               <br />
-              <code className="code-inline">1202</code> = CRYPTO_REKEY_RESPONSE
-              (Responder → Initiator)
+              <code className="code-inline">1202</code> = CRYPTO_REKEY_RESPONSE (Responder → Initiator)
               <br />
               New ephemeral key [32 bytes]
               <br />
               <br />
-              <code className="code-inline">1203</code> = CRYPTO_REKEY_COMPLETE
-              (Initiator → Responder)
+              <code className="code-inline">1203</code> = CRYPTO_REKEY_COMPLETE (Initiator → Responder)
               <br />
               Empty packet encrypted with NEW key (signals rekey complete)
             </p>
@@ -218,17 +198,14 @@ export default function ACIPProtocolSection() {
               Types 3000-3001: Media Frames
             </Heading>
             <p className="text-gray-400 text-sm">
-              <code className="code-inline">3000</code> = ASCII_FRAME (Server →
-              Client)
+              <code className="code-inline">3000</code> = ASCII_FRAME (Server → Client)
               <br />
               Complete terminal frame with ANSI color codes and cursor position
               <br />
               <br />
-              <code className="code-inline">3001</code> = IMAGE_FRAME (Client →
-              Server)
+              <code className="code-inline">3001</code> = IMAGE_FRAME (Client → Server)
               <br />
-              RGB image data with dimensions. Auto-compressed with zstd if
-              exceeds 16KB
+              RGB image data with dimensions. Auto-compressed with zstd if exceeds 16KB
             </p>
           </div>
 
@@ -240,8 +217,7 @@ export default function ACIPProtocolSection() {
             <p className="text-gray-400 text-sm">
               <code className="code-inline">4000</code> = AUDIO_BATCH
               <br />
-              Multiple raw PCM audio samples bundled together for efficiency
-              (reduces packet overhead ~32x)
+              Multiple raw PCM audio samples bundled together for efficiency (reduces packet overhead ~32x)
               <br />
               <br />
               <code className="code-inline">4001</code> = AUDIO_OPUS_BATCH
@@ -256,8 +232,7 @@ export default function ACIPProtocolSection() {
               Types 5000-5008: Control/State Packets
             </Heading>
             <p className="text-gray-400 text-sm">
-              <code className="code-inline">5000</code> = CLIENT_CAPABILITIES
-              (Client → Server)
+              <code className="code-inline">5000</code> = CLIENT_CAPABILITIES (Client → Server)
               <br />
               Terminal dimensions, color depth, and feature flags
               <br />
@@ -267,8 +242,7 @@ export default function ACIPProtocolSection() {
               Low-latency connectivity check (typically ~5s interval)
               <br />
               <br />
-              <code className="code-inline">5002</code> = PONG (Keepalive
-              response)
+              <code className="code-inline">5002</code> = PONG (Keepalive response)
               <br />
               Immediate response to PING
               <br />
@@ -293,14 +267,12 @@ export default function ACIPProtocolSection() {
               Client stops sending audio/video
               <br />
               <br />
-              <code className="code-inline">5007</code> = CLEAR_CONSOLE (Server
-              → Client)
+              <code className="code-inline">5007</code> = CLEAR_CONSOLE (Server → Client)
               <br />
               Clears entire terminal display
               <br />
               <br />
-              <code className="code-inline">5008</code> = SERVER_STATE (Server →
-              Client)
+              <code className="code-inline">5008</code> = SERVER_STATE (Server → Client)
               <br />
               Broadcasts session state to all clients
             </p>
@@ -312,8 +284,7 @@ export default function ACIPProtocolSection() {
               Types 6000-6199: ascii-chat Discovery Service (ACDS)
             </Heading>
             <p className="text-gray-400 text-sm mb-3">
-              Used in P2P WebRTC mode to establish connections through discovery
-              service. Find server keys at{" "}
+              Used in P2P WebRTC mode to establish connections through discovery service. Find server keys at{" "}
               <TrackedLink
                 to="https://discover.ascii-chat.com"
                 label="discover.ascii-chat.com"
@@ -327,56 +298,47 @@ export default function ACIPProtocolSection() {
               <strong>Session Management (6000-6008):</strong>
             </p>
             <p className="text-gray-400 text-sm mb-3">
-              <code className="code-inline">6000</code> = ACIP_SESSION_CREATE
-              (Client → ACDS)
+              <code className="code-inline">6000</code> = ACIP_SESSION_CREATE (Client → ACDS)
               <br />
               Create new session
               <br />
               <br />
-              <code className="code-inline">6001</code> = ACIP_SESSION_CREATED
-              (ACDS → Client)
+              <code className="code-inline">6001</code> = ACIP_SESSION_CREATED (ACDS → Client)
               <br />
               Session created response
               <br />
               <br />
-              <code className="code-inline">6002</code> = ACIP_SESSION_LOOKUP
-              (Client → ACDS)
+              <code className="code-inline">6002</code> = ACIP_SESSION_LOOKUP (Client → ACDS)
               <br />
               Find session by string
               <br />
               <br />
-              <code className="code-inline">6003</code> = ACIP_SESSION_INFO
-              (ACDS → Client)
+              <code className="code-inline">6003</code> = ACIP_SESSION_INFO (ACDS → Client)
               <br />
               Session info response
               <br />
               <br />
-              <code className="code-inline">6004</code> = ACIP_SESSION_JOIN
-              (Client → ACDS)
+              <code className="code-inline">6004</code> = ACIP_SESSION_JOIN (Client → ACDS)
               <br />
               Join existing session
               <br />
               <br />
-              <code className="code-inline">6005</code> = ACIP_SESSION_JOINED
-              (ACDS → Client)
+              <code className="code-inline">6005</code> = ACIP_SESSION_JOINED (ACDS → Client)
               <br />
               Joined response
               <br />
               <br />
-              <code className="code-inline">6006</code> = ACIP_SESSION_LEAVE
-              (Client → ACDS)
+              <code className="code-inline">6006</code> = ACIP_SESSION_LEAVE (Client → ACDS)
               <br />
               Graceful disconnect
               <br />
               <br />
-              <code className="code-inline">6007</code> = ACIP_SESSION_END (Host
-              → ACDS)
+              <code className="code-inline">6007</code> = ACIP_SESSION_END (Host → ACDS)
               <br />
               End session (host only)
               <br />
               <br />
-              <code className="code-inline">6008</code> = ACIP_SESSION_RECONNECT
-              (Client → ACDS)
+              <code className="code-inline">6008</code> = ACIP_SESSION_RECONNECT (Client → ACDS)
               <br />
               Reconnect to existing
             </p>
@@ -385,13 +347,11 @@ export default function ACIPProtocolSection() {
               <strong>WebRTC Signaling (6009-6010):</strong>
             </p>
             <p className="text-gray-400 text-sm mb-3">
-              <code className="code-inline">6009</code> = ACIP_WEBRTC_SDP
-              (Bidirectional)
+              <code className="code-inline">6009</code> = ACIP_WEBRTC_SDP (Bidirectional)
               <br />
               Session Description Protocol (offer/answer)
               <br />
-              <code className="code-inline">6010</code> = ACIP_WEBRTC_ICE
-              (Bidirectional)
+              <code className="code-inline">6010</code> = ACIP_WEBRTC_ICE (Bidirectional)
               <br />
               ICE candidates for NAT traversal
             </p>
@@ -400,26 +360,22 @@ export default function ACIPProtocolSection() {
               <strong>String Management (6020-6023):</strong>
             </p>
             <p className="text-gray-400 text-sm mb-3">
-              <code className="code-inline">6020</code> = ACIP_STRING_RESERVE
-              (Client → ACDS)
+              <code className="code-inline">6020</code> = ACIP_STRING_RESERVE (Client → ACDS)
               <br />
               Reserve session string
               <br />
               <br />
-              <code className="code-inline">6021</code> = ACIP_STRING_RESERVED
-              (ACDS → Client)
+              <code className="code-inline">6021</code> = ACIP_STRING_RESERVED (ACDS → Client)
               <br />
               Reservation confirmed
               <br />
               <br />
-              <code className="code-inline">6022</code> = ACIP_STRING_RENEW
-              (Client → ACDS)
+              <code className="code-inline">6022</code> = ACIP_STRING_RENEW (Client → ACDS)
               <br />
               Renew expiring reservation
               <br />
               <br />
-              <code className="code-inline">6023</code> = ACIP_STRING_RELEASE
-              (Client → ACDS)
+              <code className="code-inline">6023</code> = ACIP_STRING_RELEASE (Client → ACDS)
               <br />
               Release string reservation
             </p>
@@ -428,14 +384,12 @@ export default function ACIPProtocolSection() {
               <strong>Ring Consensus (6050-6051):</strong>
             </p>
             <p className="text-gray-400 text-sm mb-3">
-              <code className="code-inline">6050</code> = ACIP_PARTICIPANT_LIST
-              (ACDS → Participants)
+              <code className="code-inline">6050</code> = ACIP_PARTICIPANT_LIST (ACDS → Participants)
               <br />
               Ordered participant ring
               <br />
               <br />
-              <code className="code-inline">6051</code> = ACIP_RING_COLLECT
-              (Participant → Next Participant)
+              <code className="code-inline">6051</code> = ACIP_RING_COLLECT (Participant → Next Participant)
               <br />
               Collect votes from participants
             </p>
@@ -444,67 +398,56 @@ export default function ACIPProtocolSection() {
               <strong>Host Negotiation & Migration (6060-6068):</strong>
             </p>
             <p className="text-gray-400 text-sm">
-              <code className="code-inline">6060</code> = ACIP_NETWORK_QUALITY
-              (Participant → ACDS)
+              <code className="code-inline">6060</code> = ACIP_NETWORK_QUALITY (Participant → ACDS)
               <br />
               Bandwidth/RTT/jitter metrics
               <br />
               <br />
-              <code className="code-inline">6061</code> = ACIP_HOST_ANNOUNCEMENT
-              (Participant → ACDS)
+              <code className="code-inline">6061</code> = ACIP_HOST_ANNOUNCEMENT (Participant → ACDS)
               <br />I won host election
               <br />
               <br />
-              <code className="code-inline">6062</code> = ACIP_HOST_DESIGNATED
-              (ACDS → All Participants)
+              <code className="code-inline">6062</code> = ACIP_HOST_DESIGNATED (ACDS → All Participants)
               <br />
               Discovery designates host
               <br />
               <br />
-              <code className="code-inline">6063</code> = ACIP_SETTINGS_SYNC
-              (Initiator → Host → All Participants)
+              <code className="code-inline">6063</code> = ACIP_SETTINGS_SYNC (Initiator → Host → All Participants)
               <br />
               Broadcast settings to peers
               <br />
               <br />
-              <code className="code-inline">6064</code> = ACIP_SETTINGS_ACK
-              (Participant → Initiator)
+              <code className="code-inline">6064</code> = ACIP_SETTINGS_ACK (Participant → Initiator)
               <br />
               Settings acknowledged
               <br />
               <br />
-              <code className="code-inline">6065</code> = ACIP_HOST_LOST
-              (Participant → ACDS)
+              <code className="code-inline">6065</code> = ACIP_HOST_LOST (Participant → ACDS)
               <br />
               Current host disconnected
               <br />
               <br />
-              <code className="code-inline">6066</code> =
-              ACIP_FUTURE_HOST_ELECTED (ACDS → All Participants)
+              <code className="code-inline">6066</code> = ACIP_FUTURE_HOST_ELECTED (ACDS → All Participants)
               <br />
               Next host elected
               <br />
               <br />
-              <code className="code-inline">6067</code> =
-              ACIP_PARTICIPANT_JOINED (ACDS → Existing Participants)
+              <code className="code-inline">6067</code> = ACIP_PARTICIPANT_JOINED (ACDS → Existing Participants)
               <br />
               New peer joined
               <br />
               <br />
-              <code className="code-inline">6068</code> = ACIP_PARTICIPANT_LEFT
-              (ACDS → Remaining Participants)
+              <code className="code-inline">6068</code> = ACIP_PARTICIPANT_LEFT (ACDS → Remaining Participants)
               <br />
               Peer disconnected
               <br />
               <br />
-              <code className="code-inline">6100</code> = ACIP_DISCOVERY_PING
-              (Client → ACDS)
+              <code className="code-inline">6100</code> = ACIP_DISCOVERY_PING (Client → ACDS)
               <br />
               Keepalive to discovery server
               <br />
               <br />
-              <code className="code-inline">6199</code> = ACIP_ERROR (ACDS →
-              Client)
+              <code className="code-inline">6199</code> = ACIP_ERROR (ACDS → Client)
               <br />
               Generic error response from discovery server
             </p>
@@ -517,9 +460,8 @@ export default function ACIPProtocolSection() {
           Compression
         </Heading>
         <p className="docs-paragraph">
-          Frames use zstd compression (configurable levels 1-9) to reduce
-          bandwidth. Large frames are automatically compressed. RLE (Run-Length
-          Encoding) optimizes identical pixels.
+          Frames use zstd compression (configurable levels 1-9) to reduce bandwidth. Large frames are automatically
+          compressed. RLE (Run-Length Encoding) optimizes identical pixels.
         </p>
       </div>
     </section>

@@ -1,6 +1,6 @@
 async function ClientModule(moduleArg = {}) {
   var Module = moduleArg;
-  (function () {
+  (function() {
     function humanReadableVersionToPacked(str) {
       str = str.split("-")[0];
       let vers = str.split(".").slice(0, 3);
@@ -8,63 +8,67 @@ async function ClientModule(moduleArg = {}) {
       vers = vers.map((n) => n.padStart(2, "0"));
       return vers.join("");
     }
-    const packedVersionToHumanReadable = (n) =>
-      [(n / 1e4) | 0, ((n / 100) | 0) % 100, n % 100].join(".");
+    const packedVersionToHumanReadable = (n) => [(n / 1e4) | 0, ((n / 100) | 0) % 100, n % 100].join(".");
     if (
-      typeof process !== "undefined" &&
-      !process.versions?.bun &&
-      typeof Deno === "undefined"
+      typeof process !== "undefined"
+      && !process.versions?.bun
+      && typeof Deno === "undefined"
     ) {
       const currentNodeVersion = process.versions?.node
         ? humanReadableVersionToPacked(process.versions.node)
         : 2147483647;
-      if (currentNodeVersion < 2147483647)
+      if (currentNodeVersion < 2147483647) {
         throw new Error(
           "not compiled for this environment (did you build to HTML and try to run it not on the web, or set ENVIRONMENT to something - like node - and run it someplace else - like on the web?)",
         );
-      if (currentNodeVersion < 2147483647)
+      }
+      if (currentNodeVersion < 2147483647) {
         throw new Error(
-          `This emscripten-generated code requires node v${packedVersionToHumanReadable(2147483647)} (detected v${packedVersionToHumanReadable(currentNodeVersion)})`,
+          `This emscripten-generated code requires node v${packedVersionToHumanReadable(2147483647)} (detected v${
+            packedVersionToHumanReadable(currentNodeVersion)
+          })`,
         );
+      }
     }
     const userAgent = typeof navigator !== "undefined" && navigator.userAgent;
     if (!userAgent) return;
-    const currentSafariVersion =
-      userAgent.includes("Safari/") &&
-      !userAgent.includes("Chrome/") &&
-      userAgent.match(/Version\/(\d+\.?\d*\.?\d*)/)
-        ? humanReadableVersionToPacked(
-            userAgent.match(/Version\/(\d+\.?\d*\.?\d*)/)[1],
-          )
-        : 2147483647;
-    if (currentSafariVersion < 150400)
+    const currentSafariVersion = userAgent.includes("Safari/")
+        && !userAgent.includes("Chrome/")
+        && userAgent.match(/Version\/(\d+\.?\d*\.?\d*)/)
+      ? humanReadableVersionToPacked(
+        userAgent.match(/Version\/(\d+\.?\d*\.?\d*)/)[1],
+      )
+      : 2147483647;
+    if (currentSafariVersion < 150400) {
       throw new Error(
-        `This emscripten-generated code requires Safari v${packedVersionToHumanReadable(150400)} (detected v${currentSafariVersion})`,
+        `This emscripten-generated code requires Safari v${
+          packedVersionToHumanReadable(150400)
+        } (detected v${currentSafariVersion})`,
       );
+    }
     const currentFirefoxVersion = userAgent.match(/Firefox\/(\d+(?:\.\d+)?)/)
       ? parseFloat(userAgent.match(/Firefox\/(\d+(?:\.\d+)?)/)[1])
       : 2147483647;
-    if (currentFirefoxVersion < 114)
+    if (currentFirefoxVersion < 114) {
       throw new Error(
         `This emscripten-generated code requires Firefox v114 (detected v${currentFirefoxVersion})`,
       );
+    }
     const currentChromeVersion = userAgent.match(/Chrome\/(\d+(?:\.\d+)?)/)
       ? parseFloat(userAgent.match(/Chrome\/(\d+(?:\.\d+)?)/)[1])
       : 2147483647;
-    if (currentChromeVersion < 93)
+    if (currentChromeVersion < 93) {
       throw new Error(
         `This emscripten-generated code requires Chrome v93 (detected v${currentChromeVersion})`,
       );
+    }
   })();
   var ENVIRONMENT_IS_WEB = !!globalThis.window;
   var ENVIRONMENT_IS_WORKER = !!globalThis.WorkerGlobalScope;
-  var ENVIRONMENT_IS_NODE =
-    globalThis.process?.versions?.node &&
-    globalThis.process?.type != "renderer";
-  var ENVIRONMENT_IS_SHELL =
-    !ENVIRONMENT_IS_WEB && !ENVIRONMENT_IS_NODE && !ENVIRONMENT_IS_WORKER;
-  var ENVIRONMENT_IS_PTHREAD =
-    ENVIRONMENT_IS_WORKER && globalThis.name?.startsWith("em-pthread");
+  var ENVIRONMENT_IS_NODE = globalThis.process?.versions?.node
+    && globalThis.process?.type != "renderer";
+  var ENVIRONMENT_IS_SHELL = !ENVIRONMENT_IS_WEB && !ENVIRONMENT_IS_NODE && !ENVIRONMENT_IS_WORKER;
+  var ENVIRONMENT_IS_PTHREAD = ENVIRONMENT_IS_WORKER && globalThis.name?.startsWith("em-pthread");
   if (ENVIRONMENT_IS_PTHREAD) {
     assert(
       !globalThis.moduleLoaded,
@@ -79,8 +83,9 @@ async function ClientModule(moduleArg = {}) {
   var _scriptName = import.meta.url;
   var scriptDirectory = "";
   function locateFile(path) {
-    if (Module["locateFile"])
+    if (Module["locateFile"]) {
       return Module["locateFile"](path, scriptDirectory);
+    }
     return scriptDirectory + path;
   }
   var readAsync, readBinary;
@@ -89,11 +94,12 @@ async function ClientModule(moduleArg = {}) {
     try {
       scriptDirectory = new URL(".", _scriptName).href;
     } catch {}
-    if (!(globalThis.window || globalThis.WorkerGlobalScope))
+    if (!(globalThis.window || globalThis.WorkerGlobalScope)) {
       throw new Error(
         "not compiled for this environment (did you build to HTML and try to run it not on the web, or set ENVIRONMENT to something - like node - and run it someplace else - like on the web?)",
       );
-    if (ENVIRONMENT_IS_WORKER)
+    }
+    if (ENVIRONMENT_IS_WORKER) {
       readBinary = (url) => {
         var xhr = new XMLHttpRequest();
         xhr.open("GET", url, false);
@@ -101,6 +107,7 @@ async function ClientModule(moduleArg = {}) {
         xhr.send(null);
         return new Uint8Array(xhr.response);
       };
+    }
     readAsync = async (url) => {
       assert(!isFileURI(url), "readAsync does not work with file:// URLs");
       var response = await fetch(url, { credentials: "same-origin" });
@@ -140,15 +147,17 @@ async function ClientModule(moduleArg = {}) {
     const h16 = new Int16Array(1);
     const h8 = new Int8Array(h16.buffer);
     h16[0] = 25459;
-    if (h8[0] !== 115 || h8[1] !== 99)
+    if (h8[0] !== 115 || h8[1] !== 99) {
       abort(
         "Runtime error: expected the system to be little-endian! (Run with -sSUPPORT_BIG_ENDIAN to bypass)",
       );
+    }
   })();
   function consumedModuleProp(prop) {
     let value = Module[prop];
-    const msg = `Attempt to modify \`Module.${prop}\` after it has already been processed.  This can happen, for example, when code is injected via '--post-js' rather than '--pre-js'`;
-    if (Array.isArray(value))
+    const msg =
+      `Attempt to modify \`Module.${prop}\` after it has already been processed.  This can happen, for example, when code is injected via '--post-js' rather than '--pre-js'`;
+    if (Array.isArray(value)) {
       value = new Proxy(value, {
         set(target, key, val) {
           abort(msg);
@@ -163,6 +172,7 @@ async function ClientModule(moduleArg = {}) {
           return false;
         },
       });
+    }
     Object.defineProperty(Module, prop, {
       configurable: true,
       get() {
@@ -181,44 +191,47 @@ async function ClientModule(moduleArg = {}) {
       );
   }
   function ignoredModuleProp(prop) {
-    if (Object.getOwnPropertyDescriptor(Module, prop))
+    if (Object.getOwnPropertyDescriptor(Module, prop)) {
       abort(
         `\`Module.${prop}\` was supplied but \`${prop}\` not included in INCOMING_MODULE_JS_API`,
       );
+    }
   }
   function isExportedByForceFilesystem(name) {
     return (
-      name === "FS_createPath" ||
-      name === "FS_createDataFile" ||
-      name === "FS_createPreloadedFile" ||
-      name === "FS_preloadFile" ||
-      name === "FS_unlink" ||
-      name === "addRunDependency" ||
-      name === "FS_createLazyFile" ||
-      name === "FS_createDevice" ||
-      name === "removeRunDependency"
+      name === "FS_createPath"
+      || name === "FS_createDataFile"
+      || name === "FS_createPreloadedFile"
+      || name === "FS_preloadFile"
+      || name === "FS_unlink"
+      || name === "addRunDependency"
+      || name === "FS_createLazyFile"
+      || name === "FS_createDevice"
+      || name === "removeRunDependency"
     );
   }
   function unexportedRuntimeSymbol(sym) {
     if (ENVIRONMENT_IS_PTHREAD) return;
-    if (!Object.getOwnPropertyDescriptor(Module, sym))
+    if (!Object.getOwnPropertyDescriptor(Module, sym)) {
       Object.defineProperty(Module, sym, {
         configurable: true,
         get() {
           let msg = `'${sym}' was not exported. add it to EXPORTED_RUNTIME_METHODS (see the Emscripten FAQ)`;
-          if (isExportedByForceFilesystem(sym))
-            msg +=
-              ". Alternatively, forcing filesystem support (-sFORCE_FILESYSTEM) can export this for you";
+          if (isExportedByForceFilesystem(sym)) {
+            msg += ". Alternatively, forcing filesystem support (-sFORCE_FILESYSTEM) can export this for you";
+          }
           abort(msg);
         },
       });
+    }
   }
   var workerID = 0;
-  (function () {
+  (function() {
     function getLogPrefix() {
       let t = 0;
-      if (runtimeInitialized && typeof _pthread_self !== "undefined")
+      if (runtimeInitialized && typeof _pthread_self !== "undefined") {
         t = _pthread_self();
+      }
       return `w:${workerID},t:${ptrToString(t)}:`;
     }
     const origDbg = dbg;
@@ -241,14 +254,18 @@ async function ClientModule(moduleArg = {}) {
     if (max == 0) max += 4;
     const val1 = (growMemViews(), HEAPU32)[max >> 2];
     const val2 = (growMemViews(), HEAPU32)[(max + 4) >> 2];
-    if (val1 != 34821223 || val2 != 2310721022)
+    if (val1 != 34821223 || val2 != 2310721022) {
       abort(
-        `Stack overflow! Stack cookie has been overwritten at ${ptrToString(max)}, expected hex dwords ${u32ToHexString(2310721022)} and ${u32ToHexString(34821223)}, but received ${u32ToHexString(val2)} ${u32ToHexString(val1)}`,
+        `Stack overflow! Stack cookie has been overwritten at ${ptrToString(max)}, expected hex dwords ${
+          u32ToHexString(2310721022)
+        } and ${u32ToHexString(34821223)}, but received ${u32ToHexString(val2)} ${u32ToHexString(val1)}`,
       );
-    if ((growMemViews(), HEAPU32)[0] != 1668509029)
+    }
+    if ((growMemViews(), HEAPU32)[0] != 1668509029) {
       abort(
         "Runtime error: The application has corrupted its heap memory area (address zero)!",
       );
+    }
   }
   function growMemViews() {
     if (wasmMemory.buffer != HEAP8.buffer) updateMemoryViews();
@@ -272,10 +289,10 @@ async function ClientModule(moduleArg = {}) {
     HEAPU64 = new BigUint64Array(b);
   }
   assert(
-    globalThis.Int32Array &&
-      globalThis.Float64Array &&
-      Int32Array.prototype.subarray &&
-      Int32Array.prototype.set,
+    globalThis.Int32Array
+      && globalThis.Float64Array
+      && Int32Array.prototype.subarray
+      && Int32Array.prototype.set,
     "JS engine does not provide full typed array support",
   );
   function preRun() {
@@ -340,10 +357,11 @@ async function ClientModule(moduleArg = {}) {
     throw "both async and sync fetching of the wasm failed";
   }
   async function getWasmBinary(binaryFile) {
-    if (true)
+    if (true) {
       try {
         return await readAsync(binaryFile);
       } catch {}
+    }
     return getBinarySync(binaryFile);
   }
   async function instantiateArrayBuffer(binaryFile, imports) {
@@ -353,15 +371,16 @@ async function ClientModule(moduleArg = {}) {
       return instance;
     } catch (reason) {
       err(`failed to asynchronously prepare wasm: ${reason}`);
-      if (isFileURI(binaryFile))
+      if (isFileURI(binaryFile)) {
         err(
           `warning: Loading from a file URI (${binaryFile}) is not supported in most browsers. See https://emscripten.org/docs/getting_started/FAQ.html#how-do-i-run-a-local-webserver-for-testing-why-does-my-program-stall-in-downloading-or-preparing`,
         );
+      }
       abort(reason);
     }
   }
   async function instantiateAsync(binary, binaryFile, imports) {
-    if (!binary)
+    if (!binary) {
       try {
         var response = fetch(binaryFile, { credentials: "same-origin" });
         var instantiationResult = await WebAssembly.instantiateStreaming(
@@ -373,6 +392,7 @@ async function ClientModule(moduleArg = {}) {
         err(`wasm streaming compile failed: ${reason}`);
         err("falling back to ArrayBuffer instantiation");
       }
+    }
     return instantiateArrayBuffer(binaryFile, imports);
   }
   function getWasmImports() {
@@ -391,17 +411,16 @@ async function ClientModule(moduleArg = {}) {
     var trueModule = Module;
     var info = getWasmImports();
     var instantiateWasm = Module["instantiateWasm"];
-    if (instantiateWasm)
+    if (instantiateWasm) {
       return new Promise((resolve) => {
         try {
-          instantiateWasm(info, (inst, mod) =>
-            resolve(receiveInstance(inst, mod)),
-          );
+          instantiateWasm(info, (inst, mod) => resolve(receiveInstance(inst, mod)));
         } catch (e) {
           err(`Module.instantiateWasm callback failed with error: ${e}`);
           throw e;
         }
       });
+    }
     if (ENVIRONMENT_IS_PTHREAD) {
       assert(
         wasmModule,
@@ -412,7 +431,7 @@ async function ClientModule(moduleArg = {}) {
     }
     wasmBinaryFile ??= findWasmBinary();
     var result = await instantiateAsync(void 0, wasmBinaryFile, info);
-    var exports = (function (result) {
+    var exports = (function(result) {
       assert(
         Module === trueModule,
         "the Module object should not be replaced during async compilation - perhaps the order of HTML elements is wrong?",
@@ -458,16 +477,17 @@ async function ClientModule(moduleArg = {}) {
     }
   };
   var addRunDependency = (id) => {
-    if (!runDependencies)
+    if (!runDependencies) {
       dependenciesPromise = new Promise(
         (resolve) => (dependenciesPromiseResolve = resolve),
       );
+    }
     runDependencies++;
     Module["monitorRunDependencies"]?.(runDependencies);
     assert(id, "addRunDependency requires an ID");
     assert(!runDependencyTracking[id]);
     runDependencyTracking[id] = 1;
-    if (!runDependencyWatcher && globalThis.setInterval)
+    if (!runDependencyWatcher && globalThis.setInterval) {
       runDependencyWatcher = setInterval(() => {
         if (ABORT) {
           clearInterval(runDependencyWatcher);
@@ -484,15 +504,18 @@ async function ClientModule(moduleArg = {}) {
         }
         if (shown) err("(end of list)");
       }, 1e4);
+    }
   };
   var handleException = (e) => {
     if (e instanceof ExitStatus || e == "unwind") return EXITSTATUS;
     checkStackCookie();
-    if (e instanceof WebAssembly.RuntimeError)
-      if (_emscripten_stack_get_current() <= 0)
+    if (e instanceof WebAssembly.RuntimeError) {
+      if (_emscripten_stack_get_current() <= 0) {
         err(
           "Stack overflow detected.  You can try increasing -sSTACK_SIZE (currently set to 2097152)",
         );
+      }
+    }
     quit_(0, e);
   };
   var runtimeKeepaliveCounter = 0;
@@ -504,7 +527,7 @@ async function ClientModule(moduleArg = {}) {
     var bufSize = 8 * callArgs.length * 2;
     var args = stackAlloc(bufSize);
     var b = args >> 3;
-    for (var arg of callArgs)
+    for (var arg of callArgs) {
       if (typeof arg === "bigint") {
         (growMemViews(), HEAP64)[b++] = 1n;
         (growMemViews(), HEAP64)[b++] = arg;
@@ -512,6 +535,7 @@ async function ClientModule(moduleArg = {}) {
         (growMemViews(), HEAP64)[b++] = 0n;
         (growMemViews(), HEAPF64)[b++] = arg;
       }
+    }
     return [args, bufSize];
   };
   var stackRestore = (val) => __emscripten_stack_restore(val);
@@ -548,7 +572,7 @@ async function ClientModule(moduleArg = {}) {
     quit_(0, new ExitStatus(code));
   }
   var maybeExit = () => {
-    if (!keepRuntimeAlive())
+    if (!keepRuntimeAlive()) {
       try {
         if (ENVIRONMENT_IS_PTHREAD) {
           if (_pthread_self()) __emscripten_thread_exit(EXITSTATUS);
@@ -558,6 +582,7 @@ async function ClientModule(moduleArg = {}) {
       } catch (e) {
         handleException(e);
       }
+    }
   };
   var callUserCallback = (func, ...args) => {
     if (ABORT) {
@@ -670,15 +695,17 @@ async function ClientModule(moduleArg = {}) {
         !ENVIRONMENT_IS_PTHREAD,
         "terminateAllThreads() should only be called from the main thread",
       );
-      for (var worker of Object.values(PThread.pthreads))
+      for (var worker of Object.values(PThread.pthreads)) {
         terminateWorker(worker);
+      }
       for (var worker of PThread.unusedWorkers) terminateWorker(worker);
       PThread.unusedWorkers = [];
       PThread.pthreads = {};
     },
     clearMailboxAwait: (pthread_ptr) => {
-      if (!waitAsyncPolyfilled)
+      if (!waitAsyncPolyfilled) {
         Atomics.notify((growMemViews(), HEAP32), pthread_ptr >> 2);
+      }
     },
     terminateRuntime: () => {
       assert(
@@ -708,10 +735,11 @@ async function ClientModule(moduleArg = {}) {
           var cmd = d.cmd;
           if (d.targetThread && d.targetThread != _pthread_self()) {
             var targetWorker = PThread.pthreads[d.targetThread];
-            if (!targetWorker)
+            if (!targetWorker) {
               err(
                 `worker sent message (${cmd}) to pthread (${d.targetThread}) that no longer exists`,
               );
+            }
             targetWorker?.postMessage(d);
             return;
           }
@@ -741,8 +769,9 @@ async function ClientModule(moduleArg = {}) {
         };
         worker.onerror = (e) => {
           var message = "worker sent an error!";
-          if (worker.pthread_ptr)
+          if (worker.pthread_ptr) {
             message = `Pthread ${ptrToString(worker.pthread_ptr)} sent an error!`;
+          }
           err(`${message} ${e.filename}:${e.lineno}: ${e.message}`);
           throw e;
         };
@@ -755,8 +784,9 @@ async function ClientModule(moduleArg = {}) {
           "wasmModule should have been loaded by now",
         );
         var handlers = [];
-        for (var handler of ["onExit", "onAbort", "print", "printErr"])
+        for (var handler of ["onExit", "onAbort", "print", "printErr"]) {
           if (Module.propertyIsEnumerable(handler)) handlers.push(handler);
+        }
         worker.postMessage({
           cmd: 1,
           handlers,
@@ -817,7 +847,7 @@ async function ClientModule(moduleArg = {}) {
     noExitRuntime = 0;
     var result = getWasmTableEntry(ptr)(arg);
     checkStackCookie();
-    (function (result) {
+    (function(result) {
       if (keepRuntimeAlive()) {
         EXITSTATUS = result;
         return;
@@ -826,8 +856,7 @@ async function ClientModule(moduleArg = {}) {
     })(result);
   };
   var noExitRuntime = true;
-  var registerTLSInit = (tlsInitFunc) =>
-    PThread.tlsInitFunctions.push(tlsInitFunc);
+  var registerTLSInit = (tlsInitFunc) => PThread.tlsInitFunctions.push(tlsInitFunc);
   var warnOnce = (text) => {
     warnOnce.shown ||= {};
     if (!warnOnce.shown[text]) {
@@ -845,12 +874,13 @@ async function ClientModule(moduleArg = {}) {
   };
   var UTF8ArrayToString = (heapOrArray, idx = 0, maxBytesToRead, ignoreNul) => {
     var endPtr = findStringEnd(heapOrArray, idx, maxBytesToRead, ignoreNul);
-    if (endPtr - idx > 16 && heapOrArray.buffer && UTF8Decoder)
+    if (endPtr - idx > 16 && heapOrArray.buffer && UTF8Decoder) {
       return UTF8Decoder.decode(
         heapOrArray.buffer instanceof ArrayBuffer
           ? heapOrArray.subarray(idx, endPtr)
           : heapOrArray.slice(idx, endPtr),
       );
+    }
     var str = "";
     while (idx < endPtr) {
       var u0 = heapOrArray[idx++];
@@ -866,12 +896,14 @@ async function ClientModule(moduleArg = {}) {
       var u2 = heapOrArray[idx++] & 63;
       if ((u0 & 240) == 224) u0 = ((u0 & 15) << 12) | (u1 << 6) | u2;
       else {
-        if ((u0 & 248) != 240)
+        if ((u0 & 248) != 240) {
           warnOnce(
-            `Invalid UTF-8 leading byte ${ptrToString(u0)} encountered when deserializing a UTF-8 string in wasm memory to a JS string!`,
+            `Invalid UTF-8 leading byte ${
+              ptrToString(u0)
+            } encountered when deserializing a UTF-8 string in wasm memory to a JS string!`,
           );
-        u0 =
-          ((u0 & 7) << 18) | (u1 << 12) | (u2 << 6) | (heapOrArray[idx++] & 63);
+        }
+        u0 = ((u0 & 7) << 18) | (u1 << 12) | (u2 << 6) | (heapOrArray[idx++] & 63);
       }
       if (u0 < 65536) str += String.fromCharCode(u0);
       else {
@@ -894,19 +926,19 @@ async function ClientModule(moduleArg = {}) {
     }
     rtn = ptr
       ? UTF8ArrayToString(
-          (growMemViews(), HEAPU8),
-          ptr,
-          maxBytesToRead,
-          ignoreNul,
-        )
+        (growMemViews(), HEAPU8),
+        ptr,
+        maxBytesToRead,
+        ignoreNul,
+      )
       : "";
     if (useCache) UTF8ToString_cache[ptr] = rtn;
     return rtn;
   };
   var ___assert_fail = (condition, filename, line, func) =>
     abort(
-      `Assertion failed: ${UTF8ToString(condition)}, at: ` +
-        [
+      `Assertion failed: ${UTF8ToString(condition)}, at: `
+        + [
           filename ? UTF8ToString(filename) : "unknown filename",
           line,
           func ? UTF8ToString(func) : "unknown function",
@@ -1101,7 +1133,7 @@ async function ClientModule(moduleArg = {}) {
   var preloadPlugins = [];
   var FS_handledByPreloadPlugin = async (byteArray, fullname) => {
     if (typeof Browser !== "undefined") Browser.init();
-    for (var plugin of preloadPlugins)
+    for (var plugin of preloadPlugins) {
       if (plugin["canHandle"](fullname)) {
         assert(
           plugin["handle"].constructor.name === "AsyncFunction",
@@ -1109,6 +1141,7 @@ async function ClientModule(moduleArg = {}) {
         );
         return plugin["handle"](byteArray, fullname);
       }
+    }
     return byteArray;
   };
   var PATH = {
@@ -1130,7 +1163,7 @@ async function ClientModule(moduleArg = {}) {
           up--;
         }
       }
-      if (allowAboveRoot) for (; up; up--) parts.unshift("..");
+      if (allowAboveRoot) { for (; up; up--) parts.unshift(".."); }
       return parts;
     },
     normalize: (path) => {
@@ -1162,9 +1195,9 @@ async function ClientModule(moduleArg = {}) {
         resolvedAbsolute = false;
       for (var i = args.length - 1; i >= -1 && !resolvedAbsolute; i--) {
         var path = i >= 0 ? args[i] : FS.cwd();
-        if (typeof path !== "string")
+        if (typeof path !== "string") {
           throw new TypeError("Arguments to path.resolve must be strings");
-        else if (!path) return "";
+        } else if (!path) return "";
         resolvedPath = path + "/" + resolvedPath;
         resolvedAbsolute = PATH.isAbs(path);
       }
@@ -1189,14 +1222,16 @@ async function ClientModule(moduleArg = {}) {
       var toParts = trim(to.split("/"));
       var length = Math.min(fromParts.length, toParts.length);
       var samePartsLength = length;
-      for (var i = 0; i < length; i++)
+      for (var i = 0; i < length; i++) {
         if (fromParts[i] !== toParts[i]) {
           samePartsLength = i;
           break;
         }
+      }
       var outputParts = [];
-      for (i = samePartsLength; i < fromParts.length; i++)
+      for (i = samePartsLength; i < fromParts.length; i++) {
         outputParts.push("..");
+      }
       outputParts = outputParts.concat(toParts.slice(samePartsLength));
       return outputParts.join("/");
     },
@@ -1231,8 +1266,9 @@ async function ClientModule(moduleArg = {}) {
       if (typeof url === "string") byteArray = await asyncLoad(url);
       byteArray = await FS_handledByPreloadPlugin(byteArray, fullname);
       preFinish?.();
-      if (!dontCreateFile)
+      if (!dontCreateFile) {
         FS_createDataFile(parent, name, byteArray, canRead, canWrite, canOwn);
+      }
     } finally {
       removeRunDependency(dep);
     }
@@ -1275,10 +1311,13 @@ async function ClientModule(moduleArg = {}) {
         heap[outIdx++] = 128 | (u & 63);
       } else {
         if (outIdx + 3 >= endIdx) break;
-        if (u > 1114111)
+        if (u > 1114111) {
           warnOnce(
-            `Invalid Unicode code point ${ptrToString(u)} encountered when serializing a JS string to a UTF-8 string in wasm memory! (Valid unicode code points should be in range 0-0x10FFFF).`,
+            `Invalid Unicode code point ${
+              ptrToString(u)
+            } encountered when serializing a JS string to a UTF-8 string in wasm memory! (Valid unicode code points should be in range 0-0x10FFFF).`,
           );
+        }
         heap[outIdx++] = 240 | (u >> 18);
         heap[outIdx++] = 128 | ((u >> 12) & 63);
         heap[outIdx++] = 128 | ((u >> 6) & 63);
@@ -1325,16 +1364,16 @@ async function ClientModule(moduleArg = {}) {
       "a+": O_APPEND | O_CREAT | 2,
     };
     var flags = flagModes[str];
-    if (typeof flags === "undefined")
+    if (typeof flags === "undefined") {
       throw new Error(`Unknown file open mode: ${str}`);
+    }
     return flags;
   };
   var alignMemory = (size, alignment) => {
     assert(alignment, "alignment argument is required");
     return Math.ceil(size / alignment) * alignment;
   };
-  var zeroMemory = (ptr, size) =>
-    (growMemViews(), HEAPU8).fill(0, ptr, ptr + size);
+  var zeroMemory = (ptr, size) => (growMemViews(), HEAPU8).fill(0, ptr, ptr + size);
   var mmapAlloc = (size) => {
     size = alignMemory(size, 65536);
     var ptr = _emscripten_builtin_memalign(65536, size);
@@ -1466,8 +1505,9 @@ async function ClientModule(moduleArg = {}) {
         return attr;
       },
       setattr(node, attr) {
-        for (const key of ["mode", "atime", "mtime", "ctime"])
+        for (const key of ["mode", "atime", "mtime", "ctime"]) {
           if (attr[key] != null) node[key] = attr[key];
+        }
         if (attr.size !== void 0) MEMFS.resizeFileStorage(node, attr.size);
       },
       lookup(parent, name) {
@@ -1481,8 +1521,9 @@ async function ClientModule(moduleArg = {}) {
         try {
           new_node = FS.lookupNode(new_dir, new_name);
         } catch (e) {}
-        if (new_node && FS.isDir(old_node.mode))
+        if (new_node && FS.isDir(old_node.mode)) {
           for (var i in new_node.contents) throw new FS.ErrnoError(55);
+        }
         delete old_node.parent.contents[old_node.name];
         new_dir.contents[new_name] = old_node;
         old_node.name = new_name;
@@ -1550,8 +1591,9 @@ async function ClientModule(moduleArg = {}) {
       llseek(stream, offset, whence) {
         var position = offset;
         if (whence === 1) position += stream.position;
-        else if (whence === 2)
+        else if (whence === 2) {
           if (FS.isFile(stream.node.mode)) position += stream.node.usedBytes;
+        }
         if (position < 0) throw new FS.ErrnoError(EINVAL);
         return position;
       },
@@ -1561,8 +1603,8 @@ async function ClientModule(moduleArg = {}) {
         var allocated;
         var contents = stream.node.contents;
         if (
-          !(flags & 2) &&
-          contents.buffer === (growMemViews(), HEAP8).buffer
+          !(flags & 2)
+          && contents.buffer === (growMemViews(), HEAP8).buffer
         ) {
           allocated = false;
           ptr = contents.byteOffset;
@@ -1571,10 +1613,11 @@ async function ClientModule(moduleArg = {}) {
           ptr = mmapAlloc(length);
           if (!ptr) throw new FS.ErrnoError(48);
           if (contents) {
-            if (position > 0 || position + length < contents.length)
-              if (contents.subarray)
+            if (position > 0 || position + length < contents.length) {
+              if (contents.subarray) {
                 contents = contents.subarray(position, position + length);
-              else contents = contents.slice(position, position + length);
+              } else contents = contents.slice(position, position + length);
+            }
             (growMemViews(), HEAP8).set(contents, ptr);
           }
         }
@@ -1623,8 +1666,9 @@ async function ClientModule(moduleArg = {}) {
         stream.tty.ops.fsync(stream.tty);
       },
       read(stream, buffer, offset, length, pos) {
-        if (!stream.tty || !stream.tty.ops.get_char)
+        if (!stream.tty || !stream.tty.ops.get_char) {
           throw new FS.ErrnoError(60);
+        }
         var bytesRead = 0;
         for (var i = 0; i < length; i++) {
           var result;
@@ -1643,11 +1687,13 @@ async function ClientModule(moduleArg = {}) {
         return bytesRead;
       },
       write(stream, buffer, offset, length, pos) {
-        if (!stream.tty || !stream.tty.ops.put_char)
+        if (!stream.tty || !stream.tty.ops.put_char) {
           throw new FS.ErrnoError(60);
+        }
         try {
-          for (var i = 0; i < length; i++)
+          for (var i = 0; i < length; i++) {
             stream.tty.ops.put_char(stream.tty, buffer[offset + i]);
+          }
         } catch (e) {
           throw new FS.ErrnoError(29);
         }
@@ -1678,8 +1724,38 @@ async function ClientModule(moduleArg = {}) {
           c_cflag: 191,
           c_lflag: 35387,
           c_cc: [
-            3, 28, 127, 21, 4, 0, 1, 0, 17, 19, 26, 0, 18, 15, 23, 22, 0, 0, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            3,
+            28,
+            127,
+            21,
+            4,
+            0,
+            1,
+            0,
+            17,
+            19,
+            26,
+            0,
+            18,
+            15,
+            23,
+            22,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
           ],
         };
       },
@@ -1706,8 +1782,7 @@ async function ClientModule(moduleArg = {}) {
     },
   };
   var initRandomFill = () => (view) => (
-    view.set(crypto.getRandomValues(new Uint8Array(view.byteLength))),
-    0
+    view.set(crypto.getRandomValues(new Uint8Array(view.byteLength))), 0
   );
   var randomFill = (view) => (randomFill = initRandomFill())(view);
   var strError = (errno) => UTF8ToString(_strerror(errno));
@@ -1727,11 +1802,12 @@ async function ClientModule(moduleArg = {}) {
       constructor(errno) {
         super(runtimeInitialized ? strError(errno) : "");
         this.errno = errno;
-        for (var key in ERRNO_CODES)
+        for (var key in ERRNO_CODES) {
           if (ERRNO_CODES[key] === errno) {
             this.code = key;
             break;
           }
+        }
       }
     },
     FSStream: class {
@@ -1807,9 +1883,10 @@ async function ClientModule(moduleArg = {}) {
       notifyListeners(flags) {
         if (!this.listeners) return;
         var excl;
-        for (var entry of this.listeners)
+        for (var entry of this.listeners) {
           if (entry.exclusive) (excl ||= []).push(entry);
           else entry.cb(flags);
+        }
         if (excl) {
           var i = (this.exclTurn || 0) % excl.length;
           this.exclTurn = i + 1;
@@ -1846,17 +1923,20 @@ async function ClientModule(moduleArg = {}) {
           try {
             current = FS.lookupNode(current, parts[i]);
           } catch (e) {
-            if (e?.errno === 44 && islast && opts.noent_okay)
+            if (e?.errno === 44 && islast && opts.noent_okay) {
               return { path: current_path };
+            }
             throw e;
           }
-          if (FS.isMountpoint(current) && (!islast || opts.follow_mount))
+          if (FS.isMountpoint(current) && (!islast || opts.follow_mount)) {
             current = current.mounted.root;
+          }
           if (FS.isLink(current.mode) && (!islast || opts.follow)) {
             if (!current.node_ops.readlink) throw new FS.ErrnoError(ENOSYS);
             var link = current.node_ops.readlink(current);
-            if (!PATH.isAbs(link))
+            if (!PATH.isAbs(link)) {
               link = PATH.dirname(current_path) + "/" + link;
+            }
             path = link + "/" + parts.slice(i + 1).join("/");
             continue linkloop;
           }
@@ -1881,8 +1961,9 @@ async function ClientModule(moduleArg = {}) {
     },
     hashName(parentid, name) {
       var hash = 0;
-      for (var i = 0; i < name.length; i++)
+      for (var i = 0; i < name.length; i++) {
         hash = ((hash << 5) - hash + name.charCodeAt(i)) | 0;
+      }
       return ((parentid + hash) >>> 0) % FS.nameTable.length;
     },
     hashAddNode(node) {
@@ -1996,8 +2077,9 @@ async function ClientModule(moduleArg = {}) {
       if (!node) return 44;
       if (FS.isLink(node.mode)) return 32;
       var mode = FS.flagsToPermissionString(flags);
-      if (FS.isDir(node.mode))
+      if (FS.isDir(node.mode)) {
         if (mode !== "r" || flags & (512 | O_CREAT)) return 31;
+      }
       return FS.nodePermissions(node, mode);
     },
     checkOpExists(op, err) {
@@ -2005,8 +2087,9 @@ async function ClientModule(moduleArg = {}) {
       return op;
     },
     nextfd() {
-      for (var fd = 0; fd <= FS_MAX_OPEN_FDS; fd++)
+      for (var fd = 0; fd <= FS_MAX_OPEN_FDS; fd++) {
         if (!FS.streams[fd]) return fd;
+      }
       throw new FS.ErrnoError(33);
     },
     getStreamChecked(fd) {
@@ -2076,10 +2159,11 @@ async function ClientModule(moduleArg = {}) {
         populate = false;
       }
       FS.syncFSRequests++;
-      if (FS.syncFSRequests > 1)
+      if (FS.syncFSRequests > 1) {
         err(
           `warning: ${FS.syncFSRequests} FS.syncfs operations in flight at once, probably just doing extra work`,
         );
+      }
       var mounts = FS.getMounts(FS.root.mount);
       var completed = 0;
       function doCallback(errCode) {
@@ -2097,9 +2181,10 @@ async function ClientModule(moduleArg = {}) {
         }
         if (++completed >= mounts.length) doCallback(null);
       }
-      for (var mount of mounts)
+      for (var mount of mounts) {
         if (mount.type.syncfs) mount.type.syncfs(mount, populate, done);
         else done(null);
+      }
     },
     mount(type, opts, mountpoint) {
       if (typeof type === "string") throw type;
@@ -2131,12 +2216,13 @@ async function ClientModule(moduleArg = {}) {
       var node = lookup.node;
       var mount = node.mounted;
       var mounts = FS.getMounts(mount);
-      for (var [hash, current] of Object.entries(FS.nameTable))
+      for (var [hash, current] of Object.entries(FS.nameTable)) {
         while (current) {
           var next = current.name_next;
           if (mounts.includes(current.mount)) FS.destroyNode(current);
           current = next;
         }
+      }
       node.mounted = null;
       var idx = node.mount.mounts.indexOf(mount);
       assert(idx !== -1);
@@ -2175,8 +2261,9 @@ async function ClientModule(moduleArg = {}) {
         flags: 2,
         namelen: 255,
       };
-      if (node.node_ops.statfs)
+      if (node.node_ops.statfs) {
         Object.assign(rtn, node.node_ops.statfs(node.mount.opts.root));
+      }
       return rtn;
     },
     create(path, mode = 438) {
@@ -2262,8 +2349,9 @@ async function ClientModule(moduleArg = {}) {
         : FS.mayCreate(new_dir, new_name);
       if (errCode) throw new FS.ErrnoError(errCode);
       if (!old_dir.node_ops.rename) throw new FS.ErrnoError(63);
-      if (FS.isMountpoint(old_node) || (new_node && FS.isMountpoint(new_node)))
+      if (FS.isMountpoint(old_node) || (new_node && FS.isMountpoint(new_node))) {
         throw new FS.ErrnoError(10);
+      }
       if (new_dir !== old_dir) {
         errCode = FS.nodePermissions(old_dir, "w");
         if (errCode) throw new FS.ErrnoError(errCode);
@@ -2393,8 +2481,9 @@ async function ClientModule(moduleArg = {}) {
     },
     ftruncate(fd, len) {
       var stream = FS.getStreamChecked(fd);
-      if (len < 0 || (stream.flags & 2097155) === 0)
+      if (len < 0 || (stream.flags & 2097155) === 0) {
         throw new FS.ErrnoError(EINVAL);
+      }
       FS.doTruncate(stream, stream.node, len);
     },
     utime(path, atime, mtime, dontFollow = false) {
@@ -2419,7 +2508,7 @@ async function ClientModule(moduleArg = {}) {
         path = lookup.path;
       }
       var created = false;
-      if (flags & O_CREAT)
+      if (flags & O_CREAT) {
         if (node) {
           if (flags & 128) throw new FS.ErrnoError(20);
         } else if (isDirPath) throw new FS.ErrnoError(31);
@@ -2427,6 +2516,7 @@ async function ClientModule(moduleArg = {}) {
           node = FS.mknod(path, mode | 511, 0);
           created = true;
         }
+      }
       if (!node) throw new FS.ErrnoError(44);
       if (FS.isChrdev(node.mode)) flags &= -513;
       if (flags & 65536 && !FS.isDir(node.mode)) throw new FS.ErrnoError(54);
@@ -2468,10 +2558,12 @@ async function ClientModule(moduleArg = {}) {
     },
     llseek(stream, offset, whence) {
       if (FS.isClosed(stream)) throw new FS.ErrnoError(EBADF);
-      if (!stream.seekable || !stream.stream_ops.llseek)
+      if (!stream.seekable || !stream.stream_ops.llseek) {
         throw new FS.ErrnoError(70);
-      if (whence != SEEK_SET && whence != 1 && whence != 2)
+      }
+      if (whence != SEEK_SET && whence != 1 && whence != 2) {
         throw new FS.ErrnoError(EINVAL);
+      }
       stream.position = stream.stream_ops.llseek(stream, offset, whence);
       stream.ungotten = [];
       return stream.position;
@@ -2520,8 +2612,9 @@ async function ClientModule(moduleArg = {}) {
       return bytesWritten;
     },
     mmap(stream, length, position, prot, flags) {
-      if (prot & PROT_WRITE && !(flags & 2) && (stream.flags & 2097155) !== 2)
+      if (prot & PROT_WRITE && !(flags & 2) && (stream.flags & 2097155) !== 2) {
         throw new FS.ErrnoError(2);
+      }
       if ((stream.flags & 2097155) === 1) throw new FS.ErrnoError(2);
       if (!stream.stream_ops.mmap) throw new FS.ErrnoError(43);
       if (!length) throw new FS.ErrnoError(EINVAL);
@@ -2539,8 +2632,9 @@ async function ClientModule(moduleArg = {}) {
     readFile(path, opts = {}) {
       opts.flags ??= 0;
       opts.encoding ??= "binary";
-      if (opts.encoding !== "utf8" && opts.encoding !== "binary")
+      if (opts.encoding !== "utf8" && opts.encoding !== "binary") {
         abort(`Invalid encoding type "${opts.encoding}"`);
+      }
       var stream = FS.open(path, opts.flags);
       var stat = FS.stat(path);
       var length = stat.size;
@@ -2787,12 +2881,13 @@ async function ClientModule(moduleArg = {}) {
           return bytesRead;
         },
         write(stream, buffer, offset, length, pos) {
-          for (var i = 0; i < length; i++)
+          for (var i = 0; i < length; i++) {
             try {
               output(buffer[offset + i]);
             } catch (e) {
               throw new FS.ErrnoError(29);
             }
+          }
           if (length) stream.node.mtime = stream.node.ctime = Date.now();
           return i;
         },
@@ -2801,16 +2896,17 @@ async function ClientModule(moduleArg = {}) {
     },
     forceLoadFile(obj) {
       if (obj.isDevice || obj.isFolder || obj.link || obj.contents) return true;
-      if (globalThis.XMLHttpRequest)
+      if (globalThis.XMLHttpRequest) {
         abort(
           "Lazy loading should have been performed (contents set) in createLazyFile, but it was not. Lazy loading only works in web workers. Use --embed-file or --preload-file in emcc on the main thread.",
         );
-      else
+      } else {
         try {
           obj.contents = readBinary(obj.url);
         } catch (e) {
           throw new FS.ErrnoError(29);
         }
+      }
     },
     createLazyFile(parent, name, url, canRead, canWrite) {
       class LazyUint8Array {
@@ -2829,37 +2925,42 @@ async function ClientModule(moduleArg = {}) {
           var xhr = new XMLHttpRequest();
           xhr.open("HEAD", url, false);
           xhr.send(null);
-          if (!((xhr.status >= 200 && xhr.status < 300) || xhr.status === 304))
+          if (!((xhr.status >= 200 && xhr.status < 300) || xhr.status === 304)) {
             abort(`Couldn't load ${url}. Status: ${xhr.status}`);
+          }
           var datalength = Number(xhr.getResponseHeader("Content-length"));
           var header;
-          var hasByteServing =
-            (header = xhr.getResponseHeader("Accept-Ranges")) &&
-            header === "bytes";
-          var usesGzip =
-            (header = xhr.getResponseHeader("Content-Encoding")) &&
-            header === "gzip";
+          var hasByteServing = (header = xhr.getResponseHeader("Accept-Ranges"))
+            && header === "bytes";
+          var usesGzip = (header = xhr.getResponseHeader("Content-Encoding"))
+            && header === "gzip";
           var chunkSize = 1048576;
           if (!hasByteServing) chunkSize = datalength;
           var doXHR = (from, to) => {
-            if (from > to)
+            if (from > to) {
               abort(`invalid range (${from}, ${to}) or no bytes requested!`);
-            if (to > datalength - 1)
+            }
+            if (to > datalength - 1) {
               abort(`only ${datalength} bytes available! programmer error!`);
+            }
             var xhr = new XMLHttpRequest();
             xhr.open("GET", url, false);
-            if (datalength !== chunkSize)
+            if (datalength !== chunkSize) {
               xhr.setRequestHeader("Range", `bytes=${from}-${to}`);
+            }
             xhr.responseType = "arraybuffer";
-            if (xhr.overrideMimeType)
+            if (xhr.overrideMimeType) {
               xhr.overrideMimeType("text/plain; charset=x-user-defined");
+            }
             xhr.send(null);
             if (
               !((xhr.status >= 200 && xhr.status < 300) || xhr.status === 304)
-            )
+            ) {
               abort(`Couldn't load ${url}. Status: ${xhr.status}`);
-            if (xhr.response !== void 0)
+            }
+            if (xhr.response !== void 0) {
               return new Uint8Array(xhr.response || []);
+            }
             return intArrayFromString(xhr.responseText ?? "", true);
           };
           var lazyArray = this;
@@ -2867,10 +2968,12 @@ async function ClientModule(moduleArg = {}) {
             var start = chunkNum * chunkSize;
             var end = (chunkNum + 1) * chunkSize - 1;
             end = Math.min(end, datalength - 1);
-            if (typeof lazyArray.chunks[chunkNum] === "undefined")
+            if (typeof lazyArray.chunks[chunkNum] === "undefined") {
               lazyArray.chunks[chunkNum] = doXHR(start, end);
-            if (typeof lazyArray.chunks[chunkNum] === "undefined")
+            }
+            if (typeof lazyArray.chunks[chunkNum] === "undefined") {
               abort("doXHR failed!");
+            }
             return lazyArray.chunks[chunkNum];
           });
           if (usesGzip || !datalength) {
@@ -2895,10 +2998,11 @@ async function ClientModule(moduleArg = {}) {
         }
       }
       if (globalThis.XMLHttpRequest) {
-        if (!ENVIRONMENT_IS_WORKER)
+        if (!ENVIRONMENT_IS_WORKER) {
           abort(
             "Cannot do synchronous binary XHRs outside webworkers in modern browsers. Use --embed-file or --preload-file in emcc",
           );
+        }
         var lazyArray = new LazyUint8Array();
         var properties = { isDevice: false, contents: lazyArray };
       } else properties = { isDevice: false, url };
@@ -2910,28 +3014,32 @@ async function ClientModule(moduleArg = {}) {
       }
       Object.defineProperties(node, {
         usedBytes: {
-          get: function () {
+          get: function() {
             return this.contents.length;
           },
         },
       });
       var stream_ops = {};
-      for (const [key, fn] of Object.entries(node.stream_ops))
+      for (const [key, fn] of Object.entries(node.stream_ops)) {
         stream_ops[key] = (...args) => {
           FS.forceLoadFile(node);
           return fn(...args);
         };
+      }
       function writeChunks(stream, buffer, offset, length, position) {
         var contents = stream.node.contents;
         if (position >= contents.length) return 0;
         var size = Math.min(contents.length - position, length);
         assert(size >= 0);
-        if (contents.slice)
-          for (var i = 0; i < size; i++)
+        if (contents.slice) {
+          for (var i = 0; i < size; i++) {
             buffer[offset + i] = contents[position + i];
-        else
-          for (i = 0; i < size; i++)
+          }
+        } else {
+          for (i = 0; i < size; i++) {
             buffer[offset + i] = contents.get(position + i);
+          }
+        }
         return size;
       }
       stream_ops.read = (stream, buffer, offset, length, position) => {
@@ -3033,8 +3141,9 @@ async function ClientModule(moduleArg = {}) {
   }
   const O_CLOEXEC = 524288;
   function ___syscall_dup3(fd, newfd, flags) {
-    if (ENVIRONMENT_IS_PTHREAD)
+    if (ENVIRONMENT_IS_PTHREAD) {
       return proxyToMainThread(3, 0, 1, fd, newfd, flags);
+    }
     try {
       if (fd === newfd) return -EINVAL;
       if (flags & ~O_CLOEXEC) return -EINVAL;
@@ -3071,8 +3180,9 @@ async function ClientModule(moduleArg = {}) {
     return ret;
   };
   function ___syscall_fcntl64(fd, cmd, varargs) {
-    if (ENVIRONMENT_IS_PTHREAD)
+    if (ENVIRONMENT_IS_PTHREAD) {
       return proxyToMainThread(4, 0, 1, fd, cmd, varargs);
+    }
     SYSCALLS.varargs = varargs;
     try {
       var stream = SYSCALLS.getStreamFromFD(fd);
@@ -3134,8 +3244,9 @@ async function ClientModule(moduleArg = {}) {
   const TIOCSPGRP = 21520;
   const TIOCSWINSZ = 21524;
   function ___syscall_ioctl(fd, op, varargs) {
-    if (ENVIRONMENT_IS_PTHREAD)
+    if (ENVIRONMENT_IS_PTHREAD) {
       return proxyToMainThread(6, 0, 1, fd, op, varargs);
+    }
     SYSCALLS.varargs = varargs;
     try {
       var stream = SYSCALLS.getStreamFromFD(fd);
@@ -3152,8 +3263,9 @@ async function ClientModule(moduleArg = {}) {
             (growMemViews(), HEAP32)[(argp + 4) >> 2] = termios.c_oflag || 0;
             (growMemViews(), HEAP32)[(argp + 8) >> 2] = termios.c_cflag || 0;
             (growMemViews(), HEAP32)[(argp + 12) >> 2] = termios.c_lflag || 0;
-            for (var i = 0; i < NCCS; i++)
+            for (var i = 0; i < NCCS; i++) {
               (growMemViews(), HEAP8)[argp + i + 17] = termios.c_cc[i] || 0;
+            }
             return 0;
           }
           return 0;
@@ -3173,8 +3285,9 @@ async function ClientModule(moduleArg = {}) {
             var c_cflag = (growMemViews(), HEAP32)[(argp + 8) >> 2];
             var c_lflag = (growMemViews(), HEAP32)[(argp + 12) >> 2];
             var c_cc = [];
-            for (i = 0; i < NCCS; i++)
+            for (i = 0; i < NCCS; i++) {
               c_cc.push((growMemViews(), HEAP8)[argp + i + 17]);
+            }
             return stream.tty.ops.ioctl_tcsets(stream.tty, op, {
               c_iflag,
               c_oflag,
@@ -3233,8 +3346,9 @@ async function ClientModule(moduleArg = {}) {
   const AT_NO_AUTOMOUNT = 2048;
   const AT_SYMLINK_NOFOLLOW = 256;
   function ___syscall_newfstatat(dirfd, path, buf, flags) {
-    if (ENVIRONMENT_IS_PTHREAD)
+    if (ENVIRONMENT_IS_PTHREAD) {
       return proxyToMainThread(8, 0, 1, dirfd, path, buf, flags);
+    }
     try {
       path = SYSCALLS.getStr(path);
       var nofollow = flags & AT_SYMLINK_NOFOLLOW;
@@ -3249,8 +3363,9 @@ async function ClientModule(moduleArg = {}) {
     }
   }
   function ___syscall_openat(dirfd, path, flags, varargs) {
-    if (ENVIRONMENT_IS_PTHREAD)
+    if (ENVIRONMENT_IS_PTHREAD) {
       return proxyToMainThread(9, 0, 1, dirfd, path, flags, varargs);
+    }
     SYSCALLS.varargs = varargs;
     try {
       path = SYSCALLS.getStr(path);
@@ -3264,8 +3379,9 @@ async function ClientModule(moduleArg = {}) {
     }
   }
   function ___syscall_renameat(olddirfd, oldpath, newdirfd, newpath) {
-    if (ENVIRONMENT_IS_PTHREAD)
+    if (ENVIRONMENT_IS_PTHREAD) {
       return proxyToMainThread(10, 0, 1, olddirfd, oldpath, newdirfd, newpath);
+    }
     try {
       oldpath = SYSCALLS.getStr(oldpath);
       newpath = SYSCALLS.getStr(newpath);
@@ -3290,8 +3406,9 @@ async function ClientModule(moduleArg = {}) {
   }
   const AT_REMOVEDIR = 512;
   function ___syscall_unlinkat(dirfd, path, flags) {
-    if (ENVIRONMENT_IS_PTHREAD)
+    if (ENVIRONMENT_IS_PTHREAD) {
       return proxyToMainThread(12, 0, 1, dirfd, path, flags);
+    }
     try {
       path = SYSCALLS.getStr(path);
       path = SYSCALLS.calculateAt(dirfd, path);
@@ -3325,15 +3442,18 @@ async function ClientModule(moduleArg = {}) {
   var embindRepr = (v) => {
     if (v === null) return "null";
     var t = typeof v;
-    if (t === "object" || t === "array" || t === "function")
+    if (t === "object" || t === "array" || t === "function") {
       return v.toString();
-    else return "" + v;
+    } else return "" + v;
   };
   var assertIntegerRange = (typeName, value, minRange, maxRange) => {
-    if (value < minRange || value > maxRange)
+    if (value < minRange || value > maxRange) {
       throw new TypeError(
-        `Passing a number "${embindRepr(value)}" from JS side to C/C++ side to an argument of type "${typeName}", which is outside the valid range [${minRange}, ${maxRange}]!`,
+        `Passing a number "${
+          embindRepr(value)
+        }" from JS side to C/C++ side to an argument of type "${typeName}", which is outside the valid range [${minRange}, ${maxRange}]!`,
       );
+    }
   };
   var HEAPU16;
   var HEAPU64;
@@ -3373,13 +3493,15 @@ async function ClientModule(moduleArg = {}) {
   var typeDependencies = {};
   function sharedRegisterType(typeID, registeredInstance, options = {}) {
     var name = registeredInstance.name;
-    if (!typeID)
+    if (!typeID) {
       throwBindingError(
         `type "${name}" must have a positive integer typeid pointer`,
       );
-    if (registeredTypes[typeID])
+    }
+    if (registeredTypes[typeID]) {
       if (options.ignoreDuplicateRegistrations) return;
       else throwBindingError(`Cannot register type '${name}' twice`);
+    }
     registeredTypes[typeID] = registeredInstance;
     delete typeDependencies[typeID];
     if (awaitingDependencies[typeID]) {
@@ -3405,10 +3527,11 @@ async function ClientModule(moduleArg = {}) {
       fromWireType,
       toWireType: (destructors, value) => {
         if (typeof value === "number") value = BigInt(value);
-        else if (typeof value !== "bigint")
+        else if (typeof value !== "bigint") {
           throw new TypeError(
             `Cannot convert "${embindRepr(value)}" to ${name}`,
           );
+        }
         assertIntegerRange(name, value, minRange, maxRange);
         return value;
       },
@@ -3423,13 +3546,13 @@ async function ClientModule(moduleArg = {}) {
     name = AsciiToString(name);
     registerType(typeID, {
       name,
-      fromWireType: function (wt) {
+      fromWireType: function(wt) {
         return !!wt;
       },
-      toWireType: function (destructors, o) {
+      toWireType: function(destructors, o) {
         return o ? trueValue : falseValue;
       },
-      readValueFromPointer: function (pointer) {
+      readValueFromPointer: function(pointer) {
         return this.fromWireType((growMemViews(), HEAPU8)[pointer]);
       },
     });
@@ -3464,12 +3587,14 @@ async function ClientModule(moduleArg = {}) {
     throw new InternalError(message);
   };
   var makeClassHandle = (prototype, record) => {
-    if (!record.ptrType || !record.ptr)
+    if (!record.ptrType || !record.ptr) {
       throwInternalError("makeClassHandle requires ptr and ptrType");
+    }
     var hasSmartPtrType = !!record.smartPtrType;
     var hasSmartPtr = !!record.smartPtr;
-    if (hasSmartPtrType !== hasSmartPtr)
+    if (hasSmartPtrType !== hasSmartPtr) {
       throwInternalError("Both smartPtrType and smartPtr must be specified");
+    }
     record.count = { value: 1 };
     return attachFinalizer(
       Object.create(prototype, { $$: { value: record, writable: true } }),
@@ -3486,7 +3611,7 @@ async function ClientModule(moduleArg = {}) {
       this.registeredClass,
       rawPointer,
     );
-    if (void 0 !== registeredInstance)
+    if (void 0 !== registeredInstance) {
       if (0 === registeredInstance.$$.count.value) {
         registeredInstance.$$.ptr = rawPointer;
         registeredInstance.$$.smartPtr = ptr;
@@ -3496,19 +3621,21 @@ async function ClientModule(moduleArg = {}) {
         this.destructor(ptr);
         return rv;
       }
+    }
     function makeDefaultHandle() {
-      if (this.isSmartPointer)
+      if (this.isSmartPointer) {
         return makeClassHandle(this.registeredClass.instancePrototype, {
           ptrType: this.pointeeType,
           ptr: rawPointer,
           smartPtrType: this,
           smartPtr: ptr,
         });
-      else
+      } else {
         return makeClassHandle(this.registeredClass.instancePrototype, {
           ptrType: this,
           ptr,
         });
+      }
     }
     var actualType = this.registeredClass.getActualType(rawPointer);
     var registeredPointerRecord = registeredPointers[actualType];
@@ -3522,18 +3649,19 @@ async function ClientModule(moduleArg = {}) {
       toType.registeredClass,
     );
     if (dp === null) return makeDefaultHandle.call(this);
-    if (this.isSmartPointer)
+    if (this.isSmartPointer) {
       return makeClassHandle(toType.registeredClass.instancePrototype, {
         ptrType: toType,
         ptr: dp,
         smartPtrType: this,
         smartPtr: ptr,
       });
-    else
+    } else {
       return makeClassHandle(toType.registeredClass.instancePrototype, {
         ptrType: toType,
         ptr: dp,
       });
+    }
   }
   var finalizationRegistry = false;
   var detachFinalizer = () => {};
@@ -3562,10 +3690,13 @@ async function ClientModule(moduleArg = {}) {
         var info = { $$ };
         var cls = $$.ptrType.registeredClass;
         var err = new Error(
-          `Embind found a leaked C++ instance ${cls.name} <${ptrToString($$.ptr)}>.\nWe'll free it automatically in this case, but this functionality is not reliable across various environments.\nMake sure to invoke .delete() manually once you're done with the instance instead.\nOriginally allocated`,
+          `Embind found a leaked C++ instance ${cls.name} <${
+            ptrToString($$.ptr)
+          }>.\nWe'll free it automatically in this case, but this functionality is not reliable across various environments.\nMake sure to invoke .delete() manually once you're done with the instance instead.\nOriginally allocated`,
         );
-        if ("captureStackTrace" in Error)
+        if ("captureStackTrace" in Error) {
           Error.captureStackTrace(err, RegisteredPointer_fromWireType);
+        }
         info.leakWarning = err.stack.replace(/^Error: /, "");
         finalizationRegistry.register(handle, info, handle);
       }
@@ -3593,7 +3724,7 @@ async function ClientModule(moduleArg = {}) {
   });
   var throwInstanceAlreadyDeleted = (obj) => {
     throwBindingError(
-      (function (handle) {
+      (function(handle) {
         return handle.$$.ptrType.registeredClass.name;
       })(obj) + " instance already deleted",
     );
@@ -3621,10 +3752,11 @@ async function ClientModule(moduleArg = {}) {
   }
   var upcastPointer = (ptr, ptrClass, desiredClass) => {
     while (ptrClass !== desiredClass) {
-      if (!ptrClass.upcast)
+      if (!ptrClass.upcast) {
         throwBindingError(
           `Expected null or instance of ${desiredClass.name}, got an instance of ${ptrClass.name}`,
         );
+      }
       ptr = ptrClass.upcast(ptr);
       ptrClass = ptrClass.baseClass;
     }
@@ -3632,18 +3764,21 @@ async function ClientModule(moduleArg = {}) {
   };
   function constNoSmartPtrRawPointerToWireType(destructors, handle) {
     if (handle === null) {
-      if (this.isReference)
+      if (this.isReference) {
         throwBindingError(`null is not a valid ${this.name}`);
+      }
       return 0;
     }
-    if (!handle.$$)
+    if (!handle.$$) {
       throwBindingError(
         `Cannot pass "${embindRepr(handle)}" as a ${this.name}`,
       );
-    if (!handle.$$.ptr)
+    }
+    if (!handle.$$.ptr) {
       throwBindingError(
         `Cannot pass deleted object as a pointer of type ${this.name}`,
       );
+    }
     var handleClass = handle.$$.ptrType.registeredClass;
     var ptr = upcastPointer(handle.$$.ptr, handleClass, this.registeredClass);
     return ptr;
@@ -3652,8 +3787,9 @@ async function ClientModule(moduleArg = {}) {
   var emval_handles = [0, 1, , 1, null, 1, true, 1, false, 1];
   var Emval = {
     toValue: (handle) => {
-      if (!handle)
+      if (!handle) {
         throwBindingError(`Cannot use deleted val. handle = ${handle}`);
+      }
       assert(
         handle === 2 || (emval_handles[handle] !== void 0 && handle % 2 === 0),
         `invalid handle: ${handle}`,
@@ -3682,38 +3818,48 @@ async function ClientModule(moduleArg = {}) {
   function genericPointerToWireType(destructors, handle) {
     var ptr;
     if (handle === null) {
-      if (this.isReference)
+      if (this.isReference) {
         throwBindingError(`null is not a valid ${this.name}`);
+      }
       if (this.isSmartPointer) {
         ptr = this.rawConstructor();
         if (destructors !== null) destructors.push(this.rawDestructor, ptr);
         return ptr;
       } else return 0;
     }
-    if (!handle || !handle.$$)
+    if (!handle || !handle.$$) {
       throwBindingError(
         `Cannot pass "${embindRepr(handle)}" as a ${this.name}`,
       );
-    if (!handle.$$.ptr)
+    }
+    if (!handle.$$.ptr) {
       throwBindingError(
         `Cannot pass deleted object as a pointer of type ${this.name}`,
       );
-    if (!this.isConst && handle.$$.ptrType.isConst)
+    }
+    if (!this.isConst && handle.$$.ptrType.isConst) {
       throwBindingError(
-        `Cannot convert argument of type ${handle.$$.smartPtrType ? handle.$$.smartPtrType.name : handle.$$.ptrType.name} to parameter type ${this.name}`,
+        `Cannot convert argument of type ${
+          handle.$$.smartPtrType ? handle.$$.smartPtrType.name : handle.$$.ptrType.name
+        } to parameter type ${this.name}`,
       );
+    }
     var handleClass = handle.$$.ptrType.registeredClass;
     ptr = upcastPointer(handle.$$.ptr, handleClass, this.registeredClass);
     if (this.isSmartPointer) {
-      if (void 0 === handle.$$.smartPtr)
+      if (void 0 === handle.$$.smartPtr) {
         throwBindingError("Passing raw pointer to smart pointer is illegal");
+      }
       switch (this.sharingPolicy) {
         case 0:
           if (handle.$$.smartPtrType === this) ptr = handle.$$.smartPtr;
-          else
+          else {
             throwBindingError(
-              `Cannot convert argument of type ${handle.$$.smartPtrType ? handle.$$.smartPtrType.name : handle.$$.ptrType.name} to parameter type ${this.name}`,
+              `Cannot convert argument of type ${
+                handle.$$.smartPtrType ? handle.$$.smartPtrType.name : handle.$$.ptrType.name
+              } to parameter type ${this.name}`,
             );
+          }
           break;
         case 1:
           ptr = handle.$$.smartPtr;
@@ -3740,22 +3886,26 @@ async function ClientModule(moduleArg = {}) {
   }
   function nonConstNoSmartPtrRawPointerToWireType(destructors, handle) {
     if (handle === null) {
-      if (this.isReference)
+      if (this.isReference) {
         throwBindingError(`null is not a valid ${this.name}`);
+      }
       return 0;
     }
-    if (!handle.$$)
+    if (!handle.$$) {
       throwBindingError(
         `Cannot pass "${embindRepr(handle)}" as a ${this.name}`,
       );
-    if (!handle.$$.ptr)
+    }
+    if (!handle.$$.ptr) {
       throwBindingError(
         `Cannot pass deleted object as a pointer of type ${this.name}`,
       );
-    if (handle.$$.ptrType.isConst)
+    }
+    if (handle.$$.ptrType.isConst) {
       throwBindingError(
         `Cannot convert argument of type ${handle.$$.ptrType.name} to parameter type ${this.name}`,
       );
+    }
     var handleClass = handle.$$.ptrType.registeredClass;
     var ptr = upcastPointer(handle.$$.ptr, handleClass, this.registeredClass);
     return ptr;
@@ -3784,37 +3934,40 @@ async function ClientModule(moduleArg = {}) {
     this.rawConstructor = rawConstructor;
     this.rawShare = rawShare;
     this.rawDestructor = rawDestructor;
-    if (!isSmartPointer && registeredClass.baseClass === void 0)
+    if (!isSmartPointer && registeredClass.baseClass === void 0) {
       if (isConst) this.toWireType = constNoSmartPtrRawPointerToWireType;
       else this.toWireType = nonConstNoSmartPtrRawPointerToWireType;
-    else {
+    } else {
       this.toWireType = genericPointerToWireType;
       if (isSmartPointer) this.usesDestructor = true;
     }
   }
-  var createNamedFunction = (name, func) =>
-    Object.defineProperty(func, "name", { value: name });
+  var createNamedFunction = (name, func) => Object.defineProperty(func, "name", { value: name });
   var embind__requireFunction = (signature, rawFunction, isAsync = false) => {
     assert(!isAsync, "async bindings are only supported with JSPI");
     signature = AsciiToString(signature);
-    var fp = (function () {
+    var fp = (function() {
       var rtn = getWasmTableEntry(rawFunction);
       return rtn;
     })();
-    if (typeof fp !== "function")
+    if (typeof fp !== "function") {
       throwBindingError(
         `unknown function pointer with signature ${signature}: ${rawFunction}`,
       );
+    }
     return fp;
   };
   var ensureOverloadTable = (proto, methodName, humanName) => {
     if (void 0 === proto[methodName].overloadTable) {
       var prevFunc = proto[methodName];
-      proto[methodName] = function (...args) {
-        if (!proto[methodName].overloadTable[args.length])
+      proto[methodName] = function(...args) {
+        if (!proto[methodName].overloadTable[args.length]) {
           throwBindingError(
-            `Function '${humanName}' called with an invalid number of arguments (${args.length}) - expects one of (${proto[methodName].overloadTable})!`,
+            `Function '${humanName}' called with an invalid number of arguments (${args.length}) - expects one of (${
+              proto[methodName].overloadTable
+            })!`,
           );
+        }
         return proto[methodName].overloadTable[args.length].apply(this, args);
       };
       proto[methodName].overloadTable = [];
@@ -3825,16 +3978,18 @@ async function ClientModule(moduleArg = {}) {
   var exposePublicSymbol = (name, value, numArguments) => {
     if (hasOwn(Module, name)) {
       if (
-        void 0 === numArguments ||
-        (void 0 !== Module[name].overloadTable &&
-          void 0 !== Module[name].overloadTable[numArguments])
-      )
+        void 0 === numArguments
+        || (void 0 !== Module[name].overloadTable
+          && void 0 !== Module[name].overloadTable[numArguments])
+      ) {
         throwBindingError(`Cannot register public name '${name}' twice`);
+      }
       ensureOverloadTable(Module, name, name);
-      if (Module[name].overloadTable[numArguments])
+      if (Module[name].overloadTable[numArguments]) {
         throwBindingError(
           `Cannot register multiple overloads of a function with the same number of arguments (${numArguments})!`,
         );
+      }
       Module[name].overloadTable[numArguments] = value;
     } else {
       Module[name] = value;
@@ -3849,11 +4004,12 @@ async function ClientModule(moduleArg = {}) {
     return name;
   };
   var replacePublicSymbol = (name, value, numArguments) => {
-    if (!hasOwn(Module, name))
+    if (!hasOwn(Module, name)) {
       throwInternalError("Replacing nonexistent public symbol");
-    if (void 0 !== Module[name].overloadTable && void 0 !== numArguments)
+    }
+    if (void 0 !== Module[name].overloadTable && void 0 !== numArguments) {
       Module[name].overloadTable[numArguments] = value;
-    else {
+    } else {
       Module[name] = value;
       Module[name].argCount = numArguments;
     }
@@ -3890,25 +4046,29 @@ async function ClientModule(moduleArg = {}) {
     myTypes.forEach((type) => (typeDependencies[type] = dependentTypes));
     function onComplete(typeConverters) {
       var myTypeConverters = getTypeConverters(typeConverters);
-      if (myTypeConverters.length !== myTypes.length)
+      if (myTypeConverters.length !== myTypes.length) {
         throwInternalError("Mismatched type converter count");
-      for (var i = 0; i < myTypes.length; ++i)
+      }
+      for (var i = 0; i < myTypes.length; ++i) {
         registerType(myTypes[i], myTypeConverters[i]);
+      }
     }
     var typeConverters = new Array(dependentTypes.length);
     var unregisteredTypes = [];
     var registered = 0;
-    for (let [i, dt] of dependentTypes.entries())
+    for (let [i, dt] of dependentTypes.entries()) {
       if (registeredTypes[dt]) typeConverters[i] = registeredTypes[dt];
       else {
         unregisteredTypes.push(dt);
         (awaitingDependencies[dt] ??= []).push(() => {
           typeConverters[i] = registeredTypes[dt];
           ++registered;
-          if (registered === unregisteredTypes.length)
+          if (registered === unregisteredTypes.length) {
             onComplete(typeConverters);
+          }
         });
       }
+    }
     if (0 === unregisteredTypes.length) onComplete(typeConverters);
   };
   var __embind_register_class = (
@@ -3935,7 +4095,7 @@ async function ClientModule(moduleArg = {}) {
     downcast &&= embind__requireFunction(downcastSignature, downcast);
     rawDestructor = embind__requireFunction(destructorSignature, rawDestructor);
     var legalFunctionName = makeLegalFunctionName(name);
-    exposePublicSymbol(legalFunctionName, function () {
+    exposePublicSymbol(legalFunctionName, function() {
       throwUnboundTypeError(`Cannot construct ${name} due to unbound types`, [
         baseClassTypeID,
       ]);
@@ -3951,16 +4111,21 @@ async function ClientModule(moduleArg = {}) {
           baseClass = base.registeredClass;
           basePrototype = baseClass.instancePrototype;
         } else basePrototype = ClassHandle.prototype;
-        var constructor = createNamedFunction(name, function (...args) {
-          if (Object.getPrototypeOf(this) !== instancePrototype)
+        var constructor = createNamedFunction(name, function(...args) {
+          if (Object.getPrototypeOf(this) !== instancePrototype) {
             throw new BindingError(`Use 'new' to construct ${name}`);
-          if (void 0 === registeredClass.constructor_body)
+          }
+          if (void 0 === registeredClass.constructor_body) {
             throw new BindingError(`${name} has no accessible constructor`);
+          }
           var body = registeredClass.constructor_body[args.length];
-          if (void 0 === body)
+          if (void 0 === body) {
             throw new BindingError(
-              `Tried to invoke ctor of ${name} with invalid number of parameters (${args.length}) - expected (${Object.keys(registeredClass.constructor_body).toString()}) parameters instead!`,
+              `Tried to invoke ctor of ${name} with invalid number of parameters (${args.length}) - expected (${
+                Object.keys(registeredClass.constructor_body).toString()
+              }) parameters instead!`,
             );
+          }
           return body.apply(this, args);
         });
         var instancePrototype = Object.create(basePrototype, {
@@ -4012,8 +4177,9 @@ async function ClientModule(moduleArg = {}) {
     );
   };
   function argsUseStackAlloc(argTypes) {
-    for (var i = 1; i < argTypes.length; ++i)
+    for (var i = 1; i < argTypes.length; ++i) {
       if (argTypes[i] !== null && argTypes[i].argStackAlloc) return true;
+    }
     return false;
   }
   function checkArgCount(
@@ -4024,8 +4190,7 @@ async function ClientModule(moduleArg = {}) {
     throwBindingError,
   ) {
     if (numArgs < minArgs || numArgs > maxArgs) {
-      var argCountMessage =
-        minArgs == maxArgs ? minArgs : `${minArgs} to ${maxArgs}`;
+      var argCountMessage = minArgs == maxArgs ? minArgs : `${minArgs} to ${maxArgs}`;
       throwBindingError(
         `function ${humanName} called with ${numArgs} arguments, expected ${argCountMessage}`,
       );
@@ -4047,7 +4212,7 @@ async function ClientModule(moduleArg = {}) {
     }
   };
   var invokerFunctions = {
-    fffn0: function (
+    fffn0: function(
       humanName,
       throwBindingError,
       invoker,
@@ -4059,14 +4224,15 @@ async function ClientModule(moduleArg = {}) {
       minArgs,
       maxArgs,
     ) {
-      if (arguments.length !== 10)
+      if (arguments.length !== 10) {
         throw new Error(
-          humanName +
-            "Expected 10 closure arguments " +
-            arguments.length +
-            " given.",
+          humanName
+            + "Expected 10 closure arguments "
+            + arguments.length
+            + " given.",
         );
-      return function () {
+      }
+      return function() {
         checkArgCount(
           arguments.length,
           minArgs,
@@ -4077,7 +4243,7 @@ async function ClientModule(moduleArg = {}) {
         invoker(fn);
       };
     },
-    ftfn0: function (
+    ftfn0: function(
       humanName,
       throwBindingError,
       invoker,
@@ -4089,14 +4255,15 @@ async function ClientModule(moduleArg = {}) {
       minArgs,
       maxArgs,
     ) {
-      if (arguments.length !== 10)
+      if (arguments.length !== 10) {
         throw new Error(
-          humanName +
-            "Expected 10 closure arguments " +
-            arguments.length +
-            " given.",
+          humanName
+            + "Expected 10 closure arguments "
+            + arguments.length
+            + " given.",
         );
-      return function () {
+      }
+      return function() {
         checkArgCount(
           arguments.length,
           minArgs,
@@ -4109,7 +4276,7 @@ async function ClientModule(moduleArg = {}) {
         return ret;
       };
     },
-    ftfn1: function (
+    ftfn1: function(
       humanName,
       throwBindingError,
       invoker,
@@ -4122,14 +4289,15 @@ async function ClientModule(moduleArg = {}) {
       minArgs,
       maxArgs,
     ) {
-      if (arguments.length !== 11)
+      if (arguments.length !== 11) {
         throw new Error(
-          humanName +
-            "Expected 11 closure arguments " +
-            arguments.length +
-            " given.",
+          humanName
+            + "Expected 11 closure arguments "
+            + arguments.length
+            + " given.",
         );
-      return function (arg0) {
+      }
+      return function(arg0) {
         checkArgCount(
           arguments.length,
           minArgs,
@@ -4143,7 +4311,7 @@ async function ClientModule(moduleArg = {}) {
         return ret;
       };
     },
-    ftfn2: function (
+    ftfn2: function(
       humanName,
       throwBindingError,
       invoker,
@@ -4157,14 +4325,15 @@ async function ClientModule(moduleArg = {}) {
       minArgs,
       maxArgs,
     ) {
-      if (arguments.length !== 12)
+      if (arguments.length !== 12) {
         throw new Error(
-          humanName +
-            "Expected 12 closure arguments " +
-            arguments.length +
-            " given.",
+          humanName
+            + "Expected 12 closure arguments "
+            + arguments.length
+            + " given.",
         );
-      return function (arg0, arg1) {
+      }
+      return function(arg0, arg1) {
         checkArgCount(
           arguments.length,
           minArgs,
@@ -4179,7 +4348,7 @@ async function ClientModule(moduleArg = {}) {
         return ret;
       };
     },
-    ftfn3: function (
+    ftfn3: function(
       humanName,
       throwBindingError,
       invoker,
@@ -4194,14 +4363,15 @@ async function ClientModule(moduleArg = {}) {
       minArgs,
       maxArgs,
     ) {
-      if (arguments.length !== 13)
+      if (arguments.length !== 13) {
         throw new Error(
-          humanName +
-            "Expected 13 closure arguments " +
-            arguments.length +
-            " given.",
+          humanName
+            + "Expected 13 closure arguments "
+            + arguments.length
+            + " given.",
         );
-      return function (arg0, arg1, arg2) {
+      }
+      return function(arg0, arg1, arg2) {
         checkArgCount(
           arguments.length,
           minArgs,
@@ -4217,7 +4387,7 @@ async function ClientModule(moduleArg = {}) {
         return ret;
       };
     },
-    ftfn4: function (
+    ftfn4: function(
       humanName,
       throwBindingError,
       invoker,
@@ -4233,14 +4403,15 @@ async function ClientModule(moduleArg = {}) {
       minArgs,
       maxArgs,
     ) {
-      if (arguments.length !== 14)
+      if (arguments.length !== 14) {
         throw new Error(
-          humanName +
-            "Expected 14 closure arguments " +
-            arguments.length +
-            " given.",
+          humanName
+            + "Expected 14 closure arguments "
+            + arguments.length
+            + " given.",
         );
-      return function (arg0, arg1, arg2, arg3) {
+      }
+      return function(arg0, arg1, arg2, arg3) {
         checkArgCount(
           arguments.length,
           minArgs,
@@ -4257,7 +4428,7 @@ async function ClientModule(moduleArg = {}) {
         return ret;
       };
     },
-    ftfn5: function (
+    ftfn5: function(
       humanName,
       throwBindingError,
       invoker,
@@ -4274,14 +4445,15 @@ async function ClientModule(moduleArg = {}) {
       minArgs,
       maxArgs,
     ) {
-      if (arguments.length !== 15)
+      if (arguments.length !== 15) {
         throw new Error(
-          humanName +
-            "Expected 15 closure arguments " +
-            arguments.length +
-            " given.",
+          humanName
+            + "Expected 15 closure arguments "
+            + arguments.length
+            + " given.",
         );
-      return function (arg0, arg1, arg2, arg3, arg4) {
+      }
+      return function(arg0, arg1, arg2, arg3, arg4) {
         checkArgCount(
           arguments.length,
           minArgs,
@@ -4306,7 +4478,7 @@ async function ClientModule(moduleArg = {}) {
         return ret;
       };
     },
-    tffn0: function (
+    tffn0: function(
       humanName,
       throwBindingError,
       invoker,
@@ -4318,14 +4490,15 @@ async function ClientModule(moduleArg = {}) {
       minArgs,
       maxArgs,
     ) {
-      if (arguments.length !== 10)
+      if (arguments.length !== 10) {
         throw new Error(
-          humanName +
-            "Expected 10 closure arguments " +
-            arguments.length +
-            " given.",
+          humanName
+            + "Expected 10 closure arguments "
+            + arguments.length
+            + " given.",
         );
-      return function () {
+      }
+      return function() {
         checkArgCount(
           arguments.length,
           minArgs,
@@ -4337,7 +4510,7 @@ async function ClientModule(moduleArg = {}) {
         invoker(fn, thisWired);
       };
     },
-    tffn1: function (
+    tffn1: function(
       humanName,
       throwBindingError,
       invoker,
@@ -4350,14 +4523,15 @@ async function ClientModule(moduleArg = {}) {
       minArgs,
       maxArgs,
     ) {
-      if (arguments.length !== 11)
+      if (arguments.length !== 11) {
         throw new Error(
-          humanName +
-            "Expected 11 closure arguments " +
-            arguments.length +
-            " given.",
+          humanName
+            + "Expected 11 closure arguments "
+            + arguments.length
+            + " given.",
         );
-      return function (arg0) {
+      }
+      return function(arg0) {
         checkArgCount(
           arguments.length,
           minArgs,
@@ -4370,7 +4544,7 @@ async function ClientModule(moduleArg = {}) {
         invoker(fn, thisWired, arg0Wired);
       };
     },
-    tffn13: function (
+    tffn13: function(
       humanName,
       throwBindingError,
       invoker,
@@ -4395,14 +4569,15 @@ async function ClientModule(moduleArg = {}) {
       minArgs,
       maxArgs,
     ) {
-      if (arguments.length !== 23)
+      if (arguments.length !== 23) {
         throw new Error(
-          humanName +
-            "Expected 23 closure arguments " +
-            arguments.length +
-            " given.",
+          humanName
+            + "Expected 23 closure arguments "
+            + arguments.length
+            + " given.",
         );
-      return function (
+      }
+      return function(
         arg0,
         arg1,
         arg2,
@@ -4457,7 +4632,7 @@ async function ClientModule(moduleArg = {}) {
         );
       };
     },
-    tffn2: function (
+    tffn2: function(
       humanName,
       throwBindingError,
       invoker,
@@ -4471,14 +4646,15 @@ async function ClientModule(moduleArg = {}) {
       minArgs,
       maxArgs,
     ) {
-      if (arguments.length !== 12)
+      if (arguments.length !== 12) {
         throw new Error(
-          humanName +
-            "Expected 12 closure arguments " +
-            arguments.length +
-            " given.",
+          humanName
+            + "Expected 12 closure arguments "
+            + arguments.length
+            + " given.",
         );
-      return function (arg0, arg1) {
+      }
+      return function(arg0, arg1) {
         checkArgCount(
           arguments.length,
           minArgs,
@@ -4492,7 +4668,7 @@ async function ClientModule(moduleArg = {}) {
         invoker(fn, thisWired, arg0Wired, arg1Wired);
       };
     },
-    ttfn0: function (
+    ttfn0: function(
       humanName,
       throwBindingError,
       invoker,
@@ -4504,14 +4680,15 @@ async function ClientModule(moduleArg = {}) {
       minArgs,
       maxArgs,
     ) {
-      if (arguments.length !== 10)
+      if (arguments.length !== 10) {
         throw new Error(
-          humanName +
-            "Expected 10 closure arguments " +
-            arguments.length +
-            " given.",
+          humanName
+            + "Expected 10 closure arguments "
+            + arguments.length
+            + " given.",
         );
-      return function () {
+      }
+      return function() {
         checkArgCount(
           arguments.length,
           minArgs,
@@ -4525,7 +4702,7 @@ async function ClientModule(moduleArg = {}) {
         return ret;
       };
     },
-    ttfn1: function (
+    ttfn1: function(
       humanName,
       throwBindingError,
       invoker,
@@ -4538,14 +4715,15 @@ async function ClientModule(moduleArg = {}) {
       minArgs,
       maxArgs,
     ) {
-      if (arguments.length !== 11)
+      if (arguments.length !== 11) {
         throw new Error(
-          humanName +
-            "Expected 11 closure arguments " +
-            arguments.length +
-            " given.",
+          humanName
+            + "Expected 11 closure arguments "
+            + arguments.length
+            + " given.",
         );
-      return function (arg0) {
+      }
+      return function(arg0) {
         checkArgCount(
           arguments.length,
           minArgs,
@@ -4560,7 +4738,7 @@ async function ClientModule(moduleArg = {}) {
         return ret;
       };
     },
-    ttfn2: function (
+    ttfn2: function(
       humanName,
       throwBindingError,
       invoker,
@@ -4574,14 +4752,15 @@ async function ClientModule(moduleArg = {}) {
       minArgs,
       maxArgs,
     ) {
-      if (arguments.length !== 12)
+      if (arguments.length !== 12) {
         throw new Error(
-          humanName +
-            "Expected 12 closure arguments " +
-            arguments.length +
-            " given.",
+          humanName
+            + "Expected 12 closure arguments "
+            + arguments.length
+            + " given.",
         );
-      return function (arg0, arg1) {
+      }
+      return function(arg0, arg1) {
         checkArgCount(
           arguments.length,
           minArgs,
@@ -4597,7 +4776,7 @@ async function ClientModule(moduleArg = {}) {
         return ret;
       };
     },
-    ttfn3: function (
+    ttfn3: function(
       humanName,
       throwBindingError,
       invoker,
@@ -4612,14 +4791,15 @@ async function ClientModule(moduleArg = {}) {
       minArgs,
       maxArgs,
     ) {
-      if (arguments.length !== 13)
+      if (arguments.length !== 13) {
         throw new Error(
-          humanName +
-            "Expected 13 closure arguments " +
-            arguments.length +
-            " given.",
+          humanName
+            + "Expected 13 closure arguments "
+            + arguments.length
+            + " given.",
         );
-      return function (arg0, arg1, arg2) {
+      }
+      return function(arg0, arg1, arg2) {
         checkArgCount(
           arguments.length,
           minArgs,
@@ -4636,7 +4816,7 @@ async function ClientModule(moduleArg = {}) {
         return ret;
       };
     },
-    ttfn4: function (
+    ttfn4: function(
       humanName,
       throwBindingError,
       invoker,
@@ -4652,14 +4832,15 @@ async function ClientModule(moduleArg = {}) {
       minArgs,
       maxArgs,
     ) {
-      if (arguments.length !== 14)
+      if (arguments.length !== 14) {
         throw new Error(
-          humanName +
-            "Expected 14 closure arguments " +
-            arguments.length +
-            " given.",
+          humanName
+            + "Expected 14 closure arguments "
+            + arguments.length
+            + " given.",
         );
-      return function (arg0, arg1, arg2, arg3) {
+      }
+      return function(arg0, arg1, arg2, arg3) {
         checkArgCount(
           arguments.length,
           minArgs,
@@ -4684,7 +4865,7 @@ async function ClientModule(moduleArg = {}) {
         return ret;
       };
     },
-    ttfn6: function (
+    ttfn6: function(
       humanName,
       throwBindingError,
       invoker,
@@ -4702,14 +4883,15 @@ async function ClientModule(moduleArg = {}) {
       minArgs,
       maxArgs,
     ) {
-      if (arguments.length !== 16)
+      if (arguments.length !== 16) {
         throw new Error(
-          humanName +
-            "Expected 16 closure arguments " +
-            arguments.length +
-            " given.",
+          humanName
+            + "Expected 16 closure arguments "
+            + arguments.length
+            + " given.",
         );
-      return function (arg0, arg1, arg2, arg3, arg4, arg5) {
+      }
+      return function(arg0, arg1, arg2, arg3, arg4, arg5) {
         checkArgCount(
           arguments.length,
           minArgs,
@@ -4740,8 +4922,9 @@ async function ClientModule(moduleArg = {}) {
     },
   };
   function usesDestructorStack(argTypes) {
-    for (var i = 1; i < argTypes.length; ++i)
+    for (var i = 1; i < argTypes.length; ++i) {
       if (argTypes[i]?.usesDestructor) return true;
+    }
     return false;
   }
   function craftInvokerFunction(
@@ -4753,10 +4936,11 @@ async function ClientModule(moduleArg = {}) {
     isAsync,
   ) {
     var argCount = argTypes.length;
-    if (argCount < 2)
+    if (argCount < 2) {
       throwBindingError(
         "argTypes array size mismatch! Must at least get return value and receiver (this) types!",
       );
+    }
     assert(!isAsync, "async bindings are only supported with JSPI");
     var isClassMethodFunc = argTypes[1] !== null && classType !== null;
     var needsDestructorStack = usesDestructorStack(argTypes);
@@ -4784,7 +4968,9 @@ async function ClientModule(moduleArg = {}) {
     }
     closureArgs.push(checkArgCount, minArgs, expectedArgCount);
     var cleanupMode = useStackFrame ? "s" : needsDestructorStack ? "d" : "n";
-    var signature = `${isClassMethodFunc ? "t" : "f"}${returns ? "t" : "f"}${isAsync ? "t" : "f"}${cleanupMode}${expectedArgCount}`;
+    var signature = `${isClassMethodFunc ? "t" : "f"}${returns ? "t" : "f"}${
+      isAsync ? "t" : "f"
+    }${cleanupMode}${expectedArgCount}`;
     var invokerFactory = invokerFunctions[signature];
     assert(
       invokerFactory,
@@ -4805,8 +4991,9 @@ async function ClientModule(moduleArg = {}) {
   };
   var heap32VectorToArray = (count, firstElement) => {
     var array = [];
-    for (var i = 0; i < count; i++)
+    for (var i = 0; i < count; i++) {
       array.push((growMemViews(), HEAPU32)[(firstElement + i * 4) >> 2]);
+    }
     return array;
   };
   var __embind_register_class_class_function = (
@@ -4832,8 +5019,9 @@ async function ClientModule(moduleArg = {}) {
           argTypeIDs,
         );
       }
-      if (methodName.startsWith("@@"))
+      if (methodName.startsWith("@@")) {
         methodName = Symbol[methodName.substring(2)];
+      }
       var proto = classType.registeredClass.constructor;
       if (void 0 === proto[methodName]) {
         unboundTypesHandler.argCount = argCount - 1;
@@ -4856,9 +5044,11 @@ async function ClientModule(moduleArg = {}) {
           func.argCount = argCount - 1;
           proto[methodName] = func;
         } else proto[methodName].overloadTable[argCount - 1] = func;
-        if (classType.registeredClass.__derivedClasses)
-          for (const derivedClass of classType.registeredClass.__derivedClasses)
+        if (classType.registeredClass.__derivedClasses) {
+          for (const derivedClass of classType.registeredClass.__derivedClasses) {
             derivedClass.constructor[methodName] ??= func;
+          }
+        }
         return [];
       });
       return [];
@@ -4878,12 +5068,16 @@ async function ClientModule(moduleArg = {}) {
     whenDependentTypesAreResolved([], [classTypeID], (classType) => {
       classType = classType[0];
       var humanName = `constructor ${classType.name}`;
-      if (void 0 === classType.registeredClass.constructor_body)
+      if (void 0 === classType.registeredClass.constructor_body) {
         classType.registeredClass.constructor_body = [];
-      if (void 0 !== classType.registeredClass.constructor_body[argCount - 1])
+      }
+      if (void 0 !== classType.registeredClass.constructor_body[argCount - 1]) {
         throw new BindingError(
-          `Cannot register multiple constructors with identical number of parameters (${argCount - 1}) for class '${classType.name}'! Overload resolution is currently only performed using the parameter count, not actual type info!`,
+          `Cannot register multiple constructors with identical number of parameters (${
+            argCount - 1
+          }) for class '${classType.name}'! Overload resolution is currently only performed using the parameter count, not actual type info!`,
         );
+      }
       classType.registeredClass.constructor_body[argCount - 1] = () => {
         throwUnboundTypeError(
           `Cannot construct ${classType.name} due to unbound types`,
@@ -4892,14 +5086,13 @@ async function ClientModule(moduleArg = {}) {
       };
       whenDependentTypesAreResolved([], argTypeIDs, (argTypes) => {
         argTypes.splice(1, 0, null);
-        classType.registeredClass.constructor_body[argCount - 1] =
-          craftInvokerFunction(
-            humanName,
-            argTypes,
-            null,
-            invoker,
-            rawConstructor,
-          );
+        classType.registeredClass.constructor_body[argCount - 1] = craftInvokerFunction(
+          humanName,
+          argTypes,
+          null,
+          invoker,
+          rawConstructor,
+        );
         return [];
       });
       return [];
@@ -4923,10 +5116,12 @@ async function ClientModule(moduleArg = {}) {
     whenDependentTypesAreResolved([], [classTypeID], (classType) => {
       classType = classType[0];
       var humanName = `${classType.name}.${methodName}`;
-      if (methodName.startsWith("@@"))
+      if (methodName.startsWith("@@")) {
         methodName = Symbol[methodName.substring(2)];
-      if (isPureVirtual)
+      }
+      if (isPureVirtual) {
         classType.registeredClass.pureVirtualFunctions.push(methodName);
+      }
       function unboundTypesHandler() {
         throwUnboundTypeError(
           `Cannot call ${humanName} due to unbound types`,
@@ -4936,10 +5131,10 @@ async function ClientModule(moduleArg = {}) {
       var proto = classType.registeredClass.instancePrototype;
       var method = proto[methodName];
       if (
-        void 0 === method ||
-        (void 0 === method.overloadTable &&
-          method.className !== classType.name &&
-          method.argCount === argCount - 2)
+        void 0 === method
+        || (void 0 === method.overloadTable
+          && method.className !== classType.name
+          && method.argCount === argCount - 2)
       ) {
         unboundTypesHandler.argCount = argCount - 2;
         unboundTypesHandler.className = classType.name;
@@ -4989,11 +5184,11 @@ async function ClientModule(moduleArg = {}) {
   var floatReadValueFromPointer = (name, width) => {
     switch (width) {
       case 4:
-        return function (pointer) {
+        return function(pointer) {
           return this.fromWireType((growMemViews(), HEAPF32)[pointer >> 2]);
         };
       case 8:
-        return function (pointer) {
+        return function(pointer) {
           return this.fromWireType((growMemViews(), HEAPF64)[pointer >> 3]);
         };
       default:
@@ -5006,8 +5201,9 @@ async function ClientModule(moduleArg = {}) {
       name,
       fromWireType: (value) => value,
       toWireType: (destructors, value) => {
-        if (typeof value !== "number" && typeof value !== "boolean")
+        if (typeof value !== "number" && typeof value !== "boolean") {
           throw new TypeError(`Cannot convert ${embindRepr(value)} to ${name}`);
+        }
         return value;
       },
       readValueFromPointer: floatReadValueFromPointer(name, size),
@@ -5026,10 +5222,11 @@ async function ClientModule(moduleArg = {}) {
       name,
       fromWireType,
       toWireType: (destructors, value) => {
-        if (typeof value !== "number" && typeof value !== "boolean")
+        if (typeof value !== "number" && typeof value !== "boolean") {
           throw new TypeError(
             `Cannot convert "${embindRepr(value)}" to ${name}`,
           );
+        }
         assertIntegerRange(name, value, minRange, maxRange);
         return value;
       },
@@ -5098,8 +5295,9 @@ async function ClientModule(moduleArg = {}) {
         if (true) str = UTF8ToString(payload, length, true);
         else {
           str = "";
-          for (var i = 0; i < length; ++i)
+          for (var i = 0; i < length; ++i) {
             str += String.fromCharCode((growMemViews(), HEAPU8)[payload + i]);
+          }
         }
         _free(value);
         return str;
@@ -5110,19 +5308,20 @@ async function ClientModule(moduleArg = {}) {
         var valueIsOfTypeString = typeof value === "string";
         if (
           !(
-            valueIsOfTypeString ||
-            (ArrayBuffer.isView(value) && value.BYTES_PER_ELEMENT == 1)
+            valueIsOfTypeString
+            || (ArrayBuffer.isView(value) && value.BYTES_PER_ELEMENT == 1)
           )
-        )
+        ) {
           throwBindingError("Cannot pass non-string to std::string");
+        }
         if ((true, valueIsOfTypeString)) length = lengthBytesUTF8(value);
         else length = value.length;
         var base = _malloc(4 + length + 1);
         var ptr = base + 4;
         (growMemViews(), HEAPU32)[base >> 2] = length;
-        if (valueIsOfTypeString)
+        if (valueIsOfTypeString) {
           if (true) stringToUTF8(value, ptr, length + 1);
-          else
+          else {
             for (var i = 0; i < length; ++i) {
               var charCode = value.charCodeAt(i);
               if (charCode > 255) {
@@ -5133,7 +5332,8 @@ async function ClientModule(moduleArg = {}) {
               }
               (growMemViews(), HEAPU8)[ptr + i] = charCode;
             }
-        else (growMemViews(), HEAPU8).set(value, ptr);
+          }
+        } else (growMemViews(), HEAPU8).set(value, ptr);
         return base;
       },
       readValueFromPointer: readPointer,
@@ -5154,8 +5354,9 @@ async function ClientModule(moduleArg = {}) {
       maxBytesToRead / 2,
       ignoreNul,
     );
-    if (endIdx - idx > 16 && UTF16Decoder)
+    if (endIdx - idx > 16 && UTF16Decoder) {
       return UTF16Decoder.decode((growMemViews(), HEAPU16).slice(idx, endIdx));
+    }
     var str = "";
     for (var i = idx; i < endIdx; ++i) {
       var codeUnit = (growMemViews(), HEAPU16)[i];
@@ -5199,8 +5400,7 @@ async function ClientModule(moduleArg = {}) {
     if (maxBytesToWrite < 2) return 0;
     maxBytesToWrite -= 2;
     var startPtr = outPtr;
-    var numCharsToWrite =
-      maxBytesToWrite < str.length * 2 ? maxBytesToWrite / 2 : str.length;
+    var numCharsToWrite = maxBytesToWrite < str.length * 2 ? maxBytesToWrite / 2 : str.length;
     for (var i = 0; i < numCharsToWrite; ++i) {
       var codeUnit = str.charCodeAt(i);
       (growMemViews(), HEAP16)[outPtr >> 1] = codeUnit;
@@ -5256,10 +5456,11 @@ async function ClientModule(moduleArg = {}) {
         return str;
       },
       toWireType: (destructors, value) => {
-        if (!(typeof value === "string"))
+        if (!(typeof value === "string")) {
           throwBindingError(
             `Cannot pass non-string to C++ string type ${name}`,
           );
+        }
         var length = lengthBytesUTF(value);
         var ptr = _malloc(4 + length + charSize);
         (growMemViews(), HEAPU32)[ptr >> 2] = length / charSize;
@@ -5379,9 +5580,9 @@ async function ClientModule(moduleArg = {}) {
   var emval_returnValue = (toReturnWire, destructorsRef, handle) => {
     var destructors = [];
     var result = toReturnWire(destructors, handle);
-    if (destructors.length)
-      (growMemViews(), HEAPU32)[destructorsRef >> 2] =
-        Emval.toHandle(destructors);
+    if (destructors.length) {
+      (growMemViews(), HEAPU32)[destructorsRef >> 2] = Emval.toHandle(destructors);
+    }
     return result;
   };
   var emval_symbols = {};
@@ -5391,85 +5592,73 @@ async function ClientModule(moduleArg = {}) {
     return symbol;
   };
   var emval_invokerFunctions = {
-    "0t1":
-      (toReturnWire, argFromPtr0) =>
-      (handle, methodName, destructorsRef, args) =>
-        emval_returnValue(
-          toReturnWire,
-          destructorsRef,
-          Emval.toValue(handle)(argFromPtr0(args)),
-        ),
+    "0t1": (toReturnWire, argFromPtr0) => (handle, methodName, destructorsRef, args) =>
+      emval_returnValue(
+        toReturnWire,
+        destructorsRef,
+        Emval.toValue(handle)(argFromPtr0(args)),
+      ),
     "1f1": (argFromPtr0) => (handle, methodName, destructorsRef, args) => {
       Emval.toValue(handle)[getStringOrSymbol(methodName)](argFromPtr0(args));
     },
-    "1f2":
-      (argFromPtr0, argFromPtr1) =>
-      (handle, methodName, destructorsRef, args) => {
-        Emval.toValue(handle)[getStringOrSymbol(methodName)](
-          argFromPtr0(args),
-          argFromPtr1(args + 8),
-        );
-      },
+    "1f2": (argFromPtr0, argFromPtr1) => (handle, methodName, destructorsRef, args) => {
+      Emval.toValue(handle)[getStringOrSymbol(methodName)](
+        argFromPtr0(args),
+        argFromPtr1(args + 8),
+      );
+    },
     "1t0": (toReturnWire) => (handle, methodName, destructorsRef) =>
       emval_returnValue(
         toReturnWire,
         destructorsRef,
         Emval.toValue(handle)[getStringOrSymbol(methodName)](),
       ),
-    "1t1":
-      (toReturnWire, argFromPtr0) =>
-      (handle, methodName, destructorsRef, args) =>
-        emval_returnValue(
-          toReturnWire,
-          destructorsRef,
-          Emval.toValue(handle)[getStringOrSymbol(methodName)](
-            argFromPtr0(args),
-          ),
+    "1t1": (toReturnWire, argFromPtr0) => (handle, methodName, destructorsRef, args) =>
+      emval_returnValue(
+        toReturnWire,
+        destructorsRef,
+        Emval.toValue(handle)[getStringOrSymbol(methodName)](
+          argFromPtr0(args),
         ),
-    "1t2":
-      (toReturnWire, argFromPtr0, argFromPtr1) =>
-      (handle, methodName, destructorsRef, args) =>
-        emval_returnValue(
-          toReturnWire,
-          destructorsRef,
-          Emval.toValue(handle)[getStringOrSymbol(methodName)](
-            argFromPtr0(args),
-            argFromPtr1(args + 8),
-          ),
+      ),
+    "1t2": (toReturnWire, argFromPtr0, argFromPtr1) => (handle, methodName, destructorsRef, args) =>
+      emval_returnValue(
+        toReturnWire,
+        destructorsRef,
+        Emval.toValue(handle)[getStringOrSymbol(methodName)](
+          argFromPtr0(args),
+          argFromPtr1(args + 8),
         ),
-    "2t1":
-      (toReturnWire, argFromPtr0) =>
-      (handle, methodName, destructorsRef, args) =>
-        emval_returnValue(
-          toReturnWire,
-          destructorsRef,
-          new (Emval.toValue(handle))(argFromPtr0(args)),
-        ),
-    "3t1":
-      (toReturnWire, argFromPtr0) =>
-      (handle, methodName, destructorsRef, args) =>
-        emval_returnValue(toReturnWire, destructorsRef, argFromPtr0(args)),
+      ),
+    "2t1": (toReturnWire, argFromPtr0) => (handle, methodName, destructorsRef, args) =>
+      emval_returnValue(
+        toReturnWire,
+        destructorsRef,
+        new (Emval.toValue(handle))(argFromPtr0(args)),
+      ),
+    "3t1": (toReturnWire, argFromPtr0) => (handle, methodName, destructorsRef, args) =>
+      emval_returnValue(toReturnWire, destructorsRef, argFromPtr0(args)),
   };
   var requireRegisteredType = (typeID, humanName) => {
     var impl = registeredTypes[typeID];
-    if (void 0 === impl)
+    if (void 0 === impl) {
       throwBindingError(`${humanName} has unknown type ${getTypeName(typeID)}`);
+    }
     return impl;
   };
   var emval_lookupTypes = (argCount, argTypes) => {
     var a = new Array(argCount);
-    for (var i = 0; i < argCount; ++i)
+    for (var i = 0; i < argCount; ++i) {
       a[i] = requireRegisteredType(
         (growMemViews(), HEAPU32)[(argTypes + i * 4) >> 2],
         `parameter ${i}`,
       );
+    }
     return a;
   };
   var __emval_create_invoker = (argCount, argTypesPtr, kind) => {
     var [retType, ...argTypes] = emval_lookupTypes(argCount, argTypesPtr);
-    var argFromPtr = argTypes.map((type) =>
-      type.readValueFromPointer.bind(type),
-    );
+    var argFromPtr = argTypes.map((type) => type.readValueFromPointer.bind(type));
     argCount--;
     var signature = `${kind}${retType.isVoid ? "f" : "t"}${argCount}`;
     var invokerFactory = emval_invokerFunctions[signature];
@@ -5516,16 +5705,36 @@ async function ClientModule(moduleArg = {}) {
     handle = Emval.toValue(handle);
     return Emval.toHandle(typeof handle);
   };
-  var bigintToI53Checked = (num) =>
-    num < -9007199254740992 || num > 9007199254740992 ? NaN : Number(num);
+  var bigintToI53Checked = (num) => num < -9007199254740992 || num > 9007199254740992 ? NaN : Number(num);
   var MONTH_DAYS_LEAP_CUMULATIVE = [
-    0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335,
+    0,
+    31,
+    60,
+    91,
+    121,
+    152,
+    182,
+    213,
+    244,
+    274,
+    305,
+    335,
   ];
   var MONTH_DAYS_REGULAR_CUMULATIVE = [
-    0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334,
+    0,
+    31,
+    59,
+    90,
+    120,
+    151,
+    181,
+    212,
+    243,
+    273,
+    304,
+    334,
   ];
-  var isLeapYear = (year) =>
-    year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  var isLeapYear = (year) => year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
   var ydayFromDate = (date) => {
     var leap = isLeapYear(date.getFullYear());
     var monthDaysCumulative = leap
@@ -5547,19 +5756,17 @@ async function ClientModule(moduleArg = {}) {
     (growMemViews(), HEAP32)[(tmPtr + 24) >> 2] = date.getDay();
     var yday = ydayFromDate(date) | 0;
     (growMemViews(), HEAP32)[(tmPtr + 28) >> 2] = yday;
-    (growMemViews(), HEAP32)[(tmPtr + 36) >> 2] =
-      -date.getTimezoneOffset() * 60;
+    (growMemViews(), HEAP32)[(tmPtr + 36) >> 2] = -date.getTimezoneOffset() * 60;
     var start = new Date(date.getFullYear(), 0, 1);
     var summerOffset = new Date(date.getFullYear(), 6, 1).getTimezoneOffset();
     var winterOffset = start.getTimezoneOffset();
-    var dst =
-      (summerOffset != winterOffset &&
-        date.getTimezoneOffset() == Math.min(winterOffset, summerOffset)) | 0;
+    var dst = (summerOffset != winterOffset
+      && date.getTimezoneOffset() == Math.min(winterOffset, summerOffset)) | 0;
     (growMemViews(), HEAP32)[(tmPtr + 32) >> 2] = dst;
     return 0;
   }
   function __mmap_js(len, prot, flags, fd, offset, allocated, addr) {
-    if (ENVIRONMENT_IS_PTHREAD)
+    if (ENVIRONMENT_IS_PTHREAD) {
       return proxyToMainThread(
         13,
         0,
@@ -5572,6 +5779,7 @@ async function ClientModule(moduleArg = {}) {
         allocated,
         addr,
       );
+    }
     offset = bigintToI53Checked(offset);
     try {
       assert(!isNaN(offset));
@@ -5587,8 +5795,9 @@ async function ClientModule(moduleArg = {}) {
     }
   }
   function __munmap_js(addr, len, prot, flags, fd, offset) {
-    if (ENVIRONMENT_IS_PTHREAD)
+    if (ENVIRONMENT_IS_PTHREAD) {
       return proxyToMainThread(14, 0, 1, addr, len, prot, flags, fd, offset);
+    }
     offset = bigintToI53Checked(offset);
     try {
       var stream = SYSCALLS.getStreamFromFD(fd);
@@ -5637,8 +5846,7 @@ async function ClientModule(moduleArg = {}) {
     }
   };
   const __WASI_CLOCKID_REALTIME = 0;
-  var checkWasiClock = (clock_id) =>
-    clock_id >= __WASI_CLOCKID_REALTIME && clock_id <= 3;
+  var checkWasiClock = (clock_id) => clock_id >= __WASI_CLOCKID_REALTIME && clock_id <= 3;
   const nowIsMonotonic = 1;
   var _emscripten_date_now = () => Date.now();
   var timeOrigin = performance.timeOrigin;
@@ -5675,10 +5883,10 @@ async function ClientModule(moduleArg = {}) {
         ch == 112
           ? (growMemViews(), HEAPU32)[buf >> 2]
           : ch == 106
-            ? (growMemViews(), HEAP64)[buf >> 3]
-            : ch == 105
-              ? (growMemViews(), HEAP32)[buf >> 2]
-              : (growMemViews(), HEAPF64)[buf >> 3],
+          ? (growMemViews(), HEAP64)[buf >> 3]
+          : ch == 105
+          ? (growMemViews(), HEAP32)[buf >> 2]
+          : (growMemViews(), HEAPF64)[buf >> 3],
       );
       buf += wide ? 8 : 4;
     }
@@ -5692,8 +5900,7 @@ async function ClientModule(moduleArg = {}) {
     );
     return ASM_CONSTS[code](...args);
   };
-  var _emscripten_asm_const_int = (code, sigPtr, argbuf) =>
-    runEmAsmFunction(code, sigPtr, argbuf);
+  var _emscripten_asm_const_int = (code, sigPtr, argbuf) => runEmAsmFunction(code, sigPtr, argbuf);
   var _emscripten_check_blocking_allowed = () => {
     if (ENVIRONMENT_IS_WORKER) return;
     warnOnce(
@@ -5757,8 +5964,7 @@ async function ClientModule(moduleArg = {}) {
   var getExecutableName = () => thisProgram;
   var getEnvStrings = () => {
     if (!getEnvStrings.strings) {
-      var lang =
-        (globalThis.navigator?.language ?? "C").replace("-", "_") + ".UTF-8";
+      var lang = (globalThis.navigator?.language ?? "C").replace("-", "_") + ".UTF-8";
       var env = {
         USER: "web_user",
         LOGNAME: "web_user",
@@ -5768,9 +5974,10 @@ async function ClientModule(moduleArg = {}) {
         LANG: lang,
         _: getExecutableName(),
       };
-      for (var x in ENV)
+      for (var x in ENV) {
         if (ENV[x] === void 0) delete env[x];
         else env[x] = ENV[x];
+      }
       var strings = [];
       for (var x in env) strings.push(`${x}=${env[x]}`);
       getEnvStrings.strings = strings;
@@ -5778,8 +5985,9 @@ async function ClientModule(moduleArg = {}) {
     return getEnvStrings.strings;
   };
   function _environ_get(__environ, environ_buf) {
-    if (ENVIRONMENT_IS_PTHREAD)
+    if (ENVIRONMENT_IS_PTHREAD) {
       return proxyToMainThread(15, 0, 1, __environ, environ_buf);
+    }
     var bufSize = 0;
     var envp = 0;
     for (var string of getEnvStrings()) {
@@ -5791,8 +5999,9 @@ async function ClientModule(moduleArg = {}) {
     return 0;
   }
   function _environ_sizes_get(penviron_count, penviron_buf_size) {
-    if (ENVIRONMENT_IS_PTHREAD)
+    if (ENVIRONMENT_IS_PTHREAD) {
       return proxyToMainThread(16, 0, 1, penviron_count, penviron_buf_size);
+    }
     var strings = getEnvStrings();
     (growMemViews(), HEAPU32)[penviron_count >> 2] = strings.length;
     var bufSize = 0;
@@ -5822,10 +6031,10 @@ async function ClientModule(moduleArg = {}) {
       var type = stream.tty
         ? __WASI_FILETYPE_CHARACTER_DEVICE
         : FS.isDir(stream.mode)
-          ? __WASI_FILETYPE_DIRECTORY
-          : FS.isLink(stream.mode)
-            ? __WASI_FILETYPE_SYMBOLIC_LINK
-            : __WASI_FILETYPE_REGULAR_FILE;
+        ? __WASI_FILETYPE_DIRECTORY
+        : FS.isLink(stream.mode)
+        ? __WASI_FILETYPE_SYMBOLIC_LINK
+        : __WASI_FILETYPE_REGULAR_FILE;
       (growMemViews(), HEAP8)[pbuf] = type;
       (growMemViews(), HEAP16)[(pbuf + 2) >> 1] = 0;
       (growMemViews(), HEAP64)[(pbuf + 8) >> 3] = BigInt(0);
@@ -5846,11 +6055,12 @@ async function ClientModule(moduleArg = {}) {
         var curr = FS.read(stream, (growMemViews(), HEAP8), ptr, len, offset);
       } catch (e) {
         if (
-          ret > 0 &&
-          e instanceof FS.ErrnoError &&
-          (e.errno == 6 || e.errno == 6)
-        )
+          ret > 0
+          && e instanceof FS.ErrnoError
+          && (e.errno == 6 || e.errno == 6)
+        ) {
           break;
+        }
         throw e;
       }
       if (curr < 0) return -1;
@@ -5861,8 +6071,9 @@ async function ClientModule(moduleArg = {}) {
     return ret;
   };
   function _fd_read(fd, iov, iovcnt, pnum) {
-    if (ENVIRONMENT_IS_PTHREAD)
+    if (ENVIRONMENT_IS_PTHREAD) {
       return proxyToMainThread(19, 0, 1, fd, iov, iovcnt, pnum);
+    }
     try {
       var stream = SYSCALLS.getStreamFromFD(fd);
       var num = doReadv(stream, iov, iovcnt);
@@ -5874,16 +6085,18 @@ async function ClientModule(moduleArg = {}) {
     }
   }
   function _fd_seek(fd, offset, whence, newOffset) {
-    if (ENVIRONMENT_IS_PTHREAD)
+    if (ENVIRONMENT_IS_PTHREAD) {
       return proxyToMainThread(20, 0, 1, fd, offset, whence, newOffset);
+    }
     offset = bigintToI53Checked(offset);
     try {
       if (isNaN(offset)) return EFBIG;
       var stream = SYSCALLS.getStreamFromFD(fd);
       FS.llseek(stream, offset, whence);
       (growMemViews(), HEAP64)[newOffset >> 3] = BigInt(stream.position);
-      if (stream.getdents && !offset && whence === SEEK_SET)
+      if (stream.getdents && !offset && whence === SEEK_SET) {
         stream.getdents = null;
+      }
       return 0;
     } catch (e) {
       if (typeof FS === "undefined" || !(e.name === "ErrnoError")) throw e;
@@ -5891,7 +6104,7 @@ async function ClientModule(moduleArg = {}) {
     }
   }
   var doWritev = (stream, iov, iovcnt, offset) => {
-    if (iovcnt == 1)
+    if (iovcnt == 1) {
       return FS.write(
         stream,
         (growMemViews(), HEAP8),
@@ -5899,9 +6112,11 @@ async function ClientModule(moduleArg = {}) {
         (growMemViews(), HEAPU32)[(iov + 4) >> 2],
         offset,
       );
+    }
     var total = 0;
-    for (var i = 0, p = iov; i < iovcnt; i++, p += 8)
+    for (var i = 0, p = iov; i < iovcnt; i++, p += 8) {
       total += (growMemViews(), HEAPU32)[(p + 4) >> 2];
+    }
     var view = new Uint8Array(total);
     var voff = 0;
     for (i = 0; i < iovcnt; i++, iov += 8) {
@@ -5913,8 +6128,9 @@ async function ClientModule(moduleArg = {}) {
     return FS.write(stream, view, 0, total, offset);
   };
   function _fd_write(fd, iov, iovcnt, pnum) {
-    if (ENVIRONMENT_IS_PTHREAD)
+    if (ENVIRONMENT_IS_PTHREAD) {
       return proxyToMainThread(21, 0, 1, fd, iov, iovcnt, pnum);
+    }
     try {
       var stream = SYSCALLS.getStreamFromFD(fd);
       var num = doWritev(stream, iov, iovcnt);
@@ -5934,7 +6150,8 @@ async function ClientModule(moduleArg = {}) {
       throw "unwind";
     }
     if (keepRuntimeAlive() && !implicit) {
-      var msg = `program exited (with status: ${status}), but keepRuntimeAlive() is set (counter=${runtimeKeepaliveCounter}) due to an async operation, so halting execution but not exiting the runtime or preventing further async execution (you can use emscripten_force_exit, if you want to force a true shutdown)`;
+      var msg =
+        `program exited (with status: ${status}), but keepRuntimeAlive() is set (counter=${runtimeKeepaliveCounter}) due to an async operation, so halting execution but not exiting the runtime or preventing further async execution (you can use emscripten_force_exit, if you want to force a true shutdown)`;
       err(msg);
     }
     _proc_exit(status);
@@ -6007,8 +6224,9 @@ async function ClientModule(moduleArg = {}) {
       },
       delete() {
         if (!this.$$.ptr) throwInstanceAlreadyDeleted(this);
-        if (this.$$.deleteScheduled && !this.$$.preservePointerOnDelete)
+        if (this.$$.deleteScheduled && !this.$$.preservePointerOnDelete) {
           throwBindingError("Object already scheduled for deletion");
+        }
         detachFinalizer(this);
         releaseClassHandle(this.$$);
         if (!this.$$.preservePointerOnDelete) {
@@ -6021,8 +6239,9 @@ async function ClientModule(moduleArg = {}) {
       },
       deleteLater() {
         if (!this.$$.ptr) throwInstanceAlreadyDeleted(this);
-        if (this.$$.deleteScheduled && !this.$$.preservePointerOnDelete)
+        if (this.$$.deleteScheduled && !this.$$.preservePointerOnDelete) {
           throwBindingError("Object already scheduled for deletion");
+        }
         deletionQueue.push(this);
         if (deletionQueue.length === 1 && void 0) (void 0)(flushPendingDeletes);
         this.$$.deleteScheduled = true;
@@ -6046,7 +6265,7 @@ async function ClientModule(moduleArg = {}) {
     });
   })();
   assert(emval_handles.length === 10);
-  (function () {
+  (function() {
     if (ENVIRONMENT_IS_PTHREAD) return;
     assert(
       true,
@@ -6062,7 +6281,7 @@ async function ClientModule(moduleArg = {}) {
   if (Module["noExitRuntime"]) noExitRuntime = Module["noExitRuntime"];
   if (Module["print"]) out = Module["print"];
   if (Module["printErr"]) err = Module["printErr"];
-  (function () {
+  (function() {
     ignoredModuleProp("fetchSettings");
     ignoredModuleProp("logReadFiles");
     ignoredModuleProp("loadSplitModule");
@@ -6313,7 +6532,7 @@ async function ClientModule(moduleArg = {}) {
     "setDelayFunction",
     "validateThis",
     "count_emval_handles",
-  ].forEach(function (sym) {
+  ].forEach(function(sym) {
     unexportedRuntimeSymbol(sym);
   });
   [
@@ -6660,14 +6879,13 @@ async function ClientModule(moduleArg = {}) {
   var ASM_CONSTS = {
     2004318: () => Module.getRandomValue(),
     2004354: () => {
-      if (Module.getRandomValue === void 0)
+      if (Module.getRandomValue === void 0) {
         try {
           var window_ = "object" === typeof window ? window : self;
-          var crypto_ =
-            typeof window_.crypto !== "undefined"
-              ? window_.crypto
-              : window_.msCrypto;
-          var randomValuesStandard = function () {
+          var crypto_ = typeof window_.crypto !== "undefined"
+            ? window_.crypto
+            : window_.msCrypto;
+          var randomValuesStandard = function() {
             var buf = new Uint32Array(1);
             crypto_.getRandomValues(buf);
             return buf[0] >>> 0;
@@ -6677,7 +6895,7 @@ async function ClientModule(moduleArg = {}) {
         } catch (e) {
           try {
             var crypto = require("crypto");
-            var randomValueNodeJS = function () {
+            var randomValueNodeJS = function() {
               var buf = crypto["randomBytes"](4);
               return (
                 ((buf[0] << 24) | (buf[1] << 16) | (buf[2] << 8) | buf[3]) >>> 0
@@ -6689,6 +6907,7 @@ async function ClientModule(moduleArg = {}) {
             throw "No secure random number generator found";
           }
         }
+      }
     },
   };
   function js_console_log(level, message) {
@@ -6834,8 +7053,8 @@ async function ClientModule(moduleArg = {}) {
       "missing Wasm export: emscripten_stack_get_base",
     );
     assert(
-      typeof wasmExports["_emscripten_run_js_on_main_thread_done"] !==
-        "undefined",
+      typeof wasmExports["_emscripten_run_js_on_main_thread_done"]
+        !== "undefined",
       "missing Wasm export: _emscripten_run_js_on_main_thread_done",
     );
     assert(
@@ -6984,8 +7203,7 @@ async function ClientModule(moduleArg = {}) {
       _embind_register_bigint: __embind_register_bigint,
       _embind_register_bool: __embind_register_bool,
       _embind_register_class: __embind_register_class,
-      _embind_register_class_class_function:
-        __embind_register_class_class_function,
+      _embind_register_class_class_function: __embind_register_class_class_function,
       _embind_register_class_constructor: __embind_register_class_constructor,
       _embind_register_class_function: __embind_register_class_function,
       _embind_register_emval: __embind_register_emval,
@@ -6995,14 +7213,11 @@ async function ClientModule(moduleArg = {}) {
       _embind_register_optional: __embind_register_optional,
       _embind_register_std_string: __embind_register_std_string,
       _embind_register_std_wstring: __embind_register_std_wstring,
-      _embind_register_user_type_definition:
-        __embind_register_user_type_definition,
+      _embind_register_user_type_definition: __embind_register_user_type_definition,
       _embind_register_void: __embind_register_void,
       _emscripten_init_main_thread_js: __emscripten_init_main_thread_js,
-      _emscripten_notify_mailbox_postmessage:
-        __emscripten_notify_mailbox_postmessage,
-      _emscripten_receive_on_main_thread_js:
-        __emscripten_receive_on_main_thread_js,
+      _emscripten_notify_mailbox_postmessage: __emscripten_notify_mailbox_postmessage,
+      _emscripten_receive_on_main_thread_js: __emscripten_receive_on_main_thread_js,
       _emscripten_thread_cleanup: __emscripten_thread_cleanup,
       _emscripten_thread_mailbox_await: __emscripten_thread_mailbox_await,
       _emscripten_thread_set_strongref: __emscripten_thread_set_strongref,
@@ -7098,7 +7313,7 @@ async function ClientModule(moduleArg = {}) {
             for (let msg of messageQueue) handleMessage(msg);
             self.onmessage = handleMessage;
           };
-          for (const handler of msgData.handlers)
+          for (const handler of msgData.handlers) {
             if (!Module[handler] || Module[handler].proxy) {
               Module[handler] = (...args) => {
                 postMessage({ cmd: 9, handler, args });
@@ -7106,6 +7321,7 @@ async function ClientModule(moduleArg = {}) {
               if (handler == "print") out = Module[handler];
               if (handler == "printErr") err = Module[handler];
             }
+          }
           wasmMemory = msgData.wasmMemory;
           updateMemoryViews();
           wasmModule = msgData.wasmModule;
@@ -7170,7 +7386,7 @@ async function ClientModule(moduleArg = {}) {
     consumedModuleProp("onRuntimeInitialized");
     assert(
       !Module["_main"],
-      'compiled without a main, but one is present. if you added it from JS, use Module["onRuntimeInitialized"]',
+      "compiled without a main, but one is present. if you added it from JS, use Module[\"onRuntimeInitialized\"]",
     );
     postRun();
   }
@@ -7183,23 +7399,25 @@ async function ClientModule(moduleArg = {}) {
     };
     try {
       _fflush(0);
-      for (var tty of Object.values(TTY.ttys))
+      for (var tty of Object.values(TTY.ttys)) {
         if (tty.output.length) has = true;
+      }
     } catch (e) {}
     out = oldOut;
     err = oldErr;
-    if (has)
+    if (has) {
       warnOnce(
         "stdio streams had content in them that was not flushed. you should set EXIT_RUNTIME to 1 (see the Emscripten FAQ), or make sure to emit a newline when you printf etc.",
       );
+    }
   }
   var wasmExports;
   if (!ENVIRONMENT_IS_PTHREAD) {
     wasmExports = await createWasm();
     await run();
   }
-  for (const prop of Object.keys(Module))
-    if (!(prop in moduleArg))
+  for (const prop of Object.keys(Module)) {
+    if (!(prop in moduleArg)) {
       Object.defineProperty(moduleArg, prop, {
         configurable: true,
         get() {
@@ -7208,6 +7426,8 @@ async function ClientModule(moduleArg = {}) {
           );
         },
       });
+    }
+  }
   return Module;
 }
 export default ClientModule;

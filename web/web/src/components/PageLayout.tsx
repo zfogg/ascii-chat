@@ -1,10 +1,7 @@
 import { applyAudioOutputDevice } from "@ascii-chat/shared/devices/mediaDevicePreferences";
 import React from "react";
+import { getMediaDevicePreferences, MEDIA_DEVICE_PREFERENCES_CHANGED } from "../utils/mediaDevicePreferences";
 import { SessionContent } from "./SessionContent";
-import {
-  getMediaDevicePreferences,
-  MEDIA_DEVICE_PREFERENCES_CHANGED,
-} from "../utils/mediaDevicePreferences";
 
 interface PageLayoutProps {
   videoRef: React.RefObject<HTMLVideoElement | null>;

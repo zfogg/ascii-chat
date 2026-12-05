@@ -23,9 +23,9 @@ touch "$ASCII_CHAT_INSTALL_PREFIX/unrelated-file"
 # A pipe must behave the same as a downloaded script, including on Bash 3.2.
 release_tag=$(cat "$ASCII_CHAT_INSTALL_PREFIX/lib/ascii-chat/.ascii-chat-installer")
 for requested_version in "${release_tag#v}" "$release_tag"; do
-  export ASCII_CHAT_VERSION="$requested_version"
-  cat "$installer" | bash
-  test "$(cat "$ASCII_CHAT_INSTALL_PREFIX/lib/ascii-chat/.ascii-chat-installer")" = "$release_tag"
+	export ASCII_CHAT_VERSION="$requested_version"
+	cat "$installer" | bash
+	test "$(cat "$ASCII_CHAT_INSTALL_PREFIX/lib/ascii-chat/.ascii-chat-installer")" = "$release_tag"
 done
 yt-dlp --version
 deno --version
@@ -34,13 +34,19 @@ test -f "$ASCII_CHAT_INSTALL_PREFIX/unrelated-file"
 test -z "$(find "$ASCII_CHAT_INSTALL_PREFIX/lib" -name '.ascii-chat-install.*' -print)"
 before=$("$binary" --version)
 export ASCII_CHAT_VERSION=v0.0.0-installer-missing-release
-if bash "$installer"; then echo 'Missing release unexpectedly succeeded' >&2; exit 1; fi
+if bash "$installer"; then
+	echo 'Missing release unexpectedly succeeded' >&2
+	exit 1
+fi
 test "$("$binary" --version)" = "$before"
 test -z "$(find "$ASCII_CHAT_INSTALL_PREFIX/lib" -name '.ascii-chat-install.*' -print)"
 unset ASCII_CHAT_VERSION
 export ASCII_CHAT_INSTALL_PREFIX="$sandbox/unmanaged"
 mkdir -p "$ASCII_CHAT_INSTALL_PREFIX/bin"
-printf 'keep me\n' > "$ASCII_CHAT_INSTALL_PREFIX/bin/ascii-chat"
-if bash "$installer"; then echo 'Unmanaged binary was overwritten' >&2; exit 1; fi
+printf 'keep me\n' >"$ASCII_CHAT_INSTALL_PREFIX/bin/ascii-chat"
+if bash "$installer"; then
+	echo 'Unmanaged binary was overwritten' >&2
+	exit 1
+fi
 test "$(cat "$ASCII_CHAT_INSTALL_PREFIX/bin/ascii-chat")" = 'keep me'
 printf 'PASS: install, piped upgrade, cleanup, failed download, unmanaged file preservation\n'

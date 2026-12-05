@@ -76,7 +76,7 @@ const packetTypeDefaults = {
   "RING_ELECTION_RESULT": 6103,
   "STATS_ACK": 6104,
   "ACIP_DISCOVERY_PING": 6190,
-  "ACIP_ERROR": 6199
+  "ACIP_ERROR": 6199,
 } as const;
 export const PacketType: { [K in keyof typeof packetTypeDefaults]: number } = {
   ...packetTypeDefaults,

@@ -30,42 +30,46 @@ void registry_init_from_builders(void) {
   for (int i = 0; g_category_builders[i].entries != NULL; i++) {
     // Count entries in this category (until sentinel terminator)
     size_t count = 0;
-    for (const registry_entry_t *e = g_category_builders[i].entries; e->long_name != NULL; e++) {
+    for (const registry_entry_t *e = g_category_builders[i].entries;
+         e->long_name != NULL; e++) {
       count++;
     }
 
     // Copy category entries (count already excludes sentinel)
     if (offset + count <= OPTIONS_REGISTRY_CAPACITY) {
-      memcpy(&g_options_registry[offset], g_category_builders[i].entries, count * sizeof(registry_entry_t));
+      memcpy(&g_options_registry[offset], g_category_builders[i].entries,
+             count * sizeof(registry_entry_t));
       offset += count;
     }
   }
 
   // Add final null terminator
   if (offset < OPTIONS_REGISTRY_CAPACITY) {
-    g_options_registry[offset] = (registry_entry_t){.long_name = NULL,
-                                                    .short_name = '\0',
-                                                    .type = OPTION_TYPE_BOOL,
-                                                    .offset = 0,
-                                                    .default_value = NULL,
-                                                    .default_value_size = 0,
-                                                    .help_text = NULL,
-                                                    .group = NULL,
-                                                    .required = false,
-                                                    .env_var_name = NULL,
-                                                    .validate_fn = NULL,
-                                                    .parse_fn = NULL,
-                                                    .owns_memory = false,
-                                                    .optional_arg = false,
-                                                    .mode_bitmask = OPTION_MODE_NONE,
-                                                    .metadata = {0}};
+    g_options_registry[offset] =
+        (registry_entry_t){.long_name = NULL,
+                           .short_name = '\0',
+                           .type = OPTION_TYPE_BOOL,
+                           .offset = 0,
+                           .default_value = NULL,
+                           .default_value_size = 0,
+                           .help_text = NULL,
+                           .group = NULL,
+                           .required = false,
+                           .env_var_name = NULL,
+                           .validate_fn = NULL,
+                           .parse_fn = NULL,
+                           .owns_memory = false,
+                           .optional_arg = false,
+                           .mode_bitmask = OPTION_MODE_NONE,
+                           .metadata = {0}};
   }
 
   initialized = true;
 }
 
 /**
- * @brief Validate that no short or long options appear more than once in the registry
+ * @brief Validate that no short or long options appear more than once in the
+ * registry
  * @return Result of SET_ERRNO if duplicates found, ASCIICHAT_OK if valid
  */
 asciichat_error_t registry_validate_unique_options(void) {
@@ -78,7 +82,10 @@ asciichat_error_t registry_validate_unique_options(void) {
 
     for (size_t j = i + 1; g_options_registry[j].long_name != NULL; j++) {
       if (strcmp(g_options_registry[j].long_name, long_name) == 0) {
-        return SET_ERRNO(ERROR_CONFIG, "Duplicate long option '--%s' at registry indices %zu and %zu", long_name, i, j);
+        return SET_ERRNO(
+            ERROR_CONFIG,
+            "Duplicate long option '--%s' at registry indices %zu and %zu",
+            long_name, i, j);
       }
     }
   }
@@ -92,7 +99,10 @@ asciichat_error_t registry_validate_unique_options(void) {
 
     for (size_t j = i + 1; g_options_registry[j].long_name != NULL; j++) {
       if (g_options_registry[j].short_name == short_name) {
-        return SET_ERRNO(ERROR_CONFIG, "Duplicate short option '-%c' for '--%s' and '--%s' at registry indices %zu and %zu", short_name, g_options_registry[i].long_name,
+        return SET_ERRNO(ERROR_CONFIG,
+                         "Duplicate short option '-%c' for '--%s' and '--%s' "
+                         "at registry indices %zu and %zu",
+                         short_name, g_options_registry[i].long_name,
                          g_options_registry[j].long_name, i, j);
       }
     }
@@ -154,7 +164,8 @@ const registry_entry_t *registry_find_entry_by_short(char short_name) {
   return NULL;
 }
 
-option_descriptor_t registry_entry_to_descriptor(const registry_entry_t *entry) {
+option_descriptor_t
+registry_entry_to_descriptor(const registry_entry_t *entry) {
   option_descriptor_t descriptor = {0};
   if (!entry)
     return descriptor;
@@ -175,11 +186,14 @@ option_descriptor_t registry_entry_to_descriptor(const registry_entry_t *entry) 
   descriptor.mode_bitmask = entry->mode_bitmask;
   descriptor.metadata = entry->metadata;
   descriptor.mode_default_getter = entry->mode_default_getter;
-  descriptor.hide_from_binary_help = entry->mode_bitmask == OPTION_MODE_DISCOVERY_SVC;
+  descriptor.hide_from_binary_help =
+      entry->mode_bitmask == OPTION_MODE_DISCOVERY_SVC;
   return descriptor;
 }
 
-bool registry_entry_applies_to_mode(const registry_entry_t *entry, asciichat_mode_t mode, bool for_binary_help) {
+bool registry_entry_applies_to_mode(const registry_entry_t *entry,
+                                    asciichat_mode_t mode,
+                                    bool for_binary_help) {
   if (!entry)
     return false;
   if (for_binary_help)

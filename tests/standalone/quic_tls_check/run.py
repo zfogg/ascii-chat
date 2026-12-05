@@ -39,7 +39,16 @@ with tempfile.TemporaryDirectory(prefix="ascii-chat-quic-tls-") as temporary:
             encoding="utf-8",
         )
         return subprocess.run(
-            [args.cmake, "-S", str(root), "-B", str(root / "build"), "-G", "Ninja", f"-DCMAKE_C_COMPILER={args.cc}"],
+            [
+                args.cmake,
+                "-S",
+                str(root),
+                "-B",
+                str(root / "build"),
+                "-G",
+                "Ninja",
+                f"-DCMAKE_C_COMPILER={args.cc}",
+            ],
             capture_output=True,
             text=True,
             timeout=60,
@@ -52,15 +61,25 @@ with tempfile.TemporaryDirectory(prefix="ascii-chat-quic-tls-") as temporary:
     )
     result = configure("0x30600000L", inline_api)
     if result.returncode:
-        raise RuntimeError(f"Compatible header fixture was rejected:\n{result.stdout}\n{result.stderr}")
+        raise RuntimeError(
+            f"Compatible header fixture was rejected:\n{result.stdout}\n{result.stderr}"
+        )
 
     # Reconfigure the same directory to ensure the cached successful result is
     # not reused after the selected OpenSSL changes.
     for version, implementation in (
         ("0x30400000L", inline_api),
-        ("0x30600000L", "int SSL_set_quic_tls_cbs(SSL *, const OSSL_DISPATCH *, void *);"),
+        (
+            "0x30600000L",
+            "int SSL_set_quic_tls_cbs(SSL *, const OSSL_DISPATCH *, void *);",
+        ),
     ):
         result = configure(version, implementation)
         output = result.stdout + result.stderr
-        if result.returncode == 0 or "QUIC requires OpenSSL 3.6.0 or newer" not in output:
-            raise RuntimeError(f"Incompatible OpenSSL fixture was not rejected clearly:\n{output}")
+        if (
+            result.returncode == 0
+            or "QUIC requires OpenSSL 3.6.0 or newer" not in output
+        ):
+            raise RuntimeError(
+                f"Incompatible OpenSSL fixture was not rejected clearly:\n{output}"
+            )

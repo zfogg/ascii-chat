@@ -6,7 +6,10 @@ cd "$(dirname "$0")/.."
 
 set -x
 
-which coolify >/dev/null || { echo "Please install coolify-cli first"; exit 1; }
+which coolify >/dev/null || {
+	echo "Please install coolify-cli first"
+	exit 1
+}
 
 app_uuid=$(coolify app list --format json | jq '.[] | select(.name=="zfogg/ascii-chat/discovery-service").uuid' -r)
 version_json=$(coolify app env get "$app_uuid" VERSION --show-sensitive --format json)
@@ -19,8 +22,8 @@ current_app_version=$(./scripts/version.sh)
 echo "Current repo version on this machine: $current_app_version"
 
 if [ "$current_app_version" = "$coolify_app_version" ]; then
-  echo "versions are the same, nothing to do"
-  exit 0
+	echo "versions are the same, nothing to do"
+	exit 0
 fi
 
 coolify_token=$(jq -r '.instances[] | select(.default==true).token' ~/.config/coolify/config.json)
@@ -36,4 +39,3 @@ echo 'success:'
 set -x
 coolify app env get "$app_uuid" VERSION --show-sensitive --format json | jq -r '.value'
 set +x
-

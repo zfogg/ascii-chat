@@ -20,10 +20,11 @@ export class BrowserVideoDecoder {
   receive(type: number, payload: Uint8Array): void {
     const label = type === PacketType.IMAGE_FRAME_H265 ? "HEVC" : "H.264";
     if (payload.length < 6) throw new Error(`Truncated ${label} frame.`);
-    if (typeof VideoDecoder === "undefined")
+    if (typeof VideoDecoder === "undefined") {
       throw new Error(
         `${label} decoding requires WebCodecs on the host browser.`,
       );
+    }
     const view = new DataView(
       payload.buffer,
       payload.byteOffset,
@@ -31,8 +32,9 @@ export class BrowserVideoDecoder {
     );
     const width = view.getUint16(1, false),
       height = view.getUint16(3, false);
-    if (!width || !height || width * height > 4096 * 2160)
+    if (!width || !height || width * height > 4096 * 2160) {
       throw new Error("Invalid video dimensions.");
+    }
     const signature = `${type}:${width}:${height}`;
     if (signature !== this.signature || payload[0]! & 2) {
       this.destroy();
@@ -46,27 +48,29 @@ export class BrowserVideoDecoder {
           } else this.copyFrame(frame, generation, label);
         },
         error: (error) => {
-          if (generation === this.generation)
+          if (generation === this.generation) {
             this.failure(
               new Error(`${label} decoding failed: ${error.message}`),
             );
+          }
         },
       });
-      this.decoder.configure({
-        codec:
-          type === PacketType.IMAGE_FRAME_H265
+      this.decoder.configure(
+        {
+          codec: type === PacketType.IMAGE_FRAME_H265
             ? "hev1.1.6.L120.B0"
             : "avc1.42E01F",
-        codedWidth: width,
-        codedHeight: height,
-        optimizeForLatency: true,
-        ...(type === PacketType.IMAGE_FRAME_H265
-          ? { hevc: { format: "annexb" } }
-          : { avc: { format: "annexb" } }),
-      } as VideoDecoderConfig & {
-        avc?: { format: "annexb" };
-        hevc?: { format: "annexb" };
-      });
+          codedWidth: width,
+          codedHeight: height,
+          optimizeForLatency: true,
+          ...(type === PacketType.IMAGE_FRAME_H265
+            ? { hevc: { format: "annexb" } }
+            : { avc: { format: "annexb" } }),
+        } as VideoDecoderConfig & {
+          avc?: { format: "annexb" };
+          hevc?: { format: "annexb" };
+        },
+      );
     }
     this.decoder!.decode(
       new EncodedVideoChunk({
@@ -84,22 +88,25 @@ export class BrowserVideoDecoder {
     void frame
       .copyTo(rgba, { format: "RGBA", layout: [{ offset: 0, stride: w * 4 }] })
       .then(() => {
-        if (generation === this.generation)
+        if (generation === this.generation) {
           this.output(buildImageFramePayload(rgba, w, h));
+        }
       })
       .catch((error) => {
-        if (generation === this.generation)
+        if (generation === this.generation) {
           this.failure(
             new Error(`${label} pixel conversion failed: ${String(error)}`),
           );
+        }
       })
       .finally(() => {
         frame.close();
         this.copying = false;
         const pending = this.pending;
         this.pending = null;
-        if (pending)
+        if (pending) {
           this.copyFrame(pending.frame, pending.generation, pending.label);
+        }
       });
   }
   destroy() {

@@ -1,6 +1,6 @@
+import type { MutableRefObject } from "react";
 import { useCallback } from "react";
 import { highlightMatchesInHTML } from "../utils";
-import type { MutableRefObject } from "react";
 
 interface ManPage {
   name: string;
@@ -81,9 +81,11 @@ export function useHtmlTransforms(
         plainText = plainText
           .replace(
             new RegExp(
-              `^#define\\s+${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*${(
-                value || ""
-              ).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`,
+              `^#define\\s+${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*${
+                (
+                  value || ""
+                ).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+              }`,
             ),
             "",
           )
@@ -117,11 +119,12 @@ export function useHtmlTransforms(
     if (rows.length === 0) return null;
 
     // Build table HTML
-    let tableHtml = '<table class="man-macros-table"><tbody>';
+    let tableHtml = "<table class=\"man-macros-table\"><tbody>";
     for (const row of rows) {
       const nameCell = row.name ? `<code>${row.name}</code>` : "";
       const valueCell = row.value ? `<code>${row.value}</code>` : "";
-      tableHtml += `<tr><td class="man-macro-name">${nameCell}</td><td class="man-macro-value">${valueCell}</td><td class="man-macro-desc">${row.description}</td></tr>`;
+      tableHtml +=
+        `<tr><td class="man-macro-name">${nameCell}</td><td class="man-macro-value">${valueCell}</td><td class="man-macro-desc">${row.description}</td></tr>`;
     }
     tableHtml += "</tbody></table>";
 
@@ -201,14 +204,12 @@ export function useHtmlTransforms(
 
       // Create fresh regex for each call to avoid state issues
       // Try multiple patterns to handle different HTML formatting
-      const definitionRegex =
-        /Definition at line <b>(\d+)<\/b> of file\s*<b>([^<]+)<\/b>[.!?]?/g;
+      const definitionRegex = /Definition at line <b>(\d+)<\/b> of file\s*<b>([^<]+)<\/b>[.!?]?/g;
       Array.from(html.matchAll(definitionRegex));
 
       // Transform "Definition at line X of file Y" text to add GitHub links
       // Use flexible regex to match the actual pattern found (including optional trailing period)
-      const transformRegex =
-        /Definition at line[^<]*<b[^>]*>(\d+)<\/b>[^<]*of file[^<]*<b[^>]*>([^<]+)<\/b>[.!?]?/g;
+      const transformRegex = /Definition at line[^<]*<b[^>]*>(\d+)<\/b>[^<]*of file[^<]*<b[^>]*>([^<]+)<\/b>[.!?]?/g;
 
       transformRegex.lastIndex = 0; // Reset lastIndex after test
 
@@ -235,8 +236,7 @@ export function useHtmlTransforms(
               page = candidatePages[0] ?? null;
 
               // Special case: if it's agent.c and content contains GPG markers, use GPG version
-              const hasGPGMarkers =
-                html.includes("GPG_AGENT") || html.includes("gpg_agent_");
+              const hasGPGMarkers = html.includes("GPG_AGENT") || html.includes("gpg_agent_");
               if (basename === "agent.c" && hasGPGMarkers) {
                 // pages.json is incomplete - it doesn't have the GPG agent.c entry
                 // So we hardcode the path when we detect GPG content
@@ -259,10 +259,7 @@ export function useHtmlTransforms(
                     0,
                     currentPage.sourcePath.lastIndexOf("/"),
                   );
-                  page =
-                    candidatePages.find((p: ManPage) =>
-                      p.sourcePath?.startsWith(currentDir + "/"),
-                    ) ?? null;
+                  page = candidatePages.find((p: ManPage) => p.sourcePath?.startsWith(currentDir + "/")) ?? null;
                 }
               }
 
@@ -280,10 +277,10 @@ export function useHtmlTransforms(
               // video/rgba/image.h -> include/ascii-chat/video/rgba/image.h
               filepath = `include/ascii-chat/${filepath}`;
             } else if (
-              filepath.includes("/") &&
-              !filepath.startsWith("src/") &&
-              !filepath.startsWith("include/") &&
-              !filepath.startsWith("lib/")
+              filepath.includes("/")
+              && !filepath.startsWith("src/")
+              && !filepath.startsWith("include/")
+              && !filepath.startsWith("lib/")
             ) {
               // If it's a relative path like video/rgba/image.h, prepend include/ascii-chat/
               filepath = `include/ascii-chat/${filepath}`;
@@ -291,27 +288,26 @@ export function useHtmlTransforms(
           } else {
             // Fallback if manPages not available
             if (
-              filepath &&
-              !filepath.includes("/") &&
-              (!manPages || manPages.length === 0)
+              filepath
+              && !filepath.includes("/")
+              && (!manPages || manPages.length === 0)
             ) {
               // Fallback if manPages not available
               filepath = `include/ascii-chat/${filepath}`;
             } else if (
-              filepath &&
-              filepath.includes("/") &&
-              !filepath.startsWith("src/") &&
-              !filepath.startsWith("include/") &&
-              !filepath.startsWith("lib/")
+              filepath
+              && filepath.includes("/")
+              && !filepath.startsWith("src/")
+              && !filepath.startsWith("include/")
+              && !filepath.startsWith("lib/")
             ) {
               filepath = `include/ascii-chat/${filepath}`;
             }
           }
 
-          const link =
-            `<a href="https://github.com/zfogg/ascii-chat/blob/${githubRef}/${filepath}#L${lineNum}" ` +
-            `target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:text-cyan-300 underline">` +
-            `Definition at line <b>${lineNum}</b> of file <b>${filename}</b></a>`;
+          const link = `<a href="https://github.com/zfogg/ascii-chat/blob/${githubRef}/${filepath}#L${lineNum}" `
+            + `target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:text-cyan-300 underline">`
+            + `Definition at line <b>${lineNum}</b> of file <b>${filename}</b></a>`;
           return link;
         },
       );
@@ -322,8 +318,8 @@ export function useHtmlTransforms(
         result = result.replace(
           /<a\s+id="l(\d+)"[^>]*>(\d+)<\/a>/g,
           (_, lineNum, displayNum) =>
-            `<a id="l${lineNum}" href="https://github.com/zfogg/ascii-chat/blob/${githubRef}/${sourcePath}#L${lineNum}" ` +
-            `target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:text-cyan-300">${displayNum}</a>`,
+            `<a id="l${lineNum}" href="https://github.com/zfogg/ascii-chat/blob/${githubRef}/${sourcePath}#L${lineNum}" `
+            + `target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:text-cyan-300">${displayNum}</a>`,
         );
       }
 
@@ -368,8 +364,7 @@ export function useHtmlTransforms(
 
         // Check if this is the special case: function signature with <br/> delimiters
         // Pattern: bold function name followed by ( and incomplete params, then <br/>
-        const brDelimiterPattern =
-          /<b>([a-zA-Z_][a-zA-Z0-9_]*)<\/b>\s*\([^)]*<br\s*\/?>/;
+        const brDelimiterPattern = /<b>([a-zA-Z_][a-zA-Z0-9_]*)<\/b>\s*\([^)]*<br\s*\/?>/;
         const hasBrDelimiters = brDelimiterPattern.test(content);
 
         const rows = [];
@@ -378,8 +373,7 @@ export function useHtmlTransforms(
           // Special handling for <br/> delimited functions
           // The uniqueness: function_name(<incomplete_params<br/>description<br/>
           // Find all such patterns to extract complete function signatures
-          const funcPattern =
-            /<b>([a-zA-Z_][a-zA-Z0-9_]*)<\/b>\s*\(([^<]*)<br\s*\/?>\s*([\s\S]*?)<br\s*\/?>/g;
+          const funcPattern = /<b>([a-zA-Z_][a-zA-Z0-9_]*)<\/b>\s*\(([^<]*)<br\s*\/?>\s*([\s\S]*?)<br\s*\/?>/g;
           let funcMatch;
 
           while ((funcMatch = funcPattern.exec(content))) {
@@ -411,19 +405,17 @@ export function useHtmlTransforms(
                 if (beforeTokens.length > 1) {
                   const lastToken = beforeTokens[beforeTokens.length - 1];
                   if (lastToken === "*" || lastToken === "const") {
-                    returnType =
-                      beforeTokens[beforeTokens.length - 2] + " " + lastToken;
+                    returnType = beforeTokens[beforeTokens.length - 2] + " " + lastToken;
                   } else if (
-                    beforeTokens.length > 2 &&
-                    beforeTokens[beforeTokens.length - 2] === "char" &&
-                    beforeTokens[beforeTokens.length - 3] === "const"
+                    beforeTokens.length > 2
+                    && beforeTokens[beforeTokens.length - 2] === "char"
+                    && beforeTokens[beforeTokens.length - 3] === "const"
                   ) {
-                    returnType =
-                      beforeTokens[beforeTokens.length - 3] +
-                      " " +
-                      beforeTokens[beforeTokens.length - 2] +
-                      " " +
-                      lastToken;
+                    returnType = beforeTokens[beforeTokens.length - 3]
+                      + " "
+                      + beforeTokens[beforeTokens.length - 2]
+                      + " "
+                      + lastToken;
                   }
                 }
               }
@@ -554,9 +546,9 @@ export function useHtmlTransforms(
                 const lastWord = words[words.length - 1];
                 // Keep removing if it's a single token that could be a type
                 if (
-                  lastWord &&
-                  /^[a-zA-Z_][a-zA-Z0-9_*]*$/.test(lastWord) &&
-                  lastWord.length < 30
+                  lastWord
+                  && /^[a-zA-Z_][a-zA-Z0-9_*]*$/.test(lastWord)
+                  && lastWord.length < 30
                 ) {
                   words.pop();
                 } else {
@@ -580,9 +572,10 @@ export function useHtmlTransforms(
           return match; // No functions parsed, return original
         }
 
-        let tableHtml = '<table class="man-functions-table"><tbody>';
+        let tableHtml = "<table class=\"man-functions-table\"><tbody>";
         for (const row of rows) {
-          tableHtml += `<tr><td class="man-func-name"><code>${row.name}</code></td><td class="man-func-sig"><code>${row.signature}</code></td><td class="man-func-desc">${row.description}</td></tr>`;
+          tableHtml +=
+            `<tr><td class="man-func-name"><code>${row.name}</code></td><td class="man-func-sig"><code>${row.signature}</code></td><td class="man-func-desc">${row.description}</td></tr>`;
         }
         tableHtml += "</tbody></table>";
         return tableHtml;
@@ -628,9 +621,9 @@ export function useHtmlTransforms(
       });
       processed = processed.replace(/href="([^"]+)"/g, (match, href) => {
         if (
-          !href.startsWith("/") &&
-          !href.startsWith("http") &&
-          !href.startsWith("#")
+          !href.startsWith("/")
+          && !href.startsWith("http")
+          && !href.startsWith("#")
         ) {
           return `href="/man3/${href}"`;
         }
@@ -650,7 +643,7 @@ export function useHtmlTransforms(
       // Step 4: Preserve empty anchor tags
       processed = processed.replace(
         /<a\s+id="(l\d+)"[^>]*>\s*<\/a>/g,
-        '<a id="$1">\u200B</a>',
+        "<a id=\"$1\">\u200B</a>",
       );
 
       // Step 5: Transform filenames to man3 links (in HTML)

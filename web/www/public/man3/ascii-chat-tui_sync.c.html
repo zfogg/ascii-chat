@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>sync.c(3)</title>
   </head>
@@ -153,8 +153,7 @@
             int <b>ui_sync_output_fd</b> (void)
             <br />
             <b>keyboard_key_t</b> <b>ui_sync_handle_key</b> (<b
-              >keyboard_key_t</b
-            >
+            >keyboard_key_t</b>
             key)
             <br />
             void <b>ui_sync_render</b> (<b>terminal_size_t</b> size)
@@ -166,16 +165,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_SYNC_OUTPUT_BUFFER_SIZE___(64_*_1024)">
             <a
               class="permalink"
               href="#_define_SYNC_OUTPUT_BUFFER_SIZE___(64_*_1024)"
-              >#define SYNC_OUTPUT_BUFFER_SIZE (64 * 1024)</a
-            >
+            >#define SYNC_OUTPUT_BUFFER_SIZE (64 * 1024)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>30</b> of file <b>tui/sync.c</b>.
@@ -184,8 +181,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_SYNC_ROW_CAPACITY___128">
             <a class="permalink" href="#_define_SYNC_ROW_CAPACITY___128"
-              >#define SYNC_ROW_CAPACITY 128</a
-            >
+            >#define SYNC_ROW_CAPACITY 128</a>
           </h2>
           <p class="Pp">
             Definition at line <b>29</b> of file <b>tui/sync.c</b>.
@@ -197,8 +193,7 @@
             <a
               class="permalink"
               href="#_define_SYNC_WAIT_SNAPSHOT_CAPACITY___256"
-              >#define SYNC_WAIT_SNAPSHOT_CAPACITY 256</a
-            >
+            >#define SYNC_WAIT_SNAPSHOT_CAPACITY 256</a>
           </h2>
           <p class="Pp">
             Definition at line <b>28</b> of file <b>tui/sync.c</b>.
@@ -209,8 +204,7 @@
             <a
               class="permalink"
               href="#_define_TUI_SYNC_ACTIONS_BUFFER_SIZE___256"
-              >#define TUI_SYNC_ACTIONS_BUFFER_SIZE 256</a
-            >
+            >#define TUI_SYNC_ACTIONS_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">
             Definition at line <b>15</b> of file <b>tui/sync.c</b>.
@@ -222,8 +216,7 @@
             <a
               class="permalink"
               href="#_define_TUI_SYNC_CHANGES_BUFFER_SIZE___64"
-              >#define TUI_SYNC_CHANGES_BUFFER_SIZE 64</a
-            >
+            >#define TUI_SYNC_CHANGES_BUFFER_SIZE 64</a>
           </h2>
           <p class="Pp">
             Definition at line <b>17</b> of file <b>tui/sync.c</b>.
@@ -235,8 +228,7 @@
             <a
               class="permalink"
               href="#_define_TUI_SYNC_COLORED_NAME_BUFFER_SIZE___640"
-              >#define TUI_SYNC_COLORED_NAME_BUFFER_SIZE 640</a
-            >
+            >#define TUI_SYNC_COLORED_NAME_BUFFER_SIZE 640</a>
           </h2>
           <p class="Pp">
             Definition at line <b>24</b> of file <b>tui/sync.c</b>.
@@ -248,8 +240,7 @@
             <a
               class="permalink"
               href="#_define_TUI_SYNC_COLORED_WAIT_BUFFER_SIZE___512"
-              >#define TUI_SYNC_COLORED_WAIT_BUFFER_SIZE 512</a
-            >
+            >#define TUI_SYNC_COLORED_WAIT_BUFFER_SIZE 512</a>
           </h2>
           <p class="Pp">
             Definition at line <b>19</b> of file <b>tui/sync.c</b>.
@@ -261,8 +252,7 @@
             <a
               class="permalink"
               href="#_define_TUI_SYNC_DEADLOCK_BUFFER_SIZE___128"
-              >#define TUI_SYNC_DEADLOCK_BUFFER_SIZE 128</a
-            >
+            >#define TUI_SYNC_DEADLOCK_BUFFER_SIZE 128</a>
           </h2>
           <p class="Pp">
             Definition at line <b>9</b> of file <b>tui/sync.c</b>.
@@ -272,8 +262,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_TUI_SYNC_FILE_BUFFER_SIZE___160">
             <a class="permalink" href="#_define_TUI_SYNC_FILE_BUFFER_SIZE___160"
-              >#define TUI_SYNC_FILE_BUFFER_SIZE 160</a
-            >
+            >#define TUI_SYNC_FILE_BUFFER_SIZE 160</a>
           </h2>
           <p class="Pp">
             Definition at line <b>5</b> of file <b>tui/sync.c</b>.
@@ -284,8 +273,7 @@
             <a
               class="permalink"
               href="#_define_TUI_SYNC_FULL_NAME_BUFFER_SIZE___288"
-              >#define TUI_SYNC_FULL_NAME_BUFFER_SIZE 288</a
-            >
+            >#define TUI_SYNC_FULL_NAME_BUFFER_SIZE 288</a>
           </h2>
           <p class="Pp">
             Definition at line <b>23</b> of file <b>tui/sync.c</b>.
@@ -297,8 +285,7 @@
             <a
               class="permalink"
               href="#_define_TUI_SYNC_LABEL_BUFFER_SIZE___288"
-              >#define TUI_SYNC_LABEL_BUFFER_SIZE 288</a
-            >
+            >#define TUI_SYNC_LABEL_BUFFER_SIZE 288</a>
           </h2>
           <p class="Pp">
             Definition at line <b>8</b> of file <b>tui/sync.c</b>.
@@ -310,8 +297,7 @@
             <a
               class="permalink"
               href="#_define_TUI_SYNC_LINE_BUFFER_SIZE___2048"
-              >#define TUI_SYNC_LINE_BUFFER_SIZE 2048</a
-            >
+            >#define TUI_SYNC_LINE_BUFFER_SIZE 2048</a>
           </h2>
           <p class="Pp">
             Definition at line <b>7</b> of file <b>tui/sync.c</b>.
@@ -322,8 +308,7 @@
             <a
               class="permalink"
               href="#_define_TUI_SYNC_LINE_SHORT_BUFFER_SIZE___1024"
-              >#define TUI_SYNC_LINE_SHORT_BUFFER_SIZE 1024</a
-            >
+            >#define TUI_SYNC_LINE_SHORT_BUFFER_SIZE 1024</a>
           </h2>
           <p class="Pp">
             Definition at line <b>10</b> of file <b>tui/sync.c</b>.
@@ -333,8 +318,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_TUI_SYNC_LOCKS_BUFFER_SIZE___96">
             <a class="permalink" href="#_define_TUI_SYNC_LOCKS_BUFFER_SIZE___96"
-              >#define TUI_SYNC_LOCKS_BUFFER_SIZE 96</a
-            >
+            >#define TUI_SYNC_LOCKS_BUFFER_SIZE 96</a>
           </h2>
           <p class="Pp">
             Definition at line <b>20</b> of file <b>tui/sync.c</b>.
@@ -344,8 +328,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_TUI_SYNC_NAME_BUFFER_SIZE___256">
             <a class="permalink" href="#_define_TUI_SYNC_NAME_BUFFER_SIZE___256"
-              >#define TUI_SYNC_NAME_BUFFER_SIZE 256</a
-            >
+            >#define TUI_SYNC_NAME_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">
             Definition at line <b>3</b> of file <b>tui/sync.c</b>.
@@ -356,8 +339,7 @@
             <a
               class="permalink"
               href="#_define_TUI_SYNC_NAME_EXTENDED_BUFFER_SIZE___288"
-              >#define TUI_SYNC_NAME_EXTENDED_BUFFER_SIZE 288</a
-            >
+            >#define TUI_SYNC_NAME_EXTENDED_BUFFER_SIZE 288</a>
           </h2>
           <p class="Pp">
             Definition at line <b>11</b> of file <b>tui/sync.c</b>.
@@ -369,8 +351,7 @@
             <a
               class="permalink"
               href="#_define_TUI_SYNC_NUMBERS_BUFFER_SIZE___512"
-              >#define TUI_SYNC_NUMBERS_BUFFER_SIZE 512</a
-            >
+            >#define TUI_SYNC_NUMBERS_BUFFER_SIZE 512</a>
           </h2>
           <p class="Pp">
             Definition at line <b>22</b> of file <b>tui/sync.c</b>.
@@ -382,8 +363,7 @@
             <a
               class="permalink"
               href="#_define_TUI_SYNC_OUTPUT_BUFFER_SIZE___2048"
-              >#define TUI_SYNC_OUTPUT_BUFFER_SIZE 2048</a
-            >
+            >#define TUI_SYNC_OUTPUT_BUFFER_SIZE 2048</a>
           </h2>
           <p class="Pp">
             Definition at line <b>6</b> of file <b>tui/sync.c</b>.
@@ -394,8 +374,7 @@
             <a
               class="permalink"
               href="#_define_TUI_SYNC_OUTPUT_SHORT_BUFFER_SIZE___512"
-              >#define TUI_SYNC_OUTPUT_SHORT_BUFFER_SIZE 512</a
-            >
+            >#define TUI_SYNC_OUTPUT_SHORT_BUFFER_SIZE 512</a>
           </h2>
           <p class="Pp">
             Definition at line <b>25</b> of file <b>tui/sync.c</b>.
@@ -407,8 +386,7 @@
             <a
               class="permalink"
               href="#_define_TUI_SYNC_PADDED_ACTIONS_BUFFER_SIZE___32"
-              >#define TUI_SYNC_PADDED_ACTIONS_BUFFER_SIZE 32</a
-            >
+            >#define TUI_SYNC_PADDED_ACTIONS_BUFFER_SIZE 32</a>
           </h2>
           <p class="Pp">
             Definition at line <b>16</b> of file <b>tui/sync.c</b>.
@@ -420,8 +398,7 @@
             <a
               class="permalink"
               href="#_define_TUI_SYNC_PADDED_STATE_BUFFER_SIZE___256"
-              >#define TUI_SYNC_PADDED_STATE_BUFFER_SIZE 256</a
-            >
+            >#define TUI_SYNC_PADDED_STATE_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">
             Definition at line <b>13</b> of file <b>tui/sync.c</b>.
@@ -433,8 +410,7 @@
             <a
               class="permalink"
               href="#_define_TUI_SYNC_PADDED_WAIT_BUFFER_SIZE___48"
-              >#define TUI_SYNC_PADDED_WAIT_BUFFER_SIZE 48</a
-            >
+            >#define TUI_SYNC_PADDED_WAIT_BUFFER_SIZE 48</a>
           </h2>
           <p class="Pp">
             Definition at line <b>18</b> of file <b>tui/sync.c</b>.
@@ -446,8 +422,7 @@
             <a
               class="permalink"
               href="#_define_TUI_SYNC_PLAIN_ACTIONS_BUFFER_SIZE___32"
-              >#define TUI_SYNC_PLAIN_ACTIONS_BUFFER_SIZE 32</a
-            >
+            >#define TUI_SYNC_PLAIN_ACTIONS_BUFFER_SIZE 32</a>
           </h2>
           <p class="Pp">
             Definition at line <b>14</b> of file <b>tui/sync.c</b>.
@@ -459,8 +434,7 @@
             <a
               class="permalink"
               href="#_define_TUI_SYNC_STATE_BUFFER_SIZE___128"
-              >#define TUI_SYNC_STATE_BUFFER_SIZE 128</a
-            >
+            >#define TUI_SYNC_STATE_BUFFER_SIZE 128</a>
           </h2>
           <p class="Pp">
             Definition at line <b>12</b> of file <b>tui/sync.c</b>.
@@ -470,8 +444,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_TUI_SYNC_TYPE_BUFFER_SIZE___24">
             <a class="permalink" href="#_define_TUI_SYNC_TYPE_BUFFER_SIZE___24"
-              >#define TUI_SYNC_TYPE_BUFFER_SIZE 24</a
-            >
+            >#define TUI_SYNC_TYPE_BUFFER_SIZE 24</a>
           </h2>
           <p class="Pp">
             Definition at line <b>4</b> of file <b>tui/sync.c</b>.
@@ -482,8 +455,7 @@
             <a
               class="permalink"
               href="#_define_TUI_SYNC_UNLOCKS_BUFFER_SIZE___96"
-              >#define TUI_SYNC_UNLOCKS_BUFFER_SIZE 96</a
-            >
+            >#define TUI_SYNC_UNLOCKS_BUFFER_SIZE 96</a>
           </h2>
           <p class="Pp">
             Definition at line <b>21</b> of file <b>tui/sync.c</b>.
@@ -494,8 +466,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -563,8 +534,7 @@
         <section class="Ss">
           <h2 class="Ss" id="int_ui_sync_output_fd_(void_)">
             <a class="permalink" href="#int_ui_sync_output_fd_(void_)"
-              >int ui_sync_output_fd (void )</a
-            >
+            >int ui_sync_output_fd (void )</a>
           </h2>
           <p class="Pp">
             Definition at line <b>346</b> of file <b>tui/sync.c</b>.
@@ -584,8 +554,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_ui_sync_render_(">
             <a class="permalink" href="#void_ui_sync_render_("
-              >void ui_sync_render (<b>terminal_size_t</b> size)</a
-            >
+            >void ui_sync_render (<b>terminal_size_t</b> size)</a>
           </h2>
           <p class="Pp">
             Called only by the presentation thread; uses already-owned
@@ -950,8 +919,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_ui_sync_stop_(void_)">
             <a class="permalink" href="#void_ui_sync_stop_(void_)"
-              >void ui_sync_stop (void )</a
-            >
+            >void ui_sync_stop (void )</a>
           </h2>
           <p class="Pp">
             Definition at line <b>325</b> of file <b>tui/sync.c</b>.

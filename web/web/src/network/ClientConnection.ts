@@ -1,40 +1,36 @@
-import { OutboundQueue } from "./OutboundQueue";
 import { serializeClientInitialization } from "./ClientInitialization";
+import { OutboundQueue } from "./OutboundQueue";
 /**
  * High-level client connection manager
  * Orchestrates WebSocket, WASM crypto, and packet handling
  */
 
-import { SocketBridge } from "./SocketBridge";
-import type { PacketTransport } from "./Transport";
 import {
-  processClientEvent,
-  configureBrowserCapabilities,
-  drainClientOutputs,
-  initClientWasm,
-  cleanupClientWasm,
-  generateKeypair,
-  configureClientCrypto,
-  ConnectionState,
-  PacketType,
-  packetTypeName,
-  type ParsedPacket,
-  type ClientInitOptions,
-  type ClientCryptoOptions,
-  isReportedWasmError,
-  throwWasmError,
-} from "../wasm/client";
-import {
+  type BrowserErrorReport,
   forwardJavaScriptError,
   reportJavaScriptError,
   setNetworkErrorReporter,
-  type BrowserErrorReport,
 } from "../errors/errorBus";
 import {
-  presentRemoteError,
-  RemoteErrorAction,
-  encodeBrowserError,
-} from "./errorProtocol";
+  cleanupClientWasm,
+  type ClientCryptoOptions,
+  type ClientInitOptions,
+  configureBrowserCapabilities,
+  configureClientCrypto,
+  ConnectionState,
+  drainClientOutputs,
+  generateKeypair,
+  initClientWasm,
+  isReportedWasmError,
+  PacketType,
+  packetTypeName,
+  type ParsedPacket,
+  processClientEvent,
+  throwWasmError,
+} from "../wasm/client";
+import { encodeBrowserError, presentRemoteError, RemoteErrorAction } from "./errorProtocol";
+import { SocketBridge } from "./SocketBridge";
+import type { PacketTransport } from "./Transport";
 
 export interface ClientConnectionOptions {
   serverUrl: string;
@@ -57,9 +53,9 @@ export class ClientConnection {
   canReconnect = true;
   private socket:
     | (PacketTransport & {
-        connect(): Promise<void>;
-        reconnect(): void;
-      })
+      connect(): Promise<void>;
+      reconnect(): void;
+    })
     | null = null;
   private transportState = ConnectionState.DISCONNECTED;
   private cryptoMode = 0;
@@ -138,10 +134,12 @@ export class ClientConnection {
   private async prepareWasm(): Promise<boolean> {
     if (this.isUserDisconnecting) return false;
     const initOptions: ClientInitOptions = { ...this.options.wasmOptions };
-    if (this.options.width !== undefined)
+    if (this.options.width !== undefined) {
       initOptions.width = this.options.width;
-    if (this.options.height !== undefined)
+    }
+    if (this.options.height !== undefined) {
       initOptions.height = this.options.height;
+    }
     await initClientWasm(initOptions);
     if (this.isUserDisconnecting) {
       cleanupClientWasm();
@@ -161,15 +159,15 @@ export class ClientConnection {
     const policy = processClientEvent({
       type: "resolve-crypto-policy",
       wss: new URL(this.options.serverUrl).protocol === "wss:",
-      encryption:
-        this.options.applicationEncryption === undefined
-          ? -1
-          : this.options.applicationEncryption
-            ? 1
-            : 0,
+      encryption: this.options.applicationEncryption === undefined
+        ? -1
+        : this.options.applicationEncryption
+        ? 1
+        : 0,
     });
-    if (policy.code || policy.mode === undefined)
+    if (policy.code || policy.mode === undefined) {
       throwWasmError(policy.code || -1, "Invalid crypto policy");
+    }
     this.cryptoMode = policy.mode;
     const publicKey = await generateKeypair();
     if (this.isUserDisconnecting) {
@@ -183,8 +181,9 @@ export class ClientConnection {
       host: url.hostname,
       port: parseInt(url.port) || (url.protocol === "wss:" ? 443 : 27226),
     });
-    if (serverResult.code)
+    if (serverResult.code) {
       throwWasmError(serverResult.code, "Failed to set server address");
+    }
     return true;
   }
 
@@ -222,16 +221,15 @@ export class ClientConnection {
           // Keep that retry in progress instead of publishing a fatal failure.
           if (this.retryingRemoteError) return;
           if (
-            !this.isUserDisconnecting &&
-            this.transportState === ConnectionState.ERROR
+            !this.isUserDisconnecting
+            && this.transportState === ConnectionState.ERROR
           ) {
             this.onStateChangeCallback?.(ConnectionState.ERROR);
             return;
           }
-          this.transportState =
-            this.isUserDisconnecting || this.wasEverConnected
-              ? ConnectionState.DISCONNECTED
-              : ConnectionState.ERROR;
+          this.transportState = this.isUserDisconnecting || this.wasEverConnected
+            ? ConnectionState.DISCONNECTED
+            : ConnectionState.ERROR;
           console.log("[ClientConnection] WebSocket closed");
           if (this.isUserDisconnecting) {
             console.log("[ClientConnection] User-initiated disconnect");
@@ -259,15 +257,17 @@ export class ClientConnection {
     if (this.securityTimer) clearInterval(this.securityTimer);
     this.securityTimer = setInterval(() => {
       if (
-        this.transportState !== ConnectionState.CONNECTED ||
-        !this.usesApplicationEncryption
-      )
+        this.transportState !== ConnectionState.CONNECTED
+        || !this.usesApplicationEncryption
+      ) {
         return;
+      }
       try {
         const result = drainClientOutputs();
         if (result.code) throwWasmError(result.code, "QUIC rekey failed");
-        for (const { packet } of result.outputs ?? [])
+        for (const { packet } of result.outputs ?? []) {
           this.socket?.send(packet);
+        }
       } catch (error) {
         this.disconnect();
         this.transportState = ConnectionState.ERROR;
@@ -345,11 +345,12 @@ export class ClientConnection {
    */
   private handlePacket(rawPacket: Uint8Array): void {
     if (
-      this.isUserDisconnecting ||
-      this.retryingRemoteError ||
-      this.transportState === ConnectionState.ERROR
-    )
+      this.isUserDisconnecting
+      || this.retryingRemoteError
+      || this.transportState === ConnectionState.ERROR
+    ) {
       return;
+    }
     // Defer packet handling if WASM is being reinitialized
     if (this.wasmReinitInProgress) {
       this.deferredPackets.push(rawPacket);
@@ -362,13 +363,15 @@ export class ClientConnection {
         packet: rawPacket,
         discovery: Boolean(this.options.discoveryHandshake),
       });
-      if (packetResult.code)
+      if (packetResult.code) {
         throwWasmError(
           packetResult.code,
           packetResult.message ?? "Packet processing failed",
         );
-      for (const { packet } of packetResult.outputs ?? [])
+      }
+      for (const { packet } of packetResult.outputs ?? []) {
         this.socket?.send(packet);
+      }
       const next = packetResult.state;
       if (next !== undefined && next !== this.transportState) {
         if (next === ConnectionState.CONNECTED) {
@@ -381,17 +384,18 @@ export class ClientConnection {
       if (!packetResult.packet || !packetResult.payload) return;
       const parsed = packetResult.packet;
       const payload = new Uint8Array(packetResult.payload);
-      if (parsed.type === PacketType.ERROR_MESSAGE)
+      if (parsed.type === PacketType.ERROR_MESSAGE) {
         this.handleRemoteError(payload);
-      else this.onPacketCallback?.(parsed, payload);
+      } else this.onPacketCallback?.(parsed, payload);
       return;
     } catch (error) {
       console.error("[ClientConnection] Failed to handle packet:", error);
       if (isReportedWasmError(error)) forwardJavaScriptError(error);
-      else
+      else {
         reportJavaScriptError(
           error instanceof Error ? error : new Error(String(error)),
         );
+      }
       if (!this.isUserDisconnecting) {
         this.socket?.close();
         this.transportState = ConnectionState.ERROR;
@@ -405,8 +409,8 @@ export class ClientConnection {
    */
   getBufferedAmount(): number {
     return (
-      (this.socket?.getBufferedAmount?.() ?? 0) +
-      (this.outbound?.snapshot().applicationBytes ?? 0)
+      (this.socket?.getBufferedAmount?.() ?? 0)
+      + (this.outbound?.snapshot().applicationBytes ?? 0)
     );
   }
 
@@ -426,9 +430,10 @@ export class ClientConnection {
   }
 
   sendPacket(packetType: number, payload: Uint8Array): void {
-    if (this.transportState !== ConnectionState.CONNECTED)
+    if (this.transportState !== ConnectionState.CONNECTED) {
       throw new Error("Security negotiation is not complete");
-    if (!this.outbound)
+    }
+    if (!this.outbound) {
       this.outbound = new OutboundQueue(
         () => this.socket?.getBufferedAmount?.() ?? 0,
         (packet) => {
@@ -445,6 +450,7 @@ export class ClientConnection {
           console.error(error);
         },
       );
+    }
     const result = processClientEvent({
       // Keep packet construction inside the owned client session. The queue
       // still admits plaintext ACIP packets so it can apply its local
@@ -456,22 +462,25 @@ export class ClientConnection {
       clientId: 0,
       encrypt: false,
     });
-    if (result.code || !result.bytes)
+    if (result.code || !result.bytes) {
       throwWasmError(result.code, "Serialization failed");
+    }
     const admission = this.outbound.submit(result.bytes);
     if (
-      admission === "congested" &&
-      packetType !== PacketType.IMAGE_FRAME &&
-      packetType !== PacketType.ASCII_FRAME &&
-      packetType !== PacketType.IMAGE_FRAME_H264 &&
-      packetType !== PacketType.IMAGE_FRAME_H265
-    )
+      admission === "congested"
+      && packetType !== PacketType.IMAGE_FRAME
+      && packetType !== PacketType.ASCII_FRAME
+      && packetType !== PacketType.IMAGE_FRAME_H264
+      && packetType !== PacketType.IMAGE_FRAME_H265
+    ) {
       throw new Error("Reliable outbound queue is congested");
+    }
   }
 
   private sendPacketNow(packetType: number, payload: Uint8Array): void {
-    if (this.transportState !== ConnectionState.CONNECTED)
+    if (this.transportState !== ConnectionState.CONNECTED) {
       throw new Error("Security negotiation is not complete");
+    }
     if (!this.socket || !this.socket.isConnected()) {
       const name = packetTypeName(packetType);
       throw new Error(
@@ -492,8 +501,9 @@ export class ClientConnection {
           clientId: 0,
           encrypt: this.usesApplicationEncryption,
         });
-        if (packetResult.code || !packetResult.bytes)
+        if (packetResult.code || !packetResult.bytes) {
           throwWasmError(packetResult.code, "Packet send failed");
+        }
         this.socket.send(packetResult.bytes);
         return;
       } else {
@@ -502,11 +512,7 @@ export class ClientConnection {
           `[ClientConnection] ❌ PACKET DROPPED: ${name} in state ${state} (${ConnectionState[state]})`,
         );
         console.error(
-          `[ClientConnection] State values: DISCONNECTED=${ConnectionState.DISCONNECTED} CONNECTING=${
-            ConnectionState.CONNECTING
-          } HANDSHAKE=${ConnectionState.HANDSHAKE} CONNECTED=${
-            ConnectionState.CONNECTED
-          } ERROR=${ConnectionState.ERROR}`,
+          `[ClientConnection] State values: DISCONNECTED=${ConnectionState.DISCONNECTED} CONNECTING=${ConnectionState.CONNECTING} HANDSHAKE=${ConnectionState.HANDSHAKE} CONNECTED=${ConnectionState.CONNECTED} ERROR=${ConnectionState.ERROR}`,
         );
         console.error(
           `[ClientConnection] Packet details: type=${packetType} size=${payload.length} name=${name}`,
@@ -547,8 +553,9 @@ export class ClientConnection {
    * Get current connection state
    */
   getState(): ConnectionState {
-    if (this.transportState === ConnectionState.ERROR)
+    if (this.transportState === ConnectionState.ERROR) {
       return ConnectionState.ERROR;
+    }
     return this.transportState;
   }
 

@@ -1,15 +1,10 @@
-import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { expect, test } from "@playwright/test";
+import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import * as net from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, test } from "@playwright/test";
-import {
-  expectMeaningful60Fps,
-  getRandomPort,
-  ServerFixture,
-  waitForPort,
-} from "./server-fixture";
+import { expectMeaningful60Fps, getRandomPort, ServerFixture, waitForPort } from "./server-fixture";
 
 async function expectKeyActive(
   page: import("@playwright/test").Page,
@@ -47,8 +42,8 @@ async function unusedTcpPorts(count: number): Promise<number[]> {
 
 function getAsciiChatBinaryPath(): string {
   return (
-    process.env["ASCII_CHAT_TEST_BINARY"] ||
-    join(process.cwd(), "../../build/bin/ascii-chat.exe")
+    process.env["ASCII_CHAT_TEST_BINARY"]
+    || join(process.cwd(), "../../build/bin/ascii-chat.exe")
   );
 }
 
@@ -57,8 +52,7 @@ async function expectClientRendersChangingFrames(
 ): Promise<void> {
   await expect
     .poll(
-      () =>
-        page.evaluate(() => window.__clientFrameMetrics?.uniqueRendered ?? 0),
+      () => page.evaluate(() => window.__clientFrameMetrics?.uniqueRendered ?? 0),
       {
         timeout: 15_000,
       },
@@ -97,8 +91,9 @@ async function expectClientRendersChangingFrames(
             canvas.height,
           ).data;
           for (let i = 0; i < pixels.length; i += 4) {
-            if (pixels[i]! > 8 || pixels[i + 1]! > 8 || pixels[i + 2]! > 8)
+            if (pixels[i]! > 8 || pixels[i + 1]! > 8 || pixels[i + 2]! > 8) {
               return true;
+            }
           }
           return false;
         }),
@@ -107,9 +102,7 @@ async function expectClientRendersChangingFrames(
     .toBe(true);
 }
 
-test("Crypto validates SSH keys, shares settings across network modes, and exposes Client password", async ({
-  page,
-}) => {
+test("Crypto validates SSH keys, shares settings across network modes, and exposes Client password", async ({ page }) => {
   const keyDir = mkdtempSync(join(tmpdir(), "ascii-chat-browser-keys-"));
   const keyPath = join(keyDir, "identity");
   try {
@@ -207,9 +200,7 @@ test("Crypto validates SSH keys, shares settings across network modes, and expos
   }
 });
 
-test("Client completes a real custom-crypto handshake with client authentication and server verification", async ({
-  page,
-}) => {
+test("Client completes a real custom-crypto handshake with client authentication and server verification", async ({ page }) => {
   test.setTimeout(120_000);
   const keyDir = mkdtempSync(join(tmpdir(), "ascii-chat-handshake-keys-"));
   const clientKeyPath = join(keyDir, "client-identity");
@@ -299,9 +290,7 @@ test("Client completes a real custom-crypto handshake with client authentication
 });
 
 for (const keyFormat of ["armored", "binary"] as const) {
-  test(`Client uses ${keyFormat} GPG Ed25519 keys for an authorized custom-crypto handshake`, async ({
-    page,
-  }) => {
+  test(`Client uses ${keyFormat} GPG Ed25519 keys for an authorized custom-crypto handshake`, async ({ page }) => {
     test.setTimeout(120_000);
     const keyDir = mkdtempSync(join(tmpdir(), "ascii-chat-gpg-handshake-"));
     const clientUid = "ASCII Chat Browser Client <client@example.test>";
@@ -489,9 +478,7 @@ for (const keyFormat of ["armored", "binary"] as const) {
   });
 }
 
-test("Client rejects a valid identity that the server did not authorize", async ({
-  page,
-}) => {
+test("Client rejects a valid identity that the server did not authorize", async ({ page }) => {
   test.setTimeout(90_000);
   const keyDir = mkdtempSync(
     join(tmpdir(), "ascii-chat-unauthorized-identity-"),
@@ -574,9 +561,7 @@ test("Client rejects a valid identity that the server did not authorize", async 
   }
 });
 
-test("Discovery authenticates and verifies a real custom-crypto ACDS handshake", async ({
-  page,
-}) => {
+test("Discovery authenticates and verifies a real custom-crypto ACDS handshake", async ({ page }) => {
   test.setTimeout(60_000);
   const keyDir = mkdtempSync(join(tmpdir(), "ascii-chat-discovery-crypto-"));
   const clientKeyPath = join(keyDir, "client-identity");
@@ -609,12 +594,8 @@ test("Discovery authenticates and verifies a real custom-crypto ACDS handshake",
   let serviceLogs = "";
   const browserLogs: string[] = [];
   try {
-    page.on("console", (message) =>
-      browserLogs.push(`[${message.type()}] ${message.text()}`),
-    );
-    page.on("pageerror", (error) =>
-      browserLogs.push(`[pageerror] ${error.stack || error.message}`),
-    );
+    page.on("console", (message) => browserLogs.push(`[${message.type()}] ${message.text()}`));
+    page.on("pageerror", (error) => browserLogs.push(`[pageerror] ${error.stack || error.message}`));
     service = spawn(
       getAsciiChatBinaryPath(),
       [
@@ -692,8 +673,8 @@ test("Discovery authenticates and verifies a real custom-crypto ACDS handshake",
             if (
               serviceLogs.includes(
                 "Crypto handshake completed for WebSocket client",
-              ) ||
-              serviceLogs.includes("Crypto handshake completed successfully")
+              )
+              || serviceLogs.includes("Crypto handshake completed successfully")
             ) {
               handshakeOutcome = "completed";
               return "completed";
@@ -717,7 +698,7 @@ test("Discovery authenticates and verifies a real custom-crypto ACDS handshake",
         .filter((line) =>
           /handshake|identity|verification|auth response|CRYPTO_|signature|failed|rejected/i.test(
             line,
-          ),
+          )
         )
         .slice(-25)
         .join("\n");
@@ -737,9 +718,7 @@ test("Discovery authenticates and verifies a real custom-crypto ACDS handshake",
     }
     const handshakeDetails = serviceLogs
       .split(/\r?\n/)
-      .filter((line) =>
-        /handshake|identity|verification|auth|failed|error/i.test(line),
-      )
+      .filter((line) => /handshake|identity|verification|auth|failed|error/i.test(line))
       .slice(-40)
       .join("\n");
     expect(handshakeOutcome, handshakeDetails).toBe("completed");

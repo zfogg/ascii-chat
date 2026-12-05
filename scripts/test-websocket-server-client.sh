@@ -22,13 +22,12 @@ echo "   Client log: $CLIENT_LOG"
 
 # Start server with websocket port
 ./build/bin/ascii-chat \
-  --log-file "$SERVER_LOG" \
-  --log-level dev \
-  server 0.0.0.0 "::" \
-  --websocket-port "$WS_PORT" \
-  --status-screen=false \
-  --port "$PORT" \
-  &
+	--log-file "$SERVER_LOG" \
+	--log-level dev \
+	server 0.0.0.0 "::" \
+	--websocket-port "$WS_PORT" \
+	--status-screen=false \
+	--port "$PORT" &
 SERVER_PID=$!
 echo "   Server PID: $SERVER_PID"
 
@@ -38,16 +37,15 @@ sleep 0.5
 # Start client connecting to server's websocket with snapshot mode, tee stdout to file
 CLIENT_STDOUT="/tmp/ascii-chat-client-stdout-$WS_PORT.txt"
 ./build/bin/ascii-chat \
-  --log-file "$CLIENT_LOG" \
-  --log-level debug \
-  --color true \
-  --color-mode truecolor \
-  client \
-  "ws://localhost:$WS_PORT" \
-  --test-pattern \
-  -S -D 3 \
-  2>&1 > "$CLIENT_STDOUT" \
-  &
+	--log-file "$CLIENT_LOG" \
+	--log-level debug \
+	--color true \
+	--color-mode truecolor \
+	client \
+	"ws://localhost:$WS_PORT" \
+	--test-pattern \
+	-S -D 3 \
+	2>&1 >"$CLIENT_STDOUT" &
 CLIENT_PID=$!
 echo "   Client PID: $CLIENT_PID"
 echo "   Client stdout: $CLIENT_STDOUT"
@@ -76,9 +74,9 @@ echo ""
 
 # Check for crashes in client output
 if grep -q "AddressSanitizer\|SUMMARY:" "$CLIENT_STDOUT" 2>/dev/null; then
-  echo "⚠️  CRASH DETECTED in client output!"
-  echo ""
-  grep -A 50 "AddressSanitizer" "$CLIENT_STDOUT" | head -60
+	echo "⚠️  CRASH DETECTED in client output!"
+	echo ""
+	grep -A 50 "AddressSanitizer" "$CLIENT_STDOUT" | head -60
 else
-  echo "✅ No crashes detected"
+	echo "✅ No crashes detected"
 fi

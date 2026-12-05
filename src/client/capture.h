@@ -80,7 +80,8 @@
  *
  * ## Frame Resizing and Aspect Ratio
  *
- * Captured frames are resized for network efficiency while preserving aspect ratio:
+ * Captured frames are resized for network efficiency while preserving aspect
+ * ratio:
  *
  * - **Maximum Dimensions**: 800x600 pixels (default) - reasonable bandwidth
  * - **Aspect Ratio**: Original aspect ratio preserved via fit-to-bounds
@@ -146,7 +147,8 @@
  * ## Capture Lifecycle
  *
  * 1. **Initialization** (capture_init): Set up platform-specific webcam drivers
- * 2. **Thread Start** (capture_start_thread): Spawn capture thread in connection loop
+ * 2. **Thread Start** (capture_start_thread): Spawn capture thread in
+ * connection loop
  * 3. **Capture Loop**: Continuously grab frames and send to server
  * 4. **Thread Stop** (capture_stop_thread): Signal thread to exit and wait
  * 5. **Cleanup** (capture_cleanup): Release platform resources
@@ -166,14 +168,16 @@
 /**
  * @brief Initialize capture subsystem
  *
- * Initializes the media source and capture resources. Determines media source type
- * from command-line options, then sets up platform-specific drivers and buffers.
- * This must be called before any other capture functions.
+ * Initializes the media source and capture resources. Determines media source
+ * type from command-line options, then sets up platform-specific drivers and
+ * buffers. This must be called before any other capture functions.
  *
  * The initialization process:
- * 1. Determines media source type from options (test pattern, file, stdin, or webcam)
+ * 1. Determines media source type from options (test pattern, file, stdin, or
+ * webcam)
  * 2. Creates appropriate media source (media_source_create())
- * 3. For WEBCAM: Initializes platform driver (V4L2/AVFoundation/Media Foundation)
+ * 3. For WEBCAM: Initializes platform driver (V4L2/AVFoundation/Media
+ * Foundation)
  * 4. For FILE/STDIN: Opens FFmpeg decoder with format detection
  * 5. For TEST: Initializes procedural test pattern generator
  * 6. Initializes frame buffers and capture parameters
@@ -186,7 +190,8 @@
  * 5. Else → MEDIA_SOURCE_WEBCAM (with --webcam-index)
  *
  * **Options affecting initialization**:
- * - `--test-pattern`: Use synthetic test pattern (any platform, no hardware needed)
+ * - `--test-pattern`: Use synthetic test pattern (any platform, no hardware
+ * needed)
  * - `--file <path>`: Media file to play (mp4, avi, mkv, gif, etc.)
  * - `--file -`: Read media from stdin (any FFmpeg format)
  * - `--url <url>`: Network stream (HTTP/HTTPS/RTSP/YouTube/etc.)
@@ -208,9 +213,12 @@
  *         - ERROR_FORMAT: Unsupported media format
  *         - ERROR_NOT_SUPPORTED: Platform doesn't support this source type
  *
- * @note This is called during client initialization, before entering the connection loop.
- * @note The actual frame capture happens in the capture thread (capture_start_thread).
- * @note Frame resizing to 800x600 (max) happens during capture, not initialization.
+ * @note This is called during client initialization, before entering the
+ * connection loop.
+ * @note The actual frame capture happens in the capture thread
+ * (capture_start_thread).
+ * @note Frame resizing to 800x600 (max) happens during capture, not
+ * initialization.
  *
  * @ingroup client_capture
  *
@@ -225,8 +233,8 @@ int capture_init();
  *
  * Spawns the capture thread in the global client worker thread pool.
  * The thread runs the main capture loop, continuously acquiring frames from
- * the media source, processing them (resize, format conversion), and transmitting
- * to the server with FPS rate limiting.
+ * the media source, processing them (resize, format conversion), and
+ * transmitting to the server with FPS rate limiting.
  *
  * The capture loop implements this pipeline:
  *
@@ -236,7 +244,8 @@ int capture_init();
  * 3. Measure acquisition time for timing/debug
  *
  * **Frame Processing (Resize & Format):**
- * 4. Calculate optimal resize dimensions (fit-to-bounds, aspect ratio preserved)
+ * 4. Calculate optimal resize dimensions (fit-to-bounds, aspect ratio
+ * preserved)
  * 5. Scale frame to max 800x600 using high-quality resizing
  * 6. Format frame as RGB (already normalized by media source)
  * 7. Add black padding if frame smaller than target area
@@ -249,7 +258,8 @@ int capture_init();
  *
  * **Network Transmission:**
  * 12. Optionally compress frame if --compress is enabled
- * 13. Serialize frame to PACKET_TYPE_IMAGE_FRAME format (width + height + pixels)
+ * 13. Serialize frame to PACKET_TYPE_IMAGE_FRAME format (width + height +
+ * pixels)
  * 14. Send packet to server via send_packet_to_server()
  * 15. Log transmission metrics (size, latency, dropped frames)
  *
@@ -265,14 +275,16 @@ int capture_init();
  * - Maintains consistent frame intervals even if processing takes variable time
  * - Adapts to system load and media source frame availability
  *
- * Must be called after server connection is established and protocol thread started.
+ * Must be called after server connection is established and protocol thread
+ * started.
  *
  * @return ASCIICHAT_OK on success, error code on failure:
  *         - ERROR_THREAD: Thread pool full or system thread creation failed
  *         - ERROR_NO_MEMORY: Insufficient memory for thread resources
  *
  * @note Must be paired with capture_stop_thread() to properly clean up.
- * @note Frame resizing and FPS limiting are handled transparently by the capture thread.
+ * @note Frame resizing and FPS limiting are handled transparently by the
+ * capture thread.
  * @note Rate limiting is frame-by-frame, not based on network round-trip time.
  *
  * @ingroup client_capture

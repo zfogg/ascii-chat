@@ -13,15 +13,16 @@
 #include <options/registry/common.h>
 #include <options/registry/metadata.h>
 
-#include <options/parsers.h>
 #include <limits.h>
+#include <options/parsers.h>
 
 // ============================================================================
 // AUDIO CATEGORY - Audio processing options
 // ============================================================================
 static bool validate_audio_fft_size(const void *data) {
   const options_t *options = data;
-  if (options->audio_fft_size == 512 || options->audio_fft_size == 1024 || options->audio_fft_size == 2048)
+  if (options->audio_fft_size == 512 || options->audio_fft_size == 1024 ||
+      options->audio_fft_size == 2048)
     return true;
   SET_ERRNO(ERROR_USAGE, "--audio-fft-size must be 512, 1024, or 2048");
   return false;
@@ -44,7 +45,8 @@ const registry_entry_t g_audio_entries[] = {
      offsetof(options_t, test_audio),
      &default_test_audio,
      sizeof(bool),
-     "Send a gentle repeating test signal instead of microphone audio and monitor it on speakers; enables audio.",
+     "Send a gentle repeating test signal instead of microphone audio and "
+     "monitor it on speakers; enables audio.",
      "AUDIO",
      NULL,
      false,
@@ -98,7 +100,8 @@ const registry_entry_t g_audio_entries[] = {
      offsetof(options_t, audio_spectral),
      &default_audio_spectral,
      sizeof(bool),
-     "Process microphone audio with FFTW (default on; media/test audio bypass it). Disable with "
+     "Process microphone audio with FFTW (default on; media/test audio bypass "
+     "it). Disable with "
      "--spectral-audio=false.",
      "AUDIO",
      NULL,
@@ -117,7 +120,8 @@ const registry_entry_t g_audio_entries[] = {
      offsetof(options_t, reduce_noise),
      &default_reduce_noise,
      sizeof(bool),
-     "Enable neural microphone noise reduction for client-like modes; disable with --reduce-noise=false.",
+     "Enable neural microphone noise reduction for client-like modes; disable "
+     "with --reduce-noise=false.",
      "AUDIO",
      NULL,
      false,
@@ -135,7 +139,8 @@ const registry_entry_t g_audio_entries[] = {
      offsetof(options_t, audio_spectral_mixer),
      &default_audio_spectral_mixer,
      sizeof(bool),
-     "Opt in to FFTW processing of the entire server mix, including media and test signals (default off).",
+     "Opt in to FFTW processing of the entire server mix, including media and "
+     "test signals (default off).",
      "AUDIO",
      NULL,
      false,
@@ -207,7 +212,8 @@ const registry_entry_t g_audio_entries[] = {
      offsetof(options_t, audio_fft_size),
      &default_audio_fft_size,
      sizeof(int),
-     "Spectral FFT size: 512, 1024, or 2048 (latency versus frequency resolution).",
+     "Spectral FFT size: 512, 1024, or 2048 (latency versus frequency "
+     "resolution).",
      "AUDIO",
      NULL,
      false,
@@ -290,7 +296,9 @@ const registry_entry_t g_audio_entries[] = {
      false,
      false,
      OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
-     {.numeric_range = {-1, INT_MAX, 1}, .examples = g_mic_examples, .input_type = OPTION_INPUT_NUMERIC},
+     {.numeric_range = {-1, INT_MAX, 1},
+      .examples = g_mic_examples,
+      .input_type = OPTION_INPUT_NUMERIC},
      NULL},
     {"speakers-index",
      '\0',
@@ -308,7 +316,9 @@ const registry_entry_t g_audio_entries[] = {
      false,
      false,
      OPTION_MODE_CLIENT | OPTION_MODE_DISCOVERY,
-     {.numeric_range = {-1, 10, 1}, .examples = g_speakers_examples, .input_type = OPTION_INPUT_NUMERIC},
+     {.numeric_range = {-1, 10, 1},
+      .examples = g_speakers_examples,
+      .input_type = OPTION_INPUT_NUMERIC},
      NULL},
     {"microphone-volume",
      '\0',
@@ -352,7 +362,8 @@ const registry_entry_t g_audio_entries[] = {
      offsetof(options_t, speakers_volume),
      &default_speakers_volume_value,
      sizeof(float),
-     "Speakers volume multiplier (0.0-1.0; press =/- during rendering to adjust).",
+     "Speakers volume multiplier (0.0-1.0; press =/- during rendering to "
+     "adjust).",
      "AUDIO",
      NULL,
      false,
@@ -388,7 +399,8 @@ const registry_entry_t g_audio_entries[] = {
      offsetof(options_t, audio_source),
      &default_audio_source_value,
      sizeof(audio_source_t),
-     "Select audio shown by --waveform/--fft: all (default), call, mic, or media.",
+     "Select audio shown by --waveform/--fft: all (default), call, mic, or "
+     "media.",
      "AUDIO",
      NULL,
      false,
@@ -398,7 +410,10 @@ const registry_entry_t g_audio_entries[] = {
      false,
      false,
      OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
-     {.enum_values = g_audio_source_values, .enum_descriptions = g_audio_source_descs, .enum_integer_values = g_audio_source_integers, .input_type = OPTION_INPUT_ENUM},
+     {.enum_values = g_audio_source_values,
+      .enum_descriptions = g_audio_source_descs,
+      .enum_integer_values = g_audio_source_integers,
+      .input_type = OPTION_INPUT_ENUM},
      NULL},
     {"audio-capture-source",
      '\0',
@@ -406,7 +421,8 @@ const registry_entry_t g_audio_entries[] = {
      offsetof(options_t, audio_capture_source),
      &default_audio_capture_source_value,
      sizeof(audio_capture_source_t),
-     "Select local audio capture and media playback: auto, mic, media, both, or remote.",
+     "Select local audio capture and media playback: auto, mic, media, both, "
+     "or remote.",
      "AUDIO",
      NULL,
      false,
@@ -416,7 +432,10 @@ const registry_entry_t g_audio_entries[] = {
      false,
      false,
      OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
-     {.enum_values = g_audio_capture_source_values, .enum_descriptions = g_audio_capture_source_descs, .enum_integer_values = g_audio_capture_source_integers, .input_type = OPTION_INPUT_ENUM},
+     {.enum_values = g_audio_capture_source_values,
+      .enum_descriptions = g_audio_capture_source_descs,
+      .enum_integer_values = g_audio_capture_source_integers,
+      .input_type = OPTION_INPUT_ENUM},
      NULL},
 #ifdef DEBUG
     {"audio-analysis",
@@ -498,7 +517,8 @@ const registry_entry_t g_audio_entries[] = {
      offsetof(options_t, no_audio_mixer),
      &default_no_audio_mixer_value,
      sizeof(bool),
-     "Use simple audio mixing without ducking or compression (debug mode only).",
+     "Use simple audio mixing without ducking or compression (debug mode "
+     "only).",
      "AUDIO",
      NULL,
      false,

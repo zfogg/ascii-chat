@@ -1,6 +1,6 @@
 #include <ascii-chat/common.h>
-#include <ascii-chat/video/ascii/render/render.h>
 #include <ascii-chat/util/time.h>
+#include <ascii-chat/video/ascii/render/render.h>
 
 static size_t allocations;
 void *__real_malloc(size_t);
@@ -43,7 +43,8 @@ static const struct {
 int main(void) {
   enum { WIDTH = 161, HEIGHT = 61, FRAMES = 120 };
   uint8_t rgb[WIDTH * HEIGHT * 3];
-  printf("backend,pattern,color,ns_per_frame,allocations_per_frame,bytes_per_frame\n");
+  printf("backend,pattern,color,ns_per_frame,allocations_per_frame,bytes_per_"
+         "frame\n");
   const char *modes[] = {"none", "16", "256", "truecolor"};
   for (size_t b = 0; b < sizeof(backends) / sizeof(backends[0]); ++b) {
     if ((platform_cpu_features() & backends[b].feature) != backends[b].feature)
@@ -55,21 +56,27 @@ int main(void) {
         rgb[3 * i + 1] = (uint8_t)(v * 71);
         rgb[3 * i + 2] = (uint8_t)(v * 13);
       }
-      for (ascii_color_t mode = ASCII_COLOR_NONE; mode <= ASCII_COLOR_TRUE; ++mode) {
-        char *warm = ascii_render_halfblocks(rgb, WIDTH, HEIGHT, 0, mode, backends[b].kernel);
+      for (ascii_color_t mode = ASCII_COLOR_NONE; mode <= ASCII_COLOR_TRUE;
+           ++mode) {
+        char *warm = ascii_render_halfblocks(rgb, WIDTH, HEIGHT, 0, mode,
+                                             backends[b].kernel);
         SAFE_FREE(warm);
         allocations = 0;
         size_t bytes = 0;
         uint64_t start = time_get_ns();
         for (unsigned frame = 0; frame < FRAMES; ++frame) {
-          char *out = ascii_render_halfblocks(rgb, WIDTH, HEIGHT, 0, mode, backends[b].kernel);
+          char *out = ascii_render_halfblocks(rgb, WIDTH, HEIGHT, 0, mode,
+                                              backends[b].kernel);
           if (!out)
             return 1;
           bytes += strlen(out);
           SAFE_FREE(out);
         }
         uint64_t elapsed = time_get_ns() - start;
-        printf("%s,%s,%s,%llu,%.2f,%zu\n", backends[b].name, pattern ? "noise" : "runs", modes[mode], (unsigned long long)(elapsed / FRAMES), (double)allocations / FRAMES, bytes / FRAMES);
+        printf("%s,%s,%s,%llu,%.2f,%zu\n", backends[b].name,
+               pattern ? "noise" : "runs", modes[mode],
+               (unsigned long long)(elapsed / FRAMES),
+               (double)allocations / FRAMES, bytes / FRAMES);
       }
     }
   }

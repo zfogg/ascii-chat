@@ -12,21 +12,22 @@
 #define SERVER_MAIN_TURN_AUTH_CREDENTIAL_BUFFER_SIZE 128
 
 #include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/network/acip/backpressure.h>
-#include <ascii-chat/debug/sync.h>
-#include <ascii-chat/network/errors.h>
-#include <ascii-chat/debug/stats.h>
 #include <ascii-chat/debug/errno.h>
+#include <ascii-chat/debug/stats.h>
+#include <ascii-chat/debug/sync.h>
+#include <ascii-chat/network/acip/backpressure.h>
+#include <ascii-chat/network/errors.h>
 #include <ascii-chat/stats/runtime.h>
 /**
  * @file server/main.c
  * @ingroup server_main
- * @brief 🖥️ Server main entry point: multi-client connection manager with per-client rendering threads (60fps video +
- * 172fps audio)
+ * @brief 🖥️ Server main entry point: multi-client connection manager with
+ * per-client rendering threads (60fps video + 172fps audio)
  *
  * MODULAR COMPONENTS:
  * ===================
- * - main.c (this file): Server initialization, signal handling, connection management
+ * - main.c (this file): Server initialization, signal handling, connection
+ * management
  * - client.c:           Per-client lifecycle, threading, and state management
  * - protocol.c:         Network packet processing and protocol implementation
  * - stream.c:           Video mixing, ASCII frame generation, and caching
@@ -36,7 +37,8 @@
  * CONCURRENCY MODEL:
  * ==================
  * The server creates multiple thread types per client:
- * 1. Receive thread: Handles incoming packets from client (protocol.c functions)
+ * 1. Receive thread: Handles incoming packets from client (protocol.c
+ * functions)
  * 2. Send thread: Manages outgoing packet delivery (client.c)
  * 3. Video render thread: Generates ASCII frames at 60fps (render.c)
  * 4. Audio render thread: Mixes audio streams at 172fps (render.c)
@@ -44,7 +46,8 @@
  *
  * Thread Safety:
  * ==============
- * - Lock ordering: Always acquire g_client_manager_rwlock BEFORE per-client mutexes
+ * - Lock ordering: Always acquire g_client_manager_rwlock BEFORE per-client
+ * mutexes
  * - Snapshot pattern: Copy client state under mutex, then process without locks
  * - Signal-safe shutdown: SIGINT handler only sets flags and closes sockets
  * - Deterministic cleanup: Main thread waits for all worker threads before exit
@@ -74,91 +77,88 @@
 #ifdef _WIN32
 #include <io.h>
 #else
-#include <unistd.h> // For write() and STDERR_FILENO in the signal handler
 #include <fcntl.h>  // For open() and O_WRONLY
+#include <unistd.h> // For write() and STDERR_FILENO in the signal handler
 #endif
 
-#include <ascii-chat/network/platform.h> // Consolidates platform-specific network headers
-#include <ascii-chat/network/connection_endpoint.h>
 #include <ascii-chat/app_callbacks.h>
+#include <ascii-chat/network/connection_endpoint.h>
+#include <ascii-chat/network/platform.h> // Consolidates platform-specific network headers
 
 #include <errno.h>
 #include <limits.h>
 #include <signal.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdint.h>
 #include <string.h>
-#include <sys/types.h>
 #include <sys/stat.h>
+#include <sys/types.h>
 #include <time.h>
 
-#include "main.h"
 #include "../main.h" // For should_exit() and signal_exit() API
-#include "common/session/server_like.h"
-#include "windows_service.h"
-#include "connections.h"
-#include <ascii-chat/common.h>
-#include <ascii-chat/util/endian.h>
-#include <ascii-chat/util/ip.h>
-#include <ascii-chat/util/time.h>
-#include <libplatform/lifecycle.h>
-#include <ascii-chat/uthash.h>
-#include <libplatform/compiler.h>
-#include <libplatform/system.h>
-#include <libplatform/terminal.h>
-#include <libplatform/socket.h>
-#include <ascii-chat/common/sync.h>
-#include <libplatform/question.h>
-#include <libplatform/terminal.h>
-#include <ascii-chat/video/rgba/image.h>
-#include <ascii-chat/video/ascii/common.h>
-#include <ascii-chat/asciichat_errno.h>
-#include <ascii-chat/network/network.h>
-#include <ascii-chat/network/tcp/server.h>
-#include <ascii-chat/network/acip/acds_client.h>
-#include <ascii-chat/network/consensus/handoff.h>
-#include <ascii-chat/discovery/strings.h>
-#include <ascii-chat/network/webrtc/stun.h>
-#include <ascii-chat/thread_pool.h>
-#include <options/options.h>
-#include <options/rcu.h> // For RCU-based options access
-#include <ascii-chat/buffer.h>
-#include <ascii-chat/audio/mixer.h>
-#include <ascii-chat/audio/audio.h>
-#include "session/h265/server.h"
 #include "client.h"
-#include "stream.h"
+#include "common/session/server_like.h"
+#include "connections.h"
+#include "main.h"
+#include "session/h265/server.h"
 #include "stats.h"
-#include <ascii-chat/util/string.h>
-#include <ascii-chat/util/string.h>
-#include <libplatform/symbols.h>
-#include <libplatform/system.h>
-#include <ascii-chat/crypto/keys.h>
-#include <ascii-chat/crypto/handshake/server.h>
+#include "stream.h"
+#include "windows_service.h"
+#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/audio/audio.h>
+#include <ascii-chat/audio/mixer.h>
+#include <ascii-chat/buffer.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/common/sync.h>
 #include <ascii-chat/crypto/handshake/common.h>
-#include <ascii-chat/network/rate_limit/rate_limit.h>
-#include <ascii-chat/network/mdns/mdns.h>
-#include <ascii-chat/network/mdns/discovery.h>
-#include <ascii-chat/network/errors.h>
-#include <ascii-chat/network/nat/upnp.h>
-#include <ascii-chat/network/webrtc/peer_manager.h>
-#include <ascii-chat/network/webrtc/config.h>
-#include <ascii-chat/network/webrtc/webrtc.h>
-#include <ascii-chat/network/acip/send.h>
-#include <ascii-chat/network/acip/protocol.h>
-#include <ascii-chat/network/acip/transport.h>
-#include <ascii-chat/network/acip/handlers.h>
-#include <ascii-chat/network/acip/server.h>
-#include <ascii-chat/network/acip/client.h>
-#include <ascii-chat/tui/status.h>
-#include <ascii-chat/log/search.h>
-#include <ascii-chat/log/json.h>
-#include <libplatform/keyboard.h>
+#include <ascii-chat/crypto/handshake/server.h>
+#include <ascii-chat/crypto/keys.h>
 #include <ascii-chat/debug/memory.h>
 #include <ascii-chat/debug/named.h>
+#include <ascii-chat/discovery/strings.h>
+#include <ascii-chat/log/json.h>
+#include <ascii-chat/log/search.h>
+#include <ascii-chat/network/acip/acds_client.h>
+#include <ascii-chat/network/acip/client.h>
+#include <ascii-chat/network/acip/handlers.h>
+#include <ascii-chat/network/acip/protocol.h>
+#include <ascii-chat/network/acip/send.h>
+#include <ascii-chat/network/acip/server.h>
+#include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/network/consensus/handoff.h>
+#include <ascii-chat/network/errors.h>
+#include <ascii-chat/network/mdns/discovery.h>
+#include <ascii-chat/network/mdns/mdns.h>
+#include <ascii-chat/network/nat/upnp.h>
+#include <ascii-chat/network/network.h>
+#include <ascii-chat/network/rate_limit/rate_limit.h>
+#include <ascii-chat/network/tcp/server.h>
+#include <ascii-chat/network/webrtc/config.h>
+#include <ascii-chat/network/webrtc/peer_manager.h>
+#include <ascii-chat/network/webrtc/stun.h>
+#include <ascii-chat/network/webrtc/webrtc.h>
+#include <ascii-chat/thread_pool.h>
+#include <ascii-chat/tui/status.h>
+#include <ascii-chat/uthash.h>
+#include <ascii-chat/util/endian.h>
+#include <ascii-chat/util/ip.h>
+#include <ascii-chat/util/string.h>
+#include <ascii-chat/util/time.h>
+#include <ascii-chat/video/ascii/common.h>
+#include <ascii-chat/video/rgba/image.h>
 #include <libplatform/atomic.h>
+#include <libplatform/compiler.h>
+#include <libplatform/keyboard.h>
+#include <libplatform/lifecycle.h>
+#include <libplatform/question.h>
+#include <libplatform/socket.h>
+#include <libplatform/symbols.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
+#include <options/options.h>
+#include <options/rcu.h> // For RCU-based options access
 
 /* ============================================================================
  * Global State
@@ -177,7 +177,8 @@
  * - Checked by all worker threads to know when to exit gracefully
  * - Must be atomic to prevent race conditions during shutdown cascade
  *
- * Uses the global g_should_exit from src/main.c instead of a mode-specific flag.
+ * Uses the global g_should_exit from src/main.c instead of a mode-specific
+ * flag.
  */
 
 /**
@@ -187,16 +188,14 @@
  * Registered with shutdown_register_callback() so library code can check
  * shutdown status without directly accessing g_should_exit.
  */
-static bool check_shutdown(void) {
-  return should_exit();
-}
+static bool check_shutdown(void) { return should_exit(); }
 
 /**
  * @brief Global audio mixer instance for multi-client audio processing
  *
- * The mixer combines audio streams from multiple clients, excluding each client's
- * own audio from their outbound stream (preventing echo). Created once during
- * server initialization and shared by all audio render threads.
+ * The mixer combines audio streams from multiple clients, excluding each
+ * client's own audio from their outbound stream (preventing echo). Created once
+ * during server initialization and shared by all audio render threads.
  *
  * THREAD SAFETY: The mixer itself is thread-safe and can be used concurrently
  * by multiple render.c audio threads without external synchronization.
@@ -229,7 +228,8 @@ static_cond_t g_shutdown_cond = STATIC_COND_INIT;
  * @brief Global rate limiter for connection attempts and packet processing
  *
  * In-memory rate limiter to prevent connection flooding and DoS attacks.
- * Tracks connection attempts and packet rates per IP address with configurable limits.
+ * Tracks connection attempts and packet rates per IP address with configurable
+ * limits.
  *
  * Default limits (from rate_limit.c):
  * - RATE_EVENT_CONNECTION: 50 connections per 60 seconds
@@ -240,15 +240,18 @@ static_cond_t g_shutdown_cond = STATIC_COND_INIT;
  * - RATE_EVENT_CONTROL: 100 control packets per 60 seconds
  *
  * THREAD SAFETY: The rate limiter is thread-safe and can be used concurrently
- * from the main accept loop and packet handlers without external synchronization.
+ * from the main accept loop and packet handlers without external
+ * synchronization.
  *
  * @see main.h for extern declaration
  */
 rate_limiter_t *g_rate_limiter = NULL;
 
-// TCP server is now owned by session_server_like; access via session_server_like_get_network_server().
+// TCP server is now owned by session_server_like; access via
+// session_server_like_get_network_server().
 
-// WebSocket server is now owned by session_server_like; access via session_server_like_get_websocket_server().
+// WebSocket server is now owned by session_server_like; access via
+// session_server_like_get_websocket_server().
 
 /**
  * @brief Server start time for uptime calculation and status display
@@ -258,7 +261,8 @@ rate_limiter_t *g_rate_limiter = NULL;
  */
 static time_t g_server_start_time = 0;
 
-// Status screen thread, keyboard thread, and SPSC queue are now owned by session_server_like.
+// Status screen thread, keyboard thread, and SPSC queue are now owned by
+// session_server_like.
 
 /**
  * @brief Current session string for status display
@@ -273,14 +277,15 @@ static char g_session_string[SERVER_MAIN_SESSION_STRING_BUFFER_SIZE] = {0};
  */
 static bool g_session_is_mdns_only = false;
 
-// UPnP and mDNS contexts are now owned by session_server_like; access via accessors.
+// UPnP and mDNS contexts are now owned by session_server_like; access via
+// accessors.
 
 /**
  * @brief Global ACDS client for WebRTC signaling relay
  *
  * Stores the active ACDS connection for receiving WebRTC SDP/ICE packets.
- * Used when server is registered with ACDS and session_type == SESSION_TYPE_WEBRTC.
- * Set to NULL if ACDS is disabled or connection fails.
+ * Used when server is registered with ACDS and session_type ==
+ * SESSION_TYPE_WEBRTC. Set to NULL if ACDS is disabled or connection fails.
  *
  * @ingroup server_main
  */
@@ -339,9 +344,9 @@ static bool g_acds_receive_thread_started = false;
 /**
  * @brief Global ACDS ping thread handle
  *
- * Background thread that sends periodic PING packets to keep ACDS connection alive.
- * Prevents 15-second receive timeout on idle connections.
- * Joined during server shutdown.
+ * Background thread that sends periodic PING packets to keep ACDS connection
+ * alive. Prevents 15-second receive timeout on idle connections. Joined during
+ * server shutdown.
  *
  * @ingroup server_main
  */
@@ -382,13 +387,15 @@ static thread_pool_t *g_server_worker_pool = NULL;
 bool g_server_encryption_enabled = false;
 
 /**
- * @brief Global server private key (first identity key, for backward compatibility)
+ * @brief Global server private key (first identity key, for backward
+ * compatibility)
  *
  * Stores the server's primary private key loaded from the first --key flag.
  * Used for cryptographic handshakes and packet encryption/decryption.
  * Initialized during server startup from the configured key file path.
  *
- * @note This is an alias to g_server_identity_keys[0] for backward compatibility
+ * @note This is an alias to g_server_identity_keys[0] for backward
+ * compatibility
  * @note Accessed from crypto.c for server-side crypto operations
  * @ingroup server_main
  */
@@ -398,11 +405,12 @@ private_key_t g_server_private_key = {0};
  * @brief Global server identity keys array (multi-key support)
  *
  * Stores all server identity keys loaded from multiple --key flags.
- * Enables servers to present different keys (SSH, GPG) based on client expectations.
- * Server selects the appropriate key during handshake based on what the client
- * downloaded from ACDS.
+ * Enables servers to present different keys (SSH, GPG) based on client
+ * expectations. Server selects the appropriate key during handshake based on
+ * what the client downloaded from ACDS.
  *
- * @note g_server_private_key points to g_server_identity_keys[0] for compatibility
+ * @note g_server_private_key points to g_server_identity_keys[0] for
+ * compatibility
  * @ingroup server_main
  */
 private_key_t g_server_identity_keys[MAX_SESSION_KEYS] = {0};
@@ -446,11 +454,12 @@ size_t g_num_whitelisted_clients = 0;
  */
 
 /**
- * @brief Critical signal handler for SIGINT (Ctrl+C) - initiates server shutdown
+ * @brief Critical signal handler for SIGINT (Ctrl+C) - initiates server
+ * shutdown
  *
- * This handler is the primary entry point for graceful server shutdown. It's designed
- * to be signal-safe and perform minimal work to avoid deadlocks and undefined behavior
- * common in complex signal handlers.
+ * This handler is the primary entry point for graceful server shutdown. It's
+ * designed to be signal-safe and perform minimal work to avoid deadlocks and
+ * undefined behavior common in complex signal handlers.
  *
  * SIGNAL SAFETY STRATEGY:
  * =======================
@@ -505,26 +514,28 @@ static void server_handle_sigint(int sig) {
   atomic_store_bool(&g_should_exit, true);
 
   // STEP 2: Use raw write() for user feedback (async-signal-safe).
-  // log_info_nofile() is NOT safe here - it calls SAFE_MALLOC (via ansi_strip_escapes),
-  // SAFE_FREE, and server_like_status_log_append (mutex). If the signal interrupts a thread
-  // holding the memory tracking lock or log buffer lock, the handler deadlocks.
-  // Since SIGINT auto-masks during handler execution, a second Ctrl+C would be
-  // blocked, preventing platform_force_exit() from ever running.
-  // INFO: commented out because it's too noisy, uncomment to debug
-  // static const char sigint_msg[] = "SIGINT received - shutting down server...\n";
-  // platform_write_all(STDERR_FILENO, sigint_msg, sizeof(sigint_msg) - 1);
+  // log_info_nofile() is NOT safe here - it calls SAFE_MALLOC (via
+  // ansi_strip_escapes), SAFE_FREE, and server_like_status_log_append (mutex).
+  // If the signal interrupts a thread holding the memory tracking lock or log
+  // buffer lock, the handler deadlocks. Since SIGINT auto-masks during handler
+  // execution, a second Ctrl+C would be blocked, preventing
+  // platform_force_exit() from ever running. INFO: commented out because it's
+  // too noisy, uncomment to debug static const char sigint_msg[] = "SIGINT
+  // received - shutting down server...\n"; platform_write_all(STDERR_FILENO,
+  // sigint_msg, sizeof(sigint_msg) - 1);
 
   network_server_request_stop(session_server_like_get_network_server());
 
   // STEP 4: DO NOT access client data structures in signal handler
-  // Signal handlers CANNOT safely use mutexes, rwlocks, or access complex data structures
-  // This causes deadlocks and memory access violations because:
+  // Signal handlers CANNOT safely use mutexes, rwlocks, or access complex data
+  // structures This causes deadlocks and memory access violations because:
   // 1. Signal may interrupt a thread that already holds these locks
   // 2. Attempting to acquire locks in signal handler = instant deadlock
   // 3. Client array might be in an inconsistent state during modification
   //
-  // SOLUTION: The listening socket closure above is sufficient to unblock accept_with_timeout()
-  // The main thread will detect g_should_exit and properly close client sockets with timeouts
+  // SOLUTION: The listening socket closure above is sufficient to unblock
+  // accept_with_timeout() The main thread will detect g_should_exit and
+  // properly close client sockets with timeouts
 
   // NOTE: Do NOT call log_destroy() here - it's not async-signal-safe
   // The main thread will handle cleanup when it detects g_should_exit
@@ -548,11 +559,15 @@ static void server_handle_sigint(int sig) {
  * @param user_data User context pointer (unused)
  * @return ASCIICHAT_OK on success, error code on failure
  */
-static asciichat_error_t server_send_sdp(const uint8_t session_id[SESSION_ID_SIZE], const uint8_t recipient_id[SESSION_ID_SIZE], const char *sdp_type, const char *sdp, void *user_data) {
+static asciichat_error_t
+server_send_sdp(const uint8_t session_id[SESSION_ID_SIZE],
+                const uint8_t recipient_id[SESSION_ID_SIZE],
+                const char *sdp_type, const char *sdp, void *user_data) {
   (void)user_data;
 
   if (!g_acds_transport) {
-    return SET_ERRNO(ERROR_INVALID_STATE, "ACDS transport not available for SDP relay");
+    return SET_ERRNO(ERROR_INVALID_STATE,
+                     "ACDS transport not available for SDP relay");
   }
 
   // Calculate SDP length
@@ -581,11 +596,14 @@ static asciichat_error_t server_send_sdp(const uint8_t session_id[SESSION_ID_SIZ
   // NOLINTNEXTLINE(bugprone-not-null-terminated-result)
   memcpy(packet + sizeof(acip_webrtc_sdp_t), sdp, sdp_len);
 
-  log_debug("Server sending WebRTC SDP %s to participant (sender=%02x%02x..., recipient=%02x%02x...) via ACDS", sdp_type, g_server_participant_id[0], g_server_participant_id[1], recipient_id[0],
-            recipient_id[1]);
+  log_debug("Server sending WebRTC SDP %s to participant (sender=%02x%02x..., "
+            "recipient=%02x%02x...) via ACDS",
+            sdp_type, g_server_participant_id[0], g_server_participant_id[1],
+            recipient_id[0], recipient_id[1]);
 
   // Send via ACDS transport using generic packet sender
-  asciichat_error_t result = packet_send_via_transport(g_acds_transport, PACKET_TYPE_ACIP_WEBRTC_SDP, packet, total_len, 0);
+  asciichat_error_t result = packet_send_via_transport(
+      g_acds_transport, PACKET_TYPE_ACIP_WEBRTC_SDP, packet, total_len, 0);
 
   SAFE_FREE(packet);
 
@@ -609,11 +627,15 @@ static asciichat_error_t server_send_sdp(const uint8_t session_id[SESSION_ID_SIZ
  * @param user_data User context pointer (unused)
  * @return ASCIICHAT_OK on success, error code on failure
  */
-static asciichat_error_t server_send_ice(const uint8_t session_id[SESSION_ID_SIZE], const uint8_t recipient_id[SESSION_ID_SIZE], const char *candidate, const char *mid, void *user_data) {
+static asciichat_error_t
+server_send_ice(const uint8_t session_id[SESSION_ID_SIZE],
+                const uint8_t recipient_id[SESSION_ID_SIZE],
+                const char *candidate, const char *mid, void *user_data) {
   (void)user_data;
 
   if (!g_acds_transport) {
-    return SET_ERRNO(ERROR_INVALID_STATE, "ACDS transport not available for ICE relay");
+    return SET_ERRNO(ERROR_INVALID_STATE,
+                     "ACDS transport not available for ICE relay");
   }
 
   // Calculate payload length (candidate + null + mid + null)
@@ -622,7 +644,8 @@ static asciichat_error_t server_send_ice(const uint8_t session_id[SESSION_ID_SIZ
   size_t payload_len = candidate_len + 1 + mid_len + 1;
 
   if (payload_len >= 8192) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "ICE payload too large: %zu", payload_len);
+    return SET_ERRNO(ERROR_INVALID_PARAM, "ICE payload too large: %zu",
+                     payload_len);
   }
 
   // Allocate packet buffer (header + payload)
@@ -638,7 +661,8 @@ static asciichat_error_t server_send_ice(const uint8_t session_id[SESSION_ID_SIZ
   // Use server's participant_id from SESSION_JOIN as sender
   memcpy(header->sender_id, g_server_participant_id, SESSION_ID_SIZE);
   memcpy(header->recipient_id, recipient_id, SESSION_ID_SIZE);
-  header->candidate_len = HOST_TO_NET_U16((uint16_t)candidate_len); // FIXED: Use candidate length, not total payload
+  header->candidate_len = HOST_TO_NET_U16((
+      uint16_t)candidate_len); // FIXED: Use candidate length, not total payload
 
   // Copy candidate and mid after header
   uint8_t *payload = packet + sizeof(acip_webrtc_ice_t);
@@ -647,10 +671,14 @@ static asciichat_error_t server_send_ice(const uint8_t session_id[SESSION_ID_SIZ
   memcpy(payload + candidate_len + 1, mid, mid_len);
   payload[candidate_len + 1 + mid_len] = '\0';
 
-  log_debug("Server sending WebRTC ICE candidate to participant (%.8s..., mid=%s) via ACDS", (const char *)recipient_id, mid);
-  log_debug("  [2] Before ACDS send - candidate: '%s' (len=%zu)", candidate, strlen(candidate));
+  log_debug("Server sending WebRTC ICE candidate to participant (%.8s..., "
+            "mid=%s) via ACDS",
+            (const char *)recipient_id, mid);
+  log_debug("  [2] Before ACDS send - candidate: '%s' (len=%zu)", candidate,
+            strlen(candidate));
   log_debug("  [2] Before ACDS send - mid: '%s' (len=%zu)", mid, strlen(mid));
-  log_debug("  [2] Before ACDS send - payload_len=%zu, header.candidate_len=%u", payload_len, NET_TO_HOST_U16(header->candidate_len));
+  log_debug("  [2] Before ACDS send - payload_len=%zu, header.candidate_len=%u",
+            payload_len, NET_TO_HOST_U16(header->candidate_len));
 
   // Hex dump payload for debugging
   log_debug("  [2] Hex dump of payload being sent (first 100 bytes):");
@@ -659,13 +687,15 @@ static asciichat_error_t server_send_ice(const uint8_t session_id[SESSION_ID_SIZ
     char ascii[SERVER_MAIN_ASCII_BUFFER_SIZE] = {0};
     for (size_t j = 0; j < 16 && (i + j) < 100 && (i + j) < payload_len; j++) {
       snprintf(hex + j * 3, sizeof(hex) - j * 3, "%02x ", payload[i + j]);
-      ascii[j] = (payload[i + j] >= 32 && payload[i + j] < 127) ? payload[i + j] : '.';
+      ascii[j] =
+          (payload[i + j] >= 32 && payload[i + j] < 127) ? payload[i + j] : '.';
     }
     log_debug("    [%04zx] %-48s %s", i, hex, ascii);
   }
 
   // Send via ACDS transport using generic packet sender
-  asciichat_error_t result = packet_send_via_transport(g_acds_transport, PACKET_TYPE_ACIP_WEBRTC_ICE, packet, total_len, 0);
+  asciichat_error_t result = packet_send_via_transport(
+      g_acds_transport, PACKET_TYPE_ACIP_WEBRTC_ICE, packet, total_len, 0);
 
   SAFE_FREE(packet);
 
@@ -677,16 +707,21 @@ static asciichat_error_t server_send_ice(const uint8_t session_id[SESSION_ID_SIZ
 }
 
 /**
- * @brief Callback when WebRTC DataChannel is ready and wrapped in ACIP transport
+ * @brief Callback when WebRTC DataChannel is ready and wrapped in ACIP
+ * transport
  *
  * Called by the WebRTC peer_manager when a client's DataChannel opens.
  * Adds the client to the server's client manager and starts media threads.
  *
- * @param transport ACIP transport wrapping the WebRTC DataChannel (ownership transferred)
+ * @param transport ACIP transport wrapping the WebRTC DataChannel (ownership
+ * transferred)
  * @param participant_id Remote participant UUID (16 bytes)
  * @param user_data User context pointer (server_context_t*)
  */
-static void on_webrtc_transport_ready(acip_transport_t *transport, const uint8_t participant_id[SESSION_ID_SIZE], void *user_data) {
+static void
+on_webrtc_transport_ready(acip_transport_t *transport,
+                          const uint8_t participant_id[SESSION_ID_SIZE],
+                          void *user_data) {
   server_context_t *server_ctx = (server_context_t *)user_data;
   if (!transport || !participant_id || !server_ctx) {
     log_error("Invalid parameters");
@@ -696,7 +731,8 @@ static void on_webrtc_transport_ready(acip_transport_t *transport, const uint8_t
     return;
   }
 
-  log_debug("WebRTC transport ready for participant %.8s...", (const char *)participant_id);
+  log_debug("WebRTC transport ready for participant %.8s...",
+            (const char *)participant_id);
 
   // Convert participant_id to string for logging (ASCII-safe portion)
   char participant_str[SERVER_MAIN_PARTICIPANT_BUFFER_SIZE];
@@ -705,9 +741,11 @@ static void on_webrtc_transport_ready(acip_transport_t *transport, const uint8_t
   }
   participant_str[32] = '\0';
 
-  asciichat_error_t result = network_server_adopt(server_ctx->network_server, transport, participant_str, true);
+  asciichat_error_t result = network_server_adopt(
+      server_ctx->network_server, transport, participant_str, true);
   if (result != ASCIICHAT_OK) {
-    log_error("Cannot adopt authenticated peer: %s", asciichat_error_format(NULL, result));
+    log_error("Cannot adopt authenticated peer: %s",
+              asciichat_error_format(NULL, result));
     acip_transport_destroy(transport);
   } else {
     log_info("Authenticated WebRTC connection adopted for %s", participant_str);
@@ -720,11 +758,13 @@ static void on_webrtc_transport_ready(acip_transport_t *transport, const uint8_t
  * Called when a client sends SDP offer/answer via ACDS.
  * Forwards the SDP to the WebRTC peer_manager for processing.
  *
- * @param sdp SDP packet header (session_id, sender_id, recipient_id, sdp_type, sdp_len)
+ * @param sdp SDP packet header (session_id, sender_id, recipient_id, sdp_type,
+ * sdp_len)
  * @param total_len Total packet length (header + SDP string)
  * @param ctx User context (unused, server uses globals)
  */
-static void on_webrtc_sdp_server(const acip_webrtc_sdp_t *sdp, size_t total_len, void *ctx) {
+static void on_webrtc_sdp_server(const acip_webrtc_sdp_t *sdp, size_t total_len,
+                                 void *ctx) {
   (void)ctx;
 
   if (!sdp || !g_webrtc_peer_manager) {
@@ -735,20 +775,25 @@ static void on_webrtc_sdp_server(const acip_webrtc_sdp_t *sdp, size_t total_len,
   // Validate packet length
   uint16_t sdp_len = NET_TO_HOST_U16(sdp->sdp_len);
   if (total_len < sizeof(acip_webrtc_sdp_t) + sdp_len) {
-    log_error("Invalid packet length (total=%zu, expected>=%zu)", total_len, sizeof(acip_webrtc_sdp_t) + sdp_len);
+    log_error("Invalid packet length (total=%zu, expected>=%zu)", total_len,
+              sizeof(acip_webrtc_sdp_t) + sdp_len);
     return;
   }
 
   // Determine SDP type (offer=0, answer=1)
   const char *sdp_type = (sdp->sdp_type == 0) ? "offer" : "answer";
 
-  log_debug("Received WebRTC SDP %s from participant %.8s... (len=%u)", sdp_type, (const char *)sdp->sender_id, sdp_len);
+  log_debug("Received WebRTC SDP %s from participant %.8s... (len=%u)",
+            sdp_type, (const char *)sdp->sender_id, sdp_len);
 
   // Forward to peer_manager (pass full packet structure)
-  asciichat_error_t result = webrtc_peer_manager_handle_sdp(g_webrtc_peer_manager, sdp);
+  asciichat_error_t result =
+      webrtc_peer_manager_handle_sdp(g_webrtc_peer_manager, sdp);
 
   if (result != ASCIICHAT_OK) {
-    log_error("Failed to handle remote SDP from participant %.8s...: %s", (const char *)sdp->sender_id, asciichat_error_format(NULL, result));
+    log_error("Failed to handle remote SDP from participant %.8s...: %s",
+              (const char *)sdp->sender_id,
+              asciichat_error_format(NULL, result));
   }
 }
 
@@ -758,11 +803,13 @@ static void on_webrtc_sdp_server(const acip_webrtc_sdp_t *sdp, size_t total_len,
  * Called when a client sends ICE candidate via ACDS.
  * Forwards the candidate to the WebRTC peer_manager for processing.
  *
- * @param ice ICE packet header (session_id, sender_id, recipient_id, candidate_len)
+ * @param ice ICE packet header (session_id, sender_id, recipient_id,
+ * candidate_len)
  * @param total_len Total packet length (header + candidate + mid)
  * @param ctx User context (unused, server uses globals)
  */
-static void on_webrtc_ice_server(const acip_webrtc_ice_t *ice, size_t total_len, void *ctx) {
+static void on_webrtc_ice_server(const acip_webrtc_ice_t *ice, size_t total_len,
+                                 void *ctx) {
   (void)ctx;
 
   if (!ice || !g_webrtc_peer_manager) {
@@ -773,31 +820,39 @@ static void on_webrtc_ice_server(const acip_webrtc_ice_t *ice, size_t total_len,
   // Validate packet length
   uint16_t payload_len = NET_TO_HOST_U16(ice->candidate_len);
   if (total_len < sizeof(acip_webrtc_ice_t) + payload_len) {
-    log_error("Invalid packet length (total=%zu, expected>=%zu)", total_len, sizeof(acip_webrtc_ice_t) + payload_len);
+    log_error("Invalid packet length (total=%zu, expected>=%zu)", total_len,
+              sizeof(acip_webrtc_ice_t) + payload_len);
     return;
   }
 
-  log_debug("Received WebRTC ICE candidate from participant %02x%02x%02x%02x...", ice->sender_id[0], ice->sender_id[1], ice->sender_id[2], ice->sender_id[3]);
+  log_debug(
+      "Received WebRTC ICE candidate from participant %02x%02x%02x%02x...",
+      ice->sender_id[0], ice->sender_id[1], ice->sender_id[2],
+      ice->sender_id[3]);
 
   // Forward to peer_manager (pass full packet structure)
-  asciichat_error_t result = webrtc_peer_manager_handle_ice(g_webrtc_peer_manager, ice);
+  asciichat_error_t result =
+      webrtc_peer_manager_handle_ice(g_webrtc_peer_manager, ice);
 
   if (result != ASCIICHAT_OK) {
-    log_error("Failed to handle remote ICE candidate from participant %02x%02x%02x%02x...: %s", ice->sender_id[0], ice->sender_id[1], ice->sender_id[2], ice->sender_id[3],
-              asciichat_error_format(NULL, result));
+    log_error("Failed to handle remote ICE candidate from participant "
+              "%02x%02x%02x%02x...: %s",
+              ice->sender_id[0], ice->sender_id[1], ice->sender_id[2],
+              ice->sender_id[3], asciichat_error_format(NULL, result));
   }
 }
 
 /**
  * @brief Advertise server via mDNS with given session string
  *
- * Called after session string is determined (either from ACDS or random generation).
- * Advertises the server on the LAN via mDNS for local discovery.
+ * Called after session string is determined (either from ACDS or random
+ * generation). Advertises the server on the LAN via mDNS for local discovery.
  *
  * @param session_string Session string to advertise
  * @param port Server port
  */
-static void __attribute__((unused)) advertise_mdns_with_session(const char *session_string, uint16_t port) {
+static void __attribute__((unused))
+advertise_mdns_with_session(const char *session_string, uint16_t port) {
   asciichat_mdns_t *mdns_ctx = session_server_like_get_mdns_ctx();
   if (!mdns_ctx) {
     log_debug("mDNS context not initialized, skipping advertisement");
@@ -808,7 +863,8 @@ static void __attribute__((unused)) advertise_mdns_with_session(const char *sess
   char hostname[HOSTNAME_BUFFER_SIZE] = {0};
   // Reserve the service label suffix for the port used by the mDNS backend.
   char session_name[SERVER_MAIN_SESSION_NAME_BUFFER_SIZE] = "ascii-chat-Server";
-  if (gethostname(hostname, sizeof(hostname) - 1) == 0 && strlen(hostname) > 0) {
+  if (gethostname(hostname, sizeof(hostname) - 1) == 0 &&
+      strlen(hostname) > 0) {
     safe_snprintf(session_name, sizeof(session_name), "%s", hostname);
   }
 
@@ -819,7 +875,8 @@ static void __attribute__((unused)) advertise_mdns_with_session(const char *sess
   int txt_count = 0;
 
   // Add session string to TXT records (for client discovery)
-  safe_snprintf(txt_session_string, sizeof(txt_session_string), "session_string=%s", session_string);
+  safe_snprintf(txt_session_string, sizeof(txt_session_string),
+                "session_string=%s", session_string);
   txt_records[txt_count++] = txt_session_string;
 
   // Add host public key to TXT records (for cryptographic verification)
@@ -827,14 +884,17 @@ static void __attribute__((unused)) advertise_mdns_with_session(const char *sess
   if (g_server_encryption_enabled) {
     char hex_pubkey[HEX_STRING_SIZE_32];
     pubkey_to_hex(g_server_private_key.public_key, hex_pubkey);
-    safe_snprintf(txt_host_pubkey, sizeof(txt_host_pubkey), "host_pubkey=%s", hex_pubkey);
+    safe_snprintf(txt_host_pubkey, sizeof(txt_host_pubkey), "host_pubkey=%s",
+                  hex_pubkey);
     txt_records[txt_count++] = txt_host_pubkey;
     log_debug("mDNS: Host pubkey=%s", hex_pubkey);
   } else {
-    // If encryption is disabled, still advertise a zero pubkey for clients to detect
+    // If encryption is disabled, still advertise a zero pubkey for clients to
+    // detect
     safe_snprintf(txt_host_pubkey, sizeof(txt_host_pubkey), "host_pubkey=");
     for (int i = 0; i < 32; i++) {
-      safe_snprintf(txt_host_pubkey + strlen(txt_host_pubkey), sizeof(txt_host_pubkey) - strlen(txt_host_pubkey), "00");
+      safe_snprintf(txt_host_pubkey + strlen(txt_host_pubkey),
+                    sizeof(txt_host_pubkey) - strlen(txt_host_pubkey), "00");
     }
     txt_records[txt_count++] = txt_host_pubkey;
     log_debug("mDNS: Encryption disabled, advertising zero pubkey");
@@ -849,13 +909,17 @@ static void __attribute__((unused)) advertise_mdns_with_session(const char *sess
       .txt_count = txt_count,
   };
 
-  asciichat_error_t mdns_advertise_result = asciichat_mdns_advertise(mdns_ctx, &service);
+  asciichat_error_t mdns_advertise_result =
+      asciichat_mdns_advertise(mdns_ctx, &service);
   if (mdns_advertise_result != ASCIICHAT_OK) {
     LOG_ERRNO_IF_SET("Failed to advertise mDNS service");
     log_warn("mDNS advertising failed - LAN discovery disabled");
   } else {
     log_info("🌐 mDNS: Server advertised as '%s.local' on LAN", session_name);
-    log_debug("mDNS: Service advertised as '%s.local' (name=%s, port=%d, session=%s, txt_count=%d)", service.type, service.name, service.port, session_string, service.txt_count);
+    log_debug("mDNS: Service advertised as '%s.local' (name=%s, port=%d, "
+              "session=%s, txt_count=%d)",
+              service.type, service.name, service.port, session_string,
+              service.txt_count);
   }
 }
 
@@ -868,7 +932,11 @@ static void __attribute__((unused)) advertise_mdns_with_session(const char *sess
  * @return NULL
  */
 static asciichat_error_t acds_send_host_sample(uint32_t sequence) {
-  consensus_handoff_message_t message = {.kind = HANDOFF_SAMPLE_START, .sequence = sequence, .capabilities = 0, .nat_tier = 255, .port = (uint16_t)GET_OPTION(port)};
+  consensus_handoff_message_t message = {.kind = HANDOFF_SAMPLE_START,
+                                         .sequence = sequence,
+                                         .capabilities = 0,
+                                         .nat_tier = 255,
+                                         .port = (uint16_t)GET_OPTION(port)};
   memcpy(message.session, g_server_session_id, SESSION_ID_SIZE);
   memcpy(message.participant, g_server_participant_id, SESSION_ID_SIZE);
   size_t length = CONSENSUS_HANDOFF_HEADER + CONSENSUS_HANDOFF_PROBE_BYTES;
@@ -876,11 +944,15 @@ static asciichat_error_t acds_send_host_sample(uint32_t sequence) {
   if (!bytes)
     return SET_ERRNO(ERROR_MEMORY, "Cannot allocate discovery host sample");
   consensus_handoff_encode(&message, bytes);
-  asciichat_error_t result = packet_send_via_transport(g_acds_transport, (packet_type_t)CONSENSUS_HANDOFF_PACKET, bytes, CONSENSUS_HANDOFF_HEADER, 0);
+  asciichat_error_t result = packet_send_via_transport(
+      g_acds_transport, (packet_type_t)CONSENSUS_HANDOFF_PACKET, bytes,
+      CONSENSUS_HANDOFF_HEADER, 0);
   if (result == ASCIICHAT_OK) {
     message.kind = HANDOFF_SAMPLE_DATA;
     consensus_handoff_encode(&message, bytes);
-    result = packet_send_via_transport(g_acds_transport, (packet_type_t)CONSENSUS_HANDOFF_PACKET, bytes, length, 0);
+    result = packet_send_via_transport(g_acds_transport,
+                                       (packet_type_t)CONSENSUS_HANDOFF_PACKET,
+                                       bytes, length, 0);
   }
   SAFE_FREE(bytes);
   return result;
@@ -901,15 +973,19 @@ static void *acds_ping_thread(void *arg) {
     // Send a host health sample every five seconds and PING every ten seconds.
     ++tick;
     if (acip_transport_is_connected(g_acds_transport)) {
-      if (memcmp(g_server_participant_id, (uint8_t[SESSION_ID_SIZE]){0}, SESSION_ID_SIZE) != 0) {
+      if (memcmp(g_server_participant_id, (uint8_t[SESSION_ID_SIZE]){0},
+                 SESSION_ID_SIZE) != 0) {
         asciichat_error_t sample_result = acds_send_host_sample(++sequence);
         if (sample_result != ASCIICHAT_OK)
-          log_warn("ACDS host sample failed: %s", asciichat_error_format(NULL, sample_result));
+          log_warn("ACDS host sample failed: %s",
+                   asciichat_error_format(NULL, sample_result));
       }
       if (tick % 2 == 1) {
-        asciichat_error_t ping_result = packet_send_via_transport(g_acds_transport, PACKET_TYPE_PING, NULL, 0, 0);
+        asciichat_error_t ping_result = packet_send_via_transport(
+            g_acds_transport, PACKET_TYPE_PING, NULL, 0, 0);
         if (ping_result != ASCIICHAT_OK)
-          log_warn("ACDS keepalive: Failed to send PING: %s", asciichat_error_format(NULL, ping_result));
+          log_warn("ACDS keepalive: Failed to send PING: %s",
+                   asciichat_error_format(NULL, ping_result));
       }
     }
 
@@ -951,21 +1027,32 @@ static void on_acds_pong(void *ctx) {
   log_debug("ACDS keepalive: Received PONG from ACDS server");
 }
 
-static asciichat_error_t acds_signaling_packet(network_connection_t *connection, packet_type_t type, const void *payload, size_t length, void *arg) {
+static asciichat_error_t acds_signaling_packet(network_connection_t *connection,
+                                               packet_type_t type,
+                                               const void *payload,
+                                               size_t length, void *arg) {
   (void)arg;
   if ((unsigned)type == CONSENSUS_HANDOFF_PACKET) {
     consensus_handoff_message_t message;
     return consensus_handoff_decode(payload, length, &message);
   }
-  const acip_client_callbacks_t callbacks = {.on_webrtc_sdp = on_webrtc_sdp_server, .on_webrtc_ice = on_webrtc_ice_server, .on_ping = on_acds_ping, .on_pong = on_acds_pong};
-  return acip_handle_client_packet(network_connection_transport(connection), type, payload, length, &callbacks);
+  const acip_client_callbacks_t callbacks = {
+      .on_webrtc_sdp = on_webrtc_sdp_server,
+      .on_webrtc_ice = on_webrtc_ice_server,
+      .on_ping = on_acds_ping,
+      .on_pong = on_acds_pong};
+  return acip_handle_client_packet(network_connection_transport(connection),
+                                   type, payload, length, &callbacks);
 }
 static void *acds_receive_thread(void *arg) {
   (void)arg;
-  const network_connection_callbacks_t callbacks = {.packet = acds_signaling_packet};
-  asciichat_error_t result = network_connection_run(g_acds_client->connection, &callbacks, NULL);
+  const network_connection_callbacks_t callbacks = {.packet =
+                                                        acds_signaling_packet};
+  asciichat_error_t result =
+      network_connection_run(g_acds_client->connection, &callbacks, NULL);
   if (result != ASCIICHAT_OK && !atomic_load_bool(&g_should_exit))
-    log_warn("Discovery signaling connection stopped: %s", asciichat_error_format(NULL, result));
+    log_warn("Discovery signaling connection stopped: %s",
+             asciichat_error_format(NULL, result));
   return NULL;
 }
 
@@ -974,8 +1061,9 @@ static void *acds_receive_thread(void *arg) {
  * ============================================================================
  */
 
-// SIGTERM handling is now done by session_server_like (both SIGINT and SIGTERM call interrupt_fn).
-// WebSocket server thread wrapper and status screen thread are now in session_server_like.
+// SIGTERM handling is now done by session_server_like (both SIGINT and SIGTERM
+// call interrupt_fn). WebSocket server thread wrapper and status screen thread
+// are now in session_server_like.
 
 /* ============================================================================
  * Discovery signaling callbacks
@@ -998,11 +1086,13 @@ static void *acds_receive_thread(void *arg) {
  */
 
 /**
- * @brief ascii-chat Server main entry point - orchestrates the entire server architecture
+ * @brief ascii-chat Server main entry point - orchestrates the entire server
+ * architecture
  *
- * This function serves as the conductor of the ascii-chat server's modular architecture.
- * It replaces the original monolithic server design with a clean initialization sequence
- * followed by a robust multi-client connection management loop.
+ * This function serves as the conductor of the ascii-chat server's modular
+ * architecture. It replaces the original monolithic server design with a clean
+ * initialization sequence followed by a robust multi-client connection
+ * management loop.
  *
  * ARCHITECTURAL OVERVIEW:
  * =======================
@@ -1059,7 +1149,8 @@ static void *acds_receive_thread(void *arg) {
  * @ingroup server_main
  */
 static int init_server_crypto(void) {
-  // Load server identity keys (supports multiple --key flags for multi-key mode)
+  // Load server identity keys (supports multiple --key flags for multi-key
+  // mode)
   size_t num_keys = GET_OPTION(num_identity_keys);
 
   if (num_keys > 0) {
@@ -1074,7 +1165,9 @@ static int init_server_crypto(void) {
       }
 
       // Validate SSH key file (skip validation for special prefixes)
-      bool is_special_key = (strncmp(key_path, "gpg:", 4) == 0 || strncmp(key_path, "github:", 7) == 0 || strncmp(key_path, "gitlab:", 7) == 0);
+      bool is_special_key = (strncmp(key_path, "gpg:", 4) == 0 ||
+                             strncmp(key_path, "github:", 7) == 0 ||
+                             strncmp(key_path, "gitlab:", 7) == 0);
 
       if (!is_special_key) {
         if (validate_ssh_key_file(key_path) != 0) {
@@ -1085,28 +1178,36 @@ static int init_server_crypto(void) {
 
       // Parse key (handles SSH files and gpg: prefix, rejects github:/gitlab:)
       log_debug("Loading identity key #%zu: %s", i + 1, key_path);
-      if (parse_private_key(key_path, &g_server_identity_keys[g_num_server_identity_keys]) == ASCIICHAT_OK) {
+      if (parse_private_key(
+              key_path, &g_server_identity_keys[g_num_server_identity_keys]) ==
+          ASCIICHAT_OK) {
         log_debug("Successfully loaded identity key #%zu: %s", i + 1, key_path);
 
         // Display key fingerprint for verification
         char hex_pubkey[HEX_STRING_SIZE_32];
-        pubkey_to_hex(g_server_identity_keys[g_num_server_identity_keys].public_key, hex_pubkey);
+        pubkey_to_hex(
+            g_server_identity_keys[g_num_server_identity_keys].public_key,
+            hex_pubkey);
         log_debug("  Key fingerprint: %s", hex_pubkey);
 
         g_num_server_identity_keys++;
       } else {
-        log_warn("Failed to parse identity key #%zu: %s (skipping)", i + 1, key_path);
+        log_warn("Failed to parse identity key #%zu: %s (skipping)", i + 1,
+                 key_path);
       }
     }
 
     if (g_num_server_identity_keys == 0) {
-      NOTICE(DANGER, "NO VALID IDENTITY KEYS", "No valid identity keys loaded despite %zu --key flag(s)", num_keys);
+      NOTICE(DANGER, "NO VALID IDENTITY KEYS",
+             "No valid identity keys loaded despite %zu --key flag(s)",
+             num_keys);
       SET_ERRNO(ERROR_CRYPTO_KEY, "No valid identity keys loaded");
       return -1;
     }
 
     // Copy first key to g_server_private_key for backward compatibility
-    memcpy(&g_server_private_key, &g_server_identity_keys[0], sizeof(private_key_t));
+    memcpy(&g_server_private_key, &g_server_identity_keys[0],
+           sizeof(private_key_t));
     log_info("Loaded %zu identity key(s) total", g_num_server_identity_keys);
 
   } else if (strlen(GET_OPTION(encrypt_key)) > 0) {
@@ -1114,7 +1215,9 @@ static int init_server_crypto(void) {
     const char *key_path = GET_OPTION(encrypt_key);
 
     // Validate SSH key file (skip validation for special prefixes)
-    bool is_special_key = (strncmp(key_path, "gpg:", 4) == 0 || strncmp(key_path, "github:", 7) == 0 || strncmp(key_path, "gitlab:", 7) == 0);
+    bool is_special_key = (strncmp(key_path, "gpg:", 4) == 0 ||
+                           strncmp(key_path, "github:", 7) == 0 ||
+                           strncmp(key_path, "gitlab:", 7) == 0);
 
     if (!is_special_key) {
       if (validate_ssh_key_file(key_path) != 0) {
@@ -1129,24 +1232,27 @@ static int init_server_crypto(void) {
       log_info("Successfully loaded server key: %s", key_path);
 
       // Also store in identity_keys array for consistency
-      memcpy(&g_server_identity_keys[0], &g_server_private_key, sizeof(private_key_t));
+      memcpy(&g_server_identity_keys[0], &g_server_private_key,
+             sizeof(private_key_t));
       g_num_server_identity_keys = 1;
     } else {
-      log_error("Failed to parse key: %s\n"
-                "This may be due to:\n"
-                "  - Wrong password for encrypted key\n"
-                "  - Unsupported key type (only Ed25519 is currently supported)\n"
-                "  - Corrupted key file\n"
-                "\n"
-                "Note: RSA and ECDSA keys are not yet supported\n"
-                "To generate an Ed25519 key: ssh-keygen -t ed25519\n",
-                key_path);
+      log_error(
+          "Failed to parse key: %s\n"
+          "This may be due to:\n"
+          "  - Wrong password for encrypted key\n"
+          "  - Unsupported key type (only Ed25519 is currently supported)\n"
+          "  - Corrupted key file\n"
+          "\n"
+          "Note: RSA and ECDSA keys are not yet supported\n"
+          "To generate an Ed25519 key: ssh-keygen -t ed25519\n",
+          key_path);
       SET_ERRNO(ERROR_CRYPTO_KEY, "Key parsing failed: %s", key_path);
       return -1;
     }
   } else if (strlen(GET_OPTION(password)) == 0) {
     // No identity key provided - server will run in simple mode
-    // The server will still generate ephemeral keys for encryption, but no identity key
+    // The server will still generate ephemeral keys for encryption, but no
+    // identity key
     g_server_private_key.type = KEY_TYPE_UNKNOWN;
     g_num_server_identity_keys = 0;
     log_info("Server running without identity key (simple mode)");
@@ -1154,7 +1260,8 @@ static int init_server_crypto(void) {
 
   for (size_t i = 0; i < g_num_server_identity_keys; ++i) {
     public_key_t identity = {.type = KEY_TYPE_ED25519};
-    memcpy(identity.key, g_server_identity_keys[i].public_key, sizeof(identity.key));
+    memcpy(identity.key, g_server_identity_keys[i].public_key,
+           sizeof(identity.key));
     char label[SERVER_MAIN_LABEL_BUFFER_SIZE];
     safe_snprintf(label, sizeof(label), "SERVER PUBLIC IDENTITY %zu", i + 1);
     key_identity_announce(label, &identity);
@@ -1162,12 +1269,15 @@ static int init_server_crypto(void) {
 
   // Load client whitelist if provided
   if (strlen(GET_OPTION(client_keys)) > 0) {
-    if (parse_public_keys(GET_OPTION(client_keys), g_client_whitelist, &g_num_whitelisted_clients, MAX_CLIENTS) != 0) {
-      SET_ERRNO(ERROR_CRYPTO_KEY, "Client key parsing failed: %s", GET_OPTION(client_keys));
+    if (parse_public_keys(GET_OPTION(client_keys), g_client_whitelist,
+                          &g_num_whitelisted_clients, MAX_CLIENTS) != 0) {
+      SET_ERRNO(ERROR_CRYPTO_KEY, "Client key parsing failed: %s",
+                GET_OPTION(client_keys));
       return -1;
     }
     log_debug("Loaded %zu whitelisted clients", g_num_whitelisted_clients);
-    log_info("Server will only accept %zu whitelisted clients", g_num_whitelisted_clients);
+    log_info("Server will only accept %zu whitelisted clients",
+             g_num_whitelisted_clients);
   }
 
   g_server_encryption_enabled = true;
@@ -1176,19 +1286,22 @@ static int init_server_crypto(void) {
 
 /* ============================================================================
  * Static server context (populated during init, used by callbacks)
- * ============================================================================ */
+ * ============================================================================
+ */
 static server_context_t g_server_ctx;
 
 /* ============================================================================
  * Status screen callback (populates ui_status_t from server state)
- * ============================================================================ */
+ * ============================================================================
+ */
 typedef struct {
   stats_view_t *view;
   unsigned active, queued;
   /**
    */
 } server_stats_visit_t;
-static void server_stats_connection(network_connection_t *connection, void *arg) {
+static void server_stats_connection(network_connection_t *connection,
+                                    void *arg) {
   server_stats_visit_t *visit = arg;
   server_connection_state_t *state = network_connection_context(connection);
   client_info_t *client = state ? atomic_ptr_load(&state->client) : NULL;
@@ -1205,22 +1318,34 @@ static void server_stats_connection(network_connection_t *connection, void *arg)
   if (!visit->view->page)
     return;
   mutex_lock(&client->client_state_mutex);
-  uint64_t received = client->incoming_video_buffer ? atomic_load_u64(&client->incoming_video_buffer->total_frames_received) : 0;
+  uint64_t received =
+      client->incoming_video_buffer
+          ? atomic_load_u64(
+                &client->incoming_video_buffer->total_frames_received)
+          : 0;
   unsigned width = client->width, height = client->height;
   mutex_unlock(&client->client_state_mutex);
-  stats_view_add(visit->view, "%-16.16s %ux%u  %8llu  %8llu  %8llu / %zu", client->client_id, width, height, (unsigned long long)atomic_load_u64(&client->frames_sent_count),
-                 (unsigned long long)received, (unsigned long long)outbound.dropped, queued);
+  stats_view_add(
+      visit->view, "%-16.16s %ux%u  %8llu  %8llu  %8llu / %zu",
+      client->client_id, width, height,
+      (unsigned long long)atomic_load_u64(&client->frames_sent_count),
+      (unsigned long long)received, (unsigned long long)outbound.dropped,
+      queued);
 }
 static void server_stats_provider(stats_view_t *view, void *unused) {
   (void)unused;
   server_stats_visit_t visit = {.view = view};
   if (view->page) {
     stats_view_add(view, "");
-    stats_view_add_header(view, "SERVER CLIENTS   dimensions    sent    received    outbound drops / queued bytes");
+    stats_view_add_header(view, "SERVER CLIENTS   dimensions    sent    "
+                                "received    outbound drops / queued bytes");
   }
-  network_server_foreach(session_server_like_get_network_server(), server_stats_connection, &visit);
-  stats_gauge_set(stats_runtime_scope(), STATS_GAUGE_CONNECTIONS_ACTIVE, visit.active);
-  stats_gauge_set(stats_runtime_scope(), STATS_GAUGE_VIDEO_QUEUE_DEPTH, visit.queued);
+  network_server_foreach(session_server_like_get_network_server(),
+                         server_stats_connection, &visit);
+  stats_gauge_set(stats_runtime_scope(), STATS_GAUGE_CONNECTIONS_ACTIVE,
+                  visit.active);
+  stats_gauge_set(stats_runtime_scope(), STATS_GAUGE_VIDEO_QUEUE_DEPTH,
+                  visit.queued);
   stats_view_add(view, "Connected clients: %u", visit.active);
 }
 
@@ -1232,16 +1357,20 @@ static void server_status_fn(void *user_data, ui_status_t *out_status) {
     return;
   }
 
-  ui_status_gather(tcp, g_session_string, network_server_config(tcp)->ipv4_address, network_server_config(tcp)->ipv6_address, (uint16_t)GET_OPTION(port), g_server_start_time, "Server",
-                   g_session_is_mdns_only, out_status);
+  ui_status_gather(
+      tcp, g_session_string, network_server_config(tcp)->ipv4_address,
+      network_server_config(tcp)->ipv6_address, (uint16_t)GET_OPTION(port),
+      g_server_start_time, "Server", g_session_is_mdns_only, out_status);
 }
 
 /* ============================================================================
  * Mode-specific initialization callback
- * ============================================================================ */
+ * ============================================================================
+ */
 /**
- * @brief server stats visit is intentionally a small, concrete record. Fields such as `view`, `active`, `queued` give
- * callers the identity and current value they need. It is normally borrowed from, or owned by, the surrounding
+ * @brief server stats visit is intentionally a small, concrete record. Fields
+ * such as `view`, `active`, `queued` give callers the identity and current
+ * value they need. It is normally borrowed from, or owned by, the surrounding
  * subsystem—not independently managed.
  */
 typedef struct {
@@ -1255,28 +1384,33 @@ typedef struct {
 } server_discovery_policy_t;
 
 /**
- * @brief This is the handoff point for server discovery policy. Callers fill `password`, `has_password`,
- * `has_identity`, `explicit_expose` before passing it on; consumers read the values during the operation and return
- * ownership only where the member contract explicitly says they do.
+ * @brief This is the handoff point for server discovery policy. Callers fill
+ * `password`, `has_password`, `has_identity`, `explicit_expose` before passing
+ * it on; consumers read the values during the operation and return ownership
+ * only where the member contract explicitly says they do.
  */
 typedef struct {
   char session_string[SERVER_MAIN_SESSION_STRING_BUFFER_SIZE];
   bool mdns_only;
   /**
-   * @brief The useful part of server discovery startup is in `mdns_only`: together they describe what is pending, who
-   * owns it, and how much data is valid. Keep the object with its parent operation and use the parent cleanup path.
+   * @brief The useful part of server discovery startup is in `mdns_only`:
+   * together they describe what is pending, who owns it, and how much data is
+   * valid. Keep the object with its parent operation and use the parent cleanup
+   * path.
    */
 } server_discovery_startup_t;
 
 static asciichat_error_t server_init_client_manager_lock(void) {
   // Initialize synchronization primitives
   if (rwlock_init(&g_client_manager_rwlock, "clients") != 0) {
-    return SET_ERRNO(ERROR_THREAD, "Failed to initialize client manager rwlock");
+    return SET_ERRNO(ERROR_THREAD,
+                     "Failed to initialize client manager rwlock");
   }
   g_client_manager_rwlock_initialized = true;
 
   // Register global sync primitives for debugging
-  NAMED_REGISTER_RWLOCK(&g_client_manager_rwlock, "client_manager_rwlock", NULL);
+  NAMED_REGISTER_RWLOCK(&g_client_manager_rwlock, "client_manager_rwlock",
+                        NULL);
 
   return ASCIICHAT_OK;
 }
@@ -1289,10 +1423,12 @@ static asciichat_error_t server_init_rate_limiter(void) {
     if (!g_rate_limiter) {
       LOG_ERRNO_IF_SET("Failed to initialize rate limiter");
       if (!atomic_load_bool(&g_should_exit)) {
-        return SET_ERRNO(ERROR_MEMORY, "Failed to create connection rate limiter");
+        return SET_ERRNO(ERROR_MEMORY,
+                         "Failed to create connection rate limiter");
       }
     } else {
-      log_info("Connection rate limiter initialized (50 connections/min per IP)");
+      log_info(
+          "Connection rate limiter initialized (50 connections/min per IP)");
     }
   }
 
@@ -1303,7 +1439,8 @@ static asciichat_error_t server_init_audio_mixer(void) {
   // Initialize audio mixer (always enabled on server)
   if (!atomic_load_bool(&g_should_exit)) {
     log_debug("Initializing audio mixer for per-client audio rendering...");
-    g_audio_mixer = mixer_create_channels(MAX_CLIENTS, AUDIO_SAMPLE_RATE, AUDIO_CHANNELS);
+    g_audio_mixer =
+        mixer_create_channels(MAX_CLIENTS, AUDIO_SAMPLE_RATE, AUDIO_CHANNELS);
     if (!g_audio_mixer) {
       LOG_ERRNO_IF_SET("Failed to initialize audio mixer");
       if (!atomic_load_bool(&g_should_exit)) {
@@ -1311,7 +1448,8 @@ static asciichat_error_t server_init_audio_mixer(void) {
       }
     } else {
       if (!atomic_load_bool(&g_should_exit)) {
-        log_debug("Audio mixer initialized successfully for per-client audio rendering");
+        log_debug("Audio mixer initialized successfully for per-client audio "
+                  "rendering");
       }
     }
   }
@@ -1327,7 +1465,8 @@ static asciichat_error_t server_init_h265(void) {
     if (!g_h265_server) {
       LOG_ERRNO_IF_SET("Failed to initialize H.265 codec context");
       if (!atomic_load_bool(&g_should_exit)) {
-        return SET_ERRNO(ERROR_MEDIA_INIT, "Failed to initialize H.265 codec context");
+        return SET_ERRNO(ERROR_MEDIA_INIT,
+                         "Failed to initialize H.265 codec context");
       }
     } else {
       if (!atomic_load_bool(&g_should_exit)) {
@@ -1361,35 +1500,42 @@ static void server_init_session_host(network_server_t *tcp, int port) {
     g_server_ctx.session_host = session_host_create(&host_config);
     if (!g_server_ctx.session_host) {
       // Non-fatal: session_host is optional, server can work without it
-      log_warn("Failed to create session_host (discovery mode support disabled)");
+      log_warn(
+          "Failed to create session_host (discovery mode support disabled)");
     } else {
       log_debug("Session host created for discovery mode support");
     }
   }
 }
 
-static bool __attribute__((unused)) server_allow_discovery(server_discovery_policy_t *policy) {
+static bool __attribute__((unused))
+server_allow_discovery(server_discovery_policy_t *policy) {
   if (policy->has_password || policy->has_identity) {
     // Auto-enable privacy: IP revealed only after verification
     policy->expose_ip = false;
-    log_plain("ACDS privacy enabled: IP disclosed only after %s verification", policy->has_password ? "password" : "identity");
+    log_plain("ACDS privacy enabled: IP disclosed only after %s verification",
+              policy->has_password ? "password" : "identity");
   } else if (policy->explicit_expose) {
     // Explicit opt-in to public IP disclosure
     // Only prompt if running interactively (can prompt user)
-    // When non-interactive (automated/scripted), treat explicit flag as confirmation
+    // When non-interactive (automated/scripted), treat explicit flag as
+    // confirmation
     bool is_interactive = terminal_can_prompt_user(!GET_OPTION(snapshot_mode));
 
     if (is_interactive) {
       if (!ui_notice_confirm_kind(UI_PROMPT_IP_DISCLOSURE, UI_NOTICE_DANGER,
-                                  "PUBLIC IP DISCLOSURE\nAnyone with the session string will be able to see your IP "
+                                  "PUBLIC IP DISCLOSURE\nAnyone with the "
+                                  "session string will be able to see your IP "
                                   "address.\n\nDo you want to proceed",
                                   30)) {
-        log_info("IP disclosure not confirmed. Server will run WITHOUT discovery service.");
+        log_info("IP disclosure not confirmed. Server will run WITHOUT "
+                 "discovery service.");
         return false;
       }
     }
 
-    // User confirmed (or running non-interactively with explicit flag) - proceed with public IP disclosure
+    // User confirmed (or running non-interactively with explicit flag) -
+    // proceed with public IP disclosure
     policy->expose_ip = true;
     NOTICE(DANGER, "PUBLIC IP DISCLOSURE ENABLED",
            "Public IP disclosure CONFIRMED.\n"
@@ -1410,12 +1556,17 @@ static bool __attribute__((unused)) server_allow_discovery(server_discovery_poli
   return true;
 }
 
-static void __attribute__((unused)) server_prepare_discovery_request(acds_session_create_params_t *params, const server_discovery_policy_t *policy, int port, nat_upnp_context_t *upnp_ctx,
-                                                                     bool upnp_succeeded) {
+static void __attribute__((unused))
+server_prepare_discovery_request(acds_session_create_params_t *params,
+                                 const server_discovery_policy_t *policy,
+                                 int port, nat_upnp_context_t *upnp_ctx,
+                                 bool upnp_succeeded) {
   // Use server's Ed25519 identity public key if available
   if (g_server_encryption_enabled && policy->has_identity) {
-    memcpy(params->identity_pubkey, g_server_private_key.public_key, ED25519_PUBLIC_KEY_SIZE);
-    memcpy(params->identity_seckey, g_server_private_key.key.ed25519, sizeof(params->identity_seckey));
+    memcpy(params->identity_pubkey, g_server_private_key.public_key,
+           ED25519_PUBLIC_KEY_SIZE);
+    memcpy(params->identity_seckey, g_server_private_key.key.ed25519,
+           sizeof(params->identity_seckey));
     log_debug("Using server identity key for ACDS session");
   } else {
     // No identity key available - use zero key
@@ -1437,86 +1588,126 @@ static void __attribute__((unused)) server_prepare_discovery_request(acds_sessio
 
   // Set IP disclosure policy (determined above)
   params->acds_expose_ip = policy->expose_ip;
-  log_debug("Server setting acds_expose_ip=%d (explicit_expose=%d, has_password=%d, has_identity=%d)", params->acds_expose_ip, policy->explicit_expose, policy->has_password, policy->has_identity);
+  log_debug("Server setting acds_expose_ip=%d (explicit_expose=%d, "
+            "has_password=%d, has_identity=%d)",
+            params->acds_expose_ip, policy->explicit_expose,
+            policy->has_password, policy->has_identity);
 
   // Set session type (Direct TCP or WebRTC)
   // Auto-detect: Use WebRTC if UPnP failed or if WebRTC remains enabled.
-  // Exception: If bind address is 0.0.0.0, server is on public IP - use Direct TCP
+  // Exception: If bind address is 0.0.0.0, server is on public IP - use Direct
+  // TCP
   const char *bind_addr = GET_OPTION(address);
   bool bind_all_interfaces = (strcmp(bind_addr, "0.0.0.0") == 0);
 
-  // Determine session type: prefer WebRTC by default (unless explicitly disabled)
-  // Priority: connection type detection > UPnP > default; WebRTC is enabled unless --no-webrtc is set.
+  // Determine session type: prefer WebRTC by default (unless explicitly
+  // disabled) Priority: connection type detection > UPnP > default; WebRTC is
+  // enabled unless --no-webrtc is set.
   if (!GET_OPTION(no_webrtc)) {
     // Explicit WebRTC request
     params->session_type = SESSION_TYPE_WEBRTC;
-    log_info("ACDS session type: WebRTC (enabled by default; use --no-webrtc to disable)");
+    log_info("ACDS session type: WebRTC (enabled by default; use --no-webrtc "
+             "to disable)");
   } else if (bind_all_interfaces) {
     // Bind to 0.0.0.0: use WebRTC as default (better NAT compatibility)
     params->session_type = SESSION_TYPE_WEBRTC;
-    log_info("ACDS session type: WebRTC (default for 0.0.0.0 binding, provides NAT-agnostic connections)");
+    log_info("ACDS session type: WebRTC (default for 0.0.0.0 binding, provides "
+             "NAT-agnostic connections)");
   } else if (upnp_succeeded) {
     // UPnP port mapping worked - can use direct TCP
     params->session_type = SESSION_TYPE_DIRECT_TCP;
-    log_info("ACDS session type: Direct TCP (router mapping created; external reachability unverified)");
+    log_info("ACDS session type: Direct TCP (router mapping created; external "
+             "reachability unverified)");
   } else {
     // UPnP failed and not on public IP - use WebRTC for NAT traversal
     params->session_type = SESSION_TYPE_WEBRTC;
-    log_info("ACDS session type: WebRTC (no router mapping or direct connection type selected)");
+    log_info("ACDS session type: WebRTC (no router mapping or direct "
+             "connection type selected)");
   }
 
   // Server connection information (where clients should connect)
-  // If bind address is 0.0.0.0, leave server_address empty for ACDS to auto-detect public IP
+  // If bind address is 0.0.0.0, leave server_address empty for ACDS to
+  // auto-detect public IP
   if (bind_all_interfaces) {
-    params->server_address[0] = '\0'; // Empty - ACDS will use connection source IP
-    log_debug("Bind address is 0.0.0.0, ACDS will auto-detect public IP from connection");
+    params->server_address[0] =
+        '\0'; // Empty - ACDS will use connection source IP
+    log_debug("Bind address is 0.0.0.0, ACDS will auto-detect public IP from "
+              "connection");
   } else {
-    SAFE_STRNCPY(params->server_address, bind_addr, sizeof(params->server_address));
+    SAFE_STRNCPY(params->server_address, bind_addr,
+                 sizeof(params->server_address));
   }
   params->server_port = (uint16_t)port;
-  if (GET_OPTION(quic_bind_address)[0] || (GET_OPTION(webtransport_bind_address)[0] || GET_OPTION(webtransport_origin)[0]))
-    params->quic_port = (uint16_t)(GET_OPTION(quic_port) ? GET_OPTION(quic_port) : port);
-  if ((GET_OPTION(webtransport_bind_address)[0] || GET_OPTION(webtransport_origin)[0]))
-    SAFE_STRNCPY(params->webtransport_url, GET_OPTION(webtransport_public_url), sizeof(params->webtransport_url));
+  if (GET_OPTION(quic_bind_address)[0] ||
+      (GET_OPTION(webtransport_bind_address)[0] ||
+       GET_OPTION(webtransport_origin)[0]))
+    params->quic_port =
+        (uint16_t)(GET_OPTION(quic_port) ? GET_OPTION(quic_port) : port);
+  if ((GET_OPTION(webtransport_bind_address)[0] ||
+       GET_OPTION(webtransport_origin)[0]))
+    SAFE_STRNCPY(params->webtransport_url, GET_OPTION(webtransport_public_url),
+                 sizeof(params->webtransport_url));
   if (params->session_type == SESSION_TYPE_DIRECT_TCP) {
-    if (nat_upnp_get_endpoint(upnp_ctx, params->server_address, sizeof(params->server_address), &params->server_port) != ASCIICHAT_OK) {
+    if (nat_upnp_get_endpoint(upnp_ctx, params->server_address,
+                              sizeof(params->server_address),
+                              &params->server_port) != ASCIICHAT_OK) {
       params->session_type = SESSION_TYPE_WEBRTC;
-      log_info("ACDS session type: WebRTC (router mapping expired before registration)");
+      log_info("ACDS session type: WebRTC (router mapping expired before "
+               "registration)");
     }
   }
 
   // DEBUG: Log what we're sending to ACDS
-  log_debug("Before SESSION_CREATE - expose_ip_publicly=%d, server_address='%s' port=%u, session_type=%u", params->acds_expose_ip, params->server_address, params->server_port, params->session_type);
+  log_debug("Before SESSION_CREATE - expose_ip_publicly=%d, "
+            "server_address='%s' port=%u, session_type=%u",
+            params->acds_expose_ip, params->server_address, params->server_port,
+            params->session_type);
 }
 
-static void __attribute__((unused)) server_join_discovery_session(const acds_session_create_params_t *params, acds_session_create_result_t *result, const char *session_string,
-                                                                  const server_discovery_policy_t *policy) {
+static void __attribute__((unused))
+server_join_discovery_session(const acds_session_create_params_t *params,
+                              acds_session_create_result_t *result,
+                              const char *session_string,
+                              const server_discovery_policy_t *policy) {
   // Server must join its own session so ACDS can route signaling messages
-  log_debug("Server joining session as first participant for WebRTC signaling...");
+  log_debug(
+      "Server joining session as first participant for WebRTC signaling...");
   acds_session_join_params_t join_params = {0};
   join_params.session_string = session_string;
 
   // Use same identity key as session creation
-  memcpy(join_params.identity_pubkey, params->identity_pubkey, ED25519_PUBLIC_KEY_SIZE);
-  memcpy(join_params.identity_seckey, params->identity_seckey, sizeof(join_params.identity_seckey));
+  memcpy(join_params.identity_pubkey, params->identity_pubkey,
+         ED25519_PUBLIC_KEY_SIZE);
+  memcpy(join_params.identity_seckey, params->identity_seckey,
+         sizeof(join_params.identity_seckey));
 
   // Include password if session is password-protected
   if (policy->has_password) {
     join_params.has_password = true;
-    SAFE_STRNCPY(join_params.password, policy->password, sizeof(join_params.password));
+    SAFE_STRNCPY(join_params.password, policy->password,
+                 sizeof(join_params.password));
   }
 
   acds_session_join_result_t join_result = {0};
-  asciichat_error_t join_err = acds_session_join(g_acds_client, &join_params, &join_result);
+  asciichat_error_t join_err =
+      acds_session_join(g_acds_client, &join_params, &join_result);
   if (join_err != ASCIICHAT_OK || !join_result.success) {
-    log_error("Failed to join own session: %s (error: %s)", asciichat_error_format(NULL, join_err), join_result.error_message[0] ? join_result.error_message : "unknown");
+    log_error("Failed to join own session: %s (error: %s)",
+              asciichat_error_format(NULL, join_err),
+              join_result.error_message[0] ? join_result.error_message
+                                           : "unknown");
     // Continue anyway - this is not fatal for Direct TCP sessions
   } else {
-    log_debug("Server joined session successfully (participant_id: %02x%02x...)", join_result.participant_id[0], join_result.participant_id[1]);
-    // Store participant ID for WebRTC signaling (needed to identify server in SDP/ICE messages)
-    memcpy(g_server_participant_id, join_result.participant_id, SESSION_ID_SIZE);
+    log_debug(
+        "Server joined session successfully (participant_id: %02x%02x...)",
+        join_result.participant_id[0], join_result.participant_id[1]);
+    // Store participant ID for WebRTC signaling (needed to identify server in
+    // SDP/ICE messages)
+    memcpy(g_server_participant_id, join_result.participant_id,
+           SESSION_ID_SIZE);
     memcpy(g_server_session_id, join_result.session_id, SESSION_ID_SIZE);
-    log_debug("Stored server participant_id for signaling: %02x%02x...", g_server_participant_id[0], g_server_participant_id[1]);
+    log_debug("Stored server participant_id for signaling: %02x%02x...",
+              g_server_participant_id[0], g_server_participant_id[1]);
     memcpy(result->session_id, join_result.session_id, SESSION_ID_SIZE);
   }
 }
@@ -1525,7 +1716,8 @@ static void __attribute__((unused)) server_start_discovery_keepalive(void) {
   // Keep ACDS connection alive for WebRTC signaling relay
   log_debug("Server staying connected to ACDS for signaling relay");
 
-  // Signaling shares the authenticated connection and its ordered send scheduler.
+  // Signaling shares the authenticated connection and its ordered send
+  // scheduler.
   g_acds_transport = g_acds_client->transport;
   if (!g_acds_transport) {
     log_error("Failed to create ACDS transport wrapper");
@@ -1533,7 +1725,8 @@ static void __attribute__((unused)) server_start_discovery_keepalive(void) {
     log_debug("ACDS transport wrapper created for signaling");
 
     // Start ACDS ping thread to keep connection alive (for ALL session types)
-    int ping_thread_result = platform_thread_create(&g_acds_ping_thread, "acds_ping", acds_ping_thread, NULL);
+    int ping_thread_result = platform_thread_create(
+        &g_acds_ping_thread, "acds_ping", acds_ping_thread, NULL);
     if (ping_thread_result != 0) {
       log_error("Failed to create ACDS ping thread: %d", ping_thread_result);
     } else {
@@ -1543,25 +1736,33 @@ static void __attribute__((unused)) server_start_discovery_keepalive(void) {
   }
 }
 
-static int server_configure_stun(stun_server_t stun_servers[MAX_CONFIGURED_STUN_SERVERS]) {
+static int
+server_configure_stun(stun_server_t stun_servers[MAX_CONFIGURED_STUN_SERVERS]) {
   static lifecycle_t g_stun_lc = LIFECYCLE_INIT;
   static int stun_count = 0; // Store actual count separately
 
   if (lifecycle_init(&g_stun_lc, "stun")) {
-    log_debug("Parsing STUN servers from options: '%s'", GET_OPTION(stun_servers));
-    int count = stun_servers_parse(GET_OPTION(stun_servers), OPT_ENDPOINT_STUN_SERVERS_DEFAULT, stun_servers, 4);
+    log_debug("Parsing STUN servers from options: '%s'",
+              GET_OPTION(stun_servers));
+    int count =
+        stun_servers_parse(GET_OPTION(stun_servers),
+                           OPT_ENDPOINT_STUN_SERVERS_DEFAULT, stun_servers, 4);
     if (count > 0) {
       stun_count = count;
       log_debug("Parsed %d STUN servers", count);
       for (int i = 0; i < count; i++) {
-        log_debug("  STUN[%d]: '%s' (len=%d)", i, stun_servers[i].host, stun_servers[i].host_len);
+        log_debug("  STUN[%d]: '%s' (len=%d)", i, stun_servers[i].host,
+                  stun_servers[i].host_len);
       }
     } else {
       log_warn("Failed to parse STUN servers, using defaults");
-      stun_count = stun_servers_parse(OPT_ENDPOINT_STUN_SERVERS_DEFAULT, OPT_ENDPOINT_STUN_SERVERS_DEFAULT, stun_servers, 4);
+      stun_count = stun_servers_parse(OPT_ENDPOINT_STUN_SERVERS_DEFAULT,
+                                      OPT_ENDPOINT_STUN_SERVERS_DEFAULT,
+                                      stun_servers, 4);
       log_debug("Using default STUN servers, count=%d", stun_count);
       for (int i = 0; i < stun_count; i++) {
-        log_debug("  STUN[%d]: '%s' (len=%d)", i, stun_servers[i].host, stun_servers[i].host_len);
+        log_debug("  STUN[%d]: '%s' (len=%d)", i, stun_servers[i].host,
+                  stun_servers[i].host_len);
       }
     }
   }
@@ -1569,75 +1770,101 @@ static int server_configure_stun(stun_server_t stun_servers[MAX_CONFIGURED_STUN_
   return stun_count;
 }
 
-static size_t server_configure_turn(turn_server_t turn_servers[MAX_CONFIGURED_TURN_SERVERS], const char *turn_username, const char *turn_credential) {
+static size_t
+server_configure_turn(turn_server_t turn_servers[MAX_CONFIGURED_TURN_SERVERS],
+                      const char *turn_username, const char *turn_credential) {
   size_t turn_count = 0;
   const char *urls = GET_OPTION(turn_servers);
   if (!urls || !urls[0] || !turn_username[0] || !turn_credential[0])
     return 0;
-  asciichat_error_t result = webrtc_turn_servers_parse(urls, turn_username, turn_credential, turn_servers, MAX_CONFIGURED_TURN_SERVERS, &turn_count);
+  asciichat_error_t result = webrtc_turn_servers_parse(
+      urls, turn_username, turn_credential, turn_servers,
+      MAX_CONFIGURED_TURN_SERVERS, &turn_count);
   if (result != ASCIICHAT_OK) {
-    log_error("Failed to configure TURN servers: %s", asciichat_error_format(NULL, result));
+    log_error("Failed to configure TURN servers: %s",
+              asciichat_error_format(NULL, result));
     return 0;
   }
   return turn_count;
 }
 
 static void __attribute__((unused)) server_init_webrtc(void) {
-  log_debug("Initializing WebRTC library and peer manager for session (role=CREATOR)...");
+  log_debug("Initializing WebRTC library and peer manager for session "
+            "(role=CREATOR)...");
 
   // Initialize WebRTC library (libdatachannel)
   asciichat_error_t webrtc_init_result = webrtc_init();
   if (webrtc_init_result != ASCIICHAT_OK) {
-    log_error("Failed to initialize WebRTC library: %s", asciichat_error_format(NULL, webrtc_init_result));
+    log_error("Failed to initialize WebRTC library: %s",
+              asciichat_error_format(NULL, webrtc_init_result));
     g_webrtc_peer_manager = NULL;
   } else {
     log_debug("WebRTC library initialized successfully");
 
-    // Configure STUN servers for ICE gathering (static to persist for peer_manager lifetime)
+    // Configure STUN servers for ICE gathering (static to persist for
+    // peer_manager lifetime)
     static stun_server_t stun_servers[MAX_CONFIGURED_STUN_SERVERS] = {0};
     int stun_count = server_configure_stun(stun_servers);
 
     static turn_server_t turn_servers[MAX_CONFIGURED_TURN_SERVERS];
     static char turn_auth_username[SERVER_MAIN_TURN_AUTH_USERNAME_BUFFER_SIZE];
-    static char turn_auth_credential[SERVER_MAIN_TURN_AUTH_CREDENTIAL_BUFFER_SIZE];
+    static char
+        turn_auth_credential[SERVER_MAIN_TURN_AUTH_CREDENTIAL_BUFFER_SIZE];
     size_t turn_count = 0;
     const char *turn_username = GET_OPTION(turn_username);
     const char *turn_credential = GET_OPTION(turn_credential);
     SAFE_STRNCPY(turn_auth_username, turn_username, sizeof(turn_auth_username));
-    SAFE_STRNCPY(turn_auth_credential, turn_credential, sizeof(turn_auth_credential));
-    turn_count = server_configure_turn(turn_servers, turn_username, turn_credential);
+    SAFE_STRNCPY(turn_auth_credential, turn_credential,
+                 sizeof(turn_auth_credential));
+    turn_count =
+        server_configure_turn(turn_servers, turn_username, turn_credential);
 
     // Configure peer_manager
     const char *server_address = GET_OPTION(address);
     const char *ice_bind_address = GET_OPTION(webrtc_bind_address);
-    bool bind_webrtc_to_server_address = server_address && server_address[0] && strcmp(server_address, "0.0.0.0") != 0 && strcmp(server_address, "::") != 0;
-    webrtc_peer_manager_config_t pm_config = {.role = WEBRTC_ROLE_CREATOR, // Server accepts offers, generates answers
-                                                                           // Honor an explicitly selected server interface for ICE. With a
-                                                                           // wildcard bind, let libdatachannel gather candidates on all interfaces.
-                                              .bind_address = ice_bind_address[0] ? ice_bind_address : (bind_webrtc_to_server_address ? server_address : NULL),
-                                              .stun_servers = stun_servers,
-                                              .stun_count = stun_count,
-                                              .turn_servers = turn_servers,
-                                              .turn_count = turn_count,
-                                              .relay_only = GET_OPTION(webrtc_relay_only),
-                                              .turn_username = turn_auth_username,
-                                              .turn_credential = turn_auth_credential,
-                                              .on_transport_ready = on_webrtc_transport_ready,
-                                              .user_data = &g_server_ctx};
+    bool bind_webrtc_to_server_address =
+        server_address && server_address[0] &&
+        strcmp(server_address, "0.0.0.0") != 0 &&
+        strcmp(server_address, "::") != 0;
+    webrtc_peer_manager_config_t pm_config = {
+        .role = WEBRTC_ROLE_CREATOR, // Server accepts offers, generates answers
+                                     // Honor an explicitly selected server
+                                     // interface for ICE. With a wildcard bind,
+                                     // let libdatachannel gather candidates on
+                                     // all interfaces.
+        .bind_address =
+            ice_bind_address[0]
+                ? ice_bind_address
+                : (bind_webrtc_to_server_address ? server_address : NULL),
+        .stun_servers = stun_servers,
+        .stun_count = stun_count,
+        .turn_servers = turn_servers,
+        .turn_count = turn_count,
+        .relay_only = GET_OPTION(webrtc_relay_only),
+        .turn_username = turn_auth_username,
+        .turn_credential = turn_auth_credential,
+        .on_transport_ready = on_webrtc_transport_ready,
+        .user_data = &g_server_ctx};
 
     // Configure signaling callbacks for relaying SDP/ICE via ACDS
-    webrtc_signaling_callbacks_t signaling_callbacks = {.send_sdp = server_send_sdp, .send_ice = server_send_ice, .user_data = NULL};
+    webrtc_signaling_callbacks_t signaling_callbacks = {
+        .send_sdp = server_send_sdp,
+        .send_ice = server_send_ice,
+        .user_data = NULL};
 
     // Create peer_manager
-    asciichat_error_t pm_result = webrtc_peer_manager_create(&pm_config, &signaling_callbacks, &g_webrtc_peer_manager);
+    asciichat_error_t pm_result = webrtc_peer_manager_create(
+        &pm_config, &signaling_callbacks, &g_webrtc_peer_manager);
     if (pm_result != ASCIICHAT_OK) {
-      log_error("Failed to create WebRTC peer_manager: %s", asciichat_error_format(NULL, pm_result));
+      log_error("Failed to create WebRTC peer_manager: %s",
+                asciichat_error_format(NULL, pm_result));
       g_webrtc_peer_manager = NULL;
     } else {
       log_debug("WebRTC peer_manager initialized successfully");
 
       // Start ACDS receive thread for WebRTC signaling relay
-      int thread_result = platform_thread_create(&g_acds_receive_thread, "acds_recv", acds_receive_thread, NULL);
+      int thread_result = platform_thread_create(
+          &g_acds_receive_thread, "acds_recv", acds_receive_thread, NULL);
       if (thread_result != 0) {
         log_error("Failed to create ACDS receive thread: %d", thread_result);
         // Cleanup peer_manager since signaling won't work
@@ -1651,7 +1878,9 @@ static void __attribute__((unused)) server_init_webrtc(void) {
   }
 }
 
-static void server_register_discovery(server_discovery_startup_t *startup, int port, nat_upnp_context_t *upnp_ctx, bool upnp_succeeded) {
+static void server_register_discovery(server_discovery_startup_t *startup,
+                                      int port, nat_upnp_context_t *upnp_ctx,
+                                      bool upnp_succeeded) {
   /*
    * Server mode is a direct listener.  Shareable discovery sessions belong to
    * discovery mode, which owns the ACDS session lifecycle and only announces a
@@ -1752,7 +1981,8 @@ static void server_register_discovery(server_discovery_startup_t *startup, int p
 #endif
 }
 
-static asciichat_error_t server_announce_session(server_discovery_startup_t *startup, int port) {
+static asciichat_error_t
+server_announce_session(server_discovery_startup_t *startup, int port) {
   (void)startup;
   (void)port;
   /* Discovery-mode owns session creation and the share-code announcement. */
@@ -1761,9 +1991,11 @@ static asciichat_error_t server_announce_session(server_discovery_startup_t *sta
 
 static void server_tick_fn(void *user_data) {
   (void)user_data;
-  asciichat_error_t result = webrtc_peer_manager_dispatch_ready(g_webrtc_peer_manager);
+  asciichat_error_t result =
+      webrtc_peer_manager_dispatch_ready(g_webrtc_peer_manager);
   if (result != ASCIICHAT_OK) {
-    log_error("WebRTC ready dispatch failed: %s", asciichat_error_format(NULL, result));
+    log_error("WebRTC ready dispatch failed: %s",
+              asciichat_error_format(NULL, result));
     atomic_store_bool(&g_should_exit, true);
     network_server_t *tcp = session_server_like_get_network_server();
     if (tcp)
@@ -1778,7 +2010,8 @@ static asciichat_error_t server_init_fn(void *user_data) {
   // Get TCP server from server_like (it's already initialized at this point)
   network_server_t *tcp = session_server_like_get_network_server();
   if (!tcp) {
-    return SET_ERRNO(ERROR_INVALID_STATE, "TCP server not available from server_like");
+    return SET_ERRNO(ERROR_INVALID_STATE,
+                     "TCP server not available from server_like");
   }
 
   // Point server context at the server_like-owned TCP server
@@ -1786,7 +2019,9 @@ static asciichat_error_t server_init_fn(void *user_data) {
 
   // A local mapping behind upstream NAT must not suppress WebRTC discovery.
   nat_upnp_context_t *upnp_ctx = session_server_like_get_upnp_ctx();
-  bool upnp_succeeded = nat_upnp_is_active(upnp_ctx) && !upnp_ctx->external_is_private && is_internet_ipv4(upnp_ctx->external_ip);
+  bool upnp_succeeded = nat_upnp_is_active(upnp_ctx) &&
+                        !upnp_ctx->external_is_private &&
+                        is_internet_ipv4(upnp_ctx->external_ip);
 
   asciichat_error_t result = server_init_client_manager_lock();
   if (result != ASCIICHAT_OK) {
@@ -1794,7 +2029,8 @@ static asciichat_error_t server_init_fn(void *user_data) {
   }
   // Check if SIGINT/SIGTERM was received during initialization
   if (atomic_load_bool(&g_should_exit)) {
-    log_info("Shutdown signal received during initialization, skipping server startup");
+    log_info("Shutdown signal received during initialization, skipping server "
+             "startup");
     return ASCIICHAT_OK;
   }
 
@@ -1802,7 +2038,8 @@ static asciichat_error_t server_init_fn(void *user_data) {
   // We only need to initialize the mutex
   mutex_init(&g_client_manager.mutex, "client_manager");
 
-  // Initialize uthash head pointer for O(1) lookup (uthash requires NULL initialization)
+  // Initialize uthash head pointer for O(1) lookup (uthash requires NULL
+  // initialization)
   g_client_manager.clients_by_id = NULL;
 
   result = server_init_rate_limiter();
@@ -1822,7 +2059,8 @@ static asciichat_error_t server_init_fn(void *user_data) {
   // Update server context fields that depend on init results
   g_server_ctx.rate_limiter = g_rate_limiter;
   g_server_ctx.audio_mixer = g_audio_mixer;
-  g_server_ctx.h265_server = g_h265_server; // Sync H.265 context created in this function
+  g_server_ctx.h265_server =
+      g_h265_server; // Sync H.265 context created in this function
 
   server_discovery_startup_t startup = {0};
   server_register_discovery(&startup, port, upnp_ctx, upnp_succeeded);
@@ -1832,7 +2070,8 @@ static asciichat_error_t server_init_fn(void *user_data) {
   }
 
   // Copy session info to globals for status screen display
-  SAFE_STRNCPY(g_session_string, startup.session_string, sizeof(g_session_string));
+  SAFE_STRNCPY(g_session_string, startup.session_string,
+               sizeof(g_session_string));
   g_session_is_mdns_only = startup.mdns_only;
 
   // Initialize the status screen uptime
@@ -1845,7 +2084,8 @@ static asciichat_error_t server_init_fn(void *user_data) {
 
 /* ============================================================================
  * Mode-specific cleanup callback
- * ============================================================================ */
+ * ============================================================================
+ */
 static void server_stop_workers(void) {
   // Stop and destroy server worker thread pool (stats logger, etc.)
   if (g_server_worker_pool) {
@@ -1862,7 +2102,8 @@ static void server_stop_workers(void) {
 }
 
 static void server_wait_for_clients(void) {
-  // Wait for all client handler threads to exit (only if rwlock was initialized)
+  // Wait for all client handler threads to exit (only if rwlock was
+  // initialized)
   if (g_client_manager_rwlock_initialized) {
     int retry_count = 0;
     while (retry_count < 50) { // Max 500ms wait
@@ -1898,7 +2139,8 @@ static void server_remove_remaining_clients(void) {
       if (client->client_id[0] == '\0') {
         continue;
       }
-      SAFE_STRNCPY(clients_to_remove[client_count], client->client_id, MAX_CLIENT_ID_LEN - 1);
+      SAFE_STRNCPY(clients_to_remove[client_count], client->client_id,
+                   MAX_CLIENT_ID_LEN - 1);
       client_count++;
     }
     rwlock_rdunlock(&g_client_manager_rwlock);
@@ -1906,7 +2148,8 @@ static void server_remove_remaining_clients(void) {
 
   for (int i = 0; i < client_count; i++) {
     if (remove_client(&g_server_ctx, clients_to_remove[i]) != 0) {
-      log_error("Failed to remove client %s during shutdown", clients_to_remove[i]);
+      log_error("Failed to remove client %s during shutdown",
+                clients_to_remove[i]);
     }
   }
 
@@ -1998,13 +2241,15 @@ static void server_cleanup_fn(void *user_data) {
   (void)user_data;
 
   log_debug("Server shutting down...");
-  memset(g_session_string, 0, sizeof(g_session_string)); // Clear session string for status screen
+  memset(g_session_string, 0,
+         sizeof(g_session_string)); // Clear session string for status screen
 
   // Wake up any threads that might be blocked on condition variables
   // (like packet queues) to ensure responsive shutdown
   static_cond_broadcast(&g_shutdown_cond);
 
-  log_debug("Signaling all clients to stop (sockets closed, g_should_exit set)...");
+  log_debug(
+      "Signaling all clients to stop (sockets closed, g_should_exit set)...");
 
   server_stop_workers();
 
@@ -2047,9 +2292,11 @@ static void server_cleanup_fn(void *user_data) {
 
 /* ============================================================================
  * server_main() - Entry point, delegates to session_server_like_run()
- * ============================================================================ */
+ * ============================================================================
+ */
 int server_main(void) {
-  // Common initialization (options, logging, lock debugging) now happens in main.c before dispatch
+  // Common initialization (options, logging, lock debugging) now happens in
+  // main.c before dispatch
 
   // Register atomic for debug tracking
   ATOMIC_REGISTER_AUTO(g_should_exit, NULL);
@@ -2090,7 +2337,8 @@ int server_main(void) {
   }
 
   // Spawn statistics logging thread in worker pool
-  if (thread_pool_spawn(g_server_worker_pool, stats_logger_thread, NULL, 0, "stats_logger") != ASCIICHAT_OK) {
+  if (thread_pool_spawn(g_server_worker_pool, stats_logger_thread, NULL, 0,
+                        "stats_logger") != ASCIICHAT_OK) {
     LOG_ERRNO_IF_SET("Statistics logger thread creation failed");
   } else {
     log_debug("Statistics logger thread started");
@@ -2132,7 +2380,8 @@ int server_main(void) {
       .mdns =
           {
               .enabled = !GET_OPTION(no_mdns_advertise),
-              .service_name = NULL, // Deferred: advertised after ACDS or mDNS session string is ready
+              .service_name = NULL, // Deferred: advertised after ACDS or mDNS
+                                    // session string is ready
               .service_type = "_ascii-chat._tcp",
           },
       .upnp =
@@ -2140,10 +2389,11 @@ int server_main(void) {
               .enabled = GET_OPTION(enable_upnp),
               .description = "ascii-chat Server",
           },
-      // Raise FD limit for high-client-count scenarios (matches discovery-service policy)
-      // Server accepts MAX_CLIENTS connections plus WebSocket, TCP, UPnP, mDNS, etc.
-      // Each client may use multiple FDs (socket, media buffers, file handles)
-      // Raising to 65536 ensures we don't hit system limits under load
+      // Raise FD limit for high-client-count scenarios (matches
+      // discovery-service policy) Server accepts MAX_CLIENTS connections plus
+      // WebSocket, TCP, UPnP, mDNS, etc. Each client may use multiple FDs
+      // (socket, media buffers, file handles) Raising to 65536 ensures we don't
+      // hit system limits under load
       .raise_fd_limit = true,
       .fd_limit_target = 65536,
   };

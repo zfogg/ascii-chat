@@ -12,7 +12,8 @@
 extern "C" {
 #endif
 
-/** Cryptographic storage and wire widths; usable without crypto context types or libsodium. */
+/** Cryptographic storage and wire widths; usable without crypto context types
+ * or libsodium. */
 
 /**
  * @name Password Requirements
@@ -118,7 +119,8 @@ extern "C" {
 /** @brief Authentication flags size (1 byte) */
 #define AUTH_CHALLENGE_FLAGS_SIZE 1
 /** @brief Complete authentication challenge packet size (1 + 32 = 33 bytes) */
-#define AUTH_CHALLENGE_PACKET_SIZE (AUTH_CHALLENGE_FLAGS_SIZE + AUTH_CHALLENGE_SIZE)
+#define AUTH_CHALLENGE_PACKET_SIZE                                             \
+  (AUTH_CHALLENGE_FLAGS_SIZE + AUTH_CHALLENGE_SIZE)
 
 /** @} */
 
@@ -127,9 +129,11 @@ extern "C" {
  * @{
  */
 
-/** @brief Password-based authentication response size (HMAC + challenge, 64 bytes) */
+/** @brief Password-based authentication response size (HMAC + challenge, 64
+ * bytes) */
 #define AUTH_RESPONSE_PASSWORD_SIZE (AUTH_HMAC_SIZE + AUTH_CHALLENGE_SIZE)
-/** @brief Signature-based authentication response size (signature + challenge, 96 bytes) */
+/** @brief Signature-based authentication response size (signature + challenge,
+ * 96 bytes) */
 #define AUTH_RESPONSE_SIGNATURE_SIZE (AUTH_SIGNATURE_SIZE + AUTH_CHALLENGE_SIZE)
 
 /** @} */
@@ -154,9 +158,11 @@ extern "C" {
  * @{
  */
 
-/** @brief Hex string size for 32-byte values (64 hex chars + null terminator) */
+/** @brief Hex string size for 32-byte values (64 hex chars + null terminator)
+ */
 #define HEX_STRING_SIZE_32 (32 * 2 + 1)
-/** @brief Hex string size for 64-byte values (128 hex chars + null terminator) */
+/** @brief Hex string size for 64-byte values (128 hex chars + null terminator)
+ */
 #define HEX_STRING_SIZE_64 (64 * 2 + 1)
 /** @brief Password input buffer size (256 bytes) */
 #define PASSWORD_BUFFER_SIZE 256

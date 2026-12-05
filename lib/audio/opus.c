@@ -4,44 +4,55 @@
  * @ingroup audio
  */
 
-#include <ascii-chat/otel.h>
-#include <ascii-chat/audio/opus.h>
-#include <ascii-chat/audio/limits.h>
-#include <ascii-chat/common.h>
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/audio/limits.h>
+#include <ascii-chat/audio/opus.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/debug/named.h>
+#include <ascii-chat/otel.h>
 #include <opus.h>
 #include <stdlib.h>
 #include <string.h>
 
 /* ============================================================================
  * Encoder Creation
- * ============================================================================ */
+ * ============================================================================
+ */
 
-asciichat_error_t audio_opus_configure_encoder(OpusEncoder *encoder, int bitrate) {
+asciichat_error_t audio_opus_configure_encoder(OpusEncoder *encoder,
+                                               int bitrate) {
   if (!encoder || bitrate < 6000 || bitrate > 510000)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid Opus encoder or bitrate: %d", bitrate);
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid Opus encoder or bitrate: %d",
+                     bitrate);
   int result = opus_encoder_ctl(encoder, OPUS_SET_BITRATE(bitrate));
   if (result == OPUS_OK)
     result = opus_encoder_ctl(encoder, OPUS_SET_VBR(1));
-  // Ordered streams retain silence packets so playout timing remains continuous.
+  // Ordered streams retain silence packets so playout timing remains
+  // continuous.
   if (result == OPUS_OK)
     result = opus_encoder_ctl(encoder, OPUS_SET_DTX(0));
   if (result != OPUS_OK)
-    return SET_ERRNO(ERROR_AUDIO, "Opus configuration failed: %s", opus_strerror(result));
+    return SET_ERRNO(ERROR_AUDIO, "Opus configuration failed: %s",
+                     opus_strerror(result));
   return ASCIICHAT_OK;
 }
 
-opus_codec_t *opus_codec_create_encoder(opus_application_t application, int sample_rate, int bitrate) {
-  return opus_codec_create_encoder_channels(application, sample_rate, bitrate, AUDIO_CHANNELS);
+opus_codec_t *opus_codec_create_encoder(opus_application_t application,
+                                        int sample_rate, int bitrate) {
+  return opus_codec_create_encoder_channels(application, sample_rate, bitrate,
+                                            AUDIO_CHANNELS);
 }
 
-opus_codec_t *opus_codec_create_encoder_channels(opus_application_t application, int sample_rate, int bitrate, int channels) {
+opus_codec_t *opus_codec_create_encoder_channels(opus_application_t application,
+                                                 int sample_rate, int bitrate,
+                                                 int channels) {
   ASCII_OTEL_SCOPE(OPUS_ENCODER_CREATE);
   ASCII_OTEL_ATTR_INT("audio.sample_rate", sample_rate);
   ASCII_OTEL_ATTR_INT("audio.bitrate", bitrate);
   if (sample_rate <= 0 || bitrate <= 0 || (channels != 1 && channels != 2)) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid codec parameters: sample_rate=%d, bitrate=%d", sample_rate, bitrate);
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid codec parameters: sample_rate=%d, bitrate=%d",
+              sample_rate, bitrate);
     return NULL;
   }
 
@@ -53,9 +64,11 @@ opus_codec_t *opus_codec_create_encoder_channels(opus_application_t application,
 
   // Create encoder
   int error = OPUS_OK;
-  codec->encoder = opus_encoder_create(sample_rate, channels, (int)application, &error);
+  codec->encoder =
+      opus_encoder_create(sample_rate, channels, (int)application, &error);
   if (error != OPUS_OK || !codec->encoder) {
-    SET_ERRNO(ERROR_AUDIO, "Failed to create Opus encoder: %s", opus_strerror(error));
+    SET_ERRNO(ERROR_AUDIO, "Failed to create Opus encoder: %s",
+              opus_strerror(error));
     SAFE_FREE(codec);
     return NULL;
   }
@@ -72,7 +85,9 @@ opus_codec_t *opus_codec_create_encoder_channels(opus_application_t application,
   codec->bitrate = bitrate;
   codec->tmp_buffer = NULL;
 
-  log_debug("Opus encoder created: sample_rate=%d, bitrate=%d bps, continuous VBR", sample_rate, bitrate);
+  log_debug(
+      "Opus encoder created: sample_rate=%d, bitrate=%d bps, continuous VBR",
+      sample_rate, bitrate);
 
   // Register Opus encoder for debugging
   NAMED_REGISTER_CONTEXT(codec, "opus_encoder", "opus_codec", NULL);
@@ -82,13 +97,15 @@ opus_codec_t *opus_codec_create_encoder_channels(opus_application_t application,
 
 /* ============================================================================
  * Decoder Creation
- * ============================================================================ */
+ * ============================================================================
+ */
 
 opus_codec_t *opus_codec_create_decoder(int sample_rate) {
   return opus_codec_create_decoder_channels(sample_rate, AUDIO_CHANNELS);
 }
 
-opus_codec_t *opus_codec_create_decoder_channels(int sample_rate, int channels) {
+opus_codec_t *opus_codec_create_decoder_channels(int sample_rate,
+                                                 int channels) {
   ASCII_OTEL_SCOPE(OPUS_DECODER_CREATE);
   ASCII_OTEL_ATTR_INT("audio.sample_rate", sample_rate);
   if (sample_rate <= 0 || (channels != 1 && channels != 2)) {
@@ -106,7 +123,8 @@ opus_codec_t *opus_codec_create_decoder_channels(int sample_rate, int channels) 
   int error = OPUS_OK;
   codec->decoder = opus_decoder_create(sample_rate, channels, &error);
   if (error != OPUS_OK || !codec->decoder) {
-    SET_ERRNO(ERROR_AUDIO, "Failed to create Opus decoder: %s", opus_strerror(error));
+    SET_ERRNO(ERROR_AUDIO, "Failed to create Opus decoder: %s",
+              opus_strerror(error));
     SAFE_FREE(codec);
     return NULL;
   }
@@ -127,18 +145,23 @@ opus_codec_t *opus_codec_create_decoder_channels(int sample_rate, int channels) 
 
 /* ============================================================================
  * Encoding
- * ============================================================================ */
+ * ============================================================================
+ */
 
-size_t opus_codec_encode(opus_codec_t *codec, const float *samples, int num_samples, uint8_t *out_data, size_t out_size) {
+size_t opus_codec_encode(opus_codec_t *codec, const float *samples,
+                         int num_samples, uint8_t *out_data, size_t out_size) {
   ASCII_OTEL_SCOPE(OPUS_CODEC_ENCODE);
   ASCII_OTEL_ATTR_STRING("audio.codec", "opus");
   ASCII_OTEL_ATTR_INT("audio.frame.samples", num_samples);
   ASCII_OTEL_ATTR_INT("audio.output.capacity", (int64_t)out_size);
-  if (!codec || !codec->encoder || !samples || num_samples <= 0 || !out_data || out_size == 0 || num_samples % codec->channels != 0) {
+  if (!codec || !codec->encoder || !samples || num_samples <= 0 || !out_data ||
+      out_size == 0 || num_samples % codec->channels != 0) {
     SET_ERRNO(ERROR_INVALID_PARAM,
-              "Invalid encode parameters: codec=%p, encoder=%p, samples=%p, num_samples=%d, out_data=%p, "
+              "Invalid encode parameters: codec=%p, encoder=%p, samples=%p, "
+              "num_samples=%d, out_data=%p, "
               "out_size=%zu",
-              (void *)codec, (void *)(codec ? codec->encoder : NULL), (const void *)samples, num_samples, (void *)out_data, out_size);
+              (void *)codec, (void *)(codec ? codec->encoder : NULL),
+              (const void *)samples, num_samples, (void *)out_data, out_size);
     return 0;
   }
 
@@ -146,10 +169,13 @@ size_t opus_codec_encode(opus_codec_t *codec, const float *samples, int num_samp
   ASCII_OTEL_ATTR_INT("audio.bitrate", codec->bitrate);
   ASCII_OTEL_ATTR_INT("audio.channels", codec->channels);
   // Encode frame
-  opus_int32 encoded_bytes = opus_encode_float(codec->encoder, samples, num_samples / codec->channels, out_data, (opus_int32)out_size);
+  opus_int32 encoded_bytes =
+      opus_encode_float(codec->encoder, samples, num_samples / codec->channels,
+                        out_data, (opus_int32)out_size);
 
   if (encoded_bytes < 0) {
-    SET_ERRNO(ERROR_AUDIO, "Opus encoding failed: %s", opus_strerror((int)encoded_bytes));
+    SET_ERRNO(ERROR_AUDIO, "Opus encoding failed: %s",
+              opus_strerror((int)encoded_bytes));
     return 0;
   }
 
@@ -166,16 +192,22 @@ size_t opus_codec_encode(opus_codec_t *codec, const float *samples, int num_samp
 
 /* ============================================================================
  * Decoding
- * ============================================================================ */
+ * ============================================================================
+ */
 
-int opus_codec_decode(opus_codec_t *codec, const uint8_t *data, size_t data_len, float *out_samples, int out_num_samples) {
+int opus_codec_decode(opus_codec_t *codec, const uint8_t *data, size_t data_len,
+                      float *out_samples, int out_num_samples) {
   ASCII_OTEL_SCOPE(OPUS_CODEC_DECODE);
   ASCII_OTEL_ATTR_STRING("audio.codec", "opus");
   ASCII_OTEL_ATTR_INT("audio.packet.size", (int64_t)data_len);
   ASCII_OTEL_ATTR_INT("audio.packet_loss_concealment", !data || !data_len);
-  if (!codec || !codec->decoder || !out_samples || out_num_samples <= 0 || out_num_samples % codec->channels != 0) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid decode parameters: codec=%p, decoder=%p, out_samples=%p, out_num_samples=%d", (void *)codec, (void *)(codec ? codec->decoder : NULL), (void *)out_samples,
-              out_num_samples);
+  if (!codec || !codec->decoder || !out_samples || out_num_samples <= 0 ||
+      out_num_samples % codec->channels != 0) {
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid decode parameters: codec=%p, decoder=%p, "
+              "out_samples=%p, out_num_samples=%d",
+              (void *)codec, (void *)(codec ? codec->decoder : NULL),
+              (void *)out_samples, out_num_samples);
     return -1;
   }
 
@@ -185,7 +217,8 @@ int opus_codec_decode(opus_codec_t *codec, const uint8_t *data, size_t data_len,
   // If data is NULL, use PLC (Packet Loss Concealment)
   if (!data || data_len == 0) {
     log_debug_every(LOG_RATE_VERY_FAST, "Opus PLC (Packet Loss Concealment)");
-    int samples = opus_decode_float(codec->decoder, NULL, 0, out_samples, out_num_samples / codec->channels, 0);
+    int samples = opus_decode_float(codec->decoder, NULL, 0, out_samples,
+                                    out_num_samples / codec->channels, 0);
     if (samples < 0) {
       SET_ERRNO(ERROR_AUDIO, "Opus PLC failed: %s", opus_strerror(samples));
       return -1;
@@ -197,7 +230,9 @@ int opus_codec_decode(opus_codec_t *codec, const uint8_t *data, size_t data_len,
   }
 
   // Decode frame
-  int samples = opus_decode_float(codec->decoder, data, (opus_int32)data_len, out_samples, out_num_samples / codec->channels, 0);
+  int samples =
+      opus_decode_float(codec->decoder, data, (opus_int32)data_len, out_samples,
+                        out_num_samples / codec->channels, 0);
 
   if (samples < 0) {
     SET_ERRNO(ERROR_AUDIO, "Opus decoding failed: %s", opus_strerror(samples));
@@ -212,17 +247,22 @@ int opus_codec_decode(opus_codec_t *codec, const uint8_t *data, size_t data_len,
 
 /* ============================================================================
  * Configuration
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t opus_codec_set_bitrate(opus_codec_t *codec, int bitrate) {
   ASCII_OTEL_SCOPE(OPUS_CODEC_SET_BITRATE);
   if (!codec || !codec->encoder || bitrate <= 0) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid bitrate parameters: codec=%p, encoder=%p, bitrate=%d", (void *)codec, (void *)(codec ? codec->encoder : NULL), bitrate);
+    return SET_ERRNO(
+        ERROR_INVALID_PARAM,
+        "Invalid bitrate parameters: codec=%p, encoder=%p, bitrate=%d",
+        (void *)codec, (void *)(codec ? codec->encoder : NULL), bitrate);
   }
 
   int error = opus_encoder_ctl(codec->encoder, OPUS_SET_BITRATE(bitrate));
   if (error != OPUS_OK) {
-    return SET_ERRNO(ERROR_AUDIO, "Failed to set Opus bitrate: %s", opus_strerror(error));
+    return SET_ERRNO(ERROR_AUDIO, "Failed to set Opus bitrate: %s",
+                     opus_strerror(error));
   }
 
   codec->bitrate = bitrate;
@@ -240,7 +280,8 @@ int opus_codec_get_bitrate(opus_codec_t *codec) {
   opus_int32 bitrate = 0;
   int error = opus_encoder_ctl(codec->encoder, OPUS_GET_BITRATE(&bitrate));
   if (error != OPUS_OK) {
-    SET_ERRNO(ERROR_AUDIO, "Failed to get Opus bitrate: %s", opus_strerror(error));
+    SET_ERRNO(ERROR_AUDIO, "Failed to get Opus bitrate: %s",
+              opus_strerror(error));
     return -1;
   }
 
@@ -251,12 +292,14 @@ asciichat_error_t opus_codec_set_dtx(opus_codec_t *codec, int enable) {
   ASCII_OTEL_SCOPE(OPUS_DTX);
   ASCII_OTEL_ATTR_INT("audio.dtx.enabled", enable != 0);
   if (!codec || !codec->encoder) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid codec for DTX configuration");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid codec for DTX configuration");
   }
 
   int error = opus_encoder_ctl(codec->encoder, OPUS_SET_DTX(enable ? 1 : 0));
   if (error != OPUS_OK) {
-    return SET_ERRNO(ERROR_AUDIO, "Failed to set Opus DTX: %s", opus_strerror(error));
+    return SET_ERRNO(ERROR_AUDIO, "Failed to set Opus DTX: %s",
+                     opus_strerror(error));
   }
 
   log_debug("Opus DTX %s", enable ? "enabled" : "disabled");
@@ -266,7 +309,8 @@ asciichat_error_t opus_codec_set_dtx(opus_codec_t *codec, int enable) {
 
 /* ============================================================================
  * Lifecycle
- * ============================================================================ */
+ * ============================================================================
+ */
 
 void opus_codec_destroy(opus_codec_t *codec) {
   if (!codec) {

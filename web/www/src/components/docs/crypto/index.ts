@@ -5,8 +5,8 @@ export { default as DisablingEncryptionSection } from "./DisablingEncryptionSect
 export { default as DiscoverySecuritySection } from "./DiscoverySecuritySection";
 export { default as GotchasSection } from "./GotchasSection";
 export { default as GPGKeyAuthSection } from "./GPGKeyAuthSection";
-export { default as KeyFlagArgumentsSection } from "./KeyFlagArgumentsSection";
 export { default as HowItWorksSection } from "./HowItWorksSection";
+export { default as KeyFlagArgumentsSection } from "./KeyFlagArgumentsSection";
 export { default as KeyWhitelistingSection } from "./KeyWhitelistingSection";
 export { default as KnownHostsSection } from "./KnownHostsSection";
 export { default as LearnMoreSection } from "./LearnMoreSection";

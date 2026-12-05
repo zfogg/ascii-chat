@@ -8,24 +8,25 @@
  */
 
 #include "ascii-chat/common/error_codes.h"
-#include <ascii-chat/util/url.h>
 #include <ascii-chat/util/ip.h>
+#include <ascii-chat/util/url.h>
 #include <unicode/uidna.h>
 #ifdef __EMSCRIPTEN__
-#include <unicode/udata.h>
 #include <libplatform/lifecycle.h>
+#include <unicode/udata.h>
 extern const unsigned char asciichat_icu_idna_data[];
 static lifecycle_t g_icu_idna_data_lc = LIFECYCLE_INIT;
 #endif
 #include <ascii-chat/common.h>
 #include <ascii-chat/util/pcre2.h>
 #include <pcre2.h>
-#include <string.h>
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 static bool diagnostic_url_end(char c) {
-  return !c || (unsigned char)c <= 32 || c == '"' || c == '\'' || c == '<' || c == '>';
+  return !c || (unsigned char)c <= 32 || c == '"' || c == '\'' || c == '<' ||
+         c == '>';
 }
 
 void url_redact_diagnostic(char *text, bool truncated) {
@@ -36,7 +37,8 @@ void url_redact_diagnostic(char *text, bool truncated) {
     char *authority = search + 3;
     char *end = authority;
     char *at = NULL;
-    while (!diagnostic_url_end(*end) && *end != '/' && *end != '?' && *end != '#') {
+    while (!diagnostic_url_end(*end) && *end != '/' && *end != '?' &&
+           *end != '#') {
       if (*end == '@')
         at = end;
       ++end;
@@ -61,11 +63,13 @@ void url_redact_diagnostic(char *text, bool truncated) {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
- * PRODUCTION-GRADE URL REGEX (Diego Perini, MIT License, extended for WebSocket)
+ * PRODUCTION-GRADE URL REGEX (Diego Perini, MIT License, extended for
+ * WebSocket)
  *
- * Supports: http/https/ws/wss, public IPv4, IPv6 with zone IDs, hostnames, localhost
- * Rejects: Private IPs, schemeless URLs, non-http(s)/ws(s) schemes
- * ═══════════════════════════════════════════════════════════════════════════ */
+ * Supports: http/https/ws/wss, public IPv4, IPv6 with zone IDs, hostnames,
+ * localhost Rejects: Private IPs, schemeless URLs, non-http(s)/ws(s) schemes
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
 
 static const char *URL_REGEX_PATTERN =
     // SCHEME: http, https, ws, wss, or tcp (case-insensitive)
@@ -74,7 +78,8 @@ static const char *URL_REGEX_PATTERN =
     "(?<host>"
     "(?:"
     // IPv4 ADDRESS: e.g. 192.168.1.1
-    // Negative lookaheads reject multicast (224-239) and broadcast (255.255.255.255)
+    // Negative lookaheads reject multicast (224-239) and broadcast
+    // (255.255.255.255)
     "(?!(?:22[4-9]|23\\d)(?:\\.\\d{1,3}){3})(?!255\\.255\\.255\\.255)"
     // First octet: 0-255
     "(?:[0-9]\\d?|1\\d\\d|2[01]\\d|22[0-3]|24\\d|25[0-5])"
@@ -98,17 +103,22 @@ static const char *URL_REGEX_PATTERN =
 
 /* ═══════════════════════════════════════════════════════════════════════════
  * PUBLIC API IMPLEMENTATION
- * ═══════════════════════════════════════════════════════════════════════════ */
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
 
-asciichat_error_t hostname_to_ascii(const char *hostname, char *output, size_t capacity) {
+asciichat_error_t hostname_to_ascii(const char *hostname, char *output,
+                                    size_t capacity) {
   if (!hostname || !*hostname || !output || capacity == 0)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing hostname or output buffer");
   size_t length = strlen(hostname);
   if (length > INT32_MAX)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Hostname input exceeds ICU length range");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Hostname input exceeds ICU length range");
 
-  // IP literals are addresses, not IDNA labels; preserve IPv6 zones and brackets.
-  if (length < HOSTNAME_BUFFER_SIZE && (is_valid_ipv4(hostname) || is_valid_ipv6(hostname))) {
+  // IP literals are addresses, not IDNA labels; preserve IPv6 zones and
+  // brackets.
+  if (length < HOSTNAME_BUFFER_SIZE &&
+      (is_valid_ipv4(hostname) || is_valid_ipv6(hostname))) {
     if (length >= capacity)
       return SET_ERRNO(ERROR_INVALID_PARAM, "Address exceeds output capacity");
     memmove(output, hostname, length + 1);
@@ -122,31 +132,46 @@ asciichat_error_t hostname_to_ascii(const char *hostname, char *output, size_t c
       udata_setCommonData(asciichat_icu_idna_data, &status);
       if (U_FAILURE(status)) {
         lifecycle_init_abort(&g_icu_idna_data_lc);
-        return SET_ERRNO(ERROR_INIT, "Could not load ICU IDNA data: %s", u_errorName(status));
+        return SET_ERRNO(ERROR_INIT, "Could not load ICU IDNA data: %s",
+                         u_errorName(status));
       }
       lifecycle_init_commit(&g_icu_idna_data_lc);
     }
   }
 #endif
-  UIDNA *idna = uidna_openUTS46(UIDNA_NONTRANSITIONAL_TO_ASCII | UIDNA_CHECK_BIDI | UIDNA_CHECK_CONTEXTJ | UIDNA_CHECK_CONTEXTO, &status);
+  UIDNA *idna =
+      uidna_openUTS46(UIDNA_NONTRANSITIONAL_TO_ASCII | UIDNA_CHECK_BIDI |
+                          UIDNA_CHECK_CONTEXTJ | UIDNA_CHECK_CONTEXTO,
+                      &status);
   if (U_FAILURE(status) || !idna)
-    return SET_ERRNO(ERROR_INIT, "Could not initialize ICU IDNA: %s", u_errorName(status));
+    return SET_ERRNO(ERROR_INIT, "Could not initialize ICU IDNA: %s",
+                     u_errorName(status));
   char ascii[HOSTNAME_BUFFER_SIZE];
   UIDNAInfo info = UIDNA_INFO_INITIALIZER;
-  int32_t written = uidna_nameToASCII_UTF8(idna, hostname, (int32_t)length, ascii, sizeof(ascii), &info, &status);
+  int32_t written = uidna_nameToASCII_UTF8(
+      idna, hostname, (int32_t)length, ascii, sizeof(ascii), &info, &status);
   uidna_close(idna);
-  // A trailing root dot is allowed, but does not count towards the DNS name limit.
+  // A trailing root dot is allowed, but does not count towards the DNS name
+  // limit.
   size_t max_length = MAX_HOSTNAME_LENGTH;
-  if (written > 0 && written < (int32_t)sizeof(ascii) && ascii[written - 1] == '.')
+  if (written > 0 && written < (int32_t)sizeof(ascii) &&
+      ascii[written - 1] == '.')
     ++max_length;
-  if (U_FAILURE(status) || info.errors || written <= 0 || (size_t)written > max_length || (size_t)written >= sizeof(ascii) || (size_t)written >= capacity)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid IDNA hostname or insufficient capacity (ICU %s, errors 0x%x)", u_errorName(status), (unsigned)info.errors);
+  if (U_FAILURE(status) || info.errors || written <= 0 ||
+      (size_t)written > max_length || (size_t)written >= sizeof(ascii) ||
+      (size_t)written >= capacity)
+    return SET_ERRNO(
+        ERROR_INVALID_PARAM,
+        "Invalid IDNA hostname or insufficient capacity (ICU %s, errors 0x%x)",
+        u_errorName(status), (unsigned)info.errors);
   // Retain underscore hostnames used by local services, but reject other
   // non-DNS ASCII punctuation permitted by ICU when STD3 rules are disabled.
   for (int32_t i = 0; i < written; ++i) {
     char c = ascii[i];
-    if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '.' || c == '_'))
-      return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid ASCII character in IDNA hostname");
+    if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' ||
+          c == '.' || c == '_'))
+      return SET_ERRNO(ERROR_INVALID_PARAM,
+                       "Invalid ASCII character in IDNA hostname");
   }
   memcpy(output, ascii, (size_t)written);
   output[written] = '\0';
@@ -180,28 +205,35 @@ asciichat_error_t url_parse(const char *url, url_parts_t *parts_out) {
   if (!strstr(url, "://")) {
     /* No scheme - check if it looks like a bare hostname/IP */
     if (strchr(url, '@'))
-      return SET_ERRNO(ERROR_INVALID_PARAM, "Ambiguous email address without URL scheme");
+      return SET_ERRNO(ERROR_INVALID_PARAM,
+                       "Ambiguous email address without URL scheme");
 
     /* Reject bare scheme words like "http", "https", "ftp" */
-    if (strcmp(url, "http") == 0 || strcmp(url, "https") == 0 || strcmp(url, "ftp") == 0 || strcmp(url, "ftps") == 0) {
+    if (strcmp(url, "http") == 0 || strcmp(url, "https") == 0 ||
+        strcmp(url, "ftp") == 0 || strcmp(url, "ftps") == 0) {
       return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid URL format: %s", url);
     }
 
-    /* Reject URLs that look like malformed schemes (http/ instead of http://) */
+    /* Reject URLs that look like malformed schemes (http/ instead of http://)
+     */
     if (strncmp(url, "http/", 5) == 0 || strncmp(url, "https/", 6) == 0) {
-      return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid URL format (looks like malformed scheme): %s", url);
+      return SET_ERRNO(ERROR_INVALID_PARAM,
+                       "Invalid URL format (looks like malformed scheme): %s",
+                       url);
     }
 
     /* Reject pure hex strings (raw keys, not hostnames) */
     if (strlen(url) == 64) {
       bool all_hex = true;
       for (const char *p = url; *p && all_hex; p++) {
-        if (!((*p >= '0' && *p <= '9') || (*p >= 'a' && *p <= 'f') || (*p >= 'A' && *p <= 'F'))) {
+        if (!((*p >= '0' && *p <= '9') || (*p >= 'a' && *p <= 'f') ||
+              (*p >= 'A' && *p <= 'F'))) {
           all_hex = false;
         }
       }
       if (all_hex) {
-        return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid URL: appears to be raw hex data, not a URL");
+        return SET_ERRNO(ERROR_INVALID_PARAM,
+                         "Invalid URL: appears to be raw hex data, not a URL");
       }
     }
 
@@ -217,12 +249,14 @@ asciichat_error_t url_parse(const char *url, url_parts_t *parts_out) {
         }
       }
       if (!looks_like_port) {
-        return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid URL format (invalid scheme): %s", url);
+        return SET_ERRNO(ERROR_INVALID_PARAM,
+                         "Invalid URL format (invalid scheme): %s", url);
       }
     }
 
     /* Looks like a bare hostname/IP - prepend http:// */
-    int result = snprintf(url_with_scheme, sizeof(url_with_scheme), "http://%s", url);
+    int result =
+        snprintf(url_with_scheme, sizeof(url_with_scheme), "http://%s", url);
     if (result < 0 || result >= (int)sizeof(url_with_scheme)) {
       return SET_ERRNO(ERROR_INVALID_PARAM, "URL too long");
     }
@@ -231,38 +265,53 @@ asciichat_error_t url_parse(const char *url, url_parts_t *parts_out) {
 
   int compile_error;
   PCRE2_SIZE error_offset;
-  pcre2_code *regex = pcre2_compile((PCRE2_SPTR)URL_REGEX_PATTERN, PCRE2_ZERO_TERMINATED, PCRE2_CASELESS | PCRE2_UCP | PCRE2_UTF, &compile_error, &error_offset, NULL);
+  pcre2_code *regex =
+      pcre2_compile((PCRE2_SPTR)URL_REGEX_PATTERN, PCRE2_ZERO_TERMINATED,
+                    PCRE2_CASELESS | PCRE2_UCP | PCRE2_UTF, &compile_error,
+                    &error_offset, NULL);
   if (!regex) {
-    return SET_ERRNO(ERROR_CONFIG, "URL validator compilation failed at offset %zu (PCRE2 error %d)", (size_t)error_offset, compile_error);
+    return SET_ERRNO(
+        ERROR_CONFIG,
+        "URL validator compilation failed at offset %zu (PCRE2 error %d)",
+        (size_t)error_offset, compile_error);
   }
 
-  pcre2_match_data *match_data = pcre2_match_data_create_from_pattern(regex, NULL);
+  pcre2_match_data *match_data =
+      pcre2_match_data_create_from_pattern(regex, NULL);
   if (!match_data) {
     pcre2_code_free(regex);
     return SET_ERRNO(ERROR_MEMORY, "Failed to create match data");
   }
 
   /* Match using the interpreted pattern. */
-  int rc = asciichat_pcre2_match(regex, (PCRE2_SPTR)url_to_match, strlen(url_to_match), 0, /* startoffset */
-                                 0,                                                        /* options */
-                                 match_data, NULL);                                        /* mcontext */
+  int rc = asciichat_pcre2_match(regex, (PCRE2_SPTR)url_to_match,
+                                 strlen(url_to_match), 0, /* startoffset */
+                                 0,                       /* options */
+                                 match_data, NULL);       /* mcontext */
 
   if (rc < 0) {
     pcre2_match_data_free(match_data);
     pcre2_code_free(regex);
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid URL format: %s", original_url);
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid URL format: %s",
+                     original_url);
   }
 
   /* Extract named groups */
-  parts_out->scheme = asciichat_pcre2_extract_named_group(regex, match_data, "scheme", url_to_match);
-  parts_out->userinfo = asciichat_pcre2_extract_named_group(regex, match_data, "userinfo", url_to_match);
-  parts_out->host = asciichat_pcre2_extract_named_group(regex, match_data, "host", url_to_match);
-  parts_out->ipv6 = asciichat_pcre2_extract_named_group(regex, match_data, "ipv6", url_to_match);
-  parts_out->path = asciichat_pcre2_extract_named_group(regex, match_data, "path_query_fragment", url_to_match);
+  parts_out->scheme = asciichat_pcre2_extract_named_group(
+      regex, match_data, "scheme", url_to_match);
+  parts_out->userinfo = asciichat_pcre2_extract_named_group(
+      regex, match_data, "userinfo", url_to_match);
+  parts_out->host = asciichat_pcre2_extract_named_group(regex, match_data,
+                                                        "host", url_to_match);
+  parts_out->ipv6 = asciichat_pcre2_extract_named_group(regex, match_data,
+                                                        "ipv6", url_to_match);
+  parts_out->path = asciichat_pcre2_extract_named_group(
+      regex, match_data, "path_query_fragment", url_to_match);
 
   /* Extract port number */
   parts_out->port = 0;
-  char *port_str = asciichat_pcre2_extract_named_group(regex, match_data, "port", url_to_match);
+  char *port_str = asciichat_pcre2_extract_named_group(regex, match_data,
+                                                       "port", url_to_match);
   if (port_str) {
     parts_out->port = (int)strtol(port_str, NULL, 10);
     SAFE_FREE(port_str);
@@ -270,7 +319,8 @@ asciichat_error_t url_parse(const char *url, url_parts_t *parts_out) {
       pcre2_match_data_free(match_data);
       pcre2_code_free(regex);
       url_parts_destroy(parts_out);
-      return SET_ERRNO(ERROR_INVALID_PARAM, "URL port must be in the range 1-65535");
+      return SET_ERRNO(ERROR_INVALID_PARAM,
+                       "URL port must be in the range 1-65535");
     }
   }
 
@@ -285,7 +335,8 @@ asciichat_error_t url_parse(const char *url, url_parts_t *parts_out) {
 
   if (!parts_out->ipv6) {
     char ascii[HOSTNAME_BUFFER_SIZE];
-    asciichat_error_t result = hostname_to_ascii(parts_out->host, ascii, sizeof(ascii));
+    asciichat_error_t result =
+        hostname_to_ascii(parts_out->host, ascii, sizeof(ascii));
     if (result != ASCIICHAT_OK) {
       url_parts_destroy(parts_out);
       return result;
@@ -335,7 +386,8 @@ bool url_is_websocket(const char *url) {
   /* Parse URL to validate and check scheme */
   url_parts_t parts = {0};
   asciichat_error_t result = url_parse(url, &parts);
-  bool is_ws = (result == ASCIICHAT_OK && url_is_websocket_scheme(parts.scheme));
+  bool is_ws =
+      (result == ASCIICHAT_OK && url_is_websocket_scheme(parts.scheme));
   url_parts_destroy(&parts);
 
   return is_ws;
@@ -348,7 +400,8 @@ bool url_looks_like_websocket(const char *url) {
   }
 
   /* Quick check for ws:// or wss:// prefix (case-insensitive) */
-  return (strncasecmp(url, "ws://", 5) == 0 || strncasecmp(url, "wss://", 6) == 0);
+  return (strncasecmp(url, "ws://", 5) == 0 ||
+          strncasecmp(url, "wss://", 6) == 0);
 }
 
 bool url_is_tcp_scheme(const char *scheme) {

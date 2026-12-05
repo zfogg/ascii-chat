@@ -13,8 +13,8 @@
  * @note Network operations: Requires network connectivity and valid usernames.
  *       May fail if network is unavailable or usernames don't exist.
  *
- * @note TLS security: Uses BearSSL for HTTPS connections with system CA certificates.
- *       Validates server certificates against system trust store.
+ * @note TLS security: Uses BearSSL for HTTPS connections with system CA
+ * certificates. Validates server certificates against system trust store.
  *
  * @note Key format: Only Ed25519 SSH keys are parsed from responses.
  *       Other key types (RSA, ECDSA) are skipped.
@@ -27,9 +27,9 @@
  */
 
 #include "../common.h"
-#include <stdint.h>
-#include <stddef.h>
 #include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -46,14 +46,15 @@ extern "C" {
 /**
  * @brief Fetch SSH keys from GitHub using HTTPS
  * @param username GitHub username (must not be NULL)
- * @param keys_out Output array of SSH key strings (caller must free each string and array)
+ * @param keys_out Output array of SSH key strings (caller must free each string
+ * and array)
  * @param num_keys Output parameter for number of keys fetched
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * Fetches SSH keys from GitHub: GET https://github.com/username.keys
  *
- * @note Network operation: Requires network connectivity and valid GitHub username.
- *       May fail if network is unavailable or username doesn't exist.
+ * @note Network operation: Requires network connectivity and valid GitHub
+ * username. May fail if network is unavailable or username doesn't exist.
  *
  * @note Key format: Only Ed25519 SSH keys are parsed from response.
  *       Other key types (RSA, ECDSA) are skipped.
@@ -67,7 +68,8 @@ extern "C" {
  *       ```
  *
  * @note Response parsing: Parses response as one key per line.
- *       Each line is parsed as SSH key format ("ssh-ed25519 AAAAC3... comment").
+ *       Each line is parsed as SSH key format ("ssh-ed25519 AAAAC3...
+ * comment").
  *
  * @warning Network dependency: Requires active network connection.
  *          May fail if GitHub is unreachable or username doesn't exist.
@@ -77,79 +79,93 @@ extern "C" {
  *
  * @ingroup keys
  */
-asciichat_error_t fetch_github_ssh_keys(const char *username, char ***keys_out, size_t *num_keys);
+asciichat_error_t fetch_github_ssh_keys(const char *username, char ***keys_out,
+                                        size_t *num_keys);
 
 /**
  * @brief Fetch SSH keys from GitLab using HTTPS
  * @param username GitLab username (must not be NULL)
- * @param keys_out Output array of SSH key strings (caller must free each string and array)
+ * @param keys_out Output array of SSH key strings (caller must free each string
+ * and array)
  * @param num_keys Output parameter for number of keys fetched
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * Fetches SSH keys from GitLab: GET https://gitlab.com/username.keys
  *
- * @note Network operation: Requires network connectivity and valid GitLab username.
- *       May fail if network is unavailable or username doesn't exist.
+ * @note Network operation: Requires network connectivity and valid GitLab
+ * username. May fail if network is unavailable or username doesn't exist.
  *
  * @note Key format: Only Ed25519 SSH keys are parsed from response.
  *       Other key types (RSA, ECDSA) are skipped.
  *
- * @note Memory management: Caller must free each key string and the keys array (same as fetch_github_ssh_keys).
+ * @note Memory management: Caller must free each key string and the keys array
+ * (same as fetch_github_ssh_keys).
  *
  * @warning Network dependency: Requires active network connection.
  *          May fail if GitLab is unreachable or username doesn't exist.
  *
  * @ingroup keys
  */
-asciichat_error_t fetch_gitlab_ssh_keys(const char *username, char ***keys_out, size_t *num_keys);
+asciichat_error_t fetch_gitlab_ssh_keys(const char *username, char ***keys_out,
+                                        size_t *num_keys);
 
 /**
  * @brief Fetch GPG keys from GitHub using HTTPS
  * @param username GitHub username (must not be NULL)
- * @param keys_out Output array of GPG key strings (caller must free each string and array)
+ * @param keys_out Output array of GPG key strings (caller must free each string
+ * and array)
  * @param num_keys Output parameter for number of keys fetched
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * Fetches GPG keys from GitHub: GET https://github.com/username.gpg
  *
- * @note Network operation: Requires network connectivity and valid GitHub username.
- *       May fail if network is unavailable or username doesn't exist.
+ * @note Network operation: Requires network connectivity and valid GitHub
+ * username. May fail if network is unavailable or username doesn't exist.
  *
  * @note GPG format: Fetches GPG keys in armored format.
- *       Response contains GPG key blocks (-----BEGIN PGP PUBLIC KEY BLOCK-----).
+ *       Response contains GPG key blocks (-----BEGIN PGP PUBLIC KEY
+ * BLOCK-----).
  *
- * @note Memory management: Caller must free each key string and the keys array (same as fetch_github_ssh_keys).
+ * @note Memory management: Caller must free each key string and the keys array
+ * (same as fetch_github_ssh_keys).
  *
  * @warning Network dependency: Requires active network connection.
- * @warning GPG support: GPG key parsing may not work until GPG support is re-enabled.
+ * @warning GPG support: GPG key parsing may not work until GPG support is
+ * re-enabled.
  *
  * @ingroup keys
  */
-asciichat_error_t fetch_github_gpg_keys(const char *username, char ***keys_out, size_t *num_keys);
+asciichat_error_t fetch_github_gpg_keys(const char *username, char ***keys_out,
+                                        size_t *num_keys);
 
 /**
  * @brief Fetch GPG keys from GitLab using HTTPS
  * @param username GitLab username (must not be NULL)
- * @param keys_out Output array of GPG key strings (caller must free each string and array)
+ * @param keys_out Output array of GPG key strings (caller must free each string
+ * and array)
  * @param num_keys Output parameter for number of keys fetched
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * Fetches GPG keys from GitLab: GET https://gitlab.com/username.gpg
  *
- * @note Network operation: Requires network connectivity and valid GitLab username.
- *       May fail if network is unavailable or username doesn't exist.
+ * @note Network operation: Requires network connectivity and valid GitLab
+ * username. May fail if network is unavailable or username doesn't exist.
  *
  * @note GPG format: Fetches GPG keys in armored format.
- *       Response contains GPG key blocks (-----BEGIN PGP PUBLIC KEY BLOCK-----).
+ *       Response contains GPG key blocks (-----BEGIN PGP PUBLIC KEY
+ * BLOCK-----).
  *
- * @note Memory management: Caller must free each key string and the keys array (same as fetch_gitlab_ssh_keys).
+ * @note Memory management: Caller must free each key string and the keys array
+ * (same as fetch_gitlab_ssh_keys).
  *
  * @warning Network dependency: Requires active network connection.
- * @warning GPG support: GPG key parsing may not work until GPG support is re-enabled.
+ * @warning GPG support: GPG key parsing may not work until GPG support is
+ * re-enabled.
  *
  * @ingroup keys
  */
-asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out, size_t *num_keys);
+asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out,
+                                        size_t *num_keys);
 
 /** @} */
 
@@ -187,7 +203,11 @@ asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out, 
  *
  * @ingroup keys
  */
-asciichat_error_t parse_ssh_keys_from_response(const char *response_text, size_t response_len, char ***keys_out, size_t *num_keys, size_t max_keys);
+asciichat_error_t parse_ssh_keys_from_response(const char *response_text,
+                                               size_t response_len,
+                                               char ***keys_out,
+                                               size_t *num_keys,
+                                               size_t max_keys);
 
 /**
  * @brief Parse GPG keys from HTTPS response text
@@ -202,10 +222,11 @@ asciichat_error_t parse_ssh_keys_from_response(const char *response_text, size_t
  * Extracts GPG key blocks and allocates memory for each key string.
  *
  * @note Response format: Expects GPG keys in armored format.
- *       Format: "-----BEGIN PGP PUBLIC KEY BLOCK-----" ... "-----END PGP PUBLIC KEY BLOCK-----"
+ *       Format: "-----BEGIN PGP PUBLIC KEY BLOCK-----" ... "-----END PGP PUBLIC
+ * KEY BLOCK-----"
  *
- * @note Key extraction: Finds GPG key blocks (BEGIN/END markers) and extracts each block.
- *       Allocates memory for each complete GPG key block.
+ * @note Key extraction: Finds GPG key blocks (BEGIN/END markers) and extracts
+ * each block. Allocates memory for each complete GPG key block.
  *
  * @note Memory allocation: Allocates memory for each key string.
  *       Caller must free each string and the array.
@@ -216,11 +237,16 @@ asciichat_error_t parse_ssh_keys_from_response(const char *response_text, size_t
  * @warning Memory leak: Caller must free returned strings and array.
  *          Function allocates memory that must be freed.
  *
- * @warning GPG support: GPG key parsing may not work until GPG support is re-enabled.
+ * @warning GPG support: GPG key parsing may not work until GPG support is
+ * re-enabled.
  *
  * @ingroup keys
  */
-asciichat_error_t parse_gpg_keys_from_response(const char *response_text, size_t response_len, char ***keys_out, size_t *num_keys, size_t max_keys);
+asciichat_error_t parse_gpg_keys_from_response(const char *response_text,
+                                               size_t response_len,
+                                               char ***keys_out,
+                                               size_t *num_keys,
+                                               size_t max_keys);
 
 /** @} */
 
@@ -242,14 +268,17 @@ asciichat_error_t parse_gpg_keys_from_response(const char *response_text, size_t
  *       Format: "https://github.com/{username}.keys"
  *
  * @note Buffer requirements: URL buffer must be at least 64 bytes.
- *       Format: "https://github.com/" (19 chars) + username + ".keys" (6 chars) = 25 + username length
+ *       Format: "https://github.com/" (19 chars) + username + ".keys" (6 chars)
+ * = 25 + username length
  *
  * @warning URL buffer must be large enough for formatted URL.
- *          Function validates buffer size but may overflow if buffer is too small.
+ *          Function validates buffer size but may overflow if buffer is too
+ * small.
  *
  * @ingroup keys
  */
-asciichat_error_t build_github_ssh_url(const char *username, char *url_out, size_t url_size);
+asciichat_error_t build_github_ssh_url(const char *username, char *url_out,
+                                       size_t url_size);
 
 /**
  * @brief Construct GitLab SSH keys URL
@@ -263,13 +292,15 @@ asciichat_error_t build_github_ssh_url(const char *username, char *url_out, size
  * @note URL format: Uses standard GitLab SSH keys endpoint.
  *       Format: "https://gitlab.com/{username}.keys"
  *
- * @note Buffer requirements: URL buffer must be at least 64 bytes (same as build_github_ssh_url).
+ * @note Buffer requirements: URL buffer must be at least 64 bytes (same as
+ * build_github_ssh_url).
  *
  * @warning URL buffer must be large enough for formatted URL.
  *
  * @ingroup keys
  */
-asciichat_error_t build_gitlab_ssh_url(const char *username, char *url_out, size_t url_size);
+asciichat_error_t build_gitlab_ssh_url(const char *username, char *url_out,
+                                       size_t url_size);
 
 /**
  * @brief Construct GitHub GPG keys URL
@@ -283,13 +314,15 @@ asciichat_error_t build_gitlab_ssh_url(const char *username, char *url_out, size
  * @note URL format: Uses standard GitHub GPG keys endpoint.
  *       Format: "https://github.com/{username}.gpg"
  *
- * @note Buffer requirements: URL buffer must be at least 64 bytes (same as build_github_ssh_url).
+ * @note Buffer requirements: URL buffer must be at least 64 bytes (same as
+ * build_github_ssh_url).
  *
  * @warning URL buffer must be large enough for formatted URL.
  *
  * @ingroup keys
  */
-asciichat_error_t build_github_gpg_url(const char *username, char *url_out, size_t url_size);
+asciichat_error_t build_github_gpg_url(const char *username, char *url_out,
+                                       size_t url_size);
 
 /**
  * @brief Construct GitLab GPG keys URL
@@ -303,13 +336,15 @@ asciichat_error_t build_github_gpg_url(const char *username, char *url_out, size
  * @note URL format: Uses standard GitLab GPG keys endpoint.
  *       Format: "https://gitlab.com/{username}.gpg"
  *
- * @note Buffer requirements: URL buffer must be at least 64 bytes (same as build_gitlab_ssh_url).
+ * @note Buffer requirements: URL buffer must be at least 64 bytes (same as
+ * build_gitlab_ssh_url).
  *
  * @warning URL buffer must be large enough for formatted URL.
  *
  * @ingroup keys
  */
-asciichat_error_t build_gitlab_gpg_url(const char *username, char *url_out, size_t url_size);
+asciichat_error_t build_gitlab_gpg_url(const char *username, char *url_out,
+                                       size_t url_size);
 
 #ifdef __cplusplus
 }

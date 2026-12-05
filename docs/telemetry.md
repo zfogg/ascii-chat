@@ -233,7 +233,7 @@ and an origin such as `https://collector.example.com:4317` (or
 
 ```sh
 OTEL_EXPORTER_OTLP_PROTOCOL=grpc ./build/bin/ascii-chat \
-  --otel-endpoint http://127.0.0.1:4317 mirror --test-pattern --audio=false
+	--otel-endpoint http://127.0.0.1:4317 mirror --test-pattern --audio=false
 ```
 
 gRPC uses the same signal, sampling, timeout, header and CA settings as

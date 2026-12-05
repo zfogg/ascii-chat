@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from "@playwright/test";
+import { expect, type Page, test as base } from "@playwright/test";
 
 export type BoundaryMeasurement = {
   elapsedMs: number;
@@ -23,19 +23,19 @@ export async function measure(
   return page.evaluate(
     ({ workload, repeats }) => {
       const renderer = window.__boundary.renderer;
-      const frame =
-        workload === "empty"
-          ? ""
-          : workload === "short" || workload === "zalgo"
-            ? "ascii"
-            : workload === "long"
-              ? "x".repeat(800)
-              : "frame";
+      const frame = workload === "empty"
+        ? ""
+        : workload === "short" || workload === "zalgo"
+        ? "ascii"
+        : workload === "long"
+        ? "x".repeat(800)
+        : "frame";
       const zalgo = workload === "zalgo" ? 1 : 0;
       const fn = () => renderer.render(frame, zalgo);
       const warmup = fn();
-      if (!(warmup instanceof Uint8ClampedArray) || warmup.length === 0)
+      if (!(warmup instanceof Uint8ClampedArray) || warmup.length === 0) {
         throw new Error("Renderer warmup returned no pixel data");
+      }
       const start = performance.now();
       let first: unknown;
       let last: unknown;
@@ -44,8 +44,9 @@ export async function measure(
       let resultBytes = 0;
       for (let i = 0; i < repeats; i++) {
         last = fn();
-        if (!(last instanceof Uint8ClampedArray) || last.length === 0)
+        if (!(last instanceof Uint8ClampedArray) || last.length === 0) {
           throw new Error(`Renderer returned no pixel data on iteration ${i}`);
+        }
         first ??= last;
         stableResultIdentity &&= first === last;
         results.add(last);

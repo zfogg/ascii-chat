@@ -1,21 +1,21 @@
 import { CanvasRenderer, Options } from "ascii-chat";
-import type { TerminalRendererModule } from "../../wasm/terminalRenderer";
+import { type ClientLikeKind, createWasmModule } from "../../wasm/assetUrl";
 import type { AsciiRendererBinding } from "../../wasm/generated/mirror-bindings";
-import type { RasterWorkerRequest } from "./RasterWorker";
+import type { TerminalRendererModule } from "../../wasm/terminalRenderer";
 import { browserRasterFontSize } from "./rasterConfig";
-import { createWasmModule, type ClientLikeKind } from "../../wasm/assetUrl";
+import type { RasterWorkerRequest } from "./RasterWorker";
 
 let workerSession: { delete(): void } | undefined;
 async function initialize(
   clientLikeKind: ClientLikeKind,
 ): Promise<TerminalRendererModule> {
   const module = await createWasmModule<TerminalRendererModule>(clientLikeKind);
-  const Session =
-    clientLikeKind === "mirror"
-      ? module.MirrorSessionBinding
-      : module.ClientSessionBinding;
-  if (!Session)
+  const Session = clientLikeKind === "mirror"
+    ? module.MirrorSessionBinding
+    : module.ClientSessionBinding;
+  if (!Session) {
     throw new Error(`Missing ${clientLikeKind} raster worker initializer`);
+  }
   const session = new Session({});
   if (!session.valid()) {
     const code = session.error();

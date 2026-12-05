@@ -1,6 +1,6 @@
 import {
-  useCameraExposure as useSharedCameraExposure,
   type CameraExposurePreference,
+  useCameraExposure as useSharedCameraExposure,
 } from "@ascii-chat/shared/hooks/useCameraExposure";
 import { readUrlValue, writeUrlValue } from "../utils/urlState";
 const event = "ascii-chat-camera-exposure";

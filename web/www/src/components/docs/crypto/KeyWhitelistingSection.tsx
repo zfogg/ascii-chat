@@ -12,9 +12,8 @@ export default function KeyWhitelistingSection() {
       </Heading>
 
       <p className="text-gray-300 mb-6">
-        Restrict connections to known peers by maintaining whitelists of trusted
-        public keys. Works both ways: servers can whitelist clients, and clients
-        can whitelist servers.
+        Restrict connections to known peers by maintaining whitelists of trusted public keys. Works both ways: servers
+        can whitelist clients, and clients can whitelist servers.
       </p>
 
       <div className="space-y-8">
@@ -37,13 +36,15 @@ export default function KeyWhitelistingSection() {
               >
                 Whitelist file (authorized_keys format)
               </Heading>
-              <CodeBlock language="bash">{`# Create allowed_clients.txt with one public key per line
+              <CodeBlock language="bash">
+                {`# Create allowed_clients.txt with one public key per line
 cat allowed_clients.txt
 # ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF... alice@example.com
 # ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG... bob@example.com
 
 # Server only accepts whitelisted clients
-ascii-chat server --key ~/.ssh/id_ed25519 --client-keys allowed_clients.txt`}</CodeBlock>
+ascii-chat server --key ~/.ssh/id_ed25519 --client-keys allowed_clients.txt`}
+              </CodeBlock>
             </div>
 
             <div>
@@ -53,11 +54,13 @@ ascii-chat server --key ~/.ssh/id_ed25519 --client-keys allowed_clients.txt`}</C
               >
                 Whitelist GitHub user's GPG keys
               </Heading>
-              <CodeBlock language="bash">{`# Fetch all GPG keys from GitHub user
+              <CodeBlock language="bash">
+                {`# Fetch all GPG keys from GitHub user
 ascii-chat server --key gpg:MYKEYID --client-keys github:ethernetdan.gpg
 
 # Client must authenticate with their GPG key
-ascii-chat happy-sunset-ocean --key gpg:897607FA43DC66F6`}</CodeBlock>
+ascii-chat happy-sunset-ocean --key gpg:897607FA43DC66F6`}
+              </CodeBlock>
             </div>
           </div>
         </div>
@@ -81,8 +84,10 @@ ascii-chat happy-sunset-ocean --key gpg:897607FA43DC66F6`}</CodeBlock>
               >
                 Verify with local key file
               </Heading>
-              <CodeBlock language="bash">{`# Client verifies server matches this exact key
-ascii-chat happy-sunset-ocean --server-key ~/.ssh/known_server.pub`}</CodeBlock>
+              <CodeBlock language="bash">
+                {`# Client verifies server matches this exact key
+ascii-chat happy-sunset-ocean --server-key ~/.ssh/known_server.pub`}
+              </CodeBlock>
             </div>
 
             <div>
@@ -92,8 +97,10 @@ ascii-chat happy-sunset-ocean --server-key ~/.ssh/known_server.pub`}</CodeBlock>
               >
                 Verify with GitHub SSH keys
               </Heading>
-              <CodeBlock language="bash">{`# Fetches server's SSH keys from GitHub
-ascii-chat happy-sunset-ocean --server-key github:agentwaj.keys`}</CodeBlock>
+              <CodeBlock language="bash">
+                {`# Fetches server's SSH keys from GitHub
+ascii-chat happy-sunset-ocean --server-key github:agentwaj.keys`}
+              </CodeBlock>
             </div>
 
             <div>
@@ -103,8 +110,10 @@ ascii-chat happy-sunset-ocean --server-key github:agentwaj.keys`}</CodeBlock>
               >
                 Verify with GitHub GPG keys
               </Heading>
-              <CodeBlock language="bash">{`# Fetches server's GPG keys from GitHub
-ascii-chat happy-sunset-ocean --server-key github:zfogg.gpg`}</CodeBlock>
+              <CodeBlock language="bash">
+                {`# Fetches server's GPG keys from GitHub
+ascii-chat happy-sunset-ocean --server-key github:zfogg.gpg`}
+              </CodeBlock>
             </div>
 
             <div>
@@ -114,8 +123,10 @@ ascii-chat happy-sunset-ocean --server-key github:zfogg.gpg`}</CodeBlock>
               >
                 Verify with GPG key ID
               </Heading>
-              <CodeBlock language="bash">{`# Verify against specific GPG key from keyring
-ascii-chat happy-sunset-ocean --server-key gpg:897607FA43DC66F6`}</CodeBlock>
+              <CodeBlock language="bash">
+                {`# Verify against specific GPG key from keyring
+ascii-chat happy-sunset-ocean --server-key gpg:897607FA43DC66F6`}
+              </CodeBlock>
             </div>
           </div>
         </div>

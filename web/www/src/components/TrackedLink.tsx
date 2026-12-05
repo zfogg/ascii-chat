@@ -1,6 +1,6 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { trackLinkClick } from "../utils";
-import type { ReactNode } from "react";
 
 interface TrackedLinkProps {
   to?: string;

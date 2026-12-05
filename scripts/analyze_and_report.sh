@@ -13,8 +13,8 @@ echo "Analyzing WebSocket callback performance..."
 SERVER_LOG=$(ls -t /tmp/ascii-chat-server-*.log 2>/dev/null | head -1)
 
 if [ -z "$SERVER_LOG" ]; then
-    echo "❌ No server logs found. Run a test first."
-    exit 1
+	echo "❌ No server logs found. Run a test first."
+	exit 1
 fi
 
 echo "Analyzing: $SERVER_LOG"
@@ -26,35 +26,35 @@ total_receive=$(grep -c "\[WS_RECEIVE\]" "$SERVER_LOG" 2>/dev/null || echo "0")
 total_writeable=$(grep -c "LWS_CALLBACK_SERVER_WRITEABLE" "$SERVER_LOG" 2>/dev/null || echo "0")
 
 # Extract callback durations
-grep "WS_CALLBACK_DURATION.*RECEIVE callback took" "$SERVER_LOG" 2>/dev/null | grep -oP '(?<=took )[0-9.]+(?= µs)' > "$TEMP_DATA.durations" 2>/dev/null || touch "$TEMP_DATA.durations"
+grep "WS_CALLBACK_DURATION.*RECEIVE callback took" "$SERVER_LOG" 2>/dev/null | grep -oP '(?<=took )[0-9.]+(?= µs)' >"$TEMP_DATA.durations" 2>/dev/null || touch "$TEMP_DATA.durations"
 
 # Extract lock wait times
-grep "lock_wait=" "$SERVER_LOG" 2>/dev/null | grep -oP '(?<=lock_wait=)[0-9.]+(?= µs)' > "$TEMP_DATA.locks" 2>/dev/null || touch "$TEMP_DATA.locks"
+grep "lock_wait=" "$SERVER_LOG" 2>/dev/null | grep -oP '(?<=lock_wait=)[0-9.]+(?= µs)' >"$TEMP_DATA.locks" 2>/dev/null || touch "$TEMP_DATA.locks"
 
 # Extract allocation times
-grep "alloc=" "$SERVER_LOG" 2>/dev/null | grep -oP '(?<=alloc=)[0-9.]+(?= µs)' > "$TEMP_DATA.allocs" 2>/dev/null || touch "$TEMP_DATA.allocs"
+grep "alloc=" "$SERVER_LOG" 2>/dev/null | grep -oP '(?<=alloc=)[0-9.]+(?= µs)' >"$TEMP_DATA.allocs" 2>/dev/null || touch "$TEMP_DATA.allocs"
 
 # Calculate statistics
 calc_stats() {
-    local file=$1
-    if [ ! -s "$file" ]; then
-        echo "N/A"
-        return
-    fi
+	local file=$1
+	if [ ! -s "$file" ]; then
+		echo "N/A"
+		return
+	fi
 
-    local count=$(wc -l < "$file")
-    if [ "$count" -eq 0 ]; then
-        echo "N/A"
-        return
-    fi
+	local count=$(wc -l <"$file")
+	if [ "$count" -eq 0 ]; then
+		echo "N/A"
+		return
+	fi
 
-    echo "$(wc -l < "$file") samples"
+	echo "$(wc -l <"$file") samples"
 }
 
 echo "Parsing complete. Generating report..."
 
 # Generate markdown report
-cat > "$OUTPUT_FILE" << EOF
+cat >"$OUTPUT_FILE" <<EOF
 # WebSocket Callback Efficiency Analysis
 
 **Generated**: $(date '+%Y-%m-%d %H:%M:%S')**
@@ -101,13 +101,13 @@ EOF
 
 # Add timing statistics if available
 if [ -s "$TEMP_DATA.durations" ]; then
-    min_dur=$(sort -n "$TEMP_DATA.durations" | head -1)
-    max_dur=$(sort -nr "$TEMP_DATA.durations" | head -1)
-    avg_dur=$(awk '{sum+=$1} END {print sum/NR}' "$TEMP_DATA.durations")
-    median_dur=$(sort -n "$TEMP_DATA.durations" | awk '{arr[NR]=$0} END {if (NR%2) print arr[NR/2+0.5]; else print (arr[NR/2]+arr[NR/2+1])/2}')
-    p99_dur=$(sort -n "$TEMP_DATA.durations" | awk '{arr[NR]=$0} END {idx=int(NR*0.99); print arr[idx]}')
+	min_dur=$(sort -n "$TEMP_DATA.durations" | head -1)
+	max_dur=$(sort -nr "$TEMP_DATA.durations" | head -1)
+	avg_dur=$(awk '{sum+=$1} END {print sum/NR}' "$TEMP_DATA.durations")
+	median_dur=$(sort -n "$TEMP_DATA.durations" | awk '{arr[NR]=$0} END {if (NR%2) print arr[NR/2+0.5]; else print (arr[NR/2]+arr[NR/2+1])/2}')
+	p99_dur=$(sort -n "$TEMP_DATA.durations" | awk '{arr[NR]=$0} END {idx=int(NR*0.99); print arr[idx]}')
 
-    cat >> "$OUTPUT_FILE" << EOF
+	cat >>"$OUTPUT_FILE" <<EOF
 RECEIVE Callback Execution Time:
   Min:    ${min_dur} µs
   Max:    ${max_dur} µs
@@ -120,13 +120,13 @@ RECEIVE Callback Execution Time:
 
 EOF
 
-    # Lock wait times
-    if [ -s "$TEMP_DATA.locks" ]; then
-        min_lock=$(sort -n "$TEMP_DATA.locks" | head -1)
-        max_lock=$(sort -nr "$TEMP_DATA.locks" | head -1)
-        avg_lock=$(awk '{sum+=$1} END {print sum/NR}' "$TEMP_DATA.locks")
+	# Lock wait times
+	if [ -s "$TEMP_DATA.locks" ]; then
+		min_lock=$(sort -n "$TEMP_DATA.locks" | head -1)
+		max_lock=$(sort -nr "$TEMP_DATA.locks" | head -1)
+		avg_lock=$(awk '{sum+=$1} END {print sum/NR}' "$TEMP_DATA.locks")
 
-        cat >> "$OUTPUT_FILE" << EOF
+		cat >>"$OUTPUT_FILE" <<EOF
 **Mutex Lock Wait Time**:
 - Min: ${min_lock} µs
 - Max: ${max_lock} µs
@@ -134,15 +134,15 @@ EOF
 - Significance: Time spent waiting for recv_mutex (queued by handler thread)
 
 EOF
-    fi
+	fi
 
-    # Allocation times
-    if [ -s "$TEMP_DATA.allocs" ]; then
-        min_alloc=$(sort -n "$TEMP_DATA.allocs" | head -1)
-        max_alloc=$(sort -nr "$TEMP_DATA.allocs" | head -1)
-        avg_alloc=$(awk '{sum+=$1} END {print sum/NR}' "$TEMP_DATA.allocs")
+	# Allocation times
+	if [ -s "$TEMP_DATA.allocs" ]; then
+		min_alloc=$(sort -n "$TEMP_DATA.allocs" | head -1)
+		max_alloc=$(sort -nr "$TEMP_DATA.allocs" | head -1)
+		avg_alloc=$(awk '{sum+=$1} END {print sum/NR}' "$TEMP_DATA.allocs")
 
-        cat >> "$OUTPUT_FILE" << EOF
+		cat >>"$OUTPUT_FILE" <<EOF
 **Buffer Allocation Time**:
 - Min: ${min_alloc} µs
 - Max: ${max_alloc} µs
@@ -150,10 +150,10 @@ EOF
 - Significance: Time to allocate frame buffer from pool
 
 EOF
-    fi
+	fi
 fi
 
-cat >> "$OUTPUT_FILE" << 'EOF'
+cat >>"$OUTPUT_FILE" <<'EOF'
 
 ## Key Findings
 

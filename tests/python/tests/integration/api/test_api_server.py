@@ -40,8 +40,12 @@ def test_api_server_health(binary: Path):
             assert error.code == 405
         else:
             raise AssertionError("GET /convert should return 405")
-        request = urllib.request.Request(f"http://127.0.0.1:{port}/convert", data=b"not-an-image", method="POST",
-                                         headers={"Content-Type": "text/plain"})
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port}/convert",
+            data=b"not-an-image",
+            method="POST",
+            headers={"Content-Type": "text/plain"},
+        )
         try:
             urllib.request.urlopen(request, timeout=2)
         except urllib.error.HTTPError as error:
@@ -84,7 +88,10 @@ def test_api_server_health(binary: Path):
             multipart_result = response.read()
             assert response.status == 200
             assert response.headers["Content-Type"].startswith("multipart/mixed")
-            assert b"Content-Disposition: attachment; filename=frame-0.txt" in multipart_result
+            assert (
+                b"Content-Disposition: attachment; filename=frame-0.txt"
+                in multipart_result
+            )
             assert b"--ascii-chat-frame--" in multipart_result
         boundary = b"ascii-chat-test-boundary"
         multipart = (
@@ -97,10 +104,12 @@ def test_api_server_health(binary: Path):
             + b"--\r\n"
         )
         multipart_request = urllib.request.Request(
-                f"http://127.0.0.1:{port}/convert?width=40&height=20&format=json&output=text&palette-chars=.-%2B%23",
+            f"http://127.0.0.1:{port}/convert?width=40&height=20&format=json&output=text&palette-chars=.-%2B%23",
             data=multipart,
             method="POST",
-            headers={"Content-Type": f"multipart/form-data; boundary={boundary.decode()}"},
+            headers={
+                "Content-Type": f"multipart/form-data; boundary={boundary.decode()}"
+            },
         )
         with urllib.request.urlopen(multipart_request, timeout=10) as response:
             assert response.status == 200

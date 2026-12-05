@@ -3,10 +3,10 @@
  * @brief Display width and centering utilities implementation
  */
 
+#include <ascii-chat/common.h>
 #include <ascii-chat/util/display.h>
 #include <ascii-chat/util/utf8.h>
 #include <ascii-chat/video/terminal/ansi.h>
-#include <ascii-chat/common.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -84,7 +84,8 @@ int display_height(const char *text, int terminal_width) {
 
         if (line_width > 0) {
           // Calculate how many display lines this wraps to
-          int display_lines = (line_width + terminal_width - 1) / terminal_width; // Ceiling division
+          int display_lines = (line_width + terminal_width - 1) /
+                              terminal_width; // Ceiling division
           total_lines += display_lines;
         } else {
           total_lines += 1;

@@ -12,9 +12,7 @@ export default function GPGKeyAuthSection() {
       </Heading>
 
       <p className="text-gray-300 mb-6">
-        GPG Ed25519 keys work via{" "}
-        <strong className="text-teal-300">gpg-agent</strong>. No passphrase
-        prompts.
+        GPG Ed25519 keys work via <strong className="text-teal-300">gpg-agent</strong>. No passphrase prompts.
       </p>
 
       <div className="space-y-6">
@@ -25,11 +23,13 @@ export default function GPGKeyAuthSection() {
           >
             Using GPG key ID
           </Heading>
-          <CodeBlock language="bash">{`# Server with GPG key (short/long/full fingerprint)
+          <CodeBlock language="bash">
+            {`# Server with GPG key (short/long/full fingerprint)
 ascii-chat server --key gpg:7FE90A79F2E80ED3
 
 # Client connects with their GPG key
-ascii-chat happy-sunset-ocean --key gpg:897607FA43DC66F612710AF97FE90A79F2E80ED3`}</CodeBlock>
+ascii-chat happy-sunset-ocean --key gpg:897607FA43DC66F612710AF97FE90A79F2E80ED3`}
+          </CodeBlock>
         </div>
       </div>
     </section>

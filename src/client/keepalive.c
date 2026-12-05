@@ -2,7 +2,8 @@
 /**
  * @file client/keepalive.c
  * @ingroup client_keepalive
- * @brief 💓 Client keepalive: periodic ping/pong exchange for reliable connection failure detection
+ * @brief 💓 Client keepalive: periodic ping/pong exchange for reliable
+ * connection failure detection
  *
  * The keepalive system uses a dedicated ping thread:
  * - **Ping Thread**: Sends periodic ping packets to server
@@ -62,31 +63,33 @@
  * @date 2025
  */
 
+#include "../main.h" // Global exit API
+#include "crypto.h"
 #include "keepalive.h"
 #include "main.h"
-#include "../main.h" // Global exit API
 #include "server.h"
-#include "crypto.h"
 #include <ascii-chat/util/fps.h>
 #include <ascii-chat/util/time.h>
 
-#include <ascii-chat/common.h>
 #include <ascii-chat/app_callbacks.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/thread_pool.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/thread_pool.h>
 
-#include <libplatform/atomic.h>
 #include <ascii-chat/debug/named.h>
+#include <libplatform/atomic.h>
 
 /* ============================================================================
  * Keepalive Thread Management
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /* ============================================================================
  * Keepalive Configuration
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /** Ping interval in nanoseconds (must be less than server timeout) */
 #define PING_INTERVAL_NS (1LL * NS_PER_SEC_INT)
@@ -96,7 +99,8 @@
 
 /* ============================================================================
  * Ping Thread Implementation
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * Main ping/keepalive thread function
@@ -134,13 +138,15 @@ static void *ping_thread_func(void *arg) {
   fps_t fps_tracker = {0};
   bool fps_tracker_initialized = false;
   if (!fps_tracker_initialized) {
-    fps_init_with_interval(&fps_tracker, 1, "KEEPALIVE",
-                           100 * NS_PER_MS_INT); // Report keepalive metrics every 100ms
+    fps_init_with_interval(
+        &fps_tracker, 1, "KEEPALIVE",
+        100 * NS_PER_MS_INT); // Report keepalive metrics every 100ms
     fps_tracker_initialized = true;
   }
 
-  // Startup grace period: Allow connection initialization to complete before checking state
-  // Prevents race condition where thread spawns before transport is fully configured
+  // Startup grace period: Allow connection initialization to complete before
+  // checking state Prevents race condition where thread spawns before transport
+  // is fully configured
   APP_CALLBACK_VOID(platform_pump_events);
   platform_sleep_ms(100);
 
@@ -166,7 +172,8 @@ static void *ping_thread_func(void *arg) {
 
     // Sleep with early wake capability for responsive shutdown
     // Break sleep into intervals to check shutdown flags and rekey triggers
-    while (!should_exit() && !server_connection_is_lost(connection) && server_connection_is_active(connection)) {
+    while (!should_exit() && !server_connection_is_lost(connection) &&
+           server_connection_is_active(connection)) {
       uint64_t now_ns = time_get_ns();
       uint64_t elapsed_ns = time_elapsed_ns(ping_start_ns, now_ns);
 
@@ -176,7 +183,9 @@ static void *ping_thread_func(void *arg) {
 
       // Sleep for one interval or until next ping, whichever is sooner
       uint64_t remaining_ns = PING_INTERVAL_NS - elapsed_ns;
-      uint64_t sleep_ns = (remaining_ns > PING_SLEEP_INTERVAL_NS) ? PING_SLEEP_INTERVAL_NS : remaining_ns;
+      uint64_t sleep_ns = (remaining_ns > PING_SLEEP_INTERVAL_NS)
+                              ? PING_SLEEP_INTERVAL_NS
+                              : remaining_ns;
       platform_sleep_ns(sleep_ns);
     }
   }
@@ -194,7 +203,8 @@ static void *ping_thread_func(void *arg) {
 
 /* ============================================================================
  * Public Interface Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * Start keepalive/ping thread
@@ -214,7 +224,8 @@ int keepalive_start_thread(client_connection_t *connection) {
 
   // Start ping thread for keepalive
   atomic_store_bool(&connection->ping_thread_exited, false);
-  if (thread_pool_spawn(connection->client_worker_pool, ping_thread_func, connection, 3, "keepalive_ping") != ASCIICHAT_OK) {
+  if (thread_pool_spawn(connection->client_worker_pool, ping_thread_func,
+                        connection, 3, "keepalive_ping") != ASCIICHAT_OK) {
     log_error("Failed to spawn ping thread in worker pool");
     LOG_ERRNO_IF_SET("Ping thread creation failed");
     return -1;
@@ -240,11 +251,13 @@ void keepalive_stop_thread(client_connection_t *connection) {
   }
 
   // Don't call signal_exit() here - that's for global shutdown only!
-  // The ping thread monitors connection state and will exit when connection is lost
+  // The ping thread monitors connection state and will exit when connection is
+  // lost
 
   // Wait for thread to exit gracefully
   int wait_count = 0;
-  while (wait_count < 20 && !atomic_load_bool(&connection->ping_thread_exited)) {
+  while (wait_count < 20 &&
+         !atomic_load_bool(&connection->ping_thread_exited)) {
     platform_sleep_ns(100 * NS_PER_MS_INT); // 100ms
     wait_count++;
   }

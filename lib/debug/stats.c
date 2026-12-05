@@ -1,12 +1,11 @@
-#include <ascii-chat/debug/stats.h>
-#include <ascii-chat/debug/memory.h>
 #include <ascii-chat/asciichat_errno.h>
-#include <options/options.h>
-#include <libplatform/thread.h>
-#include <libplatform/cond.h>
-#include <libplatform/atomic.h>
-#include <ascii-chat/util/time.h>
 #include <ascii-chat/debug/debug_helpers.h>
+#include <ascii-chat/debug/memory.h>
+#include <ascii-chat/debug/stats.h>
+#include <ascii-chat/util/time.h>
+#include <libplatform/atomic.h>
+#include <libplatform/cond.h>
+#include <libplatform/thread.h>
 #include <options/options.h>
 
 static atomic_t g_debug_stats_signal = {0};
@@ -50,7 +49,8 @@ void debug_stats_set_memory_report_interval(uint64_t interval) {
     return;
   mutex_lock(&g_debug_stats_mutex);
   g_debug_stats_memory_interval = interval;
-  g_debug_stats_memory_deadline = interval ? debug_report_deadline_after(time_get_ns(), interval) : 0;
+  g_debug_stats_memory_deadline =
+      interval ? debug_report_deadline_after(time_get_ns(), interval) : 0;
   cond_signal(&g_debug_stats_condition);
   mutex_unlock(&g_debug_stats_mutex);
 }
@@ -71,11 +71,14 @@ void debug_stats_poll(void) {
     return;
   uint64_t now = time_get_ns();
   bool all = atomic_exchange_bool_impl(&g_debug_stats_signal, false);
-  bool requested_memory = atomic_exchange_bool_impl(&g_debug_stats_memory_signal, false);
+  bool requested_memory =
+      atomic_exchange_bool_impl(&g_debug_stats_memory_signal, false);
   mutex_lock(&g_debug_stats_mutex);
-  bool memory = g_debug_stats_memory_deadline && now >= g_debug_stats_memory_deadline;
+  bool memory =
+      g_debug_stats_memory_deadline && now >= g_debug_stats_memory_deadline;
   if (memory)
-    g_debug_stats_memory_deadline = debug_report_deadline_after(now, g_debug_stats_memory_interval);
+    g_debug_stats_memory_deadline =
+        debug_report_deadline_after(now, g_debug_stats_memory_interval);
   mutex_unlock(&g_debug_stats_mutex);
   if (all)
     debug_stats_print();
@@ -120,10 +123,12 @@ asciichat_error_t debug_stats_start_thread(void) {
   const options_t *opts = options_get();
   if (opts) {
     if (opts->debug_memory_report_interval > 0)
-      debug_stats_set_memory_report_interval((uint64_t)(opts->debug_memory_report_interval * NS_PER_SEC_INT));
+      debug_stats_set_memory_report_interval(
+          (uint64_t)(opts->debug_memory_report_interval * NS_PER_SEC_INT));
   }
 #ifndef EMSCRIPTEN_BUILD
-  if (platform_thread_create(&g_debug_stats_thread, "debug_stats", debug_stats_worker, NULL) != 0)
+  if (platform_thread_create(&g_debug_stats_thread, "debug_stats",
+                             debug_stats_worker, NULL) != 0)
     return SET_ERRNO(ERROR_THREAD, "Cannot start diagnostics worker");
 #endif
   g_debug_stats_started = true;

@@ -1,10 +1,5 @@
-import { test, expect } from "@playwright/test";
-import {
-  expectMeaningful60Fps,
-  NativeClientFixture,
-  ServerFixture,
-  getRandomPort,
-} from "./server-fixture";
+import { expect, test } from "@playwright/test";
+import { expectMeaningful60Fps, getRandomPort, NativeClientFixture, ServerFixture } from "./server-fixture";
 
 const TEST_TIMEOUT = 20000; // 20 second timeout for all tests
 
@@ -32,10 +27,7 @@ test.afterAll(async () => {
   }
 });
 
-test("Client connection persists and renders continuous frames", async ({
-  page,
-  context,
-}) => {
+test("Client connection persists and renders continuous frames", async ({ page, context }) => {
   test.setTimeout(TEST_TIMEOUT + 10_000);
   test.slow();
 
@@ -97,8 +89,8 @@ test("Client connection persists and renders continuous frames", async ({
       stateChangeLogs.push(text);
     }
     if (
-      text.includes("WRITE FRAME") ||
-      text.includes("ASCII_FRAME PACKET RECEIVED")
+      text.includes("WRITE FRAME")
+      || text.includes("ASCII_FRAME PACKET RECEIVED")
     ) {
       frameUpdateLogs.push(text);
     }
@@ -146,8 +138,9 @@ test("Client connection persists and renders continuous frames", async ({
         canvas.height,
       ).data;
       let hash = 0;
-      for (let index = 0; index < pixels.length; index += 97)
+      for (let index = 0; index < pixels.length; index += 97) {
         hash = (hash * 31 + pixels[index]!) >>> 0;
+      }
       return `${canvas.width}x${canvas.height}:${hash}`;
     });
     if (terminalContent) {
@@ -170,13 +163,12 @@ test("Client connection persists and renders continuous frames", async ({
   // Test 1: Check connection is STILL CONNECTED (not DISCONNECTED or ERROR)
   const hasDisconnect = stateChangeLogs.some(
     (log) =>
-      log.includes("State change: 0 (Disconnected)") ||
-      log.includes("State change: 4 (Error)"),
+      log.includes("State change: 0 (Disconnected)")
+      || log.includes("State change: 4 (Error)"),
   );
   const hasDisconnectAfterConnect = stateChangeLogs.some((log, idx) => {
-    const isDisconnect =
-      log.includes("State change: 0 (Disconnected)") ||
-      log.includes("State change: 4 (Error)");
+    const isDisconnect = log.includes("State change: 0 (Disconnected)")
+      || log.includes("State change: 4 (Error)");
     if (!isDisconnect) return false;
     // Check if there was a CONNECTED state before this disconnect
     return stateChangeLogs
@@ -184,9 +176,7 @@ test("Client connection persists and renders continuous frames", async ({
       .some((l) => l.includes("State change: 3 (Connected)"));
   });
 
-  const connectCount = stateChangeLogs.filter((l) =>
-    l.includes("State change: 3 (Connected)"),
-  ).length;
+  const connectCount = stateChangeLogs.filter((l) => l.includes("State change: 3 (Connected)")).length;
 
   console.log(`Test 1 - Connection persists:`);
   console.log(`  - Full state log length: ${stateChangeLogs.length} entries`);
@@ -204,14 +194,10 @@ test("Client connection persists and renders continuous frames", async ({
   );
 
   // Test 2: Check MULTIPLE frames rendered (not just one)
-  const frameWriteCount = frameUpdateLogs.filter((l) =>
-    l.includes("WRITE FRAME"),
-  ).length;
+  const frameWriteCount = frameUpdateLogs.filter((l) => l.includes("WRITE FRAME")).length;
 
   // Count actual ASCII frame packets (not just write operations)
-  const asciiFramePackets = frameUpdateLogs.filter((l) =>
-    l.includes("ASCII_FRAME PACKET RECEIVED"),
-  ).length;
+  const asciiFramePackets = frameUpdateLogs.filter((l) => l.includes("ASCII_FRAME PACKET RECEIVED")).length;
 
   console.log(`\nTest 2 - Continuous rendering:`);
   console.log(`  - Frame writes: ${frameWriteCount}`);

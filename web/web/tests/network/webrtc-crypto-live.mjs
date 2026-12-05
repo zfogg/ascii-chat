@@ -1,11 +1,11 @@
 // Real browser DataChannels against an isolated native host and discovery service.
 import { chromium } from "@playwright/test";
+import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, existsSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { createConnection, createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { createConnection, createServer } from "node:net";
-import assert from "node:assert/strict";
 import { launchNative } from "./native-process.mjs";
 const binary = resolve(process.argv[2]);
 const url = process.argv[3] || "http://127.0.0.1:30831";
@@ -72,7 +72,7 @@ function launch(name, args) {
     text: () => (existsSync(log) ? readFileSync(log, "utf8") : ""),
   };
 }
-for (const key of ["host", "wrong"])
+for (const key of ["host", "wrong"]) {
   execFileSync("ssh-keygen", [
     "-q",
     "-t",
@@ -82,12 +82,12 @@ for (const key of ["host", "wrong"])
     "-f",
     join(directory, key),
   ]);
+}
 const pin = readFileSync(join(directory, "host.pub"), "utf8"),
   wrong = readFileSync(join(directory, "wrong.pub"), "utf8");
 const acdsPort = await port();
 let acdsWs;
-do acdsWs = await port();
-while (acdsWs === acdsPort);
+do acdsWs = await port(); while (acdsWs === acdsPort);
 const acds = launch("acds", [
   "discovery-service",
   "127.0.0.1",
@@ -148,14 +148,16 @@ try {
       false,
     ],
   ];
-  for (const [
-    name,
-    flags,
-    cryptoOptions,
-    applicationEncryption,
-    mode,
-    ok,
-  ] of cases) {
+  for (
+    const [
+      name,
+      flags,
+      cryptoOptions,
+      applicationEncryption,
+      mode,
+      ok,
+    ] of cases
+  ) {
     const host = launch(name, [
       "--status-screen=false",
       "--discovery-service",
@@ -201,49 +203,51 @@ try {
       host.child.kill();
     }
   }
-  for (const [
-    name,
-    hostCrypto,
-    clientCrypto,
-    encryption,
-    encrypted,
-    accepted,
-  ] of [
-    ["default", {}, {}, undefined, false, true],
-    ["explicit", {}, {}, true, true, true],
-    [
-      "password",
-      { password: "test-password" },
-      { password: "test-password" },
-      undefined,
-      true,
-      true,
-    ],
-    [
-      "auth-only",
-      { password: "test-password" },
-      { password: "test-password" },
-      false,
-      false,
-      true,
-    ],
-    [
-      "wrong-password",
-      { password: "test-password" },
-      { password: "wrong-password" },
-      undefined,
-      true,
-      false,
-    ],
-    [
-      "key-auth-only",
-      { identityPrivateKeyText: readFileSync(join(directory, "host"), "utf8") },
-      { expectedServerPublicKeyText: pin },
-      false,
-      false,
-      true,
-    ],
-  ]) {
+  for (
+    const [
+      name,
+      hostCrypto,
+      clientCrypto,
+      encryption,
+      encrypted,
+      accepted,
+    ] of [
+      ["default", {}, {}, undefined, false, true],
+      ["explicit", {}, {}, true, true, true],
+      [
+        "password",
+        { password: "test-password" },
+        { password: "test-password" },
+        undefined,
+        true,
+        true,
+      ],
+      [
+        "auth-only",
+        { password: "test-password" },
+        { password: "test-password" },
+        false,
+        false,
+        true,
+      ],
+      [
+        "wrong-password",
+        { password: "test-password" },
+        { password: "wrong-password" },
+        undefined,
+        true,
+        false,
+      ],
+      [
+        "key-auth-only",
+        { identityPrivateKeyText: readFileSync(join(directory, "host"), "utf8") },
+        { expectedServerPublicKeyText: pin },
+        false,
+        false,
+        true,
+      ],
+    ]
+  ) {
     const hostContext = await browser.newContext(),
       clientContext = await browser.newContext();
     try {

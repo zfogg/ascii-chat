@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>client_capture(3)</title>
   </head>
@@ -93,18 +93,15 @@
             int <b>capture_init</b> ()
             <br />
             Initialize capture subsystem. int <b>capture_start_thread</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Start capture thread. void <b>capture_stop_thread</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Stop capture thread. <b>bool</b> <b>capture_thread_exited</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Check if capture thread has exited. void <b>capture_cleanup</b> ()
@@ -117,8 +114,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F4F9; Webcam video capture and transmission to server
@@ -148,16 +144,16 @@
         <p class="Pp"><b>Webcam Backends</b>:</p>
         <ul class="Bl-bullet">
           <li>
-            <b>macOS</b>: AVFoundation
-            (<b>lib/video/webcam/macos/webcam_avfoundation.m</b>)
+            <b>macOS</b>: AVFoundation (<b
+            >lib/video/webcam/macos/webcam_avfoundation.m</b>)
           </li>
           <li>
-            <b>Linux</b>: Video4Linux2
-            (<b>lib/video/webcam/linux/webcam_v4l2.c</b>)
+            <b>Linux</b>: Video4Linux2 (<b
+            >lib/video/webcam/linux/webcam_v4l2.c</b>)
           </li>
           <li>
-            <b>Windows</b>: Media Foundation
-            (<b>lib/video/webcam/windows/webcam_mediafoundation.c</b>)
+            <b>Windows</b>: Media Foundation (<b
+            >lib/video/webcam/windows/webcam_mediafoundation.c</b>)
           </li>
         </ul>
       </section>
@@ -296,14 +292,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_capture_cleanup_()">
             <a class="permalink" href="#void_capture_cleanup_()"
-              >void capture_cleanup ()</a
-            >
+            >void capture_cleanup ()</a>
           </h2>
           <p class="Pp">#include &lt;<b>src/client/capture.c</b>&gt;<b></b></p>
           <p class="Pp">Cleanup capture subsystem. Cleanup capture subsystem</p>
@@ -362,8 +356,7 @@
         <section class="Ss">
           <h2 class="Ss" id="int_capture_init_()">
             <a class="permalink" href="#int_capture_init_()"
-              >int capture_init ()</a
-            >
+            >int capture_init ()</a>
           </h2>
           <p class="Pp">#include &lt;<b>src/client/capture.c</b>&gt;<b></b></p>
           <p class="Pp">
@@ -591,9 +584,8 @@
         <section class="Ss">
           <h2 class="Ss" id="int_capture_start_thread_(">
             <a class="permalink" href="#int_capture_start_thread_("
-              >int capture_start_thread (<b>client_connection_t</b> *
-              connection)</a
-            >
+            >int capture_start_thread (<b>client_connection_t</b> *
+              connection)</a>
           </h2>
           <p class="Pp">#include &lt;<b>src/client/capture.c</b>&gt;<b></b></p>
           <p class="Pp">Start capture thread. Start capture thread</p>
@@ -780,9 +772,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_capture_stop_thread_(">
             <a class="permalink" href="#void_capture_stop_thread_("
-              >void capture_stop_thread (<b>client_connection_t</b> *
-              connection)</a
-            >
+            >void capture_stop_thread (<b>client_connection_t</b> *
+              connection)</a>
           </h2>
           <p class="Pp">#include &lt;<b>src/client/capture.c</b>&gt;<b></b></p>
           <p class="Pp">Stop capture thread. Stop capture thread</p>

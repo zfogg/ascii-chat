@@ -42,9 +42,7 @@ export const defaultPalettes = {
   cool: "   ▁▂▃▄▅▆▇█",
 } as const;
 /** The glyph renderer's default atlas covers printable ASCII, from space to tilde. */
-export const defaultGlyphPalette = Array.from({ length: 95 }, (_, index) =>
-  String.fromCharCode(index + 32),
-).join("");
+export const defaultGlyphPalette = Array.from({ length: 95 }, (_, index) => String.fromCharCode(index + 32)).join("");
 
 /** Browser-facing names map to the native numeric values above. */
 export const colorModeValues = {
@@ -132,19 +130,23 @@ export function validateOptions(values: OptionValues): void {
     audio_source: Object.values(AudioSource),
   };
   for (const [name, valid] of Object.entries(enums)) {
-    if (Object.hasOwn(values, name) && !valid.includes(values[name] as number))
+    if (Object.hasOwn(values, name) && !valid.includes(values[name] as number)) {
       throw new Error(`Invalid ${name}: ${String(values[name])}`);
+    }
   }
   if (Object.hasOwn(values, "palette_custom")) {
     const palette = values["palette_custom"];
-    if (typeof palette !== "string")
+    if (typeof palette !== "string") {
       throw new Error("Custom palette must be a string");
-    if (Array.from(palette).length > 1024)
+    }
+    if (Array.from(palette).length > 1024) {
       throw new Error("Custom palette cannot exceed 1024 characters");
-    if (new TextEncoder().encode(palette).length > MAX_CUSTOM_PALETTE_BYTES)
+    }
+    if (new TextEncoder().encode(palette).length > MAX_CUSTOM_PALETTE_BYTES) {
       throw new Error(
         `Custom palette cannot exceed ${MAX_CUSTOM_PALETTE_BYTES} UTF-8 bytes`,
       );
+    }
   }
 }
 /** Applies a validated patch to the native options state atomically. */
@@ -175,15 +177,17 @@ export class Options {
       patchValues,
       expectedRevision,
     );
-    if (code !== 0)
+    if (code !== 0) {
       throw new Error(
         `Settings update rejected (${code}); refresh the settings and retry.`,
       );
+    }
     return this.read();
   }
   palette(name: string, characters?: string): void {
-    if (!Object.hasOwn(paletteTypes, name))
+    if (!Object.hasOwn(paletteTypes, name)) {
       throw new Error(`Invalid palette: ${name}`);
+    }
     const type = paletteTypes[name as Palette];
     this.patch(
       characters === undefined

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>client_audio(3)</title>
   </head>
@@ -91,8 +91,7 @@
           <br />
           <p class="Pp">
             void <b>audio_process_received_samples</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection, const float *samples, int num_samples)
             <br />
             Process received audio samples from server. int
@@ -100,13 +99,11 @@
             (void)
             <br />
             Initialize audio subsystem. int <b>audio_start_thread</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Start audio capture thread. void <b>audio_stop_thread</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Stop audio capture thread. <b>bool</b>
@@ -130,8 +127,7 @@
             <br />
             Get the global audio context for use by other subsystems.
             <b>asciichat_error_t</b> <b>audio_sender_init</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Initialize audio sender thread.
@@ -142,8 +138,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F50A; Audio capture, playback, and sample processing
@@ -181,8 +176,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Audio_Capture_Thread">
           <a class="permalink" href="#Audio_Capture_Thread"
-            >Audio Capture Thread</a
-          >
+          >Audio Capture Thread</a>
         </h1>
         <pre>static void *audio_capture_thread_func(void *arg)
 {
@@ -281,14 +275,12 @@ static int audio_playback_callback(const void *input, void *output,
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_audio_cleanup_()">
             <a class="permalink" href="#void_audio_cleanup_()"
-              >void audio_cleanup ()</a
-            >
+            >void audio_cleanup ()</a>
           </h2>
           <p class="Pp">#include &lt;<b>src/client/audio.c</b>&gt;<b></b></p>
           <p class="Pp">Cleanup audio subsystem. Cleanup audio subsystem</p>
@@ -393,8 +385,7 @@ static int audio_playback_callback(const void *input, void *output,
         <section class="Ss">
           <h2 class="Ss" id="int_audio_client_init_()">
             <a class="permalink" href="#int_audio_client_init_()"
-              >int audio_client_init ()</a
-            >
+            >int audio_client_init ()</a>
           </h2>
           <p class="Pp">#include &lt;<b>src/client/audio.c</b>&gt;<b></b></p>
           <p class="Pp">
@@ -549,10 +540,9 @@ static int audio_playback_callback(const void *input, void *output,
         <section class="Ss">
           <h2 class="Ss" id="int_audio_decode_opus_(">
             <a class="permalink" href="#int_audio_decode_opus_("
-              >int audio_decode_opus (<b>client_connection_t</b> * connection,
+            >int audio_decode_opus (<b>client_connection_t</b> * connection,
               const <b>uint8_t</b> * opus_data, size_t opus_len, float * output,
-              int max_samples)</a
-            >
+              int max_samples)</a>
           </h2>
           <p class="Pp">#include &lt;<b>src/client/audio.c</b>&gt;<b></b></p>
           <p class="Pp">Decode Opus packet using the audio pipeline.</p>
@@ -657,8 +647,7 @@ static int audio_playback_callback(const void *input, void *output,
         <section class="Ss">
           <h2 class="Ss">
             <b>client_audio_pipeline_t</b> * audio_get_pipeline (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             * connection)
           </h2>
           <p class="Pp">#include &lt;<b>src/client/audio.c</b>&gt;<b></b></p>
@@ -699,9 +688,8 @@ static int audio_playback_callback(const void *input, void *output,
         <section class="Ss">
           <h2 class="Ss" id="void_audio_process_received_samples_(">
             <a class="permalink" href="#void_audio_process_received_samples_("
-              >void audio_process_received_samples (<b>client_connection_t</b> *
-              connection, const float * samples, int num_samples)</a
-            >
+            >void audio_process_received_samples (<b>client_connection_t</b> *
+              connection, const float * samples, int num_samples)</a>
           </h2>
           <p class="Pp">#include &lt;<b>src/client/audio.c</b>&gt;<b></b></p>
           <p class="Pp">
@@ -851,8 +839,7 @@ static int audio_playback_callback(const void *input, void *output,
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> audio_sender_init (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             * connection)
           </h2>
           <p class="Pp">#include &lt;<b>src/client/audio.h</b>&gt;<b></b></p>
@@ -952,9 +939,8 @@ static int audio_playback_callback(const void *input, void *output,
         <section class="Ss">
           <h2 class="Ss" id="int_audio_start_thread_(">
             <a class="permalink" href="#int_audio_start_thread_("
-              >int audio_start_thread (<b>client_connection_t</b> *
-              connection)</a
-            >
+            >int audio_start_thread (<b>client_connection_t</b> *
+              connection)</a>
           </h2>
           <p class="Pp">#include &lt;<b>src/client/audio.c</b>&gt;<b></b></p>
           <p class="Pp">
@@ -1062,9 +1048,8 @@ static int audio_playback_callback(const void *input, void *output,
         <section class="Ss">
           <h2 class="Ss" id="void_audio_stop_thread_(">
             <a class="permalink" href="#void_audio_stop_thread_("
-              >void audio_stop_thread (<b>client_connection_t</b> *
-              connection)</a
-            >
+            >void audio_stop_thread (<b>client_connection_t</b> *
+              connection)</a>
           </h2>
           <p class="Pp">#include &lt;<b>src/client/audio.c</b>&gt;<b></b></p>
           <p class="Pp">Stop audio capture thread. Stop audio capture thread</p>

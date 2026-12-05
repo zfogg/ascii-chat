@@ -4,10 +4,10 @@
 #define DISCOVERY_SESSION_ACDS_ADDRESS_BUFFER_SIZE 64
 #define DISCOVERY_SESSION_ACDS_URL_BUFFER_SIZE 512
 
-#include <ascii-chat/network/acip/acds_sizes.h>
-#include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/network/connection.h>
 #include <ascii-chat/crypto/handshake/common.h>
+#include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/network/acip/acds_sizes.h>
+#include <ascii-chat/network/connection.h>
 /**
  * @file discovery/session.h
  * @brief Discovery session flow management
@@ -24,20 +24,20 @@
 #pragma once
 #include <ascii-chat/crypto/handshake/common.h>
 
-#include <ascii-chat/asciichat_errno.h>
 #include "negotiate.h"
-#include <libplatform/socket.h>
-#include <ascii-chat/network/acip/transport.h>
 #include "session/host.h"
 #include "session/participant.h"
+#include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/discovery/strings.h>
+#include <ascii-chat/network/acip/transport.h>
 #include <ascii-chat/network/webrtc/stun.h>
 #include <ascii-chat/network/webrtc/turn.h>
-#include <options/options.h>
 #include <libplatform/compiler.h>
-#include <libplatform/system.h>
 #include <libplatform/mutex.h>
+#include <libplatform/socket.h>
+#include <libplatform/system.h>
 #include <libplatform/terminal.h>
+#include <options/options.h>
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -46,22 +46,26 @@ extern "C" {
 #endif
 
 /**
- * @brief When code needs to work with host liveness, it keeps `last_ping_sent_ms`, `last_pong_received_ms`,
- * `consecutive_failures`, `max_failures` here instead of scattering it across globals. Initialization establishes the
- * handles and sizes; teardown must release any allocation, lock, thread, or callback context recorded in those fields.
+ * @brief When code needs to work with host liveness, it keeps
+ * `last_ping_sent_ms`, `last_pong_received_ms`, `consecutive_failures`,
+ * `max_failures` here instead of scattering it across globals. Initialization
+ * establishes the handles and sizes; teardown must release any allocation,
+ * lock, thread, or callback context recorded in those fields.
  * @brief Host liveness detection state
  *
  * Participants periodically ping the host to detect disconnects.
- * After 3 consecutive ping failures (10s timeout each), host migration is triggered.
+ * After 3 consecutive ping failures (10s timeout each), host migration is
+ * triggered.
  */
 typedef struct {
-  uint64_t last_ping_sent_ms;     ///< Timestamp of last ping sent (monotonic)
-  atomic_t last_pong_received_ms; ///< Timestamp of last pong received (monotonic)
-  uint32_t consecutive_failures;  ///< Number of consecutive ping failures
-  uint32_t max_failures;          ///< Threshold for triggering migration (default: 3)
-  uint64_t ping_interval_ms;      ///< Time between pings (default: 3000ms)
-  uint64_t timeout_ms;            ///< Timeout for ping response (default: 10000ms)
-  bool ping_in_flight;            ///< True if waiting for pong
+  uint64_t last_ping_sent_ms; ///< Timestamp of last ping sent (monotonic)
+  atomic_t
+      last_pong_received_ms; ///< Timestamp of last pong received (monotonic)
+  uint32_t consecutive_failures; ///< Number of consecutive ping failures
+  uint32_t max_failures; ///< Threshold for triggering migration (default: 3)
+  uint64_t ping_interval_ms; ///< Time between pings (default: 3000ms)
+  uint64_t timeout_ms;       ///< Timeout for ping response (default: 10000ms)
+  bool ping_in_flight;       ///< True if waiting for pong
 } host_liveness_t;
 
 /**
@@ -100,35 +104,49 @@ typedef struct {
   // State
   discovery_state_t state;
   asciichat_error_t error;
-  uint64_t waiting_peer_start_ns; ///< Timestamp when entered WAITING_PEER state (for timeout)
+  uint64_t waiting_peer_start_ns; ///< Timestamp when entered WAITING_PEER state
+                                  ///< (for timeout)
 
   // Session info
   uint8_t session_id[SESSION_ID_SIZE];
   uint8_t participant_id[SESSION_ID_SIZE];
   uint8_t initiator_id[SESSION_ID_SIZE];
   char session_string[SESSION_STRING_BUFFER_SIZE];
-  char password[ACIP_PASSWORD_SIZE]; ///< Session password used when joining password-protected sessions
+  char password[ACIP_PASSWORD_SIZE]; ///< Session password used when joining
+                                     ///< password-protected sessions
   bool is_initiator;
   bool is_host;
-  bool host_elected; ///< True if we've been elected as host (even if waiting for peer)
+  bool host_elected; ///< True if we've been elected as host (even if waiting
+                     ///< for peer)
 
   // Identity keys (Ed25519) - Multi-key support
-  uint8_t identity_pubkey[ED25519_PUBLIC_KEY_SIZE];  ///< Ed25519 public key for this participant (primary key)
-  uint8_t identity_seckey[ED25519_PRIVATE_KEY_SIZE]; ///< Ed25519 secret key for signing (primary key)
+  uint8_t
+      identity_pubkey[ED25519_PUBLIC_KEY_SIZE]; ///< Ed25519 public key for this
+                                                ///< participant (primary key)
+  uint8_t identity_seckey[ED25519_PRIVATE_KEY_SIZE]; ///< Ed25519 secret key for
+                                                     ///< signing (primary key)
 
   // Multi-key support: all identity keys for multi-key handshake
-  uint8_t identity_pubkeys[MAX_SESSION_KEYS][ED25519_PUBLIC_KEY_SIZE];  ///< All public keys for multi-key protocol
-  uint8_t identity_seckeys[MAX_SESSION_KEYS][ED25519_PRIVATE_KEY_SIZE]; ///< Matching Ed25519 signing keys
-  size_t num_identity_keys;                                             ///< Number of identity keys loaded
+  uint8_t identity_pubkeys[MAX_SESSION_KEYS]
+                          [ED25519_PUBLIC_KEY_SIZE]; ///< All public keys for
+                                                     ///< multi-key protocol
+  uint8_t identity_seckeys[MAX_SESSION_KEYS]
+                          [ED25519_PRIVATE_KEY_SIZE]; ///< Matching Ed25519
+                                                      ///< signing keys
+  size_t num_identity_keys; ///< Number of identity keys loaded
 
   // ACDS connection
   network_connection_t *acds_connection;
-  acip_transport_t *acds_transport; ///< Persistent transport for ACDS communication
-  uint64_t last_acds_keepalive_ns;  ///< Last keepalive sent to the discovery service
+  acip_transport_t
+      *acds_transport; ///< Persistent transport for ACDS communication
+  uint64_t
+      last_acds_keepalive_ns; ///< Last keepalive sent to the discovery service
   char acds_address[DISCOVERY_SESSION_ACDS_ADDRESS_BUFFER_SIZE];
   uint16_t acds_port;
-  char acds_url[DISCOVERY_SESSION_ACDS_URL_BUFFER_SIZE]; ///< ACDS WebSocket URL (ws:// or wss://, if set uses WebSocket
-                                                         ///< instead of TCP)
+  char acds_url
+      [DISCOVERY_SESSION_ACDS_URL_BUFFER_SIZE]; ///< ACDS WebSocket URL (ws://
+                                                ///< or wss://, if set uses
+                                                ///< WebSocket instead of TCP)
 
   // Host info (when not us)
   uint8_t host_id[SESSION_ID_SIZE];
@@ -167,24 +185,33 @@ typedef struct {
   uint32_t host_authority_generation;
   uint32_t host_authority_sequence;
 
-  uint64_t host_loss_detected_ms; ///< Local deadline origin while awaiting ACDS recovery
+  uint64_t host_loss_detected_ms; ///< Local deadline origin while awaiting ACDS
+                                  ///< recovery
 
   // WebRTC support (NEW)
   /**
-   * @brief The useful part of discovery session is in `state`, `error`, `waiting_peer_start_ns`, `is_initiator`:
-   * together they describe what is pending, who owns it, and how much data is valid. Keep the object with its parent
-   * operation and use the parent cleanup path.
+   * @brief The useful part of discovery session is in `state`, `error`,
+   * `waiting_peer_start_ns`, `is_initiator`: together they describe what is
+   * pending, who owns it, and how much data is valid. Keep the object with its
+   * parent operation and use the parent cleanup path.
    */
-  struct webrtc_peer_manager *peer_manager; ///< WebRTC peer connection manager (NULL for TCP sessions)
-  bool webrtc_transport_ready;              ///< True when DataChannel is open and transport created
-  bool webrtc_connection_initiated;         ///< True when we've called webrtc_peer_manager_connect()
-  int webrtc_retry_attempt;                 ///< Current retry attempt number (0 = initial, 1+ = retries)
-  uint64_t webrtc_last_attempt_time_ms;     ///< Timestamp of last connection attempt (monotonic time)
-  uint64_t webrtc_disconnected_since_ms;    ///< Start of a transient peer disconnection
+  struct webrtc_peer_manager
+      *peer_manager; ///< WebRTC peer connection manager (NULL for TCP sessions)
+  bool webrtc_transport_ready; ///< True when DataChannel is open and transport
+                               ///< created
+  bool webrtc_connection_initiated; ///< True when we've called
+                                    ///< webrtc_peer_manager_connect()
+  int webrtc_retry_attempt; ///< Current retry attempt number (0 = initial, 1+ =
+                            ///< retries)
+  uint64_t webrtc_last_attempt_time_ms; ///< Timestamp of last connection
+                                        ///< attempt (monotonic time)
+  uint64_t
+      webrtc_disconnected_since_ms; ///< Start of a transient peer disconnection
 
   // WebRTC ICE servers (for STUN/TURN support)
-  // These must be stored in the session to keep memory valid for peer manager lifetime
-  // Forward declare - actual types defined in network/webrtc/stun.h and network/webrtc/turn.h
+  // These must be stored in the session to keep memory valid for peer manager
+  // lifetime Forward declare - actual types defined in network/webrtc/stun.h
+  // and network/webrtc/turn.h
   stun_server_t *stun_servers; ///< STUN servers from ACDS
   size_t stun_count;           ///< Number of STUN servers
   turn_server_t *turn_servers; ///< TURN servers from ACDS
@@ -193,13 +220,16 @@ typedef struct {
   // Role contexts (only one is active at a time)
   session_host_t *host_ctx;
   session_participant_t *participant_ctx;
-  acip_transport_t *host_control_transport;      ///< Host control connection retained during WebRTC media.
-  network_connection_t *host_control_connection; ///< Ownership transferred with the control connection.
+  acip_transport_t *host_control_transport; ///< Host control connection
+                                            ///< retained during WebRTC media.
+  network_connection_t *host_control_connection; ///< Ownership transferred with
+                                                 ///< the control connection.
 
   // Callbacks for state changes
   void (*on_state_change)(discovery_state_t new_state, void *user_data);
   void (*on_session_ready)(const char *session_string, void *user_data);
-  void (*on_error)(asciichat_error_t error, const char *message, void *user_data);
+  void (*on_error)(asciichat_error_t error, const char *message,
+                   void *user_data);
   void *callback_user_data;
 
   // Exit callback for graceful shutdown during blocking operations
@@ -214,7 +244,8 @@ typedef struct {
   // ACDS server
   const char *acds_address; ///< ACDS address (default: "127.0.0.1")
   uint16_t acds_port;       ///< ACDS port (default: 27225)
-  const char *acds_url;     ///< ACDS WebSocket URL (ws:// or wss://, mutually exclusive with acds_port)
+  const char *acds_url;     ///< ACDS WebSocket URL (ws:// or wss://, mutually
+                            ///< exclusive with acds_port)
 
   // Session to join (NULL = create new)
   const char *session_string; ///< Session string to join (or NULL to create)
@@ -226,7 +257,8 @@ typedef struct {
   // Callbacks
   void (*on_state_change)(discovery_state_t new_state, void *user_data);
   void (*on_session_ready)(const char *session_string, void *user_data);
-  void (*on_error)(asciichat_error_t error, const char *message, void *user_data);
+  void (*on_error)(asciichat_error_t error, const char *message,
+                   void *user_data);
   void *callback_user_data;
 
   // Exit callback for graceful shutdown during blocking operations
@@ -266,10 +298,12 @@ asciichat_error_t discovery_session_start(discovery_session_t *session);
  * Handles incoming ACDS messages, negotiation, and state transitions.
  *
  * @param session Session context
- * @param timeout_ns Max time to wait for events in nanoseconds (0 = non-blocking)
+ * @param timeout_ns Max time to wait for events in nanoseconds (0 =
+ * non-blocking)
  * @return ASCIICHAT_OK on success, error on failure
  */
-asciichat_error_t discovery_session_process(discovery_session_t *session, int64_t timeout_ns);
+asciichat_error_t discovery_session_process(discovery_session_t *session,
+                                            int64_t timeout_ns);
 
 /**
  * @brief Stop the discovery session
@@ -282,7 +316,8 @@ void discovery_session_stop(discovery_session_t *session);
  * @param session Session context
  * @return Current state
  */
-discovery_state_t discovery_session_get_state(const discovery_session_t *session);
+discovery_state_t
+discovery_session_get_state(const discovery_session_t *session);
 
 /**
  * @brief Check if session is active (call in progress)
@@ -317,14 +352,16 @@ session_host_t *discovery_session_get_host(discovery_session_t *session);
  * @param session Session context
  * @return Participant context or NULL
  */
-session_participant_t *discovery_session_get_participant(discovery_session_t *session);
+session_participant_t *
+discovery_session_get_participant(discovery_session_t *session);
 
 /**
  * @brief Detect host disconnect (check connection status)
  * @param session Session context
  * @return ASCIICHAT_OK if host alive, error if disconnected
  */
-asciichat_error_t discovery_session_check_host_alive(discovery_session_t *session);
+asciichat_error_t
+discovery_session_check_host_alive(discovery_session_t *session);
 
 /** Record a host reply using the same clock as liveness deadlines. */
 void discovery_session_host_pong(discovery_session_t *session);
@@ -335,7 +372,9 @@ void discovery_session_host_pong(discovery_session_t *session);
  * @param disconnect_reason Reason code for disconnect
  * @return ASCIICHAT_OK if the host loss report was sent
  */
-asciichat_error_t discovery_session_handle_host_disconnect(discovery_session_t *session, uint32_t disconnect_reason);
+asciichat_error_t
+discovery_session_handle_host_disconnect(discovery_session_t *session,
+                                         uint32_t disconnect_reason);
 
 #ifdef __cplusplus
 }

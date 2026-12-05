@@ -5,8 +5,8 @@
  * Routes libwebsockets log output through our logging system.
  */
 
-#include <ascii-chat/log/websocket.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/log/websocket.h>
 #include <libwebsockets.h>
 #include <string.h>
 

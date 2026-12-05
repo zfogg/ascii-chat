@@ -47,9 +47,9 @@
  * @date October 2025
  */
 
+#include <stdarg.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include <stdarg.h>
 
 #include <libplatform/system.h> // for ssize_t
 
@@ -68,7 +68,8 @@ extern "C" {
  * @param img_height Input image height in pixels (must be > 0)
  * @param width Target width in terminal characters (must be > 0)
  * @param height Target height in terminal lines (must be > 0)
- * @param stretch Whether to allow stretching (true) or maintain aspect ratio (false)
+ * @param stretch Whether to allow stretching (true) or maintain aspect ratio
+ * (false)
  * @param out_width Output parameter for calculated width (must not be NULL)
  * @param out_height Output parameter for calculated height (must not be NULL)
  *
@@ -84,19 +85,23 @@ extern "C" {
  * - When stretch=true, fills target dimensions exactly
  *
  * @note Output dimensions respect target size while maintaining aspect ratio.
- * @note Terminal character correction is essential for proper ASCII art rendering.
+ * @note Terminal character correction is essential for proper ASCII art
+ * rendering.
  * @note Output parameters are modified to contain calculated dimensions.
  *
  * @par Example
  * @code
  * ssize_t out_w, out_h;
  * aspect_ratio(1920, 1080, 80, 40, false, &out_w, &out_h);
- * // Calculates dimensions that fit within 80x40 terminal while maintaining 16:9 aspect
+ * // Calculates dimensions that fit within 80x40 terminal while maintaining
+ * 16:9 aspect
  * @endcode
  *
  * @ingroup util
  */
-void aspect_ratio(const ssize_t img_width, const ssize_t img_height, const ssize_t width, const ssize_t height, const bool stretch, ssize_t *out_width, ssize_t *out_height);
+void aspect_ratio(const ssize_t img_width, const ssize_t img_height,
+                  const ssize_t width, const ssize_t height, const bool stretch,
+                  ssize_t *out_width, ssize_t *out_height);
 
 /**
  * @brief Simple aspect ratio calculation without terminal character correction
@@ -108,23 +113,27 @@ void aspect_ratio(const ssize_t img_width, const ssize_t img_height, const ssize
  * @param out_height Output parameter for calculated height (must not be NULL)
  *
  * Calculates output dimensions that maintain the input image's aspect ratio
- * while fitting within target dimensions. This is a simple pixel-based calculation
- * without terminal character correction.
+ * while fitting within target dimensions. This is a simple pixel-based
+ * calculation without terminal character correction.
  *
  * @note This function does NOT apply terminal character correction.
  * @note Use aspect_ratio() for ASCII art rendering (with terminal correction).
- * @note Output dimensions are calculated to fit within target while maintaining ratio.
+ * @note Output dimensions are calculated to fit within target while maintaining
+ * ratio.
  *
  * @par Example
  * @code
  * ssize_t out_w, out_h;
  * aspect_ratio2(1920, 1080, 800, 600, &out_w, &out_h);
- * // Calculates dimensions that fit within 800x600 while maintaining 16:9 aspect
+ * // Calculates dimensions that fit within 800x600 while maintaining 16:9
+ * aspect
  * @endcode
  *
  * @ingroup util
  */
-void aspect_ratio2(const ssize_t img_width, const ssize_t img_height, const ssize_t target_width, const ssize_t target_height, ssize_t *out_width, ssize_t *out_height);
+void aspect_ratio2(const ssize_t img_width, const ssize_t img_height,
+                   const ssize_t target_width, const ssize_t target_height,
+                   ssize_t *out_width, ssize_t *out_height);
 
 /**
  * @brief Calculate fit dimensions for pixel-based images
@@ -147,13 +156,16 @@ void aspect_ratio2(const ssize_t img_width, const ssize_t img_height, const ssiz
  * @code
  * int out_w, out_h;
  * calculate_fit_dimensions_pixel(1920, 1080, 1280, 720, &out_w, &out_h);
- * // Calculates dimensions that fit within 1280x720 while maintaining 16:9 aspect
+ * // Calculates dimensions that fit within 1280x720 while maintaining 16:9
+ * aspect
  * // Result: out_w=1280, out_h=720 (fits exactly)
  * @endcode
  *
  * @ingroup util
  */
-void calculate_fit_dimensions_pixel(int img_width, int img_height, int max_width, int max_height, int *out_width, int *out_height);
+void calculate_fit_dimensions_pixel(int img_width, int img_height,
+                                    int max_width, int max_height,
+                                    int *out_width, int *out_height);
 
 /** @} */
 

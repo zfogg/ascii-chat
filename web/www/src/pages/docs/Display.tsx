@@ -1,19 +1,19 @@
 import { Heading } from "@ascii-chat/shared/components";
 import { SITES } from "@ascii-chat/shared/utils";
 import { useEffect } from "react";
-import { Footer, AsciiChatHead } from "../../components";
-import { setBreadcrumbSchema, useScrollToHash } from "../../utils";
-import { pageMetadata } from "../../metadata";
+import { AsciiChatHead, Footer } from "../../components";
 import {
-  ImportantNotesSection,
-  RenderModesSection,
+  AnimationsEffectsSection,
   ASCIIPalettesSection,
   ColorFiltersSection,
-  AnimationsEffectsSection,
   FramerateSection,
-  VideoTransformsSection,
+  ImportantNotesSection,
   QuickReferenceSection,
+  RenderModesSection,
+  VideoTransformsSection,
 } from "../../components/docs/display";
+import { pageMetadata } from "../../metadata";
+import { setBreadcrumbSchema, useScrollToHash } from "../../utils";
 
 export default function Display() {
   useScrollToHash(100);
@@ -38,8 +38,7 @@ export default function Display() {
               <span className="text-fuchsia-400">🎨</span> Display & Rendering
             </Heading>
             <p className="text-lg sm:text-xl text-gray-300">
-              Render modes, palettes, color filters, animations, framerate, and
-              video transforms
+              Render modes, palettes, color filters, animations, framerate, and video transforms
             </p>
           </header>
 

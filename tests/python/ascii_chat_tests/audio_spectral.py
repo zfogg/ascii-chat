@@ -1,4 +1,5 @@
 """ctypes and NumPy helpers for the native spectral processor."""
+
 import ctypes as c
 import os
 from pathlib import Path

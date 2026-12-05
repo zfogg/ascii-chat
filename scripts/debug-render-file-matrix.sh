@@ -24,19 +24,19 @@ echo ""
 # Generate PNG with matrix font
 echo "[2/4] Generating PNG with matrix font + test pattern..."
 ./"$BUILD_DIR"/bin/ascii-chat --log-level debug mirror \
-  --snapshot --snapshot-delay 0 \
-  --test-pattern \
-  --matrix \
-  --render-file "$OUTPUT_PNG" \
-  --splash-screen=false \
-  2>&1 | tee "$LOG_FILE" | grep -E "(MATRIX|Scaling|Final dims|Font resolved)" || true
+	--snapshot --snapshot-delay 0 \
+	--test-pattern \
+	--matrix \
+	--render-file "$OUTPUT_PNG" \
+	--splash-screen=false \
+	2>&1 | tee "$LOG_FILE" | grep -E "(MATRIX|Scaling|Final dims|Font resolved)" || true
 echo "✓ PNG generated: $OUTPUT_PNG"
 echo ""
 
 # Check if file exists and has content
 if [ ! -f "$OUTPUT_PNG" ]; then
-  echo "✗ ERROR: Output file not created!"
-  exit 1
+	echo "✗ ERROR: Output file not created!"
+	exit 1
 fi
 
 FILE_SIZE=$(stat -f%z "$OUTPUT_PNG" 2>/dev/null || stat -c%s "$OUTPUT_PNG" 2>/dev/null)
@@ -60,7 +60,8 @@ MEAN_COLOR=$(identify -format "%[fx:mean.r*255],%[fx:mean.g*255],%[fx:mean.b*255
 echo "  Mean RGB: $MEAN_COLOR"
 
 # Check if all black (R,G,B all close to 0)
-IS_BLACK=$(uv run --project "$(dirname "$0")/../tests/python/ascii_chat_tests" --frozen python - << 'EOF'
+IS_BLACK=$(
+	uv run --project "$(dirname "$0")/../tests/python/ascii_chat_tests" --frozen python - <<'EOF'
 import re
 try:
     colors = "$MEAN_COLOR"
@@ -87,9 +88,9 @@ convert "$OUTPUT_PNG" -colors 8 histogram:- 2>/dev/null | identify - 2>/dev/null
 echo ""
 echo "=== Summary ==="
 if [ "$UNIQUE_COLORS" -lt 3 ]; then
-  echo "⚠ WARNING: Very few unique colors ($UNIQUE_COLORS) - may still be all black or nearly black"
+	echo "⚠ WARNING: Very few unique colors ($UNIQUE_COLORS) - may still be all black or nearly black"
 else
-  echo "✓ Good: Multiple colors detected ($UNIQUE_COLORS unique colors)"
+	echo "✓ Good: Multiple colors detected ($UNIQUE_COLORS unique colors)"
 fi
 
 echo ""

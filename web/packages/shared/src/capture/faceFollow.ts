@@ -35,7 +35,7 @@ export function configureFaceFollow(
       delete canvas.dataset["faceFollow"];
       delete canvas.dataset["faceFollowTick"];
     }
-  } else
+  } else {
     captures.set(canvas, {
       options,
       values: [0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0],
@@ -44,6 +44,7 @@ export function configureFaceFollow(
       lastSample: -Infinity,
       lastDraw: 0,
     });
+  }
 }
 
 export function disposeFaceFollow(canvas: HTMLCanvasElement): void {
@@ -67,10 +68,10 @@ export function drawFaceFollow(
   const enabled = !!capture?.options.faceFollow;
   const debug = !!capture?.options.faceFollowDebug;
   if (
-    capture?.worker &&
-    !enabled &&
-    !debug &&
-    (capture.values[2] ?? 1) > 0.9999
+    capture?.worker
+    && !enabled
+    && !debug
+    && (capture.values[2] ?? 1) > 0.9999
   ) {
     capture.worker.terminate();
     capture.worker = undefined;
@@ -137,22 +138,21 @@ export function drawFaceFollow(
     capture.lastSample = now;
     // VideoFrames are short-lived objects; only persistent media elements indicate source changes.
     const stableSource = !("displayWidth" in source);
-    const identity =
-      source instanceof HTMLVideoElement
-        ? source.currentSrc || source.srcObject
-        : source;
-    let reset =
-      stableSource &&
-      (capture.source !== source || capture.sourceIdentity !== identity);
+    const identity = source instanceof HTMLVideoElement
+      ? source.currentSrc || source.srcObject
+      : source;
+    let reset = stableSource
+      && (capture.source !== source || capture.sourceIdentity !== identity);
     if (source instanceof HTMLVideoElement) {
       const previous = capture.lastMediaTime;
       const elapsed = (now - (capture.lastMediaTick ?? now)) / 1000;
       if (
-        previous !== undefined &&
-        (source.currentTime < previous - 0.1 ||
-          source.currentTime > previous + elapsed + 0.75)
-      )
+        previous !== undefined
+        && (source.currentTime < previous - 0.1
+          || source.currentTime > previous + elapsed + 0.75)
+      ) {
         reset = true;
+      }
       capture.lastMediaTime = source.currentTime;
       capture.lastMediaTick = now;
     }
@@ -186,16 +186,15 @@ export function drawFaceFollow(
     fh = 0,
     detected = 0,
   ] = capture.values;
-  const dimensions =
-    source instanceof HTMLVideoElement
-      ? [source.videoWidth, source.videoHeight]
-      : "displayWidth" in source
-        ? [source.displayWidth, source.displayHeight]
-        : source instanceof HTMLImageElement
-          ? [source.naturalWidth, source.naturalHeight]
-          : source instanceof SVGImageElement
-            ? [source.width.baseVal.value, source.height.baseVal.value]
-            : [Number(source.width), Number(source.height)];
+  const dimensions = source instanceof HTMLVideoElement
+    ? [source.videoWidth, source.videoHeight]
+    : "displayWidth" in source
+    ? [source.displayWidth, source.displayHeight]
+    : source instanceof HTMLImageElement
+    ? [source.naturalWidth, source.naturalHeight]
+    : source instanceof SVGImageElement
+    ? [source.width.baseVal.value, source.height.baseVal.value]
+    : [Number(source.width), Number(source.height)];
   const [width = canvas.width, height = canvas.height] = dimensions;
   context.drawImage(
     source,
@@ -214,10 +213,10 @@ export function drawFaceFollow(
     context.strokeStyle = "#ff0000";
     context.lineWidth = 2 * Math.max(3, canvas.width / 90);
     context.strokeRect(
-      (((fx + fw / 2) * width - side / 2 - x * width) / (w * width)) *
-        canvas.width,
-      (((fy + fh / 2) * height - side / 2 - y * height) / (h * height)) *
-        canvas.height,
+      (((fx + fw / 2) * width - side / 2 - x * width) / (w * width))
+        * canvas.width,
+      (((fy + fh / 2) * height - side / 2 - y * height) / (h * height))
+        * canvas.height,
       (side / (w * width)) * canvas.width,
       (side / (h * height)) * canvas.height,
     );

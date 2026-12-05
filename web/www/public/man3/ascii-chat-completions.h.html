@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>completions.h(3)</title>
   </head>
@@ -90,8 +90,7 @@
           <br />
           <p class="Pp">
             <b>asciichat_error_t</b> <b>completions_generate_for_shell</b> (<b
-              >completion_format_t</b
-            >
+            >completion_format_t</b>
             format, FILE *output)
             <br />
             Generate shell completions and write to output stream. const char *
@@ -113,8 +112,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           Auto-generated shell completions from options registry.
@@ -144,13 +142,13 @@ ascii-chat --completions powershell | Out-String | Invoke-Expression</pre>
         <dl class="Bl-tag">
           <dt>1.</dt>
           <dd>
-            <b>Format Enum</b> (<b>completion_format_t</b
-            ><b>): Identifies target shell</b>
+            <b>Format Enum</b> (<b>completion_format_t</b><b>): Identifies
+              target shell</b>
           </dd>
           <dt>2.</dt>
           <dd>
-            <b>Format Generators</b>: Shell-specific implementations
-            (<b>bash.c</b>, <b>fish.c</b>, etc.)
+            <b>Format Generators</b>: Shell-specific implementations (<b
+            >bash.c</b>, <b>fish.c</b>, etc.)
           </dd>
           <dt>3.</dt>
           <dd>
@@ -166,8 +164,8 @@ ascii-chat --completions powershell | Out-String | Invoke-Expression</pre>
             <b>options_registry_get_for_mode()</b><b> - Get options by mode</b>
           </li>
           <li>
-            <b>options_registry_find_by_name()</b
-            ><b> - Look up individual options</b>
+            <b>options_registry_find_by_name()</b><b>
+              - Look up individual options</b>
           </li>
           <li>
             Option descriptor fields (long_name, short_name, help_text,
@@ -185,8 +183,8 @@ ascii-chat --completions powershell | Out-String | Invoke-Expression</pre>
           <dd>Implement completions_generate_SHELL_NAME() function</dd>
           <dt>3.</dt>
           <dd>
-            Add case to <b>completions_generate_for_shell()</b
-            ><b> dispatcher</b>
+            Add case to <b>completions_generate_for_shell()</b><b>
+              dispatcher</b>
           </dd>
           <dt>4.</dt>
           <dd>Update completion_parse_shell_name() to recognize new shell</dd>
@@ -200,14 +198,12 @@ ascii-chat --completions powershell | Out-String | Invoke-Expression</pre>
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
-            <a class="permalink" href="#enum_"
-              >enum <b>completion_format_t</b></a
-            >
+            <a class="permalink" href="#enum_">enum <b
+              >completion_format_t</b></a>
           </h2>
           <p class="Pp">Supported shell completion formats.</p>
           <p class="Pp">
@@ -216,33 +212,33 @@ ascii-chat --completions powershell | Out-String | Invoke-Expression</pre>
           </p>
           <dl class="Bl-tag">
             <dt id="COMPLETION_FORMAT_BASH">
-              <a class="permalink" href="#COMPLETION_FORMAT_BASH"
-                ><b><i>COMPLETION_FORMAT_BASH </i></b></a
-              >
+              <a class="permalink" href="#COMPLETION_FORMAT_BASH"><b><i
+                  >COMPLETION_FORMAT_BASH
+                  </i></b></a>
             </dt>
             <dd>Bash shell completion</dd>
             <dt id="COMPLETION_FORMAT_FISH">
-              <a class="permalink" href="#COMPLETION_FORMAT_FISH"
-                ><b><i>COMPLETION_FORMAT_FISH </i></b></a
-              >
+              <a class="permalink" href="#COMPLETION_FORMAT_FISH"><b><i
+                  >COMPLETION_FORMAT_FISH
+                  </i></b></a>
             </dt>
             <dd>Fish shell completion</dd>
             <dt id="COMPLETION_FORMAT_ZSH">
-              <a class="permalink" href="#COMPLETION_FORMAT_ZSH"
-                ><b><i>COMPLETION_FORMAT_ZSH </i></b></a
-              >
+              <a class="permalink" href="#COMPLETION_FORMAT_ZSH"><b><i
+                  >COMPLETION_FORMAT_ZSH
+                  </i></b></a>
             </dt>
             <dd>Zsh shell completion</dd>
             <dt id="COMPLETION_FORMAT_POWERSHELL">
-              <a class="permalink" href="#COMPLETION_FORMAT_POWERSHELL"
-                ><b><i>COMPLETION_FORMAT_POWERSHELL </i></b></a
-              >
+              <a class="permalink" href="#COMPLETION_FORMAT_POWERSHELL"><b><i
+                  >COMPLETION_FORMAT_POWERSHELL
+                  </i></b></a>
             </dt>
             <dd>PowerShell completion</dd>
             <dt id="COMPLETION_FORMAT_UNKNOWN">
-              <a class="permalink" href="#COMPLETION_FORMAT_UNKNOWN"
-                ><b><i>COMPLETION_FORMAT_UNKNOWN </i></b></a
-              >
+              <a class="permalink" href="#COMPLETION_FORMAT_UNKNOWN"><b><i
+                  >COMPLETION_FORMAT_UNKNOWN
+                  </i></b></a>
             </dt>
             <dd>Unknown/invalid format</dd>
           </dl>
@@ -264,8 +260,7 @@ ascii-chat --completions powershell | Out-String | Invoke-Expression</pre>
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -357,8 +352,7 @@ ascii-chat --completions powershell | Out-String | Invoke-Expression</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> completions_generate_for_shell (<b
-              >completion_format_t</b
-            >
+            >completion_format_t</b>
             format, FILE * output)
           </h2>
           <p class="Pp">
@@ -422,11 +416,8 @@ ascii-chat --completions powershell | Out-String | Invoke-Expression</pre>
             <a
               class="permalink"
               href="#const_char_*_completions_get_shell_name_("
-              >const char * completions_get_shell_name (<b
-                >completion_format_t</b
-              >
-              format)</a
-            >
+            >const char * completions_get_shell_name (<b>completion_format_t</b>
+              format)</a>
           </h2>
           <p class="Pp">Get human-readable shell name for format.</p>
           <p class="Pp"><b>Parameters</b></p>

@@ -6,21 +6,22 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define THREAD_POOL_THREAD_NAME_COPY_BUFFER_SIZE 64
 
-#include <ascii-chat/thread_pool.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/log/log.h>
-#include <libplatform/thread.h>
-#include <libplatform/cond.h>
 #include <ascii-chat/debug/named.h>
-#include <string.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/thread_pool.h>
 #include <errno.h>
+#include <libplatform/cond.h>
+#include <libplatform/thread.h>
+#include <string.h>
 
 #ifndef _WIN32
-#include <signal.h>
 #include <pthread.h>
+#include <signal.h>
 #endif
 
-static void thread_pool_insert_entry_locked(thread_pool_t *pool, thread_pool_entry_t *entry) {
+static void thread_pool_insert_entry_locked(thread_pool_t *pool,
+                                            thread_pool_entry_t *entry) {
   if (!pool->threads || pool->threads->stop_id > entry->stop_id) {
     entry->next = pool->threads;
     pool->threads = entry;
@@ -53,9 +54,12 @@ static void *thread_pool_worker_thread(void *arg) {
     thread_pool_work_entry_t *work = NULL;
 
     // Wait for work or shutdown signal
-    log_debug("[ThreadPool] WORKER: About to lock pending_tasks for %s", pool->name);
+    log_debug("[ThreadPool] WORKER: About to lock pending_tasks for %s",
+              pool->name);
     mutex_lock(&pool->work_queue_mutex);
-    log_debug("[ThreadPool] WORKER: Locked pending_tasks for %s, checking for work", pool->name);
+    log_debug(
+        "[ThreadPool] WORKER: Locked pending_tasks for %s, checking for work",
+        pool->name);
 
     // Loop until we get work or shutdown is requested
     while (!pool->work_queue && !pool->shutdown_requested) {
@@ -121,13 +125,15 @@ thread_pool_t *thread_pool_create(const char *pool_name) {
   NAMED_REGISTER_THREAD_POOL(pool, pool->name, NULL);
 
   // Register sync primitives for debugging
-  NAMED_REGISTER_MUTEX(&pool->threads_mutex, "threads_mutex", (uintptr_t)(const void *)(pool));
+  NAMED_REGISTER_MUTEX(&pool->threads_mutex, "threads_mutex",
+                       (uintptr_t)(const void *)(pool));
 
   log_debug("Thread pool '%s' created (long-lived thread mode)", pool->name);
   return pool;
 }
 
-thread_pool_t *thread_pool_create_with_workers(const char *pool_name, size_t num_workers) {
+thread_pool_t *thread_pool_create_with_workers(const char *pool_name,
+                                               size_t num_workers) {
   if (num_workers == 0) {
     SET_ERRNO(ERROR_INVALID_PARAM, "num_workers must be > 0");
     return NULL;
@@ -179,7 +185,8 @@ thread_pool_t *thread_pool_create_with_workers(const char *pool_name, size_t num
 
   // Create worker threads
   for (size_t i = 0; i < num_workers; i++) {
-    thread_pool_entry_t *entry = SAFE_MALLOC(sizeof(thread_pool_entry_t), thread_pool_entry_t *);
+    thread_pool_entry_t *entry =
+        SAFE_MALLOC(sizeof(thread_pool_entry_t), thread_pool_entry_t *);
     if (!entry) {
       log_error("Failed to allocate worker entry %zu", i);
       thread_pool_destroy(pool);
@@ -191,10 +198,12 @@ thread_pool_t *thread_pool_create_with_workers(const char *pool_name, size_t num
     entry->stop_id = 0;
     entry->thread_func = thread_pool_worker_thread;
     entry->thread_arg = pool;
-    SAFE_SNPRINTF(entry->name, sizeof(entry->name), "%s_worker_%zu", pool->name, i);
+    SAFE_SNPRINTF(entry->name, sizeof(entry->name), "%s_worker_%zu", pool->name,
+                  i);
 
     // Create worker thread
-    if (platform_thread_create(&entry->thread, entry->name, thread_pool_worker_thread, pool) != 0) {
+    if (platform_thread_create(&entry->thread, entry->name,
+                               thread_pool_worker_thread, pool) != 0) {
       log_error("Failed to create worker thread %zu", i);
       SAFE_FREE(entry);
       thread_pool_destroy(pool);
@@ -209,17 +218,22 @@ thread_pool_t *thread_pool_create_with_workers(const char *pool_name, size_t num
     pool->thread_count++;
     mutex_unlock(&pool->threads_mutex);
 
-    log_debug("[ThreadPool] Created worker thread %zu for pool '%s'", i, pool->name);
+    log_debug("[ThreadPool] Created worker thread %zu for pool '%s'", i,
+              pool->name);
   }
 
   NAMED_REGISTER_THREAD_POOL(pool, pool->name, NULL);
 
   // Register sync primitives for debugging
-  NAMED_REGISTER_MUTEX(&pool->threads_mutex, "threads_mutex", (uintptr_t)(const void *)(pool));
-  NAMED_REGISTER_MUTEX(&pool->work_queue_mutex, "work_queue_mutex", (uintptr_t)(const void *)(pool));
-  NAMED_REGISTER_COND(&pool->work_available, "work_available", (uintptr_t)(const void *)(pool));
+  NAMED_REGISTER_MUTEX(&pool->threads_mutex, "threads_mutex",
+                       (uintptr_t)(const void *)(pool));
+  NAMED_REGISTER_MUTEX(&pool->work_queue_mutex, "work_queue_mutex",
+                       (uintptr_t)(const void *)(pool));
+  NAMED_REGISTER_COND(&pool->work_available, "work_available",
+                      (uintptr_t)(const void *)(pool));
 
-  log_info("[ThreadPool] Created work queue pool '%s' with %zu worker threads", pool->name, num_workers);
+  log_info("[ThreadPool] Created work queue pool '%s' with %zu worker threads",
+           pool->name, num_workers);
   return pool;
 }
 
@@ -228,13 +242,18 @@ void thread_pool_destroy(thread_pool_t *pool) {
     return;
   }
 
-  log_debug("Destroying thread pool '%s' (thread_count=%zu, work_queue_mode=%d)", pool->name, pool->thread_count, pool->is_work_queue_mode);
+  log_debug(
+      "Destroying thread pool '%s' (thread_count=%zu, work_queue_mode=%d)",
+      pool->name, pool->thread_count, pool->is_work_queue_mode);
 
   // Stop all threads first (if not already stopped)
   if (pool->thread_count > 0) {
-    log_debug("Thread pool '%s' has %zu threads, stopping them first", pool->name, pool->thread_count);
+    log_debug("Thread pool '%s' has %zu threads, stopping them first",
+              pool->name, pool->thread_count);
     thread_pool_stop_all(pool);
-    log_debug("After thread_pool_stop_all: pool->threads=%p, pool->thread_count=%zu", (void *)pool->threads, pool->thread_count);
+    log_debug(
+        "After thread_pool_stop_all: pool->threads=%p, pool->thread_count=%zu",
+        (void *)pool->threads, pool->thread_count);
   }
 
   mutex_lock(&pool->threads_mutex);
@@ -243,7 +262,9 @@ void thread_pool_destroy(thread_pool_t *pool) {
   if (threads_still_running) {
     // A timed-out thread still owns access to this pool. Retain the pool and
     // its synchronization objects so that worker cannot race freed memory.
-    log_error("Keeping thread pool '%s' alive because %zu worker thread(s) have not exited", pool->name, pool->thread_count);
+    log_error("Keeping thread pool '%s' alive because %zu worker thread(s) "
+              "have not exited",
+              pool->name, pool->thread_count);
     return;
   }
 
@@ -276,7 +297,9 @@ void thread_pool_destroy(thread_pool_t *pool) {
   log_debug("Thread pool destroyed (freed memory)");
 }
 
-asciichat_error_t thread_pool_queue_work(const char *name, thread_pool_t *pool, void *(*work_func)(void *), void *work_arg) {
+asciichat_error_t thread_pool_queue_work(const char *name, thread_pool_t *pool,
+                                         void *(*work_func)(void *),
+                                         void *work_arg) {
   if (!name) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "work name is required");
   }
@@ -286,7 +309,9 @@ asciichat_error_t thread_pool_queue_work(const char *name, thread_pool_t *pool, 
   }
 
   if (!pool->is_work_queue_mode) {
-    return SET_ERRNO(ERROR_INVALID_STATE, "Pool not in work queue mode. Use thread_pool_create_with_workers()");
+    return SET_ERRNO(
+        ERROR_INVALID_STATE,
+        "Pool not in work queue mode. Use thread_pool_create_with_workers()");
   }
 
   if (!work_func) {
@@ -294,7 +319,8 @@ asciichat_error_t thread_pool_queue_work(const char *name, thread_pool_t *pool, 
   }
 
   // Allocate work entry
-  thread_pool_work_entry_t *entry = SAFE_MALLOC(sizeof(thread_pool_work_entry_t), thread_pool_work_entry_t *);
+  thread_pool_work_entry_t *entry =
+      SAFE_MALLOC(sizeof(thread_pool_work_entry_t), thread_pool_work_entry_t *);
   if (!entry) {
     return SET_ERRNO(ERROR_MEMORY, "Failed to allocate work entry");
   }
@@ -320,22 +346,28 @@ asciichat_error_t thread_pool_queue_work(const char *name, thread_pool_t *pool, 
     last->next = entry;
   }
 
-  // Signal workers that work is available (WHILE HOLDING MUTEX to prevent lost wakeup race)
+  // Signal workers that work is available (WHILE HOLDING MUTEX to prevent lost
+  // wakeup race)
   cond_signal(&pool->work_available);
 
   mutex_unlock(&pool->work_queue_mutex);
 
-  log_dev("Queued work to pool '%s' (workers=%zu)", pool->name, pool->num_workers);
+  log_dev("Queued work to pool '%s' (workers=%zu)", pool->name,
+          pool->num_workers);
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t thread_pool_spawn(thread_pool_t *pool, void *(*thread_func)(void *), void *thread_arg, int stop_id, const char *thread_name) {
+asciichat_error_t thread_pool_spawn(thread_pool_t *pool,
+                                    void *(*thread_func)(void *),
+                                    void *thread_arg, int stop_id,
+                                    const char *thread_name) {
   if (!pool) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "pool is NULL");
   }
 
   if (pool->is_work_queue_mode) {
-    return SET_ERRNO(ERROR_INVALID_STATE, "Cannot spawn threads in work queue mode. Use thread_pool_queue_work()");
+    return SET_ERRNO(ERROR_INVALID_STATE, "Cannot spawn threads in work queue "
+                                          "mode. Use thread_pool_queue_work()");
   }
 
   if (!thread_func) {
@@ -343,7 +375,8 @@ asciichat_error_t thread_pool_spawn(thread_pool_t *pool, void *(*thread_func)(vo
   }
 
   // Allocate thread entry
-  thread_pool_entry_t *entry = SAFE_MALLOC(sizeof(thread_pool_entry_t), thread_pool_entry_t *);
+  thread_pool_entry_t *entry =
+      SAFE_MALLOC(sizeof(thread_pool_entry_t), thread_pool_entry_t *);
   if (!entry) {
     return SET_ERRNO(ERROR_MEMORY, "Failed to allocate thread pool entry");
   }
@@ -359,16 +392,19 @@ asciichat_error_t thread_pool_spawn(thread_pool_t *pool, void *(*thread_func)(vo
     SAFE_STRNCPY(entry->name, thread_name, sizeof(entry->name));
   } else {
     // Auto-generate name
-    SAFE_SNPRINTF(entry->name, sizeof(entry->name), "%s_worker_%d", pool->name, stop_id);
+    SAFE_SNPRINTF(entry->name, sizeof(entry->name), "%s_worker_%d", pool->name,
+                  stop_id);
   }
 
   // Create thread
-  if (platform_thread_create(&entry->thread, entry->name, thread_func, thread_arg) != 0) {
+  if (platform_thread_create(&entry->thread, entry->name, thread_func,
+                             thread_arg) != 0) {
     // Save name before freeing entry
     char thread_name_copy[THREAD_POOL_THREAD_NAME_COPY_BUFFER_SIZE];
     SAFE_STRNCPY(thread_name_copy, entry->name, sizeof(thread_name_copy));
     SAFE_FREE(entry);
-    return SET_ERRNO(ERROR_THREAD, "Failed to create thread '%s' in pool '%s'", thread_name_copy, pool->name);
+    return SET_ERRNO(ERROR_THREAD, "Failed to create thread '%s' in pool '%s'",
+                     thread_name_copy, pool->name);
   }
 
   // Add to thread list (sorted by stop_id)
@@ -391,7 +427,8 @@ asciichat_error_t thread_pool_spawn(thread_pool_t *pool, void *(*thread_func)(vo
   pool->thread_count++;
   mutex_unlock(&pool->threads_mutex);
 
-  log_debug("Spawned thread '%s' (stop_id=%d) in pool '%s' (total_threads=%zu)", entry->name, stop_id, pool->name, pool->thread_count);
+  log_debug("Spawned thread '%s' (stop_id=%d) in pool '%s' (total_threads=%zu)",
+            entry->name, stop_id, pool->name, pool->thread_count);
 
   return ASCIICHAT_OK;
 }
@@ -409,9 +446,11 @@ asciichat_error_t thread_pool_stop_all(thread_pool_t *pool) {
     return ASCIICHAT_OK;
   }
 
-  log_debug("Stopping %zu threads in pool '%s' in stop_id order", pool->thread_count, pool->name);
+  log_debug("Stopping %zu threads in pool '%s' in stop_id order",
+            pool->thread_count, pool->name);
 
-  // For work queue mode, signal workers to shutdown (BEFORE releasing the mutex to prevent new work)
+  // For work queue mode, signal workers to shutdown (BEFORE releasing the mutex
+  // to prevent new work)
   if (pool->is_work_queue_mode) {
     mutex_lock(&pool->work_queue_mutex);
     pool->shutdown_requested = true;
@@ -425,27 +464,35 @@ asciichat_error_t thread_pool_stop_all(thread_pool_t *pool) {
   pool->threads = NULL;
   pool->thread_count = 0;
 
-  // Release mutex BEFORE joining threads to prevent deadlock if workers need to acquire it
+  // Release mutex BEFORE joining threads to prevent deadlock if workers need to
+  // acquire it
   mutex_unlock(&pool->threads_mutex);
 
   // Now join threads (WITHOUT holding the mutex to prevent deadlock)
   thread_pool_entry_t *entry = threads_to_join;
   int joined_count = 0, freed_count = 0, still_running_count = 0;
   thread_pool_entry_t *still_running = NULL;
-  const uint64_t THREAD_JOIN_TIMEOUT_NS = 2 * 1000000000ULL; // 2 second timeout per thread
+  const uint64_t THREAD_JOIN_TIMEOUT_NS =
+      2 * 1000000000ULL; // 2 second timeout per thread
 
   while (entry) {
-    log_debug("Joining thread '%s' (stop_id=%d) in pool '%s' with 2s timeout", entry->name, entry->stop_id, pool->name);
+    log_debug("Joining thread '%s' (stop_id=%d) in pool '%s' with 2s timeout",
+              entry->name, entry->stop_id, pool->name);
     thread_pool_entry_t *next = entry->next;
 
     // A timed-out worker may still access its pool and arguments. Keep its
     // entry tracked so later shutdown can join it before freeing those objects.
-    int join_result = thread_join_timeout(&entry->thread, NULL, THREAD_JOIN_TIMEOUT_NS);
+    int join_result =
+        thread_join_timeout(&entry->thread, NULL, THREAD_JOIN_TIMEOUT_NS);
     if (join_result != 0) {
       if (join_result == ETIMEDOUT) {
-        log_warn("Thread '%s' (stop_id=%d) did not exit within 2s timeout; retaining its pool entry.", entry->name, entry->stop_id);
+        log_warn("Thread '%s' (stop_id=%d) did not exit within 2s timeout; "
+                 "retaining its pool entry.",
+                 entry->name, entry->stop_id);
       } else {
-        log_error("Failed to join thread '%s' in pool '%s' (error %d); retaining its pool entry", entry->name, pool->name, join_result);
+        log_error("Failed to join thread '%s' in pool '%s' (error %d); "
+                  "retaining its pool entry",
+                  entry->name, pool->name, join_result);
       }
       entry->next = still_running;
       still_running = entry;
@@ -456,7 +503,8 @@ asciichat_error_t thread_pool_stop_all(thread_pool_t *pool) {
       joined_count++;
     }
 
-    log_debug("Freeing thread_pool_entry '%s' at %p", entry->name, (void *)entry);
+    log_debug("Freeing thread_pool_entry '%s' at %p", entry->name,
+              (void *)entry);
     SAFE_FREE(entry);
     freed_count++;
     entry = next;
@@ -477,7 +525,8 @@ asciichat_error_t thread_pool_stop_all(thread_pool_t *pool) {
 
   log_debug("All threads stopped in pool '%s'", pool->name);
   if (still_running_count > 0) {
-    return SET_ERRNO(ERROR_THREAD, "%d thread(s) in pool '%s' did not stop", still_running_count, pool->name);
+    return SET_ERRNO(ERROR_THREAD, "%d thread(s) in pool '%s' did not stop",
+                     still_running_count, pool->name);
   }
   return ASCIICHAT_OK;
 }
@@ -512,7 +561,8 @@ asciichat_error_t thread_pool_interrupt_all(thread_pool_t *pool, int sig) {
     return ASCIICHAT_OK;
   }
 
-  log_debug("Sending signal %d to %zu threads in pool '%s'", sig, pool->thread_count, pool->name);
+  log_debug("Sending signal %d to %zu threads in pool '%s'", sig,
+            pool->thread_count, pool->name);
 
   // Iterate through all threads and send signal
   thread_pool_entry_t *entry = pool->threads;
@@ -522,7 +572,8 @@ asciichat_error_t thread_pool_interrupt_all(thread_pool_t *pool, int sig) {
   while (entry) {
     // pthread_kill returns 0 on success, non-zero error code on failure
     if (pthread_kill(entry->thread, sig) != 0) {
-      log_warn("Failed to send signal %d to thread '%s' in pool '%s'", sig, entry->name, pool->name);
+      log_warn("Failed to send signal %d to thread '%s' in pool '%s'", sig,
+               entry->name, pool->name);
       failed_count++;
     } else {
       sent_count++;
@@ -532,15 +583,19 @@ asciichat_error_t thread_pool_interrupt_all(thread_pool_t *pool, int sig) {
 
   mutex_unlock(&pool->threads_mutex);
 
-  log_debug("Sent signal %d to %d/%zu threads in pool '%s' (%d failures)", sig, sent_count, pool->thread_count, pool->name, failed_count);
+  log_debug("Sent signal %d to %d/%zu threads in pool '%s' (%d failures)", sig,
+            sent_count, pool->thread_count, pool->name, failed_count);
 
   if (failed_count > 0 && sent_count == 0) {
-    return SET_ERRNO(ERROR_THREAD, "Failed to send signal to any threads in pool '%s'", pool->name);
+    return SET_ERRNO(ERROR_THREAD,
+                     "Failed to send signal to any threads in pool '%s'",
+                     pool->name);
   }
 
   return ASCIICHAT_OK;
 #else
-  // Windows: no pthread_kill equivalent needed - socket_shutdown() is sufficient
+  // Windows: no pthread_kill equivalent needed - socket_shutdown() is
+  // sufficient
   (void)sig; // Unused on Windows
   log_debug("no-op on Windows (socket shutdown is sufficient)");
   return ASCIICHAT_OK;

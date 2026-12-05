@@ -54,8 +54,8 @@ The build system should automatically sign with `get-task-allow` entitlement. If
 ```bash
 # Manual signing (use your identity)
 codesign -s "Your Developer ID" \
-    --entitlements src/tooling/query/query.entitlements \
-    ./build/bin/ascii-query-server
+	--entitlements src/tooling/query/query.entitlements \
+	./build/bin/ascii-query-server
 ```
 
 **Linux - ptrace restrictions**:
@@ -66,13 +66,14 @@ cat /proc/sys/kernel/yama/ptrace_scope
 
 # If 1 (restricted), either:
 # Option 1: Run as root
-sudo ./build/bin/ascii-query-server --attach <pid> --port 9999
+sudo ./build/bin/ascii-query-server --attach 9999 <pid >--port
 
 # Option 2: Temporarily allow (requires root)
 echo 0 | sudo tee /proc/sys/kernel/yama/ptrace_scope
 
 # Option 3: Use PR_SET_PTRACER in target (if you control it)
-prctl(PR_SET_PTRACER, PR_SET_PTRACER_ANY);
+prctl
+(PR_SET_PTRACER, PR_SET_PTRACER_ANY)
 ```
 
 **Docker**:
@@ -115,9 +116,9 @@ pkill -f ascii-query-server
 
    ```c
    void foo() {
-       int x = 10;  // Query x here (line 2)
-       // ...
-   }  // x not in scope after this
+     int x = 10; // Query x here (line 2)
+                 // ...
+   } // x not in scope after this
    ```
 
 3. **Typo in variable name** - Check spelling and case
@@ -198,8 +199,8 @@ If severely impacted:
 xcode-select --install
 
 # Linux - Install LLDB development package
-sudo apt install lldb liblldb-dev  # Ubuntu/Debian
-sudo dnf install lldb-devel        # Fedora
+sudo apt install lldb liblldb-dev # Ubuntu/Debian
+sudo dnf install lldb-devel       # Fedora
 ```
 
 ### Query tool not built
@@ -251,8 +252,8 @@ Run as Administrator, or ensure target was started by same user.
 ### Enable debug logging
 
 ```bash
-export LOG_LEVEL=0  # DEBUG level
-./build/bin/ascii-query-server --attach <pid> --port 9999
+export LOG_LEVEL=0 # DEBUG level
+./build/bin/ascii-query-server --attach 9999 <pid >--port
 ```
 
 ### Check controller health

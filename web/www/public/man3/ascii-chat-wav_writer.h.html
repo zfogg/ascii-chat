@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>wav_writer.h(3)</title>
   </head>
@@ -89,13 +89,11 @@
             int sample_rate, int channels)
             <br />
             Open WAV file for writing. int <b>wav_writer_write</b> (<b
-              >wav_writer_t</b
-            >
+            >wav_writer_t</b>
             *writer, const float *samples, int num_samples)
             <br />
             Write audio samples to WAV file. void <b>wav_writer_close</b> (<b
-              >wav_writer_t</b
-            >
+            >wav_writer_t</b>
             *writer)
             <br />
             Close WAV file and finalize header. <b>bool</b>
@@ -109,8 +107,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Simple WAV file writer for audio debugging.</p>
         <p class="Pp">
@@ -122,8 +119,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>bool</b> wav_dump_enabled (void )</h2>
@@ -152,8 +148,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_wav_writer_close_(">
             <a class="permalink" href="#void_wav_writer_close_("
-              >void wav_writer_close (<b>wav_writer_t</b> * writer)</a
-            >
+            >void wav_writer_close (<b>wav_writer_t</b> * writer)</a>
           </h2>
           <p class="Pp">Close WAV file and finalize header.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -282,9 +277,8 @@
         <section class="Ss">
           <h2 class="Ss" id="int_wav_writer_write_(">
             <a class="permalink" href="#int_wav_writer_write_("
-              >int wav_writer_write (<b>wav_writer_t</b> * writer, const float *
-              samples, int num_samples)</a
-            >
+            >int wav_writer_write (<b>wav_writer_t</b> * writer, const float *
+              samples, int num_samples)</a>
           </h2>
           <p class="Pp">Write audio samples to WAV file.</p>
           <p class="Pp"><b>Parameters</b></p>

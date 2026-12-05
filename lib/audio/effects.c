@@ -7,9 +7,7 @@
 #endif
 
 // Utility functions
-float db_to_linear(float db) {
-  return powf(10.0f, db / 20.0f);
-}
+float db_to_linear(float db) { return powf(10.0f, db / 20.0f); }
 
 float linear_to_db(float linear) {
   return 20.0f * log10f(fmaxf(linear, 1e-12f));
@@ -34,10 +32,13 @@ void compressor_init(compressor_t *comp, float sample_rate) {
   // Set default parameters with 0dB makeup gain (unity)
   // Soft clip at 0.7 provides 3dB headroom to prevent hard clipping
   // Ducking and crowd scaling naturally reduce volume, no compensation needed
-  compressor_set_params(comp, -10.0f, 4.0f, 10 * NS_PER_MS_INT, 100 * NS_PER_MS_INT, 0.0f);
+  compressor_set_params(comp, -10.0f, 4.0f, 10 * NS_PER_MS_INT,
+                        100 * NS_PER_MS_INT, 0.0f);
 }
 
-void compressor_set_params(compressor_t *comp, float threshold_dB, float ratio, uint64_t attack_ns, uint64_t release_ns, float makeup_dB) {
+void compressor_set_params(compressor_t *comp, float threshold_dB, float ratio,
+                           uint64_t attack_ns, uint64_t release_ns,
+                           float makeup_dB) {
   comp->threshold_dB = threshold_dB;
   comp->ratio = ratio;
   comp->attack_ns = attack_ns;
@@ -49,10 +50,12 @@ void compressor_set_params(compressor_t *comp, float threshold_dB, float ratio, 
   float attack_tau = (float)attack_ns / (float)NS_PER_SEC;
   float release_tau = (float)release_ns / (float)NS_PER_SEC;
   comp->attack_coeff = expf(-1.0f / (attack_tau * comp->sample_rate + 1e-12f));
-  comp->release_coeff = expf(-1.0f / (release_tau * comp->sample_rate + 1e-12f));
+  comp->release_coeff =
+      expf(-1.0f / (release_tau * comp->sample_rate + 1e-12f));
 }
 
-static float compressor_gain_reduction_db(const compressor_t *comp, float level_dB) {
+static float compressor_gain_reduction_db(const compressor_t *comp,
+                                          float level_dB) {
   float over = level_dB - comp->threshold_dB;
   float knee = comp->knee_dB;
 
@@ -75,9 +78,11 @@ float compressor_process_sample(compressor_t *comp, float sidechain) {
 
   // Update envelope with attack/release
   if (x > comp->envelope)
-    comp->envelope = comp->attack_coeff * comp->envelope + (1.0f - comp->attack_coeff) * x;
+    comp->envelope =
+        comp->attack_coeff * comp->envelope + (1.0f - comp->attack_coeff) * x;
   else
-    comp->envelope = comp->release_coeff * comp->envelope + (1.0f - comp->release_coeff) * x;
+    comp->envelope =
+        comp->release_coeff * comp->envelope + (1.0f - comp->release_coeff) * x;
 
   // Calculate gain reduction
   float level_dB = linear_to_db(comp->envelope);
@@ -86,9 +91,11 @@ float compressor_process_sample(compressor_t *comp, float sidechain) {
 
   // Smooth gain changes
   if (target_lin < comp->gain_lin)
-    comp->gain_lin = comp->attack_coeff * comp->gain_lin + (1.0f - comp->attack_coeff) * target_lin;
+    comp->gain_lin = comp->attack_coeff * comp->gain_lin +
+                     (1.0f - comp->attack_coeff) * target_lin;
   else
-    comp->gain_lin = comp->release_coeff * comp->gain_lin + (1.0f - comp->release_coeff) * target_lin;
+    comp->gain_lin = comp->release_coeff * comp->gain_lin +
+                     (1.0f - comp->release_coeff) * target_lin;
 
   return comp->gain_lin;
 }
@@ -109,10 +116,13 @@ void noise_gate_init(noise_gate_t *gate, float sample_rate) {
   // Default parameters
   // Slower attack (10ms) prevents clicking artifacts during gate transitions
   // threshold=0.01, attack=10ms, release=50ms, hysteresis=0.9
-  noise_gate_set_params(gate, 0.01f, 10 * NS_PER_MS_INT, 50 * NS_PER_MS_INT, 0.9f);
+  noise_gate_set_params(gate, 0.01f, 10 * NS_PER_MS_INT, 50 * NS_PER_MS_INT,
+                        0.9f);
 }
 
-void noise_gate_set_params(noise_gate_t *gate, float threshold, uint64_t attack_ns, uint64_t release_ns, float hysteresis) {
+void noise_gate_set_params(noise_gate_t *gate, float threshold,
+                           uint64_t attack_ns, uint64_t release_ns,
+                           float hysteresis) {
   if (!gate)
     return;
 
@@ -122,14 +132,18 @@ void noise_gate_set_params(noise_gate_t *gate, float threshold, uint64_t attack_
   gate->hysteresis = hysteresis;
 
   // Calculate coefficients for envelope follower
-  // Using exponential moving average: coeff = 1 - exp(-1 / (time_s * sample_rate))
+  // Using exponential moving average: coeff = 1 - exp(-1 / (time_s *
+  // sample_rate))
   float attack_s = (float)attack_ns / (float)NS_PER_SEC;
   float release_s = (float)release_ns / (float)NS_PER_SEC;
-  gate->attack_coeff = 1.0f - expf(-1.0f / (attack_s * gate->sample_rate + 1e-12f));
-  gate->release_coeff = 1.0f - expf(-1.0f / (release_s * gate->sample_rate + 1e-12f));
+  gate->attack_coeff =
+      1.0f - expf(-1.0f / (attack_s * gate->sample_rate + 1e-12f));
+  gate->release_coeff =
+      1.0f - expf(-1.0f / (release_s * gate->sample_rate + 1e-12f));
 }
 
-float noise_gate_process_sample(noise_gate_t *gate, float input, float peak_amplitude) {
+float noise_gate_process_sample(noise_gate_t *gate, float input,
+                                float peak_amplitude) {
   if (!gate)
     return input;
 
@@ -137,7 +151,8 @@ float noise_gate_process_sample(noise_gate_t *gate, float input, float peak_ampl
   float target;
   if (gate->gate_open) {
     // Gate is open - use lower threshold (hysteresis) to close
-    target = (peak_amplitude > gate->threshold * gate->hysteresis) ? 1.0f : 0.0f;
+    target =
+        (peak_amplitude > gate->threshold * gate->hysteresis) ? 1.0f : 0.0f;
   } else {
     // Gate is closed - use normal threshold to open
     target = (peak_amplitude > gate->threshold) ? 1.0f : 0.0f;
@@ -147,14 +162,16 @@ float noise_gate_process_sample(noise_gate_t *gate, float input, float peak_ampl
   gate->gate_open = (target > 0.5f);
 
   // Update envelope with appropriate coefficient
-  float coeff = (target > gate->envelope) ? gate->attack_coeff : gate->release_coeff;
+  float coeff =
+      (target > gate->envelope) ? gate->attack_coeff : gate->release_coeff;
   gate->envelope += coeff * (target - gate->envelope);
 
   // Apply gate
   return input * gate->envelope;
 }
 
-void noise_gate_process_buffer(noise_gate_t *gate, float *buffer, int num_samples) {
+void noise_gate_process_buffer(noise_gate_t *gate, float *buffer,
+                               int num_samples) {
   if (!gate || !buffer || num_samples <= 0)
     return;
 
@@ -182,7 +199,8 @@ bool noise_gate_is_open(const noise_gate_t *gate) {
  * ============================================================================
  */
 
-void highpass_filter_init(highpass_filter_t *filter, float cutoff_hz, float sample_rate) {
+void highpass_filter_init(highpass_filter_t *filter, float cutoff_hz,
+                          float sample_rate) {
   if (!filter)
     return;
 
@@ -210,7 +228,8 @@ float highpass_filter_process_sample(highpass_filter_t *filter, float input) {
 
   // First-order high-pass filter
   // y[n] = alpha * (y[n-1] + x[n] - x[n-1])
-  float output = filter->alpha * (filter->prev_output + input - filter->prev_input);
+  float output =
+      filter->alpha * (filter->prev_output + input - filter->prev_input);
 
   filter->prev_input = input;
   filter->prev_output = output;
@@ -218,7 +237,8 @@ float highpass_filter_process_sample(highpass_filter_t *filter, float input) {
   return output;
 }
 
-void highpass_filter_process_buffer(highpass_filter_t *filter, float *buffer, int num_samples) {
+void highpass_filter_process_buffer(highpass_filter_t *filter, float *buffer,
+                                    int num_samples) {
   if (!filter || !buffer || num_samples <= 0)
     return;
 
@@ -232,7 +252,8 @@ void highpass_filter_process_buffer(highpass_filter_t *filter, float *buffer, in
  * ============================================================================
  */
 
-void lowpass_filter_init(lowpass_filter_t *filter, float cutoff_hz, float sample_rate) {
+void lowpass_filter_init(lowpass_filter_t *filter, float cutoff_hz,
+                         float sample_rate) {
   if (!filter)
     return;
 
@@ -260,14 +281,16 @@ float lowpass_filter_process_sample(lowpass_filter_t *filter, float input) {
     return input;
 
   // First-order IIR low-pass filter: y[n] = alpha * x[n] + (1 - alpha) * y[n-1]
-  float output = filter->alpha * input + (1.0f - filter->alpha) * filter->prev_output;
+  float output =
+      filter->alpha * input + (1.0f - filter->alpha) * filter->prev_output;
 
   filter->prev_output = output;
 
   return output;
 }
 
-void lowpass_filter_process_buffer(lowpass_filter_t *filter, float *buffer, int num_samples) {
+void lowpass_filter_process_buffer(lowpass_filter_t *filter, float *buffer,
+                                   int num_samples) {
   if (!filter || !buffer || num_samples <= 0)
     return;
 
@@ -285,16 +308,19 @@ float soft_clip(float sample, float threshold, float steepness) {
   if (sample > threshold) {
     // Soft clip positive values using tanh curve
     // Maps samples above threshold asymptotically toward 1.0
-    return threshold + (1.0f - threshold) * tanhf((sample - threshold) * steepness);
+    return threshold +
+           (1.0f - threshold) * tanhf((sample - threshold) * steepness);
   }
   if (sample < -threshold) {
     // Soft clip negative values symmetrically
-    return -threshold + (-1.0f + threshold) * tanhf((sample + threshold) * steepness);
+    return -threshold +
+           (-1.0f + threshold) * tanhf((sample + threshold) * steepness);
   }
   return sample;
 }
 
-void soft_clip_buffer(float *buffer, int num_samples, float threshold, float steepness) {
+void soft_clip_buffer(float *buffer, int num_samples, float threshold,
+                      float steepness) {
   if (!buffer || num_samples <= 0)
     return;
 
@@ -325,9 +351,7 @@ int16_t float_to_int16(float sample) {
   return (int16_t)(sample * 32767.0f);
 }
 
-float int16_to_float(int16_t sample) {
-  return (float)sample / 32768.0f;
-}
+float int16_to_float(int16_t sample) { return (float)sample / 32768.0f; }
 
 void buffer_float_to_int16(const float *src, int16_t *dst, int count) {
   if (!src || !dst || count <= 0)
@@ -390,7 +414,8 @@ void fade_buffer_smooth(float *buffer, int count, bool fade_in) {
   }
 }
 
-void copy_buffer_with_gain(const float *src, float *dst, int count, float gain) {
+void copy_buffer_with_gain(const float *src, float *dst, int count,
+                           float gain) {
   if (!src || !dst || count <= 0)
     return;
 

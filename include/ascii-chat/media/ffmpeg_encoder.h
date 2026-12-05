@@ -5,30 +5,34 @@
  *
  * @section ffmpeg_encoder_overview Overview
  *
- * The FFmpeg encoder provides a simple interface for encoding video frames or images
- * to disk. The encoder automatically detects the output format and codec from the file
- * extension, handling all necessary color space conversions and encoder configuration.
+ * The FFmpeg encoder provides a simple interface for encoding video frames or
+ * images to disk. The encoder automatically detects the output format and codec
+ * from the file extension, handling all necessary color space conversions and
+ * encoder configuration.
  *
  * **Input format:** RGBA (8-bit per channel, 32-bit per pixel)
  * **Output:** File on disk with automatic format/codec detection
  *
  * @section ffmpeg_encoder_formats Supported Formats & Codecs
  *
- * | Extension | Container | Video Codec | Audio Codec | Pixel Format | Use Case |
+ * | Extension | Container | Video Codec | Audio Codec | Pixel Format | Use Case
+ * |
  * |---|---|---|---|---|---|
- * | .mp4, .mov | MP4 | H.264 | AAC | YUV420P | General streaming, web playback |
- * | .mkv | Matroska | H.264 | AAC | YUV420P | High-quality archival, flexible codecs |
- * | .webm | WebM | VP9 | Opus | YUV420P | Web-optimized streaming, best compression |
- * | .avi | AVI | MPEG-4 | PCM | YUV420P | Legacy format, older systems |
- * | .flv | Flash | H.264 | AAC | YUV420P | Flash video, streaming history |
- * | .ogv, .ogg | Ogg | Theora | Vorbis | YUV420P | Free/open-source streaming |
- * | .3gp | 3GP | H.264 | AAC | YUV420P | Mobile devices, low bitrate |
- * | .gif | GIF | GIF | None | Palette | Animated clips, social media |
- * | .png | Image | PNG | None | RGB24 | Lossless still images, single frame |
- * | .jpg, .jpeg | Image | MJPEG | None | YUVJ420P | Lossy still images, single frame |
+ * | .mp4, .mov | MP4 | H.264 | AAC | YUV420P | General streaming, web playback
+ * | | .mkv | Matroska | H.264 | AAC | YUV420P | High-quality archival, flexible
+ * codecs | | .webm | WebM | VP9 | Opus | YUV420P | Web-optimized streaming,
+ * best compression | | .avi | AVI | MPEG-4 | PCM | YUV420P | Legacy format,
+ * older systems | | .flv | Flash | H.264 | AAC | YUV420P | Flash video,
+ * streaming history | | .ogv, .ogg | Ogg | Theora | Vorbis | YUV420P |
+ * Free/open-source streaming | | .3gp | 3GP | H.264 | AAC | YUV420P | Mobile
+ * devices, low bitrate | | .gif | GIF | GIF | None | Palette | Animated clips,
+ * social media | | .png | Image | PNG | None | RGB24 | Lossless still images,
+ * single frame | | .jpg, .jpeg | Image | MJPEG | None | YUVJ420P | Lossy still
+ * images, single frame |
  *
  * **Default format:** MP4 (if extension not recognized)
- * **Audio:** Automatically selected based on container; image formats are audio-free
+ * **Audio:** Automatically selected based on container; image formats are
+ * audio-free
  *
  * @section ffmpeg_encoder_options Encoder Options & Quality Tradeoffs
  *
@@ -43,7 +47,8 @@
  * - Conversion method: libswscale with SWS_BICUBIC algorithm
  * - SWS_BICUBIC: Bicubic interpolation offering good quality-to-speed balance
  * - Pixel format selection:
- *   - YUV420P: Video formats (H.264, VP9, MPEG-4) — standard ITU-R BT.601 conversion
+ *   - YUV420P: Video formats (H.264, VP9, MPEG-4) — standard ITU-R BT.601
+ * conversion
  *   - YUVJ420P: JPEG-based formats (MJPEG) — uses full-range YUV (0-255)
  *   - RGB24: Lossless formats (PNG, GIF) — preserves exact RGB values
  *
@@ -56,7 +61,8 @@
  *
  * **Single-Frame Image Handling:**
  * - PNG and JPEG formats (`.png`, `.jpg`, `.jpeg`) output only one frame
- * - Multiple ffmpeg_encoder_write_frame() calls write subsequent frames to the same file
+ * - Multiple ffmpeg_encoder_write_frame() calls write subsequent frames to the
+ * same file
  * - Useful for snapshots or periodic frame capture
  *
  * @section ffmpeg_encoder_usage Usage Examples
@@ -64,8 +70,8 @@
  * **Encode video to MP4 (default format):**
  * @code
  * ffmpeg_encoder_t *enc;
- * asciichat_error_t err = ffmpeg_encoder_create("output.mp4", 1920, 1080, 30, &enc);
- * if (err != ASCIICHAT_OK) {
+ * asciichat_error_t err = ffmpeg_encoder_create("output.mp4", 1920, 1080, 30,
+ * &enc); if (err != ASCIICHAT_OK) {
  *     // Handle error
  * }
  *
@@ -117,7 +123,8 @@
  *
  * **2. Memory Management:**
  * - Input frame data is NOT owned by encoder — caller must manage
- * - Output file is owned by encoder and written/closed by ffmpeg_encoder_destroy()
+ * - Output file is owned by encoder and written/closed by
+ * ffmpeg_encoder_destroy()
  * - All resources freed in ffmpeg_encoder_destroy() — always call it
  *
  * **3. Error Recovery:**
@@ -151,13 +158,16 @@
  *
  * **Bitrate Impact on Quality:**
  * - Default bitrate is calculated for acceptable quality at various resolutions
- * - For critical content (e.g., document sharing), consider PNG for single frames
- * - For streaming, MP4 H.264 offers best balance of quality, compatibility, and size
- * - VP9 recommended for highest quality requirements when file size isn't critical
+ * - For critical content (e.g., document sharing), consider PNG for single
+ * frames
+ * - For streaming, MP4 H.264 offers best balance of quality, compatibility, and
+ * size
+ * - VP9 recommended for highest quality requirements when file size isn't
+ * critical
  */
 #pragma once
-#include <stdint.h>
 #include <ascii-chat/asciichat_errno.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -168,15 +178,18 @@ typedef struct ffmpeg_encoder_s ffmpeg_encoder_t;
 /**
  * Create and initialize a video/image encoder.
  *
- * The output format and codec are automatically determined from the file extension.
- * See @ref ffmpeg_encoder_formats for supported formats.
+ * The output format and codec are automatically determined from the file
+ * extension. See @ref ffmpeg_encoder_formats for supported formats.
  *
- * **Bitrate:** Automatically calculated from resolution (~1 Mbps per megapixel, clamped to 500-5000 kbps).
+ * **Bitrate:** Automatically calculated from resolution (~1 Mbps per megapixel,
+ * clamped to 500-5000 kbps).
  *
- * **Color Space:** Input is expected in RGBA format. Internal conversion to the appropriate
- * output pixel format (YUV420P for video, RGB24 for PNG, YUVJ420P for JPEG) is handled automatically.
+ * **Color Space:** Input is expected in RGBA format. Internal conversion to the
+ * appropriate output pixel format (YUV420P for video, RGB24 for PNG, YUVJ420P
+ * for JPEG) is handled automatically.
  *
- * @param output_path Path to the output file (extension determines format and codec)
+ * @param output_path Path to the output file (extension determines format and
+ * codec)
  * @param width_px    Video width in pixels (must be > 0)
  * @param height_px   Video height in pixels (must be > 0)
  * @param fps         Frames per second (must be > 0)
@@ -184,16 +197,24 @@ typedef struct ffmpeg_encoder_s ffmpeg_encoder_t;
  *
  * @return ASCIICHAT_OK on success, error code otherwise
  *
- * @note The encoder acquires resources (file handles, memory buffers) that must be
- *       released with ffmpeg_encoder_destroy(). Failure to do so may leak file handles
- *       and memory.
+ * @note The encoder acquires resources (file handles, memory buffers) that must
+ * be released with ffmpeg_encoder_destroy(). Failure to do so may leak file
+ * handles and memory.
  *
- * @see ffmpeg_encoder_write_frame, ffmpeg_encoder_destroy, ffmpeg_encoder_formats
+ * @see ffmpeg_encoder_write_frame, ffmpeg_encoder_destroy,
+ * ffmpeg_encoder_formats
  */
-asciichat_error_t ffmpeg_encoder_create(const char *output_path, int width_px, int height_px, int fps, ffmpeg_encoder_t **out);
+asciichat_error_t ffmpeg_encoder_create(const char *output_path, int width_px,
+                                        int height_px, int fps,
+                                        ffmpeg_encoder_t **out);
 
-/** Create an encoder that scales RGBA input to the requested video dimensions. */
-asciichat_error_t ffmpeg_encoder_create_scaled(const char *output_path, int source_width, int source_height, int width_px, int height_px, int fps, ffmpeg_encoder_t **out);
+/** Create an encoder that scales RGBA input to the requested video dimensions.
+ */
+asciichat_error_t ffmpeg_encoder_create_scaled(const char *output_path,
+                                               int source_width,
+                                               int source_height, int width_px,
+                                               int height_px, int fps,
+                                               ffmpeg_encoder_t **out);
 
 /**
  * Write a single video frame to the output file.
@@ -209,33 +230,38 @@ asciichat_error_t ffmpeg_encoder_create_scaled(const char *output_path, int sour
  *
  * **Timestamp Parameter:**
  * The `captured_ns` parameter is the wall-clock timestamp (in nanoseconds) when
- * the frame was captured. This ensures video playback uses actual capture timing,
- * not encoder processing time. For correct frame timing in the output video,
- * captured_ns should be the time when the frame was acquired from the media source.
+ * the frame was captured. This ensures video playback uses actual capture
+ * timing, not encoder processing time. For correct frame timing in the output
+ * video, captured_ns should be the time when the frame was acquired from the
+ * media source.
  *
  * @param enc         Encoder handle (created with ffmpeg_encoder_create())
- * @param rgb         Pointer to frame data in RGBA format (not copied, used immediately)
+ * @param rgb         Pointer to frame data in RGBA format (not copied, used
+ * immediately)
  * @param pitch       Byte offset between rows (must match actual buffer layout)
- * @param captured_ns Wall-clock timestamp in nanoseconds when frame was captured
+ * @param captured_ns Wall-clock timestamp in nanoseconds when frame was
+ * captured
  *
  * @return ASCIICHAT_OK on success, error code otherwise
  *
  * @note Input frame data is NOT owned by the encoder. The caller must ensure
  *       the buffer remains valid throughout the call.
  *
- * @note For image-only formats (PNG, JPEG), only the last frame written is kept.
- *       Previous frames are discarded when the next frame is written.
+ * @note For image-only formats (PNG, JPEG), only the last frame written is
+ * kept. Previous frames are discarded when the next frame is written.
  *
  * @see ffmpeg_encoder_create, ffmpeg_encoder_destroy
  */
-asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc, const uint8_t *rgb, int pitch, uint64_t captured_ns);
+asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc,
+                                             const uint8_t *rgb, int pitch,
+                                             uint64_t captured_ns);
 
 /**
  * Write audio samples to the output file.
  *
  * Encodes and writes audio samples to the output file. Audio samples must be in
- * 48kHz mono float32 format. The function internally buffers and accumulates samples
- * into codec frames before encoding.
+ * 48kHz mono float32 format. The function internally buffers and accumulates
+ * samples into codec frames before encoding.
  *
  * **Audio Format Requirements:**
  * - Sample rate: 48000 Hz (48 kHz)
@@ -246,10 +272,12 @@ asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc, const uint8_
  * - Audio is only written if the output format supports audio (MP4, WebM, AVI).
  * - Image formats (PNG, JPEG, GIF) ignore audio writes.
  * - Samples are buffered internally and encoded in chunks as needed.
- * - Timing is automatically synchronized with video using PTS (presentation timestamp).
+ * - Timing is automatically synchronized with video using PTS (presentation
+ * timestamp).
  *
  * @param enc       Encoder handle (created with ffmpeg_encoder_create())
- * @param samples   Pointer to audio samples in float32 format (not owned, used immediately)
+ * @param samples   Pointer to audio samples in float32 format (not owned, used
+ * immediately)
  * @param num_samples Number of samples to write (must be > 0)
  *
  * @return ASCIICHAT_OK on success, error code otherwise
@@ -260,33 +288,40 @@ asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc, const uint8_
  *
  * @see ffmpeg_encoder_create, ffmpeg_encoder_write_frame
  */
-asciichat_error_t ffmpeg_encoder_write_audio(ffmpeg_encoder_t *enc, const float *samples, int num_samples);
+asciichat_error_t ffmpeg_encoder_write_audio(ffmpeg_encoder_t *enc,
+                                             const float *samples,
+                                             int num_samples);
 
 /**
  * Set the actual wall-clock duration for snapshot mode frame timing.
  *
- * In snapshot mode, frames are captured over a wall-clock duration (e.g., 3 seconds of real time).
- * This function should be called after all frames are captured to provide the actual elapsed time,
- * allowing the encoder to calculate correct frame durations so the output video duration matches
- * the actual capture time.
+ * In snapshot mode, frames are captured over a wall-clock duration (e.g., 3
+ * seconds of real time). This function should be called after all frames are
+ * captured to provide the actual elapsed time, allowing the encoder to
+ * calculate correct frame durations so the output video duration matches the
+ * actual capture time.
  *
  * @param enc              Encoder handle (created with ffmpeg_encoder_create())
- * @param actual_duration_sec Actual wall-clock duration in seconds (e.g., 3.5 for 3.5 seconds)
+ * @param actual_duration_sec Actual wall-clock duration in seconds (e.g., 3.5
+ * for 3.5 seconds)
  *
  * @note Only used in snapshot mode. In normal mode, this is ignored.
- * @note Should be called before ffmpeg_encoder_destroy() for the adjustment to take effect.
- * @note If not called, frame durations are calculated from FPS, which may not match actual
- *       wall-clock capture time.
+ * @note Should be called before ffmpeg_encoder_destroy() for the adjustment to
+ * take effect.
+ * @note If not called, frame durations are calculated from FPS, which may not
+ * match actual wall-clock capture time.
  *
  * @see ffmpeg_encoder_create, ffmpeg_encoder_destroy
  */
-void ffmpeg_encoder_set_snapshot_actual_duration(ffmpeg_encoder_t *enc, double actual_duration_sec);
+void ffmpeg_encoder_set_snapshot_actual_duration(ffmpeg_encoder_t *enc,
+                                                 double actual_duration_sec);
 
 /**
  * Close and finalize the output file, releasing all encoder resources.
  *
- * This function flushes any pending frames in the encoder, writes the file trailer,
- * and releases all allocated resources (memory buffers, file handles, codecs).
+ * This function flushes any pending frames in the encoder, writes the file
+ * trailer, and releases all allocated resources (memory buffers, file handles,
+ * codecs).
  *
  * **Critical:** This MUST be called to properly finalize the output file.
  * Without this call, the file may be incomplete or unplayable.
@@ -297,7 +332,8 @@ void ffmpeg_encoder_set_snapshot_actual_duration(ffmpeg_encoder_t *enc, double a
  *
  * @note Safe to call with NULL pointer (returns ASCIICHAT_OK).
  * @note After this call, `enc` must not be used again.
- * @note The output file is NOT guaranteed to be complete until this function returns.
+ * @note The output file is NOT guaranteed to be complete until this function
+ * returns.
  *
  * @see ffmpeg_encoder_create
  */

@@ -7,7 +7,8 @@
 extern "C" {
 #endif
 
-/** Toggle the diagnostic errno-stack terminal UI. Available only in diagnostic builds. */
+/** Toggle the diagnostic errno-stack terminal UI. Available only in diagnostic
+ * builds. */
 void ui_errno_stacks_toggle(void);
 void ui_errno_stacks_hide(void);
 bool ui_errno_stacks_visible(void);
