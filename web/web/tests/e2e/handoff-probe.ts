@@ -24,6 +24,7 @@ import { ConnectionState, PacketType } from "../../src/wasm/client";
 
 let session: ClientSession | null = null;
 let manualVideo = false;
+let audioRequested = false;
 let probeEncoder: VideoUploadEncoder | null = null;
 let audio: AudioPipeline | null = null;
 const peers: RTCPeerConnection[] = [];
@@ -132,7 +133,7 @@ const probe = {
         VIDEO_CODEC_CAP_RGBA | bit,
       ),
     );
-    current.sendPacket(PacketType.STREAM_START, buildStreamStartPacket(false));
+    current.sendPacket(PacketType.STREAM_START, buildStreamStartPacket(audioRequested));
     await initMirrorWasm((options) => createWasmModule<MirrorModule>("mirror", options));
     return probeEncoder?.codec ?? "raw";
   },
@@ -188,6 +189,7 @@ const probe = {
     config: ProbeOptions = {},
   ) {
     manualVideo = config.manualVideo ?? false;
+    audioRequested = Boolean(config.audio);
     const options = {
       createSession: create,
       sessionName: name,

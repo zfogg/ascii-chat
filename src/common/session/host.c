@@ -355,15 +355,35 @@ void session_host_set_video_decode_capabilities(session_host_t *host, uint32_t c
 }
 
 #ifndef __EMSCRIPTEN__
+typedef struct {
+  session_host_client_t *client;
+  image_t *replacement;
+} host_video_output_t;
+
+static bool host_admit_decoded_video(uint32_t width, uint32_t height, void *context) {
+  host_video_output_t *output = context;
+  if (width > IMAGE_MAX_WIDTH || height > IMAGE_MAX_HEIGHT)
+    return false;
+  const image_t *image = output->client->incoming_video;
+  if (image && image->w == (int)width && image->h == (int)height)
+    return true;
+  const asciichat_errno_scope_t scope = errno_checkpoint();
+  output->replacement = image_new(width, height);
+  if (!output->replacement) {
+    LOG_ERRNO_IF_SET("Discarding decoded discovery video frame");
+    errno_scope_end(scope, ASCIICHAT_ERRNO_HANDLED);
+  }
+  return output->replacement != NULL;
+}
+
 static void host_store_decoded_video(const uint8_t *pixels, size_t stride, uint32_t width, uint32_t height, void *context) {
-  session_host_client_t *client = context;
+  host_video_output_t *output = context;
+  session_host_client_t *client = output->client;
   image_t *image = client->incoming_video;
-  if (!image || image->w != (int)width || image->h != (int)height) {
-    image_t *replacement = image_new(width, height);
-    if (!replacement)
-      return;
+  if (output->replacement) {
     image_destroy(image);
-    client->incoming_video = image = replacement;
+    client->incoming_video = image = output->replacement;
+    output->replacement = NULL;
   }
   const size_t row = (size_t)width * 3;
   for (uint32_t y = 0; y < height; ++y)
@@ -389,7 +409,9 @@ asciichat_error_t session_host_receive_packet(session_host_t *host, uint32_t cli
     for (int i = 0; i < host->max_clients; ++i) {
       session_host_client_t *client = &host->clients[i];
       if (client->active && client->client_id == client_id) {
-        result = video_rgb_decode(&client->video_decoder, codec, width, height, bytes[0], bytes + 5, len - 5, NULL, host_store_decoded_video, client);
+        host_video_output_t output = {.client = client};
+        result = video_rgb_decode(&client->video_decoder, codec, width, height, bytes[0], bytes + 5, len - 5, host_admit_decoded_video, host_store_decoded_video, &output);
+        image_destroy(output.replacement);
         break;
       }
     }

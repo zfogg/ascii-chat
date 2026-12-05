@@ -635,10 +635,14 @@ function(asciichat_configure_ffmpeg)
     # Find FFmpeg components
     pkg_check_modules(
       FFMPEG
-      IMPORTED_TARGET libavformat libavcodec libavutil libswscale libswresample)
+      IMPORTED_TARGET
+        libavformat "libavcodec>=59.63.100" libavutil libswscale libswresample)
 
     if(NOT FFMPEG_FOUND)
-      message(FATAL_ERROR "FFmpeg development libraries are required")
+      message(
+        FATAL_ERROR
+          "FFmpeg development libraries with libavcodec >= 59.63.100 are required"
+      )
       message(STATUS "Install FFmpeg development libraries:")
       message(
         STATUS

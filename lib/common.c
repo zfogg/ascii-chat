@@ -137,6 +137,10 @@ asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client, bo
 
   // Only register initialization tracking once
   if (!g_shared_initialized) {
+#ifndef __EMSCRIPTEN__
+    static const char *const ascii_chat_libraries[] = {"libasciichat", NULL};
+    symbol_cache_set_project_modules("ascii-chat", ascii_chat_libraries);
+#endif
     // 1. TIMER SYSTEM - Initialize first so timing is available for everything else
     if (!timer_system_init()) {
       FATAL(ERROR_PLATFORM_INIT, "Failed to initialize timer system");

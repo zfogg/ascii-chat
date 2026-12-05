@@ -208,16 +208,26 @@ run(
   -m
   "New library release")
 run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag lib/v0.11.0)
+run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag protocol/v2.7.0)
 run("${GIT_EXECUTABLE}" switch -)
 run("${CMAKE_COMMAND}" --build "${ref_build}" --target generate_version)
 file(READ "${ref_build}/generated/ascii-chat/version.h" ref_header)
 if(NOT ref_header MATCHES "ASCIICHAT_LIB_VERSION \"0[.]10[.]2\"")
   message(FATAL_ERROR "Unreachable library tag changed the generated version")
 endif()
+if(NOT ref_header MATCHES "#define PROTOCOL_VERSION_MINOR 5\n")
+  message(FATAL_ERROR "Unreachable protocol tag changed the generated version")
+endif()
+run("${CMAKE_COMMAND}" -S "${fixture}" -B "${ref_build}"
+    -DCMAKE_SUPPRESS_REGENERATION=ON)
 run("${GIT_EXECUTABLE}" merge --ff-only library-release-probe)
 run("${CMAKE_COMMAND}" --build "${ref_build}" --target generate_version)
 file(READ "${ref_build}/generated/ascii-chat/version.h" ref_header)
 if(NOT ref_header MATCHES "ASCIICHAT_LIB_VERSION \"0[.]11[.]0\"")
   message(
     FATAL_ERROR "A newly reachable library tag did not update the version")
+endif()
+if(NOT ref_header MATCHES "#define PROTOCOL_VERSION_MINOR 7\n")
+  message(FATAL_ERROR
+    "A newly reachable protocol tag did not update the generated version")
 endif()

@@ -804,9 +804,14 @@ TEST_CASE("host_render/decodes_and_renders_compressed_discovery_uploads", "[host
     }
     return samples;
   };
+  const image_frame_packet_t raw_header = {.width = HOST_TO_NET_U32(64), .height = HOST_TO_NET_U32(32), .pixel_format = HOST_TO_NET_U32(PIXEL_FORMAT_RGB)};
+  std::array<uint8_t, sizeof(raw_header) + 64 * 32 * 3> blank{};
+  memcpy(blank.data(), &raw_header, sizeof(raw_header));
   std::array<char, 4> reference{};
   for (const auto type : {PACKET_TYPE_IMAGE_FRAME_H265, PACKET_TYPE_IMAGE_FRAME_H264, PACKET_TYPE_IMAGE_FRAME_H265}) {
     CAPTURE(type);
+    // Clear the existing image without resetting the codec under test.
+    REQUIRE(session_host_receive_packet(host, source, PACKET_TYPE_IMAGE_FRAME, blank.data(), blank.size()) == ASCIICHAT_OK);
     const bool hevc = type == PACKET_TYPE_IMAGE_FRAME_H265;
     REQUIRE(session_host_receive_packet(host, source, type, hevc ? hevcFrame : h264Frame, hevc ? sizeof(hevcFrame) : sizeof(h264Frame)) == ASCIICHAT_OK);
     REQUIRE(render_tick(host) == ASCIICHAT_OK);

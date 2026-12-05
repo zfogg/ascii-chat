@@ -13,6 +13,8 @@
  * for native audio, libwebsockets for WebSocket transport, ngtcp2/nghttp3 and
  * TLS support for QUIC/WebTransport where enabled, SQLite for discovery state,
  * and platform libraries for terminal, threading, and device access.
+ * System FFmpeg builds require libavcodec 59.63.100 or later so the decoder
+ * can retain ACIP frame dimensions through picture reordering.
  *
  * Other project dependencies include libsodium/BearSSL or the selected crypto
  * backend, zstd compression, utf8proc text handling, and the SIMD/rendering

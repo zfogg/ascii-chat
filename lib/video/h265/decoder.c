@@ -329,15 +329,21 @@ asciichat_error_t video_rgb_decode(video_rgb_decoder_t **decoder, video_codec_t 
     if (admit && !admit(decoded_dimensions[0], decoded_dimensions[1], context))
       continue;
     current->scale = sws_getCachedContext(current->scale, frame->width, frame->height, frame->format, frame->width, frame->height, AV_PIX_FMT_RGB24, SWS_FAST_BILINEAR, NULL, NULL, NULL);
-    if (!current->scale)
+    if (!current->scale) {
+      video_rgb_decoder_destroy(current);
+      *decoder = NULL;
       return SET_ERRNO(ERROR_MEMORY, "Failed to allocate video color conversion context");
+    }
     if (!rgb->data[0] || rgb->width != frame->width || rgb->height != frame->height) {
       av_frame_unref(rgb);
       rgb->format = AV_PIX_FMT_RGB24;
       rgb->width = frame->width;
       rgb->height = frame->height;
-      if (av_frame_get_buffer(rgb, 32) < 0)
+      if (av_frame_get_buffer(rgb, 32) < 0) {
+        video_rgb_decoder_destroy(current);
+        *decoder = NULL;
         return SET_ERRNO(ERROR_MEMORY, "Failed to allocate RGB decoding buffer");
+      }
     }
     {
       ASCII_OTEL_SCOPE_AS(scale_scope, FFMPEG_SCALE);

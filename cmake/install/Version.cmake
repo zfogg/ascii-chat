@@ -475,16 +475,13 @@ set(ASCIICHAT_LIB_VERSION \"${ASCIICHAT_LIB_VERSION}\")
 set(ASCIICHAT_LIB_VERSION_MAJOR \"${ASCIICHAT_LIB_VERSION_MAJOR}\")
 set(ASCIICHAT_LIB_VERSION_MINOR \"${ASCIICHAT_LIB_VERSION_MINOR}\")
 set(ASCIICHAT_LIB_VERSION_PATCH \"${ASCIICHAT_LIB_VERSION_PATCH}\")
-set(ASCIICHAT_PROTOCOL_VERSION_MAJOR \"${ASCIICHAT_PROTOCOL_VERSION_MAJOR}\")
-set(ASCIICHAT_PROTOCOL_VERSION_MINOR \"${ASCIICHAT_PROTOCOL_VERSION_MINOR}\")
-set(ASCIICHAT_PROTOCOL_VERSION_PATCH \"${ASCIICHAT_PROTOCOL_VERSION_PATCH}\")
-
 # The application build can suppress implicit CMake regeneration. Refresh the
-# header's detected library version when Git refs trigger this command anyway.
+# tag-derived versions when Git refs trigger this command.
+include(\"${CMAKE_CURRENT_FUNCTION_LIST_FILE}\")
+set(ASCIICHAT_SOURCE_DIR \"${ASCIICHAT_SOURCE_DIR}\")
+set(GIT_EXECUTABLE \"${GIT_EXECUTABLE}\")
+protocol_version_detect()
 if(NOT \"${_LIB_VERSION_TYPE}\" STREQUAL \"command-line\")
-    include(\"${CMAKE_CURRENT_FUNCTION_LIST_FILE}\")
-    set(ASCIICHAT_SOURCE_DIR \"${ASCIICHAT_SOURCE_DIR}\")
-    set(GIT_EXECUTABLE \"${GIT_EXECUTABLE}\")
     unset(ASCIICHAT_LIB_VERSION)
     library_version_detect()
 endif()
@@ -608,7 +605,9 @@ configure_file(
     COMMAND
       ${CMAKE_COMMAND} -E remove -f
       "${CMAKE_BINARY_DIR}/generated/ascii-chat/version.h.tmp"
-    DEPENDS "${VERSION_SCRIPT_PATH}" ${VERSION_DEPENDENCIES}
+    DEPENDS
+      "${VERSION_SCRIPT_PATH}" ${VERSION_DEPENDENCIES}
+      "${ASCIICHAT_SOURCE_DIR}/cmake/install/ProtocolVersion.txt"
     COMMENT "Generating version header with current git state..."
     VERBATIM)
 

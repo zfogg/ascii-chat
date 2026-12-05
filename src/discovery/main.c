@@ -690,7 +690,7 @@ role_dispatch:
       buffer_workspace_t video_output = {0};
       uint32_t failed_codecs = 0;
       video_codec_t selected = VIDEO_CODEC_RGBA;
-      const uint64_t codec_deadline = time_get_ns() + 2 * NS_PER_SEC_INT;
+      uint64_t codec_deadline = 0;
       defer(h265_encoder_destroy(encoder));
       defer(buffer_workspace_destroy(&video_output));
       bool enable_audio = GET_OPTION(audio_enabled);
@@ -757,6 +757,7 @@ role_dispatch:
       result = session_connection_start(&receiver.connection);
       if (result != ASCIICHAT_OK)
         goto media_cleanup;
+      codec_deadline = time_get_ns() + 2 * NS_PER_SEC_INT;
       while (!should_exit() && discovery_session_is_active(g_discovery) && acip_transport_is_connected(transport) && atomic_load_bool(&receiver.running)) {
         ASCII_OTEL_SCOPE(CLIENT_VIDEO_FRAME);
         result = session_protocol_update_settings(&advertised, &advertised_revision, discovery_send_settings, transport);
@@ -804,7 +805,7 @@ role_dispatch:
               selected = codec;
             }
             if (!receive_caps) {
-              if (time_get_ns() >= codec_deadline) {
+              if (time_get_ns() >= codec_deadline && !atomic_load_u64(&receiver.host_video_caps)) {
                 fatal_video = true;
                 result = SET_ERRNO(ERROR_NETWORK_TIMEOUT, "Discovery host did not advertise its video decode capabilities");
               } else {

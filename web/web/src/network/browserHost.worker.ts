@@ -59,7 +59,7 @@ function receive(id: number, type: number, bytes: Uint8Array) {
   if (type === PacketType.IMAGE_FRAME) {
     inputTiming.rawMs += performance.now() - start;
     inputTiming.rawCount++;
-  } else {
+  } else if (type === PacketType.IMAGE_FRAME_H264 || type === PacketType.IMAGE_FRAME_H265) {
     inputTiming.encodedMs += performance.now() - start;
     inputTiming.encodedCount++;
   }

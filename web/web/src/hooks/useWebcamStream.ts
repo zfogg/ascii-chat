@@ -102,6 +102,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
   const videoEncoderRef = useRef<VideoUploadEncoder | null>(null);
   const uploadEpochRef = useRef<number | undefined>(undefined);
   const pendingUploadEpochRef = useRef<number | undefined>(undefined);
+  const uploadLifetimeRef = useRef(0);
   const webcamCaptureLoopRef = useRef<
     | ((
       drawVideo?: boolean,
@@ -122,8 +123,11 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
   const [captureRevision, setCaptureRevision] = useState(0);
 
   const stopWebcam = useCallback(() => {
-    const wasRunning = avState.current(avState.generation);
+    const wasRunning = avState.current(avState.generation)
+      || uploadEpochRef.current !== undefined
+      || pendingUploadEpochRef.current !== undefined;
     avState.stop(() => {
+      uploadLifetimeRef.current++;
       cancelMetadataRef.current?.();
       captureReadyRef.current = false;
       uploadEpochRef.current = undefined;
@@ -182,10 +186,15 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
       height: number,
       generation: number,
       after?: CompressedVideoEncoding,
+      isFileUpload = false,
     ) => {
       const conn = clientRef.current;
       if (!conn || conn.getState() !== ConnectionState.CONNECTED) return;
       const uploadEpoch = conn.videoUploadEpoch;
+      const uploadLifetime = uploadLifetimeRef.current;
+      const sourceCurrent = () =>
+        uploadLifetimeRef.current === uploadLifetime
+        && (isFileUpload ? avState.generation === generation : avState.current(generation));
       let sendFailureReported = false;
       const encoder = conn.sendVideoFrame
         ? null
@@ -195,8 +204,8 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
           settings.targetFps,
           (chunk, codec) => {
             if (
-              !avState.current(generation)
-              || !captureReadyRef.current
+              !sourceCurrent()
+              || (!isFileUpload && !captureReadyRef.current)
               || clientRef.current !== conn
               || conn.videoUploadEpoch !== uploadEpoch
               || conn.getState() !== ConnectionState.CONNECTED
@@ -235,7 +244,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
           conn.hostVideoCodecCapabilities,
         );
       if (
-        !avState.current(generation)
+        !sourceCurrent()
         || clientRef.current !== conn
         || conn.videoUploadEpoch !== uploadEpoch
         || conn.getState() !== ConnectionState.CONNECTED
@@ -306,22 +315,29 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
           const canvas = sourceCanvas ?? canvasRef.current;
           if (!canvas || pendingUploadEpochRef.current === uploadEpoch) return;
           const generation = avState.generation;
+          const isFileUpload = fileFrame !== undefined;
+          const uploadLifetime = uploadLifetimeRef.current;
+          const sourceCurrent = () =>
+            uploadLifetimeRef.current === uploadLifetime
+            && (isFileUpload ? avState.generation === generation : avState.current(generation));
           pendingUploadEpochRef.current = uploadEpoch;
           videoEncoderRef.current?.destroy();
           videoEncoderRef.current = null;
           void Promise.resolve().then(async () => {
             if (
-              !avState.current(generation) || clientRef.current !== conn
+              !sourceCurrent() || clientRef.current !== conn
               || conn.videoUploadEpoch !== uploadEpoch
               || conn.getState() !== ConnectionState.CONNECTED
             ) return;
             conn.sendPacket(PacketType.STREAM_START, buildStreamStartPacket(false));
-            await configureUpload(canvas.width, canvas.height, generation);
+            await configureUpload(canvas.width, canvas.height, generation, undefined, isFileUpload);
           }).catch((error: unknown) => {
             if (
-              avState.current(generation) && clientRef.current === conn
+              sourceCurrent() && clientRef.current === conn
               && conn.videoUploadEpoch === uploadEpoch
             ) {
+              stopWebcam();
+              if (isFileUpload) pendingUploadEpochRef.current = uploadEpoch;
               setError(`Failed to resume video after host handoff: ${String(error)}`);
             }
           });
@@ -397,6 +413,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
               videoEncoderRef.current = null;
               if (encodingPreference !== "auto") {
                 stopWebcam();
+                if (fileFrame) pendingUploadEpochRef.current = uploadEpoch;
                 setError(
                   `${failedLabel} encoding failed: ${String(error)} Use ?codec=raw.`,
                 );
@@ -408,6 +425,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
                   frame.height,
                   generation,
                   failedCodec,
+                  fileFrame !== undefined,
                 )
                   .then(() => {
                     if (avState.current(generation)) {
