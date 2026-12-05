@@ -474,6 +474,7 @@ int main(int argc, char **argv) {
   CHECK(media_playlist_append(&list, argv[1], false) == ASCIICHAT_OK);
   char quoted[1024];
   CHECK(media_playlist_format(&list, quoted, sizeof(quoted)) == ASCIICHAT_OK);
+  media_playlist_destroy(&list);
   CHECK(session_capture_open_playlist(ctx, quoted) == ASCIICHAT_OK);
   finish_load(ctx);
   CHECK((ctx->playlist.count == 2 && ctx->playlist.index == 0));
@@ -494,10 +495,12 @@ int main(int argc, char **argv) {
   finish_load(ctx);
   CHECK((ctx->playlist.index == 0 &&
          media_source_get_position(ctx->source) < 0.1));
-  media_playlist_t bad_next = ctx->playlist;
-  snprintf(bad_next.paths[1], sizeof(bad_next.paths[1]), "%s", "fail");
+  media_playlist_t bad_next = {0};
+  CHECK(media_playlist_copy(&bad_next, &ctx->playlist) == ASCIICHAT_OK);
+  snprintf(bad_next.items[1].path, sizeof(bad_next.items[1].path), "%s", "fail");
   active = ctx->source;
   CHECK(capture_load_playlist(ctx, &bad_next, 1, true) == ASCIICHAT_OK);
+  media_playlist_destroy(&bad_next);
   finish_load(ctx);
   CHECK((ctx->advance_failed && ctx->source == active &&
          ctx->playlist.index == 0));

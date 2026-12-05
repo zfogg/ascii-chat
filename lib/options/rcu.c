@@ -7,12 +7,15 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/sync.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/options/parsers.h>
 #include <ascii-chat/options/registry/common.h>
 #include <libflags/explicit.h>
+#include <libflags/values.h>
 #include <libplatform/compiler.h>
 #include <libplatform/lifecycle.h>
 #include <libplatform/process.h>
 #include <libplatform/system.h>
+#include <libplatform/systemd.h>
 #include <libplatform/terminal.h>
 #include <limits.h>
 #include <math.h>
@@ -82,15 +85,15 @@ static pid_t g_init_pid = -1;
  * issues like division-by-zero, invalid enum values, or NULL pointer
  * dereferences when options haven't been properly initialized yet.
  *
- * Memory: Static const storage - allocated once at startup, never freed
+ * Memory: Static storage, never freed
  * Lifetime: Program lifetime (outlives all dynamically allocated options)
- * Thread-safe: Read-only after initialization, no synchronization needed
+ * Thread-safe: CLI terminal defaults are set before worker threads start
  *
  * @see options_get() - Returns this struct as fallback when g_options is NULL
  * @see options_state_init() - Initializes g_options, this becomes fallback
  * @see options_state_destroy() - Clears g_options, this becomes fallback again
  */
-static const options_t g_default_options = {
+static options_t g_default_options = {
     // ========================================================================
     // Mode Detection (auto-detected, default here is uninitialized)
     // ========================================================================
@@ -294,11 +297,13 @@ static const options_t g_default_options = {
  *
  * **Current approach:** Never free until shutdown (acceptable for rare updates)
  */
-typedef struct retired_options {
-  options_t *value;
-  struct retired_options *next;
-} retired_options_t;
-static retired_options_t *g_retired;
+/* Every published record and its backing lists survive until shutdown. */
+typedef struct options_record {
+  options_t value;
+  struct options_record *next;
+  bool owns_lists;
+} options_record_t;
+static options_record_t *g_retired;
 static size_t g_retired_count;
 static mutex_t g_deferred_free_mutex;
 static uint64_t g_revision;
@@ -307,9 +312,20 @@ static options_origin_t g_origin;
 // options_get() borrows snapshots until shutdown. Preserve that public
 // lifetime; never free a published snapshot while a legacy reader can still
 // hold it.
+static void options_record_destroy(options_record_t *record) {
+  if (!record)
+    return;
+  if (record->owns_lists) {
+    media_playlist_destroy(&record->value.media_playlist);
+    SAFE_FREE(record->value.identity_keys);
+  }
+  SAFE_FREE(record);
+}
+
 static void deferred_free_add(options_t *old_opts) {
-  retired_options_t *node = SAFE_MALLOC(sizeof(*node), retired_options_t *);
-  node->value = old_opts;
+  if (!old_opts)
+    return;
+  options_record_t *node = (options_record_t *)old_opts;
   mutex_lock(&g_deferred_free_mutex);
   node->next = g_retired;
   g_retired = node;
@@ -328,11 +344,10 @@ size_t options_retired_snapshot_count(void) {
 
 static void deferred_free_all(void) {
   while (g_retired) {
-    retired_options_t *node = g_retired;
+    options_record_t *node = g_retired;
     g_retired = node->next;
     --g_retired_count;
-    SAFE_FREE(node->value);
-    SAFE_FREE(node);
+    options_record_destroy(node);
   }
 }
 
@@ -378,6 +393,49 @@ register_fork_handlers_constructor(void) {
 // ============================================================================
 // Public API Implementation
 // ============================================================================
+
+void options_init_terminal_defaults(int argc, char **argv) {
+  g_default_options.color =
+      platform_systemd_is_managed() ? COLOR_SETTING_FALSE : OPT_COLOR_DEFAULT;
+
+  for (int i = 1; i < argc && argv[i] && strcmp(argv[i], "--") != 0; ++i) {
+    const char *arg = argv[i];
+    const char *equals = strchr(arg, '=');
+    const char *value = equals ? equals + 1 : NULL;
+    size_t name_length = equals ? (size_t)(equals - arg) : strlen(arg);
+
+    if (name_length == sizeof("--color") - 1 &&
+        strncmp(arg, "--color", name_length) == 0) {
+      // A bare --color can precede the mode name or a color value.
+      if (!value && i + 1 < argc && argv[i + 1][0] != '-' &&
+          parse_color_setting(argv[i + 1], &g_default_options.color, NULL)) {
+        ++i;
+      } else {
+        parse_color_setting(value, &g_default_options.color, NULL);
+      }
+    } else if (name_length == sizeof("--color-mode") - 1 &&
+               strncmp(arg, "--color-mode", name_length) == 0) {
+      if (!value && i + 1 < argc && argv[i + 1][0] != '-')
+        value = argv[++i];
+      if (value)
+        parse_color_mode(value, &g_default_options.color_mode, NULL);
+    } else if (name_length == sizeof("--strip-ansi") - 1 &&
+               strncmp(arg, "--strip-ansi", name_length) == 0) {
+      if (value)
+        flags_parse_bool_relaxed(value, &g_default_options.strip_ansi);
+      else
+        g_default_options.strip_ansi = !g_default_options.strip_ansi;
+    } else if (arg[0] == '-' && arg[1] && !equals) {
+      const registry_entry_t *entry =
+          arg[1] == '-' ? registry_find_entry_by_name(arg + 2)
+                        : (!arg[2] ? registry_find_entry_by_short(arg[1]) : NULL);
+      if (entry && entry->type != OPTION_TYPE_BOOL &&
+          entry->type != OPTION_TYPE_ACTION && !entry->optional_arg &&
+          i + 1 < argc && strcmp(argv[i + 1], "--") != 0)
+        ++i;
+    }
+  }
+}
 
 asciichat_error_t options_state_init(void) {
   // RCU setters validate against the option registry, including when callers
@@ -433,16 +491,21 @@ asciichat_error_t options_state_init(void) {
 
   // Allocate initial options struct (will be populated later by
   // options_state_populate_from_globals)
-  options_t *initial_opts = SAFE_MALLOC(sizeof(options_t), options_t *);
-  if (!initial_opts) {
+  options_record_t *initial =
+      SAFE_CALLOC(1, sizeof(*initial), options_record_t *);
+  if (!initial) {
     mutex_destroy(&g_options_write_mutex);
     mutex_destroy(&g_deferred_free_mutex);
     lifecycle_shutdown(&g_options_lifecycle);
     return SET_ERRNO(ERROR_MEMORY, "Failed to allocate initial options struct");
   }
 
+  options_t *initial_opts = &initial->value;
   // Initialize all defaults using options_t_new()
   *initial_opts = options_t_new();
+  initial_opts->color = g_default_options.color;
+  initial_opts->color_mode = g_default_options.color_mode;
+  initial_opts->strip_ansi = g_default_options.strip_ansi;
 
   // Publish initial struct (release semantics - make all fields visible to
   // readers)
@@ -468,10 +531,49 @@ asciichat_error_t options_state_set(const options_t *opts) {
         "Options state not initialized (call options_state_init first)");
   }
 
+  if (opts->num_identity_keys > MAX_SESSION_KEYS ||
+      (opts->num_identity_keys && !opts->identity_keys))
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid identity key list");
+
   mutex_lock(&g_options_write_mutex);
-  options_t *next = SAFE_MALLOC(sizeof(*next), options_t *);
+  options_record_t *record =
+      SAFE_CALLOC(1, sizeof(*record), options_record_t *);
+  if (!record) {
+    mutex_unlock(&g_options_write_mutex);
+    return SET_ERRNO(ERROR_MEMORY, "Cannot allocate options snapshot");
+  }
+  options_t *next = &record->value;
   *next = *opts;
   options_t *previous = atomic_ptr_load(&g_options);
+  // A runtime snapshot borrows unchanged lists. Full publication copies the
+  // caller's lists unless they are already owned by this options state.
+  if (!previous || opts->media_playlist.items != previous->media_playlist.items ||
+      opts->identity_keys != previous->identity_keys ||
+      opts->num_identity_keys != previous->num_identity_keys ||
+      opts->media_playlist.count != previous->media_playlist.count) {
+    record->owns_lists = true;
+    next->media_playlist = (media_playlist_t){0};
+    next->identity_keys = NULL;
+    asciichat_error_t error =
+        media_playlist_copy(&next->media_playlist, &opts->media_playlist);
+    if (error == ASCIICHAT_OK && opts->num_identity_keys) {
+      const size_t bytes = opts->num_identity_keys * sizeof(*opts->identity_keys);
+      next->identity_keys = SAFE_MALLOC(bytes, options_identity_key_t *);
+      if (next->identity_keys)
+        memcpy(next->identity_keys, opts->identity_keys, bytes);
+      else
+        error = SET_ERRNO(ERROR_MEMORY, "Cannot copy identity keys");
+    }
+    if (error != ASCIICHAT_OK) {
+      options_record_destroy(record);
+      mutex_unlock(&g_options_write_mutex);
+      return error;
+    }
+  }
+  if (previous && previous->flip_x_explicit && !next->flip_x_explicit) {
+    next->flip_x = previous->flip_x;
+    next->flip_x_explicit = true;
+  }
   atomic_ptr_store(&g_options, next);
   ++g_revision;
   g_origin = OPTIONS_ORIGIN_CONFIG;
@@ -497,8 +599,7 @@ void options_state_destroy(void) {
   // Clear the atomic pointer (prevent further reads)
   atomic_ptr_store(&g_options, NULL);
 
-  // Free current struct
-  SAFE_FREE(current);
+  options_record_destroy((options_record_t *)current);
 
   // Free all deferred structs
   deferred_free_all();
@@ -525,10 +626,10 @@ const options_t *options_get(void) {
   // The static default options are:
   // - Allocated once at startup (static storage)
   // - Never freed (outlives all dynamically allocated options)
-  // - Thread-safe to read (immutable const data)
+  // - Thread-safe to read after CLI startup
   // - Complete with all OPT_*_DEFAULT values matching options_t_new()
   if (!current) {
-    return (const options_t *)&g_default_options;
+    return &g_default_options;
   }
 
   return current;
@@ -539,7 +640,7 @@ void options_warn_uninitialized(void) {
 }
 
 const terminal_options_t *options_terminal_settings_ptr(void) {
-  static terminal_options_t settings;
+  static _Thread_local terminal_options_t settings;
   const options_t *options = options_get();
   if (!options)
     return NULL;
@@ -871,15 +972,13 @@ asciichat_error_t options_prepare_patch(const options_t *current,
   if (animation_changed && !stabilize_changed)
     candidate->stabilize = !(candidate->waveform || candidate->fft);
   bool orientation_changed = false;
-  bool flip_x_set_in_patch = false;
   for (size_t i = 0; i < patch->count; ++i) {
     const char *name = patch->edits[i].name;
     orientation_changed |= !strcmp(name, "media_input") ||
                            !strcmp(name, "waveform") || !strcmp(name, "fft");
-    flip_x_set_in_patch |= !strcmp(name, "flip_x");
+    candidate->flip_x_explicit |= !strcmp(name, "flip_x");
   }
-  if (orientation_changed && !flip_x_set_in_patch &&
-      !flags_explicit_state_was_set("flip-x"))
+  if (orientation_changed && !candidate->flip_x_explicit)
     candidate->flip_x =
         !candidate->media_input && !candidate->waveform && !candidate->fft;
   for (size_t i = 0; i < patch->count; ++i) {
@@ -910,7 +1009,13 @@ asciichat_error_t options_apply_patch(const options_patch_t *patch,
     return SET_ERRNO(ERROR_INVALID_STATE, "Options changed; refresh and retry");
   }
   options_t *current = atomic_ptr_load(&g_options);
-  options_t *candidate = SAFE_MALLOC(sizeof(*candidate), options_t *);
+  options_record_t *record =
+      SAFE_CALLOC(1, sizeof(*record), options_record_t *);
+  if (!record) {
+    mutex_unlock(&g_options_write_mutex);
+    return SET_ERRNO(ERROR_MEMORY, "Cannot allocate options snapshot");
+  }
+  options_t *candidate = &record->value;
   asciichat_error_t error =
       options_prepare_patch(current, patch, candidate, false);
   if (error == ASCIICHAT_OK && memcmp(current, candidate, sizeof(*current))) {
@@ -918,15 +1023,11 @@ asciichat_error_t options_apply_patch(const options_patch_t *patch,
     deferred_free_add(current);
     ++g_revision;
     g_origin = patch->origin;
-    for (size_t i = 0; i < patch->count; ++i) {
-      if (!strcmp(patch->edits[i].name, "flip_x"))
-        flags_explicit_state_set("flip-x", true);
-    }
     if (result)
       *result =
           (options_patch_result_t){.revision = g_revision, .changed = true};
   } else
-    SAFE_FREE(candidate);
+    options_record_destroy(record);
   mutex_unlock(&g_options_write_mutex);
   return error;
 }
@@ -1156,7 +1257,7 @@ char *options_values_json(const options_t *values, bool remote_only) {
    */
   if (!remote_only)
     yyjson_mut_obj_add_bool(doc, root, "flip_x_explicit",
-                            flags_explicit_state_was_set("flip-x"));
+                            values->flip_x_explicit);
   char *json =
       yyjson_mut_write_opts(doc, 0, &runtime_json_allocator, NULL, NULL);
   yyjson_mut_doc_free(doc);

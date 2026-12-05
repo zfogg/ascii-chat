@@ -371,6 +371,7 @@ TEST_CASE("media_input/keyboard_stream_and_media_editor",
   media_playlist_t dropped = {0};
   REQUIRE((media_playlist_parse(pasted, &dropped) == ASCIICHAT_OK &&
            dropped.count == 2));
+  media_playlist_destroy(&dropped);
   /* Search input, including media shortcut letters and Escape, belongs to the
    * logs screen. */
   search_entering = true;

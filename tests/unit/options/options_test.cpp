@@ -2065,10 +2065,10 @@ TEST_CASE("options::repeated_media_arguments_share_one_ordered_playlist",
   REQUIRE(options_init(7, argv) == ASCIICHAT_OK);
   const options_t *opts = options_get();
   REQUIRE(opts->media_playlist.count == 3);
-  REQUIRE(std::strcmp(opts->media_playlist.paths[0], "first.mp4") == 0);
-  REQUIRE(std::strcmp(opts->media_playlist.paths[1],
+  REQUIRE(std::strcmp(opts->media_playlist.items[0].path, "first.mp4") == 0);
+  REQUIRE(std::strcmp(opts->media_playlist.items[1].path,
                       "https://example.com/second.webm") == 0);
-  REQUIRE(std::strcmp(opts->media_playlist.paths[2], "third.mp4") == 0);
+  REQUIRE(std::strcmp(opts->media_playlist.items[2].path, "third.mp4") == 0);
   REQUIRE(std::strcmp(opts->media_file, "first.mp4") == 0);
   REQUIRE(opts->media_url != nullptr);
   REQUIRE(opts->media_url[0] == '\0');

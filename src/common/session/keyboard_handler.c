@@ -271,10 +271,11 @@ void session_handle_keyboard_input(session_capture_ctx_t *capture,
       result = platform_clipboard_read(input, sizeof(input));
     if (result == ASCIICHAT_OK) {
       if (key != KEY_MEDIA_SUBMIT && input[0]) {
-        media_playlist_t list;
+        media_playlist_t list = {0};
         result = media_playlist_parse(input, &list);
         if (result == ASCIICHAT_OK)
           result = media_playlist_format(&list, normalized, sizeof(normalized));
+        media_playlist_destroy(&list);
         if (result == ASCIICHAT_OK)
           memcpy(input, normalized, strlen(normalized) + 1);
       }

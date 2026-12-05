@@ -17,6 +17,7 @@ TEST_CASE("mdns_selection/instance_label_is_never_used_as_a_destination",
   server.ipv4[0] = server.ipv6[0] = '\0';
   REQUIRE(std::strcmp((ui_mdns_get_best_address(&server)), ("host.local")) ==
           0);
+  server.address[0] = '\0';
   REQUIRE(ui_mdns_get_best_address(&server)[0] == '\0');
 }
 
@@ -30,18 +31,14 @@ TEST_CASE("mdns_selection/empty_and_noninteractive_lists_never_select_a_server",
 
 TEST_CASE(
     "mdns_selection/"
-    "explicit_localhost_and_websocket_addresses_disable_automatic_discovery",
+    "local_and_websocket_destinations_are_preserved",
     "[mdns_selection] [unit]") {
   options_t options{};
   char *error = NULL;
-  REQUIRE(!(options.address_explicit));
   REQUIRE((parse_client_address("localhost", &options, NULL, 0, &error)) ==
           (1));
-  REQUIRE(options.address_explicit);
   REQUIRE(std::strcmp((options.address), ("localhost")) == 0);
-  options.address_explicit = false;
   REQUIRE((parse_client_address("ws://localhost:27226", &options, NULL, 0,
                                 &error)) == (1));
-  REQUIRE(options.address_explicit);
   REQUIRE(std::strcmp((options.address), ("ws://localhost:27226")) == 0);
 }

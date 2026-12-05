@@ -135,6 +135,7 @@ TEST_CASE(
   REQUIRE(std::strcmp((options->identity_keys[1]), ("gpg:ABCDEF")) == 0);
   REQUIRE(std::strcmp((options->identity_keys[2]),
                       ("https://example.test/key")) == 0);
+  options_clear_identity_keys(options);
   SAFE_FREE(options);
 }
 
@@ -194,4 +195,7 @@ TEST_CASE("option_validation_boundaries/"
   path[sizeof(path) - 1] = '\0';
   args[1] = path;
   REQUIRE((options_collect_identity_keys(&opts, 2, args)) == (-1));
+  REQUIRE(opts.num_identity_keys == MAX_SESSION_KEYS);
+  REQUIRE(std::strcmp(opts.identity_keys[0], "github:zfogg") == 0);
+  options_clear_identity_keys(&opts);
 }

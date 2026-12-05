@@ -292,24 +292,10 @@ const char *colored_string(log_color_t color, const char *text) {
     return "";
   }
 
-  // Check if we should use colors
-  // Use global flag that persists even after options cleanup
-  bool use_colors = false;
-
-  // Priority 1: If --color was explicitly passed, force colors
-  if (g_color_flag_passed && g_color_flag_value) {
-    use_colors = true;
-  }
-  // Priority 2: If --color NOT explicitly passed, use terminal detection
-  else if (!g_color_flag_passed) {
-    use_colors = terminal_should_color_output(g_colored_string_fd,
-                                              options_terminal_settings());
-  }
-  // Priority 3: If --color=false was explicitly passed, disable colors
-  // (use_colors stays false)
-
-  if (GET_OPTION(strip_ansi) || GET_OPTION(color_mode) == TERM_COLOR_NONE)
-    use_colors = false;
+  bool use_colors =
+      !GET_OPTION(strip_ansi) && GET_OPTION(color_mode) != TERM_COLOR_NONE &&
+      terminal_should_color_output(g_colored_string_fd,
+                                   options_terminal_settings());
   if (!use_colors) {
     // No colors, just return the text directly
     return text;

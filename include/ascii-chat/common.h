@@ -717,9 +717,7 @@ void asciichat_shared_destroy(void);
  */
 
 /**
- * @brief Global argc for early argument inspection (e.g., --color flag
- * detection) Set by main() for access from libplatform's terminal
- * implementation during early execution
+ * @brief Process argument count recorded by the CLI.
  */
 #ifdef __cplusplus
 extern "C" {
@@ -728,25 +726,9 @@ extern "C" {
 extern ASCIICHAT_API int g_argc;
 
 /**
- * @brief Global argv for early argument inspection (e.g., --color flag
- * detection) Set by main() for access from libplatform's terminal
- * implementation during early execution
+ * @brief Process argument vector recorded by the CLI.
  */
 extern ASCIICHAT_API char **g_argv;
-
-/**
- * @brief Was --color explicitly passed in command-line arguments?
- * Set by options_init() before RCU is initialized, used by
- * terminal_should_color_output()
- */
-extern ASCIICHAT_API bool g_color_flag_passed;
-
-/**
- * @brief Value of --color flag (true if --color was in argv)
- * Set by options_init() before RCU is initialized, used by
- * terminal_should_color_output()
- */
-extern ASCIICHAT_API bool g_color_flag_value;
 
 #ifdef __cplusplus
 }

@@ -575,7 +575,7 @@ static int run_application(int argc, char *argv[]) {
   // Configure the console before --help or any early option error can emit
   // Unicode text.
   terminal_enable_ansi();
-  // Set global argc/argv for early argv inspection (e.g., in terminal.c)
+  // Record the original argument vector.
   g_argc = argc;
   g_argv = argv;
 
@@ -695,23 +695,9 @@ static int run_application(int argc, char *argv[]) {
   if (!mcp_stdio && platform_isatty(STDOUT_FILENO))
     (void)ui_controller_write(STDOUT_FILENO, "\033[?25h", 6);
 
-  // VERY FIRST: Scan for --color BEFORE ANY logging initialization
-  // This sets global flags that persist through cleanup, enabling --color to
-  // force colors
-  for (int i = 1; i < argc; i++) {
-    if (strcmp(argv[i], "--color") == 0 ||
-        strcmp(argv[i], "--color=true") == 0) {
-      g_color_flag_passed = true;
-      g_color_flag_value = true;
-      break;
-    } else if (strncmp(argv[i], "--color=", 8) == 0) {
-      g_color_flag_passed = true;
-      g_color_flag_value = strcmp(argv[i], "--color=false") != 0;
-      break;
-    }
-  }
+  options_init_terminal_defaults(argc, argv);
 
-  // SECOND: Scan for --grep BEFORE ANY logging initialization
+  // Scan for --grep before logging initialization.
   // This ensures ALL logs (including from shared_init) can be filtered
   // Supports multiple --grep patterns (ORed together)
   for (int i = 1; i < argc - 1; i++) {

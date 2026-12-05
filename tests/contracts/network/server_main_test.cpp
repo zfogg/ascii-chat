@@ -281,12 +281,10 @@ TEST_CASE("server_main_contract/"
           "loaded_set",
           "[server_main_contract] [contract]") {
   options_t *v = server_options();
-  v->num_identity_keys = 4;
-  v->identity_keys[0][0] = 0;
-  SAFE_STRNCPY(v->identity_keys[1], "bad-file", sizeof(v->identity_keys[1]));
-  SAFE_STRNCPY(v->identity_keys[2], "good-first", sizeof(v->identity_keys[2]));
-  SAFE_STRNCPY(v->identity_keys[3], "gpg:good-second",
-               sizeof(v->identity_keys[3]));
+  options_identity_key_t keys[] = {"", "bad-file", "good-first",
+                                  "gpg:good-second"};
+  v->identity_keys = keys;
+  v->num_identity_keys = ARRAY_SIZE(keys);
   SAFE_STRNCPY(v->client_keys, "good-whitelist", sizeof(v->client_keys));
   server_options_commit(v);
   REQUIRE((init_server_crypto()) == (0));
@@ -301,9 +299,9 @@ TEST_CASE("server_main_contract/"
           "identity_failures_leave_encryption_disabled_and_report_key_errors",
           "[server_main_contract] [contract]") {
   options_t *v = server_options();
-  v->num_identity_keys = 2;
-  SAFE_STRNCPY(v->identity_keys[0], "bad-file", sizeof(v->identity_keys[0]));
-  SAFE_STRNCPY(v->identity_keys[1], "github:parsefail",
+  options_identity_key_t keys[] = {"bad-file", "github:parsefail"};
+  v->identity_keys = keys;
+  v->num_identity_keys = ARRAY_SIZE(keys);
                sizeof(v->identity_keys[1]));
   server_options_commit(v);
   REQUIRE((init_server_crypto()) == (-1));

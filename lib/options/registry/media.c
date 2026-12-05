@@ -95,7 +95,7 @@ static bool parse_media_argument(const char *arg, void *field, bool url,
   if (opts->media_playlist.count == 1) {
     opts->media_file[0] = opts->media_url[0] = '\0';
     SAFE_STRNCPY(url ? opts->media_url : opts->media_file,
-                 opts->media_playlist.paths[0], OPTIONS_BUFF_SIZE);
+                 opts->media_playlist.items[0].path, OPTIONS_BUFF_SIZE);
   }
   return true;
 }

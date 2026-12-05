@@ -940,11 +940,8 @@ static const bool default_log_format_console_only_value =
 
 static const double default_debug_errno_stacks_time_value = 0.0;
 static const double default_debug_sync_state_time_value = 0.0;
-static const bool default_debug_sync_state_time_explicit_value = false;
 static const double default_debug_backtrace_time_value = 0.0;
-static const bool default_debug_backtrace_time_explicit_value = false;
 static const double default_debug_memory_report_interval_value = 0.0;
-static const bool default_debug_memory_report_interval_explicit_value = false;
 
 static const int default_render_theme_value = OPT_RENDER_THEME_DEFAULT;
 static const double default_render_font_size_value =
@@ -1057,6 +1054,9 @@ typedef enum {
  */
 #define ASCII_RENDERER_DEFAULT ASCII_RENDERER_GLYPH
 
+/** One configured identity key argument. */
+typedef char options_identity_key_t[OPTIONS_BUFF_SIZE];
+
 /**
  * @brief Immutable, RCU-published snapshot of the application's runtime
  * configuration.
@@ -1068,6 +1068,7 @@ typedef enum {
  * publish a replacement instead of mutating a snapshot that another thread may
  * still be using.
  */
+
 typedef struct options_state {
   // ============================================================================
   // Mode Detection (auto-detected during options_init)
@@ -1095,10 +1096,6 @@ typedef struct options_state {
   // ============================================================================
   // Network Options
   // ============================================================================
-#ifndef __EMSCRIPTEN__
-  bool address_explicit; ///< Native client destination overrides automatic LAN
-                         ///< discovery
-#endif
   char address[OPTIONS_BUFF_SIZE];  ///< Server address (client) or bind address
                                     ///< (server)
   char address6[OPTIONS_BUFF_SIZE]; ///< IPv6 bind address (server only)
@@ -1264,7 +1261,6 @@ typedef struct options_state {
   // Image Options
   // ============================================================================
   bool stabilize;            ///< Reduce frame-to-frame character flicker
-  bool stabilize_explicit;   ///< Runtime preference was explicitly changed
   ascii_renderer_t renderer; ///< Character selection algorithm
   bool stretch;              ///< Allow aspect ratio distortion
   char video_codec[OPTIONS_VIDEO_CODEC_BUFFER_SIZE]; ///< Video codec (auto,
@@ -1317,12 +1313,8 @@ typedef struct options_state {
   char server_key[OPTIONS_BUFF_SIZE];  ///< Expected server public key (client)
   char client_keys[OPTIONS_BUFF_SIZE]; ///< Allowed client keys (server)
 
-  // Multi-key support: When multiple --key flags are provided, all keys are
-  // stored here encrypt_key is duplicated in identity_keys[0] for backward
-  // compatibility
-  char identity_keys[MAX_SESSION_KEYS]
-                    [OPTIONS_BUFF_SIZE]; ///< All identity keys (populated when
-                                         ///< --key is used multiple times)
+  options_identity_key_t *identity_keys; ///< Ordered --key arguments. Borrowed
+                                         ///< from the options snapshot.)
   size_t num_identity_keys; ///< Number of identity keys loaded (0 means
                             ///< single-key mode using encrypt_key)
 
@@ -1404,18 +1396,10 @@ typedef struct options_state {
   // Diagnostics options
   // ============================================================================
   double debug_errno_stacks_time; ///< Delay before the error report
-  bool
-      debug_errno_stacks_time_explicit; ///< True if --errno-stacks was provided
   double debug_sync_state_time;         ///< Time parameter for --sync-state
-  bool debug_sync_state_time_explicit;  ///< True if --sync-state was explicitly
-                                        ///< provided
   double debug_backtrace_time;        ///< Time parameter for --backtrace option
-  bool debug_backtrace_time_explicit; ///< True if --backtrace was explicitly
-                                      ///< provided
   double debug_memory_report_interval; ///< Interval in seconds for periodic
                                        ///< memory reports
-  bool debug_memory_report_interval_explicit; ///< True if --memory-report was
-                                              ///< explicitly provided
 
   // ============================================================================
   // Render-to-file options
@@ -1524,37 +1508,6 @@ const terminal_options_t *options_terminal_settings_ptr(void);
     (_opts ? (_opts->field) : _default);                                       \
   })
 #endif
-
-/**
- * @brief Check if an option was explicitly set via command-line
- *
- * Convenience macro for checking if a specific option was explicitly provided
- * by the user via command-line arguments (as opposed to using a default value).
- *
- * **Usage Examples**:
- * @code{.c}
- * // Check if user explicitly provided --width
- * if (IS_OPTION_EXPLICIT("width")) {
- *     printf("User set width explicitly\n");
- * }
- *
- * // Use in conditional logic
- * if (!IS_OPTION_EXPLICIT("color") && terminal_is_dark_mode()) {
- *     // Color not set, apply dark mode defaults
- * }
- * @endcode
- *
- * @param option_name The long name of the option (e.g., "width", "port",
- * "color")
- * @return true if option was explicitly set, false otherwise
- *
- * @note Option name must be a string literal matching the long_name from
- * registry
- * @note Case-sensitive: must match exact option name
- * @note No locks needed - lock-free read via atomic pointer
- *
- * @ingroup options
- */
 
 /**
  * @brief Set a single option field (thread-safe, RCU-based)
@@ -1679,18 +1632,7 @@ extern unsigned short int GRAY[];
 
 /** @} */
 
-/**
- * @brief Check if an action flag was detected
- * @return true if an action flag was passed (--show-capabilities,
- * --list-webcams, etc.)
- *
- * Used by action implementations to enable output logging temporarily.
- * When an action is passed, the logging system is disabled before the action
- * runs to keep output clean. Actions can use this to re-enable logging if
- * needed.
- *
- * @ingroup options
- */
+/** Compatibility accessor for automatic memory report suppression. */
 bool has_action_flag(void);
 
 /**
@@ -2101,7 +2043,7 @@ extern uint64_t
 
 /** @} */
 
-/** Resolve source defaults without turning them into a user selection. */
+/** Record a user selection or resolve the default horizontal orientation. */
 void options_resolve_flip_x(options_t *opts, bool explicitly_set);
 
 asciichat_error_t options_validate_libflags(options_t *options);

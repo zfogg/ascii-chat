@@ -547,9 +547,11 @@ TEST_CASE(
     identity_fixture(paths[i], keys[i]);
   options_t *v = recovery_options();
   SAFE_STRNCPY(v->encrypt_key, paths[0], sizeof(v->encrypt_key));
-  v->num_identity_keys = 2;
+  options_identity_key_t key_paths[2];
   for (unsigned i = 0; i < 2; ++i)
-    SAFE_STRNCPY(v->identity_keys[i], paths[i], sizeof(v->identity_keys[i]));
+    SAFE_STRNCPY(key_paths[i], paths[i], sizeof(key_paths[i]));
+  v->identity_keys = key_paths;
+  v->num_identity_keys = ARRAY_SIZE(key_paths);
   recovery_publish(v);
   discovery_config_t config = {0};
   discovery_session_t *created = discovery_session_create(&config);

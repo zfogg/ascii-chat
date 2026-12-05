@@ -613,12 +613,21 @@ int validate_opt_password(const char *value_str, char *error_msg,
  * This enables multi-key support for servers/ACDS that need to present
  * different identity keys (SSH, GPG) based on client expectations.
  */
+void options_clear_identity_keys(options_t *opts) {
+  if (!opts)
+    return;
+  SAFE_FREE(opts->identity_keys);
+  opts->identity_keys = NULL;
+  opts->num_identity_keys = 0;
+}
+
 int options_collect_identity_keys(options_t *opts, int argc, char *argv[]) {
   if (!opts || !argv) {
     log_error("Invalid arguments");
     return -1;
   }
 
+  const char *keys[MAX_SESSION_KEYS];
   size_t key_count = 0;
 
   // Scan argv for all --key or -K flags
@@ -644,7 +653,7 @@ int options_collect_identity_keys(options_t *opts, int argc, char *argv[]) {
 
     if (is_key_flag && key_value && strlen(key_value) > 0) {
       if (key_count >= MAX_SESSION_KEYS ||
-          strlen(key_value) >= sizeof(opts->identity_keys[0])) {
+          strlen(key_value) >= sizeof(options_identity_key_t)) {
         SET_ERRNO(
             ERROR_INVALID_PARAM,
             "Too many identity keys or key path exceeds storage capacity");
@@ -668,23 +677,27 @@ int options_collect_identity_keys(options_t *opts, int argc, char *argv[]) {
         }
       }
 
-      // Store in identity_keys array
-      SAFE_STRNCPY(opts->identity_keys[key_count], key_value,
-                   OPTIONS_BUFF_SIZE);
-
-      // First key also goes into encrypt_key for backward compatibility
-      if (key_count == 0) {
-        SAFE_STRNCPY(opts->encrypt_key, key_value, OPTIONS_BUFF_SIZE);
-      }
-
-      key_count++;
+      keys[key_count++] = key_value;
       log_debug("Collected identity key #%zu: %s", key_count, key_value);
     }
   }
 
+  options_identity_key_t *identity_keys = NULL;
+  if (key_count) {
+    identity_keys =
+        SAFE_CALLOC(key_count, sizeof(*identity_keys), options_identity_key_t *);
+    if (!identity_keys)
+      return -1;
+    for (size_t i = 0; i < key_count; ++i)
+      SAFE_STRNCPY(identity_keys[i], keys[i], sizeof(identity_keys[i]));
+  }
+
+  options_clear_identity_keys(opts);
+  opts->identity_keys = identity_keys;
   opts->num_identity_keys = key_count;
 
   if (key_count > 0) {
+    SAFE_STRNCPY(opts->encrypt_key, identity_keys[0], sizeof(opts->encrypt_key));
     log_info("Collected %zu identity key(s) for multi-key support", key_count);
   }
 
