@@ -1119,6 +1119,7 @@ jobs:
             printf '%s\n\n' '- **macOS:** choose the `.pkg`, `.tar.gz`, or `.sh` runtime package for your architecture. Only Apple system libraries are permitted.'
             printf '%s\n\n' '- **Windows:** choose the `.zip` runtime package for your architecture, or the amd64 `.msi` installer. Windows ARM64 ships as ZIP because WiX v3 cannot produce an ARM64 MSI.'
             printf 'For example, install Debian/Ubuntu with `sudo dpkg -i ascii-chat-%s-amd64.deb`, install macOS with the matching `.pkg`, or extract the archive for your platform and run `ascii-chat --help`. Linux and macOS self-extracting installers accept `--prefix=/usr/local`.\n\n' "${RELEASE_TAG#v}"
+            bash scripts/release-signature-notes.sh "$RELEASE_TAG" release-assets "$RELEASE_TAG" --macos-signed
             printf '## Improvements breakdown: %s -> %s\n\n' "$previous_tag" "$RELEASE_TAG"
             if [[ "$previous_tag" != "initial release" ]]; then
               for section in \
