@@ -8,8 +8,9 @@
  * @{
  *
  * This header provides GPG signature verification operations supporting both
- * GPG binary-based verification and direct cryptographic verification via libgcrypt.
- * Handles both raw Ed25519 signatures and OpenPGP-formatted signatures.
+ * GPG binary-based verification and direct cryptographic verification via
+ * libgcrypt. Handles both raw Ed25519 signatures and OpenPGP-formatted
+ * signatures.
  *
  * @note Verification methods:
  *       - GPG binary: Uses `gpg --verify` for full OpenPGP packet verification
@@ -19,11 +20,12 @@
  *       RSA/ECDSA signatures will cause verification to fail.
  *
  * @note Signature formats:
- *       - Raw Ed25519: 64-byte signature (R||S format) from gpg_sign_detached_ed25519()
+ *       - Raw Ed25519: 64-byte signature (R||S format) from
+ * gpg_sign_detached_ed25519()
  *       - OpenPGP: Variable-length signature packet from gpg_sign_with_key()
  *
- * @note GPG binary dependency: Functions using GPG binary require `gpg` in PATH.
- *       libgcrypt-based verification works without GPG binary installed.
+ * @note GPG binary dependency: Functions using GPG binary require `gpg` in
+ * PATH. libgcrypt-based verification works without GPG binary installed.
  *
  * @note Key trust: GPG binary verification checks key trust and validity.
  *       libgcrypt verification only checks cryptographic signature validity.
@@ -47,25 +49,30 @@ extern "C" {
 
 /**
  * @brief Verify Ed25519 signature using GPG binary
- * @param key_id GPG key ID to use for verification (8/16/40-char hex, must not be NULL)
+ * @param key_id GPG key ID to use for verification (8/16/40-char hex, must not
+ * be NULL)
  * @param message Message that was signed (must not be NULL)
  * @param message_len Message length in bytes (must be > 0)
  * @param signature 64-byte Ed25519 signature (must not be NULL)
- * @return 0 on success (valid signature), -1 on error (invalid signature or error)
+ * @return 0 on success (valid signature), -1 on error (invalid signature or
+ * error)
  *
  * Verifies raw Ed25519 signature using `gpg --verify` command.
- * Converts raw signature to OpenPGP format, then uses GPG binary for verification.
+ * Converts raw signature to OpenPGP format, then uses GPG binary for
+ * verification.
  *
- * @note Key ID format: Accepts short (8-char), long (16-char), or full (40-char) hex key IDs.
- *       Prefix "0x" is optional and will be added automatically if missing.
- *       Examples: "7FE90A79F2E80ED3", "0x7FE90A79F2E80ED3", "EDDAE1DA7360D7F4"
+ * @note Key ID format: Accepts short (8-char), long (16-char), or full
+ * (40-char) hex key IDs. Prefix "0x" is optional and will be added
+ * automatically if missing. Examples: "7FE90A79F2E80ED3", "0x7FE90A79F2E80ED3",
+ * "EDDAE1DA7360D7F4"
  *
- * @note Verification method: Uses `gpg --verify` command on converted OpenPGP signature.
- *       Checks both cryptographic validity and key trust status.
+ * @note Verification method: Uses `gpg --verify` command on converted OpenPGP
+ * signature. Checks both cryptographic validity and key trust status.
  *
  * @note Signature format: Input must be raw 64-byte Ed25519 signature (R||S).
  *       Function internally converts to OpenPGP format for GPG binary.
- *       Not compatible with OpenPGP-wrapped signatures (use gpg_verify_signature_with_binary()).
+ *       Not compatible with OpenPGP-wrapped signatures (use
+ * gpg_verify_signature_with_binary()).
  *
  * @note Key trust checking: GPG binary checks key trust and expiry.
  *       Verification fails if key is expired, revoked, or untrusted.
@@ -88,8 +95,8 @@ extern "C" {
  * @warning GPG binary required: Requires `gpg` binary in PATH.
  *          Returns -1 if GPG is not installed or not accessible.
  *
- * @warning Ed25519 only: Only Ed25519 signatures are supported (OpenPGP algorithm 22).
- *          RSA/ECDSA signatures will return error.
+ * @warning Ed25519 only: Only Ed25519 signatures are supported (OpenPGP
+ * algorithm 22). RSA/ECDSA signatures will return error.
  *
  * @warning Key must be imported: Public key must exist in GPG keyring.
  *          Returns -1 if key is not found (import with `gpg --import`).
@@ -99,7 +106,9 @@ extern "C" {
  *
  * @ingroup crypto
  */
-int gpg_verify_detached_ed25519(const char *key_id, const uint8_t *message, size_t message_len, const uint8_t signature[ED25519_SIGNATURE_SIZE]);
+int gpg_verify_detached_ed25519(
+    const char *key_id, const uint8_t *message, size_t message_len,
+    const uint8_t signature[ED25519_SIGNATURE_SIZE]);
 
 /**
  * @brief Verify Ed25519 signature using libgcrypt (no GPG binary required)
@@ -107,7 +116,8 @@ int gpg_verify_detached_ed25519(const char *key_id, const uint8_t *message, size
  * @param message Message that was signed (must not be NULL)
  * @param message_len Message length in bytes (must be > 0)
  * @param signature 64-byte Ed25519 signature (must not be NULL)
- * @return 0 on success (valid signature), -1 on error (invalid signature or error)
+ * @return 0 on success (valid signature), -1 on error (invalid signature or
+ * error)
  *
  * Verifies Ed25519 signature directly using libgcrypt cryptographic library.
  * Does not require GPG binary - performs pure cryptographic verification.
@@ -129,8 +139,8 @@ int gpg_verify_detached_ed25519(const char *key_id, const uint8_t *message, size
  *       Does not check key expiry, revocation, or trust status.
  *       Use gpg_verify_detached_ed25519() if trust checking is needed.
  *
- * @note Performance: Faster than GPG binary verification (no subprocess spawning).
- *       Suitable for high-frequency verification operations.
+ * @note Performance: Faster than GPG binary verification (no subprocess
+ * spawning). Suitable for high-frequency verification operations.
  *
  * @note Use case: Prefer this when:
  *       - You have raw public key (not just key ID)
@@ -158,12 +168,13 @@ int gpg_verify_detached_ed25519(const char *key_id, const uint8_t *message, size
  * @warning No trust checking: Does not verify key trust, expiry, or revocation.
  *          Only checks cryptographic signature validity.
  *
- * @warning Buffer sizes: public_key must be 32 bytes, signature must be 64 bytes.
- *          Other sizes will cause verification to fail.
+ * @warning Buffer sizes: public_key must be 32 bytes, signature must be 64
+ * bytes. Other sizes will cause verification to fail.
  *
  * @ingroup crypto
  */
-int gpg_verify_signature(const uint8_t *public_key, const uint8_t *message, size_t message_len, const uint8_t *signature);
+int gpg_verify_signature(const uint8_t *public_key, const uint8_t *message,
+                         size_t message_len, const uint8_t *signature);
 
 /**
  * @brief Verify OpenPGP signature using GPG binary
@@ -171,8 +182,10 @@ int gpg_verify_signature(const uint8_t *public_key, const uint8_t *message, size
  * @param signature_len Signature length in bytes (must be > 0)
  * @param message Message that was signed (must not be NULL)
  * @param message_len Message length in bytes (must be > 0)
- * @param expected_key_id Expected GPG key ID for signature (optional, can be NULL)
- * @return 0 on success (valid signature), -1 on error (invalid signature or error)
+ * @param expected_key_id Expected GPG key ID for signature (optional, can be
+ * NULL)
+ * @return 0 on success (valid signature), -1 on error (invalid signature or
+ * error)
  *
  * Verifies OpenPGP-formatted signature using `gpg --verify` command.
  * Accepts full OpenPGP signature packets from gpg_sign_with_key().
@@ -180,29 +193,31 @@ int gpg_verify_signature(const uint8_t *public_key, const uint8_t *message, size
  * @note Verification method: Uses `gpg --verify` on OpenPGP signature packet.
  *       Checks both cryptographic validity and key trust status.
  *
- * @note Signature format: Input must be OpenPGP signature packet (binary format).
- *       Compatible with output from gpg_sign_with_key().
- *       Not compatible with raw 64-byte Ed25519 signatures (use gpg_verify_detached_ed25519()).
+ * @note Signature format: Input must be OpenPGP signature packet (binary
+ * format). Compatible with output from gpg_sign_with_key(). Not compatible with
+ * raw 64-byte Ed25519 signatures (use gpg_verify_detached_ed25519()).
  *
  * @note OpenPGP parsing: GPG binary parses signature packet to extract:
  *       - Signature algorithm (must be Ed25519/algorithm 22)
  *       - Signing key ID
  *       - Signature data
  *
- * @note Key ID checking: If expected_key_id is provided, verifies signature was made by that key.
- *       Returns -1 if signature is from different key (prevents key substitution attacks).
+ * @note Key ID checking: If expected_key_id is provided, verifies signature was
+ * made by that key. Returns -1 if signature is from different key (prevents key
+ * substitution attacks).
  *
- * @note Optional key verification: If expected_key_id is NULL, accepts signature from any key.
- *       Useful when you don't know signer's key ID in advance.
+ * @note Optional key verification: If expected_key_id is NULL, accepts
+ * signature from any key. Useful when you don't know signer's key ID in
+ * advance.
  *
- * @note Public key requirement: Signing key must be in GPG keyring for verification.
- *       Import public key first with `gpg --import <public_key_file>`.
+ * @note Public key requirement: Signing key must be in GPG keyring for
+ * verification. Import public key first with `gpg --import <public_key_file>`.
  *
  * @note Key trust checking: GPG binary checks key trust and expiry.
  *       Verification fails if key is expired, revoked, or untrusted.
  *
- * @note Variable length: OpenPGP signatures are variable length (typically 150-200 bytes).
- *       Must pass actual signature length in signature_len parameter.
+ * @note Variable length: OpenPGP signatures are variable length (typically
+ * 150-200 bytes). Must pass actual signature length in signature_len parameter.
  *
  * @note Use case: Prefer this when:
  *       - You have OpenPGP-formatted signature (from gpg_sign_with_key())
@@ -225,8 +240,8 @@ int gpg_verify_signature(const uint8_t *public_key, const uint8_t *message, size
  * @warning GPG binary required: Requires `gpg` binary in PATH.
  *          Returns -1 if GPG is not installed or not accessible.
  *
- * @warning Ed25519 only: Only Ed25519 signatures are supported (OpenPGP algorithm 22).
- *          RSA/ECDSA signatures will return error.
+ * @warning Ed25519 only: Only Ed25519 signatures are supported (OpenPGP
+ * algorithm 22). RSA/ECDSA signatures will return error.
  *
  * @warning Key must be imported: Signing public key must exist in GPG keyring.
  *          Returns -1 if key is not found (import with `gpg --import`).
@@ -234,12 +249,16 @@ int gpg_verify_signature(const uint8_t *public_key, const uint8_t *message, size
  * @warning Trust required: GPG checks key trust status.
  *          Verification may fail if key is not in web of trust.
  *
- * @warning Key ID mismatch: If expected_key_id is provided and signature is from different key,
- *          verification fails even if signature is cryptographically valid.
+ * @warning Key ID mismatch: If expected_key_id is provided and signature is
+ * from different key, verification fails even if signature is cryptographically
+ * valid.
  *
  * @ingroup crypto
  */
-int gpg_verify_signature_with_binary(const uint8_t *signature, size_t signature_len, const uint8_t *message, size_t message_len, const char *expected_key_id);
+int gpg_verify_signature_with_binary(const uint8_t *signature,
+                                     size_t signature_len,
+                                     const uint8_t *message, size_t message_len,
+                                     const char *expected_key_id);
 
 /** @} */
 

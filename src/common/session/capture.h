@@ -61,7 +61,8 @@ extern "C" {
 
 /* ============================================================================
  * Session Capture Configuration
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Callback type to check if initialization should be cancelled
@@ -75,7 +76,8 @@ extern "C" {
 typedef bool (*session_capture_should_exit_fn)(void *user_data);
 
 /**
- * @brief Media-source and loader settings used to create a session capture context.
+ * @brief Media-source and loader settings used to create a session capture
+ * context.
  *
  * Selects webcam, file, URL, stdin, or test input; controls FPS, looping,
  * network resizing, audio fallback, initial seeking, and cancellation. Paths,
@@ -97,7 +99,8 @@ typedef struct {
   /** @brief Enable loop playback for file sources */
   bool loop;
 
-  /** @brief Resize frames to network-optimal dimensions (MAX_FRAME_WIDTH x MAX_FRAME_HEIGHT) */
+  /** @brief Resize frames to network-optimal dimensions (MAX_FRAME_WIDTH x
+   * MAX_FRAME_HEIGHT) */
   bool resize_for_network;
 
   /** @brief Enable audio capture from media source */
@@ -112,8 +115,9 @@ typedef struct {
   /** @brief Seek to this timestamp after opening media (0.0 = no seek) */
   double initial_seek_timestamp;
 
-  /** @brief Optional cancellation callback, also invoked by media loader threads.
-   * The callback and its data must be thread-safe and remain valid until the capture context is destroyed. */
+  /** @brief Optional cancellation callback, also invoked by media loader
+   * threads. The callback and its data must be thread-safe and remain valid
+   * until the capture context is destroyed. */
   session_capture_should_exit_fn should_exit_callback;
 
   /** @brief Opaque data passed to should_exit_callback */
@@ -122,16 +126,19 @@ typedef struct {
 
 /* ============================================================================
  * Session Capture Context
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
- * @brief session capture config keeps the values that move through the subsystem: `type`, `path`, `target_fps`, `loop`.
- * Some members are pointers into caller- or subsystem-owned memory, so lifetime follows the API that populated them
- * rather than the struct copy itself.
+ * @brief session capture config keeps the values that move through the
+ * subsystem: `type`, `path`, `target_fps`, `loop`. Some members are pointers
+ * into caller- or subsystem-owned memory, so lifetime follows the API that
+ * populated them rather than the struct copy itself.
  * @brief Opaque session capture context handle
  *
  * Manages media source, FPS tracking, and adaptive sleep state.
- * Created via session_capture_create(), destroyed via session_capture_destroy().
+ * Created via session_capture_create(), destroyed via
+ * session_capture_destroy().
  *
  * @ingroup session
  */
@@ -159,7 +166,8 @@ typedef struct session_capture_ctx session_capture_ctx_t;
  * @brief Create mirror mode capture context with local media source
  *
  * Creates a capture context for local media (webcam, file, URL, test pattern).
- * Used by mirror mode and snapshot operations that need to capture video locally.
+ * Used by mirror mode and snapshot operations that need to capture video
+ * locally.
  *
  * @param config Capture configuration (type, path, FPS, etc.)
  * @return Capture context with media source, or NULL on error
@@ -169,7 +177,8 @@ typedef struct session_capture_ctx session_capture_ctx_t;
  *
  * @ingroup session
  */
-session_capture_ctx_t *session_mirror_capture_create(const session_capture_config_t *config);
+session_capture_ctx_t *
+session_mirror_capture_create(const session_capture_config_t *config);
 
 /**
  * @brief Create network mode capture context without media source
@@ -189,7 +198,8 @@ session_capture_ctx_t *session_mirror_capture_create(const session_capture_confi
 session_capture_ctx_t *session_network_capture_create(uint32_t target_fps);
 
 /**
- * @brief Legacy function - creates either mirror or network capture based on options
+ * @brief Legacy function - creates either mirror or network capture based on
+ * options
  *
  * Maintained for backwards compatibility. New code should use
  * session_mirror_capture_create() or session_network_capture_create() directly.
@@ -197,10 +207,12 @@ session_capture_ctx_t *session_network_capture_create(uint32_t target_fps);
  * @param config Capture configuration
  * @return Capture context, or NULL on error
  *
- * @deprecated Use session_mirror_capture_create() or session_network_capture_create()
+ * @deprecated Use session_mirror_capture_create() or
+ * session_network_capture_create()
  * @ingroup session
  */
-session_capture_ctx_t *session_capture_create(const session_capture_config_t *config);
+session_capture_ctx_t *
+session_capture_create(const session_capture_config_t *config);
 
 /**
  * @brief Destroy session capture context and free resources
@@ -250,10 +262,13 @@ image_t *session_capture_read_frame(session_capture_ctx_t *ctx);
  *
  * @ingroup session
  */
-image_t *session_capture_process_for_transmission(session_capture_ctx_t *ctx, image_t *frame);
+image_t *session_capture_process_for_transmission(session_capture_ctx_t *ctx,
+                                                  image_t *frame);
 /** Reuse capture-worker-owned storage; preserves it on allocation failure.
  * The caller destroys *output after capture joins. Input may equal *output. */
-asciichat_error_t session_capture_process_for_transmission_into(session_capture_ctx_t *ctx, image_t *frame, image_t **output);
+asciichat_error_t
+session_capture_process_for_transmission_into(session_capture_ctx_t *ctx,
+                                              image_t *frame, image_t **output);
 
 /**
  * @brief Sleep to maintain target frame rate
@@ -333,7 +348,8 @@ bool session_capture_has_audio(session_capture_ctx_t *ctx);
  *
  * @ingroup session
  */
-size_t session_capture_read_audio(session_capture_ctx_t *ctx, float *buffer, size_t num_samples);
+size_t session_capture_read_audio(session_capture_ctx_t *ctx, float *buffer,
+                                  size_t num_samples);
 
 /**
  * @brief Check if currently using file audio vs microphone fallback
@@ -349,7 +365,8 @@ bool session_capture_using_file_audio(session_capture_ctx_t *ctx);
 /**
  * @brief Get the underlying media source from capture context
  * @param ctx Capture context (must not be NULL)
- * @return Pointer to media source (cast to media_source_t*), or NULL if not available
+ * @return Pointer to media source (cast to media_source_t*), or NULL if not
+ * available
  *
  * Returns the underlying media_source_t for operations like seeking,
  * pause/resume, or checking media type. Used by audio playback and
@@ -374,11 +391,16 @@ void *session_capture_get_audio_context(session_capture_ctx_t *ctx);
  * @param ctx Capture context (must not be NULL)
  * @param audio_ctx Audio context pointer (borrowed, not owned)
  */
-void session_capture_set_audio_context(session_capture_ctx_t *ctx, void *audio_ctx);
+void session_capture_set_audio_context(session_capture_ctx_t *ctx,
+                                       void *audio_ctx);
 
-/** Capture-owner callback for on-demand local audio; NULL keeps existing behavior. */
-typedef void *(*session_capture_audio_update_fn)(media_source_t *source, void *user_data);
-void session_capture_set_audio_updater(session_capture_ctx_t *ctx, session_capture_audio_update_fn update, void *user_data);
+/** Capture-owner callback for on-demand local audio; NULL keeps existing
+ * behavior. */
+typedef void *(*session_capture_audio_update_fn)(media_source_t *source,
+                                                 void *user_data);
+void session_capture_set_audio_updater(session_capture_ctx_t *ctx,
+                                       session_capture_audio_update_fn update,
+                                       void *user_data);
 
 /** @} */
 
@@ -391,20 +413,24 @@ bool session_capture_media_active(session_capture_ctx_t *ctx);
 
 void session_capture_redraw_media(session_capture_ctx_t *ctx);
 
-asciichat_error_t session_capture_open_media(session_capture_ctx_t *ctx, const char *path);
+asciichat_error_t session_capture_open_media(session_capture_ctx_t *ctx,
+                                             const char *path);
 bool session_capture_cancel_open(session_capture_ctx_t *ctx);
 /** Serialize decoder controls with capture-owner replacement. */
 void session_capture_lock_source(session_capture_ctx_t *ctx);
 void session_capture_unlock_source(session_capture_ctx_t *ctx);
 
-/** Source identity and successful acquisition count; retained redraws do not advance the serial. */
+/** Source identity and successful acquisition count; retained redraws do not
+ * advance the serial. */
 uint64_t session_capture_source_epoch(session_capture_ctx_t *ctx);
 uint64_t session_capture_frame_serial(session_capture_ctx_t *ctx);
-/** Reveal the committed source after its first frame has been published or transmitted. */
+/** Reveal the committed source after its first frame has been published or
+ * transmitted. */
 void session_capture_complete_open(session_capture_ctx_t *ctx, uint64_t epoch);
 
 /** Replace the current playlist with quoted paths or URLs. */
-asciichat_error_t session_capture_open_playlist(session_capture_ctx_t *ctx, const char *text);
+asciichat_error_t session_capture_open_playlist(session_capture_ctx_t *ctx,
+                                                const char *text);
 /** Queue a relative playlist change on the capture owner. */
 void session_capture_skip_media(session_capture_ctx_t *ctx, int direction);
 

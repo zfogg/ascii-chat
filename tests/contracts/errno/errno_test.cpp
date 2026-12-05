@@ -1,5 +1,5 @@
-#include <catch2/catch_test_macros.hpp>
 #include "../worker_assert.h"
+#include <catch2/catch_test_macros.hpp>
 #define CHECK_WORKER ASCIICHAT_WORKER_ASSERT
 #define CHECK(...) REQUIRE(__VA_ARGS__)
 #include "../../standalone/errno/errno_fixture.h"
@@ -14,7 +14,8 @@ static void teardown(void) {
   errno_destroy();
   log_destroy();
 }
-TEST_CASE("errno_stack/diagnostic_verbosity_contract", "[errno_stack] [contract]") {
+TEST_CASE("errno_stack/diagnostic_verbosity_contract",
+          "[errno_stack] [contract]") {
   diagnostic_verbosity_contract();
 }
 
@@ -50,7 +51,8 @@ TEST_CASE("errno_stack/cross_thread_contract", "[errno_stack] [contract]") {
   cross_thread_contract();
 }
 
-TEST_CASE("errno_stack/cross_thread_history_timing", "[errno_stack] [contract]") {
+TEST_CASE("errno_stack/cross_thread_history_timing",
+          "[errno_stack] [contract]") {
   cross_thread_history_timing();
 }
 
@@ -58,7 +60,8 @@ TEST_CASE("errno_stack/concurrency_contract", "[errno_stack] [contract]") {
   concurrency_contract();
 }
 
-TEST_CASE("errno_stack/scheduler_shutdown_and_first_exit_code", "[errno_stack] [contract]") {
+TEST_CASE("errno_stack/scheduler_shutdown_and_first_exit_code",
+          "[errno_stack] [contract]") {
   REQUIRE((debug_stats_init()) == (ASCIICHAT_OK));
   REQUIRE((debug_stats_start_thread()) == (ASCIICHAT_OK));
   REQUIRE((debug_sync_start_thread()) == (ASCIICHAT_OK));

@@ -1,5 +1,5 @@
-#include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/crypto/sizes.h>
 /**
  * @file session/consensus_integration.h
  * @brief Integration helpers for session consensus across modes
@@ -34,7 +34,9 @@ extern "C" {
  * @param out_callbacks Output: Configured callback structure
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-asciichat_error_t consensus_get_discovery_callbacks(void *context, session_consensus_callbacks_t *out_callbacks);
+asciichat_error_t
+consensus_get_discovery_callbacks(void *context,
+                                  session_consensus_callbacks_t *out_callbacks);
 
 /**
  * @brief Create session consensus for discovery mode
@@ -57,9 +59,12 @@ asciichat_error_t consensus_get_discovery_callbacks(void *context, session_conse
  * @param out_consensus Output: Created consensus handle
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-asciichat_error_t consensus_create_for_discovery(const uint8_t session_id[SESSION_ID_SIZE], const uint8_t my_id[SESSION_ID_SIZE],
-                                                 const uint8_t participant_ids[MAX_SESSION_PARTICIPANTS][SESSION_ID_SIZE], int num_participants, void *discovery_context,
-                                                 session_consensus_t **out_consensus);
+asciichat_error_t consensus_create_for_discovery(
+    const uint8_t session_id[SESSION_ID_SIZE],
+    const uint8_t my_id[SESSION_ID_SIZE],
+    const uint8_t participant_ids[MAX_SESSION_PARTICIPANTS][SESSION_ID_SIZE],
+    int num_participants, void *discovery_context,
+    session_consensus_t **out_consensus);
 
 /**
  * @brief Suggest next timeout for consensus processing
@@ -69,7 +74,8 @@ asciichat_error_t consensus_create_for_discovery(const uint8_t session_id[SESSIO
  *
  * Usage in mode's main loop:
  * ```c
- * uint32_t suggested_timeout = consensus_suggest_timeout_ms(consensus, current_timeout);
+ * uint32_t suggested_timeout = consensus_suggest_timeout_ms(consensus,
+ * current_timeout);
  * // Use suggested_timeout in event wait instead of current_timeout
  * ```
  *
@@ -77,7 +83,8 @@ asciichat_error_t consensus_create_for_discovery(const uint8_t session_id[SESSIO
  * @param current_timeout_ms Current event loop timeout in milliseconds
  * @return Suggested next timeout in milliseconds
  */
-uint32_t consensus_suggest_timeout_ms(session_consensus_t *consensus, uint32_t current_timeout_ms);
+uint32_t consensus_suggest_timeout_ms(session_consensus_t *consensus,
+                                      uint32_t current_timeout_ms);
 
 #ifdef __cplusplus
 }

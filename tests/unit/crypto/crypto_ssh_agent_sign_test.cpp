@@ -13,10 +13,10 @@
  * - Network errors
  */
 
+#include <ascii-chat/common.h>
+#include <ascii-chat/crypto/keys.h>
 #include <ascii-chat/crypto/ssh/ssh_agent.h>
 #include <ascii-chat/tests/logging.h>
-#include <ascii-chat/crypto/keys.h>
-#include <ascii-chat/common.h>
 #include <sodium.h>
 #include <string.h>
 // =============================================================================
@@ -24,7 +24,8 @@
 // =============================================================================
 // Use verbose logging with debug level enabled and stdout/stderr not disabled
 
-TEST_CASE("crypto_ssh_agent_sign/null_public_key", "[crypto_ssh_agent_sign] [unit]") {
+TEST_CASE("crypto_ssh_agent_sign/null_public_key",
+          "[crypto_ssh_agent_sign] [unit]") {
   uint8_t message[32] = {0};
   uint8_t signature[64] = {0};
 
@@ -33,7 +34,8 @@ TEST_CASE("crypto_ssh_agent_sign/null_public_key", "[crypto_ssh_agent_sign] [uni
   REQUIRE((result) == (ERROR_INVALID_PARAM));
 }
 
-TEST_CASE("crypto_ssh_agent_sign/null_message", "[crypto_ssh_agent_sign] [unit]") {
+TEST_CASE("crypto_ssh_agent_sign/null_message",
+          "[crypto_ssh_agent_sign] [unit]") {
   public_key_t pub_key;
   memset(&pub_key, 0, sizeof(pub_key));
   pub_key.type = KEY_TYPE_ED25519;
@@ -44,7 +46,8 @@ TEST_CASE("crypto_ssh_agent_sign/null_message", "[crypto_ssh_agent_sign] [unit]"
   REQUIRE((result) == (ERROR_INVALID_PARAM));
 }
 
-TEST_CASE("crypto_ssh_agent_sign/null_signature", "[crypto_ssh_agent_sign] [unit]") {
+TEST_CASE("crypto_ssh_agent_sign/null_signature",
+          "[crypto_ssh_agent_sign] [unit]") {
   public_key_t pub_key;
   memset(&pub_key, 0, sizeof(pub_key));
   pub_key.type = KEY_TYPE_ED25519;
@@ -55,7 +58,8 @@ TEST_CASE("crypto_ssh_agent_sign/null_signature", "[crypto_ssh_agent_sign] [unit
   REQUIRE((result) == (ERROR_INVALID_PARAM));
 }
 
-TEST_CASE("crypto_ssh_agent_sign/zero_message_length", "[crypto_ssh_agent_sign] [unit]") {
+TEST_CASE("crypto_ssh_agent_sign/zero_message_length",
+          "[crypto_ssh_agent_sign] [unit]") {
   public_key_t pub_key;
   memset(&pub_key, 0, sizeof(pub_key));
   pub_key.type = KEY_TYPE_ED25519;
@@ -71,7 +75,8 @@ TEST_CASE("crypto_ssh_agent_sign/zero_message_length", "[crypto_ssh_agent_sign] 
   }
 }
 
-TEST_CASE("crypto_ssh_agent_sign/very_large_message", "[crypto_ssh_agent_sign] [unit]") {
+TEST_CASE("crypto_ssh_agent_sign/very_large_message",
+          "[crypto_ssh_agent_sign] [unit]") {
   public_key_t pub_key;
   memset(&pub_key, 0, sizeof(pub_key));
   pub_key.type = KEY_TYPE_ED25519;
@@ -84,7 +89,8 @@ TEST_CASE("crypto_ssh_agent_sign/very_large_message", "[crypto_ssh_agent_sign] [
   memset(large_message, 0xAA, large_size);
   uint8_t signature[64] = {0};
 
-  asciichat_error_t result = ssh_agent_sign(&pub_key, large_message, large_size, signature);
+  asciichat_error_t result =
+      ssh_agent_sign(&pub_key, large_message, large_size, signature);
 
   // Should fail gracefully (message too large for agent protocol - max 1MB)
   REQUIRE(result != ASCIICHAT_OK);
@@ -97,7 +103,8 @@ TEST_CASE("crypto_ssh_agent_sign/very_large_message", "[crypto_ssh_agent_sign] [
 // Invalid Key Type Tests
 // =============================================================================
 
-TEST_CASE("crypto_ssh_agent_sign/wrong_key_type_x25519", "[crypto_ssh_agent_sign] [unit]") {
+TEST_CASE("crypto_ssh_agent_sign/wrong_key_type_x25519",
+          "[crypto_ssh_agent_sign] [unit]") {
   public_key_t pub_key;
   memset(&pub_key, 0, sizeof(pub_key));
   pub_key.type = KEY_TYPE_X25519; // Wrong type
@@ -109,7 +116,8 @@ TEST_CASE("crypto_ssh_agent_sign/wrong_key_type_x25519", "[crypto_ssh_agent_sign
   REQUIRE((result) == (ERROR_CRYPTO_KEY));
 }
 
-TEST_CASE("crypto_ssh_agent_sign/wrong_key_type_gpg", "[crypto_ssh_agent_sign] [unit]") {
+TEST_CASE("crypto_ssh_agent_sign/wrong_key_type_gpg",
+          "[crypto_ssh_agent_sign] [unit]") {
   public_key_t pub_key;
   memset(&pub_key, 0, sizeof(pub_key));
   pub_key.type = KEY_TYPE_GPG; // Wrong type
@@ -121,7 +129,8 @@ TEST_CASE("crypto_ssh_agent_sign/wrong_key_type_gpg", "[crypto_ssh_agent_sign] [
   REQUIRE((result) == (ERROR_CRYPTO_KEY));
 }
 
-TEST_CASE("crypto_ssh_agent_sign/uninitialized_key_type", "[crypto_ssh_agent_sign] [unit]") {
+TEST_CASE("crypto_ssh_agent_sign/uninitialized_key_type",
+          "[crypto_ssh_agent_sign] [unit]") {
   public_key_t pub_key;
   memset(&pub_key, 0, sizeof(pub_key));
   pub_key.type = (key_type_t)999; // Invalid type
@@ -137,7 +146,8 @@ TEST_CASE("crypto_ssh_agent_sign/uninitialized_key_type", "[crypto_ssh_agent_sig
 // SSH Agent Availability Tests
 // =============================================================================
 
-TEST_CASE("crypto_ssh_agent_sign/agent_not_available", "[crypto_ssh_agent_sign] [unit]") {
+TEST_CASE("crypto_ssh_agent_sign/agent_not_available",
+          "[crypto_ssh_agent_sign] [unit]") {
   // Temporarily unset SSH_AUTH_SOCK
   const char *original = SAFE_GETENV("SSH_AUTH_SOCK");
   char saved_value[1024] = {0};
@@ -173,7 +183,8 @@ TEST_CASE("crypto_ssh_agent_sign/agent_not_available", "[crypto_ssh_agent_sign] 
   }
 }
 
-TEST_CASE("crypto_ssh_agent_sign/invalid_agent_socket_path", "[crypto_ssh_agent_sign] [unit]") {
+TEST_CASE("crypto_ssh_agent_sign/invalid_agent_socket_path",
+          "[crypto_ssh_agent_sign] [unit]") {
   // Set SSH_AUTH_SOCK to invalid path
   const char *original = SAFE_GETENV("SSH_AUTH_SOCK");
   char saved_value[1024] = {0};
@@ -220,7 +231,8 @@ TEST_CASE("crypto_ssh_agent_sign/invalid_agent_socket_path", "[crypto_ssh_agent_
 // Key Not in Agent Tests
 // =============================================================================
 
-TEST_CASE("crypto_ssh_agent_sign/key_not_in_agent", "[crypto_ssh_agent_sign] [unit]") {
+TEST_CASE("crypto_ssh_agent_sign/key_not_in_agent",
+          "[crypto_ssh_agent_sign] [unit]") {
   // Skip if agent not available
   if (!ssh_agent_is_available()) {
     SKIP("test skipped");
@@ -250,7 +262,8 @@ TEST_CASE("crypto_ssh_agent_sign/key_not_in_agent", "[crypto_ssh_agent_sign] [un
 // Message Validity Tests
 // =============================================================================
 
-TEST_CASE("crypto_ssh_agent_sign/all_zero_message", "[crypto_ssh_agent_sign] [unit]") {
+TEST_CASE("crypto_ssh_agent_sign/all_zero_message",
+          "[crypto_ssh_agent_sign] [unit]") {
   // Skip if agent not available
   if (!ssh_agent_is_available()) {
     SKIP("test skipped");
@@ -266,11 +279,13 @@ TEST_CASE("crypto_ssh_agent_sign/all_zero_message", "[crypto_ssh_agent_sign] [un
 
   asciichat_error_t result = ssh_agent_sign(&pub_key, message, 32, signature);
 
-  // Should handle all-zero message gracefully (either succeed or fail gracefully)
+  // Should handle all-zero message gracefully (either succeed or fail
+  // gracefully)
   REQUIRE((result == ASCIICHAT_OK || result != ASCIICHAT_OK));
 }
 
-TEST_CASE("crypto_ssh_agent_sign/all_ff_message", "[crypto_ssh_agent_sign] [unit]") {
+TEST_CASE("crypto_ssh_agent_sign/all_ff_message",
+          "[crypto_ssh_agent_sign] [unit]") {
   // Skip if agent not available
   if (!ssh_agent_is_available()) {
     SKIP("test skipped");
@@ -295,7 +310,8 @@ TEST_CASE("crypto_ssh_agent_sign/all_ff_message", "[crypto_ssh_agent_sign] [unit
 // Signature Buffer Tests
 // =============================================================================
 
-TEST_CASE("crypto_ssh_agent_sign/signature_buffer_unchanged_on_error", "[crypto_ssh_agent_sign] [unit]") {
+TEST_CASE("crypto_ssh_agent_sign/signature_buffer_unchanged_on_error",
+          "[crypto_ssh_agent_sign] [unit]") {
   public_key_t pub_key;
   memset(&pub_key, 0, sizeof(pub_key));
   pub_key.type = KEY_TYPE_X25519; // Wrong type - will fail
@@ -309,14 +325,16 @@ TEST_CASE("crypto_ssh_agent_sign/signature_buffer_unchanged_on_error", "[crypto_
   REQUIRE((result) != (ASCIICHAT_OK));
 
   // Signature buffer should not be modified on error
-  // (implementation may or may not preserve buffer on error - this documents behavior)
+  // (implementation may or may not preserve buffer on error - this documents
+  // behavior)
 }
 
 // =============================================================================
 // Integration Test (if agent available with test key)
 // =============================================================================
 
-TEST_CASE("crypto_ssh_agent_sign/successful_signing_if_key_available", "[crypto_ssh_agent_sign] [unit]") {
+TEST_CASE("crypto_ssh_agent_sign/successful_signing_if_key_available",
+          "[crypto_ssh_agent_sign] [unit]") {
   // Skip if agent not available
   if (!ssh_agent_is_available()) {
     SKIP("test skipped");
@@ -357,7 +375,8 @@ TEST_CASE("crypto_ssh_agent_sign/successful_signing_if_key_available", "[crypto_
   uint8_t test_message[32] = "Test message for SSH signing";
   uint8_t signature[64] = {0};
 
-  asciichat_error_t result = ssh_agent_sign(&pub_key, test_message, 32, signature);
+  asciichat_error_t result =
+      ssh_agent_sign(&pub_key, test_message, 32, signature);
   REQUIRE((result) == (ASCIICHAT_OK));
 
   // Verify signature is not all zeros
@@ -371,7 +390,8 @@ TEST_CASE("crypto_ssh_agent_sign/successful_signing_if_key_available", "[crypto_
   REQUIRE((all_zero) == (false));
 
   // Verify signature using libsodium
-  int verify_result = crypto_sign_verify_detached(signature, test_message, 32, pub_key.key);
+  int verify_result =
+      crypto_sign_verify_detached(signature, test_message, 32, pub_key.key);
   REQUIRE((verify_result) == (0));
 
   log_info("Successfully signed and verified message with SSH agent");

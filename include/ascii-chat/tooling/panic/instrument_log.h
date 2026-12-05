@@ -13,19 +13,24 @@
  *
  * ## Features
  *
- * - **Per-Thread Logging**: Each thread gets its own log file or runtime context
+ * - **Per-Thread Logging**: Each thread gets its own log file or runtime
+ * context
  * - **Configurable Filtering**: Filter by file path, function name, thread ID,
  *   or using regex patterns
  * - **Rate Limiting**: Sample every Nth log entry to reduce output volume
  * - **Coverage Mode**: Log program counter addresses for coverage analysis
- * - **Environment Configuration**: All settings controlled via environment variables
+ * - **Environment Configuration**: All settings controlled via environment
+ * variables
  *
  * ## Environment Variables
  *
- * - `ASCII_INSTR_SOURCE_PRINT_ENABLE`: Enable/disable tracing (default: enabled)
+ * - `ASCII_INSTR_SOURCE_PRINT_ENABLE`: Enable/disable tracing (default:
+ * enabled)
  * - `ASCII_INSTR_SOURCE_PRINT_OUTPUT_DIR`: Directory for log files
- * - `ASCII_INSTR_SOURCE_PRINT_INCLUDE`: Substring filter for file paths (include)
- * - `ASCII_INSTR_SOURCE_PRINT_EXCLUDE`: Substring filter for file paths (exclude)
+ * - `ASCII_INSTR_SOURCE_PRINT_INCLUDE`: Substring filter for file paths
+ * (include)
+ * - `ASCII_INSTR_SOURCE_PRINT_EXCLUDE`: Substring filter for file paths
+ * (exclude)
  * - `ASCII_INSTR_SOURCE_PRINT_FUNCTION_INCLUDE`: Substring filter for functions
  * - `ASCII_INSTR_SOURCE_PRINT_FUNCTION_EXCLUDE`: Substring filter for functions
  * - `ASCII_INSTR_SOURCE_PRINT_THREAD`: Filter by thread ID(s)
@@ -59,9 +64,11 @@ extern "C" {
  * expansion, the macro invocation site, or regular code.
  */
 enum {
-  ASCII_INSTR_SOURCE_PRINT_MACRO_NONE = 0u,      /**< Regular code, not from a macro */
+  ASCII_INSTR_SOURCE_PRINT_MACRO_NONE =
+      0u, /**< Regular code, not from a macro */
   ASCII_INSTR_SOURCE_PRINT_MACRO_EXPANSION = 1u, /**< Inside macro expansion */
-  ASCII_INSTR_SOURCE_PRINT_MACRO_INVOCATION = 2u /**< At macro invocation site */
+  ASCII_INSTR_SOURCE_PRINT_MACRO_INVOCATION =
+      2u /**< At macro invocation site */
 };
 
 /**
@@ -71,7 +78,8 @@ enum {
  * tool and may receive special handling to avoid signal-unsafe operations.
  */
 #if defined(__clang__)
-#define ASCII_INSTR_SOURCE_PRINT_SIGNAL_HANDLER __attribute__((annotate("ASCII_INSTR_SOURCE_PRINT_SIGNAL_HANDLER")))
+#define ASCII_INSTR_SOURCE_PRINT_SIGNAL_HANDLER                                \
+  __attribute__((annotate("ASCII_INSTR_SOURCE_PRINT_SIGNAL_HANDLER")))
 #else
 #define ASCII_INSTR_SOURCE_PRINT_SIGNAL_HANDLER
 #endif
@@ -139,7 +147,9 @@ void asciichat_instr_runtime_global_destroy(void);
  * @note Thread-safe: uses per-thread runtime context
  * @note Reentrant-safe: nested calls are detected and skipped
  */
-void asciichat_instr_log_line(const char *file_path, uint32_t line_number, const char *function_name, const char *snippet, uint8_t is_macro_expansion);
+void asciichat_instr_log_line(const char *file_path, uint32_t line_number,
+                              const char *function_name, const char *snippet,
+                              uint8_t is_macro_expansion);
 
 /**
  * @brief Check if coverage logging is enabled

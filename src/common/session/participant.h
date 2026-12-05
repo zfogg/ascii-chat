@@ -34,7 +34,8 @@
  *     .address = "127.0.0.1",
  *     .port = 27224,
  *     .enable_video = true,
- *     .callbacks = { .on_connected = on_connected, .on_frame_received = on_frame }
+ *     .callbacks = { .on_connected = on_connected, .on_frame_received =
+ * on_frame }
  * };
  * session_participant_t *p = session_participant_create(&config);
  * session_participant_connect(p);
@@ -56,11 +57,11 @@
 #pragma once
 #include <ascii-chat/network/acip/transport.h>
 
+#include "settings.h"
+#include <ascii-chat/asciichat_errno.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <ascii-chat/asciichat_errno.h>
-#include "settings.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -68,13 +69,15 @@ extern "C" {
 
 /* ============================================================================
  * Session Participant Types
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Opaque session participant handle
  *
  * Manages connection state, media streams, and event callbacks.
- * Created via session_participant_create(), destroyed via session_participant_destroy().
+ * Created via session_participant_create(), destroyed via
+ * session_participant_destroy().
  *
  * @ingroup session
  */
@@ -91,7 +94,8 @@ typedef struct {
    * @param client_id Assigned client ID from server
    * @param user_data User-provided context pointer
    */
-  void (*on_connected)(session_participant_t *p, uint32_t client_id, void *user_data);
+  void (*on_connected)(session_participant_t *p, uint32_t client_id,
+                       void *user_data);
 
   /**
    * @brief Called when disconnected from session
@@ -106,7 +110,8 @@ typedef struct {
    * @param frame ASCII frame data (null-terminated)
    * @param user_data User-provided context pointer
    */
-  void (*on_frame_received)(session_participant_t *p, const char *frame, void *user_data);
+  void (*on_frame_received)(session_participant_t *p, const char *frame,
+                            void *user_data);
 
   /**
    * @brief Called when audio samples received from server
@@ -115,7 +120,8 @@ typedef struct {
    * @param count Number of samples
    * @param user_data User-provided context pointer
    */
-  void (*on_audio_received)(session_participant_t *p, const float *samples, size_t count, void *user_data);
+  void (*on_audio_received)(session_participant_t *p, const float *samples,
+                            size_t count, void *user_data);
 
   /**
    * @brief Called when session settings change
@@ -123,7 +129,9 @@ typedef struct {
    * @param settings New session settings
    * @param user_data User-provided context pointer
    */
-  void (*on_settings_changed)(session_participant_t *p, const session_settings_t *settings, void *user_data);
+  void (*on_settings_changed)(session_participant_t *p,
+                              const session_settings_t *settings,
+                              void *user_data);
 
   /**
    * @brief Called when an error occurs
@@ -132,12 +140,14 @@ typedef struct {
    * @param message Error message
    * @param user_data User-provided context pointer
    */
-  void (*on_error)(session_participant_t *p, asciichat_error_t error, const char *message, void *user_data);
+  void (*on_error)(session_participant_t *p, asciichat_error_t error,
+                   const char *message, void *user_data);
 } session_participant_callbacks_t;
 
 /**
  * @brief Client-side event hooks for connection, media, settings, and errors
- * @brief Server address, security, media, transport, and callback settings for a participant.
+ * @brief Server address, security, media, transport, and callback settings for
+ * a participant.
  * @ingroup session
  */
 typedef struct {
@@ -180,20 +190,23 @@ typedef struct {
  */
 
 /**
- * @brief Server address, security, media, transport, and callback settings for a participant
+ * @brief Server address, security, media, transport, and callback settings for
+ * a participant
  * @brief Create a new session participant
  * @param config Participant configuration (must not be NULL)
  * @return Pointer to participant handle, or NULL on failure
  *
  * Creates a session participant with the specified configuration.
- * The participant is not connected until session_participant_connect() is called.
+ * The participant is not connected until session_participant_connect() is
+ * called.
  *
  * @note Call session_participant_destroy() to free resources when done.
  * @note On failure, sets asciichat_errno with error details.
  *
  * @ingroup session
  */
-session_participant_t *session_participant_create(const session_participant_config_t *config);
+session_participant_t *
+session_participant_create(const session_participant_config_t *config);
 
 /**
  * @brief Destroy session participant and free resources
@@ -271,8 +284,8 @@ uint32_t session_participant_get_client_id(session_participant_t *p);
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * Starts the configured webcam/file source and its transmission worker.
- * Repeated starts are idempotent. Failure releases resources and leaves video inactive.
- * Control calls must be serialized by the owning thread.
+ * Repeated starts are idempotent. Failure releases resources and leaves video
+ * inactive. Control calls must be serialized by the owning thread.
  *
  * @ingroup session
  */
@@ -342,7 +355,9 @@ bool session_participant_is_audio_active(session_participant_t *p);
  *
  * @ingroup session
  */
-asciichat_error_t session_participant_get_settings(session_participant_t *p, session_settings_t *settings);
+asciichat_error_t
+session_participant_get_settings(session_participant_t *p,
+                                 session_settings_t *settings);
 
 /**
  * @brief Request this participant's remote rendering update
@@ -357,7 +372,9 @@ asciichat_error_t session_participant_get_settings(session_participant_t *p, ses
  *
  * @ingroup session
  */
-asciichat_error_t session_participant_request_settings(session_participant_t *p, const session_settings_t *settings);
+asciichat_error_t
+session_participant_request_settings(session_participant_t *p,
+                                     const session_settings_t *settings);
 
 /** @} */
 
@@ -383,8 +400,9 @@ typedef struct acip_transport acip_transport_t;
 /**
  * @brief Select a transport and its ownership mode for the participant
  *
- * Selects the transport used by all participant media workers. Native connections
- * use the library connection factory; negotiated transports use this same API.
+ * Selects the transport used by all participant media workers. Native
+ * connections use the library connection factory; negotiated transports use
+ * this same API.
  *
  * @param p Participant handle (must not be NULL)
  * @param transport Selected transport, or NULL to detach without a fallback
@@ -392,22 +410,30 @@ typedef struct acip_transport acip_transport_t;
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * @note This is used for WebRTC integration when DataChannel becomes ready
- * @note Ownership transfers only on success. Replacing an owned transport destroys it.
+ * @note Ownership transfers only on success. Replacing an owned transport
+ * destroys it.
  * @note Media must be stopped before switching transports.
  *
  * @ingroup session
  */
-asciichat_error_t session_participant_set_transport(session_participant_t *p, acip_transport_t *transport, acip_transport_ownership_t ownership);
+asciichat_error_t
+session_participant_set_transport(session_participant_t *p,
+                                  acip_transport_t *transport,
+                                  acip_transport_ownership_t ownership);
 
 /**
- * @brief Detach the selected transport and transfer its ownership responsibility.
+ * @brief Detach the selected transport and transfer its ownership
+ * responsibility.
  * @param p Participant whose media workers have been stopped
  * @param transport Receives the detached transport, or NULL if none
  * @param ownership Receives the detached transport's ownership mode
  * @return ASCIICHAT_OK on success; outputs are unchanged on failure
  */
-asciichat_error_t session_participant_set_connection(session_participant_t *p, network_connection_t **owner);
-asciichat_error_t session_participant_take_connection(session_participant_t *, network_connection_t **);
+asciichat_error_t
+session_participant_set_connection(session_participant_t *p,
+                                   network_connection_t **owner);
+asciichat_error_t session_participant_take_connection(session_participant_t *,
+                                                      network_connection_t **);
 
 /**
  * @brief Get the current transport for the participant
@@ -441,8 +467,11 @@ bool session_participant_has_transport(session_participant_t *p);
 
 /** Borrow the connection until the participant stops or transfers ownership. */
 network_connection_t *session_participant_connection(session_participant_t *p);
-/** Dispatch SETTINGS_ACK on the connection owner thread; callbacks run outside locks. */
-asciichat_error_t session_participant_receive_settings(session_participant_t *p, const void *payload, size_t length);
+/** Dispatch SETTINGS_ACK on the connection owner thread; callbacks run outside
+ * locks. */
+asciichat_error_t session_participant_receive_settings(session_participant_t *p,
+                                                       const void *payload,
+                                                       size_t length);
 
 #ifdef __cplusplus
 }

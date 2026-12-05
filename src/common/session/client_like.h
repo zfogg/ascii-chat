@@ -1,14 +1,17 @@
 /**
  * @file client_like.h
  * @ingroup session
- * @brief Shared initialization and teardown for client-like modes (mirror, client, discovery)
+ * @brief Shared initialization and teardown for client-like modes (mirror,
+ * client, discovery)
  *
  * Provides a unified interface for running client-like modes that share common
- * initialization patterns: media source selection, FPS probing, audio initialization,
- * display creation, splash screen management, keepawake handling, and cleanup.
+ * initialization patterns: media source selection, FPS probing, audio
+ * initialization, display creation, splash screen management, keepawake
+ * handling, and cleanup.
  *
- * Each mode registers mode-specific callbacks to handle initialization, the main
- * render loop, and keyboard input. The shared layer handles all the boilerplate.
+ * Each mode registers mode-specific callbacks to handle initialization, the
+ * main render loop, and keyboard input. The shared layer handles all the
+ * boilerplate.
  *
  * ## Modes Supported
  *
@@ -31,7 +34,8 @@
  * ## Mode-Specific Responsibilities
  *
  * Mode files provide:
- * - Main loop callback (`run_fn`) that calls session_render_loop() or custom loop
+ * - Main loop callback (`run_fn`) that calls session_render_loop() or custom
+ * loop
  * - Optional network interrupt callback for socket shutdown
  * - Optional custom exit condition for additional shutdown criteria
  * - Keyboard handler for interactive controls
@@ -68,12 +72,15 @@ typedef enum session_client_like_kind {
 
 /* ============================================================================
  * Callback Types
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
- * @brief This is the handoff point for session client like config. Callers fill `run_fn`, `run_user_data`, `kind`,
- * `discovery` before passing it on; consumers read the values during the operation and return ownership only where the
- * member contract explicitly says they do. Mode-specific main loop callback
+ * @brief This is the handoff point for session client like config. Callers fill
+ * `run_fn`, `run_user_data`, `kind`, `discovery` before passing it on;
+ * consumers read the values during the operation and return ownership only
+ * where the member contract explicitly says they do. Mode-specific main loop
+ * callback
  *
  * Called after all shared initialization is complete (capture opened, audio
  * started, display ready, splash done). The mode runs its main loop here and
@@ -97,11 +104,14 @@ typedef enum session_client_like_kind {
  * @param user_data User data passed through from config.run_user_data
  * @return ASCIICHAT_OK, or error code to abort (cleanup still runs)
  */
-typedef asciichat_error_t (*session_client_like_run_fn)(session_capture_ctx_t *capture, session_display_ctx_t *display, void *user_data);
+typedef asciichat_error_t (*session_client_like_run_fn)(
+    session_capture_ctx_t *capture, session_display_ctx_t *display,
+    void *user_data);
 
 /* ============================================================================
  * Configuration Structure
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * Configuration for session_client_like_run()
@@ -118,7 +128,8 @@ typedef struct session_client_like_config {
   /** Mode-specific main loop callback (required, never NULL) */
   session_client_like_run_fn run_fn;
 
-  /** Optional preparation after splash startup, before media initialization; receives run_user_data. */
+  /** Optional preparation after splash startup, before media initialization;
+   * receives run_user_data. */
   asciichat_error_t (*prepare_fn)(void *user_data);
 
   /** User data passed to run_fn */
@@ -133,10 +144,10 @@ typedef struct session_client_like_config {
 
   /**
    * Active discovery session for this connection (opaque void *).
-   * When non-NULL, events will be processed periodically inside the shared exit check,
-   * and the session will be stopped during teardown.
-   * NULL for mirror mode and TCP client mode.
-   * Cast from discovery_session_t * when used (include src/discovery/session.h).
+   * When non-NULL, events will be processed periodically inside the shared exit
+   * check, and the session will be stopped during teardown. NULL for mirror
+   * mode and TCP client mode. Cast from discovery_session_t * when used
+   * (include src/discovery/session.h).
    */
   void *discovery;
 
@@ -191,7 +202,8 @@ typedef struct session_client_like_config {
    *
    * NULL = always attempt reconnection (unless max_reconnect_attempts reached).
    */
-  bool (*should_reconnect_callback)(asciichat_error_t last_error, int attempt_number, void *user_data);
+  bool (*should_reconnect_callback)(asciichat_error_t last_error,
+                                    int attempt_number, void *user_data);
 
   /** User data for should_reconnect_callback */
   void *reconnect_user_data;
@@ -235,13 +247,15 @@ typedef struct session_client_like_config {
 
 /* ============================================================================
  * Entry Point
- * ============================================================================ */
+ * ============================================================================
+ */
 /**
  * Get the render loop should_exit callback set by session_client_like_run().
  *
- * This is used by mode-specific run_fn callbacks to obtain the proper should_exit
- * callback for passing to session_render_loop(). The callback checks both the
- * global should_exit() flag and any mode-specific custom_should_exit condition.
+ * This is used by mode-specific run_fn callbacks to obtain the proper
+ * should_exit callback for passing to session_render_loop(). The callback
+ * checks both the global should_exit() flag and any mode-specific
+ * custom_should_exit condition.
  *
  * @return Function pointer to the render should_exit callback, or NULL if
  *         session_client_like_run() has not been called yet.
@@ -249,11 +263,12 @@ typedef struct session_client_like_config {
 bool (*session_client_like_get_render_should_exit(void))(void *);
 
 /**
- * Get the stdin frame reader for ASCII-to-video rendering (stdin render mode only).
+ * Get the stdin frame reader for ASCII-to-video rendering (stdin render mode
+ * only).
  *
  * Returns the stdin reader created when stdin render mode is active.
- * Only valid after session_client_like_run() is called and during run_fn execution.
- * May be NULL if not in stdin render mode.
+ * Only valid after session_client_like_run() is called and during run_fn
+ * execution. May be NULL if not in stdin render mode.
  *
  * @return Pointer to terminal_fd_reader_t, or NULL if not in stdin render mode
  *
@@ -290,14 +305,16 @@ terminal_fd_reader_t *session_client_like_get_stdin_reader(void);
  *     2. --file → MEDIA_SOURCE_FILE; "-" → MEDIA_SOURCE_STDIN
  *     3. --test-pattern → MEDIA_SOURCE_TEST
  *     4. (default) → MEDIA_SOURCE_WEBCAM
- * - FPS: uses GET_OPTION(fps) if > 0, otherwise probes with temporary media source
+ * - FPS: uses GET_OPTION(fps) if > 0, otherwise probes with temporary media
+ * source
  * - Applies GET_OPTION(media_seek_timestamp) as initial seek
  * - Applies GET_OPTION(media_loop) for file looping
  * - Calls session_capture_create() to open webcam or media file
  * - Destroys capture on exit
  *
  * **Audio (audio_context_t):**
- * - Skipped entirely for immediate snapshots (snapshot_mode && snapshot_delay == 0)
+ * - Skipped entirely for immediate snapshots (snapshot_mode && snapshot_delay
+ * == 0)
  * - Probes for audio via media_source_has_audio() on capture's source
  * - Allocates and initializes audio_context_t when audio available
  * - Links audio context to capture and media source
@@ -314,14 +331,15 @@ terminal_fd_reader_t *session_client_like_get_stdin_reader(void);
  * ## Mode-Specific Loop
  *
  * Calls config->run_fn(capture, display, config->run_user_data) once all
- * initialization is complete. This is where each mode calls session_render_loop()
- * or runs its own protocol-thread-driven loop.
+ * initialization is complete. This is where each mode calls
+ * session_render_loop() or runs its own protocol-thread-driven loop.
  *
  * ## Cleanup (always runs, even on error)
  *
  * Cleanup sequence (order is critical):
  *   1. Re-enable terminal logging
- *   2. audio_terminate_portaudio_final() - Free PortAudio device resources FIRST
+ *   2. audio_terminate_portaudio_final() - Free PortAudio device resources
+ * FIRST
  *   3. audio_stop_duplex() + audio_destroy() + SAFE_FREE
  *   4. session_display_destroy()
  *   5. session_capture_destroy()
@@ -334,4 +352,5 @@ terminal_fd_reader_t *session_client_like_get_stdin_reader(void);
  * @return ASCIICHAT_OK on success, or the first error code from initialization
  *         or from run_fn. Cleanup always runs regardless of return value.
  */
-asciichat_error_t session_client_like_run(const session_client_like_config_t *config);
+asciichat_error_t
+session_client_like_run(const session_client_like_config_t *config);

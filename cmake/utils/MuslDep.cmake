@@ -10,7 +10,7 @@
 # =============================================================================
 
 if(NOT USE_MUSL)
-    return()
+  return()
 endif()
 
 # =============================================================================
@@ -18,15 +18,22 @@ endif()
 # =============================================================================
 # Set variables for use in ExternalProject commands
 message(STATUS "Building dependencies from source for musl libc...")
-message(STATUS "  dependency compiler: ${ASCIICHAT_CLANG_EXECUTABLE} ${ASCIICHAT_MUSL_TARGET_FLAG}")
+message(
+  STATUS
+    "  dependency compiler: ${ASCIICHAT_CLANG_EXECUTABLE} ${ASCIICHAT_MUSL_TARGET_FLAG}"
+)
 
 include(FetchContent)
 
 # Validate that MUSL_DEPS_DIR_STATIC is properly set
-if(NOT MUSL_DEPS_DIR_STATIC OR MUSL_DEPS_DIR_STATIC STREQUAL "" OR MUSL_DEPS_DIR_STATIC STREQUAL "/")
-    message(FATAL_ERROR "MUSL_DEPS_DIR_STATIC is not properly set (value: '${MUSL_DEPS_DIR_STATIC}'). "
-                        "This usually means CMAKE_BUILD_TYPE was empty when ASCIICHAT_DEPS_CACHE_* was configured. "
-                        "Please specify -DCMAKE_BUILD_TYPE=Release (or Debug) on the command line.")
+if(NOT MUSL_DEPS_DIR_STATIC
+   OR MUSL_DEPS_DIR_STATIC STREQUAL "" OR MUSL_DEPS_DIR_STATIC STREQUAL "/")
+  message(
+    FATAL_ERROR
+      "MUSL_DEPS_DIR_STATIC is not properly set (value: '${MUSL_DEPS_DIR_STATIC}'). "
+      "This usually means CMAKE_BUILD_TYPE was empty when ASCIICHAT_DEPS_CACHE_* was configured. "
+      "Please specify -DCMAKE_BUILD_TYPE=Release (or Debug) on the command line."
+  )
 endif()
 
 # =============================================================================
@@ -43,76 +50,83 @@ string(APPEND CMAKE_CXX_FLAGS " -isystem ${KERNEL_HEADERS_DIR}")
 # Find and copy kernel headers if needed
 set(_asciichat_kernel_header_found FALSE)
 set(KERNEL_HEADER_SEARCH_PATHS
-    "/usr/include/linux"
-    "/usr/include/x86_64-linux-gnu/asm"
-    "/usr/include/asm"
-    "/usr/include/asm-generic"
-)
+    "/usr/include/linux" "/usr/include/x86_64-linux-gnu/asm" "/usr/include/asm"
+    "/usr/include/asm-generic")
 
 foreach(HEADER_PATH ${KERNEL_HEADER_SEARCH_PATHS})
-    if(EXISTS "${HEADER_PATH}")
-        set(_asciichat_kernel_header_found TRUE)
-        break()
-    endif()
+  if(EXISTS "${HEADER_PATH}")
+    set(_asciichat_kernel_header_found TRUE)
+    break()
+  endif()
 endforeach()
 
 if(_asciichat_kernel_header_found)
-    if(NOT EXISTS "${KERNEL_HEADERS_DIR}/linux")
-        message(STATUS "Copying kernel headers to ${KERNEL_HEADERS_DIR}...")
-        file(MAKE_DIRECTORY "${KERNEL_HEADERS_DIR}")
+  if(NOT EXISTS "${KERNEL_HEADERS_DIR}/linux")
+    message(STATUS "Copying kernel headers to ${KERNEL_HEADERS_DIR}...")
+    file(MAKE_DIRECTORY "${KERNEL_HEADERS_DIR}")
 
-        if(EXISTS "/usr/include/linux")
-            file(COPY "/usr/include/linux" DESTINATION "${KERNEL_HEADERS_DIR}")
-        endif()
-
-        # Detect architecture-specific header path
-        if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64|ARM64")
-            set(_ASM_ARCH_PATH "/usr/include/aarch64-linux-gnu/asm")
-        elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|amd64|AMD64")
-            set(_ASM_ARCH_PATH "/usr/include/x86_64-linux-gnu/asm")
-        elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "i686|i386")
-            set(_ASM_ARCH_PATH "/usr/include/i386-linux-gnu/asm")
-        else()
-            set(_ASM_ARCH_PATH "")
-        endif()
-
-        if(_ASM_ARCH_PATH AND EXISTS "${_ASM_ARCH_PATH}")
-            file(COPY "${_ASM_ARCH_PATH}" DESTINATION "${KERNEL_HEADERS_DIR}")
-        elseif(EXISTS "/usr/include/asm")
-            file(COPY "/usr/include/asm" DESTINATION "${KERNEL_HEADERS_DIR}")
-        else()
-            message(STATUS "No arch-specific asm headers found, creating symlink to asm-generic")
-            file(CREATE_LINK "${KERNEL_HEADERS_DIR}/asm-generic" "${KERNEL_HEADERS_DIR}/asm" SYMBOLIC)
-        endif()
-
-        if(EXISTS "/usr/include/asm-generic")
-            file(COPY "/usr/include/asm-generic" DESTINATION "${KERNEL_HEADERS_DIR}")
-        endif()
-
-        message(STATUS "Kernel headers copied successfully")
-    else()
-        message(STATUS "Using cached ${BoldBlue}kernel headers${ColorReset} from ${BoldMagenta}${KERNEL_HEADERS_DIR}${ColorReset}")
+    if(EXISTS "/usr/include/linux")
+      file(COPY "/usr/include/linux" DESTINATION "${KERNEL_HEADERS_DIR}")
     endif()
 
-    # Keep configure-time dependency builds on the same target headers as the
-    # CMake toolchain.  Without this, Autoconf projects silently search the
-    # host /usr/include and can emit glibc-only symbols into musl archives.
-    execute_process(
-        COMMAND "${CMAKE_C_COMPILER}" -print-resource-dir
-        OUTPUT_VARIABLE ASCIICHAT_CLANG_RESOURCE_DIR
-        OUTPUT_STRIP_TRAILING_WHITESPACE
-        COMMAND_ERROR_IS_FATAL ANY)
-    set(MUSL_KERNEL_CFLAGS
-        "--target=${MUSL_TARGET} -nostdinc -isystem ${ASCIICHAT_CLANG_RESOURCE_DIR}/include -isystem ${MUSL_INCLUDE_DIR} -isystem ${KERNEL_HEADERS_DIR} -fPIC")
+    # Detect architecture-specific header path
     if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64|ARM64")
-        # Debian's AArch64 libgcc outlines atomics through lse-init.o, which
-        # calls glibc-only __getauxval. Musl exports getauxval instead. Keep
-        # dependency builds on baseline inline atomics so no glibc-only helper
-        # is pulled into the static musl artifacts.
-        string(APPEND MUSL_KERNEL_CFLAGS " -mno-outline-atomics")
+      set(_ASM_ARCH_PATH "/usr/include/aarch64-linux-gnu/asm")
+    elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|amd64|AMD64")
+      set(_ASM_ARCH_PATH "/usr/include/x86_64-linux-gnu/asm")
+    elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "i686|i386")
+      set(_ASM_ARCH_PATH "/usr/include/i386-linux-gnu/asm")
+    else()
+      set(_ASM_ARCH_PATH "")
     endif()
+
+    if(_ASM_ARCH_PATH AND EXISTS "${_ASM_ARCH_PATH}")
+      file(COPY "${_ASM_ARCH_PATH}" DESTINATION "${KERNEL_HEADERS_DIR}")
+    elseif(EXISTS "/usr/include/asm")
+      file(COPY "/usr/include/asm" DESTINATION "${KERNEL_HEADERS_DIR}")
+    else()
+      message(
+        STATUS
+          "No arch-specific asm headers found, creating symlink to asm-generic")
+      file(CREATE_LINK "${KERNEL_HEADERS_DIR}/asm-generic"
+           "${KERNEL_HEADERS_DIR}/asm" SYMBOLIC)
+    endif()
+
+    if(EXISTS "/usr/include/asm-generic")
+      file(COPY "/usr/include/asm-generic" DESTINATION "${KERNEL_HEADERS_DIR}")
+    endif()
+
+    message(STATUS "Kernel headers copied successfully")
+  else()
+    message(
+      STATUS
+        "Using cached ${BoldBlue}kernel headers${ColorReset} from ${BoldMagenta}${KERNEL_HEADERS_DIR}${ColorReset}"
+    )
+  endif()
+
+  # Keep configure-time dependency builds on the same target headers as the
+  # CMake toolchain.  Without this, Autoconf projects silently search the
+  # host /usr/include and can emit glibc-only symbols into musl archives.
+  execute_process(
+    COMMAND "${CMAKE_C_COMPILER}" -print-resource-dir
+    OUTPUT_VARIABLE
+      ASCIICHAT_CLANG_RESOURCE_DIR OUTPUT_STRIP_TRAILING_WHITESPACE
+    COMMAND_ERROR_IS_FATAL ANY)
+  set(MUSL_KERNEL_CFLAGS
+      "--target=${MUSL_TARGET} -nostdinc -isystem ${ASCIICHAT_CLANG_RESOURCE_DIR}/include -isystem ${MUSL_INCLUDE_DIR} -isystem ${KERNEL_HEADERS_DIR} -fPIC"
+  )
+  if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64|ARM64")
+    # Debian's AArch64 libgcc outlines atomics through lse-init.o, which
+    # calls glibc-only __getauxval. Musl exports getauxval instead. Keep
+    # dependency builds on baseline inline atomics so no glibc-only helper
+    # is pulled into the static musl artifacts.
+    string(APPEND MUSL_KERNEL_CFLAGS " -mno-outline-atomics")
+  endif()
 else()
-    message(WARNING "Kernel headers not found in common locations. Install linux-libc-dev or kernel-headers package.")
+  message(
+    WARNING
+      "Kernel headers not found in common locations. Install linux-libc-dev or kernel-headers package."
+  )
 endif()
 
 # Save current output directories (restored by individual dependency files)

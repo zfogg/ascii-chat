@@ -1,19 +1,20 @@
 /**
  * @file video/terminal/ansi.c
  * @ingroup video
- * @brief ANSI escape sequence utilities and fast color code generation with SIMD-accelerated terminal output
+ * @brief ANSI escape sequence utilities and fast color code generation with
+ * SIMD-accelerated terminal output
  */
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define ANSI_16_SGR_BUFFER_SIZE 16
 
 #include <ascii-chat/common.h>
-#include <libplatform/lifecycle.h>
+#include <ascii-chat/common/sync.h>
+#include <ascii-chat/util/math.h>
 #include <ascii-chat/video/ascii/common.h>
 #include <ascii-chat/video/ascii/sgr.h>
 #include <ascii-chat/video/terminal/ansi.h>
-#include <ascii-chat/util/math.h>
-#include <ascii-chat/common/sync.h>
+#include <libplatform/lifecycle.h>
 #include <options/options.h>
 #include <string.h>
 #include <time.h>
@@ -87,7 +88,8 @@ const char *ansi_skip_escape(const char *ptr, const char *end) {
   p++; // Skip '['
 
   // Skip parameter bytes (0x30-0x3F) and intermediate bytes (0x20-0x2F)
-  while (p < end && ((*p >= 0x30 && *p <= 0x3F) || (*p >= 0x20 && *p <= 0x2F))) {
+  while (p < end &&
+         ((*p >= 0x30 && *p <= 0x3F) || (*p >= 0x20 && *p <= 0x2F))) {
     p++;
   }
 
@@ -146,14 +148,16 @@ char *append_truecolor_bg(char *dst, uint8_t r, uint8_t g, uint8_t b) {
   return append_sgr_truecolor_bg(dst, r, g, b);
 }
 
-char *append_truecolor_fg_bg(char *dst, uint8_t fr, uint8_t fg, uint8_t fb, uint8_t br, uint8_t bg, uint8_t bb) {
+char *append_truecolor_fg_bg(char *dst, uint8_t fr, uint8_t fg, uint8_t fb,
+                             uint8_t br, uint8_t bg, uint8_t bb) {
   return append_sgr_truecolor_fg_bg(dst, fr, fg, fb, br, bg, bb);
 }
 
 /* ===== RUN-LENGTH ENCODING FUNCTIONS ===== */
 
 // Initialize run-length encoding context
-void ansi_rle_init(ansi_rle_context_t *ctx, char *buffer, size_t capacity, ansi_color_mode_t mode) {
+void ansi_rle_init(ansi_rle_context_t *ctx, char *buffer, size_t capacity,
+                   ansi_color_mode_t mode) {
   ctx->buffer = buffer;
   ctx->capacity = capacity;
   ctx->length = 0;
@@ -166,18 +170,25 @@ void ansi_rle_init(ansi_rle_context_t *ctx, char *buffer, size_t capacity, ansi_
 }
 
 // Add pixel with run-length encoding - only emit SGR when color changes
-void ansi_rle_add_pixel(ansi_rle_context_t *ctx, uint8_t r, uint8_t g, uint8_t b, char ascii_char) {
+void ansi_rle_add_pixel(ansi_rle_context_t *ctx, uint8_t r, uint8_t g,
+                        uint8_t b, char ascii_char) {
   // Check if we need to emit a new SGR sequence
-  bool color_changed = ctx->first_pixel || (r != ctx->last_r) || (g != ctx->last_g) || (b != ctx->last_b);
+  bool color_changed = ctx->first_pixel || (r != ctx->last_r) ||
+                       (g != ctx->last_g) || (b != ctx->last_b);
 
   if (color_changed) {
     if (ctx->length + 40 >= ctx->capacity) {
       // Log when we can't add a color change due to buffer capacity
-      log_warn_every(US_PER_SEC_INT, "RLE_CAPACITY: Cannot add SGR at length=%zu, capacity=%zu (need 40 bytes)", ctx->length, ctx->capacity);
+      log_warn_every(US_PER_SEC_INT,
+                     "RLE_CAPACITY: Cannot add SGR at length=%zu, capacity=%zu "
+                     "(need 40 bytes)",
+                     ctx->length, ctx->capacity);
     }
   }
 
-  if (color_changed && (ctx->length + 40 < ctx->capacity)) { // Reserve 40 bytes for SGR (FG+BG max is 38)
+  if (color_changed &&
+      (ctx->length + 40 <
+       ctx->capacity)) { // Reserve 40 bytes for SGR (FG+BG max is 38)
     char *pos = ctx->buffer + ctx->length;
 
     switch (ctx->mode) {
@@ -188,7 +199,8 @@ void ansi_rle_add_pixel(ansi_rle_context_t *ctx, uint8_t r, uint8_t g, uint8_t b
       pos = append_truecolor_bg(pos, r, g, b);
       break;
     case ANSI_MODE_FOREGROUND_BACKGROUND:
-      // For FG+BG mode, use a default background (black) or implement dual-color logic
+      // For FG+BG mode, use a default background (black) or implement
+      // dual-color logic
       pos = append_truecolor_fg_bg(pos, r, g, b, 0, 0, 0);
       break;
     }
@@ -208,7 +220,8 @@ void ansi_rle_add_pixel(ansi_rle_context_t *ctx, uint8_t r, uint8_t g, uint8_t b
 
 // Finish RLE sequence with reset and null terminator
 void ansi_rle_finish(ansi_rle_context_t *ctx) {
-  // Add reset sequence (requires 4 bytes + 1 for null terminator = 5 bytes total)
+  // Add reset sequence (requires 4 bytes + 1 for null terminator = 5 bytes
+  // total)
   if (ctx->length + 5 <= ctx->capacity) {
     SAFE_MEMCPY(ctx->buffer + ctx->length, 4, "\033[0m", 4);
     ctx->length += 4;
@@ -228,9 +241,7 @@ void ansi_fast_init(void) {
   ascii_simd_init();
 }
 
-void ansi_fast_init_256color(void) {
-  prewarm_sgr256_cache();
-}
+void ansi_fast_init_256color(void) { prewarm_sgr256_cache(); }
 
 char *append_256color_fg(char *dst, uint8_t index) {
   uint8_t length;
@@ -299,14 +310,19 @@ void get_256color_rgb(uint8_t index, uint8_t *r, uint8_t *g, uint8_t *b) {
 // Private initialization function (called exactly once via lifecycle)
 static void do_init_16color(void) {
   // Standard ANSI color codes
-  const char *fg_codes[] = {"30", "31", "32", "33", "34", "35", "36", "37",          // Normal colors (30-37)
-                            "90", "91", "92", "93", "94", "95", "96", "97"};         // Bright colors (90-97)
-  const char *bg_codes[] = {"40",  "41",  "42",  "43",  "44",  "45",  "46",  "47",   // Normal colors (40-47)
-                            "100", "101", "102", "103", "104", "105", "106", "107"}; // Bright colors (100-107)
+  const char *fg_codes[] = {
+      "30", "31", "32", "33", "34", "35", "36", "37",  // Normal colors (30-37)
+      "90", "91", "92", "93", "94", "95", "96", "97"}; // Bright colors (90-97)
+  const char *bg_codes[] = {"40",  "41",  "42",  "43",  "44",
+                            "45",  "46",  "47", // Normal colors (40-47)
+                            "100", "101", "102", "103", "104",
+                            "105", "106", "107"}; // Bright colors (100-107)
 
   for (int i = 0; i < 16; i++) {
-    SAFE_SNPRINTF(color16_fg_strings[i], sizeof(color16_fg_strings[i]), "\033[%sm", fg_codes[i]);
-    SAFE_SNPRINTF(color16_bg_strings[i], sizeof(color16_bg_strings[i]), "\033[%sm", bg_codes[i]);
+    SAFE_SNPRINTF(color16_fg_strings[i], sizeof(color16_fg_strings[i]),
+                  "\033[%sm", fg_codes[i]);
+    SAFE_SNPRINTF(color16_bg_strings[i], sizeof(color16_bg_strings[i]),
+                  "\033[%sm", bg_codes[i]);
   }
 }
 
@@ -424,10 +440,12 @@ void get_16color_rgb(uint8_t color_index, uint8_t *r, uint8_t *g, uint8_t *b) {
 }
 
 // Floyd-Steinberg dithering for 16-color terminals
-uint8_t rgb_to_16color_dithered(int r, int g, int b, int x, int y, int width, int height, rgb_error_t *error_buffer) {
+uint8_t rgb_to_16color_dithered(int r, int g, int b, int x, int y, int width,
+                                int height, rgb_error_t *error_buffer) {
   // Add accumulated error from previous pixels
   if (error_buffer) {
-    // Use size_t for index calculation to prevent integer overflow on large images
+    // Use size_t for index calculation to prevent integer overflow on large
+    // images
     size_t error_idx = (size_t)y * (size_t)width + (size_t)x;
     r += error_buffer[error_idx].r;
     g += error_buffer[error_idx].g;
@@ -501,7 +519,8 @@ uint8_t rgb_to_16color_dithered(int r, int g, int b, int x, int y, int width, in
 /* ===== MODE-AWARE COLOR FUNCTIONS ===== */
 
 // Terminal capability-aware color function
-char *append_color_fg_for_mode(char *dst, uint8_t r, uint8_t g, uint8_t b, terminal_color_mode_t mode) {
+char *append_color_fg_for_mode(char *dst, uint8_t r, uint8_t g, uint8_t b,
+                               terminal_color_mode_t mode) {
   switch (mode) {
   case COLOR_MODE_TRUECOLOR:
     return append_truecolor_fg(dst, r, g, b);

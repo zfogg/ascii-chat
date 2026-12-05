@@ -3,10 +3,11 @@
  */
 #if SIMD_SUPPORT_NEON
 #include <arm_neon.h>
-#include <ascii-chat/video/ascii/neon.h>
 #include <ascii-chat/video/ascii/common.h>
+#include <ascii-chat/video/ascii/neon.h>
 
-static inline uint8x16_t simd_luma_neon(uint8x16_t r, uint8x16_t g, uint8x16_t b) {
+static inline uint8x16_t simd_luma_neon(uint8x16_t r, uint8x16_t g,
+                                        uint8x16_t b) {
   uint16x8_t rl = vmovl_u8(vget_low_u8(r));
   uint16x8_t rh = vmovl_u8(vget_high_u8(r));
   uint16x8_t gl = vmovl_u8(vget_low_u8(g));
@@ -54,9 +55,12 @@ static inline uint8x16_t q6_from_u8(uint8x16_t x) {
 #endif
 
 // Apply ordered dithering to reduce color variations (creates longer runs)
-static inline uint8x16_t apply_ordered_dither(uint8x16_t color, int pixel_offset, uint8_t dither_strength) {
+static inline uint8x16_t apply_ordered_dither(uint8x16_t color,
+                                              int pixel_offset,
+                                              uint8_t dither_strength) {
   // Bayer 4x4 dithering matrix (classic ordered dithering pattern)
-  static const uint8_t bayer4x4[16] = {0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5};
+  static const uint8_t bayer4x4[16] = {0, 8,  2, 10, 12, 4, 14, 6,
+                                       3, 11, 1, 9,  15, 7, 13, 5};
 
   // Load dithering matrix into NEON register
   const uint8x16_t dither_matrix = vld1q_u8(bayer4x4);
@@ -72,23 +76,30 @@ static inline uint8x16_t apply_ordered_dither(uint8x16_t color, int pixel_offset
 #if defined(__aarch64__)
   uint8x16_t dither_values = vqtbl1q_u8(dither_matrix, position_vec);
 #else
-  uint8x8x2_t table = {{vget_low_u8(dither_matrix), vget_high_u8(dither_matrix)}};
-  uint8x16_t dither_values = vcombine_u8(vtbl2_u8(table, vget_low_u8(position_vec)), vtbl2_u8(table, vget_high_u8(position_vec)));
+  uint8x8x2_t table = {
+      {vget_low_u8(dither_matrix), vget_high_u8(dither_matrix)}};
+  uint8x16_t dither_values =
+      vcombine_u8(vtbl2_u8(table, vget_low_u8(position_vec)),
+                  vtbl2_u8(table, vget_high_u8(position_vec)));
 #endif
 
   // Scale dither values by strength (0-255 range)
   // dither_strength controls how much dithering to apply
-  uint16x8_t dither_lo = vmulq_n_u16(vmovl_u8(vget_low_u8(dither_values)), dither_strength);
-  uint16x8_t dither_hi = vmulq_n_u16(vmovl_u8(vget_high_u8(dither_values)), dither_strength);
+  uint16x8_t dither_lo =
+      vmulq_n_u16(vmovl_u8(vget_low_u8(dither_values)), dither_strength);
+  uint16x8_t dither_hi =
+      vmulq_n_u16(vmovl_u8(vget_high_u8(dither_values)), dither_strength);
   dither_lo = vshrq_n_u16(dither_lo, 4); // Scale down (/16)
   dither_hi = vshrq_n_u16(dither_hi, 4);
-  uint8x16_t scaled_dither = vcombine_u8(vqmovn_u16(dither_lo), vqmovn_u16(dither_hi));
+  uint8x16_t scaled_dither =
+      vcombine_u8(vqmovn_u16(dither_lo), vqmovn_u16(dither_hi));
 
   // Apply dithering with saturation to prevent overflow
   return vqaddq_u8(color, scaled_dither);
 }
 
-uint8x16_t palette256_index_dithered_neon(uint8x16_t r, uint8x16_t g, uint8x16_t b, int pixel_offset) {
+uint8x16_t palette256_index_dithered_neon(uint8x16_t r, uint8x16_t g,
+                                          uint8x16_t b, int pixel_offset) {
   // Dithering disabled in speed mode (no-op)
   r = apply_ordered_dither(r, pixel_offset, 0);
   g = apply_ordered_dither(g, pixel_offset + 1, 0);
@@ -154,13 +165,15 @@ void image_flip_horizontal_neon(image_t *image) {
     return;
   }
 
-  // Process each row - swap pixels from both ends using NEON for faster loads/stores
+  // Process each row - swap pixels from both ends using NEON for faster
+  // loads/stores
   for (int y = 0; y < image->h; y++) {
     rgb_pixel_t *row = &image->pixels[y * image->w];
     int width = image->w;
 
     // NEON-accelerated swapping: process 4 pixels at a time using uint32 loads
-    // Each RGB pixel is 3 bytes, so 4 pixels = 12 bytes that can be loaded as 3x u32
+    // Each RGB pixel is 3 bytes, so 4 pixels = 12 bytes that can be loaded as
+    // 3x u32
     int left_pix = 0;
     int right_pix = width - 1;
 

@@ -1,13 +1,13 @@
 #include "session/capture_pacing.h"
-#include <stdio.h>
 #include <stdint.h>
+#include <stdio.h>
 
-#define CHECK(expr)                           \
-  do {                                        \
-    if (!(expr)) {                            \
-      fprintf(stderr, "failed: %s\n", #expr); \
-      return 1;                               \
-    }                                         \
+#define CHECK(expr)                                                            \
+  do {                                                                         \
+    if (!(expr)) {                                                             \
+      fprintf(stderr, "failed: %s\n", #expr);                                  \
+      return 1;                                                                \
+    }                                                                          \
   } while (0)
 
 int main(void) {

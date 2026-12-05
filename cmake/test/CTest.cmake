@@ -6,11 +6,11 @@ set(CTEST_NIGHTLY_START_TIME "01:00:00 UTC")
 # or by exporting DASHBOARD_SERVER in the environment.
 
 if(DEFINED ENV{ASCII_CHAT_CTEST_DROP_SITE})
-    set(CTEST_DROP_SITE "$ENV{ASCII_CHAT_CTEST_DROP_SITE}")
+  set(CTEST_DROP_SITE "$ENV{ASCII_CHAT_CTEST_DROP_SITE}")
 endif()
 
 if(NOT CTEST_DROP_SITE)
-    set(CTEST_DROP_SITE "dashboard.example.com")
+  set(CTEST_DROP_SITE "dashboard.example.com")
 endif()
 
 set(CTEST_DROP_SITE_CDASH TRUE)

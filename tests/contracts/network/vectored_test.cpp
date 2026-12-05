@@ -1,5 +1,5 @@
-#include <catch2/catch_test_macros.hpp>
 #include "../worker_assert.h"
+#include <catch2/catch_test_macros.hpp>
 #define CHECK_WORKER ASCIICHAT_WORKER_ASSERT
 #define CHECK(...) REQUIRE(__VA_ARGS__)
 #include "../../standalone/network/vectored_fixture.h"
@@ -19,9 +19,7 @@ static void teardown(void) {
   REQUIRE((buffer_process_reserved()) == (0));
   log_destroy();
 }
-TEST_CASE("vectored/crc_vectors", "[vectored] [contract]") {
-  crc_vectors();
-}
+TEST_CASE("vectored/crc_vectors", "[vectored] [contract]") { crc_vectors(); }
 
 TEST_CASE("vectored/deadline_and_validation", "[vectored] [contract]") {
   deadline_and_validation();
@@ -43,9 +41,7 @@ TEST_CASE("vectored/concurrent_senders", "[vectored] [contract]") {
   concurrent_senders();
 }
 
-TEST_CASE("vectored/full_duplex", "[vectored] [contract]") {
-  full_duplex();
-}
+TEST_CASE("vectored/full_duplex", "[vectored] [contract]") { full_duplex(); }
 
 TEST_CASE("vectored/zerocopy_cancellation", "[vectored] [contract]") {
   zerocopy_cancellation();
@@ -84,11 +80,13 @@ TEST_CASE("vectored/encrypted_65536", "[vectored] [contract]") {
 }
 
 TEST_CASE("vectored/plain_maximum_plaintext", "[vectored] [contract]") {
-  roundtrip(CRYPTO_MAX_PLAINTEXT_SIZE - sizeof(packet_header_t), false, 3, false);
+  roundtrip(CRYPTO_MAX_PLAINTEXT_SIZE - sizeof(packet_header_t), false, 3,
+            false);
 }
 
 TEST_CASE("vectored/encrypted_maximum_plaintext", "[vectored] [contract]") {
-  roundtrip(CRYPTO_MAX_PLAINTEXT_SIZE - 24 - sizeof(packet_header_t), true, 3, false);
+  roundtrip(CRYPTO_MAX_PLAINTEXT_SIZE - 24 - sizeof(packet_header_t), true, 3,
+            false);
 }
 
 TEST_CASE("vectored/maximum_packet", "[vectored] [contract]") {

@@ -1,13 +1,17 @@
 #include <ascii-chat/network/webrtc/config.h>
+#include <ascii-chat/util/string.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/util/string.h>
 #include <options/options.h>
 #include <string.h>
 
-asciichat_error_t webrtc_turn_servers_parse(const char *csv_urls, const char *username, const char *credential, turn_server_t *servers, size_t capacity, size_t *count_out) {
-  if (!csv_urls || !username || !credential || !servers || !count_out || capacity == 0)
+asciichat_error_t
+webrtc_turn_servers_parse(const char *csv_urls, const char *username,
+                          const char *credential, turn_server_t *servers,
+                          size_t capacity, size_t *count_out) {
+  if (!csv_urls || !username || !credential || !servers || !count_out ||
+      capacity == 0)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid TURN server configuration");
 
   *count_out = 0;

@@ -1,9 +1,8 @@
-#include <catch2/generators/catch_generators_all.hpp>
-#include <iterator>
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators_all.hpp>
 #include <float.h>
+#include <iterator>
 #include <math.h>
-#include <float.h>
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -19,7 +18,10 @@ typedef struct {
 } grid_test_case_t;
 
 // Calculate optimal grid layout based on terminal size and client count
-static void calculate_optimal_grid(int terminal_width, int terminal_height, int num_clients, int *out_cols, int *out_rows, int *out_cell_width, int *out_cell_height) {
+static void calculate_optimal_grid(int terminal_width, int terminal_height,
+                                   int num_clients, int *out_cols,
+                                   int *out_rows, int *out_cell_width,
+                                   int *out_cell_height) {
   if (num_clients == 0) {
     *out_cols = 0;
     *out_rows = 0;
@@ -41,12 +43,15 @@ static void calculate_optimal_grid(int terminal_width, int terminal_height, int 
     // For 2 clients, choose between 1x2 and 2x1 based on aspect ratio
     // Calculate aspect ratios for both layouts
     // 1x2 (vertical split): each cell is width x (height/2)
-    float cell_aspect_1x2 = (float)terminal_width / ((float)terminal_height / 2.0f);
+    float cell_aspect_1x2 =
+        (float)terminal_width / ((float)terminal_height / 2.0f);
 
     // 2x1 (horizontal split): each cell is (width/2) x height
-    float cell_aspect_2x1 = ((float)terminal_width / 2.0f) / (float)terminal_height;
+    float cell_aspect_2x1 =
+        ((float)terminal_width / 2.0f) / (float)terminal_height;
 
-    // Target aspect ratio for video (typically 16:9 = 1.78, but for ASCII we prefer closer to 2:1)
+    // Target aspect ratio for video (typically 16:9 = 1.78, but for ASCII we
+    // prefer closer to 2:1)
     float target_aspect = 2.0f;
 
     // Choose layout that gives cells closest to target aspect ratio
@@ -113,7 +118,8 @@ static void calculate_optimal_grid(int terminal_width, int terminal_height, int 
 
   *out_cols = best_cols;
   *out_rows = best_rows;
-  // Ensure full space utilization by using integer division (matches actual behavior)
+  // Ensure full space utilization by using integer division (matches actual
+  // behavior)
   *out_cell_width = terminal_width / best_cols;
   *out_cell_height = terminal_height / best_rows;
 }
@@ -141,7 +147,8 @@ TEST_CASE("grid_layout/single_client_full_terminal", "[grid_layout] [unit]") {
   CHECK((rows * cell_height) == (40));
 }
 
-TEST_CASE("grid_layout/two_clients_horizontal_vs_vertical", "[grid_layout] [unit]") {
+TEST_CASE("grid_layout/two_clients_horizontal_vs_vertical",
+          "[grid_layout] [unit]") {
   int cols, rows, cell_width, cell_height;
 
   // Wide terminal - should prefer 2x1 (side by side)
@@ -154,8 +161,9 @@ TEST_CASE("grid_layout/two_clients_horizontal_vs_vertical", "[grid_layout] [unit
   CHECK((cols * cell_width) == (160));
   CHECK((rows * cell_height) == (24));
 
-  // Tall terminal - actually prefers 2x1 because it's closer to target aspect 2.0
-  // 1x2 gives aspect 3.33, 2x1 gives aspect 0.83, so 2x1 is closer to 2.0
+  // Tall terminal - actually prefers 2x1 because it's closer to target
+  // aspect 2.0 1x2 gives aspect 3.33, 2x1 gives aspect 0.83, so 2x1 is closer
+  // to 2.0
   calculate_optimal_grid(80, 48, 2, &cols, &rows, &cell_width, &cell_height);
   CHECK((cols) == (2));
   CHECK((rows) == (1));
@@ -201,7 +209,8 @@ TEST_CASE("grid_layout/three_clients_optimal", "[grid_layout] [unit]") {
   CHECK((rows * cell_height) == (48));
 
   // Tall terminal with 3 clients - uses 2x2 for better aspect ratio
-  // 1x3 gives aspect 3.33, 2x2 gives aspect 2.22, so 2x2 is closer to target 2.0
+  // 1x3 gives aspect 3.33, 2x2 gives aspect 2.22, so 2x2 is closer to
+  // target 2.0
   calculate_optimal_grid(80, 72, 3, &cols, &rows, &cell_width, &cell_height);
   CHECK((cols) == (2));
   CHECK((rows) == (2));
@@ -235,7 +244,8 @@ TEST_CASE("grid_layout/four_clients_2x2", "[grid_layout] [unit]") {
   CHECK((rows * cell_height) == (24));
 
   // Tall terminal with 4 clients - uses 2x2 for better aspect ratio
-  // 1x4 gives aspect 8.33, 2x2 gives aspect 1.67, so 2x2 is closer to target 2.0
+  // 1x4 gives aspect 8.33, 2x2 gives aspect 1.67, so 2x2 is closer to
+  // target 2.0
   calculate_optimal_grid(80, 96, 4, &cols, &rows, &cell_width, &cell_height);
   CHECK((cols) == (2));
   CHECK((rows) == (2));
@@ -378,18 +388,21 @@ static grid_test_case_t test_cases[] = {
 };
 
 TEST_CASE("grid_layout/parameterized_comprehensive", "[grid_layout] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(test_cases), std::end(test_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(test_cases), std::end(test_cases)));
   auto *tc = &generated_case;
   int cols, rows, cell_width, cell_height;
 
-  calculate_optimal_grid(tc->terminal_width, tc->terminal_height, tc->num_clients, &cols, &rows, &cell_width, &cell_height);
+  calculate_optimal_grid(tc->terminal_width, tc->terminal_height,
+                         tc->num_clients, &cols, &rows, &cell_width,
+                         &cell_height);
 
   CHECK((cols) == (tc->expected_cols));
   CHECK((rows) == (tc->expected_rows));
   CHECK((cell_width) == (tc->expected_cell_width));
   CHECK((cell_height) == (tc->expected_cell_height));
 
-  // NOTE: We don't assert full space utilization here because integer division can cause
-  // off-by-one or off-by-two rounding (e.g., 160/3=53, so 3*53=159 not 160).
-  // This is expected behavior and matches the actual implementation.
+  // NOTE: We don't assert full space utilization here because integer division
+  // can cause off-by-one or off-by-two rounding (e.g., 160/3=53, so 3*53=159
+  // not 160). This is expected behavior and matches the actual implementation.
 }

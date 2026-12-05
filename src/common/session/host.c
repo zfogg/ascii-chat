@@ -3,15 +3,15 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define SESSION_HOST_KEY_PATH_BUFFER_SIZE 512
 #define HOST_AUDIO_BUFFER_FRAMES 10
-#include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/common/limits.h>
 #include <ascii-chat/audio/format.h>
-#include <ascii-chat/network/acip/settings.h>
-#include <ascii-chat/video/anim/digital_rain.h>
-#include <ascii-chat/common.h>
-#include <ascii-chat/stats/runtime.h>
-#include <ascii-chat/otel.h>
 #include <ascii-chat/audio/recording.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/common/limits.h>
+#include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/network/acip/settings.h>
+#include <ascii-chat/otel.h>
+#include <ascii-chat/stats/runtime.h>
+#include <ascii-chat/video/anim/digital_rain.h>
 /**
  * @file session/host.c
  * @brief 🏠 Server-side session hosting implementation
@@ -28,56 +28,60 @@
 #ifndef __EMSCRIPTEN__
 #include "quic_listeners.h"
 #endif
-#include <ascii-chat/network/connection.h>
-#include <ascii-chat/network/negotiation.h>
-#include "session/host_timing.h"
+#include "session/audio.h"
 #include "session/display.h"
-#include <ascii-chat/tui/splash.h>
-#include <ascii-chat/common.h>
-#include <options/options.h>
-#include <ascii-chat/asciichat_errno.h>
+#include "session/host_timing.h"
 #include <ascii-chat/app_callbacks.h>
-#include <libplatform/mutex.h>
-#include <libplatform/thread.h>
+#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/audio/opus.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/common/protocol_constants.h>
 #include <ascii-chat/log/log.h>
-#include <ascii-chat/network/client.h>
-#include <ascii-chat/network/packet/packet.h>
-#include <ascii-chat/network/acip/transport.h>
 #include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/acip/server.h>
-#include <ascii-chat/util/endian.h>
-#include <ascii-chat/common/protocol_constants.h>
-#include <ascii-chat/util/overflow.h>
+#include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/network/client.h>
+#include <ascii-chat/network/connection.h>
+#include <ascii-chat/network/negotiation.h>
+#include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/ringbuffer.h>
-#include "session/audio.h"
-#include <ascii-chat/audio/opus.h>
+#include <ascii-chat/tui/splash.h>
+#include <ascii-chat/util/endian.h>
+#include <ascii-chat/util/overflow.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/video/ascii/ascii.h>
 #include <ascii-chat/video/ascii/common.h>
 #include <ascii-chat/video/ascii/palette.h>
+#include <libplatform/mutex.h>
+#include <libplatform/thread.h>
+#include <options/options.h>
 
+#include <stdio.h>
 #include <string.h>
 #include <time.h>
-#include <stdio.h>
 
 /* ============================================================================
  * Session Host Constants
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /** @brief Default maximum clients */
 #define SESSION_HOST_DEFAULT_MAX_CLIENTS MAX_SESSION_PARTICIPANTS
 
 /* ============================================================================
  * Session Host Internal Types
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
- * @brief Keeps the host-side rendering history used to compare successive frames and stabilize output for connected
- * participants. Its buffers and dimensions belong to the host render target and must be reset when the source or
- * terminal geometry changes.
- * @brief The useful part of session host is in `frame_workspace`, `render_histories`, `port`, `max_clients`: together
- * they describe what is pending, who owns it, and how much data is valid. Keep the object with its parent operation and
- * use the parent cleanup path.
+ * @brief Keeps the host-side rendering history used to compare successive
+ * frames and stabilize output for connected participants. Its buffers and
+ * dimensions belong to the host render target and must be reset when the source
+ * or terminal geometry changes.
+ * @brief The useful part of session host is in `frame_workspace`,
+ * `render_histories`, `port`, `max_clients`: together they describe what is
+ * pending, who owns it, and how much data is valid. Keep the object with its
+ * parent operation and use the parent cleanup path.
  * @brief Host-owned live record for one connected participant.
  *
  * It ties the participant ID and network transport to rendering dimensions,
@@ -109,7 +113,8 @@ typedef struct {
   /** @brief Incoming video frame buffer (for host render thread) */
   image_t *incoming_video;
 
-  /** @brief Incoming audio ringbuffer (written by receive loop, read by render thread) */
+  /** @brief Incoming audio ringbuffer (written by receive loop, read by render
+   * thread) */
   ringbuffer_t *incoming_audio;
   opus_codec_t *opus_decoder;
   opus_codec_t *opus_encoder;
@@ -137,11 +142,13 @@ static void host_client_release_transport(session_host_client_t *client) {
 
 /* ============================================================================
  * Session Host Context Structure
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
- * @brief Owns the server-side session state, including connected participants, host callbacks, render history, and
- * shutdown coordination. The session host creates it once, keeps it alive for the session lifetime, and releases its
+ * @brief Owns the server-side session state, including connected participants,
+ * host callbacks, render history, and shutdown coordination. The session host
+ * creates it once, keeps it alive for the session lifetime, and releases its
  * child resources during teardown.
  *
  * Contains server state, client list, and callback configuration.
@@ -182,7 +189,8 @@ typedef struct session_host {
   /** @brief User data for callbacks */
   void *user_data;
 
-  /** @brief Display context for local frame rendering (optional, can be NULL) */
+  /** @brief Display context for local frame rendering (optional, can be NULL)
+   */
   struct session_display_ctx *display_context;
   session_host_render_target_t render_target;
   bool display_logging_disabled;
@@ -225,11 +233,13 @@ typedef struct session_host {
   bool initialized;
 } session_host_t;
 
-static void host_forget_render_history(session_host_t *host, uint32_t client_id);
+static void host_forget_render_history(session_host_t *host,
+                                       uint32_t client_id);
 
 /* ============================================================================
  * Session Host Lifecycle Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 session_host_t *session_host_create(const session_host_config_t *config) {
   if (!config) {
@@ -238,20 +248,25 @@ session_host_t *session_host_create(const session_host_config_t *config) {
   }
 
   // Allocate host
-  session_host_t *host = SAFE_CALLOC(1, sizeof(session_host_t), session_host_t *);
+  session_host_t *host =
+      SAFE_CALLOC(1, sizeof(session_host_t), session_host_t *);
 
   // Copy configuration
   host->port = config->port > 0 ? config->port : OPT_PORT_INT_DEFAULT;
-  host->max_clients = config->max_clients > 0 ? config->max_clients : SESSION_HOST_DEFAULT_MAX_CLIENTS;
+  host->max_clients = config->max_clients > 0
+                          ? config->max_clients
+                          : SESSION_HOST_DEFAULT_MAX_CLIENTS;
   host->encryption_enabled = config->encryption_enabled;
   host->configured_quic_listeners = config->configured_quic_listeners;
 
   if (config->ipv4_address) {
-    SAFE_STRNCPY(host->ipv4_address, config->ipv4_address, sizeof(host->ipv4_address));
+    SAFE_STRNCPY(host->ipv4_address, config->ipv4_address,
+                 sizeof(host->ipv4_address));
   }
 
   if (config->ipv6_address) {
-    SAFE_STRNCPY(host->ipv6_address, config->ipv6_address, sizeof(host->ipv6_address));
+    SAFE_STRNCPY(host->ipv6_address, config->ipv6_address,
+                 sizeof(host->ipv6_address));
   }
 
   if (config->key_path) {
@@ -268,7 +283,9 @@ session_host_t *session_host_create(const session_host_config_t *config) {
   host->running = false;
 
   // Allocate client array
-  host->clients = SAFE_CALLOC((size_t)host->max_clients, sizeof(session_host_client_t), session_host_client_t *);
+  host->clients =
+      SAFE_CALLOC((size_t)host->max_clients, sizeof(session_host_client_t),
+                  session_host_client_t *);
 
   host->client_count = 0;
   host->next_client_id = 1;
@@ -338,41 +355,60 @@ asciichat_error_t session_host_destroy(session_host_t *host) {
 
 /* ============================================================================
  * Session Host Server Control Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
-asciichat_error_t session_host_receive_packet(session_host_t *host, uint32_t client_id, packet_type_t ptype, const void *data, size_t len) {
+asciichat_error_t session_host_receive_packet(session_host_t *host,
+                                              uint32_t client_id,
+                                              packet_type_t ptype,
+                                              const void *data, size_t len) {
   if (!host || !host->initialized || (!data && len))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid host packet");
-  acip_transport_t *client_transport = session_host_get_client_transport(host, client_id);
+  acip_transport_t *client_transport =
+      session_host_get_client_transport(host, client_id);
   switch (ptype) {
   case PACKET_TYPE_IMAGE_FRAME:
     // Client sent a video frame - parse and store in incoming buffer
     if (data && len >= sizeof(image_frame_packet_t)) {
-      const image_frame_packet_t *frame_hdr = (const image_frame_packet_t *)data;
-      const uint8_t *pixel_data = (const uint8_t *)data + sizeof(image_frame_packet_t);
+      const image_frame_packet_t *frame_hdr =
+          (const image_frame_packet_t *)data;
+      const uint8_t *pixel_data =
+          (const uint8_t *)data + sizeof(image_frame_packet_t);
       size_t pixel_data_size = len - sizeof(image_frame_packet_t);
       uint32_t width = NET_TO_HOST_U32(frame_hdr->width);
       uint32_t height = NET_TO_HOST_U32(frame_hdr->height);
       uint32_t pixel_format = NET_TO_HOST_U32(frame_hdr->pixel_format);
-      size_t bytes_per_pixel = (pixel_format == PIXEL_FORMAT_RGBA || pixel_format == PIXEL_FORMAT_BGRA) ? 4 : 3;
+      size_t bytes_per_pixel = (pixel_format == PIXEL_FORMAT_RGBA ||
+                                pixel_format == PIXEL_FORMAT_BGRA)
+                                   ? 4
+                                   : 3;
       size_t expected_size = 0;
       size_t pixel_count = 0;
 
-      if (pixel_format < PIXEL_FORMAT_RGB || pixel_format > PIXEL_FORMAT_BGRA || width == 0 || height == 0 || width > INT_MAX || height > INT_MAX ||
-          checked_size_mul((size_t)width, (size_t)height, &pixel_count) != ASCIICHAT_OK || checked_size_mul(pixel_count, bytes_per_pixel, &expected_size) != ASCIICHAT_OK ||
+      if (pixel_format < PIXEL_FORMAT_RGB || pixel_format > PIXEL_FORMAT_BGRA ||
+          width == 0 || height == 0 || width > INT_MAX || height > INT_MAX ||
+          checked_size_mul((size_t)width, (size_t)height, &pixel_count) !=
+              ASCIICHAT_OK ||
+          checked_size_mul(pixel_count, bytes_per_pixel, &expected_size) !=
+              ASCIICHAT_OK ||
           expected_size != pixel_data_size) {
-        log_warn("Discarding malformed video frame from client %u (%ux%u, format %u, payload %zu)", client_id, width, height, pixel_format, pixel_data_size);
+        log_warn("Discarding malformed video frame from client %u (%ux%u, "
+                 "format %u, payload %zu)",
+                 client_id, width, height, pixel_format, pixel_data_size);
       } else {
         // Frame dimensions and pixel format are network-order fields. Resize
         // this participant's image when its capture dimensions change.
         mutex_lock(&host->clients_mutex);
         for (int j = 0; j < host->max_clients; j++) {
-          if (host->clients[j].active && host->clients[j].client_id == client_id && host->clients[j].incoming_video) {
+          if (host->clients[j].active &&
+              host->clients[j].client_id == client_id &&
+              host->clients[j].incoming_video) {
             image_t *img = host->clients[j].incoming_video;
             if (img->w != (int)width || img->h != (int)height) {
               image_t *resized = image_new(width, height);
               if (!resized) {
-                log_warn("Could not allocate %ux%u video frame for client %u", width, height, client_id);
+                log_warn("Could not allocate %ux%u video frame for client %u",
+                         width, height, client_id);
                 break;
               }
               image_destroy(img);
@@ -397,7 +433,9 @@ asciichat_error_t session_host_receive_packet(session_host_t *host, uint32_t cli
                 dst[p * 3 + 2] = src[bgra ? 0 : 2];
               }
             }
-            log_debug_every(500 * US_PER_MS_INT, "Frame received from client %u (%ux%u, format %u)", client_id, width, height, pixel_format);
+            log_debug_every(500 * US_PER_MS_INT,
+                            "Frame received from client %u (%ux%u, format %u)",
+                            client_id, width, height, pixel_format);
             break;
           }
         }
@@ -410,52 +448,69 @@ asciichat_error_t session_host_receive_packet(session_host_t *host, uint32_t cli
     // Client sent Opus-encoded audio batch
     if (data && len > 16) { // Must have at least header
       const uint8_t *batch_data = (const uint8_t *)data;
-      // Parse header: sample_rate (4), frame_duration (4), frame_count (4), reserved (4)
-      (void)batch_data[0]; // Avoid unused variable warning if we don't use sample_rate/frame_duration
+      // Parse header: sample_rate (4), frame_duration (4), frame_count (4),
+      // reserved (4)
+      (void)batch_data[0]; // Avoid unused variable warning if we don't use
+                           // sample_rate/frame_duration
       uint32_t batch_frame_count_net = 0;
-      memcpy(&batch_frame_count_net, batch_data + 8, sizeof(batch_frame_count_net));
+      memcpy(&batch_frame_count_net, batch_data + 8,
+             sizeof(batch_frame_count_net));
       uint32_t batch_frame_count = NET_TO_HOST_U32(batch_frame_count_net);
 
       size_t frame_sizes_len = (size_t)batch_frame_count * sizeof(uint16_t);
-      if (batch_frame_count > 0 && batch_frame_count <= 1000 && 16 + frame_sizes_len <= len) {
+      if (batch_frame_count > 0 && batch_frame_count <= 1000 &&
+          16 + frame_sizes_len <= len) {
         const uint8_t *frame_sizes = batch_data + 16;
-        const uint8_t *opus_frames = batch_data + 16 + (batch_frame_count * sizeof(uint16_t));
+        const uint8_t *opus_frames =
+            batch_data + 16 + (batch_frame_count * sizeof(uint16_t));
         const uint8_t *batch_end = batch_data + len;
 
         // Find client and decode audio
         mutex_lock(&host->clients_mutex);
         for (int j = 0; j < host->max_clients; j++) {
-          if (host->clients[j].client_id == client_id && host->clients[j].active && host->clients[j].incoming_audio) {
+          if (host->clients[j].client_id == client_id &&
+              host->clients[j].active && host->clients[j].incoming_audio) {
             if (!host->clients[j].opus_decoder)
-              host->clients[j].opus_decoder = opus_codec_create_decoder_channels(AUDIO_SAMPLE_RATE, AUDIO_CHANNELS);
+              host->clients[j].opus_decoder =
+                  opus_codec_create_decoder_channels(AUDIO_SAMPLE_RATE,
+                                                     AUDIO_CHANNELS);
             if (!host->clients[j].opus_decoder) {
               mutex_unlock(&host->clients_mutex);
-              return SET_ERRNO(ERROR_AUDIO, "Failed to initialize participant decoder");
+              return SET_ERRNO(ERROR_AUDIO,
+                               "Failed to initialize participant decoder");
             }
             // Each participant owns an independent predictive Opus stream.
             const uint8_t *current_frame = opus_frames;
             for (uint32_t k = 0; k < batch_frame_count; k++) {
               uint16_t frame_size_net = 0;
-              memcpy(&frame_size_net, frame_sizes + k * sizeof(frame_size_net), sizeof(frame_size_net));
+              memcpy(&frame_size_net, frame_sizes + k * sizeof(frame_size_net),
+                     sizeof(frame_size_net));
               uint16_t frame_size = NET_TO_HOST_U16(frame_size_net);
               if ((size_t)(batch_end - current_frame) < frame_size) {
                 break;
               }
               if (frame_size > 0) {
                 // Allocate buffer for decoded samples
-                float decoded_samples[(OPUS_FRAME_SAMPLES * AUDIO_CHANNELS)]; // Max 20ms @ 48kHz
-                int decoded_count = opus_codec_decode(host->clients[j].opus_decoder, current_frame, (int)frame_size, decoded_samples, (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS));
+                float decoded_samples[(OPUS_FRAME_SAMPLES *
+                                       AUDIO_CHANNELS)]; // Max 20ms @ 48kHz
+                int decoded_count = opus_codec_decode(
+                    host->clients[j].opus_decoder, current_frame,
+                    (int)frame_size, decoded_samples,
+                    (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS));
                 if (decoded_count > 0) {
                   host->clients[j].audio_active = true;
                   // Write samples to ringbuffer one at a time
                   for (int s = 0; s < decoded_count; s++) {
-                    ringbuffer_write(host->clients[j].incoming_audio, &decoded_samples[s]);
+                    ringbuffer_write(host->clients[j].incoming_audio,
+                                     &decoded_samples[s]);
                   }
                 }
               }
               current_frame += frame_size;
             }
-            log_debug_every(NS_PER_MS_INT, "Audio batch received from client %u (%u frames)", client_id, batch_frame_count);
+            log_debug_every(NS_PER_MS_INT,
+                            "Audio batch received from client %u (%u frames)",
+                            client_id, batch_frame_count);
             break;
           }
         }
@@ -498,7 +553,8 @@ asciichat_error_t session_host_receive_packet(session_host_t *host, uint32_t cli
         terminal_capabilities_packet_t packet;
         memcpy(&packet, data, sizeof(packet));
         if (target->rendering.width) {
-          // Codec advertisements cannot change an established viewer's settings.
+          // Codec advertisements cannot change an established viewer's
+          // settings.
           mutex_unlock(&host->clients_mutex);
           return ASCIICHAT_OK;
         }
@@ -506,21 +562,29 @@ asciichat_error_t session_host_receive_packet(session_host_t *host, uint32_t cli
         if (result == ASCIICHAT_OK) {
           uint8_t query[ACIP_SETTINGS_HEADER_SIZE];
           size_t query_length;
-          acip_settings_header_t header = {.schema = 1, .expected_revision = UINT32_MAX};
-          result = acip_settings_encode(&header, "", query, sizeof(query), &query_length);
+          acip_settings_header_t header = {.schema = 1,
+                                           .expected_revision = UINT32_MAX};
+          result = acip_settings_encode(&header, "", query, sizeof(query),
+                                        &query_length);
           if (result == ASCIICHAT_OK)
-            result = acip_settings_request(&target->rendering, query, query_length, reply, sizeof(reply), &reply_length);
+            result =
+                acip_settings_request(&target->rendering, query, query_length,
+                                      reply, sizeof(reply), &reply_length);
         }
       }
     } else if (!target->rendering.revision)
-      result = SET_ERRNO(ERROR_INVALID_STATE, "Settings received before capabilities");
+      result = SET_ERRNO(ERROR_INVALID_STATE,
+                         "Settings received before capabilities");
     else
-      result = acip_settings_request(&target->rendering, data, len, reply, sizeof(reply), &reply_length);
+      result = acip_settings_request(&target->rendering, data, len, reply,
+                                     sizeof(reply), &reply_length);
     if (target && result == ASCIICHAT_OK) {
       target->render_width = target->rendering.width;
       target->render_height = target->rendering.height;
       if (reply_length)
-        result = packet_send_via_transport(target->transport, PACKET_TYPE_ACIP_SETTINGS_ACK, reply, reply_length, 0);
+        result = packet_send_via_transport(target->transport,
+                                           PACKET_TYPE_ACIP_SETTINGS_ACK, reply,
+                                           reply_length, 0);
     }
     mutex_unlock(&host->clients_mutex);
     return result;
@@ -559,11 +623,15 @@ asciichat_error_t session_host_receive_packet(session_host_t *host, uint32_t cli
   return ASCIICHAT_OK;
 }
 
-static ascii_stabilizer_t *host_render_history(session_host_t *host, uint32_t viewer_id, uint32_t source_id) {
-  for (host_render_history_t *item = host->render_histories; item; item = item->next)
+static ascii_stabilizer_t *host_render_history(session_host_t *host,
+                                               uint32_t viewer_id,
+                                               uint32_t source_id) {
+  for (host_render_history_t *item = host->render_histories; item;
+       item = item->next)
     if (item->viewer_id == viewer_id && item->source_id == source_id)
       return &item->stabilizer;
-  host_render_history_t *item = SAFE_CALLOC(1, sizeof(*item), host_render_history_t *);
+  host_render_history_t *item =
+      SAFE_CALLOC(1, sizeof(*item), host_render_history_t *);
   if (!item)
     return NULL;
   item->viewer_id = viewer_id;
@@ -573,7 +641,8 @@ static ascii_stabilizer_t *host_render_history(session_host_t *host, uint32_t vi
   return &item->stabilizer;
 }
 
-static void host_forget_render_history(session_host_t *host, uint32_t client_id) {
+static void host_forget_render_history(session_host_t *host,
+                                       uint32_t client_id) {
   host_render_history_t **link = &host->render_histories;
   while (*link) {
     host_render_history_t *item = *link;
@@ -587,7 +656,8 @@ static void host_forget_render_history(session_host_t *host, uint32_t client_id)
   }
 }
 
-static void host_forget_viewer_history(session_host_t *host, uint32_t viewer_id) {
+static void host_forget_viewer_history(session_host_t *host,
+                                       uint32_t viewer_id) {
   host_render_history_t **link = &host->render_histories;
   while (*link) {
     host_render_history_t *item = *link;
@@ -601,7 +671,11 @@ static void host_forget_viewer_history(session_host_t *host, uint32_t viewer_id)
   }
 }
 
-static char *host_create_video_grid(session_host_t *host, int count, int width, int height, const terminal_capabilities_t *caps, const char *palette, uint32_t viewer_id, size_t *size) {
+static char *host_create_video_grid(session_host_t *host, int count, int width,
+                                    int height,
+                                    const terminal_capabilities_t *caps,
+                                    const char *palette, uint32_t viewer_id,
+                                    size_t *size) {
   int columns, rows;
   if (ascii_grid_layout(count, width, height, &columns, &rows) != ASCIICHAT_OK)
     return NULL;
@@ -613,17 +687,29 @@ static char *host_create_video_grid(session_host_t *host, int count, int width, 
     cell_width = width;
     cell_height = height;
   }
-  ascii_frame_source_t *sources = SAFE_CALLOC((size_t)count, sizeof(*sources), ascii_frame_source_t *);
+  ascii_frame_source_t *sources =
+      SAFE_CALLOC((size_t)count, sizeof(*sources), ascii_frame_source_t *);
   int index = 0;
   for (int i = 0; i < host->max_clients; ++i) {
-    if (!host->clients[i].active || !host->clients[i].video_active || !host->clients[i].incoming_video)
+    if (!host->clients[i].active || !host->clients[i].video_active ||
+        !host->clients[i].incoming_video)
       continue;
     uint64_t start = time_get_ns();
-    ascii_stabilizer_t *history = caps->stabilize ? host_render_history(host, viewer_id, host->clients[i].client_id) : NULL;
-    sources[index].frame_data = ascii_convert_with_buffers_stabilized(host->clients[i].incoming_video, cell_width, cell_height, caps, false, false, palette, false, NULL, NULL, history);
-    stats_duration_record(stats_runtime_scope(), STATS_DURATION_ASCII_CONVERT, time_get_ns() - start);
-    stats_counter_add(stats_runtime_scope(), sources[index].frame_data ? STATS_COUNTER_FRAMES_CONVERTED : STATS_COUNTER_FRAMES_DROPPED, 1);
-    sources[index].frame_size = sources[index].frame_data ? strlen(sources[index].frame_data) : 0;
+    ascii_stabilizer_t *history =
+        caps->stabilize
+            ? host_render_history(host, viewer_id, host->clients[i].client_id)
+            : NULL;
+    sources[index].frame_data = ascii_convert_with_buffers_stabilized(
+        host->clients[i].incoming_video, cell_width, cell_height, caps, false,
+        false, palette, false, NULL, NULL, history);
+    stats_duration_record(stats_runtime_scope(), STATS_DURATION_ASCII_CONVERT,
+                          time_get_ns() - start);
+    stats_counter_add(stats_runtime_scope(),
+                      sources[index].frame_data ? STATS_COUNTER_FRAMES_CONVERTED
+                                                : STATS_COUNTER_FRAMES_DROPPED,
+                      1);
+    sources[index].frame_size =
+        sources[index].frame_data ? strlen(sources[index].frame_data) : 0;
     ++index;
     if (fallback)
       break;
@@ -639,7 +725,8 @@ static void host_render_video(session_host_t *host, bool waiting_for_peer) {
   mutex_lock(&host->clients_mutex);
   int count = 0;
   for (int i = 0; i < host->max_clients; ++i)
-    if (host->clients[i].active && host->clients[i].video_active && host->clients[i].incoming_video)
+    if (host->clients[i].active && host->clients[i].video_active &&
+        host->clients[i].incoming_video)
       ++count;
 
   if (count > 0) {
@@ -653,20 +740,23 @@ static void host_render_video(session_host_t *host, bool waiting_for_peer) {
       size_t size;
     } host_grid_t;
     // Cache each viewport and rendering configuration for this frame.
-    host_grid_t *grids = SAFE_CALLOC((size_t)host->max_clients + 1, sizeof(*grids), host_grid_t *);
+    host_grid_t *grids = SAFE_CALLOC((size_t)host->max_clients + 1,
+                                     sizeof(*grids), host_grid_t *);
     int grid_count = 0;
     for (int i = 0; i <= host->max_clients; ++i) {
       bool local_display = i == host->max_clients;
       int width = 80, height = 24;
       terminal_capabilities_t caps = {0};
       const char *palette = NULL;
-      session_host_client_t *recipient = local_display ? NULL : &host->clients[i];
+      session_host_client_t *recipient =
+          local_display ? NULL : &host->clients[i];
       if (local_display) {
         if (waiting_for_peer)
           continue;
         if (host->render_target.client_id) {
           for (int j = 0; j < host->max_clients; ++j) {
-            if (host->clients[j].active && host->clients[j].client_id == host->render_target.client_id) {
+            if (host->clients[j].active &&
+                host->clients[j].client_id == host->render_target.client_id) {
               recipient = &host->clients[j];
               break;
             }
@@ -675,7 +765,10 @@ static void host_render_video(session_host_t *host, bool waiting_for_peer) {
             continue;
         } else {
           session_host_render_config_t config = {0};
-          if (!host->render_target.get_config || host->render_target.get_config(host->render_target.context, &config) != ASCIICHAT_OK || !config.palette || config.width <= 0 || config.height <= 0)
+          if (!host->render_target.get_config ||
+              host->render_target.get_config(host->render_target.context,
+                                             &config) != ASCIICHAT_OK ||
+              !config.palette || config.width <= 0 || config.height <= 0)
             continue;
           caps = config.caps;
           palette = config.palette;
@@ -709,9 +802,11 @@ static void host_render_video(session_host_t *host, bool waiting_for_peer) {
       uint64_t now = time_get_ns();
       if (recipient && caps.desired_fps > 0) {
         uint64_t interval = NS_PER_SEC_INT / caps.desired_fps;
-        if (recipient->next_video_deadline && now < recipient->next_video_deadline)
+        if (recipient->next_video_deadline &&
+            now < recipient->next_video_deadline)
           continue;
-        if (!recipient->next_video_deadline || now - recipient->next_video_deadline > interval * 2)
+        if (!recipient->next_video_deadline ||
+            now - recipient->next_video_deadline > interval * 2)
           recipient->next_video_deadline = now;
         recipient->next_video_deadline += interval;
       }
@@ -719,10 +814,17 @@ static void host_render_video(session_host_t *host, bool waiting_for_peer) {
       if (!caps.stabilize)
         host_forget_viewer_history(host, viewer_id);
       int cached = 0;
-      while (cached < grid_count && (grids[cached].caps.stabilize != caps.stabilize || (caps.stabilize && grids[cached].viewer_id != viewer_id) || grids[cached].width != width ||
-                                     grids[cached].height != height || grids[cached].caps.render_mode != caps.render_mode || grids[cached].caps.text_renderer != caps.text_renderer ||
-                                     grids[cached].caps.palette_explicit != caps.palette_explicit || grids[cached].caps.color_level != caps.color_level ||
-                                     grids[cached].caps.utf8_support != caps.utf8_support || grids[cached].caps.color_filter != caps.color_filter || strcmp(grids[cached].palette, palette) != 0))
+      while (cached < grid_count &&
+             (grids[cached].caps.stabilize != caps.stabilize ||
+              (caps.stabilize && grids[cached].viewer_id != viewer_id) ||
+              grids[cached].width != width || grids[cached].height != height ||
+              grids[cached].caps.render_mode != caps.render_mode ||
+              grids[cached].caps.text_renderer != caps.text_renderer ||
+              grids[cached].caps.palette_explicit != caps.palette_explicit ||
+              grids[cached].caps.color_level != caps.color_level ||
+              grids[cached].caps.utf8_support != caps.utf8_support ||
+              grids[cached].caps.color_filter != caps.color_filter ||
+              strcmp(grids[cached].palette, palette) != 0))
         ++cached;
       if (cached == grid_count) {
         grids[cached].viewer_id = viewer_id;
@@ -730,7 +832,9 @@ static void host_render_video(session_host_t *host, bool waiting_for_peer) {
         grids[cached].height = height;
         grids[cached].caps = caps;
         grids[cached].palette = palette;
-        grids[cached].frame = host_create_video_grid(host, count, width, height, &caps, palette, viewer_id, &grids[cached].size);
+        grids[cached].frame =
+            host_create_video_grid(host, count, width, height, &caps, palette,
+                                   viewer_id, &grids[cached].size);
         ++grid_count;
       }
       host_grid_t *grid = &grids[cached];
@@ -741,7 +845,8 @@ static void host_render_video(session_host_t *host, bool waiting_for_peer) {
       size_t output_size = grid->size;
       if (recipient) {
         if (caps.capabilities & TERM_CAP_MATRIX_RAIN) {
-          if (recipient->rain && (recipient->rain->num_columns != width || recipient->rain->num_rows != height)) {
+          if (recipient->rain && (recipient->rain->num_columns != width ||
+                                  recipient->rain->num_rows != height)) {
             digital_rain_destroy(recipient->rain);
             recipient->rain = NULL;
           }
@@ -751,8 +856,11 @@ static void host_render_video(session_host_t *host, bool waiting_for_peer) {
           }
           if (recipient->rain) {
             double seconds = (double)now / NS_PER_SEC_INT;
-            digital_rain_set_color_from_filter(recipient->rain, caps.color_filter);
-            rain_frame = digital_rain_apply(recipient->rain, grid->frame, (float)(seconds - recipient->rain_time));
+            digital_rain_set_color_from_filter(recipient->rain,
+                                               caps.color_filter);
+            rain_frame =
+                digital_rain_apply(recipient->rain, grid->frame,
+                                   (float)(seconds - recipient->rain_time));
             recipient->rain_time = seconds;
             if (rain_frame) {
               output = rain_frame;
@@ -765,15 +873,20 @@ static void host_render_video(session_host_t *host, bool waiting_for_peer) {
         }
       }
       if (!recipient) {
-        host->render_target.render_frame(host->render_target.context, output, output_size, width, height);
+        host->render_target.render_frame(host->render_target.context, output,
+                                         output_size, width, height);
       } else {
         acip_render_settings_t rendering = recipient->rendering;
         rendering.caps = caps;
         SAFE_STRNCPY(rendering.palette, palette, sizeof(rendering.palette));
-        uint32_t effects = (caps.capabilities & TERM_CAP_MATRIX_RAIN) ? FRAME_RENDER_CONTRACT_RAIN : 0;
+        uint32_t effects = (caps.capabilities & TERM_CAP_MATRIX_RAIN)
+                               ? FRAME_RENDER_CONTRACT_RAIN
+                               : 0;
         if (count > 1)
           effects |= FRAME_RENDER_CONTRACT_GRID;
-        acip_send_ascii_frame_contract(recipient->transport, &host->frame_workspace, output, output_size, width, height, &rendering, effects, "session-host");
+        acip_send_ascii_frame_contract(
+            recipient->transport, &host->frame_workspace, output, output_size,
+            width, height, &rendering, effects, "session-host");
       }
       SAFE_FREE(rain_frame);
     }
@@ -816,9 +929,11 @@ asciichat_error_t session_host_render_audio(session_host_t *host) {
       continue;
     ASCII_OTEL_SCOPE(SERVER_AUDIO);
     if (!client->opus_encoder)
-      client->opus_encoder = opus_codec_create_encoder_channels(OPUS_APPLICATION_AUDIO, AUDIO_SAMPLE_RATE, 128000, AUDIO_CHANNELS);
+      client->opus_encoder = opus_codec_create_encoder_channels(
+          OPUS_APPLICATION_AUDIO, AUDIO_SAMPLE_RATE, 128000, AUDIO_CHANNELS);
     if (!client->opus_encoder) {
-      result = SET_ERRNO(ERROR_AUDIO, "Failed to initialize participant encoder");
+      result =
+          SET_ERRNO(ERROR_AUDIO, "Failed to initialize participant encoder");
       continue;
     }
     float mixed[(OPUS_FRAME_SAMPLES * AUDIO_CHANNELS)];
@@ -827,21 +942,29 @@ asciichat_error_t session_host_render_audio(session_host_t *host) {
       mixed[j] = sample > 1.0f ? 1.0f : sample < -1.0f ? -1.0f : sample;
     }
     uint8_t opus_buffer[AUDIO_OPUS_SESSION_PACKET_CAPACITY];
-    size_t opus_len = opus_codec_encode(client->opus_encoder, mixed, OPUS_FRAME_SAMPLES * AUDIO_CHANNELS, opus_buffer, sizeof(opus_buffer));
+    size_t opus_len = opus_codec_encode(client->opus_encoder, mixed,
+                                        OPUS_FRAME_SAMPLES * AUDIO_CHANNELS,
+                                        opus_buffer, sizeof(opus_buffer));
     if (opus_len > 0) {
       uint16_t frame_sizes[1] = {(uint16_t)opus_len};
-      asciichat_error_t sent = acip_send_audio_opus_batch(client->transport, opus_buffer, opus_len, frame_sizes, 1, AUDIO_SAMPLE_RATE, CLIENT_AUDIO_PIPELINE_FRAME_MS);
+      asciichat_error_t sent = acip_send_audio_opus_batch(
+          client->transport, opus_buffer, opus_len, frame_sizes, 1,
+          AUDIO_SAMPLE_RATE, CLIENT_AUDIO_PIPELINE_FRAME_MS);
       if (sent != ASCIICHAT_OK)
         log_warn("Failed to send mixed audio to client %u", client->client_id);
     }
   }
   mutex_unlock(&host->clients_mutex);
-  stats_duration_record(stats_runtime_scope(), STATS_DURATION_AUDIO_MIX, time_get_ns() - mix_start);
+  stats_duration_record(stats_runtime_scope(), STATS_DURATION_AUDIO_MIX,
+                        time_get_ns() - mix_start);
 #ifndef __EMSCRIPTEN__
   float recorded[(OPUS_FRAME_SAMPLES * AUDIO_CHANNELS)];
   for (int j = 0; j < (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS); j++)
-    recorded[j] = total[j] > 1.0 ? 1.0f : total[j] < -1.0 ? -1.0f : (float)total[j];
-  audio_recording_submit(AUDIO_RECORDING_REMOTE, recorded, (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS), time_get_ns());
+    recorded[j] = total[j] > 1.0    ? 1.0f
+                  : total[j] < -1.0 ? -1.0f
+                                    : (float)total[j];
+  audio_recording_submit(AUDIO_RECORDING_REMOTE, recorded,
+                         (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS), time_get_ns());
 #endif
   return result;
 }
@@ -855,7 +978,10 @@ static void *host_render_thread(void *arg) {
 
   log_info("Host render thread started");
 
-  bool waiting_for_peer = GET_OPTION(detected_mode) == MODE_DISCOVERY && !GET_OPTION(snapshot_mode) && GET_OPTION(splash_screen) && terminal_is_interactive() && terminal_is_stdout_tty();
+  bool waiting_for_peer = GET_OPTION(detected_mode) == MODE_DISCOVERY &&
+                          !GET_OPTION(snapshot_mode) &&
+                          GET_OPTION(splash_screen) &&
+                          terminal_is_interactive() && terminal_is_stdout_tty();
   host->snapshot_first_frame_ns = 0;
   uint64_t last_video_render_ns = 0;
   uint64_t audio_deadline_ns = 0;
@@ -867,8 +993,11 @@ static void *host_render_thread(void *arg) {
       mutex_lock(&host->clients_mutex);
       for (int i = 0; i < host->max_clients; ++i) {
         session_host_client_t *client = &host->clients[i];
-        // Capabilities establish protocol readiness without requiring camera frames.
-        if (client->active && client->participant_type == PARTICIPANT_TYPE_NETWORK && client->render_width > 0 && client->render_height > 0) {
+        // Capabilities establish protocol readiness without requiring camera
+        // frames.
+        if (client->active &&
+            client->participant_type == PARTICIPANT_TYPE_NETWORK &&
+            client->render_width > 0 && client->render_height > 0) {
           peer_ready = true;
           break;
         }
@@ -888,7 +1017,10 @@ static void *host_render_thread(void *arg) {
     }
 
     // Complete snapshots only after a local frame, outside the client lock.
-    if (host->snapshot_first_frame_ns > 0 && (double)(time_get_ns() - host->snapshot_first_frame_ns) / NS_PER_SEC_INT >= GET_OPTION(snapshot_delay)) {
+    if (host->snapshot_first_frame_ns > 0 &&
+        (double)(time_get_ns() - host->snapshot_first_frame_ns) /
+                NS_PER_SEC_INT >=
+            GET_OPTION(snapshot_delay)) {
       APP_CALLBACK_VOID(signal_exit);
       break;
     }
@@ -922,18 +1054,23 @@ typedef struct {
   network_negotiation_t negotiation;
   private_key_t identity;
   /**
-   * @brief The useful part of host connection is in `client_id`, `negotiation`, `identity`: together they describe what
-   * is pending, who owns it, and how much data is valid. Keep the object with its parent operation and use the parent
-   * cleanup path.
+   * @brief The useful part of host connection is in `client_id`, `negotiation`,
+   * `identity`: together they describe what is pending, who owns it, and how
+   * much data is valid. Keep the object with its parent operation and use the
+   * parent cleanup path.
    */
 } host_connection_t;
-static asciichat_error_t host_connection_open(network_connection_t *connection, void *arg) {
+static asciichat_error_t host_connection_open(network_connection_t *connection,
+                                              void *arg) {
   session_host_t *host = arg;
-  host_connection_t *client = SAFE_CALLOC(1, sizeof(*client), host_connection_t *);
+  host_connection_t *client =
+      SAFE_CALLOC(1, sizeof(*client), host_connection_t *);
   if (!client)
     return SET_ERRNO(ERROR_MEMORY, "Cannot allocate host connection");
   network_connection_set_context(connection, client);
-  client->client_id = session_host_add_client(host, network_connection_transport(connection), ACIP_TRANSPORT_BORROWED, network_connection_peer(connection), 0);
+  client->client_id = session_host_add_client(
+      host, network_connection_transport(connection), ACIP_TRANSPORT_BORROWED,
+      network_connection_peer(connection), 0);
   if (!client->client_id)
     return SET_ERRNO(ERROR_SESSION_FULL, "Host has no participant capacity");
   mutex_lock(&host->clients_mutex);
@@ -942,42 +1079,54 @@ static asciichat_error_t host_connection_open(network_connection_t *connection, 
       host->clients[i].connection = connection;
   mutex_unlock(&host->clients_mutex);
   if (network_connection_state(connection) == NETWORK_READY)
-    return session_host_set_client_transport(host, client->client_id, network_connection_transport(connection), ACIP_TRANSPORT_BORROWED);
-  asciichat_error_t result = network_connection_prepare_security(connection, true, host->password);
+    return session_host_set_client_transport(
+        host, client->client_id, network_connection_transport(connection),
+        ACIP_TRANSPORT_BORROWED);
+  asciichat_error_t result =
+      network_connection_prepare_security(connection, true, host->password);
   if (result != ASCIICHAT_OK)
     return result;
   crypto_handshake_context_t *ctx = network_connection_handshake(connection);
   client->identity = ctx->server_private_key;
-  client->negotiation = (network_negotiation_t){.protocol = NETWORK_PROTOCOL_MEDIA,
-                                                .handshake = ctx,
-                                                .identity_keys = &client->identity,
-                                                .identity_key_count = client->identity.type == KEY_TYPE_ED25519 ? 1 : 0,
-                                                .whitelist = ctx->client_whitelist,
-                                                .whitelist_count = ctx->num_whitelisted_clients,
-                                                .initialized = true,
-                                                .password = host->password,
-                                                .secure = network_connection_secure(connection),
-                                                .require_auth = ctx->has_password || ctx->require_client_auth,
-                                                .require_identity = ctx->require_client_auth,
-                                                .require_encryption = GET_OPTION(encrypt_enabled),
-                                                .forbid_encryption = GET_OPTION(no_encrypt)};
+  client->negotiation = (network_negotiation_t){
+      .protocol = NETWORK_PROTOCOL_MEDIA,
+      .handshake = ctx,
+      .identity_keys = &client->identity,
+      .identity_key_count = client->identity.type == KEY_TYPE_ED25519 ? 1 : 0,
+      .whitelist = ctx->client_whitelist,
+      .whitelist_count = ctx->num_whitelisted_clients,
+      .initialized = true,
+      .password = host->password,
+      .secure = network_connection_secure(connection),
+      .require_auth = ctx->has_password || ctx->require_client_auth,
+      .require_identity = ctx->require_client_auth,
+      .require_encryption = GET_OPTION(encrypt_enabled),
+      .forbid_encryption = GET_OPTION(no_encrypt)};
   return ASCIICHAT_OK;
 }
-static asciichat_error_t host_connection_packet(network_connection_t *connection, packet_type_t type, const void *payload, size_t length, void *arg) {
+static asciichat_error_t
+host_connection_packet(network_connection_t *connection, packet_type_t type,
+                       const void *payload, size_t length, void *arg) {
   host_connection_t *client = network_connection_context(connection);
   if (network_connection_state(connection) == NETWORK_NEGOTIATING) {
-    asciichat_error_t result = network_negotiation_receive(&client->negotiation, network_connection_transport(connection), type, payload, length);
+    asciichat_error_t result = network_negotiation_receive(
+        &client->negotiation, network_connection_transport(connection), type,
+        payload, length);
     if (result == ASCIICHAT_OK && client->negotiation.ready) {
       network_connection_ready(connection);
       // Admission attaches the transport before security negotiation. Publish
       // protocol readiness only now, so browser peers can begin STREAM_START.
-      return session_host_set_client_transport(arg, client->client_id, network_connection_transport(connection), ACIP_TRANSPORT_BORROWED);
+      return session_host_set_client_transport(
+          arg, client->client_id, network_connection_transport(connection),
+          ACIP_TRANSPORT_BORROWED);
     }
     return result;
   }
-  return session_host_receive_packet(arg, client->client_id, type, payload, length);
+  return session_host_receive_packet(arg, client->client_id, type, payload,
+                                     length);
 }
-static asciichat_error_t host_connection_closing(network_connection_t *connection, void *arg) {
+static asciichat_error_t
+host_connection_closing(network_connection_t *connection, void *arg) {
   session_host_t *host = arg;
   host_connection_t *client = network_connection_context(connection);
   if (!client || !client->client_id)
@@ -989,7 +1138,8 @@ static asciichat_error_t host_connection_closing(network_connection_t *connectio
   mutex_unlock(&host->clients_mutex);
   return session_host_remove_client(host, client->client_id);
 }
-static void host_connection_closed(network_connection_t *connection, void *arg) {
+static void host_connection_closed(network_connection_t *connection,
+                                   void *arg) {
   (void)arg;
   host_connection_t *client = network_connection_context(connection);
   SAFE_FREE(client);
@@ -1006,29 +1156,35 @@ asciichat_error_t session_host_start(session_host_t *host) {
   if (host->running)
     return ASCIICHAT_OK;
   if (host->port > UINT16_MAX)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Host port is outside the transport endpoint range");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Host port is outside the transport endpoint range");
 #ifdef __EMSCRIPTEN__
-  return SET_ERRNO(ERROR_NOT_SUPPORTED, "Browser hosts accept browser-managed connections");
+  return SET_ERRNO(ERROR_NOT_SUPPORTED,
+                   "Browser hosts accept browser-managed connections");
 #else
   asciichat_error_t result = ASCIICHAT_OK;
   if (host->configured_quic_listeners)
-    result = session_quic_listeners_open(host->port, &host->quic_endpoint, &host->webtransport_endpoint);
+    result = session_quic_listeners_open(host->port, &host->quic_endpoint,
+                                         &host->webtransport_endpoint);
   if (result != ASCIICHAT_OK)
     return result;
-  network_server_config_t config = {.quic_endpoint = host->quic_endpoint,
-                                    .webtransport_endpoint = host->webtransport_endpoint,
-                                    .port = host->port,
-                                    .ipv4_address = host->ipv4_address[0] ? host->ipv4_address : "127.0.0.1",
-                                    .bind_ipv4 = true,
-                                    .max_connections = host->max_clients,
-                                    .partial_timeout_ms = 30000,
-                                    .callbacks = {host_connection_open, host_connection_packet, host_connection_closing, host_connection_closed},
-                                    .user_data = host};
+  network_server_config_t config = {
+      .quic_endpoint = host->quic_endpoint,
+      .webtransport_endpoint = host->webtransport_endpoint,
+      .port = host->port,
+      .ipv4_address = host->ipv4_address[0] ? host->ipv4_address : "127.0.0.1",
+      .bind_ipv4 = true,
+      .max_connections = host->max_clients,
+      .partial_timeout_ms = 30000,
+      .callbacks = {host_connection_open, host_connection_packet,
+                    host_connection_closing, host_connection_closed},
+      .user_data = host};
   result = network_server_create(&config, &host->network_server);
   if (result == ASCIICHAT_OK)
     result = network_server_start(host->network_server);
   if (result == ASCIICHAT_OK)
-    result = platform_thread_create(&host->network_thread, "host_network", host_network_run, host);
+    result = platform_thread_create(&host->network_thread, "host_network",
+                                    host_network_run, host);
   if (result != ASCIICHAT_OK) {
     network_server_destroy(&host->network_server);
     return result;
@@ -1061,14 +1217,16 @@ asciichat_error_t session_host_stop(session_host_t *host) {
   if (result != ASCIICHAT_OK)
     return result;
   network_server_destroy(&host->network_server);
-  result = session_quic_listeners_close(&host->quic_endpoint, &host->webtransport_endpoint);
+  result = session_quic_listeners_close(&host->quic_endpoint,
+                                        &host->webtransport_endpoint);
   if (result != ASCIICHAT_OK)
     return result;
 #endif
   host->running = false;
   return ASCIICHAT_OK;
 }
-asciichat_error_t session_host_accept_peer(session_host_t *host, acip_transport_t *transport) {
+asciichat_error_t session_host_accept_peer(session_host_t *host,
+                                           acip_transport_t *transport) {
 #ifndef __EMSCRIPTEN__
   if (!host || !host->network_server)
     return SET_ERRNO(ERROR_INVALID_STATE, "Host network is not running");
@@ -1076,7 +1234,8 @@ asciichat_error_t session_host_accept_peer(session_host_t *host, acip_transport_
 #else
   (void)host;
   (void)transport;
-  return SET_ERRNO(ERROR_NOT_SUPPORTED, "Browser peers use the browser host bridge");
+  return SET_ERRNO(ERROR_NOT_SUPPORTED,
+                   "Browser peers use the browser host bridge");
 #endif
 }
 
@@ -1089,14 +1248,20 @@ bool session_host_is_running(session_host_t *host) {
 
 /* ============================================================================
  * Session Host Client Management Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
-uint32_t session_host_add_client(session_host_t *host, acip_transport_t *transport, acip_transport_ownership_t ownership, const char *ip, int port) {
+uint32_t session_host_add_client(session_host_t *host,
+                                 acip_transport_t *transport,
+                                 acip_transport_ownership_t ownership,
+                                 const char *ip, int port) {
   if (!host || !host->initialized) {
     return 0;
   }
 
-  if ((ownership != ACIP_TRANSPORT_BORROWED && ownership != ACIP_TRANSPORT_OWNED) || (!transport && ownership == ACIP_TRANSPORT_OWNED)) {
+  if ((ownership != ACIP_TRANSPORT_BORROWED &&
+       ownership != ACIP_TRANSPORT_OWNED) ||
+      (!transport && ownership == ACIP_TRANSPORT_OWNED)) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport ownership");
     return 0;
   }
@@ -1117,7 +1282,8 @@ uint32_t session_host_add_client(session_host_t *host, acip_transport_t *transpo
       host->clients[i].client_id = host->next_client_id++;
       host->clients[i].connection = NULL;
       if (ip) {
-        SAFE_STRNCPY(host->clients[i].ip_address, ip, sizeof(host->clients[i].ip_address));
+        SAFE_STRNCPY(host->clients[i].ip_address, ip,
+                     sizeof(host->clients[i].ip_address));
       }
       host->clients[i].port = port;
       host->clients[i].active = true;
@@ -1128,15 +1294,20 @@ uint32_t session_host_add_client(session_host_t *host, acip_transport_t *transpo
       host->clients[i].transport_ownership = ACIP_TRANSPORT_BORROWED;
       host->clients[i].render_width = 0;
       host->clients[i].render_height = 0;
-      memset(&host->clients[i].rendering, 0, sizeof(host->clients[i].rendering));
+      memset(&host->clients[i].rendering, 0,
+             sizeof(host->clients[i].rendering));
       host->clients[i].rendering.fps_limit = DEFAULT_MAX_FPS;
       host->clients[i].next_video_deadline = 0;
 
       // Allocate media buffers
-      host->clients[i].incoming_video = image_new(480, 270);                                                                                // Network-optimal size (HD preview)
-      host->clients[i].incoming_audio = ringbuffer_create(sizeof(float), (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS) * HOST_AUDIO_BUFFER_FRAMES); // ~200ms buffer @ 48kHz
+      host->clients[i].incoming_video =
+          image_new(480, 270); // Network-optimal size (HD preview)
+      host->clients[i].incoming_audio = ringbuffer_create(
+          sizeof(float), (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS) *
+                             HOST_AUDIO_BUFFER_FRAMES); // ~200ms buffer @ 48kHz
 
-      if (!host->clients[i].incoming_video || !host->clients[i].incoming_audio) {
+      if (!host->clients[i].incoming_video ||
+          !host->clients[i].incoming_audio) {
         // Cleanup on allocation failure
         if (host->clients[i].incoming_video) {
           image_destroy(host->clients[i].incoming_video);
@@ -1188,7 +1359,8 @@ uint32_t session_host_add_memory_participant(session_host_t *host) {
 
   // Check if memory participant already exists (only one allowed)
   for (int i = 0; i < host->max_clients; i++) {
-    if (host->clients[i].active && host->clients[i].participant_type == PARTICIPANT_TYPE_MEMORY) {
+    if (host->clients[i].active &&
+        host->clients[i].participant_type == PARTICIPANT_TYPE_MEMORY) {
       mutex_unlock(&host->clients_mutex);
       SET_ERRNO(ERROR_INVALID_PARAM, "Memory participant already exists");
       return 0;
@@ -1200,10 +1372,12 @@ uint32_t session_host_add_memory_participant(session_host_t *host) {
     if (!host->clients[i].active) {
       host->clients[i].participant_type = PARTICIPANT_TYPE_MEMORY;
       host->clients[i].client_id = host->next_client_id++;
-      SAFE_STRNCPY(host->clients[i].ip_address, "memory", sizeof(host->clients[i].ip_address));
+      SAFE_STRNCPY(host->clients[i].ip_address, "memory",
+                   sizeof(host->clients[i].ip_address));
       host->clients[i].port = 0;
       host->clients[i].active = true;
-      host->clients[i].video_active = true; // Memory participants always have active video/audio
+      host->clients[i].video_active =
+          true; // Memory participants always have active video/audio
       host->clients[i].audio_active = true;
       host->clients[i].connected_at = (uint64_t)time(NULL);
       host->clients[i].transport = NULL;
@@ -1211,9 +1385,12 @@ uint32_t session_host_add_memory_participant(session_host_t *host) {
 
       // Allocate media buffers (same as network clients)
       host->clients[i].incoming_video = image_new(480, 270);
-      host->clients[i].incoming_audio = ringbuffer_create(sizeof(float), (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS) * HOST_AUDIO_BUFFER_FRAMES);
+      host->clients[i].incoming_audio = ringbuffer_create(
+          sizeof(float),
+          (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS) * HOST_AUDIO_BUFFER_FRAMES);
 
-      if (!host->clients[i].incoming_video || !host->clients[i].incoming_audio) {
+      if (!host->clients[i].incoming_video ||
+          !host->clients[i].incoming_audio) {
         if (host->clients[i].incoming_video) {
           image_destroy(host->clients[i].incoming_video);
           host->clients[i].incoming_video = NULL;
@@ -1224,7 +1401,8 @@ uint32_t session_host_add_memory_participant(session_host_t *host) {
         }
         host->clients[i].active = false;
         mutex_unlock(&host->clients_mutex);
-        SET_ERRNO(ERROR_MEMORY, "Failed to allocate media buffers for memory participant");
+        SET_ERRNO(ERROR_MEMORY,
+                  "Failed to allocate media buffers for memory participant");
         return 0;
       }
 
@@ -1248,26 +1426,35 @@ uint32_t session_host_add_memory_participant(session_host_t *host) {
   return 0;
 }
 
-asciichat_error_t session_host_inject_frame(session_host_t *host, uint32_t participant_id, const image_t *frame) {
+asciichat_error_t session_host_inject_frame(session_host_t *host,
+                                            uint32_t participant_id,
+                                            const image_t *frame) {
   if (!host || !host->initialized || !frame) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "invalid parameters");
   }
 
-  if (!frame->pixels || frame->w <= 0 || frame->h <= 0 || image_validate_dimensions((size_t)frame->w, (size_t)frame->h) != ASCIICHAT_OK)
+  if (!frame->pixels || frame->w <= 0 || frame->h <= 0 ||
+      image_validate_dimensions((size_t)frame->w, (size_t)frame->h) !=
+          ASCIICHAT_OK)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid injected image");
   size_t pixel_bytes;
-  if (image_calc_rgb_size((size_t)frame->w, (size_t)frame->h, &pixel_bytes) != ASCIICHAT_OK)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Injected image size is outside supported limits");
+  if (image_calc_rgb_size((size_t)frame->w, (size_t)frame->h, &pixel_bytes) !=
+      ASCIICHAT_OK)
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Injected image size is outside supported limits");
 
   mutex_lock(&host->clients_mutex);
 
   // Find memory participant
   for (int i = 0; i < host->max_clients; i++) {
-    if (host->clients[i].active && host->clients[i].client_id == participant_id && host->clients[i].participant_type == PARTICIPANT_TYPE_MEMORY) {
+    if (host->clients[i].active &&
+        host->clients[i].client_id == participant_id &&
+        host->clients[i].participant_type == PARTICIPANT_TYPE_MEMORY) {
 
       if (!host->clients[i].incoming_video) {
         mutex_unlock(&host->clients_mutex);
-        return SET_ERRNO(ERROR_INVALID_STATE, "Memory participant has no video buffer");
+        return SET_ERRNO(ERROR_INVALID_STATE,
+                         "Memory participant has no video buffer");
       }
 
       // Copy frame data into buffer
@@ -1298,8 +1485,12 @@ asciichat_error_t session_host_inject_frame(session_host_t *host, uint32_t parti
   return SET_ERRNO(ERROR_NOT_FOUND, "Memory participant not found");
 }
 
-asciichat_error_t session_host_inject_audio(session_host_t *host, uint32_t participant_id, const float *samples, size_t count) {
-  if (!host || !host->initialized || !samples || count == 0 || count % AUDIO_CHANNELS) {
+asciichat_error_t session_host_inject_audio(session_host_t *host,
+                                            uint32_t participant_id,
+                                            const float *samples,
+                                            size_t count) {
+  if (!host || !host->initialized || !samples || count == 0 ||
+      count % AUDIO_CHANNELS) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "invalid parameters");
   }
 
@@ -1307,11 +1498,14 @@ asciichat_error_t session_host_inject_audio(session_host_t *host, uint32_t parti
 
   // Find memory participant
   for (int i = 0; i < host->max_clients; i++) {
-    if (host->clients[i].active && host->clients[i].client_id == participant_id && host->clients[i].participant_type == PARTICIPANT_TYPE_MEMORY) {
+    if (host->clients[i].active &&
+        host->clients[i].client_id == participant_id &&
+        host->clients[i].participant_type == PARTICIPANT_TYPE_MEMORY) {
 
       if (!host->clients[i].incoming_audio) {
         mutex_unlock(&host->clients_mutex);
-        return SET_ERRNO(ERROR_INVALID_STATE, "Memory participant has no audio buffer");
+        return SET_ERRNO(ERROR_INVALID_STATE,
+                         "Memory participant has no audio buffer");
       }
 
       // Write samples to ringbuffer (one at a time)
@@ -1325,7 +1519,9 @@ asciichat_error_t session_host_inject_audio(session_host_t *host, uint32_t parti
       }
 
       if (written < count) {
-        log_warn_every(NS_PER_MS_INT, "Audio ringbuffer full, dropped %zu samples", count - written);
+        log_warn_every(NS_PER_MS_INT,
+                       "Audio ringbuffer full, dropped %zu samples",
+                       count - written);
       }
 
       host->clients[i].audio_active = true;
@@ -1339,7 +1535,8 @@ asciichat_error_t session_host_inject_audio(session_host_t *host, uint32_t parti
   return SET_ERRNO(ERROR_NOT_FOUND, "Memory participant not found");
 }
 
-asciichat_error_t session_host_remove_client(session_host_t *host, uint32_t client_id) {
+asciichat_error_t session_host_remove_client(session_host_t *host,
+                                             uint32_t client_id) {
   if (!host || !host->initialized) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "invalid host");
   }
@@ -1389,7 +1586,9 @@ asciichat_error_t session_host_remove_client(session_host_t *host, uint32_t clie
   return SET_ERRNO(ERROR_NOT_FOUND, "Client not found: %u", client_id);
 }
 
-asciichat_error_t session_host_find_client(session_host_t *host, uint32_t client_id, session_host_client_info_t *info) {
+asciichat_error_t session_host_find_client(session_host_t *host,
+                                           uint32_t client_id,
+                                           session_host_client_info_t *info) {
   if (!host || !host->initialized || !info) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "invalid parameter");
   }
@@ -1399,7 +1598,8 @@ asciichat_error_t session_host_find_client(session_host_t *host, uint32_t client
   for (int i = 0; i < host->max_clients; i++) {
     if (host->clients[i].active && host->clients[i].client_id == client_id) {
       info->client_id = host->clients[i].client_id;
-      SAFE_STRNCPY(info->ip_address, host->clients[i].ip_address, sizeof(info->ip_address));
+      SAFE_STRNCPY(info->ip_address, host->clients[i].ip_address,
+                   sizeof(info->ip_address));
       info->port = host->clients[i].port;
       info->video_active = host->clients[i].video_active;
       info->audio_active = host->clients[i].audio_active;
@@ -1421,7 +1621,8 @@ int session_host_get_client_count(session_host_t *host) {
   return host->client_count;
 }
 
-int session_host_get_client_ids(session_host_t *host, uint32_t *ids, int max_ids) {
+int session_host_get_client_ids(session_host_t *host, uint32_t *ids,
+                                int max_ids) {
   if (!host || !host->initialized || !ids || max_ids <= 0) {
     return 0;
   }
@@ -1441,9 +1642,11 @@ int session_host_get_client_ids(session_host_t *host, uint32_t *ids, int max_ids
 
 /* ============================================================================
  * Session Host Broadcast Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
-asciichat_error_t session_host_broadcast_frame(session_host_t *host, const char *frame) {
+asciichat_error_t session_host_broadcast_frame(session_host_t *host,
+                                               const char *frame) {
   if (!host || !host->initialized || !frame) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "invalid parameter");
   }
@@ -1459,9 +1662,12 @@ asciichat_error_t session_host_broadcast_frame(session_host_t *host, const char 
   mutex_lock(&host->clients_mutex);
   for (int i = 0; i < host->max_clients; i++) {
     if (host->clients[i].active && host->clients[i].transport) {
-      asciichat_error_t send_result = acip_send_ascii_frame(host->clients[i].transport, &host->frame_workspace, frame, frame_len, 80, 24, "session-host");
+      asciichat_error_t send_result = acip_send_ascii_frame(
+          host->clients[i].transport, &host->frame_workspace, frame, frame_len,
+          80, 24, "session-host");
       if (send_result != ASCIICHAT_OK) {
-        log_warn("Failed to send ASCII frame to client %u", host->clients[i].client_id);
+        log_warn("Failed to send ASCII frame to client %u",
+                 host->clients[i].client_id);
         result = send_result;
       }
     }
@@ -1471,7 +1677,9 @@ asciichat_error_t session_host_broadcast_frame(session_host_t *host, const char 
   return result;
 }
 
-asciichat_error_t session_host_send_frame(session_host_t *host, uint32_t client_id, const char *frame) {
+asciichat_error_t session_host_send_frame(session_host_t *host,
+                                          uint32_t client_id,
+                                          const char *frame) {
   if (!host || !host->initialized || !frame) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "invalid parameter");
   }
@@ -1486,8 +1694,13 @@ asciichat_error_t session_host_send_frame(session_host_t *host, uint32_t client_
   mutex_lock(&host->clients_mutex);
   for (int i = 0; i < host->max_clients; i++) {
     if (host->clients[i].client_id == client_id && host->clients[i].active) {
-      asciichat_error_t result = host->clients[i].transport ? acip_send_ascii_frame(host->clients[i].transport, &host->frame_workspace, frame, frame_len, 80, 24, "session-host")
-                                                            : SET_ERRNO(ERROR_INVALID_STATE, "Client %u has no transport", client_id);
+      asciichat_error_t result =
+          host->clients[i].transport
+              ? acip_send_ascii_frame(host->clients[i].transport,
+                                      &host->frame_workspace, frame, frame_len,
+                                      80, 24, "session-host")
+              : SET_ERRNO(ERROR_INVALID_STATE, "Client %u has no transport",
+                          client_id);
       mutex_unlock(&host->clients_mutex);
       return result;
     }
@@ -1499,9 +1712,12 @@ asciichat_error_t session_host_send_frame(session_host_t *host, uint32_t client_
 
 /* ============================================================================
  * Session Host Display Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
-asciichat_error_t session_host_set_render_target(session_host_t *host, const session_host_render_target_t *target) {
+asciichat_error_t
+session_host_set_render_target(session_host_t *host,
+                               const session_host_render_target_t *target) {
   if (!host || !host->initialized) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "invalid host");
   }
@@ -1510,18 +1726,22 @@ asciichat_error_t session_host_set_render_target(session_host_t *host, const ses
     bool complete_backend = target->get_config && target->render_frame;
     bool valid_target = target->client_id ? !has_backend : complete_backend;
     if (!valid_target)
-      return SET_ERRNO(ERROR_INVALID_PARAM, "Local rendering requires a client or a complete display backend");
+      return SET_ERRNO(
+          ERROR_INVALID_PARAM,
+          "Local rendering requires a client or a complete display backend");
   }
 
   mutex_lock(&host->clients_mutex);
   if (target && target->client_id) {
     bool found = false;
     for (int i = 0; i < host->max_clients; ++i)
-      if (host->clients[i].active && host->clients[i].client_id == target->client_id)
+      if (host->clients[i].active &&
+          host->clients[i].client_id == target->client_id)
         found = true;
     if (!found) {
       mutex_unlock(&host->clients_mutex);
-      return SET_ERRNO(ERROR_NOT_FOUND, "Local display client not found: %u", target->client_id);
+      return SET_ERRNO(ERROR_NOT_FOUND, "Local display client not found: %u",
+                       target->client_id);
     }
   }
   host->render_target = target ? *target : (session_host_render_target_t){0};
@@ -1530,17 +1750,21 @@ asciichat_error_t session_host_set_render_target(session_host_t *host, const ses
 }
 
 #ifndef __EMSCRIPTEN__
-static asciichat_error_t native_display_config(void *context, session_host_render_config_t *config) {
+static asciichat_error_t
+native_display_config(void *context, session_host_render_config_t *config) {
   session_host_t *host = context;
-  const terminal_capabilities_t *caps = session_display_get_caps(host->display_context);
+  const terminal_capabilities_t *caps =
+      session_display_get_caps(host->display_context);
   if (!caps)
-    return SET_ERRNO(ERROR_INVALID_STATE, "Local terminal display is not initialized");
+    return SET_ERRNO(ERROR_INVALID_STATE,
+                     "Local terminal display is not initialized");
   config->caps = *caps;
   config->caps.render_mode = GET_OPTION(render_mode);
   config->caps.text_renderer = GET_OPTION(renderer);
   config->caps.stabilize = GET_OPTION(stabilize);
   config->caps.palette_explicit = GET_OPTION(palette_explicit);
-  config->caps.wants_background = config->caps.render_mode == RENDER_MODE_BACKGROUND;
+  config->caps.wants_background =
+      config->caps.render_mode == RENDER_MODE_BACKGROUND;
   if (GET_OPTION(color_mode) != TERM_COLOR_AUTO)
     config->caps.color_level = GET_OPTION(color_mode);
   config->caps.color_filter = GET_OPTION(color_filter);
@@ -1550,7 +1774,8 @@ static asciichat_error_t native_display_config(void *context, session_host_rende
   return ASCIICHAT_OK;
 }
 
-static void native_display_frame(void *context, const char *frame, size_t size, int width, int height) {
+static void native_display_frame(void *context, const char *frame, size_t size,
+                                 int width, int height) {
   (void)size;
   (void)width;
   (void)height;
@@ -1560,16 +1785,24 @@ static void native_display_frame(void *context, const char *frame, size_t size, 
     host->display_logging_disabled = true;
   }
   session_display_render_frame(host->display_context, frame);
-  if (GET_OPTION(snapshot_mode) && host->snapshot_first_frame_ns == 0 && session_display_has_first_frame(host->display_context))
+  if (GET_OPTION(snapshot_mode) && host->snapshot_first_frame_ns == 0 &&
+      session_display_has_first_frame(host->display_context))
     host->snapshot_first_frame_ns = time_get_ns();
 }
 
-asciichat_error_t session_host_set_display(session_host_t *host, struct session_display_ctx *display) {
+asciichat_error_t
+session_host_set_display(session_host_t *host,
+                         struct session_display_ctx *display) {
   if (!host || !host->initialized)
     return SET_ERRNO(ERROR_INVALID_PARAM, "invalid host");
   mutex_lock(&host->clients_mutex);
   host->display_context = display;
-  host->render_target = display ? (session_host_render_target_t){.get_config = native_display_config, .render_frame = native_display_frame, .context = host} : (session_host_render_target_t){0};
+  host->render_target =
+      display
+          ? (session_host_render_target_t){.get_config = native_display_config,
+                                           .render_frame = native_display_frame,
+                                           .context = host}
+          : (session_host_render_target_t){0};
   mutex_unlock(&host->clients_mutex);
   return ASCIICHAT_OK;
 }
@@ -1577,7 +1810,8 @@ asciichat_error_t session_host_set_display(session_host_t *host, struct session_
 
 /* ============================================================================
  * Session Host Render Thread Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t session_host_start_render(session_host_t *host) {
   if (!host || !host->initialized) {
@@ -1606,7 +1840,8 @@ asciichat_error_t session_host_start_render(session_host_t *host) {
 
   // Spawn render thread
   host->render_thread_running = true;
-  if (platform_thread_create(&host->render_thread, "render", host_render_thread, host) != 0) {
+  if (platform_thread_create(&host->render_thread, "render", host_render_thread,
+                             host) != 0) {
     log_error("Failed to spawn render thread");
     host->render_thread_running = false;
     return SET_ERRNO(ERROR_THREAD, "Failed to spawn render thread");
@@ -1648,14 +1883,20 @@ void session_host_stop_render(session_host_t *host) {
 
 /* ============================================================================
  * Session Host Transport Functions (WebRTC Integration)
- * ============================================================================ */
+ * ============================================================================
+ */
 
-asciichat_error_t session_host_set_client_transport(session_host_t *host, uint32_t client_id, acip_transport_t *transport, acip_transport_ownership_t ownership) {
+asciichat_error_t
+session_host_set_client_transport(session_host_t *host, uint32_t client_id,
+                                  acip_transport_t *transport,
+                                  acip_transport_ownership_t ownership) {
   if (!host || !host->initialized) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Host is NULL or not initialized");
   }
 
-  if ((ownership != ACIP_TRANSPORT_BORROWED && ownership != ACIP_TRANSPORT_OWNED) || (!transport && ownership == ACIP_TRANSPORT_OWNED))
+  if ((ownership != ACIP_TRANSPORT_BORROWED &&
+       ownership != ACIP_TRANSPORT_OWNED) ||
+      (!transport && ownership == ACIP_TRANSPORT_OWNED))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport ownership");
 
   mutex_lock(&host->clients_mutex);
@@ -1663,11 +1904,14 @@ asciichat_error_t session_host_set_client_transport(session_host_t *host, uint32
   // Find client with matching ID
   for (int i = 0; i < host->max_clients; i++) {
     if (host->clients[i].active && host->clients[i].client_id == client_id) {
-      log_info("Setting transport=%p for client %u (was=%p)", transport, client_id, host->clients[i].transport);
+      log_info("Setting transport=%p for client %u (was=%p)", transport,
+               client_id, host->clients[i].transport);
 
-      if (host->clients[i].transport == transport && host->clients[i].transport_ownership != ownership) {
+      if (host->clients[i].transport == transport &&
+          host->clients[i].transport_ownership != ownership) {
         mutex_unlock(&host->clients_mutex);
-        return SET_ERRNO(ERROR_INVALID_STATE, "Cannot change ownership of a registered transport");
+        return SET_ERRNO(ERROR_INVALID_STATE,
+                         "Cannot change ownership of a registered transport");
       }
       server_state_packet_t state = {0};
       if (transport) {
@@ -1690,7 +1934,8 @@ asciichat_error_t session_host_set_client_transport(session_host_t *host, uint32
       if (host->clients[i].transport != transport)
         host_client_release_transport(&host->clients[i]);
       host->clients[i].transport = transport;
-      host->clients[i].transport_ownership = transport ? ownership : ACIP_TRANSPORT_BORROWED;
+      host->clients[i].transport_ownership =
+          transport ? ownership : ACIP_TRANSPORT_BORROWED;
       mutex_unlock(&host->clients_mutex);
       return ASCIICHAT_OK;
     }
@@ -1701,7 +1946,8 @@ asciichat_error_t session_host_set_client_transport(session_host_t *host, uint32
   return SET_ERRNO(ERROR_NOT_FOUND, "Client not found");
 }
 
-acip_transport_t *session_host_get_client_transport(session_host_t *host, uint32_t client_id) {
+acip_transport_t *session_host_get_client_transport(session_host_t *host,
+                                                    uint32_t client_id) {
   if (!host || !host->initialized) {
     return NULL;
   }
@@ -1721,7 +1967,8 @@ acip_transport_t *session_host_get_client_transport(session_host_t *host, uint32
   return NULL;
 }
 
-bool session_host_client_has_transport(session_host_t *host, uint32_t client_id) {
+bool session_host_client_has_transport(session_host_t *host,
+                                       uint32_t client_id) {
   if (!host || !host->initialized) {
     return false;
   }

@@ -4,7 +4,8 @@
 /**
  * @file video_frame.h
  * @defgroup video_frame Video Frames
- * @brief 📹 High-performance video frame management with double-buffering and lock-free operations
+ * @brief 📹 High-performance video frame management with double-buffering and
+ * lock-free operations
  * @ingroup video_frame
  * @addtogroup video_frame
  * @{
@@ -73,11 +74,11 @@
  * @date October 2025
  */
 
-#include <libplatform/atomic.h>
-#include <stdint.h>
-#include <stdbool.h>
-#include <time.h>
 #include <ascii-chat/common/buffer_sizes.h>
+#include <libplatform/atomic.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <time.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -99,10 +100,13 @@ extern "C" {
  */
 
 /**
- * @brief When code needs to work with simple frame swap, it keeps `current_frame`, `frame_a`, `frame_b`, `use_frame_a`
- * here instead of scattering it across globals. Initialization establishes the handles and sizes; teardown must release
- * any allocation, lock, thread, or callback context recorded in those fields.
- * @brief One captured, decoded, or rendered video frame and its timing metadata.
+ * @brief When code needs to work with simple frame swap, it keeps
+ * `current_frame`, `frame_a`, `frame_b`, `use_frame_a` here instead of
+ * scattering it across globals. Initialization establishes the handles and
+ * sizes; teardown must release any allocation, lock, thread, or callback
+ * context recorded in those fields.
+ * @brief One captured, decoded, or rendered video frame and its timing
+ * metadata.
  *
  * Represents a single video frame with data, dimensions, timing, and quality
  * metrics. Frame data points to pre-allocated buffers managed by the frame
@@ -133,16 +137,19 @@ typedef struct {
   /** @name Timing Information
    * @{
    */
-  uint64_t capture_timestamp_ns; ///< Timestamp when frame was captured (nanoseconds)
-  uint64_t receive_timestamp_ns; ///< Timestamp when frame was received (nanoseconds)
-  uint64_t sequence_number;      ///< Frame sequence number (for drop detection)
+  uint64_t
+      capture_timestamp_ns; ///< Timestamp when frame was captured (nanoseconds)
+  uint64_t
+      receive_timestamp_ns; ///< Timestamp when frame was received (nanoseconds)
+  uint64_t sequence_number; ///< Frame sequence number (for drop detection)
   /** @} */
 
   /** @name Quality Metrics
    * @{
    */
-  uint64_t encoding_time_ns; ///< Time taken to encode/decode frame (nanoseconds)
-  bool is_keyframe;          ///< True if this is a keyframe (important frame)
+  uint64_t
+      encoding_time_ns; ///< Time taken to encode/decode frame (nanoseconds)
+  bool is_keyframe;     ///< True if this is a keyframe (important frame)
   /** @} */
 } video_frame_t;
 
@@ -226,12 +233,14 @@ typedef struct {
   /** @name Buffer Management
    * @{
    */
-  size_t allocated_buffer_size; ///< Size of allocated data buffers (for cleanup)
+  size_t
+      allocated_buffer_size; ///< Size of allocated data buffers (for cleanup)
   /** @} */
 } video_frame_buffer_t;
 
 /**
- * @brief Counters and timing measurements used to monitor frame delivery and quality.
+ * @brief Counters and timing measurements used to monitor frame delivery and
+ * quality.
  *
  * Contains aggregated statistics for video frame quality monitoring.
  * Used for adaptive streaming quality control based on performance metrics.
@@ -252,7 +261,8 @@ typedef struct {
 } video_frame_stats_t;
 
 /**
- * @brief Counters and timing measurements used to monitor frame delivery and quality
+ * @brief Counters and timing measurements used to monitor frame delivery and
+ * quality
  * @brief Simple atomic frame swap structure
  *
  * Simplified frame management for basic use cases that don't need statistics.
@@ -267,10 +277,12 @@ typedef struct {
  * @ingroup video_frame
  */
 typedef struct {
-  atomic_t current_frame; ///< Atomic pointer to current frame (stored as uint64_t)
-  video_frame_t frame_a;  ///< First pre-allocated frame
-  video_frame_t frame_b;  ///< Second pre-allocated frame
-  atomic_t use_frame_a;   ///< Atomic flag: true = use frame_a next, false = use frame_b
+  atomic_t
+      current_frame; ///< Atomic pointer to current frame (stored as uint64_t)
+  video_frame_t frame_a; ///< First pre-allocated frame
+  video_frame_t frame_b; ///< Second pre-allocated frame
+  atomic_t use_frame_a;  ///< Atomic flag: true = use frame_a next, false = use
+                         ///< frame_b
 } simple_frame_swap_t;
 
 /* ============================================================================
@@ -284,8 +296,8 @@ typedef struct {
  * @return Pointer to newly created frame buffer, or NULL on failure
  *
  * Creates a new video frame buffer manager with double buffering. Pre-allocates
- * all buffers (frame structures and data buffers) for zero-allocation operation.
- * Initializes atomic counters and synchronization primitives.
+ * all buffers (frame structures and data buffers) for zero-allocation
+ * operation. Initializes atomic counters and synchronization primitives.
  *
  * @note Pre-allocates 2MB × 2 buffers = 4MB total per frame buffer.
  * @note Frame buffers are reused forever (no runtime allocations).
@@ -319,11 +331,15 @@ void video_frame_buffer_destroy(video_frame_buffer_t *vfb);
  * can write frame data directly to this buffer. MUST call video_frame_commit()
  * after writing to make the frame available to readers.
  *
- * @note Writer should fill in all frame fields (data, size, width, height, etc.).
- * @note Back buffer is exclusive to writer until video_frame_commit() is called.
- * @note If previous frame wasn't committed, it will be lost (latest-frame-wins).
+ * @note Writer should fill in all frame fields (data, size, width, height,
+ * etc.).
+ * @note Back buffer is exclusive to writer until video_frame_commit() is
+ * called.
+ * @note If previous frame wasn't committed, it will be lost
+ * (latest-frame-wins).
  *
- * @warning Must call video_frame_commit() after writing to make frame available.
+ * @warning Must call video_frame_commit() after writing to make frame
+ * available.
  *
  * @ingroup video_frame
  */
@@ -333,10 +349,10 @@ video_frame_t *video_frame_begin_write(video_frame_buffer_t *vfb);
  * @brief Writer API: Commit the frame and swap buffers
  * @param vfb Frame buffer manager (must not be NULL)
  *
- * Commits the current back buffer and atomically swaps it with the front buffer.
- * Makes the new frame available to readers immediately. This is a brief critical
- * section (uses mutex), but readers continue reading from old front buffer during
- * swap, so they never block.
+ * Commits the current back buffer and atomically swaps it with the front
+ * buffer. Makes the new frame available to readers immediately. This is a brief
+ * critical section (uses mutex), but readers continue reading from old front
+ * buffer during swap, so they never block.
  *
  * @note After this call, the previously written frame becomes the front buffer.
  * @note Atomic flag is set to signal readers that a new frame is available.
@@ -354,8 +370,8 @@ void video_frame_commit(video_frame_buffer_t *vfb);
  * @return Pointer to latest frame, or NULL if no new frame available
  *
  * Gets a pointer to the latest frame if one is available. Returns NULL if no
- * new frame has been committed since the last call. This is a lock-free operation
- * that never blocks the writer thread.
+ * new frame has been committed since the last call. This is a lock-free
+ * operation that never blocks the writer thread.
  *
  * @note Frame pointer is valid until next video_frame_commit() call.
  * @note Lock-free read operation (uses atomic flag check).
@@ -368,7 +384,8 @@ void video_frame_commit(video_frame_buffer_t *vfb);
 const video_frame_t *video_frame_get_latest(video_frame_buffer_t *vfb);
 
 /** Return the latest committed frame without consuming the new-frame flag.
- * The returned pointer has the same borrowed lifetime as video_frame_get_latest().
+ * The returned pointer has the same borrowed lifetime as
+ * video_frame_get_latest().
  */
 const video_frame_t *video_frame_peek_latest(video_frame_buffer_t *vfb);
 
@@ -386,7 +403,8 @@ const video_frame_t *video_frame_peek_latest(video_frame_buffer_t *vfb);
  *
  * @ingroup video_frame
  */
-void video_frame_get_stats(video_frame_buffer_t *vfb, video_frame_stats_t *stats);
+void video_frame_get_stats(video_frame_buffer_t *vfb,
+                           video_frame_stats_t *stats);
 
 /** @} */
 
@@ -441,7 +459,8 @@ void simple_frame_swap_destroy(simple_frame_swap_t *sfs);
  *
  * @ingroup video_frame
  */
-void simple_frame_swap_update(simple_frame_swap_t *sfs, const void *data, size_t size);
+void simple_frame_swap_update(simple_frame_swap_t *sfs, const void *data,
+                              size_t size);
 
 /**
  * @brief Get current frame from simple frame swap
@@ -449,7 +468,8 @@ void simple_frame_swap_update(simple_frame_swap_t *sfs, const void *data, size_t
  * @return Pointer to current frame, or NULL if no frame available
  *
  * Gets a pointer to the current frame. This is a lock-free read operation that
- * reads the atomic frame pointer. Returns NULL if no frame has been updated yet.
+ * reads the atomic frame pointer. Returns NULL if no frame has been updated
+ * yet.
  *
  * @note Frame pointer is valid until next simple_frame_swap_update() call.
  * @note Lock-free operation (uses atomic pointer read).

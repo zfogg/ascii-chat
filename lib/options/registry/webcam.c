@@ -10,17 +10,19 @@
  * @date January 2026
  */
 
+#include <ascii-chat/util/string.h>
 #include <options/registry/common.h>
 #include <options/registry/metadata.h>
-#include <ascii-chat/util/string.h>
 #include <string.h>
 
 static bool parse_test_pattern(const char *arg, void *dest, char **error_msg) {
-  if (arg && strcmp(arg, "0") != 0 && strcmp(arg, "1") != 0 && strcmp(arg, "true") != 0 && strcmp(arg, "false") != 0) {
+  if (arg && strcmp(arg, "0") != 0 && strcmp(arg, "1") != 0 &&
+      strcmp(arg, "true") != 0 && strcmp(arg, "false") != 0) {
     *error_msg = platform_strdup("Test pattern must be 0 or 1");
     return false;
   }
-  options_t *opts = (options_t *)((char *)dest - offsetof(options_t, test_pattern));
+  options_t *opts =
+      (options_t *)((char *)dest - offsetof(options_t, test_pattern));
   opts->test_pattern = !arg || strcmp(arg, "false") != 0;
   opts->test_pattern_index = arg && arg[0] == '1' ? 1 : 0;
   return true;
@@ -49,7 +51,9 @@ const registry_entry_t g_webcam_entries[] = {
      false,
      false,
      OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
-     {.numeric_range = {0, 10, 1}, .examples = g_webcam_examples, .input_type = OPTION_INPUT_NUMERIC},
+     {.numeric_range = {0, 10, 1},
+      .examples = g_webcam_examples,
+      .input_type = OPTION_INPUT_NUMERIC},
      NULL},
     {"test-pattern",
      '\0',
@@ -57,7 +61,8 @@ const registry_entry_t g_webcam_entries[] = {
      offsetof(options_t, test_pattern),
      NULL,
      sizeof(bool),
-     "Use synthetic video: 0 = gradient and square (default), 1 = rainbow and circle.",
+     "Use synthetic video: 0 = gradient and square (default), 1 = rainbow and "
+     "circle.",
      "WEBCAM",
      "[0|1]",
      false,
@@ -69,6 +74,23 @@ const registry_entry_t g_webcam_entries[] = {
      OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
      {.enum_values = pattern_values, .input_type = OPTION_INPUT_ENUM},
      NULL},
-    {"list-webcams", '\0', OPTION_TYPE_ACTION, 0, NULL, 0, "List available webcam devices by index and exit.", "WEBCAM", NULL, false, NULL, NULL, NULL, false, false, OPTION_MODE_BINARY, {0}, NULL},
+    {"list-webcams",
+     '\0',
+     OPTION_TYPE_ACTION,
+     0,
+     NULL,
+     0,
+     "List available webcam devices by index and exit.",
+     "WEBCAM",
+     NULL,
+     false,
+     NULL,
+     NULL,
+     NULL,
+     false,
+     false,
+     OPTION_MODE_BINARY,
+     {0},
+     NULL},
 
     REGISTRY_TERMINATOR()};

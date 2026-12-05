@@ -1,26 +1,26 @@
 #include <ascii-chat/asciichat_errno.h>
-#include <ascii-chat/network/errors.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/debug/named.h>
-#include <options/options.h>
-#include <libplatform/compiler.h>
-#include <libplatform/system.h>
-#include <libplatform/terminal.h>
-#include <libplatform/keyboard.h>
-#include <libplatform/filesystem.h>
-#include <libplatform/symbols.h>
+#include <ascii-chat/network/errors.h>
 #include <ascii-chat/source_root.h>
+#include <ascii-chat/stats/runtime.h>
 #include <ascii-chat/tui/controller.h>
-#include <ascii-chat/tui/input.h>
-#include <ascii-chat/tui/session.h>
-#include <ascii-chat/tui/prompt.h>
-#include <ascii-chat/tui/error_popup.h>
-#include <ascii-chat/tui/keyboard_help.h>
 #include <ascii-chat/tui/errno_stacks.h>
+#include <ascii-chat/tui/error_popup.h>
+#include <ascii-chat/tui/input.h>
+#include <ascii-chat/tui/keyboard_help.h>
+#include <ascii-chat/tui/prompt.h>
+#include <ascii-chat/tui/session.h>
 #include <ascii-chat/tui/update_banner.h>
 #include <ascii-chat/ui/popup.h>
-#include <ascii-chat/stats/runtime.h>
 #include <ascii-chat/util/string.h>
+#include <libplatform/compiler.h>
+#include <libplatform/filesystem.h>
+#include <libplatform/keyboard.h>
+#include <libplatform/symbols.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
+#include <options/options.h>
 #include <stdatomic.h>
 #include <stdio.h>
 #include <string.h>
@@ -40,7 +40,8 @@ static __attribute__((noinline)) void deep_error(int depth) {
 
 static void *produce_errors(void *opaque) {
   worker_t *state = opaque;
-  NAMED_REGISTER_ID(thread_current_id(), "popup-media-worker", "thread", "0x%tx", NULL);
+  NAMED_REGISTER_ID(thread_current_id(), "popup-media-worker", "thread",
+                    "0x%tx", NULL);
   while (!atomic_load(&state->stop)) {
     int request = atomic_load(&state->request);
     if (request != atomic_load(&state->completed)) {
@@ -50,16 +51,22 @@ static void *produce_errors(void *opaque) {
         SET_ERRNO(ERROR_AUDIO, "CLEARED_NOTIFICATION");
         CLEAR_ERRNO_ALL();
       } else if (request == 1)
-        SET_ERRNO(ERROR_MEDIA_OPEN, "FIRST_ERROR: Cannot open /videos/example.mp4");
+        SET_ERRNO(ERROR_MEDIA_OPEN,
+                  "FIRST_ERROR: Cannot open /videos/example.mp4");
       else if (request == 2)
-        SET_ERRNO(ERROR_NETWORK_TIMEOUT, "SECOND_ERROR: Timed out connecting to localhost:27224");
+        SET_ERRNO(ERROR_NETWORK_TIMEOUT,
+                  "SECOND_ERROR: Timed out connecting to localhost:27224");
       else if (request == 3)
-        SET_ERRNO(ERROR_CRYPTO_AUTH, "THIRD_ERROR: The peer rejected authentication");
+        SET_ERRNO(ERROR_CRYPTO_AUTH,
+                  "THIRD_ERROR: The peer rejected authentication");
       else if (request == 4) {
         char message[2048];
         size_t used = 0;
         for (int i = 0; i < 30; ++i)
-          used += safe_snprintf(message + used, sizeof(message) - used, "LONG_ERROR line %02d: Unicode caf\xc3\xa9; /a/very/long/media/path.mp4\n", i);
+          used += safe_snprintf(message + used, sizeof(message) - used,
+                                "LONG_ERROR line %02d: Unicode caf\xc3\xa9; "
+                                "/a/very/long/media/path.mp4\n",
+                                i);
         SET_ERRNO(ERROR_MEDIA_DECODE, "%s", message);
       } else if (request == 5) {
         SET_ERRNO(ERROR_GENERAL, "CONTROL_ERROR: untrusted \033[2J payload");
@@ -83,25 +90,34 @@ static void *produce_errors(void *opaque) {
   return NULL;
 }
 
-#define CHECK(expression)                                                                      \
-  do {                                                                                         \
-    if (!(expression)) {                                                                       \
-      fprintf(stderr, "Notification contract failed at line %d: %s\n", __LINE__, #expression); \
-      log_error("Notification contract failed at line %d: %s", __LINE__, #expression);         \
-      return 1;                                                                                \
-    }                                                                                          \
+#define CHECK(expression)                                                      \
+  do {                                                                         \
+    if (!(expression)) {                                                       \
+      fprintf(stderr, "Notification contract failed at line %d: %s\n",         \
+              __LINE__, #expression);                                          \
+      log_error("Notification contract failed at line %d: %s", __LINE__,       \
+                #expression);                                                  \
+      return 1;                                                                \
+    }                                                                          \
   } while (0)
 
 static int journal_contract(void) {
   char source[512];
   bool external;
   if (ASCIICHAT_SOURCE_ROOT[0]) {
-    CHECK(symbol_format_source_path("test-error-popup-fixture.exe", "test-error-popup-fixture", NULL, ASCIICHAT_SOURCE_ROOT "\\tests\\standalone\\errno\\error_popup_fixture.c", source, sizeof(source),
-                                    &external, ASCIICHAT_OWNED_SOURCE_DIRS) == ASCIICHAT_OK);
+    CHECK(symbol_format_source_path(
+              "test-error-popup-fixture.exe", "test-error-popup-fixture", NULL,
+              ASCIICHAT_SOURCE_ROOT
+              "\\tests\\standalone\\errno\\error_popup_fixture.c",
+              source, sizeof(source), &external,
+              ASCIICHAT_OWNED_SOURCE_DIRS) == ASCIICHAT_OK);
     CHECK(!external);
     CHECK(!strcmp(source, "tests\\standalone\\errno\\error_popup_fixture.c"));
   }
-  CHECK(symbol_format_source_path("vendor.dll", "test-error-popup-fixture", NULL, "D:\\external\\vendor.c", source, sizeof(source), &external, NULL) == ASCIICHAT_OK);
+  CHECK(symbol_format_source_path("vendor.dll", "test-error-popup-fixture",
+                                  NULL, "D:\\external\\vendor.c", source,
+                                  sizeof(source), &external,
+                                  NULL) == ASCIICHAT_OK);
   CHECK(external);
   CHECK(!strcmp(source, "D:\\external\\vendor.c"));
   asciichat_error_context_t entries[ASCIICHAT_ERRNO_HISTORY_SIZE];
@@ -116,33 +132,46 @@ static int journal_contract(void) {
   error_packet_t *rejection_packet = (error_packet_t *)rejection;
   uint32_t rejection_code = ERROR_INVALID_PASSWORD;
   uint32_t rejection_length = sizeof(rejection_text) - 1;
-  rejection_packet->error_code = ((rejection_code & 0xffU) << 24) | ((rejection_code & 0xff00U) << 8) | ((rejection_code >> 8) & 0xff00U) | (rejection_code >> 24);
-  rejection_packet->message_length = ((rejection_length & 0xffU) << 24) | ((rejection_length & 0xff00U) << 8) | ((rejection_length >> 8) & 0xff00U) | (rejection_length >> 24);
-  memcpy(rejection + sizeof(error_packet_t), rejection_text, sizeof(rejection_text) - 1);
+  rejection_packet->error_code =
+      ((rejection_code & 0xffU) << 24) | ((rejection_code & 0xff00U) << 8) |
+      ((rejection_code >> 8) & 0xff00U) | (rejection_code >> 24);
+  rejection_packet->message_length =
+      ((rejection_length & 0xffU) << 24) | ((rejection_length & 0xff00U) << 8) |
+      ((rejection_length >> 8) & 0xff00U) | (rejection_length >> 24);
+  memcpy(rejection + sizeof(error_packet_t), rejection_text,
+         sizeof(rejection_text) - 1);
   bool suppressed = errno_notifications_suppress(true);
   asciichat_errno_scope_t rejection_scope = errno_scope_begin();
-  CHECK(network_error_decode(PACKET_TYPE_ERROR_MESSAGE, rejection, sizeof(rejection)) == ERROR_INVALID_PASSWORD);
+  CHECK(network_error_decode(PACKET_TYPE_ERROR_MESSAGE, rejection,
+                             sizeof(rejection)) == ERROR_INVALID_PASSWORD);
   errno_notifications_suppress(suppressed);
   asciichat_error_context_t rejection_context;
   CHECK(errno_peek_since(rejection_scope, &rejection_context));
-  CHECK(strstr(rejection_context.context_message, "Remote request rejected") != NULL);
-  CHECK(strstr(rejection_context.context_message, "PRIVATE_REMOTE_PASSWORD_DETAIL") != NULL);
+  CHECK(strstr(rejection_context.context_message, "Remote request rejected") !=
+        NULL);
+  CHECK(strstr(rejection_context.context_message,
+               "PRIVATE_REMOTE_PASSWORD_DETAIL") != NULL);
   errno_scope_end(rejection_scope, ASCIICHAT_ERRNO_HANDLED);
   CHECK(!errno_notifications_pending());
   CHECK(HAS_ERRNO_CODE(ERROR_INVALID_PASSWORD));
   CLEAR_ERRNO();
   SET_ERRNO(ERROR_NETWORK_TIMEOUT, "First batch");
-  CHECK(errno_notifications_snapshot(entries, ARRAY_SIZE(entries), &dropped) == 1);
+  CHECK(errno_notifications_snapshot(entries, ARRAY_SIZE(entries), &dropped) ==
+        1);
   uint64_t cutoff = entries[0].error_id;
   CHECK(errno_import(&entries[0]) == ERROR_NETWORK_TIMEOUT);
-  CHECK(errno_notifications_snapshot(entries, ARRAY_SIZE(entries), &dropped) == 1);
-  // This models a producer publishing between the UI snapshot and acknowledgment.
+  CHECK(errno_notifications_snapshot(entries, ARRAY_SIZE(entries), &dropped) ==
+        1);
+  // This models a producer publishing between the UI snapshot and
+  // acknowledgment.
   SET_ERRNO(ERROR_CRYPTO_AUTH, "Concurrent arrival");
   errno_notifications_dismiss(cutoff);
-  CHECK(errno_notifications_snapshot(entries, ARRAY_SIZE(entries), &dropped) == 1);
+  CHECK(errno_notifications_snapshot(entries, ARRAY_SIZE(entries), &dropped) ==
+        1);
   CHECK(entries[0].code == ERROR_CRYPTO_AUTH);
   asciichat_error_context_t title_latest;
-  CHECK((errno_title_snapshot(&title_latest) >= 1 && title_latest.code == ERROR_CRYPTO_AUTH));
+  CHECK((errno_title_snapshot(&title_latest) >= 1 &&
+         title_latest.code == ERROR_CRYPTO_AUTH));
   CHECK(HAS_ERRNO_CODE(ERROR_NETWORK_TIMEOUT));
   errno_notifications_dismiss(entries[0].error_id);
   CHECK(!errno_notifications_pending());
@@ -150,15 +179,19 @@ static int journal_contract(void) {
   CHECK(errno_title_snapshot(&title_latest) == 0);
   SET_ERRNO(ERROR_AUDIO, "Cleared by caller");
   CLEAR_ERRNO();
-  CHECK(errno_notifications_snapshot(entries, ARRAY_SIZE(entries), &dropped) == 1);
+  CHECK(errno_notifications_snapshot(entries, ARRAY_SIZE(entries), &dropped) ==
+        1);
   CHECK(entries[0].code == ERROR_AUDIO);
-  CHECK((errno_title_snapshot(&title_latest) == 1 && title_latest.code == ERROR_AUDIO));
+  CHECK((errno_title_snapshot(&title_latest) == 1 &&
+         title_latest.code == ERROR_AUDIO));
   errno_notifications_pause();
   SET_ERRNO(ERROR_GENERAL, "During screen transition");
-  CHECK(errno_notifications_snapshot(entries, ARRAY_SIZE(entries), &dropped) == 1);
+  CHECK(errno_notifications_snapshot(entries, ARRAY_SIZE(entries), &dropped) ==
+        1);
   CHECK(entries[0].code == ERROR_AUDIO);
   errno_notifications_enable(true);
-  CHECK(errno_notifications_snapshot(entries, ARRAY_SIZE(entries), &dropped) == 1);
+  CHECK(errno_notifications_snapshot(entries, ARRAY_SIZE(entries), &dropped) ==
+        1);
   CHECK(entries[0].code == ERROR_AUDIO);
   errno_notifications_enable(false);
   CHECK(!errno_notifications_pending());
@@ -169,10 +202,15 @@ static int journal_contract(void) {
 }
 
 static void background(ui_screen_t screen) {
-  const char *label = screen == UI_SCREEN_STATUS ? "STATUS_BACKGROUND" : screen == UI_SCREEN_SPLASH ? "SPLASH_BACKGROUND" : "MEDIA_BACKGROUND";
+  const char *label = screen == UI_SCREEN_STATUS   ? "STATUS_BACKGROUND"
+                      : screen == UI_SCREEN_SPLASH ? "SPLASH_BACKGROUND"
+                                                   : "MEDIA_BACKGROUND";
   char text[512];
-  int length = safe_snprintf(text, sizeof(text), "\033[H\033[2J%s\nProduction controller PTY fixture\n", label);
-  (void)ui_controller_present(screen, STDOUT_FILENO, (terminal_size_t){20, 5}, text, (size_t)length);
+  int length = safe_snprintf(
+      text, sizeof(text),
+      "\033[H\033[2J%s\nProduction controller PTY fixture\n", label);
+  (void)ui_controller_present(screen, STDOUT_FILENO, (terminal_size_t){20, 5},
+                              text, (size_t)length);
 }
 
 static void dialog(terminal_size_t size, const void *unused) {
@@ -182,7 +220,8 @@ static void dialog(terminal_size_t size, const void *unused) {
     return;
   ui_popup_frame(out, 3, 3, size.cols - 6, size.rows - 5, LOG_COLOR_RESET);
   frame_buffer_printf(out, "\033[4;5HUPDATE_DIALOG_BACKGROUND");
-  ui_controller_write(STDOUT_FILENO, frame_buffer_get_content(out), frame_buffer_get_length(out));
+  ui_controller_write(STDOUT_FILENO, frame_buffer_get_content(out),
+                      frame_buffer_get_length(out));
   frame_buffer_destroy(out);
 }
 
@@ -204,7 +243,8 @@ int main(int argc, char **argv) {
   options[option_count++] = "mirror";
   options[option_count++] = "--audio=false";
   options[option_count++] = "--splash-screen=false";
-  if (options_init((int)option_count, options) != ASCIICHAT_OK || keyboard_init() != ASCIICHAT_OK) {
+  if (options_init((int)option_count, options) != ASCIICHAT_OK ||
+      keyboard_init() != ASCIICHAT_OK) {
     log_set_terminal_output(true);
     LOG_ERRNO_IF_SET("Cannot initialize popup fixture");
     return 3;
@@ -214,7 +254,8 @@ int main(int argc, char **argv) {
   log_init(log_path, LOG_DEBUG, false, false);
   worker_t state = {0};
   platform_thread_t worker;
-  if (platform_thread_create(&worker, "popup-media-worker", produce_errors, &state) != ASCIICHAT_OK)
+  if (platform_thread_create(&worker, "popup-media-worker", produce_errors,
+                             &state) != ASCIICHAT_OK)
     return 4;
   if (stats_runtime_start("mirror", 0) != ASCIICHAT_OK)
     return 5;
@@ -230,11 +271,14 @@ int main(int argc, char **argv) {
     char command[128] = {0}, action[32] = {0};
     unsigned sequence = 0;
     int number = 0;
-    int fd = platform_open("popup-test-control", control_path, PLATFORM_O_RDONLY);
+    int fd =
+        platform_open("popup-test-control", control_path, PLATFORM_O_RDONLY);
     if (fd >= 0) {
       ssize_t bytes = platform_read(fd, command, sizeof(command) - 1);
       platform_close(fd);
-      if (bytes > 0 && sscanf(command, "%u %31s %d", &sequence, action, &number) >= 2 && sequence != last_sequence) {
+      if (bytes > 0 &&
+          sscanf(command, "%u %31s %d", &sequence, action, &number) >= 2 &&
+          sequence != last_sequence) {
         last_sequence = sequence;
         if (!strcmp(action, "error"))
           atomic_store(&state.request, number);
@@ -265,7 +309,9 @@ int main(int argc, char **argv) {
         } else if (!strcmp(action, "help")) {
           keyboard_help_toggle_terminal(ui_controller_active_fd());
         } else if (!strcmp(action, "dialog")) {
-          (void)ui_controller_submit(UI_SCREEN_UPDATE, STDOUT_FILENO, (terminal_size_t){40, 10}, dialog, &number, sizeof(number));
+          (void)ui_controller_submit(UI_SCREEN_UPDATE, STDOUT_FILENO,
+                                     (terminal_size_t){40, 10}, dialog, &number,
+                                     sizeof(number));
         } else if (!strcmp(action, "stop")) {
           stop = true;
         }

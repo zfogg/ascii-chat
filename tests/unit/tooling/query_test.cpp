@@ -15,8 +15,8 @@
 
 #include <stdlib.h>
 
-#include <ascii-chat/tooling/query/query.h>
 #include <ascii-chat/tests/logging.h>
+#include <ascii-chat/tooling/query/query.h>
 #include <libplatform/system.h>
 
 #define unsetenv platform_unsetenv
@@ -35,7 +35,8 @@ TEST_CASE("query_api/macros_compile_in_debug", "[query_api] [unit]") {
   (void)QUERY_PORT();
 }
 
-TEST_CASE("query_api/shutdown_safe_when_not_initialized", "[query_api] [unit]") {
+TEST_CASE("query_api/shutdown_safe_when_not_initialized",
+          "[query_api] [unit]") {
   // Shutdown should be safe to call even if init was never called
   QUERY_SHUTDOWN();
   REQUIRE(true);
@@ -49,12 +50,14 @@ TEST_CASE("query_api/shutdown_multiple_calls_safe", "[query_api] [unit]") {
   REQUIRE(true);
 }
 
-TEST_CASE("query_api/active_returns_false_when_not_initialized", "[query_api] [unit]") {
+TEST_CASE("query_api/active_returns_false_when_not_initialized",
+          "[query_api] [unit]") {
   // Before init, active should return false
   REQUIRE((QUERY_ACTIVE()) == (false));
 }
 
-TEST_CASE("query_api/port_returns_negative_when_not_initialized", "[query_api] [unit]") {
+TEST_CASE("query_api/port_returns_negative_when_not_initialized",
+          "[query_api] [unit]") {
   // Before init, port should return -1
   REQUIRE((QUERY_PORT()) == (-1));
 }
@@ -63,7 +66,8 @@ TEST_CASE("query_api/port_returns_negative_when_not_initialized", "[query_api] [
 // Init failure cases (no valid controller binary)
 // ============================================================================
 
-TEST_CASE("query_api/init_returns_negative_without_controller", "[query_api] [unit]") {
+TEST_CASE("query_api/init_returns_negative_without_controller",
+          "[query_api] [unit]") {
   // When ascii-query-server binary is not found, init should fail gracefully
   // Clear the environment variable to ensure it doesn't find a controller
   unsetenv("ASCIICHAT_QUERY_SERVER");
@@ -127,7 +131,8 @@ TEST_CASE("query_api/active_reflects_port_state", "[query_api] [unit]") {
 // ============================================================================
 
 #ifdef NDEBUG
-TEST_CASE("query_api_release/macros_are_noops_in_release", "[query_api_release] [unit]") {
+TEST_CASE("query_api_release/macros_are_noops_in_release",
+          "[query_api_release] [unit]") {
   // In release builds, macros should be no-ops that don't call functions
   // QUERY_INIT should return -1
   int result = QUERY_INIT(9999);

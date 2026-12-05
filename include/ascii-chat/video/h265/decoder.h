@@ -15,10 +15,10 @@
  *   [flags: u8][width: u16][height: u16][encoded_data: x265]
  */
 
+#include <ascii-chat/asciichat_errno.h>
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <stdbool.h>
-#include <ascii-chat/asciichat_errno.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -57,7 +57,8 @@ void h265_decoder_destroy(h265_decoder_t *decoder);
  * @param packet_size Size of encoded packet
  * @param output_width Output: decoded frame width
  * @param output_height Output: decoded frame height
- * @param output_buf Buffer for decoded ASCII data (should be at least width×height)
+ * @param output_buf Buffer for decoded ASCII data (should be at least
+ * width×height)
  * @param output_size Input: buffer size, Output: actual decoded size
  * @return Error code (ASCIICHAT_OK on success)
  *
@@ -71,7 +72,10 @@ void h265_decoder_destroy(h265_decoder_t *decoder);
  *   h265_decode(decoder, packet, packet_size, &width, &height,
  *               ascii_grid, &decoded_size);
  */
-asciichat_error_t h265_decode(h265_decoder_t *decoder, const uint8_t *encoded_packet, size_t packet_size, uint16_t *output_width, uint16_t *output_height, uint8_t *output_buf, size_t *output_size);
+asciichat_error_t h265_decode(h265_decoder_t *decoder,
+                              const uint8_t *encoded_packet, size_t packet_size,
+                              uint16_t *output_width, uint16_t *output_height,
+                              uint8_t *output_buf, size_t *output_size);
 
 /**
  * Get decoder statistics
@@ -82,7 +86,9 @@ asciichat_error_t h265_decode(h265_decoder_t *decoder, const uint8_t *encoded_pa
  * @param last_width Output: width of last decoded frame
  * @param last_height Output: height of last decoded frame
  */
-void h265_decoder_get_stats(h265_decoder_t *decoder, uint64_t *total_frames, uint64_t *keyframes, uint16_t *last_width, uint16_t *last_height);
+void h265_decoder_get_stats(h265_decoder_t *decoder, uint64_t *total_frames,
+                            uint64_t *keyframes, uint16_t *last_width,
+                            uint16_t *last_height);
 
 #ifdef __cplusplus
 }

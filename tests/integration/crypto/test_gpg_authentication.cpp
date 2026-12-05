@@ -4,12 +4,12 @@
  * @brief Integration tests for GPG authentication
  */
 
-#include <string.h>
-#include <stdlib.h>
 #include <ascii-chat/crypto/gpg/gpg.h>
-#include <ascii-chat/tests/logging.h>
-#include <ascii-chat/crypto/keys.h>
 #include <ascii-chat/crypto/gpg/gpg_keys.h>
+#include <ascii-chat/crypto/keys.h>
+#include <ascii-chat/tests/logging.h>
+#include <stdlib.h>
+#include <string.h>
 
 // Test GPG key ID - obtained from environment variable set by setup script
 // If not set, tests will be skipped
@@ -21,7 +21,8 @@ static const char *get_test_gpg_key_id(void) {
   return key_id;
 }
 // Use verbose logging with debug level enabled and stdout/stderr not disabled
-TEST_CASE("gpg_authentication/sign_message_with_gpg_key", "[gpg_authentication] [integration]") {
+TEST_CASE("gpg_authentication/sign_message_with_gpg_key",
+          "[gpg_authentication] [integration]") {
   const char *test_key_id = get_test_gpg_key_id();
   if (!test_key_id) {
     SKIP("test skipped");
@@ -31,7 +32,8 @@ TEST_CASE("gpg_authentication/sign_message_with_gpg_key", "[gpg_authentication] 
   uint8_t signature[512];
   size_t signature_len = 0;
 
-  int result = gpg_sign_with_key(test_key_id, (const uint8_t *)message, strlen(message), signature, &signature_len);
+  int result = gpg_sign_with_key(test_key_id, (const uint8_t *)message,
+                                 strlen(message), signature, &signature_len);
 
   REQUIRE((result) == (0));
   REQUIRE((signature_len) > (0));
@@ -41,7 +43,8 @@ TEST_CASE("gpg_authentication/sign_message_with_gpg_key", "[gpg_authentication] 
   INFO("Signature created: %zu bytes");
 }
 
-TEST_CASE("gpg_authentication/verify_valid_signature", "[gpg_authentication] [integration]") {
+TEST_CASE("gpg_authentication/verify_valid_signature",
+          "[gpg_authentication] [integration]") {
   const char *test_key_id = get_test_gpg_key_id();
   if (!test_key_id) {
     SKIP("test skipped");
@@ -52,16 +55,21 @@ TEST_CASE("gpg_authentication/verify_valid_signature", "[gpg_authentication] [in
   size_t signature_len = 0;
 
   // First create a signature
-  int sign_result = gpg_sign_with_key(test_key_id, (const uint8_t *)message, strlen(message), signature, &signature_len);
+  int sign_result =
+      gpg_sign_with_key(test_key_id, (const uint8_t *)message, strlen(message),
+                        signature, &signature_len);
   REQUIRE((sign_result) == (0));
 
   // Now verify it
-  int verify_result = gpg_verify_signature_with_binary(signature, signature_len, (const uint8_t *)message, strlen(message), test_key_id);
+  int verify_result = gpg_verify_signature_with_binary(
+      signature, signature_len, (const uint8_t *)message, strlen(message),
+      test_key_id);
 
   REQUIRE((verify_result) == (0));
 }
 
-TEST_CASE("gpg_authentication/reject_tampered_message", "[gpg_authentication] [integration]") {
+TEST_CASE("gpg_authentication/reject_tampered_message",
+          "[gpg_authentication] [integration]") {
   const char *test_key_id = get_test_gpg_key_id();
   if (!test_key_id) {
     SKIP("test skipped");
@@ -73,16 +81,21 @@ TEST_CASE("gpg_authentication/reject_tampered_message", "[gpg_authentication] [i
   size_t signature_len = 0;
 
   // Create signature for original message
-  int sign_result = gpg_sign_with_key(test_key_id, (const uint8_t *)message, strlen(message), signature, &signature_len);
+  int sign_result =
+      gpg_sign_with_key(test_key_id, (const uint8_t *)message, strlen(message),
+                        signature, &signature_len);
   REQUIRE((sign_result) == (0));
 
   // Try to verify with tampered message
-  int verify_result = gpg_verify_signature_with_binary(signature, signature_len, (const uint8_t *)tampered, strlen(tampered), test_key_id);
+  int verify_result = gpg_verify_signature_with_binary(
+      signature, signature_len, (const uint8_t *)tampered, strlen(tampered),
+      test_key_id);
 
   REQUIRE((verify_result) != (0));
 }
 
-TEST_CASE("gpg_authentication/parse_gpg_public_key", "[gpg_authentication] [integration]") {
+TEST_CASE("gpg_authentication/parse_gpg_public_key",
+          "[gpg_authentication] [integration]") {
   const char *test_key_id = get_test_gpg_key_id();
   if (!test_key_id) {
     SKIP("test skipped");
@@ -110,7 +123,8 @@ TEST_CASE("gpg_authentication/parse_gpg_public_key", "[gpg_authentication] [inte
   REQUIRE((all_zeros) == (false));
 }
 
-TEST_CASE("gpg_authentication/parse_gpg_private_key", "[gpg_authentication] [integration]") {
+TEST_CASE("gpg_authentication/parse_gpg_private_key",
+          "[gpg_authentication] [integration]") {
   const char *test_key_id = get_test_gpg_key_id();
   if (!test_key_id) {
     SKIP("test skipped");
@@ -131,7 +145,8 @@ TEST_CASE("gpg_authentication/parse_gpg_private_key", "[gpg_authentication] [int
   INFO("Keygrip: %s");
 }
 
-TEST_CASE("gpg_authentication/get_public_key_from_keyring", "[gpg_authentication] [integration]") {
+TEST_CASE("gpg_authentication/get_public_key_from_keyring",
+          "[gpg_authentication] [integration]") {
   const char *test_key_id = get_test_gpg_key_id();
   if (!test_key_id) {
     SKIP("test skipped");

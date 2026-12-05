@@ -3,14 +3,14 @@
  * @brief Thread-safe circular log buffer for session screens
  */
 
+#include <ascii-chat/common.h>
+#include <ascii-chat/debug/memory.h>
 #include <ascii-chat/session/session_log_buffer.h>
+#include <libplatform/atomic.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/debug/memory.h>
-#include <ascii-chat/common.h>
 #include <string.h>
-#include <libplatform/atomic.h>
 
 /**
  * @brief Thread-safe fixed-size history ring for session-screen log lines
@@ -29,7 +29,8 @@ typedef struct session_log_buffer {
 } session_log_buffer_t;
 
 session_log_buffer_t *session_log_buffer_create(void) {
-  session_log_buffer_t *buf = SAFE_CALLOC(1, sizeof(session_log_buffer_t), session_log_buffer_t *);
+  session_log_buffer_t *buf =
+      SAFE_CALLOC(1, sizeof(session_log_buffer_t), session_log_buffer_t *);
   if (!buf) {
     return NULL;
   }
@@ -79,8 +80,9 @@ void session_log_buffer_append(session_log_buffer_t *buf, const char *message) {
 
   mutex_lock(&buf->mutex);
 
-  // Keep every line of multiline notices and split long lines at UTF-8 boundaries.
-  // Hold the lock for the entire message so concurrent producers cannot interleave it.
+  // Keep every line of multiline notices and split long lines at UTF-8
+  // boundaries. Hold the lock for the entire message so concurrent producers
+  // cannot interleave it.
   do {
     const char *newline = strchr(message, '\n');
     size_t length = newline ? (size_t)(newline - message) : strlen(message);
@@ -89,7 +91,8 @@ void session_log_buffer_append(session_log_buffer_t *buf, const char *message) {
       while (length && ((unsigned char)message[length] & 0xc0) == 0x80)
         --length;
       if (!length)
-        length = SESSION_LOG_LINE_MAX - 1; // Malformed UTF-8 must still make progress.
+        length = SESSION_LOG_LINE_MAX -
+                 1; // Malformed UTF-8 must still make progress.
     }
     size_t pos = atomic_load_u64(&buf->write_pos);
     memcpy(buf->entries[pos].message, message, length);
@@ -104,7 +107,9 @@ void session_log_buffer_append(session_log_buffer_t *buf, const char *message) {
   mutex_unlock(&buf->mutex);
 }
 
-size_t session_log_buffer_get_recent(session_log_buffer_t *buf, session_log_entry_t *out_entries, size_t max_count) {
+size_t session_log_buffer_get_recent(session_log_buffer_t *buf,
+                                     session_log_entry_t *out_entries,
+                                     size_t max_count) {
   if (!buf || !out_entries || max_count == 0) {
     // Fail silently - called from display code that handles 0 gracefully
     // Using SET_ERRNO here could cause recursion if error logging is enabled
@@ -116,16 +121,20 @@ size_t session_log_buffer_get_recent(session_log_buffer_t *buf, session_log_entr
   size_t write_pos = atomic_load_u64(&buf->write_pos);
   uint64_t total_entries = atomic_load_u64(&buf->sequence);
 
-  size_t entries_to_check = total_entries < SESSION_LOG_BUFFER_SIZE ? (size_t)total_entries : SESSION_LOG_BUFFER_SIZE;
+  size_t entries_to_check = total_entries < SESSION_LOG_BUFFER_SIZE
+                                ? (size_t)total_entries
+                                : SESSION_LOG_BUFFER_SIZE;
   if (entries_to_check > max_count)
     entries_to_check = max_count;
-  size_t start_pos = (write_pos + SESSION_LOG_BUFFER_SIZE - entries_to_check) % SESSION_LOG_BUFFER_SIZE;
+  size_t start_pos = (write_pos + SESSION_LOG_BUFFER_SIZE - entries_to_check) %
+                     SESSION_LOG_BUFFER_SIZE;
 
   size_t count = 0;
   for (size_t i = 0; i < entries_to_check && count < max_count; i++) {
     size_t idx = (start_pos + i) % SESSION_LOG_BUFFER_SIZE;
     if (buf->entries[idx].sequence > 0) {
-      memcpy(&out_entries[count], &buf->entries[idx], sizeof(session_log_entry_t));
+      memcpy(&out_entries[count], &buf->entries[idx],
+             sizeof(session_log_entry_t));
       count++;
     }
   }

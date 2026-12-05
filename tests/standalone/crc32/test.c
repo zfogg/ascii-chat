@@ -1,4 +1,5 @@
-// Standalone correctness and throughput checks against independent CRC32-C algorithms.
+// Standalone correctness and throughput checks against independent CRC32-C
+// algorithms.
 #include <ascii-chat/network/crc32.h>
 #include <ascii-chat/os/cpu.h>
 #include <stdio.h>
@@ -8,7 +9,8 @@
 
 #if defined(HAVE_CRC32_HW) && defined(__x86_64__)
 #include <immintrin.h>
-__attribute__((target("sse4.2"), noinline)) static uint32_t bytewise_hw(const void *data, size_t len) {
+__attribute__((target("sse4.2"), noinline)) static uint32_t
+bytewise_hw(const void *data, size_t len) {
   const uint8_t *bytes = data;
   uint32_t crc = 0xFFFFFFFFu;
   for (size_t i = 0; i < len; i++)
@@ -18,7 +20,8 @@ __attribute__((target("sse4.2"), noinline)) static uint32_t bytewise_hw(const vo
 #define TEST_HW 1
 #elif defined(HAVE_CRC32_HW) && defined(__aarch64__)
 #include <arm_acle.h>
-__attribute__((target("crc"), noinline)) static uint32_t bytewise_hw(const void *data, size_t len) {
+__attribute__((target("crc"), noinline)) static uint32_t
+bytewise_hw(const void *data, size_t len) {
   const uint8_t *bytes = data;
   uint32_t crc = 0xFFFFFFFFu;
   for (size_t i = 0; i < len; i++)
@@ -28,7 +31,8 @@ __attribute__((target("crc"), noinline)) static uint32_t bytewise_hw(const void 
 #define TEST_HW 1
 #endif
 
-__attribute__((noinline)) static uint32_t bitwise_reference(const void *data, size_t len) {
+__attribute__((noinline)) static uint32_t bitwise_reference(const void *data,
+                                                            size_t len) {
   const uint8_t *bytes = data;
   uint32_t crc = 0xFFFFFFFFu;
   for (size_t i = 0; i < len; i++) {
@@ -40,7 +44,8 @@ __attribute__((noinline)) static uint32_t bitwise_reference(const void *data, si
 }
 
 static void check(const void *data, size_t len, uint32_t expected) {
-  if (asciichat_crc32(data, len) != expected || asciichat_crc32_sw(data, len) != expected) {
+  if (asciichat_crc32(data, len) != expected ||
+      asciichat_crc32_sw(data, len) != expected) {
     fprintf(stderr, "CRC mismatch: len=%zu expected=%08x\n", len, expected);
     exit(1);
   }
@@ -48,8 +53,10 @@ static void check(const void *data, size_t len, uint32_t expected) {
 
 static volatile uint32_t sink;
 
-static void bench(const char *name, uint32_t (*fn)(const void *, size_t), const void *data, size_t len) {
-  // Keep every call observable even when the reference body is visible to Clang.
+static void bench(const char *name, uint32_t (*fn)(const void *, size_t),
+                  const void *data, size_t len) {
+  // Keep every call observable even when the reference body is visible to
+  // Clang.
   uint32_t (*volatile call)(const void *, size_t) = fn;
   size_t calls = 0;
   clock_t start = clock(), elapsed;
@@ -60,7 +67,8 @@ static void bench(const char *name, uint32_t (*fn)(const void *, size_t), const 
     elapsed = clock() - start;
   } while (elapsed < CLOCKS_PER_SEC / 5);
   double seconds = (double)elapsed / CLOCKS_PER_SEC;
-  printf("%-18s %6zu bytes: %9.1f MiB/s (%7.1f ns/call)\n", name, len, calls * (double)len / seconds / 1048576.0, seconds * 1e9 / calls);
+  printf("%-18s %6zu bytes: %9.1f MiB/s (%7.1f ns/call)\n", name, len,
+         calls * (double)len / seconds / 1048576.0, seconds * 1e9 / calls);
 }
 
 int main(int argc, char **argv) {
@@ -79,7 +87,8 @@ int main(int argc, char **argv) {
   check(ones, sizeof(ones), 0x62a8ab43u);
 
   uint32_t rng = 17;
-  // Exact-size stack objects let ASan catch word reads extending beyond each tail.
+  // Exact-size stack objects let ASan catch word reads extending beyond each
+  // tail.
   for (size_t offset = 0; offset < 16; offset++) {
     for (size_t len = 1; len <= 1024; len++) {
       uint8_t data[len + offset];
@@ -105,7 +114,9 @@ int main(int argc, char **argv) {
   if (crc32_test_probes != 1)
     return 4;
 #endif
-  printf("PASS: vectors, 16 alignments x 1024 lengths, large buffers; hardware=%d\n", expected_hw);
+  printf("PASS: vectors, 16 alignments x 1024 lengths, large buffers; "
+         "hardware=%d\n",
+         expected_hw);
 
   if (argc == 2 && strcmp(argv[1], "--bench") == 0) {
     const size_t sizes[] = {0, 8, 64, 1400, 65536};

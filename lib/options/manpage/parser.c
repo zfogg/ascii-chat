@@ -10,16 +10,16 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define MANPAGE_INITIAL_PARSE_CAPACITY 16
 
-#include <defer.h>
-#include <ascii-chat/options/manpage/parser.h>
-#include <libplatform/filesystem.h>
-#include <ascii-chat/log/log.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/options/manpage/parser.h>
 #include <ascii-chat/util/string.h>
+#include <ctype.h>
+#include <defer.h>
+#include <libplatform/filesystem.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <ctype.h>
 
 // ============================================================================
 // Helper Functions
@@ -33,7 +33,8 @@
  * - .\" MANUAL-END: DESCRIPTION
  * - .\" MERGE-START: OPTIONS
  */
-static bool is_marker_line(const char *line, const char **type_out, char **section_out) {
+static bool is_marker_line(const char *line, const char **type_out,
+                           char **section_out) {
   if (!line) {
     return false;
   }
@@ -164,7 +165,8 @@ static bool is_section_header(const char *line, char **section_name_out) {
     }
     // Remove quotes if present
     len = strlen(*section_name_out);
-    if (len >= 2 && (*section_name_out)[0] == '"' && (*section_name_out)[len - 1] == '"') {
+    if (len >= 2 && (*section_name_out)[0] == '"' &&
+        (*section_name_out)[len - 1] == '"') {
       memmove(*section_name_out, *section_name_out + 1, len - 2);
       (*section_name_out)[len - 2] = '\0';
     }
@@ -196,7 +198,9 @@ static section_type_t type_string_to_enum(const char *type_str) {
 /**
  * @brief Parse sections from FILE handle (common implementation)
  */
-static asciichat_error_t parse_sections_internal(FILE *f, parsed_section_t **out_sections, size_t *out_count) {
+static asciichat_error_t
+parse_sections_internal(FILE *f, parsed_section_t **out_sections,
+                        size_t *out_count) {
   if (!f || !out_sections || !out_count) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
   }
@@ -205,7 +209,8 @@ static asciichat_error_t parse_sections_internal(FILE *f, parsed_section_t **out
   size_t capacity = MANPAGE_INITIAL_PARSE_CAPACITY;
   size_t count = 0;
   // NOLINTNEXTLINE(clang-analyzer-unix.Errno) - SAFE_MALLOC handles error
-  sections = SAFE_MALLOC(capacity * sizeof(parsed_section_t), parsed_section_t *);
+  sections =
+      SAFE_MALLOC(capacity * sizeof(parsed_section_t), parsed_section_t *);
 
   char *line = NULL;
   size_t line_len = 0;
@@ -283,7 +288,8 @@ static asciichat_error_t parse_sections_internal(FILE *f, parsed_section_t **out
       // Start new section
       if (count >= capacity) {
         capacity *= 2;
-        sections = SAFE_REALLOC(sections, capacity * sizeof(parsed_section_t), parsed_section_t *);
+        sections = SAFE_REALLOC(sections, capacity * sizeof(parsed_section_t),
+                                parsed_section_t *);
       }
 
       current_section = &sections[count++];
@@ -291,14 +297,17 @@ static asciichat_error_t parse_sections_internal(FILE *f, parsed_section_t **out
       current_section->section_name = section_header_name;
       current_section->start_line = line_num;
       current_section->end_line = line_num;
-      current_section->type = in_marked_section ? type_string_to_enum(current_type) : SECTION_TYPE_UNMARKED;
+      current_section->type = in_marked_section
+                                  ? type_string_to_enum(current_type)
+                                  : SECTION_TYPE_UNMARKED;
       current_section->has_markers = in_marked_section;
 
       // Append header line to content
       size_t line_strlen = strlen(line);
       if (current_content_len + line_strlen + 1 >= current_content_capacity) {
         current_content_capacity = (current_content_len + line_strlen + 1) * 2;
-        current_content = SAFE_REALLOC(current_content, current_content_capacity, char *);
+        current_content =
+            SAFE_REALLOC(current_content, current_content_capacity, char *);
       }
       memcpy(current_content + current_content_len, line, line_strlen);
       current_content_len += line_strlen;
@@ -308,7 +317,8 @@ static asciichat_error_t parse_sections_internal(FILE *f, parsed_section_t **out
       size_t line_strlen = strlen(line);
       if (current_content_len + line_strlen + 1 >= current_content_capacity) {
         current_content_capacity = (current_content_len + line_strlen + 1) * 2;
-        current_content = SAFE_REALLOC(current_content, current_content_capacity, char *);
+        current_content =
+            SAFE_REALLOC(current_content, current_content_capacity, char *);
       }
       memcpy(current_content + current_content_len, line, line_strlen);
       current_content_len += line_strlen;
@@ -342,7 +352,9 @@ static asciichat_error_t parse_sections_internal(FILE *f, parsed_section_t **out
 // Public API
 // ============================================================================
 
-asciichat_error_t manpage_parser_parse_file(FILE *f, parsed_section_t **out_sections, size_t *out_count) {
+asciichat_error_t manpage_parser_parse_file(FILE *f,
+                                            parsed_section_t **out_sections,
+                                            size_t *out_count) {
   if (!f || !out_sections || !out_count) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
   }
@@ -350,7 +362,10 @@ asciichat_error_t manpage_parser_parse_file(FILE *f, parsed_section_t **out_sect
   return parse_sections_internal(f, out_sections, out_count);
 }
 
-asciichat_error_t manpage_parser_parse_memory(const char *content, size_t content_len, parsed_section_t **out_sections, size_t *out_count) {
+asciichat_error_t manpage_parser_parse_memory(const char *content,
+                                              size_t content_len,
+                                              parsed_section_t **out_sections,
+                                              size_t *out_count) {
   if (!content || content_len == 0 || !out_sections || !out_count) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
   }
@@ -358,19 +373,22 @@ asciichat_error_t manpage_parser_parse_memory(const char *content, size_t conten
   // Create temporary file from memory
   FILE *tmp = platform_tmpfile();
   if (!tmp) {
-    return SET_ERRNO_SYS(ERROR_CONFIG, "Failed to create temporary file for memory parsing");
+    return SET_ERRNO_SYS(ERROR_CONFIG,
+                         "Failed to create temporary file for memory parsing");
   }
 
   defer(fclose(tmp));
 
   // Write content to temporary file
   // Write content_len + 1 to include the null terminator.
-  // The embedded string is content_len + 1 bytes (content_len chars + null terminator).
-  // platform_getline() needs the null terminator to properly handle EOF.
+  // The embedded string is content_len + 1 bytes (content_len chars + null
+  // terminator). platform_getline() needs the null terminator to properly
+  // handle EOF.
   size_t bytes_to_write = content_len + 1;
   size_t written = fwrite(content, 1, bytes_to_write, tmp);
   if (written != bytes_to_write) {
-    return SET_ERRNO_SYS(ERROR_CONFIG, "Failed to write complete content to temporary file");
+    return SET_ERRNO_SYS(ERROR_CONFIG,
+                         "Failed to write complete content to temporary file");
   }
 
   // Rewind to beginning for reading
@@ -401,13 +419,16 @@ void manpage_parser_free_sections(parsed_section_t *sections, size_t count) {
   SAFE_FREE(sections);
 }
 
-const parsed_section_t *manpage_parser_find_section(const parsed_section_t *sections, size_t count, const char *section_name) {
+const parsed_section_t *
+manpage_parser_find_section(const parsed_section_t *sections, size_t count,
+                            const char *section_name) {
   if (!sections || !section_name) {
     return NULL;
   }
 
   for (size_t i = 0; i < count; i++) {
-    if (sections[i].section_name && strcmp(sections[i].section_name, section_name) == 0) {
+    if (sections[i].section_name &&
+        strcmp(sections[i].section_name, section_name) == 0) {
       return &sections[i];
     }
   }

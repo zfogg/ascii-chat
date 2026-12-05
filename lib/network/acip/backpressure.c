@@ -1,19 +1,20 @@
-#include <ascii-chat/network/acip/security.h>
-#include <ascii-chat/otel.h>
-#include <ascii-chat/network/acip/backpressure.h>
-#include <ascii-chat/network/acip/transport.h>
-#include <ascii-chat/network/packet/packet.h>
-#include <libplatform/cond.h>
-#include <libplatform/thread.h>
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/network/acip/backpressure.h>
+#include <ascii-chat/network/acip/security.h>
+#include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/otel.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/time.h>
+#include <libplatform/cond.h>
+#include <libplatform/thread.h>
 #include <string.h>
 
 #define OUTBOUND_MAX_PACKETS 512
 #define OUTBOUND_MAX_STREAMS 64
-#define WIRE_OVERHEAD (sizeof(packet_header_t) + 32 + CRYPTO_NONCE_SIZE + CRYPTO_MAC_SIZE)
+#define WIRE_OVERHEAD                                                          \
+  (sizeof(packet_header_t) + 32 + CRYPTO_NONCE_SIZE + CRYPTO_MAC_SIZE)
 
 /**
  */
@@ -36,14 +37,17 @@ typedef struct {
   uint64_t last_used_ns;
   atomic_t needs_keyframe;
   /**
-   * @brief acip outbound keeps the values that move through the subsystem: `transport`, `mutex`, `changed`, `worker`.
-   * Some members are pointers into caller- or subsystem-owned memory, so lifetime follows the API that populated them
-   * rather than the struct copy itself.
-   * @brief This is the handoff point for outbound packet. Callers fill `next`, `data`, `size`, `cost` before passing it
-   * on; consumers read the values during the operation and return ownership only where the member contract explicitly
-   * says they do.
-   * @brief The useful part of outbound stream is in `type`, `stream`: together they describe what is pending, who owns
-   * it, and how much data is valid. Keep the object with its parent operation and use the parent cleanup path.
+   * @brief acip outbound keeps the values that move through the subsystem:
+   * `transport`, `mutex`, `changed`, `worker`. Some members are pointers into
+   * caller- or subsystem-owned memory, so lifetime follows the API that
+   * populated them rather than the struct copy itself.
+   * @brief This is the handoff point for outbound packet. Callers fill `next`,
+   * `data`, `size`, `cost` before passing it on; consumers read the values
+   * during the operation and return ownership only where the member contract
+   * explicitly says they do.
+   * @brief The useful part of outbound stream is in `type`, `stream`: together
+   * they describe what is pending, who owns it, and how much data is valid.
+   * Keep the object with its parent operation and use the parent cleanup path.
    */
 } outbound_stream_t;
 
@@ -67,10 +71,13 @@ struct acip_outbound {
 };
 
 static size_t backend_bytes(acip_outbound_t *out) {
-  return out->transport->methods->queued_bytes ? out->transport->methods->queued_bytes(out->transport) : 0;
+  return out->transport->methods->queued_bytes
+             ? out->transport->methods->queued_bytes(out->transport)
+             : 0;
 }
 
-static outbound_stream_t *stream_state(acip_outbound_t *out, uint16_t type, uint32_t id) {
+static outbound_stream_t *stream_state(acip_outbound_t *out, uint16_t type,
+                                       uint32_t id) {
   size_t stream_count = (size_t)atomic_load_u64(&out->stream_count);
   for (size_t i = 0; i < stream_count; ++i)
     if (out->streams[i].type == type && out->streams[i].stream == id) {
@@ -82,26 +89,34 @@ static outbound_stream_t *stream_state(acip_outbound_t *out, uint16_t type, uint
     for (size_t i = 0; i < stream_count; ++i) {
       bool pending = false;
       for (outbound_packet_t *p = out->head; p; p = p->next)
-        if (p->encoded && p->type == out->streams[i].type && p->stream == out->streams[i].stream) {
+        if (p->encoded && p->type == out->streams[i].type &&
+            p->stream == out->streams[i].stream) {
           pending = true;
           break;
         }
-      if (!pending && (victim == OUTBOUND_MAX_STREAMS || out->streams[i].last_used_ns < out->streams[victim].last_used_ns))
+      if (!pending &&
+          (victim == OUTBOUND_MAX_STREAMS ||
+           out->streams[i].last_used_ns < out->streams[victim].last_used_ns))
         victim = i;
     }
     if (victim == OUTBOUND_MAX_STREAMS) {
-      log_warn("Outbound stream state limit reached (%u); all stream slots are active", OUTBOUND_MAX_STREAMS);
+      log_warn("Outbound stream state limit reached (%u); all stream slots are "
+               "active",
+               OUTBOUND_MAX_STREAMS);
       return NULL;
     }
-    log_warn("Evicting inactive outbound stream state for type %u stream %u", out->streams[victim].type, out->streams[victim].stream);
+    log_warn("Evicting inactive outbound stream state for type %u stream %u",
+             out->streams[victim].type, out->streams[victim].stream);
     outbound_stream_t *stream = &out->streams[victim];
-    *stream = (outbound_stream_t){.type = type, .stream = id, .last_used_ns = time_get_ns()};
+    *stream = (outbound_stream_t){
+        .type = type, .stream = id, .last_used_ns = time_get_ns()};
     atomic_store_bool(&stream->needs_keyframe, true);
     return stream;
   }
   size_t index = stream_count;
   outbound_stream_t *stream = &out->streams[index];
-  *stream = (outbound_stream_t){.type = type, .stream = id, .last_used_ns = time_get_ns()};
+  *stream = (outbound_stream_t){
+      .type = type, .stream = id, .last_used_ns = time_get_ns()};
   atomic_store_bool(&stream->needs_keyframe, true);
   // Publish immutable identity only after initialization. The keyframe bit is
   // atomic because it is updated independently of the stream identity.
@@ -112,7 +127,8 @@ static outbound_stream_t *stream_state(acip_outbound_t *out, uint16_t type, uint
 // Keep a small connection-owned working set instead of visiting the global
 // allocator and buffer domain for every media packet. All access holds mutex.
 static void packet_free(acip_outbound_t *out, outbound_packet_t *packet) {
-  if (!out->stopping && !out->failed && out->recycled_count < 8 && buffer_capacity(packet->data) <= 256 * 1024) {
+  if (!out->stopping && !out->failed && out->recycled_count < 8 &&
+      buffer_capacity(packet->data) <= 256 * 1024) {
     packet->next = out->recycled;
     out->recycled = packet;
     ++out->recycled_count;
@@ -122,15 +138,19 @@ static void packet_free(acip_outbound_t *out, outbound_packet_t *packet) {
   SAFE_FREE(packet);
 }
 
-static bool same_stream(const outbound_packet_t *a, const outbound_packet_t *b) {
+static bool same_stream(const outbound_packet_t *a,
+                        const outbound_packet_t *b) {
   return a->type == b->type && a->stream == b->stream;
 }
 
-static bool outbound_insert_packet(acip_outbound_t *out, outbound_packet_t *packet, bool priority) {
+static bool outbound_insert_packet(acip_outbound_t *out,
+                                   outbound_packet_t *packet, bool priority) {
   outbound_packet_t **link = &out->head;
   if (priority) {
     for (outbound_packet_t **scan = &out->head; *scan; scan = &(*scan)->next)
-      if (!(*scan)->video && !(*scan)->audio && (*scan)->type != PACKET_TYPE_PING && (*scan)->type != PACKET_TYPE_PONG)
+      if (!(*scan)->video && !(*scan)->audio &&
+          (*scan)->type != PACKET_TYPE_PING &&
+          (*scan)->type != PACKET_TYPE_PONG)
         link = &(*scan)->next;
   }
   while (*link && (!priority || !(*link)->video))
@@ -143,7 +163,8 @@ static bool outbound_insert_packet(acip_outbound_t *out, outbound_packet_t *pack
 
 /* Conservatively invalidate all unsent encoded output for this stream. The
  * producer requests an IDR with parameter sets before resuming its chain. */
-static void discard_stream(acip_outbound_t *out, const outbound_packet_t *video) {
+static void discard_stream(acip_outbound_t *out,
+                           const outbound_packet_t *video) {
   if (video->encoded) {
     outbound_stream_t *stream = stream_state(out, video->type, video->stream);
     if (stream)
@@ -184,7 +205,8 @@ static void expire_datagrams(acip_outbound_t *out, uint64_t now) {
   outbound_packet_t **link = &out->head;
   while (*link) {
     outbound_packet_t *packet = *link;
-    if (packet->options.delivery != ACIP_DELIVERY_DATAGRAM || !packet->options.deadline_ns || packet->options.deadline_ns > now) {
+    if (packet->options.delivery != ACIP_DELIVERY_DATAGRAM ||
+        !packet->options.deadline_ns || packet->options.deadline_ns > now) {
       link = &packet->next;
       continue;
     }
@@ -205,13 +227,17 @@ static void expire_datagrams(acip_outbound_t *out, uint64_t now) {
 
 // Keep the terminal wrapper plus its relevant nested cause. Follow causal IDs,
 // not merely older registry entries, and never cross this send's checkpoint.
-static asciichat_error_context_t backend_failure_detail(asciichat_errno_scope_t scope, const asciichat_error_context_t *cause) {
+static asciichat_error_context_t
+backend_failure_detail(asciichat_errno_scope_t scope,
+                       const asciichat_error_context_t *cause) {
   asciichat_error_context_t frames[ASCIICHAT_ERRNO_MAX_DEPTH];
-  size_t count = errno_snapshot(scope.thread_id, frames, ASCIICHAT_ERRNO_MAX_DEPTH).copied;
+  size_t count =
+      errno_snapshot(scope.thread_id, frames, ASCIICHAT_ERRNO_MAX_DEPTH).copied;
   asciichat_error_context_t detail = {0};
   uint64_t next = cause->cause_id;
   for (size_t i = 0; i < count && next; ++i) {
-    if (frames[i].generation != scope.generation || frames[i].error_id <= scope.after_id)
+    if (frames[i].generation != scope.generation ||
+        frames[i].error_id <= scope.after_id)
       continue;
     if (frames[i].error_id != next)
       continue;
@@ -224,13 +250,18 @@ static asciichat_error_context_t backend_failure_detail(asciichat_errno_scope_t 
   return detail;
 }
 
-static asciichat_error_t import_failure(const asciichat_error_context_t *cause, const asciichat_error_context_t *detail) {
-  if (detail->code != ASCIICHAT_OK && !cause->has_system_error && !cause->has_wsa_error) {
+static asciichat_error_t
+import_failure(const asciichat_error_context_t *cause,
+               const asciichat_error_context_t *detail) {
+  if (detail->code != ASCIICHAT_OK && !cause->has_system_error &&
+      !cause->has_wsa_error) {
     errno_import(detail);
     // Recreate the wrapper at its original source location. Normal recording
     // links it to the newly imported cause in this producer's registry; simply
     // importing both would leave the wrapper pointing at the handled worker ID.
-    return errno_set_with_message(cause->code, cause->file, cause->line, cause->function, "%s", cause->context_message);
+    return errno_set_with_message(cause->code, cause->file, cause->line,
+                                  cause->function, "%s",
+                                  cause->context_message);
   }
   return errno_import(cause);
 }
@@ -238,7 +269,10 @@ static asciichat_error_t import_failure(const asciichat_error_context_t *cause, 
 // The caller holds mutex. Retain the first terminal cause, reject later
 // admissions, and wake queued producers with that failure. Backend close is
 // performed by the worker after releasing mutex.
-static void outbound_record_failure_and_fail_pending(acip_outbound_t *out, asciichat_error_t code, const asciichat_error_context_t *cause, const asciichat_error_context_t *detail) {
+static void outbound_record_failure_and_fail_pending(
+    acip_outbound_t *out, asciichat_error_t code,
+    const asciichat_error_context_t *cause,
+    const asciichat_error_context_t *detail) {
   if (!out->failed) {
     out->failure_code = code;
     if (cause)
@@ -262,18 +296,28 @@ static void outbound_record_failure_and_fail_pending(acip_outbound_t *out, ascii
   cond_broadcast(&out->changed);
 }
 
-static asciichat_error_t outbound_send(acip_outbound_t *out, const outbound_packet_t *packet) {
+static asciichat_error_t outbound_send(acip_outbound_t *out,
+                                       const outbound_packet_t *packet) {
   ASCII_OTEL_SCOPE_PARENT(ACIP_OUTBOUND_SEND, &packet->telemetry_context);
-  ASCII_OTEL_PACKET(packet->type, packet->size >= sizeof(packet_header_t) ? packet->size - sizeof(packet_header_t) : 0, "send", acip_transport_get_type(out->transport));
+  ASCII_OTEL_PACKET(packet->type,
+                    packet->size >= sizeof(packet_header_t)
+                        ? packet->size - sizeof(packet_header_t)
+                        : 0,
+                    "send", acip_transport_get_type(out->transport));
   uint64_t wait_ns = time_get_ns() - packet->created;
   ASCII_OTEL_ATTR_INT("network.queue.wait_ns", wait_ns);
-  ASCII_OTEL_ATTR_STRING("network.packet.category", packet->video ? "video" : packet->audio ? "audio" : "control");
+  ASCII_OTEL_ATTR_STRING("network.packet.category", packet->video ? "video"
+                                                    : packet->audio
+                                                        ? "audio"
+                                                        : "control");
   ascii_otel_metric(ASCII_OTEL_METRIC_OUTBOUND_WAIT, (double)wait_ns / 1e9);
   if (out->transport->methods->sendv_ex) {
     socket_buffer_t buffer = {packet->data, packet->size};
-    return out->transport->methods->sendv_ex(out->transport, &buffer, 1, &packet->options);
+    return out->transport->methods->sendv_ex(out->transport, &buffer, 1,
+                                             &packet->options);
   }
-  return out->transport->methods->send(out->transport, packet->data, packet->size);
+  return out->transport->methods->send(out->transport, packet->data,
+                                       packet->size);
 }
 
 static void *outbound_worker(void *arg) {
@@ -294,7 +338,8 @@ static void *outbound_worker(void *arg) {
     asciichat_error_t security_result = acip_security_flush(out->transport);
     mutex_lock(&out->mutex);
     if (security_result != ASCIICHAT_OK) {
-      outbound_record_failure_and_fail_pending(out, security_result, NULL, NULL);
+      outbound_record_failure_and_fail_pending(out, security_result, NULL,
+                                               NULL);
       break;
     }
     now = time_get_ns();
@@ -308,12 +353,16 @@ static void *outbound_worker(void *arg) {
      * are media queues and are governed by their media admission/expiry
      * policy; they must not tear down the peer merely because a slow backend
      * delayed submission. */
-    if (!p->video && !p->audio && p->options.delivery == ACIP_DELIVERY_RELIABLE && now - p->created > deadline) {
+    if (!p->video && !p->audio &&
+        p->options.delivery == ACIP_DELIVERY_RELIABLE &&
+        now - p->created > deadline) {
       asciichat_errno_scope_t scope = errno_scope_begin();
       asciichat_error_context_t cause;
-      SET_ERRNO(ERROR_NETWORK_TIMEOUT, "Outbound reliable packet expired before submission");
+      SET_ERRNO(ERROR_NETWORK_TIMEOUT,
+                "Outbound reliable packet expired before submission");
       bool has_cause = errno_peek_since(scope, &cause);
-      outbound_record_failure_and_fail_pending(out, ERROR_NETWORK_TIMEOUT, has_cause ? &cause : NULL, NULL);
+      outbound_record_failure_and_fail_pending(out, ERROR_NETWORK_TIMEOUT,
+                                               has_cause ? &cause : NULL, NULL);
       errno_scope_end(scope, ASCIICHAT_ERRNO_HANDLED);
       break;
     }
@@ -322,9 +371,11 @@ static void *outbound_worker(void *arg) {
     // Keep scheduling decisions in the plaintext queue. Even tiny reliable
     // packets must not accumulate behind video in a backend's opaque FIFO.
     acip_transport_capabilities_t capabilities = {0};
-    asciichat_error_t capability_result = acip_transport_get_capabilities(out->transport, &capabilities);
+    asciichat_error_t capability_result =
+        acip_transport_get_capabilities(out->transport, &capabilities);
     if (capability_result != ASCIICHAT_OK) {
-      outbound_record_failure_and_fail_pending(out, capability_result, NULL, NULL);
+      outbound_record_failure_and_fail_pending(out, capability_result, NULL,
+                                               NULL);
       break;
     }
     /* Media must wait for opaque backends without independent streams so it
@@ -333,10 +384,12 @@ static void *outbound_worker(void *arg) {
      * expire while waiting behind the media backlog it is meant to control.
      * The backend preserves ordering, so submit control traffic and let it
      * drain normally. */
-    if (backend != 0 && !capabilities.independent_streams && (p->video || p->audio)) {
+    if (backend != 0 && !capabilities.independent_streams &&
+        (p->video || p->audio)) {
       if (out->transport->methods->wait_writable) {
         mutex_unlock(&out->mutex);
-        asciichat_error_t writable = out->transport->methods->wait_writable(out->transport, 10 * NS_PER_MS_INT);
+        asciichat_error_t writable = out->transport->methods->wait_writable(
+            out->transport, 10 * NS_PER_MS_INT);
         mutex_lock(&out->mutex);
         if (writable != ASCIICHAT_OK && writable != ERROR_NETWORK_TIMEOUT) {
           outbound_record_failure_and_fail_pending(out, writable, NULL, NULL);
@@ -354,14 +407,16 @@ static void *outbound_worker(void *arg) {
     out->active_bytes = p->cost - (p->size + WIRE_OVERHEAD);
     mutex_unlock(&out->mutex);
     /* One worker fixes wire/encryption order. Backends receive only complete
-     * packets and must finish a partially submitted packet or fail the stream. */
+     * packets and must finish a partially submitted packet or fail the stream.
+     */
     asciichat_errno_scope_t scope = errno_scope_begin();
     asciichat_error_t result = outbound_send(out, p);
     asciichat_error_context_t cause = {0};
     asciichat_error_context_t detail = {0};
     if (result != ASCIICHAT_OK) {
       // Only this send's matching failure belongs to the submission. A backend
-      // may return a status without context, or leave an unrelated nested error.
+      // may return a status without context, or leave an unrelated nested
+      // error.
       if (!errno_peek_since(scope, &cause) || cause.code != result) {
         SET_ERRNO(result, "Outbound backend submission failed");
         errno_peek_since(scope, &cause);
@@ -370,7 +425,10 @@ static void *outbound_worker(void *arg) {
       }
     }
     errno_scope_end(scope, ASCIICHAT_ERRNO_HANDLED);
-    bool datagram_drop = p->options.delivery == ACIP_DELIVERY_DATAGRAM && (result == ERROR_NETWORK_TIMEOUT || result == ERROR_BUFFER_FULL || result == ERROR_NOT_SUPPORTED);
+    bool datagram_drop =
+        p->options.delivery == ACIP_DELIVERY_DATAGRAM &&
+        (result == ERROR_NETWORK_TIMEOUT || result == ERROR_BUFFER_FULL ||
+         result == ERROR_NOT_SUPPORTED);
     if (!p->wait) {
       mutex_lock(&out->mutex);
       out->active_bytes = 0;
@@ -428,22 +486,26 @@ static void *outbound_worker(void *arg) {
 
 asciichat_error_t acip_outbound_create(acip_transport_t *transport) {
   ASCII_OTEL_SCOPE(ACIP_OUTBOUND_CREATE);
-  if (!transport || !transport->methods || (!transport->methods->send && !transport->methods->sendv_ex))
+  if (!transport || !transport->methods ||
+      (!transport->methods->send && !transport->methods->sendv_ex))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing outbound backend");
   if (transport->outbound)
     return ASCIICHAT_OK;
   acip_outbound_t *out = SAFE_CALLOC(1, sizeof(*out), acip_outbound_t *);
-  if (mutex_init(&out->mutex, "connection_outgoing_packet_queue") != ASCIICHAT_OK) {
+  if (mutex_init(&out->mutex, "connection_outgoing_packet_queue") !=
+      ASCIICHAT_OK) {
     SAFE_FREE(out);
     return GET_ERRNO();
   }
-  if (cond_init(&out->changed, "outgoing_packet_ready_or_done") != ASCIICHAT_OK) {
+  if (cond_init(&out->changed, "outgoing_packet_ready_or_done") !=
+      ASCIICHAT_OK) {
     mutex_destroy(&out->mutex);
     SAFE_FREE(out);
     return GET_ERRNO();
   }
   out->transport = transport;
-  asciichat_error_t result = platform_thread_create(&out->worker, "outbound", outbound_worker, out);
+  asciichat_error_t result =
+      platform_thread_create(&out->worker, "outbound", outbound_worker, out);
   if (result != ASCIICHAT_OK) {
     cond_destroy(&out->changed);
     mutex_destroy(&out->mutex);
@@ -497,41 +559,72 @@ void acip_outbound_destroy(acip_transport_t *transport) {
   SAFE_FREE(transport->outbound);
 }
 
-static asciichat_error_t outbound_submitv(acip_transport_t *transport, const socket_buffer_t *buffers, size_t count, const acip_send_options_t *options, acip_admission_t *admission) {
+static asciichat_error_t outbound_submitv(acip_transport_t *transport,
+                                          const socket_buffer_t *buffers,
+                                          size_t count,
+                                          const acip_send_options_t *options,
+                                          acip_admission_t *admission) {
   ASCII_OTEL_SCOPE(ACIP_OUTBOUND_SUBMITV);
-  if (!transport || !transport->outbound || !buffers || !count || count > SOCKET_IOV_MAX || !admission)
+  if (!transport || !transport->outbound || !buffers || !count ||
+      count > SOCKET_IOV_MAX || !admission)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid outbound submission");
   *admission = ACIP_ADMISSION_CONGESTED;
   size_t size = 0;
   for (size_t i = 0; i < count; ++i) {
-    if ((buffers[i].len && !buffers[i].data) || buffers[i].len > ACIP_OUTBOUND_BUDGET - WIRE_OVERHEAD - size)
-      return SET_ERRNO(ERROR_NETWORK_SIZE, "Outbound packet exceeds byte budget");
+    if ((buffers[i].len && !buffers[i].data) ||
+        buffers[i].len > ACIP_OUTBOUND_BUDGET - WIRE_OVERHEAD - size)
+      return SET_ERRNO(ERROR_NETWORK_SIZE,
+                       "Outbound packet exceeds byte budget");
     size += buffers[i].len;
   }
   packet_header_t header;
   if (buffers[0].len < sizeof(header))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing outbound ACIP header");
   memcpy(&header, buffers[0].data, sizeof(header));
-  outbound_packet_t info = {.size = size, .cost = 3 * (size + WIRE_OVERHEAD) + sizeof(outbound_packet_t) + 128, .type = NET_TO_HOST_U16(header.type), .stream = NET_TO_HOST_U32(header.client_id)};
-  info.options = options ? *options : (acip_send_options_t){.traffic_class = acip_packet_traffic_class(info.type), .delivery = ACIP_DELIVERY_RELIABLE};
-  if ((unsigned)info.options.traffic_class > ACIP_TRAFFIC_VISUAL || (info.options.delivery != ACIP_DELIVERY_RELIABLE && info.options.delivery != ACIP_DELIVERY_DATAGRAM))
+  outbound_packet_t info = {.size = size,
+                            .cost = 3 * (size + WIRE_OVERHEAD) +
+                                    sizeof(outbound_packet_t) + 128,
+                            .type = NET_TO_HOST_U16(header.type),
+                            .stream = NET_TO_HOST_U32(header.client_id)};
+  info.options =
+      options ? *options
+              : (acip_send_options_t){.traffic_class =
+                                          acip_packet_traffic_class(info.type),
+                                      .delivery = ACIP_DELIVERY_RELIABLE};
+  if ((unsigned)info.options.traffic_class > ACIP_TRAFFIC_VISUAL ||
+      (info.options.delivery != ACIP_DELIVERY_RELIABLE &&
+       info.options.delivery != ACIP_DELIVERY_DATAGRAM))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid outbound send options");
-  if (info.options.delivery != ACIP_DELIVERY_RELIABLE || info.options.deadline_ns) {
-    if (!transport->methods->sendv_ex || !transport->methods->validate_send_options)
-      return SET_ERRNO(ERROR_NOT_SUPPORTED, "Datagrams and deadlines are not supported by this transport");
-    if (info.options.delivery == ACIP_DELIVERY_DATAGRAM && (info.options.traffic_class == ACIP_TRAFFIC_CONTROL || info.options.traffic_class != acip_packet_traffic_class(info.type)))
-      return SET_ERRNO(ERROR_INVALID_PARAM, "Datagram flow does not match packet type");
-    asciichat_error_t result = transport->methods->validate_send_options(transport, &info.options);
+  if (info.options.delivery != ACIP_DELIVERY_RELIABLE ||
+      info.options.deadline_ns) {
+    if (!transport->methods->sendv_ex ||
+        !transport->methods->validate_send_options)
+      return SET_ERRNO(
+          ERROR_NOT_SUPPORTED,
+          "Datagrams and deadlines are not supported by this transport");
+    if (info.options.delivery == ACIP_DELIVERY_DATAGRAM &&
+        (info.options.traffic_class == ACIP_TRAFFIC_CONTROL ||
+         info.options.traffic_class != acip_packet_traffic_class(info.type)))
+      return SET_ERRNO(ERROR_INVALID_PARAM,
+                       "Datagram flow does not match packet type");
+    asciichat_error_t result =
+        transport->methods->validate_send_options(transport, &info.options);
     if (result != ASCIICHAT_OK)
       return result;
     if (info.options.deadline_ns && info.options.deadline_ns <= time_get_ns())
-      return SET_ERRNO(ERROR_NETWORK_TIMEOUT, "Outbound datagram deadline expired");
+      return SET_ERRNO(ERROR_NETWORK_TIMEOUT,
+                       "Outbound datagram deadline expired");
   }
-  info.encoded = info.type == PACKET_TYPE_IMAGE_FRAME_H264 || info.type == PACKET_TYPE_IMAGE_FRAME_H265;
-  info.video = info.encoded || info.type == PACKET_TYPE_IMAGE_FRAME || info.type == PACKET_TYPE_ASCII_FRAME;
+  info.encoded = info.type == PACKET_TYPE_IMAGE_FRAME_H264 ||
+                 info.type == PACKET_TYPE_IMAGE_FRAME_H265;
+  info.video = info.encoded || info.type == PACKET_TYPE_IMAGE_FRAME ||
+               info.type == PACKET_TYPE_ASCII_FRAME;
   info.audio = acip_packet_traffic_class(info.type) == ACIP_TRAFFIC_AUDIO;
-  ASCII_OTEL_ATTR_STRING("network.packet.category", info.video ? "video" : info.audio ? "audio" : "control");
-  info.wait = !info.video && !info.audio && info.type != PACKET_TYPE_PING && info.type != PACKET_TYPE_PONG;
+  ASCII_OTEL_ATTR_STRING("network.packet.category", info.video   ? "video"
+                                                    : info.audio ? "audio"
+                                                                 : "control");
+  info.wait = !info.video && !info.audio && info.type != PACKET_TYPE_PING &&
+              info.type != PACKET_TYPE_PONG;
   if (info.encoded) {
     const uint8_t *flags = NULL;
     if (buffers[0].len > sizeof(header))
@@ -551,14 +644,17 @@ static asciichat_error_t outbound_submitv(acip_transport_t *transport, const soc
     asciichat_error_context_t cause = out->failure;
     asciichat_error_context_t detail = out->failure_detail;
     mutex_unlock(&out->mutex);
-    return cause.code == code ? import_failure(&cause, &detail) : SET_ERRNO(code, "Outbound connection closed");
+    return cause.code == code ? import_failure(&cause, &detail)
+                              : SET_ERRNO(code, "Outbound connection closed");
   }
   // Admission first retires stale plaintext and restores codec recovery state;
   // dependent predictive frames stay rejected until a fresh keyframe arrives.
   expire_video(out, info.created);
   expire_datagrams(out, info.created);
-  outbound_stream_t *stream = info.encoded ? stream_state(out, info.type, info.stream) : NULL;
-  if (info.encoded && (!stream || (atomic_load_bool(&stream->needs_keyframe) && !info.keyframe))) {
+  outbound_stream_t *stream =
+      info.encoded ? stream_state(out, info.type, info.stream) : NULL;
+  if (info.encoded && (!stream || (atomic_load_bool(&stream->needs_keyframe) &&
+                                   !info.keyframe))) {
     atomic_fetch_add_u64(&out->dropped, 1);
     ascii_otel_metric(ASCII_OTEL_METRIC_OUTBOUND_DROP, 1);
     *admission = ACIP_ADMISSION_NEEDS_KEYFRAME;
@@ -570,15 +666,23 @@ static asciichat_error_t outbound_submitv(acip_transport_t *transport, const soc
     discard_stream(out, &info);
   // Include backend-owned bytes before reserving room for audio and control.
   size_t backend = backend_bytes(out);
-  size_t reserved = info.video ? ACIP_OUTBOUND_CONTROL_RESERVE + ACIP_OUTBOUND_AUDIO_RESERVE : info.audio ? ACIP_OUTBOUND_CONTROL_RESERVE : 0;
+  size_t reserved =
+      info.video   ? ACIP_OUTBOUND_CONTROL_RESERVE + ACIP_OUTBOUND_AUDIO_RESERVE
+      : info.audio ? ACIP_OUTBOUND_CONTROL_RESERVE
+                   : 0;
   size_t limit = ACIP_OUTBOUND_BUDGET - reserved;
-  size_t pending = out->bytes + out->active_bytes + backend + transport->methods->reserved_bytes;
+  size_t pending = out->bytes + out->active_bytes + backend +
+                   transport->methods->reserved_bytes;
   ASCII_OTEL_ATTR_INT("network.queue.pending_bytes", (int64_t)pending);
   ASCII_OTEL_ATTR_INT("network.queue.budget_bytes", (int64_t)limit);
   ascii_otel_metric(ASCII_OTEL_METRIC_OUTBOUND_PENDING, (double)pending);
   if (out->head)
-    ascii_otel_metric(ASCII_OTEL_METRIC_OUTBOUND_AGE, (double)(info.created - out->head->created) / 1e9);
-  if (out->count >= OUTBOUND_MAX_PACKETS - (info.video ? 64 : info.audio ? 32 : 0) || pending > limit || info.cost > limit - pending) {
+    ascii_otel_metric(ASCII_OTEL_METRIC_OUTBOUND_AGE,
+                      (double)(info.created - out->head->created) / 1e9);
+  if (out->count >= OUTBOUND_MAX_PACKETS - (info.video   ? 64
+                                            : info.audio ? 32
+                                                         : 0) ||
+      pending > limit || info.cost > limit - pending) {
     if (info.encoded)
       discard_stream(out, &info);
     atomic_fetch_add_u64(&out->congestion, 1);
@@ -589,7 +693,8 @@ static asciichat_error_t outbound_submitv(acip_transport_t *transport, const soc
   }
   // Reuse storage only when ownership and synchronous-wait semantics match.
   outbound_packet_t **cached = &out->recycled;
-  while (*cached && ((*cached)->wait != info.wait || buffer_capacity((*cached)->data) < size))
+  while (*cached && ((*cached)->wait != info.wait ||
+                     buffer_capacity((*cached)->data) < size))
     cached = &(*cached)->next;
   outbound_packet_t *p = *cached;
   uint8_t *storage = NULL;
@@ -605,7 +710,9 @@ static asciichat_error_t outbound_submitv(acip_transport_t *transport, const soc
     return SET_ERRNO(ERROR_MEMORY, "Cannot allocate outbound packet");
   }
   *p = info;
-  p->data = storage ? storage : buffer_alloc(info.wait ? buffer_control_domain() : NULL, size);
+  p->data =
+      storage ? storage
+              : buffer_alloc(info.wait ? buffer_control_domain() : NULL, size);
   if (!p->data) {
     SAFE_FREE(p);
     mutex_unlock(&out->mutex);
@@ -649,20 +756,29 @@ static asciichat_error_t outbound_submitv(acip_transport_t *transport, const soc
   mutex_unlock(&out->mutex);
   if (result == ASCIICHAT_OK)
     return result;
-  return cause.code == result ? import_failure(&cause, &detail) : SET_ERRNO(result, "Outbound submission failed");
+  return cause.code == result ? import_failure(&cause, &detail)
+                              : SET_ERRNO(result, "Outbound submission failed");
 }
 
-asciichat_error_t acip_outbound_submitv(acip_transport_t *transport, const socket_buffer_t *buffers, size_t count, acip_admission_t *admission) {
+asciichat_error_t acip_outbound_submitv(acip_transport_t *transport,
+                                        const socket_buffer_t *buffers,
+                                        size_t count,
+                                        acip_admission_t *admission) {
   return outbound_submitv(transport, buffers, count, NULL, admission);
 }
 
-asciichat_error_t acip_outbound_submitv_ex(acip_transport_t *transport, const socket_buffer_t *buffers, size_t count, const acip_send_options_t *options, acip_admission_t *admission) {
+asciichat_error_t acip_outbound_submitv_ex(acip_transport_t *transport,
+                                           const socket_buffer_t *buffers,
+                                           size_t count,
+                                           const acip_send_options_t *options,
+                                           acip_admission_t *admission) {
   if (!options)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing outbound send options");
   return outbound_submitv(transport, buffers, count, options, admission);
 }
 
-asciichat_error_t acip_outbound_snapshot(acip_transport_t *transport, acip_outbound_stats_t *stats) {
+asciichat_error_t acip_outbound_snapshot(acip_transport_t *transport,
+                                         acip_outbound_stats_t *stats) {
   if (!transport || !transport->outbound || !stats)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing outbound statistics");
   acip_outbound_t *out = transport->outbound;
@@ -684,12 +800,15 @@ asciichat_error_t acip_outbound_snapshot(acip_transport_t *transport, acip_outbo
   return ASCIICHAT_OK;
 }
 
-bool acip_outbound_needs_keyframe(acip_transport_t *transport, uint16_t type, uint32_t id) {
+bool acip_outbound_needs_keyframe(acip_transport_t *transport, uint16_t type,
+                                  uint32_t id) {
   if (!transport || !transport->outbound)
     return false;
   acip_outbound_t *out = transport->outbound;
-  if (transport->methods->consume_keyframe_request && transport->methods->consume_keyframe_request(transport, type, id)) {
-    outbound_packet_t stream = {.type = type, .stream = id, .video = true, .encoded = true};
+  if (transport->methods->consume_keyframe_request &&
+      transport->methods->consume_keyframe_request(transport, type, id)) {
+    outbound_packet_t stream = {
+        .type = type, .stream = id, .video = true, .encoded = true};
     mutex_lock(&out->mutex);
     discard_stream(out, &stream);
     mutex_unlock(&out->mutex);

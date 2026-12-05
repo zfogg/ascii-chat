@@ -53,7 +53,8 @@ typedef struct gpg_homedir gpg_homedir_t;
  * @return Pointer to homedir handle on success, NULL on failure
  *         Caller must destroy with gpg_homedir_destroy()
  *
- * @note The directory is created in the system temp location (TMPDIR, /tmp, etc.)
+ * @note The directory is created in the system temp location (TMPDIR, /tmp,
+ * etc.)
  */
 gpg_homedir_t *gpg_homedir_create(void);
 

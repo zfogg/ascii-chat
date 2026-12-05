@@ -5,8 +5,8 @@
  */
 
 #include <ascii-chat/network/consensus/state.h>
-#include <ascii-chat/tests/logging.h>
 #include <ascii-chat/network/consensus/topology.h>
+#include <ascii-chat/tests/logging.h>
 #include <string.h>
 
 /* Test helper: create UUID for testing */
@@ -16,7 +16,8 @@ static void make_uuid(uint8_t id[16], int value) {
 }
 
 /* Test helper: create simple metrics for testing */
-static participant_metrics_t make_metrics(int participant_idx, uint16_t rtt_ms, uint32_t upload_kbps) {
+static participant_metrics_t make_metrics(int participant_idx, uint16_t rtt_ms,
+                                          uint32_t upload_kbps) {
   participant_metrics_t m;
   memset(&m, 0, sizeof(m));
   make_uuid(m.participant_id, participant_idx);
@@ -28,7 +29,8 @@ static participant_metrics_t make_metrics(int participant_idx, uint16_t rtt_ms, 
 }
 
 /* Test helper: create topology for testing */
-static consensus_topology_t *make_test_topology(int my_idx, int num_participants) {
+static consensus_topology_t *make_test_topology(int my_idx,
+                                                int num_participants) {
   uint8_t participants[64][16];
   for (int i = 0; i < num_participants; i++) {
     make_uuid(participants[i], i + 1);
@@ -43,7 +45,8 @@ static consensus_topology_t *make_test_topology(int my_idx, int num_participants
 
 /* ============================================================================
  * Basic Lifecycle Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 // Use verbose logging with debug level enabled and stdout/stderr not disabled
 TEST_CASE("state/create_and_destroy", "[state] [unit]") {
   consensus_topology_t *topo = make_test_topology(1, 3);
@@ -87,7 +90,8 @@ TEST_CASE("state/create_invalid_params", "[state] [unit]") {
 
 /* ============================================================================
  * State Transition Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("state/valid_transition_idle_to_collecting", "[state] [unit]") {
   consensus_topology_t *topo = make_test_topology(1, 3);
@@ -107,7 +111,8 @@ TEST_CASE("state/valid_transition_idle_to_collecting", "[state] [unit]") {
   consensus_topology_destroy(topo);
 }
 
-TEST_CASE("state/valid_transition_collecting_to_collection_complete_non_leader", "[state] [unit]") {
+TEST_CASE("state/valid_transition_collecting_to_collection_complete_non_leader",
+          "[state] [unit]") {
   consensus_topology_t *topo = make_test_topology(0, 3); /* Non-leader */
   uint8_t my_id[16];
   make_uuid(my_id, 1);
@@ -131,8 +136,10 @@ TEST_CASE("state/valid_transition_collecting_to_collection_complete_non_leader",
   consensus_topology_destroy(topo);
 }
 
-TEST_CASE("state/valid_transition_collecting_to_election_start_leader", "[state] [unit]") {
-  consensus_topology_t *topo = make_test_topology(2, 3); /* Leader (last position) */
+TEST_CASE("state/valid_transition_collecting_to_election_start_leader",
+          "[state] [unit]") {
+  consensus_topology_t *topo =
+      make_test_topology(2, 3); /* Leader (last position) */
   uint8_t my_id[16];
   make_uuid(my_id, 3);
 
@@ -157,7 +164,8 @@ TEST_CASE("state/valid_transition_collecting_to_election_start_leader", "[state]
   consensus_topology_destroy(topo);
 }
 
-TEST_CASE("state/valid_transition_election_start_to_election_complete", "[state] [unit]") {
+TEST_CASE("state/valid_transition_election_start_to_election_complete",
+          "[state] [unit]") {
   consensus_topology_t *topo = make_test_topology(2, 3); /* Leader */
   uint8_t my_id[16];
   make_uuid(my_id, 3);
@@ -182,7 +190,8 @@ TEST_CASE("state/valid_transition_election_start_to_election_complete", "[state]
   consensus_topology_destroy(topo);
 }
 
-TEST_CASE("state/valid_transition_election_complete_to_idle", "[state] [unit]") {
+TEST_CASE("state/valid_transition_election_complete_to_idle",
+          "[state] [unit]") {
   consensus_topology_t *topo = make_test_topology(2, 3); /* Leader */
   uint8_t my_id[16];
   make_uuid(my_id, 3);
@@ -210,7 +219,8 @@ TEST_CASE("state/valid_transition_election_complete_to_idle", "[state] [unit]") 
 
 /* ============================================================================
  * Invalid Transition Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("state/invalid_transition_idle_to_election_start", "[state] [unit]") {
   consensus_topology_t *topo = make_test_topology(1, 3);
@@ -228,7 +238,8 @@ TEST_CASE("state/invalid_transition_idle_to_election_start", "[state] [unit]") {
   consensus_topology_destroy(topo);
 }
 
-TEST_CASE("state/invalid_transition_idle_to_collection_complete", "[state] [unit]") {
+TEST_CASE("state/invalid_transition_idle_to_collection_complete",
+          "[state] [unit]") {
   consensus_topology_t *topo = make_test_topology(1, 3);
   uint8_t my_id[16];
   make_uuid(my_id, 2);
@@ -244,7 +255,8 @@ TEST_CASE("state/invalid_transition_idle_to_collection_complete", "[state] [unit
   consensus_topology_destroy(topo);
 }
 
-TEST_CASE("state/invalid_transition_collecting_to_collecting", "[state] [unit]") {
+TEST_CASE("state/invalid_transition_collecting_to_collecting",
+          "[state] [unit]") {
   consensus_topology_t *topo = make_test_topology(1, 3);
   uint8_t my_id[16];
   make_uuid(my_id, 2);
@@ -261,7 +273,8 @@ TEST_CASE("state/invalid_transition_collecting_to_collecting", "[state] [unit]")
   consensus_topology_destroy(topo);
 }
 
-TEST_CASE("state/invalid_transition_election_complete_to_collection", "[state] [unit]") {
+TEST_CASE("state/invalid_transition_election_complete_to_collection",
+          "[state] [unit]") {
   consensus_topology_t *topo = make_test_topology(2, 3); /* Leader */
   uint8_t my_id[16];
   make_uuid(my_id, 3);
@@ -287,7 +300,8 @@ TEST_CASE("state/invalid_transition_election_complete_to_collection", "[state] [
 
 /* ============================================================================
  * Metrics Collection Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("state/add_single_metric", "[state] [unit]") {
   consensus_topology_t *topo = make_test_topology(1, 3);
@@ -417,7 +431,8 @@ TEST_CASE("state/add_metrics_not_in_collecting_state", "[state] [unit]") {
 
 /* ============================================================================
  * Election Result Storage Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("state/election_result_storage_best_lowest_rtt", "[state] [unit]") {
   consensus_topology_t *topo = make_test_topology(2, 3); /* Leader */
@@ -429,7 +444,8 @@ TEST_CASE("state/election_result_storage_best_lowest_rtt", "[state] [unit]") {
 
   consensus_state_start_collection(state);
   participant_metrics_t m1 = make_metrics(1, 50, 5000); /* High RTT */
-  participant_metrics_t m2 = make_metrics(2, 10, 5000); /* Same bandwidth, lower RTT wins. */
+  participant_metrics_t m2 =
+      make_metrics(2, 10, 5000); /* Same bandwidth, lower RTT wins. */
   consensus_state_add_metrics(state, &m1);
   consensus_state_add_metrics(state, &m2);
   consensus_state_collection_complete(state);
@@ -446,7 +462,8 @@ TEST_CASE("state/election_result_storage_best_lowest_rtt", "[state] [unit]") {
   consensus_topology_destroy(topo);
 }
 
-TEST_CASE("state/election_result_storage_best_highest_bandwidth", "[state] [unit]") {
+TEST_CASE("state/election_result_storage_best_highest_bandwidth",
+          "[state] [unit]") {
   consensus_topology_t *topo = make_test_topology(2, 3); /* Leader */
   uint8_t my_id[16];
   make_uuid(my_id, 3);
@@ -456,7 +473,8 @@ TEST_CASE("state/election_result_storage_best_highest_bandwidth", "[state] [unit
 
   consensus_state_start_collection(state);
   participant_metrics_t m1 = make_metrics(1, 10, 2000); /* Low bandwidth */
-  participant_metrics_t m2 = make_metrics(2, 10, 5000); /* High bandwidth - should be host */
+  participant_metrics_t m2 =
+      make_metrics(2, 10, 5000); /* High bandwidth - should be host */
   consensus_state_add_metrics(state, &m1);
   consensus_state_add_metrics(state, &m2);
   consensus_state_collection_complete(state);
@@ -524,10 +542,12 @@ TEST_CASE("state/get_election_result_not_complete", "[state] [unit]") {
 
 /* ============================================================================
  * Leader Detection Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("state/is_leader_true_for_last_position", "[state] [unit]") {
-  consensus_topology_t *topo = make_test_topology(2, 3); /* Last position (leader) */
+  consensus_topology_t *topo =
+      make_test_topology(2, 3); /* Last position (leader) */
   uint8_t my_id[16];
   make_uuid(my_id, 3);
 
@@ -541,7 +561,8 @@ TEST_CASE("state/is_leader_true_for_last_position", "[state] [unit]") {
 }
 
 TEST_CASE("state/is_leader_false_for_non_last_position", "[state] [unit]") {
-  consensus_topology_t *topo = make_test_topology(0, 3); /* First position (not leader) */
+  consensus_topology_t *topo =
+      make_test_topology(0, 3); /* First position (not leader) */
   uint8_t my_id[16];
   make_uuid(my_id, 1);
 

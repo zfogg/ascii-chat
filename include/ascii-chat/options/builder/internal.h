@@ -11,8 +11,8 @@
 
 #pragma once
 
-#include <ascii-chat/options/builder.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/options/builder.h>
 #include <stdbool.h>
 #include <stddef.h>
 
@@ -39,9 +39,11 @@ typedef struct {
   // Check if option value differs from default
   bool (*is_set)(const void *field, const option_descriptor_t *desc);
   // Apply environment variable and set defaults
-  asciichat_error_t (*apply_env)(void *field, const char *env_value, const option_descriptor_t *desc);
+  asciichat_error_t (*apply_env)(void *field, const char *env_value,
+                                 const option_descriptor_t *desc);
   // Parse CLI argument value
-  asciichat_error_t (*apply_cli)(void *field, const char *opt_value, const option_descriptor_t *desc);
+  asciichat_error_t (*apply_cli)(void *field, const char *opt_value,
+                                 const option_descriptor_t *desc);
   // Format value for help text placeholder (e.g., "NUM", "STR")
   void (*format_help_placeholder)(char *buf, size_t bufsize);
 } option_builder_handler_t;
@@ -52,8 +54,10 @@ extern const option_builder_handler_t g_builder_handlers[];
 
 // Helper functions from various modules (can be called across modules)
 const char *get_option_help_placeholder_str(const option_descriptor_t *desc);
-int format_option_default_value_str(const option_descriptor_t *desc, char *buf, size_t bufsize);
-bool option_applies_to_mode(const option_descriptor_t *desc, asciichat_mode_t mode, bool for_binary_help);
+int format_option_default_value_str(const option_descriptor_t *desc, char *buf,
+                                    size_t bufsize);
+bool option_applies_to_mode(const option_descriptor_t *desc,
+                            asciichat_mode_t mode, bool for_binary_help);
 
 // Capacity management (in builder.c)
 void ensure_descriptor_capacity(options_builder_t *builder);
@@ -62,8 +66,10 @@ void ensure_positional_arg_capacity(options_builder_t *builder);
 void ensure_owned_strings_capacity(options_builder_t *builder);
 
 // Internal lookup (in lifecycle.c)
-const option_descriptor_t *find_option(const options_config_t *config, const char *long_name);
-bool is_option_set(const options_config_t *config, const void *options_struct, const char *option_name);
+const option_descriptor_t *find_option(const options_config_t *config,
+                                       const char *long_name);
+bool is_option_set(const options_config_t *config, const void *options_struct,
+                   const char *option_name);
 
 #ifdef __cplusplus
 }

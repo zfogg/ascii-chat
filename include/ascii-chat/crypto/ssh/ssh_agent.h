@@ -8,7 +8,8 @@
  * @{
  *
  * This header provides SSH agent integration for signing operations.
- * Allows keys to stay in SSH agent (not loaded into memory) for better security.
+ * Allows keys to stay in SSH agent (not loaded into memory) for better
+ * security.
  *
  * @note SSH agent: Uses SSH agent protocol to communicate with ssh-agent.
  *       Keys stay in agent and are never loaded into application memory.
@@ -22,15 +23,16 @@
  *
  * @note Agent detection: Checks SSH_AUTH_SOCK environment variable.
  *       On Unix, also verifies socket is accessible.
- *       On Windows, only checks environment variable (named pipes handled differently).
+ *       On Windows, only checks environment variable (named pipes handled
+ * differently).
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date October 2025
  */
 
-#include <ascii-chat/crypto/sizes.h>
 #include "../../common.h"
 #include "../../crypto/key_types.h"
+#include <ascii-chat/crypto/sizes.h>
 #include <stdbool.h>
 
 #ifdef __cplusplus
@@ -46,26 +48,33 @@ extern "C" {
  * @brief Check if ssh-agent is running and available
  * @return true if ssh-agent is available, false otherwise
  *
- * Checks if SSH agent is running and accessible by verifying SSH_AUTH_SOCK environment variable.
+ * Checks if SSH agent is running and accessible by verifying SSH_AUTH_SOCK
+ * environment variable.
  *
  * @note Agent detection:
  *       - Checks SSH_AUTH_SOCK environment variable is set
- *       - On Unix: Verifies socket exists and is accessible (access() with W_OK)
- *       - On Windows: Only checks environment variable (named pipe accessibility checked at connection time)
+ *       - On Unix: Verifies socket exists and is accessible (access() with
+ * W_OK)
+ *       - On Windows: Only checks environment variable (named pipe
+ * accessibility checked at connection time)
  *
  * @note Platform differences:
  *       - Unix: Uses Unix domain socket (AF_UNIX) - can verify socket exists
  *       - Windows: Uses named pipe - can't use access() on named pipes
  *
  * @note Agent location:
- *       - Unix: SSH_AUTH_SOCK points to Unix domain socket (e.g., `/tmp/ssh-XXXXXXXX/agent.XXXXXX`)
- *       - Windows: SSH_AUTH_SOCK points to named pipe (e.g., `\\.\pipe\openssh-ssh-agent`)
+ *       - Unix: SSH_AUTH_SOCK points to Unix domain socket (e.g.,
+ * `/tmp/ssh-XXXXXXXX/agent.XXXXXX`)
+ *       - Windows: SSH_AUTH_SOCK points to named pipe (e.g.,
+ * `\\.\pipe\openssh-ssh-agent`)
  *
- * @warning Agent may not be running: Function checks environment variable but doesn't verify agent is actually running.
- *          Connection may fail later if agent is not running.
+ * @warning Agent may not be running: Function checks environment variable but
+ * doesn't verify agent is actually running. Connection may fail later if agent
+ * is not running.
  *
- * @warning Windows limitation: Cannot verify named pipe accessibility without attempting connection.
- *          Function may return true even if agent is not running (connection will fail later).
+ * @warning Windows limitation: Cannot verify named pipe accessibility without
+ * attempting connection. Function may return true even if agent is not running
+ * (connection will fail later).
  *
  * @ingroup crypto
  */
@@ -100,56 +109,70 @@ bool ssh_agent_is_available(void);
  * @note Key format: Only Ed25519 keys are supported.
  *       Returns error if key type is not KEY_TYPE_ED25519.
  *
- * @note Key addition: Uses SSH agent protocol directly via `libplatform/pipe.h` abstraction:
- *       - Connects to agent via Unix domain socket (POSIX) or named pipe (Windows)
+ * @note Key addition: Uses SSH agent protocol directly via `libplatform/pipe.h`
+ * abstraction:
+ *       - Connects to agent via Unix domain socket (POSIX) or named pipe
+ * (Windows)
  *       - Sends SSH2_AGENTC_ADD_IDENTITY (17) message with key material
  *       - Receives SSH_AGENT_SUCCESS (6) response on success
  *       - No temporary files or external commands required
  *
- * @note Platform abstraction: Uses `libplatform/pipe.h` for cross-platform communication:
+ * @note Platform abstraction: Uses `libplatform/pipe.h` for cross-platform
+ * communication:
  *       - POSIX: Unix domain socket via `SSH_AUTH_SOCK` environment variable
- *       - Windows: Named pipe via `SSH_AUTH_SOCK` or default `\\.\pipe\openssh-ssh-agent`
+ *       - Windows: Named pipe via `SSH_AUTH_SOCK` or default
+ * `\\.\pipe\openssh-ssh-agent`
  *
- * @note Idempotent: SSH agent protocol is idempotent - adding same key multiple times is safe.
- *       Key is not duplicated in agent.
+ * @note Idempotent: SSH agent protocol is idempotent - adding same key multiple
+ * times is safe. Key is not duplicated in agent.
  *
- * @note Key path: key_path is only used for logging/reference in agent comment field.
- *       No temporary files are created.
+ * @note Key path: key_path is only used for logging/reference in agent comment
+ * field. No temporary files are created.
  *
  * @warning Agent requirement: SSH agent must be running and accessible.
- *          Returns error if agent connection fails (agent not running, wrong path, etc.).
+ *          Returns error if agent connection fails (agent not running, wrong
+ * path, etc.).
  *
- * @warning Key format: Only Ed25519 keys are supported. Other key types will return error.
+ * @warning Key format: Only Ed25519 keys are supported. Other key types will
+ * return error.
  *
  * @ingroup crypto
  */
-asciichat_error_t ssh_agent_add_key(const private_key_t *private_key, const char *key_path);
+asciichat_error_t ssh_agent_add_key(const private_key_t *private_key,
+                                    const char *key_path);
 
 /**
  * @brief Check if a public key is already in ssh-agent
  * @param public_key Public key to check (must not be NULL)
  * @return true if key is in agent, false otherwise
  *
- * Checks if public key is already in SSH agent by listing agent keys using SSH agent protocol.
+ * Checks if public key is already in SSH agent by listing agent keys using SSH
+ * agent protocol.
  *
  * @note Agent requirement: SSH agent must be running and accessible.
  *       Returns false if agent is not available.
  *
- * @note Key listing: Uses SSH agent protocol directly via `libplatform/pipe.h` abstraction:
- *       - Connects to agent via Unix domain socket (POSIX) or named pipe (Windows)
+ * @note Key listing: Uses SSH agent protocol directly via `libplatform/pipe.h`
+ * abstraction:
+ *       - Connects to agent via Unix domain socket (POSIX) or named pipe
+ * (Windows)
  *       - Sends SSH2_AGENTC_REQUEST_IDENTITIES (11) message
  *       - Receives SSH2_AGENT_IDENTITIES_ANSWER (12) response with key list
- *       - Parses response to find matching Ed25519 public key (32-byte comparison)
+ *       - Parses response to find matching Ed25519 public key (32-byte
+ * comparison)
  *
  * @note Key matching: Compares raw Ed25519 public keys (32 bytes) directly.
  *       No fingerprint computation required - direct byte comparison.
  *
- * @note Platform abstraction: Uses `libplatform/pipe.h` for cross-platform communication:
+ * @note Platform abstraction: Uses `libplatform/pipe.h` for cross-platform
+ * communication:
  *       - POSIX: Unix domain socket via `SSH_AUTH_SOCK` environment variable
- *       - Windows: Named pipe via `SSH_AUTH_SOCK` or default `\\.\pipe\openssh-ssh-agent`
+ *       - Windows: Named pipe via `SSH_AUTH_SOCK` or default
+ * `\\.\pipe\openssh-ssh-agent`
  *
  * @warning Agent requirement: SSH agent must be running and accessible.
- *          Returns false if agent connection fails (agent not running, wrong path, etc.).
+ *          Returns false if agent connection fails (agent not running, wrong
+ * path, etc.).
  *
  * @ingroup crypto
  */
@@ -175,7 +198,8 @@ bool ssh_agent_has_key(const public_key_t *public_key);
  *
  * @ingroup crypto
  */
-asciichat_error_t ssh_agent_get_key(const public_key_t *public_key, private_key_t *key_out);
+asciichat_error_t ssh_agent_get_key(const public_key_t *public_key,
+                                    private_key_t *key_out);
 
 /**
  * @brief Sign data using SSH agent with the specified public key
@@ -185,16 +209,20 @@ asciichat_error_t ssh_agent_get_key(const public_key_t *public_key, private_key_
  * @param signature Output buffer for signature (must be 64 bytes for Ed25519)
  * @return ASCIICHAT_OK on success, error code on failure
  *
- * Signs message data using SSH agent protocol SSH2_AGENTC_SIGN_REQUEST (message type 13).
+ * Signs message data using SSH agent protocol SSH2_AGENTC_SIGN_REQUEST (message
+ * type 13).
  *
- * @note Agent requirement: SSH agent must be running and accessible, and must have the private key corresponding to
- * public_key.
+ * @note Agent requirement: SSH agent must be running and accessible, and must
+ * have the private key corresponding to public_key.
  * @note Only Ed25519 signatures are supported (64 bytes).
- * @note The public key must already be in the ssh-agent (check with ssh_agent_has_key first).
+ * @note The public key must already be in the ssh-agent (check with
+ * ssh_agent_has_key first).
  *
  * @ingroup crypto
  */
-asciichat_error_t ssh_agent_sign(const public_key_t *public_key, const uint8_t *message, size_t message_len, uint8_t signature[ED25519_SIGNATURE_SIZE]);
+asciichat_error_t ssh_agent_sign(const public_key_t *public_key,
+                                 const uint8_t *message, size_t message_len,
+                                 uint8_t signature[ED25519_SIGNATURE_SIZE]);
 
 /** @} */
 

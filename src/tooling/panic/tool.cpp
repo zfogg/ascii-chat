@@ -54,42 +54,81 @@ void unregisterOutputPath(const std::string &path) {
   outputRegistry().erase(path);
 }
 
-// LLVM command line options MUST be declared at file scope (not in anonymous namespace)
-// to ensure proper static initialization
+// LLVM command line options MUST be declared at file scope (not in anonymous
+// namespace) to ensure proper static initialization
 namespace fs = std::filesystem;
 
 static cl::OptionCategory ToolCategory("ascii-chat instrumentation options");
 
 static cl::extrahelp CommonHelp(tooling::CommonOptionsParser::HelpMessage);
-static cl::extrahelp MoreHelp("\nInstrumentation tool for ascii-chat debugging\n");
+static cl::extrahelp
+    MoreHelp("\nInstrumentation tool for ascii-chat debugging\n");
 
-static cl::opt<std::string> OutputDirectoryOption("output-dir", cl::desc("Directory where instrumented sources will be written"), cl::value_desc("path"), cl::Required, cl::cat(ToolCategory));
+static cl::opt<std::string> OutputDirectoryOption(
+    "output-dir",
+    cl::desc("Directory where instrumented sources will be written"),
+    cl::value_desc("path"), cl::Required, cl::cat(ToolCategory));
 
-static cl::opt<std::string> InputRootOption("input-root", cl::desc("Root directory of original sources (used to compute relative paths)"), cl::value_desc("path"), cl::init(""), cl::cat(ToolCategory));
+static cl::opt<std::string> InputRootOption(
+    "input-root",
+    cl::desc(
+        "Root directory of original sources (used to compute relative paths)"),
+    cl::value_desc("path"), cl::init(""), cl::cat(ToolCategory));
 
-static cl::opt<std::string> BuildPath("p", cl::desc("Build path (directory containing compile_commands.json)"), cl::Optional, cl::cat(ToolCategory));
-static cl::opt<std::string> CompileSourceOption("compile-source", cl::desc("Compilation database source corresponding to the input"), cl::init(""), cl::cat(ToolCategory));
-static cl::opt<std::string> ResourceDirOption("resource-dir", cl::desc("Clang builtin headers directory"), cl::init(""), cl::cat(ToolCategory));
-static cl::opt<bool> LogMacroExpansionsOption("log-macro-expansions", cl::desc("Instrument statements originating from macro expansions"), cl::init(false), cl::cat(ToolCategory));
+static cl::opt<std::string> BuildPath(
+    "p", cl::desc("Build path (directory containing compile_commands.json)"),
+    cl::Optional, cl::cat(ToolCategory));
+static cl::opt<std::string> CompileSourceOption(
+    "compile-source",
+    cl::desc("Compilation database source corresponding to the input"),
+    cl::init(""), cl::cat(ToolCategory));
+static cl::opt<std::string>
+    ResourceDirOption("resource-dir",
+                      cl::desc("Clang builtin headers directory"), cl::init(""),
+                      cl::cat(ToolCategory));
+static cl::opt<bool> LogMacroExpansionsOption(
+    "log-macro-expansions",
+    cl::desc("Instrument statements originating from macro expansions"),
+    cl::init(false), cl::cat(ToolCategory));
 
-static cl::opt<bool> LogMacroInvocationsOption("log-macro-invocations", cl::desc("Emit a synthetic record for the macro invocation site when expansions are instrumented"), cl::init(false),
-                                               cl::cat(ToolCategory));
+static cl::opt<bool> LogMacroInvocationsOption(
+    "log-macro-invocations",
+    cl::desc("Emit a synthetic record for the macro invocation site when "
+             "expansions are instrumented"),
+    cl::init(false), cl::cat(ToolCategory));
 
-static cl::opt<bool> LegacyIncludeMacroExpansionsOption("include-macro-expansions", cl::desc("Deprecated alias for --log-macro-expansions (kept for backward compatibility)"), cl::init(false),
-                                                        cl::cat(ToolCategory), cl::Hidden);
+static cl::opt<bool> LegacyIncludeMacroExpansionsOption(
+    "include-macro-expansions",
+    cl::desc("Deprecated alias for --log-macro-expansions (kept for backward "
+             "compatibility)"),
+    cl::init(false), cl::cat(ToolCategory), cl::Hidden);
 
-static cl::list<std::string> FileIncludeFilters("filter-file", cl::desc("Only instrument files whose path contains the given substring"), cl::value_desc("substring"), cl::cat(ToolCategory));
+static cl::list<std::string> FileIncludeFilters(
+    "filter-file",
+    cl::desc("Only instrument files whose path contains the given substring"),
+    cl::value_desc("substring"), cl::cat(ToolCategory));
 
-static cl::list<std::string> FunctionIncludeFilters("filter-function", cl::desc("Only instrument functions whose name matches the given substring"), cl::value_desc("substring"),
-                                                    cl::cat(ToolCategory));
+static cl::list<std::string> FunctionIncludeFilters(
+    "filter-function",
+    cl::desc(
+        "Only instrument functions whose name matches the given substring"),
+    cl::value_desc("substring"), cl::cat(ToolCategory));
 
-static cl::opt<std::string> FileListOption("file-list", cl::desc("Path to file containing newline-delimited translation units to instrument"), cl::value_desc("path"), cl::init(""),
-                                           cl::cat(ToolCategory));
+static cl::opt<std::string>
+    FileListOption("file-list",
+                   cl::desc("Path to file containing newline-delimited "
+                            "translation units to instrument"),
+                   cl::value_desc("path"), cl::init(""), cl::cat(ToolCategory));
 
-static cl::list<std::string> SourcePaths(cl::Positional, cl::desc("<source0> [... <sourceN>]"), cl::cat(ToolCategory));
+static cl::list<std::string> SourcePaths(cl::Positional,
+                                         cl::desc("<source0> [... <sourceN>]"),
+                                         cl::cat(ToolCategory));
 
-static cl::opt<std::string> SignalHandlerAnnotation("signal-handler-annotation", cl::desc("Annotation string used to mark functions that should be skipped"), cl::value_desc("annotation"),
-                                                    cl::init("ASCII_INSTR_SOURCE_PRINT_SIGNAL_HANDLER"), cl::cat(ToolCategory));
+static cl::opt<std::string> SignalHandlerAnnotation(
+    "signal-handler-annotation",
+    cl::desc("Annotation string used to mark functions that should be skipped"),
+    cl::value_desc("annotation"),
+    cl::init("ASCII_INSTR_SOURCE_PRINT_SIGNAL_HANDLER"), cl::cat(ToolCategory));
 
 constexpr unsigned kMacroFlagNone = 0U;
 constexpr unsigned kMacroFlagExpansion = 1U;
@@ -101,13 +140,17 @@ namespace {
 // target's exact compile command, while retaining the original file's context.
 class MappedCompilationDatabase final : public tooling::CompilationDatabase {
 public:
-  MappedCompilationDatabase(const tooling::CompilationDatabase &base, std::string compiled) : base_(base), compiled_(std::move(compiled)) {}
+  MappedCompilationDatabase(const tooling::CompilationDatabase &base,
+                            std::string compiled)
+      : base_(base), compiled_(std::move(compiled)) {}
 
-  std::vector<tooling::CompileCommand> getCompileCommands(StringRef input) const override {
+  std::vector<tooling::CompileCommand>
+  getCompileCommands(StringRef input) const override {
     auto commands = base_.getCompileCommands(compiled_);
     for (auto &command : commands) {
       for (auto &arg : command.CommandLine) {
-        if ((fs::path(command.Directory) / fs::path(arg)).lexically_normal() == fs::path(compiled_).lexically_normal())
+        if ((fs::path(command.Directory) / fs::path(arg)).lexically_normal() ==
+            fs::path(compiled_).lexically_normal())
           arg = input.str();
       }
       command.Filename = input.str();
@@ -120,19 +163,26 @@ private:
   std::string compiled_;
 };
 
-class InstrumentationVisitor : public clang::RecursiveASTVisitor<InstrumentationVisitor> {
+class InstrumentationVisitor
+    : public clang::RecursiveASTVisitor<InstrumentationVisitor> {
 public:
-  InstrumentationVisitor(clang::ASTContext &context, clang::Rewriter &rewriter, const fs::path &outputDir, const fs::path &inputRoot, bool enableFileFilters, bool enableFunctionFilters,
+  InstrumentationVisitor(clang::ASTContext &context, clang::Rewriter &rewriter,
+                         const fs::path &outputDir, const fs::path &inputRoot,
+                         bool enableFileFilters, bool enableFunctionFilters,
                          bool logMacroInvocations, bool logMacroExpansions)
-      : context_(context), rewriter_(rewriter), outputDir_(outputDir), inputRoot_(inputRoot), enableFileFilters_(enableFileFilters), enableFunctionFilters_(enableFunctionFilters),
-        logMacroInvocations_(logMacroInvocations), logMacroExpansions_(logMacroExpansions) {}
+      : context_(context), rewriter_(rewriter), outputDir_(outputDir),
+        inputRoot_(inputRoot), enableFileFilters_(enableFileFilters),
+        enableFunctionFilters_(enableFunctionFilters),
+        logMacroInvocations_(logMacroInvocations),
+        logMacroExpansions_(logMacroExpansions) {}
 
   bool TraverseFunctionDecl(clang::FunctionDecl *funcDecl) {
     const bool previousSkipState = skipCurrentFunction_;
     currentFunction_ = funcDecl;
     skipCurrentFunction_ = shouldSkipFunction(funcDecl);
 
-    const bool result = clang::RecursiveASTVisitor<InstrumentationVisitor>::TraverseFunctionDecl(funcDecl);
+    const bool result = clang::RecursiveASTVisitor<
+        InstrumentationVisitor>::TraverseFunctionDecl(funcDecl);
 
     skipCurrentFunction_ = previousSkipState;
     currentFunction_ = nullptr;
@@ -148,7 +198,8 @@ public:
       return true;
     }
 
-    if (llvm::isa<clang::CompoundStmt>(statement) || llvm::isa<clang::NullStmt>(statement)) {
+    if (llvm::isa<clang::CompoundStmt>(statement) ||
+        llvm::isa<clang::NullStmt>(statement)) {
       return true;
     }
 
@@ -168,7 +219,8 @@ public:
       return true;
     }
 
-    clang::SourceLocation expansionLocation = sourceManager.getExpansionLoc(beginLocation);
+    clang::SourceLocation expansionLocation =
+        sourceManager.getExpansionLoc(beginLocation);
     if (!expansionLocation.isValid()) {
       return true;
     }
@@ -194,40 +246,59 @@ public:
     }
 
     const std::string relativePath = makeRelativePath(filePath);
-    const std::string uniqueKey = buildUniqueKey(filePath, expansionLocation, sourceManager);
+    const std::string uniqueKey =
+        buildUniqueKey(filePath, expansionLocation, sourceManager);
     if (!instrumentedLocations_.insert(uniqueKey).second) {
       return true;
     }
 
-    const bool isMacroExpansion = sourceManager.isMacroBodyExpansion(beginLocation) || sourceManager.isMacroArgExpansion(beginLocation);
+    const bool isMacroExpansion =
+        sourceManager.isMacroBodyExpansion(beginLocation) ||
+        sourceManager.isMacroArgExpansion(beginLocation);
 
     std::string instrumentationBlock;
 
     if (isMacroExpansion) {
       if (logMacroInvocations_) {
-        const std::optional<MacroInvocationMetadata> invocationMetadata = buildMacroInvocationMetadata(*statement, sourceManager, langOptions);
+        const std::optional<MacroInvocationMetadata> invocationMetadata =
+            buildMacroInvocationMetadata(*statement, sourceManager,
+                                         langOptions);
         if (invocationMetadata.has_value()) {
-          if (macroInvocationLocations_.insert(invocationMetadata->uniqueKey).second) {
-            instrumentationBlock.append(buildInstrumentationLine(invocationMetadata->relativePath, invocationMetadata->lineNumber, invocationMetadata->snippet, kMacroFlagInvocation));
+          if (macroInvocationLocations_.insert(invocationMetadata->uniqueKey)
+                  .second) {
+            instrumentationBlock.append(buildInstrumentationLine(
+                invocationMetadata->relativePath,
+                invocationMetadata->lineNumber, invocationMetadata->snippet,
+                kMacroFlagInvocation));
           }
         }
       }
 
       if (logMacroExpansions_) {
-        const unsigned lineNumber = sourceManager.getSpellingLineNumber(expansionLocation);
-        const std::optional<std::string> snippetOpt = extractSnippet(*statement, sourceManager, langOptions);
-        const llvm::StringRef snippetRef = snippetOpt ? llvm::StringRef(*snippetOpt) : llvm::StringRef("<unavailable>");
-        instrumentationBlock.append(buildInstrumentationLine(relativePath, lineNumber, snippetRef, kMacroFlagExpansion));
+        const unsigned lineNumber =
+            sourceManager.getSpellingLineNumber(expansionLocation);
+        const std::optional<std::string> snippetOpt =
+            extractSnippet(*statement, sourceManager, langOptions);
+        const llvm::StringRef snippetRef =
+            snippetOpt ? llvm::StringRef(*snippetOpt)
+                       : llvm::StringRef("<unavailable>");
+        instrumentationBlock.append(buildInstrumentationLine(
+            relativePath, lineNumber, snippetRef, kMacroFlagExpansion));
       }
 
       if (instrumentationBlock.empty()) {
         return true;
       }
     } else {
-      const unsigned lineNumber = sourceManager.getSpellingLineNumber(expansionLocation);
-      const std::optional<std::string> snippetOpt = extractSnippet(*statement, sourceManager, langOptions);
-      const llvm::StringRef snippetRef = snippetOpt ? llvm::StringRef(*snippetOpt) : llvm::StringRef("<unavailable>");
-      instrumentationBlock.append(buildInstrumentationLine(relativePath, lineNumber, snippetRef, kMacroFlagNone));
+      const unsigned lineNumber =
+          sourceManager.getSpellingLineNumber(expansionLocation);
+      const std::optional<std::string> snippetOpt =
+          extractSnippet(*statement, sourceManager, langOptions);
+      const llvm::StringRef snippetRef = snippetOpt
+                                             ? llvm::StringRef(*snippetOpt)
+                                             : llvm::StringRef("<unavailable>");
+      instrumentationBlock.append(buildInstrumentationLine(
+          relativePath, lineNumber, snippetRef, kMacroFlagNone));
     }
 
     if (instrumentationBlock.empty()) {
@@ -239,16 +310,19 @@ public:
     return true;
   }
 
-  bool includeNeeded() const {
-    return includeNeeded_;
-  }
+  bool includeNeeded() const { return includeNeeded_; }
 
-  std::string buildUniqueKey(const fs::path &filePath, clang::SourceLocation location, const clang::SourceManager &sourceManager) const {
+  std::string buildUniqueKey(const fs::path &filePath,
+                             clang::SourceLocation location,
+                             const clang::SourceManager &sourceManager) const {
     const unsigned offset = sourceManager.getFileOffset(location);
     return (filePath.string() + ":" + std::to_string(offset));
   }
 
-  std::string buildInstrumentationLine(const std::string &relativePath, unsigned lineNumber, llvm::StringRef snippet, unsigned macroFlag) const {
+  std::string buildInstrumentationLine(const std::string &relativePath,
+                                       unsigned lineNumber,
+                                       llvm::StringRef snippet,
+                                       unsigned macroFlag) const {
     std::string escapedSnippet = escapeSnippet(snippet);
     std::string instrumentationLine;
     instrumentationLine.reserve(escapedSnippet.size() + 256);
@@ -271,24 +345,31 @@ public:
     std::string uniqueKey;
   };
 
-  std::optional<MacroInvocationMetadata> buildMacroInvocationMetadata(const clang::Stmt &statement, clang::SourceManager &sourceManager, const clang::LangOptions &langOptions) const {
+  std::optional<MacroInvocationMetadata>
+  buildMacroInvocationMetadata(const clang::Stmt &statement,
+                               clang::SourceManager &sourceManager,
+                               const clang::LangOptions &langOptions) const {
     clang::SourceLocation beginLocation = statement.getBeginLoc();
-    if (!(sourceManager.isMacroBodyExpansion(beginLocation) || sourceManager.isMacroArgExpansion(beginLocation))) {
+    if (!(sourceManager.isMacroBodyExpansion(beginLocation) ||
+          sourceManager.isMacroArgExpansion(beginLocation))) {
       return std::nullopt;
     }
 
-    clang::SourceLocation callerLocation = sourceManager.getImmediateMacroCallerLoc(beginLocation);
+    clang::SourceLocation callerLocation =
+        sourceManager.getImmediateMacroCallerLoc(beginLocation);
     if (!callerLocation.isValid()) {
       return std::nullopt;
     }
 
     callerLocation = sourceManager.getExpansionLoc(callerLocation);
-    if (!callerLocation.isValid() || !sourceManager.isWrittenInMainFile(callerLocation)) {
+    if (!callerLocation.isValid() ||
+        !sourceManager.isWrittenInMainFile(callerLocation)) {
       return std::nullopt;
     }
 
     const clang::FileID callerFileId = sourceManager.getFileID(callerLocation);
-    const clang::FileEntry *callerFileEntry = sourceManager.getFileEntryForID(callerFileId);
+    const clang::FileEntry *callerFileEntry =
+        sourceManager.getFileEntryForID(callerFileId);
     if (callerFileEntry == nullptr) {
       return std::nullopt;
     }
@@ -302,12 +383,15 @@ public:
     const fs::path callerPath = fs::path(callerPathRef.str());
     metadata.relativePath = makeRelativePath(callerPath);
     metadata.lineNumber = sourceManager.getSpellingLineNumber(callerLocation);
-    metadata.uniqueKey = buildUniqueKey(callerPath, callerLocation, sourceManager);
+    metadata.uniqueKey =
+        buildUniqueKey(callerPath, callerLocation, sourceManager);
 
-    clang::CharSourceRange expansionRange = sourceManager.getImmediateExpansionRange(beginLocation);
+    clang::CharSourceRange expansionRange =
+        sourceManager.getImmediateExpansionRange(beginLocation);
     if (expansionRange.isValid()) {
       bool invalid = false;
-      llvm::StringRef invocationSource = clang::Lexer::getSourceText(expansionRange, sourceManager, langOptions, &invalid);
+      llvm::StringRef invocationSource = clang::Lexer::getSourceText(
+          expansionRange, sourceManager, langOptions, &invalid);
       if (!invalid && !invocationSource.empty()) {
         metadata.snippet = invocationSource.str();
       }
@@ -315,8 +399,10 @@ public:
 
     if (metadata.snippet.empty()) {
       bool invalid = false;
-      clang::CharSourceRange tokenRange = clang::CharSourceRange::getTokenRange(callerLocation, callerLocation);
-      llvm::StringRef fallback = clang::Lexer::getSourceText(tokenRange, sourceManager, langOptions, &invalid);
+      clang::CharSourceRange tokenRange =
+          clang::CharSourceRange::getTokenRange(callerLocation, callerLocation);
+      llvm::StringRef fallback = clang::Lexer::getSourceText(
+          tokenRange, sourceManager, langOptions, &invalid);
       if (!invalid && !fallback.empty()) {
         metadata.snippet = fallback.str();
       } else {
@@ -390,7 +476,8 @@ public:
       return true;
     }
 
-    for (const clang::AnnotateAttr *annotation : functionDecl->specific_attrs<clang::AnnotateAttr>()) {
+    for (const clang::AnnotateAttr *annotation :
+         functionDecl->specific_attrs<clang::AnnotateAttr>()) {
       if (!annotation) {
         continue;
       }
@@ -458,7 +545,10 @@ public:
     return result;
   }
 
-  static std::optional<std::string> extractSnippet(const clang::Stmt &statement, const clang::SourceManager &sourceManager, const clang::LangOptions &langOptions) {
+  static std::optional<std::string>
+  extractSnippet(const clang::Stmt &statement,
+                 const clang::SourceManager &sourceManager,
+                 const clang::LangOptions &langOptions) {
     clang::SourceLocation begin = statement.getBeginLoc();
     clang::SourceLocation end = statement.getEndLoc();
 
@@ -472,9 +562,11 @@ public:
       return std::nullopt;
     }
 
-    clang::CharSourceRange range = clang::CharSourceRange::getTokenRange(expansionBegin, expansionEnd);
+    clang::CharSourceRange range =
+        clang::CharSourceRange::getTokenRange(expansionBegin, expansionEnd);
     bool invalid = false;
-    llvm::StringRef text = clang::Lexer::getSourceText(range, sourceManager, langOptions, &invalid);
+    llvm::StringRef text = clang::Lexer::getSourceText(range, sourceManager,
+                                                       langOptions, &invalid);
     if (invalid || text.empty()) {
       return std::nullopt;
     }
@@ -509,7 +601,8 @@ private:
 
 class InstrumentationASTConsumer : public clang::ASTConsumer {
 public:
-  explicit InstrumentationASTConsumer(InstrumentationVisitor &visitor) : visitor_(visitor) {}
+  explicit InstrumentationASTConsumer(InstrumentationVisitor &visitor)
+      : visitor_(visitor) {}
 
   void HandleTranslationUnit(clang::ASTContext &context) override {
     visitor_.TraverseDecl(context.getTranslationUnitDecl());
@@ -521,20 +614,30 @@ private:
 
 class InstrumentationFrontendAction : public clang::ASTFrontendAction {
 public:
-  explicit InstrumentationFrontendAction(const fs::path &outputDir, const fs::path &inputRoot, bool enableFileFilters, bool enableFunctionFilters, bool logMacroInvocations, bool logMacroExpansions)
-      : outputDir_(outputDir), inputRoot_(inputRoot), enableFileFilters_(enableFileFilters), enableFunctionFilters_(enableFunctionFilters), logMacroInvocations_(logMacroInvocations),
+  explicit InstrumentationFrontendAction(const fs::path &outputDir,
+                                         const fs::path &inputRoot,
+                                         bool enableFileFilters,
+                                         bool enableFunctionFilters,
+                                         bool logMacroInvocations,
+                                         bool logMacroExpansions)
+      : outputDir_(outputDir), inputRoot_(inputRoot),
+        enableFileFilters_(enableFileFilters),
+        enableFunctionFilters_(enableFunctionFilters),
+        logMacroInvocations_(logMacroInvocations),
         logMacroExpansions_(logMacroExpansions) {}
 
   void EndSourceFileAction() override {
     clang::SourceManager &sourceManager = rewriter_.getSourceMgr();
-    const clang::FileEntry *fileEntry = sourceManager.getFileEntryForID(sourceManager.getMainFileID());
+    const clang::FileEntry *fileEntry =
+        sourceManager.getFileEntryForID(sourceManager.getMainFileID());
     if (!fileEntry) {
       return;
     }
 
     if (!visitor_) {
-      llvm::errs() << "Instrumentation visitor not initialized; skipping file output"
-                   << "\n";
+      llvm::errs()
+          << "Instrumentation visitor not initialized; skipping file output"
+          << "\n";
       hadWriteError_ = true;
       return;
     }
@@ -555,9 +658,12 @@ public:
     }
 
     std::error_code sameFileError;
-    const bool sameFile = fs::equivalent(originalPath, destinationPath, sameFileError);
-    if (fs::exists(destinationPath) && (CompileSourceOption.empty() || (!sameFileError && sameFile))) {
-      llvm::errs() << "Refusing to overwrite existing file: " << destinationPath.c_str() << "\n";
+    const bool sameFile =
+        fs::equivalent(originalPath, destinationPath, sameFileError);
+    if (fs::exists(destinationPath) &&
+        (CompileSourceOption.empty() || (!sameFileError && sameFile))) {
+      llvm::errs() << "Refusing to overwrite existing file: "
+                   << destinationPath.c_str() << "\n";
       unregisterOutputPath(destinationString);
       hadWriteError_ = true;
       return;
@@ -567,7 +673,8 @@ public:
     std::error_code directoryError;
     fs::create_directories(parent, directoryError);
     if (directoryError) {
-      llvm::errs() << "Failed to create output directory: " << parent.c_str() << " - " << directoryError.message() << "\n";
+      llvm::errs() << "Failed to create output directory: " << parent.c_str()
+                   << " - " << directoryError.message() << "\n";
       unregisterOutputPath(destinationString);
       hadWriteError_ = true;
       return;
@@ -576,16 +683,20 @@ public:
     ensureIncludeInserted(originalPath);
 
     std::string rewrittenContents;
-    if (const llvm::RewriteBuffer *buffer = rewriter_.getRewriteBufferFor(sourceManager.getMainFileID())) {
+    if (const llvm::RewriteBuffer *buffer =
+            rewriter_.getRewriteBufferFor(sourceManager.getMainFileID())) {
       rewrittenContents.assign(buffer->begin(), buffer->end());
     } else {
-      rewrittenContents = sourceManager.getBufferData(sourceManager.getMainFileID()).str();
+      rewrittenContents =
+          sourceManager.getBufferData(sourceManager.getMainFileID()).str();
     }
 
     std::error_code fileError;
-    llvm::raw_fd_ostream outputStream(destinationPath.string(), fileError, llvm::sys::fs::OF_Text);
+    llvm::raw_fd_ostream outputStream(destinationPath.string(), fileError,
+                                      llvm::sys::fs::OF_Text);
     if (fileError) {
-      llvm::errs() << "Failed to open output file: " << destinationPath.c_str() << " - " << fileError.message() << "\n";
+      llvm::errs() << "Failed to open output file: " << destinationPath.c_str()
+                   << " - " << fileError.message() << "\n";
       unregisterOutputPath(destinationString);
       hadWriteError_ = true;
       return;
@@ -593,21 +704,24 @@ public:
     outputStream << rewrittenContents;
     outputStream.close();
     if (outputStream.has_error()) {
-      llvm::errs() << "Error while writing instrumented file: " << destinationPath.c_str() << "\n";
+      llvm::errs() << "Error while writing instrumented file: "
+                   << destinationPath.c_str() << "\n";
       unregisterOutputPath(destinationString);
       hadWriteError_ = true;
     }
   }
 
-  bool hadWriteError() const {
-    return hadWriteError_;
-  }
+  bool hadWriteError() const { return hadWriteError_; }
 
 protected:
-  std::unique_ptr<clang::ASTConsumer> CreateASTConsumer(clang::CompilerInstance &compiler, llvm::StringRef) override {
+  std::unique_ptr<clang::ASTConsumer>
+  CreateASTConsumer(clang::CompilerInstance &compiler,
+                    llvm::StringRef) override {
     rewriter_.setSourceMgr(compiler.getSourceManager(), compiler.getLangOpts());
-    visitor_ =
-        std::make_unique<InstrumentationVisitor>(compiler.getASTContext(), rewriter_, outputDir_, inputRoot_, enableFileFilters_, enableFunctionFilters_, logMacroInvocations_, logMacroExpansions_);
+    visitor_ = std::make_unique<InstrumentationVisitor>(
+        compiler.getASTContext(), rewriter_, outputDir_, inputRoot_,
+        enableFileFilters_, enableFunctionFilters_, logMacroInvocations_,
+        logMacroExpansions_);
     return std::make_unique<InstrumentationASTConsumer>(*visitor_);
   }
 
@@ -621,12 +735,16 @@ private:
     clang::SourceManager &sourceManager = rewriter_.getSourceMgr();
     const clang::FileID fileId = sourceManager.getMainFileID();
     const llvm::StringRef bufferData = sourceManager.getBufferData(fileId);
-    if (bufferData.contains("#include <ascii-chat/tooling/panic/instrument_log.h>")) {
+    if (bufferData.contains(
+            "#include <ascii-chat/tooling/panic/instrument_log.h>")) {
       return;
     }
 
-    clang::SourceLocation insertionLocation = sourceManager.getLocForStartOfFile(fileId);
-    rewriter_.InsertText(insertionLocation, "#include <ascii-chat/tooling/panic/instrument_log.h>\n", false, true);
+    clang::SourceLocation insertionLocation =
+        sourceManager.getLocForStartOfFile(fileId);
+    rewriter_.InsertText(
+        insertionLocation,
+        "#include <ascii-chat/tooling/panic/instrument_log.h>\n", false, true);
   }
 
   clang::Rewriter rewriter_;
@@ -640,14 +758,25 @@ private:
   bool hadWriteError_ = false;
 };
 
-class InstrumentationActionFactory : public clang::tooling::FrontendActionFactory {
+class InstrumentationActionFactory
+    : public clang::tooling::FrontendActionFactory {
 public:
-  InstrumentationActionFactory(const fs::path &outputDir, const fs::path &inputRoot, bool enableFileFilters, bool enableFunctionFilters, bool logMacroInvocations, bool logMacroExpansions)
-      : outputDir_(outputDir), inputRoot_(inputRoot), enableFileFilters_(enableFileFilters), enableFunctionFilters_(enableFunctionFilters), logMacroInvocations_(logMacroInvocations),
+  InstrumentationActionFactory(const fs::path &outputDir,
+                               const fs::path &inputRoot,
+                               bool enableFileFilters,
+                               bool enableFunctionFilters,
+                               bool logMacroInvocations,
+                               bool logMacroExpansions)
+      : outputDir_(outputDir), inputRoot_(inputRoot),
+        enableFileFilters_(enableFileFilters),
+        enableFunctionFilters_(enableFunctionFilters),
+        logMacroInvocations_(logMacroInvocations),
         logMacroExpansions_(logMacroExpansions) {}
 
   std::unique_ptr<clang::FrontendAction> create() {
-    return std::make_unique<InstrumentationFrontendAction>(outputDir_, inputRoot_, enableFileFilters_, enableFunctionFilters_, logMacroInvocations_, logMacroExpansions_);
+    return std::make_unique<InstrumentationFrontendAction>(
+        outputDir_, inputRoot_, enableFileFilters_, enableFunctionFilters_,
+        logMacroInvocations_, logMacroExpansions_);
   }
 
 private:
@@ -662,7 +791,8 @@ private:
 } // namespace
 
 int main(int argc, const char **argv) {
-  // Initialize LLVM infrastructure (this triggers command-line option registration!)
+  // Initialize LLVM infrastructure (this triggers command-line option
+  // registration!)
   llvm::InitLLVM InitLLVM(argc, argv);
 
   // Parse command-line options
@@ -693,8 +823,13 @@ int main(int argc, const char **argv) {
     }
     if (entry[0] == '-') {
       extraCompilerArgs.push_back(entry);
-      const bool consumesNext = (entry == "-I" || entry == "-isystem" || entry == "-include" || entry == "-include-pch" || entry == "-imacros" || entry == "-idirafter" || entry == "-iprefix" ||
-                                 entry == "-iwithprefix" || entry == "-iwithprefixbefore" || entry == "-resource-dir" || entry == "-Xclang" || entry == "-Xpreprocessor");
+      const bool consumesNext =
+          (entry == "-I" || entry == "-isystem" || entry == "-include" ||
+           entry == "-include-pch" || entry == "-imacros" ||
+           entry == "-idirafter" || entry == "-iprefix" ||
+           entry == "-iwithprefix" || entry == "-iwithprefixbefore" ||
+           entry == "-resource-dir" || entry == "-Xclang" ||
+           entry == "-Xpreprocessor");
       if (consumesNext && (i + 1) < rawSourceArgs.size()) {
         extraCompilerArgs.push_back(rawSourceArgs[i + 1]);
         ++i;
@@ -706,7 +841,8 @@ int main(int argc, const char **argv) {
   if (!FileListOption.getValue().empty()) {
     std::ifstream listStream(FileListOption.getValue());
     if (!listStream.is_open()) {
-      llvm::errs() << "Failed to open file list: " << FileListOption.getValue() << "\n";
+      llvm::errs() << "Failed to open file list: " << FileListOption.getValue()
+                   << "\n";
       return 1;
     }
 
@@ -722,30 +858,36 @@ int main(int argc, const char **argv) {
   }
 
   if (sourcePaths.empty()) {
-    llvm::errs() << "No translation units specified for instrumentation. Provide positional source paths or --file-list."
+    llvm::errs() << "No translation units specified for instrumentation. "
+                    "Provide positional source paths or --file-list."
                  << "\n";
     return 1;
   }
 
   if (fs::exists(outputDir)) {
     if (!fs::is_directory(outputDir)) {
-      llvm::errs() << "Output path exists and is not a directory: " << outputDir.c_str() << "\n";
+      llvm::errs() << "Output path exists and is not a directory: "
+                   << outputDir.c_str() << "\n";
       return 1;
     }
   } else {
     std::error_code errorCode;
     fs::create_directories(outputDir, errorCode);
     if (errorCode) {
-      llvm::errs() << "Failed to create output directory: " << outputDir.c_str() << " - " << errorCode.message() << "\n";
+      llvm::errs() << "Failed to create output directory: " << outputDir.c_str()
+                   << " - " << errorCode.message() << "\n";
       return 1;
     }
   }
 
-  const bool logMacroExpansions = LogMacroExpansionsOption.getValue() || LegacyIncludeMacroExpansionsOption.getValue();
+  const bool logMacroExpansions = LogMacroExpansionsOption.getValue() ||
+                                  LegacyIncludeMacroExpansionsOption.getValue();
   const bool logMacroInvocations = LogMacroInvocationsOption.getValue();
 
-  if (!LogMacroExpansionsOption.getValue() && LegacyIncludeMacroExpansionsOption.getValue()) {
-    llvm::errs() << "warning: --include-macro-expansions is deprecated; use --log-macro-expansions instead\n";
+  if (!LogMacroExpansionsOption.getValue() &&
+      LegacyIncludeMacroExpansionsOption.getValue()) {
+    llvm::errs() << "warning: --include-macro-expansions is deprecated; use "
+                    "--log-macro-expansions instead\n";
   }
 
   // Load compilation database
@@ -754,9 +896,11 @@ int main(int argc, const char **argv) {
     buildPath = ".";
   }
   std::string errorMessage;
-  std::unique_ptr<tooling::CompilationDatabase> compilations = tooling::CompilationDatabase::loadFromDirectory(buildPath, errorMessage);
+  std::unique_ptr<tooling::CompilationDatabase> compilations =
+      tooling::CompilationDatabase::loadFromDirectory(buildPath, errorMessage);
   if (!compilations) {
-    llvm::errs() << "Error loading compilation database from '" << buildPath << "': " << errorMessage << "\n";
+    llvm::errs() << "Error loading compilation database from '" << buildPath
+                 << "': " << errorMessage << "\n";
     return 1;
   }
 
@@ -766,54 +910,73 @@ int main(int argc, const char **argv) {
       llvm::errs() << "--compile-source requires exactly one input\n";
       return 1;
     }
-    mapped = std::make_unique<MappedCompilationDatabase>(*compilations, CompileSourceOption.getValue());
+    mapped = std::make_unique<MappedCompilationDatabase>(
+        *compilations, CompileSourceOption.getValue());
   }
-  clang::tooling::ClangTool tool(mapped ? static_cast<const tooling::CompilationDatabase &>(*mapped) : *compilations, sourcePaths);
+  clang::tooling::ClangTool tool(
+      mapped ? static_cast<const tooling::CompilationDatabase &>(*mapped)
+             : *compilations,
+      sourcePaths);
 
   if (!ResourceDirOption.empty()) {
     const std::string resourceDir = ResourceDirOption.getValue();
-    tool.appendArgumentsAdjuster([resourceDir](const tooling::CommandLineArguments &args, StringRef) {
-      auto adjusted = args;
-      adjusted.push_back("-resource-dir");
-      adjusted.push_back(resourceDir);
-      return adjusted;
-    });
+    tool.appendArgumentsAdjuster(
+        [resourceDir](const tooling::CommandLineArguments &args, StringRef) {
+          auto adjusted = args;
+          adjusted.push_back("-resource-dir");
+          adjusted.push_back(resourceDir);
+          return adjusted;
+        });
   }
   if (mapped) {
-    tool.appendArgumentsAdjuster([](const tooling::CommandLineArguments &args, StringRef input) {
-      auto adjusted = args;
-      adjusted.push_back("-DDEFER_PARSING=1");
-      adjusted.push_back("-iquote");
-      adjusted.push_back(fs::path(input.str()).parent_path().string());
-      return adjusted;
-    });
+    tool.appendArgumentsAdjuster(
+        [](const tooling::CommandLineArguments &args, StringRef input) {
+          auto adjusted = args;
+          adjusted.push_back("-DDEFER_PARSING=1");
+          adjusted.push_back("-iquote");
+          adjusted.push_back(fs::path(input.str()).parent_path().string());
+          return adjusted;
+        });
   }
 
   if (!extraCompilerArgs.empty()) {
-    const std::vector<std::string> extraArgsCopy(extraCompilerArgs.begin(), extraCompilerArgs.end());
-    tool.appendArgumentsAdjuster([extraArgsCopy](const clang::tooling::CommandLineArguments &args, llvm::StringRef) {
-      clang::tooling::CommandLineArguments adjusted = args;
-      adjusted.insert(adjusted.end(), extraArgsCopy.begin(), extraArgsCopy.end());
-      return adjusted;
-    });
+    const std::vector<std::string> extraArgsCopy(extraCompilerArgs.begin(),
+                                                 extraCompilerArgs.end());
+    tool.appendArgumentsAdjuster(
+        [extraArgsCopy](const clang::tooling::CommandLineArguments &args,
+                        llvm::StringRef) {
+          clang::tooling::CommandLineArguments adjusted = args;
+          adjusted.insert(adjusted.end(), extraArgsCopy.begin(),
+                          extraArgsCopy.end());
+          return adjusted;
+        });
   }
 
-  auto stripPchAdjuster = [](const clang::tooling::CommandLineArguments &args, llvm::StringRef) {
+  auto stripPchAdjuster = [](const clang::tooling::CommandLineArguments &args,
+                             llvm::StringRef) {
     clang::tooling::CommandLineArguments result;
-    const auto containsCMakePch = [](llvm::StringRef value) { return value.contains("cmake_pch"); };
+    const auto containsCMakePch = [](llvm::StringRef value) {
+      return value.contains("cmake_pch");
+    };
 
     for (std::size_t i = 0; i < args.size(); ++i) {
       const std::string &arg = args[i];
       llvm::StringRef argRef(arg);
 
-      if ((argRef == "-include" || argRef == "--include" || argRef == "-include-pch" || argRef == "--include-pch") && (i + 1) < args.size()) {
+      if ((argRef == "-include" || argRef == "--include" ||
+           argRef == "-include-pch" || argRef == "--include-pch") &&
+          (i + 1) < args.size()) {
         if (containsCMakePch(args[i + 1])) {
           ++i;
           continue;
         }
       }
 
-      if ((argRef.starts_with("-include=") || argRef.starts_with("--include=") || argRef.starts_with("-include-pch=") || argRef.starts_with("--include-pch=")) && containsCMakePch(argRef)) {
+      if ((argRef.starts_with("-include=") ||
+           argRef.starts_with("--include=") ||
+           argRef.starts_with("-include-pch=") ||
+           argRef.starts_with("--include-pch=")) &&
+          containsCMakePch(argRef)) {
         continue;
       }
 
@@ -824,102 +987,111 @@ int main(int argc, const char **argv) {
   };
   tool.appendArgumentsAdjuster(stripPchAdjuster);
 
-  auto ensureSourceIncludeAdjuster = [&inputRoot](const clang::tooling::CommandLineArguments &args, llvm::StringRef) {
-    clang::tooling::CommandLineArguments result = args;
+  auto ensureSourceIncludeAdjuster =
+      [&inputRoot](const clang::tooling::CommandLineArguments &args,
+                   llvm::StringRef) {
+        clang::tooling::CommandLineArguments result = args;
 
-    const auto hasInclude = [&result](const std::string &dir) {
-      const std::string combined = "-I" + dir;
-      if (std::find(result.begin(), result.end(), combined) != result.end()) {
-        return true;
-      }
-      for (std::size_t i = 0; i + 1 < result.size(); ++i) {
-        if (result[i] == "-I" && result[i + 1] == dir) {
-          return true;
+        const auto hasInclude = [&result](const std::string &dir) {
+          const std::string combined = "-I" + dir;
+          if (std::find(result.begin(), result.end(), combined) !=
+              result.end()) {
+            return true;
+          }
+          for (std::size_t i = 0; i + 1 < result.size(); ++i) {
+            if (result[i] == "-I" && result[i + 1] == dir) {
+              return true;
+            }
+          }
+          return false;
+        };
+
+        const auto appendInclude = [&result](const std::string &dir) {
+          result.push_back("-I");
+          result.push_back(dir);
+        };
+
+        const std::string libDir = (inputRoot / "lib").generic_string();
+        const std::string srcDir = (inputRoot / "src").generic_string();
+
+        if (!hasInclude(libDir)) {
+          appendInclude(libDir);
         }
-      }
-      return false;
-    };
+        if (!hasInclude(srcDir)) {
+          appendInclude(srcDir);
+        }
 
-    const auto appendInclude = [&result](const std::string &dir) {
-      result.push_back("-I");
-      result.push_back(dir);
-    };
-
-    const std::string libDir = (inputRoot / "lib").generic_string();
-    const std::string srcDir = (inputRoot / "src").generic_string();
-
-    if (!hasInclude(libDir)) {
-      appendInclude(libDir);
-    }
-    if (!hasInclude(srcDir)) {
-      appendInclude(srcDir);
-    }
-
-    return result;
-  };
+        return result;
+      };
   tool.appendArgumentsAdjuster(ensureSourceIncludeAdjuster);
 
   // Instrumented headers are now hard-linked into the output tree, so we can
   // rely on the original include paths without further adjustment.
 
-  // NOTE: -skip-function-bodies optimization removed - it was causing errors with LibTooling
-  // LibTooling handles arguments differently than the clang driver, so -Xclang flags don't work
-  // The optimization wasn't providing significant benefit anyway
+  // NOTE: -skip-function-bodies optimization removed - it was causing errors
+  // with LibTooling LibTooling handles arguments differently than the clang
+  // driver, so -Xclang flags don't work The optimization wasn't providing
+  // significant benefit anyway
 
   // Optimization: strip unnecessary compilation flags
-  auto stripUnnecessaryFlags = [](const clang::tooling::CommandLineArguments &args, llvm::StringRef) {
-    clang::tooling::CommandLineArguments result;
+  auto stripUnnecessaryFlags =
+      [](const clang::tooling::CommandLineArguments &args, llvm::StringRef) {
+        clang::tooling::CommandLineArguments result;
 
-    for (size_t i = 0; i < args.size(); ++i) {
-      const std::string &arg = args[i];
+        for (size_t i = 0; i < args.size(); ++i) {
+          const std::string &arg = args[i];
 
-      // Skip sanitizer flags (not needed for instrumentation, slow down parsing)
-      if (arg.find("-fsanitize") != std::string::npos)
-        continue;
-      if (arg.find("-fno-sanitize") != std::string::npos)
-        continue;
-      if (arg.find("sanitize") != std::string::npos)
-        continue;
+          // Skip sanitizer flags (not needed for instrumentation, slow down
+          // parsing)
+          if (arg.find("-fsanitize") != std::string::npos)
+            continue;
+          if (arg.find("-fno-sanitize") != std::string::npos)
+            continue;
+          if (arg.find("sanitize") != std::string::npos)
+            continue;
 
-      // Skip debug info generation flags (not needed, slow down codegen)
-      if (arg == "-g" || arg == "-g2" || arg == "-g3")
-        continue;
-      if (arg == "-gcolumn-info")
-        continue;
-      if (arg == "-fstandalone-debug")
-        continue;
-      if (arg.find("-gcodeview") != std::string::npos)
-        continue;
-      if (arg.find("-gdwarf") != std::string::npos)
-        continue;
+          // Skip debug info generation flags (not needed, slow down codegen)
+          if (arg == "-g" || arg == "-g2" || arg == "-g3")
+            continue;
+          if (arg == "-gcolumn-info")
+            continue;
+          if (arg == "-fstandalone-debug")
+            continue;
+          if (arg.find("-gcodeview") != std::string::npos)
+            continue;
+          if (arg.find("-gdwarf") != std::string::npos)
+            continue;
 
-      // Skip stack protector (not needed for instrumentation)
-      if (arg.find("-fstack-protector") != std::string::npos)
-        continue;
+          // Skip stack protector (not needed for instrumentation)
+          if (arg.find("-fstack-protector") != std::string::npos)
+            continue;
 
-      // Skip frame pointer flags
-      if (arg.find("-fno-omit-frame-pointer") != std::string::npos)
-        continue;
-      if (arg.find("-fomit-frame-pointer") != std::string::npos)
-        continue;
+          // Skip frame pointer flags
+          if (arg.find("-fno-omit-frame-pointer") != std::string::npos)
+            continue;
+          if (arg.find("-fomit-frame-pointer") != std::string::npos)
+            continue;
 
-      // Skip optimization-related debug flags
-      if (arg == "-fno-inline")
-        continue;
-      if (arg == "-fno-eliminate-unused-debug-types")
-        continue;
+          // Skip optimization-related debug flags
+          if (arg == "-fno-inline")
+            continue;
+          if (arg == "-fno-eliminate-unused-debug-types")
+            continue;
 
-      result.push_back(arg);
-    }
+          result.push_back(arg);
+        }
 
-    // NOTE: -w flag removed - it was causing "no such file or directory" errors with LibTooling
-    // Warnings are already suppressed by the stripped flags above
+        // NOTE: -w flag removed - it was causing "no such file or directory"
+        // errors with LibTooling Warnings are already suppressed by the
+        // stripped flags above
 
-    return result;
-  };
+        return result;
+      };
   tool.appendArgumentsAdjuster(stripUnnecessaryFlags);
 
-  InstrumentationActionFactory actionFactory(outputDir, inputRoot, !FileIncludeFilters.empty(), !FunctionIncludeFilters.empty(), logMacroInvocations, logMacroExpansions);
+  InstrumentationActionFactory actionFactory(
+      outputDir, inputRoot, !FileIncludeFilters.empty(),
+      !FunctionIncludeFilters.empty(), logMacroInvocations, logMacroExpansions);
   const int executionResult = tool.run(&actionFactory);
   if (executionResult != 0) {
     llvm::errs() << "Instrumenter failed with code " << executionResult << "\n";

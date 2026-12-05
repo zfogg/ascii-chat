@@ -1,9 +1,9 @@
+#include <ascii-chat/tests/logging.h>
+#include <ascii-chat/util/time.h>
+#include <ascii-chat/video/ascii/common.h>
 #include <catch2/catch_test_macros.hpp>
 #include <libplatform/atomic.h>
 #include <libplatform/thread.h>
-#include <ascii-chat/util/time.h>
-#include <ascii-chat/video/ascii/common.h>
-#include <ascii-chat/tests/logging.h>
 
 typedef struct {
   atomic_t *ready, *start;
@@ -19,15 +19,14 @@ static void *open_palette(void *argument) {
   return NULL;
 }
 
-static void setup(void) {
-  log_init(NULL, LOG_FATAL, false, false);
-}
+static void setup(void) { log_init(NULL, LOG_FATAL, false, false); }
 static void cleanup(void) {
   simd_caches_destroy_all();
   log_destroy();
 }
 
-TEST_CASE("palette_init/concurrent_first_renderers_observe_a_complete_cache", "[palette_init] [unit]") {
+TEST_CASE("palette_init/concurrent_first_renderers_observe_a_complete_cache",
+          "[palette_init] [unit]") {
   for (unsigned round = 0; round < 20; round++) {
     simd_caches_destroy_all();
     atomic_t ready = {0}, start = {0};
@@ -35,7 +34,8 @@ TEST_CASE("palette_init/concurrent_first_renderers_observe_a_complete_cache", "[
     platform_thread_t threads[8];
     for (unsigned i = 0; i < 8; i++) {
       workers[i] = (palette_worker_t){.ready = &ready, .start = &start};
-      REQUIRE((platform_thread_create(&threads[i], "palette-init", open_palette, &workers[i])) == (0));
+      REQUIRE((platform_thread_create(&threads[i], "palette-init", open_palette,
+                                      &workers[i])) == (0));
     }
     uint64_t deadline = time_get_ns() + 5 * NS_PER_SEC_INT;
     while (atomic_load_u64(&ready) != 8 && time_get_ns() < deadline)

@@ -23,14 +23,15 @@
 
 #include <ascii-chat/network/webrtc/stun.h>
 #include <ascii-chat/network/webrtc/turn.h>
-#include <ascii-chat/util/url.h>
 #include <ascii-chat/tests/logging.h>
 #include <ascii-chat/util/pcre2.h>
+#include <ascii-chat/util/url.h>
 #include <string.h>
 
 /* ============================================================================
  * Test Data Structures
- * ============================================================================ */
+ * ============================================================================
+ */
 
 typedef struct {
   char url[512];
@@ -39,13 +40,18 @@ typedef struct {
 
 /* ============================================================================
  * Test Helpers
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static void cleanup(void) {}
 
 // Keep each category isolated without spawning a process for every table row.
-TEST_CASE("url_validator/diagnostic_redaction_hides_credentials_and_query_values", "[url_validator] [unit]") {
-  char text[] = "Fetch https://alice:secret@example.com/media?token=private#fragment and http://other/path";
+TEST_CASE(
+    "url_validator/diagnostic_redaction_hides_credentials_and_query_values",
+    "[url_validator] [unit]") {
+  char text[] =
+      "Fetch https://alice:secret@example.com/media?token=private#fragment and "
+      "http://other/path";
   url_redact_diagnostic(text, false);
   REQUIRE((strstr(text, "alice")) == nullptr);
   REQUIRE((strstr(text, "secret")) == nullptr);
@@ -55,7 +61,8 @@ TEST_CASE("url_validator/diagnostic_redaction_hides_credentials_and_query_values
   REQUIRE((strstr(text, "http://other/path")) != nullptr);
 }
 
-TEST_CASE("url_validator/diagnostic_redaction_handles_truncated_authority", "[url_validator] [unit]") {
+TEST_CASE("url_validator/diagnostic_redaction_handles_truncated_authority",
+          "[url_validator] [unit]") {
   char text[] = "Fetch https://alice:secr";
   url_redact_diagnostic(text, true);
   REQUIRE((strstr(text, "alice")) == nullptr);
@@ -81,7 +88,8 @@ static void assert_url_invalid(const char *url, const char *note) {
 
 /* ============================================================================
  * Test Suite: Bynens Benchmark - Should Match
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static url_test_case_t bynens_valid_urls[] = {
     // Basic URLs
@@ -113,7 +121,8 @@ static url_test_case_t bynens_valid_urls[] = {
 };
 
 TEST_CASE("url_validator/bynens_valid", "[url_validator] [unit]") {
-  for (size_t i = 0; i < sizeof(bynens_valid_urls) / sizeof(bynens_valid_urls[0]); ++i) {
+  for (size_t i = 0;
+       i < sizeof(bynens_valid_urls) / sizeof(bynens_valid_urls[0]); ++i) {
     const url_test_case_t *test = &bynens_valid_urls[i];
     assert_url_valid(test->url, test->note);
   }
@@ -121,7 +130,8 @@ TEST_CASE("url_validator/bynens_valid", "[url_validator] [unit]") {
 
 /* ============================================================================
  * Test Suite: Bynens Benchmark - Should NOT Match
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static url_test_case_t bynens_invalid_urls[] = {
     // Malformed
@@ -152,7 +162,8 @@ static url_test_case_t bynens_invalid_urls[] = {
 };
 
 TEST_CASE("url_validator/bynens_invalid", "[url_validator] [unit]") {
-  for (size_t i = 0; i < sizeof(bynens_invalid_urls) / sizeof(bynens_invalid_urls[0]); ++i) {
+  for (size_t i = 0;
+       i < sizeof(bynens_invalid_urls) / sizeof(bynens_invalid_urls[0]); ++i) {
     const url_test_case_t *test = &bynens_invalid_urls[i];
     assert_url_invalid(test->url, test->note);
   }
@@ -160,7 +171,8 @@ TEST_CASE("url_validator/bynens_invalid", "[url_validator] [unit]") {
 
 /* ============================================================================
  * Test Suite: Bare Hostnames (localhost, LAN devices)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static url_test_case_t bare_hostname_urls[] = {
     // Localhost
@@ -185,7 +197,8 @@ static url_test_case_t bare_hostname_urls[] = {
 };
 
 TEST_CASE("url_validator/bare_hostnames", "[url_validator] [unit]") {
-  for (size_t i = 0; i < sizeof(bare_hostname_urls) / sizeof(bare_hostname_urls[0]); ++i) {
+  for (size_t i = 0;
+       i < sizeof(bare_hostname_urls) / sizeof(bare_hostname_urls[0]); ++i) {
     const url_test_case_t *test = &bare_hostname_urls[i];
     assert_url_valid(test->url, test->note);
   }
@@ -193,7 +206,8 @@ TEST_CASE("url_validator/bare_hostnames", "[url_validator] [unit]") {
 
 /* ============================================================================
  * Test Suite: Domains and Labels
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static url_test_case_t domain_urls[] = {
     // Basic
@@ -236,7 +250,8 @@ TEST_CASE("url_validator/domains", "[url_validator] [unit]") {
 
 /* ============================================================================
  * Test Suite: TLDs (gTLDs, ccTLDs, IDN)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static url_test_case_t tld_urls[] = {
     // Classic gTLDs
@@ -285,7 +300,8 @@ TEST_CASE("url_validator/tlds", "[url_validator] [unit]") {
 
 /* ============================================================================
  * Test Suite: Fragments
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static url_test_case_t fragment_urls[] = {
     {"http://example.com#", "empty fragment"},
@@ -299,7 +315,8 @@ static url_test_case_t fragment_urls[] = {
 };
 
 TEST_CASE("url_validator/fragments", "[url_validator] [unit]") {
-  for (size_t i = 0; i < sizeof(fragment_urls) / sizeof(fragment_urls[0]); ++i) {
+  for (size_t i = 0; i < sizeof(fragment_urls) / sizeof(fragment_urls[0]);
+       ++i) {
     const url_test_case_t *test = &fragment_urls[i];
     assert_url_valid(test->url, test->note);
   }
@@ -307,7 +324,8 @@ TEST_CASE("url_validator/fragments", "[url_validator] [unit]") {
 
 /* ============================================================================
  * Test Suite: Queries
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static url_test_case_t query_urls[] = {
     {"http://example.com?q=1", "simple query"},
@@ -328,7 +346,8 @@ TEST_CASE("url_validator/queries", "[url_validator] [unit]") {
 
 /* ============================================================================
  * Test Suite: Paths
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static url_test_case_t path_urls[] = {
     {"http://example.com/", "root path"},
@@ -351,7 +370,8 @@ TEST_CASE("url_validator/paths", "[url_validator] [unit]") {
 
 /* ============================================================================
  * Test Suite: IPv4 - Valid Addresses
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static url_test_case_t ipv4_valid_urls[] = {
     // Public valid
@@ -406,7 +426,8 @@ static url_test_case_t ipv4_valid_urls[] = {
 };
 
 TEST_CASE("url_validator/ipv4_valid", "[url_validator] [unit]") {
-  for (size_t i = 0; i < sizeof(ipv4_valid_urls) / sizeof(ipv4_valid_urls[0]); ++i) {
+  for (size_t i = 0; i < sizeof(ipv4_valid_urls) / sizeof(ipv4_valid_urls[0]);
+       ++i) {
     const url_test_case_t *test = &ipv4_valid_urls[i];
     assert_url_valid(test->url, test->note);
   }
@@ -414,7 +435,8 @@ TEST_CASE("url_validator/ipv4_valid", "[url_validator] [unit]") {
 
 /* ============================================================================
  * Test Suite: IPv6 - Valid Addresses
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static url_test_case_t ipv6_urls[] = {
     // Standard forms
@@ -451,7 +473,8 @@ TEST_CASE("url_validator/ipv6", "[url_validator] [unit]") {
 
 /* ============================================================================
  * Test Suite: IPv6 - Invalid (Unbracketed)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static url_test_case_t ipv6_invalid_urls[] = {
     {"http://2001:db8::1", "unbracketed IPv6"},
@@ -465,7 +488,8 @@ static url_test_case_t ipv6_invalid_urls[] = {
 };
 
 TEST_CASE("url_validator/ipv6_invalid", "[url_validator] [unit]") {
-  for (size_t i = 0; i < sizeof(ipv6_invalid_urls) / sizeof(ipv6_invalid_urls[0]); ++i) {
+  for (size_t i = 0;
+       i < sizeof(ipv6_invalid_urls) / sizeof(ipv6_invalid_urls[0]); ++i) {
     const url_test_case_t *test = &ipv6_invalid_urls[i];
     assert_url_invalid(test->url, test->note);
   }
@@ -473,7 +497,8 @@ TEST_CASE("url_validator/ipv6_invalid", "[url_validator] [unit]") {
 
 /* ============================================================================
  * Test Suite: Ports
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static url_test_case_t port_urls[] = {
     {"http://example.com:1", "port 1"},
@@ -497,15 +522,23 @@ TEST_CASE("url_validator/ports_valid", "[url_validator] [unit]") {
 
 /* ============================================================================
  * Test Suite: Ports - Invalid
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static url_test_case_t port_invalid_urls[] = {
-    {"http://example.com:", "colon no port"},   {"http://example.com:abc", "non-numeric port"}, {"http://example.com:-8080", "negative port"}, {"http://example.com:8080a", "alphanumeric port"},
-    {"http://example.com:-1", "negative port"}, {"http://example.com:8a", "hex port"},          {"http://example.com:8.0", "float port"},      {"http://example.com:80 ", "space after port"},
+    {"http://example.com:", "colon no port"},
+    {"http://example.com:abc", "non-numeric port"},
+    {"http://example.com:-8080", "negative port"},
+    {"http://example.com:8080a", "alphanumeric port"},
+    {"http://example.com:-1", "negative port"},
+    {"http://example.com:8a", "hex port"},
+    {"http://example.com:8.0", "float port"},
+    {"http://example.com:80 ", "space after port"},
 };
 
 TEST_CASE("url_validator/ports_invalid", "[url_validator] [unit]") {
-  for (size_t i = 0; i < sizeof(port_invalid_urls) / sizeof(port_invalid_urls[0]); ++i) {
+  for (size_t i = 0;
+       i < sizeof(port_invalid_urls) / sizeof(port_invalid_urls[0]); ++i) {
     const url_test_case_t *test = &port_invalid_urls[i];
     assert_url_invalid(test->url, test->note);
   }
@@ -513,7 +546,8 @@ TEST_CASE("url_validator/ports_invalid", "[url_validator] [unit]") {
 
 /* ============================================================================
  * Test Suite: Userinfo
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static url_test_case_t userinfo_urls[] = {
     {"http://user@example.com", "user only"},
@@ -528,7 +562,8 @@ static url_test_case_t userinfo_urls[] = {
 };
 
 TEST_CASE("url_validator/userinfo", "[url_validator] [unit]") {
-  for (size_t i = 0; i < sizeof(userinfo_urls) / sizeof(userinfo_urls[0]); ++i) {
+  for (size_t i = 0; i < sizeof(userinfo_urls) / sizeof(userinfo_urls[0]);
+       ++i) {
     const url_test_case_t *test = &userinfo_urls[i];
     assert_url_valid(test->url, test->note);
   }
@@ -536,15 +571,22 @@ TEST_CASE("url_validator/userinfo", "[url_validator] [unit]") {
 
 /* ============================================================================
  * Test Suite: Schemes
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static url_test_case_t scheme_valid_urls[] = {
-    {"http://example.com", "http"},       {"https://example.com", "https"},  {"HTTP://EXAMPLE.COM", "HTTP uppercase"},  {"HTTPS://EXAMPLE.COM", "HTTPS uppercase"},
-    {"Http://Example.com", "mixed case"}, {"ws://example.com", "websocket"}, {"wss://example.com", "websocket secure"},
+    {"http://example.com", "http"},
+    {"https://example.com", "https"},
+    {"HTTP://EXAMPLE.COM", "HTTP uppercase"},
+    {"HTTPS://EXAMPLE.COM", "HTTPS uppercase"},
+    {"Http://Example.com", "mixed case"},
+    {"ws://example.com", "websocket"},
+    {"wss://example.com", "websocket secure"},
 };
 
 TEST_CASE("url_validator/schemes_valid", "[url_validator] [unit]") {
-  for (size_t i = 0; i < sizeof(scheme_valid_urls) / sizeof(scheme_valid_urls[0]); ++i) {
+  for (size_t i = 0;
+       i < sizeof(scheme_valid_urls) / sizeof(scheme_valid_urls[0]); ++i) {
     const url_test_case_t *test = &scheme_valid_urls[i];
     assert_url_valid(test->url, test->note);
   }
@@ -577,7 +619,8 @@ static url_test_case_t scheme_invalid_urls[] = {
 };
 
 TEST_CASE("url_validator/schemes_invalid", "[url_validator] [unit]") {
-  for (size_t i = 0; i < sizeof(scheme_invalid_urls) / sizeof(scheme_invalid_urls[0]); ++i) {
+  for (size_t i = 0;
+       i < sizeof(scheme_invalid_urls) / sizeof(scheme_invalid_urls[0]); ++i) {
     const url_test_case_t *test = &scheme_invalid_urls[i];
     assert_url_invalid(test->url, test->note);
   }
@@ -585,7 +628,8 @@ TEST_CASE("url_validator/schemes_invalid", "[url_validator] [unit]") {
 
 /* ============================================================================
  * Test Suite: Malformed URLs
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static url_test_case_t malformed_urls[] = {
     {"", "empty string"},
@@ -624,7 +668,8 @@ static url_test_case_t malformed_urls[] = {
 };
 
 TEST_CASE("url_validator/malformed", "[url_validator] [unit]") {
-  for (size_t i = 0; i < sizeof(malformed_urls) / sizeof(malformed_urls[0]); ++i) {
+  for (size_t i = 0; i < sizeof(malformed_urls) / sizeof(malformed_urls[0]);
+       ++i) {
     const url_test_case_t *test = &malformed_urls[i];
     assert_url_invalid(test->url, test->note);
   }
@@ -632,7 +677,8 @@ TEST_CASE("url_validator/malformed", "[url_validator] [unit]") {
 
 /* ============================================================================
  * Test Suite: Schemeless URLs (Bare Domains)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static url_test_case_t schemeless_valid_urls[] = {
     {"example.com", "bare domain (defaults to http)"},
@@ -651,19 +697,27 @@ static url_test_case_t schemeless_valid_urls[] = {
 };
 
 TEST_CASE("url_validator/schemeless_valid", "[url_validator] [unit]") {
-  for (size_t i = 0; i < sizeof(schemeless_valid_urls) / sizeof(schemeless_valid_urls[0]); ++i) {
+  for (size_t i = 0;
+       i < sizeof(schemeless_valid_urls) / sizeof(schemeless_valid_urls[0]);
+       ++i) {
     const url_test_case_t *test = &schemeless_valid_urls[i];
     assert_url_valid(test->url, test->note);
   }
 }
 
 static url_test_case_t schemeless_invalid_urls[] = {
-    {"//example.com", "protocol-relative"}, {"//www.example.com", "protocol-relative www"},  {"///example.com", "triple slash"},
-    {"////example.com", "quad slash"},      {"user@example.com", "ambiguous email address"}, {"user:pass@example.com", "userinfo requires scheme"},
+    {"//example.com", "protocol-relative"},
+    {"//www.example.com", "protocol-relative www"},
+    {"///example.com", "triple slash"},
+    {"////example.com", "quad slash"},
+    {"user@example.com", "ambiguous email address"},
+    {"user:pass@example.com", "userinfo requires scheme"},
 };
 
 TEST_CASE("url_validator/schemeless_invalid", "[url_validator] [unit]") {
-  for (size_t i = 0; i < sizeof(schemeless_invalid_urls) / sizeof(schemeless_invalid_urls[0]); ++i) {
+  for (size_t i = 0;
+       i < sizeof(schemeless_invalid_urls) / sizeof(schemeless_invalid_urls[0]);
+       ++i) {
     const url_test_case_t *test = &schemeless_invalid_urls[i];
     assert_url_invalid(test->url, test->note);
   }
@@ -671,7 +725,8 @@ TEST_CASE("url_validator/schemeless_invalid", "[url_validator] [unit]") {
 
 /* ============================================================================
  * Test Suite: Invalid IPv4
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static url_test_case_t ipv4_invalid_urls[] = {
     {"http://1.1.1", "three octets"},
@@ -692,7 +747,8 @@ static url_test_case_t ipv4_invalid_urls[] = {
 };
 
 TEST_CASE("url_validator/ipv4_invalid", "[url_validator] [unit]") {
-  for (size_t i = 0; i < sizeof(ipv4_invalid_urls) / sizeof(ipv4_invalid_urls[0]); ++i) {
+  for (size_t i = 0;
+       i < sizeof(ipv4_invalid_urls) / sizeof(ipv4_invalid_urls[0]); ++i) {
     const url_test_case_t *test = &ipv4_invalid_urls[i];
     assert_url_invalid(test->url, test->note);
   }
@@ -700,7 +756,8 @@ TEST_CASE("url_validator/ipv4_invalid", "[url_validator] [unit]") {
 
 /* ============================================================================
  * Test Suite: Spaces and Whitespace
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static url_test_case_t whitespace_urls[] = {
     {"http://exam ple.com", "space in host"},
@@ -722,7 +779,8 @@ static url_test_case_t whitespace_urls[] = {
 };
 
 TEST_CASE("url_validator/whitespace", "[url_validator] [unit]") {
-  for (size_t i = 0; i < sizeof(whitespace_urls) / sizeof(whitespace_urls[0]); ++i) {
+  for (size_t i = 0; i < sizeof(whitespace_urls) / sizeof(whitespace_urls[0]);
+       ++i) {
     const url_test_case_t *test = &whitespace_urls[i];
     assert_url_invalid(test->url, test->note);
   }
@@ -730,7 +788,8 @@ TEST_CASE("url_validator/whitespace", "[url_validator] [unit]") {
 
 /* ============================================================================
  * Test Suite: Invalid Characters
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static url_test_case_t invalid_char_urls[] = {
     {"http://exam\x01ple.com", "control character in host"},
@@ -748,7 +807,8 @@ static url_test_case_t invalid_char_urls[] = {
 };
 
 TEST_CASE("url_validator/invalid_characters", "[url_validator] [unit]") {
-  for (size_t i = 0; i < sizeof(invalid_char_urls) / sizeof(invalid_char_urls[0]); ++i) {
+  for (size_t i = 0;
+       i < sizeof(invalid_char_urls) / sizeof(invalid_char_urls[0]); ++i) {
     const url_test_case_t *test = &invalid_char_urls[i];
     assert_url_invalid(test->url, test->note);
   }
@@ -756,13 +816,15 @@ TEST_CASE("url_validator/invalid_characters", "[url_validator] [unit]") {
 
 /* ============================================================================
  * Test Suite: Real-World Integration Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static url_test_case_t integration_urls[] = {
     // GitHub
     {"https://github.com/user/repo", "GitHub repo"},
     {"https://github.com/user/repo/issues/123", "GitHub issue"},
-    {"https://raw.githubusercontent.com/user/repo/master/README.md", "GitHub raw"},
+    {"https://raw.githubusercontent.com/user/repo/master/README.md",
+     "GitHub raw"},
 
     // YouTube
     {"https://www.youtube.com/watch?v=dQw4w9WgXcQ", "YouTube video"},
@@ -789,7 +851,8 @@ static url_test_case_t integration_urls[] = {
 };
 
 TEST_CASE("url_validator/integration", "[url_validator] [unit]") {
-  for (size_t i = 0; i < sizeof(integration_urls) / sizeof(integration_urls[0]); ++i) {
+  for (size_t i = 0; i < sizeof(integration_urls) / sizeof(integration_urls[0]);
+       ++i) {
     const url_test_case_t *test = &integration_urls[i];
     assert_url_valid(test->url, test->note);
   }
@@ -797,7 +860,8 @@ TEST_CASE("url_validator/integration", "[url_validator] [unit]") {
 
 /* ============================================================================
  * Test Suite: TCP URLs
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static url_test_case_t tcp_urls[] = {
     // Basic TCP URLs
@@ -836,7 +900,8 @@ TEST_CASE("url_validator/tcp_urls", "[url_validator] [unit]") {
 
 /* ============================================================================
  * Test Suite: TCP URL Detection
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("url_validator/tcp_detection_url_is_tcp", "[url_validator] [unit]") {
   // Test url_is_tcp()
@@ -848,7 +913,8 @@ TEST_CASE("url_validator/tcp_detection_url_is_tcp", "[url_validator] [unit]") {
   REQUIRE(!(url_is_tcp("ws://example.com:8000")));
 }
 
-TEST_CASE("url_validator/tcp_detection_url_looks_like_tcp", "[url_validator] [unit]") {
+TEST_CASE("url_validator/tcp_detection_url_looks_like_tcp",
+          "[url_validator] [unit]") {
   // Test url_looks_like_tcp() - fast check without full parsing
   REQUIRE(url_looks_like_tcp("tcp://example.com:5000"));
   REQUIRE(url_looks_like_tcp("TCP://EXAMPLE.COM:5000"));
@@ -857,7 +923,8 @@ TEST_CASE("url_validator/tcp_detection_url_looks_like_tcp", "[url_validator] [un
   REQUIRE(!(url_looks_like_tcp("http:///example.com:5000")));
 }
 
-TEST_CASE("url_validator/tcp_detection_url_is_tcp_scheme", "[url_validator] [unit]") {
+TEST_CASE("url_validator/tcp_detection_url_is_tcp_scheme",
+          "[url_validator] [unit]") {
   // Test url_is_tcp_scheme()
   REQUIRE(url_is_tcp_scheme("tcp"));
   REQUIRE(url_is_tcp_scheme("TCP"));
@@ -869,15 +936,17 @@ TEST_CASE("url_validator/tcp_detection_url_is_tcp_scheme", "[url_validator] [uni
 
 /* ============================================================================
  * Test Suite: Edge Cases
- * ============================================================================ */
+ * ============================================================================
+ */
 // Use verbose logging with debug level enabled and stdout/stderr not disabled
 
 TEST_CASE("url_validator/edge_cases_very_long_url", "[url_validator] [unit]") {
   // Construct a very long but valid URL
-  const char *long_url = "https://example.com/path/to/resource?param1=value1&param2=value2"
-                         "&param3=value3&param4=value4&param5=value5&param6=value6"
-                         "&param7=value7&param8=value8&param9=value9&param10=value10"
-                         "#section-with-long-fragment-name";
+  const char *long_url =
+      "https://example.com/path/to/resource?param1=value1&param2=value2"
+      "&param3=value3&param4=value4&param5=value5&param6=value6"
+      "&param7=value7&param8=value8&param9=value9&param10=value10"
+      "#section-with-long-fragment-name";
   assert_url_valid(long_url, "very long URL");
 }
 
@@ -894,13 +963,15 @@ static url_test_case_t edge_case_urls[] = {
 };
 
 TEST_CASE("url_validator/edge_cases", "[url_validator] [unit]") {
-  for (size_t i = 0; i < sizeof(edge_case_urls) / sizeof(edge_case_urls[0]); ++i) {
+  for (size_t i = 0; i < sizeof(edge_case_urls) / sizeof(edge_case_urls[0]);
+       ++i) {
     const url_test_case_t *test = &edge_case_urls[i];
     assert_url_valid(test->url, test->note);
   }
 }
 
-TEST_CASE("url_validator/normalized_schemeless_url_byte_boundary", "[url_validator] [unit]") {
+TEST_CASE("url_validator/normalized_schemeless_url_byte_boundary",
+          "[url_validator] [unit]") {
   char input[URL_BUFFER_SIZE];
   const char *prefix = "example.com/";
   size_t limit = MAX_URL_LENGTH - strlen("http://");
@@ -918,7 +989,10 @@ TEST_CASE("url_validator/normalized_schemeless_url_byte_boundary", "[url_validat
   REQUIRE((url_parse(input, &parts)) == (ERROR_INVALID_PARAM));
 }
 
-TEST_CASE("url_validator/explicit_url_retains_allocated_component_support_beyond_scratch_limit", "[url_validator] [unit]") {
+TEST_CASE(
+    "url_validator/"
+    "explicit_url_retains_allocated_component_support_beyond_scratch_limit",
+    "[url_validator] [unit]") {
   char input[URL_BUFFER_SIZE + 64];
   const char *prefix = "https://example.com/";
   memcpy(input, prefix, strlen(prefix));
@@ -927,11 +1001,13 @@ TEST_CASE("url_validator/explicit_url_retains_allocated_component_support_beyond
   url_parts_t parts = {0};
   REQUIRE(url_is_valid(input));
   REQUIRE((url_parse(input, &parts)) == (ASCIICHAT_OK));
-  REQUIRE((strlen(parts.path)) == (strlen(input) - strlen("https://example.com")));
+  REQUIRE((strlen(parts.path)) ==
+          (strlen(input) - strlen("https://example.com")));
   url_parts_destroy(&parts);
 }
 
-TEST_CASE("url_validator/stun_wire_capacity_includes_terminator", "[url_validator] [unit]") {
+TEST_CASE("url_validator/stun_wire_capacity_includes_terminator",
+          "[url_validator] [unit]") {
   char url[STUN_URL_BUFFER_SIZE + 1];
   memcpy(url, "stun:", 5);
   memset(url + 5, 'a', sizeof(url) - 6);
@@ -947,7 +1023,9 @@ TEST_CASE("url_validator/stun_wire_capacity_includes_terminator", "[url_validato
   REQUIRE((sizeof(turn_server_t)) == (163));
 }
 
-TEST_CASE("url_validator/icu_normalizes_international_hosts_without_rewriting_paths", "[url_validator] [unit]") {
+TEST_CASE(
+    "url_validator/icu_normalizes_international_hosts_without_rewriting_paths",
+    "[url_validator] [unit]") {
   const struct {
     const char *input, *ascii;
   } cases[] = {{"bücher.de", "xn--bcher-kva.de"},
@@ -962,7 +1040,8 @@ TEST_CASE("url_validator/icu_normalizes_international_hosts_without_rewriting_pa
                {"xn--bcher-kva.de", "xn--bcher-kva.de"}};
   for (size_t i = 0; i < sizeof(cases) / sizeof(*cases); ++i) {
     char output[HOSTNAME_BUFFER_SIZE];
-    REQUIRE((hostname_to_ascii(cases[i].input, output, sizeof(output))) == (ASCIICHAT_OK));
+    REQUIRE((hostname_to_ascii(cases[i].input, output, sizeof(output))) ==
+            (ASCIICHAT_OK));
     REQUIRE(std::strcmp((output), (cases[i].ascii)) == 0);
     char url[URL_BUFFER_SIZE];
     snprintf(url, sizeof(url), "https://%s/日本語?q=café#été", cases[i].input);
@@ -975,24 +1054,30 @@ TEST_CASE("url_validator/icu_normalizes_international_hosts_without_rewriting_pa
   }
 }
 
-TEST_CASE("url_validator/icu_rejects_invalid_names_and_preserves_output_on_error", "[url_validator] [unit]") {
+TEST_CASE(
+    "url_validator/icu_rejects_invalid_names_and_preserves_output_on_error",
+    "[url_validator] [unit]") {
   const char *invalid[] = {"\xC3\x28", "xn--.de", "a..de",
                            "a\xE2\x80\x8D"
                            "b.de",
                            "אa.de"};
   for (size_t i = 0; i < sizeof(invalid) / sizeof(*invalid); ++i) {
     char output[HOSTNAME_BUFFER_SIZE] = "unchanged";
-    REQUIRE((hostname_to_ascii(invalid[i], output, sizeof(output))) == (ERROR_INVALID_PARAM));
+    REQUIRE((hostname_to_ascii(invalid[i], output, sizeof(output))) ==
+            (ERROR_INVALID_PARAM));
     REQUIRE(std::strcmp((output), ("unchanged")) == 0);
   }
   char output[17] = "unchanged";
-  REQUIRE((hostname_to_ascii("bücher.de", output, sizeof(output) - 1)) == (ERROR_INVALID_PARAM));
+  REQUIRE((hostname_to_ascii("bücher.de", output, sizeof(output) - 1)) ==
+          (ERROR_INVALID_PARAM));
   REQUIRE(std::strcmp((output), ("unchanged")) == 0);
-  REQUIRE((hostname_to_ascii("bücher.de", output, sizeof(output))) == (ASCIICHAT_OK));
+  REQUIRE((hostname_to_ascii("bücher.de", output, sizeof(output))) ==
+          (ASCIICHAT_OK));
   REQUIRE(std::strcmp((output), ("xn--bcher-kva.de")) == 0);
 }
 
-TEST_CASE("url_validator/icu_checks_dns_label_bytes_after_punycode_expansion", "[url_validator] [unit]") {
+TEST_CASE("url_validator/icu_checks_dns_label_bytes_after_punycode_expansion",
+          "[url_validator] [unit]") {
   char host[128], output[HOSTNAME_BUFFER_SIZE];
   for (size_t i = 0; i < 58; ++i) {
     host[2 * i] = (char)0xC3;
@@ -1004,14 +1089,19 @@ TEST_CASE("url_validator/icu_checks_dns_label_bytes_after_punycode_expansion", "
   host[114] = (char)0xC3;
   host[115] = (char)0xBC;
   host[116] = '\0';
-  REQUIRE((hostname_to_ascii(host, output, sizeof(output))) == (ERROR_INVALID_PARAM));
+  REQUIRE((hostname_to_ascii(host, output, sizeof(output))) ==
+          (ERROR_INVALID_PARAM));
 }
 
-TEST_CASE("url_validator/explicit_port_bounds_are_not_confused_with_missing_port", "[url_validator] [unit]") {
-  const char *valid[] = {"ws://example.com", "ws://example.com:1", "wss://example.com:65535"};
+TEST_CASE(
+    "url_validator/explicit_port_bounds_are_not_confused_with_missing_port",
+    "[url_validator] [unit]") {
+  const char *valid[] = {"ws://example.com", "ws://example.com:1",
+                         "wss://example.com:65535"};
   for (size_t i = 0; i < sizeof(valid) / sizeof(*valid); ++i)
     REQUIRE(url_is_valid(valid[i]));
-  const char *invalid[] = {"ws://example.com:0", "wss://example.com:0", "ws://example.com:65536"};
+  const char *invalid[] = {"ws://example.com:0", "wss://example.com:0",
+                           "ws://example.com:65536"};
   for (size_t i = 0; i < sizeof(invalid) / sizeof(*invalid); ++i) {
     url_parts_t parts = {0};
     REQUIRE(!(url_is_valid(invalid[i])));

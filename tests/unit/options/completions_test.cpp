@@ -4,12 +4,11 @@
  * @brief Tests for shell completion generation
  */
 
-
+#include <ascii-chat/common.h>
 #include <ascii-chat/options/completions/completions.h>
+#include <ascii-chat/options/registry.h>
 #include <stdio.h>
 #include <string.h>
-#include <ascii-chat/common.h>
-#include <ascii-chat/options/registry.h>
 TEST_CASE("completions/parse_shell_name_bash", "[completions] [unit]") {
   completion_format_t format = completions_parse_shell_name("bash");
   REQUIRE((format) == (COMPLETION_FORMAT_BASH));
@@ -30,7 +29,8 @@ TEST_CASE("completions/parse_shell_name_powershell", "[completions] [unit]") {
   REQUIRE((format) == (COMPLETION_FORMAT_POWERSHELL));
 }
 
-TEST_CASE("completions/parse_shell_name_case_insensitive", "[completions] [unit]") {
+TEST_CASE("completions/parse_shell_name_case_insensitive",
+          "[completions] [unit]") {
   completion_format_t format = completions_parse_shell_name("BASH");
   REQUIRE((format) == (COMPLETION_FORMAT_BASH));
 }
@@ -90,30 +90,38 @@ TEST_CASE("completions/roundtrip_fish", "[completions] [unit]") {
 }
 
 TEST_CASE("completions/generate_bash_to_stdout", "[completions] [unit]") {
-  asciichat_error_t result = completions_generate_for_shell(COMPLETION_FORMAT_BASH, stdout);
+  asciichat_error_t result =
+      completions_generate_for_shell(COMPLETION_FORMAT_BASH, stdout);
   REQUIRE((result) == (ASCIICHAT_OK));
 }
 
 TEST_CASE("completions/generate_fish_to_stdout", "[completions] [unit]") {
-  asciichat_error_t result = completions_generate_for_shell(COMPLETION_FORMAT_FISH, stdout);
+  asciichat_error_t result =
+      completions_generate_for_shell(COMPLETION_FORMAT_FISH, stdout);
   REQUIRE((result) == (ASCIICHAT_OK));
 }
 
 TEST_CASE("completions/generate_null_output", "[completions] [unit]") {
-  asciichat_error_t result = completions_generate_for_shell(COMPLETION_FORMAT_BASH, NULL);
+  asciichat_error_t result =
+      completions_generate_for_shell(COMPLETION_FORMAT_BASH, NULL);
   REQUIRE((result) != (ASCIICHAT_OK));
 }
 
 TEST_CASE("completions/generate_invalid_format", "[completions] [unit]") {
-  asciichat_error_t result = completions_generate_for_shell(COMPLETION_FORMAT_UNKNOWN, stdout);
+  asciichat_error_t result =
+      completions_generate_for_shell(COMPLETION_FORMAT_UNKNOWN, stdout);
   REQUIRE((result) != (ASCIICHAT_OK));
 }
 
-TEST_CASE("completions/mcp_mode_registry_includes_transport_and_bind_options", "[completions] [unit]") {
+TEST_CASE("completions/mcp_mode_registry_includes_transport_and_bind_options",
+          "[completions] [unit]") {
   size_t count = 0;
-  const option_descriptor_t *options = options_registry_get_for_display(MODE_MCP_SERVER, false, &count);
+  const option_descriptor_t *options =
+      options_registry_get_for_display(MODE_MCP_SERVER, false, &count);
   REQUIRE((options) != nullptr);
-  const char *required[] = {"transport", "server", "http-origin", "tls-cert", "tls-key", "tls-key-password", "port", "address", "address6"};
+  const char *required[] = {"transport", "server",  "http-origin",
+                            "tls-cert",  "tls-key", "tls-key-password",
+                            "port",      "address", "address6"};
   for (size_t r = 0; r < sizeof(required) / sizeof(required[0]); r++) {
     bool found = false;
     for (size_t i = 0; i < count; i++) {

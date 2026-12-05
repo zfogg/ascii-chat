@@ -1308,8 +1308,7 @@ int main(int argc, char *argv[]) {
 
     // This is a service-launch directive, not an application option. Remove
     // it before passing the otherwise-normal command line to the mode parser.
-    memmove(&argv[i], &argv[i + 1],
-            (size_t)(argc - i - 1) * sizeof(argv[0]));
+    memmove(&argv[i], &argv[i + 1], (size_t)(argc - i - 1) * sizeof(argv[0]));
     --argc;
     return windows_service_dispatch(argc, argv, run_application, signal_exit);
   }

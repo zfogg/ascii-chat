@@ -1,10 +1,12 @@
-#include <catch2/catch_approx.hpp>
-#include <catch2/catch_test_macros.hpp>
 #include <ascii-chat/audio/spectral.h>
 #include <ascii-chat/tests/logging.h>
+#include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
 #include <math.h>
 #include <string.h>
-TEST_CASE("spectral_stream/bypass_preserves_signal_latency_and_arbitrary_block_boundaries", "[spectral_stream] [unit]") {
+TEST_CASE("spectral_stream/"
+          "bypass_preserves_signal_latency_and_arbitrary_block_boundaries",
+          "[spectral_stream] [unit]") {
   const int sizes[] = {512, 1024, 2048};
   for (size_t v = 0; v < 3; ++v) {
     int n = sizes[v], count = n * 8;
@@ -20,10 +22,12 @@ TEST_CASE("spectral_stream/bypass_preserves_signal_latency_and_arbitrary_block_b
     for (int i = 0; i < count; ++i)
       input[i] = 0.5f * sinf(6.283185307f * 32 * i / n);
     memcpy(inplace, input, (size_t)count * sizeof(float));
-    REQUIRE((spectral_process(whole, input, output, (size_t)count)) == (ASCIICHAT_OK));
+    REQUIRE((spectral_process(whole, input, output, (size_t)count)) ==
+            (ASCIICHAT_OK));
     for (int i = 0; i < count; i += 137) {
       size_t length = (size_t)(count - i < 137 ? count - i : 137);
-      REQUIRE((spectral_process(chunked, inplace + i, inplace + i, length)) == (ASCIICHAT_OK));
+      REQUIRE((spectral_process(chunked, inplace + i, inplace + i, length)) ==
+              (ASCIICHAT_OK));
     }
     for (int i = 0; i < count; ++i) {
       REQUIRE((output[i]) == Catch::Approx(inplace[i]));
@@ -36,7 +40,8 @@ TEST_CASE("spectral_stream/bypass_preserves_signal_latency_and_arbitrary_block_b
     REQUIRE((spectrum[32]) == Catch::Approx(0.5f));
     spectral_reset(whole);
     memset(input, 0, (size_t)count * sizeof(float));
-    REQUIRE((spectral_process(whole, input, output, (size_t)count)) == (ASCIICHAT_OK));
+    REQUIRE((spectral_process(whole, input, output, (size_t)count)) ==
+            (ASCIICHAT_OK));
     for (int i = 0; i < count; ++i)
       REQUIRE((output[i]) == Catch::Approx(0));
     spectral_destroy(whole);
@@ -47,10 +52,13 @@ TEST_CASE("spectral_stream/bypass_preserves_signal_latency_and_arbitrary_block_b
   }
 }
 
-TEST_CASE("spectral_stream/processing_detects_pitch_and_keeps_all_effects_finite", "[spectral_stream] [unit]") {
+TEST_CASE(
+    "spectral_stream/processing_detects_pitch_and_keeps_all_effects_finite",
+    "[spectral_stream] [unit]") {
   spectral_config_t config = spectral_default_config(48000);
   config.fft_size = 2048;
-  config.compressor = config.adaptive_eq = config.pitch_correct = config.auto_gain = true;
+  config.compressor = config.adaptive_eq = config.pitch_correct =
+      config.auto_gain = true;
   spectral_processor_t *processor = NULL;
   REQUIRE((spectral_create(&config, &processor)) == (ASCIICHAT_OK));
   float input[480], output[480];
@@ -58,7 +66,8 @@ TEST_CASE("spectral_stream/processing_detects_pitch_and_keeps_all_effects_finite
   for (int block = 0; block < 80; ++block) {
     for (int i = 0; i < 480; ++i)
       input[i] = 0.5f * sinf(6.283185307f * 450 * (block * 480 + i) / 48000.0f);
-    REQUIRE((spectral_process(processor, input, output, 480)) == (ASCIICHAT_OK));
+    REQUIRE((spectral_process(processor, input, output, 480)) ==
+            (ASCIICHAT_OK));
     for (int i = 0; i < 480; ++i) {
       REQUIRE(isfinite(output[i]));
       REQUIRE((fabsf(output[i])) < (2.0f));
@@ -79,7 +88,8 @@ TEST_CASE("spectral_stream/processing_detects_pitch_and_keeps_all_effects_finite
   spectral_destroy(processor);
 }
 
-TEST_CASE("spectral_stream/invalid_configuration_and_buffers_are_rejected", "[spectral_stream] [unit]") {
+TEST_CASE("spectral_stream/invalid_configuration_and_buffers_are_rejected",
+          "[spectral_stream] [unit]") {
   spectral_config_t good = spectral_default_config(48000);
   for (int i = 0; i < 7; ++i) {
     spectral_config_t config = good;
@@ -114,8 +124,10 @@ TEST_CASE("spectral_stream/invalid_configuration_and_buffers_are_rejected", "[sp
   REQUIRE((spectral_create(&good, &processor)) == (ASCIICHAT_OK));
   float sample = 0;
   REQUIRE((spectral_process(processor, NULL, NULL, 0)) == (ASCIICHAT_OK));
-  REQUIRE((spectral_process(processor, NULL, &sample, 1)) == (ERROR_INVALID_PARAM));
-  REQUIRE((spectral_process(NULL, &sample, &sample, 1)) == (ERROR_INVALID_PARAM));
+  REQUIRE((spectral_process(processor, NULL, &sample, 1)) ==
+          (ERROR_INVALID_PARAM));
+  REQUIRE((spectral_process(NULL, &sample, &sample, 1)) ==
+          (ERROR_INVALID_PARAM));
   spectral_destroy(processor);
   spectral_destroy(NULL);
   spectral_reset(NULL);

@@ -1,4 +1,5 @@
-/* Check that ping telemetry reserves its zero and overlapping-ping sentinels. */
+/* Check that ping telemetry reserves its zero and overlapping-ping sentinels.
+ */
 #include "client/connection_internal.h"
 #include <libplatform/atomic.h>
 

@@ -1,15 +1,15 @@
+#include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators_all.hpp>
 #include <iterator>
-#include <catch2/catch_test_macros.hpp>
-#include <string.h>
+#include <limits.h>
 #include <stdint.h>
 #include <stdlib.h>
-#include <limits.h>
+#include <string.h>
 
-#include <ascii-chat/tests/logging.h>
-#include <ascii-chat/video/rgba/image.h>
-#include <ascii-chat/video/ascii/ascii.h>
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/tests/logging.h>
+#include <ascii-chat/video/ascii/ascii.h>
+#include <ascii-chat/video/rgba/image.h>
 
 // Custom init function
 void image_test_init(void) {}
@@ -23,7 +23,8 @@ void image_test_fini(void) {
 // Use TestSuite with custom init and fini
 /* ============================================================================
  * Image Creation and Destruction Tests - Parameterized
- * ============================================================================ */
+ * ============================================================================
+ */
 
 // Parameterized test for image_new with various dimension combinations
 typedef struct {
@@ -43,7 +44,8 @@ static image_new_test_case_t image_new_cases[] = {
 };
 
 TEST_CASE("image/image_new_dimensions", "[image] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(image_new_cases), std::end(image_new_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(image_new_cases), std::end(image_new_cases)));
   auto *tc = &generated_case;
   image_t *img = image_new(tc->width, tc->height);
 
@@ -75,7 +77,8 @@ TEST_CASE("image/image_destroy_multiple_times", "[image] [unit]") {
 
 /* ============================================================================
  * Image Ownership Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("image/image_new_basic", "[image] [unit]") {
   image_t *img = image_new(10, 10);
@@ -94,7 +97,8 @@ TEST_CASE("image/image_new_zero_dimensions", "[image] [unit]") {
 
 /* ============================================================================
  * Image Clear Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("image/image_clear_basic", "[image] [unit]") {
   image_t *img = image_new(10, 10);
@@ -126,7 +130,8 @@ TEST_CASE("image/image_clear_zero_dimensions", "[image] [unit]") {
   image_t *img = image_new(0, 0);
   REQUIRE((img) == nullptr);
 
-  // If image_new fails for zero dimensions, test with a valid small image instead
+  // If image_new fails for zero dimensions, test with a valid small image
+  // instead
   img = image_new(1, 1);
   REQUIRE((img) != nullptr);
 
@@ -138,7 +143,8 @@ TEST_CASE("image/image_clear_zero_dimensions", "[image] [unit]") {
 
 /* ============================================================================
  * Image Print Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("image/image_print_basic", "[image] [unit]") {
   image_t *img = image_new(2, 2);
@@ -211,7 +217,8 @@ TEST_CASE("image/image_print_zero_dimensions", "[image] [unit]") {
   image_t *img = image_new(0, 0);
   REQUIRE((img) == nullptr);
 
-  // If image_new fails for zero dimensions, test with a valid small image instead
+  // If image_new fails for zero dimensions, test with a valid small image
+  // instead
   img = image_new(1, 1);
   REQUIRE((img) != nullptr);
 
@@ -229,7 +236,8 @@ TEST_CASE("image/image_print_zero_dimensions", "[image] [unit]") {
 
 /* ============================================================================
  * Image Resize Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("image/image_resize_basic", "[image] [unit]") {
   image_t *source = image_new(4, 4);
@@ -338,7 +346,8 @@ TEST_CASE("image/image_resize_interpolation_null_dest", "[image] [unit]") {
 
 /* ============================================================================
  * Color Quantization Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("image/quantize_color_basic", "[image] [unit]") {
   int r = 255, g = 128, b = 64;
@@ -383,7 +392,8 @@ TEST_CASE("image/quantize_color_256_levels", "[image] [unit]") {
 
 /* ============================================================================
  * RGB to ANSI Color Tests - Parameterized
- * ============================================================================ */
+ * ============================================================================
+ */
 
 typedef struct {
   int r;
@@ -393,12 +403,17 @@ typedef struct {
 } rgb_color_test_case_t;
 
 static rgb_color_test_case_t rgb_color_cases[] = {
-    {255, 0, 0, "Red (255, 0, 0)"}, {0, 255, 0, "Green (0, 255, 0)"},         {0, 0, 255, "Blue (0, 0, 255)"},
-    {0, 0, 0, "Black (0, 0, 0)"},   {255, 255, 255, "White (255, 255, 255)"}, {255, 128, 64, "Mid-range orange (255, 128, 64)"},
+    {255, 0, 0, "Red (255, 0, 0)"},
+    {0, 255, 0, "Green (0, 255, 0)"},
+    {0, 0, 255, "Blue (0, 0, 255)"},
+    {0, 0, 0, "Black (0, 0, 0)"},
+    {255, 255, 255, "White (255, 255, 255)"},
+    {255, 128, 64, "Mid-range orange (255, 128, 64)"},
 };
 
 TEST_CASE("image/rgb_to_ansi_fg_variations", "[image] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(rgb_color_cases), std::end(rgb_color_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(rgb_color_cases), std::end(rgb_color_cases)));
   auto *tc = &generated_case;
   char *result = rgb_to_ansi_fg(tc->r, tc->g, tc->b);
   REQUIRE((result) != nullptr);
@@ -407,7 +422,8 @@ TEST_CASE("image/rgb_to_ansi_fg_variations", "[image] [unit]") {
 }
 
 TEST_CASE("image/rgb_to_ansi_bg_variations", "[image] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(rgb_color_cases), std::end(rgb_color_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(rgb_color_cases), std::end(rgb_color_cases)));
   auto *tc = &generated_case;
   char *result = rgb_to_ansi_bg(tc->r, tc->g, tc->b);
   REQUIRE((result) != nullptr);
@@ -416,7 +432,8 @@ TEST_CASE("image/rgb_to_ansi_bg_variations", "[image] [unit]") {
 }
 
 TEST_CASE("image/rgb_to_ansi_8bit_variations", "[image] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(rgb_color_cases), std::end(rgb_color_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(rgb_color_cases), std::end(rgb_color_cases)));
   auto *tc = &generated_case;
   int fg_code, bg_code;
   rgb_to_ansi_8bit(tc->r, tc->g, tc->b, &fg_code, &bg_code);
@@ -434,7 +451,8 @@ TEST_CASE("image/rgb_to_ansi_8bit_null_pointers", "[image] [unit]") {
 
 /* ============================================================================
  * Palette Precalculation Tests - Parameterized
- * ============================================================================ */
+ * ============================================================================
+ */
 
 typedef struct {
   float r_factor;
@@ -451,7 +469,8 @@ static precalc_palette_test_case_t precalc_palette_cases[] = {
 };
 
 TEST_CASE("image/precalc_rgb_palettes_variations", "[image] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(precalc_palette_cases), std::end(precalc_palette_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(precalc_palette_cases), std::end(precalc_palette_cases)));
   auto *tc = &generated_case;
   // Should not crash with any values
   precalc_rgb_palettes(tc->r_factor, tc->g_factor, tc->b_factor);
@@ -460,7 +479,8 @@ TEST_CASE("image/precalc_rgb_palettes_variations", "[image] [unit]") {
 
 /* ============================================================================
  * Edge Cases and Error Handling Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("image/image_operations_with_null_image", "[image] [unit]") {
   // Test operations that do handle NULL gracefully
@@ -494,7 +514,8 @@ TEST_CASE("image/image_operations_with_zero_dimensions", "[image] [unit]") {
   image_t *img = image_new(0, 0);
   REQUIRE((img) == nullptr);
 
-  // If image_new fails for zero dimensions, test with a valid small image instead
+  // If image_new fails for zero dimensions, test with a valid small image
+  // instead
   img = image_new(1, 1);
   REQUIRE((img) != nullptr);
 
@@ -510,7 +531,8 @@ TEST_CASE("image/image_operations_with_zero_dimensions", "[image] [unit]") {
   image_destroy(img);
 }
 
-TEST_CASE("image/image_memory_allocation_failure_simulation", "[image] [unit]") {
+TEST_CASE("image/image_memory_allocation_failure_simulation",
+          "[image] [unit]") {
   // This is hard to test reliably, but we can test the error handling paths
   // by using very large dimensions that might cause allocation failure
   image_t *img = image_new(SIZE_MAX, SIZE_MAX);

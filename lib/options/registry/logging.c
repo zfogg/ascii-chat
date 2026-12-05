@@ -10,10 +10,10 @@
  * @date January 2026
  */
 
+#include <options/parsers.h>
 #include <options/registry/common.h>
 #include <options/registry/metadata.h>
 #include <options/registry/mode_defaults.h>
-#include <options/parsers.h>
 
 // ============================================================================
 // LOGGING CATEGORY - Binary-level logging options
@@ -51,7 +51,8 @@ const registry_entry_t g_logging_entries[] = {
      offsetof(options_t, otel_endpoint),
      OPT_OTEL_ENDPOINT_DEFAULT,
      sizeof(((options_t *)0)->otel_endpoint),
-     "Collector base URL; enables telemetry. OTEL_EXPORTER_OTLP_PROTOCOL selects http/protobuf or grpc.",
+     "Collector base URL; enables telemetry. OTEL_EXPORTER_OTLP_PROTOCOL "
+     "selects http/protobuf or grpc.",
      "OTEL",
      "VALUE",
      false,
@@ -196,7 +197,8 @@ const registry_entry_t g_logging_entries[] = {
      offsetof(options_t, stats_interval),
      &default_stats_interval,
      sizeof(int),
-     "Write plain statistics to stdout (stderr for MCP) every N seconds (0 disables). Press = for live statistics.",
+     "Write plain statistics to stdout (stderr for MCP) every N seconds (0 "
+     "disables). Press = for live statistics.",
      "LOGGING",
      "SECONDS",
      false,
@@ -216,10 +218,12 @@ const registry_entry_t g_logging_entries[] = {
      NULL, // Use mode_default_getter instead
      0,
 #ifndef NDEBUG
-     "Set FILE as path for log file (default: current directory; filenames: server.log, client.log, mirror.log, "
+     "Set FILE as path for log file (default: current directory; filenames: "
+     "server.log, client.log, mirror.log, "
      "acds.log, discovery.log).",
 #else
-     "Set FILE as path for log file (default: $TMPDIR/ascii-chat/ or %TEMP%\\ascii-chat\\; filenames: server.log, "
+     "Set FILE as path for log file (default: $TMPDIR/ascii-chat/ or "
+     "%TEMP%\\ascii-chat\\; filenames: server.log, "
      "client.log, mirror.log, acds.log, discovery.log).",
 #endif
      "LOGGING",
@@ -231,7 +235,8 @@ const registry_entry_t g_logging_entries[] = {
      false,
      false,
 #ifndef NDEBUG
-     OPTION_MODE_CLIENT | OPTION_MODE_SERVER | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY | OPTION_MODE_DISCOVERY_SVC,
+     OPTION_MODE_CLIENT | OPTION_MODE_SERVER | OPTION_MODE_MIRROR |
+         OPTION_MODE_DISCOVERY | OPTION_MODE_DISCOVERY_SVC,
 #else
      OPTION_MODE_BINARY,
 #endif
@@ -243,7 +248,8 @@ const registry_entry_t g_logging_entries[] = {
      offsetof(options_t, log_level),
      &default_log_level_value,
      sizeof(log_level_t),
-     "Set log level: dev, debug, info, warn, error, fatal. Logs at or above this level are written.",
+     "Set log level: dev, debug, info, warn, error, fatal. Logs at or above "
+     "this level are written.",
      "LOGGING",
      NULL,
      false,
@@ -253,7 +259,10 @@ const registry_entry_t g_logging_entries[] = {
      false,
      false,
      OPTION_MODE_BINARY,
-     {.enum_values = g_log_level_values, .enum_descriptions = g_log_level_descs, .enum_integer_values = g_log_level_integers, .input_type = OPTION_INPUT_ENUM},
+     {.enum_values = g_log_level_values,
+      .enum_descriptions = g_log_level_descs,
+      .enum_integer_values = g_log_level_integers,
+      .input_type = OPTION_INPUT_ENUM},
      NULL},
     {"verbose",
      'V',
@@ -297,10 +306,14 @@ const registry_entry_t g_logging_entries[] = {
      offsetof(options_t, grep_pattern),
      NULL, // Default is empty string - not meaningful to display in help
      sizeof(char *),
-     "Filter console logs with perl compatible regular expressions or fixed strings. "
-     "Format 1: /pattern/flags (with flags). Format 2: pattern (plain regex, no flags). "
-     "Flags (format 1 only): i(case-insensitive), m(multiline), s(dotall), x(extended), g(global highlight), "
-     "I(invert match), F(fixed string), A<n>(n lines after), B<n>(n lines before), C<n>(n lines of context). "
+     "Filter console logs with perl compatible regular expressions or fixed "
+     "strings. "
+     "Format 1: /pattern/flags (with flags). Format 2: pattern (plain regex, "
+     "no flags). "
+     "Flags (format 1 only): i(case-insensitive), m(multiline), s(dotall), "
+     "x(extended), g(global highlight), "
+     "I(invert match), F(fixed string), A<n>(n lines after), B<n>(n lines "
+     "before), C<n>(n lines of context). "
      "Multiple --grep allowed (OR).",
      "LOGGING",
      "PATTERN",
@@ -311,7 +324,8 @@ const registry_entry_t g_logging_entries[] = {
      false,
      false,
      OPTION_MODE_BINARY,
-     {.examples = (const char *[]){"ERROR", "client\\.c", "network.*failed", NULL}},
+     {.examples =
+          (const char *[]){"ERROR", "client\\.c", "network.*failed", NULL}},
      NULL},
     {"color-scheme",
      '\0',
@@ -319,8 +333,10 @@ const registry_entry_t g_logging_entries[] = {
      offsetof(options_t, color_scheme_name),
      OPT_COLOR_SCHEME_NAME_DEFAULT,
      sizeof(((options_t *)0)->color_scheme_name),
-     "Color scheme for logging output. Built-in schemes: pastel, nord, solarized, dracula, gruvbox, "
-     "monokai, base16-default. All schemes with light variants auto-adapt to terminal background.",
+     "Color scheme for logging output. Built-in schemes: pastel, nord, "
+     "solarized, dracula, gruvbox, "
+     "monokai, base16-default. All schemes with light variants auto-adapt to "
+     "terminal background.",
      "LOGGING",
      "NAME",
      false,
@@ -338,7 +354,8 @@ const registry_entry_t g_logging_entries[] = {
      offsetof(options_t, json),
      &default_json_value,
      sizeof(bool),
-     "Enable JSON logging (machine-readable NDJSON format). Disabled by default (text format).",
+     "Enable JSON logging (machine-readable NDJSON format). Disabled by "
+     "default (text format).",
      "LOGGING",
      NULL,
      false,
@@ -356,11 +373,15 @@ const registry_entry_t g_logging_entries[] = {
      offsetof(options_t, log_template),
      NULL,
      sizeof(((options_t *)0)->log_template),
-     "Custom log format string. Format specifiers: %time(fmt) - time with strftime format (see man 3 strftime); "
-     "%level - log level (DEV/DEBUG/INFO/WARN/ERROR/FATAL); %level_aligned - level padded to 5 chars; "
-     "%file - full file path; %file_relative - file path relative to project root; %line - line number; "
+     "Custom log format string. Format specifiers: %time(fmt) - time with "
+     "strftime format (see man 3 strftime); "
+     "%level - log level (DEV/DEBUG/INFO/WARN/ERROR/FATAL); %level_aligned - "
+     "level padded to 5 chars; "
+     "%file - full file path; %file_relative - file path relative to project "
+     "root; %line - line number; "
      "%func - function name; %tid - thread ID; %message - log message; "
-     "%color(LEVEL, text) - colorize text using LEVEL's color from current scheme. "
+     "%color(LEVEL, text) - colorize text using LEVEL's color from current "
+     "scheme. "
      "Escape %% for literal %, \\\\ for literal backslash.",
      "LOGGING",
      "TEMPLATE",
@@ -379,7 +400,8 @@ const registry_entry_t g_logging_entries[] = {
      offsetof(options_t, log_format_console_only),
      NULL,
      sizeof(bool),
-     "Apply custom log template (--log-template) only to console output (file logs use default format). See "
+     "Apply custom log template (--log-template) only to console output (file "
+     "logs use default format). See "
      "--log-template "
      "for supported format specifiers.",
      "LOGGING",

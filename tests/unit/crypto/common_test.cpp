@@ -1,10 +1,10 @@
+#include <ascii-chat/common.h>
+#include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators_all.hpp>
 #include <iterator>
-#include <catch2/catch_test_macros.hpp>
-#include <ascii-chat/common.h>
-#include <string.h>
-#include <stdlib.h>
 #include <limits.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include <ascii-chat/tests/logging.h>
 
@@ -87,25 +87,29 @@ static error_code_test_case_t error_code_cases[] = {
     {ASCIICHAT_OK, "ASCIICHAT_OK", "Success code"},
     {ERROR_NETWORK, "ERROR_NETWORK", "Network error code"},
     {ERROR_MEMORY, "ERROR_MEMORY", "Memory allocation error code"},
-    {ERROR_INVALID_PARAM, "ERROR_INVALID_PARAM", "Invalid parameter error code"},
+    {ERROR_INVALID_PARAM, "ERROR_INVALID_PARAM",
+     "Invalid parameter error code"},
     {ERROR_BUFFER_FULL, "ERROR_BUFFER_FULL", "Buffer full error code"},
 };
 
 TEST_CASE("common/error_code_definitions", "[common] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(error_code_cases), std::end(error_code_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(error_code_cases), std::end(error_code_cases)));
   auto *tc = &generated_case;
   // Error codes should be defined
   REQUIRE(tc->error_code != -999999);
 
   // Get error string
-  const char *error_str = asciichat_error_string(static_cast<asciichat_error_t>(tc->error_code));
+  const char *error_str =
+      asciichat_error_string(static_cast<asciichat_error_t>(tc->error_code));
   REQUIRE((error_str) != nullptr);
   REQUIRE(strlen(error_str) > 0);
 }
 
 TEST_CASE("common/error_codes_are_distinct", "[common] [unit]") {
   // Test that all error codes are distinct from each other
-  int codes[] = {ASCIICHAT_OK, ERROR_NETWORK, ERROR_MEMORY, ERROR_INVALID_PARAM, ERROR_BUFFER_FULL};
+  int codes[] = {ASCIICHAT_OK, ERROR_NETWORK, ERROR_MEMORY, ERROR_INVALID_PARAM,
+                 ERROR_BUFFER_FULL};
   size_t count = sizeof(codes) / sizeof(codes[0]);
 
   for (size_t i = 0; i < count; i++) {
@@ -157,7 +161,8 @@ static min_max_test_case_t min_max_cases[] = {
 };
 
 TEST_CASE("common/min_max_macros", "[common] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(min_max_cases), std::end(min_max_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(min_max_cases), std::end(min_max_cases)));
   auto *tc = &generated_case;
   int min_result = MIN(tc->a, tc->b);
   int max_result = MAX(tc->a, tc->b);

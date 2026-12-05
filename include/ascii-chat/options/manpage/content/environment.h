@@ -10,8 +10,8 @@
 #pragma once
 
 #include "../../../options/builder.h"
-#include <stdio.h>
 #include <stddef.h>
+#include <stdio.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -45,7 +45,9 @@ char *manpage_content_generate_environment(const options_config_t *config);
  *
  * @ingroup options_manpage
  */
-char *manpage_content_generate_environment_with_manual(const options_config_t *config, const char **manual_vars, size_t manual_count, const char **manual_descs);
+char *manpage_content_generate_environment_with_manual(
+    const options_config_t *config, const char **manual_vars,
+    size_t manual_count, const char **manual_descs);
 
 /**
  * @brief Free generated environment content

@@ -4,10 +4,10 @@
  * @ingroup options_manpage
  */
 
-#include <ascii-chat/options/manpage/content/usage.h>
-#include <ascii-chat/log/log.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/options/manpage.h>
+#include <ascii-chat/options/manpage/content/usage.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -34,20 +34,25 @@ char *manpage_content_generate_usage(const options_config_t *config) {
     }
 
     offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".TP\n");
-    offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".B ascii-chat");
+    offset += safe_snprintf(buffer + offset, buffer_capacity - offset,
+                            ".B ascii-chat");
     if (usage->mode) {
-      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, " %s", usage->mode);
+      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, " %s",
+                              usage->mode);
     }
     if (usage->positional) {
-      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, " %s", usage->positional);
+      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, " %s",
+                              usage->positional);
     }
     if (usage->show_options) {
-      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, " [options...]");
+      offset += safe_snprintf(buffer + offset, buffer_capacity - offset,
+                              " [options...]");
     }
     offset += safe_snprintf(buffer + offset, buffer_capacity - offset, "\n");
 
     if (usage->description) {
-      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, "%s\n", escape_groff_special(usage->description));
+      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, "%s\n",
+                              escape_groff_special(usage->description));
     }
   }
 

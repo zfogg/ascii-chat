@@ -9,27 +9,27 @@ PLATFORM="$2"
 VERSION="$3"
 
 if [[ ! -f "$TARBALL" ]]; then
-    echo "Error: Tarball '$TARBALL' not found"
-    exit 1
+	echo "Error: Tarball '$TARBALL' not found"
+	exit 1
 fi
 
 echo "Generating checksums for $TARBALL ($PLATFORM)..."
 
 # Detect OS and use appropriate hash commands
 if [[ "$OSTYPE" == "darwin"* ]]; then
-    # macOS
-    shasum -a 256 "$TARBALL" > "${TARBALL}.sha256"
-    shasum -a 512 "$TARBALL" > "${TARBALL}.sha512"
-    md5 "$TARBALL" | sed 's/MD5 (//' | sed 's/) = / /' > "${TARBALL}.md5"
+	# macOS
+	shasum -a 256 "$TARBALL" >"${TARBALL}.sha256"
+	shasum -a 512 "$TARBALL" >"${TARBALL}.sha512"
+	md5 "$TARBALL" | sed 's/MD5 (//' | sed 's/) = / /' >"${TARBALL}.md5"
 else
-    # Linux
-    sha256sum "$TARBALL" > "${TARBALL}.sha256"
-    sha512sum "$TARBALL" > "${TARBALL}.sha512"
-    md5sum "$TARBALL" > "${TARBALL}.md5"
+	# Linux
+	sha256sum "$TARBALL" >"${TARBALL}.sha256"
+	sha512sum "$TARBALL" >"${TARBALL}.sha512"
+	md5sum "$TARBALL" >"${TARBALL}.md5"
 fi
 
 # Create combined checksum file
-cat > "checksums-${PLATFORM}.txt" <<EOF
+cat >"checksums-${PLATFORM}.txt" <<EOF
 # ascii-chat ${VERSION} - ${PLATFORM} build
 # Checksums generated on $(date -u)
 

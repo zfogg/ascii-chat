@@ -1,54 +1,72 @@
+#include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators_all.hpp>
 #include <iterator>
-#include <catch2/catch_test_macros.hpp>
-#include <stdlib.h>
 #include <stdint.h>
+#include <stdlib.h>
 
-#include <libplatform/terminal.h>
-#include <libplatform/system.h>
-#include <options/options.h>
 #include <ascii-chat/tests/logging.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
+#include <options/options.h>
 
 #define setenv(name, value, overwrite) platform_setenv((name), (value))
 #define unsetenv platform_unsetenv
 static inline terminal_capabilities_t detect_terminal_capabilities_test() {
   return ::detect_terminal_capabilities(NULL);
 }
-static inline terminal_capabilities_t detect_terminal_capabilities_test(const terminal_options_t *options) {
+static inline terminal_capabilities_t
+detect_terminal_capabilities_test(const terminal_options_t *options) {
   return ::detect_terminal_capabilities(options);
 }
-#define detect_terminal_capabilities(...) detect_terminal_capabilities_test(__VA_ARGS__)
+#define detect_terminal_capabilities(...)                                      \
+  detect_terminal_capabilities_test(__VA_ARGS__)
 
 // Use the enhanced macro with stdout/stderr enabled for debugging
 // Note: We don't disable stdout/stderr because terminal detection needs them
-TEST_CASE("terminal_detect/hyperlink_format_and_plain_fallback", "[terminal_detect] [unit]") {
+TEST_CASE("terminal_detect/hyperlink_format_and_plain_fallback",
+          "[terminal_detect] [unit]") {
   char output[128];
-  int length = terminal_format_hyperlink(output, sizeof(output), "https://ascii-chat.com", "ascii-chat.com", true);
+  int length = terminal_format_hyperlink(
+      output, sizeof(output), "https://ascii-chat.com", "ascii-chat.com", true);
   REQUIRE((length) > (0));
   REQUIRE(((size_t)length) == (strlen(output)));
-  REQUIRE(std::strcmp((output), ("\033]8;;https://ascii-chat.com\033\\\033[4mascii-chat.com\033[24m\033]8;;\033\\")) == 0);
-  REQUIRE((terminal_format_hyperlink(output, sizeof(output), "https://ascii-chat.com", "ascii-chat.com", false)) == (14));
+  REQUIRE(std::strcmp((output), ("\033]8;;https://"
+                                 "ascii-chat.com\033\\\033[4mascii-chat."
+                                 "com\033[24m\033]8;;\033\\")) == 0);
+  REQUIRE((terminal_format_hyperlink(output, sizeof(output),
+                                     "https://ascii-chat.com", "ascii-chat.com",
+                                     false)) == (14));
   REQUIRE(std::strcmp((output), ("ascii-chat.com")) == 0);
 }
 
-TEST_CASE("terminal_detect/hyperlink_rejects_controls_and_partial_output", "[terminal_detect] [unit]") {
+TEST_CASE("terminal_detect/hyperlink_rejects_controls_and_partial_output",
+          "[terminal_detect] [unit]") {
   char output[128] = "unchanged";
-  REQUIRE((terminal_format_hyperlink(output, sizeof(output), "https://example.com\033]8;;evil", "site", true)) == (-1));
+  REQUIRE((terminal_format_hyperlink(output, sizeof(output),
+                                     "https://example.com\033]8;;evil", "site",
+                                     true)) == (-1));
   REQUIRE(std::strcmp((output), ("")) == 0);
-  REQUIRE((terminal_format_hyperlink(output, sizeof(output), "https://example.com", "site\n", true)) == (-1));
+  REQUIRE((terminal_format_hyperlink(output, sizeof(output),
+                                     "https://example.com", "site\n", true)) ==
+          (-1));
   REQUIRE(std::strcmp((output), ("")) == 0);
-  REQUIRE((terminal_format_hyperlink(output, 4, "https://example.com", "site", true)) == (-1));
+  REQUIRE((terminal_format_hyperlink(output, 4, "https://example.com", "site",
+                                     true)) == (-1));
   REQUIRE(std::strcmp((output), ("")) == 0);
-  REQUIRE((terminal_format_hyperlink(output, 4, "https://example.com", "site", false)) == (-1));
+  REQUIRE((terminal_format_hyperlink(output, 4, "https://example.com", "site",
+                                     false)) == (-1));
   REQUIRE(std::strcmp((output), ("")) == 0);
-  REQUIRE((terminal_format_hyperlink(NULL, 0, "https://example.com", "site", true)) == (-1));
+  REQUIRE((terminal_format_hyperlink(NULL, 0, "https://example.com", "site",
+                                     true)) == (-1));
 }
 
 /* ============================================================================
  * Terminal Size Detection Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
-TEST_CASE("terminal_detect/get_terminal_size_basic", "[terminal_detect] [unit]") {
+TEST_CASE("terminal_detect/get_terminal_size_basic",
+          "[terminal_detect] [unit]") {
   unsigned short int width, height;
 
   int result = get_terminal_size(&width, &height);
@@ -66,16 +84,20 @@ TEST_CASE("terminal_detect/get_terminal_size_basic", "[terminal_detect] [unit]")
   }
 }
 
-TEST_CASE("terminal_detect/get_terminal_size_null_pointers", "[terminal_detect] [unit]") {
-  // Note: get_terminal_size doesn't check for NULL pointers, so this test is removed
-  // to avoid crashes. The function should be fixed to handle NULL gracefully.
+TEST_CASE("terminal_detect/get_terminal_size_null_pointers",
+          "[terminal_detect] [unit]") {
+  // Note: get_terminal_size doesn't check for NULL pointers, so this test is
+  // removed to avoid crashes. The function should be fixed to handle NULL
+  // gracefully.
 }
 
 /* ============================================================================
  * Terminal Capabilities Detection Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
-TEST_CASE("terminal_detect/detect_terminal_capabilities_basic", "[terminal_detect] [unit]") {
+TEST_CASE("terminal_detect/detect_terminal_capabilities_basic",
+          "[terminal_detect] [unit]") {
   terminal_capabilities_t caps = detect_terminal_capabilities();
 
   // Basic sanity checks
@@ -84,7 +106,9 @@ TEST_CASE("terminal_detect/detect_terminal_capabilities_basic", "[terminal_detec
   REQUIRE((caps.color_count) >= (0));
 
   // Render mode should be valid
-  REQUIRE((caps.render_mode == RENDER_MODE_FOREGROUND || caps.render_mode == RENDER_MODE_BACKGROUND || caps.render_mode == RENDER_MODE_HALF_BLOCK));
+  REQUIRE((caps.render_mode == RENDER_MODE_FOREGROUND ||
+           caps.render_mode == RENDER_MODE_BACKGROUND ||
+           caps.render_mode == RENDER_MODE_HALF_BLOCK));
 }
 
 // Parameterized test for COLORTERM variable detection
@@ -103,8 +127,10 @@ static colorterm_test_case_t colorterm_cases[] = {
     {"other", TERM_COLOR_NONE, 0, false, "COLORTERM=other (unknown value)"},
 };
 
-TEST_CASE("terminal_detect/colorterm_variable_detection_parameterized", "[terminal_detect] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(colorterm_cases), std::end(colorterm_cases)));
+TEST_CASE("terminal_detect/colorterm_variable_detection_parameterized",
+          "[terminal_detect] [unit]") {
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(colorterm_cases), std::end(colorterm_cases)));
   auto *tc = &generated_case;
   // Save original environment
   char *original_colorterm = getenv("COLORTERM");
@@ -120,7 +146,8 @@ TEST_CASE("terminal_detect/colorterm_variable_detection_parameterized", "[termin
     setenv("COLORTERM", tc->colorterm_value, 1);
   }
 
-  terminal_capabilities_t caps = detect_terminal_capabilities(options_terminal_settings());
+  terminal_capabilities_t caps =
+      detect_terminal_capabilities(options_terminal_settings());
 
   REQUIRE((caps.color_level) == (tc->expected_color_level));
 
@@ -157,7 +184,8 @@ typedef struct {
 } term_color_test_case_t;
 
 static term_color_test_case_t term_color_cases[] = {
-    {"xterm-256color", TERM_COLOR_256, 256, TERM_CAP_COLOR_256, "TERM=xterm-256color"},
+    {"xterm-256color", TERM_COLOR_256, 256, TERM_CAP_COLOR_256,
+     "TERM=xterm-256color"},
     {"xterm-color", TERM_COLOR_16, 16, TERM_CAP_COLOR_16, "TERM=xterm-color"},
     {"xterm", TERM_COLOR_16, 16, TERM_CAP_COLOR_16, "TERM=xterm"},
     {"screen", TERM_COLOR_16, 16, TERM_CAP_COLOR_16, "TERM=screen"},
@@ -166,8 +194,10 @@ static term_color_test_case_t term_color_cases[] = {
     {"dumb", TERM_COLOR_NONE, 0, 0, "TERM=dumb"},
 };
 
-TEST_CASE("terminal_detect/term_variable_color_detection_parameterized", "[terminal_detect] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(term_color_cases), std::end(term_color_cases)));
+TEST_CASE("terminal_detect/term_variable_color_detection_parameterized",
+          "[terminal_detect] [unit]") {
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(term_color_cases), std::end(term_color_cases)));
   auto *tc = &generated_case;
   // Save original environment
   char *original_term = getenv("TERM");
@@ -179,7 +209,8 @@ TEST_CASE("terminal_detect/term_variable_color_detection_parameterized", "[termi
   // Set TERM value
   setenv("TERM", tc->term_value, 1);
 
-  terminal_capabilities_t caps = detect_terminal_capabilities(options_terminal_settings());
+  terminal_capabilities_t caps =
+      detect_terminal_capabilities(options_terminal_settings());
 
   REQUIRE((caps.color_level) == (tc->expected_color_level));
 
@@ -215,12 +246,18 @@ typedef struct {
 } utf8_test_case_t;
 
 static utf8_test_case_t utf8_cases[] = {
-    {"en_US.UTF-8", "", "", true, "LANG=en_US.UTF-8"},    {"C.UTF-8", "", "", true, "LANG=C.UTF-8"}, {"C", "C.UTF-8", "", true, "LC_ALL=C.UTF-8 (takes precedence over LANG)"},
-    {"C", "", "en_US.utf8", true, "LC_CTYPE=en_US.utf8"}, {"C", "", "", false, "LANG=C (no UTF-8)"}, {"", "", "", false, "All locale vars unset"},
+    {"en_US.UTF-8", "", "", true, "LANG=en_US.UTF-8"},
+    {"C.UTF-8", "", "", true, "LANG=C.UTF-8"},
+    {"C", "C.UTF-8", "", true, "LC_ALL=C.UTF-8 (takes precedence over LANG)"},
+    {"C", "", "en_US.utf8", true, "LC_CTYPE=en_US.utf8"},
+    {"C", "", "", false, "LANG=C (no UTF-8)"},
+    {"", "", "", false, "All locale vars unset"},
 };
 
-TEST_CASE("terminal_detect/utf8_support_detection_parameterized", "[terminal_detect] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(utf8_cases), std::end(utf8_cases)));
+TEST_CASE("terminal_detect/utf8_support_detection_parameterized",
+          "[terminal_detect] [unit]") {
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(utf8_cases), std::end(utf8_cases)));
   auto *tc = &generated_case;
   // Save original environment
   char *original_lang = getenv("LANG");
@@ -246,7 +283,8 @@ TEST_CASE("terminal_detect/utf8_support_detection_parameterized", "[terminal_det
     setenv("LC_CTYPE", tc->lc_ctype_value, 1);
   }
 
-  terminal_capabilities_t caps = detect_terminal_capabilities(options_terminal_settings());
+  terminal_capabilities_t caps =
+      detect_terminal_capabilities(options_terminal_settings());
 
   REQUIRE((caps.utf8_support) == (tc->expected_utf8_support));
 
@@ -281,12 +319,14 @@ TEST_CASE("terminal_detect/render_mode_selection", "[terminal_detect] [unit]") {
   char *original_colorterm = getenv("COLORTERM");
 
   // Test default render mode with color + UTF-8
-  // Note: Half-block mode is only used when explicitly requested via --render-mode
+  // Note: Half-block mode is only used when explicitly requested via
+  // --render-mode
   unsetenv("COLORTERM");
   setenv("TERM", "xterm-256color", 1);
   setenv("LANG", "en_US.UTF-8", 1);
   terminal_capabilities_t caps = detect_terminal_capabilities();
-  REQUIRE((caps.render_mode) == (RENDER_MODE_FOREGROUND)); // Always defaults to foreground
+  REQUIRE((caps.render_mode) ==
+          (RENDER_MODE_FOREGROUND)); // Always defaults to foreground
   REQUIRE((caps.capabilities & TERM_CAP_BACKGROUND) != (0));
 
   // Test foreground mode (color without UTF-8)
@@ -387,13 +427,18 @@ TEST_CASE("terminal_detect/terminal_type_storage", "[terminal_detect] [unit]") {
 
 /* ============================================================================
  * Helper Function Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("terminal_detect/color_level_names", "[terminal_detect] [unit]") {
-  REQUIRE(std::strcmp((terminal_color_level_name(TERM_COLOR_NONE)), ("none")) == 0);
-  REQUIRE(std::strcmp((terminal_color_level_name(TERM_COLOR_16)), ("16-color")) == 0);
-  REQUIRE(std::strcmp((terminal_color_level_name(TERM_COLOR_256)), ("256-color")) == 0);
-  REQUIRE(std::strcmp((terminal_color_level_name(TERM_COLOR_TRUECOLOR)), ("truecolor")) == 0);
+  REQUIRE(std::strcmp((terminal_color_level_name(TERM_COLOR_NONE)), ("none")) ==
+          0);
+  REQUIRE(std::strcmp((terminal_color_level_name(TERM_COLOR_16)),
+                      ("16-color")) == 0);
+  REQUIRE(std::strcmp((terminal_color_level_name(TERM_COLOR_256)),
+                      ("256-color")) == 0);
+  REQUIRE(std::strcmp((terminal_color_level_name(TERM_COLOR_TRUECOLOR)),
+                      ("truecolor")) == 0);
 }
 
 TEST_CASE("terminal_detect/detection_reliability", "[terminal_detect] [unit]") {

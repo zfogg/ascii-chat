@@ -1,11 +1,11 @@
-#include <emscripten/bind.h>
 #include <algorithm>
+#include <emscripten/bind.h>
 extern "C" {
-#include <ascii-chat/tui/session.h>
-#include <ascii-chat/tui/controller.h>
-#include <options/options.h>
 #include "../common/capture.h"
 #include "../mirror.h"
+#include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/session.h>
+#include <options/options.h>
 }
 
 #include <cstdint>
@@ -28,9 +28,7 @@ public:
   static int setAudio(int value) {
     return static_cast<int>(options_set_bool("audio_enabled", value != 0));
   }
-  static int fps() {
-    return static_cast<int>(GET_OPTION(fps_counter));
-  }
+  static int fps() { return static_cast<int>(GET_OPTION(fps_counter)); }
   static double volume() {
     return static_cast<double>(GET_OPTION(speakers_volume));
   }
@@ -39,16 +37,12 @@ public:
     if (session_ && capture_logs)
       ui_session_capture_logs(session_);
   }
-  ~SessionUiBinding() {
-    close();
-  }
+  ~SessionUiBinding() { close(); }
 
   SessionUiBinding(const SessionUiBinding &) = delete;
   SessionUiBinding &operator=(const SessionUiBinding &) = delete;
 
-  bool valid() const {
-    return session_ != nullptr;
-  }
+  bool valid() const { return session_ != nullptr; }
   int error() const {
     return valid() ? 0 : static_cast<int>(ERROR_INVALID_STATE);
   }
@@ -68,23 +62,28 @@ public:
       return;
     ui_session_loading(session_, loading, message.c_str());
   }
-  void reconnecting(bool visible, const std::string &target, const std::string &transport, const std::string &encryption, const std::string &handshake, const std::string &protocol,
-                    const std::string &last_error, int attempt, int attempts, int retry_seconds, bool connected_before, bool can_cancel, bool can_retry) {
+  void reconnecting(bool visible, const std::string &target,
+                    const std::string &transport, const std::string &encryption,
+                    const std::string &handshake, const std::string &protocol,
+                    const std::string &last_error, int attempt, int attempts,
+                    int retry_seconds, bool connected_before, bool can_cancel,
+                    bool can_retry) {
     if (!session_)
       return;
-    ui_reconnect_view_t view = {.target = target.c_str(),
-                                .transport = transport.c_str(),
-                                .encryption = encryption.c_str(),
-                                .handshake = handshake.c_str(),
-                                .protocol = protocol.c_str(),
-                                .last_error = last_error.c_str(),
-                                .attempt = static_cast<uint32_t>(std::max(0, attempt)),
-                                .attempts = static_cast<uint32_t>(std::max(0, attempts)),
-                                .retry_seconds = static_cast<uint32_t>(std::max(0, retry_seconds)),
-                                .can_cancel = can_cancel,
-                                .can_retry = can_retry,
-                                .connected_before = connected_before,
-                                .use_colors = true};
+    ui_reconnect_view_t view = {
+        .target = target.c_str(),
+        .transport = transport.c_str(),
+        .encryption = encryption.c_str(),
+        .handshake = handshake.c_str(),
+        .protocol = protocol.c_str(),
+        .last_error = last_error.c_str(),
+        .attempt = static_cast<uint32_t>(std::max(0, attempt)),
+        .attempts = static_cast<uint32_t>(std::max(0, attempts)),
+        .retry_seconds = static_cast<uint32_t>(std::max(0, retry_seconds)),
+        .can_cancel = can_cancel,
+        .can_retry = can_retry,
+        .connected_before = connected_before,
+        .use_colors = true};
     ui_session_reconnecting(session_, visible, &view);
   }
   void log(const std::string &message) {
@@ -111,7 +110,8 @@ public:
       return std::nullopt;
     ui_session_t *previous = active_session;
     active_session = session_;
-    const char *frame = ui_session_tick(session_, static_cast<uint64_t>(milliseconds * 1000000));
+    const char *frame = ui_session_tick(
+        session_, static_cast<uint64_t>(milliseconds * 1000000));
     active_session = previous;
     return frame ? std::optional<std::string>(frame) : std::nullopt;
   }

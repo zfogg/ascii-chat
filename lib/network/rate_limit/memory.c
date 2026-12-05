@@ -2,7 +2,8 @@
  * @file network/rate_limit/memory.c
  * @brief 🧠 In-memory rate limiting backend using uthash
  *
- * Thread-safe implementation for ascii-chat server where persistence is not needed.
+ * Thread-safe implementation for ascii-chat server where persistence is not
+ * needed.
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -11,22 +12,23 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define RATE_LIMIT_INITIAL_EVENT_CAPACITY 100
 
-#include <ascii-chat/network/rate_limit/memory.h>
 #include <ascii-chat/common.h>
-#include <recast/defer.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/network/rate_limit/memory.h>
+#include <ascii-chat/uthash.h>
 #include <ascii-chat/util/time.h>
 #include <libplatform/compiler.h>
 #include <libplatform/mutex.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/uthash.h>
+#include <recast/defer.h>
 #include <stdlib.h>
 #include <string.h>
 
 /**
- * @brief The useful part of memory backend is in `events`, `lock`: together they describe what is pending, who owns it,
- * and how much data is valid. Keep the object with its parent operation and use the parent cleanup path.
+ * @brief The useful part of memory backend is in `events`, `lock`: together
+ * they describe what is pending, who owns it, and how much data is valid. Keep
+ * the object with its parent operation and use the parent cleanup path.
  * @brief Per-address, per-event timestamp ring used by the in-memory limiter
  * @brief Per-address, per-event timestamp ring used by the in-memory limiter.
  *
@@ -35,12 +37,14 @@
  * circular window. The hash handle lets the backend find this record quickly.
  */
 typedef struct rate_event_s {
-  char key[NETWORK_RATE_LIMIT_MEMORY_KEY_BUFFER_SIZE]; ///< Hash key: "ip_address:event_type"
-  uint64_t *timestamps;                                ///< Array of timestamps (circular buffer)
-  size_t count;                                        ///< Number of events in buffer
-  size_t capacity;                                     ///< Buffer capacity
-  size_t head;                                         ///< Head index (oldest event)
-  UT_hash_handle hh;                                   ///< uthash handle
+  char key
+      [NETWORK_RATE_LIMIT_MEMORY_KEY_BUFFER_SIZE]; ///< Hash key:
+                                                   ///< "ip_address:event_type"
+  uint64_t *timestamps; ///< Array of timestamps (circular buffer)
+  size_t count;         ///< Number of events in buffer
+  size_t capacity;      ///< Buffer capacity
+  size_t head;          ///< Head index (oldest event)
+  UT_hash_handle hh;    ///< uthash handle
 } rate_event_t;
 
 /**
@@ -54,7 +58,8 @@ typedef struct {
 /**
  * @brief Create hash key from IP and event type
  */
-static void make_key(const char *ip_address, rate_event_type_t event_type, char *key, size_t key_size) {
+static void make_key(const char *ip_address, rate_event_type_t event_type,
+                     char *key, size_t key_size) {
   safe_snprintf(key, key_size, "%s:%d", ip_address, event_type);
 }
 
@@ -75,7 +80,8 @@ static void add_timestamp(rate_event_t *event, uint64_t timestamp) {
 /**
  * @brief Count events within time window
  */
-static uint32_t count_events_in_window(rate_event_t *event, uint64_t window_start_ms) {
+static uint32_t count_events_in_window(rate_event_t *event,
+                                       uint64_t window_start_ms) {
   uint32_t count = 0;
 
   for (size_t i = 0; i < event->count; i++) {
@@ -104,15 +110,21 @@ static void cleanup_old_events(rate_event_t *event, uint64_t cutoff_ns) {
   event->head = 0; // Reset circular buffer head
 }
 
-static asciichat_error_t memory_check(void *backend_data, const char *ip_address, rate_event_type_t event_type, const rate_limit_config_t *config, bool *allowed) {
+static asciichat_error_t memory_check(void *backend_data,
+                                      const char *ip_address,
+                                      rate_event_type_t event_type,
+                                      const rate_limit_config_t *config,
+                                      bool *allowed) {
   memory_backend_t *backend = (memory_backend_t *)backend_data;
 
   // Use provided config or default
-  const rate_limit_config_t *limit = config ? config : &DEFAULT_RATE_LIMITS[event_type];
+  const rate_limit_config_t *limit =
+      config ? config : &DEFAULT_RATE_LIMITS[event_type];
 
   // Get current time in nanoseconds
   uint64_t now_ns = time_get_realtime_ns();
-  uint64_t window_start_ns = now_ns - ((uint64_t)limit->window_secs * NS_PER_SEC_INT);
+  uint64_t window_start_ns =
+      now_ns - ((uint64_t)limit->window_secs * NS_PER_SEC_INT);
 
   // Create hash key
   char key[NETWORK_RATE_LIMIT_MEMORY_KEY_BUFFER_SIZE];
@@ -137,13 +149,17 @@ static asciichat_error_t memory_check(void *backend_data, const char *ip_address
   *allowed = (event_count < limit->max_events);
 
   if (!*allowed) {
-    log_warn("Rate limit exceeded for %s (event: %s, count: %u/%u)", ip_address, rate_limiter_event_type_string(event_type), event_count, limit->max_events);
+    log_warn("Rate limit exceeded for %s (event: %s, count: %u/%u)", ip_address,
+             rate_limiter_event_type_string(event_type), event_count,
+             limit->max_events);
   }
 
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t memory_record(void *backend_data, const char *ip_address, rate_event_type_t event_type) {
+static asciichat_error_t memory_record(void *backend_data,
+                                       const char *ip_address,
+                                       rate_event_type_t event_type) {
   memory_backend_t *backend = (memory_backend_t *)backend_data;
 
   // Get current time in nanoseconds
@@ -172,7 +188,8 @@ static asciichat_error_t memory_record(void *backend_data, const char *ip_addres
 
     // Allocate timestamp buffer (default: 100 events)
     event->capacity = RATE_LIMIT_INITIAL_EVENT_CAPACITY;
-    event->timestamps = SAFE_MALLOC(sizeof(uint64_t) * event->capacity, uint64_t *);
+    event->timestamps =
+        SAFE_MALLOC(sizeof(uint64_t) * event->capacity, uint64_t *);
     if (!event->timestamps) {
       SAFE_FREE(event);
       mutex_unlock(&backend->lock);
@@ -187,11 +204,13 @@ static asciichat_error_t memory_record(void *backend_data, const char *ip_addres
 
   mutex_unlock(&backend->lock);
 
-  log_debug("Rate event recorded: %s - %s", ip_address, rate_limiter_event_type_string(event_type));
+  log_debug("Rate event recorded: %s - %s", ip_address,
+            rate_limiter_event_type_string(event_type));
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t memory_cleanup(void *backend_data, uint32_t max_age_secs) {
+static asciichat_error_t memory_cleanup(void *backend_data,
+                                        uint32_t max_age_secs) {
   memory_backend_t *backend = (memory_backend_t *)backend_data;
 
   // Default to 1 hour cleanup window
@@ -252,7 +271,8 @@ static void memory_destroy(void *backend_data) {
 }
 
 void *memory_backend_create(void) {
-  memory_backend_t *backend = SAFE_MALLOC(sizeof(memory_backend_t), memory_backend_t *);
+  memory_backend_t *backend =
+      SAFE_MALLOC(sizeof(memory_backend_t), memory_backend_t *);
   if (!backend) {
     log_error("Failed to allocate memory backend");
     return NULL;

@@ -4,9 +4,9 @@
  * @ingroup platform
  */
 
+#include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/audio/analysis.h>
 #include <ascii-chat/audio/audio.h>
-#include <ascii-chat/asciichat_errno.h>
 #include <stdbool.h>
 
 void audio_ring_buffer_clear(audio_ring_buffer_t *) {
@@ -33,12 +33,8 @@ void audio_flush_playback_buffers(audio_context_t *) {
   // No-op - no audio to flush
 }
 
-int audio_analysis_init(void) {
-  return ASCIICHAT_OK;
-}
+int audio_analysis_init(void) { return ASCIICHAT_OK; }
 
-asciichat_error_t audio_stop_duplex(audio_context_t *) {
-  return ASCIICHAT_OK;
-}
+asciichat_error_t audio_stop_duplex(audio_context_t *) { return ASCIICHAT_OK; }
 
 void audio_terminate_portaudio_final(void) {}

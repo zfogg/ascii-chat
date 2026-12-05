@@ -1,8 +1,10 @@
-#include <catch2/catch_test_macros.hpp>
 #include <ascii-chat/tui/invitation.h>
+#include <catch2/catch_test_macros.hpp>
 #include <string.h>
 
-TEST_CASE("invitation_contract/hosting_joining_and_pending_have_distinct_instructions", "[invitation_contract] [unit]") {
+TEST_CASE("invitation_contract/"
+          "hosting_joining_and_pending_have_distinct_instructions",
+          "[invitation_contract] [unit]") {
   frame_buffer_t *buffer = frame_buffer_create(24, 80);
   REQUIRE((buffer) != nullptr);
   terminal_size_t size = {.cols = 80, .rows = 24};
@@ -33,10 +35,15 @@ TEST_CASE("invitation_contract/hosting_joining_and_pending_have_distinct_instruc
   frame_buffer_destroy(buffer);
 }
 
-TEST_CASE("invitation_contract/short_and_narrow_terminals_preserve_session_within_bounds", "[invitation_contract] [unit]") {
+TEST_CASE("invitation_contract/"
+          "short_and_narrow_terminals_preserve_session_within_bounds",
+          "[invitation_contract] [unit]") {
   frame_buffer_t *buffer = frame_buffer_create(0, 0);
   REQUIRE((buffer) != nullptr);
-  const terminal_size_t sizes[] = {{.cols = 80, .rows = 2}, {.cols = 20, .rows = 10}, {.cols = 2, .rows = 2}, {.cols = 52, .rows = 6}};
+  const terminal_size_t sizes[] = {{.cols = 80, .rows = 2},
+                                   {.cols = 20, .rows = 10},
+                                   {.cols = 2, .rows = 2},
+                                   {.cols = 52, .rows = 6}};
   for (size_t i = 0; i < sizeof(sizes) / sizeof(*sizes); ++i) {
     frame_buffer_reset(buffer);
     invitation_render(buffer, sizes[i], "blue-tiger", false, 0, false);
@@ -69,21 +76,26 @@ TEST_CASE("invitation_contract/short_and_narrow_terminals_preserve_session_withi
   }
   frame_buffer_reset(buffer);
   frame_buffer_printf(buffer, "%s", "sentinel");
-  invitation_render(buffer, (terminal_size_t){.cols = 1, .rows = 24}, "blue-tiger", false, 0, false);
-  invitation_render(buffer, (terminal_size_t){.cols = 80, .rows = 1}, "blue-tiger", false, 0, false);
+  invitation_render(buffer, (terminal_size_t){.cols = 1, .rows = 24},
+                    "blue-tiger", false, 0, false);
+  invitation_render(buffer, (terminal_size_t){.cols = 80, .rows = 1},
+                    "blue-tiger", false, 0, false);
   invitation_render(NULL, sizes[0], "blue-tiger", false, 0, false);
   REQUIRE(std::strcmp((frame_buffer_get_content(buffer)), ("sentinel")) == 0);
   frame_buffer_destroy(buffer);
 }
 
-TEST_CASE("invitation_contract/compact_logo_is_clipped_centered_and_animated", "[invitation_contract] [unit]") {
+TEST_CASE("invitation_contract/compact_logo_is_clipped_centered_and_animated",
+          "[invitation_contract] [unit]") {
   frame_buffer_t *buffer = frame_buffer_create(0, 0);
   REQUIRE((buffer) != nullptr);
   invitation_render_logo(buffer, 20, 0, false, true);
-  REQUIRE(std::strcmp((frame_buffer_get_content(buffer)), ("     ascii-chat\033[K\r\n")) == 0);
+  REQUIRE(std::strcmp((frame_buffer_get_content(buffer)),
+                      ("     ascii-chat\033[K\r\n")) == 0);
   frame_buffer_reset(buffer);
   invitation_render_logo(buffer, 4, 0, false, true);
-  REQUIRE(std::strcmp((frame_buffer_get_content(buffer)), ("asci\033[K\r\n")) == 0);
+  REQUIRE(std::strcmp((frame_buffer_get_content(buffer)), ("asci\033[K\r\n")) ==
+          0);
   frame_buffer_reset(buffer);
   invitation_render_logo(buffer, 20, 0, true, true);
   char initial[2048];

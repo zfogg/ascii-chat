@@ -7,13 +7,13 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define OPTIONS_COMPLETIONS_LOWER_BUFFER_SIZE 32
 
-#include <ascii-chat/options/enums.h>
-#include <string.h>
-#include <ctype.h>
-#include <ascii-chat/options/completions/completions.h>
-#include <ascii-chat/options/registry.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/options/completions/completions.h>
+#include <ascii-chat/options/enums.h>
+#include <ascii-chat/options/registry.h>
+#include <ctype.h>
+#include <string.h>
 
 /* Forward declarations for format-specific generators */
 asciichat_error_t completions_generate_bash(FILE *output);
@@ -21,7 +21,8 @@ asciichat_error_t completions_generate_fish(FILE *output);
 asciichat_error_t completions_generate_zsh(FILE *output);
 asciichat_error_t completions_generate_powershell(FILE *output);
 
-asciichat_error_t completions_generate_for_shell(completion_format_t format, FILE *output) {
+asciichat_error_t completions_generate_for_shell(completion_format_t format,
+                                                 FILE *output) {
   if (!output) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Output stream cannot be NULL");
   }
@@ -36,7 +37,8 @@ asciichat_error_t completions_generate_for_shell(completion_format_t format, FIL
   case COMPLETION_FORMAT_POWERSHELL:
     return completions_generate_powershell(output);
   default:
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Unknown completion format: %d", format);
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Unknown completion format: %d",
+                     format);
   }
 }
 
@@ -77,7 +79,8 @@ completion_format_t completions_parse_shell_name(const char *shell_name) {
     return COMPLETION_FORMAT_FISH;
   } else if (strcmp(lower, OPT_COMPLETION_SHELL_ZSH) == 0) {
     return COMPLETION_FORMAT_ZSH;
-  } else if (strcmp(lower, OPT_COMPLETION_SHELL_POWERSHELL) == 0 || strcmp(lower, "ps") == 0) {
+  } else if (strcmp(lower, OPT_COMPLETION_SHELL_POWERSHELL) == 0 ||
+             strcmp(lower, "ps") == 0) {
     return COMPLETION_FORMAT_POWERSHELL;
   }
 
@@ -87,13 +90,14 @@ completion_format_t completions_parse_shell_name(const char *shell_name) {
 /**
  * @brief Collect options from all modes with deduplication
  *
- * Iterates through all completion modes (MODE_DISCOVERY, MODE_SERVER, MODE_CLIENT,
- * MODE_MIRROR, MODE_DISCOVERY_SERVICE) and collects unique options by long_name.
- * Useful for generators that need to show completions for options across multiple modes.
+ * Iterates through all completion modes (MODE_DISCOVERY, MODE_SERVER,
+ * MODE_CLIENT, MODE_MIRROR, MODE_DISCOVERY_SERVICE) and collects unique options
+ * by long_name. Useful for generators that need to show completions for options
+ * across multiple modes.
  *
  * @param[out] count Pointer to receive the count of unique options
- * @return Dynamically allocated array of option_descriptor_t, must be freed by caller.
- *         Returns NULL if no options found.
+ * @return Dynamically allocated array of option_descriptor_t, must be freed by
+ * caller. Returns NULL if no options found.
  *
  * @note The caller must free the returned pointer with SAFE_FREE()
  */
@@ -106,12 +110,15 @@ option_descriptor_t *completions_collect_all_modes_unique(size_t *count) {
   size_t combined_count = 0;
 
   /* All completion modes to iterate through */
-  asciichat_mode_t modes[] = {MODE_DISCOVERY, MODE_SERVER, MODE_CLIENT, MODE_MIRROR, MODE_DISCOVERY_SERVICE, MODE_MCP_SERVER};
+  asciichat_mode_t modes[] = {
+      MODE_DISCOVERY,         MODE_SERVER,    MODE_CLIENT, MODE_MIRROR,
+      MODE_DISCOVERY_SERVICE, MODE_MCP_SERVER};
   const size_t modes_len = sizeof(modes) / sizeof(modes[0]);
 
   for (size_t m = 0; m < modes_len; m++) {
     size_t mode_count = 0;
-    const option_descriptor_t *mode_opts = options_registry_get_for_mode(modes[m], &mode_count);
+    const option_descriptor_t *mode_opts =
+        options_registry_get_for_mode(modes[m], &mode_count);
     if (mode_opts) {
       /* Collect unique options by long_name */
       for (size_t i = 0; i < mode_count; i++) {
@@ -124,7 +131,9 @@ option_descriptor_t *completions_collect_all_modes_unique(size_t *count) {
         }
         if (!already_has) {
           combined_count++;
-          option_descriptor_t *temp = (option_descriptor_t *)SAFE_REALLOC(combined_opts, combined_count * sizeof(option_descriptor_t), option_descriptor_t *);
+          option_descriptor_t *temp = (option_descriptor_t *)SAFE_REALLOC(
+              combined_opts, combined_count * sizeof(option_descriptor_t),
+              option_descriptor_t *);
           if (temp) {
             combined_opts = temp;
             combined_opts[combined_count - 1] = mode_opts[i];

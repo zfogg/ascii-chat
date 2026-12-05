@@ -1,10 +1,11 @@
 #include <ascii-chat/video/ascii/common.h>
-#include <ascii-chat/video/ascii/simd/dispatch.h>
-#include <string.h>
-#include <immintrin.h>
 #include <ascii-chat/video/ascii/simd/cells.h>
+#include <ascii-chat/video/ascii/simd/dispatch.h>
+#include <immintrin.h>
+#include <string.h>
 
-int glyph_shape_correlation_sse2(const int16_t samples[16], const int16_t mask[16]) {
+int glyph_shape_correlation_sse2(const int16_t samples[16],
+                                 const int16_t mask[16]) {
   __m128i a0 = _mm_loadu_si128((const __m128i *)(const void *)samples);
   __m128i a1 = _mm_loadu_si128((const __m128i *)(const void *)(samples + 8));
   __m128i b0 = _mm_loadu_si128((const __m128i *)(const void *)mask);
@@ -27,8 +28,10 @@ void simd_luminance_sse2(const uint8_t *rgb, uint8_t *out, size_t width) {
     }
 
     // Load full 16 bytes into SSE2 registers (process in two 8-pixel batches)
-    __m128i r_vec_lo = _mm_loadl_epi64((__m128i *)(r_array + 0)); // First 8 pixels
-    __m128i r_vec_hi = _mm_loadl_epi64((__m128i *)(r_array + 8)); // Second 8 pixels
+    __m128i r_vec_lo =
+        _mm_loadl_epi64((__m128i *)(r_array + 0)); // First 8 pixels
+    __m128i r_vec_hi =
+        _mm_loadl_epi64((__m128i *)(r_array + 8)); // Second 8 pixels
     __m128i g_vec_lo = _mm_loadl_epi64((__m128i *)(g_array + 0));
     __m128i g_vec_hi = _mm_loadl_epi64((__m128i *)(g_array + 8));
     __m128i b_vec_lo = _mm_loadl_epi64((__m128i *)(b_array + 0));

@@ -20,7 +20,8 @@ bool log_mmap_is_active(void) {
   return false; // mmap logging not active in WASM
 }
 
-void log_mmap_write(int level, const char *file, int line, const char *func, const char *fmt, ...) {
+void log_mmap_write(int level, const char *file, int line, const char *func,
+                    const char *fmt, ...) {
   (void)level;
   (void)file;
   (void)line;
@@ -48,7 +49,8 @@ void server_status_log_append(const char *message) {
 }
 
 // JSON logging stub
-void log_json_write(int fd, int level, uint64_t time_ns, const char *file, int line, const char *func, const char *json_msg) {
+void log_json_write(int fd, int level, uint64_t time_ns, const char *file,
+                    int line, const char *func, const char *json_msg) {
   (void)fd;
   (void)level;
   (void)time_ns;
@@ -61,9 +63,10 @@ void log_json_write(int fd, int level, uint64_t time_ns, const char *file, int l
 
 // Terminal logging fd selection stub
 int terminal_choose_log_fd(log_level_t level) {
-  // Route based on level: INFO and below go to stdout, WARN and above go to stderr
-  // This matches the native implementation and allows Emscripten to route to
-  // console.log for INFO/DEBUG/DEV and console.error for WARN/ERROR/FATAL
+  // Route based on level: INFO and below go to stdout, WARN and above go to
+  // stderr This matches the native implementation and allows Emscripten to
+  // route to console.log for INFO/DEBUG/DEV and console.error for
+  // WARN/ERROR/FATAL
   if (level >= 3) { // LOG_WARN = 3, LOG_ERROR = 4, LOG_FATAL = 5
     return 2;       // STDERR_FILENO
   }

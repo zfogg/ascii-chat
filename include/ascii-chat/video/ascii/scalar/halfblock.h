@@ -15,8 +15,8 @@
  * @date February 2026
  */
 
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -28,7 +28,8 @@ extern "C" {
  * @param width Image width in pixels
  * @param height Image height in pixels
  * @param stride_bytes Row stride in bytes (if 0, calculated as width * 3)
- * @return Allocated ASCII string with half-block characters (caller must free), or NULL on error
+ * @return Allocated ASCII string with half-block characters (caller must free),
+ * or NULL on error
  *
  * Renders an RGB image using halfblock characters (▀) with truecolor
  * foreground and background colors. Processes 2 rows of source pixels
@@ -44,12 +45,14 @@ extern "C" {
  * - Proper vertical resolution (height / 2 output rows)
  *
  * @note Caller must free the returned buffer with free().
- * @note Returns empty string for invalid dimensions (width <= 0 or height <= 0).
+ * @note Returns empty string for invalid dimensions (width <= 0 or height <=
+ * 0).
  * @note Stride of 0 defaults to width * 3 (tightly packed RGB24).
  *
  * @ingroup video
  */
-char *rgb_to_truecolor_halfblocks_scalar(const uint8_t *rgb, int width, int height, int stride_bytes);
+char *rgb_to_truecolor_halfblocks_scalar(const uint8_t *rgb, int width,
+                                         int height, int stride_bytes);
 
 /**
  * @brief Convert RGB to monochrome (grayscale) half-blocks using scalar code
@@ -58,7 +61,8 @@ char *rgb_to_truecolor_halfblocks_scalar(const uint8_t *rgb, int width, int heig
  * @param height Image height in pixels
  * @param stride_bytes Row stride in bytes (if 0, calculated as width * 3)
  * @param palette Character palette for luminance mapping
- * @return Allocated ASCII string with half-block characters (caller must free), or NULL on error
+ * @return Allocated ASCII string with half-block characters (caller must free),
+ * or NULL on error
  *
  * Renders an RGB image using halfblock characters without color codes.
  * Uses ITU-R BT.601 luminance formula for grayscale conversion.
@@ -66,7 +70,8 @@ char *rgb_to_truecolor_halfblocks_scalar(const uint8_t *rgb, int width, int heig
  * @note Caller must free the returned buffer with free().
  * @ingroup video
  */
-char *rgb_to_halfblocks_scalar(const uint8_t *rgb, int width, int height, int stride_bytes, const char *palette);
+char *rgb_to_halfblocks_scalar(const uint8_t *rgb, int width, int height,
+                               int stride_bytes, const char *palette);
 
 /**
  * @brief Convert RGB to 16-color half-blocks using scalar code
@@ -75,8 +80,10 @@ char *rgb_to_halfblocks_scalar(const uint8_t *rgb, int width, int height, int st
  * @param height Image height in pixels
  * @param stride_bytes Row stride in bytes (if 0, calculated as width * 3)
  * @param palette Character palette (unused, for API consistency)
- * @param pad_height Top padding height (number of newlines to output before frame)
- * @return Allocated ASCII string with half-block characters (caller must free), or NULL on error
+ * @param pad_height Top padding height (number of newlines to output before
+ * frame)
+ * @return Allocated ASCII string with half-block characters (caller must free),
+ * or NULL on error
  *
  * Renders an RGB image using halfblock characters with 16-color ANSI codes.
  * Processes 2 rows of source pixels per 1 output line with foreground and
@@ -85,7 +92,9 @@ char *rgb_to_halfblocks_scalar(const uint8_t *rgb, int width, int height, int st
  * @note Caller must free the returned buffer with free().
  * @ingroup video
  */
-char *rgb_to_16color_halfblocks_scalar(const uint8_t *rgb, int width, int height, int stride_bytes, const char *palette);
+char *rgb_to_16color_halfblocks_scalar(const uint8_t *rgb, int width,
+                                       int height, int stride_bytes,
+                                       const char *palette);
 
 /**
  * @brief Convert RGB to 256-color half-blocks using scalar code
@@ -94,8 +103,10 @@ char *rgb_to_16color_halfblocks_scalar(const uint8_t *rgb, int width, int height
  * @param height Image height in pixels
  * @param stride_bytes Row stride in bytes (if 0, calculated as width * 3)
  * @param palette Character palette (unused, for API consistency)
- * @param pad_height Top padding height (number of newlines to output before frame)
- * @return Allocated ASCII string with half-block characters (caller must free), or NULL on error
+ * @param pad_height Top padding height (number of newlines to output before
+ * frame)
+ * @return Allocated ASCII string with half-block characters (caller must free),
+ * or NULL on error
  *
  * Renders an RGB image using halfblock characters with 256-color ANSI codes.
  * Processes 2 rows of source pixels per 1 output line with foreground and
@@ -104,7 +115,9 @@ char *rgb_to_16color_halfblocks_scalar(const uint8_t *rgb, int width, int height
  * @note Caller must free the returned buffer with free().
  * @ingroup video
  */
-char *rgb_to_256color_halfblocks_scalar(const uint8_t *rgb, int width, int height, int stride_bytes, const char *palette);
+char *rgb_to_256color_halfblocks_scalar(const uint8_t *rgb, int width,
+                                        int height, int stride_bytes,
+                                        const char *palette);
 
 /** @} */
 

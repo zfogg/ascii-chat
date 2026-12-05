@@ -1,7 +1,8 @@
 /**
  * @file video/webcam/macos/webcam_avfoundation.m
  * @ingroup webcam
- * @brief 📷 macOS AVFoundation webcam capture implementation with hardware acceleration
+ * @brief 📷 macOS AVFoundation webcam capture implementation with hardware
+ * acceleration
  */
 
 #ifdef __APPLE__
@@ -11,16 +12,19 @@
 #import <CoreVideo/CoreVideo.h>
 #include <dispatch/dispatch.h>
 
-#include <ascii-chat/video/webcam/webcam.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/util/image.h>
+#include <ascii-chat/video/webcam/webcam.h>
 #include <options/options.h>
 
 // AVFoundation timeout configuration
-#define AVFOUNDATION_FRAME_TIMEOUT_NS 500000000         // 500ms timeout (adjustable for slow cameras)
-#define AVFOUNDATION_INIT_TIMEOUT_NS (3 * NSEC_PER_SEC) // 3 second timeout for initialization
+#define AVFOUNDATION_FRAME_TIMEOUT_NS                                          \
+  500000000 // 500ms timeout (adjustable for slow cameras)
+#define AVFOUNDATION_INIT_TIMEOUT_NS                                           \
+  (3 * NSEC_PER_SEC) // 3 second timeout for initialization
 
-@interface WebcamCaptureDelegate : NSObject <AVCaptureVideoDataOutputSampleBufferDelegate>
+@interface WebcamCaptureDelegate
+    : NSObject <AVCaptureVideoDataOutputSampleBufferDelegate>
 @property(nonatomic, strong) dispatch_semaphore_t frameSemaphore;
 @property(nonatomic) CVPixelBufferRef currentFrame;
 @property(nonatomic) int frameWidth;
@@ -62,7 +66,9 @@
   [super dealloc];
 }
 
-- (void)captureOutput:(AVCaptureOutput *)output didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer fromConnection:(AVCaptureConnection *)connection {
+- (void)captureOutput:(AVCaptureOutput *)output
+    didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
+           fromConnection:(AVCaptureConnection *)connection {
   // Check if delegate is still active to prevent callbacks during cleanup
   if (!self.isActive) {
     return;
@@ -109,7 +115,8 @@ struct webcam_context_t {
   int width;
   int height;
   double fps;
-  image_t *cached_frame;      // Reusable frame buffer (allocated once, reused for each read)
+  image_t *cached_frame; // Reusable frame buffer (allocated once, reused for
+                         // each read)
   OSType actual_pixel_format; // Track actual format from camera
 };
 
@@ -133,7 +140,8 @@ static NSArray *getSupportedDeviceTypes(void) {
   return [[deviceTypes copy] autorelease];
 }
 
-asciichat_error_t webcam_init_context(webcam_context_t **ctx, unsigned short int device_index) {
+asciichat_error_t webcam_init_context(webcam_context_t **ctx,
+                                      unsigned short int device_index) {
   webcam_context_t *context;
   context = SAFE_MALLOC(sizeof(webcam_context_t), webcam_context_t *);
   if (!context) {
@@ -153,19 +161,24 @@ asciichat_error_t webcam_init_context(webcam_context_t **ctx, unsigned short int
     // Set session preset for quality
     [context->session setSessionPreset:AVCaptureSessionPreset640x480];
 
-    // Find camera device using newer discovery session API with proper device types
+    // Find camera device using newer discovery session API with proper device
+    // types
     AVCaptureDevice *device = nil;
 
     NSArray *deviceTypes = getSupportedDeviceTypes();
-    AVCaptureDeviceDiscoverySession *discoverySession = [AVCaptureDeviceDiscoverySession discoverySessionWithDeviceTypes:deviceTypes
-                                                                                                               mediaType:AVMediaTypeVideo
-                                                                                                                position:AVCaptureDevicePositionUnspecified];
+    AVCaptureDeviceDiscoverySession *discoverySession =
+        [AVCaptureDeviceDiscoverySession
+            discoverySessionWithDeviceTypes:deviceTypes
+                                  mediaType:AVMediaTypeVideo
+                                   position:AVCaptureDevicePositionUnspecified];
 
     NSArray *devices = discoverySession.devices;
 
     for (AVCaptureDevice *device in devices) {
       NSUInteger idx = [devices indexOfObject:device];
-      log_debug("Found device %lu: %s (type: %s)", (unsigned long)idx, [device.localizedName UTF8String], [device.deviceType UTF8String]);
+      log_debug("Found device %lu: %s (type: %s)", (unsigned long)idx,
+                [device.localizedName UTF8String],
+                [device.deviceType UTF8String]);
     }
 
     if (device_index < [devices count]) {
@@ -188,9 +201,11 @@ asciichat_error_t webcam_init_context(webcam_context_t **ctx, unsigned short int
 
     // Create device input
     NSError *error = nil;
-    context->input = [[AVCaptureDeviceInput alloc] initWithDevice:device error:&error];
+    context->input = [[AVCaptureDeviceInput alloc] initWithDevice:device
+                                                            error:&error];
     if (!context->input || error) {
-      log_error("Failed to create device input: %s", [[error localizedDescription] UTF8String]);
+      log_error("Failed to create device input: %s",
+                [[error localizedDescription] UTF8String]);
       [context->session release];
       SAFE_FREE(context);
       return SET_ERRNO(ERROR_WEBCAM, "Failed to initialize webcam");
@@ -218,7 +233,8 @@ asciichat_error_t webcam_init_context(webcam_context_t **ctx, unsigned short int
     }
 
     // Configure video output for RGB format with fallback support
-    // Try RGB24 first, then fallback to other common formats (UYVY, YUV420, etc)
+    // Try RGB24 first, then fallback to other common formats (UYVY, YUV420,
+    // etc)
     NSArray *preferredFormats = @[
       @(kCVPixelFormatType_24RGB),            // Preferred: 24-bit RGB
       @(kCVPixelFormatType_422YpCbCr8),       // UYVY - very common
@@ -226,15 +242,19 @@ asciichat_error_t webcam_init_context(webcam_context_t **ctx, unsigned short int
       @(kCVPixelFormatType_32BGRA),           // 32-bit BGRA fallback
     ];
 
-    NSDictionary *videoSettings = @{(NSString *)kCVPixelBufferPixelFormatTypeKey : preferredFormats};
+    NSDictionary *videoSettings =
+        @{(NSString *)kCVPixelBufferPixelFormatTypeKey : preferredFormats};
     [context->output setVideoSettings:videoSettings];
-    log_debug("Configured AVFoundation video output with format priorities: RGB24, UYVY, I420, BGRA");
+    log_debug("Configured AVFoundation video output with format priorities: "
+              "RGB24, UYVY, I420, BGRA");
 
     // Create delegate and queue
     context->delegate = [[WebcamCaptureDelegate alloc] init];
-    context->queue = dispatch_queue_create("webcam_capture_queue", DISPATCH_QUEUE_SERIAL);
+    context->queue =
+        dispatch_queue_create("webcam_capture_queue", DISPATCH_QUEUE_SERIAL);
 
-    [context->output setSampleBufferDelegate:context->delegate queue:context->queue];
+    [context->output setSampleBufferDelegate:context->delegate
+                                       queue:context->queue];
 
     // Add output to session
     if ([context->session canAddOutput:context->output]) {
@@ -265,8 +285,11 @@ asciichat_error_t webcam_init_context(webcam_context_t **ctx, unsigned short int
         AVFrameRateRange *bestRange = nil;
 
         for (AVCaptureDeviceFormat *format in captureDevice.formats) {
-          for (AVFrameRateRange *range in format.videoSupportedFrameRateRanges) {
-            if (range.minFrameRate <= target_fps && range.maxFrameRate >= target_fps && (!bestFormat || range.maxFrameRate < bestRange.maxFrameRate)) {
+          for (AVFrameRateRange *range in format
+                   .videoSupportedFrameRateRanges) {
+            if (range.minFrameRate <= target_fps &&
+                range.maxFrameRate >= target_fps &&
+                (!bestFormat || range.maxFrameRate < bestRange.maxFrameRate)) {
               bestFormat = format;
               bestRange = range;
             }
@@ -276,18 +299,27 @@ asciichat_error_t webcam_init_context(webcam_context_t **ctx, unsigned short int
         if (bestFormat && bestRange) {
           @try {
             captureDevice.activeFormat = bestFormat;
-            captureDevice.activeVideoMinFrameDuration = CMTimeMake(1, (int32_t)target_fps);
-            captureDevice.activeVideoMaxFrameDuration = CMTimeMake(1, (int32_t)target_fps);
-            log_info("AVFoundation: Configured for %u FPS (device supports %.0f - %.0f FPS)", target_fps, bestRange.minFrameRate, bestRange.maxFrameRate);
+            captureDevice.activeVideoMinFrameDuration =
+                CMTimeMake(1, (int32_t)target_fps);
+            captureDevice.activeVideoMaxFrameDuration =
+                CMTimeMake(1, (int32_t)target_fps);
+            log_info("AVFoundation: Configured for %u FPS (device supports "
+                     "%.0f - %.0f FPS)",
+                     target_fps, bestRange.minFrameRate,
+                     bestRange.maxFrameRate);
           } @catch (NSException *exception) {
-            log_warn("AVFoundation: Device rejected %u FPS configuration: %s; using its default frame rate", target_fps, [[exception reason] UTF8String]);
+            log_warn("AVFoundation: Device rejected %u FPS configuration: %s; "
+                     "using its default frame rate",
+                     target_fps, [[exception reason] UTF8String]);
           }
         } else {
-          // Device doesn't support requested FPS - find the maximum FPS available
+          // Device doesn't support requested FPS - find the maximum FPS
+          // available
           AVFrameRateRange *maxRange = nil;
           AVCaptureDeviceFormat *maxFormat = nil;
           for (AVCaptureDeviceFormat *format in captureDevice.formats) {
-            for (AVFrameRateRange *range in format.videoSupportedFrameRateRanges) {
+            for (AVFrameRateRange *range in format
+                     .videoSupportedFrameRateRanges) {
               if (!maxRange || range.maxFrameRate > maxRange.maxFrameRate) {
                 maxRange = range;
                 maxFormat = format;
@@ -299,19 +331,27 @@ asciichat_error_t webcam_init_context(webcam_context_t **ctx, unsigned short int
             int actual_fps = (int)maxRange.maxFrameRate;
             @try {
               captureDevice.activeFormat = maxFormat;
-              captureDevice.activeVideoMinFrameDuration = CMTimeMake(1, actual_fps);
-              captureDevice.activeVideoMaxFrameDuration = CMTimeMake(1, actual_fps);
-              log_warn("Device does not support %u FPS - using maximum available %.0f FPS", target_fps, maxRange.maxFrameRate);
+              captureDevice.activeVideoMinFrameDuration =
+                  CMTimeMake(1, actual_fps);
+              captureDevice.activeVideoMaxFrameDuration =
+                  CMTimeMake(1, actual_fps);
+              log_warn("Device does not support %u FPS - using maximum "
+                       "available %.0f FPS",
+                       target_fps, maxRange.maxFrameRate);
             } @catch (NSException *exception) {
-              log_warn("AVFoundation: Device rejected maximum frame rate configuration: %s; using its default frame rate", [[exception reason] UTF8String]);
+              log_warn("AVFoundation: Device rejected maximum frame rate "
+                       "configuration: %s; using its default frame rate",
+                       [[exception reason] UTF8String]);
             }
           } else {
-            log_warn("Could not determine device FPS capabilities, using device default");
+            log_warn("Could not determine device FPS capabilities, using "
+                     "device default");
           }
         }
         [captureDevice unlockForConfiguration];
       } else if (target_fps > 0) {
-        log_warn("Could not lock device for FPS configuration: %s", [[lockError localizedDescription] UTF8String]);
+        log_warn("Could not lock device for FPS configuration: %s",
+                 [[lockError localizedDescription] UTF8String]);
       }
     }
 
@@ -319,7 +359,8 @@ asciichat_error_t webcam_init_context(webcam_context_t **ctx, unsigned short int
     log_debug("Starting AVFoundation capture session...");
     [context->session startRunning];
     CMTime duration = captureDevice.activeVideoMinFrameDuration;
-    if (CMTIME_IS_NUMERIC(duration) && duration.value > 0 && duration.timescale > 0)
+    if (CMTIME_IS_NUMERIC(duration) && duration.value > 0 &&
+        duration.timescale > 0)
       context->fps = (double)duration.timescale / duration.value;
 
     // Check if session is actually running
@@ -336,11 +377,14 @@ asciichat_error_t webcam_init_context(webcam_context_t **ctx, unsigned short int
     log_debug("Capture session started successfully");
 
     // Wait for first frame to get dimensions
-    dispatch_time_t timeout = dispatch_time(DISPATCH_TIME_NOW, AVFOUNDATION_INIT_TIMEOUT_NS);
-    if (dispatch_semaphore_wait(context->delegate.frameSemaphore, timeout) == 0) {
+    dispatch_time_t timeout =
+        dispatch_time(DISPATCH_TIME_NOW, AVFOUNDATION_INIT_TIMEOUT_NS);
+    if (dispatch_semaphore_wait(context->delegate.frameSemaphore, timeout) ==
+        0) {
       context->width = context->delegate.frameWidth;
       context->height = context->delegate.frameHeight;
-      log_debug("AVFoundation webcam initialized: %dx%d, delegate isActive=%d", context->width, context->height, context->delegate.isActive);
+      log_debug("AVFoundation webcam initialized: %dx%d, delegate isActive=%d",
+                context->width, context->height, context->delegate.isActive);
     } else {
       log_error("Timeout waiting for first frame");
       [context->session stopRunning];
@@ -366,10 +410,13 @@ asciichat_error_t webcam_init_context(webcam_context_t **ctx, unsigned short int
  *
  * @return true if conversion succeeded, false otherwise
  */
-static BOOL convert_pixel_buffer_to_rgb24(CVPixelBufferRef pixelBuffer, rgb_pixel_t *dest_pixels, int width, int height) {
+static BOOL convert_pixel_buffer_to_rgb24(CVPixelBufferRef pixelBuffer,
+                                          rgb_pixel_t *dest_pixels, int width,
+                                          int height) {
   OSType pixelFormat = CVPixelBufferGetPixelFormatType(pixelBuffer);
 
-  if (CVPixelBufferLockBaseAddress(pixelBuffer, kCVPixelBufferLock_ReadOnly) != kCVReturnSuccess) {
+  if (CVPixelBufferLockBaseAddress(pixelBuffer, kCVPixelBufferLock_ReadOnly) !=
+      kCVReturnSuccess) {
     log_error("Failed to lock pixel buffer for format 0x%x", pixelFormat);
     return FALSE;
   }
@@ -443,9 +490,12 @@ static BOOL convert_pixel_buffer_to_rgb24(CVPixelBufferRef pixelBuffer, rgb_pixe
     size_t plane_width = CVPixelBufferGetWidthOfPlane(pixelBuffer, 0);
     size_t plane_height = CVPixelBufferGetHeightOfPlane(pixelBuffer, 0);
 
-    uint8_t *y_data = (uint8_t *)CVPixelBufferGetBaseAddressOfPlane(pixelBuffer, 0);
-    uint8_t *u_data = (uint8_t *)CVPixelBufferGetBaseAddressOfPlane(pixelBuffer, 1);
-    uint8_t *v_data = (uint8_t *)CVPixelBufferGetBaseAddressOfPlane(pixelBuffer, 2);
+    uint8_t *y_data =
+        (uint8_t *)CVPixelBufferGetBaseAddressOfPlane(pixelBuffer, 0);
+    uint8_t *u_data =
+        (uint8_t *)CVPixelBufferGetBaseAddressOfPlane(pixelBuffer, 1);
+    uint8_t *v_data =
+        (uint8_t *)CVPixelBufferGetBaseAddressOfPlane(pixelBuffer, 2);
 
     size_t y_stride = CVPixelBufferGetBytesPerRowOfPlane(pixelBuffer, 0);
     size_t u_stride = CVPixelBufferGetBytesPerRowOfPlane(pixelBuffer, 1);
@@ -559,9 +609,11 @@ image_t *webcam_read_context(webcam_context_t *ctx) {
 
   @autoreleasepool {
     // Wait for a frame (configurable timeout for different camera speeds)
-    dispatch_time_t timeout = dispatch_time(DISPATCH_TIME_NOW, AVFOUNDATION_FRAME_TIMEOUT_NS);
+    dispatch_time_t timeout =
+        dispatch_time(DISPATCH_TIME_NOW, AVFOUNDATION_FRAME_TIMEOUT_NS);
     if (dispatch_semaphore_wait(ctx->delegate.frameSemaphore, timeout) != 0) {
-      log_error("No webcam frame available within timeout: %0.2f seconds", AVFOUNDATION_FRAME_TIMEOUT_NS / NSEC_PER_SEC);
+      log_error("No webcam frame available within timeout: %0.2f seconds",
+                AVFOUNDATION_FRAME_TIMEOUT_NS / NSEC_PER_SEC);
       return NULL; // No frame available within timeout
     }
 
@@ -583,7 +635,8 @@ image_t *webcam_read_context(webcam_context_t *ctx) {
     [ctx->delegate.frameLock unlock];
 
     // Lock the pixel buffer
-    if (CVPixelBufferLockBaseAddress(pixelBuffer, kCVPixelBufferLock_ReadOnly) != kCVReturnSuccess) {
+    if (CVPixelBufferLockBaseAddress(
+            pixelBuffer, kCVPixelBufferLock_ReadOnly) != kCVReturnSuccess) {
       log_error("Failed to lock pixel buffer");
       CVPixelBufferRelease(pixelBuffer);
       return NULL;
@@ -602,11 +655,13 @@ image_t *webcam_read_context(webcam_context_t *ctx) {
     }
 
     // Allocate or reuse cached frame (allocated once, reused for each call)
-    // This matches the documented API contract: "Subsequent calls reuse the same buffer"
+    // This matches the documented API contract: "Subsequent calls reuse the
+    // same buffer"
     if (!ctx->cached_frame) {
       ctx->cached_frame = image_new((int)width, (int)height);
       if (!ctx->cached_frame) {
-        CVPixelBufferUnlockBaseAddress(pixelBuffer, kCVPixelBufferLock_ReadOnly);
+        CVPixelBufferUnlockBaseAddress(pixelBuffer,
+                                       kCVPixelBufferLock_ReadOnly);
         CVPixelBufferRelease(pixelBuffer); // Release our retained reference
         log_error("Failed to allocate image buffer");
         return NULL;
@@ -634,11 +689,13 @@ image_t *webcam_read_context(webcam_context_t *ctx) {
         format_name = "I420";
         break;
       }
-      log_debug("Camera delivering pixels in %s format (0x%x)", format_name, pixelFormat);
+      log_debug("Camera delivering pixels in %s format (0x%x)", format_name,
+                pixelFormat);
     }
 
     // Convert pixel buffer to RGB24 (handles format conversion if needed)
-    if (!convert_pixel_buffer_to_rgb24(pixelBuffer, img->pixels, (int)width, (int)height)) {
+    if (!convert_pixel_buffer_to_rgb24(pixelBuffer, img->pixels, (int)width,
+                                       (int)height)) {
       CVPixelBufferRelease(pixelBuffer);
       log_error("Failed to convert pixel buffer to RGB24");
       return NULL;
@@ -651,11 +708,10 @@ image_t *webcam_read_context(webcam_context_t *ctx) {
   }
 }
 
-double webcam_get_fps(webcam_context_t *ctx) {
-  return ctx ? ctx->fps : 0.0;
-}
+double webcam_get_fps(webcam_context_t *ctx) { return ctx ? ctx->fps : 0.0; }
 
-asciichat_error_t webcam_get_dimensions(webcam_context_t *ctx, int *width, int *height) {
+asciichat_error_t webcam_get_dimensions(webcam_context_t *ctx, int *width,
+                                        int *height) {
   if (!ctx || !width || !height)
     return ERROR_INVALID_PARAM;
 
@@ -664,7 +720,8 @@ asciichat_error_t webcam_get_dimensions(webcam_context_t *ctx, int *width, int *
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t webcam_list_devices(webcam_device_info_t **out_devices, unsigned int *out_count) {
+asciichat_error_t webcam_list_devices(webcam_device_info_t **out_devices,
+                                      unsigned int *out_count) {
   if (!out_devices || !out_count) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "invalid parameters");
   }
@@ -673,11 +730,14 @@ asciichat_error_t webcam_list_devices(webcam_device_info_t **out_devices, unsign
   *out_count = 0;
 
   @autoreleasepool {
-    // Get all video capture devices using the helper that handles deprecated types
+    // Get all video capture devices using the helper that handles deprecated
+    // types
     NSArray *deviceTypes = getSupportedDeviceTypes();
-    AVCaptureDeviceDiscoverySession *discoverySession = [AVCaptureDeviceDiscoverySession discoverySessionWithDeviceTypes:deviceTypes
-                                                                                                               mediaType:AVMediaTypeVideo
-                                                                                                                position:AVCaptureDevicePositionUnspecified];
+    AVCaptureDeviceDiscoverySession *discoverySession =
+        [AVCaptureDeviceDiscoverySession
+            discoverySessionWithDeviceTypes:deviceTypes
+                                  mediaType:AVMediaTypeVideo
+                                   position:AVCaptureDevicePositionUnspecified];
 
     NSArray<AVCaptureDevice *> *av_devices = discoverySession.devices;
     NSUInteger device_count = [av_devices count];
@@ -688,7 +748,9 @@ asciichat_error_t webcam_list_devices(webcam_device_info_t **out_devices, unsign
     }
 
     // Allocate device array
-    webcam_device_info_t *devices = SAFE_CALLOC((size_t)device_count, sizeof(webcam_device_info_t), webcam_device_info_t *);
+    webcam_device_info_t *devices =
+        SAFE_CALLOC((size_t)device_count, sizeof(webcam_device_info_t),
+                    webcam_device_info_t *);
     if (!devices) {
       return SET_ERRNO(ERROR_MEMORY, "Failed to allocate device info array");
     }

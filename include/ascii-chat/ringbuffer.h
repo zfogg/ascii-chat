@@ -7,9 +7,10 @@
  * @addtogroup ringbuffer
  * @{
  *
- * This header provides lock-free ring buffer implementations for high-performance
- * producer-consumer scenarios in ascii-chat. The system includes both generic
- * lock-free ring buffers and specialized audio and frame buffers for media streaming.
+ * This header provides lock-free ring buffer implementations for
+ * high-performance producer-consumer scenarios in ascii-chat. The system
+ * includes both generic lock-free ring buffers and specialized audio and frame
+ * buffers for media streaming.
  *
  * CORE FEATURES:
  * ==============
@@ -70,13 +71,13 @@
 
 // C11 stdatomic.h conflicts with MSVC's C++ <atomic> header on Windows.
 // atomic_t is always defined in ascii-chat/atomic.h (wraps C11 _Atomic)
+#include "util/magic.h"
 #include <ascii-chat/common/limits.h>
 #include <libplatform/atomic.h>
+#include <libplatform/mutex.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <libplatform/mutex.h>
-#include "util/magic.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -104,7 +105,8 @@ typedef struct {
   atomic_t tail;
   /** @brief Current number of elements - atomic for fast size checks */
   atomic_t size;
-  /** @brief Whether capacity is power of 2 (enables bit masking optimization) */
+  /** @brief Whether capacity is power of 2 (enables bit masking optimization)
+   */
   bool is_power_of_two;
   /** @brief Mask for fast modulo when capacity is power of 2 */
   size_t capacity_mask;
@@ -116,14 +118,17 @@ typedef struct {
  */
 
 /**
- * @brief Owns the temporary storage used by ringbuffer. The data pointers and size or cursor fields describe the live
- * portion of the allocation; callers must use the type's cleanup path when the buffer or queue is no longer needed.
+ * @brief Owns the temporary storage used by ringbuffer. The data pointers and
+ * size or cursor fields describe the live portion of the allocation; callers
+ * must use the type's cleanup path when the buffer or queue is no longer
+ * needed.
  * @name Audio Ring Buffer Constants
  * @ingroup ringbuffer
  * @{
  */
 
-/** @brief Audio ring buffer size in samples (192000 samples = 4 seconds @ 48kHz)
+/** @brief Audio ring buffer size in samples (192000 samples = 4 seconds @
+ * 48kHz)
  *
  * Sized to handle:
  * 1. Single-client period where audio accumulates before a second client joins
@@ -137,8 +142,8 @@ typedef struct {
 
 /** @brief Jitter buffer threshold - samples needed before starting playback
  *
- * This threshold determines how much audio must be buffered before playback starts.
- * Too small = underruns and audio gaps when network packets arrive late
+ * This threshold determines how much audio must be buffered before playback
+ * starts. Too small = underruns and audio gaps when network packets arrive late
  * Too large = excessive latency + AEC3 gets silence during fill period
  *
  * INCREASED from 960 (20ms) to 4800 (100ms) to eliminate stuttering caused by:
@@ -214,9 +219,11 @@ typedef struct audio_ring_buffer {
   unsigned channels; ///< Frame width, configured before the first read/write
   /** @brief Audio sample data buffer */
   float data[AUDIO_RING_BUFFER_SIZE];
-  /** @brief Write index (producer position) - LOCK-FREE with atomic operations */
+  /** @brief Write index (producer position) - LOCK-FREE with atomic operations
+   */
   atomic_t write_index;
-  /** @brief Read index (consumer position) - LOCK-FREE with atomic operations */
+  /** @brief Read index (consumer position) - LOCK-FREE with atomic operations
+   */
   atomic_t read_index;
   /** @brief Consumer should discard queued samples before its next read */
   atomic_t discard_pending;
@@ -228,18 +235,22 @@ typedef struct audio_ring_buffer {
   atomic_t crossfade_samples_remaining;
   /** @brief True if we're fading in (recovering from underrun) */
   atomic_t crossfade_fade_in;
-  /** @brief Last sample value for smooth fade-out during underrun - NOT atomic (only written by reader) */
+  /** @brief Last sample value for smooth fade-out during underrun - NOT atomic
+   * (only written by reader) */
   float last_sample;
   /** @brief Count of underrun events for diagnostics */
   atomic_t underrun_count;
-  /** @brief Whether jitter buffering is enabled (false for capture, true for playback) */
+  /** @brief Whether jitter buffering is enabled (false for capture, true for
+   * playback) */
   bool jitter_buffer_enabled;
-  /** Consumer-owned adaptive target and stable-playback counter (48 kHz samples). */
+  /** Consumer-owned adaptive target and stable-playback counter (48 kHz
+   * samples). */
   uint32_t jitter_target_samples;
   uint32_t jitter_initial_samples;
   uint64_t jitter_stable_samples;
   double jitter_drift_phase; ///< Consumer-owned fractional clock correction
-  /** @brief Mutex for SLOW PATH only (clear/destroy operations, not regular read/write) */
+  /** @brief Mutex for SLOW PATH only (clear/destroy operations, not regular
+   * read/write) */
   mutex_t mutex;
 } audio_ring_buffer_t;
 
@@ -293,7 +304,8 @@ bool ringbuffer_write(ringbuffer_t *rb, const void *data);
 /**
  * @brief Try to read an element from the ring buffer (non-blocking)
  * @param rb Ring buffer (must not be NULL)
- * @param data Buffer to read into (must not be NULL, must be element_size bytes)
+ * @param data Buffer to read into (must not be NULL, must be element_size
+ * bytes)
  * @return true if successful, false if buffer is empty
  *
  * Attempts to read an element from the ring buffer. This is a non-blocking
@@ -310,7 +322,8 @@ bool ringbuffer_read(ringbuffer_t *rb, void *data);
 /**
  * @brief Peek at the next element without removing it
  * @param rb Ring buffer (must not be NULL)
- * @param data Buffer to peek into (must not be NULL, must be element_size bytes)
+ * @param data Buffer to peek into (must not be NULL, must be element_size
+ * bytes)
  * @return true if successful, false if buffer is empty
  *
  * Examines the next element without removing it from the buffer. This is
@@ -400,15 +413,17 @@ typedef struct {
   uint64_t magic;
   /** @brief Actual size of frame data in bytes */
   size_t size;
-  /** @brief Owning frame payload; release with buffer_release() after reading */
+  /** @brief Owning frame payload; release with buffer_release() after reading
+   */
   char *data;
 } frame_t;
 
 /**
  * @brief One variable-length payload in the video ring buffer
- * @brief Queue record for a frame assembled from multiple media sources. `frame_sequence`, `timestamp`, `size`, and
- * `data` identify the payload and its lifetime; the producer owns the data until the consumer finishes processing the
- * record.
+ * @brief Queue record for a frame assembled from multiple media sources.
+ * `frame_sequence`, `timestamp`, `size`, and `data` identify the payload and
+ * its lifetime; the producer owns the data until the consumer finishes
+ * processing the record.
  * @brief Multi-source frame structure for multi-user support
  *
  * Tracks which client sent the frame along with metadata including
@@ -427,7 +442,8 @@ typedef struct {
   uint32_t timestamp;
   /** @brief Actual size of frame data in bytes */
   size_t size;
-  /** @brief Owning frame payload; release with buffer_release() after reading */
+  /** @brief Owning frame payload; release with buffer_release() after reading
+   */
   char *data;
 } multi_source_frame_t;
 
@@ -437,9 +453,11 @@ typedef struct {
  * @{
  */
 
-/** @brief Magic number indicating a valid frame (0xDEADBEEF) - Alias for backward compatibility */
+/** @brief Magic number indicating a valid frame (0xDEADBEEF) - Alias for
+ * backward compatibility */
 #define FRAME_MAGIC MAGIC_FRAME_VALID
-/** @brief Magic number indicating a freed frame (0xFEEDFACE) - Alias for backward compatibility */
+/** @brief Magic number indicating a freed frame (0xFEEDFACE) - Alias for
+ * backward compatibility */
 #define FRAME_FREED MAGIC_FRAME_FREED
 
 /** @} */
@@ -512,7 +530,8 @@ void framebuffer_destroy(framebuffer_t *fb);
  *
  * @ingroup ringbuffer
  */
-bool framebuffer_write_frame(framebuffer_t *fb, const char *frame_data, size_t frame_size);
+bool framebuffer_write_frame(framebuffer_t *fb, const char *frame_data,
+                             size_t frame_size);
 
 /**
  * @brief Read a frame from the buffer
@@ -520,7 +539,8 @@ bool framebuffer_write_frame(framebuffer_t *fb, const char *frame_data, size_t f
  * @param frame Pointer to frame_t struct to be filled (must not be NULL)
  * @return true if successful, false if buffer is empty
  *
- * Reads a single-source frame and transfers its payload ownership to the caller.
+ * Reads a single-source frame and transfers its payload ownership to the
+ * caller.
  *
  * @note Thread-safe: Protected by mutex for concurrent access.
  *
@@ -565,12 +585,15 @@ void framebuffer_clear(framebuffer_t *fb);
  *
  * @ingroup ringbuffer
  */
-bool framebuffer_write_multi_frame(framebuffer_t *fb, const char *frame_data, size_t frame_size, uint32_t source_client_id, uint32_t frame_sequence, uint32_t timestamp);
+bool framebuffer_write_multi_frame(framebuffer_t *fb, const char *frame_data,
+                                   size_t frame_size, uint32_t source_client_id,
+                                   uint32_t frame_sequence, uint32_t timestamp);
 
 /**
  * @brief Read a multi-source frame from the buffer
  * @param fb Frame buffer (must not be NULL)
- * @param frame Pointer to multi_source_frame_t struct to be filled (must not be NULL)
+ * @param frame Pointer to multi_source_frame_t struct to be filled (must not be
+ * NULL)
  * @return true if successful, false if buffer is empty
  *
  * Reads a multi-source frame and transfers its payload ownership to the caller.
@@ -581,12 +604,14 @@ bool framebuffer_write_multi_frame(framebuffer_t *fb, const char *frame_data, si
  *
  * @ingroup ringbuffer
  */
-bool framebuffer_read_multi_frame(framebuffer_t *fb, multi_source_frame_t *frame);
+bool framebuffer_read_multi_frame(framebuffer_t *fb,
+                                  multi_source_frame_t *frame);
 
 /**
  * @brief Peek at the latest multi-source frame without removing it
  * @param fb Frame buffer (must not be NULL)
- * @param frame Pointer to multi_source_frame_t struct to be filled (must not be NULL)
+ * @param frame Pointer to multi_source_frame_t struct to be filled (must not be
+ * NULL)
  * @return true if successful, false if buffer is empty
  *
  * Examines the latest multi-source frame without removing it from the buffer.
@@ -594,11 +619,13 @@ bool framebuffer_read_multi_frame(framebuffer_t *fb, multi_source_frame_t *frame
  *
  * @note Thread-safe: Protected by mutex for concurrent access.
  *
- * @note Returns an independent owning copy. The caller must buffer_release(frame->data).
+ * @note Returns an independent owning copy. The caller must
+ * buffer_release(frame->data).
  *
  * @ingroup ringbuffer
  */
-bool framebuffer_peek_latest_multi_frame(framebuffer_t *fb, multi_source_frame_t *frame);
+bool framebuffer_peek_latest_multi_frame(framebuffer_t *fb,
+                                         multi_source_frame_t *frame);
 
 /** @} */
 

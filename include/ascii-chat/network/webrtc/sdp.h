@@ -40,12 +40,12 @@
 #define NETWORK_WEBRTC_SDP_SESSION_VERSION_BUFFER_SIZE 16
 #define NETWORK_WEBRTC_SDP_SDP_STRING_BUFFER_SIZE 4096
 
-#include <stdint.h>
+#include "../../asciichat_errno.h"
+#include "../../common.h"
+#include "../../media/codecs.h"
 #include <stdbool.h>
 #include <stddef.h>
-#include "../../common.h"
-#include "../../asciichat_errno.h"
-#include "../../media/codecs.h"
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -53,7 +53,8 @@ extern "C" {
 
 /* ============================================================================
  * Audio Codec Configuration
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Opus codec parameters for ascii-chat
@@ -74,7 +75,8 @@ typedef struct {
 
 /* ============================================================================
  * Terminal Rendering Capability "Codecs"
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Terminal rendering capability payload types
@@ -112,7 +114,8 @@ typedef struct {
 
 /* ============================================================================
  * SDP Session Description
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief SDP media session (simplified for WebRTC)
@@ -122,31 +125,39 @@ typedef struct {
  */
 typedef struct {
   /* Session-level attributes */
-  char session_id[NETWORK_WEBRTC_SDP_SESSION_ID_BUFFER_SIZE];           ///< Session identifier
-  char session_version[NETWORK_WEBRTC_SDP_SESSION_VERSION_BUFFER_SIZE]; ///< Session version (timestamp)
+  char session_id[NETWORK_WEBRTC_SDP_SESSION_ID_BUFFER_SIZE]; ///< Session
+                                                              ///< identifier
+  char session_version
+      [NETWORK_WEBRTC_SDP_SESSION_VERSION_BUFFER_SIZE]; ///< Session version
+                                                        ///< (timestamp)
 
   /* Audio media section */
   bool has_audio;                    ///< Audio media included
   opus_config_t audio_config;        ///< Opus codec configuration
-  uint32_t codec_capabilities_audio; ///< AUDIO_CODEC_CAP_* bitmask (which audio codecs peer supports)
+  uint32_t codec_capabilities_audio; ///< AUDIO_CODEC_CAP_* bitmask (which audio
+                                     ///< codecs peer supports)
 
   /* Video media section (terminal capabilities) */
   bool has_video;                        ///< Video media included
   terminal_capability_t *video_codecs;   ///< Array of supported capabilities
   size_t video_codec_count;              ///< Number of supported capabilities
   terminal_format_params_t video_format; ///< Default format parameters
-  uint32_t codec_capabilities_video;     ///< VIDEO_CODEC_CAP_* bitmask (which video codecs peer supports)
+  uint32_t codec_capabilities_video; ///< VIDEO_CODEC_CAP_* bitmask (which video
+                                     ///< codecs peer supports)
 
   /* Raw SDP string (generated from above) */
-  char sdp_string[NETWORK_WEBRTC_SDP_SDP_STRING_BUFFER_SIZE]; ///< Complete SDP as null-terminated string
-  size_t sdp_length;                                          ///< Length of SDP string (excluding null)
+  char sdp_string
+      [NETWORK_WEBRTC_SDP_SDP_STRING_BUFFER_SIZE]; ///< Complete SDP as
+                                                   ///< null-terminated string
+  size_t sdp_length; ///< Length of SDP string (excluding null)
   /**
    */
 } sdp_session_t;
 
 /* ============================================================================
  * SDP Generation (Offer/Answer)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief SDP media session (simplified for WebRTC)
@@ -154,7 +165,8 @@ typedef struct {
  *
  * Creates an SDP offer with:
  * - Opus audio codec with audio codec capabilities (AUDIO_CODEC_CAP_*)
- * - Terminal capabilities in client preference order with video codec capabilities (VIDEO_CODEC_CAP_*)
+ * - Terminal capabilities in client preference order with video codec
+ * capabilities (VIDEO_CODEC_CAP_*)
  *
  * @param capabilities Array of supported terminal capabilities
  * @param capability_count Number of capabilities
@@ -167,34 +179,49 @@ typedef struct {
  *
  * @note Caller must free offer_out using sdp_session_destroy()
  */
-asciichat_error_t sdp_generate_offer(const terminal_capability_t *capabilities, size_t capability_count, const opus_config_t *audio_config, const terminal_format_params_t *format,
-                                     uint32_t video_codec_caps, uint32_t audio_codec_caps, sdp_session_t *offer_out);
+asciichat_error_t sdp_generate_offer(const terminal_capability_t *capabilities,
+                                     size_t capability_count,
+                                     const opus_config_t *audio_config,
+                                     const terminal_format_params_t *format,
+                                     uint32_t video_codec_caps,
+                                     uint32_t audio_codec_caps,
+                                     sdp_session_t *offer_out);
 
 /**
  * @brief Generate SDP answer (server side)
  *
  * Creates an SDP answer by selecting best mutually-supported mode from offer.
  * Server enforces its rendering constraints and codec capabilities.
- * Performs codec capability negotiation (intersection of client and server capabilities).
+ * Performs codec capability negotiation (intersection of client and server
+ * capabilities).
  *
- * @param offer Received SDP offer from client (includes client's codec capabilities)
+ * @param offer Received SDP offer from client (includes client's codec
+ * capabilities)
  * @param server_capabilities Array of server-supported terminal capabilities
  * @param server_capability_count Number of server capabilities
  * @param audio_config Opus codec configuration
  * @param server_format Server's rendering constraints
- * @param server_video_codec_caps Bitmask of server's supported video codecs (VIDEO_CODEC_CAP_*)
- * @param server_audio_codec_caps Bitmask of server's supported audio codecs (AUDIO_CODEC_CAP_*)
+ * @param server_video_codec_caps Bitmask of server's supported video codecs
+ * (VIDEO_CODEC_CAP_*)
+ * @param server_audio_codec_caps Bitmask of server's supported audio codecs
+ * (AUDIO_CODEC_CAP_*)
  * @param answer_out Generated SDP answer (output)
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * @note Caller must free answer_out using sdp_session_destroy()
  */
-asciichat_error_t sdp_generate_answer(const sdp_session_t *offer, const terminal_capability_t *server_capabilities, size_t server_capability_count, const opus_config_t *audio_config,
-                                      const terminal_format_params_t *server_format, uint32_t server_video_codec_caps, uint32_t server_audio_codec_caps, sdp_session_t *answer_out);
+asciichat_error_t sdp_generate_answer(
+    const sdp_session_t *offer,
+    const terminal_capability_t *server_capabilities,
+    size_t server_capability_count, const opus_config_t *audio_config,
+    const terminal_format_params_t *server_format,
+    uint32_t server_video_codec_caps, uint32_t server_audio_codec_caps,
+    sdp_session_t *answer_out);
 
 /* ============================================================================
  * SDP Parsing (Offer/Answer)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Parse SDP offer or answer
@@ -217,11 +244,15 @@ asciichat_error_t sdp_parse(const char *sdp_string, sdp_session_t *session);
  * @param selected_format Format parameters (output)
  * @return ASCIICHAT_OK if valid selection found, error otherwise
  */
-asciichat_error_t sdp_get_selected_video_codec(const sdp_session_t *answer, acip_codec_t *selected_codec, terminal_format_params_t *selected_format);
+asciichat_error_t
+sdp_get_selected_video_codec(const sdp_session_t *answer,
+                             acip_codec_t *selected_codec,
+                             terminal_format_params_t *selected_format);
 
 /* ============================================================================
  * Capability Detection
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Detect client terminal capabilities at startup
@@ -238,11 +269,15 @@ asciichat_error_t sdp_get_selected_video_codec(const sdp_session_t *answer, acip
  * @param detected_count Actual number detected (output)
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t sdp_detect_terminal_capabilities(terminal_capability_t *capabilities, size_t capability_count, size_t *detected_count);
+asciichat_error_t
+sdp_detect_terminal_capabilities(terminal_capability_t *capabilities,
+                                 size_t capability_count,
+                                 size_t *detected_count);
 
 /* ============================================================================
  * Utility Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Free SDP session resources

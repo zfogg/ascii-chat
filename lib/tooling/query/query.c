@@ -15,9 +15,9 @@
 #define TOOLING_QUERY_PORT_BUFFER_SIZE 16
 #define TOOLING_QUERY_PID_BUFFER_SIZE 16
 
+#include <ascii-chat/common.h>
 #include <ascii-chat/tooling/query/query.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/common.h>
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -27,8 +27,8 @@
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
-#include <winsock2.h>
 #include <windows.h>
+#include <winsock2.h>
 #pragma comment(lib, "ws2_32.lib")
 #else
 #include <arpa/inet.h>
@@ -131,7 +131,8 @@ static bool wait_for_http_ready(int port, uint64_t timeout_ns) {
   uint64_t elapsed_ns = 0;
 
   while (elapsed_ns < timeout_ns) {
-    if (try_http_connect(port, (int)(HEALTH_CHECK_CONNECT_TIMEOUT_NS / NS_PER_MS_INT))) {
+    if (try_http_connect(
+            port, (int)(HEALTH_CHECK_CONNECT_TIMEOUT_NS / NS_PER_MS_INT))) {
       return true;
     }
 
@@ -174,12 +175,15 @@ static bool wait_for_http_ready(int port, uint64_t timeout_ns) {
  */
 static bool find_query_server_path(char *buffer, size_t buffer_size) {
   // Try common locations relative to the executable
-  const char *search_paths[] = {// Relative to build directory
-                                ".deps-cache/query-tool/ascii-query-server", "../.deps-cache/query-tool/ascii-query-server", "../../.deps-cache/query-tool/ascii-query-server",
-                                // In PATH
-                                "ascii-query-server",
-                                // Absolute paths for development
-                                NULL};
+  const char *search_paths[] = {
+      // Relative to build directory
+      ".deps-cache/query-tool/ascii-query-server",
+      "../.deps-cache/query-tool/ascii-query-server",
+      "../../.deps-cache/query-tool/ascii-query-server",
+      // In PATH
+      "ascii-query-server",
+      // Absolute paths for development
+      NULL};
 
   for (int i = 0; search_paths[i] != NULL; i++) {
 #ifdef _WIN32
@@ -224,8 +228,9 @@ int query_init(int preferred_port) {
   char server_path[PLATFORM_MAX_PATH_LENGTH];
   if (!find_query_server_path(server_path, sizeof(server_path))) {
     fprintf(stderr, "[query] Could not find ascii-query-server executable\n");
-    fprintf(stderr, "[query] Set ASCIICHAT_QUERY_SERVER environment variable or ensure "
-                    "it's in .deps-cache/query-tool/\n");
+    fprintf(stderr,
+            "[query] Set ASCIICHAT_QUERY_SERVER environment variable or ensure "
+            "it's in .deps-cache/query-tool/\n");
     return -1;
   }
 
@@ -234,7 +239,9 @@ int query_init(int preferred_port) {
   // Winsock is already initialized by platform_init()
 
   char cmdline[TOOLING_QUERY_CMDLINE_BUFFER_SIZE];
-  safe_snprintf(cmdline, sizeof(cmdline), "\"%s\" --attach %lu --port %d", server_path, (unsigned long)GetCurrentProcessId(), preferred_port);
+  safe_snprintf(cmdline, sizeof(cmdline), "\"%s\" --attach %lu --port %d",
+                server_path, (unsigned long)GetCurrentProcessId(),
+                preferred_port);
 
   STARTUPINFOA si;
   PROCESS_INFORMATION pi;
@@ -252,7 +259,8 @@ int query_init(int preferred_port) {
                       NULL,               // Use parent's environment
                       NULL,               // Use parent's directory
                       &si, &pi)) {
-    fprintf(stderr, "[query] Failed to start query server: error %lu\n", GetLastError());
+    fprintf(stderr, "[query] Failed to start query server: error %lu\n",
+            GetLastError());
     return -1;
   }
 
@@ -260,7 +268,8 @@ int query_init(int preferred_port) {
   g_controller_pid = pi.dwProcessId;
   CloseHandle(pi.hThread); // Don't need the thread handle
 
-  fprintf(stderr, "[query] Started query server (PID %lu) on port %d\n", (unsigned long)g_controller_pid, preferred_port);
+  fprintf(stderr, "[query] Started query server (PID %lu) on port %d\n",
+          (unsigned long)g_controller_pid, preferred_port);
 
 #else
   // Unix implementation using fork/exec
@@ -282,16 +291,19 @@ int query_init(int preferred_port) {
     // Redirect stdout/stderr to /dev/null or a log file to avoid clutter
     // (The controller has its own logging)
 
-    execl(server_path, "ascii-query-server", "--attach", pid_str, "--port", port_str, (char *)NULL);
+    execl(server_path, "ascii-query-server", "--attach", pid_str, "--port",
+          port_str, (char *)NULL);
 
     // If exec fails
-    fprintf(stderr, "[query] exec(%s) failed: %s\n", server_path, strerror(errno));
+    fprintf(stderr, "[query] exec(%s) failed: %s\n", server_path,
+            strerror(errno));
     exit(1);
   }
 
   // Parent process
   g_controller_pid = child;
-  fprintf(stderr, "[query] Started query server (PID %d) on port %d\n", child, preferred_port);
+  fprintf(stderr, "[query] Started query server (PID %d) on port %d\n", child,
+          preferred_port);
 #endif
 
   // Wait for the HTTP server to become ready
@@ -305,7 +317,8 @@ int query_init(int preferred_port) {
   g_query_active = true;
   g_query_port = preferred_port;
 
-  fprintf(stderr, "[query] Query server ready at http://localhost:%d\n", preferred_port);
+  fprintf(stderr, "[query] Query server ready at http://localhost:%d\n",
+          preferred_port);
   return preferred_port;
 }
 
@@ -398,6 +411,4 @@ bool query_is_active(void) {
   return g_query_active;
 }
 
-int query_get_port(void) {
-  return g_query_port;
-}
+int query_get_port(void) { return g_query_port; }

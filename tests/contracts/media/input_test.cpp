@@ -1,10 +1,10 @@
-#include <catch2/catch_test_macros.hpp>
-#include <ascii-chat/media/input.h>
-#include <ascii-chat/util/time.h>
-#include <libplatform/keyboard.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/media/input.h>
 #include <ascii-chat/tui/input.h>
+#include <ascii-chat/util/time.h>
+#include <catch2/catch_test_macros.hpp>
+#include <libplatform/keyboard.h>
 #include <stdlib.h>
 
 static const unsigned char *bytes;
@@ -26,14 +26,14 @@ static keyboard_key_t fake_keyboard(void) {
   return keyboard_stream_read(raw_byte);
 }
 
-#include <ascii-chat/tui/prompt.h>
-#include <ascii-chat/tui/session.h>
-#include <ascii-chat/log/search.h>
 #include "session/capture.h"
 #include "session/keyboard_handler.h"
+#include <ascii-chat/audio/audio.h>
+#include <ascii-chat/log/search.h>
+#include <ascii-chat/tui/prompt.h>
+#include <ascii-chat/tui/session.h>
 #include <libplatform/filesystem.h>
 #include <options/rcu.h>
-#include <ascii-chat/audio/audio.h>
 #include <signal.h>
 
 static int test_screen = UI_SCREEN_MEDIA;
@@ -41,12 +41,13 @@ static bool search_entering, test_covered;
 static unsigned search_keys, cancel_calls;
 static char search_paste[256];
 static ui_presentation_state_t fake_state(void) {
-  return (ui_presentation_state_t){.screen = test_screen, .covered = test_covered};
+  return (ui_presentation_state_t){.screen = test_screen,
+                                   .covered = test_covered};
 }
-static int fake_screen(void) {
-  return test_screen;
-}
-static asciichat_error_t fake_present(const char *prompt, const char *text, size_t cursor, bool secret, ui_prompt_kind_t kind) {
+static int fake_screen(void) { return test_screen; }
+static asciichat_error_t fake_present(const char *prompt, const char *text,
+                                      size_t cursor, bool secret,
+                                      ui_prompt_kind_t kind) {
   (void)prompt;
   (void)text;
   (void)cursor;
@@ -55,12 +56,8 @@ static asciichat_error_t fake_present(const char *prompt, const char *text, size
   test_screen = UI_SCREEN_PROMPT;
   return ASCIICHAT_OK;
 }
-static void fake_remove(void) {
-  test_screen = UI_SCREEN_MEDIA;
-}
-static bool fake_search_entering(void) {
-  return search_entering;
-}
+static void fake_remove(void) { test_screen = UI_SCREEN_MEDIA; }
+static bool fake_search_entering(void) { return search_entering; }
 static bool fake_logs_key(keyboard_key_t key) {
   (void)key;
   ++search_keys;
@@ -77,7 +74,8 @@ static bool fake_cancel(session_capture_ctx_t *capture) {
   return true;
 }
 
-/* Exercise production input and session routing with deterministic terminal state. */
+/* Exercise production input and session routing with deterministic terminal
+ * state. */
 #define keyboard_read_nonblocking fake_keyboard
 #define keyboard_input_available fake_input_available
 #define ui_controller_state fake_state
@@ -121,14 +119,11 @@ static bool input_help_active(session_display_ctx_t *display) {
   return input_help;
 }
 static void input_logs_toggle(void) {
-  test_screen = test_screen == UI_SCREEN_LOGS ? UI_SCREEN_MEDIA : UI_SCREEN_LOGS;
+  test_screen =
+      test_screen == UI_SCREEN_LOGS ? UI_SCREEN_MEDIA : UI_SCREEN_LOGS;
 }
-static void input_logs_hide(void) {
-  test_screen = UI_SCREEN_MEDIA;
-}
-static void input_show_volume(void) {
-  ++input_volume_shown;
-}
+static void input_logs_hide(void) { test_screen = UI_SCREEN_MEDIA; }
+static void input_show_volume(void) { ++input_volume_shown; }
 #define media_source_get_position input_get_position
 #define media_source_get_duration input_get_duration
 #define media_source_seek input_seek
@@ -161,21 +156,25 @@ static void input_show_volume(void) {
 
 static void normalize(const char *input, const char *expected) {
   char output[1024];
-  REQUIRE((media_input_normalize(input, output, sizeof(output))) == (ASCIICHAT_OK));
+  REQUIRE((media_input_normalize(input, output, sizeof(output))) ==
+          (ASCIICHAT_OK));
   REQUIRE((strcmp(output, expected)) == (0));
 }
 static void invalid(const char *input) {
   char output[1024];
-  REQUIRE((media_input_normalize(input, output, sizeof(output))) != (ASCIICHAT_OK));
+  REQUIRE((media_input_normalize(input, output, sizeof(output))) !=
+          (ASCIICHAT_OK));
   CLEAR_ERRNO();
 }
-TEST_CASE("media_input/normalizes_paths_and_rejects_invalid_sources", "[media_input] [contract]") {
+TEST_CASE("media_input/normalizes_paths_and_rejects_invalid_sources",
+          "[media_input] [contract]") {
   log_init(NULL, LOG_ERROR, false, false);
   normalize("  '/tmp/my video.mp4'  ", "/tmp/my video.mp4");
   normalize("/tmp/my\\ video.mp4", "/tmp/my video.mp4");
   normalize("\"C:\\Videos\\my video.mp4\"", "C:\\Videos\\my video.mp4");
   normalize("& 'C:\\Videos\\my video.mp4'", "C:\\Videos\\my video.mp4");
-  normalize("https://example.com/watch?v=mrc&x=%20", "https://example.com/watch?v=mrc&x=%20");
+  normalize("https://example.com/watch?v=mrc&x=%20",
+            "https://example.com/watch?v=mrc&x=%20");
   normalize("file:///tmp/caf%C3%A9%20movie.mp4", "/tmp/caf\xc3\xa9 movie.mp4");
   normalize("file://localhost/tmp/movie.mp4", "/tmp/movie.mp4");
 #ifdef _WIN32
@@ -190,11 +189,13 @@ TEST_CASE("media_input/normalizes_paths_and_rejects_invalid_sources", "[media_in
   invalid("file://otherhost/tmp/movie.mp4");
   invalid("https://example.com/\033[31m");
   char small[4];
-  REQUIRE((media_input_normalize("movie.mp4", small, sizeof(small))) != (ASCIICHAT_OK));
+  REQUIRE((media_input_normalize("movie.mp4", small, sizeof(small))) !=
+          (ASCIICHAT_OK));
   CLEAR_ERRNO();
 }
 
-TEST_CASE("media_input/keyboard_stream_and_media_editor", "[media_input] [contract]") {
+TEST_CASE("media_input/keyboard_stream_and_media_editor",
+          "[media_input] [contract]") {
   log_init(NULL, LOG_ERROR, false, false);
   keyboard_stream_reset();
   feed("ab\033[A");
@@ -296,7 +297,8 @@ TEST_CASE("media_input/keyboard_stream_and_media_editor", "[media_input] [contra
   REQUIRE((event) == (KEY_PASTE));
   REQUIRE((ui_input_take_paste(pasted, sizeof(pasted))) != (ASCIICHAT_OK));
   CLEAR_ERRNO();
-  /* Beginning and polling an idle prompt must return immediately to the caller's session loop. */
+  /* Beginning and polling an idle prompt must return immediately to the
+   * caller's session loop. */
   feed("");
   uint64_t before = time_get_ns();
   REQUIRE((ui_input_media_begin("movie.mp4")) == (ASCIICHAT_OK));
@@ -353,8 +355,10 @@ TEST_CASE("media_input/keyboard_stream_and_media_editor", "[media_input] [contra
   REQUIRE((ui_input_media_begin("")) == (ASCIICHAT_OK));
   feed("\"C:\\Videos\\first movie.mp4\" ");
   REQUIRE((ui_input_read_key(UI_SCREEN_MEDIA)) == (KEY_NONE));
-  REQUIRE((strcmp(g_media_editor.buffer, "\"C:\\Videos\\first movie.mp4\"")) == (0));
-  feed(" "); // A terminal may deliver the drop separator in its next input record.
+  REQUIRE((strcmp(g_media_editor.buffer, "\"C:\\Videos\\first movie.mp4\"")) ==
+          (0));
+  feed(" "); // A terminal may deliver the drop separator in its next input
+             // record.
   REQUIRE((ui_input_read_key(UI_SCREEN_MEDIA)) == (KEY_NONE));
   REQUIRE((g_media_editor.cursor) == (strlen(g_media_editor.buffer)));
   REQUIRE((g_media_editor.buffer[g_media_editor.cursor - 1]) == ('"'));
@@ -365,8 +369,10 @@ TEST_CASE("media_input/keyboard_stream_and_media_editor", "[media_input] [contra
   REQUIRE((ui_input_read_key(UI_SCREEN_MEDIA)) == (KEY_MEDIA_SUBMIT));
   REQUIRE((ui_input_media_take(pasted, sizeof(pasted))) == (ASCIICHAT_OK));
   media_playlist_t dropped = {0};
-  REQUIRE((media_playlist_parse(pasted, &dropped) == ASCIICHAT_OK && dropped.count == 2));
-  /* Search input, including media shortcut letters and Escape, belongs to the logs screen. */
+  REQUIRE((media_playlist_parse(pasted, &dropped) == ASCIICHAT_OK &&
+           dropped.count == 2));
+  /* Search input, including media shortcut letters and Escape, belongs to the
+   * logs screen. */
   search_entering = true;
   test_screen = UI_SCREEN_LOGS;
   const char *search = "audio VIDEO";
@@ -396,20 +402,24 @@ TEST_CASE("media_input/keyboard_stream_and_media_editor", "[media_input] [contra
   ui_input_shutdown();
 }
 
-static session_capture_ctx_t *input_file_capture(char path[PLATFORM_MAX_PATH_LENGTH]) {
+static session_capture_ctx_t *
+input_file_capture(char path[PLATFORM_MAX_PATH_LENGTH]) {
   int fd = -1;
-  REQUIRE((platform_create_temp_file(path, PLATFORM_MAX_PATH_LENGTH, "input-controls", &fd)) == (0));
+  REQUIRE((platform_create_temp_file(path, PLATFORM_MAX_PATH_LENGTH,
+                                     "input-controls", &fd)) == (0));
   REQUIRE((platform_close(fd)) == (0));
   FILE *file = platform_fopen("input-controls", path, "wb");
   REQUIRE((file) != nullptr);
   for (unsigned i = 0; i < 20; ++i) {
     const char header[] = "P6\n2 2\n255\n";
     const uint8_t pixels[12] = {0};
-    REQUIRE((fwrite(header, 1, sizeof(header) - 1, file)) == (sizeof(header) - 1));
+    REQUIRE((fwrite(header, 1, sizeof(header) - 1, file)) ==
+            (sizeof(header) - 1));
     REQUIRE((fwrite(pixels, 1, sizeof(pixels), file)) == (sizeof(pixels)));
   }
   REQUIRE((fclose(file)) == (0));
-  session_capture_config_t config = {.type = MEDIA_SOURCE_FILE, .path = path, .target_fps = 30};
+  session_capture_config_t config = {
+      .type = MEDIA_SOURCE_FILE, .path = path, .target_fps = 30};
   session_capture_ctx_t *capture = session_mirror_capture_create(&config);
   REQUIRE((capture) != nullptr);
   uint64_t deadline = time_get_ns() + NS_PER_SEC_INT;
@@ -422,7 +432,10 @@ static session_capture_ctx_t *input_file_capture(char path[PLATFORM_MAX_PATH_LEN
   REQUIRE((first) != nullptr);
   return capture;
 }
-TEST_CASE("media_input/session_seek_pause_and_media_toggle_preserve_capture_and_flush_borrowed_audio", "[media_input] [contract]") {
+TEST_CASE("media_input/"
+          "session_seek_pause_and_media_toggle_preserve_capture_and_flush_"
+          "borrowed_audio",
+          "[media_input] [contract]") {
   log_init(NULL, LOG_DEV, false, false);
   log_set_terminal_output(false);
   REQUIRE((options_state_init()) == (ASCIICHAT_OK));
@@ -436,7 +449,8 @@ TEST_CASE("media_input/session_seek_pause_and_media_toggle_preserve_capture_and_
   REQUIRE((audio_init(&audio)) == (ASCIICHAT_OK));
   session_capture_set_audio_context(capture, &audio);
   float pcm[64] = {0.25f};
-  REQUIRE((audio_ring_buffer_write(audio.playback_buffer, pcm, 64)) == (ASCIICHAT_OK));
+  REQUIRE((audio_ring_buffer_write(audio.playback_buffer, pcm, 64)) ==
+          (ASCIICHAT_OK));
   input_position = 10;
   input_duration = 45;
   handle_keyboard_input(capture, NULL, KEY_LEFT);
@@ -478,7 +492,9 @@ TEST_CASE("media_input/session_seek_pause_and_media_toggle_preserve_capture_and_
   CLEAR_ERRNO_ALL();
   log_destroy();
 }
-TEST_CASE("media_input/help_logs_volume_and_close_actions_route_to_the_owning_ui", "[media_input] [contract]") {
+TEST_CASE(
+    "media_input/help_logs_volume_and_close_actions_route_to_the_owning_ui",
+    "[media_input] [contract]") {
   log_init(NULL, LOG_DEV, false, false);
   log_set_terminal_output(false);
   REQUIRE((options_state_init()) == (ASCIICHAT_OK));

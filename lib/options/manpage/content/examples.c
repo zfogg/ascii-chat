@@ -4,14 +4,14 @@
  * @ingroup options_manpage
  */
 
-#include <ascii-chat/options/manpage/content/examples.h>
-#include <ascii-chat/log/log.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/options/manpage.h>
+#include <ascii-chat/options/manpage/content/examples.h>
+#include <sodium.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sodium.h>
 
 /**
  * @brief Mode name mapping for bitmask extraction
@@ -42,7 +42,8 @@ static const mode_bit_name_t mode_bit_names[] = {
  * @param[out] count Number of mode names returned
  * @return Array of mode name strings (NULL-terminated), or NULL if no modes
  */
-static const char **get_all_mode_names_from_bitmask(uint32_t mode_bitmask, size_t *count) {
+static const char **get_all_mode_names_from_bitmask(uint32_t mode_bitmask,
+                                                    size_t *count) {
   // Skip binary-only examples (OPTION_MODE_BINARY = 0x100)
   if (mode_bitmask & 0x100 && !(mode_bitmask & 0x1F)) {
     *count = 0;
@@ -63,7 +64,8 @@ static const char **get_all_mode_names_from_bitmask(uint32_t mode_bitmask, size_
   }
 
   // Allocate array for mode names (plus NULL terminator)
-  const char **names = SAFE_MALLOC((num_modes + 1) * sizeof(char *), const char **);
+  const char **names =
+      SAFE_MALLOC((num_modes + 1) * sizeof(char *), const char **);
 
   // Fill in mode names
   size_t idx = 0;
@@ -90,7 +92,8 @@ char *manpage_content_generate_examples(const options_config_t *config) {
     size_t buffer_capacity = 256;
     char *buffer = SAFE_MALLOC(buffer_capacity, char *);
     size_t offset = 0;
-    offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".PP\nNo examples available for this mode.\n");
+    offset += safe_snprintf(buffer + offset, buffer_capacity - offset,
+                            ".PP\nNo examples available for this mode.\n");
     log_debug("Generated EXAMPLES section (fallback - no examples found)");
     return buffer;
   }
@@ -104,9 +107,11 @@ char *manpage_content_generate_examples(const options_config_t *config) {
     const example_descriptor_t *example = &config->examples[i];
 
     // Get all mode names from bitmask (examples can apply to multiple modes)
-    // For man pages, we only show each example once, randomly selecting one mode
+    // For man pages, we only show each example once, randomly selecting one
+    // mode
     size_t num_modes = 0;
-    const char **mode_names = get_all_mode_names_from_bitmask(example->mode_bitmask, &num_modes);
+    const char **mode_names =
+        get_all_mode_names_from_bitmask(example->mode_bitmask, &num_modes);
 
     // Ensure buffer is large enough
     if (offset + 512 >= buffer_capacity) {
@@ -115,23 +120,28 @@ char *manpage_content_generate_examples(const options_config_t *config) {
     }
 
     offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".TP\n");
-    offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".B ascii-chat");
+    offset += safe_snprintf(buffer + offset, buffer_capacity - offset,
+                            ".B ascii-chat");
 
-    // Add mode name if applicable (randomly select one mode for multi-mode examples)
+    // Add mode name if applicable (randomly select one mode for multi-mode
+    // examples)
     if (num_modes > 0) {
       size_t selected_mode = randombytes_uniform((uint32_t)num_modes);
       if (mode_names[selected_mode]) {
-        offset += safe_snprintf(buffer + offset, buffer_capacity - offset, " %s", mode_names[selected_mode]);
+        offset += safe_snprintf(buffer + offset, buffer_capacity - offset,
+                                " %s", mode_names[selected_mode]);
       }
     }
 
     if (example->args) {
-      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, " %s", example->args);
+      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, " %s",
+                              example->args);
     }
     offset += safe_snprintf(buffer + offset, buffer_capacity - offset, "\n");
 
     if (example->description) {
-      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, "%s\n", escape_groff_special(example->description));
+      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, "%s\n",
+                              escape_groff_special(example->description));
     }
 
     // Free mode names array

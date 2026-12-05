@@ -1,10 +1,11 @@
-#include <catch2/catch_test_macros.hpp>
 #include <ascii-chat/network/consensus/election.h>
 #include <ascii-chat/tests/logging.h>
+#include <catch2/catch_test_macros.hpp>
 #include <string.h>
 
 // Helper: create metrics
-static participant_metrics_t make_metrics(int nat_tier, uint32_t upload_kbps, uint16_t rtt_ms, uint8_t probe_pct) {
+static participant_metrics_t make_metrics(int nat_tier, uint32_t upload_kbps,
+                                          uint16_t rtt_ms, uint8_t probe_pct) {
   participant_metrics_t m = {0};
   m.nat_tier = nat_tier;
   m.upload_kbps = upload_kbps;
@@ -42,10 +43,12 @@ TEST_CASE("election/stun_only_network", "[election] [unit]") {
 TEST_CASE("election/choose_best_two", "[election] [unit]") {
   // 4 participants
   participant_metrics_t metrics[4] = {
-      make_metrics(1, 50000, 30, 95),  // Score: 3000+5000+470+95 = 8565
-      make_metrics(3, 10000, 50, 85),  // Score: 1000+1000+450+85 = 2535
-      make_metrics(2, 100000, 20, 98), // Score: 2000+10000+480+98 = 12578 (best)
-      make_metrics(1, 75000, 25, 96),  // Score: 3000+7500+475+96 = 11071 (second)
+      make_metrics(1, 50000, 30, 95), // Score: 3000+5000+470+95 = 8565
+      make_metrics(3, 10000, 50, 85), // Score: 1000+1000+450+85 = 2535
+      make_metrics(2, 100000, 20,
+                   98), // Score: 2000+10000+480+98 = 12578 (best)
+      make_metrics(1, 75000, 25,
+                   96), // Score: 3000+7500+475+96 = 11071 (second)
   };
 
   set_id(&metrics[0], 0);
@@ -54,7 +57,8 @@ TEST_CASE("election/choose_best_two", "[election] [unit]") {
   set_id(&metrics[3], 3);
 
   int best, backup;
-  asciichat_error_t err = consensus_election_choose_hosts(metrics, 4, &best, &backup);
+  asciichat_error_t err =
+      consensus_election_choose_hosts(metrics, 4, &best, &backup);
 
   REQUIRE((err) == (ASCIICHAT_OK));
   REQUIRE((best) == (2));   // Participant 2 has highest score
@@ -77,7 +81,8 @@ TEST_CASE("election/verify_correct", "[election] [unit]") {
   announced_backup[0] = 0x01; // Participant 0 (index 0)
 
   bool valid = false;
-  asciichat_error_t err = consensus_election_verify(metrics, 2, announced_host, announced_backup, &valid);
+  asciichat_error_t err = consensus_election_verify(metrics, 2, announced_host,
+                                                    announced_backup, &valid);
 
   REQUIRE((err) == (ASCIICHAT_OK));
   REQUIRE((valid) == (true));
@@ -99,7 +104,8 @@ TEST_CASE("election/verify_incorrect", "[election] [unit]") {
   announced_backup[0] = 0x02; // Wrong! Should be participant 0
 
   bool valid = false;
-  consensus_election_verify(metrics, 2, announced_host, announced_backup, &valid);
+  consensus_election_verify(metrics, 2, announced_host, announced_backup,
+                            &valid);
 
   REQUIRE((valid) == (false));
 }

@@ -12,9 +12,9 @@
 
 #pragma once
 
-#include <stddef.h>
-#include <stdbool.h>
 #include <ascii-chat/asciichat_errno.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -41,7 +41,8 @@ asciichat_error_t terminal_fd_writer_create(int fd, terminal_fd_writer_t **out);
  * @param frame Frame data to write (NULL is no-op)
  * @return ASCIICHAT_OK on success
  */
-asciichat_error_t terminal_fd_writer_write(terminal_fd_writer_t *writer, const char *frame);
+asciichat_error_t terminal_fd_writer_write(terminal_fd_writer_t *writer,
+                                           const char *frame);
 
 /**
  * @brief Destroy terminal FD writer

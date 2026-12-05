@@ -18,10 +18,10 @@ Keep build outputs on a Linux volume. Prefer a source snapshot on the Linux file
 
 ```sh
 cmake --preset release -B build_release_CANDIDATE_linux \
-  -DCMAKE_INSTALL_PREFIX=/usr -DUSE_MUSL=ON \
-  -DASCIICHAT_ENFORCE_STATIC_RELEASE=ON \
-  -DASCIICHAT_SIMD_MODE=auto -DASCIICHAT_RELEASE_CPU_TUNE=portable \
-  -DPROJECT_VERSION_FROM_GIT="$CLI_VERSION" -DASCIICHAT_LIB_VERSION="$LIB_VERSION"
+	-DCMAKE_INSTALL_PREFIX=/usr -DUSE_MUSL=ON \
+	-DASCIICHAT_ENFORCE_STATIC_RELEASE=ON \
+	-DASCIICHAT_SIMD_MODE=auto -DASCIICHAT_RELEASE_CPU_TUNE=portable \
+	-DPROJECT_VERSION_FROM_GIT="$CLI_VERSION" -DASCIICHAT_LIB_VERSION="$LIB_VERSION"
 cmake --build build_release_CANDIDATE_linux --target all static-lib docs
 (cd build_release_CANDIDATE_linux && cpack --verbose)
 ```

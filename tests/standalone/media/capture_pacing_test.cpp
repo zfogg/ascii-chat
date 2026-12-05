@@ -1,5 +1,5 @@
-#include <catch2/catch_test_macros.hpp>
 #include "session/capture_pacing.h"
+#include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("capture pacing deadlines", "[standalone][media]") {
   const uint64_t interval = 100;

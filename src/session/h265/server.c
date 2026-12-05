@@ -8,12 +8,12 @@
 #define H265_ASCII_SCRATCH_ROWS 64
 
 #include "server.h"
-#include <ascii-chat/video/h265/decoder.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/limits.h>
 #include <ascii-chat/debug/named.h>
-#include <string.h>
+#include <ascii-chat/video/h265/decoder.h>
 #include <stdlib.h>
+#include <string.h>
 
 typedef struct {
   uint32_t client_id;
@@ -26,12 +26,14 @@ typedef struct {
 } h265_client_decoder_t;
 
 /**
- * @brief The useful part of h265 client decoder is in `client_id`, `decoder`, `last_width`, `last_height`: together
- * they describe what is pending, who owns it, and how much data is valid. Keep the object with its parent operation and
+ * @brief The useful part of h265 client decoder is in `client_id`, `decoder`,
+ * `last_width`, `last_height`: together they describe what is pending, who owns
+ * it, and how much data is valid. Keep the object with its parent operation and
  * use the parent cleanup path.
- * @brief h265 server context keeps the values that move through the subsystem: `active_client_count`. Some members are
- * pointers into caller- or subsystem-owned memory, so lifetime follows the API that populated them rather than the
- * struct copy itself.
+ * @brief h265 server context keeps the values that move through the subsystem:
+ * `active_client_count`. Some members are pointers into caller- or
+ * subsystem-owned memory, so lifetime follows the API that populated them
+ * rather than the struct copy itself.
  */
 typedef struct h265_server_context {
   h265_client_decoder_t clients[MAX_CLIENTS];
@@ -39,7 +41,8 @@ typedef struct h265_server_context {
 } h265_server_context_t;
 
 h265_server_context_t *h265_server_context_create(void) {
-  h265_server_context_t *ctx = SAFE_CALLOC(1, sizeof(h265_server_context_t), h265_server_context_t *);
+  h265_server_context_t *ctx =
+      SAFE_CALLOC(1, sizeof(h265_server_context_t), h265_server_context_t *);
   if (!ctx) {
     SET_ERRNO(ERROR_MEMORY, "Failed to allocate server context");
     return NULL;
@@ -66,7 +69,8 @@ void h265_server_context_destroy(h265_server_context_t *ctx) {
   SAFE_FREE(ctx);
 }
 
-h265_server_client_t *h265_server_get_client_decoder(h265_server_context_t *ctx, uint32_t client_id) {
+h265_server_client_t *h265_server_get_client_decoder(h265_server_context_t *ctx,
+                                                     uint32_t client_id) {
   if (!ctx) {
     SET_ERRNO(ERROR_INTERNAL, "Invalid server context");
     return NULL;
@@ -82,7 +86,8 @@ h265_server_client_t *h265_server_get_client_decoder(h265_server_context_t *ctx,
     if (!ctx->clients[i].in_use) {
       h265_decoder_t *decoder = h265_decoder_create();
       if (!decoder) {
-        SET_ERRNO(ERROR_MEDIA_INIT, "Failed to create decoder for client %u", client_id);
+        SET_ERRNO(ERROR_MEDIA_INIT, "Failed to create decoder for client %u",
+                  client_id);
         return NULL;
       }
 
@@ -98,13 +103,18 @@ h265_server_client_t *h265_server_get_client_decoder(h265_server_context_t *ctx,
     }
   }
 
-  SET_ERRNO(ERROR_INTERNAL, "No free decoder slots (max %d clients)", MAX_CLIENTS);
+  SET_ERRNO(ERROR_INTERNAL, "No free decoder slots (max %d clients)",
+            MAX_CLIENTS);
   return NULL;
 }
 
-asciichat_error_t h265_server_decode_and_convert(h265_server_client_t *client, const uint8_t *h265_packet, size_t packet_size, uint8_t *output_rgba, uint16_t *output_width, uint16_t *output_height,
-                                                 size_t *output_size) {
-  if (!client || !h265_packet || !output_rgba || !output_width || !output_height || !output_size) {
+asciichat_error_t
+h265_server_decode_and_convert(h265_server_client_t *client,
+                               const uint8_t *h265_packet, size_t packet_size,
+                               uint8_t *output_rgba, uint16_t *output_width,
+                               uint16_t *output_height, size_t *output_size) {
+  if (!client || !h265_packet || !output_rgba || !output_width ||
+      !output_height || !output_size) {
     return SET_ERRNO(ERROR_INTERNAL, "Invalid arguments to decode_and_convert");
   }
 
@@ -116,7 +126,9 @@ asciichat_error_t h265_server_decode_and_convert(h265_server_client_t *client, c
   uint8_t ascii_buf[H265_ASCII_SCRATCH_COLUMNS * H265_ASCII_SCRATCH_ROWS];
   size_t ascii_size = sizeof(ascii_buf);
 
-  asciichat_error_t result = h265_decode(client_dec->decoder, h265_packet, packet_size, output_width, output_height, ascii_buf, &ascii_size);
+  asciichat_error_t result =
+      h265_decode(client_dec->decoder, h265_packet, packet_size, output_width,
+                  output_height, ascii_buf, &ascii_size);
 
   if (result != ASCIICHAT_OK) {
     return result;
@@ -125,10 +137,13 @@ asciichat_error_t h265_server_decode_and_convert(h265_server_client_t *client, c
   size_t required_rgba_size = (size_t)(*output_width) * (*output_height) * 4;
   if (*output_size < required_rgba_size) {
     *output_size = required_rgba_size;
-    return SET_ERRNO(ERROR_NETWORK_SIZE, "Output buffer too small: need %zu, have %zu", required_rgba_size, *output_size);
+    return SET_ERRNO(ERROR_NETWORK_SIZE,
+                     "Output buffer too small: need %zu, have %zu",
+                     required_rgba_size, *output_size);
   }
 
-  for (size_t i = 0; i < ascii_size && i < (size_t)(*output_width) * (*output_height); i++) {
+  for (size_t i = 0;
+       i < ascii_size && i < (size_t)(*output_width) * (*output_height); i++) {
     uint8_t val = ascii_buf[i];
     output_rgba[i * 4 + 0] = val;
     output_rgba[i * 4 + 1] = val;
@@ -161,7 +176,9 @@ void h265_server_remove_client(h265_server_context_t *ctx, uint32_t client_id) {
   }
 }
 
-void h265_server_client_get_stats(h265_server_client_t *client, uint64_t *total_frames, uint64_t *keyframes, uint16_t *last_width, uint16_t *last_height) {
+void h265_server_client_get_stats(h265_server_client_t *client,
+                                  uint64_t *total_frames, uint64_t *keyframes,
+                                  uint16_t *last_width, uint16_t *last_height) {
   if (!client)
     return;
 
@@ -169,5 +186,6 @@ void h265_server_client_get_stats(h265_server_client_t *client, uint64_t *total_
   if (!client_dec->decoder)
     return;
 
-  h265_decoder_get_stats(client_dec->decoder, total_frames, keyframes, last_width, last_height);
+  h265_decoder_get_stats(client_dec->decoder, total_frames, keyframes,
+                         last_width, last_height);
 }

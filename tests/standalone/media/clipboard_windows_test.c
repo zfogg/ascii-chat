@@ -1,14 +1,14 @@
 /** Exercise native clipboard formats without changing the user's clipboard. */
-#include <libplatform/clipboard.h>
 #include <ascii-chat/common.h>
-#include <windows.h>
+#include <libplatform/clipboard.h>
 #include <shellapi.h>
 #include <wchar.h>
+#include <windows.h>
 
-#define CHECK(expr)                                                  \
-  do {                                                               \
-    if (!(expr))                                                     \
-      FATAL(ERROR_ASSERTION_FAILED, "line %d: %s", __LINE__, #expr); \
+#define CHECK(expr)                                                            \
+  do {                                                                         \
+    if (!(expr))                                                               \
+      FATAL(ERROR_ASSERTION_FAILED, "line %d: %s", __LINE__, #expr);           \
   } while (0)
 static bool opened, files;
 static UINT file_count;
@@ -23,9 +23,7 @@ static BOOL fake_close(void) {
   opened = false;
   return TRUE;
 }
-static BOOL fake_has(UINT format) {
-  return format == CF_HDROP && files;
-}
+static BOOL fake_has(UINT format) { return format == CF_HDROP && files; }
 static HANDLE fake_data(UINT format) {
   CHECK(opened);
   return format == CF_HDROP || text ? (HANDLE)1 : NULL;
@@ -66,15 +64,18 @@ int main(void) {
   files = true;
   file_count = 1;
   CHECK(platform_clipboard_read(output, sizeof(output)) == ASCIICHAT_OK);
-  CHECK((strcmp(output, "\"C:\\Videos\\caf\xc3\xa9 movie.mp4\"") == 0 && !opened));
+  CHECK((strcmp(output, "\"C:\\Videos\\caf\xc3\xa9 movie.mp4\"") == 0 &&
+         !opened));
   file_count = 2;
-  CHECK((platform_clipboard_read(output, sizeof(output)) == ASCIICHAT_OK && !opened));
+  CHECK((platform_clipboard_read(output, sizeof(output)) == ASCIICHAT_OK &&
+         !opened));
   CHECK(strchr(output, '\n'));
   files = false;
   CHECK((platform_clipboard_read(output, 4) != ASCIICHAT_OK && !opened));
   CLEAR_ERRNO();
   text = NULL;
-  CHECK((platform_clipboard_read(output, sizeof(output)) != ASCIICHAT_OK && !opened));
+  CHECK((platform_clipboard_read(output, sizeof(output)) != ASCIICHAT_OK &&
+         !opened));
   CLEAR_ERRNO();
   return 0;
 }

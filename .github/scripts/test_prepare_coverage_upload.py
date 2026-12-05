@@ -3,7 +3,9 @@ from pathlib import Path
 import tempfile
 import unittest
 
-spec = importlib.util.spec_from_file_location("upload", Path(__file__).with_name("prepare-coverage-upload.py"))
+spec = importlib.util.spec_from_file_location(
+    "upload", Path(__file__).with_name("prepare-coverage-upload.py")
+)
 upload = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(upload)
 
@@ -24,12 +26,16 @@ class CompleteCoverageTests(unittest.TestCase):
             '<class filename="lib/example.c"><lines>'
             f'<line number="1" hits="{first}" branch="true" condition-coverage="50% (1/2)"/>'
             f'<line number="2" hits="{second}"/>'
-            '</lines></class></classes></package></packages></coverage>'
+            "</lines></class></classes></package></packages></coverage>"
         )
-        (report.parent / "ctest-results.xml").write_text('<testsuite><testcase name="example"/></testsuite>')
+        (report.parent / "ctest-results.xml").write_text(
+            '<testsuite><testcase name="example"/></testsuite>'
+        )
         xml = report.parent / "Testing/xml"
         xml.mkdir(parents=True)
-        (xml / "example.xml").write_text('<testsuites><testsuite><testcase name="example"/></testsuite></testsuites>')
+        (xml / "example.xml").write_text(
+            '<testsuites><testsuite><testcase name="example"/></testsuite></testsuites>'
+        )
         return report
 
     def test_single_benchmark_report_cannot_publish_one_percent_snapshot(self):
@@ -50,7 +56,10 @@ class CompleteCoverageTests(unittest.TestCase):
             originals[path] = path.read_bytes()
         reports, summary = upload.prepare(self.root)
         self.assertEqual(set(reports), set(originals))
-        self.assertEqual(summary["production"], {"covered": 2, "valid": 2, "executed_line_percent": 100})
+        self.assertEqual(
+            summary["production"],
+            {"covered": 2, "valid": 2, "executed_line_percent": 100},
+        )
         for path, content in originals.items():
             self.assertEqual(path.read_bytes(), content)
 
@@ -65,14 +74,16 @@ class CompleteCoverageTests(unittest.TestCase):
     def test_application_summary_unions_src_separately_from_library_and_tests(self):
         for index, name in enumerate(upload.EXPECTED_ARTIFACTS):
             report = self.write_shard(name)
-            content = report.read_text().replace('</classes>',
+            content = report.read_text().replace(
+                "</classes>",
                 '<class filename="src/client/main.c"><lines>'
                 f'<line number="10" hits="{int(index == 0)}"/>'
                 f'<line number="11" hits="{int(index == 1)}"/>'
                 '<line number="12" hits="0"/>'
-                '</lines></class>'
+                "</lines></class>"
                 '<class filename="tests/fixture.c"><lines><line number="1" hits="1"/>'
-                '</lines></class></classes>')
+                "</lines></class></classes>",
+            )
             report.write_text(content)
         _, summary = upload.prepare(self.root)
         self.assertEqual(summary["application"]["covered"], 2)
@@ -93,7 +104,9 @@ class CompleteCoverageTests(unittest.TestCase):
             self.write_shard(name)
         path = self.root / "test-results-Linux-release/build/Testing/xml/example.xml"
         path.write_text('<testsuites tests="0"/>')
-        with self.assertRaisesRegex(ValueError, "No test cases ran for test-results-Linux-release"):
+        with self.assertRaisesRegex(
+            ValueError, "No test cases ran for test-results-Linux-release"
+        ):
             upload.prepare(self.root)
 
 

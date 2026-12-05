@@ -1,10 +1,10 @@
+#include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators_all.hpp>
 #include <iterator>
-#include <catch2/catch_test_macros.hpp>
 #include <string.h>
 
-#include <ascii-chat/tests/logging.h>
 #include <ascii-chat/crypto/crypto.h>
+#include <ascii-chat/tests/logging.h>
 
 // Test fixture setup and teardown
 static crypto_context_t ctx1, ctx2;
@@ -150,7 +150,8 @@ TEST_CASE("crypto/encryption_roundtrip_property", "[crypto] [unit]") {
 
   crypto_context_t ctx;
   memset(&ctx, 0, sizeof(ctx));
-  crypto_result_t result = crypto_init_with_password(&ctx, "test-password-for-theory");
+  crypto_result_t result =
+      crypto_init_with_password(&ctx, "test-password-for-theory");
   REQUIRE((result) == (CRYPTO_OK));
 
   uint8_t *plaintext = SAFE_MALLOC(data_size, uint8_t *);
@@ -160,13 +161,15 @@ TEST_CASE("crypto/encryption_roundtrip_property", "[crypto] [unit]") {
 
   uint8_t ciphertext[4096];
   size_t ciphertext_len;
-  result = crypto_encrypt(&ctx, plaintext, data_size, ciphertext, sizeof(ciphertext), &ciphertext_len);
+  result = crypto_encrypt(&ctx, plaintext, data_size, ciphertext,
+                          sizeof(ciphertext), &ciphertext_len);
   REQUIRE((result) == (CRYPTO_OK));
   REQUIRE((ciphertext_len) > (data_size));
 
   uint8_t decrypted[4096];
   size_t decrypted_len;
-  result = crypto_decrypt(&ctx, ciphertext, ciphertext_len, decrypted, sizeof(decrypted), &decrypted_len);
+  result = crypto_decrypt(&ctx, ciphertext, ciphertext_len, decrypted,
+                          sizeof(decrypted), &decrypted_len);
   REQUIRE((result) == (CRYPTO_OK));
 
   REQUIRE((decrypted_len) == (data_size));
@@ -204,12 +207,15 @@ TEST_CASE("crypto/key_exchange_roundtrip_property", "[crypto] [unit]") {
 
   uint8_t ciphertext[2048];
   size_t ciphertext_len;
-  crypto_result_t result = crypto_encrypt(&ctx1, plaintext, data_size, ciphertext, sizeof(ciphertext), &ciphertext_len);
+  crypto_result_t result =
+      crypto_encrypt(&ctx1, plaintext, data_size, ciphertext,
+                     sizeof(ciphertext), &ciphertext_len);
   REQUIRE((result) == (CRYPTO_OK));
 
   uint8_t decrypted[2048];
   size_t decrypted_len;
-  result = crypto_decrypt(&ctx2, ciphertext, ciphertext_len, decrypted, sizeof(decrypted), &decrypted_len);
+  result = crypto_decrypt(&ctx2, ciphertext, ciphertext_len, decrypted,
+                          sizeof(decrypted), &decrypted_len);
   REQUIRE((result) == (CRYPTO_OK));
 
   REQUIRE((decrypted_len) == (data_size));
@@ -229,7 +235,8 @@ TEST_CASE("crypto/encrypt_not_ready", "[crypto] [unit]") {
   REQUIRE((result) == (CRYPTO_OK));
 
   // Try to encrypt before key exchange or password
-  result = crypto_encrypt(&ctx1, (const uint8_t *)plaintext, strlen(plaintext), ciphertext, sizeof(ciphertext), &ciphertext_len);
+  result = crypto_encrypt(&ctx1, (const uint8_t *)plaintext, strlen(plaintext),
+                          ciphertext, sizeof(ciphertext), &ciphertext_len);
   REQUIRE((result) == (CRYPTO_ERROR_KEY_EXCHANGE_INCOMPLETE));
 }
 
@@ -241,19 +248,25 @@ TEST_CASE("crypto/encrypt_invalid_params", "[crypto] [unit]") {
   size_t ciphertext_len;
 
   // Test NULL parameters
-  crypto_result_t result = crypto_encrypt(NULL, (const uint8_t *)plaintext, strlen(plaintext), ciphertext, sizeof(ciphertext), &ciphertext_len);
+  crypto_result_t result =
+      crypto_encrypt(NULL, (const uint8_t *)plaintext, strlen(plaintext),
+                     ciphertext, sizeof(ciphertext), &ciphertext_len);
   REQUIRE((result) == (CRYPTO_ERROR_INVALID_PARAMS));
 
-  result = crypto_encrypt(&ctx1, NULL, strlen(plaintext), ciphertext, sizeof(ciphertext), &ciphertext_len);
+  result = crypto_encrypt(&ctx1, NULL, strlen(plaintext), ciphertext,
+                          sizeof(ciphertext), &ciphertext_len);
   REQUIRE((result) == (CRYPTO_ERROR_INVALID_PARAMS));
 
-  result = crypto_encrypt(&ctx1, (const uint8_t *)plaintext, 0, ciphertext, sizeof(ciphertext), &ciphertext_len);
+  result = crypto_encrypt(&ctx1, (const uint8_t *)plaintext, 0, ciphertext,
+                          sizeof(ciphertext), &ciphertext_len);
   REQUIRE((result) == (CRYPTO_ERROR_INVALID_PARAMS));
 
-  result = crypto_encrypt(&ctx1, (const uint8_t *)plaintext, strlen(plaintext), NULL, sizeof(ciphertext), &ciphertext_len);
+  result = crypto_encrypt(&ctx1, (const uint8_t *)plaintext, strlen(plaintext),
+                          NULL, sizeof(ciphertext), &ciphertext_len);
   REQUIRE((result) == (CRYPTO_ERROR_INVALID_PARAMS));
 
-  result = crypto_encrypt(&ctx1, (const uint8_t *)plaintext, strlen(plaintext), ciphertext, sizeof(ciphertext), NULL);
+  result = crypto_encrypt(&ctx1, (const uint8_t *)plaintext, strlen(plaintext),
+                          ciphertext, sizeof(ciphertext), NULL);
   REQUIRE((result) == (CRYPTO_ERROR_INVALID_PARAMS));
 }
 
@@ -264,7 +277,9 @@ TEST_CASE("crypto/decrypt_invalid_data", "[crypto] [unit]") {
   uint8_t plaintext[1024];
   size_t plaintext_len;
 
-  crypto_result_t result = crypto_decrypt(&ctx1, invalid_ciphertext, sizeof(invalid_ciphertext), plaintext, sizeof(plaintext), &plaintext_len);
+  crypto_result_t result =
+      crypto_decrypt(&ctx1, invalid_ciphertext, sizeof(invalid_ciphertext),
+                     plaintext, sizeof(plaintext), &plaintext_len);
   REQUIRE((result) == (CRYPTO_ERROR_INVALID_PARAMS));
 }
 
@@ -279,7 +294,8 @@ TEST_CASE("crypto/public_key_packet", "[crypto] [unit]") {
   size_t packet_len;
 
   // Create packet
-  crypto_result_t result = crypto_create_public_key_packet(&ctx1, packet, sizeof(packet), &packet_len);
+  crypto_result_t result = crypto_create_public_key_packet(
+      &ctx1, packet, sizeof(packet), &packet_len);
   REQUIRE((result) == (CRYPTO_OK));
   REQUIRE((packet_len) == (sizeof(uint32_t) + CRYPTO_PUBLIC_KEY_SIZE));
 
@@ -311,13 +327,17 @@ TEST_CASE("crypto/encrypted_data_packet", "[crypto] [unit]") {
   // Create encrypted packet
   uint8_t packet[1024];
   size_t packet_len;
-  crypto_result_t result = crypto_create_encrypted_packet(&ctx1, (const uint8_t *)test_data, test_data_len, packet, sizeof(packet), &packet_len);
+  crypto_result_t result = crypto_create_encrypted_packet(
+      &ctx1, (const uint8_t *)test_data, test_data_len, packet, sizeof(packet),
+      &packet_len);
   REQUIRE((result) == (CRYPTO_OK));
 
   // Process encrypted packet
   uint8_t decrypted_data[1024];
   size_t decrypted_len;
-  result = crypto_process_encrypted_packet(&ctx2, packet, packet_len, decrypted_data, sizeof(decrypted_data), &decrypted_len);
+  result =
+      crypto_process_encrypted_packet(&ctx2, packet, packet_len, decrypted_data,
+                                      sizeof(decrypted_data), &decrypted_len);
   REQUIRE((result) == (CRYPTO_OK));
   REQUIRE((decrypted_len) == (test_data_len));
   REQUIRE((memcmp(decrypted_data, test_data, test_data_len)) == (0));
@@ -356,7 +376,8 @@ TEST_CASE("crypto/result_to_string", "[crypto] [unit]") {
   const char *ok_str = crypto_result_to_string(CRYPTO_OK);
   REQUIRE(std::strcmp((ok_str), ("Success")) == 0);
 
-  const char *invalid_str = crypto_result_to_string(CRYPTO_ERROR_INVALID_PARAMS);
+  const char *invalid_str =
+      crypto_result_to_string(CRYPTO_ERROR_INVALID_PARAMS);
   REQUIRE(std::strcmp((invalid_str), ("Invalid parameters")) == 0);
 
   const char *unknown_str = crypto_result_to_string((crypto_result_t)999);
@@ -383,7 +404,8 @@ TEST_CASE("crypto/get_status", "[crypto] [unit]") {
 // Edge Case and Security Tests
 // =============================================================================
 
-// Theory: Nonce uniqueness property - same plaintext encrypted twice produces different ciphertext
+// Theory: Nonce uniqueness property - same plaintext encrypted twice produces
+// different ciphertext
 TEST_CASE("crypto/nonce_uniqueness_property", "[crypto] [unit]") {
   size_t data_size = GENERATE(8u, 64u, 256u);
   if (!(data_size > 0 && data_size <= 256))
@@ -401,10 +423,13 @@ TEST_CASE("crypto/nonce_uniqueness_property", "[crypto] [unit]") {
   uint8_t ciphertext1[1024], ciphertext2[1024];
   size_t ciphertext1_len, ciphertext2_len;
 
-  crypto_encrypt(&ctx, plaintext, data_size, ciphertext1, sizeof(ciphertext1), &ciphertext1_len);
-  crypto_encrypt(&ctx, plaintext, data_size, ciphertext2, sizeof(ciphertext2), &ciphertext2_len);
+  crypto_encrypt(&ctx, plaintext, data_size, ciphertext1, sizeof(ciphertext1),
+                 &ciphertext1_len);
+  crypto_encrypt(&ctx, plaintext, data_size, ciphertext2, sizeof(ciphertext2),
+                 &ciphertext2_len);
 
-  size_t min_len = ciphertext1_len < ciphertext2_len ? ciphertext1_len : ciphertext2_len;
+  size_t min_len =
+      ciphertext1_len < ciphertext2_len ? ciphertext1_len : ciphertext2_len;
   REQUIRE((memcmp(ciphertext1, ciphertext2, min_len)) != (0));
 
   SAFE_FREE(plaintext);
@@ -420,7 +445,9 @@ TEST_CASE("crypto/buffer_size_checks", "[crypto] [unit]") {
   uint8_t small_buffer[10]; // Too small
   size_t output_len;
 
-  crypto_result_t result = crypto_encrypt(&ctx1, (const uint8_t *)plaintext, plaintext_len, small_buffer, sizeof(small_buffer), &output_len);
+  crypto_result_t result =
+      crypto_encrypt(&ctx1, (const uint8_t *)plaintext, plaintext_len,
+                     small_buffer, sizeof(small_buffer), &output_len);
   REQUIRE((result) == (CRYPTO_ERROR_BUFFER_TOO_SMALL));
 }
 
@@ -436,7 +463,8 @@ TEST_CASE("crypto/cleanup_security", "[crypto] [unit]") {
   // Cleanup
   crypto_destroy(&ctx1);
 
-  // Verify context is cleared (basic check - real implementation uses sodium_memzero)
+  // Verify context is cleared (basic check - real implementation uses
+  // sodium_memzero)
   REQUIRE(ctx1.initialized == false);
   REQUIRE(ctx1.has_password == false);
 }
@@ -450,7 +478,9 @@ TEST_CASE("crypto/nonce_counter_exhaustion", "[crypto] [unit]") {
   size_t ciphertext_len;
 
   // Test 1: Normal operation - counter starts at 1 after init
-  crypto_result_t result = crypto_encrypt(&ctx1, (const uint8_t *)plaintext, plaintext_len, ciphertext, sizeof(ciphertext), &ciphertext_len);
+  crypto_result_t result =
+      crypto_encrypt(&ctx1, (const uint8_t *)plaintext, plaintext_len,
+                     ciphertext, sizeof(ciphertext), &ciphertext_len);
   REQUIRE((result) == (CRYPTO_OK));
   REQUIRE((ctx1.nonce_counter) == (2));
 
@@ -458,23 +488,28 @@ TEST_CASE("crypto/nonce_counter_exhaustion", "[crypto] [unit]") {
   ctx1.nonce_counter = 0;
 
   // This encryption should fail because counter is 0 (exhausted)
-  result = crypto_encrypt(&ctx1, (const uint8_t *)plaintext, plaintext_len, ciphertext, sizeof(ciphertext), &ciphertext_len);
+  result = crypto_encrypt(&ctx1, (const uint8_t *)plaintext, plaintext_len,
+                          ciphertext, sizeof(ciphertext), &ciphertext_len);
   REQUIRE((result) == (CRYPTO_ERROR_NONCE_EXHAUSTED));
   REQUIRE((ctx1.nonce_counter) == (0));
 
   // Test 3: Verify that counter stays at 0 and continues to fail
-  result = crypto_encrypt(&ctx1, (const uint8_t *)plaintext, plaintext_len, ciphertext, sizeof(ciphertext), &ciphertext_len);
+  result = crypto_encrypt(&ctx1, (const uint8_t *)plaintext, plaintext_len,
+                          ciphertext, sizeof(ciphertext), &ciphertext_len);
   REQUIRE((result) == (CRYPTO_ERROR_NONCE_EXHAUSTED));
   REQUIRE((ctx1.nonce_counter) == (0));
 
-  // Test 4: Verify edge case - UINT64_MAX counter should fail (prevent overflow)
+  // Test 4: Verify edge case - UINT64_MAX counter should fail (prevent
+  // overflow)
   ctx1.nonce_counter = UINT64_MAX;
-  result = crypto_encrypt(&ctx1, (const uint8_t *)plaintext, plaintext_len, ciphertext, sizeof(ciphertext), &ciphertext_len);
+  result = crypto_encrypt(&ctx1, (const uint8_t *)plaintext, plaintext_len,
+                          ciphertext, sizeof(ciphertext), &ciphertext_len);
   REQUIRE((result) == (CRYPTO_ERROR_NONCE_EXHAUSTED));
   REQUIRE((ctx1.nonce_counter) == (UINT64_MAX));
 
   // Verify that counter stays at UINT64_MAX and continues to fail
-  result = crypto_encrypt(&ctx1, (const uint8_t *)plaintext, plaintext_len, ciphertext, sizeof(ciphertext), &ciphertext_len);
+  result = crypto_encrypt(&ctx1, (const uint8_t *)plaintext, plaintext_len,
+                          ciphertext, sizeof(ciphertext), &ciphertext_len);
   REQUIRE((result) == (CRYPTO_ERROR_NONCE_EXHAUSTED));
 }
 
@@ -493,14 +528,21 @@ typedef struct {
   bool test_null_length_out;
 } crypto_error_test_case_t;
 
-static crypto_error_test_case_t crypto_error_cases[] = {{"NULL context", CRYPTO_ERROR_INVALID_PARAMS, true, false, false, false, false},
-                                                        {"NULL plaintext", CRYPTO_ERROR_INVALID_PARAMS, false, true, false, false, false},
-                                                        {"Zero length", CRYPTO_ERROR_INVALID_PARAMS, false, false, true, false, false},
-                                                        {"NULL ciphertext", CRYPTO_ERROR_INVALID_PARAMS, false, false, false, true, false},
-                                                        {"NULL length out", CRYPTO_ERROR_INVALID_PARAMS, false, false, false, false, true}};
+static crypto_error_test_case_t crypto_error_cases[] = {
+    {"NULL context", CRYPTO_ERROR_INVALID_PARAMS, true, false, false, false,
+     false},
+    {"NULL plaintext", CRYPTO_ERROR_INVALID_PARAMS, false, true, false, false,
+     false},
+    {"Zero length", CRYPTO_ERROR_INVALID_PARAMS, false, false, true, false,
+     false},
+    {"NULL ciphertext", CRYPTO_ERROR_INVALID_PARAMS, false, false, false, true,
+     false},
+    {"NULL length out", CRYPTO_ERROR_INVALID_PARAMS, false, false, false, false,
+     true}};
 
 TEST_CASE("crypto/error_conditions", "[crypto] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(crypto_error_cases), std::end(crypto_error_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(crypto_error_cases), std::end(crypto_error_cases)));
   auto *tc = &generated_case;
   crypto_context_t ctx;
   crypto_init_with_password(&ctx, "password");
@@ -512,15 +554,20 @@ TEST_CASE("crypto/error_conditions", "[crypto] [unit]") {
   crypto_result_t result;
 
   if (tc->test_null_context) {
-    result = crypto_encrypt(NULL, (const uint8_t *)plaintext, strlen(plaintext), ciphertext, sizeof(ciphertext), &ciphertext_len);
+    result = crypto_encrypt(NULL, (const uint8_t *)plaintext, strlen(plaintext),
+                            ciphertext, sizeof(ciphertext), &ciphertext_len);
   } else if (tc->test_null_plaintext) {
-    result = crypto_encrypt(&ctx, NULL, strlen(plaintext), ciphertext, sizeof(ciphertext), &ciphertext_len);
+    result = crypto_encrypt(&ctx, NULL, strlen(plaintext), ciphertext,
+                            sizeof(ciphertext), &ciphertext_len);
   } else if (tc->test_zero_length) {
-    result = crypto_encrypt(&ctx, (const uint8_t *)plaintext, 0, ciphertext, sizeof(ciphertext), &ciphertext_len);
+    result = crypto_encrypt(&ctx, (const uint8_t *)plaintext, 0, ciphertext,
+                            sizeof(ciphertext), &ciphertext_len);
   } else if (tc->test_null_ciphertext) {
-    result = crypto_encrypt(&ctx, (const uint8_t *)plaintext, strlen(plaintext), NULL, sizeof(ciphertext), &ciphertext_len);
+    result = crypto_encrypt(&ctx, (const uint8_t *)plaintext, strlen(plaintext),
+                            NULL, sizeof(ciphertext), &ciphertext_len);
   } else {
-    result = crypto_encrypt(&ctx, (const uint8_t *)plaintext, strlen(plaintext), ciphertext, sizeof(ciphertext), NULL);
+    result = crypto_encrypt(&ctx, (const uint8_t *)plaintext, strlen(plaintext),
+                            ciphertext, sizeof(ciphertext), NULL);
   }
 
   REQUIRE((result) == (tc->expected_result));
@@ -536,13 +583,16 @@ typedef struct {
   crypto_result_t expected_result;
 } crypto_init_test_case_t;
 
-static crypto_init_test_case_t crypto_init_cases[] = {{"Valid password", "test-password-123", true, CRYPTO_OK},
-                                                      {"Empty password", "", false, CRYPTO_ERROR_INVALID_PARAMS},
-                                                      {"Long password", "very-long-password-that-is-still-valid", true, CRYPTO_OK},
-                                                      {"Special chars password", "p@ssw0rd!@#$%", true, CRYPTO_OK}};
+static crypto_init_test_case_t crypto_init_cases[] = {
+    {"Valid password", "test-password-123", true, CRYPTO_OK},
+    {"Empty password", "", false, CRYPTO_ERROR_INVALID_PARAMS},
+    {"Long password", "very-long-password-that-is-still-valid", true,
+     CRYPTO_OK},
+    {"Special chars password", "p@ssw0rd!@#$%", true, CRYPTO_OK}};
 
 TEST_CASE("crypto/init_conditions", "[crypto] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(crypto_init_cases), std::end(crypto_init_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(crypto_init_cases), std::end(crypto_init_cases)));
   auto *tc = &generated_case;
   crypto_context_t ctx;
   memset(&ctx, 0, sizeof(ctx));
@@ -568,20 +618,23 @@ typedef struct {
   char description[64];
 } crypto_verify_test_case_t;
 
-static crypto_verify_test_case_t crypto_verify_cases[] = {{true, "my-password", "my-password", "Correct password"},
-                                                          {false, "my-password", "wrong-password", "Wrong password"},
-                                                          {false, "my-password", "", "Empty test password"},
-                                                          {false, "MyPassword", "mypassword", "Case sensitive"},
-                                                          {false, "password", " password ", "Extra spaces"}};
+static crypto_verify_test_case_t crypto_verify_cases[] = {
+    {true, "my-password", "my-password", "Correct password"},
+    {false, "my-password", "wrong-password", "Wrong password"},
+    {false, "my-password", "", "Empty test password"},
+    {false, "MyPassword", "mypassword", "Case sensitive"},
+    {false, "password", " password ", "Extra spaces"}};
 
 TEST_CASE("crypto/password_verification_comprehensive", "[crypto] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(crypto_verify_cases), std::end(crypto_verify_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(crypto_verify_cases), std::end(crypto_verify_cases)));
   auto *tc = &generated_case;
   crypto_context_t ctx;
   memset(&ctx, 0, sizeof(ctx));
 
   // Initialize with correct password
-  crypto_result_t init_result = crypto_init_with_password(&ctx, tc->correct_password);
+  crypto_result_t init_result =
+      crypto_init_with_password(&ctx, tc->correct_password);
   REQUIRE((init_result) == (CRYPTO_OK));
 
   // Test password verification
@@ -598,15 +651,22 @@ typedef struct {
   char description[64];
 } crypto_result_string_test_case_t;
 
-static crypto_result_string_test_case_t crypto_result_string_cases[] = {{CRYPTO_OK, "Success", "Success result"},
-                                                                        {CRYPTO_ERROR_INVALID_PARAMS, "Invalid parameters", "Invalid params result"},
-                                                                        {CRYPTO_ERROR_KEY_EXCHANGE_INCOMPLETE, "Key exchange not complete", "Key exchange incomplete result"},
-                                                                        {CRYPTO_ERROR_BUFFER_TOO_SMALL, "Buffer too small", "Buffer too small result"},
-                                                                        {CRYPTO_ERROR_NONCE_EXHAUSTED, "Nonce counter exhausted", "Nonce exhausted result"},
-                                                                        {(crypto_result_t)999, "Unknown error", "Unknown result"}};
+static crypto_result_string_test_case_t crypto_result_string_cases[] = {
+    {CRYPTO_OK, "Success", "Success result"},
+    {CRYPTO_ERROR_INVALID_PARAMS, "Invalid parameters",
+     "Invalid params result"},
+    {CRYPTO_ERROR_KEY_EXCHANGE_INCOMPLETE, "Key exchange not complete",
+     "Key exchange incomplete result"},
+    {CRYPTO_ERROR_BUFFER_TOO_SMALL, "Buffer too small",
+     "Buffer too small result"},
+    {CRYPTO_ERROR_NONCE_EXHAUSTED, "Nonce counter exhausted",
+     "Nonce exhausted result"},
+    {(crypto_result_t)999, "Unknown error", "Unknown result"}};
 
 TEST_CASE("crypto/result_strings", "[crypto] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(crypto_result_string_cases), std::end(crypto_result_string_cases)));
+  auto &&generated_case = GENERATE(
+      Catch::Generators::from_range(std::begin(crypto_result_string_cases),
+                                    std::end(crypto_result_string_cases)));
   auto *tc = &generated_case;
   const char *result_str = crypto_result_to_string(tc->result);
   REQUIRE(std::strcmp((result_str), (tc->expected_string)) == 0);
@@ -642,7 +702,8 @@ TEST_CASE("crypto/rekey_initialization", "[crypto] [unit]") {
 
   // Check default thresholds
   // Note: crypto_init() uses test thresholds when TESTING is set
-  // The test environment sets these, so we expect test thresholds, not default thresholds
+  // The test environment sets these, so we expect test thresholds, not default
+  // thresholds
   REQUIRE((ctx1.rekey_packet_threshold) == (REKEY_TEST_PACKET_THRESHOLD));
   REQUIRE((ctx1.rekey_time_threshold) == (REKEY_TEST_TIME_THRESHOLD));
 }
@@ -709,7 +770,8 @@ TEST_CASE("crypto/rekey_init_basic", "[crypto] [unit]") {
   crypto_init(&ctx1);
   ctx1.key_exchange_complete = true;
   ctx1.handshake_complete = true;
-  ctx1.rekey_last_time = time(NULL) - 100; // 100 seconds ago (past min interval)
+  ctx1.rekey_last_time =
+      time(NULL) - 100; // 100 seconds ago (past min interval)
 
   crypto_result_t result = crypto_rekey_init(&ctx1);
   REQUIRE((result) == (CRYPTO_OK));
@@ -718,8 +780,10 @@ TEST_CASE("crypto/rekey_init_basic", "[crypto] [unit]") {
 
   // Check that temp keys are non-zero
   uint8_t zero_key[CRYPTO_PUBLIC_KEY_SIZE] = {0};
-  REQUIRE((memcmp(ctx1.temp_public_key, zero_key, CRYPTO_PUBLIC_KEY_SIZE)) != (0));
-  REQUIRE((memcmp(ctx1.temp_private_key, zero_key, CRYPTO_PRIVATE_KEY_SIZE)) != (0));
+  REQUIRE((memcmp(ctx1.temp_public_key, zero_key, CRYPTO_PUBLIC_KEY_SIZE)) !=
+          (0));
+  REQUIRE((memcmp(ctx1.temp_private_key, zero_key, CRYPTO_PRIVATE_KEY_SIZE)) !=
+          (0));
 }
 
 TEST_CASE("crypto/rekey_init_rate_limiting", "[crypto] [unit]") {
@@ -727,7 +791,8 @@ TEST_CASE("crypto/rekey_init_rate_limiting", "[crypto] [unit]") {
   ctx1.key_exchange_complete = true;
   ctx1.handshake_complete = true;
 
-  // Set last rekey time to 1 second ago (less than REKEY_MIN_INTERVAL which is 3 seconds)
+  // Set last rekey time to 1 second ago (less than REKEY_MIN_INTERVAL which is
+  // 3 seconds)
   ctx1.rekey_last_time = time(NULL) - 1;
 
   crypto_result_t result = crypto_rekey_init(&ctx1);
@@ -779,7 +844,8 @@ TEST_CASE("crypto/rekey_process_request", "[crypto] [unit]") {
 
   // Check that temp shared key is non-zero
   uint8_t zero_key[CRYPTO_SHARED_KEY_SIZE] = {0};
-  REQUIRE((memcmp(ctx2.temp_shared_key, zero_key, CRYPTO_SHARED_KEY_SIZE)) != (0));
+  REQUIRE((memcmp(ctx2.temp_shared_key, zero_key, CRYPTO_SHARED_KEY_SIZE)) !=
+          (0));
 }
 
 TEST_CASE("crypto/rekey_process_response", "[crypto] [unit]") {
@@ -804,11 +870,13 @@ TEST_CASE("crypto/rekey_process_response", "[crypto] [unit]") {
   crypto_rekey_process_request(&ctx2, ctx1.temp_public_key);
 
   // Initiator processes response
-  crypto_result_t result = crypto_rekey_process_response(&ctx1, ctx2.temp_public_key);
+  crypto_result_t result =
+      crypto_rekey_process_response(&ctx1, ctx2.temp_public_key);
   REQUIRE((result) == (CRYPTO_OK));
 
   // Both should have computed the same shared secret
-  REQUIRE((memcmp(ctx1.temp_shared_key, ctx2.temp_shared_key, CRYPTO_SHARED_KEY_SIZE)) == (0));
+  REQUIRE((memcmp(ctx1.temp_shared_key, ctx2.temp_shared_key,
+                  CRYPTO_SHARED_KEY_SIZE)) == (0));
 }
 
 TEST_CASE("crypto/rekey_commit", "[crypto] [unit]") {
@@ -845,12 +913,15 @@ TEST_CASE("crypto/rekey_commit", "[crypto] [unit]") {
   REQUIRE((ctx1.rekey_failure_count) == (0));
 
   // Check that shared key was updated
-  REQUIRE((memcmp(ctx1.shared_key, temp_shared_key_copy, CRYPTO_SHARED_KEY_SIZE)) == (0));
-  REQUIRE((memcmp(ctx1.shared_key, old_shared_key, CRYPTO_SHARED_KEY_SIZE)) != (0));
+  REQUIRE((memcmp(ctx1.shared_key, temp_shared_key_copy,
+                  CRYPTO_SHARED_KEY_SIZE)) == (0));
+  REQUIRE((memcmp(ctx1.shared_key, old_shared_key, CRYPTO_SHARED_KEY_SIZE)) !=
+          (0));
 
   // Check that temp keys are wiped
   uint8_t zero_key[CRYPTO_SHARED_KEY_SIZE] = {0};
-  REQUIRE((memcmp(ctx1.temp_shared_key, zero_key, CRYPTO_SHARED_KEY_SIZE)) == (0));
+  REQUIRE((memcmp(ctx1.temp_shared_key, zero_key, CRYPTO_SHARED_KEY_SIZE)) ==
+          (0));
 }
 
 TEST_CASE("crypto/rekey_abort", "[crypto] [unit]") {
@@ -879,11 +950,13 @@ TEST_CASE("crypto/rekey_abort", "[crypto] [unit]") {
   REQUIRE((ctx1.rekey_failure_count) == (old_failure_count + 1));
 
   // Check that shared key is unchanged
-  REQUIRE((memcmp(ctx1.shared_key, old_shared_key, CRYPTO_SHARED_KEY_SIZE)) == (0));
+  REQUIRE((memcmp(ctx1.shared_key, old_shared_key, CRYPTO_SHARED_KEY_SIZE)) ==
+          (0));
 
   // Check that temp keys are wiped
   uint8_t zero_key[CRYPTO_SHARED_KEY_SIZE] = {0};
-  REQUIRE((memcmp(ctx1.temp_shared_key, zero_key, CRYPTO_SHARED_KEY_SIZE)) == (0));
+  REQUIRE((memcmp(ctx1.temp_shared_key, zero_key, CRYPTO_SHARED_KEY_SIZE)) ==
+          (0));
 }
 
 TEST_CASE("crypto/rekey_full_exchange", "[crypto] [unit]") {
@@ -903,11 +976,15 @@ TEST_CASE("crypto/rekey_full_exchange", "[crypto] [unit]") {
   const char *test_data = "Hello before rekey";
   uint8_t ciphertext_before[256];
   size_t ciphertext_before_len;
-  crypto_encrypt(&ctx1, (const uint8_t *)test_data, strlen(test_data), ciphertext_before, sizeof(ciphertext_before), &ciphertext_before_len);
+  crypto_encrypt(&ctx1, (const uint8_t *)test_data, strlen(test_data),
+                 ciphertext_before, sizeof(ciphertext_before),
+                 &ciphertext_before_len);
 
   uint8_t decrypted_before[256];
   size_t decrypted_before_len;
-  crypto_decrypt(&ctx2, ciphertext_before, ciphertext_before_len, decrypted_before, sizeof(decrypted_before), &decrypted_before_len);
+  crypto_decrypt(&ctx2, ciphertext_before, ciphertext_before_len,
+                 decrypted_before, sizeof(decrypted_before),
+                 &decrypted_before_len);
   REQUIRE((memcmp(decrypted_before, test_data, strlen(test_data))) == (0));
 
   // Save original shared keys
@@ -935,7 +1012,8 @@ TEST_CASE("crypto/rekey_full_exchange", "[crypto] [unit]") {
   REQUIRE((result) == (CRYPTO_OK));
 
   // Both should have same temp shared key
-  REQUIRE((memcmp(ctx1.temp_shared_key, ctx2.temp_shared_key, CRYPTO_SHARED_KEY_SIZE)) == (0));
+  REQUIRE((memcmp(ctx1.temp_shared_key, ctx2.temp_shared_key,
+                  CRYPTO_SHARED_KEY_SIZE)) == (0));
 
   // Step 4: Both commit to new key
   result = crypto_rekey_commit(&ctx1);
@@ -944,29 +1022,39 @@ TEST_CASE("crypto/rekey_full_exchange", "[crypto] [unit]") {
   REQUIRE((result) == (CRYPTO_OK));
 
   // Check that shared keys changed
-  REQUIRE((memcmp(ctx1.shared_key, old_shared_key1, CRYPTO_SHARED_KEY_SIZE)) != (0));
-  REQUIRE((memcmp(ctx2.shared_key, old_shared_key2, CRYPTO_SHARED_KEY_SIZE)) != (0));
+  REQUIRE((memcmp(ctx1.shared_key, old_shared_key1, CRYPTO_SHARED_KEY_SIZE)) !=
+          (0));
+  REQUIRE((memcmp(ctx2.shared_key, old_shared_key2, CRYPTO_SHARED_KEY_SIZE)) !=
+          (0));
 
   // Check that both have the same new key
-  REQUIRE((memcmp(ctx1.shared_key, ctx2.shared_key, CRYPTO_SHARED_KEY_SIZE)) == (0));
+  REQUIRE((memcmp(ctx1.shared_key, ctx2.shared_key, CRYPTO_SHARED_KEY_SIZE)) ==
+          (0));
 
   // Test encryption with new key
   const char *test_data_after = "Hello after rekey";
   uint8_t ciphertext_after[256];
   size_t ciphertext_after_len;
-  result = crypto_encrypt(&ctx1, (const uint8_t *)test_data_after, strlen(test_data_after), ciphertext_after, sizeof(ciphertext_after), &ciphertext_after_len);
+  result = crypto_encrypt(&ctx1, (const uint8_t *)test_data_after,
+                          strlen(test_data_after), ciphertext_after,
+                          sizeof(ciphertext_after), &ciphertext_after_len);
   REQUIRE((result) == (CRYPTO_OK));
 
   uint8_t decrypted_after[256];
   size_t decrypted_after_len;
-  result = crypto_decrypt(&ctx2, ciphertext_after, ciphertext_after_len, decrypted_after, sizeof(decrypted_after), &decrypted_after_len);
+  result = crypto_decrypt(&ctx2, ciphertext_after, ciphertext_after_len,
+                          decrypted_after, sizeof(decrypted_after),
+                          &decrypted_after_len);
   REQUIRE((result) == (CRYPTO_OK));
-  REQUIRE((memcmp(decrypted_after, test_data_after, strlen(test_data_after))) == (0));
+  REQUIRE((memcmp(decrypted_after, test_data_after, strlen(test_data_after))) ==
+          (0));
 
   // Verify old ciphertext cannot be decrypted with new key
   uint8_t decrypted_old_with_new[256];
   size_t decrypted_old_with_new_len;
-  result = crypto_decrypt(&ctx2, ciphertext_before, ciphertext_before_len, decrypted_old_with_new, sizeof(decrypted_old_with_new), &decrypted_old_with_new_len);
+  result = crypto_decrypt(
+      &ctx2, ciphertext_before, ciphertext_before_len, decrypted_old_with_new,
+      sizeof(decrypted_old_with_new), &decrypted_old_with_new_len);
   REQUIRE((result) != (CRYPTO_OK));
 }
 
@@ -984,7 +1072,8 @@ TEST_CASE("crypto/rekey_packet_counter_increments", "[crypto] [unit]") {
   size_t ciphertext_len;
 
   for (int i = 0; i < 10; i++) {
-    crypto_encrypt(&ctx1, (const uint8_t *)data, strlen(data), ciphertext, sizeof(ciphertext), &ciphertext_len);
+    crypto_encrypt(&ctx1, (const uint8_t *)data, strlen(data), ciphertext,
+                   sizeof(ciphertext), &ciphertext_len);
   }
 
   REQUIRE((ctx1.rekey_packet_count) == (10));

@@ -50,7 +50,8 @@ extern "C" {
 /**
  * @brief STUN server configuration
  *
- * Used in ACDS SESSION_CREATED response to provide WebRTC connectivity information.
+ * Used in ACDS SESSION_CREATED response to provide WebRTC connectivity
+ * information.
  *
  * **Protocol Format**:
  * - host_len: 1 byte (length of host string)
@@ -76,8 +77,9 @@ extern "C" {
 #define STUN_URL_BUFFER_SIZE 64
 
 typedef struct ASCIICHAT_STUN_PACKED {
-  uint8_t host_len;                ///< Length of host string (actual URL length)
-  char host[STUN_URL_BUFFER_SIZE]; ///< STUN server URL (e.g., "stun:discovery.ascii.chat:3478")
+  uint8_t host_len; ///< Length of host string (actual URL length)
+  char host[STUN_URL_BUFFER_SIZE]; ///< STUN server URL (e.g.,
+                                   ///< "stun:discovery.ascii.chat:3478")
 } stun_server_t;
 
 /**
@@ -97,9 +99,10 @@ typedef struct ASCIICHAT_STUN_PACKED {
 /**
  * @brief Parse comma-separated STUN server URLs into stun_server_t array
  *
- * Parses a comma-separated string of STUN server URLs (e.g., "stun:server1:3478,stun:server2:3478")
- * into an array of stun_server_t structs. If the input string is empty or NULL, uses the
- * default endpoints from the options system.
+ * Parses a comma-separated string of STUN server URLs (e.g.,
+ * "stun:server1:3478,stun:server2:3478") into an array of stun_server_t
+ * structs. If the input string is empty or NULL, uses the default endpoints
+ * from the options system.
  *
  * **Example Input Formats**:
  * - Empty: "" (will use defaults from OPT_STUN_SERVERS_DEFAULT)
@@ -108,16 +111,20 @@ typedef struct ASCIICHAT_STUN_PACKED {
  *
  * @param csv_servers Comma-separated STUN server URLs (can be empty)
  * @param default_csv Default servers to use if csv_servers is empty
- * @param out_servers Output array of stun_server_t structs (must be pre-allocated)
+ * @param out_servers Output array of stun_server_t structs (must be
+ * pre-allocated)
  * @param max_count Maximum number of servers to parse
  * @return Number of servers parsed (0-max_count), or -1 on error
  *
- * @note Each server URL is limited to STUN_URL_BUFFER_SIZE - 1 bytes, excluding NUL
- * @note Function gracefully stops at max_count or if a server exceeds max length
+ * @note Each server URL is limited to STUN_URL_BUFFER_SIZE - 1 bytes, excluding
+ * NUL
+ * @note Function gracefully stops at max_count or if a server exceeds max
+ * length
  *
  * @ingroup stun
  */
-int stun_servers_parse(const char *csv_servers, const char *default_csv, stun_server_t *out_servers, int max_count);
+int stun_servers_parse(const char *csv_servers, const char *default_csv,
+                       stun_server_t *out_servers, int max_count);
 
 #ifdef _WIN32
 #pragma pack(pop)

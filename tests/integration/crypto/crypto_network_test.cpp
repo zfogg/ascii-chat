@@ -11,15 +11,14 @@ void setup_crypto_network_quiet_logging(void) {
   log_set_level(LOG_FATAL);
 }
 
-void restore_crypto_network_logging(void) {
-  log_set_level(LOG_DEBUG);
-}
+void restore_crypto_network_logging(void) { log_set_level(LOG_DEBUG); }
 
 // =============================================================================
 // End-to-End Crypto Integration Tests
 // =============================================================================
 
-TEST_CASE("crypto_network_integration/full_handshake_simulation", "[crypto_network_integration] [integration]") {
+TEST_CASE("crypto_network_integration/full_handshake_simulation",
+          "[crypto_network_integration] [integration]") {
   crypto_context_t client_ctx, server_ctx;
 
   // Initialize both contexts (simulating client and server startup)
@@ -35,20 +34,24 @@ TEST_CASE("crypto_network_integration/full_handshake_simulation", "[crypto_netwo
   size_t client_packet_len, server_packet_len;
 
   // Step 1: Client sends public key to server
-  result = crypto_create_public_key_packet(&client_ctx, client_packet, sizeof(client_packet), &client_packet_len);
+  result = crypto_create_public_key_packet(
+      &client_ctx, client_packet, sizeof(client_packet), &client_packet_len);
   REQUIRE((result) == (CRYPTO_OK));
 
   // Step 2: Server receives and processes client's public key
-  result = crypto_process_public_key_packet(&server_ctx, client_packet, client_packet_len);
+  result = crypto_process_public_key_packet(&server_ctx, client_packet,
+                                            client_packet_len);
   REQUIRE((result) == (CRYPTO_OK));
   REQUIRE(server_ctx.key_exchange_complete);
 
   // Step 3: Server sends its public key to client
-  result = crypto_create_public_key_packet(&server_ctx, server_packet, sizeof(server_packet), &server_packet_len);
+  result = crypto_create_public_key_packet(
+      &server_ctx, server_packet, sizeof(server_packet), &server_packet_len);
   REQUIRE((result) == (CRYPTO_OK));
 
   // Step 4: Client receives and processes server's public key
-  result = crypto_process_public_key_packet(&client_ctx, server_packet, server_packet_len);
+  result = crypto_process_public_key_packet(&client_ctx, server_packet,
+                                            server_packet_len);
   REQUIRE((result) == (CRYPTO_OK));
   REQUIRE(client_ctx.key_exchange_complete);
 
@@ -61,7 +64,8 @@ TEST_CASE("crypto_network_integration/full_handshake_simulation", "[crypto_netwo
   crypto_destroy(&server_ctx);
 }
 
-TEST_CASE("crypto_network_integration/bidirectional_encrypted_communication", "[crypto_network_integration] [integration]") {
+TEST_CASE("crypto_network_integration/bidirectional_encrypted_communication",
+          "[crypto_network_integration] [integration]") {
   crypto_context_t alice_ctx, bob_ctx;
 
   // Set up key exchange (Alice and Bob)
@@ -78,35 +82,46 @@ TEST_CASE("crypto_network_integration/bidirectional_encrypted_communication", "[
   crypto_set_peer_public_key(&bob_ctx, alice_pubkey);
 
   // Alice sends message to Bob
-  const char *alice_message = "Hello Bob, this is Alice! How are you doing today?";
+  const char *alice_message =
+      "Hello Bob, this is Alice! How are you doing today?";
   uint8_t alice_encrypted_packet[1024];
   size_t alice_packet_len;
 
-  crypto_result_t result = crypto_create_encrypted_packet(&alice_ctx, (const uint8_t *)alice_message, strlen(alice_message), alice_encrypted_packet, sizeof(alice_encrypted_packet), &alice_packet_len);
+  crypto_result_t result = crypto_create_encrypted_packet(
+      &alice_ctx, (const uint8_t *)alice_message, strlen(alice_message),
+      alice_encrypted_packet, sizeof(alice_encrypted_packet),
+      &alice_packet_len);
   REQUIRE((result) == (CRYPTO_OK));
 
   // Bob receives and decrypts Alice's message
   uint8_t bob_decrypted[1024];
   size_t bob_decrypted_len;
 
-  result = crypto_process_encrypted_packet(&bob_ctx, alice_encrypted_packet, alice_packet_len, bob_decrypted, sizeof(bob_decrypted), &bob_decrypted_len);
+  result = crypto_process_encrypted_packet(
+      &bob_ctx, alice_encrypted_packet, alice_packet_len, bob_decrypted,
+      sizeof(bob_decrypted), &bob_decrypted_len);
   REQUIRE((result) == (CRYPTO_OK));
   REQUIRE((bob_decrypted_len) == (strlen(alice_message)));
   REQUIRE((memcmp(bob_decrypted, alice_message, bob_decrypted_len)) == (0));
 
   // Bob sends reply to Alice
-  const char *bob_message = "Hi Alice! I'm doing great, thanks for asking. How about you?";
+  const char *bob_message =
+      "Hi Alice! I'm doing great, thanks for asking. How about you?";
   uint8_t bob_encrypted_packet[1024];
   size_t bob_packet_len;
 
-  result = crypto_create_encrypted_packet(&bob_ctx, (const uint8_t *)bob_message, strlen(bob_message), bob_encrypted_packet, sizeof(bob_encrypted_packet), &bob_packet_len);
+  result = crypto_create_encrypted_packet(
+      &bob_ctx, (const uint8_t *)bob_message, strlen(bob_message),
+      bob_encrypted_packet, sizeof(bob_encrypted_packet), &bob_packet_len);
   REQUIRE((result) == (CRYPTO_OK));
 
   // Alice receives and decrypts Bob's reply
   uint8_t alice_decrypted[1024];
   size_t alice_decrypted_len;
 
-  result = crypto_process_encrypted_packet(&alice_ctx, bob_encrypted_packet, bob_packet_len, alice_decrypted, sizeof(alice_decrypted), &alice_decrypted_len);
+  result = crypto_process_encrypted_packet(
+      &alice_ctx, bob_encrypted_packet, bob_packet_len, alice_decrypted,
+      sizeof(alice_decrypted), &alice_decrypted_len);
   REQUIRE((result) == (CRYPTO_OK));
   REQUIRE((alice_decrypted_len) == (strlen(bob_message)));
   REQUIRE((memcmp(alice_decrypted, bob_message, alice_decrypted_len)) == (0));
@@ -115,7 +130,8 @@ TEST_CASE("crypto_network_integration/bidirectional_encrypted_communication", "[
   crypto_destroy(&bob_ctx);
 }
 
-TEST_CASE("crypto_network_integration/password_vs_key_exchange_priority", "[crypto_network_integration] [integration]") {
+TEST_CASE("crypto_network_integration/password_vs_key_exchange_priority",
+          "[crypto_network_integration] [integration]") {
   crypto_context_t ctx;
 
   // Initialize with password first
@@ -147,14 +163,17 @@ TEST_CASE("crypto_network_integration/password_vs_key_exchange_priority", "[cryp
   uint8_t ciphertext[1024];
   size_t ciphertext_len;
 
-  result = crypto_encrypt(&ctx, (const uint8_t *)test_message, strlen(test_message), ciphertext, sizeof(ciphertext), &ciphertext_len);
+  result =
+      crypto_encrypt(&ctx, (const uint8_t *)test_message, strlen(test_message),
+                     ciphertext, sizeof(ciphertext), &ciphertext_len);
   REQUIRE((result) == (CRYPTO_OK));
 
   // Peer should be able to decrypt (proving shared key was used)
   uint8_t decrypted[1024];
   size_t decrypted_len;
 
-  result = crypto_decrypt(&peer_ctx, ciphertext, ciphertext_len, decrypted, sizeof(decrypted), &decrypted_len);
+  result = crypto_decrypt(&peer_ctx, ciphertext, ciphertext_len, decrypted,
+                          sizeof(decrypted), &decrypted_len);
   REQUIRE((result) == (CRYPTO_OK));
   REQUIRE((memcmp(decrypted, test_message, strlen(test_message))) == (0));
 
@@ -162,7 +181,8 @@ TEST_CASE("crypto_network_integration/password_vs_key_exchange_priority", "[cryp
   crypto_destroy(&peer_ctx);
 }
 
-TEST_CASE("crypto_network_integration/multiple_messages_same_session", "[crypto_network_integration] [integration]") {
+TEST_CASE("crypto_network_integration/multiple_messages_same_session",
+          "[crypto_network_integration] [integration]") {
   crypto_context_t client_ctx, server_ctx;
 
   // Set up session
@@ -178,29 +198,41 @@ TEST_CASE("crypto_network_integration/multiple_messages_same_session", "[crypto_
   crypto_set_peer_public_key(&server_ctx, client_pubkey);
 
   // Send multiple messages in sequence
-  const char *messages[] = {"Message 1: Connection established", "Message 2: Sending video data", "Message 3: Audio stream active", "Message 4: Client count update", "Message 5: Session closing"};
+  const char *messages[] = {
+      "Message 1: Connection established", "Message 2: Sending video data",
+      "Message 3: Audio stream active", "Message 4: Client count update",
+      "Message 5: Session closing"};
 
   for (int i = 0; i < 5; i++) {
     // Client to server
     uint8_t encrypted_packet[1024];
     size_t packet_len;
-    crypto_result_t result = crypto_create_encrypted_packet(&client_ctx, (const uint8_t *)messages[i], strlen(messages[i]), encrypted_packet, sizeof(encrypted_packet), &packet_len);
+    crypto_result_t result = crypto_create_encrypted_packet(
+        &client_ctx, (const uint8_t *)messages[i], strlen(messages[i]),
+        encrypted_packet, sizeof(encrypted_packet), &packet_len);
     REQUIRE((result) == (CRYPTO_OK));
 
     uint8_t decrypted[1024];
     size_t decrypted_len;
-    result = crypto_process_encrypted_packet(&server_ctx, encrypted_packet, packet_len, decrypted, sizeof(decrypted), &decrypted_len);
+    result = crypto_process_encrypted_packet(&server_ctx, encrypted_packet,
+                                             packet_len, decrypted,
+                                             sizeof(decrypted), &decrypted_len);
     REQUIRE((result) == (CRYPTO_OK));
     REQUIRE((memcmp(decrypted, messages[i], strlen(messages[i]))) == (0));
 
     // Server acknowledgment back to client
     char ack_message[256];
-    safe_snprintf(ack_message, sizeof(ack_message), "ACK: Received message %d", i + 1);
+    safe_snprintf(ack_message, sizeof(ack_message), "ACK: Received message %d",
+                  i + 1);
 
-    result = crypto_create_encrypted_packet(&server_ctx, (const uint8_t *)ack_message, strlen(ack_message), encrypted_packet, sizeof(encrypted_packet), &packet_len);
+    result = crypto_create_encrypted_packet(
+        &server_ctx, (const uint8_t *)ack_message, strlen(ack_message),
+        encrypted_packet, sizeof(encrypted_packet), &packet_len);
     REQUIRE((result) == (CRYPTO_OK));
 
-    result = crypto_process_encrypted_packet(&client_ctx, encrypted_packet, packet_len, decrypted, sizeof(decrypted), &decrypted_len);
+    result = crypto_process_encrypted_packet(&client_ctx, encrypted_packet,
+                                             packet_len, decrypted,
+                                             sizeof(decrypted), &decrypted_len);
     REQUIRE((result) == (CRYPTO_OK));
     REQUIRE((memcmp(decrypted, ack_message, strlen(ack_message))) == (0));
   }
@@ -209,7 +241,8 @@ TEST_CASE("crypto_network_integration/multiple_messages_same_session", "[crypto_
   crypto_destroy(&server_ctx);
 }
 
-TEST_CASE("crypto_network_integration/large_message_handling", "[crypto_network_integration] [integration]") {
+TEST_CASE("crypto_network_integration/large_message_handling",
+          "[crypto_network_integration] [integration]") {
   crypto_context_t ctx1, ctx2;
 
   // Set up key exchange
@@ -236,10 +269,13 @@ TEST_CASE("crypto_network_integration/large_message_handling", "[crypto_network_
 
   // Encrypt large message
   uint8_t *encrypted_packet;
-  encrypted_packet = SAFE_MALLOC(large_message_size + 1024, uint8_t *); // Extra space for crypto overhead
+  encrypted_packet = SAFE_MALLOC(large_message_size + 1024,
+                                 uint8_t *); // Extra space for crypto overhead
   size_t packet_len;
 
-  crypto_result_t result = crypto_create_encrypted_packet(&ctx1, large_message, large_message_size, encrypted_packet, large_message_size + 1024, &packet_len);
+  crypto_result_t result = crypto_create_encrypted_packet(
+      &ctx1, large_message, large_message_size, encrypted_packet,
+      large_message_size + 1024, &packet_len);
   REQUIRE((result) == (CRYPTO_OK));
   REQUIRE((packet_len) > (large_message_size));
 
@@ -248,10 +284,13 @@ TEST_CASE("crypto_network_integration/large_message_handling", "[crypto_network_
   decrypted_message = SAFE_MALLOC(large_message_size, uint8_t *);
   size_t decrypted_len;
 
-  result = crypto_process_encrypted_packet(&ctx2, encrypted_packet, packet_len, decrypted_message, large_message_size, &decrypted_len);
+  result = crypto_process_encrypted_packet(&ctx2, encrypted_packet, packet_len,
+                                           decrypted_message,
+                                           large_message_size, &decrypted_len);
   REQUIRE((result) == (CRYPTO_OK));
   REQUIRE((decrypted_len) == (large_message_size));
-  REQUIRE((memcmp(decrypted_message, large_message, large_message_size)) == (0));
+  REQUIRE((memcmp(decrypted_message, large_message, large_message_size)) ==
+          (0));
 
   SAFE_FREE(large_message);
   SAFE_FREE(encrypted_packet);
@@ -260,7 +299,8 @@ TEST_CASE("crypto_network_integration/large_message_handling", "[crypto_network_
   crypto_destroy(&ctx2);
 }
 
-TEST_CASE("crypto_network_integration/error_handling_integration", "[crypto_network_integration] [integration]") {
+TEST_CASE("crypto_network_integration/error_handling_integration",
+          "[crypto_network_integration] [integration]") {
   crypto_context_t ctx1, ctx2;
 
   crypto_init(&ctx1);
@@ -273,7 +313,9 @@ TEST_CASE("crypto_network_integration/error_handling_integration", "[crypto_netw
   uint8_t packet[1024];
   size_t packet_len;
 
-  crypto_result_t result = crypto_create_encrypted_packet(&ctx1, (const uint8_t *)test_msg, strlen(test_msg), packet, sizeof(packet), &packet_len);
+  crypto_result_t result = crypto_create_encrypted_packet(
+      &ctx1, (const uint8_t *)test_msg, strlen(test_msg), packet,
+      sizeof(packet), &packet_len);
   REQUIRE((result) == (CRYPTO_ERROR_KEY_EXCHANGE_INCOMPLETE));
 
   // 2. Complete key exchange
@@ -286,7 +328,9 @@ TEST_CASE("crypto_network_integration/error_handling_integration", "[crypto_netw
   crypto_set_peer_public_key(&ctx2, pubkey1);
 
   // 3. Now encryption should work
-  result = crypto_create_encrypted_packet(&ctx1, (const uint8_t *)test_msg, strlen(test_msg), packet, sizeof(packet), &packet_len);
+  result = crypto_create_encrypted_packet(&ctx1, (const uint8_t *)test_msg,
+                                          strlen(test_msg), packet,
+                                          sizeof(packet), &packet_len);
   REQUIRE((result) == (CRYPTO_OK));
 
   // 4. Test malformed packet decryption
@@ -294,14 +338,17 @@ TEST_CASE("crypto_network_integration/error_handling_integration", "[crypto_netw
   uint8_t decrypted[1024];
   size_t decrypted_len;
 
-  result = crypto_process_encrypted_packet(&ctx2, malformed_packet, sizeof(malformed_packet), decrypted, sizeof(decrypted), &decrypted_len);
+  result = crypto_process_encrypted_packet(&ctx2, malformed_packet,
+                                           sizeof(malformed_packet), decrypted,
+                                           sizeof(decrypted), &decrypted_len);
   REQUIRE((result) != (CRYPTO_OK));
 
   crypto_destroy(&ctx1);
   crypto_destroy(&ctx2);
 }
 
-TEST_CASE("crypto_network_integration/session_cleanup_and_restart", "[crypto_network_integration] [integration]") {
+TEST_CASE("crypto_network_integration/session_cleanup_and_restart",
+          "[crypto_network_integration] [integration]") {
   crypto_context_t ctx1, ctx2;
 
   // First session
@@ -321,7 +368,9 @@ TEST_CASE("crypto_network_integration/session_cleanup_and_restart", "[crypto_net
   uint8_t packet[1024];
   size_t packet_len;
 
-  crypto_result_t result = crypto_create_encrypted_packet(&ctx1, (const uint8_t *)msg1, strlen(msg1), packet, sizeof(packet), &packet_len);
+  crypto_result_t result =
+      crypto_create_encrypted_packet(&ctx1, (const uint8_t *)msg1, strlen(msg1),
+                                     packet, sizeof(packet), &packet_len);
   REQUIRE((result) == (CRYPTO_OK));
 
   // Clean up first session
@@ -340,12 +389,15 @@ TEST_CASE("crypto_network_integration/session_cleanup_and_restart", "[crypto_net
 
   // Test communication with new session
   const char *msg2 = "Second session message";
-  result = crypto_create_encrypted_packet(&ctx1, (const uint8_t *)msg2, strlen(msg2), packet, sizeof(packet), &packet_len);
+  result =
+      crypto_create_encrypted_packet(&ctx1, (const uint8_t *)msg2, strlen(msg2),
+                                     packet, sizeof(packet), &packet_len);
   REQUIRE((result) == (CRYPTO_OK));
 
   uint8_t decrypted[1024];
   size_t decrypted_len;
-  result = crypto_process_encrypted_packet(&ctx2, packet, packet_len, decrypted, sizeof(decrypted), &decrypted_len);
+  result = crypto_process_encrypted_packet(&ctx2, packet, packet_len, decrypted,
+                                           sizeof(decrypted), &decrypted_len);
   REQUIRE((result) == (CRYPTO_OK));
   REQUIRE((memcmp(decrypted, msg2, strlen(msg2))) == (0));
 

@@ -29,7 +29,8 @@
  *
  * // Query variables via curl:
  * // curl 'localhost:9999/query?file=src/server.c&line=100&name=client_count'
- * // curl 'localhost:9999/query?file=src/server.c&line=100&name=client.socket.fd&break'
+ * // curl
+ * 'localhost:9999/query?file=src/server.c&line=100&name=client.socket.fd&break'
  * // curl -X POST 'localhost:9999/continue'
  *
  * // On shutdown
@@ -72,7 +73,8 @@ extern "C" {
  *
  * Platform notes:
  * - macOS: May require code signing with get-task-allow entitlement
- * - Linux: May require ptrace permissions (check /proc/sys/kernel/yama/ptrace_scope)
+ * - Linux: May require ptrace permissions (check
+ * /proc/sys/kernel/yama/ptrace_scope)
  * - Windows: Uses CreateProcess instead of fork/exec
  */
 int query_init(int preferred_port);

@@ -5,22 +5,23 @@
  * @ingroup tests
  */
 
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
-#include <errno.h>
 
-#include <libplatform/filesystem.h>
-#include <ascii-chat/tests/logging.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/tests/logging.h>
+#include <libplatform/filesystem.h>
 
 // ============================================================================
 // Data Structure Tests (safe - don't trigger error logging)
 // ============================================================================
 // Use verbose logging with debug level enabled and stdout/stderr not disabled
-TEST_CASE("platform_config_search/list_cleanup_null_safe", "[platform_config_search] [unit]") {
+TEST_CASE("platform_config_search/list_cleanup_null_safe",
+          "[platform_config_search] [unit]") {
   // Test that config_file_list_destroy is safe with NULL
   config_file_list_destroy(NULL);
 
@@ -29,11 +30,13 @@ TEST_CASE("platform_config_search/list_cleanup_null_safe", "[platform_config_sea
   config_file_list_destroy(&list);
 }
 
-TEST_CASE("platform_config_search/list_cleanup_with_entries", "[platform_config_search] [unit]") {
+TEST_CASE("platform_config_search/list_cleanup_with_entries",
+          "[platform_config_search] [unit]") {
   config_file_list_t list = {0};
   list.capacity = 2;
   list.count = 2;
-  list.files = SAFE_MALLOC(sizeof(config_file_result_t) * 2, config_file_result_t *);
+  list.files =
+      SAFE_MALLOC(sizeof(config_file_result_t) * 2, config_file_result_t *);
 
   // Allocate paths for cleanup testing
   list.files[0].path = platform_strdup("/test/path1");
@@ -55,11 +58,13 @@ TEST_CASE("platform_config_search/list_cleanup_with_entries", "[platform_config_
   REQUIRE((list.files) == nullptr);
 }
 
-TEST_CASE("platform_config_search/basic_allocation", "[platform_config_search] [unit]") {
+TEST_CASE("platform_config_search/basic_allocation",
+          "[platform_config_search] [unit]") {
   // Test basic allocation of an empty result list
   config_file_list_t list = {0};
   list.capacity = 1;
-  list.files = SAFE_MALLOC(sizeof(config_file_result_t), config_file_result_t *);
+  list.files =
+      SAFE_MALLOC(sizeof(config_file_result_t), config_file_result_t *);
   list.count = 0;
 
   REQUIRE((list.files) != nullptr);
@@ -73,7 +78,8 @@ TEST_CASE("platform_config_search/basic_allocation", "[platform_config_search] [
 // XDG Base Directory Specification Implementation Notes
 // ============================================================================
 //
-// XDG support is implemented in libplatform's POSIX filesystem backend and provides:
+// XDG support is implemented in libplatform's POSIX filesystem backend and
+// provides:
 // 1. XDG_CONFIG_HOME support (default: ~/.config)
 // 2. XDG_CONFIG_DIRS colon-separated parsing (default: /etc/xdg)
 // 3. Proper priority ordering (user config before system configs)

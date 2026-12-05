@@ -4,17 +4,17 @@
  * @brief Unit tests for GPG key expiry checking
  */
 
-#include <stdbool.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
-#include <sys/stat.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/system.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
 
+#include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/crypto/gpg/gpg_keys.h>
 #include <ascii-chat/tests/logging.h>
-#include <ascii-chat/asciichat_errno.h>
 
 // Test fixture data
 static char *test_gnupghome = NULL;
@@ -31,7 +31,8 @@ static void setup_expired_key(void) {
 
   // Create temporary directory for test GPG home
   static char directory[PLATFORM_MAX_PATH_LENGTH];
-  REQUIRE((platform_mkdtemp(directory, sizeof(directory), "gpg-expiry")) == (ASCIICHAT_OK));
+  REQUIRE((platform_mkdtemp(directory, sizeof(directory), "gpg-expiry")) ==
+          (ASCIICHAT_OK));
   test_gnupghome = strdup(directory);
   REQUIRE((test_gnupghome) != nullptr);
   platform_setenv("GNUPGHOME", test_gnupghome);
@@ -39,15 +40,18 @@ static void setup_expired_key(void) {
   // Import the expired test key fixture
   // CTest runs from build directory, so we need to go up one level
   char cmd[1024];
-  const char *fixture_paths[] = {"../tests/fixtures/gpg/expired-test-key.asc",    // From build dir (ctest)
-                                 "../../tests/fixtures/gpg/expired-test-key.asc", // From build/tests dir
-                                 "tests/fixtures/gpg/expired-test-key.asc",       // From repo root (direct run)
-                                 NULL};
+  const char *fixture_paths[] = {
+      "../tests/fixtures/gpg/expired-test-key.asc",    // From build dir (ctest)
+      "../../tests/fixtures/gpg/expired-test-key.asc", // From build/tests dir
+      "tests/fixtures/gpg/expired-test-key.asc", // From repo root (direct run)
+      NULL};
 
   int result = -1;
   for (int i = 0; fixture_paths[i] != NULL; i++) {
     if (access(fixture_paths[i], R_OK) == 0) {
-      snprintf(cmd, sizeof(cmd), "gpg --batch --homedir '%s' --import '%s' >/dev/null 2>&1", test_gnupghome, fixture_paths[i]);
+      snprintf(cmd, sizeof(cmd),
+               "gpg --batch --homedir '%s' --import '%s' >/dev/null 2>&1",
+               test_gnupghome, fixture_paths[i]);
       result = system(cmd);
       if (result == 0) {
         break;
@@ -86,27 +90,32 @@ static void teardown_expired_key(void) {
 }
 // Use verbose logging with debug level enabled and stdout/stderr not disabled
 
-TEST_CASE("gpg_key_expiry/check_valid_key_not_expired", "[gpg_key_expiry] [unit]") {
+TEST_CASE("gpg_key_expiry/check_valid_key_not_expired",
+          "[gpg_key_expiry] [unit]") {
   bool is_expired = true; // Start with true to ensure it gets set
 
   // Test with full 40-character fingerprint
-  asciichat_error_t result = check_gpg_key_expiry("897607FA43DC66F612710AF97FE90A79F2E80ED3", &is_expired);
+  asciichat_error_t result = check_gpg_key_expiry(
+      "897607FA43DC66F612710AF97FE90A79F2E80ED3", &is_expired);
 
   REQUIRE((result) == (ASCIICHAT_OK));
   REQUIRE((is_expired) == (false));
 }
 
-TEST_CASE("gpg_key_expiry/check_with_16_char_key_id", "[gpg_key_expiry] [unit]") {
+TEST_CASE("gpg_key_expiry/check_with_16_char_key_id",
+          "[gpg_key_expiry] [unit]") {
   bool is_expired = true;
 
   // Test with 16-character long key ID
-  asciichat_error_t result = check_gpg_key_expiry("7FE90A79F2E80ED3", &is_expired);
+  asciichat_error_t result =
+      check_gpg_key_expiry("7FE90A79F2E80ED3", &is_expired);
 
   REQUIRE((result) == (ASCIICHAT_OK));
   REQUIRE((is_expired) == (false));
 }
 
-TEST_CASE("gpg_key_expiry/check_with_8_char_key_id", "[gpg_key_expiry] [unit]") {
+TEST_CASE("gpg_key_expiry/check_with_8_char_key_id",
+          "[gpg_key_expiry] [unit]") {
   bool is_expired = true;
 
   // Test with 8-character short key ID
@@ -128,18 +137,21 @@ TEST_CASE("gpg_key_expiry/invalid_null_parameters", "[gpg_key_expiry] [unit]") {
   REQUIRE((result) == (ERROR_INVALID_PARAM));
 }
 
-TEST_CASE("gpg_key_expiry/invalid_key_format_non_hex", "[gpg_key_expiry] [unit]") {
+TEST_CASE("gpg_key_expiry/invalid_key_format_non_hex",
+          "[gpg_key_expiry] [unit]") {
   bool is_expired = true;
 
   // Test with non-hex characters
-  asciichat_error_t result = check_gpg_key_expiry("ZZZZZZZZZZZZZZZZ", &is_expired);
+  asciichat_error_t result =
+      check_gpg_key_expiry("ZZZZZZZZZZZZZZZZ", &is_expired);
 
   // Should succeed but warn and assume not expired
   REQUIRE((result) == (ASCIICHAT_OK));
   REQUIRE((is_expired) == (false));
 }
 
-TEST_CASE("gpg_key_expiry/invalid_key_format_wrong_length", "[gpg_key_expiry] [unit]") {
+TEST_CASE("gpg_key_expiry/invalid_key_format_wrong_length",
+          "[gpg_key_expiry] [unit]") {
   bool is_expired = true;
 
   // Test with wrong length (not 8, 16, or 40)
@@ -157,13 +169,15 @@ TEST_CASE("gpg_key_expiry/nonexistent_key", "[gpg_key_expiry] [unit]") {
   bool is_expired = true;
 
   // Test with a key that doesn't exist in keyring
-  asciichat_error_t result = check_gpg_key_expiry("AAAAAAAAAAAAAAAA", &is_expired);
+  asciichat_error_t result =
+      check_gpg_key_expiry("AAAAAAAAAAAAAAAA", &is_expired);
 
   REQUIRE((result) == (ASCIICHAT_OK));
   REQUIRE((is_expired) == (false));
 }
 
-TEST_CASE("gpg_key_expiry/check_expired_key_detected", "[gpg_key_expiry] [unit]") {
+TEST_CASE("gpg_key_expiry/check_expired_key_detected",
+          "[gpg_key_expiry] [unit]") {
   bool is_expired = false; // Start with false to ensure it gets set to true
 
   REQUIRE((expired_key_id) != nullptr);

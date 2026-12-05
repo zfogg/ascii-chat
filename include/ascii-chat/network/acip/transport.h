@@ -11,11 +11,15 @@
  * The transport layer abstracts protocol delivery, allowing the same ACIP
  * protocol handlers to work with multiple underlying transports:
  *
- * - **TCP** (acip_tcp_transport_create): Raw TCP sockets, binary packet streaming
- * - **WebSocket** (acip_websocket_client_transport_create): HTTP upgrade, frame-based
- * - **WebRTC** (acip_webrtc_transport_create): P2P data channels, encryption at transport
+ * - **TCP** (acip_tcp_transport_create): Raw TCP sockets, binary packet
+ * streaming
+ * - **WebSocket** (acip_websocket_client_transport_create): HTTP upgrade,
+ * frame-based
+ * - **WebRTC** (acip_webrtc_transport_create): P2P data channels, encryption at
+ * transport
  * - **HTTP** (reserved): Long-polling, REST-style transport slot
- * - **QUIC**: UDP-based transport with congestion control and optional datagrams
+ * - **QUIC**: UDP-based transport with congestion control and optional
+ * datagrams
  *
  * ## Design Principles
  * 1. Protocol code never calls socket()/send()/recv() directly
@@ -36,7 +40,8 @@
  * DESIGN GOALS:
  * =============
  * 1. Protocol code never calls socket()/send()/recv() directly
- * 2. Same ACIP handlers work with TCP, WebSocket, WebRTC, QUIC, or another backend
+ * 2. Same ACIP handlers work with TCP, WebSocket, WebRTC, QUIC, or another
+ * backend
  * 3. Transport implementations handle their own connection state
  * 4. Clean separation between protocol logic and transport logic
  *
@@ -47,14 +52,17 @@
  * acip_transport_t *tcp = acip_tcp_transport_create(sockfd, crypto_ctx);
  *
  * // Send packet with type-specific helper
- * asciichat_error_t result = acip_send_ascii_frame(tcp, frame_data, frame_size, ...);
+ * asciichat_error_t result = acip_send_ascii_frame(tcp, frame_data, frame_size,
+ * ...);
  *
  * // Receive packet with dispatcher
  * acip_client_receive_and_dispatch(tcp, &callbacks);
  *
  * // Or create WebSocket client transport
- * acip_transport_t *ws = acip_websocket_client_transport_create("ws://localhost:27225", crypto_ctx);
- * asciichat_error_t result = acip_send_ascii_frame(ws, frame_data, frame_size, ...);
+ * acip_transport_t *ws =
+ * acip_websocket_client_transport_create("ws://localhost:27225", crypto_ctx);
+ * asciichat_error_t result = acip_send_ascii_frame(ws, frame_data, frame_size,
+ * ...);
  *
  * // Cleanup
  * acip_transport_destroy(tcp);
@@ -77,15 +85,15 @@
 #include <ascii-chat/network/acip/backpressure.h>
 #include <ascii-chat/network/acip/traffic.h>
 
+#include "../../asciichat_errno.h"
+#include "../../common.h"
+#include "../../crypto/crypto.h"
 #include <ascii-chat/stats/runtime.h>
 #include <libplatform/atomic.h>
-#include "../../common.h"
-#include "../../asciichat_errno.h"
-#include "../../crypto/crypto.h"
 #include <libplatform/socket.h>
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <stdbool.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -93,8 +101,9 @@ extern "C" {
 
 /**
  * @brief Transport method table (virtual function table)
- * @brief This is the handoff point for acip transport. Callers fill `outbound`, `stats_peer`, `methods`, `crypto_ctx`
- * before passing it on; consumers read the values during the operation and return ownership only where the member
+ * @brief This is the handoff point for acip transport. Callers fill `outbound`,
+ * `stats_peer`, `methods`, `crypto_ctx` before passing it on; consumers read
+ * the values during the operation and return ownership only where the member
  * contract explicitly says they do.
  * @brief Transport type enumeration
  *
@@ -118,10 +127,12 @@ typedef enum {
 typedef struct acip_transport acip_transport_t;
 
 /** Snapshot of negotiated transport features. Datagram payload is the maximum
- * @brief The useful part of acip transport capabilities is in `independent_streams`, `datagrams`,
- * `max_datagram_payload`: together they describe what is pending, who owns it, and how much data is valid. Keep the
- * object with its parent operation and use the parent cleanup path. application data in one QUIC DATAGRAM frame on the
- * current path, including any transport-specific envelope. Query again after path changes. */
+ * @brief The useful part of acip transport capabilities is in
+ * `independent_streams`, `datagrams`, `max_datagram_payload`: together they
+ * describe what is pending, who owns it, and how much data is valid. Keep the
+ * object with its parent operation and use the parent cleanup path. application
+ * data in one QUIC DATAGRAM frame on the current path, including any
+ * transport-specific envelope. Query again after path changes. */
 typedef struct {
   bool independent_streams;
   bool datagrams;
@@ -154,7 +165,8 @@ typedef struct {
    * @note For TCP: calls socket_send_all()
    * @note For WebSocket: wraps in WebSocket frame
    */
-  asciichat_error_t (*send)(acip_transport_t *transport, const void *data, size_t len);
+  asciichat_error_t (*send)(acip_transport_t *transport, const void *data,
+                            size_t len);
 
   /**
    * @brief Receive data from this transport
@@ -170,7 +182,8 @@ typedef struct {
    * @note For TCP: calls socket_recv_all()
    * @note For WebSocket: unwraps WebSocket frame
    */
-  asciichat_error_t (*recv)(acip_transport_t *transport, void **buffer, size_t *out_len, void **out_allocated_buffer);
+  asciichat_error_t (*recv)(acip_transport_t *transport, void **buffer,
+                            size_t *out_len, void **out_allocated_buffer);
 
   /**
    * @brief Close this transport
@@ -235,24 +248,33 @@ typedef struct {
    * @note Should free transport-specific resources (peer connections, etc.)
    * @note May be NULL if no custom cleanup needed
    */
-  /** Borrow slices until return. Queued transports must copy into owned storage.
-   * NULL selects the contiguous fallback, preserving WebSocket/WebRTC messages.
+  /** Borrow slices until return. Queued transports must copy into owned
+   * storage. NULL selects the contiguous fallback, preserving WebSocket/WebRTC
+   * messages.
    */
-  asciichat_error_t (*sendv)(acip_transport_t *transport, const socket_buffer_t *buffers, size_t count);
+  asciichat_error_t (*sendv)(acip_transport_t *transport,
+                             const socket_buffer_t *buffers, size_t count);
 
   /** Bytes retained by this backend, including an in-progress packet. */
   size_t (*queued_bytes)(acip_transport_t *transport);
   /** Wait until backend-owned output becomes writable or timeout expires. */
-  asciichat_error_t (*wait_writable)(acip_transport_t *transport, uint64_t timeout_ns);
-  size_t reserved_bytes; ///< Bound for backend-owned pending data not exposed by queued_bytes.
+  asciichat_error_t (*wait_writable)(acip_transport_t *transport,
+                                     uint64_t timeout_ns);
+  size_t reserved_bytes; ///< Bound for backend-owned pending data not exposed
+                         ///< by queued_bytes.
   void (*destroy_impl)(acip_transport_t *transport);
   /** Receives plaintext packet metadata alongside borrowed packet slices. */
-  asciichat_error_t (*sendv_ex)(acip_transport_t *transport, const socket_buffer_t *buffers, size_t count, const acip_send_options_t *options);
-  asciichat_error_t (*get_capabilities)(acip_transport_t *transport, acip_transport_capabilities_t *out);
+  asciichat_error_t (*sendv_ex)(acip_transport_t *transport,
+                                const socket_buffer_t *buffers, size_t count,
+                                const acip_send_options_t *options);
+  asciichat_error_t (*get_capabilities)(acip_transport_t *transport,
+                                        acip_transport_capabilities_t *out);
   /** Validate optional delivery semantics without enqueuing data. */
-  asciichat_error_t (*validate_send_options)(acip_transport_t *transport, const acip_send_options_t *options);
+  asciichat_error_t (*validate_send_options)(
+      acip_transport_t *transport, const acip_send_options_t *options);
   /** Consume a peer request to restart an encoded stream with a keyframe. */
-  bool (*consume_keyframe_request)(acip_transport_t *transport, uint16_t type, uint32_t stream_id);
+  bool (*consume_keyframe_request)(acip_transport_t *transport, uint16_t type,
+                                   uint32_t stream_id);
   /** Schedule a key rotation on the transport crypto lane. */
 } acip_transport_methods_t;
 
@@ -263,16 +285,22 @@ typedef struct {
  * Specific transports extend this with their own state.
  */
 struct acip_transport {
-  struct acip_outbound *outbound;          ///< Per-connection plaintext admission and scheduling.
-  stats_peer_t *stats_peer;                ///< Owned statistics handle, destroyed with transport.
+  struct acip_outbound
+      *outbound; ///< Per-connection plaintext admission and scheduling.
+  stats_peer_t
+      *stats_peer; ///< Owned statistics handle, destroyed with transport.
   const acip_transport_methods_t *methods; ///< Method table (virtual functions)
   crypto_context_t *crypto_ctx;            ///< Optional encryption context
-  atomic_t packet_security_active;         ///< Publishes the stable post-handshake crypto owner.
-  uint64_t receive_timeout_ns;             ///< Optional TCP receive timeout override; zero uses the normal polling timeout
-  bool prefer_visual_datagrams;            ///< Select negotiated visual datagrams when supported.
-  bool prefer_audio_datagrams;             ///< Select negotiated datagrams for audio, otherwise reliable delivery.
-  void *impl_data;                         ///< Transport-specific state
-  void *user_data;                         ///< Application-specific context (e.g., per-client data)
+  atomic_t packet_security_active; ///< Publishes the stable post-handshake
+                                   ///< crypto owner.
+  uint64_t receive_timeout_ns;  ///< Optional TCP receive timeout override; zero
+                                ///< uses the normal polling timeout
+  bool prefer_visual_datagrams; ///< Select negotiated visual datagrams when
+                                ///< supported.
+  bool prefer_audio_datagrams;  ///< Select negotiated datagrams for audio,
+                                ///< otherwise reliable delivery.
+  void *impl_data;              ///< Transport-specific state
+  void *user_data; ///< Application-specific context (e.g., per-client data)
 };
 
 // =============================================================================
@@ -304,19 +332,28 @@ void acip_transport_destroy(acip_transport_t *transport);
  * @param len Data length
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t acip_transport_sendv(acip_transport_t *transport, const socket_buffer_t *buffers, size_t count);
+asciichat_error_t acip_transport_sendv(acip_transport_t *transport,
+                                       const socket_buffer_t *buffers,
+                                       size_t count);
 
 /** Send with explicit delivery metadata. Unsupported datagrams or deadlines
  * return ERROR_NOT_SUPPORTED and are never silently changed into reliable
  * delivery. A deadline uses time_get_ns()'s monotonic clock.
  */
-asciichat_error_t acip_transport_sendv_ex(acip_transport_t *transport, const socket_buffer_t *buffers, size_t count, const acip_send_options_t *options);
+asciichat_error_t acip_transport_sendv_ex(acip_transport_t *transport,
+                                          const socket_buffer_t *buffers,
+                                          size_t count,
+                                          const acip_send_options_t *options);
 
 /** A backend with no capability method reports no optional capabilities.
- * Negotiated backends can return ERROR_INVALID_STATE until negotiation finishes. */
-asciichat_error_t acip_transport_get_capabilities(acip_transport_t *transport, acip_transport_capabilities_t *out);
+ * Negotiated backends can return ERROR_INVALID_STATE until negotiation
+ * finishes. */
+asciichat_error_t
+acip_transport_get_capabilities(acip_transport_t *transport,
+                                acip_transport_capabilities_t *out);
 
-asciichat_error_t acip_transport_send(acip_transport_t *transport, const void *data, size_t len);
+asciichat_error_t acip_transport_send(acip_transport_t *transport,
+                                      const void *data, size_t len);
 
 /**
  * @brief Receive data from transport
@@ -329,11 +366,14 @@ asciichat_error_t acip_transport_send(acip_transport_t *transport, const void *d
  * @param out_allocated_buffer Buffer to free
  * @return ASCIICHAT_OK on success, error code on failure
  */
-static inline asciichat_error_t acip_transport_recv(acip_transport_t *transport, void **buffer, size_t *out_len, void **out_allocated_buffer) {
+static inline asciichat_error_t
+acip_transport_recv(acip_transport_t *transport, void **buffer, size_t *out_len,
+                    void **out_allocated_buffer) {
   if (!transport || !transport->methods || !transport->methods->recv) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport");
   }
-  return transport->methods->recv(transport, buffer, out_len, out_allocated_buffer);
+  return transport->methods->recv(transport, buffer, out_len,
+                                  out_allocated_buffer);
 }
 
 /**
@@ -344,7 +384,8 @@ static inline asciichat_error_t acip_transport_recv(acip_transport_t *transport,
  * @param transport Transport instance
  * @return ASCIICHAT_OK on success, error code on failure
  */
-static inline asciichat_error_t acip_transport_close(acip_transport_t *transport) {
+static inline asciichat_error_t
+acip_transport_close(acip_transport_t *transport) {
   if (!transport || !transport->methods || !transport->methods->close) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport");
   }
@@ -360,15 +401,17 @@ static inline asciichat_error_t acip_transport_close(acip_transport_t *transport
  * @param transport Transport instance
  * @return Transport type or 0 on error
  */
-static inline acip_transport_type_t acip_transport_get_type(acip_transport_t *transport) {
+static inline acip_transport_type_t
+acip_transport_get_type(acip_transport_t *transport) {
   if (!transport || !transport->methods || !transport->methods->get_type) {
     return (acip_transport_type_t)0;
   }
   return transport->methods->get_type(transport);
 }
 
-/** Stop outbound admission and interrupt I/O while retaining transport and callback contexts.
- * NULL is safe; backend interruption is used when supported. */
+/** Stop outbound admission and interrupt I/O while retaining transport and
+ * callback contexts. NULL is safe; backend interruption is used when supported.
+ */
 static inline void acip_transport_interrupt(acip_transport_t *transport) {
 #ifndef __EMSCRIPTEN__
   acip_outbound_stop(transport);
@@ -403,8 +446,10 @@ static inline bool acip_transport_is_connected(acip_transport_t *transport) {
   return transport->methods->is_connected(transport);
 }
 
-static inline bool acip_transport_has_pending_data(acip_transport_t *transport) {
-  if (!transport || !transport->methods || !transport->methods->has_pending_data) {
+static inline bool
+acip_transport_has_pending_data(acip_transport_t *transport) {
+  if (!transport || !transport->methods ||
+      !transport->methods->has_pending_data) {
     return false;
   }
   return transport->methods->has_pending_data(transport);
@@ -417,14 +462,16 @@ static inline bool acip_transport_has_pending_data(acip_transport_t *transport) 
 /**
  * @brief Create TCP transport from existing socket
  *
- * @param name Debug name for tracking this transport (required, e.g., "transport_client_5")
+ * @param name Debug name for tracking this transport (required, e.g.,
+ * "transport_client_5")
  * @param sockfd Connected socket descriptor
  * @param crypto_ctx Optional crypto context (may be NULL)
  * @return Transport instance or NULL on error
  *
  * @note Caller retains socket ownership (transport doesn't close on destroy)
  */
-acip_transport_t *acip_tcp_transport_create(const char *name, socket_t sockfd, crypto_context_t *crypto_ctx);
+acip_transport_t *acip_tcp_transport_create(const char *name, socket_t sockfd,
+                                            crypto_context_t *crypto_ctx);
 
 /**
  * @brief Create a TCP transport that owns its connected socket.
@@ -434,13 +481,17 @@ acip_transport_t *acip_tcp_transport_create(const char *name, socket_t sockfd, c
  * @return Transport instance or NULL on error
  * Closing or destroying the transport closes the socket.
  */
-acip_transport_t *acip_tcp_transport_create_owned(const char *name, socket_t sockfd, crypto_context_t *crypto_ctx);
+acip_transport_t *acip_tcp_transport_create_owned(const char *name,
+                                                  socket_t sockfd,
+                                                  crypto_context_t *crypto_ctx);
 
 /** Override the automatic kernel copy-avoidance policy for this TCP transport.
- * Large Linux encrypted sends may pin pages; other platforms fall back to vectors.
- * Copy avoidance is attempted automatically and disabled after copied completions.
+ * Large Linux encrypted sends may pin pages; other platforms fall back to
+ * vectors. Copy avoidance is attempted automatically and disabled after copied
+ * completions.
  */
-asciichat_error_t acip_tcp_transport_set_zerocopy(acip_transport_t *transport, bool enabled);
+asciichat_error_t acip_tcp_transport_set_zerocopy(acip_transport_t *transport,
+                                                  bool enabled);
 
 /**
  * @brief Create WebSocket client transport
@@ -448,8 +499,10 @@ asciichat_error_t acip_tcp_transport_set_zerocopy(acip_transport_t *transport, b
  * Connects to a WebSocket server at the specified URL and creates a transport
  * for sending/receiving ACIP packets over the WebSocket connection.
  *
- * @param name Debug name for tracking this transport (required, e.g., "transport_websocket_client")
- * @param url WebSocket URL (e.g., "ws://localhost:27225" or "wss://example.com/path")
+ * @param name Debug name for tracking this transport (required, e.g.,
+ * "transport_websocket_client")
+ * @param url WebSocket URL (e.g., "ws://localhost:27225" or
+ * "wss://example.com/path")
  * @param crypto_ctx Optional encryption context (can be NULL)
  * @return Transport instance or NULL on failure
  *
@@ -459,15 +512,19 @@ asciichat_error_t acip_tcp_transport_set_zerocopy(acip_transport_t *transport, b
  */
 /** Wait for queued messages to reach their writable completion callback.
  * Call from a worker, never from the libwebsockets service thread. */
-asciichat_error_t acip_websocket_transport_flush(acip_transport_t *transport, uint64_t timeout_ns);
+asciichat_error_t acip_websocket_transport_flush(acip_transport_t *transport,
+                                                 uint64_t timeout_ns);
 
 /** Application lifetime reference for libwebsockets TLS initialization.
- * Keep it alive across connection contexts and release it after the last user. */
+ * Keep it alive across connection contexts and release it after the last user.
+ */
 typedef struct acip_websocket_runtime acip_websocket_runtime_t;
 asciichat_error_t acip_websocket_runtime_create(acip_websocket_runtime_t **out);
 void acip_websocket_runtime_destroy(acip_websocket_runtime_t **runtime);
 
-acip_transport_t *acip_websocket_client_transport_create(const char *name, const char *url, crypto_context_t *crypto_ctx);
+acip_transport_t *
+acip_websocket_client_transport_create(const char *name, const char *url,
+                                       crypto_context_t *crypto_ctx);
 
 /**
  * @brief Create WebSocket server transport from existing connection
@@ -475,16 +532,20 @@ acip_transport_t *acip_websocket_client_transport_create(const char *name, const
  * Wraps an already-established libwebsockets connection for server-side use.
  * Used by the WebSocket server to create transports for incoming connections.
  *
- * @param name Debug name for tracking this transport (required, e.g., "transport_client_5")
+ * @param name Debug name for tracking this transport (required, e.g.,
+ * "transport_client_5")
  * @param wsi Established libwebsockets connection
  * @param crypto_ctx Optional encryption context (can be NULL)
  * @return Transport instance or NULL on failure
  *
  * @note The transport does NOT take ownership of wsi - server manages lifecycle
- * @note This is for server-side only - clients use acip_websocket_client_transport_create()
+ * @note This is for server-side only - clients use
+ * acip_websocket_client_transport_create()
  */
 struct lws;
-acip_transport_t *acip_websocket_server_transport_create(const char *name, struct lws *wsi, crypto_context_t *crypto_ctx);
+acip_transport_t *
+acip_websocket_server_transport_create(const char *name, struct lws *wsi,
+                                       crypto_context_t *crypto_ctx);
 
 /**
  * @brief Create WebRTC transport from peer connection and data channel
@@ -495,11 +556,15 @@ acip_transport_t *acip_websocket_server_transport_create(const char *name, struc
  * @return Transport instance or NULL on error
  *
  * @note The peer manager retains ownership of peer_conn and data_channel
- * @note destroy() closes the peer connection and data channel but does not free their wrappers
+ * @note destroy() closes the peer connection and data channel but does not free
+ * their wrappers
  */
 struct webrtc_peer_connection;
 struct webrtc_data_channel;
-acip_transport_t *acip_webrtc_transport_create(struct webrtc_peer_connection *peer_conn, struct webrtc_data_channel *data_channel, crypto_context_t *crypto_ctx);
+acip_transport_t *
+acip_webrtc_transport_create(struct webrtc_peer_connection *peer_conn,
+                             struct webrtc_data_channel *data_channel,
+                             crypto_context_t *crypto_ctx);
 
 #ifdef __cplusplus
 }

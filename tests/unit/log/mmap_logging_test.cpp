@@ -4,12 +4,12 @@
  * @brief Unit tests for mmap-based lock-free logging
  */
 
-#include <ascii-chat/tests/logging.h>
 #include <ascii-chat/log/mmap.h>
-#include <unistd.h>
-#include <sys/stat.h>
+#include <ascii-chat/tests/logging.h>
 #include <errno.h>
 #include <stdio.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 // Each test uses unique paths to avoid race conditions with parallel execution
 // The paths include the test name to ensure isolation
@@ -66,7 +66,8 @@ TEST_CASE("mmap_logging/text_is_readable", "[mmap_logging] [unit]") {
   REQUIRE((result) == (ASCIICHAT_OK));
 
   // Write some entries
-  log_mmap_write(LOG_INFO, __FILE__, __LINE__, __func__, "Test message for reading");
+  log_mmap_write(LOG_INFO, __FILE__, __LINE__, __func__,
+                 "Test message for reading");
   log_mmap_sync();
 
   // Check log file has content
@@ -89,7 +90,8 @@ TEST_CASE("mmap_logging/write_and_stats", "[mmap_logging] [unit]") {
 
   // Write some entries
   for (int i = 0; i < 10; i++) {
-    log_mmap_write(LOG_INFO, __FILE__, __LINE__, __func__, "Test message %d", i);
+    log_mmap_write(LOG_INFO, __FILE__, __LINE__, __func__, "Test message %d",
+                   i);
   }
 
   // Check statistics
@@ -140,7 +142,8 @@ TEST_CASE("mmap_logging/config_struct_init", "[mmap_logging] [unit]") {
   REQUIRE(log_mmap_is_active());
 
   // Write some entries
-  log_mmap_write(LOG_INFO, __FILE__, __LINE__, __func__, "Test with config struct");
+  log_mmap_write(LOG_INFO, __FILE__, __LINE__, __func__,
+                 "Test with config struct");
 
   uint64_t bytes_written, wrap_count;
   log_mmap_get_stats(&bytes_written, &wrap_count);
@@ -179,7 +182,8 @@ TEST_CASE("mmap_logging/lock_free_sanity", "[mmap_logging] [unit]") {
 
   // Write many entries quickly - should not deadlock
   for (int i = 0; i < 1000; i++) {
-    log_mmap_write(LOG_DEBUG, __FILE__, __LINE__, __func__, "Lock-free test message %d", i);
+    log_mmap_write(LOG_DEBUG, __FILE__, __LINE__, __func__,
+                   "Lock-free test message %d", i);
   }
 
   uint64_t bytes_written, wrap_count;

@@ -10,8 +10,8 @@
 #pragma once
 
 #include "../../../options/builder.h"
-#include <stdio.h>
 #include <stddef.h>
+#include <stdio.h>
 
 #ifdef __cplusplus
 extern "C" {

@@ -1,9 +1,9 @@
-#include <catch2/generators/catch_generators_all.hpp>
 #include <catch2/catch_approx.hpp>
-#include <iterator>
 #include <catch2/catch_test_macros.hpp>
-#include <string.h>
+#include <catch2/generators/catch_generators_all.hpp>
+#include <iterator>
 #include <math.h>
+#include <string.h>
 #include <time.h>
 
 #include <ascii-chat/audio/audio.h>
@@ -65,7 +65,8 @@ TEST_CASE("audio/discard_pending_audio_on_consumer_read", "[audio] [unit]") {
   audio_ring_buffer_destroy(rb);
 }
 
-TEST_CASE("audio/flush_playback_buffers_discards_queued_audio", "[audio] [unit]") {
+TEST_CASE("audio/flush_playback_buffers_discards_queued_audio",
+          "[audio] [unit]") {
   buffer_system_init();
   audio_context_t ctx = {0};
   ctx.initialized = true;
@@ -80,15 +81,20 @@ TEST_CASE("audio/flush_playback_buffers_discards_queued_audio", "[audio] [unit]"
 
   const float queued[] = {0.25f, -0.25f, 0.5f, -0.5f};
   float readback[sizeof(queued) / sizeof(queued[0])] = {0};
-  REQUIRE((audio_ring_buffer_write(ctx.playback_buffer, queued, 4)) == (ASCIICHAT_OK));
-  REQUIRE((audio_ring_buffer_write(ctx.processed_playback_rb, queued, 4)) == (ASCIICHAT_OK));
-  REQUIRE((audio_ring_buffer_write(ctx.render_buffer, queued, 4)) == (ASCIICHAT_OK));
-  REQUIRE((audio_ring_buffer_write(ctx.raw_render_rb, queued, 4)) == (ASCIICHAT_OK));
+  REQUIRE((audio_ring_buffer_write(ctx.playback_buffer, queued, 4)) ==
+          (ASCIICHAT_OK));
+  REQUIRE((audio_ring_buffer_write(ctx.processed_playback_rb, queued, 4)) ==
+          (ASCIICHAT_OK));
+  REQUIRE((audio_ring_buffer_write(ctx.render_buffer, queued, 4)) ==
+          (ASCIICHAT_OK));
+  REQUIRE((audio_ring_buffer_write(ctx.raw_render_rb, queued, 4)) ==
+          (ASCIICHAT_OK));
 
   audio_flush_playback_buffers(&ctx);
 
   REQUIRE((audio_ring_buffer_read(ctx.playback_buffer, readback, 4)) == (0));
-  REQUIRE((audio_ring_buffer_read(ctx.processed_playback_rb, readback, 4)) == (0));
+  REQUIRE((audio_ring_buffer_read(ctx.processed_playback_rb, readback, 4)) ==
+          (0));
   REQUIRE((audio_ring_buffer_read(ctx.render_buffer, readback, 4)) == (0));
   REQUIRE((audio_ring_buffer_read(ctx.raw_render_rb, readback, 4)) == (0));
   audio_ring_buffer_destroy(ctx.playback_buffer);
@@ -109,17 +115,20 @@ typedef struct {
   bool should_succeed;
 } ringbuffer_operation_test_case_t;
 
-static ringbuffer_operation_test_case_t ringbuffer_operation_cases[] = {{100, 50, "Normal write/read", true},
-                                                                        {256, 256, "Equal write/read", true},
-                                                                        {50, 100, "Read more than written", false},
-                                                                        {0, 50, "Read from empty", false},
-                                                                        {1000, 500, "Large buffer operations", true},
-                                                                        {1, 1, "Single sample", true},
-                                                                        {512, 0, "Write only", true},
-                                                                        {0, 0, "Zero operations", true}};
+static ringbuffer_operation_test_case_t ringbuffer_operation_cases[] = {
+    {100, 50, "Normal write/read", true},
+    {256, 256, "Equal write/read", true},
+    {50, 100, "Read more than written", false},
+    {0, 50, "Read from empty", false},
+    {1000, 500, "Large buffer operations", true},
+    {1, 1, "Single sample", true},
+    {512, 0, "Write only", true},
+    {0, 0, "Zero operations", true}};
 
 TEST_CASE("audio/ringbuffer_operations", "[audio] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(ringbuffer_operation_cases), std::end(ringbuffer_operation_cases)));
+  auto &&generated_case = GENERATE(
+      Catch::Generators::from_range(std::begin(ringbuffer_operation_cases),
+                                    std::end(ringbuffer_operation_cases)));
   auto *tc = &generated_case;
   buffer_system_init(); // Initialize buffer domain for ring buffer allocation
 
@@ -181,11 +190,17 @@ typedef struct {
 } ringbuffer_capacity_test_case_t;
 
 static ringbuffer_capacity_test_case_t ringbuffer_capacity_cases[] = {
-    {100, 1, 1, "Single write/read cycle"},   {100, 5, 3, "Multiple write cycles, fewer reads"}, {100, 3, 5, "Multiple read cycles, fewer writes"},
-    {100, 10, 10, "Equal write/read cycles"}, {256, 2, 2, "Larger buffer, two cycles"},          {50, 20, 20, "Small buffer, many cycles"}};
+    {100, 1, 1, "Single write/read cycle"},
+    {100, 5, 3, "Multiple write cycles, fewer reads"},
+    {100, 3, 5, "Multiple read cycles, fewer writes"},
+    {100, 10, 10, "Equal write/read cycles"},
+    {256, 2, 2, "Larger buffer, two cycles"},
+    {50, 20, 20, "Small buffer, many cycles"}};
 
 TEST_CASE("audio/ringbuffer_capacity_scenarios", "[audio] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(ringbuffer_capacity_cases), std::end(ringbuffer_capacity_cases)));
+  auto &&generated_case = GENERATE(
+      Catch::Generators::from_range(std::begin(ringbuffer_capacity_cases),
+                                    std::end(ringbuffer_capacity_cases)));
   auto *tc = &generated_case;
   buffer_system_init(); // Initialize buffer domain for ring buffer allocation
 
@@ -236,7 +251,8 @@ TEST_CASE("audio/ringbuffer_capacity_scenarios", "[audio] [unit]") {
 TEST_CASE("audio/ringbuffer_roundtrip_property", "[audio] [unit]") {
   int sample_count = GENERATE(10, 50, 100, 256, 512, 1024);
 
-  // Use capture buffer which disables jitter buffering for basic roundtrip testing
+  // Use capture buffer which disables jitter buffering for basic roundtrip
+  // testing
   audio_ring_buffer_t *rb = audio_ring_buffer_create_for_capture();
   if (!(rb != NULL))
     SKIP("assumption not satisfied");
@@ -252,7 +268,8 @@ TEST_CASE("audio/ringbuffer_roundtrip_property", "[audio] [unit]") {
   }
 
   // Write data
-  asciichat_error_t result = audio_ring_buffer_write(rb, test_data, sample_count);
+  asciichat_error_t result =
+      audio_ring_buffer_write(rb, test_data, sample_count);
   REQUIRE((result) == (ASCIICHAT_OK));
 
   // Read data back
@@ -285,7 +302,8 @@ TEST_CASE("audio/ringbuffer_basic_operations", "[audio] [unit]") {
 TEST_CASE("audio/ringbuffer_write_read", "[audio] [unit]") {
   buffer_system_init(); // Initialize buffer domain for ring buffer allocation
 
-  // Use capture buffer which disables jitter buffering for basic read/write testing
+  // Use capture buffer which disables jitter buffering for basic read/write
+  // testing
   audio_ring_buffer_t *rb = audio_ring_buffer_create_for_capture();
   REQUIRE((rb) != nullptr);
 
@@ -300,7 +318,8 @@ TEST_CASE("audio/ringbuffer_write_read", "[audio] [unit]") {
   }
 
   // Write data (this will fill the jitter buffer)
-  asciichat_error_t write_result = audio_ring_buffer_write(rb, test_data, num_samples);
+  asciichat_error_t write_result =
+      audio_ring_buffer_write(rb, test_data, num_samples);
   REQUIRE((write_result) == (ASCIICHAT_OK));
   REQUIRE((audio_ring_buffer_available_read(rb)) > (0));
 
@@ -367,7 +386,8 @@ TEST_CASE("audio/ringbuffer_overflow_behavior", "[audio] [unit]") {
 }
 
 TEST_CASE("audio/ringbuffer_wrap_around", "[audio] [unit]") {
-  // Use capture buffer which disables jitter buffering for basic wrap-around testing
+  // Use capture buffer which disables jitter buffering for basic wrap-around
+  // testing
   audio_ring_buffer_t *rb = audio_ring_buffer_create_for_capture();
   REQUIRE((rb) != nullptr);
 
@@ -384,7 +404,8 @@ TEST_CASE("audio/ringbuffer_wrap_around", "[audio] [unit]") {
   }
 
   // Write first batch (fills jitter buffer)
-  asciichat_error_t write_result1 = audio_ring_buffer_write(rb, data1, batch_size);
+  asciichat_error_t write_result1 =
+      audio_ring_buffer_write(rb, data1, batch_size);
   REQUIRE((write_result1) == (ASCIICHAT_OK));
 
   // Now jitter buffer is filled, we can read
@@ -393,7 +414,8 @@ TEST_CASE("audio/ringbuffer_wrap_around", "[audio] [unit]") {
   REQUIRE((read1) > (0));
 
   // Write second batch (may wrap around internally)
-  asciichat_error_t write_result2 = audio_ring_buffer_write(rb, data2, batch_size);
+  asciichat_error_t write_result2 =
+      audio_ring_buffer_write(rb, data2, batch_size);
   REQUIRE((write_result2) == (ASCIICHAT_OK));
 
   // Verify we can still read remaining data
@@ -506,7 +528,8 @@ TEST_CASE("audio/audio_constants", "[audio] [unit]") {
 }
 
 TEST_CASE("audio/audio_realtime_priority", "[audio] [unit]") {
-  // Test realtime priority setting (may fail in Docker/containers without privileges)
+  // Test realtime priority setting (may fail in Docker/containers without
+  // privileges)
   asciichat_error_t result = audio_set_realtime_priority();
 
 #if defined(__linux__)
@@ -690,10 +713,15 @@ typedef struct {
   const char *description;
 } audio_buffer_test_case_t;
 
-static audio_buffer_test_case_t audio_buffer_cases[] = {{64, "Small buffer"}, {256, "Medium buffer"}, {1024, "Large buffer"}, {4096, "Very large buffer"}};
+static audio_buffer_test_case_t audio_buffer_cases[] = {
+    {64, "Small buffer"},
+    {256, "Medium buffer"},
+    {1024, "Large buffer"},
+    {4096, "Very large buffer"}};
 
 TEST_CASE("audio/buffer_sizes", "[audio] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(audio_buffer_cases), std::end(audio_buffer_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(audio_buffer_cases), std::end(audio_buffer_cases)));
   auto *tc = &generated_case;
   audio_ring_buffer_t *rb = audio_ring_buffer_create();
   REQUIRE((rb) != nullptr);
@@ -732,11 +760,14 @@ typedef struct {
   const char *description;
 } audio_frequency_test_case_t;
 
-static audio_frequency_test_case_t audio_frequency_cases[] = {{440.0f, "A4 note"},    {880.0f, "A5 note"},       {220.0f, "A3 note"},
-                                                              {1000.0f, "1kHz tone"}, {100.0f, "Low frequency"}, {10000.0f, "High frequency"}};
+static audio_frequency_test_case_t audio_frequency_cases[] = {
+    {440.0f, "A4 note"},       {880.0f, "A5 note"},
+    {220.0f, "A3 note"},       {1000.0f, "1kHz tone"},
+    {100.0f, "Low frequency"}, {10000.0f, "High frequency"}};
 
 TEST_CASE("audio/frequency_tests", "[audio] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(audio_frequency_cases), std::end(audio_frequency_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(audio_frequency_cases), std::end(audio_frequency_cases)));
   auto *tc = &generated_case;
   audio_ring_buffer_t *rb = audio_ring_buffer_create();
   REQUIRE((rb) != nullptr);
@@ -771,10 +802,15 @@ typedef struct {
   const char *description;
 } audio_stress_test_case_t;
 
-static audio_stress_test_case_t audio_stress_cases[] = {{10, "Light stress test"}, {50, "Medium stress test"}, {100, "Heavy stress test"}, {500, "Intensive stress test"}};
+static audio_stress_test_case_t audio_stress_cases[] = {
+    {10, "Light stress test"},
+    {50, "Medium stress test"},
+    {100, "Heavy stress test"},
+    {500, "Intensive stress test"}};
 
 TEST_CASE("audio/stress_tests", "[audio] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(audio_stress_cases), std::end(audio_stress_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(audio_stress_cases), std::end(audio_stress_cases)));
   auto *tc = &generated_case;
   audio_ring_buffer_t *rb = audio_ring_buffer_create();
   REQUIRE((rb) != nullptr);
@@ -813,12 +849,17 @@ typedef struct {
   const char *description;
 } audio_edge_test_case_t;
 
-static audio_edge_test_case_t audio_edge_cases[] = {{0, 0, "Zero size operations"},         {1, 1, "Single sample"},
-                                                    {10, 5, "Write more than read"},        {5, 10, "Read more than available"},
-                                                    {1000, 100, "Large write, small read"}, {100, 1000, "Small write, large read"}};
+static audio_edge_test_case_t audio_edge_cases[] = {
+    {0, 0, "Zero size operations"},
+    {1, 1, "Single sample"},
+    {10, 5, "Write more than read"},
+    {5, 10, "Read more than available"},
+    {1000, 100, "Large write, small read"},
+    {100, 1000, "Small write, large read"}};
 
 TEST_CASE("audio/edge_cases", "[audio] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(audio_edge_cases), std::end(audio_edge_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(audio_edge_cases), std::end(audio_edge_cases)));
   auto *tc = &generated_case;
   audio_ring_buffer_t *rb = audio_ring_buffer_create();
   REQUIRE((rb) != nullptr);

@@ -1,6 +1,7 @@
 /**
  * @file platform/wasm/system.c
- * @brief System utilities for WASM/Emscripten - includes generic implementations
+ * @brief System utilities for WASM/Emscripten - includes generic
+ * implementations
  * @ingroup platform
  *
  * This file is structured like posix/system.c and windows/system.c:
@@ -12,27 +13,29 @@
 #error "This file is for WASM/Emscripten builds only"
 #endif
 
+#include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/buffer_sizes.h>
-#include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/util/ip.h>
-#include <libplatform/util/string.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/util/utf8.h>
 #include <libplatform/symbols.h>
+#include <libplatform/util/string.h>
+#include <stdarg.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdio.h>
-#include <stdarg.h>
-#include <sys/types.h>
 #include <sys/stat.h>
+#include <sys/types.h>
 #include <unistd.h>
 
 // ============================================================================
 // WASM-Specific Implementations
 // ============================================================================
 
-int platform_execute_subprocess(const char *executable, const char **argv, char *output_buffer, size_t output_size, bool (*cancel)(void *), void *data) {
+int platform_execute_subprocess(const char *executable, const char **argv,
+                                char *output_buffer, size_t output_size,
+                                bool (*cancel)(void *), void *data) {
   (void)executable;
   (void)argv;
   (void)output_buffer;
@@ -49,9 +52,7 @@ const char *platform_getenv(const char *name) {
   return NULL;
 }
 
-const char *platform_strerror(int errnum) {
-  return strerror(errnum);
-}
+const char *platform_strerror(int errnum) { return strerror(errnum); }
 
 int platform_setenv(const char *name, const char *value) {
   (void)name;
@@ -88,6 +89,7 @@ ssize_t platform_write(int fd, const void *buf, size_t count) {
 // ============================================================================
 // Include Generic Implementations
 // ============================================================================
-// Generic implementations (safe_snprintf, safe_fprintf, platform_print_backtrace_symbols, etc.)
-// are provided by the generic system.c which is included here
+// Generic implementations (safe_snprintf, safe_fprintf,
+// platform_print_backtrace_symbols, etc.) are provided by the generic system.c
+// which is included here
 #include "../../../deps/ascii-chat-deps/libplatform/lib/system.c"

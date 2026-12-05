@@ -4,15 +4,15 @@
  * @ingroup platform
  */
 
-#include <libplatform/filesystem.h>
+#include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/debug/named.h>
 #include <ascii-chat/log/log.h>
-#include <ascii-chat/asciichat_errno.h>
-#include <stdio.h>
-#include <stdbool.h>
-#include <unistd.h>
-#include <stdarg.h>
 #include <fcntl.h>
+#include <libplatform/filesystem.h>
+#include <stdarg.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <unistd.h>
 
 // File operations - basic WASM stubs
 FILE *platform_fopen(const char *name, const char *filename, const char *mode) {
@@ -29,9 +29,7 @@ FILE *platform_fopen(const char *name, const char *filename, const char *mode) {
   return stream;
 }
 
-FILE *platform_tmpfile(void) {
-  return tmpfile();
-}
+FILE *platform_tmpfile(void) { return tmpfile(); }
 
 int platform_mkdir_recursive(const char *path, int mode) {
   (void)path;
@@ -39,7 +37,8 @@ int platform_mkdir_recursive(const char *path, int mode) {
   return ERROR_PLATFORM_INIT; // Not implemented for WASM
 }
 
-int platform_find_config_file(const char *filename, config_file_list_t *list_out) {
+int platform_find_config_file(const char *filename,
+                              config_file_list_t *list_out) {
   (void)filename;
   if (list_out) {
     list_out->files = NULL;
@@ -55,8 +54,8 @@ void config_file_list_destroy(config_file_list_t *list) {
 }
 
 // File descriptor operations
-// NOTE: platform_write is NOT defined here - it's provided by lib/platform/wasm/system.c
-// which has the xterm.js override for browser output
+// NOTE: platform_write is NOT defined here - it's provided by
+// lib/platform/wasm/system.c which has the xterm.js override for browser output
 
 ssize_t platform_read(int fd, void *buf, size_t count) {
   return read(fd, buf, count);
@@ -88,9 +87,7 @@ int platform_open(const char *name, const char *pathname, int flags, ...) {
   return fd;
 }
 
-int platform_close(int fd) {
-  return close(fd);
-}
+int platform_close(int fd) { return close(fd); }
 
 int platform_access(const char *pathname, int mode) {
   (void)pathname;
@@ -102,7 +99,8 @@ char *platform_get_data_dir(void) {
   return NULL; // No data directory in WASM
 }
 
-int platform_get_data_dir_candidates(const char *install_prefix, platform_directory_list_t *list_out) {
+int platform_get_data_dir_candidates(const char *install_prefix,
+                                     platform_directory_list_t *list_out) {
   (void)install_prefix;
   if (!list_out) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "list_out cannot be NULL");

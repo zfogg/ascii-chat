@@ -9,48 +9,56 @@
 
 #include <math.h>
 
-#include <options/rcu.h>
-#include <options/options.h>
-#include <ascii-chat/tui/session.h>
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/tui/session.h>
+#include <options/options.h>
+#include <options/rcu.h>
 
 /**
  * Setup and teardown for each test
  */
-static void setup(void) {
-  options_state_init();
-}
+static void setup(void) { options_state_init(); }
 
-static void teardown(void) {
-  options_state_destroy();
-}
-TEST_CASE("rcu_validation/webrtc_bind_address_accepts_numeric_interfaces", "[rcu_validation] [unit]") {
+static void teardown(void) { options_state_destroy(); }
+TEST_CASE("rcu_validation/webrtc_bind_address_accepts_numeric_interfaces",
+          "[rcu_validation] [unit]") {
   REQUIRE(GET_OPTION(webrtc_bind_address)[0] == '\0');
-  const char *addresses[] = {"127.0.0.1", "::1", "192.0.2.1", "2001:db8::1", "0.0.0.0", "::", ""};
+  const char *addresses[] = {"127.0.0.1", "::1", "192.0.2.1", "2001:db8::1",
+                             "0.0.0.0",   "::",  ""};
   for (size_t i = 0; i < sizeof(addresses) / sizeof(*addresses); ++i) {
-    REQUIRE((options_set_string("webrtc_bind_address", addresses[i])) == (ASCIICHAT_OK));
-    REQUIRE(std::strcmp((GET_OPTION(webrtc_bind_address)), (addresses[i])) == 0);
+    REQUIRE((options_set_string("webrtc_bind_address", addresses[i])) ==
+            (ASCIICHAT_OK));
+    REQUIRE(std::strcmp((GET_OPTION(webrtc_bind_address)), (addresses[i])) ==
+            0);
   }
 }
 
-TEST_CASE("rcu_validation/webrtc_bind_address_rejects_invalid_values_without_publishing", "[rcu_validation] [unit]") {
-  REQUIRE((options_set_string("webrtc_bind_address", "127.0.0.1")) == (ASCIICHAT_OK));
-  const char *invalid[] = {"localhost", "127.0.0.1:5000", "[::1]", "::not-an-ip", "256.0.0.1"};
+TEST_CASE("rcu_validation/"
+          "webrtc_bind_address_rejects_invalid_values_without_publishing",
+          "[rcu_validation] [unit]") {
+  REQUIRE((options_set_string("webrtc_bind_address", "127.0.0.1")) ==
+          (ASCIICHAT_OK));
+  const char *invalid[] = {"localhost", "127.0.0.1:5000", "[::1]",
+                           "::not-an-ip", "256.0.0.1"};
   for (size_t i = 0; i < sizeof(invalid) / sizeof(*invalid); ++i) {
-    REQUIRE((options_set_string("webrtc_bind_address", invalid[i])) != (ASCIICHAT_OK));
+    REQUIRE((options_set_string("webrtc_bind_address", invalid[i])) !=
+            (ASCIICHAT_OK));
     REQUIRE(std::strcmp((GET_OPTION(webrtc_bind_address)), ("127.0.0.1")) == 0);
   }
 }
 
-TEST_CASE("rcu_validation/face_follow_and_zalgo_keyboard_round_trip", "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/face_follow_and_zalgo_keyboard_round_trip",
+          "[rcu_validation] [unit]") {
   double volume = 1.0;
   REQUIRE((options_set_bool("face_follow", false)) == (ASCIICHAT_OK));
   REQUIRE((options_set_int("zalgo", 0)) == (ASCIICHAT_OK));
   REQUIRE((ui_session_key((keyboard_key_t)'4', &volume)) == (UI_ACTION_NONE));
   REQUIRE(!(GET_OPTION(face_follow)));
-  REQUIRE((ui_session_key((keyboard_key_t)'w', &volume)) == (UI_ACTION_SETTINGS));
+  REQUIRE((ui_session_key((keyboard_key_t)'w', &volume)) ==
+          (UI_ACTION_SETTINGS));
   REQUIRE(GET_OPTION(face_follow));
-  REQUIRE((ui_session_key((keyboard_key_t)'z', &volume)) == (UI_ACTION_SETTINGS));
+  REQUIRE((ui_session_key((keyboard_key_t)'z', &volume)) ==
+          (UI_ACTION_SETTINGS));
   REQUIRE((GET_OPTION(zalgo)) == (8));
   ui_session_key((keyboard_key_t)'W', &volume);
   ui_session_key((keyboard_key_t)'Z', &volume);
@@ -58,7 +66,8 @@ TEST_CASE("rcu_validation/face_follow_and_zalgo_keyboard_round_trip", "[rcu_vali
   REQUIRE((GET_OPTION(zalgo)) == (0));
 }
 
-TEST_CASE("rcu_validation/zalgo_rejects_invalid_runtime_intensity", "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/zalgo_rejects_invalid_runtime_intensity",
+          "[rcu_validation] [unit]") {
   REQUIRE((options_set_int("zalgo", 8)) == (ASCIICHAT_OK));
   REQUIRE((options_set_int("zalgo", -1)) != (ASCIICHAT_OK));
   REQUIRE((GET_OPTION(zalgo)) == (8));
@@ -141,7 +150,8 @@ TEST_CASE("rcu_validation/max_clients_valid", "[rcu_validation] [unit]") {
 /**
  * Test: Enum validation - color_mode below valid range
  */
-TEST_CASE("rcu_validation/color_mode_invalid_negative", "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/color_mode_invalid_negative",
+          "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_int("color_mode", -2);
   REQUIRE((err) != (ASCIICHAT_OK));
 }
@@ -194,7 +204,8 @@ TEST_CASE("rcu_validation/snapshot_delay_valid", "[rcu_validation] [unit]") {
 /**
  * Test: Microphone sensitivity - valid value
  */
-TEST_CASE("rcu_validation/microphone_sensitivity_valid", "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/microphone_sensitivity_valid",
+          "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_double("microphone_sensitivity", 0.8);
   REQUIRE((err) == (ASCIICHAT_OK));
 

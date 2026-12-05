@@ -36,9 +36,7 @@ namespace ascii_query {
 
 LLDBController::LLDBController() = default;
 
-LLDBController::~LLDBController() {
-  shutdown();
-}
+LLDBController::~LLDBController() { shutdown(); }
 
 // =============================================================================
 // Initialization
@@ -115,7 +113,9 @@ bool LLDBController::attach(pid_t pid) {
   lldb::SBError error;
   target_ = debugger_.CreateTarget("", "", "", false, error);
   if (!target_.IsValid()) {
-    setError("Failed to create target: " + std::string(error.GetCString() ? error.GetCString() : "unknown error"));
+    setError("Failed to create target: " + std::string(error.GetCString()
+                                                           ? error.GetCString()
+                                                           : "unknown error"));
     return false;
   }
 
@@ -125,7 +125,9 @@ bool LLDBController::attach(pid_t pid) {
 
   process_ = target_.Attach(attach_info, error);
   if (!process_.IsValid() || error.Fail()) {
-    setError("Failed to attach to PID " + std::to_string(pid) + ": " + std::string(error.GetCString() ? error.GetCString() : "unknown error"));
+    setError(
+        "Failed to attach to PID " + std::to_string(pid) + ": " +
+        std::string(error.GetCString() ? error.GetCString() : "unknown error"));
     debugger_.DeleteTarget(target_);
     return false;
   }
@@ -134,7 +136,8 @@ bool LLDBController::attach(pid_t pid) {
   return true;
 }
 
-bool LLDBController::attachByName(const std::string &process_name, bool wait_for) {
+bool LLDBController::attachByName(const std::string &process_name,
+                                  bool wait_for) {
   if (!initialized_) {
     setError("LLDB not initialized");
     return false;
@@ -144,7 +147,9 @@ bool LLDBController::attachByName(const std::string &process_name, bool wait_for
   lldb::SBError error;
   target_ = debugger_.CreateTarget("", "", "", false, error);
   if (!target_.IsValid()) {
-    setError("Failed to create target: " + std::string(error.GetCString() ? error.GetCString() : "unknown error"));
+    setError("Failed to create target: " + std::string(error.GetCString()
+                                                           ? error.GetCString()
+                                                           : "unknown error"));
     return false;
   }
 
@@ -156,7 +161,9 @@ bool LLDBController::attachByName(const std::string &process_name, bool wait_for
 
   process_ = target_.Attach(attach_info, error);
   if (!process_.IsValid() || error.Fail()) {
-    setError("Failed to attach to process '" + process_name + "': " + std::string(error.GetCString() ? error.GetCString() : "unknown error"));
+    setError(
+        "Failed to attach to process '" + process_name + "': " +
+        std::string(error.GetCString() ? error.GetCString() : "unknown error"));
     debugger_.DeleteTarget(target_);
     return false;
   }
@@ -172,7 +179,9 @@ void LLDBController::detach() {
 
   lldb::SBError error = process_.Detach();
   if (error.Fail()) {
-    setError("Detach failed: " + std::string(error.GetCString() ? error.GetCString() : "unknown error"));
+    setError("Detach failed: " + std::string(error.GetCString()
+                                                 ? error.GetCString()
+                                                 : "unknown error"));
   } else {
     clearError();
   }
@@ -184,7 +193,8 @@ bool LLDBController::isAttached() const {
   }
 
   lldb::StateType state = process_.GetState();
-  return state != lldb::eStateInvalid && state != lldb::eStateDetached && state != lldb::eStateExited;
+  return state != lldb::eStateInvalid && state != lldb::eStateDetached &&
+         state != lldb::eStateExited;
 }
 
 pid_t LLDBController::targetPid() const {
@@ -230,13 +240,16 @@ bool LLDBController::stop() {
 
   // Only try to stop if running
   if (current != lldb::eStateRunning && current != lldb::eStateStepping) {
-    setError("Process is not running (state: " + std::to_string(static_cast<int>(current)) + ")");
+    setError("Process is not running (state: " +
+             std::to_string(static_cast<int>(current)) + ")");
     return false;
   }
 
   lldb::SBError error = process_.Stop();
   if (error.Fail()) {
-    setError("Failed to stop process: " + std::string(error.GetCString() ? error.GetCString() : "unknown error"));
+    setError("Failed to stop process: " + std::string(error.GetCString()
+                                                          ? error.GetCString()
+                                                          : "unknown error"));
     return false;
   }
 
@@ -268,7 +281,9 @@ bool LLDBController::resume() {
 
   lldb::SBError error = process_.Continue();
   if (error.Fail()) {
-    setError("Failed to resume process: " + std::string(error.GetCString() ? error.GetCString() : "unknown error"));
+    setError("Failed to resume process: " + std::string(error.GetCString()
+                                                            ? error.GetCString()
+                                                            : "unknown error"));
     return false;
   }
 
@@ -342,9 +357,7 @@ ProcessState LLDBController::state() const {
   }
 }
 
-const std::string &LLDBController::lastError() const {
-  return last_error_;
-}
+const std::string &LLDBController::lastError() const { return last_error_; }
 
 // =============================================================================
 // Thread Information
@@ -445,7 +458,9 @@ std::optional<FrameInfo> LLDBController::getFrame(uint32_t frame_index) const {
 // Variable Reading
 // =============================================================================
 
-std::optional<VariableInfo> LLDBController::readVariable(const std::string &name, uint32_t frame_index, uint32_t expand_depth) const {
+std::optional<VariableInfo>
+LLDBController::readVariable(const std::string &name, uint32_t frame_index,
+                             uint32_t expand_depth) const {
   lldb::SBFrame frame = getFrameInternal(frame_index);
   if (!frame.IsValid()) {
     return std::nullopt;
@@ -455,7 +470,9 @@ std::optional<VariableInfo> LLDBController::readVariable(const std::string &name
   // First, check if it's a path expression (has dots or arrows)
   lldb::SBValue value;
 
-  if (name.find('.') != std::string::npos || name.find("->") != std::string::npos || name.find('[') != std::string::npos) {
+  if (name.find('.') != std::string::npos ||
+      name.find("->") != std::string::npos ||
+      name.find('[') != std::string::npos) {
     // Path expression - use GetValueForVariablePath
     value = frame.GetValueForVariablePath(name.c_str());
   } else {
@@ -475,7 +492,9 @@ std::optional<VariableInfo> LLDBController::readVariable(const std::string &name
   return valueToInfo(value, expand_depth);
 }
 
-std::vector<VariableInfo> LLDBController::listVariables(uint32_t frame_index, bool include_args, bool include_locals, bool include_statics) const {
+std::vector<VariableInfo>
+LLDBController::listVariables(uint32_t frame_index, bool include_args,
+                              bool include_locals, bool include_statics) const {
   std::vector<VariableInfo> result;
 
   lldb::SBFrame frame = getFrameInternal(frame_index);
@@ -483,8 +502,9 @@ std::vector<VariableInfo> LLDBController::listVariables(uint32_t frame_index, bo
     return result;
   }
 
-  lldb::SBValueList vars = frame.GetVariables(include_args, include_locals, include_statics,
-                                              true); // true = in_scope_only
+  lldb::SBValueList vars =
+      frame.GetVariables(include_args, include_locals, include_statics,
+                         true); // true = in_scope_only
 
   uint32_t num_vars = vars.GetSize();
   result.reserve(num_vars);
@@ -503,15 +523,18 @@ std::vector<VariableInfo> LLDBController::listVariables(uint32_t frame_index, bo
 // Breakpoints
 // =============================================================================
 
-int32_t LLDBController::setBreakpoint(const std::string &file, uint32_t line, const std::string &condition) {
+int32_t LLDBController::setBreakpoint(const std::string &file, uint32_t line,
+                                      const std::string &condition) {
   if (!target_.IsValid()) {
     setError("No valid target");
     return -1;
   }
 
-  lldb::SBBreakpoint bp = target_.BreakpointCreateByLocation(file.c_str(), line);
+  lldb::SBBreakpoint bp =
+      target_.BreakpointCreateByLocation(file.c_str(), line);
   if (!bp.IsValid()) {
-    setError("Failed to create breakpoint at " + file + ":" + std::to_string(line));
+    setError("Failed to create breakpoint at " + file + ":" +
+             std::to_string(line));
     return -1;
   }
 
@@ -529,7 +552,8 @@ bool LLDBController::removeBreakpoint(int32_t breakpoint_id) {
     return false;
   }
 
-  bool result = target_.BreakpointDelete(static_cast<lldb::break_id_t>(breakpoint_id));
+  bool result =
+      target_.BreakpointDelete(static_cast<lldb::break_id_t>(breakpoint_id));
   if (!result) {
     setError("Failed to delete breakpoint " + std::to_string(breakpoint_id));
   } else {
@@ -558,12 +582,14 @@ std::vector<BreakpointInfo> LLDBController::getBreakpoints() const {
   return result;
 }
 
-std::optional<BreakpointInfo> LLDBController::getBreakpoint(int32_t breakpoint_id) const {
+std::optional<BreakpointInfo>
+LLDBController::getBreakpoint(int32_t breakpoint_id) const {
   if (!target_.IsValid()) {
     return std::nullopt;
   }
 
-  lldb::SBBreakpoint bp = target_.FindBreakpointByID(static_cast<lldb::break_id_t>(breakpoint_id));
+  lldb::SBBreakpoint bp =
+      target_.FindBreakpointByID(static_cast<lldb::break_id_t>(breakpoint_id));
   if (!bp.IsValid()) {
     return std::nullopt;
   }
@@ -599,7 +625,9 @@ bool LLDBController::waitForBreakpoint(uint32_t timeout_ms) {
     if (new_state == lldb::eStateStopped) {
       clearError();
       return true;
-    } else if (new_state == lldb::eStateExited || new_state == lldb::eStateCrashed || new_state == lldb::eStateDetached) {
+    } else if (new_state == lldb::eStateExited ||
+               new_state == lldb::eStateCrashed ||
+               new_state == lldb::eStateDetached) {
       setError("Process exited/crashed while waiting for breakpoint");
       return false;
     }
@@ -610,7 +638,9 @@ bool LLDBController::waitForBreakpoint(uint32_t timeout_ms) {
 // Expression Evaluation
 // =============================================================================
 
-std::optional<VariableInfo> LLDBController::evaluateExpression(const std::string &expression, uint32_t frame_index) const {
+std::optional<VariableInfo>
+LLDBController::evaluateExpression(const std::string &expression,
+                                   uint32_t frame_index) const {
   lldb::SBFrame frame = getFrameInternal(frame_index);
   if (!frame.IsValid()) {
     return std::nullopt;
@@ -641,9 +671,7 @@ void LLDBController::setError(const std::string &msg) const {
   last_error_ = msg;
 }
 
-void LLDBController::clearError() const {
-  last_error_.clear();
-}
+void LLDBController::clearError() const { last_error_.clear(); }
 
 void LLDBController::syncProcessState() const {
   if (!listener_.IsValid() || !process_.IsValid()) {
@@ -657,7 +685,8 @@ void LLDBController::syncProcessState() const {
   }
 }
 
-bool LLDBController::waitForState(lldb::StateType target_state, uint32_t timeout_sec) const {
+bool LLDBController::waitForState(lldb::StateType target_state,
+                                  uint32_t timeout_sec) const {
   if (!listener_.IsValid() || !process_.IsValid()) {
     return false;
   }
@@ -675,7 +704,8 @@ bool LLDBController::waitForState(lldb::StateType target_state, uint32_t timeout
   while (true) {
     // Check timeout
     auto elapsed = std::chrono::steady_clock::now() - start;
-    auto elapsed_sec = std::chrono::duration_cast<std::chrono::seconds>(elapsed).count();
+    auto elapsed_sec =
+        std::chrono::duration_cast<std::chrono::seconds>(elapsed).count();
     if (elapsed_sec >= timeout_sec) {
       return false;
     }
@@ -688,7 +718,8 @@ bool LLDBController::waitForState(lldb::StateType target_state, uint32_t timeout
         return true;
       }
       // Check for terminal states
-      if (new_state == lldb::eStateExited || new_state == lldb::eStateCrashed || new_state == lldb::eStateDetached) {
+      if (new_state == lldb::eStateExited || new_state == lldb::eStateCrashed ||
+          new_state == lldb::eStateDetached) {
         return false;
       }
     }
@@ -716,7 +747,8 @@ lldb::SBFrame LLDBController::getFrameInternal(uint32_t index) const {
   return thread.GetFrameAtIndex(index);
 }
 
-ThreadInfo LLDBController::threadToInfo(lldb::SBThread &thread, bool is_selected) {
+ThreadInfo LLDBController::threadToInfo(lldb::SBThread &thread,
+                                        bool is_selected) {
   ThreadInfo info;
   info.id = thread.GetThreadID();
   info.index = thread.GetIndexID();
@@ -793,7 +825,8 @@ FrameInfo LLDBController::frameToInfo(lldb::SBFrame &frame) {
   return info;
 }
 
-VariableInfo LLDBController::valueToInfo(lldb::SBValue value, uint32_t expand_depth) const {
+VariableInfo LLDBController::valueToInfo(lldb::SBValue value,
+                                         uint32_t expand_depth) const {
   VariableInfo info;
   info.is_valid = value.IsValid();
 

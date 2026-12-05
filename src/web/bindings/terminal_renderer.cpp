@@ -10,7 +10,9 @@ extern "C" {
 
 class AsciiRendererBinding {
 public:
-  AsciiRendererBinding(int cols, int rows, double font_size, bool matrix, int selection) : output_(emscripten::val::undefined()) {
+  AsciiRendererBinding(int cols, int rows, double font_size, bool matrix,
+                       int selection)
+      : output_(emscripten::val::undefined()) {
     term_renderer_config_t config{};
     config.cols = cols;
     config.rows = rows;
@@ -22,18 +24,12 @@ public:
       SAFE_STRNCPY(config.font_spec, "Matrix", sizeof(config.font_spec));
     result_ = term_renderer_create(&config, &renderer_);
   }
-  ~AsciiRendererBinding() {
-    close();
-  }
+  ~AsciiRendererBinding() { close(); }
   AsciiRendererBinding(const AsciiRendererBinding &) = delete;
   AsciiRendererBinding &operator=(const AsciiRendererBinding &) = delete;
 
-  bool valid() const {
-    return renderer_ && !result_;
-  }
-  int error() const {
-    return render_error_ ? render_error_ : result_;
-  }
+  bool valid() const { return renderer_ && !result_; }
+  int error() const { return render_error_ ? render_error_ : result_; }
   void close() {
     if (!renderer_)
       return;
@@ -51,33 +47,48 @@ public:
   }
   emscripten::val render(const std::string &text, int zalgo) {
     if (!renderer_) {
-      render_error_ = SET_ERRNO(ERROR_INVALID_STATE, "Terminal renderer is not initialized");
+      render_error_ = SET_ERRNO(ERROR_INVALID_STATE,
+                                "Terminal renderer is not initialized");
       return emscripten::val::null();
     }
     const int zalgo_result = term_renderer_set_zalgo(renderer_, zalgo);
     if (zalgo_result) {
-      render_error_ = SET_ERRNO(ERROR_INVALID_STATE, "Cannot set renderer Zalgo level");
+      render_error_ =
+          SET_ERRNO(ERROR_INVALID_STATE, "Cannot set renderer Zalgo level");
       return emscripten::val::null();
     }
-    const int feed_result = term_renderer_feed(renderer_, text.data(), text.size());
+    const int feed_result =
+        term_renderer_feed(renderer_, text.data(), text.size());
     if (feed_result) {
-      render_error_ = SET_ERRNO(ERROR_INVALID_STATE, "Cannot feed ANSI text to renderer");
+      render_error_ =
+          SET_ERRNO(ERROR_INVALID_STATE, "Cannot feed ANSI text to renderer");
       return emscripten::val::null();
     }
-    const int w = term_renderer_width_px(renderer_), h = term_renderer_height_px(renderer_), pitch = term_renderer_pitch(renderer_);
+    const int w = term_renderer_width_px(renderer_),
+              h = term_renderer_height_px(renderer_),
+              pitch = term_renderer_pitch(renderer_);
     const uint8_t *pixels = term_renderer_pixels(renderer_);
-    if (!pixels || w <= 0 || h <= 0 || pitch <= 0 || static_cast<uint64_t>(pitch) < static_cast<uint64_t>(w) * 4) {
-      render_error_ = SET_ERRNO(ERROR_INVALID_STATE, "Terminal renderer has invalid pixel storage");
+    if (!pixels || w <= 0 || h <= 0 || pitch <= 0 ||
+        static_cast<uint64_t>(pitch) < static_cast<uint64_t>(w) * 4) {
+      render_error_ = SET_ERRNO(ERROR_INVALID_STATE,
+                                "Terminal renderer has invalid pixel storage");
       return emscripten::val::null();
     }
-    if (output_.isUndefined() || output_["length"].as<size_t>() != static_cast<size_t>(w) * h * 4)
-      output_ = emscripten::val::global("Uint8ClampedArray").new_(static_cast<size_t>(w) * h * 4);
+    if (output_.isUndefined() ||
+        output_["length"].as<size_t>() != static_cast<size_t>(w) * h * 4)
+      output_ = emscripten::val::global("Uint8ClampedArray")
+                    .new_(static_cast<size_t>(w) * h * 4);
     const size_t row_bytes = static_cast<size_t>(w) * 4;
     if (static_cast<size_t>(pitch) == row_bytes) {
-      output_.call<void>("set", emscripten::val(emscripten::typed_memory_view(row_bytes * h, pixels)));
+      output_.call<void>("set", emscripten::val(emscripten::typed_memory_view(
+                                    row_bytes * h, pixels)));
     } else {
       for (int row = 0; row < h; ++row) {
-        output_.call<void>("set", emscripten::val(emscripten::typed_memory_view(row_bytes, pixels + static_cast<size_t>(row) * pitch)), row * row_bytes);
+        output_.call<void>(
+            "set",
+            emscripten::val(emscripten::typed_memory_view(
+                row_bytes, pixels + static_cast<size_t>(row) * pitch)),
+            row * row_bytes);
       }
     }
     render_error_ = 0;

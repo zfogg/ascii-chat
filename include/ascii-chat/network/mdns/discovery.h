@@ -3,8 +3,9 @@
  * @brief Parallel mDNS and ACDS session discovery
  * @ingroup network_discovery
  *
- * Implements concurrent lookup on both mDNS (local LAN) and ACDS (internet discovery)
- * with "race to success" semantics - whichever discovery method finds the session first is used.
+ * Implements concurrent lookup on both mDNS (local LAN) and ACDS (internet
+ * discovery) with "race to success" semantics - whichever discovery method
+ * finds the session first is used.
  *
  * **Three Usage Modes:**
  *
@@ -25,7 +26,8 @@
  * 3. **Insecure ACDS (parallel without verification)**
  *    - Input: session string only
  *    - Searches mDNS (timeout 2s) AND ACDS (timeout 5s) in parallel threads
- *    - No pubkey verification (MITM-vulnerable, requires explicit `--acds-insecure` flag)
+ *    - No pubkey verification (MITM-vulnerable, requires explicit
+ * `--acds-insecure` flag)
  *    - Use case: Test/development environments only
  *    - Command: `ascii-chat --acds-insecure swift-river-mountain`
  *
@@ -52,10 +54,14 @@
  *
  * **Security Model:**
  *
- * - **mDNS verification**: TXT record contains `host_pubkey=<hex>`, client checks against `--server-key`
- * - **ACDS verification**: ACDS stores `host_pubkey`, SESSION_LOOKUP returns it, client verifies
- * - **Cross-verification**: If both succeed, MUST have same pubkey (prevents split-brain)
- * - **TOFU on first use**: When no `--server-key` specified, mDNS-only mode (trust first TXT record seen)
+ * - **mDNS verification**: TXT record contains `host_pubkey=<hex>`, client
+ * checks against `--server-key`
+ * - **ACDS verification**: ACDS stores `host_pubkey`, SESSION_LOOKUP returns
+ * it, client verifies
+ * - **Cross-verification**: If both succeed, MUST have same pubkey (prevents
+ * split-brain)
+ * - **TOFU on first use**: When no `--server-key` specified, mDNS-only mode
+ * (trust first TXT record seen)
  *
  * @author Claude <claude@anthropic.com>
  * @date January 2026
@@ -66,15 +72,15 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define NETWORK_MDNS_DISCOVERY_ERROR_MESSAGE_BUFFER_SIZE 256
 
-#include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/common/limits.h>
+#include <ascii-chat/crypto/sizes.h>
 
-#include <stdint.h>
-#include <stdbool.h>
-#include <time.h>
 #include "../../common.h"
 #include "../../discovery/strings.h" // For is_session_string()
 #include "../../tui/mdns.h"          // For ui_mdns_server_t
+#include <stdbool.h>
+#include <stdint.h>
+#include <time.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -87,29 +93,38 @@ extern "C" {
 /**
  * @brief Result from session discovery
  *
- * Returned by `discover_session_parallel()` with connection info for the discovered server.
+ * Returned by `discover_session_parallel()` with connection info for the
+ * discovered server.
  */
 typedef struct {
   bool success;                                 ///< Discovery succeeded
-  uint8_t host_pubkey[ED25519_PUBLIC_KEY_SIZE]; ///< Ed25519 public key of discovered server
+  uint8_t host_pubkey[ED25519_PUBLIC_KEY_SIZE]; ///< Ed25519 public key of
+                                                ///< discovered server
   char server_address[HOSTNAME_BUFFER_SIZE];    ///< Server IP or hostname
-  uint16_t server_port;                         ///< Server port (typically 27224)
+  uint16_t server_port; ///< Server port (typically 27224)
   enum {
     DISCOVERY_SOURCE_MDNS = 0, ///< Found via mDNS (local LAN)
     DISCOVERY_SOURCE_ACDS = 1, ///< Found via ACDS (internet)
   } source;                    ///< Which discovery method found the server
 
   // For mDNS results
-  char mdns_service_name[HOSTNAME_BUFFER_SIZE]; ///< mDNS service instance name (e.g., "swift-river-mountain")
-  char mdns_hostname[HOSTNAME_BUFFER_SIZE];     ///< mDNS hostname (e.g., "mycomputer.local")
+  char mdns_service_name[HOSTNAME_BUFFER_SIZE]; ///< mDNS service instance name
+                                                ///< (e.g.,
+                                                ///< "swift-river-mountain")
+  char mdns_hostname[HOSTNAME_BUFFER_SIZE];     ///< mDNS hostname (e.g.,
+                                                ///< "mycomputer.local")
 
   // For ACDS results (if applicable)
   uint8_t session_id[SESSION_ID_SIZE];     ///< ACDS session UUID
-  uint8_t participant_id[SESSION_ID_SIZE]; ///< Assigned participant ID (from SESSION_JOIN)
+  uint8_t participant_id[SESSION_ID_SIZE]; ///< Assigned participant ID (from
+                                           ///< SESSION_JOIN)
 
   // Error details
-  asciichat_error_t error;                                              ///< Error code if !success
-  char error_message[NETWORK_MDNS_DISCOVERY_ERROR_MESSAGE_BUFFER_SIZE]; ///< Human-readable error (if !success)
+  asciichat_error_t error; ///< Error code if !success
+  char error_message
+      [NETWORK_MDNS_DISCOVERY_ERROR_MESSAGE_BUFFER_SIZE]; ///< Human-readable
+                                                          ///< error (if
+                                                          ///< !success)
   /**
    */
 } discovery_result_t;
@@ -120,11 +135,14 @@ typedef struct {
  */
 typedef struct {
   // Verification options
-  const uint8_t *expected_pubkey; ///< Expected server pubkey (NULL = no verification)
-  bool insecure_mode;             ///< Allow no verification (--acds-insecure flag)
+  const uint8_t
+      *expected_pubkey; ///< Expected server pubkey (NULL = no verification)
+  bool insecure_mode;   ///< Allow no verification (--acds-insecure flag)
 
   // Connection details
-  char acds_server[HOSTNAME_BUFFER_SIZE]; ///< ACDS server address (e.g., "localhost" or "discovery.ascii-chat.com")
+  char acds_server[HOSTNAME_BUFFER_SIZE]; ///< ACDS server address (e.g.,
+                                          ///< "localhost" or
+                                          ///< "discovery.ascii-chat.com")
   uint16_t acds_port;                     ///< ACDS server port (default: 27225)
 
   // Timeouts
@@ -157,8 +175,9 @@ void discovery_config_init_defaults(discovery_config_t *config);
 /**
  * @brief Look up session in parallel on mDNS and ACDS
  *
- * Spawns two concurrent threads to search both mDNS (local LAN) and ACDS (internet).
- * Returns immediately when either finds the session, cancelling the other search.
+ * Spawns two concurrent threads to search both mDNS (local LAN) and ACDS
+ * (internet). Returns immediately when either finds the session, cancelling the
+ * other search.
  *
  * **Verification Logic:**
  *
@@ -188,10 +207,13 @@ void discovery_config_init_defaults(discovery_config_t *config);
  * @param result Discovery result (output)
  * @return ASCIICHAT_OK on success, error code on failure
  *
- * @note This function BLOCKS until one discovery method succeeds or both timeout
+ * @note This function BLOCKS until one discovery method succeeds or both
+ * timeout
  * @note Not thread-safe for concurrent calls - use only one discovery at a time
  */
-asciichat_error_t discover_session_parallel(const char *session_string, const discovery_config_t *config, discovery_result_t *result);
+asciichat_error_t discover_session_parallel(const char *session_string,
+                                            const discovery_config_t *config,
+                                            discovery_result_t *result);
 
 // ============================================================================
 // mDNS Query API (Core Module)
@@ -209,9 +231,11 @@ asciichat_error_t discover_session_parallel(const char *session_string, const di
  * @param max_servers Maximum servers to discover (default: 20)
  * @param quiet If true, suppresses progress messages
  * @param out_count Output: number of servers discovered
- * @return Array of discovered servers, or NULL on error. Use discovery_mdns_destroy() to free.
+ * @return Array of discovered servers, or NULL on error. Use
+ * discovery_mdns_destroy() to free.
  */
-ui_mdns_server_t *discovery_mdns_query(int timeout_ms, int max_servers, bool quiet, int *out_count);
+ui_mdns_server_t *discovery_mdns_query(int timeout_ms, int max_servers,
+                                       bool quiet, int *out_count);
 
 /**
  * @brief Free memory from mDNS discovery results
@@ -230,7 +254,8 @@ void discovery_mdns_destroy(ui_mdns_server_t *servers);
  * @param pubkey Binary public key (32 bytes)
  * @param hex_out Output hex string buffer (must be at least 65 bytes)
  */
-void pubkey_to_hex(const uint8_t pubkey[ED25519_PUBLIC_KEY_SIZE], char hex_out[HEX_STRING_SIZE_32]);
+void pubkey_to_hex(const uint8_t pubkey[ED25519_PUBLIC_KEY_SIZE],
+                   char hex_out[HEX_STRING_SIZE_32]);
 
 /**
  * @brief Convert hex string to Ed25519 public key
@@ -241,7 +266,8 @@ void pubkey_to_hex(const uint8_t pubkey[ED25519_PUBLIC_KEY_SIZE], char hex_out[H
  * @param pubkey_out Output binary pubkey (32 bytes)
  * @return ASCIICHAT_OK on success, ERROR_INVALID_PARAM if invalid hex
  */
-asciichat_error_t hex_to_pubkey(const char *hex_str, uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]);
+asciichat_error_t hex_to_pubkey(const char *hex_str,
+                                uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]);
 
 #ifdef __cplusplus
 }

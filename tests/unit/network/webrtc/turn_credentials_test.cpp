@@ -4,9 +4,9 @@
  * @brief Unit tests for TURN credential generation
  */
 
+#include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/network/webrtc/turn_credentials.h>
 #include <ascii-chat/tests/logging.h>
-#include <ascii-chat/asciichat_errno.h>
 #include <string.h>
 #include <time.h>
 
@@ -18,7 +18,8 @@
 
 TEST_CASE("turn_credentials/basic_generation", "[turn_credentials] [unit]") {
   turn_credentials_t creds;
-  asciichat_error_t result = turn_generate_credentials("swift-river-mountain", "my-secret-key", 86400, &creds);
+  asciichat_error_t result = turn_generate_credentials(
+      "swift-river-mountain", "my-secret-key", 86400, &creds);
 
   REQUIRE((result) == (ASCIICHAT_OK));
   REQUIRE((creds.username[0]) != ('\0'));
@@ -32,7 +33,8 @@ TEST_CASE("turn_credentials/basic_generation", "[turn_credentials] [unit]") {
 TEST_CASE("turn_credentials/username_format", "[turn_credentials] [unit]") {
   turn_credentials_t creds;
   const char *session_id = "swift-river-mountain";
-  asciichat_error_t result = turn_generate_credentials(session_id, "secret", 3600, &creds);
+  asciichat_error_t result =
+      turn_generate_credentials(session_id, "secret", 3600, &creds);
 
   REQUIRE((result) == (ASCIICHAT_OK));
 
@@ -58,14 +60,16 @@ TEST_CASE("turn_credentials/username_format", "[turn_credentials] [unit]") {
  */
 TEST_CASE("turn_credentials/password_base64", "[turn_credentials] [unit]") {
   turn_credentials_t creds;
-  asciichat_error_t result = turn_generate_credentials("test-session", "secret", 3600, &creds);
+  asciichat_error_t result =
+      turn_generate_credentials("test-session", "secret", 3600, &creds);
 
   REQUIRE((result) == (ASCIICHAT_OK));
 
   // Base64 characters: A-Za-z0-9+/= (and padding)
   for (size_t i = 0; creds.password[i] != '\0'; i++) {
     char c = creds.password[i];
-    bool valid = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '+' || c == '/' || c == '=';
+    bool valid = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+                 (c >= '0' && c <= '9') || c == '+' || c == '/' || c == '=';
     REQUIRE(valid);
   }
 }
@@ -103,20 +107,25 @@ TEST_CASE("turn_credentials/expiration_time", "[turn_credentials] [unit]") {
   uint32_t validity = 7200; // 2 hours
 
   turn_credentials_t creds;
-  asciichat_error_t result = turn_generate_credentials("test", "secret", validity, &creds);
+  asciichat_error_t result =
+      turn_generate_credentials("test", "secret", validity, &creds);
 
   REQUIRE((result) == (ASCIICHAT_OK));
 
-  // Expiration should be approximately now + validity (allow 2 second tolerance)
+  // Expiration should be approximately now + validity (allow 2 second
+  // tolerance)
   time_t expected_expiration = now + validity;
-  time_t diff = creds.expires_at > expected_expiration ? creds.expires_at - expected_expiration : expected_expiration - creds.expires_at;
+  time_t diff = creds.expires_at > expected_expiration
+                    ? creds.expires_at - expected_expiration
+                    : expected_expiration - creds.expires_at;
   REQUIRE((diff) < (2));
 }
 
 /**
  * @brief Test credentials haven't expired immediately after generation
  */
-TEST_CASE("turn_credentials/not_expired_immediately", "[turn_credentials] [unit]") {
+TEST_CASE("turn_credentials/not_expired_immediately",
+          "[turn_credentials] [unit]") {
   turn_credentials_t creds;
   turn_generate_credentials("test", "secret", 3600, &creds);
 
@@ -131,7 +140,8 @@ TEST_CASE("turn_credentials/null_parameters", "[turn_credentials] [unit]") {
   turn_credentials_t creds;
 
   // NULL session_id
-  asciichat_error_t result = turn_generate_credentials(NULL, "secret", 3600, &creds);
+  asciichat_error_t result =
+      turn_generate_credentials(NULL, "secret", 3600, &creds);
   REQUIRE((result) != (ASCIICHAT_OK));
 
   // NULL secret
@@ -156,14 +166,15 @@ TEST_CASE("turn_credentials/password_length", "[turn_credentials] [unit]") {
 
   size_t password_len = strlen(creds.password);
 
-  // SHA1 produces 20 bytes -> base64 encoding = 28 bytes (no padding needed for 20 bytes)
-  // Allow some flexibility in case padding is included
+  // SHA1 produces 20 bytes -> base64 encoding = 28 bytes (no padding needed for
+  // 20 bytes) Allow some flexibility in case padding is included
   REQUIRE((password_len) >= (27));
   REQUIRE((password_len) <= (30));
 }
 
 /**
- * @brief Test deterministic generation (same inputs = same outputs at same time)
+ * @brief Test deterministic generation (same inputs = same outputs at same
+ * time)
  */
 TEST_CASE("turn_credentials/deterministic", "[turn_credentials] [unit]") {
   turn_credentials_t creds1, creds2;

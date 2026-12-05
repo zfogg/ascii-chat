@@ -1,12 +1,13 @@
-#include <catch2/catch_test_macros.hpp>
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
-#include <string.h>
-#include <ascii-chat/tests/logging.h>
 #include <ascii-chat/network/crc32.h>
+#include <ascii-chat/tests/logging.h>
+#include <catch2/catch_test_macros.hpp>
+#include <string.h>
 /* ============================================================================
  * Basic CRC32 Computation Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("crc32_hw/empty_data", "[crc32_hw] [unit]") {
   // CRC32 of empty data should be a specific value
@@ -88,7 +89,8 @@ TEST_CASE("crc32_hw/all_ones", "[crc32_hw] [unit]") {
 
 /* ============================================================================
  * Size Alignment Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("crc32_hw/size_7_bytes", "[crc32_hw] [unit]") {
   // Test odd size (not aligned to 8 bytes)
@@ -190,7 +192,8 @@ TEST_CASE("crc32_hw/size_6_bytes", "[crc32_hw] [unit]") {
 
 /* ============================================================================
  * Large Data Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("crc32_hw/large_buffer_1kb", "[crc32_hw] [unit]") {
   uint8_t data[1024];
@@ -237,7 +240,8 @@ TEST_CASE("crc32_hw/large_buffer_64kb", "[crc32_hw] [unit]") {
 
 /* ============================================================================
  * Data Variation Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("crc32_hw/different_data_different_crc", "[crc32_hw] [unit]") {
   const char *data1 = "Hello, World!";
@@ -271,7 +275,8 @@ TEST_CASE("crc32_hw/order_matters", "[crc32_hw] [unit]") {
 
 /* ============================================================================
  * Hardware Availability Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("crc32_hw/hardware_availability_check", "[crc32_hw] [unit]") {
   bool hw_available = crc32_hw_is_available();
@@ -283,7 +288,8 @@ TEST_CASE("crc32_hw/hardware_availability_check", "[crc32_hw] [unit]") {
   if (hw_available) {
     INFO("CRC32 hardware acceleration is available");
   } else {
-    INFO("CRC32 hardware acceleration is NOT available - using software fallback");
+    INFO("CRC32 hardware acceleration is NOT available - using software "
+         "fallback");
   }
 }
 
@@ -299,7 +305,8 @@ TEST_CASE("crc32_hw/repeated_hw_check", "[crc32_hw] [unit]") {
 
 /* ============================================================================
  * Macro Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("crc32_hw/macro_dispatches_correctly", "[crc32_hw] [unit]") {
   const char *test_str = "Macro test";
@@ -311,7 +318,8 @@ TEST_CASE("crc32_hw/macro_dispatches_correctly", "[crc32_hw] [unit]") {
 
 /* ============================================================================
  * Edge Cases
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("crc32_hw/special_characters", "[crc32_hw] [unit]") {
   const char *data = "!@#$%^&*()_+-=[]{}|;':\",./<>?";
@@ -363,7 +371,8 @@ TEST_CASE("crc32_hw/alternating_pattern", "[crc32_hw] [unit]") {
 
 /* ============================================================================
  * Consistency Tests - Multiple Calls
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("crc32_hw/consistent_results", "[crc32_hw] [unit]") {
   const char *data = "Consistency test";

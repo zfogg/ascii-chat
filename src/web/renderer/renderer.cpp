@@ -9,13 +9,12 @@ extern "C" {
 // session per module ensures no Embind object can destroy another session.
 class RendererSessionBinding {
 public:
-  static int apiVersion() {
-    return 1;
-  }
+  static int apiVersion() { return 1; }
 
   RendererSessionBinding() {
     if (active_) {
-      result_ = SET_ERRNO(ERROR_INVALID_STATE, "Renderer session is already initialized");
+      result_ = SET_ERRNO(ERROR_INVALID_STATE,
+                          "Renderer session is already initialized");
       return;
     }
     result_ = mirror_init();
@@ -26,18 +25,12 @@ public:
     active_ = true;
     owns_session_ = true;
   }
-  ~RendererSessionBinding() {
-    close();
-  }
+  ~RendererSessionBinding() { close(); }
   RendererSessionBinding(const RendererSessionBinding &) = delete;
   RendererSessionBinding &operator=(const RendererSessionBinding &) = delete;
 
-  bool valid() const {
-    return owns_session_;
-  }
-  int error() const {
-    return result_;
-  }
+  bool valid() const { return owns_session_; }
+  int error() const { return result_; }
   void close() {
     if (!owns_session_)
       return;

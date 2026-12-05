@@ -14,9 +14,9 @@
 #define NETWORK_WEBRTC_ICE_SELECTED_PAIR_LOCAL_BUFFER_SIZE 512
 #define NETWORK_WEBRTC_ICE_SELECTED_PAIR_REMOTE_BUFFER_SIZE 512
 
+#include <cstring>
 #include <rtc/rtc.hpp>
 #include <string>
-#include <cstring>
 
 #include <ascii-chat/network/webrtc/ice.h>
 #include <ascii-chat/network/webrtc/webrtc.h>
@@ -32,9 +32,12 @@
  * @brief Parse ICE candidate string from libdatachannel into ice_candidate_t
  *
  * libdatachannel returns candidates in format:
- * "candidate:foundation component protocol priority ip port typ type [raddr rport]"
+ * "candidate:foundation component protocol priority ip port typ type [raddr
+ * rport]"
  */
-static asciichat_error_t parse_datachannel_candidate(const std::string &candidate_str, ice_candidate_t *candidate) {
+static asciichat_error_t
+parse_datachannel_candidate(const std::string &candidate_str,
+                            ice_candidate_t *candidate) {
   if (!candidate) {
     return ERROR_INVALID_PARAM;
   }
@@ -59,7 +62,10 @@ extern "C" {
  * This function uses libdatachannel's C++ API to retrieve the selected
  * candidate pair, which is not available in the C API.
  */
-asciichat_error_t ice_get_selected_pair_impl(webrtc_peer_connection_t *pc, ice_candidate_t *local_candidate, ice_candidate_t *remote_candidate) {
+asciichat_error_t
+ice_get_selected_pair_impl(webrtc_peer_connection_t *pc,
+                           ice_candidate_t *local_candidate,
+                           ice_candidate_t *remote_candidate) {
   if (!pc) {
     return ERROR_INVALID_PARAM;
   }
@@ -72,12 +78,14 @@ asciichat_error_t ice_get_selected_pair_impl(webrtc_peer_connection_t *pc, ice_c
     }
 
     // Query selected candidate pair from libdatachannel
-    // Note: This requires libdatachannel to have the selected candidate pair available
+    // Note: This requires libdatachannel to have the selected candidate pair
+    // available
     char local_buf[NETWORK_WEBRTC_ICE_SELECTED_PAIR_LOCAL_BUFFER_SIZE];
     char remote_buf[NETWORK_WEBRTC_ICE_SELECTED_PAIR_REMOTE_BUFFER_SIZE];
 
     // Try to get the selected local candidate
-    if (rtcGetSelectedCandidatePair(rtc_id, local_buf, sizeof(local_buf), remote_buf, sizeof(remote_buf)) < 0) {
+    if (rtcGetSelectedCandidatePair(rtc_id, local_buf, sizeof(local_buf),
+                                    remote_buf, sizeof(remote_buf)) < 0) {
       // No pair selected yet, or error accessing it
       return ERROR_INVALID_STATE;
     }
@@ -85,7 +93,8 @@ asciichat_error_t ice_get_selected_pair_impl(webrtc_peer_connection_t *pc, ice_c
     // Parse local candidate if requested
     if (local_candidate) {
       std::string local_str(local_buf);
-      asciichat_error_t err = parse_datachannel_candidate(local_str, local_candidate);
+      asciichat_error_t err =
+          parse_datachannel_candidate(local_str, local_candidate);
       if (err != ASCIICHAT_OK) {
         return err;
       }
@@ -94,7 +103,8 @@ asciichat_error_t ice_get_selected_pair_impl(webrtc_peer_connection_t *pc, ice_c
     // Parse remote candidate if requested
     if (remote_candidate) {
       std::string remote_str(remote_buf);
-      asciichat_error_t err = parse_datachannel_candidate(remote_str, remote_candidate);
+      asciichat_error_t err =
+          parse_datachannel_candidate(remote_str, remote_candidate);
       if (err != ASCIICHAT_OK) {
         return err;
       }

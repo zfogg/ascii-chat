@@ -36,7 +36,7 @@ This commit adds explicit VFS initialization in `clang/lib/Tooling/Tooling.cpp`:
 // LLVM 22 (fixed):
 bool FrontendActionFactory::runInvocation(...) {
   CompilerInstance Compiler(std::move(Invocation), std::move(PCHContainerOps));
-  Compiler.setVirtualFileSystem(Files->getVirtualFileSystemPtr());  // NEW LINE
+  Compiler.setVirtualFileSystem(Files->getVirtualFileSystemPtr()); // NEW LINE
   Compiler.setFileManager(Files);
   ...
 }
@@ -46,7 +46,8 @@ bool FrontendActionFactory::runInvocation(...) {
 // LLVM 21 (buggy):
 bool FrontendActionFactory::runInvocation(...) {
   CompilerInstance Compiler(std::move(Invocation), std::move(PCHContainerOps));
-  Compiler.setFileManager(Files);  // VFS not explicitly set - inherited with bugs
+  Compiler.setFileManager(
+      Files); // VFS not explicitly set - inherited with bugs
   ...
 }
 ```
@@ -101,8 +102,9 @@ bool Preprocessor::EvaluateHasIncludeNext(Token &Tok, IdentifierInfo *II) {
   const FileEntry *LookupFromFile;
   std::tie(Lookup, LookupFromFile) = getIncludeNextStart(Tok);
 
-  // NEW: If there's no valid "next" search location (file was found via absolute
-  // path), consume the tokens but return false - there's no "next" to find.
+  // NEW: If there's no valid "next" search location (file was found via
+  // absolute path), consume the tokens but return false - there's no "next" to
+  // find.
   if (!Lookup && !LookupFromFile && !isInPrimaryFile()) {
     SmallString<128> FilenameBuffer;
     ConsumeHasIncludeTokens(Tok, II, *this, FilenameBuffer);
@@ -184,8 +186,8 @@ Homebrew could update to LLVM 22, but:
 
 # Test compilation with problematic opus include path
 /Users/zfogg/src/github.com/llvm/llvm-build-21-fixed/bin/clang \
-  -I/opt/homebrew/Cellar/opus/1.6/include \
-  -c /tmp/test_has_include_next.c -o /tmp/test_has_include_next.o
+	-I/opt/homebrew/Cellar/opus/1.6/include \
+	-c /tmp/test_has_include_next.c -o /tmp/test_has_include_next.o
 # Result: SUCCESS - No phantom VFS entries created
 
 # Version verified:

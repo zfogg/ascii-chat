@@ -169,8 +169,8 @@ stunclient stun.ascii-chat.com 3478
 ```bash
 # Using turnutils_uclient (included in coturn)
 docker exec -it ascii-chat-coturn turnutils_uclient \
-  -u ascii -w changeme123 \
-  -v turn.ascii-chat.com
+	-u ascii -w changeme123 \
+	-v turn.ascii-chat.com
 ```
 
 ### Test from Web Browser
@@ -282,8 +282,8 @@ docker-compose logs
 
 ```bash
 # Test if port is reachable
-nc -zvu <server-ip> 3478
-telnet <server-ip> 3478
+nc -zvu <server-ip >3478
+telnet <server-ip >3478
 ```
 
 ### TURN not working
@@ -320,10 +320,8 @@ To use these STUN/TURN servers in ascii-chat WebRTC code:
 
 ```c
 // In your WebRTC configuration
-const char* ice_servers[] = {
-    "stun:stun.ascii-chat.com:3478",
-    "turn:ascii:changeme123@turn.ascii-chat.com:3478"
-};
+const char *ice_servers[] = {"stun:stun.ascii-chat.com:3478",
+                             "turn:ascii:changeme123@turn.ascii-chat.com:3478"};
 ```
 
 Or in JavaScript for testing:

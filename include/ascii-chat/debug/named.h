@@ -7,17 +7,18 @@
  * @addtogroup debug_util
  * @{
  *
- * This module provides a centralized registry for naming any addressable resource:
- * mutexes, threads, sockets, ring buffers, network connections, etc.
+ * This module provides a centralized registry for naming any addressable
+ * resource: mutexes, threads, sockets, ring buffers, network connections, etc.
  *
- * Any value that fits in a uintptr_t can be registered with a human-readable name.
- * Names are auto-suffixed with a unique ID (e.g., "recv_mutex.7") to distinguish
- * multiple instances of the same conceptual resource.
+ * Any value that fits in a uintptr_t can be registered with a human-readable
+ * name. Names are auto-suffixed with a unique ID (e.g., "recv_mutex.7") to
+ * distinguish multiple instances of the same conceptual resource.
  *
  * The registry is thread-safe and zero-overhead in release builds (NDEBUG).
  *
  * @note Registry is not thread-safe for unregistration during unwind. Always
- *       unregister resources before they become invalid (e.g., in destroy/cleanup).
+ *       unregister resources before they become invalid (e.g., in
+ * destroy/cleanup).
  *
  * USAGE EXAMPLES:
  * ===============
@@ -48,9 +49,9 @@
 #define DEBUG_NAMED_TYPE_BUFFER_SIZE 64
 #define DEBUG_NAMED_FORMAT_BUFFER_SIZE 64
 
-#include <stdint.h>
-#include <stdbool.h>
 #include <ascii-chat/asciichat_errno.h>
+#include <stdbool.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -82,30 +83,37 @@ asciichat_error_t named_init(void);
 void named_destroy(void);
 
 /**
- * @brief Register a resource with an auto-suffixed name, type, and location info
+ * @brief Register a resource with an auto-suffixed name, type, and location
+ * info
  * @param key A uintptr_t representing the resource (pointer or integer handle)
  * @param base_name The base name (e.g., "recv"); suffix auto-generated
- * @param type Data type label (e.g., "mutex", "rwlock", "socket"); stored and printed
+ * @param type Data type label (e.g., "mutex", "rwlock", "socket"); stored and
+ * printed
  * @param file Source file where registration occurred (typically __FILE__)
  * @param line Source line where registration occurred (typically __LINE__)
  * @param func Function where registration occurred (typically __func__)
- * @return Pointer to the full registered name (e.g., "recv.7"), valid until unregister
+ * @return Pointer to the full registered name (e.g., "recv.7"), valid until
+ * unregister
  * @ingroup debug_util
  *
  * The returned name string is stored in the registry and remains valid until
  * named_unregister(key) is called. Do not modify or free the returned pointer.
  *
- * The type parameter is stored in the registry and used by named_describe() to format
- * output as "type: name (0xKEY) @ file:line:func()" automatically, without needing
- * a type_hint parameter.
+ * The type parameter is stored in the registry and used by named_describe() to
+ * format output as "type: name (0xKEY) @ file:line:func()" automatically,
+ * without needing a type_hint parameter.
  *
  * Multiple registrations of the same key will overwrite the previous entry.
  * In release builds (NDEBUG), this is a no-op and returns base_name.
  */
-const char *named_register(uintptr_t key, const char *base_name, const char *type, const char *format_spec, const char *file, int line, const char *func, uintptr_t parent_key);
+const char *named_register(uintptr_t key, const char *base_name,
+                           const char *type, const char *format_spec,
+                           const char *file, int line, const char *func,
+                           uintptr_t parent_key);
 
 /**
- * @brief Register a resource with a formatted name, type, and location info (no auto-suffix)
+ * @brief Register a resource with a formatted name, type, and location info (no
+ * auto-suffix)
  * @param key A uintptr_t representing the resource
  * @param type Data type label (e.g., "mutex", "socket"); stored and printed
  * @param file Source file where registration occurred
@@ -117,15 +125,18 @@ const char *named_register(uintptr_t key, const char *base_name, const char *typ
  * @ingroup debug_util
  *
  * Allows full control over the registered name. The format string and arguments
- * are printed to create the name (e.g., "client.%u" with args "17" → "client.17").
- * No auto-suffix counter is applied.
+ * are printed to create the name (e.g., "client.%u" with args "17" →
+ * "client.17"). No auto-suffix counter is applied.
  *
  * The type parameter is stored in the registry and used by named_describe() for
  * automatic formatting without needing type_hint.
  *
  * In release builds (NDEBUG), this is a no-op and returns "?".
  */
-const char *named_register_fmt(uintptr_t key, const char *type, const char *format_spec, const char *file, int line, const char *func, const char *fmt, ...);
+const char *named_register_fmt(uintptr_t key, const char *type,
+                               const char *format_spec, const char *file,
+                               int line, const char *func, const char *fmt,
+                               ...);
 
 /**
  * @brief Unregister a resource by key
@@ -158,17 +169,19 @@ const char *named_update_name(uintptr_t key, const char *new_base_name);
  * @return Registered name string, or NULL if not registered
  * @ingroup debug_util
  *
- * Returns the name string registered with named_register() or named_register_fmt(),
- * or NULL if the key is not in the registry.
+ * Returns the name string registered with named_register() or
+ * named_register_fmt(), or NULL if the key is not in the registry.
  *
  * In release builds (NDEBUG), this always returns NULL.
  */
 const char *named_get(uintptr_t key);
 
-/** Copied display metadata; never contains pointers into a live registry entry. */
+/** Copied display metadata; never contains pointers into a live registry entry.
+ */
 /**
- * @brief The useful part of named metadata is in its fields: together they describe what is pending, who owns it, and
- * how much data is valid. Keep the object with its parent operation and use the parent cleanup path.
+ * @brief The useful part of named metadata is in its fields: together they
+ * describe what is pending, who owns it, and how much data is valid. Keep the
+ * object with its parent operation and use the parent cleanup path.
  */
 typedef struct {
   char name[DEBUG_NAMED_NAME_BUFFER_SIZE];
@@ -178,9 +191,10 @@ typedef struct {
 
 /**
  * Copy display metadata from a per-thread snapshot. Stable registrations need
- * no registry lock, including misses. Registration/removal invalidates snapshots.
- * Returns false if absent, busy, or the metadata exceeds the output buffers.
- * These copies identify objects; they do not pin objects for dereferencing.
+ * no registry lock, including misses. Registration/removal invalidates
+ * snapshots. Returns false if absent, busy, or the metadata exceeds the output
+ * buffers. These copies identify objects; they do not pin objects for
+ * dereferencing.
  */
 bool named_metadata_copy(uintptr_t key, named_metadata_t *output);
 bool named_fd_metadata_copy(int fd, named_metadata_t *output);
@@ -192,14 +206,15 @@ bool named_packet_metadata_copy(int packet_type, named_metadata_t *output);
  * @return Registered type string, or NULL if not registered
  * @ingroup debug_util
  *
- * Returns the type string registered with named_register() or named_register_fmt(),
- * or NULL if the key is not in the registry.
+ * Returns the type string registered with named_register() or
+ * named_register_fmt(), or NULL if the key is not in the registry.
  *
  * In release builds (NDEBUG), this always returns NULL.
  */
 const char *named_get_type(uintptr_t key);
 
-/** Check a type prefix in copied metadata; false if absent, uninitialized or busy. */
+/** Check a type prefix in copied metadata; false if absent, uninitialized or
+ * busy. */
 bool named_registry_has_type(const char *type, size_t length);
 
 /**
@@ -225,11 +240,12 @@ const char *named_get_format_spec(uintptr_t key);
  * @ingroup debug_util
  *
  * Registers an FD with a key that includes type namespace to avoid collisions
- * with packet types or other numeric values. If name is non-NULL, uses "name (fd=N)"
- * format; otherwise auto-generates as "fd=N".
- * In release builds (NDEBUG), this is a no-op and returns "fd=%d" string.
+ * with packet types or other numeric values. If name is non-NULL, uses "name
+ * (fd=N)" format; otherwise auto-generates as "fd=N". In release builds
+ * (NDEBUG), this is a no-op and returns "fd=%d" string.
  */
-const char *named_register_fd(int fd, const char *name, const char *file, int line, const char *func);
+const char *named_register_fd(int fd, const char *name, const char *file,
+                              int line, const char *func);
 
 /**
  * @brief Look up a registered file descriptor
@@ -259,11 +275,13 @@ const char *named_get_fd_format_spec(int fd);
  * @return Registered name string
  * @ingroup debug_util
  *
- * Registers a packet type with a key that includes type namespace to avoid collisions
- * with FDs or other numeric values. Name is auto-generated as "PACKET_TYPE=%d".
- * In release builds (NDEBUG), this is a no-op and returns "PACKET_TYPE=%d" string.
+ * Registers a packet type with a key that includes type namespace to avoid
+ * collisions with FDs or other numeric values. Name is auto-generated as
+ * "PACKET_TYPE=%d". In release builds (NDEBUG), this is a no-op and returns
+ * "PACKET_TYPE=%d" string.
  */
-const char *named_register_packet_type(int pkt_type, const char *file, int line, const char *func);
+const char *named_register_packet_type(int pkt_type, const char *file, int line,
+                                       const char *func);
 
 /**
  * @brief Look up a registered packet type
@@ -271,8 +289,9 @@ const char *named_register_packet_type(int pkt_type, const char *file, int line,
  * @return Registered name string, or NULL if not registered
  * @ingroup debug_util
  *
- * Looks up a packet type using the same namespace encoding as named_register_packet_type().
- * In release builds (NDEBUG), this always returns NULL.
+ * Looks up a packet type using the same namespace encoding as
+ * named_register_packet_type(). In release builds (NDEBUG), this always returns
+ * NULL.
  */
 const char *named_get_packet_type(int pkt_type);
 
@@ -293,16 +312,18 @@ const char *named_get_packet_type_format_spec(int pkt_type);
  * @ingroup debug_util
  *
  * Searches the registry for entries matching the given type and integer ID.
- * Enables formatting of patterns like "socket 12" → "socket/server_listener (socket=12)".
- * In release builds (NDEBUG), this always returns NULL.
+ * Enables formatting of patterns like "socket 12" → "socket/server_listener
+ * (socket=12)". In release builds (NDEBUG), this always returns NULL.
  */
-const char *named_get_by_type_and_id(const char *type_name, size_t type_len, int id);
+const char *named_get_by_type_and_id(const char *type_name, size_t type_len,
+                                     int id);
 
 /**
  * @brief Format a description string for logging
  * @param key The resource key
  * @param type_hint A type label (e.g., "mutex", "socket", "thread")
- * @return Description string in format "type_hint: name (0xKEY)" or type_hint if not registered
+ * @return Description string in format "type_hint: name (0xKEY)" or type_hint
+ * if not registered
  * @ingroup debug_util
  *
  * Returns a per-thread static buffer suitable for a single log call. The buffer
@@ -323,7 +344,8 @@ const char *named_describe(uintptr_t key, const char *type_hint);
  * Platform-specific conversion. On POSIX, pthread_t is cast directly.
  * On Windows, HANDLE is cast directly.
  *
- * This function is defined in libplatform's POSIX or Windows thread implementation.
+ * This function is defined in libplatform's POSIX or Windows thread
+ * implementation.
  */
 uintptr_t thread_to_key(platform_thread_t thread);
 
@@ -332,17 +354,21 @@ uintptr_t thread_to_key(platform_thread_t thread);
 // ============================================================================
 
 /**
- * @brief Register any pointer with base name, type, format spec, and location (auto-suffix)
+ * @brief Register any pointer with base name, type, format spec, and location
+ * (auto-suffix)
  * @param ptr Object pointer (void* or typed pointer)
  * @param name Base name string
  * @param type Data type label (e.g., "mutex", "socket")
  * @param fmt Format specifier for printing (e.g., "0x%tx")
  * @ingroup debug_util
  *
- * In debug builds, automatically captures __FILE__, __LINE__, and __func__ for location info.
- * In release builds (NDEBUG), this is a no-op.
+ * In debug builds, automatically captures __FILE__, __LINE__, and __func__ for
+ * location info. In release builds (NDEBUG), this is a no-op.
  */
-#define NAMED_REGISTER(ptr, name, type, fmt, parent_ptr) named_register((uintptr_t)(const void *)(ptr), (name), (type), (fmt), __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER(ptr, name, type, fmt, parent_ptr)                       \
+  named_register((uintptr_t)(const void *)(ptr), (name), (type), (fmt),        \
+                 __FILE__, __LINE__, __func__,                                 \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register with a formatted name, type, and format spec
@@ -353,10 +379,12 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param ... Format arguments
  * @ingroup debug_util
  *
- * In debug builds, automatically captures __FILE__, __LINE__, and __func__ for location info.
- * In release builds (NDEBUG), this is a no-op.
+ * In debug builds, automatically captures __FILE__, __LINE__, and __func__ for
+ * location info. In release builds (NDEBUG), this is a no-op.
  */
-#define NAMED_REGISTER_FMT(ptr, type, fmt_spec, fmt, ...) named_register_fmt((uintptr_t)(const void *)(ptr), (type), (fmt_spec), __FILE__, __LINE__, __func__, (fmt), __VA_ARGS__)
+#define NAMED_REGISTER_FMT(ptr, type, fmt_spec, fmt, ...)                      \
+  named_register_fmt((uintptr_t)(const void *)(ptr), (type), (fmt_spec),       \
+                     __FILE__, __LINE__, __func__, (fmt), __VA_ARGS__)
 
 /**
  * @brief Unregister a pointer
@@ -378,7 +406,8 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param hint Type hint string (e.g., "mutex")
  * @ingroup debug_util
  */
-#define NAMED_DESCRIBE(ptr, hint) named_describe((uintptr_t)(const void *)(ptr), (hint))
+#define NAMED_DESCRIBE(ptr, hint)                                              \
+  named_describe((uintptr_t)(const void *)(ptr), (hint))
 
 // ============================================================================
 // Convenience Macros — Integer Handle Registration
@@ -391,10 +420,12 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param type Data type label (e.g., "socket", "fd")
  * @ingroup debug_util
  *
- * In debug builds, automatically captures __FILE__, __LINE__, and __func__ for location info.
- * In release builds (NDEBUG), this is a no-op.
+ * In debug builds, automatically captures __FILE__, __LINE__, and __func__ for
+ * location info. In release builds (NDEBUG), this is a no-op.
  */
-#define NAMED_REGISTER_ID(id, name, type, fmt, parent_ptr) named_register((uintptr_t)(intptr_t)(id), (name), (type), (fmt), __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_ID(id, name, type, fmt, parent_ptr)                     \
+  named_register((uintptr_t)(intptr_t)(id), (name), (type), (fmt), __FILE__,   \
+                 __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Unregister an integer handle
@@ -409,7 +440,8 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param hint Type hint string (e.g., "socket")
  * @ingroup debug_util
  */
-#define NAMED_DESCRIBE_ID(id, hint) named_describe((uintptr_t)(intptr_t)(id), (hint))
+#define NAMED_DESCRIBE_ID(id, hint)                                            \
+  named_describe((uintptr_t)(intptr_t)(id), (hint))
 
 // ============================================================================
 // Type-Specific Convenience Macros (Mutex, RWLock, Cond, Thread)
@@ -421,9 +453,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for mutex addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for mutex
+ * addresses.
  */
-#define NAMED_REGISTER_MUTEX(mutex, name, parent_ptr) named_register((uintptr_t)(const void *)(mutex), (name), "mutex", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_MUTEX(mutex, name, parent_ptr)                          \
+  named_register((uintptr_t)(const void *)(mutex), (name), "mutex", "0x%tx",   \
+                 __FILE__, __LINE__, __func__,                                 \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register an rwlock with automatic format specifier
@@ -431,12 +467,17 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for rwlock addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for rwlock
+ * addresses.
  */
 #ifndef NDEBUG
-#define NAMED_REGISTER_RWLOCK(lock, name, parent_ptr) named_register((uintptr_t)(const void *)(lock), (name), "rwlock", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_RWLOCK(lock, name, parent_ptr)                          \
+  named_register((uintptr_t)(const void *)(lock), (name), "rwlock", "0x%tx",   \
+                 __FILE__, __LINE__, __func__,                                 \
+                 (uintptr_t)(const void *)(parent_ptr))
 #else
-#define NAMED_REGISTER_RWLOCK(lock, name, parent_ptr) ((void)(lock), (void)(name), (void)(parent_ptr))
+#define NAMED_REGISTER_RWLOCK(lock, name, parent_ptr)                          \
+  ((void)(lock), (void)(name), (void)(parent_ptr))
 #endif
 
 /**
@@ -445,9 +486,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for cond addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for cond
+ * addresses.
  */
-#define NAMED_REGISTER_COND(cond, name, parent_ptr) named_register((uintptr_t)(const void *)(cond), (name), "cond", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_COND(cond, name, parent_ptr)                            \
+  named_register((uintptr_t)(const void *)(cond), (name), "cond", "0x%tx",     \
+                 __FILE__, __LINE__, __func__,                                 \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register a socket with automatic format specifier
@@ -455,9 +500,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for socket addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for socket
+ * addresses.
  */
-#define NAMED_REGISTER_SOCKET(socket, name, parent_ptr) named_register((uintptr_t)(intptr_t)(socket), (name), "socket", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_SOCKET(socket, name, parent_ptr)                        \
+  named_register((uintptr_t)(intptr_t)(socket), (name), "socket", "0x%tx",     \
+                 __FILE__, __LINE__, __func__,                                 \
+                 (uintptr_t)(const void *)(parent_ptr))
 #define NAMED_UNREGISTER_SOCKET(socket) NAMED_UNREGISTER_ID((socket))
 
 /**
@@ -466,10 +515,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for websocket addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for
+ * websocket addresses.
  */
-#define NAMED_REGISTER_WEBSOCKET(websocket, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(websocket), (name), "websocket", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_WEBSOCKET(websocket, name, parent_ptr)                  \
+  named_register((uintptr_t)(const void *)(websocket), (name), "websocket",    \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register a data channel with automatic format specifier
@@ -477,10 +529,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for datachannel addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for
+ * datachannel addresses.
  */
-#define NAMED_REGISTER_DATACHANNEL(datachannel, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(datachannel), (name), "datachannel", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_DATACHANNEL(datachannel, name, parent_ptr)              \
+  named_register((uintptr_t)(const void *)(datachannel), (name),               \
+                 "datachannel", "0x%tx", __FILE__, __LINE__, __func__,         \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register a thread pool work item with automatic format specifier
@@ -488,10 +543,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for work item addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for work
+ * item addresses.
  */
-#define NAMED_REGISTER_THREADPOOL_WORK(work, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(work), (name), "work", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_THREADPOOL_WORK(work, name, parent_ptr)                 \
+  named_register((uintptr_t)(const void *)(work), (name), "work", "0x%tx",     \
+                 __FILE__, __LINE__, __func__,                                 \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register a client connection with automatic format specifier
@@ -499,10 +557,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for client addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for client
+ * addresses.
  */
-#define NAMED_REGISTER_CLIENT(client, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(client), (name), "client", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_CLIENT(client, name, parent_ptr)                        \
+  named_register((uintptr_t)(const void *)(client), (name), "client", "0x%tx", \
+                 __FILE__, __LINE__, __func__,                                 \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register a crypto context with automatic format specifier
@@ -510,21 +571,28 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string (typically "crypto_client_<id>")
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for crypto context addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for crypto
+ * context addresses.
  */
-#define NAMED_REGISTER_CRYPTO_CONTEXT(ctx, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(ctx), (name), "crypto", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_CRYPTO_CONTEXT(ctx, name, parent_ptr)                   \
+  named_register((uintptr_t)(const void *)(ctx), (name), "crypto", "0x%tx",    \
+                 __FILE__, __LINE__, __func__,                                 \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register a transport with automatic format specifier
  * @param transport Transport pointer
- * @param name Base name string (typically "transport_client_<id>" or "transport_tcp_<id>")
+ * @param name Base name string (typically "transport_client_<id>" or
+ * "transport_tcp_<id>")
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for transport addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for
+ * transport addresses.
  */
-#define NAMED_REGISTER_TRANSPORT(transport, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(transport), (name), "transport", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_TRANSPORT(transport, name, parent_ptr)                  \
+  named_register((uintptr_t)(const void *)(transport), (name), "transport",    \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register a frame buffer with automatic format specifier
@@ -532,10 +600,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for frame buffer addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for frame
+ * buffer addresses.
  */
-#define NAMED_REGISTER_FRAME_BUFFER(buf, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(buf), (name), "frame_buffer", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_FRAME_BUFFER(buf, name, parent_ptr)                     \
+  named_register((uintptr_t)(const void *)(buf), (name), "frame_buffer",       \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register a packet queue with automatic format specifier
@@ -543,10 +614,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for packet queue addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for packet
+ * queue addresses.
  */
-#define NAMED_REGISTER_PACKET_QUEUE(queue, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(queue), (name), "packet_queue", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_PACKET_QUEUE(queue, name, parent_ptr)                   \
+  named_register((uintptr_t)(const void *)(queue), (name), "packet_queue",     \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register an audio ring buffer with automatic format specifier
@@ -554,10 +628,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for ring buffer addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for ring
+ * buffer addresses.
  */
-#define NAMED_REGISTER_AUDIO_RINGBUF(buf, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(buf), (name), "audio_ringbuf", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_AUDIO_RINGBUF(buf, name, parent_ptr)                    \
+  named_register((uintptr_t)(const void *)(buf), (name), "audio_ringbuf",      \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register an audio mixer with automatic format specifier
@@ -565,9 +642,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for mixer addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for mixer
+ * addresses.
  */
-#define NAMED_REGISTER_MIXER(mixer, name, parent_ptr) named_register((uintptr_t)(const void *)(mixer), (name), "mixer", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_MIXER(mixer, name, parent_ptr)                          \
+  named_register((uintptr_t)(const void *)(mixer), (name), "mixer", "0x%tx",   \
+                 __FILE__, __LINE__, __func__,                                 \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register an audio codec with automatic format specifier
@@ -575,10 +656,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for audio codec addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for audio
+ * codec addresses.
  */
-#define NAMED_REGISTER_AUDIO_CODEC(codec, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(codec), (name), "audio_codec", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_AUDIO_CODEC(codec, name, parent_ptr)                    \
+  named_register((uintptr_t)(const void *)(codec), (name), "audio_codec",      \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register a video encoder with automatic format specifier
@@ -586,10 +670,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for video encoder addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for video
+ * encoder addresses.
  */
-#define NAMED_REGISTER_VIDEO_ENCODER(encoder, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(encoder), (name), "video_encoder", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_VIDEO_ENCODER(encoder, name, parent_ptr)                \
+  named_register((uintptr_t)(const void *)(encoder), (name), "video_encoder",  \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register a buffer domain with automatic format specifier
@@ -597,10 +684,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for buffer domain addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for buffer
+ * domain addresses.
  */
-#define NAMED_REGISTER_BUFFER_DOMAIN(pool, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(pool), (name), "buffer_domain", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_BUFFER_DOMAIN(pool, name, parent_ptr)                   \
+  named_register((uintptr_t)(const void *)(pool), (name), "buffer_domain",     \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register an FFmpeg decoder with automatic format specifier
@@ -608,10 +698,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for decoder addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for
+ * decoder addresses.
  */
-#define NAMED_REGISTER_FFMPEG_DECODER(decoder, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(decoder), (name), "ffmpeg_decoder", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_FFMPEG_DECODER(decoder, name, parent_ptr)               \
+  named_register((uintptr_t)(const void *)(decoder), (name), "ffmpeg_decoder", \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register an FFmpeg encoder with automatic format specifier
@@ -620,10 +713,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param parent_ptr Parent context pointer (uintptr_t cast)
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for encoder addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for
+ * encoder addresses.
  */
-#define NAMED_REGISTER_FFMPEG_ENCODER(encoder, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(encoder), (name), "ffmpeg_encoder", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_FFMPEG_ENCODER(encoder, name, parent_ptr)               \
+  named_register((uintptr_t)(const void *)(encoder), (name), "ffmpeg_encoder", \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register an H.265 encoder with automatic format specifier
@@ -632,10 +728,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param parent_ptr Parent context pointer (uintptr_t cast)
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for H.265 encoder addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for H.265
+ * encoder addresses.
  */
-#define NAMED_REGISTER_H265_ENCODER(encoder, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(encoder), (name), "h265_encoder", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_H265_ENCODER(encoder, name, parent_ptr)                 \
+  named_register((uintptr_t)(const void *)(encoder), (name), "h265_encoder",   \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register an H.265 decoder with automatic format specifier
@@ -644,10 +743,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param parent_ptr Parent context pointer (uintptr_t cast)
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for H.265 decoder addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for H.265
+ * decoder addresses.
  */
-#define NAMED_REGISTER_H265_DECODER(decoder, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(decoder), (name), "h265_decoder", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_H265_DECODER(decoder, name, parent_ptr)                 \
+  named_register((uintptr_t)(const void *)(decoder), (name), "h265_decoder",   \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register an audio context with automatic format specifier
@@ -655,10 +757,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for audio context addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for audio
+ * context addresses.
  */
-#define NAMED_REGISTER_AUDIO_CONTEXT(ctx, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(ctx), (name), "audio_context", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_AUDIO_CONTEXT(ctx, name, parent_ptr)                    \
+  named_register((uintptr_t)(const void *)(ctx), (name), "audio_context",      \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register a rate limiter with automatic format specifier
@@ -666,10 +771,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for rate limiter addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for rate
+ * limiter addresses.
  */
-#define NAMED_REGISTER_RATE_LIMITER(limiter, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(limiter), (name), "rate_limiter", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_RATE_LIMITER(limiter, name, parent_ptr)                 \
+  named_register((uintptr_t)(const void *)(limiter), (name), "rate_limiter",   \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register a WAV writer with automatic format specifier
@@ -677,10 +785,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for WAV writer addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for WAV
+ * writer addresses.
  */
-#define NAMED_REGISTER_WAV_WRITER(writer, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(writer), (name), "wav_writer", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_WAV_WRITER(writer, name, parent_ptr)                    \
+  named_register((uintptr_t)(const void *)(writer), (name), "wav_writer",      \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register a media source with automatic format specifier
@@ -688,10 +799,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for media source addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for media
+ * source addresses.
  */
-#define NAMED_REGISTER_MEDIA_SOURCE(source, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(source), (name), "media_source", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_MEDIA_SOURCE(source, name, parent_ptr)                  \
+  named_register((uintptr_t)(const void *)(source), (name), "media_source",    \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Open a file and register the file descriptor
@@ -708,18 +822,18 @@ uintptr_t thread_to_key(platform_thread_t thread);
  *   int fd = NAMED_OPEN("/path/to/file", "myfile", O_RDONLY);
  *   int fd = NAMED_OPEN("/path/to/file", "myfile", O_CREAT | O_WRONLY, 0644);
  */
-#define NAMED_OPEN(pathname, name, flags, ...)                    \
-  ({                                                              \
-    int _fd;                                                      \
-    if ((flags) & O_CREAT) {                                      \
-      _fd = platform_open((pathname), (flags), __VA_ARGS__);      \
-    } else {                                                      \
-      _fd = platform_open((pathname), (flags));                   \
-    }                                                             \
-    if (_fd >= 0) {                                               \
-      named_register_fd(_fd, NULL, __FILE__, __LINE__, __func__); \
-    }                                                             \
-    _fd;                                                          \
+#define NAMED_OPEN(pathname, name, flags, ...)                                 \
+  ({                                                                           \
+    int _fd;                                                                   \
+    if ((flags) & O_CREAT) {                                                   \
+      _fd = platform_open((pathname), (flags), __VA_ARGS__);                   \
+    } else {                                                                   \
+      _fd = platform_open((pathname), (flags));                                \
+    }                                                                          \
+    if (_fd >= 0) {                                                            \
+      named_register_fd(_fd, NULL, __FILE__, __LINE__, __func__);              \
+    }                                                                          \
+    _fd;                                                                       \
   })
 
 /**
@@ -734,14 +848,16 @@ uintptr_t thread_to_key(platform_thread_t thread);
 /**
  * @brief Register an existing file descriptor
  * @param fd File descriptor (must be >= 0)
- * @param name Human-readable name for the fd (e.g., "inhibit"), or NULL for auto-generated
+ * @param name Human-readable name for the fd (e.g., "inhibit"), or NULL for
+ * auto-generated
  * @ingroup debug_util
  *
  * Convenience macro for registering file descriptors that are already open.
  * If name is non-NULL, registers as "name (fd=N)"; otherwise uses "fd=N".
  * In release builds (NDEBUG), this is a no-op.
  */
-#define NAMED_REGISTER_FD(fd, name) named_register_fd((fd), (name), __FILE__, __LINE__, __func__)
+#define NAMED_REGISTER_FD(fd, name)                                            \
+  named_register_fd((fd), (name), __FILE__, __LINE__, __func__)
 
 /**
  * @brief Register an atomic_t with automatic format specifier
@@ -749,9 +865,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for atomic addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for atomic
+ * addresses.
  */
-#define NAMED_REGISTER_ATOMIC(a, name, parent_ptr) named_register((uintptr_t)(const void *)(a), (name), "atomic", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_ATOMIC(a, name, parent_ptr)                             \
+  named_register((uintptr_t)(const void *)(a), (name), "atomic", "0x%tx",      \
+                 __FILE__, __LINE__, __func__,                                 \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register an _Atomic(void *) with automatic format specifier
@@ -759,9 +879,13 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for atomic_ptr addresses.
+ * Convenience macro that automatically uses "0x%tx" format specifier for
+ * atomic_ptr addresses.
  */
-#define NAMED_REGISTER_ATOMIC_PTR(a, name, parent_ptr) named_register((uintptr_t)(const void *)(a), (name), "atomic_ptr", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_ATOMIC_PTR(a, name, parent_ptr)                         \
+  named_register((uintptr_t)(const void *)(a), (name), "atomic_ptr", "0x%tx",  \
+                 __FILE__, __LINE__, __func__,                                 \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 // ============================================================================
 // Thread-Specific Registration Macros
@@ -773,19 +897,22 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro that automatically uses "0x%tx" format specifier for thread addresses.
- * In debug builds, automatically captures __FILE__, __LINE__, and __func__ for location info.
- * The thread handle itself (not a pointer) is used as the registry key.
- * In release builds (NDEBUG), this is a no-op.
+ * Convenience macro that automatically uses "0x%tx" format specifier for thread
+ * addresses. In debug builds, automatically captures __FILE__, __LINE__, and
+ * __func__ for location info. The thread handle itself (not a pointer) is used
+ * as the registry key. In release builds (NDEBUG), this is a no-op.
  */
-#define NAMED_REGISTER_THREAD(thread, name, parent_ptr) named_register(thread_to_key((thread)), (name), "thread", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_THREAD(thread, name, parent_ptr)                        \
+  named_register(thread_to_key((thread)), (name), "thread", "0x%tx", __FILE__, \
+                 __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Unregister a thread handle
  * @param thread platform_thread_t handle (NOT a pointer)
  * @ingroup debug_util
  */
-#define NAMED_UNREGISTER_THREAD(thread) named_unregister(thread_to_key((thread)))
+#define NAMED_UNREGISTER_THREAD(thread)                                        \
+  named_unregister(thread_to_key((thread)))
 
 // ============================================================================
 // Type-Specific Description Macros
@@ -804,21 +931,24 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param m Pointer to mutex_t
  * @ingroup debug_util
  */
-#define NAME_DESCRIBE_MUTEX(m) named_describe((uintptr_t)(const void *)(m), "mutex")
+#define NAME_DESCRIBE_MUTEX(m)                                                 \
+  named_describe((uintptr_t)(const void *)(m), "mutex")
 
 /**
  * @brief Describe an rwlock_t for logging
  * @param l Pointer to rwlock_t
  * @ingroup debug_util
  */
-#define NAME_DESCRIBE_RWLOCK(l) named_describe((uintptr_t)(const void *)(l), "rwlock")
+#define NAME_DESCRIBE_RWLOCK(l)                                                \
+  named_describe((uintptr_t)(const void *)(l), "rwlock")
 
 /**
  * @brief Describe a cond_t for logging
  * @param c Pointer to cond_t
  * @ingroup debug_util
  */
-#define NAME_DESCRIBE_COND(c) named_describe((uintptr_t)(const void *)(c), "cond")
+#define NAME_DESCRIBE_COND(c)                                                  \
+  named_describe((uintptr_t)(const void *)(c), "cond")
 
 /**
  * @brief Describe a thread for logging
@@ -834,21 +964,24 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * @param tr Pointer to acip_transport_t
  * @ingroup debug_util
  */
-#define NAME_DESCRIBE_TRANSPORT(tr) named_describe((uintptr_t)(const void *)(tr), "transport")
+#define NAME_DESCRIBE_TRANSPORT(tr)                                            \
+  named_describe((uintptr_t)(const void *)(tr), "transport")
 
 /**
  * @brief Describe a socket for logging
  * @param fd socket_t file descriptor
  * @ingroup debug_util
  */
-#define NAME_DESCRIBE_SOCKET(fd) named_describe((uintptr_t)(intptr_t)(fd), "socket")
+#define NAME_DESCRIBE_SOCKET(fd)                                               \
+  named_describe((uintptr_t)(intptr_t)(fd), "socket")
 
 /**
  * @brief Describe a ring buffer for logging
  * @param rb Pointer to ringbuffer_t
  * @ingroup debug_util
  */
-#define NAME_DESCRIBE_RINGBUF(rb) named_describe((uintptr_t)(const void *)(rb), "ringbuf")
+#define NAME_DESCRIBE_RINGBUF(rb)                                              \
+  named_describe((uintptr_t)(const void *)(rb), "ringbuf")
 
 /** @} */ /* Type-Specific Description Macros */
 
@@ -881,7 +1014,8 @@ const char *named_describe_thread(void *thread);
  * Called for each entry in the registry. The callback should not modify
  * the registry during iteration.
  */
-typedef void (*named_iter_callback_t)(uintptr_t key, const char *name, void *user_data);
+typedef void (*named_iter_callback_t)(uintptr_t key, const char *name,
+                                      void *user_data);
 
 /**
  * @brief Register a TCP client with automatic format specifier
@@ -889,8 +1023,10 @@ typedef void (*named_iter_callback_t)(uintptr_t key, const char *name, void *use
  * @param name Base name string
  * @ingroup debug_util
  */
-#define NAMED_REGISTER_TCP_CLIENT(client, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(client), (name), "tcp_client", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_TCP_CLIENT(client, name, parent_ptr)                    \
+  named_register((uintptr_t)(const void *)(client), (name), "tcp_client",      \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register a WebSocket client with automatic format specifier
@@ -898,8 +1034,10 @@ typedef void (*named_iter_callback_t)(uintptr_t key, const char *name, void *use
  * @param name Base name string
  * @ingroup debug_util
  */
-#define NAMED_REGISTER_WEBSOCKET_CLIENT(client, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(client), (name), "websocket_client", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_WEBSOCKET_CLIENT(client, name, parent_ptr)              \
+  named_register((uintptr_t)(const void *)(client), (name),                    \
+                 "websocket_client", "0x%tx", __FILE__, __LINE__, __func__,    \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register an app client with automatic format specifier
@@ -907,8 +1045,10 @@ typedef void (*named_iter_callback_t)(uintptr_t key, const char *name, void *use
  * @param name Base name string
  * @ingroup debug_util
  */
-#define NAMED_REGISTER_APP_CLIENT(client, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(client), (name), "app_client", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_APP_CLIENT(client, name, parent_ptr)                    \
+  named_register((uintptr_t)(const void *)(client), (name), "app_client",      \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register a video frame buffer with automatic format specifier
@@ -916,8 +1056,10 @@ typedef void (*named_iter_callback_t)(uintptr_t key, const char *name, void *use
  * @param name Base name string
  * @ingroup debug_util
  */
-#define NAMED_REGISTER_VIDEO_FRAME_BUFFER(buf, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(buf), (name), "video_frame_buffer", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_VIDEO_FRAME_BUFFER(buf, name, parent_ptr)               \
+  named_register((uintptr_t)(const void *)(buf), (name), "video_frame_buffer", \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register a thread pool with automatic format specifier
@@ -925,8 +1067,10 @@ typedef void (*named_iter_callback_t)(uintptr_t key, const char *name, void *use
  * @param name Base name string
  * @ingroup debug_util
  */
-#define NAMED_REGISTER_THREAD_POOL(pool, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(pool), (name), "thread_pool", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_THREAD_POOL(pool, name, parent_ptr)                     \
+  named_register((uintptr_t)(const void *)(pool), (name), "thread_pool",       \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register an options builder with automatic format specifier
@@ -934,8 +1078,10 @@ typedef void (*named_iter_callback_t)(uintptr_t key, const char *name, void *use
  * @param name Base name string
  * @ingroup debug_util
  */
-#define NAMED_REGISTER_OPTIONS_BUILDER(builder, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(builder), (name), "options_builder", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_OPTIONS_BUILDER(builder, name, parent_ptr)              \
+  named_register((uintptr_t)(const void *)(builder), (name),                   \
+                 "options_builder", "0x%tx", __FILE__, __LINE__, __func__,     \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register a simple frame swap with automatic format specifier
@@ -943,8 +1089,10 @@ typedef void (*named_iter_callback_t)(uintptr_t key, const char *name, void *use
  * @param name Base name string
  * @ingroup debug_util
  */
-#define NAMED_REGISTER_SIMPLE_FRAME_SWAP(swap, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(swap), (name), "simple_frame_swap", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_SIMPLE_FRAME_SWAP(swap, name, parent_ptr)               \
+  named_register((uintptr_t)(const void *)(swap), (name), "simple_frame_swap", \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register a client audio pipeline with automatic format specifier
@@ -952,14 +1100,19 @@ typedef void (*named_iter_callback_t)(uintptr_t key, const char *name, void *use
  * @param name Base name string
  * @ingroup debug_util
  */
-#define NAMED_REGISTER_CLIENT_AUDIO_PIPELINE(pipeline, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(pipeline), (name), "client_audio_pipeline", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_CLIENT_AUDIO_PIPELINE(pipeline, name, parent_ptr)       \
+  named_register((uintptr_t)(const void *)(pipeline), (name),                  \
+                 "client_audio_pipeline", "0x%tx", __FILE__, __LINE__,         \
+                 __func__, (uintptr_t)(const void *)(parent_ptr))
 
 #ifdef DEBUG_MEMORY
-#define NAMED_REGISTER_WEBSOCKET_IMPL(data, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(data), (name), "websocket_impl", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_WEBSOCKET_IMPL(data, name, parent_ptr)                  \
+  named_register((uintptr_t)(const void *)(data), (name), "websocket_impl",    \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 #else
-#define NAMED_REGISTER_WEBSOCKET_IMPL(data, name, parent_ptr) ((void)(data), (void)(name), (void)(parent_ptr))
+#define NAMED_REGISTER_WEBSOCKET_IMPL(data, name, parent_ptr)                  \
+  ((void)(data), (void)(name), (void)(parent_ptr))
 #endif
 
 /**
@@ -987,7 +1140,8 @@ void named_registry_register_packet_types(void);
  * Keys do not pin objects: use named_registry_read() before accessing an object
  * that can be destroyed. Callbacks can block and are outside this guarantee.
  */
-asciichat_error_t named_registry_for_each(named_iter_callback_t callback, void *user_data, bool *completed);
+asciichat_error_t named_registry_for_each(named_iter_callback_t callback,
+                                          void *user_data, bool *completed);
 
 /**
  * Read a registered object while preventing concurrent unregistration.
@@ -995,14 +1149,21 @@ asciichat_error_t named_registry_for_each(named_iter_callback_t callback, void *
  * Owners must unregister before freeing the object. Returns false if absent,
  * if the registered type does not match, or if the registry is busy.
  */
-bool named_registry_read(uintptr_t key, const char *type, void (*read_object)(uintptr_t, void *), void *user_data);
+bool named_registry_read(uintptr_t key, const char *type,
+                         void (*read_object)(uintptr_t, void *),
+                         void *user_data);
 
 /** Nonblocking protected visit. Callbacks may only copy data (no logging,
  * allocation, or registry calls). If capacity is insufficient, no callbacks
  * run; required receives the current size. Objects must unregister before free.
  */
-typedef void (*named_snapshot_fn)(uintptr_t key, uint64_t generation, const char *name, const char *type, const char *file, int line, void *data);
-asciichat_error_t named_registry_try_snapshot(size_t capacity, size_t *required, bool *completed, named_snapshot_fn copy, void *data);
+typedef void (*named_snapshot_fn)(uintptr_t key, uint64_t generation,
+                                  const char *name, const char *type,
+                                  const char *file, int line, void *data);
+asciichat_error_t named_registry_try_snapshot(size_t capacity, size_t *required,
+                                              bool *completed,
+                                              named_snapshot_fn copy,
+                                              void *data);
 
 /**
  * @brief Register a libwebsockets context with automatic format specifier
@@ -1010,11 +1171,13 @@ asciichat_error_t named_registry_try_snapshot(size_t capacity, size_t *required,
  * @param name Base name string (e.g., "ws_server" or "ws_client")
  * @ingroup debug_util
  *
- * Convenience macro for naming libwebsockets contexts. Automatically uses "0x%tx" format.
- * Usage: NAMED_REGISTER_LWS_CONTEXT(lws_ctx, "ws_server");
+ * Convenience macro for naming libwebsockets contexts. Automatically uses
+ * "0x%tx" format. Usage: NAMED_REGISTER_LWS_CONTEXT(lws_ctx, "ws_server");
  */
-#define NAMED_REGISTER_LWS_CONTEXT(context, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(context), (name), "lws_context", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_LWS_CONTEXT(context, name, parent_ptr)                  \
+  named_register((uintptr_t)(const void *)(context), (name), "lws_context",    \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register an FFmpeg decoder context with automatic format specifier
@@ -1022,11 +1185,13 @@ asciichat_error_t named_registry_try_snapshot(size_t capacity, size_t *required,
  * @param name Base name string (e.g., "ffmpeg_decoder")
  * @ingroup debug_util
  *
- * Convenience macro for naming FFmpeg contexts. Automatically uses "0x%tx" format.
- * Usage: NAMED_REGISTER_FFMPEG_CONTEXT(avctx, "ffmpeg_input");
+ * Convenience macro for naming FFmpeg contexts. Automatically uses "0x%tx"
+ * format. Usage: NAMED_REGISTER_FFMPEG_CONTEXT(avctx, "ffmpeg_input");
  */
-#define NAMED_REGISTER_FFMPEG_CONTEXT(context, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(context), (name), "ffmpeg_context", "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_FFMPEG_CONTEXT(context, name, parent_ptr)               \
+  named_register((uintptr_t)(const void *)(context), (name), "ffmpeg_context", \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Register a generic context with automatic format specifier
@@ -1035,11 +1200,13 @@ asciichat_error_t named_registry_try_snapshot(size_t capacity, size_t *required,
  * @param name Base name string
  * @ingroup debug_util
  *
- * Convenience macro for naming any opaque context. Automatically uses "0x%tx" format.
- * Usage: NAMED_REGISTER_CONTEXT(ctx, "ssl_context", "tls_server");
+ * Convenience macro for naming any opaque context. Automatically uses "0x%tx"
+ * format. Usage: NAMED_REGISTER_CONTEXT(ctx, "ssl_context", "tls_server");
  */
-#define NAMED_REGISTER_CONTEXT(context, context_type, name, parent_ptr) \
-  named_register((uintptr_t)(const void *)(context), (name), (context_type), "0x%tx", __FILE__, __LINE__, __func__, (uintptr_t)(const void *)(parent_ptr))
+#define NAMED_REGISTER_CONTEXT(context, context_type, name, parent_ptr)        \
+  named_register((uintptr_t)(const void *)(context), (name), (context_type),   \
+                 "0x%tx", __FILE__, __LINE__, __func__,                        \
+                 (uintptr_t)(const void *)(parent_ptr))
 
 /**
  * @brief Get name of a pointer/key or format as address fallback
@@ -1048,26 +1215,26 @@ asciichat_error_t named_registry_try_snapshot(size_t capacity, size_t *required,
  * @param size Size of the output buffer
  * @ingroup debug_util
  *
- * Tries to look up the registered name for the key. If found, copies it to buffer.
- * If not found, formats the key as "0x%tx" (hexadecimal address).
+ * Tries to look up the registered name for the key. If found, copies it to
+ * buffer. If not found, formats the key as "0x%tx" (hexadecimal address).
  *
- * Useful in hot paths like logging where you want the name if available, but need
- * a reasonable fallback for unregistered keys.
+ * Useful in hot paths like logging where you want the name if available, but
+ * need a reasonable fallback for unregistered keys.
  *
  * In release builds (NDEBUG), always formats as address.
  */
-#define NAMED_GET_BY_PTR(key, buffer, size)                  \
-  do {                                                       \
-    const char *_name = named_get(key);                      \
-    if (_name) {                                             \
-      size_t _len = strlen(_name);                           \
-      if (_len >= (size))                                    \
-        _len = (size) - 1;                                   \
-      memcpy((buffer), (_name), _len);                       \
-      (buffer)[_len] = '\0';                                 \
-    } else {                                                 \
-      snprintf((buffer), (size), "0x%tx", (ptrdiff_t)(key)); \
-    }                                                        \
+#define NAMED_GET_BY_PTR(key, buffer, size)                                    \
+  do {                                                                         \
+    const char *_name = named_get(key);                                        \
+    if (_name) {                                                               \
+      size_t _len = strlen(_name);                                             \
+      if (_len >= (size))                                                      \
+        _len = (size) - 1;                                                     \
+      memcpy((buffer), (_name), _len);                                         \
+      (buffer)[_len] = '\0';                                                   \
+    } else {                                                                   \
+      snprintf((buffer), (size), "0x%tx", (ptrdiff_t)(key));                   \
+    }                                                                          \
   } while (asciichat_macro_block_continue())
 
 /**
@@ -1077,24 +1244,24 @@ asciichat_error_t named_registry_try_snapshot(size_t capacity, size_t *required,
  * @param size Size of the output buffer
  * @ingroup debug_util
  *
- * Tries to look up the registered name for an integer ID. If found, copies it to buffer.
- * If not found, formats the ID as "0x%lx" (hexadecimal).
+ * Tries to look up the registered name for an integer ID. If found, copies it
+ * to buffer. If not found, formats the ID as "0x%lx" (hexadecimal).
  *
  * Use this for thread IDs and other small integer identifiers.
  * In release builds (NDEBUG), always formats as hex.
  */
-#define NAMED_GET_BY_INT(id, buffer, size)                      \
-  do {                                                          \
-    const char *_name = named_get((uintptr_t)(id));             \
-    if (_name) {                                                \
-      size_t _len = strlen(_name);                              \
-      if (_len >= (size))                                       \
-        _len = (size) - 1;                                      \
-      memcpy((buffer), (_name), _len);                          \
-      (buffer)[_len] = '\0';                                    \
-    } else {                                                    \
-      snprintf((buffer), (size), "0x%lx", (unsigned long)(id)); \
-    }                                                           \
+#define NAMED_GET_BY_INT(id, buffer, size)                                     \
+  do {                                                                         \
+    const char *_name = named_get((uintptr_t)(id));                            \
+    if (_name) {                                                               \
+      size_t _len = strlen(_name);                                             \
+      if (_len >= (size))                                                      \
+        _len = (size) - 1;                                                     \
+      memcpy((buffer), (_name), _len);                                         \
+      (buffer)[_len] = '\0';                                                   \
+    } else {                                                                   \
+      snprintf((buffer), (size), "0x%lx", (unsigned long)(id));                \
+    }                                                                          \
   } while (asciichat_macro_block_continue())
 
 /**
@@ -1109,14 +1276,14 @@ asciichat_error_t named_registry_try_snapshot(size_t capacity, size_t *required,
  *
  * In release builds (NDEBUG), copies the string as-is.
  */
-#define NAMED_GET_BY_STR(str, buffer, size) \
-  do {                                      \
-    if ((str)) {                            \
-      strncpy((buffer), (str), (size) - 1); \
-      (buffer)[(size) - 1] = '\0';          \
-    } else {                                \
-      (buffer)[0] = '\0';                   \
-    }                                       \
+#define NAMED_GET_BY_STR(str, buffer, size)                                    \
+  do {                                                                         \
+    if ((str)) {                                                               \
+      strncpy((buffer), (str), (size) - 1);                                    \
+      (buffer)[(size) - 1] = '\0';                                             \
+    } else {                                                                   \
+      (buffer)[0] = '\0';                                                      \
+    }                                                                          \
   } while (asciichat_macro_block_continue())
 
 /** Print a synchronized hash-table summary without logging under its lock. */

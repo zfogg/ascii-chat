@@ -5,9 +5,9 @@
  * @addtogroup video
  * @{
  *
- * This module provides color filtering capabilities to apply monochromatic color
- * tints to grayscale video feeds. The server processes color filters; clients see
- * each user in their chosen filter color.
+ * This module provides color filtering capabilities to apply monochromatic
+ * color tints to grayscale video feeds. The server processes color filters;
+ * clients see each user in their chosen filter color.
  *
  * FEATURES:
  * =========
@@ -34,9 +34,11 @@
  *
  * ARCHITECTURE:
  * ==============
- * - color_filter_registry[]: Metadata for all 11 filters (name, CLI name, RGB values, mode)
+ * - color_filter_registry[]: Metadata for all 11 filters (name, CLI name, RGB
+ * values, mode)
  * - rgb_to_grayscale(): ITU-R BT.601 conversion (efficient fixed-point math)
- * - colorize_grayscale_pixel(): Single pixel colorization (inline for performance)
+ * - colorize_grayscale_pixel(): Single pixel colorization (inline for
+ * performance)
  * - apply_color_filter(): Image-wide colorization (in-place operation)
  *
  * USAGE:
@@ -65,18 +67,19 @@
 
 #pragma once
 
-#include <stdint.h>
-#include <stdbool.h>
 #include <libplatform/terminal.h>
+#include <stdbool.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 /**
- * @brief For color filter def, this is the live record that ties `name`, `cli_name`, `r`, `g` together. The owning code
- * creates it, updates it while work is active, and releases its handles and pointed-to storage before freeing the
- * record.
+ * @brief For color filter def, this is the live record that ties `name`,
+ * `cli_name`, `r`, `g` together. The owning code creates it, updates it while
+ * work is active, and releases its handles and pointed-to storage before
+ * freeing the record.
  * @brief Color filter metadata structure
  *
  * Contains all information about a color filter including its name,
@@ -99,7 +102,8 @@ typedef struct {
  * Returns the metadata definition for a color filter including its name,
  * RGB values, and rendering mode.
  *
- * @note The returned pointer is statically allocated and valid for program lifetime
+ * @note The returned pointer is statically allocated and valid for program
+ * lifetime
  * @note Returns NULL for COLOR_FILTER_NONE
  *
  * @ingroup video
@@ -128,12 +132,13 @@ color_filter_t color_filter_from_cli_name(const char *cli_name);
  * @param g Output green component (0-255)
  * @param b Output blue component (0-255)
  *
- * Centralized rainbow color calculation used by both --matrix and --color-filter rainbow.
- * Cycles through full RGB spectrum over 3.5 seconds.
+ * Centralized rainbow color calculation used by both --matrix and
+ * --color-filter rainbow. Cycles through full RGB spectrum over 3.5 seconds.
  *
  * @ingroup video
  */
-void color_filter_calculate_rainbow(float time, uint8_t *r, uint8_t *g, uint8_t *b);
+void color_filter_calculate_rainbow(float time, uint8_t *r, uint8_t *g,
+                                    uint8_t *b);
 
 /**
  * @brief Replace all RGB ANSI codes with rainbow color
@@ -210,7 +215,8 @@ static inline uint8_t rgb_to_grayscale(uint8_t r, uint8_t g, uint8_t b) {
  *
  * @ingroup video
  */
-int apply_color_filter(uint8_t *pixels, uint32_t width, uint32_t height, uint32_t stride, color_filter_t filter, float time);
+int apply_color_filter(uint8_t *pixels, uint32_t width, uint32_t height,
+                       uint32_t stride, color_filter_t filter, float time);
 
 /** @} */
 

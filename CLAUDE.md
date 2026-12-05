@@ -116,9 +116,9 @@ cmake --preset default-msvc -B build-msvc
 # Fast developer and optimized release variants
 cmake --preset dev-clang -B build-dev-clang
 cmake --preset release-clang -B build-release-clang
-cmake --preset dev-gcc -B build-dev-gcc       # Linux/WSL
-cmake --preset release-gcc -B build-release-gcc # Linux/WSL
-cmake --preset dev-msvc -B build-dev-msvc     # Windows
+cmake --preset dev-gcc -B build-dev-gcc           # Linux/WSL
+cmake --preset release-gcc -B build-release-gcc   # Linux/WSL
+cmake --preset dev-msvc -B build-dev-msvc         # Windows
 cmake --preset release-msvc -B build-release-msvc # Windows
 
 # Faster debug build without sanitizer instrumentation
@@ -527,9 +527,9 @@ Searches logs and log headers. Supports two formats:
 ./build/bin/ascii-chat client --grep "ERROR|WARN"
 
 # Slash format with flags
-./build/bin/ascii-chat server --grep "/handshake/i"        # Case-insensitive
-./build/bin/ascii-chat client --grep "/ERROR/C2"           # 2 lines of context
-./build/bin/ascii-chat client --grep "/(YO)/F"             # Fixed string (literal)
+./build/bin/ascii-chat server --grep "/handshake/i" # Case-insensitive
+./build/bin/ascii-chat client --grep "/ERROR/C2"    # 2 lines of context
+./build/bin/ascii-chat client --grep "/(YO)/F"      # Fixed string (literal)
 
 # Flags: i(case-insensitive), F(fixed string), C/A/B(context), g(global highlight), I(invert)
 ./build/bin/ascii-chat client --grep "/test/igC2"
@@ -549,7 +549,7 @@ Searches logs and log headers. Supports two formats:
 ./build/bin/ascii-chat --log-file /tmp/server.log server
 
 # Increase verbosity
-./build/bin/ascii-chat -VV server  # -V, -VV, -VVV
+./build/bin/ascii-chat -VV server # -V, -VV, -VVV
 
 # Set log level explicitly
 ./build/bin/ascii-chat --log-level dev server
@@ -562,19 +562,19 @@ Searches logs and log headers. Supports two formats:
 ```c
 // ✅ CORRECT
 asciichat_error_t process_data(void) {
-    if (some_error) {
-        return SET_ERRNO(ERROR_INVALID_STATE, "Failed to process: %s", reason);
-    }
-    return ASCIICHAT_OK;
+  if (some_error) {
+    return SET_ERRNO(ERROR_INVALID_STATE, "Failed to process: %s", reason);
+  }
+  return ASCIICHAT_OK;
 }
 
 // ❌ WRONG
 int process_data(void) {
-    if (some_error) {
-        log_error("Failed");
-        return -1;  // No context, no error tracking!
-    }
-    return 0;
+  if (some_error) {
+    log_error("Failed");
+    return -1; // No context, no error tracking!
+  }
+  return 0;
 }
 ```
 
@@ -583,11 +583,11 @@ int process_data(void) {
 ```c
 asciichat_error_t result = do_something();
 if (result != ASCIICHAT_OK) {
-    asciichat_error_context_t ctx;
-    if (HAS_ERRNO(&ctx)) {
-        log_error("Operation failed: %s", ctx.context_message);
-    }
-    return result;
+  asciichat_error_context_t ctx;
+  if (HAS_ERRNO(&ctx)) {
+    log_error("Operation failed: %s", ctx.context_message);
+  }
+  return result;
 }
 ```
 
@@ -602,7 +602,7 @@ client_t *client = SAFE_CALLOC(1, sizeof(client_t), client_t *);
 SAFE_FREE(buffer);
 
 // ❌ WRONG
-uint8_t *buffer = malloc(1024);  // No leak tracking!
+uint8_t *buffer = malloc(1024); // No leak tracking!
 free(buffer);
 ```
 

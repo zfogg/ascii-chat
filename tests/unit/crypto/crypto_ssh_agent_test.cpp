@@ -4,10 +4,10 @@
  * @brief Unit tests for SSH agent integration
  */
 
+#include <ascii-chat/common.h>
+#include <ascii-chat/crypto/keys.h>
 #include <ascii-chat/crypto/ssh/ssh_agent.h>
 #include <ascii-chat/tests/logging.h>
-#include <ascii-chat/crypto/keys.h>
-#include <ascii-chat/common.h>
 #include <sodium.h>
 #include <string.h>
 // =============================================================================
@@ -23,7 +23,8 @@ TEST_CASE("crypto_ssh_agent/check_availability", "[crypto_ssh_agent] [unit]") {
   REQUIRE((available == true || available == false));
 }
 
-TEST_CASE("crypto_ssh_agent/availability_without_env", "[crypto_ssh_agent] [unit]") {
+TEST_CASE("crypto_ssh_agent/availability_without_env",
+          "[crypto_ssh_agent] [unit]") {
   // Temporarily unset SSH_AUTH_SOCK
   const char *original = SAFE_GETENV("SSH_AUTH_SOCK");
   char saved_value[1024] = {0};
@@ -56,12 +57,14 @@ TEST_CASE("crypto_ssh_agent/availability_without_env", "[crypto_ssh_agent] [unit
 // SSH Agent Key Checking Tests
 // =============================================================================
 
-TEST_CASE("crypto_ssh_agent/check_has_key_null_input", "[crypto_ssh_agent] [unit]") {
+TEST_CASE("crypto_ssh_agent/check_has_key_null_input",
+          "[crypto_ssh_agent] [unit]") {
   bool has_key = ssh_agent_has_key(NULL);
   REQUIRE((has_key) == (false));
 }
 
-TEST_CASE("crypto_ssh_agent/check_has_key_valid_key", "[crypto_ssh_agent] [unit]") {
+TEST_CASE("crypto_ssh_agent/check_has_key_valid_key",
+          "[crypto_ssh_agent] [unit]") {
   // Create a test public key
   public_key_t test_key;
   memset(&test_key, 0, sizeof(test_key));
@@ -84,7 +87,8 @@ TEST_CASE("crypto_ssh_agent/check_has_key_valid_key", "[crypto_ssh_agent] [unit]
 // SSH Agent Key Adding Tests
 // =============================================================================
 
-TEST_CASE("crypto_ssh_agent/add_key_null_private_key", "[crypto_ssh_agent] [unit]") {
+TEST_CASE("crypto_ssh_agent/add_key_null_private_key",
+          "[crypto_ssh_agent] [unit]") {
   asciichat_error_t result = ssh_agent_add_key(NULL, "test_path");
   REQUIRE((result) != (ASCIICHAT_OK));
 }
@@ -112,7 +116,8 @@ TEST_CASE("crypto_ssh_agent/add_key_wrong_type", "[crypto_ssh_agent] [unit]") {
   REQUIRE((result) != (ASCIICHAT_OK));
 }
 
-TEST_CASE("crypto_ssh_agent/add_key_without_agent", "[crypto_ssh_agent] [unit]") {
+TEST_CASE("crypto_ssh_agent/add_key_without_agent",
+          "[crypto_ssh_agent] [unit]") {
   // Temporarily unset SSH_AUTH_SOCK to simulate no agent
   const char *original = SAFE_GETENV("SSH_AUTH_SOCK");
   char saved_value[1024] = {0};
@@ -129,7 +134,8 @@ TEST_CASE("crypto_ssh_agent/add_key_without_agent", "[crypto_ssh_agent] [unit]")
   private_key_t test_key;
   memset(&test_key, 0, sizeof(test_key));
   test_key.type = KEY_TYPE_ED25519;
-  SAFE_STRNCPY(test_key.key_comment, "test key", sizeof(test_key.key_comment) - 1);
+  SAFE_STRNCPY(test_key.key_comment, "test key",
+               sizeof(test_key.key_comment) - 1);
 
   // Generate a valid Ed25519 keypair for testing
   unsigned char pk[32], sk[64];
@@ -157,7 +163,8 @@ TEST_CASE("crypto_ssh_agent/add_key_without_agent", "[crypto_ssh_agent] [unit]")
 // Integration Tests (if ssh-agent is available)
 // =============================================================================
 
-TEST_CASE("crypto_ssh_agent/full_workflow_if_agent_available", "[crypto_ssh_agent] [unit]") {
+TEST_CASE("crypto_ssh_agent/full_workflow_if_agent_available",
+          "[crypto_ssh_agent] [unit]") {
   // Skip if agent not available
   if (!ssh_agent_is_available()) {
     SKIP("test skipped");
@@ -168,7 +175,8 @@ TEST_CASE("crypto_ssh_agent/full_workflow_if_agent_available", "[crypto_ssh_agen
   private_key_t test_key;
   memset(&test_key, 0, sizeof(test_key));
   test_key.type = KEY_TYPE_ED25519;
-  SAFE_STRNCPY(test_key.key_comment, "ascii-chat test key", sizeof(test_key.key_comment) - 1);
+  SAFE_STRNCPY(test_key.key_comment, "ascii-chat test key",
+               sizeof(test_key.key_comment) - 1);
 
   unsigned char pk[32], sk[64];
   crypto_sign_keypair(pk, sk);
@@ -183,7 +191,8 @@ TEST_CASE("crypto_ssh_agent/full_workflow_if_agent_available", "[crypto_ssh_agen
   if (result == ASCIICHAT_OK) {
     log_info("Successfully added test key to ssh-agent");
   } else {
-    log_info("Could not add key to ssh-agent (this is normal if OpenSSH not installed)");
+    log_info("Could not add key to ssh-agent (this is normal if OpenSSH not "
+             "installed)");
   }
 
   // Test passes either way - we're verifying the function doesn't crash

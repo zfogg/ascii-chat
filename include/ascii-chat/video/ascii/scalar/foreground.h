@@ -13,9 +13,9 @@
  * @date March 2026
  */
 
-#include <stddef.h>
 #include <ascii-chat/video/rgba/image.h>
 #include <libplatform/terminal.h>
+#include <stddef.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -31,12 +31,15 @@ char *image_print_256color(const image_t *p, const char *palette);
 // 16-color functions
 char *image_print_16color(const image_t *p, const char *palette);
 
-// Truecolor foreground compatibility entry point; shares UTF-8 and RLE handling.
+// Truecolor foreground compatibility entry point; shares UTF-8 and RLE
+// handling.
 char *image_print_color_utf8(const image_t *p, const char *palette);
 
 // 16-color dithered functions
 char *image_print_16color_dithered(const image_t *p, const char *palette);
-char *image_print_16color_dithered_with_background(const image_t *image, bool use_background, const char *palette);
+char *image_print_16color_dithered_with_background(const image_t *image,
+                                                   bool use_background,
+                                                   const char *palette);
 
 /** @} */
 

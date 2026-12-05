@@ -1,8 +1,8 @@
-#include <catch2/catch_test_macros.hpp>
-#include <ascii-chat/tests/logging.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/tests/logging.h>
 #include <ascii-chat/tooling/panic/instrument_log.h>
+#include <catch2/catch_test_macros.hpp>
 #include <libplatform/system.h>
 #include <libplatform/thread.h>
 
@@ -53,7 +53,9 @@ static void make_unique_directory(char *buffer, size_t buffer_size) {
   const uint64_t tid = thread_current_id();
 
   for (int attempt = 0; attempt < 64; ++attempt) {
-    int written = snprintf(buffer, buffer_size, "%s/ascii-instr-test-%d-%" PRIu64 "-%d", base, pid, tid, attempt);
+    int written =
+        snprintf(buffer, buffer_size, "%s/ascii-instr-test-%d-%" PRIu64 "-%d",
+                 base, pid, tid, attempt);
     REQUIRE((written) < ((int)buffer_size));
     if (written < 0) {
       continue;
@@ -77,7 +79,9 @@ static void make_unique_directory(char *buffer, size_t buffer_size) {
 }
 
 #if defined(_WIN32)
-static bool build_windows_search_pattern(char *buffer, size_t capacity, const char *directory, const char *suffix) {
+static bool build_windows_search_pattern(char *buffer, size_t capacity,
+                                         const char *directory,
+                                         const char *suffix) {
   if (buffer == NULL || directory == NULL || suffix == NULL) {
     return false;
   }
@@ -111,7 +115,8 @@ static bool build_windows_search_pattern(char *buffer, size_t capacity, const ch
 static void remove_directory_recursively(const char *path) {
 #if defined(_WIN32)
   char pattern[MAX_PATH];
-  if (build_windows_search_pattern(pattern, sizeof(pattern), path, "*") == false) {
+  if (build_windows_search_pattern(pattern, sizeof(pattern), path, "*") ==
+      false) {
     (void)_rmdir(path);
     return;
   }
@@ -150,7 +155,8 @@ static void remove_directory_recursively(const char *path) {
       }
 
       char target[PATH_MAX];
-      int written = snprintf(target, sizeof(target), "%s/%s", path, entry->d_name);
+      int written =
+          snprintf(target, sizeof(target), "%s/%s", path, entry->d_name);
       if (written < 0 || written >= (int)sizeof(target)) {
         continue;
       }
@@ -163,10 +169,12 @@ static void remove_directory_recursively(const char *path) {
 #endif
 }
 
-static bool find_log_file(const char *directory, char *path_out, size_t path_capacity) {
+static bool find_log_file(const char *directory, char *path_out,
+                          size_t path_capacity) {
 #if defined(_WIN32)
   char pattern[MAX_PATH];
-  if (!build_windows_search_pattern(pattern, sizeof(pattern), directory, "ascii-instr-*.log")) {
+  if (!build_windows_search_pattern(pattern, sizeof(pattern), directory,
+                                    "ascii-instr-*.log")) {
     return false;
   }
 
@@ -178,7 +186,8 @@ static bool find_log_file(const char *directory, char *path_out, size_t path_cap
 
   bool found = false;
   do {
-    int written = snprintf(path_out, path_capacity, "%s/%s", directory, data.name);
+    int written =
+        snprintf(path_out, path_capacity, "%s/%s", directory, data.name);
     if (written >= 0 && written < (int)path_capacity) {
       found = true;
       break;
@@ -204,7 +213,8 @@ static bool find_log_file(const char *directory, char *path_out, size_t path_cap
       continue;
     }
 
-    int written = snprintf(path_out, path_capacity, "%s/%s", directory, entry->d_name);
+    int written =
+        snprintf(path_out, path_capacity, "%s/%s", directory, entry->d_name);
     if (written < 0 || written >= (int)path_capacity) {
       continue;
     }
@@ -248,14 +258,16 @@ static void set_env_variable(const char *key, const char *value) {
 }
 
 static void write_sample_record(const char *file_path) {
-  /* Source-print instrumentation can initialize before a test sets its filters. */
+  /* Source-print instrumentation can initialize before a test sets its filters.
+   */
   asciichat_instr_runtime_global_destroy();
   asciichat_instr_log_line(file_path, 42, "test_function", "value = 42;", 0);
   asciichat_instr_runtime_global_destroy();
 }
 // Use verbose logging with debug level enabled and stdout/stderr not disabled
 
-TEST_CASE("instrument_log/writes_log_with_defaults", "[instrument_log] [unit]") {
+TEST_CASE("instrument_log/writes_log_with_defaults",
+          "[instrument_log] [unit]") {
   char temp_dir[PATH_MAX];
   make_unique_directory(temp_dir, sizeof(temp_dir));
 
@@ -281,7 +293,8 @@ TEST_CASE("instrument_log/writes_log_with_defaults", "[instrument_log] [unit]") 
   clear_filter_environment();
 }
 
-TEST_CASE("instrument_log/include_filter_drops_non_matching_files", "[instrument_log] [unit]") {
+TEST_CASE("instrument_log/include_filter_drops_non_matching_files",
+          "[instrument_log] [unit]") {
   char temp_dir[PATH_MAX];
   make_unique_directory(temp_dir, sizeof(temp_dir));
 
@@ -298,7 +311,8 @@ TEST_CASE("instrument_log/include_filter_drops_non_matching_files", "[instrument
   clear_filter_environment();
 }
 
-TEST_CASE("instrument_log/thread_filter_blocks_unlisted_thread", "[instrument_log] [unit]") {
+TEST_CASE("instrument_log/thread_filter_blocks_unlisted_thread",
+          "[instrument_log] [unit]") {
   char temp_dir[PATH_MAX];
   make_unique_directory(temp_dir, sizeof(temp_dir));
 
@@ -319,7 +333,8 @@ TEST_CASE("instrument_log/thread_filter_blocks_unlisted_thread", "[instrument_lo
   clear_filter_environment();
 }
 
-TEST_CASE("instrument_log/thread_filter_allows_matching_thread", "[instrument_log] [unit]") {
+TEST_CASE("instrument_log/thread_filter_allows_matching_thread",
+          "[instrument_log] [unit]") {
   char temp_dir[PATH_MAX];
   make_unique_directory(temp_dir, sizeof(temp_dir));
 
@@ -349,9 +364,18 @@ TEST_CASE("instrument_log/thread_filter_allows_matching_thread", "[instrument_lo
 
 static void reset_extended_filters(void) {
   static const char *keys[] = {
-      "ASCII_INSTR_SOURCE_PRINT_ONLY",          "ASCII_INSTR_SOURCE_PRINT_FUNCTION_INCLUDE",       "ASCII_INSTR_SOURCE_PRINT_FUNCTION_EXCLUDE",       "ASCII_INSTR_SOURCE_PRINT_INCLUDE_REGEX",
-      "ASCII_INSTR_SOURCE_PRINT_EXCLUDE_REGEX", "ASCII_INSTR_SOURCE_PRINT_FUNCTION_INCLUDE_REGEX", "ASCII_INSTR_SOURCE_PRINT_FUNCTION_EXCLUDE_REGEX", "ASCII_INSTR_SOURCE_PRINT_ENABLE",
-      "ASCII_INSTR_SOURCE_PRINT_RATE",          "ASCII_INSTR_SOURCE_PRINT_ENABLE_COVERAGE",        "ASCII_CHAT_DEBUG_SELF_SOURCE_CODE_LOG_FILE",      "ASCII_CHAT_DEBUG_SELF_SOURCE_CODE_LOG_STDERR",
+      "ASCII_INSTR_SOURCE_PRINT_ONLY",
+      "ASCII_INSTR_SOURCE_PRINT_FUNCTION_INCLUDE",
+      "ASCII_INSTR_SOURCE_PRINT_FUNCTION_EXCLUDE",
+      "ASCII_INSTR_SOURCE_PRINT_INCLUDE_REGEX",
+      "ASCII_INSTR_SOURCE_PRINT_EXCLUDE_REGEX",
+      "ASCII_INSTR_SOURCE_PRINT_FUNCTION_INCLUDE_REGEX",
+      "ASCII_INSTR_SOURCE_PRINT_FUNCTION_EXCLUDE_REGEX",
+      "ASCII_INSTR_SOURCE_PRINT_ENABLE",
+      "ASCII_INSTR_SOURCE_PRINT_RATE",
+      "ASCII_INSTR_SOURCE_PRINT_ENABLE_COVERAGE",
+      "ASCII_CHAT_DEBUG_SELF_SOURCE_CODE_LOG_FILE",
+      "ASCII_CHAT_DEBUG_SELF_SOURCE_CODE_LOG_STDERR",
       "ASCII_INSTR_SOURCE_PRINT_ECHO_STDERR"};
   asciichat_instr_runtime_global_destroy();
   clear_filter_environment();
@@ -359,7 +383,9 @@ static void reset_extended_filters(void) {
     set_env_variable(keys[i], NULL);
 }
 
-TEST_CASE("instrument_log/selector_and_regex_filters_write_only_the_selected_records", "[instrument_log] [unit]") {
+TEST_CASE(
+    "instrument_log/selector_and_regex_filters_write_only_the_selected_records",
+    "[instrument_log] [unit]") {
   const struct {
     const char *key, *value;
     unsigned mask;
@@ -389,18 +415,23 @@ TEST_CASE("instrument_log/selector_and_regex_filters_write_only_the_selected_rec
       {"INCLUDE_REGEX", "[", 15},
 #endif
   };
-  const char *paths[] = {"lib/network/tcp/send.c", "lib/network/udp/recv.c", "lib/audio/mixer.c", "src/common/networker.c"};
-  const char *functions[] = {"send_packet", "receive_packet", "mix_audio", "send_status"};
-  const char *markers[] = {"marker-zero", "marker-one", "marker-two", "marker-three"};
+  const char *paths[] = {"lib/network/tcp/send.c", "lib/network/udp/recv.c",
+                         "lib/audio/mixer.c", "src/common/networker.c"};
+  const char *functions[] = {"send_packet", "receive_packet", "mix_audio",
+                             "send_status"};
+  const char *markers[] = {"marker-zero", "marker-one", "marker-two",
+                           "marker-three"};
   for (size_t c = 0; c < sizeof(cases) / sizeof(*cases); ++c) {
     reset_extended_filters();
     char directory[PATH_MAX], key[128];
     make_unique_directory(directory, sizeof(directory));
     set_env_variable("ASCII_INSTR_SOURCE_PRINT_OUTPUT_DIR", directory);
-    safe_snprintf(key, sizeof(key), "ASCII_INSTR_SOURCE_PRINT_%s", cases[c].key);
+    safe_snprintf(key, sizeof(key), "ASCII_INSTR_SOURCE_PRINT_%s",
+                  cases[c].key);
     set_env_variable(key, cases[c].value);
     for (size_t i = 0; i < 4; ++i)
-      asciichat_instr_log_line(paths[i], (uint32_t)(10 + i), functions[i], markers[i], 0);
+      asciichat_instr_log_line(paths[i], (uint32_t)(10 + i), functions[i],
+                               markers[i], 0);
     asciichat_instr_runtime_global_destroy();
     char path[PATH_MAX], contents[16384] = {0};
     bool found = find_log_file(directory, path, sizeof(path));
@@ -413,13 +444,16 @@ TEST_CASE("instrument_log/selector_and_regex_filters_write_only_the_selected_rec
       contents[length] = 0;
     }
     for (size_t i = 0; i < 4; ++i)
-      REQUIRE((strstr(contents, markers[i]) != NULL) == ((cases[c].mask & (1u << i)) != 0));
+      REQUIRE((strstr(contents, markers[i]) != NULL) ==
+              ((cases[c].mask & (1u << i)) != 0));
     remove_directory_recursively(directory);
   }
   reset_extended_filters();
 }
 
-TEST_CASE("instrument_log/sampling_and_disabled_values_control_persisted_records", "[instrument_log] [unit]") {
+TEST_CASE(
+    "instrument_log/sampling_and_disabled_values_control_persisted_records",
+    "[instrument_log] [unit]") {
   const char *values[] = {"0", "false", "OFF", "  no"};
   for (size_t i = 0; i < sizeof(values) / sizeof(*values); ++i) {
     reset_extended_filters();
@@ -437,7 +471,8 @@ TEST_CASE("instrument_log/sampling_and_disabled_values_control_persisted_records
   make_unique_directory(directory, sizeof(directory));
   set_env_variable("ASCII_INSTR_SOURCE_PRINT_OUTPUT_DIR", directory);
   set_env_variable("ASCII_INSTR_SOURCE_PRINT_RATE", "  3");
-  const char *markers[] = {"sample-A", "sample-B", "sample-C", "sample-D", "sample-E", "sample-F", "sample-G"};
+  const char *markers[] = {"sample-A", "sample-B", "sample-C", "sample-D",
+                           "sample-E", "sample-F", "sample-G"};
   for (size_t i = 0; i < 7; ++i)
     asciichat_instr_log_line("sample.c", 1, "sample", markers[i], 0);
   asciichat_instr_runtime_global_destroy();
@@ -454,7 +489,10 @@ TEST_CASE("instrument_log/sampling_and_disabled_values_control_persisted_records
   reset_extended_filters();
 }
 
-TEST_CASE("instrument_log/custom_trace_files_append_escape_snippets_and_record_program_counters", "[instrument_log] [unit]") {
+TEST_CASE(
+    "instrument_log/"
+    "custom_trace_files_append_escape_snippets_and_record_program_counters",
+    "[instrument_log] [unit]") {
   reset_extended_filters();
   char directory[PATH_MAX], path[PATH_MAX];
   make_unique_directory(directory, sizeof(directory));
@@ -462,10 +500,12 @@ TEST_CASE("instrument_log/custom_trace_files_append_escape_snippets_and_record_p
   set_env_variable("ASCII_CHAT_DEBUG_SELF_SOURCE_CODE_LOG_FILE", path);
   set_env_variable("ASCII_INSTR_SOURCE_PRINT_ENABLE_COVERAGE", "yes");
   REQUIRE(asciichat_instr_coverage_enabled());
-  asciichat_instr_log_line(NULL, 17, NULL, "first\nsecond\rthird\tend", ASCII_INSTR_SOURCE_PRINT_MACRO_EXPANSION);
+  asciichat_instr_log_line(NULL, 17, NULL, "first\nsecond\rthird\tend",
+                           ASCII_INSTR_SOURCE_PRINT_MACRO_EXPANSION);
   asciichat_instr_log_pc((uintptr_t)0x1234);
   asciichat_instr_runtime_global_destroy();
-  asciichat_instr_log_line("append.c", 18, "append", "append-marker", ASCII_INSTR_SOURCE_PRINT_MACRO_INVOCATION);
+  asciichat_instr_log_line("append.c", 18, "append", "append-marker",
+                           ASCII_INSTR_SOURCE_PRINT_MACRO_INVOCATION);
   asciichat_instr_runtime_global_destroy();
   FILE *file = fopen(path, "r");
   REQUIRE((file) != nullptr);
@@ -473,13 +513,16 @@ TEST_CASE("instrument_log/custom_trace_files_append_escape_snippets_and_record_p
   unsigned count = 0;
   while (fgets(line, sizeof(line), file)) {
     if (count == 0) {
-      REQUIRE((strstr(line, "file=<unknown> line=17 func=<unknown> macro=1")) != nullptr);
-      REQUIRE((strstr(line, "snippet=first\\nsecond\\rthird\\tend\n")) != nullptr);
+      REQUIRE((strstr(line, "file=<unknown> line=17 func=<unknown> macro=1")) !=
+              nullptr);
+      REQUIRE((strstr(line, "snippet=first\\nsecond\\rthird\\tend\n")) !=
+              nullptr);
     } else if (count == 1) {
       REQUIRE((strstr(line, "file=__coverage__")) != nullptr);
       REQUIRE((strstr(line, "snippet=pc=0x1234")) != nullptr);
     } else if (count == 2) {
-      REQUIRE((strstr(line, "file=append.c line=18 func=append macro=2 snippet=append-marker")) != nullptr);
+      REQUIRE((strstr(line, "file=append.c line=18 func=append macro=2 "
+                            "snippet=append-marker")) != nullptr);
     }
     ++count;
   }

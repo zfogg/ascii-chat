@@ -1,6 +1,6 @@
+#include <ascii-chat/ui/fps_counter.h>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
-#include <ascii-chat/ui/fps_counter.h>
 
 TEST_CASE("fps_counter/startup_and_rates", "[fps_counter] [unit]") {
   fps_counter_t *counter = fps_counter_create();
@@ -12,7 +12,8 @@ TEST_CASE("fps_counter/startup_and_rates", "[fps_counter] [unit]") {
     uint64_t step = 1000000000ULL / rates[r];
     for (unsigned i = 0; i < 70; i++)
       fps_counter_tick_at(counter, i * step);
-    REQUIRE((fps_counter_get_at(counter, 69 * step)) == Catch::Approx(rates[r]));
+    REQUIRE((fps_counter_get_at(counter, 69 * step)) ==
+            Catch::Approx(rates[r]));
   }
   fps_counter_destroy(counter);
 }
@@ -37,7 +38,8 @@ TEST_CASE("fps_counter/inactivity_and_clock_reset", "[fps_counter] [unit]") {
   fps_counter_destroy(counter);
 }
 
-TEST_CASE("fps_counter/presentation_counts_only_complete_frames", "[fps_counter] [unit]") {
+TEST_CASE("fps_counter/presentation_counts_only_complete_frames",
+          "[fps_counter] [unit]") {
   fps_counter_t *counter = fps_counter_create();
   // Two writes are one presentation, and a failed second write invalidates it.
   for (unsigned i = 0; i < 5; i++) {
@@ -63,14 +65,17 @@ TEST_CASE("fps_counter/presentation_counts_only_complete_frames", "[fps_counter]
   fps_counter_destroy(counter);
 }
 
-TEST_CASE("fps_counter/acquired_frame_ids_exclude_redraws_and_failed_presentations", "[fps_counter] [unit]") {
+TEST_CASE(
+    "fps_counter/acquired_frame_ids_exclude_redraws_and_failed_presentations",
+    "[fps_counter] [unit]") {
   fps_counter_t *counter = fps_counter_create();
   for (unsigned i = 0; i < 3; ++i) {
     REQUIRE(fps_counter_frame_begin_id(counter, i + 1));
     fps_counter_write_begin(counter);
     fps_counter_write_end(counter, true);
     fps_counter_frame_end(counter, i * 100000000ULL);
-    // Identical pixels in a new acquired frame still count; reusing an ID does not.
+    // Identical pixels in a new acquired frame still count; reusing an ID does
+    // not.
     REQUIRE(!(fps_counter_frame_begin_id(counter, i + 1)));
     fps_counter_write_begin(counter);
     fps_counter_write_end(counter, true);

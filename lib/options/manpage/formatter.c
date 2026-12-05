@@ -11,8 +11,8 @@
 #define OPTIONS_MANPAGE_FORMATTER_DATE_BUFFER_SIZE 32
 #define OPTIONS_MANPAGE_FORMATTER_FULL_NAME_BUFFER_SIZE 256
 
-#include <ascii-chat/options/manpage/formatter.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/options/manpage/formatter.h>
 #include <libplatform/system.h>
 #include <stdio.h>
 #include <string.h>
@@ -76,7 +76,9 @@ void manpage_fmt_write_text(FILE *f, const char *text) {
   }
 }
 
-void manpage_fmt_write_title(FILE *f, const char *program_name, const char *mode_name, const char *brief_description) {
+void manpage_fmt_write_title(FILE *f, const char *program_name,
+                             const char *mode_name,
+                             const char *brief_description) {
   if (!f || !program_name || !brief_description) {
     return;
   }
@@ -90,14 +92,16 @@ void manpage_fmt_write_title(FILE *f, const char *program_name, const char *mode
   // Build full program name (e.g., "ascii-chat-server" or just "ascii-chat")
   char full_name[OPTIONS_MANPAGE_FORMATTER_FULL_NAME_BUFFER_SIZE];
   if (mode_name) {
-    safe_snprintf(full_name, sizeof(full_name), "%s-%s", program_name, mode_name);
+    safe_snprintf(full_name, sizeof(full_name), "%s-%s", program_name,
+                  mode_name);
   } else {
     safe_snprintf(full_name, sizeof(full_name), "%s", program_name);
   }
 
   // .TH NAME SECTION DATE SOURCE MANUAL
   // Section 1 = user commands, 5 = file formats
-  fprintf(f, ".TH %s 1 \"%s\" \"%s\" \"User Commands\"\n", full_name, date_str, program_name);
+  fprintf(f, ".TH %s 1 \"%s\" \"%s\" \"User Commands\"\n", full_name, date_str,
+          program_name);
   fprintf(f, ".SH NAME\n");
   fprintf(f, ".B %s\n", full_name);
   fprintf(f, "\\- %s\n", manpage_fmt_escape_groff(brief_description));

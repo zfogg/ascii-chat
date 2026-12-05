@@ -1,5 +1,5 @@
-#include <recast/defer.h>
 #include <ascii-chat/stats/runtime.h>
+#include <recast/defer.h>
 
 /**
  * @file video_frame.c
@@ -7,14 +7,14 @@
  * @brief 🎬 Video frame buffer management for client-specific ASCII rendering
  */
 
-#include <ascii-chat/video/rgba/video_frame.h>
-#include <ascii-chat/common.h>
 #include <ascii-chat/asciichat_errno.h> // For asciichat_errno system
-#include <ascii-chat/debug/named.h>
 #include <ascii-chat/buffer.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/debug/named.h>
 #include <ascii-chat/util/time.h>
-#include <string.h>
+#include <ascii-chat/video/rgba/video_frame.h>
 #include <stdlib.h>
+#include <string.h>
 
 video_frame_buffer_t *video_frame_buffer_create(const char *client_id) {
   if (client_id == 0) {
@@ -22,7 +22,8 @@ video_frame_buffer_t *video_frame_buffer_create(const char *client_id) {
     return NULL;
   }
 
-  SAFE_CALLOC_DEFER_FREE(vfb, 1, sizeof(video_frame_buffer_t), video_frame_buffer_t *);
+  SAFE_CALLOC_DEFER_FREE(vfb, 1, sizeof(video_frame_buffer_t),
+                         video_frame_buffer_t *);
 
   // Copy client_id string - we own this memory now
   // (caller's client_id may be a stack variable that goes out of scope)
@@ -32,9 +33,11 @@ video_frame_buffer_t *video_frame_buffer_create(const char *client_id) {
     SET_ERRNO(ERROR_MEMORY, "Failed to allocate memory for client_id copy");
     return NULL;
   }
-  asciichat_error_t strcpy_result = SAFE_STRCPY(client_id_copy, client_id_len, client_id);
+  asciichat_error_t strcpy_result =
+      SAFE_STRCPY(client_id_copy, client_id_len, client_id);
   if (strcpy_result != ASCIICHAT_OK) {
-    log_error("Failed to copy client_id: %s", asciichat_error_format(NULL, strcpy_result));
+    log_error("Failed to copy client_id: %s",
+              asciichat_error_format(NULL, strcpy_result));
     return NULL;
   }
   vfb->client_id = client_id_copy;
@@ -58,10 +61,12 @@ video_frame_buffer_t *video_frame_buffer_create(const char *client_id) {
   memset(vfb->frames[1].data, 0, frame_size);
 
   // Initialize synchronization
-  log_info("VFB_MUTEX_INIT_START: About to init mutex for client_id=%s", client_id);
+  log_info("VFB_MUTEX_INIT_START: About to init mutex for client_id=%s",
+           client_id);
   if (mutex_init(&vfb->swap_mutex, "video_frame_swap") != 0) {
     log_error("VFB_MUTEX_INIT_FAILED: mutex_init returned error");
-    SET_ERRNO(ERROR_PLATFORM_INIT, "Failed to initialize mutex for video frame buffer");
+    SET_ERRNO(ERROR_PLATFORM_INIT,
+              "Failed to initialize mutex for video frame buffer");
     return NULL;
   }
   log_info("VFB_MUTEX_INIT_DONE: mutex initialized successfully");
@@ -72,19 +77,29 @@ video_frame_buffer_t *video_frame_buffer_create(const char *client_id) {
   atomic_store_u64(&vfb->total_frames_dropped, 0);
   atomic_store_u64(&vfb->last_frame_sequence, 0);
 
-  log_debug("Created video frame buffer for client %s with double buffering", client_id);
+  log_debug("Created video frame buffer for client %s with double buffering",
+            client_id);
 
   // DEBUG: Final state check
-  log_info("VFB_FINAL: vfb=%p, back_buffer=%p (should be %p), frames[0].data=%p, frames[1].data=%p, allocated_size=%zu", (void *)vfb, (void *)vfb->back_buffer, (void *)&vfb->frames[1],
-           (void *)vfb->frames[0].data, (void *)vfb->frames[1].data, vfb->allocated_buffer_size);
+  log_info("VFB_FINAL: vfb=%p, back_buffer=%p (should be %p), "
+           "frames[0].data=%p, frames[1].data=%p, allocated_size=%zu",
+           (void *)vfb, (void *)vfb->back_buffer, (void *)&vfb->frames[1],
+           (void *)vfb->frames[0].data, (void *)vfb->frames[1].data,
+           vfb->allocated_buffer_size);
 
   NAMED_REGISTER_VIDEO_FRAME_BUFFER(vfb, "buffer", NULL);
 
   // Register atomic fields with descriptive names - vfb is their parent
-  NAMED_REGISTER_ATOMIC(&vfb->new_frame_available, "new_frame_available_flag", (uintptr_t)(const void *)(vfb));
-  NAMED_REGISTER_ATOMIC(&vfb->total_frames_received, "total_frames_received_counter", (uintptr_t)(const void *)(vfb));
-  NAMED_REGISTER_ATOMIC(&vfb->total_frames_dropped, "total_frames_dropped_counter", (uintptr_t)(const void *)(vfb));
-  NAMED_REGISTER_ATOMIC(&vfb->last_frame_sequence, "last_frame_sequence_number", (uintptr_t)(const void *)(vfb));
+  NAMED_REGISTER_ATOMIC(&vfb->new_frame_available, "new_frame_available_flag",
+                        (uintptr_t)(const void *)(vfb));
+  NAMED_REGISTER_ATOMIC(&vfb->total_frames_received,
+                        "total_frames_received_counter",
+                        (uintptr_t)(const void *)(vfb));
+  NAMED_REGISTER_ATOMIC(&vfb->total_frames_dropped,
+                        "total_frames_dropped_counter",
+                        (uintptr_t)(const void *)(vfb));
+  NAMED_REGISTER_ATOMIC(&vfb->last_frame_sequence, "last_frame_sequence_number",
+                        (uintptr_t)(const void *)(vfb));
 
   defer_cancel(second_frame);
   defer_cancel(first_frame);
@@ -149,12 +164,16 @@ void video_frame_commit(video_frame_buffer_t *vfb) {
   // to readers. Checking front_buffer before taking this mutex races with a
   // reader consuming the previous frame and with another commit swapping it.
   mutex_lock(&vfb->swap_mutex);
-  if (atomic_load_bool(&vfb->new_frame_available) && vfb->front_buffer->size > 0) {
+  if (atomic_load_bool(&vfb->new_frame_available) &&
+      vfb->front_buffer->size > 0) {
     uint64_t drops = atomic_fetch_add_u64(&vfb->total_frames_dropped, 1) + 1;
     stats_counter_add(stats_runtime_scope(), STATS_COUNTER_FRAMES_DROPPED, 1);
     stats_counter_add(stats_runtime_scope(), STATS_COUNTER_QUEUE_DROPS, 1);
     if (drops == 1 || drops % 100 == 0) {
-      log_dev_every(4500 * US_PER_MS_INT, "Dropping frame for client %s (reader too slow, total drops: %llu)", vfb->client_id, (unsigned long long)drops);
+      log_dev_every(
+          4500 * US_PER_MS_INT,
+          "Dropping frame for client %s (reader too slow, total drops: %llu)",
+          vfb->client_id, (unsigned long long)drops);
     }
   }
   video_frame_t *temp = vfb->front_buffer;
@@ -199,7 +218,8 @@ const video_frame_t *video_frame_peek_latest(video_frame_buffer_t *vfb) {
   return result;
 }
 
-void video_frame_get_stats(video_frame_buffer_t *vfb, video_frame_stats_t *stats) {
+void video_frame_get_stats(video_frame_buffer_t *vfb,
+                           video_frame_stats_t *stats) {
   if (!vfb || !stats) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Video frame buffer or stats is NULL");
     return;
@@ -211,14 +231,17 @@ void video_frame_get_stats(video_frame_buffer_t *vfb, video_frame_stats_t *stats
 
   stats->total_frames = atomic_load_u64(&vfb->total_frames_received);
   stats->dropped_frames = atomic_load_u64(&vfb->total_frames_dropped);
-  stats->drop_rate = (stats->total_frames > 0) ? (float)stats->dropped_frames / (float)stats->total_frames : 0.0f;
+  stats->drop_rate = (stats->total_frames > 0) ? (float)stats->dropped_frames /
+                                                     (float)stats->total_frames
+                                               : 0.0f;
   stats->avg_decode_time_ns = atomic_load_u64(&vfb->avg_decode_time_ns);
   stats->avg_render_time_ns = atomic_load_u64(&vfb->avg_render_time_ns);
 }
 
 // Simple frame swap implementation for basic cases
 simple_frame_swap_t *simple_frame_swap_create(void) {
-  simple_frame_swap_t *sfs = SAFE_CALLOC(1, sizeof(simple_frame_swap_t), simple_frame_swap_t *);
+  simple_frame_swap_t *sfs =
+      SAFE_CALLOC(1, sizeof(simple_frame_swap_t), simple_frame_swap_t *);
 
   // Pre-allocate both frames
   const size_t frame_size = (size_t)MAX_FRAME_BUFFER_SIZE;
@@ -241,7 +264,8 @@ void simple_frame_swap_destroy(simple_frame_swap_t *sfs) {
   SAFE_FREE(sfs);
 }
 
-void simple_frame_swap_update(simple_frame_swap_t *sfs, const void *data, size_t size) {
+void simple_frame_swap_update(simple_frame_swap_t *sfs, const void *data,
+                              size_t size) {
   if (!sfs || !data) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Simple frame swap or data is NULL");
     return;
@@ -271,5 +295,6 @@ const video_frame_t *simple_frame_swap_get(simple_frame_swap_t *sfs) {
     return NULL;
   }
   uintptr_t frame_ptr = atomic_load_u64(&sfs->current_frame);
-  return (const video_frame_t *)(void *)frame_ptr; // NOLINT(bugprone-casting-through-void,performance-no-int-to-ptr)
+  return (const video_frame_t *)(void *)
+      frame_ptr; // NOLINT(bugprone-casting-through-void,performance-no-int-to-ptr)
 }

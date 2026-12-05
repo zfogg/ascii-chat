@@ -1,10 +1,11 @@
-#include <ascii-chat/video/ascii/common.h>
-#include <ascii-chat/video/ascii/simd/dispatch.h>
-#include <ascii-chat/video/ascii/simd/cells.h>
-#include <string.h>
 #include <arm_sve.h>
+#include <ascii-chat/video/ascii/common.h>
+#include <ascii-chat/video/ascii/simd/cells.h>
+#include <ascii-chat/video/ascii/simd/dispatch.h>
+#include <string.h>
 
-int glyph_shape_correlation_sve(const int16_t samples[16], const int16_t mask[16]) {
+int glyph_shape_correlation_sve(const int16_t samples[16],
+                                const int16_t mask[16]) {
   int sum = 0;
   for (uint64_t i = 0; i < 16; i += svcntw()) {
     svbool_t active = svwhilelt_b32(i, (uint64_t)16);
@@ -18,7 +19,8 @@ void simd_luminance_sve(const uint8_t *rgb, uint8_t *out, size_t width) {
   const rgb_pixel_t *row = (const rgb_pixel_t *)rgb;
   size_t x = 0;
   while (x < width) {
-    // Widening consumes half the byte lanes; predicate the active halfword lanes.
+    // Widening consumes half the byte lanes; predicate the active halfword
+    // lanes.
     size_t process_count = width - x < svcnth() ? width - x : svcnth();
     svbool_t pg_active = svwhilelt_b8((uint64_t)0, (uint64_t)process_count);
     // Retain the renderer's channel scratch layout before widening arithmetic.
@@ -48,8 +50,8 @@ void simd_luminance_sve(const uint8_t *rgb, uint8_t *out, size_t width) {
     luma = svadd_n_u16_x(svptrue_b16(), luma, LUMA_THRESHOLD);
     luma = svlsr_n_u16_x(svptrue_b16(), luma, 8);
 
-    // Store u16 luminance values (SVE1 compatible - no SVE2 narrowing intrinsics)
-    // After right-shift by 8, values are already in 0-255 range
+    // Store u16 luminance values (SVE1 compatible - no SVE2 narrowing
+    // intrinsics) After right-shift by 8, values are already in 0-255 range
     uint16_t luma_temp[256];
     svst1_u16(svptrue_b16(), luma_temp, luma);
 

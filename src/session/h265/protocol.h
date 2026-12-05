@@ -5,14 +5,15 @@
  * @brief H.265 codec transport protocol definitions
  */
 
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 
 /**
- * @brief For h265 packet header, this is the live record that ties `type`, `client_id`, `frame_num`, `flags` together.
- * The owning code creates it, updates it while work is active, and releases its handles and pointed-to storage before
- * freeing the record. H.265 frame packet type identifier Maps to PACKET_TYPE_IMAGE_FRAME_H265 (3002) from
- * network/packet.h
+ * @brief For h265 packet header, this is the live record that ties `type`,
+ * `client_id`, `frame_num`, `flags` together. The owning code creates it,
+ * updates it while work is active, and releases its handles and pointed-to
+ * storage before freeing the record. H.265 frame packet type identifier Maps to
+ * PACKET_TYPE_IMAGE_FRAME_H265 (3002) from network/packet.h
  */
 #define H265_PACKET_TYPE PACKET_TYPE_IMAGE_FRAME_H265
 
@@ -21,7 +22,8 @@
  * Embedded in network packets for codec frames
  *
  * Layout:
- *   [type: u8][client_id: u32][frame_num: u32][flags: u8][reserved: u8][payload...]
+ *   [type: u8][client_id: u32][frame_num: u32][flags: u8][reserved:
+ * u8][payload...]
  */
 typedef struct {
   uint8_t type;       // PACKET_TYPE_IMAGE_FRAME_H265

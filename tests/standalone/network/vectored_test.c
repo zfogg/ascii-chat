@@ -11,7 +11,8 @@ int main(int argc, char **argv) {
     log_destroy();
     return 0;
   }
-  if (argc > 1 && (strcmp(argv[1], "--serve") == 0 || strcmp(argv[1], "--peer") == 0)) {
+  if (argc > 1 &&
+      (strcmp(argv[1], "--serve") == 0 || strcmp(argv[1], "--peer") == 0)) {
     peer_mode(argc, argv);
     socket_cleanup();
     log_destroy();
@@ -24,7 +25,8 @@ int main(int argc, char **argv) {
   }
   bool assembled_only = argc > 2 && strcmp(argv[2], "assembled") == 0;
   bool vectored_only = argc > 2 && strcmp(argv[2], "vectored") == 0;
-  size_t sizes[] = {0, 256, 4096, 65536, CRYPTO_MAX_PLAINTEXT_SIZE - sizeof(packet_header_t)};
+  size_t sizes[] = {0, 256, 4096, 65536,
+                    CRYPTO_MAX_PLAINTEXT_SIZE - sizeof(packet_header_t)};
   for (size_t i = 0; i < sizeof(sizes) / sizeof(sizes[0]); ++i) {
     for (int encrypted = 0; encrypted < 2; ++encrypted) {
       if (!assembled_only)

@@ -690,7 +690,6 @@ runs:
         & (Join-Path $build 'ascii-llvm-dev-probe.exe') --check
         if ($LASTEXITCODE -ne 0) { throw 'LLVM development probe failed to run' }
 
-
     - name: Verify LLVM development libraries (Unix)
       if: inputs.os == 'ubuntu' || inputs.os == 'macos'
       shell: bash

@@ -160,7 +160,7 @@ stunclient stun.ascii-chat.com 3478
 ```bash
 # Using turnutils_uclient (included in coturn)
 docker exec -it ascii-chat-coturn turnutils_uclient \
-  -v turn.ascii-chat.com
+	-v turn.ascii-chat.com
 ```
 
 ### Test from Browser

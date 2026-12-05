@@ -37,12 +37,13 @@ namespace ascii_query {
  * @brief Parsed HTTP request
  */
 struct HttpRequest {
-  std::string method;                                   ///< GET, POST, etc.
-  std::string path;                                     ///< Request path (without query string)
-  std::string query_string;                             ///< Query string (after ?)
+  std::string method;       ///< GET, POST, etc.
+  std::string path;         ///< Request path (without query string)
+  std::string query_string; ///< Query string (after ?)
   std::unordered_map<std::string, std::string> headers; ///< Request headers
-  std::unordered_map<std::string, std::string> params;  ///< Parsed query parameters
-  std::string body;                                     ///< Request body
+  std::unordered_map<std::string, std::string>
+      params;       ///< Parsed query parameters
+  std::string body; ///< Request body
 
   /**
    * @brief Get a query parameter value
@@ -50,7 +51,8 @@ struct HttpRequest {
    * @param default_value Default if not found
    * @return Parameter value or default
    */
-  [[nodiscard]] std::string param(const std::string &name, const std::string &default_value = "") const {
+  [[nodiscard]] std::string param(const std::string &name,
+                                  const std::string &default_value = "") const {
     auto it = params.find(name);
     return (it != params.end()) ? it->second : default_value;
   }
@@ -70,7 +72,8 @@ struct HttpRequest {
    * @param default_value Default if not found or not a number
    * @return Parameter value or default
    */
-  [[nodiscard]] int paramInt(const std::string &name, int default_value = 0) const {
+  [[nodiscard]] int paramInt(const std::string &name,
+                             int default_value = 0) const {
     auto it = params.find(name);
     if (it == params.end())
       return default_value;
@@ -87,7 +90,8 @@ struct HttpRequest {
    * @param default_value Default if not found
    * @return Header value or default
    */
-  [[nodiscard]] std::string header(const std::string &name, const std::string &default_value = "") const;
+  [[nodiscard]] std::string header(const std::string &name,
+                                   const std::string &default_value = "") const;
 };
 
 /**
@@ -100,12 +104,16 @@ struct HttpResponse {
   std::string body;
 
   HttpResponse() = default;
-  HttpResponse(int code, std::string text, std::string content_type, std::string response_body) : status_code(code), status_text(std::move(text)), body(std::move(response_body)) {
+  HttpResponse(int code, std::string text, std::string content_type,
+               std::string response_body)
+      : status_code(code), status_text(std::move(text)),
+        body(std::move(response_body)) {
     headers["Content-Type"] = std::move(content_type);
   }
 
   // Convenience constructors
-  static HttpResponse ok(const std::string &content_type, const std::string &body) {
+  static HttpResponse ok(const std::string &content_type,
+                         const std::string &body) {
     return HttpResponse(200, "OK", content_type, body);
   }
 
@@ -122,15 +130,19 @@ struct HttpResponse {
   }
 
   static HttpResponse notFound(const std::string &message = "Not Found") {
-    return HttpResponse(404, "Not Found", "application/json", R"({"error":")" + json::escape(message) + R"("})");
+    return HttpResponse(404, "Not Found", "application/json",
+                        R"({"error":")" + json::escape(message) + R"("})");
   }
 
   static HttpResponse badRequest(const std::string &message = "Bad Request") {
-    return HttpResponse(400, "Bad Request", "application/json", R"({"error":")" + json::escape(message) + R"("})");
+    return HttpResponse(400, "Bad Request", "application/json",
+                        R"({"error":")" + json::escape(message) + R"("})");
   }
 
-  static HttpResponse serverError(const std::string &message = "Internal Server Error") {
-    return HttpResponse(500, "Internal Server Error", "application/json", R"({"error":")" + json::escape(message) + R"("})");
+  static HttpResponse
+  serverError(const std::string &message = "Internal Server Error") {
+    return HttpResponse(500, "Internal Server Error", "application/json",
+                        R"({"error":")" + json::escape(message) + R"("})");
   }
 
   static HttpResponse noContent() {
@@ -174,7 +186,8 @@ public:
    * @param path URL path (exact match)
    * @param handler Handler function
    */
-  void addRoute(const std::string &method, const std::string &path, RouteHandler handler);
+  void addRoute(const std::string &method, const std::string &path,
+                RouteHandler handler);
 
   /**
    * @brief Set a default handler for unmatched routes
@@ -197,23 +210,17 @@ public:
   /**
    * @brief Check if server is running
    */
-  [[nodiscard]] bool isRunning() const {
-    return running_;
-  }
+  [[nodiscard]] bool isRunning() const { return running_; }
 
   /**
    * @brief Get the port the server is listening on
    */
-  [[nodiscard]] uint16_t port() const {
-    return port_;
-  }
+  [[nodiscard]] uint16_t port() const { return port_; }
 
   /**
    * @brief Get the last error message
    */
-  [[nodiscard]] const std::string &lastError() const {
-    return last_error_;
-  }
+  [[nodiscard]] const std::string &lastError() const { return last_error_; }
 
   /**
    * @brief Process one request (blocking)
@@ -242,7 +249,8 @@ private:
   void serverLoop();
   void handleClient(int client_socket);
   bool parseRequest(const std::string &raw, HttpRequest &request);
-  void parseQueryString(const std::string &query, std::unordered_map<std::string, std::string> &params);
+  void parseQueryString(const std::string &query,
+                        std::unordered_map<std::string, std::string> &params);
   std::string urlDecode(const std::string &str);
   RouteHandler findHandler(const std::string &method, const std::string &path);
 };

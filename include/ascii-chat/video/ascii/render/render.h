@@ -1,9 +1,9 @@
 #pragma once
 
-#include <ascii-chat/video/rgba/image.h>
 #include <ascii-chat/video/ascii/output_buffer.h>
-#include <ascii-chat/video/ascii/simd/cells.h>
 #include <ascii-chat/video/ascii/render/types.h>
+#include <ascii-chat/video/ascii/simd/cells.h>
+#include <ascii-chat/video/rgba/image.h>
 
 typedef struct image image_t;
 
@@ -14,26 +14,34 @@ typedef struct image image_t;
  * The returned buffer is owned by the caller and freed with SAFE_FREE.
  * ISA entry points select their vector stages; callers must check CPU support.
  */
-typedef enum { ASCII_COLOR_NONE, ASCII_COLOR_16, ASCII_COLOR_256, ASCII_COLOR_TRUE } ascii_color_t;
+typedef enum {
+  ASCII_COLOR_NONE,
+  ASCII_COLOR_16,
+  ASCII_COLOR_256,
+  ASCII_COLOR_TRUE
+} ascii_color_t;
 
-/** Rendering parameters; the caller retains ownership of palette and backend. */
+/** Rendering parameters; the caller retains ownership of palette and backend.
+ */
 typedef struct {
   ascii_renderer_t kind;
   ascii_color_t color;
   const char *palette;
-  const simd_cells_t *backend; /**< Optional; NULL selects the current SIMD backend. */
+  const simd_cells_t
+      *backend; /**< Optional; NULL selects the current SIMD backend. */
   bool background;
   bool dither;
 } ascii_render_options_t;
 
 /**
- * Render an image using the chosen renderer. The caller frees the returned text.
- * Luminance maps one input pixel to one terminal cell. Glyph matching consumes
- * an 8×8 pixel region per cell and requires both image dimensions to be positive
- * multiples of eight. Callers select and scale the input to their desired cell
- * dimensions before calling this function.
+ * Render an image using the chosen renderer. The caller frees the returned
+ * text. Luminance maps one input pixel to one terminal cell. Glyph matching
+ * consumes an 8×8 pixel region per cell and requires both image dimensions to
+ * be positive multiples of eight. Callers select and scale the input to their
+ * desired cell dimensions before calling this function.
  */
-char *ascii_render_image(const image_t *image, const ascii_render_options_t *options);
+char *ascii_render_image(const image_t *image,
+                         const ascii_render_options_t *options);
 /** Check whether a renderer accepts a nonempty palette. */
 bool ascii_render_palette_supported(ascii_renderer_t kind, const char *palette);
 
@@ -43,13 +51,21 @@ bool ascii_render_palette_supported(ascii_renderer_t kind, const char *palette);
 extern "C" {
 #endif
 
-char *ascii_render(const image_t *image, const char *palette, ascii_color_t color, bool background, bool dither, const simd_cells_t *ops);
+char *ascii_render(const image_t *image, const char *palette,
+                   ascii_color_t color, bool background, bool dither,
+                   const simd_cells_t *ops);
 
-char *ascii_render_glyph_match(const image_t *image, ascii_color_t color, const simd_cells_t *ops, const char *palette);
-char *ascii_render_glyph_match_mode(const image_t *image, ascii_color_t color, const simd_cells_t *ops, const char *palette, bool background);
+char *ascii_render_glyph_match(const image_t *image, ascii_color_t color,
+                               const simd_cells_t *ops, const char *palette);
+char *ascii_render_glyph_match_mode(const image_t *image, ascii_color_t color,
+                                    const simd_cells_t *ops,
+                                    const char *palette, bool background);
 
-/** Two source rows per terminal row; the supplied backend processes both rows. */
-char *ascii_render_halfblocks(const uint8_t *rgb, int width, int height, int stride_bytes, ascii_color_t color, const simd_cells_t *ops);
+/** Two source rows per terminal row; the supplied backend processes both rows.
+ */
+char *ascii_render_halfblocks(const uint8_t *rgb, int width, int height,
+                              int stride_bytes, ascii_color_t color,
+                              const simd_cells_t *ops);
 
 /** Internal one-shot output target, consumed by the next frame initializer.
  * Returns the prior target so capability conversion can restore its scope.

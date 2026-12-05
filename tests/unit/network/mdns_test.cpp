@@ -14,12 +14,13 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <ascii-chat/common.h>
 #include <ascii-chat/network/mdns/mdns.h>
 #include <ascii-chat/tests/logging.h>
-#include <ascii-chat/common.h>
 
 // Static callback for query tests (must be at file scope, not inside Test())
-static void dummy_callback(const asciichat_mdns_discovery_t *discovery, void *user_data) {
+static void dummy_callback(const asciichat_mdns_discovery_t *discovery,
+                           void *user_data) {
   (void)discovery;
   (void)user_data;
 }
@@ -112,7 +113,8 @@ TEST_CASE("mdns/query_initializes_successfully", "[mdns] [unit]") {
   asciichat_mdns_t *mdns = asciichat_mdns_init();
   REQUIRE((mdns) != nullptr);
 
-  asciichat_error_t result = asciichat_mdns_query(mdns, "_test._tcp.local", dummy_callback, NULL);
+  asciichat_error_t result =
+      asciichat_mdns_query(mdns, "_test._tcp.local", dummy_callback, NULL);
   if (result != ASCIICHAT_OK) {
     asciichat_mdns_destroy(mdns);
     SKIP("test skipped");
@@ -129,7 +131,8 @@ TEST_CASE("mdns/query_with_empty_service_type_fails", "[mdns] [unit]") {
   asciichat_mdns_t *mdns = asciichat_mdns_init();
   REQUIRE((mdns) != nullptr);
 
-  asciichat_error_t result = asciichat_mdns_query(mdns, "", dummy_callback, NULL);
+  asciichat_error_t result =
+      asciichat_mdns_query(mdns, "", dummy_callback, NULL);
   REQUIRE((result) != (ASCIICHAT_OK));
 
   asciichat_mdns_destroy(mdns);
@@ -207,26 +210,34 @@ typedef struct {
   void *context;
 } mdns_fixture_ref_t;
 extern mdns_fixture_ref_t mdns_fixture_refs[3];
-extern unsigned mdns_fixture_fault, mdns_fixture_callbacks, mdns_fixture_closed_refs;
+extern unsigned mdns_fixture_fault, mdns_fixture_callbacks,
+    mdns_fixture_closed_refs;
 void mdns_fixture_reset(void);
 void *mdns_fixture_context_create(void);
-asciichat_error_t mdns_fixture_query(asciichat_mdns_t *, const char *, asciichat_mdns_discovery_callback_fn, void *);
+asciichat_error_t mdns_fixture_query(asciichat_mdns_t *, const char *,
+                                     asciichat_mdns_discovery_callback_fn,
+                                     void *);
 asciichat_error_t mdns_fixture_update(asciichat_mdns_t *, int);
 void mdns_fixture_destroy(asciichat_mdns_t *);
 int mdns_fixture_get_socket(asciichat_mdns_t *);
 }
 static asciichat_mdns_discovery_t received;
-static void capture_bonjour(const asciichat_mdns_discovery_t *found, void *context) {
+static void capture_bonjour(const asciichat_mdns_discovery_t *found,
+                            void *context) {
   received = *found;
   ++mdns_fixture_callbacks;
   REQUIRE(context == &received);
 }
-TEST_CASE("mdns/bonjour_browse_resolves_address_metadata_and_closes_every_handle", "[mdns] [unit]") {
+TEST_CASE(
+    "mdns/bonjour_browse_resolves_address_metadata_and_closes_every_handle",
+    "[mdns] [unit]") {
   mdns_fixture_reset();
   mdns_fixture_fault = 0;
-  auto *context = static_cast<asciichat_mdns_t *>(mdns_fixture_context_create());
+  auto *context =
+      static_cast<asciichat_mdns_t *>(mdns_fixture_context_create());
   REQUIRE(context != nullptr);
-  REQUIRE(mdns_fixture_query(context, "_ascii-chat._tcp.local.", capture_bonjour, &received) == ASCIICHAT_OK);
+  REQUIRE(mdns_fixture_query(context, "_ascii-chat._tcp.local.",
+                             capture_bonjour, &received) == ASCIICHAT_OK);
   REQUIRE(mdns_fixture_get_socket(context) == 10);
   for (unsigned i = 0; i < 4; ++i)
     REQUIRE(mdns_fixture_update(context, 10) == ASCIICHAT_OK);
@@ -235,24 +246,31 @@ TEST_CASE("mdns/bonjour_browse_resolves_address_metadata_and_closes_every_handle
   REQUIRE(std::strcmp(received.host, "fixture.local.") == 0);
   mdns_fixture_destroy(context);
 }
-TEST_CASE("mdns/bonjour_failures_preserve_context_and_release_partial_queries", "[mdns] [unit]") {
+TEST_CASE("mdns/bonjour_failures_preserve_context_and_release_partial_queries",
+          "[mdns] [unit]") {
   for (mdns_fixture_fault = 1; mdns_fixture_fault <= 9; ++mdns_fixture_fault) {
     mdns_fixture_reset();
-    auto *context = static_cast<asciichat_mdns_t *>(mdns_fixture_context_create());
+    auto *context =
+        static_cast<asciichat_mdns_t *>(mdns_fixture_context_create());
     REQUIRE(context != nullptr);
-    auto result = mdns_fixture_query(context, "_ascii-chat._tcp.local", capture_bonjour, &received);
+    auto result = mdns_fixture_query(context, "_ascii-chat._tcp.local",
+                                     capture_bonjour, &received);
     for (unsigned i = 0; i < 4 && result == ASCIICHAT_OK; ++i)
       result = mdns_fixture_update(context, 10);
     REQUIRE(result == ERROR_NETWORK);
     mdns_fixture_destroy(context);
   }
 }
-TEST_CASE("mdns/disappearing_bonjour_records_do_not_abort_other_discoveries", "[mdns] [unit]") {
-  for (mdns_fixture_fault = 10; mdns_fixture_fault <= 13; ++mdns_fixture_fault) {
+TEST_CASE("mdns/disappearing_bonjour_records_do_not_abort_other_discoveries",
+          "[mdns] [unit]") {
+  for (mdns_fixture_fault = 10; mdns_fixture_fault <= 13;
+       ++mdns_fixture_fault) {
     mdns_fixture_reset();
-    auto *context = static_cast<asciichat_mdns_t *>(mdns_fixture_context_create());
+    auto *context =
+        static_cast<asciichat_mdns_t *>(mdns_fixture_context_create());
     REQUIRE(context != nullptr);
-    REQUIRE(mdns_fixture_query(context, "_ascii-chat._tcp.local", capture_bonjour, &received) == ASCIICHAT_OK);
+    REQUIRE(mdns_fixture_query(context, "_ascii-chat._tcp.local",
+                               capture_bonjour, &received) == ASCIICHAT_OK);
     for (unsigned i = 0; i < 4; ++i)
       REQUIRE(mdns_fixture_update(context, 10) == ASCIICHAT_OK);
     mdns_fixture_destroy(context);

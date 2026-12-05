@@ -11,12 +11,12 @@ Run commands from the repository root unless stated otherwise. Read `AGENTS.md`,
 
 | Type                  | Use for                                                                                                   | Location                                           |
 | --------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Catch2 unit            | Isolated API behavior, boundaries, ownership, validation/error paths                                      | `tests/unit/`                                      |
-| Catch2 integration     | Interacting subsystems, handshakes, network/session lifecycles                                            | C++ files in `tests/integration/`                  |
-| Catch2 benchmarks      | Rendering/throughput regressions with correctness checks and controlled measurements                      | `tests/benchmarks/`                                |
-| Catch2 contracts       | Explicitly linked white-box production contracts                                                          | `tests/contracts/`                                 |
+| Catch2 unit           | Isolated API behavior, boundaries, ownership, validation/error paths                                      | `tests/unit/`                                      |
+| Catch2 integration    | Interacting subsystems, handshakes, network/session lifecycles                                            | C++ files in `tests/integration/`                  |
+| Catch2 benchmarks     | Rendering/throughput regressions with correctness checks and controlled measurements                      | `tests/benchmarks/`                                |
+| Catch2 contracts      | Explicitly linked white-box production contracts                                                          | `tests/contracts/`                                 |
 | Python pytest         | Python helper contracts and migrated native-process scenarios                                             | `tests/python/`                                    |
-| Python fixture driver | Support program launched by a pytest case or native test                                                   | `tests/python/ascii_chat_tests/`, `tests/scripts/` |
+| Python fixture driver | Support program launched by a pytest case or native test                                                  | `tests/python/ascii_chat_tests/`, `tests/scripts/` |
 | Standalone C probes   | Necessary separate process, native platform facility, dependency/build boundary, or Python-driven fixture | `tests/standalone/`, selected integration fixtures |
 
 The primary native categories are **unit, integration, benchmarks**. Contract is an additional style/label; migrated suites retain unit/integration labels when assigned. CTest labels describe scope, not language: `integration` also includes registered Python harnesses.

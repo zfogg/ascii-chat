@@ -1,9 +1,9 @@
-#include <catch2/catch_test_macros.hpp>
+#include <ascii-chat/common.h>
 #include <ascii-chat/terminal/fd/reader.h>
 #include <ascii-chat/terminal/fd/writer.h>
-#include <libplatform/filesystem.h>
-#include <ascii-chat/common.h>
+#include <catch2/catch_test_macros.hpp>
 #include <fcntl.h>
+#include <libplatform/filesystem.h>
 #include <string.h>
 
 static char path[512];
@@ -13,8 +13,10 @@ static terminal_fd_writer_t *writer;
 static char *frame;
 
 static void setup(void) {
-  REQUIRE((platform_create_temp_file(path, sizeof(path), "terminal-stream", &fd)) == (0));
-  REQUIRE((platform_temp_file_open("terminal-stream", path, &fd)) == (ASCIICHAT_OK));
+  REQUIRE((platform_create_temp_file(path, sizeof(path), "terminal-stream",
+                                     &fd)) == (0));
+  REQUIRE((platform_temp_file_open("terminal-stream", path, &fd)) ==
+          (ASCIICHAT_OK));
 }
 
 static void cleanup(void) {
@@ -39,7 +41,9 @@ static void open_reader(int height) {
   REQUIRE((terminal_fd_reader_create(fd, height, &reader)) == (ASCIICHAT_OK));
   fd = -1; // Reader owns the descriptor.
 }
-TEST_CASE("terminal_fd_stream/writer_and_reader_preserve_ansi_frames_and_partial_final_frame", "[terminal_fd_stream] [unit]") {
+TEST_CASE("terminal_fd_stream/"
+          "writer_and_reader_preserve_ansi_frames_and_partial_final_frame",
+          "[terminal_fd_stream] [unit]") {
   const char first[] = "\033[31mred\033[0m\nblue";
   REQUIRE((terminal_fd_writer_create(fd, &writer)) == (ASCIICHAT_OK));
   fd = -1;
@@ -64,7 +68,9 @@ TEST_CASE("terminal_fd_stream/writer_and_reader_preserve_ansi_frames_and_partial
   REQUIRE((frame) == nullptr);
 }
 
-TEST_CASE("terminal_fd_stream/unterminated_input_line_becomes_a_terminated_frame", "[terminal_fd_stream] [unit]") {
+TEST_CASE(
+    "terminal_fd_stream/unterminated_input_line_becomes_a_terminated_frame",
+    "[terminal_fd_stream] [unit]") {
   REQUIRE((platform_write(fd, "last line", 9)) == (9));
   open_reader(1);
   REQUIRE((terminal_fd_reader_next(reader, &frame)) == (ASCIICHAT_OK));
@@ -76,7 +82,8 @@ TEST_CASE("terminal_fd_stream/unterminated_input_line_becomes_a_terminated_frame
   REQUIRE((frame) == nullptr);
 }
 
-TEST_CASE("terminal_fd_stream/empty_input_and_empty_frames_are_distinct", "[terminal_fd_stream] [unit]") {
+TEST_CASE("terminal_fd_stream/empty_input_and_empty_frames_are_distinct",
+          "[terminal_fd_stream] [unit]") {
   open_reader(2);
   REQUIRE((terminal_fd_reader_next(reader, &frame)) == (ASCIICHAT_OK));
   REQUIRE((frame) == nullptr);
@@ -96,12 +103,14 @@ TEST_CASE("terminal_fd_stream/empty_input_and_empty_frames_are_distinct", "[term
   REQUIRE((frame) == nullptr);
 }
 
-TEST_CASE("terminal_fd_stream/invalid_parameters_do_not_create_streams", "[terminal_fd_stream] [unit]") {
+TEST_CASE("terminal_fd_stream/invalid_parameters_do_not_create_streams",
+          "[terminal_fd_stream] [unit]") {
   REQUIRE((terminal_fd_reader_create(fd, 1, NULL)) == (ERROR_INVALID_PARAM));
   REQUIRE((terminal_fd_writer_create(fd, NULL)) == (ERROR_INVALID_PARAM));
   REQUIRE((terminal_fd_reader_create(-1, 1, &reader)) == (ERROR_INVALID_PARAM));
   REQUIRE((terminal_fd_reader_create(fd, 0, &reader)) == (ERROR_INVALID_PARAM));
-  REQUIRE((terminal_fd_reader_create(fd, -1, &reader)) == (ERROR_INVALID_PARAM));
+  REQUIRE((terminal_fd_reader_create(fd, -1, &reader)) ==
+          (ERROR_INVALID_PARAM));
   REQUIRE((reader) == nullptr);
   REQUIRE((terminal_fd_writer_create(-1, &writer)) == (ERROR_INVALID_PARAM));
   REQUIRE((writer) == nullptr);

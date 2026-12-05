@@ -1,23 +1,25 @@
+#include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators_all.hpp>
 #include <iterator>
-#include <catch2/catch_test_macros.hpp>
 /**
  * @file log_filter_test.c
  * @brief Comprehensive tests for --grep log filtering functionality
  *
- * Tests all flag combinations, multiple patterns, context lines, and edge cases.
+ * Tests all flag combinations, multiple patterns, context lines, and edge
+ * cases.
  */
 
-#include <string.h>
 #include <stdbool.h>
+#include <string.h>
 
+#include <ascii-chat/common.h>
 #include <ascii-chat/log/grep.h>
 #include <ascii-chat/tests/logging.h>
-#include <ascii-chat/common.h>
 
 /* ============================================================================
  * Test Suite Setup
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static void setup_filter_tests(void) {
   // Ensure clean state
@@ -30,13 +32,14 @@ static void teardown_filter_tests(void) {
 }
 
 // IMPORTANT: These tests MUST run serially (.jobs = 1) because log_filter uses
-// global state (g_filter_state). Running in parallel causes race conditions where
-// multiple tests try to init/destroy the same global state simultaneously.
-// The alternative would be to add mutex locks to all filter operations, but that
-// would add overhead to production code just for testing.
+// global state (g_filter_state). Running in parallel causes race conditions
+// where multiple tests try to init/destroy the same global state
+// simultaneously. The alternative would be to add mutex locks to all filter
+// operations, but that would add overhead to production code just for testing.
 /* ============================================================================
  * Helper Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Check if a pattern is valid
@@ -61,13 +64,15 @@ static bool line_matches(const char *line) {
 /**
  * @brief Test if a line matches and extract match position
  */
-static bool line_matches_pos(const char *line, size_t *match_start, size_t *match_len) {
+static bool line_matches_pos(const char *line, size_t *match_start,
+                             size_t *match_len) {
   return grep_should_output(line, match_start, match_len);
 }
 
 /* ============================================================================
  * Basic Pattern Format Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 // Use verbose logging with debug level enabled and stdout/stderr not disabled
 
 TEST_CASE("log_filter/pattern_format_valid", "[log_filter] [unit]") {
@@ -111,7 +116,8 @@ TEST_CASE("log_filter/pattern_format_plain_regex", "[log_filter] [unit]") {
 
 /* ============================================================================
  * Plain Regex Format Tests (without slashes)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 typedef struct {
   char pattern[256];
@@ -138,7 +144,8 @@ static plain_regex_test_t plain_regex_cases[] = {
 };
 
 TEST_CASE("log_filter/plain_regex_format", "[log_filter] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(plain_regex_cases), std::end(plain_regex_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(plain_regex_cases), std::end(plain_regex_cases)));
   auto *tc = &generated_case;
   asciichat_error_t result = grep_init(tc->pattern);
   REQUIRE((result) == (ASCIICHAT_OK));
@@ -183,7 +190,8 @@ TEST_CASE("log_filter/plain_regex_complex_patterns", "[log_filter] [unit]") {
 
 /* ============================================================================
  * Basic Regex Matching Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 typedef struct {
   char pattern[256];
@@ -209,7 +217,8 @@ static basic_match_test_t basic_match_cases[] = {
 };
 
 TEST_CASE("log_filter/basic_regex_matching", "[log_filter] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(basic_match_cases), std::end(basic_match_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(basic_match_cases), std::end(basic_match_cases)));
   auto *tc = &generated_case;
   asciichat_error_t result = grep_init(tc->pattern);
   REQUIRE((result) == (ASCIICHAT_OK));
@@ -220,7 +229,8 @@ TEST_CASE("log_filter/basic_regex_matching", "[log_filter] [unit]") {
 
 /* ============================================================================
  * Fixed String (F flag) Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 typedef struct {
   char pattern[256];
@@ -232,8 +242,10 @@ typedef struct {
 static fixed_string_test_t fixed_string_cases[] = {
     {"/test/F", "This is a test message", true, "Simple fixed string match"},
     {"/test/F", "No match here", false, "Fixed string no match"},
-    {"/test.*/F", "test.* should be literal", true, "Regex metachar as literal"},
-    {"/(warn|error)/F", "Looking for (warn|error) pattern", true, "Parens as literal"},
+    {"/test.*/F", "test.* should be literal", true,
+     "Regex metachar as literal"},
+    {"/(warn|error)/F", "Looking for (warn|error) pattern", true,
+     "Parens as literal"},
     {"/[abc]/F", "String with [abc] brackets", true, "Brackets as literal"},
     {"/$/F", "Dollar sign $ here", true, "Dollar sign as literal"},
     {"/^/F", "Caret ^ symbol", true, "Caret as literal"},
@@ -243,7 +255,8 @@ static fixed_string_test_t fixed_string_cases[] = {
 };
 
 TEST_CASE("log_filter/fixed_string_matching", "[log_filter] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(fixed_string_cases), std::end(fixed_string_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(fixed_string_cases), std::end(fixed_string_cases)));
   auto *tc = &generated_case;
   asciichat_error_t result = grep_init(tc->pattern);
   REQUIRE((result) == (ASCIICHAT_OK));
@@ -254,7 +267,8 @@ TEST_CASE("log_filter/fixed_string_matching", "[log_filter] [unit]") {
 
 /* ============================================================================
  * Invert Match (I flag) Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("log_filter/invert_match_basic", "[log_filter] [unit]") {
   asciichat_error_t result = grep_init("/error/I");
@@ -288,7 +302,8 @@ TEST_CASE("log_filter/invert_match_fixed_string", "[log_filter] [unit]") {
 
 /* ============================================================================
  * Global Flag (g) Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("log_filter/global_flag_multiple_matches", "[log_filter] [unit]") {
   asciichat_error_t result = grep_init("/the/g");
@@ -303,12 +318,14 @@ TEST_CASE("log_filter/global_flag_multiple_matches", "[log_filter] [unit]") {
   REQUIRE((match_len) == (3));
 
   // Note: The highlight function handles multiple matches, but should_output
-  // only returns the first match position. The /g flag affects highlighting behavior.
+  // only returns the first match position. The /g flag affects highlighting
+  // behavior.
 }
 
 /* ============================================================================
  * Context Line Tests - After (A flag)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("log_filter/context_after_lines", "[log_filter] [unit]") {
   asciichat_error_t result = grep_init("/ERROR/A2");
@@ -353,7 +370,8 @@ TEST_CASE("log_filter/context_after_multiple_values", "[log_filter] [unit]") {
 
 /* ============================================================================
  * Context Line Tests - Before (B flag)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("log_filter/context_before_lines", "[log_filter] [unit]") {
   asciichat_error_t result = grep_init("/ERROR/B2");
@@ -364,13 +382,15 @@ TEST_CASE("log_filter/context_before_lines", "[log_filter] [unit]") {
   line_matches("Line before 1");
 
   // When match occurs, buffered lines should be output
-  // (This is implementation-specific behavior - the circular buffer stores them)
+  // (This is implementation-specific behavior - the circular buffer stores
+  // them)
   REQUIRE(line_matches("ERROR: Match!"));
 }
 
 /* ============================================================================
  * Context Line Tests - Both (C flag)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("log_filter/context_both_lines", "[log_filter] [unit]") {
   asciichat_error_t result = grep_init("/ERROR/C3");
@@ -395,7 +415,8 @@ TEST_CASE("log_filter/context_both_lines", "[log_filter] [unit]") {
 
 /* ============================================================================
  * Multiple Pattern (OR Logic) Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("log_filter/multiple_patterns_or_logic", "[log_filter] [unit]") {
   // Add two patterns
@@ -454,7 +475,8 @@ TEST_CASE("log_filter/multiple_patterns_mixed_formats", "[log_filter] [unit]") {
 
 /* ============================================================================
  * Flag Combination Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 typedef struct {
   char pattern[256];
@@ -490,12 +512,14 @@ static flag_combo_test_t flag_combo_cases[] = {
     {"/test/C3i", "TEST", true, "Context-both + case-insensitive"},
 
     // All flags (order shouldn't matter)
-    {"/test/imsxgIFA3B2", "no match", true, "All flags (invert allows non-match)"},
+    {"/test/imsxgIFA3B2", "no match", true,
+     "All flags (invert allows non-match)"},
     {"/test/FA3B2Iimsxg", "no match", true, "All flags different order"},
 };
 
 TEST_CASE("log_filter/flag_combinations", "[log_filter] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(flag_combo_cases), std::end(flag_combo_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(flag_combo_cases), std::end(flag_combo_cases)));
   auto *tc = &generated_case;
   asciichat_error_t result = grep_init(tc->pattern);
   REQUIRE((result) == (ASCIICHAT_OK));
@@ -506,7 +530,8 @@ TEST_CASE("log_filter/flag_combinations", "[log_filter] [unit]") {
 
 /* ============================================================================
  * Invalid Flag Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("log_filter/invalid_flags_rejected", "[log_filter] [unit]") {
   // Invalid flags should cause pattern to fail validation
@@ -529,7 +554,8 @@ TEST_CASE("log_filter/invalid_flags_with_fixed_string", "[log_filter] [unit]") {
 
 /* ============================================================================
  * Edge Case Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("log_filter/empty_pattern", "[log_filter] [unit]") {
   REQUIRE(!(is_valid_pattern("//")));
@@ -577,7 +603,8 @@ TEST_CASE("log_filter/pattern_with_newlines", "[log_filter] [unit]") {
 
 TEST_CASE("log_filter/null_pattern", "[log_filter] [unit]") {
   asciichat_error_t result = grep_init(NULL);
-  // NULL pattern should be handled gracefully (either error or disable filtering)
+  // NULL pattern should be handled gracefully (either error or disable
+  // filtering)
   REQUIRE((result) != (ASCIICHAT_OK));
 }
 
@@ -593,7 +620,8 @@ TEST_CASE("log_filter/null_line", "[log_filter] [unit]") {
 
 /* ============================================================================
  * Regex Mode Flag Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("log_filter/multiline_mode", "[log_filter] [unit]") {
   asciichat_error_t result = grep_init("/^test/m");
@@ -622,7 +650,8 @@ TEST_CASE("log_filter/extended_mode", "[log_filter] [unit]") {
 
 /* ============================================================================
  * Performance and Stress Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("log_filter/many_patterns", "[log_filter] [unit]") {
   // Add 50 patterns
@@ -653,14 +682,16 @@ TEST_CASE("log_filter/rapid_matching", "[log_filter] [unit]") {
 
 /* ============================================================================
  * Highlight Position Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("log_filter/match_position_simple", "[log_filter] [unit]") {
   asciichat_error_t result = grep_init("/error/");
   REQUIRE((result) == (ASCIICHAT_OK));
 
   size_t match_start = 0, match_len = 0;
-  bool matches = line_matches_pos("This is an error message", &match_start, &match_len);
+  bool matches =
+      line_matches_pos("This is an error message", &match_start, &match_len);
 
   REQUIRE(matches);
   REQUIRE((match_start) == (11));
@@ -694,7 +725,8 @@ TEST_CASE("log_filter/match_position_end", "[log_filter] [unit]") {
 
 /* ============================================================================
  * Functional Context Line Tests (A/B/C flags)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("log_filter/context_after_functional", "[log_filter] [unit]") {
   // Test that A3 actually outputs 3 lines after match
@@ -732,8 +764,8 @@ TEST_CASE("log_filter/context_before_functional", "[log_filter] [unit]") {
   line_matches("Before 2"); // Buffered
   line_matches("Before 3"); // Buffered (overwrites Before 1)
 
-  // When match occurs, the 2 most recent lines (Before 2, Before 3) should be output
-  // along with the match line
+  // When match occurs, the 2 most recent lines (Before 2, Before 3) should be
+  // output along with the match line
   REQUIRE(line_matches("MATCH found here"));
 
   // After the match, non-matching lines should not output
@@ -784,7 +816,8 @@ TEST_CASE("log_filter/context_separate_matches", "[log_filter] [unit]") {
 
 /* ============================================================================
  * UTF-8 Fixed String Tests (Case-Sensitive)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("log_filter/utf8_fixed_string_ascii", "[log_filter] [unit]") {
   // Basic ASCII fixed string
@@ -843,9 +876,11 @@ TEST_CASE("log_filter/utf8_fixed_string_emoji", "[log_filter] [unit]") {
 
 /* ============================================================================
  * UTF-8 Fixed String Tests (Case-Insensitive)
- * ============================================================================ */
+ * ============================================================================
+ */
 
-TEST_CASE("log_filter/utf8_fixed_string_case_insensitive_ascii", "[log_filter] [unit]") {
+TEST_CASE("log_filter/utf8_fixed_string_case_insensitive_ascii",
+          "[log_filter] [unit]") {
   // ASCII case-insensitive
   asciichat_error_t result = grep_init("/test/iF");
   REQUIRE((result) == (ASCIICHAT_OK));
@@ -855,7 +890,8 @@ TEST_CASE("log_filter/utf8_fixed_string_case_insensitive_ascii", "[log_filter] [
   REQUIRE(line_matches("This is a TeSt message"));
 }
 
-TEST_CASE("log_filter/utf8_fixed_string_case_insensitive_accented", "[log_filter] [unit]") {
+TEST_CASE("log_filter/utf8_fixed_string_case_insensitive_accented",
+          "[log_filter] [unit]") {
   // French with case-insensitive
   asciichat_error_t result = grep_init("/café/iF");
   REQUIRE((result) == (ASCIICHAT_OK));
@@ -866,7 +902,8 @@ TEST_CASE("log_filter/utf8_fixed_string_case_insensitive_accented", "[log_filter
   REQUIRE(!(line_matches("J'aime le cafe")));
 }
 
-TEST_CASE("log_filter/utf8_fixed_string_case_insensitive_greek", "[log_filter] [unit]") {
+TEST_CASE("log_filter/utf8_fixed_string_case_insensitive_greek",
+          "[log_filter] [unit]") {
   // Greek case-insensitive
   asciichat_error_t result = grep_init("/ελληνικά/iF");
   REQUIRE((result) == (ASCIICHAT_OK));
@@ -875,7 +912,8 @@ TEST_CASE("log_filter/utf8_fixed_string_case_insensitive_greek", "[log_filter] [
   REQUIRE(line_matches("Μιλάω ΕΛΛΗΝΙΚΆ"));
 }
 
-TEST_CASE("log_filter/utf8_fixed_string_case_insensitive_cyrillic", "[log_filter] [unit]") {
+TEST_CASE("log_filter/utf8_fixed_string_case_insensitive_cyrillic",
+          "[log_filter] [unit]") {
   // Cyrillic case-insensitive
   asciichat_error_t result = grep_init("/русский/iF");
   REQUIRE((result) == (ASCIICHAT_OK));
@@ -885,7 +923,8 @@ TEST_CASE("log_filter/utf8_fixed_string_case_insensitive_cyrillic", "[log_filter
   REQUIRE(line_matches("Я говорю по-Русский"));
 }
 
-TEST_CASE("log_filter/utf8_fixed_string_case_insensitive_mixed", "[log_filter] [unit]") {
+TEST_CASE("log_filter/utf8_fixed_string_case_insensitive_mixed",
+          "[log_filter] [unit]") {
   // Mixed scripts with case-insensitive
   asciichat_error_t result = grep_init("/Café Μπαρ/iF");
   REQUIRE((result) == (ASCIICHAT_OK));
@@ -897,7 +936,8 @@ TEST_CASE("log_filter/utf8_fixed_string_case_insensitive_mixed", "[log_filter] [
 
 /* ============================================================================
  * UTF-8 Regex Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("log_filter/utf8_regex_ascii", "[log_filter] [unit]") {
   // ASCII regex patterns
@@ -959,7 +999,8 @@ TEST_CASE("log_filter/utf8_regex_mixed_scripts", "[log_filter] [unit]") {
 
 /* ============================================================================
  * Cleanup Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("log_filter/destroy_idempotent", "[log_filter] [unit]") {
   asciichat_error_t result = grep_init("/test/");

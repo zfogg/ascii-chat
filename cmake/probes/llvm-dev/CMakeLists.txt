@@ -5,4 +5,6 @@ asciichat_find_llvm_development()
 add_executable(ascii-llvm-dev-probe main.cpp)
 target_compile_features(ascii-llvm-dev-probe PRIVATE cxx_std_17)
 ascii_configure_llvm_host_tool(ascii-llvm-dev-probe)
-target_link_libraries(ascii-llvm-dev-probe PRIVATE asciichat-llvm-support asciichat-libclang)
+target_link_libraries(
+  ascii-llvm-dev-probe
+  PRIVATE asciichat-llvm-support asciichat-libclang)

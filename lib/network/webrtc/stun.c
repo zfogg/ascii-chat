@@ -4,13 +4,13 @@
  * @ingroup webrtc
  */
 
-#include <ascii-chat/network/webrtc/stun.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/network/webrtc/stun.h>
 #include <ascii-chat/util/pcre2.h>
-#include <string.h>
 #include <ctype.h>
 #include <pcre2.h>
+#include <string.h>
 
 /**
  * @brief PCRE2 regex validator for STUN server list parsing
@@ -19,7 +19,8 @@
  */
 
 // Pattern: Match comma-separated entries (trimmed)
-// Matches: optional whitespace, capture non-comma chars (trimmed), optional whitespace, then comma or end
+// Matches: optional whitespace, capture non-comma chars (trimmed), optional
+// whitespace, then comma or end
 static const char *STUN_ENTRY_PATTERN = "\\s*([^,]+?)\\s*(?=,|$)";
 
 /**
@@ -33,16 +34,19 @@ static pcre2_code *stun_entry_regex_get(void) {
 /**
  * @brief Parse comma-separated STUN server URLs into stun_server_t array
  *
- * Parses a comma-separated string of STUN server URLs into stun_server_t structs.
- * If the input string is empty or NULL, uses the provided default string.
+ * Parses a comma-separated string of STUN server URLs into stun_server_t
+ * structs. If the input string is empty or NULL, uses the provided default
+ * string.
  *
  * @param csv_servers Comma-separated STUN server URLs (can be empty)
  * @param default_csv Default servers to use if csv_servers is empty
- * @param out_servers Output array of stun_server_t structs (must be pre-allocated)
+ * @param out_servers Output array of stun_server_t structs (must be
+ * pre-allocated)
  * @param max_count Maximum number of servers to parse
  * @return Number of servers parsed (0-max_count), or -1 on error
  */
-int stun_servers_parse(const char *csv_servers, const char *default_csv, stun_server_t *out_servers, int max_count) {
+int stun_servers_parse(const char *csv_servers, const char *default_csv,
+                       stun_server_t *out_servers, int max_count) {
   if (!out_servers || max_count <= 0) {
     log_warn("Invalid output array or max_count");
     return -1;
@@ -93,7 +97,8 @@ int stun_servers_parse(const char *csv_servers, const char *default_csv, stun_se
       }
 
       if (len >= STUN_URL_BUFFER_SIZE) {
-        log_warn("STUN server URL too long (max %d): %.*s", STUN_URL_BUFFER_SIZE - 1, (int)len, current);
+        log_warn("STUN server URL too long (max %d): %.*s",
+                 STUN_URL_BUFFER_SIZE - 1, (int)len, current);
         return -1;
       }
 
@@ -109,7 +114,8 @@ int stun_servers_parse(const char *csv_servers, const char *default_csv, stun_se
 
   // Parse using PCRE2 regex: match each trimmed entry
   int count = 0;
-  pcre2_match_data *match_data = pcre2_match_data_create_from_pattern(regex, NULL);
+  pcre2_match_data *match_data =
+      pcre2_match_data_create_from_pattern(regex, NULL);
   if (!match_data) {
     pcre2_code_free(regex);
     log_warn("Failed to allocate PCRE2 match data");
@@ -120,7 +126,9 @@ int stun_servers_parse(const char *csv_servers, const char *default_csv, stun_se
   int rc;
 
   while (count < max_count) {
-    rc = asciichat_pcre2_match(regex, (PCRE2_SPTR8)servers_to_parse, strlen(servers_to_parse), offset, 0, match_data, NULL);
+    rc = asciichat_pcre2_match(regex, (PCRE2_SPTR8)servers_to_parse,
+                               strlen(servers_to_parse), offset, 0, match_data,
+                               NULL);
 
     if (rc < 0) {
       // No more matches (PCRE2_ERROR_NOMATCH or other error)
@@ -129,14 +137,16 @@ int stun_servers_parse(const char *csv_servers, const char *default_csv, stun_se
 
     // Extract the captured group (group 1)
     size_t len;
-    const char *server_url = asciichat_pcre2_extract_group_ptr(match_data, 1, servers_to_parse, &len);
+    const char *server_url = asciichat_pcre2_extract_group_ptr(
+        match_data, 1, servers_to_parse, &len);
 
     if (!server_url) {
       break; // Group not matched
     }
 
     if (len >= STUN_URL_BUFFER_SIZE) {
-      log_warn("STUN server URL too long (max %d): %.*s", STUN_URL_BUFFER_SIZE - 1, (int)len, server_url);
+      log_warn("STUN server URL too long (max %d): %.*s",
+               STUN_URL_BUFFER_SIZE - 1, (int)len, server_url);
       pcre2_match_data_free(match_data);
       pcre2_code_free(regex);
       return -1;

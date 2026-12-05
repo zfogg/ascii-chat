@@ -1,15 +1,16 @@
-#include <catch2/generators/catch_generators_all.hpp>
-#include <catch2/catch_approx.hpp>
-#include <iterator>
-#include <catch2/catch_test_macros.hpp>
-#include <time.h>
-#include <math.h>
 #include <ascii-chat/util/aspect_ratio.h>
+#include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators_all.hpp>
+#include <iterator>
+#include <math.h>
+#include <time.h>
 
 // Use the enhanced macro to create complete test suite with basic quiet logging
 /* ============================================================================
  * Basic Aspect Ratio Function Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("aspect_ratio/basic_functionality", "[aspect_ratio] [unit]") {
   ssize_t out_width, out_height;
@@ -93,45 +94,58 @@ typedef struct {
   char description[128];
 } invalid_dimensions_test_case_t;
 
-static invalid_dimensions_test_case_t invalid_dimensions_cases[] = {// aspect_ratio invalid image dimensions
-                                                                    {0, 1080, 80, 24, 1, 1, "aspect_ratio: zero image width"},
-                                                                    {1920, 0, 80, 24, 1, 1, "aspect_ratio: zero image height"},
-                                                                    {-1920, 1080, 80, 24, 1, 1, "aspect_ratio: negative image width"},
-                                                                    {1920, -1080, 80, 24, 1, 1, "aspect_ratio: negative image height"},
+static invalid_dimensions_test_case_t invalid_dimensions_cases[] = {
+    // aspect_ratio invalid image dimensions
+    {0, 1080, 80, 24, 1, 1, "aspect_ratio: zero image width"},
+    {1920, 0, 80, 24, 1, 1, "aspect_ratio: zero image height"},
+    {-1920, 1080, 80, 24, 1, 1, "aspect_ratio: negative image width"},
+    {1920, -1080, 80, 24, 1, 1, "aspect_ratio: negative image height"},
 
-                                                                    // aspect_ratio2 invalid image dimensions
-                                                                    {0, 1080, 80, 24, 1, 1, "aspect_ratio2: zero image width"},
-                                                                    {1920, 0, 80, 24, 1, 1, "aspect_ratio2: zero image height"},
-                                                                    {-1920, 1080, 80, 24, 1, 1, "aspect_ratio2: negative image width"},
-                                                                    {1920, -1080, 80, 24, 1, 1, "aspect_ratio2: negative image height"},
+    // aspect_ratio2 invalid image dimensions
+    {0, 1080, 80, 24, 1, 1, "aspect_ratio2: zero image width"},
+    {1920, 0, 80, 24, 1, 1, "aspect_ratio2: zero image height"},
+    {-1920, 1080, 80, 24, 1, 1, "aspect_ratio2: negative image width"},
+    {1920, -1080, 80, 24, 1, 1, "aspect_ratio2: negative image height"},
 
-                                                                    // aspect_ratio2 invalid target dimensions
-                                                                    {1920, 1080, 0, 24, 1, 1, "aspect_ratio2: zero target width"},
-                                                                    {1920, 1080, 80, 0, 1, 1, "aspect_ratio2: zero target height"},
-                                                                    {1920, 1080, -80, 24, 1, 1, "aspect_ratio2: negative target width"},
-                                                                    {1920, 1080, 80, -24, 1, 1, "aspect_ratio2: negative target height"},
+    // aspect_ratio2 invalid target dimensions
+    {1920, 1080, 0, 24, 1, 1, "aspect_ratio2: zero target width"},
+    {1920, 1080, 80, 0, 1, 1, "aspect_ratio2: zero target height"},
+    {1920, 1080, -80, 24, 1, 1, "aspect_ratio2: negative target width"},
+    {1920, 1080, 80, -24, 1, 1, "aspect_ratio2: negative target height"},
 
-                                                                    // calculate_fit_dimensions_pixel invalid image dimensions
-                                                                    {0, 1080, 80, 24, 80, 24, "calculate_fit_dimensions_pixel: zero image width"},
-                                                                    {1920, 0, 80, 24, 80, 24, "calculate_fit_dimensions_pixel: zero image height"},
-                                                                    {-1920, 1080, 80, 24, 80, 24, "calculate_fit_dimensions_pixel: negative image width"},
-                                                                    {1920, -1080, 80, 24, 80, 24, "calculate_fit_dimensions_pixel: negative image height"}};
+    // calculate_fit_dimensions_pixel invalid image dimensions
+    {0, 1080, 80, 24, 80, 24,
+     "calculate_fit_dimensions_pixel: zero image width"},
+    {1920, 0, 80, 24, 80, 24,
+     "calculate_fit_dimensions_pixel: zero image height"},
+    {-1920, 1080, 80, 24, 80, 24,
+     "calculate_fit_dimensions_pixel: negative image width"},
+    {1920, -1080, 80, 24, 80, 24,
+     "calculate_fit_dimensions_pixel: negative image height"}};
 
-TEST_CASE("aspect_ratio/invalid_dimensions_parameterized", "[aspect_ratio] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(invalid_dimensions_cases), std::end(invalid_dimensions_cases)));
+TEST_CASE("aspect_ratio/invalid_dimensions_parameterized",
+          "[aspect_ratio] [unit]") {
+  auto &&generated_case = GENERATE(
+      Catch::Generators::from_range(std::begin(invalid_dimensions_cases),
+                                    std::end(invalid_dimensions_cases)));
   auto *test_case = &generated_case;
   ssize_t out_width, out_height;
 
   // Determine which function to test based on description
   if (strstr(test_case->description, "aspect_ratio2:") != NULL) {
-    aspect_ratio2(test_case->img_w, test_case->img_h, test_case->target_w, test_case->target_h, &out_width, &out_height);
-  } else if (strstr(test_case->description, "calculate_fit_dimensions_pixel:") != NULL) {
+    aspect_ratio2(test_case->img_w, test_case->img_h, test_case->target_w,
+                  test_case->target_h, &out_width, &out_height);
+  } else if (strstr(test_case->description,
+                    "calculate_fit_dimensions_pixel:") != NULL) {
     int out_w, out_h;
-    calculate_fit_dimensions_pixel((int)test_case->img_w, (int)test_case->img_h, (int)test_case->target_w, (int)test_case->target_h, &out_w, &out_h);
+    calculate_fit_dimensions_pixel((int)test_case->img_w, (int)test_case->img_h,
+                                   (int)test_case->target_w,
+                                   (int)test_case->target_h, &out_w, &out_h);
     out_width = (ssize_t)out_w;
     out_height = (ssize_t)out_h;
   } else {
-    aspect_ratio(test_case->img_w, test_case->img_h, test_case->target_w, test_case->target_h, false, &out_width, &out_height);
+    aspect_ratio(test_case->img_w, test_case->img_h, test_case->target_w,
+                 test_case->target_h, false, &out_width, &out_height);
   }
 
   REQUIRE((out_width) == (test_case->expected_w));
@@ -164,7 +178,8 @@ TEST_CASE("aspect_ratio/very_large_image", "[aspect_ratio] [unit]") {
 
 /* ============================================================================
  * aspect_ratio2 Function Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("aspect_ratio2/basic_functionality", "[aspect_ratio2] [unit]") {
   ssize_t out_width, out_height;
@@ -225,9 +240,11 @@ TEST_CASE("aspect_ratio2/wide_image", "[aspect_ratio2] [unit]") {
 
 /* ============================================================================
  * calculate_fit_dimensions_pixel Function Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
-TEST_CASE("calculate_fit_dimensions_pixel/basic_functionality", "[calculate_fit_dimensions_pixel] [unit]") {
+TEST_CASE("calculate_fit_dimensions_pixel/basic_functionality",
+          "[calculate_fit_dimensions_pixel] [unit]") {
   int out_width, out_height;
 
   // Test basic functionality
@@ -239,14 +256,16 @@ TEST_CASE("calculate_fit_dimensions_pixel/basic_functionality", "[calculate_fit_
   REQUIRE((out_height) <= (24));
 }
 
-TEST_CASE("calculate_fit_dimensions_pixel/null_output_pointers", "[calculate_fit_dimensions_pixel] [unit]") {
+TEST_CASE("calculate_fit_dimensions_pixel/null_output_pointers",
+          "[calculate_fit_dimensions_pixel] [unit]") {
   // Test with NULL output pointers - should not crash
   calculate_fit_dimensions_pixel(1920, 1080, 80, 24, NULL, NULL);
   // If we get here without crashing, the test passes
   REQUIRE(true);
 }
 
-TEST_CASE("calculate_fit_dimensions_pixel/square_image", "[calculate_fit_dimensions_pixel] [unit]") {
+TEST_CASE("calculate_fit_dimensions_pixel/square_image",
+          "[calculate_fit_dimensions_pixel] [unit]") {
   int out_width, out_height;
 
   // Test square image
@@ -259,7 +278,8 @@ TEST_CASE("calculate_fit_dimensions_pixel/square_image", "[calculate_fit_dimensi
   REQUIRE((out_height) <= (24));
 }
 
-TEST_CASE("calculate_fit_dimensions_pixel/tall_image", "[calculate_fit_dimensions_pixel] [unit]") {
+TEST_CASE("calculate_fit_dimensions_pixel/tall_image",
+          "[calculate_fit_dimensions_pixel] [unit]") {
   int out_width, out_height;
 
   // Test tall image (portrait)
@@ -271,7 +291,8 @@ TEST_CASE("calculate_fit_dimensions_pixel/tall_image", "[calculate_fit_dimension
   REQUIRE((out_height) <= (24));
 }
 
-TEST_CASE("calculate_fit_dimensions_pixel/wide_image", "[calculate_fit_dimensions_pixel] [unit]") {
+TEST_CASE("calculate_fit_dimensions_pixel/wide_image",
+          "[calculate_fit_dimensions_pixel] [unit]") {
   int out_width, out_height;
 
   // Test wide image (landscape)
@@ -283,7 +304,8 @@ TEST_CASE("calculate_fit_dimensions_pixel/wide_image", "[calculate_fit_dimension
   REQUIRE((out_height) <= (24));
 }
 
-TEST_CASE("calculate_fit_dimensions_pixel/exact_fit", "[calculate_fit_dimensions_pixel] [unit]") {
+TEST_CASE("calculate_fit_dimensions_pixel/exact_fit",
+          "[calculate_fit_dimensions_pixel] [unit]") {
   int out_width, out_height;
 
   // Test image that exactly fits the target dimensions
@@ -293,7 +315,8 @@ TEST_CASE("calculate_fit_dimensions_pixel/exact_fit", "[calculate_fit_dimensions
   REQUIRE((out_height) == (24));
 }
 
-TEST_CASE("calculate_fit_dimensions_pixel/very_small_target", "[calculate_fit_dimensions_pixel] [unit]") {
+TEST_CASE("calculate_fit_dimensions_pixel/very_small_target",
+          "[calculate_fit_dimensions_pixel] [unit]") {
   int out_width, out_height;
 
   // Test with very small target dimensions
@@ -303,7 +326,8 @@ TEST_CASE("calculate_fit_dimensions_pixel/very_small_target", "[calculate_fit_di
   REQUIRE((out_height) == (1));
 }
 
-TEST_CASE("calculate_fit_dimensions_pixel/very_large_image", "[calculate_fit_dimensions_pixel] [unit]") {
+TEST_CASE("calculate_fit_dimensions_pixel/very_large_image",
+          "[calculate_fit_dimensions_pixel] [unit]") {
   int out_width, out_height;
 
   // Test with very large image
@@ -317,7 +341,8 @@ TEST_CASE("calculate_fit_dimensions_pixel/very_large_image", "[calculate_fit_dim
 
 /* ============================================================================
  * Comprehensive Random Value Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("aspect_ratio/random_values_comprehensive", "[aspect_ratio] [unit]") {
   srand((unsigned int)time(NULL));
@@ -331,7 +356,8 @@ TEST_CASE("aspect_ratio/random_values_comprehensive", "[aspect_ratio] [unit]") {
     ssize_t term_h = (ssize_t)(rand() % 1000) + 1;
     bool stretch = (rand() % 2) == 0;
 
-    aspect_ratio(img_w, img_h, term_w, term_h, stretch, &out_width, &out_height);
+    aspect_ratio(img_w, img_h, term_w, term_h, stretch, &out_width,
+                 &out_height);
 
     REQUIRE((out_width) > (0));
     REQUIRE((out_height) > (0));
@@ -346,7 +372,8 @@ TEST_CASE("aspect_ratio/random_values_comprehensive", "[aspect_ratio] [unit]") {
   }
 }
 
-TEST_CASE("aspect_ratio2/random_values_comprehensive", "[aspect_ratio2] [unit]") {
+TEST_CASE("aspect_ratio2/random_values_comprehensive",
+          "[aspect_ratio2] [unit]") {
   srand((unsigned int)time(NULL));
   ssize_t out_width, out_height;
 
@@ -366,7 +393,8 @@ TEST_CASE("aspect_ratio2/random_values_comprehensive", "[aspect_ratio2] [unit]")
   }
 }
 
-TEST_CASE("calculate_fit_dimensions_pixel/random_values_comprehensive", "[calculate_fit_dimensions_pixel] [unit]") {
+TEST_CASE("calculate_fit_dimensions_pixel/random_values_comprehensive",
+          "[calculate_fit_dimensions_pixel] [unit]") {
   srand((unsigned int)time(NULL));
   int out_width, out_height;
 
@@ -377,7 +405,8 @@ TEST_CASE("calculate_fit_dimensions_pixel/random_values_comprehensive", "[calcul
     int max_w = (rand() % 1000) + 1;
     int max_h = (rand() % 1000) + 1;
 
-    calculate_fit_dimensions_pixel(img_w, img_h, max_w, max_h, &out_width, &out_height);
+    calculate_fit_dimensions_pixel(img_w, img_h, max_w, max_h, &out_width,
+                                   &out_height);
 
     REQUIRE((out_width) > (0));
     REQUIRE((out_height) > (0));
@@ -388,7 +417,8 @@ TEST_CASE("calculate_fit_dimensions_pixel/random_values_comprehensive", "[calcul
 
 /* ============================================================================
  * Edge Cases and Boundary Tests
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("aspect_ratio/boundary_values", "[aspect_ratio] [unit]") {
   ssize_t out_width, out_height;
@@ -448,7 +478,8 @@ TEST_CASE("aspect_ratio2/boundary_values", "[aspect_ratio2] [unit]") {
   REQUIRE((out_height) <= (100));
 }
 
-TEST_CASE("calculate_fit_dimensions_pixel/boundary_values", "[calculate_fit_dimensions_pixel] [unit]") {
+TEST_CASE("calculate_fit_dimensions_pixel/boundary_values",
+          "[calculate_fit_dimensions_pixel] [unit]") {
   int out_width, out_height;
 
   // Test with minimum valid dimensions
@@ -457,7 +488,8 @@ TEST_CASE("calculate_fit_dimensions_pixel/boundary_values", "[calculate_fit_dime
   REQUIRE((out_height) == (1));
 
   // Test with very large target dimensions
-  calculate_fit_dimensions_pixel(1920, 1080, 1000, 1000, &out_width, &out_height);
+  calculate_fit_dimensions_pixel(1920, 1080, 1000, 1000, &out_width,
+                                 &out_height);
   REQUIRE((out_width) > (0));
   REQUIRE((out_height) > (0));
   REQUIRE((out_width) <= (1000));
@@ -479,18 +511,27 @@ TEST_CASE("calculate_fit_dimensions_pixel/boundary_values", "[calculate_fit_dime
 
 /* ============================================================================
  * Mathematical Precision Tests - Theory-Based Aspect Ratio Preservation
- * ============================================================================ */
+ * ============================================================================
+ */
 
 // Theory test: aspect ratio preservation property
-// PROPERTY: Output aspect ratio should match input aspect ratio (within tolerance)
-// Tests aspect_ratio2 and calculate_fit_dimensions_pixel (no CHAR_ASPECT correction)
-static constexpr ssize_t aspect_ratio_image_widths[] = {1920, 1024, 800, 512, 100, 1};
-static constexpr ssize_t aspect_ratio_image_heights[] = {1080, 768, 600, 512, 200, 1};
-static constexpr ssize_t aspect_ratio_target_widths[] = {80, 120, 160, 200, 40, 1000};
-static constexpr ssize_t aspect_ratio_target_heights[] = {24, 40, 60, 80, 20, 500};
+// PROPERTY: Output aspect ratio should match input aspect ratio (within
+// tolerance) Tests aspect_ratio2 and calculate_fit_dimensions_pixel (no
+// CHAR_ASPECT correction)
+static constexpr ssize_t aspect_ratio_image_widths[] = {1920, 1024, 800,
+                                                        512,  100,  1};
+static constexpr ssize_t aspect_ratio_image_heights[] = {1080, 768, 600,
+                                                         512,  200, 1};
+static constexpr ssize_t aspect_ratio_target_widths[] = {80,  120, 160,
+                                                         200, 40,  1000};
+static constexpr ssize_t aspect_ratio_target_heights[] = {24, 40, 60,
+                                                          80, 20, 500};
 
-TEST_CASE("aspect_ratio/aspect_ratio_preservation_property", "[aspect_ratio] [unit]") {
-  const size_t index = GENERATE(Catch::Generators::range<size_t>(0, sizeof(aspect_ratio_image_widths) / sizeof(*aspect_ratio_image_widths)));
+TEST_CASE("aspect_ratio/aspect_ratio_preservation_property",
+          "[aspect_ratio] [unit]") {
+  const size_t index = GENERATE(Catch::Generators::range<size_t>(
+      0,
+      sizeof(aspect_ratio_image_widths) / sizeof(*aspect_ratio_image_widths)));
   const ssize_t img_w = aspect_ratio_image_widths[index];
   const ssize_t img_h = aspect_ratio_image_heights[index];
   const ssize_t target_w = aspect_ratio_target_widths[index];
@@ -505,12 +546,15 @@ TEST_CASE("aspect_ratio/aspect_ratio_preservation_property", "[aspect_ratio] [un
   if (!(target_h > 0))
     SKIP("assumption not satisfied");
 
-  // Skip extreme aspect ratios that can't be preserved accurately in small target dimensions
+  // Skip extreme aspect ratios that can't be preserved accurately in small
+  // target dimensions
   float input_aspect_ratio = (float)img_w / (float)img_h;
   if (!(input_aspect_ratio >= 0.1f))
-    SKIP("assumption not satisfied"); // Skip very tall images (>10:1 height:width)
+    SKIP("assumption not satisfied"); // Skip very tall images (>10:1
+                                      // height:width)
   if (!(input_aspect_ratio <= 10.0f))
-    SKIP("assumption not satisfied"); // Skip very wide images (>10:1 width:height)
+    SKIP("assumption not satisfied"); // Skip very wide images (>10:1
+                                      // width:height)
 
   // Skip cases where target dimensions are too small to preserve aspect ratio
   if (!(target_w >= 10))
@@ -530,7 +574,8 @@ TEST_CASE("aspect_ratio/aspect_ratio_preservation_property", "[aspect_ratio] [un
   REQUIRE((out_w2) > (0));
   REQUIRE((out_h2) > (0));
 
-  // PROPERTY 3: Aspect ratio preservation (within 25% tolerance for discrete dimensions)
+  // PROPERTY 3: Aspect ratio preservation (within 25% tolerance for discrete
+  // dimensions)
   float input_aspect = (float)img_w / (float)img_h;
   float output_aspect = (float)out_w2 / (float)out_h2;
   float aspect_error = fabsf(output_aspect - input_aspect) / input_aspect;
@@ -538,7 +583,8 @@ TEST_CASE("aspect_ratio/aspect_ratio_preservation_property", "[aspect_ratio] [un
 
   // Test calculate_fit_dimensions_pixel (same properties)
   int out_w_pix, out_h_pix;
-  calculate_fit_dimensions_pixel((int)img_w, (int)img_h, (int)target_w, (int)target_h, &out_w_pix, &out_h_pix);
+  calculate_fit_dimensions_pixel((int)img_w, (int)img_h, (int)target_w,
+                                 (int)target_h, &out_w_pix, &out_h_pix);
 
   REQUIRE((out_w_pix) <= ((int)target_w));
   REQUIRE((out_h_pix) <= ((int)target_h));
@@ -564,7 +610,8 @@ TEST_CASE("aspect_ratio/char_aspect_correction", "[aspect_ratio] [unit]") {
 
 /* ============================================================================
  * Stress Tests with Large Values
- * ============================================================================ */
+ * ============================================================================
+ */
 
 TEST_CASE("aspect_ratio/stress_test_large_values", "[aspect_ratio] [unit]") {
   ssize_t out_width, out_height;
@@ -602,18 +649,21 @@ TEST_CASE("aspect_ratio2/stress_test_large_values", "[aspect_ratio2] [unit]") {
   REQUIRE((out_height) <= (100000));
 }
 
-TEST_CASE("calculate_fit_dimensions_pixel/stress_test_large_values", "[calculate_fit_dimensions_pixel] [unit]") {
+TEST_CASE("calculate_fit_dimensions_pixel/stress_test_large_values",
+          "[calculate_fit_dimensions_pixel] [unit]") {
   int out_width, out_height;
 
   // Test with very large image dimensions
-  calculate_fit_dimensions_pixel(100000, 100000, 1000, 1000, &out_width, &out_height);
+  calculate_fit_dimensions_pixel(100000, 100000, 1000, 1000, &out_width,
+                                 &out_height);
   REQUIRE((out_width) > (0));
   REQUIRE((out_height) > (0));
   REQUIRE((out_width) <= (1000));
   REQUIRE((out_height) <= (1000));
 
   // Test with very large target dimensions
-  calculate_fit_dimensions_pixel(1920, 1080, 100000, 100000, &out_width, &out_height);
+  calculate_fit_dimensions_pixel(1920, 1080, 100000, 100000, &out_width,
+                                 &out_height);
   REQUIRE((out_width) > (0));
   REQUIRE((out_height) > (0));
   REQUIRE((out_width) <= (100000));

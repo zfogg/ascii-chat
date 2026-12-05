@@ -1,10 +1,10 @@
-#include <catch2/catch_test_macros.hpp>
 #include "common/session/display.h"
 #include "common/session/frame_validation.h"
 #include <ascii-chat/options/rcu.h>
-#include <options/runtime.h>
 #include <ascii-chat/video/ascii/common.h>
 #include <ascii-chat/video/rgba/color_filter.h>
+#include <catch2/catch_test_macros.hpp>
+#include <options/runtime.h>
 #include <string.h>
 
 static session_display_ctx_t *display;
@@ -24,7 +24,10 @@ static void setup(void) {
   options->force_utf8 = UTF8_SETTING_TRUE;
   REQUIRE((options_state_set(options)) == (ASCIICHAT_OK));
   SAFE_FREE(options);
-  session_display_config_t config = {.snapshot_mode = true, .palette_type = PALETTE_CUSTOM, .custom_palette = ".#", .color_mode = TERM_COLOR_NONE};
+  session_display_config_t config = {.snapshot_mode = true,
+                                     .palette_type = PALETTE_CUSTOM,
+                                     .custom_palette = ".#",
+                                     .color_mode = TERM_COLOR_NONE};
   display = session_display_create(&config);
   REQUIRE((display) != nullptr);
   image = image_new(8, 4);
@@ -44,10 +47,15 @@ static void teardown(void) {
   CLEAR_ERRNO_ALL();
   log_destroy();
 }
-TEST_CASE("session_display_conversion/flips_match_explicit_quadrants_and_never_modify_the_input", "[session_display_conversion] [unit]") {
+TEST_CASE("session_display_conversion/"
+          "flips_match_explicit_quadrants_and_never_modify_the_input",
+          "[session_display_conversion] [unit]") {
   rgb_pixel_t original[32];
   memcpy(original, image->pixels, sizeof(original));
-  const uint8_t quadrants[4][4] = {{0, 255, 170, 85}, {255, 0, 85, 170}, {170, 85, 0, 255}, {85, 170, 255, 0}};
+  const uint8_t quadrants[4][4] = {{0, 255, 170, 85},
+                                   {255, 0, 85, 170},
+                                   {170, 85, 0, 255},
+                                   {85, 170, 255, 0}};
   image_t *expected = image_new(8, 4);
   REQUIRE((expected) != nullptr);
   for (unsigned flips = 0; flips < 4; ++flips) {
@@ -72,7 +80,9 @@ TEST_CASE("session_display_conversion/flips_match_explicit_quadrants_and_never_m
   image_destroy(expected);
 }
 
-TEST_CASE("session_display_conversion/reused_output_can_be_followed_by_owned_output_and_a_size_change", "[session_display_conversion] [unit]") {
+TEST_CASE("session_display_conversion/"
+          "reused_output_can_be_followed_by_owned_output_and_a_size_change",
+          "[session_display_conversion] [unit]") {
   char *owned = session_display_convert_to_ascii(display, image);
   REQUIRE((owned) != nullptr);
   char *reused = session_display_convert_to_ascii_reuse(display, image);
@@ -83,7 +93,8 @@ TEST_CASE("session_display_conversion/reused_output_can_be_followed_by_owned_out
   char *smaller = session_display_convert_to_ascii_reuse(display, image);
   REQUIRE((smaller) != nullptr);
   REQUIRE(std::strcmp((smaller), (owned)) != 0);
-  REQUIRE((session_frame_validate(smaller, strlen(smaller), 40, 24)) == (ASCIICHAT_OK));
+  REQUIRE((session_frame_validate(smaller, strlen(smaller), 40, 24)) ==
+          (ASCIICHAT_OK));
   session_display_release_ascii(display, smaller);
   REQUIRE((options_set_int("width", 64)) == (ASCIICHAT_OK));
   reused = session_display_convert_to_ascii_reuse(display, image);
@@ -93,17 +104,26 @@ TEST_CASE("session_display_conversion/reused_output_can_be_followed_by_owned_out
   SAFE_FREE(owned);
 }
 
-TEST_CASE("session_display_conversion/runtime_renderer_and_palette_change_together", "[session_display_conversion] [unit]") {
+TEST_CASE(
+    "session_display_conversion/runtime_renderer_and_palette_change_together",
+    "[session_display_conversion] [unit]") {
   REQUIRE((options_set_int("palette_type", PALETTE_DIGITAL)) == (ASCIICHAT_OK));
   char *before = session_display_convert_to_ascii_reuse(display, image);
   REQUIRE((before) != nullptr);
   session_display_release_ascii(display, before);
   options_edit_t edits[] = {
-      {.name = "renderer", .type = OPTIONS_VALUE_INT, .value.integer = ASCII_RENDERER_GLYPH},
-      {.name = "palette_type", .type = OPTIONS_VALUE_INT, .value.integer = PALETTE_CUSTOM},
-      {.name = "palette_custom", .type = OPTIONS_VALUE_STRING, .value.string = "@#"},
+      {.name = "renderer",
+       .type = OPTIONS_VALUE_INT,
+       .value.integer = ASCII_RENDERER_GLYPH},
+      {.name = "palette_type",
+       .type = OPTIONS_VALUE_INT,
+       .value.integer = PALETTE_CUSTOM},
+      {.name = "palette_custom",
+       .type = OPTIONS_VALUE_STRING,
+       .value.string = "@#"},
   };
-  options_patch_t patch = {.edits = edits, .count = 3, .expected_revision = OPTIONS_REVISION_ANY};
+  options_patch_t patch = {
+      .edits = edits, .count = 3, .expected_revision = OPTIONS_REVISION_ANY};
   REQUIRE((options_apply_patch(&patch, NULL)) == (ASCIICHAT_OK));
   char *after = session_display_convert_to_ascii_reuse(display, image);
   REQUIRE((after) != nullptr);
@@ -111,12 +131,15 @@ TEST_CASE("session_display_conversion/runtime_renderer_and_palette_change_togeth
   session_display_release_ascii(display, after);
 }
 
-TEST_CASE("session_display_conversion/filters_and_dynamic_rain_leave_the_source_image_intact", "[session_display_conversion] [unit]") {
+TEST_CASE("session_display_conversion/"
+          "filters_and_dynamic_rain_leave_the_source_image_intact",
+          "[session_display_conversion] [unit]") {
   rgb_pixel_t original[32];
   memcpy(original, image->pixels, sizeof(original));
   char *plain = session_display_convert_to_ascii(display, image);
   REQUIRE((plain) != nullptr);
-  const color_filter_t filters[] = {COLOR_FILTER_RED, COLOR_FILTER_RAINBOW, COLOR_FILTER_NONE};
+  const color_filter_t filters[] = {COLOR_FILTER_RED, COLOR_FILTER_RAINBOW,
+                                    COLOR_FILTER_NONE};
   for (size_t i = 0; i < sizeof(filters) / sizeof(filters[0]); ++i) {
     REQUIRE((options_set_int("color_filter", filters[i])) == (ASCIICHAT_OK));
     char *ascii = session_display_convert_to_ascii_reuse(display, image);
@@ -139,11 +162,16 @@ TEST_CASE("session_display_conversion/filters_and_dynamic_rain_leave_the_source_
   SAFE_FREE(plain);
 }
 
-TEST_CASE("session_display_conversion/display_queries_track_borrowed_reader_and_frame_rate_without_recording", "[session_display_conversion] [unit]") {
-  REQUIRE(std::strcmp((session_display_get_palette_chars(display)), (".#")) == 0);
+TEST_CASE(
+    "session_display_conversion/"
+    "display_queries_track_borrowed_reader_and_frame_rate_without_recording",
+    "[session_display_conversion] [unit]") {
+  REQUIRE(std::strcmp((session_display_get_palette_chars(display)), (".#")) ==
+          0);
   REQUIRE((session_display_get_palette_len(display)) == (2));
   REQUIRE((session_display_get_luminance_palette(display)) != nullptr);
-  REQUIRE((session_display_get_caps(display)->color_level) == (TERM_COLOR_NONE));
+  REQUIRE((session_display_get_caps(display)->color_level) ==
+          (TERM_COLOR_NONE));
   REQUIRE(!(session_display_has_render_file(display)));
   REQUIRE(!(session_display_has_audio_playback(display)));
   REQUIRE(!(session_display_has_first_frame(display)));
@@ -170,14 +198,22 @@ static bool cancel(void *context) {
   ++*(unsigned *)context;
   return true;
 }
-TEST_CASE("session_display_conversion/cancellation_prevents_context_creation_and_invalid_palette_falls_back", "[session_display_conversion] [unit]") {
+TEST_CASE(
+    "session_display_conversion/"
+    "cancellation_prevents_context_creation_and_invalid_palette_falls_back",
+    "[session_display_conversion] [unit]") {
   unsigned calls = 0;
-  session_display_config_t config = {.should_exit_callback = cancel, .callback_data = &calls};
+  session_display_config_t config = {.should_exit_callback = cancel,
+                                     .callback_data = &calls};
   REQUIRE((session_display_create(&config)) == nullptr);
   REQUIRE((calls) == (1));
-  config = (session_display_config_t){.snapshot_mode = true, .palette_type = PALETTE_CUSTOM, .custom_palette = "", .color_mode = TERM_COLOR_NONE};
+  config = (session_display_config_t){.snapshot_mode = true,
+                                      .palette_type = PALETTE_CUSTOM,
+                                      .custom_palette = "",
+                                      .color_mode = TERM_COLOR_NONE};
   session_display_ctx_t *fallback = session_display_create(&config);
   REQUIRE((fallback) != nullptr);
-  REQUIRE(std::strcmp((session_display_get_palette_chars(fallback)), (get_builtin_palette(PALETTE_STANDARD)->chars)) == 0);
+  REQUIRE(std::strcmp((session_display_get_palette_chars(fallback)),
+                      (get_builtin_palette(PALETTE_STANDARD)->chars)) == 0);
   session_display_destroy(fallback);
 }

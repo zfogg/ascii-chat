@@ -1,14 +1,10 @@
-#include <assert.h>
 #include <ascii-chat/network/nat/upnp.h>
+#include <assert.h>
 #include <miniupnpc/miniupnpc.h>
 
 static uint64_t now = NS_PER_SEC_INT;
-uint64_t time_get_ns(void) {
-  return now;
-}
-void time_sleep_ns(uint64_t ns) {
-  now += ns;
-}
+uint64_t time_get_ns(void) { return now; }
+void time_sleep_ns(uint64_t ns) { now += ns; }
 static int discover_calls, add_calls, delete_calls, add_error, delete_error;
 static const char *granted_lease = "3600";
 static int query_error, wildcard_deletes;
@@ -17,7 +13,9 @@ static bool discover_ok = true, bad_lan, bad_external;
 static char target[16], description[128];
 static struct UPNPDev device;
 static int igd_result = 1;
-struct UPNPDev *upnpDiscover(int ms, const char *iface, const char *path, int port, int ipv6, unsigned char ttl, int *error) {
+struct UPNPDev *upnpDiscover(int ms, const char *iface, const char *path,
+                             int port, int ipv6, unsigned char ttl,
+                             int *error) {
   (void)iface;
   (void)path;
   (void)port;
@@ -28,7 +26,8 @@ struct UPNPDev *upnpDiscover(int ms, const char *iface, const char *path, int po
   discover_calls++;
   return discover_ok ? &device : NULL;
 }
-int UPNP_GetValidIGD(struct UPNPDev *dev, struct UPNPUrls *urls, struct IGDdatas *data, char *lan, int len
+int UPNP_GetValidIGD(struct UPNPDev *dev, struct UPNPUrls *urls,
+                     struct IGDdatas *data, char *lan, int len
 #ifdef MINIUPNPC_GETVALIDIGD_7ARG
                      ,
                      char *wan, int wanlen
@@ -49,18 +48,24 @@ int UPNP_GetExternalIPAddress(const char *url, const char *service, char *ip) {
   snprintf(ip, 16, "198.51.100.20");
   return bad_external ? 501 : 0;
 }
-int UPNP_AddPortMapping(const char *url, const char *service, const char *external, const char *internal, const char *client, const char *desc, const char *proto, const char *remote,
-                        const char *lease) {
+int UPNP_AddPortMapping(const char *url, const char *service,
+                        const char *external, const char *internal,
+                        const char *client, const char *desc, const char *proto,
+                        const char *remote, const char *lease) {
   assert(strcmp(url, "http://192.168.1.1/control") == 0);
   assert(strcmp(service, "urn:test:WANIPConnection:1") == 0);
   assert(strcmp(external, "27224") == 0 && strcmp(internal, "27224") == 0);
-  assert(strcmp(proto, expected_protocol) == 0 && remote == NULL && strcmp(lease, "3600") == 0);
+  assert(strcmp(proto, expected_protocol) == 0 && remote == NULL &&
+         strcmp(lease, "3600") == 0);
   snprintf(target, sizeof(target), "%s", client);
   snprintf(description, sizeof(description), "%s", desc);
   add_calls++;
   return add_error;
 }
-int UPNP_GetSpecificPortMappingEntry(const char *url, const char *service, const char *external, const char *proto, const char *remote, char *client, char *port, char *desc, char *enabled,
+int UPNP_GetSpecificPortMappingEntry(const char *url, const char *service,
+                                     const char *external, const char *proto,
+                                     const char *remote, char *client,
+                                     char *port, char *desc, char *enabled,
                                      char *lease) {
   (void)url;
   (void)service;
@@ -74,7 +79,9 @@ int UPNP_GetSpecificPortMappingEntry(const char *url, const char *service, const
   snprintf(lease, 16, "%s", granted_lease);
   return query_error;
 }
-int UPNP_DeletePortMapping(const char *url, const char *service, const char *port, const char *proto, const char *remote) {
+int UPNP_DeletePortMapping(const char *url, const char *service,
+                           const char *port, const char *proto,
+                           const char *remote) {
   assert(strcmp(url, "http://192.168.1.1/control") == 0);
   assert(strcmp(service, "urn:test:WANIPConnection:1") == 0);
   assert(strcmp(port, "27224") == 0 && strcmp(proto, expected_protocol) == 0);
@@ -86,9 +93,7 @@ int UPNP_DeletePortMapping(const char *url, const char *service, const char *por
   }
   return delete_error;
 }
-void freeUPNPDevlist(struct UPNPDev *dev) {
-  assert(dev == &device);
-}
+void freeUPNPDevlist(struct UPNPDev *dev) { assert(dev == &device); }
 void FreeUPNPUrls(struct UPNPUrls *urls) {
   free(urls->controlURL);
   urls->controlURL = NULL;
@@ -121,9 +126,13 @@ int sendpublicaddressrequest(natpmp_t *pmp) {
   pmp_reads = 0;
   return 2;
 }
-int sendnewportmappingrequest(natpmp_t *pmp, int proto, uint16_t internal, uint16_t external, uint32_t lifetime) {
+int sendnewportmappingrequest(natpmp_t *pmp, int proto, uint16_t internal,
+                              uint16_t external, uint32_t lifetime) {
   (void)pmp;
-  assert(proto == (strcmp(expected_protocol, "UDP") == 0 ? NATPMP_PROTOCOL_UDP : NATPMP_PROTOCOL_TCP) && internal == 27224);
+  assert(proto == (strcmp(expected_protocol, "UDP") == 0
+                       ? NATPMP_PROTOCOL_UDP
+                       : NATPMP_PROTOCOL_TCP) &&
+         internal == 27224);
   assert(external == 27224 || external == 30000);
   pmp_type = proto;
   pmp_reads = 0;
@@ -159,7 +168,9 @@ int main(void) {
   (void)delete_calls;
   nat_upnp_context_t *ctx = NULL;
   assert(nat_upnp_open(0, "test", &ctx) == ERROR_INVALID_PARAM && !ctx);
-  assert(nat_upnp_open_protocol(27224, "test", (nat_upnp_protocol_t)2, &ctx) == ERROR_INVALID_PARAM && !ctx);
+  assert(nat_upnp_open_protocol(27224, "test", (nat_upnp_protocol_t)2, &ctx) ==
+             ERROR_INVALID_PARAM &&
+         !ctx);
   assert(discover_calls == 0);
   assert(nat_upnp_open(27224, NULL, &ctx) == ERROR_INVALID_PARAM);
   assert(nat_upnp_open(27224, "test", NULL) == ERROR_INVALID_PARAM);
@@ -180,7 +191,8 @@ int main(void) {
   assert(strcmp(endpoint, "198.51.100.20:27224") == 0);
   char endpoint_ip[16];
   uint16_t endpoint_port = 0;
-  assert(nat_upnp_get_endpoint(ctx, endpoint_ip, sizeof(endpoint_ip), &endpoint_port) == ASCIICHAT_OK);
+  assert(nat_upnp_get_endpoint(ctx, endpoint_ip, sizeof(endpoint_ip),
+                               &endpoint_port) == ASCIICHAT_OK);
   assert(strcmp(endpoint_ip, "198.51.100.20") == 0 && endpoint_port == 27224);
   assert(nat_upnp_matches_bind_address(ctx, "192.168.1.42"));
   assert(!nat_upnp_matches_bind_address(ctx, "192.168.2.42"));
@@ -191,15 +203,19 @@ int main(void) {
   now = ctx->refresh_at_ns;
   assert(nat_upnp_refresh(ctx) == ASCIICHAT_OK && add_calls == 2);
   assert(ctx->expires_at_ns == now + 3600ULL * NS_PER_SEC_INT);
-  // Rejection retains the old expiry, schedules a retry, and stops advertising after expiry.
+  // Rejection retains the old expiry, schedules a retry, and stops advertising
+  // after expiry.
   add_error = 718;
   uint64_t expiry = ctx->expires_at_ns;
   assert(nat_upnp_refresh(ctx) == ERROR_NETWORK);
-  assert(ctx->expires_at_ns == expiry && ctx->refresh_at_ns == now + 30ULL * NS_PER_SEC_INT);
+  assert(ctx->expires_at_ns == expiry &&
+         ctx->refresh_at_ns == now + 30ULL * NS_PER_SEC_INT);
   now = expiry;
   assert(!nat_upnp_is_active(ctx));
-  assert(nat_upnp_get_address(ctx, endpoint, sizeof(endpoint)) == ERROR_NETWORK);
-  assert(nat_upnp_get_endpoint(ctx, endpoint_ip, sizeof(endpoint_ip), &endpoint_port) == ERROR_NETWORK);
+  assert(nat_upnp_get_address(ctx, endpoint, sizeof(endpoint)) ==
+         ERROR_NETWORK);
+  assert(nat_upnp_get_endpoint(ctx, endpoint_ip, sizeof(endpoint_ip),
+                               &endpoint_port) == ERROR_NETWORK);
   add_error = 0;
   assert(nat_upnp_refresh(ctx) == ASCIICHAT_OK && nat_upnp_is_active(ctx));
   nat_upnp_close(&ctx);
@@ -208,7 +224,8 @@ int main(void) {
   assert(delete_calls == 1);
   granted_lease = "1200";
   assert(nat_upnp_open(27224, "short lease", &ctx) == ASCIICHAT_OK);
-  assert(ctx->lease_seconds == 1200 && ctx->refresh_at_ns == now + 600ULL * NS_PER_SEC_INT);
+  assert(ctx->lease_seconds == 1200 &&
+         ctx->refresh_at_ns == now + 600ULL * NS_PER_SEC_INT);
   granted_lease = "600";
   assert(nat_upnp_refresh(ctx) == ASCIICHAT_OK);
   assert(ctx->expires_at_ns == now + 600ULL * NS_PER_SEC_INT);
@@ -237,7 +254,8 @@ int main(void) {
   nat_upnp_close(&ctx);
 #endif
   expected_protocol = "UDP";
-  assert(nat_upnp_open_protocol(27224, "WebRTC", NAT_UPNP_UDP, &ctx) == ASCIICHAT_OK);
+  assert(nat_upnp_open_protocol(27224, "WebRTC", NAT_UPNP_UDP, &ctx) ==
+         ASCIICHAT_OK);
   assert(ctx->protocol == NAT_UPNP_UDP);
   assert(nat_upnp_refresh(ctx) == ASCIICHAT_OK);
   nat_upnp_close(&ctx);
@@ -245,7 +263,8 @@ int main(void) {
   igd_result = 3;
   assert(nat_upnp_open(27224, "disconnected", &ctx) == ERROR_NETWORK && !ctx);
   igd_result = 1;
-  // Mapping refusal, missing gateway, invalid LAN address, and external-IP failure.
+  // Mapping refusal, missing gateway, invalid LAN address, and external-IP
+  // failure.
   add_error = 718;
   assert(nat_upnp_open(27224, "test", &ctx) == ERROR_NETWORK && !ctx);
   add_error = 0;
@@ -266,10 +285,12 @@ int main(void) {
   discover_ok = false;
   pmp_enabled = true;
   assert(nat_upnp_open(27224, "test", &ctx) == ASCIICHAT_OK);
-  assert(ctx->is_natpmp && ctx->mapped_port == 30000 && ctx->lease_seconds == 120);
+  assert(ctx->is_natpmp && ctx->mapped_port == 30000 &&
+         ctx->lease_seconds == 120);
   assert(ctx->refresh_at_ns == now + 60ULL * NS_PER_SEC_INT);
   assert(strcmp(ctx->external_ip, "198.51.100.21") == 0);
-  assert(nat_upnp_get_endpoint(ctx, endpoint_ip, sizeof(endpoint_ip), &endpoint_port) == ASCIICHAT_OK);
+  assert(nat_upnp_get_endpoint(ctx, endpoint_ip, sizeof(endpoint_ip),
+                               &endpoint_port) == ASCIICHAT_OK);
   assert(strcmp(endpoint_ip, "198.51.100.21") == 0 && endpoint_port == 30000);
   assert(endpoint_port != ctx->internal_port);
   assert(!nat_upnp_matches_bind_address(ctx, "192.168.1.42"));
@@ -279,7 +300,8 @@ int main(void) {
   nat_upnp_close(&ctx);
   assert(!ctx && pmp_deletes == 1 && pmp_open == pmp_close);
   expected_protocol = "UDP";
-  assert(nat_upnp_open_protocol(27224, "WebRTC", NAT_UPNP_UDP, &ctx) == ASCIICHAT_OK);
+  assert(nat_upnp_open_protocol(27224, "WebRTC", NAT_UPNP_UDP, &ctx) ==
+         ASCIICHAT_OK);
   assert(ctx->is_natpmp && ctx->protocol == NAT_UPNP_UDP);
   assert(nat_upnp_refresh(ctx) == ASCIICHAT_OK);
   nat_upnp_close(&ctx);

@@ -1,6 +1,6 @@
-#include <catch2/catch_test_macros.hpp>
-#include <ascii-chat/util/utf8.h>
 #include <ascii-chat/util/string.h>
+#include <ascii-chat/util/utf8.h>
+#include <catch2/catch_test_macros.hpp>
 #include <string.h>
 
 TEST_CASE("utf8/prefix_columns", "[utf8] [unit]") {
@@ -92,21 +92,38 @@ TEST_CASE("utf8/ellipsis_small_buffers", "[utf8] [unit]") {
   REQUIRE(std::strcmp((tiny), ("é")) == 0);
 }
 
-TEST_CASE("utf8/repeat_sequences_count_cells_without_splitting", "[utf8] [unit]") {
+TEST_CASE("utf8/repeat_sequences_count_cells_without_splitting",
+          "[utf8] [unit]") {
   const char *text = "é\033[3bX";
   REQUIRE((utf8_display_width(text)) == (5));
-  REQUIRE((utf8_prefix_bytes_for_width(text, strlen(text), 4)) == (strlen(text) - 1));
-  REQUIRE((utf8_prefix_bytes_for_width(text, strlen(text), 3)) == (strlen("é")));
+  REQUIRE((utf8_prefix_bytes_for_width(text, strlen(text), 4)) ==
+          (strlen(text) - 1));
+  REQUIRE((utf8_prefix_bytes_for_width(text, strlen(text), 3)) ==
+          (strlen("é")));
   REQUIRE((utf8_display_width("界\033[2b")) == (6));
-  REQUIRE((utf8_prefix_bytes_for_width("界\033[2b", strlen("界\033[2b"), 5)) == (strlen("界")));
+  REQUIRE((utf8_prefix_bytes_for_width("界\033[2b", strlen("界\033[2b"), 5)) ==
+          (strlen("界")));
   REQUIRE((utf8_display_width("x\033[b")) == (2));
   REQUIRE((utf8_display_width("x\033[0b")) == (2));
-  REQUIRE((utf8_prefix_bytes_for_width("x\033[42949672960b", strlen("x\033[42949672960b"), 20)) == (1));
-  REQUIRE((utf8_prefix_bytes_for_width("x\033[1;2b", strlen("x\033[1;2b"), 20)) == (1));
+  REQUIRE((utf8_prefix_bytes_for_width(
+              "x\033[42949672960b", strlen("x\033[42949672960b"), 20)) == (1));
+  REQUIRE((utf8_prefix_bytes_for_width("x\033[1;2b", strlen("x\033[1;2b"),
+                                       20)) == (1));
 }
 
-TEST_CASE("utf8/invalid_scalar_encodings_and_truncated_strings_are_rejected", "[utf8] [unit]") {
-  const char *invalid[] = {"\xc0\x80", "\xc1\xbf", "\xe0\x80\xaf", "\xed\xa0\x80", "\xf0\x80\x80\xaf", "\xf4\x90\x80\x80", "\xf5\x80\x80\x80", "\xc3", "\xe2\x82", "\xf0\x9f\x98", "\x80"};
+TEST_CASE("utf8/invalid_scalar_encodings_and_truncated_strings_are_rejected",
+          "[utf8] [unit]") {
+  const char *invalid[] = {"\xc0\x80",
+                           "\xc1\xbf",
+                           "\xe0\x80\xaf",
+                           "\xed\xa0\x80",
+                           "\xf0\x80\x80\xaf",
+                           "\xf4\x90\x80\x80",
+                           "\xf5\x80\x80\x80",
+                           "\xc3",
+                           "\xe2\x82",
+                           "\xf0\x9f\x98",
+                           "\x80"};
   for (size_t i = 0; i < sizeof(invalid) / sizeof(*invalid); ++i) {
     uint32_t cp = 42;
     REQUIRE((utf8_decode((const uint8_t *)invalid[i], &cp)) == (-1));

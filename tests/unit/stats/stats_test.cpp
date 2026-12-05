@@ -1,11 +1,11 @@
+#include <ascii-chat/stats/runtime.h>
+#include <ascii-chat/stats/stats.h>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
-#include <ascii-chat/stats/stats.h>
-#include <ascii-chat/stats/runtime.h>
+#include <libplatform/atomic.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <libplatform/atomic.h>
 #include <libplatform/thread.h>
 #include <string.h>
 
@@ -30,14 +30,16 @@ typedef struct {
   uint64_t values[3];
 } observer_records_t;
 
-static void observe_record(stats_record_kind_t kind, unsigned id, uint64_t value, void *context) {
+static void observe_record(stats_record_kind_t kind, unsigned id,
+                           uint64_t value, void *context) {
   observer_records_t *records = static_cast<observer_records_t *>(context);
   records->calls[kind]++;
   records->ids[kind] = id;
   records->values[kind] = value;
 }
 
-TEST_CASE("stats/observer_receives_only_supported_process_records", "[stats] [unit]") {
+TEST_CASE("stats/observer_receives_only_supported_process_records",
+          "[stats] [unit]") {
   stats_scope_t *process = make_scope(), *peer = make_scope();
   observer_records_t records = {0};
   stats_scope_set_observer(process, observe_record, &records);
@@ -53,7 +55,8 @@ TEST_CASE("stats/observer_receives_only_supported_process_records", "[stats] [un
   stats_duration_record(process, STATS_DURATION_DECODE, 900000000);
   REQUIRE((records.calls[STATS_RECORD_COUNTER]) == (2));
   REQUIRE((records.values[STATS_RECORD_COUNTER]) == (5));
-  REQUIRE((records.ids[STATS_RECORD_COUNTER]) == (STATS_COUNTER_FRAMES_CAPTURED));
+  REQUIRE((records.ids[STATS_RECORD_COUNTER]) ==
+          (STATS_COUNTER_FRAMES_CAPTURED));
   REQUIRE((records.calls[STATS_RECORD_GAUGE]) == (2));
   REQUIRE((records.values[STATS_RECORD_GAUGE]) == (0));
   REQUIRE((records.calls[STATS_RECORD_DURATION]) == (1));
@@ -67,13 +70,15 @@ TEST_CASE("stats/observer_receives_only_supported_process_records", "[stats] [un
 
 static stats_sampler_t *make_sampler(uint64_t window, uint64_t resolution) {
   stats_sampler_t *sampler = NULL;
-  stats_sampler_config_t config = {.window_ns = window, .resolution_ns = resolution};
+  stats_sampler_config_t config = {.window_ns = window,
+                                   .resolution_ns = resolution};
   REQUIRE((stats_sampler_create(&config, &sampler)) == (ASCIICHAT_OK));
   return sampler;
 }
 
 static stats_snapshot_t sample(uint64_t time, uint64_t frames) {
-  stats_snapshot_t snapshot = {.scope_id = 1, .sampled_ns = time, .capabilities = capabilities()};
+  stats_snapshot_t snapshot = {
+      .scope_id = 1, .sampled_ns = time, .capabilities = capabilities()};
   snapshot.counters[STATS_COUNTER_FRAMES_CAPTURED] = frames;
   return snapshot;
 }
@@ -103,7 +108,8 @@ TEST_CASE("stats/scope_values_and_capabilities", "[stats] [unit]") {
   REQUIRE((current.counters[STATS_COUNTER_FRAMES_DROPPED]) == (0));
   REQUIRE((current.gauges[STATS_GAUGE_CONNECTIONS_ACTIVE]) == (1));
   REQUIRE((current.gauges[STATS_GAUGE_SESSIONS_ACTIVE]) == (0));
-  stats_duration_snapshot_t duration = current.durations[STATS_DURATION_CAPTURE];
+  stats_duration_snapshot_t duration =
+      current.durations[STATS_DURATION_CAPTURE];
   REQUIRE((duration.observations) == (3));
   REQUIRE((duration.total_ns) == (30));
   REQUIRE((duration.min_ns) == (0));
@@ -136,17 +142,22 @@ TEST_CASE("stats/invalid_arguments", "[stats] [unit]") {
   stats_duration_record(NULL, STATS_DURATION_CAPTURE, 1);
   stats_scope_destroy(scope);
   stats_scope_destroy(NULL);
-  const stats_sampler_config_t invalid[] = {{0, 0}, {1, 0}, {1, 2}, {4097, 1}, {UINT64_MAX, 1}};
+  const stats_sampler_config_t invalid[] = {
+      {0, 0}, {1, 0}, {1, 2}, {4097, 1}, {UINT64_MAX, 1}};
   for (size_t i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
-    REQUIRE((stats_sampler_create(&invalid[i], &sampler)) == (ERROR_INVALID_PARAM));
+    REQUIRE((stats_sampler_create(&invalid[i], &sampler)) ==
+            (ERROR_INVALID_PARAM));
     REQUIRE((sampler) == nullptr);
   }
   REQUIRE((stats_sampler_create(NULL, &sampler)) == (ERROR_INVALID_PARAM));
   REQUIRE((stats_sampler_create(NULL, NULL)) == (ERROR_INVALID_PARAM));
-  REQUIRE((stats_sampler_update(NULL, &snapshot, &rates)) == (ERROR_INVALID_PARAM));
+  REQUIRE((stats_sampler_update(NULL, &snapshot, &rates)) ==
+          (ERROR_INVALID_PARAM));
   sampler = make_sampler(UINT64_MAX, UINT64_MAX);
-  REQUIRE((stats_sampler_update(sampler, NULL, &rates)) == (ERROR_INVALID_PARAM));
-  REQUIRE((stats_sampler_update(sampler, &snapshot, NULL)) == (ERROR_INVALID_PARAM));
+  REQUIRE((stats_sampler_update(sampler, NULL, &rates)) ==
+          (ERROR_INVALID_PARAM));
+  REQUIRE((stats_sampler_update(sampler, &snapshot, NULL)) ==
+          (ERROR_INVALID_PARAM));
   stats_sampler_destroy(sampler);
   stats_sampler_destroy(NULL);
 }
@@ -157,14 +168,17 @@ TEST_CASE("stats/rolling_window_and_idle", "[stats] [unit]") {
   // Exercise many ring wraps, including updates faster than retained history.
   for (uint64_t i = 0; i <= 200; ++i) {
     stats_snapshot_t snapshot = sample(i * 50000000, i < 100 ? i * 3 : 300);
-    REQUIRE((stats_sampler_update(sampler, &snapshot, &rates)) == (ASCIICHAT_OK));
+    REQUIRE((stats_sampler_update(sampler, &snapshot, &rates)) ==
+            (ASCIICHAT_OK));
     if (i == 0) {
       REQUIRE(!(rates.ready));
     } else if (i < 100) {
       REQUIRE(rates.ready);
-      REQUIRE((rates.counters_per_second[STATS_COUNTER_FRAMES_CAPTURED]) == Catch::Approx(60));
+      REQUIRE((rates.counters_per_second[STATS_COUNTER_FRAMES_CAPTURED]) ==
+              Catch::Approx(60));
     } else if (i >= 125) {
-      REQUIRE((rates.counters_per_second[STATS_COUNTER_FRAMES_CAPTURED]) == (0));
+      REQUIRE((rates.counters_per_second[STATS_COUNTER_FRAMES_CAPTURED]) ==
+              (0));
     }
     if (i >= 20) {
       REQUIRE((rates.elapsed_ns) >= (1000000000));
@@ -178,7 +192,8 @@ TEST_CASE("stats/irregular_intervals_and_duration_means", "[stats] [unit]") {
   stats_sampler_t *sampler = make_sampler(1000, 300);
   stats_rates_t rates;
   stats_snapshot_t snapshot = sample(0, UINT64_MAX - 100);
-  snapshot.durations[STATS_DURATION_CAPTURE] = (stats_duration_snapshot_t){10, 1000, 10, 200};
+  snapshot.durations[STATS_DURATION_CAPTURE] =
+      (stats_duration_snapshot_t){10, 1000, 10, 200};
   REQUIRE((stats_sampler_update(sampler, &snapshot, &rates)) == (ASCIICHAT_OK));
   snapshot.sampled_ns = 700;
   snapshot.counters[STATS_COUNTER_FRAMES_CAPTURED] += 7;
@@ -186,7 +201,8 @@ TEST_CASE("stats/irregular_intervals_and_duration_means", "[stats] [unit]") {
   snapshot.durations[STATS_DURATION_CAPTURE].total_ns += 60;
   REQUIRE((stats_sampler_update(sampler, &snapshot, &rates)) == (ASCIICHAT_OK));
   REQUIRE((rates.elapsed_ns) == (700));
-  REQUIRE((rates.counters_per_second[STATS_COUNTER_FRAMES_CAPTURED]) == Catch::Approx(10000000));
+  REQUIRE((rates.counters_per_second[STATS_COUNTER_FRAMES_CAPTURED]) ==
+          Catch::Approx(10000000));
   REQUIRE(rates.duration_valid[STATS_DURATION_CAPTURE]);
   REQUIRE((rates.duration_mean_ns[STATS_DURATION_CAPTURE]) == (30));
   REQUIRE(!(rates.duration_valid[STATS_DURATION_DECODE]));
@@ -202,7 +218,8 @@ TEST_CASE("stats/irregular_intervals_and_duration_means", "[stats] [unit]") {
   stats_sampler_destroy(sampler);
 }
 
-TEST_CASE("stats/independent_consumers_and_baseline_changes", "[stats] [unit]") {
+TEST_CASE("stats/independent_consumers_and_baseline_changes",
+          "[stats] [unit]") {
   stats_sampler_t *a = make_sampler(100, 25);
   stats_sampler_t *b = make_sampler(100, 25);
   stats_rates_t rates;
@@ -215,10 +232,12 @@ TEST_CASE("stats/independent_consumers_and_baseline_changes", "[stats] [unit]") 
   REQUIRE((stats_sampler_update(a, &snapshot, &rates)) == (ASCIICHAT_OK));
   REQUIRE((rates.counters_per_second[STATS_COUNTER_FRAMES_CAPTURED]) == (0));
   REQUIRE((stats_sampler_update(b, &snapshot, &rates)) == (ASCIICHAT_OK));
-  REQUIRE((rates.counters_per_second[STATS_COUNTER_FRAMES_CAPTURED]) == Catch::Approx(5e9 / 150));
+  REQUIRE((rates.counters_per_second[STATS_COUNTER_FRAMES_CAPTURED]) ==
+          Catch::Approx(5e9 / 150));
   for (int change = 0; change < 6; ++change) {
     snapshot = sample(500, 20);
-    snapshot.durations[STATS_DURATION_CAPTURE] = (stats_duration_snapshot_t){2, 20, 10, 10};
+    snapshot.durations[STATS_DURATION_CAPTURE] =
+        (stats_duration_snapshot_t){2, 20, 10, 10};
     REQUIRE((stats_sampler_update(a, &snapshot, &rates)) == (ASCIICHAT_OK));
     stats_snapshot_t changed = snapshot;
     changed.sampled_ns = 550;
@@ -272,7 +291,8 @@ TEST_CASE("stats/concurrent_recording_and_snapshots", "[stats] [unit]") {
   worker_context_t context = {.scope = make_scope(), .done = {0}};
   platform_thread_t threads[4];
   for (size_t i = 0; i < 4; ++i)
-    REQUIRE((platform_thread_create(&threads[i], "stats_test", record_worker, &context)) == (0));
+    REQUIRE((platform_thread_create(&threads[i], "stats_test", record_worker,
+                                    &context)) == (0));
   uint64_t previous = 0;
   stats_snapshot_t snapshot;
   do {
@@ -294,7 +314,8 @@ TEST_CASE("stats/concurrent_recording_and_snapshots", "[stats] [unit]") {
   stats_scope_destroy(context.scope);
 }
 
-TEST_CASE("stats/last_duration_survives_idle_and_tracks_latest_attempt", "[stats] [unit]") {
+TEST_CASE("stats/last_duration_survives_idle_and_tracks_latest_attempt",
+          "[stats] [unit]") {
   stats_scope_t *scope = make_scope();
   stats_duration_record(scope, STATS_DURATION_CAPTURE, 900);
   stats_duration_record(scope, STATS_DURATION_CAPTURE, 200);
@@ -319,18 +340,22 @@ TEST_CASE("stats/last_duration_survives_idle_and_tracks_latest_attempt", "[stats
 
 TEST_CASE("stats/descriptors", "[stats] [unit]") {
   for (int i = 0; i < STATS_COUNTER_COUNT; ++i) {
-    const stats_descriptor_t *d = stats_counter_descriptor((stats_counter_id_t)i);
+    const stats_descriptor_t *d =
+        stats_counter_descriptor((stats_counter_id_t)i);
     REQUIRE((d) != nullptr);
     REQUIRE((d->name && d->unit && d->description));
     for (int j = 0; j < i; ++j)
-      REQUIRE((strcmp(d->name, stats_counter_descriptor((stats_counter_id_t)j)->name)) != (0));
+      REQUIRE((strcmp(d->name,
+                      stats_counter_descriptor((stats_counter_id_t)j)->name)) !=
+              (0));
   }
   for (int i = 0; i < STATS_GAUGE_COUNT; ++i) {
     const stats_descriptor_t *d = stats_gauge_descriptor((stats_gauge_id_t)i);
     REQUIRE((d && d->name && d->unit && d->description));
   }
   for (int i = 0; i < STATS_DURATION_COUNT; ++i) {
-    const stats_descriptor_t *d = stats_duration_descriptor((stats_duration_id_t)i);
+    const stats_descriptor_t *d =
+        stats_duration_descriptor((stats_duration_id_t)i);
     REQUIRE((d && d->name && d->unit && d->description));
   }
   REQUIRE((stats_counter_descriptor((stats_counter_id_t)-1)) == nullptr);
@@ -338,7 +363,8 @@ TEST_CASE("stats/descriptors", "[stats] [unit]") {
   REQUIRE((stats_duration_descriptor(STATS_DURATION_COUNT)) == nullptr);
 }
 
-TEST_CASE("stats/capabilities_are_copied_and_wrap_rebaselines", "[stats] [unit]") {
+TEST_CASE("stats/capabilities_are_copied_and_wrap_rebaselines",
+          "[stats] [unit]") {
   stats_capabilities_t caps = capabilities();
   stats_scope_t *scope = NULL;
   REQUIRE((stats_scope_create(&caps, &scope)) == (ASCIICHAT_OK));
@@ -370,12 +396,13 @@ TEST_CASE("stats/capabilities_are_copied_and_wrap_rebaselines", "[stats] [unit]"
   stats_sampler_destroy(sampler);
   stats_scope_destroy(scope);
 }
-#include <ascii-chat/stats/runtime.h>
-#include <ascii-chat/options/rcu.h>
 #include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/network/packet/parsing.h>
+#include <ascii-chat/options/rcu.h>
+#include <ascii-chat/stats/runtime.h>
 
-TEST_CASE("stats/transport_totals_survive_disconnect_and_restart", "[stats] [unit]") {
+TEST_CASE("stats/transport_totals_survive_disconnect_and_restart",
+          "[stats] [unit]") {
   options_state_init();
   REQUIRE((stats_runtime_start("client", 0)) == (ASCIICHAT_OK));
   const char *transports[] = {"TCP", "WebSocket", "WebRTC"};
@@ -387,9 +414,12 @@ TEST_CASE("stats/transport_totals_survive_disconnect_and_restart", "[stats] [uni
     stats_runtime_packet(peer, PACKET_TYPE_IMAGE_FRAME_H265, 999, true, false);
     stats_runtime_packet(peer, 0, 0, false, false);
     stats_snapshot_t local;
-    REQUIRE((stats_scope_snapshot(stats_runtime_peer_scope(peer), &local)) == (ASCIICHAT_OK));
-    REQUIRE((local.counters[STATS_COUNTER_BYTES_SENT]) == (sizeof(packet_header_t) + 101));
-    REQUIRE((local.counters[STATS_COUNTER_BYTES_RECEIVED]) == (sizeof(packet_header_t) + 203));
+    REQUIRE((stats_scope_snapshot(stats_runtime_peer_scope(peer), &local)) ==
+            (ASCIICHAT_OK));
+    REQUIRE((local.counters[STATS_COUNTER_BYTES_SENT]) ==
+            (sizeof(packet_header_t) + 101));
+    REQUIRE((local.counters[STATS_COUNTER_BYTES_RECEIVED]) ==
+            (sizeof(packet_header_t) + 203));
     REQUIRE((local.counters[STATS_COUNTER_SEND_ERRORS]) == (1));
     REQUIRE((local.counters[STATS_COUNTER_RECEIVE_ERRORS]) == (1));
     REQUIRE((local.counters[STATS_COUNTER_FRAMES_SENT]) == (1));
@@ -401,9 +431,12 @@ TEST_CASE("stats/transport_totals_survive_disconnect_and_restart", "[stats] [uni
   SAFE_FREE(decoded);
   REQUIRE((packet_decode_frame_data_malloc("abc", 3, false, 4, 0)) == nullptr);
   stats_snapshot_t total;
-  REQUIRE((stats_scope_snapshot(stats_runtime_scope(), &total)) == (ASCIICHAT_OK));
-  REQUIRE((total.counters[STATS_COUNTER_BYTES_SENT]) == (3 * (sizeof(packet_header_t) + 101)));
-  REQUIRE((total.counters[STATS_COUNTER_BYTES_RECEIVED]) == (3 * (sizeof(packet_header_t) + 203)));
+  REQUIRE((stats_scope_snapshot(stats_runtime_scope(), &total)) ==
+          (ASCIICHAT_OK));
+  REQUIRE((total.counters[STATS_COUNTER_BYTES_SENT]) ==
+          (3 * (sizeof(packet_header_t) + 101)));
+  REQUIRE((total.counters[STATS_COUNTER_BYTES_RECEIVED]) ==
+          (3 * (sizeof(packet_header_t) + 203)));
   REQUIRE((total.counters[STATS_COUNTER_PACKETS_SENT]) == (3));
   REQUIRE((total.counters[STATS_COUNTER_SEND_ERRORS]) == (3));
   REQUIRE((total.counters[STATS_COUNTER_FRAMES_DECODED]) == (1));
@@ -412,7 +445,8 @@ TEST_CASE("stats/transport_totals_survive_disconnect_and_restart", "[stats] [uni
   uint64_t old_scope = total.scope_id;
   stats_runtime_stop();
   REQUIRE((stats_runtime_start("mirror", 0)) == (ASCIICHAT_OK));
-  REQUIRE((stats_scope_snapshot(stats_runtime_scope(), &total)) == (ASCIICHAT_OK));
+  REQUIRE((stats_scope_snapshot(stats_runtime_scope(), &total)) ==
+          (ASCIICHAT_OK));
   REQUIRE((total.scope_id) != (old_scope));
   REQUIRE(!(total.capabilities.counters[STATS_COUNTER_BYTES_SENT]));
   REQUIRE((total.counters[STATS_COUNTER_FRAMES_CAPTURED]) == (0));
@@ -420,7 +454,8 @@ TEST_CASE("stats/transport_totals_survive_disconnect_and_restart", "[stats] [uni
   options_state_destroy();
 }
 
-TEST_CASE("stats/view_labels_cannot_inject_terminal_controls", "[stats] [unit]") {
+TEST_CASE("stats/view_labels_cannot_inject_terminal_controls",
+          "[stats] [unit]") {
   stats_view_t view = {0};
   stats_view_add(&view, "peer %s", "bad\033[2J\nname");
   REQUIRE((view.count) == (1));
@@ -434,13 +469,16 @@ static void count_named_object(uintptr_t key, void *data) {
   (void)key;
   (*(unsigned *)data)++;
 }
-TEST_CASE("stats/duplicate_debug_registration_is_fully_retired", "[stats] [unit]") {
+TEST_CASE("stats/duplicate_debug_registration_is_fully_retired",
+          "[stats] [unit]") {
 #ifndef NDEBUG
   REQUIRE((named_init()) == (ASCIICHAT_OK));
   unsigned object = 0, reads = 0;
   uintptr_t key = (uintptr_t)&object;
-  named_register(key, "condition", "cond", "%p", __FILE__, __LINE__, __func__, 0);
-  named_register(key, "parent_condition", "cond", "%p", __FILE__, __LINE__, __func__, 0);
+  named_register(key, "condition", "cond", "%p", __FILE__, __LINE__, __func__,
+                 0);
+  named_register(key, "parent_condition", "cond", "%p", __FILE__, __LINE__,
+                 __func__, 0);
   REQUIRE(named_registry_read(key, "cond", count_named_object, &reads));
   named_unregister(key);
   REQUIRE(!(named_registry_read(key, "cond", count_named_object, &reads)));
@@ -455,8 +493,10 @@ TEST_CASE("stats/audio_teardown_retires_debug_atomics", "[stats] [unit]") {
   audio_destroy(&context);
 #ifndef NDEBUG
   unsigned reads = 0;
-  REQUIRE(!(named_registry_read((uintptr_t)&context.worker_should_stop, "atomic_t", count_named_object, &reads)));
-  REQUIRE(!(named_registry_read((uintptr_t)&context.shutting_down, "atomic_t", count_named_object, &reads)));
+  REQUIRE(!(named_registry_read((uintptr_t)&context.worker_should_stop,
+                                "atomic_t", count_named_object, &reads)));
+  REQUIRE(!(named_registry_read((uintptr_t)&context.shutting_down, "atomic_t",
+                                count_named_object, &reads)));
   REQUIRE((reads) == (0));
 #endif
 }
@@ -487,7 +527,8 @@ TEST_CASE("stats/summary_runtime_calls_provider_when_due", "[stats] [unit]") {
   REQUIRE((atomic_load_u64_impl(&calls)) >= (1));
 }
 
-TEST_CASE("stats/mcp_measurements_share_the_process_observer", "[stats] [unit]") {
+TEST_CASE("stats/mcp_measurements_share_the_process_observer",
+          "[stats] [unit]") {
   stats_capabilities_t caps = {0};
   caps.counters[STATS_COUNTER_MCP_REQUESTS] = true;
   caps.counters[STATS_COUNTER_MCP_RENDERS] = true;
@@ -503,7 +544,8 @@ TEST_CASE("stats/mcp_measurements_share_the_process_observer", "[stats] [unit]")
   REQUIRE((stats_scope_snapshot(scope, &snapshot)) == (ASCIICHAT_OK));
   REQUIRE((snapshot.counters[STATS_COUNTER_MCP_REQUESTS]) == (2));
   REQUIRE((snapshot.counters[STATS_COUNTER_MCP_RENDERS]) == (1));
-  REQUIRE((snapshot.durations[STATS_DURATION_MCP_RENDER].total_ns) == (250000000));
+  REQUIRE((snapshot.durations[STATS_DURATION_MCP_RENDER].total_ns) ==
+          (250000000));
   REQUIRE((records.calls[STATS_RECORD_COUNTER]) == (2));
   REQUIRE((records.calls[STATS_RECORD_DURATION]) == (1));
   REQUIRE((records.values[STATS_RECORD_COUNTER]) == (1));

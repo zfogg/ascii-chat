@@ -1,13 +1,14 @@
+#include <ascii-chat/common.h>
 #include <atomic>
 #include <chrono>
+#include <libplatform/wakeup.h>
 #include <new>
 #include <semaphore>
-#include <ascii-chat/common.h>
-#include <libplatform/wakeup.h>
 
 /**
- * @brief platform wakeup keeps the values that move through the subsystem: the fields shown below. Some members are
- * pointers into caller- or subsystem-owned memory, so lifetime follows the API that populated them rather than the
+ * @brief platform wakeup keeps the values that move through the subsystem: the
+ * fields shown below. Some members are pointers into caller- or subsystem-owned
+ * memory, so lifetime follows the API that populated them rather than the
  * struct copy itself.
  */
 struct platform_wakeup {

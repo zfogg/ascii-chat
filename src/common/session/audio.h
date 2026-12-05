@@ -36,10 +36,10 @@
 
 #pragma once
 
+#include <ascii-chat/asciichat_errno.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <ascii-chat/asciichat_errno.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -47,7 +47,8 @@ extern "C" {
 
 /* ============================================================================
  * Session Audio Context
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Opaque session audio context handle
@@ -172,7 +173,8 @@ bool session_audio_is_running(session_audio_ctx_t *ctx);
  *
  * @ingroup session
  */
-size_t session_audio_read_captured(session_audio_ctx_t *ctx, float *buffer, size_t num_samples);
+size_t session_audio_read_captured(session_audio_ctx_t *ctx, float *buffer,
+                                   size_t num_samples);
 
 /**
  * @brief Write audio samples for playback
@@ -186,7 +188,9 @@ size_t session_audio_read_captured(session_audio_ctx_t *ctx, float *buffer, size
  *
  * @ingroup session
  */
-asciichat_error_t session_audio_write_playback(session_audio_ctx_t *ctx, const float *buffer, size_t num_samples);
+asciichat_error_t session_audio_write_playback(session_audio_ctx_t *ctx,
+                                               const float *buffer,
+                                               size_t num_samples);
 
 /** @} */
 
@@ -208,7 +212,8 @@ asciichat_error_t session_audio_write_playback(session_audio_ctx_t *ctx, const f
  *
  * @ingroup session
  */
-asciichat_error_t session_audio_add_source(session_audio_ctx_t *ctx, uint32_t source_id);
+asciichat_error_t session_audio_add_source(session_audio_ctx_t *ctx,
+                                           uint32_t source_id);
 
 /**
  * @brief Remove an audio source from mixing (host only)
@@ -237,7 +242,10 @@ void session_audio_remove_source(session_audio_ctx_t *ctx, uint32_t source_id);
  *
  * @ingroup session
  */
-asciichat_error_t session_audio_write_source(session_audio_ctx_t *ctx, uint32_t source_id, const float *samples, size_t num_samples);
+asciichat_error_t session_audio_write_source(session_audio_ctx_t *ctx,
+                                             uint32_t source_id,
+                                             const float *samples,
+                                             size_t num_samples);
 
 /**
  * @brief Mix all sources except one and return the result (host only)
@@ -255,7 +263,9 @@ asciichat_error_t session_audio_write_source(session_audio_ctx_t *ctx, uint32_t 
  *
  * @ingroup session
  */
-size_t session_audio_mix_excluding(session_audio_ctx_t *ctx, uint32_t exclude_id, float *output, size_t num_samples);
+size_t session_audio_mix_excluding(session_audio_ctx_t *ctx,
+                                   uint32_t exclude_id, float *output,
+                                   size_t num_samples);
 
 /** @} */
 

@@ -1,12 +1,15 @@
-#include <catch2/catch_test_macros.hpp>
-#include <ascii-chat/network/tcp/async.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/network/tcp/async.h>
+#include <catch2/catch_test_macros.hpp>
 
 static platform_event_close_fn failed_close;
 static void *failed_arg;
 static unsigned close_requests, destroyed;
 
-static asciichat_error_t fail_stream_start(platform_event_stream_t *stream, platform_event_read_fn read, platform_event_close_fn close, void *arg) {
+static asciichat_error_t fail_stream_start(platform_event_stream_t *stream,
+                                           platform_event_read_fn read,
+                                           platform_event_close_fn close,
+                                           void *arg) {
   (void)stream;
   (void)read;
   failed_close = close;
@@ -14,7 +17,8 @@ static asciichat_error_t fail_stream_start(platform_event_stream_t *stream, plat
   return SET_ERRNO(ERROR_NETWORK, "Injected accepted stream startup failure");
 }
 
-static void record_stream_close(platform_event_stream_t *stream, asciichat_error_t reason) {
+static void record_stream_close(platform_event_stream_t *stream,
+                                asciichat_error_t reason) {
   (void)stream;
   REQUIRE((reason) == (ERROR_NETWORK));
   ++close_requests;
@@ -27,13 +31,16 @@ static void record_transport_destroy(acip_transport_t *transport) {
 
 size_t test_async_tcp_transport_queued(acip_transport_t *transport);
 
-static void observe_fake_stream(platform_event_stream_t *stream, platform_event_queue_fn observer, void *context) {
+static void observe_fake_stream(platform_event_stream_t *stream,
+                                platform_event_queue_fn observer,
+                                void *context) {
   (void)stream;
   if (observer)
     observer(context, 0);
 }
 
-// Exercise the production constructor with a startup failure that retains its close callback.
+// Exercise the production constructor with a startup failure that retains its
+// close callback.
 #define platform_event_stream_start fail_stream_start
 #define platform_event_stream_observe_queue observe_fake_stream
 #define platform_event_stream_close record_stream_close

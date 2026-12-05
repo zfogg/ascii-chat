@@ -11,20 +11,21 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define NETWORK_WEBRTC_ICE_CANDIDATE_LINE_BUFFER_SIZE 512
 
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/network/webrtc/ice.h>
 #include <ascii-chat/network/webrtc/webrtc.h>
-#include <ascii-chat/log/log.h>
-#include <ascii-chat/util/pcre2.h>
 #include <ascii-chat/util/ip.h>
-#include <string.h>
+#include <ascii-chat/util/pcre2.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #define PCRE2_CODE_UNIT_WIDTH 8
 #include <pcre2.h>
 
 /* ============================================================================
  * Utility Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 const char *ice_candidate_type_name(ice_candidate_type_t type) {
   switch (type) {
@@ -54,7 +55,8 @@ const char *ice_protocol_name(ice_protocol_t protocol) {
 
 /* ============================================================================
  * ICE Candidate Priority
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Calculate local preference based on IP address classification
@@ -77,7 +79,8 @@ static uint16_t ice_calculate_local_preference_by_ip(const char *ip_address) {
     return 0; // Invalid/empty
   }
 
-  // Check for wildcard addresses (should not appear in candidates, but handle gracefully)
+  // Check for wildcard addresses (should not appear in candidates, but handle
+  // gracefully)
   if (strcmp(ip_address, "0.0.0.0") == 0 || strcmp(ip_address, "::") == 0) {
     return 0; // Invalid candidate
   }
@@ -101,8 +104,11 @@ static uint16_t ice_calculate_local_preference_by_ip(const char *ip_address) {
   return 0;
 }
 
-uint32_t ice_calculate_priority(ice_candidate_type_t type, uint16_t local_preference, uint8_t component_id) {
-  // RFC 5245: priority = (2^24 * typePreference) + (2^8 * localPreference) + (256 - componentID)
+uint32_t ice_calculate_priority(ice_candidate_type_t type,
+                                uint16_t local_preference,
+                                uint8_t component_id) {
+  // RFC 5245: priority = (2^24 * typePreference) + (2^8 * localPreference) +
+  // (256 - componentID)
 
   // Type preference (higher is better):
   // - Host: 126 (most preferred, lowest latency)
@@ -127,26 +133,32 @@ uint32_t ice_calculate_priority(ice_candidate_type_t type, uint16_t local_prefer
     break;
   }
 
-  uint32_t priority = (((uint32_t)type_preference) << 24) | (((uint32_t)local_preference) << 8) | (256 - (uint32_t)component_id);
+  uint32_t priority = (((uint32_t)type_preference) << 24) |
+                      (((uint32_t)local_preference) << 8) |
+                      (256 - (uint32_t)component_id);
 
   return priority;
 }
 
-uint32_t ice_calculate_priority_for_candidate(const ice_candidate_t *candidate) {
+uint32_t
+ice_calculate_priority_for_candidate(const ice_candidate_t *candidate) {
   if (!candidate) {
     return 0;
   }
 
   // Calculate local preference based on IP classification
-  uint16_t local_pref = ice_calculate_local_preference_by_ip(candidate->ip_address);
+  uint16_t local_pref =
+      ice_calculate_local_preference_by_ip(candidate->ip_address);
 
   // Use standard RFC 5245 priority formula with IP-aware local preference
-  return ice_calculate_priority(candidate->type, local_pref, (uint8_t)candidate->component_id);
+  return ice_calculate_priority(candidate->type, local_pref,
+                                (uint8_t)candidate->component_id);
 }
 
 /* ============================================================================
  * ICE Candidate Parsing with PCRE2
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief PCRE2 regex validator for ICE candidate parsing
@@ -155,18 +167,19 @@ uint32_t ice_calculate_priority_for_candidate(const ice_candidate_t *candidate) 
  * Parses each candidate with one regex match.
  */
 
-static const char *ICE_CANDIDATE_PATTERN = "^([^ ]+)\\s+"                            // 1: foundation
-                                           "(\\d+)\\s+"                              // 2: component_id
-                                           "(udp|tcp)\\s+"                           // 3: protocol
-                                           "(\\d+)\\s+"                              // 4: priority
-                                           "([a-fA-F0-9.:]+)\\s+"                    // 5: ip_address (IPv4 or IPv6)
-                                           "(\\d+)\\s+"                              // 6: port
-                                           "typ\\s+"                                 // literal "typ"
-                                           "(host|srflx|prflx|relay)"                // 7: candidate_type
-                                           "(?:\\s+raddr\\s+([a-fA-F0-9.:]+))?"      // 8: optional raddr
-                                           "(?:\\s+rport\\s+(\\d+))?"                // 9: optional rport
-                                           "(?:\\s+tcptype\\s+(active|passive|so))?" // 10: optional tcptype
-                                           "\\s*$";
+static const char *ICE_CANDIDATE_PATTERN =
+    "^([^ ]+)\\s+"                            // 1: foundation
+    "(\\d+)\\s+"                              // 2: component_id
+    "(udp|tcp)\\s+"                           // 3: protocol
+    "(\\d+)\\s+"                              // 4: priority
+    "([a-fA-F0-9.:]+)\\s+"                    // 5: ip_address (IPv4 or IPv6)
+    "(\\d+)\\s+"                              // 6: port
+    "typ\\s+"                                 // literal "typ"
+    "(host|srflx|prflx|relay)"                // 7: candidate_type
+    "(?:\\s+raddr\\s+([a-fA-F0-9.:]+))?"      // 8: optional raddr
+    "(?:\\s+rport\\s+(\\d+))?"                // 9: optional rport
+    "(?:\\s+tcptype\\s+(active|passive|so))?" // 10: optional tcptype
+    "\\s*$";
 
 /**
  * Get compiled ICE candidate regex (owned by the caller)
@@ -186,7 +199,8 @@ static pcre2_code *ice_candidate_regex_get(void) {
  * @param candidate Output candidate structure
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-static asciichat_error_t ice_parse_candidate_pcre2(const char *line, ice_candidate_t *candidate) {
+static asciichat_error_t ice_parse_candidate_pcre2(const char *line,
+                                                   ice_candidate_t *candidate) {
   if (!line || !candidate) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid candidate parameters");
   }
@@ -199,16 +213,19 @@ static asciichat_error_t ice_parse_candidate_pcre2(const char *line, ice_candida
     return ERROR_MEMORY; // Signal to use fallback
   }
 
-  pcre2_match_data *match_data = pcre2_match_data_create_from_pattern(regex, NULL);
+  pcre2_match_data *match_data =
+      pcre2_match_data_create_from_pattern(regex, NULL);
   if (!match_data) {
     pcre2_code_free(regex);
     return ERROR_MEMORY;
   }
 
-  int rc = asciichat_pcre2_match(regex, (PCRE2_SPTR8)line, strlen(line), 0, 0, match_data, NULL);
+  int rc = asciichat_pcre2_match(regex, (PCRE2_SPTR8)line, strlen(line), 0, 0,
+                                 match_data, NULL);
 
   if (rc < 7) {
-    // Must have at least foundation, component, protocol, priority, ip, port, type (7 groups)
+    // Must have at least foundation, component, protocol, priority, ip, port,
+    // type (7 groups)
     pcre2_match_data_free(match_data);
     pcre2_code_free(regex);
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid ICE candidate format");
@@ -219,7 +236,8 @@ static asciichat_error_t ice_parse_candidate_pcre2(const char *line, ice_candida
   // Extract foundation (group 1)
   char *foundation = asciichat_pcre2_extract_group(match_data, 1, line);
   if (foundation && strlen(foundation) < sizeof(candidate->foundation)) {
-    SAFE_STRNCPY(candidate->foundation, foundation, sizeof(candidate->foundation));
+    SAFE_STRNCPY(candidate->foundation, foundation,
+                 sizeof(candidate->foundation));
   }
   SAFE_FREE(foundation);
 
@@ -254,7 +272,8 @@ static asciichat_error_t ice_parse_candidate_pcre2(const char *line, ice_candida
   // Extract IP address (group 5)
   char *ip_address = asciichat_pcre2_extract_group(match_data, 5, line);
   if (ip_address && strlen(ip_address) < sizeof(candidate->ip_address)) {
-    SAFE_STRNCPY(candidate->ip_address, ip_address, sizeof(candidate->ip_address));
+    SAFE_STRNCPY(candidate->ip_address, ip_address,
+                 sizeof(candidate->ip_address));
   }
   SAFE_FREE(ip_address);
 
@@ -315,21 +334,28 @@ static asciichat_error_t ice_parse_candidate_pcre2(const char *line, ice_candida
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t ice_parse_candidate(const char *line, ice_candidate_t *candidate) {
+asciichat_error_t ice_parse_candidate(const char *line,
+                                      ice_candidate_t *candidate) {
   return ice_parse_candidate_pcre2(line, candidate);
 }
 
-asciichat_error_t ice_format_candidate(const ice_candidate_t *candidate, char *line, size_t line_size) {
+asciichat_error_t ice_format_candidate(const ice_candidate_t *candidate,
+                                       char *line, size_t line_size) {
   if (!candidate || !line || line_size == 0) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid candidate format parameters");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid candidate format parameters");
   }
 
-  // Format: foundation component protocol priority ip port typ type [raddr rport] [tcptype type]
-  // Example: 1 1 udp 2130706431 192.168.1.1 54321 typ host
-  // Example with raddr: 1 1 udp 2130706431 203.0.113.45 54321 typ srflx raddr 192.168.1.1 rport 12345
+  // Format: foundation component protocol priority ip port typ type [raddr
+  // rport] [tcptype type] Example: 1 1 udp 2130706431 192.168.1.1 54321 typ
+  // host Example with raddr: 1 1 udp 2130706431 203.0.113.45 54321 typ srflx
+  // raddr 192.168.1.1 rport 12345
 
-  int written = safe_snprintf(line, line_size, "%s %u %s %u %s %u typ %s", candidate->foundation, candidate->component_id, ice_protocol_name(candidate->protocol), candidate->priority,
-                              candidate->ip_address, candidate->port, ice_candidate_type_name(candidate->type));
+  int written = safe_snprintf(
+      line, line_size, "%s %u %s %u %s %u typ %s", candidate->foundation,
+      candidate->component_id, ice_protocol_name(candidate->protocol),
+      candidate->priority, candidate->ip_address, candidate->port,
+      ice_candidate_type_name(candidate->type));
 
   if (written < 0 || (size_t)written >= line_size) {
     return SET_ERRNO(ERROR_BUFFER_FULL, "Candidate line too large for buffer");
@@ -339,11 +365,15 @@ asciichat_error_t ice_format_candidate(const ice_candidate_t *candidate, char *l
   char *pos = line + written;
 
   // 2. If srflx/prflx/relay: append raddr and rport
-  if (candidate->type == ICE_CANDIDATE_SRFLX || candidate->type == ICE_CANDIDATE_PRFLX || candidate->type == ICE_CANDIDATE_RELAY) {
+  if (candidate->type == ICE_CANDIDATE_SRFLX ||
+      candidate->type == ICE_CANDIDATE_PRFLX ||
+      candidate->type == ICE_CANDIDATE_RELAY) {
     if (candidate->raddr[0] != '\0') {
-      int appended = safe_snprintf(pos, remaining, " raddr %s rport %u", candidate->raddr, candidate->rport);
+      int appended = safe_snprintf(pos, remaining, " raddr %s rport %u",
+                                   candidate->raddr, candidate->rport);
       if (appended < 0 || (size_t)appended >= remaining) {
-        return SET_ERRNO(ERROR_BUFFER_FULL, "Cannot append raddr/rport to candidate line");
+        return SET_ERRNO(ERROR_BUFFER_FULL,
+                         "Cannot append raddr/rport to candidate line");
       }
       pos += appended;
       remaining -= (size_t)appended;
@@ -361,7 +391,8 @@ asciichat_error_t ice_format_candidate(const ice_candidate_t *candidate, char *l
 
     int appended = safe_snprintf(pos, remaining, " tcptype %s", tcptype_str);
     if (appended < 0 || (size_t)appended >= remaining) {
-      return SET_ERRNO(ERROR_BUFFER_FULL, "Cannot append tcptype to candidate line");
+      return SET_ERRNO(ERROR_BUFFER_FULL,
+                       "Cannot append tcptype to candidate line");
     }
     pos += appended;
     remaining -= (size_t)appended;
@@ -371,7 +402,8 @@ asciichat_error_t ice_format_candidate(const ice_candidate_t *candidate, char *l
   if (candidate->extensions[0] != '\0') {
     int appended = safe_snprintf(pos, remaining, " %s", candidate->extensions);
     if (appended < 0 || (size_t)appended >= remaining) {
-      return SET_ERRNO(ERROR_BUFFER_FULL, "Cannot append extensions to candidate line");
+      return SET_ERRNO(ERROR_BUFFER_FULL,
+                       "Cannot append extensions to candidate line");
     }
   }
 
@@ -381,7 +413,8 @@ asciichat_error_t ice_format_candidate(const ice_candidate_t *candidate, char *l
 
 /* ============================================================================
  * ICE Candidate Gathering
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t ice_gather_candidates(const ice_config_t *config) {
   if (!config) {
@@ -392,7 +425,8 @@ asciichat_error_t ice_gather_candidates(const ice_config_t *config) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "ICE config missing send_callback");
   }
 
-  log_debug("ICE: Starting candidate gathering (ufrag=%s, pwd=%s)", config->ufrag, config->pwd);
+  log_debug("ICE: Starting candidate gathering (ufrag=%s, pwd=%s)",
+            config->ufrag, config->pwd);
 
   // NOTE: libdatachannel (juice) handles ICE candidate gathering internally.
   // This function is a placeholder for the callback-based API.
@@ -415,23 +449,32 @@ asciichat_error_t ice_gather_candidates(const ice_config_t *config) {
 
 /* ============================================================================
  * ICE Connectivity
- * ============================================================================ */
+ * ============================================================================
+ */
 
-asciichat_error_t ice_add_remote_candidate(webrtc_peer_connection_t *pc, const ice_candidate_t *candidate, const char *mid) {
+asciichat_error_t ice_add_remote_candidate(webrtc_peer_connection_t *pc,
+                                           const ice_candidate_t *candidate,
+                                           const char *mid) {
   if (!pc || !candidate || !mid) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid remote candidate parameters");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid remote candidate parameters");
   }
 
   // Validate candidate has required fields
   if (candidate->ip_address[0] == '\0' || candidate->port == 0) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Candidate missing IP address or port");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Candidate missing IP address or port");
   }
 
-  log_debug("ICE: Adding remote candidate %s:%u (type=%s, foundation=%s) on mid=%s", candidate->ip_address, candidate->port, ice_candidate_type_name(candidate->type), candidate->foundation, mid);
+  log_debug(
+      "ICE: Adding remote candidate %s:%u (type=%s, foundation=%s) on mid=%s",
+      candidate->ip_address, candidate->port,
+      ice_candidate_type_name(candidate->type), candidate->foundation, mid);
 
   // Format candidate to SDP attribute line for libdatachannel
   char candidate_line[NETWORK_WEBRTC_ICE_CANDIDATE_LINE_BUFFER_SIZE];
-  asciichat_error_t err = ice_format_candidate(candidate, candidate_line, sizeof(candidate_line));
+  asciichat_error_t err =
+      ice_format_candidate(candidate, candidate_line, sizeof(candidate_line));
   if (err != ASCIICHAT_OK) {
     return err;
   }
@@ -451,9 +494,13 @@ bool ice_is_connected(webrtc_peer_connection_t *pc) {
 }
 
 // Forward declaration of C++ implementation (in ice_selected_pair.cpp)
-asciichat_error_t ice_get_selected_pair_impl(webrtc_peer_connection_t *pc, ice_candidate_t *local_candidate, ice_candidate_t *remote_candidate);
+asciichat_error_t ice_get_selected_pair_impl(webrtc_peer_connection_t *pc,
+                                             ice_candidate_t *local_candidate,
+                                             ice_candidate_t *remote_candidate);
 
-asciichat_error_t ice_get_selected_pair(webrtc_peer_connection_t *pc, ice_candidate_t *local_candidate, ice_candidate_t *remote_candidate) {
+asciichat_error_t ice_get_selected_pair(webrtc_peer_connection_t *pc,
+                                        ice_candidate_t *local_candidate,
+                                        ice_candidate_t *remote_candidate) {
   // Delegate to C++ implementation which uses libdatachannel's C++ API
   return ice_get_selected_pair_impl(pc, local_candidate, remote_candidate);
 }

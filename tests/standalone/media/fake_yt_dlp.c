@@ -5,22 +5,24 @@
  * authentication behavior, or YouTube extraction end to end.
  *
  * From the repository root, with BUILD_TESTS enabled:
- *   cmake --build build --target ascii-chat test-yt-dlp-fixture test-extractor-audio
- *   ctest --test-dir build -R "^media-extractor$" --output-on-failure
- *   uv run python tests/integration/media_extractor.py `
- *     --binary build/bin/ascii-chat.exe --fixture build/test-fixtures/fake-yt-dlp.exe `
- *     --audio-probe build/bin/test-extractor-audio.exe MediaExtractor.test_combined_stream_is_used_for_both_decoders
+ *   cmake --build build --target ascii-chat test-yt-dlp-fixture
+ * test-extractor-audio ctest --test-dir build -R "^media-extractor$"
+ * --output-on-failure uv run python tests/integration/media_extractor.py `
+ *     --binary build/bin/ascii-chat.exe --fixture
+ * build/test-fixtures/fake-yt-dlp.exe `
+ *     --audio-probe build/bin/test-extractor-audio.exe
+ * MediaExtractor.test_combined_stream_is_used_for_both_decoders
  *
  * Run the fixture directly in PowerShell to inspect its combined-stream JSON:
  *   $env:FAKE_YTDLP_VIDEO = 'http://127.0.0.1/video.mp4'
- *   .\build\test-fixtures\fake-yt-dlp.exe --print json https://example.com/watch
- *   Remove-Item Env:FAKE_YTDLP_VIDEO
+ *   .\build\test-fixtures\fake-yt-dlp.exe --print json
+ * https://example.com/watch Remove-Item Env:FAKE_YTDLP_VIDEO
  *
  * Set FAKE_YTDLP_MODE=split and FAKE_YTDLP_AUDIO to a second URL to emit
  * separate video and audio streams. The fixture does not fetch either URL.
  */
-#include <stdio.h>
 #include <stdbool.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #ifdef _WIN32
@@ -83,7 +85,9 @@ int main(int argc, char **argv) {
   }
 #endif
 #ifndef _WIN32
-  if (mode && (strcmp(mode, "interactive") == 0 || strcmp(mode, "interactive-hang") == 0 || strcmp(mode, "interactive-stop") == 0)) {
+  if (mode && (strcmp(mode, "interactive") == 0 ||
+               strcmp(mode, "interactive-hang") == 0 ||
+               strcmp(mode, "interactive-stop") == 0)) {
     char answer[64];
     const char *extractor_pid_path = getenv("FAKE_YTDLP_EXTRACTOR_PID");
     if (extractor_pid_path) {
@@ -126,7 +130,8 @@ int main(int argc, char **argv) {
     snprintf(command, sizeof(command), "\"%s\" --delayed-child", executable);
     STARTUPINFOA startup = {.cb = sizeof(startup)};
     PROCESS_INFORMATION process = {0};
-    if (!CreateProcessA(NULL, command, NULL, NULL, TRUE, 0, NULL, NULL, &startup, &process))
+    if (!CreateProcessA(NULL, command, NULL, NULL, TRUE, 0, NULL, NULL,
+                        &startup, &process))
       return 5;
     CloseHandle(process.hThread);
     CloseHandle(process.hProcess);
