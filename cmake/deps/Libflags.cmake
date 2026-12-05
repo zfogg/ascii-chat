@@ -42,8 +42,7 @@ set(LIBFLAGS_YYJSON_LIBRARIES asciichat-yyjson
 set(LIBFLAGS_TOMLC17_SOURCE_DIR
     "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/tomlc17"
     CACHE PATH "tomlc17 source shared with ascii-chat" FORCE)
-set(LIBFLAGS_CYAML_SOURCE_DIR
-    "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/cyaml"
+set(LIBFLAGS_CYAML_SOURCE_DIR "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/cyaml"
     CACHE PATH "cyaml source shared with ascii-chat" FORCE)
 # Reuse ascii-chat's already-configured utf8proc target. The libflags main
 # branch supports this embedding point; do not create a second copy.
