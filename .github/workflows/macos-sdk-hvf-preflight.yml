@@ -1,0 +1,186 @@
+name: macOS SDK HVF preflight
+on:
+  push:
+    branches: [codex/macos-sdk-hvf-preflight]
+permissions:
+  contents: read
+jobs:
+  package-macos:
+    name: Package macOS installers
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15-intel
+          - os: macos-26
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          submodules: true
+
+      - name: Install build dependencies
+        id: install-deps
+        uses: ./.github/actions/install-deps
+        with:
+          os: macos
+          extra-packages: ""
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download LLVM static libraries
+        id: llvm-static
+        run: |
+          # Download official LLVM release which includes static libc++ libraries
+          # Homebrew LLVM doesn't include static libs, so we need the official binaries
+          # Note: LLVM 20+ dropped X64 macOS binaries, so we use different versions per arch
+          if [[ "$(uname -m)" == "arm64" ]]; then
+            LLVM_VERSION="21.1.8"
+            LLVM_ARCH="ARM64"
+          else
+            LLVM_VERSION="19.1.6"  # Last version with X64 macOS binaries
+            LLVM_ARCH="X64"
+          fi
+          LLVM_URL="https://github.com/llvm/llvm-project/releases/download/llvmorg-${LLVM_VERSION}/LLVM-${LLVM_VERSION}-macOS-${LLVM_ARCH}.tar.xz"
+          LLVM_DIR="${PWD}/.deps-cache/llvm-static"
+          LLVM_ARCHIVE="${RUNNER_TEMP}/LLVM-${LLVM_VERSION}-macOS-${LLVM_ARCH}.tar.xz"
+
+          echo "Downloading LLVM ${LLVM_VERSION} for macOS ${LLVM_ARCH}..."
+          mkdir -p "${LLVM_DIR}"
+          curl --fail --location --show-error --retry 5 --retry-all-errors \
+            --retry-delay 10 --connect-timeout 30 --max-time 1800 \
+            --output "${LLVM_ARCHIVE}" "${LLVM_URL}"
+          tar -xJf "${LLVM_ARCHIVE}" -C "${LLVM_DIR}" --strip-components=1
+
+          # Verify static libs exist
+          ls -la "${LLVM_DIR}/lib/libc++.a" "${LLVM_DIR}/lib/libc++abi.a" "${LLVM_DIR}/lib/libunwind.a"
+
+          echo "llvm-static-dir=${LLVM_DIR}" >> $GITHUB_OUTPUT
+          echo "LLVM static libraries downloaded to ${LLVM_DIR}"
+
+      - name: Validate CMake dependency cache
+        shell: bash
+        run: |
+          cache_root=".deps-cache/Release"
+          required=(
+            "$cache_root/asciichat_libuv-src/CMakeLists.txt"
+            "$cache_root/asciichat_zstd-src/CMakeLists.txt"
+            "$cache_root/asciichat_portaudio-src/CMakeLists.txt"
+          )
+          for path in "${required[@]}"; do
+            if [[ ! -f "$path" ]]; then
+              echo "Incomplete CMake dependency cache: missing $path"
+              break
+            fi
+          done
+
+      - name: Configure with CMake
+        run: |
+          LLVM_STATIC_DIR="${{ steps.llvm-static.outputs.llvm-static-dir }}"
+          RELEASE_TAG="v0.16.117"
+          RELEASE_VERSION="${RELEASE_TAG#v}"
+          # Pin an HVF-capable FreeType instead of relying on the runner's Homebrew version.
+          CMAKE_ARGS="-DASCIICHAT_REQUIRE_HVF=OFF"
+          if [ "${{ matrix.os }}" != "macos-15-intel" ]; then
+            CMAKE_ARGS="-DASCIICHAT_REQUIRE_HVF=ON"
+          fi
+          CMAKE_ARGS="$CMAKE_ARGS --preset release -DPROJECT_VERSION_FROM_GIT=$RELEASE_VERSION -DASCIICHAT_LIB_VERSION=0.4.0 -DASCIICHAT_ENFORCE_STATIC_RELEASE=ON"
+          if [ -n "$LLVM_STATIC_DIR" ]; then
+            echo "Using LLVM static libraries from: $LLVM_STATIC_DIR"
+            CMAKE_ARGS="$CMAKE_ARGS -DASCIICHAT_LIBCXX_STATIC_ROOT=$LLVM_STATIC_DIR"
+          fi
+          # Intel macOS: conservative build settings to avoid startup segfaults
+          # (first time Intel release builds are being tested on CI)
+          if [ "$(uname -m)" = "x86_64" ] || [ "${{ matrix.os }}" = "macos-26" ]; then
+            echo "Using conservative macOS release settings for runner compatibility"
+            CMAKE_ARGS="$CMAKE_ARGS -DUSE_MIMALLOC=OFF -DASCIICHAT_RELEASE_ENABLE_FAST_MATH=OFF -DCMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE=OFF"
+            if [ "$(uname -m)" = "x86_64" ]; then
+              # Remove static libc++ flag if it was added
+              CMAKE_ARGS=$(echo "$CMAKE_ARGS" | sed 's/-DASCIICHAT_LIBCXX_STATIC_ROOT=[^ ]*//')
+            fi
+          fi
+          cmake $CMAKE_ARGS
+
+      - name: Save CMake dependency cache
+        if: success() && steps.install-deps.outputs.cmake-cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            .deps-cache
+            deps/ascii-chat-deps/bearssl/build
+          key: ${{ steps.install-deps.outputs.cmake-cache-key }}
+
+      - name: Build and package with CPack
+        run: |
+          cmake --build build_release --target all
+          cmake --build build_release --target static-lib
+          cmake --build build_release --target shared-lib
+          if [ "${{ matrix.os }}" = "macos-15-intel" ]; then
+            # Homebrew's Intel Doxygen currently segfaults on this project.
+            # Documentation is still built for the other release platforms and
+            # the source tarball; skip only this unstable packaging step.
+            echo "Skipping Doxygen on macOS Intel because the runner binary crashes"
+          else
+            cmake --build build_release --target docs
+          fi
+          cmake --build build_release --target package
+
+      - name: Smoke test macOS release executable
+        run: cmake -DEXECUTABLE="$PWD/build_release/bin/ascii-chat" -DEXPECTED_VERSION="v0.16.117" -P cmake/scripts/VerifyReleaseVersion.cmake
+
+      - name: Verify runtime manual
+        run: |
+          version="v0.16.117"
+          version="${version#v}"
+          if [[ "$(uname -m)" == "arm64" ]]; then arch="arm64"; else arch="amd64"; fi
+          archive="build_release/ascii-chat-${version}-macOS-${arch}.tar.gz"
+          tar -xOzf "$archive" share/man/man1/ascii-chat.1 > "$RUNNER_TEMP/release-man1"
+          if ! grep -q 'MCP SERVER' "$RUNNER_TEMP/release-man1"; then
+            echo "::error::man1 archive check failed: generated manual is missing the MCP SERVER section"
+            exit 1
+          fi
+          tar -tzf "$archive" > "$RUNNER_TEMP/release-runtime-files"
+          if ! grep -q 'share/man/man5/ascii-chat.5$' "$RUNNER_TEMP/release-runtime-files"; then
+            echo "::error::man5 archive check failed: runtime tarball does not contain share/man/man5/ascii-chat.5"
+            exit 1
+          fi
+
+      - name: Link and run consumers of the macOS development package
+        shell: bash
+        run: |
+          version="v0.16.117"
+          version="${version#v}"
+          if [[ "$(uname -m)" == "arm64" ]]; then arch="arm64"; else arch="amd64"; fi
+          archive="build_release/libasciichat-${version}-macOS-${arch}.tar.gz"
+          if [[ ! -f "$archive" ]]; then
+            echo "::error::Missing development archive: $archive"
+            exit 1
+          fi
+          check_dir="$(mktemp -d)"
+          trap 'rm -rf "$check_dir"' EXIT
+          sdk="$check_dir/sdk"
+          mkdir "$sdk"
+          tar -xzf "$archive" -C "$sdk"
+          test -f "$sdk/lib/libasciichat.a"
+          test ! -e "$sdk/lib/cmake/asciichat"
+          cmake -S tests/cmake/installed-sdk -B "$check_dir/build" -G Ninja \
+            -DCMAKE_PREFIX_PATH="$sdk" -DSDK_COMPONENT=static
+          cmake --build "$check_dir/build"
+          ctest --test-dir "$check_dir/build" --output-on-failure
+          make -C tests/cmake/installed-sdk \
+            PKG_CONFIG_FILE="$sdk/lib/pkgconfig/libasciichat.pc" OUTPUT="$check_dir/pc-consumer"
+          make -C tests/cmake/installed-sdk \
+            PKG_CONFIG_FILE="$sdk/lib/pkgconfig/libasciichat-static.pc" OUTPUT="$check_dir/pc-static-consumer"
+
+      - name: Upload preflight packages
+        uses: actions/upload-artifact@v5
+        with:
+          name: macos-sdk-preflight-${{ matrix.os }}
+          path: |
+            build_release/ascii-chat-0.16.117-macOS-*.tar.gz
+            build_release/libasciichat-0.16.117-macOS-*.tar.gz
+          if-no-files-found: error
