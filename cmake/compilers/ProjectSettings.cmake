@@ -22,7 +22,7 @@ function(asciichat_apply_project_settings directory)
             # SOURCE_DIR. Identify them by their own source files instead.
             get_target_property(_sources "${_target}" SOURCES)
             foreach(_source IN LISTS _sources)
-                if(_source MATCHES "^\\$<")
+                if(_source MATCHES "^[$]<")
                     continue()
                 endif()
                 get_filename_component(_absolute "${_source}" ABSOLUTE BASE_DIR "${_source_dir}")

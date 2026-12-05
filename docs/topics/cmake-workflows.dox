@@ -82,4 +82,8 @@
  * The inventory is collected when the target runs and passed through a response
  * file, so Windows command-line limits and new test files are handled consistently.
  * Run `vp format` from `web/` for frontend code.
+ * From the repository root, `dprint fmt` applies the multi-language formatter
+ * configuration in `dprint.json`. It skips the generated Playwright report and
+ * uses Malva for CSS embedded in markup. Git checks out `.sh` files with LF
+ * line endings on every platform.
  */

@@ -15,6 +15,9 @@
   },
   "markup": {
   },
+  "malva": {
+    "associations": ["**/*#.{css,scss,sass,less}"]
+  },
   "oxc": {
   },
   "shuck": {
@@ -28,7 +31,8 @@
     "**/*-lock.json",
     "deps/**",
     ".deps-cache/**",
-    "build*/**"
+    "build*/**",
+    "web/www/playwright-report/**"
   ],
   "plugins": [
     "npm:@dprint/typescript@0.103.4",
@@ -40,6 +44,7 @@
     "npm:@dprint/ruff@0.12.4",
     "npm:dprint-plugin-markup@0.28.0",
     "npm:@dprint/oxc@0.53.1",
+    "npm:dprint-plugin-malva@0.16.1",
     "npm:@dprint/shuck@0.2.9",
     "npm:@dprint/clang-format@0.3.3",
     "https://plugins.dprint.dev/cmakefmt/cmakefmt-v2.4.0.wasm"
