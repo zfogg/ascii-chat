@@ -131,17 +131,20 @@ On ARM64, use `ascii-chat-arm64`. Development packages are `libasciichat` and
 
 ### Verify release signatures
 
-Download the release asset and its matching `.asc` signature from GitHub Releases. Download the [release signing public key](release-signing-key.asc).
+Download the release asset and its matching `.asc` signature from GitHub Releases. Download the [release signing public key](deploy/crypto/release-signing-openpgp-ed25519.asc).
 
 Check that the key fingerprint is `F315D1B948F33B2102FBD7B6B95124621822044A`.
 
 ```bash
-gpg --show-keys --fingerprint release-signing-key.asc
-gpg --import release-signing-key.asc
+gpg --show-keys --fingerprint release-signing-openpgp-ed25519.asc
+gpg --import release-signing-openpgp-ed25519.asc
 gpg --verify ascii-chat-0.16.118-Linux-amd64.sh.asc ascii-chat-0.16.118-Linux-amd64.sh
 ```
 
 Replace the example filenames with the asset and signature you downloaded.
+
+The macOS installer signing certificate is self-signed and expired on
+November 6, 2026. [macOS installer signing certificate](deploy/crypto/macos-installer-signing-x509-rsa.pem)
 
 ## Build From Source
 
@@ -392,6 +395,8 @@ The protocol is efficient (20-byte headers, binary), reliable (TCP handles packe
 > 🔑 **Official ACDS Server: discovery-service.ascii-chat.com:27225** (trusted by default)
 >
 > 📄 **Public Keys: [discovery.ascii-chat.com](https://discovery.ascii-chat.com)** — Server authentication keys
+
+The discovery server's public keys are also available here. [SSH Ed25519 key](deploy/crypto/discovery-ssh-ed25519.pub), [OpenPGP Ed25519 key](deploy/crypto/discovery-openpgp-ed25519.asc)
 
 ### Philosophy
 
