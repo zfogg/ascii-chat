@@ -17,6 +17,7 @@
 #include <libflags/help.h>
 #include <libflags/values.h>
 #include <limits.h>
+#include <options/builder.h>
 #include <options/common.h>
 #include <options/enums.h>
 #include <options/registry/registry.h>
@@ -643,6 +644,29 @@ static const mode_metadata_t mode_info[] = {
     {MODE_DISCOVERY, "💻📸 ascii-chat 🔡💬", "Video chat in your terminal"},
 };
 
+#ifndef EMSCRIPTEN_BUILD
+static void print_positional_arguments(FILE *desc, asciichat_mode_t mode, const mode_metadata_t *metadata) {
+  options_config_t *config = options_preset_unified(metadata->program_name, metadata->description);
+  if (!config)
+    return;
+
+  bool heading_printed = false;
+  const option_mode_bitmask_t mode_mask = 1U << mode;
+  for (size_t i = 0; i < config->num_positional_args; ++i) {
+    const positional_arg_descriptor_t *arg = &config->positional_args[i];
+    if (!(arg->mode_bitmask & mode_mask))
+      continue;
+    if (!heading_printed) {
+      (void)fprintf(desc, "\nPOSITIONAL ARGUMENTS\n");
+      heading_printed = true;
+    }
+    (void)fprintf(desc, "  %-20s %s\n", arg->name, arg->help_text);
+  }
+
+  options_config_destroy(config);
+}
+#endif
+
 void usage(FILE *desc, asciichat_mode_t mode) {
   if (!desc) {
     return;
@@ -671,13 +695,17 @@ void usage(FILE *desc, asciichat_mode_t mode) {
       mode == MODE_DISCOVERY
           ? OPTION_MODE_ALL
           : (option_mode_bitmask_t)(OPTION_MODE_BINARY | (1U << mode));
-  if (registry_add_all_to_flags_builder(builder, mode_mask) != ASCIICHAT_OK ||
-      !flags_help_write_options(flags_schema_builder_schema(builder),
-                                metadata->program_name, metadata->description,
-                                desc)) {
-    (void)fprintf(desc, "Error: Failed to render options\n");
-  }
+  bool rendered = registry_add_all_to_flags_builder(builder, mode_mask) == ASCIICHAT_OK &&
+                  flags_help_write_options(flags_schema_builder_schema(builder), metadata->program_name,
+                                           metadata->description, desc);
   flags_schema_builder_destroy(builder);
+  if (!rendered) {
+    (void)fprintf(desc, "Error: Failed to render options\n");
+    return;
+  }
+#ifndef EMSCRIPTEN_BUILD
+  print_positional_arguments(desc, mode, metadata);
+#endif
 }
 
 // ============================================================================

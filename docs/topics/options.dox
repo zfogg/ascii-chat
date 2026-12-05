@@ -59,6 +59,8 @@
  * - `--color` or `--color=true` forces color, `--color=false` disables it, and
  *   `--color=auto` follows whether the output is a terminal. These CLI settings
  *   apply to startup and shutdown output.
+ * - `--show-capabilities` reports terminal capabilities after option
+ *   validation and includes any explicit width and height.
  * - `--stretch` - Stretch video to fill terminal
  * - `--half-block` - Use half-block rendering (2x vertical resolution)
  *
