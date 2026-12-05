@@ -15,7 +15,7 @@ on:
         required: true
         default: all
         type: choice
-        options: [all, winget, scoop, chocolatey, npackd, homebrew]
+        options: [all, winget, scoop, npackd, homebrew]
 
 permissions:
   contents: read
@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [winget, scoop, chocolatey, npackd, homebrew]
+        target: [winget, scoop, npackd, homebrew]
     steps:
       - name: Select target and release
         id: selection
@@ -87,7 +87,6 @@ jobs:
           PACKAGE_MANAGER_GITHUB_TOKEN: ${{ secrets.PACKAGE_MANAGER_GITHUB_TOKEN }}
           WINGET_FORK_REPOSITORY: zfogg/winget-pkgs
           SCOOP_REPOSITORY: zfogg/ascii-chat-scoop
-          CHOCOLATEY_FORK_REPOSITORY: zfogg/chocolatey-packages
           NPACKD_REPOSITORY: zfogg/npackd-repository
           HOMEBREW_REPOSITORY: zfogg/homebrew-ascii-chat
         run: bash scripts/package-managers/submit.sh "${{ matrix.target }}" "${{ steps.selection.outputs.version }}" "$GITHUB_REPOSITORY"
