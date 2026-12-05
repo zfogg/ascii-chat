@@ -616,6 +616,7 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image, 
   caps_copy.text_renderer = values->renderer;
   caps_copy.stabilize = values->stabilize;
   caps_copy.palette_explicit = values->palette_explicit;
+  caps_copy.palette_type = values->palette_type;
   terminal_color_mode_t color_mode_opt = (terminal_color_mode_t)values->color_mode;
   const palette_def_t *builtin = get_builtin_palette(values->palette_type);
   const char *selected_palette = !values->palette_explicit ? ctx->palette_chars : values->palette_type == PALETTE_CUSTOM ? values->palette_custom : builtin ? builtin->chars : ctx->palette_chars;
@@ -804,7 +805,7 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image, 
   // Validate the completed local frame using the same policy as received text.
   // Wide palettes use the existing cell composer before the rectangular check.
   bool explicit_palette = caps_copy.palette_explicit;
-  bool glyph_match = caps_copy.text_renderer == ASCII_RENDERER_GLYPH && caps_copy.render_mode != RENDER_MODE_HALF_BLOCK && width > 0 && height > 0 && width <= IMAGE_MAX_WIDTH / 8 &&
+  bool glyph_match = caps_copy.palette_type != PALETTE_BRAILLE && caps_copy.text_renderer == ASCII_RENDERER_GLYPH && caps_copy.render_mode != RENDER_MODE_HALF_BLOCK && width > 0 && height > 0 && width <= IMAGE_MAX_WIDTH / 8 &&
                      height <= IMAGE_MAX_HEIGHT / 8 && (!explicit_palette || ascii_render_palette_supported(ASCII_RENDERER_GLYPH, palette_chars));
   if (result && !glyph_match && (size_t)utf8_display_width(palette_chars) != utf8_char_count(palette_chars)) {
     ascii_frame_source_t source = {.frame_data = result, .frame_size = strlen(result)};

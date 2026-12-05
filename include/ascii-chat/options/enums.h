@@ -122,6 +122,7 @@ bool options_is_enum_option(const char *option_name);
 #define OPT_PALETTE_DIGITAL "digital"
 #define OPT_PALETTE_MINIMAL "minimal"
 #define OPT_PALETTE_COOL "cool"
+#define OPT_PALETTE_BRAILLE "braille"
 #define OPT_PALETTE_CUSTOM "custom"
 
 /* render-mode values */

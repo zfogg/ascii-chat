@@ -4,6 +4,7 @@
 #include <ascii-chat/video/ascii/output_buffer.h>
 #include <ascii-chat/video/ascii/simd/cells.h>
 #include <ascii-chat/video/ascii/render/types.h>
+#include <libplatform/terminal.h>
 
 typedef struct image image_t;
 
@@ -49,6 +50,8 @@ char *ascii_render_glyph_match(const image_t *image, ascii_color_t color, const 
 char *ascii_render_glyph_match_mode(const image_t *image, ascii_color_t color, const simd_cells_t *ops, const char *palette, bool background);
 
 /** Two source rows per terminal row; the supplied backend processes both rows. */
+/* Render one Braille cell per complete 2x4 region of the sampled image. */
+char *ascii_render_braille(const image_t *image, ascii_color_t color, terminal_render_mode_t mode, const simd_cells_t *ops);
 char *ascii_render_halfblocks(const uint8_t *rgb, int width, int height, int stride_bytes, ascii_color_t color, const simd_cells_t *ops);
 
 /** Internal one-shot output target, consumed by the next frame initializer.

@@ -12,6 +12,8 @@ extern "C" {
 #define FRAME_RENDER_CONTRACT_MAX (FRAME_RENDER_CONTRACT_HEADER + 255u)
 #define FRAME_RENDER_CONTRACT_RAIN 1u
 #define FRAME_RENDER_CONTRACT_GRID 2u
+/** The frame contains spatial Unicode Braille patterns. */
+#define FRAME_RENDER_CONTRACT_BRAILLE 4u
 
 /* Explicit, big-endian wire prefix: schema, revision, render mode, effects,
  * palette byte length, followed by that many UTF-8 bytes (no NUL). Text sizes,

@@ -360,6 +360,11 @@ bool parse_palette_type(const char *arg, void *dest, char **error_msg) {
     return true;
   }
 
+  if (strcmp(lower, OPT_PALETTE_BRAILLE) == 0 || strcmp(lower, "6") == 0) {
+    *palette_type = PALETTE_BRAILLE;
+    return true;
+  }
+
   // Custom palette
   if (strcmp(lower, OPT_PALETTE_CUSTOM) == 0 || strcmp(lower, "5") == 0) {
     *palette_type = PALETTE_CUSTOM;
@@ -373,7 +378,7 @@ bool parse_palette_type(const char *arg, void *dest, char **error_msg) {
     if (suggestion) {
       safe_snprintf(msg, sizeof(msg), "Invalid palette type '%s'. Did you mean '%s'?", arg, suggestion);
     } else {
-      safe_snprintf(msg, sizeof(msg), "Invalid palette type '%s'. Valid values: standard, blocks, digital, minimal, cool, custom", arg);
+      safe_snprintf(msg, sizeof(msg), "Invalid palette type '%s'. Valid values: standard, blocks, digital, minimal, cool, braille, custom", arg);
     }
     *error_msg = platform_strdup(msg);
   }

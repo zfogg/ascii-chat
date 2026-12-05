@@ -32,6 +32,7 @@ export type Palette =
   | "digital"
   | "minimal"
   | "cool"
+  | "braille"
   | "custom";
 export type Animation = "matrix" | "waveform" | "fft";
 
@@ -462,7 +463,7 @@ export function BinarySettings({
 
           <Tooltip
             helpLabel="Text Art Render Algorithm"
-            text="Choose luminance mapping or experimental glyph-shape matching. Unicode palettes use luminance."
+            text="Choose luminance mapping or experimental glyph-shape matching. Braille samples eight dots per cell in either renderer."
           >
             <div className="flex-1 min-w-[200px]">
               <label
@@ -545,6 +546,7 @@ export function BinarySettings({
                 <option value="digital">Digital</option>
                 <option value="minimal">Minimal</option>
                 <option value="cool">Cool</option>
+                <option value="braille">Braille</option>
                 <option value="custom">Custom</option>
               </select>
             </div>

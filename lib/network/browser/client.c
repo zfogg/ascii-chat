@@ -45,6 +45,7 @@ bool browser_client_ready(browser_transport_t *transport);
 #include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/acip/transport.h>
 #include <ascii-chat/video/ascii/ascii.h>
+#include <ascii-chat/video/ascii/palette.h>
 #include <ascii-chat/video/terminal/ansi.h>
 
 #include <ascii-chat/common.h>
@@ -759,7 +760,8 @@ asciichat_error_t browser_client_validate_frame(browser_transport_t *transport, 
     if (decoded != ASCIICHAT_OK)
       return decoded;
     if (settings.revision && settings.revision == state->remote_render_settings.revision && state->remote_render_settings.palette[0] && state->remote_render_settings.caps.utf8_support &&
-        strcmp(settings.palette, state->remote_render_settings.palette) != 0)
+        (strcmp(settings.palette, state->remote_render_settings.palette) != 0 ||
+         (settings.caps.palette_type == PALETTE_BRAILLE) != (state->remote_render_settings.caps.palette_type == PALETTE_BRAILLE)))
       return SET_ERRNO(ERROR_INVALID_FRAME, "Browser frame palette contradicts acknowledged revision");
     if (consumed != metadata_length)
       return SET_ERRNO(ERROR_INVALID_FRAME, "Trailing browser frame contract bytes");

@@ -6,6 +6,12 @@ import type { DemoOption } from "../../demo";
 
 const PALETTE_OPTIONS: DemoOption[] = [
   {
+    id: "braille",
+    label: "Braille",
+    description: "--palette braille",
+    settings: { palette: "braille" },
+  },
+  {
     id: "blocks",
     label: "Blocks",
     description: "--palette blocks",
@@ -50,11 +56,11 @@ export default function ASCIIPalettesSection() {
         </Heading>
         <p className="docs-paragraph">
           Control which ASCII characters represent different brightness levels.
-          Each palette has a different aesthetic:
+          Braille samples a 2×4 grid per terminal cell and requires UTF-8.
         </p>
         <CodeBlock language="bash">
           {
-            "# Built-in palettes\nascii-chat mirror --palette standard   # Default ASCII characters\nascii-chat mirror --palette blocks      # Unicode block elements\nascii-chat mirror --palette digital     # Digital/matrix style\nascii-chat mirror --palette minimal     # Minimal detail\nascii-chat mirror --palette cool        # Alternative aesthetic\n\n# Short form\nascii-chat mirror -P blocks"
+            "# Built-in palettes\nascii-chat mirror --palette standard   # Default ASCII characters\nascii-chat mirror --palette blocks      # Unicode block elements\nascii-chat mirror --palette digital     # Digital/matrix style\nascii-chat mirror --palette minimal     # Minimal detail\nascii-chat mirror --palette cool        # Alternative aesthetic\nascii-chat mirror --palette braille     # Spatial 2×4 dots (UTF-8)\n\n# Short form\nascii-chat mirror -P blocks"
           }
         </CodeBlock>
         <div className="space-y-2 mt-3">

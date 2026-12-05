@@ -46,11 +46,13 @@
  * Foreground mode colors the active dots. Background mode uses a contrasting
  * dot color over the cell background. Half-block mode uses both the foreground
  * and background colors for the two groups of samples. Monochrome output
- * retains the dot pattern in all three modes.
+ * retains the dot pattern in all three modes. Waveform and FFT use the Braille
+ * dot grid, Matrix retains the patterns and colors them, and Zalgo can decorate
+ * cells containing dots.
  *
  * @section palette_builtin Built-in Palettes
  *
- * ascii-chat provides five built-in palette types, each optimized for different
+ * ascii-chat provides six built-in palette types, each optimized for different
  * visual styles and terminal capabilities. Think of them as different "art styles"
  * for your ASCII art—some are classic and simple, others are modern and smooth.
  * Let's explore what each one offers:

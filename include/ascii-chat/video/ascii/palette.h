@@ -108,6 +108,8 @@ typedef enum {
   PALETTE_COOL,
   /** @brief User-defined via --palette-chars */
   PALETTE_CUSTOM,
+  /** @brief Spatial 2×4 Unicode Braille patterns. */
+  PALETTE_BRAILLE,
   /** @brief Number of palette types (not a valid palette) */
   PALETTE_COUNT
 } palette_type_t;
@@ -212,6 +214,8 @@ typedef struct {
  *
  * @ingroup palette
  */
+/** @brief Endpoint glyphs identifying the spatial Braille palette. */
+#define PALETTE_CHARS_BRAILLE "⠀⣿"
 #define PALETTE_CHARS_COOL "   ▁▂▃▄▅▆▇█"
 
 /** @} */

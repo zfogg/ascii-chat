@@ -584,7 +584,9 @@ static void render_zalgo(terminal_renderer_t *r, int offset_x, int offset_y) {
     for (int col = 0; col < r->cols; col++) {
       VTermScreenCell cell;
       vterm_screen_get_cell(r->vts, (VTermPos){row, col}, &cell);
-      if (cell.chars[0] <= ' ' || cell.chars[0] >= 0x7f)
+      uint32_t base = cell.chars[0];
+      bool braille = base > 0x2800 && base <= 0x28ff;
+      if (!braille && (base <= ' ' || base >= 0x7f))
         continue;
       uint16_t marks[ZALGO_MAX_MARKS];
       unsigned count = zalgo_cell_marks((uint32_t)row, (uint32_t)col, r->zalgo_level, marks);

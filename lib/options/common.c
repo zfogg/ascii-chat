@@ -367,10 +367,12 @@ asciichat_error_t parse_palette_option(const char *value_str, options_t *opts) {
     opts->palette_type = PALETTE_MINIMAL;
   } else if (strcmp(value_str, OPT_PALETTE_COOL) == 0) {
     opts->palette_type = PALETTE_COOL;
+  } else if (strcmp(value_str, OPT_PALETTE_BRAILLE) == 0) {
+    opts->palette_type = PALETTE_BRAILLE;
   } else if (strcmp(value_str, OPT_PALETTE_CUSTOM) == 0) {
     opts->palette_type = PALETTE_CUSTOM;
   } else {
-    log_error("Invalid palette '%s'. Valid palettes: standard, blocks, digital, minimal, cool, custom", value_str);
+    log_error("Invalid palette '%s'. Valid palettes: standard, blocks, digital, minimal, cool, braille, custom", value_str);
     return ERROR_INVALID_PARAM;
   }
 

@@ -129,6 +129,7 @@ bool parse_render_theme(const char *arg, void *dest, char **error_msg);
  * - "minimal", "min", "3" - Minimal palette (PALETTE_MINIMAL)
  * - "cool", "4" - Cool palette (PALETTE_COOL)
  * - "custom", "5" - Custom palette (PALETTE_CUSTOM)
+ * - "braille", "6" - Spatial Braille palette (PALETTE_BRAILLE)
  */
 bool parse_palette_type(const char *arg, void *dest, char **error_msg);
 

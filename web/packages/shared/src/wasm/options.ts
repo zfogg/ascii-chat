@@ -33,13 +33,14 @@ export const TextRenderer = { Luminance: 0, Glyph: 1 } as const;
 export type TextRenderer = (typeof TextRenderer)[keyof typeof TextRenderer];
 export const AudioSource = { All: 0, Call: 1, Mic: 2, Media: 3 } as const;
 export type AudioSource = (typeof AudioSource)[keyof typeof AudioSource];
-/** Built-in luminance palettes, ordered from dark to bright, matching palette.h. */
+/** Built-in palette previews, matching palette.h. Braille shows the range endpoints. */
 export const defaultPalettes = {
   standard: "   ...',;:clodxkO0KXNWM",
   blocks: "   ░░▒▒▓▓██",
   digital: "   -=≡≣▰▱◼",
   minimal: "   .-+*#",
   cool: "   ▁▂▃▄▅▆▇█",
+  braille: "⠀⣿",
 } as const;
 /** The glyph renderer's default atlas covers printable ASCII, from space to tilde. */
 export const defaultGlyphPalette = Array.from({ length: 95 }, (_, index) =>
@@ -101,6 +102,7 @@ export const paletteTypes = {
   minimal: 4,
   cool: 5,
   custom: 6,
+  braille: 7,
 } as const;
 export type Palette = keyof typeof paletteTypes;
 const paletteNames: readonly Palette[] = [
@@ -111,6 +113,7 @@ const paletteNames: readonly Palette[] = [
   "minimal",
   "cool",
   "custom",
+  "braille",
 ];
 export function paletteName(type: number): Palette {
   const name = paletteNames[type];
