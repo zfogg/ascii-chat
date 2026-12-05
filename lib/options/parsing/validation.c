@@ -22,6 +22,22 @@
 #include <ascii-chat/video/ascii/render/render.h>
 #include <ascii-chat/options/options.h>
 
+asciichat_error_t resolve_render_palette(options_t *opts, bool renderer_explicit, bool palette_explicit) {
+  bool braille_renderer = opts->renderer == ASCII_RENDERER_BRAILLE;
+  bool braille_palette = opts->palette_type == PALETTE_BRAILLE;
+  if (braille_renderer == braille_palette)
+    return ASCIICHAT_OK;
+  if (renderer_explicit && palette_explicit)
+    return SET_ERRNO(ERROR_USAGE, "The Braille palette and renderer must be selected together");
+  if (renderer_explicit || (!palette_explicit && braille_renderer)) {
+    opts->palette_type = braille_renderer ? PALETTE_BRAILLE : PALETTE_STANDARD;
+    opts->palette_explicit = braille_renderer;
+  } else {
+    opts->renderer = braille_palette ? ASCII_RENDERER_BRAILLE : ASCII_RENDERER_DEFAULT;
+  }
+  return ASCIICHAT_OK;
+}
+
 asciichat_error_t validate_glyph_palette(const options_t *opts) {
   if (!opts)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing options for glyph palette validation");

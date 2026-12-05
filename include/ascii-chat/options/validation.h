@@ -33,6 +33,9 @@ extern "C" {
 /** Validate the selected glyph palette after options have been normalized. */
 ASCIICHAT_API asciichat_error_t validate_glyph_palette(const options_t *opts);
 
+/** Resolve the paired renderer and palette selections, including explicit conflicts. */
+ASCIICHAT_API asciichat_error_t resolve_render_palette(options_t *opts, bool renderer_explicit, bool palette_explicit);
+
 /**
  * @name Validation Functions
  * @{

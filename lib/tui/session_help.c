@@ -107,7 +107,7 @@ static const char *render_mode_to_string(int mode) {
 
 /** @brief Get text renderer name. */
 static const char *renderer_to_string(int renderer) {
-  return renderer == ASCII_RENDERER_GLYPH ? "Glyph" : "Luminance";
+  return renderer == ASCII_RENDERER_BRAILLE ? "Braille" : renderer == ASCII_RENDERER_GLYPH ? "Glyph" : "Luminance";
 }
 
 /**

@@ -237,7 +237,7 @@ char *mirror_convert_frame(mirror_render_context_t *context, uint8_t *rgba_data,
     palette_chars = PALETTE_CHARS_COOL;
     break;
   case PALETTE_BRAILLE:
-    palette_chars = PALETTE_CHARS_BRAILLE;
+    palette_chars = PALETTE_BRAILLE_CONTRACT;
     break;
   case PALETTE_CUSTOM:
     // Custom palette uses user-provided characters from options
@@ -315,8 +315,8 @@ char *mirror_convert_frame(mirror_render_context_t *context, uint8_t *rgba_data,
 
 validate_output:
   if (ascii_output) {
-    bool glyph_match = caps.palette_type != PALETTE_BRAILLE && caps.text_renderer == ASCII_RENDERER_GLYPH && caps.render_mode != RENDER_MODE_HALF_BLOCK && dst_width > 0 && dst_height > 0 && dst_width <= IMAGE_MAX_WIDTH / 8 &&
-                       dst_height <= IMAGE_MAX_HEIGHT / 8 && (!caps.palette_explicit || ascii_render_palette_supported(ASCII_RENDERER_GLYPH, palette_chars));
+    bool glyph_match = caps.palette_type != PALETTE_BRAILLE && caps.text_renderer == ASCII_RENDERER_GLYPH && caps.render_mode != RENDER_MODE_HALF_BLOCK && dst_width > 0 && dst_height > 0 &&
+                       dst_width <= IMAGE_MAX_WIDTH / 8 && dst_height <= IMAGE_MAX_HEIGHT / 8 && (!caps.palette_explicit || ascii_render_palette_supported(ASCII_RENDERER_GLYPH, palette_chars));
     if (!glyph_match && (size_t)utf8_display_width(palette_chars) != utf8_char_count(palette_chars)) {
       ascii_frame_source_t source = {.frame_data = ascii_output, .frame_size = strlen(ascii_output)};
       size_t normalized_size;

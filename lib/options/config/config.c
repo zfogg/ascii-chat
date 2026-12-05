@@ -616,7 +616,7 @@ static void format_int(const char *field_ptr, size_t field_size, const config_op
   }
 
   if (meta && meta->field_offset == offsetof(options_t, renderer)) {
-    SAFE_SNPRINTF(buf, bufsize, "\"%s\"", int_value == ASCII_RENDERER_GLYPH ? "glyph" : "luminance");
+    SAFE_SNPRINTF(buf, bufsize, "\"%s\"", int_value == ASCII_RENDERER_BRAILLE ? "braille" : int_value == ASCII_RENDERER_GLYPH ? "glyph" : "luminance");
     return;
   }
 

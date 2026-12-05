@@ -188,11 +188,13 @@ ui_session_action_t ui_session_key(keyboard_key_t key, double *saved_volume) {
 
   // ===== TEXT RENDERER CONTROL =====
   case 'R': {
-    if (options_cycle("renderer", 2) != ASCIICHAT_OK) {
+    const int renderer_count = GET_OPTION(force_utf8) == UTF8_SETTING_FALSE ? 2 : 3;
+    if (options_cycle("renderer", renderer_count) != ASCIICHAT_OK) {
       log_warn("Could not change text renderer");
       return UI_ACTION_SETTINGS;
     }
-    log_info("Text renderer: %s", GET_OPTION(renderer) == ASCII_RENDERER_GLYPH ? "Glyph" : "Luminance");
+    const char *renderer_names[] = {"Luminance", "Glyph", "Braille"};
+    log_info("Text renderer: %s", renderer_names[GET_OPTION(renderer)]);
     return UI_ACTION_SETTINGS;
   }
 

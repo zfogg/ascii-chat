@@ -70,6 +70,13 @@ export default function ASCIIPalettesSection() {
             </Heading>
             <div className="space-y-3 text-sm">
               <div>
+                <strong className="text-pink-300">braille</strong>
+                <span className="text-gray-500 ml-2">(requires UTF-8)</span>
+                <pre className="mt-1 font-mono text-lg text-gray-200 bg-gray-950 rounded px-3 py-2 overflow-x-auto">
+                  {defaultPalettes.braille.match(/.{16}/gu)?.join("\n")}
+                </pre>
+              </div>
+              <div>
                 <strong className="text-pink-300">standard</strong>
                 <span className="text-gray-500 ml-2">(default)</span>
                 <pre className="mt-1 font-mono text-lg text-gray-200 bg-gray-950 rounded px-3 py-2 overflow-x-auto">

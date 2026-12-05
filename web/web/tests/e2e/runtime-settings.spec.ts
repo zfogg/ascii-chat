@@ -139,6 +139,7 @@ test("native host applies live browser settings and isolates two viewers", async
       "digital",
       "minimal",
       "cool",
+      "braille",
       "standard",
     ]) {
       await palettes(page).selectOption(palette);
@@ -146,9 +147,15 @@ test("native host applies live browser settings and isolates two viewers", async
       await expect
         .poll(async () => (await effective(page)).palette_type)
         .toBe(
-          ["standard", "blocks", "digital", "minimal", "cool"].indexOf(
-            palette,
-          ) + 1,
+          [
+            "standard",
+            "blocks",
+            "digital",
+            "minimal",
+            "cool",
+            "custom",
+            "braille",
+          ].indexOf(palette) + 1,
         );
       await expect(
         page
@@ -156,6 +163,10 @@ test("native host applies live browser settings and isolates two viewers", async
           .filter({ hasText: "Rendering settings applied" }),
       ).toBeVisible();
     }
+    await palettes(page).selectOption("braille");
+    await expect.poll(() => frame(page)).toMatch(/[\u2800-\u28ff]/u);
+    await expect.poll(() => frame(second)).not.toMatch(/[\u2800-\u28ff]/u);
+    await palettes(page).selectOption("standard");
     for (const [filter, value] of [
       ["green", 3],
       ["rainbow", 12],

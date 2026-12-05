@@ -360,13 +360,13 @@ bool parse_palette_type(const char *arg, void *dest, char **error_msg) {
     return true;
   }
 
-  if (strcmp(lower, OPT_PALETTE_BRAILLE) == 0 || strcmp(lower, "6") == 0) {
+  if (strcmp(lower, OPT_PALETTE_BRAILLE) == 0 || strcmp(lower, "5") == 0) {
     *palette_type = PALETTE_BRAILLE;
     return true;
   }
 
   // Custom palette
-  if (strcmp(lower, OPT_PALETTE_CUSTOM) == 0 || strcmp(lower, "5") == 0) {
+  if (strcmp(lower, OPT_PALETTE_CUSTOM) == 0 || strcmp(lower, "6") == 0) {
     *palette_type = PALETTE_CUSTOM;
     return true;
   }

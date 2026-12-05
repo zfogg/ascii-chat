@@ -56,7 +56,9 @@ export function applyMirrorWasmSettings(
     renderer:
       settings.renderer === "glyph"
         ? TextRenderer.Glyph
-        : TextRenderer.Luminance,
+        : settings.renderer === "braille"
+          ? TextRenderer.Braille
+          : TextRenderer.Luminance,
     ...(settings.stabilizeExplicit
       ? { stabilize: settings.stabilize ?? true }
       : {}),

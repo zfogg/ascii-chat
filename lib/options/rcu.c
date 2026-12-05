@@ -776,11 +776,15 @@ asciichat_error_t options_prepare_patch(const options_t *current, const options_
   if (!current || !candidate || current == candidate || !patch || !patch->edits || !patch->count || patch->count > OPTIONS_PATCH_MAX_EDITS)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid options patch");
   *candidate = *current;
+  bool renderer_choice = false;
+  bool palette_choice = false;
   bool palette_explicit_set = false;
   bool palette_explicit_value = false;
   for (size_t i = 0; i < patch->count; ++i) {
     const options_edit_t *edit = &patch->edits[i];
     const runtime_field_t *field = find_field(edit->name);
+    renderer_choice |= field && !strcmp(field->name, "renderer");
+    palette_choice |= field && !strcmp(field->name, "palette_type");
     if (field && !strcmp(field->name, "palette_explicit")) {
       palette_explicit_set = true;
       palette_explicit_value = edit->operation == OPTIONS_TOGGLE ? !current->palette_explicit : edit->value.boolean;
@@ -821,7 +825,10 @@ asciichat_error_t options_prepare_patch(const options_t *current, const options_
     if (error != ASCIICHAT_OK)
       return error;
   }
-  asciichat_error_t palette_error = validate_glyph_palette(candidate);
+  asciichat_error_t palette_error = resolve_render_palette(candidate, renderer_choice, palette_choice);
+  if (palette_error != ASCIICHAT_OK)
+    return palette_error;
+  palette_error = validate_glyph_palette(candidate);
   if (palette_error != ASCIICHAT_OK)
     return palette_error;
   return ASCIICHAT_OK;

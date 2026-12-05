@@ -1,0 +1,84 @@
+#include <catch2/catch_test_macros.hpp>
+#include <ascii-chat/common.h>
+#include <ascii-chat/options/validation.h>
+#include <ascii-chat/video/ascii/ascii.h>
+#include <ascii-chat/video/ascii/palette.h>
+#include <ascii-chat/video/ascii/render/render.h>
+#include <ascii-chat/video/ascii/zalgo.h>
+#include <string.h>
+
+TEST_CASE("Braille maps all 256 pixel masks to their Unicode codepoints", "[unit][braille]") {
+  const palette_def_t *palette = get_builtin_palette(PALETTE_BRAILLE);
+  REQUIRE(palette != nullptr);
+  REQUIRE(palette->requires_utf8);
+  REQUIRE(palette->length == 256);
+  REQUIRE(strlen(palette->chars) == 768);
+
+  constexpr unsigned dot_bits[] = {0, 3, 1, 4, 2, 5, 6, 7};
+  rgb_pixel_t samples[8] = {};
+  image_t image = {.w = 2, .h = 4, .pixels = samples};
+  ascii_render_options_t options = {.kind = ASCII_RENDERER_BRAILLE, .color = ASCII_COLOR_NONE};
+  for (unsigned mask = 0; mask < 256; ++mask) {
+    CAPTURE(mask);
+    for (size_t i = 0; i < 8; ++i) {
+      const uint8_t value = (mask & (1u << dot_bits[i])) ? 255 : 0;
+      samples[i] = {value, value, value};
+    }
+    const unsigned char expected[] = {0xe2, (unsigned char)(0xa0 | (mask >> 6)), (unsigned char)(0x80 | (mask & 63))};
+    REQUIRE(memcmp(palette->chars + mask * 3, expected, sizeof(expected)) == 0);
+    char *text = ascii_render_image(&image, &options);
+    REQUIRE(text != nullptr);
+    CHECK(strlen(text) == sizeof(expected));
+    CHECK(memcmp(text, expected, sizeof(expected)) == 0);
+    SAFE_FREE(text);
+  }
+}
+
+TEST_CASE("Braille preserves the same dot geometry across styles and color depths", "[unit][braille]") {
+  rgb_pixel_t samples[8] = {{255, 255, 255}, {}, {}, {255, 255, 255}, {}, {}, {}, {255, 255, 255}};
+  image_t image = {.w = 2, .h = 4, .pixels = samples};
+
+  for (auto color : {ASCII_COLOR_NONE, ASCII_COLOR_16, ASCII_COLOR_256, ASCII_COLOR_TRUE}) {
+    for (auto mode : {RENDER_MODE_FOREGROUND, RENDER_MODE_BACKGROUND, RENDER_MODE_HALF_BLOCK}) {
+      CAPTURE(color, mode);
+      const ascii_render_options_t options = {.kind = ASCII_RENDERER_BRAILLE, .color = color, .background = mode == RENDER_MODE_BACKGROUND, .half_block = mode == RENDER_MODE_HALF_BLOCK};
+      char *text = ascii_render_image(&image, &options);
+      REQUIRE(text != nullptr);
+      CHECK(strstr(text, "⢑") != nullptr);
+      CHECK((strstr(text, "\x1b[") != nullptr) == (color != ASCII_COLOR_NONE));
+      if (color == ASCII_COLOR_TRUE)
+        CHECK((strstr(text, "\x1b[48;2;") != nullptr) == (mode != RENDER_MODE_FOREGROUND));
+      SAFE_FREE(text);
+    }
+  }
+
+  char *decorated = nullptr;
+  REQUIRE(zalgo_apply("⢑", strlen("⢑"), 10, 128, &decorated) == ASCIICHAT_OK);
+  REQUIRE(decorated != nullptr);
+  CHECK(strncmp(decorated, "⢑", 3) == 0);
+  CHECK(strlen(decorated) > 3);
+  SAFE_FREE(decorated);
+}
+
+TEST_CASE("Braille selection resolves both names and requires UTF-8", "[unit][braille]") {
+  options_t options = options_t_new();
+  options.palette_type = PALETTE_BRAILLE;
+  REQUIRE(resolve_render_palette(&options, false, true) == ASCIICHAT_OK);
+  CHECK(options.renderer == ASCII_RENDERER_BRAILLE);
+  options.force_utf8 = UTF8_SETTING_FALSE;
+  CHECK(validate_glyph_palette(&options) == ERROR_USAGE);
+
+  options.renderer = ASCII_RENDERER_LUMINANCE;
+  CHECK(resolve_render_palette(&options, true, true) == ERROR_USAGE);
+
+  options = options_t_new();
+  options.renderer = ASCII_RENDERER_BRAILLE;
+  REQUIRE(resolve_render_palette(&options, true, false) == ASCIICHAT_OK);
+  CHECK(options.palette_type == PALETTE_BRAILLE);
+
+  rgb_pixel_t pixels[8] = {};
+  image_t image = {.w = 2, .h = 4, .pixels = pixels};
+  terminal_capabilities_t caps = {};
+  caps.palette_type = PALETTE_BRAILLE;
+  CHECK(ascii_convert_with_buffers(&image, 1, 1, &caps, false, false, PALETTE_BRAILLE_CONTRACT, false, nullptr, nullptr) == nullptr);
+}

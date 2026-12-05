@@ -14,7 +14,7 @@
 
 #define FFT_SIZE 1024
 #define FFT_MAX_COLUMNS MAX_TERMINAL_WIDTH
-#define FFT_CACHE_CELLS (MAX_TERMINAL_WIDTH * MAX_TERMINAL_HEIGHT * 2)
+#define FFT_CACHE_CELLS (MAX_TERMINAL_WIDTH * MAX_TERMINAL_HEIGHT * 4)
 #define FFT_REFRESH_NS 0
 
 static static_mutex_t fft_cache_mutex = STATIC_MUTEX_INIT;
@@ -129,8 +129,7 @@ char *audio_visualization_render_fft(unsigned int width, unsigned int height, au
   if (width < 16 || height < 6 || width > MAX_TERMINAL_WIDTH || height > MAX_TERMINAL_HEIGHT || source < AUDIO_VISUALIZATION_SOURCE_MIC || source > AUDIO_VISUALIZATION_SOURCE_MIX)
     return NULL;
 
-  if (GET_OPTION(render_mode) == RENDER_MODE_HALF_BLOCK)
-    height *= 2;
+  height = visualization_grid_height(height);
   static_mutex_lock(&fft_cache_mutex);
   terminal_render_mode_t render_mode = (terminal_render_mode_t)GET_OPTION(render_mode);
 #if FFT_REFRESH_NS > 0

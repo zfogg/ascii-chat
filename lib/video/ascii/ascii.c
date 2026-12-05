@@ -314,8 +314,8 @@ char *ascii_convert_with_buffers_stabilized(const image_t *original, const ssize
     SET_ERRNO(ERROR_INVALID_PARAM, "Glyph palette contains characters without glyph masks");
     return NULL;
   }
-  bool glyph_match = !braille && caps->text_renderer == ASCII_RENDERER_GLYPH && caps->render_mode != RENDER_MODE_HALF_BLOCK && resized_width > 0 && resized_height > 0 && resized_width <= IMAGE_MAX_WIDTH / 8 &&
-                     resized_height <= IMAGE_MAX_HEIGHT / 8;
+  bool glyph_match = !braille && caps->text_renderer == ASCII_RENDERER_GLYPH && caps->render_mode != RENDER_MODE_HALF_BLOCK && resized_width > 0 && resized_height > 0 &&
+                     resized_width <= IMAGE_MAX_WIDTH / 8 && resized_height <= IMAGE_MAX_HEIGHT / 8;
   if (glyph_match) {
     resized_width *= 8;
     resized_height *= 8;
@@ -431,8 +431,9 @@ char *ascii_convert_with_buffers_stabilized(const image_t *original, const ssize
   ascii_stabilizer_t *active_stabilizer = NULL;
   if (stabilizer) {
     uint64_t configuration = 1469598103934665603ULL;
-    const unsigned values[] = {(unsigned)caps->text_renderer, (unsigned)caps->palette_type, (unsigned)caps->color_level, (unsigned)caps->render_mode, (unsigned)caps->color_filter, (unsigned)explicit_palette,
-                               (unsigned)use_aspect_ratio,    (unsigned)stretch,           (unsigned)contain,           (unsigned)original->w,        (unsigned)original->h};
+    const unsigned values[] = {(unsigned)caps->text_renderer, (unsigned)caps->palette_type, (unsigned)caps->color_level, (unsigned)caps->render_mode, (unsigned)caps->color_filter,
+                               (unsigned)explicit_palette,    (unsigned)use_aspect_ratio,   (unsigned)stretch,           (unsigned)contain,           (unsigned)original->w,
+                               (unsigned)original->h};
     for (size_t i = 0; i < sizeof(values) / sizeof(values[0]); ++i) {
       configuration ^= values[i];
       // FNV multiplication intentionally wraps modulo 2^64.
@@ -459,13 +460,13 @@ char *ascii_convert_with_buffers_stabilized(const image_t *original, const ssize
                               : caps->color_level == TERM_COLOR_256     ? ASCII_COLOR_256
                               : caps->color_level == TERM_COLOR_16      ? ASCII_COLOR_16
                                                                         : ASCII_COLOR_NONE;
-  const ascii_render_options_t glyph_options = {.kind = ASCII_RENDERER_GLYPH,
-                                                .color = glyph_color,
-                                                .palette = explicit_palette ? palette_chars : NULL,
-                                                .backend = simd_cells_backend(),
-                                                .background = caps->render_mode == RENDER_MODE_BACKGROUND};
-  char *ascii = braille ? ascii_render_braille(resized, glyph_color, caps->render_mode, simd_cells_backend())
-                       : glyph_match ? ascii_render_image(resized, &glyph_options) : image_print_with_capabilities(resized, caps, palette_chars);
+  const ascii_render_options_t spatial_options = {.kind = braille ? ASCII_RENDERER_BRAILLE : ASCII_RENDERER_GLYPH,
+                                                  .color = glyph_color,
+                                                  .palette = explicit_palette ? palette_chars : NULL,
+                                                  .backend = simd_cells_backend(),
+                                                  .background = caps->render_mode == RENDER_MODE_BACKGROUND,
+                                                  .half_block = caps->render_mode == RENDER_MODE_HALF_BLOCK};
+  char *ascii = (braille || glyph_match) ? ascii_render_image(resized, &spatial_options) : image_print_with_capabilities(resized, caps, palette_chars);
   ascii_render_set_output_target(previous_output);
   ascii_stabilizer_set_target(previous_stabilizer);
 

@@ -29,18 +29,20 @@ export const ColorFilter = {
   Rainbow: 12,
 } as const;
 export type ColorFilter = (typeof ColorFilter)[keyof typeof ColorFilter];
-export const TextRenderer = { Luminance: 0, Glyph: 1 } as const;
+export const TextRenderer = { Luminance: 0, Glyph: 1, Braille: 2 } as const;
 export type TextRenderer = (typeof TextRenderer)[keyof typeof TextRenderer];
 export const AudioSource = { All: 0, Call: 1, Mic: 2, Media: 3 } as const;
 export type AudioSource = (typeof AudioSource)[keyof typeof AudioSource];
-/** Built-in palette previews, matching palette.h. Braille shows the range endpoints. */
+/** Built-in palette characters, matching palette.h. */
 export const defaultPalettes = {
   standard: "   ...',;:clodxkO0KXNWM",
   blocks: "   ░░▒▒▓▓██",
   digital: "   -=≡≣▰▱◼",
   minimal: "   .-+*#",
   cool: "   ▁▂▃▄▅▆▇█",
-  braille: "⠀⣿",
+  braille: Array.from({ length: 256 }, (_, index) =>
+    String.fromCharCode(0x2800 + index),
+  ).join(""),
 } as const;
 /** The glyph renderer's default atlas covers printable ASCII, from space to tilde. */
 export const defaultGlyphPalette = Array.from({ length: 95 }, (_, index) =>

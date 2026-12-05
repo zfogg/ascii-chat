@@ -88,9 +88,11 @@ function applyDemoOption(
     render_mode: settings.renderMode ?? defaultBrowserSettings.renderMode,
     renderer:
       settings.renderer ??
-      (defaultBrowserSettings.renderer === "glyph"
-        ? TextRenderer.Glyph
-        : TextRenderer.Luminance),
+      (settings.palette === "braille"
+        ? TextRenderer.Braille
+        : defaultBrowserSettings.renderer === "glyph"
+          ? TextRenderer.Glyph
+          : TextRenderer.Luminance),
     stabilize: settings.stabilize ?? defaultBrowserSettings.stabilize,
     palette_type:
       settings.paletteChars !== undefined

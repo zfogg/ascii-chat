@@ -43,7 +43,7 @@ export interface BinarySettingsConfig {
   colorMode: ColorMode;
   colorFilter: ColorFilter;
   palette: Palette;
-  renderer?: "luminance" | "glyph";
+  renderer?: "luminance" | "glyph" | "braille";
   stabilize?: boolean;
   stabilizeExplicit?: boolean;
   paletteExplicit?: boolean;
@@ -463,7 +463,7 @@ export function BinarySettings({
 
           <Tooltip
             helpLabel="Text Art Render Algorithm"
-            text="Choose luminance mapping or experimental glyph-shape matching. Braille samples eight dots per cell in either renderer."
+            text="Choose luminance mapping, glyph-shape matching, or spatial Braille."
           >
             <div className="flex-1 min-w-[200px]">
               <label
@@ -477,7 +477,14 @@ export function BinarySettings({
                 value={config.renderer ?? "glyph"}
                 onChange={(e) =>
                   updateConfig({
-                    renderer: e.target.value as "luminance" | "glyph",
+                    renderer: e.target.value as NonNullable<
+                      BinarySettingsConfig["renderer"]
+                    >,
+                    ...(e.target.value === "braille"
+                      ? { palette: "braille", paletteExplicit: true }
+                      : config.palette === "braille"
+                        ? { palette: "standard", paletteExplicit: false }
+                        : {}),
                   })
                 }
                 disabled={disabled}
@@ -485,6 +492,7 @@ export function BinarySettings({
               >
                 <option value="luminance">Luminance</option>
                 <option value="glyph">Glyph matching</option>
+                <option value="braille">Braille</option>
               </select>
             </div>
           </Tooltip>
@@ -529,6 +537,11 @@ export function BinarySettings({
                   } else {
                     updateConfig({
                       palette: e.target.value as Palette,
+                      ...(e.target.value === "braille"
+                        ? { renderer: "braille" }
+                        : config.renderer === "braille"
+                          ? { renderer: "glyph" }
+                          : {}),
                       paletteExplicit: true,
                     });
                   }

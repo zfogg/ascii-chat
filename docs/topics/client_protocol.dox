@@ -58,12 +58,6 @@
  *
  * @subsection client_protocol_ascii_frame ASCII Frame Handler
  *
- * Protocol 2.4.0 adds the Braille palette value to render settings and the
- * spatial Braille flag to frame contracts. The flag permits the Unicode range
- * U+2800–U+28FF in all render modes. The palette string carries the range
- * endpoints and retains its existing byte limit. Both peers need protocol
- * 2.4.0 for encrypted sessions.
- *
  * @code{.c}
  * static void handle_ascii_frame(const void *payload, size_t payload_len)
  * {

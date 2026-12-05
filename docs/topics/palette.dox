@@ -38,7 +38,9 @@
  *
  * @section palette_spatial_braille Spatial Braille
  *
- * Select Braille with \c --palette=braille. Each terminal cell samples a 2×4
+ * Select Braille with \c --palette=braille or \c --renderer=braille. Either
+ * selects both settings. Explicit glyph or luminance rendering conflicts with
+ * the Braille palette. Each terminal cell samples a 2×4
  * region of the image and stores the result as eight dots in a Unicode Braille
  * character. The output grid stays the same size as the requested terminal
  * dimensions. Braille requires UTF-8 and cannot be selected with \c --utf8=false.

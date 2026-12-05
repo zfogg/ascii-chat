@@ -2340,6 +2340,9 @@ asciichat_error_t options_init(int argc, char **argv) {
   if (result != ASCIICHAT_OK) {
     goto cleanup;
   }
+  result = resolve_render_palette(&opts, flags_explicit_state_was_set("renderer") || opts.renderer != ASCII_RENDERER_DEFAULT, opts.palette_explicit);
+  if (result != ASCIICHAT_OK)
+    goto cleanup;
   result = validate_glyph_palette(&opts);
   if (result != ASCIICHAT_OK)
     goto cleanup;

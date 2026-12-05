@@ -104,7 +104,11 @@ export function useEngineSettings(
     if (changed("render_mode")) next.renderMode = numeric("render_mode");
     if (changed("renderer"))
       next.renderer =
-        numeric("renderer") === TextRenderer.Glyph ? "glyph" : "luminance";
+        numeric("renderer") === TextRenderer.Braille
+          ? "braille"
+          : numeric("renderer") === TextRenderer.Glyph
+            ? "glyph"
+            : "luminance";
     if (changed("stabilize")) next.stabilize = !!values["stabilize"];
     if (changed("palette_type"))
       next.palette = paletteName(numeric("palette_type"));

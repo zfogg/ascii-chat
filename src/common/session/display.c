@@ -621,7 +621,7 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image, 
   const palette_def_t *builtin = get_builtin_palette(values->palette_type);
   const char *selected_palette = !values->palette_explicit ? ctx->palette_chars : values->palette_type == PALETTE_CUSTOM ? values->palette_custom : builtin ? builtin->chars : ctx->palette_chars;
   char palette_chars[ASCII_PALETTE_BUFFER_SIZE];
-  SAFE_STRNCPY(palette_chars, selected_palette, sizeof(palette_chars));
+  SAFE_STRNCPY(palette_chars, values->palette_type == PALETTE_BRAILLE ? PALETTE_BRAILLE_CONTRACT : selected_palette, sizeof(palette_chars));
   bool preserve_aspect_ratio = !stretch;
 
   // Determine if we should apply flip_x and flip_y
@@ -805,8 +805,8 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image, 
   // Validate the completed local frame using the same policy as received text.
   // Wide palettes use the existing cell composer before the rectangular check.
   bool explicit_palette = caps_copy.palette_explicit;
-  bool glyph_match = caps_copy.palette_type != PALETTE_BRAILLE && caps_copy.text_renderer == ASCII_RENDERER_GLYPH && caps_copy.render_mode != RENDER_MODE_HALF_BLOCK && width > 0 && height > 0 && width <= IMAGE_MAX_WIDTH / 8 &&
-                     height <= IMAGE_MAX_HEIGHT / 8 && (!explicit_palette || ascii_render_palette_supported(ASCII_RENDERER_GLYPH, palette_chars));
+  bool glyph_match = caps_copy.palette_type != PALETTE_BRAILLE && caps_copy.text_renderer == ASCII_RENDERER_GLYPH && caps_copy.render_mode != RENDER_MODE_HALF_BLOCK && width > 0 && height > 0 &&
+                     width <= IMAGE_MAX_WIDTH / 8 && height <= IMAGE_MAX_HEIGHT / 8 && (!explicit_palette || ascii_render_palette_supported(ASCII_RENDERER_GLYPH, palette_chars));
   if (result && !glyph_match && (size_t)utf8_display_width(palette_chars) != utf8_char_count(palette_chars)) {
     ascii_frame_source_t source = {.frame_data = result, .frame_size = strlen(result)};
     size_t normalized_size;
@@ -852,7 +852,8 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image, 
 static char *session_display_create_visualization_frame(session_display_ctx_t *ctx) {
   unsigned int width = terminal_get_effective_width(GET_OPTION(width), 80);
   unsigned int height = terminal_get_effective_height(GET_OPTION(height), 24);
-  bool use_color = ctx->caps.color_level == TERM_COLOR_TRUECOLOR && GET_OPTION(color) != COLOR_SETTING_FALSE;
+  bool use_color =
+      (ctx->caps.color_level == TERM_COLOR_TRUECOLOR || (GET_OPTION(palette_type) == PALETTE_BRAILLE && ctx->caps.color_level != TERM_COLOR_NONE)) && GET_OPTION(color) != COLOR_SETTING_FALSE;
   int color_mode = colorscheme_current_background() == TERM_BACKGROUND_DARK ? AUDIO_VISUALIZATION_COLOR_BRIGHTER : AUDIO_VISUALIZATION_COLOR_DARKER;
   audio_source_t selected_audio = GET_OPTION(audio_source);
   audio_visualization_source_t visual_source = AUDIO_VISUALIZATION_SOURCE_MIX;

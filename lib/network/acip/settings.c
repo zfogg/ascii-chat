@@ -43,7 +43,7 @@ asciichat_error_t acip_render_settings_prepare(acip_render_settings_t *candidate
   next.caps.color_count = values->color_mode == TERM_COLOR_TRUECOLOR ? 16777216 : values->color_mode == TERM_COLOR_256 ? 256 : values->color_mode == TERM_COLOR_16 ? 16 : 2;
   next.caps.color_filter = values->color_filter;
   next.caps.render_mode = values->render_mode;
-  next.caps.text_renderer = values->renderer;
+  next.caps.text_renderer = values->palette_type == PALETTE_BRAILLE ? ASCII_RENDERER_BRAILLE : values->renderer;
   next.caps.stabilize = values->stabilize;
   next.caps.palette_explicit = values->palette_explicit;
   next.caps.wants_background = values->render_mode == RENDER_MODE_BACKGROUND;

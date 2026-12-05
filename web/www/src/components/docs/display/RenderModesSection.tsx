@@ -27,6 +27,12 @@ const RENDER_MODE_OPTIONS: DemoOption[] = [
 
 const RENDERER_OPTIONS: DemoOption[] = [
   {
+    id: "braille",
+    label: "Braille",
+    description: "--renderer braille",
+    settings: { palette: "braille", renderer: TextRenderer.Braille },
+  },
+  {
     id: "glyph",
     label: "Glyph (default)",
     description: "--renderer glyph",
@@ -109,12 +115,12 @@ export default function RenderModesSection() {
           Character Renderer
         </Heading>
         <p className="docs-paragraph">
-          Compare glyph shape matching with brightness-to-palette rendering.
-          Glyph is the default in the CLI and browser renderer.
+          Compare glyph shape matching, brightness-to-palette rendering, and
+          spatial Braille. Glyph is the default in the CLI and browser renderer.
         </p>
         <CodeBlock language="bash">
           {
-            "# Glyph matching (default)\nascii-chat mirror --renderer glyph\n\n# Brightness-to-palette rendering\nascii-chat mirror --renderer luminance"
+            "# Glyph matching (default)\nascii-chat mirror --renderer glyph\n\n# Brightness-to-palette rendering\nascii-chat mirror --renderer luminance\n\n# Spatial Braille (UTF-8)\nascii-chat mirror --renderer braille"
           }
         </CodeBlock>
         <MirrorDemoWidget demoOptions={RENDERER_OPTIONS} />
