@@ -1,8 +1,18 @@
 #include <catch2/catch_test_macros.hpp>
 #include <ascii-chat/util/url.h>
 #include <ascii-chat/util/ip.h>
+#include <string>
 
 #include <ascii-chat/network/connection_endpoint.h>
+
+TEST_CASE("connection_endpoint/override_port_preserves_scheme_and_path", "[connection_endpoint] [unit]") {
+  char endpoint[96];
+  REQUIRE(connection_endpoint_override_port("wss://[::1]:443/signaling", 27225, endpoint, sizeof(endpoint)) == ASCIICHAT_OK);
+  CHECK(std::string(endpoint) == "wss://[::1]:27225/signaling");
+  REQUIRE(connection_endpoint_override_port("localhost", 27225, endpoint, sizeof(endpoint)) == ASCIICHAT_OK);
+  CHECK(std::string(endpoint) == "localhost:27225");
+}
+
 TEST_CASE("connection_endpoint/resolve_ws_with_port", "[connection_endpoint] [unit]") {
   connection_endpoint_t endpoint{};
   asciichat_error_t result = connection_endpoint_resolve("ws://example.com:443", 27225, &endpoint);
