@@ -66,6 +66,7 @@ set(SIMD_SRCS
     ${CMAKE_CURRENT_SOURCE_DIR}/ascii/render/render.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ascii/render/common.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ascii/render/luminance.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ascii/render/braille.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ascii/render/glyph.c
     # Scalar ASCII render implementations
     ${CMAKE_CURRENT_SOURCE_DIR}/ascii/scalar/halfblock.c
