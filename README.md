@@ -647,33 +647,6 @@ ctest --test-dir build -R "buffer-ownership" --output-on-failure
 ctest --test-dir build -N
 ```
 
-#### Windows Testing
-
-Catch2 v3 is supported by the native Windows Clang build. Use the same CTest labels as Linux and macOS:
-
-```powershell
-# Run all tests
-./tests/tools/run-docker-tests.ps1
-
-# Run specific test category
-./tests/tools/run-docker-tests.ps1 unit
-./tests/tools/run-docker-tests.ps1 integration
-./tests/tools/run-docker-tests.ps1 performance
-
-# Run tests matching a pattern
-./tests/tools/run-docker-tests.ps1 -Filter "*buffer*"
-
-# INFO: powershell doesn't like when you pass -Verbose to a script - use -VerboseOutput
-./tests/tools/run-docker-tests.ps1 unit options -VerboseOutput
-```
-
-The Docker script automatically:
-
-- Builds the test container if needed
-- Mounts your source code for live testing
-- Handles incremental builds
-- Provides the same test interface as the native script
-
 #### Manual Test Execution
 
 You can also run individual test executables directly:
