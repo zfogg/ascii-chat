@@ -234,30 +234,30 @@ man build/share/man/man5/ascii-chat.5 # File formats
 ### Features
 
 - **Face Detect** (`--face-follow`) - The camera zooms in on and follows your face.
-- **Group Calls** - See everyone in a grid of live ASCII video.
-- **Mirror Mode** - Turn your own webcam into ASCII art without starting a call.
-- **Browser Client** - Join a call or try the mirror from your browser.
-- **Truecolor** - Draw terminal video in full 24-bit color.
-- **Character Palettes** - Pick the characters that make up your image, from classic ASCII to Braille.
-- **Glyph Rendering** - Match the shape of each part of the image to a character.
-- **Luminance Rendering** - Choose characters based on how light or dark the image is.
-- **Stabilization** - Reduce character flicker between frames.
-- **Terminal Resize** - Resize the window and the video adapts to fit.
+- **Group Calls** (`server --max-clients`) - See everyone in a grid of live ASCII video.
+- **Mirror Mode** (`mirror --webcam-index 0`) - Turn your own webcam into ASCII art without starting a call.
+- **Browser Client** (`server --websocket-port`) - Join a call or try the mirror from your browser.
+- **Truecolor** (`--color-mode=truecolor`) - Draw terminal video in full 24-bit color.
+- **Character Palettes** (`--palette`, `--palette-chars`) - Pick the characters that make up your image, from classic ASCII to Braille.
+- **Glyph Rendering** (`--renderer=glyph`) - Match the shape of each part of the image to a character.
+- **Luminance Rendering** (`--renderer=luminance`) - Choose characters based on how light or dark the image is.
+- **Stabilization** (`--stabilize`) - Reduce character flicker between frames.
+- **Terminal Resize** - Video fits the window as you resize it, or set fixed dimensions with `--width` and `--height`.
 - **Matrix Rain** (`--matrix`) - Send cascading characters through the picture.
 - **Animated Zalgo** (`--zalgo`) - Watch Unicode marks ripple through the picture and grow into stacks.
-- **Color Filters** - Tint the image green, magenta, teal, or rainbow.
-- **Waveforms** (`--waveform`) - See the shape of your mic, call, or media audio.
-- **Scrolling Spectrum** (`--fft`) - Watch the frequencies in your audio change over time.
+- **Color Filters** (`--color-filter`) - Tint the image green, magenta, teal, or rainbow.
+- **Waveforms** (`--waveform`, `--audio-source`) - See the shape of your mic, call, or media audio.
+- **Scrolling Spectrum** (`--fft`, `--audio-source`) - Watch the frequencies in your audio change over time.
 - **Local Media** (`--file`) - Play videos or audio files in the terminal.
 - **Online Streams** (`--url`) - Play a direct stream or load a video from a site supported by yt-dlp.
-- **Watch Parties** - Share a video and its audio in a call so you can watch together.
-- **Playlists** - Queue files and URLs, then pause, seek, or loop playback.
+- **Watch Parties** (`--audio`, `--audio-capture-source=both`) - Share a video and its audio in a call so you can watch together.
+- **Playlists** (`--pause`, `--seek`, `--loop`) - Queue files and URLs, then pause, seek, or loop playback.
 - **Snapshots** (`--snapshot`) - Capture one frame as terminal art.
 - **Video Export** (`--render-file`) - Save your ASCII video as an MP4, WebM, or GIF.
 - **Echo Cancellation** - Keep speaker playback from feeding back through your microphone.
-- **Session Strings** - Join with a name like `bright-forest-river`.
-- **LAN Discovery** - Find nearby sessions on the same network.
-- **Automatic Reconnect** - Pick up a call again after a connection drop.
+- **Session Strings** (`server --discovery`) - Join with a name like `bright-forest-river`.
+- **LAN Discovery** (`--scan`) - Find nearby sessions on the same network.
+- **Automatic Reconnect** (`--reconnect-attempts`) - Pick up a call again after a connection drop.
 - **Test Patterns** (`--test-pattern`) - Try the renderers and effects without a webcam.
 
 **Client video uploads:**
