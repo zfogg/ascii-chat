@@ -38,7 +38,7 @@ static const palette_def_t builtin_palettes[PALETTE_COUNT] = {
     [PALETTE_DIGITAL] = {.name = "digital", .chars = PALETTE_CHARS_DIGITAL, .length = 10, .requires_utf8 = true, .is_validated = true},
     [PALETTE_MINIMAL] = {.name = "minimal", .chars = PALETTE_CHARS_MINIMAL, .length = 8, .requires_utf8 = false, .is_validated = true},
     [PALETTE_COOL] = {.name = "cool", .chars = PALETTE_CHARS_COOL, .length = 11, .requires_utf8 = true, .is_validated = true},
-    [PALETTE_BRAILLE] = {.name = OPT_PALETTE_BRAILLE, .chars = PALETTE_CHARS_BRAILLE, .length = 9, .requires_utf8 = true, .is_validated = true},
+    [PALETTE_BRAILLE] = {.name = "braille", .chars = PALETTE_CHARS_BRAILLE, .length = 9, .requires_utf8 = true, .is_validated = true},
     // PALETTE_CUSTOM is handled specially - no predefined entry
 };
 
