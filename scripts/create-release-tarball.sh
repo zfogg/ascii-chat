@@ -46,7 +46,8 @@ git archive HEAD | tar -x -C "$RELEASE_DIR"
 # Preserve version information that is normally discovered from Git metadata.
 SOURCE_COMMIT="$(git rev-parse HEAD)"
 SOURCE_DATE="$(git log -1 --format=%cs HEAD)"
-LIB_VERSION="$(git tag -l 'lib/v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1)"
+LIB_VERSION="$(git tag --merged "$SOURCE_COMMIT" --list 'lib/v*' --sort=-v:refname |
+	awk '/^lib\/v[0-9]+\.[0-9]+\.[0-9]+$/ { print; exit }')"
 LIB_VERSION="${LIB_VERSION#lib/v}"
 if [[ ! "$LIB_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
 	echo "Unable to determine the library version from lib/v* tags" >&2

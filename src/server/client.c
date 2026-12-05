@@ -42,6 +42,7 @@
 #include <options/options.h>
 #include <options/rcu.h> // For RCU-based options access
 #include <ascii-chat/buffer.h>
+#include <ascii-chat/video/rgba/image.h>
 #include <ascii-chat/network/network.h>
 #include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/network/packet/queue.h>
@@ -1000,30 +1001,16 @@ static void acip_server_on_image_frame(const image_frame_packet_t *header, const
 
   // Store frame data to incoming_video_buffer
   // pixel_data points to websocket reassembly buffer which will be freed after callback returns,
-  // so we must copy it immediately into the persistent frame buffer (which is pre-allocated to 2MB)
+  // so copy it into the persistent frame buffer before returning.
   if (client->incoming_video_buffer) {
     video_frame_buffer_t *vfb = client->incoming_video_buffer;
-    log_dev("VFB: client=%s allocated_size=%zu active=%d", client->client_id, vfb->allocated_buffer_size, vfb->active);
-
-    video_frame_t *frame = video_frame_begin_write(client->incoming_video_buffer);
+    size_t total_size = sizeof(uint32_t) * 2 + data_len;
+    if (total_size > VIDEO_FRAME_BUFFER_MAX_SIZE) {
+      disconnect_client_for_bad_data(client, "FRAME_STORAGE_BUFFER_TOO_SMALL");
+      return;
+    }
+    video_frame_t *frame = video_frame_begin_write_sized(vfb, total_size);
     if (frame && frame->data && data_len > 0) {
-      // Debug: Check frame buffer capacity
-      size_t buffer_capacity = client->incoming_video_buffer->allocated_buffer_size;
-      size_t total_size = sizeof(uint32_t) * 2 + data_len;
-
-      log_dev("FRAME_STORAGE: client=%s capacity=%zu data_len=%zu total=%zu", client->client_id, buffer_capacity, data_len, total_size);
-
-      // CRITICAL: Bounds check BEFORE memcpy to prevent heap-buffer-overflow
-      // If buffer is too small, skip frame storage instead of overflowing
-      // NOTE: Use >= not > because we need one free byte after the last byte
-      if (total_size >= buffer_capacity) {
-        log_error("FRAME_STORAGE_OVERFLOW_PREVENTED: client=%s, need=%zu bytes, capacity=%zu bytes (cannot store "
-                  "frame, would overflow at byte %zu)",
-                  client->client_id, total_size, buffer_capacity, buffer_capacity);
-        disconnect_client_for_bad_data(client, "FRAME_STORAGE_BUFFER_TOO_SMALL");
-        return;
-      }
-
       // Copy frame data: width (4B) + height (4B) + pixel data
       uint32_t width_net = HOST_TO_NET_U32(header->width);
       uint32_t height_net = HOST_TO_NET_U32(header->height);
@@ -1041,6 +1028,7 @@ static void acip_server_on_image_frame(const image_frame_packet_t *header, const
       video_frame_commit(client->incoming_video_buffer);
       log_debug_every(NS_PER_SEC_INT * 5, "Frame committed: client %s, seq=%llu, size=%zu", client->client_id, (unsigned long long)frame->sequence_number, total_size);
     } else {
+      LOG_ERRNO_IF_SET("Discarding incoming video frame");
       log_warn_every(NS_PER_SEC_INT * 5, "FRAME_STORE_SKIP: client=%s, frame=%p, frame->data=%p, data_len=%zu", client->client_id, (void *)frame, frame ? (void *)frame->data : NULL, data_len);
     }
   } else {
@@ -1051,7 +1039,25 @@ static void acip_server_on_image_frame(const image_frame_packet_t *header, const
 typedef struct {
   client_info_t *client;
   bool keyframe;
+  video_frame_t *frame;
 } server_video_output_t;
+
+static bool server_admit_decoded_video(uint32_t width, uint32_t height, void *context) {
+  server_video_output_t *output = context;
+  video_frame_buffer_t *buffer = output->client->incoming_video_buffer;
+  if (!buffer || width > IMAGE_MAX_WIDTH || height > IMAGE_MAX_HEIGHT)
+    return false;
+  const size_t size = sizeof(uint32_t) * 2 + (size_t)width * height * 3;
+  if (size > VIDEO_FRAME_BUFFER_MAX_SIZE)
+    return false;
+  const asciichat_errno_scope_t scope = errno_checkpoint();
+  output->frame = video_frame_begin_write_sized(buffer, size);
+  if (!output->frame) {
+    LOG_ERRNO_IF_SET("Discarding decoded video frame");
+    errno_scope_end(scope, ASCIICHAT_ERRNO_HANDLED);
+  }
+  return output->frame != NULL;
+}
 
 static void server_store_decoded_video(const uint8_t *pixels, size_t stride, uint32_t width, uint32_t height, void *context) {
   const server_video_output_t *output = context;
@@ -1059,12 +1065,8 @@ static void server_store_decoded_video(const uint8_t *pixels, size_t stride, uin
   const uint32_t dimensions[] = {HOST_TO_NET_U32(width), HOST_TO_NET_U32(height)};
   const size_t row_size = (size_t)width * 3;
   const size_t size = sizeof(dimensions) + row_size * height;
-  if (!client->incoming_video_buffer || size > client->incoming_video_buffer->allocated_buffer_size)
-    return;
+  video_frame_t *frame = output->frame;
   atomic_store_bool(&client->is_sending_video, true);
-  video_frame_t *frame = video_frame_begin_write(client->incoming_video_buffer);
-  if (!frame || !frame->data)
-    return;
   memcpy(frame->data, dimensions, sizeof(dimensions));
   for (uint32_t y = 0; y < height; ++y)
     memcpy((uint8_t *)frame->data + sizeof(dimensions) + y * row_size, pixels + y * stride, row_size);
@@ -1083,7 +1085,7 @@ static void acip_server_on_encoded_frame(uint32_t width, uint32_t height, uint8_
     return;
   }
   server_video_output_t output = {.client = client, .keyframe = (flags & 1) != 0};
-  asciichat_error_t result = video_rgb_decode(&client->video_decoder, codec, width, height, flags, data, data_len, server_store_decoded_video, &output);
+  asciichat_error_t result = video_rgb_decode(&client->video_decoder, codec, width, height, flags, data, data_len, server_admit_decoded_video, server_store_decoded_video, &output);
   if (result == ERROR_INVALID_PARAM || result == ERROR_NETWORK_PROTOCOL || result == ERROR_NOT_SUPPORTED || result == ERROR_MEDIA_INIT)
     disconnect_client_for_bad_data(client, "Invalid compressed video frame or unavailable decoder");
   else if (result != ASCIICHAT_OK)

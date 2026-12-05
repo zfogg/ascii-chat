@@ -1,6 +1,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import { useWebcamStream } from "../../src/hooks/useWebcamStream";
+import { VIDEO_CODEC_CAP_H264, VIDEO_CODEC_CAP_H265, VIDEO_CODEC_CAP_RGBA } from "../../src/network/packetBuilders";
 import { DEFAULT_SETTINGS } from "../../src/utils/defaultSettings";
 import { ConnectionState, PacketType } from "../../src/wasm/client";
 
@@ -16,7 +17,7 @@ import type { ClientSession } from "../../src/network/Transport";
 
 const captureOptions = vi.hoisted(() => ({
   preference: "raw",
-  createEncoder: async () => null,
+  createEncoder: vi.fn<(...args: unknown[]) => Promise<unknown>>().mockResolvedValue(null),
   validate: () => {},
 }));
 const testPattern = vi.hoisted(() => ({ enabled: false }));
@@ -55,6 +56,7 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  captureOptions.createEncoder.mockReset().mockResolvedValue(null);
   window.localStorage.clear();
 });
 
@@ -63,6 +65,7 @@ async function startCapture(
   path: CapturePath,
   targetFps: number,
   receiveFps = targetFps,
+  initialHostMask?: number,
 ) {
   let wallTime = 1000;
   let mediaTime = 0;
@@ -142,13 +145,18 @@ async function startCapture(
   const sendPacket = vi.fn();
   const setError = vi.fn();
   let transportState = ConnectionState.CONNECTED;
+  const connection = {
+    sendPacket,
+    getState: () => transportState,
+    ...(initialHostMask === undefined ? {} : {
+      videoUploadEpoch: 0,
+      hostVideoCodecCapabilities: initialHostMask,
+    }),
+  };
   const options = {
     terminalDimensions: { cols: 80, rows: 24 },
     clientRef: {
-      current: {
-        sendPacket,
-        getState: () => transportState,
-      } as unknown as ClientSession,
+      current: connection as unknown as ClientSession,
     },
     connectionState: ConnectionState.CONNECTED,
     settings: { ...DEFAULT_SETTINGS, targetFps, flipX: false },
@@ -184,6 +192,10 @@ async function startCapture(
     });
   };
   return {
+    changeUploadHost(mask: number) {
+      Object.assign(connection, { videoUploadEpoch: 1, hostVideoCodecCapabilities: mask });
+    },
+    sendPacket,
     setTransportState: (state: ConnectionState) => {
       transportState = state;
     },
@@ -197,6 +209,35 @@ async function startCapture(
         .length,
   };
 }
+
+it("reselects an active upload encoder from the successor's receive mask", async () => {
+  const destroy = vi.fn();
+  captureOptions.createEncoder.mockResolvedValueOnce({ codec: "hevc", destroy });
+  const capture = await startCapture("video-callback", 30, 30, VIDEO_CODEC_CAP_RGBA | VIDEO_CODEC_CAP_H265);
+  const callback = captureOptions.createEncoder.mock.calls[0]![3] as (
+    chunk: { flags: number; width: number; height: number; data: Uint8Array },
+    codec: string,
+  ) => void;
+  const chunk = { flags: 1, width: 2, height: 2, data: new Uint8Array([1]) };
+  callback(chunk, "hevc");
+  expect(capture.sendPacket).toHaveBeenLastCalledWith(PacketType.IMAGE_FRAME_H265, expect.any(Uint8Array));
+  capture.sendPacket.mockClear();
+
+  capture.setTransportState(ConnectionState.CONNECTING);
+  capture.changeUploadHost(VIDEO_CODEC_CAP_RGBA | VIDEO_CODEC_CAP_H264);
+  await capture.deliver(0, 1000);
+  expect(captureOptions.createEncoder).toHaveBeenCalledTimes(1);
+  capture.setTransportState(ConnectionState.CONNECTED);
+  callback(chunk, "hevc");
+  expect(capture.sendPacket).not.toHaveBeenCalled();
+  await capture.deliver(1 / 30, 1034);
+  expect(destroy).toHaveBeenCalledOnce();
+  expect(captureOptions.createEncoder).toHaveBeenCalledTimes(2);
+  expect(captureOptions.createEncoder.mock.lastCall?.[5]).toBe(VIDEO_CODEC_CAP_RGBA | VIDEO_CODEC_CAP_H264);
+  expect(capture.sent()).toBe(0);
+  await capture.deliver(2 / 30, 1068);
+  expect(capture.sent()).toBe(1);
+});
 
 it("advertises the receive FPS independently of a saved low camera upload limit", async () => {
   const capture = await startCapture("track", 20, 60);

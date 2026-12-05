@@ -81,7 +81,7 @@ function artDistance(left: string, right: string) {
 async function measure(
   page: Page,
   codec: "raw" | "h264" | "hevc",
-  tile?: number,
+  reference?: { tile: number; blank: string },
 ) {
   const chosen = await page.evaluate(async (codec) => {
     const url = new URL(location.href);
@@ -117,7 +117,17 @@ async function measure(
       .toBeGreaterThan(before.frames + 3);
     return artTiles(await page.evaluate(() => window.handoffProbe.art));
   };
+  const tile = reference?.tile;
   const blank = await sample(true);
+  if (reference) {
+    await expect.poll(async () => {
+      const art = await page.evaluate(() => window.handoffProbe.art);
+      return artDistance(reference.blank, artTiles(art)[reference.tile]!);
+    }).toBeLessThan(0.07);
+    blank[reference.tile] = artTiles(
+      await page.evaluate(() => window.handoffProbe.art),
+    )[reference.tile]!;
+  }
   let rendered = await sample(false);
   let activeTile = tile ?? 0;
   await expect
@@ -271,7 +281,7 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
       const raw = await measure(guest, "raw");
       for (const codec of ["h264", "hevc"] as const) {
         await test.step("render the " + codec + " test pattern", async () => {
-          const encoded = await measure(guest, codec, raw.tile);
+          const encoded = await measure(guest, codec, raw);
           const rawContrast = artDistance(raw.blank, raw.rendered);
           expect(artDistance(raw.rendered, encoded.rendered)).toBeLessThan(
             Math.min(0.16, rawContrast * 0.66),

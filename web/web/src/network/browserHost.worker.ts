@@ -67,7 +67,7 @@ function receive(id: number, type: number, bytes: Uint8Array) {
 function receivePacket(id: number, type: number, bytes: Uint8Array) {
   const client = clients.get(id);
   if (!client) return;
-  if (type === PacketType.STREAM_START || type === PacketType.STREAM_STOP) {
+  if (type === PacketType.STREAM_STOP) {
     videoGenerations.set(id, (videoGenerations.get(id) ?? 0) + 1);
     decoders.get(id)?.destroy();
     decoders.delete(id);

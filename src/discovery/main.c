@@ -813,6 +813,17 @@ role_dispatch:
               result = SET_ERRNO(ERROR_NOT_SUPPORTED, "Discovery host does not advertise %s uploads", codec == VIDEO_CODEC_H264 ? "H.264" : "HEVC");
             } else {
               bool encoding_failed = false;
+              if ((processed->w & 1) || (processed->h & 1)) {
+                image_t *even = image_new((processed->w + 1) & ~1, (processed->h + 1) & ~1);
+                if (!even) {
+                  result = GET_ERRNO();
+                  image_destroy(processed);
+                  break;
+                }
+                image_resize(processed, even);
+                image_destroy(processed);
+                processed = even;
+              }
               if (!encoder) {
                 encoder = video_encoder_create(codec, (uint16_t)processed->w, (uint16_t)processed->h);
                 if (encoder)
@@ -834,6 +845,11 @@ role_dispatch:
             }
             send_end = time_get_ns();
             image_destroy(processed);
+            if (!fatal_video && result == ERROR_BUFFER_FULL) {
+              LOG_ERRNO_IF_SET("Dropping video frame while the upload queue is full");
+              errno_scope_end(frame_scope, ASCIICHAT_ERRNO_HANDLED);
+              result = ASCIICHAT_OK;
+            }
             if (result != ASCIICHAT_OK)
               break;
           }

@@ -479,6 +479,16 @@ set(ASCIICHAT_PROTOCOL_VERSION_MAJOR \"${ASCIICHAT_PROTOCOL_VERSION_MAJOR}\")
 set(ASCIICHAT_PROTOCOL_VERSION_MINOR \"${ASCIICHAT_PROTOCOL_VERSION_MINOR}\")
 set(ASCIICHAT_PROTOCOL_VERSION_PATCH \"${ASCIICHAT_PROTOCOL_VERSION_PATCH}\")
 
+# The application build can suppress implicit CMake regeneration. Refresh the
+# header's detected library version when Git refs trigger this command anyway.
+if(NOT \"${_LIB_VERSION_TYPE}\" STREQUAL \"command-line\")
+    include(\"${CMAKE_CURRENT_FUNCTION_LIST_FILE}\")
+    set(ASCIICHAT_SOURCE_DIR \"${ASCIICHAT_SOURCE_DIR}\")
+    set(GIT_EXECUTABLE \"${GIT_EXECUTABLE}\")
+    unset(ASCIICHAT_LIB_VERSION)
+    library_version_detect()
+endif()
+
 # Generate version header to temp file first
 # This will be copied to final location only if content changed
 configure_file(
@@ -559,6 +569,8 @@ configure_file(
         _git_common_dir OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
       TIMEOUT 10)
     if(IS_DIRECTORY "${_git_common_dir}")
+      file(GLOB_RECURSE _version_branch_refs CONFIGURE_DEPENDS
+           "${_git_common_dir}/refs/heads/*")
       file(
         GLOB _version_tag_refs CONFIGURE_DEPENDS
         "${_git_common_dir}/refs/tags/lib/v*"
@@ -567,7 +579,10 @@ configure_file(
       set_property(
         DIRECTORY
         APPEND
-        PROPERTY CMAKE_CONFIGURE_DEPENDS ${_version_tag_refs})
+        PROPERTY
+          CMAKE_CONFIGURE_DEPENDS ${_version_branch_refs} ${_version_tag_refs})
+      list(APPEND VERSION_DEPENDENCIES ${_version_branch_refs}
+           ${_version_tag_refs})
     endif()
   endif()
   set_property(

@@ -236,7 +236,12 @@ const probe = {
       }
       if (packet.type !== PacketType.ASCII_FRAME) return;
       const frame = parseAsciiFrame(payload);
-      const art = frame.ansiString.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "");
+      const art = frame.ansiString
+        .replace(
+          /([^\x1b\r\n])\x1b\[(\d+)b/g,
+          (_, glyph: string, count: string) => glyph.repeat(1 + Math.min(40, Number(count))),
+        )
+        .replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "");
       probe.frames++;
       if (art !== probe.art) probe.unique++;
       probe.art = art;

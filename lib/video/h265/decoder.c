@@ -246,8 +246,8 @@ void video_rgb_decoder_destroy(video_rgb_decoder_t *decoder) {
   SAFE_FREE(decoder);
 }
 
-asciichat_error_t video_rgb_decode(video_rgb_decoder_t **decoder, video_codec_t codec, uint32_t width, uint32_t height, uint8_t flags, const void *data, size_t size, video_rgb_frame_fn output,
-                                   void *context) {
+asciichat_error_t video_rgb_decode(video_rgb_decoder_t **decoder, video_codec_t codec, uint32_t width, uint32_t height, uint8_t flags, const void *data, size_t size, video_rgb_admit_fn admit,
+                                   video_rgb_frame_fn output, void *context) {
   ASCII_OTEL_SCOPE(FFMPEG_VIDEO_DECODE);
   if (!decoder || !output || !data || !size || size > INT_MAX || !width || !height || width > 8192 || height > 8192 || (codec != VIDEO_CODEC_H264 && codec != VIDEO_CODEC_H265))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid compressed video frame");
@@ -255,8 +255,11 @@ asciichat_error_t video_rgb_decode(video_rgb_decoder_t **decoder, video_codec_t 
   video_rgb_decoder_t *current = *decoder;
   if (!current || current->codec->codec_id != id || (flags & 2)) {
     // A new reference chain needs an IDR and accompanying parameter sets.
-    if (!(flags & 1))
+    if (!(flags & 1)) {
+      video_rgb_decoder_destroy(current);
+      *decoder = NULL;
       return ASCIICHAT_OK;
+    }
     const AVCodec *implementation = avcodec_find_decoder(id);
     if (!implementation)
       return SET_ERRNO(ERROR_NOT_SUPPORTED, "Missing %s decoder", avcodec_get_name(id));
@@ -272,6 +275,7 @@ asciichat_error_t video_rgb_decode(video_rgb_decoder_t **decoder, video_codec_t 
       return SET_ERRNO(ERROR_MEMORY, "Failed to allocate call video decoder");
     }
     replacement->codec->max_pixels = 8192 * 8192;
+    replacement->codec->flags |= AV_CODEC_FLAG_COPY_OPAQUE;
     if (avcodec_open2(replacement->codec, implementation, NULL) < 0) {
       video_rgb_decoder_destroy(replacement);
       return SET_ERRNO(ERROR_MEDIA_INIT, "Failed to open %s decoder", avcodec_get_name(id));
@@ -282,6 +286,13 @@ asciichat_error_t video_rgb_decode(video_rgb_decoder_t **decoder, video_codec_t 
 
   if (av_new_packet(current->packet, (int)size) < 0)
     return SET_ERRNO(ERROR_MEMORY, "Failed to allocate padded video packet");
+  const uint32_t dimensions[] = {width, height};
+  current->packet->opaque_ref = av_buffer_alloc(sizeof(dimensions));
+  if (!current->packet->opaque_ref) {
+    av_packet_unref(current->packet);
+    return SET_ERRNO(ERROR_MEMORY, "Failed to retain video packet dimensions");
+  }
+  memcpy(current->packet->opaque_ref->data, dimensions, sizeof(dimensions));
   memcpy(current->packet->data, data, size);
   const uint64_t start = time_get_ns();
   int status;
@@ -306,8 +317,14 @@ asciichat_error_t video_rgb_decode(video_rgb_decoder_t **decoder, video_codec_t 
     }
     if (status != 0)
       break;
-    if (frame->width != (int)width || frame->height != (int)height)
+    uint32_t decoded_dimensions[2];
+    if (!frame->opaque_ref || frame->opaque_ref->size != sizeof(decoded_dimensions))
+      return SET_ERRNO(ERROR_MEDIA_DECODE, "Decoded video has no packet dimensions");
+    memcpy(decoded_dimensions, frame->opaque_ref->data, sizeof(decoded_dimensions));
+    if (frame->width != (int)decoded_dimensions[0] || frame->height != (int)decoded_dimensions[1])
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Decoded video dimensions do not match the packet header");
+    if (admit && !admit(decoded_dimensions[0], decoded_dimensions[1], context))
+      continue;
     current->scale = sws_getCachedContext(current->scale, frame->width, frame->height, frame->format, frame->width, frame->height, AV_PIX_FMT_RGB24, SWS_FAST_BILINEAR, NULL, NULL, NULL);
     if (!current->scale)
       return SET_ERRNO(ERROR_MEMORY, "Failed to allocate video color conversion context");
@@ -328,7 +345,7 @@ asciichat_error_t video_rgb_decode(video_rgb_decoder_t **decoder, video_codec_t 
     }
     stats_duration_record(stats_runtime_scope(), STATS_DURATION_DECODE, time_get_ns() - start);
     stats_counter_add(stats_runtime_scope(), STATS_COUNTER_FRAMES_DECODED, 1);
-    output(rgb->data[0], (size_t)rgb->linesize[0], width, height, context);
+    output(rgb->data[0], (size_t)rgb->linesize[0], decoded_dimensions[0], decoded_dimensions[1], context);
   }
   if (status != AVERROR(EAGAIN) && status != AVERROR_EOF)
     return SET_ERRNO(ERROR_MEDIA_DECODE, "Failed to read %s frame (%d)", avcodec_get_name(id), status);

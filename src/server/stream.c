@@ -307,7 +307,7 @@ static int collect_video_sources(image_source_t *sources, int max_sources) {
       video_frame_buffer_t *video_buffer = snap->video_buffer;
       mutex_lock(&video_buffer->swap_mutex);
       const video_frame_t *frame = video_buffer->front_buffer;
-      if (!frame || !frame->data || frame->size < sizeof(uint32_t) * 2 || frame->size > video_buffer->allocated_buffer_size) {
+      if (!frame || !frame->data || frame->size < sizeof(uint32_t) * 2 || frame->size > buffer_capacity(frame->data)) {
         mutex_unlock(&video_buffer->swap_mutex);
         continue;
       }
@@ -321,7 +321,7 @@ static int collect_video_sources(image_source_t *sources, int max_sources) {
         uint32_t peek_height = NET_TO_HOST_U32(read_u32_unaligned((const uint8_t *)frame->data + sizeof(uint32_t)));
 
         // Reject obviously corrupted dimensions
-        if (peek_width == 0 || peek_height == 0 || peek_width > 4096 || peek_height > 2160) {
+        if (peek_width == 0 || peek_height == 0 || peek_width > IMAGE_MAX_WIDTH || peek_height > IMAGE_MAX_HEIGHT) {
           log_debug("Per-client %s: rejected dimensions %ux%u as corrupted", snap->client_id, peek_width, peek_height);
           mutex_unlock(&video_buffer->swap_mutex);
           continue;

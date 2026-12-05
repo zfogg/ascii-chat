@@ -278,7 +278,7 @@ function(asciichat_configure_ffmpeg)
         REQUIRED)
       find_library(
         _ffmpeg_x265_library
-        NAMES x265 libx265
+        NAMES x265 libx265 x265-static
         PATHS "${VCPKG_LIB_PATH}"
         REQUIRED)
       list(APPEND _ffmpeg_windows_libs "${_ffmpeg_x264_library}"

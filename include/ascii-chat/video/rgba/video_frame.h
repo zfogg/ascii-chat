@@ -88,8 +88,10 @@ extern "C" {
  * ============================================================================
  */
 
-/** @brief Video frame buffer size (2MB per frame) */
+/** @brief Initial allocation for each video frame buffer. */
 #define VIDEO_FRAME_BUFFER_SIZE MAX_FRAME_BUFFER_SIZE
+/** @brief Maximum standalone server frame storage, including its dimensions. */
+#define VIDEO_FRAME_BUFFER_MAX_SIZE (32 * 1024 * 1024)
 /** @brief Maximum number of frame buffers (double buffering) */
 #define MAX_FRAME_BUFFERS 2
 
@@ -226,7 +228,7 @@ typedef struct {
   /** @name Buffer Management
    * @{
    */
-  size_t allocated_buffer_size; ///< Size of allocated data buffers (for cleanup)
+  size_t allocated_buffer_size; ///< Initial size of each data buffer.
   /** @} */
 } video_frame_buffer_t;
 
@@ -328,6 +330,9 @@ void video_frame_buffer_destroy(video_frame_buffer_t *vfb);
  * @ingroup video_frame
  */
 video_frame_t *video_frame_begin_write(video_frame_buffer_t *vfb);
+
+/** Get the back buffer, growing its budgeted storage when needed. */
+video_frame_t *video_frame_begin_write_sized(video_frame_buffer_t *vfb, size_t size);
 
 /**
  * @brief Writer API: Commit the frame and swap buffers

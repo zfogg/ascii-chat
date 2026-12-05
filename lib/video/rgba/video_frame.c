@@ -135,6 +135,23 @@ video_frame_t *video_frame_begin_write(video_frame_buffer_t *vfb) {
   return vfb->back_buffer;
 }
 
+video_frame_t *video_frame_begin_write_sized(video_frame_buffer_t *vfb, size_t size) {
+  if (size > VIDEO_FRAME_BUFFER_MAX_SIZE) {
+    SET_ERRNO(ERROR_INVALID_PARAM, "Video frame exceeds storage limit");
+    return NULL;
+  }
+  video_frame_t *frame = video_frame_begin_write(vfb);
+  if (!frame || buffer_capacity(frame->data) >= size)
+    return frame;
+
+  void *storage = buffer_alloc(NULL, size);
+  if (!storage)
+    return NULL;
+  buffer_release(frame->data);
+  frame->data = storage;
+  return frame;
+}
+
 void video_frame_commit(video_frame_buffer_t *vfb) {
   if (!vfb) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Video frame buffer or active is NULL");

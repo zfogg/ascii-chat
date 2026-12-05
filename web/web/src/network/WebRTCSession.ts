@@ -86,6 +86,10 @@ export class WebRTCSession implements ClientSession {
   private joined: JoinedSession | null = null;
   private state = ConnectionState.DISCONNECTED;
   hostVideoCodecCapabilities?: number;
+  videoUploadEpoch = 0;
+  get sendVideoFrame(): ClientSession["sendVideoFrame"] {
+    return this.promoted?.sendVideoFrame.bind(this.promoted);
+  }
   private stateCallback: ((state: ConnectionState) => void) | null = null;
   private packetCallback:
     | ((packet: ParsedPacket, payload: Uint8Array) => void)
@@ -562,6 +566,7 @@ export class WebRTCSession implements ClientSession {
   }
   private async changeHost(id: Uint8Array): Promise<void> {
     if (!this.joined || this.closed) return;
+    this.videoUploadEpoch++;
     this.setState(ConnectionState.CONNECTING);
     this.options.onProgress?.("Migrating to elected successor");
     if (this.disconnectedTimer) clearTimeout(this.disconnectedTimer);

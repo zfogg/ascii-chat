@@ -12,6 +12,8 @@
 #include <libplatform/filesystem.h>
 #include <ascii-chat/util/time.h>
 #include <cstdio>
+#include <array>
+#include <sstream>
 
 extern "C" {
 #include "session/protocol.h"
@@ -21,7 +23,8 @@ extern "C" {
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/video/ascii/palette.h>
-#include <ascii-chat/video/h265/encoder.h>
+#include <ascii-chat/video/ascii/rle.h>
+#include <ascii-chat/video/rgba/video_frame.h>
 
 typedef struct {
   session_protocol_t protocol;
@@ -772,37 +775,75 @@ TEST_CASE("host_render/decodes_and_renders_compressed_discovery_uploads", "[host
   REQUIRE((session_host_set_render_target(host, &target)) == (ASCIICHAT_OK));
   REQUIRE((session_host_receive_packet(host, source, PACKET_TYPE_STREAM_START, nullptr, 0)) == (ASCIICHAT_OK));
 
-  uint8_t rgb[64 * 32 * 3], encoded[64 * 32 * 3 + 65536];
-  const video_codec_t codecs[] = {VIDEO_CODEC_H265, VIDEO_CODEC_H264, VIDEO_CODEC_H265};
-  char *previous = nullptr;
-  for (const auto codec : codecs) {
-    CAPTURE(codec);
-    h265_encoder_t *encoder = video_encoder_create(codec, 64, 32);
-    REQUIRE(encoder);
-    for (size_t y = 0; y < 32; ++y) {
-      for (size_t x = 0; x < 64; ++x) {
-        const bool bright = ((x < 32) == (codec == VIDEO_CODEC_H265)) != (y >= 16);
-        memset(rgb + (y * 64 + x) * 3, bright ? 235 : 16, 3);
+  // Annex B keyframes of the same black-and-white 64x32 checkerboard.
+  // The first five bytes are the ACIP keyframe flag, width, and height.
+  static const uint8_t hevcFrame[] = {0x01, 0x00, 0x40, 0x00, 0x20, 0x00, 0x00, 0x00, 0x01, 0x40, 0x01, 0x0c, 0x01, 0xff, 0xff, 0x01, 0x60, 0x00, 0x00, 0x03, 0x00, 0x90, 0x00,
+                                      0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0x1e, 0xba, 0x02, 0x40, 0x00, 0x00, 0x00, 0x01, 0x42, 0x01, 0x01, 0x01, 0x60, 0x00, 0x00, 0x03, 0x00,
+                                      0x90, 0x00, 0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0x1e, 0xa0, 0x20, 0x82, 0x16, 0x5b, 0xa4, 0xa4, 0xc2, 0xe6, 0x80, 0x80, 0x00, 0x00, 0x03,
+                                      0x00, 0x80, 0x00, 0x00, 0x0c, 0x84, 0x00, 0x00, 0x00, 0x01, 0x44, 0x01, 0xc0, 0x71, 0x81, 0x12, 0x00, 0x00, 0x01, 0x28, 0x01, 0xad, 0xe0,
+                                      0x6d, 0xf2, 0x17, 0x8f, 0x10, 0x9f, 0xab, 0xff, 0x37, 0xce, 0x6f, 0xea, 0xff, 0xef, 0xfc, 0x14, 0x5a, 0x27, 0x57, 0x4a, 0x86};
+  static const uint8_t h264Frame[] = {0x01, 0x00, 0x40, 0x00, 0x20, 0x00, 0x00, 0x00, 0x01, 0x67, 0x42, 0xc0, 0x0a, 0xda, 0x11, 0x68, 0x40, 0x00, 0x00, 0x03, 0x00, 0x40, 0x00, 0x00, 0x0c, 0xa3, 0xc4,
+                                      0x89, 0xa8, 0x00, 0x00, 0x00, 0x01, 0x68, 0xce, 0x0f, 0xc8, 0x00, 0x00, 0x01, 0x65, 0x88, 0x84, 0x3a, 0x26, 0x28, 0x00, 0x08, 0xf6, 0x49, 0xc9, 0x8a, 0x00, 0x02,
+                                      0x82, 0xb2, 0x75, 0x8a, 0x00, 0x02, 0x82, 0xb7, 0xc2, 0x38, 0x00, 0x5e, 0x1e, 0x28, 0x1f, 0x30, 0x5e, 0x57, 0xc8, 0xbb, 0x70, 0x00, 0x12, 0x48, 0x80, 0xe2, 0x7c,
+                                      0x1c, 0x4f, 0x83, 0x89, 0xf1, 0xc4, 0xf8, 0x38, 0x9f, 0x07, 0x13, 0xe3, 0x89, 0xfc, 0x1c, 0x4f, 0x8e, 0x27, 0xc1, 0xc4, 0xff, 0xf7, 0x9a, 0x90};
+  const auto quadrants = [](const char *frame) {
+    char *expanded = ansi_expand_rle(frame, strlen(frame));
+    REQUIRE(expanded);
+    std::istringstream rows(expanded);
+    SAFE_FREE(expanded);
+    std::string row;
+    std::array<char, 4> samples{};
+    for (int y = 0; y <= 9; ++y) {
+      REQUIRE(static_cast<bool>(std::getline(rows, row)));
+      if (y == 3 || y == 9) {
+        row.resize(40, ' ');
+        size_t index = y == 3 ? 0 : 2;
+        samples[index] = row[10];
+        samples[index + 1] = row[30];
       }
     }
-    const auto packet = codec == VIDEO_CODEC_H264 ? PACKET_TYPE_IMAGE_FRAME_H264 : PACKET_TYPE_IMAGE_FRAME_H265;
-    for (int frame = 0; frame < 3; ++frame) {
-      size_t size = sizeof(encoded);
-      REQUIRE((h265_encode(encoder, 64, 32, rgb, encoded, &size)) == (ASCIICHAT_OK));
-      if (size)
-        REQUIRE((session_host_receive_packet(host, source, packet, encoded, size)) == (ASCIICHAT_OK));
-    }
-    REQUIRE((render_tick(host)) == (ASCIICHAT_OK));
+    return samples;
+  };
+  std::array<char, 4> reference{};
+  for (const auto type : {PACKET_TYPE_IMAGE_FRAME_H265, PACKET_TYPE_IMAGE_FRAME_H264, PACKET_TYPE_IMAGE_FRAME_H265}) {
+    CAPTURE(type);
+    const bool hevc = type == PACKET_TYPE_IMAGE_FRAME_H265;
+    REQUIRE(session_host_receive_packet(host, source, type, hevc ? hevcFrame : h264Frame, hevc ? sizeof(hevcFrame) : sizeof(h264Frame)) == ASCIICHAT_OK);
+    REQUIRE(render_tick(host) == ASCIICHAT_OK);
     REQUIRE(display.sink.frame);
-    if (previous)
-      CHECK(strcmp(display.sink.frame, previous) != 0);
-    SAFE_FREE(previous);
-    SAFE_STRDUP(previous, display.sink.frame);
-    h265_encoder_destroy(encoder);
+    INFO("Rendered frame:\n" << display.sink.frame);
+    const auto samples = quadrants(display.sink.frame);
+    CHECK(samples[0] == samples[3]);
+    CHECK(samples[1] == samples[2]);
+    CHECK(samples[0] != samples[1]);
+    if (display.sink.frames == 1)
+      reference = samples;
+    else
+      CHECK(samples == reference);
   }
-  CHECK(display.sink.frames >= 3);
-  SAFE_FREE(previous);
+  CHECK(display.sink.frames == 3);
   SAFE_FREE(display.sink.frame);
   REQUIRE((session_host_destroy(host)) == (ASCIICHAT_OK));
   teardown();
+}
+
+TEST_CASE("host_render/large_video_frames_grow_only_the_back_buffer", "[host_render] [contract]") {
+  video_frame_buffer_t *buffer = video_frame_buffer_create("large-video");
+  REQUIRE(buffer);
+  const size_t initial = buffer_capacity(buffer->front_buffer->data);
+  const size_t frame_size = (size_t)3840 * 2160 * 3 + 2 * sizeof(uint32_t);
+  REQUIRE(initial < frame_size);
+  video_frame_t *frame = video_frame_begin_write_sized(buffer, frame_size);
+  REQUIRE(frame);
+  CHECK(buffer_capacity(frame->data) >= frame_size);
+  CHECK(buffer_capacity(buffer->front_buffer->data) == initial);
+  frame->size = frame_size;
+  video_frame_commit(buffer);
+
+  CHECK_FALSE(video_frame_begin_write_sized(buffer, (size_t)VIDEO_FRAME_BUFFER_MAX_SIZE + 1));
+  CLEAR_ERRNO();
+  REQUIRE(video_frame_peek_latest(buffer) == frame);
+  CHECK(frame->size == frame_size);
+  CHECK(buffer_capacity(buffer->back_buffer->data) == initial);
+  video_frame_buffer_destroy(buffer);
 }

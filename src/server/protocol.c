@@ -799,8 +799,12 @@ void handle_image_frame_packet(client_info_t *client, void *data, size_t len) {
   bool needs_free = false;
 
   if (client->incoming_video_buffer) {
-    // Get the write buffer
-    video_frame_t *frame = video_frame_begin_write(client->incoming_video_buffer);
+    size_t old_packet_size = FRAME_HEADER_SIZE_LEGACY + rgb_data_size;
+    if (old_packet_size > VIDEO_FRAME_BUFFER_MAX_SIZE) {
+      disconnect_client_for_bad_data(client, "IMAGE_FRAME repacked frame too large (%zu bytes)", old_packet_size);
+      return;
+    }
+    video_frame_t *frame = video_frame_begin_write_sized(client->incoming_video_buffer, old_packet_size);
 
     if (frame && frame->data) {
       // Build the packet in the old format for internal storage: [width:4][height:4][rgb_data:w*h*3]
@@ -813,51 +817,42 @@ void handle_image_frame_packet(client_info_t *client, void *data, size_t len) {
         disconnect_client_for_bad_data(client, "IMAGE_FRAME size overflow while repacking");
         return;
       }
-      size_t old_packet_size = FRAME_HEADER_SIZE_LEGACY + rgb_data_size;
+      uint32_t width_net = HOST_TO_NET_U32(img_width);
+      uint32_t height_net = HOST_TO_NET_U32(img_height);
 
-      if (old_packet_size <= MAX_FRAME_BUFFER_SIZE) { // Max frame buffer size
-        uint32_t width_net = HOST_TO_NET_U32(img_width);
-        uint32_t height_net = HOST_TO_NET_U32(img_height);
+      // Pack in old format for internal consistency
+      memcpy(frame->data, &width_net, sizeof(uint32_t));
+      memcpy((char *)frame->data + sizeof(uint32_t), &height_net, sizeof(uint32_t));
+      memcpy((char *)frame->data + sizeof(uint32_t) * 2, rgb_data, rgb_data_size);
 
-        // Pack in old format for internal consistency
-        memcpy(frame->data, &width_net, sizeof(uint32_t));
-        memcpy((char *)frame->data + sizeof(uint32_t), &height_net, sizeof(uint32_t));
-        memcpy((char *)frame->data + sizeof(uint32_t) * 2, rgb_data, rgb_data_size);
+      frame->size = old_packet_size;
+      frame->width = img_width;
+      frame->height = img_height;
+      frame->capture_timestamp_ns = (uint64_t)time(NULL) * NS_PER_SEC_INT;
+      frame->sequence_number = ++client->frames_received;
 
-        frame->size = old_packet_size;
-        frame->width = img_width;
-        frame->height = img_height;
-        frame->capture_timestamp_ns = (uint64_t)time(NULL) * NS_PER_SEC_INT;
-        frame->sequence_number = ++client->frames_received;
-
-        // DEBUG: Compute hash of incoming RGB data to detect duplicates
-        uint32_t incoming_rgb_hash = 0;
-        for (size_t i = 0; i < rgb_data_size && i < 1000; i++) {
-          incoming_rgb_hash = (uint32_t)((uint64_t)incoming_rgb_hash * 31 + ((unsigned char *)rgb_data)[i]);
-        }
-
-        // Per-client hash tracking (not static!) to avoid cross-client interference
-        const char *client_id = client->client_id;
-        bool is_new_frame = (incoming_rgb_hash != client->last_received_frame_hash);
-
-        if (is_new_frame) {
-          log_debug_every(US_PER_SEC_INT, "RECV_FRAME #%llu NEW: Client %s size=%zu dims=%ux%u hash=0x%08x (prev=0x%08x)", (unsigned long long)client->frames_received, client_id, rgb_data_size,
-                          img_width, img_height, incoming_rgb_hash, client->last_received_frame_hash);
-          client->last_received_frame_hash = incoming_rgb_hash;
-        } else {
-          log_debug_every(US_PER_SEC_INT, "RECV_FRAME #%llu DUP: Client %s size=%zu dims=%ux%u hash=0x%08x", (unsigned long long)client->frames_received, client_id, rgb_data_size, img_width,
-                          img_height, incoming_rgb_hash);
-        }
-
-        video_frame_commit(client->incoming_video_buffer);
-      } else {
-        if (needs_free && rgb_data) {
-          SAFE_FREE(rgb_data);
-        }
-        disconnect_client_for_bad_data(client, "IMAGE_FRAME repacked frame too large (%zu bytes)", old_packet_size);
-        return;
+      // DEBUG: Compute hash of incoming RGB data to detect duplicates
+      uint32_t incoming_rgb_hash = 0;
+      for (size_t i = 0; i < rgb_data_size && i < 1000; i++) {
+        incoming_rgb_hash = (uint32_t)((uint64_t)incoming_rgb_hash * 31 + ((unsigned char *)rgb_data)[i]);
       }
+
+      // Per-client hash tracking (not static!) to avoid cross-client interference
+      const char *client_id = client->client_id;
+      bool is_new_frame = (incoming_rgb_hash != client->last_received_frame_hash);
+
+      if (is_new_frame) {
+        log_debug_every(US_PER_SEC_INT, "RECV_FRAME #%llu NEW: Client %s size=%zu dims=%ux%u hash=0x%08x (prev=0x%08x)", (unsigned long long)client->frames_received, client_id, rgb_data_size,
+                        img_width, img_height, incoming_rgb_hash, client->last_received_frame_hash);
+        client->last_received_frame_hash = incoming_rgb_hash;
+      } else {
+        log_debug_every(US_PER_SEC_INT, "RECV_FRAME #%llu DUP: Client %s size=%zu dims=%ux%u hash=0x%08x", (unsigned long long)client->frames_received, client_id, rgb_data_size, img_width, img_height,
+                        incoming_rgb_hash);
+      }
+
+      video_frame_commit(client->incoming_video_buffer);
     } else {
+      LOG_ERRNO_IF_SET("Discarding incoming video frame");
       log_warn("Failed to get write buffer for client %s (frame=%p, frame->data=%p)", client->client_id, (void *)frame, frame ? frame->data : NULL);
     }
   } else {
@@ -987,7 +982,7 @@ void handle_image_frame_h265_packet(client_info_t *client, const void *data, siz
   }
 
   // Write decoded frame to video buffer
-  video_frame_t *frame = video_frame_begin_write(client->incoming_video_buffer);
+  video_frame_t *frame = video_frame_begin_write_sized(client->incoming_video_buffer, rgba_size);
   if (frame && frame->data) {
     memcpy(frame->data, rgba_buf, rgba_size);
     frame->size = rgba_size;

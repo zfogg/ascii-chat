@@ -100,6 +100,8 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
   const displayStreamRef = useRef<MediaStream | null>(null);
   const pendingDisplayRef = useRef<MediaStream | undefined>(undefined);
   const videoEncoderRef = useRef<VideoUploadEncoder | null>(null);
+  const uploadEpochRef = useRef<number | undefined>(undefined);
+  const pendingUploadEpochRef = useRef<number | undefined>(undefined);
   const webcamCaptureLoopRef = useRef<
     | ((
       drawVideo?: boolean,
@@ -124,6 +126,8 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
     avState.stop(() => {
       cancelMetadataRef.current?.();
       captureReadyRef.current = false;
+      uploadEpochRef.current = undefined;
+      pendingUploadEpochRef.current = undefined;
       // A stopped browser capture must also stop being a server-side video
       // source. Otherwise the server keeps compositing its last (often black)
       // frame over the remaining participants until the connection closes.
@@ -181,6 +185,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
     ) => {
       const conn = clientRef.current;
       if (!conn || conn.getState() !== ConnectionState.CONNECTED) return;
+      const uploadEpoch = conn.videoUploadEpoch;
       let sendFailureReported = false;
       const encoder = conn.sendVideoFrame
         ? null
@@ -193,6 +198,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
               !avState.current(generation)
               || !captureReadyRef.current
               || clientRef.current !== conn
+              || conn.videoUploadEpoch !== uploadEpoch
               || conn.getState() !== ConnectionState.CONNECTED
             ) {
               return;
@@ -231,6 +237,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
       if (
         !avState.current(generation)
         || clientRef.current !== conn
+        || conn.videoUploadEpoch !== uploadEpoch
         || conn.getState() !== ConnectionState.CONNECTED
       ) {
         encoder?.destroy();
@@ -258,6 +265,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
           settings.renderMode,
         ),
       );
+      uploadEpochRef.current = uploadEpoch;
       console.info(
         `[Client] Upload encoding: ${encoder?.codec ?? "raw"} ${width}x${height}`,
       );
@@ -291,6 +299,34 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
         && conn
         && conn.getState() === ConnectionState.CONNECTED
       ) {
+        const uploadEpoch = conn.videoUploadEpoch;
+        if (
+          uploadEpoch !== undefined && uploadEpochRef.current !== uploadEpoch
+        ) {
+          const canvas = sourceCanvas ?? canvasRef.current;
+          if (!canvas || pendingUploadEpochRef.current === uploadEpoch) return;
+          const generation = avState.generation;
+          pendingUploadEpochRef.current = uploadEpoch;
+          videoEncoderRef.current?.destroy();
+          videoEncoderRef.current = null;
+          void Promise.resolve().then(async () => {
+            if (
+              !avState.current(generation) || clientRef.current !== conn
+              || conn.videoUploadEpoch !== uploadEpoch
+              || conn.getState() !== ConnectionState.CONNECTED
+            ) return;
+            conn.sendPacket(PacketType.STREAM_START, buildStreamStartPacket(false));
+            await configureUpload(canvas.width, canvas.height, generation);
+          }).catch((error: unknown) => {
+            if (
+              avState.current(generation) && clientRef.current === conn
+              && conn.videoUploadEpoch === uploadEpoch
+            ) {
+              setError(`Failed to resume video after host handoff: ${String(error)}`);
+            }
+          });
+          return;
+        }
         videoEncoderRef.current?.observeTransport(
           conn.getUploadFeedback?.() ?? {
             bufferedBytes: conn.getBufferedAmount?.() ?? 0,

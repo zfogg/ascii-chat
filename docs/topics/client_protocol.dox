@@ -142,4 +142,9 @@
  * when unavailable. Handoff selects again against the new host's mask.
  * Both codecs use their existing ACIP Annex B upload packets. The discovery
  * host decodes each participant's stream before composing ASCII.
+ *
+ * The standalone server checks decoded dimensions and reserves storage before
+ * converting a picture to RGB. Each incoming frame buffer starts at 2 MiB and
+ * grows on demand up to 32 MiB. This accommodates 3840 × 2160 RGB24 frames
+ * under the shared media memory budget.
  */

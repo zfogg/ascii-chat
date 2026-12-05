@@ -389,7 +389,7 @@ asciichat_error_t session_host_receive_packet(session_host_t *host, uint32_t cli
     for (int i = 0; i < host->max_clients; ++i) {
       session_host_client_t *client = &host->clients[i];
       if (client->active && client->client_id == client_id) {
-        result = video_rgb_decode(&client->video_decoder, codec, width, height, bytes[0], bytes + 5, len - 5, host_store_decoded_video, client);
+        result = video_rgb_decode(&client->video_decoder, codec, width, height, bytes[0], bytes + 5, len - 5, NULL, host_store_decoded_video, client);
         break;
       }
     }

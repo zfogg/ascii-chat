@@ -55,8 +55,27 @@ endif()
 # triplet directory must still be allowed to install missing dependencies.
 set(_asciichat_vcpkg_triplet_root
     "${VCPKG_INSTALLED_DIR}/${_asciichat_vcpkg_triplet}")
+set(_asciichat_cached_ffmpeg_version "")
+set(_asciichat_ffmpeg_version_header
+    "${_asciichat_vcpkg_triplet_root}/include/libavutil/ffversion.h")
+if(EXISTS "${_asciichat_ffmpeg_version_header}")
+  file(
+    STRINGS "${_asciichat_ffmpeg_version_header}" _asciichat_ffmpeg_version_line
+    REGEX "^#define FFMPEG_VERSION "
+  )
+  if(_asciichat_ffmpeg_version_line MATCHES "\"n?([0-9]+\\.[0-9]+(\\.[0-9]+)?)")
+    set(_asciichat_cached_ffmpeg_version "${CMAKE_MATCH_1}")
+  endif()
+endif()
 if(
   _asciichat_vcpkg_triplet
+  AND
+  NOT
+  ASCIICHAT_VCPKG_REFRESH
+  AND
+  _asciichat_cached_ffmpeg_version
+  VERSION_GREATER_EQUAL
+  "7.1.2"
   AND
   EXISTS
   "${_asciichat_vcpkg_triplet_root}"
@@ -95,6 +114,11 @@ if(
   set(VCPKG_MANIFEST_INSTALL OFF
       CACHE
         BOOL "Do not install an existing vcpkg triplet during CMake configure"
+        FORCE)
+elseif(_asciichat_vcpkg_triplet OR ASCIICHAT_VCPKG_REFRESH)
+  set(VCPKG_MANIFEST_INSTALL ON
+      CACHE
+        BOOL "Install incomplete or explicitly refreshed vcpkg dependencies"
         FORCE)
 endif()
 

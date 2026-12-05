@@ -88,6 +88,10 @@ run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag lib/v0.10.2)
 run(
   "${GIT_EXECUTABLE}"
   -c
+  user.name=VersionTest
+  -c
+  user.email=version@example.invalid
+  -c
   tag.gpgsign=false
   tag
   -a
@@ -187,3 +191,33 @@ if(NOT ref_header MATCHES "dev-2[+]g[0-9a-f]+")
   )
 endif()
 message(STATUS "Packed and recreated branch ref updated the version header")
+
+# Create the release tag on a sibling branch, configure once, and make the
+# tag reachable by advancing the checked-out branch.
+run("${GIT_EXECUTABLE}" switch -c library-release-probe)
+run(
+  "${GIT_EXECUTABLE}"
+  -c
+  user.name=VersionTest
+  -c
+  user.email=version@example.invalid
+  -c
+  commit.gpgsign=false
+  commit
+  --allow-empty
+  -m
+  "New library release")
+run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag lib/v0.11.0)
+run("${GIT_EXECUTABLE}" switch -)
+run("${CMAKE_COMMAND}" --build "${ref_build}" --target generate_version)
+file(READ "${ref_build}/generated/ascii-chat/version.h" ref_header)
+if(NOT ref_header MATCHES "ASCIICHAT_LIB_VERSION \"0[.]10[.]2\"")
+  message(FATAL_ERROR "Unreachable library tag changed the generated version")
+endif()
+run("${GIT_EXECUTABLE}" merge --ff-only library-release-probe)
+run("${CMAKE_COMMAND}" --build "${ref_build}" --target generate_version)
+file(READ "${ref_build}/generated/ascii-chat/version.h" ref_header)
+if(NOT ref_header MATCHES "ASCIICHAT_LIB_VERSION \"0[.]11[.]0\"")
+  message(
+    FATAL_ERROR "A newly reachable library tag did not update the version")
+endif()
