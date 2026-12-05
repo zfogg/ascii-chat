@@ -25,5 +25,5 @@
     "skipLibCheck": true,
     "moduleResolution": "bundler"
   },
-  "include": ["src"]
+  "include": ["src", "api.ts", "api/**/*.ts"]
 }

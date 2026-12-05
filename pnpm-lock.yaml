@@ -476,6 +476,9 @@ importers:
       '@types/morgan':
         specifier: ^1.9.10
         version: 1.9.10
+      '@types/node':
+        specifier: ^25.9.9
+        version: 25.9.9
       '@types/react':
         specifier: ^19.2.13
         version: 19.3.0

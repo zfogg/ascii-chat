@@ -2,11 +2,11 @@ import dotenv from "dotenv";
 import type { Request, Response } from "express";
 import express from "express";
 import rateLimit from "express-rate-limit";
-import fs from "fs";
 import MiniSearch from "minisearch";
 import morgan from "morgan";
-import path from "path";
-import { fileURLToPath } from "url";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import winston from "winston";
 import { generateSessionStrings } from "../packages/shared/src/utils/sessionStrings.js";
 
@@ -19,8 +19,8 @@ const app = express();
 // API server configuration
 // When NODE_ENV != production, api runs on localhost:3001
 // The vite dev servers (port 5173, 5174, 3000) proxy /api requests to this
-const PORT = process.env.API_PORT || 3001;
-const NODE_ENV = process.env.NODE_ENV || "development";
+const PORT = process.env["API_PORT"] || 3001;
+const NODE_ENV = process.env["NODE_ENV"] || "development";
 
 // Configure logger
 const logger = winston.createLogger({
@@ -100,7 +100,7 @@ function initializeCache() {
   logger.debug(`Looking for index at: ${indexPath}`);
 
   // Try fallback path on Vercel (files might be in dist)
-  if (!fs.existsSync(indexPath) && process.env.VERCEL) {
+  if (!fs.existsSync(indexPath) && process.env["VERCEL"]) {
     const fallbackPath = path.join(__dirname, "dist/public/man3/pages.json");
     logger.debug(`Index not found, trying fallback: ${fallbackPath}`);
     if (fs.existsSync(fallbackPath)) {
@@ -262,17 +262,9 @@ function extractTextWithLineNumbers(html: string): TextWithLineNumbers {
   const allLines = text.split("\n");
   const lineNumbers: number[] = [];
 
-  for (let i = 0; i < allLines.length; i++) {
-    const trimmed = allLines[i].trim();
-    const lineNumMatch = trimmed.match(/^(\d+)\s+/);
-
-    if (lineNumMatch) {
-      const lineNum = parseInt(lineNumMatch[1], 10);
-      lineNumbers.push(lineNum);
-    } else {
-      // Line without number - mark as -1
-      lineNumbers.push(-1);
-    }
+  for (const line of allLines) {
+    const number = line.trim().match(/^(\d+)\s+/)?.[1];
+    lineNumbers.push(number === undefined ? -1 : parseInt(number, 10));
   }
 
   // If we found actual code lines, return with preserved line numbers
@@ -301,7 +293,7 @@ function getFileContentWithLineNumbers(
   fileName: string | undefined,
 ): TextWithLineNumbers {
   // In development, read from disk
-  if (process.env.NODE_ENV !== "production") {
+  if (NODE_ENV !== "production") {
     const man3Dir = path.join(__dirname, "public/man3");
     // Use the actual filename from pages.json if provided, otherwise construct it
     const actualFileName = fileName || `${pageName}.html`;
@@ -337,9 +329,9 @@ function findSnippets(
   if (!lineNumbers) {
     lines = [];
     actualLineNumbers = [];
-    for (let i = 0; i < allLines.length; i++) {
-      if (allLines[i].trim()) {
-        lines.push(allLines[i]);
+    for (const [i, line] of allLines.entries()) {
+      if (line.trim()) {
+        lines.push(line);
         actualLineNumbers.push(i + 1);
       }
     }
@@ -352,15 +344,14 @@ function findSnippets(
   try {
     const regex = new RegExp(query, flags);
 
-    for (let i = 0; i < lines.length; i++) {
-      if (regex.test(lines[i])) {
+    for (const [i, line] of lines.entries()) {
+      if (regex.test(line)) {
         totalMatches++;
 
         if (snippets.length < maxSnippets && !usedLines.has(i)) {
-          const before = i > 0 ? lines[i - 1] : "";
-          const match = lines[i];
-          const after = i < lines.length - 1 ? lines[i + 1] : "";
-          const snippet = [before, match, after].join("\n");
+          const snippet = [lines[i - 1] ?? "", line, lines[i + 1] ?? ""].join(
+            "\n",
+          );
 
           if (i > 0) usedLines.add(i - 1);
           usedLines.add(i);
@@ -371,22 +362,24 @@ function findSnippets(
           if (i > 0) {
             // Find previous code line
             for (let j = i - 1; j >= 0; j--) {
-              if (actualLineNumbers[j] > 0) {
-                beforeLineNum = actualLineNumbers[j];
+              const number = actualLineNumbers[j] ?? 0;
+              if (number > 0) {
+                beforeLineNum = number;
                 break;
               }
             }
           }
 
-          let matchLineNum: number | null = actualLineNumbers[i];
-          if (matchLineNum <= 0) matchLineNum = null;
+          const number = actualLineNumbers[i] ?? 0;
+          const matchLineNum = number > 0 ? number : null;
 
           let afterLineNum: number | null = null;
           if (i < lines.length - 1) {
             // Find next code line
             for (let j = i + 1; j < lines.length; j++) {
-              if (actualLineNumbers[j] > 0) {
-                afterLineNum = actualLineNumbers[j];
+              const number = actualLineNumbers[j] ?? 0;
+              if (number > 0) {
+                afterLineNum = number;
                 break;
               }
             }
@@ -414,16 +407,18 @@ function findSnippets(
 }
 
 // Search endpoint
-app.get("/api/man3/search", limiter, (req: Request, res: Response) => {
-  const query = (req.query.q as string) || "";
+app.get("/api/man3/search", limiter, (req: Request, res: Response): void => {
+  const query = req.query["q"];
 
-  if (!query || query.trim().length === 0) {
-    return res.json({ results: [] });
+  if (typeof query !== "string" || query.trim().length === 0) {
+    res.json({ results: [] });
+    return;
   }
 
   try {
     if (!miniSearch) {
-      return res.status(500).json({ error: "Search index not loaded" });
+      res.status(500).json({ error: "Search index not loaded" });
+      return;
     }
 
     // Search using minisearch with OR logic to find all pages containing any term
@@ -450,25 +445,17 @@ app.get("/api/man3/search", limiter, (req: Request, res: Response) => {
       totalMatchesInFile: number;
     }[] = [];
 
+    const snippetRegex = query.match(/^\/(.+)\/([gimuy]*)$/)?.[1] ?? query;
+
     // For each matched page, get content and find snippets
     for (const result of searchResults) {
-      const page = indexCache?.find((p) => p.name === result.name);
+      const page = indexCache?.find((p) => p.name === result["name"]);
       if (!page) continue;
 
       const { text: content, lineNumbers } = getFileContentWithLineNumbers(
         page.name,
         page.file,
       );
-
-      // Create a regex from the query for snippet matching
-      let snippetRegex: string;
-      try {
-        // Extract pattern from /pattern/flags format if present
-        const regexMatch = query.match(/^\/(.+)\/([gimuy]*)$/);
-        snippetRegex = regexMatch ? regexMatch[1] : query;
-      } catch {
-        snippetRegex = query;
-      }
 
       const { snippets, totalMatches } = findSnippets(
         content,
@@ -530,7 +517,7 @@ app.get("/api/health", (_req: Request, res: Response) => {
 app.get(
   "/api/session-strings",
   sessionStringLimiter,
-  (req: Request, res: Response) => {
+  (req: Request, res: Response): void => {
     // Enable CORS for session strings endpoint
     if (NODE_ENV === "production") {
       // In production, only allow ascii-chat subdomains
@@ -553,21 +540,24 @@ app.get(
     res.header("Access-Control-Allow-Headers", "Content-Type");
 
     try {
-      const count = parseInt((req.query.count as string) || "1", 10);
+      const countParam = req.query["count"];
+      const count = countParam === undefined || typeof countParam === "string"
+        ? parseInt(countParam || "1", 10)
+        : NaN;
 
       // Validate count
       if (isNaN(count) || count < 1) {
-        return res
-          .status(400)
-          .json({ error: "count must be a positive integer" });
+        res.status(400).json({ error: "count must be a positive integer" });
+        return;
       }
 
       // Max limit check (2500 * 5000 * 5000 = 62,500,000,000)
       const MAX_COUNT = 62500000000;
       if (count > MAX_COUNT) {
-        return res.status(400).json({
+        res.status(400).json({
           error: `count exceeds maximum (${MAX_COUNT} unique combinations)`,
         });
+        return;
       }
 
       // Generate session strings using JavaScript implementation
