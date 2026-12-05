@@ -201,7 +201,7 @@ include("${LIBFLAGS_ROOT}/cmake/LibflagsTarget.cmake")
 add_subdirectory(
   "${LIBFLAGS_ROOT}/lib" "${CMAKE_CURRENT_BINARY_DIR}/libflags"
   EXCLUDE_FROM_ALL)
-target_compile_options(flags PRIVATE -pthread)
+target_compile_options(libflags PRIVATE -pthread)
 
 # Generated font data (created by cmake/targets/Fonts.cmake at configure time)
 # Fonts are generated in the parent build directory before WASM configure runs
@@ -470,7 +470,7 @@ target_link_libraries(
   wasm-common
   PRIVATE
     asciichat-utf8proc asciichat-libsodium asciichat-pcre2 asciichat-vterm
-    libflags::flags)
+    libflags::libflags)
 
 # Live H.264 and HEVC use browser WebCodecs outside the Emscripten modules.
 
