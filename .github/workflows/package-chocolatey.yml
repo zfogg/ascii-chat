@@ -74,7 +74,7 @@ jobs:
           mkdir -p "$work/ascii-chat/tools" "$work/libasciichat/tools"
           export TEMPLATE_ROOT=deploy/package-managers
           export DESCRIPTION='ascii-chat turns your terminal into a tiny enchanted video-chat room: webcams, microphones, multi-person rooms, local and online media, colorful ASCII/glyph/braille rendering, encrypted communication, snapshots, discovery, and modern network transports.'
-          export DISPLAY_TITLE='ascii-chat - Video chat in your terminal'
+          export DISPLAY_TITLE='ascii-chat'
           export MSI_URL="https://github.com/$REPOSITORY/releases/download/v$VERSION/ascii-chat-$VERSION-Windows-amd64.msi"
           export RUNTIME_X64_URL="https://github.com/$REPOSITORY/releases/download/v$VERSION/ascii-chat-$VERSION-Windows-amd64.zip"
           export RUNTIME_ARM64_URL="https://github.com/$REPOSITORY/releases/download/v$VERSION/ascii-chat-$VERSION-Windows-arm64.zip"
