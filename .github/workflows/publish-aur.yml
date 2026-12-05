@@ -34,18 +34,33 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - name: Configure unencrypted AUR SSH key
-        if: ${{ env.AUR_KEY_PASSWORD == '' }}
-        uses: webfactory/ssh-agent@v0.9.0
-        with:
-          ssh-private-key: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+      - name: Configure AUR SSH agent
+        env:
+          AUR_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+        shell: bash
+        run: |
+          eval "$(ssh-agent -s)"
+          echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+          echo "SSH_AGENT_PID=$SSH_AGENT_PID" >> "$GITHUB_ENV"
 
-      - name: Configure password-protected AUR SSH key
-        if: ${{ env.AUR_KEY_PASSWORD != '' }}
-        uses: webfactory/ssh-agent@v0.9.0
-        with:
-          ssh-private-key: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
-          ssh-passphrase: ${{ env.AUR_KEY_PASSWORD }}
+          key_file="$(mktemp)"
+          askpass_file="$(mktemp)"
+          trap 'rm -f "$key_file" "$askpass_file"' EXIT
+          printf '%s\n' "$AUR_PRIVATE_KEY" > "$key_file"
+          chmod 600 "$key_file"
+
+          if [[ -n "${AUR_KEY_PASSWORD:-}" ]]; then
+            cat > "$askpass_file" <<'EOF'
+#!/bin/sh
+printf '%s\n' "$AUR_KEY_PASSWORD"
+EOF
+            chmod 700 "$askpass_file"
+            export SSH_ASKPASS="$askpass_file"
+            export SSH_ASKPASS_REQUIRE=force
+            export DISPLAY=:0
+          fi
+
+          ssh-add "$key_file" < /dev/null
 
       - name: Trust AUR host key
         run: |
