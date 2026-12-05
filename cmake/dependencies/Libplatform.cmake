@@ -32,14 +32,6 @@ set(LIBPLATFORM_UTF8PROC_TARGET asciichat-utf8proc CACHE STRING
 set(_ascii_chat_libplatform_source "${_ascii_chat_repo_root}/deps/ascii-chat-deps/libplatform")
 set(_ascii_chat_libplatform_build "${ASCIICHAT_DEPS_CACHE_DIR}/build/libplatform")
 if(NOT TARGET libplatform)
-    include("${_ascii_chat_repo_root}/cmake/utils/Patching.cmake")
-    apply_patch(
-        TARGET_DIR "${_ascii_chat_libplatform_source}"
-        PATCH_FILE "${_ascii_chat_repo_root}/cmake/deps/patches/libplatform-0-unlock-missing-named-entry.patch"
-        PATCH_NUM 0
-        DESCRIPTION "Release the named registry lock when an object is already absent"
-        PLATFORM WIN32
-        ASSUME_UNCHANGED lib/named.c)
     set(LIBPLATFORM_PRIVATE_LINK_LIBRARIES "")
     foreach(_platform_dependency IN ITEMS asciichat-libexecinfo asciichat-fontconfig)
         if(TARGET ${_platform_dependency})
