@@ -55,7 +55,7 @@ static int64_t free_color_score(rgb_sum_t sum, unsigned count) {
 }
 
 static int foreground_coverage(rgb_sum_t pixel, rgb_sum_t terminal_bg, bool light) {
-  rgb_sum_t contrast;
+  rgb_sum_t contrast = {{0, 0, 0}};
   int peak = 0;
   for (size_t channel = 0; channel < RGB_CHANNELS; ++channel) {
     const int delta = light ? terminal_bg.v[channel] - pixel.v[channel] : pixel.v[channel] - terminal_bg.v[channel];
