@@ -301,16 +301,6 @@ asciichat_error_t threaded_send_client_join_packet(client_connection_t *connecti
 int server_send_packet(packet_type_t type, const void *data, size_t len);
 
 /**
- * @brief Send audio data to server
- * @param samples Audio sample buffer
- * @param num_samples Number of samples
- * @return 0 on success, negative on error
- *
- * @ingroup client_connection
- */
-int server_send_audio(const float *samples, int num_samples);
-
-/**
  * @brief Send batched audio data to server
  * @param samples Batched audio samples
  * @param num_samples Total sample count
