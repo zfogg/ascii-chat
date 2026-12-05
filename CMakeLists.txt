@@ -678,6 +678,11 @@ if(BUILD_WEB)
 
   include("${CMAKE_SOURCE_DIR}/cmake/targets/Wasm.cmake")
   asciichat_add_wasm_targets("${WASM_BUILD_DIR}")
+  message(STATUS "WASM targets configured:")
+  message(STATUS "  mirror-web - Build mirror mode WASM")
+  message(STATUS "  client-web - Build client mode WASM")
+  message(STATUS "  renderer-web - Build the standalone WASM renderer")
+  message(STATUS "  web - Build mirror and client WASM modules")
 endif()
 
 if(EXISTS ${CMAKE_SOURCE_DIR}/tests/CMakeLists.txt)
