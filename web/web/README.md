@@ -231,7 +231,11 @@ Device setup includes a **Video encoding** selector containing the codecs this b
 
 Selection precedence is `?codec=` > saved preference > automatic. Pressing **Done** after changing the selector saves `ascii-chat.video-encoding` in local storage and updates the URL. Opening the modal, accepting its unchanged selection, cancelling, and visiting a URL override do not save an encoding. Removing the query override restores the saved preference. A saved or forced codec that becomes unavailable produces an error instead of silently changing the preference.
 
-Browsers use their WebCodecs H.264 encoder. The native host decodes the AVC Annex B stream with FFmpeg; it is compatible with libx264 output. Native recording/export already uses libx264 when available. No libx264 WASM download is required.
+Live browser video uses WebCodecs to encode and decode H.264 and HEVC. Browser
+discovery hosts probe decoder support separately and advertise the formats they
+can receive. Native hosts decode Annex B streams with FFmpeg. The ascii-chat
+WASM modules link no software video codecs. The separate Mirror file converter
+described above loads its own FFmpeg WASM only for local media processing.
 
 The upload encoder requests keyframes on startup, every 60 encoded frames, and
 when recreated for a size/frame-rate change. Transport congestion skips input

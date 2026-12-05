@@ -332,9 +332,6 @@ set(LIB_SRC_COMMON
 
     # Media source handling (webcam, files, URLs)
     ${LIB_ROOT}/media/source.c
-    # FFmpeg support not available in Emscripten - would require ffmpeg.wasm integration
-    # ${LIB_ROOT}/media/ffmpeg_decoder.c
-    # ${LIB_ROOT}/media/ffmpeg_encoder.c
     ${LIB_ROOT}/media/yt_dlp.c
 
     # Video/image handling (needed by webcam and ffmpeg backends)
@@ -468,8 +465,7 @@ target_link_libraries(wasm-common PRIVATE
     libflags::flags
 )
 
-# NOTE: FFmpeg is loaded at runtime via ffmpeg.wasm (npm package)
-# See web/web/package.json for ffmpeg.wasm dependency
+# Live H.264 and HEVC use browser WebCodecs outside the Emscripten modules.
 
 # Apply sanitizers
 apply_sanitizers_to_target(wasm-common)
