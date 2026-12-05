@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>config(3)</title>
   </head>
@@ -91,16 +91,14 @@
           <br />
           <p class="Pp">
             <b>asciichat_error_t</b> <b>config_load_and_apply</b> (<b
-              >asciichat_mode_t</b
-            >
+            >asciichat_mode_t</b>
             detected_mode, const char *config_path, <b>bool</b> strict,
             <b>options_t</b> *opts)
             <br />
             Main function to load configuration from file and apply to global
             options.
             <b>asciichat_error_t</b> <b>config_load_system_and_user</b> (<b
-              >asciichat_mode_t</b
-            >
+            >asciichat_mode_t</b>
             detected_mode, <b>bool</b> strict, <b>options_t</b>
             *opts)
             <br />
@@ -117,8 +115,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">The toml text file configuration file module.</p>
         <p class="Pp">
@@ -196,8 +193,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -595,8 +591,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> config_load_and_apply (<b
-              >asciichat_mode_t</b
-            >
+            >asciichat_mode_t</b>
             detected_mode, const char * config_path, <b>bool</b> strict,
             <b>options_t</b> * opts)
           </h2>
@@ -611,8 +606,9 @@
           <p class="Pp"></p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
-            <i>is_client</i> <b>true</b><b> if loading client configuration, </b
-            ><b>false</b><b> for server configuration</b>
+            <i>is_client</i> <b>true</b><b>
+              if loading client configuration,
+            </b><b>false</b><b> for server configuration</b>
             <br />
             <i>config_path</i> Optional path to config file (NULL uses default
             location)
@@ -663,11 +659,9 @@
           <p class="Pp"></p>
           <p class="Pp"><b>Note</b></p>
           <div class="Bd-indent">
-            This function should be called before <b>options_init()</b
-            ><b>
+            This function should be called before <b>options_init()</b><b>
               parses command-line arguments to ensure CLI arguments can override
-              config file values.</b
-            >
+              config file values.</b>
             <p class="Pp"></p>
             <p class="Pp">
               Configuration warnings are printed to stderr because logging may
@@ -676,8 +670,9 @@
           </div>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
-            <i>is_client</i> <b>true</b><b> if loading client configuration, </b
-            ><b>false</b><b> for server configuration</b>
+            <i>is_client</i> <b>true</b><b>
+              if loading client configuration,
+            </b><b>false</b><b> for server configuration</b>
             <br />
             <i>config_path</i> Optional path to config file (NULL uses default
             location)
@@ -721,19 +716,19 @@
             <li>
               [client]: address, width, height, webcam_index, flip_x, flip_y,
               color_mode, render_mode, fps, stretch, quiet, snapshot_mode,
-              snapshot_delay, <b>test_pattern</b><b>, </b>show_capabilities<b
-                >, </b
-              >force_utf8<b></b>
+              snapshot_delay, <b>test_pattern</b><b>, </b>show_capabilities<b>,
+              </b>force_utf8<b></b>
             </li>
             <li>[<b>Audio</b>]<b>: </b>enabled<b>, </b>device<b></b></li>
             <li>
               [<b>Character Palettes</b>]<b>: </b>type<b>, </b>chars<b></b>
             </li>
             <li>
-              [<b>Crypto Module</b>]<b>: </b>encrypt_enabled<b>, </b>key<b>, </b
-              >password<b>, </b>keyfile<b>, </b>no_encrypt<b>, </b>server_key<b>
-                (client only), </b
-              >client_keys<b> (server only)</b>
+              [<b>Crypto Module</b>]<b>: </b>encrypt_enabled<b>, </b>key<b>,
+              </b>password<b>, </b>keyfile<b>, </b>no_encrypt<b>,
+              </b>server_key<b>
+                (client only),
+              </b>client_keys<b> (server only)</b>
             </li>
             <li>
               [<b>Logging System</b>]<b> or root: </b><b>log_file</b><b></b>
@@ -741,11 +736,9 @@
           </ul>
           <p class="Pp"><b>Note</b></p>
           <div class="Bd-indent">
-            This function should be called before <b>options_init()</b
-            ><b>
+            This function should be called before <b>options_init()</b><b>
               parses command-line arguments, so that CLI arguments can override
-              config file values.</b
-            >
+              config file values.</b>
             <p class="Pp"></p>
             <p class="Pp">
               If strict is false and the config file doesn't exist, is not a
@@ -939,8 +932,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> config_load_system_and_user (<b
-              >asciichat_mode_t</b
-            >
+            >asciichat_mode_t</b>
             detected_mode, <b>bool</b> strict, <b>options_t</b> * opts)
           </h2>
           <p class="Pp">

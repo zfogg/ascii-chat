@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>module_crypto(3)</title>
   </head>
@@ -89,8 +89,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F510; End-to-end encryption and secure communication
@@ -158,17 +157,15 @@
             model &#x274C; <b>Not anonymous</b> - Focus is encryption, not
             anonymity &#x274C; <b>Not quantum-resistant</b> - Uses elliptic
             curve cryptography (X25519) -
-            <i
-              >Post-quantum support planned via dynamic algorithm negotiation</i
-            >
+            <i>Post-quantum support planned via dynamic algorithm
+              negotiation</i>
           </p>
         </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Philosophy_&amp;_Threat_Model">
           <a class="permalink" href="#Philosophy_&amp;_Threat_Model"
-            >Philosophy &amp; Threat Model</a
-          >
+          >Philosophy &amp; Threat Model</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="The_MITM_Problem">
@@ -203,8 +200,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Default_Behavior:_Privacy_Without_Trust">
             <a class="permalink" href="#Default_Behavior:_Privacy_Without_Trust"
-              >Default Behavior: Privacy Without Trust</a
-            >
+            >Default Behavior: Privacy Without Trust</a>
           </h2>
           <p class="Pp">
             <b>By default</b>, ascii-chat provides
@@ -248,8 +244,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Trust_Models_Supported">
             <a class="permalink" href="#Trust_Models_Supported"
-              >Trust Models Supported</a
-            >
+            >Trust Models Supported</a>
           </h2>
           <p class="Pp">
             Mode Trust Mechanism MITM Protection Use Case <b>Default</b> None
@@ -267,8 +262,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Comparison_to_Other_Protocols">
             <a class="permalink" href="#Comparison_to_Other_Protocols"
-              >Comparison to Other Protocols</a
-            >
+            >Comparison to Other Protocols</a>
           </h2>
           <p class="Pp">
             Protocol Default Encryption Trust Model Verification Difficulty
@@ -283,8 +277,7 @@
         <section class="Ss">
           <h2 class="Ss" id="WebSocket_Connections_(Browser_Clients)">
             <a class="permalink" href="#WebSocket_Connections_(Browser_Clients)"
-              >WebSocket Connections (Browser Clients)</a
-            >
+            >WebSocket Connections (Browser Clients)</a>
           </h2>
           <p class="Pp">
             When connecting via WebSocket URLs (ws:// or wss://), ascii-chat
@@ -313,31 +306,33 @@
           </p>
           <p class="Pp"></p>
           <p class="Pp">
-            <b>You can override this behavior with </b>--encrypt<b> and </b
-            >--auth<b> flags:</b>
+            <b>You can override this behavior with </b>--encrypt<b>
+              and
+            </b>--auth<b> flags:</b>
           </p>
           <p class="Pp"></p>
           <ul class="Bl-bullet">
             <li>
-              --encrypt=<b>true</b
-              ><b> - Force application-level encryption even over </b>wss://<b
-              ></b>
+              --encrypt=<b>true</b><b>
+                - Force application-level encryption even over
+              </b>wss://<b></b>
             </li>
             <li>
-              --encrypt=<b>false</b
-              ><b> - Disable application-level encryption (the </b>wss://<b>
-                default)</b
-              >
+              --encrypt=<b>false</b><b>
+                - Disable application-level encryption (the
+              </b>wss://<b>
+                default)</b>
             </li>
             <li>
-              --auth=<b>true</b
-              ><b> - Force authentication (default if you specify </b>--key<b>
-                or </b
-              >--server-key<b>)</b>
+              --auth=<b>true</b><b>
+                - Force authentication (default if you specify
+              </b>--key<b>
+                or
+              </b>--server-key<b>)</b>
             </li>
             <li>
-              --auth=<b>false</b
-              ><b> - Skip authentication even if keys are provided</b>
+              --auth=<b>false</b><b>
+                - Skip authentication even if keys are provided</b>
             </li>
           </ul>
           <p class="Pp">
@@ -350,8 +345,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Cryptographic_Primitives">
           <a class="permalink" href="#Cryptographic_Primitives"
-            >Cryptographic Primitives</a
-          >
+          >Cryptographic Primitives</a>
         </h1>
         <p class="Pp">
           ascii-chat uses libsodium, a modern, portable, easy-to-use crypto
@@ -360,8 +354,7 @@
         <section class="Ss">
           <h2 class="Ss" id="X25519_(Key_Exchange)">
             <a class="permalink" href="#X25519_(Key_Exchange)"
-              >X25519 (Key Exchange)</a
-            >
+            >X25519 (Key Exchange)</a>
           </h2>
           <ul class="Bl-bullet">
             <li>
@@ -390,8 +383,7 @@
         <section class="Ss">
           <h2 class="Ss" id="XSalsa20-Poly1305_(Encryption)">
             <a class="permalink" href="#XSalsa20-Poly1305_(Encryption)"
-              >XSalsa20-Poly1305 (Encryption)</a
-            >
+            >XSalsa20-Poly1305 (Encryption)</a>
           </h2>
           <ul class="Bl-bullet">
             <li><b>Algorithm:</b> Stream cipher (XSalsa20) + MAC (Poly1305)</li>
@@ -427,8 +419,7 @@ ciphertext = XSalsa20(key, nonce, plaintext) + Poly1305(key, ciphertext)
         <section class="Ss">
           <h2 class="Ss" id="Argon2id_(Password_Hashing)">
             <a class="permalink" href="#Argon2id_(Password_Hashing)"
-              >Argon2id (Password Hashing)</a
-            >
+            >Argon2id (Password Hashing)</a>
           </h2>
           <ul class="Bl-bullet">
             <li><b>Algorithm:</b> Argon2id (hybrid Argon2i + Argon2d)</li>
@@ -470,8 +461,7 @@ ciphertext = XSalsa20(key, nonce, plaintext) + Poly1305(key, ciphertext)
         <section class="Ss">
           <h2 class="Ss" id="Ed25519_(Signatures_-_SSH_Keys)">
             <a class="permalink" href="#Ed25519_(Signatures_-_SSH_Keys)"
-              >Ed25519 (Signatures - SSH Keys)</a
-            >
+            >Ed25519 (Signatures - SSH Keys)</a>
           </h2>
           <ul class="Bl-bullet">
             <li>
@@ -505,8 +495,7 @@ crypto_sign_ed25519_sk_to_curve25519(x25519_sk, ed25519_sk);
         <section class="Ss">
           <h2 class="Ss" id="bcrypt_pbkdf_(SSH_Key_Decryption)">
             <a class="permalink" href="#bcrypt_pbkdf_(SSH_Key_Decryption)"
-              >bcrypt_pbkdf (SSH Key Decryption)</a
-            >
+            >bcrypt_pbkdf (SSH Key Decryption)</a>
           </h2>
           <ul class="Bl-bullet">
             <li>
@@ -739,8 +728,7 @@ rounds=24:  ~3.2sec delay, attacker: 312 guesses/sec     (very strong)
       <section class="Sh">
         <h1 class="Sh" id="Protocol_Architecture">
           <a class="permalink" href="#Protocol_Architecture"
-            >Protocol Architecture</a
-          >
+          >Protocol Architecture</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Packet_Structure">
@@ -833,8 +821,7 @@ PACKET_TYPE_ENCRYPTED = 24  // Wrapper for all post-handshake packets
         <section class="Ss">
           <h2 class="Ss" id="Wire_Format:_Encrypted_vs_Unencrypted">
             <a class="permalink" href="#Wire_Format:_Encrypted_vs_Unencrypted"
-              >Wire Format: Encrypted vs Unencrypted</a
-            >
+            >Wire Format: Encrypted vs Unencrypted</a>
           </h2>
           <p class="Pp"><b>Unencrypted Packet (Handshake):</b></p>
           <p class="Pp"></p>
@@ -1011,8 +998,7 @@ client_id=0
         <section class="Ss">
           <h2 class="Ss" id="Handshake_Phases_Explained">
             <a class="permalink" href="#Handshake_Phases_Explained"
-              >Handshake Phases Explained</a
-            >
+            >Handshake Phases Explained</a>
           </h2>
           <p class="Pp"><b>Phase 0: Dynamic Algorithm Negotiation</b></p>
           <p class="Pp"></p>
@@ -1176,12 +1162,12 @@ client_id=0
           <p class="Pp"><b>Flags:</b></p>
           <ul class="Bl-bullet">
             <li>
-              <b>AUTH_REQUIRE_PASSWORD</b> (0x01)<b>: Server has </b
-              >--password<b>, client must prove knowledge</b>
+              <b>AUTH_REQUIRE_PASSWORD</b> (0x01)<b>: Server has
+              </b>--password<b>, client must prove knowledge</b>
             </li>
             <li>
-              <b>AUTH_REQUIRE_CLIENT_KEY</b> (0x02)<b>: Server has </b
-              >--client-keys<b>, client must be whitelisted</b>
+              <b>AUTH_REQUIRE_CLIENT_KEY</b> (0x02)<b>: Server has
+              </b>--client-keys<b>, client must be whitelisted</b>
             </li>
           </ul>
           <p class="Pp"><b>Client prepares response:</b></p>
@@ -1232,10 +1218,8 @@ client_id=0
             </dd>
           </dl>
           <p class="Pp">
-            <b
-              >Phase 5: Server Authentication Response (Server &#x2192;
-              Client)</b
-            >
+            <b>Phase 5: Server Authentication Response (Server &#x2192;
+              Client)</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Server sends:</b></p>
@@ -1292,8 +1276,7 @@ PACKET_TYPE_AUTH_FAILED  // Empty packet
             <a
               class="permalink"
               href="#Design_Principle:_Separation_of_Identity_and_Encryption"
-              >Design Principle: Separation of Identity and Encryption</a
-            >
+            >Design Principle: Separation of Identity and Encryption</a>
           </h2>
           <p class="Pp">
             <b>Core architecture decision:</b> SSH keys are ONLY used for
@@ -1348,8 +1331,7 @@ PACKET_TYPE_AUTH_FAILED  // Empty packet
         <section class="Ss">
           <h2 class="Ss" id="SSH_Agent_Integration">
             <a class="permalink" href="#SSH_Agent_Integration"
-              >SSH Agent Integration</a
-            >
+            >SSH Agent Integration</a>
           </h2>
           <p class="Pp">
             ascii-chat supports <b>SSH agent</b> for encrypted private keys,
@@ -1391,8 +1373,7 @@ INFO: SSH agent mode: Will use agent for identity signing, ephemeral X25519 for 
         <section class="Ss">
           <h2 class="Ss" id="GitHub/GitLab_Key_Fetching">
             <a class="permalink" href="#GitHub/GitLab_Key_Fetching"
-              >GitHub/GitLab Key Fetching</a
-            >
+            >GitHub/GitLab Key Fetching</a>
           </h2>
           <p class="Pp"><b>Fetch SSH keys from public profiles:</b></p>
           <p class="Pp"></p>
@@ -1603,8 +1584,8 @@ if (is_encrypted) {
           <p class="Pp"><b>SSH agent signing protocol:</b></p>
           <p class="Pp"></p>
           <p class="Pp">
-            When use_ssh_agent = <b>true</b
-            ><b>, all Ed25519 signatures are delegated to the SSH agent:</b>
+            When use_ssh_agent = <b>true</b><b>, all Ed25519 signatures are
+              delegated to the SSH agent:</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
@@ -1783,25 +1764,26 @@ eval &quot;$(ssh-agent -s)&quot;</pre>
           <p class="Pp"><b>Code locations:</b></p>
           <ul class="Bl-bullet">
             <li>
-              lib/crypto/keys.h:37 - <b>bool</b> use_ssh_agent<b> flag in </b
-              ><b>private_key_t</b><b></b>
+              lib/crypto/keys.h:37 - <b>bool</b> use_ssh_agent<b> flag in </b><b
+              >private_key_t</b><b></b>
             </li>
             <li>
-              <b>lib/crypto/keys.c</b>:438-524<b> - </b
-              >ssh_agent_has_specific_key()<b> detection</b>
+              <b>lib/crypto/keys.c</b>:438-524<b>
+                -
+              </b>ssh_agent_has_specific_key()<b> detection</b>
             </li>
             <li>
               <b>lib/crypto/keys.c</b>:820-844<b>
-                - Encrypted key parsing with agent check</b
-              >
+                - Encrypted key parsing with agent check</b>
             </li>
             <li>
-              <b>lib/crypto/keys.c</b>:502-690<b> - </b
-              ><b>ed25519_sign_message()</b><b> with agent protocol</b>
+              <b>lib/crypto/keys.c</b>:502-690<b> - </b><b
+              >ed25519_sign_message()</b><b> with agent protocol</b>
             </li>
             <li>
-              <b>lib/crypto/keys.c</b>:1546-1580<b> - </b
-              >crypto_setup_ssh_key_for_handshake()<b> architecture</b>
+              <b>lib/crypto/keys.c</b>:1546-1580<b>
+                -
+              </b>crypto_setup_ssh_key_for_handshake()<b> architecture</b>
             </li>
           </ul>
           <p class="Pp">
@@ -1814,8 +1796,7 @@ eval &quot;$(ssh-agent -s)&quot;</pre>
         <section class="Ss">
           <h2 class="Ss" id="Automatic_SSH_Agent_Key_Addition">
             <a class="permalink" href="#Automatic_SSH_Agent_Key_Addition"
-              >Automatic SSH Agent Key Addition</a
-            >
+            >Automatic SSH Agent Key Addition</a>
           </h2>
           <p class="Pp">
             <b>Problem:</b> Users with encrypted SSH keys had to manually add
@@ -2120,8 +2101,7 @@ Or use SSH keys: --key ~/.ssh/id_ed25519
         <section class="Ss">
           <h2 class="Ss" id="Known_Hosts_(IP-Based_TOFU)">
             <a class="permalink" href="#Known_Hosts_(IP-Based_TOFU)"
-              >Known Hosts (IP-Based TOFU)</a
-            >
+            >Known Hosts (IP-Based TOFU)</a>
           </h2>
           <p class="Pp"><b>File location:</b> ~/.ascii-chat/known_hosts</p>
           <p class="Pp"></p>
@@ -2280,8 +2260,7 @@ To remove old key: sed -i '/192.168.1.100:27224 /d' ~/.ascii-chat/known_hosts
       <section class="Sh">
         <h1 class="Sh" id="Authentication_and_Encryption_Decoupling">
           <a class="permalink" href="#Authentication_and_Encryption_Decoupling"
-            >Authentication and Encryption Decoupling</a
-          >
+          >Authentication and Encryption Decoupling</a>
         </h1>
         <p class="Pp">
           The crypto system supports independent control of authentication and
@@ -2324,8 +2303,7 @@ To remove old key: sed -i '/192.168.1.100:27224 /d' ~/.ascii-chat/known_hosts
             <a
               class="permalink"
               href="#Mode_1:_Authenticated_+_Encrypted_(Default)"
-              >Mode 1: Authenticated + Encrypted (Default)</a
-            >
+            >Mode 1: Authenticated + Encrypted (Default)</a>
           </h2>
           <p class="Pp"><b>Flags:</b> (none - this is the default)</p>
           <p class="Pp"></p>
@@ -2374,8 +2352,7 @@ ascii-chat client
         <section class="Ss">
           <h2 class="Ss" id="Mode_2:_Authenticated_+_Plaintext">
             <a class="permalink" href="#Mode_2:_Authenticated_+_Plaintext"
-              >Mode 2: Authenticated + Plaintext</a
-            >
+            >Mode 2: Authenticated + Plaintext</a>
           </h2>
           <p class="Pp"><b>Flags:</b> --no-encrypt</p>
           <p class="Pp"></p>
@@ -2415,8 +2392,7 @@ ascii-chat client --no-encrypt
         <section class="Ss">
           <h2 class="Ss" id="Mode_3:_Anonymous_+_Encrypted">
             <a class="permalink" href="#Mode_3:_Anonymous_+_Encrypted"
-              >Mode 3: Anonymous + Encrypted</a
-            >
+            >Mode 3: Anonymous + Encrypted</a>
           </h2>
           <p class="Pp"><b>Flags:</b> --no-auth</p>
           <p class="Pp"></p>
@@ -2460,8 +2436,7 @@ ascii-chat client --no-auth
         <section class="Ss">
           <h2 class="Ss" id="Mode_4:_Plaintext_Only">
             <a class="permalink" href="#Mode_4:_Plaintext_Only"
-              >Mode 4: Plaintext Only</a
-            >
+            >Mode 4: Plaintext Only</a>
           </h2>
           <p class="Pp"><b>Flags:</b> --no-auth --no-encrypt</p>
           <p class="Pp"></p>
@@ -2497,8 +2472,7 @@ ascii-chat client --no-auth --no-encrypt
         <section class="Ss">
           <h2 class="Ss" id="Mode_5:_Password_Authentication">
             <a class="permalink" href="#Mode_5:_Password_Authentication"
-              >Mode 5: Password Authentication</a
-            >
+            >Mode 5: Password Authentication</a>
           </h2>
           <p class="Pp"><b>Server:</b></p>
           <p class="Pp"></p>
@@ -2524,8 +2498,7 @@ ascii-chat client --password mySecretPass123
         <section class="Ss">
           <h2 class="Ss" id="Mode_3:_SSH/GPG_Key_Pinning">
             <a class="permalink" href="#Mode_3:_SSH/GPG_Key_Pinning"
-              >Mode 3: SSH/GPG Key Pinning</a
-            >
+            >Mode 3: SSH/GPG Key Pinning</a>
           </h2>
           <p class="Pp"><b>Server with SSH key:</b></p>
           <p class="Pp"></p>
@@ -2590,8 +2563,7 @@ ascii-chat client --server-key gpg:897607FA43DC66F612710AF97FE90A79F2E80ED3
         <section class="Ss">
           <h2 class="Ss" id="Mode_4:_Client_Whitelisting">
             <a class="permalink" href="#Mode_4:_Client_Whitelisting"
-              >Mode 4: Client Whitelisting</a
-            >
+            >Mode 4: Client Whitelisting</a>
           </h2>
           <p class="Pp"><b>Server:</b></p>
           <p class="Pp"></p>
@@ -2692,8 +2664,7 @@ ascii-chat client --key gpg:897607FA43DC66F612710AF97FE90A79F2E80ED3 \
         <section class="Ss">
           <h2 class="Ss" id="Mode_5:_Defense_in_Depth_(All_Features)">
             <a class="permalink" href="#Mode_5:_Defense_in_Depth_(All_Features)"
-              >Mode 5: Defense in Depth (All Features)</a
-            >
+            >Mode 5: Defense in Depth (All Features)</a>
           </h2>
           <p class="Pp"><b>Server with SSH key:</b></p>
           <p class="Pp"></p>
@@ -2739,8 +2710,7 @@ ascii-chat client --key gpg:897607FA43DC66F612710AF97FE90A79F2E80ED3 \
         <section class="Ss">
           <h2 class="Ss" id="Mode_6:_Opt-Out_(No_Encryption)">
             <a class="permalink" href="#Mode_6:_Opt-Out_(No_Encryption)"
-              >Mode 6: Opt-Out (No Encryption)</a
-            >
+            >Mode 6: Opt-Out (No Encryption)</a>
           </h2>
           <p class="Pp"><b>Server:</b></p>
           <p class="Pp"></p>
@@ -2768,8 +2738,7 @@ ascii-chat client --no-encrypt
         <section class="Ss">
           <h2 class="Ss" id="Password_Derivation">
             <a class="permalink" href="#Password_Derivation"
-              >Password Derivation</a
-            >
+            >Password Derivation</a>
           </h2>
           <p class="Pp"><b>Password validation:</b></p>
           <p class="Pp"></p>
@@ -2820,8 +2789,8 @@ crypto_verify_hmac_ex(password_key, combined_data, 64, hmac);
             <b>Critical security note:</b> The HMAC binds both the nonce AND the
             DH shared_secret, preventing MITM attacks even if the attacker knows
             the password. See
-            <b>Issue 1: Password Mode MITM Vulnerability &#x26A0;&#xFE0F; </b
-            ><b>CRITICAL</b><b></b><b> for details.</b>
+            <b>Issue 1: Password Mode MITM Vulnerability &#x26A0;&#xFE0F; </b><b
+            >CRITICAL</b><b></b><b> for details.</b>
           </p>
         </section>
       </section>
@@ -2832,8 +2801,7 @@ crypto_verify_hmac_ex(password_key, combined_data, 64, hmac);
         <section class="Ss">
           <h2 class="Ss" id="Encryption_Process">
             <a class="permalink" href="#Encryption_Process"
-              >Encryption Process</a
-            >
+            >Encryption Process</a>
           </h2>
           <p class="Pp"><b>For each packet after handshake:</b></p>
           <p class="Pp"></p>
@@ -2910,8 +2878,7 @@ send_packet(socket, &amp;outer_header, encrypted_blob);</pre>
         <section class="Ss">
           <h2 class="Ss" id="Decryption_Process">
             <a class="permalink" href="#Decryption_Process"
-              >Decryption Process</a
-            >
+            >Decryption Process</a>
           </h2>
           <pre>// 1. Receive outer packet
 packet_header_t outer_header;
@@ -3007,8 +2974,7 @@ memcpy(nonce, ctx-&gt;session_id, 16);           // Session ID prevents cross-se
       <section class="Sh">
         <h1 class="Sh" id="Session_Rekeying_Protocol">
           <a class="permalink" href="#Session_Rekeying_Protocol"
-            >Session Rekeying Protocol</a
-          >
+          >Session Rekeying Protocol</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Overview~2">
@@ -3077,8 +3043,7 @@ memcpy(nonce, ctx-&gt;session_id, 16);           // Session ID prevents cross-se
         <section class="Ss">
           <h2 class="Ss" id="Rekeying_Protocol_Flow">
             <a class="permalink" href="#Rekeying_Protocol_Flow"
-              >Rekeying Protocol Flow</a
-            >
+            >Rekeying Protocol Flow</a>
           </h2>
           <p class="Pp">
             The rekeying protocol uses a 3-packet handshake similar to the
@@ -3160,8 +3125,7 @@ PACKET_TYPE_CRYPTO_REKEY_COMPLETE = 27  // Initiator confirms (encrypted with ne
         <section class="Ss">
           <h2 class="Ss" id="Key_Transition_Logic">
             <a class="permalink" href="#Key_Transition_Logic"
-              >Key Transition Logic</a
-            >
+            >Key Transition Logic</a>
           </h2>
           <p class="Pp"><b>Before REKEY_COMPLETE:</b></p>
           <ul class="Bl-bullet">
@@ -3313,14 +3277,12 @@ crypto_rekey_commit(ctx);  // Switch to new key
       <section class="Sh">
         <h1 class="Sh" id="Security_Considerations">
           <a class="permalink" href="#Security_Considerations"
-            >Security Considerations</a
-          >
+          >Security Considerations</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Cryptographic_Strengths">
             <a class="permalink" href="#Cryptographic_Strengths"
-              >Cryptographic Strengths</a
-            >
+            >Cryptographic Strengths</a>
           </h2>
           <p class="Pp">
             &#x2705; <b>Modern primitives:</b> X25519, XSalsa20-Poly1305,
@@ -3342,8 +3304,7 @@ crypto_rekey_commit(ctx);  // Switch to new key
         <section class="Ss">
           <h2 class="Ss" id="Potential_Weaknesses">
             <a class="permalink" href="#Potential_Weaknesses"
-              >Potential Weaknesses</a
-            >
+            >Potential Weaknesses</a>
           </h2>
           <p class="Pp">&#x26A0;&#xFE0F; <b>Default MITM vulnerability:</b></p>
           <ul class="Bl-bullet">
@@ -3390,8 +3351,7 @@ crypto_rekey_commit(ctx);  // Switch to new key
       <section class="Sh">
         <h1 class="Sh" id="Known_Vulnerabilities">
           <a class="permalink" href="#Known_Vulnerabilities"
-            >Known Vulnerabilities</a
-          >
+          >Known Vulnerabilities</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Summary">
@@ -3426,8 +3386,7 @@ crypto_rekey_commit(ctx);  // Switch to new key
             <a
               class="permalink"
               href="#CVE-None:_Default_MITM_Vulnerability_(By_Design)"
-              >CVE-None: Default MITM Vulnerability (By Design)</a
-            >
+            >CVE-None: Default MITM Vulnerability (By Design)</a>
           </h2>
           <p class="Pp"><b>Severity:</b> Medium (mitigated by user choice)</p>
           <p class="Pp"></p>
@@ -3489,8 +3448,7 @@ ascii-chat client  # Will prompt to save to known_hosts
         <section class="Ss">
           <h2 class="Ss" id="Potential_Bug:_Nonce_Counter_Overflow">
             <a class="permalink" href="#Potential_Bug:_Nonce_Counter_Overflow"
-              >Potential Bug: Nonce Counter Overflow</a
-            >
+            >Potential Bug: Nonce Counter Overflow</a>
           </h2>
           <p class="Pp"><b>Severity:</b> Low (practically impossible)</p>
           <p class="Pp"></p>
@@ -3531,8 +3489,7 @@ ascii-chat client  # Will prompt to save to known_hosts
         <section class="Ss">
           <h2 class="Ss" id="Potential_Bug:_SSH_Key_Signature_Bypass">
             <a class="permalink" href="#Potential_Bug:_SSH_Key_Signature_Bypass"
-              >Potential Bug: SSH Key Signature Bypass</a
-            >
+            >Potential Bug: SSH Key Signature Bypass</a>
           </h2>
           <p class="Pp"><b>Severity:</b> High (if implementation bug exists)</p>
           <p class="Pp"></p>
@@ -3564,8 +3521,7 @@ ascii-chat client  # Will prompt to save to known_hosts
             <a
               class="permalink"
               href="#Critical_Security_Review_(Third-Party_Analysis)"
-              >Critical Security Review (Third-Party Analysis)</a
-            >
+            >Critical Security Review (Third-Party Analysis)</a>
           </h2>
           <div class="Bd-indent">
             <b>Note:</b> This section documents security issues identified
@@ -3579,9 +3535,8 @@ ascii-chat client  # Will prompt to save to known_hosts
             <a
               class="permalink"
               href="#Issue_1:_Password_Mode_MITM_Vulnerability_"
-              >Issue 1: Password Mode MITM Vulnerability &#x26A0;&#xFE0F;
-              <b>CRITICAL</b></a
-            >
+            >Issue 1: Password Mode MITM Vulnerability &#x26A0;&#xFE0F;
+              <b>CRITICAL</b></a>
           </h2>
           <p class="Pp"><b>Severity:</b> Critical (actively exploitable)</p>
           <p class="Pp"></p>
@@ -3653,14 +3608,13 @@ crypto_compute_hmac_ex(password_key, combined_data, 64, server_hmac);</pre>
           <p class="Pp"><b>Code locations:</b></p>
           <ul class="Bl-bullet">
             <li>
-              lib/crypto/crypto.h:168-172 - Added <b>crypto_compute_hmac_ex()</b
-              ><b> and </b><b>crypto_verify_hmac_ex()</b
-              ><b> for variable-length HMAC</b>
+              lib/crypto/crypto.h:168-172 - Added <b
+              >crypto_compute_hmac_ex()</b><b> and </b><b
+              >crypto_verify_hmac_ex()</b><b> for variable-length HMAC</b>
             </li>
             <li>
               <b>lib/crypto/crypto.c</b>:610-648<b>
-                - Implemented extended HMAC functions</b
-              >
+                - Implemented extended HMAC functions</b>
             </li>
             <li>
               lib/crypto/handshake.c:569-582 - Client AUTH_RESPONSE binds to
@@ -3701,9 +3655,8 @@ crypto_compute_hmac_ex(password_key, combined_data, 64, server_hmac);</pre>
             <a
               class="permalink"
               href="#Issue_2:_No_Mutual_Authentication_in_Default_Mode_"
-              >Issue 2: No Mutual Authentication in Default Mode
-              &#x26A0;&#xFE0F; <b>HIGH</b></a
-            >
+            >Issue 2: No Mutual Authentication in Default Mode &#x26A0;&#xFE0F;
+              <b>HIGH</b></a>
           </h2>
           <p class="Pp"><b>Severity:</b> High (design flaw)</p>
           <p class="Pp"></p>
@@ -3801,9 +3754,8 @@ PACKET_TYPE_SERVER_AUTH_RESPONSE = 22  // Server &#x2192; Client: HMAC(32 bytes)
             <a
               class="permalink"
               href="#Issue_3:_Replay_Vulnerability_Across_Sessions_"
-              >Issue 3: Replay Vulnerability Across Sessions &#x26A0;&#xFE0F;
-              <b>MEDIUM</b></a
-            >
+            >Issue 3: Replay Vulnerability Across Sessions &#x26A0;&#xFE0F;
+              <b>MEDIUM</b></a>
           </h2>
           <p class="Pp">
             <b>Severity:</b> Medium (limited exploitation window)
@@ -3868,9 +3820,8 @@ SAFE_MEMCPY(nonce_out + 16, 8, &amp;counter, 8);
             <a
               class="permalink"
               href="#Issue_4:_Whitelist_Has_No_Revocation_Mechanism_"
-              >Issue 4: Whitelist Has No Revocation Mechanism &#x26A0;&#xFE0F;
-              <b>LOW</b></a
-            >
+            >Issue 4: Whitelist Has No Revocation Mechanism &#x26A0;&#xFE0F;
+              <b>LOW</b></a>
           </h2>
           <p class="Pp">
             <b>Severity:</b> Informational (not a security issue)
@@ -3951,10 +3902,11 @@ killall ascii-chat server
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Issue_5:_Known_Hosts_TOFU_Weakness_">
-            <a class="permalink" href="#Issue_5:_Known_Hosts_TOFU_Weakness_"
-              >Issue 5: Known Hosts TOFU Weakness &#x26A0;&#xFE0F;
-              <b>INFORMATIONAL</b></a
-            >
+            <a
+              class="permalink"
+              href="#Issue_5:_Known_Hosts_TOFU_Weakness_"
+            >Issue 5: Known Hosts TOFU Weakness &#x26A0;&#xFE0F;
+              <b>INFORMATIONAL</b></a>
           </h2>
           <p class="Pp">
             <b>Severity:</b> Informational (inherent to TOFU model)
@@ -4021,9 +3973,8 @@ killall ascii-chat server
             <a
               class="permalink"
               href="#Issue_6:_Code_Duplication_in_Handshake_Implementation_"
-              >Issue 6: Code Duplication in Handshake Implementation
-              &#x26A0;&#xFE0F; <b>TECHNICAL DEBT</b></a
-            >
+            >Issue 6: Code Duplication in Handshake Implementation
+              &#x26A0;&#xFE0F; <b>TECHNICAL DEBT</b></a>
           </h2>
           <p class="Pp">
             <b>Severity:</b> Low (code quality issue, not a security
@@ -4079,8 +4030,7 @@ bool crypto_verify_auth_response(const crypto_context_t *ctx,
             </li>
             <li>
               <b>lib/crypto/crypto.c</b>:655-689<b>
-                - Implementation of shared functions</b
-              >
+                - Implementation of shared functions</b>
             </li>
             <li>
               lib/crypto/handshake.c:572 - Client AUTH_RESPONSE (3 locations)
@@ -4120,9 +4070,8 @@ bool crypto_verify_auth_response(const crypto_context_t *ctx,
             <a
               class="permalink"
               href="#Issue_7:_Timing_Attack_on_Public_Key_Comparisons_"
-              >Issue 7: Timing Attack on Public Key Comparisons &#x26A0;&#xFE0F;
-              <b>CRITICAL</b></a
-            >
+            >Issue 7: Timing Attack on Public Key Comparisons &#x26A0;&#xFE0F;
+              <b>CRITICAL</b></a>
           </h2>
           <p class="Pp">
             <b>Severity:</b> Critical (side-channel information leakage)
@@ -4176,8 +4125,7 @@ Repeat for each byte to recover full 32-byte key
             <dt>3.</dt>
             <dd>
               <b>lib/crypto/known_hosts.c</b>:69<b>
-                - Known hosts verification (client-side server verification)</b
-              >
+                - Known hosts verification (client-side server verification)</b>
             </dd>
           </dl>
           <p class="Pp"><b>Why this is critical:</b></p>
@@ -4230,8 +4178,7 @@ if (sodium_memcmp(server_identity_key, expected_key.key, 32) != 0) {
             </li>
             <li>
               <b>lib/crypto/known_hosts.c</b>:69<b>
-                - &#x2705; Fixed: Known hosts verification</b
-              >
+                - &#x2705; Fixed: Known hosts verification</b>
             </li>
           </ul>
           <p class="Pp">
@@ -4287,8 +4234,7 @@ int sodium_memcmp(const void *b1, const void *b2, size_t len) {
         <section class="Ss">
           <h2 class="Ss" id="Post-Quantum_Cryptography">
             <a class="permalink" href="#Post-Quantum_Cryptography"
-              >Post-Quantum Cryptography</a
-            >
+            >Post-Quantum Cryptography</a>
           </h2>
           <p class="Pp">**Current:** X25519 (not quantum-resistant)</p>
           <p class="Pp"></p>
@@ -4315,8 +4261,7 @@ int sodium_memcmp(const void *b1, const void *b2, size_t len) {
             <a
               class="permalink"
               href="#Verification_Server_(Planned_-_See_Issue__82)"
-              >Verification Server (Planned - See Issue #82)</a
-            >
+            >Verification Server (Planned - See Issue #82)</a>
           </h2>
           <p class="Pp">
             **Problem:** No global certificate authority like HTTPS
@@ -4358,8 +4303,7 @@ int sodium_memcmp(const void *b1, const void *b2, size_t len) {
         <section class="Ss">
           <h2 class="Ss" id="Post-Quantum_Cryptography_Details">
             <a class="permalink" href="#Post-Quantum_Cryptography_Details"
-              >Post-Quantum Cryptography Details</a
-            >
+            >Post-Quantum Cryptography Details</a>
           </h2>
           <p class="Pp">**Current:** X25519 (not quantum-resistant)</p>
           <p class="Pp"></p>
@@ -4423,8 +4367,7 @@ int sodium_memcmp(const void *b1, const void *b2, size_t len) {
         <section class="Ss">
           <h2 class="Ss" id="Session_Rekeying_(IMPLEMENTED_">
             <a class="permalink" href="#Session_Rekeying_(IMPLEMENTED_"
-              >Session Rekeying (IMPLEMENTED &#x2705;)</a
-            >
+            >Session Rekeying (IMPLEMENTED &#x2705;)</a>
           </h2>
           <p class="Pp">
             **Status:** &#x2705; **IMPLEMENTED** - See
@@ -4455,8 +4398,7 @@ int sodium_memcmp(const void *b1, const void *b2, size_t len) {
         <section class="Ss">
           <h2 class="Ss" id="Certificate_Transparency_Log">
             <a class="permalink" href="#Certificate_Transparency_Log"
-              >Certificate Transparency Log</a
-            >
+            >Certificate Transparency Log</a>
           </h2>
           <p class="Pp">
             **Inspired by:** Let's Encrypt Certificate Transparency
@@ -4484,14 +4426,12 @@ int sodium_memcmp(const void *b1, const void *b2, size_t len) {
       <section class="Sh">
         <h1 class="Sh" id="Appendix:_Cryptography_Bugs_to_Watch_For">
           <a class="permalink" href="#Appendix:_Cryptography_Bugs_to_Watch_For"
-            >Appendix: Cryptography Bugs to Watch For</a
-          >
+          >Appendix: Cryptography Bugs to Watch For</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Bug_Class_1:_Nonce_Reuse">
             <a class="permalink" href="#Bug_Class_1:_Nonce_Reuse"
-              >Bug Class 1: Nonce Reuse</a
-            >
+            >Bug Class 1: Nonce Reuse</a>
           </h2>
           <p class="Pp">
             **Danger:** Reusing a nonce with the same key breaks
@@ -4527,8 +4467,7 @@ for (int i = 0; i &lt; 100; i++) {
             <a
               class="permalink"
               href="#Bug_Class_2:_Timing_Attacks_in_Verification"
-              >Bug Class 2: Timing Attacks in Verification</a
-            >
+            >Bug Class 2: Timing Attacks in Verification</a>
           </h2>
           <p class="Pp">
             **Danger:** Variable-time comparison leaks information
@@ -4558,8 +4497,7 @@ if (crypto_verify_32(expected_hmac, received_hmac) == 0) {
         <section class="Ss">
           <h2 class="Ss" id="Bug_Class_3:_Signature_Bypass">
             <a class="permalink" href="#Bug_Class_3:_Signature_Bypass"
-              >Bug Class 3: Signature Bypass</a
-            >
+            >Bug Class 3: Signature Bypass</a>
           </h2>
           <p class="Pp">
             **Danger:** Skipping signature verification allows impersonation
@@ -4595,8 +4533,7 @@ if (packet_len == 128) {
         <section class="Ss">
           <h2 class="Ss" id="Bug_Class_4:_Replay_Attacks">
             <a class="permalink" href="#Bug_Class_4:_Replay_Attacks"
-              >Bug Class 4: Replay Attacks</a
-            >
+            >Bug Class 4: Replay Attacks</a>
           </h2>
           <p class="Pp">
             <b>Danger:</b> Old packets can be re-sent by attacker
@@ -4626,8 +4563,7 @@ if (packet-&gt;sequence_number &lt;= last_seen_sequence) {
         <section class="Ss">
           <h2 class="Ss" id="Bug_Class_5:_Key_Confusion">
             <a class="permalink" href="#Bug_Class_5:_Key_Confusion"
-              >Bug Class 5: Key Confusion</a
-            >
+            >Bug Class 5: Key Confusion</a>
           </h2>
           <p class="Pp"><b>Danger:</b> Using wrong key for operation</p>
           <p class="Pp"></p>
@@ -4696,8 +4632,7 @@ crypto_secretbox_easy(ciphertext, plaintext, nonce, encryption_key);
         <section class="Ss">
           <h2 class="Ss" id="Crypto_Module_Organization">
             <a class="permalink" href="#Crypto_Module_Organization"
-              >Crypto Module Organization</a
-            >
+            >Crypto Module Organization</a>
           </h2>
         </section>
       </section>
@@ -4819,31 +4754,31 @@ crypto_secretbox_easy(ciphertext, plaintext, nonce, encryption_key);
               <b>crypto_init()</b><b> - Initialize context and libsodium</b>
             </li>
             <li>
-              <b>crypto_init_with_password()</b
-              ><b> - Enable password-based encryption</b>
+              <b>crypto_init_with_password()</b><b>
+                - Enable password-based encryption</b>
             </li>
             <li>
-              <b>crypto_generate_keypair()</b
-              ><b> - Generate X25519 ephemeral keys</b>
+              <b>crypto_generate_keypair()</b><b>
+                - Generate X25519 ephemeral keys</b>
             </li>
             <li>
-              <b>crypto_set_peer_public_key()</b
-              ><b> - Perform DH key exchange</b>
+              <b>crypto_set_peer_public_key()</b><b>
+                - Perform DH key exchange</b>
             </li>
             <li>
-              <b>crypto_encrypt()</b><b> / </b><b>crypto_decrypt()</b
-              ><b> - XSalsa20-Poly1305 operations</b>
+              <b>crypto_encrypt()</b><b> / </b><b>crypto_decrypt()</b><b>
+                - XSalsa20-Poly1305 operations</b>
             </li>
             <li>
-              <b>crypto_derive_password_key()</b
-              ><b> - Argon2id password-based KDF</b>
+              <b>crypto_derive_password_key()</b><b>
+                - Argon2id password-based KDF</b>
             </li>
             <li>
               crypto_compute_hmac*() / crypto_verify_hmac*() - HMAC operations
             </li>
             <li>
-              <b>crypto_should_rekey()</b
-              ><b> - Check if session rekeying needed</b>
+              <b>crypto_should_rekey()</b><b>
+                - Check if session rekeying needed</b>
             </li>
             <li>crypto_rekey_*() - Session rekeying protocol</li>
           </ul>
@@ -4874,8 +4809,8 @@ crypto_decrypt(ctx, ciphertext, ciphertext_len, plaintext_out, ...);
           <p class="Pp"><b>Submodules:</b></p>
           <ul class="Bl-bullet">
             <li>
-              <b></b><b>ssh_agent.h</b><b></b
-              ><b> - SSH agent communication protocol</b>
+              <b></b><b>ssh_agent.h</b><b></b><b>
+                - SSH agent communication protocol</b>
             </li>
             <li>
               <b></b><b>ssh_keys.h</b><b></b><b> - OpenSSH format parsing</b>
@@ -4884,8 +4819,8 @@ crypto_decrypt(ctx, ciphertext, ciphertext_len, plaintext_out, ...);
           <p class="Pp"><b>Key Functions:</b></p>
           <ul class="Bl-bullet">
             <li>
-              <b>ssh_agent_is_available()</b
-              ><b> - Check if ssh-agent is running</b>
+              <b>ssh_agent_is_available()</b><b>
+                - Check if ssh-agent is running</b>
             </li>
             <li>
               <b>ssh_agent_sign()</b><b> - Request signature from agent</b>
@@ -4898,8 +4833,8 @@ crypto_decrypt(ctx, ciphertext, ciphertext_len, plaintext_out, ...);
           <dl class="Bl-tag">
             <dt>1.</dt>
             <dd>
-              <b>Key Loading:</b> <b>lib/crypto/keys.c</b
-              ><b> loads SSH keys via ssh_keys_parse()</b>
+              <b>Key Loading:</b> <b>lib/crypto/keys.c</b><b>
+                loads SSH keys via ssh_keys_parse()</b>
             </dd>
             <dt>2.</dt>
             <dd>
@@ -4939,9 +4874,8 @@ During handshake:
         </section>
         <section class="Ss">
           <h2 class="Ss" id="3">
-            <a class="permalink" href="#3"
-              >3. Known Hosts Management (<b>known_hosts.c</b>/h<b>)</b></a
-            >
+            <a class="permalink" href="#3">3. Known Hosts Management (<b
+              >known_hosts.c</b>/h<b>)</b></a>
           </h2>
           <p class="Pp">
             <b>Purpose:</b> SSH-style Trust On First Use (TOFU) verification
@@ -5007,16 +4941,16 @@ If key changed: Warn &quot;Server key changed! Possible MITM!&quot;
           <ul class="Bl-bullet">
             <li><b>agent.h</b> - GPG agent communication protocol</li>
             <li>
-              <b></b><b>export.h</b><b></b
-              ><b> - Export keys from GPG keyring</b>
+              <b></b><b>export.h</b><b></b><b>
+                - Export keys from GPG keyring</b>
             </li>
             <li>
-              <b></b><b>signing.h</b><b></b
-              ><b> - Signing operations with GPG</b>
+              <b></b><b>signing.h</b><b></b><b>
+                - Signing operations with GPG</b>
             </li>
             <li>
-              <b></b><b>verification.h</b><b></b
-              ><b> - Signature verification with GPG</b>
+              <b></b><b>verification.h</b><b></b><b>
+                - Signature verification with GPG</b>
             </li>
             <li>
               <b></b><b>gpg_keys.h</b><b></b><b> - GPG key format parsing</b>
@@ -5038,8 +4972,8 @@ If key changed: Warn &quot;Server key changed! Possible MITM!&quot;
           <dl class="Bl-tag">
             <dt>1.</dt>
             <dd>
-              <b>Key Loading:</b> <b>lib/crypto/keys.c</b
-              ><b> loads GPG keys via gpg_export_public_key()</b>
+              <b>Key Loading:</b> <b>lib/crypto/keys.c</b><b>
+                loads GPG keys via gpg_export_public_key()</b>
             </dd>
             <dt>2.</dt>
             <dd>
@@ -5075,10 +5009,8 @@ During handshake:
         </section>
         <section class="Ss">
           <h2 class="Ss" id="5">
-            <a class="permalink" href="#5"
-              >5. HTTPS Key Fetching (<b>https_keys.c</b>/h<b>, </b
-              ><b>discovery_keys.c</b>/h<b>)</b></a
-            >
+            <a class="permalink" href="#5">5. HTTPS Key Fetching (<b
+              >https_keys.c</b>/h<b>, </b><b>discovery_keys.c</b>/h<b>)</b></a>
           </h2>
           <p class="Pp">
             <b>Purpose:</b> Fetch public keys from HTTPS URLs (GitHub, GitLab,
@@ -5095,8 +5027,8 @@ During handshake:
           <ul class="Bl-bullet">
             <li>https_keys_fetch() - Fetch key from HTTPS URL using BearSSL</li>
             <li>
-              <b>discovery_keys_verify()</b
-              ><b> - Verify and cache discovery service keys</b>
+              <b>discovery_keys_verify()</b><b>
+                - Verify and cache discovery service keys</b>
             </li>
             <li>
               github_keys_fetch() - Special case for GitHub public keys API
@@ -5137,9 +5069,8 @@ During handshake:
         </section>
         <section class="Ss">
           <h2 class="Ss" id="6">
-            <a class="permalink" href="#6"
-              >6. Key Validation (<b>keys_validation.c</b>/h<b>)</b></a
-            >
+            <a class="permalink" href="#6">6. Key Validation (<b
+              >keys_validation.c</b>/h<b>)</b></a>
           </h2>
           <p class="Pp">
             <b>Purpose:</b> Validate cryptographic keys for security and format
@@ -5183,9 +5114,8 @@ keys_validate_permissions(key_path);         // Check file perms
         </section>
         <section class="Ss">
           <h2 class="Ss" id="7">
-            <a class="permalink" href="#7"
-              >7. Discovery Keys (<b>discovery_keys.c</b>/h<b>)</b></a
-            >
+            <a class="permalink" href="#7">7. Discovery Keys (<b
+              >discovery_keys.c</b>/h<b>)</b></a>
           </h2>
           <p class="Pp">
             <b>Purpose:</b> Manage ACDS (ASCII-Chat Discovery Service) server
@@ -5199,8 +5129,8 @@ keys_validate_permissions(key_path);         // Check file perms
           <p class="Pp"><b>Key Functions:</b></p>
           <ul class="Bl-bullet">
             <li>
-              <b>discovery_keys_verify()</b
-              ><b> - Verify and cache ACDS server key</b>
+              <b>discovery_keys_verify()</b><b>
+                - Verify and cache ACDS server key</b>
             </li>
             <li>
               discovery_keys_invalidate() - Invalidate cache on key change
@@ -5245,8 +5175,7 @@ Use key to verify ACDS server identity
         <section class="Ss">
           <h2 class="Ss" id="8">
             <a class="permalink" href="#8"
-              >8. Handshake Protocol (handshake/*)</a
-            >
+            >8. Handshake Protocol (handshake/*)</a>
           </h2>
           <p class="Pp">
             <b>Purpose:</b> Complete cryptographic handshake implementation
@@ -5345,14 +5274,12 @@ Use key to verify ACDS server identity
       <section class="Sh">
         <h1 class="Sh" id="Data_Flow_Through_Subsystems">
           <a class="permalink" href="#Data_Flow_Through_Subsystems"
-            >Data Flow Through Subsystems</a
-          >
+          >Data Flow Through Subsystems</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Client_Initialization">
             <a class="permalink" href="#Client_Initialization"
-              >Client Initialization</a
-            >
+            >Client Initialization</a>
           </h2>
           <pre>User provides: --key /path/to/key.pem --server-key github:zfogg --use-known-hosts
 <br/>
@@ -5397,8 +5324,7 @@ Use key to verify ACDS server identity
         <section class="Ss">
           <h2 class="Ss" id="Handshake_Execution">
             <a class="permalink" href="#Handshake_Execution"
-              >Handshake Execution</a
-            >
+            >Handshake Execution</a>
           </h2>
           <pre>Client                              Server
 &#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;&#x2550;
@@ -5462,14 +5388,12 @@ Use key to verify ACDS server identity
       <section class="Sh">
         <h1 class="Sh" id="Integration_Patterns">
           <a class="permalink" href="#Integration_Patterns"
-            >Integration Patterns</a
-          >
+          >Integration Patterns</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Pattern_1:_SSH_Key_with_SSH_Agent">
             <a class="permalink" href="#Pattern_1:_SSH_Key_with_SSH_Agent"
-              >Pattern 1: SSH Key with SSH Agent</a
-            >
+            >Pattern 1: SSH Key with SSH Agent</a>
           </h2>
           <pre>User: ./ascii-chat client --key ~/.ssh/id_ed25519
 Flow:
@@ -5487,8 +5411,7 @@ Flow:
         <section class="Ss">
           <h2 class="Ss" id="Pattern_2:_GPG_Key_with_GPG_Agent">
             <a class="permalink" href="#Pattern_2:_GPG_Key_with_GPG_Agent"
-              >Pattern 2: GPG Key with GPG Agent</a
-            >
+            >Pattern 2: GPG Key with GPG Agent</a>
           </h2>
           <pre>User: ./ascii-chat client --key gpg:zfogg
 Flow:
@@ -5504,8 +5427,7 @@ Flow:
         <section class="Ss">
           <h2 class="Ss" id="Pattern_3:_GitHub_Key_Verification">
             <a class="permalink" href="#Pattern_3:_GitHub_Key_Verification"
-              >Pattern 3: GitHub Key Verification</a
-            >
+            >Pattern 3: GitHub Key Verification</a>
           </h2>
           <pre>User: ./ascii-chat client --server-key github:zfogg
 Flow:
@@ -5525,8 +5447,7 @@ Flow:
             <a
               class="permalink"
               href="#Pattern_4:_Known_Hosts_Trust_On_First_Use"
-              >Pattern 4: Known Hosts Trust On First Use</a
-            >
+            >Pattern 4: Known Hosts Trust On First Use</a>
           </h2>
           <pre>User: ./ascii-chat client --use-known-hosts
 Flow:
@@ -5554,8 +5475,7 @@ Flow:
         <section class="Ss">
           <h2 class="Ss" id="Pattern_5:_Discovery_Keys_with_ACDS">
             <a class="permalink" href="#Pattern_5:_Discovery_Keys_with_ACDS"
-              >Pattern 5: Discovery Keys with ACDS</a
-            >
+            >Pattern 5: Discovery Keys with ACDS</a>
           </h2>
           <pre>User: ./ascii-chat client --discovery-service acds.example.com
 Flow:
@@ -5578,8 +5498,7 @@ Flow:
       <section class="Sh">
         <h1 class="Sh" id="File_Locations_Summary">
           <a class="permalink" href="#File_Locations_Summary"
-            >File Locations Summary</a
-          >
+          >File Locations Summary</a>
         </h1>
         <p class="Pp"><b>Source Code:</b></p>
         <dl class="Bl-tag">
@@ -5598,34 +5517,34 @@ Flow:
         <p class="Pp"><b>Headers (Public API):</b></p>
         <ul class="Bl-bullet">
           <li>
-            <b>include/ascii-chat/crypto/crypto.h</b
-            ><b> - Main interface (1382 lines documented)</b>
+            <b>include/ascii-chat/crypto/crypto.h</b><b>
+              - Main interface (1382 lines documented)</b>
           </li>
           <li>
-            <b>include/ascii-chat/crypto/key_types.h</b
-            ><b> - Key type definitions</b>
+            <b>include/ascii-chat/crypto/key_types.h</b><b>
+              - Key type definitions</b>
           </li>
           <li>
             <b>include/ascii-chat/crypto/gpg/gpg.h</b><b> - GPG interface</b>
           </li>
           <li>
-            <b>include/ascii-chat/crypto/ssh/ssh_agent.h</b
-            ><b> - SSH agent interface</b>
+            <b>include/ascii-chat/crypto/ssh/ssh_agent.h</b><b>
+              - SSH agent interface</b>
           </li>
           <li>
-            <b>include/ascii-chat/crypto/known_hosts.h</b
-            ><b> - Known hosts interface</b>
+            <b>include/ascii-chat/crypto/known_hosts.h</b><b>
+              - Known hosts interface</b>
           </li>
           <li>
-            <b>include/ascii-chat/crypto/discovery_keys.h</b
-            ><b> - Discovery keys interface</b>
+            <b>include/ascii-chat/crypto/discovery_keys.h</b><b>
+              - Discovery keys interface</b>
           </li>
         </ul>
         <p class="Pp"><b>Documentation:</b></p>
         <ul class="Bl-bullet">
           <li>
-            <b>docs/topics/crypto.dox</b
-            ><b> - Comprehensive crypto reference (2620 lines)</b>
+            <b>docs/topics/crypto.dox</b><b>
+              - Comprehensive crypto reference (2620 lines)</b>
           </li>
           <li>
             <b>docs/topics/client_crypto.dox</b><b> - Client-side details</b>
@@ -5641,8 +5560,7 @@ Flow:
       <section class="Sh">
         <h1 class="Sh" id="Building_&amp;_Testing">
           <a class="permalink" href="#Building_&amp;_Testing"
-            >Building &amp; Testing</a
-          >
+          >Building &amp; Testing</a>
         </h1>
         <p class="Pp"><b>Build Configuration:</b></p>
         <p class="Pp"></p>
@@ -5695,14 +5613,13 @@ ctest --test-dir build -R known_hosts
       <section class="Sh">
         <h1 class="Sh" id="Performance_Considerations">
           <a class="permalink" href="#Performance_Considerations"
-            >Performance Considerations</a
-          >
+          >Performance Considerations</a>
         </h1>
         <p class="Pp"><b>Initialization:</b></p>
         <ul class="Bl-bullet">
           <li>
-            <b>crypto_init()</b
-            ><b> - ~100&#x03BC;s (libsodium init + key generation)</b>
+            <b>crypto_init()</b><b>
+              - ~100&#x03BC;s (libsodium init + key generation)</b>
           </li>
           <li>ssh_keys_parse() - ~50&#x03BC;s (format detection + parsing)</li>
           <li>gpg_export_public_key() - ~500ms (calls external gpg process)</li>
@@ -5738,8 +5655,7 @@ ctest --test-dir build -R known_hosts
       <section class="Sh">
         <h1 class="Sh" id="Security_Properties">
           <a class="permalink" href="#Security_Properties"
-            >Security Properties</a
-          >
+          >Security Properties</a>
         </h1>
         <p class="Pp"><b>Encryption:</b></p>
         <ul class="Bl-bullet">

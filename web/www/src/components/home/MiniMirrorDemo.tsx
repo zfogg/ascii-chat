@@ -1,5 +1,5 @@
-import { MirrorDemoWidget } from "../demo";
 import { SITES } from "@ascii-chat/shared/utils";
+import { MirrorDemoWidget } from "../demo";
 
 export default function MiniMirrorDemo() {
   return (

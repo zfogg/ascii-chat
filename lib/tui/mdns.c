@@ -6,9 +6,9 @@
 #define TUI_MDNS_CLIPPED_BUFFER_SIZE 512
 
 #include <ascii-chat/ui/scrollbar.h>
-#include <ascii-chat/ui/viewport.h>
-#include <ascii-chat/ui/text.h>
 #include <ascii-chat/ui/table.h>
+#include <ascii-chat/ui/text.h>
+#include <ascii-chat/ui/viewport.h>
 /**
  * @file tui/mdns.c
  * @brief mDNS service discovery UI wrapper for interactive server selection
@@ -17,26 +17,26 @@
  * Provides interactive terminal UI for server selection and address resolution.
  */
 
-#include <ascii-chat/tui/input.h>
-#include <ascii-chat/tui/controller.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/common/shutdown.h>
-#include <ascii-chat/util/display.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/network/mdns/discovery.h>
+#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/input.h>
+#include <ascii-chat/tui/invitation.h>
 #include <ascii-chat/tui/mdns.h>
 #include <ascii-chat/tui/terminal_screen.h>
 #include <ascii-chat/ui/frame_buffer.h>
 #include <ascii-chat/ui/selectable_list.h>
-#include <ascii-chat/tui/invitation.h>
-#include <options/options.h>
+#include <ascii-chat/util/display.h>
+#include <ascii-chat/util/string.h>
 #include <ascii-chat/util/time.h>
 #include <libplatform/atomic.h>
-#include <ascii-chat/network/mdns/discovery.h>
-#include <ascii-chat/session/session_log_buffer.h>
-#include <ascii-chat/log/log.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/common.h>
-#include <ascii-chat/util/string.h>
+#include <options/options.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -75,7 +75,8 @@ void ui_mdns_log_append(const char *message) {
  * @brief TUI-based server selection with formatted display
  * @brief TUI wrapper around core mDNS discovery
  *
- * Calls discovery_mdns_query() from discovery.c with TUI-friendly configuration.
+ * Calls discovery_mdns_query() from discovery.c with TUI-friendly
+ * configuration.
  */
 ui_mdns_server_t *ui_mdns_query(const ui_mdns_config_t *config, int *out_count) {
   if (!out_count) {
@@ -111,7 +112,8 @@ int ui_mdns_prompt_selection(const ui_mdns_server_t *servers, int count) {
     return -1;
   }
 
-  log_error("Cannot select a discovered server without an interactive terminal; specify a server address.");
+  log_error("Cannot select a discovered server without an interactive "
+            "terminal; specify a server address.");
   return -1;
 }
 
@@ -398,7 +400,8 @@ static int select_mdns_until(const ui_mdns_server_t *servers, int count, uint64_
   log_set_terminal_output(logging);
   SAFE_FREE(snapshot);
   if (timed_out)
-    ui_input_timeout_report(30u, "server selection cancelled; specify a server address for unattended use");
+    ui_input_timeout_report(30u, "server selection cancelled; specify a server "
+                                 "address for unattended use");
   return selection;
 }
 
@@ -421,9 +424,10 @@ int ui_mdns_select_live(const ui_mdns_server_t *servers, int count, uint64_t dea
 }
 
 /**
- * @brief This is the handoff point for mdns refresh. Callers fill `mutex`, `stop`, `thread`, `running` before passing
- * it on; consumers read the values during the operation and return ownership only where the member contract explicitly
- * says they do.
+ * @brief This is the handoff point for mdns refresh. Callers fill `mutex`,
+ * `stop`, `thread`, `running` before passing it on; consumers read the values
+ * during the operation and return ownership only where the member contract
+ * explicitly says they do.
  * @brief Get best address for a server
  */
 const char *ui_mdns_get_best_address(const ui_mdns_server_t *server) {

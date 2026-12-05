@@ -9,34 +9,34 @@
 /* Per-client video conversion and audio mixing. Render workers submit media
  * to the shared ACIP scheduler and are joined before connection destruction. */
 
+#include <errno.h>
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
-#include <errno.h>
-#include <math.h>
 
-#include "render.h"
-#include "connections.h"
 #include "client.h"
+#include "connections.h"
 #include "main.h"
-#include "stream.h"
 #include "protocol.h"
-#include <ascii-chat/common.h>
+#include "render.h"
+#include "stream.h"
 #include <ascii-chat/app_callbacks.h>
-#include <options/options.h>
-#include <options/rcu.h> // For RCU-based options access
+#include <ascii-chat/audio/audio.h>
+#include <ascii-chat/audio/mixer.h>
+#include <ascii-chat/audio/opus.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/common/sync.h>
+#include <ascii-chat/network/acip/server.h>
+#include <ascii-chat/network/packet/queue.h>
+#include <ascii-chat/util/format.h>
+#include <ascii-chat/util/fps.h>
+#include <ascii-chat/util/time.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/common/sync.h>
-#include <ascii-chat/network/packet/queue.h>
-#include <ascii-chat/network/acip/server.h>
-#include <ascii-chat/util/time.h>
-#include <ascii-chat/audio/mixer.h>
-#include <ascii-chat/audio/audio.h>
-#include <ascii-chat/audio/opus.h>
-#include <ascii-chat/util/format.h>
-#include <ascii-chat/util/fps.h>
+#include <options/options.h>
+#include <options/rcu.h> // For RCU-based options access
 
 /* ============================================================================
  * Cross-Platform Utility Functions
@@ -94,7 +94,8 @@
  */
 
 // Removed interruptible_usleep - using regular platform_sleep_us instead
-// Sleep interruption isn't needed for small delays and isn't truly possible anyway
+// Sleep interruption isn't needed for small delays and isn't truly possible
+// anyway
 
 /* ============================================================================
  * Per-Client Video Rendering Implementation
@@ -217,8 +218,11 @@ void *client_video_render_thread(void *arg) {
 
   log_debug("Video render thread: client_id=%s, webrtc=%d", thread_client_id, is_webrtc);
 
-  log_debug("[VIDEO_RENDER_THREAD_START] ★★★ LOCK STATE at thread entry for client %s", thread_client_id);
-  // debug_sync_print_state();  // Disabled: causes AddressSanitizer stack-use-after-return crash
+  log_debug("[VIDEO_RENDER_THREAD_START] ★★★ LOCK STATE at thread entry for "
+            "client %s",
+            thread_client_id);
+  // debug_sync_print_state();  // Disabled: causes AddressSanitizer
+  // stack-use-after-return crash
 
   // Wait for client to send terminal capabilities before rendering
   // Without capabilities, convert_composite_to_ascii() will fail
@@ -288,7 +292,8 @@ void *client_video_render_thread(void *arg) {
     should_continue = video_running && active && !shutting_down;
 
     if (!should_continue) {
-      log_debug("Video render thread stopping for client %s (should_continue=false: video_running=%d, active=%d, "
+      log_debug("Video render thread stopping for client %s "
+                "(should_continue=false: video_running=%d, active=%d, "
                 "shutting_down=%d)",
                 thread_client_id, video_running, active, shutting_down);
       break;
@@ -326,7 +331,8 @@ void *client_video_render_thread(void *arg) {
     // Capture timestamp for FPS tracking and frame timestamps
     uint64_t current_time_ns = time_get_ns();
 
-    // Check thread state again before acquiring locks (client might have been destroyed during sleep).
+    // Check thread state again before acquiring locks (client might have been
+    // destroyed during sleep).
     should_continue = atomic_load_bool(&client->video_render_thread_running) && atomic_load_bool(&client->active) && !atomic_load_bool(&client->shutting_down);
     if (!should_continue) {
       break;
@@ -346,7 +352,8 @@ void *client_video_render_thread(void *arg) {
       break;
     }
 
-    // Phase 2 IMPLEMENTED: Generate frame specifically for THIS client using snapshot data
+    // Phase 2 IMPLEMENTED: Generate frame specifically for THIS client using
+    // snapshot data
     size_t frame_size = 0;
 
     // Check if any clients are sending video
@@ -358,18 +365,25 @@ void *client_video_render_thread(void *arg) {
       last_has_sources = has_video_sources;
     }
 
-    log_debug_every(5 * NS_PER_MS_INT, "Video render iteration for client %s: has_video_sources=%d, width=%u, height=%u", thread_client_id, has_video_sources, width_snapshot, height_snapshot);
+    log_debug_every(5 * NS_PER_MS_INT,
+                    "Video render iteration for client %s: "
+                    "has_video_sources=%d, width=%u, height=%u",
+                    thread_client_id, has_video_sources, width_snapshot, height_snapshot);
 
     // Use default dimensions if client dimensions not received
     if (width_snapshot == 0 || height_snapshot == 0) {
-      log_dev_every(5 * NS_PER_MS_INT, "Using default dimensions for client %s (client reported: width=%u, height=%u)", thread_client_id, width_snapshot, height_snapshot);
+      log_dev_every(5 * NS_PER_MS_INT,
+                    "Using default dimensions for client %s (client reported: "
+                    "width=%u, height=%u)",
+                    thread_client_id, width_snapshot, height_snapshot);
       // Use 80x25 as standard terminal size fallback for snapshot/test clients
       width_snapshot = 80;
       height_snapshot = 25;
     }
 
-    // Generate frames for all clients with valid dimensions, regardless of whether other clients are sending video.
-    // This ensures WebSocket snapshot clients (receive-only mode) receive frames even when no other clients are
+    // Generate frames for all clients with valid dimensions, regardless of
+    // whether other clients are sending video. This ensures WebSocket snapshot
+    // clients (receive-only mode) receive frames even when no other clients are
     // sending video.
     int sources_count = 0; // Track number of video sources in this frame
 
@@ -386,7 +400,10 @@ void *client_video_render_thread(void *arg) {
       log_dev("render loop: client=%s fps=%.1f", thread_client_id, gen_fps);
     }
 
-    log_dev_every(5 * NS_PER_MS_INT, "About to call create_mixed_ascii_frame_for_client for client %s with dims %ux%u", thread_client_id, width_snapshot, height_snapshot);
+    log_dev_every(5 * NS_PER_MS_INT,
+                  "About to call create_mixed_ascii_frame_for_client for "
+                  "client %s with dims %ux%u",
+                  thread_client_id, width_snapshot, height_snapshot);
 
     // debug_sync_print_state() is too expensive to call every frame (kills FPS)
 
@@ -406,9 +423,10 @@ void *client_video_render_thread(void *arg) {
       log_dev("render timing: adaptive_sleep=%s frame_create=%s", sleep_str, create_str);
     }
 
-    // Always send frames at configured FPS, even if no external video sources yet
-    // This ensures single-client mode (like testing) still gets continuous frames
-    // The frame data (animated background or test pattern) is still valid content
+    // Always send frames at configured FPS, even if no external video sources
+    // yet This ensures single-client mode (like testing) still gets continuous
+    // frames The frame data (animated background or test pattern) is still
+    // valid content
 
     if (ascii_frame && frame_size > 0) {
       server_send_video(client, &event_workspace, ascii_frame, frame_size, frame_rendering.width, frame_rendering.height, sources_count, &frame_rendering);
@@ -419,9 +437,13 @@ void *client_video_render_thread(void *arg) {
       if (render_rate_elapsed_ns >= NS_PER_SEC_INT) {
         double render_fps = (double)rendered_frames_in_window * NS_PER_SEC_INT / (double)render_rate_elapsed_ns;
         if (render_fps < (double)client_fps * 0.9 || missed_deadlines_in_window > 0) {
-          log_warn("Server video render lagging client=%s fps=%.1f target=%d missed_deadlines=%llu", thread_client_id, render_fps, client_fps, (unsigned long long)missed_deadlines_in_window);
+          log_warn("Server video render lagging client=%s fps=%.1f target=%d "
+                   "missed_deadlines=%llu",
+                   thread_client_id, render_fps, client_fps, (unsigned long long)missed_deadlines_in_window);
         } else {
-          log_debug("Server video render client=%s fps=%.1f target=%d missed_deadlines=0", thread_client_id, render_fps, client_fps);
+          log_debug("Server video render client=%s fps=%.1f target=%d "
+                    "missed_deadlines=0",
+                    thread_client_id, render_fps, client_fps);
         }
         render_rate_window_start_ns = render_rate_now_ns;
         rendered_frames_in_window = 0;
@@ -568,7 +590,8 @@ void *client_audio_render_thread(void *arg) {
     return NULL;
   }
 
-  // Take snapshot of client ID and display name at start to avoid race conditions
+  // Take snapshot of client ID and display name at start to avoid race
+  // conditions
   char thread_client_id[MAX_CLIENT_ID_LEN];
   SAFE_STRNCPY(thread_client_id, client->client_id, sizeof(thread_client_id) - 1);
   char thread_display_name[SERVER_RENDER_THREAD_DISPLAY_NAME_BUFFER_SIZE];
@@ -591,7 +614,8 @@ void *client_audio_render_thread(void *arg) {
   float mix_buffer[OPUS_FRAME_SAMPLES * AUDIO_CHANNELS];
 
   // Opus frame accumulation buffer (OPUS_FRAME_SAMPLES samples = 20ms @ 48kHz)
-  // Opus requires minimum 480 samples, OPUS_FRAME_SAMPLES is optimal for 20ms frames
+  // Opus requires minimum 480 samples, OPUS_FRAME_SAMPLES is optimal for 20ms
+  // frames
   float opus_frame_buffer[(OPUS_FRAME_SAMPLES * AUDIO_CHANNELS)];
   int opus_frame_accumulated = 0;
 
@@ -621,8 +645,9 @@ void *client_audio_render_thread(void *arg) {
       break;
     }
 
-    // Check thread state before acquiring any locks to prevent use-after-destroy.
-    // If we acquire locks after client is being destroyed, we'll crash with SIGSEGV
+    // Check thread state before acquiring any locks to prevent
+    // use-after-destroy. If we acquire locks after client is being destroyed,
+    // we'll crash with SIGSEGV
     should_continue = (((int)atomic_load_bool(&client->audio_render_thread_running) != 0) && ((int)atomic_load_bool(&client->active) != 0) && !atomic_load_bool(&client->shutting_down));
 
     if (!should_continue) {
@@ -671,8 +696,8 @@ void *client_audio_render_thread(void *arg) {
 
     log_debug_every(LOG_RATE_SLOW, "Audio render for client %s: samples_mixed=%d", client_id_snapshot, samples_mixed);
 
-    // Accumulate all samples (including 0 or partial) until we have a full Opus frame
-    // This maintains continuous stream without silence padding
+    // Accumulate all samples (including 0 or partial) until we have a full Opus
+    // frame This maintains continuous stream without silence padding
 
     int space_available = (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS) - opus_frame_accumulated;
     int samples_to_copy = (samples_mixed <= space_available) ? samples_mixed : space_available;
@@ -685,12 +710,14 @@ void *client_audio_render_thread(void *arg) {
 
     // Only encode and send when we have accumulated a full Opus frame
     if (opus_frame_accumulated >= (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS)) {
-      // Encode accumulated Opus frame (OPUS_FRAME_SAMPLES samples = 20ms @ 48kHz)
+      // Encode accumulated Opus frame (OPUS_FRAME_SAMPLES samples = 20ms @
+      // 48kHz)
       uint8_t opus_buffer[AUDIO_OPUS_SERVER_PACKET_CAPACITY]; // Max Opus frame size
 
       int opus_size = (int)opus_codec_encode(opus_encoder, opus_frame_buffer, OPUS_FRAME_SAMPLES * AUDIO_CHANNELS, opus_buffer, sizeof(opus_buffer));
 
-      // DEBUG: Log mix buffer and encoding results to see audio levels being sent
+      // DEBUG: Log mix buffer and encoding results to see audio levels being
+      // sent
       {
         float peak = 0.0f, rms = 0.0f;
         for (int i = 0; i < (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS); i++) {
@@ -700,19 +727,23 @@ void *client_audio_render_thread(void *arg) {
           rms += opus_frame_buffer[i] * opus_frame_buffer[i];
         }
         rms = sqrtf(rms / (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS));
-        // NOTE: server_audio_frame_count is now per-thread (not static), so each client thread has its own counter
+        // NOTE: server_audio_frame_count is now per-thread (not static), so
+        // each client thread has its own counter
         server_audio_frame_count++;
         if (server_audio_frame_count <= 5 || server_audio_frame_count % 20 == 0) {
-          // Log first 4 samples to verify they look like valid audio (not NaN/Inf/garbage)
+          // Log first 4 samples to verify they look like valid audio (not
+          // NaN/Inf/garbage)
           log_dev_every(4500 * US_PER_MS_INT,
-                        "Server audio frame #%d for client %s: samples_mixed=%d, Peak=%.6f, RMS=%.6f, opus_size=%d, "
+                        "Server audio frame #%d for client %s: "
+                        "samples_mixed=%d, Peak=%.6f, RMS=%.6f, opus_size=%d, "
                         "first4=[%.4f,%.4f,%.4f,%.4f]",
                         server_audio_frame_count, client_id_snapshot, samples_mixed, peak, rms, opus_size, opus_frame_buffer[0], opus_frame_buffer[1], opus_frame_buffer[2], opus_frame_buffer[3]);
         }
       }
 
-      // Always reset accumulation buffer after attempting to encode - we've consumed these samples
-      // If we don't reset, new audio samples would be dropped while stale data sits in the buffer
+      // Always reset accumulation buffer after attempting to encode - we've
+      // consumed these samples If we don't reset, new audio samples would be
+      // dropped while stale data sits in the buffer
       opus_frame_accumulated = 0;
 
       if (opus_size <= 0) {
@@ -720,24 +751,29 @@ void *client_audio_render_thread(void *arg) {
       } else {
         // Wrap Opus data in proper batch packet format for client parsing:
         // Header: sample_rate (4B) + frame_duration (4B) + frame_count (4B)
-        // Frame sizes: frame_count * 2B (one uint16 per frame with Opus data size)
-        // Opus data: raw encoded audio
+        // Frame sizes: frame_count * 2B (one uint16 per frame with Opus data
+        // size) Opus data: raw encoded audio
 
-        // Fixed values for Opus encoding (standard 48kHz, OPUS_FRAME_SAMPLES samples per frame = 20ms)
+        // Fixed values for Opus encoding (standard 48kHz, OPUS_FRAME_SAMPLES
+        // samples per frame = 20ms)
         const uint32_t sample_rate = AUDIO_SAMPLE_RATE;
-        const uint32_t frame_duration = CLIENT_AUDIO_PIPELINE_FRAME_MS; // milliseconds (OPUS_FRAME_SAMPLES samples / 48kHz = 20ms)
+        const uint32_t frame_duration = CLIENT_AUDIO_PIPELINE_FRAME_MS; // milliseconds (OPUS_FRAME_SAMPLES
+                                                                        // samples / 48kHz = 20ms)
         const uint32_t frame_count = 1;                                 // one Opus frame per packet
         const uint16_t frame_size = (uint16_t)opus_size;
 
         // Calculate total packet size: 16-byte header + frame_sizes + opus data
-        const size_t header_size = 16; // 4 uint32s (sample_rate, frame_duration, frame_count, reserved)
+        const size_t header_size = 16; // 4 uint32s (sample_rate,
+                                       // frame_duration, frame_count, reserved)
         const size_t frame_sizes_size = (size_t)frame_count * sizeof(uint16_t);
         const size_t total_packet_size = header_size + frame_sizes_size + (size_t)opus_size;
 
         // Allocate buffer for the complete packet
         uint8_t *packet_buffer = SAFE_MALLOC(total_packet_size, uint8_t *);
         if (!packet_buffer) {
-          log_error("Failed to allocate Opus batch packet buffer for client %s (size=%zu)", client_id_snapshot, total_packet_size);
+          log_error("Failed to allocate Opus batch packet buffer for client %s "
+                    "(size=%zu)",
+                    client_id_snapshot, total_packet_size);
         } else {
           // Build header in network byte order
           uint8_t *ptr = packet_buffer;
@@ -778,15 +814,18 @@ void *client_audio_render_thread(void *arg) {
           if (result != ASCIICHAT_OK) {
             log_debug_every(US_PER_SEC_INT, "Failed to queue Opus audio for client %s", client_id_snapshot);
           } else {
-            // FPS tracking - audio packet successfully queued (handles lag detection and periodic reporting)
+            // FPS tracking - audio packet successfully queued (handles lag
+            // detection and periodic reporting)
             fps_frame_ns(&audio_fps_tracker, time_get_ns(), "audio packet queued");
           }
 
-          // Free the allocated packet buffer after queuing (packet_queue_push_copy copies data)
+          // Free the allocated packet buffer after queuing
+          // (packet_queue_push_copy copies data)
           SAFE_FREE(packet_buffer);
         }
       }
-      // NOTE: opus_frame_accumulated is already reset at line 928 after encode attempt
+      // NOTE: opus_frame_accumulated is already reset at line 928 after encode
+      // attempt
     }
 
     // Audio mixing rate limiting using adaptive sleep system.
@@ -885,7 +924,8 @@ void *client_audio_render_thread(void *arg) {
  * @note Mutexes must be destroyed by stop_client_render_threads()
  * @note Thread handles must be joined before client destruction
  *
- * @warning Partial initialization is not supported - complete success or failure
+ * @warning Partial initialization is not supported - complete success or
+ * failure
  * @see stop_client_render_threads() For cleanup implementation
  */
 
@@ -901,8 +941,9 @@ int create_client_render_threads(server_context_t *server_ctx, client_info_t *cl
   log_debug("Creating render threads for client %s", client->client_id);
 #endif
 
-  // NOTE: Mutexes are already initialized in add_client() before any threads start
-  // This prevents race conditions where receive thread tries to use uninitialized mutexes
+  // NOTE: Mutexes are already initialized in add_client() before any threads
+  // start This prevents race conditions where receive thread tries to use
+  // uninitialized mutexes
 
   // Initialize render thread control flags
   // IMPORTANT: Set to true BEFORE creating thread to avoid race condition

@@ -14,16 +14,16 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define SESSION_HELP_ENTRY_CAPACITY 40
 
+#include <ascii-chat/common.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/tui/session.h>
 #include <ascii-chat/tui/shortcuts.h>
 #include <ascii-chat/ui/help_menu.h>
-#include <ascii-chat/tui/session.h>
-#include <ascii-chat/common.h>
-#include <options/options.h>
-#include <ascii-chat/log/log.h>
 #include <ascii-chat/util/display.h>
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/util/utf8.h>
 #include <ascii-chat/video/rgba/color_filter.h>
+#include <options/options.h>
 #include <stdio.h>
 #include <string.h>
 /* Color codes for enabled/disabled settings */
@@ -36,7 +36,8 @@ void ui_session_help_free(char *text) {
 
 /* ============================================================================
  * Keyboard Help Rendering
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Build a volume bar graph string

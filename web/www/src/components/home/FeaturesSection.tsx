@@ -23,8 +23,8 @@ export default function FeaturesSection({
             📺 Terminal Video calls
           </Heading>
           <p className="text-gray-300">
-            Webcam video over tcp/ip rendered as ASCII art in real-time. Works
-            in any terminal-rxvt-unicode, iTerm, Kitty, even SSH sessions.
+            Webcam video over tcp/ip rendered as ASCII art in real-time. Works in any terminal-rxvt-unicode, iTerm,
+            Kitty, even SSH sessions.
           </p>
         </div>
 
@@ -36,9 +36,8 @@ export default function FeaturesSection({
             🔒 End-to-End Encryption
           </Heading>
           <p className="text-gray-300">
-            Ed25519 authentication with X25519 key exchange. Your video and
-            audio never leave the secure tunnel between peers. SSH and GPG key
-            supported. GitHub and GitLab integrations.
+            Ed25519 authentication with X25519 key exchange. Your video and audio never leave the secure tunnel between
+            peers. SSH and GPG key supported. GitHub and GitLab integrations.
           </p>
         </div>
 
@@ -50,9 +49,8 @@ export default function FeaturesSection({
             🎤 Voice Chat
           </Heading>
           <p className="text-gray-300">
-            Real-time audio with Opus encoding. Talk while you see each other's
-            ASCII faces. WebRTC AEC3 echo cancellation integration. Multi-client
-            audio mixing supported.
+            Real-time audio with Opus encoding. Talk while you see each other's ASCII faces. WebRTC AEC3 echo
+            cancellation integration. Multi-client audio mixing supported.
           </p>
         </div>
 
@@ -68,8 +66,8 @@ export default function FeaturesSection({
             <code className="text-pink-400 bg-gray-950 px-2 py-1 rounded">
               {sessionStrings[1]}
             </code>{" "}
-            that users can connect with connection and NAT traversal is
-            transparently handled. Support for UPnP, WebRTC, and mDNS.
+            that users can connect with connection and NAT traversal is transparently handled. Support for UPnP, WebRTC,
+            and mDNS.
           </p>
         </div>
 
@@ -81,8 +79,8 @@ export default function FeaturesSection({
             👥 3+ Person Conference Calls
           </Heading>
           <p className="text-gray-300">
-            3+ people can join the same session. Video grid layout automatically
-            adjusts. Like Zoom or Google Hangouts, but in your terminal.
+            3+ people can join the same session. Video grid layout automatically adjusts. Like Zoom or Google Hangouts,
+            but in your terminal.
           </p>
         </div>
 
@@ -94,8 +92,7 @@ export default function FeaturesSection({
             🎨 Customizable Rendering
           </Heading>
           <p className="text-gray-300">
-            Choose ASCII palettes, color modes (mono/16/256/truecolor), and
-            rendering styles and modes.
+            Choose ASCII palettes, color modes (mono/16/256/truecolor), and rendering styles and modes.
           </p>
         </div>
       </div>

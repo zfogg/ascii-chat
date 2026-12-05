@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>md_docs_2networking-runtime(3)</title>
   </head>
@@ -62,16 +62,13 @@
           md_docs_2networking-runtime - Connection ownership and execution
         </p>
         <p class="Pp">
-          <b>network_connection_t</b
-          ><b>
+          <b>network_connection_t</b><b>
             owns a transport, framing state, deadlines, and connection security
-            storage. </b
-          ><b>network_server_t</b
-          ><b>
+            storage.
+          </b><b>network_server_t</b><b>
             owns listeners, accepted connections, and their execution workers.
             Media servers, ACDS, and native session hosts supply application
-            callbacks through the same interface.</b
-          >
+            callbacks through the same interface.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -83,41 +80,35 @@
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          <b>network_connection_open()</b
-          ><b>
+          <b>network_connection_open()</b><b>
             resolves and establishes an outbound endpoint. Its optional
             configuration carries the caller's timeout and cancellation
             callback/data through TCP and WebSocket establishment; application
-            shutdown is checked as well. </b
-          ><b>network_connection_run()</b
-          ><b>
+            shutdown is checked as well.
+          </b><b>network_connection_run()</b><b>
             drives packet callbacks on its controlling worker. An established
             authenticated peer can be adopted by a server or an outbound owner
-            without repeating the peer's cryptographic negotiation.</b
-          >
+            without repeating the peer's cryptographic negotiation.</b>
         </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Application_callbacks">
           <a class="permalink" href="#Application_callbacks"
-            >Application callbacks</a
-          >
+          >Application callbacks</a>
         </h1>
         <p class="Pp">
           Callback Ownership contract open Allocate application state and attach
           it to the connection. A failure still enters teardown.
-          <b>Packet Types</b
-          ><b>
+          <b>Packet Types</b><b>
             Borrow the decoded payload until return. Return a terminal
-            protocol/application error to close. </b
-          >closing<b>
+            protocol/application error to close.
+          </b>closing<b>
             Stop and join application producers before transport destruction.
-            Must permit retry after a failed join. </b
-          >closed<b>
+            Must permit retry after a failed join.
+          </b>closed<b>
             Release application state after transport callbacks have drained.
-            Called once.</b
-          >
+            Called once.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -139,8 +130,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Protocol_and_media_behavior">
           <a class="permalink" href="#Protocol_and_media_behavior"
-            >Protocol and media behavior</a
-          >
+          >Protocol and media behavior</a>
         </h1>
         <p class="Pp">
           The media and discovery negotiation profiles preserve their existing
@@ -168,10 +158,10 @@
           peers to keep connectivity checks on loopback. This also avoids host
           firewall or local-network permissions affecting loopback tests.
           tests/python/integration/discovery/test_discovery_webrtc.py verifies
-          both selected ICE candidates and received media; --<b>Audio</b
-          ><b> additionally verifies stereo packet sizes, and </b>--ipv6<b>
-            selects IPv6 loopback for ICE while signaling stays on IPv4.</b
-          >
+          both selected ICE candidates and received media; --<b>Audio</b><b>
+            additionally verifies stereo packet sizes, and
+          </b>--ipv6<b>
+            selects IPv6 loopback for ICE while signaling stays on IPv4.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">

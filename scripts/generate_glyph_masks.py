@@ -4,16 +4,17 @@
 Run with Pillow installed and the DejaVu Sans Mono 2.37 TTF:
   uv run --frozen python scripts/generate_glyph_masks.py path/to/DejaVuSansMono.ttf > lib/video/ascii/glyph_masks.h
 """
+
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
 font = ImageFont.truetype(sys.argv[1], 24)
-print('''/* Coverage masks generated from DejaVu Sans Mono 2.37 at 24 px.
+print("""/* Coverage masks generated from DejaVu Sans Mono 2.37 at 24 px.
  * See DEJAVU-LICENSE for the font license. */
 #pragma once
 #include <stdint.h>
 // clang-format off
-static const uint8_t glyph_masks[95][16] = {''')
+static const uint8_t glyph_masks[95][16] = {""")
 max_sum = 0
 fine_masks = []
 for codepoint in range(32, 127):

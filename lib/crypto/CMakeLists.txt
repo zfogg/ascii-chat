@@ -39,25 +39,22 @@ set(CRYPTO_SRCS
 
 # Third-party code properties
 set_source_files_properties(
-    ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/src/openbsd-compat/bcrypt_pbkdf.c
-    ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/src/openbsd-compat/blowfish.c
-    PROPERTIES COMPILE_FLAGS "-Wno-sizeof-array-div"
-    DIRECTORY ${CMAKE_SOURCE_DIR}
-)
+  ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/src/openbsd-compat/bcrypt_pbkdf.c
+  ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/src/openbsd-compat/blowfish.c
+  PROPERTIES COMPILE_FLAGS "-Wno-sizeof-array-div"
+  DIRECTORY ${CMAKE_SOURCE_DIR})
 
 set_source_files_properties(
-    ${CMAKE_SOURCE_DIR}/lib/crypto/sha1.c
-    ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/src/openbsd-compat/bcrypt_pbkdf.c
-    ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/src/openbsd-compat/blowfish.c
-    ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/src/sodium_bcrypt_pbkdf.c
-    PROPERTIES SKIP_LINTING ON
-    DIRECTORY ${CMAKE_SOURCE_DIR}
-)
+  ${CMAKE_SOURCE_DIR}/lib/crypto/sha1.c
+  ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/src/openbsd-compat/bcrypt_pbkdf.c
+  ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/src/openbsd-compat/blowfish.c
+  ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/src/sodium_bcrypt_pbkdf.c
+  PROPERTIES SKIP_LINTING ON
+  DIRECTORY ${CMAKE_SOURCE_DIR})
 
 set_source_files_properties(
-    ${CMAKE_SOURCE_DIR}/lib/crypto/sha1.c
-    PROPERTIES COMPILE_FLAGS "-fno-sanitize=all"
-    DIRECTORY ${CMAKE_SOURCE_DIR}
-)
+  ${CMAKE_SOURCE_DIR}/lib/crypto/sha1.c
+  PROPERTIES COMPILE_FLAGS "-fno-sanitize=all"
+  DIRECTORY ${CMAKE_SOURCE_DIR})
 
 set(CRYPTO_SRCS ${CRYPTO_SRCS} PARENT_SCOPE)

@@ -1,7 +1,8 @@
 /**
  * @file crypto/keys/ssh_keys.c
  * @ingroup keys
- * @brief 🔐 SSH key parsing and management for RSA, ECDSA, and Ed25519 key types
+ * @brief 🔐 SSH key parsing and management for RSA, ECDSA, and Ed25519 key
+ * types
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -14,27 +15,27 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define SSH_BCRYPT_SALT_SIZE 16
 
-#include <recast/defer.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/tui/notice.h>
+#include <recast/defer.h>
 
-#include <ascii-chat/crypto/crypto.h> // Includes <sodium.h>
-#include <ascii-chat/crypto/ssh/ssh_keys.h>
-#include <libplatform/filesystem.h>
-#include <ascii-chat/crypto/regex.h>
-#include <ascii-chat/common.h>
-#include <ascii-chat/asciichat_errno.h>
-#include <ascii-chat/util/password.h>
-#include <ascii-chat/util/string.h>
-#include <ascii-chat/util/path.h>
-#include <ascii-chat/util/bytes.h>
-#include <ascii-chat/crypto/ssh/ssh_agent.h>
-#include <ascii-chat/crypto/gpg/gpg.h> // For GPG agent signing support
 #include <ascii-chat-deps/bearssl/inc/bearssl.h>
 #include <ascii-chat-deps/libsodium-bcrypt-pbkdf/include/sodium_bcrypt_pbkdf.h>
-#include <string.h>
+#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/crypto/crypto.h>  // Includes <sodium.h>
+#include <ascii-chat/crypto/gpg/gpg.h> // For GPG agent signing support
+#include <ascii-chat/crypto/regex.h>
+#include <ascii-chat/crypto/ssh/ssh_agent.h>
+#include <ascii-chat/crypto/ssh/ssh_keys.h>
+#include <ascii-chat/util/bytes.h>
+#include <ascii-chat/util/password.h>
+#include <ascii-chat/util/path.h>
+#include <ascii-chat/util/string.h>
+#include <libplatform/filesystem.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 
 #ifndef _WIN32
@@ -102,7 +103,8 @@ static asciichat_error_t decrypt_openssh_private_key(const uint8_t *encrypted_bl
     // AES-256-CTR decryption using BearSSL
     // OpenSSH derives a full 16-byte IV from bcrypt_pbkdf
     // BearSSL expects: 12-byte nonce + 4-byte counter (big-endian uint32)
-    // We split the 16-byte IV: first 12 bytes as nonce, last 4 bytes as initial counter
+    // We split the 16-byte IV: first 12 bytes as nonce, last 4 bytes as initial
+    // counter
     br_aes_ct_ctr_keys aes_ctx;
     br_aes_ct_ctr_init(&aes_ctx, key, key_size);
 
@@ -222,9 +224,10 @@ typedef struct {
   uint8_t bcrypt_salt[SSH_BCRYPT_SALT_SIZE];
   uint8_t ed25519_pubkey[ED25519_PUBLIC_KEY_SIZE];
   /**
-   * @brief The useful part of ssh private key parse is in `file_content`, `key_blob`, `key_blob_len`, `offset`:
-   * together they describe what is pending, who owns it, and how much data is valid. Keep the object with its parent
-   * operation and use the parent cleanup path.
+   * @brief The useful part of ssh private key parse is in `file_content`,
+   * `key_blob`, `key_blob_len`, `offset`: together they describe what is
+   * pending, who owns it, and how much data is valid. Keep the object with its
+   * parent operation and use the parent cleanup path.
    */
 } ssh_private_key_parse_t;
 
@@ -263,14 +266,18 @@ static bool ssh_private_key_from_agent(const char *key_path, private_key_t *key_
       if (parse_ssh_ed25519_line(pub_line, pub_key.key) == ASCIICHAT_OK) {
         // Check if this key is in ssh-agent
         if (ssh_agent_has_key(&pub_key)) {
-          log_dev("Key found in ssh-agent - using cached key (no password required)");
+          log_dev("Key found in ssh-agent - using cached key (no password "
+                  "required)");
           // Key is in agent, we can use it
           memset(key_out, 0, sizeof(*key_out));
           key_out->type = KEY_TYPE_ED25519;
           key_out->use_ssh_agent = true;
-          memcpy(key_out->key.ed25519 + 32, pub_key.key, CRYPTO_PUBLIC_KEY_SIZE); // Copy public key to second half
-          memcpy(key_out->public_key, pub_key.key, ED25519_PUBLIC_KEY_SIZE);      // Also store in public_key field
-          // Note: We don't have the private key seed, but ssh-agent will sign for us
+          memcpy(key_out->key.ed25519 + 32, pub_key.key,
+                 CRYPTO_PUBLIC_KEY_SIZE); // Copy public key to second half
+          memcpy(key_out->public_key, pub_key.key,
+                 ED25519_PUBLIC_KEY_SIZE); // Also store in public_key field
+          // Note: We don't have the private key seed, but ssh-agent will sign
+          // for us
           return true;
         } else {
           log_debug("Key not found in ssh-agent - will decrypt from file");
@@ -355,9 +362,10 @@ static asciichat_error_t ssh_private_key_decode_pem(ssh_private_key_parse_t *sta
 
 static asciichat_error_t ssh_private_key_read_header(ssh_private_key_parse_t *state, const char *key_path) {
   // Parse the OpenSSH private key structure
-  // Format: [4 bytes: magic] [4 bytes: ciphername length] [ciphername] [4 bytes: kdfname length] [kdfname]
-  //         [4 bytes: kdfoptions length] [kdfoptions] [4 bytes: num keys] [4 bytes: pubkey length] [pubkey]
-  //         [4 bytes: privkey length] [privkey]
+  // Format: [4 bytes: magic] [4 bytes: ciphername length] [ciphername] [4
+  // bytes: kdfname length] [kdfname]
+  //         [4 bytes: kdfoptions length] [kdfoptions] [4 bytes: num keys] [4
+  //         bytes: pubkey length] [pubkey] [4 bytes: privkey length] [privkey]
 
   if (state->key_blob_len < 15) {
     ssh_private_key_cleanup(state);
@@ -529,8 +537,9 @@ static asciichat_error_t ssh_private_key_read_password(ssh_private_key_parse_t *
 static asciichat_error_t ssh_private_key_decrypt(ssh_private_key_parse_t *state, const char *key_path) {
   // Native OpenSSH key decryption using bcrypt_pbkdf + BearSSL AES
 
-  // Skip past the unencrypted public key section to get to encrypted private keys
-  // Format: [num_keys:4][pubkey_len:4][pubkey:N]...[encrypted_len:4][encrypted:N]
+  // Skip past the unencrypted public key section to get to encrypted private
+  // keys Format:
+  // [num_keys:4][pubkey_len:4][pubkey:N]...[encrypted_len:4][encrypted:N]
 
   // Read num_keys
   if (state->offset + 4 > state->key_blob_len) {
@@ -587,7 +596,8 @@ static asciichat_error_t ssh_private_key_decrypt(ssh_private_key_parse_t *state,
   state->decrypted_blob = NULL;
   state->decrypted_blob_len = 0;
 
-  // Note: decrypt_openssh_private_key derives IV from bcrypt_pbkdf, not from encrypted data
+  // Note: decrypt_openssh_private_key derives IV from bcrypt_pbkdf, not from
+  // encrypted data
   asciichat_error_t decrypt_result = decrypt_openssh_private_key(encrypted_blob, encrypted_data_len, state->password, state->bcrypt_salt, state->salt_len, state->bcrypt_rounds, state->ciphername,
                                                                  &state->decrypted_blob, &state->decrypted_blob_len);
 
@@ -623,7 +633,8 @@ static asciichat_error_t ssh_private_key_read_decrypted_type(ssh_private_key_par
   }
 
   // Parse the decrypted private key structure manually
-  // Format after checkints: [keytype:string][pubkey:string][privkey:string][comment:string][padding:N]
+  // Format after checkints:
+  // [keytype:string][pubkey:string][privkey:string][comment:string][padding:N]
   state->dec_offset = 8; // Skip checkints
 
   // Read keytype length
@@ -699,8 +710,10 @@ static asciichat_error_t ssh_private_key_read_decrypted_material(ssh_private_key
   // Populate key_out (ed25519_sk contains: 32-byte seed + 32-byte public key)
   memset(key_out, 0, sizeof(*key_out));
   key_out->type = KEY_TYPE_ED25519;
-  memcpy(key_out->key.ed25519, ed25519_sk, ED25519_SEED_SIZE);           // Seed (first 32 bytes)
-  memcpy(key_out->key.ed25519 + 32, ed25519_sk + 32, ED25519_SEED_SIZE); // Public key (next 32 bytes)
+  memcpy(key_out->key.ed25519, ed25519_sk,
+         ED25519_SEED_SIZE); // Seed (first 32 bytes)
+  memcpy(key_out->key.ed25519 + 32, ed25519_sk + 32,
+         ED25519_SEED_SIZE); // Public key (next 32 bytes)
   memcpy(key_out->public_key, ed25519_pk, sizeof(ed25519_pk));
   SAFE_STRNCPY(key_out->key_comment, "ssh-ed25519", sizeof(key_out->key_comment) - 1);
   sodium_memzero(ed25519_sk, sizeof(ed25519_sk));
@@ -717,9 +730,11 @@ static void ssh_private_key_cache_in_agent(const char *key_path, const private_k
   log_debug("Attempting to add decrypted key to ssh-agent");
   asciichat_error_t agent_result = ssh_agent_add_key(key_out, key_path);
   if (agent_result == ASCIICHAT_OK) {
-    log_debug("Successfully added key to ssh-agent - password will not be required on next run");
+    log_debug("Successfully added key to ssh-agent - password will not be "
+              "required on next run");
   } else {
-    // Non-fatal: key is already decrypted and loaded, just won't be cached in agent
+    // Non-fatal: key is already decrypted and loaded, just won't be cached in
+    // agent
     log_warn("Failed to add key to ssh-agent (non-fatal): %s", asciichat_error_format(NULL, agent_result));
     log_warn("You can manually add it with: ssh-add %s", key_path);
   }
@@ -818,7 +833,10 @@ static asciichat_error_t ssh_private_key_read_public(ssh_private_key_parse_t *st
   // For Ed25519, the public key should be 32 bytes, but let's be more flexible
   if (pubkey_data_len < 32) {
     ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "OpenSSH public key data too small (%u bytes, expected at least 32): %s", pubkey_data_len, key_path);
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "OpenSSH public key data too small (%u bytes, expected at "
+                     "least 32): %s",
+                     pubkey_data_len, key_path);
   }
 
   // Read Ed25519 public key (first 32 bytes) for validation
@@ -831,9 +849,9 @@ static asciichat_error_t ssh_private_key_read_public(ssh_private_key_parse_t *st
   state->offset += pubkey_data_len; // Skip the entire public key data
 
   // Skip the rest of the public key data to get to the private key
-  // We've already parsed: 4 (key_type_len) + 11 (ssh-ed25519) + 4 (pubkey_data_len) + 32 (key) = 51 bytes
-  // So we need to skip the remaining pubkey_len - 51 bytes
-  // Check for underflow before subtraction
+  // We've already parsed: 4 (key_type_len) + 11 (ssh-ed25519) + 4
+  // (pubkey_data_len) + 32 (key) = 51 bytes So we need to skip the remaining
+  // pubkey_len - 51 bytes Check for underflow before subtraction
   if (pubkey_len >= 51) {
     size_t remaining_pubkey = pubkey_len - 51;
     if (remaining_pubkey > 0) {
@@ -859,9 +877,10 @@ static asciichat_error_t ssh_private_key_read_private_header(ssh_private_key_par
   }
 
   // Parse the private key structure
-  // Format: [4 bytes: checkint1] [4 bytes: checkint2] [4 bytes: key type length] [key type]
-  //         [4 bytes: public key length] [public key] [4 bytes: private key length] [private key]
-  //         [4 bytes: comment length] [comment]
+  // Format: [4 bytes: checkint1] [4 bytes: checkint2] [4 bytes: key type
+  // length] [key type]
+  //         [4 bytes: public key length] [public key] [4 bytes: private key
+  //         length] [private key] [4 bytes: comment length] [comment]
 
   if (privkey_len < 8) {
     ssh_private_key_cleanup(state);
@@ -924,8 +943,8 @@ static asciichat_error_t ssh_private_key_read_private(ssh_private_key_parse_t *s
     return SET_ERRNO(ERROR_CRYPTO_KEY, "OpenSSH private key truncated at privkey data: %s", key_path);
   }
 
-  // The private key data should be at least 64 bytes (32 bytes private key + 32 bytes public key)
-  // But OpenSSH format may have additional data
+  // The private key data should be at least 64 bytes (32 bytes private key + 32
+  // bytes public key) But OpenSSH format may have additional data
   if (privkey_data_len < 64) {
     ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY, "OpenSSH private key data length is %u (expected at least 64): %s", privkey_data_len, key_path);
@@ -936,9 +955,10 @@ static asciichat_error_t ssh_private_key_read_private(ssh_private_key_parse_t *s
   memcpy(ed25519_privkey, state->key_blob + state->offset, sizeof(ed25519_privkey));
 
   // Verify the public key matches
-  // The public key in the privkey section is raw Ed25519, while the one in pubkey section is SSH format
-  // We need to compare the raw public key from privkey with the raw public key extracted from pubkey
-  // Use constant-time comparison for cryptographic material
+  // The public key in the privkey section is raw Ed25519, while the one in
+  // pubkey section is SSH format We need to compare the raw public key from
+  // privkey with the raw public key extracted from pubkey Use constant-time
+  // comparison for cryptographic material
   if (sodium_memcmp(state->key_blob + state->offset + 32, state->ed25519_pubkey, 32) != 0) {
     ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY, "OpenSSH private key public key mismatch: %s", key_path);
@@ -950,7 +970,8 @@ static asciichat_error_t ssh_private_key_read_private(ssh_private_key_parse_t *s
 
   // Store the actual private key (seed + public key = 64 bytes)
   // Ed25519 private key format: [32 bytes seed][32 bytes public key]
-  memcpy(key_out->key.ed25519, ed25519_privkey, CRYPTO_PUBLIC_KEY_SIZE); // Store the seed (first 32 bytes)
+  memcpy(key_out->key.ed25519, ed25519_privkey,
+         CRYPTO_PUBLIC_KEY_SIZE); // Store the seed (first 32 bytes)
   memcpy(key_out->key.ed25519 + 32, state->ed25519_pubkey,
          ED25519_PUBLIC_KEY_SIZE); // Store the public key (next 32 bytes)
 
@@ -973,7 +994,8 @@ asciichat_error_t parse_ssh_private_key(const char *key_path, private_key_t *key
     return ASCIICHAT_OK;
 #endif
 
-  // Each stage retains the existing failure cleanup; later stages run only on success.
+  // Each stage retains the existing failure cleanup; later stages run only on
+  // success.
   ssh_private_key_parse_t state = {0};
   asciichat_error_t result = ssh_private_key_read_file(&state, key_path);
   if (result != ASCIICHAT_OK)
@@ -1037,7 +1059,8 @@ asciichat_error_t validate_ssh_key_file(const char *key_path) {
     return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot read key file: %s", key_path);
   }
 
-  // Check if this is an SSH key file or GPG armored key by looking for the header
+  // Check if this is an SSH key file or GPG armored key by looking for the
+  // header
   char header[BUFFER_SIZE_SMALL];
   bool is_valid_key_file = false;
   size_t header_len = fread(header, 1, sizeof(header) - 1, test_file);
@@ -1063,7 +1086,10 @@ asciichat_error_t validate_ssh_key_file(const char *key_path) {
   struct stat st;
   if (stat(validated_path, &st) == 0) {
     if ((st.st_mode & SSH_KEY_PERMISSIONS_MASK) != 0) {
-      NOTICE(DANGER, "UNSAFE PRIVATE KEY PERMISSIONS", "SSH key file %s has overly permissive permissions: %o.\nRun chmod 600 on this key file before retrying.", key_path, st.st_mode & 0777);
+      NOTICE(DANGER, "UNSAFE PRIVATE KEY PERMISSIONS",
+             "SSH key file %s has overly permissive permissions: %o.\nRun "
+             "chmod 600 on this key file before retrying.",
+             key_path, st.st_mode & 0777);
       return SET_ERRNO(ERROR_CRYPTO_KEY, "SSH key file has overly permissive permissions: %s", key_path);
     }
   }
@@ -1125,7 +1151,8 @@ asciichat_error_t ed25519_sign_message(const private_key_t *key, const uint8_t *
     log_debug("GPG agent connection result: %d", agent_sock);
 
     if (agent_sock < 0) {
-      log_debug("GPG agent not available, falling back to gpg --detach-sign for signing");
+      log_debug("GPG agent not available, falling back to gpg --detach-sign "
+                "for signing");
 
       // Extract GPG key ID from key comment ("GPG key <key_id>")
       const char *key_id_prefix = "GPG key ";
@@ -1149,7 +1176,8 @@ asciichat_error_t ed25519_sign_message(const private_key_t *key, const uint8_t *
         return SET_ERRNO(ERROR_CRYPTO, "GPG fallback signing failed (both agent and gpg command failed)");
       }
 
-      log_debug("Successfully signed message with gpg --detach-sign fallback (64 bytes)");
+      log_debug("Successfully signed message with gpg --detach-sign fallback "
+                "(64 bytes)");
       return ASCIICHAT_OK;
     }
 
@@ -1219,10 +1247,12 @@ asciichat_error_t ed25519_verify_signature(const uint8_t public_key[ED25519_PUBL
 
 #ifndef EMSCRIPTEN_BUILD
   // If standard verification fails, try GPG fallback (for GPG-signed messages)
-  // Use provided gpg_key_id if available, otherwise check environment variable (for tests)
+  // Use provided gpg_key_id if available, otherwise check environment variable
+  // (for tests)
   const char *key_id_to_use = gpg_key_id;
   size_t key_id_len = key_id_to_use ? strlen(key_id_to_use) : 0;
-  // Accept 8, 16, or 40 character GPG key IDs (short, long, or full fingerprint)
+  // Accept 8, 16, or 40 character GPG key IDs (short, long, or full
+  // fingerprint)
   bool valid_key_id = (key_id_len == 8 || key_id_len == 16 || key_id_len == 40);
 
   if (!valid_key_id) {

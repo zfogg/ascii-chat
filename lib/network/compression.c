@@ -1,17 +1,18 @@
 /**
  * @file compression.c
  * @ingroup compression
- * @brief 🗜️ Fast zstd compression/decompression utilities for network payload optimization
+ * @brief 🗜️ Fast zstd compression/decompression utilities for network payload
+ * optimization
  */
 
-#include <zstd.h>
-#include <ascii-chat/otel.h>
-#include <ascii-chat/buffer.h>
-#include <string.h>
-#include <ascii-chat/network/compression.h>
-#include <ascii-chat/common.h>
-#include <recast/defer.h>
 #include <ascii-chat/asciichat_errno.h> // For asciichat_errno system
+#include <ascii-chat/buffer.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/network/compression.h>
+#include <ascii-chat/otel.h>
+#include <recast/defer.h>
+#include <string.h>
+#include <zstd.h>
 
 static void compression_measure(size_t input, size_t output, bool compressing) {
   ascii_otel_metric(compressing ? ASCII_OTEL_METRIC_COMPRESS_INPUT : ASCII_OTEL_METRIC_DECOMPRESS_INPUT, (double)input);
@@ -33,7 +34,10 @@ asciichat_error_t compress_data(const void *input, size_t input_size, void **out
   ASCII_OTEL_ATTR_INT("compression.level", compression_level);
   ASCII_OTEL_ATTR_INT("compression.input.size", (int64_t)input_size);
   if (!input || input_size == 0 || !output || !output_size) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: input=%p, input_size=%zu, output=%p, output_size=%p", input, input_size, output, output_size);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid parameters: input=%p, input_size=%zu, output=%p, "
+                     "output_size=%p",
+                     input, input_size, output, output_size);
   }
 
   // Validate compression level (1-9 for real-time streaming)
@@ -45,7 +49,8 @@ asciichat_error_t compress_data(const void *input, size_t input_size, void **out
   size_t compressed_size = ZSTD_compressBound(input_size);
 
   // Sanity check ZSTD_compressBound result
-  // ZSTD_compressBound returns 0 for errors or very large values for huge inputs
+  // ZSTD_compressBound returns 0 for errors or very large values for huge
+  // inputs
   if (compressed_size == 0 || compressed_size > 256 * 1024 * 1024) { // Max 256MB compressed buffer
     return SET_ERRNO(ERROR_INVALID_PARAM, "ZSTD_compressBound returned unreasonable size: %zu for input %zu", compressed_size, input_size);
   }
@@ -83,7 +88,10 @@ asciichat_error_t decompress_data(const void *input, size_t input_size, void *ou
   ASCII_OTEL_ATTR_INT("compression.input.size", (int64_t)input_size);
   ASCII_OTEL_ATTR_INT("compression.output.capacity", (int64_t)output_size);
   if (!input || input_size == 0 || !output || output_size == 0) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: input=%p, input_size=%zu, output=%p, output_size=%zu", input, input_size, output, output_size);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid parameters: input=%p, input_size=%zu, output=%p, "
+                     "output_size=%zu",
+                     input, input_size, output, output_size);
   }
 
   size_t ret = ZSTD_decompress(output, output_size, input, input_size);

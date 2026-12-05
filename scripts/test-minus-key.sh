@@ -9,8 +9,8 @@ _repo_root=$(git rev-parse --show-toplevel)
 cd "$_repo_root"
 
 if [[ ! -f build/bin/ascii-chat ]]; then
-  cmake --preset default -B build >/dev/null 2>&1
-  cmake --build build >/dev/null 2>&1
+	cmake --preset default -B build >/dev/null 2>&1
+	cmake --build build >/dev/null 2>&1
 fi
 
 SESSION="minus-test-$$"
@@ -52,17 +52,17 @@ echo "=== Keyboard input logs (what keycodes were actually received) ==="
 echo ""
 
 if [[ -f "$LOG_FILE" ]]; then
-  if grep -q "KEYBOARD INPUT\|UNKNOWN KEY" "$LOG_FILE"; then
-    echo "Found keyboard logs:"
-    grep "KEYBOARD INPUT\|UNKNOWN KEY" "$LOG_FILE"
-  else
-    echo "(No keyboard input logs found in stderr)"
-    echo ""
-    echo "First 50 lines of log file:"
-    head -50 "$LOG_FILE"
-  fi
-  echo ""
-  echo "Full log file: $LOG_FILE"
+	if grep -q "KEYBOARD INPUT\|UNKNOWN KEY" "$LOG_FILE"; then
+		echo "Found keyboard logs:"
+		grep "KEYBOARD INPUT\|UNKNOWN KEY" "$LOG_FILE"
+	else
+		echo "(No keyboard input logs found in stderr)"
+		echo ""
+		echo "First 50 lines of log file:"
+		head -50 "$LOG_FILE"
+	fi
+	echo ""
+	echo "Full log file: $LOG_FILE"
 else
-  echo "ERROR: Log file not created at $LOG_FILE"
+	echo "ERROR: Log file not created at $LOG_FILE"
 fi

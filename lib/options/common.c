@@ -11,22 +11,22 @@
 #define OPTIONS_COMMON_BUFFER_BUFFER_SIZE 256
 #define OPTIONS_COMMON_SUGGESTION_BUFFER_SIZE 256
 
-#include <options/enums.h>
-#include <options/common.h>
-#include <options/registry/registry.h>
-#include <libflags/builder.h>
-#include <libflags/help.h>
-#include <libflags/format.h>
-#include <libflags/values.h>
 #include <errno.h>
+#include <libflags/builder.h>
+#include <libflags/format.h>
+#include <libflags/help.h>
+#include <libflags/values.h>
 #include <limits.h>
+#include <options/common.h>
+#include <options/enums.h>
+#include <options/registry/registry.h>
 #include <stdlib.h>
 
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
-#include <options/validation.h>
 #include <options/levenshtein.h>
+#include <options/validation.h>
 
 int strtoint_safe(const char *str) {
   if (!str || !*str)
@@ -110,12 +110,12 @@ const char *find_similar_option_with_mode(const char *unknown_opt, const options
   (void)current_mode_bitmask;
   return suggestion;
 }
-#include <libplatform/terminal.h>
-#include <sys/stat.h>
 #include <ascii-chat/util/parsing.h>
 #include <ascii-chat/util/password.h>
 #include <ascii-chat/util/path.h>
 #include <ascii-chat/util/string.h>
+#include <libplatform/terminal.h>
+#include <sys/stat.h>
 
 #include <limits.h>
 #include <stdio.h>
@@ -128,7 +128,8 @@ const char *find_similar_option_with_mode(const char *unknown_opt, const options
 // ============================================================================
 
 // Helper to format all available modes for an option (used in error messages)
-// Returns comma-separated list like "server, client, mirror" or "global options"
+// Returns comma-separated list like "server, client, mirror" or "global
+// options"
 const char *format_available_modes(option_mode_bitmask_t mode_bitmask) {
   static char buffer[OPTIONS_COMMON_BUFFER_BUFFER_SIZE];
   buffer[0] = '\0';
@@ -141,7 +142,8 @@ const char *format_available_modes(option_mode_bitmask_t mode_bitmask) {
     return buffer;
   }
 
-  // Build comma-separated list of modes (ordered: default, client, server, mirror, discovery-service)
+  // Build comma-separated list of modes (ordered: default, client, server,
+  // mirror, discovery-service)
   if (mode_bitmask & OPTION_MODE_DISCOVERY) {
     safe_snprintf(buffer + strlen(buffer), sizeof(buffer) - strlen(buffer), "%sdefault", first ? "" : ", ");
     first = false;
@@ -212,7 +214,8 @@ asciichat_error_t detect_default_ssh_key(char *key_path, size_t path_size) {
 
   log_error("No Ed25519 SSH key found at %s", full_path);
   SAFE_FREE(full_path);
-  return SET_ERRNO(ERROR_CRYPTO_KEY, "Only Ed25519 keys are supported (modern, secure, fast). Generate a new key with: ssh-keygen -t ed25519");
+  return SET_ERRNO(ERROR_CRYPTO_KEY, "Only Ed25519 keys are supported (modern, secure, fast). "
+                                     "Generate a new key with: ssh-keygen -t ed25519");
 }
 
 // ============================================================================
@@ -267,7 +270,8 @@ error:
   return NULL; // Signal error to caller
 }
 
-// Read password from stdin with prompt (returns allocated string or NULL on error)
+// Read password from stdin with prompt (returns allocated string or NULL on
+// error)
 char *read_password_from_stdin(const char *prompt) {
   char *password_buf = SAFE_MALLOC(PASSWORD_MAX_LEN, char *);
   if (!password_buf) {
@@ -345,7 +349,9 @@ asciichat_error_t parse_render_mode_option(const char *value_str, options_t *opt
   } else if (strcmp(value_str, OPT_RENDER_MODE_HALF_BLOCK) == 0 || strcmp(value_str, "halfblock") == 0) {
     opts->render_mode = RENDER_MODE_HALF_BLOCK;
   } else {
-    log_error("Invalid render mode '%s'. Valid modes: foreground, background, half-block", value_str);
+    log_error("Invalid render mode '%s'. Valid modes: foreground, background, "
+              "half-block",
+              value_str);
     return ERROR_INVALID_PARAM;
   }
 
@@ -370,7 +376,9 @@ asciichat_error_t parse_palette_option(const char *value_str, options_t *opts) {
   } else if (strcmp(value_str, OPT_PALETTE_CUSTOM) == 0) {
     opts->palette_type = PALETTE_CUSTOM;
   } else {
-    log_error("Invalid palette '%s'. Valid palettes: standard, blocks, digital, minimal, cool, custom", value_str);
+    log_error("Invalid palette '%s'. Valid palettes: standard, blocks, "
+              "digital, minimal, cool, custom",
+              value_str);
     return ERROR_INVALID_PARAM;
   }
 
@@ -436,7 +444,9 @@ asciichat_error_t parse_webcam_index_option(const char *value_str, options_t *op
 
   int32_t index_val;
   if (!flags_parse_int32(value_str, &index_val) || index_val < 0 || index_val > USHRT_MAX) {
-    log_error("Invalid webcam index '%s'. Webcam index must be a non-negative integer.", value_str ? value_str : "(null)");
+    log_error("Invalid webcam index '%s'. Webcam index must be a non-negative "
+              "integer.",
+              value_str ? value_str : "(null)");
     return ERROR_INVALID_PARAM;
   }
 
@@ -495,7 +505,8 @@ void update_dimensions_for_full_height(options_t *opts) {
 
   unsigned short int term_width, term_height;
 
-  // Note: Logging is not available during options_init, so we can't use log_debug here
+  // Note: Logging is not available during options_init, so we can't use
+  // log_debug here
   asciichat_error_t result = get_terminal_size(&term_width, &term_height);
 
   if (result == ASCIICHAT_OK) {
@@ -524,10 +535,12 @@ void update_dimensions_to_terminal_size(options_t *opts) {
   }
 
   unsigned short int term_width, term_height;
-  // Get current terminal size (get_terminal_size already handles ioctl first, then $COLUMNS/$LINES fallback)
+  // Get current terminal size (get_terminal_size already handles ioctl first,
+  // then $COLUMNS/$LINES fallback)
   asciichat_error_t terminal_result = get_terminal_size(&term_width, &term_height);
   if (terminal_result == ASCIICHAT_OK) {
-    // Use INFO level so this is visible without -v flag (important for debugging dimension issues)
+    // Use INFO level so this is visible without -v flag (important for
+    // debugging dimension issues)
     log_dev("Terminal size detected: %ux%u (auto_width=%d, auto_height=%d)", term_width, term_height, opts->auto_width, opts->auto_height);
     if (opts->auto_width) {
       opts->width = term_width;
@@ -540,7 +553,9 @@ void update_dimensions_to_terminal_size(options_t *opts) {
     log_dev("Final dimensions: %ux%u", opts->width, opts->height);
   } else {
     // Terminal detection failed - keep the default values set in options_init()
-    log_warn("TERMINAL_DETECT_FAIL: Could not detect terminal size, using defaults: %ux%u", opts->width, opts->height);
+    log_warn("TERMINAL_DETECT_FAIL: Could not detect terminal size, using "
+             "defaults: %ux%u",
+             opts->width, opts->height);
   }
 }
 
@@ -616,10 +631,12 @@ asciichat_error_t validate_options_and_report(const void *config, const void *op
     return SET_ERRNO(ERROR_INVALID_PARAM, "Server relay only requires --discovery");
   }
   if (options->webrtc_relay_only && (options->no_webrtc || options->webrtc_disable_turn)) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "--webrtc-relay-only conflicts with --no-webrtc or --webrtc-disable-turn");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "--webrtc-relay-only conflicts with --no-webrtc or "
+                                          "--webrtc-disable-turn");
   }
   if ((options->turn_username[0] != '\0') != (options->turn_credential[0] != '\0')) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Provide both --turn-username and --turn-credential, or leave both blank");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Provide both --turn-username and --turn-credential, or "
+                                          "leave both blank");
   }
   if (strlen(options->turn_username) > 127 || strlen(options->turn_credential) > 127) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "TURN username and credential must each fit 127 bytes");

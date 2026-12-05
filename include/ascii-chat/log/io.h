@@ -19,8 +19,8 @@
 
 #pragma once
 
-#include <stdio.h>
 #include <stdbool.h>
+#include <stdio.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -58,7 +58,8 @@ log_io_t log_io_start(void);
  * @brief Stop capturing and log the accumulated output
  *
  * Restores stdout and stderr to their original state, reads all captured
- * output from the temporary file, and logs it at DEBUG level with the given prefix.
+ * output from the temporary file, and logs it at DEBUG level with the given
+ * prefix.
  *
  * @param capture Capture handle returned by log_io_start()
  * @param prefix Prefix to use in log messages (e.g., "ffmpeg", "portaudio")
@@ -87,18 +88,19 @@ void log_io_stop(log_io_t capture, const char *prefix);
  * @note Variables in the enclosing scope are accessible in the block
  */
 /**
- * @brief Capture a block only when condition is true; execute the block once either way.
+ * @brief Capture a block only when condition is true; execute the block once
+ * either way.
  * @note The condition is evaluated once, before executing the block.
  */
-#define LOG_IO_IF(condition, prefix, block) \
-  do {                                      \
-    bool _log_io_enabled = (condition);     \
-    log_io_t _log_io = {0};                 \
-    if (_log_io_enabled)                    \
-      _log_io = log_io_start();             \
-    block;                                  \
-    if (_log_io_enabled)                    \
-      log_io_stop(_log_io, (prefix));       \
+#define LOG_IO_IF(condition, prefix, block)                                    \
+  do {                                                                         \
+    bool _log_io_enabled = (condition);                                        \
+    log_io_t _log_io = {0};                                                    \
+    if (_log_io_enabled)                                                       \
+      _log_io = log_io_start();                                                \
+    block;                                                                     \
+    if (_log_io_enabled)                                                       \
+      log_io_stop(_log_io, (prefix));                                          \
   } while (asciichat_macro_block_continue())
 
 #define LOG_IO(prefix, block) LOG_IO_IF(true, prefix, block)

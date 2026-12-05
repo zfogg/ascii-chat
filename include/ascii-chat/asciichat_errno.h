@@ -12,13 +12,13 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define ASCIICHAT_BACKTRACE_FRAME_CAPACITY 32
 
+#include "common.h"
+#include "common/error_codes.h"
+#include "log/log.h"
+#include <libplatform/debug/backtrace.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <libplatform/debug/backtrace.h>
-#include "common/error_codes.h"
-#include "common.h"
-#include "log/log.h"
 
 #define ASCIICHAT_ERRNO_MESSAGE_MAX 1024
 #define ASCIICHAT_ERRNO_MAX_DEPTH 64
@@ -60,11 +60,13 @@ typedef struct {
   bool has_wsa_error;
   bool message_truncated;
   /**
-   * @brief This is the handoff point for backtrace. Callers fill `symbols`, `count`, `tried_symbolize` before passing
-   * it on; consumers read the values during the operation and return ownership only where the member contract
+   * @brief This is the handoff point for backtrace. Callers fill `symbols`,
+   * `count`, `tried_symbolize` before passing it on; consumers read the values
+   * during the operation and return ownership only where the member contract
    * explicitly says they do.
-   * @brief asciichat error context is intentionally a small, concrete record. Fields such as `code`, `file`, `line`,
-   * `function` give callers the identity and current value they need. It is normally borrowed from, or owned by, the
+   * @brief asciichat error context is intentionally a small, concrete record.
+   * Fields such as `code`, `file`, `line`, `function` give callers the identity
+   * and current value they need. It is normally borrowed from, or owned by, the
    * surrounding subsystem—not independently managed.
    */
 } asciichat_error_context_t;
@@ -84,16 +86,19 @@ typedef struct {
    */
 } asciichat_errno_history_t;
 
-/** Checkpoints use IDs, not depths, so concurrent removals cannot invalidate them. */
+/** Checkpoints use IDs, not depths, so concurrent removals cannot invalidate
+ * them. */
 /**
- * @brief When code needs to work with asciichat errno snapshot, it keeps `total`, `copied` here instead of scattering
- * it across globals. Initialization establishes the handles and sizes; teardown must release any allocation, lock,
- * thread, or callback context recorded in those fields.
+ * @brief When code needs to work with asciichat errno snapshot, it keeps
+ * `total`, `copied` here instead of scattering it across globals.
+ * Initialization establishes the handles and sizes; teardown must release any
+ * allocation, lock, thread, or callback context recorded in those fields.
  */
 /**
- * @brief The useful part of asciichat errno scope is in `thread_id`, `generation`, `after_id`, `previous_after_id`:
- * together they describe what is pending, who owns it, and how much data is valid. Keep the object with its parent
- * operation and use the parent cleanup path.
+ * @brief The useful part of asciichat errno scope is in `thread_id`,
+ * `generation`, `after_id`, `previous_after_id`: together they describe what is
+ * pending, who owns it, and how much data is valid. Keep the object with its
+ * parent operation and use the parent cleanup path.
  */
 typedef struct {
   uint64_t thread_id;
@@ -117,11 +122,13 @@ typedef struct {
   size_t pending_errors;
   size_t registered_threads;
   /**
-   * @brief This is the handoff point for asciichat errno history. Callers fill `context`, `resolved_ns`, `outcome`
-   * before passing it on; consumers read the values during the operation and return ownership only where the member
+   * @brief This is the handoff point for asciichat errno history. Callers fill
+   * `context`, `resolved_ns`, `outcome` before passing it on; consumers read
+   * the values during the operation and return ownership only where the member
    * contract explicitly says they do.
-   * @brief For asciichat error stats, this is the live record that ties `total_errors`, `last_error_time`,
-   * `last_error_code`, `dropped_errors` together. The owning code creates it, updates it while work is active, and
+   * @brief For asciichat error stats, this is the live record that ties
+   * `total_errors`, `last_error_time`, `last_error_code`, `dropped_errors`
+   * together. The owning code creates it, updates it while work is active, and
    * releases its handles and pointed-to storage before freeing the record.
    */
 } asciichat_error_stats_t;
@@ -130,26 +137,45 @@ typedef struct {
 extern "C" {
 #endif
 
-asciichat_error_t errno_set(asciichat_error_t code, const char *file, int line, const char *function, const char *message);
-asciichat_error_t errno_set_with_message(asciichat_error_t code, const char *file, int line, const char *function, const char *format, ...);
-asciichat_error_t errno_set_with_system_error(asciichat_error_t code, const char *file, int line, const char *function, int sys_errno);
-asciichat_error_t errno_set_with_system_error_and_message(asciichat_error_t code, const char *file, int line, const char *function, int sys_errno, const char *format, ...);
-asciichat_error_t errno_set_with_wsa_error(asciichat_error_t code, const char *file, int line, const char *function, int wsa_error);
+asciichat_error_t errno_set(asciichat_error_t code, const char *file, int line,
+                            const char *function, const char *message);
+asciichat_error_t errno_set_with_message(asciichat_error_t code,
+                                         const char *file, int line,
+                                         const char *function,
+                                         const char *format, ...);
+asciichat_error_t errno_set_with_system_error(asciichat_error_t code,
+                                              const char *file, int line,
+                                              const char *function,
+                                              int sys_errno);
+asciichat_error_t errno_set_with_system_error_and_message(
+    asciichat_error_t code, const char *file, int line, const char *function,
+    int sys_errno, const char *format, ...);
+asciichat_error_t errno_set_with_wsa_error(asciichat_error_t code,
+                                           const char *file, int line,
+                                           const char *function, int wsa_error);
 
 // Arguments evaluate once. Capture errno before evaluating message arguments.
-#define SET_ERRNO(code, ...) errno_set_with_message((code), __FILE__, __LINE__, __func__, __VA_ARGS__)
-#define SET_ERRNO_SYS(code, ...) errno_set_with_system_error_and_message((code), __FILE__, __LINE__, __func__, platform_get_last_error(), __VA_ARGS__)
+#define SET_ERRNO(code, ...)                                                   \
+  errno_set_with_message((code), __FILE__, __LINE__, __func__, __VA_ARGS__)
+#define SET_ERRNO_SYS(code, ...)                                               \
+  errno_set_with_system_error_and_message((code), __FILE__, __LINE__,          \
+                                          __func__, platform_get_last_error(), \
+                                          __VA_ARGS__)
 
 bool errno_has(asciichat_error_context_t *context);
-bool errno_has_thread_error(uint64_t thread_id, asciichat_error_context_t *context);
+bool errno_has_thread_error(uint64_t thread_id,
+                            asciichat_error_context_t *context);
 bool errno_has_code(asciichat_error_t code);
 bool errno_has_code_tid(uint64_t thread_id, asciichat_error_t code);
 /** Copy the newest error belonging to this operation, without consuming it. */
-bool errno_peek_since(asciichat_errno_scope_t scope, asciichat_error_context_t *out);
-/** Import an owned value snapshot into the caller's stack, linking to its original ID.
- * Synchronization of snapshot transfer belongs to the operation owner. */
+bool errno_peek_since(asciichat_errno_scope_t scope,
+                      asciichat_error_context_t *out);
+/** Import an owned value snapshot into the caller's stack, linking to its
+ * original ID. Synchronization of snapshot transfer belongs to the operation
+ * owner. */
 asciichat_error_t errno_import(const asciichat_error_context_t *cause);
-bool errno_has_code_since(asciichat_errno_scope_t scope, asciichat_error_t code);
+bool errno_has_code_since(asciichat_errno_scope_t scope,
+                          asciichat_error_t code);
 bool errno_has_wsa_error(void);
 bool errno_scope_is_clean(asciichat_errno_scope_t scope);
 void errno_print_chain(uint64_t thread_id, uint64_t error_id);
@@ -159,34 +185,46 @@ void errno_clear(void);
 void errno_clear_all(void);
 void errno_clear_thread_error(uint64_t thread_id);
 void errno_clear_thread_errors(uint64_t thread_id);
-bool errno_clear_if_top(uint64_t thread_id, uint64_t generation, uint64_t error_id);
-/** Clear one displayed pending frame when its thread generation and ID still match. */
-bool errno_clear_if_current(uint64_t thread_id, uint64_t generation, uint64_t error_id);
+bool errno_clear_if_top(uint64_t thread_id, uint64_t generation,
+                        uint64_t error_id);
+/** Clear one displayed pending frame when its thread generation and ID still
+ * match. */
+bool errno_clear_if_current(uint64_t thread_id, uint64_t generation,
+                            uint64_t error_id);
 // Observe a suboperation without severing its causal link to the caller.
 asciichat_errno_scope_t errno_checkpoint(void);
 asciichat_errno_scope_t errno_scope_begin(void);
-void errno_scope_end(asciichat_errno_scope_t scope, asciichat_errno_outcome_t outcome);
+void errno_scope_end(asciichat_errno_scope_t scope,
+                     asciichat_errno_outcome_t outcome);
 
-/** Copy newest-first up to capacity. The result distinguishes total depth from copied frames. */
-asciichat_errno_snapshot_t errno_snapshot(uint64_t thread_id, asciichat_error_context_t *out, size_t capacity);
-/** Copy registered thread IDs. Returns the total count so truncation is visible. */
+/** Copy newest-first up to capacity. The result distinguishes total depth from
+ * copied frames. */
+asciichat_errno_snapshot_t errno_snapshot(uint64_t thread_id,
+                                          asciichat_error_context_t *out,
+                                          size_t capacity);
+/** Copy registered thread IDs. Returns the total count so truncation is
+ * visible. */
 size_t errno_threads_snapshot(uint64_t *out, size_t capacity);
 size_t errno_history_snapshot(asciichat_errno_history_t *out, size_t capacity);
-/** Count distinct unacknowledged pending frames and visible notifications, copying the newest.
- * The count and value come from the same synchronized registry snapshot. */
+/** Count distinct unacknowledged pending frames and visible notifications,
+ * copying the newest. The count and value come from the same synchronized
+ * registry snapshot. */
 size_t errno_title_snapshot(asciichat_error_context_t *latest);
-/** Independent, bounded UI notifications. Acknowledgment never changes pending stacks.
- * Enabling starts a fresh terminal session; repeated enable calls preserve the batch.
- * Snapshots are oldest-first. Dismiss only through the last displayed ID so concurrent
- * arrivals remain visible. No callbacks, allocation, or symbolization run on producers.
+/** Independent, bounded UI notifications. Acknowledgment never changes pending
+ * stacks. Enabling starts a fresh terminal session; repeated enable calls
+ * preserve the batch. Snapshots are oldest-first. Dismiss only through the last
+ * displayed ID so concurrent arrivals remain visible. No callbacks, allocation,
+ * or symbolization run on producers.
  */
 void errno_notifications_enable(bool enabled);
 /** Stop collecting new notifications while retaining those already queued. */
 void errno_notifications_pause(void);
 bool errno_notifications_pending(void);
-size_t errno_notifications_snapshot(asciichat_error_context_t *out, size_t capacity, uint64_t *dropped);
+size_t errno_notifications_snapshot(asciichat_error_context_t *out,
+                                    size_t capacity, uint64_t *dropped);
 void errno_notifications_dismiss(uint64_t through_id);
-/** Suppress UI notifications on this thread, without suppressing errno storage/logging. */
+/** Suppress UI notifications on this thread, without suppressing errno
+ * storage/logging. */
 bool errno_notifications_suppress(bool suppress);
 void errno_print_stacks(void);
 void errno_print_history(void);
@@ -214,7 +252,10 @@ asciichat_error_stats_t asciichat_error_stats_get(void);
 #define ASCIICHAT_NORETURN _Noreturn
 #endif
 #endif
-ASCIICHAT_NORETURN void asciichat_fatal_with_context(asciichat_error_t code, const char *file, int line, const char *function, const char *format, ...);
+ASCIICHAT_NORETURN void asciichat_fatal_with_context(asciichat_error_t code,
+                                                     const char *file, int line,
+                                                     const char *function,
+                                                     const char *format, ...);
 void asciichat_print_error_context(const asciichat_error_context_t *context);
 
 #define HAS_ERRNO(context) errno_has(context)
@@ -227,36 +268,37 @@ void asciichat_print_error_context(const asciichat_error_context_t *context);
 #define CLEAR_ERRNO_TID(tid) errno_clear_thread_error(tid)
 #define CLEAR_ERRNO_ALL_TID(tid) errno_clear_thread_errors(tid)
 #define PRINT_ERRNO_CONTEXT(context) asciichat_print_error_context(context)
-#define LOG_ERRNO_IF_SET(message)                       \
-  do {                                                  \
-    asciichat_error_context_t _ctx;                     \
-    if (HAS_ERRNO(&_ctx)) {                             \
-      log_error("%s", (message));                       \
-      errno_print_chain(_ctx.thread_id, _ctx.error_id); \
-    }                                                   \
+#define LOG_ERRNO_IF_SET(message)                                              \
+  do {                                                                         \
+    asciichat_error_context_t _ctx;                                            \
+    if (HAS_ERRNO(&_ctx)) {                                                    \
+      log_error("%s", (message));                                              \
+      errno_print_chain(_ctx.thread_id, _ctx.error_id);                        \
+    }                                                                          \
   } while (asciichat_macro_block_continue())
-#define LOG_ERRNO_IF_CODE(error_code, message)           \
-  do {                                                   \
-    asciichat_error_context_t _ctx;                      \
-    if (HAS_ERRNO(&_ctx) && _ctx.code == (error_code)) { \
-      log_error("%s", (message));                        \
-      errno_print_chain(_ctx.thread_id, _ctx.error_id);  \
-    }                                                    \
+#define LOG_ERRNO_IF_CODE(error_code, message)                                 \
+  do {                                                                         \
+    asciichat_error_context_t _ctx;                                            \
+    if (HAS_ERRNO(&_ctx) && _ctx.code == (error_code)) {                       \
+      log_error("%s", (message));                                              \
+      errno_print_chain(_ctx.thread_id, _ctx.error_id);                        \
+    }                                                                          \
   } while (asciichat_macro_block_continue())
 #define PRINT_ERRNO_IF_ERROR() LOG_ERRNO_IF_SET("Pending error")
 #ifndef NDEBUG
-#define ASSERT_NO_ERRNO_SINCE(scope)                                             \
-  do {                                                                           \
-    if (!errno_scope_is_clean(scope))                                            \
-      FATAL(ERROR_INVALID_STATE, "Successful operation left unresolved errors"); \
+#define ASSERT_NO_ERRNO_SINCE(scope)                                           \
+  do {                                                                         \
+    if (!errno_scope_is_clean(scope))                                          \
+      FATAL(ERROR_INVALID_STATE,                                               \
+            "Successful operation left unresolved errors");                    \
   } while (asciichat_macro_block_continue())
-#define ASSERT_NO_ERRNO()                                         \
-  do {                                                            \
-    asciichat_error_context_t _ctx;                               \
-    if (HAS_ERRNO(&_ctx)) {                                       \
-      asciichat_print_error_context(&_ctx);                       \
-      FATAL(_ctx.code, "Unresolved error at operation boundary"); \
-    }                                                             \
+#define ASSERT_NO_ERRNO()                                                      \
+  do {                                                                         \
+    asciichat_error_context_t _ctx;                                            \
+    if (HAS_ERRNO(&_ctx)) {                                                    \
+      asciichat_print_error_context(&_ctx);                                    \
+      FATAL(_ctx.code, "Unresolved error at operation boundary");              \
+    }                                                                          \
   } while (asciichat_macro_block_continue())
 #else
 #define ASSERT_NO_ERRNO_SINCE(scope) ((void)(scope))

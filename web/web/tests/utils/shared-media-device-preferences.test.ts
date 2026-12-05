@@ -1,12 +1,12 @@
-import { beforeEach, expect, test, vi } from "vite-plus/test";
 import {
-  getStoredMediaDevicePreferences,
-  saveMediaDevicePreferences,
-  cameraConstraints,
-  microphoneConstraints,
   applyAudioOutputDevice,
+  cameraConstraints,
+  getStoredMediaDevicePreferences,
   MEDIA_DEVICE_PREFERENCES_CHANGED,
+  microphoneConstraints,
+  saveMediaDevicePreferences,
 } from "@ascii-chat/shared/devices/mediaDevicePreferences";
+import { beforeEach, expect, test, vi } from "vite-plus/test";
 beforeEach(() => {
   localStorage.clear();
   window.history.replaceState(

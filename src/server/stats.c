@@ -2,7 +2,8 @@
 /**
  * @file server/stats.c
  * @ingroup server_stats
- * @brief 📊 Server performance monitoring: resource utilization tracking, client metrics, and health reporting
+ * @brief 📊 Server performance monitoring: resource utilization tracking,
+ * client metrics, and health reporting
  * ======================
  * 1. Continuous monitoring of server performance metrics
  * 2. Per-client statistics collection and reporting
@@ -131,21 +132,21 @@
  * @see packet_queue.c For queue performance metrics
  */
 
+#include "client.h"
+#include "main.h"
+#include "render.h"
+#include "stats.h"
+#include <ascii-chat/buffer.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/common/buffer_sizes.h>
+#include <ascii-chat/common/sync.h>
+#include <ascii-chat/debug/sync.h>
+#include <ascii-chat/network/packet/queue.h>
 #include <libplatform/atomic.h>
+#include <libplatform/lifecycle.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
-#include "main.h"
-#include "stats.h"
-#include "client.h"
-#include "render.h"
-#include <ascii-chat/common.h>
-#include <ascii-chat/common/buffer_sizes.h>
-#include <ascii-chat/buffer.h>
-#include <ascii-chat/network/packet/queue.h>
-#include <ascii-chat/debug/sync.h>
-#include <ascii-chat/common/sync.h>
-#include <libplatform/lifecycle.h>
 
 /**
  * @brief Global server statistics structure
@@ -213,7 +214,8 @@ void stats_cleanup(void) {
  *
  * This background thread performs continuous monitoring of server performance
  * and logs comprehensive statistics reports at regular intervals. It operates
- * independently of the main server processing threads to avoid performance impact.
+ * independently of the main server processing threads to avoid performance
+ * impact.
  *
  * THREAD EXECUTION FLOW:
  * ======================
@@ -329,7 +331,8 @@ void *stats_logger_thread(void *arg) {
   (void)arg;
 
   while (!atomic_load_bool(&g_should_exit)) {
-    // Log buffer domain statistics every 10 seconds with fast exit checking (10ms intervals)
+    // Log buffer domain statistics every 10 seconds with fast exit checking
+    // (10ms intervals)
     for (int i = 0; i < 1000 && !atomic_load_bool(&g_should_exit); i++) {
       platform_sleep_us(10 * US_PER_MS_INT); // 10ms sleep
     }
@@ -461,7 +464,8 @@ void update_server_stats(void) {
  * @see update_server_stats() For statistics update implementation
  */
 void log_server_stats(void) {
-  // Check if stats mutex is initialized (safe in debug builds where stats_init() may not be called)
+  // Check if stats mutex is initialized (safe in debug builds where
+  // stats_init() may not be called)
   if (!lifecycle_is_initialized(&g_stats_lc)) {
     return; // Mutex not initialized, skip logging
   }

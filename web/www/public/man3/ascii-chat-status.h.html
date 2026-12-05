@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>status.h(3)</title>
   </head>
@@ -105,8 +105,7 @@
             <b>terminal_size_t</b> size, void *status)
             <br />
             <b>asciichat_error_t</b> <b>ui_status_gather</b> (<b
-              >network_server_t</b
-            >
+            >network_server_t</b>
             *server, const char *session_string, const char *ipv4_address, const
             char *ipv6_address, <b>uint16_t</b> port, time_t start_time, const
             char *mode_name, <b>bool</b> session_is_mdns_only,
@@ -149,8 +148,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F4CA; Status screen display and management for server/discovery
@@ -179,16 +177,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_TUI_STATUS_IPV4_ADDRESS_BUFFER_SIZE___256">
             <a
               class="permalink"
               href="#_define_TUI_STATUS_IPV4_ADDRESS_BUFFER_SIZE___256"
-              >#define TUI_STATUS_IPV4_ADDRESS_BUFFER_SIZE 256</a
-            >
+            >#define TUI_STATUS_IPV4_ADDRESS_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">
             Definition at line <b>23</b> of file <b>status.h</b>.
@@ -199,8 +195,7 @@
             <a
               class="permalink"
               href="#_define_TUI_STATUS_IPV6_ADDRESS_BUFFER_SIZE___256"
-              >#define TUI_STATUS_IPV6_ADDRESS_BUFFER_SIZE 256</a
-            >
+            >#define TUI_STATUS_IPV6_ADDRESS_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">
             Definition at line <b>24</b> of file <b>status.h</b>.
@@ -214,8 +209,7 @@
             <a
               class="permalink"
               href="#_define_TUI_STATUS_SESSION_STRING_BUFFER_SIZE___64"
-              >#define TUI_STATUS_SESSION_STRING_BUFFER_SIZE 64</a
-            >
+            >#define TUI_STATUS_SESSION_STRING_BUFFER_SIZE 64</a>
           </h2>
           <p class="Pp">
             Definition at line <b>22</b> of file <b>status.h</b>.
@@ -225,14 +219,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_ui_status_display_(const_">
             <a class="permalink" href="#void_ui_status_display_(const_"
-              >void ui_status_display (const <b>ui_status_t</b> * status)</a
-            >
+            >void ui_status_display (const <b>ui_status_t</b> * status)</a>
           </h2>
           <p class="Pp">
             Display status screen. Outputs formatted status to stdout. Uses ANSI
@@ -514,8 +506,7 @@
             <a
               class="permalink"
               href="#void_ui_status_log_append_(const_char_*_message)"
-              >void ui_status_log_append (const char * message)</a
-            >
+            >void ui_status_log_append (const char * message)</a>
           </h2>
           <p class="Pp">
             Append a log message to status screen buffer. Thread-safe. Called
@@ -535,8 +526,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_ui_status_log_clear_(void_)">
             <a class="permalink" href="#void_ui_status_log_clear_(void_)"
-              >void ui_status_log_clear (void )</a
-            >
+            >void ui_status_log_clear (void )</a>
           </h2>
           <p class="Pp">
             Clear all log messages from status screen buffer. Thread-safe.
@@ -565,8 +555,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_ui_status_log_destroy_(void_)">
             <a class="permalink" href="#void_ui_status_log_destroy_(void_)"
-              >void ui_status_log_destroy (void )</a
-            >
+            >void ui_status_log_destroy (void )</a>
           </h2>
           <p class="Pp">
             Cleanup status screen log capture system. Call when shutting down.
@@ -598,8 +587,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_ui_status_log_init_(void_)">
             <a class="permalink" href="#void_ui_status_log_init_(void_)"
-              >void ui_status_log_init (void )</a
-            >
+            >void ui_status_log_init (void )</a>
           </h2>
           <p class="Pp">
             Initialize status screen log capture system. Must be called before
@@ -630,9 +618,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_ui_status_render_header_(">
             <a class="permalink" href="#void_ui_status_render_header_("
-              >void ui_status_render_header (<b>frame_buffer_t</b> * buf,
-              <b>terminal_size_t</b> term_size, void * user_data)</a
-            >
+            >void ui_status_render_header (<b>frame_buffer_t</b> * buf,
+              <b>terminal_size_t</b> term_size, void * user_data)</a>
           </h2>
           <p class="Pp">The same four-line status header in every host.</p>
           <p class="Pp"></p>
@@ -778,12 +765,11 @@
         <section class="Ss">
           <h2 class="Ss" id="void_ui_status_update_(">
             <a class="permalink" href="#void_ui_status_update_("
-              >void ui_status_update (<b>network_server_t</b> * server, const
-              char * session_string, const char * ipv4_address, const char *
+            >void ui_status_update (<b>network_server_t</b> * server, const char
+              * session_string, const char * ipv4_address, const char *
               ipv6_address, <b>uint16_t</b> port, time_t start_time, const char
               * mode_name, <b>bool</b> session_is_mdns_only, <b>uint64_t</b> *
-              last_update_ns)</a
-            >
+              last_update_ns)</a>
           </h2>
           <p class="Pp">
             Periodically update status display with live logs at FPS rate.

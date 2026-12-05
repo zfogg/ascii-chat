@@ -18,9 +18,9 @@
  *       Do NOT duplicate this logic in other files.
  */
 
+#include <libplatform/system.h>
 #include <stdbool.h>
 #include <stdlib.h>
-#include <libplatform/system.h>
 
 #ifdef __cplusplus
 extern "C" {

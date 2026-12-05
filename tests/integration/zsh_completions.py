@@ -8,7 +8,18 @@ Requires zsh and tmux. Device enumeration uses deterministic CLI output fixtures
 # Apply the shared test policy before importing helpers or starting native children.
 from pathlib import Path as _TestPath
 import sys as _test_sys
-_test_sys.path.insert(0, str(next(p for p in _TestPath(__file__).resolve().parents if (p / "tests" / "_environment.py").is_file()) / "tests"))
+
+_test_sys.path.insert(
+    0,
+    str(
+        next(
+            p
+            for p in _TestPath(__file__).resolve().parents
+            if (p / "tests" / "_environment.py").is_file()
+        )
+        / "tests"
+    ),
+)
 import _environment  # noqa: F401
 
 import os
@@ -50,8 +61,17 @@ esac
         f"cd {shlex.quote(directory)}\n"
     )
     try:
-        tmux("new-session", "-d", "-s", "test", "-x", "130", "-y", "42",
-             f"env ZDOTDIR={shlex.quote(directory)} zsh -i")
+        tmux(
+            "new-session",
+            "-d",
+            "-s",
+            "test",
+            "-x",
+            "130",
+            "-y",
+            "42",
+            f"env ZDOTDIR={shlex.quote(directory)} zsh -i",
+        )
         time.sleep(1)
         cases = [
             ("ascii-chat mcp", ["ascii-chat mcp-server"], []),
@@ -59,33 +79,81 @@ esac
             ("ascii-chat mcp-server --add", ["--address", "--address6"], []),
             ("ascii-chat mcp-server --status-screen ", ["true", "false"], []),
             ("ascii-chat --color-mode ", ["truecolor", "mono", "Monochrome only"], []),
-            ("ascii-chat mirror --render-mode ", ["foreground", "2x vertical resolution"], []),
+            (
+                "ascii-chat mirror --render-mode ",
+                ["foreground", "2x vertical resolution"],
+                [],
+            ),
             ("ascii-chat mirror --render-mode=", ["foreground", "background"], []),
-            ("ascii-chat --log-level debug mirror --render-mode ", ["foreground", "background"], []),
-            ("ascii-chat --log-level=debug mirror --render-mode ", ["foreground", "background"], []),
+            (
+                "ascii-chat --log-level debug mirror --render-mode ",
+                ["foreground", "background"],
+                [],
+            ),
+            (
+                "ascii-chat --log-level=debug mirror --render-mode ",
+                ["foreground", "background"],
+                [],
+            ),
             ("ascii-chat mirror -M ", ["foreground", "background"], []),
-            ("ascii-chat mirror --splash-screen ", ["true", "false", "enable", "disable"], []),
+            (
+                "ascii-chat mirror --splash-screen ",
+                ["true", "false", "enable", "disable"],
+                [],
+            ),
             ("ascii-chat mirror --splash-screen=", ["true", "false"], []),
-            ("ascii-chat mirror --splash-screen --render-mode ", ["foreground", "background"], []),
-            ("ascii-chat mirror --waveform --render-mode ", ["foreground", "background"], []),
+            (
+                "ascii-chat mirror --splash-screen --render-mode ",
+                ["foreground", "background"],
+                [],
+            ),
+            (
+                "ascii-chat mirror --waveform --render-mode ",
+                ["foreground", "background"],
+                [],
+            ),
             ("ascii-chat client --audio-source ", ["all", "call", "mic", "media"], []),
-            ("ascii-chat mirror --audio-capture-source ", ["auto", "mic", "media", "both", "remote"], []),
+            (
+                "ascii-chat mirror --audio-capture-source ",
+                ["auto", "mic", "media", "both", "remote"],
+                [],
+            ),
             ("ascii-chat mirror --render-theme ", ["dark", "light", "auto"], []),
             ("ascii-chat --utf8 ", ["auto", "true", "false"], []),
             ("ascii-chat --color ", ["auto", "true", "false"], []),
             ("ascii-chat --completions ", ["bash", "fish", "zsh", "powershell"], []),
             ("ascii-chat mirror --palette ", ["standard", "blocks", "minimal"], []),
             ("ascii-chat mirror --color-filter ", ["rainbow", "cyan", "magenta"], []),
-            ("ascii-chat mirror --webcam-index ", ["0", "2", "Integrated Camera", "USB Camera: HD"], []),
-            ("ascii-chat --log-level debug client --microphone-index ", ["1", "4", "USB Microphone", "Desk Microphone"], []),
-            ("ascii-chat client --speakers-index=", ["3", "7", "Built-in Speakers", "HDMI Speakers"], []),
+            (
+                "ascii-chat mirror --webcam-index ",
+                ["0", "2", "Integrated Camera", "USB Camera: HD"],
+                [],
+            ),
+            (
+                "ascii-chat --log-level debug client --microphone-index ",
+                ["1", "4", "USB Microphone", "Desk Microphone"],
+                [],
+            ),
+            (
+                "ascii-chat client --speakers-index=",
+                ["3", "7", "Built-in Speakers", "HDMI Speakers"],
+                [],
+            ),
             ("ascii-chat mirror --file sam", [r"sample\ video.mp4"], []),
             ("ascii-chat --log-file mirror --color-mode ", ["truecolor", "none"], []),
             ("ascii-chat server --status-screen ", ["true", "false"], []),
             ("ascii-chat discovery-service --status-screen ", ["true", "false"], []),
             ("ascii-chat acds --status-screen ", ["true", "false"], []),
-            ("ascii-chat blue-mountain-tiger --render-mode ", ["foreground", "background"], []),
-            ("ascii-chat mirror --help --render-mode ", ["foreground", "background"], []),
+            (
+                "ascii-chat blue-mountain-tiger --render-mode ",
+                ["foreground", "background"],
+                [],
+            ),
+            (
+                "ascii-chat mirror --help --render-mode ",
+                ["foreground", "background"],
+                [],
+            ),
             ("ascii-chat mir", ["ascii-chat mirror"], []),
             ("ascii-chat mirror --render-mode fore", ["--render-mode foreground"], []),
         ]
@@ -104,18 +172,25 @@ esac
         captures = []
         for command, expected, forbidden in cases:
             tmux("send-keys", "-t", "test", "C-c")
-            time.sleep(.1)
+            time.sleep(0.1)
             tmux("send-keys", "-t", "test", "C-l")
             tmux("send-keys", "-t", "test", "-l", command)
             tmux("send-keys", "-t", "test", "Tab")
-            time.sleep(.25)
+            time.sleep(0.25)
             output = tmux("capture-pane", "-p", "-t", "test")
             captures.append(f"$ {command}<TAB>\n{output.rstrip()}\n")
             missing = [value for value in expected if value not in output]
-            unexpected = [value for value in forbidden + ["bad pattern", "not a valid", "can only be called"] if value in output]
+            unexpected = [
+                value
+                for value in forbidden
+                + ["bad pattern", "not a valid", "can only be called"]
+                if value in output
+            ]
             if missing or unexpected:
                 failures.append(command)
-                print(f"FAIL {command!r}: missing={missing}, unexpected={unexpected}\n{output}")
+                print(
+                    f"FAIL {command!r}: missing={missing}, unexpected={unexpected}\n{output}"
+                )
             else:
                 print(f"PASS {command!r}")
         if len(sys.argv) > 2:

@@ -26,18 +26,18 @@ export function getConnectionSecurityLines(
     ];
   }
 
-  if (protocol !== "ws:" && protocol !== "wss:")
+  if (protocol !== "ws:" && protocol !== "wss:") {
     return [{ label: "Security", value: "Unsupported connection URL scheme" }];
+  }
 
   if (discoveryMode) {
     const lines: ConnectionSecurityLine[] = [
       { label: "Media", value: "WebRTC DataChannel (DTLS encrypted)" },
       {
         label: "Signaling",
-        value:
-          protocol === "wss:"
-            ? "WSS (TLS encrypted)"
-            : "WS with X25519 + XSalsa20-Poly1305 AEAD",
+        value: protocol === "wss:"
+          ? "WSS (TLS encrypted)"
+          : "WS with X25519 + XSalsa20-Poly1305 AEAD",
       },
     ];
     if (protocol === "wss:" && applicationEncryption) {
@@ -52,18 +52,18 @@ export function getConnectionSecurityLines(
   return protocol === "wss:"
     ? applicationEncryption
       ? [
-          { label: "Transport", value: "WSS (TLS encrypted)" },
-          {
-            label: "Additional application encryption",
-            value: "X25519 + XSalsa20-Poly1305 AEAD",
-          },
-        ]
-      : [{ label: "Transport", value: "WSS (TLS encrypted)" }]
-    : [
-        { label: "Transport", value: "WebSocket (WS)" },
+        { label: "Transport", value: "WSS (TLS encrypted)" },
         {
-          label: "Application encryption",
+          label: "Additional application encryption",
           value: "X25519 + XSalsa20-Poly1305 AEAD",
         },
-      ];
+      ]
+      : [{ label: "Transport", value: "WSS (TLS encrypted)" }]
+    : [
+      { label: "Transport", value: "WebSocket (WS)" },
+      {
+        label: "Application encryption",
+        value: "X25519 + XSalsa20-Poly1305 AEAD",
+      },
+    ];
 }

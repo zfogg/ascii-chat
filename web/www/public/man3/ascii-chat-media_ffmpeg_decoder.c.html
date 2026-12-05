@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>ffmpeg_decoder.c(3)</title>
   </head>
@@ -126,19 +126,16 @@
             <br />
             Destroy FFmpeg decoder and free resources.
             <b>ffmpeg_frame_status_t</b> <b>ffmpeg_decoder_poll_video</b> (<b
-              >ffmpeg_decoder_t</b
-            >
+            >ffmpeg_decoder_t</b>
             *decoder, <b>image_t</b> **frame,
             <b>asciichat_error_context_t</b> *failure)
             <br />
             <b>image_t</b> * <b>ffmpeg_decoder_read_video_frame</b> (<b
-              >ffmpeg_decoder_t</b
-            >
+            >ffmpeg_decoder_t</b>
             *decoder)
             <br />
             <b>asciichat_error_t</b> <b>ffmpeg_decoder_start_prefetch</b> (<b
-              >ffmpeg_decoder_t</b
-            >
+            >ffmpeg_decoder_t</b>
             *decoder)
             <br />
             Start the background frame prefetching thread. void
@@ -152,8 +149,7 @@
             <br />
             Set exit signal callback for graceful shutdown during I/O.
             <b>bool</b> <b>ffmpeg_decoder_is_prefetch_running</b> (<b
-              >ffmpeg_decoder_t</b
-            >
+            >ffmpeg_decoder_t</b>
             *decoder)
             <br />
             Check if background frame prefetching thread is running. <b>bool</b>
@@ -164,8 +160,7 @@
             *decoder, int *width, int *height)
             <br />
             Get video dimensions. double <b>ffmpeg_decoder_get_video_fps</b> (<b
-              >ffmpeg_decoder_t</b
-            >
+            >ffmpeg_decoder_t</b>
             *decoder)
             <br />
             Get video frame rate. size_t
@@ -203,8 +198,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">FFmpeg-based media decoder implementation.</p>
         <p class="Pp"></p>
@@ -214,14 +208,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_AVIO_BUFFER_SIZE___(64_*_1024)">
             <a class="permalink" href="#_define_AVIO_BUFFER_SIZE___(64_*_1024)"
-              >#define AVIO_BUFFER_SIZE (64 * 1024)</a
-            >
+            >#define AVIO_BUFFER_SIZE (64 * 1024)</a>
           </h2>
           <p class="Pp">AVIO buffer size for stdin reading (64KB)</p>
           <p class="Pp">
@@ -237,8 +229,7 @@
             <a
               class="permalink"
               href="#_define_MEDIA_FFMPEG_DECODER_DECODER_NAME_BUFFER_SIZE___256"
-              >#define MEDIA_FFMPEG_DECODER_DECODER_NAME_BUFFER_SIZE 256</a
-            >
+            >#define MEDIA_FFMPEG_DECODER_DECODER_NAME_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">
             Definition at line <b>7</b> of file <b>media/ffmpeg_decoder.c</b>.
@@ -250,8 +241,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_TARGET_CHANNELS___2">
             <a class="permalink" href="#_define_TARGET_CHANNELS___2"
-              >#define TARGET_CHANNELS 2</a
-            >
+            >#define TARGET_CHANNELS 2</a>
           </h2>
           <p class="Pp">Target audio channels (interleaved stereo)</p>
           <p class="Pp">
@@ -266,8 +256,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_TARGET_SAMPLE_RATE___48000">
             <a class="permalink" href="#_define_TARGET_SAMPLE_RATE___48000"
-              >#define TARGET_SAMPLE_RATE 48000</a
-            >
+            >#define TARGET_SAMPLE_RATE 48000</a>
           </h2>
           <p class="Pp">
             Target audio sample rate (48kHz for Opus compatibility)
@@ -284,8 +273,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">

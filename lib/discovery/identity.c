@@ -3,20 +3,20 @@
  * @brief Identity key management implementation
  */
 
-#include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/crypto/key_identity/keymask.h>
-#include <ascii-chat/discovery/identity.h>
 #include <ascii-chat/crypto/crypto.h>
+#include <ascii-chat/crypto/key_identity/keymask.h>
+#include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/crypto/ssh/ssh_keys.h>
+#include <ascii-chat/discovery/identity.h>
 #include <ascii-chat/log/log.h>
+#include <errno.h>
 #include <libplatform/compiler.h>
+#include <libplatform/filesystem.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <libplatform/filesystem.h>
 #include <sodium.h>
 #include <stdio.h>
 #include <string.h>
-#include <errno.h>
 #include <sys/stat.h>
 
 asciichat_error_t acds_identity_generate(uint8_t public_key[ED25519_PUBLIC_KEY_SIZE], uint8_t secret_key[ED25519_PRIVATE_KEY_SIZE]) {
@@ -153,7 +153,8 @@ asciichat_error_t acds_identity_default_path(char *path_out, size_t path_size) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "path_out cannot be NULL and path_size must be > 0");
   }
 
-  // Get platform-specific config directory (~/.config/ascii-chat/ or %APPDATA%\ascii-chat\)
+  // Get platform-specific config directory (~/.config/ascii-chat/ or
+  // %APPDATA%\ascii-chat\)
   char *config_dir = platform_get_config_dir();
   if (!config_dir) {
     return SET_ERRNO(ERROR_CONFIG, "Failed to get config directory");

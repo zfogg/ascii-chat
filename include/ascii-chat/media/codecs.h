@@ -40,16 +40,22 @@ typedef enum {
  * Each codec is represented by a single bit, allowing multiple codecs
  * to be advertised simultaneously in the codec_capabilities_video field.
  */
-#define VIDEO_CODEC_CAP_RGBA ((uint32_t)(1 << VIDEO_CODEC_RGBA)) ///< Bit 0: RGBA support
-#define VIDEO_CODEC_CAP_H265 ((uint32_t)(1 << VIDEO_CODEC_H265)) ///< Bit 1: H.265 support
-#define VIDEO_CODEC_CAP_JPEG ((uint32_t)(1 << VIDEO_CODEC_JPEG)) ///< Bit 2: JPEG support
-#define VIDEO_CODEC_CAP_H264 ((uint32_t)(1 << VIDEO_CODEC_H264)) ///< Bit 3: H.264 support
+#define VIDEO_CODEC_CAP_RGBA                                                   \
+  ((uint32_t)(1 << VIDEO_CODEC_RGBA)) ///< Bit 0: RGBA support
+#define VIDEO_CODEC_CAP_H265                                                   \
+  ((uint32_t)(1 << VIDEO_CODEC_H265)) ///< Bit 1: H.265 support
+#define VIDEO_CODEC_CAP_JPEG                                                   \
+  ((uint32_t)(1 << VIDEO_CODEC_JPEG)) ///< Bit 2: JPEG support
+#define VIDEO_CODEC_CAP_H264                                                   \
+  ((uint32_t)(1 << VIDEO_CODEC_H264)) ///< Bit 3: H.264 support
 
 /**
  * @brief Default video codec capabilities (all codecs supported)
  * @ingroup media
  */
-#define VIDEO_CODEC_CAP_ALL (VIDEO_CODEC_CAP_H264 | VIDEO_CODEC_CAP_RGBA | VIDEO_CODEC_CAP_H265 | VIDEO_CODEC_CAP_JPEG)
+#define VIDEO_CODEC_CAP_ALL                                                    \
+  (VIDEO_CODEC_CAP_H264 | VIDEO_CODEC_CAP_RGBA | VIDEO_CODEC_CAP_H265 |        \
+   VIDEO_CODEC_CAP_JPEG)
 
 /**
  * @name Audio Codec Types
@@ -69,15 +75,19 @@ typedef enum {
  * Each codec is represented by a single bit, allowing multiple codecs
  * to be advertised simultaneously in the codec_capabilities_audio field.
  */
-#define AUDIO_CODEC_CAP_RAW ((uint32_t)(1 << AUDIO_CODEC_RAW))   ///< Bit 0: Raw PCM support
-#define AUDIO_CODEC_CAP_OPUS ((uint32_t)(1 << AUDIO_CODEC_OPUS)) ///< Bit 1: Opus support
+#define AUDIO_CODEC_CAP_RAW                                                    \
+  ((uint32_t)(1 << AUDIO_CODEC_RAW)) ///< Bit 0: Raw PCM support
+#define AUDIO_CODEC_CAP_OPUS                                                   \
+  ((uint32_t)(1 << AUDIO_CODEC_OPUS)) ///< Bit 1: Opus support
 
 /**
  * @brief Default audio codec capabilities (all codecs supported)
  * @ingroup media
  */
-#define AUDIO_CAP_STEREO ((uint32_t)(1u << 8)) ///< Interleaved stereo PCM and stereo Opus output
-#define AUDIO_CODEC_CAP_ALL (AUDIO_CODEC_CAP_RAW | AUDIO_CODEC_CAP_OPUS | AUDIO_CAP_STEREO)
+#define AUDIO_CAP_STEREO                                                       \
+  ((uint32_t)(1u << 8)) ///< Interleaved stereo PCM and stereo Opus output
+#define AUDIO_CODEC_CAP_ALL                                                    \
+  (AUDIO_CODEC_CAP_RAW | AUDIO_CODEC_CAP_OPUS | AUDIO_CAP_STEREO)
 
 /**
  * @brief Check if a video codec is supported in capabilities bitmask

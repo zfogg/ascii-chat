@@ -4,8 +4,8 @@
 set -e
 
 if [ ! -f "acds_identity" ]; then
-    echo "Error: acds_identity file not found"
-    exit 1
+	echo "Error: acds_identity file not found"
+	exit 1
 fi
 
 # Extract the last 32 bytes (public key) from the 64-byte ACDS identity
@@ -17,7 +17,7 @@ hexdump -C acds_pubkey.raw
 
 # Convert raw Ed25519 public key to SSH format
 # SSH Ed25519 format: "ssh-ed25519 " + base64(0x0000000b + "ssh-ed25519" + 0x00000020 + 32_byte_pubkey)
-uv run --project ../../tests/ascii_chat_tests --frozen python - << 'PYTHON'
+uv run --project ../../tests/ascii_chat_tests --frozen python - <<'PYTHON'
 import base64
 import struct
 
@@ -48,9 +48,9 @@ PYTHON
 
 # For GPG, we'll use the GPG key that was already generated
 if [ -f "acds_identity.pub.gpg" ]; then
-    echo "GPG public key already exists at acds_identity.pub.gpg"
-    echo "Copying to public/key.gpg..."
-    cp acds_identity.pub.gpg public/key.gpg
+	echo "GPG public key already exists at acds_identity.pub.gpg"
+	echo "Copying to public/key.gpg..."
+	cp acds_identity.pub.gpg public/key.gpg
 fi
 
 echo ""

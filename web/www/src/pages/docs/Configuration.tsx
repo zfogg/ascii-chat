@@ -1,17 +1,17 @@
-import { useEffect } from "react";
 import { Heading } from "@ascii-chat/shared/components";
 import { SITES } from "@ascii-chat/shared/utils";
-import { Footer, AsciiChatHead } from "../../components";
-import { setBreadcrumbSchema, useScrollToHash } from "../../utils";
-import { pageMetadata } from "../../metadata";
+import { useEffect } from "react";
+import { AsciiChatHead, Footer } from "../../components";
 import {
-  PriorityOverridesSection,
-  ConfigFilesSection,
   ConfigFileFormatSection,
+  ConfigFilesSection,
   EnvironmentVariablesSection,
   ManPagesSection,
+  PriorityOverridesSection,
   ShellCompletionsSection,
 } from "../../components/docs/configuration";
+import { pageMetadata } from "../../metadata";
+import { setBreadcrumbSchema, useScrollToHash } from "../../utils";
 
 export default function Configuration() {
   useScrollToHash(100);

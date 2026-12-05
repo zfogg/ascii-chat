@@ -1,10 +1,10 @@
-import { defineConfig } from "vite-plus";
 import react from "@vitejs/plugin-react";
-import path from "path";
-import sitemap from "vite-plugin-sitemap";
 import { execFileSync, execSync } from "child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import path from "path";
+import sitemap from "vite-plugin-sitemap";
+import { defineConfig } from "vite-plus";
 
 // Fresh checkouts have only the canonical bundle; publish runtime URLs for
 // development, production builds, and previews without recompiling WASM.

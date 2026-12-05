@@ -7,9 +7,9 @@
 #define UI_TEXT_COLOR_BUFFER_SIZE 128
 
 #include <ascii-chat/ui/text.h>
+#include <ascii-chat/util/display.h>
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/util/utf8.h>
-#include <ascii-chat/util/display.h>
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

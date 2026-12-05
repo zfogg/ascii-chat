@@ -12,12 +12,12 @@
     "format": "pnpm -r run format",
     "format:check": "pnpm -r run format:check"
   },
-  "devDependencies": {
-    "vite-plus": "catalog:"
-  },
   "overrides": {
     "vite": "catalog:",
     "vitest": "catalog:"
+  },
+  "devDependencies": {
+    "vite-plus": "catalog:"
   },
   "engines": {
     "node": ">=24.0.0"

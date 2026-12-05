@@ -85,7 +85,8 @@ extern "C" {
 
 /* ============================================================================
  * Image Frame Buffer Constants
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Bytes per pixel in RGB24 format (red + green + blue)
@@ -104,7 +105,8 @@ extern "C" {
 #define IMAGE_FRAME_HEADER_SIZE_LEGACY 8
 
 /**
- * @brief New image frame header size (width:4 + height:4 + compressed:4 + size:4)
+ * @brief New image frame header size (width:4 + height:4 + compressed:4 +
+ * size:4)
  *
  * Used for new compressed frame format with compression flag and data size.
  *
@@ -144,7 +146,8 @@ extern "C" {
  * @brief Maximum frame buffer size including headers and compression
  *
  * Used as a practical limit to prevent memory exhaustion from oversized frames.
- * This is larger than typical compressed frames but smaller than uncompressed RGB.
+ * This is larger than typical compressed frames but smaller than uncompressed
+ * RGB.
  *
  * @ingroup buffer_sizes
  */

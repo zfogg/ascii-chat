@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>thread.h(3)</title>
   </head>
@@ -93,8 +93,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">&#x1F9F5; Thread lifecycle management helpers</p>
         <p class="Pp">
@@ -168,16 +167,14 @@ void stop_worker(void) {
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_THREAD_CLEAR_HANDLE(_thread_var)">
             <a
               class="permalink"
               href="#_define_THREAD_CLEAR_HANDLE(_thread_var)"
-              >#define THREAD_CLEAR_HANDLE( thread_var)</a
-            >
+            >#define THREAD_CLEAR_HANDLE( thread_var)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>memset(&amp;(thread_var), 0, sizeof(thread_var))</pre>
@@ -209,9 +206,8 @@ static asciichat_thread_t g_worker = THREAD_INVALID;
             <a
               class="permalink"
               href="#_define_THREAD_CREATE_OR_RETURN_VOID(_thread_var,__func,__arg,__error_msg)"
-              >#define THREAD_CREATE_OR_RETURN_VOID( thread_var, func, arg,
-              error_msg)</a
-            >
+            >#define THREAD_CREATE_OR_RETURN_VOID( thread_var, func, arg,
+              error_msg)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>do {                                                                                                                 \
@@ -270,8 +266,7 @@ THREAD_CREATE_OR_RETURN_VOID(g_worker_thread, worker_func, NULL, &quot;Failed to
             <a
               class="permalink"
               href="#_define_THREAD_CREATE_SAFE(_thread_var,__func,__arg)"
-              >#define THREAD_CREATE_SAFE( thread_var, func, arg)</a
-            >
+            >#define THREAD_CREATE_SAFE( thread_var, func, arg)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>acthread_create(&amp;(thread_var), (func), (arg))</pre>
@@ -307,8 +302,7 @@ THREAD_CREATE_OR_RETURN_VOID(g_worker_thread, worker_func, NULL, &quot;Failed to
             <a
               class="permalink"
               href="#_define_THREAD_IS_CREATED(_created_flag)"
-              >#define THREAD_IS_CREATED( created_flag)</a
-            >
+            >#define THREAD_IS_CREATED( created_flag)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>((created_flag) == true)</pre>
@@ -336,8 +330,7 @@ THREAD_CREATE_OR_RETURN_VOID(g_worker_thread, worker_func, NULL, &quot;Failed to
         <section class="Ss">
           <h2 class="Ss" id="_define_THREAD_JOIN(_thread_var)">
             <a class="permalink" href="#_define_THREAD_JOIN(_thread_var)"
-              >#define THREAD_JOIN( thread_var)</a
-            >
+            >#define THREAD_JOIN( thread_var)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>thread_join(&amp;(thread_var), NULL)</pre>
@@ -366,8 +359,7 @@ THREAD_JOIN(g_worker_thread);
             <a
               class="permalink"
               href="#_define_THREAD_JOIN_SAFE(_thread_var,__exit_code)"
-              >#define THREAD_JOIN_SAFE( thread_var, exit_code)</a
-            >
+            >#define THREAD_JOIN_SAFE( thread_var, exit_code)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>thread_join(&amp;(thread_var), (exit_code))</pre>

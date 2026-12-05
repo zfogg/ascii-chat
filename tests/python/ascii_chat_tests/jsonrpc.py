@@ -1,4 +1,5 @@
 """Bounded JSON-lines subprocess transport for MCP integration tests."""
+
 import json
 import queue
 import subprocess
@@ -10,11 +11,19 @@ from typing import IO, cast
 class JsonRpcProcess:
     """Exchange JSON messages with a child process and capture its stderr."""
 
-    def __init__(self, command, stderr_path, *, cwd=None, env=None, count_notifications=True):
+    def __init__(
+        self, command, stderr_path, *, cwd=None, env=None, count_notifications=True
+    ):
         self.stderr = open(stderr_path, "wb")
         try:
-            self.process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                            stderr=self.stderr, cwd=cwd, env=env)
+            self.process = subprocess.Popen(
+                command,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=self.stderr,
+                cwd=cwd,
+                env=env,
+            )
         except BaseException:
             self.stderr.close()
             raise
@@ -50,7 +59,9 @@ class JsonRpcProcess:
         except (ValueError, UnicodeDecodeError) as exc:
             raise ValueError(f"Non-JSON stdout: {line!r}") from exc
 
-    def request(self, method, params=None, *, notification=False, timeout=90, on_message=None):
+    def request(
+        self, method, params=None, *, notification=False, timeout=90, on_message=None
+    ):
         if not notification or self.count_notifications:
             self.sequence += 1
         message = {"jsonrpc": "2.0", "method": method}

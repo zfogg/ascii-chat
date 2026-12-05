@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>md_docs_2sync-activity(3)</title>
   </head>
@@ -75,22 +75,21 @@
           a condition wait, including current waits. Overlapping waiters count
           once, idle intervals add nothing, and non-condition rows show -. It
           includes reacquiring the associated mutex before the wait returns.
-          Durations use <b>time_pretty()</b><b>: </b>100ns<b>, </b>255ms<b>, </b
-          >2.5s<b>, </b>1:23<b> for minutes, </b>2:05:30<b> for hours, and </b
-          >37d 2:54<b>
+          Durations use <b>time_pretty()</b><b>: </b>100ns<b>, </b>255ms<b>,
+          </b>2.5s<b>, </b>1:23<b> for minutes, </b>2:05:30<b>
+            for hours, and
+          </b>37d 2:54<b>
             for days and hours/minutes. Trailing fractional zeros are omitted.
             Timing snapshots never acquire that mutex. Names are capped at 30
             columns; the selected full name appears in the footer. State/value
-            uses 12 columns, followed by a two-space break.</b
-          >
+            uses 12 columns, followed by a two-space break.</b>
         </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Metadata_and_diagnostics">
           <a class="permalink" href="#Metadata_and_diagnostics"
-            >Metadata and diagnostics</a
-          >
+          >Metadata and diagnostics</a>
         </h1>
         <p class="Pp">
           Logging and allocation attribution use per-thread copies of registry
@@ -121,8 +120,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Rendering_and_input">
           <a class="permalink" href="#Rendering_and_input"
-            >Rendering and input</a
-          >
+          >Rendering and input</a>
         </h1>
         <p class="Pp">
           Colorscheme readers cache a thread-owned scheme and compiled palette,
@@ -152,13 +150,11 @@
         <p class="Pp">
           Inactive recording submissions return before locking. When recording
           is active,
-          <b>audio_recording</b
-          ><b>
+          <b>audio_recording</b><b>
             protects the mixer and its lifetime; the atomic fast-path hint is
-            always checked again under that lock. Other static locks are named </b
-          >audio_visualization_history<b> and </b>fftw_planner<b>
-            for their actual purposes.</b
-          >
+            always checked again under that lock. Other static locks are named
+          </b>audio_visualization_history<b> and </b>fftw_planner<b>
+            for their actual purposes.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -188,8 +184,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Connected_media_ownership_and_names">
           <a class="permalink" href="#Connected_media_ownership_and_names"
-            >Connected media ownership and names</a
-          >
+          >Connected media ownership and names</a>
         </h1>
         <p class="Pp">
           Inspector name Protected state or notification

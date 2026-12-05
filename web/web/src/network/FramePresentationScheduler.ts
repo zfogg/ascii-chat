@@ -14,11 +14,12 @@ export class FramePresentationScheduler {
     if (this.timer !== null) return;
     const delay = this.next - performance.now();
     if (delay <= 1) this.flush();
-    else
+    else {
       this.timer = setTimeout(() => {
         this.timer = null;
         this.flush();
       }, delay);
+    }
   }
   private flush(): void {
     if (!this.pending || this.closed) return;

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>av_state.h(3)</title>
   </head>
@@ -109,28 +109,23 @@
             Read the owner-managed startup generation; returns zero for NULL or
             a new state.
             <b>uint32_t</b> <b>session_av_state_begin</b> (<b
-              >session_av_state_t</b
-            >
+            >session_av_state_t</b>
             *state)
             <br />
             <b>bool</b> <b>session_av_state_complete</b> (<b
-              >session_av_state_t</b
-            >
+            >session_av_state_t</b>
             *state, <b>uint32_t</b> generation)
             <br />
             <b>bool</b> <b>session_av_state_is_current</b> (<b
-              >session_av_state_t</b
-            >
+            >session_av_state_t</b>
             *state, <b>uint32_t</b> generation)
             <br />
             <b>bool</b> <b>session_av_state_is_active</b> (<b
-              >session_av_state_t</b
-            >
+            >session_av_state_t</b>
             *state)
             <br />
             <b>bool</b> <b>session_av_state_should_run</b> (<b
-              >session_av_state_t</b
-            >
+            >session_av_state_t</b>
             *state)
             <br />
             void <b>session_av_state_begin_stop</b> (<b>session_av_state_t</b>
@@ -146,8 +141,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           Shared audio/video run state for native workers and asynchronous host
@@ -160,14 +154,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
-            <a class="permalink" href="#enum_"
-              >enum <b>session_av_state_phase_t</b></a
-            >
+            <a class="permalink" href="#enum_">enum <b
+              >session_av_state_phase_t</b></a>
           </h2>
           <p class="Pp">
             <b>Enumerator</b>
@@ -175,27 +167,27 @@
           </p>
           <dl class="Bl-tag">
             <dt id="SESSION_AV_STATE_IDLE">
-              <a class="permalink" href="#SESSION_AV_STATE_IDLE"
-                ><b><i>SESSION_AV_STATE_IDLE </i></b></a
-              >
+              <a class="permalink" href="#SESSION_AV_STATE_IDLE"><b><i
+                  >SESSION_AV_STATE_IDLE
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="SESSION_AV_STATE_STARTING">
-              <a class="permalink" href="#SESSION_AV_STATE_STARTING"
-                ><b><i>SESSION_AV_STATE_STARTING </i></b></a
-              >
+              <a class="permalink" href="#SESSION_AV_STATE_STARTING"><b><i
+                  >SESSION_AV_STATE_STARTING
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="SESSION_AV_STATE_ACTIVE">
-              <a class="permalink" href="#SESSION_AV_STATE_ACTIVE"
-                ><b><i>SESSION_AV_STATE_ACTIVE </i></b></a
-              >
+              <a class="permalink" href="#SESSION_AV_STATE_ACTIVE"><b><i
+                  >SESSION_AV_STATE_ACTIVE
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="SESSION_AV_STATE_STOPPING">
-              <a class="permalink" href="#SESSION_AV_STATE_STOPPING"
-                ><b><i>SESSION_AV_STATE_STOPPING </i></b></a
-              >
+              <a class="permalink" href="#SESSION_AV_STATE_STOPPING"><b><i
+                  >SESSION_AV_STATE_STOPPING
+                  </i></b></a>
             </dt>
             <dd></dd>
           </dl>
@@ -216,8 +208,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -256,9 +247,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_session_av_state_begin_stop_(">
             <a class="permalink" href="#void_session_av_state_begin_stop_("
-              >void session_av_state_begin_stop (<b>session_av_state_t</b> *
-              state)</a
-            >
+            >void session_av_state_begin_stop (<b>session_av_state_t</b> *
+              state)</a>
           </h2>
           <p class="Pp">
             Invalidate pending startup before the adapter stops and
@@ -355,9 +345,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_session_av_state_destroy_(">
             <a class="permalink" href="#void_session_av_state_destroy_("
-              >void session_av_state_destroy (<b>session_av_state_t</b> *
-              state)</a
-            >
+            >void session_av_state_destroy (<b>session_av_state_t</b> *
+              state)</a>
           </h2>
           <p class="Pp">
             Free a state allocated by <b>session_av_state_create()</b>; NULL is
@@ -390,9 +379,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_session_av_state_finish_stop_(">
             <a class="permalink" href="#void_session_av_state_finish_stop_("
-              >void session_av_state_finish_stop (<b>session_av_state_t</b> *
-              state)</a
-            >
+            >void session_av_state_finish_stop (<b>session_av_state_t</b> *
+              state)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>63</b> of file <b>av_state.c</b>.

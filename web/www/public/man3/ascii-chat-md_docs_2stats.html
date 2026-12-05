@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>md_docs_2stats(3)</title>
   </head>
@@ -60,17 +60,14 @@
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">md_docs_2stats - Shared statistics collection</p>
         <p class="Pp">
-          <b>ascii-chat/stats/stats.h</b
-          ><b>
+          <b>ascii-chat/stats/stats.h</b><b>
             provides process-local counters, gauges, duration accumulators, and
             independent rolling-rate samplers. It does not start threads,
             instrument modes automatically, or render output. It is available in
-            native debug and release libraries. </b
-          ><b>stats/runtime.h</b
-          ><b>
+            native debug and release libraries.
+          </b><b>stats/runtime.h</b><b>
             integrates the collector with native modes, transport lifetimes, the
-            shared terminal controller, and periodic stdout summaries.</b
-          >
+            shared terminal controller, and periodic stdout summaries.</b>
         </p>
         <p class="Pp"></p>
       </section>
@@ -140,14 +137,12 @@ stats = NULL;</pre>
           <a class="permalink" href="#Reading_and_rates">Reading and rates</a>
         </h1>
         <p class="Pp">
-          <b>stats_scope_snapshot()</b
-          ><b>
+          <b>stats_scope_snapshot()</b><b>
             returns a value copy that remains valid after scope destruction.
             Read capabilities to distinguish unsupported from measured-zero
             counters/gauges, and observation count to distinguish an empty
             duration from a zero-duration observation. Min/max in snapshots are
-            lifetime extrema.</b
-          >
+            lifetime extrema.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">Each consumer creates its own sampler, for example:</p>
@@ -197,22 +192,19 @@ sampler = NULL;</pre>
         <p class="Pp"></p>
         <p class="Pp">
           Scope or capability changes, nonincreasing timestamps, or decreasing
-          cumulative values clear history and return ready=<b>false</b
-          ><b
-            >. Gauges may decrease freely. A sampler requires serialized access
+          cumulative values clear history and return ready=<b>false</b><b>.
+            Gauges may decrease freely. A sampler requires serialized access
             from its owner; separate consumers never alter one another's
-            history. Its allocation is bounded at creation by </b
-          >ceil(window_ns / resolution_ns) + 2<b>
-            snapshots, with at most 4096 intervals.</b
-          >
+            history. Its allocation is bounded at creation by
+          </b>ceil(window_ns / resolution_ns) + 2<b>
+            snapshots, with at most 4096 intervals.</b>
         </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Integration_boundaries">
           <a class="permalink" href="#Integration_boundaries"
-            >Integration boundaries</a
-          >
+          >Integration boundaries</a>
         </h1>
         <p class="Pp">
           Mode adapters own identity, labels, transport, dimensions, and layout.
@@ -234,8 +226,7 @@ sampler = NULL;</pre>
       <section class="Sh">
         <h1 class="Sh" id="Native_runtime_and_display">
           <a class="permalink" href="#Native_runtime_and_display"
-            >Native runtime and display</a
-          >
+          >Native runtime and display</a>
         </h1>
         <p class="Pp">
           Press = to open statistics in server, client, mirror, discovery, or
@@ -316,12 +307,10 @@ sampler = NULL;</pre>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          With --status-screen=<b>false</b
-          ><b
-            >, servers retain keyboard access for the temporary overlay. Console
-            output is suppressed while it owns the terminal; file logging and
-            bounded log capture continue. Closing it restores console output.</b
-          >
+          With --status-screen=<b>false</b><b>, servers retain keyboard access
+            for the temporary overlay. Console output is suppressed while it
+            owns the terminal; file logging and bounded log capture continue.
+            Closing it restores console output.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">For services and redirected stdout:</p>
@@ -380,8 +369,7 @@ python tests/integration/stats_terminal.py --binary build/bin/ascii-chat.exe --a
       <section class="Sh">
         <h1 class="Sh" id="Terminal_captures_and_measured_overhead">
           <a class="permalink" href="#Terminal_captures_and_measured_overhead"
-            >Terminal captures and measured overhead</a
-          >
+          >Terminal captures and measured overhead</a>
         </h1>
         <p class="Pp">
           These PNGs render the actual ANSI terminal cells captured from running

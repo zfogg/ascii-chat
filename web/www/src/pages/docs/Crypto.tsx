@@ -1,28 +1,28 @@
-import { useEffect } from "react";
 import { Heading } from "@ascii-chat/shared/components";
 import { SITES } from "@ascii-chat/shared/utils";
-import { Footer, AsciiChatHead } from "../../components";
-import { setBreadcrumbSchema, useScrollToHash } from "../../utils";
-import { pageMetadata } from "../../metadata";
+import { useEffect } from "react";
+import { AsciiChatHead, Footer } from "../../components";
 import {
   AcdsNoteBox,
   DesignPhilosophySection,
-  HowItWorksSection,
-  TechnicalDetailsSection,
-  SecurityFlagsReferenceSection,
-  SSHKeyAuthSection,
-  GPGKeyAuthSection,
-  KeyFlagArgumentsSection,
-  PasswordEncryptionSection,
-  ServerVerificationSection,
-  KnownHostsSection,
-  KeyWhitelistingSection,
-  DiscoverySecuritySection,
-  DisablingEncryptionSection,
   DisablingAuthSection,
+  DisablingEncryptionSection,
+  DiscoverySecuritySection,
   GotchasSection,
+  GPGKeyAuthSection,
+  HowItWorksSection,
+  KeyFlagArgumentsSection,
+  KeyWhitelistingSection,
+  KnownHostsSection,
   LearnMoreSection,
+  PasswordEncryptionSection,
+  SecurityFlagsReferenceSection,
+  ServerVerificationSection,
+  SSHKeyAuthSection,
+  TechnicalDetailsSection,
 } from "../../components/docs/crypto";
+import { pageMetadata } from "../../metadata";
+import { setBreadcrumbSchema, useScrollToHash } from "../../utils";
 
 export default function Crypto() {
   useScrollToHash(100);
@@ -48,8 +48,8 @@ export default function Crypto() {
               <span className="text-purple-400">🔐</span> Crypto & Security
             </Heading>
             <p className="text-lg sm:text-xl text-gray-300">
-              End-to-end encryption with Ed25519 authentication, X25519 key
-              exchange, and comprehensive security controls
+              End-to-end encryption with Ed25519 authentication, X25519 key exchange, and comprehensive security
+              controls
             </p>
           </header>
 

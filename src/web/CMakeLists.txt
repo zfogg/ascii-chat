@@ -1,35 +1,40 @@
 # WebAssembly Build Configuration (Mirror and Client Modes)
 # Built as a separate project via execute_process with Emscripten toolchain
 
-# Only call project() if being configured as a standalone project (via execute_process with Emscripten)
-# When included as a subdirectory, the parent project() takes care of initialization
+# Only call project() if being configured as a standalone project (via
+# execute_process with Emscripten)
+# When included as a subdirectory, the parent project() takes care of
+# initialization
 if(NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-    # Being used as a subdirectory - don't call project() again
+  # Being used as a subdirectory - don't call project() again
 else()
-    # Being used as a standalone project - initialize CMake
-    cmake_minimum_required(VERSION 3.30)
-    include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/install/Version.cmake")
-    version_detect()
-    project(ascii-chat-wasm VERSION ${PROJECT_VERSION_FROM_GIT})
-    if(NOT CMAKE_BUILD_TYPE)
-        set(CMAKE_BUILD_TYPE Release CACHE STRING "WASM build type" FORCE)
-    endif()
-    version_setup_targets()
+  # Being used as a standalone project - initialize CMake
+  cmake_minimum_required(VERSION 3.30)
+  include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/install/Version.cmake")
+  version_detect()
+  project(ascii-chat-wasm VERSION ${PROJECT_VERSION_FROM_GIT})
+  if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "WASM build type" FORCE)
+  endif()
+  version_setup_targets()
 
-    # Include sanitizer configuration so apply_sanitizers_to_target() is available
-    # Compute path to cmake/platform relative to this file location
-    get_filename_component(CMAKE_DIR "${CMAKE_CURRENT_LIST_DIR}/../../cmake" ABSOLUTE)
-    if(EXISTS "${CMAKE_DIR}/platform/Sanitizers.cmake")
-        include(${CMAKE_DIR}/platform/Sanitizers.cmake)
-    endif()
+  # Include sanitizer configuration so apply_sanitizers_to_target() is available
+  # Compute path to cmake/platform relative to this file location
+  get_filename_component(
+    CMAKE_DIR "${CMAKE_CURRENT_LIST_DIR}/../../cmake"
+    ABSOLUTE)
+  if(EXISTS "${CMAKE_DIR}/platform/Sanitizers.cmake")
+    include(${CMAKE_DIR}/platform/Sanitizers.cmake)
+  endif()
 endif()
 
 # Export compile commands for IDE integration
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 if(EMSCRIPTEN)
-    include("${CMAKE_CURRENT_LIST_DIR}/../../deps/cmake-utils/CacheLauncher.cmake")
-    cmake_utils_configure_cache_launcher()
+  include(
+    "${CMAKE_CURRENT_LIST_DIR}/../../deps/cmake-utils/CacheLauncher.cmake")
+  cmake_utils_configure_cache_launcher()
 endif()
 
 # Required for Emscripten
@@ -37,38 +42,50 @@ set(CMAKE_C_STANDARD 23)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
 if(EMSCRIPTEN)
-    # The browser modules use shared memory. Their static dependencies must
-    # be built with the same atomics and bulk-memory features.
-    add_compile_options(-pthread)
+  # The browser modules use shared memory. Their static dependencies must
+  # be built with the same atomics and bulk-memory features.
+  add_compile_options(-pthread)
 endif()
 
 # Note: EMSCRIPTEN_BUILD must be applied PER-TARGET, not globally
-# Global add_definitions() affects all targets including native dependency builds (Opus, etc)
+# Global add_definitions() affects all targets including native dependency
+# builds (Opus, etc)
 # Apply only to WASM executables and common library below
 
 # Inherit FETCHCONTENT_BASE_DIR and ASCIICHAT_DEPS_CACHE_ROOT from parent cmake
-# These are passed via -D flags in the WASM execute_process call (CMakeLists.txt)
-# Fallback: compute repo root from CMAKE_CURRENT_SOURCE_DIR (src/web) by going up two levels
+# These are passed via -D flags in the WASM execute_process call
+# (CMakeLists.txt)
+# Fallback: compute repo root from CMAKE_CURRENT_SOURCE_DIR (src/web) by going
+# up two levels
 if(NOT FETCHCONTENT_BASE_DIR)
-    get_filename_component(_repo_root "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
-    set(FETCHCONTENT_BASE_DIR "${_repo_root}/.deps-cache/src" CACHE PATH "FetchContent source cache" FORCE)
+  get_filename_component(
+    _repo_root "${CMAKE_CURRENT_SOURCE_DIR}/../.."
+    ABSOLUTE)
+  set(FETCHCONTENT_BASE_DIR "${_repo_root}/.deps-cache/src"
+      CACHE PATH "FetchContent source cache" FORCE)
 endif()
 if(NOT ASCIICHAT_DEPS_CACHE_ROOT)
-    get_filename_component(_repo_root "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
-    set(ASCIICHAT_DEPS_CACHE_ROOT "${_repo_root}/.deps-cache" CACHE PATH "Dependency cache root" FORCE)
+  get_filename_component(
+    _repo_root "${CMAKE_CURRENT_SOURCE_DIR}/../.."
+    ABSOLUTE)
+  set(ASCIICHAT_DEPS_CACHE_ROOT "${_repo_root}/.deps-cache"
+      CACHE PATH "Dependency cache root" FORCE)
 endif()
 
 # Standalone and parent-driven builds use the repository dependency cache.
-if(NOT WEB_DEPS_CACHE_DIR OR WEB_DEPS_CACHE_DIR MATCHES "[/\\\\]_deps[/\\\\]legacy[/\\\\]")
-    set(WEB_DEPS_CACHE_DIR "${ASCIICHAT_DEPS_CACHE_ROOT}/web/${CMAKE_BUILD_TYPE}"
-        CACHE PATH "WASM dependency build/install cache" FORCE)
+if(NOT WEB_DEPS_CACHE_DIR
+   OR WEB_DEPS_CACHE_DIR MATCHES "[/\\\\]_deps[/\\\\]legacy[/\\\\]")
+  set(WEB_DEPS_CACHE_DIR "${ASCIICHAT_DEPS_CACHE_ROOT}/web/${CMAKE_BUILD_TYPE}"
+      CACHE PATH "WASM dependency build/install cache" FORCE)
 endif()
 
 # Include all WASM dependency configuration files
 # Each file handles EMSCRIPTEN builds and sets output variables:
 # Dependency modules expose imported or interface targets.
 include(FetchContent)
-get_filename_component(_cmake_dir "${CMAKE_CURRENT_SOURCE_DIR}/../../cmake" ABSOLUTE)
+get_filename_component(
+  _cmake_dir "${CMAKE_CURRENT_SOURCE_DIR}/../../cmake"
+  ABSOLUTE)
 include(${_cmake_dir}/utils/SourceDependency.cmake)
 include(${_cmake_dir}/deps/Libsodium.cmake)
 
@@ -87,39 +104,43 @@ set(INCLUDE_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../include)
 set(DEPS_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../deps)
 set(LIBFLAGS_ROOT "${ASCIICHAT_DEPS_CACHE_ROOT}/libflags-src")
 if(NOT EXISTS "${LIBFLAGS_ROOT}/include/libflags/flags.h")
-    set(LIBFLAGS_ROOT "${ASCIICHAT_DEPS_CACHE_ROOT}/../libflags-src")
+  set(LIBFLAGS_ROOT "${ASCIICHAT_DEPS_CACHE_ROOT}/../libflags-src")
 endif()
 
 include(${_cmake_dir}/utils/SourceRoot.cmake)
-get_filename_component(_source_root "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
+get_filename_component(
+  _source_root "${CMAKE_CURRENT_SOURCE_DIR}/../.."
+  ABSOLUTE)
 asciichat_configure_source_root("${_source_root}" "${CMAKE_BINARY_DIR}")
 
 # Include directories for library headers
 # IMPORTANT: WASM stubs must come FIRST to override native headers
 include_directories(
-    ${CMAKE_BINARY_DIR}/generated
-    ${DEPS_ROOT}/ascii-chat-deps/libplatform/include
-    ${DEPS_ROOT}/ascii-chat-deps/libplatform/lib
-    ${INCLUDE_ROOT}
-    ${INCLUDE_ROOT}/ascii-chat
-    ${DEPS_ROOT}/defer/cpp/include
-    ${LIB_ROOT}
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../src/common  # For session/*.h relative includes
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../lib         # For ascii-chat option headers
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../deps/recast/include  # Recast defer headers
-    ${DEPS_ROOT}
-    ${DEPS_ROOT}/ascii-chat-deps/tomlc17/src
-    ${DEPS_ROOT}/ascii-chat-deps/utf8proc
-    ${DEPS_ROOT}/ascii-chat-deps/yyjson/src
-)
+  ${CMAKE_BINARY_DIR}/generated
+  ${DEPS_ROOT}/ascii-chat-deps/libplatform/include
+  ${DEPS_ROOT}/ascii-chat-deps/libplatform/lib
+  ${INCLUDE_ROOT}
+  ${INCLUDE_ROOT}/ascii-chat
+  ${DEPS_ROOT}/defer/cpp/include
+  ${LIB_ROOT}
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../src/common
+  # For session/*.h relative includes
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../lib # For ascii-chat option headers
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../deps/recast/include # Recast defer headers
+  ${DEPS_ROOT}
+  ${DEPS_ROOT}/ascii-chat-deps/tomlc17/src
+  ${DEPS_ROOT}/ascii-chat-deps/utf8proc
+  ${DEPS_ROOT}/ascii-chat-deps/yyjson/src)
 if(EMSCRIPTEN)
-    include_directories(SYSTEM /home/zfogg/.cache/emscripten/sysroot/include)
-    find_path(ASCIICHAT_EMSCRIPTEN_SYSROOT_INCLUDE string.h
-        HINTS "$ENV{EMSDK}/upstream/emscripten/cache/sysroot/include"
-              "/home/zfogg/.cache/emscripten/sysroot/include")
-    if(ASCIICHAT_EMSCRIPTEN_SYSROOT_INCLUDE)
-        include_directories(SYSTEM ${ASCIICHAT_EMSCRIPTEN_SYSROOT_INCLUDE})
-    endif()
+  include_directories(SYSTEM /home/zfogg/.cache/emscripten/sysroot/include)
+  find_path(
+    ASCIICHAT_EMSCRIPTEN_SYSROOT_INCLUDE string.h
+    HINTS
+      "$ENV{EMSDK}/upstream/emscripten/cache/sysroot/include"
+      "/home/zfogg/.cache/emscripten/sysroot/include")
+  if(ASCIICHAT_EMSCRIPTEN_SYSROOT_INCLUDE)
+    include_directories(SYSTEM ${ASCIICHAT_EMSCRIPTEN_SYSROOT_INCLUDE})
+  endif()
 endif()
 
 set(LIBPLATFORM_WASM_APPLICATION_ADAPTERS ON)
@@ -127,14 +148,14 @@ include(${_cmake_dir}/dependencies/Libplatform.cmake)
 
 # Source files for WASM mirror entry point
 # IMPORTANT: Do NOT include src/mirror/main.c or session/*.c files
-# Those implement terminal-based rendering and blocking main loops that hang in WASM.
+# Those implement terminal-based rendering and blocking main loops that hang in
+# WASM.
 # JavaScript handles the render loop by calling mirror_convert_frame() directly.
-set(WEB_SRC_MIRROR
-    ${CMAKE_CURRENT_SOURCE_DIR}/main_wasm.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/mirror.c
-)
+set(WEB_SRC_MIRROR ${CMAKE_CURRENT_SOURCE_DIR}/main_wasm.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/mirror.c)
 
-# Application-specific browser adapters complement the shared libplatform target.
+# Application-specific browser adapters complement the shared libplatform
+# target.
 set(PLATFORM_SRC
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/filesystem.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/init.c
@@ -161,13 +182,11 @@ set(ASCIICHAT_WASM_STUBS
     ${LIB_ROOT}/wasm/stubs/video.c)
 
 # WASM rendering components (libvterm + FreeType)
-# Uses the cross-platform terminal renderer instead of WASM-specific implementation
+# Uses the cross-platform terminal renderer instead of WASM-specific
+# implementation
 set(WASM_RENDERER_SRC
-    ${LIB_ROOT}/video/ascii/zalgo.c
-    ${LIB_ROOT}/media/playlist.c
-    ${LIB_ROOT}/media/input.c
-    ${LIB_ROOT}/media/render/terminal.c
-)
+    ${LIB_ROOT}/video/ascii/zalgo.c ${LIB_ROOT}/media/playlist.c
+    ${LIB_ROOT}/media/input.c ${LIB_ROOT}/media/render/terminal.c)
 
 # Build libflags from its own source list using the dependencies already
 # configured for this WASM build.
@@ -175,45 +194,57 @@ set(LIBFLAGS_SOURCE_DIR "${LIBFLAGS_ROOT}")
 set(LIBFLAGS_LIBPLATFORM_SOURCE_DIR "${DEPS_ROOT}/ascii-chat-deps/libplatform")
 set(LIBFLAGS_TOMLC17_SOURCE_DIR "${DEPS_ROOT}/ascii-chat-deps/tomlc17")
 set(LIBFLAGS_PCRE2_TARGET asciichat-pcre2)
-add_library(libflags-tomlc17 STATIC "${LIBFLAGS_TOMLC17_SOURCE_DIR}/src/tomlc17.c")
+add_library(
+  libflags-tomlc17
+  STATIC "${LIBFLAGS_TOMLC17_SOURCE_DIR}/src/tomlc17.c")
 target_compile_options(libflags-tomlc17 PRIVATE -pthread)
 
 include("${LIBFLAGS_ROOT}/cmake/LibflagsTarget.cmake")
-add_subdirectory("${LIBFLAGS_ROOT}/lib" "${CMAKE_CURRENT_BINARY_DIR}/libflags" EXCLUDE_FROM_ALL)
+add_subdirectory(
+  "${LIBFLAGS_ROOT}/lib" "${CMAKE_CURRENT_BINARY_DIR}/libflags"
+  EXCLUDE_FROM_ALL)
 target_compile_options(flags PRIVATE -pthread)
 
 # Generated font data (created by cmake/targets/Fonts.cmake at configure time)
 # Fonts are generated in the parent build directory before WASM configure runs
-# Note: In web builds, CMAKE_BINARY_DIR points to build/web/, but fonts are generated in root build/
+# Note: In web builds, CMAKE_BINARY_DIR points to build/web/, but fonts are
+# generated in root build/
 get_filename_component(PARENT_BUILD_DIR "${CMAKE_BINARY_DIR}/.." ABSOLUTE)
 
-# Use parent cmake binary dir if provided (from execute_process in parent CMakeLists.txt)
+# Use parent cmake binary dir if provided (from execute_process in parent
+# CMakeLists.txt)
 if(DEFINED PARENT_CMAKE_BINARY_DIR)
-    set(PARENT_BUILD_DIR "${PARENT_CMAKE_BINARY_DIR}")
-    message(STATUS "WASM: Using parent build directory: ${PARENT_BUILD_DIR}")
+  set(PARENT_BUILD_DIR "${PARENT_CMAKE_BINARY_DIR}")
+  message(STATUS "WASM: Using parent build directory: ${PARENT_BUILD_DIR}")
 else()
-    message(STATUS "WASM: Using computed parent build directory: ${PARENT_BUILD_DIR}")
+  message(
+    STATUS "WASM: Using computed parent build directory: ${PARENT_BUILD_DIR}")
 endif()
 
 # Emscripten uses the WASM build directory as its working directory when it
 # emits TypeScript declarations. Make the workspace's installed TypeScript
 # toolchain discoverable there without requiring callers to modify PATH.
-set(WEB_NODE_MODULES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../web/web/node_modules")
-if(EXISTS "${WEB_NODE_MODULES_DIR}" AND NOT EXISTS "${CMAKE_BINARY_DIR}/node_modules")
-    execute_process(
-        COMMAND ${CMAKE_COMMAND} -E create_symlink
-            "${WEB_NODE_MODULES_DIR}"
-            "${CMAKE_BINARY_DIR}/node_modules"
-        RESULT_VARIABLE _web_node_modules_link_result)
-    if(NOT _web_node_modules_link_result EQUAL 0)
-        message(WARNING "Could not link web node_modules into the WASM build directory")
-    endif()
+set(WEB_NODE_MODULES_DIR
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../web/web/node_modules")
+if(EXISTS "${WEB_NODE_MODULES_DIR}"
+   AND NOT EXISTS "${CMAKE_BINARY_DIR}/node_modules")
+  execute_process(
+    COMMAND
+      ${CMAKE_COMMAND} -E create_symlink "${WEB_NODE_MODULES_DIR}"
+      "${CMAKE_BINARY_DIR}/node_modules"
+    RESULT_VARIABLE _web_node_modules_link_result)
+  if(NOT _web_node_modules_link_result EQUAL 0)
+    message(
+      WARNING "Could not link web node_modules into the WASM build directory")
+  endif()
 endif()
 
 set(GENERATED_FONT_FILE "${PARENT_BUILD_DIR}/generated/data/fonts/default.c")
-set(GENERATED_FONT_MATRIX_FILE "${PARENT_BUILD_DIR}/generated/data/fonts/matrix_resurrected.c")
+set(GENERATED_FONT_MATRIX_FILE
+    "${PARENT_BUILD_DIR}/generated/data/fonts/matrix_resurrected.c")
 
-# Fonts are guaranteed to exist because Fonts.cmake generates them at configure time
+# Fonts are guaranteed to exist because Fonts.cmake generates them at configure
+# time
 # before WASM configure runs (fonts are a dependency of WASM build)
 set(GENERATED_FONT_SRC "${GENERATED_FONT_FILE}" "${GENERATED_FONT_MATRIX_FILE}")
 message(STATUS "WASM: Using generated font at ${GENERATED_FONT_FILE}")
@@ -228,7 +259,6 @@ set(LIB_SRC_COMMON
     ${LIB_ROOT}/asciichat_errno.c
     ${LIB_ROOT}/buffer.c
     ${LIB_ROOT}/video/ascii/rle.c
-
     # Options system
     ${LIB_ROOT}/../deps/ascii-chat-deps/yyjson/src/yyjson.c
     ${LIB_ROOT}/options/colorscheme.c
@@ -258,14 +288,12 @@ set(LIB_SRC_COMMON
     ${LIB_ROOT}/options/registry/security.c
     ${LIB_ROOT}/options/registry/terminal.c
     ${LIB_ROOT}/options/registry/webcam.c
-
     # Crypto (needed for logging headers)
     ${LIB_ROOT}/crypto/crypto.c
     ${LIB_ROOT}/crypto/record.c
     ${LIB_ROOT}/crypto/rekey.c
     ${LIB_ROOT}/crypto/session.c
     ${LIB_ROOT}/crypto/policy.c
-
     # Video processing (needed by logging and config systems)
     ${LIB_ROOT}/video/ascii/ascii.c
     ${LIB_ROOT}/video/terminal/ansi.c
@@ -285,7 +313,6 @@ set(LIB_SRC_COMMON
     ${LIB_ROOT}/video/ascii/scalar/background.c
     ${LIB_ROOT}/video/ascii/scalar/foreground.c
     ${LIB_ROOT}/video/ascii/scalar/halfblock.c
-
     # Utilities (minimal set needed by options)
     ${LIB_ROOT}/util/format.c
     ${LIB_ROOT}/util/flow_control.c
@@ -300,21 +327,17 @@ set(LIB_SRC_COMMON
     ${LIB_ROOT}/util/ip.c
     ${LIB_ROOT}/util/parsing.c
     ${LIB_ROOT}/util/fps.c
-
     # Discovery (for session string validation)
     ${LIB_ROOT}/discovery/strings.c
     ${LIB_ROOT}/discovery/adjectives.c
     ${LIB_ROOT}/discovery/nouns.c
-
     # Debug/naming (required by crypto handshake and other modules)
     ${LIB_ROOT}/debug/named.c
     ${LIB_ROOT}/debug/stats.c
     ${LIB_ROOT}/debug/errno.c
     ${LIB_ROOT}/debug/debug_helpers.c
     ${LIB_ROOT}/debug/mutex.c
-
     # Platform implementations are supplied by the linked libplatform target.
-
     # Logging (real logging system with full header formatting)
     ${LIB_ROOT}/log/log.c
     ${LIB_ROOT}/log/format.c
@@ -325,20 +348,16 @@ set(LIB_SRC_COMMON
     ${LIB_ROOT}/log/io.c
     ${LIB_ROOT}/log/wasm.c
     ${LIB_ROOT}/log/asan.c
-
     # Debug/memory tracking (sync/mutex/atomic debugging excluded for WASM)
-
     # Terminal abstraction is supplied by the linked libplatform WASM backend.
-
     # Media source handling (webcam, files, URLs)
     ${LIB_ROOT}/media/source.c
     ${LIB_ROOT}/media/yt_dlp.c
-
     # Video/image handling (needed by webcam and ffmpeg backends)
     ${LIB_ROOT}/video/rgba/image.c
     ${LIB_ROOT}/video/anim/test_pattern.c
-
-    # Shared session UI; scheduling and media side effects belong to the browser host.
+    # Shared session UI; scheduling and media side effects belong to the browser
+    # host.
     ${LIB_ROOT}/tui/session.c
     ${LIB_ROOT}/tui/status.c
     ${LIB_ROOT}/tui/session_status.c
@@ -367,30 +386,21 @@ set(LIB_SRC_COMMON
     ${LIB_ROOT}/ui/fps_counter.c
     ${LIB_ROOT}/stats/stats.c
     ${LIB_ROOT}/stats/descriptors.c
-
     # Video animations (used by display.c in both mirror and client modes)
     ${LIB_ROOT}/video/anim/digital_rain.c
-    ${LIB_ROOT}/video/anim/controller.c
-)
+    ${LIB_ROOT}/video/anim/controller.c)
 
 # Mirror-specific sources (not needed by client mode)
 set(LIB_SRC_MIRROR_ONLY
-    ${LIB_ROOT}/util/aspect_ratio.c    # Video scaling - mirror only
-    ${LIB_ROOT}/audio/visualization.c
-    ${LIB_ROOT}/audio/spectral.c
-    ${LIB_ROOT}/video/anim/waveform.c
-    ${LIB_ROOT}/video/anim/fft.c
-)
+    ${LIB_ROOT}/util/aspect_ratio.c # Video scaling - mirror only
+    ${LIB_ROOT}/audio/visualization.c ${LIB_ROOT}/audio/spectral.c
+    ${LIB_ROOT}/video/anim/waveform.c ${LIB_ROOT}/video/anim/fft.c)
 
 # Client-specific sources (crypto + network)
 set(LIB_SRC_CLIENT_CRYPTO
-    ${LIB_ROOT}/crypto/handshake/common.c
-    ${LIB_ROOT}/crypto/handshake/client.c
-    ${LIB_ROOT}/crypto/handshake/server.c
-    ${LIB_ROOT}/crypto/regex.c
-    ${LIB_ROOT}/crypto/ssh/ssh_keys.c
-    ${LIB_ROOT}/crypto/gpg/openpgp.c
-)
+    ${LIB_ROOT}/crypto/handshake/common.c ${LIB_ROOT}/crypto/handshake/client.c
+    ${LIB_ROOT}/crypto/handshake/server.c ${LIB_ROOT}/crypto/regex.c
+    ${LIB_ROOT}/crypto/ssh/ssh_keys.c ${LIB_ROOT}/crypto/gpg/openpgp.c)
 
 set(LIB_SRC_CLIENT_NETWORK
     ${LIB_ROOT}/network/network.c
@@ -406,48 +416,48 @@ set(LIB_SRC_CLIENT_NETWORK
     ${LIB_ROOT}/network/acip/security.c
     ${LIB_ROOT}/network/browser/transport.c
     ${LIB_ROOT}/network/browser/client.c
-    ${LIB_ROOT}/network/browser/session.c
-)
+    ${LIB_ROOT}/network/browser/session.c)
 
 # Common WASM abstraction layer (shared between mirror and client)
 set(COMMON_WEB_SRC
     ${CMAKE_CURRENT_SOURCE_DIR}/common/font.c
     ${CMAKE_CURRENT_SOURCE_DIR}/common/capture.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/common/update_banner.c
-)
+    ${CMAKE_CURRENT_SOURCE_DIR}/common/update_banner.c)
 
 # Compile shared lib sources once for both WASM targets (OBJECT library)
-add_library(wasm-common OBJECT
+add_library(
+  wasm-common
+  OBJECT
     # Debug features are not available in WASM environment
     ${COMMON_WEB_SRC}
     ${PLATFORM_SRC}
     ${ASCIICHAT_WASM_STUBS}
     ${LIB_SRC_COMMON}
     ${WASM_RENDERER_SRC}
-    ${GENERATED_FONT_SRC}
-)
+    ${GENERATED_FONT_SRC})
 
 # Ensure font generation happens before compiling wasm-common
 if(TARGET generate_fonts)
-    add_dependencies(wasm-common generate_fonts)
+  add_dependencies(wasm-common generate_fonts)
 endif()
 
 # Apply EMSCRIPTEN_BUILD only to WASM targets (not globally)
-target_compile_definitions(wasm-common PRIVATE
-    __EMSCRIPTEN__
-    EMSCRIPTEN_BUILD=1
-)
+target_compile_definitions(
+  wasm-common
+  PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
 
 # Enable Emscripten's pthread support
 target_compile_options(wasm-common PRIVATE -pthread)
 # Suppress regparm attribute errors from system pthread.h in Emscripten builds
 target_compile_options(wasm-common PRIVATE -Wno-error -Qunused-arguments)
-target_link_options(wasm-common PRIVATE -pthread -sPTHREAD_POOL_SIZE=4 -Wno-error=pthreads-mem-growth)
+target_link_options(
+  wasm-common
+  PRIVATE -pthread -sPTHREAD_POOL_SIZE=4 -Wno-error=pthreads-mem-growth)
 
 # Add FreeType support via the Emscripten port
 if(DEFINED EMSCRIPTEN)
-    target_compile_options(wasm-common PRIVATE -sUSE_FREETYPE=1)
-    target_link_options(wasm-common PRIVATE -sUSE_FREETYPE=1)
+  target_compile_options(wasm-common PRIVATE -sUSE_FREETYPE=1)
+  target_link_options(wasm-common PRIVATE -sUSE_FREETYPE=1)
 endif()
 
 # Link dependencies using output variables from cmake/deps/*.cmake
@@ -457,63 +467,61 @@ add_dependencies(wasm-common generate_version)
 target_link_libraries(wasm-common PUBLIC asciichat-icu)
 target_link_libraries(wasm-common PUBLIC ${ASCIICHAT_LIBPLATFORM_TARGET})
 
-target_link_libraries(wasm-common PRIVATE
-    asciichat-utf8proc
-    asciichat-libsodium
-    asciichat-pcre2
-    asciichat-vterm
-    libflags::flags
-)
+target_link_libraries(
+  wasm-common
+  PRIVATE
+    asciichat-utf8proc asciichat-libsodium asciichat-pcre2 asciichat-vterm
+    libflags::flags)
 
 # Live H.264 and HEVC use browser WebCodecs outside the Emscripten modules.
 
 # Apply sanitizers
 apply_sanitizers_to_target(wasm-common)
 
-set(WEB_SRC_FACE_FOLLOW
-    ${LIB_ROOT}/video/face_follow.c
-)
+set(WEB_SRC_FACE_FOLLOW ${LIB_ROOT}/video/face_follow.c)
 include(${_cmake_dir}/deps/FaceDetection.cmake)
 
 # Create WASM mirror module
-add_executable(mirror-web
-    ${WEB_SRC_MIRROR}
-    ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/mirror_socket.c
-    ${LIB_ROOT}/wasm/stubs/mirror_audio.c
-    ${LIB_ROOT}/wasm/stubs/mirror_h265_encoder.c
-    ${LIB_ROOT}/wasm/stubs/mirror_network.c
-    ${LIB_ROOT}/wasm/stubs/mirror_thread_pool.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/bindings/session_ui.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/bindings/mirror_session.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/bindings/terminal_renderer.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/bindings/face.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/bindings/test_pattern.cpp
-    ${LIB_SRC_MIRROR_ONLY}
-    ${WEB_SRC_FACE_FOLLOW}
-)
+add_executable(
+  mirror-web
+  ${WEB_SRC_MIRROR}
+  ${CMAKE_CURRENT_SOURCE_DIR}/platform/stubs/mirror_socket.c
+  ${LIB_ROOT}/wasm/stubs/mirror_audio.c
+  ${LIB_ROOT}/wasm/stubs/mirror_h265_encoder.c
+  ${LIB_ROOT}/wasm/stubs/mirror_network.c
+  ${LIB_ROOT}/wasm/stubs/mirror_thread_pool.c
+  ${CMAKE_CURRENT_SOURCE_DIR}/bindings/session_ui.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/bindings/mirror_session.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/bindings/terminal_renderer.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/bindings/face.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/bindings/test_pattern.cpp
+  ${LIB_SRC_MIRROR_ONLY}
+  ${WEB_SRC_FACE_FOLLOW})
 ascii_chat_add_face_detector(mirror-web)
 
 # Apply EMSCRIPTEN_BUILD and mode-specific define
-target_compile_definitions(mirror-web PRIVATE
-    __EMSCRIPTEN__
-    EMSCRIPTEN_BUILD=1
-)
+target_compile_definitions(mirror-web PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
 
 # Enable Emscripten's pthread support and SIMD for video processing
 target_compile_options(mirror-web PRIVATE -pthread -msimd128 -sUSE_FREETYPE=1)
-target_link_options(mirror-web PRIVATE -pthread "-sPTHREAD_POOL_SIZE=Module['pthreadPoolSize']??4" -Wno-error=pthreads-mem-growth -sUSE_FREETYPE=1)
+target_link_options(
+  mirror-web
+  PRIVATE
+    -pthread "-sPTHREAD_POOL_SIZE=Module['pthreadPoolSize']??4"
+    -Wno-error=pthreads-mem-growth -sUSE_FREETYPE=1)
 
 # Link dependencies with explicit library paths for wasm-ld
 
-target_link_libraries(mirror-web PRIVATE
+target_link_libraries(
+  mirror-web
+  PRIVATE
     wasm-common
     asciichat-icu
     asciichat-utf8proc
     asciichat-libsodium
     asciichat-pcre2
     asciichat-fftw-float
-    asciichat-vterm
-)
+    asciichat-vterm)
 
 # Apply sanitizers
 apply_sanitizers_to_target(mirror-web)
@@ -540,55 +548,57 @@ set(WEB_SRC_CLIENT
     ${LIB_ROOT}/network/consensus/handoff.c
     ${LIB_ROOT}/audio/opus.c
     ${LIB_ROOT}/ringbuffer.c
-    ${LIB_ROOT}/util/aspect_ratio.c
-)
+    ${LIB_ROOT}/util/aspect_ratio.c)
 
 # Create WASM client module
-add_executable(client-web
-    ${WEB_SRC_CLIENT}
-    ${CMAKE_CURRENT_SOURCE_DIR}/bindings/session_ui.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/bindings/mirror_session.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/bindings/terminal_renderer.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/bindings/face.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/bindings/test_pattern.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/bindings/audio.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/bindings/browser_session.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/bindings/networking.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/bindings/key_parser.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/bindings/av_state.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/bindings/discovery.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/bindings/session_host.cpp
-    ${LIB_SRC_CLIENT_CRYPTO}
-    ${LIB_SRC_CLIENT_NETWORK}
-    ${WEB_SRC_FACE_FOLLOW}
-)
+add_executable(
+  client-web
+  ${WEB_SRC_CLIENT}
+  ${CMAKE_CURRENT_SOURCE_DIR}/bindings/session_ui.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/bindings/mirror_session.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/bindings/terminal_renderer.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/bindings/face.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/bindings/test_pattern.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/bindings/audio.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/bindings/browser_session.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/bindings/networking.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/bindings/key_parser.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/bindings/av_state.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/bindings/discovery.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/bindings/session_host.cpp
+  ${LIB_SRC_CLIENT_CRYPTO}
+  ${LIB_SRC_CLIENT_NETWORK}
+  ${WEB_SRC_FACE_FOLLOW})
 ascii_chat_add_face_detector(client-web)
 
 # Apply EMSCRIPTEN_BUILD and mode-specific define
-target_compile_definitions(client-web PRIVATE
-    __EMSCRIPTEN__
-    EMSCRIPTEN_BUILD=1
-)
+target_compile_definitions(client-web PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
 
 # Enable Emscripten's pthread support and FreeType, add library search paths
 target_compile_options(client-web PRIVATE -pthread -sUSE_FREETYPE=1)
-target_link_options(client-web PRIVATE
-    -pthread "-sPTHREAD_POOL_SIZE=Module['pthreadPoolSize']??4" -Wno-error=pthreads-mem-growth -sUSE_FREETYPE=1
-)
+target_link_options(
+  client-web
+  PRIVATE
+    -pthread "-sPTHREAD_POOL_SIZE=Module['pthreadPoolSize']??4"
+    -Wno-error=pthreads-mem-growth -sUSE_FREETYPE=1)
 
 if(EMSCRIPTEN AND EXISTS "${WEB_NODE_MODULES_DIR}/.bin/tsc")
-    foreach(_web_wasm_target IN ITEMS mirror-web client-web)
-        set_property(
-            TARGET ${_web_wasm_target}
-            PROPERTY RULE_LAUNCH_LINK
-            "\"${CMAKE_COMMAND}\" -E env --modify \"PATH=path_list_prepend:${WEB_NODE_MODULES_DIR}/.bin\" --")
-    endforeach()
+  foreach(_web_wasm_target IN ITEMS mirror-web client-web)
+    set_property(
+      TARGET ${_web_wasm_target}
+      PROPERTY
+        RULE_LAUNCH_LINK
+        "\"${CMAKE_COMMAND}\" -E env --modify \"PATH=path_list_prepend:${WEB_NODE_MODULES_DIR}/.bin\" --"
+    )
+  endforeach()
 endif()
 
 # Add library search paths if needed
 
 # Link dependencies for client mode
-target_link_libraries(client-web PRIVATE
+target_link_libraries(
+  client-web
+  PRIVATE
     wasm-common
     asciichat-icu
     asciichat-utf8proc
@@ -598,8 +608,7 @@ target_link_libraries(client-web PRIVATE
     asciichat-opus
     asciichat-rnnoise
     asciichat-zstd
-    asciichat-vterm
-)
+    asciichat-vterm)
 
 # Apply sanitizers
 apply_sanitizers_to_target(client-web)
@@ -616,16 +625,23 @@ set(ASCII_WEB_MEMORY_PACKING "-sBINARYEN_EXTRA_PASSES=memory-packing")
 
 # Emscripten writes declarations as a side effect of linking. Ninja must know
 # about them so a missing declaration causes the link to run again.
-add_custom_command(TARGET mirror-web POST_BUILD
-    BYPRODUCTS "${CMAKE_CURRENT_BINARY_DIR}/mirror-bindings.d.ts"
-    COMMAND ${CMAKE_COMMAND} -E true)
-add_custom_command(TARGET client-web POST_BUILD
-    BYPRODUCTS "${CMAKE_CURRENT_BINARY_DIR}/client-bindings.d.ts"
-    COMMAND ${CMAKE_COMMAND} -E true)
+add_custom_command(
+  TARGET mirror-web
+  POST_BUILD
+  BYPRODUCTS "${CMAKE_CURRENT_BINARY_DIR}/mirror-bindings.d.ts"
+  COMMAND ${CMAKE_COMMAND} -E true)
+add_custom_command(
+  TARGET client-web
+  POST_BUILD
+  BYPRODUCTS "${CMAKE_CURRENT_BINARY_DIR}/client-bindings.d.ts"
+  COMMAND ${CMAKE_COMMAND} -E true)
 
-target_link_options(mirror-web PRIVATE
+target_link_options(
+  mirror-web
+  PRIVATE
     -lembind
-    --emit-tsd "${CMAKE_CURRENT_BINARY_DIR}/mirror-bindings.d.ts"
+    --emit-tsd
+    "${CMAKE_CURRENT_BINARY_DIR}/mirror-bindings.d.ts"
     -sMODULARIZE=1
     -sEXPORT_ES6=1
     "-sEXPORT_NAME=MirrorModule"
@@ -645,12 +661,14 @@ target_link_options(mirror-web PRIVATE
     ${ASCII_WEB_MEMORY_PACKING}
     --no-entry
     -Wno-js-compiler
-    -Wno-pthreads-mem-growth
-)
+    -Wno-pthreads-mem-growth)
 
-target_link_options(client-web PRIVATE
+target_link_options(
+  client-web
+  PRIVATE
     -lembind
-    --emit-tsd "${CMAKE_CURRENT_BINARY_DIR}/client-bindings.d.ts"
+    --emit-tsd
+    "${CMAKE_CURRENT_BINARY_DIR}/client-bindings.d.ts"
     -sMODULARIZE=1
     -sEXPORT_ES6=1
     "-sEXPORT_NAME=ClientModule"
@@ -670,8 +688,7 @@ target_link_options(client-web PRIVATE
     ${ASCII_WEB_MEMORY_PACKING}
     --no-entry
     -Wno-js-compiler
-    -Wno-pthreads-mem-growth
-)
+    -Wno-pthreads-mem-growth)
 
 # Set output names to match target names
 set_target_properties(mirror-web PROPERTIES OUTPUT_NAME "mirror")
@@ -679,78 +696,119 @@ set_target_properties(client-web PROPERTIES OUTPUT_NAME "client")
 
 # Copy outputs to web/src/wasm/dist/ (so Vite can import them)
 if(BUILD_WEB)
-    add_custom_command(TARGET mirror-web POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_SOURCE_DIR}/../../web/web/src/wasm/dist
-        COMMAND ${CMAKE_COMMAND} -E copy
-            ${CMAKE_CURRENT_BINARY_DIR}/mirror.js
-            ${CMAKE_CURRENT_BINARY_DIR}/mirror.wasm
-            ${CMAKE_SOURCE_DIR}/../../web/web/src/wasm/dist/
-        COMMENT "Copying mirror WASM files to web/src/wasm/dist/"
-    )
+  add_custom_command(
+    TARGET mirror-web
+    POST_BUILD
+    COMMAND
+      ${CMAKE_COMMAND} -E make_directory
+      ${CMAKE_SOURCE_DIR}/../../web/web/src/wasm/dist
+    COMMAND
+      ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_BINARY_DIR}/mirror.js
+      ${CMAKE_CURRENT_BINARY_DIR}/mirror.wasm
+      ${CMAKE_SOURCE_DIR}/../../web/web/src/wasm/dist/
+    COMMENT "Copying mirror WASM files to web/src/wasm/dist/")
 
-    add_custom_command(TARGET client-web POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_SOURCE_DIR}/../../web/web/src/wasm/dist
-        COMMAND ${CMAKE_COMMAND} -E copy
-            ${CMAKE_CURRENT_BINARY_DIR}/client.js
-            ${CMAKE_CURRENT_BINARY_DIR}/client.wasm
-            ${CMAKE_SOURCE_DIR}/../../web/web/src/wasm/dist/
-        COMMENT "Copying client WASM files to web/src/wasm/dist/"
-    )
+  add_custom_command(
+    TARGET client-web
+    POST_BUILD
+    COMMAND
+      ${CMAKE_COMMAND} -E make_directory
+      ${CMAKE_SOURCE_DIR}/../../web/web/src/wasm/dist
+    COMMAND
+      ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_BINARY_DIR}/client.js
+      ${CMAKE_CURRENT_BINARY_DIR}/client.wasm
+      ${CMAKE_SOURCE_DIR}/../../web/web/src/wasm/dist/
+    COMMENT "Copying client WASM files to web/src/wasm/dist/")
 
-    add_custom_target(web
-        DEPENDS mirror-web client-web
-        COMMENT "All WASM modules built"
-    )
+  add_custom_target(
+    web
+    DEPENDS mirror-web client-web
+    COMMENT "All WASM modules built")
 endif()
 
 # Enable SIMD at compilation, not only linking, for the pixel compositor.
-set_source_files_properties("${LIB_ROOT}/media/render/terminal.c"
-    PROPERTIES COMPILE_OPTIONS "-msimd128")
+set_source_files_properties(
+  "${LIB_ROOT}/media/render/terminal.c"
+  PROPERTIES COMPILE_OPTIONS "-msimd128")
 
 if(EMSCRIPTEN)
-    enable_testing()
-    add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../tests/wasm/dependencies"
-        "${CMAKE_CURRENT_BINARY_DIR}/tests/dependencies" EXCLUDE_FROM_ALL)
+  enable_testing()
+  add_subdirectory(
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../tests/wasm/dependencies"
+    "${CMAKE_CURRENT_BINARY_DIR}/tests/dependencies"
+    EXCLUDE_FROM_ALL)
 endif()
 
 # Standalone embeddable renderer. Its artifacts stay in the build tree until
 # the npm package copies them into its ignored dist directory.
-add_executable(renderer-web
-    ${CMAKE_CURRENT_SOURCE_DIR}/common/opts.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/bindings/frame.cpp
-    ${WEB_SRC_MIRROR}
-    ${CMAKE_CURRENT_SOURCE_DIR}/renderer/renderer.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/bindings/terminal_renderer.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/bindings/test_pattern.cpp
-    ${LIB_SRC_MIRROR_ONLY}
-)
-target_compile_definitions(renderer-web PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
+add_executable(
+  renderer-web
+  ${CMAKE_CURRENT_SOURCE_DIR}/common/opts.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/bindings/frame.cpp
+  ${WEB_SRC_MIRROR}
+  ${CMAKE_CURRENT_SOURCE_DIR}/renderer/renderer.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/bindings/terminal_renderer.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/bindings/test_pattern.cpp
+  ${LIB_SRC_MIRROR_ONLY})
+target_compile_definitions(
+  renderer-web
+  PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
 target_compile_options(renderer-web PRIVATE -pthread -msimd128 -sUSE_FREETYPE=1)
-target_link_libraries(renderer-web PRIVATE
+target_link_libraries(
+  renderer-web
+  PRIVATE
     wasm-common
     asciichat-icu
     asciichat-utf8proc
     asciichat-libsodium
     asciichat-pcre2
     asciichat-fftw-float
-    asciichat-vterm
-)
-add_custom_command(TARGET renderer-web POST_BUILD
-    BYPRODUCTS "${CMAKE_CURRENT_BINARY_DIR}/renderer-bindings.d.ts"
-    COMMAND ${CMAKE_COMMAND} -E true)
-target_link_options(renderer-web PRIVATE
-    --emit-tsd "${CMAKE_CURRENT_BINARY_DIR}/renderer-bindings.d.ts"
-    -pthread "-sPTHREAD_POOL_SIZE=Module['pthreadPoolSize']??4" -Wno-error=pthreads-mem-growth -sUSE_FREETYPE=1
-    -lembind -sMODULARIZE=1 -sEXPORT_ES6=1 "-sEXPORT_NAME=RendererModule"
-    "-sEXPORTED_FUNCTIONS=[]" "-sEXPORTED_RUNTIME_METHODS=HEAPU8,FS"
-    -sENVIRONMENT=web,worker -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=32MB -sMAXIMUM_MEMORY=128MB
-    -sSTACK_SIZE=2097152 -sASSERTIONS=1 -msimd128 -O3 ${ASCII_WEB_MEMORY_PACKING} --no-entry -Wno-js-compiler -Wno-pthreads-mem-growth
-)
+    asciichat-vterm)
+add_custom_command(
+  TARGET renderer-web
+  POST_BUILD
+  BYPRODUCTS "${CMAKE_CURRENT_BINARY_DIR}/renderer-bindings.d.ts"
+  COMMAND ${CMAKE_COMMAND} -E true)
+target_link_options(
+  renderer-web
+  PRIVATE
+    --emit-tsd
+    "${CMAKE_CURRENT_BINARY_DIR}/renderer-bindings.d.ts"
+    -pthread
+    "-sPTHREAD_POOL_SIZE=Module['pthreadPoolSize']??4"
+    -Wno-error=pthreads-mem-growth
+    -sUSE_FREETYPE=1
+    -lembind
+    -sMODULARIZE=1
+    -sEXPORT_ES6=1
+    "-sEXPORT_NAME=RendererModule"
+    "-sEXPORTED_FUNCTIONS=[]"
+    "-sEXPORTED_RUNTIME_METHODS=HEAPU8,FS"
+    -sENVIRONMENT=web,worker
+    -sALLOW_MEMORY_GROWTH=1
+    -sINITIAL_MEMORY=32MB
+    -sMAXIMUM_MEMORY=128MB
+    -sSTACK_SIZE=2097152
+    -sASSERTIONS=1
+    -msimd128
+    -O3
+    ${ASCII_WEB_MEMORY_PACKING}
+    --no-entry
+    -Wno-js-compiler
+    -Wno-pthreads-mem-growth)
 set_target_properties(renderer-web PROPERTIES OUTPUT_NAME "renderer")
 apply_sanitizers_to_target(renderer-web)
 
-target_sources(mirror-web PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/common/opts.cpp ${CMAKE_CURRENT_SOURCE_DIR}/bindings/frame.cpp)
-target_sources(client-web PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/common/opts.cpp ${CMAKE_CURRENT_SOURCE_DIR}/bindings/frame.cpp)
+target_sources(
+  mirror-web
+  PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/common/opts.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/bindings/frame.cpp)
+target_sources(
+  client-web
+  PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/common/opts.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/bindings/frame.cpp)
 
 # The platform implementation is a static library; link it explicitly into
 # each Emscripten entry point so its object files are retained by wasm-ld.
@@ -764,45 +822,51 @@ target_link_libraries(renderer-web PRIVATE ${ASCIICHAT_LIBPLATFORM_TARGET})
 # native configure already built. The transformer must run on the host; it
 # must never be compiled as an Emscripten target.
 if(EMSCRIPTEN AND CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-    if(NOT RECAST_SOURCE_ROOT OR NOT RECAST_NATIVE_BINARY OR
-       NOT EXISTS "${RECAST_NATIVE_BINARY}")
-        message(FATAL_ERROR
-            "The native project must provide an existing RECAST_SOURCE_ROOT and RECAST_NATIVE_BINARY")
+  if(NOT RECAST_SOURCE_ROOT
+     OR NOT RECAST_NATIVE_BINARY OR NOT EXISTS "${RECAST_NATIVE_BINARY}")
+    message(
+      FATAL_ERROR
+        "The native project must provide an existing RECAST_SOURCE_ROOT and RECAST_NATIVE_BINARY"
+    )
+  endif()
+
+  set(RECAST_SOURCE_DIRS "include;lib;src;tests"
+      CACHE STRING "Source directories relative to RECAST_SOURCE_ROOT")
+  set(RECAST_TOOL_ROOT "${RECAST_SOURCE_ROOT}/deps/recast"
+      CACHE PATH "Root of the repository Recast integration")
+
+  if(NOT TARGET recast)
+    add_executable(recast IMPORTED GLOBAL)
+    set_target_properties(
+      recast
+      PROPERTIES IMPORTED_LOCATION "${RECAST_NATIVE_BINARY}")
+  endif()
+  include("${RECAST_TOOL_ROOT}/Recast.cmake")
+
+  set(_ascii_wasm_defer_targets wasm-common mirror-web client-web renderer-web)
+  # Recast reads the compile database through host libclang. Expose the
+  # Emscripten driver's builtin headers as well as its target sysroot.
+  execute_process(
+    COMMAND "${CMAKE_C_COMPILER}" -print-resource-dir
+    OUTPUT_VARIABLE _wasm_resource_dir OUTPUT_STRIP_TRAILING_WHITESPACE
+    COMMAND_ERROR_IS_FATAL ANY)
+  file(TO_CMAKE_PATH "${_wasm_resource_dir}" _wasm_resource_dir)
+  foreach(_wasm_target IN LISTS _ascii_wasm_defer_targets)
+    # The bindings wrap C headers in extern "C". Load the C++ atomic
+    # templates before any of those headers can bring them into that scope.
+    target_compile_options(
+      ${_wasm_target}
+      PRIVATE
+        "-resource-dir=${_wasm_resource_dir}"
+        "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include libplatform/atomic.h>")
+  endforeach()
+  recast_targets(${_ascii_wasm_defer_targets})
+  # Defer parses headers before compiling, so libsodium's generated headers
+  # must exist before any scan or transformation can run on a clean build.
+  get_property(_wasm_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+  foreach(_wasm_target IN LISTS _wasm_targets)
+    if(_wasm_target MATCHES "^(defer-|recast-)")
+      add_dependencies(${_wasm_target} asciichat-libsodium-wasm)
     endif()
-
-    set(RECAST_SOURCE_DIRS "include;lib;src;tests" CACHE STRING
-        "Source directories relative to RECAST_SOURCE_ROOT")
-    set(RECAST_TOOL_ROOT "${RECAST_SOURCE_ROOT}/deps/recast" CACHE PATH
-        "Root of the repository Recast integration")
-
-    if(NOT TARGET recast)
-        add_executable(recast IMPORTED GLOBAL)
-        set_target_properties(recast PROPERTIES
-            IMPORTED_LOCATION "${RECAST_NATIVE_BINARY}")
-    endif()
-    include("${RECAST_TOOL_ROOT}/Recast.cmake")
-
-    set(_ascii_wasm_defer_targets wasm-common mirror-web client-web renderer-web)
-    # Recast reads the compile database through host libclang. Expose the
-    # Emscripten driver's builtin headers as well as its target sysroot.
-    execute_process(COMMAND "${CMAKE_C_COMPILER}" -print-resource-dir
-        OUTPUT_VARIABLE _wasm_resource_dir OUTPUT_STRIP_TRAILING_WHITESPACE
-        COMMAND_ERROR_IS_FATAL ANY)
-    file(TO_CMAKE_PATH "${_wasm_resource_dir}" _wasm_resource_dir)
-    foreach(_wasm_target IN LISTS _ascii_wasm_defer_targets)
-        # The bindings wrap C headers in extern "C". Load the C++ atomic
-        # templates before any of those headers can bring them into that scope.
-        target_compile_options(${_wasm_target} PRIVATE
-            "-resource-dir=${_wasm_resource_dir}"
-            "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include libplatform/atomic.h>")
-    endforeach()
-    recast_targets(${_ascii_wasm_defer_targets})
-    # Defer parses headers before compiling, so libsodium's generated headers
-    # must exist before any scan or transformation can run on a clean build.
-    get_property(_wasm_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
-    foreach(_wasm_target IN LISTS _wasm_targets)
-        if(_wasm_target MATCHES "^(defer-|recast-)")
-            add_dependencies(${_wasm_target} asciichat-libsodium-wasm)
-        endif()
-    endforeach()
+  endforeach()
 endif()

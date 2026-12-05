@@ -55,7 +55,8 @@ extern "C" {
  * }
  * @endcode
  *
- * @note This assumes g_should_exit is declared in the same file or extern declared.
+ * @note This assumes g_should_exit is declared in the same file or extern
+ * declared.
  */
 #define SHOULD_EXIT() (atomic_load(&g_should_exit))
 
@@ -139,7 +140,8 @@ extern "C" {
  * ATOMIC_STORE_UINT32(&client->client_id, 42);
  * @endcode
  */
-#define ATOMIC_STORE_UINT32(ptr, value) atomic_store((atomic_uint32_t *)(ptr), (value))
+#define ATOMIC_STORE_UINT32(ptr, value)                                        \
+  atomic_store((atomic_uint32_t *)(ptr), (value))
 
 /**
  * Safely store an unsigned 64-bit atomic value.
@@ -152,7 +154,8 @@ extern "C" {
  * ATOMIC_STORE_UINT64(&client->last_activity, get_time_ms());
  * @endcode
  */
-#define ATOMIC_STORE_UINT64(ptr, value) atomic_store((atomic_uint64_t *)(ptr), (value))
+#define ATOMIC_STORE_UINT64(ptr, value)                                        \
+  atomic_store((atomic_uint64_t *)(ptr), (value))
 
 /**
  * Compare and swap operation for boolean atomics.
@@ -174,7 +177,8 @@ extern "C" {
  * }
  * @endcode
  */
-#define ATOMIC_CAS_BOOL(ptr, expected, new_value) atomic_compare_exchange_strong((atomic_t *)(ptr), &(expected), (new_value))
+#define ATOMIC_CAS_BOOL(ptr, expected, new_value)                              \
+  atomic_compare_exchange_strong((atomic_t *)(ptr), &(expected), (new_value))
 
 /**
  * Compare and swap operation for unsigned 32-bit atomics.
@@ -192,7 +196,9 @@ extern "C" {
  * }
  * @endcode
  */
-#define ATOMIC_CAS_UINT32(ptr, expected, new_value) atomic_compare_exchange_strong((atomic_uint32_t *)(ptr), (expected), (new_value))
+#define ATOMIC_CAS_UINT32(ptr, expected, new_value)                            \
+  atomic_compare_exchange_strong((atomic_uint32_t *)(ptr), (expected),         \
+                                 (new_value))
 
 /**
  * Atomically add to an unsigned 32-bit value.
@@ -207,7 +213,8 @@ extern "C" {
  * log_debug("Frame count before: %u", previous);
  * @endcode
  */
-#define ATOMIC_ADD_UINT32(ptr, delta) atomic_fetch_add((atomic_uint32_t *)(ptr), (delta))
+#define ATOMIC_ADD_UINT32(ptr, delta)                                          \
+  atomic_fetch_add((atomic_uint32_t *)(ptr), (delta))
 
 /**
  * Atomically subtract from an unsigned 32-bit value.
@@ -222,7 +229,8 @@ extern "C" {
  * log_debug("Active clients before: %u", previous);
  * @endcode
  */
-#define ATOMIC_SUB_UINT32(ptr, delta) atomic_fetch_sub((atomic_uint32_t *)(ptr), (delta))
+#define ATOMIC_SUB_UINT32(ptr, delta)                                          \
+  atomic_fetch_sub((atomic_uint32_t *)(ptr), (delta))
 
 #endif
 

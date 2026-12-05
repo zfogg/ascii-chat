@@ -3,8 +3,8 @@
  * @brief 🔄 Network byte order conversion helpers
  * @ingroup util
  *
- * Provides convenient macros for converting between host and network byte order.
- * Reduces repetitive htonl/ntohl calls and makes intent clearer.
+ * Provides convenient macros for converting between host and network byte
+ * order. Reduces repetitive htonl/ntohl calls and makes intent clearer.
  *
  * Common Pattern:
  * Throughout the protocol handlers, we convert numeric values between host and
@@ -47,8 +47,8 @@
 
 #pragma once
 
-#include <stdint.h>
 #include <ascii-chat/network/platform.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -128,11 +128,11 @@ extern "C" {
  * // Now all values in 'data' are in network byte order
  * @endcode
  */
-#define CONVERT_ARRAY_HOST_TO_NET_U32(arr, count) \
-  do {                                            \
-    for (size_t i = 0; i < (count); i++) {        \
-      (arr)[i] = htonl((arr)[i]);                 \
-    }                                             \
+#define CONVERT_ARRAY_HOST_TO_NET_U32(arr, count)                              \
+  do {                                                                         \
+    for (size_t i = 0; i < (count); i++) {                                     \
+      (arr)[i] = htonl((arr)[i]);                                              \
+    }                                                                          \
   } while (asciichat_macro_block_continue())
 
 /**
@@ -150,11 +150,11 @@ extern "C" {
  * // Now all values in 'data' are in host byte order
  * @endcode
  */
-#define CONVERT_ARRAY_NET_TO_HOST_U32(arr, count) \
-  do {                                            \
-    for (size_t i = 0; i < (count); i++) {        \
-      (arr)[i] = ntohl((arr)[i]);                 \
-    }                                             \
+#define CONVERT_ARRAY_NET_TO_HOST_U32(arr, count)                              \
+  do {                                                                         \
+    for (size_t i = 0; i < (count); i++) {                                     \
+      (arr)[i] = ntohl((arr)[i]);                                              \
+    }                                                                          \
   } while (asciichat_macro_block_continue())
 
 /**
@@ -164,9 +164,7 @@ extern "C" {
  * @param val 32-bit unsigned integer in network byte order
  * @return Same value in host byte order
  */
-static inline uint32_t endian_unpack_u32(uint32_t val) {
-  return ntohl(val);
-}
+static inline uint32_t endian_unpack_u32(uint32_t val) { return ntohl(val); }
 
 /**
  * Unpack a 16-bit value from network byte order.
@@ -175,9 +173,7 @@ static inline uint32_t endian_unpack_u32(uint32_t val) {
  * @param val 16-bit unsigned integer in network byte order
  * @return Same value in host byte order
  */
-static inline uint16_t endian_unpack_u16(uint16_t val) {
-  return ntohs(val);
-}
+static inline uint16_t endian_unpack_u16(uint16_t val) { return ntohs(val); }
 
 /**
  * Pack a 32-bit value to network byte order.
@@ -186,9 +182,7 @@ static inline uint16_t endian_unpack_u16(uint16_t val) {
  * @param val 32-bit unsigned integer in host byte order
  * @return Same value in network byte order
  */
-static inline uint32_t endian_pack_u32(uint32_t val) {
-  return htonl(val);
-}
+static inline uint32_t endian_pack_u32(uint32_t val) { return htonl(val); }
 
 /**
  * Pack a 16-bit value to network byte order.
@@ -197,9 +191,7 @@ static inline uint32_t endian_pack_u32(uint32_t val) {
  * @param val 16-bit unsigned integer in host byte order
  * @return Same value in network byte order
  */
-static inline uint16_t endian_pack_u16(uint16_t val) {
-  return htons(val);
-}
+static inline uint16_t endian_pack_u16(uint16_t val) { return htons(val); }
 
 /**
  * Convert a 64-bit value from host byte order to network byte order.
@@ -238,9 +230,7 @@ static inline uint16_t endian_pack_u16(uint16_t val) {
  * @param val 64-bit unsigned integer in network byte order
  * @return Same value in host byte order
  */
-static inline uint64_t endian_unpack_u64(uint64_t val) {
-  return ntohll(val);
-}
+static inline uint64_t endian_unpack_u64(uint64_t val) { return ntohll(val); }
 
 /**
  * Pack a 64-bit value to network byte order.
@@ -249,9 +239,7 @@ static inline uint64_t endian_unpack_u64(uint64_t val) {
  * @param val 64-bit unsigned integer in host byte order
  * @return Same value in network byte order
  */
-static inline uint64_t endian_pack_u64(uint64_t val) {
-  return htonll(val);
-}
+static inline uint64_t endian_pack_u64(uint64_t val) { return htonll(val); }
 
 #ifdef __cplusplus
 }

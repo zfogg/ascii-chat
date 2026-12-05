@@ -11,27 +11,27 @@
 #define STUN_BINDING_HEADER_SIZE 20
 #define STUN_PROBE_RESPONSE_BUFFER_SIZE 512
 
-#include <ascii-chat/common/limits.h>
 #include "nat.h"
+#include <ascii-chat/common/limits.h>
 
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/buffer_sizes.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/network/webrtc/stun.h>
-#include <libplatform/compiler.h>
-#include <libplatform/system.h>
-#include <libplatform/terminal.h>
-#include <libplatform/socket.h>
 #include <ascii-chat/util/ip.h>
 #include <ascii-chat/util/time.h>
+#include <libplatform/compiler.h>
+#include <libplatform/socket.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
 
 #include <string.h>
 #ifndef _WIN32
 #include <netdb.h>
 #endif
-#include <stdio.h>
 #include <errno.h>
 #include <limits.h>
+#include <stdio.h>
 
 // Bandwidth override threshold: 10x difference can override NAT priority
 #define BANDWIDTH_OVERRIDE_RATIO 10
@@ -66,7 +66,8 @@ int nat_compare_quality(const nat_quality_t *ours, const nat_quality_t *theirs, 
   int our_tier = nat_compute_tier(ours);
   int their_tier = nat_compute_tier(theirs);
 
-  // Check for bandwidth override: massive bandwidth advantage can override NAT tier
+  // Check for bandwidth override: massive bandwidth advantage can override NAT
+  // tier
   if (ours->upload_kbps > 0 && theirs->upload_kbps > 0) {
     if ((uint64_t)ours->upload_kbps >= (uint64_t)theirs->upload_kbps * BANDWIDTH_OVERRIDE_RATIO) {
       log_debug("NAT compare: we win by bandwidth override (%u vs %u kbps)", ours->upload_kbps, theirs->upload_kbps);

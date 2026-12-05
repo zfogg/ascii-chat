@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>md_docs_2windows-build-performance(3)</title>
   </head>
@@ -92,10 +92,9 @@
         <p class="Pp"></p>
         <p class="Pp">
           For this workstation, use cmake --<b>Build System</b>
-          <b>Build System</b> --target ascii-chat --parallel 8<b
-            >. To persist that limit in an existing build directory with a
-            different global environment setting, configure with:</b
-          >
+          <b>Build System</b> --target ascii-chat --parallel 8<b>. To persist
+            that limit in an existing build directory with a different global
+            environment setting, configure with:</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp"></p>
@@ -135,8 +134,7 @@ cmake --preset default -B build -DASCIICHAT_ENABLE_UNITY_BUILDS=OFF</pre>
       <section class="Sh">
         <h1 class="Sh" id="Export_generation_and_headers">
           <a class="permalink" href="#Export_generation_and_headers"
-            >Export generation and headers</a
-          >
+          >Export generation and headers</a>
         </h1>
         <p class="Pp">
           DLL export generation scans all active object files in one llvm-nm
@@ -170,17 +168,16 @@ cmake --preset default -B build -DASCIICHAT_ENABLE_UNITY_BUILDS=OFF</pre>
         </h1>
         <p class="Pp">
           Native launchers pass max_size=12G <b>Compression Module</b>=<b
-            >true</b
-          >
+          >true</b>
           compression_level=1<b>
             directly to ccache when its installed version supports configuration
-            arguments. PCH targets also pass </b
-          >sloppiness=pch_defines,time_macros<b> and Clang's </b
-          >-fno-pch-timestamp<b
-            >. This avoids launching one or two extra CMake processes per source
-            file. Older ccache versions retain the environment-launcher
-            fallback; the Emscripten compiler wrapper remains unchanged.</b
-          >
+            arguments. PCH targets also pass
+          </b>sloppiness=pch_defines,time_macros<b>
+            and Clang's
+          </b>-fno-pch-timestamp<b>. This avoids launching one or two extra
+            CMake processes per source file. Older ccache versions retain the
+            environment-launcher fallback; the Emscripten compiler wrapper
+            remains unchanged.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">

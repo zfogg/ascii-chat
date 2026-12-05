@@ -109,12 +109,8 @@ describe("browser host video decoding", () => {
   });
   it("rejects truncated uploads and unavailable WebCodecs", () => {
     const decoder = new BrowserVideoDecoder(vi.fn(), vi.fn());
-    expect(() =>
-      decoder.receive(PacketType.IMAGE_FRAME_H264, new Uint8Array(3)),
-    ).toThrow("Truncated");
+    expect(() => decoder.receive(PacketType.IMAGE_FRAME_H264, new Uint8Array(3))).toThrow("Truncated");
     vi.stubGlobal("VideoDecoder", undefined);
-    expect(() =>
-      decoder.receive(PacketType.IMAGE_FRAME_H265, packet()),
-    ).toThrow("requires WebCodecs");
+    expect(() => decoder.receive(PacketType.IMAGE_FRAME_H265, packet())).toThrow("requires WebCodecs");
   });
 });

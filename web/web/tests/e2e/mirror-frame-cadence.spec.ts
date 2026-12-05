@@ -4,9 +4,7 @@ import { expectMeaningful60Fps } from "./server-fixture";
 // Exercise a large desktop canvas at 1920x1080.
 test.use({ viewport: { width: 1920, height: 1080 } });
 
-test("Mirror test pattern sustains near-refresh-rate ASCII rendering", async ({
-  page,
-}) => {
+test("Mirror test pattern sustains near-refresh-rate ASCII rendering", async ({ page }) => {
   test.setTimeout(30_000);
 
   await page.goto("/mirror?test2&testCadence");
@@ -30,8 +28,9 @@ test("Mirror test pattern sustains near-refresh-rate ASCII rendering", async ({
         canvas.evaluate((element) => {
           if (!(element instanceof HTMLCanvasElement)) return false;
           const context = element.getContext("2d");
-          if (!context || element.width === 0 || element.height === 0)
+          if (!context || element.width === 0 || element.height === 0) {
             return false;
+          }
           const pixels = context.getImageData(
             0,
             0,
@@ -40,10 +39,10 @@ test("Mirror test pattern sustains near-refresh-rate ASCII rendering", async ({
           ).data;
           for (let index = 0; index < pixels.length; index += 4) {
             if (
-              pixels[index + 3]! > 0 &&
-              (pixels[index]! > 8 ||
-                pixels[index + 1]! > 8 ||
-                pixels[index + 2]! > 8)
+              pixels[index + 3]! > 0
+              && (pixels[index]! > 8
+                || pixels[index + 1]! > 8
+                || pixels[index + 2]! > 8)
             ) {
               return true;
             }

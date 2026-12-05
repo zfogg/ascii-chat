@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>lock_debug(3)</title>
   </head>
@@ -74,8 +74,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F512; Lock debugging infrastructure with backtrace capture and
@@ -162,8 +161,8 @@
         <dl class="Bl-tag">
           <dt>1.</dt>
           <dd>
-            <b>Global RWLock</b> (<b>g_client_manager_rwlock</b
-            ><b> in src/server/client_manager.c)</b>
+            <b>Global RWLock</b> (<b>g_client_manager_rwlock</b><b>
+              in src/server/client_manager.c)</b>
           </dd>
           <dt>2.</dt>
           <dd>
@@ -172,8 +171,8 @@
           </dd>
           <dt>3.</dt>
           <dd>
-            <b>Specialized Mutexes</b> (<b>g_stats_mutex</b><b> in </b
-            ><b>src/server/stats.c</b><b>, etc.)</b>
+            <b>Specialized Mutexes</b> (<b>g_stats_mutex</b><b> in </b><b
+            >src/server/stats.c</b><b>, etc.)</b>
           </dd>
         </dl>
       </section>
@@ -184,8 +183,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Enable_Lock_Debugging">
             <a class="permalink" href="#Enable_Lock_Debugging"
-              >Enable Lock Debugging</a
-            >
+            >Enable Lock Debugging</a>
           </h2>
           <p class="Pp">
             <b>Build with Debug Mode</b> (lock debugging is automatic):
@@ -223,8 +221,7 @@ int main() {
         <section class="Ss">
           <h2 class="Ss" id="Instrument_Your_Locks">
             <a class="permalink" href="#Instrument_Your_Locks"
-              >Instrument Your Locks</a
-            >
+            >Instrument Your Locks</a>
           </h2>
           <p class="Pp"><b>Replace lock calls with debug versions</b>:</p>
           <p class="Pp"></p>
@@ -262,14 +259,12 @@ DEBUG_RWLOCK_WRLOCK(&amp;my_rwlock);
       <section class="Sh">
         <h1 class="Sh" id="Implemented_Features">
           <a class="permalink" href="#Implemented_Features"
-            >Implemented Features</a
-          >
+          >Implemented Features</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Lock_Acquisition_Tracking">
             <a class="permalink" href="#Lock_Acquisition_Tracking"
-              >Lock Acquisition Tracking</a
-            >
+            >Lock Acquisition Tracking</a>
           </h2>
           <p class="Pp"><b>Every tracked lock records</b>:</p>
           <ul class="Bl-bullet">
@@ -310,8 +305,7 @@ DEBUG_RWLOCK_WRLOCK(&amp;my_rwlock);
         <section class="Ss">
           <h2 class="Ss" id="Lock_Hold_Time_Warnings">
             <a class="permalink" href="#Lock_Hold_Time_Warnings"
-              >Lock Hold Time Warnings</a
-            >
+            >Lock Hold Time Warnings</a>
           </h2>
           <p class="Pp"><b>Automatic warnings for long-held locks</b>:</p>
           <p class="Pp"></p>
@@ -341,8 +335,7 @@ DEBUG_RWLOCK_WRLOCK(&amp;my_rwlock);
         <section class="Ss">
           <h2 class="Ss" id="Interactive_Debug_Thread">
             <a class="permalink" href="#Interactive_Debug_Thread"
-              >Interactive Debug Thread</a
-            >
+            >Interactive Debug Thread</a>
           </h2>
           <p class="Pp"><b>Press '?' to print current lock state</b>:</p>
           <p class="Pp"></p>
@@ -396,8 +389,7 @@ Usage #1: RWLOCK_READ at src/server/client_manager.c:456 in client_find()
         <section class="Ss">
           <h2 class="Ss" id="Orphaned_Release_Detection">
             <a class="permalink" href="#Orphaned_Release_Detection"
-              >Orphaned Release Detection</a
-            >
+            >Orphaned Release Detection</a>
           </h2>
           <p class="Pp">
             <b>Detects double-unlocks and mismatched lock/unlock</b>:
@@ -444,8 +436,7 @@ debug_mutex_unlock(&amp;my_mutex);  // Tracked unlock - no matching acquire!
       <section class="Sh">
         <h1 class="Sh" id="Implementation_Details">
           <a class="permalink" href="#Implementation_Details"
-            >Implementation Details</a
-          >
+          >Implementation Details</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Data_Structures">
@@ -499,8 +490,7 @@ uint32_t lock_record_key(void *lock_address, lock_type_t lock_type) {
         <section class="Ss">
           <h2 class="Ss" id="Recursion_Prevention">
             <a class="permalink" href="#Recursion_Prevention"
-              >Recursion Prevention</a
-            >
+            >Recursion Prevention</a>
           </h2>
           <p class="Pp"><b>Smart filtering</b> (lib/debug/lock.c:775):</p>
           <p class="Pp"></p>
@@ -652,8 +642,7 @@ int main() {
       <section class="Sh">
         <h1 class="Sh" id="Future_Enhancements">
           <a class="permalink" href="#Future_Enhancements"
-            >Future Enhancements</a
-          >
+          >Future Enhancements</a>
         </h1>
         <p class="Pp"><b>Not Yet Implemented</b>:</p>
         <ul class="Bl-bullet">

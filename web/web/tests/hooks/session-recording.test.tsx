@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { beforeEach, afterEach, expect, it, vi } from "vite-plus/test";
 import type { AsciiRendererHandle } from "ascii-chat/react";
+import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import type { AudioPipeline } from "../../src/audio/AudioPipeline";
 import { useSessionRecording } from "../../src/hooks/useSessionRecording";
 
@@ -169,9 +169,7 @@ it("stops on disconnect and changes file membership without replacing the encode
   });
   await waitFor(() => expect(result.current.state).toBe("recording"));
   rerender({ revision: "file", enabled: true });
-  await waitFor(() =>
-    expect(pipeline.setRecordingMedia).toHaveBeenLastCalledWith(file),
-  );
+  await waitFor(() => expect(pipeline.setRecordingMedia).toHaveBeenLastCalledWith(file));
   rerender({ revision: "file", enabled: false });
   expect(fixture.stop).toHaveBeenCalledOnce();
   expect(fixture.start).toHaveBeenCalledOnce();
@@ -207,9 +205,7 @@ it("reports a source-switch failure consistently and finalizes the recording", a
   });
   await waitFor(() => expect(result.current.state).toBe("recording"));
   rerender({ file: true });
-  await waitFor(() =>
-    expect(result.current.error).toBe("File audio is unavailable"),
-  );
+  await waitFor(() => expect(result.current.error).toBe("File audio is unavailable"));
   expect(fixture.stop).toHaveBeenCalledOnce();
 });
 

@@ -67,26 +67,29 @@ export function parseAsciiFrame(payload: Uint8Array): AsciiFrame {
     flags,
   };
 
-  if (!originalSize || originalSize > ASCII_FRAME_MAX_BYTES)
+  if (!originalSize || originalSize > ASCII_FRAME_MAX_BYTES) {
     throw new Error("ASCII frame exceeds decoded byte budget");
+  }
   let offset = ASCII_FRAME_HEADER_SIZE;
   let metadata = payload.subarray(offset, offset);
   if (flags & FrameFlags.RENDER_CONTRACT) {
-    if (payload.length - offset < 20)
+    if (payload.length - offset < 20) {
       throw new Error("Truncated frame contract");
+    }
     const paletteBytes = view.getUint32(offset + 16, false);
-    if (paletteBytes > 255 || payload.length - offset - 20 < paletteBytes)
+    if (paletteBytes > 255 || payload.length - offset - 20 < paletteBytes) {
       throw new Error("Truncated frame contract palette");
+    }
     metadata = payload.subarray(offset, offset + 20 + paletteBytes);
     offset += metadata.length;
   }
   const compressed = (header.flags & FrameFlags.IS_COMPRESSED) !== 0;
   const encodedSize = compressed ? compressedSize : originalSize;
   if (
-    encodedSize > ASCII_FRAME_MAX_BYTES ||
-    (compressed && compressedSize === 0) ||
-    (!compressed && compressedSize !== 0) ||
-    offset + encodedSize !== payload.length
+    encodedSize > ASCII_FRAME_MAX_BYTES
+    || (compressed && compressedSize === 0)
+    || (!compressed && compressedSize !== 0)
+    || offset + encodedSize !== payload.length
   ) {
     const payloadDataSize = payload.length - offset;
     const err = `Frame payload size mismatch: header says ${encodedSize} bytes but payload has ${payloadDataSize}`;

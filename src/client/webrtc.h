@@ -26,10 +26,10 @@
 
 #pragma once
 
-#include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/network/webrtc/peer_manager.h>
-#include <ascii-chat/network/acip/transport.h>
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/network/webrtc/peer_manager.h>
 #include <stdint.h>
 
 /**

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>md_docs_2measured-host-handoff(3)</title>
   </head>
@@ -63,17 +63,13 @@
         </p>
         <p class="Pp">
           Discovery participants share one C selector (<b
-            >network/consensus/election.c</b
-          ><b>). The handoff coordinator (</b><b>network/consensus/handoff.c</b
-          ><b
-            >) runs on ACDS, whose authenticated connection registry supplies
-            membership and fences host changes. Native discovery and the browser
-            use the same control codec. Browser hosting uses </b
-          ><b>session/host.c</b
-          ><b
-            >; TypeScript schedules browser APIs and manages peer connections,
-            without a second election algorithm.</b
-          >
+          >network/consensus/election.c</b><b>). The handoff coordinator (</b><b
+          >network/consensus/handoff.c</b><b>) runs on ACDS, whose authenticated
+            connection registry supplies membership and fences host changes.
+            Native discovery and the browser use the same control codec. Browser
+            hosting uses
+          </b><b>session/host.c</b><b>; TypeScript schedules browser APIs and
+            manages peer connections, without a second election algorithm.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -122,8 +118,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Selection_and_readiness">
           <a class="permalink" href="#Selection_and_readiness"
-            >Selection and readiness</a
-          >
+          >Selection and readiness</a>
         </h1>
         <p class="Pp">
           The active host is excluded from successor selection. Candidates need
@@ -230,8 +225,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Audio_and_forced_relay_experiment">
           <a class="permalink" href="#Audio_and_forced_relay_experiment"
-            >Audio and forced relay experiment</a
-          >
+          >Audio and forced relay experiment</a>
         </h1>
         <p class="Pp">
           Run web/web/tests/e2e/run-handoff-audio.mjs with the same binary,
@@ -281,11 +275,9 @@
           last pre-kill observation through the first new block after commit; it
           is an upper bound on the audible gap, not a synchronized one-way
           latency. Screenshots and browser/native logs accompany the JSON, and
-          failed runs retain an explicit passed: <b>false</b
-          ><b>
+          failed runs retain an explicit passed: <b>false</b><b>
             result. A failed or unexecuted scenario is not covered by the
-            original video-only validation claims.</b
-          >
+            original video-only validation claims.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">

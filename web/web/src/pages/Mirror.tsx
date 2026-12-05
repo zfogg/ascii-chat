@@ -1,42 +1,39 @@
-import { ScreenShareControls } from "../components/ScreenShareControls";
-import { RecordingControls } from "../components/RecordingControls";
-import { useSessionRecording } from "../hooks/useSessionRecording";
-import { MediaAudioControls } from "../components/MediaAudioControls";
-import { useMediaAudio } from "../hooks/useMediaAudio";
-import { initClientWasm } from "../wasm/client";
+import { useMirrorRenderLoop } from "@ascii-chat/shared/hooks";
+import { useTestPattern } from "@ascii-chat/shared/hooks";
+import { SITES } from "@ascii-chat/shared/utils";
 import { submitAudioVisualizationSamples } from "@ascii-chat/shared/wasm";
-import { useDisplayCapture } from "../hooks/useDisplayCapture";
-import { useEngineSettings } from "../hooks/useEngineSettings";
-import { useLayoutEffect } from "react";
-import { sessionUiMedia } from "../utils/sessionUi";
-import { MediaSourceType } from "../hooks/useClientLike";
-import { useUrlState } from "../hooks/useUrlState";
-import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import {
+  createWasmModule,
   getMirrorModule,
   initMirrorWasm,
   isWasmReady,
-  createWasmModule,
   type MirrorModule,
 } from "@ascii-chat/shared/wasm";
-import { SITES } from "@ascii-chat/shared/utils";
-import { BinarySettings } from "../components/shared/BinarySettings";
 import { AsciiRenderer as AsciiCanvas } from "ascii-chat/react";
-import { PageLayout } from "../components/PageLayout";
-import { ModeHeader } from "../components/ModeHeader";
-import { AsciiChatWebHead } from "../components/AsciiChatWebHead";
+import { useLayoutEffect } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { BinarySettingsConfig } from "../components";
-import { AsciiChatMode } from "../utils";
-import {
-  applyMirrorWasmSettings,
-  setMirrorWasmDimensions,
-} from "../hooks/useWasmOptions";
-import { useClientLike } from "../hooks/useClientLike";
-import { useMirrorRenderLoop } from "@ascii-chat/shared/hooks";
+import { AsciiChatWebHead } from "../components/AsciiChatWebHead";
+import { MediaAudioControls } from "../components/MediaAudioControls";
+import { ModeHeader } from "../components/ModeHeader";
+import { PageLayout } from "../components/PageLayout";
+import { RecordingControls } from "../components/RecordingControls";
+import { ScreenShareControls } from "../components/ScreenShareControls";
+import { BinarySettings } from "../components/shared/BinarySettings";
 import { useCameraFrameRate } from "../hooks/useCameraFrameRate";
-import { useMirrorWebcam } from "../hooks/useMirrorWebcam";
+import { MediaSourceType } from "../hooks/useClientLike";
+import { useClientLike } from "../hooks/useClientLike";
+import { useDisplayCapture } from "../hooks/useDisplayCapture";
+import { useEngineSettings } from "../hooks/useEngineSettings";
+import { useMediaAudio } from "../hooks/useMediaAudio";
 import { useMirrorFile } from "../hooks/useMirrorFile";
-import { useTestPattern } from "@ascii-chat/shared/hooks";
+import { useMirrorWebcam } from "../hooks/useMirrorWebcam";
+import { useSessionRecording } from "../hooks/useSessionRecording";
+import { useUrlState } from "../hooks/useUrlState";
+import { applyMirrorWasmSettings, setMirrorWasmDimensions } from "../hooks/useWasmOptions";
+import { AsciiChatMode } from "../utils";
+import { sessionUiMedia } from "../utils/sessionUi";
+import { initClientWasm } from "../wasm/client";
 
 export function MirrorPage() {
   const testPattern = useTestPattern();
@@ -58,9 +55,7 @@ export function MirrorPage() {
   const initWasm = useCallback(() => {
     const t0 = performance.now();
     console.log(`[Mirror] initWasm start at ${t0.toFixed(1)}ms`);
-    const promise = initMirrorWasm((options) =>
-      createWasmModule<MirrorModule>("mirror", options),
-    );
+    const promise = initMirrorWasm((options) => createWasmModule<MirrorModule>("mirror", options));
     promise
       .then(() => {
         setWasmModule(getMirrorModule());
@@ -153,13 +148,11 @@ export function MirrorPage() {
       applyMirrorWasmSettings(
         file
           ? {
-              ...next,
-              flipY: mediaFlipY,
-              animationEnabled:
-                !!next.animationEnabled && next.animation === "matrix",
-              matrixRain:
-                !!next.animationEnabled && next.animation === "matrix",
-            }
+            ...next,
+            flipY: mediaFlipY,
+            animationEnabled: !!next.animationEnabled && next.animation === "matrix",
+            matrixRain: !!next.animationEnabled && next.animation === "matrix",
+          }
           : next,
         file || mediaSource === MediaSourceType.SCREEN,
       );
@@ -235,8 +228,9 @@ export function MirrorPage() {
   const screenCapture = useDisplayCapture({
     setError,
     onStart: async (stream, current) => {
-      if (mediaSource !== MediaSourceType.SCREEN)
+      if (mediaSource !== MediaSourceType.SCREEN) {
         screenRestore.current = { mediaSource, isWebcamRunning };
+      }
       cancelStart();
       fileMedia.setSuspended(true);
       resumePending.current = false;
@@ -250,8 +244,8 @@ export function MirrorPage() {
     onStop: () => {
       void audio.current?.setDisplayStream(null);
       if (
-        screenRestore.current.mediaSource === MediaSourceType.FILE &&
-        fileMedia.kind
+        screenRestore.current.mediaSource === MediaSourceType.FILE
+        && fileMedia.kind
       ) {
         stopWebcam(true);
         setMediaSource(MediaSourceType.FILE);
@@ -279,12 +273,12 @@ export function MirrorPage() {
   const cameraFps = useCameraFrameRate(
     settings,
     setSettings,
-    isWebcamRunning &&
-      !fileActive &&
-      !screenCapture.active &&
-      !(
-        settings.animationEnabled &&
-        (settings.animation === "waveform" || settings.animation === "fft")
+    isWebcamRunning
+      && !fileActive
+      && !screenCapture.active
+      && !(
+        settings.animationEnabled
+        && (settings.animation === "waveform" || settings.animation === "fft")
       ),
   );
   const contentSettings = useMemo(
@@ -337,8 +331,7 @@ export function MirrorPage() {
   ]);
 
   // Animations can paint while hardware permission and capture are pending.
-  const renderActive =
-    isWebcamRunning || (playing && !!settings.animationEnabled && !fileActive);
+  const renderActive = isWebcamRunning || (playing && !!settings.animationEnabled && !fileActive);
   const recording = useSessionRecording({
     rendererRef,
     ensureAudio,
@@ -360,8 +353,7 @@ export function MirrorPage() {
     captureFrame: fileActive
       ? fileMedia.captureFrame
       : optionsManager.captureFrame,
-    mediaVideoRef:
-      fileActive && fileMedia.kind === "video" ? fileVideoRef : undefined,
+    mediaVideoRef: fileActive && fileMedia.kind === "video" ? fileVideoRef : undefined,
     canvasRef,
     rendererRef,
     debugCountRef,
@@ -386,13 +378,14 @@ export function MirrorPage() {
 
   useEffect(() => {
     if (
-      !resumePending.current ||
-      isWebcamRunning ||
-      !wasmInitialized ||
-      terminalDimensions.cols <= 0 ||
-      terminalDimensions.rows <= 0
-    )
+      !resumePending.current
+      || isWebcamRunning
+      || !wasmInitialized
+      || terminalDimensions.cols <= 0
+      || terminalDimensions.rows <= 0
+    ) {
       return;
+    }
     resumePending.current = false;
     // Synthetic test input already has its own startup path.
     if (!testPattern.enabled) void startWebcam();
@@ -406,8 +399,9 @@ export function MirrorPage() {
   ]);
 
   useEffect(() => {
-    if (isWebcamRunning && mediaSource === MediaSourceType.WEBCAM)
+    if (isWebcamRunning && mediaSource === MediaSourceType.WEBCAM) {
       setPlaying(true);
+    }
   }, [isWebcamRunning, mediaSource, setPlaying]);
 
   const stopPlayback = useCallback(() => {
@@ -431,9 +425,9 @@ export function MirrorPage() {
   // Sync terminal dimensions to WASM module when they change
   useEffect(() => {
     if (
-      wasmInitialized &&
-      terminalDimensions.cols > 0 &&
-      terminalDimensions.rows > 0
+      wasmInitialized
+      && terminalDimensions.cols > 0
+      && terminalDimensions.rows > 0
     ) {
       try {
         setWasmDimensions(terminalDimensions.cols, terminalDimensions.rows);
@@ -504,23 +498,23 @@ export function MirrorPage() {
               onStartWebcam: screenCapture.active
                 ? undefined
                 : () => {
-                    releaseScreen();
-                    stopFile();
-                    // This click already starts capture; its URL update must not
-                    // start a second acquisition while permission is pending.
-                    previousStartupPlaying.current = true;
-                    resumePending.current = false;
-                    setPlaying(true);
-                    void startWebcam();
-                  },
+                  releaseScreen();
+                  stopFile();
+                  // This click already starts capture; its URL update must not
+                  // start a second acquisition while permission is pending.
+                  previousStartupPlaying.current = true;
+                  resumePending.current = false;
+                  setPlaying(true);
+                  void startWebcam();
+                },
               onStopWebcam: screenCapture.active ? undefined : stopPlayback,
               onFileSelect: handleVideoFileSelect,
               videoRef: undefined,
               status: isStarting
                 ? "Starting webcam..."
                 : fileMedia.status
-                  ? `${fileMedia.status} ${fileMedia.fileName}`
-                  : fileMedia.fileName,
+                ? `${fileMedia.status} ${fileMedia.fileName}`
+                : fileMedia.fileName,
               uploadControls: (
                 <ScreenShareControls
                   capture={screenCapture}
@@ -540,49 +534,45 @@ export function MirrorPage() {
                     onMicrophone={() => void toggleMicrophone()}
                     levels={audioLevels}
                   />
-                  {fileMedia.loading && (
-                    <button onClick={stopPlayback}>Cancel</button>
-                  )}
-                  {fileActive &&
-                    fileMedia.kind &&
-                    fileMedia.kind !== "image" && (
-                      <>
+                  {fileMedia.loading && <button onClick={stopPlayback}>Cancel</button>}
+                  {fileActive
+                    && fileMedia.kind
+                    && fileMedia.kind !== "image" && (
+                    <>
+                      <button
+                        className={`px-3 py-2 text-black rounded ${
+                          fileMedia.ended || fileMedia.paused
+                            ? "bg-green-500 hover:bg-green-600"
+                            : "bg-orange-500 hover:bg-orange-600"
+                        }`}
+                        onClick={fileMedia.ended
+                          ? fileMedia.restart
+                          : fileMedia.togglePause}
+                      >
+                        {fileMedia.ended
+                          ? "Restart"
+                          : fileMedia.paused
+                          ? "Play"
+                          : "Pause"}
+                      </button>
+                      {!fileMedia.ended && (
                         <button
-                          className={`px-3 py-2 text-black rounded ${
-                            fileMedia.ended || fileMedia.paused
-                              ? "bg-green-500 hover:bg-green-600"
-                              : "bg-orange-500 hover:bg-orange-600"
-                          }`}
-                          onClick={
-                            fileMedia.ended
-                              ? fileMedia.restart
-                              : fileMedia.togglePause
-                          }
+                          className="px-3 py-2 bg-terminal-8 rounded"
+                          onClick={fileMedia.restart}
                         >
-                          {fileMedia.ended
-                            ? "Restart"
-                            : fileMedia.paused
-                              ? "Play"
-                              : "Pause"}
+                          Restart
                         </button>
-                        {!fileMedia.ended && (
-                          <button
-                            className="px-3 py-2 bg-terminal-8 rounded"
-                            onClick={fileMedia.restart}
-                          >
-                            Restart
-                          </button>
-                        )}
-                      </>
-                    )}
+                      )}
+                    </>
+                  )}
                   {fileMedia.kind === "video" && (
                     <>
                       <button
                         className="px-3 py-2 bg-terminal-8 rounded"
                         onClick={() => {
-                          if (fileVideoRef.current)
-                            fileVideoRef.current.muted =
-                              !fileVideoRef.current.muted;
+                          if (fileVideoRef.current) {
+                            fileVideoRef.current.muted = !fileVideoRef.current.muted;
+                          }
                         }}
                       >
                         {fileMedia.muted ? "Unmute" : "Mute"}
@@ -597,10 +587,11 @@ export function MirrorPage() {
                           step="0.05"
                           value={fileMedia.volume}
                           onChange={(event) => {
-                            if (fileVideoRef.current)
+                            if (fileVideoRef.current) {
                               fileVideoRef.current.volume = Number(
                                 event.target.value,
                               );
+                            }
                           }}
                           className="w-20"
                         />
@@ -632,32 +623,29 @@ export function MirrorPage() {
               ref={rendererRef}
               contentFit={contentFit}
               uiLoading={!renderActive}
-              uiMessage={
-                error ||
-                (fileMedia.status
+              uiMessage={error
+                || (fileMedia.status
                   ? `${fileMedia.status} ${fileMedia.fileName}`
-                  : "Choose a camera or media file to begin")
-              }
+                  : "Choose a camera or media file to begin")}
               onUiAction={(event) => {
                 if (event.key === "[") toggleMedia();
-                else if (event.action === 6 && fileActive)
+                else if (event.action === 6 && fileActive) {
                   fileMedia.togglePause();
-                else
+                } else {
                   sessionUiMedia(
                     event,
                     fileActive ? fileVideoRef.current : videoRef.current,
                   );
+                }
                 if (event.action === 3) stopPlayback();
               }}
               zalgo={settings.zalgo ?? 0}
               columns={settings.width}
               rows={settings.height}
               onDimensionsChange={handleDimensionsChange}
-              onFpsChange={
-                fileMedia.loading || (fileActive && fileMedia.kind === "video")
-                  ? ignoreMediaFps
-                  : setFps
-              }
+              onFpsChange={fileMedia.loading || (fileActive && fileMedia.kind === "video")
+                ? ignoreMediaFps
+                : setFps}
               error={error}
               showFps
               wasmModuleReady={!!wasmModule}

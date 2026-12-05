@@ -1,18 +1,18 @@
-import { useEffect } from "react";
 import { Heading } from "@ascii-chat/shared/components";
 import { SITES } from "@ascii-chat/shared/utils";
-import { Footer, AsciiChatHead } from "../../components";
-import { setBreadcrumbSchema, useScrollToHash } from "../../utils";
-import { pageMetadata } from "../../metadata";
+import { useEffect } from "react";
+import { AsciiChatHead, Footer } from "../../components";
 import {
+  ACDSDiscoverySection,
   ACIPProtocolSection,
   ConnectionFlowSection,
   DiscoveryModeSection,
-  TraditionalModeSection,
-  ACDSDiscoverySection,
   NATTraversalSection,
+  TraditionalModeSection,
   TroubleshootingSection,
 } from "../../components/docs/network";
+import { pageMetadata } from "../../metadata";
+import { setBreadcrumbSchema, useScrollToHash } from "../../utils";
 
 export default function Network() {
   useScrollToHash(100);
@@ -37,8 +37,7 @@ export default function Network() {
               <span className="text-green-400">🌐</span> Network & ACIP Protocol
             </Heading>
             <p className="text-lg sm:text-xl text-gray-300">
-              ACIP protocol architecture, ACDS discovery, NAT traversal, and P2P
-              connections
+              ACIP protocol architecture, ACDS discovery, NAT traversal, and P2P connections
             </p>
           </header>
 

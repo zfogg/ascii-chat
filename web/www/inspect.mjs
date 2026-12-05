@@ -12,8 +12,8 @@ for (let i = 0; i < inputs.length; i++) {
   console.log(`  [${i}] placeholder="${placeholder}"`);
 }
 
-console.log("PAGE LINKS:", await page.locator('a[href*="page"]').count());
-const links = await page.locator('a[href*="page"]').slice(0, 1);
+console.log("PAGE LINKS:", await page.locator("a[href*=\"page\"]").count());
+const links = await page.locator("a[href*=\"page\"]").slice(0, 1);
 if ((await links.count()) > 0) {
   console.log(`  href="${await links.getAttribute("href")}"`);
 }

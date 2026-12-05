@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>ringbuffer.h(3)</title>
   </head>
@@ -110,14 +110,12 @@
             <br />
             Low water mark - warn when available drops below this. #define
             <b>AUDIO_JITTER_HIGH_WATER_MARK</b> (<b
-              >AUDIO_JITTER_BUFFER_THRESHOLD</b
-            >
+            >AUDIO_JITTER_BUFFER_THRESHOLD</b>
             * 2)
             <br />
             High water mark - drop OLD samples when buffer exceeds this. #define
             <b>AUDIO_JITTER_TARGET_LEVEL</b> (<b
-              >AUDIO_JITTER_BUFFER_THRESHOLD</b
-            >
+            >AUDIO_JITTER_BUFFER_THRESHOLD</b>
             + 480)
             <br />
             Target buffer level after dropping old samples. #define
@@ -165,8 +163,7 @@
             size_t capacity)
             <br />
             Create a new ring buffer. void <b>ringbuffer_destroy</b> (<b
-              >ringbuffer_t</b
-            >
+            >ringbuffer_t</b>
             *rb)
             <br />
             Destroy a ring buffer and free its memory. <b>bool</b>
@@ -191,8 +188,7 @@
             <b>ringbuffer_is_full</b> (const <b>ringbuffer_t</b> *rb)
             <br />
             Check if buffer is full. void <b>ringbuffer_clear</b> (<b
-              >ringbuffer_t</b
-            >
+            >ringbuffer_t</b>
             *rb)
             <br />
             Clear all elements from the buffer. <b>framebuffer_t</b> *
@@ -213,8 +209,7 @@
             <b>frame_t</b> *frame)
             <br />
             Read a frame from the buffer. void <b>framebuffer_clear</b> (<b
-              >framebuffer_t</b
-            >
+            >framebuffer_t</b>
             *fb)
             <br />
             Clear all frames from the buffer, freeing their data. <b>bool</b>
@@ -225,8 +220,7 @@
             <br />
             Write a multi-source frame to the buffer (for multi-user support).
             <b>bool</b> <b>framebuffer_read_multi_frame</b> (<b
-              >framebuffer_t</b
-            >
+            >framebuffer_t</b>
             *fb, <b>multi_source_frame_t</b> *frame)
             <br />
             Read a multi-source frame from the buffer. <b>bool</b>
@@ -241,8 +235,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Lock-Free Ring Buffer and Frame Buffer Management.</p>
         <p class="Pp"></p>

@@ -9,41 +9,42 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define STATS_PEER_CAPACITY 64
 
-#include <ascii-chat/tui/keyboard_help.h>
-#include <ascii-chat/ui/viewport.h>
-#include <ascii-chat/tui/stats.h>
-#include <ascii-chat/otel.h>
-#include <ascii-chat/stats/runtime.h>
-#include <libplatform/atomic.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/util/string.h>
 #include <ascii-chat/common/shutdown.h>
-#include <libplatform/compiler.h>
-#include <libplatform/system.h>
-#include <libplatform/terminal.h>
-#include <libplatform/systemd.h>
-#include <libplatform/thread.h>
-#include <ascii-chat/tui/controller.h>
-#include <ascii-chat/tui/input.h>
-#include <ascii-chat/tui/notice.h>
-#include <libplatform/filesystem.h>
-#include <ascii-chat/ui/frame_buffer.h>
-#include <ascii-chat/tui/terminal_screen.h>
 #include <ascii-chat/log/search.h>
 #include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/otel.h>
+#include <ascii-chat/stats/runtime.h>
+#include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/input.h>
+#include <ascii-chat/tui/keyboard_help.h>
+#include <ascii-chat/tui/notice.h>
+#include <ascii-chat/tui/stats.h>
+#include <ascii-chat/tui/terminal_screen.h>
+#include <ascii-chat/ui/frame_buffer.h>
+#include <ascii-chat/ui/viewport.h>
+#include <ascii-chat/util/string.h>
 #include <ascii-chat/util/time.h>
+#include <ctype.h>
+#include <libplatform/atomic.h>
+#include <libplatform/compiler.h>
+#include <libplatform/filesystem.h>
+#include <libplatform/system.h>
+#include <libplatform/systemd.h>
+#include <libplatform/terminal.h>
+#include <libplatform/thread.h>
+#include <math.h>
+#include <options/options.h>
 #include <stdarg.h>
 #include <stdio.h>
-#include <math.h>
-#include <ctype.h>
 #include <stdlib.h>
-#include <options/options.h>
 #include <string.h>
 
 /**
- * @brief When code needs to work with stats peer, it keeps `scope`, `sampler`, `id` here instead of scattering it
- * across globals. Initialization establishes the handles and sizes; teardown must release any allocation, lock, thread,
- * or callback context recorded in those fields.
+ * @brief When code needs to work with stats peer, it keeps `scope`, `sampler`,
+ * `id` here instead of scattering it across globals. Initialization establishes
+ * the handles and sizes; teardown must release any allocation, lock, thread, or
+ * callback context recorded in those fields.
  */
 struct stats_peer {
   stats_scope_t *scope;
@@ -256,8 +257,10 @@ static void build_view(stats_view_t *view, stats_snapshot_t *snapshot, stats_rat
     if (strcmp(g_mode, "discovery-service") != 0 && strcmp(g_mode, "mcp-server") != 0)
       stats_view_add(view, "Audio: %s   Recording: %s", GET_OPTION(audio_enabled) ? "enabled" : "disabled", GET_OPTION(render_file)[0] ? "enabled" : "disabled");
     if (strcmp(g_mode, "mirror") != 0 && strcmp(g_mode, "mcp-server") != 0) {
-      stats_view_add(view, "Bytes: ACIP header + payload, excluding transport/encryption overhead.");
-      stats_view_add(view, "RTT includes uniquely matched probes only; unanswered probes are excluded.");
+      stats_view_add(view, "Bytes: ACIP header + payload, excluding "
+                           "transport/encryption overhead.");
+      stats_view_add(view, "RTT includes uniquely matched probes only; "
+                           "unanswered probes are excluded.");
     }
   }
   mutex_lock(&g_peers_mutex);
@@ -280,7 +283,10 @@ static void build_view(stats_view_t *view, stats_snapshot_t *snapshot, stats_rat
   stats_gauge_set(g_scope, STATS_GAUGE_CONNECTIONS_ACTIVE, g_peer_count);
   mutex_unlock(&g_peers_mutex);
   if (view->page && strcmp(g_mode, "mcp-server") != 0)
-    stats_view_add(view, "%u transport handles shown (up to 64); process totals include all peers.", peers);
+    stats_view_add(view,
+                   "%u transport handles shown (up to 64); process totals "
+                   "include all peers.",
+                   peers);
   mutex_lock(&g_provider_mutex);
   if (g_state[0])
     stats_view_add(view, "State: %s", g_state);
@@ -356,21 +362,26 @@ static bool show_first_use_instructions(void) {
     text = "Preview your camera locally.\n\n?\tShow keyboard shortcuts";
   } else if (!strcmp(g_mode, "client")) {
     title = "Client mode";
-    text = "Connect to a server with ascii-chat client <address>.\n\n?\tShow keyboard shortcuts";
+    text = "Connect to a server with ascii-chat client <address>.\n\n?\tShow "
+           "keyboard shortcuts";
   } else if (!strcmp(g_mode, "discovery")) {
     title = "Discovery mode";
-    text = "Start without a name to create a session. Share its name to invite others. "
+    text = "Start without a name to create a session. Share its name to invite "
+           "others. "
            "Join with ascii-chat <session-name>.\n\n?\tShow keyboard shortcuts";
   } else if (!strcmp(g_mode, "server")) {
     title = "Server mode";
-    text = "Share this server's address and port with participants.\n\n?\tShow keyboard shortcuts";
+    text = "Share this server's address and port with participants.\n\n?\tShow "
+           "keyboard shortcuts";
   } else if (!strcmp(g_mode, "discovery-service")) {
     title = "Discovery service mode";
-    text = "Help participants find sessions. Configure clients to use this service's address and port."
+    text = "Help participants find sessions. Configure clients to use this "
+           "service's address and port."
            "\n\n?\tShow keyboard shortcuts";
   } else if (!strcmp(g_mode, "mcp-server")) {
     title = "MCP server mode";
-    text = "Expose rendering tools to MCP clients. Configure an MCP client to connect."
+    text = "Expose rendering tools to MCP clients. Configure an MCP client to "
+           "connect."
            "\n\n?\tShow keyboard shortcuts";
   }
   if (!text)
@@ -414,7 +425,8 @@ static void *stats_worker(void *unused) {
     }
     int screen = ui_controller_current_screen();
     bool active = stats_runtime_active();
-    // Own input only while our screen is visible, or while a server has no screen.
+    // Own input only while our screen is visible, or while a server has no
+    // screen.
     bool server_like = strcmp(g_mode, "server") == 0 || strcmp(g_mode, "discovery-service") == 0 || (strcmp(g_mode, "mcp-server") == 0 && !strcmp(GET_OPTION(mcp_transport), "http"));
     bool first_use_input = atomic_load_bool_impl(&g_onboarding_wait) && (screen == UI_SCREEN_NOTICE || (screen == UI_SCREEN_HELP && keyboard_help_parent_screen() == UI_SCREEN_NOTICE));
     if (g_keyboard && (first_use_input || active || (server_like && !ui_controller_screen_live(UI_SCREEN_STATUS)))) {

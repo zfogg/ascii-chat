@@ -2,20 +2,21 @@
 /**
  * @file network/network.c
  * @ingroup network
- * @brief 🌐 Cross-platform socket I/O with timeout management and connection handling
+ * @brief 🌐 Cross-platform socket I/O with timeout management and connection
+ * handling
  */
 
-#include <ascii-chat/network/network.h>
-#include <ascii-chat/common.h>
 #include <ascii-chat/asciichat_errno.h>
-#include <libplatform/socket.h>
-#include <stdint.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/network/network.h>
 #include <errno.h>
+#include <libplatform/atomic.h>
+#include <libplatform/socket.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <libplatform/atomic.h>
 #ifndef _WIN32
 #include <sys/time.h>
 #endif
@@ -196,8 +197,9 @@ ssize_t recv_with_timeout(socket_t sockfd, void *buf, size_t len, uint64_t timeo
     pfd.events = POLLIN;
     pfd.revents = 0;
 
-    // Use provided timeout for recv() calls - don't artificially limit data packets in test mode
-    // Timeouts should only apply to initial handshake, not to receiving data on active connections
+    // Use provided timeout for recv() calls - don't artificially limit data
+    // packets in test mode Timeouts should only apply to initial handshake, not
+    // to receiving data on active connections
     uint64_t elapsed = time_get_ns() - receive_start;
     if (elapsed >= timeout_ns) {
       SET_ERRNO(total_received ? ERROR_NETWORK : ERROR_NETWORK_TIMEOUT, "Receive deadline expired");
@@ -325,7 +327,8 @@ int accept_with_timeout(socket_t listenfd, struct sockaddr *addr, socklen_t *add
     int error_code = socket_get_last_error();
 
     if (socket_is_invalid_socket_error(error_code)) {
-      // During shutdown, don't log this as an error since it's expected behavior
+      // During shutdown, don't log this as an error since it's expected
+      // behavior
       SET_ERRNO(ERROR_NETWORK, "Network operation failed");
     } else {
       SET_ERRNO_SYS(ERROR_NETWORK_BIND, "accept failed: %s", socket_get_error_string());
@@ -339,12 +342,14 @@ int accept_with_timeout(socket_t listenfd, struct sockaddr *addr, socklen_t *add
 /**
  * @brief Set socket timeout
  * @param sockfd Socket file descriptor
- * @param timeout_ns Timeout in nanoseconds (converted to milliseconds for socket level)
+ * @param timeout_ns Timeout in nanoseconds (converted to milliseconds for
+ * socket level)
  * @return ASCIICHAT_OK on success, error code on failure
  *
- * Sets socket-level timeouts (SO_RCVTIMEO/SO_SNDTIMEO) as a safety net fallback.
- * Actual precision depends on platform: milliseconds on most systems, microseconds
- * on some. Works in conjunction with application-level timeouts via socket_poll.
+ * Sets socket-level timeouts (SO_RCVTIMEO/SO_SNDTIMEO) as a safety net
+ * fallback. Actual precision depends on platform: milliseconds on most systems,
+ * microseconds on some. Works in conjunction with application-level timeouts
+ * via socket_poll.
  */
 asciichat_error_t set_socket_timeout(socket_t sockfd, uint64_t timeout_ns) {
   if (sockfd == INVALID_SOCKET_VALUE) {
@@ -434,8 +439,9 @@ asciichat_error_t socket_configure_buffers(socket_t sockfd) {
     failed_options++;
   }
 
-  // Attempt to enable TCP_NODELAY to disable Nagle's algorithm for low-latency transmission
-  // This must be set even if buffer configuration fails, as it's essential for real-time video.
+  // Attempt to enable TCP_NODELAY to disable Nagle's algorithm for low-latency
+  // transmission This must be set even if buffer configuration fails, as it's
+  // essential for real-time video.
   int tcp_nodelay = 1;
   if (socket_setsockopt(sockfd, IPPROTO_TCP, TCP_NODELAY, &tcp_nodelay, sizeof(tcp_nodelay)) < 0) {
     log_warn("Failed to set TCP_NODELAY: %s", network_error_string());
@@ -533,7 +539,8 @@ bool connect_with_timeout(socket_t sockfd, const struct sockaddr *addr, socklen_
   // Connection successful - restore blocking mode
   if (socket_set_blocking(sockfd) != 0) {
     log_warn("Failed to restore socket to blocking mode after connect");
-    // Continue anyway - non-blocking mode works but may cause issues with send/recv
+    // Continue anyway - non-blocking mode works but may cause issues with
+    // send/recv
   }
 
   return true;

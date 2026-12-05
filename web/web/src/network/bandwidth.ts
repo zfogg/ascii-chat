@@ -32,9 +32,11 @@ export function createBandwidthSampler() {
 }
 
 export function formatBandwidth(bytesPerSecond: number): string {
-  if (bytesPerSecond >= 1_000_000)
+  if (bytesPerSecond >= 1_000_000) {
     return `${(bytesPerSecond / 1_000_000).toFixed(1)} MB/s`;
-  if (bytesPerSecond >= 1_000)
+  }
+  if (bytesPerSecond >= 1_000) {
     return `${(bytesPerSecond / 1_000).toFixed(1)} kB/s`;
+  }
   return `${Math.round(bytesPerSecond)} B/s`;
 }

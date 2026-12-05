@@ -111,9 +111,9 @@ The `bun run build` command executes `scripts/build.sh`:
 All code must pass before deployment:
 
 ```bash
-bun run format      # Auto-fix with Prettier
-bun run lint        # Check ESLint rules
-bun run type-check  # TypeScript validation
+bun run format     # Auto-fix with Prettier
+bun run lint       # Check ESLint rules
+bun run type-check # TypeScript validation
 ```
 
 ### Testing with Claude in Chrome
@@ -124,7 +124,8 @@ Use Claude in Chrome browser automation for testing:
 # Manual testing workflow
 1. Start dev server: bun run dev
 2. Use Claude in Chrome to navigate pages
-3. Test interactive features (routing, forms, crypto docs)
+3. Test interactive features
+(routing, forms, crypto docs)
 4. Verify styling across breakpoints
 5. Check console for errors
 ```
@@ -155,18 +156,18 @@ The `web/` directory is a Bun monorepo with three main sites:
 
 ```bash
 # Development
-bun run dev                    # Start all 3 sites simultaneously
+bun run dev # Start all 3 sites simultaneously
 
 # Building
-bun run build                  # Build all workspaces
-bun run build:shared           # Build shared package only
-bun run build:websites         # Build all 3 sites only
+bun run build          # Build all workspaces
+bun run build:shared   # Build shared package only
+bun run build:websites # Build all 3 sites only
 
 # Code quality (runs on all 3 sites)
-bun run format                 # Format all sites
-bun run format:check           # Check formatting
-bun run lint                   # Lint all sites
-bun run type-check             # Type-check all sites
+bun run format       # Format all sites
+bun run format:check # Check formatting
+bun run lint         # Lint all sites
+bun run type-check   # Type-check all sites
 ```
 
 ## Pages & Routes

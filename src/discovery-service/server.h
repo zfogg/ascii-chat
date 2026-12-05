@@ -1,7 +1,7 @@
 #pragma once
 #include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/network/consensus/handoff.h>
 #include <ascii-chat/network/connection.h>
+#include <ascii-chat/network/consensus/handoff.h>
 #include <ascii-chat/network/negotiation.h>
 
 extern const network_connection_callbacks_t acds_network_callbacks;
@@ -29,18 +29,18 @@ extern const network_connection_callbacks_t acds_network_callbacks;
  * 3. acds_server_shutdown() - Close sockets, stop threads, cleanup
  */
 
-#include <stdint.h>
-#include <stdbool.h>
-#include <sqlite3.h>
-#include <libplatform/atomic.h>
-#include <ascii-chat/network/acip/acds.h>
-#include <ascii-chat/network/acip/transport.h>
-#include <ascii-chat/common/limits.h>
-#include <ascii-chat/thread_pool.h>
-#include <ascii-chat/crypto/handshake/common.h>
 #include "discovery-service/main.h"
+#include <ascii-chat/common/limits.h>
+#include <ascii-chat/crypto/handshake/common.h>
 #include <ascii-chat/discovery/key_set.h>
 #include <ascii-chat/discovery/session.h> // For host_lost_candidate_t and participant storage
+#include <ascii-chat/network/acip/acds.h>
+#include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/thread_pool.h>
+#include <libplatform/atomic.h>
+#include <sqlite3.h>
+#include <stdbool.h>
+#include <stdint.h>
 
 /**
  * @brief Network statistics for both TCP and WebSocket connections
@@ -55,7 +55,8 @@ extern const network_connection_callbacks_t acds_network_callbacks;
  */
 typedef struct {
   uint8_t session_id[SESSION_ID_SIZE];     ///< Session UUID (valid if joined_session)
-  uint8_t participant_id[SESSION_ID_SIZE]; ///< Participant UUID (valid if joined_session)
+  uint8_t participant_id[SESSION_ID_SIZE]; ///< Participant UUID (valid if
+                                           ///< joined_session)
   bool joined_session;                     ///< Whether client has successfully joined a session
 
   // Crypto handshake state
@@ -70,14 +71,16 @@ typedef struct {
   acip_transport_t *transport; ///< Persistent transport for this client connection
 
   // Protocol state
-  bool session_established; ///< True after SESSION_CREATE/SESSION_JOIN completes; handler exits loop
+  bool session_established; ///< True after SESSION_CREATE/SESSION_JOIN
+                            ///< completes; handler exits loop
   /**
    */
 } acds_client_data_t;
 
 /**
- * @brief For acds client data, this is the live record that ties `joined_session`, `negotiation`,
- * `create_transport_length`, `create_keys` together. The owning code creates it, updates it while work is active, and
+ * @brief For acds client data, this is the live record that ties
+ * `joined_session`, `negotiation`, `create_transport_length`, `create_keys`
+ * together. The owning code creates it, updates it while work is active, and
  * releases its handles and pointed-to storage before freeing the record.
  * @brief Network statistics for both TCP and WebSocket connections
  */
@@ -126,9 +129,10 @@ typedef struct {
 } acds_server_t;
 
 /**
- * @brief acds server is intentionally a small, concrete record. Fields such as `network_server`, `handoff_mutex`,
- * `handoffs`, `db` give callers the identity and current value they need. It is normally borrowed from, or owned by,
- * the surrounding subsystem—not independently managed.
+ * @brief acds server is intentionally a small, concrete record. Fields such as
+ * `network_server`, `handoff_mutex`, `handoffs`, `db` give callers the identity
+ * and current value they need. It is normally borrowed from, or owned by, the
+ * surrounding subsystem—not independently managed.
  * @brief Initialize discovery server
  *
  * Loads or generates identity keys, opens database, creates session
@@ -150,7 +154,8 @@ asciichat_error_t acds_server_init(acds_server_t *server, const acds_config_t *c
  */
 void acds_server_shutdown(acds_server_t *server);
 
-// Host authority delivery; the transport must carry its joined connection identity.
+// Host authority delivery; the transport must carry its joined connection
+// identity.
 void acds_on_host_announcement(const acip_host_announcement_t *, acip_transport_t *, const char *, void *);
 void acds_send_current_host(acds_server_t *, acip_transport_t *, const uint8_t[16]);
 

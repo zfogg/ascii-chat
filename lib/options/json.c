@@ -1,6 +1,6 @@
+#include <ascii-chat/options/builder/internal.h>
 #include <ascii-chat/options/json.h>
 #include <ascii-chat/options/registry/core.h>
-#include <ascii-chat/options/builder/internal.h>
 #include <math.h>
 #include <string.h>
 

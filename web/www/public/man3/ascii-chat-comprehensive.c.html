@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>comprehensive.c(3)</title>
   </head>
@@ -112,8 +112,7 @@
             <b>bool</b> <b>socket_is_valid</b> (<b>socket_t</b> sock)
             <br />
             Check if a socket handle is valid. int <b>socket_close</b> (<b
-              >socket_t</b
-            >
+            >socket_t</b>
             sock)
             <br />
             Close a socket. int <b>socket_shutdown</b> (<b>socket_t</b> sock,
@@ -132,8 +131,8 @@
             <b>socket_is_would_block_error</b> (int error_code)
             <br />
             Check if error code indicates
-            <i>would</i
-            >block&quot;<i>(non-blocking</i>socket<i>would</i>wait).<i></i>
+            <i>would</i>block&quot;<i>(non-blocking</i>socket<i
+            >would</i>wait).<i></i>
             <b>bool</b> <b>socket_is_invalid_socket_error</b> (int error_code)
             <br />
             Check if error code indicates a closed/invalid socket. const char *
@@ -151,8 +150,7 @@
             void <b>h265_encoder_destroy</b> (<b>h265_encoder_t</b> *encoder)
             <br />
             <b>asciichat_error_t</b> <b>h265_encoder_flush</b> (<b
-              >h265_encoder_t</b
-            >
+            >h265_encoder_t</b>
             *encoder, <b>uint8_t</b> *out_data, size_t *out_len)
             <br />
             void <b>h265_encoder_request_keyframe</b> (<b>h265_encoder_t</b>
@@ -207,20 +205,17 @@
             *pipeline, const float *samples, size_t count)
             <br />
             void <b>client_audio_pipeline_playback</b> (<b
-              >client_audio_pipeline_t</b
-            >
+            >client_audio_pipeline_t</b>
             *pipeline, const float *samples, size_t count)
             <br />
             <b>asciichat_error_t</b> <b>acip_send_image_frame</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, const void *pixel_data, <b>uint32_t</b> width,
             <b>uint32_t</b> height, <b>uint32_t</b> pixel_format)
             <br />
             Send image frame to server (client &#x2192; server).
             <b>asciichat_error_t</b> <b>acip_client_receive_and_dispatch</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, const <b>acip_client_callbacks_t</b> *callbacks)
             <br />
             Receive packet from server and dispatch to callbacks. void
@@ -244,13 +239,11 @@
             *wav)
             <br />
             <b>asciichat_error_t</b> <b>webrtc_peer_manager_handle_sdp</b> (<b
-              >webrtc_peer_manager_t</b
-            >
+            >webrtc_peer_manager_t</b>
             *mgr, const char *sdp)
             <br />
             int <b>webrtc_peer_manager_handle_ice</b> (<b
-              >webrtc_peer_manager_t</b
-            >
+            >webrtc_peer_manager_t</b>
             *mgr, const char *candidate)
             <br />
             void <b>lifecycle_destroy_commit</b> (<b>lifecycle_t</b> *lc)
@@ -260,8 +253,7 @@
             <b>bool</b> <b>lifecycle_reset</b> (<b>lifecycle_t</b> *lc)
             <br />
             void <b>acds_client_config_init_defaults</b> (<b
-              >acds_client_config_t</b
-            >
+            >acds_client_config_t</b>
             *config)
             <br />
             Initialize ACDS client configuration with defaults.
@@ -293,8 +285,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           Comprehensive stubs for WASM build - network, encoding, analysis.
@@ -306,14 +297,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_void_acds_client_config_t">
             <a class="permalink" href="#typedef_void_acds_client_config_t"
-              >typedef void acds_client_config_t</a
-            >
+            >typedef void acds_client_config_t</a>
           </h2>
           <p class="Pp">
             Definition at line <b>23</b> of file <b>comprehensive.c</b>.
@@ -322,8 +311,7 @@
         <section class="Ss">
           <h2 class="Ss" id="typedef_void_acds_client_t">
             <a class="permalink" href="#typedef_void_acds_client_t"
-              >typedef void acds_client_t</a
-            >
+            >typedef void acds_client_t</a>
           </h2>
           <p class="Pp">
             Definition at line <b>24</b> of file <b>comprehensive.c</b>.
@@ -334,8 +322,7 @@
             <a
               class="permalink"
               href="#typedef_void_acds_session_lookup_result_t"
-              >typedef void acds_session_lookup_result_t</a
-            >
+            >typedef void acds_session_lookup_result_t</a>
           </h2>
           <p class="Pp">
             Definition at line <b>29</b> of file <b>comprehensive.c</b>.
@@ -344,8 +331,7 @@
         <section class="Ss">
           <h2 class="Ss" id="typedef_void_acip_client_callbacks_t">
             <a class="permalink" href="#typedef_void_acip_client_callbacks_t"
-              >typedef void acip_client_callbacks_t</a
-            >
+            >typedef void acip_client_callbacks_t</a>
           </h2>
           <p class="Pp">
             Definition at line <b>27</b> of file <b>comprehensive.c</b>.
@@ -354,8 +340,7 @@
         <section class="Ss">
           <h2 class="Ss" id="typedef_void_audio_context_t">
             <a class="permalink" href="#typedef_void_audio_context_t"
-              >typedef void audio_context_t</a
-            >
+            >typedef void audio_context_t</a>
           </h2>
           <p class="Pp">
             Definition at line <b>25</b> of file <b>comprehensive.c</b>.
@@ -363,9 +348,8 @@
         </section>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_audio_pipeline_">
-            <a class="permalink" href="#typedef_struct_audio_pipeline_"
-              >typedef struct audio_pipeline <b>audio_pipeline_t</b></a
-            >
+            <a class="permalink" href="#typedef_struct_audio_pipeline_">typedef
+              struct audio_pipeline <b>audio_pipeline_t</b></a>
           </h2>
           <p class="Pp">
             Definition at line <b>142</b> of file <b>comprehensive.c</b>.
@@ -373,10 +357,9 @@
         </section>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_">
-            <a class="permalink" href="#typedef_struct_"
-              >typedef struct <b>audio_ring_buffer</b>
-              <b>audio_ring_buffer_t</b></a
-            >
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >audio_ring_buffer</b>
+              <b>audio_ring_buffer_t</b></a>
           </h2>
           <p class="Pp">
             Definition at line <b>141</b> of file <b>comprehensive.c</b>.
@@ -387,8 +370,7 @@
             <a
               class="permalink"
               href="#typedef_void_client_audio_pipeline_config_t"
-              >typedef void client_audio_pipeline_config_t</a
-            >
+            >typedef void client_audio_pipeline_config_t</a>
           </h2>
           <p class="Pp">
             Definition at line <b>26</b> of file <b>comprehensive.c</b>.
@@ -402,8 +384,7 @@
             <a
               class="permalink"
               href="#typedef_struct_client_audio_pipeline_client_audio_pipeline_t"
-              >typedef struct client_audio_pipeline client_audio_pipeline_t</a
-            >
+            >typedef struct client_audio_pipeline client_audio_pipeline_t</a>
           </h2>
           <p class="Pp">
             Definition at line <b>143</b> of file <b>comprehensive.c</b>.
@@ -418,8 +399,7 @@
         <section class="Ss">
           <h2 class="Ss" id="typedef_void_video_frame_t">
             <a class="permalink" href="#typedef_void_video_frame_t"
-              >typedef void video_frame_t</a
-            >
+            >typedef void video_frame_t</a>
           </h2>
           <p class="Pp">
             Definition at line <b>22</b> of file <b>comprehensive.c</b>.
@@ -428,8 +408,7 @@
         <section class="Ss">
           <h2 class="Ss" id="typedef_void_wav_writer_t">
             <a class="permalink" href="#typedef_void_wav_writer_t"
-              >typedef void wav_writer_t</a
-            >
+            >typedef void wav_writer_t</a>
           </h2>
           <p class="Pp">
             Definition at line <b>28</b> of file <b>comprehensive.c</b>.
@@ -445,17 +424,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_acds_client_config_init_defaults_(">
             <a class="permalink" href="#void_acds_client_config_init_defaults_("
-              >void acds_client_config_init_defaults (<b
-                >acds_client_config_t</b
-              >
-              * config)</a
-            >
+            >void acds_client_config_init_defaults (<b>acds_client_config_t</b>
+              * config)</a>
           </h2>
           <p class="Pp">
             Initialize ACDS client configuration with defaults. Sets default
@@ -502,8 +477,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_acds_client_disconnect_(">
             <a class="permalink" href="#void_acds_client_disconnect_("
-              >void acds_client_disconnect (<b>acds_client_t</b> * client)</a
-            >
+            >void acds_client_disconnect (<b>acds_client_t</b> * client)</a>
           </h2>
           <p class="Pp">
             Disconnect from ACDS server. Closes the connection and cleans up
@@ -566,8 +540,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_client_receive_and_dispatch (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, const <b>acip_client_callbacks_t</b> * callbacks)
           </h2>
           <p class="Pp">
@@ -606,8 +579,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_send_image_frame (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, const void * pixel_data, <b>uint32_t</b> width,
             <b>uint32_t</b> height, <b>uint32_t</b> pixel_format)
           </h2>
@@ -689,9 +661,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_acip_transport_destroy_(">
             <a class="permalink" href="#void_acip_transport_destroy_("
-              >void acip_transport_destroy (<b>acip_transport_t</b> *
-              transport)</a
-            >
+            >void acip_transport_destroy (<b>acip_transport_t</b> *
+              transport)</a>
           </h2>
           <p class="Pp">Destroy transport and free all resources.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -720,8 +691,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_audio_analysis_destroy_(void_)">
             <a class="permalink" href="#void_audio_analysis_destroy_(void_)"
-              >void audio_analysis_destroy (void )</a
-            >
+            >void audio_analysis_destroy (void )</a>
           </h2>
           <p class="Pp">Cleanup audio analysis.</p>
           <p class="Pp">
@@ -737,8 +707,7 @@
             <a
               class="permalink"
               href="#void_audio_analysis_print_report_(void_)"
-              >void audio_analysis_print_report (void )</a
-            >
+            >void audio_analysis_print_report (void )</a>
           </h2>
           <p class="Pp">Print audio analysis report.</p>
           <p class="Pp">
@@ -754,9 +723,8 @@
             <a
               class="permalink"
               href="#void_audio_analysis_track_received_packet_("
-              >void audio_analysis_track_received_packet (<b>uint32_t</b>
-              timestamp)</a
-            >
+            >void audio_analysis_track_received_packet (<b>uint32_t</b>
+              timestamp)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>123</b> of file <b>comprehensive.c</b>.
@@ -779,8 +747,7 @@
             <a
               class="permalink"
               href="#void_audio_analysis_track_received_sample_(float_sample)"
-              >void audio_analysis_track_received_sample (float sample)</a
-            >
+            >void audio_analysis_track_received_sample (float sample)</a>
           </h2>
           <p class="Pp">Track received audio sample.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -801,9 +768,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_audio_analysis_track_sent_packet_(">
             <a class="permalink" href="#void_audio_analysis_track_sent_packet_("
-              >void audio_analysis_track_sent_packet (<b>uint32_t</b>
-              timestamp)</a
-            >
+            >void audio_analysis_track_sent_packet (<b>uint32_t</b>
+              timestamp)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>127</b> of file <b>comprehensive.c</b>.
@@ -826,8 +792,7 @@
             <a
               class="permalink"
               href="#void_audio_analysis_track_sent_sample_(float_sample)"
-              >void audio_analysis_track_sent_sample (float sample)</a
-            >
+            >void audio_analysis_track_sent_sample (float sample)</a>
           </h2>
           <p class="Pp">Track sent audio sample.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -890,8 +855,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> client_audio_pipeline_capture (<b
-              >client_audio_pipeline_t</b
-            >
+            >client_audio_pipeline_t</b>
             * pipeline, const float * samples, size_t count)
           </h2>
           <p class="Pp">
@@ -959,8 +923,7 @@
             <a
               class="permalink"
               href="#void_client_audio_pipeline_default_config_(void_)"
-              >void client_audio_pipeline_default_config (void )</a
-            >
+            >void client_audio_pipeline_default_config (void )</a>
           </h2>
           <p class="Pp">Get default configuration.</p>
           <p class="Pp"><b>Returns</b></p>
@@ -980,11 +943,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_client_audio_pipeline_destroy_(">
             <a class="permalink" href="#void_client_audio_pipeline_destroy_("
-              >void client_audio_pipeline_destroy (<b
-                >client_audio_pipeline_t</b
-              >
-              * pipeline)</a
-            >
+            >void client_audio_pipeline_destroy (<b>client_audio_pipeline_t</b>
+              * pipeline)</a>
           </h2>
           <p class="Pp">Destroy a client audio pipeline.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1009,11 +969,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_client_audio_pipeline_playback_(">
             <a class="permalink" href="#void_client_audio_pipeline_playback_("
-              >void client_audio_pipeline_playback (<b
-                >client_audio_pipeline_t</b
-              >
-              * pipeline, const float * samples, size_t count)</a
-            >
+            >void client_audio_pipeline_playback (<b>client_audio_pipeline_t</b>
+              * pipeline, const float * samples, size_t count)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>189</b> of file <b>comprehensive.c</b>.
@@ -1093,8 +1050,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_h265_encoder_destroy_(">
             <a class="permalink" href="#void_h265_encoder_destroy_("
-              >void h265_encoder_destroy (<b>h265_encoder_t</b> * encoder)</a
-            >
+            >void h265_encoder_destroy (<b>h265_encoder_t</b> * encoder)</a>
           </h2>
           <p class="Pp">Destroy an x265 encoder</p>
           <p class="Pp"></p>
@@ -1173,9 +1129,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_h265_encoder_request_keyframe_(">
             <a class="permalink" href="#void_h265_encoder_request_keyframe_("
-              >void h265_encoder_request_keyframe (<b>h265_encoder_t</b> *
-              encoder)</a
-            >
+            >void h265_encoder_request_keyframe (<b>h265_encoder_t</b> *
+              encoder)</a>
           </h2>
           <p class="Pp">Request a keyframe on the next encode</p>
           <p class="Pp"></p>
@@ -1207,8 +1162,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_lifecycle_destroy_commit_(">
             <a class="permalink" href="#void_lifecycle_destroy_commit_("
-              >void lifecycle_destroy_commit (<b>lifecycle_t</b> * lc)</a
-            >
+            >void lifecycle_destroy_commit (<b>lifecycle_t</b> * lc)</a>
           </h2>
           <p class="Pp">
             Commit successful destruction: DESTROYING &#x2192; UNINITIALIZED.
@@ -1462,8 +1416,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_wav_writer_close_(void_*_wav)">
             <a class="permalink" href="#void_wav_writer_close_(void_*_wav)"
-              >void wav_writer_close (void * wav)</a
-            >
+            >void wav_writer_close (void * wav)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>245</b> of file <b>comprehensive.c</b>.
@@ -1481,8 +1434,7 @@
             <a
               class="permalink"
               href="#void_*_wav_writer_open_(const_char_*_path)"
-              >void * wav_writer_open (const char * path)</a
-            >
+            >void * wav_writer_open (const char * path)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>233</b> of file <b>comprehensive.c</b>.
@@ -1499,9 +1451,8 @@
         <section class="Ss">
           <h2 class="Ss" id="int_wav_writer_write_(">
             <a class="permalink" href="#int_wav_writer_write_("
-              >int wav_writer_write (<b>wav_writer_t</b> * writer, const float *
-              samples, int num_samples)</a
-            >
+            >int wav_writer_write (<b>wav_writer_t</b> * writer, const float *
+              samples, int num_samples)</a>
           </h2>
           <p class="Pp">Write audio samples to WAV file.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1531,9 +1482,8 @@
         <section class="Ss">
           <h2 class="Ss" id="int_webrtc_peer_manager_handle_ice_(">
             <a class="permalink" href="#int_webrtc_peer_manager_handle_ice_("
-              >int webrtc_peer_manager_handle_ice (<b>webrtc_peer_manager_t</b>
-              * mgr, const char * candidate)</a
-            >
+            >int webrtc_peer_manager_handle_ice (<b>webrtc_peer_manager_t</b>
+              * mgr, const char * candidate)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>259</b> of file <b>comprehensive.c</b>.
@@ -1551,8 +1501,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> webrtc_peer_manager_handle_sdp (<b
-              >webrtc_peer_manager_t</b
-            >
+            >webrtc_peer_manager_t</b>
             * mgr, const char * sdp)
           </h2>
           <p class="Pp">

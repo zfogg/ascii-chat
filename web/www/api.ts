@@ -1,13 +1,13 @@
-import express from "express";
-import type { Request, Response } from "express";
-import rateLimit from "express-rate-limit";
 import dotenv from "dotenv";
+import type { Request, Response } from "express";
+import express from "express";
+import rateLimit from "express-rate-limit";
 import fs from "fs";
+import MiniSearch from "minisearch";
+import morgan from "morgan";
 import path from "path";
 import { fileURLToPath } from "url";
 import winston from "winston";
-import morgan from "morgan";
-import MiniSearch from "minisearch";
 import { generateSessionStrings } from "../packages/shared/src/utils/sessionStrings.js";
 
 dotenv.config();
@@ -31,10 +31,9 @@ const logger = winston.createLogger({
     NODE_ENV === "production"
       ? winston.format.json()
       : winston.format.printf(({ timestamp, level, message, ...meta }) => {
-          const metaStr =
-            Object.keys(meta).length > 0 ? JSON.stringify(meta) : "";
-          return `[${String(timestamp)}] ${String(level).toUpperCase()}: ${String(message)} ${metaStr}`;
-        }),
+        const metaStr = Object.keys(meta).length > 0 ? JSON.stringify(meta) : "";
+        return `[${String(timestamp)}] ${String(level).toUpperCase()}: ${String(message)} ${metaStr}`;
+      }),
   ),
   transports: [
     new winston.transports.Console(),
@@ -191,7 +190,7 @@ function extractTextContent(html: string): string {
       lt: "<",
       gt: ">",
       amp: "&",
-      quot: '"',
+      quot: "\"",
       apos: "'",
       nbsp: " ",
     };
@@ -238,7 +237,7 @@ function extractTextWithLineNumbers(html: string): TextWithLineNumbers {
       lt: "<",
       gt: ">",
       amp: "&",
-      quot: '"',
+      quot: "\"",
       apos: "'",
       nbsp: " ",
     };
@@ -394,8 +393,7 @@ function findSnippets(
           }
 
           // If the match line doesn't have a line number, use the nearest available one
-          const effectiveMatchLineNum =
-            matchLineNum || afterLineNum || beforeLineNum;
+          const effectiveMatchLineNum = matchLineNum || afterLineNum || beforeLineNum;
 
           snippets.push({
             text: snippet,

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>custom_session_module(3)</title>
   </head>
@@ -63,8 +63,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Session_Module_Documentation">
           <a class="permalink" href="#Session_Module_Documentation"
-            >Session Module Documentation</a
-          >
+          >Session Module Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Overview">
@@ -115,19 +114,15 @@
         <section class="Ss">
           <h2 class="Ss" id="Participant_protocol">
             <a class="permalink" href="#Participant_protocol"
-              >Participant protocol</a
-            >
+            >Participant protocol</a>
           </h2>
           <p class="Pp">
             protocol.c and protocol.h provide the participant protocol used by
             native client mode and the discovery WebRTC receiver. Each receive
             worker has its own
-            <b>session_protocol_t</b
-            ><b
-              >: packet/frame/audio counters, server participant count, and
-              pending layout state. The protocol borrows its transport until the
-              worker joins.</b
-            >
+            <b>session_protocol_t</b><b>: packet/frame/audio counters, server
+              participant count, and pending layout state. The protocol borrows
+              its transport until the worker joins.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -142,18 +137,15 @@
           </p>
           <p class="Pp"></p>
           <p class="Pp">
-            <b>src/client/protocol_adapter.c</b
-            ><b>
+            <b>src/client/protocol_adapter.c</b><b>
               retains client worker startup, snapshot/display effects, and
               crypto/control callbacks. Discovery retains negotiation, host
               migration, audio-device effects, and newest-frame presentation.
-              Both call </b
-            ><b>network_connection_run()</b><b> and </b
-            ><b>session_protocol_dispatch()</b
-            ><b
-              >; neither implements its own media packet parser. Mirror mode
-              does not use this network protocol.</b
-            >
+              Both call
+            </b><b>network_connection_run()</b><b> and </b><b
+            >session_protocol_dispatch()</b><b>; neither implements its own
+              media packet parser. Mirror mode does not use this network
+              protocol.</b>
           </p>
           <p class="Pp"></p>
         </section>
@@ -195,8 +187,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Component_Breakdown">
             <a class="permalink" href="#Component_Breakdown"
-              >Component Breakdown</a
-            >
+            >Component Breakdown</a>
           </h2>
         </section>
         <section class="Ss">
@@ -276,8 +267,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Host-Side_Lifecycle">
             <a class="permalink" href="#Host-Side_Lifecycle"
-              >Host-Side Lifecycle</a
-            >
+            >Host-Side Lifecycle</a>
           </h2>
           <pre>1. Configuration
 <br/>
@@ -338,8 +328,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Client-Side_Lifecycle">
             <a class="permalink" href="#Client-Side_Lifecycle"
-              >Client-Side Lifecycle</a
-            >
+            >Client-Side Lifecycle</a>
           </h2>
           <pre>1. Configuration
 <br/>
@@ -395,8 +384,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Client-Like_Mode_Lifecycle">
             <a class="permalink" href="#Client-Like_Mode_Lifecycle"
-              >Client-Like Mode Lifecycle</a
-            >
+            >Client-Like Mode Lifecycle</a>
           </h2>
           <pre>1. Configuration
 <br/>
@@ -456,8 +444,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Shared_Data_Structures">
             <a class="permalink" href="#Shared_Data_Structures"
-              >Shared Data Structures</a
-            >
+            >Shared Data Structures</a>
           </h2>
         </section>
         <section class="Ss">
@@ -483,8 +470,7 @@ typedef struct session_log_buffer session_log_buffer_t;</pre>
         <section class="Ss">
           <h2 class="Ss" id="Configuration_Structures">
             <a class="permalink" href="#Configuration_Structures"
-              >Configuration Structures</a
-            >
+            >Configuration Structures</a>
           </h2>
         </section>
         <section class="Ss">
@@ -549,8 +535,7 @@ typedef struct session_log_buffer session_log_buffer_t;</pre>
         <section class="Ss">
           <h2 class="Ss" id="Callback_Structures">
             <a class="permalink" href="#Callback_Structures"
-              >Callback Structures</a
-            >
+            >Callback Structures</a>
           </h2>
         </section>
         <section class="Ss">
@@ -596,8 +581,7 @@ typedef struct session_log_buffer session_log_buffer_t;</pre>
         <section class="Ss">
           <h2 class="Ss" id="Log_Entry_Structure">
             <a class="permalink" href="#Log_Entry_Structure"
-              >Log Entry Structure</a
-            >
+            >Log Entry Structure</a>
           </h2>
           <pre>typedef struct {
 <br/>
@@ -609,8 +593,7 @@ typedef struct session_log_buffer session_log_buffer_t;</pre>
         <section class="Ss">
           <h2 class="Ss" id="Common_Patterns_and_Utilities">
             <a class="permalink" href="#Common_Patterns_and_Utilities"
-              >Common Patterns and Utilities</a
-            >
+            >Common Patterns and Utilities</a>
           </h2>
         </section>
         <section class="Ss">
@@ -628,8 +611,8 @@ typedef struct session_log_buffer session_log_buffer_t;</pre>
             <li>session_capture_close() - Close media source</li>
             <li><b>session_capture_read_frame()</b><b> - Get next frame</b></li>
             <li>
-              <b>session_capture_sleep_for_fps()</b
-              ><b> - Frame rate limiting</b>
+              <b>session_capture_sleep_for_fps()</b><b>
+                - Frame rate limiting</b>
             </li>
             <li>session_capture_toggle_pause() - Pause/resume</li>
             <li>session_capture_seek_relative() - Seek in files</li>
@@ -659,8 +642,8 @@ typedef struct session_log_buffer session_log_buffer_t;</pre>
             </li>
             <li><b>session_display_destroy()</b><b> - Cleanup terminal</b></li>
             <li>
-              <b>session_display_convert_to_ascii()</b
-              ><b> - Convert frames to ASCII</b>
+              <b>session_display_convert_to_ascii()</b><b>
+                - Convert frames to ASCII</b>
             </li>
             <li>
               <b>session_display_render_frame()</b><b> - Draw to terminal</b>
@@ -682,8 +665,7 @@ typedef struct session_log_buffer session_log_buffer_t;</pre>
         <section class="Ss">
           <h2 class="Ss" id="Render_Loop_(">
             <a class="permalink" href="#Render_Loop_("
-              >Render Loop (render.h)</a
-            >
+            >Render Loop (render.h)</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: Unified frame processing for all display modes
@@ -750,9 +732,8 @@ typedef struct session_log_buffer session_log_buffer_t;</pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Keyboard_Input_(">
-            <a class="permalink" href="#Keyboard_Input_("
-              >Keyboard Input (<b>keyboard_handler.h</b><b>)</b></a
-            >
+            <a class="permalink" href="#Keyboard_Input_(">Keyboard Input (<b
+              >keyboard_handler.h</b><b>)</b></a>
           </h2>
           <p class="Pp"><b>Purpose</b>: Interactive session controls</p>
           <p class="Pp"></p>
@@ -773,8 +754,7 @@ typedef struct session_log_buffer session_log_buffer_t;</pre>
         <section class="Ss">
           <h2 class="Ss" id="Session_Log_Buffer_(">
             <a class="permalink" href="#Session_Log_Buffer_("
-              >Session Log Buffer (session_log_buffer.h)</a
-            >
+            >Session Log Buffer (session_log_buffer.h)</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: Capture logs for status/splash screens
@@ -828,8 +808,7 @@ typedef struct session_log_buffer session_log_buffer_t;</pre>
         <section class="Ss">
           <h2 class="Ss" id="Host_State_Transitions">
             <a class="permalink" href="#Host_State_Transitions"
-              >Host State Transitions</a
-            >
+            >Host State Transitions</a>
           </h2>
           <pre>INIT &#x2192; RUNNING &#x2192; STOPPED &#x2192; DESTROYED
 With clients:
@@ -846,8 +825,7 @@ RUNNING:
         <section class="Ss">
           <h2 class="Ss" id="Participant_State_Transitions">
             <a class="permalink" href="#Participant_State_Transitions"
-              >Participant State Transitions</a
-            >
+            >Participant State Transitions</a>
           </h2>
           <pre>INIT &#x2192; CONNECTING &#x2192; CONNECTED &#x2192; STREAMING &#x2192; DISCONNECTED &#x2192; DESTROYED
 CONNECTED:
@@ -862,8 +840,7 @@ STREAMING:
         <section class="Ss">
           <h2 class="Ss" id="Settings_State_(Thread-Safe)">
             <a class="permalink" href="#Settings_State_(Thread-Safe)"
-              >Settings State (Thread-Safe)</a
-            >
+            >Settings State (Thread-Safe)</a>
           </h2>
           <p class="Pp">All settings use RCU for lock-free reads:</p>
           <p class="Pp"></p>
@@ -877,8 +854,7 @@ session_settings_set_color_mode(COLOR_MODE_256);</pre>
         <section class="Ss">
           <h2 class="Ss" id="Encryption_and_Authentication">
             <a class="permalink" href="#Encryption_and_Authentication"
-              >Encryption and Authentication</a
-            >
+            >Encryption and Authentication</a>
           </h2>
         </section>
         <section class="Ss">
@@ -898,8 +874,7 @@ session_settings_set_color_mode(COLOR_MODE_256);</pre>
         <section class="Ss">
           <h2 class="Ss" id="Authentication_Methods">
             <a class="permalink" href="#Authentication_Methods"
-              >Authentication Methods</a
-            >
+            >Authentication Methods</a>
           </h2>
           <dl class="Bl-tag">
             <dt>1.</dt>
@@ -963,9 +938,8 @@ if (result != ASCIICHAT_OK) {
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Consensus_Protocol_(">
-            <a class="permalink" href="#Consensus_Protocol_("
-              >Consensus Protocol (<b>consensus.h</b><b>)</b></a
-            >
+            <a class="permalink" href="#Consensus_Protocol_(">Consensus Protocol
+              (<b>consensus.h</b><b>)</b></a>
           </h2>
           <p class="Pp">
             The session module implements a <b>consensus protocol</b> for
@@ -997,15 +971,13 @@ if (result != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="Typical_Usage_Patterns">
             <a class="permalink" href="#Typical_Usage_Patterns"
-              >Typical Usage Patterns</a
-            >
+            >Typical Usage Patterns</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Server_with_Client_Hosting">
             <a class="permalink" href="#Server_with_Client_Hosting"
-              >Server with Client Hosting</a
-            >
+            >Server with Client Hosting</a>
           </h2>
           <pre>// Create server host
 session_host_config_t config = {
@@ -1074,8 +1046,7 @@ session_participant_destroy(p);</pre>
         <section class="Ss">
           <h2 class="Ss" id="Mirror/Discovery_Mode_(via_client_like)">
             <a class="permalink" href="#Mirror/Discovery_Mode_(via_client_like)"
-              >Mirror/Discovery Mode (via client_like)</a
-            >
+            >Mirror/Discovery Mode (via client_like)</a>
           </h2>
           <pre>// Configure media source
 session_media_source_t source = {
@@ -1100,8 +1071,7 @@ asciichat_error_t result = session_client_like_run(&amp;config);
         <section class="Ss">
           <h2 class="Ss" id="Key_Implementation_Details">
             <a class="permalink" href="#Key_Implementation_Details"
-              >Key Implementation Details</a
-            >
+            >Key Implementation Details</a>
           </h2>
         </section>
         <section class="Ss">
@@ -1145,8 +1115,7 @@ asciichat_error_t result = session_client_like_run(&amp;config);
         <section class="Ss">
           <h2 class="Ss" id="Event_Loop_Integration">
             <a class="permalink" href="#Event_Loop_Integration"
-              >Event Loop Integration</a
-            >
+            >Event Loop Integration</a>
           </h2>
           <p class="Pp">
             Host and participant both provide callback-based interfaces for
@@ -1164,20 +1133,23 @@ asciichat_error_t result = session_client_like_run(&amp;config);
             <a class="permalink" href="#Files_Overview">Files Overview</a>
           </h2>
           <p class="Pp">
-            File Purpose <b></b><b>host.h</b><b></b
-            ><b> Server session management </b><b></b><b>participant.h</b><b></b
-            ><b> Client session participation </b><b></b><b>client_like.h</b
-            ><b></b><b> Unified client-like mode framework </b><b>capture.h</b
-            ><b> Media source abstraction </b><b>display.h</b
-            ><b> Terminal abstraction and rendering </b><b>render.h</b
-            ><b> Unified render loop </b><b>audio.h</b
-            ><b> Audio capture/playback </b><b></b><b>keyboard_handler.h</b
-            ><b></b><b> Interactive controls </b><b>session_log_buffer.h</b
-            ><b> Log capture for screens </b><b>settings.h</b
-            ><b> Thread-safe session settings </b><b></b><b>consensus.h</b
-            ><b></b><b> State coordination protocol </b><b></b
-            ><b>consensus_integration.h</b><b></b
-            ><b> Consensus integration helpers</b>
+            File Purpose <b></b><b>host.h</b><b></b><b>
+              Server session management
+            </b><b></b><b>participant.h</b><b></b><b>
+              Client session participation
+            </b><b></b><b>client_like.h</b><b></b><b>
+              Unified client-like mode framework
+            </b><b>capture.h</b><b> Media source abstraction </b><b
+            >display.h</b><b> Terminal abstraction and rendering </b><b
+            >render.h</b><b> Unified render loop </b><b>audio.h</b><b>
+              Audio capture/playback
+            </b><b></b><b>keyboard_handler.h</b><b></b><b>
+              Interactive controls
+            </b><b>session_log_buffer.h</b><b> Log capture for screens </b><b
+            >settings.h</b><b> Thread-safe session settings </b><b></b><b
+            >consensus.h</b><b></b><b> State coordination protocol </b><b></b><b
+            >consensus_integration.h</b><b></b><b>
+              Consensus integration helpers</b>
           </p>
           <p class="Pp"></p>
         </section>
@@ -1205,8 +1177,7 @@ asciichat_error_t result = session_client_like_run(&amp;config);
         <section class="Ss">
           <h2 class="Ss" id="Participant_media_lifecycle">
             <a class="permalink" href="#Participant_media_lifecycle"
-              >Participant media lifecycle</a
-            >
+            >Participant media lifecycle</a>
           </h2>
           <p class="Pp">
             Use session_participant_start_video/audio() and
@@ -1223,8 +1194,7 @@ asciichat_error_t result = session_client_like_run(&amp;config);
           </p>
           <p class="Pp"></p>
           <p class="Pp">
-            <b>session/av_state.c</b
-            ><b>
+            <b>session/av_state.c</b><b>
               is the shared audio/video run state machine for native participant
               workers and browser camera/microphone adapters. A startup token
               covers asynchronous device permission and encoder setup; stopped
@@ -1233,8 +1203,7 @@ asciichat_error_t result = session_client_like_run(&amp;config);
               operations outside the core. A future iOS adapter can use the same
               begin/complete/stop contract with AVFoundation callbacks; it must
               stop callbacks before finishing teardown. No iOS device adapter is
-              supplied by this change.</b
-            >
+              supplied by this change.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">

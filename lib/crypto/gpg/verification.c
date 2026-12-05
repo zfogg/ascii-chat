@@ -9,17 +9,17 @@
 #define CRYPTO_GPG_VERIFICATION_OUTPUT_BUFFER_SIZE 4096
 #define CRYPTO_GPG_VERIFICATION_MSG_HEX_BUFFER_SIZE 128
 
-#include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/crypto/gpg/verification.h>
-#include <ascii-chat/crypto/gpg/signing.h>
-#include <ascii-chat/crypto/keys.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/crypto/gpg/signing.h>
+#include <ascii-chat/crypto/gpg/verification.h>
+#include <ascii-chat/crypto/keys.h>
+#include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/util/validation.h>
-#include <ascii-chat/log/log.h>
-#include <libplatform/system.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/process.h>
+#include <libplatform/system.h>
 
 #include <ctype.h>
 #include <errno.h>
@@ -36,7 +36,8 @@
 
 int gpg_verify_detached_ed25519(const char *key_id, const uint8_t *message, size_t message_len, const uint8_t signature[ED25519_SIGNATURE_SIZE]) {
   // Note: We don't use the raw signature parameter directly.
-  // Instead, we regenerate the OpenPGP signature using GPG (Ed25519 is deterministic).
+  // Instead, we regenerate the OpenPGP signature using GPG (Ed25519 is
+  // deterministic).
   (void)signature;
 
   log_debug("Verifying signature with key ID %s using gpg --verify", key_id);
@@ -143,9 +144,9 @@ int gpg_verify_signature(const uint8_t *public_key, const uint8_t *message, size
     gcry_control(GCRYCTL_INITIALIZATION_FINISHED, 0);
   }
 
-  // Build public key S-expression: (public-key (ecc (curve Ed25519) (flags eddsa) (q %b)))
-  // Must include (flags eddsa) to match libgcrypt's Ed25519 test suite.
-  // See libgcrypt/tests/t-ed25519.c line 246-251.
+  // Build public key S-expression: (public-key (ecc (curve Ed25519) (flags
+  // eddsa) (q %b))) Must include (flags eddsa) to match libgcrypt's Ed25519
+  // test suite. See libgcrypt/tests/t-ed25519.c line 246-251.
   err = gcry_sexp_build(&s_pubkey, NULL, "(public-key (ecc (curve Ed25519) (flags eddsa) (q %b)))", 32, public_key);
   if (err) {
     log_error("Failed to build public key S-expression: %s", gcry_strerror(err));
@@ -165,7 +166,8 @@ int gpg_verify_signature(const uint8_t *public_key, const uint8_t *message, size
   // According to libgcrypt's test suite (t-ed25519.c line 273),
   // Ed25519 data should be: (data (value %b)) with no flags.
   // The (flags eddsa) belongs in the key S-expression above, not in the data.
-  // GPG agent's internal format is different - this is the correct libgcrypt API usage.
+  // GPG agent's internal format is different - this is the correct libgcrypt
+  // API usage.
   err = gcry_sexp_build(&s_data, NULL, "(data (value %b))", message_len, message);
   if (err) {
     log_error("Failed to build data S-expression: %s", gcry_strerror(err));
@@ -342,7 +344,8 @@ int gpg_verify_signature_with_binary(const uint8_t *signature, size_t signature_
       found_good_sig = true;
     }
 
-    // Check if this line contains the expected key ID (GPG outputs key ID on separate line)
+    // Check if this line contains the expected key ID (GPG outputs key ID on
+    // separate line)
     if (expected_key_id && strlen(expected_key_id) > 0) {
       if (strstr(line, expected_key_id)) {
         found_key_id = true;

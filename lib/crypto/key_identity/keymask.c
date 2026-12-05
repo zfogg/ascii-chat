@@ -3,8 +3,8 @@
 #define KEYMASK_INTERIOR_ROWS (KEYMASK_ROWS - 2)
 #define KEYMASK_INTERIOR_COLUMNS (KEYMASK_WIDTH - 2)
 
-#include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/crypto/key_identity/keymask.h>
+#include <ascii-chat/crypto/sizes.h>
 #include <sodium.h>
 #include <string.h>
 

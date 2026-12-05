@@ -63,40 +63,44 @@ typedef enum {
   ERROR_WEBCAM = 20,            /**< Webcam initialization or capture failed */
   ERROR_WEBCAM_IN_USE = 21,     /**< Webcam is in use by another application */
   ERROR_WEBCAM_PERMISSION = 22, /**< Webcam permission denied */
-  ERROR_AUDIO = 23,             /**< Audio device initialization or I/O failed */
-  ERROR_AUDIO_IN_USE = 24,      /**< Audio device is in use */
-  ERROR_TERMINAL = 25,          /**< Terminal initialization or capability detection failed */
-  ERROR_MEDIA_INIT = 26,        /**< Media source initialization failed */
-  ERROR_MEDIA_OPEN = 27,        /**< Failed to open media file or stream */
-  ERROR_MEDIA_DECODE = 28,      /**< Media decoding failed */
-  ERROR_MEDIA_SEEK = 29,        /**< Media seek operation failed */
-  ERROR_NOT_SUPPORTED = 30,     /**< Operation not supported */
+  ERROR_AUDIO = 23,        /**< Audio device initialization or I/O failed */
+  ERROR_AUDIO_IN_USE = 24, /**< Audio device is in use */
+  ERROR_TERMINAL =
+      25, /**< Terminal initialization or capability detection failed */
+  ERROR_MEDIA_INIT = 26,    /**< Media source initialization failed */
+  ERROR_MEDIA_OPEN = 27,    /**< Failed to open media file or stream */
+  ERROR_MEDIA_DECODE = 28,  /**< Media decoding failed */
+  ERROR_MEDIA_SEEK = 29,    /**< Media seek operation failed */
+  ERROR_NOT_SUPPORTED = 30, /**< Operation not supported */
 
   /* Network errors (40-59) */
-  ERROR_NETWORK = 40,          /**< General network error */
-  ERROR_NETWORK_BIND = 41,     /**< Cannot bind to port (server) */
-  ERROR_NETWORK_CONNECT = 42,  /**< Cannot connect to server (client) */
-  ERROR_NETWORK_TIMEOUT = 43,  /**< Network operation timed out */
-  ERROR_NETWORK_PROTOCOL = 44, /**< Protocol violation or incompatible version */
-  ERROR_NETWORK_SIZE = 45,     /**< Network packet size error */
+  ERROR_NETWORK = 40,         /**< General network error */
+  ERROR_NETWORK_BIND = 41,    /**< Cannot bind to port (server) */
+  ERROR_NETWORK_CONNECT = 42, /**< Cannot connect to server (client) */
+  ERROR_NETWORK_TIMEOUT = 43, /**< Network operation timed out */
+  ERROR_NETWORK_PROTOCOL =
+      44,                  /**< Protocol violation or incompatible version */
+  ERROR_NETWORK_SIZE = 45, /**< Network packet size error */
 
   /* Session and protocol errors (46-55) */
-  ERROR_RATE_LIMITED = 46,        /**< Rate limit exceeded */
-  ERROR_SESSION_NOT_FOUND = 47,   /**< Session not found or expired */
-  ERROR_SESSION_FULL = 48,        /**< Session has reached max participants */
-  ERROR_INVALID_PASSWORD = 49,    /**< Incorrect password */
-  ERROR_INVALID_SIGNATURE = 50,   /**< Invalid cryptographic signature */
-  ERROR_ACDS_STRING_TAKEN = 51,   /**< Requested session string already in use (ACDS) */
+  ERROR_RATE_LIMITED = 46,      /**< Rate limit exceeded */
+  ERROR_SESSION_NOT_FOUND = 47, /**< Session not found or expired */
+  ERROR_SESSION_FULL = 48,      /**< Session has reached max participants */
+  ERROR_INVALID_PASSWORD = 49,  /**< Incorrect password */
+  ERROR_INVALID_SIGNATURE = 50, /**< Invalid cryptographic signature */
+  ERROR_ACDS_STRING_TAKEN =
+      51, /**< Requested session string already in use (ACDS) */
   ERROR_ACDS_STRING_INVALID = 52, /**< Invalid session string format (ACDS) */
   ERROR_INTERNAL = 53,            /**< Internal server error */
   ERROR_UNKNOWN_PACKET = 54,      /**< Unknown packet type received */
 
-  ERROR_NETWORK_INCOMPLETE = 55, /**< Incomplete buffered message; retry within the receive deadline */
+  ERROR_NETWORK_INCOMPLETE =
+      55, /**< Incomplete buffered message; retry within the receive deadline */
 
   /* Security/Crypto errors (60-79) */
-  ERROR_CRYPTO = 60,              /**< Cryptographic operation failed */
-  ERROR_CRYPTO_KEY = 61,          /**< Key loading, parsing, or generation failed */
-  ERROR_CRYPTO_AUTH = 62,         /**< Authentication failed */
+  ERROR_CRYPTO = 60,      /**< Cryptographic operation failed */
+  ERROR_CRYPTO_KEY = 61,  /**< Key loading, parsing, or generation failed */
+  ERROR_CRYPTO_AUTH = 62, /**< Authentication failed */
   ERROR_CRYPTO_HANDSHAKE = 63,    /**< Cryptographic handshake failed */
   ERROR_CRYPTO_VERIFICATION = 64, /**< Signature or key verification failed */
 
@@ -113,7 +117,7 @@ typedef enum {
   ERROR_FORMAT = 89,             /**< String formatting operation failed */
   ERROR_STRING = 90,             /**< String manipulation operation failed */
   ERROR_PROMPT_TIMEOUT = 92,     /**< Interactive prompt deadline expired */
-  ERROR_NOT_FOUND = 91,          /**< Resource not found in registry or lookup */
+  ERROR_NOT_FOUND = 91, /**< Resource not found in registry or lookup */
 
   /* Signal/Crash handlers (100-127) */
   ERROR_SIGNAL_INTERRUPT = 100, /**< Interrupted by signal (SIGINT, SIGTERM) */
@@ -132,11 +136,14 @@ typedef enum {
   ERROR_PROCESS_FAILED = 110, /**< Process execution or termination failed */
 
   /* YouTube/URL streaming errors (111-116) */
-  ERROR_YOUTUBE_INVALID_URL = 111,    /**< Invalid YouTube URL format */
-  ERROR_YOUTUBE_EXTRACT_FAILED = 112, /**< YouTube URL extraction/parsing failed */
-  ERROR_YOUTUBE_UNPLAYABLE = 113,     /**< Video cannot be played (age-restricted, geo-blocked, etc.) */
-  ERROR_YOUTUBE_NETWORK = 114,        /**< Network error fetching YouTube watch page */
-  ERROR_YOUTUBE_NOT_SUPPORTED = 115,  /**< YouTube support not compiled in (requires libytdl) */
+  ERROR_YOUTUBE_INVALID_URL = 111, /**< Invalid YouTube URL format */
+  ERROR_YOUTUBE_EXTRACT_FAILED =
+      112, /**< YouTube URL extraction/parsing failed */
+  ERROR_YOUTUBE_UNPLAYABLE =
+      113, /**< Video cannot be played (age-restricted, geo-blocked, etc.) */
+  ERROR_YOUTUBE_NETWORK = 114, /**< Network error fetching YouTube watch page */
+  ERROR_YOUTUBE_NOT_SUPPORTED =
+      115, /**< YouTube support not compiled in (requires libytdl) */
 
   /* Reserved (128-255) - Should not be used */
   /* 128+N typically means "terminated by signal N" on Unix systems */

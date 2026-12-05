@@ -10,9 +10,10 @@
 #define SPECTRAL_MAX_BINS (SPECTRAL_MAX_SIZE / 2 + 1)
 
 /**
- * @brief spectral processor keeps the values that move through the subsystem: `config`, `forward`, `inverse`,
- * `pitch_hz`. Some members are pointers into caller- or subsystem-owned memory, so lifetime follows the API that
- * populated them rather than the struct copy itself.
+ * @brief spectral processor keeps the values that move through the subsystem:
+ * `config`, `forward`, `inverse`, `pitch_hz`. Some members are pointers into
+ * caller- or subsystem-owned memory, so lifetime follows the API that populated
+ * them rather than the struct copy itself.
  */
 struct spectral_processor {
   spectral_config_t config;
@@ -30,7 +31,8 @@ struct spectral_processor {
   size_t frames;
 };
 
-// FFTW execution is independent per instance; planning and destruction share state.
+// FFTW execution is independent per instance; planning and destruction share
+// state.
 static_mutex_t audio_fftw_planner_lock = STATIC_MUTEX_INIT;
 
 spectral_config_t spectral_default_config(int sample_rate) {
@@ -198,12 +200,14 @@ static void process_frame(spectral_processor_t *p) {
     double re = p->frequency[k][0], im = p->frequency[k][1];
     float power = (float)(re * re + im * im);
     p->magnitude[k] = sqrtf(power) * ((k == 0 || k == n / 2) ? 2.0f : 4.0f) / n;
-    // Parseval normalization includes the periodic Hann window's mean square (3/8).
+    // Parseval normalization includes the periodic Hann window's mean square
+    // (3/8).
     energy[band_for(p, k)] += power * ((k == 0 || k == n / 2) ? 1 : 2) / (n * n * 0.375f);
     if (p->config.noise_gate) {
       float level = p->magnitude[k];
       // Learn only after a complete input window. Falling noise estimates track
-      // quickly; rising estimates move slowly so speech is not learned as noise.
+      // quickly; rising estimates move slowly so speech is not learned as
+      // noise.
       p->smoothed[k] += (1 - expf(-dt / 0.05f)) * (level - p->smoothed[k]);
       size_t warmup = 3 + (size_t)(0.25f / dt);
       if (p->frames >= 3 && p->frames < warmup)

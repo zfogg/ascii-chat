@@ -14,16 +14,16 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define MODE_NAME_CAPACITY 32
 
-#include <options/options.h> // For asciichat_mode_t and MODE_ enums
-#include <options/strings.h>
-#include <libflags/levenshtein.h>
-#include <options/enums.h>
-#include <options/registry/registry.h>
-#include <libplatform/terminal.h>           // For terminal color modes
-#include <ascii-chat/video/ascii/palette.h> // For palette_type_t
 #include <ascii-chat/common.h>
-#include <string.h>
+#include <ascii-chat/video/ascii/palette.h> // For palette_type_t
+#include <libflags/levenshtein.h>
+#include <libplatform/terminal.h> // For terminal color modes
+#include <options/enums.h>
+#include <options/options.h> // For asciichat_mode_t and MODE_ enums
+#include <options/registry/registry.h>
+#include <options/strings.h>
 #include <stdio.h>
+#include <string.h>
 
 // ============================================================================
 // Mode String Conversions
@@ -53,7 +53,8 @@ static const mode_string_mapping_t mode_registry[] = {
 };
 
 const char *asciichat_mode_to_string(asciichat_mode_t mode) {
-  // Special case: MODE_DISCOVERY is the default mode, show as "default" to users
+  // Special case: MODE_DISCOVERY is the default mode, show as "default" to
+  // users
   if (mode == MODE_DISCOVERY) {
     return "default";
   }

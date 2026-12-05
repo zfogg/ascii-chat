@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import {
-  buildCapabilitiesPacket,
-  buildImageFramePayload,
-} from "../../src/network/packetBuilders";
+import { buildCapabilitiesPacket, buildImageFramePayload } from "../../src/network/packetBuilders";
 
 describe("buildImageFramePayload", () => {
   it("writes the native 24-byte RGB24 image header before pixel data", () => {

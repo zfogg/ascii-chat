@@ -15,8 +15,8 @@
 
 #pragma once
 
-#include <stddef.h>
 #include <libplatform/question.h>
+#include <stddef.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -34,7 +34,8 @@ extern "C" {
  * @brief Prompt the user for a password with secure input
  * @param prompt The prompt message to display
  * @param password Buffer to store the entered password
- * @param max_len Maximum length of the password buffer (including null terminator)
+ * @param max_len Maximum length of the password buffer (including null
+ * terminator)
  * @return 0 on success, -1 on failure or user cancellation
  *
  * Displays a formatted password prompt with visual separators:
@@ -59,7 +60,8 @@ int prompt_password(const char *prompt, char *password, size_t max_len);
  * @brief Prompt the user for a password with simple formatting
  * @param prompt The prompt message to display (shown inline)
  * @param password Buffer to store the entered password
- * @param max_len Maximum length of the password buffer (including null terminator)
+ * @param max_len Maximum length of the password buffer (including null
+ * terminator)
  * @return 0 on success, -1 on failure or user cancellation
  *
  * Displays a simple inline password prompt:
@@ -75,7 +77,8 @@ int prompt_password(const char *prompt, char *password, size_t max_len);
  * @ingroup util
  */
 int prompt_password_simple(const char *prompt, char *password, size_t max_len);
-int prompt_password_simple_kind(const char *prompt, char *password, size_t max_len, ui_prompt_kind_t kind);
+int prompt_password_simple_kind(const char *prompt, char *password,
+                                size_t max_len, ui_prompt_kind_t kind);
 
 #ifdef __cplusplus
 }

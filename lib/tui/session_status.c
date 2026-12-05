@@ -12,22 +12,22 @@
 #define TUI_SESSION_STATUS_FOOTER_BUFFER_SIZE 128
 #define TUI_SESSION_STATUS_KEYS_BUFFER_SIZE 96
 
-#include <ascii-chat/ui/scrollbar.h>
 #include <ascii-chat/ui/help_menu.h>
+#include <ascii-chat/ui/scrollbar.h>
 /** Server status presentation shared by native and browser sessions. */
+#include <ascii-chat/log/grep.h>
+#include <ascii-chat/log/search.h>
+#include <ascii-chat/session/session_log_buffer.h>
 #include <ascii-chat/tui/status.h>
 #include <ascii-chat/tui/terminal_screen.h>
 #include <ascii-chat/ui/popup.h>
-#include <ascii-chat/session/session_log_buffer.h>
-#include <ascii-chat/log/search.h>
-#include <ascii-chat/log/grep.h>
 #include <ascii-chat/util/display.h>
-#include <ascii-chat/util/string.h>
-#include <ascii-chat/util/utf8.h>
 #include <ascii-chat/util/ip.h>
+#include <ascii-chat/util/string.h>
 #include <ascii-chat/util/time.h>
-#include <options/options.h>
+#include <ascii-chat/util/utf8.h>
 #include <libplatform/mutex.h>
+#include <options/options.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -49,7 +49,8 @@ void ui_status_render_header(frame_buffer_t *buf, terminal_size_t term_size, voi
   bool colors = !GET_OPTION(strip_ansi) && terminal_should_color_output(frame_buffer_get_screen_output_fd(), options_terminal_settings());
   frame_buffer_render_divider(buf, term_size.cols - 1, unicode, colors);
 
-  // The bundled browser font does not contain the emoji used in native status titles.
+  // The bundled browser font does not contain the emoji used in native status
+  // titles.
 #ifdef __EMSCRIPTEN__
   bool status_icons = false;
 #else
@@ -134,9 +135,10 @@ typedef struct {
   size_t entry;
   int row;
   /**
-   * @brief When code needs to work with log row ref, it keeps `entry`, `row` here instead of scattering it across
-   * globals. Initialization establishes the handles and sizes; teardown must release any allocation, lock, thread, or
-   * callback context recorded in those fields.
+   * @brief When code needs to work with log row ref, it keeps `entry`, `row`
+   * here instead of scattering it across globals. Initialization establishes
+   * the handles and sizes; teardown must release any allocation, lock, thread,
+   * or callback context recorded in those fields.
    */
 } log_row_ref_t;
 
@@ -262,7 +264,8 @@ void terminal_screen_compose(frame_buffer_t *output, terminal_size_t size, const
     return;
   config->render_header(body, size, config->user_data);
 
-  // Measure the actual header, including wrapped lines, as the native status UI does.
+  // Measure the actual header, including wrapped lines, as the native status UI
+  // does.
   int header_rows = 0;
   const char *line = frame_buffer_get_content(body);
   const char *end = line + frame_buffer_get_length(body);
@@ -341,14 +344,16 @@ void terminal_screen_compose(frame_buffer_t *output, terminal_size_t size, const
   }
   SAFE_FREE(entries);
 
-  // Preserve the existing repaint-in-place behavior, also supplying CR for browser terminals.
+  // Preserve the existing repaint-in-place behavior, also supplying CR for
+  // browser terminals.
   bool log_help_open = config->show_logs && terminal_screen_logs_help_open();
   bool hide_cursor = log_help_open || (!entering && (config->hide_cursor || config->show_logs));
   frame_buffer_printf(output, "\033[H%s", hide_cursor ? "\033[?25l" : "\033[?25h");
   const char *content = frame_buffer_get_content(body);
   size_t length = frame_buffer_get_length(body);
   for (size_t i = 0; i < length; ++i) {
-    // Normalize CRLF before erasing the line; erasing after CR removes its text.
+    // Normalize CRLF before erasing the line; erasing after CR removes its
+    // text.
     if (content[i] == '\r' && i + 1 < length && content[i + 1] == '\n')
       continue;
     if (content[i] == '\n') {

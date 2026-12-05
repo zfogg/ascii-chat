@@ -2,7 +2,8 @@
 
 /**
  * @file tui/status.h
- * @brief 📊 Status screen display and management for server/discovery service modes
+ * @brief 📊 Status screen display and management for server/discovery service
+ * modes
  * @ingroup session
  *
  * Manages periodic display of status information including:
@@ -23,10 +24,10 @@
 #define TUI_STATUS_IPV4_ADDRESS_BUFFER_SIZE 256
 #define TUI_STATUS_IPV6_ADDRESS_BUFFER_SIZE 256
 
-#include <time.h>
 #include "../common.h"
 #include <ascii-chat/ui/frame_buffer.h>
 #include <libplatform/terminal.h>
+#include <time.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -40,21 +41,28 @@ typedef struct network_server network_server_t;
  * Contains all data needed to display the status screen.
  */
 typedef struct {
-  char session_string[TUI_STATUS_SESSION_STRING_BUFFER_SIZE]; ///< Memorable session string (e.g., "happy-sunset-ocean")
-  char ipv4_address[TUI_STATUS_IPV4_ADDRESS_BUFFER_SIZE];     ///< Formatted IPv4 bind address with port
-  char ipv6_address[TUI_STATUS_IPV6_ADDRESS_BUFFER_SIZE];     ///< Formatted IPv6 bind address with port
-  uint16_t port;                                              ///< TCP listen port
-  size_t connected_count;                                     ///< Number of connected clients/servers
-  bool ipv4_bound;                                            ///< Whether IPv4 socket is bound
-  bool ipv6_bound;                                            ///< Whether IPv6 socket is bound
-  bool session_is_mdns_only;                                  ///< Whether session is mDNS-only or ACDS
-  time_t start_time;                                          ///< Server start time (for uptime calculation)
-  const char *detail;                                         ///< Optional client controls in the address row
-  const char *mode_name;                                      ///< Mode name (e.g., "Server", "Discovery Service")
+  char session_string
+      [TUI_STATUS_SESSION_STRING_BUFFER_SIZE]; ///< Memorable session string
+                                               ///< (e.g., "happy-sunset-ocean")
+  char ipv4_address[TUI_STATUS_IPV4_ADDRESS_BUFFER_SIZE]; ///< Formatted IPv4
+                                                          ///< bind address with
+                                                          ///< port
+  char ipv6_address[TUI_STATUS_IPV6_ADDRESS_BUFFER_SIZE]; ///< Formatted IPv6
+                                                          ///< bind address with
+                                                          ///< port
+  uint16_t port;                                          ///< TCP listen port
+  size_t connected_count;    ///< Number of connected clients/servers
+  bool ipv4_bound;           ///< Whether IPv4 socket is bound
+  bool ipv6_bound;           ///< Whether IPv6 socket is bound
+  bool session_is_mdns_only; ///< Whether session is mDNS-only or ACDS
+  time_t start_time;         ///< Server start time (for uptime calculation)
+  const char *detail;        ///< Optional client controls in the address row
+  const char *mode_name; ///< Mode name (e.g., "Server", "Discovery Service")
 } ui_status_t;
 
 /** The same four-line status header in every host. */
-void ui_status_render_header(frame_buffer_t *buffer, terminal_size_t size, void *status);
+void ui_status_render_header(frame_buffer_t *buffer, terminal_size_t size,
+                             void *status);
 
 /** Shared controls line shown by every interactive log viewer. */
 const char *ui_status_log_controls(void);
@@ -76,8 +84,11 @@ const char *ui_status_log_controls(void);
  * @param[out] out_status Output status structure
  * @return ASCIICHAT_OK on success
  */
-asciichat_error_t ui_status_gather(network_server_t *server, const char *session_string, const char *ipv4_address, const char *ipv6_address, uint16_t port, time_t start_time, const char *mode_name,
-                                   bool session_is_mdns_only, ui_status_t *out_status);
+asciichat_error_t
+ui_status_gather(network_server_t *server, const char *session_string,
+                 const char *ipv4_address, const char *ipv6_address,
+                 uint16_t port, time_t start_time, const char *mode_name,
+                 bool session_is_mdns_only, ui_status_t *out_status);
 
 /**
  * @brief Display status screen
@@ -97,7 +108,8 @@ void ui_status_display(const ui_status_t *status);
  * - Other keys handled by interactive grep if active
  *
  * @param status Status information
- * @return true if status screen should continue, false if user pressed Escape to exit
+ * @return true if status screen should continue, false if user pressed Escape
+ * to exit
  */
 bool ui_status_display_interactive(const ui_status_t *status);
 
@@ -105,7 +117,8 @@ bool ui_status_display_interactive(const ui_status_t *status);
  * @brief Periodically update status display with live logs at FPS rate
  *
  * Gathers and displays status with live log feed if enough time has
- * passed since last update (based on GET_OPTION(fps)). Updates at 60 Hz by default.
+ * passed since last update (based on GET_OPTION(fps)). Updates at 60 Hz by
+ * default.
  *
  * @param server Initialized TCP server structure
  * @param session_string Memorable session string
@@ -115,9 +128,12 @@ bool ui_status_display_interactive(const ui_status_t *status);
  * @param start_time Server start time
  * @param mode_name Mode name for display (e.g., "Server")
  * @param session_is_mdns_only Whether session is mDNS-only or ACDS
- * @param[in,out] last_update_ns Last update time in microseconds (from platform_get_monotonic_time_us)
+ * @param[in,out] last_update_ns Last update time in microseconds (from
+ * platform_get_monotonic_time_us)
  */
-void ui_status_update(network_server_t *server, const char *session_string, const char *ipv4_address, const char *ipv6_address, uint16_t port, time_t start_time, const char *mode_name,
+void ui_status_update(network_server_t *server, const char *session_string,
+                      const char *ipv4_address, const char *ipv6_address,
+                      uint16_t port, time_t start_time, const char *mode_name,
                       bool session_is_mdns_only, uint64_t *last_update_ns);
 
 /**

@@ -18,14 +18,17 @@ YELLOW='\033[1;33m'
 NC='\033[0m'
 
 cleanup() {
-    echo -e "\n${YELLOW}Cleaning up...${NC}"
-    [ -n "$TARGET_PID" ] && kill $TARGET_PID 2>/dev/null || true
-    [ -n "$QUERY_PID" ] && kill $QUERY_PID 2>/dev/null || true
-    wait 2>/dev/null || true
+	echo -e "\n${YELLOW}Cleaning up...${NC}"
+	[ -n "$TARGET_PID" ] && kill $TARGET_PID 2>/dev/null || true
+	[ -n "$QUERY_PID" ] && kill $QUERY_PID 2>/dev/null || true
+	wait 2>/dev/null || true
 }
 trap cleanup EXIT
 
-fail() { echo -e "${RED}FAIL: $1${NC}"; exit 1; }
+fail() {
+	echo -e "${RED}FAIL: $1${NC}"
+	exit 1
+}
 pass() { echo -e "${GREEN}PASS: $1${NC}"; }
 info() { echo -e "${YELLOW}INFO: $1${NC}"; }
 
@@ -54,8 +57,8 @@ pass "Query server started"
 
 # Wait for HTTP server
 for i in {1..5}; do
-    curl -s --max-time 1 "http://localhost:$PORT/" >/dev/null 2>&1 && break
-    sleep 0.5
+	curl -s --max-time 1 "http://localhost:$PORT/" >/dev/null 2>&1 && break
+	sleep 0.5
 done
 curl -s --max-time 1 "http://localhost:$PORT/" >/dev/null 2>&1 || fail "HTTP server not responding"
 pass "HTTP server ready"

@@ -2,10 +2,10 @@
 
 #include <ascii-chat/common.h>
 #include <libplatform/atomic.h>
-#include <options/options.h>
 #include <libplatform/filesystem.h>
-#include <libplatform/thread.h>
 #include <libplatform/mutex.h>
+#include <libplatform/thread.h>
+#include <options/options.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>

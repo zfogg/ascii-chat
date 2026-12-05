@@ -79,10 +79,10 @@ brew test ascii-chat
 ```bash
 # Use Homebrew's official Linux Docker image
 docker run -it --rm \
-  -v "$PWD:/workdir" \
-  -w /workdir \
-  homebrew/brew:latest \
-  bash
+	-v "$PWD:/workdir" \
+	-w /workdir \
+	homebrew/brew:latest \
+	bash
 
 # Inside container:
 brew install --build-from-source Formula/ascii-chat-homebrew-core.rb
@@ -141,7 +141,7 @@ git checkout -b ascii-chat
 ```bash
 # Copy your formula to homebrew-core
 cp ~/src/github.com/zfogg/ascii-chat/Formula/ascii-chat-homebrew-core.rb \
-   Formula/a/ascii-chat.rb
+	Formula/a/ascii-chat.rb
 
 # Note: Homebrew organizes formulas alphabetically by first letter
 # ascii-chat goes in Formula/a/

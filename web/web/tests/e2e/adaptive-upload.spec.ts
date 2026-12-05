@@ -1,5 +1,5 @@
-import { test, expect } from "./browser-fixture";
 import { writeFile } from "node:fs/promises";
+import { expect, test } from "./browser-fixture";
 
 test("real browser upload reduces load on collapse and recovers with fresh decoded video and continuous audio", async ({
   page,
@@ -20,8 +20,8 @@ test("real browser upload reduces load on collapse and recovers with fresh decod
         avc: { format: "annexb" },
       });
       return (
-        result.supported === true &&
-        (result.config as VideoEncoderConfig & { avc?: { format?: string } })
+        result.supported === true
+        && (result.config as VideoEncoderConfig & { avc?: { format?: string } })
           .avc?.format === "annexb"
       );
     } catch {
@@ -39,7 +39,7 @@ test("real browser upload reduces load on collapse and recovers with fresh decod
       /* @vite-ignore */ queueUrl
     )) as typeof import("../../src/network/OutboundQueue");
     document.body.innerHTML =
-      '<h1>Adaptive browser upload</h1><canvas id="received" width="640" height="360"></canvas><pre id="metrics"></pre>';
+      "<h1>Adaptive browser upload</h1><canvas id=\"received\" width=\"640\" height=\"360\"></canvas><pre id=\"metrics\"></pre>";
     const canvas = new OffscreenCanvas(640, 360);
     const context = canvas.getContext("2d")!;
     const display = document.querySelector("canvas")!.getContext("2d")!;
@@ -93,27 +93,32 @@ test("real browser upload reduces load on collapse and recovers with fresh decod
       } else {
         const flags = packet[22]!;
         const keyframe = (flags & 1) !== 0;
-        if (!decoderConfigured && keyframe && decoder.state === "closed")
+        if (!decoderConfigured && keyframe && decoder.state === "closed") {
           createDecoder();
+        }
         if (flags & 2) {
-          decoder.configure({
-            codec: "avc1.42E01F",
-            codedWidth: view.getUint32(31),
-            codedHeight: view.getUint32(35),
-            optimizeForLatency: true,
-            avc: { format: "annexb" },
-          } as VideoDecoderConfig & { avc: { format: "annexb" } });
+          decoder.configure(
+            {
+              codec: "avc1.42E01F",
+              codedWidth: view.getUint32(31),
+              codedHeight: view.getUint32(35),
+              optimizeForLatency: true,
+              avc: { format: "annexb" },
+            } as VideoDecoderConfig & { avc: { format: "annexb" } },
+          );
           decoderConfigured = true;
         }
         if (!decoderConfigured && !keyframe) return;
         if (!decoderConfigured) {
-          decoder.configure({
-            codec: "avc1.42E01F",
-            codedWidth: view.getUint32(31),
-            codedHeight: view.getUint32(35),
-            optimizeForLatency: true,
-            avc: { format: "annexb" },
-          } as VideoDecoderConfig & { avc: { format: "annexb" } });
+          decoder.configure(
+            {
+              codec: "avc1.42E01F",
+              codedWidth: view.getUint32(31),
+              codedHeight: view.getUint32(35),
+              optimizeForLatency: true,
+              avc: { format: "annexb" },
+            } as VideoDecoderConfig & { avc: { format: "annexb" } },
+          );
           decoderConfigured = true;
         }
         try {

@@ -1,5 +1,5 @@
-import { getClientModule } from "../wasm/client";
 import type { BrowserHostBinding } from "@ascii-chat/shared/wasm";
+import { getClientModule } from "../wasm/client";
 import type { JoinedSession } from "./acdsProtocol";
 
 export const HANDOFF_PACKET = 6090;
@@ -9,9 +9,11 @@ export class HandoffProtocol {
   private stopped = false;
   private prepared = false;
   private preparedHost: BrowserHostBinding | null = null;
-  private binding: InstanceType<
-    NonNullable<ReturnType<typeof getClientModule>>["HandoffBinding"]
-  > | null = null;
+  private binding:
+    | InstanceType<
+      NonNullable<ReturnType<typeof getClientModule>>["HandoffBinding"]
+    >
+    | null = null;
   constructor(
     private joined: JoinedSession,
     private send: (type: number, data: Uint8Array) => void,
@@ -42,10 +44,12 @@ export class HandoffProtocol {
         code: number;
         outputs?: Uint8Array[];
       };
-      if (result.code)
+      if (result.code) {
         throw new Error(`Handoff sampling failed (${result.code})`);
-      for (const packet of result.outputs ?? [])
+      }
+      for (const packet of result.outputs ?? []) {
         this.send(HANDOFF_PACKET, packet);
+      }
     } catch (error) {
       console.warn("[HandoffProtocol] sample unavailable", error);
     }
@@ -67,16 +71,17 @@ export class HandoffProtocol {
         sequence: number;
       } | null;
     };
-    if (actionResult.code)
+    if (actionResult.code) {
       throw new Error(`Invalid handoff frame (${actionResult.code})`);
+    }
     const action = actionResult.action ?? null;
     // Native handoff state owns frame validation, session matching, and
     // generation ordering. A valid stale/irrelevant frame is handled with no
     // browser action required.
     if (!action) return true;
     if (
-      action.kind === 3 &&
-      action.participant.every(
+      action.kind === 3
+      && action.participant.every(
         (value, i) => value === this.joined.participantId[i],
       )
     ) {
@@ -98,7 +103,9 @@ export class HandoffProtocol {
       );
     } else if (action.kind === 5) {
       this.progress?.(
-        `Successor prepared: ${Array.from(action.participant.slice(0, 4), (n) => n.toString(16).padStart(2, "0")).join("")}`,
+        `Successor prepared: ${
+          Array.from(action.participant.slice(0, 4), (n) => n.toString(16).padStart(2, "0")).join("")
+        }`,
       );
     } else if (action.kind === 8) {
       throw new Error(
@@ -115,8 +122,9 @@ export class HandoffProtocol {
     commit: (id: Uint8Array) => void,
     progress?: (stage: string) => void,
   ): void {
-    if (this.stopped)
+    if (this.stopped) {
       throw new Error("Cannot adopt a stopped handoff protocol");
+    }
     this.send = send;
     this.commit = commit;
     this.progress = progress;

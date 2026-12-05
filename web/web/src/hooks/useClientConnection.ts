@@ -1,24 +1,19 @@
-import { clientEndpoint } from "../network/clientEndpoint";
-import { RenderSettingsControl, SETTINGS_ACK } from "../network/RenderSettings";
 import type { RuntimeValues } from "@ascii-chat/shared/wasm";
 import { useLayoutEffect } from "react";
-import { BrowserHostSession } from "../network/BrowserHostSession";
-import { useVideoEncodings } from "./useVideoEncodings";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ConnectionState, PacketType } from "../wasm/client";
-import type { ClientCryptoOptions } from "../wasm/client";
-import {
-  ClientConnection,
-  parseAsciiFrame,
-  buildCapabilitiesPacket,
-  buildStreamStartPacket,
-} from "../network";
 import type { AsciiRendererHandle, BinarySettingsConfig } from "../components";
-import type { ClientSession } from "../network/Transport";
+import { buildCapabilitiesPacket, buildStreamStartPacket, ClientConnection, parseAsciiFrame } from "../network";
 import type { AsciiFrame } from "../network/AsciiFrameParser";
-import { WebRTCSession, type DiscoveryOptions } from "../network/WebRTCSession";
+import { BrowserHostSession } from "../network/BrowserHostSession";
+import { clientEndpoint } from "../network/clientEndpoint";
+import { RenderSettingsControl, SETTINGS_ACK } from "../network/RenderSettings";
+import type { ClientSession } from "../network/Transport";
+import { type DiscoveryOptions, WebRTCSession } from "../network/WebRTCSession";
 import { WebTransportClientSession } from "../network/WebTransportClientSession";
 import { WebTransportFallbackSession } from "../network/WebTransportFallbackSession";
+import type { ClientCryptoOptions } from "../wasm/client";
+import { ConnectionState, PacketType } from "../wasm/client";
+import { useVideoEncodings } from "./useVideoEncodings";
 
 const STATE_NAMES: Record<number, string> = {
   [ConnectionState.DISCONNECTED]: "Disconnected",
@@ -107,8 +102,7 @@ export function useClientConnection(options: UseClientConnectionOptions) {
     setRenderSettingsStatus("Applying rendering settings…");
     if (renderTimeout.current) clearTimeout(renderTimeout.current);
     renderTimeout.current = setTimeout(
-      () =>
-        setRenderSettingsStatus("The server did not confirm these settings."),
+      () => setRenderSettingsStatus("The server did not confirm these settings."),
       5000,
     );
     return true;
@@ -164,30 +158,31 @@ export function useClientConnection(options: UseClientConnectionOptions) {
 
         const conn: ClientSession = discovery
           ? new (discovery.createSession ? BrowserHostSession : WebRTCSession)(
-              { ...discovery, onProgress: setStatus },
+            { ...discovery, onProgress: setStatus },
+            width,
+            height,
+          )
+          : (() => {
+            const endpoint = clientEndpoint(serverUrl);
+            const directOptions = {
+              serverUrl: endpoint.url,
+              ...(applicationEncryption === undefined
+                ? {}
+                : { applicationEncryption }),
+              ...(cryptoOptions ? { cryptoOptions } : {}),
               width,
               height,
-            )
-          : (() => {
-              const endpoint = clientEndpoint(serverUrl);
-              const directOptions = {
-                serverUrl: endpoint.url,
-                ...(applicationEncryption === undefined
-                  ? {}
-                  : { applicationEncryption }),
-                ...(cryptoOptions ? { cryptoOptions } : {}),
-                width,
-                height,
-              };
-              if (endpoint.mode !== "websocket")
-                return endpoint.mode === "auto" && fallbackWebSocketUrl
-                  ? new WebTransportFallbackSession(
-                      directOptions,
-                      fallbackWebSocketUrl,
-                    )
-                  : new WebTransportClientSession(directOptions);
-              return new ClientConnection(directOptions);
-            })();
+            };
+            if (endpoint.mode !== "websocket") {
+              return endpoint.mode === "auto" && fallbackWebSocketUrl
+                ? new WebTransportFallbackSession(
+                  directOptions,
+                  fallbackWebSocketUrl,
+                )
+                : new WebTransportClientSession(directOptions);
+            }
+            return new ClientConnection(directOptions);
+          })();
 
         attempt = conn;
         clientRef.current = conn;
@@ -197,10 +192,11 @@ export function useClientConnection(options: UseClientConnectionOptions) {
         conn.onStateChange((state) => {
           if (clientRef.current !== conn) return;
           if (
-            state === ConnectionState.DISCONNECTED &&
-            autoReconnectEnabledRef.current
-          )
+            state === ConnectionState.DISCONNECTED
+            && autoReconnectEnabledRef.current
+          ) {
             state = ConnectionState.ERROR;
+          }
           if (state === ConnectionState.CONNECTING) {
             renderControl.current = new RenderSettingsControl(conn);
             if (renderTimeout.current) clearTimeout(renderTimeout.current);
@@ -234,10 +230,9 @@ export function useClientConnection(options: UseClientConnectionOptions) {
 
             // Send terminal capabilities after handshake
             // Use renderer dimensions if available, otherwise use defaults
-            const dims =
-              rendererDims && rendererDims.cols > 0
-                ? rendererDims
-                : { cols: 80, rows: 40 };
+            const dims = rendererDims && rendererDims.cols > 0
+              ? rendererDims
+              : { cols: 80, rows: 40 };
             console.log(
               `[Client] Using dimensions for capabilities: ${dims.cols}x${dims.rows}`,
             );
@@ -286,8 +281,9 @@ export function useClientConnection(options: UseClientConnectionOptions) {
 
           if (state === ConnectionState.ERROR) {
             console.error("[Client] Connection error state reached");
-            if (conn.canReconnect === false)
+            if (conn.canReconnect === false) {
               autoReconnectEnabledRef.current = false;
+            }
             if (autoReconnectEnabledRef.current) {
               setRetryGeneration((value) => value + 1);
             } else if (showErrors) {
@@ -300,8 +296,8 @@ export function useClientConnection(options: UseClientConnectionOptions) {
         conn.onPacketReceived((parsed, decryptedPayload) => {
           if (clientRef.current !== conn) return;
           if (
-            parsed.type === PacketType.AUDIO_BATCH ||
-            parsed.type === PacketType.AUDIO_OPUS_BATCH
+            parsed.type === PacketType.AUDIO_BATCH
+            || parsed.type === PacketType.AUDIO_OPUS_BATCH
           ) {
             onAudioPacket?.(parsed.type, decryptedPayload);
           }
@@ -341,10 +337,10 @@ export function useClientConnection(options: UseClientConnectionOptions) {
                 uniqueReceivedFrameCountRef.current++;
                 uniqueReceivedFrameOrderRef.current.push(frameHash);
                 if (uniqueReceivedFrameOrderRef.current.length > 256) {
-                  const expiredHash =
-                    uniqueReceivedFrameOrderRef.current.shift();
-                  if (expiredHash !== undefined)
+                  const expiredHash = uniqueReceivedFrameOrderRef.current.shift();
+                  if (expiredHash !== undefined) {
                     delete uniqueReceivedFramesRef.current[expiredHash];
+                  }
                 }
                 uniqueReceivedFramesRef.current[frameHash] = 0;
               }
@@ -354,21 +350,20 @@ export function useClientConnection(options: UseClientConnectionOptions) {
               // This prevents frame accumulation when tab is hidden
               frameQueueRef.current.push(frame);
               onFrameAvailableRef?.current?.();
-              if (frameQueueRef.current.length > 3)
+              if (frameQueueRef.current.length > 3) {
                 frameQueueRef.current.splice(
                   0,
                   frameQueueRef.current.length - 3,
                 );
+              }
 
               window.__clientFrameMetrics = {
-                lastRenderedFrame:
-                  window.__clientFrameMetrics?.lastRenderedFrame ?? "",
+                lastRenderedFrame: window.__clientFrameMetrics?.lastRenderedFrame ?? "",
                 rendered: frameCountRef.current,
                 received: receivedFrameCountRef.current,
                 changedReceived: changedReceivedFrameCountRef.current,
                 queueDepth: frameQueueRef.current.length,
-                uniqueRendered:
-                  window.__clientFrameMetrics?.uniqueRendered ?? 0,
+                uniqueRendered: window.__clientFrameMetrics?.uniqueRendered ?? 0,
                 frameHashes: uniqueReceivedFramesRef.current,
               };
             } catch (err) {
@@ -444,10 +439,11 @@ export function useClientConnection(options: UseClientConnectionOptions) {
   // Retry transient failures both before and after the first connection.
   useEffect(() => {
     if (
-      connectionState !== ConnectionState.ERROR ||
-      !autoReconnectEnabledRef.current
-    )
+      connectionState !== ConnectionState.ERROR
+      || !autoReconnectEnabledRef.current
+    ) {
       return;
+    }
 
     reconnectAttemptRef.current++;
     const delayMs = Math.min(5000, 500 * reconnectAttemptRef.current);
@@ -456,8 +452,9 @@ export function useClientConnection(options: UseClientConnectionOptions) {
     );
     reconnectTimeoutRef.current = setTimeout(() => {
       reconnectTimeoutRef.current = null;
-      if (autoReconnectEnabledRef.current)
+      if (autoReconnectEnabledRef.current) {
         void connectToServerRef.current({ showErrors: false }).catch(() => {});
+      }
     }, delayMs);
 
     return () => {
@@ -502,8 +499,9 @@ export function useClientConnection(options: UseClientConnectionOptions) {
     () => () => {
       if (renderTimeout.current) clearTimeout(renderTimeout.current);
       autoReconnectEnabledRef.current = false;
-      if (reconnectTimeoutRef.current !== null)
+      if (reconnectTimeoutRef.current !== null) {
         clearTimeout(reconnectTimeoutRef.current);
+      }
       reconnectTimeoutRef.current = null;
       const previous = clientRef.current;
       clientRef.current = null;

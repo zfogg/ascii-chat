@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>ascii.h(3)</title>
   </head>
@@ -124,8 +124,7 @@
             <b>bool</b> reset_terminal)
             <br />
             Initialize ASCII write subsystem. char * <b>ascii_convert</b> (<b
-              >image_t</b
-            >
+            >image_t</b>
             *original, const ssize_t width, const ssize_t height, const
             <b>bool</b> color, const <b>bool</b> aspect_ratio, const
             <b>bool</b> stretch, const char *palette_chars, const char
@@ -147,8 +146,7 @@
             *palette_chars, const <b>bool</b> contain)
             <br />
             char * <b>ascii_convert_with_capabilities_workspace</b> (<b
-              >image_t</b
-            >
+            >image_t</b>
             *original, const ssize_t width, const ssize_t height, const
             <b>terminal_capabilities_t</b> *caps, const
             <b>bool</b> use_aspect_ratio, const <b>bool</b> stretch, const char
@@ -217,19 +215,17 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="char_*_ascii_convert_with_buffers_(">
             <a class="permalink" href="#char_*_ascii_convert_with_buffers_("
-              >char * ascii_convert_with_buffers (<b>image_t</b> * original,
-              const ssize_t width, const ssize_t height, const
+            >char * ascii_convert_with_buffers (<b>image_t</b> * original, const
+              ssize_t width, const ssize_t height, const
               <b>terminal_capabilities_t</b> * caps, const
               <b>bool</b> use_aspect_ratio, const <b>bool</b> stretch, const
               char * palette_chars, const <b>bool</b> contain, <b>image_t</b> **
-              workspace, <b>outbuf_t</b> * output)</a
-            >
+              workspace, <b>outbuf_t</b> * output)</a>
           </h2>
           <p class="Pp">
             Borrow output from the caller-owned buffer until its next conversion
@@ -261,14 +257,13 @@
             <a
               class="permalink"
               href="#char_*_ascii_convert_with_buffers_stabilized_("
-              >char * ascii_convert_with_buffers_stabilized (<b>image_t</b> *
+            >char * ascii_convert_with_buffers_stabilized (<b>image_t</b> *
               original, const ssize_t width, const ssize_t height, const
               <b>terminal_capabilities_t</b> * caps, const
               <b>bool</b> use_aspect_ratio, const <b>bool</b> stretch, const
               char * palette_chars, const <b>bool</b> contain, <b>image_t</b> **
               workspace, <b>outbuf_t</b> * output, <b>ascii_stabilizer_t</b> *
-              stabilizer)</a
-            >
+              stabilizer)</a>
           </h2>
           <p class="Pp">
             Convert with a history owned by this stream; reset it when the
@@ -559,12 +554,11 @@
             <a
               class="permalink"
               href="#char_*_ascii_convert_with_capabilities_fit_("
-              >char * ascii_convert_with_capabilities_fit (<b>image_t</b> *
+            >char * ascii_convert_with_capabilities_fit (<b>image_t</b> *
               original, const ssize_t width, const ssize_t height, const
               <b>terminal_capabilities_t</b> * caps, const
               <b>bool</b> use_aspect_ratio, const <b>bool</b> stretch, const
-              char * palette_chars, const <b>bool</b> contain)</a
-            >
+              char * palette_chars, const <b>bool</b> contain)</a>
           </h2>
           <p class="Pp">
             Convert with explicit contain (true) or cover (false) viewport
@@ -599,13 +593,12 @@
             <a
               class="permalink"
               href="#char_*_ascii_convert_with_capabilities_workspace_("
-              >char * ascii_convert_with_capabilities_workspace (<b>image_t</b>
+            >char * ascii_convert_with_capabilities_workspace (<b>image_t</b>
               * original, const ssize_t width, const ssize_t height, const
               <b>terminal_capabilities_t</b> * caps, const
               <b>bool</b> use_aspect_ratio, const <b>bool</b> stretch, const
               char * palette_chars, const <b>bool</b> contain, <b>image_t</b> **
-              workspace)</a
-            >
+              workspace)</a>
           </h2>
           <p class="Pp">
             Caller owns the reusable resize image; calls using it must be

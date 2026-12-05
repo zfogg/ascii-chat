@@ -1,11 +1,11 @@
-#include <ascii-chat/debug/errno.h>
 #include <ascii-chat/asciichat_errno.h>
-#include <options/options.h>
-#include <libplatform/thread.h>
-#include <libplatform/cond.h>
-#include <libplatform/atomic.h>
-#include <ascii-chat/util/time.h>
 #include <ascii-chat/debug/debug_helpers.h>
+#include <ascii-chat/debug/errno.h>
+#include <ascii-chat/util/time.h>
+#include <libplatform/atomic.h>
+#include <libplatform/cond.h>
+#include <libplatform/thread.h>
+#include <options/options.h>
 
 static atomic_t g_debug_errno_signal = {0};
 static atomic_t g_debug_errno_exiting = {0};

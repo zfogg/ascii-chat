@@ -1,21 +1,22 @@
 /**
  * @file tests/globals.c
  * @ingroup testing
- * @brief 🔗 Global symbol stubs for test executables to satisfy linker dependencies
+ * @brief 🔗 Global symbol stubs for test executables to satisfy linker
+ * dependencies
  */
 
 #include <libplatform/atomic.h>
-#include <stdbool.h>
-#include <stdlib.h>
+#include <libplatform/system.h>
 #include <options/options.h>
 #include <options/rcu.h>
-#include <libplatform/system.h>
+#include <stdbool.h>
+#include <stdlib.h>
 
 /**
  * @brief Test environment initialization (runs before main)
- * Sets TESTING environment variable so libraries can detect test mode at runtime.
- * This provides a fallback for when tests are run directly (not via ctest).
- * CTest also sets TESTING=1 via set_tests_properties() in Tests.cmake.
+ * Sets TESTING environment variable so libraries can detect test mode at
+ * runtime. This provides a fallback for when tests are run directly (not via
+ * ctest). CTest also sets TESTING=1 via set_tests_properties() in Tests.cmake.
  * Options RCU access is safe before initialization and is initialized by the
  * normal application/test startup path when options parsing is exercised.
  */

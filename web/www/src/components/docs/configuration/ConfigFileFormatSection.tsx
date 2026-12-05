@@ -10,8 +10,8 @@ export default function ConfigFileFormatSection() {
       </Heading>
 
       <p className="docs-paragraph">
-        Configuration files use <strong>TOML format</strong>. Each section in
-        the config file corresponds to a section in{" "}
+        Configuration files use{" "}
+        <strong>TOML format</strong>. Each section in the config file corresponds to a section in{" "}
         <code className="text-cyan-300">ascii-chat --help</code>.
       </p>
 
@@ -25,31 +25,24 @@ export default function ConfigFileFormatSection() {
               TOML Sections: Uppercase → Lowercase
             </Heading>
             <p className="text-gray-400 text-sm mb-2">
-              Each <code className="text-cyan-300">[section]</code> in the
-              config corresponds to a section from{" "}
-              <code className="text-cyan-300">--help</code> output, converted to
-              lowercase:
+              Each <code className="text-cyan-300">[section]</code> in the config corresponds to a section from{" "}
+              <code className="text-cyan-300">--help</code> output, converted to lowercase:
             </p>
             <ul className="list-disc ml-6 text-gray-300 text-sm">
               <li>
-                <code className="text-cyan-300">NETWORK</code> →{" "}
-                <code className="text-cyan-300">[network]</code>
+                <code className="text-cyan-300">NETWORK</code> → <code className="text-cyan-300">[network]</code>
               </li>
               <li>
-                <code className="text-cyan-300">CLIENT</code> →{" "}
-                <code className="text-cyan-300">[client]</code>
+                <code className="text-cyan-300">CLIENT</code> → <code className="text-cyan-300">[client]</code>
               </li>
               <li>
-                <code className="text-cyan-300">SERVER</code> →{" "}
-                <code className="text-cyan-300">[server]</code>
+                <code className="text-cyan-300">SERVER</code> → <code className="text-cyan-300">[server]</code>
               </li>
               <li>
-                <code className="text-cyan-300">AUDIO</code> →{" "}
-                <code className="text-cyan-300">[audio]</code>
+                <code className="text-cyan-300">AUDIO</code> → <code className="text-cyan-300">[audio]</code>
               </li>
               <li>
-                <code className="text-cyan-300">CRYPTO</code> →{" "}
-                <code className="text-cyan-300">[crypto]</code>
+                <code className="text-cyan-300">CRYPTO</code> → <code className="text-cyan-300">[crypto]</code>
                 {" ("}
                 <TrackedLink
                   to="/docs/crypto"
@@ -71,8 +64,7 @@ export default function ConfigFileFormatSection() {
             </p>
             <ul className="list-disc ml-6 text-gray-300 text-sm">
               <li>
-                <code className="text-cyan-300">--color-mode</code> →{" "}
-                <code className="text-cyan-300">color_mode</code>
+                <code className="text-cyan-300">--color-mode</code> → <code className="text-cyan-300">color_mode</code>
                 {" ("}
                 <TrackedLink
                   to="/docs/terminal"
@@ -97,12 +89,10 @@ export default function ConfigFileFormatSection() {
                 {")"}
               </li>
               <li>
-                <code className="text-cyan-300">--no-encrypt</code> →{" "}
-                <code className="text-cyan-300">no_encrypt</code>
+                <code className="text-cyan-300">--no-encrypt</code> → <code className="text-cyan-300">no_encrypt</code>
               </li>
               <li>
-                <code className="text-cyan-300">--bind-ipv4</code> →{" "}
-                <code className="text-cyan-300">bind_ipv4</code>
+                <code className="text-cyan-300">--bind-ipv4</code> → <code className="text-cyan-300">bind_ipv4</code>
               </li>
               <li>
                 <code className="text-cyan-300">--max-clients</code> →{" "}
@@ -120,7 +110,8 @@ export default function ConfigFileFormatSection() {
         <p className="text-gray-400 text-sm mb-3">
           This example demonstrates all major configuration sections:
         </p>
-        <CodeBlock language="bash">{`# ===== NETWORK =====
+        <CodeBlock language="bash">
+          {`# ===== NETWORK =====
 [network]
 port = 27224
 
@@ -161,14 +152,15 @@ server_key = "~/.ssh/server_key.pub"
 
 # ===== LOGGING =====
 [logging]
-log_file = "/tmp/ascii-chat.log"`}</CodeBlock>
+log_file = "/tmp/ascii-chat.log"`}
+        </CodeBlock>
       </div>
 
       <p className="docs-paragraph text-sm mt-4 text-gray-400">
-        <strong>Tip:</strong> Only include the sections and keys you want to
-        customize. All unspecified options use built-in defaults. See{" "}
-        <code className="text-cyan-300">ascii-chat --help</code> for all
-        available options.
+        <strong>Tip:</strong>{" "}
+        Only include the sections and keys you want to customize. All unspecified options use built-in defaults. See
+        {" "}
+        <code className="text-cyan-300">ascii-chat --help</code> for all available options.
       </p>
     </section>
   );

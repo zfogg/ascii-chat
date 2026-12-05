@@ -1,8 +1,8 @@
 #include "mcp.h"
-#include <uv.h>
 #include <ctype.h>
 #include <stdlib.h>
 #include <time.h>
+#include <uv.h>
 
 const char *const mcp_output_formats[] = {"png", "jpg", "jpeg", "bmp", "webp", "gif", "mp4", "mov", "mkv", "webm", "avi", "flv", "ogv", "ogg", "3gp", NULL};
 
@@ -15,7 +15,8 @@ const char *mcp_output_mime(const char *extension) {
   return NULL;
 }
 
-// Filenames are generated internally; strict parsing also prevents path traversal.
+// Filenames are generated internally; strict parsing also prevents path
+// traversal.
 bool mcp_download_name(const char *name, int64_t *expires) {
   if (!name || strlen(name) < 47)
     return false;

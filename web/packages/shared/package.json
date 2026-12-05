@@ -2,8 +2,6 @@
   "name": "@ascii-chat/shared",
   "version": "0.0.0",
   "private": true,
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
     "./components": "./src/components/index.ts",
@@ -18,17 +16,19 @@
     "./capture/*": "./src/capture/*.ts",
     "./wasm/options": "./src/wasm/options.ts"
   },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
   "scripts": {
     "build": "echo 'Shared package (no build needed)'"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.9",
+    "ascii-chat": "workspace:*",
     "prismjs": "^1.30.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-router-dom": "^7.13.0",
-    "react-syntax-highlighter": "^16.1.0",
-    "ascii-chat": "workspace:*"
+    "react-syntax-highlighter": "^16.1.0"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",

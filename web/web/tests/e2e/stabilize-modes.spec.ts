@@ -2,9 +2,11 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "./browser-fixture";
 
 const moduleUrl = (path: string) =>
-  `/@fs/${fileURLToPath(new URL(path, import.meta.url))
-    .replaceAll("\\", "/")
-    .replace(/^\/+/, "")}`;
+  `/@fs/${
+    fileURLToPath(new URL(path, import.meta.url))
+      .replaceAll("\\", "/")
+      .replace(/^\/+/, "")
+  }`;
 
 test("mirror WASM stabilizes every render mode", async ({ page }) => {
   await page.goto("/mirror");
@@ -19,7 +21,7 @@ test("mirror WASM stabilizes every render mode", async ({ page }) => {
       page.evaluate(async (url) => {
         const { getMirrorModule } = await import(url);
         return !!getMirrorModule();
-      }, moduleUrl("../../../packages/shared/src/wasm/mirror.ts")),
+      }, moduleUrl("../../../packages/shared/src/wasm/mirror.ts"))
     )
     .toBe(true);
   const result = await page.evaluate(
@@ -76,8 +78,9 @@ test("mirror WASM stabilizes every render mode", async ({ page }) => {
         // The binding owns frame state; deleting the temporary frames above is
         // the complete cleanup path for this renderer session.
         options.applyPatch({ stabilize: false });
-        if (convert(104, false) !== 104)
+        if (convert(104, false) !== 104) {
           throw new Error("Session cleanup broke the shared engine");
+        }
         return results;
       } finally {
         frame.delete();

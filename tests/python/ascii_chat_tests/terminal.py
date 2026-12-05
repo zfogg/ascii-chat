@@ -1,4 +1,5 @@
 """PTY and ConPTY screen capture helpers."""
+
 import codecs
 import os
 from pathlib import Path
@@ -13,12 +14,18 @@ import time
 
 import pyte
 
+
 def load_terminal_font(size):
     """Use an installed monospace font on each native test platform."""
     from PIL import ImageFont
-    candidates = ("C:/Windows/Fonts/consola.ttf", "/System/Library/Fonts/Menlo.ttc",
-                  "/usr/share/fonts/TTF/DejaVuSansMono.ttf",
-                  "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", "DejaVuSansMono.ttf")
+
+    candidates = (
+        "C:/Windows/Fonts/consola.ttf",
+        "/System/Library/Fonts/Menlo.ttc",
+        "/usr/share/fonts/TTF/DejaVuSansMono.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+        "DejaVuSansMono.ttf",
+    )
     for candidate in candidates:
         try:
             return ImageFont.truetype(candidate, size)
@@ -71,8 +78,14 @@ class CaptureStream(pyte.Stream):
         while self.pending_frame:
             first = self.pending_frame.find(start)
             if first < 0:
-                tail = next((n for n in range(len(start) - 1, 0, -1)
-                             if self.pending_frame.endswith(start[:n])), 0)
+                tail = next(
+                    (
+                        n
+                        for n in range(len(start) - 1, 0, -1)
+                        if self.pending_frame.endswith(start[:n])
+                    ),
+                    0,
+                )
                 ready = self.pending_frame[:-tail] if tail else self.pending_frame
                 self.pending_frame = self.pending_frame[-tail:] if tail else ""
                 if ready:
@@ -90,8 +103,18 @@ class CaptureStream(pyte.Stream):
 
 
 class Terminal:
-    def __init__(self, argv, rows=12, cols=19, terminal_replies=False, code_page=65001, environment=None, cwd=None):
+    def __init__(
+        self,
+        argv,
+        rows=12,
+        cols=19,
+        terminal_replies=False,
+        code_page=65001,
+        environment=None,
+        cwd=None,
+    ):
         from .cli import prepare_test_command
+
         argv = prepare_test_command(argv)
         self.terminal_replies = terminal_replies
         self.background_reply = "\x1b]11;rgb:0000/0000/0000\x1b\\"
@@ -108,13 +131,20 @@ class Terminal:
             # Match a UTF-8 terminal, including its console code page.
             command = f"chcp {code_page}>nul & " + subprocess.list2cmdline(argv)
             self.process = PtyProcess.spawn(
-                ["cmd.exe", "/d", "/c", command], cwd=str(cwd) if cwd else None, dimensions=(rows, cols), env=child_environment
+                ["cmd.exe", "/d", "/c", command],
+                cwd=str(cwd) if cwd else None,
+                dimensions=(rows, cols),
+                env=child_environment,
             )
         else:
             import pexpect
 
             self.process = pexpect.spawn(
-                argv[0], argv[1:], dimensions=(rows, cols), encoding="utf-8", env=child_environment
+                argv[0],
+                argv[1:],
+                dimensions=(rows, cols),
+                encoding="utf-8",
+                env=child_environment,
             )
         self.reader = threading.Thread(target=self._read, daemon=True)
         self.reader.start()
@@ -159,7 +189,7 @@ class Terminal:
                         except (EOFError, OSError):
                             # A queued query can outlive the exiting PTY child.
                             pass
-                    self.query_tail = queries[-(len(query) - 1):]
+                    self.query_tail = queries[-(len(query) - 1) :]
             except queue.Empty:
                 pass
         return "\n".join(self.screen.display)
@@ -196,25 +226,32 @@ class Terminal:
             diagnostics = ""
             if os.name != "nt":
                 import termios
+
                 attributes = termios.tcgetattr(self.process.child_fd)
-                diagnostics = (f"; terminal ISIG={bool(attributes[3] & termios.ISIG)}"
-                               f", VINTR={attributes[6][termios.VINTR]!r}")
-            raise AssertionError(f"UI shutdown did not join its worker{diagnostics}\n"
-                                 + "".join(self.raw)[-4000:])
+                diagnostics = (
+                    f"; terminal ISIG={bool(attributes[3] & termios.ISIG)}"
+                    f", VINTR={attributes[6][termios.VINTR]!r}"
+                )
+            raise AssertionError(
+                f"UI shutdown did not join its worker{diagnostics}\n"
+                + "".join(self.raw)[-4000:]
+            )
 
     def close(self):
         if os.name == "nt" and self.process.isalive():
             try:
-                subprocess.run(["taskkill", "/PID", str(self.process.pid), "/T", "/F"],
-                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                               timeout=5, check=False)
+                subprocess.run(
+                    ["taskkill", "/PID", str(self.process.pid), "/T", "/F"],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=5,
+                    check=False,
+                )
             except subprocess.TimeoutExpired:
                 pass
         if os.name != "nt":
             self.process.terminate(force=True)
-        self.reader.join(timeout=.2 if os.name == "nt" else 2)
-
-
+        self.reader.join(timeout=0.2 if os.name == "nt" else 2)
 
 
 OSC_TITLE = re.compile(r"\x1b\](?:0|2);([^\x07\x1b]*)(?:\x07|\x1b\\)")
@@ -229,7 +266,9 @@ class TitleTerminal(Terminal):
     def pump(self, seconds=0.1):
         text = super().pump(seconds)
         titles = OSC_TITLE.findall("".join(self.raw))
-        self.titles.extend((time.monotonic(), title) for title in titles[self.title_count:])
+        self.titles.extend(
+            (time.monotonic(), title) for title in titles[self.title_count :]
+        )
         self.title_count = len(titles)
         return text
 
@@ -242,29 +281,48 @@ class TitleTerminal(Terminal):
         raise AssertionError(f"Expected {expected!r}; observed {self.titles!r}")
 
 
-
-
 def capture(term, directory, name):
     directory.mkdir(parents=True, exist_ok=True)
-    (directory / f"{name}.txt").write_text("\n".join(term.screen.display), encoding="utf-8")
+    (directory / f"{name}.txt").write_text(
+        "\n".join(term.screen.display), encoding="utf-8"
+    )
     (directory / f"{name}.ansi").write_text("".join(term.raw), encoding="utf-8")
     from PIL import Image, ImageDraw, ImageFont
-    fonts = [Path("C:/Windows/Fonts/consola.ttf"), Path("/System/Library/Fonts/Menlo.ttc"),
-             Path("/usr/share/fonts/TTF/DejaVuSansMono.ttf"),
-             Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf")]
+
+    fonts = [
+        Path("C:/Windows/Fonts/consola.ttf"),
+        Path("/System/Library/Fonts/Menlo.ttc"),
+        Path("/usr/share/fonts/TTF/DejaVuSansMono.ttf"),
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"),
+    ]
     font_path = next((p for p in fonts if p.exists()), None)
     if font_path is None:
         raise RuntimeError("Install a monospace font to capture terminal screenshots")
     font = ImageFont.truetype(str(font_path), 16)
     cell_width = max(1, round(font.getlength("M")))
     line_height = 21
-    image = Image.new("RGB", (term.screen.columns * cell_width + 24, term.screen.lines * line_height + 24), "#10151c")
+    image = Image.new(
+        "RGB",
+        (term.screen.columns * cell_width + 24, term.screen.lines * line_height + 24),
+        "#10151c",
+    )
     draw = ImageDraw.Draw(image)
-    palette = {"black": "#10151c", "red": "#cd3131", "green": "#0dbc79",
-               "yellow": "#e5e510", "blue": "#2472c8", "magenta": "#bc3fbc", "cyan": "#11a8cd", "white": "#e5e5e5"}
+    palette = {
+        "black": "#10151c",
+        "red": "#cd3131",
+        "green": "#0dbc79",
+        "yellow": "#e5e510",
+        "blue": "#2472c8",
+        "magenta": "#bc3fbc",
+        "cyan": "#11a8cd",
+        "white": "#e5e5e5",
+    }
 
     def color(value, fallback):
-        return palette.get(value, f"#{value}" if isinstance(value, str) and len(value) == 6 else fallback)
+        return palette.get(
+            value,
+            f"#{value}" if isinstance(value, str) and len(value) == 6 else fallback,
+        )
 
     for row, text in enumerate(term.screen.display):
         for col, character in enumerate(text):
@@ -295,12 +353,20 @@ class TerminalProcess:
             settings[3] |= termios.TOSTOP
         termios.tcsetattr(slave, termios.TCSANOW, settings)
         self.child_group_file = child_group_file
-        launcher = ("import fcntl, os, sys, termios; "
-                    "fcntl.ioctl(0, termios.TIOCSCTTY, 0); os.execv(sys.argv[1], sys.argv[1:])")
+        launcher = (
+            "import fcntl, os, sys, termios; "
+            "fcntl.ioctl(0, termios.TIOCSCTTY, 0); os.execv(sys.argv[1], sys.argv[1:])"
+        )
         try:
-            self.process = subprocess.Popen([sys.executable, "-c", launcher, *argv],
-                                            stdin=slave, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                            env=environment, cwd=cwd, start_new_session=True)
+            self.process = subprocess.Popen(
+                [sys.executable, "-c", launcher, *argv],
+                stdin=slave,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                env=environment,
+                cwd=cwd,
+                start_new_session=True,
+            )
         except BaseException:
             os.close(self.master)
             raise
@@ -318,7 +384,9 @@ class TerminalProcess:
                 raise AssertionError(f"terminal prompt not received: {output!r}")
             chunk = os.read(stderr.fileno(), 4096)
             if not chunk:
-                raise AssertionError(f"process exited before terminal prompt: {output!r}")
+                raise AssertionError(
+                    f"process exited before terminal prompt: {output!r}"
+                )
             output += chunk
         os.write(self.master, reply)
 
@@ -356,33 +424,62 @@ class TerminalProcess:
     def __exit__(self, *_args):
         self.close()
 
+
 def capture_sync(term, root, name):
     root.mkdir(parents=True, exist_ok=True)
     (root / f"{name}.txt").write_text("\n".join(term.screen.display), encoding="utf-8")
     (root / f"{name}.ansi").write_text("".join(term.raw), encoding="utf-8")
     from PIL import Image, ImageDraw, ImageFont
+
     font = load_terminal_font(16)
-    symbol_paths = ("C:/Windows/Fonts/seguisym.ttf",
-                    "/usr/share/fonts/truetype/noto/NotoSansSymbols2-Regular.ttf")
-    symbol_font = next((ImageFont.truetype(path, 16) for path in symbol_paths if Path(path).exists()), font)
+    symbol_paths = (
+        "C:/Windows/Fonts/seguisym.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSansSymbols2-Regular.ttf",
+    )
+    symbol_font = next(
+        (ImageFont.truetype(path, 16) for path in symbol_paths if Path(path).exists()),
+        font,
+    )
     cw, ch = round(font.getlength("M")), 21
-    image = Image.new("RGB", (term.screen.columns * cw + 24, term.screen.lines * ch + 24), "#0d141a")
+    image = Image.new(
+        "RGB", (term.screen.columns * cw + 24, term.screen.lines * ch + 24), "#0d141a"
+    )
     draw = ImageDraw.Draw(image)
-    palette = {"default": "#dedbd0", "black": "#000000", "red": "#e85d6f", "green": "#90e070",
-               "brown": "#f0cc91", "blue": "#65ace1", "magenta": "#c8a0d8", "cyan": "#65ace1",
-               "white": "#dedbd0"}
+    palette = {
+        "default": "#dedbd0",
+        "black": "#000000",
+        "red": "#e85d6f",
+        "green": "#90e070",
+        "brown": "#f0cc91",
+        "blue": "#65ace1",
+        "magenta": "#c8a0d8",
+        "cyan": "#65ace1",
+        "white": "#dedbd0",
+    }
+
     def color(value):
         return palette.get(value, "#" + value if len(value) == 6 else "#dedbd0")
+
     for y in range(term.screen.lines):
         for x in range(term.screen.columns):
             cell = term.screen.buffer[y][x]
-            fg, bg = color(cell.fg), "#0d141a" if cell.bg == "default" else color(cell.bg)
+            fg, bg = (
+                color(cell.fg),
+                "#0d141a" if cell.bg == "default" else color(cell.bg),
+            )
             if cell.reverse:
                 fg, bg = bg, fg
             if bg != "#0d141a":
-                draw.rectangle((12+x*cw, 12+y*ch, 12+(x+1)*cw, 12+(y+1)*ch), fill=bg)
-            draw.text((12+x*cw, 12+y*ch), cell.data,
-                      font=symbol_font if "❌" in cell.data else font, fill=fg)
+                draw.rectangle(
+                    (12 + x * cw, 12 + y * ch, 12 + (x + 1) * cw, 12 + (y + 1) * ch),
+                    fill=bg,
+                )
+            draw.text(
+                (12 + x * cw, 12 + y * ch),
+                cell.data,
+                font=symbol_font if "❌" in cell.data else font,
+                fill=fg,
+            )
     image.save(root / f"{name}.png")
 
 
@@ -390,22 +487,38 @@ def capture_mdns(term, directory, name):
     if directory is None:
         return
     directory.mkdir(parents=True, exist_ok=True)
-    (directory / f"{name}.txt").write_text("\n".join(term.screen.display), encoding="utf-8")
+    (directory / f"{name}.txt").write_text(
+        "\n".join(term.screen.display), encoding="utf-8"
+    )
     (directory / f"{name}.ansi").write_text("".join(term.raw), encoding="utf-8")
     try:
         from PIL import Image, ImageDraw, ImageFont
     except ImportError:
         return
     configured_font = os.environ.get("TERMINAL_CAPTURE_FONT")
-    font = ImageFont.truetype(configured_font, 16) if configured_font else load_terminal_font(16)
+    font = (
+        ImageFont.truetype(configured_font, 16)
+        if configured_font
+        else load_terminal_font(16)
+    )
     divider_mask = font.getmask("━")
     if not divider_mask.getbbox():
-        raise AssertionError("Terminal capture font does not contain the UTF-8 divider glyph")
-    image = Image.new("RGB", (term.screen.columns * 10 + 24, term.screen.lines * 21 + 24), "#10151c")
+        raise AssertionError(
+            "Terminal capture font does not contain the UTF-8 divider glyph"
+        )
+    image = Image.new(
+        "RGB", (term.screen.columns * 10 + 24, term.screen.lines * 21 + 24), "#10151c"
+    )
     draw = ImageDraw.Draw(image)
     for row, text in enumerate(term.screen.display):
         for column, character in enumerate(text):
             foreground = term.screen.buffer[row][column].fg
-            color = f"#{foreground}" if re.fullmatch(r"[0-9a-fA-F]{6}", foreground) else "#e1e8ed"
-            draw.text((12 + column * 10, 12 + row * 21), character, font=font, fill=color)
+            color = (
+                f"#{foreground}"
+                if re.fullmatch(r"[0-9a-fA-F]{6}", foreground)
+                else "#e1e8ed"
+            )
+            draw.text(
+                (12 + column * 10, 12 + row * 21), character, font=font, fill=color
+            )
     image.save(directory / f"{name}.png")

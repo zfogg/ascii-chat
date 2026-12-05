@@ -1,9 +1,9 @@
-import { test, expect, type Page } from "./browser-fixture";
 import type { TestInfo } from "@playwright/test";
-import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
-import { getRandomPort, waitForPort } from "./server-fixture";
 import { installOutputMeter } from "./audio-proof";
+import { expect, type Page, test } from "./browser-fixture";
+import { getRandomPort, waitForPort } from "./server-fixture";
 
 // Replace only physical input acquisition. Browser tracks, audio graphs, C/WASM
 // rendering, native transport, MediaRecorder, download, and decoding stay real.
@@ -228,9 +228,7 @@ function decode(path: string, frequencies: number[], projectionStart = 1) {
       offsetHz,
       amplitude: project(frequency + offsetHz),
     }));
-    const peak = band.reduce((best, candidate) =>
-      candidate.amplitude > best.amplitude ? candidate : best,
-    );
+    const peak = band.reduce((best, candidate) => candidate.amplitude > best.amplitude ? candidate : best);
     return { frequency, ...peak };
   });
   for (const tone of amplitudes) {
@@ -276,8 +274,7 @@ async function record(
       proof.recordingLayout = [];
       let frame = 0;
       const measure = () => {
-        const canvas =
-          document.querySelector<HTMLCanvasElement>(".ascii-canvas")!;
+        const canvas = document.querySelector<HTMLCanvasElement>(".ascii-canvas")!;
         const box = canvas.getBoundingClientRect();
         proof.recordingLayout.push([
           box.x,
@@ -306,7 +303,7 @@ async function record(
         .querySelector(".recording-button-label")!
         .getBoundingClientRect();
       const message = element
-        .querySelector('[role="status"]')!
+        .querySelector("[role=\"status\"]")!
         .getBoundingClientRect();
       return Math.abs(
         label.y + label.height / 2 - message.y - message.height / 2,
@@ -321,10 +318,11 @@ async function record(
     fullPage: true,
   });
   if (finish) await finish();
-  else
+  else {
     await page
       .getByRole("button", { name: "Stop recording", exact: true })
       .click();
+  }
   const link = page.getByRole("link", {
     name: "Download recording",
     exact: true,
@@ -382,7 +380,7 @@ async function record(
   });
   await page.evaluate(async () => {
     const link = document.querySelector<HTMLAnchorElement>(
-      'a[download^="ascii-chat-"]',
+      "a[download^=\"ascii-chat-\"]",
     )!;
     const container = document.createElement("section");
     container.id = "export-playback";
@@ -512,8 +510,9 @@ test("Mirror records muted file audio across screen replacement and source resto
     .locator("video")
     .first()
     .evaluate((element) => {
-      if (!(element instanceof HTMLVideoElement))
+      if (!(element instanceof HTMLVideoElement)) {
         throw new Error("Expected a video element");
+      }
       element.muted = true;
     });
   await record(page, "mirror-file-screen", info, [570], async () => {
@@ -533,15 +532,13 @@ test("Mirror records muted file audio across screen replacement and source resto
   );
 });
 
-test("navigating away stops the real encoder and releases source/capture tracks", async ({
-  page,
-}) => {
+test("navigating away stops the real encoder and releases source/capture tracks", async ({ page }) => {
   await input(page);
   await page.addInitScript(() => {
     const original = MediaRecorder.prototype.start;
     const recorders: MediaRecorder[] = [];
     Object.assign(window, { activeRecorders: recorders });
-    MediaRecorder.prototype.start = function (...args) {
+    MediaRecorder.prototype.start = function(...args) {
       recorders.push(this);
       return Reflect.apply(original, this, args);
     };
@@ -563,28 +560,24 @@ test("navigating away stops the real encoder and releases source/capture tracks"
         return (
           state.activeRecorders.every(
             (recorder) =>
-              recorder.state === "inactive" &&
-              recorder.stream
+              recorder.state === "inactive"
+              && recorder.stream
                 .getTracks()
                 .every((track) => track.readyState === "ended"),
-          ) &&
-          state.recordingInputs.every((stream) =>
-            stream.getTracks().every((track) => track.readyState === "ended"),
           )
+          && state.recordingInputs.every((stream) => stream.getTracks().every((track) => track.readyState === "ended"))
         );
-      }),
+      })
     )
     .toBe(true);
 });
 
-test("unsupported browser explains recording and acquires no recording graph", async ({
-  page,
-}) => {
+test("unsupported browser explains recording and acquires no recording graph", async ({ page }) => {
   await page.addInitScript(() =>
     Object.defineProperty(window, "MediaRecorder", {
       value: undefined,
       configurable: true,
-    }),
+    })
   );
   await page.goto("/mirror");
   await expect(
@@ -595,7 +588,7 @@ test("unsupported browser explains recording and acquires no recording graph", a
   ).toBeDisabled();
 });
 
-for (const mode of ["client", "discovery"] as const)
+for (const mode of ["client", "discovery"] as const) {
   test(`${mode}: both peers export local and received audio exactly once`, async ({
     page,
     context,
@@ -673,14 +666,14 @@ for (const mode of ["client", "discovery"] as const)
       }
       start(server);
       await waitForPort(port + 1, "127.0.0.1", { timeoutMs: 20000 });
-      if (mode === "client")
+      if (mode === "client") {
         query.set("serverUrl", `ws://127.0.0.1:${port + 1}`);
-      else {
+      } else {
         await expect
           .poll(
             () =>
-              output.match(/Session created: ([a-z]+-[a-z]+-[a-z]+)/i)?.[1] ??
-              "",
+              output.match(/Session created: ([a-z]+-[a-z]+-[a-z]+)/i)?.[1]
+                ?? "",
             {
               timeout: 30000,
             },
@@ -695,10 +688,11 @@ for (const mode of ["client", "discovery"] as const)
       for (const [index, participant] of [page, peer].entries()) {
         await input(participant, index ? 1320 : 880);
         await participant.goto(`/${mode}?${query}`);
-        if (mode === "discovery")
+        if (mode === "discovery") {
           await participant
             .getByLabel("Session password", { exact: true })
             .fill("record-test");
+        }
         await participant
           .getByRole("button", {
             name: mode === "client" ? "Connect" : "Join session",
@@ -741,18 +735,21 @@ for (const mode of ["client", "discovery"] as const)
       await expect(
         peer.getByRole("link", { name: "Download recording", exact: true }),
       ).toBeVisible();
-      for (const participant of [page, peer])
+      for (const participant of [page, peer]) {
         if (
           await participant
             .getByRole("button", { name: "Disconnect", exact: true })
             .isVisible()
-        )
+        ) {
           await participant
             .getByRole("button", { name: "Disconnect", exact: true })
             .click();
+        }
+      }
       await peer.close();
     } finally {
       writeFileSync(info.outputPath("native.log"), output);
       processes.forEach((child) => child.kill());
     }
   });
+}

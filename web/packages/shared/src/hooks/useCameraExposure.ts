@@ -1,8 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import {
-  setFastExposure,
-  supportsFastExposure,
-} from "../devices/cameraExposure";
+import { setFastExposure, supportsFastExposure } from "../devices/cameraExposure";
 
 const event = "ascii-chat-camera-exposure";
 const snapshot = () => {
@@ -49,11 +46,13 @@ export function useCameraExposure(
     preference.snapshot,
     () => false,
   );
-  const [failure, setFailure] = useState<{
-    track: MediaStreamTrack;
-    enabled: boolean;
-    message: string;
-  } | null>(null);
+  const [failure, setFailure] = useState<
+    {
+      track: MediaStreamTrack;
+      enabled: boolean;
+      message: string;
+    } | null
+  >(null);
   const supported = !!track && supportsFastExposure(track);
   useEffect(() => {
     if (!track || !supported) return;
@@ -63,12 +62,13 @@ export function useCameraExposure(
         if (current) setFailure(null);
       },
       (cause: unknown) => {
-        if (current)
+        if (current) {
           setFailure({
             track,
             enabled,
             message: cause instanceof Error ? cause.message : String(cause),
           });
+        }
       },
     );
     return () => {
@@ -81,10 +81,9 @@ export function useCameraExposure(
     supported,
     // A failed request belongs to its track and preference, never the next
     // selected camera or a preview handed back to the live capture.
-    error:
-      supported && failure?.track === track && failure.enabled === enabled
-        ? failure.message
-        : "",
+    error: supported && failure?.track === track && failure.enabled === enabled
+      ? failure.message
+      : "",
     select(value: boolean) {
       preference.select(value);
     },

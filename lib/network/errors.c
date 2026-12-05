@@ -3,9 +3,9 @@
  * @brief Network error handling utilities implementation
  */
 
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/network/errors.h>
 #include <ascii-chat/network/network.h>
-#include <ascii-chat/log/log.h>
 #include <string.h>
 
 bool network_error_is_local_rejection(asciichat_error_t code) {
@@ -98,7 +98,8 @@ asciichat_error_t send_error_packet_message(socket_t sockfd, asciichat_error_t e
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid socket");
   }
 
-  // Keep the legacy parameter for source compatibility; only allowlisted text goes on the wire.
+  // Keep the legacy parameter for source compatibility; only allowlisted text
+  // goes on the wire.
   (void)message;
 
   // Construct ACIP error packet

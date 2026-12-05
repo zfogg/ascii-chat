@@ -13,9 +13,9 @@ echo "================================"
 
 # Cleanup function
 cleanup() {
-    echo "Cleaning up..."
-    pkill -f "ascii-chat server" || true
-    sleep 1
+	echo "Cleaning up..."
+	pkill -f "ascii-chat server" || true
+	sleep 1
 }
 
 trap cleanup EXIT
@@ -24,7 +24,7 @@ trap cleanup EXIT
 echo ""
 echo "TEST 1: Default codec (HEVC)"
 echo "=============================="
-$BIN server --port $SERVER_PORT > /tmp/server_hevc.log 2>&1 &
+$BIN server --port $SERVER_PORT >/tmp/server_hevc.log 2>&1 &
 SERVER_PID=$!
 sleep 1
 
@@ -37,7 +37,7 @@ sleep 1
 echo ""
 echo "TEST 2: Explicit HEVC codec"
 echo "============================="
-$BIN server --port $SERVER_PORT > /tmp/server_hevc2.log 2>&1 &
+$BIN server --port $SERVER_PORT >/tmp/server_hevc2.log 2>&1 &
 SERVER_PID=$!
 sleep 1
 
@@ -50,7 +50,7 @@ sleep 1
 echo ""
 echo "TEST 3: RAW codec (uncompressed)"
 echo "=================================="
-$BIN server --port $SERVER_PORT > /tmp/server_raw.log 2>&1 &
+$BIN server --port $SERVER_PORT >/tmp/server_raw.log 2>&1 &
 SERVER_PID=$!
 sleep 1
 

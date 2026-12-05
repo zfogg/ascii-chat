@@ -10,31 +10,32 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define FFMPEG_STDOUT_AVIO_BUFFER_SIZE 32768
 
-#include <ascii-chat/media/ffmpeg_encoder.h>
-#include <libplatform/memory.h>
-#include <ascii-chat/log/log.h>
-#include <ascii-chat/log/io.h>
 #include <ascii-chat/debug/named.h>
-#include <options/options.h>
-#include <string.h>
+#include <ascii-chat/log/io.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/media/ffmpeg_encoder.h>
 #include <ascii-chat/util/stdout_writer.h>
 #include <ascii-chat/util/time.h>
 #include <libplatform/compiler.h>
-#include <libplatform/system.h>
 #include <libplatform/filesystem.h>
+#include <libplatform/memory.h>
+#include <libplatform/system.h>
 #include <libplatform/terminal.h>
+#include <options/options.h>
+#include <string.h>
 
-#include <libavformat/avformat.h>
 #include <libavcodec/avcodec.h>
-#include <libavutil/opt.h>
+#include <libavformat/avformat.h>
 #include <libavutil/cpu.h>
-#include <libswscale/swscale.h>
+#include <libavutil/opt.h>
 #include <libswresample/swresample.h>
+#include <libswscale/swscale.h>
 
 /**
- * @brief This is the handoff point for ffmpeg encoder. Callers fill `codec_ctx`, `stream`, `frame`, `frame_encoded`
- * before passing it on; consumers read the values during the operation and return ownership only where the member
- * contract explicitly says they do.
+ * @brief This is the handoff point for ffmpeg encoder. Callers fill
+ * `codec_ctx`, `stream`, `frame`, `frame_encoded` before passing it on;
+ * consumers read the values during the operation and return ownership only
+ * where the member contract explicitly says they do.
  */
 struct ffmpeg_encoder_s {
   // Video stream
@@ -71,16 +72,22 @@ struct ffmpeg_encoder_s {
   int has_audio_stream;              // Whether audio stream was created
   int is_stdout_pipe;                // Whether writing to stdout (non-seekable)
   FILE *stdout_stream;               // Retained before LOG_IO temporarily redirects stdio
-  uint64_t previous_captured_ns;     // Previous frame's capture timestamp (for snapshot mode)
-  double snapshot_actual_duration;   // Actual wall-clock duration in snapshot mode (seconds)
-  uint64_t snapshot_elapsed_ns;      // Current elapsed time in snapshot mode for dynamic frame duration
+  uint64_t previous_captured_ns;     // Previous frame's capture timestamp (for
+                                     // snapshot mode)
+  double snapshot_actual_duration;   // Actual wall-clock duration in snapshot
+                                     // mode (seconds)
+  uint64_t snapshot_elapsed_ns;      // Current elapsed time in snapshot mode for
+                                     // dynamic frame duration
 
   // Frame timing from capture timestamps
-  uint64_t first_frame_captured_ns; // Wall-clock timestamp of first frame (0 = not set)
+  uint64_t first_frame_captured_ns; // Wall-clock timestamp of first frame (0 =
+                                    // not set)
 
   // Snapshot mode frame distribution
-  int estimated_frame_count;        // Expected frame count for snapshot mode (fps * snapshot_delay)
-  int64_t estimated_frame_duration; // Duration each frame should have in stream time_base units
+  int estimated_frame_count;        // Expected frame count for snapshot mode (fps *
+                                    // snapshot_delay)
+  int64_t estimated_frame_duration; // Duration each frame should have in stream
+                                    // time_base units
 };
 
 // Determine audio codec from file extension
@@ -91,7 +98,8 @@ static void get_audio_codec_from_extension(const char *path, const char **audio_
   *sample_fmt = AV_SAMPLE_FMT_NONE;
 
   if (!dot) {
-    // Use Opus for stdout (pipe/non-seekable output, part of WebM), otherwise default to AAC
+    // Use Opus for stdout (pipe/non-seekable output, part of WebM), otherwise
+    // default to AAC
     if (path && strcmp(path, "-") == 0) {
       *has_audio = 1;
       *audio_codec = "libopus";
@@ -106,7 +114,8 @@ static void get_audio_codec_from_extension(const char *path, const char **audio_
 
   const char *ext = dot + 1;
   // Video formats with audio support
-  // NOLINTNEXTLINE(bugprone-branch-clone) - Each format requires distinct codec configuration
+  // NOLINTNEXTLINE(bugprone-branch-clone) - Each format requires distinct codec
+  // configuration
   if (strcmp(ext, "mp4") == 0 || strcmp(ext, "mov") == 0) {
     *has_audio = 1;
     *audio_codec = "aac";
@@ -162,7 +171,8 @@ static void get_codec_from_extension(const char *path, const char **codec, const
 
   const char *ext = dot + 1;
   // Video formats
-  // NOLINTNEXTLINE(bugprone-branch-clone) - Each format requires distinct codec setup
+  // NOLINTNEXTLINE(bugprone-branch-clone) - Each format requires distinct codec
+  // setup
   if (strcmp(ext, "mp4") == 0 || strcmp(ext, "mov") == 0) {
     *codec = "libx264";
     *format = strcmp(ext, "mov") == 0 ? "mov" : "mp4";
@@ -315,7 +325,8 @@ static asciichat_error_t encoder_init_audio_stream(ffmpeg_encoder_t *enc, const 
   enc->audio_partial_buf = SAFE_MALLOC(enc->audio_frame_size * 2 * sizeof(float), float *);
   enc->audio_partial_len = 0;
 
-  // Create resampler from input format (AV_SAMPLE_FMT_FLT interleaved stereo 48kHz) to target format
+  // Create resampler from input format (AV_SAMPLE_FMT_FLT interleaved stereo
+  // 48kHz) to target format
   enc->audio_swr_ctx = swr_alloc();
   if (!enc->audio_swr_ctx) {
     log_warn("swr_alloc failed");
@@ -358,12 +369,13 @@ static asciichat_error_t encoder_init_audio_stream(ffmpeg_encoder_t *enc, const 
 }
 
 static void encoder_init_snapshot_timing(ffmpeg_encoder_t *enc, int fps) {
-  // For snapshot mode, calculate output FPS based on input FPS and snapshot duration
-  // If we capture for N seconds at input_fps, we'll get ~(N * input_fps) frames
-  // Output duration should be snapshot_delay seconds
-  // So output_fps = (input_fps * snapshot_delay) / snapshot_delay = input_fps
+  // For snapshot mode, calculate output FPS based on input FPS and snapshot
+  // duration If we capture for N seconds at input_fps, we'll get ~(N *
+  // input_fps) frames Output duration should be snapshot_delay seconds So
+  // output_fps = (input_fps * snapshot_delay) / snapshot_delay = input_fps
   // EXCEPT: if the input was probed, fps parameter is the actual input fps
-  // Then output_fps should equal input_fps to make frame durations sum correctly
+  // Then output_fps should equal input_fps to make frame durations sum
+  // correctly
   bool snapshot_mode = GET_OPTION(snapshot_mode);
   double snapshot_delay = GET_OPTION(snapshot_delay);
   log_debug("snapshot_mode=%d, snapshot_delay=%.1f, input_fps=%d", snapshot_mode, snapshot_delay, fps);
@@ -372,12 +384,15 @@ static void encoder_init_snapshot_timing(ffmpeg_encoder_t *enc, int fps) {
     // For snapshot mode: if we capture at input_fps for snapshot_delay seconds,
     // we get approximately (input_fps * snapshot_delay) frames
     // To make output span exactly snapshot_delay seconds:
-    // output_fps = frame_count / snapshot_delay = (input_fps * snapshot_delay) / snapshot_delay = input_fps
-    // So we should use input_fps as output_fps!
-    // Example: 30fps input for 3s → ~90 frames → output at 30fps → 90/30 = 3 seconds ✓
+    // output_fps = frame_count / snapshot_delay = (input_fps * snapshot_delay)
+    // / snapshot_delay = input_fps So we should use input_fps as output_fps!
+    // Example: 30fps input for 3s → ~90 frames → output at 30fps → 90/30 = 3
+    // seconds ✓
 
     log_info("Snapshot mode snapshot_delay=%.1f, input_fps=%d", snapshot_delay, fps);
-    log_info("  → Will estimate ~%.0f frames, output FPS=%d makes durations sum to %.1f seconds", fps * snapshot_delay, fps, snapshot_delay);
+    log_info("  → Will estimate ~%.0f frames, output FPS=%d makes durations "
+             "sum to %.1f seconds",
+             fps * snapshot_delay, fps, snapshot_delay);
   }
 
   enc->fps = fps;
@@ -388,13 +403,18 @@ static void encoder_init_snapshot_timing(ffmpeg_encoder_t *enc, int fps) {
   if (snapshot_mode && snapshot_delay > 0 && fps > 0) {
     // Estimate how many frames we'll capture
     enc->estimated_frame_count = (int)(fps * snapshot_delay + 0.5);
-    // Each frame should have uniform duration in stream time_base (1/90000 for MP4)
-    // frame_duration = total_duration / estimated_frame_count
-    //                = snapshot_delay seconds * time_base.den / estimated_frame_count
+    // Each frame should have uniform duration in stream time_base (1/90000 for
+    // MP4) frame_duration = total_duration / estimated_frame_count
+    //                = snapshot_delay seconds * time_base.den /
+    //                estimated_frame_count
     // We'll set this to stream->time_base later after it's initialized
-    log_info("Snapshot mode ENABLED - estimated_frame_count=%d (fps=%d * snapshot_delay=%.2f)", enc->estimated_frame_count, fps, snapshot_delay);
+    log_info("Snapshot mode ENABLED - estimated_frame_count=%d (fps=%d * "
+             "snapshot_delay=%.2f)",
+             enc->estimated_frame_count, fps, snapshot_delay);
   } else {
-    log_info("Snapshot mode disabled or invalid - snapshot_mode=%d, snapshot_delay=%.2f, fps=%d", snapshot_mode, snapshot_delay, fps);
+    log_info("Snapshot mode disabled or invalid - snapshot_mode=%d, "
+             "snapshot_delay=%.2f, fps=%d",
+             snapshot_mode, snapshot_delay, fps);
   }
 }
 
@@ -488,7 +508,8 @@ static asciichat_error_t encoder_init_video_stream(ffmpeg_encoder_t *enc, const 
   } else if (strcmp(codec->name, "libx265") == 0) {
     av_dict_set(&codec_opts, "preset", "ultrafast", 0);
     av_dict_set(&codec_opts, "crf", "32", 0);
-    // x265 tag must be hvc1 for MP4 container compatibility (Apple/browser playback)
+    // x265 tag must be hvc1 for MP4 container compatibility (Apple/browser
+    // playback)
     enc->stream->codecpar->codec_tag = MKTAG('h', 'v', 'c', '1');
     log_debug("x265 preset=ultrafast crf=32");
   }
@@ -526,12 +547,14 @@ static AVDictionary *encoder_create_muxer_options(const ffmpeg_encoder_t *enc, c
   // For regular files, use faststart (moov at front for streaming)
   bool is_stdout = (output_path && strcmp(output_path, "-") == 0);
   if (is_stdout) {
-    // Use fragmented MP4 for stdout - starts a new fragment at each video keyframe
-    // This allows streaming without requiring file seeking (FFmpeg docs recommended)
+    // Use fragmented MP4 for stdout - starts a new fragment at each video
+    // keyframe This allows streaming without requiring file seeking (FFmpeg
+    // docs recommended)
     av_dict_set(&opts, "movflags", "+frag_keyframe", 0);
     log_debug("Using fragmented MP4 (+frag_keyframe) for stdout output");
   } else {
-    // Move moov atom to the front (faststart) - helps with streaming and player compatibility
+    // Move moov atom to the front (faststart) - helps with streaming and player
+    // compatibility
     av_dict_set(&opts, "movflags", "faststart", 0);
   }
 
@@ -707,15 +730,18 @@ static asciichat_error_t encoder_open_output(ffmpeg_encoder_t *enc, const char *
 }
 
 static void encoder_set_snapshot_frame_duration(ffmpeg_encoder_t *enc) {
-  // Now that stream->time_base is set, calculate estimated frame duration for snapshot mode
+  // Now that stream->time_base is set, calculate estimated frame duration for
+  // snapshot mode
   bool snapshot_mode_after_header = GET_OPTION(snapshot_mode);
   double snapshot_delay_after_header = GET_OPTION(snapshot_delay);
   if (snapshot_mode_after_header && enc->estimated_frame_count > 0 && snapshot_delay_after_header > 0) {
     // Each frame should span: snapshot_delay / estimated_frame_count seconds
-    // In stream time_base units: (snapshot_delay * time_base.den) / estimated_frame_count
+    // In stream time_base units: (snapshot_delay * time_base.den) /
+    // estimated_frame_count
     enc->estimated_frame_duration = (int64_t)((snapshot_delay_after_header * (double)enc->stream->time_base.den) / enc->estimated_frame_count);
     log_debug("Calculated estimated_frame_duration=%lld time_base units "
-              "for snapshot mode (snapshot_delay=%.2f, estimated_frames=%d, time_base=%d/%d)",
+              "for snapshot mode (snapshot_delay=%.2f, estimated_frames=%d, "
+              "time_base=%d/%d)",
               (long long)enc->estimated_frame_duration, snapshot_delay_after_header, enc->estimated_frame_count, enc->stream->time_base.num, enc->stream->time_base.den);
   }
 }
@@ -732,7 +758,8 @@ asciichat_error_t ffmpeg_encoder_create_scaled(const char *output_path, int sour
   if (strcmp(output_path, "pipe:") == 0)
     output_path = "-";
   // Codec workers can log after LOG_IO restores the process descriptors.
-  // The session logger routes diagnostics to stderr when binary stdout is active.
+  // The session logger routes diagnostics to stderr when binary stdout is
+  // active.
   if (strcmp(output_path, "-") == 0)
     av_log_set_callback(encoder_log_callback);
 
@@ -821,7 +848,8 @@ asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc, const uint8_
   uint8_t *data[1] = {(uint8_t *)rgb};
   int linesize[1] = {pitch};
 
-  // Encoders may retain references to earlier frames for motion or transparency detection.
+  // Encoders may retain references to earlier frames for motion or transparency
+  // detection.
   if (av_frame_make_writable(enc->frame_encoded) < 0)
     return SET_ERRNO(ERROR_MEMORY, "ffmpeg: cannot make video frame writable");
 
@@ -842,7 +870,8 @@ asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc, const uint8_
     log_info("frame 0, snapshot_mode=%d", snapshot_mode);
   }
 
-  // Use FPS-based frame duration (snapshot mode adjusts total duration in destroy())
+  // Use FPS-based frame duration (snapshot mode adjusts total duration in
+  // destroy())
   frame_duration = enc->codec_ctx->time_base.den / (enc->codec_ctx->time_base.num * enc->fps);
 
   enc->frame_encoded->duration = frame_duration;
@@ -851,7 +880,9 @@ asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc, const uint8_
   if (snapshot_mode) {
     uint64_t frame_dur_ms = (enc->previous_captured_ns > 0) ? (captured_ns - enc->previous_captured_ns) / 1000000 : 0;
     if (enc->frame_count <= 2) {
-      log_info("ffmpeg: frame %d SET duration=%lld units (%.3fms since last, codec_base=1/%d)", enc->frame_count, (long long)frame_duration, (double)frame_dur_ms, enc->codec_ctx->time_base.den);
+      log_info("ffmpeg: frame %d SET duration=%lld units (%.3fms since last, "
+               "codec_base=1/%d)",
+               enc->frame_count, (long long)frame_duration, (double)frame_dur_ms, enc->codec_ctx->time_base.den);
     }
     enc->previous_captured_ns = captured_ns;
   }
@@ -863,8 +894,8 @@ asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc, const uint8_
   int64_t pts_from_timestamp = (int64_t)((elapsed_ns * (uint64_t)enc->fps) / 1000000000ULL);
 
   // Normal file rendering is constant-frame-rate. Wall-clock capture timestamps
-  // include scheduler jitter and can create gaps or duplicate PTS values, so use
-  // the encoded frame index for exact N / FPS duration. File snapshots with
+  // include scheduler jitter and can create gaps or duplicate PTS values, so
+  // use the encoded frame index for exact N / FPS duration. File snapshots with
   // audio use this same timeline, excluding capture initialization delays.
   // Live sources preserve wall-clock gaps between received frames.
   if ((!snapshot_mode || enc->has_audio_stream) && !enc->live_timing) {
@@ -877,9 +908,10 @@ asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc, const uint8_
     extern uint64_t g_snapshot_actual_duration_ms;
     extern uint64_t g_snapshot_last_capture_elapsed_ns;
     if (g_snapshot_actual_duration_ms > 0) {
-      // Distribute frames linearly based on their capture timestamp relative to total duration
-      // pts = (frame_elapsed_ns / total_elapsed_ns) * actual_duration_sec * fps
-      // This ensures frame 0 is at 0s and last frame is at actual_duration_sec
+      // Distribute frames linearly based on their capture timestamp relative to
+      // total duration pts = (frame_elapsed_ns / total_elapsed_ns) *
+      // actual_duration_sec * fps This ensures frame 0 is at 0s and last frame
+      // is at actual_duration_sec
       double actual_duration_sec = (double)g_snapshot_actual_duration_ms / 1000.0;
       double total_elapsed_sec = (double)g_snapshot_last_capture_elapsed_ns / (double)NS_PER_SEC_INT;
 
@@ -887,12 +919,15 @@ asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc, const uint8_
         double frame_fraction = (double)elapsed_ns / (double)g_snapshot_last_capture_elapsed_ns;
         double target_pts_sec = frame_fraction * actual_duration_sec;
         int64_t pts_before = pts_from_timestamp;
-        // Convert target seconds to time_base units: pts = target_sec * time_base.den / time_base.num
+        // Convert target seconds to time_base units: pts = target_sec *
+        // time_base.den / time_base.num
         pts_from_timestamp = (int64_t)(target_pts_sec * (double)enc->codec_ctx->time_base.den / (double)enc->codec_ctx->time_base.num);
 
         if (enc->frame_count < 3 || enc->frame_count % 10 == 0) {
-          log_debug("ffmpeg: snapshot frame %d: PTS distributed (before=%lld, after=%lld, sec=%lld->%lld, frac=%.3f)", enc->frame_count, (long long)pts_before, (long long)pts_from_timestamp,
-                    (long long)((double)pts_before * enc->codec_ctx->time_base.num / enc->codec_ctx->time_base.den), (long long)target_pts_sec, frame_fraction);
+          log_debug("ffmpeg: snapshot frame %d: PTS distributed (before=%lld, "
+                    "after=%lld, sec=%lld->%lld, frac=%.3f)",
+                    enc->frame_count, (long long)pts_before, (long long)pts_from_timestamp, (long long)((double)pts_before * enc->codec_ctx->time_base.num / enc->codec_ctx->time_base.den),
+                    (long long)target_pts_sec, frame_fraction);
         }
       }
     }
@@ -927,8 +962,8 @@ asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc, const uint8_
 
     write_frame_pkt_count++;
 
-    // Set packet duration in codec time base (duration of one frame at target FPS)
-    // This ensures proper stream duration calculation
+    // Set packet duration in codec time base (duration of one frame at target
+    // FPS) This ensures proper stream duration calculation
     if (enc->pkt->duration == 0) {
       enc->pkt->duration = enc->codec_ctx->time_base.den / (enc->codec_ctx->time_base.num * enc->fps);
     }
@@ -936,24 +971,29 @@ asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc, const uint8_
     av_packet_rescale_ts(enc->pkt, enc->codec_ctx->time_base, enc->stream->time_base);
     enc->pkt->stream_index = enc->stream->index;
 
-    // In snapshot mode, apply adjusted duration if snapshot_actual_duration is set
-    // This happens when we get the actual duration from the capture thread
+    // In snapshot mode, apply adjusted duration if snapshot_actual_duration is
+    // set This happens when we get the actual duration from the capture thread
     bool is_snapshot_mode = GET_OPTION(snapshot_mode);
     if (is_snapshot_mode && !enc->has_audio_stream && enc->snapshot_actual_duration > 0 && enc->frame_count > 0) {
       int64_t adjusted_dur = (int64_t)((enc->snapshot_actual_duration * enc->stream->time_base.den) / enc->frame_count);
       // Only apply if it's significantly different from the default
       if (adjusted_dur > enc->pkt->duration * 2) {
         enc->pkt->duration = adjusted_dur;
-        log_debug("ffmpeg: write_frame packet %d duration adjusted to %lld units based on actual duration", write_frame_pkt_count, (long long)enc->pkt->duration);
+        log_debug("ffmpeg: write_frame packet %d duration adjusted to %lld "
+                  "units based on actual duration",
+                  write_frame_pkt_count, (long long)enc->pkt->duration);
       }
     } else if (!is_snapshot_mode && write_frame_pkt_count < 3) {
-      log_debug("ffmpeg: write_frame pkt %d, duration=%lld, snapshot_mode=%d, actual_dur=%.2f, frame_count=%d", write_frame_pkt_count, (long long)enc->pkt->duration, is_snapshot_mode,
-                enc->snapshot_actual_duration, enc->frame_count);
+      log_debug("ffmpeg: write_frame pkt %d, duration=%lld, snapshot_mode=%d, "
+                "actual_dur=%.2f, frame_count=%d",
+                write_frame_pkt_count, (long long)enc->pkt->duration, is_snapshot_mode, enc->snapshot_actual_duration, enc->frame_count);
     }
 
     if (write_frame_pkt_count <= 2 || write_frame_pkt_count >= 16) {
-      log_debug_every(US_PER_SEC_INT, "ffmpeg: write_frame pkt %d with final duration=%lld (%.6f sec in stream time_base), total frames=%d", write_frame_pkt_count, (long long)enc->pkt->duration,
-                      (double)enc->pkt->duration / enc->stream->time_base.den, enc->frame_count);
+      log_debug_every(US_PER_SEC_INT,
+                      "ffmpeg: write_frame pkt %d with final duration=%lld "
+                      "(%.6f sec in stream time_base), total frames=%d",
+                      write_frame_pkt_count, (long long)enc->pkt->duration, (double)enc->pkt->duration / enc->stream->time_base.den, enc->frame_count);
     }
 
     ret = av_interleaved_write_frame(enc->fmt_ctx, enc->pkt);
@@ -1059,12 +1099,13 @@ void ffmpeg_encoder_set_snapshot_actual_duration(ffmpeg_encoder_t *enc, double a
     return;
   enc->snapshot_actual_duration = actual_duration_sec;
 
-  // If we already have frame count, we can calculate the adjusted packet duration now
-  // This will be used for any remaining frames and during flush
+  // If we already have frame count, we can calculate the adjusted packet
+  // duration now This will be used for any remaining frames and during flush
   if (enc->frame_count > 0 && actual_duration_sec > 0) {
-    // Calculate the packet duration that would make all frames fit in actual_duration_sec
-    // packet_duration_units = (actual_duration_sec * time_base.den) / frame_count
-    // This is only a starting point - the actual duration might be different if more frames are captured
+    // Calculate the packet duration that would make all frames fit in
+    // actual_duration_sec packet_duration_units = (actual_duration_sec *
+    // time_base.den) / frame_count This is only a starting point - the actual
+    // duration might be different if more frames are captured
     log_debug("%.3f sec with %d frames so far", actual_duration_sec, enc->frame_count);
   } else {
     log_info("Setting duration to %.3f seconds (already encoded %d frames)", actual_duration_sec, enc->frame_count);
@@ -1121,12 +1162,15 @@ static void encoder_log_snapshot_duration(const ffmpeg_encoder_t *enc) {
   double snapshot_delay = GET_OPTION(snapshot_delay);
 
   if (snapshot_mode && !enc->has_audio_stream && !enc->live_timing && enc->frame_count > 0 && snapshot_delay > 0) {
-    // Calculate output FPS that distributes frames across snapshot_delay seconds
-    // output_fps = frame_count / snapshot_delay
-    // packet_duration (in stream time_base) = stream_time_base.den / output_fps
-    //                                        = (stream_time_base.den * snapshot_delay) / frame_count
+    // Calculate output FPS that distributes frames across snapshot_delay
+    // seconds output_fps = frame_count / snapshot_delay packet_duration (in
+    // stream time_base) = stream_time_base.den / output_fps
+    //                                        = (stream_time_base.den *
+    //                                        snapshot_delay) / frame_count
     adjusted_packet_duration = (int64_t)((snapshot_delay * enc->stream->time_base.den) / enc->frame_count);
-    log_info("Snapshot mode - adjusting packet durations for %d frames over %.2f seconds", enc->frame_count, snapshot_delay);
+    log_info("Snapshot mode - adjusting packet durations for %d frames over "
+             "%.2f seconds",
+             enc->frame_count, snapshot_delay);
     log_debug("  Adjusted packet duration: %lld units (%.6f seconds per frame)", (long long)adjusted_packet_duration, (double)adjusted_packet_duration / enc->stream->time_base.den);
   }
 }
@@ -1197,54 +1241,68 @@ static void encoder_set_stream_duration(ffmpeg_encoder_t *enc) {
     if (snapshot_mode && !enc->has_audio_stream && !enc->live_timing) {
       extern uint64_t g_snapshot_actual_duration_ms;
       double snapshot_delay = GET_OPTION(snapshot_delay);
-      // Use actual capture elapsed time if available, otherwise use snapshot_delay
-      // This ensures frames are distributed across the correct time window
+      // Use actual capture elapsed time if available, otherwise use
+      // snapshot_delay This ensures frames are distributed across the correct
+      // time window
       double actual_capture_duration = g_snapshot_actual_duration_ms / 1000.0;
       double effective_duration = (actual_capture_duration > 0) ? actual_capture_duration : snapshot_delay;
 
-      // In snapshot mode with wall-clock timing, the video duration should equal the actual elapsed time
-      // duration_seconds = effective_duration
+      // In snapshot mode with wall-clock timing, the video duration should
+      // equal the actual elapsed time duration_seconds = effective_duration
       // duration_time_base_units = effective_duration * time_base.den
       duration = (int64_t)(effective_duration * enc->stream->time_base.den);
 
-      // Calculate what the frame durations should be to sum to effective_duration
-      // This ensures FFmpeg plays the captured frames across the full effective_duration
-      // effective_frame_duration = effective_duration / frame_count (seconds per frame)
+      // Calculate what the frame durations should be to sum to
+      // effective_duration This ensures FFmpeg plays the captured frames across
+      // the full effective_duration effective_frame_duration =
+      // effective_duration / frame_count (seconds per frame)
       int64_t effective_frame_duration = (int64_t)((effective_duration / (double)enc->frame_count) * enc->stream->time_base.den);
 
-      log_info("Snapshot mode - snapshot_delay=%.2f, frames=%d, output_duration=%.2f sec", snapshot_delay, enc->frame_count, effective_duration);
+      log_info("Snapshot mode - snapshot_delay=%.2f, frames=%d, "
+               "output_duration=%.2f sec",
+               snapshot_delay, enc->frame_count, effective_duration);
       log_debug("  Using effective_duration=%.2f seconds for output", effective_duration);
-      log_debug("  stream->time_base=%d/%d, effective frame duration=%lld time_base units", enc->stream->time_base.num, enc->stream->time_base.den, (long long)effective_frame_duration);
+      log_debug("  stream->time_base=%d/%d, effective frame duration=%lld "
+                "time_base units",
+                enc->stream->time_base.num, enc->stream->time_base.den, (long long)effective_frame_duration);
       log_debug("  (each frame should span %.3f seconds to total %.2f seconds)", effective_duration / (double)enc->frame_count, effective_duration);
 
-      log_info("Setting stream->duration=%lld (effective_duration=%.3f, time_base=%d/%d, "
+      log_info("Setting stream->duration=%lld (effective_duration=%.3f, "
+               "time_base=%d/%d, "
                "equiv=%.3f sec)",
                (long long)duration, effective_duration, enc->stream->time_base.num, enc->stream->time_base.den, (double)duration * enc->stream->time_base.num / enc->stream->time_base.den);
     } else {
       // Normal mode: calculate duration from frame count and FPS
       // time_base = 1 / time_base.den seconds per unit
       // Each frame is 1/fps seconds, so duration = frame_count / fps seconds
-      // In time base units: duration = (frame_count / fps) * time_base.den = frame_count * time_base.den / fps
+      // In time base units: duration = (frame_count / fps) * time_base.den =
+      // frame_count * time_base.den / fps
       duration = (enc->live_timing ? enc->last_video_pts + 1 : (int64_t)enc->frame_count) * enc->stream->time_base.den / enc->fps;
-      log_debug("Normal mode - Set stream duration=%lld (frames=%d, fps=%d, time_base=%d/%d)", (long long)duration, enc->frame_count, enc->fps, 1, enc->stream->time_base.den);
+      log_debug("Normal mode - Set stream duration=%lld (frames=%d, fps=%d, "
+                "time_base=%d/%d)",
+                (long long)duration, enc->frame_count, enc->fps, 1, enc->stream->time_base.den);
     }
     enc->stream->duration = duration;
 
-    // Each frame was encoded with FPS-based duration, but snapshot mode needs them distributed
-    // across the actual capture duration. Since we can't change past frame durations, we extend
-    // the last frame's duration to make the sum equal the desired total.
+    // Each frame was encoded with FPS-based duration, but snapshot mode needs
+    // them distributed across the actual capture duration. Since we can't
+    // change past frame durations, we extend the last frame's duration to make
+    // the sum equal the desired total.
     if (snapshot_mode) {
-      // Calculate sum of all frame durations (each frame currently has the same FPS-based duration)
+      // Calculate sum of all frame durations (each frame currently has the same
+      // FPS-based duration)
       int64_t current_total_duration = enc->video_pts; // This is the sum of all frame durations so far
       int64_t desired_duration = duration;
 
-      // The last frame needs to be extended to: desired - (sum of all other frames)
-      // This ensures the video plays for exactly the snapshot_delay duration
+      // The last frame needs to be extended to: desired - (sum of all other
+      // frames) This ensures the video plays for exactly the snapshot_delay
+      // duration
       int64_t last_frame_extension = desired_duration - current_total_duration;
 
       if (last_frame_extension > 0) {
-        // We need to extend the last frame. But we can't modify it directly after encoding.
-        // Instead, the muxer will use stream->duration as the authoritative source.
+        // We need to extend the last frame. But we can't modify it directly
+        // after encoding. Instead, the muxer will use stream->duration as the
+        // authoritative source.
         log_debug("Last frame would need extension of %lld units to reach total %lld "
                   "(currently %lld)",
                   (long long)last_frame_extension, (long long)desired_duration, (long long)current_total_duration);
@@ -1290,7 +1348,8 @@ static void encoder_free(ffmpeg_encoder_t *enc) {
   av_frame_free(&enc->frame);
   av_frame_free(&enc->frame_encoded);
 
-  // Cleanup audio resources (capture any remaining FFmpeg logs from codec cleanup)
+  // Cleanup audio resources (capture any remaining FFmpeg logs from codec
+  // cleanup)
   if (enc->has_audio_stream) {
     swr_free(&enc->audio_swr_ctx);
     av_frame_free(&enc->audio_frame);

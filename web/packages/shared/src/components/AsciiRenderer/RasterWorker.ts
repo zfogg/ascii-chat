@@ -50,10 +50,12 @@ export class RasterWorker {
       return;
     }
     this.inFlight++;
-    this.worker.postMessage({
-      ...request,
-      clientLikeKind: this.clientLikeKind,
-    } satisfies RasterWorkerRequest);
+    this.worker.postMessage(
+      {
+        ...request,
+        clientLikeKind: this.clientLikeKind,
+      } satisfies RasterWorkerRequest,
+    );
   }
   close(): void {
     this.closed = true;

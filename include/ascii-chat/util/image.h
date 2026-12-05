@@ -1,7 +1,8 @@
 /**
  * @file util/image.h
  * @ingroup util
- * @brief 🖼️ Safe overflow-checked buffer size calculations for images and video frames
+ * @brief 🖼️ Safe overflow-checked buffer size calculations for images and video
+ * frames
  *
  * Provides helpers for calculating buffer sizes with proper overflow detection.
  * All functions return error codes and set errno for detailed error context.
@@ -9,9 +10,9 @@
 
 #pragma once
 
+#include "../asciichat_errno.h"
 #include <stddef.h>
 #include <stdint.h>
-#include "../asciichat_errno.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -27,7 +28,8 @@ extern "C" {
  * Safe wrapper for: pixel_count = width * height
  * Prevents integer overflow by checking before multiplication
  */
-asciichat_error_t image_calc_pixel_count(size_t width, size_t height, size_t *out_pixel_count);
+asciichat_error_t image_calc_pixel_count(size_t width, size_t height,
+                                         size_t *out_pixel_count);
 
 /**
  * @brief Calculate pixel buffer size with overflow checking
@@ -39,7 +41,9 @@ asciichat_error_t image_calc_pixel_count(size_t width, size_t height, size_t *ou
  * Safe wrapper for: size = pixel_count * bytes_per_pixel
  * Prevents integer overflow by checking before multiplication
  */
-asciichat_error_t image_calc_pixel_buffer_size(size_t pixel_count, size_t bytes_per_pixel, size_t *out_size);
+asciichat_error_t image_calc_pixel_buffer_size(size_t pixel_count,
+                                               size_t bytes_per_pixel,
+                                               size_t *out_size);
 
 /**
  * @brief Calculate total RGB buffer size from dimensions
@@ -51,7 +55,8 @@ asciichat_error_t image_calc_pixel_buffer_size(size_t pixel_count, size_t bytes_
  * Convenience function for RGB images (3 bytes per pixel).
  * Safe wrapper for: size = width * height * 3
  */
-asciichat_error_t image_calc_rgb_size(size_t width, size_t height, size_t *out_size);
+asciichat_error_t image_calc_rgb_size(size_t width, size_t height,
+                                      size_t *out_size);
 
 /**
  * @brief Calculate combined size of image struct + pixel buffer
@@ -65,7 +70,10 @@ asciichat_error_t image_calc_rgb_size(size_t width, size_t height, size_t *out_s
  * Used for pool allocations where struct and pixels are contiguous.
  * Safe calculation of: struct_size + (width * height * bytes_per_pixel)
  */
-asciichat_error_t image_calc_total_allocation(size_t width, size_t height, size_t struct_size, size_t bytes_per_pixel, size_t *out_size);
+asciichat_error_t image_calc_total_allocation(size_t width, size_t height,
+                                              size_t struct_size,
+                                              size_t bytes_per_pixel,
+                                              size_t *out_size);
 
 /**
  * @brief Validate image dimensions (non-zero, within limits)

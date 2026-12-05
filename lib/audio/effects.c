@@ -122,7 +122,8 @@ void noise_gate_set_params(noise_gate_t *gate, float threshold, uint64_t attack_
   gate->hysteresis = hysteresis;
 
   // Calculate coefficients for envelope follower
-  // Using exponential moving average: coeff = 1 - exp(-1 / (time_s * sample_rate))
+  // Using exponential moving average: coeff = 1 - exp(-1 / (time_s *
+  // sample_rate))
   float attack_s = (float)attack_ns / (float)NS_PER_SEC;
   float release_s = (float)release_ns / (float)NS_PER_SEC;
   gate->attack_coeff = 1.0f - expf(-1.0f / (attack_s * gate->sample_rate + 1e-12f));

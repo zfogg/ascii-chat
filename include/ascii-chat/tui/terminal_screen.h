@@ -13,11 +13,11 @@
 #pragma once
 
 #include <ascii-chat/tui/controller.h>
+#include <ascii-chat/ui/frame_buffer.h>
+#include <libplatform/terminal.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <libplatform/terminal.h>
-#include <ascii-chat/ui/frame_buffer.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -30,18 +30,22 @@ typedef struct session_log_buffer session_log_buffer_t;
  * @brief Configuration for terminal screen rendering
  * @brief Callback to render the fixed header portion of the screen
  *
- * @param buf Frame buffer to write header content into (via frame_buffer_printf, etc.)
+ * @param buf Frame buffer to write header content into (via
+ * frame_buffer_printf, etc.)
  * @param term_size Current physical terminal dimensions
  * @param user_data Caller-provided context data
  *
  * The callback should:
- * - Append exactly the number of lines specified in terminal_screen_config_t.fixed_header_lines
+ * - Append exactly the number of lines specified in
+ * terminal_screen_config_t.fixed_header_lines
  * - Use display_width() to ensure lines don't exceed term_size.cols
  * - Write to buf parameter (frame_buffer_printf, frame_buffer_append)
  * - NOT clear the screen (terminal_screen_render does that)
  * - NOT print the final newline if it would be line N+1 (causes scroll)
  */
-typedef void (*terminal_screen_header_fn)(frame_buffer_t *buf, terminal_size_t term_size, void *user_data);
+typedef void (*terminal_screen_header_fn)(frame_buffer_t *buf,
+                                          terminal_size_t term_size,
+                                          void *user_data);
 
 /**
  * @brief Configuration for terminal screen rendering
@@ -51,11 +55,12 @@ typedef struct {
   int output_fd;
   size_t user_data_size;
   int minimum_cols;
-  int fixed_header_lines;                  ///< How many lines the header takes (e.g., 4 for status, 8 for splash)
+  int fixed_header_lines; ///< How many lines the header takes (e.g., 4 for
+                          ///< status, 8 for splash)
   terminal_screen_header_fn render_header; ///< Callback to draw header content
   void *user_data;                         ///< Passed to render_header callback
-  bool hide_cursor;                        ///< Hide cursor while this screen owns the terminal
-  bool show_logs;                          ///< Whether to show log feed below header
+  bool hide_cursor; ///< Hide cursor while this screen owns the terminal
+  bool show_logs;   ///< Whether to show log feed below header
 } terminal_screen_config_t;
 
 /**
@@ -78,15 +83,17 @@ typedef struct {
  */
 void terminal_screen_render(const terminal_screen_config_t *config);
 /** Compose the existing status/splash UI without terminal I/O. */
-void terminal_screen_compose(frame_buffer_t *output, terminal_size_t size, const terminal_screen_config_t *config, session_log_buffer_t *logs);
+void terminal_screen_compose(frame_buffer_t *output, terminal_size_t size,
+                             const terminal_screen_config_t *config,
+                             session_log_buffer_t *logs);
 
 /**
  * @brief Clean up terminal screen resources
  *
- * Destroys the internal static frame buffer allocated by terminal_screen_render().
- * Call at program exit or when terminal screen rendering is no longer needed.
- * If a render is active, destruction is deferred until that render returns;
- * cleanup never waits for blocked terminal output.
+ * Destroys the internal static frame buffer allocated by
+ * terminal_screen_render(). Call at program exit or when terminal screen
+ * rendering is no longer needed. If a render is active, destruction is deferred
+ * until that render returns; cleanup never waits for blocked terminal output.
  */
 void terminal_screen_cleanup(void);
 
@@ -131,13 +138,15 @@ session_log_buffer_t *terminal_screen_get_log_buffer(void);
  * @param fd File descriptor (STDOUT_FILENO for TTY, STDERR_FILENO for piped)
  *
  * Configures where splash and status screens write their output.
- * Should be called before terminal_screen_render() to control output destination.
+ * Should be called before terminal_screen_render() to control output
+ * destination.
  */
 void terminal_screen_set_output_fd(int fd);
 
 /** Handle a key while the live log viewer owns the terminal. */
 bool terminal_screen_logs_handle_key(int key);
-/** Browser/embedded sessions supply their own viewport instead of a native controller. */
+/** Browser/embedded sessions supply their own viewport instead of a native
+ * controller. */
 bool terminal_screen_logs_handle_key_sized(int key, terminal_size_t size);
 /** Reset the retained log-viewer position when the viewer is closed. */
 void terminal_screen_logs_reset(void);
@@ -146,7 +155,9 @@ size_t terminal_screen_logs_offset(void);
 /** Clamp the retained position after the available history changes. */
 void terminal_screen_logs_set_offset(size_t rows);
 /** Retain the selected history row while new entries arrive, then clamp it. */
-size_t terminal_screen_logs_retain_position(uint64_t tail_sequence, size_t appended_rows, size_t maximum_offset);
+size_t terminal_screen_logs_retain_position(uint64_t tail_sequence,
+                                            size_t appended_rows,
+                                            size_t maximum_offset);
 /** Sequence number at the live tail from the previous composition. */
 uint64_t terminal_screen_logs_last_tail_sequence(void);
 /** True while the log-viewer's own shortcut dialog is displayed. */
@@ -155,7 +166,8 @@ bool terminal_screen_logs_help_open(void);
 bool terminal_screen_logs_help_too_small(void);
 
 /** Recompose log-viewer help above modal error notifications. */
-void terminal_screen_logs_render_help(frame_buffer_t *output, terminal_size_t size);
+void terminal_screen_logs_render_help(frame_buffer_t *output,
+                                      terminal_size_t size);
 
 #ifdef __cplusplus
 }

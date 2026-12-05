@@ -12,47 +12,52 @@
 #define OPTIONS_COLORSCHEME_TEMP_BUFFER_SIZE 128
 #define OPTIONS_COLORSCHEME_TOML_CONTENT_BUFFER_SIZE 8192
 
-#include <defer.h>
-#include <ascii-chat/options/colorscheme.h>
-#include <ascii-chat/util/string.h>
+#include <ascii-chat-deps/tomlc17/src/tomlc17.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/debug/named.h>
-#include <libplatform/terminal.h>
-#include <util/string.h>
+#include <ascii-chat/options/colorscheme.h>
+#include <ascii-chat/tui/controller.h>
+#include <ascii-chat/util/string.h>
 #include <ascii-chat/video/terminal/ansi.h>
-#include <sys/stat.h>
+#include <defer.h>
 #include <libplatform/filesystem.h>
+#include <libplatform/keyboard.h>
 #include <libplatform/lifecycle.h>
-#include <ascii-chat-deps/tomlc17/src/tomlc17.h>
-#include <string.h>
-#include <stdlib.h>
-#include <stdio.h>
+#include <libplatform/terminal.h>
 #include <limits.h>
 #include <stdatomic.h>
-#include <libplatform/keyboard.h>
-#include <ascii-chat/tui/controller.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <util/string.h>
 
 /* ============================================================================
  * Global State
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static color_scheme_t g_active_scheme = {0};
 static _Atomic uint64_t g_scheme_revision = 1;
 static lifecycle_t g_colorscheme_lifecycle = LIFECYCLE_INIT;
 
-/* Mutex for color scheme compilation - used by both colorscheme.c and logging.c */
-/* Must be statically initialized with PTHREAD_MUTEX_INITIALIZER to avoid deadlock
- * EXCEPTION: Emscripten/WASM with pthreads doesn't support static mutex initialization properly,
- * so we initialize it explicitly in colorscheme_init() like Windows. */
+/* Mutex for color scheme compilation - used by both colorscheme.c and logging.c
+ */
+/* Must be statically initialized with PTHREAD_MUTEX_INITIALIZER to avoid
+ * deadlock EXCEPTION: Emscripten/WASM with pthreads doesn't support static
+ * mutex initialization properly, so we initialize it explicitly in
+ * colorscheme_init() like Windows. */
 #if defined(_WIN32) || defined(__EMSCRIPTEN__)
-mutex_t g_colorscheme_mutex = {.impl = {0}, .name = NULL}; /* Windows CRITICAL_SECTION or Emscripten pthread_mutex_t - initialized in colorscheme_init() */
+mutex_t g_colorscheme_mutex = {.impl = {0}, .name = NULL}; /* Windows CRITICAL_SECTION or Emscripten pthread_mutex_t -
+                                                              initialized in colorscheme_init() */
 #else
 mutex_t g_colorscheme_mutex = {.impl = PTHREAD_MUTEX_INITIALIZER, .name = NULL}; /* POSIX pthread_mutex_t */
 #endif
 
 /* ============================================================================
  * Built-In Color Schemes
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Pastel color scheme (default ascii-chat theme)
@@ -258,7 +263,8 @@ static const color_scheme_t *BUILTIN_SCHEMES[] = {&PASTEL_SCHEME, &NORD_SCHEME, 
 
 /* ============================================================================
  * Internal Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Find a built-in scheme by name
@@ -283,18 +289,21 @@ static const color_scheme_t *find_builtin_scheme(const char *name) {
 
 /* ============================================================================
  * Public API: Initialization
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t colorscheme_init(void) {
   if (lifecycle_is_initialized(&g_colorscheme_lifecycle)) {
     return ASCIICHAT_OK;
   }
 
-  /* NOTE: Mutex is already statically initialized on POSIX with PTHREAD_MUTEX_INITIALIZER.
-   * On Windows and Emscripten/WASM, we initialize it here. Do NOT call mutex_init() on native POSIX
-   * because double-initialization of pthread_mutex_t causes undefined behavior and deadlocks.
-   * Emscripten with pthreads requires explicit initialization because PTHREAD_MUTEX_INITIALIZER
-   * doesn't work correctly in threaded WASM builds. */
+  /* NOTE: Mutex is already statically initialized on POSIX with
+   * PTHREAD_MUTEX_INITIALIZER. On Windows and Emscripten/WASM, we initialize it
+   * here. Do NOT call mutex_init() on native POSIX because
+   * double-initialization of pthread_mutex_t causes undefined behavior and
+   * deadlocks. Emscripten with pthreads requires explicit initialization
+   * because PTHREAD_MUTEX_INITIALIZER doesn't work correctly in threaded WASM
+   * builds. */
 #if defined(_WIN32) || defined(__EMSCRIPTEN__)
   static bool mutex_initialized = false;
   if (!mutex_initialized) {
@@ -320,7 +329,8 @@ asciichat_error_t colorscheme_init(void) {
   /* Mark as initialized */
   lifecycle_init(&g_colorscheme_lifecycle, "colorscheme");
 #if !defined(_WIN32) && !defined(__EMSCRIPTEN__)
-  // Register the statically initialized mutex without initializing its pthread storage again.
+  // Register the statically initialized mutex without initializing its pthread
+  // storage again.
   g_colorscheme_mutex.name = NAMED_REGISTER_MUTEX(&g_colorscheme_mutex, "colorscheme", NULL);
 #endif
 
@@ -365,10 +375,11 @@ void colorscheme_destroy(void) {
 
   mutex_unlock(&g_colorscheme_mutex);
 
-  /* NOTE: Do NOT call mutex_destroy() on native POSIX because the mutex is statically
-   * initialized with PTHREAD_MUTEX_INITIALIZER. Destroying a statically-initialized
-   * mutex is undefined behavior. On Windows and Emscripten, we must destroy the mutex
-   * because it was explicitly initialized in colorscheme_init(). */
+  /* NOTE: Do NOT call mutex_destroy() on native POSIX because the mutex is
+   * statically initialized with PTHREAD_MUTEX_INITIALIZER. Destroying a
+   * statically-initialized mutex is undefined behavior. On Windows and
+   * Emscripten, we must destroy the mutex because it was explicitly initialized
+   * in colorscheme_init(). */
 #if defined(_WIN32) || defined(__EMSCRIPTEN__)
   mutex_destroy(&g_colorscheme_mutex);
 #endif
@@ -376,7 +387,8 @@ void colorscheme_destroy(void) {
 
 /* ============================================================================
  * Public API: Scheme Management
- * ============================================================================ */
+ * ============================================================================
+ */
 
 const color_scheme_t *colorscheme_get_active_scheme(void) {
   if (!lifecycle_is_initialized(&g_colorscheme_lifecycle)) {
@@ -520,7 +532,8 @@ asciichat_error_t colorscheme_load_from_file(const char *path, color_scheme_t *s
 
 /* ============================================================================
  * Public API: Color Conversion
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t parse_hex_color(const char *hex, uint8_t *r, uint8_t *g, uint8_t *b) {
   if (!hex || !r || !g || !b) {
@@ -556,9 +569,9 @@ asciichat_error_t parse_hex_color(const char *hex, uint8_t *r, uint8_t *g, uint8
   return ASCIICHAT_OK;
 }
 
-/* Note: rgb_to_16color() and rgb_to_256color() are already defined in lib/video/ansi_fast.c
- * We use those definitions instead of duplicating them here.
- * External declarations from ansi_fast.h are used above. */
+/* Note: rgb_to_16color() and rgb_to_256color() are already defined in
+ * lib/video/ansi_fast.c We use those definitions instead of duplicating them
+ * here. External declarations from ansi_fast.h are used above. */
 
 void rgb_to_truecolor_ansi(uint8_t r, uint8_t g, uint8_t b, char *buf, size_t size) {
   if (!buf || size < 20)
@@ -568,7 +581,8 @@ void rgb_to_truecolor_ansi(uint8_t r, uint8_t g, uint8_t b, char *buf, size_t si
 
 /* ============================================================================
  * Public API: Scheme Compilation
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t colorscheme_compile_scheme(const color_scheme_t *scheme, terminal_color_mode_t mode, terminal_background_t background, compiled_color_scheme_t *compiled) {
   if (!scheme || !compiled) {
@@ -580,7 +594,8 @@ asciichat_error_t colorscheme_compile_scheme(const color_scheme_t *scheme, termi
 
   /* Free any previously compiled strings before recompiling */
   /* This prevents memory leaks when the color scheme is recompiled */
-  /* Only cleanup if we've actually compiled before (codes_16[0] != NULL means already compiled) */
+  /* Only cleanup if we've actually compiled before (codes_16[0] != NULL means
+   * already compiled) */
   if (compiled->codes_16[0] != NULL) {
     colorscheme_cleanup_compiled(compiled);
   } else {
@@ -661,7 +676,8 @@ asciichat_error_t colorscheme_compile_scheme(const color_scheme_t *scheme, termi
 
 /* ============================================================================
  * Public API: Export
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t colorscheme_export_scheme(const char *scheme_name, const char *file_path) {
   if (!scheme_name) {
@@ -727,13 +743,14 @@ asciichat_error_t colorscheme_export_scheme(const char *scheme_name, const char 
 
 /* ============================================================================
  * Terminal Theme Detection
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Detect the user's terminal theme (dark or light background)
  *
- * Determines the terminal's color background theme to adapt color schemes accordingly.
- * The detection uses a priority-based approach:
+ * Determines the terminal's color background theme to adapt color schemes
+ * accordingly. The detection uses a priority-based approach:
  * 1. Environment variable override (TERM_BACKGROUND="light" or "dark")
  * 2. Automatic detection via terminal_has_dark_background():
  *    - OSC 11 escape query with luminance calculation (modern terminals)
@@ -754,14 +771,16 @@ terminal_background_t detect_terminal_background(void) {
   }
 
   /* Method 2: Use terminal_has_dark_background() for automatic theme detection
-   * This checks OSC 11 background color, environment variables, and terminal type */
+   * This checks OSC 11 background color, environment variables, and terminal
+   * type */
   bool is_dark = terminal_has_dark_background();
   return is_dark ? TERM_BACKGROUND_DARK : TERM_BACKGROUND_LIGHT;
 }
 
 /* ============================================================================
  * Early Color Scheme Loading (called from main() before log_init)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Scan argv for --color-scheme option (quick parse, no validation)
@@ -784,10 +803,12 @@ static const char *find_cli_color_scheme(int argc, const char *const argv[]) {
 /**
  * @brief Load color scheme from config files (checks multiple locations)
  * @param scheme Pointer to store loaded scheme
- * @return ASCIICHAT_OK if loaded from any location, ERROR_NOT_FOUND if none found
+ * @return ASCIICHAT_OK if loaded from any location, ERROR_NOT_FOUND if none
+ * found
  *
  * Attempts to load user's custom color scheme from TOML config files using the
- * unified platform config search API. Searches standard locations in priority order:
+ * unified platform config search API. Searches standard locations in priority
+ * order:
  * 1. ~/.config/ascii-chat/colors.toml (highest priority, user config)
  * 2. /opt/homebrew/etc/ascii-chat/colors.toml (macOS Homebrew)
  * 3. /usr/local/etc/ascii-chat/colors.toml (Unix/Linux local)

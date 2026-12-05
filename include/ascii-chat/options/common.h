@@ -12,11 +12,16 @@
  *
  * **Design Philosophy**:
  *
- * - **Single Responsibility**: Each validator handles one specific type of validation
- * - **Consistent Error Reporting**: All validators provide helpful error messages
- * - **No Side Effects**: Validators are pure functions (no global state modification)
- * - **Reusability**: These functions are used by registry, builder, and parsers modules
- * - **Cross-Cutting Concerns**: Handles validation needs for all modes uniformly
+ * - **Single Responsibility**: Each validator handles one specific type of
+ * validation
+ * - **Consistent Error Reporting**: All validators provide helpful error
+ * messages
+ * - **No Side Effects**: Validators are pure functions (no global state
+ * modification)
+ * - **Reusability**: These functions are used by registry, builder, and parsers
+ * modules
+ * - **Cross-Cutting Concerns**: Handles validation needs for all modes
+ * uniformly
  *
  * **Validator Functions**:
  *
@@ -60,21 +65,26 @@
  *
  * **Display Option Parsers**:
  *
- * - `parse_color_mode_option()`: Parse color mode strings (auto, mono, 16, 256, truecolor)
- * - `parse_render_mode_option()`: Parse render mode (foreground, background, half-block)
+ * - `parse_color_mode_option()`: Parse color mode strings (auto, mono, 16, 256,
+ * truecolor)
+ * - `parse_render_mode_option()`: Parse render mode (foreground, background,
+ * half-block)
  * - `parse_palette_option()`: Parse palette type selection
  * - `parse_palette_chars_option()`: Parse custom palette character set
  *
  * **Terminal Functions**:
  *
- * - `update_dimensions_for_full_height()`: Adjust dimensions to use full terminal height
- * - `update_dimensions_to_terminal_size()`: Sync dimensions with current terminal size
+ * - `update_dimensions_for_full_height()`: Adjust dimensions to use full
+ * terminal height
+ * - `update_dimensions_to_terminal_size()`: Sync dimensions with current
+ * terminal size
  * - `print_project_links()`: Print ascii-chat project links and info
  *
  * **Cryptography Helpers**:
  *
  * - `detect_default_ssh_key()`: Find default SSH key if not specified
- * - `validate_options_and_report()`: Cross-field validation with error reporting
+ * - `validate_options_and_report()`: Cross-field validation with error
+ * reporting
  *
  * @see options.h - Main options module
  * @see registry.h - Central registry of all options
@@ -113,7 +123,8 @@ extern "C" {
  * @brief Find a similar option name for typo suggestions
  *
  * Uses Levenshtein distance to find the most similar option name from the
- * provided options array. Only suggests options within a reasonable edit distance.
+ * provided options array. Only suggests options within a reasonable edit
+ * distance.
  *
  * @param unknown_opt The unknown/misspelled option name
  * @param options Array of valid option structures (must be NULL-terminated)
@@ -129,15 +140,17 @@ extern "C" {
  * }
  * @endcode
  */
-const char *find_similar_option(const char *unknown_opt, const struct option *options);
+const char *find_similar_option(const char *unknown_opt,
+                                const struct option *options);
 
 /**
  * @brief Format all available modes for an option as comma-separated list
  *
- * Converts a mode bitmask to a human-readable comma-separated list of mode names.
- * Used in error messages to show which modes support a given option.
+ * Converts a mode bitmask to a human-readable comma-separated list of mode
+ * names. Used in error messages to show which modes support a given option.
  *
- * @param mode_bitmask Bitmask of modes (OPTION_MODE_SERVER | OPTION_MODE_CLIENT, etc.)
+ * @param mode_bitmask Bitmask of modes (OPTION_MODE_SERVER |
+ * OPTION_MODE_CLIENT, etc.)
  * @return Formatted string like "server, client, mirror" or "global options"
  *
  * @note Returns pointer to static buffer - not thread-safe
@@ -155,7 +168,8 @@ const char *format_available_modes(option_mode_bitmask_t mode_bitmask);
  * @brief Safely parse string to integer with validation
  *
  * Parses a string to integer using parse_int32() with full range checking.
- * Returns INT_MIN on error (NULL input, empty string, invalid format, out of range).
+ * Returns INT_MIN on error (NULL input, empty string, invalid format, out of
+ * range).
  *
  * @param str String to parse
  * @return Parsed integer value, or INT_MIN on error
@@ -202,13 +216,14 @@ static inline asciichat_error_t option_error_invalid(void) {
  * Example:
  * @code
  * char argbuf[OPTIONS_BUFF_SIZE];
- * char *value = validate_required_argument(optarg, argbuf, sizeof(argbuf), "port", MODE_CLIENT);
- * if (!value) {
- *     return option_error_invalid();
+ * char *value = validate_required_argument(optarg, argbuf, sizeof(argbuf),
+ * "port", MODE_CLIENT); if (!value) { return option_error_invalid();
  * }
  * @endcode
  */
-char *validate_required_argument(const char *optarg, char *argbuf, size_t argbuf_size, const char *option_name, asciichat_mode_t mode);
+char *validate_required_argument(const char *optarg, char *argbuf,
+                                 size_t argbuf_size, const char *option_name,
+                                 asciichat_mode_t mode);
 
 /**
  * @brief Validate a positive integer value
@@ -229,13 +244,14 @@ char *validate_required_argument(const char *optarg, char *argbuf, size_t argbuf
  * }
  * @endcode
  */
-bool validate_positive_int_opt(const char *value_str, int *out_value, const char *param_name);
+bool validate_positive_int_opt(const char *value_str, int *out_value,
+                               const char *param_name);
 
 /**
  * @brief Validate port number (1-65535)
  *
- * Internal option parsing helper that validates a port number is in valid range.
- * Uses parse_port() for robust validation.
+ * Internal option parsing helper that validates a port number is in valid
+ * range. Uses parse_port() for robust validation.
  *
  * @param value_str String to validate
  * @param out_port Output parameter for validated port
@@ -256,7 +272,8 @@ bool validate_port_opt(const char *value_str, uint16_t *out_port);
  * @brief Validate FPS value (0 for auto, otherwise 1-144)
  *
  * Internal option parsing helper that validates FPS is in reasonable range.
- * Range chosen to support 1 FPS (slideshows) to 144 FPS (high refresh monitors).
+ * Range chosen to support 1 FPS (slideshows) to 144 FPS (high refresh
+ * monitors).
  *
  * @param value_str String to validate
  * @param out_fps Output parameter for validated FPS
@@ -276,8 +293,8 @@ bool validate_fps_opt(const char *value_str, int *out_fps);
 /**
  * @brief Validate webcam index using the common device index validator
  *
- * Validates webcam index is a non-negative integer. Unlike audio device indices,
- * webcam indices do not support -1 (default).
+ * Validates webcam index is a non-negative integer. Unlike audio device
+ * indices, webcam indices do not support -1 (default).
  *
  * @param value_str String to validate
  * @param out_index Output parameter for validated index
@@ -292,13 +309,14 @@ bool validate_fps_opt(const char *value_str, int *out_fps);
  * opt_webcam_index = webcam_idx;
  * @endcode
  */
-bool validate_webcam_index(const char *value_str, unsigned short int *out_index);
+bool validate_webcam_index(const char *value_str,
+                           unsigned short int *out_index);
 
 /**
  * @brief Validate options and report errors to stderr
  *
- * Calls options_config_validate() and handles error message display and cleanup.
- * Validates all option dependencies, conflicts, and custom validators.
+ * Calls options_config_validate() and handles error message display and
+ * cleanup. Validates all option dependencies, conflicts, and custom validators.
  *
  * @param config Options configuration (opaque pointer, defined in builder.h)
  * @param opts Options struct to validate
@@ -316,17 +334,19 @@ bool validate_webcam_index(const char *value_str, unsigned short int *out_index)
  * }
  * @endcode
  */
-asciichat_error_t validate_options_and_report(const void *config, const void *opts);
+asciichat_error_t validate_options_and_report(const void *config,
+                                              const void *opts);
 
 /**
  * @brief Detect default SSH key path for the current user
  *
- * Checks if ~/.ssh/id_ed25519 exists and is a regular file. Only supports Ed25519
- * keys (modern, secure, fast).
+ * Checks if ~/.ssh/id_ed25519 exists and is a regular file. Only supports
+ * Ed25519 keys (modern, secure, fast).
  *
  * @param key_path Buffer to store detected key path
  * @param path_size Size of key_path buffer
- * @return ASCIICHAT_OK if found, ERROR_CRYPTO_KEY with helpful message otherwise
+ * @return ASCIICHAT_OK if found, ERROR_CRYPTO_KEY with helpful message
+ * otherwise
  *
  * @note Uses expand_path() to resolve tilde (~) in path
  * @note Prints message to stderr suggesting key generation if not found
@@ -349,8 +369,9 @@ asciichat_error_t detect_default_ssh_key(char *key_path, size_t path_size);
 /**
  * @brief Strip equals sign prefix from option argument
  *
- * Internal helper that handles GNU-style long options with = syntax (--option=value).
- * Copies argument to buffer and returns pointer past the '=' if present.
+ * Internal helper that handles GNU-style long options with = syntax
+ * (--option=value). Copies argument to buffer and returns pointer past the '='
+ * if present.
  *
  * @param opt_value Raw option value from getopt_long
  * @param buffer Buffer to store processed value
@@ -367,7 +388,8 @@ asciichat_error_t detect_default_ssh_key(char *key_path, size_t path_size);
  * // value points to "1234" in argbuf
  * @endcode
  */
-char *strip_equals_prefix(const char *opt_value, char *buffer, size_t buffer_size);
+char *strip_equals_prefix(const char *opt_value, char *buffer,
+                          size_t buffer_size);
 
 /**
  * @brief Handle required arguments with consistent error messages
@@ -393,22 +415,24 @@ char *strip_equals_prefix(const char *opt_value, char *buffer, size_t buffer_siz
  * Example:
  * @code
  * char argbuf[OPTIONS_BUFF_SIZE];
- * char *value = get_required_argument(optarg, argbuf, sizeof(argbuf), "key", MODE_CLIENT);
- * if (!value) {
- *     return option_error_invalid();
+ * char *value = get_required_argument(optarg, argbuf, sizeof(argbuf), "key",
+ * MODE_CLIENT); if (!value) { return option_error_invalid();
  * }
  * SAFE_SNPRINTF(opt_encrypt_key, OPTIONS_BUFF_SIZE, "%s", value);
  * @endcode
  */
-char *get_required_argument(const char *opt_value, char *buffer, size_t buffer_size, const char *option_name, asciichat_mode_t mode);
+char *get_required_argument(const char *opt_value, char *buffer,
+                            size_t buffer_size, const char *option_name,
+                            asciichat_mode_t mode);
 
 /**
  * @brief Read password from stdin with prompt
  * @param prompt Prompt message to display to user
  * @return Allocated password string (caller must free), or NULL on error
  *
- * Prompts user for password input using prompt_password_simple() from util/password.h.
- * Returns dynamically allocated string that must be freed by caller.
+ * Prompts user for password input using prompt_password_simple() from
+ * util/password.h. Returns dynamically allocated string that must be freed by
+ * caller.
  *
  * @note Returns NULL if password input fails or if not running in a TTY.
  * @note Caller must use SAFE_FREE() to deallocate returned string.
@@ -423,7 +447,8 @@ char *read_password_from_stdin(const char *prompt);
  * @brief Parse --color-mode option and set opts->color_mode
  *
  * Validates color mode string and sets opts->color_mode field.
- * Accepts: "auto", "none", "mono", "16", "16color", "256", "256color", "truecolor", "24bit"
+ * Accepts: "auto", "none", "mono", "16", "16color", "256", "256color",
+ * "truecolor", "24bit"
  *
  * @param value_str Color mode string from command line
  * @param opts Options struct to update
@@ -432,7 +457,8 @@ char *read_password_from_stdin(const char *prompt);
  * @note Prints error message to stderr on failure
  * @note Sets opts->color_mode on success
  */
-asciichat_error_t parse_color_mode_option(const char *value_str, options_t *opts);
+asciichat_error_t parse_color_mode_option(const char *value_str,
+                                          options_t *opts);
 
 /**
  * @brief Parse --render-mode option and set opts->render_mode
@@ -447,7 +473,8 @@ asciichat_error_t parse_color_mode_option(const char *value_str, options_t *opts
  * @note Prints error message to stderr on failure
  * @note Sets opts->render_mode on success
  */
-asciichat_error_t parse_render_mode_option(const char *value_str, options_t *opts);
+asciichat_error_t parse_render_mode_option(const char *value_str,
+                                           options_t *opts);
 
 /**
  * @brief Parse --palette option and set opt_palette_type
@@ -473,10 +500,12 @@ asciichat_error_t parse_palette_option(const char *value_str, options_t *opts);
  * @return ASCIICHAT_OK on success, ERROR_INVALID_PARAM if too long
  *
  * @note Prints error message to stderr on failure
- * @note Sets opt_palette_custom, opt_palette_custom_set, and opt_palette_type on success
+ * @note Sets opt_palette_custom, opt_palette_custom_set, and opt_palette_type
+ * on success
  * @note Maximum length is 255 characters (sizeof(opt_palette_custom) - 1)
  */
-asciichat_error_t parse_palette_chars_option(const char *value_str, options_t *opts);
+asciichat_error_t parse_palette_chars_option(const char *value_str,
+                                             options_t *opts);
 
 /**
  * @brief Parse --width option and set opts->width
@@ -518,12 +547,14 @@ asciichat_error_t parse_height_option(const char *value_str, options_t *opts);
  * @note Prints error message to stderr on failure
  * @note Sets opts->webcam_index on success
  */
-asciichat_error_t parse_webcam_index_option(const char *value_str, options_t *opts);
+asciichat_error_t parse_webcam_index_option(const char *value_str,
+                                            options_t *opts);
 
 /**
  * @brief Parse --snapshot-delay option and set opts->snapshot_delay
  *
- * Validates snapshot delay (non-negative float) and sets opts->snapshot_delay field.
+ * Validates snapshot delay (non-negative float) and sets opts->snapshot_delay
+ * field.
  *
  * @param value_str Snapshot delay in seconds from command line
  * @param opts Options struct to update
@@ -532,7 +563,8 @@ asciichat_error_t parse_webcam_index_option(const char *value_str, options_t *op
  * @note Prints error message to stderr on failure
  * @note Sets opts->snapshot_delay on success
  */
-asciichat_error_t parse_snapshot_delay_option(const char *value_str, options_t *opts);
+asciichat_error_t parse_snapshot_delay_option(const char *value_str,
+                                              options_t *opts);
 
 /**
  * @brief Parse --log-level option and set opt_log_level
@@ -547,7 +579,8 @@ asciichat_error_t parse_snapshot_delay_option(const char *value_str, options_t *
  * @note Sets opt_log_level global variable on success
  * @note Uses validate_opt_log_level() from validation.h
  */
-asciichat_error_t parse_log_level_option(const char *value_str, options_t *opts);
+asciichat_error_t parse_log_level_option(const char *value_str,
+                                         options_t *opts);
 
 // ============================================================================
 // Terminal Dimension Utilities
@@ -556,8 +589,8 @@ asciichat_error_t parse_log_level_option(const char *value_str, options_t *opts)
 /**
  * @brief Update dimensions for full-height mode
  *
- * Sets opt_height to terminal height when auto-detected. Used during initialization
- * to maximize vertical space usage.
+ * Sets opt_height to terminal height when auto-detected. Used during
+ * initialization to maximize vertical space usage.
  *
  * Behavior:
  * - Both auto: Set both width and height to terminal size

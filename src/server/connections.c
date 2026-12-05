@@ -1,10 +1,10 @@
 #include "connections.h"
-#include "render.h"
-#include "protocol.h"
 #include "main.h"
+#include "protocol.h"
+#include "render.h"
 #include <ascii-chat/network/acip/send.h>
-#include <options/options.h>
 #include <ascii-chat/util/time.h>
+#include <options/options.h>
 
 static asciichat_error_t server_connection_open(network_connection_t *connection, void *arg) {
   server_context_t *server = arg;
@@ -54,7 +54,8 @@ static asciichat_error_t server_connection_packet(network_connection_t *connecti
   if (!client) {
     if (type != PACKET_TYPE_CLIENT_CAPABILITIES)
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Expected initial client capabilities");
-    // Authentication and capabilities precede allocation of media slots and buffers.
+    // Authentication and capabilities precede allocation of media slots and
+    // buffers.
     client = add_transport_client(server, network_connection_transport(connection), network_connection_peer(connection));
     if (!client)
       return SET_ERRNO(ERROR_SESSION_FULL, "Cannot admit client");

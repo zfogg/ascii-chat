@@ -3,28 +3,28 @@
  * @brief WebRTC P2P signaling for discovery mode failover
  *
  * Implements direct peer-to-peer SDP/ICE exchange for discovery mode migration.
- * Unlike client mode (which uses ACDS relay), failover uses direct TCP connections
- * to send WebRTC signaling messages.
+ * Unlike client mode (which uses ACDS relay), failover uses direct TCP
+ * connections to send WebRTC signaling messages.
  *
  * @ingroup discovery
  */
 
-#include <ascii-chat/crypto/sizes.h>
 #include "webrtc.h"
+#include <ascii-chat/crypto/sizes.h>
 
 #include <ascii-chat/common.h>
+#include <ascii-chat/common/sync.h>
 #include <ascii-chat/log/log.h>
-#include <libplatform/lifecycle.h>
-#include <ascii-chat/network/acip/protocol.h>
 #include <ascii-chat/network/acip/acds.h>
+#include <ascii-chat/network/acip/protocol.h>
 #include <ascii-chat/network/acip/send.h>
-#include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/network/network.h>
+#include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/util/endian.h>
 #include <libplatform/compiler.h>
+#include <libplatform/lifecycle.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/common/sync.h>
-#include <ascii-chat/util/endian.h>
 
 #include <string.h>
 
@@ -67,8 +67,8 @@ static lifecycle_t g_webrtc_lc = LIFECYCLE_INIT_MUTEX(&g_webrtc_mutex);
  * @brief Initialize mutex (called once)
  *
  * Uses lifecycle gate to prevent TOCTOU race condition where multiple threads
- * might attempt to initialize the main mutex simultaneously. Mutex initialization
- * is handled automatically by lifecycle_init.
+ * might attempt to initialize the main mutex simultaneously. Mutex
+ * initialization is handled automatically by lifecycle_init.
  */
 static void ensure_mutex_initialized(void) {
   if (!lifecycle_init(&g_webrtc_lc, "webrtc"))

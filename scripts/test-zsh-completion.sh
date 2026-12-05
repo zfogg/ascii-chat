@@ -38,7 +38,7 @@ tmux send-keys -t zsh-completion-test "Down Down Down Down Down"
 sleep 0.5
 
 # Capture and save output - get scrollback to see full menu
-tmux capture-pane -t zsh-completion-test -p -S -150 > /tmp/test1_output.txt
+tmux capture-pane -t zsh-completion-test -p -S -150 >/tmp/test1_output.txt
 
 # Display what we got
 echo "Captured output:"
@@ -48,26 +48,26 @@ echo ""
 # Verify we have actual output
 CONTENT_LINES=$(cat /tmp/test1_output.txt | wc -l)
 if [ "$CONTENT_LINES" -lt 10 ]; then
-  echo "🔴 TEST 1 FAILED: Insufficient output captured ($(wc -l < /tmp/test1_output.txt) lines)"
-  TEST1_PASS=0
-  exit 1
+	echo "🔴 TEST 1 FAILED: Insufficient output captured ($(wc -l </tmp/test1_output.txt) lines)"
+	TEST1_PASS=0
+	exit 1
 fi
 
 # Check for success indicators
 if cat /tmp/test1_output.txt | rg -q "(--snapshot|--splash|--help|--password)"; then
-  echo "🟢 TEST 1 PASSED: Binary-level options showing"
-  TEST1_PASS=1
+	echo "🟢 TEST 1 PASSED: Binary-level options showing"
+	TEST1_PASS=1
 else
-  echo "🔴 TEST 1 FAILED: Binary-level options NOT showing"
-  TEST1_PASS=0
+	echo "🔴 TEST 1 FAILED: Binary-level options NOT showing"
+	TEST1_PASS=0
 fi
 # Check for discovery mode options (from binary-level completing with discovery options)
 if cat /tmp/test1_output.txt | rg -q "audio options"; then
-  echo "🟢 TEST 1 PASSED: Discovery mode options showing"
-  TEST1_PASS=1
+	echo "🟢 TEST 1 PASSED: Discovery mode options showing"
+	TEST1_PASS=1
 else
-  echo "🔴 TEST 1 FAILED: Discovery mode options NOT showing"
-  TEST1_PASS=0
+	echo "🔴 TEST 1 FAILED: Discovery mode options NOT showing"
+	TEST1_PASS=0
 fi
 
 # Clear for next test
@@ -87,7 +87,7 @@ tmux send-keys -t zsh-completion-test "Down"
 sleep 0.2
 
 # Capture and save output
-tmux capture-pane -t zsh-completion-test -p > /tmp/test2_output.txt
+tmux capture-pane -t zsh-completion-test -p >/tmp/test2_output.txt
 
 # Display what we got
 echo "Captured output:"
@@ -96,11 +96,11 @@ echo ""
 
 # Check for success indicators
 if cat /tmp/test2_output.txt | rg -q "(database|port|password|discovery-service)"; then
-  echo "🟢 TEST 2 PASSED: Discovery options showing"
-  TEST2_PASS=1
+	echo "🟢 TEST 2 PASSED: Discovery options showing"
+	TEST2_PASS=1
 else
-  echo "🔴 TEST 2 FAILED: Discovery options NOT showing"
-  TEST2_PASS=0
+	echo "🔴 TEST 2 FAILED: Discovery options NOT showing"
+	TEST2_PASS=0
 fi
 
 # Clear for next test
@@ -121,7 +121,7 @@ tmux send-keys -t zsh-completion-test "Down"
 sleep 0.2
 
 # Capture and save output
-tmux capture-pane -t zsh-completion-test -p > /tmp/test3_output.txt
+tmux capture-pane -t zsh-completion-test -p >/tmp/test3_output.txt
 
 # Display what we got
 echo "Captured output:"
@@ -130,11 +130,11 @@ echo ""
 
 # Check for success indicators
 if cat /tmp/test3_output.txt | rg -q "audio options"; then
-  echo "🟢 TEST 3 PASSED: Client mode --audio option showing"
-  TEST3_PASS=1
+	echo "🟢 TEST 3 PASSED: Client mode --audio option showing"
+	TEST3_PASS=1
 else
-  echo "🔴 TEST 3 FAILED: Client mode --audio option NOT showing"
-  TEST3_PASS=0
+	echo "🔴 TEST 3 FAILED: Client mode --audio option NOT showing"
+	TEST3_PASS=0
 fi
 
 # Cleanup
@@ -152,7 +152,7 @@ tmux send-keys -t zsh-completion-test "./build/bin/ascii-chat disc" Tab
 sleep 0.2
 
 # Capture and save output (with last 100 lines like TEST 1)
-tmux capture-pane -t zsh-completion-test -p -S -100 > /tmp/test4_output.txt
+tmux capture-pane -t zsh-completion-test -p -S -100 >/tmp/test4_output.txt
 
 # Display what we got
 echo "Captured output:"
@@ -163,14 +163,14 @@ echo ""
 CORRECTIONS_COUNT=$(cat /tmp/test4_output.txt | rg -c "corrections \(errors: [0-9]\)" || echo 0)
 CONTENT_LINES=$(cat /tmp/test4_output.txt | wc -l)
 if [ "$CONTENT_LINES" -lt 5 ]; then
-  echo "🔴 TEST 4 FAILED: No output captured (clear may have wiped screen)"
-  TEST4_PASS=0
+	echo "🔴 TEST 4 FAILED: No output captured (clear may have wiped screen)"
+	TEST4_PASS=0
 elif [ "$CORRECTIONS_COUNT" -eq 0 ]; then
-  echo "🟢 TEST 4 PASSED: No correction messages found"
-  TEST4_PASS=1
+	echo "🟢 TEST 4 PASSED: No correction messages found"
+	TEST4_PASS=1
 else
-  echo "🔴 TEST 4 FAILED: Found $CORRECTIONS_COUNT correction message(s)"
-  TEST4_PASS=0
+	echo "🔴 TEST 4 FAILED: Found $CORRECTIONS_COUNT correction message(s)"
+	TEST4_PASS=0
 fi
 
 # Cleanup
@@ -186,9 +186,9 @@ tmux kill-session -t zsh-completion-test 2>/dev/null || true
 echo ""
 echo "========== SUMMARY =========="
 if [ "$TEST1_PASS" -eq 1 ] && [ "$TEST2_PASS" -eq 1 ] && [ "$TEST3_PASS" -eq 1 ] && [ "$TEST4_PASS" -eq 1 ]; then
-  echo "🟢 ALL INTERACTIVE TESTS PASSED"
-  exit 0
+	echo "🟢 ALL INTERACTIVE TESTS PASSED"
+	exit 0
 else
-  echo "🔴 SOME TESTS FAILED"
-  exit 1
+	echo "🔴 SOME TESTS FAILED"
+	exit 1
 fi

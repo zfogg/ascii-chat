@@ -1,12 +1,12 @@
-#include <ascii-chat/stats/runtime.h>
-#include <ascii-chat/otel.h>
 #include "connection_internal.h"
 #include <ascii-chat/network/acip/backpressure.h>
+#include <ascii-chat/otel.h>
+#include <ascii-chat/stats/runtime.h>
 /**
  * @file client/server.c
  * @ingroup client_connection
- * @brief 🌐 Client connection manager: TCP connection, reconnection with exponential backoff, and thread-safe
- * transmission
+ * @brief 🌐 Client connection manager: TCP connection, reconnection with
+ * exponential backoff, and thread-safe transmission
  *
  * The connection management follows a robust state machine:
  * 1. **Initialization**: Socket creation and address resolution
@@ -61,46 +61,44 @@
 
 #include <ascii-chat/tui/notice.h>
 
-#include "server.h"
-#include "session/protocol.h"
-#include "main.h"
 #include "../main.h" // Global exit API
 #include "crypto.h"
+#include "main.h"
+#include "server.h"
+#include "session/protocol.h"
 #include <ascii-chat/crypto/crypto.h>
 #include <ascii-chat/crypto/handshake/common.h>
 #include <ascii-chat/video/h265/encoder.h>
 
-#include <libplatform/compiler.h>
-#include <libplatform/system.h>
-#include <libplatform/terminal.h>
-#include <libplatform/terminal.h>
-#include <libplatform/system.h>
-#include <ascii-chat/network/packet/packet.h>
-#include <ascii-chat/network/network.h>
-#include <ascii-chat/network/tcp/async.h>
-#include <ascii-chat/network/acip/send.h>
+#include "display.h"
+#include <ascii-chat/buffer.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/media/codecs.h>
 #include <ascii-chat/network/acip/client.h>
+#include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/acip/transport.h>
 #include <ascii-chat/network/connection_endpoint.h>
+#include <ascii-chat/network/network.h>
+#include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/network/tcp/async.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/ip.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/util/url.h> // For WebSocket URL detection
-#include <ascii-chat/common.h>
-#include "display.h"
+#include <ascii-chat/video/ascii/palette.h>
+#include <libplatform/compiler.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
 #include <options/options.h>
 #include <options/rcu.h> // For RCU-based options access
-#include <ascii-chat/video/ascii/palette.h>
-#include <ascii-chat/media/codecs.h>
-#include <ascii-chat/buffer.h>
 
-#include <string.h>
-#include <stdarg.h>
-#include <time.h>
-#include <sys/types.h>
-#include <libplatform/atomic.h>
-#include <ascii-chat/network/errors.h>
 #include <ascii-chat/debug/named.h> // For NAMED_REGISTER_ATOMIC macro
+#include <ascii-chat/network/errors.h>
+#include <libplatform/atomic.h>
+#include <stdarg.h>
+#include <string.h>
+#include <sys/types.h>
+#include <time.h>
 
 #include <ascii-chat/network/platform.h> // Consolidates platform-specific network headers (includes TCP options)
 
@@ -111,7 +109,8 @@
 
 /* ============================================================================
  * Connection State Management
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Atomic flag indicating if connection is currently active
@@ -133,18 +132,21 @@ asciichat_error_t server_connection_get_remote_error(client_connection_t *connec
 
 /* ============================================================================
  * Crypto State
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /* ============================================================================
  * Reconnection Logic
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /** Maximum delay between reconnection attempts (microseconds) */
 #define MAX_RECONNECT_DELAY (5 * 1000 * 1000)
 
 /* ============================================================================
  * Public Interface Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Initialize the server connection management subsystem
@@ -187,7 +189,8 @@ int server_connection_init(client_connection_t *connection) {
  * @param port Server port number
  * @param reconnect_attempt Current reconnection attempt number (0 for first)
  * @param first_connection True if this is the initial connection attempt
- * @param has_ever_connected True if a connection was ever successfully established
+ * @param has_ever_connected True if a connection was ever successfully
+ * established
  * @return 0 on success, negative on error
  *
  * @ingroup client_connection
@@ -233,7 +236,8 @@ uint32_t server_connection_get_client_id(client_connection_t *connection) {
  * Returns the server's IP address that was resolved during connection
  * establishment. Used for known_hosts verification and logging.
  *
- * @return Server IP address string (IPv4 or IPv6), or empty string if not connected
+ * @return Server IP address string (IPv4 or IPv6), or empty string if not
+ * connected
  *
  * @ingroup client_connection
  */
@@ -339,11 +343,13 @@ bool server_connection_is_lost(client_connection_t *connection) {
 
 /* ============================================================================
  * Thread Safety Interface
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /* ============================================================================
  * Thread-Safe Wrapper Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Thread-safe packet transmission
@@ -362,11 +368,15 @@ asciichat_error_t threaded_send_packet(client_connection_t *connection, packet_t
   // Check connection status and get transport reference
   acip_transport_t *transport = server_connection_get_transport(connection);
   if (!atomic_load_bool(&connection->connection_active) || !transport) {
-    log_debug("[TRANSPORT_LIFECYCLE] threaded_send_packet() check failed: active=%s, transport=%p", atomic_load_bool(&connection->connection_active) ? "true" : "false",
-              (void *)server_connection_get_transport(connection));
+    log_debug("[TRANSPORT_LIFECYCLE] threaded_send_packet() check failed: "
+              "active=%s, transport=%p",
+              atomic_load_bool(&connection->connection_active) ? "true" : "false", (void *)server_connection_get_transport(connection));
     return SET_ERRNO(ERROR_NETWORK, "Connection not active or transport unavailable");
   }
-  log_debug_every(LOG_RATE_SLOW, "[TRANSPORT_LIFECYCLE] threaded_send_packet() using transport=%p, is_connected=%s", (void *)transport, acip_transport_is_connected(transport) ? "true" : "false");
+  log_debug_every(LOG_RATE_SLOW,
+                  "[TRANSPORT_LIFECYCLE] threaded_send_packet() using "
+                  "transport=%p, is_connected=%s",
+                  (void *)transport, acip_transport_is_connected(transport) ? "true" : "false");
 
   // The ACIP outbound scheduler serializes transport admission and writes.
   asciichat_error_t result = packet_send_via_transport(transport, type, data, len, 0);
@@ -583,9 +593,10 @@ asciichat_error_t threaded_send_image_frame_encoded(client_connection_t *connect
  * @ingroup client_connection
  */
 asciichat_error_t threaded_send_ping_packet(client_connection_t *connection) {
-  // Use threaded_send_packet which handles encryption, mutex locking, and connection state
-  // Without a probe ID, overlapping pings make subsequent pongs ambiguous.
-  // Keep sending normally, but suppress RTT samples for this connection.
+  // Use threaded_send_packet which handles encryption, mutex locking, and
+  // connection state Without a probe ID, overlapping pings make subsequent
+  // pongs ambiguous. Keep sending normally, but suppress RTT samples for this
+  // connection.
   client_connection_mark_ping_sent(connection, time_get_ns());
   asciichat_error_t result = threaded_send_packet(connection, PACKET_TYPE_PING, NULL, 0);
   if (result != ASCIICHAT_OK)
@@ -601,7 +612,8 @@ asciichat_error_t threaded_send_ping_packet(client_connection_t *connection) {
  * @ingroup client_connection
  */
 asciichat_error_t threaded_send_pong_packet(client_connection_t *connection) {
-  // Use threaded_send_packet which handles encryption, mutex locking, and connection state
+  // Use threaded_send_packet which handles encryption, mutex locking, and
+  // connection state
   return threaded_send_packet(connection, PACKET_TYPE_PONG, NULL, 0);
 }
 

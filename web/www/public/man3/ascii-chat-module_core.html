@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>module_core(3)</title>
   </head>
@@ -123,8 +123,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x2699;&#xFE0F; Core functionality including error handling, logging,
@@ -162,8 +161,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Error_Handling_System">
           <a class="permalink" href="#Error_Handling_System"
-            >Error Handling System</a
-          >
+          >Error Handling System</a>
         </h1>
         <p class="Pp">
           ascii-chat uses a comprehensive error system (lib/asciichat_errno.h)
@@ -181,8 +179,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Error_Code_Enumeration">
             <a class="permalink" href="#Error_Code_Enumeration"
-              >Error Code Enumeration</a
-            >
+            >Error Code Enumeration</a>
           </h2>
           <pre>typedef enum {
 <br/>
@@ -324,8 +321,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Error_Handling_Macros">
             <a class="permalink" href="#Error_Handling_Macros"
-              >Error Handling Macros</a
-            >
+            >Error Handling Macros</a>
           </h2>
           <p class="Pp"><b>SET_ERRNO</b>: Set error with custom message</p>
           <p class="Pp"></p>
@@ -427,8 +423,7 @@ if (current_error != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="Memory_Allocation_Macros">
             <a class="permalink" href="#Memory_Allocation_Macros"
-              >Memory Allocation Macros</a
-            >
+            >Memory Allocation Macros</a>
           </h2>
           <p class="Pp">
             <b>SAFE_MALLOC</b>: Allocate memory with leak tracking
@@ -480,8 +475,7 @@ SAFE_FREE(buffer);  // Frees and sets buffer = NULL
         <section class="Ss">
           <h2 class="Ss" id="Debug_Memory_Tracking">
             <a class="permalink" href="#Debug_Memory_Tracking"
-              >Debug Memory Tracking</a
-            >
+            >Debug Memory Tracking</a>
           </h2>
           <p class="Pp">
             When CMAKE_BUILD_TYPE=Debug and DEBUG_MEMORY is defined:
@@ -567,8 +561,7 @@ export LOG_LEVEL=4  # FATAL only
         <section class="Ss">
           <h2 class="Ss" id="Standard_Logging_Macros">
             <a class="permalink" href="#Standard_Logging_Macros"
-              >Standard Logging Macros</a
-            >
+            >Standard Logging Macros</a>
           </h2>
           <pre>
 log_debug(&quot;Frame captured: %dx%d&quot;, width, height);
@@ -629,8 +622,7 @@ log_warn_every(10000000, &quot;High CPU usage: %.1f%%&quot;, cpu_usage);</pre>
         <section class="Ss">
           <h2 class="Ss" id="Logging_Configuration">
             <a class="permalink" href="#Logging_Configuration"
-              >Logging Configuration</a
-            >
+            >Logging Configuration</a>
           </h2>
           <pre>
 // Initialize logging system
@@ -656,8 +648,7 @@ log_destroy();
       <section class="Sh">
         <h1 class="Sh" id="Common_Type_Definitions">
           <a class="permalink" href="#Common_Type_Definitions"
-            >Common Type Definitions</a
-          >
+          >Common Type Definitions</a>
         </h1>
         <p class="Pp"><b>Fixed-width integers</b> (platform-independent):</p>
         <p class="Pp"></p>
@@ -708,8 +699,7 @@ bool, true, false
         <section class="Ss">
           <h2 class="Ss" id="Comprehensive_Error_Handling">
             <a class="permalink" href="#Comprehensive_Error_Handling"
-              >Comprehensive Error Handling</a
-            >
+            >Comprehensive Error Handling</a>
           </h2>
           <pre>asciichat_error_t initialize_system(const char *config_file) {
 <br/>
@@ -773,8 +763,7 @@ bool, true, false
         <section class="Ss">
           <h2 class="Ss" id="Memory_Management_with_Leak_Detection">
             <a class="permalink" href="#Memory_Management_with_Leak_Detection"
-              >Memory Management with Leak Detection</a
-            >
+            >Memory Management with Leak Detection</a>
           </h2>
           <pre>void process_data(void) {
 <br/>
@@ -836,8 +825,7 @@ bool, true, false
         <section class="Ss">
           <h2 class="Ss" id="Rate-Limited_Logging_in_Video_Loop">
             <a class="permalink" href="#Rate-Limited_Logging_in_Video_Loop"
-              >Rate-Limited Logging in Video Loop</a
-            >
+            >Rate-Limited Logging in Video Loop</a>
           </h2>
           <pre>void video_processing_loop(void) {
 <br/>
@@ -891,8 +879,7 @@ bool, true, false
         <section class="Ss">
           <h2 class="Ss" id="Configuration_README">
             <a class="permalink" href="#Configuration_README"
-              >Configuration README</a
-            >
+            >Configuration README</a>
           </h2>
           <p class="Pp">
             Command-line argument parsing and TOML-based configuration file
@@ -928,8 +915,7 @@ bool, true, false
       <section class="Sh">
         <h1 class="Sh" id="TOML_Configuration_Files">
           <a class="permalink" href="#TOML_Configuration_Files"
-            >TOML Configuration Files</a
-          >
+          >TOML Configuration Files</a>
         </h1>
         <p class="Pp">
           ascii-chat uses TOML (Tom's Obvious, Minimal Language) for
@@ -1017,20 +1003,18 @@ color = true
         <section class="Ss">
           <h2 class="Ss" id="Configuration_Sections">
             <a class="permalink" href="#Configuration_Sections"
-              >Configuration Sections</a
-            >
+            >Configuration Sections</a>
           </h2>
           <p class="Pp">
             <b>Section Names</b>: The section names in the TOML file ([server],
-            [client], [<b>Video to ASCII Conversion</b>]<b>, </b
-            >[<b>Audio</b>]<b>, </b>[<b>Logging System</b>]<b
-              >) correspond directly to the option categories displayed in </b
-            >ascii-chat --help<b>
+            [client], [<b>Video to ASCII Conversion</b>]<b>, </b>[<b
+            >Audio</b>]<b>, </b>[<b>Logging System</b>]<b>) correspond directly
+              to the option categories displayed in
+            </b>ascii-chat --help<b>
               and the man page. You can find the complete list of available
-              sections by running </b
-            >ascii-chat --help<b>
-              and looking at the category labels for each option.</b
-            >
+              sections by running
+            </b>ascii-chat --help<b>
+              and looking at the category labels for each option.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -1070,8 +1054,7 @@ color = true
         <section class="Ss">
           <h2 class="Ss" id="Loading_Configuration">
             <a class="permalink" href="#Loading_Configuration"
-              >Loading Configuration</a
-            >
+            >Loading Configuration</a>
           </h2>
           <p class="Pp"><b>Load Config File</b>:</p>
           <p class="Pp"></p>
@@ -1104,8 +1087,7 @@ apply_default_options(&amp;opts);
       <section class="Sh">
         <h1 class="Sh" id="Command-Line_Options">
           <a class="permalink" href="#Command-Line_Options"
-            >Command-Line Options</a
-          >
+          >Command-Line Options</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Server_Options">
@@ -1209,8 +1191,7 @@ apply_default_options(&amp;opts);
       <section class="Sh">
         <h1 class="Sh" id="Default_Config_Locations">
           <a class="permalink" href="#Default_Config_Locations"
-            >Default Config Locations</a
-          >
+          >Default Config Locations</a>
         </h1>
         <p class="Pp">
           All ascii-chat data files (config.toml, known_hosts) are stored in a
@@ -1254,8 +1235,7 @@ yes | ./ascii-chat --config-create /tmp/server.toml
       <section class="Sh">
         <h1 class="Sh" id="Configuration_Precedence">
           <a class="permalink" href="#Configuration_Precedence"
-            >Configuration Precedence</a
-          >
+          >Configuration Precedence</a>
         </h1>
         <p class="Pp">
           Settings are applied in this order (later overrides earlier):
@@ -1285,8 +1265,7 @@ yes | ./ascii-chat --config-create /tmp/server.toml
       <section class="Sh">
         <h1 class="Sh" id="Configuration_Validation">
           <a class="permalink" href="#Configuration_Validation"
-            >Configuration Validation</a
-          >
+          >Configuration Validation</a>
         </h1>
         <p class="Pp">
           The configuration system automatically validates all settings:
@@ -1362,8 +1341,7 @@ if (err != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="Parsing_Command-Line_and_Config_File">
             <a class="permalink" href="#Parsing_Command-Line_and_Config_File"
-              >Parsing Command-Line and Config File</a
-            >
+            >Parsing Command-Line and Config File</a>
           </h2>
           <pre>int main(int argc, char **argv) {
 <br/>
@@ -1521,8 +1499,10 @@ if (err != ASCIICHAT_OK) {
         <p class="Pp"></p>
         <section class="Ss">
           <h2 class="Ss" id="What_makes_this_logging_system_helpful?">
-            <a class="permalink" href="#What_makes_this_logging_system_helpful?"
-              >What makes this logging system helpful?
+            <a
+              class="permalink"
+              href="#What_makes_this_logging_system_helpful?"
+            >What makes this logging system helpful?
             </a>
           </h2>
           <ul class="Bl-bullet">
@@ -1757,8 +1737,8 @@ close_log_file();
         <p class="Pp"></p>
         <section class="Ss">
           <h2 class="Ss" id="What_does_a_log_message_look_like?">
-            <a class="permalink" href="#What_does_a_log_message_look_like?"
-              >What does a log message look like?
+            <a class="permalink" href="#What_does_a_log_message_look_like?">What
+              does a log message look like?
             </a>
           </h2>
           <p class="Pp"><b>Log Message Format</b>:</p>
@@ -1790,8 +1770,7 @@ close_log_file();
         </section>
         <section class="Ss">
           <h2 class="Ss" id="What_about_colors?">
-            <a class="permalink" href="#What_about_colors?"
-              >What about colors?
+            <a class="permalink" href="#What_about_colors?">What about colors?
             </a>
           </h2>
           <p class="Pp"><b>Console Colors</b> (ANSI terminals):</p>
@@ -1855,8 +1834,7 @@ close_log_file();
       <section class="Sh">
         <h1 class="Sh" id="Performance_Characteristics">
           <a class="permalink" href="#Performance_Characteristics"
-            >Performance Characteristics</a
-          >
+          >Performance Characteristics</a>
         </h1>
         <p class="Pp">
           Logging performance is important&#x2014;you don't want logging to slow
@@ -1866,8 +1844,8 @@ close_log_file();
         <p class="Pp"></p>
         <section class="Ss">
           <h2 class="Ss" id="How_do_we_keep_logging_fast?">
-            <a class="permalink" href="#How_do_we_keep_logging_fast?"
-              >How do we keep logging fast?
+            <a class="permalink" href="#How_do_we_keep_logging_fast?">How do we
+              keep logging fast?
             </a>
           </h2>
           <p class="Pp"><b>Rate Limiting</b>:</p>
@@ -1895,8 +1873,7 @@ close_log_file();
         </section>
         <section class="Ss">
           <h2 class="Ss" id="How_about_file_I/O?">
-            <a class="permalink" href="#How_about_file_I/O?"
-              >How about file I/O?
+            <a class="permalink" href="#How_about_file_I/O?">How about file I/O?
             </a>
           </h2>
           <p class="Pp"><b>File I/O</b>:</p>
@@ -1926,8 +1903,8 @@ close_log_file();
         </section>
         <section class="Ss">
           <h2 class="Ss" id="What_about_string_formatting?">
-            <a class="permalink" href="#What_about_string_formatting?"
-              >What about string formatting?
+            <a class="permalink" href="#What_about_string_formatting?">What
+              about string formatting?
             </a>
           </h2>
           <p class="Pp"><b>String Formatting</b>:</p>
@@ -1996,8 +1973,7 @@ log_error(&quot;Send failed&quot;);
       <section class="Sh">
         <h1 class="Sh" id="Integration_with_Error_System">
           <a class="permalink" href="#Integration_with_Error_System"
-            >Integration with Error System</a
-          >
+          >Integration with Error System</a>
         </h1>
         <p class="Pp"><b>Automatic Error Logging</b>:</p>
         <ul class="Bl-bullet">
@@ -2092,8 +2068,7 @@ log_error(&quot;Send failed&quot;);
         <ul class="Bl-bullet">
           <li>
             --<b>Webcam Module</b> INDEX<b>
-              - Webcam device index (default: 0)</b
-            >
+              - Webcam device index (default: 0)</b>
           </li>
           <li>--webcam-flip - Flip webcam horizontally</li>
           <li>--test-pattern - Use test pattern instead of webcam</li>
@@ -2103,8 +2078,8 @@ log_error(&quot;Send failed&quot;);
         <p class="Pp"><b>Audio Options</b>:</p>
         <ul class="Bl-bullet">
           <li>
-            --<b>Audio</b
-            ><b> - Enable audio (client only, server always has audio)</b>
+            --<b>Audio</b><b>
+              - Enable audio (client only, server always has audio)</b>
           </li>
           <li>--no-audio - Disable audio</li>
         </ul>
@@ -2130,8 +2105,7 @@ log_error(&quot;Send failed&quot;);
         <ul class="Bl-bullet">
           <li>
             --<b>Config Module</b> PATH<b>
-              - Load configuration from TOML file</b
-            >
+              - Load configuration from TOML file</b>
           </li>
           <li>--config-create [PATH] - Create default config file and exit</li>
         </ul>

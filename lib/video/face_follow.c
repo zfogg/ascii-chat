@@ -37,7 +37,8 @@ void face_follow_observe(face_follow_state_t *state, const face_follow_detection
       float dy = cy - (state->face.y + state->face.h * 0.5f);
       float distance = sqrtf(dx * dx + dy * dy);
       float match = face_follow_overlap(box, state->face);
-      // A bystander must not steal the crop while the selected subject is absent.
+      // A bystander must not steal the crop while the selected subject is
+      // absent.
       if (match < 0.08f && distance > fmaxf(0.12f, state->face.w * 0.8f))
         continue;
       score = 3 * match - distance;
@@ -62,12 +63,14 @@ void face_follow_observe(face_follow_state_t *state, const face_follow_detection
   state->tracking = true;
   state->misses = 0;
   face_follow_rect_t box = state->face;
-  // Retain the source aspect ratio and let the face fill about two thirds of the view.
+  // Retain the source aspect ratio and let the face fill about two thirds of
+  // the view.
   float size = clampf(fmaxf(box.w * 1.8f, box.h * 1.6f), 0.35f, 1.0f);
   float cx = box.x + box.w * 0.5f;
   float cy = box.y + box.h * 0.55f;
-  // Measure against the last accepted face position, not the moving/clamped crop.
-  // Keep the entire composition fixed through breathing and detector box noise.
+  // Measure against the last accepted face position, not the moving/clamped
+  // crop. Keep the entire composition fixed through breathing and detector box
+  // noise.
   float dx = fabsf(cx - state->anchor_x) / state->target.w;
   float dy = fabsf(cy - state->anchor_y) / state->target.h;
   if (state->pan_pending && (cx - state->anchor_x) * state->pan_direction_x + (cy - state->anchor_y) * state->pan_direction_y <= 0)

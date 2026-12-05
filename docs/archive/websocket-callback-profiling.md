@@ -85,12 +85,12 @@ The profiler uses:
 
 ```c
 typedef struct {
-  uint64_t invocation_count;      // Total invocations
-  uint64_t total_time_ns;         // Total execution time
-  uint64_t min_time_ns;           // Minimum execution time
-  uint64_t max_time_ns;           // Maximum execution time
-  uint64_t bytes_processed;       // Total data throughput
-  uint64_t last_invocation_ns;    // Wall-clock timestamp of last call
+  uint64_t invocation_count;   // Total invocations
+  uint64_t total_time_ns;      // Total execution time
+  uint64_t min_time_ns;        // Minimum execution time
+  uint64_t max_time_ns;        // Maximum execution time
+  uint64_t bytes_processed;    // Total data throughput
+  uint64_t last_invocation_ns; // Wall-clock timestamp of last call
 } lws_callback_stats_t;
 ```
 
@@ -108,8 +108,8 @@ typedef struct {
 ```c
 // Must call once at application startup
 if (!lws_profiler_init()) {
-    log_error("Failed to initialize profiler");
-    return;
+  log_error("Failed to initialize profiler");
+  return;
 }
 ```
 
@@ -133,9 +133,10 @@ lws_profiler_stop(prof_handle, bytes_processed);
 ```c
 lws_callback_stats_t stats;
 if (lws_profiler_get_stats(LWS_CALLBACK_SERVER_WRITEABLE, &stats)) {
-    printf("Callback fired %llu times\n", stats.invocation_count);
-    printf("Average time: %lld ns\n", stats.total_time_ns / stats.invocation_count);
-    printf("Throughput: %lld bytes\n", stats.bytes_processed);
+  printf("Callback fired %llu times\n", stats.invocation_count);
+  printf("Average time: %lld ns\n",
+         stats.total_time_ns / stats.invocation_count);
+  printf("Throughput: %lld bytes\n", stats.bytes_processed);
 }
 ```
 
@@ -148,8 +149,8 @@ lws_profiler_dump_report();
 // Export as JSON for external analysis
 char *json = lws_profiler_export_json();
 if (json) {
-    printf("Profiling data:\n%s\n", json);
-    free(json);
+  printf("Profiling data:\n%s\n", json);
+  free(json);
 }
 ```
 

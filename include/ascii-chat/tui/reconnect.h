@@ -1,10 +1,10 @@
 #pragma once
 
-#include <stdbool.h>
-#include <stdint.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/ui/frame_buffer.h>
 #include <libplatform/terminal.h>
+#include <stdbool.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -38,10 +38,14 @@ typedef struct {
 terminal_size_t ui_reconnect_minimum(void);
 
 /** Render the independent reconnect TUI into an owned frame buffer. */
-asciichat_error_t ui_reconnect_render(frame_buffer_t *output, terminal_size_t size, const ui_reconnect_view_t *view, uint64_t animation_frame);
+asciichat_error_t ui_reconnect_render(frame_buffer_t *output,
+                                      terminal_size_t size,
+                                      const ui_reconnect_view_t *view,
+                                      uint64_t animation_frame);
 
 /** Publish or remove the native controller's reconnect screen. */
-asciichat_error_t ui_reconnect_controller_set(bool visible, const ui_reconnect_view_t *view);
+asciichat_error_t ui_reconnect_controller_set(bool visible,
+                                              const ui_reconnect_view_t *view);
 
 #ifdef __cplusplus
 }

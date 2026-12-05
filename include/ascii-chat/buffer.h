@@ -33,10 +33,11 @@ typedef struct buffer_domain buffer_domain_t;
 #define BUFFER_DOMAIN_LIMIT (BUFFER_PROCESS_LIMIT - BUFFER_CONTROL_RESERVE)
 
 typedef struct {
-  size_t limit_bytes; /**< Includes live and cached storage and headers. Zero uses the default. */
+  size_t limit_bytes; /**< Includes live and cached storage and headers. Zero
+                         uses the default. */
   size_t cache_bytes; /**< Maximum idle storage; zero disables caching. */
   uint64_t idle_ns;   /**< Minimum idle age for maintenance trimming. */
-  bool control;       /**< May consume the process reserve for control traffic. */
+  bool control; /**< May consume the process reserve for control traffic. */
   /**
    */
 } buffer_domain_config_t;
@@ -52,36 +53,44 @@ typedef struct {
   uint64_t allocations;
   uint64_t failures;
   /**
-   * @brief This is the handoff point for buffer domain config. Callers fill `limit_bytes`, `cache_bytes`, `idle_ns`,
-   * `control` before passing it on; consumers read the values during the operation and return ownership only where the
-   * member contract explicitly says they do.
-   * @brief Owns the temporary storage used by buffer stats. The data pointers and size or cursor fields describe the
-   * live portion of the allocation; callers must use the type's cleanup path when the buffer or queue is no longer
-   * needed.
+   * @brief This is the handoff point for buffer domain config. Callers fill
+   * `limit_bytes`, `cache_bytes`, `idle_ns`, `control` before passing it on;
+   * consumers read the values during the operation and return ownership only
+   * where the member contract explicitly says they do.
+   * @brief Owns the temporary storage used by buffer stats. The data pointers
+   * and size or cursor fields describe the live portion of the allocation;
+   * callers must use the type's cleanup path when the buffer or queue is no
+   * longer needed.
    */
 } buffer_stats_t;
 
 /** Create a domain under the shared process budget. */
-asciichat_error_t buffer_domain_create(const buffer_domain_config_t *config, buffer_domain_t **out);
-/** Stop admissions and trim cached storage. Outstanding buffers keep the domain alive.
- * Join users of the domain pointer before closing; outstanding payloads may be
- * released afterwards, from any thread. Clears the caller's domain pointer. */
+asciichat_error_t buffer_domain_create(const buffer_domain_config_t *config,
+                                       buffer_domain_t **out);
+/** Stop admissions and trim cached storage. Outstanding buffers keep the domain
+ * alive. Join users of the domain pointer before closing; outstanding payloads
+ * may be released afterwards, from any thread. Clears the caller's domain
+ * pointer. */
 void buffer_domain_close(buffer_domain_t **domain);
-/** Maintenance operation; never called implicitly from the steady-state release path. */
+/** Maintenance operation; never called implicitly from the steady-state release
+ * path. */
 void buffer_domain_trim(buffer_domain_t *domain);
 void buffer_domain_stats(buffer_domain_t *domain, buffer_stats_t *out);
 void buffer_domain_log_stats(buffer_domain_t *domain, const char *name);
 size_t buffer_process_reserved(void);
 
-/** Budget lease for platform storage that cannot be recycled (e.g. pinned mappings).
- * Zero-initialize, reserve before allocation, release only after disposing storage.
- * A failed reservation preserves the lease. Never copy a live lease. */
+/** Budget lease for platform storage that cannot be recycled (e.g. pinned
+ * mappings). Zero-initialize, reserve before allocation, release only after
+ * disposing storage. A failed reservation preserves the lease. Never copy a
+ * live lease. */
 asciichat_error_t buffer_budget_reserve(buffer_budget_t *budget, size_t bytes);
 void buffer_budget_release(buffer_budget_t *budget);
 
 /** NULL domain selects the default process domain. Failure leaves *out NULL. */
-asciichat_error_t buffer_acquire(buffer_domain_t *domain, size_t size, size_t alignment, void **out);
-/** Convenience for typed C callers; failures set asciichat_errno and return NULL. */
+asciichat_error_t buffer_acquire(buffer_domain_t *domain, size_t size,
+                                 size_t alignment, void **out);
+/** Convenience for typed C callers; failures set asciichat_errno and return
+ * NULL. */
 void *buffer_alloc(buffer_domain_t *domain, size_t size);
 /** Query only a live owning payload pointer (NULL returns zero). */
 size_t buffer_capacity(const void *data);
@@ -96,28 +105,33 @@ bool buffer_is_unique(const void *data);
 /** Low-level release for ownership passed by value. Prefer buffer_release(). */
 void buffer_unref(const void *data);
 /** Release and clear a typed pointer lvalue; evaluates the lvalue once. */
-#define buffer_release(data)                     \
-  do {                                           \
-    __typeof__(&(data)) buffer_slot__ = &(data); \
-    buffer_unref(*buffer_slot__);                \
-    *buffer_slot__ = NULL;                       \
+#define buffer_release(data)                                                   \
+  do {                                                                         \
+    __typeof__(&(data)) buffer_slot__ = &(data);                               \
+    buffer_unref(*buffer_slot__);                                              \
+    *buffer_slot__ = NULL;                                                     \
   } while (asciichat_macro_block_continue())
 
 /** Worker-owned reusable storage. Zero-initialize; never share a workspace. */
 /**
- * @brief Owns the temporary storage used by buffer workspace. The data pointers and size or cursor fields describe the
- * live portion of the allocation; callers must use the type's cleanup path when the buffer or queue is no longer
- * needed.
+ * @brief Owns the temporary storage used by buffer workspace. The data pointers
+ * and size or cursor fields describe the live portion of the allocation;
+ * callers must use the type's cleanup path when the buffer or queue is no
+ * longer needed.
  */
 typedef struct {
   void *data;
   size_t length;
 } buffer_workspace_t;
-/** Preserves the previous workspace on failure; retains capacity between frames. */
-asciichat_error_t buffer_workspace_reserve(buffer_workspace_t *workspace, buffer_domain_t *domain, size_t capacity);
+/** Preserves the previous workspace on failure; retains capacity between
+ * frames. */
+asciichat_error_t buffer_workspace_reserve(buffer_workspace_t *workspace,
+                                           buffer_domain_t *domain,
+                                           size_t capacity);
 void buffer_workspace_destroy(buffer_workspace_t *workspace);
 
-/** Application startup/shutdown, serialized against starting/stopping workers. */
+/** Application startup/shutdown, serialized against starting/stopping workers.
+ */
 void buffer_system_init(void);
 void buffer_system_cleanup(void);
 buffer_domain_t *buffer_default_domain(void);

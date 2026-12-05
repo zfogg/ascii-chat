@@ -1,21 +1,18 @@
-import { getMicrophoneLayout } from "@ascii-chat/shared/devices/microphoneLayout";
+import { createTestPatternAudioSource, isTestMode, type TestPatternAudioSource } from "@ascii-chat/shared";
 import { applyAudioOutputDevice } from "@ascii-chat/shared/devices/mediaDevicePreferences";
-import { AVState } from "../wasm/AVState";
-import { OpusEncoder } from "./OpusEncoder";
-import { AudioCapture } from "./AudioCapture";
-import { getClientModule, PacketType } from "../wasm/client";
-import {
-  createTestPatternAudioSource,
-  isTestMode,
-  type TestPatternAudioSource,
-} from "@ascii-chat/shared";
+import { getMicrophoneLayout } from "@ascii-chat/shared/devices/microphoneLayout";
 import { getMediaDevicePreferences } from "../utils/mediaDevicePreferences";
+import { AVState } from "../wasm/AVState";
+import { getClientModule, PacketType } from "../wasm/client";
+import { AudioCapture } from "./AudioCapture";
+import { OpusEncoder } from "./OpusEncoder";
 
 function monoSamples(input: Float32Array, channels: number): Float32Array {
   if (channels === 1) return input;
   const mono = new Float32Array(input.length / 2);
-  for (let i = 0; i < mono.length; i++)
+  for (let i = 0; i < mono.length; i++) {
     mono[i] = (input[i * 2]! + input[i * 2 + 1]!) * 0.5;
+  }
   return mono;
 }
 
@@ -70,10 +67,11 @@ export class AudioPipeline {
       mozCaptureStream?: () => MediaStream;
     };
     const captureStream = capture.captureStream ?? capture.mozCaptureStream;
-    if (!captureStream)
+    if (!captureStream) {
       throw new Error(
         "This browser cannot record file audio. Use a camera or screen source.",
       );
+    }
     // Element capture is independent of the element's local volume/mute state.
     // Never route it back into the network or speaker graph.
     const stream = captureStream.call(element);
@@ -115,8 +113,9 @@ export class AudioPipeline {
   async startRecording(): Promise<MediaStream> {
     if (this.closed) throw new Error("Audio pipeline is closed");
     await this.initializeAudio();
-    if (this.closed || !this.context)
+    if (this.closed || !this.context) {
       throw new Error("Audio pipeline is closed");
+    }
     if (!this.recording) {
       this.recording = this.context.createMediaStreamDestination();
       this.processor?.node.connect(this.recording, 1);
@@ -144,8 +143,9 @@ export class AudioPipeline {
 
   setVolume(value: number): void {
     this.volume = Math.min(1, Math.max(0, value));
-    if (this.outputGain)
+    if (this.outputGain) {
       this.outputGain.gain.value = this.playbackEnabled ? this.volume : 0;
+    }
   }
   private codec: OpusEncoder | null = null;
   private playback: AudioWorkletNode | null = null;
@@ -210,7 +210,7 @@ export class AudioPipeline {
     const speakerId = getMediaDevicePreferences().speakerId;
     if (speakerId && speakerId !== "default") {
       await this.setSpeakerDevice(speakerId).catch((error: unknown) =>
-        console.warn("[Audio] Unable to select the saved speaker:", error),
+        console.warn("[Audio] Unable to select the saved speaker:", error)
       );
     }
     if (this.context.audioWorklet && !this.playbackInit) {
@@ -249,10 +249,12 @@ export class AudioPipeline {
   }
 
   startCapture(): Promise<void> {
-    if (this.closed)
+    if (this.closed) {
       return Promise.reject(new Error("Audio pipeline is closed"));
-    if (this.starting && this.avState.current(this.avState.generation))
+    }
+    if (this.starting && this.avState.current(this.avState.generation)) {
       return this.starting;
+    }
     const previous = this.starting;
     let generation: number;
     try {
@@ -265,8 +267,9 @@ export class AudioPipeline {
       previous ? previous.catch(() => undefined) : Promise.resolve()
     )
       .then(() => {
-        if (this.avState.current(generation))
+        if (this.avState.current(generation)) {
           return this.startCaptureHost(generation);
+        }
         return undefined;
       })
       .catch((error: unknown) => {
@@ -290,51 +293,51 @@ export class AudioPipeline {
     const requestedLayout = getMicrophoneLayout();
     const stream = isTestMode()
       ? (() => {
-          this.testPatternSource = createTestPatternAudioSource(this.context!);
-          return this.testPatternSource.stream;
-        })()
+        this.testPatternSource = createTestPatternAudioSource(this.context!);
+        return this.testPatternSource.stream;
+      })()
       : await (async () => {
-          const audio: MediaTrackConstraints = {
-            channelCount: {
-              ideal: Math.max(
-                1,
-                requestedLayout.firstChannel + requestedLayout.channels,
-              ),
-            },
-            sampleRate: 48000,
-            echoCancellation: true,
-            noiseSuppression: false,
-            autoGainControl: false,
-            ...(microphoneId ? { deviceId: { exact: microphoneId } } : {}),
-          };
-          try {
-            return await navigator.mediaDevices.getUserMedia({
-              audio,
-              video: false,
-            });
-          } catch (error) {
-            if (!microphoneId) throw error;
-            console.warn(
-              "[Audio] Saved microphone is unavailable; using browser default",
-              error,
-            );
-            return navigator.mediaDevices.getUserMedia({
-              audio: {
-                channelCount: {
-                  ideal: Math.max(
-                    1,
-                    requestedLayout.firstChannel + requestedLayout.channels,
-                  ),
-                },
-                sampleRate: 48000,
-                echoCancellation: true,
-                noiseSuppression: false,
-                autoGainControl: false,
+        const audio: MediaTrackConstraints = {
+          channelCount: {
+            ideal: Math.max(
+              1,
+              requestedLayout.firstChannel + requestedLayout.channels,
+            ),
+          },
+          sampleRate: 48000,
+          echoCancellation: true,
+          noiseSuppression: false,
+          autoGainControl: false,
+          ...(microphoneId ? { deviceId: { exact: microphoneId } } : {}),
+        };
+        try {
+          return await navigator.mediaDevices.getUserMedia({
+            audio,
+            video: false,
+          });
+        } catch (error) {
+          if (!microphoneId) throw error;
+          console.warn(
+            "[Audio] Saved microphone is unavailable; using browser default",
+            error,
+          );
+          return navigator.mediaDevices.getUserMedia({
+            audio: {
+              channelCount: {
+                ideal: Math.max(
+                  1,
+                  requestedLayout.firstChannel + requestedLayout.channels,
+                ),
               },
-              video: false,
-            });
-          }
-        })();
+              sampleRate: 48000,
+              echoCancellation: true,
+              noiseSuppression: false,
+              autoGainControl: false,
+            },
+            video: false,
+          });
+        }
+      })();
     if (!this.avState.current(generation) || !this.context) {
       stream.getTracks().forEach((track) => track.stop());
       this.testPatternSource?.stop();
@@ -344,8 +347,8 @@ export class AudioPipeline {
     const layoutChanged = () => {
       const current = getMicrophoneLayout();
       return (
-        current.firstChannel !== requestedLayout.firstChannel ||
-        current.channels !== requestedLayout.channels
+        current.firstChannel !== requestedLayout.firstChannel
+        || current.channels !== requestedLayout.channels
       );
     };
     if (!this.testPatternSource && layoutChanged()) {
@@ -409,9 +412,9 @@ export class AudioPipeline {
     this.processorGeneration = generation;
     const pending = this.createCaptureGraph(generation)
       .then((processor) => {
-        if (generation !== this.processorGeneration || this.closed)
+        if (generation !== this.processorGeneration || this.closed) {
           processor.close();
-        else {
+        } else {
           this.processor = processor;
           if (this.recording) processor.node.connect(this.recording, 1);
         }
@@ -442,8 +445,8 @@ export class AudioPipeline {
     this.displaySource?.disconnect();
     this.displaySource = null;
     this.displayStream = stream
-      ?.getAudioTracks()
-      .some((track) => track.readyState === "live")
+        ?.getAudioTracks()
+        .some((track) => track.readyState === "live")
       ? stream
       : null;
     if (!this.displayStream) {
@@ -457,24 +460,27 @@ export class AudioPipeline {
       this.releaseCaptureGraph();
       await this.ensureCaptureGraph();
       if (
-        generation !== this.displayGeneration ||
-        this.closed ||
-        !this.processor
-      )
+        generation !== this.displayGeneration
+        || this.closed
+        || !this.processor
+      ) {
         return;
+      }
       this.source?.connect(this.processor.node);
       return;
     }
     await this.initializeAudio();
-    if (generation !== this.displayGeneration || this.closed || !this.context)
+    if (generation !== this.displayGeneration || this.closed || !this.context) {
       return;
+    }
     // Screen/music samples must bypass microphone-only enhancement. Reconnect
     // the retained microphone into that same processor instead of duplicating it.
     this.source?.disconnect();
     this.releaseCaptureGraph();
     await this.ensureCaptureGraph();
-    if (generation !== this.displayGeneration || this.closed || !this.processor)
+    if (generation !== this.displayGeneration || this.closed || !this.processor) {
       return;
+    }
     this.source?.connect(this.processor.node);
     this.displaySource = this.context.createMediaStreamSource(
       new MediaStream(this.displayStream!.getAudioTracks()),
@@ -483,12 +489,13 @@ export class AudioPipeline {
   }
   async replaceMicrophone(deviceId: string): Promise<void> {
     if (
-      !this.stream ||
-      !this.processor ||
-      !this.context ||
-      this.testPatternSource
-    )
+      !this.stream
+      || !this.processor
+      || !this.context
+      || this.testPatternSource
+    ) {
       return;
+    }
 
     const generation = this.avState.generation;
     const requestGeneration = ++this.microphoneChangeGeneration;
@@ -522,8 +529,8 @@ export class AudioPipeline {
           channelCount: {
             ideal: Math.max(
               1,
-              getMicrophoneLayout().firstChannel +
-                getMicrophoneLayout().channels,
+              getMicrophoneLayout().firstChannel
+                + getMicrophoneLayout().channels,
             ),
           },
           sampleRate: 48000,
@@ -535,10 +542,10 @@ export class AudioPipeline {
       });
     }
     if (
-      !this.avState.current(generation) ||
-      requestGeneration !== this.microphoneChangeGeneration ||
-      !this.processor ||
-      !this.context
+      !this.avState.current(generation)
+      || requestGeneration !== this.microphoneChangeGeneration
+      || !this.processor
+      || !this.context
     ) {
       nextStream.getTracks().forEach((track) => track.stop());
       return;
@@ -556,12 +563,12 @@ export class AudioPipeline {
       throw error;
     }
     if (
-      !this.avState.current(generation) ||
-      requestGeneration !== this.microphoneChangeGeneration ||
-      previousGeneration !== this.processorGeneration ||
-      displayGeneration !== this.displayGeneration ||
-      this.processor !== previousProcessor ||
-      !this.context
+      !this.avState.current(generation)
+      || requestGeneration !== this.microphoneChangeGeneration
+      || previousGeneration !== this.processorGeneration
+      || displayGeneration !== this.displayGeneration
+      || this.processor !== previousProcessor
+      || !this.context
     ) {
       nextProcessor.close();
       nextStream.getTracks().forEach((track) => track.stop());
@@ -577,8 +584,9 @@ export class AudioPipeline {
       if (this.recording) nextProcessor.node.connect(this.recording, 1);
     } catch (error) {
       nextSource?.disconnect();
-      if (displayConnected)
+      if (displayConnected) {
         this.displaySource?.disconnect(nextProcessor.node, 0, 1);
+      }
       nextProcessor.close();
       nextStream.getTracks().forEach((track) => track.stop());
       throw error;
@@ -606,12 +614,13 @@ export class AudioPipeline {
   }
   playPacket(type: number, payload: Uint8Array): void {
     if (
-      (!this.playbackEnabled && !this.recording) ||
-      !this.context ||
-      !this.codec ||
-      this.context.state !== "running"
-    )
+      (!this.playbackEnabled && !this.recording)
+      || !this.context
+      || !this.codec
+      || this.context.state !== "running"
+    ) {
       return;
+    }
     const view = new DataView(
       payload.buffer,
       payload.byteOffset,
@@ -623,18 +632,20 @@ export class AudioPipeline {
         duration = view.getUint32(4, false),
         count = view.getUint32(8, false);
       if (
-        sampleRate !== 48000 ||
-        duration < 1 ||
-        duration > 120 ||
-        count > 1000 ||
-        payload.length < 16 + count * 2
-      )
+        sampleRate !== 48000
+        || duration < 1
+        || duration > 120
+        || count > 1000
+        || payload.length < 16 + count * 2
+      ) {
         throw new Error("Invalid Opus batch header");
+      }
       let offset = 16 + count * 2;
       for (let i = 0; i < count; i++) {
         const size = view.getUint16(16 + i * 2, false);
-        if (!size || offset + size > payload.length)
+        if (!size || offset + size > payload.length) {
           throw new Error("Truncated Opus frame");
+        }
         const pcm = this.codec.decode(
           payload.slice(offset, offset + size),
           5760,
@@ -646,24 +657,27 @@ export class AudioPipeline {
         );
         offset += size;
       }
-      if (offset !== payload.length)
+      if (offset !== payload.length) {
         throw new Error("Invalid Opus batch length");
+      }
     } else if (type === PacketType.AUDIO_BATCH) {
       // Native audio_batch_packet_t and float samples are sent in host byte order.
       const count = view.getUint32(4, true),
         sampleRate = view.getUint32(8, true),
         channels = view.getUint32(12, true);
       if (
-        ![1, 2].includes(channels) ||
-        sampleRate < 8000 ||
-        sampleRate > 192000 ||
-        count % channels ||
-        16 + count * 4 !== payload.length
-      )
+        ![1, 2].includes(channels)
+        || sampleRate < 8000
+        || sampleRate > 192000
+        || count % channels
+        || 16 + count * 4 !== payload.length
+      ) {
         throw new Error("Invalid PCM audio batch");
+      }
       const samples = new Float32Array(count);
-      for (let i = 0; i < count; i++)
+      for (let i = 0; i < count; i++) {
         samples[i] = view.getFloat32(16 + i * 4, true);
+      }
       this.schedule(samples, sampleRate, channels);
     }
   }
@@ -694,8 +708,9 @@ export class AudioPipeline {
     );
     for (let channel = 0; channel < channels; channel++) {
       const output = buffer.getChannelData(channel);
-      for (let i = 0; i < output.length; i++)
+      for (let i = 0; i < output.length; i++) {
         output[i] = samples[i * channels + channel]!;
+      }
     }
     const source = context.createBufferSource();
     source.buffer = buffer;
@@ -709,8 +724,9 @@ export class AudioPipeline {
     if (this.playAt > 0 && this.playAt < context.currentTime) this.underruns++;
     // Buffer two Opus frames at startup/recovery; steady playback preserves
     // adjacent sample deadlines instead of adding a gap to every packet.
-    if (this.playAt < context.currentTime + 0.005)
+    if (this.playAt < context.currentTime + 0.005) {
       this.playAt = context.currentTime + 0.04;
+    }
     source.start(this.playAt);
     this.playAt += buffer.duration;
     this.played++;

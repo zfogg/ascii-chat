@@ -7,11 +7,13 @@ from ascii_chat_tests.timing import receive_intervals, receive_times
 
 class ReceiveMeasurements(unittest.TestCase):
     def test_measures_callbacks_without_lag_warnings(self):
-        text = "\n".join([
-            "[12:00:00.000000] [DEBUG] CALLING_DISPLAY_RENDER: frame_data=0x1",
-            "[12:00:00.016667] [DEBUG] CALLING_DISPLAY_RENDER: frame_data=0x2",
-            "[12:00:00.033334] [DEBUG] CALLING_DISPLAY_RENDER: frame_data=0x3",
-        ])
+        text = "\n".join(
+            [
+                "[12:00:00.000000] [DEBUG] CALLING_DISPLAY_RENDER: frame_data=0x1",
+                "[12:00:00.016667] [DEBUG] CALLING_DISPLAY_RENDER: frame_data=0x2",
+                "[12:00:00.033334] [DEBUG] CALLING_DISPLAY_RENDER: frame_data=0x3",
+            ]
+        )
         samples = receive_times(text)
         intervals = receive_intervals(samples[:1], samples[1:])
         self.assertEqual(len(intervals), 2)

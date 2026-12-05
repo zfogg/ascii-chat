@@ -171,13 +171,16 @@ FFmpeg is **already integrated** into ascii-chat as a dependency. Current status
 
 ```bash
 # Test encoder creation/destruction
-TEST(ffmpeg_encoder, create_destroy)
+TEST
+(ffmpeg_encoder, create_destroy)
 
 # Test frame encoding quality
-TEST(ffmpeg_encoder, encode_frame_quality)
+TEST
+(ffmpeg_encoder, encode_frame_quality)
 
 # Test bitrate control
-TEST(ffmpeg_encoder, bitrate_settings)
+TEST
+(ffmpeg_encoder, bitrate_settings)
 ```
 
 ### Integration Tests

@@ -22,23 +22,41 @@ def prepare_test_command(command):
     # Preserve deliberately incomplete option-validation cases.  Appending the
     # test log flags would otherwise supply a following token to --log-level
     # and change the parser path under test into a different invocation.
-    if (any(value == "--log-level" for value in command) or
-            any(value == "--log-file" for value in command) or
-            any(str(value).startswith("--not-an-option") for value in command) or
-            any(value in {"--test-pattern", "--test-pattern=0", "--test-pattern=1"} for value in command)):
+    if (
+        any(value == "--log-level" for value in command)
+        or any(value == "--log-file" for value in command)
+        or any(str(value).startswith("--not-an-option") for value in command)
+        or any(
+            value in {"--test-pattern", "--test-pattern=0", "--test-pattern=1"}
+            for value in command
+        )
+    ):
         return command
-    if ("--no-check-update" in command and "--log-level=debug" in command and
-            ("--log-file" in command or any(str(value).startswith("--log-file=") for value in command))):
+    if (
+        "--no-check-update" in command
+        and "--log-level=debug" in command
+        and (
+            "--log-file" in command
+            or any(str(value).startswith("--log-file=") for value in command)
+        )
+    ):
         return command
-    configured = os.environ.get("ASCII_CHAT_TEST_BINARY") or os.environ.get("ASCII_CHAT_BINARY")
+    configured = os.environ.get("ASCII_CHAT_TEST_BINARY") or os.environ.get(
+        "ASCII_CHAT_BINARY"
+    )
     if not configured:
         return command
     configured_path = Path(configured).resolve()
     if not any(Path(str(value)).resolve() == configured_path for value in command):
         return command
-    if (os.environ.get("PYTEST_CURRENT_TEST") and
-            os.environ.get("ASCII_CHAT_TEST_LOG_ROOT") and
-            (os.environ.get("ASCII_CHAT_TEST_BINARY") or os.environ.get("ASCII_CHAT_BINARY"))):
+    if (
+        os.environ.get("PYTEST_CURRENT_TEST")
+        and os.environ.get("ASCII_CHAT_TEST_LOG_ROOT")
+        and (
+            os.environ.get("ASCII_CHAT_TEST_BINARY")
+            or os.environ.get("ASCII_CHAT_BINARY")
+        )
+    ):
         mode = next((value for value in command[1:] if value in _MODES), None)
         effective_mode = mode or "discovery"
         # Preserve deliberately invalid destinations so option-validation tests
@@ -50,7 +68,9 @@ def prepare_test_command(command):
         test_id = os.environ["PYTEST_CURRENT_TEST"].split(" ", 1)[0]
         invocation = _next_invocation(test_id)
         stem = re.sub(r"[^A-Za-z0-9_.-]+", "_", test_id).strip("_")[:120]
-        digest = sha1(f"{test_id}:{invocation}".encode(), usedforsecurity=False).hexdigest()[:8]
+        digest = sha1(
+            f"{test_id}:{invocation}".encode(), usedforsecurity=False
+        ).hexdigest()[:8]
         log = Path(os.environ["ASCII_CHAT_TEST_LOG_ROOT"]) / f"{stem}-{digest}.log"
         _CLI_LOGS.setdefault(test_id, []).append(log)
         filtered = []
@@ -69,8 +89,9 @@ def prepare_test_command(command):
         flags = ["--no-check-update", "--log-level=debug", "--log-file", str(log)]
         if effective_mode in {"client", "mirror", "discovery"}:
             flags.insert(1, "--splash-screen=false")
-        mode_index = next((index for index, value in enumerate(command[1:], 1)
-                           if value in _MODES), 1)
+        mode_index = next(
+            (index for index, value in enumerate(command[1:], 1) if value in _MODES), 1
+        )
         command[mode_index:mode_index] = flags
         return command
     return command
@@ -110,16 +131,18 @@ class TestContext:
     def log_path(self):
         stem = re.sub(r"[^A-Za-z0-9_.-]+", "_", self.nodeid).strip("_")[:120]
         invocation = next(self._invocations)
-        digest = sha1(f"{self.nodeid}:{invocation}".encode(),
-                      usedforsecurity=False).hexdigest()[:8]
+        digest = sha1(
+            f"{self.nodeid}:{invocation}".encode(), usedforsecurity=False
+        ).hexdigest()[:8]
         path = self.directory / f"{stem}-{digest}.log"
         self.logs.append(path)
         return path
 
     def command(self, *args, log_file=None):
         mode = next((value for value in args if value in _MODES), None)
-        return cli_command(self.binary, *self.flags(log_file, mode), *args,
-                           _apply_test_policy=False)
+        return cli_command(
+            self.binary, *self.flags(log_file, mode), *args, _apply_test_policy=False
+        )
 
     def ports(self):
         values = []
@@ -130,9 +153,15 @@ class TestContext:
             if port not in values:
                 values.append(port)
         return tuple(values)
+
+
 def clean_environment():
     """Copy the inherited environment without ascii-chat option overrides."""
-    return {key: value for key, value in os.environ.items() if not key.startswith("ASCII_CHAT_")}
+    return {
+        key: value
+        for key, value in os.environ.items()
+        if not key.startswith("ASCII_CHAT_")
+    }
 
 
 def native_test_environment(directory, environment=None):
@@ -155,7 +184,9 @@ def native_test_environment(directory, environment=None):
 
 def is_test_binary(command):
     """Whether argv launches the configured ascii-chat test binary."""
-    configured = os.environ.get("ASCII_CHAT_TEST_BINARY") or os.environ.get("ASCII_CHAT_BINARY")
+    configured = os.environ.get("ASCII_CHAT_TEST_BINARY") or os.environ.get(
+        "ASCII_CHAT_BINARY"
+    )
     if not configured or not command:
         return False
     configured_path = Path(configured).resolve()
@@ -168,6 +199,7 @@ def is_test_binary(command):
 def run_cli(binary, *args, **subprocess_options):
     """Run the native binary with file-backed logs and captured render output."""
     import subprocess
+
     requested_log = _requested_log(args)
     if requested_log is None:
         test_id = os.environ.get("PYTEST_CURRENT_TEST", "native-cli").split(" ", 1)[0]
@@ -180,7 +212,9 @@ def run_cli(binary, *args, **subprocess_options):
             log_dir.mkdir(parents=True, exist_ok=True)
         invocation = _next_invocation(test_id)
         stem = re.sub(r"[^A-Za-z0-9_.-]+", "_", test_id).strip("_")[:120]
-        digest = sha1(f"{test_id}:{invocation}".encode(), usedforsecurity=False).hexdigest()[:8]
+        digest = sha1(
+            f"{test_id}:{invocation}".encode(), usedforsecurity=False
+        ).hexdigest()[:8]
         requested_log = log_dir / f"{stem}-{digest}.log"
         _CLI_LOGS.setdefault(test_id, []).append(requested_log)
         args = ("--log-file", str(requested_log), *args)
@@ -193,6 +227,7 @@ def run_cli(binary, *args, **subprocess_options):
 def start_cli(binary, *args, **subprocess_options):
     """Start the native binary with subprocess.Popen options."""
     import subprocess
+
     return subprocess.Popen(cli_command(binary, *args), **subprocess_options)
 
 

@@ -1,6 +1,6 @@
-import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { resolve, extname, sep } from "node:path";
+import { createServer } from "node:http";
+import { extname, resolve, sep } from "node:path";
 const root = resolve(process.env.ASCII_CHAT_TEST_PACKAGE_ROOT ?? "dist");
 createServer(async (req, res) => {
   res.setHeader("Cross-Origin-Opener-Policy", "same-origin");

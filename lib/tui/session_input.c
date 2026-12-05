@@ -1,10 +1,10 @@
-#include <options/runtime.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/tui/session.h>
-#include <options/options.h>
 #include <ascii-chat/log/log.h>
-#include <ascii-chat/video/rgba/color_filter.h>
+#include <ascii-chat/tui/session.h>
 #include <ascii-chat/video/anim/fft.h>
+#include <ascii-chat/video/rgba/color_filter.h>
+#include <options/options.h>
+#include <options/runtime.h>
 /** Color filter names - must match color_filter_t enum exactly */
 static const char *COLOR_FILTER_NAMES[COLOR_FILTER_COUNT] = {
     "None",    // COLOR_FILTER_NONE = 0
@@ -47,7 +47,8 @@ static double clamp_volume(double volume) {
  * @brief Get next color mode in cycle
  */
 static int next_color_mode(int current) {
-  // Cycle: TERM_COLOR_NONE → TERM_COLOR_16 → TERM_COLOR_256 → TERM_COLOR_TRUECOLOR → TERM_COLOR_NONE
+  // Cycle: TERM_COLOR_NONE → TERM_COLOR_16 → TERM_COLOR_256 →
+  // TERM_COLOR_TRUECOLOR → TERM_COLOR_NONE
   switch (current) {
   case 0:     // TERM_COLOR_NONE
     return 1; // TERM_COLOR_16

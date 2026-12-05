@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { AcipStreamDecoder } from "../../src/network/AcipStreamDecoder";
 import { AcipQuicStreamDecoder } from "../../src/network/AcipQuicStreamDecoder";
+import { AcipStreamDecoder } from "../../src/network/AcipStreamDecoder";
 
 function packet(type = 4000): Uint8Array {
   const bytes = new Uint8Array(23);
@@ -53,8 +53,9 @@ describe("incremental ACIP streams", () => {
     const input = new Uint8Array([65, 67, 81, 83, 1, 1, 0, 0, ...packet()]);
     const decoder = new AcipQuicStreamDecoder();
     const output: number[] = [];
-    for (const byte of input)
+    for (const byte of input) {
       decoder.feed(new Uint8Array([byte]), (flow) => output.push(flow));
+    }
     decoder.finish();
     expect(output).toEqual([1]);
     const wrongFlow = new AcipQuicStreamDecoder();
@@ -62,7 +63,7 @@ describe("incremental ACIP streams", () => {
       wrongFlow.feed(
         new Uint8Array([65, 67, 81, 83, 1, 0, 0, 0, ...packet()]),
         () => {},
-      ),
+      )
     ).toThrow("wrong flow");
     const encrypted = new AcipQuicStreamDecoder();
     encrypted.feed(
@@ -71,9 +72,7 @@ describe("incremental ACIP streams", () => {
     );
     encrypted.finish();
     const invalid = new AcipQuicStreamDecoder();
-    expect(() =>
-      invalid.feed(new Uint8Array([65, 67, 81, 83, 1, 3, 0, 0]), () => {}),
-    ).toThrow("preamble");
+    expect(() => invalid.feed(new Uint8Array([65, 67, 81, 83, 1, 3, 0, 0]), () => {})).toThrow("preamble");
     const truncated = new AcipQuicStreamDecoder();
     truncated.feed(new Uint8Array([65, 67, 81]), () => {});
     expect(() => truncated.finish()).toThrow("Truncated");

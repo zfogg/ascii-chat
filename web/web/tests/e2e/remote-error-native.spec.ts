@@ -1,11 +1,8 @@
-import { test, expect } from "./browser-fixture";
-import { ServerFixture, getRandomPort } from "./server-fixture";
+import { expect, test } from "./browser-fixture";
+import { getRandomPort, ServerFixture } from "./server-fixture";
 
 for (const encryption of [false, true]) {
-  test(`native ${encryption ? "encrypted" : "plain"} WebSocket receives browser errors and a full-session browser recovers`, async ({
-    page,
-    context,
-  }) => {
+  test(`native ${encryption ? "encrypted" : "plain"} WebSocket receives browser errors and a full-session browser recovers`, async ({ page, context }) => {
     test.skip(
       !process.env["ASCII_CHAT_TEST_BINARY"],
       "Requires a native ascii-chat executable",
@@ -33,11 +30,12 @@ for (const encryption of [false, true]) {
             applicationEncryption: encryption,
           });
           window.__nativeErrorConnection!.onStateChange((state: number) => {
-            if (state === 3)
+            if (state === 3) {
               window.__nativeErrorConnection!.sendPacket(
                 5000,
                 buildCapabilitiesPacket(40, 12, 1, "none"),
               );
+            }
           });
           window.__nativeErrorConnection!.onPacketReceived((packet) => {
             if (packet.type === 5002) window.__nativePongs++;
@@ -68,9 +66,7 @@ for (const encryption of [false, true]) {
         .poll(() => server.logs)
         .toMatch(/Client \S+ reported Internal server error/);
       expect(server.logs).not.toContain("BROWSER_PRIVATE_DETAIL");
-      await page.evaluate(() =>
-        window.__nativeErrorConnection!.sendPacket(5001, new Uint8Array()),
-      );
+      await page.evaluate(() => window.__nativeErrorConnection!.sendPacket(5001, new Uint8Array()));
       await expect
         .poll(() => page.evaluate(() => window.__nativePongs))
         .toBeGreaterThan(0);
@@ -83,16 +79,13 @@ for (const encryption of [false, true]) {
       await page.evaluate(() => window.__nativeErrorConnection!.disconnect());
       await expect
         .poll(
-          () =>
-            waiting.evaluate(() => window.__nativeErrorConnection!.getState()),
+          () => waiting.evaluate(() => window.__nativeErrorConnection!.getState()),
           {
             timeout: 20000,
           },
         )
         .toBe(3);
-      await waiting.evaluate(() =>
-        window.__nativeErrorConnection!.sendPacket(5001, new Uint8Array()),
-      );
+      await waiting.evaluate(() => window.__nativeErrorConnection!.sendPacket(5001, new Uint8Array()));
       await expect
         .poll(() => waiting.evaluate(() => window.__nativePongs))
         .toBeGreaterThan(0);
@@ -101,9 +94,7 @@ for (const encryption of [false, true]) {
       await expect(dialog).toBeHidden();
     } finally {
       await page.evaluate(() => window.__nativeErrorConnection?.disconnect());
-      await waiting.evaluate(() =>
-        window.__nativeErrorConnection?.disconnect(),
-      );
+      await waiting.evaluate(() => window.__nativeErrorConnection?.disconnect());
       await waiting.close();
       await server.stop();
     }

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>dependencies(3)</title>
   </head>
@@ -73,8 +73,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">&#x26D3;&#xFE0F; External projects we rely on</p>
         <p class="Pp">Dependencies README</p>
@@ -87,8 +86,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Step_1:_Get_Submodules">
           <a class="permalink" href="#Step_1:_Get_Submodules"
-            >Step 1: Get Submodules</a
-          >
+          >Step 1: Get Submodules</a>
         </h1>
         <p class="Pp">
           ascii-chat uses git submodules for vendored dependencies. Get them
@@ -107,14 +105,12 @@ git submodule update --recursive</pre>
       <section class="Sh">
         <h1 class="Sh" id="Step_2:_Install_Dependencies">
           <a class="permalink" href="#Step_2:_Install_Dependencies"
-            >Step 2: Install Dependencies</a
-          >
+          >Step 2: Install Dependencies</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Automated_Installation_(Recommended)">
             <a class="permalink" href="#Automated_Installation_(Recommended)"
-              >Automated Installation (Recommended)</a
-            >
+            >Automated Installation (Recommended)</a>
           </h2>
           <p class="Pp">
             The easiest way to install everything is with the install script:
@@ -135,8 +131,7 @@ git submodule update --recursive</pre>
         <section class="Ss">
           <h2 class="Ss" id="Manual_Installation">
             <a class="permalink" href="#Manual_Installation"
-              >Manual Installation</a
-            >
+            >Manual Installation</a>
           </h2>
           <p class="Pp">
             If you prefer to install manually or the script doesn't work for
@@ -217,8 +212,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
         <section class="Ss">
           <h2 class="Ss" id="Clang/LLVM_-_C_Compiler">
             <a class="permalink" href="#Clang/LLVM_-_C_Compiler"
-              >Clang/LLVM - C Compiler</a
-            >
+            >Clang/LLVM - C Compiler</a>
           </h2>
           <p class="Pp"><b>Website</b>: https://clang.llvm.org/</p>
           <p class="Pp"></p>
@@ -238,8 +232,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
         <section class="Ss">
           <h2 class="Ss" id="CMake_-_Build_System_Generator">
             <a class="permalink" href="#CMake_-_Build_System_Generator"
-              >CMake - Build System Generator</a
-            >
+            >CMake - Build System Generator</a>
           </h2>
           <p class="Pp"><b>Website</b>: https://cmake.org/</p>
           <p class="Pp"></p>
@@ -255,8 +248,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
         <section class="Ss">
           <h2 class="Ss" id="Ninja_-_Build_System">
             <a class="permalink" href="#Ninja_-_Build_System"
-              >Ninja - Build System</a
-            >
+            >Ninja - Build System</a>
           </h2>
           <p class="Pp"><b>Website</b>: https://ninja-build.org/</p>
           <p class="Pp"></p>
@@ -273,15 +265,13 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
       <section class="Sh">
         <h1 class="Sh" id="Core_Runtime_Dependencies">
           <a class="permalink" href="#Core_Runtime_Dependencies"
-            >Core Runtime Dependencies</a
-          >
+          >Core Runtime Dependencies</a>
         </h1>
         <p class="Pp">Required for ascii-chat to function.</p>
         <section class="Ss">
           <h2 class="Ss" id="PortAudio_-_Cross-Platform_Audio_I/O">
             <a class="permalink" href="#PortAudio_-_Cross-Platform_Audio_I/O"
-              >PortAudio - Cross-Platform Audio I/O</a
-            >
+            >PortAudio - Cross-Platform Audio I/O</a>
           </h2>
           <p class="Pp"><b>Purpose</b>: Real-time audio capture and playback</p>
           <p class="Pp"></p>
@@ -300,8 +290,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
         <section class="Ss">
           <h2 class="Ss" id="libsodium_-_Modern_Cryptography">
             <a class="permalink" href="#libsodium_-_Modern_Cryptography"
-              >libsodium - Modern Cryptography</a
-            >
+            >libsodium - Modern Cryptography</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: End-to-end encryption and authentication
@@ -325,8 +314,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
         <section class="Ss">
           <h2 class="Ss" id="zstd_-_Fast_Compression">
             <a class="permalink" href="#zstd_-_Fast_Compression"
-              >zstd - Fast Compression</a
-            >
+            >zstd - Fast Compression</a>
           </h2>
           <p class="Pp"><b>Purpose</b>: Real-time video frame compression</p>
           <p class="Pp"></p>
@@ -345,8 +333,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
         <section class="Ss">
           <h2 class="Ss" id="utf8proc_-_UTF-8_String_Processing">
             <a class="permalink" href="#utf8proc_-_UTF-8_String_Processing"
-              >utf8proc - UTF-8 String Processing</a
-            >
+            >utf8proc - UTF-8 String Processing</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: UTF-8 string processing and character width
@@ -369,8 +356,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
         <section class="Ss">
           <h2 class="Ss" id="PCRE2_-_Regular_Expressions">
             <a class="permalink" href="#PCRE2_-_Regular_Expressions"
-              >PCRE2 - Regular Expressions</a
-            >
+            >PCRE2 - Regular Expressions</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: Regular expressions for string validation and
@@ -392,8 +378,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
         <section class="Ss">
           <h2 class="Ss" id="miniupnpc_-_UPnP_IGD_Client">
             <a class="permalink" href="#miniupnpc_-_UPnP_IGD_Client"
-              >miniupnpc - UPnP IGD Client</a
-            >
+            >miniupnpc - UPnP IGD Client</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: Automatic router port forwarding via UPnP
@@ -416,8 +401,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
         <section class="Ss">
           <h2 class="Ss" id="Opus_-_Audio_Codec">
             <a class="permalink" href="#Opus_-_Audio_Codec"
-              >Opus - Audio Codec</a
-            >
+            >Opus - Audio Codec</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: Real-time audio compression for low-bandwidth
@@ -442,8 +426,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
             <a
               class="permalink"
               href="#WebRTC_AEC3_-_Acoustic_Echo_Cancellation"
-              >WebRTC AEC3 - Acoustic Echo Cancellation</a
-            >
+            >WebRTC AEC3 - Acoustic Echo Cancellation</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: Real-time acoustic echo cancellation for voice chat
@@ -466,8 +449,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
         <section class="Ss">
           <h2 class="Ss" id="FFmpeg_-_Multimedia_Framework">
             <a class="permalink" href="#FFmpeg_-_Multimedia_Framework"
-              >FFmpeg - Multimedia Framework</a
-            >
+            >FFmpeg - Multimedia Framework</a>
           </h2>
           <p class="Pp"><b>Purpose</b>: Media file streaming support</p>
           <p class="Pp"></p>
@@ -488,8 +470,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
         <section class="Ss">
           <h2 class="Ss" id="SQLite3_-_Embedded_Database">
             <a class="permalink" href="#SQLite3_-_Embedded_Database"
-              >SQLite3 - Embedded Database</a
-            >
+            >SQLite3 - Embedded Database</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: Persistent storage for the discovery service
@@ -510,8 +491,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
         <section class="Ss">
           <h2 class="Ss" id="libdatachannel_-_WebRTC_Library">
             <a class="permalink" href="#libdatachannel_-_WebRTC_Library"
-              >libdatachannel - WebRTC Library</a
-            >
+            >libdatachannel - WebRTC Library</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: NAT traversal via WebRTC DataChannels
@@ -535,8 +515,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
         <section class="Ss">
           <h2 class="Ss" id="libwebsockets_-_WebSocket_Server">
             <a class="permalink" href="#libwebsockets_-_WebSocket_Server"
-              >libwebsockets - WebSocket Server</a
-            >
+            >libwebsockets - WebSocket Server</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: WebSocket protocol for browser-based clients
@@ -559,8 +538,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
         <section class="Ss">
           <h2 class="Ss" id="libvterm_-_Terminal_Emulation">
             <a class="permalink" href="#libvterm_-_Terminal_Emulation"
-              >libvterm - Terminal Emulation</a
-            >
+            >libvterm - Terminal Emulation</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: Terminal emulation and ANSI escape sequence parsing
@@ -586,8 +564,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
         <section class="Ss">
           <h2 class="Ss" id="FreeType2_-_Font_Rasterization">
             <a class="permalink" href="#FreeType2_-_Font_Rasterization"
-              >FreeType2 - Font Rasterization</a
-            >
+            >FreeType2 - Font Rasterization</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: Font rendering and glyph rasterization for pixel
@@ -610,8 +587,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
         <section class="Ss">
           <h2 class="Ss" id="fontconfig_-_Font_Resolution">
             <a class="permalink" href="#fontconfig_-_Font_Resolution"
-              >fontconfig - Font Resolution</a
-            >
+            >fontconfig - Font Resolution</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: System font discovery and font configuration
@@ -638,8 +614,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
       <section class="Sh">
         <h1 class="Sh" id="Vendored_Dependencies_(Git_Submodules)">
           <a class="permalink" href="#Vendored_Dependencies_(Git_Submodules)"
-            >Vendored Dependencies (Git Submodules)</a
-          >
+          >Vendored Dependencies (Git Submodules)</a>
         </h1>
         <p class="Pp">
           Included in deps/ and built from source for version consistency.
@@ -647,8 +622,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
         <section class="Ss">
           <h2 class="Ss" id="uthash_-_Hash_Table_for_C">
             <a class="permalink" href="#uthash_-_Hash_Table_for_C"
-              >uthash - Hash Table for C</a
-            >
+            >uthash - Hash Table for C</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: O(1) hash table lookups for client management
@@ -668,8 +642,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
         <section class="Ss">
           <h2 class="Ss" id="BearSSL_-_Minimalist_SSL/TLS">
             <a class="permalink" href="#BearSSL_-_Minimalist_SSL/TLS"
-              >BearSSL - Minimalist SSL/TLS</a
-            >
+            >BearSSL - Minimalist SSL/TLS</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: HTTPS client for fetching public keys from
@@ -688,8 +661,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
         <section class="Ss">
           <h2 class="Ss" id="tomlc17_-_TOML_Parser">
             <a class="permalink" href="#tomlc17_-_TOML_Parser"
-              >tomlc17 - TOML Parser</a
-            >
+            >tomlc17 - TOML Parser</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: Configuration file parsing (future feature)
@@ -704,8 +676,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
         <section class="Ss">
           <h2 class="Ss" id="Sokol_-_Cross-Platform_APIs">
             <a class="permalink" href="#Sokol_-_Cross-Platform_APIs"
-              >Sokol - Cross-Platform APIs</a
-            >
+            >Sokol - Cross-Platform APIs</a>
           </h2>
           <p class="Pp"><b>Purpose</b>: Future GPU-accelerated rendering</p>
           <p class="Pp"></p>
@@ -721,8 +692,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
         <section class="Ss">
           <h2 class="Ss" id="libsodium-bcrypt-pbkdf">
             <a class="permalink" href="#libsodium-bcrypt-pbkdf"
-              >libsodium-bcrypt-pbkdf</a
-            >
+            >libsodium-bcrypt-pbkdf</a>
           </h2>
           <p class="Pp"><b>Purpose</b>: OpenSSH private key decryption</p>
           <p class="Pp"></p>
@@ -740,15 +710,13 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
       <section class="Sh">
         <h1 class="Sh" id="Testing_Dependencies">
           <a class="permalink" href="#Testing_Dependencies"
-            >Testing Dependencies</a
-          >
+          >Testing Dependencies</a>
         </h1>
         <p class="Pp">Only required for building and running tests.</p>
         <section class="Ss">
           <h2 class="Ss" id="Criterion_-_Testing_Framework">
             <a class="permalink" href="#Criterion_-_Testing_Framework"
-              >Criterion - Testing Framework</a
-            >
+            >Criterion - Testing Framework</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: Unit, integration, and performance testing
@@ -774,8 +742,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
       <section class="Sh">
         <h1 class="Sh" id="Release_Build_Dependencies">
           <a class="permalink" href="#Release_Build_Dependencies"
-            >Release Build Dependencies</a
-          >
+          >Release Build Dependencies</a>
         </h1>
         <p class="Pp">
           Optional for development, but required for portable static release
@@ -784,8 +751,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
         <section class="Ss">
           <h2 class="Ss" id="musl_-_Lightweight_C_Standard_Library">
             <a class="permalink" href="#musl_-_Lightweight_C_Standard_Library"
-              >musl - Lightweight C Standard Library</a
-            >
+            >musl - Lightweight C Standard Library</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: Fully static executables with no glibc dependencies
@@ -806,8 +772,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
         <section class="Ss">
           <h2 class="Ss" id="mimalloc_-_High-Performance_Allocator">
             <a class="permalink" href="#mimalloc_-_High-Performance_Allocator"
-              >mimalloc - High-Performance Allocator</a
-            >
+            >mimalloc - High-Performance Allocator</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: Fast memory allocation for production builds
@@ -853,8 +818,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
       <section class="Sh">
         <h1 class="Sh" id="License_Compatibility">
           <a class="permalink" href="#License_Compatibility"
-            >License Compatibility</a
-          >
+          >License Compatibility</a>
         </h1>
         <p class="Pp">
           All dependencies use permissive licenses compatible with ascii-chat:
@@ -876,8 +840,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
       <section class="Sh">
         <h1 class="Sh" id="Version_Requirements">
           <a class="permalink" href="#Version_Requirements"
-            >Version Requirements</a
-          >
+          >Version Requirements</a>
         </h1>
         <p class="Pp">
           Dependency Minimum Rationale CMake 4.2 CMake Presets, modern features
@@ -898,8 +861,7 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
       <section class="Sh">
         <h1 class="Sh" id="Updating_Dependencies">
           <a class="permalink" href="#Updating_Dependencies"
-            >Updating Dependencies</a
-          >
+          >Updating Dependencies</a>
         </h1>
         <p class="Pp"><b>Git Submodules</b>:</p>
         <p class="Pp"></p>
@@ -928,8 +890,7 @@ vcpkg upgrade
         <section class="Ss">
           <h2 class="Ss" id="PortAudio_Not_Found">
             <a class="permalink" href="#PortAudio_Not_Found"
-              >PortAudio Not Found</a
-            >
+            >PortAudio Not Found</a>
           </h2>
           <pre>
 # macOS: Add Homebrew to PKG_CONFIG_PATH
@@ -940,8 +901,7 @@ cmake -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake ..</pre>
         <section class="Ss">
           <h2 class="Ss" id="Criterion_on_Windows">
             <a class="permalink" href="#Criterion_on_Windows"
-              >Criterion on Windows</a
-            >
+            >Criterion on Windows</a>
           </h2>
           <p class="Pp">Criterion is POSIX-only. Run tests via Docker:</p>
           <p class="Pp"></p>
@@ -952,8 +912,7 @@ cmake -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake ..</pre>
         <section class="Ss">
           <h2 class="Ss" id="BearSSL_Build_Fails">
             <a class="permalink" href="#BearSSL_Build_Fails"
-              >BearSSL Build Fails</a
-            >
+            >BearSSL Build Fails</a>
           </h2>
           <p class="Pp">BearSSL requires a native build tool:</p>
           <ul class="Bl-bullet">
@@ -971,8 +930,7 @@ cmake -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake ..</pre>
         <section class="Ss">
           <h2 class="Ss" id="Missing_Submodules">
             <a class="permalink" href="#Missing_Submodules"
-              >Missing Submodules</a
-            >
+            >Missing Submodules</a>
           </h2>
           <pre>
 git submodule init

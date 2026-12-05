@@ -15,15 +15,16 @@
 #include "connection.h"
 #include <ascii-chat/media/codecs.h>
 
-#include <libplatform/socket.h>
-#include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/log/log.h>
-#include <stdint.h>
+#include <ascii-chat/network/packet/packet.h>
+#include <libplatform/socket.h>
 #include <stdbool.h>
+#include <stdint.h>
 
 /* ============================================================================
  * Connection Error Codes
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Connection establishment error codes
@@ -41,7 +42,8 @@ typedef enum {
 
 /* ============================================================================
  * Connection Management Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Initialize server connection management subsystem
@@ -63,10 +65,11 @@ struct acip_transport *server_connection_get_transport(client_connection_t *conn
 
 /**
  * @brief Set ACIP transport instance from connection fallback
- * @param transport Transport instance created by connection_attempt_with_fallback()
+ * @param transport Transport instance created by
+ * connection_attempt_with_fallback()
  *
- * Used to integrate the transport from the 3-stage connection fallback orchestrator
- * (TCP → STUN → TURN) into the server connection management layer.
+ * Used to integrate the transport from the 3-stage connection fallback
+ * orchestrator (TCP → STUN → TURN) into the server connection management layer.
  *
  * @ingroup client_connection
  */
@@ -223,7 +226,8 @@ asciichat_error_t threaded_send_image_frame(client_connection_t *connection, con
  * @param width Frame width in pixels
  * @param height Frame height in pixels
  * @param codec HEVC or H.264 packet and encoder selection
- * @param encoding_failed Set only for encoder failures, never transport failures
+ * @param encoding_failed Set only for encoder failures, never transport
+ * failures
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * @ingroup client_connection
@@ -282,7 +286,8 @@ asciichat_error_t threaded_send_client_join_packet(client_connection_t *connecti
 
 /* ============================================================================
  * Thread-Safe Packet Sending Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Send general packet to server

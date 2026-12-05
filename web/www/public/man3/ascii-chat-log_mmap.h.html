@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>mmap.h(3)</title>
   </head>
@@ -148,8 +148,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           Lock-free memory-mapped text logging with crash safety.
@@ -191,16 +190,14 @@ log_mmap_destroy();
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_LOG_MMAP_DEFAULT_SIZE___(4_*_1024_*_1024)">
             <a
               class="permalink"
               href="#_define_LOG_MMAP_DEFAULT_SIZE___(4_*_1024_*_1024)"
-              >#define LOG_MMAP_DEFAULT_SIZE (4 * 1024 * 1024)</a
-            >
+            >#define LOG_MMAP_DEFAULT_SIZE (4 * 1024 * 1024)</a>
           </h2>
           <p class="Pp">Default mmap log file size (4MB).</p>
           <p class="Pp">
@@ -212,14 +209,12 @@ log_mmap_destroy();
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_">
-            <a class="permalink" href="#typedef_struct_"
-              >typedef struct <b>log_mmap_config</b> <b>log_mmap_config_t</b></a
-            >
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >log_mmap_config</b> <b>log_mmap_config_t</b></a>
           </h2>
           <p class="Pp">Configuration for mmap logging.</p>
         </section>
@@ -227,14 +222,12 @@ log_mmap_destroy();
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_log_mmap_destroy_(void_)">
             <a class="permalink" href="#void_log_mmap_destroy_(void_)"
-              >void log_mmap_destroy (void )</a
-            >
+            >void log_mmap_destroy (void )</a>
           </h2>
           <p class="Pp">
             Shutdown mmap logging. Syncs and unmaps the log file.
@@ -307,9 +300,8 @@ log_mmap_destroy();
         <section class="Ss">
           <h2 class="Ss" id="void_log_mmap_get_stats_(">
             <a class="permalink" href="#void_log_mmap_get_stats_("
-              >void log_mmap_get_stats (<b>uint64_t</b> * bytes_written,
-              <b>uint64_t</b> * wrap_count)</a
-            >
+            >void log_mmap_get_stats (<b>uint64_t</b> * bytes_written,
+              <b>uint64_t</b> * wrap_count)</a>
           </h2>
           <p class="Pp">Get statistics about the mmap log.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -516,8 +508,7 @@ log_mmap_destroy();
             <a
               class="permalink"
               href="#void_log_mmap_install_crash_handlers_(void_)"
-              >void log_mmap_install_crash_handlers (void )</a
-            >
+            >void log_mmap_install_crash_handlers (void )</a>
           </h2>
           <p class="Pp">
             Install signal handlers for crash safety. Registers handlers for
@@ -580,8 +571,7 @@ log_mmap_destroy();
         <section class="Ss">
           <h2 class="Ss" id="void_log_mmap_rotate_(void_)">
             <a class="permalink" href="#void_log_mmap_rotate_(void_)"
-              >void log_mmap_rotate (void )</a
-            >
+            >void log_mmap_rotate (void )</a>
           </h2>
           <p class="Pp">
             Rotate the mmap log (tail-keeping rotation). Keeps the most recent
@@ -669,8 +659,7 @@ log_mmap_destroy();
         <section class="Ss">
           <h2 class="Ss" id="void_log_mmap_sync_(void_)">
             <a class="permalink" href="#void_log_mmap_sync_(void_)"
-              >void log_mmap_sync (void )</a
-            >
+            >void log_mmap_sync (void )</a>
           </h2>
           <p class="Pp">
             Force sync the mmap'd file to disk. Ensures all written data is
@@ -699,9 +688,8 @@ log_mmap_destroy();
             <a
               class="permalink"
               href="#void_log_mmap_write_(int_level,_const_char_*_file,_int_line,_const_char_*_func,_const_char_*_fmt,__"
-              >void log_mmap_write (int level, const char * file, int line,
-              const char * func, const char * fmt, ...)</a
-            >
+            >void log_mmap_write (int level, const char * file, int line, const
+              char * func, const char * fmt, ...)</a>
           </h2>
           <p class="Pp">
             Write a log entry directly to the mmap'd file (lock-free). Formats

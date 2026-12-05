@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>md_docs_2audio-spectral(3)</title>
   </head>
@@ -65,23 +65,19 @@
       <section class="Sh">
         <h1 class="Sh" id="Shared_microphone_processing">
           <a class="permalink" href="#Shared_microphone_processing"
-            >Shared microphone processing</a
-          >
+          >Shared microphone processing</a>
         </h1>
         <p class="Pp">
-          Native and browser clients use <b>audio_processor_t</b><b> (</b
-          ><b>audio/processor.h</b
-          ><b
-            >) for the same PCM enhancement: spectral denoising, gain control,
-            high/low-pass filters, optional noise gating, compression and soft
-            clipping. Configuration is explicit; the processor does not read CLI
-            options, capture devices, encode Opus or send packets. Each instance
-            has one processing owner. Processing accepts arbitrary block sizes
-            and in-place buffers, with no allocations or locks in the hot path.
-            Gain metering follows the sample clock so changing callback sizes
-            does not change the result. Spectral AGC/compression replace their
-            traditional equivalents.</b
-          >
+          Native and browser clients use <b>audio_processor_t</b><b> (</b><b
+          >audio/processor.h</b><b>) for the same PCM enhancement: spectral
+            denoising, gain control, high/low-pass filters, optional noise
+            gating, compression and soft clipping. Configuration is explicit;
+            the processor does not read CLI options, capture devices, encode
+            Opus or send packets. Each instance has one processing owner.
+            Processing accepts arbitrary block sizes and in-place buffers, with
+            no allocations or locks in the hot path. Gain metering follows the
+            sample clock so changing callback sizes does not change the result.
+            Spectral AGC/compression replace their traditional equivalents.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -133,36 +129,33 @@ ascii-chat client localhost --audio=true
 ascii-chat client localhost --spectral-audio=false</pre>
         <p class="Pp">
           Server mixing does not apply spectral processing by default. In server
-          mode, --audio-spectral-mixer=<b>true</b
-          ><b>
+          mode, --audio-spectral-mixer=<b>true</b><b>
             explicitly enables processing of the entire mixed output, including
             any media/test sources. Discovery hosts do not support this option.
-            This is separate from </b
-          >--spectral-audio<b
-            >, which controls microphone capture only. Enabling both adds both
-            processors' latency. Existing server configurations that used </b
-          >--audio-spectral=<b>true</b
-          ><b>
+            This is separate from
+          </b>--spectral-audio<b>, which controls microphone capture only.
+            Enabling both adds both processors' latency. Existing server
+            configurations that used
+          </b>--audio-spectral=<b>true</b><b>
             for mix processing must switch to the new mixer flag. The microphone
-            flag is now </b
-          >--spectral-audio<b> (</b>ASCII_CHAT_SPECTRAL_AUDIO<b>
-            in the environment).</b
-          >
+            flag is now
+          </b>--spectral-audio<b> (</b>ASCII_CHAT_SPECTRAL_AUDIO<b>
+            in the environment).</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
           Option Effect --audio-fft-size 512/1024/2048 Frequency resolution
-          versus delay; default 1024 --audio-spectral-gate=<b>false</b
-          ><b> Disable adaptive per-bin gating </b>--audio-multiband<b>
-            Four-band compression at 250, 2000, and 8000 Hz </b
-          >--audio-adaptive-eq<b>
-            Slowly balance band energy, bounded to +/-3 dB </b
-          >--audio-spectral-agc<b>
-            Spectral RMS gain control, bounded to 0.25&#x2013;4x </b
-          >--audio-pitch-correct<b>
+          versus delay; default 1024 --audio-spectral-gate=<b>false</b><b>
+            Disable adaptive per-bin gating
+          </b>--audio-multiband<b>
+            Four-band compression at 250, 2000, and 8000 Hz
+          </b>--audio-adaptive-eq<b>
+            Slowly balance band energy, bounded to +/-3 dB
+          </b>--audio-spectral-agc<b>
+            Spectral RMS gain control, bounded to 0.25&#x2013;4x
+          </b>--audio-pitch-correct<b>
             Experimental monophonic correction to the nearest semitone (capture
-            only)</b
-          >
+            only)</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -176,8 +169,7 @@ ascii-chat client localhost --spectral-audio=false</pre>
       <section class="Sh">
         <h1 class="Sh" id="Processing_contract">
           <a class="permalink" href="#Processing_contract"
-            >Processing contract</a
-          >
+          >Processing contract</a>
         </h1>
         <p class="Pp">
           The mono processor uses double-precision FFTW transforms, a periodic
@@ -227,20 +219,16 @@ ascii-chat client localhost --spectral-audio=false</pre>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          The public API is in <b>include/ascii-chat/audio/spectral.h</b
-          ><b>. </b><b>spectral_config_t</b
-          ><b>
+          The public API is in <b>include/ascii-chat/audio/spectral.h</b><b>.
+          </b><b>spectral_config_t</b><b>
             exposes crossover frequencies, thresholds, compression ratios, and
-            reduction depth. </b
-          ><b>spectral_spectrum()</b
-          ><b>
+            reduction depth.
+          </b><b>spectral_spectrum()</b><b>
             exposes normalized input amplitudes for monitoring from the owner
-            thread. </b
-          ><b>spectral_pitch_hz()</b
-          ><b>
+            thread.
+          </b><b>spectral_pitch_hz()</b><b>
             returns the latest detected pitch when pitch correction is enabled.
-            Reset clears overlap, calibration, and effect state.</b
-          >
+            Reset clears overlap, calibration, and effect state.</b>
         </p>
         <p class="Pp"></p>
       </section>
@@ -304,11 +292,9 @@ python tests/audio/analyze_spectral.py --library build/bin/asciichat.dll --sourc
           capability lengths, clean client exits, nonzero remote audio, and
           exclusion of the sender's own audio. It plays human speech through
           physical speakers into the microphone with spectral capture and server
-          mixing enabled. Explicit --<b>Audio</b>=<b>true</b
-          ><b>
+          mixing enabled. Explicit --<b>Audio</b>=<b>true</b><b>
             avoids toggling the default on state off. To reproduce on a machine
-            with the selected audio devices:</b
-          >
+            with the selected audio devices:</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp"></p>
@@ -327,8 +313,7 @@ python tests/audio/analyze_network_audio.py --input build/network-audio --output
       <section class="Sh">
         <h1 class="Sh" id="Repeating_diagnostic_audio">
           <a class="permalink" href="#Repeating_diagnostic_audio"
-            >Repeating diagnostic audio</a
-          >
+          >Repeating diagnostic audio</a>
         </h1>
         <p class="Pp">
           --test-audio enables audio, replaces microphone/file audio with a

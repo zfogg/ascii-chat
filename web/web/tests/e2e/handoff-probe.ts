@@ -1,33 +1,26 @@
-import {
-  createWasmModule,
-  initMirrorWasm,
-  type MirrorModule,
-} from "@ascii-chat/shared/wasm";
+import { createWasmModule, initMirrorWasm, type MirrorModule } from "@ascii-chat/shared/wasm";
 import {
   drawSelectedTestPatternFrame,
   getTestPatternMode,
   releaseTestPatternFrame,
 } from "../../../packages/shared/src/testPattern";
-import {
-  getVideoEncoding,
-  selectVideoEncoder,
-} from "../../src/network/videoEncoding";
-import type { VideoUploadEncoder } from "../../src/network/VideoUploadEncoder";
-import { BrowserHostSession } from "../../src/network/BrowserHostSession";
-import { WebRTCSession } from "../../src/network/WebRTCSession";
+import { AudioPipeline } from "../../src/audio/AudioPipeline";
 import { parseAsciiFrame } from "../../src/network/AsciiFrameParser";
+import { BrowserHostSession } from "../../src/network/BrowserHostSession";
 import {
   buildCapabilitiesPacket,
-  buildImageFramePayload,
   buildImageFrameH265Payload,
-  VIDEO_CODEC_CAP_RGBA,
+  buildImageFramePayload,
+  buildStreamStartPacket,
   VIDEO_CODEC_CAP_H264,
   VIDEO_CODEC_CAP_H265,
-  buildStreamStartPacket,
+  VIDEO_CODEC_CAP_RGBA,
 } from "../../src/network/packetBuilders";
-import { ConnectionState, PacketType } from "../../src/wasm/client";
-import { AudioPipeline } from "../../src/audio/AudioPipeline";
 import type { ClientSession } from "../../src/network/Transport";
+import { getVideoEncoding, selectVideoEncoder } from "../../src/network/videoEncoding";
+import type { VideoUploadEncoder } from "../../src/network/VideoUploadEncoder";
+import { WebRTCSession } from "../../src/network/WebRTCSession";
+import { ConnectionState, PacketType } from "../../src/wasm/client";
 
 let session: ClientSession | null = null;
 let manualVideo = false;
@@ -61,8 +54,9 @@ const probe = {
       if (connection.connectionState !== "connected") continue;
       const stats = await connection.getStats();
       for (const report of stats.values()) {
-        if (report.type !== "transport" || !report.selectedCandidatePairId)
+        if (report.type !== "transport" || !report.selectedCandidatePairId) {
           continue;
+        }
         const pair = stats.get(report.selectedCandidatePairId);
         const local = stats.get(pair.localCandidateId);
         const remote = stats.get(pair.remoteCandidateId);
@@ -116,12 +110,11 @@ const probe = {
       undefined,
       current.hostVideoCodecCapabilities,
     );
-    const bit =
-      probeEncoder?.codec === "hevc"
-        ? VIDEO_CODEC_CAP_H265
-        : probeEncoder?.codec === "h264"
-          ? VIDEO_CODEC_CAP_H264
-          : 0;
+    const bit = probeEncoder?.codec === "hevc"
+      ? VIDEO_CODEC_CAP_H265
+      : probeEncoder?.codec === "h264"
+      ? VIDEO_CODEC_CAP_H264
+      : 0;
     current.sendPacket(
       PacketType.CLIENT_CAPABILITIES,
       buildCapabilitiesPacket(
@@ -137,9 +130,7 @@ const probe = {
       ),
     );
     current.sendPacket(PacketType.STREAM_START, buildStreamStartPacket(false));
-    await initMirrorWasm((options) =>
-      createWasmModule<MirrorModule>("mirror", options),
-    );
+    await initMirrorWasm((options) => createWasmModule<MirrorModule>("mirror", options));
     return probeEncoder?.codec ?? "raw";
   },
   async emitPattern(blank: boolean, index: number) {
@@ -161,8 +152,9 @@ const probe = {
           canvas.height,
           1000,
         )
-      )
+      ) {
         throw new Error("Could not render the test pattern");
+      }
       releaseTestPatternFrame(context);
     }
     if (probeEncoder) {
@@ -222,17 +214,18 @@ const probe = {
           PacketType.CLIENT_CAPABILITIES,
           buildCapabilitiesPacket(40, 16, 20),
         );
-        if (create || !manualVideo)
+        if (create || !manualVideo) {
           session!.sendPacket(
             PacketType.STREAM_START,
             buildStreamStartPacket(Boolean(config.audio)),
           );
+        }
       }
     });
     session.onPacketReceived((packet, payload) => {
       if (
-        packet.type === PacketType.AUDIO_BATCH ||
-        packet.type === PacketType.AUDIO_OPUS_BATCH
+        packet.type === PacketType.AUDIO_BATCH
+        || packet.type === PacketType.AUDIO_OPUS_BATCH
       ) {
         try {
           audio?.playPacket(packet.type, payload);
@@ -253,8 +246,9 @@ const probe = {
     if (config.audio) {
       audio = new AudioPipeline({
         onAudioData(payload) {
-          if (session?.getState() === ConnectionState.CONNECTED)
+          if (session?.getState() === ConnectionState.CONNECTED) {
             session.sendPacket(PacketType.AUDIO_OPUS_BATCH, payload);
+          }
         },
         onError(error) {
           probe.error = String(error);
@@ -279,9 +273,7 @@ const probe = {
     const identity = (
       session as unknown as { joined: { participantId: Uint8Array } }
     ).joined.participantId;
-    probe.participant = Array.from(identity.slice(0, 4), (n) =>
-      n.toString(16).padStart(2, "0"),
-    ).join("");
+    probe.participant = Array.from(identity.slice(0, 4), (n) => n.toString(16).padStart(2, "0")).join("");
   },
   stop() {
     probeEncoder?.destroy();
@@ -295,11 +287,12 @@ const probe = {
 let frame = 0;
 setInterval(() => {
   if (
-    manualVideo ||
-    !session ||
-    session.getState() !== ConnectionState.CONNECTED
-  )
+    manualVideo
+    || !session
+    || session.getState() !== ConnectionState.CONNECTED
+  ) {
     return;
+  }
   const width = 80,
     height = 48;
   const bytes = new Uint8Array(24 + width * height * 3),
@@ -308,7 +301,7 @@ setInterval(() => {
   view.setUint32(4, height);
   view.setUint32(8, 1);
   frame++;
-  for (let y = 0; y < height; ++y)
+  for (let y = 0; y < height; ++y) {
     for (let x = 0; x < width; ++x) {
       const offset = 24 + (y * width + x) * 3;
       const value = Math.floor(
@@ -318,6 +311,7 @@ setInterval(() => {
       bytes[offset + 1] = value;
       bytes[offset + 2] = value;
     }
+  }
   try {
     session.sendPacket(PacketType.IMAGE_FRAME, bytes);
   } catch (error) {

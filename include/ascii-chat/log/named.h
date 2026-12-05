@@ -1,12 +1,14 @@
 /**
  * @file log/named.h
- * @brief Format named objects in log messages (replaces hex addresses with type/name descriptions)
+ * @brief Format named objects in log messages (replaces hex addresses with
+ * type/name descriptions)
  * @ingroup logging
  * @addtogroup logging
  * @{
  *
- * This module formats named objects in log messages by scanning for hex addresses
- * and replacing them with friendly descriptions from the named object registry when available.
+ * This module formats named objects in log messages by scanning for hex
+ * addresses and replacing them with friendly descriptions from the named object
+ * registry when available.
  *
  * For example:
  * - Input:  "Locked 0x7f1234567890 successfully"
@@ -28,8 +30,8 @@ extern "C" {
  * @param message Input message (may contain hex addresses like 0x123456)
  * @param output Output buffer for formatted message
  * @param output_size Size of output buffer (must be > 0)
- * @return Length of output string (excluding null terminator) if any formatting was applied,
- *         -1 if no formatting was applied or on error
+ * @return Length of output string (excluding null terminator) if any formatting
+ * was applied, -1 if no formatting was applied or on error
  * @ingroup logging
  *
  * Scans the input message for hex addresses in the format 0x[0-9a-fA-F]+.
@@ -40,10 +42,12 @@ extern "C" {
  * The output buffer is always null-terminated.
  *
  * @note The formatting is idempotent - applying it twice gives the same result
- * @note This function is efficient for messages with few hex addresses (common case)
+ * @note This function is efficient for messages with few hex addresses (common
+ * case)
  * @note Works correctly with 32-bit and 64-bit address formats
  */
-int log_named_format_message(const char *message, char *output, size_t output_size);
+int log_named_format_message(const char *message, char *output,
+                             size_t output_size);
 
 /**
  * @brief Format named objects in a message (thread-local buffer)

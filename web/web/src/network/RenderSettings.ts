@@ -1,8 +1,8 @@
 const SETTINGS_HEADER_SIZE = 20;
 const SETTINGS_JSON_MAX_BYTES = 4096;
 import type { RuntimeValues } from "@ascii-chat/shared/wasm";
-import type { ClientSession } from "./Transport";
 import { acceptRemoteRenderSettings } from "../wasm/client";
+import type { ClientSession } from "./Transport";
 
 export const SETTINGS_SYNC = 6063;
 export const SETTINGS_ACK = 6064;
@@ -26,8 +26,9 @@ export class RenderSettingsControl {
   ) {}
   send(values: RuntimeValues, expectedRevision = 0xffff_ffff): number {
     const json = new TextEncoder().encode(JSON.stringify(values));
-    if (json.length > SETTINGS_JSON_MAX_BYTES)
+    if (json.length > SETTINGS_JSON_MAX_BYTES) {
       throw new Error("Settings are too large");
+    }
     const payload = new Uint8Array(SETTINGS_HEADER_SIZE + json.length);
     const view = new DataView(payload.buffer);
     view.setUint32(0, 1);
@@ -39,10 +40,11 @@ export class RenderSettingsControl {
   }
   receive(payload: Uint8Array): RenderSettingsResult | null {
     if (
-      payload.length < SETTINGS_HEADER_SIZE ||
-      payload.length > SETTINGS_HEADER_SIZE + SETTINGS_JSON_MAX_BYTES
-    )
+      payload.length < SETTINGS_HEADER_SIZE
+      || payload.length > SETTINGS_HEADER_SIZE + SETTINGS_JSON_MAX_BYTES
+    ) {
       throw new Error("Invalid settings reply length");
+    }
     const view = new DataView(
       payload.buffer,
       payload.byteOffset,
@@ -54,11 +56,12 @@ export class RenderSettingsControl {
     if (
       request === 0
         ? revision <= this.lastRevision
-        : request !== this.request ||
-          request <= this.lastAcceptedRequest ||
-          revision < this.lastRevision
-    )
+        : request !== this.request
+          || request <= this.lastAcceptedRequest
+          || revision < this.lastRevision
+    ) {
       return null;
+    }
     const values = this.commitEffective(payload);
     if (request) this.lastAcceptedRequest = request;
     this.lastRevision = revision;

@@ -1,0 +1,47 @@
+{
+  "typescript": {
+  },
+  "json": {
+  },
+  "markdown": {
+  },
+  "toml": {
+  },
+  "dockerfile": {
+  },
+  "sql": {
+  },
+  "ruff": {
+  },
+  "markup": {
+  },
+  "oxc": {
+  },
+  "shuck": {
+  },
+  "clangFormat": {
+  },
+  "cmakefmt": {
+  },
+  "excludes": [
+    "**/node_modules",
+    "**/*-lock.json",
+    "deps/**",
+    ".deps-cache/**",
+    "build*/**"
+  ],
+  "plugins": [
+    "npm:@dprint/typescript@0.103.4",
+    "npm:@dprint/json@0.28.1",
+    "npm:@dprint/markdown@0.30.1",
+    "npm:@dprint/toml@0.11.1",
+    "npm:@dprint/dockerfile@0.10.1",
+    "npm:@dprint/sql@0.6.1",
+    "npm:@dprint/ruff@0.12.4",
+    "npm:dprint-plugin-markup@0.28.0",
+    "npm:@dprint/oxc@0.53.1",
+    "npm:@dprint/shuck@0.2.9",
+    "npm:@dprint/clang-format@0.3.3",
+    "https://plugins.dprint.dev/cmakefmt/cmakefmt-v2.4.0.wasm"
+  ]
+}

@@ -9,8 +9,8 @@ DISCOVERY_SERVER="${2:-discovery-service.ascii-chat.com}"
 FRAME_FILE="/tmp/webrtc_ascii_frame.txt"
 
 cleanup() {
-  pkill -9 ascii-chat 2>/dev/null || true
-  ssh "$DISCOVERY_HOST" "pkill -9 ascii-chat" 2>/dev/null || true
+	pkill -9 ascii-chat 2>/dev/null || true
+	ssh "$DISCOVERY_HOST" "pkill -9 ascii-chat" 2>/dev/null || true
 }
 trap cleanup EXIT INT TERM
 
@@ -38,23 +38,23 @@ echo "Starting server..."
 # Use --discovery-expose-ip flag to allow public IP disclosure (required for non-interactive mode)
 # WebRTC is now the default for discovery sessions
 timeout 25 $BIN/ascii-chat \
-  --log-level debug \
-  server 0.0.0.0 :: \
-  --port $SERVER_PORT \
-  --discovery \
-  --discovery-expose-ip \
-  --discovery-service "$DISCOVERY_CONNECT" \
-  --discovery-port $DISCOVERY_PORT \
-  2>&1 | tee /tmp/server_startup.txt &
+	--log-level debug \
+	server 0.0.0.0 :: \
+	--port $SERVER_PORT \
+	--discovery \
+	--discovery-expose-ip \
+	--discovery-service "$DISCOVERY_CONNECT" \
+	--discovery-port $DISCOVERY_PORT \
+	2>&1 | tee /tmp/server_startup.txt &
 SERVER_PID=$!
 sleep 0.25
 
 # Verify ACDS server is listening locally
 echo "Verifying ACDS server is listening on $DISCOVERY_CONNECT:$DISCOVERY_PORT..."
 if timeout 2 nc -zv $DISCOVERY_CONNECT $DISCOVERY_PORT 2>&1 | head -3; then
-  echo "✓ ACDS server is listening"
+	echo "✓ ACDS server is listening"
 else
-  echo "✗ Failed to connect to ACDS server"
+	echo "✗ Failed to connect to ACDS server"
 fi
 
 # Check socket state locally
@@ -65,18 +65,18 @@ ss -tlnp 2>/dev/null | grep -E ':27224|:27225|LISTEN' || echo "ss not available"
 # Wait for session string to appear in server output
 SESSION=""
 for i in {1..100}; do
-  SESSION=$(grep -oE "Session String: [a-z-]+" /tmp/server_startup.txt | tail -1 | awk '{print $NF}')
-  if [ -n "$SESSION" ]; then
-    break
-  fi
-  echo "Waiting for session string... ($i/100)"
-  sleep 0.1
+	SESSION=$(grep -oE "Session String: [a-z-]+" /tmp/server_startup.txt | tail -1 | awk '{print $NF}')
+	if [ -n "$SESSION" ]; then
+		break
+	fi
+	echo "Waiting for session string... ($i/100)"
+	sleep 0.1
 done
 
 if [ -z "$SESSION" ]; then
-  echo "ERROR: No session string found"
-  echo "=== Server output ==="
-  cat /tmp/server_startup.txt
+	echo "ERROR: No session string found"
+	echo "=== Server output ==="
+	cat /tmp/server_startup.txt
 fi
 
 echo "Server session: $SESSION"
@@ -104,15 +104,14 @@ echo ""
 # Use --snapshot-delay 2 to give WebRTC connection time to establish (SDP exchange + ICE candidates + DataChannel setup)
 # Use --log-level debug to see detailed WebRTC connection logs
 timeout 6 $BIN/ascii-chat \
-  --log-level debug \
-  "$SESSION" \
-  --snapshot \
-  --snapshot-delay 0 \
-  --discovery-service "$DISCOVERY_CONNECT" \
-  --discovery-port $DISCOVERY_PORT \
-  --prefer-webrtc \
-  2>/tmp/client_stderr.log | tee "$FRAME_FILE"
-
+	--log-level debug \
+	"$SESSION" \
+	--snapshot \
+	--snapshot-delay 0 \
+	--discovery-service "$DISCOVERY_CONNECT" \
+	--discovery-port $DISCOVERY_PORT \
+	--prefer-webrtc \
+	2>/tmp/client_stderr.log | tee "$FRAME_FILE"
 
 kill $SERVER_PID $ACDS_PID || true
 sleep 0.25
@@ -128,10 +127,10 @@ ss -tnp 2>/dev/null | grep -E 'ESTAB|TIME_WAIT|27224|27225' | head -10 || echo "
 
 echo ""
 if [ -s "$FRAME_FILE" ]; then
-  cat "$FRAME_FILE"
+	cat "$FRAME_FILE"
 else
-  echo "ERROR: Frame file is empty!"
-  echo ""
-  echo "=== CLIENT STDERR ==="
-  cat /tmp/client_stderr.log 2>/dev/null || echo "No stderr log"
+	echo "ERROR: Frame file is empty!"
+	echo ""
+	echo "=== CLIENT STDERR ==="
+	cat /tmp/client_stderr.log 2>/dev/null || echo "No stderr log"
 fi

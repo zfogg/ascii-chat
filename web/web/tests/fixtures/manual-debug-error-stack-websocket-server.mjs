@@ -1,6 +1,6 @@
+import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readFile } from "node:fs/promises";
 import { WebSocket, WebSocketServer } from "ws";
 
 const LISTEN_PORT = 38453;
@@ -94,13 +94,14 @@ function normalizeFrame(frame, sourceRoot) {
     ? { file: frame[0], line: frame[1], function: frame[2], message: frame[3] }
     : frame;
   if (
-    !value ||
-    typeof value.file !== "string" ||
-    !Number.isInteger(value.line) ||
-    typeof value.function !== "string" ||
-    typeof value.message !== "string"
-  )
+    !value
+    || typeof value.file !== "string"
+    || !Number.isInteger(value.line)
+    || typeof value.function !== "string"
+    || typeof value.message !== "string"
+  ) {
     throw new Error(`Invalid error frame: ${JSON.stringify(frame)}`);
+  }
   return {
     ...value,
     fullFile: value.fullFile ?? `${sourceRoot}/${value.file}`,
@@ -112,10 +113,11 @@ async function loadFrames({ includeTestData, jsonFiles, sourceRoot }) {
   for (const jsonFile of jsonFiles) {
     const document = JSON.parse(await readFile(jsonFile, "utf8"));
     const frames = Array.isArray(document) ? document : document.frames;
-    if (!Array.isArray(frames))
+    if (!Array.isArray(frames)) {
       throw new Error(
         `${jsonFile} must contain an array or a { "frames": [...] } object`,
       );
+    }
     loaded.push(...frames);
   }
   return loaded.map((frame) => normalizeFrame(frame, sourceRoot));
@@ -128,8 +130,9 @@ function crc32c(bytes) {
   let crc = 0xffffffff;
   for (const byte of bytes) {
     crc ^= byte;
-    for (let bit = 0; bit < 8; bit++)
+    for (let bit = 0; bit < 8; bit++) {
       crc = (crc >>> 1) ^ (crc & 1 ? 0x82f63b78 : 0);
+    }
   }
   return (crc ^ 0xffffffff) >>> 0;
 }

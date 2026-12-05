@@ -1,6 +1,7 @@
 /**
  * @file tui/splash.c
- * @brief Intro and status screen display implementation with animated rainbow effects
+ * @brief Intro and status screen display implementation with animated rainbow
+ * effects
  * @ingroup session
  *
  * Implements splash screen functionality including:
@@ -17,47 +18,45 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define TUI_SPLASH_UPDATE_NOTIFICATION_BUFFER_SIZE 1024
 
-#include <ascii-chat/video/anim/controller.h>
-#include <ascii-chat/tui/input.h>
-#include <ascii-chat/tui/controller.h>
-#include <ascii-chat/tui/splash.h>
-#include <ascii-chat/tui/session.h>
-#include <ascii-chat/tui/errno_stacks.h>
-#include <ascii-chat/tui/invitation.h>
+#include "session/display.h"
+#include <ascii-chat/common.h>
+#include <ascii-chat/common/sync.h>
+#include <ascii-chat/debug/sync.h>
 #include <ascii-chat/discovery/strings.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/log/search.h>
+#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/errno_stacks.h>
+#include <ascii-chat/tui/input.h>
+#include <ascii-chat/tui/invitation.h>
+#include <ascii-chat/tui/session.h>
+#include <ascii-chat/tui/splash.h>
 #include <ascii-chat/tui/terminal_screen.h>
 #include <ascii-chat/ui/frame_buffer.h>
-#include <ascii-chat/log/search.h>
-#include "session/display.h"
-#include <ascii-chat/session/session_log_buffer.h>
 #include <ascii-chat/util/display.h>
-#include <libplatform/lifecycle.h>
 #include <ascii-chat/util/ip.h>
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/util/time.h>
-#include <libplatform/terminal.h>
-#include <libplatform/keyboard.h>
-#include <libplatform/system.h>
-#include <libplatform/compiler.h>
-#include <libplatform/system.h>
-#include <libplatform/terminal.h>
-#include <ascii-chat/common/sync.h>
-#include <ascii-chat/debug/sync.h>
+#include <ascii-chat/video/anim/controller.h>
 #include <ascii-chat/video/rgba/image.h>
 #include <ascii-chat/video/terminal/ansi.h>
-#include <options/options.h>
 #include <libflags/explicit.h>
-#include <ascii-chat/log/log.h>
-#include <ascii-chat/common.h>
+#include <libplatform/compiler.h>
+#include <libplatform/keyboard.h>
+#include <libplatform/lifecycle.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
+#include <options/options.h>
 
+#include <fcntl.h>
+#include <libplatform/atomic.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdint.h>
-#include <libplatform/atomic.h>
 #include <time.h>
 #include <unistd.h>
-#include <fcntl.h>
 
 // ============================================================================
 // ASCII Art and Constants
@@ -83,7 +82,8 @@ static void splash_mutex_init(lifecycle_t *lifecycle, mutex_t *mutex, const char
     }
     if (lifecycle_is_initialized(lifecycle))
       return;
-    // A losing caller must not enter the native lock while its owner initializes it.
+    // A losing caller must not enter the native lock while its owner
+    // initializes it.
     platform_sleep_ms(1);
   }
 }
@@ -222,7 +222,8 @@ static void build_connection_target(char *buffer, size_t buffer_size) {
 }
 
 /**
- * @brief Render splash header with rainbow animation (callback for terminal_screen)
+ * @brief Render splash header with rainbow animation (callback for
+ * terminal_screen)
  *
  * Renders exactly 8 lines:
  * - Line 1: Top border
@@ -240,7 +241,8 @@ static void build_connection_target(char *buffer, size_t buffer_size) {
 // ============================================================================
 
 bool splash_should_display(bool is_intro) {
-  // Check option flags (display splash if enabled, regardless of TTY for testing)
+  // Check option flags (display splash if enabled, regardless of TTY for
+  // testing)
   if (is_intro) {
     // Allow splash in snapshot mode if loading from URL/file (has loading time)
     // Skip splash only for quick webcam snapshots (unless explicitly enabled)
@@ -354,7 +356,8 @@ static void *splash_monitor_thread(void *arg) {
     platform_sleep_ms(16);
   }
   // Keep the startup frame until a URL-backed mirror has a media frame ready.
-  // Its capture may still be resolving a remote source after this monitor stops.
+  // Its capture may still be resolving a remote source after this monitor
+  // stops.
   const char *media_url = GET_OPTION(media_url);
   const char *render_file = GET_OPTION(render_file);
   bool binary_stdout = GET_OPTION(render_kitty) || (render_file && (strcmp(render_file, "-") == 0 || strcmp(render_file, "pipe:") == 0 || strcmp(render_file, "--kitty") == 0));

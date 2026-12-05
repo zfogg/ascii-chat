@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>backpressure.h(3)</title>
   </head>
@@ -126,8 +126,7 @@
           <br />
           <p class="Pp">
             <b>asciichat_error_t</b> <b>acip_outbound_create</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport)
             <br />
             void <b>acip_outbound_stop</b> (<b>acip_transport_t</b> *transport)
@@ -136,19 +135,16 @@
             *transport)
             <br />
             <b>asciichat_error_t</b> <b>acip_outbound_submitv</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, const <b>socket_buffer_t</b> *buffers, size_t count,
             <b>acip_admission_t</b> *admission)
             <br />
             <b>asciichat_error_t</b> <b>acip_outbound_snapshot</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, <b>acip_outbound_stats_t</b> *stats)
             <br />
             <b>bool</b> <b>acip_outbound_needs_keyframe</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, <b>uint16_t</b> packet_type, <b>uint32_t</b> stream_id)
             <br />
             <br />
@@ -158,8 +154,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -169,8 +164,7 @@
             <a
               class="permalink"
               href="#_define_ACIP_OUTBOUND_AUDIO_RESERVE___(512U_*_1024U)"
-              >#define ACIP_OUTBOUND_AUDIO_RESERVE (512U * 1024U)</a
-            >
+            >#define ACIP_OUTBOUND_AUDIO_RESERVE (512U * 1024U)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>14</b> of file <b>backpressure.h</b>.
@@ -185,8 +179,7 @@
             <a
               class="permalink"
               href="#_define_ACIP_OUTBOUND_BUDGET___(8U_*_1024U_*_1024U)"
-              >#define ACIP_OUTBOUND_BUDGET (8U * 1024U * 1024U)</a
-            >
+            >#define ACIP_OUTBOUND_BUDGET (8U * 1024U * 1024U)</a>
           </h2>
           <p class="Pp">
             All limits include ACIP/encryption overhead. Backend bytes exclude
@@ -205,8 +198,7 @@
             <a
               class="permalink"
               href="#_define_ACIP_OUTBOUND_CONTROL_RESERVE___(512U_*_1024U)"
-              >#define ACIP_OUTBOUND_CONTROL_RESERVE (512U * 1024U)</a
-            >
+            >#define ACIP_OUTBOUND_CONTROL_RESERVE (512U * 1024U)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>13</b> of file <b>backpressure.h</b>.
@@ -221,8 +213,7 @@
             <a
               class="permalink"
               href="#_define_ACIP_OUTBOUND_SCTP_RESERVE___(64U_*_1024U)"
-              >#define ACIP_OUTBOUND_SCTP_RESERVE (64U * 1024U)</a
-            >
+            >#define ACIP_OUTBOUND_SCTP_RESERVE (64U * 1024U)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>15</b> of file <b>backpressure.h</b>.
@@ -239,8 +230,7 @@
             <a
               class="permalink"
               href="#_define_ACIP_OUTBOUND_VIDEO_AGE_NS___(100ULL_*_1000000ULL)"
-              >#define ACIP_OUTBOUND_VIDEO_AGE_NS (100ULL * 1000000ULL)</a
-            >
+            >#define ACIP_OUTBOUND_VIDEO_AGE_NS (100ULL * 1000000ULL)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>16</b> of file <b>backpressure.h</b>.
@@ -250,14 +240,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_">
-            <a class="permalink" href="#typedef_struct_"
-              >typedef struct <b>acip_outbound</b> <b>acip_outbound_t</b></a
-            >
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >acip_outbound</b> <b>acip_outbound_t</b></a>
           </h2>
           <p class="Pp">
             Definition at line <b>9</b> of file <b>backpressure.h</b>.
@@ -267,8 +255,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
@@ -280,27 +267,27 @@
           </p>
           <dl class="Bl-tag">
             <dt id="ACIP_ADMISSION_ACCEPTED">
-              <a class="permalink" href="#ACIP_ADMISSION_ACCEPTED"
-                ><b><i>ACIP_ADMISSION_ACCEPTED </i></b></a
-              >
+              <a class="permalink" href="#ACIP_ADMISSION_ACCEPTED"><b><i
+                  >ACIP_ADMISSION_ACCEPTED
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="ACIP_ADMISSION_CONGESTED">
-              <a class="permalink" href="#ACIP_ADMISSION_CONGESTED"
-                ><b><i>ACIP_ADMISSION_CONGESTED </i></b></a
-              >
+              <a class="permalink" href="#ACIP_ADMISSION_CONGESTED"><b><i
+                  >ACIP_ADMISSION_CONGESTED
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="ACIP_ADMISSION_DROPPED_STALE">
-              <a class="permalink" href="#ACIP_ADMISSION_DROPPED_STALE"
-                ><b><i>ACIP_ADMISSION_DROPPED_STALE </i></b></a
-              >
+              <a class="permalink" href="#ACIP_ADMISSION_DROPPED_STALE"><b><i
+                  >ACIP_ADMISSION_DROPPED_STALE
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="ACIP_ADMISSION_NEEDS_KEYFRAME">
-              <a class="permalink" href="#ACIP_ADMISSION_NEEDS_KEYFRAME"
-                ><b><i>ACIP_ADMISSION_NEEDS_KEYFRAME </i></b></a
-              >
+              <a class="permalink" href="#ACIP_ADMISSION_NEEDS_KEYFRAME"><b><i
+                  >ACIP_ADMISSION_NEEDS_KEYFRAME
+                  </i></b></a>
             </dt>
             <dd></dd>
           </dl>
@@ -321,14 +308,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_outbound_create (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport)
           </h2>
           <p class="Pp">
@@ -387,9 +372,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_acip_outbound_destroy_(">
             <a class="permalink" href="#void_acip_outbound_destroy_("
-              >void acip_outbound_destroy (<b>acip_transport_t</b> *
-              transport)</a
-            >
+            >void acip_outbound_destroy (<b>acip_transport_t</b> *
+              transport)</a>
           </h2>
           <p class="Pp">
             Stop admission, interrupt writes, join the worker, and release every
@@ -485,8 +469,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_outbound_snapshot (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, <b>acip_outbound_stats_t</b> * stats)
           </h2>
           <p class="Pp">
@@ -532,8 +515,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_acip_outbound_stop_(">
             <a class="permalink" href="#void_acip_outbound_stop_("
-              >void acip_outbound_stop (<b>acip_transport_t</b> * transport)</a
-            >
+            >void acip_outbound_stop (<b>acip_transport_t</b> * transport)</a>
           </h2>
           <p class="Pp">
             Stop admission and wake queued producers without joining the worker
@@ -567,8 +549,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_outbound_submitv (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, const <b>socket_buffer_t</b> * buffers, size_t count,
             <b>acip_admission_t</b> * admission)
           </h2>

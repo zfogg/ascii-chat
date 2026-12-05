@@ -5,8 +5,9 @@
  * @brief Per-thread mutex lock stack for deadlock detection
  * @ingroup debug_util
  *
- * Maintains a stack of mutexes per thread, tracking both locked and pending locks.
- * Used to detect circular wait deadlock patterns by comparing stacks across threads.
+ * Maintains a stack of mutexes per thread, tracking both locked and pending
+ * locks. Used to detect circular wait deadlock patterns by comparing stacks
+ * across threads.
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -17,18 +18,20 @@
 #define DEBUG_MUTEX_TRACE_ID_SIZE 16
 #define DEBUG_MUTEX_SPAN_ID_SIZE 8
 
-#include <stdint.h>
-#include <stddef.h>
 #include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 /**
- * @brief mutex stack entry is intentionally a small, concrete record. Fields such as `mutex_key`, `mutex_name`,
- * `state`, `timestamp_ns` give callers the identity and current value they need. It is normally borrowed from, or owned
- * by, the surrounding subsystem—not independently managed. Lock state in the stack
+ * @brief mutex stack entry is intentionally a small, concrete record. Fields
+ * such as `mutex_key`, `mutex_name`, `state`, `timestamp_ns` give callers the
+ * identity and current value they need. It is normally borrowed from, or owned
+ * by, the surrounding subsystem—not independently managed. Lock state in the
+ * stack
  */
 typedef enum {
   MUTEX_STACK_STATE_PENDING, // Attempting to acquire lock
@@ -52,7 +55,8 @@ typedef struct {
  */
 void mutex_stack_push_pending(uintptr_t mutex_key, const char *mutex_name);
 
-/** Record an already acquired lock without publishing a transient pending wait. */
+/** Record an already acquired lock without publishing a transient pending wait.
+ */
 void mutex_stack_push_locked(uintptr_t mutex_key, const char *mutex_name);
 
 /**
@@ -79,19 +83,22 @@ int mutex_stack_get_current(mutex_stack_entry_t *out_entries, int max_entries);
 /**
  * @brief Get all threads' lock stacks for deadlock analysis
  *
- * Allocates memory for all thread stacks. Caller must free with mutex_stack_free_all_threads().
+ * Allocates memory for all thread stacks. Caller must free with
+ * mutex_stack_free_all_threads().
  *
  * @param out_stacks Pointer to array of stacks (one per thread)
  * @param out_stack_counts Array of stack sizes corresponding to out_stacks
  * @param out_thread_count Number of threads with lock stacks
  * @return 0 on success, -1 on error
  */
-int mutex_stack_get_all_threads(mutex_stack_entry_t ***out_stacks, int **out_stack_counts, int *out_thread_count);
+int mutex_stack_get_all_threads(mutex_stack_entry_t ***out_stacks,
+                                int **out_stack_counts, int *out_thread_count);
 
 /**
  * @brief Free memory allocated by mutex_stack_get_all_threads()
  */
-void mutex_stack_free_all_threads(mutex_stack_entry_t **stacks, int *stack_counts, int thread_count);
+void mutex_stack_free_all_threads(mutex_stack_entry_t **stacks,
+                                  int *stack_counts, int thread_count);
 
 /**
  * @brief Detect and log circular wait deadlocks
@@ -100,16 +107,17 @@ void mutex_stack_free_all_threads(mutex_stack_entry_t **stacks, int *stack_count
  * - Thread A holds mutex1 and waits for mutex2
  * - Thread B holds mutex2 and waits for mutex1
  *
- * Logs detailed deadlock information with thread IDs, mutex names, and stack traces.
- * Called periodically by debug thread (~100ms interval).
+ * Logs detailed deadlock information with thread IDs, mutex names, and stack
+ * traces. Called periodically by debug thread (~100ms interval).
  */
 void mutex_stack_detect_deadlocks(void);
 
 /** Nonblocking diagnostic summary; no logging or application locks. */
 /**
- * @brief For mutex wait snapshot, this is the live record that ties `mutex_key`, `thread_key`, `since_ns`, `cycle`
- * together. The owning code creates it, updates it while work is active, and releases its handles and pointed-to
- * storage before freeing the record.
+ * @brief For mutex wait snapshot, this is the live record that ties
+ * `mutex_key`, `thread_key`, `since_ns`, `cycle` together. The owning code
+ * creates it, updates it while work is active, and releases its handles and
+ * pointed-to storage before freeing the record.
  */
 typedef struct {
   uintptr_t mutex_key;
@@ -119,12 +127,14 @@ typedef struct {
   char span_name[DEBUG_MUTEX_SPAN_NAME_BUFFER_SIZE];
   int error_code;
   char error_message[DEBUG_MUTEX_ERROR_MESSAGE_BUFFER_SIZE];
-  uint8_t trace_id[DEBUG_MUTEX_TRACE_ID_SIZE], span_id[DEBUG_MUTEX_SPAN_ID_SIZE];
+  uint8_t trace_id[DEBUG_MUTEX_TRACE_ID_SIZE],
+      span_id[DEBUG_MUTEX_SPAN_ID_SIZE];
   uint8_t parent_span_id[DEBUG_MUTEX_SPAN_ID_SIZE];
   uint64_t span_start_unix_ns;
   bool context_valid, context_sampled;
 } mutex_wait_snapshot_t;
-bool mutex_stack_try_snapshot(mutex_wait_snapshot_t *waits, size_t capacity, size_t *count, bool *limited);
+bool mutex_stack_try_snapshot(mutex_wait_snapshot_t *waits, size_t capacity,
+                              size_t *count, bool *limited);
 
 /**
  * @brief Initialize mutex stack system

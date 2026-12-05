@@ -41,8 +41,8 @@
  * @date October 2025
  */
 
-#include <stddef.h>
 #include <stdbool.h>
+#include <stddef.h>
 
 #include "../common.h"
 
@@ -96,17 +96,20 @@ extern "C" {
 /**
  * @brief Extract a path relative to the source root embedded by CMake
  * @param file Source path (typically __FILE__), or NULL
- * @return Path relative to the build-time project directory, the unchanged input
- *         for paths outside that directory, or "unknown" for NULL.
+ * @return Path relative to the build-time project directory, the unchanged
+ * input for paths outside that directory, or "unknown" for NULL.
  *
  * Supports all directories beneath the source root, including src/ and lib/.
  * Handles Unix (/) and Windows (\) separators and ignores case on Windows.
- * Already-relative paths are returned unchanged. No runtime root discovery is used.
+ * Already-relative paths are returned unchanged. No runtime root discovery is
+ * used.
  *
- * @note Does not allocate, log, or access the filesystem; safe in memory reports.
+ * @note Does not allocate, log, or access the filesystem; safe in memory
+ * reports.
  * @note Returns a pointer into the input, which must remain valid.
  */
-const char *extract_project_relative_path(const char *file, const char *const *owned_dirs);
+const char *extract_project_relative_path(const char *file,
+                                          const char *const *owned_dirs);
 
 /**
  * @brief Return a pointer to the last components of a path
@@ -145,7 +148,8 @@ char *expand_path(const char *path);
 
 /**
  * @brief Get configuration directory path with XDG_CONFIG_HOME support
- * @return Path to configuration directory (must be freed by caller), or NULL on failure
+ * @return Path to configuration directory (must be freed by caller), or NULL on
+ * failure
  *
  * Returns the appropriate configuration directory path according to platform
  * conventions and environment variables. The path includes the directory
@@ -156,18 +160,22 @@ char *expand_path(const char *path);
  * - known_hosts (server key verification)
  *
  * Configuration path resolution:
- * - Unix: $XDG_CONFIG_HOME/ascii-chat/ if XDG_CONFIG_HOME is set, otherwise ~/.ascii-chat/
- * - Windows: %APPDATA%\ascii-chat\ if APPDATA is set, with fallback to %USERPROFILE%\AppData\Roaming\ascii-chat\,
+ * - Unix: $XDG_CONFIG_HOME/ascii-chat/ if XDG_CONFIG_HOME is set, otherwise
+ * ~/.ascii-chat/
+ * - Windows: %APPDATA%\ascii-chat\ if APPDATA is set, with fallback to
+ * %USERPROFILE%\AppData\Roaming\ascii-chat\,
  * %HOME%\.config\ascii-chat\, or C:\ProgramData\ascii-chat\
  *
  * @note Returned path is allocated with malloc() and must be freed by caller.
- * @note Path includes directory separator at the end (e.g., "/home/user/.config/ascii-chat/").
+ * @note Path includes directory separator at the end (e.g.,
+ * "/home/user/.config/ascii-chat/").
  * @note Returns NULL on failure (memory allocation error, etc.).
  *
  * @par Example
  * @code
  * char *config_dir = get_config_dir();
- * // Returns: "/home/user/.config/ascii-chat/" (on Unix with XDG_CONFIG_HOME unset)
+ * // Returns: "/home/user/.config/ascii-chat/" (on Unix with XDG_CONFIG_HOME
+ * unset)
  * // or: "C:\Users\user\AppData\Roaming\ascii-chat\" (on Windows)
  * free(config_dir);
  * @endcode
@@ -178,8 +186,8 @@ char *get_config_dir(void);
  * @brief Get application data directory path
  * @return Path to data directory (must be freed by caller), or NULL on failure
  *
- * Returns XDG_DATA_HOME/ascii-chat/ on Unix (~/.local/share/ascii-chat/ by default)
- * or AppData\ascii-chat\ on Windows.
+ * Returns XDG_DATA_HOME/ascii-chat/ on Unix (~/.local/share/ascii-chat/ by
+ * default) or AppData\ascii-chat\ on Windows.
  *
  * Use this for application data files like databases, not configuration files.
  *
@@ -198,20 +206,23 @@ char *get_data_dir(void);
  * @return Path to log directory (must be freed by caller), or NULL on failure
  *
  * Returns the appropriate log directory path based on build type. The directory
- * is created if it doesn't exist (for release builds). The path does NOT include
- * a trailing directory separator.
+ * is created if it doesn't exist (for release builds). The path does NOT
+ * include a trailing directory separator.
  *
  * Log directory resolution:
  * - Debug builds: Current working directory (for fast iteration)
- * - Release builds: $TMPDIR/ascii-chat/ (Unix: /tmp/ascii-chat/, Windows: %TEMP%\ascii-chat\)
+ * - Release builds: $TMPDIR/ascii-chat/ (Unix: /tmp/ascii-chat/, Windows:
+ * %TEMP%\ascii-chat\)
  *
- * For release builds, this function automatically creates the ascii-chat subdirectory
- * if it doesn't exist and verifies it's writable.
+ * For release builds, this function automatically creates the ascii-chat
+ * subdirectory if it doesn't exist and verifies it's writable.
  *
  * @note Returned path is allocated with malloc() and must be freed by caller.
  * @note Path does NOT include directory separator at the end.
- * @note Returns NULL on failure (memory allocation error, directory creation failed, etc.).
- * @note For release builds, the directory is created with 0700 permissions (owner-only).
+ * @note Returns NULL on failure (memory allocation error, directory creation
+ * failed, etc.).
+ * @note For release builds, the directory is created with 0700 permissions
+ * (owner-only).
  *
  * @par Example (Debug Build)
  * @code
@@ -231,8 +242,10 @@ char *get_data_dir(void);
 char *get_log_dir(void);
 
 /**
- * @brief Get discovery service database directory with Homebrew-aware system-wide fallback
- * @return Path to database directory (must be freed by caller), or NULL on failure
+ * @brief Get discovery service database directory with Homebrew-aware
+ * system-wide fallback
+ * @return Path to database directory (must be freed by caller), or NULL on
+ * failure
  *
  * Returns the appropriate directory for the discovery service database, with
  * Homebrew-aware system-wide installation support. The path includes a trailing
@@ -240,31 +253,37 @@ char *get_log_dir(void);
  *
  * Directory resolution (in order of preference):
  * 1. System-wide location using baked-in install prefix:
- *    - Unix: ${ASCIICHAT_INSTALL_PREFIX}/var/ascii-chat/ (e.g., /opt/homebrew/var/ascii-chat/ or
- * /usr/local/var/ascii-chat/)
+ *    - Unix: ${ASCIICHAT_INSTALL_PREFIX}/var/ascii-chat/ (e.g.,
+ * /opt/homebrew/var/ascii-chat/ or /usr/local/var/ascii-chat/)
  *    - Windows: %PROGRAMDATA%\ascii-chat\
- * 2. macOS only: /usr/local/var/ascii-chat/ (if different from install prefix, typically user-writable)
- * 3. User data directory: $XDG_DATA_HOME/ascii-chat/ or ~/.local/share/ascii-chat/
+ * 2. macOS only: /usr/local/var/ascii-chat/ (if different from install prefix,
+ * typically user-writable)
+ * 3. User data directory: $XDG_DATA_HOME/ascii-chat/ or
+ * ~/.local/share/ascii-chat/
  *
- * The install prefix is determined at compile time from CMake's CMAKE_INSTALL_PREFIX,
- * which Homebrew sets appropriately:
+ * The install prefix is determined at compile time from CMake's
+ * CMAKE_INSTALL_PREFIX, which Homebrew sets appropriately:
  * - macOS Apple Silicon: /opt/homebrew
  * - macOS Intel: /usr/local
  * - Linux: /usr/local (default)
  *
- * The function tries each location and automatically creates directories with appropriate
- * permissions (0755 for system directories, 0700 for user directories). If a location
- * is not writable, it falls back to the next option.
+ * The function tries each location and automatically creates directories with
+ * appropriate permissions (0755 for system directories, 0700 for user
+ * directories). If a location is not writable, it falls back to the next
+ * option.
  *
  * @note Returned path is allocated with malloc() and must be freed by caller.
- * @note Path includes directory separator at the end (e.g., "/opt/homebrew/var/ascii-chat/").
+ * @note Path includes directory separator at the end (e.g.,
+ * "/opt/homebrew/var/ascii-chat/").
  * @note Returns NULL if both system and user data directories are inaccessible.
- * @note Creates directories recursively if they don't exist and parent is writable.
+ * @note Creates directories recursively if they don't exist and parent is
+ * writable.
  *
  * @par Example
  * @code
  * char *db_dir = get_discovery_database_dir();
- * // macOS (Apple Silicon): "/opt/homebrew/var/ascii-chat/", then "/usr/local/var/ascii-chat/"
+ * // macOS (Apple Silicon): "/opt/homebrew/var/ascii-chat/", then
+ * "/usr/local/var/ascii-chat/"
  * // macOS (Intel): "/usr/local/var/ascii-chat/"
  * // Linux: "/usr/local/var/ascii-chat/"
  * // User fallback: "~/.local/share/ascii-chat/"
@@ -283,7 +302,8 @@ char *get_discovery_database_dir(void);
  * @param path     Input path string (must not be NULL)
  * @param out      Destination buffer for normalized path
  * @param out_len  Size of destination buffer in bytes
- * @return true on success, false on failure (invalid arguments or buffer too small)
+ * @return true on success, false on failure (invalid arguments or buffer too
+ * small)
  */
 bool path_normalize_copy(const char *path, char *out, size_t out_len);
 
@@ -316,7 +336,8 @@ bool path_is_within_base(const char *path, const char *base);
  * @param base_count  Number of entries in @p bases
  * @return true if @p path is inside any allowed base, false otherwise
  */
-bool path_is_within_any_base(const char *path, const char *const *bases, size_t base_count);
+bool path_is_within_any_base(const char *path, const char *const *bases,
+                             size_t base_count);
 
 /**
  * @brief Classification for user-supplied filesystem paths.
@@ -353,7 +374,8 @@ bool path_looks_like_path(const char *value);
  * - User config directory (~/.ascii-chat/ or %APPDATA%\ascii-chat\)
  * - User home directory
  * - User SSH directory (~/.ssh/)
- * - System config directories (Unix: /etc/ascii-chat/, /usr/local/etc/ascii-chat/)
+ * - System config directories (Unix: /etc/ascii-chat/,
+ * /usr/local/etc/ascii-chat/)
  * - System log directories (Unix: /var/log/, /var/tmp/)
  * - System-wide app data (Windows: %PROGRAMDATA%\ascii-chat\)
  *
@@ -363,9 +385,11 @@ bool path_looks_like_path(const char *value);
  * @param input          Original user-provided path (must not be NULL)
  * @param role           Intended usage category
  * @param normalized_out Output pointer receiving SAFE_MALLOC'd canonical path
- * @return ASCIICHAT_OK on success, error code on failure (and normalized_out is NULL)
+ * @return ASCIICHAT_OK on success, error code on failure (and normalized_out is
+ * NULL)
  */
-asciichat_error_t path_validate_user_path(const char *input, path_role_t role, char **normalized_out);
+asciichat_error_t path_validate_user_path(const char *input, path_role_t role,
+                                          char **normalized_out);
 
 /**
  * @brief Cleanup thread-local path resources

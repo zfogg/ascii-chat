@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>otel.h(3)</title>
   </head>
@@ -144,8 +144,7 @@
             void <b>ascii_otel_stats_attach</b> (<b>stats_scope_t</b> *scope)
             <br />
             <b>ascii_otel_metric_t</b> <b>ascii_otel_stats_metric</b> (<b
-              >stats_record_kind_t</b
-            >
+            >stats_record_kind_t</b>
             kind, unsigned id)
             <br />
             void <b>ascii_otel_ui_usage</b> (const char *screen, const char
@@ -219,16 +218,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_ASCII_OTEL_ATTR_INT(_key,__value)">
             <a
               class="permalink"
               href="#_define_ASCII_OTEL_ATTR_INT(_key,__value)"
-              >#define ASCII_OTEL_ATTR_INT( key, value)</a
-            >
+            >#define ASCII_OTEL_ATTR_INT( key, value)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>ascii_otel_scope_int(&amp;otel_scope, key, value)</pre>
@@ -257,8 +254,7 @@
             <a
               class="permalink"
               href="#_define_ASCII_OTEL_ATTR_STRING(_key,__value)"
-              >#define ASCII_OTEL_ATTR_STRING( key, value)</a
-            >
+            >#define ASCII_OTEL_ATTR_STRING( key, value)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>ascii_otel_scope_string(&amp;otel_scope, key, value)</pre>
@@ -295,8 +291,7 @@
             <a
               class="permalink"
               href="#_define_ASCII_OTEL_METRIC(_id,__name,__type,__unit)"
-              >#define ASCII_OTEL_METRIC( id, name, type, unit)</a
-            >
+            >#define ASCII_OTEL_METRIC( id, name, type, unit)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>ASCII_OTEL_METRIC_##id,</pre>
@@ -312,8 +307,7 @@
             <a
               class="permalink"
               href="#_define_ASCII_OTEL_OPERATION(_id,__name,__realtime)"
-              >#define ASCII_OTEL_OPERATION( id, name, realtime)</a
-            >
+            >#define ASCII_OTEL_OPERATION( id, name, realtime)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>ASCII_OTEL_##id,</pre>
@@ -329,8 +323,7 @@
             <a
               class="permalink"
               href="#_define_ASCII_OTEL_PACKET(_type,__size,__action,__transport)"
-              >#define ASCII_OTEL_PACKET( type, size, action, transport)</a
-            >
+            >#define ASCII_OTEL_PACKET( type, size, action, transport)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>
@@ -346,8 +339,7 @@ ascii_otel_packet(&amp;otel_scope, type, size, action, transport)</pre>
         <section class="Ss">
           <h2 class="Ss" id="_define_ASCII_OTEL_SCOPE(_id)">
             <a class="permalink" href="#_define_ASCII_OTEL_SCOPE(_id)"
-              >#define ASCII_OTEL_SCOPE( id)</a
-            >
+            >#define ASCII_OTEL_SCOPE( id)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>
@@ -457,8 +449,7 @@ ascii_otel_scope_begin(&amp;otel_scope, ASCII_OTEL_##id)</pre>
             <a
               class="permalink"
               href="#_define_ASCII_OTEL_SCOPE_PARENT(_id,__parent)"
-              >#define ASCII_OTEL_SCOPE_PARENT( id, parent)</a
-            >
+            >#define ASCII_OTEL_SCOPE_PARENT( id, parent)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>
@@ -477,23 +468,20 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_">
-            <a class="permalink" href="#typedef_struct_"
-              >typedef struct <b>ascii_otel_scope</b>
-              <b>ascii_otel_scope_t</b></a
-            >
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >ascii_otel_scope</b>
+              <b>ascii_otel_scope_t</b></a>
           </h2>
         </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">enum <b>ascii_otel_metric_t</b></h2>
@@ -503,9 +491,9 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
           </p>
           <dl class="Bl-tag">
             <dt id="ASCII_OTEL_METRIC_COUNT">
-              <a class="permalink" href="#ASCII_OTEL_METRIC_COUNT"
-                ><b><i>ASCII_OTEL_METRIC_COUNT </i></b></a
-              >
+              <a class="permalink" href="#ASCII_OTEL_METRIC_COUNT"><b><i
+                  >ASCII_OTEL_METRIC_COUNT
+                  </i></b></a>
             </dt>
             <dd></dd>
           </dl>
@@ -528,9 +516,9 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
           </p>
           <dl class="Bl-tag">
             <dt id="ASCII_OTEL_OPERATION_COUNT">
-              <a class="permalink" href="#ASCII_OTEL_OPERATION_COUNT"
-                ><b><i>ASCII_OTEL_OPERATION_COUNT </i></b></a
-              >
+              <a class="permalink" href="#ASCII_OTEL_OPERATION_COUNT"><b><i
+                  >ASCII_OTEL_OPERATION_COUNT
+                  </i></b></a>
             </dt>
             <dd></dd>
           </dl>
@@ -549,8 +537,7 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -560,9 +547,7 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
             <a
               class="permalink"
               href="#void_ascii_otel_call_session_used_(const_char_*_session_string)"
-              >void ascii_otel_call_session_used (const char *
-              session_string)</a
-            >
+            >void ascii_otel_call_session_used (const char * session_string)</a>
           </h2>
           <p class="Pp">Definition at line <b>442</b> of file <b>otel.c</b>.</p>
           <pre>
@@ -588,8 +573,7 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
             <a
               class="permalink"
               href="#gotel_context_t_ascii_otel_context_(void_)"
-              >gotel_context_t ascii_otel_context (void )</a
-            >
+            >gotel_context_t ascii_otel_context (void )</a>
           </h2>
           <p class="Pp">Definition at line <b>722</b> of file <b>otel.c</b>.</p>
           <pre>
@@ -610,8 +594,7 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
             <a
               class="permalink"
               href="#const_char_*_ascii_otel_current_operation_(void_)"
-              >const char * ascii_otel_current_operation (void )</a
-            >
+            >const char * ascii_otel_current_operation (void )</a>
           </h2>
           <p class="Pp">Definition at line <b>157</b> of file <b>otel.c</b>.</p>
           <pre>
@@ -652,8 +635,7 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
             <a
               class="permalink"
               href="#void_ascii_otel_error_(const_char_*_message)"
-              >void ascii_otel_error (const char * message)</a
-            >
+            >void ascii_otel_error (const char * message)</a>
           </h2>
           <p class="Pp">Definition at line <b>801</b> of file <b>otel.c</b>.</p>
           <pre>
@@ -678,9 +660,8 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_ascii_otel_error_code_(">
             <a class="permalink" href="#void_ascii_otel_error_code_("
-              >void ascii_otel_error_code (<b>asciichat_error_t</b> code, const
-              char * message)</a
-            >
+            >void ascii_otel_error_code (<b>asciichat_error_t</b> code, const
+              char * message)</a>
           </h2>
           <p class="Pp">Definition at line <b>773</b> of file <b>otel.c</b>.</p>
           <pre>
@@ -729,8 +710,7 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_ascii_otel_exit_(int_code)">
             <a class="permalink" href="#void_ascii_otel_exit_(int_code)"
-              >void ascii_otel_exit (int code)</a
-            >
+            >void ascii_otel_exit (int code)</a>
           </h2>
           <p class="Pp">Definition at line <b>733</b> of file <b>otel.c</b>.</p>
           <pre>
@@ -754,8 +734,7 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>ascii_otel_operation_t</b> ascii_otel_failure_operation (<b
-              >asciichat_error_t</b
-            >
+            >asciichat_error_t</b>
             code, const char * origin)
           </h2>
           <p class="Pp">Definition at line <b>760</b> of file <b>otel.c</b>.</p>
@@ -799,10 +778,9 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
             <a
               class="permalink"
               href="#void_ascii_otel_frame_rejected_(const_char_*_validator,_const_char_*_reason,_size_t_bytes,_"
-              >void ascii_otel_frame_rejected (const char * validator, const
-              char * reason, size_t bytes, <b>uint32_t</b> width,
-              <b>uint32_t</b> height, <b>asciichat_error_t</b> code)</a
-            >
+            >void ascii_otel_frame_rejected (const char * validator, const char
+              * reason, size_t bytes, <b>uint32_t</b> width,
+              <b>uint32_t</b> height, <b>asciichat_error_t</b> code)</a>
           </h2>
           <p class="Pp">Definition at line <b>743</b> of file <b>otel.c</b>.</p>
           <pre>
@@ -838,9 +816,8 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_ascii_otel_http_(">
             <a class="permalink" href="#void_ascii_otel_http_("
-              >void ascii_otel_http (<b>ascii_otel_scope_t</b> * scope, const
-              char * hostname, const char * path)</a
-            >
+            >void ascii_otel_http (<b>ascii_otel_scope_t</b> * scope, const char
+              * hostname, const char * path)</a>
           </h2>
           <p class="Pp">Definition at line <b>809</b> of file <b>otel.c</b>.</p>
           <pre>
@@ -875,9 +852,8 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_ascii_otel_http_status_(">
             <a class="permalink" href="#void_ascii_otel_http_status_("
-              >void ascii_otel_http_status (<b>ascii_otel_scope_t</b> * scope,
-              int status)</a
-            >
+            >void ascii_otel_http_status (<b>ascii_otel_scope_t</b> * scope, int
+              status)</a>
           </h2>
           <p class="Pp">Definition at line <b>825</b> of file <b>otel.c</b>.</p>
           <pre>
@@ -1091,9 +1067,8 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
             <a
               class="permalink"
               href="#void_ascii_otel_log_(int_level,_const_char_*_file,_int_line,_const_char_*_function,_const_char_*_format,_va_list_args)"
-              >void ascii_otel_log (int level, const char * file, int line,
-              const char * function, const char * format, va_list args)</a
-            >
+            >void ascii_otel_log (int level, const char * file, int line, const
+              char * function, const char * format, va_list args)</a>
           </h2>
           <p class="Pp">Definition at line <b>697</b> of file <b>otel.c</b>.</p>
           <pre>
@@ -1137,9 +1112,8 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_ascii_otel_metric_(">
             <a class="permalink" href="#void_ascii_otel_metric_("
-              >void ascii_otel_metric (<b>ascii_otel_metric_t</b> metric, double
-              value)</a
-            >
+            >void ascii_otel_metric (<b>ascii_otel_metric_t</b> metric, double
+              value)</a>
           </h2>
           <p class="Pp">Definition at line <b>165</b> of file <b>otel.c</b>.</p>
           <pre>
@@ -1181,10 +1155,9 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_ascii_otel_packet_(">
             <a class="permalink" href="#void_ascii_otel_packet_("
-              >void ascii_otel_packet (<b>ascii_otel_scope_t</b> * scope,
+            >void ascii_otel_packet (<b>ascii_otel_scope_t</b> * scope,
               <b>uint16_t</b> type, size_t payload_size, const char * action,
-              int transport)</a
-            >
+              int transport)</a>
           </h2>
           <p class="Pp">Definition at line <b>450</b> of file <b>otel.c</b>.</p>
           <pre>
@@ -1225,10 +1198,9 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
         <section class="Ss">
           <h2 class="Ss" id="double_ascii_otel_pipeline_age_(">
             <a class="permalink" href="#double_ascii_otel_pipeline_age_("
-              >double ascii_otel_pipeline_age (<b>uint64_t</b> now,
+            >double ascii_otel_pipeline_age (<b>uint64_t</b> now,
               <b>uint64_t</b> capture, <b>uint64_t</b> progress,
-              <b>bool</b> expected)</a
-            >
+              <b>bool</b> expected)</a>
           </h2>
           <p class="Pp">Definition at line <b>300</b> of file <b>otel.c</b>.</p>
           <pre>
@@ -1253,9 +1225,8 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
             <a
               class="permalink"
               href="#void_ascii_otel_pipeline_progress_(unsigned_stage,_unsigned_expected)"
-              >void ascii_otel_pipeline_progress (unsigned stage, unsigned
-              expected)</a
-            >
+            >void ascii_otel_pipeline_progress (unsigned stage, unsigned
+              expected)</a>
           </h2>
           <p class="Pp">Definition at line <b>274</b> of file <b>otel.c</b>.</p>
           <pre>
@@ -1300,9 +1271,8 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_ascii_otel_scope_begin_(">
             <a class="permalink" href="#void_ascii_otel_scope_begin_("
-              >void ascii_otel_scope_begin (<b>ascii_otel_scope_t</b> * scope,
-              <b>ascii_otel_operation_t</b> operation)</a
-            >
+            >void ascii_otel_scope_begin (<b>ascii_otel_scope_t</b> * scope,
+              <b>ascii_otel_operation_t</b> operation)</a>
           </h2>
           <p class="Pp">Definition at line <b>386</b> of file <b>otel.c</b>.</p>
           <pre>
@@ -1320,8 +1290,7 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_ascii_otel_scope_end_(">
             <a class="permalink" href="#void_ascii_otel_scope_end_("
-              >void ascii_otel_scope_end (<b>ascii_otel_scope_t</b> * scope)</a
-            >
+            >void ascii_otel_scope_end (<b>ascii_otel_scope_t</b> * scope)</a>
           </h2>
           <p class="Pp">Definition at line <b>424</b> of file <b>otel.c</b>.</p>
           <pre>
@@ -1351,9 +1320,8 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_ascii_otel_scope_int_(">
             <a class="permalink" href="#void_ascii_otel_scope_int_("
-              >void ascii_otel_scope_int (<b>ascii_otel_scope_t</b> * scope,
-              const char * key, int64_t value)</a
-            >
+            >void ascii_otel_scope_int (<b>ascii_otel_scope_t</b> * scope, const
+              char * key, int64_t value)</a>
           </h2>
           <p class="Pp">Definition at line <b>725</b> of file <b>otel.c</b>.</p>
           <pre>
@@ -1376,10 +1344,9 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_ascii_otel_scope_parent_(">
             <a class="permalink" href="#void_ascii_otel_scope_parent_("
-              >void ascii_otel_scope_parent (<b>ascii_otel_scope_t</b> * scope,
+            >void ascii_otel_scope_parent (<b>ascii_otel_scope_t</b> * scope,
               <b>ascii_otel_operation_t</b> operation, const gotel_context_t *
-              parent)</a
-            >
+              parent)</a>
           </h2>
           <p class="Pp">Definition at line <b>389</b> of file <b>otel.c</b>.</p>
           <pre>
@@ -1421,9 +1388,8 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_ascii_otel_scope_string_(">
             <a class="permalink" href="#void_ascii_otel_scope_string_("
-              >void ascii_otel_scope_string (<b>ascii_otel_scope_t</b> * scope,
-              const char * key, const char * value)</a
-            >
+            >void ascii_otel_scope_string (<b>ascii_otel_scope_t</b> * scope,
+              const char * key, const char * value)</a>
           </h2>
           <p class="Pp">Definition at line <b>729</b> of file <b>otel.c</b>.</p>
           <pre>
@@ -1443,8 +1409,7 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_ascii_otel_shutdown_(void_)">
             <a class="permalink" href="#void_ascii_otel_shutdown_(void_)"
-              >void ascii_otel_shutdown (void )</a
-            >
+            >void ascii_otel_shutdown (void )</a>
           </h2>
           <p class="Pp">Definition at line <b>472</b> of file <b>otel.c</b>.</p>
           <pre>
@@ -1521,9 +1486,8 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
             <a
               class="permalink"
               href="#void_ascii_otel_sqlite_(sqlite3_*_db,_const_gotel_query_t_*_queries,_size_t_count)"
-              >void ascii_otel_sqlite (sqlite3 * db, const gotel_query_t *
-              queries, size_t count)</a
-            >
+            >void ascii_otel_sqlite (sqlite3 * db, const gotel_query_t *
+              queries, size_t count)</a>
           </h2>
           <p class="Pp">Definition at line <b>841</b> of file <b>otel.c</b>.</p>
           <pre>
@@ -1558,9 +1522,8 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
             <a
               class="permalink"
               href="#int_ascii_otel_sqlite_prepare_(sqlite3_*_db,_const_char_*_sql,_sqlite3_stmt_**_statement)"
-              >int ascii_otel_sqlite_prepare (sqlite3 * db, const char * sql,
-              sqlite3_stmt ** statement)</a
-            >
+            >int ascii_otel_sqlite_prepare (sqlite3 * db, const char * sql,
+              sqlite3_stmt ** statement)</a>
           </h2>
           <p class="Pp">
             Prepare NUL-terminated SQL using the attached Gotel policy and
@@ -1597,8 +1560,7 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_ascii_otel_stats_attach_(">
             <a class="permalink" href="#void_ascii_otel_stats_attach_("
-              >void ascii_otel_stats_attach (<b>stats_scope_t</b> * scope)</a
-            >
+            >void ascii_otel_stats_attach (<b>stats_scope_t</b> * scope)</a>
           </h2>
           <p class="Pp">Definition at line <b>222</b> of file <b>otel.c</b>.</p>
           <pre>
@@ -1619,8 +1581,7 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>ascii_otel_metric_t</b> ascii_otel_stats_metric (<b
-              >stats_record_kind_t</b
-            >
+            >stats_record_kind_t</b>
             kind, unsigned id)
           </h2>
           <p class="Pp">Definition at line <b>185</b> of file <b>otel.c</b>.</p>
@@ -1672,9 +1633,8 @@ ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
             <a
               class="permalink"
               href="#void_ascii_otel_ui_usage_(const_char_*_screen,_const_char_*_event,_"
-              >void ascii_otel_ui_usage (const char * screen, const char *
-              event, <b>uint64_t</b> duration_ns)</a
-            >
+            >void ascii_otel_ui_usage (const char * screen, const char * event,
+              <b>uint64_t</b> duration_ns)</a>
           </h2>
           <p class="Pp">Definition at line <b>433</b> of file <b>otel.c</b>.</p>
           <pre>

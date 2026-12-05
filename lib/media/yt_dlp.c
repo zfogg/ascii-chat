@@ -11,34 +11,36 @@
  * @ingroup media
  */
 
-#include <ascii-chat/media/yt_dlp.h>
-#include <ascii-chat/common.h>
-#include <ascii-chat/log/log.h>
-#include <ascii-chat/log/io.h>
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/common/sync.h>
+#include <ascii-chat/log/io.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/media/yt_dlp.h>
+#include <ascii-chat/util/string.h>
+#include <ascii-chat/util/url.h>
 #include <libplatform/process.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/util/string.h>
-#include <ascii-chat/common/sync.h>
-#include <ascii-chat/util/url.h>
 #include <yyjson.h>
 #ifndef __EMSCRIPTEN__
 #include <libavformat/avformat.h>
 #include <libavformat/avio.h>
 #endif
+#include <ctype.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include <stdio.h>
-#include <ctype.h>
 
 /* ============================================================================
  * URL Extraction Cache
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Cached yt-dlp result for one media source and its audio/video requests
- * @brief Cached yt-dlp result for one media source and its audio/video requests.
+ * @brief Cached yt-dlp result for one media source and its audio/video
+ * requests.
  *
  * Avoids calling yt-dlp multiple times for the same URL during
  * initialization (FPS detection, audio probing, playback setup).
@@ -51,7 +53,8 @@ typedef struct {
   char url[MEDIA_URL_CACHE_SIZE];                               // Original URL
   char stream_url[MEDIA_STREAM_URL_SIZE];                       // Video or combined stream URL
   char audio_url[MEDIA_STREAM_URL_SIZE];                        // Separate audio stream, if needed
-  char yt_dlp_options[MEDIA_YT_DLP_YT_DLP_OPTIONS_BUFFER_SIZE]; // yt-dlp options used
+  char yt_dlp_options[MEDIA_YT_DLP_YT_DLP_OPTIONS_BUFFER_SIZE]; // yt-dlp
+                                                                // options used
   yt_dlp_request_options_t video_request, audio_request;
   time_t extracted_time; // When URL was extracted
   bool valid;            // Whether cache entry is valid
@@ -168,7 +171,8 @@ static void yt_dlp_cache_set(const char *url, const char *yt_dlp_options, const 
 
 /* ============================================================================
  * Public API
- * ============================================================================ */
+ * ============================================================================
+ */
 
 bool yt_dlp_is_available(void) {
   ASCII_OTEL_SCOPE(YTDLP_AVAILABLE);
@@ -274,7 +278,8 @@ static char *yt_dlp_next_cookie_attribute(char **cursor) {
 }
 
 // yyjson's indexed object lookup uses an unsigned countdown on a missing key.
-// Iteration avoids that wraparound while retaining the same missing-key behavior.
+// Iteration avoids that wraparound while retaining the same missing-key
+// behavior.
 static yyjson_val *yt_dlp_object_get(yyjson_val *object, const char *name) {
   yyjson_obj_iter iter = yyjson_obj_iter_with(object);
   yyjson_val *key;
@@ -435,13 +440,15 @@ asciichat_error_t yt_dlp_extract_with_options(const char *url, const char *yt_dl
     }
   }
   if (video_request->proxy_specified && video_request->proxy[0] && strncmp(video_request->proxy, "http://", sizeof("http://") - 1))
-    return SET_ERRNO(ERROR_NOT_SUPPORTED, "FFmpeg media requests require an HTTP proxy; the yt-dlp proxy is unsupported");
+    return SET_ERRNO(ERROR_NOT_SUPPORTED, "FFmpeg media requests require an HTTP proxy; the yt-dlp "
+                                          "proxy is unsupported");
   if (!yt_dlp_is_available_interruptible(cancel, data)) {
     return SET_ERRNO(ERROR_YOUTUBE_EXTRACT_FAILED, "yt-dlp is not installed. Please install it with: "
                                                    "pip install yt-dlp (or: brew install yt-dlp on macOS)");
   }
   argv[argc++] = "--print";
-  argv[argc++] = "{\"base\":%(.{url,http_headers,cookies})j,\"formats\":%(requested_formats.:.{url,http_headers,cookies}|null)j}";
+  argv[argc++] = "{\"base\":%(.{url,http_headers,cookies})j,\"formats\":%("
+                 "requested_formats.:.{url,http_headers,cookies}|null)j}";
   argv[argc++] = "--";
   argv[argc++] = url;
   argv[argc] = NULL;

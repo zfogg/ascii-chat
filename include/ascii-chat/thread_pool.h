@@ -73,12 +73,12 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define THREAD_POOL_NAME_BUFFER_SIZE 64
 
-#include <stdint.h>
-#include <stdbool.h>
 #include "common.h"
-#include <libplatform/mutex.h>
 #include <libplatform/cond.h>
+#include <libplatform/mutex.h>
 #include <libplatform/thread.h>
+#include <stdbool.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -88,8 +88,9 @@ extern "C" {
 /**
  * @brief One queued function call waiting for a thread-pool worker
  * @brief Thread handle and shutdown metadata for one pool-owned thread
- * @brief This is the handoff point for thread pool. Callers fill `threads`, `threads_mutex`, `thread_count`,
- * `is_work_queue_mode` before passing it on; consumers read the values during the operation and return ownership only
+ * @brief This is the handoff point for thread pool. Callers fill `threads`,
+ * `threads_mutex`, `thread_count`, `is_work_queue_mode` before passing it on;
+ * consumers read the values during the operation and return ownership only
  * where the member contract explicitly says they do.
  */
 typedef struct thread_pool thread_pool_t;
@@ -116,8 +117,8 @@ typedef struct thread_pool_work_entry {
  * Nodes are linked from the pool and are freed with the pool's thread list.
  */
 struct thread_pool_entry {
-  platform_thread_t thread;                ///< Thread handle
-  int stop_id;                             ///< Cleanup order (lower = stop first, -1 = unordered)
+  platform_thread_t thread; ///< Thread handle
+  int stop_id; ///< Cleanup order (lower = stop first, -1 = unordered)
   void *(*thread_func)(void *);            ///< Thread function
   void *thread_arg;                        ///< Thread argument
   char name[THREAD_POOL_NAME_BUFFER_SIZE]; ///< Thread name for debugging
@@ -136,17 +137,17 @@ struct thread_pool_entry {
  */
 struct thread_pool {
   char name[THREAD_POOL_NAME_BUFFER_SIZE]; ///< Pool name for debugging
-  thread_pool_entry_t *threads;            ///< Linked list of threads (sorted by stop_id)
-  mutex_t threads_mutex;                   ///< Mutex protecting thread list
-  size_t thread_count;                     ///< Number of threads in pool
+  thread_pool_entry_t *threads; ///< Linked list of threads (sorted by stop_id)
+  mutex_t threads_mutex;        ///< Mutex protecting thread list
+  size_t thread_count;          ///< Number of threads in pool
 
   // Work queue mode fields (only used if num_workers > 0)
-  bool is_work_queue_mode;              ///< True if using work queue mode
-  size_t num_workers;                   ///< Number of pre-created worker threads
+  bool is_work_queue_mode; ///< True if using work queue mode
+  size_t num_workers;      ///< Number of pre-created worker threads
   thread_pool_work_entry_t *work_queue; ///< Queue of pending work
   mutex_t work_queue_mutex;             ///< Mutex protecting work queue
-  cond_t work_available;                ///< Condition variable for workers to wait on
-  bool shutdown_requested;              ///< Signal workers to exit
+  cond_t work_available;   ///< Condition variable for workers to wait on
+  bool shutdown_requested; ///< Signal workers to exit
 };
 
 /**
@@ -179,7 +180,8 @@ thread_pool_t *thread_pool_create(const char *pool_name);
  * @param num_workers Number of pre-allocated worker threads
  * @return Pointer to new thread pool, or NULL on allocation failure
  */
-thread_pool_t *thread_pool_create_with_workers(const char *pool_name, size_t num_workers);
+thread_pool_t *thread_pool_create_with_workers(const char *pool_name,
+                                               size_t num_workers);
 
 /**
  * @brief Destroy a thread pool
@@ -195,10 +197,10 @@ void thread_pool_destroy(thread_pool_t *pool);
 /**
  * @brief Queue a named work item to a work queue pool
  *
- * Adds a named work item to the pool's work queue. One of the pre-created worker
- * threads will pick up the work and execute it. This function is only valid
- * for pools created with thread_pool_create_with_workers().
- * The work is automatically registered with the debug naming system.
+ * Adds a named work item to the pool's work queue. One of the pre-created
+ * worker threads will pick up the work and execute it. This function is only
+ * valid for pools created with thread_pool_create_with_workers(). The work is
+ * automatically registered with the debug naming system.
  *
  * Safe to call from callback context (e.g., LWS callbacks). Work is queued
  * without creating new threads.
@@ -209,7 +211,9 @@ void thread_pool_destroy(thread_pool_t *pool);
  * @param work_arg Argument passed to work function
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t thread_pool_queue_work(const char *name, thread_pool_t *pool, void *(*work_func)(void *), void *work_arg);
+asciichat_error_t thread_pool_queue_work(const char *name, thread_pool_t *pool,
+                                         void *(*work_func)(void *),
+                                         void *work_arg);
 
 /**
  * @brief Spawn a worker thread in the pool
@@ -235,10 +239,14 @@ asciichat_error_t thread_pool_queue_work(const char *name, thread_pool_t *pool, 
  * @param thread_func Thread function to execute
  * @param thread_arg Argument passed to thread function
  * @param stop_id Cleanup order (-1=unordered, 0+=ordered)
- * @param thread_name Thread name for debugging (max 63 chars, NULL=auto-generate)
+ * @param thread_name Thread name for debugging (max 63 chars,
+ * NULL=auto-generate)
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t thread_pool_spawn(thread_pool_t *pool, void *(*thread_func)(void *), void *thread_arg, int stop_id, const char *thread_name);
+asciichat_error_t thread_pool_spawn(thread_pool_t *pool,
+                                    void *(*thread_func)(void *),
+                                    void *thread_arg, int stop_id,
+                                    const char *thread_name);
 
 /**
  * @brief Stop all threads in the pool in stop_id order

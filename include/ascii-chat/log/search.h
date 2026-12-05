@@ -73,7 +73,8 @@ void log_search_enter_mode(void);
 
 /**
  * @brief Exit search mode
- * @param accept If true, compile and activate typed pattern; if false, restore previous patterns
+ * @param accept If true, compile and activate typed pattern; if false, restore
+ * previous patterns
  *
  * If accepting: Parses pattern with /pattern/flags syntax, compiles with PCRE2,
  * and activates filtering. If canceling: Restores CLI --grep patterns.
@@ -120,7 +121,8 @@ bool log_search_should_handle(int key);
  * Escape cancels and restores previous patterns.
  */
 asciichat_error_t log_search_handle_key(keyboard_key_t key);
-/** Atomically insert UTF-8 paste into an active search; controls become spaces. */
+/** Atomically insert UTF-8 paste into an active search; controls become spaces.
+ */
 asciichat_error_t log_search_insert_text(const char *text);
 
 /** Apply a pending interactive-search action after its debounce interval. */
@@ -132,7 +134,8 @@ void log_search_process_pending(void);
 
 /**
  * @brief Gather and filter logs for display
- * @param out_entries Output array of filtered log entries (caller must free with SAFE_FREE)
+ * @param out_entries Output array of filtered log entries (caller must free
+ * with SAFE_FREE)
  * @param out_count Output count of filtered entries
  * @return ASCIICHAT_OK on success, error code on failure
  *
@@ -145,8 +148,12 @@ void log_search_process_pending(void);
  *
  * If no log file or read error: Falls back to in-memory buffer only.
  */
-asciichat_error_t log_search_gather_and_filter_logs(session_log_entry_t **out_entries, size_t *out_count);
-asciichat_error_t log_search_filter_buffer(session_log_buffer_t *logs, session_log_entry_t **out_entries, size_t *out_count);
+asciichat_error_t
+log_search_gather_and_filter_logs(session_log_entry_t **out_entries,
+                                  size_t *out_count);
+asciichat_error_t log_search_filter_buffer(session_log_buffer_t *logs,
+                                           session_log_entry_t **out_entries,
+                                           size_t *out_count);
 
 /**
  * @brief Render grep input line at bottom of screen
@@ -169,20 +176,24 @@ void log_search_render_input_line(int width);
  * Used by display code to apply highlighting to matching portions of logs.
  * Returns match position for use with log_filter_highlight().
  */
-bool log_search_get_match_info(const char *message, size_t *out_match_start, size_t *out_match_len);
+bool log_search_get_match_info(const char *message, size_t *out_match_start,
+                               size_t *out_match_len);
 
 /**
  * @brief Check if global highlighting (/g flag) is enabled in current pattern
- * @return true if interactive grep is active and /g flag is set, false otherwise
+ * @return true if interactive grep is active and /g flag is set, false
+ * otherwise
  *
- * Used by filter highlighting code to determine if all matches should be highlighted
- * or just the first match. Returns false when interactive grep is inactive.
+ * Used by filter highlighting code to determine if all matches should be
+ * highlighted or just the first match. Returns false when interactive grep is
+ * inactive.
  */
 bool log_search_get_global_highlight(void);
 
 /**
  * @brief Get the compiled regex pattern for interactive grep (internal use)
- * @return Owned PCRE2 code copy for the current pattern, or NULL if inactive/no pattern
+ * @return Owned PCRE2 code copy for the current pattern, or NULL if inactive/no
+ * pattern
  *
  * Internal function used by filter highlighting code to enable global match
  * highlighting in interactive grep mode. Returns NULL when not in active mode

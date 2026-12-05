@@ -19,19 +19,19 @@
  * Detects circular wait patterns (classic deadlock condition).
  */
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/debug/mutex.h>
 #include <ascii-chat/debug/named.h>
 #include <ascii-chat/log/log.h>
-#include <ascii-chat/util/time.h>
-#include <ascii-chat/util/string.h>
-#include <ascii-chat/util/path.h>
+#include <ascii-chat/otel.h>
 #include <ascii-chat/source_root.h>
-#include <ascii-chat/api.h>
-#include <libplatform/mutex.h>
+#include <ascii-chat/util/path.h>
+#include <ascii-chat/util/string.h>
+#include <ascii-chat/util/time.h>
 #include <libplatform/cond.h>
+#include <libplatform/mutex.h>
 #include <libplatform/thread.h>
 #include <string.h>
-#include <ascii-chat/otel.h>
 
 // ============================================================================
 // Per-thread Lock Stack Storage
@@ -61,9 +61,10 @@ static void stack_unlock(thread_lock_stack_t *stack) {
 // Global registry of all threads that have used mutexes
 #define MAX_THREADS 256
 /**
- * @brief thread lock stack keeps the values that move through the subsystem: `depth`, `guard`, `telemetry`. Some
- * members are pointers into caller- or subsystem-owned memory, so lifetime follows the API that populated them rather
- * than the struct copy itself.
+ * @brief thread lock stack keeps the values that move through the subsystem:
+ * `depth`, `guard`, `telemetry`. Some members are pointers into caller- or
+ * subsystem-owned memory, so lifetime follows the API that populated them
+ * rather than the struct copy itself.
  */
 typedef struct {
   thread_id_t thread_id;
@@ -101,8 +102,10 @@ typedef struct {
   uintptr_t mutexes[MAX_CYCLE_MUTEXES];
   int count;
   /**
-   * @brief The useful part of thread registry entry is in `thread_id`, `stack`: together they describe what is pending,
-   * who owns it, and how much data is valid. Keep the object with its parent operation and use the parent cleanup path.
+   * @brief The useful part of thread registry entry is in `thread_id`, `stack`:
+   * together they describe what is pending, who owns it, and how much data is
+   * valid. Keep the object with its parent operation and use the parent cleanup
+   * path.
    */
 } deadlock_state_t;
 static deadlock_state_t g_last_deadlock = {0};
@@ -150,11 +153,13 @@ static void register_thread_if_needed(void);
 
 /**
  * @brief Get the thread-local stack for fast per-thread operations
- * Lazily allocates on first access. Destructor automatically frees on thread exit.
- * Returns NULL during shutdown to prevent new allocations from threads still running.
+ * Lazily allocates on first access. Destructor automatically frees on thread
+ * exit. Returns NULL during shutdown to prevent new allocations from threads
+ * still running.
  */
 static thread_lock_stack_t *get_thread_local_stack(void) {
-  // Skip allocation during shutdown (prevents leaks from threads killed mid-shutdown)
+  // Skip allocation during shutdown (prevents leaks from threads killed
+  // mid-shutdown)
   if (atomic_load_bool(&g_shutting_down)) {
     return NULL;
   }
@@ -286,7 +291,8 @@ void mutex_stack_mark_locked(uintptr_t mutex_key) {
   }
   stack_unlock(stack);
 
-  // Thread-local only. Registry is populated on-demand by mutex_stack_get_all_threads()
+  // Thread-local only. Registry is populated on-demand by
+  // mutex_stack_get_all_threads()
 }
 
 void mutex_stack_pop(uintptr_t mutex_key) {
@@ -312,7 +318,8 @@ void mutex_stack_pop(uintptr_t mutex_key) {
   }
   stack_unlock(stack);
 
-  // Thread-local only. Registry is populated on-demand by mutex_stack_get_all_threads()
+  // Thread-local only. Registry is populated on-demand by
+  // mutex_stack_get_all_threads()
 }
 
 #endif
@@ -357,8 +364,9 @@ int mutex_stack_get_all_threads(mutex_stack_entry_t ***out_stacks, int **out_sta
   }
 
   // Copy each thread's stack from the registry
-  // Note: the thread count can change concurrently, so we re-read it in the loop
-  // to avoid accessing out-of-bounds memory if threads exit during iteration
+  // Note: the thread count can change concurrently, so we re-read it in the
+  // loop to avoid accessing out-of-bounds memory if threads exit during
+  // iteration
   for (int i = 0; i < thread_count; i++) {
     // Re-check thread count in case registry shrank
     int current_registry_count = atomic_load_int(&g_thread_registry_count);
@@ -366,7 +374,8 @@ int mutex_stack_get_all_threads(mutex_stack_entry_t ***out_stacks, int **out_sta
       break;
     }
 
-    // Allocate before locking because tracked allocation updates the lock stack.
+    // Allocate before locking because tracked allocation updates the lock
+    // stack.
     (*out_stacks)[i] = SAFE_MALLOC(MUTEX_STACK_MAX_DEPTH * sizeof(mutex_stack_entry_t), mutex_stack_entry_t *);
     (*out_stack_counts)[i] = 0;
     registry_lock();
@@ -619,7 +628,8 @@ static void update_deadlock_state(const uintptr_t *mutexes, int count) {
  * Detects both same-thread and multi-thread deadlock patterns of any length:
  *
  * Same-thread deadlock:
- * - Thread tries to acquire a mutex it already holds (recursive lock on non-recursive mutex)
+ * - Thread tries to acquire a mutex it already holds (recursive lock on
+ * non-recursive mutex)
  *
  * Multi-thread circular wait (2-way, 3-way, N-way):
  * - Uses DFS to detect cycles in the "waits-for" graph
@@ -627,7 +637,8 @@ static void update_deadlock_state(const uintptr_t *mutexes, int count) {
  */
 void mutex_stack_detect_deadlocks(void) {
   // Fixed scratch avoids allocating one list per thread on every 100 ms scan.
-  // Skip a busy snapshot rather than interfering with the threads being observed.
+  // Skip a busy snapshot rather than interfering with the threads being
+  // observed.
   static thread_lock_stack_t snapshots[MAX_THREADS];
   static thread_id_t ids[MAX_THREADS];
   static atomic_flag sampling = ATOMIC_FLAG_INIT;
@@ -676,7 +687,8 @@ void mutex_stack_detect_deadlocks(void) {
       log_error("%s", colored_string(LOG_COLOR_ERROR, "╚═══════════════════════════════════════════════════════════╝"));
       log_error("  Thread Address:        0x%lx", (unsigned long)ids[i]);
       log_error("  Mutex:                 0x%lx", waiting_for);
-      log_error("  Issue:                 Thread attempts recursive lock on non-recursive mutex");
+      log_error("  Issue:                 Thread attempts recursive lock on "
+                "non-recursive mutex");
       continue;
     }
 
@@ -729,7 +741,8 @@ void mutex_stack_detect_deadlocks(void) {
         msg_len += snprintf(cycle_msg + msg_len, sizeof(cycle_msg) - msg_len, "  T%d: %s waits for %s (held by %s)%s", k + 1, thread_name, mutex_name, held_by_name, k < cycle_len - 1 ? "\n" : "");
       }
 
-      // Log repeated deadlock detections (skip first call, throttle subsequent ones)
+      // Log repeated deadlock detections (skip first call, throttle subsequent
+      // ones)
       if (!is_new_deadlock) {
         log_error_every(1000000, "%s", cycle_msg); // 1000000 µs = 1 second
       }
@@ -749,9 +762,10 @@ void mutex_stack_detect_deadlocks(void) {
 static _Atomic uint64_t g_next_cond_check_ns;
 
 /**
- * @brief deadlock state is intentionally a small, concrete record. Fields such as `count` give callers the identity and
- * current value they need. It is normally borrowed from, or owned by, the surrounding subsystem—not independently
- * managed.
+ * @brief deadlock state is intentionally a small, concrete record. Fields such
+ * as `count` give callers the identity and current value they need. It is
+ * normally borrowed from, or owned by, the surrounding subsystem—not
+ * independently managed.
  */
 typedef struct {
   uint64_t waiting_count;
@@ -780,9 +794,11 @@ static void copy_cond_deadlock_state(uintptr_t key, void *data) {
 }
 
 /**
- * @brief cond deadlock snapshot is intentionally a small, concrete record. Fields such as `waiting_count`,
- * `last_wait_time_ns`, `last_signal_time_ns`, `last_waiting_key` give callers the identity and current value they need.
- * It is normally borrowed from, or owned by, the surrounding subsystem—not independently managed.
+ * @brief cond deadlock snapshot is intentionally a small, concrete record.
+ * Fields such as `waiting_count`, `last_wait_time_ns`, `last_signal_time_ns`,
+ * `last_waiting_key` give callers the identity and current value they need. It
+ * is normally borrowed from, or owned by, the surrounding subsystem—not
+ * independently managed.
  * @brief Check copied condition state after releasing the registry lock
  * @param cond Protected copy of the condition state
  * @param name Human-readable name of the primitive
@@ -792,9 +808,9 @@ static void cond_deadlock_check_snapshot(const cond_deadlock_snapshot_t *cond, c
     return; // No threads waiting, nothing to check
   }
 
-  // Skip deadlock checks for thread pool work queues - it's normal for worker threads
-  // to wait idly when there's no work to process. Older registrations used
-  // task_available; current pools register work_available.
+  // Skip deadlock checks for thread pool work queues - it's normal for worker
+  // threads to wait idly when there's no work to process. Older registrations
+  // used task_available; current pools register work_available.
   if (name && (strstr(name, "task_available") != NULL || strstr(name, "work_available") != NULL)) {
     return;
   }
@@ -812,8 +828,10 @@ static void cond_deadlock_check_snapshot(const cond_deadlock_snapshot_t *cond, c
   time_pretty(stuck_ns, -1, stuck_str, sizeof(stuck_str));
 
   char cond_buf[DEBUG_MUTEX_COND_BUFFER_SIZE] = {0};
-  int cond_written = safe_snprintf(cond_buf, sizeof(cond_buf), "Stuck cond '%s': %lu thread(s) waiting %s with no signal (most recent waiter: 0x%lx)\n", name, cond->waiting_count, stuck_str,
-                                   (unsigned long)cond->last_waiting_key);
+  int cond_written = safe_snprintf(cond_buf, sizeof(cond_buf),
+                                   "Stuck cond '%s': %lu thread(s) waiting %s with no signal "
+                                   "(most recent waiter: 0x%lx)\n",
+                                   name, cond->waiting_count, stuck_str, (unsigned long)cond->last_waiting_key);
 
   cond_written += safe_snprintf(cond_buf + cond_written, sizeof(cond_buf) - cond_written, "  wait entered at %s:%d %s()\n",
                                 extract_project_relative_path(cond->last_wait_file, ASCIICHAT_OWNED_SOURCE_DIRS), cond->last_wait_line, cond->last_wait_func);
@@ -836,8 +854,9 @@ typedef struct {
 } cond_deadlock_entry_t;
 
 /**
- * @brief When code needs to work with cond deadlock entry, it keeps `state` here instead of scattering it across
- * globals. Initialization establishes the handles and sizes; teardown must release any allocation, lock, thread, or
+ * @brief When code needs to work with cond deadlock entry, it keeps `state`
+ * here instead of scattering it across globals. Initialization establishes the
+ * handles and sizes; teardown must release any allocation, lock, thread, or
  * callback context recorded in those fields.
  */
 typedef struct {
@@ -860,8 +879,10 @@ static void copy_cond_deadlock_entry(uintptr_t key, uint64_t generation, const c
 }
 
 /**
- * @brief The useful part of cond deadlock batch is in `entries`, `count`: together they describe what is pending, who
- * owns it, and how much data is valid. Keep the object with its parent operation and use the parent cleanup path.
+ * @brief The useful part of cond deadlock batch is in `entries`, `count`:
+ * together they describe what is pending, who owns it, and how much data is
+ * valid. Keep the object with its parent operation and use the parent cleanup
+ * path.
  * @brief Check all condition variables for deadlocks
  *
  * Scans all registered condition variables and logs warnings for any that
@@ -887,7 +908,8 @@ void debug_sync_check_cond_deadlocks(void) {
   if (named_registry_try_snapshot(0, &required, &completed, copy_cond_deadlock_entry, &batch) != ASCIICHAT_OK || !required || required > SIZE_MAX / sizeof(*batch.entries))
     return;
   // Registry metadata must not re-enter allocation tracking. Object state and
-  // names are copied while pinned, and diagnostics run after releasing the lock.
+  // names are copied while pinned, and diagnostics run after releasing the
+  // lock.
   batch.entries = UNTRACKED_MALLOC(required * sizeof(*batch.entries), cond_deadlock_entry_t *);
   if (!batch.entries)
     return;
@@ -932,7 +954,8 @@ int mutex_stack_init(void) {
 void mutex_stack_cleanup_current_thread(void) {
   // Explicitly free the current thread's TLS stack
   // This is used to prevent leaks when TLS destructors might not run reliably
-  // (e.g., debug threads exiting before mutex_stack_cleanup() deletes the TLS key)
+  // (e.g., debug threads exiting before mutex_stack_cleanup() deletes the TLS
+  // key)
 
   if (!atomic_load_bool(&g_tls_initialized)) {
     return; // TLS not initialized, nothing to clean up
@@ -988,8 +1011,8 @@ void mutex_stack_cleanup(void) {
 // ============================================================================
 // Release Build Stubs (NDEBUG)
 // ============================================================================
-// These no-op implementations replace the debug implementations in release builds
-// (when debug/mutex.c is not compiled into the library)
+// These no-op implementations replace the debug implementations in release
+// builds (when debug/mutex.c is not compiled into the library)
 
 #ifdef NDEBUG
 

@@ -19,25 +19,25 @@
 
 #include <ascii-chat/tui/notice.h>
 
-#include <ascii-chat/options/manpage.h>
-#include <ascii-chat/options/manpage/resources.h>
-#include <ascii-chat/options/manpage/parser.h>
-#include <ascii-chat/options/manpage/formatter.h>
-#include <ascii-chat/options/manpage/merger.h>
-#include <ascii-chat/options/manpage/content/options.h>
-#include <ascii-chat/options/manpage/content/environment.h>
-#include <ascii-chat/options/manpage/content/usage.h>
-#include <ascii-chat/options/manpage/content/examples.h>
-#include <ascii-chat/options/manpage/content/positional.h>
-#include <ascii-chat/options/builder.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/options/builder.h>
+#include <ascii-chat/options/manpage.h>
+#include <ascii-chat/options/manpage/content/environment.h>
+#include <ascii-chat/options/manpage/content/examples.h>
+#include <ascii-chat/options/manpage/content/options.h>
+#include <ascii-chat/options/manpage/content/positional.h>
+#include <ascii-chat/options/manpage/content/usage.h>
+#include <ascii-chat/options/manpage/formatter.h>
+#include <ascii-chat/options/manpage/merger.h>
+#include <ascii-chat/options/manpage/parser.h>
+#include <ascii-chat/options/manpage/resources.h>
+#include <ctype.h>
 #include <libplatform/question.h>
-#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <ctype.h>
+#include <sys/stat.h>
 
 // =============================================================================
 // Helper Functions (exported for content generators)
@@ -142,9 +142,12 @@ asciichat_error_t options_config_generate_manpage_template(const options_config_
 
   // Write DESCRIPTION
   manpage_fmt_write_section(f, "DESCRIPTION");
-  fprintf(f, ".B ascii-chat\nis a terminal-based video chat application that converts webcam video to ASCII\n");
-  fprintf(f, "art in real-time. It enables video chat directly in your terminal, whether you're\n");
-  fprintf(f, "using a local console, a remote SSH session, or any terminal emulator.\n");
+  fprintf(f, ".B ascii-chat\nis a terminal-based video chat application that "
+             "converts webcam video to ASCII\n");
+  fprintf(f, "art in real-time. It enables video chat directly in your "
+             "terminal, whether you're\n");
+  fprintf(f, "using a local console, a remote SSH session, or any terminal "
+             "emulator.\n");
   manpage_fmt_write_blank_line(f);
 
   // Write USAGE
@@ -247,9 +250,11 @@ typedef struct {
   size_t manual_env_count;
   size_t manual_env_capacity;
   /**
-   * @brief This is the handoff point for manpage merge state. Callers fill `in_auto_section`, `found_section_header`,
-   * `in_merge_section`, `merge_content_generated` before passing it on; consumers read the values during the operation
-   * and return ownership only where the member contract explicitly says they do.
+   * @brief This is the handoff point for manpage merge state. Callers fill
+   * `in_auto_section`, `found_section_header`, `in_merge_section`,
+   * `merge_content_generated` before passing it on; consumers read the values
+   * during the operation and return ownership only where the member contract
+   * explicitly says they do.
    */
 } manpage_merge_state_t;
 
@@ -315,7 +320,8 @@ static const char *manpage_begin_merge(FILE *f, manpage_merge_state_t *state, co
 
     size_t section_name_len = (size_t)(section_name_end - section_start);
     if (section_name_len > 0 && section_name_len < sizeof(state->current_merge_section)) {
-      // Use memcpy instead of SAFE_STRNCPY because source is not null-terminated
+      // Use memcpy instead of SAFE_STRNCPY because source is not
+      // null-terminated
       memcpy(state->current_merge_section, section_start, section_name_len);
       state->current_merge_section[section_name_len] = '\0';
     }
@@ -391,7 +397,9 @@ static void manpage_end_merge(FILE *f, const options_config_t *config, manpage_m
   // Before writing MERGE-END, generate content if not already done
   if (!state->merge_content_generated) {
     if (strcmp(state->current_merge_section, "ENVIRONMENT") == 0) {
-      log_debug("[MANPAGE] Generating ENVIRONMENT with %zu manual + %zu auto variables", state->manual_env_count, config->num_descriptors);
+      log_debug("[MANPAGE] Generating ENVIRONMENT with %zu manual + %zu auto "
+                "variables",
+                state->manual_env_count, config->num_descriptors);
       char *env_content = manpage_content_generate_environment_with_manual(config, state->manual_env_vars, state->manual_env_count, state->manual_env_descs);
       if (env_content && *env_content != '\0') {
         log_debug("[MANPAGE] Writing ENVIRONMENT content: %zu bytes", strlen(env_content));
@@ -489,7 +497,8 @@ static void manpage_begin_auto(manpage_merge_state_t *state, const char *p, cons
 
     const char *section_name_end = section_start;
     // Extract section name: everything from section_start until line_end
-    // Do NOT use a condition based on '\n' - just advance until we reach line_end
+    // Do NOT use a condition based on '\n' - just advance until we reach
+    // line_end
     while (section_name_end < line_end) {
       section_name_end++;
     }
@@ -501,8 +510,9 @@ static void manpage_begin_auto(manpage_merge_state_t *state, const char *p, cons
 
     size_t section_name_len = (size_t)(section_name_end - section_start);
     if (section_name_len > 0 && section_name_len < sizeof(state->current_auto_section)) {
-      // Use memcpy instead of SAFE_STRNCPY because source is not null-terminated
-      // SAFE_STRNCPY uses strlcpy which only copies size-1 bytes
+      // Use memcpy instead of SAFE_STRNCPY because source is not
+      // null-terminated SAFE_STRNCPY uses strlcpy which only copies size-1
+      // bytes
       memcpy(state->current_auto_section, section_start, section_name_len);
       state->current_auto_section[section_name_len] = '\0';
       log_debug("[MANPAGE] Found AUTO-START section: '%s' (%zu bytes)", state->current_auto_section, section_name_len);
@@ -580,7 +590,8 @@ static void manpage_write_auto_line(FILE *f, const options_config_t *config, man
     }
     // Skip comment lines with "auto-generated" marker text
   } else if (!state->found_section_header && strstr(p, ".SH ") != NULL && strstr(p, ".SH ") < line_end) {
-    // If this is the section header line (.SH ...), write it and generate content
+    // If this is the section header line (.SH ...), write it and generate
+    // content
     fwrite(p, 1, line_len + 1, f);
     state->found_section_header = true;
 

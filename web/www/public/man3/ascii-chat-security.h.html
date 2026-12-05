@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>security.h(3)</title>
   </head>
@@ -93,19 +93,16 @@
           <br />
           <p class="Pp">
             <b>asciichat_error_t</b> <b>acip_security_start</b> (<b
-              >acip_security_t</b
-            >
+            >acip_security_t</b>
             *security, <b>acip_transport_t</b> *transport)
             <br />
             <b>asciichat_error_t</b> <b>acip_security_receive</b> (<b
-              >acip_security_t</b
-            >
+            >acip_security_t</b>
             *security, <b>acip_transport_t</b> *transport,
             <b>packet_type_t</b> type, const void *payload, size_t length)
             <br />
             <b>asciichat_error_t</b> <b>acip_security_init_options</b> (<b
-              >acip_security_t</b
-            >
+            >acip_security_t</b>
             *security, <b>bool</b> server, <b>bool</b>
             transport_secure, const char *password)
             <br />
@@ -116,13 +113,11 @@
             <b>webrtc_peer_connection</b> *peer, struct
             <b>webrtc_data_channel</b> *channel,
             <b>acip_security_t</b> *security, void(*on_ready)(<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *, void *), void *user_data)
             <br />
             <b>acip_security_t</b> * <b>acip_webrtc_transport_security</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport)
             <br />
             <br />
@@ -132,14 +127,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_">
-            <a class="permalink" href="#typedef_struct_"
-              >typedef struct <b>acip_security</b> <b>acip_security_t</b></a
-            >
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >acip_security</b> <b>acip_security_t</b></a>
           </h2>
           <p class="Pp">
             Per-peer, event-driven negotiation. The caller owns and configures
@@ -152,14 +145,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_acip_security_cleanup_(">
             <a class="permalink" href="#void_acip_security_cleanup_("
-              >void acip_security_cleanup (<b>acip_security_t</b> * security)</a
-            >
+            >void acip_security_cleanup (<b>acip_security_t</b> * security)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>8</b> of file <b>network/acip/security.c</b>.
@@ -188,8 +179,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_security_init_options (<b
-              >acip_security_t</b
-            >
+            >acip_security_t</b>
             * security, <b>bool</b> server, <b>bool</b> transport_secure, const
             char * password)
           </h2>
@@ -320,8 +310,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_security_receive (<b
-              >acip_security_t</b
-            >
+            >acip_security_t</b>
             * security, <b>acip_transport_t</b> * transport,
             <b>packet_type_t</b> type, const void * payload, size_t length)
           </h2>
@@ -559,8 +548,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>acip_security_t</b> * acip_webrtc_transport_security (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport)
           </h2>
           <p class="Pp">

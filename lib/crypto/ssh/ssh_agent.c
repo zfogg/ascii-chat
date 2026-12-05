@@ -1,32 +1,33 @@
 /**
  * @file crypto/ssh_agent.c
  * @ingroup crypto
- * @brief 🔌 SSH agent protocol implementation for key authentication via ssh-agent
+ * @brief 🔌 SSH agent protocol implementation for key authentication via
+ * ssh-agent
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define CRYPTO_SSH_SSH_AGENT_PIPE_PATH_BUFFER_SIZE 256
 
+#include <ascii-chat/common.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/crypto/ssh/ssh_agent.h>
-#include <ascii-chat/common.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/util/bytes.h> // For write_u32_be, read_u32_be
+#include <libplatform/agent.h>
+#include <libplatform/pipe.h>
+#include <sodium.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sodium.h>
-#include <libplatform/pipe.h>
-#include <libplatform/agent.h>
-#include <ascii-chat/log/log.h>
 
 #ifdef _WIN32
+#include <fcntl.h>
 #include <io.h>
 #include <sys/stat.h>
-#include <fcntl.h>
 #else
-#include <unistd.h>
-#include <sys/stat.h>
 #include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #endif
 
 // Open the SSH agent pipe/socket
@@ -190,7 +191,8 @@ asciichat_error_t ssh_agent_add_key(const private_key_t *private_key, const char
   len = 32;
   write_u32_be(buf + pos, len);
   pos += 4;
-  memcpy(buf + pos, private_key->key.ed25519 + ED25519_SEED_SIZE, ED25519_PUBLIC_KEY_SIZE); // Public key is second half
+  memcpy(buf + pos, private_key->key.ed25519 + ED25519_SEED_SIZE,
+         ED25519_PUBLIC_KEY_SIZE); // Public key is second half
   pos += 32;
 
   // Private key (64 bytes - full ed25519 key: 32-byte seed + 32-byte public)
@@ -204,7 +206,8 @@ asciichat_error_t ssh_agent_add_key(const private_key_t *private_key, const char
   len = (uint32_t)(key_path ? strlen(key_path) : 0);
 
   // SECURITY: Validate key path length to prevent buffer overflow
-  // Buffer is BUFFER_SIZE_XXLARGE (4096), pos is ~128 at this point, need 4 bytes for length prefix
+  // Buffer is BUFFER_SIZE_XXLARGE (4096), pos is ~128 at this point, need 4
+  // bytes for length prefix
   size_t max_key_path_len = sizeof(buf) - pos - 4;
   if (len > max_key_path_len) {
     platform_pipe_close(pipe);
@@ -266,8 +269,8 @@ asciichat_error_t ssh_agent_sign(const public_key_t *public_key, const uint8_t *
     return SET_ERRNO(ERROR_CRYPTO_KEY, "Only Ed25519 keys are supported for SSH agent signing");
   }
 
-  // SSH agent protocol limits message size (typical OpenSSH agent limit is around 1MB)
-  // Large messages can cause agent memory exhaustion or timeout
+  // SSH agent protocol limits message size (typical OpenSSH agent limit is
+  // around 1MB) Large messages can cause agent memory exhaustion or timeout
   if (message_len > 1024 * 1024) {
     return SET_ERRNO(ERROR_CRYPTO, "Message too large for SSH agent (max 1MB)");
   }
@@ -279,14 +282,16 @@ asciichat_error_t ssh_agent_sign(const public_key_t *public_key, const uint8_t *
   }
 
   // Build SSH2_AGENTC_SIGN_REQUEST message (type 13)
-  // Format: uint32 length, byte type, string key_blob, string data, uint32 flags
-  // For Ed25519, key_blob is: string "ssh-ed25519", string public_key(32 bytes)
+  // Format: uint32 length, byte type, string key_blob, string data, uint32
+  // flags For Ed25519, key_blob is: string "ssh-ed25519", string public_key(32
+  // bytes)
 
   const char *key_type = "ssh-ed25519";
   uint32_t key_type_len = (uint32_t)strlen(key_type);
 
   // Calculate total message length
-  // 1 (type) + 4 (key_blob_len) + key_blob_size + 4 (data_len) + data_size + 4 (flags)
+  // 1 (type) + 4 (key_blob_len) + key_blob_size + 4 (data_len) + data_size + 4
+  // (flags)
   uint32_t key_blob_size = 4 + key_type_len + 4 + 32; // string(key_type) + string(pubkey)
   uint32_t total_len = 1 + 4 + key_blob_size + 4 + (uint32_t)message_len + 4;
 
@@ -352,7 +357,8 @@ asciichat_error_t ssh_agent_sign(const public_key_t *public_key, const uint8_t *
   }
 
   // Response format: uint32 length, byte type, data...
-  // We validate length implicitly by checking read_bytes and parsing the full response
+  // We validate length implicitly by checking read_bytes and parsing the full
+  // response
   (void)read_u32_be(response); // Read but don't need explicit length check
   uint8_t response_type = response[4];
 
@@ -377,7 +383,8 @@ asciichat_error_t ssh_agent_sign(const public_key_t *public_key, const uint8_t *
     return SET_ERRNO(ERROR_CRYPTO, "SSH agent response truncated (expected %u bytes, got %zd)", expected_total, read_bytes);
   }
 
-  // Signature blob format for Ed25519: string "ssh-ed25519", string signature(64 bytes)
+  // Signature blob format for Ed25519: string "ssh-ed25519", string
+  // signature(64 bytes)
   uint32_t offset_sig = 9;
   uint32_t sig_type_len = read_u32_be(response + offset_sig);
   offset_sig += 4;

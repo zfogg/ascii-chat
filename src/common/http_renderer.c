@@ -2,13 +2,13 @@
 
 #include <ascii-chat/common/error_codes.h>
 #include <ascii-chat/media/ffmpeg_decoder.h>
+#include <ascii-chat/util/time.h>
 #include <ascii-chat/video/ascii/ascii.h>
 #include <ascii-chat/video/ascii/palette.h>
 #include <ascii-chat/video/ascii/render/render.h>
 #include <ascii-chat/video/ascii/simd/cells.h>
 #include <ascii-chat/video/rgba/image.h>
 #include <libplatform/system.h>
-#include <ascii-chat/util/time.h>
 #include <string.h>
 
 struct http_renderer {

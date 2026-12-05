@@ -1,21 +1,23 @@
 /**
  * @file musl_c23_compat.c
  * @ingroup util
- * @brief 🔄 musl C23 compatibility wrappers for __isoc23_* symbol aliases (glibc 2.38+ compatibility)
+ * @brief 🔄 musl C23 compatibility wrappers for __isoc23_* symbol aliases
+ * (glibc 2.38+ compatibility)
  *
- * Note: These aliases provide the base functionality but don't implement the full
- * C23 binary literal support (0b/0B prefix) until musl adds native support.
+ * Note: These aliases provide the base functionality but don't implement the
+ * full C23 binary literal support (0b/0B prefix) until musl adds native
+ * support.
  *
  * References:
  * - https://reviews.llvm.org/D158943
  * - https://groups.google.com/g/osv-dev/c/zDx0qThbtEE
  */
 
-#include <stdlib.h>
-#include <stdio.h>
-#include <stdarg.h>
-#include <wchar.h>
 #include <limits.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <wchar.h>
 // Declare musl's actual strto* functions using asm labels to bypass glibc's C23
 // header redirect (e.g. strtoul → __isoc23_strtoul), which would cause infinite
 // recursion since this file IS the __isoc23_* implementation.
@@ -159,7 +161,8 @@ int __isoc23_vscanf(const char *format, va_list args) {
 }
 
 /**
- * @brief Read formatted input from file stream (va_list variant, C23 compatible)
+ * @brief Read formatted input from file stream (va_list variant, C23
+ * compatible)
  * @param stream File stream
  * @param format Format string
  * @param args Variable argument list
@@ -239,7 +242,8 @@ int __isoc23_vwscanf(const wchar_t *format, va_list args) {
 }
 
 /**
- * @brief Read formatted wide input from file stream (va_list variant, C23 compatible)
+ * @brief Read formatted wide input from file stream (va_list variant, C23
+ * compatible)
  * @param stream File stream
  * @param format Format string
  * @param args Variable argument list
@@ -250,7 +254,8 @@ int __isoc23_vfwscanf(FILE *stream, const wchar_t *format, va_list args) {
 }
 
 /**
- * @brief Read formatted wide input from string (va_list variant, C23 compatible)
+ * @brief Read formatted wide input from string (va_list variant, C23
+ * compatible)
  * @param str Input string
  * @param format Format string
  * @param args Variable argument list
@@ -261,20 +266,22 @@ int __isoc23_vswscanf(const wchar_t *str, const wchar_t *format, va_list args) {
 }
 
 /** @ingroup util
- *  @brief glibc-specific random functions for expat and fontconfig compatibility
+ *  @brief glibc-specific random functions for expat and fontconfig
+ * compatibility
  */
 
+#include <fcntl.h>
 #include <stdint.h>
 #include <string.h>
-#include <unistd.h>
-#include <fcntl.h>
 #include <sys/syscall.h>
+#include <unistd.h>
 
 /**
  * @brief Fill buffer with cryptographically secure random bytes
  *
- * @details Used by expat for hash seeding and other security-critical operations.
- * Attempts getrandom syscall first (Linux 3.17+), falls back to /dev/urandom.
+ * @details Used by expat for hash seeding and other security-critical
+ * operations. Attempts getrandom syscall first (Linux 3.17+), falls back to
+ * /dev/urandom.
  *
  * @param buf    Output buffer (must not be NULL if nbytes > 0)
  * @param nbytes Number of random bytes to generate
@@ -284,7 +291,8 @@ void arc4random_buf(void *buf, size_t nbytes) {
     return;
   }
 
-/* Prefer getrandom syscall: available in Linux 3.17+, no file descriptor needed */
+/* Prefer getrandom syscall: available in Linux 3.17+, no file descriptor needed
+ */
 #ifdef SYS_getrandom
   long result = syscall(SYS_getrandom, buf, nbytes, 0);
   if (result == (long)nbytes) {
@@ -314,26 +322,31 @@ void arc4random_buf(void *buf, size_t nbytes) {
  *
  * ## Design Notes
  *
- * This is a stub implementation (doesn't maintain stateful PRNG state) for these reasons:
- * - fontconfig only calls this once per thread during startup (not in hot loops)
- * - The performance difference between a syscall and PRNG state lookup is negligible
- *   at initialization time
- * - Implementing a correct PRNG is complex; using kernel randomness is simpler and
- *   more reliable than maintaining application-level state
+ * This is a stub implementation (doesn't maintain stateful PRNG state) for
+ * these reasons:
+ * - fontconfig only calls this once per thread during startup (not in hot
+ * loops)
+ * - The performance difference between a syscall and PRNG state lookup is
+ * negligible at initialization time
+ * - Implementing a correct PRNG is complex; using kernel randomness is simpler
+ * and more reliable than maintaining application-level state
  *
  * ## Why the state buffer is not used
  *
  * - glibc's stateful design (storing PRNG state in statebuf) is an optimization
  *   for applications that call random_r() thousands of times
- * - fontconfig doesn't fit that pattern; it just needs a few random values at init
- * - Maintaining thread-local state would require either TLS allocation or synchronization
+ * - fontconfig doesn't fit that pattern; it just needs a few random values at
+ * init
+ * - Maintaining thread-local state would require either TLS allocation or
+ * synchronization
  * - Not worth the complexity for initialization-time randomness
  *
  * ## Thread Safety
  *
  * Thread-safe by design:
  * - Each thread can have its own buf/statebuf
- * - Each thread's random_r() calls arc4random_buf(), which is atomic at kernel level
+ * - Each thread's random_r() calls arc4random_buf(), which is atomic at kernel
+ * level
  * - No shared mutable state means no synchronization needed
  *
  * @param seed       Seed value (ignored; random_r() uses arc4random_buf())
@@ -356,10 +369,12 @@ int initstate_r(unsigned int seed, char *statebuf, size_t statelen, struct rando
 }
 
 /**
- * @brief Generate cryptographically secure random number (glibc compatibility stub for musl)
+ * @brief Generate cryptographically secure random number (glibc compatibility
+ * stub for musl)
  *
  * @details musl doesn't provide this glibc-specific reentrant random function.
- * Used by fontconfig to generate thread-safe random numbers without shared state.
+ * Used by fontconfig to generate thread-safe random numbers without shared
+ * state.
  *
  * ## Design
  *
@@ -370,12 +385,15 @@ int initstate_r(unsigned int seed, char *statebuf, size_t statelen, struct rando
  *
  * ## Why stateless design
  *
- * - fontconfig's usage pattern doesn't warrant state management (see initstate_r())
+ * - fontconfig's usage pattern doesn't warrant state management (see
+ * initstate_r())
  * - Stateless design trades a syscall per call for simplicity and correctness
- * - Kernel randomness is reliable; application-level PRNG state would need testing
+ * - Kernel randomness is reliable; application-level PRNG state would need
+ * testing
  * - See initstate_r() for full rationale on not maintaining state
  *
- * @param buf    Random data structure (ignored; present for glibc API compatibility)
+ * @param buf    Random data structure (ignored; present for glibc API
+ * compatibility)
  * @param result Pointer to store generated random value in range [0, 2^31)
  * @return 0 on success, -1 if buf or result is NULL
  */

@@ -28,7 +28,7 @@ and keeps logs and ASCII presentation off stdout. It can be combined with
 `--file=-` for media input on stdin:
 
 ```sh
-cat input.mp4 | ascii-chat mirror --file=- --snapshot --render-file=- > rendered.mp4
+cat input.mp4 | ascii-chat mirror --file=- --snapshot --render-file=- >rendered.mp4
 ```
 
 Kitty protocol and binary media cannot share stdout in one invocation. Write a

@@ -24,8 +24,7 @@ export class BrowserHostRuntime {
   start(): Promise<void> {
     return new Promise((resolve, reject) => {
       this.rejectReady = reject;
-      this.worker.onerror = (event) =>
-        this.fail(new Error(event.message || "Host worker failed."));
+      this.worker.onerror = (event) => this.fail(new Error(event.message || "Host worker failed."));
       this.worker.onmessage = (event) => {
         if (this.closed) return;
         const message = event.data;
@@ -47,8 +46,9 @@ export class BrowserHostRuntime {
         } else if (message.kind === "packets") {
           const deliveryStart = performance.now();
           try {
-            for (const item of message.packets)
+            for (const item of message.packets) {
               this.packet(item.id, item.bytes);
+            }
           } catch (error) {
             this.fail(
               error instanceof Error ? error : new Error(String(error)),
@@ -56,11 +56,12 @@ export class BrowserHostRuntime {
           } finally {
             this.deliveryMs += performance.now() - deliveryStart;
             this.deliveryCount++;
-            if (!this.closed)
+            if (!this.closed) {
               this.worker.postMessage({
                 kind: "presented",
                 sentAt: message.sentAt,
               });
+            }
           }
         } else if (message.kind === "timing") {
           console.info(

@@ -6,8 +6,8 @@
 #define DISCOVERY_STATS_ROW_CAPACITY 64
 
 #include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/stats/runtime.h>
 #include <ascii-chat/discovery/database.h>
+#include <ascii-chat/stats/runtime.h>
 /**
  * @file acds/main.c
  * @brief ascii-chat Discovery Service (acds) main entry point
@@ -18,42 +18,44 @@
  */
 
 #include <ascii-chat/crypto/key_identity/display.h>
+#include <errno.h>
+#include <signal.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
-#include <signal.h>
-#include <errno.h>
 
 #include "../main.h"
+#include "common/session/server_like.h"
 #include "discovery-service/main.h"
 #include "discovery-service/server.h"
-#include "common/session/server_like.h"
 #include "windows_service.h"
+#include <ascii-chat/common.h>
+#include <ascii-chat/common/sync.h>
 #include <ascii-chat/discovery/identity.h>
 #include <ascii-chat/discovery/strings.h>
-#include <ascii-chat/common.h>
-#include <ascii-chat/version.h>
-#include <util/string.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/util/path.h>
+#include <ascii-chat/version.h>
+#include <libplatform/compiler.h>
+#include <libplatform/filesystem.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
 #include <options/options.h>
 #include <options/rcu.h>
-#include <libplatform/compiler.h>
-#include <libplatform/system.h>
-#include <libplatform/filesystem.h>
-#include <libplatform/terminal.h>
-#include <ascii-chat/common/sync.h>
-#include <ascii-chat/util/path.h>
+#include <util/string.h>
 
 /* ============================================================================
  * Static State
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static acds_server_t g_server;
 
 /* ============================================================================
  * server_like Callbacks
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static void acds_interrupt_fn(int sig) {
   (void)sig;
@@ -279,7 +281,8 @@ static asciichat_error_t acds_init_fn(void *user_data) {
     return ASCIICHAT_OK;
   }
 
-  // Initialize server (DB, rate limiter, worker pool — TCP server comes from server_like)
+  // Initialize server (DB, rate limiter, worker pool — TCP server comes from
+  // server_like)
   result = acds_server_init(&g_server, &config);
   if (result != ASCIICHAT_OK) {
     log_error("Server initialization failed");
@@ -312,7 +315,8 @@ static void acds_cleanup_fn(void *user_data) {
 
 /* ============================================================================
  * Entry Point
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static void acds_status_fn(void *user_data, ui_status_t *status) {
   (void)user_data;
@@ -364,8 +368,9 @@ int acds_main(void) {
       .fd_limit_target = 65536,
   };
 
-  // Native Windows console events reach signal_exit(), not the CRT signal handler.
-  // Route them through the owner so the listener stops and its mapping is removed.
+  // Native Windows console events reach signal_exit(), not the CRT signal
+  // handler. Route them through the owner so the listener stops and its mapping
+  // is removed.
   set_interrupt_callback(session_server_like_request_shutdown);
   asciichat_error_t result = session_server_like_run(&config);
   set_interrupt_callback(NULL);

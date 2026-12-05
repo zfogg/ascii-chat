@@ -1,5 +1,5 @@
-#include "common/font.h"
 #include "mirror.h"
+#include "common/font.h"
 /**
  * @file mirror_wasm.c
  * @brief WASM entry point for ascii-chat mirror mode
@@ -12,25 +12,25 @@
 #include "session/frame_validation.h"
 #include <ascii-chat/util/utf8.h>
 
-#include <options/options.h>
-#include <options/rcu.h>
-#include <ascii-chat/common/sync.h>
-#include <libplatform/terminal.h>
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/audio/visualization.h>
+#include <ascii-chat/buffer.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/common/sync.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/util/aspect_ratio.h>
+#include <ascii-chat/video/anim/digital_rain.h>
+#include <ascii-chat/video/anim/fft.h>
+#include <ascii-chat/video/anim/waveform.h>
 #include <ascii-chat/video/ascii/ascii.h>
+#include <ascii-chat/video/ascii/palette.h>
 #include <ascii-chat/video/ascii/render/render.h>
 #include <ascii-chat/video/rgba/color_filter.h>
 #include <ascii-chat/video/rgba/image.h>
-#include <ascii-chat/video/ascii/palette.h>
 #include <ascii-chat/video/terminal/ansi.h>
-#include <ascii-chat/video/anim/digital_rain.h>
-#include <ascii-chat/util/aspect_ratio.h>
-#include <ascii-chat/common.h>
-#include <ascii-chat/buffer.h>
-#include <ascii-chat/audio/visualization.h>
-#include <ascii-chat/video/anim/waveform.h>
-#include <ascii-chat/video/anim/fft.h>
+#include <libplatform/terminal.h>
+#include <options/options.h>
+#include <options/rcu.h>
 
 // Global digital rain effect context
 mirror_render_context_t *mirror_render_context_create(void) {
@@ -210,7 +210,8 @@ char *mirror_convert_frame(mirror_render_context_t *context, uint8_t *rgba_data,
     }
   }
 
-  // Apply color filter to pixels if needed (except rainbow - handled in ANSI stage)
+  // Apply color filter to pixels if needed (except rainbow - handled in ANSI
+  // stage)
   if (filter != COLOR_FILTER_NONE && filter != COLOR_FILTER_RAINBOW) {
     // color_filter operates on packed RGB24 format
     uint8_t *rgb24 = (uint8_t *)rgb_pixels;
@@ -288,11 +289,13 @@ char *mirror_convert_frame(mirror_render_context_t *context, uint8_t *rgba_data,
       context->last_rain_update_time = emscripten_get_now();
     }
 
-    // Update color from active filter (allows filter changes after initialization)
+    // Update color from active filter (allows filter changes after
+    // initialization)
     digital_rain_set_color_from_filter(context->digital_rain, filter);
 
-    // Always apply rain to the newest input. Caching an entire ANSI frame freezes
-    // both the animation and webcam while the browser keeps counting presentations.
+    // Always apply rain to the newest input. Caching an entire ANSI frame
+    // freezes both the animation and webcam while the browser keeps counting
+    // presentations.
     double current_time = emscripten_get_now();
     float delta_time = (float)((current_time - context->last_rain_update_time) / 1000.0);
     context->last_rain_update_time = current_time;
@@ -324,7 +327,10 @@ validate_output:
     if (!ascii_output)
       return NULL;
     acip_render_settings_t rendering = {.caps = caps};
-    const char *contract_palette = glyph_match && !caps.palette_explicit ? " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~" : palette_chars;
+    const char *contract_palette = glyph_match && !caps.palette_explicit ? " !\"#$%&'()*+,-./"
+                                                                           "0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`"
+                                                                           "abcdefghijklmnopqrstuvwxyz{|}~"
+                                                                         : palette_chars;
     SAFE_STRNCPY(rendering.palette, contract_palette, sizeof(rendering.palette));
     uint32_t effects = matrix_rain ? FRAME_RENDER_CONTRACT_RAIN : 0;
     if (session_frame_validate_contract(ascii_output, strlen(ascii_output), dst_width, dst_height, &rendering, effects) != ASCIICHAT_OK) {

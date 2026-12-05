@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>nouns.c(3)</title>
   </head>
@@ -100,8 +100,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Noun wordlist and client naming utilities.</p>
         <p class="Pp">
@@ -118,8 +117,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Session_Identifiers_(ACDS)">
             <a class="permalink" href="#Session_Identifiers_(ACDS)"
-              >Session Identifiers (ACDS)</a
-            >
+            >Session Identifiers (ACDS)</a>
           </h2>
           <p class="Pp">
             Combined with adjectives to form &quot;adjective-noun-noun&quot;
@@ -142,8 +140,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Client_Display_Names_(Server-side)">
             <a class="permalink" href="#Client_Display_Names_(Server-side)"
-              >Client Display Names (Server-side)</a
-            >
+            >Client Display Names (Server-side)</a>
           </h2>
           <p class="Pp">
             Format: &quot;noun.counter (transport:port)&quot; for connected
@@ -163,8 +160,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Implementation_Details">
             <a class="permalink" href="#Implementation_Details"
-              >Implementation Details</a
-            >
+            >Implementation Details</a>
           </h2>
           <ul class="Bl-bullet">
             <li>
@@ -184,8 +180,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Performance_Characteristics">
             <a class="permalink" href="#Performance_Characteristics"
-              >Performance Characteristics</a
-            >
+            >Performance Characteristics</a>
           </h2>
           <ul class="Bl-bullet">
             <li>Array access: O(1) - direct indexing</li>
@@ -223,8 +218,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -234,8 +228,7 @@
             <a
               class="permalink"
               href="#int_generate_client_id_(char_*_buffer,_size_t_buffer_size)"
-              >int generate_client_id (char * buffer, size_t buffer_size)</a
-            >
+            >int generate_client_id (char * buffer, size_t buffer_size)</a>
           </h2>
           <p class="Pp">
             Generate a unique client ID (noun only, no counter or port). This is
@@ -288,9 +281,8 @@
             <a
               class="permalink"
               href="#int_generate_client_name_(char_*_buffer,_size_t_buffer_size,_void_*_existing_clients_hash,_int_port,_"
-              >int generate_client_name (char * buffer, size_t buffer_size, void
-              * existing_clients_hash, int port, <b>bool</b> is_tcp)</a
-            >
+            >int generate_client_name (char * buffer, size_t buffer_size, void *
+              existing_clients_hash, int port, <b>bool</b> is_tcp)</a>
           </h2>
           <p class="Pp">
             Generate a unique client name from the nouns wordlist. Caller MUST
@@ -360,14 +352,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Variable_Documentation">
           <a class="permalink" href="#Variable_Documentation"
-            >Variable Documentation</a
-          >
+          >Variable Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="const_char*_nouns__">
             <a class="permalink" href="#const_char*_nouns__"
-              >const char* nouns[]</a
-            >
+            >const char* nouns[]</a>
           </h2>
           <p class="Pp">
             Array of English nouns for session and client naming. A curated list
@@ -417,9 +407,8 @@
         <section class="Ss">
           <h2 class="Ss" id="const_size_t_nouns_count_=_sizeof(">
             <a class="permalink" href="#const_size_t_nouns_count_=_sizeof("
-              >const size_t nouns_count = sizeof(<b>nouns</b>) /
-              sizeof(<b>nouns</b>[0])</a
-            >
+            >const size_t nouns_count = sizeof(<b>nouns</b>) / sizeof(<b
+              >nouns</b>[0])</a>
           </h2>
           <p class="Pp">
             Count of nouns in the nouns array. Always equals 5000. Used for

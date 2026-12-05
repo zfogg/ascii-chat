@@ -19,8 +19,8 @@
 //   return null;
 // }
 
-import { recordDownload, recordUpload } from "./bandwidth";
 import { AcipStreamDecoder } from "./AcipStreamDecoder";
+import { recordDownload, recordUpload } from "./bandwidth";
 
 export type PacketCallback = (packet: Uint8Array) => void;
 export type ErrorCallback = (error: Error) => void;
@@ -61,8 +61,9 @@ export class SocketBridge {
    * Connect to WebSocket server with automatic reconnection
    */
   async connect(): Promise<void> {
-    if (this.isUserDisconnecting || this.ws)
+    if (this.isUserDisconnecting || this.ws) {
       throw new Error("Socket connection already started or closed");
+    }
     return new Promise((resolve, reject) => {
       this.rejectPending = reject;
       try {
@@ -113,9 +114,7 @@ export class SocketBridge {
       recordDownload(fragment.byteLength);
 
       try {
-        this.decoder.feed(fragment, (packet) =>
-          this.onPacketCallback?.(packet),
-        );
+        this.decoder.feed(fragment, (packet) => this.onPacketCallback?.(packet));
       } catch (error) {
         this.onErrorCallback?.(
           error instanceof Error ? error : new Error(String(error)),
@@ -251,8 +250,8 @@ export class SocketBridge {
       typeof packet === "string"
         ? new TextEncoder().encode(packet).byteLength
         : packet instanceof Blob
-          ? packet.size
-          : packet.byteLength,
+        ? packet.size
+        : packet.byteLength,
     );
   }
 

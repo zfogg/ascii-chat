@@ -122,62 +122,81 @@ This is a pragmatic `log_line()` implementation to pair with your instrumentatio
 #ifndef INSTR_LOG_H
 #define INSTR_LOG_H
 
-#include <unistd.h>
+#include <pthread.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
 #include <sys/syscall.h>
 #include <sys/types.h>
-#include <stdint.h>
-#include <string.h>
-#include <stdio.h>
 #include <time.h>
-#include <pthread.h>
+#include <unistd.h>
 
 // Convert integer to ascii (decimal), returns number of bytes written into buf
 static inline int utoa_dec(uint64_t v, char *buf) {
-    char tmp[32];
-    int pos = 0;
-    if (v == 0) { buf[0] = '0'; return 1; }
-    while (v) { tmp[pos++] = '0' + (v % 10); v /= 10; }
-    int i;
-    for (i = 0; i < pos; ++i) buf[i] = tmp[pos - 1 - i];
-    return pos;
+  char tmp[32];
+  int pos = 0;
+  if (v == 0) {
+    buf[0] = '0';
+    return 1;
+  }
+  while (v) {
+    tmp[pos++] = '0' + (v % 10);
+    v /= 10;
+  }
+  int i;
+  for (i = 0; i < pos; ++i)
+    buf[i] = tmp[pos - 1 - i];
+  return pos;
 }
 
 static inline pid_t gettid_sys() {
 #ifdef SYS_gettid
-    return (pid_t)syscall(SYS_gettid);
+  return (pid_t)syscall(SYS_gettid);
 #else
-    return (pid_t)pthread_self(); // fallback (not ideal)
+  return (pid_t)pthread_self(); // fallback (not ideal)
 #endif
 }
 
 // Write a single log line (async-signal-safe write)
-static inline void __log_src_line(const char *file, int line, const char *srcline) {
-    char buf[4096];
-    int pos = 0;
-    // prefix: "PID:<pid> TID:<tid> FILE:<file> LINE:<line> | "
-    buf[pos++] = 'P'; buf[pos++] = 'I'; buf[pos++] = 'D'; buf[pos++] = ':';
-    pos += utoa_dec((uint64_t)getpid(), buf + pos);
-    buf[pos++] = ' ';
-    buf[pos++] = 'T'; buf[pos++] = 'I'; buf[pos++] = 'D'; buf[pos++] = ':';
-    pos += utoa_dec((uint64_t)gettid_sys(), buf + pos);
-    buf[pos++] = ' ';
-    buf[pos++] = 'F'; buf[pos++] = ':'; // short file label
-    int n = strlen(file);
-    if (pos + n < (int)sizeof(buf) - 2) { memcpy(buf + pos, file, n); pos += n; }
-    buf[pos++] = ':'; buf[pos++] = 'L';
-    pos += utoa_dec((uint64_t)line, buf + pos);
-    buf[pos++] = ' ';
-    buf[pos++] = '|';
-    buf[pos++] = ' ';
-    // append srcline (trim newline)
-    int s = 0;
-    while (srcline[s] && srcline[s] != '\n' && pos < (int)sizeof(buf) - 2) {
-        buf[pos++] = srcline[s++];
-    }
-    buf[pos++] = '\n';
-    // single syscall write to avoid interleaving
-    ssize_t r = write(STDERR_FILENO, buf, pos);
-    (void)r;
+static inline void __log_src_line(const char *file, int line,
+                                  const char *srcline) {
+  char buf[4096];
+  int pos = 0;
+  // prefix: "PID:<pid> TID:<tid> FILE:<file> LINE:<line> | "
+  buf[pos++] = 'P';
+  buf[pos++] = 'I';
+  buf[pos++] = 'D';
+  buf[pos++] = ':';
+  pos += utoa_dec((uint64_t)getpid(), buf + pos);
+  buf[pos++] = ' ';
+  buf[pos++] = 'T';
+  buf[pos++] = 'I';
+  buf[pos++] = 'D';
+  buf[pos++] = ':';
+  pos += utoa_dec((uint64_t)gettid_sys(), buf + pos);
+  buf[pos++] = ' ';
+  buf[pos++] = 'F';
+  buf[pos++] = ':'; // short file label
+  int n = strlen(file);
+  if (pos + n < (int)sizeof(buf) - 2) {
+    memcpy(buf + pos, file, n);
+    pos += n;
+  }
+  buf[pos++] = ':';
+  buf[pos++] = 'L';
+  pos += utoa_dec((uint64_t)line, buf + pos);
+  buf[pos++] = ' ';
+  buf[pos++] = '|';
+  buf[pos++] = ' ';
+  // append srcline (trim newline)
+  int s = 0;
+  while (srcline[s] && srcline[s] != '\n' && pos < (int)sizeof(buf) - 2) {
+    buf[pos++] = srcline[s++];
+  }
+  buf[pos++] = '\n';
+  // single syscall write to avoid interleaving
+  ssize_t r = write(STDERR_FILENO, buf, pos);
+  (void)r;
 }
 
 #endif // INSTR_LOG_H
@@ -322,9 +341,9 @@ So why isn’t “print every source line” standard? Mostly: **overhead, log v
   ```c
   // gets called on “every edge”
   void __sanitizer_cov_trace_pc_guard(uint32_t *guard) {
-      // cheap fast path: if (!*guard) return; // optional
-      void *pc = __builtin_return_address(0);
-      // write TID + PC to a per-thread buffer or log via one write()
+    // cheap fast path: if (!*guard) return; // optional
+    void *pc = __builtin_return_address(0);
+    // write TID + PC to a per-thread buffer or log via one write()
   }
   ```
 

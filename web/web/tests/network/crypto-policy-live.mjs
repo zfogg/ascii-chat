@@ -1,12 +1,12 @@
 // Run against a rebuilt native binary and the Vite server for this checkout:
 // vp exec node tests/network/crypto-policy-live.mjs <binary> <vite-url> [openssl]
 import { chromium } from "@playwright/test";
+import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync } from "node:fs";
+import { createConnection, createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { createConnection, createServer } from "node:net";
-import assert from "node:assert/strict";
 import { launchNative } from "./native-process.mjs";
 
 const binary = resolve(process.argv[2]);
@@ -46,7 +46,7 @@ async function waitForLog(server, marker, ms = 120000) {
   }
   throw Error(`Timed out waiting for native log marker: ${marker}`);
 }
-for (const name of ["server", "client", "wrong"])
+for (const name of ["server", "client", "wrong"]) {
   execFileSync("ssh-keygen", [
     "-q",
     "-t",
@@ -56,6 +56,7 @@ for (const name of ["server", "client", "wrong"])
     "-f",
     join(directory, name),
   ]);
+}
 execFileSync(
   openssl,
   [
@@ -221,8 +222,7 @@ try {
   for (const item of cases) {
     const tcp = await port();
     let ws;
-    do ws = await port();
-    while (ws === tcp);
+    do ws = await port(); while (ws === tcp);
     const log = join(directory, `${item.name}.log`);
     const args = [
       "--no-check-update",
@@ -239,11 +239,11 @@ try {
       "--status-screen=false",
       ...(item.secure
         ? [
-            "--tls-cert",
-            join(directory, "tls.pem"),
-            "--tls-key",
-            join(directory, "tls.key"),
-          ]
+          "--tls-cert",
+          join(directory, "tls.pem"),
+          "--tls-key",
+          join(directory, "tls.key"),
+        ]
         : []),
       ...(item.password ? ["--password", item.password] : []),
       ...(item.discovery && !item.keys
@@ -254,8 +254,8 @@ try {
       ...(item.discovery
         ? ["--database", join(directory, item.name + ".db")]
         : []),
-      ...(item.serverFlags ??
-        (!item.secure && item.encryption === false ? ["--no-encrypt"] : [])),
+      ...(item.serverFlags
+        ?? (!item.secure && item.encryption === false ? ["--no-encrypt"] : [])),
     ];
     const env = Object.fromEntries(
       Object.entries(process.env).filter(
@@ -295,11 +295,11 @@ try {
             : {}),
           ...(item.keys
             ? {
-                identityPrivateKeyText: item.badIdentity
-                  ? wrongIdentity
-                  : identity,
-                expectedServerPublicKeyText: item.badPin ? wrong : pin,
-              }
+              identityPrivateKeyText: item.badIdentity
+                ? wrongIdentity
+                : identity,
+              expectedServerPublicKeyText: item.badPin ? wrong : pin,
+            }
             : {}),
         },
       };
@@ -312,9 +312,9 @@ try {
         !item.reject,
         `${item.name}: ${JSON.stringify(result)}; log: ${log}`,
       );
-      if (!item.reject)
+      if (!item.reject) {
         assert.equal(result.encrypted, item.encrypted, item.name);
-      else {
+      } else {
         assert(
           item.discovery || !result.states.includes(3),
           "Authentication failure reported CONNECTED",
@@ -328,9 +328,7 @@ try {
     } finally {
       await context.close();
       server.kill();
-      await new Promise((done) =>
-        server.exitCode === null ? server.once("exit", done) : done(),
-      );
+      await new Promise((done) => server.exitCode === null ? server.once("exit", done) : done());
     }
   }
 } finally {

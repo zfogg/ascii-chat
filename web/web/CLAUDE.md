@@ -105,7 +105,7 @@ bun run type-check
 
 # Run all checks (format, lint, type)
 cd web/web.ascii-chat.com
-bun run build  # Runs all checks + WASM + vite build
+bun run build # Runs all checks + WASM + vite build
 ```
 
 **Script Breakdown** (from package.json):

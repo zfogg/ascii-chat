@@ -8,6 +8,7 @@ or if there's a black bar at the bottom indicating unused space.
 Usage:
     python3 analyze_render_canvas.py <output.png>
 """
+
 import struct
 import zlib
 import sys
@@ -15,41 +16,43 @@ import sys
 
 def read_png_data(filepath):
     """Read raw PNG data and analyze pixel brightness."""
-    with open(filepath, 'rb') as f:
+    with open(filepath, "rb") as f:
         # Verify PNG signature
         signature = f.read(8)
-        if signature != b'\x89PNG\r\n\x1a\n':
+        if signature != b"\x89PNG\r\n\x1a\n":
             print("Error: Not a valid PNG file")
             return
 
         # Read IHDR chunk
-        chunk_len = struct.unpack('>I', f.read(4))[0]
+        chunk_len = struct.unpack(">I", f.read(4))[0]
         chunk_type = f.read(4)
         ihdr_data = f.read(chunk_len)
         crc = f.read(4)
 
-        width = struct.unpack('>I', ihdr_data[0:4])[0]
-        height = struct.unpack('>I', ihdr_data[4:8])[0]
+        width = struct.unpack(">I", ihdr_data[0:4])[0]
+        height = struct.unpack(">I", ihdr_data[4:8])[0]
         bit_depth = ihdr_data[8]
         color_type = ihdr_data[9]
 
-        print(f"Image: {width}×{height} (bit_depth={bit_depth}, color_type={color_type})")
+        print(
+            f"Image: {width}×{height} (bit_depth={bit_depth}, color_type={color_type})"
+        )
         print()
 
         # Collect IDAT (image data) chunks
-        idat_data = b''
+        idat_data = b""
         while True:
             chunk_len_bytes = f.read(4)
             if not chunk_len_bytes:
                 break
-            chunk_len = struct.unpack('>I', chunk_len_bytes)[0]
+            chunk_len = struct.unpack(">I", chunk_len_bytes)[0]
             chunk_type = f.read(4)
             chunk_data = f.read(chunk_len)
             crc = f.read(4)
 
-            if chunk_type == b'IDAT':
+            if chunk_type == b"IDAT":
                 idat_data += chunk_data
-            elif chunk_type == b'IEND':
+            elif chunk_type == b"IEND":
                 break
 
         # Decompress image data
@@ -90,7 +93,7 @@ def read_png_data(filepath):
             b = brightness_data[row_idx]
             pct = 100 * row_idx / height
             bar_len = int(b / 255 * 50)
-            bar = '█' * bar_len + '░' * (50 - bar_len)
+            bar = "█" * bar_len + "░" * (50 - bar_len)
             print(f"  Row {row_idx:4d} ({pct:5.1f}%): {bar} {b:6.1f}")
 
         print()
@@ -98,9 +101,9 @@ def read_png_data(filepath):
         # Find rows with ACTUAL content (bright pixels, not just faint text)
         # Use different thresholds to detect the problem
         # Thresholds adjusted for dark rendering (ASCII on dark background)
-        threshold_high = 20    # Definitely has content (ASCII characters)
-        threshold_med = 10     # Medium content (some pixels)
-        threshold_low = 3      # Very faint (mostly black)
+        threshold_high = 20  # Definitely has content (ASCII characters)
+        threshold_med = 10  # Medium content (some pixels)
+        threshold_low = 3  # Very faint (mostly black)
 
         rows_bright = [i for i, b in enumerate(brightness_data) if b > threshold_high]
         rows_medium = [i for i, b in enumerate(brightness_data) if b > threshold_med]
@@ -131,12 +134,16 @@ def read_png_data(filepath):
 
             print(f"ACTUAL content (bright pixels only):")
             print(f"  Range: rows {first_content} to {last_content}")
-            print(f"  Content height: {content_height} rows ({100*content_height/height:.1f}%)")
+            print(
+                f"  Content height: {content_height} rows ({100 * content_height / height:.1f}%)"
+            )
             print()
 
             print(f"Wasted space:")
-            print(f"  Top: {wasted_top} rows ({100*wasted_top/height:.1f}%)")
-            print(f"  Bottom: {wasted_bottom} rows ({100*wasted_bottom/height:.1f}%)")
+            print(f"  Top: {wasted_top} rows ({100 * wasted_top / height:.1f}%)")
+            print(
+                f"  Bottom: {wasted_bottom} rows ({100 * wasted_bottom / height:.1f}%)"
+            )
             print()
 
             # Detailed bottom analysis
@@ -146,7 +153,9 @@ def read_png_data(filepath):
                     b = brightness_data[row_idx]
                     pct = 100 * row_idx / height
                     status = "█" if b < 5 else "░"
-                    print(f"  Row {row_idx:4d} ({pct:5.1f}%): brightness {b:6.1f} {status}")
+                    print(
+                        f"  Row {row_idx:4d} ({pct:5.1f}%): brightness {b:6.1f} {status}"
+                    )
 
             print()
 
@@ -161,20 +170,30 @@ def read_png_data(filepath):
             middle_brightness = sum(brightness_data[middle_start:middle_end]) / 100
             bottom_brightness = sum(brightness_data[bottom_start:]) / 100
 
-            print(f"  Middle section brightness (rows {middle_start}-{middle_end}): {middle_brightness:.2f}")
-            print(f"  Bottom section brightness (rows {bottom_start}-{height}): {bottom_brightness:.2f}")
+            print(
+                f"  Middle section brightness (rows {middle_start}-{middle_end}): {middle_brightness:.2f}"
+            )
+            print(
+                f"  Bottom section brightness (rows {bottom_start}-{height}): {bottom_brightness:.2f}"
+            )
             print()
 
             # Calculate percentage of truly black pixels in bottom section
-            bottom_black_rows = sum(1 for i in range(bottom_start, height) if brightness_data[i] < 10)
+            bottom_black_rows = sum(
+                1 for i in range(bottom_start, height) if brightness_data[i] < 10
+            )
             bottom_black_pct = 100 * bottom_black_rows / (height - bottom_start)
 
-            print(f"  Bottom rows ({bottom_start}-{height-1}): {bottom_black_pct:.1f}% are mostly black")
+            print(
+                f"  Bottom rows ({bottom_start}-{height - 1}): {bottom_black_pct:.1f}% are mostly black"
+            )
             print()
 
             # Verdict
             if wasted_bottom > height * 0.05:
-                print(f"❌ BLACK BAR DETECTED: {wasted_bottom} rows ({100*wasted_bottom/height:.1f}%) wasted at BOTTOM")
+                print(
+                    f"❌ BLACK BAR DETECTED: {wasted_bottom} rows ({100 * wasted_bottom / height:.1f}%) wasted at BOTTOM"
+                )
                 print(f"   Expected: {height} rows utilized")
                 print(f"   Actual: {content_height} rows with content")
                 print(f"   Problem: Text isn't filling bottom of canvas")
@@ -183,22 +202,36 @@ def read_png_data(filepath):
                 print(f"✅ GOOD: Canvas fully utilized (all {height} rows)")
             elif bottom_black_pct > 50 and wasted_bottom > 0:
                 # Only warn about brightness if there's actual wasted space
-                print(f"⚠️  POTENTIAL BLACK BAR: {bottom_black_rows} rows ({bottom_black_pct:.1f}%) in bottom section are mostly black")
-                print(f"   Average bottom brightness ({bottom_brightness:.2f}) vs middle ({middle_brightness:.2f})")
+                print(
+                    f"⚠️  POTENTIAL BLACK BAR: {bottom_black_rows} rows ({bottom_black_pct:.1f}%) in bottom section are mostly black"
+                )
+                print(
+                    f"   Average bottom brightness ({bottom_brightness:.2f}) vs middle ({middle_brightness:.2f})"
+                )
                 if bottom_brightness < middle_brightness * 0.5:
-                    print(f"   ❌ BLACK BAR CONFIRMED: Bottom is {100*(1 - bottom_brightness/middle_brightness):.0f}% darker")
+                    print(
+                        f"   ❌ BLACK BAR CONFIRMED: Bottom is {100 * (1 - bottom_brightness / middle_brightness):.0f}% darker"
+                    )
                 else:
-                    print(f"   ⚠️  Check if this is expected spacing or a rendering issue")
+                    print(
+                        f"   ⚠️  Check if this is expected spacing or a rendering issue"
+                    )
             elif bottom_black_pct > 85:
-                print(f"❌ BLACK BAR AT BOTTOM: {bottom_black_rows} rows are {bottom_black_pct:.1f}% black")
-                print(f"   Rows {bottom_start}-{height-1} should have content but are mostly blank")
+                print(
+                    f"❌ BLACK BAR AT BOTTOM: {bottom_black_rows} rows are {bottom_black_pct:.1f}% black"
+                )
+                print(
+                    f"   Rows {bottom_start}-{height - 1} should have content but are mostly blank"
+                )
             else:
-                print(f"⚠️  Minor waste: {wasted_bottom} rows at bottom ({100*wasted_bottom/height:.1f}%)")
+                print(
+                    f"⚠️  Minor waste: {wasted_bottom} rows at bottom ({100 * wasted_bottom / height:.1f}%)"
+                )
         else:
             print("⚠️  No bright pixels detected - image may be too dark")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     if len(sys.argv) < 2:
         print("Analyze render-file PNG canvas usage")
         print()

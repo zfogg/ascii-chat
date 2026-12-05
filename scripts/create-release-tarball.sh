@@ -18,9 +18,9 @@ cd "$REPO_ROOT"
 
 # Get version from argument or latest tag
 if [[ -n "$1" ]]; then
-  VERSION="$1"
+	VERSION="$1"
 else
-  VERSION="$("${REPO_ROOT}/scripts/version.sh")"
+	VERSION="$("${REPO_ROOT}/scripts/version.sh")"
 fi
 
 # Remove leading 'v' if present
@@ -49,8 +49,8 @@ SOURCE_DATE="$(git log -1 --format=%cs HEAD)"
 LIB_VERSION="$(git tag -l 'lib/v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1)"
 LIB_VERSION="${LIB_VERSION#lib/v}"
 if [[ ! "$LIB_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "Unable to determine the library version from lib/v* tags" >&2
-  exit 1
+	echo "Unable to determine the library version from lib/v* tags" >&2
+	exit 1
 fi
 cat >"$RELEASE_DIR/cmake/install/SourceArchiveVersion.cmake" <<EOF
 set(PROJECT_VERSION_FROM_GIT "$VERSION")
@@ -62,14 +62,14 @@ EOF
 # Copy every submodule as tracked source files, without Git metadata.
 echo "Bundling submodules..."
 while read -r _ submodule; do
-  if [[ -d "$submodule" ]]; then
-    echo "  - $submodule"
-    mkdir -p "$RELEASE_DIR/$submodule"
-    git -C "$submodule" archive HEAD | tar -x -C "$RELEASE_DIR/$submodule"
-  else
-    echo "Missing initialized submodule: $submodule" >&2
-    exit 1
-  fi
+	if [[ -d "$submodule" ]]; then
+		echo "  - $submodule"
+		mkdir -p "$RELEASE_DIR/$submodule"
+		git -C "$submodule" archive HEAD | tar -x -C "$RELEASE_DIR/$submodule"
+	else
+		echo "Missing initialized submodule: $submodule" >&2
+		exit 1
+	fi
 done < <(git config --file .gitmodules --get-regexp '^submodule\..*\.path$')
 
 # Create the tarball

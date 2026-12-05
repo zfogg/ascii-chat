@@ -1,11 +1,11 @@
 #include <ascii-chat/audio/visualization.h>
 
-#include <options/options.h>
 #include <ascii-chat/common/sync.h>
-#include <libplatform/memory.h>
+#include <ascii-chat/util/utf8.h>
 #include <ascii-chat/video/ascii/palette.h>
 #include <ascii-chat/video/terminal/ansi.h>
-#include <ascii-chat/util/utf8.h>
+#include <libplatform/memory.h>
+#include <options/options.h>
 
 #include <math.h>
 #include <stdio.h>
@@ -14,8 +14,9 @@
 #include "../video/anim/visualization_internal.h"
 
 /**
- * @brief waveform color stop keeps the values that move through the subsystem: `frequency`, `red`, `green`, `blue`.
- * Some members are pointers into caller- or subsystem-owned memory, so lifetime follows the API that populated them
+ * @brief waveform color stop keeps the values that move through the subsystem:
+ * `frequency`, `red`, `green`, `blue`. Some members are pointers into caller-
+ * or subsystem-owned memory, so lifetime follows the API that populated them
  * rather than the struct copy itself.
  */
 typedef struct {
@@ -144,8 +145,9 @@ static char *visualization_color(char *out, const unsigned char *color, bool bac
   return background ? append_truecolor_bg(out, color[0], color[1], color[2]) : append_truecolor_fg(out, color[0], color[1], color[2]);
 }
 
-/* Encode the same visualization grid for native terminals and browser rasterization.
- * Half-block grids have two vertical samples per terminal row. */
+/* Encode the same visualization grid for native terminals and browser
+ * rasterization. Half-block grids have two vertical samples per terminal row.
+ */
 char *visualization_encode(const char *cells, const unsigned char *colors, bool column_colors, unsigned int width, unsigned int height, bool use_color, bool flip_x, bool flip_y) {
   int mode = GET_OPTION(render_mode);
   int color_mode = GET_OPTION(color_mode);

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>main(3)</title>
   </head>
@@ -88,8 +88,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">&#x1F680; The binary's entry point</p>
         <p class="Pp">main() README</p>
@@ -99,15 +98,13 @@
           <a class="permalink" href="#Overview">Overview</a>
         </h1>
         <p class="Pp">
-          The <b>main()</b
-          ><b>
+          The <b>main()</b><b>
             function serves as the unified entry point for the ascii-chat
             application, implementing a mode dispatcher that routes execution to
             either server or client mode based on command-line arguments. This
             design consolidates both server and client functionality into a
             single binary, simplifying deployment and ensuring version
-            consistency.</b
-          >
+            consistency.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp"><b>Implementation</b>: <b>src/main.c</b></p>
@@ -124,8 +121,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Unified_Binary_Architecture">
           <a class="permalink" href="#Unified_Binary_Architecture"
-            >Unified Binary Architecture</a
-          >
+          >Unified Binary Architecture</a>
         </h1>
         <p class="Pp">
           ascii-chat consolidates server and client into one executable:
@@ -266,8 +262,7 @@ int client_main(int argc, char *argv[]);
       <section class="Sh">
         <h1 class="Sh" id="Mode_Registration_System">
           <a class="permalink" href="#Mode_Registration_System"
-            >Mode Registration System</a
-          >
+          >Mode Registration System</a>
         </h1>
         <p class="Pp">
           The dispatcher uses a function pointer table pattern for
@@ -305,14 +300,12 @@ static const mode_descriptor_t modes[] = {
       <section class="Sh">
         <h1 class="Sh" id="Implementation_Details">
           <a class="permalink" href="#Implementation_Details"
-            >Implementation Details</a
-          >
+          >Implementation Details</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Command-Line_Parsing">
             <a class="permalink" href="#Command-Line_Parsing"
-              >Command-Line Parsing</a
-            >
+            >Command-Line Parsing</a>
           </h2>
           <p class="Pp">
             The dispatcher handles top-level commands before mode dispatch:
@@ -323,9 +316,8 @@ static const mode_descriptor_t modes[] = {
             <li>--version: Shows unified binary version</li>
             <li>&lt;mode&gt; --help: Forwarded to mode-specific entry point</li>
             <li>
-              &lt;mode&gt; [<b>Options Module</b>...]<b
-                >: Forwarded to mode-specific entry point</b
-              >
+              &lt;mode&gt; [<b>Options Module</b>...]<b>: Forwarded to
+                mode-specific entry point</b>
             </li>
           </ul>
         </section>
@@ -364,8 +356,7 @@ printf(&quot;ascii-chat version %s\n&quot;, VERSION_STRING);
       <section class="Sh">
         <h1 class="Sh" id="Platform_Compatibility">
           <a class="permalink" href="#Platform_Compatibility"
-            >Platform Compatibility</a
-          >
+          >Platform Compatibility</a>
         </h1>
         <p class="Pp">
           The unified binary works identically across all platforms:

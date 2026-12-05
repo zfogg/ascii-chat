@@ -1,18 +1,19 @@
 /**
  * @file util/parsing.c
  * @ingroup util
- * @brief 🔍 Safe string parsing utilities for integers, sizes, and protocol messages
+ * @brief 🔍 Safe string parsing utilities for integers, sizes, and protocol
+ * messages
  */
 
-#include <ascii-chat/util/parsing.h>
-#include <libflags/values.h>
-#include <ascii-chat/util/pcre2.h>
-#include <string.h>
-#include <errno.h>
-#include <limits.h>
-#include <stdlib.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/util/parsing.h>
+#include <ascii-chat/util/pcre2.h>
+#include <errno.h>
+#include <libflags/values.h>
+#include <limits.h>
+#include <stdlib.h>
+#include <string.h>
 
 asciichat_error_t safe_parse_size_message(const char *message, unsigned int *width, unsigned int *height) {
   if (!message || !width || !height) {
@@ -49,7 +50,8 @@ asciichat_error_t safe_parse_size_message(const char *message, unsigned int *wid
 
   // Should end with newline or null terminator
   if (*endptr != '\n' && *endptr != '\0') {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid format: size message should end with newline or null terminator");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid format: size message should end with newline or "
+                                          "null terminator");
   }
 
   // Additional bounds checking
@@ -84,7 +86,8 @@ asciichat_error_t safe_parse_audio_message(const char *message, unsigned int *nu
 
   // Should end with newline or null terminator
   if (*endptr != '\n' && *endptr != '\0') {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid format: audio message should end with newline or null terminator");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid format: audio message should end with newline or "
+                                          "null terminator");
   }
 
   *num_samples = (unsigned int)samples;

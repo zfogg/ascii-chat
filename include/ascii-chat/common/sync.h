@@ -7,19 +7,20 @@
  * @addtogroup platform
  * @{
  *
- * This header provides platform initialization functions and static initialization
- * helpers for synchronization primitives that need to work before main().
+ * This header provides platform initialization functions and static
+ * initialization helpers for synchronization primitives that need to work
+ * before main().
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date September 2025
  */
 
+#include "../debug/named.h"
 #include <libplatform/compiler.h>
-#include <libplatform/system.h>
+#include <libplatform/cond.h>
 #include <libplatform/mutex.h>
 #include <libplatform/rwlock.h>
-#include <libplatform/cond.h>
-#include "../debug/named.h"
+#include <libplatform/system.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -34,7 +35,8 @@ extern "C" {
 // We'll use a combination of static initialization and lazy initialization.
 
 /**
- * @brief Static mutex structure for global mutexes requiring static initialization
+ * @brief Static mutex structure for global mutexes requiring static
+ * initialization
  *
  * Provides lazy initialization for mutexes that need to work before main().
  * Windows doesn't support static initialization of synchronization primitives
@@ -50,28 +52,34 @@ typedef struct {
   /** @brief The actual mutex */
   mutex_t mutex;
 #if PLATFORM_WINDOWS
-  /** @brief Thread-safe initialization flag (Windows: LONG for InterlockedCompareExchange) */
+  /** @brief Thread-safe initialization flag (Windows: LONG for
+   * InterlockedCompareExchange) */
   volatile LONG initialized;
 #else
-  /** @brief Thread-safe initialization flag (POSIX: int for atomic operations) */
+  /** @brief Thread-safe initialization flag (POSIX: int for atomic operations)
+   */
   volatile int initialized;
 #endif
 } static_mutex_t;
 
 /**
- * @brief Statically initialized mutex wrapper for globals touched during startup. The embedded `mutex` carries the
- * platform lock and `initialized` records whether runtime setup has completed; callers use normal mutex operations
- * after initialization.
- * @brief Reader-writer lock wrapper for global state that needs safe static initialization. `lock` is the platform lock
- * and `initialized` makes one-time setup visible; the global owner retains it until process shutdown.
- * @brief Wrapper for a condition variable that must be usable before normal runtime initialization. `cond` contains the
- * platform primitive and `initialized` prevents duplicate setup; global owners keep it for the process lifetime rather
- * than freeing it like a heap condition variable.
- * @brief Static reader-writer lock structure for global rwlocks requiring static initialization
+ * @brief Statically initialized mutex wrapper for globals touched during
+ * startup. The embedded `mutex` carries the platform lock and `initialized`
+ * records whether runtime setup has completed; callers use normal mutex
+ * operations after initialization.
+ * @brief Reader-writer lock wrapper for global state that needs safe static
+ * initialization. `lock` is the platform lock and `initialized` makes one-time
+ * setup visible; the global owner retains it until process shutdown.
+ * @brief Wrapper for a condition variable that must be usable before normal
+ * runtime initialization. `cond` contains the platform primitive and
+ * `initialized` prevents duplicate setup; global owners keep it for the process
+ * lifetime rather than freeing it like a heap condition variable.
+ * @brief Static reader-writer lock structure for global rwlocks requiring
+ * static initialization
  *
- * Provides lazy initialization for reader-writer locks that need to work before main().
- * Uses the same lazy initialization pattern as static_mutex_t for cross-platform
- * compatibility.
+ * Provides lazy initialization for reader-writer locks that need to work before
+ * main(). Uses the same lazy initialization pattern as static_mutex_t for
+ * cross-platform compatibility.
  *
  * @note The initialized flag is checked atomically before first use to ensure
  *       the rwlock is initialized exactly once.
@@ -82,20 +90,23 @@ typedef struct {
   /** @brief The actual reader-writer lock */
   rwlock_t lock;
 #if PLATFORM_WINDOWS
-  /** @brief Thread-safe initialization flag (Windows: LONG for InterlockedCompareExchange) */
+  /** @brief Thread-safe initialization flag (Windows: LONG for
+   * InterlockedCompareExchange) */
   volatile LONG initialized;
 #else
-  /** @brief Thread-safe initialization flag (POSIX: int for atomic operations) */
+  /** @brief Thread-safe initialization flag (POSIX: int for atomic operations)
+   */
   volatile int initialized;
 #endif
 } static_rwlock_t;
 
 /**
- * @brief Static condition variable structure for global condition variables requiring static initialization
+ * @brief Static condition variable structure for global condition variables
+ * requiring static initialization
  *
- * Provides lazy initialization for condition variables that need to work before main().
- * Uses the same lazy initialization pattern as static_mutex_t for cross-platform
- * compatibility.
+ * Provides lazy initialization for condition variables that need to work before
+ * main(). Uses the same lazy initialization pattern as static_mutex_t for
+ * cross-platform compatibility.
  *
  * @note The initialized flag is checked atomically before first use to ensure
  *       the condition variable is initialized exactly once.
@@ -106,10 +117,12 @@ typedef struct {
   /** @brief The actual condition variable */
   cond_t cond;
 #if PLATFORM_WINDOWS
-  /** @brief Thread-safe initialization flag (Windows: LONG for InterlockedCompareExchange) */
+  /** @brief Thread-safe initialization flag (Windows: LONG for
+   * InterlockedCompareExchange) */
   volatile LONG initialized;
 #else
-  /** @brief Thread-safe initialization flag (POSIX: int for atomic operations) */
+  /** @brief Thread-safe initialization flag (POSIX: int for atomic operations)
+   */
   volatile int initialized;
 #endif
 } static_cond_t;
@@ -128,11 +141,12 @@ typedef struct {
 // clang-format on
 
 // Lazy initialization functions
-static inline void static_mutex_lock_named(static_mutex_t *m, const char *name) {
+static inline void static_mutex_lock_named(static_mutex_t *m,
+                                           const char *name) {
 #if PLATFORM_WINDOWS
-  // Use InterlockedCompareExchange for thread-safe lazy init with proper synchronization
-  // Pattern: First thread sets flag to 1, initializes, then sets to 2
-  // Other threads spin until flag is 2 (fully initialized)
+  // Use InterlockedCompareExchange for thread-safe lazy init with proper
+  // synchronization Pattern: First thread sets flag to 1, initializes, then
+  // sets to 2 Other threads spin until flag is 2 (fully initialized)
   LONG prev = InterlockedCompareExchange(&m->initialized, 1, 0);
   if (prev == 0) {
     // We won the race - initialize the mutex
@@ -148,11 +162,14 @@ static inline void static_mutex_lock_named(static_mutex_t *m, const char *name) 
   }
   // prev == 2 means already initialized, proceed directly
 #else
-  // Register a statically initialized native mutex once, without reinitializing it.
+  // Register a statically initialized native mutex once, without reinitializing
+  // it.
   int state = __atomic_load_n(&m->initialized, __ATOMIC_ACQUIRE);
   if (state != 2) {
     int expected = state;
-    if (state >= 0 && __atomic_compare_exchange_n(&m->initialized, &expected, -1, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) {
+    if (state >= 0 &&
+        __atomic_compare_exchange_n(&m->initialized, &expected, -1, false,
+                                    __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) {
       if (state == 0)
         mutex_init(&m->mutex, name);
       else
@@ -245,7 +262,8 @@ static inline void static_cond_wait(static_cond_t *c, static_mutex_t *m) {
   cond_wait(&c->cond, &m->mutex);
 }
 
-static inline void static_cond_timedwait(static_cond_t *c, static_mutex_t *m, int timeout_ms) {
+static inline void static_cond_timedwait(static_cond_t *c, static_mutex_t *m,
+                                         int timeout_ms) {
 #if PLATFORM_WINDOWS
   LONG prev = InterlockedCompareExchange(&c->initialized, 1, 0);
   if (prev == 0) {

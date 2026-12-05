@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>cells.h(3)</title>
   </head>
@@ -237,14 +237,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_DECLARE_SIMD_CELLS(_isa)">
             <a class="permalink" href="#_define_DECLARE_SIMD_CELLS(_isa)"
-              >#define DECLARE_SIMD_CELLS( isa)</a
-            >
+            >#define DECLARE_SIMD_CELLS( isa)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>void simd_pack_##isa(const uint8_t *, uint32_t *, size_t);                                                           \
@@ -267,8 +265,7 @@ size_t simd_run_##isa(const uint32_t *, const uint32_t *, const uint32_t *, size
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -278,9 +275,8 @@ size_t simd_run_##isa(const uint32_t *, const uint32_t *, const uint32_t *, size
             <a
               class="permalink"
               href="#int_glyph_shape_correlation_avx2_(const_int16_t_samples_16_,_const_int16_t_mask_16_)"
-              >int glyph_shape_correlation_avx2 (const int16_t samples[16],
-              const int16_t mask[16])</a
-            >
+            >int glyph_shape_correlation_avx2 (const int16_t samples[16], const
+              int16_t mask[16])</a>
           </h2>
           <p class="Pp">
             Definition at line <b>8</b> of file <b>avx2/luminance.c</b>.
@@ -308,9 +304,8 @@ size_t simd_run_##isa(const uint32_t *, const uint32_t *, const uint32_t *, size
             <a
               class="permalink"
               href="#int_glyph_shape_correlation_neon_(const_int16_t_samples_16_,_const_int16_t_mask_16_)"
-              >int glyph_shape_correlation_neon (const int16_t samples[16],
-              const int16_t mask[16])</a
-            >
+            >int glyph_shape_correlation_neon (const int16_t samples[16], const
+              int16_t mask[16])</a>
           </h2>
           <p class="Pp">
             Definition at line <b>33</b> of file <b>neon/luminance.c</b>.
@@ -340,9 +335,8 @@ size_t simd_run_##isa(const uint32_t *, const uint32_t *, const uint32_t *, size
             <a
               class="permalink"
               href="#int_glyph_shape_correlation_scalar_(const_int16_t_samples_16_,_const_int16_t_mask_16_)"
-              >int glyph_shape_correlation_scalar (const int16_t samples[16],
-              const int16_t mask[16])</a
-            >
+            >int glyph_shape_correlation_scalar (const int16_t samples[16],
+              const int16_t mask[16])</a>
           </h2>
           <p class="Pp">Definition at line <b>4</b> of file <b>cells.c</b>.</p>
           <pre>
@@ -368,9 +362,8 @@ size_t simd_run_##isa(const uint32_t *, const uint32_t *, const uint32_t *, size
             <a
               class="permalink"
               href="#int_glyph_shape_correlation_sse2_(const_int16_t_samples_16_,_const_int16_t_mask_16_)"
-              >int glyph_shape_correlation_sse2 (const int16_t samples[16],
-              const int16_t mask[16])</a
-            >
+            >int glyph_shape_correlation_sse2 (const int16_t samples[16], const
+              int16_t mask[16])</a>
           </h2>
           <p class="Pp">
             Definition at line <b>7</b> of file <b>sse2/luminance.c</b>.
@@ -399,9 +392,8 @@ size_t simd_run_##isa(const uint32_t *, const uint32_t *, const uint32_t *, size
             <a
               class="permalink"
               href="#int_glyph_shape_correlation_sve_(const_int16_t_samples_16_,_const_int16_t_mask_16_)"
-              >int glyph_shape_correlation_sve (const int16_t samples[16], const
-              int16_t mask[16])</a
-            >
+            >int glyph_shape_correlation_sve (const int16_t samples[16], const
+              int16_t mask[16])</a>
           </h2>
           <p class="Pp">
             Definition at line <b>7</b> of file <b>sve/luminance.c</b>.
@@ -480,9 +472,8 @@ size_t simd_run_##isa(const uint32_t *, const uint32_t *, const uint32_t *, size
         <section class="Ss">
           <h2 class="Ss" id="void_simd_emit_mono_neon_(">
             <a class="permalink" href="#void_simd_emit_mono_neon_("
-              >void simd_emit_mono_neon (<b>outbuf_t</b> * out, const
-              <b>uint32_t</b> * glyph, size_t count)</a
-            >
+            >void simd_emit_mono_neon (<b>outbuf_t</b> * out, const
+              <b>uint32_t</b> * glyph, size_t count)</a>
           </h2>
           <p class="Pp">References <b>simd_emit_mono_neon()</b>.</p>
           <p class="Pp">Referenced by <b>simd_emit_mono_neon()</b>.</p>
@@ -490,33 +481,30 @@ size_t simd_run_##isa(const uint32_t *, const uint32_t *, const uint32_t *, size
         <section class="Ss">
           <h2 class="Ss" id="void_simd_halfblock_avx2_(const_">
             <a class="permalink" href="#void_simd_halfblock_avx2_(const_"
-              >void simd_halfblock_avx2 (const <b>uint32_t</b> * , const
+            >void simd_halfblock_avx2 (const <b>uint32_t</b> * , const
               <b>uint32_t</b> * , <b>uint32_t</b> * , <b>uint32_t</b> * ,
               <b>uint32_t</b> * , size_t , unsigned , const
-              <b>uint32_t</b> [5])</a
-            >
+              <b>uint32_t</b> [5])</a>
           </h2>
           <p class="Pp">References <b>DECLARE_SIMD_CELLS</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_simd_halfblock_neon_(const_">
             <a class="permalink" href="#void_simd_halfblock_neon_(const_"
-              >void simd_halfblock_neon (const <b>uint32_t</b> * , const
+            >void simd_halfblock_neon (const <b>uint32_t</b> * , const
               <b>uint32_t</b> * , <b>uint32_t</b> * , <b>uint32_t</b> * ,
               <b>uint32_t</b> * , size_t , unsigned , const
-              <b>uint32_t</b> [5])</a
-            >
+              <b>uint32_t</b> [5])</a>
           </h2>
           <p class="Pp">References <b>DECLARE_SIMD_CELLS</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_simd_halfblock_scalar_(const_">
             <a class="permalink" href="#void_simd_halfblock_scalar_(const_"
-              >void simd_halfblock_scalar (const <b>uint32_t</b> * top, const
+            >void simd_halfblock_scalar (const <b>uint32_t</b> * top, const
               <b>uint32_t</b> * bottom, <b>uint32_t</b> * glyph,
               <b>uint32_t</b> * fg, <b>uint32_t</b> * bg, size_t count, unsigned
-              mode, const <b>uint32_t</b> keys[5])</a
-            >
+              mode, const <b>uint32_t</b> keys[5])</a>
           </h2>
           <p class="Pp">Definition at line <b>30</b> of file <b>cells.c</b>.</p>
           <pre>
@@ -542,33 +530,30 @@ size_t simd_run_##isa(const uint32_t *, const uint32_t *, const uint32_t *, size
         <section class="Ss">
           <h2 class="Ss" id="void_simd_halfblock_sse2_(const_">
             <a class="permalink" href="#void_simd_halfblock_sse2_(const_"
-              >void simd_halfblock_sse2 (const <b>uint32_t</b> * , const
+            >void simd_halfblock_sse2 (const <b>uint32_t</b> * , const
               <b>uint32_t</b> * , <b>uint32_t</b> * , <b>uint32_t</b> * ,
               <b>uint32_t</b> * , size_t , unsigned , const
-              <b>uint32_t</b> [5])</a
-            >
+              <b>uint32_t</b> [5])</a>
           </h2>
           <p class="Pp">References <b>DECLARE_SIMD_CELLS</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_simd_halfblock_ssse3_(const_">
             <a class="permalink" href="#void_simd_halfblock_ssse3_(const_"
-              >void simd_halfblock_ssse3 (const <b>uint32_t</b> * , const
+            >void simd_halfblock_ssse3 (const <b>uint32_t</b> * , const
               <b>uint32_t</b> * , <b>uint32_t</b> * , <b>uint32_t</b> * ,
               <b>uint32_t</b> * , size_t , unsigned , const
-              <b>uint32_t</b> [5])</a
-            >
+              <b>uint32_t</b> [5])</a>
           </h2>
           <p class="Pp">References <b>DECLARE_SIMD_CELLS</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_simd_halfblock_sve_(const_">
             <a class="permalink" href="#void_simd_halfblock_sve_(const_"
-              >void simd_halfblock_sve (const <b>uint32_t</b> * , const
+            >void simd_halfblock_sve (const <b>uint32_t</b> * , const
               <b>uint32_t</b> * , <b>uint32_t</b> * , <b>uint32_t</b> * ,
               <b>uint32_t</b> * , size_t , unsigned , const
-              <b>uint32_t</b> [5])</a
-            >
+              <b>uint32_t</b> [5])</a>
           </h2>
           <p class="Pp">
             References <b>DECLARE_SIMD_CELLS</b>, <b>simd_cells_avx2</b>,
@@ -580,25 +565,23 @@ size_t simd_run_##isa(const uint32_t *, const uint32_t *, const uint32_t *, size
         <section class="Ss">
           <h2 class="Ss" id="void_simd_lookup_avx2_(const_">
             <a class="permalink" href="#void_simd_lookup_avx2_(const_"
-              >void simd_lookup_avx2 (const <b>uint8_t</b> * , const
-              <b>uint32_t</b> [64], <b>uint32_t</b> * , size_t )</a
-            >
+            >void simd_lookup_avx2 (const <b>uint8_t</b> * , const
+              <b>uint32_t</b> [64], <b>uint32_t</b> * , size_t )</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_simd_lookup_neon_(const_">
             <a class="permalink" href="#void_simd_lookup_neon_(const_"
-              >void simd_lookup_neon (const <b>uint8_t</b> * , const
-              <b>uint32_t</b> [64], <b>uint32_t</b> * , size_t )</a
-            >
+            >void simd_lookup_neon (const <b>uint8_t</b> * , const
+              <b>uint32_t</b> [64], <b>uint32_t</b> * , size_t )</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_simd_lookup_scalar_(const_">
             <a class="permalink" href="#void_simd_lookup_scalar_(const_"
-              >void simd_lookup_scalar (const <b>uint8_t</b> * luma, const
-              <b>uint32_t</b> table[64], <b>uint32_t</b> * out, size_t count)</a
-            >
+            >void simd_lookup_scalar (const <b>uint8_t</b> * luma, const
+              <b>uint32_t</b> table[64], <b>uint32_t</b> * out, size_t
+              count)</a>
           </h2>
           <p class="Pp">Definition at line <b>14</b> of file <b>cells.c</b>.</p>
           <pre>
@@ -617,49 +600,43 @@ size_t simd_run_##isa(const uint32_t *, const uint32_t *, const uint32_t *, size
         <section class="Ss">
           <h2 class="Ss" id="void_simd_lookup_sse2_(const_">
             <a class="permalink" href="#void_simd_lookup_sse2_(const_"
-              >void simd_lookup_sse2 (const <b>uint8_t</b> * , const
-              <b>uint32_t</b> [64], <b>uint32_t</b> * , size_t )</a
-            >
+            >void simd_lookup_sse2 (const <b>uint8_t</b> * , const
+              <b>uint32_t</b> [64], <b>uint32_t</b> * , size_t )</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_simd_lookup_ssse3_(const_">
             <a class="permalink" href="#void_simd_lookup_ssse3_(const_"
-              >void simd_lookup_ssse3 (const <b>uint8_t</b> * , const
-              <b>uint32_t</b> [64], <b>uint32_t</b> * , size_t )</a
-            >
+            >void simd_lookup_ssse3 (const <b>uint8_t</b> * , const
+              <b>uint32_t</b> [64], <b>uint32_t</b> * , size_t )</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_simd_lookup_sve_(const_">
             <a class="permalink" href="#void_simd_lookup_sve_(const_"
-              >void simd_lookup_sve (const <b>uint8_t</b> * , const
-              <b>uint32_t</b> [64], <b>uint32_t</b> * , size_t )</a
-            >
+            >void simd_lookup_sve (const <b>uint8_t</b> * , const
+              <b>uint32_t</b> [64], <b>uint32_t</b> * , size_t )</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_simd_pack_avx2_(const_">
             <a class="permalink" href="#void_simd_pack_avx2_(const_"
-              >void simd_pack_avx2 (const <b>uint8_t</b> * , <b>uint32_t</b> * ,
-              size_t )</a
-            >
+            >void simd_pack_avx2 (const <b>uint8_t</b> * , <b>uint32_t</b> * ,
+              size_t )</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_simd_pack_neon_(const_">
             <a class="permalink" href="#void_simd_pack_neon_(const_"
-              >void simd_pack_neon (const <b>uint8_t</b> * , <b>uint32_t</b> * ,
-              size_t )</a
-            >
+            >void simd_pack_neon (const <b>uint8_t</b> * , <b>uint32_t</b> * ,
+              size_t )</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_simd_pack_scalar_(const_">
             <a class="permalink" href="#void_simd_pack_scalar_(const_"
-              >void simd_pack_scalar (const <b>uint8_t</b> * rgb,
-              <b>uint32_t</b> * out, size_t count)</a
-            >
+            >void simd_pack_scalar (const <b>uint8_t</b> * rgb,
+              <b>uint32_t</b> * out, size_t count)</a>
           </h2>
           <p class="Pp">Definition at line <b>10</b> of file <b>cells.c</b>.</p>
           <pre>
@@ -678,49 +655,43 @@ size_t simd_run_##isa(const uint32_t *, const uint32_t *, const uint32_t *, size
         <section class="Ss">
           <h2 class="Ss" id="void_simd_pack_sse2_(const_">
             <a class="permalink" href="#void_simd_pack_sse2_(const_"
-              >void simd_pack_sse2 (const <b>uint8_t</b> * , <b>uint32_t</b> * ,
-              size_t )</a
-            >
+            >void simd_pack_sse2 (const <b>uint8_t</b> * , <b>uint32_t</b> * ,
+              size_t )</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_simd_pack_ssse3_(const_">
             <a class="permalink" href="#void_simd_pack_ssse3_(const_"
-              >void simd_pack_ssse3 (const <b>uint8_t</b> * , <b>uint32_t</b> *
-              , size_t )</a
-            >
+            >void simd_pack_ssse3 (const <b>uint8_t</b> * , <b>uint32_t</b> * ,
+              size_t )</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_simd_pack_sve_(const_">
             <a class="permalink" href="#void_simd_pack_sve_(const_"
-              >void simd_pack_sve (const <b>uint8_t</b> * , <b>uint32_t</b> * ,
-              size_t )</a
-            >
+            >void simd_pack_sve (const <b>uint8_t</b> * , <b>uint32_t</b> * ,
+              size_t )</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_simd_quantize_avx2_(const_">
             <a class="permalink" href="#void_simd_quantize_avx2_(const_"
-              >void simd_quantize_avx2 (const <b>uint32_t</b> * ,
-              <b>uint32_t</b> * , size_t , unsigned )</a
-            >
+            >void simd_quantize_avx2 (const <b>uint32_t</b> * ,
+              <b>uint32_t</b> * , size_t , unsigned )</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_simd_quantize_neon_(const_">
             <a class="permalink" href="#void_simd_quantize_neon_(const_"
-              >void simd_quantize_neon (const <b>uint32_t</b> * ,
-              <b>uint32_t</b> * , size_t , unsigned )</a
-            >
+            >void simd_quantize_neon (const <b>uint32_t</b> * ,
+              <b>uint32_t</b> * , size_t , unsigned )</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_simd_quantize_scalar_(const_">
             <a class="permalink" href="#void_simd_quantize_scalar_(const_"
-              >void simd_quantize_scalar (const <b>uint32_t</b> * rgb,
-              <b>uint32_t</b> * out, size_t count, unsigned colors)</a
-            >
+            >void simd_quantize_scalar (const <b>uint32_t</b> * rgb,
+              <b>uint32_t</b> * out, size_t count, unsigned colors)</a>
           </h2>
           <p class="Pp">Definition at line <b>18</b> of file <b>cells.c</b>.</p>
           <pre>
@@ -744,49 +715,44 @@ size_t simd_run_##isa(const uint32_t *, const uint32_t *, const uint32_t *, size
         <section class="Ss">
           <h2 class="Ss" id="void_simd_quantize_sse2_(const_">
             <a class="permalink" href="#void_simd_quantize_sse2_(const_"
-              >void simd_quantize_sse2 (const <b>uint32_t</b> * ,
-              <b>uint32_t</b> * , size_t , unsigned )</a
-            >
+            >void simd_quantize_sse2 (const <b>uint32_t</b> * ,
+              <b>uint32_t</b> * , size_t , unsigned )</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_simd_quantize_ssse3_(const_">
             <a class="permalink" href="#void_simd_quantize_ssse3_(const_"
-              >void simd_quantize_ssse3 (const <b>uint32_t</b> * ,
-              <b>uint32_t</b> * , size_t , unsigned )</a
-            >
+            >void simd_quantize_ssse3 (const <b>uint32_t</b> * ,
+              <b>uint32_t</b> * , size_t , unsigned )</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_simd_quantize_sve_(const_">
             <a class="permalink" href="#void_simd_quantize_sve_(const_"
-              >void simd_quantize_sve (const <b>uint32_t</b> * ,
-              <b>uint32_t</b> * , size_t , unsigned )</a
-            >
+            >void simd_quantize_sve (const <b>uint32_t</b> * ,
+              <b>uint32_t</b> * , size_t , unsigned )</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="size_t_simd_run_avx2_(const_">
             <a class="permalink" href="#size_t_simd_run_avx2_(const_"
-              >size_t simd_run_avx2 (const <b>uint32_t</b> * , const
-              <b>uint32_t</b> * , const <b>uint32_t</b> * , size_t )</a
-            >
+            >size_t simd_run_avx2 (const <b>uint32_t</b> * , const
+              <b>uint32_t</b> * , const <b>uint32_t</b> * , size_t )</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="size_t_simd_run_neon_(const_">
             <a class="permalink" href="#size_t_simd_run_neon_(const_"
-              >size_t simd_run_neon (const <b>uint32_t</b> * , const
-              <b>uint32_t</b> * , const <b>uint32_t</b> * , size_t )</a
-            >
+            >size_t simd_run_neon (const <b>uint32_t</b> * , const
+              <b>uint32_t</b> * , const <b>uint32_t</b> * , size_t )</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="size_t_simd_run_scalar_(const_">
             <a class="permalink" href="#size_t_simd_run_scalar_(const_"
-              >size_t simd_run_scalar (const <b>uint32_t</b> * glyph, const
-              <b>uint32_t</b> * fg, const <b>uint32_t</b> * bg, size_t count)</a
-            >
+            >size_t simd_run_scalar (const <b>uint32_t</b> * glyph, const
+              <b>uint32_t</b> * fg, const <b>uint32_t</b> * bg, size_t
+              count)</a>
           </h2>
           <p class="Pp">Definition at line <b>24</b> of file <b>cells.c</b>.</p>
           <pre>
@@ -804,33 +770,29 @@ size_t simd_run_##isa(const uint32_t *, const uint32_t *, const uint32_t *, size
         <section class="Ss">
           <h2 class="Ss" id="size_t_simd_run_sse2_(const_">
             <a class="permalink" href="#size_t_simd_run_sse2_(const_"
-              >size_t simd_run_sse2 (const <b>uint32_t</b> * , const
-              <b>uint32_t</b> * , const <b>uint32_t</b> * , size_t )</a
-            >
+            >size_t simd_run_sse2 (const <b>uint32_t</b> * , const
+              <b>uint32_t</b> * , const <b>uint32_t</b> * , size_t )</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="size_t_simd_run_ssse3_(const_">
             <a class="permalink" href="#size_t_simd_run_ssse3_(const_"
-              >size_t simd_run_ssse3 (const <b>uint32_t</b> * , const
-              <b>uint32_t</b> * , const <b>uint32_t</b> * , size_t )</a
-            >
+            >size_t simd_run_ssse3 (const <b>uint32_t</b> * , const
+              <b>uint32_t</b> * , const <b>uint32_t</b> * , size_t )</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="size_t_simd_run_sve_(const_">
             <a class="permalink" href="#size_t_simd_run_sve_(const_"
-              >size_t simd_run_sve (const <b>uint32_t</b> * , const
-              <b>uint32_t</b> * , const <b>uint32_t</b> * , size_t )</a
-            >
+            >size_t simd_run_sve (const <b>uint32_t</b> * , const
+              <b>uint32_t</b> * , const <b>uint32_t</b> * , size_t )</a>
           </h2>
         </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Variable_Documentation">
           <a class="permalink" href="#Variable_Documentation"
-            >Variable Documentation</a
-          >
+          >Variable Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">const <b>simd_cells_t</b> simd_cells_avx2 [extern]</h2>

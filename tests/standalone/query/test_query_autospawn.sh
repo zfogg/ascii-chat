@@ -19,34 +19,34 @@ NC='\033[0m' # No Color
 
 # Cleanup function
 cleanup() {
-    echo -e "\n${YELLOW}Cleaning up...${NC}"
-    pkill -f "query_autospawn_test" 2>/dev/null || true
-    pkill -f "ascii-query-server.*$PORT" 2>/dev/null || true
-    wait 2>/dev/null || true
+	echo -e "\n${YELLOW}Cleaning up...${NC}"
+	pkill -f "query_autospawn_test" 2>/dev/null || true
+	pkill -f "ascii-query-server.*$PORT" 2>/dev/null || true
+	wait 2>/dev/null || true
 }
 trap cleanup EXIT
 
 fail() {
-    echo -e "${RED}FAIL: $1${NC}"
-    exit 1
+	echo -e "${RED}FAIL: $1${NC}"
+	exit 1
 }
 
 pass() {
-    echo -e "${GREEN}PASS: $1${NC}"
+	echo -e "${GREEN}PASS: $1${NC}"
 }
 
 info() {
-    echo -e "${YELLOW}INFO: $1${NC}"
+	echo -e "${YELLOW}INFO: $1${NC}"
 }
 
 # Check prerequisites
 if [ ! -f "$QUERY_TOOL" ]; then
-    fail "Query tool not found at $QUERY_TOOL. Build with: cmake -B build -DASCIICHAT_BUILD_WITH_QUERY=ON && cmake --build build"
+	fail "Query tool not found at $QUERY_TOOL. Build with: cmake -B build -DASCIICHAT_BUILD_WITH_QUERY=ON && cmake --build build"
 fi
 
 # Create test program source
 info "Creating test program..."
-cat > "$TEST_SOURCE" << 'EOF'
+cat >"$TEST_SOURCE" <<'EOF'
 /**
  * @file query_autospawn_test.c
  * @brief Test program for QUERY_INIT/QUERY_SHUTDOWN auto-spawn
@@ -148,13 +148,13 @@ mkdir -p "$(dirname "$TEST_PROGRAM")"
 # Link against the query runtime library
 # Note: Library is built with ASan/UBSan, so we need matching flags
 clang -g -O0 \
-    -fsanitize=address,undefined \
-    -I"${PROJECT_ROOT}" \
-    -I"${PROJECT_ROOT}/lib" \
-    -o "$TEST_PROGRAM" "$TEST_SOURCE" \
-    -L"${PROJECT_ROOT}/build/lib" \
-    -lascii-query-runtime \
-    || fail "Failed to build test program"
+	-fsanitize=address,undefined \
+	-I"${PROJECT_ROOT}" \
+	-I"${PROJECT_ROOT}/lib" \
+	-o "$TEST_PROGRAM" "$TEST_SOURCE" \
+	-L"${PROJECT_ROOT}/build/lib" \
+	-lascii-query-runtime ||
+	fail "Failed to build test program"
 
 pass "Test program built"
 
@@ -171,11 +171,11 @@ sleep 3
 
 # Check if test program is still running
 if ! kill -0 $TEST_PID 2>/dev/null; then
-    wait $TEST_PID
-    EXIT_CODE=$?
-    if [ $EXIT_CODE -ne 0 ]; then
-        fail "Test program exited with code $EXIT_CODE"
-    fi
+	wait $TEST_PID
+	EXIT_CODE=$?
+	if [ $EXIT_CODE -ne 0 ]; then
+		fail "Test program exited with code $EXIT_CODE"
+	fi
 fi
 
 # Try to query the running program
@@ -183,14 +183,14 @@ info "Testing external query while program is running..."
 RESULT=$(curl -s --max-time 5 "http://localhost:$PORT/process" 2>/dev/null || echo "CONNECT_FAILED")
 
 if echo "$RESULT" | grep -q '"pid"'; then
-    pass "External query to auto-spawned server succeeded"
-    echo "  Response: $RESULT"
+	pass "External query to auto-spawned server succeeded"
+	echo "  Response: $RESULT"
 else
-    if [ "$RESULT" = "CONNECT_FAILED" ]; then
-        info "Could not connect to query server (may have already shut down)"
-    else
-        fail "External query failed: $RESULT"
-    fi
+	if [ "$RESULT" = "CONNECT_FAILED" ]; then
+		info "Could not connect to query server (may have already shut down)"
+	else
+		fail "External query failed: $RESULT"
+	fi
 fi
 
 # Wait for test program to complete
@@ -199,9 +199,9 @@ wait $TEST_PID
 EXIT_CODE=$?
 
 if [ $EXIT_CODE -eq 0 ]; then
-    pass "Test program completed successfully"
+	pass "Test program completed successfully"
 else
-    fail "Test program failed with exit code $EXIT_CODE"
+	fail "Test program failed with exit code $EXIT_CODE"
 fi
 
 echo ""

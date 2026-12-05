@@ -1,8 +1,8 @@
 #include "mcp.h"
+#include <ascii-chat/audio/audio.h>
 #include <ascii-chat/stats/runtime.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/version.h>
-#include <ascii-chat/audio/audio.h>
 #include <ascii-chat/video/webcam/webcam.h>
 #include <string.h>
 
@@ -67,7 +67,8 @@ static yyjson_mut_doc *tool_result(yyjson_val *id, const http_renderer_process_r
   return d;
 }
 
-// Enumerate through the same platform APIs as the CLI, without opening capture streams.
+// Enumerate through the same platform APIs as the CLI, without opening capture
+// streams.
 static yyjson_mut_doc *device_list_result(yyjson_val *id, yyjson_val *arguments) {
   if (arguments && (!yyjson_is_obj(arguments) || yyjson_obj_size(arguments)))
     return mcp_error(id, -32602, "device_list accepts no arguments");
@@ -258,14 +259,19 @@ yyjson_mut_doc *mcp_dispatch(mcp_server_t *s, yyjson_doc *message, void *connect
     yyjson_mut_obj_add_str(d, info, "name", "ascii-chat");
     yyjson_mut_obj_add_str(d, info, "version", ASCII_CHAT_VERSION_FULL);
     yyjson_mut_obj_add_val(d, result, "serverInfo", info);
-    const char *instructions = s->policy.restricted && s->policy.hosted ? "Render uploaded bytes or HTTP(S) media URLs as ASCII art. The hosted server cannot access your webcam "
+    const char *instructions = s->policy.restricted && s->policy.hosted ? "Render uploaded bytes or HTTP(S) media URLs as ASCII art. The "
+                                                                          "hosted server cannot access your webcam "
                                                                           "or "
-                                                                          "local filesystem. Rendered files are returned as temporary download links with UTC expiration "
+                                                                          "local filesystem. Rendered files are returned as temporary "
+                                                                          "download links with UTC expiration "
                                                                           "timestamps; "
-                                                                          "links expire after 30 minutes. Use output_format to select the file format, snapshot-delay to set clip "
+                                                                          "links expire after 30 minutes. Use output_format to select the "
+                                                                          "file format, snapshot-delay to set clip "
                                                                           "duration, and options.audio=true to include source audio."
-                                                                        : "Render media as ASCII art. Uploaded bytes must be base64 encoded by the client. snapshot-delay measures "
-                                                                          "capture duration after the first rendered frame; use seek for media timestamps. output_path saves ASCII "
+                                                                        : "Render media as ASCII art. Uploaded bytes must be base64 "
+                                                                          "encoded by the client. snapshot-delay measures "
+                                                                          "capture duration after the first rendered frame; use seek for "
+                                                                          "media timestamps. output_path saves ASCII "
                                                                           "art "
                                                                           "as an image/video and never replaces an existing file.";
     yyjson_mut_obj_add_str(d, result, "instructions", instructions);
@@ -324,7 +330,8 @@ yyjson_mut_doc *mcp_dispatch(mcp_server_t *s, yyjson_doc *message, void *connect
     mcp_request_destroy(&j->request);
     return tool_result(id, &fail);
   }
-  // Copy before returning to the transport, which owns and frees the input document.
+  // Copy before returning to the transport, which owns and frees the input
+  // document.
   size_t len;
   char *copy = yyjson_write(message, 0, &len);
   j->message = yyjson_read(copy, len, 0);

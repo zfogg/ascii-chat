@@ -1,11 +1,11 @@
-import { defineConfig } from "vite-plus";
 import react from "@vitejs/plugin-react";
-import sitemap from "vite-plugin-sitemap";
 import { execFileSync, execSync } from "child_process";
 import { copyFileSync, mkdirSync, readFileSync } from "fs";
 import { createHash } from "node:crypto";
 import path from "path";
 import { fileURLToPath } from "url";
+import sitemap from "vite-plugin-sitemap";
+import { defineConfig } from "vite-plus";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 execFileSync(
@@ -113,8 +113,9 @@ export default defineConfig({
           const pathname = new URL(request.url || "/", "http://localhost")
             .pathname;
           const name = pathname.replace(/^\/wasm\/(?:[a-f0-9]{32}\/)?/, "");
-          if (!pathname.startsWith("/wasm/") || !wasmFiles.includes(name))
+          if (!pathname.startsWith("/wasm/") || !wasmFiles.includes(name)) {
             return next();
+          }
           response.setHeader(
             "Content-Type",
             name.endsWith(".wasm") ? "application/wasm" : "text/javascript",
@@ -125,11 +126,12 @@ export default defineConfig({
       closeBundle() {
         for (const destination of ["dist/wasm", `dist/wasm/${wasmVersion}`]) {
           mkdirSync(destination, { recursive: true });
-          for (const name of wasmFiles)
+          for (const name of wasmFiles) {
             copyFileSync(
               path.join(wasmDirectory, name),
               path.join(destination, name),
             );
+          }
         }
       },
     },
@@ -158,23 +160,23 @@ export default defineConfig({
         manualChunks(id) {
           // React core — tiny, needed immediately
           if (
-            id.includes("node_modules/react/") ||
-            id.includes("node_modules/react-dom/")
+            id.includes("node_modules/react/")
+            || id.includes("node_modules/react-dom/")
           ) {
             return "vendor-react";
           }
           // React Router — only needed when routing activates
           if (
-            id.includes("node_modules/react-router") ||
-            id.includes("node_modules/@remix-run")
+            id.includes("node_modules/react-router")
+            || id.includes("node_modules/@remix-run")
           ) {
             return "vendor-router";
           }
           // react-helmet-async — small, used on every page
           if (
-            id.includes("node_modules/react-helmet-async") ||
-            id.includes("node_modules/react-fast-compare") ||
-            id.includes("node_modules/invariant")
+            id.includes("node_modules/react-helmet-async")
+            || id.includes("node_modules/react-fast-compare")
+            || id.includes("node_modules/invariant")
           ) {
             return "vendor-helmet";
           }

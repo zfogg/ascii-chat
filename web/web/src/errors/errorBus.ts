@@ -21,11 +21,12 @@ export function sourceUrlForFrame(frame: BrowserErrorFrame): string | null {
   if (!frame.file || !frame.line) return null;
   const file = frame.file.replaceAll("\\", "/");
   if (
-    file.startsWith("/") ||
-    /^[a-z]:/i.test(file) ||
-    file.split("/").includes("..")
-  )
+    file.startsWith("/")
+    || /^[a-z]:/i.test(file)
+    || file.split("/").includes("..")
+  ) {
     return null;
+  }
   const revision = __COMMIT_SHA__ === "unknown" ? "master" : __COMMIT_SHA__;
   const encodedFile = file.split("/").map(encodeURIComponent).join("/");
   return `https://github.com/zfogg/ascii-chat/blob/${revision}/${encodedFile}#L${frame.line}`;
@@ -48,8 +49,7 @@ export function publishBrowserError(
 export function subscribeBrowserErrors(
   listener: (report: BrowserErrorReport) => void,
 ): () => void {
-  const handler = (event: Event) =>
-    listener((event as CustomEvent<BrowserErrorReport>).detail);
+  const handler = (event: Event) => listener((event as CustomEvent<BrowserErrorReport>).detail);
   window.addEventListener(EVENT, handler);
   return () => window.removeEventListener(EVENT, handler);
 }
@@ -65,8 +65,8 @@ function errorFrames(cause: unknown): BrowserErrorFrame[] {
   const lines = error.stack?.split("\n").filter(Boolean) ?? [];
   return lines.length
     ? lines.map((line, index) => ({
-        message: index === 0 ? error.message : line.trim(),
-      }))
+      message: index === 0 ? error.message : line.trim(),
+    }))
     : [{ message: error.message }];
 }
 
@@ -90,10 +90,8 @@ export function forwardJavaScriptError(cause: unknown): BrowserErrorReport {
 }
 
 export function installJavaScriptErrorForwarding(): () => void {
-  const onError = (event: ErrorEvent) =>
-    reportJavaScriptError(event.error ?? event.message);
-  const onRejection = (event: PromiseRejectionEvent) =>
-    reportJavaScriptError(event.reason);
+  const onError = (event: ErrorEvent) => reportJavaScriptError(event.error ?? event.message);
+  const onRejection = (event: PromiseRejectionEvent) => reportJavaScriptError(event.reason);
   window.addEventListener("error", onError);
   window.addEventListener("unhandledrejection", onRejection);
   return () => {
@@ -138,10 +136,9 @@ export function formatReportForProtocol(report: BrowserErrorReport): string {
       const location = frame.file
         ? ` (${frame.file}:${frame.line ?? 0}${frame.function ? ` in ${frame.function}()` : ""})`
         : "";
-      const fullPath =
-        import.meta.env.DEV && frame.fullFile
-          ? `\tfull-path=${frame.fullFile}`
-          : "";
+      const fullPath = import.meta.env.DEV && frame.fullFile
+        ? `\tfull-path=${frame.fullFile}`
+        : "";
       return `${frame.message}${location}${fullPath}`;
     })
     .join("\n")

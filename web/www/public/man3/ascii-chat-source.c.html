@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>source.c(3)</title>
   </head>
@@ -95,8 +95,7 @@
           <br />
           <p class="Pp">
             <b>media_source_t</b> * <b>media_source_create</b> (<b
-              >media_source_type_t</b
-            >
+            >media_source_type_t</b>
             type, const char *path)
             <br />
             Create a new media source. <b>media_source_t</b> *
@@ -112,8 +111,7 @@
             *source)
             <br />
             <b>image_t</b> * <b>media_source_read_video</b> (<b
-              >media_source_t</b
-            >
+            >media_source_t</b>
             *source)
             <br />
             Read next video frame from media source. <b>bool</b>
@@ -138,8 +136,7 @@
             <br />
             Check if media source reached end of stream.
             <b>asciichat_error_t</b> <b>media_source_rewind</b> (<b
-              >media_source_t</b
-            >
+            >media_source_t</b>
             *source)
             <br />
             Rewind media source to beginning. <b>asciichat_error_t</b>
@@ -150,8 +147,7 @@
             <b>media_source_get_type</b> (<b>media_source_t</b> *source)
             <br />
             Get media source type. double <b>media_source_get_duration</b> (<b
-              >media_source_t</b
-            >
+            >media_source_t</b>
             *source)
             <br />
             Get media duration in seconds. double
@@ -166,8 +162,7 @@
             *source)
             <br />
             Pause media playback. void <b>media_source_resume</b> (<b
-              >media_source_t</b
-            >
+            >media_source_t</b>
             *source)
             <br />
             Resume media playback after pause. <b>bool</b>
@@ -195,8 +190,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Unified media source implementation.</p>
         <p class="Pp"></p>
@@ -206,16 +200,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_MEDIA_SOURCE_MEDIA_TYPE_BUFFER_SIZE___64">
             <a
               class="permalink"
               href="#_define_MEDIA_SOURCE_MEDIA_TYPE_BUFFER_SIZE___64"
-              >#define MEDIA_SOURCE_MEDIA_TYPE_BUFFER_SIZE 64</a
-            >
+            >#define MEDIA_SOURCE_MEDIA_TYPE_BUFFER_SIZE 64</a>
           </h2>
           <p class="Pp">Definition at line <b>7</b> of file <b>source.c</b>.</p>
           <p class="Pp">
@@ -226,14 +218,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>media_source_t</b> * media_source_create_interruptible (<b
-              >media_source_type_t</b
-            >
+            >media_source_type_t</b>
             type, const char * path, <b>bool</b>(* cancel )(void *), void *
             data)
           </h2>
@@ -575,8 +565,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> media_source_start_video (<b
-              >media_source_t</b
-            >
+            >media_source_t</b>
             * source)
           </h2>
           <p class="Pp">

@@ -3,7 +3,18 @@
 # Apply the shared test policy before importing helpers or starting native children.
 from pathlib import Path as _TestPath
 import sys as _test_sys
-_test_sys.path.insert(0, str(next(p for p in _TestPath(__file__).resolve().parents if (p / "tests" / "_environment.py").is_file()) / "tests"))
+
+_test_sys.path.insert(
+    0,
+    str(
+        next(
+            p
+            for p in _TestPath(__file__).resolve().parents
+            if (p / "tests" / "_environment.py").is_file()
+        )
+        / "tests"
+    ),
+)
 import _environment  # noqa: F401
 from ascii_chat_tests.cli import cli_command
 
@@ -107,11 +118,13 @@ class Pane:
     def wait_media(self):
         # Wait for real media rather than sending input during connection prompts.
         wait(
-            lambda: sum(
-                len(line) > 70 and not any(c.isspace() for c in line)
-                for line in self.text().splitlines()
+            lambda: (
+                sum(
+                    len(line) > 70 and not any(c.isspace() for c in line)
+                    for line in self.text().splitlines()
+                )
+                >= 20
             )
-            >= 20
         )
         time.sleep(0.5)
 
@@ -126,9 +139,9 @@ class Pane:
         self.capture(self.name + "-exit")
         code = self.exit.read_text()
         log = (self.root / (self.name + ".log")).read_text(errors="replace")
-        assert (
-            "runtime error:" not in log and "ERROR: AddressSanitizer" not in log
-        ), self.name
+        assert "runtime error:" not in log and "ERROR: AddressSanitizer" not in log, (
+            self.name
+        )
         assert code in (
             ("0", "1", "130") if self.name in ("client", "websocket") else ("0", "130")
         ), (self.name, code)
@@ -170,11 +183,13 @@ def main():
             ],
         )
         wait(
-            lambda: (root / "mirror.log").exists()
-            and (root / "mirror.log")
-            .read_text(errors="replace")
-            .count("PIPELINE_MAIN_RENDER")
-            >= 5
+            lambda: (
+                (root / "mirror.log").exists()
+                and (root / "mirror.log")
+                .read_text(errors="replace")
+                .count("PIPELINE_MAIN_RENDER")
+                >= 5
+            )
         )
         time.sleep(1)
         mirror.open()
@@ -246,22 +261,25 @@ def main():
         client.wait_media()
         client.open()
         wait(
-            lambda: metric(client, "frames_received")
-            and metric(client, "frames_received")[0] > 0
+            lambda: (
+                metric(client, "frames_received")
+                and metric(client, "frames_received")[0] > 0
+            )
         )
-        assert re.search(
-            r"ascii_convert\s+n/a \(server\)", client.text()
-        ), client.text()
+        assert re.search(r"ascii_convert\s+n/a \(server\)", client.text()), (
+            client.text()
+        )
         assert re.search(r"terminal_write\s+idle", client.text()), client.text()
-        assert re.search(
-            r"connection_setup \(last\)\s+\d+\.\d+", client.text()
-        ), client.text()
+        assert re.search(r"connection_setup \(last\)\s+\d+\.\d+", client.text()), (
+            client.text()
+        )
         client.capture("client-overview")
         client.check_fit_boundary()
         server.open()
         wait(
-            lambda: metric(server, "frames_sent")
-            and metric(server, "frames_sent")[1] > 0
+            lambda: (
+                metric(server, "frames_sent") and metric(server, "frames_sent")[1] > 0
+            )
         )
         # Reusing a consumed frame must not count as an unread overwrite.
         received = metric(server, "frames_received")[0]
@@ -298,8 +316,9 @@ def main():
         ws.wait_media()
         ws.open()
         wait(
-            lambda: metric(ws, "frames_received")
-            and metric(ws, "frames_received")[0] > 0
+            lambda: (
+                metric(ws, "frames_received") and metric(ws, "frames_received")[0] > 0
+            )
         )
         ws.key("Tab")
         wait(lambda: "WebSocket" in ws.text())
@@ -345,16 +364,20 @@ def main():
         session_name = wait(session, 40)
         launch("participant", [session_name, *common])
         wait(
-            lambda: (root / "participant.log").exists()
-            and "DataChannel opened"
-            in (root / "participant.log").read_text(errors="replace"),
+            lambda: (
+                (root / "participant.log").exists()
+                and "DataChannel opened"
+                in (root / "participant.log").read_text(errors="replace")
+            ),
             45,
         )
         time.sleep(3)
         host.open()
         wait(
-            lambda: metric(host, "frames_received")
-            and metric(host, "frames_received")[1] > 0
+            lambda: (
+                metric(host, "frames_received")
+                and metric(host, "frames_received")[1] > 0
+            )
         )
         host.capture("discovery-overview")
         host.check_fit_boundary()
@@ -425,7 +448,9 @@ def main():
         for mode in ("server", "discovery-service"):
             outfile = root / (mode + "-stdout.txt")
             with outfile.open("w") as output:
-                argv = cli_command(binary, "--log-file",
+                argv = cli_command(
+                    binary,
+                    "--log-file",
                     str(root / (mode + "-pipe.log")),
                     mode,
                     "127.0.0.1",
@@ -471,7 +496,9 @@ def main():
             try:
                 pane.capture(pane.name + "-before-cleanup")
             except (OSError, subprocess.CalledProcessError) as capture_error:
-                print(f"Failed to capture {pane.name}: {capture_error}", file=sys.stderr)
+                print(
+                    f"Failed to capture {pane.name}: {capture_error}", file=sys.stderr
+                )
         raise
     finally:
         original_error = sys.exc_info()[1]

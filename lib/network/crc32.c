@@ -17,8 +17,9 @@
 #endif
 
 #if defined(ARCH_ARM64) || defined(ARCH_X86_64)
-// memcpy permits unaligned input without violating aliasing rules. CRC instructions
-// consume the low byte first, so normalize the word on big-endian ARM hosts.
+// memcpy permits unaligned input without violating aliasing rules. CRC
+// instructions consume the low byte first, so normalize the word on big-endian
+// ARM hosts.
 static inline uint64_t crc32_load_le64(const uint8_t *bytes) {
   uint64_t word;
   memcpy(&word, bytes, sizeof(word));

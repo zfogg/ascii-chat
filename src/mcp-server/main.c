@@ -1,11 +1,10 @@
 #include "mcp.h"
+#include "windows_service.h"
+#include <ascii-chat/app_callbacks.h>
+#include <ascii-chat/stats/runtime.h>
 #include <options/options.h>
 #include <options/registry/core.h>
-#include <ascii-chat/app_callbacks.h>
 #include <sodium.h>
-#include <uv.h>
-#include <ascii-chat/stats/runtime.h>
-#include "windows_service.h"
 #include <uv.h>
 
 static void mcp_stats_view(stats_view_t *view, void *data) {
@@ -39,7 +38,8 @@ int mcp_server_main(void) {
     const char *authority = !strncmp(prefix, "https://", sizeof("https://") - 1) ? prefix + 8 : !strncmp(prefix, "http://", sizeof("http://") - 1) ? prefix + 7 : NULL;
     if (!authority || !*authority || *authority == '/' || strpbrk(prefix, " \t\r\n?#")) {
       SAFE_FREE(s);
-      return SET_ERRNO(ERROR_CONFIG, "--downloads-url-prefix must be an HTTP(S) URL without query or fragment");
+      return SET_ERRNO(ERROR_CONFIG, "--downloads-url-prefix must be an "
+                                     "HTTP(S) URL without query or fragment");
     }
   }
   if (s->policy.restricted && s->policy.hosted) {

@@ -9,9 +9,9 @@ BUILD_DIR="${BUILD_DIR:-.}/build"
 BINARY="$BUILD_DIR/bin/ascii-chat"
 
 if [ ! -f "$BINARY" ]; then
-    echo "Error: Binary not found at $BINARY"
-    echo "Please build first: cmake --preset default -B build && cmake --build build"
-    exit 1
+	echo "Error: Binary not found at $BINARY"
+	echo "Please build first: cmake --preset default -B build && cmake --build build"
+	exit 1
 fi
 
 echo "=== ASCII Chat Client Snapshot Test ==="
@@ -23,7 +23,7 @@ rm -f /tmp/client_snapshot_{server,client}.log
 
 # Start server in background
 echo "[1/4] Starting server..."
-"$BINARY" --log-level debug --log-file /tmp/client_snapshot_server.log server > /dev/null 2>&1 &
+"$BINARY" --log-level debug --log-file /tmp/client_snapshot_server.log server >/dev/null 2>&1 &
 SERVER_PID=$!
 sleep 0.25
 

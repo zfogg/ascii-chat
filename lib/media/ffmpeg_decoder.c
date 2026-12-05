@@ -6,46 +6,50 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define MEDIA_FFMPEG_DECODER_DECODER_NAME_BUFFER_SIZE 256
 
-#include <ascii-chat/otel.h>
-#include <ascii-chat/media/ffmpeg_decoder.h>
-#include <ascii-chat/common.h>
-#include <libplatform/atomic.h>
-#include <ascii-chat/log/log.h>
-#include <ascii-chat/log/io.h>
-#include <ascii-chat/debug/named.h>
 #include <ascii-chat/asciichat_errno.h>
-#include <ascii-chat/video/rgba/image.h>
-#include <libplatform/system.h>
-#include <util/string.h>
-#include <libplatform/mutex.h>
-#include <libplatform/cond.h>
-#include <libplatform/thread.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/debug/named.h>
+#include <ascii-chat/log/io.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/media/ffmpeg_decoder.h>
+#include <ascii-chat/otel.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/util/url.h>
+#include <ascii-chat/video/rgba/image.h>
+#include <libplatform/atomic.h>
+#include <libplatform/cond.h>
+#include <libplatform/mutex.h>
+#include <libplatform/system.h>
+#include <libplatform/thread.h>
 #include <options/options.h>
+#include <util/string.h>
 
-#include <libavformat/avformat.h>
-#include <libavcodec/avcodec.h>
-#include <libavutil/imgutils.h>
-#include <libavutil/opt.h>
-#include <libavutil/log.h>
-#include <libswscale/swscale.h>
-#include <libswresample/swresample.h>
-#include <string.h>
 #include <inttypes.h>
+#include <libavcodec/avcodec.h>
+#include <libavformat/avformat.h>
+#include <libavutil/imgutils.h>
+#include <libavutil/log.h>
+#include <libavutil/opt.h>
+#include <libswresample/swresample.h>
+#include <libswscale/swscale.h>
+#include <string.h>
 
 /* ============================================================================
  * FFmpeg Logging Suppression
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief FFmpeg decoder state for video and audio decoding
- * @brief Owns the temporary storage used by stdin buffer. The data pointers and size or cursor fields describe the live
- * portion of the allocation; callers must use the type's cleanup path when the buffer or queue is no longer needed.
- * @brief Owns the temporary storage used by stdin buffer reader. The data pointers and size or cursor fields describe
- * the live portion of the allocation; callers must use the type's cleanup path when the buffer or queue is no longer
- * needed. Silent logging callback for FFmpeg - discards all log messages This prevents FFmpeg from printing "stdout: "
- * prefixed messages
+ * @brief Owns the temporary storage used by stdin buffer. The data pointers and
+ * size or cursor fields describe the live portion of the allocation; callers
+ * must use the type's cleanup path when the buffer or queue is no longer
+ * needed.
+ * @brief Owns the temporary storage used by stdin buffer reader. The data
+ * pointers and size or cursor fields describe the live portion of the
+ * allocation; callers must use the type's cleanup path when the buffer or queue
+ * is no longer needed. Silent logging callback for FFmpeg - discards all log
+ * messages This prevents FFmpeg from printing "stdout: " prefixed messages
  */
 static void ffmpeg_silent_log_callback(void *avcl, int level, const char *fmt, va_list vl) {
   (void)avcl;  // unused
@@ -57,7 +61,8 @@ static void ffmpeg_silent_log_callback(void *avcl, int level, const char *fmt, v
 
 /* ============================================================================
  * Constants
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /** Target audio sample rate (48kHz for Opus compatibility) */
 #define TARGET_SAMPLE_RATE 48000
@@ -70,7 +75,8 @@ static void ffmpeg_silent_log_callback(void *avcl, int level, const char *fmt, v
 
 /* ============================================================================
  * FFmpeg Decoder Structure
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief FFmpeg decoder state for video and audio decoding
@@ -118,12 +124,16 @@ struct ffmpeg_decoder_t {
   _Atomic uint64_t seek_generation;  ///< Detect seeks before and after packet reads
   cond_t prefetch_cond;              ///< Condition variable for pausing during seek
   mutex_t prefetch_mutex;            ///< Protect prefetch state and FFmpeg decoder access
-  mutex_t read_frame_mutex;          ///< Protect traced_packet_read() calls from video and audio threads
+  mutex_t read_frame_mutex;          ///< Protect traced_packet_read() calls from video
+                                     ///< and audio threads
 
   // Track which buffer is being read by main thread
-  image_t *current_read_buffer; ///< Buffer main thread is currently reading/rendering
-  bool buffer_a_in_use;         ///< Whether prefetch_image_a is being read by main thread
-  bool buffer_b_in_use;         ///< Whether prefetch_image_b is being read by main thread
+  image_t *current_read_buffer; ///< Buffer main thread is currently
+                                ///< reading/rendering
+  bool buffer_a_in_use;         ///< Whether prefetch_image_a is being read by main
+                                ///< thread
+  bool buffer_b_in_use;         ///< Whether prefetch_image_b is being read by main
+                                ///< thread
 
   // State flags
   atomic_t eof_reached; ///< Whether end of file was reached
@@ -149,11 +159,13 @@ struct ffmpeg_decoder_t {
 
 /* ============================================================================
  * Stdin I/O Callbacks
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /* ============================================================================
  * Memory-based AVIO for stdin buffering
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * Structure to track buffered stdin data
@@ -264,8 +276,10 @@ static stdin_buffer_t *stdin_buffer_read_all(void) {
 
   log_debug("Buffered stdin: %zu bytes in %d chunks (capacity: %zu)", sb->size, chunk_count, total_capacity);
   if (sb->size > 0) {
-    log_info("  First 16 bytes of stdin: %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x", sb->data[0], sb->data[1], sb->data[2], sb->data[3], sb->data[4], sb->data[5],
-             sb->data[6], sb->data[7], sb->data[8], sb->data[9], sb->data[10], sb->data[11], sb->data[12], sb->data[13], sb->data[14], sb->data[15]);
+    log_info("  First 16 bytes of stdin: %02x %02x %02x %02x %02x %02x %02x "
+             "%02x %02x %02x %02x %02x %02x %02x %02x %02x",
+             sb->data[0], sb->data[1], sb->data[2], sb->data[3], sb->data[4], sb->data[5], sb->data[6], sb->data[7], sb->data[8], sb->data[9], sb->data[10], sb->data[11], sb->data[12], sb->data[13],
+             sb->data[14], sb->data[15]);
   }
   return sb;
 }
@@ -277,7 +291,8 @@ static stdin_buffer_t *g_stdin_buffer = NULL;
 
 /* ============================================================================
  * Helper Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Convert AVRational to double
@@ -297,7 +312,8 @@ static double get_frame_pts_seconds(AVFrame *frame, AVRational time_base) {
 }
 
 /**
- * @brief FFmpeg interrupt callback - allows seeking to interrupt long-running traced_packet_read() calls
+ * @brief FFmpeg interrupt callback - allows seeking to interrupt long-running
+ * traced_packet_read() calls
  *
  * This callback is called periodically by FFmpeg during blocking operations.
  * Returning 1 tells FFmpeg to abort the current operation.
@@ -314,7 +330,8 @@ static int ffmpeg_interrupt_callback(void *opaque) {
   }
 
   // Interrupt traced_packet_read() if application is shutting down
-  // This allows Ctrl+C to abort blocking I/O operations like YouTube HTTP requests
+  // This allows Ctrl+C to abort blocking I/O operations like YouTube HTTP
+  // requests
   bool (*cancel)(void *) = (bool (*)(void *))atomic_ptr_load(&decoder->should_exit_callback);
   void *data = atomic_ptr_load(&decoder->exit_callback_user_data);
   if (cancel && cancel(data)) {
@@ -327,9 +344,9 @@ static int ffmpeg_interrupt_callback(void *opaque) {
 /**
  * @brief Background thread function for prefetching video frames
  *
- * Continuously reads frames from the decoder and decodes them into prefetch buffers.
- * This allows the main render thread to pull pre-decoded frames without blocking
- * on YouTube HTTP requests.
+ * Continuously reads frames from the decoder and decodes them into prefetch
+ * buffers. This allows the main render thread to pull pre-decoded frames
+ * without blocking on YouTube HTTP requests.
  */
 
 static void ffmpeg_otel_result(int result, bool streaming) {
@@ -406,7 +423,8 @@ static void *ffmpeg_decoder_prefetch_thread_func(void *arg) {
   }
 
   log_debug("Video prefetch thread started");
-  bool use_image_a = true; // Track which buffer we're using (critical for correct buffer swapping)
+  bool use_image_a = true; // Track which buffer we're using (critical for
+                           // correct buffer swapping)
 
   mutex_lock(&decoder->prefetch_mutex);
   while (true) {
@@ -428,8 +446,8 @@ static void *ffmpeg_decoder_prefetch_thread_func(void *arg) {
     bool packet_rejected = false;
     asciichat_errno_scope_t decode_scope = errno_checkpoint();
 
-    // Release prefetch mutex but hold read_frame_mutex to prevent concurrent traced_packet_read() calls from audio
-    // thread
+    // Release prefetch mutex but hold read_frame_mutex to prevent concurrent
+    // traced_packet_read() calls from audio thread
     mutex_unlock(&decoder->prefetch_mutex);
     mutex_lock(&decoder->read_frame_mutex);
     if (generation != decoder->seek_generation || decoder->seeking_in_progress) {
@@ -518,7 +536,8 @@ static void *ffmpeg_decoder_prefetch_thread_func(void *arg) {
       int height = decoder->video_codec_ctx->height;
 
       // Get current decode buffer based on which one we're using
-      // (Buffer availability was already checked before entering the decode loop)
+      // (Buffer availability was already checked before entering the decode
+      // loop)
       image_t *decode_buffer = use_image_a ? decoder->prefetch_image_a : decoder->prefetch_image_b;
 
       // Reallocate if needed (width/height changed)
@@ -544,48 +563,62 @@ static void *ffmpeg_decoder_prefetch_thread_func(void *arg) {
 
       static int decode_count = 0;
       if (++decode_count <= 3) {
-        log_debug("[FRAME_DECODE] Frame %d: width=%d, height=%d, codec_pix_fmt=%d, frame_pix_fmt=%d (is_stdin=%d)", decode_count, width, height, decoder->video_codec_ctx->pix_fmt,
-                  decoder->frame->format, decoder->is_stdin);
+        log_debug("[FRAME_DECODE] Frame %d: width=%d, height=%d, "
+                  "codec_pix_fmt=%d, frame_pix_fmt=%d (is_stdin=%d)",
+                  decode_count, width, height, decoder->video_codec_ctx->pix_fmt, decoder->frame->format, decoder->is_stdin);
       }
 
-      // For fragmented MP4 from stdin, pixel format might not be set - default to YUV420p
-      // which is standard for H.264/H.265 video codecs
+      // For fragmented MP4 from stdin, pixel format might not be set - default
+      // to YUV420p which is standard for H.264/H.265 video codecs
       int pix_fmt_to_use = decoder->video_codec_ctx->pix_fmt;
       if (pix_fmt_to_use == AV_PIX_FMT_NONE) {
         if (decoder->frame->format != AV_PIX_FMT_NONE) {
           pix_fmt_to_use = decoder->frame->format;
-          log_debug("[SWSCALE_FIX] Using frame->format=%d instead of codec pix_fmt (was NONE)", decoder->frame->format);
+          log_debug("[SWSCALE_FIX] Using frame->format=%d instead of codec "
+                    "pix_fmt (was NONE)",
+                    decoder->frame->format);
         } else {
           // Fragmented MP4: Default to YUV420p (standard for H.264/H.265)
           pix_fmt_to_use = AV_PIX_FMT_YUV420P;
-          log_debug("[SWSCALE_FIX] Fragmented format: Using hardcoded YUV420p (frame->format was also NONE)");
+          log_debug("[SWSCALE_FIX] Fragmented format: Using hardcoded YUV420p "
+                    "(frame->format was also NONE)");
         }
       }
 
-      // Lazy initialize swscale context if not done at startup (happens with HTTP/stdin streams)
+      // Lazy initialize swscale context if not done at startup (happens with
+      // HTTP/stdin streams)
       if (!decoder->sws_ctx) {
         log_debug("Lazy init swscale: width=%d, height=%d, pix_fmt=%d", width, height, pix_fmt_to_use);
         if (width > 0 && height > 0 && pix_fmt_to_use != AV_PIX_FMT_NONE) {
           LOG_IO("swscaler", { decoder->sws_ctx = sws_getContext(width, height, pix_fmt_to_use, width, height, AV_PIX_FMT_RGB24, SWS_BILINEAR, NULL, NULL, NULL); });
           if (!decoder->sws_ctx) {
-            SET_ERRNO(ERROR_MEDIA_DECODE, "Failed to create swscale context: pix_fmt=%d (might be unsupported for conversion)", pix_fmt_to_use);
+            SET_ERRNO(ERROR_MEDIA_DECODE,
+                      "Failed to create swscale context: pix_fmt=%d (might be "
+                      "unsupported for conversion)",
+                      pix_fmt_to_use);
             break;
           }
 
           // Set proper colorspace for H.264 video (BT.709)
-          // sws_setColorspaceDetails(ctx, inv_table, srcRange, table, dstRange, brightness, contrast, saturation)
+          // sws_setColorspaceDetails(ctx, inv_table, srcRange, table, dstRange,
+          // brightness, contrast, saturation)
           const int *inv_table = sws_getCoefficients(SWS_CS_ITU709);
           const int *table = sws_getCoefficients(SWS_CS_ITU709);
           int ret_cs = sws_setColorspaceDetails(decoder->sws_ctx, inv_table, 0, table, 0, 0, 1 << 16, 1 << 16);
           if (ret_cs < 0) {
-            log_warn("Failed to set BT.709 colorspace details (code=%d), continuing with defaults", ret_cs);
+            log_warn("Failed to set BT.709 colorspace details (code=%d), "
+                     "continuing with defaults",
+                     ret_cs);
           } else {
             log_debug("Set BT.709 colorspace for H.264 YUV->RGB conversion");
           }
 
           log_debug("Lazy initialized swscale context with %dx%d from pix_fmt=%d", width, height, pix_fmt_to_use);
         } else {
-          SET_ERRNO(ERROR_MEDIA_DECODE, "Cannot initialize swscale: width=%d, height=%d, pix_fmt=%d (AV_PIX_FMT_NONE=%d)", width, height, pix_fmt_to_use, AV_PIX_FMT_NONE);
+          SET_ERRNO(ERROR_MEDIA_DECODE,
+                    "Cannot initialize swscale: width=%d, height=%d, "
+                    "pix_fmt=%d (AV_PIX_FMT_NONE=%d)",
+                    width, height, pix_fmt_to_use, AV_PIX_FMT_NONE);
           break;
         }
       }
@@ -595,8 +628,9 @@ static void *ffmpeg_decoder_prefetch_thread_func(void *arg) {
         uint8_t *y_data = decoder->frame->data[0];
         uint8_t *u_data = decoder->frame->data[1];
         uint8_t *v_data = decoder->frame->data[2];
-        log_debug("[YUV_INPUT] Frame %d: Y[0]=%u, U[0]=%u, V[0]=%u (linesize=%d,%d,%d)", decode_count, y_data ? y_data[0] : 255, u_data ? u_data[0] : 255, v_data ? v_data[0] : 255,
-                  decoder->frame->linesize[0], decoder->frame->linesize[1], decoder->frame->linesize[2]);
+        log_debug("[YUV_INPUT] Frame %d: Y[0]=%u, U[0]=%u, V[0]=%u "
+                  "(linesize=%d,%d,%d)",
+                  decode_count, y_data ? y_data[0] : 255, u_data ? u_data[0] : 255, v_data ? v_data[0] : 255, decoder->frame->linesize[0], decoder->frame->linesize[1], decoder->frame->linesize[2]);
       }
 
       int ret_scale = traced_video_scale(decoder->sws_ctx, (const uint8_t *const *)decoder->frame->data, decoder->frame->linesize, 0, height, dst_data, dst_linesize);
@@ -723,8 +757,9 @@ static asciichat_error_t open_codec_context(AVFormatContext *fmt_ctx, enum AVMed
   return ASCIICHAT_OK;
 }
 
-// A missing/unsupported stream can fall back to the other media type. Allocation
-// and other initialization failures still fail decoder creation with their cause.
+// A missing/unsupported stream can fall back to the other media type.
+// Allocation and other initialization failures still fail decoder creation with
+// their cause.
 static asciichat_error_t open_optional_codec_context(AVFormatContext *format, enum AVMediaType type, int *stream_index, AVCodecContext **context) {
   asciichat_errno_scope_t scope = errno_scope_begin();
   asciichat_error_t result = open_codec_context(format, type, stream_index, context);
@@ -744,7 +779,8 @@ static asciichat_error_t open_optional_codec_context(AVFormatContext *format, en
 
 /* ============================================================================
  * Decoder Lifecycle
- * ============================================================================ */
+ * ============================================================================
+ */
 
 ffmpeg_decoder_t *ffmpeg_decoder_create(const char *path) {
   return ffmpeg_decoder_create_interruptible(path, NULL, NULL);
@@ -766,7 +802,8 @@ ffmpeg_decoder_t *ffmpeg_decoder_create_with_request_options(const char *path, b
   static bool ffmpeg_log_level_set = false;
   if (!ffmpeg_log_level_set) {
     av_log_set_level(AV_LOG_QUIET);                  // Suppress all FFmpeg logging
-    av_log_set_callback(ffmpeg_silent_log_callback); // Install silent callback to discard all output
+    av_log_set_callback(ffmpeg_silent_log_callback); // Install silent callback
+                                                     // to discard all output
     ffmpeg_log_level_set = true;
   }
 
@@ -791,14 +828,16 @@ ffmpeg_decoder_t *ffmpeg_decoder_create_with_request_options(const char *path, b
   decoder->last_video_pts = -1.0;
   decoder->last_audio_pts = -1.0;
 
-  // Capture FFmpeg's probing output (FFmpeg may write directly to either stream)
+  // Capture FFmpeg's probing output (FFmpeg may write directly to either
+  // stream)
   int ret = 0;
   LOG_IO("ffmpeg", {
     // Configure FFmpeg options for HTTP streaming performance
     AVDictionary *options = NULL;
 
-    // FFmpeg accepts HTTP authorities that the application URL validator rejects.
-    // Classify the protocol rather than validating the host for timeout settings.
+    // FFmpeg accepts HTTP authorities that the application URL validator
+    // rejects. Classify the protocol rather than validating the host for
+    // timeout settings.
     bool is_http = path && (platform_strncasecmp(path, "http://", sizeof("http://") - 1) == 0 || platform_strncasecmp(path, "https://", sizeof("https://") - 1) == 0);
     asciichat_errno_scope_t url_scope = errno_scope_begin();
     bool is_url = is_http || (path && strstr(path, "://") && url_is_valid(path));
@@ -851,8 +890,9 @@ ffmpeg_decoder_t *ffmpeg_decoder_create_with_request_options(const char *path, b
     return NULL;
   }
 
-  // Install interrupt callback to allow seeking to interrupt long traced_packet_read() calls
-  // Do this AFTER finding stream info to ensure format context is fully initialized
+  // Install interrupt callback to allow seeking to interrupt long
+  // traced_packet_read() calls Do this AFTER finding stream info to ensure
+  // format context is fully initialized
   if (decoder->format_ctx) {
     decoder->format_ctx->interrupt_callback.callback = ffmpeg_interrupt_callback;
     decoder->format_ctx->interrupt_callback.opaque = decoder;
@@ -866,7 +906,8 @@ ffmpeg_decoder_t *ffmpeg_decoder_create_with_request_options(const char *path, b
   }
 
   // Open audio codec - audio is enabled by default (no option needed)
-  // Always try to open audio codec, don't rely on GET_OPTION(audio_enabled) which has a default issue
+  // Always try to open audio codec, don't rely on GET_OPTION(audio_enabled)
+  // which has a default issue
   err = open_optional_codec_context(decoder->format_ctx, AVMEDIA_TYPE_AUDIO, &decoder->audio_stream_idx, &decoder->audio_codec_ctx);
   if (err != ASCIICHAT_OK) {
     ffmpeg_decoder_destroy(decoder);
@@ -894,11 +935,16 @@ ffmpeg_decoder_t *ffmpeg_decoder_create_with_request_options(const char *path, b
     // Validate codec context has valid dimensions and pixel format
     // For HTTP streams, these might not be valid until first frame is read
     if (decoder->video_codec_ctx->width <= 0 || decoder->video_codec_ctx->height <= 0) {
-      log_warn("Video codec has invalid dimensions (%dx%d), will initialize swscale on first frame", decoder->video_codec_ctx->width, decoder->video_codec_ctx->height);
-      // Don't create swscale context yet - will create it lazily on first frame read
+      log_warn("Video codec has invalid dimensions (%dx%d), will initialize "
+               "swscale on first frame",
+               decoder->video_codec_ctx->width, decoder->video_codec_ctx->height);
+      // Don't create swscale context yet - will create it lazily on first frame
+      // read
     } else if (decoder->video_codec_ctx->pix_fmt == AV_PIX_FMT_NONE) {
-      log_warn("Video codec has invalid pixel format, will initialize swscale on first frame");
-      // Don't create swscale context yet - will create it lazily on first frame read
+      log_warn("Video codec has invalid pixel format, will initialize swscale "
+               "on first frame");
+      // Don't create swscale context yet - will create it lazily on first frame
+      // read
     } else {
       // Create swscale context with valid parameters
       LOG_IO("swscaler", {
@@ -1046,7 +1092,8 @@ ffmpeg_decoder_t *ffmpeg_decoder_create_stdin(void) {
   reader->buffer = g_stdin_buffer;
   reader->pos = 0; // Each decoder starts from position 0
 
-  // AVIO takes ownership of this buffer and may resize or free it with av_free().
+  // AVIO takes ownership of this buffer and may resize or free it with
+  // av_free().
   decoder->avio_buffer = av_malloc(AVIO_BUFFER_SIZE);
   if (!decoder->avio_buffer) {
     SET_ERRNO(ERROR_MEMORY, "Failed to allocate AVIO buffer");
@@ -1153,13 +1200,19 @@ ffmpeg_decoder_t *ffmpeg_decoder_create_stdin(void) {
   // Initialize swscale/swresample (same as file-based)
   if (decoder->video_codec_ctx) {
     // Validate codec context has valid dimensions and pixel format
-    // For stdin/HTTP streams, these might not be valid until first frame is read
+    // For stdin/HTTP streams, these might not be valid until first frame is
+    // read
     if (decoder->video_codec_ctx->width <= 0 || decoder->video_codec_ctx->height <= 0) {
-      log_warn("Video codec has invalid dimensions (%dx%d), will initialize swscale on first frame", decoder->video_codec_ctx->width, decoder->video_codec_ctx->height);
-      // Don't create swscale context yet - will create it lazily on first frame read
+      log_warn("Video codec has invalid dimensions (%dx%d), will initialize "
+               "swscale on first frame",
+               decoder->video_codec_ctx->width, decoder->video_codec_ctx->height);
+      // Don't create swscale context yet - will create it lazily on first frame
+      // read
     } else if (decoder->video_codec_ctx->pix_fmt == AV_PIX_FMT_NONE) {
-      log_warn("Video codec has invalid pixel format, will initialize swscale on first frame");
-      // Don't create swscale context yet - will create it lazily on first frame read
+      log_warn("Video codec has invalid pixel format, will initialize swscale "
+               "on first frame");
+      // Don't create swscale context yet - will create it lazily on first frame
+      // read
     } else {
       // Create swscale context with valid parameters
       LOG_IO("swscaler", {
@@ -1216,11 +1269,14 @@ ffmpeg_decoder_t *ffmpeg_decoder_create_stdin(void) {
     int height = decoder->video_codec_ctx->height;
 
     // For stdin sources, dimensions might be invalid initially (0x0)
-    // Use default dimensions for prefetch buffers; they'll be resized on first frame
+    // Use default dimensions for prefetch buffers; they'll be resized on first
+    // frame
     if (width <= 0 || height <= 0) {
       width = 1920;  // Default width for stdin
       height = 1080; // Default height for stdin
-      log_debug("stdin: Using default prefetch dimensions %dx%d (will be resized on first frame)", width, height);
+      log_debug("stdin: Using default prefetch dimensions %dx%d (will be "
+                "resized on first frame)",
+                width, height);
     }
 
     // Create two prefetch image buffers for double-buffering
@@ -1356,7 +1412,8 @@ void ffmpeg_decoder_destroy(ffmpeg_decoder_t *decoder) {
 
 /* ============================================================================
  * Video Operations
- * ============================================================================ */
+ * ============================================================================
+ */
 
 ffmpeg_frame_status_t ffmpeg_decoder_poll_video(ffmpeg_decoder_t *decoder, image_t **frame, asciichat_error_context_t *failure) {
   ASCII_OTEL_SCOPE(FFMPEG_DECODER_POLL_VIDEO);
@@ -1417,7 +1474,8 @@ image_t *ffmpeg_decoder_read_video_frame(ffmpeg_decoder_t *decoder) {
  *
  * Starts a background thread that continuously reads and decodes video frames,
  * storing them in double-buffer structures. The render loop pulls frames from
- * these buffers. This prevents the render thread from blocking on YouTube HTTP requests.
+ * these buffers. This prevents the render thread from blocking on YouTube HTTP
+ * requests.
  */
 asciichat_error_t ffmpeg_decoder_start_prefetch(ffmpeg_decoder_t *decoder) {
   if (!decoder || decoder->video_stream_idx < 0) {
@@ -1524,7 +1582,8 @@ double ffmpeg_decoder_get_video_fps(ffmpeg_decoder_t *decoder) {
 
 /* ============================================================================
  * Audio Operations
- * ============================================================================ */
+ * ============================================================================
+ */
 
 size_t ffmpeg_decoder_read_audio_samples(ffmpeg_decoder_t *decoder, float *buffer, size_t num_samples) {
   ASCII_OTEL_SCOPE(FFMPEG_DECODER_READ_AUDIO_SAMPLES);
@@ -1592,7 +1651,8 @@ size_t ffmpeg_decoder_read_audio_samples(ffmpeg_decoder_t *decoder, float *buffe
     }
 
     // Receive all decoded frames from this packet
-    // Important: a single packet can produce multiple frames. Must drain all before next packet.
+    // Important: a single packet can produce multiple frames. Must drain all
+    // before next packet.
     while (1) {
       ret = traced_frame_receive(decoder->audio_codec_ctx, decoder->frame);
       if (ret == AVERROR(EAGAIN)) {
@@ -1653,7 +1713,8 @@ bool ffmpeg_decoder_has_audio(ffmpeg_decoder_t *decoder) {
 
 /* ============================================================================
  * Playback Control
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t ffmpeg_decoder_rewind(ffmpeg_decoder_t *decoder) {
   return ffmpeg_decoder_seek_to_timestamp(decoder, 0);
@@ -1669,7 +1730,8 @@ asciichat_error_t ffmpeg_decoder_seek_to_timestamp(ffmpeg_decoder_t *decoder, do
     return ERROR_NOT_SUPPORTED; // Cannot seek stdin
   }
 
-  // Hold mutex during entire seek operation to prevent race with prefetch thread
+  // Hold mutex during entire seek operation to prevent race with prefetch
+  // thread
   mutex_lock(&decoder->prefetch_mutex);
 
   // Set flag to pause prefetch thread via condition variable
@@ -1686,8 +1748,9 @@ asciichat_error_t ffmpeg_decoder_seek_to_timestamp(ffmpeg_decoder_t *decoder, do
   // Convert seconds to FFmpeg time base units (AV_TIME_BASE = 1,000,000)
   int64_t target_ts = (int64_t)(timestamp_sec * AV_TIME_BASE);
 
-  // For HTTP streams, use simple keyframe seeking (faster than frame-accurate seeking)
-  // HTTP seeking is expensive and can break stream state, so prefer speed over precision
+  // For HTTP streams, use simple keyframe seeking (faster than frame-accurate
+  // seeking) HTTP seeking is expensive and can break stream state, so prefer
+  // speed over precision
   int seek_ret = av_seek_frame(decoder->format_ctx, -1, target_ts, AVSEEK_FLAG_BACKWARD);
   if (seek_ret < 0) {
     // Fallback: try without backward flag
@@ -1721,7 +1784,8 @@ asciichat_error_t ffmpeg_decoder_seek_to_timestamp(ffmpeg_decoder_t *decoder, do
   decoder->last_video_pts = -1.0;
   decoder->last_audio_pts = -1.0;
   decoder->prefetch_frame_ready = false;
-  // Set audio_samples_read to match the seek target so position tracking works correctly
+  // Set audio_samples_read to match the seek target so position tracking works
+  // correctly
   decoder->audio_samples_read = (uint64_t)(timestamp_sec * decoder->audio_sample_rate);
 
   // The consumer retains its image across seeks until it takes a replacement.
@@ -1758,7 +1822,8 @@ double ffmpeg_decoder_get_position(ffmpeg_decoder_t *decoder) {
     return -1.0;
   }
 
-  // Prefer sample-based position tracking (continuous, works before frames are decoded)
+  // Prefer sample-based position tracking (continuous, works before frames are
+  // decoded)
   if (decoder->audio_sample_rate > 0) {
     return (double)decoder->audio_samples_read / (double)decoder->audio_sample_rate;
   }

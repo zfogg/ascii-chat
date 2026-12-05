@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>errno(3)</title>
   </head>
@@ -138,8 +138,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Recovery_boundaries">
           <a class="permalink" href="#Recovery_boundaries"
-            >Recovery boundaries</a
-          >
+          >Recovery boundaries</a>
         </h1>
         <p class="Pp">
           The offending thread owns recovery policy. Libraries record and return
@@ -199,8 +198,7 @@ if (result == ERROR_NETWORK_TIMEOUT) {
       <section class="Sh">
         <h1 class="Sh" id="Causes,_history,_and_timing">
           <a class="permalink" href="#Causes,_history,_and_timing"
-            >Causes, history, and timing</a
-          >
+          >Causes, history, and timing</a>
         </h1>
         <p class="Pp">
           A new frame links to the preceding pending frame inside its operation.
@@ -229,8 +227,7 @@ if (result == ERROR_NETWORK_TIMEOUT) {
       <section class="Sh">
         <h1 class="Sh" id="Capacity_and_error-path_safety">
           <a class="permalink" href="#Capacity_and_error-path_safety"
-            >Capacity and error-path safety</a
-          >
+          >Capacity and error-path safety</a>
         </h1>
         <p class="Pp">
           The process reserves 1,024 frame slots, at most 64 frames per thread,
@@ -266,8 +263,7 @@ if (result == ERROR_NETWORK_TIMEOUT) {
       <section class="Sh">
         <h1 class="Sh" id="Diagnostics_workers">
           <a class="permalink" href="#Diagnostics_workers"
-            >Diagnostics workers</a
-          >
+          >Diagnostics workers</a>
         </h1>
         <p class="Pp">
           <b>lib/debug/sync.c</b> owns the debug_sync worker for synchronization
@@ -306,8 +302,7 @@ if (result == ERROR_NETWORK_TIMEOUT) {
       <section class="Sh">
         <h1 class="Sh" id="Recovery_and_remote_error_policy">
           <a class="permalink" href="#Recovery_and_remote_error_policy"
-            >Recovery and remote error policy</a
-          >
+          >Recovery and remote error policy</a>
         </h1>
         <p class="Pp">
           Use the return value to establish failure. Inspect only errors created
@@ -376,8 +371,7 @@ if (result == ERROR_NETWORK_TIMEOUT) {
           <a
             class="permalink"
             href="#Operation-local_snapshots_and_worker_handoff"
-            >Operation-local snapshots and worker handoff</a
-          >
+          >Operation-local snapshots and worker handoff</a>
         </h1>
         <p class="Pp">
           errno_peek_since(checkpoint, &amp;failure) copies the newest error
@@ -417,8 +411,7 @@ if (result == ERROR_NETWORK_TIMEOUT) {
       <section class="Sh">
         <h1 class="Sh" id="Runtime_error_popup">
           <a class="permalink" href="#Runtime_error_popup"
-            >Runtime error popup</a
-          >
+          >Runtime error popup</a>
         </h1>
         <p class="Pp">
           While the native terminal presenter is active, newly recorded errors

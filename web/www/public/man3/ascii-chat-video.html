@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>video(3)</title>
   </head>
@@ -310,8 +310,7 @@
             reset_terminal)
             <br />
             Initialize ASCII write subsystem. char * <b>ascii_convert</b> (<b
-              >image_t</b
-            >
+            >image_t</b>
             *original, const ssize_t width, const ssize_t height, const
             <b>bool</b> color, const <b>bool</b> aspect_ratio, const
             <b>bool</b> stretch, const char *palette_chars, const char
@@ -359,8 +358,7 @@
             <b>init_default_luminance_palette</b> (void)
             <br />
             Initialize default luminance palette. void <b>str_init</b> (<b
-              >Str</b
-            >
+            >Str</b>
             *s)
             <br />
             Initialize string buffer. void <b>str_destroy</b> (<b>Str</b> *s)
@@ -369,16 +367,14 @@
             need)
             <br />
             Reserve space in string buffer. void <b>str_append_bytes</b> (<b
-              >Str</b
-            >
+            >Str</b>
             *s, const void *src, size_t n)
             <br />
             Append bytes to string buffer. void <b>str_append_c</b> (<b>Str</b>
             *s, char c)
             <br />
             Append character to string buffer. void <b>str_printf</b> (<b
-              >Str</b
-            >
+            >Str</b>
             *s, const char *fmt,...)
             <br />
             Append formatted string to buffer. <b>ImageRGB</b>
@@ -472,8 +468,7 @@
             *ob, size_t need)
             <br />
             Reserve buffer space for upcoming writes. void <b>ob_putc</b> (<b
-              >outbuf_t</b
-            >
+            >outbuf_t</b>
             *ob, char c)
             <br />
             Append a character to buffer. void <b>ob_write</b> (<b>outbuf_t</b>
@@ -504,23 +499,19 @@
             <b>uint8_t</b> color_idx)
             <br />
             Emit 256-color background ANSI sequence. void <b>emit_reset</b> (<b
-              >outbuf_t</b
-            >
+            >outbuf_t</b>
             *ob)
             <br />
             Emit ANSI reset sequence. <b>bool</b> <b>rep_is_profitable</b> (<b
-              >uint32_t</b
-            >
+            >uint32_t</b>
             runlen)
             <br />
             Check if run-length encoding is profitable. void <b>emit_rep</b> (<b
-              >outbuf_t</b
-            >
+            >outbuf_t</b>
             *ob, <b>uint32_t</b> extra)
             <br />
             Emit run-length encoded sequence. void <b>emit_set_fg</b> (<b
-              >outbuf_t</b
-            >
+            >outbuf_t</b>
             *ob, <b>uint8_t</b> r, <b>uint8_t</b> g, <b>uint8_t</b> b)
             <br />
             Emit foreground color sequence (auto-select mode). void
@@ -553,8 +544,7 @@
             <br />
             Convert RGB to 256-color half-blocks using scalar code. const
             <b>color_filter_def_t</b> * <b>color_filter_get_metadata</b> (<b
-              >color_filter_t</b
-            >
+            >color_filter_t</b>
             filter)
             <br />
             Get color filter metadata by enum value. <b>color_filter_t</b>
@@ -749,8 +739,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Luminance_Calculation_Constants">
             <a class="permalink" href="#Luminance_Calculation_Constants"
-              >Luminance Calculation Constants</a
-            >
+            >Luminance Calculation Constants</a>
           </h2>
           <br />
           <p class="Pp">
@@ -774,8 +763,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F5BC;&#xFE0F; Everything necessary to turn pixels into text art
@@ -790,8 +778,7 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="ALGORITHM_OVERVIEW:">
-          <a class="permalink" href="#ALGORITHM_OVERVIEW:"
-            >ALGORITHM OVERVIEW:
+          <a class="permalink" href="#ALGORITHM_OVERVIEW:">ALGORITHM OVERVIEW:
           </a>
         </h1>
         <p class="Pp">
@@ -978,8 +965,7 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="BUFFER_MANAGEMENT:">
-          <a class="permalink" href="#BUFFER_MANAGEMENT:"
-            >BUFFER MANAGEMENT:
+          <a class="permalink" href="#BUFFER_MANAGEMENT:">BUFFER MANAGEMENT:
           </a>
         </h1>
         <p class="Pp">
@@ -994,8 +980,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="ANSI_ESCAPE_SEQUENCES:">
-          <a class="permalink" href="#ANSI_ESCAPE_SEQUENCES:"
-            >ANSI ESCAPE SEQUENCES:
+          <a class="permalink" href="#ANSI_ESCAPE_SEQUENCES:">ANSI ESCAPE
+            SEQUENCES:
           </a>
         </h1>
         <p class="Pp">The system emits ANSI escape sequences for:</p>
@@ -1008,8 +994,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="COLOR_MODE_AUTO-SELECTION:">
-          <a class="permalink" href="#COLOR_MODE_AUTO-SELECTION:"
-            >COLOR MODE AUTO-SELECTION:
+          <a class="permalink" href="#COLOR_MODE_AUTO-SELECTION:">COLOR MODE
+            AUTO-SELECTION:
           </a>
         </h1>
         <p class="Pp">
@@ -1204,8 +1190,8 @@ if (filter != COLOR_FILTER_NONE) {
       </section>
       <section class="Sh">
         <h1 class="Sh" id="PROTOCOL_INTEGRATION:">
-          <a class="permalink" href="#PROTOCOL_INTEGRATION:"
-            >PROTOCOL INTEGRATION:
+          <a class="permalink" href="#PROTOCOL_INTEGRATION:">PROTOCOL
+            INTEGRATION:
           </a>
         </h1>
         <p class="Pp">
@@ -1292,8 +1278,8 @@ if (filter != COLOR_FILTER_NONE) {
           </p>
           <p class="Pp"></p>
           <p class="Pp">
-            Image structures are compatible with webcam capture
-            (<b>image_t</b>).
+            Image structures are compatible with webcam capture (<b
+            >image_t</b>).
           </p>
         </div>
         <p class="Pp"><b>Author</b></p>
@@ -1485,8 +1471,7 @@ y = _mm_srli_epi16(y, 8);
         <section class="Ss">
           <h2 class="Ss" id="4">
             <a class="permalink" href="#4"
-              >4. ANSI Escape Sequence Generation</a
-            >
+            >4. ANSI Escape Sequence Generation</a>
           </h2>
           <p class="Pp">Generate optimized ANSI sequences for terminal:</p>
           <ul class="Bl-bullet">
@@ -1539,8 +1524,7 @@ y = _mm_srli_epi16(y, 8);
         <section class="Ss">
           <h2 class="Ss" id="Scalar_(Non-SIMD)_Implementation">
             <a class="permalink" href="#Scalar_(Non-SIMD)_Implementation"
-              >Scalar (Non-SIMD) Implementation</a
-            >
+            >Scalar (Non-SIMD) Implementation</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: Fallback for processors without SIMD support,
@@ -1587,8 +1571,7 @@ y = _mm_srli_epi16(y, 8);
         <section class="Ss">
           <h2 class="Ss" id="SSE2_(x86_64_Baseline)">
             <a class="permalink" href="#SSE2_(x86_64_Baseline)"
-              >SSE2 (x86_64 Baseline)</a
-            >
+            >SSE2 (x86_64 Baseline)</a>
           </h2>
           <p class="Pp">Capabilities:</p>
           <ul class="Bl-bullet">
@@ -1607,8 +1590,7 @@ y = _mm_srli_epi16(y, 8);
         <section class="Ss">
           <h2 class="Ss" id="SSSE3_(Supplemental_SSE3)">
             <a class="permalink" href="#SSSE3_(Supplemental_SSE3)"
-              >SSSE3 (Supplemental SSE3)</a
-            >
+            >SSSE3 (Supplemental SSE3)</a>
           </h2>
           <p class="Pp">Additional capabilities beyond SSE2:</p>
           <ul class="Bl-bullet">
@@ -1625,8 +1607,7 @@ y = _mm_srli_epi16(y, 8);
         <section class="Ss">
           <h2 class="Ss" id="AVX2_(Advanced_Vector_Extensions_2)">
             <a class="permalink" href="#AVX2_(Advanced_Vector_Extensions_2)"
-              >AVX2 (Advanced Vector Extensions 2)</a
-            >
+            >AVX2 (Advanced Vector Extensions 2)</a>
           </h2>
           <p class="Pp">Capabilities:</p>
           <ul class="Bl-bullet">
@@ -1665,8 +1646,7 @@ y = _mm_srli_epi16(y, 8);
         <section class="Ss">
           <h2 class="Ss" id="SVE_(ARM_Scalable_Vector_Extension)">
             <a class="permalink" href="#SVE_(ARM_Scalable_Vector_Extension)"
-              >SVE (ARM Scalable Vector Extension)</a
-            >
+            >SVE (ARM Scalable Vector Extension)</a>
           </h2>
           <p class="Pp">Capabilities:</p>
           <ul class="Bl-bullet">
@@ -1686,8 +1666,7 @@ y = _mm_srli_epi16(y, 8);
         <section class="Ss">
           <h2 class="Ss" id="Runtime_CPU_Detection">
             <a class="permalink" href="#Runtime_CPU_Detection"
-              >Runtime CPU Detection</a
-            >
+            >Runtime CPU Detection</a>
           </h2>
           <p class="Pp">
             ascii-chat automatically detects and uses the best SIMD level:
@@ -1805,8 +1784,7 @@ ascii_grid_destroy(&amp;grid);</pre>
       <section class="Sh">
         <h1 class="Sh" id="Optimization_Strategy">
           <a class="permalink" href="#Optimization_Strategy"
-            >Optimization Strategy</a
-          >
+          >Optimization Strategy</a>
         </h1>
         <p class="Pp">
           ascii-chat uses a multi-layered optimization approach to achieve
@@ -1815,8 +1793,7 @@ ascii_grid_destroy(&amp;grid);</pre>
         <section class="Ss">
           <h2 class="Ss" id="Architecture-Level_Optimization">
             <a class="permalink" href="#Architecture-Level_Optimization"
-              >Architecture-Level Optimization</a
-            >
+            >Architecture-Level Optimization</a>
           </h2>
           <p class="Pp"><b>SIMD Instruction Selection</b>:</p>
           <ul class="Bl-bullet">
@@ -1838,8 +1815,7 @@ Result:        Optimal code without runtime dispatch overhead
         <section class="Ss">
           <h2 class="Ss" id="Algorithm-Level_Optimization">
             <a class="permalink" href="#Algorithm-Level_Optimization"
-              >Algorithm-Level Optimization</a
-            >
+            >Algorithm-Level Optimization</a>
           </h2>
           <p class="Pp"><b>Parallel Data Processing</b>:</p>
           <ul class="Bl-bullet">
@@ -1872,8 +1848,7 @@ Result:        Optimal code without runtime dispatch overhead
         <section class="Ss">
           <h2 class="Ss" id="Memory_Hierarchy_Optimization">
             <a class="permalink" href="#Memory_Hierarchy_Optimization"
-              >Memory Hierarchy Optimization</a
-            >
+            >Memory Hierarchy Optimization</a>
           </h2>
           <p class="Pp"><b>Cache Line Awareness</b>:</p>
           <ul class="Bl-bullet">
@@ -1926,8 +1901,7 @@ Result:        Optimal code without runtime dispatch overhead
       <section class="Sh">
         <h1 class="Sh" id="Performance_Benchmarks">
           <a class="permalink" href="#Performance_Benchmarks"
-            >Performance Benchmarks</a
-          >
+          >Performance Benchmarks</a>
         </h1>
         <p class="Pp">
           Measured on Intel i7-10700K @ 3.8 GHz, 1920x1080 &#x2192; 160x45
@@ -1971,14 +1945,12 @@ Result:        Optimal code without runtime dispatch overhead
       <section class="Sh">
         <h1 class="Sh" id="Performance_Trade-offs_Analysis">
           <a class="permalink" href="#Performance_Trade-offs_Analysis"
-            >Performance Trade-offs Analysis</a
-          >
+          >Performance Trade-offs Analysis</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Scalar_vs_SIMD_Trade-offs">
             <a class="permalink" href="#Scalar_vs_SIMD_Trade-offs"
-              >Scalar vs SIMD Trade-offs</a
-            >
+            >Scalar vs SIMD Trade-offs</a>
           </h2>
           <p class="Pp"><b>Scalar Advantages</b>:</p>
           <ul class="Bl-bullet">
@@ -2010,8 +1982,7 @@ Result:        Optimal code without runtime dispatch overhead
         <section class="Ss">
           <h2 class="Ss" id="SIMD_Level_Trade-offs">
             <a class="permalink" href="#SIMD_Level_Trade-offs"
-              >SIMD Level Trade-offs</a
-            >
+            >SIMD Level Trade-offs</a>
           </h2>
           <p class="Pp">
             Level Year Speedup vs SSE2 Availability Recommendation Scalar N/A
@@ -2045,8 +2016,7 @@ Best-fit selection:
         <section class="Ss">
           <h2 class="Ss" id="Latency_vs_Throughput">
             <a class="permalink" href="#Latency_vs_Throughput"
-              >Latency vs Throughput</a
-            >
+            >Latency vs Throughput</a>
           </h2>
           <p class="Pp"><b>64 FPS at 1920x1080</b>:</p>
           <ul class="Bl-bullet">
@@ -2090,8 +2060,7 @@ Best-fit selection:
       <section class="Sh">
         <h1 class="Sh" id="Terminal_Compatibility">
           <a class="permalink" href="#Terminal_Compatibility"
-            >Terminal Compatibility</a
-          >
+          >Terminal Compatibility</a>
         </h1>
         <p class="Pp">ascii-chat supports various terminal features:</p>
         <p class="Pp"></p>
@@ -2146,18 +2115,16 @@ Best-fit selection:
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_ANSI_BG_PREFIX___'">
             <a class="permalink" href="#_define_ANSI_BG_PREFIX___'"
-              >#define ANSI_BG_PREFIX '&#x00A0;33[48;2;'</a
-            >
+            >#define ANSI_BG_PREFIX '&#x00A0;33[48;2;'</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/ascii.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             ANSI background color prefix (truecolor mode). ANSI escape sequence
@@ -2181,12 +2148,11 @@ Best-fit selection:
         <section class="Ss">
           <h2 class="Ss" id="_define_ANSI_COLOR_SUFFIX___'m'">
             <a class="permalink" href="#_define_ANSI_COLOR_SUFFIX___'m'"
-              >#define ANSI_COLOR_SUFFIX 'm'</a
-            >
+            >#define ANSI_COLOR_SUFFIX 'm'</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/ascii.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             ANSI color suffix. ANSI escape sequence suffix for color escape
@@ -2209,12 +2175,11 @@ Best-fit selection:
         <section class="Ss">
           <h2 class="Ss" id="_define_ANSI_FG_PREFIX___'">
             <a class="permalink" href="#_define_ANSI_FG_PREFIX___'"
-              >#define ANSI_FG_PREFIX '&#x00A0;33[38;2;'</a
-            >
+            >#define ANSI_FG_PREFIX '&#x00A0;33[38;2;'</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/ascii.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             ANSI foreground color prefix (truecolor mode). ANSI escape sequence
@@ -2238,12 +2203,12 @@ Best-fit selection:
         <section class="Ss">
           <h2 class="Ss" id="_define_ascii_clear_screen(_fd)">
             <a class="permalink" href="#_define_ascii_clear_screen(_fd)"
-              >#define ascii_clear_screen( fd)</a
-            >
+            >#define ascii_clear_screen( fd)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>terminal_clear_screen()</pre>
           <pre></pre>
@@ -2262,8 +2227,8 @@ Best-fit selection:
         <section class="Ss">
           <h2 class="Ss">#define ASCII_LUMINANCE_LEVELS 256</h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/ascii.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Number of luminance levels supported (256). Number of luminance
@@ -2293,8 +2258,8 @@ Best-fit selection:
         <section class="Ss">
           <h2 class="Ss">#define ASCII_LUMINANCE_LEVELS 256</h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>28</b> of file <b>video/ascii/common.h</b>.
@@ -2303,12 +2268,11 @@ Best-fit selection:
         <section class="Ss">
           <h2 class="Ss" id="_define_ASCII_PALETTE_BUFFER_SIZE___256">
             <a class="permalink" href="#_define_ASCII_PALETTE_BUFFER_SIZE___256"
-              >#define ASCII_PALETTE_BUFFER_SIZE 256</a
-            >
+            >#define ASCII_PALETTE_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>29</b> of file <b>video/ascii/common.h</b>.
@@ -2318,12 +2282,11 @@ Best-fit selection:
         <section class="Ss">
           <h2 class="Ss" id="_define_ASCII_SLEEP_NS___50000L">
             <a class="permalink" href="#_define_ASCII_SLEEP_NS___50000L"
-              >#define ASCII_SLEEP_NS 50000L</a
-            >
+            >#define ASCII_SLEEP_NS 50000L</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/ascii.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Sleep duration in nanoseconds between frames (50000 ns = 50
@@ -2345,12 +2308,12 @@ Best-fit selection:
         <section class="Ss">
           <h2 class="Ss" id="_define_ascii_zzz()">
             <a class="permalink" href="#_define_ascii_zzz()"
-              >#define ascii_zzz()</a
-            >
+            >#define ascii_zzz()</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>time_sleep_ns(ASCII_SLEEP_NS)</pre>
           <pre></pre>
@@ -2377,12 +2340,11 @@ Best-fit selection:
             <a
               class="permalink"
               href="#_define_CACHE_FREQUENCY_DECAY_TIME___10000"
-              >#define CACHE_FREQUENCY_DECAY_TIME 10000</a
-            >
+            >#define CACHE_FREQUENCY_DECAY_TIME 10000</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>467</b> of file <b>video/ascii/common.h</b>.
@@ -2394,12 +2356,11 @@ Best-fit selection:
         <section class="Ss">
           <h2 class="Ss" id="_define_CACHE_MAX_LIFETIME___3600">
             <a class="permalink" href="#_define_CACHE_MAX_LIFETIME___3600"
-              >#define CACHE_MAX_LIFETIME 3600</a
-            >
+            >#define CACHE_MAX_LIFETIME 3600</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>469</b> of file <b>video/ascii/common.h</b>.
@@ -2411,12 +2372,11 @@ Best-fit selection:
         <section class="Ss">
           <h2 class="Ss" id="_define_CACHE_RECENCY_SCALE___100">
             <a class="permalink" href="#_define_CACHE_RECENCY_SCALE___100"
-              >#define CACHE_RECENCY_SCALE 100</a
-            >
+            >#define CACHE_RECENCY_SCALE 100</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>468</b> of file <b>video/ascii/common.h</b>.
@@ -2428,12 +2388,12 @@ Best-fit selection:
         <section class="Ss">
           <h2 class="Ss" id="_define_console_clear(_fd)">
             <a class="permalink" href="#_define_console_clear(_fd)"
-              >#define console_clear( fd)</a
-            >
+            >#define console_clear( fd)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>(terminal_clear_screen(), terminal_cursor_home(fd))</pre>
           <pre></pre>
@@ -2454,12 +2414,12 @@ Best-fit selection:
         <section class="Ss">
           <h2 class="Ss" id="_define_cursor_reset(_fd)">
             <a class="permalink" href="#_define_cursor_reset(_fd)"
-              >#define cursor_reset( fd)</a
-            >
+            >#define cursor_reset( fd)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>terminal_cursor_home(fd)</pre>
           <pre></pre>
@@ -2481,12 +2441,11 @@ Best-fit selection:
             <a
               class="permalink"
               href="#_define_DIGITAL_RAIN_DEFAULT_ANIMATION_SPEED___1"
-              >#define DIGITAL_RAIN_DEFAULT_ANIMATION_SPEED 1.0f</a
-            >
+            >#define DIGITAL_RAIN_DEFAULT_ANIMATION_SPEED 1.0f</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Default animation speed multiplier. Overall animation speed. 1.0 =
@@ -2502,12 +2461,11 @@ Best-fit selection:
             <a
               class="permalink"
               href="#_define_DIGITAL_RAIN_DEFAULT_BRIGHTNESS_DECAY___0"
-              >#define DIGITAL_RAIN_DEFAULT_BRIGHTNESS_DECAY 0.1f</a
-            >
+            >#define DIGITAL_RAIN_DEFAULT_BRIGHTNESS_DECAY 0.1f</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Default brightness decay factor. Controls how quickly brightness
@@ -2524,12 +2482,11 @@ Best-fit selection:
             <a
               class="permalink"
               href="#_define_DIGITAL_RAIN_DEFAULT_COLOR_B___80"
-              >#define DIGITAL_RAIN_DEFAULT_COLOR_B 80</a
-            >
+            >#define DIGITAL_RAIN_DEFAULT_COLOR_B 80</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>140</b> of file <b>digital_rain.h</b>.
@@ -2544,12 +2501,11 @@ Best-fit selection:
             <a
               class="permalink"
               href="#_define_DIGITAL_RAIN_DEFAULT_COLOR_G___255"
-              >#define DIGITAL_RAIN_DEFAULT_COLOR_G 255</a
-            >
+            >#define DIGITAL_RAIN_DEFAULT_COLOR_G 255</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>139</b> of file <b>digital_rain.h</b>.
@@ -2564,12 +2520,11 @@ Best-fit selection:
             <a
               class="permalink"
               href="#_define_DIGITAL_RAIN_DEFAULT_COLOR_R___0"
-              >#define DIGITAL_RAIN_DEFAULT_COLOR_R 0</a
-            >
+            >#define DIGITAL_RAIN_DEFAULT_COLOR_R 0</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Default Matrix green color (R, G, B). Classic Matrix green: (0, 255,
@@ -2591,12 +2546,11 @@ Best-fit selection:
             <a
               class="permalink"
               href="#_define_DIGITAL_RAIN_DEFAULT_CURSOR_BRIGHTNESS___2"
-              >#define DIGITAL_RAIN_DEFAULT_CURSOR_BRIGHTNESS 2.0f</a
-            >
+            >#define DIGITAL_RAIN_DEFAULT_CURSOR_BRIGHTNESS 2.0f</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Cursor brightness multiplier. How much brighter the cursor should be
@@ -2612,12 +2566,11 @@ Best-fit selection:
             <a
               class="permalink"
               href="#_define_DIGITAL_RAIN_DEFAULT_FALL_SPEED___10"
-              >#define DIGITAL_RAIN_DEFAULT_FALL_SPEED 10.0f</a
-            >
+            >#define DIGITAL_RAIN_DEFAULT_FALL_SPEED 10.0f</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Default fall speed for raindrops. Controls how fast the brightness
@@ -2633,12 +2586,11 @@ Best-fit selection:
             <a
               class="permalink"
               href="#_define_DIGITAL_RAIN_DEFAULT_RAINDROP_LENGTH___12"
-              >#define DIGITAL_RAIN_DEFAULT_RAINDROP_LENGTH 12.0f</a
-            >
+            >#define DIGITAL_RAIN_DEFAULT_RAINDROP_LENGTH 12.0f</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Default raindrop length. Controls the length of each raindrop in
@@ -2652,8 +2604,7 @@ Best-fit selection:
         <section class="Ss">
           <h2 class="Ss" id="_define_IMAGE_MAX_HEIGHT___2160">
             <a class="permalink" href="#_define_IMAGE_MAX_HEIGHT___2160"
-              >#define IMAGE_MAX_HEIGHT 2160</a
-            >
+            >#define IMAGE_MAX_HEIGHT 2160</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/rgba/image.h</b>&gt;<b></b>
@@ -2684,9 +2635,8 @@ Best-fit selection:
         <section class="Ss">
           <h2 class="Ss" id="_define_IMAGE_MAX_PIXELS_SIZE___(">
             <a class="permalink" href="#_define_IMAGE_MAX_PIXELS_SIZE___("
-              >#define IMAGE_MAX_PIXELS_SIZE (<b>IMAGE_MAX_WIDTH</b> *
-              <b>IMAGE_MAX_HEIGHT</b> * sizeof(<b>rgb_pixel_t</b>))</a
-            >
+            >#define IMAGE_MAX_PIXELS_SIZE (<b>IMAGE_MAX_WIDTH</b> *
+              <b>IMAGE_MAX_HEIGHT</b> * sizeof(<b>rgb_pixel_t</b>))</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/rgba/image.h</b>&gt;<b></b>
@@ -2716,8 +2666,7 @@ Best-fit selection:
         <section class="Ss">
           <h2 class="Ss" id="_define_IMAGE_MAX_WIDTH___3840">
             <a class="permalink" href="#_define_IMAGE_MAX_WIDTH___3840"
-              >#define IMAGE_MAX_WIDTH 3840</a
-            >
+            >#define IMAGE_MAX_WIDTH 3840</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/rgba/image.h</b>&gt;<b></b>
@@ -2748,12 +2697,11 @@ Best-fit selection:
         <section class="Ss">
           <h2 class="Ss" id="_define_LUMA_BLUE___29">
             <a class="permalink" href="#_define_LUMA_BLUE___29"
-              >#define LUMA_BLUE 29</a
-            >
+            >#define LUMA_BLUE 29</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Luminance blue coefficient (0.114 * 256 = 29).</p>
           <p class="Pp">
@@ -2767,12 +2715,11 @@ Best-fit selection:
         <section class="Ss">
           <h2 class="Ss" id="_define_LUMA_GREEN___150">
             <a class="permalink" href="#_define_LUMA_GREEN___150"
-              >#define LUMA_GREEN 150</a
-            >
+            >#define LUMA_GREEN 150</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Luminance green coefficient (0.587 * 256 = 150).</p>
           <p class="Pp">
@@ -2786,12 +2733,11 @@ Best-fit selection:
         <section class="Ss">
           <h2 class="Ss" id="_define_LUMA_RED___77">
             <a class="permalink" href="#_define_LUMA_RED___77"
-              >#define LUMA_RED 77</a
-            >
+            >#define LUMA_RED 77</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Luminance red coefficient (0.299 * 256 = 77).</p>
           <p class="Pp">
@@ -2806,12 +2752,11 @@ Best-fit selection:
         <section class="Ss">
           <h2 class="Ss" id="_define_LUMA_THRESHOLD___128">
             <a class="permalink" href="#_define_LUMA_THRESHOLD___128"
-              >#define LUMA_THRESHOLD 128</a
-            >
+            >#define LUMA_THRESHOLD 128</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Luminance threshold for rounding.</p>
           <p class="Pp">
@@ -2827,8 +2772,9 @@ Best-fit selection:
             <a class="permalink" href="#_define_print(_s)">#define print( s)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>fwrite(s, 1, sizeof(s) / sizeof((s)[0]), stdout)</pre>
           <pre></pre>
@@ -2858,12 +2804,11 @@ Best-fit selection:
         <section class="Ss">
           <h2 class="Ss" id="_define_RAMP64_SIZE___64">
             <a class="permalink" href="#_define_RAMP64_SIZE___64"
-              >#define RAMP64_SIZE 64</a
-            >
+            >#define RAMP64_SIZE 64</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">UTF-8 character palette cache.</p>
           <p class="Pp">
@@ -2875,16 +2820,15 @@ Best-fit selection:
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             typedef struct <b>digital_rain</b> <b>digital_rain_t</b>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Digital rain effect context. Maintains state for the entire digital
@@ -2897,22 +2841,21 @@ Best-fit selection:
             typedef struct <b>utf8_palette_cache</b> <b>utf8_palette_cache_t</b>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
         </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>ImageRGB</b> alloc_image (int w, int h)</h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Allocate a new <b>ImageRGB</b> (RGB8 format).</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2936,9 +2879,7 @@ Best-fit selection:
             <a
               class="permalink"
               href="#char_*_ansi_compress_rle_(const_char_*_input,_size_t_input_len)"
-              >char * ansi_compress_rle (const char * input, size_t
-              input_len)</a
-            >
+            >char * ansi_compress_rle (const char * input, size_t input_len)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/ascii/rle.h</b>&gt;<b></b>
@@ -3067,8 +3008,7 @@ free(compressed);
             <a
               class="permalink"
               href="#char_*_ansi_expand_rle_(const_char_*_input,_size_t_input_len)"
-              >char * ansi_expand_rle (const char * input, size_t input_len)</a
-            >
+            >char * ansi_expand_rle (const char * input, size_t input_len)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/ascii/rle.h</b>&gt;<b></b>
@@ -3222,15 +3162,14 @@ free(expanded);
         <section class="Ss">
           <h2 class="Ss" id="int_apply_color_filter_(">
             <a class="permalink" href="#int_apply_color_filter_("
-              >int apply_color_filter (<b>uint8_t</b> * pixels,
+            >int apply_color_filter (<b>uint8_t</b> * pixels,
               <b>uint32_t</b> width, <b>uint32_t</b> height,
               <b>uint32_t</b> stride, <b>color_filter_t</b> filter, float
-              time)</a
-            >
+              time)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/rgba/color_filter.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/rgba/color_filter.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Apply color filter to entire image in-place.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -3381,16 +3320,15 @@ free(expanded);
         <section class="Ss">
           <h2 class="Ss" id="char_*_ascii_convert_(">
             <a class="permalink" href="#char_*_ascii_convert_("
-              >char * ascii_convert (<b>image_t</b> * original, const ssize_t
+            >char * ascii_convert (<b>image_t</b> * original, const ssize_t
               width, const ssize_t height, const <b>bool</b> color, const
               <b>bool</b> aspect_ratio, const <b>bool</b> stretch, const char *
               palette_chars, const char
-              luminance_palette[ASCII_LUMINANCE_LEVELS])</a
-            >
+              luminance_palette[ASCII_LUMINANCE_LEVELS])</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/ascii.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Convert image to ASCII art.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -3471,16 +3409,15 @@ free(expanded);
             <a
               class="permalink"
               href="#char_*_ascii_convert_with_capabilities_("
-              >char * ascii_convert_with_capabilities (<b>image_t</b> *
-              original, const ssize_t width, const ssize_t height, const
+            >char * ascii_convert_with_capabilities (<b>image_t</b> * original,
+              const ssize_t width, const ssize_t height, const
               <b>terminal_capabilities_t</b> * caps, const
               <b>bool</b> use_aspect_ratio, const <b>bool</b> stretch, const
-              char * palette_chars)</a
-            >
+              char * palette_chars)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/ascii.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Convert image to ASCII art with terminal capability awareness.
@@ -3566,13 +3503,12 @@ free(expanded);
         <section class="Ss">
           <h2 class="Ss" id="char_*_ascii_create_grid_(">
             <a class="permalink" href="#char_*_ascii_create_grid_("
-              >char * ascii_create_grid (<b>ascii_frame_source_t</b> * sources,
-              int source_count, int width, int height, size_t * out_size)</a
-            >
+            >char * ascii_create_grid (<b>ascii_frame_source_t</b> * sources,
+              int source_count, int width, int height, size_t * out_size)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/ascii.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Create a grid layout from multiple ASCII frames.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -3791,13 +3727,12 @@ if (grid) {
             <a
               class="permalink"
               href="#char_*_ascii_pad_frame_height_(const_char_*_frame,_size_t_pad_top)"
-              >char * ascii_pad_frame_height (const char * frame, size_t
-              pad_top)</a
-            >
+            >char * ascii_pad_frame_height (const char * frame, size_t
+              pad_top)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/ascii.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Add blank lines (vertical padding) to center a frame vertically.
@@ -3915,12 +3850,11 @@ if (grid) {
             <a
               class="permalink"
               href="#char_*_ascii_pad_frame_width_(const_char_*_frame,_size_t_pad)"
-              >char * ascii_pad_frame_width (const char * frame, size_t pad)</a
-            >
+            >char * ascii_pad_frame_width (const char * frame, size_t pad)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/ascii.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Add leading spaces (left-padding) to each line of a frame.
@@ -4036,12 +3970,11 @@ if (grid) {
         <section class="Ss">
           <h2 class="Ss" id="void_ascii_simd_init_(void_)">
             <a class="permalink" href="#void_ascii_simd_init_(void_)"
-              >void ascii_simd_init (void )</a
-            >
+            >void ascii_simd_init (void )</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Initialize SIMD subsystem. Initializes all SIMD subsystems and
@@ -4071,8 +4004,8 @@ if (grid) {
             <b>asciichat_error_t</b> ascii_write (const char * frame)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/ascii.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Write ASCII frame to terminal.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -4142,12 +4075,11 @@ if (grid) {
         <section class="Ss">
           <h2 class="Ss" id="void_ascii_write_destroy_(int_fd,_">
             <a class="permalink" href="#void_ascii_write_destroy_(int_fd,_"
-              >void ascii_write_destroy (int fd, <b>bool</b> reset_terminal)</a
-            >
+            >void ascii_write_destroy (int fd, <b>bool</b> reset_terminal)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/ascii.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Destroy ASCII write subsystem.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -4226,8 +4158,8 @@ if (grid) {
             <b>bool</b> reset_terminal)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/ascii.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Initialize ASCII write subsystem.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -4318,8 +4250,8 @@ if (grid) {
             int height, int iterations, <b>bool</b> background_mode)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Benchmark SIMD color conversion methods.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -4346,8 +4278,8 @@ if (grid) {
             const <b>image_t</b> * source_image, <b>bool</b> use_256color)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Benchmark SIMD color conversion with source image.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -4379,8 +4311,8 @@ if (grid) {
             height, int iterations)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Benchmark SIMD conversion methods (monochrome).</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -4403,8 +4335,8 @@ if (grid) {
             const <b>image_t</b> * source_image, <b>bool</b> use_256color)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Benchmark SIMD conversion with source image.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -4438,13 +4370,12 @@ if (grid) {
             <a
               class="permalink"
               href="#void_build_utf8_luminance_cache_(const_char_*_ascii_chars,_"
-              >void build_utf8_luminance_cache (const char * ascii_chars,
-              <b>utf8_char_t</b> cache[256])</a
-            >
+            >void build_utf8_luminance_cache (const char * ascii_chars,
+              <b>utf8_char_t</b> cache[256])</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Build UTF-8 luminance cache for all 256 levels.</p>
           <p class="Pp">
@@ -4521,14 +4452,13 @@ if (grid) {
             <a
               class="permalink"
               href="#void_build_utf8_ramp64_cache_(const_char_*_ascii_chars,_"
-              >void build_utf8_ramp64_cache (const char * ascii_chars,
+            >void build_utf8_ramp64_cache (const char * ascii_chars,
               <b>utf8_char_t</b> cache64[64],
-              <b>uint8_t</b> char_index_ramp[256])</a
-            >
+              <b>uint8_t</b> char_index_ramp[256])</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Build UTF-8 ramp64 cache and character index ramp.</p>
           <p class="Pp">
@@ -4542,13 +4472,12 @@ if (grid) {
             <a
               class="permalink"
               href="#void_color_filter_calculate_rainbow_(float_time,_"
-              >void color_filter_calculate_rainbow (float time, <b>uint8_t</b> *
-              r, <b>uint8_t</b> * g, <b>uint8_t</b> * b)</a
-            >
+            >void color_filter_calculate_rainbow (float time, <b>uint8_t</b> *
+              r, <b>uint8_t</b> * g, <b>uint8_t</b> * b)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/rgba/color_filter.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/rgba/color_filter.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Calculate rainbow color from time (3.5s cycle).</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -4667,8 +4596,8 @@ if (grid) {
             cli_name)
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/rgba/color_filter.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/rgba/color_filter.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Convert color filter CLI name to enum value.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -4723,15 +4652,13 @@ if (grid) {
         <section class="Ss">
           <h2 class="Ss" id="const_">
             <a class="permalink" href="#const_"
-              >const <b>color_filter_def_t</b> * color_filter_get_metadata (<b
-                >color_filter_t</b
-              >
-              filter)</a
-            >
+            >const <b>color_filter_def_t</b> * color_filter_get_metadata (<b
+              >color_filter_t</b>
+              filter)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/rgba/color_filter.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/rgba/color_filter.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Get color filter metadata by enum value.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -4779,14 +4706,12 @@ if (grid) {
         <section class="Ss">
           <h2 class="Ss" id="void_convert_pixels_scalar_(const_">
             <a class="permalink" href="#void_convert_pixels_scalar_(const_"
-              >void convert_pixels_scalar (const <b>rgb_pixel_t</b> * pixels,
-              char * ascii_chars, int count, const char
-              luminance_palette[256])</a
-            >
+            >void convert_pixels_scalar (const <b>rgb_pixel_t</b> * pixels, char
+              * ascii_chars, int count, const char luminance_palette[256])</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Convert pixels to ASCII (scalar fallback).</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -4810,13 +4735,12 @@ if (grid) {
             <a
               class="permalink"
               href="#char_*_convert_pixels_scalar_with_newlines_("
-              >char * convert_pixels_scalar_with_newlines (<b>image_t</b> *
-              image, const char luminance_palette[256])</a
-            >
+            >char * convert_pixels_scalar_with_newlines (<b>image_t</b> * image,
+              const char luminance_palette[256])</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Convert image to ASCII with newlines (scalar fallback).
@@ -4842,13 +4766,12 @@ if (grid) {
         <section class="Ss">
           <h2 class="Ss" id="char_*_digital_rain_apply_(">
             <a class="permalink" href="#char_*_digital_rain_apply_("
-              >char * digital_rain_apply (<b>digital_rain_t</b> * rain, const
-              char * frame, float delta_time)</a
-            >
+            >char * digital_rain_apply (<b>digital_rain_t</b> * rain, const char
+              * frame, float delta_time)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Apply digital rain effect to ASCII frame.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -4941,12 +4864,11 @@ if (grid) {
         <section class="Ss">
           <h2 class="Ss" id="void_digital_rain_destroy_(">
             <a class="permalink" href="#void_digital_rain_destroy_("
-              >void digital_rain_destroy (<b>digital_rain_t</b> * rain)</a
-            >
+            >void digital_rain_destroy (<b>digital_rain_t</b> * rain)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Destroy digital rain effect context.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -4988,15 +4910,13 @@ if (grid) {
         <section class="Ss">
           <h2 class="Ss" id="int_digital_rain_glyph_group_(">
             <a class="permalink" href="#int_digital_rain_glyph_group_("
-              >int digital_rain_glyph_group (<b>uint32_t</b> codepoint)</a
-            >
+            >int digital_rain_glyph_group (<b>uint32_t</b> codepoint)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b
-              >Approximate ink-coverage group for printable ASCII, or -1 for an
-              unmapped glyph.</b
-            >
+            #include &lt;<b
+            >include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b>Approximate
+              ink-coverage group for printable ASCII, or -1 for an unmapped
+              glyph.</b>
           </p>
           <p class="Pp">
             Definition at line <b>82</b> of file <b>digital_rain.c</b>.
@@ -5021,8 +4941,8 @@ if (grid) {
             num_rows)
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Initialize digital rain effect context.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -5151,12 +5071,11 @@ if (grid) {
         <section class="Ss">
           <h2 class="Ss" id="void_digital_rain_reset_(">
             <a class="permalink" href="#void_digital_rain_reset_("
-              >void digital_rain_reset (<b>digital_rain_t</b> * rain)</a
-            >
+            >void digital_rain_reset (<b>digital_rain_t</b> * rain)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Reset digital rain effect state.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -5204,13 +5123,12 @@ if (grid) {
         <section class="Ss">
           <h2 class="Ss" id="void_digital_rain_set_color_(">
             <a class="permalink" href="#void_digital_rain_set_color_("
-              >void digital_rain_set_color (<b>digital_rain_t</b> * rain,
-              <b>uint8_t</b> r, <b>uint8_t</b> g, <b>uint8_t</b> b)</a
-            >
+            >void digital_rain_set_color (<b>digital_rain_t</b> * rain,
+              <b>uint8_t</b> r, <b>uint8_t</b> g, <b>uint8_t</b> b)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Set digital rain color.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -5251,13 +5169,12 @@ if (grid) {
             <a
               class="permalink"
               href="#void_digital_rain_set_color_from_filter_("
-              >void digital_rain_set_color_from_filter (<b>digital_rain_t</b> *
-              rain, <b>color_filter_t</b> filter)</a
-            >
+            >void digital_rain_set_color_from_filter (<b>digital_rain_t</b> *
+              rain, <b>color_filter_t</b> filter)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Set digital rain color from color filter.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -5324,13 +5241,12 @@ if (grid) {
         <section class="Ss">
           <h2 class="Ss" id="void_digital_rain_set_fall_speed_(">
             <a class="permalink" href="#void_digital_rain_set_fall_speed_("
-              >void digital_rain_set_fall_speed (<b>digital_rain_t</b> * rain,
-              float speed)</a
-            >
+            >void digital_rain_set_fall_speed (<b>digital_rain_t</b> * rain,
+              float speed)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Set digital rain fall speed.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -5359,13 +5275,12 @@ if (grid) {
         <section class="Ss">
           <h2 class="Ss" id="void_digital_rain_set_raindrop_length_(">
             <a class="permalink" href="#void_digital_rain_set_raindrop_length_("
-              >void digital_rain_set_raindrop_length (<b>digital_rain_t</b> *
-              rain, float length)</a
-            >
+            >void digital_rain_set_raindrop_length (<b>digital_rain_t</b> *
+              rain, float length)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Set digital rain raindrop length.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -5397,12 +5312,11 @@ if (grid) {
         <section class="Ss">
           <h2 class="Ss" id="void_emit_rep_(">
             <a class="permalink" href="#void_emit_rep_("
-              >void emit_rep (<b>outbuf_t</b> * ob, <b>uint32_t</b> extra)</a
-            >
+            >void emit_rep (<b>outbuf_t</b> * ob, <b>uint32_t</b> extra)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Emit run-length encoded sequence.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -5467,12 +5381,11 @@ if (rep_is_profitable(50)) {
         <section class="Ss">
           <h2 class="Ss" id="void_emit_reset_(">
             <a class="permalink" href="#void_emit_reset_("
-              >void emit_reset (<b>outbuf_t</b> * ob)</a
-            >
+            >void emit_reset (<b>outbuf_t</b> * ob)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Emit ANSI reset sequence.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -5519,13 +5432,12 @@ if (rep_is_profitable(50)) {
         <section class="Ss">
           <h2 class="Ss" id="void_emit_set_256_color_bg_(">
             <a class="permalink" href="#void_emit_set_256_color_bg_("
-              >void emit_set_256_color_bg (<b>outbuf_t</b> * ob,
-              <b>uint8_t</b> color_idx)</a
-            >
+            >void emit_set_256_color_bg (<b>outbuf_t</b> * ob,
+              <b>uint8_t</b> color_idx)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Emit 256-color background ANSI sequence.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -5573,13 +5485,12 @@ if (rep_is_profitable(50)) {
         <section class="Ss">
           <h2 class="Ss" id="void_emit_set_256_color_fg_(">
             <a class="permalink" href="#void_emit_set_256_color_fg_("
-              >void emit_set_256_color_fg (<b>outbuf_t</b> * ob,
-              <b>uint8_t</b> color_idx)</a
-            >
+            >void emit_set_256_color_fg (<b>outbuf_t</b> * ob,
+              <b>uint8_t</b> color_idx)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Emit 256-color foreground ANSI sequence.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -5627,13 +5538,12 @@ if (rep_is_profitable(50)) {
         <section class="Ss">
           <h2 class="Ss" id="void_emit_set_bg_(">
             <a class="permalink" href="#void_emit_set_bg_("
-              >void emit_set_bg (<b>outbuf_t</b> * ob, <b>uint8_t</b> r,
-              <b>uint8_t</b> g, <b>uint8_t</b> b)</a
-            >
+            >void emit_set_bg (<b>outbuf_t</b> * ob, <b>uint8_t</b> r,
+              <b>uint8_t</b> g, <b>uint8_t</b> b)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Emit background color sequence (auto-select mode).</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -5687,13 +5597,12 @@ if (rep_is_profitable(50)) {
         <section class="Ss">
           <h2 class="Ss" id="void_emit_set_fg_(">
             <a class="permalink" href="#void_emit_set_fg_("
-              >void emit_set_fg (<b>outbuf_t</b> * ob, <b>uint8_t</b> r,
-              <b>uint8_t</b> g, <b>uint8_t</b> b)</a
-            >
+            >void emit_set_fg (<b>outbuf_t</b> * ob, <b>uint8_t</b> r,
+              <b>uint8_t</b> g, <b>uint8_t</b> b)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Emit foreground color sequence (auto-select mode).</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -5747,13 +5656,12 @@ if (rep_is_profitable(50)) {
         <section class="Ss">
           <h2 class="Ss" id="void_emit_set_truecolor_bg_(">
             <a class="permalink" href="#void_emit_set_truecolor_bg_("
-              >void emit_set_truecolor_bg (<b>outbuf_t</b> * ob,
-              <b>uint8_t</b> r, <b>uint8_t</b> g, <b>uint8_t</b> b)</a
-            >
+            >void emit_set_truecolor_bg (<b>outbuf_t</b> * ob,
+              <b>uint8_t</b> r, <b>uint8_t</b> g, <b>uint8_t</b> b)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Emit truecolor background ANSI sequence.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -5798,13 +5706,12 @@ if (rep_is_profitable(50)) {
         <section class="Ss">
           <h2 class="Ss" id="void_emit_set_truecolor_fg_(">
             <a class="permalink" href="#void_emit_set_truecolor_fg_("
-              >void emit_set_truecolor_fg (<b>outbuf_t</b> * ob,
-              <b>uint8_t</b> r, <b>uint8_t</b> g, <b>uint8_t</b> b)</a
-            >
+            >void emit_set_truecolor_fg (<b>outbuf_t</b> * ob,
+              <b>uint8_t</b> r, <b>uint8_t</b> g, <b>uint8_t</b> b)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Emit truecolor foreground ANSI sequence.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -5849,8 +5756,8 @@ if (rep_is_profitable(50)) {
         <section class="Ss">
           <h2 class="Ss"><b>bool</b> get_256_color_fast_path (void )</h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Get 256-color fast path setting.</p>
           <p class="Pp"><b>Returns</b></p>
@@ -5868,12 +5775,11 @@ if (rep_is_profitable(50)) {
         <section class="Ss">
           <h2 class="Ss" id="char_*_get_lum_palette_(void_)">
             <a class="permalink" href="#char_*_get_lum_palette_(void_)"
-              >char * get_lum_palette (void )</a
-            >
+            >char * get_lum_palette (void )</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/ascii.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Get luminance palette for character mapping.</p>
           <p class="Pp"><b>Returns</b></p>
@@ -5902,13 +5808,12 @@ if (rep_is_profitable(50)) {
         <section class="Ss">
           <h2 class="Ss" id="char_*_get_sgr256_bg_string_(">
             <a class="permalink" href="#char_*_get_sgr256_bg_string_("
-              >char * get_sgr256_bg_string (<b>uint8_t</b> bg, <b>uint8_t</b> *
-              len_out)</a
-            >
+            >char * get_sgr256_bg_string (<b>uint8_t</b> bg, <b>uint8_t</b> *
+              len_out)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Get 256-color background ANSI sequence string.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -5934,13 +5839,12 @@ if (rep_is_profitable(50)) {
         <section class="Ss">
           <h2 class="Ss" id="char_*_get_sgr256_fg_bg_string_(">
             <a class="permalink" href="#char_*_get_sgr256_fg_bg_string_("
-              >char * get_sgr256_fg_bg_string (<b>uint8_t</b> fg,
-              <b>uint8_t</b> bg, <b>uint8_t</b> * len_out)</a
-            >
+            >char * get_sgr256_fg_bg_string (<b>uint8_t</b> fg,
+              <b>uint8_t</b> bg, <b>uint8_t</b> * len_out)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Get 256-color foreground/background ANSI sequence string.
@@ -5968,13 +5872,12 @@ if (rep_is_profitable(50)) {
         <section class="Ss">
           <h2 class="Ss" id="char_*_get_sgr256_fg_string_(">
             <a class="permalink" href="#char_*_get_sgr256_fg_string_("
-              >char * get_sgr256_fg_string (<b>uint8_t</b> fg, <b>uint8_t</b> *
-              len_out)</a
-            >
+            >char * get_sgr256_fg_string (<b>uint8_t</b> fg, <b>uint8_t</b> *
+              len_out)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Get 256-color foreground ANSI sequence string.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -6003,8 +5906,8 @@ if (rep_is_profitable(50)) {
             ascii_chars)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Get UTF-8 palette cache for a character set.</p>
           <p class="Pp">
@@ -6148,8 +6051,7 @@ if (rep_is_profitable(50)) {
         <section class="Ss">
           <h2 class="Ss" id="void_image_clear_(">
             <a class="permalink" href="#void_image_clear_("
-              >void image_clear (<b>image_t</b> * p)</a
-            >
+            >void image_clear (<b>image_t</b> * p)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/rgba/image.h</b>&gt;<b></b>
@@ -6212,8 +6114,7 @@ if (rep_is_profitable(50)) {
         <section class="Ss">
           <h2 class="Ss" id="void_image_destroy_(">
             <a class="permalink" href="#void_image_destroy_("
-              >void image_destroy (<b>image_t</b> * p)</a
-            >
+            >void image_destroy (<b>image_t</b> * p)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/rgba/image.h</b>&gt;<b></b>
@@ -6447,9 +6348,8 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="char_*_image_print_(const_">
             <a class="permalink" href="#char_*_image_print_(const_"
-              >char * image_print (const <b>image_t</b> * p, const char *
-              palette)</a
-            >
+            >char * image_print (const <b>image_t</b> * p, const char *
+              palette)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/rgba/image.h</b>&gt;<b></b>
@@ -6508,9 +6408,8 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="char_*_image_print_16color_(const_">
             <a class="permalink" href="#char_*_image_print_16color_(const_"
-              >char * image_print_16color (const <b>image_t</b> * image, const
-              char * palette)</a
-            >
+            >char * image_print_16color (const <b>image_t</b> * image, const
+              char * palette)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/rgba/image.h</b>&gt;<b></b>
@@ -6568,9 +6467,8 @@ if (img) {
             <a
               class="permalink"
               href="#char_*_image_print_16color_dithered_(const_"
-              >char * image_print_16color_dithered (const <b>image_t</b> *
-              image, const char * palette)</a
-            >
+            >char * image_print_16color_dithered (const <b>image_t</b> * image,
+              const char * palette)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/rgba/image.h</b>&gt;<b></b>
@@ -6639,10 +6537,9 @@ if (img) {
             <a
               class="permalink"
               href="#char_*_image_print_16color_dithered_with_background_(const_"
-              >char * image_print_16color_dithered_with_background (const
+            >char * image_print_16color_dithered_with_background (const
               <b>image_t</b> * image, <b>bool</b> use_background, const char *
-              palette)</a
-            >
+              palette)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/rgba/image.h</b>&gt;<b></b>
@@ -6719,9 +6616,8 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="char_*_image_print_256color_(const_">
             <a class="permalink" href="#char_*_image_print_256color_(const_"
-              >char * image_print_256color (const <b>image_t</b> * image, const
-              char * palette)</a
-            >
+            >char * image_print_256color (const <b>image_t</b> * image, const
+              char * palette)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/rgba/image.h</b>&gt;<b></b>
@@ -6777,9 +6673,8 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="char_*_image_print_color_(const_">
             <a class="permalink" href="#char_*_image_print_color_(const_"
-              >char * image_print_color (const <b>image_t</b> * p, const char *
-              palette)</a
-            >
+            >char * image_print_color (const <b>image_t</b> * p, const char *
+              palette)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/rgba/image.h</b>&gt;<b></b>
@@ -6836,14 +6731,13 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="char_*_image_print_color_simd_(">
             <a class="permalink" href="#char_*_image_print_color_simd_("
-              >char * image_print_color_simd (<b>image_t</b> * image,
+            >char * image_print_color_simd (<b>image_t</b> * image,
               <b>bool</b> use_background_mode, <b>bool</b> use_256color, const
-              char * ascii_chars)</a
-            >
+              char * ascii_chars)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Print image as ASCII with color using SIMD.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -6886,14 +6780,13 @@ if (img) {
             <a
               class="permalink"
               href="#char_*_image_print_with_capabilities_(const_"
-              >char * image_print_with_capabilities (const <b>image_t</b> *
-              image, const <b>terminal_capabilities_t</b> * caps, const char *
-              palette)</a
-            >
+            >char * image_print_with_capabilities (const <b>image_t</b> * image,
+              const <b>terminal_capabilities_t</b> * caps, const char *
+              palette)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/ascii.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Convert image to ASCII art with terminal capabilities. Print image
@@ -7104,9 +6997,8 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="void_image_resize_(const_">
             <a class="permalink" href="#void_image_resize_(const_"
-              >void image_resize (const <b>image_t</b> * source,
-              <b>image_t</b> * dest)</a
-            >
+            >void image_resize (const <b>image_t</b> * source,
+              <b>image_t</b> * dest)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/rgba/image.h</b>&gt;<b></b>
@@ -7170,9 +7062,8 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="void_image_resize_interpolation_(const_">
             <a class="permalink" href="#void_image_resize_interpolation_(const_"
-              >void image_resize_interpolation (const <b>image_t</b> * source,
-              <b>image_t</b> * dest)</a
-            >
+            >void image_resize_interpolation (const <b>image_t</b> * source,
+              <b>image_t</b> * dest)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/rgba/image.h</b>&gt;<b></b>
@@ -7289,12 +7180,11 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="void_init_dec3_(void_)">
             <a class="permalink" href="#void_init_dec3_(void_)"
-              >void init_dec3 (void )</a
-            >
+            >void init_dec3 (void )</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Initialize decimal lookup table. Initialize decimal-to-ASCII cache
@@ -7357,12 +7247,11 @@ if (img) {
             <a
               class="permalink"
               href="#void_init_default_luminance_palette_(void_)"
-              >void init_default_luminance_palette (void )</a
-            >
+            >void init_default_luminance_palette (void )</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Initialize default luminance palette.</p>
           <p class="Pp">
@@ -7389,12 +7278,11 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="void_ob_putc_(">
             <a class="permalink" href="#void_ob_putc_("
-              >void ob_putc (<b>outbuf_t</b> * ob, char c)</a
-            >
+            >void ob_putc (<b>outbuf_t</b> * ob, char c)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Append a character to buffer.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -7441,12 +7329,11 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="void_ob_reserve_(">
             <a class="permalink" href="#void_ob_reserve_("
-              >void ob_reserve (<b>outbuf_t</b> * ob, size_t need)</a
-            >
+            >void ob_reserve (<b>outbuf_t</b> * ob, size_t need)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Reserve buffer space for upcoming writes.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -7512,12 +7399,11 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="void_ob_term_(">
             <a class="permalink" href="#void_ob_term_("
-              >void ob_term (<b>outbuf_t</b> * ob)</a
-            >
+            >void ob_term (<b>outbuf_t</b> * ob)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Append null terminator to buffer.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -7568,12 +7454,11 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="void_ob_u32_(">
             <a class="permalink" href="#void_ob_u32_("
-              >void ob_u32 (<b>outbuf_t</b> * ob, <b>uint32_t</b> v)</a
-            >
+            >void ob_u32 (<b>outbuf_t</b> * ob, <b>uint32_t</b> v)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Append unsigned 32-bit integer as decimal string.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -7628,12 +7513,11 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="void_ob_u8_(">
             <a class="permalink" href="#void_ob_u8_("
-              >void ob_u8 (<b>outbuf_t</b> * ob, <b>uint8_t</b> v)</a
-            >
+            >void ob_u8 (<b>outbuf_t</b> * ob, <b>uint8_t</b> v)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Append unsigned 8-bit integer as decimal string.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -7688,12 +7572,11 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="void_ob_write_(">
             <a class="permalink" href="#void_ob_write_("
-              >void ob_write (<b>outbuf_t</b> * ob, const void * s, size_t n)</a
-            >
+            >void ob_write (<b>outbuf_t</b> * ob, const void * s, size_t n)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Append a string to buffer.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -7754,9 +7637,8 @@ if (img) {
             <a
               class="permalink"
               href="#void_precalc_rgb_palettes_(const_float_red,_const_float_green,_const_float_blue)"
-              >void precalc_rgb_palettes (const float red, const float green,
-              const float blue)</a
-            >
+            >void precalc_rgb_palettes (const float red, const float green,
+              const float blue)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/rgba/image.h</b>&gt;<b></b>
@@ -7878,12 +7760,11 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="void_prewarm_sgr256_cache_(void_)">
             <a class="permalink" href="#void_prewarm_sgr256_cache_(void_)"
-              >void prewarm_sgr256_cache (void )</a
-            >
+            >void prewarm_sgr256_cache (void )</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Prewarm 256-color foreground/background cache for benchmarks.
@@ -7900,12 +7781,11 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="void_prewarm_sgr256_fg_cache_(void_)">
             <a class="permalink" href="#void_prewarm_sgr256_fg_cache_(void_)"
-              >void prewarm_sgr256_fg_cache (void )</a
-            >
+            >void prewarm_sgr256_fg_cache (void )</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Prewarm 256-color foreground cache for benchmarks. Prevents
@@ -7922,12 +7802,11 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="void_print_simd_capabilities_(void_)">
             <a class="permalink" href="#void_print_simd_capabilities_(void_)"
-              >void print_simd_capabilities (void )</a
-            >
+            >void print_simd_capabilities (void )</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Print detected SIMD capabilities. Prints available SIMD instruction
@@ -7947,8 +7826,7 @@ if (img) {
             <a
               class="permalink"
               href="#void_quantize_color_(int_*_r,_int_*_g,_int_*_b,_int_levels)"
-              >void quantize_color (int * r, int * g, int * b, int levels)</a
-            >
+            >void quantize_color (int * r, int * g, int * b, int levels)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/rgba/image.h</b>&gt;<b></b>
@@ -8027,13 +7905,12 @@ if (img) {
             <a
               class="permalink"
               href="#char_*_rainbow_replace_ansi_colors_(const_char_*_ansi_string,_float_time_seconds)"
-              >char * rainbow_replace_ansi_colors (const char * ansi_string,
-              float time_seconds)</a
-            >
+            >char * rainbow_replace_ansi_colors (const char * ansi_string, float
+              time_seconds)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/rgba/color_filter.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/rgba/color_filter.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Replace all RGB ANSI codes with rainbow color.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -8116,8 +7993,8 @@ if (img) {
             <b>bool</b> rep_is_profitable (<b>uint32_t</b> runlen)
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/output_buffer.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Check if run-length encoding is profitable.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -8176,15 +8053,13 @@ if (img) {
             <a
               class="permalink"
               href="#char_*_rgb_to_16color_halfblocks_scalar_(const_"
-              >char * rgb_to_16color_halfblocks_scalar (const <b>uint8_t</b> *
+            >char * rgb_to_16color_halfblocks_scalar (const <b>uint8_t</b> *
               rgb, int width, int height, int stride_bytes, const char *
-              palette)</a
-            >
+              palette)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/ascii/scalar/halfblock.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/scalar/halfblock.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Convert RGB to 16-color half-blocks using scalar code.
@@ -8244,15 +8119,13 @@ if (img) {
             <a
               class="permalink"
               href="#char_*_rgb_to_256color_halfblocks_scalar_(const_"
-              >char * rgb_to_256color_halfblocks_scalar (const <b>uint8_t</b> *
+            >char * rgb_to_256color_halfblocks_scalar (const <b>uint8_t</b> *
               rgb, int width, int height, int stride_bytes, const char *
-              palette)</a
-            >
+              palette)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/ascii/scalar/halfblock.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/scalar/halfblock.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Convert RGB to 256-color half-blocks using scalar code.
@@ -8315,9 +8188,8 @@ if (img) {
             <a
               class="permalink"
               href="#void_rgb_to_ansi_8bit_(int_r,_int_g,_int_b,_int_*_fg_code,_int_*_bg_code)"
-              >void rgb_to_ansi_8bit (int r, int g, int b, int * fg_code, int *
-              bg_code)</a
-            >
+            >void rgb_to_ansi_8bit (int r, int g, int b, int * fg_code, int *
+              bg_code)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/rgba/image.h</b>&gt;<b></b>
@@ -8405,8 +8277,7 @@ if (img) {
             <a
               class="permalink"
               href="#char_*_rgb_to_ansi_bg_(int_r,_int_g,_int_b)"
-              >char * rgb_to_ansi_bg (int r, int g, int b)</a
-            >
+            >char * rgb_to_ansi_bg (int r, int g, int b)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/rgba/image.h</b>&gt;<b></b>
@@ -8468,8 +8339,7 @@ if (img) {
             <a
               class="permalink"
               href="#char_*_rgb_to_ansi_fg_(int_r,_int_g,_int_b)"
-              >char * rgb_to_ansi_fg (int r, int g, int b)</a
-            >
+            >char * rgb_to_ansi_fg (int r, int g, int b)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/rgba/image.h</b>&gt;<b></b>
@@ -8529,14 +8399,12 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="char_*_rgb_to_halfblocks_scalar_(const_">
             <a class="permalink" href="#char_*_rgb_to_halfblocks_scalar_(const_"
-              >char * rgb_to_halfblocks_scalar (const <b>uint8_t</b> * rgb, int
-              width, int height, int stride_bytes, const char * palette)</a
-            >
+            >char * rgb_to_halfblocks_scalar (const <b>uint8_t</b> * rgb, int
+              width, int height, int stride_bytes, const char * palette)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/ascii/scalar/halfblock.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/scalar/halfblock.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Convert RGB to monochrome (grayscale) half-blocks using scalar code.
@@ -8590,14 +8458,12 @@ if (img) {
             <a
               class="permalink"
               href="#char_*_rgb_to_truecolor_halfblocks_scalar_(const_"
-              >char * rgb_to_truecolor_halfblocks_scalar (const <b>uint8_t</b> *
-              rgb, int width, int height, int stride_bytes)</a
-            >
+            >char * rgb_to_truecolor_halfblocks_scalar (const <b>uint8_t</b> *
+              rgb, int width, int height, int stride_bytes)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/video/ascii/scalar/halfblock.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/scalar/halfblock.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Convert RGB to truecolor half-blocks using scalar code.
@@ -8670,12 +8536,11 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="void_set_color_quality_mode_(">
             <a class="permalink" href="#void_set_color_quality_mode_("
-              >void set_color_quality_mode (<b>bool</b> high_quality)</a
-            >
+            >void set_color_quality_mode (<b>bool</b> high_quality)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Set color quality mode.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -8691,12 +8556,11 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="void_simd_caches_destroy_all_(void_)">
             <a class="permalink" href="#void_simd_caches_destroy_all_(void_)"
-              >void simd_caches_destroy_all (void )</a
-            >
+            >void simd_caches_destroy_all (void )</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Destroy all SIMD caches (palette and other caches). Called during
@@ -8770,13 +8634,12 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="void_str_append_bytes_(">
             <a class="permalink" href="#void_str_append_bytes_("
-              >void str_append_bytes (<b>Str</b> * s, const void * src, size_t
-              n)</a
-            >
+            >void str_append_bytes (<b>Str</b> * s, const void * src, size_t
+              n)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Append bytes to string buffer.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -8793,12 +8656,11 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="void_str_append_c_(">
             <a class="permalink" href="#void_str_append_c_("
-              >void str_append_c (<b>Str</b> * s, char c)</a
-            >
+            >void str_append_c (<b>Str</b> * s, char c)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Append character to string buffer.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -8813,12 +8675,11 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="void_str_destroy_(">
             <a class="permalink" href="#void_str_destroy_("
-              >void str_destroy (<b>Str</b> * s)</a
-            >
+            >void str_destroy (<b>Str</b> * s)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Free string buffer.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -8829,12 +8690,11 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="void_str_init_(">
             <a class="permalink" href="#void_str_init_("
-              >void str_init (<b>Str</b> * s)</a
-            >
+            >void str_init (<b>Str</b> * s)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Initialize string buffer.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -8845,12 +8705,11 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="void_str_printf_(">
             <a class="permalink" href="#void_str_printf_("
-              >void str_printf (<b>Str</b> * s, const char * fmt, ...)</a
-            >
+            >void str_printf (<b>Str</b> * s, const char * fmt, ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Append formatted string to buffer.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -8867,12 +8726,11 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="void_str_reserve_(">
             <a class="permalink" href="#void_str_reserve_("
-              >void str_reserve (<b>Str</b> * s, size_t need)</a
-            >
+            >void str_reserve (<b>Str</b> * s, size_t need)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Reserve space in string buffer.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -8889,17 +8747,16 @@ if (img) {
             <a
               class="permalink"
               href="#size_t_write_row_rep_from_arrays_enhanced_(const_"
-              >size_t write_row_rep_from_arrays_enhanced (const <b>uint8_t</b> *
+            >size_t write_row_rep_from_arrays_enhanced (const <b>uint8_t</b> *
               fg_r, const <b>uint8_t</b> * fg_g, const <b>uint8_t</b> * fg_b,
               const <b>uint8_t</b> * bg_r, const <b>uint8_t</b> * bg_g, const
               <b>uint8_t</b> * bg_b, const <b>uint8_t</b> * fg_idx, const
               <b>uint8_t</b> * bg_idx, const char * ascii_chars, int width, char
-              * dst, size_t cap, <b>bool</b> is_truecolor)</a
-            >
+              * dst, size_t cap, <b>bool</b> is_truecolor)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Enhanced REP compression writer.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -8946,8 +8803,7 @@ if (img) {
       <section class="Sh">
         <h1 class="Sh" id="Variable_Documentation">
           <a class="permalink" href="#Variable_Documentation"
-            >Variable Documentation</a
-          >
+          >Variable Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> utf8_char_t::_pad</h2>
@@ -8967,12 +8823,11 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="char_ascii_palette__">
             <a class="permalink" href="#char_ascii_palette__"
-              >char ascii_palette[] [extern]</a
-            >
+            >char ascii_palette[] [extern]</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/ascii.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/ascii.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Default ASCII palette characters. Default character palette for
@@ -8993,8 +8848,7 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="double_simd_benchmark_t::avx2_time">
             <a class="permalink" href="#double_simd_benchmark_t::avx2_time"
-              >double simd_benchmark_t::avx2_time</a
-            >
+            >double simd_benchmark_t::avx2_time</a>
           </h2>
           <p class="Pp">AVX2 implementation time (seconds)</p>
           <p class="Pp">
@@ -9006,8 +8860,7 @@ if (img) {
             <a
               class="permalink"
               href="#const_char*_simd_benchmark_t::best_method"
-              >const char* simd_benchmark_t::best_method</a
-            >
+            >const char* simd_benchmark_t::best_method</a>
           </h2>
           <p class="Pp">Name of fastest method</p>
           <p class="Pp">
@@ -9048,8 +8901,7 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="double_utf8_palette_cache::cached_score">
             <a class="permalink" href="#double_utf8_palette_cache::cached_score"
-              >double utf8_palette_cache::cached_score</a
-            >
+            >double utf8_palette_cache::cached_score</a>
           </h2>
           <p class="Pp">Eviction score (higher = keep longer)</p>
           <p class="Pp">
@@ -9161,8 +9013,8 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss"><b>global_dec3_cache_t</b> g_dec3_cache [extern]</h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Global decimal cache instance.</p>
           <p class="Pp">
@@ -9176,12 +9028,11 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="char_g_default_luminance_palette_256_">
             <a class="permalink" href="#char_g_default_luminance_palette_256_"
-              >char g_default_luminance_palette[256] [extern]</a
-            >
+            >char g_default_luminance_palette[256] [extern]</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/common.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Default luminance palette (256 characters).</p>
           <p class="Pp">
@@ -9203,8 +9054,7 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="size_t_utf8_palette_cache::heap_index">
             <a class="permalink" href="#size_t_utf8_palette_cache::heap_index"
-              >size_t utf8_palette_cache::heap_index</a
-            >
+            >size_t utf8_palette_cache::heap_index</a>
           </h2>
           <p class="Pp">Index in the eviction min-heap</p>
           <p class="Pp">
@@ -9214,8 +9064,7 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="UT_hash_handle_utf8_palette_cache::hh">
             <a class="permalink" href="#UT_hash_handle_utf8_palette_cache::hh"
-              >UT_hash_handle utf8_palette_cache::hh</a
-            >
+            >UT_hash_handle utf8_palette_cache::hh</a>
           </h2>
           <p class="Pp">uthash handle</p>
           <p class="Pp">
@@ -9275,8 +9124,7 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="double_simd_benchmark_t::neon_time">
             <a class="permalink" href="#double_simd_benchmark_t::neon_time"
-              >double simd_benchmark_t::neon_time</a
-            >
+            >double simd_benchmark_t::neon_time</a>
           </h2>
           <p class="Pp">NEON implementation time (seconds)</p>
           <p class="Pp">
@@ -9288,8 +9136,7 @@ if (img) {
             <a
               class="permalink"
               href="#char_utf8_palette_cache::palette_hash_256_"
-              >char utf8_palette_cache::palette_hash[256]</a
-            >
+            >char utf8_palette_cache::palette_hash[256]</a>
           </h2>
           <p class="Pp">Original palette string for validation</p>
           <p class="Pp">
@@ -9307,8 +9154,7 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="int_RLEState::runLen">
             <a class="permalink" href="#int_RLEState::runLen"
-              >int RLEState::runLen</a
-            >
+            >int RLEState::runLen</a>
           </h2>
           <p class="Pp">Current run length</p>
           <p class="Pp">
@@ -9328,8 +9174,7 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="double_simd_benchmark_t::scalar_time">
             <a class="permalink" href="#double_simd_benchmark_t::scalar_time"
-              >double simd_benchmark_t::scalar_time</a
-            >
+            >double simd_benchmark_t::scalar_time</a>
           </h2>
           <p class="Pp">Scalar implementation time (seconds)</p>
           <p class="Pp">
@@ -9339,8 +9184,7 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="int_RLEState::seeded">
             <a class="permalink" href="#int_RLEState::seeded"
-              >int RLEState::seeded</a
-            >
+            >int RLEState::seeded</a>
           </h2>
           <p class="Pp">Whether state is initialized</p>
           <p class="Pp">
@@ -9350,8 +9194,7 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="double_simd_benchmark_t::speedup_best">
             <a class="permalink" href="#double_simd_benchmark_t::speedup_best"
-              >double simd_benchmark_t::speedup_best</a
-            >
+            >double simd_benchmark_t::speedup_best</a>
           </h2>
           <p class="Pp">Best speedup ratio</p>
           <p class="Pp">
@@ -9361,8 +9204,7 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="double_simd_benchmark_t::sse2_time">
             <a class="permalink" href="#double_simd_benchmark_t::sse2_time"
-              >double simd_benchmark_t::sse2_time</a
-            >
+            >double simd_benchmark_t::sse2_time</a>
           </h2>
           <p class="Pp">SSE2 implementation time (seconds)</p>
           <p class="Pp">
@@ -9372,8 +9214,7 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="double_simd_benchmark_t::ssse3_time">
             <a class="permalink" href="#double_simd_benchmark_t::ssse3_time"
-              >double simd_benchmark_t::ssse3_time</a
-            >
+            >double simd_benchmark_t::ssse3_time</a>
           </h2>
           <p class="Pp">SSSE3 implementation time (seconds)</p>
           <p class="Pp">
@@ -9383,8 +9224,7 @@ if (img) {
         <section class="Ss">
           <h2 class="Ss" id="double_simd_benchmark_t::sve_time">
             <a class="permalink" href="#double_simd_benchmark_t::sve_time"
-              >double simd_benchmark_t::sve_time</a
-            >
+            >double simd_benchmark_t::sve_time</a>
           </h2>
           <p class="Pp">SVE implementation time (seconds)</p>
           <p class="Pp">

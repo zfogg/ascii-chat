@@ -5,14 +5,14 @@
 #define TUI_SESSION_SPLASH_PLAIN_UPDATE_BUFFER_SIZE 1024
 #define TUI_SESSION_SPLASH_PLAIN_CONNECTION_BUFFER_SIZE 512
 
-#include <ascii-chat/tui/session.h>
-#include <ascii-chat/tui/invitation.h>
-#include <ascii-chat/util/display.h>
 #include <ascii-chat/log/log.h>
-#include <options/options.h>
-#include <ascii-chat/version.h>
+#include <ascii-chat/tui/invitation.h>
+#include <ascii-chat/tui/session.h>
 #include <ascii-chat/tui/update_banner.h>
+#include <ascii-chat/util/display.h>
 #include <ascii-chat/util/string.h>
+#include <ascii-chat/version.h>
+#include <options/options.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -87,7 +87,8 @@ void ui_session_splash_render(frame_buffer_t *buf, terminal_size_t term_size, vo
     frame_buffer_printf(buf, "%s\n", colored_string(LOG_COLOR_WARN, plain_update));
   }
 
-  // Line 8 (or 7 if no update): Connection target (centered, truncated if too long)
+  // Line 8 (or 7 if no update): Connection target (centered, truncated if too
+  // long)
   const char *connection_target = ctx->connection_target;
 
   char plain_connection[TUI_SESSION_SPLASH_PLAIN_CONNECTION_BUFFER_SIZE];

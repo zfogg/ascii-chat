@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>callback_profiler.h(3)</title>
   </head>
@@ -124,8 +124,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x23F1;&#xFE0F; Profiling instrumentation for libwebsockets callbacks
@@ -153,14 +152,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_lws_profiler_destroy_(void_)">
             <a class="permalink" href="#void_lws_profiler_destroy_(void_)"
-              >void lws_profiler_destroy (void )</a
-            >
+            >void lws_profiler_destroy (void )</a>
           </h2>
           <p class="Pp">
             Cleanup the callback profiler. Frees all profiling structures and
@@ -173,8 +170,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_lws_profiler_dump_report_(void_)">
             <a class="permalink" href="#void_lws_profiler_dump_report_(void_)"
-              >void lws_profiler_dump_report (void )</a
-            >
+            >void lws_profiler_dump_report (void )</a>
           </h2>
           <p class="Pp">
             Print profiling report to logs. Generates a human-readable summary
@@ -192,8 +188,7 @@
         <section class="Ss">
           <h2 class="Ss" id="char_*_lws_profiler_export_json_(void_)">
             <a class="permalink" href="#char_*_lws_profiler_export_json_(void_)"
-              >char * lws_profiler_export_json (void )</a
-            >
+            >char * lws_profiler_export_json (void )</a>
           </h2>
           <p class="Pp">
             Export statistics as JSON. Returns a JSON string with complete
@@ -254,8 +249,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_lws_profiler_reset_(void_)">
             <a class="permalink" href="#void_lws_profiler_reset_(void_)"
-              >void lws_profiler_reset (void )</a
-            >
+            >void lws_profiler_reset (void )</a>
           </h2>
           <p class="Pp">
             Reset all profiling statistics. Clears counters and timing data.
@@ -291,9 +285,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_lws_profiler_stop_(">
             <a class="permalink" href="#void_lws_profiler_stop_("
-              >void lws_profiler_stop (<b>uint64_t</b> handle, size_t
-              bytes_processed)</a
-            >
+            >void lws_profiler_stop (<b>uint64_t</b> handle, size_t
+              bytes_processed)</a>
           </h2>
           <p class="Pp">
             Stop timing a callback invocation. Call this when exiting a callback

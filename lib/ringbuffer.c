@@ -1,25 +1,26 @@
 /**
  * @file ringbuffer.c
  * @ingroup ringbuffer
- * @brief 🎯 Lock-free circular buffer for audio streaming with atomic operations
+ * @brief 🎯 Lock-free circular buffer for audio streaming with atomic
+ * operations
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define RINGBUFFER_CLIENT_ID_BUFFER_SIZE 64
 
-#include <recast/defer.h>
-#include <ascii-chat/ringbuffer.h>
-#include <ascii-chat/common.h>
 #include <ascii-chat/asciichat_errno.h> // For asciichat_errno system
 #include <ascii-chat/buffer.h>
-#include <ascii-chat/util/math.h> // For power-of-two utilities
-#include <ascii-chat/util/bits.h> // For is_power_of_two, next_power_of_two
-#include <libplatform/atomic.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/debug/named.h>
+#include <ascii-chat/ringbuffer.h>
+#include <ascii-chat/util/bits.h> // For is_power_of_two, next_power_of_two
+#include <ascii-chat/util/math.h> // For power-of-two utilities
+#include <assert.h>
+#include <libplatform/atomic.h>
+#include <recast/defer.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <assert.h>
 
 /* ============================================================================
  * Ring Buffer Implementation
@@ -258,7 +259,8 @@ bool framebuffer_write_frame(framebuffer_t *fb, const char *frame_data, size_t f
     }
   }
 
-  // Allocate a copy of the frame data using buffer domain for better performance
+  // Allocate a copy of the frame data using buffer domain for better
+  // performance
   char *frame_copy = (char *)buffer_alloc(NULL, frame_size + 1);
   if (!frame_copy) {
     mutex_unlock(&fb->mutex);
@@ -269,7 +271,8 @@ bool framebuffer_write_frame(framebuffer_t *fb, const char *frame_data, size_t f
   SAFE_MEMCPY(frame_copy, frame_size, frame_data, frame_size);
   frame_copy[frame_size] = '\0'; // Ensure null termination
 
-  // Create a frame_t struct with the copy (store allocated size for proper cleanup)
+  // Create a frame_t struct with the copy (store allocated size for proper
+  // cleanup)
   frame_t frame = {.magic = MAGIC_FRAME_VALID, .size = frame_size + 1, .data = frame_copy};
 
   bool result = ringbuffer_write(fb->rb, &frame);
@@ -393,7 +396,10 @@ bool framebuffer_write_multi_frame(framebuffer_t *fb, const char *frame_data, si
   // Allocate memory for frame data using buffer domain for better performance
   char *data_copy = (char *)buffer_alloc(NULL, frame_size);
   if (!data_copy) {
-    SET_ERRNO(ERROR_MEMORY, "Failed to allocate %zu bytes from buffer domain for multi-source frame", frame_size);
+    SET_ERRNO(ERROR_MEMORY,
+              "Failed to allocate %zu bytes from buffer domain for "
+              "multi-source frame",
+              frame_size);
     return false;
   }
 
@@ -477,7 +483,10 @@ bool framebuffer_peek_latest_multi_frame(framebuffer_t *fb, multi_source_frame_t
   if (result) {
     // Validate frame magic
     if (!IS_MAGIC_VALID(frame->magic, FRAME_MAGIC)) {
-      SET_ERRNO(ERROR_INVALID_STATE, "CORRUPTION: Invalid multi-source frame magic 0x%x (expected 0x%x) in peek", frame->magic, FRAME_MAGIC);
+      SET_ERRNO(ERROR_INVALID_STATE,
+                "CORRUPTION: Invalid multi-source frame magic 0x%x (expected "
+                "0x%x) in peek",
+                frame->magic, FRAME_MAGIC);
       frame->data = NULL;
       frame->size = 0;
       memset(frame->source_client_id, 0, sizeof(frame->source_client_id));
@@ -487,13 +496,16 @@ bool framebuffer_peek_latest_multi_frame(framebuffer_t *fb, multi_source_frame_t
 
     // Additional validation
     if (frame->size == 0 || !frame->data) {
-      SET_ERRNO(ERROR_INVALID_STATE, "CORRUPTION: Invalid multi-source frame data (size=%zu, data=%p) in peek", frame->size, frame->data);
+      SET_ERRNO(ERROR_INVALID_STATE,
+                "CORRUPTION: Invalid multi-source frame data (size=%zu, "
+                "data=%p) in peek",
+                frame->size, frame->data);
       mutex_unlock(&fb->mutex);
       return false;
     }
 
-    // IMPORTANT: We need to make a copy of the data since we're not consuming the frame
-    // The original data pointer will remain valid in the ring buffer
+    // IMPORTANT: We need to make a copy of the data since we're not consuming
+    // the frame The original data pointer will remain valid in the ring buffer
     // Caller is responsible for freeing this copy with buffer_release()
     char *data_copy;
     data_copy = (char *)buffer_alloc(NULL, frame->size);

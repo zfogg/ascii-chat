@@ -1,6 +1,6 @@
-#include <ascii-chat/options/rcu.h>
-#include <ascii-chat/log/log.h>
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/options/rcu.h>
 #include <libplatform/system.h>
 #ifdef _WIN32
 namespace {

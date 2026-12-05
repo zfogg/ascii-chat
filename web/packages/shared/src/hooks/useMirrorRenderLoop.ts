@@ -1,32 +1,26 @@
 const VISUALIZATION_READ_SAMPLES = 1024;
 const MATRIX_PLACEHOLDER_DIMENSION = 32;
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  type RefObject,
-  type MutableRefObject,
-} from "react";
-import {
-  isWasmReady,
-  convertFrameToAscii,
-  cleanupRenderSession,
-  renderAudioVisualization,
-  submitAudioVisualizationSamples,
-  renderAudioVisualizationFrame,
-} from "../wasm/mirror";
-import type { AsciiRendererHandle } from "../components";
-import { fillTestPatternAudioSamples } from "../testPattern";
-import { useTestPattern } from "./useTestPattern";
+import { type MutableRefObject, type RefObject, useEffect, useLayoutEffect, useRef } from "react";
 import { captureVisualizationAudio } from "../audio/visualizationCapture";
-import { drawFaceFollow } from "../capture/faceFollow";
-import { VideoFrameClock } from "./videoFrameClock";
 import {
   cameraNeedsFrameLimit,
-  reportCameraTrack,
   reportCameraFrame,
+  reportCameraTrack,
   reportCameraVideoFrame,
 } from "../capture/cameraRate";
+import { drawFaceFollow } from "../capture/faceFollow";
+import type { AsciiRendererHandle } from "../components";
+import { fillTestPatternAudioSamples } from "../testPattern";
+import {
+  cleanupRenderSession,
+  convertFrameToAscii,
+  isWasmReady,
+  renderAudioVisualization,
+  renderAudioVisualizationFrame,
+  submitAudioVisualizationSamples,
+} from "../wasm/mirror";
+import { useTestPattern } from "./useTestPattern";
+import { VideoFrameClock } from "./videoFrameClock";
 
 interface UseMirrorRenderLoopParams {
   externalAudio?: boolean;
@@ -81,23 +75,26 @@ export function useMirrorRenderLoop({
   }, [mediaRevision]);
   // A media element may be connected to only one Web Audio source. Retain its
   // graph across resize, render-mode changes and media/webcam toggles.
-  const mediaAudioRef = useRef<{
-    video: HTMLVideoElement;
-    context: AudioContext;
-    dispose: () => void;
-  } | null>(null);
-  const microphoneAudioRef = useRef<{
-    stream: MediaStream;
-    context: AudioContext;
-    dispose: () => void;
-  } | null>(null);
+  const mediaAudioRef = useRef<
+    {
+      video: HTMLVideoElement;
+      context: AudioContext;
+      dispose: () => void;
+    } | null
+  >(null);
+  const microphoneAudioRef = useRef<
+    {
+      stream: MediaStream;
+      context: AudioContext;
+      dispose: () => void;
+    } | null
+  >(null);
   const audioInputRef = useRef({ enabled: false, fileActive });
   useLayoutEffect(() => {
     audioInputRef.current = {
-      enabled:
-        isWebcamRunning &&
-        !!animationEnabled &&
-        (animation === "waveform" || animation === "fft"),
+      enabled: isWebcamRunning
+        && !!animationEnabled
+        && (animation === "waveform" || animation === "fft"),
       fileActive,
     };
   }, [isWebcamRunning, animationEnabled, animation, fileActive]);
@@ -112,11 +109,13 @@ export function useMirrorRenderLoop({
     },
     [],
   );
-  const prevDepsRef = useRef<{
-    isWebcamRunning: boolean;
-    terminalDimensions: { cols: number; rows: number };
-    captureFrame: Function;
-  } | null>(null);
+  const prevDepsRef = useRef<
+    {
+      isWebcamRunning: boolean;
+      terminalDimensions: { cols: number; rows: number };
+      captureFrame: Function;
+    } | null
+  >(null);
   useEffect(() => {
     const loopId = `loop${++loopCounter}`;
 
@@ -140,12 +139,13 @@ export function useMirrorRenderLoop({
       const changes = [];
       if (prevRunning !== isWebcamRunning) changes.push("isWebcamRunning");
       if (
-        prevDims.cols !== terminalDimensions.cols ||
-        prevDims.rows !== terminalDimensions.rows
-      )
+        prevDims.cols !== terminalDimensions.cols
+        || prevDims.rows !== terminalDimensions.rows
+      ) {
         changes.push(
           `terminalDimensions(${prevDims.cols}x${prevDims.rows}->${terminalDimensions.cols}x${terminalDimensions.rows})`,
         );
+      }
       if (prevCapture !== captureFrame) changes.push("captureFrame");
       if (changes.length > 0) {
         console.debug(`[${loopId}] Effect triggered by: ${changes.join(", ")}`);
@@ -162,26 +162,23 @@ export function useMirrorRenderLoop({
     const testMode = testPattern.enabled && !fileActive;
     let lastFrameTime = performance.now();
     const mediaVideo = mediaVideoRef?.current;
-    const audioAnimation =
-      animationEnabled && (animation === "waveform" || animation === "fft");
-    const cameraVideo =
-      !fileActive && !testMode && !audioAnimation
-        ? cameraVideoRef?.current
-        : undefined;
+    const audioAnimation = animationEnabled && (animation === "waveform" || animation === "fft");
+    const cameraVideo = !fileActive && !testMode && !audioAnimation
+      ? cameraVideoRef?.current
+      : undefined;
     const clockVideo = mediaVideo ?? cameraVideo;
-    const usesVideoClock =
-      !!clockVideo?.requestVideoFrameCallback && !audioAnimation;
+    const usesVideoClock = !!clockVideo?.requestVideoFrameCallback && !audioAnimation;
     let lastCameraVideoFrame = -1;
     const presented: number[] = [];
-    const fpsTimer =
-      mediaVideo && onMediaFps
-        ? window.setInterval(() => {
-            const cutoff = performance.now() - 1000;
-            while (presented.length && presented[0]! < cutoff)
-              presented.shift();
-            onMediaFps(presented.length);
-          }, 250)
-        : undefined;
+    const fpsTimer = mediaVideo && onMediaFps
+      ? window.setInterval(() => {
+        const cutoff = performance.now() - 1000;
+        while (presented.length && presented[0]! < cutoff) {
+          presented.shift();
+        }
+        onMediaFps(presented.length);
+      }, 250)
+      : undefined;
     let videoHandle = 0;
     let trackReader: ReadableStreamDefaultReader<VideoFrame> | null = null;
     let cameraTrack: MediaStreamTrack | undefined;
@@ -204,8 +201,8 @@ export function useMirrorRenderLoop({
       let asciiArt = "";
 
       if (
-        animationEnabled &&
-        (animation === "waveform" || animation === "fft")
+        animationEnabled
+        && (animation === "waveform" || animation === "fft")
       ) {
         if (mediaVideo) {
           if (mediaAudioRef.current?.video !== mediaVideo) {
@@ -219,22 +216,24 @@ export function useMirrorRenderLoop({
               source,
               (samples) => {
                 if (
-                  isWasmReady() &&
-                  audioInputRef.current.enabled &&
-                  audioInputRef.current.fileActive &&
-                  !mediaVideo.paused
-                )
+                  isWasmReady()
+                  && audioInputRef.current.enabled
+                  && audioInputRef.current.fileActive
+                  && !mediaVideo.paused
+                ) {
                   submitAudioVisualizationSamples(samples, "media");
+                }
               },
             );
             mediaAudioRef.current = { video: mediaVideo, context, dispose };
           }
-          if (mediaAudioRef.current.context.state === "suspended")
+          if (mediaAudioRef.current.context.state === "suspended") {
             void mediaAudioRef.current.context.resume();
+          }
         } else if (
-          !externalAudio &&
-          !testMode &&
-          streamRef.current?.getAudioTracks().length
+          !externalAudio
+          && !testMode
+          && streamRef.current?.getAudioTracks().length
         ) {
           if (microphoneAudioRef.current?.stream !== streamRef.current) {
             microphoneAudioRef.current?.dispose();
@@ -246,11 +245,12 @@ export function useMirrorRenderLoop({
               source,
               (samples) => {
                 if (
-                  isWasmReady() &&
-                  audioInputRef.current.enabled &&
-                  !audioInputRef.current.fileActive
-                )
+                  isWasmReady()
+                  && audioInputRef.current.enabled
+                  && !audioInputRef.current.fileActive
+                ) {
                   submitAudioVisualizationSamples(samples, "microphone");
+                }
               },
             );
             microphoneAudioRef.current = {
@@ -259,8 +259,9 @@ export function useMirrorRenderLoop({
               dispose,
             };
           }
-          if (microphoneAudioRef.current.context.state === "suspended")
+          if (microphoneAudioRef.current.context.state === "suspended") {
             void microphoneAudioRef.current.context.resume();
+          }
         }
         for (let index = 0; index < audioSamples.length; index++) {
           audioSamples[index] = 0;
@@ -268,17 +269,17 @@ export function useMirrorRenderLoop({
         if (testMode) fillTestPatternAudioSamples(audioSamples, now);
         asciiArt = testMode
           ? renderAudioVisualizationFrame(
-              audioSamples,
-              terminalDimensions.cols,
-              terminalDimensions.rows,
-              { source: mediaVideo ? "media" : "microphone", mode: animation },
-            )
+            audioSamples,
+            terminalDimensions.cols,
+            terminalDimensions.rows,
+            { source: mediaVideo ? "media" : "microphone", mode: animation },
+          )
           : renderAudioVisualization(
-              terminalDimensions.cols,
-              terminalDimensions.rows,
-              mediaVideo ? "media" : "microphone",
-              animation,
-            );
+            terminalDimensions.cols,
+            terminalDimensions.rows,
+            mediaVideo ? "media" : "microphone",
+            animation,
+          );
       } else if (testMode) {
         // Generate synthetic test frame
         const canvas = canvasRef.current;
@@ -303,11 +304,11 @@ export function useMirrorRenderLoop({
       }
 
       if (
-        !asciiArt &&
-        !frame &&
-        animationEnabled &&
-        animation === "matrix" &&
-        !fileActive
+        !asciiArt
+        && !frame
+        && animationEnabled
+        && animation === "matrix"
+        && !fileActive
       ) {
         // Neutral pixels let the existing C rain effect run before the first
         // camera frame. Replace them with live capture as soon as it is ready.
@@ -347,8 +348,8 @@ export function useMirrorRenderLoop({
           fileActive
             ? (mediaRevision ?? mediaVideo)
             : testMode
-              ? "test-pattern"
-              : (cameraTrack ?? cameraVideo),
+            ? "test-pattern"
+            : (cameraTrack ?? cameraVideo),
         );
         lastConversionTime = performance.now() - conversionStartTime;
       }
@@ -361,14 +362,14 @@ export function useMirrorRenderLoop({
       const win = window as unknown as Record<string, unknown>;
       win["__lastAnsiFrame"] = asciiArt;
       win["__lastAnsiFrameTime"] = performance.now();
-      win["__lastAnsiFrameCount"] =
-        ((win["__lastAnsiFrameCount"] as number) || 0) + 1;
+      win["__lastAnsiFrameCount"] = ((win["__lastAnsiFrameCount"] as number) || 0) + 1;
 
       const painted = rendererRef.current!.writeFrame(asciiArt);
-      if (painted && debugCountRef.current === 0)
+      if (painted && debugCountRef.current === 0) {
         console.debug(
           `[Mirror] First content frame at ${performance.now().toFixed(1)}ms`,
         );
+      }
       if (painted && mediaVideo) presented.push(performance.now());
 
       debugCountRef.current++;
@@ -398,9 +399,8 @@ export function useMirrorRenderLoop({
         }
         if (mediaVideo?.paused) return;
         if (cameraVideo) {
-          const token =
-            cameraVideo.getVideoPlaybackQuality?.().totalVideoFrames ??
-            cameraVideo.currentTime;
+          const token = cameraVideo.getVideoPlaybackQuality?.().totalVideoFrames
+            ?? cameraVideo.currentTime;
           if (token === lastCameraVideoFrame) return;
           lastCameraVideoFrame = token;
         }
@@ -437,8 +437,7 @@ export function useMirrorRenderLoop({
       }
     };
 
-    const cameraStream =
-      !fileActive && !testMode && !audioAnimation ? streamRef.current : null;
+    const cameraStream = !fileActive && !testMode && !audioAnimation ? streamRef.current : null;
     const captureCameraTrack = () => {
       const track = cameraStream?.getVideoTracks()[0];
       if (track === cameraTrack) return;
@@ -448,7 +447,7 @@ export function useMirrorRenderLoop({
       trackCapture = false;
       const Processor = (
         window as Window & {
-          MediaStreamTrackProcessor?: new (options: {
+          MediaStreamTrackProcessor?: new(options: {
             track: MediaStreamTrack;
           }) => {
             readable: ReadableStream<VideoFrame>;
@@ -473,37 +472,40 @@ export function useMirrorRenderLoop({
                 const canvas = canvasRef.current;
                 const context = canvas?.getContext("2d");
                 if (
-                  !canvas ||
-                  !context ||
-                  (cameraNeedsFrameLimit(1000 / frameIntervalRef.current) &&
-                    !clock.accept(
+                  !canvas
+                  || !context
+                  || (cameraNeedsFrameLimit(1000 / frameIntervalRef.current)
+                    && !clock.accept(
                       frame.timestamp / 1e6,
                       frameIntervalRef.current,
                     ))
-                )
+                ) {
                   continue;
+                }
                 // Camera delivery drives C conversion and presentation. Identical
                 // incoming images still count, but idle host ticks produce no frame.
                 drawFaceFollow(context, frame, canvas);
                 renderFrame(true);
                 reportedFrameError = false;
               } catch (error) {
-                if (!reportedFrameError)
+                if (!reportedFrameError) {
                   console.warn(
                     "[Mirror] Camera frame failed; retrying next frame",
                     error,
                   );
+                }
                 reportedFrameError = true;
               } finally {
                 frame.close();
               }
             }
           } catch (error) {
-            if (isActive && reader === trackReader)
+            if (isActive && reader === trackReader) {
               console.warn(
                 "[Mirror] Direct camera capture failed; using video element",
                 error,
               );
+            }
           } finally {
             if (reader === trackReader) trackCapture = false;
             reader.releaseLock();
@@ -535,18 +537,20 @@ export function useMirrorRenderLoop({
       // Pace against the media timeline, including fractional and variable FPS.
       // Never count a duplicate decoded frame or burst to catch up after a stall.
       if (
-        (cameraVideo &&
-          !cameraNeedsFrameLimit(1000 / frameIntervalRef.current)) ||
-        mediaClock.accept(metadata.mediaTime, frameIntervalRef.current)
+        (cameraVideo
+          && !cameraNeedsFrameLimit(1000 / frameIntervalRef.current))
+        || mediaClock.accept(metadata.mediaTime, frameIntervalRef.current)
       ) {
         pendingVideoFrame = true;
       }
     };
     if (mediaVideo && audioAnimation) renderFrame();
-    if (usesVideoClock && mediaVideo?.paused && mediaVideo.readyState >= 2)
+    if (usesVideoClock && mediaVideo?.paused && mediaVideo.readyState >= 2) {
       renderFrame();
-    if (usesVideoClock)
+    }
+    if (usesVideoClock) {
       videoHandle = clockVideo!.requestVideoFrameCallback(videoFrame);
+    }
     const rafHandle = requestAnimationFrame(animationFrameRef);
     currentRafHandle = rafHandle;
 

@@ -2,11 +2,11 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define UI_POPUP_RENDERED_BUFFER_SIZE 1024
 
-#include <ascii-chat/ui/popup.h>
 #include <ascii-chat/log/log.h>
-#include <options/options.h>
+#include <ascii-chat/ui/popup.h>
 #include <ascii-chat/util/display.h>
 #include <ascii-chat/util/string.h>
+#include <options/options.h>
 #include <string.h>
 
 asciichat_error_t ui_popup_rule(frame_buffer_t *out, int width, ui_popup_edge_t edge, bool double_border, bool unicode, log_color_t color) {

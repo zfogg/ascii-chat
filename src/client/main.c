@@ -1,14 +1,15 @@
+#include "connection_internal.h"
+#include <ascii-chat/network/acip/settings.h>
 #include <ascii-chat/util/password.h>
 #include <sodium.h>
-#include <ascii-chat/network/acip/settings.h>
-#include "connection_internal.h"
 /**
  * @file main.c
  * @brief ascii-chat Client Main Entry Point
  *
- * This module serves as the main entry point for the ascii-chat client application.
- * It orchestrates the entire client lifecycle including initialization, connection
- * management, and the primary event loop that manages reconnection logic.
+ * This module serves as the main entry point for the ascii-chat client
+ * application. It orchestrates the entire client lifecycle including
+ * initialization, connection management, and the primary event loop that
+ * manages reconnection logic.
  *
  * ## Architecture Overview
  *
@@ -51,7 +52,8 @@
  * The main loop implements graceful error recovery:
  * - Fatal initialization errors cause immediate exit
  * - Network errors trigger reconnection attempts
- * - Signal handling for graceful shutdown and platform terminal resize detection
+ * - Signal handling for graceful shutdown and platform terminal resize
+ * detection
  * - Resource cleanup on all exit paths
  *
  * ## Platform Compatibility
@@ -67,55 +69,53 @@
  * @version 2.0
  */
 
-#include <ascii-chat/tui/notice.h>
-#include <ascii-chat/tui/controller.h>
 #include "session/protocol.h"
+#include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/notice.h>
 
-#include "main.h"
 #include "../main.h" // Global exit API
-#include "server.h"
-#include "protocol_adapter.h"
+#include "audio.h"
+#include "capture.h"
 #include "crypto.h"
 #include "display.h"
-#include "capture.h"
-#include "audio.h"
-#include <ascii-chat/tui/splash.h>
-#include <ascii-chat/tui/reconnect.h>
-#include <ascii-chat/log/search.h>
-#include <ascii-chat/session/session_log_buffer.h>
+#include "main.h"
+#include "protocol_adapter.h"
+#include "server.h"
 #include "session/client_like.h"
 #include <ascii-chat/audio/analysis.h>
-#include <ascii-chat/video/webcam/webcam.h>
-#include <ascii-chat/tui/mdns.h>
-#include <ascii-chat/tui/input.h>
+#include <ascii-chat/log/search.h>
 #include <ascii-chat/network/mdns/discovery.h>
+#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/tui/input.h>
+#include <ascii-chat/tui/mdns.h>
+#include <ascii-chat/tui/reconnect.h>
+#include <ascii-chat/tui/splash.h>
+#include <ascii-chat/video/webcam/webcam.h>
 
-#include <libplatform/compiler.h>
-#include <libplatform/system.h>
-#include <libplatform/terminal.h>
-#include <ascii-chat/common/sync.h>
-#include <libplatform/terminal.h>
-#include <libplatform/symbols.h>
-#include <libplatform/system.h>
+#include <ascii-chat/app_callbacks.h>
+#include <ascii-chat/buffer.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/buffer_sizes.h>
-#include <ascii-chat/log/log.h>
+#include <ascii-chat/common/sync.h>
 #include <ascii-chat/log/json.h>
-#include <options/options.h>
-#include <options/rcu.h>          // For RCU-based options access
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/network/acip/acds.h>
+#include <ascii-chat/network/acip/acds_client.h>
+#include <ascii-chat/network/acip/client.h>
+#include <ascii-chat/network/client.h>
+#include <ascii-chat/network/connection.h>
+#include <ascii-chat/network/network.h>
+#include <ascii-chat/util/ip.h>
+#include <ascii-chat/util/path.h>
 #include <ascii-chat/util/time.h> // For time macros
 #include <ascii-chat/util/url.h>  // For URL parsing and WebSocket detection
-#include <ascii-chat/buffer.h>
 #include <ascii-chat/video/ascii/palette.h>
-#include <ascii-chat/network/network.h>
-#include <ascii-chat/network/client.h>
-#include <ascii-chat/network/acip/acds_client.h>
-#include <ascii-chat/util/ip.h>
-#include <ascii-chat/network/acip/acds.h>
-#include <ascii-chat/network/acip/client.h>
-#include <ascii-chat/network/connection.h>
-#include <ascii-chat/util/path.h>
-#include <ascii-chat/app_callbacks.h>
+#include <libplatform/compiler.h>
+#include <libplatform/symbols.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
+#include <options/options.h>
+#include <options/rcu.h> // For RCU-based options access
 
 #ifndef NDEBUG
 #include <ascii-chat/debug/sync.h>
@@ -124,11 +124,11 @@
 #endif
 #endif
 
-#include <signal.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
 #include <libplatform/atomic.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #ifndef _WIN32
 #include <unistd.h>
 #endif
@@ -136,7 +136,8 @@
 
 /* ============================================================================
  * Global State Variables
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Client connection session state for session_client_like integration
@@ -162,7 +163,8 @@ typedef struct {
   const char *discovered_address;      // From LAN/session discovery
   int discovered_port;                 // From LAN/session discovery
   int reconnect_attempt;               // Current reconnection attempt number
-  char password[PASSWORD_BUFFER_SIZE]; // Retained across attempts, wiped by session cleanup.
+  char password[PASSWORD_BUFFER_SIZE]; // Retained across attempts, wiped by
+                                       // session cleanup.
   bool has_ever_connected;             // Track if connection ever succeeded
 } client_session_state_t;
 
@@ -235,10 +237,12 @@ static void shutdown_client(void) {
  * @return 0 on success, non-zero error code on failure
  */
 static int initialize_client_systems(void) {
-  // All shared subsystem initialization (timer, logging, platform, buffer domain)
-  // is now done by asciichat_shared_init() in src/main.c BEFORE options_init()
+  // All shared subsystem initialization (timer, logging, platform, buffer
+  // domain) is now done by asciichat_shared_init() in src/main.c BEFORE
+  // options_init()
 
-  // Ensure logging output is available for connection attempts (unless it was disabled with --quiet)
+  // Ensure logging output is available for connection attempts (unless it was
+  // disabled with --quiet)
   if (!GET_OPTION(quiet)) {
     log_set_terminal_output(true);
   }
@@ -254,11 +258,13 @@ static int initialize_client_systems(void) {
     return capture_result;
   }
 
-  // Timed recordings capture call audio; immediate snapshots need only one frame.
+  // Timed recordings capture call audio; immediate snapshots need only one
+  // frame.
   if (GET_OPTION(audio_enabled) && (!GET_OPTION(snapshot_mode) || GET_OPTION(snapshot_delay) > 0)) {
     if (audio_client_init() != 0) {
       NOTICE(WARNING, "AUDIO UNAVAILABLE", "Failed to initialize audio system");
-      // Continue without audio instead of crashing (e.g., ARM systems with audio device incompatibility)
+      // Continue without audio instead of crashing (e.g., ARM systems with
+      // audio device incompatibility)
     }
 
     // Initialize audio analysis if requested
@@ -288,7 +294,8 @@ static int initialize_client_systems(void) {
  * Reconnection policy callback for client mode
  *
  * Determines whether to attempt reconnection after a connection failure.
- * Client mode generally wants to keep retrying unless snapshot mode or shutdown is requested.
+ * Client mode generally wants to keep retrying unless snapshot mode or shutdown
+ * is requested.
  *
  * @param last_error      Error code from the failed connection attempt
  * @param attempt_number  Current reconnection attempt number (1-based)
@@ -308,23 +315,26 @@ static bool client_should_reconnect(asciichat_error_t last_error, int attempt_nu
     return false;
   }
 
-  // Otherwise, allow reconnection (framework handles max_reconnect_attempts limit)
+  // Otherwise, allow reconnection (framework handles max_reconnect_attempts
+  // limit)
   return true;
 }
 
 /**
  * Single connection attempt callback for session_client_like framework
  *
- * Handles one complete connection cycle: attempt, protocol startup, monitoring, cleanup.
- * The framework wraps this in a retry loop based on max_reconnect_attempts and
- * should_reconnect_callback configuration.
+ * Handles one complete connection cycle: attempt, protocol startup, monitoring,
+ * cleanup. The framework wraps this in a retry loop based on
+ * max_reconnect_attempts and should_reconnect_callback configuration.
  *
  * On connection success: runs protocol until disconnection, then returns error
  * On connection failure: returns error immediately
  * On user request (Ctrl+C): returns with current status
  *
- * @param capture   Initialized capture context (provided by session_client_like)
- * @param display   Initialized display context (provided by session_client_like)
+ * @param capture   Initialized capture context (provided by
+ * session_client_like)
+ * @param display   Initialized display context (provided by
+ * session_client_like)
  * @param user_data Unused (NULL)
  * @return ASCIICHAT_OK if successful, error code if connection failed
  */
@@ -390,13 +400,15 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture, sess
     }
 
     // Check if snapshot_delay timer has fired (in case frames stopped arriving)
-    // This is a safety check for when frame reception is sparse or stops entirely
+    // This is a safety check for when frame reception is sparse or stops
+    // entirely
 
     bool snapshot_mode_enabled = GET_OPTION(snapshot_mode);
 
     if (!snapshot_check_logged_once) {
-      log_info("CLIENT_MAIN_LOOP: snapshot_mode=%d first_frame_time=%llu snapshot_delay=%.1f", snapshot_mode_enabled, (unsigned long long)atomic_load_u64(&connection->snapshot_first_frame_time_ns),
-               GET_OPTION(snapshot_delay));
+      log_info("CLIENT_MAIN_LOOP: snapshot_mode=%d first_frame_time=%llu "
+               "snapshot_delay=%.1f",
+               snapshot_mode_enabled, (unsigned long long)atomic_load_u64(&connection->snapshot_first_frame_time_ns), GET_OPTION(snapshot_delay));
       snapshot_check_logged_once = true;
     }
 
@@ -407,15 +419,18 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture, sess
 
       // Log progress every 500ms
       if (current_time_ns - last_progress_log_ns > 500 * 1000 * 1000) {
-        log_debug("[MAIN_LOOP_SNAPSHOT_CHECK] elapsed=%.3f target=%.3f first_frame_ns=%llu current_ns=%llu", elapsed, snapshot_delay,
-                  (unsigned long long)atomic_load_u64(&connection->snapshot_first_frame_time_ns), (unsigned long long)current_time_ns);
+        log_debug("[MAIN_LOOP_SNAPSHOT_CHECK] elapsed=%.3f target=%.3f "
+                  "first_frame_ns=%llu current_ns=%llu",
+                  elapsed, snapshot_delay, (unsigned long long)atomic_load_u64(&connection->snapshot_first_frame_time_ns), (unsigned long long)current_time_ns);
         last_progress_log_ns = current_time_ns;
       }
 
       if (elapsed >= snapshot_delay) {
         char duration_str[TIME_DURATION_BUFFER_SIZE];
         time_pretty((uint64_t)(elapsed * 1e9), -1, duration_str, sizeof(duration_str));
-        log_info("🎬 SNAPSHOT TIMEOUT FIRED (IN_MAIN_LOOP): Snapshot captured after %s! (target=%.3f)", duration_str, snapshot_delay);
+        log_info("🎬 SNAPSHOT TIMEOUT FIRED (IN_MAIN_LOOP): Snapshot captured "
+                 "after %s! (target=%.3f)",
+                 duration_str, snapshot_delay);
         signal_exit();
         break; // Exit loop, proper shutdown will follow
       }
@@ -427,7 +442,8 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture, sess
   if (should_exit()) {
     log_debug("Shutdown requested, cleaning up connection");
   } else {
-    log_info("[ELSE_BRANCH] Connection lost path (should_exit=0, connection_active=0)");
+    log_info("[ELSE_BRANCH] Connection lost path (should_exit=0, "
+             "connection_active=0)");
     // Connection lost - check if snapshot_delay timer has fired before exiting
 
     if (GET_OPTION(snapshot_mode) && atomic_load_u64(&connection->snapshot_first_frame_time_ns) > 0) {
@@ -435,12 +451,16 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture, sess
       double elapsed = time_ns_to_s(time_elapsed_ns(atomic_load_u64(&connection->snapshot_first_frame_time_ns), current_time_ns));
       double snapshot_delay = GET_OPTION(snapshot_delay);
 
-      log_info("[CONNECTION_LOSS_SNAPSHOT_CHECK] elapsed=%.3f target=%.3f (checking if timer fired)", elapsed, snapshot_delay);
+      log_info("[CONNECTION_LOSS_SNAPSHOT_CHECK] elapsed=%.3f target=%.3f "
+               "(checking if timer fired)",
+               elapsed, snapshot_delay);
 
       if (elapsed >= snapshot_delay) {
         char duration_str[TIME_DURATION_BUFFER_SIZE];
         time_pretty((uint64_t)(elapsed * 1e9), -1, duration_str, sizeof(duration_str));
-        log_info("🎬 SNAPSHOT TIMEOUT FIRED (ON_CONNECTION_LOSS): Snapshot captured after %s! (target=%.3f)", duration_str, snapshot_delay);
+        log_info("🎬 SNAPSHOT TIMEOUT FIRED (ON_CONNECTION_LOSS): Snapshot "
+                 "captured after %s! (target=%.3f)",
+                 duration_str, snapshot_delay);
         signal_exit();
         // Don't return yet, allow normal cleanup to proceed below
       }
@@ -470,7 +490,8 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture, sess
   // may close the connection while the snapshot shutdown is propagating, but
   // that is a successful snapshot rather than a reconnectable network error.
 
-  // The receive worker publishes the rejection before marking the connection lost.
+  // The receive worker publishes the rejection before marking the connection
+  // lost.
   asciichat_error_t remote_error = server_connection_get_remote_error(connection);
   if (remote_error != ASCIICHAT_OK) {
     // The receive worker already queued the peer notification. Keep the owner
@@ -487,7 +508,8 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture, sess
   return ERROR_NETWORK;
 }
 
-/* Every attempt, including dialing/startup failure, leaves through this owner. */
+/* Every attempt, including dialing/startup failure, leaves through this owner.
+ */
 static asciichat_error_t client_run(session_capture_ctx_t *capture, session_display_ctx_t *display, void *user_data) {
   (void)user_data;
   const char *address = g_client_session.discovered_address;
@@ -513,7 +535,8 @@ static asciichat_error_t client_run(session_capture_ctx_t *capture, session_disp
     cleanup = client_connection_destroy(&connection);
   }
   if (should_exit() && result == ERROR_NETWORK) {
-    // Local cancellation can arrive while a remote disconnect is being cleaned up.
+    // Local cancellation can arrive while a remote disconnect is being cleaned
+    // up.
     errno_scope_end(attempt_errors, ASCIICHAT_ERRNO_DISMISSED);
     return ASCIICHAT_OK;
   }
@@ -566,7 +589,8 @@ static int client_initialize_devices(void) {
 #ifndef NDEBUG
     // Debug builds: automatically fall back to test pattern if webcam is in use
     if (init_result == ERROR_WEBCAM_IN_USE && !GET_OPTION(test_pattern)) {
-      log_warn("Webcam is in use - automatically falling back to test pattern mode (debug build only)");
+      log_warn("Webcam is in use - automatically falling back to test pattern "
+               "mode (debug build only)");
 
       // Enable test pattern mode via RCU update
       asciichat_error_t update_result = options_set_bool("test_pattern", true);
@@ -618,7 +642,8 @@ int client_main(void) {
   (void)atexit(shutdown_client);
 
   // Register client interrupt callback (socket shutdown on SIGTERM/Ctrl+C)
-  // Global signal handlers (SIGTERM, SIGPIPE, Ctrl+C) are set up in setup_signal_handlers() in src/main.c
+  // Global signal handlers (SIGTERM, SIGPIPE, Ctrl+C) are set up in
+  // setup_signal_handlers() in src/main.c
   set_interrupt_callback(NULL); // Signal handlers publish application exit only.
 
   /* ========================================================================
@@ -635,7 +660,8 @@ int client_main(void) {
   // =========================================================================
   // Client mode supports:
   // 1. Direct positional address/port - handled by options
-  // 2. Interactive default LAN discovery or --scan - prepared after splash startup
+  // 2. Interactive default LAN discovery or --scan - prepared after splash
+  // startup
   // 3. WebSocket URL (direct ws:// or wss:// connection string)
   //
   // Note: Session string discovery via ACDS is handled by discovery mode only.
@@ -698,7 +724,8 @@ int client_main(void) {
    * - Reconnection configuration: attempts, delay, callbacks
    */
 
-  // Get reconnect attempts setting (-1 = unlimited, 0 = no retry, >0 = retry N times)
+  // Get reconnect attempts setting (-1 = unlimited, 0 = no retry, >0 = retry N
+  // times)
   int reconnect_attempts = GET_OPTION(reconnect_attempts);
 
   // Configure session_client_like with client-specific settings
@@ -723,13 +750,15 @@ int client_main(void) {
   log_debug("session_client_like_run() returned %d", session_result);
 
   // Cleanup session log buffer (used by splash screen in session_client_like)
-  // NOTE: session_log_buffer_destroy() is already called in session_client_like_run()
-  // during its cleanup phase, so we don't call it here to avoid double-destroy of mutex
+  // NOTE: session_log_buffer_destroy() is already called in
+  // session_client_like_run() during its cleanup phase, so we don't call it
+  // here to avoid double-destroy of mutex
 
   log_debug("ascii-chat client shutting down");
 
   // IMPORTANT: Stop worker threads and join them BEFORE memory report
-  // atexit(shutdown_client) won't run if interrupted by SIGTERM, so call explicitly
+  // atexit(shutdown_client) won't run if interrupted by SIGTERM, so call
+  // explicitly
   log_debug("About to call shutdown_client()");
   fflush(stderr);
   shutdown_client();
@@ -741,7 +770,7 @@ int client_main(void) {
   asciichat_shared_destroy();
 
   // Log final session statistics before exit
-  // Note: Frame count is logged in client_connection_stop() if connection was established
-  // This is a fallback in case the connection never started
+  // Note: Frame count is logged in client_connection_stop() if connection was
+  // established This is a fallback in case the connection never started
   return session_result;
 }

@@ -1,12 +1,13 @@
-#include <ascii-chat/video/face_follow_image.h>
-#include <ascii-chat/video/face_follow.h>
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/video/face_follow.h>
+#include <ascii-chat/video/face_follow_image.h>
 #include <math.h>
 
 /**
- * @brief face follow image is intentionally a small, concrete record. Fields such as `state`, `last_detection`,
- * `source_width`, `source_height` give callers the identity and current value they need. It is normally borrowed from,
- * or owned by, the surrounding subsystem—not independently managed.
+ * @brief face follow image is intentionally a small, concrete record. Fields
+ * such as `state`, `last_detection`, `source_width`, `source_height` give
+ * callers the identity and current value they need. It is normally borrowed
+ * from, or owned by, the surrounding subsystem—not independently managed.
  */
 struct face_follow_image {
   face_follow_state_t state;
@@ -63,7 +64,8 @@ image_t *face_follow_image_process(face_follow_image_t **context, image_t *sourc
   face_follow_tick(&ctx->state, now, enabled);
   if (!enabled && !debug && ctx->state.crop.w == 1)
     return source;
-  // Keep output geometry stable while bounding the cost of high-resolution cameras.
+  // Keep output geometry stable while bounding the cost of high-resolution
+  // cameras.
   float output_scale = fminf(1, fminf((float)max_width / source->w, (float)max_height / source->h));
   int output_width = (int)fmaxf(1, source->w * output_scale);
   int output_height = (int)fmaxf(1, source->h * output_scale);

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>render.h(3)</title>
   </head>
@@ -116,21 +116,18 @@
           <br />
           <p class="Pp">
             <b>asciichat_error_t</b> <b>ascii_stabilizer_prepare</b> (<b
-              >ascii_stabilizer_t</b
-            >
+            >ascii_stabilizer_t</b>
             *state, size_t width, size_t height, <b>uint64_t</b> configuration)
             <br />
             void <b>ascii_stabilizer_reset</b> (<b>ascii_stabilizer_t</b>
             *state)
             <br />
             <b>ascii_stabilizer_t</b> * <b>ascii_stabilizer_set_target</b> (<b
-              >ascii_stabilizer_t</b
-            >
+            >ascii_stabilizer_t</b>
             *state)
             <br />
             <b>uint32_t</b> <b>ascii_stabilizer_choose</b> (<b
-              >ascii_temporal_cell_t</b
-            >
+            >ascii_temporal_cell_t</b>
             *cell, const <b>uint8_t</b> samples[16], <b>uint32_t</b> candidate,
             <b>uint64_t</b> candidate_error, <b>uint64_t</b> previous_error,
             <b>uint32_t</b> color, <b>uint64_t</b> elapsed_ns, <b>uint32_t</b>
@@ -152,8 +149,7 @@
             const <b>simd_cells_t</b> *ops)
             <br />
             <b>asciichat_error_t</b> <b>ascii_frame_init</b> (<b
-              >ascii_frame_t</b
-            >
+            >ascii_frame_t</b>
             *frame, const <b>image_t</b> *image, const char *palette)
             <br />
             void <b>ascii_frame_emit_row</b> (<b>ascii_frame_t</b> *frame,
@@ -178,8 +174,7 @@
             char *, <b>ascii_color_t</b>, <b>bool</b>)
             <br />
             <b>asciichat_error_t</b> <b>ascii_half_frame_init</b> (<b
-              >ascii_frame_t</b
-            >
+            >ascii_frame_t</b>
             *frame, const <b>uint8_t</b> *rgb, int width, int height, int
             *stride, <b>ascii_color_t</b> mode)
             <br />
@@ -204,8 +199,7 @@
             int, int, <b>ascii_color_t</b>)
             <br />
             <b>outbuf_t</b> * <b>ascii_render_set_output_target</b> (<b
-              >outbuf_t</b
-            >
+            >outbuf_t</b>
             *target)
             <br />
             <br />
@@ -215,16 +209,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_ASCII_INLINE_SCRATCH_COLUMNS___512">
             <a
               class="permalink"
               href="#_define_ASCII_INLINE_SCRATCH_COLUMNS___512"
-              >#define ASCII_INLINE_SCRATCH_COLUMNS 512</a
-            >
+            >#define ASCII_INLINE_SCRATCH_COLUMNS 512</a>
           </h2>
           <p class="Pp">
             Definition at line <b>4</b> of file
@@ -235,8 +227,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_ASCII_SCRATCH_PLANES___6">
             <a class="permalink" href="#_define_ASCII_SCRATCH_PLANES___6"
-              >#define ASCII_SCRATCH_PLANES 6</a
-            >
+            >#define ASCII_SCRATCH_PLANES 6</a>
           </h2>
           <p class="Pp">
             Definition at line <b>5</b> of file
@@ -247,8 +238,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_DECLARE_ASCII_PROCESSOR(_isa)">
             <a class="permalink" href="#_define_DECLARE_ASCII_PROCESSOR(_isa)"
-              >#define DECLARE_ASCII_PROCESSOR( isa)</a
-            >
+            >#define DECLARE_ASCII_PROCESSOR( isa)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>
@@ -269,8 +259,7 @@ char *render_ascii_cells_##isa(const image_t *, const char *, ascii_color_t, boo
         <section class="Ss">
           <h2 class="Ss" id="_define_DECLARE_HALF_PROCESSOR(_isa)">
             <a class="permalink" href="#_define_DECLARE_HALF_PROCESSOR(_isa)"
-              >#define DECLARE_HALF_PROCESSOR( isa)</a
-            >
+            >#define DECLARE_HALF_PROCESSOR( isa)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>
@@ -292,8 +281,7 @@ char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)</pr
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
@@ -314,27 +302,25 @@ char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)</pr
           </p>
           <dl class="Bl-tag">
             <dt id="ASCII_COLOR_NONE">
-              <a class="permalink" href="#ASCII_COLOR_NONE"
-                ><b><i>ASCII_COLOR_NONE </i></b></a
-              >
+              <a class="permalink" href="#ASCII_COLOR_NONE"><b><i
+                  >ASCII_COLOR_NONE
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="ASCII_COLOR_16">
-              <a class="permalink" href="#ASCII_COLOR_16"
-                ><b><i>ASCII_COLOR_16 </i></b></a
-              >
+              <a class="permalink" href="#ASCII_COLOR_16"><b><i>ASCII_COLOR_16
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="ASCII_COLOR_256">
-              <a class="permalink" href="#ASCII_COLOR_256"
-                ><b><i>ASCII_COLOR_256 </i></b></a
-              >
+              <a class="permalink" href="#ASCII_COLOR_256"><b><i>ASCII_COLOR_256
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="ASCII_COLOR_TRUE">
-              <a class="permalink" href="#ASCII_COLOR_TRUE"
-                ><b><i>ASCII_COLOR_TRUE </i></b></a
-              >
+              <a class="permalink" href="#ASCII_COLOR_TRUE"><b><i
+                  >ASCII_COLOR_TRUE
+                  </i></b></a>
             </dt>
             <dd></dd>
           </dl>
@@ -351,16 +337,14 @@ char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)</pr
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_ascii_frame_emit_halfrow_(">
             <a class="permalink" href="#void_ascii_frame_emit_halfrow_("
-              >void ascii_frame_emit_halfrow (<b>ascii_frame_t</b> * frame,
+            >void ascii_frame_emit_halfrow (<b>ascii_frame_t</b> * frame,
               <b>ascii_color_t</b> mode, <b>bool</b> more_rows, const
-              <b>simd_cells_t</b> * ops)</a
-            >
+              <b>simd_cells_t</b> * ops)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>420</b> of file
@@ -423,10 +407,9 @@ char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)</pr
         <section class="Ss">
           <h2 class="Ss" id="void_ascii_frame_emit_row_(">
             <a class="permalink" href="#void_ascii_frame_emit_row_("
-              >void ascii_frame_emit_row (<b>ascii_frame_t</b> * frame,
+            >void ascii_frame_emit_row (<b>ascii_frame_t</b> * frame,
               <b>ascii_color_t</b> mode, <b>bool</b> background,
-              <b>bool</b> more_rows, const <b>simd_cells_t</b> * ops)</a
-            >
+              <b>bool</b> more_rows, const <b>simd_cells_t</b> * ops)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>309</b> of file
@@ -531,8 +514,7 @@ char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)</pr
         <section class="Ss">
           <h2 class="Ss" id="char_*_ascii_frame_finish_(">
             <a class="permalink" href="#char_*_ascii_frame_finish_("
-              >char * ascii_frame_finish (<b>ascii_frame_t</b> * frame)</a
-            >
+            >char * ascii_frame_finish (<b>ascii_frame_t</b> * frame)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>377</b> of file
@@ -721,10 +703,9 @@ char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)</pr
         <section class="Ss">
           <h2 class="Ss" id="char_*_ascii_render_(const_">
             <a class="permalink" href="#char_*_ascii_render_(const_"
-              >char * ascii_render (const <b>image_t</b> * image, const char *
+            >char * ascii_render (const <b>image_t</b> * image, const char *
               palette, <b>ascii_color_t</b> color, <b>bool</b> background,
-              <b>bool</b> dither, const <b>simd_cells_t</b> * ops)</a
-            >
+              <b>bool</b> dither, const <b>simd_cells_t</b> * ops)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>168</b> of file
@@ -821,10 +802,9 @@ char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)</pr
         <section class="Ss">
           <h2 class="Ss" id="char_*_ascii_render_glyph_match_(const_">
             <a class="permalink" href="#char_*_ascii_render_glyph_match_(const_"
-              >char * ascii_render_glyph_match (const <b>image_t</b> * image,
+            >char * ascii_render_glyph_match (const <b>image_t</b> * image,
               <b>ascii_color_t</b> color, const <b>simd_cells_t</b> * ops, const
-              char * palette)</a
-            >
+              char * palette)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>466</b> of file
@@ -980,10 +960,9 @@ char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)</pr
         <section class="Ss">
           <h2 class="Ss" id="char_*_ascii_render_halfblocks_(const_">
             <a class="permalink" href="#char_*_ascii_render_halfblocks_(const_"
-              >char * ascii_render_halfblocks (const <b>uint8_t</b> * rgb, int
+            >char * ascii_render_halfblocks (const <b>uint8_t</b> * rgb, int
               width, int height, int stride_bytes, <b>ascii_color_t</b> color,
-              const <b>simd_cells_t</b> * ops)</a
-            >
+              const <b>simd_cells_t</b> * ops)</a>
           </h2>
           <p class="Pp">
             Two source rows per terminal row; the supplied backend processes
@@ -1106,8 +1085,7 @@ char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)</pr
         <section class="Ss">
           <h2 class="Ss">
             <b>uint32_t</b> ascii_stabilizer_choose (<b
-              >ascii_temporal_cell_t</b
-            >
+            >ascii_temporal_cell_t</b>
             * cell, const <b>uint8_t</b> samples[16], <b>uint32_t</b> candidate,
             <b>uint64_t</b> candidate_error, <b>uint64_t</b> previous_error,
             <b>uint32_t</b> color, <b>uint64_t</b> elapsed_ns, <b>uint32_t</b> *
@@ -1169,8 +1147,7 @@ char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)</pr
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> ascii_stabilizer_prepare (<b
-              >ascii_stabilizer_t</b
-            >
+            >ascii_stabilizer_t</b>
             * state, size_t width, size_t height, <b>uint64_t</b> configuration)
           </h2>
           <p class="Pp">
@@ -1220,9 +1197,7 @@ char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)</pr
         <section class="Ss">
           <h2 class="Ss" id="void_ascii_stabilizer_reset_(">
             <a class="permalink" href="#void_ascii_stabilizer_reset_("
-              >void ascii_stabilizer_reset (<b>ascii_stabilizer_t</b> *
-              state)</a
-            >
+            >void ascii_stabilizer_reset (<b>ascii_stabilizer_t</b> * state)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>31</b> of file
@@ -1252,8 +1227,7 @@ char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)</pr
         <section class="Ss">
           <h2 class="Ss">
             <b>ascii_stabilizer_t</b> * ascii_stabilizer_set_target (<b
-              >ascii_stabilizer_t</b
-            >
+            >ascii_stabilizer_t</b>
             * state)
           </h2>
           <p class="Pp">
@@ -1281,9 +1255,8 @@ char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)</pr
         <section class="Ss">
           <h2 class="Ss" id="char_*_render_ascii_cells_avx2_(const_">
             <a class="permalink" href="#char_*_render_ascii_cells_avx2_(const_"
-              >char * render_ascii_cells_avx2 (const <b>image_t</b> * , const
-              char * , <b>ascii_color_t</b> , <b>bool</b> )</a
-            >
+            >char * render_ascii_cells_avx2 (const <b>image_t</b> * , const char
+              * , <b>ascii_color_t</b> , <b>bool</b> )</a>
           </h2>
           <p class="Pp">References <b>DECLARE_ASCII_PROCESSOR</b>.</p>
           <p class="Pp">Referenced by <b>ascii_render()</b>.</p>
@@ -1291,9 +1264,8 @@ char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)</pr
         <section class="Ss">
           <h2 class="Ss" id="char_*_render_ascii_cells_neon_(const_">
             <a class="permalink" href="#char_*_render_ascii_cells_neon_(const_"
-              >char * render_ascii_cells_neon (const <b>image_t</b> * , const
-              char * , <b>ascii_color_t</b> , <b>bool</b> )</a
-            >
+            >char * render_ascii_cells_neon (const <b>image_t</b> * , const char
+              * , <b>ascii_color_t</b> , <b>bool</b> )</a>
           </h2>
           <p class="Pp">References <b>DECLARE_ASCII_PROCESSOR</b>.</p>
           <p class="Pp">Referenced by <b>ascii_render()</b>.</p>
@@ -1301,9 +1273,8 @@ char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)</pr
         <section class="Ss">
           <h2 class="Ss" id="char_*_render_ascii_cells_sse2_(const_">
             <a class="permalink" href="#char_*_render_ascii_cells_sse2_(const_"
-              >char * render_ascii_cells_sse2 (const <b>image_t</b> * , const
-              char * , <b>ascii_color_t</b> , <b>bool</b> )</a
-            >
+            >char * render_ascii_cells_sse2 (const <b>image_t</b> * , const char
+              * , <b>ascii_color_t</b> , <b>bool</b> )</a>
           </h2>
           <p class="Pp">References <b>DECLARE_ASCII_PROCESSOR</b>.</p>
           <p class="Pp">Referenced by <b>ascii_render()</b>.</p>
@@ -1311,9 +1282,8 @@ char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)</pr
         <section class="Ss">
           <h2 class="Ss" id="char_*_render_ascii_cells_ssse3_(const_">
             <a class="permalink" href="#char_*_render_ascii_cells_ssse3_(const_"
-              >char * render_ascii_cells_ssse3 (const <b>image_t</b> * , const
-              char * , <b>ascii_color_t</b> , <b>bool</b> )</a
-            >
+            >char * render_ascii_cells_ssse3 (const <b>image_t</b> * , const
+              char * , <b>ascii_color_t</b> , <b>bool</b> )</a>
           </h2>
           <p class="Pp">References <b>DECLARE_ASCII_PROCESSOR</b>.</p>
           <p class="Pp">Referenced by <b>ascii_render()</b>.</p>
@@ -1321,9 +1291,8 @@ char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)</pr
         <section class="Ss">
           <h2 class="Ss" id="char_*_render_ascii_cells_sve_(const_">
             <a class="permalink" href="#char_*_render_ascii_cells_sve_(const_"
-              >char * render_ascii_cells_sve (const <b>image_t</b> * , const
-              char * , <b>ascii_color_t</b> , <b>bool</b> )</a
-            >
+            >char * render_ascii_cells_sve (const <b>image_t</b> * , const char
+              * , <b>ascii_color_t</b> , <b>bool</b> )</a>
           </h2>
           <p class="Pp">
             References <b>ascii_frame_emit_halfrow()</b>,
@@ -1334,9 +1303,8 @@ char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)</pr
         <section class="Ss">
           <h2 class="Ss" id="char_*_render_halfblocks_avx2_(const_">
             <a class="permalink" href="#char_*_render_halfblocks_avx2_(const_"
-              >char * render_halfblocks_avx2 (const <b>uint8_t</b> * , int , int
-              , int , <b>ascii_color_t</b> )</a
-            >
+            >char * render_halfblocks_avx2 (const <b>uint8_t</b> * , int , int ,
+              int , <b>ascii_color_t</b> )</a>
           </h2>
           <p class="Pp">References <b>DECLARE_HALF_PROCESSOR</b>.</p>
           <p class="Pp">Referenced by <b>ascii_render_halfblocks()</b>.</p>
@@ -1344,9 +1312,8 @@ char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)</pr
         <section class="Ss">
           <h2 class="Ss" id="char_*_render_halfblocks_neon_(const_">
             <a class="permalink" href="#char_*_render_halfblocks_neon_(const_"
-              >char * render_halfblocks_neon (const <b>uint8_t</b> * , int , int
-              , int , <b>ascii_color_t</b> )</a
-            >
+            >char * render_halfblocks_neon (const <b>uint8_t</b> * , int , int ,
+              int , <b>ascii_color_t</b> )</a>
           </h2>
           <p class="Pp">References <b>DECLARE_HALF_PROCESSOR</b>.</p>
           <p class="Pp">Referenced by <b>ascii_render_halfblocks()</b>.</p>
@@ -1354,9 +1321,8 @@ char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)</pr
         <section class="Ss">
           <h2 class="Ss" id="char_*_render_halfblocks_sse2_(const_">
             <a class="permalink" href="#char_*_render_halfblocks_sse2_(const_"
-              >char * render_halfblocks_sse2 (const <b>uint8_t</b> * , int , int
-              , int , <b>ascii_color_t</b> )</a
-            >
+            >char * render_halfblocks_sse2 (const <b>uint8_t</b> * , int , int ,
+              int , <b>ascii_color_t</b> )</a>
           </h2>
           <p class="Pp">References <b>DECLARE_HALF_PROCESSOR</b>.</p>
           <p class="Pp">Referenced by <b>ascii_render_halfblocks()</b>.</p>
@@ -1364,9 +1330,8 @@ char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)</pr
         <section class="Ss">
           <h2 class="Ss" id="char_*_render_halfblocks_ssse3_(const_">
             <a class="permalink" href="#char_*_render_halfblocks_ssse3_(const_"
-              >char * render_halfblocks_ssse3 (const <b>uint8_t</b> * , int ,
-              int , int , <b>ascii_color_t</b> )</a
-            >
+            >char * render_halfblocks_ssse3 (const <b>uint8_t</b> * , int , int
+              , int , <b>ascii_color_t</b> )</a>
           </h2>
           <p class="Pp">References <b>DECLARE_HALF_PROCESSOR</b>.</p>
           <p class="Pp">Referenced by <b>ascii_render_halfblocks()</b>.</p>
@@ -1374,9 +1339,8 @@ char *render_halfblocks_##isa(const uint8_t *, int, int, int, ascii_color_t)</pr
         <section class="Ss">
           <h2 class="Ss" id="char_*_render_halfblocks_sve_(const_">
             <a class="permalink" href="#char_*_render_halfblocks_sve_(const_"
-              >char * render_halfblocks_sve (const <b>uint8_t</b> * , int , int
-              , int , <b>ascii_color_t</b> )</a
-            >
+            >char * render_halfblocks_sve (const <b>uint8_t</b> * , int , int ,
+              int , <b>ascii_color_t</b> )</a>
           </h2>
           <p class="Pp">
             References <b>ascii_render_set_output_target()</b>, and

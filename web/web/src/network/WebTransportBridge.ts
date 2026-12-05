@@ -1,8 +1,5 @@
-import { AcipQuicStreamDecoder, type AcipFlow } from "./AcipQuicStreamDecoder";
-import {
-  AcipQuicDatagramDecoder,
-  encodeAcipQuicDatagram,
-} from "./AcipQuicDatagramDecoder";
+import { AcipQuicDatagramDecoder, encodeAcipQuicDatagram } from "./AcipQuicDatagramDecoder";
+import { type AcipFlow, AcipQuicStreamDecoder } from "./AcipQuicStreamDecoder";
 
 /** The packets passed across this boundary are complete ACIP wire packets.
  * After the handshake the caller must seal outgoing packets and authenticate
@@ -68,8 +65,9 @@ export class WebTransportBridge {
   ) {}
 
   async connect(): Promise<void> {
-    if (this.state !== "new")
+    if (this.state !== "new") {
       throw new Error("WebTransport session already started");
+    }
     this.state = "connecting";
     try {
       await this.session.ready;
@@ -109,9 +107,9 @@ export class WebTransportBridge {
 
   supportsDatagrams(): boolean {
     return (
-      this.isConnected() &&
-      Number.isFinite(this.session.datagrams.maxDatagramSize) &&
-      this.session.datagrams.maxDatagramSize > HEADER
+      this.isConnected()
+      && Number.isFinite(this.session.datagrams.maxDatagramSize)
+      && this.session.datagrams.maxDatagramSize > HEADER
     );
   }
 
@@ -123,82 +121,93 @@ export class WebTransportBridge {
     packet: Uint8Array,
     deadlineMs = 0,
   ): Promise<void> {
-    if (!this.isConnected())
+    if (!this.isConnected()) {
       throw new Error("WebTransport session is not connected");
+    }
     if (
-      flow < 0 ||
-      flow > 2 ||
-      !Number.isInteger(flow) ||
-      (delivery !== "reliable" && delivery !== "datagram")
-    )
+      flow < 0
+      || flow > 2
+      || !Number.isInteger(flow)
+      || (delivery !== "reliable" && delivery !== "datagram")
+    ) {
       throw new Error("Invalid WebTransport delivery metadata");
+    }
     if (
-      packet.length < 22 ||
-      packet.length > 1024 * 1024 + 62 ||
-      !Number.isFinite(deadlineMs) ||
-      deadlineMs < 0
-    )
+      packet.length < 22
+      || packet.length > 1024 * 1024 + 62
+      || !Number.isFinite(deadlineMs)
+      || deadlineMs < 0
+    ) {
       throw new Error("Invalid WebTransport packet or deadline");
+    }
     if (
-      delivery === "datagram" &&
-      (flow === 0 ||
-        new DataView(
+      delivery === "datagram"
+      && (flow === 0
+        || new DataView(
           packet.buffer,
           packet.byteOffset,
           packet.byteLength,
         ).getUint16(8) !== 1200)
-    )
+    ) {
       throw new Error("WebTransport datagrams require encrypted media packets");
-    if (delivery === "reliable" && deadlineMs !== 0)
+    }
+    if (delivery === "reliable" && deadlineMs !== 0) {
       throw new Error("Reliable delivery does not support deadlines");
-    const limit =
-      flow === 2
-        ? BUDGET - CONTROL_RESERVE - AUDIO_RESERVE
-        : flow === 1
-          ? BUDGET - CONTROL_RESERVE
-          : BUDGET;
+    }
+    const limit = flow === 2
+      ? BUDGET - CONTROL_RESERVE - AUDIO_RESERVE
+      : flow === 1
+      ? BUDGET - CONTROL_RESERVE
+      : BUDGET;
     // Account for each queued promise and descriptor as well as packet bytes.
     const cost = packet.length + 256;
-    if (cost > limit - this.buffered)
+    if (cost > limit - this.buffered) {
       throw new Error("WebTransport send budget exhausted");
-    if (deadlineMs && this.now() >= deadlineMs)
+    }
+    if (deadlineMs && this.now() >= deadlineMs) {
       throw new Error("WebTransport datagram deadline expired");
+    }
     const copy = packet.slice();
     this.buffered += cost;
     const send = async () => {
       if (!this.isConnected()) throw new Error("WebTransport session closed");
-      if (deadlineMs && this.now() >= deadlineMs)
+      if (deadlineMs && this.now() >= deadlineMs) {
         throw new Error("WebTransport datagram deadline expired");
+      }
       if (delivery === "reliable") {
         await this.writers[flow]!.write(copy);
       } else {
         const maximum = this.session.datagrams.maxDatagramSize;
         const unit = Math.min(65535, Math.floor(maximum) - HEADER);
-        if (!Number.isFinite(maximum) || unit <= 0)
+        if (!Number.isFinite(maximum) || unit <= 0) {
           throw new Error("WebTransport datagrams unavailable");
+        }
         const id = this.packetId[flow]! + 1n;
-        if (id > 0xffffffffffffffffn)
+        if (id > 0xffffffffffffffffn) {
           throw new Error("WebTransport datagram sequence exhausted");
+        }
         this.packetId[flow] = id;
         const count = Math.ceil(copy.length / unit);
-        if (count > 4096)
+        if (count > 4096) {
           throw new Error("WebTransport packet requires too many fragments");
+        }
         for (let index = 0; index < count; ++index) {
-          if (deadlineMs && this.now() >= deadlineMs)
+          if (deadlineMs && this.now() >= deadlineMs) {
             throw new Error("WebTransport datagram deadline expired");
+          }
           if (
-            this.session.datagrams.maxDatagramSize <
-            HEADER + Math.min(unit, copy.length - index * unit)
-          )
+            this.session.datagrams.maxDatagramSize
+            < HEADER + Math.min(unit, copy.length - index * unit)
+          ) {
             throw new Error("WebTransport datagram size changed");
+          }
           await this.datagramWriter!.write(
             encodeAcipQuicDatagram(flow as 1 | 2, id, copy, unit, index),
           );
         }
       }
     };
-    const previous =
-      delivery === "datagram" ? this.datagramTails[flow]! : this.tails[flow]!;
+    const previous = delivery === "datagram" ? this.datagramTails[flow]! : this.tails[flow]!;
     const operation = previous.then(send).finally(() => {
       this.buffered -= cost;
     });
@@ -229,11 +238,10 @@ export class WebTransportBridge {
       while (!this.stopped) {
         const next = await reader.read();
         if (next.done) throw new Error("WebTransport incoming streams closed");
-        if (++this.incomingCount > 3)
+        if (++this.incomingCount > 3) {
           throw new Error("Too many WebTransport ACIP streams");
-        void this.readStream(next.value).catch((error: unknown) =>
-          this.fail(error),
-        );
+        }
+        void this.readStream(next.value).catch((error: unknown) => this.fail(error));
       }
     } finally {
       reader.releaseLock();
@@ -252,11 +260,11 @@ export class WebTransportBridge {
         }
         decoder.feed(
           next.value,
-          (flow, packet) =>
-            this.onPacket({ flow, delivery: "reliable", packet }),
+          (flow, packet) => this.onPacket({ flow, delivery: "reliable", packet }),
           (flow) => {
-            if (this.received.has(flow))
+            if (this.received.has(flow)) {
               throw new Error("Duplicate WebTransport ACIP flow");
+            }
             this.received.add(flow);
           },
         );
@@ -278,12 +286,13 @@ export class WebTransportBridge {
         } catch {
           continue;
         }
-        if (result)
+        if (result) {
           this.onPacket({
             flow: result.flow,
             delivery: "datagram",
             packet: result.packet,
           });
+        }
       }
     } finally {
       reader.releaseLock();
@@ -301,10 +310,12 @@ export function createBrowserWebTransportBridge(
   onTransportReady?: () => void,
 ): WebTransportBridge {
   const endpoint = new URL(url);
-  if (endpoint.protocol !== "https:")
+  if (endpoint.protocol !== "https:") {
     throw new Error("WebTransport requires an HTTPS URL");
-  if (typeof WebTransport === "undefined")
+  }
+  if (typeof WebTransport === "undefined") {
     throw new Error("WebTransport is not available in this browser");
+  }
   return new WebTransportBridge(
     new WebTransport(endpoint.href, options),
     onPacket,

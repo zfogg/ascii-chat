@@ -20,10 +20,9 @@ export class UploadQuality {
   /** Consume cumulative queue feedback; make at most one quality decision per 500 ms. */
   sample(now: number, feedback: UploadFeedback, encoderQueue = 0): void {
     const dropped = feedback.droppedFrames ?? this.drops;
-    const network =
-      feedback.bufferedBytes > 64 * 1024 ||
-      (feedback.oldestFrameAgeMs ?? 0) > 60 ||
-      dropped > this.drops;
+    const network = feedback.bufferedBytes > 64 * 1024
+      || (feedback.oldestFrameAgeMs ?? 0) > 60
+      || dropped > this.drops;
     // Retain drops until the next decision interval, including short spikes.
     if (now - this.lastSample < 500) return;
     this.drops = dropped;
@@ -47,8 +46,7 @@ export class UploadQuality {
   /** Resolve bounded encoding settings beneath the source dimensions and requested FPS. */
   target(width: number, height: number, fps: number) {
     const factor = Math.min(this.network, this.compute);
-    const scale =
-      factor < 0.15 ? 0.25 : factor < 0.4 ? 0.5 : factor < 0.75 ? 0.75 : 1;
+    const scale = factor < 0.15 ? 0.25 : factor < 0.4 ? 0.5 : factor < 0.75 ? 0.75 : 1;
     const even = (value: number) => Math.max(2, Math.floor(value / 2) * 2);
     return {
       width: even(width * scale),

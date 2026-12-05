@@ -1,9 +1,9 @@
-import { useState, useEffect } from "react";
 import { SITES } from "@ascii-chat/shared/utils";
-import { Footer, Man, AsciiChatHead } from "../components";
-import { setBreadcrumbSchema } from "../utils";
+import { useEffect, useState } from "react";
+import { AsciiChatHead, Footer, Man } from "../components";
 import { useAnchorNavigation } from "../hooks";
 import { pageMetadata } from "../metadata";
+import { setBreadcrumbSchema } from "../utils";
 import "../styles/man.css";
 
 export default function Man1() {

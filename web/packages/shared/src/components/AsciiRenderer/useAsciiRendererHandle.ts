@@ -1,10 +1,6 @@
 import { CanvasRenderer } from "ascii-chat";
-import { useLayoutEffect } from "react";
-import { RasterWorker } from "./RasterWorker";
-import { browserKeyCode } from "./keyboard";
-import type { SessionReconnectView, SessionUiEvent } from "./types";
-import type { SessionUiBinding } from "../../wasm/generated/mirror-bindings";
 import type { KeyboardEvent } from "react";
+import { useLayoutEffect } from "react";
 import {
   type ForwardedRef,
   type RefObject,
@@ -14,11 +10,15 @@ import {
   useRef,
   useState,
 } from "react";
-import type { AsciiRendererHandle } from "./types";
-import type { MirrorModule } from "../../wasm/mirror";
-import type { AsciiRendererBinding } from "../../wasm/generated/mirror-bindings";
 import type { ClientLikeKind } from "../../wasm/assetUrl";
+import type { SessionUiBinding } from "../../wasm/generated/mirror-bindings";
+import type { AsciiRendererBinding } from "../../wasm/generated/mirror-bindings";
+import type { MirrorModule } from "../../wasm/mirror";
 import { startGridStabilityProbe } from "./gridStabilityProbe";
+import { browserKeyCode } from "./keyboard";
+import { RasterWorker } from "./RasterWorker";
+import type { SessionReconnectView, SessionUiEvent } from "./types";
+import type { AsciiRendererHandle } from "./types";
 
 interface UseAsciiRendererHandleParams {
   ref: ForwardedRef<AsciiRendererHandle>;
@@ -95,16 +95,17 @@ export function useAsciiRendererHandle({
       const now = performance.now();
       const cutoff = now - 1000;
       while (
-        presentedFrameTimesRef.current.length > 0 &&
-        presentedFrameTimesRef.current[0]! < cutoff
+        presentedFrameTimesRef.current.length > 0
+        && presentedFrameTimesRef.current[0]! < cutoff
       ) {
         presentedFrameTimesRef.current.shift();
       }
       const fps = presentedFrameTimesRef.current.length;
       if (lastReportedFpsRef.current === fps) return;
       lastReportedFpsRef.current = fps;
-      if (fpsDisplayRef.current)
+      if (fpsDisplayRef.current) {
         fpsDisplayRef.current.textContent = String(fps);
+      }
       onFpsChange?.(fps);
     };
 
@@ -174,10 +175,10 @@ export function useAsciiRendererHandle({
       ({ pixels, width, height, changed }) => {
         const canvas = canvasRef.current;
         if (
-          !canvas ||
-          resizeTimeoutRef.current ||
-          canvas.width !== width ||
-          canvas.height !== height
+          !canvas
+          || resizeTimeoutRef.current
+          || canvas.width !== width
+          || canvas.height !== height
         ) {
           uiRef.current?.redraw();
           return;
@@ -234,27 +235,28 @@ export function useAsciiRendererHandle({
           text: ansiString,
           ...dimensionsRef.current,
           matrix: matrixMode,
-          zalgo:
-            Number.isInteger(zalgo) && zalgo >= 1 && zalgo <= 10 ? zalgo : 0,
+          zalgo: Number.isInteger(zalgo) && zalgo >= 1 && zalgo <= 10 ? zalgo : 0,
         });
         return true;
       }
       try {
         const renderer = rendererPtrRef.current;
         const canvas = canvasRef.current;
-        if (!renderer || !canvas)
+        if (!renderer || !canvas) {
           throw new Error("[AsciiRenderer] Renderer or canvas is unavailable");
+        }
         const w = canvas.width,
           h = canvas.height;
         if (
-          w <= 0 ||
-          h <= 0 ||
-          renderer.dimensions().width !== w ||
-          renderer.dimensions().height !== h
-        )
+          w <= 0
+          || h <= 0
+          || renderer.dimensions().width !== w
+          || renderer.dimensions().height !== h
+        ) {
           throw new Error(
             `[AsciiRenderer] Invalid framebuffer dimensions ${w}x${h}`,
           );
+        }
         let imageData = imageDataRef.current;
         if (!imageData || imageData.width !== w || imageData.height !== h) {
           imageData = new ImageData(w, h);
@@ -275,8 +277,9 @@ export function useAsciiRendererHandle({
         presentedRasterRef.current = { renderer, width: w, height: h };
         if (
           new URLSearchParams(window.location.search).get("verifyGrid") === "1"
-        )
+        ) {
           startGridStabilityProbe(canvas);
+        }
         // Mark first render as done so resize can proceed
         if (!firstRenderDoneRef.current) {
           firstRenderDoneRef.current = true;
@@ -360,11 +363,11 @@ export function useAsciiRendererHandle({
         const presented = presentedRasterRef.current;
         // Resizing clears the backing surface before the replacement renderer
         // presents. Consumers must hold their last frame through that interval.
-        return canvas &&
-          !resizeTimeoutRef.current &&
-          presented.renderer === rendererPtrRef.current &&
-          presented.width === canvas.width &&
-          presented.height === canvas.height
+        return canvas
+            && !resizeTimeoutRef.current
+            && presented.renderer === rendererPtrRef.current
+            && presented.width === canvas.width
+            && presented.height === canvas.height
           ? canvas
           : null;
       },
@@ -373,8 +376,9 @@ export function useAsciiRendererHandle({
         const ui = ensureUi();
         if (!ui) return false;
         try {
-          if (ui.media(ansiString) !== 0)
+          if (ui.media(ansiString) !== 0) {
             throw new Error("Session UI rejected media frame");
+          }
           // Keep the newest frame while help/loading owns presentation.
           const frame = ui.tick(performance.now());
           if (frame === undefined) return true;

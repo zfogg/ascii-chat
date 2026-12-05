@@ -13,20 +13,20 @@
  * - Compiled regex is immutable after init
  */
 
-#include <ascii-chat/log/grep.h>
-#include <options/colorscheme.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/log/grep.h>
 #include <ascii-chat/log/log.h>
-#include <libplatform/lifecycle.h>
+#include <ascii-chat/log/search.h>
 #include <ascii-chat/util/pcre2.h>
 #include <ascii-chat/util/utf8.h>
 #include <ascii-chat/video/terminal/ansi.h>
+#include <libplatform/lifecycle.h>
 #include <libplatform/terminal.h>
 #include <libplatform/thread.h>
-#include <ascii-chat/log/search.h>
+#include <options/colorscheme.h>
 
-#include <string.h>
 #include <stdint.h>
+#include <string.h>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -35,9 +35,10 @@
 #endif
 
 /**
- * @brief grep pattern keeps the values that move through the subsystem: `original`, `parsed_pattern`, `compiled`,
- * `is_fixed_string`. Some members are pointers into caller- or subsystem-owned memory, so lifetime follows the API that
- * populated them rather than the struct copy itself.
+ * @brief grep pattern keeps the values that move through the subsystem:
+ * `original`, `parsed_pattern`, `compiled`, `is_fixed_string`. Some members are
+ * pointers into caller- or subsystem-owned memory, so lifetime follows the API
+ * that populated them rather than the struct copy itself.
  * @brief Compiled filter entry used to match logs and print context
  */
 typedef struct {
@@ -223,7 +224,8 @@ typedef grep_parse_result_t parse_result_t;
 
 /**
  * @brief Parse pattern in /pattern/flags or pattern/flags format
- * @param input Input pattern string (either /pattern/flags, pattern/flags, or plain pattern)
+ * @param input Input pattern string (either /pattern/flags, pattern/flags, or
+ * plain pattern)
  * @return Parse result with all extracted settings
  *
  * Format 1 (with flags, explicit): /pattern/flags
@@ -388,7 +390,8 @@ grep_parse_result_t grep_parse_pattern(const char *input) {
         if (!has_F_flag) {
           return result; // Invalid
         }
-        // Otherwise ignore invalid flags (they're part of the fixed string context)
+        // Otherwise ignore invalid flags (they're part of the fixed string
+        // context)
       }
     }
   } else {
@@ -421,7 +424,8 @@ asciichat_error_t grep_init(const char *pattern) {
   parse_result_t parsed = grep_parse_pattern(pattern);
   if (!parsed.valid) {
     log_error("Invalid --grep pattern format: \"%s\"", pattern);
-    log_error("Use /pattern/flags format (e.g., \"/query/ig\") or plain regex (e.g., \"query\")");
+    log_error("Use /pattern/flags format (e.g., \"/query/ig\") or plain regex "
+              "(e.g., \"query\")");
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid --grep pattern format");
   }
 
@@ -440,7 +444,8 @@ asciichat_error_t grep_init(const char *pattern) {
   grep_pattern_t *new_pat = &g_filter_state.patterns[g_filter_state.pattern_count];
   memset(new_pat, 0, sizeof(*new_pat));
 
-  // Make a copy of the original pattern string (argv pointers may be deallocated)
+  // Make a copy of the original pattern string (argv pointers may be
+  // deallocated)
   char *original_copy = SAFE_MALLOC(strlen(pattern) + 1, char *);
   if (!original_copy) {
     return SET_ERRNO(ERROR_MEMORY, "Failed to allocate original pattern string");
@@ -685,11 +690,12 @@ const char *grep_highlight_colored(const char *colored_text, const char *plain_t
       }
     }
   } else if (log_search_get_global_highlight()) {
-    // Interactive grep is active and has /g flag - do global matching on the provided pattern
-    // We'll do all-match highlighting using the match position to extract the pattern
-    // and re-match for all occurrences
+    // Interactive grep is active and has /g flag - do global matching on the
+    // provided pattern We'll do all-match highlighting using the match position
+    // to extract the pattern and re-match for all occurrences
     should_use_global_pattern = true;
-    // global_pat stays NULL, but we set the flag to enable global matching below
+    // global_pat stays NULL, but we set the flag to enable global matching
+    // below
   }
 
   if (should_use_global_pattern) {
@@ -713,7 +719,8 @@ const char *grep_highlight_colored(const char *colored_text, const char *plain_t
       if (code) {
         match_data = pcre2_match_data_create_from_pattern(code, NULL);
       } else {
-        // No regex pattern - check if it's a fixed string pattern in interactive grep
+        // No regex pattern - check if it's a fixed string pattern in
+        // interactive grep
         int pattern_len = log_search_get_input_len();
         const char *pattern = log_search_get_input_buffer();
         if (pattern_len > 0 && pattern && pattern_len < (int)sizeof(fixed_string_pattern)) {
@@ -803,7 +810,8 @@ const char *grep_highlight_colored(const char *colored_text, const char *plain_t
       return highlight_buffer;
     }
 
-    // Find all matches in plain text and highlight in colored text (regex matching)
+    // Find all matches in plain text and highlight in colored text (regex
+    // matching)
     while (plain_offset < plain_len) {
       int rc = asciichat_pcre2_match(code, (PCRE2_SPTR)plain_text, plain_len, plain_offset, 0, match_data, NULL);
       if (rc < 0) {
@@ -829,7 +837,8 @@ const char *grep_highlight_colored(const char *colored_text, const char *plain_t
       get_highlight_color(&r, &g, &b);
       dst = append_truecolor_bg(dst, r, g, b);
 
-      // Copy matched text, re-applying background after any [0m or [00m reset codes
+      // Copy matched text, re-applying background after any [0m or [00m reset
+      // codes
       size_t match_byte_len = colored_match_end - colored_match_start;
       const char *match_src = colored_text + colored_match_start;
       char *dst_end = highlight_buffer + sizeof(highlight_buffer) - 1; // Absolute buffer end
@@ -906,7 +915,8 @@ const char *grep_highlight_colored(const char *colored_text, const char *plain_t
   }
 
   // Single match highlighting (same logic as global path)
-  // map_plain_to_colored_pos(N) returns byte position after counting N plain bytes
+  // map_plain_to_colored_pos(N) returns byte position after counting N plain
+  // bytes
   size_t colored_start = map_plain_to_colored_pos(colored_text, match_start);
   size_t colored_end = map_plain_to_colored_pos(colored_text, match_start + match_len);
 
@@ -996,7 +1006,8 @@ void grep_destroy(void) {
   // Free all patterns
   for (int i = 0; i < g_filter_state.pattern_count; i++) {
     grep_pattern_t *pat = &g_filter_state.patterns[i];
-    // Free the copied original string (need temp variable due to const qualifier)
+    // Free the copied original string (need temp variable due to const
+    // qualifier)
     char *original_to_free = (char *)pat->original;
     SAFE_FREE(original_to_free);
     SAFE_FREE(pat->parsed_pattern);

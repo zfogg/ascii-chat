@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>limits(3)</title>
   </head>
@@ -145,8 +145,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           Limits for clients, frame rates, display names, and other constraints.
@@ -157,14 +156,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_DEFAULT_MAX_FPS___60">
             <a class="permalink" href="#_define_DEFAULT_MAX_FPS___60"
-              >#define DEFAULT_MAX_FPS 60</a
-            >
+            >#define DEFAULT_MAX_FPS 60</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b></b>
@@ -181,8 +178,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_FRAME_BUFFER_CAPACITY___(">
             <a class="permalink" href="#_define_FRAME_BUFFER_CAPACITY___("
-              >#define FRAME_BUFFER_CAPACITY (<b>DEFAULT_MAX_FPS</b> / 4)</a
-            >
+            >#define FRAME_BUFFER_CAPACITY (<b>DEFAULT_MAX_FPS</b> / 4)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b></b>
@@ -197,8 +193,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_FRAME_INTERVAL_MS___(1000_/_">
             <a class="permalink" href="#_define_FRAME_INTERVAL_MS___(1000_/_"
-              >#define FRAME_INTERVAL_MS (1000 / <b>DEFAULT_MAX_FPS</b>)</a
-            >
+            >#define FRAME_INTERVAL_MS (1000 / <b>DEFAULT_MAX_FPS</b>)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b></b>
@@ -214,15 +209,13 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_HOSTNAME_BUFFER_SIZE___256">
             <a class="permalink" href="#_define_HOSTNAME_BUFFER_SIZE___256"
-              >#define HOSTNAME_BUFFER_SIZE 256</a
-            >
+            >#define HOSTNAME_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b
-              >Existing endpoint/OS hostname storage capacity, including NUL.
-              Also holds bracketed IPv6 literals and zone identifiers; do not
-              use it as DNS validation.</b
-            >
+            >Existing endpoint/OS hostname storage capacity, including NUL. Also
+              holds bracketed IPv6 literals and zone identifiers; do not use it
+              as DNS validation.</b>
           </p>
           <p class="Pp">
             Definition at line <b>41</b> of file <b>common/limits.h</b>.
@@ -238,14 +231,12 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_IP_ADDRESS_BUFFER_SIZE___64">
             <a class="permalink" href="#_define_IP_ADDRESS_BUFFER_SIZE___64"
-              >#define IP_ADDRESS_BUFFER_SIZE 64</a
-            >
+            >#define IP_ADDRESS_BUFFER_SIZE 64</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b
-              >Existing IP text storage budget, including NUL and room for
-              common scope IDs.</b
-            >
+            >Existing IP text storage budget, including NUL and room for common
+              scope IDs.</b>
           </p>
           <p class="Pp">
             Definition at line <b>19</b> of file <b>common/limits.h</b>.
@@ -255,8 +246,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_MAX_CLIENT_ID_LEN___64">
             <a class="permalink" href="#_define_MAX_CLIENT_ID_LEN___64"
-              >#define MAX_CLIENT_ID_LEN 64</a
-            >
+            >#define MAX_CLIENT_ID_LEN 64</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b></b>
@@ -276,9 +266,8 @@
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_MAX_CLIENTS___">
-            <a class="permalink" href="#_define_MAX_CLIENTS___"
-              >#define MAX_CLIENTS <b>MAX_SESSION_PARTICIPANTS</b></a
-            >
+            <a class="permalink" href="#_define_MAX_CLIENTS___">#define
+              MAX_CLIENTS <b>MAX_SESSION_PARTICIPANTS</b></a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b></b>
@@ -308,8 +297,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_MAX_CONFIGURED_STUN_SERVERS___4">
             <a class="permalink" href="#_define_MAX_CONFIGURED_STUN_SERVERS___4"
-              >#define MAX_CONFIGURED_STUN_SERVERS 4</a
-            >
+            >#define MAX_CONFIGURED_STUN_SERVERS 4</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b></b>
@@ -321,8 +309,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_MAX_CONFIGURED_TURN_SERVERS___4">
             <a class="permalink" href="#_define_MAX_CONFIGURED_TURN_SERVERS___4"
-              >#define MAX_CONFIGURED_TURN_SERVERS 4</a
-            >
+            >#define MAX_CONFIGURED_TURN_SERVERS 4</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b></b>
@@ -334,8 +321,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_MAX_DISPLAY_NAME_LEN___32">
             <a class="permalink" href="#_define_MAX_DISPLAY_NAME_LEN___32"
-              >#define MAX_DISPLAY_NAME_LEN 32</a
-            >
+            >#define MAX_DISPLAY_NAME_LEN 32</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b></b>
@@ -352,14 +338,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_MAX_HOSTNAME_LABEL_LENGTH___63">
             <a class="permalink" href="#_define_MAX_HOSTNAME_LABEL_LENGTH___63"
-              >#define MAX_HOSTNAME_LABEL_LENGTH 63</a
-            >
+            >#define MAX_HOSTNAME_LABEL_LENGTH 63</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b
-              >Maximum bytes in an ASCII DNS label, excluding separators and
-              NUL.</b
-            >
+            #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b>Maximum
+              bytes in an ASCII DNS label, excluding separators and NUL.</b>
           </p>
           <p class="Pp">
             Definition at line <b>37</b> of file <b>common/limits.h</b>.
@@ -368,15 +351,13 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_MAX_HOSTNAME_LENGTH___253">
             <a class="permalink" href="#_define_MAX_HOSTNAME_LENGTH___253"
-              >#define MAX_HOSTNAME_LENGTH 253</a
-            >
+            >#define MAX_HOSTNAME_LENGTH 253</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b
-              >Maximum ASCII DNS hostname bytes, excluding the NUL and a
-              trailing root dot. Apply after IDNA conversion, not to UTF-8 input
-              bytes or codepoint counts.</b
-            >
+            #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b>Maximum
+              ASCII DNS hostname bytes, excluding the NUL and a trailing root
+              dot. Apply after IDNA conversion, not to UTF-8 input bytes or
+              codepoint counts.</b>
           </p>
           <p class="Pp">
             Definition at line <b>34</b> of file <b>common/limits.h</b>.
@@ -386,13 +367,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_MAX_SESSION_KEYS___32">
             <a class="permalink" href="#_define_MAX_SESSION_KEYS___32"
-              >#define MAX_SESSION_KEYS 32</a
-            >
+            >#define MAX_SESSION_KEYS 32</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b
-              >Maximum Ed25519 identity keys in one session create sequence.</b
-            >
+            #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b>Maximum
+              Ed25519 identity keys in one session create sequence.</b>
           </p>
           <p class="Pp">
             Definition at line <b>30</b> of file <b>common/limits.h</b>.
@@ -408,14 +387,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_MAX_SESSION_PARTICIPANTS___128">
             <a class="permalink" href="#_define_MAX_SESSION_PARTICIPANTS___128"
-              >#define MAX_SESSION_PARTICIPANTS 128</a
-            >
+            >#define MAX_SESSION_PARTICIPANTS 128</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b
-              >Maximum members supported by session storage, hosting and
-              elections.</b
-            >
+            #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b>Maximum
+              members supported by session storage, hosting and elections.</b>
           </p>
           <p class="Pp">
             Definition at line <b>27</b> of file <b>common/limits.h</b>.
@@ -439,15 +415,13 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_MAX_URL_LENGTH___4095">
             <a class="permalink" href="#_define_MAX_URL_LENGTH___4095"
-              >#define MAX_URL_LENGTH 4095</a
-            >
+            >#define MAX_URL_LENGTH 4095</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b
-              >Maximum normalized schemeless URL bytes, excluding NUL (includes
-              added http://). Explicit-scheme URLs parsed into allocated
-              components have no such fixed limit.</b
-            >
+            #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b>Maximum
+              normalized schemeless URL bytes, excluding NUL (includes added
+              http://). Explicit-scheme URLs parsed into allocated components
+              have no such fixed limit.</b>
           </p>
           <p class="Pp">
             Definition at line <b>45</b> of file <b>common/limits.h</b>.
@@ -456,8 +430,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_MEDIA_STREAM_URL_SIZE___8192">
             <a class="permalink" href="#_define_MEDIA_STREAM_URL_SIZE___8192"
-              >#define MEDIA_STREAM_URL_SIZE 8192</a
-            >
+            >#define MEDIA_STREAM_URL_SIZE 8192</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b></b>
@@ -474,14 +447,12 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_MEDIA_URL_CACHE_SIZE___2048">
             <a class="permalink" href="#_define_MEDIA_URL_CACHE_SIZE___2048"
-              >#define MEDIA_URL_CACHE_SIZE 2048</a
-            >
+            >#define MEDIA_URL_CACHE_SIZE 2048</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b
-              >yt-dlp cache capacities, including NUL; these are not URL parser
-              limits.</b
-            >
+            #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b>yt-dlp
+              cache capacities, including NUL; these are not URL parser
+              limits.</b>
           </p>
           <p class="Pp">
             Definition at line <b>49</b> of file <b>common/limits.h</b>.
@@ -490,13 +461,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_PORT_STRING_BUFFER_SIZE___6">
             <a class="permalink" href="#_define_PORT_STRING_BUFFER_SIZE___6"
-              >#define PORT_STRING_BUFFER_SIZE 6</a
-            >
+            >#define PORT_STRING_BUFFER_SIZE 6</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b
-              >Decimal TCP/UDP port storage (65535 plus NUL).</b
-            >
+            #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b>Decimal
+              TCP/UDP port storage (65535 plus NUL).</b>
           </p>
           <p class="Pp">
             Definition at line <b>21</b> of file <b>common/limits.h</b>.
@@ -506,14 +475,12 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_SESSION_ID_SIZE___16">
             <a class="permalink" href="#_define_SESSION_ID_SIZE___16"
-              >#define SESSION_ID_SIZE 16</a
-            >
+            >#define SESSION_ID_SIZE 16</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b
-              >Binary UUID width shared by discovery, participants, and session
-              identities.</b
-            >
+            #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b>Binary
+              UUID width shared by discovery, participants, and session
+              identities.</b>
           </p>
           <p class="Pp">
             Definition at line <b>24</b> of file <b>common/limits.h</b>.
@@ -572,8 +539,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_URL_BUFFER_SIZE___(">
             <a class="permalink" href="#_define_URL_BUFFER_SIZE___("
-              >#define URL_BUFFER_SIZE (<b>MAX_URL_LENGTH</b> + 1)</a
-            >
+            >#define URL_BUFFER_SIZE (<b>MAX_URL_LENGTH</b> + 1)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common/limits.h</b>&gt;<b></b>

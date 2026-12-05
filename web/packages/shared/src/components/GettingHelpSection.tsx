@@ -22,21 +22,18 @@ export function GettingHelpSection({
   headingText = "Getting help",
   headingClassName = "text-xl font-semibold text-cyan-300 mb-3",
 }: GettingHelpSectionProps) {
-  const completionsCmd =
-    modeExample === "<mode>"
-      ? `source <(ascii-chat --completions zsh 2>/dev/null)
+  const completionsCmd = modeExample === "<mode>"
+    ? `source <(ascii-chat --completions zsh 2>/dev/null)
 # Then: ascii-chat <tab> | ascii-chat --<tab> | ascii-chat server --<tab>`
-      : `source <(ascii-chat --completions zsh 2>/dev/null)`;
+    : `source <(ascii-chat --completions zsh 2>/dev/null)`;
 
-  const modeHelpCmd =
-    modeExample === "<mode>"
-      ? `ascii-chat <mode> --help`
-      : `ascii-chat ${modeExample} --help`;
+  const modeHelpCmd = modeExample === "<mode>"
+    ? `ascii-chat <mode> --help`
+    : `ascii-chat ${modeExample} --help`;
 
-  const modeHelpComment =
-    modeExample === "<mode>"
-      ? "# Get help for specific modes"
-      : `# Get help for ${modeExample} mode`;
+  const modeHelpComment = modeExample === "<mode>"
+    ? "# Get help for specific modes"
+    : `# Get help for ${modeExample} mode`;
 
   return (
     <div>

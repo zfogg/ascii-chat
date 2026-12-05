@@ -1,18 +1,18 @@
-#include <ascii-chat/tui/notice.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/crypto/key_identity/display.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/invitation.h>
-#include <libplatform/question.h>
+#include <ascii-chat/tui/notice.h>
+#include <ascii-chat/ui/help_menu.h>
+#include <ascii-chat/ui/popup.h>
+#include <ascii-chat/ui/text.h>
+#include <ascii-chat/util/time.h>
+#include <ascii-chat/util/utf8.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/keyboard.h>
-#include <stdatomic.h>
-#include <ascii-chat/common.h>
+#include <libplatform/question.h>
 #include <options/options.h>
-#include <ascii-chat/ui/popup.h>
-#include <ascii-chat/ui/help_menu.h>
-#include <ascii-chat/ui/text.h>
-#include <ascii-chat/util/utf8.h>
-#include <ascii-chat/util/time.h>
+#include <stdatomic.h>
 #include <string.h>
 
 static _Thread_local ui_prompt_kind_t g_prompt_kind = UI_PROMPT_CONFIRMATION;
@@ -181,9 +181,10 @@ typedef struct {
   int rendered_rows;
   char text[1];
   /**
-   * @brief This is the handoff point for notice snapshot. Callers fill `severity`, `unicode`, `color`, `started` before
-   * passing it on; consumers read the values during the operation and return ownership only where the member contract
-   * explicitly says they do.
+   * @brief This is the handoff point for notice snapshot. Callers fill
+   * `severity`, `unicode`, `color`, `started` before passing it on; consumers
+   * read the values during the operation and return ownership only where the
+   * member contract explicitly says they do.
    */
 } notice_snapshot_t;
 
@@ -465,9 +466,13 @@ void ui_notice_first_use_complete(const void *data) {
   asciichat_errno_scope_t scope = errno_scope_begin();
   FILE *marker = platform_fopen("first-use instructions", notice->text + notice->marker_offset, "w");
   if (!marker) {
-    log_warn("Could not save first-use instructions state; the notice may appear again: %s", notice->text + notice->marker_offset);
+    log_warn("Could not save first-use instructions state; the notice may "
+             "appear again: %s",
+             notice->text + notice->marker_offset);
   } else if (fclose(marker) != 0) {
-    log_warn("Could not finish saving first-use instructions state; the notice may appear again: %s", notice->text + notice->marker_offset);
+    log_warn("Could not finish saving first-use instructions state; the notice "
+             "may appear again: %s",
+             notice->text + notice->marker_offset);
   }
   errno_scope_end(scope, ASCIICHAT_ERRNO_DISMISSED);
 }

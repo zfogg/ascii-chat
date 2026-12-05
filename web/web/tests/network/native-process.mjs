@@ -5,7 +5,7 @@ const quotePowerShell = (value) => `'${String(value).replaceAll("'", "''")}'`;
 
 const argumentForStartProcess = (value) => {
   const text = String(value);
-  return /[\s\"]/.test(text) ? `\"${text.replaceAll('"', '\\"')}\"` : text;
+  return /[\s\"]/.test(text) ? `\"${text.replaceAll("\"", "\\\"")}\"` : text;
 };
 
 export function launchNative(binary, args, { cwd, env, log }) {
@@ -36,19 +36,20 @@ export function launchNative(binary, args, { cwd, env, log }) {
     .filter(([key, value]) => process.env[key] !== value)
     .map(([key, value]) => `$env:${key} = ${quotePowerShell(value)}`)
     .join("; ");
-  const clearAsciiChatEnvironment =
-    "Get-ChildItem Env: | Where-Object Name -like 'ASCII_CHAT_*' | Remove-Item";
+  const clearAsciiChatEnvironment = "Get-ChildItem Env: | Where-Object Name -like 'ASCII_CHAT_*' | Remove-Item";
   const pidFile = `${log}.pid`;
   const powershell = [
     "$ErrorActionPreference = 'Stop'",
     clearAsciiChatEnvironment,
     environment,
-    `$process = Start-Process -FilePath ${quotePowerShell(binary)} -ArgumentList @(${args
-      .map(argumentForStartProcess)
-      .map(quotePowerShell)
-      .join(
-        ",",
-      )}) -WorkingDirectory ${quotePowerShell(cwd)} -WindowStyle Hidden -PassThru`,
+    `$process = Start-Process -FilePath ${quotePowerShell(binary)} -ArgumentList @(${
+      args
+        .map(argumentForStartProcess)
+        .map(quotePowerShell)
+        .join(
+          ",",
+        )
+    }) -WorkingDirectory ${quotePowerShell(cwd)} -WindowStyle Hidden -PassThru`,
     `Set-Content -LiteralPath ${quotePowerShell(pidFile)} -Value $process.Id`,
     "Wait-Process -Id $process.Id",
     "$process.Refresh()",

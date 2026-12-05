@@ -2,16 +2,17 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define SHORTCUT_MAX_KEYS 3
 
-#include <ascii-chat/tui/shortcuts.h>
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/tui/shortcuts.h>
 typedef struct {
   keyboard_key_t keys[SHORTCUT_MAX_KEYS];
   tui_shortcut_t action;
   const char *label, *description;
   bool native, media;
   /**
-   * @brief Groups the callbacks and caller data for binding. The owner invokes these function pointers at lifecycle
-   * boundaries, so the referenced context must remain alive until registration is removed.
+   * @brief Groups the callbacks and caller data for binding. The owner invokes
+   * these function pointers at lifecycle boundaries, so the referenced context
+   * must remain alive until registration is removed.
    */
 } binding_t;
 static const binding_t bindings[] = {

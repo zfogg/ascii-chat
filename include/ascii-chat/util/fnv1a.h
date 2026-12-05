@@ -29,11 +29,13 @@ extern "C" {
 #endif
 
 // NOTE: This is a low-level hash utility. To avoid circular dependencies with
-// asciichat_errno.h and common.h, we don't log errors here. Invalid inputs return 0.
+// asciichat_errno.h and common.h, we don't log errors here. Invalid inputs
+// return 0.
 
 /* ============================================================================
  * FNV-1a Constants
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /** @brief FNV-1a 32-bit offset basis */
 #define FNV1A_32_OFFSET_BASIS 2166136261ULL
@@ -46,20 +48,22 @@ extern "C" {
 
 /* ============================================================================
  * Macros
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /** @brief FNV-1a 32-bit hash macro */
 #define FNV1A_INIT(hash) uint64_t hash = FNV1A_32_OFFSET_BASIS;
 
 /** @brief FNV-1a 32-bit hash macro for a single byte */
-#define FNV1A_32_HASH(hash, byte)                                            \
-  do {                                                                       \
-    (hash) = (((hash) ^ (uint64_t)(byte)) * FNV1A_32_PRIME) & FNV1A_32_MASK; \
+#define FNV1A_32_HASH(hash, byte)                                              \
+  do {                                                                         \
+    (hash) = (((hash) ^ (uint64_t)(byte)) * FNV1A_32_PRIME) & FNV1A_32_MASK;   \
   } while (0)
 
 /* ============================================================================
  * FNV-1a Hash Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Hash a byte array using FNV-1a
@@ -73,7 +77,8 @@ extern "C" {
  * @ingroup util
  */
 static inline uint32_t fnv1a_hash_bytes(const void *data, size_t len) {
-  // Return 0 for invalid input (no error logging to avoid circular dependencies)
+  // Return 0 for invalid input (no error logging to avoid circular
+  // dependencies)
   if (!data || len == 0) {
     return 0;
   }
@@ -101,7 +106,8 @@ static inline uint32_t fnv1a_hash_bytes(const void *data, size_t len) {
  * @ingroup util
  */
 static inline uint32_t fnv1a_hash_string(const char *str) {
-  // Return 0 for invalid input (no error logging to avoid circular dependencies)
+  // Return 0 for invalid input (no error logging to avoid circular
+  // dependencies)
   if (!str) {
     return 0;
   }

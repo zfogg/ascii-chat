@@ -1,17 +1,10 @@
 // TypeScript wrapper for Client WASM module
 // Provides type-safe interface to libasciichat client mode
 
-import type {
-  RuntimeValues,
-  ClientWasmBindings,
-  BrowserSessionBinding,
-} from "@ascii-chat/shared/wasm";
+import type { BrowserSessionBinding, ClientWasmBindings, RuntimeValues } from "@ascii-chat/shared/wasm";
 import { createWasmModule } from "@ascii-chat/shared/wasm";
 import { installPacketTypes, PacketType } from "@ascii-chat/shared/wasm";
-import {
-  publishBrowserError,
-  type BrowserErrorFrame,
-} from "../errors/errorBus";
+import { type BrowserErrorFrame, publishBrowserError } from "../errors/errorBus";
 
 export const BINARY_OPENPGP_KEY_PREFIX = "ascii-chat:openpgp-binary-base64:";
 
@@ -25,10 +18,10 @@ export async function readCryptoKeyFile(file: File): Promise<string> {
     // Binary OpenPGP packets are not UTF-8 text.
   }
   if (
-    text &&
-    (text.includes("-----BEGIN PGP ") ||
-      text.startsWith("ssh-ed25519 ") ||
-      text.includes("-----BEGIN OPENSSH PRIVATE KEY-----"))
+    text
+    && (text.includes("-----BEGIN PGP ")
+      || text.startsWith("ssh-ed25519 ")
+      || text.includes("-----BEGIN OPENSSH PRIVATE KEY-----"))
   ) {
     return text;
   }
@@ -82,8 +75,9 @@ export interface ClientCryptoOptions {
 
 /** Commit the peer's effective settings in C before notifying browser observers. */
 export function acceptRemoteRenderSettings(payload: Uint8Array): RuntimeValues {
-  if (!wasmModule || !clientSession)
+  if (!wasmModule || !clientSession) {
     throw new Error("Client engine is unavailable");
+  }
   const result = clientSession.process({ type: "settings-receive", payload });
   if (result.code) throwWasmError(result.code, "Invalid remote settings");
   if (!result.json) throw new Error("Cannot read effective remote settings");
@@ -124,11 +118,13 @@ export function packetTypeName(type: number): string {
 
 /** Read the native packet table from the owned WASM session. */
 export function getPacketTypes(): Record<string, number> {
-  if (!clientSession)
+  if (!clientSession) {
     throw new Error("Initialize the WASM client before reading packet types");
+  }
   const packetTypes = clientSession.packetTypes();
-  if (!packetTypes || typeof packetTypes !== "object")
+  if (!packetTypes || typeof packetTypes !== "object") {
     throw new Error("WASM session did not expose packet types");
+  }
   return { ...(packetTypes as Record<string, number>) };
 }
 
@@ -141,8 +137,7 @@ const pendingKeyParserRequests = new Map<
   { resolve: (result: Uint8Array) => void; reject: (error: Error) => void }
 >();
 let clientInitialized = false;
-let clientSession: InstanceType<ClientModule["ClientSessionBinding"]> | null =
-  null;
+let clientSession: InstanceType<ClientModule["ClientSessionBinding"]> | null = null;
 let clientInitialization: Promise<void> | null = null;
 
 export interface ClientInitOptions {
@@ -187,8 +182,9 @@ async function withClientCredentials<T>(
     expected: Uint8Array,
   ) => T,
 ): Promise<T> {
-  if (!wasmModule || !clientInitialized)
+  if (!wasmModule || !clientInitialized) {
     throw new Error("Initialize the WASM client before configuring crypto");
+  }
   const module = wasmModule;
   const password = new TextEncoder().encode(options.password ?? "");
   let identity: Uint8Array | undefined;
@@ -200,8 +196,9 @@ async function withClientCredentials<T>(
     expected = options.expectedServerPublicKeyText
       ? await validateSshPublicKey(options.expectedServerPublicKeyText)
       : undefined;
-    if (wasmModule !== module || !clientInitialized)
+    if (wasmModule !== module || !clientInitialized) {
       throw new Error("WASM client was closed while configuring crypto");
+    }
     return apply(
       module,
       password,
@@ -228,11 +225,12 @@ export async function configureClientCrypto(
         identity,
         expected,
       });
-      if (result.code)
+      if (result.code) {
         throwWasmError(
           result.code,
           "WASM rejected the configured crypto settings",
         );
+      }
     },
   );
 }
@@ -247,7 +245,9 @@ export async function validateSshPrivateKey(
       return await parseKeyInWorker("gpg-private", contents);
     } catch (error) {
       throw new Error(
-        `Invalid private key; expected an OpenSSH or unencrypted OpenPGP Ed25519 private key: ${error instanceof Error ? error.message : String(error)}`,
+        `Invalid private key; expected an OpenSSH or unencrypted OpenPGP Ed25519 private key: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
         { cause: error },
       );
     }
@@ -273,8 +273,8 @@ export async function validateSshPublicKey(
           );
         } catch (error) {
           if (
-            error instanceof Error &&
-            error.message.startsWith("This is a private key.")
+            error instanceof Error
+            && error.message.startsWith("This is a private key.")
           ) {
             throw error;
           }
@@ -291,9 +291,8 @@ function parseKeyInWorker(
   kind: "ssh-private" | "ssh-public" | "gpg-private" | "gpg-public",
   contents: string,
 ): Promise<Uint8Array> {
-  const worker =
-    keyParserWorker ??
-    new Worker(new URL("./cryptoKeyParser.worker.ts", import.meta.url), {
+  const worker = keyParserWorker
+    ?? new Worker(new URL("./cryptoKeyParser.worker.ts", import.meta.url), {
       type: "module",
     });
   keyParserWorker = worker;
@@ -314,14 +313,15 @@ function parseKeyInWorker(
       if (event.data.error) {
         // Failed parser attempts are expected while trying multiple key formats.
         pending.reject(new Error(event.data.error));
-      } else if (event.data.bytes)
+      } else if (event.data.bytes) {
         pending.resolve(new Uint8Array(event.data.bytes));
-      else pending.reject(new Error("SSH key parser returned no result"));
+      } else pending.reject(new Error("SSH key parser returned no result"));
     };
     worker.onerror = (event) => {
       const error = new Error(event.message || "SSH key parser worker failed");
-      for (const request of pendingKeyParserRequests.values())
+      for (const request of pendingKeyParserRequests.values()) {
         request.reject(error);
+      }
       pendingKeyParserRequests.clear();
       keyParserWorker?.terminate();
       keyParserWorker = null;
@@ -388,14 +388,18 @@ async function initializeClientWasm(options: ClientInitOptions): Promise<void> {
   const initialOptions: Record<string, number | string | boolean> = {};
   if (options.width !== undefined) initialOptions["width"] = options.width;
   if (options.height !== undefined) initialOptions["height"] = options.height;
-  if (options.stunServers?.length)
+  if (options.stunServers?.length) {
     initialOptions["stun_servers"] = options.stunServers.join(",");
-  if (options.turnServers?.length)
+  }
+  if (options.turnServers?.length) {
     initialOptions["turn_servers"] = options.turnServers.join(",");
-  if (options.turnUsername)
+  }
+  if (options.turnUsername) {
     initialOptions["turn_username"] = options.turnUsername;
-  if (options.turnCredential)
+  }
+  if (options.turnCredential) {
     initialOptions["turn_credential"] = options.turnCredential;
+  }
 
   const session = new wasmModule.ClientSessionBinding(initialOptions);
   if (!session.valid()) {
@@ -499,8 +503,9 @@ export type ClientEventResult = {
 export function processClientEvent(
   event: Record<string, unknown>,
 ): ClientEventResult {
-  if (!clientSession || !clientInitialized)
+  if (!clientSession || !clientInitialized) {
     throw new Error("WASM client session is not initialized");
+  }
   return clientSession.process(event) as ClientEventResult;
 }
 
@@ -519,22 +524,25 @@ export function configureBrowserCapabilities(capabilities: {
 export function processClientEvents(
   events: readonly Record<string, unknown>[],
 ): ClientEventResult[] {
-  if (!clientSession || !clientInitialized)
+  if (!clientSession || !clientInitialized) {
     throw new Error("WASM client session is not initialized");
+  }
   return clientSession.processBatch(events) as ClientEventResult[];
 }
 
 /** Drain pending native transport output through the session event ABI. */
 export function drainClientOutputs(): ClientEventResult {
-  if (!clientSession || !clientInitialized)
+  if (!clientSession || !clientInitialized) {
     throw new Error("WASM client session is not initialized");
+  }
   return clientSession.process({ type: "drain-outputs" }) as ClientEventResult;
 }
 
 /** Read native session state through the session event ABI. */
 export function snapshotClientSession(): ClientEventResult {
-  if (!clientSession || !clientInitialized)
+  if (!clientSession || !clientInitialized) {
     throw new Error("WASM client session is not initialized");
+  }
   return clientSession.process({ type: "snapshot" }) as ClientEventResult;
 }
 
@@ -591,9 +599,9 @@ export class BrowserSession {
     const credentials = { ...options };
     if (server) {
       delete credentials.expectedServerPublicKeyText;
-      if (options.allowedClientPublicKeyText)
-        credentials.expectedServerPublicKeyText =
-          options.allowedClientPublicKeyText;
+      if (options.allowedClientPublicKeyText) {
+        credentials.expectedServerPublicKeyText = options.allowedClientPublicKeyText;
+      }
     }
     return withClientCredentials(
       credentials,
@@ -666,8 +674,9 @@ export class BrowserSession {
     const packets: { flow: 0 | 1 | 2; packet: Uint8Array }[] = [];
     for (const output of response.quicOutputs ?? []) {
       if (!output.packet) continue;
-      if (output.flow < 0 || output.flow > 2)
+      if (output.flow < 0 || output.flow > 2) {
         throw new Error("Invalid QUIC rekey flow");
+      }
       packets.push({ flow: output.flow as 0 | 1 | 2, packet: output.packet });
     }
     return packets;
@@ -688,8 +697,9 @@ export class BrowserSession {
       packet,
     }) as { code: number; packet: Uint8Array; sequence: bigint };
     if (result.code) {
-      if (operation === "open" && delivery === 1)
+      if (operation === "open" && delivery === 1) {
         throw new Error(`QUIC packet ${operation} failed (${result.code})`);
+      }
       throwWasmError(result.code, `QUIC packet ${operation} failed`);
     }
     return { packet: result.packet, sequence: result.sequence };
@@ -766,19 +776,22 @@ export function validateReceivedFrame(
   originalSize: number,
 ): Uint8Array {
   if (
-    !bytes.length ||
-    bytes.length > 16 * 1024 * 1024 ||
-    !Number.isSafeInteger(originalSize) ||
-    originalSize <= 0 ||
-    originalSize > 16 * 1024 * 1024 ||
-    metadata.length > 275
-  )
+    !bytes.length
+    || bytes.length > 16 * 1024 * 1024
+    || !Number.isSafeInteger(originalSize)
+    || originalSize <= 0
+    || originalSize > 16 * 1024 * 1024
+    || metadata.length > 275
+  ) {
     throw new Error("Received frame allocation exceeds byte budget");
+  }
   const compressed = (flags & 2) !== 0;
-  if (!compressed && bytes.length !== originalSize)
+  if (!compressed && bytes.length !== originalSize) {
     throw new Error("Uncompressed frame size mismatch");
-  if (!wasmModule || !clientSession)
+  }
+  if (!wasmModule || !clientSession) {
     throw new Error("Client frame validator is unavailable");
+  }
   const result = clientSession.process({
     type: "frame-validate",
     encoded: bytes,
@@ -790,13 +803,14 @@ export function validateReceivedFrame(
     originalSize,
   });
   const resultCode = result.code ?? 0;
-  if (resultCode !== 0)
+  if (resultCode !== 0) {
     throwWasmError(
       resultCode,
       result.decodeFailed
         ? "Decompressed ASCII frame size mismatch"
         : "Invalid received rendered frame",
     );
+  }
   if (!result.bytes) throw new Error("WASM frame validator returned no bytes");
   return result.bytes;
 }

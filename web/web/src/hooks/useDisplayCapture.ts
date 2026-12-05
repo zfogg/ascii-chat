@@ -1,10 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 interface Options {
   onStart: (stream: MediaStream, current: () => boolean) => Promise<unknown>;
@@ -26,8 +20,7 @@ export function useDisplayCapture(options: Options) {
   const [active, setActive] = useState(false);
   const [revision, setRevision] = useState(0);
   const [selecting, setSelecting] = useState(false);
-  const supported =
-    typeof navigator.mediaDevices?.getDisplayMedia === "function";
+  const supported = typeof navigator.mediaDevices?.getDisplayMedia === "function";
 
   const release = useCallback(() => {
     generation.current++;
@@ -72,8 +65,9 @@ export function useDisplayCapture(options: Options) {
         return;
       }
       const video = selected.getVideoTracks()[0];
-      if (!video || video.readyState !== "live")
+      if (!video || video.readyState !== "live") {
         throw new Error("No live display video was selected");
+      }
       const previous = stream.current;
       stream.current = selected;
       video.addEventListener(
@@ -90,15 +84,17 @@ export function useDisplayCapture(options: Options) {
           () => request === generation.current && mounted.current,
         );
       } finally {
-        if (previous)
+        if (previous) {
           owned.current.get(previous)?.forEach((track) => track.stop());
+        }
       }
       if (request !== generation.current || !mounted.current) {
         owned.current.get(selected)?.forEach((track) => track.stop());
         return;
       }
-      if (started === false || video.readyState !== "live")
+      if (started === false || video.readyState !== "live") {
         throw new Error("Display capture could not start");
+      }
       setRevision((value) => value + 1);
       setActive(true);
     } catch (error) {
@@ -109,11 +105,12 @@ export function useDisplayCapture(options: Options) {
       } else selected?.getTracks().forEach((track) => track.stop());
       if (
         !(
-          error instanceof DOMException &&
-          (error.name === "NotAllowedError" || error.name === "AbortError")
+          error instanceof DOMException
+          && (error.name === "NotAllowedError" || error.name === "AbortError")
         )
-      )
+      ) {
         callbacks.current.setError(`Failed to share screen: ${String(error)}`);
+      }
     } finally {
       if (request === generation.current && mounted.current) {
         pending.current = false;

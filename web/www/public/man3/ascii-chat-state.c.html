@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>state.c(3)</title>
   </head>
@@ -124,13 +124,11 @@
             <br />
             Run election algorithm and transition to ELECTION_COMPLETE.
             <b>asciichat_error_t</b> <b>consensus_state_store_election</b> (<b
-              >consensus_state_t</b
-            >
+            >consensus_state_t</b>
             *state, int best_idx, int backup_idx)
             <br />
             <b>asciichat_error_t</b> <b>consensus_state_reset_to_idle</b> (<b
-              >consensus_state_t</b
-            >
+            >consensus_state_t</b>
             *state)
             <br />
             Transition back to IDLE from ELECTION_COMPLETE.
@@ -170,8 +168,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Ring consensus state machine implementation.</p>
         <p class="Pp"></p>
@@ -181,14 +178,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_">
-            <a class="permalink" href="#typedef_struct_"
-              >typedef struct <b>consensus_state</b> <b>consensus_state_t</b></a
-            >
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >consensus_state</b> <b>consensus_state_t</b></a>
           </h2>
           <p class="Pp">
             State machine instance. Opaque consensus state machine handle.
@@ -198,14 +193,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> consensus_state_add_metrics (<b
-              >consensus_state_t</b
-            >
+            >consensus_state_t</b>
             * state, const participant_metrics_t * metrics)
           </h2>
           <p class="Pp">
@@ -271,8 +264,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> consensus_state_collection_complete (<b
-              >consensus_state_t</b
-            >
+            >consensus_state_t</b>
             * state)
           </h2>
           <p class="Pp">
@@ -326,8 +318,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> consensus_state_compute_election (<b
-              >consensus_state_t</b
-            >
+            >consensus_state_t</b>
             * state)
           </h2>
           <p class="Pp">
@@ -453,9 +444,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_consensus_state_destroy_(">
             <a class="permalink" href="#void_consensus_state_destroy_("
-              >void consensus_state_destroy (<b>consensus_state_t</b> *
-              state)</a
-            >
+            >void consensus_state_destroy (<b>consensus_state_t</b> * state)</a>
           </h2>
           <p class="Pp">Destroy state machine and free resources.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -700,9 +689,8 @@
             <a
               class="permalink"
               href="#int_consensus_state_get_metrics_count_(const_"
-              >int consensus_state_get_metrics_count (const
-              <b>consensus_state_t</b> * state)</a
-            >
+            >int consensus_state_get_metrics_count (const
+              <b>consensus_state_t</b> * state)</a>
           </h2>
           <p class="Pp">Get count of metrics collected in current round.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -766,8 +754,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> consensus_state_reset_to_idle (<b
-              >consensus_state_t</b
-            >
+            >consensus_state_t</b>
             * state)
           </h2>
           <p class="Pp">
@@ -814,8 +801,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> consensus_state_start_collection (<b
-              >consensus_state_t</b
-            >
+            >consensus_state_t</b>
             * state)
           </h2>
           <p class="Pp">
@@ -866,8 +852,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> consensus_state_store_election (<b
-              >consensus_state_t</b
-            >
+            >consensus_state_t</b>
             * state, int best, int backup)
           </h2>
           <p class="Pp">

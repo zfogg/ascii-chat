@@ -1,4 +1,4 @@
-import { Heading, CodeBlock } from "@ascii-chat/shared/components";
+import { CodeBlock, Heading } from "@ascii-chat/shared/components";
 
 export default function SelfHostingSection() {
   return (
@@ -10,9 +10,8 @@ export default function SelfHostingSection() {
         🏗️ Running Your Own ACDS Server
       </Heading>
       <p className="leading-relaxed mb-4 text-base md:text-lg">
-        You can run a private ACDS server for your organization. Third-party
-        ACDS servers require clients to explicitly configure your public key via
-        the{" "}
+        You can run a private ACDS server for your organization. Third-party ACDS servers require clients to explicitly
+        configure your public key via the{" "}
         <code className="bg-gray-800 px-1 rounded">
           --discovery-service-key
         </code>{" "}
@@ -36,10 +35,9 @@ ascii-chat session-name \\
       </CodeBlock>
       <br />
       <p className="leading-relaxed mb-4 text-base md:text-lg">
-        <strong>Important:</strong> You should share the public key with
-        ascii-chatters in a safe way. We recommend pre-sharing them safely
-        somehow or hosting them on a website at a domain you control and serving
-        them over HTTPS like we do.
+        <strong>Important:</strong>{" "}
+        You should share the public key with ascii-chatters in a safe way. We recommend pre-sharing them safely somehow
+        or hosting them on a website at a domain you control and serving them over HTTPS like we do.
       </p>
     </section>
   );

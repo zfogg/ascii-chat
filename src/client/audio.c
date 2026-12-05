@@ -1,14 +1,15 @@
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 
-#include <ascii-chat/audio/limits.h>
-#include <ascii-chat/otel.h>
 #include "connection_internal.h"
+#include <ascii-chat/audio/limits.h>
 #include <ascii-chat/network/errors.h>
+#include <ascii-chat/otel.h>
 /**
  * @file client/audio.c
  * @ingroup client_audio
- * @brief 🔊 Client audio management: capture thread, sample processing, and playback coordination
+ * @brief 🔊 Client audio management: capture thread, sample processing, and
+ * playback coordination
  *
  * The audio system implements a dual-thread architecture:
  * - **Capture Thread**: Records microphone input and transmits to server
@@ -78,13 +79,13 @@
  * @date 2025
  */
 
+#include "../main.h" // Global exit API
 #include "audio.h"
 #include "capture.h"
+#include "main.h"
+#include "server.h"
 #include <ascii-chat/audio/analysis.h>
 #include <ascii-chat/media/source.h>
-#include "main.h"
-#include "../main.h" // Global exit API
-#include "server.h"
 #include <ascii-chat/util/fps.h>
 #include <ascii-chat/util/thread.h>
 #include <ascii-chat/util/time.h> // For timing instrumentation
@@ -94,25 +95,26 @@
 #include <ascii-chat/audio/client_pipeline.h> // Unified audio processing pipeline
 #include <ascii-chat/audio/wav_writer.h>      // WAV file dumping for debugging
 #include <ascii-chat/common.h>
-#include <options/options.h>
-#include <options/rcu.h>        // For RCU-based options access
 #include <libplatform/system.h> // For platform_memcpy
+#include <options/options.h>
+#include <options/rcu.h> // For RCU-based options access
 
-#include <libplatform/atomic.h>
 #include <ascii-chat/debug/named.h> // For NAMED_REGISTER_ATOMIC macro
-#include <string.h>
+#include <libplatform/atomic.h>
 #include <math.h>
+#include <string.h>
 
-#include <libplatform/compiler.h>
-#include <libplatform/system.h>
-#include <libplatform/filesystem.h>
-#include <libplatform/terminal.h>
 #include <ascii-chat/common/sync.h>
 #include <ascii-chat/thread_pool.h>
+#include <libplatform/compiler.h>
+#include <libplatform/filesystem.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
 
 /* ============================================================================
  * Audio System State
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Global audio context for PortAudio operations
@@ -137,7 +139,8 @@ static lifecycle_t g_audio_client_init_lc = LIFECYCLE_INIT;
 
 /* ============================================================================
  * Audio Debugging - WAV File Dumpers
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /** WAV writer for raw captured audio (before processing) */
 static wav_writer_t *g_wav_capture_raw = NULL;
@@ -159,11 +162,13 @@ static bool audio_dump_directory(char *directory, size_t capacity) {
 
 /* ============================================================================
  * Audio Capture Thread Management
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /* ============================================================================
  * Async Audio Packet Queue (decouples capture from network I/O)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Queue an audio packet for async sending (non-blocking)
@@ -236,7 +241,8 @@ static void *audio_sender_thread_func(void *arg) {
   while (!atomic_load_bool(&connection->audio_sender_should_exit)) {
     mutex_lock(&connection->audio_send_queue_mutex);
 
-    // Wait for packet or exit signal (cond_wait re-acquires mutex before returning)
+    // Wait for packet or exit signal (cond_wait re-acquires mutex before
+    // returning)
     while (connection->audio_send_queue_head == connection->audio_send_queue_tail && !atomic_load_bool(&connection->audio_sender_should_exit)) {
       cond_wait(&connection->audio_send_queue_cond, &connection->audio_send_queue_mutex);
     }
@@ -261,7 +267,8 @@ static void *audio_sender_thread_func(void *arg) {
     mutex_unlock(&connection->audio_send_queue_mutex);
     ASCII_OTEL_SCOPE_PARENT(CLIENT_AUDIO_SEND, &packet.telemetry_context);
 
-    // Send packet (may block on network I/O - that's OK, we're not in capture thread)
+    // Send packet (may block on network I/O - that's OK, we're not in capture
+    // thread)
     asciichat_errno_scope_t send_scope = errno_scope_begin();
     uint64_t network_send_audio_start_ns = time_get_ns();
     asciichat_error_t send_result = threaded_send_audio_opus_batch(connection, packet.data, packet.size, packet.frame_sizes, packet.frame_count);
@@ -317,7 +324,8 @@ asciichat_error_t audio_sender_init(client_connection_t *connection) {
     return ERROR_THREAD;
   acip_transport_t *transport = atomic_ptr_load(&connection->transport);
   if (transport && transport->outbound) {
-    // Admission copies bounded audio into the transport queue without socket I/O.
+    // Admission copies bounded audio into the transport queue without socket
+    // I/O.
     connection->audio_send_direct = true;
     atomic_store_bool(&connection->audio_sender_exited, true);
     return client_connection_checkpoint("audio-sender");
@@ -366,14 +374,16 @@ void audio_sender_finalize(client_connection_t *connection) {
 
 /* ============================================================================
  * Audio Processing Constants
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /** Audio volume boost multiplier for received samples */
 #define AUDIO_VOLUME_BOOST 1.0f // No boost/attenuation
 
 /* ============================================================================
  * Audio Processing Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * Process received audio samples from server
@@ -426,11 +436,13 @@ void audio_process_received_samples(client_connection_t *connection, const float
     }
   }
 
-  // Copy samples to playback buffer (no processing needed - mixer already handled clipping)
+  // Copy samples to playback buffer (no processing needed - mixer already
+  // handled clipping)
   float audio_buffer[AUDIO_OPUS_MAX_DECODE_SAMPLES * AUDIO_CHANNELS];
   memcpy(audio_buffer, samples, (size_t)num_samples * sizeof(float));
 
-  // DEBUG: Log what we're writing to playback buffer (with first 4 samples to verify audio integrity)
+  // DEBUG: Log what we're writing to playback buffer (with first 4 samples to
+  // verify audio integrity)
   int recv_count = ++connection->audio_receive_count;
   if (recv_count <= 10 || recv_count % 50 == 0) {
     float peak = 0.0f;
@@ -439,14 +451,17 @@ void audio_process_received_samples(client_connection_t *connection, const float
       if (abs_val > peak)
         peak = abs_val;
     }
-    log_debug("CLIENT AUDIO RECV #%d: %d samples, RMS=%.6f, Peak=%.6f, first4=[%.4f,%.4f,%.4f,%.4f]", recv_count, num_samples, received_rms, peak, num_samples > 0 ? samples[0] : 0.0f,
-              num_samples > 1 ? samples[1] : 0.0f, num_samples > 2 ? samples[2] : 0.0f, num_samples > 3 ? samples[3] : 0.0f);
+    log_debug("CLIENT AUDIO RECV #%d: %d samples, RMS=%.6f, Peak=%.6f, "
+              "first4=[%.4f,%.4f,%.4f,%.4f]",
+              recv_count, num_samples, received_rms, peak, num_samples > 0 ? samples[0] : 0.0f, num_samples > 1 ? samples[1] : 0.0f, num_samples > 2 ? samples[2] : 0.0f,
+              num_samples > 3 ? samples[3] : 0.0f);
   }
 
   // Submit to playback system (goes to jitter buffer and speakers)
-  // NOTE: AEC3's AnalyzeRender is called in output_callback() when audio actually plays,
-  // NOT here. The jitter buffer adds 50-100ms delay, so calling AnalyzeRender here
-  // would give AEC3 the wrong timing and break echo cancellation.
+  // NOTE: AEC3's AnalyzeRender is called in output_callback() when audio
+  // actually plays, NOT here. The jitter buffer adds 50-100ms delay, so calling
+  // AnalyzeRender here would give AEC3 the wrong timing and break echo
+  // cancellation.
   audio_write_samples(connection->audio_context, audio_buffer, num_samples);
 
   // Log latency after writing to playback buffer
@@ -463,7 +478,8 @@ void audio_process_received_samples(client_connection_t *connection, const float
 
 /* ============================================================================
  * Audio Capture Thread Implementation
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * Main audio capture thread function
@@ -491,11 +507,13 @@ static void *audio_capture_thread_func(void *arg) {
 
   log_debug("Audio capture thread started");
 
-  // FPS tracking for audio capture thread (tracking Opus frames, ~50 FPS at 20ms per frame)
+  // FPS tracking for audio capture thread (tracking Opus frames, ~50 FPS at
+  // 20ms per frame)
   fps_t fps_tracker = {0};
   bool fps_tracker_initialized = false;
   if (!fps_tracker_initialized) {
-    fps_init(&fps_tracker, 25, "AUDIO_TX"); // Two 20 ms Opus frames per network batch.
+    fps_init(&fps_tracker, 25,
+             "AUDIO_TX"); // Two 20 ms Opus frames per network batch.
     fps_tracker_initialized = true;
   }
 
@@ -516,7 +534,8 @@ static void *audio_capture_thread_func(void *arg) {
   int batch_send_count = 0;
   int timeout_flush_count = 0;
 
-// Opus frame size: OPUS_FRAME_SAMPLES samples = 20ms @ 48kHz (must match pipeline config)
+// Opus frame size: OPUS_FRAME_SAMPLES samples = 20ms @ 48kHz (must match
+// pipeline config)
 #define OPUS_MAX_PACKET_SIZE 500 // Max Opus packet size
 
   // Read enough samples per iteration to drain faster than we fill
@@ -530,7 +549,9 @@ static void *audio_capture_thread_func(void *arg) {
   int opus_frame_samples_collected = 0;
 
   // Batch buffer for multiple Opus frames - send all at once to reduce blocking
-#define BATCH_TIMEOUT_NS (320LL * NS_PER_MS_INT) // Flush at most sixteen 20 ms Opus frames (bounded 320 ms latency)
+#define BATCH_TIMEOUT_NS \
+  (320LL * NS_PER_MS_INT) // Flush at most sixteen 20 ms Opus frames (bounded
+                          // 320 ms latency)
   uint8_t batch_buffer[MAX_BATCH_FRAMES * OPUS_MAX_PACKET_SIZE];
   uint16_t batch_frame_sizes[MAX_BATCH_FRAMES];
   int batch_frame_count = 0;
@@ -556,7 +577,8 @@ static void *audio_capture_thread_func(void *arg) {
     // Check how many samples are available in the ring buffer
     size_t available = audio_ring_buffer_available_read(connection->audio_context->capture_buffer);
     if (available <= 0) {
-      // Flush partial batch before sleeping (prevent starvation during idle periods)
+      // Flush partial batch before sleeping (prevent starvation during idle
+      // periods)
       if (batch_has_data && batch_frame_count > 0) {
         uint64_t now_ns = time_get_ns();
         uint64_t elapsed_ns = time_elapsed_ns(batch_start_time_ns, now_ns);
@@ -580,8 +602,9 @@ static void *audio_capture_thread_func(void *arg) {
     }
 
     ASCII_OTEL_SCOPE(CLIENT_AUDIO_CAPTURE);
-    // Read as many samples as possible (up to CAPTURE_READ_SIZE) to drain faster
-    // This prevents buffer overflow when processing is slower than capture
+    // Read as many samples as possible (up to CAPTURE_READ_SIZE) to drain
+    // faster This prevents buffer overflow when processing is slower than
+    // capture
     int to_read = (int)((available < CAPTURE_READ_SIZE) ? available : CAPTURE_READ_SIZE);
 
     uint64_t audio_read_samples_start_ns = time_get_ns();
@@ -642,8 +665,9 @@ static void *audio_capture_thread_func(void *arg) {
       }
       float rms = sqrtf(sum_squares / (samples_read > 10 ? 10 : samples_read));
       if (read_count <= 5 || read_count % 20 == 0) {
-        log_debug("Audio capture read #%d: available=%d, samples_read=%d, first=[%.6f,%.6f,%.6f], RMS=%.6f", read_count, available, samples_read, samples_read > 0 ? audio_buffer[0] : 0.0f,
-                  samples_read > 1 ? audio_buffer[1] : 0.0f, samples_read > 2 ? audio_buffer[2] : 0.0f, rms);
+        log_debug("Audio capture read #%d: available=%d, samples_read=%d, "
+                  "first=[%.6f,%.6f,%.6f], RMS=%.6f",
+                  read_count, available, samples_read, samples_read > 0 ? audio_buffer[0] : 0.0f, samples_read > 1 ? audio_buffer[1] : 0.0f, samples_read > 2 ? audio_buffer[2] : 0.0f, rms);
       }
 
       // Track sent samples for analysis
@@ -671,7 +695,8 @@ static void *audio_capture_thread_func(void *arg) {
 
         // Do we have a complete frame?
         if (opus_frame_samples_collected >= (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS)) {
-          // Process through pipeline: AEC, filters, AGC, noise gate, Opus encode
+          // Process through pipeline: AEC, filters, AGC, noise gate, Opus
+          // encode
           uint8_t opus_packet[OPUS_MAX_PACKET_SIZE];
 
           uint64_t opus_encode_start_ns = time_get_ns();
@@ -725,7 +750,8 @@ static void *audio_capture_thread_func(void *arg) {
         }
       }
 
-      // Queue batch for async sending (non-blocking - sender thread handles network I/O)
+      // Queue batch for async sending (non-blocking - sender thread handles
+      // network I/O)
       if (batch_frame_count >= MAX_BATCH_FRAMES || (batch_frame_count > 0 && time_get_ns() - batch_start_time_ns >= BATCH_TIMEOUT_NS)) {
         batch_send_count++;
 
@@ -781,8 +807,9 @@ static void *audio_capture_thread_func(void *arg) {
         log_debug("  encode avg=%s max=%s, queue avg=%s max=%s", avg_encode_str, max_encode_str, avg_queue_str, max_queue_str);
       }
 
-      // Check if we have a partial batch that's been waiting too long (time-based flush)
-      // This prevents batches from sitting indefinitely when audio capture is irregular
+      // Check if we have a partial batch that's been waiting too long
+      // (time-based flush) This prevents batches from sitting indefinitely when
+      // audio capture is irregular
       if (batch_has_data && batch_frame_count > 0) {
         uint64_t now_ns = time_get_ns();
         uint64_t elapsed_ns = time_elapsed_ns(batch_start_time_ns, now_ns);
@@ -807,9 +834,10 @@ static void *audio_capture_thread_func(void *arg) {
         }
       }
 
-      // Yield to reduce CPU usage - audio arrives at ~20ms per Opus frame (OPUS_FRAME_SAMPLES samples @ 48kHz)
-      // Without sleep, thread spins at 90-100% CPU constantly checking for new samples
-      // Even 1ms sleep reduces CPU usage from 90% to <10% with minimal latency impact
+      // Yield to reduce CPU usage - audio arrives at ~20ms per Opus frame
+      // (OPUS_FRAME_SAMPLES samples @ 48kHz) Without sleep, thread spins at
+      // 90-100% CPU constantly checking for new samples Even 1ms sleep reduces
+      // CPU usage from 90% to <10% with minimal latency impact
       platform_sleep_us(1 * US_PER_MS_INT); // 1ms
     } else {
       // Track loop time even when no samples processed
@@ -847,7 +875,8 @@ static void *audio_capture_thread_func(void *arg) {
 
 /* ============================================================================
  * Public Interface Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * Initialize audio subsystem
@@ -947,7 +976,8 @@ asciichat_error_t audio_connection_init(client_connection_t *connection) {
   pipeline_config.flags.highpass = true;        // ENABLE: remove rumble and low-frequency feedback
   pipeline_config.flags.lowpass = false;        // DISABLED: preserve high-frequency content
 
-  // Applied before streams start; actual underflows increase this bounded target.
+  // Applied before streams start; actual underflows increase this bounded
+  // target.
   audio_ring_buffer_set_jitter_target(connection->audio_context->playback_buffer, (uint32_t)pipeline_config.jitter_margin_ms * 48 * AUDIO_CHANNELS);
 
   log_debug("About to create audio pipeline...");
@@ -960,12 +990,14 @@ asciichat_error_t audio_connection_init(client_connection_t *connection) {
   log_debug("Audio pipeline created: %d Hz sample rate, %d bps bitrate", pipeline_config.sample_rate, pipeline_config.opus_bitrate);
 
   // Associate pipeline with audio context for echo cancellation
-  // The audio output callback will feed playback samples directly to AEC3 from the speaker output,
-  // ensuring proper timing synchronization (not from the decode path 50-100ms earlier)
+  // The audio output callback will feed playback samples directly to AEC3 from
+  // the speaker output, ensuring proper timing synchronization (not from the
+  // decode path 50-100ms earlier)
   audio_set_pipeline(connection->audio_context, (void *)connection->audio_pipeline);
 
   // Audio streams start from protocol_start_connection() after the network
-  // connection succeeds, so local media playback does not advance while dialing.
+  // connection succeeds, so local media playback does not advance while
+  // dialing.
 
   return 0;
 }
@@ -996,8 +1028,9 @@ int audio_start_thread(client_connection_t *connection) {
     return 0;
   }
 
-  // Note: STREAM_START for audio was already sent by protocol_start_connection()
-  // No need to send it again here - the protocol layer handles sending combined stream types
+  // Note: STREAM_START for audio was already sent by
+  // protocol_start_connection() No need to send it again here - the protocol
+  // layer handles sending combined stream types
 
   // Start audio capture thread
   atomic_store_bool(&connection->audio_capture_thread_exited, false);
@@ -1039,10 +1072,11 @@ void audio_stop_thread(client_connection_t *connection) {
   log_debug("[AUDIO_STOP] Worker thread stop signal sent");
 
   // Signal audio sender thread to exit first.
-  // This must happen before thread_pool_stop_all() is called, otherwise the sender
-  // thread will be stuck in cond_wait() and thread_pool_stop_all() will hang forever.
-  // The sender thread uses a condition variable to wait for packets - we must wake it up.
-  // NOTE: Only do this if audio_sender_init() was actually called
+  // This must happen before thread_pool_stop_all() is called, otherwise the
+  // sender thread will be stuck in cond_wait() and thread_pool_stop_all() will
+  // hang forever. The sender thread uses a condition variable to wait for
+  // packets - we must wake it up. NOTE: Only do this if audio_sender_init() was
+  // actually called
   if (lifecycle_is_initialized(&connection->audio_send_queue_lc)) {
     log_debug("[AUDIO_STOP] Signaling audio sender thread to exit");
     atomic_store_bool(&connection->audio_sender_should_exit, true);
@@ -1053,8 +1087,9 @@ void audio_stop_thread(client_connection_t *connection) {
 
     // Wait for audio sender thread to exit gracefully
     // This must complete before thread_pool_stop_all() to prevent deadlock
-    // CRITICAL: Longer timeout to ensure thread completes any in-flight send operations
-    // Network operations can block for 10-50ms, so we need to wait longer
+    // CRITICAL: Longer timeout to ensure thread completes any in-flight send
+    // operations Network operations can block for 10-50ms, so we need to wait
+    // longer
     int wait_count = 0;
     log_debug("[AUDIO_STOP] Waiting for sender thread to exit, max 500ms");
     while (wait_count < 50 && !atomic_load_bool(&connection->audio_sender_exited)) {
@@ -1063,27 +1098,34 @@ void audio_stop_thread(client_connection_t *connection) {
     }
 
     if (!atomic_load_bool(&connection->audio_sender_exited)) {
-      log_warn("[AUDIO_STOP] Audio sender thread not responding after 500ms - will be joined by thread pool");
+      log_warn("[AUDIO_STOP] Audio sender thread not responding after 500ms - "
+               "will be joined by thread pool");
     } else {
       log_debug("[AUDIO_STOP] Sender thread exited successfully");
     }
   } else {
-    log_debug("[AUDIO_STOP] Audio sender was never initialized (connection failed), skipping sender shutdown");
+    log_debug("[AUDIO_STOP] Audio sender was never initialized (connection "
+              "failed), skipping sender shutdown");
   }
 
-  log_debug("[AUDIO_STOP] Checking if capture thread was created: g_audio_capture_thread_created=%d", connection->audio_capture_thread_created);
+  log_debug("[AUDIO_STOP] Checking if capture thread was created: "
+            "g_audio_capture_thread_created=%d",
+            connection->audio_capture_thread_created);
   if (!THREAD_IS_CREATED(connection->audio_capture_thread_created)) {
-    log_debug("[AUDIO_STOP] Capture thread was not created, committing lifecycle and returning");
+    log_debug("[AUDIO_STOP] Capture thread was not created, committing "
+              "lifecycle and returning");
     log_debug("[AUDIO_STOP] Lifecycle committed, returning");
     return;
   }
   log_debug("[AUDIO_STOP] Capture thread was created, waiting for it to exit");
 
-  // Note: We don't call signal_exit() here because that's for global shutdown only
-  // The audio capture thread checks server_connection_is_active() to detect connection loss
+  // Note: We don't call signal_exit() here because that's for global shutdown
+  // only The audio capture thread checks server_connection_is_active() to
+  // detect connection loss
 
   // Wait for thread to exit gracefully
-  // Threads check should_exit() every 1-5ms, so timeout can be much shorter than 500ms
+  // Threads check should_exit() every 1-5ms, so timeout can be much shorter
+  // than 500ms
   int wait_count2 = 0;
   log_debug("[AUDIO_STOP] Waiting for capture thread to exit, max 50ms");
   while (wait_count2 < 5 && !atomic_load_bool(&connection->audio_capture_thread_exited)) {
@@ -1092,7 +1134,8 @@ void audio_stop_thread(client_connection_t *connection) {
   }
 
   if (!atomic_load_bool(&connection->audio_capture_thread_exited)) {
-    log_warn("[AUDIO_STOP] Audio capture thread not responding - will be joined by thread pool");
+    log_warn("[AUDIO_STOP] Audio capture thread not responding - will be "
+             "joined by thread pool");
   } else {
     log_debug("[AUDIO_STOP] Capture thread exited successfully");
   }
@@ -1131,24 +1174,29 @@ void audio_cleanup() {
 
   // Stop audio stream before destroying pipeline to prevent race condition.
   // PortAudio may invoke the callback one more time after we request stop.
-  // We need to clear the pipeline pointer first so the callback can't access freed memory.
+  // We need to clear the pipeline pointer first so the callback can't access
+  // freed memory.
   if (g_audio_context.initialized) {
     audio_stop_duplex(&g_audio_context);
   }
 
   // Clear the pipeline pointer from audio context BEFORE destroying pipeline
-  // This prevents any lingering PortAudio callbacks from trying to access freed memory
+  // This prevents any lingering PortAudio callbacks from trying to access freed
+  // memory
   audio_set_pipeline(&g_audio_context, NULL);
   audio_terminate_portaudio_final();
 
   // Sleep to allow CoreAudio threads to finish executing callbacks.
-  // On macOS, CoreAudio's internal threads may continue running after Pa_StopStream() returns.
-  // The duplex_callback may still be in-flight on other threads. Even after we set the pipeline
-  // pointer to NULL, a CoreAudio thread may have already cached the pointer before the assignment.
-  // This sleep ensures all in-flight callbacks have fully completed before we destroy the pipeline.
-  // WORKAROUND: Skip sleep during shutdown (process is exiting anyway)
-  // 500ms is sufficient on macOS for CoreAudio's internal thread pool to completely wind down.
-  // platform_sleep_us(500 * US_PER_MS_INT); // 500ms - macOS CoreAudio needs time to shut down all threads
+  // On macOS, CoreAudio's internal threads may continue running after
+  // Pa_StopStream() returns. The duplex_callback may still be in-flight on
+  // other threads. Even after we set the pipeline pointer to NULL, a CoreAudio
+  // thread may have already cached the pointer before the assignment. This
+  // sleep ensures all in-flight callbacks have fully completed before we
+  // destroy the pipeline. WORKAROUND: Skip sleep during shutdown (process is
+  // exiting anyway) 500ms is sufficient on macOS for CoreAudio's internal
+  // thread pool to completely wind down. platform_sleep_us(500 *
+  // US_PER_MS_INT); // 500ms - macOS CoreAudio needs time to shut down all
+  // threads
 
   // Close WAV dumpers
   if (g_wav_capture_raw) {

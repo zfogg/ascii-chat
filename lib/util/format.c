@@ -1,12 +1,13 @@
 /**
  * @file util/format.c
  * @ingroup util
- * @brief 📊 Byte size formatting utilities for human-readable output (B, KB, MB, GB, TB, PB, EB)
+ * @brief 📊 Byte size formatting utilities for human-readable output (B, KB,
+ * MB, GB, TB, PB, EB)
  */
 
 #include <ascii-chat/util/format.h>
-#include <libplatform/system.h>
 #include <inttypes.h>
+#include <libplatform/system.h>
 
 void format_bytes_pretty(size_t bytes, char *out, size_t out_capacity) {
   const double KB = 1024.0;

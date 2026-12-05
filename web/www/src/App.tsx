@@ -1,7 +1,7 @@
+import { HeadingProvider } from "@ascii-chat/shared/components";
 import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import { Navigation } from "./components";
-import { HeadingProvider } from "@ascii-chat/shared/components";
 
 const Home = lazy(() => import("./pages/Home"));
 

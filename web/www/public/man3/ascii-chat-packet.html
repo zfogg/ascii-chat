@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>packet(3)</title>
   </head>
@@ -207,8 +207,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Network_Protocol_Constants">
             <a class="permalink" href="#Network_Protocol_Constants"
-              >Network Protocol Constants</a
-            >
+            >Network Protocol Constants</a>
           </h2>
           <br />
           <p class="Pp">
@@ -230,8 +229,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Timeout_Configuration_Constants">
             <a class="permalink" href="#Timeout_Configuration_Constants"
-              >Timeout Configuration Constants</a
-            >
+            >Timeout Configuration Constants</a>
           </h2>
           <p class="Pp">
             Timeout constants for handling packets of different sizes. Large
@@ -256,8 +254,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Audio_Batching_Constants">
             <a class="permalink" href="#Audio_Batching_Constants"
-              >Audio Batching Constants</a
-            >
+            >Audio Batching Constants</a>
           </h2>
           <p class="Pp">
             Audio batching configuration for efficient audio transmission.
@@ -292,8 +289,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Multi-User_Protocol_Constants">
             <a class="permalink" href="#Multi-User_Protocol_Constants"
-              >Multi-User Protocol Constants</a
-            >
+            >Multi-User Protocol Constants</a>
           </h2>
           <br />
           <p class="Pp">
@@ -307,8 +303,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F4E8; Network protocol packet type definitions and structures
@@ -477,8 +472,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Remote_Log_Packet_(Type_33)">
             <a class="permalink" href="#Remote_Log_Packet_(Type_33)"
-              >Remote Log Packet (Type 33)</a
-            >
+            >Remote Log Packet (Type 33)</a>
           </h2>
           <p class="Pp">
             Remote logging packets allow the server and client to forward
@@ -502,13 +496,11 @@
           <ul class="Bl-bullet">
             <li>
               <b>REMOTE_LOG_DIRECTION_SERVER_TO_CLIENT</b> (1)<b>
-                &#x2013; Sent by the server to a client</b
-              >
+                &#x2013; Sent by the server to a client</b>
             </li>
             <li>
               <b>REMOTE_LOG_DIRECTION_CLIENT_TO_SERVER</b> (2)<b>
-                &#x2013; Sent by the client to the server</b
-              >
+                &#x2013; Sent by the client to the server</b>
               <p class="Pp"></p>
             </li>
           </ul>
@@ -516,8 +508,8 @@
           <dl class="Bl-tag">
             <dt>&#x2022;</dt>
             <dd>
-              <b>REMOTE_LOG_FLAG_TRUNCATED</b
-              ><b> &#x2013; Sender truncated the payload to fit the limit</b>
+              <b>REMOTE_LOG_FLAG_TRUNCATED</b><b>
+                &#x2013; Sender truncated the payload to fit the limit</b>
             </dd>
           </dl>
           <p class="Pp">
@@ -555,8 +547,8 @@
           <p class="Pp"><b>Header fields</b>:</p>
           <ul class="Bl-bullet">
             <li>
-              magic: Must be <b>PACKET_MAGIC</b
-              ><b> (0xDEADBEEF) or packet is invalid</b>
+              magic: Must be <b>PACKET_MAGIC</b><b>
+                (0xDEADBEEF) or packet is invalid</b>
             </li>
             <li>
               type: Packet type enumeration value (<b>packet_type_t</b>, 1-33)
@@ -597,8 +589,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Handshake_Packet_Detection">
             <a class="permalink" href="#Handshake_Packet_Detection"
-              >Handshake Packet Detection</a
-            >
+            >Handshake Packet Detection</a>
           </h2>
           <p class="Pp">
             Critical function for routing crypto handshake packets:
@@ -657,14 +648,12 @@ if (!packet_is_handshake_type(header.type)) {
       <section class="Sh">
         <h1 class="Sh" id="Protocol_Negotiation">
           <a class="permalink" href="#Protocol_Negotiation"
-            >Protocol Negotiation</a
-          >
+          >Protocol Negotiation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Protocol_Version_Packet">
             <a class="permalink" href="#Protocol_Version_Packet"
-              >Protocol Version Packet</a
-            >
+            >Protocol Version Packet</a>
           </h2>
           <p class="Pp">First packet exchanged between client and server:</p>
           <p class="Pp"></p>
@@ -741,8 +730,7 @@ send_packet(socket, PACKET_TYPE_PROTOCOL_VERSION, &amp;server_version, sizeof(se
         <section class="Ss">
           <h2 class="Ss" id="ASCII_Frame_Packet">
             <a class="permalink" href="#ASCII_Frame_Packet"
-              >ASCII Frame Packet</a
-            >
+            >ASCII Frame Packet</a>
           </h2>
           <p class="Pp">Complete ASCII art frame with compression support:</p>
           <p class="Pp"></p>
@@ -812,8 +800,7 @@ if (header.original_size &gt; COMPRESS_THRESHOLD) {
         <section class="Ss">
           <h2 class="Ss" id="Image_Frame_Packet">
             <a class="permalink" href="#Image_Frame_Packet"
-              >Image Frame Packet</a
-            >
+            >Image Frame Packet</a>
           </h2>
           <p class="Pp">Raw RGB image from webcam:</p>
           <p class="Pp"></p>
@@ -837,8 +824,7 @@ if (header.original_size &gt; COMPRESS_THRESHOLD) {
             <li>Header: <b>image_frame_packet_t</b><b> (24 bytes)</b></li>
             <li>
               Data: <b>rgb_pixel_t</b> pixels[width * height]<b>
-                or compressed data</b
-              >
+                or compressed data</b>
             </li>
           </ul>
           <p class="Pp"><b>Usage</b> (client &#x2192; server):</p>
@@ -873,8 +859,7 @@ send_packet_data(socket, rgb_frame, width * height * 3);
         <section class="Ss">
           <h2 class="Ss" id="Single_Audio_Packet_(Legacy)">
             <a class="permalink" href="#Single_Audio_Packet_(Legacy)"
-              >Single Audio Packet (Legacy)</a
-            >
+            >Single Audio Packet (Legacy)</a>
           </h2>
           <p class="Pp">
             PACKET_TYPE_AUDIO (type 4) is the legacy single-packet format:
@@ -900,8 +885,7 @@ send_packet_data(socket, rgb_frame, width * height * 3);
         <section class="Ss">
           <h2 class="Ss" id="Batched_Audio_Packet_(Efficient)">
             <a class="permalink" href="#Batched_Audio_Packet_(Efficient)"
-              >Batched Audio Packet (Efficient)</a
-            >
+            >Batched Audio Packet (Efficient)</a>
           </h2>
           <p class="Pp">
             PACKET_TYPE_AUDIO_BATCH (type 28) batches multiple audio chunks:
@@ -964,8 +948,7 @@ send_packet_data(socket, samples, sizeof(samples));
         <section class="Ss">
           <h2 class="Ss" id="Client_Capabilities">
             <a class="permalink" href="#Client_Capabilities"
-              >Client Capabilities</a
-            >
+            >Client Capabilities</a>
           </h2>
           <p class="Pp">Client reports terminal capabilities to server:</p>
           <p class="Pp"></p>
@@ -1030,8 +1013,7 @@ send_packet(socket, PACKET_TYPE_CLIENT_CAPABILITIES, &amp;caps, sizeof(caps));
         <section class="Ss">
           <h2 class="Ss" id="Ping/Pong_Keepalive">
             <a class="permalink" href="#Ping/Pong_Keepalive"
-              >Ping/Pong Keepalive</a
-            >
+            >Ping/Pong Keepalive</a>
           </h2>
           <p class="Pp">
             Maintains connection alive and detects dead connections:
@@ -1091,8 +1073,7 @@ void handle_packet(packet_header_t *header, void *payload) {
       <section class="Sh">
         <h1 class="Sh" id="Crypto_Handshake_Packets">
           <a class="permalink" href="#Crypto_Handshake_Packets"
-            >Crypto Handshake Packets</a
-          >
+          >Crypto Handshake Packets</a>
         </h1>
         <p class="Pp">
           All crypto handshake packets (types 14-23, 25-27) must be sent
@@ -1201,8 +1182,7 @@ send_packet(socket, PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE, NULL, 0);
       <section class="Sh">
         <h1 class="Sh" id="Multi-User_Protocol">
           <a class="permalink" href="#Multi-User_Protocol"
-            >Multi-User Protocol</a
-          >
+          >Multi-User Protocol</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Client_Join">
@@ -1231,8 +1211,7 @@ send_packet(socket, PACKET_TYPE_CLIENT_JOIN, &amp;join, sizeof(join));</pre>
         <section class="Ss">
           <h2 class="Ss" id="Server_State_Broadcast">
             <a class="permalink" href="#Server_State_Broadcast"
-              >Server State Broadcast</a
-            >
+            >Server State Broadcast</a>
           </h2>
           <p class="Pp">Server broadcasts current state to all clients:</p>
           <p class="Pp"></p>
@@ -1263,8 +1242,7 @@ for (int i = 0; i &lt; connected_clients; i++) {
       <section class="Sh">
         <h1 class="Sh" id="Protocol_Versioning">
           <a class="permalink" href="#Protocol_Versioning"
-            >Protocol Versioning</a
-          >
+          >Protocol Versioning</a>
         </h1>
         <p class="Pp">
           ascii-chat uses semantic versioning for protocol compatibility:
@@ -1503,8 +1481,7 @@ header.length = ntohl(header.length);
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -1514,12 +1491,11 @@ header.length = ntohl(header.length);
             <a
               class="permalink"
               href="#_define_ASCIICHAT_DEFAULT_DISPLAY_NAME___'AsciiChatter'"
-              >#define ASCIICHAT_DEFAULT_DISPLAY_NAME 'AsciiChatter'</a
-            >
+            >#define ASCIICHAT_DEFAULT_DISPLAY_NAME 'AsciiChatter'</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Default display name for clients without a custom name. Used when a
@@ -1532,12 +1508,11 @@ header.length = ntohl(header.length);
         <section class="Ss">
           <h2 class="Ss" id="_define_AUDIO_BATCH_COUNT___32">
             <a class="permalink" href="#_define_AUDIO_BATCH_COUNT___32"
-              >#define AUDIO_BATCH_COUNT 32</a
-            >
+            >#define AUDIO_BATCH_COUNT 32</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Number of audio chunks per batch (4 chunks). Number of audio chunks
@@ -1550,12 +1525,11 @@ header.length = ntohl(header.length);
         <section class="Ss">
           <h2 class="Ss" id="_define_AUDIO_BATCH_MS___186">
             <a class="permalink" href="#_define_AUDIO_BATCH_MS___186"
-              >#define AUDIO_BATCH_MS 186</a
-            >
+            >#define AUDIO_BATCH_MS 186</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Audio batch duration in milliseconds (~186ms). Approximate duration
@@ -1568,13 +1542,12 @@ header.length = ntohl(header.length);
         <section class="Ss">
           <h2 class="Ss" id="_define_AUDIO_BATCH_SAMPLES___(">
             <a class="permalink" href="#_define_AUDIO_BATCH_SAMPLES___("
-              >#define AUDIO_BATCH_SAMPLES (<b>AUDIO_SAMPLES_PER_PACKET</b> *
-              <b>AUDIO_BATCH_COUNT</b>)</a
-            >
+            >#define AUDIO_BATCH_SAMPLES (<b>AUDIO_SAMPLES_PER_PACKET</b> *
+              <b>AUDIO_BATCH_COUNT</b>)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Total samples in audio batch (8192 samples). Total audio samples
@@ -1589,12 +1562,11 @@ header.length = ntohl(header.length);
         <section class="Ss">
           <h2 class="Ss" id="_define_AUDIO_SAMPLES_PER_PACKET___256">
             <a class="permalink" href="#_define_AUDIO_SAMPLES_PER_PACKET___256"
-              >#define AUDIO_SAMPLES_PER_PACKET 256</a
-            >
+            >#define AUDIO_SAMPLES_PER_PACKET 256</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Samples per audio packet (256 samples). Number of audio samples in a
@@ -1609,12 +1581,11 @@ header.length = ntohl(header.length);
         <section class="Ss">
           <h2 class="Ss" id="_define_BASE_SEND_TIMEOUT___(5LL_*_">
             <a class="permalink" href="#_define_BASE_SEND_TIMEOUT___(5LL_*_"
-              >#define BASE_SEND_TIMEOUT (5LL * <b>NS_PER_SEC_INT</b>)</a
-            >
+            >#define BASE_SEND_TIMEOUT (5LL * <b>NS_PER_SEC_INT</b>)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Base send timeout in nanoseconds (5 seconds). Default timeout for
@@ -1633,13 +1604,12 @@ header.length = ntohl(header.length);
             <a
               class="permalink"
               href="#_define_LARGE_PACKET_EXTRA_TIMEOUT_PER_MB___(800LL_*_"
-              >#define LARGE_PACKET_EXTRA_TIMEOUT_PER_MB (800LL *
-              <b>NS_PER_MS_INT</b>)</a
-            >
+            >#define LARGE_PACKET_EXTRA_TIMEOUT_PER_MB (800LL *
+              <b>NS_PER_MS_INT</b>)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Extra timeout per MB for large packets (0.8 seconds per MB).
@@ -1656,12 +1626,11 @@ header.length = ntohl(header.length);
             <a
               class="permalink"
               href="#_define_LARGE_PACKET_THRESHOLD___(100_*_1024)"
-              >#define LARGE_PACKET_THRESHOLD (100 * 1024)</a
-            >
+            >#define LARGE_PACKET_THRESHOLD (100 * 1024)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Large packet size threshold (100KB). Packets larger than this
@@ -1676,12 +1645,11 @@ header.length = ntohl(header.length);
         <section class="Ss">
           <h2 class="Ss" id="_define_MAX_CLIENT_TIMEOUT___(60LL_*_">
             <a class="permalink" href="#_define_MAX_CLIENT_TIMEOUT___(60LL_*_"
-              >#define MAX_CLIENT_TIMEOUT (60LL * <b>NS_PER_SEC_INT</b>)</a
-            >
+            >#define MAX_CLIENT_TIMEOUT (60LL * <b>NS_PER_SEC_INT</b>)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Maximum client timeout in nanoseconds (60 seconds). Maximum timeout
@@ -1696,12 +1664,11 @@ header.length = ntohl(header.length);
         <section class="Ss">
           <h2 class="Ss" id="_define_MAX_ERROR_MESSAGE_LENGTH___4096">
             <a class="permalink" href="#_define_MAX_ERROR_MESSAGE_LENGTH___4096"
-              >#define MAX_ERROR_MESSAGE_LENGTH 4096</a
-            >
+            >#define MAX_ERROR_MESSAGE_LENGTH 4096</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Maximum error message length (512 bytes). Error packets include a
@@ -1726,12 +1693,11 @@ header.length = ntohl(header.length);
             <a
               class="permalink"
               href="#_define_MAX_PACKET_SIZE___((size_t)5_*_1024_*_1024)"
-              >#define MAX_PACKET_SIZE ((size_t)5 * 1024 * 1024)</a
-            >
+            >#define MAX_PACKET_SIZE ((size_t)5 * 1024 * 1024)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Maximum packet size (5MB). Absolute maximum size for any packet.
@@ -1754,12 +1720,11 @@ header.length = ntohl(header.length);
             <a
               class="permalink"
               href="#_define_MAX_REMOTE_LOG_MESSAGE_LENGTH___512"
-              >#define MAX_REMOTE_LOG_MESSAGE_LENGTH 512</a
-            >
+            >#define MAX_REMOTE_LOG_MESSAGE_LENGTH 512</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Maximum remote log message length (512 bytes). Remote logging
@@ -1780,12 +1745,11 @@ header.length = ntohl(header.length);
         <section class="Ss">
           <h2 class="Ss" id="_define_MIN_CLIENT_TIMEOUT___(10LL_*_">
             <a class="permalink" href="#_define_MIN_CLIENT_TIMEOUT___(10LL_*_"
-              >#define MIN_CLIENT_TIMEOUT (10LL * <b>NS_PER_SEC_INT</b>)</a
-            >
+            >#define MIN_CLIENT_TIMEOUT (10LL * <b>NS_PER_SEC_INT</b>)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Minimum client timeout in nanoseconds (10 seconds). Minimum timeout
@@ -1799,13 +1763,12 @@ header.length = ntohl(header.length);
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_PACKET_MAGIC___">
-            <a class="permalink" href="#_define_PACKET_MAGIC___"
-              >#define PACKET_MAGIC <b>MAGIC_PACKET_VALID</b></a
-            >
+            <a class="permalink" href="#_define_PACKET_MAGIC___">#define
+              PACKET_MAGIC <b>MAGIC_PACKET_VALID</b></a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Packet magic number (alias for MAGIC_PACKET_VALID). Magic number
@@ -1833,14 +1796,13 @@ header.length = ntohl(header.length);
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">enum <b>auth_failure_reason_t</b></h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Authentication failure reason flags. Bitmask enumeration for
@@ -1853,33 +1815,33 @@ header.length = ntohl(header.length);
           </p>
           <dl class="Bl-tag">
             <dt id="AUTH_FAIL_PASSWORD_REQUIRED">
-              <a class="permalink" href="#AUTH_FAIL_PASSWORD_REQUIRED"
-                ><b><i>AUTH_FAIL_PASSWORD_REQUIRED </i></b></a
-              >
+              <a class="permalink" href="#AUTH_FAIL_PASSWORD_REQUIRED"><b><i
+                  >AUTH_FAIL_PASSWORD_REQUIRED
+                  </i></b></a>
             </dt>
             <dd>Server requires password but client didn't provide one.</dd>
             <dt id="AUTH_FAIL_PASSWORD_INCORRECT">
-              <a class="permalink" href="#AUTH_FAIL_PASSWORD_INCORRECT"
-                ><b><i>AUTH_FAIL_PASSWORD_INCORRECT </i></b></a
-              >
+              <a class="permalink" href="#AUTH_FAIL_PASSWORD_INCORRECT"><b><i
+                  >AUTH_FAIL_PASSWORD_INCORRECT
+                  </i></b></a>
             </dt>
             <dd>Password verification failed (incorrect password).</dd>
             <dt id="AUTH_FAIL_CLIENT_KEY_REQUIRED">
-              <a class="permalink" href="#AUTH_FAIL_CLIENT_KEY_REQUIRED"
-                ><b><i>AUTH_FAIL_CLIENT_KEY_REQUIRED </i></b></a
-              >
+              <a class="permalink" href="#AUTH_FAIL_CLIENT_KEY_REQUIRED"><b><i
+                  >AUTH_FAIL_CLIENT_KEY_REQUIRED
+                  </i></b></a>
             </dt>
             <dd>Server requires client key but client didn't provide one.</dd>
             <dt id="AUTH_FAIL_CLIENT_KEY_REJECTED">
-              <a class="permalink" href="#AUTH_FAIL_CLIENT_KEY_REJECTED"
-                ><b><i>AUTH_FAIL_CLIENT_KEY_REJECTED </i></b></a
-              >
+              <a class="permalink" href="#AUTH_FAIL_CLIENT_KEY_REJECTED"><b><i
+                  >AUTH_FAIL_CLIENT_KEY_REJECTED
+                  </i></b></a>
             </dt>
             <dd>Client key not in whitelist (access denied).</dd>
             <dt id="AUTH_FAIL_SIGNATURE_INVALID">
-              <a class="permalink" href="#AUTH_FAIL_SIGNATURE_INVALID"
-                ><b><i>AUTH_FAIL_SIGNATURE_INVALID </i></b></a
-              >
+              <a class="permalink" href="#AUTH_FAIL_SIGNATURE_INVALID"><b><i
+                  >AUTH_FAIL_SIGNATURE_INVALID
+                  </i></b></a>
             </dt>
             <dd>Client signature verification failed (invalid signature).</dd>
           </dl>
@@ -1900,8 +1862,8 @@ header.length = ntohl(header.length);
         <section class="Ss">
           <h2 class="Ss">enum <b>packet_type_t</b></h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Network protocol packet type enumeration. Defines all packet types
@@ -1946,497 +1908,486 @@ header.length = ntohl(header.length);
           </p>
           <dl class="Bl-tag">
             <dt id="PACKET_TYPE_PROTOCOL_VERSION">
-              <a class="permalink" href="#PACKET_TYPE_PROTOCOL_VERSION"
-                ><b><i>PACKET_TYPE_PROTOCOL_VERSION </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_PROTOCOL_VERSION"><b><i
+                  >PACKET_TYPE_PROTOCOL_VERSION
+                  </i></b></a>
             </dt>
             <dd>Protocol version and capabilities negotiation.</dd>
             <dt id="PACKET_TYPE_CRYPTO_CLIENT_HELLO">
-              <a class="permalink" href="#PACKET_TYPE_CRYPTO_CLIENT_HELLO"
-                ><b><i>PACKET_TYPE_CRYPTO_CLIENT_HELLO </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_CRYPTO_CLIENT_HELLO"><b><i
+                  >PACKET_TYPE_CRYPTO_CLIENT_HELLO
+                  </i></b></a>
             </dt>
             <dd>
               Client -&gt; Server: Expected server key fingerprint for multi-key
               selection (UNENCRYPTED).
             </dd>
             <dt id="PACKET_TYPE_CRYPTO_CAPABILITIES">
-              <a class="permalink" href="#PACKET_TYPE_CRYPTO_CAPABILITIES"
-                ><b><i>PACKET_TYPE_CRYPTO_CAPABILITIES </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_CRYPTO_CAPABILITIES"><b><i
+                  >PACKET_TYPE_CRYPTO_CAPABILITIES
+                  </i></b></a>
             </dt>
             <dd>
               Client -&gt; Server: Supported crypto algorithms (UNENCRYPTED).
             </dd>
             <dt id="PACKET_TYPE_CRYPTO_PARAMETERS">
-              <a class="permalink" href="#PACKET_TYPE_CRYPTO_PARAMETERS"
-                ><b><i>PACKET_TYPE_CRYPTO_PARAMETERS </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_CRYPTO_PARAMETERS"><b><i
+                  >PACKET_TYPE_CRYPTO_PARAMETERS
+                  </i></b></a>
             </dt>
             <dd>
               Server -&gt; Client: Chosen algorithms + data sizes (UNENCRYPTED).
             </dd>
             <dt id="PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT">
-              <a class="permalink" href="#PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT"
-                ><b><i>PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT </i></b></a
-              >
+              <a
+                class="permalink"
+                href="#PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT"
+              ><b><i>PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT </i></b></a>
             </dt>
             <dd>Server -&gt; Client: {server_pubkey[32]} (UNENCRYPTED).</dd>
             <dt id="PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP">
-              <a class="permalink" href="#PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP"
-                ><b><i>PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP </i></b></a
-              >
+              <a
+                class="permalink"
+                href="#PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP"
+              ><b><i>PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP </i></b></a>
             </dt>
             <dd>Client -&gt; Server: {client_pubkey[32]} (UNENCRYPTED).</dd>
             <dt id="PACKET_TYPE_CRYPTO_AUTH_CHALLENGE">
-              <a class="permalink" href="#PACKET_TYPE_CRYPTO_AUTH_CHALLENGE"
-                ><b><i>PACKET_TYPE_CRYPTO_AUTH_CHALLENGE </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_CRYPTO_AUTH_CHALLENGE"><b
+                ><i>PACKET_TYPE_CRYPTO_AUTH_CHALLENGE </i></b></a>
             </dt>
             <dd>Server -&gt; Client: {nonce[32]} (UNENCRYPTED).</dd>
             <dt id="PACKET_TYPE_CRYPTO_AUTH_RESPONSE">
-              <a class="permalink" href="#PACKET_TYPE_CRYPTO_AUTH_RESPONSE"
-                ><b><i>PACKET_TYPE_CRYPTO_AUTH_RESPONSE </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_CRYPTO_AUTH_RESPONSE"><b
+                ><i>PACKET_TYPE_CRYPTO_AUTH_RESPONSE </i></b></a>
             </dt>
             <dd>Client -&gt; Server: {HMAC[32]} (UNENCRYPTED).</dd>
             <dt id="PACKET_TYPE_CRYPTO_AUTH_FAILED">
-              <a class="permalink" href="#PACKET_TYPE_CRYPTO_AUTH_FAILED"
-                ><b><i>PACKET_TYPE_CRYPTO_AUTH_FAILED </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_CRYPTO_AUTH_FAILED"><b><i
+                  >PACKET_TYPE_CRYPTO_AUTH_FAILED
+                  </i></b></a>
             </dt>
             <dd>
               Server -&gt; Client: &quot;authentication failed&quot;
               (UNENCRYPTED).
             </dd>
             <dt id="PACKET_TYPE_CRYPTO_SERVER_AUTH_RESP">
-              <a class="permalink" href="#PACKET_TYPE_CRYPTO_SERVER_AUTH_RESP"
-                ><b><i>PACKET_TYPE_CRYPTO_SERVER_AUTH_RESP </i></b></a
-              >
+              <a
+                class="permalink"
+                href="#PACKET_TYPE_CRYPTO_SERVER_AUTH_RESP"
+              ><b><i>PACKET_TYPE_CRYPTO_SERVER_AUTH_RESP </i></b></a>
             </dt>
             <dd>
               Server -&gt; Client: {HMAC[32]} server proves knowledge
               (UNENCRYPTED).
             </dd>
             <dt id="PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE">
-              <a class="permalink" href="#PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE"
-                ><b><i>PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE </i></b></a
-              >
+              <a
+                class="permalink"
+                href="#PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE"
+              ><b><i>PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE </i></b></a>
             </dt>
             <dd>
               Server -&gt; Client: &quot;encryption ready&quot; (UNENCRYPTED).
             </dd>
             <dt id="PACKET_TYPE_CRYPTO_NO_ENCRYPTION">
-              <a class="permalink" href="#PACKET_TYPE_CRYPTO_NO_ENCRYPTION"
-                ><b><i>PACKET_TYPE_CRYPTO_NO_ENCRYPTION </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_CRYPTO_NO_ENCRYPTION"><b
+                ><i>PACKET_TYPE_CRYPTO_NO_ENCRYPTION </i></b></a>
             </dt>
             <dd>
               Client -&gt; Server: &quot;I want to proceed without
               encryption&quot; (UNENCRYPTED).
             </dd>
             <dt id="PACKET_TYPE_ENCRYPTED">
-              <a class="permalink" href="#PACKET_TYPE_ENCRYPTED"
-                ><b><i>PACKET_TYPE_ENCRYPTED </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ENCRYPTED"><b><i
+                  >PACKET_TYPE_ENCRYPTED
+                  </i></b></a>
             </dt>
             <dd>Encrypted packet (after handshake completion).</dd>
             <dt id="PACKET_TYPE_CRYPTO_REKEY_REQUEST">
-              <a class="permalink" href="#PACKET_TYPE_CRYPTO_REKEY_REQUEST"
-                ><b><i>PACKET_TYPE_CRYPTO_REKEY_REQUEST </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_CRYPTO_REKEY_REQUEST"><b
+                ><i>PACKET_TYPE_CRYPTO_REKEY_REQUEST </i></b></a>
             </dt>
             <dd>
               Initiator -&gt; Responder: {new_ephemeral_pk[32]} (UNENCRYPTED
               during rekey).
             </dd>
             <dt id="PACKET_TYPE_CRYPTO_REKEY_RESPONSE">
-              <a class="permalink" href="#PACKET_TYPE_CRYPTO_REKEY_RESPONSE"
-                ><b><i>PACKET_TYPE_CRYPTO_REKEY_RESPONSE </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_CRYPTO_REKEY_RESPONSE"><b
+                ><i>PACKET_TYPE_CRYPTO_REKEY_RESPONSE </i></b></a>
             </dt>
             <dd>
               Responder -&gt; Initiator: {new_ephemeral_pk[32]} (UNENCRYPTED
               during rekey).
             </dd>
             <dt id="PACKET_TYPE_CRYPTO_REKEY_COMPLETE">
-              <a class="permalink" href="#PACKET_TYPE_CRYPTO_REKEY_COMPLETE"
-                ><b><i>PACKET_TYPE_CRYPTO_REKEY_COMPLETE </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_CRYPTO_REKEY_COMPLETE"><b
+                ><i>PACKET_TYPE_CRYPTO_REKEY_COMPLETE </i></b></a>
             </dt>
             <dd>
               Initiator -&gt; Responder: Empty (encrypted with NEW key, but
               still handshake).
             </dd>
             <dt id="PACKET_TYPE_SIZE_MESSAGE">
-              <a class="permalink" href="#PACKET_TYPE_SIZE_MESSAGE"
-                ><b><i>PACKET_TYPE_SIZE_MESSAGE </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_SIZE_MESSAGE"><b><i
+                  >PACKET_TYPE_SIZE_MESSAGE
+                  </i></b></a>
             </dt>
             <dd>Terminal size message.</dd>
             <dt id="PACKET_TYPE_AUDIO_MESSAGE">
-              <a class="permalink" href="#PACKET_TYPE_AUDIO_MESSAGE"
-                ><b><i>PACKET_TYPE_AUDIO_MESSAGE </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_AUDIO_MESSAGE"><b><i
+                  >PACKET_TYPE_AUDIO_MESSAGE
+                  </i></b></a>
             </dt>
             <dd>Audio message.</dd>
             <dt id="PACKET_TYPE_TEXT_MESSAGE">
-              <a class="permalink" href="#PACKET_TYPE_TEXT_MESSAGE"
-                ><b><i>PACKET_TYPE_TEXT_MESSAGE </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_TEXT_MESSAGE"><b><i
+                  >PACKET_TYPE_TEXT_MESSAGE
+                  </i></b></a>
             </dt>
             <dd>Text message.</dd>
             <dt id="PACKET_TYPE_ERROR_MESSAGE">
-              <a class="permalink" href="#PACKET_TYPE_ERROR_MESSAGE"
-                ><b><i>PACKET_TYPE_ERROR_MESSAGE </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ERROR_MESSAGE"><b><i
+                  >PACKET_TYPE_ERROR_MESSAGE
+                  </i></b></a>
             </dt>
             <dd>
               Error packet with <b>asciichat_error_t</b> code and human-readable
               message.
             </dd>
             <dt id="PACKET_TYPE_REMOTE_LOG">
-              <a class="permalink" href="#PACKET_TYPE_REMOTE_LOG"
-                ><b><i>PACKET_TYPE_REMOTE_LOG </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_REMOTE_LOG"><b><i
+                  >PACKET_TYPE_REMOTE_LOG
+                  </i></b></a>
             </dt>
             <dd>Bidirectional remote logging packet.</dd>
             <dt id="PACKET_TYPE_ASCII_FRAME">
-              <a class="permalink" href="#PACKET_TYPE_ASCII_FRAME"
-                ><b><i>PACKET_TYPE_ASCII_FRAME </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ASCII_FRAME"><b><i
+                  >PACKET_TYPE_ASCII_FRAME
+                  </i></b></a>
             </dt>
             <dd>Complete ASCII frame with all metadata.</dd>
             <dt id="PACKET_TYPE_IMAGE_FRAME">
-              <a class="permalink" href="#PACKET_TYPE_IMAGE_FRAME"
-                ><b><i>PACKET_TYPE_IMAGE_FRAME </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_IMAGE_FRAME"><b><i
+                  >PACKET_TYPE_IMAGE_FRAME
+                  </i></b></a>
             </dt>
             <dd>Complete RGB image with dimensions.</dd>
             <dt id="PACKET_TYPE_IMAGE_FRAME_H265">
-              <a class="permalink" href="#PACKET_TYPE_IMAGE_FRAME_H265"
-                ><b><i>PACKET_TYPE_IMAGE_FRAME_H265 </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_IMAGE_FRAME_H265"><b><i
+                  >PACKET_TYPE_IMAGE_FRAME_H265
+                  </i></b></a>
             </dt>
             <dd>H.265-encoded frame from client (HEVC/H.265 codec).</dd>
             <dt id="PACKET_TYPE_IMAGE_FRAME_H264">
-              <a class="permalink" href="#PACKET_TYPE_IMAGE_FRAME_H264"
-                ><b><i>PACKET_TYPE_IMAGE_FRAME_H264 </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_IMAGE_FRAME_H264"><b><i
+                  >PACKET_TYPE_IMAGE_FRAME_H264
+                  </i></b></a>
             </dt>
             <dd>
               H.264 Annex B access unit: flags:u8, width:u16be, height:u16be,
               data.
             </dd>
             <dt id="PACKET_TYPE_AUDIO_BATCH">
-              <a class="permalink" href="#PACKET_TYPE_AUDIO_BATCH"
-                ><b><i>PACKET_TYPE_AUDIO_BATCH </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_AUDIO_BATCH"><b><i
+                  >PACKET_TYPE_AUDIO_BATCH
+                  </i></b></a>
             </dt>
             <dd>Batched audio packets for efficiency.</dd>
             <dt id="PACKET_TYPE_AUDIO_OPUS_BATCH">
-              <a class="permalink" href="#PACKET_TYPE_AUDIO_OPUS_BATCH"
-                ><b><i>PACKET_TYPE_AUDIO_OPUS_BATCH </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_AUDIO_OPUS_BATCH"><b><i
+                  >PACKET_TYPE_AUDIO_OPUS_BATCH
+                  </i></b></a>
             </dt>
             <dd>Batched Opus-encoded audio frames.</dd>
             <dt id="PACKET_TYPE_CLIENT_CAPABILITIES">
-              <a class="permalink" href="#PACKET_TYPE_CLIENT_CAPABILITIES"
-                ><b><i>PACKET_TYPE_CLIENT_CAPABILITIES </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_CLIENT_CAPABILITIES"><b><i
+                  >PACKET_TYPE_CLIENT_CAPABILITIES
+                  </i></b></a>
             </dt>
             <dd>Client reports terminal capabilities.</dd>
             <dt id="PACKET_TYPE_PING">
-              <a class="permalink" href="#PACKET_TYPE_PING"
-                ><b><i>PACKET_TYPE_PING </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_PING"><b><i
+                  >PACKET_TYPE_PING
+                  </i></b></a>
             </dt>
             <dd>Keepalive ping packet.</dd>
             <dt id="PACKET_TYPE_PONG">
-              <a class="permalink" href="#PACKET_TYPE_PONG"
-                ><b><i>PACKET_TYPE_PONG </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_PONG"><b><i
+                  >PACKET_TYPE_PONG
+                  </i></b></a>
             </dt>
             <dd>Keepalive pong response.</dd>
             <dt id="PACKET_TYPE_CLIENT_JOIN">
-              <a class="permalink" href="#PACKET_TYPE_CLIENT_JOIN"
-                ><b><i>PACKET_TYPE_CLIENT_JOIN </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_CLIENT_JOIN"><b><i
+                  >PACKET_TYPE_CLIENT_JOIN
+                  </i></b></a>
             </dt>
             <dd>Client announces capability to send media.</dd>
             <dt id="PACKET_TYPE_CLIENT_LEAVE">
-              <a class="permalink" href="#PACKET_TYPE_CLIENT_LEAVE"
-                ><b><i>PACKET_TYPE_CLIENT_LEAVE </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_CLIENT_LEAVE"><b><i
+                  >PACKET_TYPE_CLIENT_LEAVE
+                  </i></b></a>
             </dt>
             <dd>Clean disconnect notification.</dd>
             <dt id="PACKET_TYPE_STREAM_START">
-              <a class="permalink" href="#PACKET_TYPE_STREAM_START"
-                ><b><i>PACKET_TYPE_STREAM_START </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_STREAM_START"><b><i
+                  >PACKET_TYPE_STREAM_START
+                  </i></b></a>
             </dt>
             <dd>Client requests to start sending video/audio.</dd>
             <dt id="PACKET_TYPE_STREAM_STOP">
-              <a class="permalink" href="#PACKET_TYPE_STREAM_STOP"
-                ><b><i>PACKET_TYPE_STREAM_STOP </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_STREAM_STOP"><b><i
+                  >PACKET_TYPE_STREAM_STOP
+                  </i></b></a>
             </dt>
             <dd>Client stops sending media.</dd>
             <dt id="PACKET_TYPE_CLEAR_CONSOLE">
-              <a class="permalink" href="#PACKET_TYPE_CLEAR_CONSOLE"
-                ><b><i>PACKET_TYPE_CLEAR_CONSOLE </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_CLEAR_CONSOLE"><b><i
+                  >PACKET_TYPE_CLEAR_CONSOLE
+                  </i></b></a>
             </dt>
             <dd>Server tells client to clear console.</dd>
             <dt id="PACKET_TYPE_SERVER_STATE">
-              <a class="permalink" href="#PACKET_TYPE_SERVER_STATE"
-                ><b><i>PACKET_TYPE_SERVER_STATE </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_SERVER_STATE"><b><i
+                  >PACKET_TYPE_SERVER_STATE
+                  </i></b></a>
             </dt>
             <dd>Server sends current state to clients.</dd>
             <dt id="PACKET_TYPE_ACIP_SESSION_CREATE">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_CREATE"
-                ><b><i>PACKET_TYPE_ACIP_SESSION_CREATE </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_CREATE"><b><i
+                  >PACKET_TYPE_ACIP_SESSION_CREATE
+                  </i></b></a>
             </dt>
             <dd>Create new session (Client -&gt; Discovery Server).</dd>
             <dt id="PACKET_TYPE_ACIP_SESSION_CREATED">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_CREATED"
-                ><b><i>PACKET_TYPE_ACIP_SESSION_CREATED </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_CREATED"><b
+                ><i>PACKET_TYPE_ACIP_SESSION_CREATED </i></b></a>
             </dt>
             <dd>Session created response (Discovery Server -&gt; Client).</dd>
             <dt id="PACKET_TYPE_ACIP_SESSION_LOOKUP">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_LOOKUP"
-                ><b><i>PACKET_TYPE_ACIP_SESSION_LOOKUP </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_LOOKUP"><b><i
+                  >PACKET_TYPE_ACIP_SESSION_LOOKUP
+                  </i></b></a>
             </dt>
             <dd>Lookup session by string (Client -&gt; Discovery Server).</dd>
             <dt id="PACKET_TYPE_ACIP_SESSION_INFO">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_INFO"
-                ><b><i>PACKET_TYPE_ACIP_SESSION_INFO </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_INFO"><b><i
+                  >PACKET_TYPE_ACIP_SESSION_INFO
+                  </i></b></a>
             </dt>
             <dd>Session info response (Discovery Server -&gt; Client).</dd>
             <dt id="PACKET_TYPE_ACIP_SESSION_JOIN">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_JOIN"
-                ><b><i>PACKET_TYPE_ACIP_SESSION_JOIN </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_JOIN"><b><i
+                  >PACKET_TYPE_ACIP_SESSION_JOIN
+                  </i></b></a>
             </dt>
             <dd>Join existing session (Client -&gt; Discovery Server).</dd>
             <dt id="PACKET_TYPE_ACIP_SESSION_JOINED">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_JOINED"
-                ><b><i>PACKET_TYPE_ACIP_SESSION_JOINED </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_JOINED"><b><i
+                  >PACKET_TYPE_ACIP_SESSION_JOINED
+                  </i></b></a>
             </dt>
             <dd>Session joined response (Discovery Server -&gt; Client).</dd>
             <dt id="PACKET_TYPE_ACIP_SESSION_LEAVE">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_LEAVE"
-                ><b><i>PACKET_TYPE_ACIP_SESSION_LEAVE </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_LEAVE"><b><i
+                  >PACKET_TYPE_ACIP_SESSION_LEAVE
+                  </i></b></a>
             </dt>
             <dd>Leave session (Client -&gt; Discovery Server).</dd>
             <dt id="PACKET_TYPE_ACIP_SESSION_END">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_END"
-                ><b><i>PACKET_TYPE_ACIP_SESSION_END </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_END"><b><i
+                  >PACKET_TYPE_ACIP_SESSION_END
+                  </i></b></a>
             </dt>
             <dd>End session (Host -&gt; Discovery Server).</dd>
             <dt id="PACKET_TYPE_ACIP_SESSION_RECONNECT">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_RECONNECT"
-                ><b><i>PACKET_TYPE_ACIP_SESSION_RECONNECT </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_RECONNECT"><b
+                ><i>PACKET_TYPE_ACIP_SESSION_RECONNECT </i></b></a>
             </dt>
             <dd>Reconnect to session (Client -&gt; Discovery Server).</dd>
             <dt id="PACKET_TYPE_ACIP_WEBRTC_SDP">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_WEBRTC_SDP"
-                ><b><i>PACKET_TYPE_ACIP_WEBRTC_SDP </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_WEBRTC_SDP"><b><i
+                  >PACKET_TYPE_ACIP_WEBRTC_SDP
+                  </i></b></a>
             </dt>
             <dd>WebRTC SDP offer/answer (bidirectional).</dd>
             <dt id="PACKET_TYPE_ACIP_WEBRTC_ICE">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_WEBRTC_ICE"
-                ><b><i>PACKET_TYPE_ACIP_WEBRTC_ICE </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_WEBRTC_ICE"><b><i
+                  >PACKET_TYPE_ACIP_WEBRTC_ICE
+                  </i></b></a>
             </dt>
             <dd>WebRTC ICE candidate (bidirectional).</dd>
             <dt id="PACKET_TYPE_ACIP_STRING_RESERVE">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_STRING_RESERVE"
-                ><b><i>PACKET_TYPE_ACIP_STRING_RESERVE </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_STRING_RESERVE"><b><i
+                  >PACKET_TYPE_ACIP_STRING_RESERVE
+                  </i></b></a>
             </dt>
             <dd>Reserve session string (Client -&gt; Discovery Server).</dd>
             <dt id="PACKET_TYPE_ACIP_STRING_RESERVED">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_STRING_RESERVED"
-                ><b><i>PACKET_TYPE_ACIP_STRING_RESERVED </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_STRING_RESERVED"><b
+                ><i>PACKET_TYPE_ACIP_STRING_RESERVED </i></b></a>
             </dt>
             <dd>String reserved response (Discovery Server -&gt; Client).</dd>
             <dt id="PACKET_TYPE_ACIP_STRING_RENEW">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_STRING_RENEW"
-                ><b><i>PACKET_TYPE_ACIP_STRING_RENEW </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_STRING_RENEW"><b><i
+                  >PACKET_TYPE_ACIP_STRING_RENEW
+                  </i></b></a>
             </dt>
             <dd>Renew string reservation (Client -&gt; Discovery Server).</dd>
             <dt id="PACKET_TYPE_ACIP_STRING_RELEASE">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_STRING_RELEASE"
-                ><b><i>PACKET_TYPE_ACIP_STRING_RELEASE </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_STRING_RELEASE"><b><i
+                  >PACKET_TYPE_ACIP_STRING_RELEASE
+                  </i></b></a>
             </dt>
             <dd>Release string reservation (Client -&gt; Discovery Server).</dd>
             <dt id="PACKET_TYPE_ACIP_PARTICIPANT_LIST">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_PARTICIPANT_LIST"
-                ><b><i>PACKET_TYPE_ACIP_PARTICIPANT_LIST </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_PARTICIPANT_LIST"><b
+                ><i>PACKET_TYPE_ACIP_PARTICIPANT_LIST </i></b></a>
             </dt>
             <dd>Participant list with ring order (ACDS -&gt; Participants).</dd>
             <dt id="PACKET_TYPE_ACIP_RING_COLLECT">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_RING_COLLECT"
-                ><b><i>PACKET_TYPE_ACIP_RING_COLLECT </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_RING_COLLECT"><b><i
+                  >PACKET_TYPE_ACIP_RING_COLLECT
+                  </i></b></a>
             </dt>
             <dd>Ring collect request (Participant -&gt; Next Participant).</dd>
             <dt id="PACKET_TYPE_ACIP_NETWORK_QUALITY">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_NETWORK_QUALITY"
-                ><b><i>PACKET_TYPE_ACIP_NETWORK_QUALITY </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_NETWORK_QUALITY"><b
+                ><i>PACKET_TYPE_ACIP_NETWORK_QUALITY </i></b></a>
             </dt>
             <dd>
               NETWORK_QUALITY exchange (unified packet for all quality metrics).
             </dd>
             <dt id="PACKET_TYPE_ACIP_HOST_ANNOUNCEMENT">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_HOST_ANNOUNCEMENT"
-                ><b><i>PACKET_TYPE_ACIP_HOST_ANNOUNCEMENT </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_HOST_ANNOUNCEMENT"><b
+                ><i>PACKET_TYPE_ACIP_HOST_ANNOUNCEMENT </i></b></a>
             </dt>
             <dd>
               Host announcement (Participant -&gt; ACDS, &quot;I won
               negotiation&quot;).
             </dd>
             <dt id="PACKET_TYPE_ACIP_HOST_DESIGNATED">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_HOST_DESIGNATED"
-                ><b><i>PACKET_TYPE_ACIP_HOST_DESIGNATED </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_HOST_DESIGNATED"><b
+                ><i>PACKET_TYPE_ACIP_HOST_DESIGNATED </i></b></a>
             </dt>
             <dd>Host designated (ACDS -&gt; All Participants).</dd>
             <dt id="PACKET_TYPE_ACIP_SETTINGS_SYNC">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_SETTINGS_SYNC"
-                ><b><i>PACKET_TYPE_ACIP_SETTINGS_SYNC </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_SETTINGS_SYNC"><b><i
+                  >PACKET_TYPE_ACIP_SETTINGS_SYNC
+                  </i></b></a>
             </dt>
             <dd>
               Settings sync (Initiator -&gt; Host -&gt; All Participants).
             </dd>
             <dt id="PACKET_TYPE_ACIP_SETTINGS_ACK">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_SETTINGS_ACK"
-                ><b><i>PACKET_TYPE_ACIP_SETTINGS_ACK </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_SETTINGS_ACK"><b><i
+                  >PACKET_TYPE_ACIP_SETTINGS_ACK
+                  </i></b></a>
             </dt>
             <dd>Settings acknowledgment (Participant -&gt; Initiator).</dd>
             <dt id="PACKET_TYPE_ACIP_HOST_LOST">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_HOST_LOST"
-                ><b><i>PACKET_TYPE_ACIP_HOST_LOST </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_HOST_LOST"><b><i
+                  >PACKET_TYPE_ACIP_HOST_LOST
+                  </i></b></a>
             </dt>
             <dd>
               Host lost notification - lightweight (Participant -&gt; ACDS).
             </dd>
             <dt id="PACKET_TYPE_ACIP_FUTURE_HOST_ELECTED">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_FUTURE_HOST_ELECTED"
-                ><b><i>PACKET_TYPE_ACIP_FUTURE_HOST_ELECTED </i></b></a
-              >
+              <a
+                class="permalink"
+                href="#PACKET_TYPE_ACIP_FUTURE_HOST_ELECTED"
+              ><b><i>PACKET_TYPE_ACIP_FUTURE_HOST_ELECTED </i></b></a>
             </dt>
             <dd>
               Future host elected announcement (Quorum Leader -&gt; ACDS -&gt;
               All Participants).
             </dd>
             <dt id="PACKET_TYPE_ACIP_PARTICIPANT_JOINED">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_PARTICIPANT_JOINED"
-                ><b><i>PACKET_TYPE_ACIP_PARTICIPANT_JOINED </i></b></a
-              >
+              <a
+                class="permalink"
+                href="#PACKET_TYPE_ACIP_PARTICIPANT_JOINED"
+              ><b><i>PACKET_TYPE_ACIP_PARTICIPANT_JOINED </i></b></a>
             </dt>
             <dd>
               Participant joined notification (ACDS -&gt; Existing
               Participants).
             </dd>
             <dt id="PACKET_TYPE_ACIP_PARTICIPANT_LEFT">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_PARTICIPANT_LEFT"
-                ><b><i>PACKET_TYPE_ACIP_PARTICIPANT_LEFT </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_PARTICIPANT_LEFT"><b
+                ><i>PACKET_TYPE_ACIP_PARTICIPANT_LEFT </i></b></a>
             </dt>
             <dd>
               Participant left notification (ACDS -&gt; Remaining Participants).
             </dd>
             <dt id="PACKET_TYPE_ACIP_BANDWIDTH_TEST">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_BANDWIDTH_TEST"
-                ><b><i>PACKET_TYPE_ACIP_BANDWIDTH_TEST </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_BANDWIDTH_TEST"><b><i
+                  >PACKET_TYPE_ACIP_BANDWIDTH_TEST
+                  </i></b></a>
             </dt>
             <dd>Bandwidth test request (Client -&gt; ACDS).</dd>
             <dt id="PACKET_TYPE_ACIP_BANDWIDTH_RESULT">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_BANDWIDTH_RESULT"
-                ><b><i>PACKET_TYPE_ACIP_BANDWIDTH_RESULT </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_BANDWIDTH_RESULT"><b
+                ><i>PACKET_TYPE_ACIP_BANDWIDTH_RESULT </i></b></a>
             </dt>
             <dd>Bandwidth test results (ACDS -&gt; Client).</dd>
             <dt id="PACKET_TYPE_ACIP_BROADCAST_ACK">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_BROADCAST_ACK"
-                ><b><i>PACKET_TYPE_ACIP_BROADCAST_ACK </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_BROADCAST_ACK"><b><i
+                  >PACKET_TYPE_ACIP_BROADCAST_ACK
+                  </i></b></a>
             </dt>
             <dd>Broadcast acknowledgment for reliable delivery.</dd>
             <dt id="PACKET_TYPE_RING_MEMBERS">
-              <a class="permalink" href="#PACKET_TYPE_RING_MEMBERS"
-                ><b><i>PACKET_TYPE_RING_MEMBERS </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_RING_MEMBERS"><b><i
+                  >PACKET_TYPE_RING_MEMBERS
+                  </i></b></a>
             </dt>
             <dd>
               Ring member list announcement (ACDS -&gt; All Participants).
             </dd>
             <dt id="PACKET_TYPE_STATS_COLLECTION_START">
-              <a class="permalink" href="#PACKET_TYPE_STATS_COLLECTION_START"
-                ><b><i>PACKET_TYPE_STATS_COLLECTION_START </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_STATS_COLLECTION_START"><b
+                ><i>PACKET_TYPE_STATS_COLLECTION_START </i></b></a>
             </dt>
             <dd>
               Start statistics collection phase (Coordinator -&gt; All
               Participants).
             </dd>
             <dt id="PACKET_TYPE_STATS_UPDATE">
-              <a class="permalink" href="#PACKET_TYPE_STATS_UPDATE"
-                ><b><i>PACKET_TYPE_STATS_UPDATE </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_STATS_UPDATE"><b><i
+                  >PACKET_TYPE_STATS_UPDATE
+                  </i></b></a>
             </dt>
             <dd>
               Statistics update during collection phase (Participant -&gt; Next
               Participant).
             </dd>
             <dt id="PACKET_TYPE_RING_ELECTION_RESULT">
-              <a class="permalink" href="#PACKET_TYPE_RING_ELECTION_RESULT"
-                ><b><i>PACKET_TYPE_RING_ELECTION_RESULT </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_RING_ELECTION_RESULT"><b
+                ><i>PACKET_TYPE_RING_ELECTION_RESULT </i></b></a>
             </dt>
             <dd>
               Final election result (Quorum Leader -&gt; All Participants).
             </dd>
             <dt id="PACKET_TYPE_STATS_ACK">
-              <a class="permalink" href="#PACKET_TYPE_STATS_ACK"
-                ><b><i>PACKET_TYPE_STATS_ACK </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_STATS_ACK"><b><i
+                  >PACKET_TYPE_STATS_ACK
+                  </i></b></a>
             </dt>
             <dd>
               Acknowledgment of statistics update (Participant -&gt; Sender).
             </dd>
             <dt id="PACKET_TYPE_ACIP_DISCOVERY_PING">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_DISCOVERY_PING"
-                ><b><i>PACKET_TYPE_ACIP_DISCOVERY_PING </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_DISCOVERY_PING"><b><i
+                  >PACKET_TYPE_ACIP_DISCOVERY_PING
+                  </i></b></a>
             </dt>
             <dd>Discovery server ping (keepalive).</dd>
             <dt id="PACKET_TYPE_ACIP_ERROR">
-              <a class="permalink" href="#PACKET_TYPE_ACIP_ERROR"
-                ><b><i>PACKET_TYPE_ACIP_ERROR </i></b></a
-              >
+              <a class="permalink" href="#PACKET_TYPE_ACIP_ERROR"><b><i
+                  >PACKET_TYPE_ACIP_ERROR
+                  </i></b></a>
             </dt>
             <dd>Generic error response (Discovery Server -&gt; Client).</dd>
           </dl>

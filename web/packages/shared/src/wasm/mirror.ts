@@ -1,23 +1,17 @@
-import type { MainModule } from "./generated/mirror-bindings";
 import { CanvasRenderer } from "ascii-chat";
 import { resetRuntimeOptions, runtimeOptions } from "./common/runtimeOptions";
+import type { MainModule } from "./generated/mirror-bindings";
 // Shared TypeScript wrapper for Mirror WASM module
 // Provides type-safe interface to libasciichat mirror mode
 // Decoupled from Emscripten factory location — callers provide the factory.
 
-import {
-  RenderMode,
-  ColorMode,
-  ColorFilter,
-  type Palette,
-  type OptionValues,
-} from "@ascii-chat/shared/wasm/options";
+import { ColorFilter, ColorMode, type OptionValues, type Palette, RenderMode } from "@ascii-chat/shared/wasm/options";
 export type MirrorModule = MainModule & {
   canvas?: HTMLCanvasElement;
 };
 
 // Re-export enums and types from shared options module
-export { RenderMode, ColorMode, ColorFilter };
+export { ColorFilter, ColorMode, RenderMode };
 export type { Palette };
 
 // Emscripten module factory type — callers provide this
@@ -26,8 +20,7 @@ export type EmscriptenModuleFactory = (
 ) => Promise<MirrorModule>;
 
 let wasmModule: MirrorModule | null = null;
-let mirrorSession: InstanceType<MirrorModule["MirrorSessionBinding"]> | null =
-  null;
+let mirrorSession: InstanceType<MirrorModule["MirrorSessionBinding"]> | null = null;
 let renderer: CanvasRenderer | null = null;
 
 function releaseFrameBinding(): void {
@@ -76,7 +69,7 @@ export async function initMirrorWasm(
 
   const moduleOverrides: Record<string, unknown> = {
     // libsodium crypto random - returns 32-bit unsigned integer
-    getRandomValue: function () {
+    getRandomValue: function() {
       const buf = new Uint32Array(1);
       crypto.getRandomValues(buf);
       return buf[0];
@@ -108,10 +101,11 @@ export async function initMirrorWasm(
     mirrorSession = new wasmModule.MirrorSessionBinding(
       options?.initialOptions ?? {},
     );
-    if (!mirrorSession.valid())
+    if (!mirrorSession.valid()) {
       throw new Error(
         `Failed to initialize mirror C code: ${mirrorSession.error()}`,
       );
+    }
 
     resetRuntimeOptions(wasmModule);
   } catch (err) {
@@ -173,12 +167,12 @@ export function convertFrameToAscii(
 
   // Validate dimensions
   if (
-    !Number.isSafeInteger(srcWidth) ||
-    !Number.isSafeInteger(srcHeight) ||
-    srcWidth <= 0 ||
-    srcHeight <= 0 ||
-    srcWidth > 0x7fffffff ||
-    srcHeight > 0x7fffffff
+    !Number.isSafeInteger(srcWidth)
+    || !Number.isSafeInteger(srcHeight)
+    || srcWidth <= 0
+    || srcHeight <= 0
+    || srcWidth > 0x7fffffff
+    || srcHeight > 0x7fffffff
   ) {
     throw new Error(
       `Invalid image dimensions: ${srcWidth}x${srcHeight}. Width and height must be > 0.`,
@@ -216,8 +210,9 @@ export function transformCaptureRgba(
   height: number,
 ): void {
   if (!wasmModule) throw new Error("WASM module not initialized");
-  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height))
+  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height)) {
     throw new Error("Invalid capture dimensions");
+  }
   renderer ??= CanvasRenderer.fromModule(wasmModule);
   renderer.transform(rgba, width, height);
 }

@@ -30,8 +30,8 @@
 #pragma once
 
 #include <stdbool.h>
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -73,7 +73,8 @@ void fps_counter_tick(fps_counter_t *counter);
 /**
  * @brief Get the current FPS value
  * @param counter FPS counter (can be NULL)
- * @return Current FPS as a float, or 0.0 if counter is NULL or insufficient data
+ * @return Current FPS as a float, or 0.0 if counter is NULL or insufficient
+ * data
  *
  * Returns a rolling-window average FPS based on the last 30 frames.
  * Stable FPS reading after at least 2 frames have been recorded.
@@ -89,22 +90,28 @@ void fps_counter_reset(fps_counter_t *counter);
 void fps_counter_tick_at(fps_counter_t *counter, uint64_t now);
 float fps_counter_get_at(fps_counter_t *counter, uint64_t now);
 
-/** Presentation hooks. All calls for a counter must run on its owning thread. */
+/** Presentation hooks. All calls for a counter must run on its owning thread.
+ */
 bool fps_counter_set_visible(fps_counter_t *counter, bool visible);
 /** Set the effective frame-rate target shown beside the measured rate. */
 void fps_counter_set_effective_fps(fps_counter_t *counter, unsigned int fps);
 void fps_counter_frame_begin(fps_counter_t *counter, bool measure);
 void fps_counter_write_begin(fps_counter_t *counter);
 void fps_counter_write_end(fps_counter_t *counter, bool complete);
-/** Finish at the supplied monotonic timestamp; failed or empty presentations do not count. */
+/** Finish at the supplied monotonic timestamp; failed or empty presentations do
+ * not count. */
 void fps_counter_frame_end(fps_counter_t *counter, uint64_t now);
-/** Draw the overlay if visible and changed, and periodically report output timing. */
-void fps_counter_render(fps_counter_t *counter, int fd, int columns, bool redrawn);
-size_t fps_counter_format(fps_counter_t *counter, char *buffer, size_t capacity, int columns, bool redrawn);
+/** Draw the overlay if visible and changed, and periodically report output
+ * timing. */
+void fps_counter_render(fps_counter_t *counter, int fd, int columns,
+                        bool redrawn);
+size_t fps_counter_format(fps_counter_t *counter, char *buffer, size_t capacity,
+                          int columns, bool redrawn);
 
 /** @} */
 
-/** Count an acquired frame ID once, after its complete write. Zero denotes a UI-only redraw. */
+/** Count an acquired frame ID once, after its complete write. Zero denotes a
+ * UI-only redraw. */
 bool fps_counter_frame_begin_id(fps_counter_t *counter, uint64_t frame_id);
 
 #ifdef __cplusplus

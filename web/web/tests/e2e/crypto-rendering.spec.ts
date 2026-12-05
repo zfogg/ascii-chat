@@ -1,23 +1,18 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { expect, type Page, test } from "@playwright/test";
+import { type ChildProcess, spawn } from "node:child_process";
 import * as dgram from "node:dgram";
 import * as fs from "node:fs";
 import * as net from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
-import { expect, test, type Page } from "@playwright/test";
-import {
-  expectMeaningful60Fps,
-  getRandomPort,
-  ServerFixture,
-  waitForPort,
-} from "./server-fixture";
+import { expectMeaningful60Fps, getRandomPort, ServerFixture, waitForPort } from "./server-fixture";
 
 const PASSWORD = "crypto-e2e-password";
 
 function binaryPath(): string {
   return path.resolve(
-    process.env["ASCII_CHAT_TEST_BINARY"] ||
-      path.join(process.cwd(), "../../build/bin/ascii-chat.exe"),
+    process.env["ASCII_CHAT_TEST_BINARY"]
+      || path.join(process.cwd(), "../../build/bin/ascii-chat.exe"),
   );
 }
 
@@ -34,8 +29,9 @@ async function unusedTcpPorts(count: number): Promise<number[]> {
   );
   const ports = servers.map((server) => {
     const address = server.address();
-    if (!address || typeof address === "string")
+    if (!address || typeof address === "string") {
       throw new Error("Could not reserve a TCP port");
+    }
     return address.port;
   });
   await Promise.all(
@@ -56,8 +52,7 @@ function run(command: string, args: string[]): Promise<string> {
     child.once("exit", (code) =>
       code === 0
         ? resolve(output.trim())
-        : reject(new Error(`${command} exited ${code}: ${output}`)),
-    );
+        : reject(new Error(`${command} exited ${code}: ${output}`)));
   });
 }
 
@@ -89,8 +84,9 @@ async function unusedTransportPort(): Promise<number> {
     } catch {
       // Windows may reserve a port for one protocol but not the other.
     } finally {
-      if (tcp.listening)
+      if (tcp.listening) {
         await new Promise<void>((resolve) => tcp.close(() => resolve()));
+      }
       try {
         udp.close();
       } catch {
@@ -152,10 +148,11 @@ class LoggedProcess {
     while (Date.now() < deadline) {
       const match = this.logs.match(pattern);
       if (match) return match;
-      if (this.child.exitCode !== null)
+      if (this.child.exitCode !== null) {
         throw new Error(
           `ascii-chat exited ${this.child.exitCode}:\n${this.logs}`,
         );
+      }
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
     throw new Error(`Timed out waiting for ${pattern}:\n${this.logs}`);
@@ -184,12 +181,12 @@ async function seedCryptoSettings(
         password: settings.password || "",
         privateKeys: settings.identity
           ? [
-              {
-                id: "e2e-identity",
-                name: "E2E identity",
-                contents: settings.identity,
-              },
-            ]
+            {
+              id: "e2e-identity",
+              name: "E2E identity",
+              contents: settings.identity,
+            },
+          ]
           : [],
         activePrivateKeyId: settings.identity ? "e2e-identity" : null,
         verificationKeys: [
@@ -245,22 +242,19 @@ async function runCryptoRenderCase(
   const clientKey = path.join(fixtureKeys, "client-identity");
   const rejectedKey = path.join(fixtureKeys, "rejected-identity");
   const serverKey = path.join(fixtureKeys, "server-identity");
-  const browserIdentity =
-    authCase === "unauthorized-key" && mode === "client"
-      ? fs.readFileSync(rejectedKey, "utf8")
-      : authCase !== "password"
-        ? fs.readFileSync(clientKey, "utf8")
-        : "";
-  const browserServerPublicKey =
-    authCase === "unauthorized-key" && mode === "discovery"
-      ? fs.readFileSync(`${rejectedKey}.pub`, "utf8")
-      : fs.readFileSync(`${serverKey}.pub`, "utf8");
+  const browserIdentity = authCase === "unauthorized-key" && mode === "client"
+    ? fs.readFileSync(rejectedKey, "utf8")
+    : authCase !== "password"
+    ? fs.readFileSync(clientKey, "utf8")
+    : "";
+  const browserServerPublicKey = authCase === "unauthorized-key" && mode === "discovery"
+    ? fs.readFileSync(`${rejectedKey}.pub`, "utf8")
+    : fs.readFileSync(`${serverKey}.pub`, "utf8");
   const rejected = authCase === "unauthorized-key";
   const password = authCase === "password" ? PASSWORD : undefined;
-  const serverAuthArgs =
-    authCase === "password"
-      ? ["--password", PASSWORD]
-      : ["--client-keys", `${clientKey}.pub`];
+  const serverAuthArgs = authCase === "password"
+    ? ["--password", PASSWORD]
+    : ["--client-keys", `${clientKey}.pub`];
   let fixture: ServerFixture | undefined;
   let acds: LoggedProcess | undefined;
   let server: ServerFixture | undefined;
@@ -443,22 +437,24 @@ async function runCryptoRenderCase(
       await run("docker", ["stop", container]).catch(() => "");
       await run("docker", ["rm", "--force", container]).catch(() => "");
     }
-    if (networkCreated)
+    if (networkCreated) {
       await run("docker", ["network", "rm", network]).catch(() => "");
+    }
     fs.rmSync(root, { recursive: true, force: true });
   }
 }
 
 for (const mode of ["client", "discovery"] as const) {
-  for (const authCase of [
-    "authorized-key",
-    "unauthorized-key",
-    "password",
-  ] as const) {
-    const outcome =
-      authCase === "unauthorized-key"
-        ? "rejects without rendering for 5s"
-        : "renders changing frames for 5s";
+  for (
+    const authCase of [
+      "authorized-key",
+      "unauthorized-key",
+      "password",
+    ] as const
+  ) {
+    const outcome = authCase === "unauthorized-key"
+      ? "rejects without rendering for 5s"
+      : "renders changing frames for 5s";
     test(`${mode} custom crypto ${authCase} ${outcome}`, async ({ page }) => {
       await runCryptoRenderCase(page, mode, authCase);
     });

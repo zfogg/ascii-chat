@@ -8,7 +8,7 @@ echo ""
 
 # Test 1: Plain regex format (no slashes)
 echo "Test 1: Plain regex format - pattern: 'test'"
-cat << 'EOF' | ./build/bin/test_grep_demo
+cat <<'EOF' | ./build/bin/test_grep_demo
 This is a test message
 This is another message
 test at the start
@@ -18,7 +18,7 @@ echo ""
 
 # Test 2: Slash format with case-insensitive flag
 echo "Test 2: Slash format with flag - pattern: '/test/i'"
-cat << 'EOF' | ./build/bin/test_grep_demo
+cat <<'EOF' | ./build/bin/test_grep_demo
 This is a TEST message
 This is another message
 test in lowercase
@@ -28,7 +28,7 @@ echo ""
 
 # Test 3: Plain regex with alternation
 echo "Test 3: Plain regex alternation - pattern: 'error|warn'"
-cat << 'EOF' | ./build/bin/test_grep_demo
+cat <<'EOF' | ./build/bin/test_grep_demo
 error: something failed
 warn: check this
 info: normal operation
@@ -38,7 +38,7 @@ echo ""
 
 # Test 4: Slash format with context lines
 echo "Test 4: Slash format with context - pattern: '/ERROR/A2'"
-cat << 'EOF' | ./build/bin/test_grep_demo
+cat <<'EOF' | ./build/bin/test_grep_demo
 Before line 1
 Before line 2
 ERROR found here
@@ -51,7 +51,7 @@ echo ""
 
 # Test 5: Plain regex with regex metacharacters
 echo "Test 5: Plain regex with digits - pattern: '\\d+'"
-cat << 'EOF' | ./build/bin/test_grep_demo
+cat <<'EOF' | ./build/bin/test_grep_demo
 Port 8080 opened
 No numbers here
 Connection on 192.168.1.1
@@ -61,7 +61,7 @@ echo ""
 
 # Test 6: Slash format with fixed string
 echo "Test 6: Fixed string (literal) - pattern: '/(test.*)/F'"
-cat << 'EOF' | ./build/bin/test_grep_demo
+cat <<'EOF' | ./build/bin/test_grep_demo
 Looking for (test.*) pattern
 This test.* should match literally
 This test followed by anything should NOT match

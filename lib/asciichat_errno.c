@@ -9,22 +9,22 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define ERROR_RENDER_SLOT_COUNT 8
 
-#include <ascii-chat/otel.h>
 #include <ascii-chat/asciichat_errno.h>
-#include <ascii-chat/log/io.h>
-#include <ascii-chat/tui/notice.h>
-#include <libplatform/atomic.h>
 #include <ascii-chat/debug/backtrace.h>
-#include <libplatform/backtrace.h>
-#include <libplatform/thread.h>
-#include <libplatform/errno.h>
-#include <ascii-chat/util/time.h>
-#include <ascii-chat/util/path.h>
+#include <ascii-chat/log/io.h>
+#include <ascii-chat/otel.h>
 #include <ascii-chat/source_root.h>
+#include <ascii-chat/tui/notice.h>
+#include <ascii-chat/util/path.h>
+#include <ascii-chat/util/time.h>
+#include <inttypes.h>
+#include <libplatform/atomic.h>
+#include <libplatform/backtrace.h>
+#include <libplatform/errno.h>
+#include <libplatform/thread.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
-#include <inttypes.h>
 
 #define ERRNO_BUCKETS 257
 #define NO_FRAME (-1)
@@ -36,16 +36,18 @@ typedef struct {
   int next;
   bool used;
   /**
-   * @brief error frame is intentionally a small, concrete record. Fields such as `context`, `next`, `used` give callers
-   * the identity and current value they need. It is normally borrowed from, or owned by, the surrounding subsystem—not
-   * independently managed.
+   * @brief error frame is intentionally a small, concrete record. Fields such
+   * as `context`, `next`, `used` give callers the identity and current value
+   * they need. It is normally borrowed from, or owned by, the surrounding
+   * subsystem—not independently managed.
    */
 } error_frame_t;
 
 /**
- * @brief For error thread, this is the live record that ties `id`, `generation`, `top`, `depth` together. The owning
- * code creates it, updates it while work is active, and releases its handles and pointed-to storage before freeing the
- * record.
+ * @brief For error thread, this is the live record that ties `id`,
+ * `generation`, `top`, `depth` together. The owning code creates it, updates it
+ * while work is active, and releases its handles and pointed-to storage before
+ * freeing the record.
  */
 typedef struct error_thread {
   uint64_t id;
@@ -86,7 +88,8 @@ static PLATFORM_THREAD_LOCAL bool g_suppress_notifications;
 static asciichat_error_context_t g_notifications[ASCIICHAT_ERRNO_HISTORY_SIZE];
 static size_t g_notification_first, g_notification_count;
 static uint64_t g_notification_dropped;
-// Dismissed errors remain in their owning stacks but no longer affect the title.
+// Dismissed errors remain in their owning stacks but no longer affect the
+// title.
 static uint64_t g_title_dismissed_through;
 static bool g_notifications_enabled;
 static bool g_notifications_paused;
@@ -661,7 +664,8 @@ asciichat_errno_scope_t errno_scope_begin(void) {
 }
 void errno_scope_end(asciichat_errno_scope_t scope, asciichat_errno_outcome_t outcome) {
   uint64_t now = time_get_ns();
-  // Recovery runs on the offending thread. Cross-thread clearing has separate APIs.
+  // Recovery runs on the offending thread. Cross-thread clearing has separate
+  // APIs.
   if (scope.thread_id != thread_current_id())
     return;
   registry_lock();
@@ -858,8 +862,9 @@ void errno_print_hash_stats(void) {
   }
   size_t entries = g_stats.registered_threads;
   registry_unlock();
-  log_plain("Error registry: entries=%zu buckets=%d used=%zu max_chain=%zu reserved_bytes=%zu", entries, ERRNO_BUCKETS, used, max_chain,
-            sizeof(g_threads) + sizeof(g_buckets) + sizeof(g_frames) + sizeof(g_history));
+  log_plain("Error registry: entries=%zu buckets=%d used=%zu max_chain=%zu "
+            "reserved_bytes=%zu",
+            entries, ERRNO_BUCKETS, used, max_chain, sizeof(g_threads) + sizeof(g_buckets) + sizeof(g_frames) + sizeof(g_history));
 }
 
 void asciichat_fatal_with_context(asciichat_error_t code, const char *file, int line, const char *function, const char *format, ...) {
@@ -895,9 +900,10 @@ void errno_print_chain(uint64_t id, uint64_t error_id) {
   log_plain("Failure chain (outer context -> root cause):");
   for (size_t i = 0; i < count && error_id; ++i) {
     if (frames[i].error_id == error_id) {
-      // Automatic error logs keep their full cause metadata at normal verbosity.
-      // Symbolization can launch external tools and is reserved for Debug logs;
-      // explicit stack reports above still include backtraces at every level.
+      // Automatic error logs keep their full cause metadata at normal
+      // verbosity. Symbolization can launch external tools and is reserved for
+      // Debug logs; explicit stack reports above still include backtraces at
+      // every level.
       print_error_context(&frames[i], log_get_level() <= LOG_DEBUG);
       error_id = frames[i].cause_id;
     }

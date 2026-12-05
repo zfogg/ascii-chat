@@ -78,10 +78,10 @@
  * @date January 2026
  */
 
-#include <stdbool.h>
-#include <stddef.h>
 #include "../common.h"
 #include <ascii-chat/video/rgba/image.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -89,7 +89,8 @@ extern "C" {
 
 /* ============================================================================
  * Media Source Types
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Media source type enumeration
@@ -126,12 +127,14 @@ typedef struct media_source_t media_source_t;
 
 /* ============================================================================
  * Media Source Lifecycle
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Create a new media source
  * @param type Media source type
- * @param path File path (for FILE type), device index string (for WEBCAM), or NULL
+ * @param path File path (for FILE type), device index string (for WEBCAM), or
+ * NULL
  * @return Pointer to media source, or NULL on failure
  *
  * Creates and initializes a media source of the specified type.
@@ -165,7 +168,8 @@ void media_source_destroy(media_source_t *source);
 
 /* ============================================================================
  * Video Operations
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Read next video frame from media source
@@ -208,7 +212,8 @@ bool media_source_has_video(media_source_t *source);
 
 /* ============================================================================
  * Audio Operations
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Read audio samples from media source
@@ -218,7 +223,8 @@ bool media_source_has_video(media_source_t *source);
  * @return Number of samples actually read (may be less than requested)
  *
  * Reads audio samples from the media source. Samples are in 32-bit float
- * format, interleaved stereo, 48kHz sample rate (compatible with Opus encoding).
+ * format, interleaved stereo, 48kHz sample rate (compatible with Opus
+ * encoding).
  *
  * **Audio format:**
  * - Format: 32-bit float
@@ -237,7 +243,8 @@ bool media_source_has_video(media_source_t *source);
  *
  * @ingroup media
  */
-size_t media_source_read_audio(media_source_t *source, float *buffer, size_t num_samples);
+size_t media_source_read_audio(media_source_t *source, float *buffer,
+                               size_t num_samples);
 
 /**
  * @brief Check if media source has audio stream
@@ -255,7 +262,8 @@ bool media_source_has_audio(media_source_t *source);
 
 /* ============================================================================
  * Playback Control
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Enable or disable looping
@@ -397,7 +405,8 @@ asciichat_error_t media_source_rewind(media_source_t *source);
  *
  * @ingroup media
  */
-asciichat_error_t media_source_seek(media_source_t *source, double timestamp_sec);
+asciichat_error_t media_source_seek(media_source_t *source,
+                                    double timestamp_sec);
 
 /**
  * @brief Get media source type
@@ -486,26 +495,34 @@ void media_source_set_audio_context(media_source_t *source, void *audio_ctx);
  *
  * Sets a callback on the underlying decoders that allows graceful shutdown
  * when the application is shutting down (e.g., Ctrl+C). This is particularly
- * important for file/HTTP sources where av_read_frame() might block indefinitely.
+ * important for file/HTTP sources where av_read_frame() might block
+ * indefinitely.
  *
  * **Purpose:** When the user presses Ctrl+C, the signal handler sets the
  * app's exit flag. This callback is polled by FFmpeg's interrupt handler
  * to abort blocking I/O operations, allowing the prefetch thread to exit
  * cleanly instead of hanging indefinitely.
  *
- * @note Called automatically from session_capture_create (no need to call manually)
+ * @note Called automatically from session_capture_create (no need to call
+ * manually)
  *
  * @ingroup media
  */
-void media_source_set_exit_callback(media_source_t *source, bool (*should_exit_callback)(void *), void *user_data);
+void media_source_set_exit_callback(media_source_t *source,
+                                    bool (*should_exit_callback)(void *),
+                                    void *user_data);
 
 /** @} */
 
-/* Audio-only sources retain file audio and select webcam video. Metadata probing does not open the camera. */
+/* Audio-only sources retain file audio and select webcam video. Metadata
+ * probing does not open the camera. */
 bool media_source_uses_webcam(media_source_t *source);
 asciichat_error_t media_source_start_video(media_source_t *source);
 
-media_source_t *media_source_create_interruptible(media_source_type_t type, const char *path, bool (*cancel)(void *), void *data);
+media_source_t *media_source_create_interruptible(media_source_type_t type,
+                                                  const char *path,
+                                                  bool (*cancel)(void *),
+                                                  void *data);
 
 #ifdef __cplusplus
 }

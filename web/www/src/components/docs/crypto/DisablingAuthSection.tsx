@@ -16,9 +16,8 @@ export default function DisablingAuthSection() {
         <code className="text-pink-400 bg-gray-950 px-1.5 py-0.5 rounded">
           --no-auth
         </code>{" "}
-        flag disables the authentication layer. On its own, this removes
-        identity verification but keeps encryption active (ephemeral DH). When
-        combined with{" "}
+        flag disables the authentication layer. On its own, this removes identity verification but keeps encryption
+        active (ephemeral DH). When combined with{" "}
         <code className="text-pink-400 bg-gray-950 px-1.5 py-0.5 rounded">
           --no-encrypt
         </code>
@@ -34,8 +33,7 @@ export default function DisablingAuthSection() {
             --no-auth alone (encrypted but anonymous)
           </Heading>
           <p className="text-gray-300 mb-4">
-            Traffic is still encrypted with ephemeral keys, but neither side
-            proves its identity. No{" "}
+            Traffic is still encrypted with ephemeral keys, but neither side proves its identity. No{" "}
             <code className="text-pink-400 bg-gray-950 px-1.5 py-0.5 rounded">
               --key
             </code>
@@ -53,11 +51,13 @@ export default function DisablingAuthSection() {
             </code>{" "}
             checking is performed.
           </p>
-          <CodeBlock language="bash">{`# Server: encrypted but no identity verification
+          <CodeBlock language="bash">
+            {`# Server: encrypted but no identity verification
 ascii-chat server --no-auth
 
 # Client: encrypted but no identity verification
-ascii-chat client 192.168.1.100 --no-auth`}</CodeBlock>
+ascii-chat client 192.168.1.100 --no-auth`}
+          </CodeBlock>
         </div>
 
         <div>
@@ -68,15 +68,16 @@ ascii-chat client 192.168.1.100 --no-auth`}</CodeBlock>
             --no-auth + --no-encrypt (bypass ACIP entirely)
           </Heading>
           <p className="text-gray-300 mb-4">
-            Skips the entire cryptographic handshake. Raw, unencrypted,
-            unauthenticated packets on the wire. Useful for local debugging or
-            benchmarking without crypto overhead.
+            Skips the entire cryptographic handshake. Raw, unencrypted, unauthenticated packets on the wire. Useful for
+            local debugging or benchmarking without crypto overhead.
           </p>
-          <CodeBlock language="bash">{`# Server: no crypto at all
+          <CodeBlock language="bash">
+            {`# Server: no crypto at all
 ascii-chat server --no-auth --no-encrypt
 
 # Client: no crypto at all
-ascii-chat client 127.0.0.1 --no-auth --no-encrypt`}</CodeBlock>
+ascii-chat client 127.0.0.1 --no-auth --no-encrypt`}
+          </CodeBlock>
         </div>
       </div>
 
@@ -86,8 +87,8 @@ ascii-chat client 127.0.0.1 --no-auth --no-encrypt`}</CodeBlock>
           <code className="text-pink-400 bg-gray-950 px-1.5 py-0.5 rounded">
             --no-auth
           </code>{" "}
-          but the client doesn't (or vice versa), the handshake will fail
-          because the two sides are negotiating different protocol levels.
+          but the client doesn't (or vice versa), the handshake will fail because the two sides are negotiating
+          different protocol levels.
         </p>
         <p className="text-gray-300 text-sm">
           The same applies to{" "}

@@ -3,9 +3,9 @@
 #define UI_SCROLLBAR_CELL_BUFFER_SIZE 128
 
 #include <ascii-chat/ui/scrollbar.h>
-#include <options/options.h>
-#include <libplatform/terminal.h>
 #include <ascii-chat/util/string.h>
+#include <libplatform/terminal.h>
+#include <options/options.h>
 #include <stdio.h>
 
 ui_scrollbar_geometry_t ui_scrollbar_measure(size_t total, size_t visible, size_t offset, size_t height) {

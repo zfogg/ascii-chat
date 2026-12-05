@@ -11,33 +11,32 @@
  * @brief 🔊 Audio capture and playback using PortAudio with buffer management
  */
 
+#include <ascii-chat/asciichat_errno.h> // For asciichat_errno system
 #include <ascii-chat/audio/audio.h>
+#include <ascii-chat/audio/client_pipeline.h>
+#include <ascii-chat/audio/recording.h>
 #include <ascii-chat/audio/test_pattern.h>
 #include <ascii-chat/audio/visualization.h>
-#include <ascii-chat/audio/recording.h>
-#include <ascii-chat/audio/client_pipeline.h>
-#include <ascii-chat/util/endian.h>
-#include <ascii-chat/common.h>
-#include <ascii-chat/log/io.h>
-#include <ascii-chat/util/endian.h>
-#include <ascii-chat/util/time.h>       // For monotonic timing
-#include <libplatform/lifecycle.h>      // For lifecycle_t
-#include <ascii-chat/asciichat_errno.h> // For asciichat_errno system
 #include <ascii-chat/buffer.h>
-#include <options/options.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/common/sync.h> // For static_mutex_t
-#include <libplatform/compiler.h>
-#include <libplatform/system.h> // For platform_sleep_us
-#include <libplatform/terminal.h>
-#include <ascii-chat/network/packet/packet.h> // For audio_batch_packet_t
-#include <ascii-chat/log/log.h>               // For log_* macros
 #include <ascii-chat/debug/named.h>
-#include <ascii-chat/media/source.h> // For media_source_read_audio()
+#include <ascii-chat/log/io.h>
+#include <ascii-chat/log/log.h>               // For log_* macros
+#include <ascii-chat/media/source.h>          // For media_source_read_audio()
+#include <ascii-chat/network/packet/packet.h> // For audio_batch_packet_t
+#include <ascii-chat/util/endian.h>
+#include <ascii-chat/util/time.h> // For monotonic timing
+#include <libplatform/atomic.h>
+#include <libplatform/compiler.h>
+#include <libplatform/lifecycle.h> // For lifecycle_t
+#include <libplatform/system.h>    // For platform_sleep_us
+#include <libplatform/terminal.h>
+#include <math.h>
+#include <options/options.h>
+#include <stdatomic.h>
 #include <stdlib.h>
 #include <string.h>
-#include <math.h>
-#include <libplatform/atomic.h>
-#include <stdatomic.h>
 
 // PortAudio callbacks publish bounded, lock-free telemetry samples. The audio
 // worker exports them so the telemetry backend never runs on a device callback.
@@ -50,8 +49,9 @@ typedef struct {
   ascii_otel_metric_t metric;
   double value;
   /**
-   * @brief audio rt metric is intentionally a small, concrete record. Fields such as `state`, `metric`, `value` give
-   * callers the identity and current value they need. It is normally borrowed from, or owned by, the surrounding
+   * @brief audio rt metric is intentionally a small, concrete record. Fields
+   * such as `state`, `metric`, `value` give callers the identity and current
+   * value they need. It is normally borrowed from, or owned by, the surrounding
    * subsystem—not independently managed.
    */
 } audio_rt_metric_t;
@@ -99,8 +99,8 @@ static void audio_metrics_flush(void) {
 #include <malloc.h> // For _alloca on Windows
 #define alloca _alloca
 #else
-#include <unistd.h> // For dup, dup2, close, STDERR_FILENO
 #include <fcntl.h>  // For O_WRONLY
+#include <unistd.h> // For dup, dup2, close, STDERR_FILENO
 #endif
 
 // PortAudio initialization lifecycle (one-time init/shutdown, no refcounting)
@@ -110,13 +110,15 @@ static lifecycle_t g_pa_lc = LIFECYCLE_INIT;
 /**
  * @brief Ensure PortAudio is initialized
  *
- * This is the single centralized function that initializes PortAudio exactly once.
- * All code paths (audio_init, device enumeration) call this to prevent
- * multiple independent Pa_Initialize() calls and duplicate ALSA/PulseAudio probing.
+ * This is the single centralized function that initializes PortAudio exactly
+ * once. All code paths (audio_init, device enumeration) call this to prevent
+ * multiple independent Pa_Initialize() calls and duplicate ALSA/PulseAudio
+ * probing.
  *
  * Uses lifecycle_t for thread-safe, lock-free initialization tracking.
  * PortAudio remains initialized for the lifetime of the process.
- * Call audio_terminate_portaudio_final() from asciichat_shared_destroy() to clean up.
+ * Call audio_terminate_portaudio_final() from asciichat_shared_destroy() to
+ * clean up.
  *
  * @return ASCIICHAT_OK on success, error code on failure
  */
@@ -147,8 +149,9 @@ static asciichat_error_t audio_ensure_portaudio_initialized(void) {
 /**
  * @brief Terminate PortAudio and free all device resources
  *
- * This must be called to actually free device structures allocated by ALSA/libpulse.
- * It should be called AFTER all audio contexts are destroyed and session cleanup is complete.
+ * This must be called to actually free device structures allocated by
+ * ALSA/libpulse. It should be called AFTER all audio contexts are destroyed and
+ * session cleanup is complete.
  */
 void audio_terminate_portaudio_final(void) {
   if (lifecycle_shutdown(&g_pa_lc)) {
@@ -161,9 +164,10 @@ void audio_terminate_portaudio_final(void) {
   }
 }
 
-// AEC processes complete 480-sample blocks; the worker buffers must hold at least one block.
-// Device callbacks signal after capture/consumption. The fallback follows the
-// 20 ms worker cadence for software sources and missed notifications.
+// AEC processes complete 480-sample blocks; the worker buffers must hold at
+// least one block. Device callbacks signal after capture/consumption. The
+// fallback follows the 20 ms worker cadence for software sources and missed
+// notifications.
 #define WORKER_TIMEOUT_MS 20
 
 // Device callbacks remain 10 ms; publish two complete AEC frames per wake.
@@ -223,7 +227,8 @@ static void audio_publish_local_capture(audio_context_t *ctx, float *samples, si
 static void *audio_worker_thread(void *arg) {
   audio_context_t *ctx = (audio_context_t *)arg;
   if (ctx->capture_media_source && ctx->playback_only && ctx->monitor_local_media) {
-    // Scheduling is optional; retain diagnostics without opening an error popup.
+    // Scheduling is optional; retain diagnostics without opening an error
+    // popup.
     bool notifications = errno_notifications_suppress(true);
     asciichat_errno_scope_t scope = errno_scope_begin();
     (void)thread_set_realtime_priority();
@@ -238,7 +243,8 @@ static void *audio_worker_thread(void *arg) {
     const char *env = platform_getenv("BYPASS_AEC3");
     bypass_aec3_worker = (env && (strcmp(env, "1") == 0 || strcmp(env, "true") == 0)) ? 1 : 0;
     if (bypass_aec3_worker) {
-      log_warn("Worker thread: AEC3 BYPASSED via BYPASS_AEC3=1 (worker will skip AEC3 processing)");
+      log_warn("Worker thread: AEC3 BYPASSED via BYPASS_AEC3=1 (worker will "
+               "skip AEC3 processing)");
     }
   }
 
@@ -258,7 +264,8 @@ static void *audio_worker_thread(void *arg) {
 
   uint64_t media_start_ns = time_get_ns();
   uint64_t media_samples = 0;
-  // Only this worker uses the wait guard; condition waits release it while sleeping.
+  // Only this worker uses the wait guard; condition waits release it while
+  // sleeping.
   mutex_lock(&ctx->audio_processing_wait_guard);
   while (true) {
     audio_metrics_flush();
@@ -323,8 +330,12 @@ static void *audio_worker_thread(void *arg) {
       time_pretty((uint64_t)max_playback_ns, -1, max_playback_str, sizeof(max_playback_str));
 
       log_debug("Worker stats: loops=%lu, signals=%lu, timeouts=%lu, processed=%lu", loop_count, signal_count, timeout_count, process_count);
-      log_debug("Worker timing: wait avg=%s max=%s, capture avg=%s max=%s, playback avg=%s max=%s", avg_wait_str, max_wait_str, avg_capture_str, max_capture_str, avg_playback_str, max_playback_str);
-      log_debug("Worker buffers: capture=%zu, render=%zu, playback=%zu (need >= %d to process)", capture_available, render_available, playback_available, (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS));
+      log_debug("Worker timing: wait avg=%s max=%s, capture avg=%s max=%s, "
+                "playback avg=%s max=%s",
+                avg_wait_str, max_wait_str, avg_capture_str, max_capture_str, avg_playback_str, max_playback_str);
+      log_debug("Worker buffers: capture=%zu, render=%zu, playback=%zu (need "
+                ">= %d to process)",
+                capture_available, render_available, playback_available, (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS));
     }
 
     if (wait_result != 0 && capture_available == 0 && playback_available == 0 && !ctx->capture_media_source && !GET_OPTION(test_audio)) {
@@ -377,8 +388,8 @@ static void *audio_worker_thread(void *arg) {
     }
 
     // STEP 1: Process capture path (mic → AEC3 → encoder)
-    // Process capture samples if available (don't wait for full batch - reduces latency)
-    // Minimum: 64 samples (1.3ms @ 48kHz) to avoid excessive overhead
+    // Process capture samples if available (don't wait for full batch - reduces
+    // latency) Minimum: 64 samples (1.3ms @ 48kHz) to avoid excessive overhead
     // AEC3 requires 480-sample frames (10ms @ 48kHz). Process only complete
     // frames where both render and capture are available. Remainders stay in
     // the ring buffers and get processed next iteration - no zero-padding,
@@ -445,7 +456,9 @@ static void *audio_worker_thread(void *arg) {
             time_pretty((uint64_t)avg_ns, -1, avg_str, sizeof(avg_str));
             time_pretty((uint64_t)aec3_max_ns, -1, max_str, sizeof(max_str));
             time_pretty((uint64_t)aec3_ns, -1, latest_str, sizeof(latest_str));
-            log_debug("AEC3 performance: avg=%s, max=%s, latest=%s (samples=%zu, %d calls)", avg_str, max_str, latest_str, capture_read, aec3_count);
+            log_debug("AEC3 performance: avg=%s, max=%s, latest=%s "
+                      "(samples=%zu, %d calls)",
+                      avg_str, max_str, latest_str, capture_read, aec3_count);
           }
         }
 
@@ -484,7 +497,8 @@ static void *audio_worker_thread(void *arg) {
           audio_ring_buffer_read(ctx->raw_render_rb, ctx->worker_render_batch, drain);
         }
 
-        // Capture samples are normalized to AUDIO_SAMPLE_RATE by the input callback.
+        // Capture samples are normalized to AUDIO_SAMPLE_RATE by the input
+        // callback.
 
         // Apply microphone sensitivity (volume control)
         float mic_sensitivity = GET_OPTION(microphone_sensitivity);
@@ -513,9 +527,11 @@ static void *audio_worker_thread(void *arg) {
     }
 
     // STEP 2: Output/Playback handling
-    // With output_callback registered, PortAudio handles calling it automatically
-    // No need for worker thread to manually write data via Pa_WriteStream
-    (void)playback_available; // Suppress unused variable warning if not used in this build
+    // With output_callback registered, PortAudio handles calling it
+    // automatically No need for worker thread to manually write data via
+    // Pa_WriteStream
+    (void)playback_available; // Suppress unused variable warning if not used in
+                              // this build
 
     // Log overall loop iteration time
     double loop_time_ns = (double)time_elapsed_ns(loop_start_ns, time_get_ns());
@@ -553,7 +569,8 @@ static void *audio_worker_thread(void *arg) {
  * Worker runs non-real-time, can take 50-80ms without blocking callback.
  */
 // Mix the local test monitor into the same output frames as received audio.
-// Appending it to the network playback queue would stretch time and cause drops.
+// Appending it to the network playback queue would stretch time and cause
+// drops.
 static void audio_monitor_test(audio_context_t *ctx, float *output, size_t count, uint32_t rate) {
   if (!GET_OPTION(test_audio) || !output)
     return;
@@ -578,7 +595,8 @@ static void audio_callback_prepare(void) {
   static _Thread_local bool prepared;
   if (!prepared) {
     prepared = true;
-    // Scheduling is optional; retain diagnostics without opening an error popup.
+    // Scheduling is optional; retain diagnostics without opening an error
+    // popup.
     bool notifications = errno_notifications_suppress(true);
     asciichat_errno_scope_t scope = errno_scope_begin();
     (void)thread_set_realtime_priority();
@@ -678,7 +696,8 @@ static int output_callback(const void *input, void *output_buffer, unsigned long
   float volume = fmaxf(0, fminf(1, GET_OPTION(speakers_volume)));
   for (size_t i = 0; i < needed * AUDIO_CHANNELS; i++)
     source[i] *= volume;
-  // Mono-only speakers play the same centered signal represented in the AEC reference.
+  // Mono-only speakers play the same centered signal represented in the AEC
+  // reference.
   if (channels == 1)
     for (size_t i = 0; i < needed; i++)
       source[i * 2] = source[i * 2 + 1] = source[i * 2] * 0.5f + source[i * 2 + 1] * 0.5f;
@@ -818,8 +837,9 @@ static audio_ring_buffer_t *audio_ring_buffer_create_internal(bool jitter_buffer
   atomic_store_u64(&rb->read_index, 0);
   atomic_store_bool(&rb->discard_pending, false);
   atomic_store_u64(&rb->discard_to_index, 0);
-  // For capture buffers (jitter_buffer_enabled=false), mark as already filled to bypass jitter logic
-  // For playback buffers (jitter_buffer_enabled=true), start unfilled to wait for threshold
+  // For capture buffers (jitter_buffer_enabled=false), mark as already filled
+  // to bypass jitter logic For playback buffers (jitter_buffer_enabled=true),
+  // start unfilled to wait for threshold
   atomic_store_bool(&rb->jitter_buffer_filled, !jitter_buffer_enabled);
   atomic_store_u64(&rb->crossfade_samples_remaining, 0);
   atomic_store_bool(&rb->crossfade_fade_in, false);
@@ -972,7 +992,8 @@ asciichat_error_t audio_ring_buffer_write(audio_ring_buffer_t *rb, const float *
 
   // LOCK-FREE: Load indices with proper memory ordering
   // - Load our own write_index with relaxed (no sync needed with ourselves)
-  // - Load reader's read_index with acquire (see reader's updates to free space)
+  // - Load reader's read_index with acquire (see reader's updates to free
+  // space)
   uint64_t write_idx = atomic_load_u64(&rb->write_index);
   uint64_t read_idx = atomic_load_u64(&rb->read_index);
 
@@ -984,7 +1005,8 @@ asciichat_error_t audio_ring_buffer_write(audio_ring_buffer_t *rb, const float *
     buffer_level = AUDIO_RING_BUFFER_SIZE - (int)(read_idx - write_idx);
   }
   // Reserve 1 slot to distinguish between full and empty states
-  // (when buffer is full, write_idx will be just before read_idx, not equal to it)
+  // (when buffer is full, write_idx will be just before read_idx, not equal to
+  // it)
   int available = AUDIO_RING_BUFFER_SIZE - (int)rb->channels - buffer_level;
 
   // If playback has fallen behind, ask its consumer to skip the stale queue.
@@ -996,7 +1018,10 @@ asciichat_error_t audio_ring_buffer_write(audio_ring_buffer_t *rb, const float *
       // position atomically on its next invocation, then preserve this fresh
       // packet so audio resumes from the current stream position.
       audio_ring_buffer_discard_pending(rb);
-      log_warn_every(LOG_RATE_FAST, "Audio playback backlog (%d samples); requesting consumer to skip stale queued audio", buffer_level);
+      log_warn_every(LOG_RATE_FAST,
+                     "Audio playback backlog (%d samples); requesting consumer "
+                     "to skip stale queued audio",
+                     buffer_level);
     } else {
       // Capture queues also have a high-water mark, but their reader may be
       // processing a matching microphone/render interval. Retain the existing
@@ -1009,8 +1034,10 @@ asciichat_error_t audio_ring_buffer_write(audio_ring_buffer_t *rb, const float *
       if (samples > target_writes) {
         int dropped = samples - target_writes;
         audio_metric(ASCII_OTEL_METRIC_AUDIO_DROPPED, dropped);
-        log_warn_every(LOG_RATE_FAST, "Audio capture buffer high water mark exceeded (%d > %d): dropping %d incoming samples", buffer_level, (AUDIO_JITTER_HIGH_WATER_MARK * (int)rb->channels),
-                       dropped);
+        log_warn_every(LOG_RATE_FAST,
+                       "Audio capture buffer high water mark exceeded (%d > "
+                       "%d): dropping %d incoming samples",
+                       buffer_level, (AUDIO_JITTER_HIGH_WATER_MARK * (int)rb->channels), dropped);
         samples = target_writes;
       }
     }
@@ -1024,8 +1051,10 @@ asciichat_error_t audio_ring_buffer_write(audio_ring_buffer_t *rb, const float *
     audio_metric(ASCII_OTEL_METRIC_AUDIO_DROPPED, samples_dropped);
     audio_metric(ASCII_OTEL_METRIC_AUDIO_OVERRUN, 1);
     samples_to_write = available;
-    log_warn_every(LOG_RATE_FAST, "Audio buffer overflow: dropping %d of %d incoming samples (buffer_used=%d/%d)", samples_dropped, samples, AUDIO_RING_BUFFER_SIZE - available,
-                   AUDIO_RING_BUFFER_SIZE);
+    log_warn_every(LOG_RATE_FAST,
+                   "Audio buffer overflow: dropping %d of %d incoming samples "
+                   "(buffer_used=%d/%d)",
+                   samples_dropped, samples, AUDIO_RING_BUFFER_SIZE - available, AUDIO_RING_BUFFER_SIZE);
   }
 
   samples_to_write -= samples_to_write % (int)rb->channels;
@@ -1048,7 +1077,8 @@ asciichat_error_t audio_ring_buffer_write(audio_ring_buffer_t *rb, const float *
     atomic_store_u64(&rb->write_index, new_write_idx);
   }
 
-  // Note: jitter buffer fill check is now done in read function for better control
+  // Note: jitter buffer fill check is now done in read function for better
+  // control
 
   return ASCIICHAT_OK; // Success
 }
@@ -1098,7 +1128,8 @@ size_t audio_ring_buffer_read(audio_ring_buffer_t *rb, float *data, size_t sampl
   bool fade_in = atomic_load_u64(&rb->crossfade_fade_in);
 
   // Jitter buffer: don't read until initial fill threshold is reached
-  // (only for playback buffers - capture buffers have jitter_buffer_enabled = false)
+  // (only for playback buffers - capture buffers have jitter_buffer_enabled =
+  // false)
   if (!jitter_filled && rb->jitter_buffer_enabled) {
     // Check if we've accumulated enough samples to start playback
     if (available >= rb->jitter_target_samples) {
@@ -1128,8 +1159,9 @@ size_t audio_ring_buffer_read(audio_ring_buffer_t *rb, float *data, size_t sampl
   if (underrun) {
     audio_metric(ASCII_OTEL_METRIC_AUDIO_UNDERRUN, 1);
     atomic_fetch_add_u64(&rb->underrun_count, 1);
-    // One bounded refill after a real shortage avoids alternating tiny fragments
-    // and silence when packets resume. Low occupancy alone is not an underrun.
+    // One bounded refill after a real shortage avoids alternating tiny
+    // fragments and silence when packets resume. Low occupancy alone is not an
+    // underrun.
     rb->jitter_target_samples = rb->jitter_target_samples < 6720 * rb->channels ? rb->jitter_target_samples + OPUS_FRAME_SAMPLES * rb->channels : 7680 * rb->channels;
     rb->jitter_stable_samples = 0;
     rb->jitter_drift_phase = 0;
@@ -1221,7 +1253,8 @@ size_t audio_ring_buffer_read(audio_ring_buffer_t *rb, float *data, size_t sampl
 
   // Return ACTUAL number of samples read, not padded count
   // The caller (mixer) expects truthful return values to detect underruns
-  // and handle silence padding externally. Internal padding creates double-padding bugs.
+  // and handle silence padding externally. Internal padding creates
+  // double-padding bugs.
   //
   // This function was incorrectly returning `samples` even when
   // it only read `to_read` samples. This broke the mixer's underrun detection.
@@ -1229,10 +1262,12 @@ size_t audio_ring_buffer_read(audio_ring_buffer_t *rb, float *data, size_t sampl
 }
 
 /**
- * @brief Peek at available samples without consuming them (for AEC3 render signal)
+ * @brief Peek at available samples without consuming them (for AEC3 render
+ * signal)
  *
- * This function reads samples from the jitter buffer WITHOUT advancing the read_index.
- * Used to feed audio to AEC3 for echo cancellation even during jitter buffer fill period.
+ * This function reads samples from the jitter buffer WITHOUT advancing the
+ * read_index. Used to feed audio to AEC3 for echo cancellation even during
+ * jitter buffer fill period.
  *
  * @param rb Ring buffer to peek from
  * @param data Output buffer for samples
@@ -1315,11 +1350,13 @@ asciichat_error_t audio_init(audio_context_t *ctx) {
     return SET_ERRNO(ERROR_THREAD, "Failed to initialize audio context mutex");
   }
 
-  // NOTE: PortAudio initialization deferred to audio_start_duplex() where streams are actually opened
-  // This avoids Pa_Initialize() overhead for contexts that might not start duplex
-  // and prevents premature ALSA device allocation and memory leaks
+  // NOTE: PortAudio initialization deferred to audio_start_duplex() where
+  // streams are actually opened This avoids Pa_Initialize() overhead for
+  // contexts that might not start duplex and prevents premature ALSA device
+  // allocation and memory leaks
 
-  // Create capture buffer WITHOUT jitter buffering (PortAudio writes directly from microphone)
+  // Create capture buffer WITHOUT jitter buffering (PortAudio writes directly
+  // from microphone)
   ctx->capture_buffer = audio_ring_buffer_create_format(AUDIO_CHANNELS, true);
   if (!ctx->capture_buffer) {
     mutex_destroy(&ctx->state_mutex);
@@ -1429,7 +1466,8 @@ asciichat_error_t audio_init(audio_context_t *ctx) {
   ctx->capture_media_source = NULL;
   ctx->monitor_local_media = false;
 
-  // Initialize worker thread state (thread will be started in audio_start_duplex)
+  // Initialize worker thread state (thread will be started in
+  // audio_start_duplex)
   ctx->worker_running = false;
   atomic_store_bool(&ctx->worker_should_stop, false);
 
@@ -1453,7 +1491,8 @@ asciichat_error_t audio_init(audio_context_t *ctx) {
   NAMED_REGISTER_AUDIO_RINGBUF(ctx->raw_render_rb, "raw_render_rb", (uintptr_t)(const void *)(ctx));
   NAMED_REGISTER_AUDIO_RINGBUF(ctx->processed_playback_rb, "processed_playback_rb", (uintptr_t)(const void *)(ctx));
 
-  log_info("Audio system initialized successfully (worker thread architecture enabled)");
+  log_info("Audio system initialized successfully (worker thread architecture "
+           "enabled)");
   return ASCIICHAT_OK;
 }
 
@@ -1464,9 +1503,10 @@ void audio_destroy(audio_context_t *ctx) {
   }
 
   // Always release PortAudio refcount if it was incremented
-  // audio_init() calls Pa_Initialize() very early, and if it fails partway through,
-  // ctx->initialized will be false. But we MUST still call audio_release_portaudio()
-  // to properly decrement the refcount and allow Pa_Terminate() to be called.
+  // audio_init() calls Pa_Initialize() very early, and if it fails partway
+  // through, ctx->initialized will be false. But we MUST still call
+  // audio_release_portaudio() to properly decrement the refcount and allow
+  // Pa_Terminate() to be called.
   if (ctx->initialized) {
 
     // Stop duplex stream if running (this also stops the worker thread)
@@ -1588,7 +1628,8 @@ asciichat_error_t audio_start_duplex(audio_context_t *ctx) {
 
   if (pa_result != ASCIICHAT_OK) {
     ctx->sample_rate = AUDIO_SAMPLE_RATE;
-    log_warn("PortAudio unavailable; continuing media-only audio without an audio device");
+    log_warn("PortAudio unavailable; continuing media-only audio without an "
+             "audio device");
     errno_scope_end(pa_scope, ASCIICHAT_ERRNO_HANDLED);
     goto start_worker;
   }
@@ -1651,7 +1692,8 @@ asciichat_error_t audio_start_duplex(audio_context_t *ctx) {
     }
   }
 
-  // Store device rates for diagnostics (only access if device info was retrieved)
+  // Store device rates for diagnostics (only access if device info was
+  // retrieved)
   ctx->input_device_rate = (has_input && inputInfo) ? inputInfo->defaultSampleRate : 0;
   ctx->output_device_rate = (has_output && outputInfo) ? outputInfo->defaultSampleRate : 0;
 
@@ -1708,7 +1750,9 @@ asciichat_error_t audio_start_duplex(audio_context_t *ctx) {
   if (try_separate) {
     // Use separate streams for non-48 kHz devices and single-direction modes.
     if (has_output && has_input) {
-      log_info("Using separate native-rate input/output streams (%.0f Hz in, %.0f Hz out)", inputInfo->defaultSampleRate, outputInfo->defaultSampleRate);
+      log_info("Using separate native-rate input/output streams (%.0f Hz in, "
+               "%.0f Hz out)",
+               inputInfo->defaultSampleRate, outputInfo->defaultSampleRate);
       log_info("  Converting between device rates and the %.0f Hz audio pipeline", (double)AUDIO_SAMPLE_RATE);
     } else if (has_output) {
       log_debug("Using output-only mode (playback-only for mirror/media)");
@@ -1740,9 +1784,10 @@ asciichat_error_t audio_start_duplex(audio_context_t *ctx) {
 
       log_debug("Attempting output at native rate %.0f Hz (fallback %.0f Hz)", preferred_rate, fallback_rate);
 
-      // Always use output_callback for output streams (both output-only and duplex modes)
-      // PortAudio will invoke the callback whenever it needs audio data
-      // The callback reads PCM supplied to the shared playback buffer.
+      // Always use output_callback for output streams (both output-only and
+      // duplex modes) PortAudio will invoke the callback whenever it needs
+      // audio data The callback reads PCM supplied to the shared playback
+      // buffer.
       PaStreamCallback *callback = output_callback;
 
       // Try preferred rate first
@@ -1755,9 +1800,11 @@ asciichat_error_t audio_start_duplex(audio_context_t *ctx) {
       } else {
         log_warn("Failed to open output at %.0f Hz: %s, trying %.0f Hz", preferred_rate, Pa_GetErrorText(err), fallback_rate);
 
-        // If first Pa_OpenStream call left a partial stream, clean it up before retrying
+        // If first Pa_OpenStream call left a partial stream, clean it up before
+        // retrying
         if (ctx->output_stream) {
-          log_debug("Closing partially-opened output stream from failed preferred rate");
+          log_debug("Closing partially-opened output stream from failed "
+                    "preferred rate");
           LOG_IO("portaudio", { Pa_CloseStream(ctx->output_stream); });
           ctx->output_stream = NULL;
         }
@@ -1773,7 +1820,8 @@ asciichat_error_t audio_start_duplex(audio_context_t *ctx) {
           log_warn("Failed to open output stream at fallback rate %.0f Hz: %s", fallback_rate, Pa_GetErrorText(err));
           // Clean up if fallback also failed
           if (ctx->output_stream) {
-            log_debug("Closing partially-opened output stream from failed native rate");
+            log_debug("Closing partially-opened output stream from failed "
+                      "native rate");
             LOG_IO("portaudio", { Pa_CloseStream(ctx->output_stream); });
             ctx->output_stream = NULL;
           }
@@ -1787,7 +1835,9 @@ asciichat_error_t audio_start_duplex(audio_context_t *ctx) {
         ctx->output_resample_previous = 0.0f;
         ctx->output_resample_has_previous = false;
         if (actual_output_rate != AUDIO_SAMPLE_RATE) {
-          log_warn("⚠️  Output rate mismatch: %.0f Hz output vs %.0f Hz input - resampling will be used", actual_output_rate, (double)AUDIO_SAMPLE_RATE);
+          log_warn("⚠️  Output rate mismatch: %.0f Hz output vs %.0f Hz input - "
+                   "resampling will be used",
+                   actual_output_rate, (double)AUDIO_SAMPLE_RATE);
         }
       }
     }
@@ -1821,7 +1871,8 @@ asciichat_error_t audio_start_duplex(audio_context_t *ctx) {
 
         // Clean up partial stream from first attempt before retrying
         if (ctx->input_stream) {
-          log_debug("Closing partially-opened input stream from failed primary device");
+          log_debug("Closing partially-opened input stream from failed primary "
+                    "device");
           LOG_IO("portaudio", { Pa_CloseStream(ctx->input_stream); });
           ctx->input_stream = NULL;
         }
@@ -1839,7 +1890,8 @@ asciichat_error_t audio_start_duplex(audio_context_t *ctx) {
             log_warn("Fallback also failed on device 0: %s", Pa_GetErrorText(err));
             // Clean up if fallback also failed
             if (ctx->input_stream) {
-              log_debug("Closing partially-opened input stream from failed fallback device");
+              log_debug("Closing partially-opened input stream from failed "
+                        "fallback device");
               LOG_IO("portaudio", { Pa_CloseStream(ctx->input_stream); });
               ctx->input_stream = NULL;
             }
@@ -1862,12 +1914,14 @@ asciichat_error_t audio_start_duplex(audio_context_t *ctx) {
 
     // If output failed but input works, we can still send audio to server
     if (!output_ok && input_ok) {
-      log_info("Output stream unavailable - continuing with input-only (can send audio to server)");
+      log_info("Output stream unavailable - continuing with input-only (can "
+               "send audio to server)");
       ctx->output_stream = NULL;
     }
     // If input failed but output works, we can still receive audio from server
     if (!input_ok && output_ok) {
-      log_info("Input stream unavailable - continuing with output-only (can receive audio from server)");
+      log_info("Input stream unavailable - continuing with output-only (can "
+               "receive audio from server)");
       ctx->input_stream = NULL;
     }
 

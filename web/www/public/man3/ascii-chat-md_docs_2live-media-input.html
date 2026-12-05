@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>md_docs_2live-media-input(3)</title>
   </head>
@@ -171,11 +171,10 @@ python tests/integration/media_responsiveness.py --binary build/bin/ascii-chat.e
         <p class="Pp"></p>
         <p class="Pp">
           On Windows, media_audio_continuity.py additionally requires NumPy and
-          PyAudioWPatch. Pass --binary, --<b>Media</b
-          ><b>, and </b>--artifacts<b>
-            to compare actual speaker loopback against an FFmpeg-decoded
-            reference. Captured audio stays in the local artifact directory.</b
+          PyAudioWPatch. Pass --binary, --<b>Media</b><b>, and </b>--artifacts<b
           >
+            to compare actual speaker loopback against an FFmpeg-decoded
+            reference. Captured audio stays in the local artifact directory.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -206,8 +205,7 @@ python tests/integration/frame_presentation.py --binary build/bin/ascii-chat.exe
           <a
             class="permalink"
             href="#Native_terminal_backpressure_and_frame_tracing"
-            >Native terminal backpressure and frame tracing</a
-          >
+          >Native terminal backpressure and frame tracing</a>
         </h1>
         <p class="Pp">
           A completed stdout write does not mean a terminal frontend has
@@ -236,18 +234,16 @@ python tests/integration/frame_presentation.py --binary build/bin/ascii-chat.exe
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          With --log-level <b>Debug</b> --log-file PATH<b
-            >, each frame now records acquisition and copy timing (</b
-          >CAMERA_FRAME<b>, </b>CAMERA_COPY<b
-            >), pipeline read/queue/conversion and publication (</b
-          >LIVE_FRAME<b>), and completed output (</b>FRAME_PRESENT<b
-            >, including </b
-          >capture_to_stdout_ms<b
-            >, geometry, composition, write, drain, dimensions and bytes). </b
-          >TERMINAL_ACK<b>
+          With --log-level <b>Debug</b> --log-file PATH<b>, each frame now
+            records acquisition and copy timing (</b>CAMERA_FRAME<b>,
+          </b>CAMERA_COPY<b>), pipeline read/queue/conversion and publication
+            (</b>LIVE_FRAME<b>), and completed output (</b>FRAME_PRESENT<b>,
+            including
+          </b>capture_to_stdout_ms<b>, geometry, composition, write, drain,
+            dimensions and bytes).
+          </b>TERMINAL_ACK<b>
             separately records frontend response and capture-to-frontend age.
-            These measurements do not claim to measure monitor scanout.</b
-          >
+            These measurements do not claim to measure monitor scanout.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -271,8 +267,7 @@ python tests/integration/terminal_backpressure.py --binary build/bin/ascii-chat.
         <section class="Ss">
           <h2 class="Ss" id="Timing_a_native_webcam_preview">
             <a class="permalink" href="#Timing_a_native_webcam_preview"
-              >Timing a native webcam preview</a
-            >
+            >Timing a native webcam preview</a>
           </h2>
           <p class="Pp">
             For performance measurements, use an optimized build with symbols.

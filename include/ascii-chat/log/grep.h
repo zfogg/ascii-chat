@@ -26,13 +26,13 @@ extern "C" {
 typedef struct {
   char pattern[LOG_GREP_PATTERN_BUFFER_SIZE]; ///< Parsed pattern string
   uint32_t pcre2_options;                     ///< PCRE2 compile options
-  bool is_fixed_string;                       ///< True if fixed string (not regex)
-  bool case_insensitive;                      ///< Case-insensitive (i flag)
-  bool invert;                                ///< Invert match (I flag)
-  bool global_flag;                           ///< Highlight all matches (g flag)
-  int context_before;                         ///< Lines before match (B<n> flag)
-  int context_after;                          ///< Lines after match (A<n> flag)
-  bool valid;                                 ///< True if parsing succeeded
+  bool is_fixed_string;  ///< True if fixed string (not regex)
+  bool case_insensitive; ///< Case-insensitive (i flag)
+  bool invert;           ///< Invert match (I flag)
+  bool global_flag;      ///< Highlight all matches (g flag)
+  int context_before;    ///< Lines before match (B<n> flag)
+  int context_after;     ///< Lines after match (A<n> flag)
+  bool valid;            ///< True if parsing succeeded
 } grep_parse_result_t;
 
 /**
@@ -73,7 +73,8 @@ asciichat_error_t grep_init(const char *pattern);
  * @param match_len Output: length of match
  * @return true if line should be output, false to suppress
  */
-bool grep_should_output(const char *log_line, size_t *match_start, size_t *match_len);
+bool grep_should_output(const char *log_line, size_t *match_start,
+                        size_t *match_len);
 
 /**
  * @brief Highlight matched portion with background color
@@ -86,7 +87,8 @@ bool grep_should_output(const char *log_line, size_t *match_start, size_t *match
  * @param match_len Length of match
  * @return Highlighted string (pointer to static thread-local buffer)
  */
-const char *grep_highlight(const char *log_line, size_t match_start, size_t match_len);
+const char *grep_highlight(const char *log_line, size_t match_start,
+                           size_t match_len);
 
 /**
  * @brief Highlight matches in colored text while preserving original colors
@@ -95,15 +97,19 @@ const char *grep_highlight(const char *log_line, size_t match_start, size_t matc
  * @param plain_text Stripped plain text (for match positions)
  * @param match_start Match start position in plain text
  * @param match_len Match length in plain text
- * @return Highlighted text with yellow background added to matches (pointer to static thread-local buffer)
+ * @return Highlighted text with yellow background added to matches (pointer to
+ * static thread-local buffer)
  */
-const char *grep_highlight_colored(const char *colored_text, const char *plain_text, size_t match_start, size_t match_len);
+const char *grep_highlight_colored(const char *colored_text,
+                                   const char *plain_text, size_t match_start,
+                                   size_t match_len);
 
 /**
  * @brief Highlight matches in colored text, returning a new allocated copy
  *
  * Like grep_highlight_colored() but returns a newly allocated string
- * instead of a static buffer. Caller must free the returned string with SAFE_FREE().
+ * instead of a static buffer. Caller must free the returned string with
+ * SAFE_FREE().
  *
  * @param colored_text Original text with ANSI color codes
  * @param plain_text Stripped plain text (for match positions)
@@ -111,7 +117,9 @@ const char *grep_highlight_colored(const char *colored_text, const char *plain_t
  * @param match_len Match length in plain text
  * @return Newly allocated highlighted text (caller must free), or NULL on error
  */
-char *grep_highlight_colored_copy(const char *colored_text, const char *plain_text, size_t match_start, size_t match_len);
+char *grep_highlight_colored_copy(const char *colored_text,
+                                  const char *plain_text, size_t match_start,
+                                  size_t match_len);
 
 /**
  * @brief Clean up filter resources

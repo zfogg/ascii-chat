@@ -6,9 +6,9 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define UTIL_ENV_NEW_ENV_BUFFER_SIZE 1024
 
-#include <ascii-chat/util/env.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/util/env.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,7 +16,8 @@
 /**
  * @brief Find the first unescaped semicolon in a string
  *
- * Supports backslash escaping: \; is treated as a literal semicolon, \\ as a literal backslash.
+ * Supports backslash escaping: \; is treated as a literal semicolon, \\ as a
+ * literal backslash.
  *
  * @param str String to search
  * @return Pointer to first unescaped semicolon, or NULL if not found
@@ -72,8 +73,8 @@ static void unescape_response(char *str) {
  * @brief Pop the first response from ASCII_CHAT_QUESTION_PROMPT_RESPONSE stack
  *
  * Format: "response1;response2;response3" or "response1;response2;response3;"
- * This function extracts the first response and updates the environment variable
- * to contain the remaining responses.
+ * This function extracts the first response and updates the environment
+ * variable to contain the remaining responses.
  *
  * Escaping: Use backslash to include literal semicolons or backslashes:
  * - \; → ; (literal semicolon)
@@ -89,7 +90,8 @@ static void unescape_response(char *str) {
  * - ";;y" -> returns NULL (invalid format)
  * - ";y" -> returns NULL (invalid format)
  *
- * @param response_out Buffer to store the popped response (must be at least 256 bytes)
+ * @param response_out Buffer to store the popped response (must be at least 256
+ * bytes)
  * @param response_size Size of response_out buffer
  * @return true if a response was successfully popped, false otherwise
  */
@@ -105,7 +107,8 @@ bool env_pop_prompt_response(char *response_out, size_t response_size) {
 
   // Validate: no leading semicolon (unless escaped)
   if (env_value[0] == ';') {
-    log_warn("Invalid ASCII_CHAT_QUESTION_PROMPT_RESPONSE format: leading semicolon");
+    log_warn("Invalid ASCII_CHAT_QUESTION_PROMPT_RESPONSE format: leading "
+             "semicolon");
     return false;
   }
 
@@ -197,7 +200,8 @@ bool env_pop_prompt_response(char *response_out, size_t response_size) {
 }
 
 /**
- * @brief Check if ASCII_CHAT_QUESTION_PROMPT_RESPONSE has any responses available
+ * @brief Check if ASCII_CHAT_QUESTION_PROMPT_RESPONSE has any responses
+ * available
  *
  * @return true if at least one response is available, false otherwise
  */

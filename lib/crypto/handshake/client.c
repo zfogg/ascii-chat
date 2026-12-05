@@ -7,30 +7,30 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define HANDSHAKE_NONCE_PACKET_CAPACITY 256
 
-#include <recast/defer.h>
-#include <ascii-chat/otel.h>
 #include <ascii-chat/crypto/key_identity/display.h>
+#include <ascii-chat/otel.h>
 #include <ascii-chat/tui/notice.h>
+#include <recast/defer.h>
 
-#include <ascii-chat/crypto/handshake/client.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/crypto/crypto.h>
+#include <ascii-chat/crypto/gpg/gpg.h>
+#include <ascii-chat/crypto/handshake/client.h>
+#include <ascii-chat/crypto/known_hosts.h>
+#include <ascii-chat/network/acip/send.h>
+#include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/ip.h>
-#include <ascii-chat/crypto/crypto.h>
-#include <ascii-chat/crypto/known_hosts.h>
-#include <ascii-chat/crypto/gpg/gpg.h>
-#include <ascii-chat/network/packet/packet.h>
-#include <ascii-chat/network/acip/transport.h>
-#include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/util/password.h>
 #include <stdio.h>
 #include <string.h>
 #ifndef _WIN32
-#include <sys/socket.h>
-#include <netinet/in.h>
 #include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
 #else
 #include <ws2tcpip.h>
 #endif
@@ -61,11 +61,13 @@ asciichat_error_t crypto_handshake_client_key_exchange(crypto_handshake_context_
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Expected KEY_EXCHANGE_INIT, got packet type %d", packet_type);
   }
 
-  log_debug("CLIENT_KEY_EXCHANGE: Received packet with payload_len=%zu, kex_size=%u, auth_size=%u, sig_size=%u", payload_len, ctx->crypto_ctx.public_key_size, ctx->crypto_ctx.auth_public_key_size,
-            ctx->crypto_ctx.signature_size);
+  log_debug("CLIENT_KEY_EXCHANGE: Received packet with payload_len=%zu, "
+            "kex_size=%u, auth_size=%u, sig_size=%u",
+            payload_len, ctx->crypto_ctx.public_key_size, ctx->crypto_ctx.auth_public_key_size, ctx->crypto_ctx.signature_size);
 
   // Check payload size - only authenticated format supported
-  // Authenticated: public_key_size + auth_public_key_size + signature_size bytes
+  // Authenticated: public_key_size + auth_public_key_size + signature_size
+  // bytes
   size_t expected_auth_size = ctx->crypto_ctx.public_key_size + ctx->crypto_ctx.auth_public_key_size + ctx->crypto_ctx.signature_size;
 
   // Use the crypto context's public key size to ensure compatibility.
@@ -88,8 +90,8 @@ asciichat_error_t crypto_handshake_client_key_exchange(crypto_handshake_context_
   }
 
   // Check if server is using authenticated format (includes signature)
-  // Must have signature_size > 0 to distinguish from simple ephemeral-only format
-  // This covers both cases:
+  // Must have signature_size > 0 to distinguish from simple ephemeral-only
+  // format This covers both cases:
   // 1. With identity key: ephemeral + identity + signature
   // 2. Without identity key but with signature: ephemeral + 0 + signature
   if (ctx->crypto_ctx.signature_size > 0 && payload_len == expected_auth_size) {
@@ -127,20 +129,25 @@ asciichat_error_t crypto_handshake_client_key_exchange(crypto_handshake_context_
     log_debug("Received signature: %s", hex_sig);
 
     // Verify signature: server identity signed the ephemeral key
-    log_debug("Verifying server's signature over ephemeral key (already logged above)");
+    log_debug("Verifying server's signature over ephemeral key (already logged "
+              "above)");
 
     // If client didn't specify --server-key, skip signature verification
     // (client doesn't care about server identity verification)
     if (!ctx->verify_server_key) {
       log_info("Skipping server signature verification (no --server-key specified)");
-      NOTICE(DANGER, "UNVERIFIED SERVER IDENTITY", "Connection is encrypted but server identity is NOT verified (vulnerable to MITM)");
+      NOTICE(DANGER, "UNVERIFIED SERVER IDENTITY",
+             "Connection is encrypted but server identity is NOT verified "
+             "(vulnerable to MITM)");
     } else {
-      // Extract GPG key ID from expected_server_key if it's a GPG key (gpg:KEYID format)
+      // Extract GPG key ID from expected_server_key if it's a GPG key
+      // (gpg:KEYID format)
       const char *gpg_key_id = NULL;
       if (ctx->expected_server_key[0] != '\0' && strncmp(ctx->expected_server_key, "gpg:", 4) == 0) {
         const char *key_id_start = ctx->expected_server_key + 4;
         size_t key_id_len = strlen(key_id_start);
-        // Accept 8, 16, or 40 character GPG key IDs (short, long, or full fingerprint)
+        // Accept 8, 16, or 40 character GPG key IDs (short, long, or full
+        // fingerprint)
         if (key_id_len == 8 || key_id_len == 16 || key_id_len == 40) {
           gpg_key_id = key_id_start;
           log_debug("Using GPG key ID from --server-key for verification: %s", gpg_key_id);
@@ -163,8 +170,11 @@ asciichat_error_t crypto_handshake_client_key_exchange(crypto_handshake_context_
     // back to the native file, URL, and key-list parser.
     if (ctx->verify_server_key && ctx->expected_server_key_bytes_set) {
       if (sodium_memcmp(server_identity_key, ctx->expected_server_key_bytes, ED25519_PUBLIC_KEY_SIZE) != 0) {
-        NOTICE(DANGER, "SERVER IDENTITY KEY MISMATCH", "The server key does not match the browser verification key.\nConnection rejected.");
-        return SET_ERRNO(ERROR_CRYPTO_VERIFICATION, "Server identity key does not match the active browser verification key");
+        NOTICE(DANGER, "SERVER IDENTITY KEY MISMATCH",
+               "The server key does not match the browser verification "
+               "key.\nConnection rejected.");
+        return SET_ERRNO(ERROR_CRYPTO_VERIFICATION, "Server identity key does not match the active "
+                                                    "browser verification key");
       }
       log_info("Server identity key verified against active browser key");
     } else if (ctx->verify_server_key && strlen(ctx->expected_server_key) > 0) {
@@ -193,16 +203,20 @@ asciichat_error_t crypto_handshake_client_key_exchange(crypto_handshake_context_
       if (!key_matched) {
         NOTICE(DANGER, "SERVER IDENTITY KEY MISMATCH",
                "The server key does not match --server-key: %s.\n"
-               "Possible man-in-the-middle attack. Do not connect until the server identity is verified.",
+               "Possible man-in-the-middle attack. Do not connect until the "
+               "server identity is verified.",
                ctx->expected_server_key);
         return SET_ERRNO(ERROR_CRYPTO,
                          "Server identity key mismatch - potential MITM attack! "
-                         "Expected key(s) from: %s (checked %zu keys), Server presented a different key "
+                         "Expected key(s) from: %s (checked %zu keys), Server presented a "
+                         "different key "
                          "than specified with --server-key, DO NOT CONNECT to this "
                          "server - likely man-in-the-middle attack!",
                          ctx->expected_server_key, num_expected_keys);
       }
-      log_info("Server identity key verified against --server-key (%zu key(s) checked)", num_expected_keys);
+      log_info("Server identity key verified against --server-key (%zu key(s) "
+               "checked)",
+               num_expected_keys);
     }
 
     // Note: Server IP resolution now handled by caller (TCP transport layer)
@@ -210,7 +224,8 @@ asciichat_error_t crypto_handshake_client_key_exchange(crypto_handshake_context_
     // before handshake begins. TCP clients will use the legacy wrapper which
     // handles this.
     if (ctx->server_ip[0] == '\0') {
-      log_debug("Server IP not set - skipping known_hosts verification (non-TCP transport)");
+      log_debug("Server IP not set - skipping known_hosts verification "
+                "(non-TCP transport)");
     } else {
       log_debug("Server IP already set: %s", ctx->server_ip);
     }
@@ -220,11 +235,13 @@ asciichat_error_t crypto_handshake_client_key_exchange(crypto_handshake_context_
     bool skip_known_hosts = false;
     const char *env_skip = platform_getenv("ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK");
     if (env_skip && strcmp(env_skip, STR_ONE) == 0) {
-      log_warn("Skipping known_hosts checking for authenticated connection (ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK=1)");
+      log_warn("Skipping known_hosts checking for authenticated connection "
+               "(ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK=1)");
       skip_known_hosts = true;
     }
 #ifndef NDEBUG
-    // In debug builds, also skip for Claude Code (LLM automation can't do interactive prompts)
+    // In debug builds, also skip for Claude Code (LLM automation can't do
+    // interactive prompts)
     else if (platform_getenv("CLAUDECODE")) {
       log_warn("Skipping known_hosts checking (CLAUDECODE set in debug build)");
       skip_known_hosts = true;
@@ -242,10 +259,13 @@ asciichat_error_t crypto_handshake_client_key_exchange(crypto_handshake_context_
         if (!display_mitm_warning(ctx->server_ip, ctx->server_port, has_stored_key ? stored_key : NULL, server_identity_key)) {
           // User declined to continue - ABORT connection for security
 
-          return SET_ERRNO(ERROR_CRYPTO_VERIFICATION, "SECURITY: Connection aborted - server key mismatch (possible MITM attack)");
+          return SET_ERRNO(ERROR_CRYPTO_VERIFICATION, "SECURITY: Connection aborted - server key mismatch "
+                                                      "(possible MITM attack)");
         }
         // User accepted the risk - continue with connection
-        NOTICE(DANGER, "HOST KEY CHANGE ACCEPTED", "SECURITY WARNING: User accepted MITM risk - continuing with connection");
+        NOTICE(DANGER, "HOST KEY CHANGE ACCEPTED",
+               "SECURITY WARNING: User accepted MITM risk - continuing with "
+               "connection");
       } else if (known_host_result == ASCIICHAT_OK) {
         // Unknown host (first connection) - prompt user to verify fingerprint
         if (!prompt_unknown_host(ctx->server_ip, ctx->server_port, server_identity_key)) {
@@ -296,7 +316,8 @@ asciichat_error_t crypto_handshake_client_key_exchange(crypto_handshake_context_
     log_debug("Received ephemeral key (simple format)");
 
     if (!ctx->addressless_transport) {
-      // SECURITY: For servers without identity keys, we implement a different security model:
+      // SECURITY: For servers without identity keys, we implement a different
+      // security model:
       // 1. Verify IP address matches known_hosts entry
       // 2. Always require user confirmation (no silent connections)
       // 3. Store server fingerprint for future verification
@@ -314,7 +335,8 @@ asciichat_error_t crypto_handshake_client_key_exchange(crypto_handshake_context_
         skip_known_hosts = true;
       }
 #ifndef NDEBUG
-      // In debug builds, also skip for Claude Code (LLM automation can't do interactive prompts)
+      // In debug builds, also skip for Claude Code (LLM automation can't do
+      // interactive prompts)
       else if (platform_getenv("CLAUDECODE")) {
         log_warn("Skipping known_hosts checking (CLAUDECODE set in debug build).");
         skip_known_hosts = true;
@@ -326,7 +348,9 @@ asciichat_error_t crypto_handshake_client_key_exchange(crypto_handshake_context_
 
       if (skip_known_hosts || known_host_result == 1) {
         // Server IP is known and verified - allow connection without warnings
-        log_info("SECURITY: Server IP %s:%u is known (no-identity entry found) - connection verified", ctx->server_ip, ctx->server_port);
+        log_info("SECURITY: Server IP %s:%u is known (no-identity entry found) "
+                 "- connection verified",
+                 ctx->server_ip, ctx->server_port);
       } else if (known_host_result == ASCIICHAT_OK) {
         // Server IP is unknown - require user confirmation
         NOTICE(DANGER, "UNVERIFIED SERVER IDENTITY",
@@ -336,11 +360,13 @@ asciichat_error_t crypto_handshake_client_key_exchange(crypto_handshake_context_
                ctx->server_ip, ctx->server_port);
 
         if (!prompt_unknown_host_no_identity(ctx->server_ip, ctx->server_port)) {
-          return SET_ERRNO(ERROR_CRYPTO, "User declined to connect to unknown server without identity key");
+          return SET_ERRNO(ERROR_CRYPTO, "User declined to connect to unknown "
+                                         "server without identity key");
         }
 
         // User accepted - add to known_hosts as no-identity entry
-        // For servers without identity keys, pass zero key to indicate no-identity
+        // For servers without identity keys, pass zero key to indicate
+        // no-identity
         uint8_t zero_key[ZERO_KEY_SIZE] = {0};
         if (add_known_host(ctx->server_ip, ctx->server_port, zero_key) != ASCIICHAT_OK) {
           return SET_ERRNO(ERROR_CONFIG,
@@ -352,8 +378,11 @@ asciichat_error_t crypto_handshake_client_key_exchange(crypto_handshake_context_
         }
         log_debug("Server host added to known_hosts successfully");
       } else if (known_host_result == ERROR_CRYPTO_VERIFICATION) {
-        // Server previously had identity key but now has none - potential security issue
-        NOTICE(DANGER, "SERVER IDENTITY REMOVED", "SECURITY: Server previously had identity key but now has none - potential security issue");
+        // Server previously had identity key but now has none - potential
+        // security issue
+        NOTICE(DANGER, "SERVER IDENTITY REMOVED",
+               "SECURITY: Server previously had identity key but now has none "
+               "- potential security issue");
 
         return SET_ERRNO(ERROR_CRYPTO_VERIFICATION, "Server key configuration changed - potential security issue");
       } else {
@@ -372,7 +401,8 @@ asciichat_error_t crypto_handshake_client_key_exchange(crypto_handshake_context_
     // retry
   }
 
-  // Set peer's public key (EPHEMERAL X25519) - this also derives the shared secret
+  // Set peer's public key (EPHEMERAL X25519) - this also derives the shared
+  // secret
   crypto_result_t crypto_result = crypto_set_peer_public_key(&ctx->crypto_ctx, server_ephemeral_key);
   if (crypto_result != CRYPTO_OK) {
     return SET_ERRNO(ERROR_CRYPTO, "Failed to set peer public key and derive shared secret: %s", crypto_result_to_string(crypto_result));
@@ -381,10 +411,11 @@ asciichat_error_t crypto_handshake_client_key_exchange(crypto_handshake_context_
   // Determine if client has an identity key
   bool client_has_identity_key = (ctx->client_private_key.type == KEY_TYPE_ED25519);
 
-  // Send authenticated response if server has identity key (auth_public_key_size > 0)
-  // OR if server requires client authentication (require_client_auth)
-  // Note: server_uses_client_auth is set when server has identity key, but we should
-  // send authenticated response when server has identity key regardless of client auth requirement
+  // Send authenticated response if server has identity key
+  // (auth_public_key_size > 0) OR if server requires client authentication
+  // (require_client_auth) Note: server_uses_client_auth is set when server has
+  // identity key, but we should send authenticated response when server has
+  // identity key regardless of client auth requirement
   bool server_has_identity = (ctx->crypto_ctx.auth_public_key_size > 0 && ctx->crypto_ctx.signature_size > 0);
   bool server_requires_auth = server_has_identity || ctx->require_client_auth;
 
@@ -419,7 +450,8 @@ asciichat_error_t crypto_handshake_client_key_exchange(crypto_handshake_context_
 
     if (client_has_identity_key) {
       // Client has identity key - send it with signature
-      memcpy(key_response + offset, ctx->client_private_key.public_key, ed25519_pubkey_size); // Ed25519 identity
+      memcpy(key_response + offset, ctx->client_private_key.public_key,
+             ed25519_pubkey_size); // Ed25519 identity
       offset += ed25519_pubkey_size;
 
       // Sign ephemeral key with client identity key
@@ -467,7 +499,8 @@ asciichat_error_t crypto_handshake_client_key_exchange(crypto_handshake_context_
 // Helper: Send password-based authentication response with mutual auth
 static asciichat_error_t send_password_auth_response(crypto_handshake_context_t *ctx, acip_transport_t *transport, const uint8_t *nonce, const char *auth_context) {
   // Ensure shared secret is derived before computing password HMAC
-  // This is critical for password HMAC computation which binds to the shared secret
+  // This is critical for password HMAC computation which binds to the shared
+  // secret
   if (!ctx->crypto_ctx.key_exchange_complete) {
     return SET_ERRNO(ERROR_CRYPTO, "Failed to compute password HMAC - key exchange not complete");
   }
@@ -486,7 +519,8 @@ static asciichat_error_t send_password_auth_response(crypto_handshake_context_t 
   }
 
   // Combine HMAC + client nonce (hmac_size + auth_challenge_size bytes)
-  // Use ctx->crypto_ctx.hmac_size and ctx->crypto_ctx.auth_challenge_size (negotiated during handshake)
+  // Use ctx->crypto_ctx.hmac_size and ctx->crypto_ctx.auth_challenge_size
+  // (negotiated during handshake)
   size_t auth_packet_size = ctx->crypto_ctx.hmac_size + ctx->crypto_ctx.auth_challenge_size;
   uint8_t auth_packet[HMAC_SHA256_SIZE + HMAC_SHA256_SIZE]; // Maximum size buffer (hmac + challenge)
   memcpy(auth_packet, hmac_response, ctx->crypto_ctx.hmac_size);
@@ -533,7 +567,8 @@ static asciichat_error_t send_key_auth_response(crypto_handshake_context_t *ctx,
     auth_packet_size += 1; // Just the length byte (0)
   }
 
-  uint8_t auth_packet[ED25519_SIGNATURE_SIZE + HMAC_SHA256_SIZE + 41]; // Maximum size buffer (signature + challenge + len + key_id[40])
+  uint8_t auth_packet[ED25519_SIGNATURE_SIZE + HMAC_SHA256_SIZE + 41]; // Maximum size buffer (signature + challenge + len +
+                                                                       // key_id[40])
   size_t offset = 0;
 
   // Copy signature
@@ -613,7 +648,8 @@ asciichat_error_t crypto_handshake_client_auth_response(crypto_handshake_context
 
   // Copy nonce to local buffer before freeing payload
   // Use auth_challenge_size since that's what the server sent
-  // Note: auth_challenge_size is uint8_t (max 255), buffer is 256 bytes, so always sufficient
+  // Note: auth_challenge_size is uint8_t (max 255), buffer is 256 bytes, so
+  // always sufficient
   uint8_t nonce_buffer[HANDSHAKE_NONCE_PACKET_CAPACITY];
   memcpy(nonce_buffer, payload + 1, ctx->crypto_ctx.auth_challenge_size);
   const uint8_t *nonce = nonce_buffer;
@@ -659,9 +695,10 @@ asciichat_error_t crypto_handshake_client_auth_response(crypto_handshake_context
   // Authentication response priority:
   // NOTE: Identity verification happens during KEY_EXCHANGE phase, not
   // AUTH_RESPONSE!
-  // 1. If server requires password → MUST send HMAC (hmac_size bytes), error if no password
-  // 2. Else if server requires identity (whitelist) → MUST send Ed25519 signature (signature_size bytes), error if no
-  // key
+  // 1. If server requires password → MUST send HMAC (hmac_size bytes), error if
+  // no password
+  // 2. Else if server requires identity (whitelist) → MUST send Ed25519
+  // signature (signature_size bytes), error if no key
   // 3. Else if client has password → send HMAC (optional password auth)
   // 4. Else if client has SSH key → send Ed25519 signature (optional identity
   // proof)
@@ -725,8 +762,9 @@ asciichat_error_t crypto_handshake_client_auth_response(crypto_handshake_context
 // Client: Wait for handshake complete confirmation
 asciichat_error_t crypto_handshake_client_complete(crypto_handshake_context_t *ctx, acip_transport_t *transport, packet_type_t packet_type, const uint8_t *payload, size_t payload_len) {
   ASCII_OTEL_SCOPE(CRYPTO_HANDSHAKE_CLIENT_COMPLETE);
-  // Accept both KEY_EXCHANGE and AUTHENTICATING states for simple mode compatibility
-  // In simple mode, server skips AUTH_CHALLENGE and sends HANDSHAKE_COMPLETE directly
+  // Accept both KEY_EXCHANGE and AUTHENTICATING states for simple mode
+  // compatibility In simple mode, server skips AUTH_CHALLENGE and sends
+  // HANDSHAKE_COMPLETE directly
   if (!ctx || (ctx->state != CRYPTO_HANDSHAKE_KEY_EXCHANGE && ctx->state != CRYPTO_HANDSHAKE_AUTHENTICATING)) {
     SET_ERRNO(ERROR_INVALID_STATE, "Invalid state: ctx=%p, state=%d", ctx, ctx ? (int)ctx->state : -1);
     return ERROR_INVALID_STATE;
@@ -786,7 +824,9 @@ asciichat_error_t crypto_handshake_client_complete(crypto_handshake_context_t *c
         }
       }
     } else {
-      NOTICE(DANGER, "AUTHENTICATION REJECTED", "Server rejected authentication (no details provided).\nConnection rejected.");
+      NOTICE(DANGER, "AUTHENTICATION REJECTED",
+             "Server rejected authentication (no details "
+             "provided).\nConnection rejected.");
       SET_ERRNO(ERROR_CRYPTO_AUTH, "Server rejected authentication (no details provided)");
     }
     return SET_ERRNO(ERROR_CRYPTO_AUTH,
@@ -805,18 +845,24 @@ asciichat_error_t crypto_handshake_client_complete(crypto_handshake_context_t *c
 
   // Handle with-auth flow: server sends SERVER_AUTH_RESP after authentication
   if (packet_type != PACKET_TYPE_CRYPTO_SERVER_AUTH_RESP) {
-    return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Expected HANDSHAKE_COMPLETE, SERVER_AUTH_RESPONSE, or AUTH_FAILED, got packet type %d", packet_type);
+    return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+                     "Expected HANDSHAKE_COMPLETE, SERVER_AUTH_RESPONSE, or "
+                     "AUTH_FAILED, got packet type %d",
+                     packet_type);
   }
 
   // Verify server's HMAC for mutual authentication
-  // Use ctx->crypto_ctx.hmac_size (negotiated during handshake) rather than SERVER_AUTH_RESPONSE_SIZE constant
+  // Use ctx->crypto_ctx.hmac_size (negotiated during handshake) rather than
+  // SERVER_AUTH_RESPONSE_SIZE constant
   if (payload_len != ctx->crypto_ctx.hmac_size) {
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid SERVER_AUTH_RESPONSE size: %zu bytes (expected %u)", payload_len, ctx->crypto_ctx.hmac_size);
   }
 
   // Verify server's HMAC (binds to DH shared_secret to prevent MITM)
   if (!crypto_verify_auth_response(&ctx->crypto_ctx, ctx->client_challenge_nonce, payload)) {
-    NOTICE(DANGER, "SERVER AUTHENTICATION FAILED", "The server returned an incorrect HMAC. This may indicate a man-in-the-middle attack.\nConnection rejected.");
+    NOTICE(DANGER, "SERVER AUTHENTICATION FAILED",
+           "The server returned an incorrect HMAC. This may indicate a "
+           "man-in-the-middle attack.\nConnection rejected.");
     return SET_ERRNO(ERROR_CRYPTO_AUTH,
                      "Server authentication failed - incorrect HMAC"); // Authentication
                                                                        // failure - do not

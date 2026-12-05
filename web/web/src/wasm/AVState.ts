@@ -1,5 +1,5 @@
-import { getClientModule } from "./client";
 import type { AVStateBinding } from "@ascii-chat/shared/wasm";
+import { getClientModule } from "./client";
 
 /** Device APIs stay in the host; stream state and cancellation live in shared C. */
 export class AVState {

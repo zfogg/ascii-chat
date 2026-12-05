@@ -7,7 +7,18 @@ An optional source path allows verifying the regression against an older revisio
 # Apply the shared test policy before importing helpers or starting native children.
 from pathlib import Path as _TestPath
 import sys as _test_sys
-_test_sys.path.insert(0, str(next(p for p in _TestPath(__file__).resolve().parents if (p / "tests" / "_environment.py").is_file()) / "tests"))
+
+_test_sys.path.insert(
+    0,
+    str(
+        next(
+            p
+            for p in _TestPath(__file__).resolve().parents
+            if (p / "tests" / "_environment.py").is_file()
+        )
+        / "tests"
+    ),
+)
 import _environment  # noqa: F401
 
 
@@ -17,19 +28,28 @@ import sys
 import tempfile
 
 
-source = Path(sys.argv[1] if len(sys.argv) > 1 else "lib/media/ffmpeg_encoder.c").read_text(encoding="utf-8")
+source = Path(
+    sys.argv[1] if len(sys.argv) > 1 else "lib/media/ffmpeg_encoder.c"
+).read_text(encoding="utf-8")
 helper_start = source.find("static asciichat_error_t finish_audio_frame(")
-helper = source[helper_start:source.index("\n}\n", helper_start) + 3] if helper_start >= 0 else ""
+helper = (
+    source[helper_start : source.index("\n}\n", helper_start) + 3]
+    if helper_start >= 0
+    else ""
+)
 flush_start = source.find("static asciichat_error_t encoder_flush_audio(")
 if flush_start >= 0:
-    helper += source[flush_start:source.index("\n}\n", flush_start) + 3]
+    helper += source[flush_start : source.index("\n}\n", flush_start) + 3]
     block = "result = encoder_flush_audio(enc);\n"
 else:
     # Support testing the pre-extraction implementation as a baseline.
-    start = source.index("  // Flush audio encoder if present", source.index("asciichat_error_t ffmpeg_encoder_destroy("))
-    block = source[start:source.index("  // Set stream duration", start)]
+    start = source.index(
+        "  // Flush audio encoder if present",
+        source.index("asciichat_error_t ffmpeg_encoder_destroy("),
+    )
+    block = source[start : source.index("  // Set stream duration", start)]
 
-fixture = r'''
+fixture = r"""
 #include <assert.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -80,8 +100,8 @@ static int av_interleaved_write_frame(AVCodecContext *ctx, AVPacket *pkt) {
   return ctx->fail_write ? -1 : 0;
 }
 static void av_packet_unref(AVPacket *pkt) { (void)pkt; ++active->unrefs; }
-'''
-main = r'''
+"""
+main = r"""
 int main(void) {
   for (int scenario = 0; scenario < 6; ++scenario) {
     AVCodecContext ctx = {0};
@@ -106,13 +126,34 @@ int main(void) {
   }
   return 0;
 }
-'''
+"""
 with tempfile.TemporaryDirectory(prefix="audio-backpressure-") as directory:
     root = Path(directory)
     test = root / "test.c"
-    test.write_text(fixture + helper + "\nstatic asciichat_error_t finalize(ffmpeg_encoder_t *enc) {\n"
-                    "asciichat_error_t result = ASCIICHAT_OK;\n" + block + "return result;\n}\n" + main)
+    test.write_text(
+        fixture
+        + helper
+        + "\nstatic asciichat_error_t finalize(ffmpeg_encoder_t *enc) {\n"
+        "asciichat_error_t result = ASCIICHAT_OK;\n"
+        + block
+        + "return result;\n}\n"
+        + main
+    )
     binary = root / "test.exe"
-    subprocess.run(["clang", "-std=c11", "-Wall", "-Wextra", "-Werror", str(test), "-o", str(binary)], check=True)
+    subprocess.run(
+        [
+            "clang",
+            "-std=c11",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            str(test),
+            "-o",
+            str(binary),
+        ],
+        check=True,
+    )
     subprocess.run([str(binary)], check=True, timeout=10)
-print("PASS: padded frame drain, padded send retry, flush retry, and mux error propagation")
+print(
+    "PASS: padded frame drain, padded send retry, flush retry, and mux error propagation"
+)

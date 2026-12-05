@@ -1,20 +1,21 @@
 /**
  * @file crypto/keys/validation.c
  * @ingroup keys
- * @brief ✅ Cryptographic key validation: fingerprint computation, format checking, and trust verification
+ * @brief ✅ Cryptographic key validation: fingerprint computation, format
+ * checking, and trust verification
  */
 
+#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/crypto/crypto.h> // Includes <sodium.h>
 #include <ascii-chat/crypto/key_identity/keymask.h>
 #include <ascii-chat/crypto/keys_validation.h>
-#include <ascii-chat/common.h>
-#include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/util/utf8.h>
-#include <ascii-chat/crypto/crypto.h> // Includes <sodium.h>
-#include <libplatform/filesystem.h>
-#include <string.h>
-#include <stdlib.h>
-#include <stdio.h>
 #include <ctype.h>
+#include <libplatform/filesystem.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <sys/stat.h>
 
 // =============================================================================
@@ -141,8 +142,9 @@ asciichat_error_t validate_key_security(const char *key_path) {
   }
 
   // Additional security checks have been implemented in check_key_strength()
-  // and check_key_patterns() functions. File permissions check is the critical one.
-  // Known weak keys database would require periodic updates and is beyond scope.
+  // and check_key_patterns() functions. File permissions check is the critical
+  // one. Known weak keys database would require periodic updates and is beyond
+  // scope.
 
   return ASCIICHAT_OK;
 }
@@ -175,8 +177,9 @@ asciichat_error_t validate_ssh_key_format(const char *key_text) {
   }
 
   // Additional comprehensive SSH key validation (base64, blob structure, etc.)
-  // would require full OpenSSH format parsing. Basic format check above is sufficient
-  // to catch malformed keys. Full validation happens during key loading.
+  // would require full OpenSSH format parsing. Basic format check above is
+  // sufficient to catch malformed keys. Full validation happens during key
+  // loading.
 
   return ASCIICHAT_OK;
 }
@@ -209,7 +212,8 @@ asciichat_error_t validate_gpg_key_format(const char *key_text) {
     log_warn("GPG armor missing version/charset headers - key might be incomplete");
   }
 
-  // Validate base64 content (keys must have non-empty body between headers and footer)
+  // Validate base64 content (keys must have non-empty body between headers and
+  // footer)
   const char *start_pos = strstr(key_text, "\n\n");
   const char *end_pos = strstr(key_text, "\n-----END");
   if (start_pos && end_pos && start_pos < end_pos) {
@@ -289,7 +293,8 @@ asciichat_error_t check_key_strength(const public_key_t *key, bool *is_weak) {
   }
 
   // If less than 8 unique bytes in 32 bytes, entropy is very low
-  // This indicates non-random key generation (e.g., PRNG seed not properly initialized)
+  // This indicates non-random key generation (e.g., PRNG seed not properly
+  // initialized)
   if (unique_bytes < 8) {
     *is_weak = true;
     return ASCIICHAT_OK;
@@ -343,8 +348,9 @@ asciichat_error_t check_key_patterns(const public_key_t *key, bool *has_weak_pat
     }
   }
 
-  // Check for alternating bit patterns (e.g., 0xAA 0xBB 0xAA 0xBB or 0x55 0xAA 0x55 0xAA)
-  // A proper alternating pattern has at most 2 unique byte values that truly alternate
+  // Check for alternating bit patterns (e.g., 0xAA 0xBB 0xAA 0xBB or 0x55 0xAA
+  // 0x55 0xAA) A proper alternating pattern has at most 2 unique byte values
+  // that truly alternate
   bool byte_appeared[256] = {0};
   int unique_values = 0;
   for (size_t i = 0; i < 32; i++) {
@@ -354,7 +360,8 @@ asciichat_error_t check_key_patterns(const public_key_t *key, bool *has_weak_pat
     }
   }
 
-  // Only consider it weak if there are 2 or fewer unique values AND they properly alternate
+  // Only consider it weak if there are 2 or fewer unique values AND they
+  // properly alternate
   if (unique_values <= 2) {
     bool is_alternating = true;
     for (size_t i = 1; i < 32; i++) {

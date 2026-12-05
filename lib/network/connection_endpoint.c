@@ -3,8 +3,8 @@
  * @brief Shared endpoint normalization for TCP and WebSocket connections
  */
 
-#include <ascii-chat/network/connection_endpoint.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/network/connection_endpoint.h>
 #include <ascii-chat/util/url.h>
 
 #include <string.h>
@@ -88,7 +88,8 @@ asciichat_error_t connection_endpoint_resolve(const char *input, uint16_t defaul
     return result;
   }
 
-  /* Unsupported explicit scheme. Bare hostnames are allowed and have no "://". */
+  /* Unsupported explicit scheme. Bare hostnames are allowed and have no "://".
+   */
   if (strstr(input, "://") != NULL) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Unsupported connection scheme: %s", input);
   }

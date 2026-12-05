@@ -7,20 +7,20 @@
 
 #include "mcp.h"
 #include "windows_service.h"
-#include <ascii-chat/stats/runtime.h>
-#include <options/options.h>
-#include <ascii-chat/tui/status.h>
-#include <ascii-chat/tui/controller.h>
-#include <ascii-chat/util/time.h>
 #include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/network/nat/upnp.h>
+#include <ascii-chat/stats/runtime.h>
+#include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/status.h>
+#include <ascii-chat/util/time.h>
 #include <libplatform/systemd.h>
+#include <options/options.h>
 #include <sodium.h>
-#include <string.h>
 #include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
 #include <time.h>
 #include <uv.h>
-#include <sys/stat.h>
 
 static const char *shared_header(const http_request_info_t *info, const char *name) {
   for (size_t i = 0; i < info->header_count; ++i)

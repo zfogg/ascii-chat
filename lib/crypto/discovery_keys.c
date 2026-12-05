@@ -25,11 +25,11 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/keys.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/util/path.h>
+#include <ascii-chat/util/url.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/question.h>
 #include <libplatform/system.h>
-#include <ascii-chat/util/path.h>
-#include <ascii-chat/util/url.h>
 
 #include <ctype.h>
 #include <errno.h>
@@ -48,13 +48,15 @@
  * @brief Check if this is the official ACDS server
  */
 /**
- * Determine which servers have automatic HTTPS key trust (no --discovery-service-key needed)
+ * Determine which servers have automatic HTTPS key trust (no
+ * --discovery-service-key needed)
  *
  * Production: Only official ACDS server
  * Debug: Official ACDS server + localhost (IPv4/IPv6) for testing both
  *
- * Note: Different from OPT_ENDPOINT_DISCOVERY_SERVICE (options.h) which sets the default
- * connection endpoint. In debug builds both are localhost-aware but serve different purposes.
+ * Note: Different from OPT_ENDPOINT_DISCOVERY_SERVICE (options.h) which sets
+ * the default connection endpoint. In debug builds both are localhost-aware but
+ * serve different purposes.
  */
 static bool is_official_server(const char *acds_server) {
   if (!acds_server) {
@@ -181,7 +183,8 @@ asciichat_error_t discovery_keys_save_cached(const char *acds_server, const uint
   char dir_path[PLATFORM_MAX_PATH_LENGTH];
   safe_snprintf(dir_path, sizeof(dir_path), "%s", cache_path);
 
-  // Find the last path separator (handle both / and \ for cross-platform compatibility)
+  // Find the last path separator (handle both / and \ for cross-platform
+  // compatibility)
   char *last_sep = strrchr(dir_path, '\\');
   if (!last_sep) {
     last_sep = strrchr(dir_path, '/');
@@ -203,7 +206,8 @@ asciichat_error_t discovery_keys_save_cached(const char *acds_server, const uint
     return SET_ERRNO_SYS(ERROR_FILE_OPERATION, "Failed to create cache file: %s", cache_path);
   }
 
-  // OpenSSH encodes a length-prefixed algorithm name followed by the key string.
+  // OpenSSH encodes a length-prefixed algorithm name followed by the key
+  // string.
   uint8_t wire_key[SSH_ED25519_WIRE_KEY_SIZE] = {0, 0, 0, 11, 's', 's', 'h', '-', 'e', 'd', '2', '5', '5', '1', '9', 0, 0, 0, 32};
   memcpy(wire_key + 19, pubkey, ED25519_PUBLIC_KEY_SIZE);
   char base64_key[CRYPTO_DISCOVERY_KEYS_BASE64_KEY_BUFFER_SIZE];
@@ -253,9 +257,11 @@ asciichat_error_t discovery_keys_verify_change(const char *acds_server, const ui
   // Ask user to confirm
   char question[CRYPTO_DISCOVERY_KEYS_QUESTION_BUFFER_SIZE];
   safe_snprintf(question, sizeof(question),
-                "ACDS SERVER KEY HAS CHANGED\nServer: %s\n\nOld SHA256: %s\nNew SHA256: %s\n\n"
+                "ACDS SERVER KEY HAS CHANGED\nServer: %s\n\nOld SHA256: %s\nNew SHA256: "
+                "%s\n\n"
                 "This may indicate key rotation or a man-in-the-middle attack.\n"
-                "Verify the new fingerprint with the operator before accepting.\n\nAccept new ACDS server key",
+                "Verify the new fingerprint with the operator before "
+                "accepting.\n\nAccept new ACDS server key",
                 acds_server, old_fingerprint, new_fingerprint);
   bool accepted = ui_notice_confirm_kind(UI_PROMPT_DISCOVERY_KEY_CHANGE, UI_NOTICE_DANGER, question, 120);
   if (!accepted) {
@@ -303,12 +309,14 @@ asciichat_error_t discovery_keys_verify(const char *acds_server, const char *key
   } else if (!key_spec) {
     // No key_spec and not official server = error
     return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Third-party ACDS servers require explicit --discovery-service-key configuration."
+                     "Third-party ACDS servers require explicit "
+                     "--discovery-service-key configuration."
                      "Only %s has automatic trust.",
                      ACDS_OFFICIAL_SERVER);
 
   } else {
-    // Use parse_public_key for all other cases (handles HTTPS, files, github:, gitlab:, etc.)
+    // Use parse_public_key for all other cases (handles HTTPS, files, github:,
+    // gitlab:, etc.)
     public_key_t key;
     result = parse_public_key(key_spec, &key);
     if (result != ASCIICHAT_OK) {

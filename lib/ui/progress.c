@@ -1,8 +1,8 @@
 #include <ascii-chat/ui/progress.h>
-#include <options/options.h>
-#include <libplatform/terminal.h>
 #include <ascii-chat/util/string.h>
+#include <libplatform/terminal.h>
 #include <math.h>
+#include <options/options.h>
 #include <stdio.h>
 #include <string.h>
 void ui_progress_format(char *out, size_t cap, double fraction, int width) {

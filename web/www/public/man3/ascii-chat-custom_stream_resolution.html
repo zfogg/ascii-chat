@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>custom_stream_resolution(3)</title>
   </head>
@@ -65,8 +65,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Generic_Stream_Resolution_Design">
           <a class="permalink" href="#Generic_Stream_Resolution_Design"
-            >Generic Stream Resolution Design</a
-          >
+          >Generic Stream Resolution Design</a>
         </h1>
         <p class="Pp">
           <b>Date:</b> 2026-02-15 <b>Author:</b> Claude Code
@@ -109,9 +108,8 @@
         </section>
         <section class="Ss">
           <h2 class="Ss" id="New_Module:_">
-            <a class="permalink" href="#New_Module:_"
-              >New Module: <b>lib/media/yt_dlp.c</b>/h<b></b
-            ></a>
+            <a class="permalink" href="#New_Module:_">New Module: <b
+              >lib/media/yt_dlp.c</b>/h<b></b></a>
           </h2>
           <p class="Pp">
             Encapsulates all yt-dlp subprocess logic. This is a reusable module
@@ -142,16 +140,15 @@ bool yt_dlp_is_available(void);</pre>
               Accept arbitrary --yt-dlp-options string and pass to subprocess
             </li>
             <li>
-              Log errors via <b>log_error()</b
-              ><b> when yt-dlp subprocess fails</b>
+              Log errors via <b>log_error()</b><b>
+                when yt-dlp subprocess fails</b>
             </li>
           </ul>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Updated_Module:_">
-            <a class="permalink" href="#Updated_Module:_"
-              >Updated Module: <b>lib/media/source.c</b><b></b
-            ></a>
+            <a class="permalink" href="#Updated_Module:_">Updated Module: <b
+              >lib/media/source.c</b><b></b></a>
           </h2>
           <p class="Pp">
             Add smart routing function to determine which resolver to use first:
@@ -268,8 +265,7 @@ static asciichat_error_t media_source_resolve_url(
         <section class="Ss">
           <h2 class="Ss" id="FFmpeg-Native_Formats">
             <a class="permalink" href="#FFmpeg-Native_Formats"
-              >FFmpeg-Native Formats</a
-            >
+            >FFmpeg-Native Formats</a>
           </h2>
           <p class="Pp">
             When detecting &quot;direct streams&quot;, check for these file
@@ -326,8 +322,7 @@ Final failure:
         <section class="Ss">
           <h2 class="Ss" id="YouTube_with_cookies">
             <a class="permalink" href="#YouTube_with_cookies"
-              >YouTube with cookies</a
-            >
+            >YouTube with cookies</a>
           </h2>
           <pre>
 ./ascii-chat mirror --yt-dlp-options=&quot;--cookies-from-browser=chrome&quot;</pre>
@@ -337,8 +332,7 @@ Final failure:
             <a
               class="permalink"
               href="#Direct_MP4_stream_(no_yt-dlp_subprocess_overhead)"
-              >Direct MP4 stream (no yt-dlp subprocess overhead)</a
-            >
+            >Direct MP4 stream (no yt-dlp subprocess overhead)</a>
           </h2>
           <pre>
 ./ascii-chat mirror &quot;https://example.com/video.mp4&quot;
@@ -347,8 +341,7 @@ Final failure:
         <section class="Ss">
           <h2 class="Ss" id="Complex_site_with_custom_proxy">
             <a class="permalink" href="#Complex_site_with_custom_proxy"
-              >Complex site with custom proxy</a
-            >
+            >Complex site with custom proxy</a>
           </h2>
           <pre>
 ./ascii-chat mirror --yt-dlp-options=&quot;--proxy socks5://127.0.0.1:1080&quot;</pre>
@@ -356,8 +349,7 @@ Final failure:
         <section class="Ss">
           <h2 class="Ss" id="Direct_RTSP_stream">
             <a class="permalink" href="#Direct_RTSP_stream"
-              >Direct RTSP stream</a
-            >
+            >Direct RTSP stream</a>
           </h2>
           <pre>
 ./ascii-chat mirror rtsp://camera.local/stream
@@ -434,21 +426,20 @@ Final failure:
               media_source_resolve_url() instead
             </li>
             <li>
-              Direct yt-dlp calls &#x2192; use <b>yt_dlp_extract_stream_url()</b
-              ><b> from </b><b>yt_dlp.c</b><b></b>
+              Direct yt-dlp calls &#x2192; use <b
+              >yt_dlp_extract_stream_url()</b><b> from </b><b
+              >yt_dlp.c</b><b></b>
             </li>
           </ul>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Future_Extensibility">
             <a class="permalink" href="#Future_Extensibility"
-              >Future Extensibility</a
-            >
+            >Future Extensibility</a>
           </h2>
           <p class="Pp">
             The <b>yt_dlp.c</b>/h<b>
-              module is reusable for any future yt-dlp-based features:</b
-            >
+              module is reusable for any future yt-dlp-based features:</b>
           </p>
           <p class="Pp"></p>
           <ul class="Bl-bullet">

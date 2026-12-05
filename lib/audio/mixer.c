@@ -1,32 +1,34 @@
 #include <ascii-chat/audio/limits.h>
-#include <ascii-chat/otel.h>
 #include <ascii-chat/buffer.h>
+#include <ascii-chat/otel.h>
 /**
  * @file mixer.c
  * @ingroup audio
- * @brief 🎚️ Real-time audio mixer with ducking, gain control, and multi-stream blending
+ * @brief 🎚️ Real-time audio mixer with ducking, gain control, and multi-stream
+ * blending
  */
 
-#include <ascii-chat/audio/audio.h>
-#include <ascii-chat/audio/spectral.h>
-#include <ascii-chat/audio/mixer.h>
-#include <ascii-chat/common.h>
 #include <ascii-chat/asciichat_errno.h> // For asciichat_errno system
+#include <ascii-chat/audio/audio.h>
+#include <ascii-chat/audio/mixer.h>
+#include <ascii-chat/audio/spectral.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/debug/named.h>
-#include <ascii-chat/util/time.h>     // For timing instrumentation
-#include <ascii-chat/util/bits.h>     // For find_first_set_bit
-#include <ascii-chat/util/overflow.h> // For overflow checking
-#include <math.h>
-#include <string.h>
-#include <stdint.h>
+#include <ascii-chat/util/bits.h> // For find_first_set_bit
 #include <ascii-chat/util/fnv1a.h>
+#include <ascii-chat/util/overflow.h> // For overflow checking
+#include <ascii-chat/util/time.h>     // For timing instrumentation
+#include <math.h>
 #include <options/options.h>
+#include <stdint.h>
+#include <string.h>
 
 #define MIXER_LISTENER_SAMPLES 8192
 /**
- * @brief Owns the temporary storage used by mixer listener buffer. The data pointers and size or cursor fields describe
- * the live portion of the allocation; callers must use the type's cleanup path when the buffer or queue is no longer
- * needed.
+ * @brief Owns the temporary storage used by mixer listener buffer. The data
+ * pointers and size or cursor fields describe the live portion of the
+ * allocation; callers must use the type's cleanup path when the buffer or queue
+ * is no longer needed.
  */
 typedef struct mixer_listener_buffer {
   float samples[MIXER_LISTENER_SAMPLES];
@@ -287,7 +289,8 @@ mixer_t *mixer_create_channels(int max_sources, int sample_rate, unsigned channe
   SAFE_MEMSET(mixer->source_active, active_size, 0, active_size);
 
   // OPTIMIZATION 1: Initialize bitset optimization structures
-  memset(mixer->active_sources_mask, 0, sizeof(mixer->active_sources_mask)); // No sources active initially
+  memset(mixer->active_sources_mask, 0,
+         sizeof(mixer->active_sources_mask)); // No sources active initially
   for (int i = 0; i < 256; i++) {
     mixer->source_id_to_index[i] = MIXER_HASH_INVALID;
   }
@@ -452,7 +455,8 @@ int mixer_add_source(mixer_t *mixer, const char *client_id, audio_ring_buffer_t 
 
   // OPTIMIZATION 1: Update bitset optimization structures
   mixer->active_sources_mask[slot / 64] |= (1ULL << (slot % 64)); // Set bit for this slot
-  // Hash table optimization disabled for string-based client_ids (linear search is acceptable for small mixer sizes)
+  // Hash table optimization disabled for string-based client_ids (linear search
+  // is acceptable for small mixer sizes)
 
   rwlock_wrunlock(&mixer->source_lock);
 
@@ -577,7 +581,8 @@ int mixer_process(mixer_t *mixer, float *output, int num_samples) {
         int samples_read = (int)samples_read_size;
 
         // Accept partial frames - pad with silence if needed
-        // This prevents audio dropouts when ring buffers are temporarily under-filled
+        // This prevents audio dropouts when ring buffers are temporarily
+        // under-filled
         if (samples_read > 0) {
           // Pad remaining samples with silence if we got a partial frame
           if (samples_read < frame_size) {
@@ -608,7 +613,8 @@ int mixer_process(mixer_t *mixer, float *output, int num_samples) {
           peak = abs_sample;
       }
 
-      // Update envelope using frame peak (one update per frame instead of per-sample)
+      // Update envelope using frame peak (one update per frame instead of
+      // per-sample)
       if (peak > mixer->ducking.envelope[slot]) {
         mixer->ducking.envelope[slot] = mixer->ducking.attack_coeff * mixer->ducking.envelope[slot] + (1.0f - mixer->ducking.attack_coeff) * peak;
       } else {
@@ -634,8 +640,9 @@ int mixer_process(mixer_t *mixer, float *output, int num_samples) {
       combined_gains[i] = mixer->ducking.gain[slot] * pre_bus;
     }
 
-    // OPTIMIZATION: Fast mixing loop - simple multiply-add with pre-calculated gains
-    // NO per-sample compressor to avoid expensive log/pow calls (480x per iteration)
+    // OPTIMIZATION: Fast mixing loop - simple multiply-add with pre-calculated
+    // gains NO per-sample compressor to avoid expensive log/pow calls (480x per
+    // iteration)
     for (int s = 0; s < frame_size; s++) {
       float mix = 0.0f;
       for (int i = 0; i < source_count; i++) {
@@ -668,7 +675,8 @@ int mixer_process(mixer_t *mixer, float *output, int num_samples) {
 
       // Soft clip at 0.7 to provide 3dB headroom and prevent hard clipping
       // With +6dB makeup gain, peaks can exceed 1.0, so we need headroom
-      // threshold=0.7 maps asymptotically toward 1.0, preventing harsh distortion
+      // threshold=0.7 maps asymptotically toward 1.0, preventing harsh
+      // distortion
       output[frame_start + s] = soft_clip(mix, 0.7f, 3.0f);
     }
     ascii_otel_metric(ASCII_OTEL_METRIC_AUDIO_CLIP, (double)clipped);
@@ -715,7 +723,8 @@ int mixer_process_excluding_source(mixer_t *mixer, float *output, int num_sample
   int spectral_slot = valid_exclude ? exclude_index : mixer->max_sources;
   if (!any_active && !mixer->spectral_left[spectral_slot]) {
     rwlock_wrunlock(&mixer->source_lock);
-    return 0; // No sources to mix (excluding the specified client), output silence
+    return 0; // No sources to mix (excluding the specified client), output
+              // silence
   }
 
   // Process in frames for efficiency
@@ -762,7 +771,8 @@ int mixer_process_excluding_source(mixer_t *mixer, float *output, int num_sample
         int samples_read = (int)samples_read_size;
 
         // Accept partial frames - pad with silence if needed
-        // This prevents audio dropouts when ring buffers are temporarily under-filled
+        // This prevents audio dropouts when ring buffers are temporarily
+        // under-filled
         if (samples_read > 0) {
           // Pad remaining samples with silence if we got a partial frame
           if (samples_read < frame_size) {
@@ -777,7 +787,10 @@ int mixer_process_excluding_source(mixer_t *mixer, float *output, int num_sample
               sum_squares += source_samples[source_count][s] * source_samples[source_count][s];
             }
             source_rms = sqrtf(sum_squares / (float)samples_read);
-            log_dev_every(NS_PER_MS_INT, "MIXER SOURCE READ: client_id=%u, slot=%d, samples_read=%d, RMS=%.6f", mixer->source_ids[i], i, samples_read, source_rms);
+            log_dev_every(NS_PER_MS_INT,
+                          "MIXER SOURCE READ: client_id=%u, slot=%d, "
+                          "samples_read=%d, RMS=%.6f",
+                          mixer->source_ids[i], i, samples_read, source_rms);
           }
 
           source_map[source_count] = i;
@@ -818,7 +831,8 @@ int mixer_process_excluding_source(mixer_t *mixer, float *output, int num_sample
           peak = abs_sample;
       }
 
-      // Update envelope using frame peak (one update per frame instead of per-sample)
+      // Update envelope using frame peak (one update per frame instead of
+      // per-sample)
       if (peak > mixer->ducking.envelope[slot]) {
         mixer->ducking.envelope[slot] = mixer->ducking.attack_coeff * mixer->ducking.envelope[slot] + (1.0f - mixer->ducking.attack_coeff) * peak;
       } else {
@@ -844,8 +858,9 @@ int mixer_process_excluding_source(mixer_t *mixer, float *output, int num_sample
       combined_gains[i] = mixer->ducking.gain[slot] * pre_bus;
     }
 
-    // OPTIMIZATION: Fast mixing loop - simple multiply-add with pre-calculated gains
-    // NO per-sample compressor to avoid expensive log/pow calls (480x per iteration)
+    // OPTIMIZATION: Fast mixing loop - simple multiply-add with pre-calculated
+    // gains NO per-sample compressor to avoid expensive log/pow calls (480x per
+    // iteration)
     for (int s = 0; s < frame_size; s++) {
       float mix = 0.0f;
       for (int i = 0; i < source_count; i++) {
@@ -878,7 +893,8 @@ int mixer_process_excluding_source(mixer_t *mixer, float *output, int num_sample
 
       // Soft clip at 0.7 to provide 3dB headroom and prevent hard clipping
       // With +6dB makeup gain, peaks can exceed 1.0, so we need headroom
-      // threshold=0.7 maps asymptotically toward 1.0, preventing harsh distortion
+      // threshold=0.7 maps asymptotically toward 1.0, preventing harsh
+      // distortion
       output[frame_start + s] = soft_clip(mix, 0.7f, 3.0f);
     }
     ascii_otel_metric(ASCII_OTEL_METRIC_AUDIO_CLIP, (double)clipped);

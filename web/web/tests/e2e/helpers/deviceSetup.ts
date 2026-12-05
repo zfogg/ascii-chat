@@ -1,5 +1,5 @@
-import { test, expect } from "@playwright/test";
-import { mkdtempSync, writeFileSync, unlinkSync, rmdirSync } from "node:fs";
+import { expect, test } from "@playwright/test";
+import { mkdtempSync, rmdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -26,11 +26,12 @@ wav.writeUInt16LE(2, 32);
 wav.writeUInt16LE(16, 34);
 wav.write("data", 36);
 wav.writeUInt32LE(samples * 2, 40);
-for (let i = 0; i < samples; i++)
+for (let i = 0; i < samples; i++) {
   wav.writeInt16LE(
     Math.round(8000 * Math.sin((2 * Math.PI * 440 * i) / 48000)),
     44 + i * 2,
   );
+}
 writeFileSync(audioFixture, wav);
 
 export function deviceSetupTests(site: "www" | "web") {
@@ -111,10 +112,9 @@ export function deviceSetupTests(site: "www" | "web") {
       };
     });
     await page.goto(site === "www" ? "/docs/display#face-follow" : "/mirror");
-    const widget =
-      site === "www"
-        ? page.getByTestId("face-follow-demo")
-        : page.locator("body");
+    const widget = site === "www"
+      ? page.getByTestId("face-follow-demo")
+      : page.locator("body");
     const setup = () => widget.getByRole("button", { name: /^Device setup$/i });
     await setup().click();
     const dialog = page.getByRole("dialog");
@@ -139,8 +139,8 @@ export function deviceSetupTests(site: "www" | "web") {
         cameraId: devices.find((d) => d.kind === "videoinput")!.deviceId,
         micId: devices.find(
           (d) =>
-            d.kind === "audioinput" &&
-            !["default", "communications"].includes(d.deviceId),
+            d.kind === "audioinput"
+            && !["default", "communications"].includes(d.deviceId),
         )!.deviceId,
       };
     });
@@ -152,9 +152,7 @@ export function deviceSetupTests(site: "www" | "web") {
       dialog.getByRole("button", { name: "Stop test", exact: true }),
     ).toBeEnabled();
     await expect
-      .poll(async () =>
-        Number(await dialog.getByRole("meter").getAttribute("aria-valuenow")),
-      )
+      .poll(async () => Number(await dialog.getByRole("meter").getAttribute("aria-valuenow")))
       .toBeGreaterThan(0);
     await dialog
       .getByRole("button", { name: "Stop test", exact: true })
@@ -171,20 +169,19 @@ export function deviceSetupTests(site: "www" | "web") {
     await dialog
       .locator(".modal-panel")
       .screenshot({ path: info.outputPath(`${site}-device-setup.png`) });
-    if (site === "www")
+    if (site === "www") {
       await expect(dialog.getByLabel("Video encoding")).toHaveCount(0);
-    else await expect(dialog.getByLabel("Video encoding")).toBeVisible();
+    } else await expect(dialog.getByLabel("Video encoding")).toBeVisible();
     const query = await page.evaluate(() => location.search);
     await dialog.getByRole("button", { name: "Done", exact: true }).click();
     await expect(dialog).toHaveCount(0);
-    const saved = await page.evaluate(() =>
-      JSON.parse(localStorage.getItem("ascii-chat.media-devices")!),
-    );
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("ascii-chat.media-devices")!));
     expect(saved).toMatchObject({ cameraId, microphoneId: micId });
-    if (site === "www")
+    if (site === "www") {
       expect(await page.evaluate(() => location.search)).toBe(query);
-    else
+    } else {
       expect(new URL(page.url()).searchParams.get("cameraId")).toBe(cameraId);
+    }
     const probe = () =>
       page.evaluate(async () => {
         const p = (window as unknown as { deviceProbe: DeviceProbe })
@@ -229,10 +226,10 @@ export function deviceSetupTests(site: "www" | "web") {
           if (!r.video || typeof r.video !== "object") return false;
           const video = r.video as MediaTrackConstraints;
           return (
-            typeof video.deviceId === "object" &&
-            (video.deviceId as ConstrainDOMStringParameters).exact === cameraId
+            typeof video.deviceId === "object"
+            && (video.deviceId as ConstrainDOMStringParameters).exact === cameraId
           );
-        }),
+        })
       )
       .toBe(true);
     // Previewing an active camera clones it; closing the modal must leave capture alive.
@@ -257,12 +254,12 @@ export function deviceSetupTests(site: "www" | "web") {
         const requests = (await probe()).requests.filter((r) => r.video);
         const video = requests.at(-1)?.video;
         return video && typeof video === "object"
-          ? (video as MediaTrackConstraints).deviceId &&
-            typeof (video as MediaTrackConstraints).deviceId === "object"
+          ? (video as MediaTrackConstraints).deviceId
+              && typeof (video as MediaTrackConstraints).deviceId === "object"
             ? ((
-                (video as MediaTrackConstraints)
-                  .deviceId as ConstrainDOMStringParameters
-              ).exact ?? "")
+              (video as MediaTrackConstraints)
+                .deviceId as ConstrainDOMStringParameters
+            ).exact ?? "")
             : ""
           : "";
       })

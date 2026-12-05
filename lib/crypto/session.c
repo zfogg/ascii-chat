@@ -1,5 +1,5 @@
-#include <ascii-chat/crypto/session.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/crypto/session.h>
 #include <sodium.h>
 #include <string.h>
 

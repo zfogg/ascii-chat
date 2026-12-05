@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>event.h(3)</title>
   </head>
@@ -82,8 +82,7 @@
             typedef void(*) <b>platform_event_task_fn</b>(void *arg)
             <br />
             typedef void(*) <b>platform_event_read_fn</b>(<b
-              >platform_event_stream_t</b
-            >
+            >platform_event_stream_t</b>
             *, const void *, size_t, void *)
             <br />
             typedef void(*) <b>platform_event_close_fn</b>(void *,
@@ -95,8 +94,7 @@
             typedef void(*) <b>platform_event_queue_fn</b>(void *, size_t)
             <br />
             typedef void(*) <b>platform_event_accept_fn</b>(<b
-              >platform_event_stream_t</b
-            >
+            >platform_event_stream_t</b>
             *, void *)
             <br />
             typedef void(*) <b>platform_event_work_fn</b>(void *)
@@ -115,116 +113,96 @@
           <br />
           <p class="Pp">
             <b>asciichat_error_t</b> <b>platform_event_loop_create</b> (<b
-              >platform_event_loop_t</b
-            >
+            >platform_event_loop_t</b>
             **out)
             <br />
             <b>asciichat_error_t</b> <b>platform_event_loop_run</b> (<b
-              >platform_event_loop_t</b
-            >
+            >platform_event_loop_t</b>
             *loop)
             <br />
             <b>asciichat_error_t</b> <b>platform_event_loop_post</b> (<b
-              >platform_event_loop_t</b
-            >
+            >platform_event_loop_t</b>
             *loop, <b>platform_event_task_fn</b> fn, void *arg)
             <br />
             void <b>platform_event_loop_stop</b> (<b>platform_event_loop_t</b>
             *loop)
             <br />
             <b>asciichat_error_t</b> <b>platform_event_loop_destroy</b> (<b
-              >platform_event_loop_t</b
-            >
+            >platform_event_loop_t</b>
             *loop)
             <br />
             const char * <b>platform_event_backend</b> (void)
             <br />
             <b>asciichat_error_t</b> <b>platform_event_loop_tick</b> (<b
-              >platform_event_loop_t</b
-            >
+            >platform_event_loop_t</b>
             *, <b>uint64_t</b>, <b>platform_event_task_fn</b>, void *)
             <br />
             <b>asciichat_error_t</b> <b>platform_event_loop_work</b> (<b
-              >platform_event_loop_t</b
-            >
+            >platform_event_loop_t</b>
             *, <b>platform_event_task_fn</b>, <b>platform_event_task_fn</b>,
             void *)
             <br />
             <b>asciichat_error_t</b> <b>platform_event_listen</b> (<b
-              >platform_event_loop_t</b
-            >
+            >platform_event_loop_t</b>
             *, <b>socket_t</b> *, <b>platform_event_accept_fn</b>, void *,
             <b>platform_event_listener_t</b>
             **)
             <br />
             void <b>platform_event_listener_close</b> (<b
-              >platform_event_listener_t</b
-            >
+            >platform_event_listener_t</b>
             *)
             <br />
             <b>asciichat_error_t</b> <b>platform_event_stream_start</b> (<b
-              >platform_event_stream_t</b
-            >
+            >platform_event_stream_t</b>
             *, <b>platform_event_read_fn</b>, <b>platform_event_close_fn</b>,
             void *)
             <br />
             <b>asciichat_error_t</b> <b>platform_event_stream_adopt</b> (<b
-              >platform_event_loop_t</b
-            >
+            >platform_event_loop_t</b>
             *, <b>socket_t</b> *, <b>platform_event_stream_t</b> **)
             <br />
             <b>asciichat_error_t</b> <b>platform_event_stream_write</b> (<b
-              >platform_event_stream_t</b
-            >
+            >platform_event_stream_t</b>
             *, const <b>socket_buffer_t</b> *, size_t,
             <b>platform_event_write_fn</b>, void *)
             <br />
             void <b>platform_event_stream_pause</b> (<b
-              >platform_event_stream_t</b
-            >
+            >platform_event_stream_t</b>
             *)
             <br />
             <b>asciichat_error_t</b> <b>platform_event_stream_resume</b> (<b
-              >platform_event_stream_t</b
-            >
+            >platform_event_stream_t</b>
             *)
             <br />
             void <b>platform_event_stream_close</b> (<b
-              >platform_event_stream_t</b
-            >
+            >platform_event_stream_t</b>
             *, <b>asciichat_error_t</b>)
             <br />
             void <b>platform_event_stream_request_close</b> (<b
-              >platform_event_stream_t</b
-            >
+            >platform_event_stream_t</b>
             *, <b>asciichat_error_t</b>)
             <br />
             void <b>platform_event_stream_set_zerocopy</b> (<b
-              >platform_event_stream_t</b
-            >
+            >platform_event_stream_t</b>
             *, <b>bool</b> enabled)
             <br />
             <b>asciichat_error_t</b> <b>platform_event_stream_deadline</b> (<b
-              >platform_event_stream_t</b
-            >
+            >platform_event_stream_t</b>
             *, <b>uint64_t</b> timeout_ms)
             <br />
             <b>asciichat_error_t</b> <b>platform_event_stream_peer</b> (<b
-              >platform_event_stream_t</b
-            >
+            >platform_event_stream_t</b>
             *, struct sockaddr_storage *, socklen_t *)
             <br />
             size_t <b>platform_event_stream_queued_bytes</b> (const
             <b>platform_event_stream_t</b> *)
             <br />
             void <b>platform_event_stream_observe_queue</b> (<b
-              >platform_event_stream_t</b
-            >
+            >platform_event_stream_t</b>
             *, <b>platform_event_queue_fn</b>, void *)
             <br />
             <b>asciichat_error_t</b> <b>platform_event_stream_work</b> (<b
-              >platform_event_stream_t</b
-            >
+            >platform_event_stream_t</b>
             *, <b>platform_event_work_fn</b>,
             <b>platform_event_work_done_fn</b>, void *)
             <br />
@@ -235,19 +213,16 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_void(*)_platform_event_accept_fn(">
             <a
               class="permalink"
               href="#typedef_void(*)_platform_event_accept_fn("
-              >typedef void(*) platform_event_accept_fn(<b
-                >platform_event_stream_t</b
-              >
-              *, void *)</a
-            >
+            >typedef void(*) platform_event_accept_fn(<b
+              >platform_event_stream_t</b>
+              *, void *)</a>
           </h2>
           <p class="Pp">Definition at line <b>19</b> of file <b>event.h</b>.</p>
         </section>
@@ -256,9 +231,8 @@
             <a
               class="permalink"
               href="#typedef_void(*)_platform_event_close_fn(void_*,_"
-              >typedef void(*) platform_event_close_fn(void *,
-              <b>asciichat_error_t</b>)</a
-            >
+            >typedef void(*) platform_event_close_fn(void *,
+              <b>asciichat_error_t</b>)</a>
           </h2>
           <p class="Pp">Definition at line <b>16</b> of file <b>event.h</b>.</p>
         </section>
@@ -291,19 +265,16 @@
             <a
               class="permalink"
               href="#typedef_void(*)_platform_event_queue_fn(void_*,_size_t)"
-              >typedef void(*) platform_event_queue_fn(void *, size_t)</a
-            >
+            >typedef void(*) platform_event_queue_fn(void *, size_t)</a>
           </h2>
           <p class="Pp">Definition at line <b>18</b> of file <b>event.h</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="typedef_void(*)_platform_event_read_fn(">
             <a class="permalink" href="#typedef_void(*)_platform_event_read_fn("
-              >typedef void(*) platform_event_read_fn(<b
-                >platform_event_stream_t</b
-              >
-              *, const void *, size_t, void *)</a
-            >
+            >typedef void(*) platform_event_read_fn(<b
+              >platform_event_stream_t</b>
+              *, const void *, size_t, void *)</a>
           </h2>
           <p class="Pp">Definition at line <b>15</b> of file <b>event.h</b>.</p>
         </section>
@@ -319,8 +290,7 @@
             <a
               class="permalink"
               href="#typedef_void(*)_platform_event_task_fn(void_*arg)"
-              >typedef void(*) platform_event_task_fn(void *arg)</a
-            >
+            >typedef void(*) platform_event_task_fn(void *arg)</a>
           </h2>
           <p class="Pp">Definition at line <b>14</b> of file <b>event.h</b>.</p>
         </section>
@@ -329,11 +299,9 @@
             <a
               class="permalink"
               href="#typedef_void(*)_platform_event_work_done_fn("
-              >typedef void(*) platform_event_work_done_fn(<b
-                >platform_event_stream_t</b
-              >
-              *, void *, <b>bool</b> closing)</a
-            >
+            >typedef void(*) platform_event_work_done_fn(<b
+              >platform_event_stream_t</b>
+              *, void *, <b>bool</b> closing)</a>
           </h2>
           <p class="Pp">Definition at line <b>21</b> of file <b>event.h</b>.</p>
         </section>
@@ -342,8 +310,7 @@
             <a
               class="permalink"
               href="#typedef_void(*)_platform_event_work_fn(void_*)"
-              >typedef void(*) platform_event_work_fn(void *)</a
-            >
+            >typedef void(*) platform_event_work_fn(void *)</a>
           </h2>
           <p class="Pp">Definition at line <b>20</b> of file <b>event.h</b>.</p>
         </section>
@@ -352,9 +319,8 @@
             <a
               class="permalink"
               href="#typedef_void(*)_platform_event_write_fn(void_*,_"
-              >typedef void(*) platform_event_write_fn(void *,
-              <b>asciichat_error_t</b>)</a
-            >
+            >typedef void(*) platform_event_write_fn(void *,
+              <b>asciichat_error_t</b>)</a>
           </h2>
           <p class="Pp">Definition at line <b>17</b> of file <b>event.h</b>.</p>
         </section>
@@ -362,16 +328,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="const_char_*_platform_event_backend_(void_)">
             <a
               class="permalink"
               href="#const_char_*_platform_event_backend_(void_)"
-              >const char * platform_event_backend (void )</a
-            >
+            >const char * platform_event_backend (void )</a>
           </h2>
           <p class="Pp">
             Definition at line <b>262</b> of file <b>event.c</b>.
@@ -396,8 +360,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> platform_event_listen (<b
-              >platform_event_loop_t</b
-            >
+            >platform_event_loop_t</b>
             * loop, <b>socket_t</b> * socket,
             <b>platform_event_accept_fn</b> accept, void * arg,
             <b>platform_event_listener_t</b> ** out)
@@ -459,11 +422,9 @@
         <section class="Ss">
           <h2 class="Ss" id="void_platform_event_listener_close_(">
             <a class="permalink" href="#void_platform_event_listener_close_("
-              >void platform_event_listener_close (<b
-                >platform_event_listener_t</b
-              >
-              * listener)</a
-            >
+            >void platform_event_listener_close (<b
+              >platform_event_listener_t</b>
+              * listener)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>148</b> of file <b>event.c</b>.
@@ -486,8 +447,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> platform_event_loop_create (<b
-              >platform_event_loop_t</b
-            >
+            >platform_event_loop_t</b>
             ** out)
           </h2>
           <p class="Pp">
@@ -539,8 +499,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> platform_event_loop_destroy (<b
-              >platform_event_loop_t</b
-            >
+            >platform_event_loop_t</b>
             * loop)
           </h2>
           <p class="Pp">
@@ -569,8 +528,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> platform_event_loop_post (<b
-              >platform_event_loop_t</b
-            >
+            >platform_event_loop_t</b>
             * loop, <b>platform_event_task_fn</b> fn, void * arg)
           </h2>
           <p class="Pp">
@@ -609,8 +567,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> platform_event_loop_run (<b
-              >platform_event_loop_t</b
-            >
+            >platform_event_loop_t</b>
             * loop)
           </h2>
           <p class="Pp">
@@ -635,9 +592,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_platform_event_loop_stop_(">
             <a class="permalink" href="#void_platform_event_loop_stop_("
-              >void platform_event_loop_stop (<b>platform_event_loop_t</b> *
-              loop)</a
-            >
+            >void platform_event_loop_stop (<b>platform_event_loop_t</b> *
+              loop)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>240</b> of file <b>event.c</b>.
@@ -666,8 +622,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> platform_event_loop_tick (<b
-              >platform_event_loop_t</b
-            >
+            >platform_event_loop_t</b>
             * loop, <b>uint64_t</b> interval, <b>platform_event_task_fn</b> fn,
             void * arg)
           </h2>
@@ -707,8 +662,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> platform_event_loop_work (<b
-              >platform_event_loop_t</b
-            >
+            >platform_event_loop_t</b>
             * loop, <b>platform_event_task_fn</b> run,
             <b>platform_event_task_fn</b> done, void * arg)
           </h2>
@@ -745,8 +699,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> platform_event_stream_adopt (<b
-              >platform_event_loop_t</b
-            >
+            >platform_event_loop_t</b>
             * loop, <b>socket_t</b> * socket, <b>platform_event_stream_t</b> **
             out)
           </h2>
@@ -794,9 +747,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_platform_event_stream_close_(">
             <a class="permalink" href="#void_platform_event_stream_close_("
-              >void platform_event_stream_close (<b>platform_event_stream_t</b>
-              * stream, <b>asciichat_error_t</b> reason)</a
-            >
+            >void platform_event_stream_close (<b>platform_event_stream_t</b>
+              * stream, <b>asciichat_error_t</b> reason)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>103</b> of file <b>event.c</b>.
@@ -872,8 +824,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> platform_event_stream_deadline (<b
-              >platform_event_stream_t</b
-            >
+            >platform_event_stream_t</b>
             * stream, <b>uint64_t</b> timeout_ms)
           </h2>
           <p class="Pp">
@@ -908,12 +859,10 @@
             <a
               class="permalink"
               href="#void_platform_event_stream_observe_queue_("
-              >void platform_event_stream_observe_queue (<b
-                >platform_event_stream_t</b
-              >
+            >void platform_event_stream_observe_queue (<b
+              >platform_event_stream_t</b>
               * stream, <b>platform_event_queue_fn</b> observer, void *
-              context)</a
-            >
+              context)</a>
           </h2>
           <p class="Pp">
             Publish queued-byte changes without polling the stream. Configure
@@ -956,9 +905,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_platform_event_stream_pause_(">
             <a class="permalink" href="#void_platform_event_stream_pause_("
-              >void platform_event_stream_pause (<b>platform_event_stream_t</b>
-              * stream)</a
-            >
+            >void platform_event_stream_pause (<b>platform_event_stream_t</b>
+              * stream)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>324</b> of file <b>event.c</b>.
@@ -983,8 +931,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> platform_event_stream_peer (<b
-              >platform_event_stream_t</b
-            >
+            >platform_event_stream_t</b>
             * stream, struct sockaddr_storage * address, socklen_t * length)
           </h2>
           <p class="Pp">
@@ -1013,9 +960,8 @@
             <a
               class="permalink"
               href="#size_t_platform_event_stream_queued_bytes_(const_"
-              >size_t platform_event_stream_queued_bytes (const
-              <b>platform_event_stream_t</b> * stream)</a
-            >
+            >size_t platform_event_stream_queued_bytes (const
+              <b>platform_event_stream_t</b> * stream)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>686</b> of file <b>event.c</b>.
@@ -1046,11 +992,9 @@
             <a
               class="permalink"
               href="#void_platform_event_stream_request_close_("
-              >void platform_event_stream_request_close (<b
-                >platform_event_stream_t</b
-              >
-              * stream, <b>asciichat_error_t</b> reason)</a
-            >
+            >void platform_event_stream_request_close (<b
+              >platform_event_stream_t</b>
+              * stream, <b>asciichat_error_t</b> reason)</a>
           </h2>
           <p class="Pp">
             Reject new writes, drain accepted output, then close; write
@@ -1089,8 +1033,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> platform_event_stream_resume (<b
-              >platform_event_stream_t</b
-            >
+            >platform_event_stream_t</b>
             * stream)
           </h2>
           <p class="Pp">
@@ -1122,11 +1065,9 @@
             <a
               class="permalink"
               href="#void_platform_event_stream_set_zerocopy_("
-              >void platform_event_stream_set_zerocopy (<b
-                >platform_event_stream_t</b
-              >
-              * stream, <b>bool</b> enabled)</a
-            >
+            >void platform_event_stream_set_zerocopy (<b
+              >platform_event_stream_t</b>
+              * stream, <b>bool</b> enabled)</a>
           </h2>
           <p class="Pp">
             Configure copy avoidance before starting producers. The loop always
@@ -1158,8 +1099,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> platform_event_stream_start (<b
-              >platform_event_stream_t</b
-            >
+            >platform_event_stream_t</b>
             * stream, <b>platform_event_read_fn</b> read,
             <b>platform_event_close_fn</b> close, void * arg)
           </h2>
@@ -1202,8 +1142,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> platform_event_stream_work (<b
-              >platform_event_stream_t</b
-            >
+            >platform_event_stream_t</b>
             * stream, <b>platform_event_work_fn</b> run,
             <b>platform_event_work_done_fn</b> done, void * arg)
           </h2>
@@ -1255,8 +1194,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> platform_event_stream_write (<b
-              >platform_event_stream_t</b
-            >
+            >platform_event_stream_t</b>
             * stream, const <b>socket_buffer_t</b> * buffers, size_t count,
             <b>platform_event_write_fn</b> done, void * arg)
           </h2>

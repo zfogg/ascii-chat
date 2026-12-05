@@ -1,9 +1,11 @@
 import type { HTMLAttributes } from "react";
 
-interface InfoBoxProps extends Omit<
-  HTMLAttributes<HTMLDivElement>,
-  "className"
-> {
+interface InfoBoxProps extends
+  Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "className"
+  >
+{
   variant?: "note" | "warning" | "error" | "success" | "info";
   className?: string;
 }

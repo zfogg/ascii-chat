@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
+import { ConnectionPanelModal } from "../../src/components/ConnectionPanelModal";
 import { DeviceSetupModal } from "../../src/components/DeviceSetupModal";
 import { SecuritySetupModal } from "../../src/components/SecuritySetupModal";
 import { VideoUploadModal } from "../../src/components/VideoUploadModal";
-import { ConnectionPanelModal } from "../../src/components/ConnectionPanelModal";
-import { ConnectionState } from "../../src/wasm/client";
 import { DEFAULT_CRYPTO_SETTINGS } from "../../src/utils/cryptoSettings";
+import { ConnectionState } from "../../src/wasm/client";
 import "../../src/style.css";
 
 function Harness() {

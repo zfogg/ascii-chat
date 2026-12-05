@@ -2,28 +2,28 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define NETWORK_CONNECTION_PEER_BUFFER_SIZE 256
 
-#include <ascii-chat/otel.h>
-#include <ascii-chat/network/connection.h>
-#include <ascii-chat/network/tcp/server.h>
-#include <ascii-chat/network/tcp/async.h>
-#include <ascii-chat/network/websocket/server.h>
-#include <ascii-chat/network/packet/decoder.h>
-#include <ascii-chat/network/packet/parsing.h>
-#include <ascii-chat/network/crc32.h>
-#include <ascii-chat/network/network.h>
-#include <ascii-chat/network/parallel_connect.h>
 #include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/debug/named.h>
-#include <ascii-chat/network/acip/send.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/network/acip/security.h>
+#include <ascii-chat/network/acip/send.h>
+#include <ascii-chat/network/connection.h>
+#include <ascii-chat/network/crc32.h>
+#include <ascii-chat/network/network.h>
+#include <ascii-chat/network/packet/decoder.h>
+#include <ascii-chat/network/packet/parsing.h>
+#include <ascii-chat/network/parallel_connect.h>
 #include <ascii-chat/network/quic/quic.h>
-#include <libplatform/system.h>
+#include <ascii-chat/network/tcp/async.h>
+#include <ascii-chat/network/tcp/server.h>
+#include <ascii-chat/network/websocket/server.h>
+#include <ascii-chat/otel.h>
 #include <ascii-chat/thread_pool.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/ip.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/log/log.h>
+#include <libplatform/system.h>
 #include <string.h>
 
 #ifdef _WIN32
@@ -50,12 +50,14 @@ struct network_server {
 };
 
 /**
- * @brief network server is intentionally a small, concrete record. Fields such as `config`, `listener`, `websocket`,
- * `websocket_thread` give callers the identity and current value they need. It is normally borrowed from, or owned by,
- * the surrounding subsystem—not independently managed.
- * @brief network connection keeps the values that move through the subsystem: `server`, `callbacks`,
- * `callback_context`, `policy`. Some members are pointers into caller- or subsystem-owned memory, so lifetime follows
- * the API that populated them rather than the struct copy itself.
+ * @brief network server is intentionally a small, concrete record. Fields such
+ * as `config`, `listener`, `websocket`, `websocket_thread` give callers the
+ * identity and current value they need. It is normally borrowed from, or owned
+ * by, the surrounding subsystem—not independently managed.
+ * @brief network connection keeps the values that move through the subsystem:
+ * `server`, `callbacks`, `callback_context`, `policy`. Some members are
+ * pointers into caller- or subsystem-owned memory, so lifetime follows the API
+ * that populated them rather than the struct copy itself.
  */
 struct network_connection {
   network_server_t *server;
@@ -624,7 +626,8 @@ asciichat_error_t network_server_stop(network_server_t *s) {
     return ASCIICHAT_OK;
   network_server_request_stop(s);
   if (atomic_load_bool(&s->executing))
-    return SET_ERRNO(ERROR_THREAD, "Join the network execution owner before releasing server dependencies");
+    return SET_ERRNO(ERROR_THREAD, "Join the network execution owner before "
+                                   "releasing server dependencies");
   network_server_foreach(s, stop_connection, NULL);
   if (s->websocket_started) {
     atomic_store_bool(&s->websocket.running, false);

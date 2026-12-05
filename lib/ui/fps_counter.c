@@ -4,15 +4,16 @@
  * @ingroup session
  */
 
-#include <ascii-chat/ui/fps_counter.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/ui/fps_counter.h>
 #include <ascii-chat/ui/output.h>
-#include <string.h>
 #include <stdio.h>
+#include <string.h>
 
 /* ============================================================================
  * FPS Counter Implementation
- * ============================================================================ */
+ * ============================================================================
+ */
 
 #define FPS_WINDOW_SIZE 30 ///< Number of frames to average over
 
@@ -46,7 +47,8 @@ struct fps_counter_s {
 
 /* ============================================================================
  * Lifecycle Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 fps_counter_t *fps_counter_create(void) {
   fps_counter_t *counter = SAFE_CALLOC(1, sizeof(fps_counter_t), fps_counter_t *);
@@ -75,7 +77,8 @@ void fps_counter_destroy(fps_counter_t *counter) {
 
 /* ============================================================================
  * FPS Measurement Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 void fps_counter_tick(fps_counter_t *counter) {
   fps_counter_tick_at(counter, time_get_ns());
@@ -129,7 +132,8 @@ float fps_counter_get_at(fps_counter_t *counter, uint64_t now) {
   uint64_t newest_time = counter->frame_times[newest_idx];
   if (now < newest_time || now - newest_time >= 2000000000ULL)
     return 0.0f;
-  // Include time since the last completed frame so stalled output decays immediately.
+  // Include time since the last completed frame so stalled output decays
+  // immediately.
   uint64_t elapsed_ns = now - oldest_time;
 
   // Avoid division by zero

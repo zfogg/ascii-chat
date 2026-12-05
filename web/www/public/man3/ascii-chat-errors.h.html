@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>errors.h(3)</title>
   </head>
@@ -84,28 +84,23 @@
           <br />
           <p class="Pp">
             <b>bool</b> <b>network_error_is_local_rejection</b> (<b
-              >asciichat_error_t</b
-            >
+            >asciichat_error_t</b>
             code)
             <br />
             <b>asciichat_error_t</b> <b>network_error_public_code</b> (<b
-              >asciichat_error_t</b
-            >
+            >asciichat_error_t</b>
             code)
             <br />
             <b>asciichat_error_t</b> <b>network_error_from_acip</b> (<b
-              >uint8_t</b
-            >
+            >uint8_t</b>
             code)
             <br />
             <b>asciichat_error_t</b> <b>network_error_decode</b> (<b
-              >packet_type_t</b
-            >
+            >packet_type_t</b>
             type, const void *payload, size_t size)
             <br />
             <b>network_error_action_t</b> <b>network_error_action</b> (<b
-              >asciichat_error_t</b
-            >
+            >asciichat_error_t</b>
             code)
             <br />
             <b>asciichat_error_t</b> <b>send_error_packet</b> (<b>socket_t</b>
@@ -113,14 +108,12 @@
             <br />
             Send an ACIP error packet using <b>asciichat_error_t</b>.
             <b>asciichat_error_t</b> <b>send_error_packet_message</b> (<b
-              >socket_t</b
-            >
+            >socket_t</b>
             sockfd, <b>asciichat_error_t</b> error_code, const char *message)
             <br />
             Send an ACIP error packet with a public message.
             <b>asciichat_error_t</b> <b>check_and_record_rate_limit</b> (<b
-              >rate_limiter_t</b
-            >
+            >rate_limiter_t</b>
             *rate_limiter, const char *client_ip,
             <b>rate_event_type_t</b> event_type, <b>bool</b>
             *allowed)
@@ -139,8 +132,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Network error handling utilities.</p>
         <p class="Pp">
@@ -152,14 +144,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
-            <a class="permalink" href="#enum_"
-              >enum <b>network_error_action_t</b></a
-            >
+            <a class="permalink" href="#enum_">enum <b
+              >network_error_action_t</b></a>
           </h2>
           <p class="Pp">
             <b>Enumerator</b>
@@ -167,21 +157,21 @@
           </p>
           <dl class="Bl-tag">
             <dt id="NETWORK_ERROR_RETRY">
-              <a class="permalink" href="#NETWORK_ERROR_RETRY"
-                ><b><i>NETWORK_ERROR_RETRY </i></b></a
-              >
+              <a class="permalink" href="#NETWORK_ERROR_RETRY"><b><i
+                  >NETWORK_ERROR_RETRY
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="NETWORK_ERROR_STOP">
-              <a class="permalink" href="#NETWORK_ERROR_STOP"
-                ><b><i>NETWORK_ERROR_STOP </i></b></a
-              >
+              <a class="permalink" href="#NETWORK_ERROR_STOP"><b><i
+                  >NETWORK_ERROR_STOP
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="NETWORK_ERROR_CONTINUE">
-              <a class="permalink" href="#NETWORK_ERROR_CONTINUE"
-                ><b><i>NETWORK_ERROR_CONTINUE </i></b></a
-              >
+              <a class="permalink" href="#NETWORK_ERROR_CONTINUE"><b><i
+                  >NETWORK_ERROR_CONTINUE
+                  </i></b></a>
             </dt>
             <dd></dd>
           </dl>
@@ -197,14 +187,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> check_and_record_packet_rate_limit (<b
-              >rate_limiter_t</b
-            >
+            >rate_limiter_t</b>
             * rate_limiter, const char * client_ip,
             <b>packet_type_t</b> packet_type, <b>bool</b> * allowed)
           </h2>
@@ -314,8 +302,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> check_and_record_rate_limit (<b
-              >rate_limiter_t</b
-            >
+            >rate_limiter_t</b>
             * rate_limiter, const char * client_ip,
             <b>rate_event_type_t</b> event_type, <b>bool</b> * allowed)
           </h2>
@@ -382,8 +369,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>network_error_action_t</b> network_error_action (<b
-              >asciichat_error_t</b
-            >
+            >asciichat_error_t</b>
             code)
           </h2>
           <p class="Pp">
@@ -512,8 +498,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>bool</b> network_error_is_local_rejection (<b
-              >asciichat_error_t</b
-            >
+            >asciichat_error_t</b>
             code)
           </h2>
           <p class="Pp">
@@ -549,8 +534,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> network_error_public_code (<b
-              >asciichat_error_t</b
-            >
+            >asciichat_error_t</b>
             code)
           </h2>
           <p class="Pp">

@@ -65,10 +65,11 @@ self.onmessage = async (
       );
       // Some core builds leave ret at -1 on a normal ffprobe return.
       // Reading and parsing its JSON output also verifies successful probing.
-      if (core.ret > 0)
+      if (core.ret > 0) {
         throw new Error(
           `Could not inspect the media tracks (${core.ret}): ${lastError}`,
         );
+      }
       const probe = JSON.parse(
         core.FS.readFile("probe.json", { encoding: "utf8" }),
       ) as MediaProbe;
@@ -84,10 +85,11 @@ self.onmessage = async (
       },
       write: (_stream, buffer, offset, length) => {
         bytes += length;
-        if (bytes > 128 * 1024 * 1024)
+        if (bytes > 128 * 1024 * 1024) {
           throw new Error(
             "Converted media exceeds the 128 MB playback buffer. Trim the file first.",
           );
+        }
         const data = new Uint8Array(length);
         data.set(buffer.subarray(offset, offset + length));
         self.postMessage({ type: "data", data }, { transfer: [data.buffer] });
@@ -142,8 +144,9 @@ self.onmessage = async (
       "mp4",
       "/dev/media-output",
     );
-    if (core.ret > 0 || bytes === 0)
+    if (core.ret > 0 || bytes === 0) {
       throw new Error(`Could not convert the media: ${lastError}`);
+    }
     self.postMessage({ type: "done" });
   } catch (error) {
     self.postMessage({ type: "error", message: String(error) });

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>renderer.h(3)</title>
   </head>
@@ -119,18 +119,15 @@
             <b>terminal_renderer_t</b> **out)
             <br />
             <b>asciichat_error_t</b> <b>term_renderer_set_zalgo</b> (<b
-              >terminal_renderer_t</b
-            >
+            >terminal_renderer_t</b>
             *r, int level)
             <br />
             <b>asciichat_error_t</b> <b>term_renderer_feed</b> (<b
-              >terminal_renderer_t</b
-            >
+            >terminal_renderer_t</b>
             *r, const char *ansi_frame, size_t len)
             <br />
             const <b>uint8_t</b> * <b>term_renderer_pixels</b> (<b
-              >terminal_renderer_t</b
-            >
+            >terminal_renderer_t</b>
             *r)
             <br />
             int <b>term_renderer_width_px</b> (<b>terminal_renderer_t</b> *r)
@@ -146,8 +143,7 @@
             <b>render_file_ctx_t</b> **out)
             <br />
             <b>asciichat_error_t</b> <b>render_file_write_frame</b> (<b
-              >render_file_ctx_t</b
-            >
+            >render_file_ctx_t</b>
             *ctx, const char *ansi_frame, <b>uint64_t</b>
             captured_ns)
             <br />
@@ -155,16 +151,14 @@
             *ctx)
             <br />
             void <b>render_file_set_snapshot_actual_duration</b> (<b
-              >render_file_ctx_t</b
-            >
+            >render_file_ctx_t</b>
             *ctx, double actual_duration_sec)
             <br />
             void <b>render_file_begin_drain</b> (<b>render_file_ctx_t</b> *ctx,
             <b>uint64_t</b> total, <b>bool</b> total_known)
             <br />
             <b>asciichat_error_t</b> <b>render_file_destroy</b> (<b
-              >render_file_ctx_t</b
-            >
+            >render_file_ctx_t</b>
             *ctx)
             <br />
             <br />
@@ -174,8 +168,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           Terminal-to-pixel renderer and render-file output (audio + video).
@@ -189,8 +182,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -212,14 +204,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
-            <a class="permalink" href="#enum_"
-              >enum <b>term_renderer_theme_t</b></a
-            >
+            <a class="permalink" href="#enum_">enum <b
+              >term_renderer_theme_t</b></a>
           </h2>
           <p class="Pp">
             Terminal rendering theme. Determines color palette for pixel-based
@@ -234,21 +224,21 @@
           </p>
           <dl class="Bl-tag">
             <dt id="TERM_RENDERER_THEME_DARK">
-              <a class="permalink" href="#TERM_RENDERER_THEME_DARK"
-                ><b><i>TERM_RENDERER_THEME_DARK </i></b></a
-              >
+              <a class="permalink" href="#TERM_RENDERER_THEME_DARK"><b><i
+                  >TERM_RENDERER_THEME_DARK
+                  </i></b></a>
             </dt>
             <dd>Dark theme: use light colors for dark background</dd>
             <dt id="TERM_RENDERER_THEME_LIGHT">
-              <a class="permalink" href="#TERM_RENDERER_THEME_LIGHT"
-                ><b><i>TERM_RENDERER_THEME_LIGHT </i></b></a
-              >
+              <a class="permalink" href="#TERM_RENDERER_THEME_LIGHT"><b><i
+                  >TERM_RENDERER_THEME_LIGHT
+                  </i></b></a>
             </dt>
             <dd>Light theme: use dark colors for light background</dd>
             <dt id="TERM_RENDERER_THEME_AUTO">
-              <a class="permalink" href="#TERM_RENDERER_THEME_AUTO"
-                ><b><i>TERM_RENDERER_THEME_AUTO </i></b></a
-              >
+              <a class="permalink" href="#TERM_RENDERER_THEME_AUTO"><b><i
+                  >TERM_RENDERER_THEME_AUTO
+                  </i></b></a>
             </dt>
             <dd>Auto-detect theme from terminal (default)</dd>
           </dl>
@@ -268,15 +258,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_render_file_begin_drain_(">
             <a class="permalink" href="#void_render_file_begin_drain_("
-              >void render_file_begin_drain (<b>render_file_ctx_t</b> * ctx,
-              <b>uint64_t</b> total, <b>bool</b> total_known)</a
-            >
+            >void render_file_begin_drain (<b>render_file_ctx_t</b> * ctx,
+              <b>uint64_t</b> total, <b>bool</b> total_known)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>345</b> of file <b>renderer.c</b>.
@@ -552,8 +540,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> render_file_destroy (<b
-              >render_file_ctx_t</b
-            >
+            >render_file_ctx_t</b>
             * ctx)
           </h2>
           <p class="Pp">
@@ -629,9 +616,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_render_file_set_live_timing_(">
             <a class="permalink" href="#void_render_file_set_live_timing_("
-              >void render_file_set_live_timing (<b>render_file_ctx_t</b> *
-              ctx)</a
-            >
+            >void render_file_set_live_timing (<b>render_file_ctx_t</b> *
+              ctx)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>249</b> of file <b>renderer.c</b>.
@@ -663,11 +649,9 @@
             <a
               class="permalink"
               href="#void_render_file_set_snapshot_actual_duration_("
-              >void render_file_set_snapshot_actual_duration (<b
-                >render_file_ctx_t</b
-              >
-              * ctx, double actual_duration_sec)</a
-            >
+            >void render_file_set_snapshot_actual_duration (<b
+              >render_file_ctx_t</b>
+              * ctx, double actual_duration_sec)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>350</b> of file <b>renderer.c</b>.
@@ -694,8 +678,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> render_file_write_frame (<b
-              >render_file_ctx_t</b
-            >
+            >render_file_ctx_t</b>
             * ctx, const char * ansi_frame, <b>uint64_t</b> captured_ns)
           </h2>
           <p class="Pp">
@@ -1046,8 +1029,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_term_renderer_destroy_(">
             <a class="permalink" href="#void_term_renderer_destroy_("
-              >void term_renderer_destroy (<b>terminal_renderer_t</b> * r)</a
-            >
+            >void term_renderer_destroy (<b>terminal_renderer_t</b> * r)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>939</b> of file
@@ -1091,8 +1073,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> term_renderer_feed (<b
-              >terminal_renderer_t</b
-            >
+            >terminal_renderer_t</b>
             * r, const char * ansi_frame, size_t len)
           </h2>
           <p class="Pp">
@@ -1408,8 +1389,7 @@
         <section class="Ss">
           <h2 class="Ss" id="int_term_renderer_height_px_(">
             <a class="permalink" href="#int_term_renderer_height_px_("
-              >int term_renderer_height_px (<b>terminal_renderer_t</b> * r)</a
-            >
+            >int term_renderer_height_px (<b>terminal_renderer_t</b> * r)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>920</b> of file
@@ -1433,8 +1413,7 @@
         <section class="Ss">
           <h2 class="Ss" id="int_term_renderer_pitch_(">
             <a class="permalink" href="#int_term_renderer_pitch_("
-              >int term_renderer_pitch (<b>terminal_renderer_t</b> * r)</a
-            >
+            >int term_renderer_pitch (<b>terminal_renderer_t</b> * r)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>923</b> of file
@@ -1458,11 +1437,9 @@
         <section class="Ss">
           <h2 class="Ss" id="const_">
             <a class="permalink" href="#const_"
-              >const <b>uint8_t</b> * term_renderer_pixels (<b
-                >terminal_renderer_t</b
-              >
-              * r)</a
-            >
+            >const <b>uint8_t</b> * term_renderer_pixels (<b
+              >terminal_renderer_t</b>
+              * r)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>914</b> of file
@@ -1486,8 +1463,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> term_renderer_set_zalgo (<b
-              >terminal_renderer_t</b
-            >
+            >terminal_renderer_t</b>
             * r, int level)
           </h2>
           <p class="Pp">Enable raster Zalgo (1-10), or disable with zero.</p>
@@ -1527,8 +1503,7 @@
         <section class="Ss">
           <h2 class="Ss" id="int_term_renderer_width_px_(">
             <a class="permalink" href="#int_term_renderer_width_px_("
-              >int term_renderer_width_px (<b>terminal_renderer_t</b> * r)</a
-            >
+            >int term_renderer_width_px (<b>terminal_renderer_t</b> * r)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>917</b> of file

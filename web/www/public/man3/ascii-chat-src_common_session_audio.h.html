@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>audio.h(3)</title>
   </head>
@@ -86,8 +86,7 @@
           <br />
           <p class="Pp">
             <b>session_audio_ctx_t</b> * <b>session_audio_create</b> (<b
-              >bool</b
-            >
+            >bool</b>
             is_host)
             <br />
             Create a new session audio context. void
@@ -96,8 +95,7 @@
             <br />
             Destroy session audio context and free resources.
             <b>asciichat_error_t</b> <b>session_audio_start_capture</b> (<b
-              >session_audio_ctx_t</b
-            >
+            >session_audio_ctx_t</b>
             *ctx)
             <br />
             Start audio capture (microphone input). <b>asciichat_error_t</b>
@@ -132,8 +130,7 @@
             <br />
             Remove an audio source from mixing (host only).
             <b>asciichat_error_t</b> <b>session_audio_write_source</b> (<b
-              >session_audio_ctx_t</b
-            >
+            >session_audio_ctx_t</b>
             *ctx, <b>uint32_t</b> source_id, const float *samples, size_t
             num_samples)
             <br />
@@ -155,8 +152,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">&#x1F50A; Session-level audio coordination wrapper</p>
         <p class="Pp"></p>
@@ -166,15 +162,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_*_session_audio_get_context_(">
             <a class="permalink" href="#void_*_session_audio_get_context_("
-              >void * session_audio_get_context (<b>session_audio_ctx_t</b> *
-              ctx)</a
-            >
+            >void * session_audio_get_context (<b>session_audio_ctx_t</b> *
+              ctx)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>378</b> of file
@@ -198,9 +192,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_session_audio_set_capture_source_(">
             <a class="permalink" href="#void_session_audio_set_capture_source_("
-              >void session_audio_set_capture_source (<b>session_audio_ctx_t</b>
-              * ctx, void * source)</a
-            >
+            >void session_audio_set_capture_source (<b>session_audio_ctx_t</b>
+              * ctx, void * source)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>369</b> of file

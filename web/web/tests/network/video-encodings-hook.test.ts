@@ -2,8 +2,8 @@ import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import {
   useVideoEncodings,
-  VIDEO_ENCODING_STORAGE_KEY,
   VIDEO_ENCODING_CHANGED,
+  VIDEO_ENCODING_STORAGE_KEY,
 } from "../../src/hooks/useVideoEncodings";
 
 const support = vi.fn(async (config: VideoEncoderConfig) => ({
@@ -75,9 +75,7 @@ it("filters unsupported codecs and defaults to H.264 then raw", async () => {
   expect(result.current.bestEncoding).toBe("h264");
   support.mockImplementation(async (config) => ({ supported: false, config }));
   rerender({ fps: 60 });
-  await waitFor(() =>
-    expect(result.current.supportedEncodings).toEqual(["raw"]),
-  );
+  await waitFor(() => expect(result.current.supportedEncodings).toEqual(["raw"]));
   expect(result.current.selectedEncoding).toBe("raw");
   expect(() => result.current.selectEncoding("hevc")).toThrow(/unsupported/);
 });

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>colorscheme.c(3)</title>
   </head>
@@ -120,8 +120,7 @@
             <b>uint8_t</b> *g, <b>uint8_t</b> *b)
             <br />
             Parse a hex color string. void <b>rgb_to_truecolor_ansi</b> (<b
-              >uint8_t</b
-            >
+            >uint8_t</b>
             r, <b>uint8_t</b> g, <b>uint8_t</b> b, char *buf, size_t size)
             <br />
             Generate truecolor ANSI escape code. <b>asciichat_error_t</b>
@@ -146,8 +145,7 @@
             <b>colorscheme_current_background</b> (void)
             <br />
             void <b>colorscheme_current_palette</b> (<b
-              >colorscheme_palette_t</b
-            >
+            >colorscheme_palette_t</b>
             *palette, <b>terminal_color_mode_t</b> mode)
             <br />
             void <b>colorscheme_apply</b> (const <b>color_scheme_t</b> *scheme)
@@ -174,8 +172,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           Color scheme management implementation and early initialization.
@@ -190,8 +187,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -201,9 +197,8 @@
             <a
               class="permalink"
               href="#_define_NUM_BUILTIN_SCHEMES___(sizeof(BUILTIN_SCHEMES)_/_sizeof(BUILTIN_SCHEMES_0_))"
-              >#define NUM_BUILTIN_SCHEMES (sizeof(BUILTIN_SCHEMES) /
-              sizeof(BUILTIN_SCHEMES[0]))</a
-            >
+            >#define NUM_BUILTIN_SCHEMES (sizeof(BUILTIN_SCHEMES) /
+              sizeof(BUILTIN_SCHEMES[0]))</a>
           </h2>
           <p class="Pp">
             Definition at line <b>256</b> of file <b>colorscheme.c</b>.
@@ -217,8 +212,7 @@
             <a
               class="permalink"
               href="#_define_OPTIONS_COLORSCHEME_TEMP_BUFFER_SIZE___128"
-              >#define OPTIONS_COLORSCHEME_TEMP_BUFFER_SIZE 128</a
-            >
+            >#define OPTIONS_COLORSCHEME_TEMP_BUFFER_SIZE 128</a>
           </h2>
           <p class="Pp">
             Definition at line <b>12</b> of file <b>colorscheme.c</b>.
@@ -233,8 +227,7 @@
             <a
               class="permalink"
               href="#_define_OPTIONS_COLORSCHEME_TOML_CONTENT_BUFFER_SIZE___8192"
-              >#define OPTIONS_COLORSCHEME_TOML_CONTENT_BUFFER_SIZE 8192</a
-            >
+            >#define OPTIONS_COLORSCHEME_TOML_CONTENT_BUFFER_SIZE 8192</a>
           </h2>
           <p class="Pp">
             Definition at line <b>13</b> of file <b>colorscheme.c</b>.
@@ -245,14 +238,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_colorscheme_apply_(const_">
             <a class="permalink" href="#void_colorscheme_apply_(const_"
-              >void colorscheme_apply (const <b>color_scheme_t</b> * scheme)</a
-            >
+            >void colorscheme_apply (const <b>color_scheme_t</b> * scheme)</a>
           </h2>
           <p class="Pp">
             Publish a complete scheme for all logging and UI consumers.
@@ -285,9 +276,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_colorscheme_cleanup_compiled_(">
             <a class="permalink" href="#void_colorscheme_cleanup_compiled_("
-              >void colorscheme_cleanup_compiled (<b>compiled_color_scheme_t</b>
-              * compiled)</a
-            >
+            >void colorscheme_cleanup_compiled (<b>compiled_color_scheme_t</b>
+              * compiled)</a>
           </h2>
           <p class="Pp">
             Clean up allocated strings in a compiled color scheme.
@@ -509,9 +499,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_colorscheme_current_palette_(">
             <a class="permalink" href="#void_colorscheme_current_palette_("
-              >void colorscheme_current_palette (<b>colorscheme_palette_t</b> *
-              palette, <b>terminal_color_mode_t</b> mode)</a
-            >
+            >void colorscheme_current_palette (<b>colorscheme_palette_t</b> *
+              palette, <b>terminal_color_mode_t</b> mode)</a>
           </h2>
           <p class="Pp">
             Resolve the active scheme and current terminal theme/depth. Queries
@@ -610,8 +599,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_colorscheme_destroy_(void_)">
             <a class="permalink" href="#void_colorscheme_destroy_(void_)"
-              >void colorscheme_destroy (void )</a
-            >
+            >void colorscheme_destroy (void )</a>
           </h2>
           <p class="Pp">
             Shutdown the color system. Frees all allocated resources. Call at
@@ -764,9 +752,8 @@
         <section class="Ss">
           <h2 class="Ss" id="const_">
             <a class="permalink" href="#const_"
-              >const <b>color_scheme_t</b> * colorscheme_get_active_scheme (void
-              )</a
-            >
+            >const <b>color_scheme_t</b> * colorscheme_get_active_scheme (void
+              )</a>
           </h2>
           <p class="Pp">Get currently active color scheme.</p>
           <p class="Pp"><b>Returns</b></p>
@@ -1419,9 +1406,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_rgb_to_truecolor_ansi_(">
             <a class="permalink" href="#void_rgb_to_truecolor_ansi_("
-              >void rgb_to_truecolor_ansi (<b>uint8_t</b> r, <b>uint8_t</b> g,
-              <b>uint8_t</b> b, char * buf, size_t size)</a
-            >
+            >void rgb_to_truecolor_ansi (<b>uint8_t</b> r, <b>uint8_t</b> g,
+              <b>uint8_t</b> b, char * buf, size_t size)</a>
           </h2>
           <p class="Pp">Generate truecolor ANSI escape code.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1464,8 +1450,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Variable_Documentation">
           <a class="permalink" href="#Variable_Documentation"
-            >Variable Documentation</a
-          >
+          >Variable Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">

@@ -50,14 +50,14 @@ Reproduce in an isolated Linux container with `CAP_NET_ADMIN` and NetEm support:
 
 ```sh
 cmake --preset default -B build-metrics -DCMAKE_BUILD_TYPE=Release \
-  -DBUILD_TESTS=ON -DUSE_MUSL=OFF \
-  -DASCIICHAT_ENABLE_SANITIZERS=OFF -DASCIICHAT_ENABLE_COVERAGE=OFF \
-  -DASCIICHAT_ENFORCE_STATIC_RELEASE=OFF
+	-DBUILD_TESTS=ON -DUSE_MUSL=OFF \
+	-DASCIICHAT_ENABLE_SANITIZERS=OFF -DASCIICHAT_ENABLE_COVERAGE=OFF \
+	-DASCIICHAT_ENFORCE_STATIC_RELEASE=OFF
 cmake --build build-metrics --target test-transport-metrics
 uv run --frozen python tests/benchmarks/transport_metrics.py \
-  --binary build-metrics/bin/test-transport-metrics \
-  --output build-metrics/measurements --netem --runs 3 \
-  --transports tcp,webrtc,quic,quic-datagrams --source-revision "$(git rev-parse HEAD)"
+	--binary build-metrics/bin/test-transport-metrics \
+	--output build-metrics/measurements --netem --runs 3 \
+	--transports tcp,webrtc,quic,quic-datagrams --source-revision "$(git rev-parse HEAD)"
 ```
 
 The unprivileged `transport-metrics` CTest check runs the four clean variants

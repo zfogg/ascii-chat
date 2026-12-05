@@ -464,9 +464,9 @@ curl 'localhost:9999/query?file=src/server.c&line=100&name=client_count'
 
 ```c
 // In ascii-chat, debug builds auto-spawn the controller
-QUERY_INIT(9999);  // Spawns ascii-query-server attached to self
+QUERY_INIT(9999); // Spawns ascii-query-server attached to self
 // ... application runs ...
-QUERY_SHUTDOWN();  // Terminates controller
+QUERY_SHUTDOWN(); // Terminates controller
 ```
 
 ---
@@ -511,7 +511,7 @@ curl 'localhost:9999/query?name=options&expand=true'
 curl 'localhost:9999/query?name=client->socket.fd'
 
 # Query parent stack frames
-curl 'localhost:9999/query?name=argc&frame=1'        # caller's frame
+curl 'localhost:9999/query?name=argc&frame=1'         # caller's frame
 curl 'localhost:9999/query?name=main_opts&frame=main' # by function name
 
 # List all variables in current scope
@@ -844,22 +844,22 @@ src/tooling/query/
 // lldb_controller.h
 class LLDBController {
 public:
-    bool attach(pid_t pid);
-    bool attachByName(const std::string& process_name);
-    void detach();
+  bool attach(pid_t pid);
+  bool attachByName(const std::string &process_name);
+  void detach();
 
-    bool isAttached() const;
-    pid_t targetPid() const;
+  bool isAttached() const;
+  pid_t targetPid() const;
 
-    // Process control
-    void stop();
-    void resume();
-    ProcessState state() const;
+  // Process control
+  void stop();
+  void resume();
+  ProcessState state() const;
 
 private:
-    lldb::SBDebugger debugger_;
-    lldb::SBTarget target_;
-    lldb::SBProcess process_;
+  lldb::SBDebugger debugger_;
+  lldb::SBTarget target_;
+  lldb::SBProcess process_;
 };
 ```
 
@@ -935,34 +935,29 @@ src/tooling/query/
 ```cpp
 // variable_reader.h
 struct VariableInfo {
-    std::string name;
-    std::string type;
-    std::string value;
-    uint64_t address;
-    size_t size;
-    std::vector<VariableInfo> members;  // For structs
+  std::string name;
+  std::string type;
+  std::string value;
+  uint64_t address;
+  size_t size;
+  std::vector<VariableInfo> members; // For structs
 };
 
 class VariableReader {
 public:
-    VariableReader(lldb::SBTarget& target);
+  VariableReader(lldb::SBTarget &target);
 
-    // Read variable at file:line (stops target briefly)
-    std::optional<VariableInfo> read(
-        const std::string& file,
-        int line,
-        const std::string& var_name,
-        int expand_depth = 0
-    );
+  // Read variable at file:line (stops target briefly)
+  std::optional<VariableInfo> read(const std::string &file, int line,
+                                   const std::string &var_name,
+                                   int expand_depth = 0);
 
-    // Parse member path: "client.socket.fd" or "arr[0].field"
-    std::optional<VariableInfo> readMember(
-        lldb::SBValue& base,
-        const std::string& member_path
-    );
+  // Parse member path: "client.socket.fd" or "arr[0].field"
+  std::optional<VariableInfo> readMember(lldb::SBValue &base,
+                                         const std::string &member_path);
 
 private:
-    lldb::SBTarget& target_;
+  lldb::SBTarget &target_;
 };
 ```
 
@@ -999,35 +994,33 @@ src/tooling/query/
 ```cpp
 // breakpoint_manager.h
 struct Breakpoint {
-    int id;
-    std::string file;
-    int line;
-    std::string condition;
-    int hit_count;
-    bool enabled;
+  int id;
+  std::string file;
+  int line;
+  std::string condition;
+  int hit_count;
+  bool enabled;
 };
 
 class BreakpointManager {
 public:
-    BreakpointManager(lldb::SBTarget& target);
+  BreakpointManager(lldb::SBTarget &target);
 
-    // Set breakpoint, wait for hit, capture variable, remove breakpoint
-    std::optional<VariableInfo> queryAtBreakpoint(
-        const std::string& file,
-        int line,
-        const std::string& var_name,
-        int timeout_ms
-    );
+  // Set breakpoint, wait for hit, capture variable, remove breakpoint
+  std::optional<VariableInfo> queryAtBreakpoint(const std::string &file,
+                                                int line,
+                                                const std::string &var_name,
+                                                int timeout_ms);
 
-    // Persistent breakpoints
-    int setBreakpoint(const std::string& file, int line,
-                      const std::string& condition = "");
-    bool removeBreakpoint(int id);
-    std::vector<Breakpoint> listBreakpoints() const;
+  // Persistent breakpoints
+  int setBreakpoint(const std::string &file, int line,
+                    const std::string &condition = "");
+  bool removeBreakpoint(int id);
+  std::vector<Breakpoint> listBreakpoints() const;
 
 private:
-    lldb::SBTarget& target_;
-    std::unordered_map<int, lldb::SBBreakpoint> breakpoints_;
+  lldb::SBTarget &target_;
+  std::unordered_map<int, lldb::SBBreakpoint> breakpoints_;
 };
 ```
 
@@ -1094,26 +1087,24 @@ int query_get_port(void);
 ```c
 // query.c
 int query_init(int preferred_port) {
-    pid_t self = getpid();
-    char port_str[16], pid_str[16];
-    snprintf(port_str, sizeof(port_str), "%d", preferred_port);
-    snprintf(pid_str, sizeof(pid_str), "%d", self);
+  pid_t self = getpid();
+  char port_str[16], pid_str[16];
+  snprintf(port_str, sizeof(port_str), "%d", preferred_port);
+  snprintf(pid_str, sizeof(pid_str), "%d", self);
 
-    pid_t child = fork();
-    if (child == 0) {
-        // Child: exec the controller
-        execlp("ascii-query-server", "ascii-query-server",
-               "--attach", pid_str,
-               "--port", port_str,
-               NULL);
-        exit(1);
-    }
+  pid_t child = fork();
+  if (child == 0) {
+    // Child: exec the controller
+    execlp("ascii-query-server", "ascii-query-server", "--attach", pid_str,
+           "--port", port_str, NULL);
+    exit(1);
+  }
 
-    g_controller_pid = child;
-    g_controller_port = preferred_port;
+  g_controller_pid = child;
+  g_controller_port = preferred_port;
 
-    // Wait for controller to be ready
-    return wait_for_http_ready(preferred_port, 5000) ? preferred_port : -1;
+  // Wait for controller to be ready
+  return wait_for_http_ready(preferred_port, 5000) ? preferred_port : -1;
 }
 ```
 
@@ -1130,7 +1121,7 @@ int query_init(int preferred_port) {
 // In test program
 QUERY_INIT(9999);
 printf("Query server at http://localhost:9999\n");
-sleep(60);  // Time to test queries
+sleep(60); // Time to test queries
 QUERY_SHUTDOWN();
 ```
 
@@ -1191,42 +1182,40 @@ include_guard(GLOBAL)
 option(ASCIICHAT_BUILD_WITH_QUERY "Build query debug tool" OFF)
 
 function(ascii_query_prepare)
-    if(NOT ASCIICHAT_BUILD_WITH_QUERY)
-        return()
-    endif()
+  if(NOT ASCIICHAT_BUILD_WITH_QUERY)
+    return()
+  endif()
 
-    # Only in Debug builds
-    if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
-        message(STATUS "Query tool disabled (not Debug build)")
-        return()
-    endif()
+  # Only in Debug builds
+  if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+    message(STATUS "Query tool disabled (not Debug build)")
+    return()
+  endif()
 
-    # Find LLDB
-    find_package(LLDB REQUIRED)
+  # Find LLDB
+  find_package(LLDB REQUIRED)
 
-    # Build controller executable
-    add_subdirectory(src/tooling/query)
+  # Build controller executable
+  add_subdirectory(src/tooling/query)
 
-    # Build runtime library (for auto-spawn)
-    add_library(ascii-query-runtime STATIC
-        lib/tooling/query/query.c
-    )
-    target_include_directories(ascii-query-runtime PUBLIC lib/tooling/query)
+  # Build runtime library (for auto-spawn)
+  add_library(ascii-query-runtime STATIC lib/tooling/query/query.c)
+  target_include_directories(ascii-query-runtime PUBLIC lib/tooling/query)
 
-    set(ASCII_QUERY_ENABLED TRUE PARENT_SCOPE)
+  set(ASCII_QUERY_ENABLED TRUE PARENT_SCOPE)
 endfunction()
 
 function(ascii_query_finalize)
-    if(NOT ASCII_QUERY_ENABLED)
-        return()
-    endif()
+  if(NOT ASCII_QUERY_ENABLED)
+    return()
+  endif()
 
-    # Link runtime to main targets
-    target_link_libraries(ascii-chat PRIVATE ascii-query-runtime)
-    target_compile_definitions(ascii-chat PRIVATE ASCIICHAT_QUERY_ENABLED=1)
+  # Link runtime to main targets
+  target_link_libraries(ascii-chat PRIVATE ascii-query-runtime)
+  target_compile_definitions(ascii-chat PRIVATE ASCIICHAT_QUERY_ENABLED=1)
 
-    # Ensure controller is built before main app
-    add_dependencies(ascii-chat ascii-query-server)
+  # Ensure controller is built before main app
+  add_dependencies(ascii-chat ascii-query-server)
 endfunction()
 ```
 
@@ -1334,7 +1323,7 @@ set -e
 # Check ptrace permissions
 PTRACE_SCOPE=$(cat /proc/sys/kernel/yama/ptrace_scope 2>/dev/null || echo "0")
 if [ "$PTRACE_SCOPE" != "0" ]; then
-    echo "Warning: ptrace_scope=$PTRACE_SCOPE, may need sudo or: echo 0 | sudo tee /proc/sys/kernel/yama/ptrace_scope"
+	echo "Warning: ptrace_scope=$PTRACE_SCOPE, may need sudo or: echo 0 | sudo tee /proc/sys/kernel/yama/ptrace_scope"
 fi
 
 # Build and test (similar to macOS script)
@@ -1380,23 +1369,23 @@ RUN apt-get update && apt-get install -y \
 // query.c - Windows spawn
 #ifdef _WIN32
 int query_init(int preferred_port) {
-    char cmdline[MAX_PATH];
-    snprintf(cmdline, sizeof(cmdline),
-             "ascii-query-server.exe --attach %d --port %d",
-             GetCurrentProcessId(), preferred_port);
+  char cmdline[MAX_PATH];
+  snprintf(cmdline, sizeof(cmdline),
+           "ascii-query-server.exe --attach %d --port %d",
+           GetCurrentProcessId(), preferred_port);
 
-    STARTUPINFO si = { sizeof(si) };
-    PROCESS_INFORMATION pi;
+  STARTUPINFO si = {sizeof(si)};
+  PROCESS_INFORMATION pi;
 
-    if (!CreateProcessA(NULL, cmdline, NULL, NULL, FALSE,
-                        CREATE_NEW_CONSOLE, NULL, NULL, &si, &pi)) {
-        return -1;
-    }
+  if (!CreateProcessA(NULL, cmdline, NULL, NULL, FALSE, CREATE_NEW_CONSOLE,
+                      NULL, NULL, &si, &pi)) {
+    return -1;
+  }
 
-    g_controller_handle = pi.hProcess;
-    g_controller_port = preferred_port;
+  g_controller_handle = pi.hProcess;
+  g_controller_port = preferred_port;
 
-    return wait_for_http_ready(preferred_port, 5000) ? preferred_port : -1;
+  return wait_for_http_ready(preferred_port, 5000) ? preferred_port : -1;
 }
 #endif
 ```
@@ -1442,17 +1431,19 @@ tests/unit/tooling/
 int global_counter = 42;
 
 struct TestStruct {
-    int id;
-    char name[32];
-    struct { int x, y; } point;
+  int id;
+  char name[32];
+  struct {
+    int x, y;
+  } point;
 };
 
 void test_function(void) {
-    struct TestStruct data = {1, "test", {10, 20}};
-    volatile int local = 123;  // Keep in memory
-    // Breakpoint here to test queries
-    (void)local;
-    (void)data;
+  struct TestStruct data = {1, "test", {10, 20}};
+  volatile int local = 123; // Keep in memory
+  // Breakpoint here to test queries
+  (void)local;
+  (void)data;
 }
 ```
 

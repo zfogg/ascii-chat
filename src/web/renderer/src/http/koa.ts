@@ -1,5 +1,5 @@
-import { getRendererWasm } from "./node.js";
 import type { Context } from "koa";
+import { getRendererWasm } from "./node.js";
 
 export async function setRendererWasm(ctx: Context): Promise<void> {
   const { body, headers } = await getRendererWasm();
@@ -8,5 +8,4 @@ export async function setRendererWasm(ctx: Context): Promise<void> {
 }
 
 /** Ready-to-register Koa middleware callback. */
-export const rendererWasmHandler = (ctx: Context): Promise<void> =>
-  setRendererWasm(ctx);
+export const rendererWasmHandler = (ctx: Context): Promise<void> => setRendererWasm(ctx);

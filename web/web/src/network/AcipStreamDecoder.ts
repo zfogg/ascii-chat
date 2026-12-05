@@ -4,15 +4,17 @@ const MAX_PAYLOAD = 5 * 1024 * 1024;
 const MAGIC = [0, 0, 0, 0x0a, 0x5c, 0x11, 0xc4, 0xa1];
 const CRC_TABLE = Uint32Array.from({ length: 256 }, (_, index) => {
   let value = index;
-  for (let bit = 0; bit < 8; ++bit)
+  for (let bit = 0; bit < 8; ++bit) {
     value = (value >>> 1) ^ (0x82f63b78 & -(value & 1));
+  }
   return value >>> 0;
 });
 
 function crc32(bytes: Uint8Array): number {
   let crc = 0xffffffff;
-  for (const byte of bytes)
+  for (const byte of bytes) {
     crc = (crc >>> 8) ^ (CRC_TABLE[(crc ^ byte) & 0xff] ?? 0);
+  }
   return (crc ^ 0xffffffff) >>> 0;
 }
 
@@ -25,8 +27,9 @@ export class AcipStreamDecoder {
   private finished = false;
 
   feed(input: Uint8Array, emit: (packet: Uint8Array) => void): void {
-    if (this.failed || this.finished)
+    if (this.failed || this.finished) {
       throw new Error("ACIP stream decoder is closed");
+    }
     let offset = 0;
     while (offset < input.length) {
       if (!this.packet) {
@@ -41,8 +44,8 @@ export class AcipStreamDecoder {
         const view = new DataView(this.header.buffer);
         const length = view.getUint32(10);
         if (
-          MAGIC.some((byte, index) => this.header[index] !== byte) ||
-          length > MAX_PAYLOAD
+          MAGIC.some((byte, index) => this.header[index] !== byte)
+          || length > MAX_PAYLOAD
         ) {
           this.failed = true;
           throw new Error("Invalid ACIP packet header");
@@ -62,8 +65,8 @@ export class AcipStreamDecoder {
       if (this.packetUsed !== packet.length) return;
       const checksum = new DataView(packet.buffer).getUint32(14);
       if (
-        packet.length > HEADER_SIZE &&
-        crc32(packet.subarray(HEADER_SIZE)) !== checksum
+        packet.length > HEADER_SIZE
+        && crc32(packet.subarray(HEADER_SIZE)) !== checksum
       ) {
         this.failed = true;
         throw new Error("Invalid ACIP packet checksum");
@@ -76,8 +79,9 @@ export class AcipStreamDecoder {
   }
 
   finish(): void {
-    if (this.failed || this.finished || this.headerUsed !== 0)
+    if (this.failed || this.finished || this.headerUsed !== 0) {
       throw new Error("Truncated ACIP stream");
+    }
     this.finished = true;
   }
 

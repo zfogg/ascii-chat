@@ -1,7 +1,7 @@
+import { ErrorBoundary, HeadingProvider } from "@ascii-chat/shared/components";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { ErrorBoundary, HeadingProvider } from "@ascii-chat/shared/components";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import "./index.css";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";

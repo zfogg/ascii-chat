@@ -294,32 +294,38 @@ When current host dies, everyone already knows where to connect. No ACDS electio
 
 ```c
 // Connection timeouts
-#define ACDS_CONNECT_TIMEOUT_MS      5000    // TCP connect to ACDS
-#define ACDS_HANDSHAKE_TIMEOUT_MS    3000    // Complete handshake after connect
+#define ACDS_CONNECT_TIMEOUT_MS 5000   // TCP connect to ACDS
+#define ACDS_HANDSHAKE_TIMEOUT_MS 3000 // Complete handshake after connect
 
 // NAT probing timeouts (no bandwidth test - measured from media)
-#define STUN_PROBE_TIMEOUT_MS        2000    // STUN binding request
-#define UPNP_PROBE_TIMEOUT_MS        3000    // UPnP/NAT-PMP discovery + mapping
-#define NETWORK_QUALITY_EXCHANGE_MS  2000    // Peer NETWORK_QUALITY round-trip
+#define STUN_PROBE_TIMEOUT_MS 2000       // STUN binding request
+#define UPNP_PROBE_TIMEOUT_MS 3000       // UPnP/NAT-PMP discovery + mapping
+#define NETWORK_QUALITY_EXCHANGE_MS 2000 // Peer NETWORK_QUALITY round-trip
 
 // Session timeouts
-#define SESSION_JOIN_TIMEOUT_MS      10000   // Max time to join after SESSION_JOIN sent
-#define HOST_NEGOTIATION_TIMEOUT_MS  5000    // Max time for initial 2-party negotiation
+#define SESSION_JOIN_TIMEOUT_MS                                                \
+  10000 // Max time to join after SESSION_JOIN sent
+#define HOST_NEGOTIATION_TIMEOUT_MS                                            \
+  5000 // Max time for initial 2-party negotiation
 
 // Media quality measurement
-#define MEDIA_QUALITY_WINDOW_MS      30000   // Measurement window (30 seconds)
-#define MEDIA_QUALITY_REPORT_TIMEOUT_MS 5000 // Wait for quality reports from all
-#define HOST_ELECTION_INTERVAL_MS    30000   // Re-evaluate host every 30 seconds
+#define MEDIA_QUALITY_WINDOW_MS 30000 // Measurement window (30 seconds)
+#define MEDIA_QUALITY_REPORT_TIMEOUT_MS                                        \
+  5000                                  // Wait for quality reports from all
+#define HOST_ELECTION_INTERVAL_MS 30000 // Re-evaluate host every 30 seconds
 
 // Migration timeouts
-#define MIGRATION_DETECTION_TIMEOUT_MS 1000  // How long to wait before declaring host dead
-#define BACKUP_HOST_FALLBACK_TIMEOUT_MS 3000 // Try backup connection for 3 seconds
-#define HOST_STARTUP_TIMEOUT_MS      1000    // New host must accept connections within 1s
+#define MIGRATION_DETECTION_TIMEOUT_MS                                         \
+  1000 // How long to wait before declaring host dead
+#define BACKUP_HOST_FALLBACK_TIMEOUT_MS                                        \
+  3000 // Try backup connection for 3 seconds
+#define HOST_STARTUP_TIMEOUT_MS                                                \
+  1000 // New host must accept connections within 1s
 
 // Keepalive / disconnect detection
-#define KEEPALIVE_INTERVAL_MS        5000    // Ping frequency
-#define KEEPALIVE_TIMEOUT_MS         15000   // Miss 3 pings = disconnect
-#define TCP_USER_TIMEOUT_MS          30000   // TCP-level timeout (RFC 5482)
+#define KEEPALIVE_INTERVAL_MS 5000 // Ping frequency
+#define KEEPALIVE_TIMEOUT_MS 15000 // Miss 3 pings = disconnect
+#define TCP_USER_TIMEOUT_MS 30000  // TCP-level timeout (RFC 5482)
 ```
 
 ### User-Visible Latency Summary
@@ -618,24 +624,24 @@ Discovery mode defines **3 new packet types** sent exclusively over the WebRTC D
 // Used to determine host in <100ms
 // NO bandwidth data, only NAT tier information
 
-PACKET_TYPE_ACIP_NAT_STATE = 140,
-typedef struct {
+PACKET_TYPE_ACIP_NAT_STATE = 140, typedef struct {
   uint8_t session_id[16];
   uint8_t participant_id[16];
 
   // NAT tier detection (all completed in parallel ~200ms)
-  uint8_t has_public_ip;           // STUN reflexive == local IP → tier 1
-  uint8_t upnp_available;          // UPnP/NAT-PMP port mapping → tier 2
-  uint8_t stun_nat_type;           // 0=open, 1=full-cone, 2=restricted, 3=port-restricted, 4=symmetric
-  uint8_t lan_reachable;           // Same subnet (mDNS) → tier 0
+  uint8_t has_public_ip;  // STUN reflexive == local IP → tier 1
+  uint8_t upnp_available; // UPnP/NAT-PMP port mapping → tier 2
+  uint8_t stun_nat_type;  // 0=open, 1=full-cone, 2=restricted,
+                          // 3=port-restricted, 4=symmetric
+  uint8_t lan_reachable;  // Same subnet (mDNS) → tier 0
 
   // ICE candidate availability (WebRTC native)
-  uint8_t has_host_candidates;     // Direct local IP reachable
-  uint8_t has_srflx_candidates;    // STUN worked
-  uint8_t has_relay_candidates;    // TURN available
+  uint8_t has_host_candidates;  // Direct local IP reachable
+  uint8_t has_srflx_candidates; // STUN worked
+  uint8_t has_relay_candidates; // TURN available
 
   // Timing (optional, for debugging)
-  uint32_t nat_detection_time_ms;  // How long to gather this info
+  uint32_t nat_detection_time_ms; // How long to gather this info
 
   uint8_t reserved[16];
 } acip_nat_state_t;
@@ -656,29 +662,32 @@ typedef struct {
 // Used to check if we should migrate to a better host
 // Sent once every 60 seconds (or on-demand by host)
 
-PACKET_TYPE_ACIP_NETWORK_QUALITY = 141,
-typedef struct {
+PACKET_TYPE_ACIP_NETWORK_QUALITY = 141, typedef struct {
   uint8_t session_id[16];
   uint8_t participant_id[16];
 
   // Measurement window
-  uint32_t window_duration_ms;     // How long we measured (10000-60000)
-  uint32_t frames_expected;        // Expected frames in window (frame_rate * duration_sec)
-  uint32_t frames_received;        // Actually received
+  uint32_t window_duration_ms; // How long we measured (10000-60000)
+  uint32_t
+      frames_expected; // Expected frames in window (frame_rate * duration_sec)
+  uint32_t frames_received; // Actually received
 
   // Bandwidth (measured from actual media frames, not synthetic)
-  uint32_t bytes_received;         // Total bytes in measurement window
-  uint32_t upload_kbps;            // (bytes_received * 8) / (window_duration_ms / 1000) / 1000
+  uint32_t bytes_received; // Total bytes in measurement window
+  uint32_t
+      upload_kbps; // (bytes_received * 8) / (window_duration_ms / 1000) / 1000
 
   // Packet loss and latency
-  uint8_t packet_loss_pct;         // (frames_expected - frames_received) * 100 / frames_expected
-  uint16_t rtt_min_ms;             // Minimum RTT observed
-  uint16_t rtt_max_ms;             // Maximum RTT observed
-  uint16_t rtt_avg_ms;             // Average RTT
-  uint8_t jitter_ms;               // Peak-to-peak jitter (max_rtt - min_rtt)
+  uint8_t packet_loss_pct; // (frames_expected - frames_received) * 100 /
+                           // frames_expected
+  uint16_t rtt_min_ms;     // Minimum RTT observed
+  uint16_t rtt_max_ms;     // Maximum RTT observed
+  uint16_t rtt_avg_ms;     // Average RTT
+  uint8_t jitter_ms;       // Peak-to-peak jitter (max_rtt - min_rtt)
 
   // Quality assessment
-  uint8_t network_quality;         // 0=poor, 1=fair, 2=good, 3=excellent (computed from loss+jitter+rtt)
+  uint8_t network_quality; // 0=poor, 1=fair, 2=good, 3=excellent (computed from
+                           // loss+jitter+rtt)
 
   uint8_t reserved[16];
 } acip_network_quality_t;
@@ -697,15 +706,14 @@ typedef struct {
 // Informs all participants that a new host is taking over
 // Happens entirely over DataChannel, NO ACDS involvement
 
-PACKET_TYPE_ACIP_MIGRATE = 142,
-typedef struct {
+PACKET_TYPE_ACIP_MIGRATE = 142, typedef struct {
   uint8_t session_id[16];
-  uint8_t current_host_id[16];     // Who is sending this (current host)
-  uint8_t new_host_id[16];         // Who will become new host
+  uint8_t current_host_id[16]; // Who is sending this (current host)
+  uint8_t new_host_id[16];     // Who will become new host
 
   // Metrics that triggered migration
-  uint32_t current_host_score;     // Current host's score
-  uint32_t new_host_score;         // New host's score
+  uint32_t current_host_score; // Current host's score
+  uint32_t new_host_score;     // New host's score
 
   // New host connection info (same DataChannel, no new connection needed)
   // Participants already have new_host_id from NAT_STATE exchange
@@ -715,9 +723,9 @@ typedef struct {
 } acip_migrate_t;
 
 // PROCESSING (ALL PARTICIPANTS):
-// When host receives this: Stop rendering/collecting frames, start sending them instead
-// When participant receives this: Redirect IMAGE_FRAME packets to new host
-// Media resumes within same DataChannel immediately
+// When host receives this: Stop rendering/collecting frames, start sending them
+// instead When participant receives this: Redirect IMAGE_FRAME packets to new
+// host Media resumes within same DataChannel immediately
 ```
 
 ### Existing Packets (Unchanged)
@@ -810,14 +818,14 @@ Media resumes (T=300-500ms)
 // SESSION_JOINED response now includes host info
 typedef struct {
   uint8_t session_id[16];
-  uint8_t participant_id[16];     // Your ID in this session
-  uint8_t initiator_id[16];       // Who created the session (controls settings)
+  uint8_t participant_id[16]; // Your ID in this session
+  uint8_t initiator_id[16];   // Who created the session (controls settings)
 
   // Host status
-  uint8_t host_established;       // 0 = no host, negotiate; 1 = host exists
+  uint8_t host_established; // 0 = no host, negotiate; 1 = host exists
 
   // If host_established == 0:
-  uint8_t peer_count;             // Other participants to negotiate with
+  uint8_t peer_count; // Other participants to negotiate with
   // Followed by: peer_count * participant_id[16]
 
   // If host_established == 1:
@@ -851,15 +859,15 @@ Settings are serialized as a compact binary format:
 ```c
 // lib/session/settings.h
 typedef struct {
-  uint32_t version;               // For conflict detection
+  uint32_t version; // For conflict detection
 
   // Display settings
-  int16_t width;                  // 0 = auto
-  int16_t height;                 // 0 = auto
-  uint8_t color_mode;             // terminal_color_mode_t
-  uint8_t render_mode;            // render_mode_t
-  uint8_t palette_type;           // palette_type_t
-  char palette_custom[64];        // If palette_type == custom
+  int16_t width;           // 0 = auto
+  int16_t height;          // 0 = auto
+  uint8_t color_mode;      // terminal_color_mode_t
+  uint8_t render_mode;     // render_mode_t
+  uint8_t palette_type;    // palette_type_t
+  char palette_custom[64]; // If palette_type == custom
 
   // Audio settings
   uint8_t audio_enabled;
@@ -873,10 +881,12 @@ typedef struct {
 } session_settings_t;
 
 // Serialize options_t -> session_settings_t -> binary
-asciichat_error_t settings_serialize(const options_t *opts, uint8_t *buf, size_t *len);
+asciichat_error_t settings_serialize(const options_t *opts, uint8_t *buf,
+                                     size_t *len);
 
 // Deserialize binary -> session_settings_t -> merge into options_t
-asciichat_error_t settings_deserialize(const uint8_t *buf, size_t len, options_t *opts);
+asciichat_error_t settings_deserialize(const uint8_t *buf, size_t len,
+                                       options_t *opts);
 
 // Compare versions, detect conflicts
 bool settings_needs_update(uint32_t local_version, uint32_t remote_version);
@@ -1018,26 +1028,26 @@ static int discovery_join_session(const char *session_string) {
 ```c
 typedef struct {
   // From explicit checks
-  bool has_public_ip;             // STUN reflexive == local
-  bool upnp_available;            // UPnP mapping succeeded
-  uint16_t upnp_mapped_port;      // If upnp_available
-  nat_type_t stun_nat_type;       // Classification
-  bool lan_reachable;             // Same subnet as peer
+  bool has_public_ip;        // STUN reflexive == local
+  bool upnp_available;       // UPnP mapping succeeded
+  uint16_t upnp_mapped_port; // If upnp_available
+  nat_type_t stun_nat_type;  // Classification
+  bool lan_reachable;        // Same subnet as peer
   uint32_t stun_latency_ms;
   char public_address[64];
   uint16_t public_port;
 
   // Bandwidth measurements
-  uint32_t upload_kbps;           // Upload speed (from ACDS test)
-  uint32_t download_kbps;         // Download speed
-  uint16_t rtt_to_acds_ms;        // Latency to ACDS
-  uint8_t jitter_ms;              // Timing variance
-  uint8_t packet_loss_pct;        // Loss percentage
+  uint32_t upload_kbps;    // Upload speed (from ACDS test)
+  uint32_t download_kbps;  // Download speed
+  uint16_t rtt_to_acds_ms; // Latency to ACDS
+  uint8_t jitter_ms;       // Timing variance
+  uint8_t packet_loss_pct; // Loss percentage
 
   // From ICE gathering
-  bool has_host_candidates;       // Local IP reachable
-  bool has_srflx_candidates;      // STUN worked
-  bool has_relay_candidates;      // TURN available
+  bool has_host_candidates;  // Local IP reachable
+  bool has_srflx_candidates; // STUN worked
+  bool has_relay_candidates; // TURN available
 } nat_quality_t;
 
 // Detect our NAT situation using both ICE and explicit checks
@@ -1065,8 +1075,8 @@ int nat_compare_quality(const nat_quality_t *ours, const nat_quality_t *theirs,
   int our_tier = compute_nat_tier(ours);
   int their_tier = compute_nat_tier(theirs);
 
-  // Check for bandwidth override: massive bandwidth advantage can override NAT tier
-  // Example: 2 Mbps public IP loses to 50 Mbps UPnP
+  // Check for bandwidth override: massive bandwidth advantage can override NAT
+  // tier Example: 2 Mbps public IP loses to 50 Mbps UPnP
   if (ours->upload_kbps > 0 && theirs->upload_kbps > 0) {
     if (ours->upload_kbps >= theirs->upload_kbps * BANDWIDTH_OVERRIDE_RATIO) {
       // We have 10x+ better upload - we should host regardless of NAT
@@ -1079,27 +1089,37 @@ int nat_compare_quality(const nat_quality_t *ours, const nat_quality_t *theirs,
   }
 
   // No bandwidth override - use NAT tier comparison
-  if (our_tier < their_tier) return -1;  // Lower tier = better
-  if (our_tier > their_tier) return 1;
+  if (our_tier < their_tier)
+    return -1; // Lower tier = better
+  if (our_tier > their_tier)
+    return 1;
 
   // Same NAT tier - bandwidth is tiebreaker
-  if (ours->upload_kbps > theirs->upload_kbps) return -1;
-  if (ours->upload_kbps < theirs->upload_kbps) return 1;
+  if (ours->upload_kbps > theirs->upload_kbps)
+    return -1;
+  if (ours->upload_kbps < theirs->upload_kbps)
+    return 1;
 
   // Same bandwidth - latency is tiebreaker
-  if (ours->rtt_to_acds_ms < theirs->rtt_to_acds_ms) return -1;
-  if (ours->rtt_to_acds_ms > theirs->rtt_to_acds_ms) return 1;
+  if (ours->rtt_to_acds_ms < theirs->rtt_to_acds_ms)
+    return -1;
+  if (ours->rtt_to_acds_ms > theirs->rtt_to_acds_ms)
+    return 1;
 
   // Everything equal - initiator hosts
   return we_are_initiator ? -1 : 1;
 }
 
 static int compute_nat_tier(const nat_quality_t *q) {
-  if (q->lan_reachable) return 0;           // LAN
-  if (q->has_public_ip) return 1;           // Public IP
-  if (q->upnp_available) return 2;          // UPnP
-  if (q->stun_nat_type <= 2) return 3;      // STUN hole-punchable (open/full-cone/restricted)
-  return 4;                                  // TURN relay required
+  if (q->lan_reachable)
+    return 0; // LAN
+  if (q->has_public_ip)
+    return 1; // Public IP
+  if (q->upnp_available)
+    return 2; // UPnP
+  if (q->stun_nat_type <= 2)
+    return 3; // STUN hole-punchable (open/full-cone/restricted)
+  return 4;   // TURN relay required
 }
 ```
 
@@ -1122,54 +1142,64 @@ Options are defined multiple times across files:
 // lib/options/definitions.h - Single source of truth
 
 // Option groups (bit flags)
-#define OPT_GROUP_DISPLAY     (1 << 0)   // width, height, color, palette
-#define OPT_GROUP_NETWORK     (1 << 1)   // address, port
-#define OPT_GROUP_WEBCAM      (1 << 2)   // webcam_index, flip, test_pattern
-#define OPT_GROUP_AUDIO       (1 << 3)   // audio_enabled, mic, speakers
-#define OPT_GROUP_CRYPTO      (1 << 4)   // encrypt, key, password
-#define OPT_GROUP_DISCOVERY   (1 << 5)   // acds, webrtc, session settings
-#define OPT_GROUP_SERVER      (1 << 6)   // max_clients, server-only
-#define OPT_GROUP_CLIENT      (1 << 7)   // reconnect, client-only
-#define OPT_GROUP_DEBUG       (1 << 8)   // verbose, log_file, log_level
+#define OPT_GROUP_DISPLAY (1 << 0)   // width, height, color, palette
+#define OPT_GROUP_NETWORK (1 << 1)   // address, port
+#define OPT_GROUP_WEBCAM (1 << 2)    // webcam_index, flip, test_pattern
+#define OPT_GROUP_AUDIO (1 << 3)     // audio_enabled, mic, speakers
+#define OPT_GROUP_CRYPTO (1 << 4)    // encrypt, key, password
+#define OPT_GROUP_DISCOVERY (1 << 5) // acds, webrtc, session settings
+#define OPT_GROUP_SERVER (1 << 6)    // max_clients, server-only
+#define OPT_GROUP_CLIENT (1 << 7)    // reconnect, client-only
+#define OPT_GROUP_DEBUG (1 << 8)     // verbose, log_file, log_level
 
 // Mode presets (which groups each mode uses)
-#define MODE_SERVER_GROUPS    (OPT_GROUP_DISPLAY | OPT_GROUP_NETWORK | OPT_GROUP_AUDIO | \
-                               OPT_GROUP_CRYPTO | OPT_GROUP_DISCOVERY | OPT_GROUP_SERVER)
-#define MODE_CLIENT_GROUPS    (OPT_GROUP_DISPLAY | OPT_GROUP_NETWORK | OPT_GROUP_WEBCAM | \
-                               OPT_GROUP_AUDIO | OPT_GROUP_CRYPTO | OPT_GROUP_DISCOVERY | \
-                               OPT_GROUP_CLIENT)
-#define MODE_MIRROR_GROUPS    (OPT_GROUP_DISPLAY | OPT_GROUP_WEBCAM)
-#define MODE_DISCOVERY_GROUPS (OPT_GROUP_DISPLAY | OPT_GROUP_WEBCAM | OPT_GROUP_AUDIO | \
-                               OPT_GROUP_CRYPTO | OPT_GROUP_DISCOVERY)
-#define MODE_ACDS_GROUPS      (OPT_GROUP_NETWORK | OPT_GROUP_CRYPTO)
+#define MODE_SERVER_GROUPS                                                     \
+  (OPT_GROUP_DISPLAY | OPT_GROUP_NETWORK | OPT_GROUP_AUDIO |                   \
+   OPT_GROUP_CRYPTO | OPT_GROUP_DISCOVERY | OPT_GROUP_SERVER)
+#define MODE_CLIENT_GROUPS                                                     \
+  (OPT_GROUP_DISPLAY | OPT_GROUP_NETWORK | OPT_GROUP_WEBCAM |                  \
+   OPT_GROUP_AUDIO | OPT_GROUP_CRYPTO | OPT_GROUP_DISCOVERY |                  \
+   OPT_GROUP_CLIENT)
+#define MODE_MIRROR_GROUPS (OPT_GROUP_DISPLAY | OPT_GROUP_WEBCAM)
+#define MODE_DISCOVERY_GROUPS                                                  \
+  (OPT_GROUP_DISPLAY | OPT_GROUP_WEBCAM | OPT_GROUP_AUDIO | OPT_GROUP_CRYPTO | \
+   OPT_GROUP_DISCOVERY)
+#define MODE_ACDS_GROUPS (OPT_GROUP_NETWORK | OPT_GROUP_CRYPTO)
 
 // Option definition macro
-#define DEFINE_OPTION(name, short_flag, long_flag, type, default_val, groups, help) \
-  { .name = #name, .short_flag = short_flag, .long_flag = long_flag, \
-    .type = type, .default_value = default_val, .groups = groups, .help = help }
+#define DEFINE_OPTION(name, short_flag, long_flag, type, default_val, groups,  \
+                      help)                                                    \
+  {.name = #name,                                                              \
+   .short_flag = short_flag,                                                   \
+   .long_flag = long_flag,                                                     \
+   .type = type,                                                               \
+   .default_value = default_val,                                               \
+   .groups = groups,                                                           \
+   .help = help}
 
 // All options defined once
 static const option_def_t ALL_OPTIONS[] = {
-  // Display group
-  DEFINE_OPTION(width,  'W', "width",  OPT_INT, "0", OPT_GROUP_DISPLAY,
-                "Terminal width (0 = auto-detect)"),
-  DEFINE_OPTION(height, 'H', "height", OPT_INT, "0", OPT_GROUP_DISPLAY,
-                "Terminal height (0 = auto-detect)"),
-  DEFINE_OPTION(color_mode, 0, "color-mode", OPT_ENUM, "auto", OPT_GROUP_DISPLAY,
-                "Color mode: auto, mono, 16, 256, truecolor"),
-  // ... etc
+    // Display group
+    DEFINE_OPTION(width, 'W', "width", OPT_INT, "0", OPT_GROUP_DISPLAY,
+                  "Terminal width (0 = auto-detect)"),
+    DEFINE_OPTION(height, 'H', "height", OPT_INT, "0", OPT_GROUP_DISPLAY,
+                  "Terminal height (0 = auto-detect)"),
+    DEFINE_OPTION(color_mode, 0, "color-mode", OPT_ENUM, "auto",
+                  OPT_GROUP_DISPLAY,
+                  "Color mode: auto, mono, 16, 256, truecolor"),
+    // ... etc
 
-  // Network group
-  DEFINE_OPTION(address, 'a', "address", OPT_STRING, "127.0.0.1", OPT_GROUP_NETWORK,
-                "Bind/connect address"),
-  DEFINE_OPTION(port, 'p', "port", OPT_INT, "27224", OPT_GROUP_NETWORK,
-                "Port number"),
-  // ... etc
+    // Network group
+    DEFINE_OPTION(address, 'a', "address", OPT_STRING, "127.0.0.1",
+                  OPT_GROUP_NETWORK, "Bind/connect address"),
+    DEFINE_OPTION(port, 'p', "port", OPT_INT, "27224", OPT_GROUP_NETWORK,
+                  "Port number"),
+    // ... etc
 
-  // Webcam group (client/mirror/discovery only)
-  DEFINE_OPTION(webcam_index, 0, "webcam", OPT_INT, "0", OPT_GROUP_WEBCAM,
-                "Webcam device index"),
-  // ... etc
+    // Webcam group (client/mirror/discovery only)
+    DEFINE_OPTION(webcam_index, 0, "webcam", OPT_INT, "0", OPT_GROUP_WEBCAM,
+                  "Webcam device index"),
+    // ... etc
 };
 ```
 
@@ -1182,7 +1212,8 @@ asciichat_error_t parse_server_options(int argc, char **argv, options_t *opts) {
 }
 
 // lib/options/discovery.c - NEW
-asciichat_error_t parse_discovery_options(int argc, char **argv, options_t *opts) {
+asciichat_error_t parse_discovery_options(int argc, char **argv,
+                                          options_t *opts) {
   return parse_options_with_groups(argc, argv, opts, MODE_DISCOVERY_GROUPS);
 }
 ```

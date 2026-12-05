@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>json.c(3)</title>
   </head>
@@ -106,8 +106,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">&#x1F4DD; JSON structured logging output using yyjson</p>
         <p class="Pp"></p>
@@ -117,16 +116,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_LOG_JSON_ESCAPED_FILE_BUFFER_SIZE___256">
             <a
               class="permalink"
               href="#_define_LOG_JSON_ESCAPED_FILE_BUFFER_SIZE___256"
-              >#define LOG_JSON_ESCAPED_FILE_BUFFER_SIZE 256</a
-            >
+            >#define LOG_JSON_ESCAPED_FILE_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">
             Definition at line <b>10</b> of file <b>log/json.c</b>.
@@ -138,8 +135,7 @@
             <a
               class="permalink"
               href="#_define_LOG_JSON_ESCAPED_FUNC_BUFFER_SIZE___128"
-              >#define LOG_JSON_ESCAPED_FUNC_BUFFER_SIZE 128</a
-            >
+            >#define LOG_JSON_ESCAPED_FUNC_BUFFER_SIZE 128</a>
           </h2>
           <p class="Pp">
             Definition at line <b>11</b> of file <b>log/json.c</b>.
@@ -154,8 +150,7 @@
             <a
               class="permalink"
               href="#_define_LOG_JSON_ESCAPED_MESSAGE_BUFFER_SIZE___512"
-              >#define LOG_JSON_ESCAPED_MESSAGE_BUFFER_SIZE 512</a
-            >
+            >#define LOG_JSON_ESCAPED_MESSAGE_BUFFER_SIZE 512</a>
           </h2>
           <p class="Pp">
             Definition at line <b>9</b> of file <b>log/json.c</b>.
@@ -167,8 +162,7 @@
             <a
               class="permalink"
               href="#_define_LOG_JSON_JSON_BUFFER_SIZE___2048"
-              >#define LOG_JSON_JSON_BUFFER_SIZE 2048</a
-            >
+            >#define LOG_JSON_JSON_BUFFER_SIZE 2048</a>
           </h2>
           <p class="Pp">
             Definition at line <b>8</b> of file <b>log/json.c</b>.
@@ -179,15 +173,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_log_json_async_safe_(int_fd,_">
             <a class="permalink" href="#void_log_json_async_safe_(int_fd,_"
-              >void log_json_async_safe (int fd, <b>log_level_t</b> level, const
-              char * file, int line, const char * func, const char * message)</a
-            >
+            >void log_json_async_safe (int fd, <b>log_level_t</b> level, const
+              char * file, int line, const char * func, const char *
+              message)</a>
           </h2>
           <p class="Pp">
             Async-safe JSON logging for signal handlers. This function formats
@@ -311,10 +304,9 @@
         <section class="Ss">
           <h2 class="Ss" id="void_log_json_write_(int_fd,_">
             <a class="permalink" href="#void_log_json_write_(int_fd,_"
-              >void log_json_write (int fd, <b>log_level_t</b> level,
+            >void log_json_write (int fd, <b>log_level_t</b> level,
               <b>uint64_t</b> time_nanoseconds, const char * file, int line,
-              const char * func, const char * message)</a
-            >
+              const char * func, const char * message)</a>
           </h2>
           <p class="Pp">
             Write a log entry as a JSON object to the json output fd. Outputs a

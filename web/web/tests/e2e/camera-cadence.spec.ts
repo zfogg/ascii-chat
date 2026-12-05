@@ -1,14 +1,16 @@
-import { fileURLToPath } from "node:url";
-import { expect, test, type Page } from "@playwright/test";
-import { ServerFixture, waitForPort } from "./server-fixture";
+import { expect, type Page, test } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { ServerFixture, waitForPort } from "./server-fixture";
 
-const mirrorModuleUrl = `/@fs/${fileURLToPath(
-  new URL("../../../packages/shared/src/wasm/mirror.ts", import.meta.url),
-)
-  .replaceAll("\\", "/")
-  .replace(/^\/+/, "")}`;
+const mirrorModuleUrl = `/@fs/${
+  fileURLToPath(
+    new URL("../../../packages/shared/src/wasm/mirror.ts", import.meta.url),
+  )
+    .replaceAll("\\", "/")
+    .replace(/^\/+/, "")
+}`;
 
 // Supply real VideoFrames through getUserMedia. The built-in ?test source bypasses
 // camera scheduling and cannot detect a camera callback gate that halves 60 FPS.
@@ -27,15 +29,16 @@ async function camera(page: Page, startup = { busy: 0, delay: 0 }) {
     };
     Object.assign(window, { cameraCadence: stats });
     const send = WebSocket.prototype.send;
-    WebSocket.prototype.send = function (data) {
+    WebSocket.prototype.send = function(data) {
       if (ArrayBuffer.isView(data) && data.byteLength > 1024) stats.uploaded++;
-      else if (data instanceof ArrayBuffer && data.byteLength > 1024)
+      else if (data instanceof ArrayBuffer && data.byteLength > 1024) {
         stats.uploaded++;
+      }
       return send.call(this, data);
     };
     const paint = CanvasRenderingContext2D.prototype.putImageData;
     let previous = 0;
-    CanvasRenderingContext2D.prototype.putImageData = function (
+    CanvasRenderingContext2D.prototype.putImageData = function(
       image: ImageData,
       dx: number,
       dy: number,
@@ -50,20 +53,22 @@ async function camera(page: Page, startup = { busy: 0, delay: 0 }) {
           let i = Math.floor(pixels.length / 4);
           i < pixels.length;
           i += 4001
-        )
+        ) {
           hash = Math.imul(hash ^ pixels[i]!, 16777619);
+        }
         if (hash !== previous) stats.changed++;
         previous = hash;
       }
       Reflect.apply(paint, this, [image, dx, dy, ...dirty]);
     };
     navigator.mediaDevices.getUserMedia = async () => {
-      if (busy-- > 0)
+      if (busy-- > 0) {
         throw new DOMException("Device in use", "NotReadableError");
+      }
       if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
       const Generator = (
         window as unknown as {
-          MediaStreamTrackGenerator: new (options: {
+          MediaStreamTrackGenerator: new(options: {
             kind: string;
           }) => MediaStreamTrack & {
             writable: WritableStream<VideoFrame>;
@@ -94,10 +99,12 @@ async function camera(page: Page, startup = { busy: 0, delay: 0 }) {
               exposureMode?: string;
               exposureTime?: number;
             };
-            if (exposure.exposureMode)
+            if (exposure.exposureMode) {
               stats.exposureMode = exposure.exposureMode;
-            if (exposure.exposureTime)
+            }
+            if (exposure.exposureTime) {
               stats.exposureTime = exposure.exposureTime;
+            }
           }
         },
       });
@@ -112,7 +119,9 @@ async function camera(page: Page, startup = { busy: 0, delay: 0 }) {
       const tick = async () => {
         if (track.readyState === "ended") return;
         const contentFrame = stats.still ? 0 : frame;
-        context.fillStyle = `rgb(${120 + (contentFrame % 120)},${120 + ((contentFrame * 3) % 120)},${120 + ((contentFrame * 7) % 120)})`;
+        context.fillStyle = `rgb(${120 + (contentFrame % 120)},${120 + ((contentFrame * 3) % 120)},${
+          120 + ((contentFrame * 7) % 120)
+        })`;
         context.fillRect(0, 0, 320, 180);
         context.fillStyle = "white";
         context.fillRect((contentFrame * 3) % 288, 30, 32, 120);
@@ -146,15 +155,13 @@ async function camera(page: Page, startup = { busy: 0, delay: 0 }) {
 async function measure(page: Page) {
   return page.evaluate(() => ({
     now: performance.now(),
-    received:
-      (window as unknown as { __clientFrameMetrics?: { received: number } })
-        .__clientFrameMetrics?.received ?? 0,
-    sourceChanged:
-      (
-        window as unknown as {
-          __clientFrameMetrics?: { changedReceived: number };
-        }
-      ).__clientFrameMetrics?.changedReceived ?? 0,
+    received: (window as unknown as { __clientFrameMetrics?: { received: number } })
+      .__clientFrameMetrics?.received ?? 0,
+    sourceChanged: (
+      window as unknown as {
+        __clientFrameMetrics?: { changedReceived: number };
+      }
+    ).__clientFrameMetrics?.changedReceived ?? 0,
     ...(
       window as unknown as {
         cameraCadence: {
@@ -170,9 +177,7 @@ async function measure(page: Page) {
 
 test.use({ viewport: { width: 800, height: 850 } });
 
-test("camera FPS limit follows delivery changes and preserves a lower user choice", async ({
-  page,
-}) => {
+test("camera FPS limit follows delivery changes and preserves a lower user choice", async ({ page }) => {
   test.setTimeout(90000);
   await camera(page);
   await page.goto("/mirror?playing=true&settings=true");
@@ -241,8 +246,7 @@ test("Mirror counts identical C frames as rendered FPS", async ({ page }) => {
   const before = await measure(page);
   await page.waitForTimeout(5000);
   const after = await measure(page);
-  const paintedFps =
-    ((after.painted! - before.painted!) * 1000) / (after.now - before.now);
+  const paintedFps = ((after.painted! - before.painted!) * 1000) / (after.now - before.now);
   console.log("Identical C-frame presentation", {
     paintedFps,
     changes: after.changed! - before.changed!,
@@ -253,16 +257,12 @@ test("Mirror counts identical C frames as rendered FPS", async ({ page }) => {
     .poll(async () =>
       Number(
         (await page.getByText(/^FPS:/).innerText()).match(/FPS: (\d+)/)?.[1],
-      ),
+      )
     )
     .toBeGreaterThanOrEqual(55);
 });
 
-test("two camera clients upload at 60 FPS and preserve fresh received content", async ({
-  page,
-  browser,
-  baseURL,
-}) => {
+test("two camera clients upload at 60 FPS and preserve fresh received content", async ({ page, browser, baseURL }) => {
   test.setTimeout(60000);
   const server = new ServerFixture(38424, ["--status-screen=false"]);
   const second = await browser.newPage({
@@ -367,16 +367,16 @@ test("two camera clients upload at 60 FPS and preserve fresh received content", 
       restartAfter,
     );
     expect(
-      ((restartAfter.sourceChanged - restartBefore.sourceChanged) * 1000) /
-        (restartAfter.now - restartBefore.now),
+      ((restartAfter.sourceChanged - restartBefore.sourceChanged) * 1000)
+        / (restartAfter.now - restartBefore.now),
     ).toBeGreaterThan(45);
     expect(
-      ((restartAfter.uploaded - restartBefore.uploaded) * 1000) /
-        (restartAfter.now - restartBefore.now),
+      ((restartAfter.uploaded - restartBefore.uploaded) * 1000)
+        / (restartAfter.now - restartBefore.now),
     ).toBeGreaterThan(17);
     expect(
-      ((restartAfter.uploaded - restartBefore.uploaded) * 1000) /
-        (restartAfter.now - restartBefore.now),
+      ((restartAfter.uploaded - restartBefore.uploaded) * 1000)
+        / (restartAfter.now - restartBefore.now),
     ).toBeLessThan(23);
   } finally {
     await second.close();
@@ -384,9 +384,7 @@ test("two camera clients upload at 60 FPS and preserve fresh received content", 
   }
 });
 
-test("Mirror starts from playing=true on load, reload and URL navigation", async ({
-  page,
-}) => {
+test("Mirror starts from playing=true on load, reload and URL navigation", async ({ page }) => {
   await camera(page);
   await page.goto("/mirror?playing=true");
   await expect(
@@ -408,9 +406,7 @@ test("Mirror starts from playing=true on load, reload and URL navigation", async
   ).toBeVisible();
 });
 
-test("Device setup toggles actual exposure and off resets inherited manual exposure", async ({
-  page,
-}) => {
+test("Device setup toggles actual exposure and off resets inherited manual exposure", async ({ page }) => {
   await camera(page);
   await page.goto("/mirror?playing=true&fastExposure=true");
   const mode = () =>
@@ -433,9 +429,7 @@ test("Device setup toggles actual exposure and off resets inherited manual expos
   await expect.poll(mode).toBe("continuous");
 });
 
-test("Client connect=true starts on load and reload without a click", async ({
-  page,
-}) => {
+test("Client connect=true starts on load and reload without a click", async ({ page }) => {
   test.setTimeout(60000);
   const server = new ServerFixture(39534, ["--status-screen=false"]);
   try {
@@ -506,18 +500,14 @@ test("Discovery connect=true starts signaling without a click", async ({
     await expect.poll(() => received, { timeout: 20000 }).toBeGreaterThan(0);
   } finally {
     if (acds.exitCode === null && acds.pid) {
-      const exited = new Promise<void>((done) =>
-        acds.once("exit", () => done()),
-      );
+      const exited = new Promise<void>((done) => acds.once("exit", () => done()));
       acds.kill();
       await exited;
     }
   }
 });
 
-test("a 33 FPS camera aligns C FPS, conversion and presentation with actual capture", async ({
-  page,
-}) => {
+test("a 33 FPS camera aligns C FPS, conversion and presentation with actual capture", async ({ page }) => {
   await camera(page);
   await page.goto(
     "/mirror?settings=true&animation=fft&fpsLimit=auto&playing=true",
@@ -543,8 +533,7 @@ test("a 33 FPS camera aligns C FPS, conversion and presentation with actual capt
     frames: (window as unknown as { __lastAnsiFrameCount: number })
       .__lastAnsiFrameCount,
   }));
-  const fps =
-    ((after.frames - before.frames) * 1000) / (after.now - before.now);
+  const fps = ((after.frames - before.frames) * 1000) / (after.now - before.now);
   console.log("33 FPS capture / C conversion", { fps });
   expect(fps).toBeGreaterThanOrEqual(30);
   expect(fps).toBeLessThanOrEqual(35);
@@ -555,7 +544,7 @@ test("a 33 FPS camera aligns C FPS, conversion and presentation with actual capt
           (await import(url)).getMirrorModule()?.OptionsBinding.read()?.values
             .fps,
         mirrorModuleUrl,
-      ),
+      )
     )
     .toBe(33);
   await expect(
@@ -563,9 +552,7 @@ test("a 33 FPS camera aligns C FPS, conversion and presentation with actual capt
   ).toHaveValue("33");
 });
 
-test("Mirror completes delayed startup after a transient busy camera without a second click", async ({
-  page,
-}) => {
+test("Mirror completes delayed startup after a transient busy camera without a second click", async ({ page }) => {
   await camera(page, { busy: 1, delay: 1200 });
   await page.goto(
     "/mirror?settings=true&animation=fft&fpsLimit=auto&playing=true",
@@ -583,16 +570,15 @@ test("Mirror completes delayed startup after a transient busy camera without a s
   ).toBeVisible();
 });
 
-test("Mirror direct capture does not wait for the hidden video play promise", async ({
-  page,
-}) => {
+test("Mirror direct capture does not wait for the hidden video play promise", async ({ page }) => {
   await camera(page);
   await page.addInitScript(() => {
     const play = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function () {
+    HTMLMediaElement.prototype.play = function() {
       const playback = play.call(this);
-      if (this instanceof HTMLVideoElement && this.srcObject)
+      if (this instanceof HTMLVideoElement && this.srcObject) {
         return playback.then(() => new Promise<void>(() => {}));
+      }
       return playback;
     };
   });

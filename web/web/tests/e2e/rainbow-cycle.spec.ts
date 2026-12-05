@@ -11,7 +11,7 @@
  * Run with: npx playwright test tests/e2e/rainbow-cycle.spec.ts --project=chromium
  */
 
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { expectMeaningful60Fps } from "./server-fixture";
 
 const MIRROR_TEST_URL = "http://localhost:3000/mirror?test";
@@ -61,9 +61,7 @@ function hueSector(hue: number): string {
 }
 
 test.describe("Rainbow Color Filter Cycling", () => {
-  test("should cycle through the entire color spectrum in ~4 seconds", async ({
-    page,
-  }) => {
+  test("should cycle through the entire color spectrum in ~4 seconds", async ({ page }) => {
     test.setTimeout(TEST_TIMEOUT);
 
     // Collect console messages for debugging
@@ -85,8 +83,8 @@ test.describe("Rainbow Color Filter Cycling", () => {
 
     // Dev mode auto-starts the webcam. Wait for rendering to begin.
     // If it hasn't auto-started, click "Start Webcam".
-    const stopButton = page.locator('button:text("Stop")');
-    const startButton = page.locator('button:text("Start Webcam")');
+    const stopButton = page.locator("button:text(\"Stop\")");
+    const startButton = page.locator("button:text(\"Start Webcam\")");
 
     // Wait for either button to appear
     await expect(stopButton.or(startButton)).toBeVisible({ timeout: 15000 });
@@ -100,16 +98,16 @@ test.describe("Rainbow Color Filter Cycling", () => {
     await page.waitForTimeout(500);
 
     // Open settings and select rainbow filter
-    await page.click('button:text("Settings")');
+    await page.click("button:text(\"Settings\")");
 
     const colorFilterSelect = page
       .locator("select")
-      .filter({ has: page.locator('option[value="rainbow"]') });
+      .filter({ has: page.locator("option[value=\"rainbow\"]") });
     await colorFilterSelect.selectOption("rainbow");
     await expect(colorFilterSelect).toHaveValue("rainbow");
 
     // Close settings
-    await page.click('button:text("Settings")');
+    await page.click("button:text(\"Settings\")");
 
     // Wait for the rainbow filter to take effect and a few frames to render
     await page.waitForTimeout(500);
@@ -178,7 +176,9 @@ test.describe("Rainbow Color Filter Cycling", () => {
         }
         // Log always so we can see the data
         console.log(
-          `[rainbow-test] Frame #${frameCount} colors(${allColors.length}): ${allColors.join(" | ")} first80: ${JSON.stringify(frame.substring(0, 80))}`,
+          `[rainbow-test] Frame #${frameCount} colors(${allColors.length}): ${allColors.join(" | ")} first80: ${
+            JSON.stringify(frame.substring(0, 80))
+          }`,
         );
 
         return {
@@ -242,7 +242,9 @@ test.describe("Rainbow Color Filter Cycling", () => {
 
     expect(
       hitCount,
-      `Expected rainbow to cycle through at least 5 of 6 hue sectors in 4s, but only hit ${hitCount}: ${[...seenSectors].join(", ")}`,
+      `Expected rainbow to cycle through at least 5 of 6 hue sectors in 4s, but only hit ${hitCount}: ${
+        [...seenSectors].join(", ")
+      }`,
     ).toBeGreaterThanOrEqual(5);
 
     // Verify hues are actually changing (not stuck on one color)

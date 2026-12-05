@@ -38,11 +38,11 @@
  * @date January 2026
  */
 
+#include "../common.h"
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/video/rgba/image.h>
 #include <stdbool.h>
 #include <stddef.h>
-#include "../common.h"
-#include <ascii-chat/video/rgba/image.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -50,7 +50,8 @@ extern "C" {
 
 /* ============================================================================
  * FFmpeg Decoder Handle
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Opaque FFmpeg decoder handle
@@ -64,7 +65,8 @@ typedef struct ffmpeg_decoder_t ffmpeg_decoder_t;
 
 /* ============================================================================
  * Decoder Lifecycle
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Create FFmpeg decoder from file path
@@ -139,8 +141,8 @@ void ffmpeg_decoder_destroy(ffmpeg_decoder_t *decoder);
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * Starts a background thread that continuously reads and decodes video frames,
- * storing them in an internal ringbuffer. The render loop then pulls pre-decoded
- * frames from this buffer without blocking on network I/O.
+ * storing them in an internal ringbuffer. The render loop then pulls
+ * pre-decoded frames from this buffer without blocking on network I/O.
  *
  * **Purpose:** Solves YouTube HTTP streaming performance issues by decoupling
  * the blocking av_read_frame() calls from the render loop. Without this, frames
@@ -183,7 +185,9 @@ void ffmpeg_decoder_stop_prefetch(ffmpeg_decoder_t *decoder);
  *
  * @ingroup media
  */
-void ffmpeg_decoder_set_exit_callback(ffmpeg_decoder_t *decoder, bool (*should_exit_callback)(void *), void *user_data);
+void ffmpeg_decoder_set_exit_callback(ffmpeg_decoder_t *decoder,
+                                      bool (*should_exit_callback)(void *),
+                                      void *user_data);
 
 /**
  * @brief Check if background frame prefetching thread is running
@@ -199,7 +203,8 @@ bool ffmpeg_decoder_is_prefetch_running(ffmpeg_decoder_t *decoder);
 
 /* ============================================================================
  * Video Operations
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Decode next video frame
@@ -230,9 +235,17 @@ bool ffmpeg_decoder_is_prefetch_running(ffmpeg_decoder_t *decoder);
  *
  * @ingroup media
  */
-typedef enum { FFMPEG_FRAME_READY, FFMPEG_FRAME_WAITING, FFMPEG_FRAME_EOF, FFMPEG_FRAME_FAILED } ffmpeg_frame_status_t;
-/** Failure is an owned snapshot; no worker stack or thread lifetime dependency. */
-ffmpeg_frame_status_t ffmpeg_decoder_poll_video(ffmpeg_decoder_t *decoder, image_t **frame, asciichat_error_context_t *failure);
+typedef enum {
+  FFMPEG_FRAME_READY,
+  FFMPEG_FRAME_WAITING,
+  FFMPEG_FRAME_EOF,
+  FFMPEG_FRAME_FAILED
+} ffmpeg_frame_status_t;
+/** Failure is an owned snapshot; no worker stack or thread lifetime dependency.
+ */
+ffmpeg_frame_status_t
+ffmpeg_decoder_poll_video(ffmpeg_decoder_t *decoder, image_t **frame,
+                          asciichat_error_context_t *failure);
 image_t *ffmpeg_decoder_read_video_frame(ffmpeg_decoder_t *decoder);
 
 /**
@@ -253,7 +266,8 @@ bool ffmpeg_decoder_has_video(ffmpeg_decoder_t *decoder);
  *
  * @ingroup media
  */
-asciichat_error_t ffmpeg_decoder_get_video_dimensions(ffmpeg_decoder_t *decoder, int *width, int *height);
+asciichat_error_t ffmpeg_decoder_get_video_dimensions(ffmpeg_decoder_t *decoder,
+                                                      int *width, int *height);
 
 /**
  * @brief Get video frame rate
@@ -268,7 +282,8 @@ double ffmpeg_decoder_get_video_fps(ffmpeg_decoder_t *decoder);
 
 /* ============================================================================
  * Audio Operations
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Decode audio samples
@@ -278,7 +293,8 @@ double ffmpeg_decoder_get_video_fps(ffmpeg_decoder_t *decoder);
  * @return Number of samples actually read (0 to num_samples)
  *
  * Decodes audio samples from the media stream. Samples are resampled to
- * 48kHz interleaved stereo float format, compatible with ascii-chat's Opus encoding.
+ * 48kHz interleaved stereo float format, compatible with ascii-chat's Opus
+ * encoding.
  *
  * **Audio format:**
  * - Format: 32-bit float
@@ -298,7 +314,8 @@ double ffmpeg_decoder_get_video_fps(ffmpeg_decoder_t *decoder);
  *
  * @ingroup media
  */
-size_t ffmpeg_decoder_read_audio_samples(ffmpeg_decoder_t *decoder, float *buffer, size_t num_samples);
+size_t ffmpeg_decoder_read_audio_samples(ffmpeg_decoder_t *decoder,
+                                         float *buffer, size_t num_samples);
 
 /**
  * @brief Check if decoder has audio stream
@@ -311,7 +328,8 @@ bool ffmpeg_decoder_has_audio(ffmpeg_decoder_t *decoder);
 
 /* ============================================================================
  * Playback Control
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Seek to beginning of media
@@ -352,7 +370,8 @@ asciichat_error_t ffmpeg_decoder_rewind(ffmpeg_decoder_t *decoder);
  *
  * @ingroup media
  */
-asciichat_error_t ffmpeg_decoder_seek_to_timestamp(ffmpeg_decoder_t *decoder, double timestamp_sec);
+asciichat_error_t ffmpeg_decoder_seek_to_timestamp(ffmpeg_decoder_t *decoder,
+                                                   double timestamp_sec);
 
 /**
  * @brief Check if decoder reached end of stream
@@ -387,8 +406,12 @@ double ffmpeg_decoder_get_position(ffmpeg_decoder_t *decoder);
 
 /** @} */
 
-ffmpeg_decoder_t *ffmpeg_decoder_create_interruptible(const char *path, bool (*cancel)(void *), void *data);
-ffmpeg_decoder_t *ffmpeg_decoder_create_with_request_options(const char *path, bool (*cancel)(void *), void *data, const char *headers, const char *cookies, const char *proxy);
+ffmpeg_decoder_t *ffmpeg_decoder_create_interruptible(const char *path,
+                                                      bool (*cancel)(void *),
+                                                      void *data);
+ffmpeg_decoder_t *ffmpeg_decoder_create_with_request_options(
+    const char *path, bool (*cancel)(void *), void *data, const char *headers,
+    const char *cookies, const char *proxy);
 
 #ifdef __cplusplus
 }

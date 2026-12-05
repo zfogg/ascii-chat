@@ -1,16 +1,17 @@
 /**
  * @file version.c
  * @ingroup util
- * @brief 🏷️ Binary-embedded version information in custom ELF/Mach-O sections for runtime inspection
+ * @brief 🏷️ Binary-embedded version information in custom ELF/Mach-O sections
+ * for runtime inspection
  */
 
 #include <ascii-chat/version.h>
+#include <ctype.h>
+#include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <ctype.h>
-#include <limits.h>
-#include <errno.h>
 
 // GCC/Clang: Use __attribute__((section)) to place string in custom section
 // ELF (Linux): .section_name format

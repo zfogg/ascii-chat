@@ -1,7 +1,8 @@
 /**
  * @file crypto/pem.c
  * @ingroup crypto
- * @brief 📄 PEM format encoding/decoding utilities for certificates and keys (adapted from BearSSL)
+ * @brief 📄 PEM format encoding/decoding utilities for certificates and keys
+ * (adapted from BearSSL)
  *
  * Copyright (c) 2016 Thomas Pornin <pornin@bolet.org>
  * Adapted for ascii-chat by Zachary Fogg <me@zfo.gg>
@@ -27,9 +28,9 @@
  * SOFTWARE.
  */
 
+#include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/pem.h>
-#include <ascii-chat/asciichat_errno.h>
 
 #include <ascii-chat-deps/bearssl/inc/bearssl.h>
 #include <stdio.h>
@@ -335,7 +336,8 @@ static br_x509_certificate *read_certificates_from_memory(const unsigned char *b
   // Extract certificates
   for (u = 0; u < num_pos; u++) {
     // Windows CryptBinaryToStringA may append dashes to the name, so check for:
-    // "CERTIFICATE", "CERTIFICATE-----", "X509 CERTIFICATE", "X509 CERTIFICATE-----"
+    // "CERTIFICATE", "CERTIFICATE-----", "X509 CERTIFICATE", "X509
+    // CERTIFICATE-----"
     const char *name = pos[u].name;
     if (name) {
       // Strip trailing dashes for comparison
@@ -344,7 +346,8 @@ static br_x509_certificate *read_certificates_from_memory(const unsigned char *b
         name_len--;
       }
 
-      // Check if name matches CERTIFICATE or X509 CERTIFICATE (ignoring trailing dashes)
+      // Check if name matches CERTIFICATE or X509 CERTIFICATE (ignoring
+      // trailing dashes)
       if ((name_len == 11 && strncmp(name, "CERTIFICATE", 11) == 0) || (name_len == 16 && strncmp(name, "X509 CERTIFICATE", 16) == 0)) {
         br_x509_certificate xc;
         xc.data = pos[u].data;

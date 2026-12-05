@@ -3,7 +3,18 @@
 # Apply the shared test policy before importing helpers or starting native children.
 from pathlib import Path as _TestPath
 import sys as _test_sys
-_test_sys.path.insert(0, str(next(p for p in _TestPath(__file__).resolve().parents if (p / "tests" / "_environment.py").is_file()) / "tests"))
+
+_test_sys.path.insert(
+    0,
+    str(
+        next(
+            p
+            for p in _TestPath(__file__).resolve().parents
+            if (p / "tests" / "_environment.py").is_file()
+        )
+        / "tests"
+    ),
+)
 import _environment  # noqa: F401
 
 
@@ -20,7 +31,9 @@ def append_lsan_suppression(environment):
         return
     suppression = Path(__file__).with_name("python_interpreter.lsan.supp")
     options = environment.get("LSAN_OPTIONS", "")
-    environment["LSAN_OPTIONS"] = ":".join(filter(None, (options, f"suppressions={suppression}")))
+    environment["LSAN_OPTIONS"] = ":".join(
+        filter(None, (options, f"suppressions={suppression}"))
+    )
 
 
 def coverage_counters(root):
@@ -55,7 +68,10 @@ def main():
     result = subprocess.run(command, env=environment)
     if args.coverage_build and result.returncode == 0:
         after = coverage_counters(root)
-        updated = sum(path not in before or timestamp > before[path] for path, timestamp in after.items())
+        updated = sum(
+            path not in before or timestamp > before[path]
+            for path, timestamp in after.items()
+        )
         print(f"Python CTest native coverage counters updated: {updated}")
     return result.returncode
 

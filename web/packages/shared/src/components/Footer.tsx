@@ -48,9 +48,7 @@ export function Footer({
           </Fragment>
         ))}
       </p>
-      {extraLine && (
-        <p className="text-xs md:text-sm text-gray-400 mt-4">{extraLine}</p>
-      )}
+      {extraLine && <p className="text-xs md:text-sm text-gray-400 mt-4">{extraLine}</p>}
       <p className="text-xs md:text-sm text-gray-400 mt-2">
         made with ❤️ by{" "}
         <Link

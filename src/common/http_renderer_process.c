@@ -3,13 +3,14 @@
 #define MCP_RENDER_ENV_CAPACITY 16
 
 #include "http_renderer.h"
-#include <libplatform/filesystem.h>
 #include <ascii-chat/util/time.h>
-#include <uv.h>
+#include <libplatform/filesystem.h>
 #include <signal.h>
 #include <string.h>
+#include <uv.h>
 
-// libuv supplies portable process and pipe I/O; each renderer owns its event loop.
+// libuv supplies portable process and pipe I/O; each renderer owns its event
+// loop.
 typedef struct {
   uv_loop_t loop;
   uv_process_t process;
@@ -21,9 +22,10 @@ typedef struct {
   unsigned timeout;
   bool exited, failed, stopped;
   /**
-   * @brief This is the handoff point for render worker. Callers fill `loop`, `process`, `output`, `errors` before
-   * passing it on; consumers read the values during the operation and return ownership only where the member contract
-   * explicitly says they do.
+   * @brief This is the handoff point for render worker. Callers fill `loop`,
+   * `process`, `output`, `errors` before passing it on; consumers read the
+   * values during the operation and return ownership only where the member
+   * contract explicitly says they do.
    */
 } render_worker_t;
 static void stop_worker(render_worker_t *w, const char *reason) {
@@ -96,7 +98,8 @@ static void tick(uv_timer_t *timer) {
   }
   if (w->exited) {
     bool drained = uv_is_closing((uv_handle_t *)&w->output) && uv_is_closing((uv_handle_t *)&w->errors);
-    // Allow pending pipe reads to drain after process exit, but bound inherited-descriptor stalls.
+    // Allow pending pipe reads to drain after process exit, but bound
+    // inherited-descriptor stalls.
     if (drained || time_get_ns() - w->exit_time > 1000000000) {
       if (!drained)
         stop_worker(w, "Renderer output pipes did not close");
@@ -130,7 +133,8 @@ void http_renderer_process(http_renderer_process_request_t *r, atomic_t *cancell
   streams[1].data.stream = (uv_stream_t *)&w.output;
   streams[2].flags = UV_CREATE_PIPE | UV_WRITABLE_PIPE;
   streams[2].data.stream = (uv_stream_t *)&w.errors;
-  // Only runtime essentials are inherited; user config, ASCII_CHAT_* and credentials are excluded.
+  // Only runtime essentials are inherited; user config, ASCII_CHAT_* and
+  // credentials are excluded.
   const char *keys[] = {"PATH", "SystemRoot", "WINDIR", "TEMP", "TMP", "TMPDIR", "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH", "TESTING", NULL};
   char *env[MCP_RENDER_ENV_CAPACITY] = {0};
   size_t ne = 0;
@@ -143,7 +147,8 @@ void http_renderer_process(http_renderer_process_request_t *r, atomic_t *cancell
       ++ne;
     }
   }
-  // The private staging directory provides an isolated home for media libraries.
+  // The private staging directory provides an isolated home for media
+  // libraries.
   if (r->stage_dir[0]) {
     size_t n = strlen(r->stage_dir) + sizeof("HOME=");
     env[ne] = SAFE_MALLOC(n, char *);
@@ -187,8 +192,9 @@ void http_renderer_process(http_renderer_process_request_t *r, atomic_t *cancell
       SAFE_STRNCPY(result->error, "Renderer did not create an output file", sizeof(result->error));
       return;
     }
-    // Hard-link publication is atomic and fails if any file/symlink already owns the destination.
-    // Staging beside the destination keeps this on the same filesystem.
+    // Hard-link publication is atomic and fails if any file/symlink already
+    // owns the destination. Staging beside the destination keeps this on the
+    // same filesystem.
     e = uv_fs_link(NULL, &fs, r->stage_file, r->output_path, NULL);
     uv_fs_req_cleanup(&fs);
     if (e) {

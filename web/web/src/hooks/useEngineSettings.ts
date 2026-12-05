@@ -1,23 +1,15 @@
 import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useSyncExternalStore,
-} from "react";
-import {
-  getMirrorModule,
   ColorMode,
-  TextRenderer,
+  getMirrorModule,
   paletteName,
   runtimeOptions,
   type RuntimeSnapshot,
   type RuntimeValues,
+  TextRenderer,
 } from "@ascii-chat/shared/wasm";
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import type { BinarySettingsConfig } from "../components";
-import {
-  acknowledgeEngineSettings,
-  applyMirrorWasmSettings,
-} from "./useWasmOptions";
+import { acknowledgeEngineSettings, applyMirrorWasmSettings } from "./useWasmOptions";
 
 const emptySubscribe = () => () => {};
 const emptySnapshot = () => null;
@@ -65,8 +57,7 @@ export function useEngineSettings(
     const { settings, onChange } = current.current;
     const values = snapshot.values;
     const next = { ...settings };
-    const changed = (name: string) =>
-      values[name] !== undefined && (!old || old.values[name] !== values[name]);
+    const changed = (name: string) => values[name] !== undefined && (!old || old.values[name] !== values[name]);
     if (store) acknowledgeEngineSettings(store, values, changed);
     const numeric = (name: string) => Number(values[name]);
     const colors: Record<number, BinarySettingsConfig["colorMode"]> = {
@@ -91,53 +82,60 @@ export function useEngineSettings(
       "yellow",
       "rainbow",
     ];
-    if (changed("color_mode"))
+    if (changed("color_mode")) {
       next.colorMode = colors[numeric("color_mode")] ?? "auto";
+    }
     if (
-      changed("color_filter") &&
-      !(
-        settings.animationEnabled &&
-        ["fft", "waveform"].includes(settings.animation ?? "")
+      changed("color_filter")
+      && !(
+        settings.animationEnabled
+        && ["fft", "waveform"].includes(settings.animation ?? "")
       )
-    )
+    ) {
       next.colorFilter = filters[numeric("color_filter")] ?? "none";
+    }
     if (changed("render_mode")) next.renderMode = numeric("render_mode");
-    if (changed("renderer"))
-      next.renderer =
-        numeric("renderer") === TextRenderer.Glyph ? "glyph" : "luminance";
+    if (changed("renderer")) {
+      next.renderer = numeric("renderer") === TextRenderer.Glyph ? "glyph" : "luminance";
+    }
     if (changed("stabilize")) next.stabilize = !!values["stabilize"];
-    if (changed("palette_type"))
+    if (changed("palette_type")) {
       next.palette = paletteName(numeric("palette_type"));
-    if (changed("palette_explicit"))
+    }
+    if (changed("palette_explicit")) {
       next.paletteExplicit = !!values["palette_explicit"];
-    if (changed("palette_custom"))
+    }
+    if (changed("palette_custom")) {
       next.paletteChars = String(values["palette_custom"]);
+    }
     if (changed("flip_x")) next.flipX = !!values["flip_x"];
-    if (changed("flip_x_explicit"))
+    if (changed("flip_x_explicit")) {
       next.flipXExplicit = !!values["flip_x_explicit"];
+    }
     if (changed("flip_y")) next.flipY = !!values["flip_y"];
     if (changed("fps")) next.targetFps = numeric("fps");
     if (["matrix_rain", "waveform", "fft"].some(changed)) {
       next.animationEnabled = !!(
-        values["matrix_rain"] ||
-        values["waveform"] ||
-        values["fft"]
+        values["matrix_rain"]
+        || values["waveform"]
+        || values["fft"]
       );
       next.matrixRain = !!values["matrix_rain"];
       next.animation = values["waveform"]
         ? "waveform"
         : values["fft"]
-          ? "fft"
-          : "matrix";
+        ? "fft"
+        : "matrix";
     }
     if (
       Object.keys(next).some(
         (key) =>
-          next[key as keyof BinarySettingsConfig] !==
-          settings[key as keyof BinarySettingsConfig],
+          next[key as keyof BinarySettingsConfig]
+          !== settings[key as keyof BinarySettingsConfig],
       )
-    )
+    ) {
       onChange(next);
+    }
   }, [snapshot, store]);
 }
 
@@ -150,10 +148,9 @@ export function renderPreferences(cols: number, rows: number): RuntimeValues {
     width: cols,
     height: rows,
     fps: values["fps"]!,
-    color_mode:
-      values["color_mode"] === ColorMode.Auto
-        ? ColorMode.Truecolor
-        : values["color_mode"]!,
+    color_mode: values["color_mode"] === ColorMode.Auto
+      ? ColorMode.Truecolor
+      : values["color_mode"]!,
     color_filter: values["color_filter"]!,
     render_mode: values["render_mode"]!,
     renderer: values["renderer"]!,

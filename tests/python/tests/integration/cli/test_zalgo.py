@@ -1,4 +1,5 @@
 """Exercise zalgo levels, environment precedence, and validation."""
+
 import subprocess
 import unicodedata
 
@@ -13,13 +14,27 @@ def marks(data):
 
 def test_zalgo_cli(binary, tmp_path, test_environment):
     env = dict(test_environment)
-    base = [str(binary), "--quiet", "--log-file", str(tmp_path / "zalgo.log"),
-            "mirror", "--test-pattern", "--snapshot", "--snapshot-delay=0",
-            "--splash-screen=false", "--width=80", "--height=24", "--color-mode=none",
-            "--render-mode=foreground", "--strip-ansi"]
+    base = [
+        str(binary),
+        "--quiet",
+        "--log-file",
+        str(tmp_path / "zalgo.log"),
+        "mirror",
+        "--test-pattern",
+        "--snapshot",
+        "--snapshot-delay=0",
+        "--splash-screen=false",
+        "--width=80",
+        "--height=24",
+        "--color-mode=none",
+        "--render-mode=foreground",
+        "--strip-ansi",
+    ]
 
     def run(args, environment=env):
-        return subprocess.run(base + args, env=environment, capture_output=True, timeout=30)
+        return subprocess.run(
+            base + args, env=environment, capture_output=True, timeout=30
+        )
 
     plain = run([])
     assert plain.returncode == 0 and marks(plain.stdout) == 0
@@ -41,7 +56,9 @@ def test_zalgo_cli(binary, tmp_path, test_environment):
     assert marks(run(["--zalgo"]).stdout) == counts[6]
     assert marks(run(["--zalgo", "7"]).stdout) == counts[6]
     assert marks(run([], dict(env, ASCII_CHAT_ZALGO="5")).stdout) == counts[4]
-    assert marks(run(["--zalgo=2"], dict(env, ASCII_CHAT_ZALGO="8")).stdout) == counts[1]
+    assert (
+        marks(run(["--zalgo=2"], dict(env, ASCII_CHAT_ZALGO="8")).stdout) == counts[1]
+    )
     assert marks(run(["--zalgo=3", "--utf8=true"]).stdout) == counts[2]
     disabled_utf8 = run(["--zalgo=3", "--utf8=false"])
     assert disabled_utf8.returncode != 0

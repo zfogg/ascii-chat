@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>keyboard.c(3)</title>
   </head>
@@ -84,20 +84,17 @@
           <br />
           <p class="Pp">
             <b>keyboard_key_t</b> <b>keyboard_read_with_timeout</b> (<b
-              >uint32_t</b
-            >
+            >uint32_t</b>
             timeout_ms)
             <br />
             Read keyboard input with timeout. <b>keyboard_line_edit_result_t</b>
             <b>keyboard_read_line_interactive</b> (<b
-              >keyboard_line_edit_opts_t</b
-            >
+            >keyboard_line_edit_opts_t</b>
             *opts)
             <br />
             Process one keystroke for interactive line editing.
             <b>keyboard_key_t</b> <b>keyboard_text_decode</b> (<b
-              >keyboard_text_decoder_t</b
-            >
+            >keyboard_text_decoder_t</b>
             *s, int input)
             <br />
             size_t <b>keyboard_text_encode</b> (<b>keyboard_key_t</b> key, char
@@ -124,8 +121,7 @@
             <b>uint8_t</b> *g, <b>uint8_t</b> *b)
             <br />
             <b>keyboard_line_edit_result_t</b> <b>keyboard_apply_key</b> (<b
-              >keyboard_line_edit_opts_t</b
-            >
+            >keyboard_line_edit_opts_t</b>
             *opts)
             <br />
             <br />
@@ -135,16 +131,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_KEYBOARD_DEFERRED_KEY_CAPACITY___1024">
             <a
               class="permalink"
               href="#_define_KEYBOARD_DEFERRED_KEY_CAPACITY___1024"
-              >#define KEYBOARD_DEFERRED_KEY_CAPACITY 1024</a
-            >
+            >#define KEYBOARD_DEFERRED_KEY_CAPACITY 1024</a>
           </h2>
           <p class="Pp">
             Definition at line <b>6</b> of file <b>keyboard.c</b>.
@@ -158,8 +152,7 @@
             <a
               class="permalink"
               href="#_define_PLATFORM_KEYBOARD_SEQUENCE_BUFFER_SIZE___128"
-              >#define PLATFORM_KEYBOARD_SEQUENCE_BUFFER_SIZE 128</a
-            >
+            >#define PLATFORM_KEYBOARD_SEQUENCE_BUFFER_SIZE 128</a>
           </h2>
           <p class="Pp">
             Definition at line <b>3</b> of file <b>keyboard.c</b>.
@@ -169,8 +162,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -330,8 +322,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_keyboard_stream_reset_(void_)">
             <a class="permalink" href="#void_keyboard_stream_reset_(void_)"
-              >void keyboard_stream_reset (void )</a
-            >
+            >void keyboard_stream_reset (void )</a>
           </h2>
           <p class="Pp">
             Definition at line <b>149</b> of file <b>keyboard.c</b>.
@@ -383,8 +374,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>keyboard_key_t</b> keyboard_text_decode (<b
-              >keyboard_text_decoder_t</b
-            >
+            >keyboard_text_decoder_t</b>
             * state, int input)
           </h2>
           <p class="Pp">
@@ -432,9 +422,8 @@
         <section class="Ss">
           <h2 class="Ss" id="size_t_keyboard_text_encode_(">
             <a class="permalink" href="#size_t_keyboard_text_encode_("
-              >size_t keyboard_text_encode (<b>keyboard_key_t</b> key, char
-              text[UTF8_BUFFER_SIZE])</a
-            >
+            >size_t keyboard_text_encode (<b>keyboard_key_t</b> key, char
+              text[UTF8_BUFFER_SIZE])</a>
           </h2>
           <p class="Pp">
             Encode a text key to NUL-terminated UTF-8. Returns 0 for non-text

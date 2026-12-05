@@ -1,6 +1,6 @@
-#include <ascii-chat/media/playlist.h>
-#include <ascii-chat/media/input.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/media/input.h>
+#include <ascii-chat/media/playlist.h>
 #include <ctype.h>
 #include <string.h>
 

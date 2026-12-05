@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>session.h(3)</title>
   </head>
@@ -142,8 +142,7 @@
             <br />
             Destroy discovery session and free resources.
             <b>asciichat_error_t</b> <b>discovery_session_start</b> (<b
-              >discovery_session_t</b
-            >
+            >discovery_session_t</b>
             *session)
             <br />
             Start the discovery session. <b>asciichat_error_t</b>
@@ -182,8 +181,7 @@
             Get participant context (if we are participant).
             <b>asciichat_error_t</b>
             <b>discovery_session_check_host_alive</b> (<b
-              >discovery_session_t</b
-            >
+            >discovery_session_t</b>
             *session)
             <br />
             Detect host disconnect (check connection status). void
@@ -192,14 +190,12 @@
             <br />
             <b>asciichat_error_t</b>
             <b>discovery_session_handle_host_disconnect</b> (<b
-              >discovery_session_t</b
-            >
+            >discovery_session_t</b>
             *session, <b>uint32_t</b> disconnect_reason)
             <br />
             Report host disconnect and await the ACDS recovery decision.
             <b>asciichat_error_t</b> <b>discovery_session_apply_handoff</b> (<b
-              >discovery_session_t</b
-            >
+            >discovery_session_t</b>
             *session)
             <br />
             Replace the old role after a committed handoff and media-worker
@@ -213,8 +209,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -224,8 +219,7 @@
             <a
               class="permalink"
               href="#_define_DISCOVERY_SESSION_ACDS_ADDRESS_BUFFER_SIZE___64"
-              >#define DISCOVERY_SESSION_ACDS_ADDRESS_BUFFER_SIZE 64</a
-            >
+            >#define DISCOVERY_SESSION_ACDS_ADDRESS_BUFFER_SIZE 64</a>
           </h2>
           <p class="Pp">
             Definition at line <b>4</b> of file <b>src/discovery/session.h</b>.
@@ -239,8 +233,7 @@
             <a
               class="permalink"
               href="#_define_DISCOVERY_SESSION_ACDS_URL_BUFFER_SIZE___512"
-              >#define DISCOVERY_SESSION_ACDS_URL_BUFFER_SIZE 512</a
-            >
+            >#define DISCOVERY_SESSION_ACDS_URL_BUFFER_SIZE 512</a>
           </h2>
           <p class="Pp">
             Definition at line <b>5</b> of file <b>src/discovery/session.h</b>.
@@ -250,15 +243,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_">
             <a class="permalink" href="#typedef_"
-              >typedef <b>bool</b>(*) discovery_should_exit_fn(void
-              *user_data)</a
-            >
+            >typedef <b>bool</b>(*) discovery_should_exit_fn(void
+              *user_data)</a>
           </h2>
           <p class="Pp">
             Callback to check if session should exit. Called periodically during
@@ -282,8 +273,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
@@ -296,75 +286,74 @@
           </p>
           <dl class="Bl-tag">
             <dt id="DISCOVERY_STATE_INIT">
-              <a class="permalink" href="#DISCOVERY_STATE_INIT"
-                ><b><i>DISCOVERY_STATE_INIT </i></b></a
-              >
+              <a class="permalink" href="#DISCOVERY_STATE_INIT"><b><i
+                  >DISCOVERY_STATE_INIT
+                  </i></b></a>
             </dt>
             <dd>Initial state.</dd>
             <dt id="DISCOVERY_STATE_CONNECTING_ACDS">
-              <a class="permalink" href="#DISCOVERY_STATE_CONNECTING_ACDS"
-                ><b><i>DISCOVERY_STATE_CONNECTING_ACDS </i></b></a
-              >
+              <a class="permalink" href="#DISCOVERY_STATE_CONNECTING_ACDS"><b><i
+                  >DISCOVERY_STATE_CONNECTING_ACDS
+                  </i></b></a>
             </dt>
             <dd>Connecting to ACDS.</dd>
             <dt id="DISCOVERY_STATE_CREATING_SESSION">
-              <a class="permalink" href="#DISCOVERY_STATE_CREATING_SESSION"
-                ><b><i>DISCOVERY_STATE_CREATING_SESSION </i></b></a
-              >
+              <a class="permalink" href="#DISCOVERY_STATE_CREATING_SESSION"><b
+                ><i>DISCOVERY_STATE_CREATING_SESSION </i></b></a>
             </dt>
             <dd>Creating new session.</dd>
             <dt id="DISCOVERY_STATE_JOINING_SESSION">
-              <a class="permalink" href="#DISCOVERY_STATE_JOINING_SESSION"
-                ><b><i>DISCOVERY_STATE_JOINING_SESSION </i></b></a
-              >
+              <a class="permalink" href="#DISCOVERY_STATE_JOINING_SESSION"><b><i
+                  >DISCOVERY_STATE_JOINING_SESSION
+                  </i></b></a>
             </dt>
             <dd>Joining existing session.</dd>
             <dt id="DISCOVERY_STATE_WAITING_PEER">
-              <a class="permalink" href="#DISCOVERY_STATE_WAITING_PEER"
-                ><b><i>DISCOVERY_STATE_WAITING_PEER </i></b></a
-              >
+              <a class="permalink" href="#DISCOVERY_STATE_WAITING_PEER"><b><i
+                  >DISCOVERY_STATE_WAITING_PEER
+                  </i></b></a>
             </dt>
             <dd>Waiting for peer to join (initiator).</dd>
             <dt id="DISCOVERY_STATE_NEGOTIATING">
-              <a class="permalink" href="#DISCOVERY_STATE_NEGOTIATING"
-                ><b><i>DISCOVERY_STATE_NEGOTIATING </i></b></a
-              >
+              <a class="permalink" href="#DISCOVERY_STATE_NEGOTIATING"><b><i
+                  >DISCOVERY_STATE_NEGOTIATING
+                  </i></b></a>
             </dt>
             <dd>NAT negotiation in progress.</dd>
             <dt id="DISCOVERY_STATE_STARTING_HOST">
-              <a class="permalink" href="#DISCOVERY_STATE_STARTING_HOST"
-                ><b><i>DISCOVERY_STATE_STARTING_HOST </i></b></a
-              >
+              <a class="permalink" href="#DISCOVERY_STATE_STARTING_HOST"><b><i
+                  >DISCOVERY_STATE_STARTING_HOST
+                  </i></b></a>
             </dt>
             <dd>Starting as host.</dd>
             <dt id="DISCOVERY_STATE_CONNECTING_HOST">
-              <a class="permalink" href="#DISCOVERY_STATE_CONNECTING_HOST"
-                ><b><i>DISCOVERY_STATE_CONNECTING_HOST </i></b></a
-              >
+              <a class="permalink" href="#DISCOVERY_STATE_CONNECTING_HOST"><b><i
+                  >DISCOVERY_STATE_CONNECTING_HOST
+                  </i></b></a>
             </dt>
             <dd>Connecting to host as participant.</dd>
             <dt id="DISCOVERY_STATE_ACTIVE">
-              <a class="permalink" href="#DISCOVERY_STATE_ACTIVE"
-                ><b><i>DISCOVERY_STATE_ACTIVE </i></b></a
-              >
+              <a class="permalink" href="#DISCOVERY_STATE_ACTIVE"><b><i
+                  >DISCOVERY_STATE_ACTIVE
+                  </i></b></a>
             </dt>
             <dd>Session active (call in progress).</dd>
             <dt id="DISCOVERY_STATE_MIGRATING">
-              <a class="permalink" href="#DISCOVERY_STATE_MIGRATING"
-                ><b><i>DISCOVERY_STATE_MIGRATING </i></b></a
-              >
+              <a class="permalink" href="#DISCOVERY_STATE_MIGRATING"><b><i
+                  >DISCOVERY_STATE_MIGRATING
+                  </i></b></a>
             </dt>
             <dd>Host migration in progress.</dd>
             <dt id="DISCOVERY_STATE_FAILED">
-              <a class="permalink" href="#DISCOVERY_STATE_FAILED"
-                ><b><i>DISCOVERY_STATE_FAILED </i></b></a
-              >
+              <a class="permalink" href="#DISCOVERY_STATE_FAILED"><b><i
+                  >DISCOVERY_STATE_FAILED
+                  </i></b></a>
             </dt>
             <dd>Session failed.</dd>
             <dt id="DISCOVERY_STATE_ENDED">
-              <a class="permalink" href="#DISCOVERY_STATE_ENDED"
-                ><b><i>DISCOVERY_STATE_ENDED </i></b></a
-              >
+              <a class="permalink" href="#DISCOVERY_STATE_ENDED"><b><i
+                  >DISCOVERY_STATE_ENDED
+                  </i></b></a>
             </dt>
             <dd>Session ended.</dd>
           </dl>
@@ -393,14 +382,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> discovery_session_apply_handoff (<b
-              >discovery_session_t</b
-            >
+            >discovery_session_t</b>
             * session)
           </h2>
           <p class="Pp">
@@ -494,8 +481,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> discovery_session_check_host_alive (<b
-              >discovery_session_t</b
-            >
+            >discovery_session_t</b>
             * session)
           </h2>
           <p class="Pp">
@@ -888,8 +874,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> discovery_session_destroy (<b
-              >discovery_session_t</b
-            >
+            >discovery_session_t</b>
             * session)
           </h2>
           <p class="Pp">Destroy discovery session and free resources.</p>
@@ -1003,8 +988,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>session_host_t</b> * discovery_session_get_host (<b
-              >discovery_session_t</b
-            >
+            >discovery_session_t</b>
             * session)
           </h2>
           <p class="Pp">Get host context (if we are host).</p>
@@ -1036,8 +1020,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>session_participant_t</b> * discovery_session_get_participant (<b
-              >discovery_session_t</b
-            >
+            >discovery_session_t</b>
             * session)
           </h2>
           <p class="Pp">Get participant context (if we are participant).</p>
@@ -1104,9 +1087,8 @@
             <a
               class="permalink"
               href="#const_char_*_discovery_session_get_string_(const_"
-              >const char * discovery_session_get_string (const
-              <b>discovery_session_t</b> * session)</a
-            >
+            >const char * discovery_session_get_string (const
+              <b>discovery_session_t</b> * session)</a>
           </h2>
           <p class="Pp">Get session string.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1226,9 +1208,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_discovery_session_host_pong_(">
             <a class="permalink" href="#void_discovery_session_host_pong_("
-              >void discovery_session_host_pong (<b>discovery_session_t</b> *
-              session)</a
-            >
+            >void discovery_session_host_pong (<b>discovery_session_t</b> *
+              session)</a>
           </h2>
           <p class="Pp">
             Record a host reply using the same clock as liveness deadlines.
@@ -1317,8 +1298,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> discovery_session_process (<b
-              >discovery_session_t</b
-            >
+            >discovery_session_t</b>
             * session, int64_t timeout_ns)
           </h2>
           <p class="Pp">
@@ -1431,8 +1411,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> discovery_session_start (<b
-              >discovery_session_t</b
-            >
+            >discovery_session_t</b>
             * session)
           </h2>
           <p class="Pp">
@@ -1577,9 +1556,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_discovery_session_stop_(">
             <a class="permalink" href="#void_discovery_session_stop_("
-              >void discovery_session_stop (<b>discovery_session_t</b> *
-              session)</a
-            >
+            >void discovery_session_stop (<b>discovery_session_t</b> *
+              session)</a>
           </h2>
           <p class="Pp">Stop the discovery session.</p>
           <p class="Pp"><b>Parameters</b></p>

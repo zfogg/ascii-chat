@@ -1,4 +1,5 @@
 import pytest
+
 #!/usr/bin/env python3
 """Real ACIP TCP packets -> native CLI callbacks -> PTY/ConPTY presentation."""
 from ascii_chat_tests.cli import cli_command
@@ -17,8 +18,26 @@ HEADER = struct.Struct("!QHIII")
 MAGIC = 0xA5C11C4A1
 VERSION = version_packet(feature_flags=4)
 # terminal_capabilities_packet_t: monochrome 40x12 viewer, 1 FPS, no media upload.
-CAPABILITIES = struct.pack("!IIIIHH32s32sBII64sBBBII", 0, 0, 2, 0, 40, 12,
-                           b"xterm", b"", 1, 1, 0, b"", 1, 0, 0, 0, 0)
+CAPABILITIES = struct.pack(
+    "!IIIIHH32s32sBII64sBBBII",
+    0,
+    0,
+    2,
+    0,
+    40,
+    12,
+    b"xterm",
+    b"",
+    1,
+    1,
+    0,
+    b"",
+    1,
+    0,
+    0,
+    0,
+    0,
+)
 UNTRUSTED = b"REMOTE_PRIVATE_DETAIL\x1b[2J"
 
 
@@ -58,35 +77,55 @@ def expect(term, text):
 def check_sanitizers(output):
     for marker in ("ERROR: AddressSanitizer", "runtime error:"):
         position = output.find(marker)
-        assert position < 0, output[max(0, position - 200):position + 800]
+        assert position < 0, output[max(0, position - 200) : position + 800]
 
 
 def exited(term):
     deadline = time.monotonic() + 15
     while term.process.isalive() and time.monotonic() < deadline:
-        term.pump(.05)
+        term.pump(0.05)
     assert not term.process.isalive(), "Remote fatal error did not exit promptly"
-    term.pump(.2)
+    term.pump(0.2)
     check_sanitizers("".join(term.raw))
 
 
 def test_remote_error_popup(binary, tmp_path, terminal_factory):
     binary = str(binary)
     directory = tmp_path
+
     def command(name, *options):
-        arguments = cli_command(binary, "--log-file", str(directory / f"{name}.log"),
-                     *options, "--no-encrypt", "--no-auth")
+        arguments = cli_command(
+            binary,
+            "--log-file",
+            str(directory / f"{name}.log"),
+            *options,
+            "--no-encrypt",
+            "--no-auth",
+        )
         if options[0] != "server":
-            arguments.extend(["--audio=false", "--fps", "1", "--width", "40", "--height", "12"])
+            arguments.extend(
+                ["--audio=false", "--fps", "1", "--width", "40", "--height", "12"]
+            )
         if options[0] == "client":
             arguments.extend(["--video-codec", "raw"])
         return arguments
 
     # A real server must keep serving a peer while its error popup is visible.
     port = free_port()
-    server = terminal_factory(command("server", "server", "127.0.0.1", "--port", str(port),
-                              "--websocket-port", str(free_port()), "--status-screen=true"),
-                      rows=40, cols=120)
+    server = terminal_factory(
+        command(
+            "server",
+            "server",
+            "127.0.0.1",
+            "--port",
+            str(port),
+            "--websocket-port",
+            str(free_port()),
+            "--status-screen=true",
+        ),
+        rows=40,
+        cols=120,
+    )
     try:
         expect(server, "ascii-chat Server")
         with socket.create_connection(("127.0.0.1", port), timeout=10) as peer:
@@ -99,16 +138,21 @@ def test_remote_error_popup(binary, tmp_path, terminal_factory):
             expect(server, "Client ")
             expect(server, " notification:")
             expect(server, "Dismiss all")
-            attribution = re.search(r"Client (\S+) notification:", "\n".join(server.screen.display))
+            attribution = re.search(
+                r"Client (\S+) notification:", "\n".join(server.screen.display)
+            )
             assert attribution, "Popup omitted the reporting peer"
-            assert f"Client {attribution[1]} reported Audio device error" in (directory / "server.log").read_text(
-                encoding="utf-8", errors="replace")
+            assert f"Client {attribution[1]} reported Audio device error" in (
+                directory / "server.log"
+            ).read_text(encoding="utf-8", errors="replace")
             assert "REMOTE_PRIVATE_DETAIL" not in "".join(server.raw)
             send(peer, 5001)
             receive(peer, 5002)  # PONG while the modal owns input.
             server.write("\r")
-            server.expect(lambda value: "Dismiss all" not in value, "Popup did not dismiss")
-            error(peer, 0x7fffffff)
+            server.expect(
+                lambda value: "Dismiss all" not in value, "Popup did not dismiss"
+            )
+            error(peer, 0x7FFFFFFF)
             expect(server, "ERROR_INTERNAL")
             expect(server, "Dismiss all")
             send(peer, 5001)
@@ -124,8 +168,19 @@ def test_remote_error_popup(binary, tmp_path, terminal_factory):
         listener.listen()
         listener.settimeout(15)
         address = f"127.0.0.1:{listener.getsockname()[1]}"
-        client = terminal_factory(command("client", "client", address, "--test-pattern",
-                                  "--splash-screen=true", "--reconnect-attempts", "2"), rows=40, cols=120)
+        client = terminal_factory(
+            command(
+                "client",
+                "client",
+                address,
+                "--test-pattern",
+                "--splash-screen=true",
+                "--reconnect-attempts",
+                "2",
+            ),
+            rows=40,
+            cols=120,
+        )
         try:
             peer, _ = listener.accept()
             with peer:
@@ -140,7 +195,9 @@ def test_remote_error_popup(binary, tmp_path, terminal_factory):
                 send(peer, 5001)
                 receive(peer, 5002)
                 client.write("\r")
-                client.expect(lambda value: "Dismiss all" not in value, "Popup did not dismiss")
+                client.expect(
+                    lambda value: "Dismiss all" not in value, "Popup did not dismiss"
+                )
                 error(peer, 48)
             retry_peer, _ = listener.accept()
             with retry_peer:
@@ -152,7 +209,10 @@ def test_remote_error_popup(binary, tmp_path, terminal_factory):
                 expect(client, "ERROR_SESSION_FULL")
                 expect(client, "Error (1)   1 of 1")
                 client.write("\r")
-                client.expect(lambda value: "Dismiss all" not in value, "Retry popup did not dismiss")
+                client.expect(
+                    lambda value: "Dismiss all" not in value,
+                    "Retry popup did not dismiss",
+                )
                 error(retry_peer, 44)  # ERROR_NETWORK_PROTOCOL: immediate exit.
                 exited(client)
                 assert client.process.exitstatus == 44, client.process.exitstatus
@@ -167,9 +227,20 @@ def test_remote_error_popup(binary, tmp_path, terminal_factory):
         listener.bind(("127.0.0.1", 0))
         listener.listen()
         listener.settimeout(15)
-        discovery = terminal_factory(command("discovery", "blue-mountain-tiger", "--discovery-service", "127.0.0.1",
-            "--discovery-service-port", str(listener.getsockname()[1]), "--test-pattern",
-            "--splash-screen=true"), rows=40, cols=120)
+        discovery = terminal_factory(
+            command(
+                "discovery",
+                "blue-mountain-tiger",
+                "--discovery-service",
+                "127.0.0.1",
+                "--discovery-service-port",
+                str(listener.getsockname()[1]),
+                "--test-pattern",
+                "--splash-screen=true",
+            ),
+            rows=40,
+            cols=120,
+        )
         try:
             peer, _ = listener.accept()
             with peer:
@@ -187,9 +258,19 @@ def test_remote_error_popup(binary, tmp_path, terminal_factory):
         listener.bind(("127.0.0.1", 0))
         listener.listen()
         listener.settimeout(15)
-        process = subprocess.Popen(command("headless", "client",
-            f"127.0.0.1:{listener.getsockname()[1]}", "--test-pattern", "--splash-screen=false",
-            "--reconnect-attempts", "2"), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        process = subprocess.Popen(
+            command(
+                "headless",
+                "client",
+                f"127.0.0.1:{listener.getsockname()[1]}",
+                "--test-pattern",
+                "--splash-screen=false",
+                "--reconnect-attempts",
+                "2",
+            ),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
         try:
             peer, _ = listener.accept()
             with peer:
@@ -206,7 +287,9 @@ def test_remote_error_popup(binary, tmp_path, terminal_factory):
                 error(peer, 44)
                 stdout, stderr = process.communicate(timeout=15)
             assert process.returncode == 44, (process.returncode, stderr[-4000:])
-            log = (directory / "headless.log").read_text(encoding="utf-8", errors="replace")
+            log = (directory / "headless.log").read_text(
+                encoding="utf-8", errors="replace"
+            )
             assert "Server reported Network protocol error (code=44)" in log
             assert "Dismiss all" not in (stdout + stderr).decode(errors="replace")
             check_sanitizers((stdout + stderr).decode(errors="replace"))
@@ -215,4 +298,6 @@ def test_remote_error_popup(binary, tmp_path, terminal_factory):
             if process.poll() is None:
                 process.kill()
                 process.communicate(timeout=10)
-    print("PASS remote errors: both directions, public text, peer attribution, live PONG, fatal final output")
+    print(
+        "PASS remote errors: both directions, public text, peer attribution, live PONG, fatal final output"
+    )

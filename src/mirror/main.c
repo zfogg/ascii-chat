@@ -1,10 +1,11 @@
 /**
  * @file mirror/main.c
  * @ingroup mirror
- * @brief Local media mirror mode: view webcam or media files as ASCII art without network
+ * @brief Local media mirror mode: view webcam or media files as ASCII art
+ * without network
  *
- * Mirror mode is a standalone, self-contained ASCII video viewer that requires no
- * server or network connection. It's ideal for:
+ * Mirror mode is a standalone, self-contained ASCII video viewer that requires
+ * no server or network connection. It's ideal for:
  * - Testing webcam capture and ASCII conversion pipelines locally
  * - Viewing video files as ASCII art
  * - Previewing terminal rendering without networking complexity
@@ -12,7 +13,8 @@
  *
  * ## Architecture Overview
  *
- * Mirror mode uses the unified session library to manage initialization and rendering:
+ * Mirror mode uses the unified session library to manage initialization and
+ * rendering:
  *
  * ```
  * mirror_main()
@@ -66,9 +68,11 @@
  * ### 2. ASCII Conversion
  *
  * `session_display_convert_to_ascii()` transforms raw video to ASCII art:
- * - **Palette Selection**: Choose from standard, compact, or custom ASCII characters
+ * - **Palette Selection**: Choose from standard, compact, or custom ASCII
+ * characters
  * - **Luminance Mapping**: Convert RGB to brightness, map to character palette
- * - **Color Rendering**: Terminal color codes (256-color or true color if supported)
+ * - **Color Rendering**: Terminal color codes (256-color or true color if
+ * supported)
  * - **Compression**: Optional RLE compression for efficient transmission
  *
  * Output: ASCII frame with embedded ANSI color codes.
@@ -76,7 +80,8 @@
  * ### 3. Terminal Rendering
  *
  * `session_display_render_frame()` writes ASCII to terminal:
- * - **Terminal Detection**: Detect color capability (256-color, true color, monochrome)
+ * - **Terminal Detection**: Detect color capability (256-color, true color,
+ * monochrome)
  * - **Cursor Management**: Minimize flicker with intelligent cursor positioning
  * - **Atomic Writes**: Serialized output prevents visual artifacts
  *
@@ -97,7 +102,8 @@
  * - Media file playback (video/audio files, animated GIFs, URLs)
  * - Smart media resolution (FFmpeg + yt-dlp for 1000+ streaming sites)
  * - Loop playback for media files
- * - Terminal capability detection for optimal color output (256-color, true color)
+ * - Terminal capability detection for optimal color output (256-color, true
+ * color)
  * - Adaptive frame rate limiting for smooth display
  * - Audio playback from media files or microphone
  * - Keyboard input support for interactive controls
@@ -129,13 +135,15 @@
  *
  * ## Integration with Session Library
  *
- * Mirror mode delegates initialization and lifecycle management to `session_client_like_run()`:
+ * Mirror mode delegates initialization and lifecycle management to
+ * `session_client_like_run()`:
  *
  * - **Initialization**: Media source creation, FPS probing, display setup
  * - **Splash Screen**: Animated intro with embedded log capture
  * - **Render Loop**: Delegates to `session_render_loop()` for frame processing
  * - **Cleanup**: Proper teardown of audio, display, and media resources
- * - **Keyboard Handler**: Optional interactive controls via mirror_keyboard_handler()
+ * - **Keyboard Handler**: Optional interactive controls via
+ * mirror_keyboard_handler()
  *
  * ## Keyboard Controls
  *
@@ -158,7 +166,8 @@
  *
  * ## Terminal Requirements
  *
- * - TTY output (not suitable for piped output - detection and auto-fallback implemented)
+ * - TTY output (not suitable for piped output - detection and auto-fallback
+ * implemented)
  * - ANSI escape sequence support (16, 256, or true color)
  * - Minimum 60x20 terminal size (uses full available space)
  *
@@ -203,24 +212,25 @@
 #include <ascii-chat/tui/notice.h>
 
 #include "main.h"
-#include "session/client_like.h"
 #include "session/capture.h"
+#include "session/client_like.h"
 #include "session/display.h"
-#include "session/render.h"
 #include "session/keyboard_handler.h"
+#include "session/render.h"
 #include <ascii-chat/log/log.h>
-#include <options/options.h>
+#include <ascii-chat/util/time.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/util/time.h>
-#include <unistd.h>
-#include <string.h>
+#include <options/options.h>
 #include <stdint.h>
+#include <string.h>
+#include <unistd.h>
 
 /* ============================================================================
  * Mode-Specific Keyboard Handler
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * Mirror mode keyboard handler callback
@@ -236,7 +246,8 @@ static void mirror_keyboard_handler(session_capture_ctx_t *capture, int key, voi
 
 /* ============================================================================
  * Mode-Specific Main Loop
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * Mirror mode run callback
@@ -279,7 +290,8 @@ static asciichat_error_t mirror_run(session_capture_ctx_t *capture, session_disp
 
 /* ============================================================================
  * Mirror Mode Entry Point
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Run mirror mode main loop

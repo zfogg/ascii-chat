@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>packet_parsing(3)</title>
   </head>
@@ -89,8 +89,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Frame_Decoding_Functions">
             <a class="permalink" href="#Frame_Decoding_Functions"
-              >Frame Decoding Functions</a
-            >
+            >Frame Decoding Functions</a>
           </h2>
           <p class="Pp">
             Unified frame data decoding for both compressed and uncompressed
@@ -120,15 +119,13 @@
         <section class="Ss">
           <h2 class="Ss" id="Frame_Dimension_Validation">
             <a class="permalink" href="#Frame_Dimension_Validation"
-              >Frame Dimension Validation</a
-            >
+            >Frame Dimension Validation</a>
           </h2>
           <p class="Pp">
             Validation helpers for frame dimensions with overflow checking
             <br />
             <b>asciichat_error_t</b> <b>packet_validate_frame_dimensions</b> (<b
-              >uint32_t</b
-            >
+            >uint32_t</b>
             width, <b>uint32_t</b> height, size_t *out_rgb_size)
             <br />
             Validate frame dimensions and calculate RGB buffer size.
@@ -138,8 +135,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Opus_Audio_Batch_Parsing">
             <a class="permalink" href="#Opus_Audio_Batch_Parsing"
-              >Opus Audio Batch Parsing</a
-            >
+            >Opus Audio Batch Parsing</a>
           </h2>
           <p class="Pp">
             Helpers for parsing Opus audio batch packets
@@ -158,8 +154,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F4E1; Shared protocol parsing utilities for server and client
@@ -174,8 +169,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="CORE_RESPONSIBILITIES:">
-          <a class="permalink" href="#CORE_RESPONSIBILITIES:"
-            >CORE RESPONSIBILITIES:
+          <a class="permalink" href="#CORE_RESPONSIBILITIES:">CORE
+            RESPONSIBILITIES:
           </a>
         </h1>
         <dl class="Bl-tag">
@@ -195,8 +190,7 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="DESIGN_PRINCIPLES:">
-          <a class="permalink" href="#DESIGN_PRINCIPLES:"
-            >DESIGN PRINCIPLES:
+          <a class="permalink" href="#DESIGN_PRINCIPLES:">DESIGN PRINCIPLES:
           </a>
         </h1>
         <ul class="Bl-bullet">
@@ -235,8 +229,7 @@ char *decoded = packet_decode_frame_data_malloc(
       </section>
       <section class="Sh">
         <h1 class="Sh" id="INTEGRATION_POINTS:">
-          <a class="permalink" href="#INTEGRATION_POINTS:"
-            >INTEGRATION POINTS:
+          <a class="permalink" href="#INTEGRATION_POINTS:">INTEGRATION POINTS:
           </a>
         </h1>
         <ul class="Bl-bullet">
@@ -271,14 +264,12 @@ char *decoded = packet_decode_frame_data_malloc(
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_PACKET_MAX_DIMENSION___32768">
             <a class="permalink" href="#_define_PACKET_MAX_DIMENSION___32768"
-              >#define PACKET_MAX_DIMENSION 32768</a
-            >
+            >#define PACKET_MAX_DIMENSION 32768</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>lib/network/packet/parsing.c</b>&gt;<b></b>
@@ -302,8 +293,7 @@ char *decoded = packet_decode_frame_data_malloc(
             <a
               class="permalink"
               href="#_define_PACKET_MAX_FRAME_SIZE___(256_*_1024_*_1024)"
-              >#define PACKET_MAX_FRAME_SIZE (256 * 1024 * 1024)</a
-            >
+            >#define PACKET_MAX_FRAME_SIZE (256 * 1024 * 1024)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>lib/network/packet/parsing.c</b>&gt;<b></b>
@@ -324,8 +314,7 @@ char *decoded = packet_decode_frame_data_malloc(
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -335,8 +324,8 @@ char *decoded = packet_decode_frame_data_malloc(
             <b>uint32_t</b> original_size, <b>uint32_t</b> compressed_size)
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/packet/parsing.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/parsing.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Decode frame data (fixed buffer version for server handlers).
@@ -441,14 +430,14 @@ char *decoded = packet_decode_frame_data_malloc(
             <a
               class="permalink"
               href="#char_*_packet_decode_frame_data_malloc_(const_char_*_frame_data_ptr,_size_t_frame_data_len,_"
-              >char * packet_decode_frame_data_malloc (const char *
+            >char * packet_decode_frame_data_malloc (const char *
               frame_data_ptr, size_t frame_data_len, <b>bool</b> is_compressed,
-              <b>uint32_t</b> original_size, <b>uint32_t</b> compressed_size)</a
-            >
+              <b>uint32_t</b> original_size, <b>uint32_t</b>
+              compressed_size)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/packet/parsing.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/parsing.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Decode frame data (malloc version for client handlers). Handles both
@@ -550,18 +539,15 @@ char *decoded = packet_decode_frame_data_malloc(
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> packet_decode_frame_data_workspace (<b
-              >buffer_workspace_t</b
-            >
+            >buffer_workspace_t</b>
             * workspace, const void * data, size_t length,
             <b>bool</b> compressed, <b>uint32_t</b> original_size,
             <b>uint32_t</b> compressed_size)
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/packet/parsing.h</b>&gt;<b
-              >Decode into caller-owned reusable storage, including a trailing
-              NUL.</b
-            >
+            #include &lt;<b
+            >include/ascii-chat/network/packet/parsing.h</b>&gt;<b>Decode into
+              caller-owned reusable storage, including a trailing NUL.</b>
           </p>
           <p class="Pp">
             Definition at line <b>148</b> of file
@@ -612,8 +598,8 @@ char *decoded = packet_decode_frame_data_malloc(
             int * out_frame_count)
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/packet/parsing.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/parsing.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Parse Opus audio batch packet header and extract frame data. Parses
@@ -758,13 +744,12 @@ char *decoded = packet_decode_frame_data_malloc(
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> packet_validate_frame_dimensions (<b
-              >uint32_t</b
-            >
+            >uint32_t</b>
             width, <b>uint32_t</b> height, size_t * out_rgb_size)
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/packet/parsing.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/parsing.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Validate frame dimensions and calculate RGB buffer size. Performs

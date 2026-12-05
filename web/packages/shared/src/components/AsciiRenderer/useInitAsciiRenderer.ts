@@ -2,8 +2,8 @@ import { useLayoutEffect } from "react";
 import { type RefObject, useCallback, useEffect, useRef } from "react";
 import { getMirrorModule, type MirrorModule } from "../../wasm/mirror";
 
-import { browserRasterFontSize } from "./rasterConfig";
 import type { AsciiRendererBinding } from "../../wasm/generated/mirror-bindings";
+import { browserRasterFontSize } from "./rasterConfig";
 
 const rendererFontSelection = (matrix: boolean) => (matrix ? 2 : 1);
 type RendererConfig = { cols: number; rows: number; matrix: boolean };
@@ -101,29 +101,29 @@ export function useInitAsciiRenderer({
         try {
           const dimensions = probe.dimensions();
           cell = { width: dimensions.width, height: dimensions.height };
-          if (cell.width <= 0 || cell.height <= 0)
+          if (cell.width <= 0 || cell.height <= 0) {
             throw new Error("Renderer font has invalid cell dimensions");
+          }
           cellMetricsRef.current.set(metricKey, cell);
         } finally {
           probe.delete();
         }
       }
       const requested = requestedGridRef.current;
-      const estimatedCols =
-        requested.columns > 0
-          ? Math.min(400, Math.max(20, Math.floor(requested.columns)))
-          : Math.max(20, Math.floor(containerWidth / cell.width));
-      const estimatedRows =
-        requested.rows > 0
-          ? Math.min(150, Math.max(10, Math.floor(requested.rows)))
-          : Math.max(
-              10,
-              Math.floor(Math.min(containerHeight, 2000) / cell.height),
-            );
-      if (estimatedCols > 400 || estimatedRows > 150)
+      const estimatedCols = requested.columns > 0
+        ? Math.min(400, Math.max(20, Math.floor(requested.columns)))
+        : Math.max(20, Math.floor(containerWidth / cell.width));
+      const estimatedRows = requested.rows > 0
+        ? Math.min(150, Math.max(10, Math.floor(requested.rows)))
+        : Math.max(
+          10,
+          Math.floor(Math.min(containerHeight, 2000) / cell.height),
+        );
+      if (estimatedCols > 400 || estimatedRows > 150) {
         throw new Error(
           `Grid dimensions exceed limit: ${estimatedCols}x${estimatedRows}`,
         );
+      }
       const configPtr: RendererConfig = {
         cols: estimatedCols,
         rows: estimatedRows,
@@ -148,10 +148,10 @@ export function useInitAsciiRenderer({
   const handleContainerResize = useCallback(
     (newWidth: number, newHeight: number, canvas: HTMLCanvasElement) => {
       if (
-        !moduleRef.current ||
-        !rendererPtrRef.current ||
-        newWidth <= 0 ||
-        newHeight <= 0
+        !moduleRef.current
+        || !rendererPtrRef.current
+        || newWidth <= 0
+        || newHeight <= 0
       ) {
         return;
       }
@@ -249,8 +249,8 @@ export function useInitAsciiRenderer({
 
           // If dimension validation failed, try to recover with more conservative dimensions
           if (
-            err.message.includes("dimension") ||
-            err.message.includes("limit")
+            err.message.includes("dimension")
+            || err.message.includes("limit")
           ) {
             console.warn(
               "[AsciiRenderer] Dimension validation failed, attempting recovery with smaller grid",
@@ -333,8 +333,8 @@ export function useInitAsciiRenderer({
         const newHeight = Math.round(entry.contentRect.height);
 
         if (
-          observedContainerSizeRef.current.width === newWidth &&
-          observedContainerSizeRef.current.height === newHeight
+          observedContainerSizeRef.current.width === newWidth
+          && observedContainerSizeRef.current.height === newHeight
         ) {
           return;
         }

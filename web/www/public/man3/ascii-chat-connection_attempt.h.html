@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>connection_attempt.h(3)</title>
   </head>
@@ -113,14 +113,12 @@
           <br />
           <p class="Pp">
             <b>asciichat_error_t</b> <b>connection_context_init</b> (<b
-              >connection_attempt_context_t</b
-            >
+            >connection_attempt_context_t</b>
             *ctx)
             <br />
             Initialize connection attempt context. <b>asciichat_error_t</b>
             <b>connection_state_transition</b> (<b
-              >connection_attempt_context_t</b
-            >
+            >connection_attempt_context_t</b>
             *ctx, <b>connection_state_t</b> new_state)
             <br />
             Transition to next connection state. <b>bool</b>
@@ -133,8 +131,7 @@
             <br />
             Get human-readable state name for logging. void
             <b>connection_context_cleanup</b> (<b
-              >connection_attempt_context_t</b
-            >
+            >connection_attempt_context_t</b>
             *ctx)
             <br />
             Cleanup connection attempt context. <b>asciichat_error_t</b>
@@ -143,8 +140,7 @@
             <br />
             Attempt TCP connection. <b>asciichat_error_t</b>
             <b>connection_attempt_websocket</b> (<b
-              >connection_attempt_context_t</b
-            >
+            >connection_attempt_context_t</b>
             *ctx, const char *ws_url)
             <br />
             Attempt WebSocket connection.
@@ -155,8 +151,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           Connection state machine and attempt logic for TCP/WebSocket clients.
@@ -191,14 +186,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_CONN_TIMEOUT_TCP___(3LL_*_">
             <a class="permalink" href="#_define_CONN_TIMEOUT_TCP___(3LL_*_"
-              >#define CONN_TIMEOUT_TCP (3LL * <b>NS_PER_SEC_INT</b>)</a
-            >
+            >#define CONN_TIMEOUT_TCP (3LL * <b>NS_PER_SEC_INT</b>)</a>
           </h2>
           <p class="Pp">TCP/WebSocket timeout (3s).</p>
           <p class="Pp">
@@ -214,14 +207,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
-            <a class="permalink" href="#enum_"
-              >enum <b>connection_state_t</b></a
-            >
+            <a class="permalink" href="#enum_">enum <b
+              >connection_state_t</b></a>
           </h2>
           <p class="Pp">Simple TCP connection state machine. States:</p>
           <ul class="Bl-bullet">
@@ -237,33 +228,32 @@
           </p>
           <dl class="Bl-tag">
             <dt id="CONN_STATE_IDLE">
-              <a class="permalink" href="#CONN_STATE_IDLE"
-                ><b><i>CONN_STATE_IDLE </i></b></a
-              >
+              <a class="permalink" href="#CONN_STATE_IDLE"><b><i>CONN_STATE_IDLE
+                  </i></b></a>
             </dt>
             <dd>Not connected, no attempt in progress.</dd>
             <dt id="CONN_STATE_ATTEMPTING">
-              <a class="permalink" href="#CONN_STATE_ATTEMPTING"
-                ><b><i>CONN_STATE_ATTEMPTING </i></b></a
-              >
+              <a class="permalink" href="#CONN_STATE_ATTEMPTING"><b><i
+                  >CONN_STATE_ATTEMPTING
+                  </i></b></a>
             </dt>
             <dd>Attempting connection.</dd>
             <dt id="CONN_STATE_CONNECTED">
-              <a class="permalink" href="#CONN_STATE_CONNECTED"
-                ><b><i>CONN_STATE_CONNECTED </i></b></a
-              >
+              <a class="permalink" href="#CONN_STATE_CONNECTED"><b><i
+                  >CONN_STATE_CONNECTED
+                  </i></b></a>
             </dt>
             <dd>Successfully connected.</dd>
             <dt id="CONN_STATE_DISCONNECTED">
-              <a class="permalink" href="#CONN_STATE_DISCONNECTED"
-                ><b><i>CONN_STATE_DISCONNECTED </i></b></a
-              >
+              <a class="permalink" href="#CONN_STATE_DISCONNECTED"><b><i
+                  >CONN_STATE_DISCONNECTED
+                  </i></b></a>
             </dt>
             <dd>Clean disconnect (user initiated).</dd>
             <dt id="CONN_STATE_FAILED">
-              <a class="permalink" href="#CONN_STATE_FAILED"
-                ><b><i>CONN_STATE_FAILED </i></b></a
-              >
+              <a class="permalink" href="#CONN_STATE_FAILED"><b><i
+                  >CONN_STATE_FAILED
+                  </i></b></a>
             </dt>
             <dd>Connection attempt failed.</dd>
           </dl>
@@ -285,14 +275,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> connection_attempt_tcp (<b
-              >connection_attempt_context_t</b
-            >
+            >connection_attempt_context_t</b>
             * ctx, const char * server_address, <b>uint16_t</b> server_port)
           </h2>
           <p class="Pp">
@@ -686,8 +674,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> connection_attempt_websocket (<b
-              >connection_attempt_context_t</b
-            >
+            >connection_attempt_context_t</b>
             * ctx, const char * ws_url)
           </h2>
           <p class="Pp">
@@ -880,11 +867,9 @@
         <section class="Ss">
           <h2 class="Ss" id="void_connection_context_cleanup_(">
             <a class="permalink" href="#void_connection_context_cleanup_("
-              >void connection_context_cleanup (<b
-                >connection_attempt_context_t</b
-              >
-              * ctx)</a
-            >
+            >void connection_context_cleanup (<b
+              >connection_attempt_context_t</b>
+              * ctx)</a>
           </h2>
           <p class="Pp">
             Cleanup connection attempt context. Closes and releases any active
@@ -916,8 +901,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> connection_context_init (<b
-              >connection_attempt_context_t</b
-            >
+            >connection_attempt_context_t</b>
             * ctx)
           </h2>
           <p class="Pp">
@@ -984,9 +968,8 @@
         <section class="Ss">
           <h2 class="Ss" id="const_char_*_connection_state_name_(">
             <a class="permalink" href="#const_char_*_connection_state_name_("
-              >const char * connection_state_name (<b>connection_state_t</b>
-              state)</a
-            >
+            >const char * connection_state_name (<b>connection_state_t</b>
+              state)</a>
           </h2>
           <p class="Pp">Get human-readable state name for logging.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1027,8 +1010,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> connection_state_transition (<b
-              >connection_attempt_context_t</b
-            >
+            >connection_attempt_context_t</b>
             * ctx, <b>connection_state_t</b> new_state)
           </h2>
           <p class="Pp">

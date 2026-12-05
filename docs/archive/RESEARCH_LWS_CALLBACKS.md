@@ -69,7 +69,8 @@ Timing calls added to four critical LWS callbacks in `lib/network/websocket/serv
 ### Atomic Recording
 
 ```c
-websocket_callback_timing_record(&g_ws_callback_timing.server_writeable, start_ns, end_ns);
+websocket_callback_timing_record(&g_ws_callback_timing.server_writeable,
+                                 start_ns, end_ns);
 ```
 
 - Records callback duration: `end_ns - start_ns`

@@ -35,7 +35,9 @@ static const stats_descriptor_t counter_descriptors[STATS_COUNTER_COUNT] = {
     [STATS_COUNTER_PACKETS_SENT] = {"packets_sent", "packets", "Successfully sent application packets"},
     [STATS_COUNTER_PACKETS_RECEIVED] = {"packets_received", "packets", "Received application packets"},
     [STATS_COUNTER_BYTES_SENT] = {"bytes_sent", "bytes", "Sent ACIP header and payload bytes, excluding transport overhead"},
-    [STATS_COUNTER_BYTES_RECEIVED] = {"bytes_received", "bytes", "Received ACIP header and payload bytes, excluding transport overhead"},
+    [STATS_COUNTER_BYTES_RECEIVED] = {"bytes_received", "bytes",
+                                      "Received ACIP header and payload bytes, "
+                                      "excluding transport overhead"},
     [STATS_COUNTER_SEND_ERRORS] = {"send_errors", "errors", "Failed application send operations"},
     [STATS_COUNTER_RECEIVE_ERRORS] = {"receive_errors", "errors", "Failed application receive operations"},
     [STATS_COUNTER_AUDIO_UNDERRUNS] = {"audio_underruns", "events", "Playback buffer underrun events"},
@@ -70,7 +72,9 @@ static const stats_descriptor_t duration_descriptors[STATS_DURATION_COUNT] = {
     [STATS_DURATION_TERMINAL_WRITE] = {"terminal_write", "ns", "Media frame write attempt, including output blocking"},
     [STATS_DURATION_CONNECTION_SETUP] = {"connection_setup", "ns", "Connection attempt through readiness or failure"},
     [STATS_DURATION_REQUEST] = {"request", "ns", "Service request handling through response submission or failure"},
-    [STATS_DURATION_RTT] = {"rtt", "ns", "Matched probe send-to-response elapsed time; excludes unanswered probes"},
+    [STATS_DURATION_RTT] = {"rtt", "ns",
+                            "Matched probe send-to-response elapsed time; "
+                            "excludes unanswered probes"},
     [STATS_DURATION_HTTP_REQUEST] = {"http_request", "ns", "HTTP request handling through response submission"},
 };
 

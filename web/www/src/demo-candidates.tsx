@@ -1,7 +1,7 @@
-import { createRoot } from "react-dom/client";
-import { useEffect, useState } from "react";
-import { BrowserRouter } from "react-router-dom";
 import { HeadingProvider } from "@ascii-chat/shared/components";
+import { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
 import { MirrorDemoWidget } from "./components/demo";
 import "./styles/index.css";
 
@@ -36,7 +36,11 @@ export function PlaybackStatus() {
       );
       const quality = video.getVideoPlaybackQuality();
       setStatus(
-        `${video.paused ? "Paused" : "Playing"} · ${video.currentTime.toFixed(1)} / ${Number.isFinite(video.duration) ? video.duration.toFixed(1) : "—"}s · ${video.videoWidth}×${video.videoHeight} · ${quality.totalVideoFrames} decoded frames · ${quality.droppedVideoFrames} dropped · Audio ${video.muted ? "muted" : `${(rms * 100).toFixed(2)}% RMS`} · ${context?.state ?? "idle"}`,
+        `${video.paused ? "Paused" : "Playing"} · ${video.currentTime.toFixed(1)} / ${
+          Number.isFinite(video.duration) ? video.duration.toFixed(1) : "—"
+        }s · ${video.videoWidth}×${video.videoHeight} · ${quality.totalVideoFrames} decoded frames · ${quality.droppedVideoFrames} dropped · Audio ${
+          video.muted ? "muted" : `${(rms * 100).toFixed(2)}% RMS`
+        } · ${context?.state ?? "idle"}`,
       );
     }, 500);
     return () => {
@@ -52,11 +56,12 @@ export function PlaybackStatus() {
         onSubmit={(event) => {
           event.preventDefault();
           const video = document.querySelector<HTMLVideoElement>("video");
-          if (video && Number.isFinite(video.duration))
+          if (video && Number.isFinite(video.duration)) {
             video.currentTime = Math.max(
               0,
               Math.min(Number(seek), video.duration - 0.1),
             );
+          }
         }}
       >
         <label htmlFor="seek">Jump to second</label>
@@ -89,9 +94,8 @@ createRoot(document.getElementById("root")!).render(
         <p className="text-green-300 mb-2">Website demo preview</p>
         <h1 className="text-2xl font-bold mb-3">{candidate.title}</h1>
         <p className="text-gray-400 mb-6">
-          Press Demo Video to play the full video as ASCII with audio. This uses
-          the homepage’s actual widget and dimensions. Pause it before playing
-          the video without ASCII below.
+          Press Demo Video to play the full video as ASCII with audio. This uses the homepage’s actual widget and
+          dimensions. Pause it before playing the video without ASCII below.
         </p>
         <MirrorDemoWidget
           showHeader={false}

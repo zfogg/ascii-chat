@@ -10,18 +10,18 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define LOG_MMAP_DIAGNOSTIC_BUFFER_SIZE 64
 
-#include <ascii-chat/log/mmap.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/log/mmap.h>
+#include <ascii-chat/util/time.h>
+#include <ascii-chat/video/terminal/ansi.h>
 #include <libplatform/mmap.h>
 #include <libplatform/system.h>
-#include <ascii-chat/video/terminal/ansi.h>
-#include <ascii-chat/util/time.h>
 
+#include <signal.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
-#include <signal.h>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -31,7 +31,8 @@
 
 /* ============================================================================
  * Global State
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static struct {
   platform_mmap_t mmap;                     /* Memory-mapped file handle */
@@ -51,7 +52,8 @@ static struct {
 
 /* ============================================================================
  * Time Utilities
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static void format_timestamp(char *buf, size_t buf_size) {
   uint64_t current_time_ns = time_get_realtime_ns();
@@ -69,7 +71,8 @@ static void format_timestamp(char *buf, size_t buf_size) {
 
 /* ============================================================================
  * Signal Handlers for Crash Safety
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static volatile sig_atomic_t g_crash_in_progress = {0};
 
@@ -109,7 +112,8 @@ static void crash_signal_handler(int sig) {
 /**
  * @brief Windows unhandled exception filter for crash safety
  *
- * Writes crash marker and syncs mmap to disk before Windows terminates the process.
+ * Writes crash marker and syncs mmap to disk before Windows terminates the
+ * process.
  */
 static LONG WINAPI windows_crash_handler(EXCEPTION_POINTERS *exception_info) {
   (void)exception_info; /* Unused for now, could log exception code */
@@ -139,7 +143,8 @@ static LONG WINAPI windows_crash_handler(EXCEPTION_POINTERS *exception_info) {
     platform_mmap_sync(&g_mmap_log.mmap, true);
   }
 
-  /* Let Windows continue with default crash handling (creates minidump if configured) */
+  /* Let Windows continue with default crash handling (creates minidump if
+   * configured) */
   return EXCEPTION_CONTINUE_SEARCH;
 }
 #endif /* _WIN32 */
@@ -163,7 +168,8 @@ void log_mmap_install_crash_handlers(void) {
 
 /* ============================================================================
  * Public API
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Find the end of existing log content by scanning for last newline
@@ -221,7 +227,8 @@ asciichat_error_t log_mmap_init(const log_mmap_config_t *config) {
   g_mmap_log.text_region = (char *)g_mmap_log.mmap.addr;
   g_mmap_log.text_capacity = file_size;
 
-  /* Find where existing content ends (scan for last newline before spaces/nulls) */
+  /* Find where existing content ends (scan for last newline before
+   * spaces/nulls) */
   size_t existing_pos = find_content_end(g_mmap_log.text_region, file_size);
   atomic_store_u64(&g_mmap_log.write_pos, existing_pos);
 
@@ -272,11 +279,13 @@ void log_mmap_destroy(void) {
   platform_mmap_sync(&g_mmap_log.mmap, true);
 
   /* Truncate file to actual content size to save space
-   * This converts the large mmap file (4MB with newlines) to just the actual log content */
+   * This converts the large mmap file (4MB with newlines) to just the actual
+   * log content */
   uint64_t final_pos = atomic_load_u64(&g_mmap_log.write_pos);
   if (final_pos < g_mmap_log.text_capacity && strlen(g_mmap_log.file_path) > 0) {
 #ifdef _WIN32
-    /* Windows: Close mmap first, then truncate file, then reopen for truncation */
+    /* Windows: Close mmap first, then truncate file, then reopen for truncation
+     */
     platform_mmap_close(&g_mmap_log.mmap);
     HANDLE hFile = CreateFileA(g_mmap_log.file_path, GENERIC_WRITE, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile != INVALID_HANDLE_VALUE) {
@@ -435,7 +444,8 @@ void log_mmap_rotate(void) {
     return;
   }
 
-  /* Find where to start keeping (skip to beginning of current_pos - keep_size) */
+  /* Find where to start keeping (skip to beginning of current_pos - keep_size)
+   */
   size_t skip_bytes = (size_t)current_pos - keep_size;
   char *keep_start = g_mmap_log.text_region + skip_bytes;
 

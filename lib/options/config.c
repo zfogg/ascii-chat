@@ -1,7 +1,8 @@
 /**
  * @file config.c
  * @ingroup config
- * @brief 📋 TOML configuration file parser with schema validation and CLI override support
+ * @brief 📋 TOML configuration file parser with schema validation and CLI
+ * override support
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -9,36 +10,36 @@
 
 #include <ascii-chat/tui/notice.h>
 
-#include <options/config.h>
-#include <options/enums.h>
-#include <ascii-chat/common/error_codes.h>
-#include <options/options.h>
-#include <options/validation.h>
-#include <options/registry/registry.h>
-#include <options/rcu.h>
-#include <ascii-chat/util/path.h>
-#include <util/string.h>
-#include <ascii-chat/util/utf8.h>
 #include <ascii-chat/common.h>
-#include <libplatform/terminal.h>
-#include <libplatform/system.h>
-#include <libplatform/question.h>
-#include <sys/stat.h>
-#include <libplatform/filesystem.h>
+#include <ascii-chat/common/error_codes.h>
+#include <ascii-chat/crypto/crypto.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/util/path.h>
+#include <ascii-chat/util/utf8.h>
+#include <ascii-chat/version.h>
+#include <ascii-chat/video/ascii/palette.h>
+#include <ascii-chat/video/rgba/color_filter.h>
+#include <defer.h>
 #include <libflags/builder.h>
 #include <libflags/config.h>
 #include <libflags/explicit.h>
-#include <ascii-chat/crypto/crypto.h>
-#include <ascii-chat/log/log.h>
-#include <ascii-chat/video/ascii/palette.h>
-#include <ascii-chat/video/rgba/color_filter.h>
-#include <ascii-chat/version.h>
-#include <defer.h>
+#include <libplatform/filesystem.h>
+#include <libplatform/question.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
+#include <options/config.h>
+#include <options/enums.h>
+#include <options/options.h>
+#include <options/rcu.h>
+#include <options/registry/registry.h>
+#include <options/validation.h>
+#include <sys/stat.h>
+#include <util/string.h>
 
-#include <string.h>
-#include <stdlib.h>
-#include <stdio.h>
 #include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <sys/stat.h>
 
 /**
@@ -76,11 +77,12 @@ flags_schema_builder_t *options_config_build_flags_schema(option_mode_bitmask_t 
  * Debug messages use the logging system if it's initialized, otherwise
  * they are silently dropped.
  */
-#define CONFIG_DEBUG(fmt, ...)                                                       \
-  do {                                                                               \
-    /* Debug messages are only shown in debug builds after logging is initialized */ \
-    /* Use log_dev which safely checks initialization itself */                      \
-    log_dev(fmt, ##__VA_ARGS__);                                                     \
+#define CONFIG_DEBUG(fmt, ...)                                        \
+  do {                                                                \
+    /* Debug messages are only shown in debug builds after logging is \
+     * initialized */                                                 \
+    /* Use log_dev which safely checks initialization itself */       \
+    log_dev(fmt, ##__VA_ARGS__);                                      \
   } while (0)
 
 /** @} */
@@ -194,7 +196,8 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode, const ch
 }
 
 asciichat_error_t config_load_system_and_user(asciichat_mode_t detected_mode, bool strict, options_t *opts) {
-  // Use platform abstraction to find all config.toml files across standard locations
+  // Use platform abstraction to find all config.toml files across standard
+  // locations
   config_file_list_t config_files = {0};
   asciichat_error_t search_result = platform_find_config_file("config.toml", &config_files);
   defer(config_file_list_destroy(&config_files));
@@ -231,17 +234,18 @@ asciichat_error_t config_load_system_and_user(asciichat_mode_t detected_mode, bo
     return search_result;
   }
 
-  // Cascade load: Load all found configs in reverse order (lowest priority first)
-  // This allows higher-priority configs to override lower-priority values.
-  // Example: System configs load first, then user configs override them.
+  // Cascade load: Load all found configs in reverse order (lowest priority
+  // first) This allows higher-priority configs to override lower-priority
+  // values. Example: System configs load first, then user configs override
+  // them.
 
   asciichat_error_t result = ASCIICHAT_OK;
   for (size_t i = config_files.count; i > 0; i--) {
     const config_file_result_t *file = &config_files.files[i - 1];
 
     // Determine strictness based on whether this is a system or user config
-    // System configs are non-strict (values can be missing, errors are non-fatal)
-    // User config is strict or non-strict based on parameter
+    // System configs are non-strict (values can be missing, errors are
+    // non-fatal) User config is strict or non-strict based on parameter
     bool is_user_config = !file->is_system_config;
     bool file_strict = is_user_config ? strict : false;
 

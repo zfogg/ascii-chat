@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>asciichat_errno.c(3)</title>
   </head>
@@ -128,8 +128,7 @@
             suppress)
             <br />
             size_t <b>errno_notifications_snapshot</b> (<b
-              >asciichat_error_context_t</b
-            >
+            >asciichat_error_context_t</b>
             *out, size_t capacity, <b>uint64_t</b> *dropped)
             <br />
             void <b>errno_notifications_dismiss</b> (<b>uint64_t</b> through_id)
@@ -141,8 +140,7 @@
             *latest)
             <br />
             <b>asciichat_error_t</b> <b>errno_set_with_message</b> (<b
-              >asciichat_error_t</b
-            >
+            >asciichat_error_t</b>
             code, const char *file, int line, const char *function, const char
             *format,...)
             <br />
@@ -152,20 +150,17 @@
             <br />
             <b>asciichat_error_t</b>
             <b>errno_set_with_system_error_and_message</b> (<b
-              >asciichat_error_t</b
-            >
+            >asciichat_error_t</b>
             code, const char *file, int line, const char *function, int
             sys_errno, const char *format,...)
             <br />
             <b>asciichat_error_t</b> <b>errno_set_with_system_error</b> (<b
-              >asciichat_error_t</b
-            >
+            >asciichat_error_t</b>
             code, const char *file, int line, const char *function, int
             sys_errno)
             <br />
             <b>asciichat_error_t</b> <b>errno_set_with_wsa_error</b> (<b
-              >asciichat_error_t</b
-            >
+            >asciichat_error_t</b>
             code, const char *file, int line, const char *function, int
             wsa_error)
             <br />
@@ -176,8 +171,7 @@
             *context)
             <br />
             <b>asciichat_error_t</b> <b>errno_get_thread_error</b> (<b
-              >uint64_t</b
-            >
+            >uint64_t</b>
             id)
             <br />
             <b>asciichat_error_t</b> <b>errno_get</b> (void)
@@ -190,8 +184,7 @@
             <b>bool</b> <b>errno_has_code</b> (<b>asciichat_error_t</b> code)
             <br />
             <b>bool</b> <b>errno_has_code_since</b> (<b
-              >asciichat_errno_scope_t</b
-            >
+            >asciichat_errno_scope_t</b>
             scope, <b>asciichat_error_t</b> code)
             <br />
             <b>bool</b> <b>errno_peek_since</b> (<b>asciichat_errno_scope_t</b>
@@ -222,16 +215,14 @@
             <b>asciichat_errno_outcome_t</b> outcome)
             <br />
             <b>asciichat_errno_snapshot_t</b> <b>errno_snapshot</b> (<b
-              >uint64_t</b
-            >
+            >uint64_t</b>
             id, <b>asciichat_error_context_t</b> *out, size_t capacity)
             <br />
             size_t <b>errno_threads_snapshot</b> (<b>uint64_t</b> *out, size_t
             capacity)
             <br />
             size_t <b>errno_history_snapshot</b> (<b
-              >asciichat_errno_history_t</b
-            >
+            >asciichat_errno_history_t</b>
             *out, size_t capacity)
             <br />
             void <b>errno_suppress</b> (<b>bool</b> suppress)
@@ -266,8 +257,7 @@
             *format,...)
             <br />
             <b>bool</b> <b>errno_scope_is_clean</b> (<b
-              >asciichat_errno_scope_t</b
-            >
+            >asciichat_errno_scope_t</b>
             scope)
             <br />
             void <b>errno_print_chain</b> (<b>uint64_t</b> id,
@@ -284,8 +274,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           Bounded, synchronized error stacks with allocation-free recording.
@@ -297,16 +286,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_ASCIICHAT_ERRNO_SUFFIX_BUFFER_SIZE___256">
             <a
               class="permalink"
               href="#_define_ASCIICHAT_ERRNO_SUFFIX_BUFFER_SIZE___256"
-              >#define ASCIICHAT_ERRNO_SUFFIX_BUFFER_SIZE 256</a
-            >
+            >#define ASCIICHAT_ERRNO_SUFFIX_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">
             Definition at line <b>7</b> of file <b>asciichat_errno.c</b>.
@@ -316,8 +303,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_ERRNO_BUCKETS___257">
             <a class="permalink" href="#_define_ERRNO_BUCKETS___257"
-              >#define ERRNO_BUCKETS 257</a
-            >
+            >#define ERRNO_BUCKETS 257</a>
           </h2>
           <p class="Pp">
             Definition at line <b>27</b> of file <b>asciichat_errno.c</b>.
@@ -327,8 +313,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_ERROR_RENDER_SLOT_COUNT___8">
             <a class="permalink" href="#_define_ERROR_RENDER_SLOT_COUNT___8"
-              >#define ERROR_RENDER_SLOT_COUNT 8</a
-            >
+            >#define ERROR_RENDER_SLOT_COUNT 8</a>
           </h2>
           <p class="Pp">
             Definition at line <b>10</b> of file <b>asciichat_errno.c</b>.
@@ -338,8 +323,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_NO_FRAME___(">
             <a class="permalink" href="#_define_NO_FRAME___("
-              >#define NO_FRAME (-1)</a
-            >
+            >#define NO_FRAME (-1)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>28</b> of file <b>asciichat_errno.c</b>.
@@ -353,9 +337,8 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_RESERVED_FRAMES___(2_*_">
             <a class="permalink" href="#_define_RESERVED_FRAMES___(2_*_"
-              >#define RESERVED_FRAMES (2 *
-              <b>ASCIICHAT_ERRNO_MAX_THREADS</b>)</a
-            >
+            >#define RESERVED_FRAMES (2 *
+              <b>ASCIICHAT_ERRNO_MAX_THREADS</b>)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>29</b> of file <b>asciichat_errno.c</b>.
@@ -365,22 +348,19 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_">
-            <a class="permalink" href="#typedef_struct_"
-              >typedef struct <b>error_thread</b> <b>error_thread_t</b></a
-            >
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >error_thread</b> <b>error_thread_t</b></a>
           </h2>
         </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -390,9 +370,8 @@
             <a
               class="permalink"
               href="#const_char_*_asciichat_error_format_(const_char_*_message,_"
-              >const char * asciichat_error_format (const char * message,
-              <b>asciichat_error_t</b> code)</a
-            >
+            >const char * asciichat_error_format (const char * message,
+              <b>asciichat_error_t</b> code)</a>
           </h2>
           <p class="Pp">
             Format &quot;message: description (code=N)&quot;; NULL/empty message
@@ -497,8 +476,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_asciichat_error_stats_init_(void_)">
             <a class="permalink" href="#void_asciichat_error_stats_init_(void_)"
-              >void asciichat_error_stats_init (void )</a
-            >
+            >void asciichat_error_stats_init (void )</a>
           </h2>
           <p class="Pp">
             Definition at line <b>752</b> of file <b>asciichat_errno.c</b>.
@@ -519,8 +497,7 @@
             <a
               class="permalink"
               href="#void_asciichat_error_stats_print_(void_)"
-              >void asciichat_error_stats_print (void )</a
-            >
+            >void asciichat_error_stats_print (void )</a>
           </h2>
           <p class="Pp">
             Definition at line <b>777</b> of file <b>asciichat_errno.c</b>.
@@ -556,9 +533,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_asciichat_error_stats_record_(">
             <a class="permalink" href="#void_asciichat_error_stats_record_("
-              >void asciichat_error_stats_record (<b>asciichat_error_t</b>
-              code)</a
-            >
+            >void asciichat_error_stats_record (<b>asciichat_error_t</b>
+              code)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>757</b> of file <b>asciichat_errno.c</b>.
@@ -583,8 +559,7 @@
             <a
               class="permalink"
               href="#void_asciichat_error_stats_reset_(void_)"
-              >void asciichat_error_stats_reset (void )</a
-            >
+            >void asciichat_error_stats_reset (void )</a>
           </h2>
           <p class="Pp">
             Definition at line <b>769</b> of file <b>asciichat_errno.c</b>.
@@ -612,9 +587,8 @@
             <a
               class="permalink"
               href="#void_asciichat_print_error_context_(const_"
-              >void asciichat_print_error_context (const
-              <b>asciichat_error_context_t</b> * context)</a
-            >
+            >void asciichat_print_error_context (const
+              <b>asciichat_error_context_t</b> * context)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>818</b> of file <b>asciichat_errno.c</b>.
@@ -662,8 +636,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_errno_clear_(void_)">
             <a class="permalink" href="#void_errno_clear_(void_)"
-              >void errno_clear (void )</a
-            >
+            >void errno_clear (void )</a>
           </h2>
           <p class="Pp">
             Definition at line <b>604</b> of file <b>asciichat_errno.c</b>.
@@ -684,8 +657,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_errno_clear_all_(void_)">
             <a class="permalink" href="#void_errno_clear_all_(void_)"
-              >void errno_clear_all (void )</a
-            >
+            >void errno_clear_all (void )</a>
           </h2>
           <p class="Pp">
             Definition at line <b>608</b> of file <b>asciichat_errno.c</b>.
@@ -788,8 +760,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_errno_clear_thread_error_(">
             <a class="permalink" href="#void_errno_clear_thread_error_("
-              >void errno_clear_thread_error (<b>uint64_t</b> id)</a
-            >
+            >void errno_clear_thread_error (<b>uint64_t</b> id)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>598</b> of file <b>asciichat_errno.c</b>.
@@ -806,8 +777,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_errno_clear_thread_errors_(">
             <a class="permalink" href="#void_errno_clear_thread_errors_("
-              >void errno_clear_thread_errors (<b>uint64_t</b> id)</a
-            >
+            >void errno_clear_thread_errors (<b>uint64_t</b> id)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>601</b> of file <b>asciichat_errno.c</b>.
@@ -824,8 +794,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_errno_destroy_(void_)">
             <a class="permalink" href="#void_errno_destroy_(void_)"
-              >void errno_destroy (void )</a
-            >
+            >void errno_destroy (void )</a>
           </h2>
           <p class="Pp">
             Definition at line <b>716</b> of file <b>asciichat_errno.c</b>.
@@ -1060,9 +1029,8 @@
         <section class="Ss">
           <h2 class="Ss" id="size_t_errno_history_snapshot_(">
             <a class="permalink" href="#size_t_errno_history_snapshot_("
-              >size_t errno_history_snapshot (<b>asciichat_errno_history_t</b> *
-              out, size_t capacity)</a
-            >
+            >size_t errno_history_snapshot (<b>asciichat_errno_history_t</b> *
+              out, size_t capacity)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>703</b> of file <b>asciichat_errno.c</b>.
@@ -1144,8 +1112,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_errno_notifications_dismiss_(">
             <a class="permalink" href="#void_errno_notifications_dismiss_("
-              >void errno_notifications_dismiss (<b>uint64_t</b> through_id)</a
-            >
+            >void errno_notifications_dismiss (<b>uint64_t</b> through_id)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>125</b> of file <b>asciichat_errno.c</b>.
@@ -1179,8 +1146,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_errno_notifications_enable_(">
             <a class="permalink" href="#void_errno_notifications_enable_("
-              >void errno_notifications_enable (<b>bool</b> enabled)</a
-            >
+            >void errno_notifications_enable (<b>bool</b> enabled)</a>
           </h2>
           <p class="Pp">
             Independent, bounded UI notifications. Acknowledgment never changes
@@ -1220,8 +1186,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_errno_notifications_pause_(void_)">
             <a class="permalink" href="#void_errno_notifications_pause_(void_)"
-              >void errno_notifications_pause (void )</a
-            >
+            >void errno_notifications_pause (void )</a>
           </h2>
           <p class="Pp">
             Stop collecting new notifications while retaining those already
@@ -1268,11 +1233,9 @@
         <section class="Ss">
           <h2 class="Ss" id="size_t_errno_notifications_snapshot_(">
             <a class="permalink" href="#size_t_errno_notifications_snapshot_("
-              >size_t errno_notifications_snapshot (<b
-                >asciichat_error_context_t</b
-              >
-              * out, size_t capacity, <b>uint64_t</b> * dropped)</a
-            >
+            >size_t errno_notifications_snapshot (<b
+              >asciichat_error_context_t</b>
+              * out, size_t capacity, <b>uint64_t</b> * dropped)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>114</b> of file <b>asciichat_errno.c</b>.
@@ -1370,9 +1333,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_errno_print_chain_(">
             <a class="permalink" href="#void_errno_print_chain_("
-              >void errno_print_chain (<b>uint64_t</b> id,
-              <b>uint64_t</b> error_id)</a
-            >
+            >void errno_print_chain (<b>uint64_t</b> id,
+              <b>uint64_t</b> error_id)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>903</b> of file <b>asciichat_errno.c</b>.
@@ -1408,8 +1370,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_errno_print_hash_stats_(void_)">
             <a class="permalink" href="#void_errno_print_hash_stats_(void_)"
-              >void errno_print_hash_stats (void )</a
-            >
+            >void errno_print_hash_stats (void )</a>
           </h2>
           <p class="Pp">
             Definition at line <b>856</b> of file <b>asciichat_errno.c</b>.
@@ -1443,8 +1404,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_errno_print_history_(void_)">
             <a class="permalink" href="#void_errno_print_history_(void_)"
-              >void errno_print_history (void )</a
-            >
+            >void errno_print_history (void )</a>
           </h2>
           <p class="Pp">
             Definition at line <b>845</b> of file <b>asciichat_errno.c</b>.
@@ -1473,8 +1433,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_errno_print_stacks_(void_)">
             <a class="permalink" href="#void_errno_print_stacks_(void_)"
-              >void errno_print_stacks (void )</a
-            >
+            >void errno_print_stacks (void )</a>
           </h2>
           <p class="Pp">
             Definition at line <b>822</b> of file <b>asciichat_errno.c</b>.
@@ -1523,8 +1482,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_errno_request_exit_(">
             <a class="permalink" href="#void_errno_request_exit_("
-              >void errno_request_exit (<b>asciichat_error_t</b> code)</a
-            >
+            >void errno_request_exit (<b>asciichat_error_t</b> code)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>920</b> of file <b>asciichat_errno.c</b>.
@@ -1576,9 +1534,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_errno_scope_end_(">
             <a class="permalink" href="#void_errno_scope_end_("
-              >void errno_scope_end (<b>asciichat_errno_scope_t</b> scope,
-              <b>asciichat_errno_outcome_t</b> outcome)</a
-            >
+            >void errno_scope_end (<b>asciichat_errno_scope_t</b> scope,
+              <b>asciichat_errno_outcome_t</b> outcome)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>665</b> of file <b>asciichat_errno.c</b>.
@@ -1680,8 +1637,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> errno_set_with_message (<b
-              >asciichat_error_t</b
-            >
+            >asciichat_error_t</b>
             code, const char * file, int line, const char * function, const char
             * format, ...)
           </h2>
@@ -1707,8 +1663,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> errno_set_with_system_error (<b
-              >asciichat_error_t</b
-            >
+            >asciichat_error_t</b>
             code, const char * file, int line, const char * function, int
             sys_errno)
           </h2>
@@ -1735,8 +1690,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> errno_set_with_system_error_and_message (<b
-              >asciichat_error_t</b
-            >
+            >asciichat_error_t</b>
             code, const char * file, int line, const char * function, int
             sys_errno, const char * format, ...)
           </h2>
@@ -1764,8 +1718,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> errno_set_with_wsa_error (<b
-              >asciichat_error_t</b
-            >
+            >asciichat_error_t</b>
             code, const char * file, int line, const char * function, int
             wsa_error)
           </h2>
@@ -1784,8 +1737,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_errno_shutdown_(void_)">
             <a class="permalink" href="#void_errno_shutdown_(void_)"
-              >void errno_shutdown (void )</a
-            >
+            >void errno_shutdown (void )</a>
           </h2>
           <p class="Pp">
             Definition at line <b>729</b> of file <b>asciichat_errno.c</b>.
@@ -1867,8 +1819,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_errno_suppress_(">
             <a class="permalink" href="#void_errno_suppress_("
-              >void errno_suppress (<b>bool</b> suppress)</a
-            >
+            >void errno_suppress (<b>bool</b> suppress)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>713</b> of file <b>asciichat_errno.c</b>.
@@ -1885,9 +1836,8 @@
         <section class="Ss">
           <h2 class="Ss" id="size_t_errno_threads_snapshot_(">
             <a class="permalink" href="#size_t_errno_threads_snapshot_("
-              >size_t errno_threads_snapshot (<b>uint64_t</b> * out, size_t
-              capacity)</a
-            >
+            >size_t errno_threads_snapshot (<b>uint64_t</b> * out, size_t
+              capacity)</a>
           </h2>
           <p class="Pp">
             Copy registered thread IDs. Returns the total count so truncation is
@@ -1922,9 +1872,8 @@
         <section class="Ss">
           <h2 class="Ss" id="size_t_errno_title_snapshot_(">
             <a class="permalink" href="#size_t_errno_title_snapshot_("
-              >size_t errno_title_snapshot (<b>asciichat_error_context_t</b> *
-              latest)</a
-            >
+            >size_t errno_title_snapshot (<b>asciichat_error_context_t</b> *
+              latest)</a>
           </h2>
           <p class="Pp">
             Count distinct unacknowledged pending frames and visible

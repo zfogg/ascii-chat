@@ -1,11 +1,12 @@
 /**
  * @file util/image.c
  * @ingroup util
- * @brief 🖼️ Safe overflow-checked buffer size calculations for images and video frames
+ * @brief 🖼️ Safe overflow-checked buffer size calculations for images and video
+ * frames
  */
 
-#include <ascii-chat/util/image.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/util/image.h>
 #include <ascii-chat/video/rgba/image.h>
 #include <limits.h>
 

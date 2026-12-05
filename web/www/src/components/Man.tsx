@@ -1,5 +1,5 @@
-import { useMemo } from "react";
 import { CodeBlock } from "@ascii-chat/shared/components";
+import { useMemo } from "react";
 
 interface ManProps {
   html: string;
@@ -29,7 +29,7 @@ export default function Man({
 
     const lines: CodeLine[] = [];
     temp.querySelectorAll("div.line").forEach((lineDiv) => {
-      const anchor = lineDiv.querySelector('a[id^="l"]');
+      const anchor = lineDiv.querySelector("a[id^=\"l\"]");
       let lineNum: number | null = null;
       if (anchor) {
         const id = anchor.id;
@@ -38,7 +38,7 @@ export default function Man({
 
       const lineClone = lineDiv.cloneNode(true) as HTMLElement;
       (lineClone as HTMLElement)
-        .querySelectorAll('span.lineno, a[id^="l"], a[name^="l"]')
+        .querySelectorAll("span.lineno, a[id^=\"l\"], a[name^=\"l\"]")
         .forEach((el) => el.remove());
 
       (lineClone as HTMLElement)
@@ -139,8 +139,7 @@ export default function Man({
                 .map((text: string, idx: number) => {
                   const lineNum = idx + 1;
                   const paddedNum = String(lineNum).padStart(maxLineNum, " ");
-                  const isTarget =
-                    lineNum >= targetLineStart! && lineNum <= targetLineEnd!;
+                  const isTarget = lineNum >= targetLineStart! && lineNum <= targetLineEnd!;
 
                   if (isTarget) {
                     return `<div style="background-color: var(--highlight-color); padding: 0.125rem 0.5rem;"><span style="font-family: monospace;">${paddedNum}  ${text}</span></div>`;
@@ -199,7 +198,7 @@ export default function Man({
           continue;
         }
 
-        const fragmentStart = remaining.indexOf('<div class="fragment">');
+        const fragmentStart = remaining.indexOf("<div class=\"fragment\">");
         if (fragmentStart !== -1) {
           if (fragmentStart > 0) {
             const htmlBefore = remaining.substring(0, fragmentStart);
@@ -237,14 +236,13 @@ export default function Man({
 
           const codeLines = extractCodeFromFragment(fragmentHtml);
           if (codeLines.length > 0) {
-            const maxLineNum =
-              codeLines.length > 0
-                ? Math.max(
-                    ...codeLines.map(
-                      (line) => (line.number || 0).toString().length,
-                    ),
-                  )
-                : 1;
+            const maxLineNum = codeLines.length > 0
+              ? Math.max(
+                ...codeLines.map(
+                  (line) => (line.number || 0).toString().length,
+                ),
+              )
+              : 1;
 
             const hasExistingLineNumbers = fragmentHasLineNumbers(codeLines);
 
@@ -264,9 +262,9 @@ export default function Man({
                   !codeLines.some((line) => {
                     const lineNum = line.number;
                     return (
-                      lineNum !== null &&
-                      lineNum >= targetLineStart! &&
-                      lineNum <= targetLineEnd!
+                      lineNum !== null
+                      && lineNum >= targetLineStart!
+                      && lineNum <= targetLineEnd!
                     );
                   })
                 ) {
@@ -302,7 +300,8 @@ export default function Man({
                 key={`code-wrapper-${elements.length}`}
                 className="code-with-highlight"
               >
-                <style>{`
+                <style>
+                  {`
                   .code-with-highlight pre code {
                     display: block;
                   }
@@ -316,7 +315,8 @@ export default function Man({
                     right: 0;
                     pointer-events: none;
                   }
-                `}</style>
+                `}
+                </style>
                 <CodeBlock language="c" showLineNumbers={showLineNumbers}>
                   {codeWithLineNumbers}
                 </CodeBlock>
@@ -340,15 +340,13 @@ export default function Man({
                         const nextSpan = allSpans[i];
                         if (nextSpan && nextSpan.textContent?.includes("\n")) {
                           if (nextSpan.textContent?.includes("⟸")) {
-                            nextSpan.style.backgroundColor =
-                              "var(--highlight-color)";
+                            nextSpan.style.backgroundColor = "var(--highlight-color)";
                             nextSpan.style.color = "var(--text-highlight)";
                           }
                           break;
                         }
                         if (nextSpan) {
-                          nextSpan.style.backgroundColor =
-                            "var(--highlight-color)";
+                          nextSpan.style.backgroundColor = "var(--highlight-color)";
                           nextSpan.style.color = "var(--text-highlight)";
                         }
                       }
@@ -386,11 +384,11 @@ export default function Man({
       return elements.length > 0
         ? elements
         : [
-            <div
-              key="fallback-html"
-              dangerouslySetInnerHTML={{ __html: html }}
-            />,
-          ];
+          <div
+            key="fallback-html"
+            dangerouslySetInnerHTML={{ __html: html }}
+          />,
+        ];
     };
   }, [html, isSourcePage, showLineNumbers]);
 

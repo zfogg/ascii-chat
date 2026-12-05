@@ -108,10 +108,10 @@ export function Man3Header({
         {searching
           ? "Searching..."
           : filesMatched > 0
-            ? `${filesMatched} file${
-                filesMatched !== 1 ? "s" : ""
-              } matched, ${totalMatches} match${totalMatches !== 1 ? "es" : ""}`
-            : "No results"}
+          ? `${filesMatched} file${filesMatched !== 1 ? "s" : ""} matched, ${totalMatches} match${
+            totalMatches !== 1 ? "es" : ""
+          }`
+          : "No results"}
       </p>
     </header>
   );

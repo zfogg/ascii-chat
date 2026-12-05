@@ -11,6 +11,7 @@ FROM zfogg/ascii-chat-deps:latest AS builder
 # Accept VERSION build arg in builder stage
 ARG VERSION=0.0.0
 ARG SOURCE_COMMIT=docker-build
+ARG TARGETARCH
 ENV VERSION=${VERSION}
 ENV SOURCE_COMMIT=${SOURCE_COMMIT}
 
@@ -28,7 +29,8 @@ RUN test -f /build/deps/ascii-chat-deps/mdns/mdns.c && \
 # Downloaded dependency sources remain cached outside the build tree.
 # Create minimal .git structure so Ninja/CMake dependencies are satisfied
 # Clean release builds show just version without dev/commit info
-RUN cd /build && \
+RUN --mount=type=cache,id=asciichat-deps-${TARGETARCH},target=/build/.deps-cache,sharing=locked \
+    cd /build && \
     mkdir -p .git && \
     touch .git/HEAD .git/index && \
     export PROJECT_VERSION_OVERRIDE="${VERSION}" && \

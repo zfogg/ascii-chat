@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>server.c(3)</title>
   </head>
@@ -92,15 +92,13 @@
           <br />
           <p class="Pp">
             void <b>server_connection_set_remote_error</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection, <b>asciichat_error_t</b> code)
             <br />
             Atomic flag indicating if connection is currently active.
             <b>asciichat_error_t</b>
             <b>server_connection_get_remote_error</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             int <b>server_connection_init</b> (<b>client_connection_t</b>
@@ -120,8 +118,7 @@
             <br />
             Set ACIP transport instance from connection fallback.
             <b>uint32_t</b> <b>server_connection_get_client_id</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Get client ID assigned by server. const char *
@@ -137,13 +134,11 @@
             *connection, int port)
             <br />
             Set the server port. int <b>server_connection_get_port</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Get the server port. void <b>server_connection_shutdown</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Interrupt connection I/O from normal thread context. void
@@ -168,8 +163,7 @@
             <br />
             Thread-safe batched audio packet transmission.
             <b>asciichat_error_t</b> <b>threaded_send_audio_opus</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection, const <b>uint8_t</b> *opus_data, size_t opus_size, int
             sample_rate, int frame_duration)
             <br />
@@ -180,8 +174,7 @@
             <br />
             Thread-safe Opus audio batch packet transmission.
             <b>asciichat_error_t</b> <b>threaded_send_image_frame</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection, const void *pixel_data, <b>uint32_t</b> width,
             <b>uint32_t</b> height, <b>uint32_t</b> pixel_format)
             <br />
@@ -193,8 +186,7 @@
             <br />
             Send H.265-encoded video frame to server (thread-safe).
             <b>asciichat_error_t</b> <b>threaded_send_ping_packet</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Thread-safe ping packet transmission. <b>asciichat_error_t</b>
@@ -213,8 +205,7 @@
             <br />
             Thread-safe terminal size packet transmission with auto-detection.
             <b>asciichat_error_t</b> <b>threaded_send_client_join_packet</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection, const char *display_name, <b>uint32_t</b> capabilities)
             <br />
             Thread-safe client join packet transmission.
@@ -225,8 +216,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F310; Client connection manager: TCP connection, reconnection with
@@ -269,8 +259,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Reconnection_Strategy">
             <a class="permalink" href="#Reconnection_Strategy"
-              >Reconnection Strategy</a
-            >
+            >Reconnection Strategy</a>
           </h2>
           <p class="Pp">Implements exponential backoff with jitter:</p>
           <ul class="Bl-bullet">
@@ -283,8 +272,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Platform_Compatibility">
             <a class="permalink" href="#Platform_Compatibility"
-              >Platform Compatibility</a
-            >
+            >Platform Compatibility</a>
           </h2>
           <p class="Pp">Uses platform abstraction layer for:</p>
           <ul class="Bl-bullet">
@@ -297,8 +285,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Integration_Points">
             <a class="permalink" href="#Integration_Points"
-              >Integration Points</a
-            >
+            >Integration Points</a>
           </h2>
           <ul class="Bl-bullet">
             <li>
@@ -310,8 +297,8 @@
               transmission
             </li>
             <li>
-              <b></b><b>keepalive.c</b><b></b
-              ><b>: Monitors connection health and triggers reconnection</b>
+              <b></b><b>keepalive.c</b><b></b><b>: Monitors connection health
+                and triggers reconnection</b>
             </li>
             <li><b>capture.c</b>: Sends media data through connection</li>
             <li><b>audio.c</b>: Sends audio data through connection</li>
@@ -352,14 +339,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_DEBUG_MEMORY___1">
             <a class="permalink" href="#_define_DEBUG_MEMORY___1"
-              >#define DEBUG_MEMORY 1</a
-            >
+            >#define DEBUG_MEMORY 1</a>
           </h2>
           <p class="Pp">
             Definition at line <b>108</b> of file <b>src/client/server.c</b>.
@@ -368,8 +353,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_DEBUG_NETWORK___1">
             <a class="permalink" href="#_define_DEBUG_NETWORK___1"
-              >#define DEBUG_NETWORK 1</a
-            >
+            >#define DEBUG_NETWORK 1</a>
           </h2>
           <p class="Pp">
             Definition at line <b>106</b> of file <b>src/client/server.c</b>.
@@ -378,8 +362,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_DEBUG_THREADS___1">
             <a class="permalink" href="#_define_DEBUG_THREADS___1"
-              >#define DEBUG_THREADS 1</a
-            >
+            >#define DEBUG_THREADS 1</a>
           </h2>
           <p class="Pp">
             Definition at line <b>107</b> of file <b>src/client/server.c</b>.
@@ -390,8 +373,7 @@
             <a
               class="permalink"
               href="#_define_MAX_RECONNECT_DELAY___(5_*_1000_*_1000)"
-              >#define MAX_RECONNECT_DELAY (5 * 1000 * 1000)</a
-            >
+            >#define MAX_RECONNECT_DELAY (5 * 1000 * 1000)</a>
           </h2>
           <p class="Pp">
             Maximum delay between reconnection attempts (microseconds)
@@ -404,14 +386,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> server_connection_get_remote_error (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             * connection)
           </h2>
           <p class="Pp">

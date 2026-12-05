@@ -1,9 +1,9 @@
 import { PacketType } from "../wasm/client";
 import {
-  VIDEO_CODEC_CAP_RGBA,
+  buildImageFramePayload,
   VIDEO_CODEC_CAP_H264,
   VIDEO_CODEC_CAP_H265,
-  buildImageFramePayload,
+  VIDEO_CODEC_CAP_RGBA,
 } from "./packetBuilders";
 
 function configuration(
@@ -22,10 +22,11 @@ function configuration(
 
 export async function browserVideoDecodeCapabilities(): Promise<number> {
   if (
-    typeof VideoDecoder === "undefined" ||
-    typeof VideoDecoder.isConfigSupported !== "function"
-  )
+    typeof VideoDecoder === "undefined"
+    || typeof VideoDecoder.isConfigSupported !== "function"
+  ) {
     return VIDEO_CODEC_CAP_RGBA;
+  }
   const bits = await Promise.all(
     [false, true].map(async (hevc) => {
       try {
@@ -64,10 +65,11 @@ export class BrowserVideoDecoder {
   receive(type: number, payload: Uint8Array): void {
     const label = type === PacketType.IMAGE_FRAME_H265 ? "HEVC" : "H.264";
     if (payload.length < 6) throw new Error(`Truncated ${label} frame.`);
-    if (typeof VideoDecoder === "undefined")
+    if (typeof VideoDecoder === "undefined") {
       throw new Error(
         `${label} decoding requires WebCodecs on the host browser.`,
       );
+    }
     const view = new DataView(
       payload.buffer,
       payload.byteOffset,
@@ -75,8 +77,9 @@ export class BrowserVideoDecoder {
     );
     const width = view.getUint16(1, false),
       height = view.getUint16(3, false);
-    if (!width || !height || width * height > 4096 * 2160)
+    if (!width || !height || width * height > 4096 * 2160) {
       throw new Error("Invalid video dimensions.");
+    }
     const signature = `${type}:${width}:${height}`;
     if (signature !== this.signature || payload[0]! & 2) {
       this.destroy();
@@ -91,10 +94,11 @@ export class BrowserVideoDecoder {
           } else this.copyFrame(frame, generation, label);
         },
         error: (error) => {
-          if (generation === this.generation)
+          if (generation === this.generation) {
             this.failure(
               new Error(`${label} decoding failed: ${error.message}`),
             );
+          }
         },
       });
       this.decoder.configure(configuration(label === "HEVC", width, height));
@@ -115,22 +119,25 @@ export class BrowserVideoDecoder {
     void frame
       .copyTo(rgba, { format: "RGBA", layout: [{ offset: 0, stride: w * 4 }] })
       .then(() => {
-        if (generation === this.generation)
+        if (generation === this.generation) {
           this.output(buildImageFramePayload(rgba, w, h));
+        }
       })
       .catch((error) => {
-        if (generation === this.generation)
+        if (generation === this.generation) {
           this.failure(
             new Error(`${label} pixel conversion failed: ${String(error)}`),
           );
+        }
       })
       .finally(() => {
         frame.close();
         this.copying = false;
         const pending = this.pending;
         this.pending = null;
-        if (pending)
+        if (pending) {
           this.copyFrame(pending.frame, pending.generation, pending.label);
+        }
       });
   }
   destroy() {

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>webrtc_datachannel_callbacks_t(3)</title>
   </head>
@@ -76,22 +76,19 @@
           </h2>
           <br />
           <p class="Pp">
-            void(*) <b>on_open</b> (<b>webrtc_data_channel_t</b> *dc, void
-            *<b>user_data</b>)
+            void(*) <b>on_open</b> (<b>webrtc_data_channel_t</b> *dc, void *<b
+            >user_data</b>)
             <br />
             Channel opened. void(*) <b>on_close</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, void *<b>user_data</b>)
             <br />
             Channel closed. void(*) <b>on_error</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, const char *error, void *<b>user_data</b>)
             <br />
             Error occurred. void(*) <b>on_message</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, const <b>uint8_t</b> *data, size_t len, void *<b>user_data</b>)
             <br />
             Message received. void * <b>user_data</b>
@@ -104,8 +101,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">DataChannel callback structure.</p>
         <p class="Pp">
@@ -122,19 +118,16 @@
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
           <a class="permalink" href="#Field_Documentation"
-            >Field Documentation</a
-          >
+          >Field Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void(*)_webrtc_datachannel_callbacks_t::on_close(">
             <a
               class="permalink"
               href="#void(*)_webrtc_datachannel_callbacks_t::on_close("
-              >void(*) webrtc_datachannel_callbacks_t::on_close(<b
-                >webrtc_data_channel_t</b
-              >
-              *dc, void *<b>user_data</b>)</a
-            >
+            >void(*) webrtc_datachannel_callbacks_t::on_close(<b
+              >webrtc_data_channel_t</b>
+              *dc, void *<b>user_data</b>)</a>
           </h2>
           <p class="Pp">Channel closed.</p>
           <p class="Pp">
@@ -150,11 +143,9 @@
             <a
               class="permalink"
               href="#void(*)_webrtc_datachannel_callbacks_t::on_error("
-              >void(*) webrtc_datachannel_callbacks_t::on_error(<b
-                >webrtc_data_channel_t</b
-              >
-              *dc, const char *error, void *<b>user_data</b>)</a
-            >
+            >void(*) webrtc_datachannel_callbacks_t::on_error(<b
+              >webrtc_data_channel_t</b>
+              *dc, const char *error, void *<b>user_data</b>)</a>
           </h2>
           <p class="Pp">Error occurred.</p>
           <p class="Pp">
@@ -173,12 +164,10 @@
             <a
               class="permalink"
               href="#void(*)_webrtc_datachannel_callbacks_t::on_message("
-              >void(*) webrtc_datachannel_callbacks_t::on_message(<b
-                >webrtc_data_channel_t</b
-              >
-              *dc, const <b>uint8_t</b> *data, size_t len, void
-              *<b>user_data</b>)</a
-            >
+            >void(*) webrtc_datachannel_callbacks_t::on_message(<b
+              >webrtc_data_channel_t</b>
+              *dc, const <b>uint8_t</b> *data, size_t len, void *<b
+              >user_data</b>)</a>
           </h2>
           <p class="Pp">Message received.</p>
           <p class="Pp">
@@ -194,11 +183,9 @@
             <a
               class="permalink"
               href="#void(*)_webrtc_datachannel_callbacks_t::on_open("
-              >void(*) webrtc_datachannel_callbacks_t::on_open(<b
-                >webrtc_data_channel_t</b
-              >
-              *dc, void *<b>user_data</b>)</a
-            >
+            >void(*) webrtc_datachannel_callbacks_t::on_open(<b
+              >webrtc_data_channel_t</b>
+              *dc, void *<b>user_data</b>)</a>
           </h2>
           <p class="Pp">Channel opened.</p>
           <p class="Pp">
@@ -214,8 +201,7 @@
             <a
               class="permalink"
               href="#void*_webrtc_datachannel_callbacks_t::user_data"
-              >void* webrtc_datachannel_callbacks_t::user_data</a
-            >
+            >void* webrtc_datachannel_callbacks_t::user_data</a>
           </h2>
           <p class="Pp">Passed to all callbacks.</p>
           <p class="Pp">

@@ -4,8 +4,8 @@
  * @ingroup discovery
  */
 
-#include <ascii-chat/crypto/sizes.h>
 #include "negotiate.h"
+#include <ascii-chat/crypto/sizes.h>
 
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>

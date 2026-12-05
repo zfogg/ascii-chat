@@ -13,8 +13,7 @@ export interface MediaDevicePreferencesChange {
   changedKeys: MediaDevicePreferenceKey[];
 }
 
-export const MEDIA_DEVICE_PREFERENCES_CHANGED =
-  "ascii-chat:media-devices-changed";
+export const MEDIA_DEVICE_PREFERENCES_CHANGED = "ascii-chat:media-devices-changed";
 
 const EMPTY_PREFERENCES: MediaDevicePreferences = {
   cameraId: "",
@@ -32,14 +31,11 @@ export function getStoredMediaDevicePreferences(): MediaDevicePreferences {
     if (!parsed || typeof parsed !== "object") return EMPTY_PREFERENCES;
     const preferences = parsed as Partial<MediaDevicePreferences>;
     return {
-      cameraId:
-        typeof preferences.cameraId === "string" ? preferences.cameraId : "",
-      microphoneId:
-        typeof preferences.microphoneId === "string"
-          ? preferences.microphoneId
-          : "",
-      speakerId:
-        typeof preferences.speakerId === "string" ? preferences.speakerId : "",
+      cameraId: typeof preferences.cameraId === "string" ? preferences.cameraId : "",
+      microphoneId: typeof preferences.microphoneId === "string"
+        ? preferences.microphoneId
+        : "",
+      speakerId: typeof preferences.speakerId === "string" ? preferences.speakerId : "",
     };
   } catch {
     return EMPTY_PREFERENCES;
@@ -93,6 +89,7 @@ export async function applyAudioOutputDevice(
     setSinkId?: (id: string) => Promise<void>;
   };
   if (output.setSinkId) await output.setSinkId(speakerId || "default");
-  else if (speakerId && speakerId !== "default")
+  else if (speakerId && speakerId !== "default") {
     throw new Error("Speaker selection is not supported by this browser.");
+  }
 }

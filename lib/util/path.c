@@ -1,7 +1,8 @@
 /**
  * @file util/path.c
  * @ingroup util
- * @brief Cross-platform path manipulation with normalization and Windows/Unix separator handling
+ * @brief Cross-platform path manipulation with normalization and Windows/Unix
+ * separator handling
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -10,21 +11,20 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define PATH_COMPONENT_BUFFER_SIZE 256
 
-#include <recast/defer.h>
-#include <ascii-chat/util/path.h>
-#include <ascii-chat/util/string.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/error_codes.h>
-#include <libplatform/system.h>
-#include <libplatform/filesystem.h>
 #include <ascii-chat/paths.h>
 #include <ascii-chat/source_root.h>
-#include <string.h>
-#include <stdbool.h>
+#include <ascii-chat/util/path.h>
+#include <ascii-chat/util/string.h>
 #include <ctype.h>
-#include <stdlib.h>
+#include <libplatform/filesystem.h>
+#include <libplatform/system.h>
+#include <recast/defer.h>
+#include <stdbool.h>
 #include <stdio.h>
-#include <sys/stat.h>
+#include <stdlib.h>
+#include <string.h>
 #include <sys/stat.h>
 
 /* Generic path primitives are provided by libplatform. */
@@ -42,7 +42,8 @@ static const char *normalize_path(const char *path) {
   }
 
   /* Use thread-local storage to avoid buffer corruption when multiple threads
-   * or rapid calls reuse the same static buffer. Each thread gets its own buffer. */
+   * or rapid calls reuse the same static buffer. Each thread gets its own
+   * buffer. */
   static _Thread_local char normalized[PLATFORM_MAX_PATH_LENGTH];
   size_t path_len = strlen(path);
 
@@ -288,8 +289,8 @@ char *get_data_dir(void) {
 
 char *get_log_dir(void) {
 #ifdef __EMSCRIPTEN__
-  // WASM builds: Return NULL to skip SAFE_MALLOC before memory tracking is initialized
-  // The caller will use a fallback path (temp dir + filename)
+  // WASM builds: Return NULL to skip SAFE_MALLOC before memory tracking is
+  // initialized The caller will use a fallback path (temp dir + filename)
   return NULL;
 #endif
 
@@ -552,8 +553,9 @@ static void build_ascii_chat_path(const char *base, const char *suffix, char *ou
 }
 
 /**
- * Check if a path points to a sensitive system file that should not be overwritten.
- * This prevents accidental or malicious overwriting of critical OS files.
+ * Check if a path points to a sensitive system file that should not be
+ * overwritten. This prevents accidental or malicious overwriting of critical OS
+ * files.
  *
  * @param path The normalized absolute path to check
  * @return true if the path is a sensitive system file
@@ -645,7 +647,8 @@ static bool is_sensitive_system_path(const char *path) {
  * ascii-chat logs have a distinctive format with timestamps and log levels.
  *
  * @param path The path to the file to check
- * @return true if the file appears to be an ascii-chat log file (false for directories or non-files)
+ * @return true if the file appears to be an ascii-chat log file (false for
+ * directories or non-files)
  */
 static bool is_file_empty(const char *path) {
   if (!path) {
@@ -672,9 +675,11 @@ static bool is_existing_ascii_chat_log(const char *path) {
     return false;
   }
 
-  // Check if path is a regular file (not a directory) using platform abstraction
+  // Check if path is a regular file (not a directory) using platform
+  // abstraction
   if (!platform_is_regular_file(path)) {
-    return false; // Not a regular file (could be directory, doesn't exist, symlink, etc.)
+    return false; // Not a regular file (could be directory, doesn't exist,
+                  // symlink, etc.)
   }
 
   // Try to open and read the first line
@@ -691,8 +696,8 @@ static bool is_existing_ascii_chat_log(const char *path) {
     char plain[sizeof(buffer)];
     strip_ansi_codes(buffer, plain, sizeof(plain));
 
-    // ascii-chat logs start with timestamps like: [HH:MM:SS.microseconds] [LEVEL]
-    // Pattern: [digit][digit]:[digit][digit]:[digit][digit].[digits]
+    // ascii-chat logs start with timestamps like: [HH:MM:SS.microseconds]
+    // [LEVEL] Pattern: [digit][digit]:[digit][digit]:[digit][digit].[digits]
     if (plain[0] == '[' && isdigit((unsigned char)plain[1]) && isdigit((unsigned char)plain[2]) && plain[3] == ':') {
       is_ascii_chat_log = true;
     }
@@ -712,7 +717,8 @@ asciichat_error_t path_validate_user_path(const char *input, path_role_t role, c
     return SET_ERRNO(map_role_to_error(role), "Path is empty for role %d", role);
   }
 
-  // SECURITY: For log files, if input is a simple filename (no separators or ..), constrain it to a safe directory
+  // SECURITY: For log files, if input is a simple filename (no separators or
+  // ..), constrain it to a safe directory
   if (role == PATH_ROLE_LOG_FILE) {
     // Check if input contains path separators or parent directory references
     bool is_simple_filename = true;
@@ -772,7 +778,8 @@ asciichat_error_t path_validate_user_path(const char *input, path_role_t role, c
       *normalized_out = result;
       return ASCIICHAT_OK;
     }
-    // If not a simple filename (contains separators), continue with normal validation below
+    // If not a simple filename (contains separators), continue with normal
+    // validation below
   }
 
   // For non-log-files or log files with path separators, validate as usual
@@ -821,7 +828,8 @@ asciichat_error_t path_validate_user_path(const char *input, path_role_t role, c
   size_t base_count = 0;
 
   // Always add current working directory as an allowed base
-  // This is critical for log files and other paths relative to where the user runs the command
+  // This is critical for log files and other paths relative to where the user
+  // runs the command
   char cwd_base[PLATFORM_MAX_PATH_LENGTH];
   if (platform_get_cwd(cwd_base, sizeof(cwd_base))) {
     append_base_if_valid(cwd_base, bases, &base_count);
@@ -904,23 +912,28 @@ asciichat_error_t path_validate_user_path(const char *input, path_role_t role, c
   // For log files, apply special validation rules
   if (role == PATH_ROLE_LOG_FILE) {
     // Check if path is a regular file (not a directory, not non-existent)
-    // On macOS, fopen() can succeed on directories, so we must use platform_is_regular_file()
+    // On macOS, fopen() can succeed on directories, so we must use
+    // platform_is_regular_file()
     bool is_regular_file = platform_is_regular_file(normalized_buf);
 
-    // If a regular file exists, it MUST be an ascii-chat log or empty file to be overwritten
+    // If a regular file exists, it MUST be an ascii-chat log or empty file to
+    // be overwritten
     if (is_regular_file && !is_existing_ascii_chat_log(normalized_buf) && !is_file_empty(normalized_buf)) {
       return SET_ERRNO(ERROR_LOGGING_INIT,
                        "Cannot overwrite existing non-ascii-chat file: %s\n"
-                       "For safety, ascii-chat will only overwrite its own log files or empty files",
+                       "For safety, ascii-chat will only overwrite its own log "
+                       "files or empty files",
                        normalized_buf);
     }
 
-    // If file doesn't exist (or is a directory), check that path is in safe locations
+    // If file doesn't exist (or is a directory), check that path is in safe
+    // locations
     if (!is_regular_file) {
       bool allowed = base_count == 0 ? true : path_is_within_any_base(normalized_buf, bases, base_count);
       if (!allowed) {
         return SET_ERRNO(ERROR_LOGGING_INIT,
-                         "Log path %s is outside allowed directories (use -L /tmp/file.log, ~/file.log, or "
+                         "Log path %s is outside allowed directories (use -L "
+                         "/tmp/file.log, ~/file.log, or "
                          "relative/absolute paths in safe locations)",
                          normalized_buf);
       }

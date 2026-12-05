@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>crypto.h(3)</title>
   </head>
@@ -102,8 +102,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           Server cryptographic operations and per-client handshake management.
@@ -115,8 +114,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -126,8 +124,7 @@
             <a
               class="permalink"
               href="#void_crypto_server_cleanup_client_(const_char_*_client_id)"
-              >void crypto_server_cleanup_client (const char * client_id)</a
-            >
+            >void crypto_server_cleanup_client (const char * client_id)</a>
           </h2>
           <p class="Pp">Cleanup crypto resources for a specific client</p>
           <p class="Pp"></p>
@@ -168,11 +165,10 @@
             <a
               class="permalink"
               href="#int_crypto_server_decrypt_packet_(const_char_*_client_id,_const_"
-              >int crypto_server_decrypt_packet (const char * client_id, const
+            >int crypto_server_decrypt_packet (const char * client_id, const
               <b>uint8_t</b> * ciphertext, size_t ciphertext_len,
               <b>uint8_t</b> * plaintext, size_t plaintext_size, size_t *
-              plaintext_len)</a
-            >
+              plaintext_len)</a>
           </h2>
           <p class="Pp">Decrypt a received packet from a specific client</p>
           <p class="Pp"></p>
@@ -222,10 +218,9 @@
             <a
               class="permalink"
               href="#int_crypto_server_encrypt_packet_(const_char_*_client_id,_const_"
-              >int crypto_server_encrypt_packet (const char * client_id, const
+            >int crypto_server_encrypt_packet (const char * client_id, const
               <b>uint8_t</b> * plaintext, size_t plaintext_len, <b>uint8_t</b> *
-              ciphertext, size_t ciphertext_size, size_t * ciphertext_len)</a
-            >
+              ciphertext, size_t ciphertext_size, size_t * ciphertext_len)</a>
           </h2>
           <p class="Pp">
             Encrypt a packet for transmission to a specific client
@@ -271,9 +266,8 @@
         <section class="Ss">
           <h2 class="Ss" id="const_">
             <a class="permalink" href="#const_"
-              >const <b>crypto_context_t</b> * crypto_server_get_context (const
-              char * client_id)</a
-            >
+            >const <b>crypto_context_t</b> * crypto_server_get_context (const
+              char * client_id)</a>
           </h2>
           <p class="Pp">
             Get crypto context for encryption/decryption for a specific client
@@ -363,8 +357,7 @@
         <section class="Ss">
           <h2 class="Ss" id="int_server_crypto_handshake_(">
             <a class="permalink" href="#int_server_crypto_handshake_("
-              >int server_crypto_handshake (<b>client_info_t</b> * client)</a
-            >
+            >int server_crypto_handshake (<b>client_info_t</b> * client)</a>
           </h2>
           <p class="Pp">Perform crypto handshake with client</p>
           <p class="Pp"></p>
@@ -978,8 +971,7 @@
         <section class="Ss">
           <h2 class="Ss" id="int_server_crypto_init_(void_)">
             <a class="permalink" href="#int_server_crypto_init_(void_)"
-              >int server_crypto_init (void )</a
-            >
+            >int server_crypto_init (void )</a>
           </h2>
           <p class="Pp">
             Initialize server crypto system (global initialization)

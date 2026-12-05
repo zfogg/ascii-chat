@@ -7,7 +7,18 @@ Also accepts libasciichat.so / libasciichat.dylib on Unix.
 # Apply the shared test policy before importing helpers or starting native children.
 from pathlib import Path as _TestPath
 import sys as _test_sys
-_test_sys.path.insert(0, str(next(p for p in _TestPath(__file__).resolve().parents if (p / "tests" / "_environment.py").is_file()) / "tests"))
+
+_test_sys.path.insert(
+    0,
+    str(
+        next(
+            p
+            for p in _TestPath(__file__).resolve().parents
+            if (p / "tests" / "_environment.py").is_file()
+        )
+        / "tests"
+    ),
+)
 import _environment  # noqa: F401
 
 import ctypes as c
@@ -33,7 +44,14 @@ lib.frame_buffer_get_content.argtypes = [c.c_void_p]
 lib.frame_buffer_get_content.restype = c.c_void_p
 lib.frame_buffer_get_length.argtypes = [c.c_void_p]
 lib.frame_buffer_get_length.restype = c.c_size_t
-lib.invitation_render.argtypes = [c.c_void_p, Size, c.c_char_p, c.c_bool, c.c_int, c.c_bool]
+lib.invitation_render.argtypes = [
+    c.c_void_p,
+    Size,
+    c.c_char_p,
+    c.c_bool,
+    c.c_int,
+    c.c_bool,
+]
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 SESSION = "happy-sunset-ocean"
 
@@ -43,8 +61,12 @@ def render(cols=80, rows=24, session=SESSION, joining=False, frame=0, colors=Fal
     if not buf:
         raise MemoryError("frame_buffer_create")
     try:
-        lib.invitation_render(buf, Size(rows, cols), session.encode(), joining, frame, colors)
-        raw = c.string_at(lib.frame_buffer_get_content(buf), lib.frame_buffer_get_length(buf)).decode()
+        lib.invitation_render(
+            buf, Size(rows, cols), session.encode(), joining, frame, colors
+        )
+        raw = c.string_at(
+            lib.frame_buffer_get_content(buf), lib.frame_buffer_get_length(buf)
+        ).decode()
         return raw, ANSI.sub("", raw)
     finally:
         lib.frame_buffer_destroy(buf)
@@ -57,7 +79,7 @@ class InvitationTests(unittest.TestCase):
         index = lines.index(SESSION)
         self.assertEqual(lines[index - 1], "Share this string to connect:")
         self.assertEqual(lines[index + 1], "Run: ascii-chat " + SESSION)
-        self.assertEqual(len(lines[index + 2:]), 0)
+        self.assertEqual(len(lines[index + 2 :]), 0)
 
     def test_centered_block(self):
         _, text = render()
@@ -96,7 +118,9 @@ class InvitationTests(unittest.TestCase):
         second, plain_second = render(colors=True, frame=50)
         self.assertNotEqual(first, second)
         self.assertEqual(plain_first, plain_second)
-        self.assertEqual(first[first.index("Share this"):], second[second.index("Share this"):])
+        self.assertEqual(
+            first[first.index("Share this") :], second[second.index("Share this") :]
+        )
         self.assertNotIn("\x1b[38;", render(colors=False)[0])
 
     def test_resize_bounds_and_stale_content_erasure(self):

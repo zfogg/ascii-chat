@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>crypto.c(3)</title>
   </head>
@@ -104,8 +104,7 @@
             <br />
             Cleanup crypto context with secure memory wiping.
             <b>crypto_result_t</b> <b>crypto_generate_keypair</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx)
             <br />
             Generate new X25519 key pair for key exchange.
@@ -114,8 +113,7 @@
             <br />
             Get public key for sending to peer (step 1 of handshake).
             <b>crypto_result_t</b> <b>crypto_set_peer_public_key</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx, const <b>uint8_t</b> *peer_public_key)
             <br />
             Set peer's public key and compute shared secret (step 2 of
@@ -141,8 +139,7 @@
             <br />
             Derive deterministic encryption key from password for handshake.
             <b>crypto_result_t</b> <b>crypto_encrypt</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx, const <b>uint8_t</b> *plaintext, size_t plaintext_len,
             <b>uint8_t</b>
             *ciphertext_out, size_t ciphertext_out_size, size_t
@@ -176,8 +173,7 @@
             <br />
             Create public key packet for network transmission.
             <b>crypto_result_t</b> <b>crypto_process_public_key_packet</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx, const <b>uint8_t</b> *packet, size_t packet_len)
             <br />
             Process received public key packet from peer. <b>crypto_result_t</b>
@@ -188,8 +184,7 @@
             <br />
             Create encrypted data packet for network transmission.
             <b>crypto_result_t</b> <b>crypto_process_encrypted_packet</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx, const <b>uint8_t</b> *packet, size_t packet_len,
             <b>uint8_t</b> *data_out, size_t data_size, size_t *data_len_out)
             <br />
@@ -271,26 +266,22 @@
             Check if rekeying should be triggered based on time or packet count
             thresholds.
             <b>crypto_result_t</b> <b>crypto_rekey_init</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx)
             <br />
             Initiate rekeying by generating new ephemeral keys.
             <b>crypto_result_t</b> <b>crypto_rekey_process_request</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx, const <b>uint8_t</b> *peer_new_public_key)
             <br />
             Process REKEY_REQUEST from peer (responder side).
             <b>crypto_result_t</b> <b>crypto_rekey_process_response</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx, const <b>uint8_t</b> *peer_new_public_key)
             <br />
             Process REKEY_RESPONSE from peer (initiator side).
             <b>crypto_result_t</b> <b>crypto_rekey_commit</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx)
             <br />
             Commit to new keys after successful REKEY_COMPLETE. void
@@ -308,8 +299,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F510; Core cryptography: encryption/decryption, key exchange,
@@ -322,16 +312,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_CRYPTO_DECRYPTED_BUFFER_SIZE___32">
             <a
               class="permalink"
               href="#_define_CRYPTO_DECRYPTED_BUFFER_SIZE___32"
-              >#define CRYPTO_DECRYPTED_BUFFER_SIZE 32</a
-            >
+            >#define CRYPTO_DECRYPTED_BUFFER_SIZE 32</a>
           </h2>
           <p class="Pp">
             Definition at line <b>9</b> of file <b>lib/crypto/crypto.c</b>.
@@ -343,8 +331,7 @@
             <a
               class="permalink"
               href="#_define_CRYPTO_ENCRYPTED_BUFFER_SIZE___32"
-              >#define CRYPTO_ENCRYPTED_BUFFER_SIZE 32</a
-            >
+            >#define CRYPTO_ENCRYPTED_BUFFER_SIZE 32</a>
           </h2>
           <p class="Pp">
             Definition at line <b>8</b> of file <b>lib/crypto/crypto.c</b>.
@@ -359,10 +346,8 @@
             <a
               class="permalink"
               href="#_define_CRYPTO_RESULT_STRING_COUNT___(sizeof(g_crypto_result_strings)_/_sizeof(g_crypto_result_strings_0_))"
-              >#define CRYPTO_RESULT_STRING_COUNT
-              (sizeof(g_crypto_result_strings) /
-              sizeof(g_crypto_result_strings[0]))</a
-            >
+            >#define CRYPTO_RESULT_STRING_COUNT (sizeof(g_crypto_result_strings)
+              / sizeof(g_crypto_result_strings[0]))</a>
           </h2>
           <p class="Pp">
             Definition at line <b>602</b> of file <b>lib/crypto/crypto.c</b>.

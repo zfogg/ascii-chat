@@ -1,8 +1,8 @@
 import { Heading } from "@ascii-chat/shared/components";
 import { CodeBlock } from "@ascii-chat/shared/components";
-import { MirrorDemoWidget } from "../../demo";
-import type { DemoOption } from "../../demo";
 import { RenderMode, TextRenderer } from "@ascii-chat/shared/wasm";
+import type { DemoOption } from "../../demo";
+import { MirrorDemoWidget } from "../../demo";
 
 const RENDER_MODE_OPTIONS: DemoOption[] = [
   {
@@ -64,19 +64,17 @@ export default function RenderModesSection() {
 
       <div className="docs-subsection-spacing">
         <p className="docs-paragraph">
-          Control how ASCII characters are rendered to represent brightness.
-          Press <code>r</code> during rendering to cycle through modes.
+          Control how ASCII characters are rendered to represent brightness. Press <code>r</code>{" "}
+          during rendering to cycle through modes.
         </p>
         <CodeBlock language="bash">
-          {
-            "# Foreground (DEFAULT) - colored text on dark background\nascii-chat client --render-mode foreground\n\n# Background - colored background with white text\nascii-chat client --render-mode background\n\n# Half-block - Unicode blocks for 2x vertical resolution\nascii-chat mirror --render-mode half-block\n\n# Short form\nascii-chat mirror -M half-block"
-          }
+          {"# Foreground (DEFAULT) - colored text on dark background\nascii-chat client --render-mode foreground\n\n# Background - colored background with white text\nascii-chat client --render-mode background\n\n# Half-block - Unicode blocks for 2x vertical resolution\nascii-chat mirror --render-mode half-block\n\n# Short form\nascii-chat mirror -M half-block"}
         </CodeBlock>
         <div className="info-box-info mt-3 border-l-4 border-yellow-400">
           <p className="text-gray-300 text-sm">
-            <strong className="text-yellow-300">⌨ Runtime shortcut:</strong>{" "}
-            press <code className="text-yellow-300">r</code> to cycle through
-            foreground, background, and half-block modes while rendering.
+            <strong className="text-yellow-300">⌨ Runtime shortcut:</strong> press{" "}
+            <code className="text-yellow-300">r</code>{" "}
+            to cycle through foreground, background, and half-block modes while rendering.
           </p>
         </div>
         <div className="space-y-2 mt-3">
@@ -86,16 +84,15 @@ export default function RenderModesSection() {
             </Heading>
             <ul className="list-disc list-inside text-gray-300 text-sm space-y-1">
               <li>
-                <strong>foreground (fg):</strong> Classic look, good
-                compatibility. Colored characters on your terminal background.
+                <strong>foreground (fg):</strong>{" "}
+                Classic look, good compatibility. Colored characters on your terminal background.
               </li>
               <li>
-                <strong>background (bg):</strong> Better for light terminals.
-                Colored blocks with white text overlay.
+                <strong>background (bg):</strong> Better for light terminals. Colored blocks with white text overlay.
               </li>
               <li>
-                <strong>half-block:</strong> Double vertical resolution using
-                Unicode ▀▄ blocks. Requires UTF-8 (<code>--utf8 true</code>).
+                <strong>half-block:</strong>{" "}
+                Double vertical resolution using Unicode ▀▄ blocks. Requires UTF-8 (<code>--utf8 true</code>).
               </li>
             </ul>
           </div>
@@ -109,13 +106,11 @@ export default function RenderModesSection() {
           Character Renderer
         </Heading>
         <p className="docs-paragraph">
-          Compare glyph shape matching with brightness-to-palette rendering.
-          Glyph is the default in the CLI and browser renderer.
+          Compare glyph shape matching with brightness-to-palette rendering. Glyph is the default in the CLI and browser
+          renderer.
         </p>
         <CodeBlock language="bash">
-          {
-            "# Glyph matching (default)\nascii-chat mirror --renderer glyph\n\n# Brightness-to-palette rendering\nascii-chat mirror --renderer luminance"
-          }
+          {"# Glyph matching (default)\nascii-chat mirror --renderer glyph\n\n# Brightness-to-palette rendering\nascii-chat mirror --renderer luminance"}
         </CodeBlock>
         <MirrorDemoWidget demoOptions={RENDERER_OPTIONS} />
       </div>
@@ -124,13 +119,11 @@ export default function RenderModesSection() {
           Temporal Stabilization
         </Heading>
         <p className="docs-paragraph">
-          Stabilization reduces character and color flicker between frames and
-          is enabled by default. Turn it off to compare raw frame output.
+          Stabilization reduces character and color flicker between frames and is enabled by default. Turn it off to
+          compare raw frame output.
         </p>
         <CodeBlock language="bash">
-          {
-            "# Stabilization (default)\nascii-chat mirror --stabilize\n\n# Disable stabilization\nascii-chat mirror --stabilize=false"
-          }
+          {"# Stabilization (default)\nascii-chat mirror --stabilize\n\n# Disable stabilization\nascii-chat mirror --stabilize=false"}
         </CodeBlock>
         <MirrorDemoWidget demoOptions={STABILIZE_OPTIONS} />
       </div>

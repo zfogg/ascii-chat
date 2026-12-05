@@ -1,7 +1,8 @@
 /**
  * @file util/aspect_ratio.c
  * @ingroup util
- * @brief 📐 Terminal cell aspect ratio calculations for accurate image dimension scaling
+ * @brief 📐 Terminal cell aspect ratio calculations for accurate image
+ * dimension scaling
  */
 
 #include <ascii-chat/common.h>
@@ -138,8 +139,9 @@ void aspect_ratio2(const ssize_t img_w, const ssize_t img_h, const ssize_t targe
   }
 }
 
-// Calculate the best dimensions to fit an image in a terminal area while preserving aspect ratio
-// Returns the dimensions in characters/pixels (1:1 for our use case with stretch=false)
+// Calculate the best dimensions to fit an image in a terminal area while
+// preserving aspect ratio Returns the dimensions in characters/pixels (1:1 for
+// our use case with stretch=false)
 void calculate_fit_dimensions_pixel(int img_width, int img_height, int max_width, int max_height, int *out_width, int *out_height) {
   if (!out_width || !out_height || img_width <= 0 || img_height <= 0) {
     if (out_width)
@@ -159,20 +161,24 @@ void calculate_fit_dimensions_pixel(int img_width, int img_height, int max_width
   int width_if_fill_h = (int)(((float)max_height * src_aspect) + 0.5f);
   int height_if_fill_h = max_height;
 
-  // log_debug("calculate_fit_dimensions: img %dx%d (aspect %.3f), max %dx%d", img_width, img_height, src_aspect,
+  // log_debug("calculate_fit_dimensions: img %dx%d (aspect %.3f), max %dx%d",
+  // img_width, img_height, src_aspect,
   //           max_width, max_height);
-  // log_debug("  Fill width: %dx%d, Fill height: %dx%d", width_if_fill_w, height_if_fill_w, width_if_fill_h,
+  // log_debug("  Fill width: %dx%d, Fill height: %dx%d", width_if_fill_w,
+  // height_if_fill_w, width_if_fill_h,
   //           height_if_fill_h);
 
   // Choose the option that fits
   if (height_if_fill_w <= max_height) {
     // Filling width fits
-    // log_debug("  Choosing fill width: %dx%d", width_if_fill_w, height_if_fill_w);
+    // log_debug("  Choosing fill width: %dx%d", width_if_fill_w,
+    // height_if_fill_w);
     *out_width = width_if_fill_w;
     *out_height = height_if_fill_w;
   } else {
     // Fill height instead
-    // log_debug("  Choosing fill height: %dx%d", width_if_fill_h, height_if_fill_h);
+    // log_debug("  Choosing fill height: %dx%d", width_if_fill_h,
+    // height_if_fill_h);
     *out_width = width_if_fill_h;
     *out_height = height_if_fill_h;
   }

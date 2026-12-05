@@ -1,7 +1,7 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { expect, type Page, test } from "@playwright/test";
+import { type ChildProcess, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { expect, test, type Page } from "@playwright/test";
 import { getRandomPort, waitForPort } from "./server-fixture";
 
 type CodecProbe = {
@@ -40,10 +40,11 @@ async function probePage(page: Page) {
   } catch (error) {
     if (
       !errors.some((message) => message.includes("ERR_INSUFFICIENT_RESOURCES"))
-    )
+    ) {
       throw new Error(`Could not load handoff probe: ${errors.join("\n")}`, {
         cause: error,
       });
+    }
     await page.reload();
     await page.waitForFunction(() => Boolean(window.handoffProbe), null, {
       timeout: 15_000,
@@ -58,10 +59,8 @@ function artTiles(art: string) {
   const rows = art.split(/\r?\n/);
   return [0, 8].flatMap((y) =>
     [0, 20].map((x) =>
-      Array.from({ length: 8 }, (_, row) =>
-        (rows[y + row] ?? "").padEnd(40, " ").slice(x, x + 20),
-      ).join("\n"),
-    ),
+      Array.from({ length: 8 }, (_, row) => (rows[y + row] ?? "").padEnd(40, " ").slice(x, x + 20)).join("\n")
+    )
   );
 }
 
@@ -71,11 +70,11 @@ function artDistance(left: string, right: string) {
   const ramp = "   ...',;:clodxkO0KXNWM";
   const count = Math.max(left.length, right.length);
   if (!count) return 0;
-  const density = (glyph: string | undefined) =>
-    Math.max(0, ramp.indexOf(glyph ?? " "));
+  const density = (glyph: string | undefined) => Math.max(0, ramp.indexOf(glyph ?? " "));
   let difference = 0;
-  for (let i = 0; i < count; i++)
+  for (let i = 0; i < count; i++) {
     difference += Math.abs(density(left[i]) - density(right[i]));
+  }
   return difference / (count * (ramp.length - 1));
 }
 
@@ -103,12 +102,13 @@ async function measure(
           page.evaluate(
             async ({ blank, index, sent }) => {
               const probe = window.handoffProbe;
-              if (probe.sentVideoPackets <= sent)
+              if (probe.sentVideoPackets <= sent) {
                 await probe.emitPattern(blank, index);
+              }
               return probe.sentVideoPackets;
             },
             { blank, index: index++, sent: before.sent + frame },
-          ),
+          )
         )
         .toBeGreaterThan(before.sent + frame);
     }
@@ -124,8 +124,9 @@ async function measure(
     .poll(async () => {
       rendered = artTiles(await page.evaluate(() => window.handoffProbe.art));
       const distances = rendered.map((art, i) => artDistance(blank[i]!, art));
-      if (tile === undefined)
+      if (tile === undefined) {
         activeTile = distances.indexOf(Math.max(...distances));
+      }
       return distances[activeTile];
     })
     .toBeGreaterThan(0.1);
@@ -145,11 +146,10 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
   test.setTimeout(180_000);
   const root = info.outputPath("peers");
   mkdirSync(root, { recursive: true });
-  const binary =
-    process.env["ASCII_CHAT_TEST_BINARY"] ||
-    path.resolve(
-      "../../build/bin/ascii-chat" +
-        (process.platform === "win32" ? ".exe" : ""),
+  const binary = process.env["ASCII_CHAT_TEST_BINARY"]
+    || path.resolve(
+      "../../build/bin/ascii-chat"
+        + (process.platform === "win32" ? ".exe" : ""),
     );
   expect(existsSync(binary), binary).toBe(true);
   const processes: ChildProcess[] = [];
@@ -180,8 +180,7 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
     processHandle.on("exit", (code, signal) => {
       consoleOutput += `\n${name} exited with ${code ?? signal}`;
     });
-    return () =>
-      (existsSync(log) ? readFileSync(log, "utf8") : "") + consoleOutput;
+    return () => (existsSync(log) ? readFileSync(log, "utf8") : "") + consoleOutput;
   };
   const signalPort = getRandomPort();
   const wsPort = getRandomPort([signalPort]);
@@ -216,8 +215,7 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
     }
     await probePage(host);
     await host.evaluate(
-      (signaling) =>
-        window.handoffProbe.start(true, "", signaling, { manualVideo: true }),
+      (signaling) => window.handoffProbe.start(true, "", signaling, { manualVideo: true }),
       signaling,
     );
     const name = await host.evaluate(() => window.handoffProbe.name);
@@ -292,13 +290,11 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
     await expect
       .poll(
         () => {
-          cliIdentity =
-            cli().match(/Handoff identity=([0-9a-f]{8})/)?.[1] ?? "";
+          cliIdentity = cli().match(/Handoff identity=([0-9a-f]{8})/)?.[1] ?? "";
           return (
-            cliIdentity.length > 0 &&
-            Array.from(cli().matchAll(preparations)).some(
-              ([line, candidate]) =>
-                candidate === cliIdentity && !beforeGuestLeft.has(line),
+            cliIdentity.length > 0
+            && Array.from(cli().matchAll(preparations)).some(
+              ([line, candidate]) => candidate === cliIdentity && !beforeGuestLeft.has(line),
             )
           );
         },
@@ -315,7 +311,8 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
   } finally {
     await guest.close();
     if (!host.isClosed()) await host.close();
-    for (const processHandle of processes)
+    for (const processHandle of processes) {
       if (processHandle.exitCode === null) processHandle.kill();
+    }
   }
 });

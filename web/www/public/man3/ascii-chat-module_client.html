@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>module_client(3)</title>
   </head>
@@ -110,8 +110,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F4BB; Client application for connecting to servers and streaming
@@ -153,8 +152,7 @@
         <p class="Pp"></p>
         <section class="Ss">
           <h2 class="Ss" id="Key_capabilities:">
-            <a class="permalink" href="#Key_capabilities:"
-              >Key capabilities:
+            <a class="permalink" href="#Key_capabilities:">Key capabilities:
             </a>
           </h2>
           <ul class="Bl-bullet">
@@ -246,8 +244,7 @@ protocol_stop_connection();
         <section class="Ss">
           <h2 class="Ss" id="ACDS_Session_Discovery">
             <a class="permalink" href="#ACDS_Session_Discovery"
-              >ACDS Session Discovery</a
-            >
+            >ACDS Session Discovery</a>
           </h2>
           <p class="Pp">
             Instead of connecting via IP addresses, the client can use
@@ -306,8 +303,7 @@ ascii-chat client happy-sunset-ocean --acds-server acds.example.com</pre>
         <section class="Ss">
           <h2 class="Ss" id="Reconnection_Logic">
             <a class="permalink" href="#Reconnection_Logic"
-              >Reconnection Logic</a
-            >
+            >Reconnection Logic</a>
           </h2>
           <p class="Pp">
             The client implements exponential backoff with jitter for
@@ -379,8 +375,8 @@ while (!should_exit()) {
           <p class="Pp"><b>Global State</b>:</p>
           <ul class="Bl-bullet">
             <li>
-              <b>g_should_exit</b
-              ><b>: Atomic boolean for shutdown coordination</b>
+              <b>g_should_exit</b><b>: Atomic boolean for shutdown
+                coordination</b>
             </li>
             <li>g_send_mutex: Global mutex protecting packet transmission</li>
           </ul>
@@ -395,8 +391,7 @@ while (!should_exit()) {
         <section class="Ss">
           <h2 class="Ss" id="Server_Connection_Management">
             <a class="permalink" href="#Server_Connection_Management"
-              >Server Connection Management</a
-            >
+            >Server Connection Management</a>
           </h2>
           <p class="Pp">
             <b>File</b>: <b>src/client/server.c</b>, <b>src/client/server.h</b>
@@ -466,24 +461,24 @@ void server_connection_close();
           <p class="Pp"><b>Packet Types Handled</b>:</p>
           <ul class="Bl-bullet">
             <li>
-              <b>PACKET_TYPE_ASCII_FRAME</b
-              ><b>: ASCII frame from server &#x2192; render to terminal</b>
+              <b>PACKET_TYPE_ASCII_FRAME</b><b>: ASCII frame from server
+                &#x2192; render to terminal</b>
             </li>
             <li>
-              <b>PACKET_TYPE_AUDIO_BATCH</b
-              ><b>: Batched audio samples &#x2192; process for playback</b>
+              <b>PACKET_TYPE_AUDIO_BATCH</b><b>: Batched audio samples &#x2192;
+                process for playback</b>
             </li>
             <li>
-              <b>PACKET_TYPE_PONG</b
-              ><b>: Ping response &#x2192; reset keepalive timeout</b>
+              <b>PACKET_TYPE_PONG</b><b>: Ping response &#x2192; reset keepalive
+                timeout</b>
             </li>
             <li>
-              <b>PACKET_TYPE_CLEAR_CONSOLE</b
-              ><b>: Server command &#x2192; clear terminal</b>
+              <b>PACKET_TYPE_CLEAR_CONSOLE</b><b>: Server command &#x2192; clear
+                terminal</b>
             </li>
             <li>
-              <b>PACKET_TYPE_SERVER_STATE</b
-              ><b>: Server state update &#x2192; log info</b>
+              <b>PACKET_TYPE_SERVER_STATE</b><b>: Server state update &#x2192;
+                log info</b>
             </li>
           </ul>
           <p class="Pp"><b>Data Reception Loop</b>:</p>
@@ -547,16 +542,16 @@ void server_connection_close();
           <p class="Pp"><b>Platform Webcam Support</b>:</p>
           <ul class="Bl-bullet">
             <li>
-              <b>macOS</b>: AVFoundation
-              (<b>lib/video/webcam/macos/webcam_avfoundation.m</b>)
+              <b>macOS</b>: AVFoundation (<b
+              >lib/video/webcam/macos/webcam_avfoundation.m</b>)
             </li>
             <li>
-              <b>Linux</b>: Video4Linux2
-              (<b>lib/video/webcam/linux/webcam_v4l2.c</b>)
+              <b>Linux</b>: Video4Linux2 (<b
+              >lib/video/webcam/linux/webcam_v4l2.c</b>)
             </li>
             <li>
-              <b>Windows</b>: Media Foundation
-              (<b>lib/video/webcam/windows/webcam_mediafoundation.c</b>)
+              <b>Windows</b>: Media Foundation (<b
+              >lib/video/webcam/windows/webcam_mediafoundation.c</b>)
             </li>
           </ul>
           <p class="Pp"><b>Capture Loop</b>:</p>
@@ -727,8 +722,7 @@ void audio_process_received_samples(const float *samples, int num_samples) {
         <section class="Ss">
           <h2 class="Ss" id="Connection_Keepalive">
             <a class="permalink" href="#Connection_Keepalive"
-              >Connection Keepalive</a
-            >
+            >Connection Keepalive</a>
           </h2>
           <p class="Pp">
             <b>File</b>: <b>src/client/keepalive.c</b>,
@@ -782,8 +776,7 @@ while (!should_exit() &amp;&amp; server_connection_is_active()) {
         <section class="Ss">
           <h2 class="Ss" id="Client_Cryptography">
             <a class="permalink" href="#Client_Cryptography"
-              >Client Cryptography</a
-            >
+            >Client Cryptography</a>
           </h2>
           <p class="Pp">
             <b>File</b>: <b>src/client/crypto.c</b>, <b>src/client/crypto.h</b>
@@ -865,8 +858,7 @@ switch (result) {
       <section class="Sh">
         <h1 class="Sh" id="Command-Line_Options">
           <a class="permalink" href="#Command-Line_Options"
-            >Command-Line Options</a
-          >
+          >Command-Line Options</a>
         </h1>
         <p class="Pp"><b>Connection Options</b>:</p>
         <ul class="Bl-bullet">
@@ -957,8 +949,7 @@ switch (result) {
       <section class="Sh">
         <h1 class="Sh" id="Error_Handling_and_Exit_Codes">
           <a class="permalink" href="#Error_Handling_and_Exit_Codes"
-            >Error Handling and Exit Codes</a
-          >
+          >Error Handling and Exit Codes</a>
         </h1>
         <p class="Pp">
           The client uses the standard ascii-chat error code system defined in
@@ -1021,14 +1012,12 @@ switch (result) {
       <section class="Sh">
         <h1 class="Sh" id="Synchronization_and_Thread_Safety">
           <a class="permalink" href="#Synchronization_and_Thread_Safety"
-            >Synchronization and Thread Safety</a
-          >
+          >Synchronization and Thread Safety</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Global_State_Protection">
             <a class="permalink" href="#Global_State_Protection"
-              >Global State Protection</a
-            >
+            >Global State Protection</a>
           </h2>
           <p class="Pp"><b>Global Mutex</b> (g_send_mutex):</p>
           <ul class="Bl-bullet">
@@ -1039,8 +1028,8 @@ switch (result) {
           <p class="Pp"><b>Atomic Flags</b>:</p>
           <ul class="Bl-bullet">
             <li>
-              <b>g_should_exit</b
-              ><b>: Global shutdown coordination (checked by all threads)</b>
+              <b>g_should_exit</b><b>: Global shutdown coordination (checked by
+                all threads)</b>
             </li>
             <li>
               g_connection_active: Connection status (set/checked atomically)
@@ -1069,15 +1058,14 @@ while (!capture_thread_exited()) {
         <section class="Ss">
           <h2 class="Ss" id="Common_Race_Conditions">
             <a class="permalink" href="#Common_Race_Conditions"
-              >Common Race Conditions</a
-            >
+            >Common Race Conditions</a>
           </h2>
           <p class="Pp"><b>Socket FD Race</b>:</p>
           <ul class="Bl-bullet">
             <li><b>Problem</b>: Socket closed while thread tries to send</li>
             <li>
-              <b>Solution</b>: Check <b>server_connection_is_active()</b
-              ><b> before every send</b>
+              <b>Solution</b>: Check <b>server_connection_is_active()</b><b>
+                before every send</b>
             </li>
             <li>
               <b>Solution</b>: Hold g_send_mutex during entire send operation
@@ -1090,8 +1078,8 @@ while (!capture_thread_exited()) {
               simultaneously
             </li>
             <li>
-              <b>Solution</b>: <b>server_connection_lost()</b
-              ><b> uses atomic compare-exchange</b>
+              <b>Solution</b>: <b>server_connection_lost()</b><b>
+                uses atomic compare-exchange</b>
             </li>
             <li><b>Solution</b>: Only first detection triggers reconnection</li>
           </ul>
@@ -1119,8 +1107,8 @@ while (!capture_thread_exited()) {
         <ul class="Bl-bullet">
           <li>Always check <b>should_exit()</b><b> in thread main loops</b></li>
           <li>
-            Always check <b>server_connection_is_active()</b
-            ><b> before sending packets</b>
+            Always check <b>server_connection_is_active()</b><b>
+              before sending packets</b>
           </li>
           <li>Always hold g_send_mutex when calling send_packet_to_server()</li>
           <li>Always wait for thread exit before reconnection</li>
@@ -1140,8 +1128,7 @@ while (!capture_thread_exited()) {
       <section class="Sh">
         <h1 class="Sh" id="Debugging_and_Troubleshooting">
           <a class="permalink" href="#Debugging_and_Troubleshooting"
-            >Debugging and Troubleshooting</a
-          >
+          >Debugging and Troubleshooting</a>
         </h1>
         <p class="Pp"><b>Connection Issues</b>:</p>
         <p class="Pp"></p>
@@ -1187,8 +1174,7 @@ grep &quot;Terminal capabilities&quot; /tmp/caps.log
       <section class="Sh">
         <h1 class="Sh" id="Client_State_Machine">
           <a class="permalink" href="#Client_State_Machine"
-            >Client State Machine</a
-          >
+          >Client State Machine</a>
         </h1>
         <p class="Pp">
           The client implements a robust state machine that handles connection
@@ -1244,8 +1230,7 @@ grep &quot;Terminal capabilities&quot; /tmp/caps.log
         <section class="Ss">
           <h2 class="Ss" id="Session_State_Management">
             <a class="permalink" href="#Session_State_Management"
-              >Session State Management</a
-            >
+            >Session State Management</a>
           </h2>
           <p class="Pp">
             Session state persists across reconnections to maintain coherent
@@ -1269,8 +1254,8 @@ grep &quot;Terminal capabilities&quot; /tmp/caps.log
           <ul class="Bl-bullet">
             <li>reconnect_attempt = 0: First connection attempt</li>
             <li>
-              has_ever_connected = <b>false</b
-              ><b>: No successful connection yet (fresh session)</b>
+              has_ever_connected = <b>false</b><b>: No successful connection yet
+                (fresh session)</b>
             </li>
             <li>
               <b>On connection success</b>: reconnect_attempt = 0 (reset),
@@ -1312,8 +1297,7 @@ grep &quot;Terminal capabilities&quot; /tmp/caps.log
       <section class="Sh">
         <h1 class="Sh" id="Error_Recovery_Patterns">
           <a class="permalink" href="#Error_Recovery_Patterns"
-            >Error Recovery Patterns</a
-          >
+          >Error Recovery Patterns</a>
         </h1>
         <p class="Pp">
           The client implements sophisticated error recovery with distinct
@@ -1322,20 +1306,17 @@ grep &quot;Terminal capabilities&quot; /tmp/caps.log
         <section class="Ss">
           <h2 class="Ss" id="Fatal_Errors_(No_Recovery)">
             <a class="permalink" href="#Fatal_Errors_(No_Recovery)"
-              >Fatal Errors (No Recovery)</a
-            >
+            >Fatal Errors (No Recovery)</a>
           </h2>
           <p class="Pp"><b>Error Codes</b>:</p>
           <ul class="Bl-bullet">
             <li>
-              <b>CONNECTION_ERROR_AUTH_FAILED</b> (-2)<b
-                >: Client authentication rejected by server</b
-              >
+              <b>CONNECTION_ERROR_AUTH_FAILED</b> (-2)<b>: Client authentication
+                rejected by server</b>
             </li>
             <li>
-              <b>CONNECTION_ERROR_HOST_KEY_FAILED</b> (-3)<b
-                >: Server host key verification failed</b
-              >
+              <b>CONNECTION_ERROR_HOST_KEY_FAILED</b> (-3)<b>: Server host key
+                verification failed</b>
             </li>
           </ul>
           <p class="Pp"><b>Recovery Pattern</b>:</p>
@@ -1361,16 +1342,14 @@ grep &quot;Terminal capabilities&quot; /tmp/caps.log
         <section class="Ss">
           <h2 class="Ss" id="Transient_Errors_(With_Recovery)">
             <a class="permalink" href="#Transient_Errors_(With_Recovery)"
-              >Transient Errors (With Recovery)</a
-            >
+            >Transient Errors (With Recovery)</a>
           </h2>
           <p class="Pp"><b>Error Codes</b>:</p>
           <dl class="Bl-tag">
             <dt>&#x2022;</dt>
             <dd>
-              <b>CONNECTION_ERROR_GENERIC</b> (-1)<b
-                >: Network error (connection refused, timeout, DNS failure)</b
-              >
+              <b>CONNECTION_ERROR_GENERIC</b> (-1)<b>: Network error (connection
+                refused, timeout, DNS failure)</b>
             </dd>
           </dl>
           <p class="Pp"><b>Recovery Pattern</b>:</p>
@@ -1409,8 +1388,7 @@ grep &quot;Terminal capabilities&quot; /tmp/caps.log
         <section class="Ss">
           <h2 class="Ss" id="Runtime_Connection_Loss_(With_Recovery)">
             <a class="permalink" href="#Runtime_Connection_Loss_(With_Recovery)"
-              >Runtime Connection Loss (With Recovery)</a
-            >
+            >Runtime Connection Loss (With Recovery)</a>
           </h2>
           <p class="Pp"><b>Detection Triggers</b>:</p>
           <dl class="Bl-tag">
@@ -1457,8 +1435,7 @@ reconnect_attempt++;
         <section class="Ss">
           <h2 class="Ss" id="Resource_Cleanup_Order">
             <a class="permalink" href="#Resource_Cleanup_Order"
-              >Resource Cleanup Order</a
-            >
+            >Resource Cleanup Order</a>
           </h2>
           <p class="Pp">
             <b>Critical</b>: Resources must be cleaned up in reverse
@@ -1520,8 +1497,7 @@ log_destroy();
         <section class="Ss">
           <h2 class="Ss" id="Thread-Safe_Error_Detection">
             <a class="permalink" href="#Thread-Safe_Error_Detection"
-              >Thread-Safe Error Detection</a
-            >
+            >Thread-Safe Error Detection</a>
           </h2>
           <p class="Pp">
             <b>Connection Loss Detection</b> uses atomic operations to prevent
@@ -1556,8 +1532,7 @@ log_destroy();
       <section class="Sh">
         <h1 class="Sh" id="Known_Issues_and_Limitations">
           <a class="permalink" href="#Known_Issues_and_Limitations"
-            >Known Issues and Limitations</a
-          >
+          >Known Issues and Limitations</a>
         </h1>
         <p class="Pp"><b>SSH Key Decryption</b>:</p>
         <ul class="Bl-bullet">

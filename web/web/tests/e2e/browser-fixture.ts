@@ -1,4 +1,4 @@
-import { test as base, type BrowserContext } from "@playwright/test";
+import { type BrowserContext, test as base } from "@playwright/test";
 
 // These checks use local assets and servers. External font/CDN requests can
 // delay document readiness without contributing to the behavior under test.
@@ -6,10 +6,11 @@ export async function blockExternalRequests(context: BrowserContext) {
   await context.route("**/*", (route) => {
     const url = new URL(route.request().url());
     if (
-      ["http:", "https:"].includes(url.protocol) &&
-      !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
-    )
+      ["http:", "https:"].includes(url.protocol)
+      && !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
+    ) {
       return route.abort();
+    }
     return route.continue();
   });
 }

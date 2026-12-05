@@ -9,9 +9,7 @@ export interface CameraRate {
 /** Snap only close measurements; 33 FPS must not be misidentified as 30. */
 export function normalizeCameraFps(rate: number): number {
   const rates = [15, 20, 24, 25, 30, 33, 48, 50, 60, 72, 75, 90, 100, 120, 144];
-  const nearest = rates.reduce((best, value) =>
-    Math.abs(value - rate) < Math.abs(best - rate) ? value : best,
-  );
+  const nearest = rates.reduce((best, value) => Math.abs(value - rate) < Math.abs(best - rate) ? value : best);
   return Math.abs(nearest - rate) <= Math.max(0.5, nearest * 0.01)
     ? nearest
     : Math.max(1, Math.round(rate));
@@ -29,18 +27,20 @@ export class CameraCadence {
     const previous = this.timestamps.at(-1);
     if (previous !== undefined && timestamp === previous) return null;
     if (
-      previous !== undefined &&
-      (timestamp < previous || arrival - this.lastArrival > 250)
+      previous !== undefined
+      && (timestamp < previous || arrival - this.lastArrival > 250)
     ) {
       this.timestamps = [];
       this.confirmations = 0;
     }
     this.lastArrival = arrival;
     this.timestamps.push(timestamp);
-    while (this.timestamps.length > 1 && timestamp - this.timestamps[0]! > 3000)
+    while (this.timestamps.length > 1 && timestamp - this.timestamps[0]! > 3000) {
       this.timestamps.shift();
-    if (timestamp - this.timestamps[0]! < 2000 || arrival < this.nextReport)
+    }
+    if (timestamp - this.timestamps[0]! < 2000 || arrival < this.nextReport) {
       return null;
+    }
     this.nextReport = arrival + 250;
     const intervals = this.timestamps
       .slice(1)
@@ -48,12 +48,13 @@ export class CameraCadence {
       .sort((a, b) => a - b);
     const median = intervals[intervals.length >> 1]!;
     if (
-      median <= 0 ||
-      intervals[Math.floor(intervals.length * 0.75)]! -
-        intervals[Math.floor(intervals.length * 0.25)]! >
-        median * 0.5
-    )
+      median <= 0
+      || intervals[Math.floor(intervals.length * 0.75)]!
+          - intervals[Math.floor(intervals.length * 0.25)]!
+        > median * 0.5
+    ) {
       return null;
+    }
     // USB cameras can alternate between short and long frame intervals. The
     // median describes one interval, while elapsed media time measures FPS.
     const elapsed = timestamp - this.timestamps[0]!;
@@ -118,11 +119,12 @@ export function reportCameraFrame(timestampMilliseconds: number): void {
     normalizeCameraFps(snapshot.advertisedMaximum || observed),
   );
   if (
-    snapshot.observed === observed &&
-    snapshot.limit === limit &&
-    snapshot.configured === configured
-  )
+    snapshot.observed === observed
+    && snapshot.limit === limit
+    && snapshot.configured === configured
+  ) {
     return;
+  }
   publish({ ...snapshot, configured, observed, limit });
 }
 
@@ -151,12 +153,13 @@ export async function preferCameraMaximum(
 ): Promise<void> {
   const maximum = track?.getCapabilities?.().frameRate?.max;
   if (
-    !track ||
-    !maximum ||
-    !track.applyConstraints ||
-    (track.getSettings?.().frameRate ?? 0) + 1 >= maximum
-  )
+    !track
+    || !maximum
+    || !track.applyConstraints
+    || (track.getSettings?.().frameRate ?? 0) + 1 >= maximum
+  ) {
     return;
+  }
   try {
     await track.applyConstraints({
       ...track.getConstraints?.(),

@@ -16,9 +16,9 @@
  * @date February 2026
  */
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <stdbool.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -41,8 +41,9 @@ extern "C" {
  * `sequence` lets readers order entries after the circular buffer wraps.
  */
 typedef struct {
-  char message[SESSION_LOG_LINE_MAX]; ///< Formatted log message (may include ANSI colors)
-  uint64_t sequence;                  ///< Sequence number (monotonic, for ordering)
+  char message[SESSION_LOG_LINE_MAX]; ///< Formatted log message (may include
+                                      ///< ANSI colors)
+  uint64_t sequence; ///< Sequence number (monotonic, for ordering)
 } session_log_entry_t;
 
 /**
@@ -101,7 +102,9 @@ void session_log_buffer_append(session_log_buffer_t *buf, const char *message);
  * @param max_count Maximum number of entries to return
  * @return Number of entries actually copied (may be less than max_count)
  */
-size_t session_log_buffer_get_recent(session_log_buffer_t *buf, session_log_entry_t *out_entries, size_t max_count);
+size_t session_log_buffer_get_recent(session_log_buffer_t *buf,
+                                     session_log_entry_t *out_entries,
+                                     size_t max_count);
 
 #ifdef __cplusplus
 }
