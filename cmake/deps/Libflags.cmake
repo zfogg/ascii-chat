@@ -53,49 +53,12 @@ set(LIBFLAGS_UTF8PROC_SOURCE_DIR ""
 # target instead of creating a second copy in the embedded dependency.
 set(LIBPLATFORM_UTF8PROC_TARGET utf8proc
     CACHE STRING "utf8proc target supplied by ascii-chat" FORCE)
-set(_asciichat_libflags_revision 57517f0b2e062cfc1b839138a14ed96f56f4afb2
+set(_asciichat_libflags_revision 5ba5ceec473807b228652bc0d76359d245ee6219
     CACHE INTERNAL "Pinned libflags revision" FORCE)
 set(_ascii_chat_libflags_source
-    "${ASCIICHAT_DEPS_CACHE_ROOT}/libflags-src-${CMAKE_BUILD_TYPE}-${_asciichat_libflags_revision}"
+    "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libflags"
 )
-if(EXISTS "${_ascii_chat_libflags_source}/CMakeLists.txt")
-  execute_process(
-    COMMAND git -C "${_ascii_chat_libflags_source}" rev-parse HEAD
-    OUTPUT_VARIABLE
-      _asciichat_cached_libflags_revision OUTPUT_STRIP_TRAILING_WHITESPACE
-      ERROR_QUIET
-    RESULT_VARIABLE _asciichat_cached_libflags_result)
-  if(
-    NOT
-    _asciichat_cached_libflags_result
-    EQUAL
-    0
-    OR
-    NOT
-    _asciichat_cached_libflags_revision
-    MATCHES
-    "^${_asciichat_libflags_revision}")
-    message(
-      STATUS
-        "Rejecting stale libflags checkout at ${_ascii_chat_libflags_source}; "
-        "restoring ${_asciichat_libflags_revision}.")
-    file(REMOVE_RECURSE "${_ascii_chat_libflags_source}")
-    set(_asciichat_cached_libflags_revision)
-  endif()
-endif()
-if(EXISTS "${_ascii_chat_libflags_source}/CMakeLists.txt")
-  asciichat_fetchcontent_declare(libflags SOURCE_DIR
-                                 "${_ascii_chat_libflags_source}")
-else()
-  asciichat_fetchcontent_declare(
-    libflags
-    GIT_REPOSITORY
-    https://github.com/zfogg/libflags.git
-    GIT_TAG
-    "${_asciichat_libflags_revision}"
-    SOURCE_DIR
-    "${_ascii_chat_libflags_source}")
-endif()
+asciichat_fetchcontent_declare(libflags SOURCE_DIR "${_ascii_chat_libflags_source}")
 fetchcontent_makeavailable(libflags)
 if(TARGET libflags::libflags)
   set(ASCIICHAT_LIBFLAGS_TARGET libflags::libflags
