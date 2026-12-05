@@ -256,7 +256,7 @@
  * - `--height, -h HEIGHT`: Terminal height (default: auto-detect)
  * - `--color, -c`: Enable color output
  * - `--half-blocks`: Use half-block characters (2x vertical resolution)
- * - \c --palette, \c -P \c PALETTE: ASCII %palette type (standard, blocks, digital, minimal, cool, custom)
+ * - \c --palette, \c -P \c PALETTE: ASCII %palette type (standard, blocks, digital, minimal, cool, braille, custom)
  * - \c --palette-chars, \c -C \c CHARS: Custom %palette characters string
  * - \c --audio, \c -A: Enable %audio capture/playback
  * - `--server-key KEY`: Expected server public key (TOFU)

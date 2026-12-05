@@ -421,7 +421,7 @@ asciichat_error_t parse_palette_option(const char *value_str, options_t *opts) {
     opts->palette_type = PALETTE_CUSTOM;
   } else {
     log_error("Invalid palette '%s'. Valid palettes: standard, blocks, "
-              "digital, minimal, cool, custom",
+              "digital, minimal, cool, braille, custom",
               value_str);
     return ERROR_INVALID_PARAM;
   }

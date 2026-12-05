@@ -427,7 +427,7 @@ bool parse_palette_type(const char *arg, void *dest, char **error_msg) {
     } else {
       safe_snprintf(msg, sizeof(msg),
                     "Invalid palette type '%s'. Valid values: standard, "
-                    "blocks, digital, minimal, cool, custom",
+                    "blocks, digital, minimal, cool, braille, custom",
                     arg);
     }
     *error_msg = platform_strdup(msg);

@@ -119,7 +119,7 @@ ASCIICHAT_API int validate_opt_render_mode(const char *value_str,
  * @param error_msg_size Size of error message buffer
  * @return Parsed palette type enum value on success, -1 on error
  *
- * Valid values: standard, blocks, digital, minimal, cool, custom
+ * Valid values: standard, blocks, digital, minimal, cool, braille, custom
  *
  * @ingroup options
  */

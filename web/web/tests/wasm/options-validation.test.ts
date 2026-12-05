@@ -17,7 +17,7 @@ describe("shared options validation", () => {
   it.each([
     { color_mode: 42 },
     { render_mode: -1 },
-    { palette_type: 7 },
+    { palette_type: 42 },
     { color_filter: 100 },
     { renderer: 2 },
     { audio_source: 4 },

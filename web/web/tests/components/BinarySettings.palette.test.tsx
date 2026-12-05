@@ -1,5 +1,5 @@
 import { HeadingProvider } from "@ascii-chat/shared/components";
-import { defaultGlyphPalette, defaultPalettes } from "@ascii-chat/shared/wasm";
+import { brailleGlyphPalette, defaultGlyphPalette, defaultPalettes } from "@ascii-chat/shared/wasm";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { BinarySettings } from "../../src/components/shared/BinarySettings";
@@ -299,7 +299,7 @@ test("shows preset characters and preserves custom characters when switching pal
       />,
     );
     expect(input.disabled).toBe(true);
-    expect(input.value).toBe(chars);
+    expect(input.value).toBe(palette === "braille" && custom.renderer === "glyph" ? brailleGlyphPalette : chars);
   }
   view.rerender(
     <BinarySettings

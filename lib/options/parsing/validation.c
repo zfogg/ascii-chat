@@ -274,7 +274,7 @@ int validate_opt_palette(const char *value_str, char *error_msg,
     if (error_msg) {
       SAFE_SNPRINTF(error_msg, error_msg_size,
                     "Invalid palette '%s'. Valid palettes: standard, blocks, "
-                    "digital, minimal, cool, custom",
+                    "digital, minimal, cool, braille, custom",
                     value_str);
     }
     return -1;
