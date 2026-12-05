@@ -860,6 +860,11 @@ if(EMSCRIPTEN AND CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
         "-resource-dir=${_wasm_resource_dir}"
         "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include libplatform/atomic.h>")
   endforeach()
+  # Recast parses sources before compilation, including the generated protocol
+  # version header used by the browser ACIP transport.
+  foreach(_target IN LISTS _ascii_wasm_defer_targets)
+    add_dependencies(${_target} generate_version)
+  endforeach()
   recast_targets(${_ascii_wasm_defer_targets})
   # Defer parses headers before compiling, so libsodium's generated headers
   # must exist before any scan or transformation can run on a clean build.
