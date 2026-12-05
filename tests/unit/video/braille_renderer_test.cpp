@@ -51,7 +51,15 @@ TEST_CASE("Glyph shape matching distinguishes the two Braille dot columns", "[un
       const uint8_t value = (i % 8) / 4 == side ? 255 : 0;
       pixels[i] = {value, value, value};
     }
-    return ascii_render_glyph_match(&image, ASCII_COLOR_NONE, simd_cells_backend(), PALETTE_CHARS_BRAILLE_GLYPH);
+    const ascii_render_options_t options = {
+        .kind = ASCII_RENDERER_GLYPH,
+        .color = ASCII_COLOR_NONE,
+        .palette = PALETTE_CHARS_BRAILLE_GLYPH,
+        .backend = &simd_cells_scalar,
+        .background = false,
+        .dither = false,
+    };
+    return ascii_render_image(&image, &options);
   };
   char *left = render_side(0);
   char *right = render_side(1);
