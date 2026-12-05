@@ -83,7 +83,13 @@ RUN mkdir -p /data && chown ascii:ascii /data
 USER ascii
 WORKDIR /home/ascii
 
-EXPOSE 27224 27225 27226 27227 443
+# 27224: ascii-chat TCP and QUIC/WebTransport UDP listener
+# 27225: ACDS discovery service TCP listener
+# 27226: ascii-chat WebSocket listener
+# 27227: ACDS discovery-service WebSocket listener
+# 27228: MCP HTTP listener
+# 443: TLS WebSocket listener
+EXPOSE 27224/tcp 27224/udp 27225/tcp 27226/tcp 27227/tcp 27228/tcp 443/tcp
 
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["--help"]
