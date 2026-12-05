@@ -152,6 +152,7 @@
  * - @ref topic_logging "Logging System" - Level-based logging, rate limiting, file output
  * - @ref topic_options "Options and Configuration" - Command-line parsing and TOML config
  * - @ref topic_config "Configuration" - TOML configuration file management
+ * - @ref third_party_licenses "Third-party licenses" - Generated redistribution notices and license texts
  *
  * @section categories_ui 🖥️ User Interface
  *

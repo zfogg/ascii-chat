@@ -11,6 +11,8 @@
 #   - Install rules for binary, documentation, and optional files
 # =============================================================================
 
+include("${CMAKE_SOURCE_DIR}/cmake/ThirdPartyNotices.cmake")
+
 # =============================================================================
 # Install Required System Libraries
 # =============================================================================
@@ -767,9 +769,15 @@ install(FILES LICENSE.txt
     OPTIONAL
 )
 
-install(FILES "${CMAKE_SOURCE_DIR}/docs/third-party/FFTW-COPYING.txt"
+install(FILES "${ASCIICHAT_THIRD_PARTY_NOTICE_FILE}"
+    DESTINATION share/doc/ascii-chat
+    COMPONENT Runtime
+)
+
+install(DIRECTORY "${ASCIICHAT_THIRD_PARTY_LICENSE_DIR}/"
     DESTINATION share/doc/ascii-chat/third-party
     COMPONENT Runtime
+    FILES_MATCHING
 )
 
 # Install Doxygen HTML documentation (if generated)
