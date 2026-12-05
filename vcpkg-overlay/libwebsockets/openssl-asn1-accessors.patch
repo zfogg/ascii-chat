@@ -1,0 +1,74 @@
+diff --git a/lib/tls/openssl/openssl-x509.c b/lib/tls/openssl/openssl-x509.c
+--- a/lib/tls/openssl/openssl-x509.c
++++ b/lib/tls/openssl/openssl-x509.c
+@@ -39,7 +39,7 @@ lws_tls_openssl_asn1time_to_unix(ASN1_TIME *as)
+ {
+ #if !defined(LWS_PLAT_OPTEE)
+ 
+-	const char *p = (const char *)as->data;
++	const char *p = (const char *)ASN1_STRING_get0_data(as);
+ 	struct tm t;
+ 
+ 	/* [YY]YYMMDDHHMMSSZ */
+@@ -75,19 +75,25 @@
+ #define AUTHORITY_KEYID WOLFSSL_AUTHORITY_KEYID
+ #endif
+ 
++#if OPENSSL_VERSION_NUMBER >= 0x40000000L && !defined(USE_WOLFSSL)
++#define LWS_X509_CONST const
++#else
++#define LWS_X509_CONST
++#endif
++
+ int
+ lws_tls_openssl_cert_info(X509 *x509, enum lws_tls_cert_info type,
+ 			  union lws_tls_cert_info_results *buf, size_t len)
+ {
+ #ifndef USE_WOLFSSL
+ 	const unsigned char *dp;
+-	ASN1_OCTET_STRING *val;
++	LWS_X509_CONST ASN1_OCTET_STRING *val;
+ 	AUTHORITY_KEYID *akid;
+-	X509_EXTENSION *ext;
++	LWS_X509_CONST X509_EXTENSION *ext;
+ 	int tag, xclass, r = 1;
+ 	long xlen, loc;
+ #endif
+-	X509_NAME *xn;
++	LWS_X509_CONST X509_NAME *xn;
+ #if !defined(LWS_PLAT_OPTEE)
+ 	char *p, *p1;
+ 	size_t rl;
+@@ -226,8 +232,8 @@ lws_tls_openssl_cert_info(X509 *x509, enum lws_tls_cert_info type,
+ 		if (!akid || !akid->keyid)
+ 			return 1;
+ 		val = akid->keyid;
+-		dp = (const unsigned char *)val->data;
+-		xlen = val->length;
++		dp = ASN1_STRING_get0_data(val);
++		xlen = ASN1_STRING_length(val);
+ 
+ 		buf->ns.len = (int)xlen;
+ 		if (len < (size_t)buf->ns.len)
+@@ -337,10 +343,10 @@ lws_tls_openssl_cert_info(X509 *x509, enum lws_tls_cert_info type,
+ #if defined(USE_WOLFSSL)
+ 		return 1;
+ #else
+-		dp = (const unsigned char *)val->data;
++		dp = ASN1_STRING_get0_data(val);
+ 
+ 		if (ASN1_get_object(&dp, &xlen,
+-				    &tag, &xclass, val->length) & 0x80)
++				    &tag, &xclass, ASN1_STRING_length(val)) & 0x80)
+ 			return -1;
+ 
+ 		if (tag != V_ASN1_OCTET_STRING) {
+@@ -456,7 +462,7 @@ lws_x509_verify(struct lws_x509_cert *x509, struct lws_x509_cert *trusted,
+ 	int ret;
+ 
+ 	if (common_name) {
+-		X509_NAME *xn = X509_get_subject_name(x509->cert);
++		LWS_X509_CONST X509_NAME *xn = X509_get_subject_name(x509->cert);
+ 		if (!xn)
+ 			return -1;
+ 		X509_NAME_oneline(xn, c, (int)sizeof(c) - 2);

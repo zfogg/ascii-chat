@@ -1,0 +1,11 @@
+diff --git a/Configurations/unix-Makefile.tmpl b/Configurations/unix-Makefile.tmpl
+--- a/Configurations/unix-Makefile.tmpl
++++ b/Configurations/unix-Makefile.tmpl
+@@ -935,6 +935,7 @@ install_dev: install_runtime_libs
+ 		$(SRCDIR)/include/openssl/*.h $(BLDDIR)/include/openssl/*.h
+ 	@$(PERL) $(SRCDIR)/util/mkdir-p.pl "$(DESTDIR)$(libdir)"
+ 	@set -e; for l in $(INSTALL_LIBS); do \
++	    if [ -n "$(INSTALL_SHLIBS)" ]; then continue; fi; \
+ 		fn=`basename $$l`; \
+ 		cp $$l "$(DESTDIR)$(libdir)/$$fn.new"; \
+ 		$(RANLIB) "$(DESTDIR)$(libdir)/$$fn.new"; \
