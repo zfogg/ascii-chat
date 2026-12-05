@@ -1,11 +1,12 @@
 name: Release
+run-name: ${{ github.event_name == 'repository_dispatch' && format('Release {0} {1}', github.event.client_payload.tag, github.event.client_payload.sha) || 'Release' }}
 
 # Manual dispatch may reuse an existing immutable tag after workflow-only fixes.
 
 on:
-  push:
-    tags:
-      - "v*"
+  # Run with the default branch's cache scope and check out the tagged source.
+  repository_dispatch:
+    types: [build-release]
   workflow_dispatch:
     inputs:
       version:
@@ -28,8 +29,6 @@ env:
 
 jobs:
   create-release:
-    # Only run for tagged builds or manual dispatch
-    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -44,14 +43,36 @@ jobs:
           fetch-tags: true # Explicitly fetch tags for version detection
           submodules: false
 
+      - name: Verify and check out the immutable release tag
+        if: github.event_name == 'repository_dispatch'
+        env:
+          RELEASE_TAG: ${{ github.event.client_payload.tag }}
+          RELEASE_SHA: ${{ github.event.client_payload.sha }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ||
+                ! "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Invalid release tag or commit"
+            exit 1
+          fi
+          tag_ref="refs/tags/$RELEASE_TAG"
+          if [[ "$(git cat-file -t "$tag_ref")" != tag ||
+                "$(git rev-parse "${tag_ref}^{commit}")" != "$RELEASE_SHA" ]] ||
+             ! git merge-base --is-ancestor "$RELEASE_SHA" "$GITHUB_SHA"; then
+            echo "::error::Release tag must be annotated and point to the requested commit on the default branch"
+            exit 1
+          fi
+          git checkout --detach "$RELEASE_SHA"
+
       - name: Initialize submodules
         run: git submodule update --init --depth 1
 
       - name: Determine version
         id: version
+        env:
+          DISPATCH_TAG: ${{ github.event.client_payload.tag }}
         run: |
-          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
-            VERSION="${GITHUB_REF#refs/tags/}"
+          if [[ -n "$DISPATCH_TAG" ]]; then
+            VERSION="$DISPATCH_TAG"
             echo "Using tag-derived version: $VERSION"
           elif [[ -n "${{ github.event.inputs.version }}" ]]; then
             VERSION="${{ github.event.inputs.version }}"
@@ -300,7 +321,6 @@ jobs:
 
   package-linux:
     name: Package Linux installers
-    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
     needs: create-release
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
@@ -564,7 +584,6 @@ jobs:
 
   package-macos:
     name: Package macOS installers
-    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
     needs: create-release
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
@@ -823,7 +842,6 @@ jobs:
 
   package-windows:
     name: Package Windows installers (${{ matrix.arch }})
-    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
     needs: [create-release]
     runs-on: ${{ matrix.runner }}
     # Cold vcpkg builds can take over 80 minutes before packaging starts.
@@ -894,21 +912,11 @@ jobs:
         with:
           arch: x64
 
-      - name: Validate CMake dependency cache
+      - name: Report Windows dependency cache status
         shell: pwsh
         run: |
-          $cacheRoot = Join-Path $PWD ".deps-cache\Release"
-          $required = @(
-            (Join-Path $cacheRoot "asciichat_libuv-src\CMakeLists.txt"),
-            (Join-Path $cacheRoot "asciichat_zstd-src\CMakeLists.txt"),
-            (Join-Path $cacheRoot "asciichat_portaudio-src\CMakeLists.txt")
-          )
-          foreach ($path in $required) {
-            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
-              Write-Host "Incomplete CMake dependency cache: missing $path"
-              break
-            }
-          }
+          Write-Host "CMake dependency cache hit: ${{ steps.install-deps.outputs.cmake-cache-hit == 'true' }}"
+          Write-Host "vcpkg cache hit: ${{ steps.install-deps.outputs.vcpkg-cache-hit == 'true' }}"
 
       - name: Configure with CMake
         shell: pwsh
@@ -931,7 +939,7 @@ jobs:
         uses: actions/cache/save@v5
         with:
           path: .vcpkg
-          key: Windows-${{ runner.arch }}-vcpkg-v1-530d2d2-${{ matrix.vcpkg-triplet }}-${{ matrix.vcpkg-static-triplet }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'vcpkg-overlay/**', 'vcpkg-triplets/**') }}
+          key: ${{ steps.install-deps.outputs.vcpkg-cache-key }}
 
       - name: Save CMake dependency cache
         if: success() && steps.install-deps.outputs.cmake-cache-hit != 'true'
@@ -993,13 +1001,6 @@ jobs:
         shell: bash
         run: sccache --show-stats || true
 
-      - name: Save sccache directory
-        if: success()
-        uses: actions/cache/save@v5
-        with:
-          path: ~/AppData/Local/Temp/sccache
-          key: ${{ steps.install-deps.outputs.ccache-key }}
-
       - name: Save build directory
         if: always()
         uses: actions/cache/save@v5
@@ -1054,11 +1055,16 @@ jobs:
 
   publish-release:
     name: Publish verified release
-    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
     needs: [create-release, package-linux, package-macos, package-windows]
     runs-on: ubuntu-latest
 
     steps:
+      - name: Check out tagged source for the release notes
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.create-release.outputs.version }}
+          fetch-depth: 0
+
       - name: Download verified release artifacts
         uses: actions/download-artifact@v4
         with:

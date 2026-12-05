@@ -25,6 +25,8 @@ jobs:
       REPOSITORY: ${{ github.repository }}
       MANUAL_TAG: ${{ inputs.tag }}
       RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+      RUN_EVENT: ${{ github.event.workflow_run.event }}
+      RUN_TITLE: ${{ github.event.workflow_run.display_title }}
     steps:
       - name: Select release
         id: selection
@@ -34,6 +36,13 @@ jobs:
           git -C source remote add origin "https://github.com/$REPOSITORY.git"
           if [[ -n "$MANUAL_TAG" ]]; then
             tag="$MANUAL_TAG"
+          elif [[ "$RUN_EVENT" == repository_dispatch ]]; then
+            if [[ ! "$RUN_TITLE" =~ ^Release\ (v[0-9]+\.[0-9]+\.[0-9]+)\ ([0-9a-f]{40})$ ]]; then
+              echo "::error::Release run is missing its tag and source commit"
+              exit 1
+            fi
+            tag="${BASH_REMATCH[1]}"
+            RUN_SHA="${BASH_REMATCH[2]}"
           else
             [[ -n "$RUN_SHA" ]] || { echo "Release workflow SHA is missing" >&2; exit 1; }
             git -C source fetch --quiet --depth=1 origin "$RUN_SHA"

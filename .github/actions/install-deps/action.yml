@@ -43,12 +43,15 @@ outputs:
   vcpkg-cache-hit:
     description: "Whether the Windows vcpkg cache was hit"
     value: ${{ steps.vcpkg-cache.outputs.cache-hit }}
+  vcpkg-cache-key:
+    description: "Cache key for the pinned vcpkg checkout and binary archives"
+    value: ${{ steps.vcpkg-cache.outputs.cache-primary-key }}
   ccache-key:
     description: "Cache key for the local sccache directory (compatibility output name)"
     value: ${{ steps.cache-keys.outputs.sccache-key || steps.cache-keys-win.outputs.sccache-key }}
   ccache-hit:
     description: "Whether the local sccache directory was hit"
-    value: ${{ steps.sccache-restore-linux.outputs.cache-hit || steps.sccache-restore-macos.outputs.cache-hit || steps.sccache-restore-windows.outputs.cache-hit }}
+    value: ${{ steps.sccache-restore-linux.outputs.cache-hit || steps.sccache-restore-macos.outputs.cache-hit }}
   build-cache-key:
     description: "Cache key for build directory (computed by cache-keys step)"
     value: ${{ steps.cache-keys.outputs.build-cache-key || steps.cache-keys-win.outputs.build-cache-key }}
@@ -217,16 +220,6 @@ runs:
       with:
         path: ~/.cache/sccache
         # Use computed key from cache-keys step (github.ref_name not available in composite actions)
-        key: ${{ steps.cache-keys.outputs.sccache-key || steps.cache-keys-win.outputs.sccache-key }}
-        restore-keys: |
-          ${{ runner.os }}-${{ runner.arch }}-sccache-v1-
-
-    - name: Restore sccache directory (Windows)
-      id: sccache-restore-windows
-      if: inputs.os == 'windows'
-      uses: actions/cache/restore@v5
-      with:
-        path: ~/AppData/Local/Temp/sccache
         key: ${{ steps.cache-keys.outputs.sccache-key || steps.cache-keys-win.outputs.sccache-key }}
         restore-keys: |
           ${{ runner.os }}-${{ runner.arch }}-sccache-v1-
@@ -822,7 +815,7 @@ runs:
       uses: actions/cache/restore@v5
       with:
         path: .vcpkg
-        key: Windows-${{ runner.arch }}-vcpkg-v1-530d2d2-${{ inputs.vcpkg-triplet }}-${{ inputs.vcpkg-static-triplet }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'vcpkg-overlay/**', 'vcpkg-triplets/**') }}
+        key: Windows-${{ runner.arch }}-vcpkg-v2-530d2d2-${{ inputs.vcpkg-triplet }}-${{ inputs.vcpkg-static-triplet }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'vcpkg-overlay/**', 'vcpkg-triplets/**') }}
 
     - name: Setup vcpkg (Windows)
       if: inputs.os == 'windows'
@@ -849,9 +842,11 @@ runs:
         if ($LASTEXITCODE -ne 0) { throw "Could not bootstrap vcpkg" }
 
         # CMake installs the manifest into its configured build directory.
-        # A separate checkout-root install bypasses the restored build cache.
-
-        # Set VCPKG_ROOT for CMake
+        # Store binary packages with the checkout so another configure can
+        # restore them into its own manifest install directory.
+        $archives = Join-Path $vcpkgDir "archives"
+        New-Item -ItemType Directory -Force -Path $archives | Out-Null
+        Add-Content -Path $env:GITHUB_ENV -Value "VCPKG_DEFAULT_BINARY_CACHE=$archives"
         Add-Content -Path $env:GITHUB_ENV -Value "VCPKG_ROOT=$vcpkgDir"
         Add-Content -Path $env:GITHUB_PATH -Value "$vcpkgDir"
 
