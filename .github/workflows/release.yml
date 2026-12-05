@@ -826,7 +826,8 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
     needs: [create-release]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 90
+    # Cold vcpkg builds can take over 80 minutes before packaging starts.
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
