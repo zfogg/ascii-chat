@@ -470,13 +470,13 @@ paru -S libasciichat     # Stable release
 paru -S libasciichat-git # Latest from git
 ```
 
-The library headers, static and shared libraries, and API documentation are included. Installation also provides CMake config files (`asciichatConfig.cmake`) and pkg-config metadata (`libasciichat.pc`) for integration into your own projects.
+The SDK includes library headers, library artifacts, and API documentation. Installation also provides CMake config files (`ascii-chatConfig.cmake`) and pkg-config metadata (`libasciichat.pc`) for integration into your own projects.
 
 **Using libasciichat in your CMake project:**
 
 ```cmake
-find_package(asciichat REQUIRED)
-target_link_libraries(your_project asciichat::asciichat)
+find_package(ascii-chat CONFIG REQUIRED COMPONENTS static)
+target_link_libraries(your_project PRIVATE ascii-chat::static)
 ```
 
 **Using libasciichat with pkg-config:**

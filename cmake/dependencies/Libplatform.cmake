@@ -41,6 +41,16 @@ set(_ascii_chat_libplatform_source
 set(_ascii_chat_libplatform_build
     "${ASCIICHAT_DEPS_CACHE_DIR}/build/libplatform")
 if(NOT TARGET libplatform)
+  if(APPLE)
+    include("${_ascii_chat_repo_root}/cmake/utils/Patching.cmake")
+    apply_patch(
+      TARGET_DIR "${_ascii_chat_libplatform_source}"
+      PATCH_FILE
+      "${_ascii_chat_repo_root}/cmake/deps/patches/libplatform-0-fix-apple-ca-guard.patch"
+      PATCH_NUM 0
+      DESCRIPTION "Select the desktop CA loader with Apple target macros"
+      ASSUME_UNCHANGED lib/posix/system.c)
+  endif()
   set(LIBPLATFORM_PRIVATE_LINK_LIBRARIES "")
   foreach(_platform_dependency IN ITEMS asciichat-libexecinfo
           asciichat-fontconfig)

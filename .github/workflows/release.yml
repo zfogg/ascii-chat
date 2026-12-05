@@ -709,7 +709,7 @@ jobs:
             exit 1
           fi
 
-      - name: Verify macOS development package contains the static library
+      - name: Link and run consumers of the macOS development package
         shell: bash
         run: |
           version="${{ needs.create-release.outputs.version }}"
@@ -720,14 +720,21 @@ jobs:
             echo "::error::Missing development archive: $archive"
             exit 1
           fi
-          listing="$(mktemp)"
-          trap 'rm -f "$listing"' EXIT
-          tar -tzf "$archive" > "$listing"
-          if ! grep -Eq '(^|/)libasciichat\.a$' "$listing"; then
-            echo "::error::Development archive does not contain static libasciichat.a"
-            exit 1
-          fi
-          echo "Verified static libasciichat.a in $archive"
+          check_dir="$(mktemp -d)"
+          trap 'rm -rf "$check_dir"' EXIT
+          sdk="$check_dir/sdk"
+          mkdir "$sdk"
+          tar -xzf "$archive" -C "$sdk"
+          test -f "$sdk/lib/libasciichat.a"
+          test ! -e "$sdk/lib/cmake/asciichat"
+          cmake -S tests/cmake/installed-sdk -B "$check_dir/build" -G Ninja \
+            -DCMAKE_PREFIX_PATH="$sdk" -DSDK_COMPONENT=static
+          cmake --build "$check_dir/build"
+          ctest --test-dir "$check_dir/build" --output-on-failure
+          make -C tests/cmake/installed-sdk \
+            PKG_CONFIG_FILE="$sdk/lib/pkgconfig/libasciichat.pc" OUTPUT="$check_dir/pc-consumer"
+          make -C tests/cmake/installed-sdk \
+            PKG_CONFIG_FILE="$sdk/lib/pkgconfig/libasciichat-static.pc" OUTPUT="$check_dir/pc-static-consumer"
 
       - name: Print sccache stats
         if: success()

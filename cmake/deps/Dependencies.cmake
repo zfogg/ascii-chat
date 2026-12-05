@@ -38,6 +38,11 @@
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Vcpkg.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/utils/SourceDependency.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/utils/MuslToolchainTarget.cmake)
+set(ASCIICHAT_MACOS_STATIC_SDK OFF)
+if(APPLE AND NOT PLATFORM_IOS AND NOT BUILD_SHARED_LIBS
+   AND CMAKE_BUILD_TYPE STREQUAL "Release")
+  set(ASCIICHAT_MACOS_STATIC_SDK ON)
+endif()
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Libuv.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Utf8proc.cmake)
 

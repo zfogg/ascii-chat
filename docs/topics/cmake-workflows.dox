@@ -53,19 +53,20 @@
  * ## Installed SDK
  *
  * Build `static-lib` and/or `shared-lib`, then install the Development component.
- * Both `find_package(asciichat CONFIG REQUIRED)` and
- * `find_package(ascii-chat CONFIG REQUIRED)` are supported. The package version
+ * Use `find_package(ascii-chat CONFIG REQUIRED)`. The package version
  * tracks the library ABI (`lib/v*`), independently of the executable's version.
  * For the current 0.x ABI, version compatibility is restricted to the same minor.
  *
  * Use `COMPONENTS shared` or `COMPONENTS static` to require a particular variant.
- * The targets are `asciichat::shared` and `asciichat::static`, with the existing
- * `ascii-chat::*` spellings retained. `asciichat::asciichat` selects an available
- * shared library first. A shared-only consumer does not resolve static link
+ * Link the corresponding `ascii-chat::shared` or `ascii-chat::static` target.
+ * A shared-only consumer does not resolve static link
  * requirements. Archives built with IPO propagate Clang ThinLTO linker options (including LLD on Linux).
  * Static consumers need pkg-config and the required development
  * packages; missing dependencies fail during configuration. Config files and
  * selected source-built support libraries relocate with the installed prefix.
+ * The static macOS SDK includes its source-built dependencies and the ICU
+ * archives used for the build. Use `pkg-config --cflags --libs libasciichat-static`
+ * for the archive and its remaining system link requirements on macOS.
  * Include SDK headers as `<ascii-chat/...>` from the installed `include` root.
  * The discovery database and telemetry integration are implementation details
  * kept in the source tree. The installed-SDK smoke project compiles the logging

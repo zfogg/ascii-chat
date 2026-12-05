@@ -40,19 +40,17 @@ if(
     endif()
     return()
   endif()
-  # Try CMake config first, then fall back to pkg-config
-  find_package(libwebsockets QUIET CONFIG)
-  if(NOT libwebsockets_FOUND)
+  # Homebrew's CMake config adds its include paths to the entire directory.
+  # Use the scoped pkg-config target when building the macOS release SDK so
+  # installed headers cannot shadow the bundled source headers.
+  if(NOT ASCIICHAT_MACOS_STATIC_SDK)
+    find_package(libwebsockets QUIET CONFIG)
+  endif()
+  if(ASCIICHAT_MACOS_STATIC_SDK OR NOT libwebsockets_FOUND)
     include(FindPkgConfig)
-    pkg_check_modules(libwebsockets REQUIRED libwebsockets)
+    pkg_check_modules(libwebsockets REQUIRED IMPORTED_TARGET libwebsockets)
     if(NOT TARGET libwebsockets::libwebsockets)
-      add_library(libwebsockets::libwebsockets INTERFACE IMPORTED)
-      target_include_directories(
-        libwebsockets::libwebsockets
-        INTERFACE ${libwebsockets_INCLUDE_DIRS})
-      target_link_libraries(
-        libwebsockets::libwebsockets
-        INTERFACE ${libwebsockets_LIBRARIES})
+      add_library(libwebsockets::libwebsockets ALIAS PkgConfig::libwebsockets)
     endif()
   endif()
   message(

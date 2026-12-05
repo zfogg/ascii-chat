@@ -1,7 +1,9 @@
 # Prefer package targets; source builds use the same upstream target graph.
 set(ASCIICHAT_WEBRTC_RUNTIME_DLLS ""
     CACHE INTERNAL "WebRTC sanitizer runtime" FORCE)
-if(NOT (USE_MUSL OR PLATFORM_IOS OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE))
+# The macOS release SDK carries the complete libdatachannel archive graph.
+if(NOT (USE_MUSL OR PLATFORM_IOS OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE
+        OR ASCIICHAT_MACOS_STATIC_SDK))
   find_package(LibDataChannel QUIET CONFIG)
   if(TARGET LibDataChannel::LibDataChannel)
     # ASan uses the release CRT; do not load the debug C++ CRT via WebRTC.

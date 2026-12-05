@@ -1,0 +1,74 @@
+# Build the installed archive with the source-built libraries used by the
+# native linker. Keep the in-tree archive separate so its callers can still
+# choose dependencies through their CMake targets.
+function(_asciichat_mark_sdk_archives directory)
+  get_property(_targets DIRECTORY "${directory}" PROPERTY BUILDSYSTEM_TARGETS)
+  foreach(_target IN LISTS _targets)
+    get_target_property(_type "${_target}" TYPE)
+    if(_type STREQUAL "STATIC_LIBRARY")
+      set_property(
+        TARGET "${_target}" PROPERTY INTERFACE_ASCIICHAT_SDK_ARCHIVES
+        "$<TARGET_FILE:${_target}>")
+    endif()
+  endforeach()
+  get_property(_children DIRECTORY "${directory}" PROPERTY SUBDIRECTORIES)
+  foreach(_child IN LISTS _children)
+    _asciichat_mark_sdk_archives("${_child}")
+  endforeach()
+endfunction()
+
+_asciichat_mark_sdk_archives("${CMAKE_SOURCE_DIR}")
+foreach(_target IN ITEMS asciichat-bearssl-archive asciichat-rnnoise
+                         asciichat-ngtcp2 asciichat-ngtcp2-crypto asciichat-nghttp3)
+  if(TARGET "${_target}")
+    get_target_property(_type "${_target}" TYPE)
+    if(_type STREQUAL "STATIC_LIBRARY")
+      set_property(
+        TARGET "${_target}" PROPERTY INTERFACE_ASCIICHAT_SDK_ARCHIVES
+        "$<TARGET_FILE:${_target}>")
+    endif()
+  endif()
+endforeach()
+
+add_library(ascii-chat-sdk-dependencies INTERFACE)
+target_link_libraries(
+  ascii-chat-sdk-dependencies
+  INTERFACE ascii-chat-static ascii-chat-lib)
+set_property(
+  TARGET ascii-chat-sdk-dependencies
+  PROPERTY TRANSITIVE_LINK_PROPERTIES ASCIICHAT_SDK_ARCHIVES)
+set(_sdk_archives
+    "$<TARGET_PROPERTY:ascii-chat-sdk-dependencies,INTERFACE_ASCIICHAT_SDK_ARCHIVES>")
+
+# ICU renames its C symbols by ABI version. Keep the exact archives chosen
+# during compilation so another installed ICU version can coexist.
+list(APPEND _sdk_archives "$<TARGET_FILE:ICU::uc>" "$<TARGET_FILE:ICU::data>")
+if(NATPMP_LIBRARY)
+  list(APPEND _sdk_archives "${NATPMP_LIBRARY}")
+endif()
+set(_sdk_archives "$<REMOVE_DUPLICATES:${_sdk_archives}>")
+
+set(_sdk_library_dir "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/sdk")
+set(_sdk_static_archive "${_sdk_library_dir}/libasciichat.a")
+# Bundled archives can contain LLVM bitcode. Use the archiver from the
+# selected toolchain so its bitcode reader matches the compiler.
+get_filename_component(_sdk_archiver_dir "${CMAKE_AR}" DIRECTORY)
+find_program(_sdk_libtool NAMES llvm-libtool-darwin
+             PATHS "${_sdk_archiver_dir}" NO_DEFAULT_PATH)
+if(NOT _sdk_libtool)
+  set(_sdk_libtool /usr/bin/libtool)
+endif()
+add_custom_command(
+  OUTPUT "${_sdk_static_archive}"
+  COMMAND "${CMAKE_COMMAND}" -E make_directory "${_sdk_library_dir}"
+  COMMAND "${_sdk_libtool}" -static -o "${_sdk_static_archive}.tmp"
+          "$<TARGET_FILE:ascii-chat-static-lib>" "${_sdk_archives}"
+  COMMAND "${CMAKE_COMMAND}" -E rename "${_sdk_static_archive}.tmp"
+          "${_sdk_static_archive}"
+  DEPENDS build-ascii-chat-static-lib "$<TARGET_FILE:ascii-chat-static-lib>"
+          "${_sdk_archives}" "${CMAKE_CURRENT_LIST_FILE}"
+  COMMAND_EXPAND_LISTS
+  VERBATIM
+  COMMENT "Merging the macOS SDK and its bundled static dependencies")
+add_custom_target(ascii-chat-macos-sdk ALL DEPENDS "${_sdk_static_archive}")
+add_dependencies(static-lib ascii-chat-macos-sdk)

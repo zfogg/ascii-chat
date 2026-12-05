@@ -169,9 +169,14 @@ else()
   # Unix/macOS Library Installation
   # =============================================================================
 
+  set(_sdk_static_archive "${CMAKE_BINARY_DIR}/lib/libasciichat.a")
+  if(ASCIICHAT_MACOS_STATIC_SDK)
+    include("${CMAKE_CURRENT_LIST_DIR}/MacOSStaticSDK.cmake")
+  endif()
+
   # Always install static library if it was generated
   install(
-    FILES "${CMAKE_BINARY_DIR}/lib/libasciichat.a"
+    FILES "${_sdk_static_archive}"
     DESTINATION lib
     COMPONENT Development
     OPTIONAL)
@@ -315,8 +320,41 @@ install(
   FILES_MATCHING
   PATTERN "*.h")
 
-# Install pkg-config files for both shared and static libraries
-if(CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$")
+set(ASCIICHAT_SDK_ENABLE_IPO "${ASCIICHAT_ENABLE_IPO}")
+# A static-only SDK needs the same link requirements under either module name.
+if(ASCIICHAT_MACOS_STATIC_SDK)
+  if(DEFINED CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE)
+    set(ASCIICHAT_SDK_ENABLE_IPO "${CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE}")
+  endif()
+  set(ASCIICHAT_MACOS_SDK_MODULES
+      libsodium libzstd portaudio-2.0 opus libpcre2-8 sqlite3 libuv libavformat
+      libavcodec libavutil libswscale libswresample miniupnpc libwebsockets
+      fftw3 fftw3f fontconfig freetype2 openssl zlib libnghttp2
+      absl_base absl_strings)
+  if(USE_MIMALLOC)
+    list(APPEND ASCIICHAT_MACOS_SDK_MODULES mimalloc)
+  endif()
+  set(ASCIICHAT_MACOS_SDK_FRAMEWORKS
+      Foundation AppKit AVFoundation CoreFoundation CoreMedia CoreVideo
+      CoreAudio AudioUnit AudioToolbox CoreServices IOKit Security
+      SystemConfiguration)
+  string(JOIN ", " ASCIICHAT_MACOS_SDK_REQUIRES ${ASCIICHAT_MACOS_SDK_MODULES})
+  set(ASCIICHAT_MACOS_SDK_PC_LIBS "-lc++ -lm")
+  if(ASCIICHAT_SDK_ENABLE_IPO)
+    string(APPEND ASCIICHAT_MACOS_SDK_PC_LIBS " -flto=thin -fuse-ld=lld")
+  endif()
+  foreach(_framework IN LISTS ASCIICHAT_MACOS_SDK_FRAMEWORKS)
+    string(APPEND ASCIICHAT_MACOS_SDK_PC_LIBS " -framework ${_framework}")
+  endforeach()
+  foreach(_module IN ITEMS libasciichat libasciichat-static)
+    configure_file(
+      "${CMAKE_SOURCE_DIR}/lib/pkgconfig/libasciichat-macos.pc.in"
+      "${CMAKE_BINARY_DIR}/lib/pkgconfig/${_module}.pc" @ONLY)
+    install(
+      FILES "${CMAKE_BINARY_DIR}/lib/pkgconfig/${_module}.pc"
+      DESTINATION lib/pkgconfig COMPONENT Development)
+  endforeach()
+elseif(CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$")
   # Configure shared library .pc file (simple - no transitive deps needed)
   configure_file(
     "${CMAKE_SOURCE_DIR}/lib/pkgconfig/libasciichat.pc.in"
@@ -370,7 +408,7 @@ if(CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$")
   )
 endif()
 
-# Install discoverable, relocatable CMake configs for both public package names.
+# Install the relocatable ascii-chat CMake package.
 include(CMakePackageConfigHelpers)
 set(ASCIICHAT_SDK_RUNTIME_PATHS "${CMAKE_BUILD_RPATH}")
 list(REMOVE_ITEM ASCIICHAT_SDK_RUNTIME_PATHS "${CMAKE_BINARY_DIR}"
@@ -379,10 +417,6 @@ configure_package_config_file(
   "${CMAKE_SOURCE_DIR}/lib/cmake/ascii-chatConfig.cmake.in"
   "${CMAKE_BINARY_DIR}/lib/cmake/ascii-chatConfig.cmake"
   INSTALL_DESTINATION lib/cmake/ascii-chat)
-configure_file(
-  "${CMAKE_SOURCE_DIR}/lib/cmake/asciichatConfig.cmake.in"
-  "${CMAKE_BINARY_DIR}/lib/cmake/asciichatConfig.cmake"
-  @ONLY)
 if(ASCIICHAT_LIB_VERSION_MAJOR EQUAL 0)
   set(_sdk_compatibility SameMinorVersion)
 else()
@@ -396,15 +430,6 @@ install(
   FILES "${CMAKE_BINARY_DIR}/lib/cmake/ascii-chatConfig.cmake"
   "${CMAKE_BINARY_DIR}/lib/cmake/ascii-chatConfigVersion.cmake"
   DESTINATION lib/cmake/ascii-chat
-  COMPONENT Development)
-install(
-  FILES "${CMAKE_BINARY_DIR}/lib/cmake/asciichatConfig.cmake"
-  DESTINATION lib/cmake/asciichat
-  COMPONENT Development)
-install(
-  FILES "${CMAKE_BINARY_DIR}/lib/cmake/ascii-chatConfigVersion.cmake"
-  DESTINATION lib/cmake/asciichat
-  RENAME asciichatConfigVersion.cmake
   COMPONENT Development)
 
 # Include the selected small source-built libraries when no installed package

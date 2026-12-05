@@ -11,6 +11,7 @@ class Libasciichat < Formula
     sha256 "{{ .Env.LIB_MAC_X64_SHA256 }}"
   end
 
+  depends_on "abseil"
   depends_on "ffmpeg"
   depends_on "fftw"
   depends_on "fontconfig"
@@ -19,6 +20,7 @@ class Libasciichat < Formula
   depends_on "libde265"
   depends_on "libpng"
   depends_on "libsodium"
+  depends_on "libuv"
   depends_on "libwebsockets"
   depends_on "mimalloc"
   depends_on "miniupnpc"
