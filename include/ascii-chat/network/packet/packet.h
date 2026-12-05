@@ -449,6 +449,8 @@ typedef enum {
   PACKET_TYPE_CLEAR_CONSOLE = 5007,
   /** @brief Server sends current state to clients */
   PACKET_TYPE_SERVER_STATE = 5008,
+  /** @brief Server advises a sender of the required upload sampling size */
+  PACKET_TYPE_VIDEO_UPLOAD_TARGET = 5009,
 
   // ============================================================================
   // Discovery Service Protocol (ACDS) (Types 6000+)
@@ -1058,6 +1060,16 @@ PACKED_ATTR /** @endcond */ audio_batch_packet_t;
  *
  * Bitmask flags for client capabilities in multi-user protocol.
  */
+/* Optional upload sizing advertised in terminal_capabilities_packet_t.capabilities. */
+#define ACIP_CAP_VIDEO_UPLOAD_TARGET UINT32_C(0x80000000)
+
+/** Reliable upload target. All fields are big endian. A zero pair clears the target. */
+typedef struct {
+  uint32_t width;  ///< Horizontal sampling pixels.
+  uint32_t height; ///< Vertical sampling pixels.
+  uint32_t fit;    ///< 0 for contain (grid tiles), 1 for cover (single source).
+} video_upload_target_packet_t;
+
 #define CLIENT_CAP_VIDEO 0x01 /**< @brief Client can send/receive video */
 #define CLIENT_CAP_AUDIO 0x02 /**< @brief Client can send/receive audio */
 #define CLIENT_CAP_COLOR 0x04 /**< @brief Client supports color rendering */

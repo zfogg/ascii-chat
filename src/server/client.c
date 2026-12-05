@@ -831,6 +831,12 @@ asciichat_error_t server_dispatch_packet(client_info_t *client,
                                          size_t length) {
   if (type == PACKET_TYPE_ACIP_SETTINGS_SYNC)
     return handle_runtime_settings(client, data, length);
+  // A visual datagram can arrive after the reliable STREAM_STOP.
+  if ((type == PACKET_TYPE_IMAGE_FRAME || type == PACKET_TYPE_IMAGE_FRAME_H264 ||
+       type == PACKET_TYPE_IMAGE_FRAME_H265) &&
+      atomic_load_bool(&client->supports_video_upload_target) &&
+      atomic_load_bool(&client->video_upload_stopped))
+    return ASCIICHAT_OK;
   return acip_handle_server_packet(client->transport, type, data, length,
                                    client, &g_acip_server_callbacks);
 }

@@ -86,6 +86,9 @@ typedef struct client_info {
   ascii_stabilizer_t render_stabilizer;
   acip_render_settings_t render_settings;
   terminal_capabilities_t terminal_caps;
+  atomic_t video_upload_stopped; ///< Explicit STREAM_STOP received on this connection.
+  atomic_t supports_video_upload_target; ///< Peer opted into upload sizing.
+  uint64_t last_video_upload_target;     ///< Last target queued, under send_mutex.
   bool has_terminal_caps; // Whether we've received terminal capabilities from
                           // this client
 

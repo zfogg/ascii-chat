@@ -133,6 +133,22 @@
  * @see src/client/protocol.h
  * @see @ref topic_client "Client Overview"
  *
+ * @section video_upload_target Server-directed video upload sizing
+ *
+ * Native clients advertise ACIP_CAP_VIDEO_UPLOAD_TARGET in the terminal capability
+ * word. The standalone server periodically combines its active viewers’ sampling
+ * demands and reliably sends VIDEO_UPLOAD_TARGET to clients that advertise support.
+ * The 12-byte payload contains big-endian 32-bit width, height, and fit fields.
+ * Fit is zero for grid containment and one for single-source cover. A zero target
+ * clears the previous advice. The session starts without a target.
+ *
+ * A sender takes one target snapshot per RGB24 frame and preserves source aspect
+ * ratio. This happens before raw packet compression or H.264/HEVC encoding. Encoded
+ * dimensions still obey the codec and decoder constraints. Each media packet carries
+ * its actual dimensions. The server can compose a frame during a viewport change
+ * using those dimensions, and codec resolution changes start with a keyframe.
+ * Older peers, browser uploads and local mirror rendering use their existing paths.
+ *
  * @section discovery_video Discovery upload codecs
  *
  * ACIP 2.4 requires a discovery host to announce a nonzero VIDEO_CODEC_CAP_*

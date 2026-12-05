@@ -239,6 +239,10 @@ static asciichat_error_t packet_validate_header(const packet_header_t *header,
                        "Invalid ping/pong packet size: %u", len);
     }
     break;
+  case PACKET_TYPE_VIDEO_UPLOAD_TARGET:
+    if (len != sizeof(video_upload_target_packet_t))
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid video upload target length: %u", len);
+    break;
   case PACKET_TYPE_CLIENT_CAPABILITIES:
     // Client capabilities packet can be empty or contain capability data
     if (len > 1024) { // Reasonable limit for capability data

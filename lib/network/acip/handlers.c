@@ -25,6 +25,7 @@
 #include <ascii-chat/network/packet/parsing.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/overflow.h>
+#include <ascii-chat/video/rgba/image.h>
 #include <string.h>
 
 // =============================================================================
@@ -235,7 +236,19 @@ acip_handle_client_packet(acip_transport_t *transport, packet_type_t type,
   if (!transport || !callbacks) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport or callbacks");
   }
-  (void)transport;
+  if (type == PACKET_TYPE_VIDEO_UPLOAD_TARGET) {
+    if (!payload || payload_len != sizeof(video_upload_target_packet_t))
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid video upload target length");
+    video_upload_target_packet_t target;
+    memcpy(&target, payload, sizeof(target));
+    uint32_t width = NET_TO_HOST_U32(target.width);
+    uint32_t height = NET_TO_HOST_U32(target.height);
+    uint32_t fit = NET_TO_HOST_U32(target.fit);
+    if (width > IMAGE_MAX_WIDTH || height > IMAGE_MAX_HEIGHT || fit > 1 || (width == 0) != (height == 0) || (!width && fit))
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid video upload target dimensions or fit");
+    atomic_store_u64(&transport->video_upload_target, ((uint64_t)fit << 32) | ((uint64_t)width << 16) | height);
+    return ASCIICHAT_OK;
+  }
 
   // ACDS broadcasts participant lifecycle notifications to peers. The generic
   // client callback set does not expose them, so ignore them while keeping the
@@ -830,6 +843,8 @@ const char *acip_packet_type_name(uint16_t type) {
     return "CLEAR_CONSOLE";
   case PACKET_TYPE_SERVER_STATE:
     return "SERVER_STATE";
+  case PACKET_TYPE_VIDEO_UPLOAD_TARGET:
+    return "VIDEO_UPLOAD_TARGET";
   case PACKET_TYPE_ACIP_SESSION_CREATE:
     return "ACIP_SESSION_CREATE";
   case PACKET_TYPE_ACIP_SESSION_CREATED:

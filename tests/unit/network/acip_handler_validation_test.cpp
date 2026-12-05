@@ -1,3 +1,9 @@
+#include <stdatomic.h>
+#include <ascii-chat/network/acip/client.h>
+#include <ascii-chat/video/h265/encoder.h>
+#include <catch2/generators/catch_generators.hpp>
+#include <memory>
+#include <vector>
 #include <ascii-chat/network/acip/acds_server.h>
 #include <ascii-chat/network/acip/handlers.h>
 #include <ascii-chat/util/endian.h>
@@ -445,4 +451,102 @@ TEST_CASE("acip_handlers/session_create_participant_and_key_boundaries",
   req.total_keys = MAX_SESSION_KEYS;
   req.key_index = MAX_SESSION_KEYS;
   REQUIRE((acip_server_validate_session_create(&req)) == (ERROR_INVALID_PARAM));
+}
+
+struct upload_record {
+  packet_type_t type;
+  std::vector<uint8_t> data;
+};
+struct upload_observation {
+  std::vector<upload_record> packets;
+};
+
+static asciichat_error_t capture_upload(acip_transport_t *transport,
+                                        const void *data, size_t length) {
+  if (length < sizeof(packet_header_t))
+    return ERROR_NETWORK_SIZE;
+  packet_header_t header;
+  memcpy(&header, data, sizeof(header));
+  const auto *bytes = static_cast<const uint8_t *>(data);
+  auto *seen = static_cast<upload_observation *>(transport->user_data);
+  seen->packets.push_back({static_cast<packet_type_t>(NET_TO_HOST_U16(header.type)),
+                         {bytes + sizeof(header), bytes + length}});
+  return ASCIICHAT_OK;
+}
+
+static const acip_transport_methods_t upload_methods = {.send = capture_upload};
+
+TEST_CASE("acip_upload/video upload targets change raw frame dimensions and bytes", "[acip_upload] [unit]") {
+  uint8_t rgb[80 * 60 * 3];
+  memset(rgb, 128, sizeof(rgb));
+  upload_observation records{};
+  acip_transport_t upload_transport{};
+  upload_transport.methods = &upload_methods;
+  upload_transport.user_data = &records;
+  const acip_client_callbacks_t callbacks = {};
+  auto receive = [&](uint32_t width, uint32_t height, uint32_t fit) {
+    video_upload_target_packet_t target = {HOST_TO_NET_U32(width), HOST_TO_NET_U32(height), HOST_TO_NET_U32(fit)};
+    return acip_handle_client_packet(&upload_transport, PACKET_TYPE_VIDEO_UPLOAD_TARGET, &target, sizeof(target), &callbacks);
+  };
+  auto send_and_check = [&](int index, uint32_t width, uint32_t height) {
+    REQUIRE(acip_send_image_frame(&upload_transport, rgb, 80, 60, PIXEL_FORMAT_RGB) == ASCIICHAT_OK);
+    const upload_record &record = records.packets.at(index);
+    CHECK(record.type == PACKET_TYPE_IMAGE_FRAME);
+    REQUIRE(record.data.size() >= sizeof(image_frame_packet_t));
+    image_frame_packet_t header;
+    memcpy(&header, record.data.data(), sizeof(header));
+    CHECK(NET_TO_HOST_U32(header.width) == width);
+    CHECK(NET_TO_HOST_U32(header.height) == height);
+    CHECK(record.data.size() == sizeof(header) + width * height * 3);
+  };
+  send_and_check(0, 80, 60);
+  REQUIRE(receive(32, 30, 0) == ASCIICHAT_OK);
+  send_and_check(1, 32, 24);
+  CHECK(receive(32, 0, 0) == ERROR_NETWORK_PROTOCOL);
+  CLEAR_ERRNO_ALL();
+  send_and_check(2, 32, 24);
+  REQUIRE(receive(32, 30, 1) == ASCIICHAT_OK);
+  send_and_check(3, 40, 30);
+  REQUIRE(receive(400, 300, 1) == ASCIICHAT_OK);
+  send_and_check(4, 80, 60);
+  REQUIRE(receive(0, 0, 0) == ASCIICHAT_OK);
+  send_and_check(5, 80, 60);
+}
+
+TEST_CASE("acip_upload/encoded upload resize emits a keyframe at the new size",
+          "[acip_upload] [unit]") {
+  const auto codec = GENERATE(VIDEO_CODEC_H264, VIDEO_CODEC_H265);
+  upload_observation records{};
+  acip_transport_t upload_transport{};
+  upload_transport.methods = &upload_methods;
+  upload_transport.user_data = &records;
+  const acip_client_callbacks_t callbacks = {};
+  std::vector<uint8_t> rgb(640 * 480 * 3, 128);
+  std::unique_ptr<h265_encoder_t, decltype(&h265_encoder_destroy)> encoder(
+      video_encoder_create(codec, 640, 480), h265_encoder_destroy);
+  REQUIRE(encoder != nullptr);
+  buffer_workspace_t workspace = {};
+  auto cleanup_workspace = std::unique_ptr<buffer_workspace_t, decltype(&buffer_workspace_destroy)>(
+      &workspace, buffer_workspace_destroy);
+  for (uint16_t width : {320, 400}) {
+    const uint16_t height = width * 3 / 4;
+    const video_upload_target_packet_t target = {HOST_TO_NET_U32(width), HOST_TO_NET_U32(height), 0};
+    REQUIRE(acip_handle_client_packet(&upload_transport, PACKET_TYPE_VIDEO_UPLOAD_TARGET,
+                                      &target, sizeof(target), &callbacks) == ASCIICHAT_OK);
+    bool failed = true;
+    uint64_t index = records.packets.size();
+    REQUIRE(acip_send_image_frame_encoded(&upload_transport, encoder.get(), codec, rgb.data(),
+                                          640, 480, &workspace, &failed) == ASCIICHAT_OK);
+    REQUIRE_FALSE(failed);
+    REQUIRE(records.packets.size() == index + 1);
+    const upload_record &record = records.packets.at(index);
+    CHECK(record.type == (codec == VIDEO_CODEC_H264 ? PACKET_TYPE_IMAGE_FRAME_H264 : PACKET_TYPE_IMAGE_FRAME_H265));
+    REQUIRE(record.data.size() > 5);
+    CHECK((record.data[0] & H265_ENCODER_FLAG_KEYFRAME) != 0);
+    uint16_t sent_width, sent_height;
+    memcpy(&sent_width, record.data.data() + 1, sizeof(sent_width));
+    memcpy(&sent_height, record.data.data() + 3, sizeof(sent_height));
+    CHECK(NET_TO_HOST_U16(sent_width) == width);
+    CHECK(NET_TO_HOST_U16(sent_height) == height);
+  }
 }

@@ -123,6 +123,54 @@ acip_client_session_process_wire(acip_client_session_t *session,
 // Client Send (to server)
 // =============================================================================
 
+// Keep tiny HEVC uploads within the range of browser hardware decoders.
+#define ACIP_HEVC_MIN_WIDTH 240
+#define ACIP_HEVC_MIN_HEIGHT 180
+#define ACIP_HEVC_MAX_UPSCALED_EDGE 1280
+
+/* Keep the original frame on allocation failure. Codec-specific alignment
+ * and decoder minimums are applied separately after this step. */
+static image_t *acip_downsize_upload(acip_transport_t *transport, const void *pixels, uint32_t width, uint32_t height, bool hevc) {
+  uint64_t target = atomic_load_u64(&transport->video_upload_target);
+  if (!target || !width || !height || width > IMAGE_MAX_WIDTH || height > IMAGE_MAX_HEIGHT)
+    return NULL;
+  uint32_t target_width = (uint16_t)(target >> 16);
+  uint32_t target_height = (uint16_t)target;
+  bool cover = (target >> 32) != 0;
+  bool width_limits = target_width * height <= target_height * width;
+  uint32_t scaled_width = width;
+  uint32_t scaled_height = height;
+  if (width_limits != cover) {
+    if (target_width >= width)
+      return NULL;
+    scaled_width = target_width;
+    scaled_height = (height * target_width + width - 1) / width;
+  } else {
+    if (target_height >= height)
+      return NULL;
+    scaled_height = target_height;
+    scaled_width = (width * target_height + height - 1) / height;
+  }
+  if (hevc && (scaled_width < ACIP_HEVC_MIN_WIDTH || scaled_height < ACIP_HEVC_MIN_HEIGHT)) {
+    if (width < ACIP_HEVC_MIN_WIDTH || height < ACIP_HEVC_MIN_HEIGHT)
+      return NULL;
+    if (ACIP_HEVC_MIN_WIDTH * height >= ACIP_HEVC_MIN_HEIGHT * width) {
+      scaled_width = ACIP_HEVC_MIN_WIDTH;
+      scaled_height = (height * scaled_width + width - 1) / width;
+    } else {
+      scaled_height = ACIP_HEVC_MIN_HEIGHT;
+      scaled_width = (width * scaled_height + height - 1) / height;
+    }
+    if (scaled_width == width && scaled_height == height)
+      return NULL;
+  }
+  const image_t source = {.w = (int)width, .h = (int)height, .pixels = (rgb_pixel_t *)pixels};
+  image_t *resized = image_new(scaled_width, scaled_height);
+  if (resized)
+    image_resize_interpolation(&source, resized);
+  return resized;
+}
+
 asciichat_error_t acip_send_image_frame(acip_transport_t *transport,
                                         const void *pixel_data, uint32_t width,
                                         uint32_t height,
@@ -135,6 +183,14 @@ asciichat_error_t acip_send_image_frame(acip_transport_t *transport,
   if (!transport || !pixel_data) {
     log_dev("★ ACIP_SEND_IMAGE_FRAME: Invalid params");
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport or pixel_data");
+  }
+
+  image_t *resized = pixel_format == PIXEL_FORMAT_RGB ? acip_downsize_upload(transport, pixel_data, width, height, false) : NULL;
+  defer(image_destroy(resized));
+  if (resized) {
+    width = (uint32_t)resized->w;
+    height = (uint32_t)resized->h;
+    pixel_data = resized->pixels;
   }
 
   // Calculate pixel data size (3 bytes per pixel for RGB24)
@@ -181,11 +237,6 @@ asciichat_error_t acip_send_image_frame_h265(acip_transport_t *transport,
                                        pixel_data, width, height, &workspace,
                                        &encoding_failed);
 }
-
-// Keep tiny HEVC uploads within the range of browser hardware decoders.
-#define ACIP_HEVC_MIN_WIDTH 240
-#define ACIP_HEVC_MIN_HEIGHT 180
-#define ACIP_HEVC_MAX_UPSCALED_EDGE 1280
 
 static asciichat_error_t acip_prepare_encoded_image(const image_t *source,
                                                     video_codec_t codec,
@@ -265,6 +316,13 @@ asciichat_error_t acip_send_image_frame_encoded(
       width > UINT16_MAX || height > UINT16_MAX ||
       (codec != VIDEO_CODEC_H264 && codec != VIDEO_CODEC_H265))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid compressed video send");
+  image_t *upload = acip_downsize_upload(transport, pixels, width, height, codec == VIDEO_CODEC_H265);
+  defer(image_destroy(upload));
+  if (upload) {
+    width = (uint32_t)upload->w;
+    height = (uint32_t)upload->h;
+    pixels = upload->pixels;
+  }
   const image_t source = {
       .w = (int)width, .h = (int)height, .pixels = (rgb_pixel_t *)pixels};
   image_t *resized = NULL;
