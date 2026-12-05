@@ -93,9 +93,7 @@ it("keeps a live host connected through a frame gap, but reports transport failu
     vi.advanceTimersByTime(60_000);
   });
   expect(result.current.connectionState).toBe(ConnectionState.CONNECTED);
-  act(() =>
-    transport.packet({ type: PacketType.ASCII_FRAME }, new Uint8Array()),
-  );
+  act(() => transport.packet({ type: PacketType.ASCII_FRAME }, new Uint8Array()));
   expect(options.receivedFrameCountRef.current).toBe(2);
   act(() => transport.state(ConnectionState.ERROR));
   expect(result.current.connectionState).toBe(ConnectionState.ERROR);

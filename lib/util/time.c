@@ -13,19 +13,19 @@
 #undef SOKOL_TIME_INCLUDED
 #define SOKOL_TIME_IMPL
 #include <ascii-chat-deps/sokol/sokol_time.h>
-#include <ascii-chat/common.h>
 #include <ascii-chat/asciichat_errno.h>
-#include <libplatform/lifecycle.h>
-#include <libplatform/rwlock.h>
-#include <libplatform/compiler.h>
-#include <libplatform/system.h>
-#include <libplatform/terminal.h>
-#include <stdlib.h>
-#include <string.h>
-#include <stdio.h>
-#include <time.h>
+#include <ascii-chat/common.h>
 #include <ctype.h>
 #include <libplatform/atomic.h>
+#include <libplatform/compiler.h>
+#include <libplatform/lifecycle.h>
+#include <libplatform/rwlock.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
 
 // ============================================================================
 // Global State
@@ -36,7 +36,8 @@
  */
 static struct {
   timer_record_t *timers; ///< Hash table of active timers (uthash head pointer)
-  rwlock_t rwlock;        ///< Read-write lock for thread-safe access (uthash requires external locking)
+  rwlock_t rwlock;        ///< Read-write lock for thread-safe access (uthash requires
+                          ///< external locking)
   lifecycle_t lifecycle;  ///< Lifecycle state machine for init/shutdown synchronization
 } g_timer_manager = {
     .timers = NULL,
@@ -60,7 +61,8 @@ static struct {
  * @param buffer_size Buffer size
  * @return Number of characters written, or -1 on error
  *
- * Uses moment.js-compatible thresholds with granular seconds for small durations:
+ * Uses moment.js-compatible thresholds with granular seconds for small
+ * durations:
  * - 0-3 seconds: "a moment {suffix}"
  * - 3-10 seconds: "a few seconds {suffix}"
  * - 10-45 seconds: "N seconds {suffix}" (exact value)
@@ -115,8 +117,9 @@ void time_sleep_ns(uint64_t ns) {
 }
 
 uint64_t time_elapsed_ns(uint64_t start_ns, uint64_t end_ns) {
-  // Handle wraparound (defensive - uint64_t won't wrap in practice at nanosecond resolution)
-  // but this is safe and handles any theoretical edge cases
+  // Handle wraparound (defensive - uint64_t won't wrap in practice at
+  // nanosecond resolution) but this is safe and handles any theoretical edge
+  // cases
   if (end_ns >= start_ns) {
     return end_ns - start_ns;
   }
@@ -163,7 +166,8 @@ bool timer_system_init(void) {
   g_timer_manager.lifecycle.sync_type = LIFECYCLE_SYNC_RWLOCK;
   g_timer_manager.lifecycle.sync.rwlock = &g_timer_manager.rwlock;
   if (!lifecycle_init(&g_timer_manager.lifecycle, "timer_manager")) {
-    SET_ERRNO(ERROR_PLATFORM_INIT, "Failed to initialize timer system (already initialized by another thread)");
+    SET_ERRNO(ERROR_PLATFORM_INIT, "Failed to initialize timer system (already "
+                                   "initialized by another thread)");
     return true; // Another thread already initialized it
   }
 
@@ -289,7 +293,8 @@ double timer_stop(const char *name) {
   // Save pointers to free BEFORE removing from hashtable
   char *timer_name = timer->name;
 
-  // Remove from hashtable (HASH_DEL only removes from hash, doesn't free memory)
+  // Remove from hashtable (HASH_DEL only removes from hash, doesn't free
+  // memory)
   HASH_DEL(g_timer_manager.timers, timer);
 
   // Free timer->name first (this was allocated separately)
@@ -354,7 +359,8 @@ int format_uptime_hms(int hours, int minutes, int seconds, char *buffer, size_t 
 /**
  * Helper: Strip trailing zeros and decimal point from a formatted number
  * Modifies the string in-place, returns new length.
- * Stops at the first non-digit after the decimal point, preserving the unit suffix.
+ * Stops at the first non-digit after the decimal point, preserving the unit
+ * suffix.
  */
 static int strip_trailing_zeros(char *str) {
   if (!str || !*str)
@@ -644,7 +650,8 @@ void adaptive_sleep_do(adaptive_sleep_state_t *state, size_t queue_depth, size_t
 
 /* ============================================================================
  * Time Format Validation and Formatting Implementation
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Complete list of safe/supported POSIX strftime specifiers
@@ -686,7 +693,8 @@ bool time_format_is_valid_strftime(const char *format_str) {
           p++;
         }
         if (!*p) {
-          log_error("Invalid time format: width specifier without specifier character");
+          log_error("Invalid time format: width specifier without specifier "
+                    "character");
           return false;
         }
       }
@@ -702,7 +710,8 @@ bool time_format_is_valid_strftime(const char *format_str) {
           p++;
         }
         if (!*p) {
-          log_error("Invalid time format: precision specifier without specifier character");
+          log_error("Invalid time format: precision specifier without "
+                    "specifier character");
           return false;
         }
       }
@@ -755,7 +764,8 @@ int time_format_now(const char *format_str, char *buf, size_t buf_size) {
   }
 
   if (len >= buf_size - 1) {
-    /* Buffer would overflow - strftime filled entire buffer or hit exact size */
+    /* Buffer would overflow - strftime filled entire buffer or hit exact size
+     */
     log_error("buffer too small (need %zu, have %zu)", len + 1, buf_size);
     return 0;
   }

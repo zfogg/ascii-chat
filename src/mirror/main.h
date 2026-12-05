@@ -3,15 +3,16 @@
  * @ingroup mirror
  * @brief ascii-chat Mirror Mode Interface
  *
- * Defines the entry point for local media mirror mode, which allows users to view
- * webcams and media files as ASCII art directly in the terminal. Mirror mode
- * requires no server connection or network setup - it's a self-contained video viewer.
+ * Defines the entry point for local media mirror mode, which allows users to
+ * view webcams and media files as ASCII art directly in the terminal. Mirror
+ * mode requires no server connection or network setup - it's a self-contained
+ * video viewer.
  *
  * ## Overview
  *
- * Mirror mode uses a unified session library that abstracts common initialization
- * patterns (media source selection, terminal capability detection, audio setup, etc.).
- * The mode-specific code only needs to:
+ * Mirror mode uses a unified session library that abstracts common
+ * initialization patterns (media source selection, terminal capability
+ * detection, audio setup, etc.). The mode-specific code only needs to:
  * - Define a run callback that delegates to the unified render loop
  * - Provide a keyboard handler for interactive controls
  * - Let the session library handle all initialization and cleanup
@@ -22,7 +23,8 @@
  * - **Webcam**: Live capture with automatic device detection
  * - **Local Files**: MP4, MKV, WebM, AVI, MOV, FLV, GIF, JPEG, PNG, etc.
  * - **Streaming URLs**: HTTP(S), RTSP, RTMP, HLS, DASH streams
- * - **Streaming Sites**: YouTube, TikTok, Twitch, Reddit, Instagram (via yt-dlp)
+ * - **Streaming Sites**: YouTube, TikTok, Twitch, Reddit, Instagram (via
+ * yt-dlp)
  * - **Standard Input**: Custom frame input for programmatic use
  * - **Test Patterns**: Synthetic frames for debugging without media
  *
@@ -137,8 +139,8 @@
  * - Runs the main render loop (frame capture → ASCII conversion → display)
  * - Performs proper cleanup on exit
  *
- * All settings are read from command-line options (e.g., --file, --url, --fps, etc.).
- * No parameters are required - configuration is global.
+ * All settings are read from command-line options (e.g., --file, --url, --fps,
+ * etc.). No parameters are required - configuration is global.
  *
  * ## Return Value
  *

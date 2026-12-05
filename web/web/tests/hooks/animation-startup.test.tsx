@@ -1,10 +1,7 @@
-import { renderHook, cleanup } from "@testing-library/react";
+import { cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { useMirrorRenderLoop } from "../../../packages/shared/src/hooks/useMirrorRenderLoop";
-import {
-  convertFrameToAscii,
-  renderAudioVisualization,
-} from "../../../packages/shared/src/wasm/mirror";
+import { convertFrameToAscii, renderAudioVisualization } from "../../../packages/shared/src/wasm/mirror";
 vi.mock("../../../packages/shared/src/wasm/mirror", () => ({
   isWasmReady: () => true,
   resetRenderStabilizer: vi.fn(),
@@ -44,19 +41,20 @@ for (const animation of ["matrix", "waveform", "fft"] as const) {
         streamRef: { current: null },
         animation,
         animationEnabled: true,
-      }),
+      })
     );
     tick(performance.now() + 20);
     expect(writeFrame).toHaveBeenCalledWith(
       animation === "matrix" ? "rain" : "silence",
     );
     if (animation === "matrix") expect(convertFrameToAscii).toHaveBeenCalled();
-    else
+    else {
       expect(renderAudioVisualization).toHaveBeenCalledWith(
         80,
         24,
         "microphone",
         animation,
       );
+    }
   });
 }

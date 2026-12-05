@@ -39,8 +39,9 @@ typedef bool (*shutdown_check_fn)(void);
  * @brief Register application's shutdown check function
  * @param callback Function to call to check if shutdown has been requested
  *
- * @note Call this from main() to register the application's shutdown detection function.
- *       Library code should use shutdown_is_requested() instead of accessing application state directly.
+ * @note Call this from main() to register the application's shutdown detection
+ * function. Library code should use shutdown_is_requested() instead of
+ * accessing application state directly.
  *
  * @ingroup shutdown
  */
@@ -53,9 +54,9 @@ void shutdown_request(void);
  * @brief Check if shutdown has been requested
  * @return true if shutdown has been requested, false otherwise
  *
- * @note Use this in library code to check for shutdown requests without accessing
- *       application state directly. The callback must be registered first with
- *       shutdown_register_callback().
+ * @note Use this in library code to check for shutdown requests without
+ * accessing application state directly. The callback must be registered first
+ * with shutdown_register_callback().
  *
  * @ingroup shutdown
  */

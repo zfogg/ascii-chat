@@ -6,18 +6,19 @@
 /**
  * @file crypto/handshake/common.c
  * @ingroup handshake
- * @brief Common handshake functions: initialization, cleanup, encryption, rekeying
+ * @brief Common handshake functions: initialization, cleanup, encryption,
+ * rekeying
  */
 
-#include <ascii-chat/common.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/buffer.h>
-#include <ascii-chat/util/endian.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/crypto/crypto.h>
-#include <ascii-chat/network/acip/transport.h>
-#include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/crypto/handshake/common.h>
 #include <ascii-chat/debug/named.h>
+#include <ascii-chat/network/acip/send.h>
+#include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/util/endian.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -91,7 +92,8 @@ asciichat_error_t crypto_handshake_set_parameters(crypto_handshake_context_t *ct
   ctx->crypto_ctx.nonce_size = params->nonce_size;
   ctx->crypto_ctx.mac_size = params->mac_size;
   ctx->crypto_ctx.hmac_size = params->hmac_size;
-  ctx->crypto_ctx.auth_challenge_size = AUTH_CHALLENGE_SIZE;                      // Auth challenge size is fixed for now, could be negotiated later
+  ctx->crypto_ctx.auth_challenge_size = AUTH_CHALLENGE_SIZE;                      // Auth challenge size is fixed for now, could be
+                                                                                  // negotiated later
   ctx->crypto_ctx.encryption_key_size = (uint8_t)ctx->crypto_ctx.shared_key_size; // Use shared key size as encryption key size
   ctx->crypto_ctx.private_key_size = ctx->crypto_ctx.public_key_size;             // Same as public key for X25519
   ctx->crypto_ctx.salt_size = ARGON2ID_SALT_SIZE;                                 // Salt size doesn't change
@@ -113,7 +115,8 @@ asciichat_error_t crypto_handshake_validate_packet_size(const crypto_handshake_c
   switch (packet_type) {
   case PACKET_TYPE_CRYPTO_CAPABILITIES:
     if (packet_size != sizeof(crypto_capabilities_packet_t)) {
-      // Don't  return an error code, just set the errno and return the error code
+      // Don't  return an error code, just set the errno and return the error
+      // code
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid crypto capabilities packet size: %zu (expected %zu)", packet_size, sizeof(crypto_capabilities_packet_t));
     }
     break;
@@ -127,14 +130,16 @@ asciichat_error_t crypto_handshake_validate_packet_size(const crypto_handshake_c
   case PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT:
     // Server can send either:
     // 1. Simple format: kex_public_key_size (when server has no identity key)
-    // 2. Authenticated format: kex_public_key_size + auth_public_key_size + signature_size
+    // 2. Authenticated format: kex_public_key_size + auth_public_key_size +
+    // signature_size
     {
       size_t simple_size = ctx->crypto_ctx.public_key_size;
       size_t authenticated_size = ctx->crypto_ctx.public_key_size + ctx->crypto_ctx.auth_public_key_size + ctx->crypto_ctx.signature_size;
 
       if (packet_size != simple_size && packet_size != authenticated_size) {
         return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                         "Invalid KEY_EXCHANGE_INIT size: %zu (expected %zu for simple or %zu for authenticated: "
+                         "Invalid KEY_EXCHANGE_INIT size: %zu (expected %zu "
+                         "for simple or %zu for authenticated: "
                          "kex=%u + auth=%u + sig=%u)",
                          packet_size, simple_size, authenticated_size, ctx->crypto_ctx.public_key_size, ctx->crypto_ctx.auth_public_key_size, ctx->crypto_ctx.signature_size);
       }
@@ -144,11 +149,12 @@ asciichat_error_t crypto_handshake_validate_packet_size(const crypto_handshake_c
   case PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP:
     // Client can send either:
     // 1. Simple format: kex_public_key_size (when server has no identity key)
-    // 2. Authenticated format: kex_public_key_size + client_auth_key_size + client_sig_size + [gpg_key_id_len:1] +
-    // [gpg_key_id:0-16]
+    // 2. Authenticated format: kex_public_key_size + client_auth_key_size +
+    // client_sig_size + [gpg_key_id_len:1] + [gpg_key_id:0-16]
     {
       size_t simple_size = ctx->crypto_ctx.public_key_size;
-      // For authenticated format, use Ed25519 sizes since client has Ed25519 key
+      // For authenticated format, use Ed25519 sizes since client has Ed25519
+      // key
       size_t ed25519_auth_size = ED25519_PUBLIC_KEY_SIZE; // Ed25519 public key is always 32 bytes
       size_t ed25519_sig_size = ED25519_SIGNATURE_SIZE;   // Ed25519 signature is always 64 bytes
       size_t authenticated_min_size = ctx->crypto_ctx.public_key_size + ed25519_auth_size + ed25519_sig_size;
@@ -156,7 +162,8 @@ asciichat_error_t crypto_handshake_validate_packet_size(const crypto_handshake_c
 
       if (packet_size != simple_size && (packet_size < authenticated_min_size || packet_size > authenticated_max_size)) {
         return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                         "Invalid KEY_EXCHANGE_RESP size: %zu (expected %zu for simple or %zu-%zu for authenticated: "
+                         "Invalid KEY_EXCHANGE_RESP size: %zu (expected %zu "
+                         "for simple or %zu-%zu for authenticated: "
                          "kex=%u + auth=%u + sig=%u + optional GPG key ID)",
                          packet_size, simple_size, authenticated_min_size, authenticated_max_size, ctx->crypto_ctx.public_key_size, ed25519_auth_size, ed25519_sig_size);
       }
@@ -168,14 +175,17 @@ asciichat_error_t crypto_handshake_validate_packet_size(const crypto_handshake_c
     {
       size_t expected_size = AUTH_CHALLENGE_FLAGS_SIZE + ctx->crypto_ctx.auth_challenge_size;
       if (packet_size != expected_size) {
-        return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid AUTH_CHALLENGE size: %zu (expected %zu: flags=%d + nonce=%u)", packet_size, expected_size, AUTH_CHALLENGE_FLAGS_SIZE,
-                         ctx->crypto_ctx.auth_challenge_size);
+        return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+                         "Invalid AUTH_CHALLENGE size: %zu (expected %zu: "
+                         "flags=%d + nonce=%u)",
+                         packet_size, expected_size, AUTH_CHALLENGE_FLAGS_SIZE, ctx->crypto_ctx.auth_challenge_size);
       }
     }
     break;
 
   case PACKET_TYPE_CRYPTO_AUTH_RESPONSE:
-    // Client sends: hmac_size + auth_challenge_size bytes client_nonce + [gpg_key_id_len:1] + [gpg_key_id:0-40]
+    // Client sends: hmac_size + auth_challenge_size bytes client_nonce +
+    // [gpg_key_id_len:1] + [gpg_key_id:0-40]
     {
       size_t min_size = ctx->crypto_ctx.hmac_size + ctx->crypto_ctx.auth_challenge_size;
       size_t max_size = min_size + 1 + 40; // +1 for length, +40 for max GPG key ID

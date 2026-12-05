@@ -37,8 +37,9 @@ describe("browser host worker backpressure", () => {
     await ready;
     const id = runtime.addClient(true);
     expect(sent.at(-1)).toEqual({ kind: "add", id, local: true });
-    for (const value of [1, 2, 3])
+    for (const value of [1, 2, 3]) {
       runtime.receive(id, PacketType.IMAGE_FRAME, new Uint8Array([value]));
+    }
     expect(sent.filter((m) => m["kind"] === "receive")).toHaveLength(1);
     worker.onmessage({ data: { kind: "received", id } });
     expect((sent.at(-1)?.["bytes"] as Uint8Array)[0]).toBe(3);
@@ -74,9 +75,7 @@ describe("browser host worker backpressure", () => {
   it("acknowledges output only after delivery", async () => {
     const { runtime, ready, sent, worker, packet } = setup();
     await ready;
-    packet.mockImplementation(() =>
-      expect(sent.at(-1)?.["kind"]).not.toBe("presented"),
-    );
+    packet.mockImplementation(() => expect(sent.at(-1)?.["kind"]).not.toBe("presented"));
     worker.onmessage({
       data: {
         kind: "packets",

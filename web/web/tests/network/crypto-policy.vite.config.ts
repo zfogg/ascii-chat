@@ -1,5 +1,5 @@
-import { defineConfig } from "vite-plus";
 import { fileURLToPath } from "node:url";
+import { defineConfig } from "vite-plus";
 
 // Keep dependency discovery and hot reload from navigating live handshake tests.
 export default defineConfig({

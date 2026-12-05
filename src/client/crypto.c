@@ -1,14 +1,14 @@
-#include <ascii-chat/crypto/sizes.h>
-#include "connection_internal.h"
 #include "crypto.h"
+#include "connection_internal.h"
 #include "server.h"
-#include <options/options.h>
-#include <ascii-chat/network/acip/acds_client.h>
-#include <ascii-chat/network/connection_endpoint.h>
 #include <ascii-chat/crypto/discovery_keys.h>
 #include <ascii-chat/crypto/handshake/client.h>
+#include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/network/acip/acds_client.h>
+#include <ascii-chat/network/connection_endpoint.h>
 #include <ascii-chat/tui/notice.h>
 #include <ascii-chat/util/endian.h>
+#include <options/options.h>
 
 /* Security storage and initialization belong to the shared connection owner.
  * This module retains CLI discovery identity verification. */
@@ -21,11 +21,15 @@ asciichat_error_t client_crypto_init(client_connection_t *connection, const char
   result = client_connection_checkpoint("crypto");
   if (result != ASCIICHAT_OK)
     return result;
-  // If --require-client-verify is set, perform ACDS session lookup for server identity
+  // If --require-client-verify is set, perform ACDS session lookup for server
+  // identity
   if (GET_OPTION(require_client_verify) && strlen(GET_OPTION(session_string)) > 0) {
-    log_debug("--require-client-verify enabled: performing ACDS session lookup for '%s'", GET_OPTION(session_string));
+    log_debug("--require-client-verify enabled: performing ACDS session lookup "
+              "for '%s'",
+              GET_OPTION(session_string));
 
-    // Connect to the discovery service URL; an explicit URL port overrides the default.
+    // Connect to the discovery service URL; an explicit URL port overrides the
+    // default.
     acds_client_config_t acds_config;
     acds_client_config_init_defaults(&acds_config);
     char discovery_url[URL_BUFFER_SIZE];
@@ -33,7 +37,8 @@ asciichat_error_t client_crypto_init(client_connection_t *connection, const char
     if (GET_OPTION(discovery_port) != ACIP_DISCOVERY_DEFAULT_PORT) {
       asciichat_error_t override_result = connection_endpoint_override_port(discovery_service, (uint16_t)GET_OPTION(discovery_port), discovery_url, sizeof(discovery_url));
       if (override_result != ASCIICHAT_OK)
-        return SET_ERRNO(ERROR_USAGE, "Invalid --discovery-service URL for --discovery-service-port override");
+        return SET_ERRNO(ERROR_USAGE, "Invalid --discovery-service URL for "
+                                      "--discovery-service-port override");
       discovery_service = discovery_url;
     }
     SAFE_STRNCPY(acds_config.server_address, discovery_service, sizeof(acds_config.server_address));
@@ -41,7 +46,8 @@ asciichat_error_t client_crypto_init(client_connection_t *connection, const char
     acds_config.timeout_ms = 5 * MS_PER_SEC_INT;
     acds_config.identity_key = GET_OPTION(encrypt_key);
 
-    // ACDS key verification (optional in debug builds, only if --discovery-service-key is provided)
+    // ACDS key verification (optional in debug builds, only if
+    // --discovery-service-key is provided)
     if (strlen(GET_OPTION(discovery_service_key)) > 0) {
       connection_endpoint_t endpoint = {0};
       asciichat_error_t endpoint_result = connection_endpoint_resolve(acds_config.server_address, acds_config.server_port, &endpoint);
@@ -58,7 +64,8 @@ asciichat_error_t client_crypto_init(client_connection_t *connection, const char
     }
 #ifndef NDEBUG
     else {
-      log_debug("Skipping ACDS key verification (debug build, no --discovery-service-key provided)");
+      log_debug("Skipping ACDS key verification (debug build, no "
+                "--discovery-service-key provided)");
     }
 #endif
 

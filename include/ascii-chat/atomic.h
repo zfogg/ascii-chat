@@ -16,10 +16,14 @@
  * - Exchange operations for atomic min/max patterns (avoids TOCTOU races)
  *
  * Supported types via typed macros:
- * - bool: atomic_load_bool, atomic_store_bool, atomic_cas_bool, atomic_exchange_bool
- * - int: atomic_load_int, atomic_store_int, atomic_fetch_add_int, atomic_fetch_sub_int
- * - uint64_t: atomic_load_u64, atomic_store_u64, atomic_fetch_add_u64, atomic_fetch_sub_u64, atomic_exchange_u64
- * - Pointers: atomic_ptr_load, atomic_ptr_store, atomic_ptr_cas, atomic_ptr_exchange
+ * - bool: atomic_load_bool, atomic_store_bool, atomic_cas_bool,
+ * atomic_exchange_bool
+ * - int: atomic_load_int, atomic_store_int, atomic_fetch_add_int,
+ * atomic_fetch_sub_int
+ * - uint64_t: atomic_load_u64, atomic_store_u64, atomic_fetch_add_u64,
+ * atomic_fetch_sub_u64, atomic_exchange_u64
+ * - Pointers: atomic_ptr_load, atomic_ptr_store, atomic_ptr_cas,
+ * atomic_ptr_exchange
  *
  * Usage:
  * @code
@@ -39,8 +43,8 @@
 
 #include <stdatomic.h>
 #include <stdbool.h>
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -149,7 +153,8 @@ bool atomic_load_bool_impl(const atomic_t *a);
 #ifndef NDEBUG
 void atomic_store_bool(atomic_t *a, bool value);
 #else
-#define atomic_store_bool(a, value) atomic_store_bool_impl((a), (uint64_t)(value))
+#define atomic_store_bool(a, value)                                            \
+  atomic_store_bool_impl((a), (uint64_t)(value))
 #endif
 
 void atomic_store_bool_impl(atomic_t *a, uint64_t value);
@@ -164,7 +169,8 @@ void atomic_store_bool_impl(atomic_t *a, uint64_t value);
 #ifndef NDEBUG
 bool atomic_cas_bool(atomic_t *a, bool *expected, bool new_value);
 #else
-#define atomic_cas_bool(a, expected, new_value) atomic_cas_bool_impl((a), (expected), (new_value))
+#define atomic_cas_bool(a, expected, new_value)                                \
+  atomic_cas_bool_impl((a), (expected), (new_value))
 #endif
 
 bool atomic_cas_bool_impl(atomic_t *a, bool *expected, bool new_value);
@@ -181,7 +187,8 @@ bool atomic_cas_bool_impl(atomic_t *a, bool *expected, bool new_value);
 #ifndef NDEBUG
 bool atomic_exchange_bool(atomic_t *a, bool new_value);
 #else
-#define atomic_exchange_bool(a, new_value) atomic_exchange_bool_impl((a), (new_value))
+#define atomic_exchange_bool(a, new_value)                                     \
+  atomic_exchange_bool_impl((a), (new_value))
 #endif
 
 bool atomic_exchange_bool_impl(atomic_t *a, bool new_value);
@@ -211,7 +218,8 @@ int atomic_load_int_impl(const atomic_t *a);
 #ifndef NDEBUG
 void atomic_store_int(atomic_t *a, int value);
 #else
-#define atomic_store_int(a, value) atomic_store_int_impl((a), (uint64_t)(int32_t)(value))
+#define atomic_store_int(a, value)                                             \
+  atomic_store_int_impl((a), (uint64_t)(int32_t)(value))
 #endif
 
 void atomic_store_int_impl(atomic_t *a, uint64_t value);
@@ -225,7 +233,8 @@ void atomic_store_int_impl(atomic_t *a, uint64_t value);
 #ifndef NDEBUG
 int atomic_fetch_add_int(atomic_t *a, int delta);
 #else
-#define atomic_fetch_add_int(a, delta) ((int)atomic_fetch_add_int_impl((a), (int64_t)(delta)))
+#define atomic_fetch_add_int(a, delta)                                         \
+  ((int)atomic_fetch_add_int_impl((a), (int64_t)(delta)))
 #endif
 
 int atomic_fetch_add_int_impl(atomic_t *a, int64_t delta);
@@ -239,7 +248,8 @@ int atomic_fetch_add_int_impl(atomic_t *a, int64_t delta);
 #ifndef NDEBUG
 int atomic_fetch_sub_int(atomic_t *a, int delta);
 #else
-#define atomic_fetch_sub_int(a, delta) ((int)atomic_fetch_sub_int_impl((a), (int64_t)(delta)))
+#define atomic_fetch_sub_int(a, delta)                                         \
+  ((int)atomic_fetch_sub_int_impl((a), (int64_t)(delta)))
 #endif
 
 int atomic_fetch_sub_int_impl(atomic_t *a, int64_t delta);
@@ -254,7 +264,8 @@ int atomic_fetch_sub_int_impl(atomic_t *a, int64_t delta);
 #ifndef NDEBUG
 bool atomic_cas_int(atomic_t *a, int *expected, int new_value);
 #else
-#define atomic_cas_int(a, expected, new_value) atomic_cas_int_impl((a), (expected), (new_value))
+#define atomic_cas_int(a, expected, new_value)                                 \
+  atomic_cas_int_impl((a), (expected), (new_value))
 #endif
 
 bool atomic_cas_int_impl(atomic_t *a, int *expected, int new_value);
@@ -327,7 +338,8 @@ uint64_t atomic_fetch_sub_u64_impl(atomic_t *a, uint64_t delta);
 #ifndef NDEBUG
 bool atomic_cas_u64(atomic_t *a, uint64_t *expected, uint64_t new_value);
 #else
-#define atomic_cas_u64(a, expected, new_value) atomic_cas_u64_impl((a), (expected), (new_value))
+#define atomic_cas_u64(a, expected, new_value)                                 \
+  atomic_cas_u64_impl((a), (expected), (new_value))
 #endif
 
 bool atomic_cas_u64_impl(atomic_t *a, uint64_t *expected, uint64_t new_value);
@@ -339,7 +351,8 @@ bool atomic_cas_u64_impl(atomic_t *a, uint64_t *expected, uint64_t new_value);
  * @return Previous uint64_t value
  *
  * Used for atomic min/max updates and other exchange patterns where you need
- * the old value atomically. Avoids TOCTOU race conditions present in load+check+cas.
+ * the old value atomically. Avoids TOCTOU race conditions present in
+ * load+check+cas.
  *
  * Example (atomic minimum):
  * @code
@@ -350,7 +363,8 @@ bool atomic_cas_u64_impl(atomic_t *a, uint64_t *expected, uint64_t new_value);
 #ifndef NDEBUG
 uint64_t atomic_exchange_u64(atomic_t *a, uint64_t new_value);
 #else
-#define atomic_exchange_u64(a, new_value) atomic_exchange_u64_impl((a), (new_value))
+#define atomic_exchange_u64(a, new_value)                                      \
+  atomic_exchange_u64_impl((a), (new_value))
 #endif
 
 uint64_t atomic_exchange_u64_impl(atomic_t *a, uint64_t new_value);
@@ -395,7 +409,8 @@ void atomic_ptr_store_impl(atomic_ptr_t *a, void *value);
 #ifndef NDEBUG
 bool atomic_ptr_cas(atomic_ptr_t *a, void **expected, void *new_value);
 #else
-#define atomic_ptr_cas(a, expected, new_value) atomic_ptr_cas_impl((a), (expected), (new_value))
+#define atomic_ptr_cas(a, expected, new_value)                                 \
+  atomic_ptr_cas_impl((a), (expected), (new_value))
 #endif
 
 bool atomic_ptr_cas_impl(atomic_ptr_t *a, void **expected, void *new_value);
@@ -409,7 +424,8 @@ bool atomic_ptr_cas_impl(atomic_ptr_t *a, void **expected, void *new_value);
 #ifndef NDEBUG
 void *atomic_ptr_exchange(atomic_ptr_t *a, void *new_value);
 #else
-#define atomic_ptr_exchange(a, new_value) atomic_ptr_exchange_impl((a), (new_value))
+#define atomic_ptr_exchange(a, new_value)                                      \
+  atomic_ptr_exchange_impl((a), (new_value))
 #endif
 
 void *atomic_ptr_exchange_impl(atomic_ptr_t *a, void *new_value);
@@ -423,7 +439,8 @@ void *atomic_ptr_exchange_impl(atomic_ptr_t *a, void *new_value);
 #ifndef NDEBUG
 int atomic_exchange_int(atomic_t *a, int new_value);
 #else
-#define atomic_exchange_int(a, new_value) atomic_exchange_int_impl((a), (new_value))
+#define atomic_exchange_int(a, new_value)                                      \
+  atomic_exchange_int_impl((a), (new_value))
 #endif
 
 int atomic_exchange_int_impl(atomic_t *a, int new_value);
@@ -449,7 +466,8 @@ void atomic_ptr_on_exchange(atomic_ptr_t *a);
 // ============================================================================
 
 /**
- * @brief Register an atomic variable for debug tracking with automatic name generation
+ * @brief Register an atomic variable for debug tracking with automatic name
+ * generation
  *
  * Uses stringification to avoid repeating the variable name. Simplifies the
  * declaration + registration pattern.
@@ -466,10 +484,12 @@ void atomic_ptr_on_exchange(atomic_ptr_t *a);
  * ATOMIC_REGISTER_AUTO(g_counter, NULL);
  * @endcode
  */
-#define ATOMIC_REGISTER_AUTO(name, parent_ptr) NAMED_REGISTER_ATOMIC(&(name), #name, (uintptr_t)(const void *)(parent_ptr))
+#define ATOMIC_REGISTER_AUTO(name, parent_ptr)                                 \
+  NAMED_REGISTER_ATOMIC(&(name), #name, (uintptr_t)(const void *)(parent_ptr))
 
 /**
- * @brief Register an atomic pointer variable for debug tracking with automatic name generation
+ * @brief Register an atomic pointer variable for debug tracking with automatic
+ * name generation
  *
  * Same as ATOMIC_REGISTER_AUTO but for _Atomic(void *) variables.
  *
@@ -500,8 +520,8 @@ void atomic_ptr_on_exchange(atomic_ptr_t *a);
  * static atomic_t g_counter ATOMIC_INIT_AUTO();
  * @endcode
  *
- * Note: Currently requires GCC/Clang constructor attribute. For other compilers,
- * use ATOMIC_REGISTER_AUTO(variable_name) separately.
+ * Note: Currently requires GCC/Clang constructor attribute. For other
+ * compilers, use ATOMIC_REGISTER_AUTO(variable_name) separately.
  */
 #ifndef NDEBUG
 #define ATOMIC_INIT_AUTO(...) = _atomic_init_auto(__VA_ARGS__)
@@ -522,18 +542,19 @@ void atomic_ptr_on_exchange(atomic_ptr_t *a);
 
 // Actual init functions (defined below - use a workaround pattern)
 // These are helpers that work with static initialization
-#define _atomic_init_auto(name)                                             \
-  {0};                                                                      \
-  static void __attribute__((constructor, used)) _atomic_reg_##name(void) { \
-    NAMED_REGISTER_ATOMIC(&name, #name, NULL);                              \
-  }                                                                         \
+#define _atomic_init_auto(name)                                                \
+  {0};                                                                         \
+  static void __attribute__((constructor, used)) _atomic_reg_##name(void) {    \
+    NAMED_REGISTER_ATOMIC(&name, #name, NULL);                                 \
+  }                                                                            \
   typedef int _atomic_assert_##name
 
-#define _atomic_ptr_init_auto(name)                                             \
-  {0};                                                                          \
-  static void __attribute__((constructor, used)) _atomic_ptr_reg_##name(void) { \
-    NAMED_REGISTER_ATOMIC_PTR(&name, #name, NULL);                              \
-  }                                                                             \
+#define _atomic_ptr_init_auto(name)                                            \
+  {0};                                                                         \
+  static void __attribute__((constructor, used)) _atomic_ptr_reg_##name(       \
+      void) {                                                                  \
+    NAMED_REGISTER_ATOMIC_PTR(&name, #name, NULL);                             \
+  }                                                                            \
   typedef int _atomic_ptr_assert_##name
 
 // ============================================================================

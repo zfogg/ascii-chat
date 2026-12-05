@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>stats.h(3)</title>
   </head>
@@ -181,8 +181,7 @@
             id)
             <br />
             const <b>stats_descriptor_t</b> * <b>stats_gauge_descriptor</b> (<b
-              >stats_gauge_id_t</b
-            >
+            >stats_gauge_id_t</b>
             id)
             <br />
             const <b>stats_descriptor_t</b> *
@@ -215,8 +214,7 @@
             <b>stats_sampler_t</b> **out_sampler)
             <br />
             <b>asciichat_error_t</b> <b>stats_sampler_update</b> (<b
-              >stats_sampler_t</b
-            >
+            >stats_sampler_t</b>
             *sampler, const <b>stats_snapshot_t</b> *snapshot,
             <b>stats_rates_t</b>
             *out_rates)
@@ -230,15 +228,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_void(*)_stats_observer_fn(">
             <a class="permalink" href="#typedef_void(*)_stats_observer_fn("
-              >typedef void(*) stats_observer_fn(<b>stats_record_kind_t</b>
-              kind, unsigned id, <b>uint64_t</b> value, void *context)</a
-            >
+            >typedef void(*) stats_observer_fn(<b>stats_record_kind_t</b>
+              kind, unsigned id, <b>uint64_t</b> value, void *context)</a>
           </h2>
           <p class="Pp">
             Called concurrently by producers with counter deltas, gauge values
@@ -277,8 +273,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">enum <b>stats_counter_id_t</b></h2>
@@ -288,237 +283,234 @@
           </p>
           <dl class="Bl-tag">
             <dt id="STATS_COUNTER_FRAMES_CAPTURED">
-              <a class="permalink" href="#STATS_COUNTER_FRAMES_CAPTURED"
-                ><b><i>STATS_COUNTER_FRAMES_CAPTURED </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_FRAMES_CAPTURED"><b><i
+                  >STATS_COUNTER_FRAMES_CAPTURED
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_FRAMES_CONVERTED">
-              <a class="permalink" href="#STATS_COUNTER_FRAMES_CONVERTED"
-                ><b><i>STATS_COUNTER_FRAMES_CONVERTED </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_FRAMES_CONVERTED"><b><i
+                  >STATS_COUNTER_FRAMES_CONVERTED
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_FRAMES_ENCODED">
-              <a class="permalink" href="#STATS_COUNTER_FRAMES_ENCODED"
-                ><b><i>STATS_COUNTER_FRAMES_ENCODED </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_FRAMES_ENCODED"><b><i
+                  >STATS_COUNTER_FRAMES_ENCODED
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_FRAMES_DECODED">
-              <a class="permalink" href="#STATS_COUNTER_FRAMES_DECODED"
-                ><b><i>STATS_COUNTER_FRAMES_DECODED </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_FRAMES_DECODED"><b><i
+                  >STATS_COUNTER_FRAMES_DECODED
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_FRAMES_PRESENTED">
-              <a class="permalink" href="#STATS_COUNTER_FRAMES_PRESENTED"
-                ><b><i>STATS_COUNTER_FRAMES_PRESENTED </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_FRAMES_PRESENTED"><b><i
+                  >STATS_COUNTER_FRAMES_PRESENTED
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_FRAMES_SKIPPED">
-              <a class="permalink" href="#STATS_COUNTER_FRAMES_SKIPPED"
-                ><b><i>STATS_COUNTER_FRAMES_SKIPPED </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_FRAMES_SKIPPED"><b><i
+                  >STATS_COUNTER_FRAMES_SKIPPED
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_FRAMES_DROPPED">
-              <a class="permalink" href="#STATS_COUNTER_FRAMES_DROPPED"
-                ><b><i>STATS_COUNTER_FRAMES_DROPPED </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_FRAMES_DROPPED"><b><i
+                  >STATS_COUNTER_FRAMES_DROPPED
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_PACKETS_SENT">
-              <a class="permalink" href="#STATS_COUNTER_PACKETS_SENT"
-                ><b><i>STATS_COUNTER_PACKETS_SENT </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_PACKETS_SENT"><b><i
+                  >STATS_COUNTER_PACKETS_SENT
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_PACKETS_RECEIVED">
-              <a class="permalink" href="#STATS_COUNTER_PACKETS_RECEIVED"
-                ><b><i>STATS_COUNTER_PACKETS_RECEIVED </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_PACKETS_RECEIVED"><b><i
+                  >STATS_COUNTER_PACKETS_RECEIVED
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_BYTES_SENT">
-              <a class="permalink" href="#STATS_COUNTER_BYTES_SENT"
-                ><b><i>STATS_COUNTER_BYTES_SENT </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_BYTES_SENT"><b><i
+                  >STATS_COUNTER_BYTES_SENT
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_BYTES_RECEIVED">
-              <a class="permalink" href="#STATS_COUNTER_BYTES_RECEIVED"
-                ><b><i>STATS_COUNTER_BYTES_RECEIVED </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_BYTES_RECEIVED"><b><i
+                  >STATS_COUNTER_BYTES_RECEIVED
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_SEND_ERRORS">
-              <a class="permalink" href="#STATS_COUNTER_SEND_ERRORS"
-                ><b><i>STATS_COUNTER_SEND_ERRORS </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_SEND_ERRORS"><b><i
+                  >STATS_COUNTER_SEND_ERRORS
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_RECEIVE_ERRORS">
-              <a class="permalink" href="#STATS_COUNTER_RECEIVE_ERRORS"
-                ><b><i>STATS_COUNTER_RECEIVE_ERRORS </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_RECEIVE_ERRORS"><b><i
+                  >STATS_COUNTER_RECEIVE_ERRORS
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_AUDIO_UNDERRUNS">
-              <a class="permalink" href="#STATS_COUNTER_AUDIO_UNDERRUNS"
-                ><b><i>STATS_COUNTER_AUDIO_UNDERRUNS </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_AUDIO_UNDERRUNS"><b><i
+                  >STATS_COUNTER_AUDIO_UNDERRUNS
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_AUDIO_OVERRUNS">
-              <a class="permalink" href="#STATS_COUNTER_AUDIO_OVERRUNS"
-                ><b><i>STATS_COUNTER_AUDIO_OVERRUNS </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_AUDIO_OVERRUNS"><b><i
+                  >STATS_COUNTER_AUDIO_OVERRUNS
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_SESSION_CREATES">
-              <a class="permalink" href="#STATS_COUNTER_SESSION_CREATES"
-                ><b><i>STATS_COUNTER_SESSION_CREATES </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_SESSION_CREATES"><b><i
+                  >STATS_COUNTER_SESSION_CREATES
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_SESSION_JOINS">
-              <a class="permalink" href="#STATS_COUNTER_SESSION_JOINS"
-                ><b><i>STATS_COUNTER_SESSION_JOINS </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_SESSION_JOINS"><b><i
+                  >STATS_COUNTER_SESSION_JOINS
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_SESSION_LOOKUPS">
-              <a class="permalink" href="#STATS_COUNTER_SESSION_LOOKUPS"
-                ><b><i>STATS_COUNTER_SESSION_LOOKUPS </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_SESSION_LOOKUPS"><b><i
+                  >STATS_COUNTER_SESSION_LOOKUPS
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_REQUEST_FAILURES">
-              <a class="permalink" href="#STATS_COUNTER_REQUEST_FAILURES"
-                ><b><i>STATS_COUNTER_REQUEST_FAILURES </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_REQUEST_FAILURES"><b><i
+                  >STATS_COUNTER_REQUEST_FAILURES
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_RATE_LIMIT_REJECTIONS">
-              <a class="permalink" href="#STATS_COUNTER_RATE_LIMIT_REJECTIONS"
-                ><b><i>STATS_COUNTER_RATE_LIMIT_REJECTIONS </i></b></a
-              >
+              <a
+                class="permalink"
+                href="#STATS_COUNTER_RATE_LIMIT_REJECTIONS"
+              ><b><i>STATS_COUNTER_RATE_LIMIT_REJECTIONS </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_SESSION_EXPIRATIONS">
-              <a class="permalink" href="#STATS_COUNTER_SESSION_EXPIRATIONS"
-                ><b><i>STATS_COUNTER_SESSION_EXPIRATIONS </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_SESSION_EXPIRATIONS"><b
+                ><i>STATS_COUNTER_SESSION_EXPIRATIONS </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_HOST_MIGRATIONS">
-              <a class="permalink" href="#STATS_COUNTER_HOST_MIGRATIONS"
-                ><b><i>STATS_COUNTER_HOST_MIGRATIONS </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_HOST_MIGRATIONS"><b><i
+                  >STATS_COUNTER_HOST_MIGRATIONS
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_FRAMES_SENT">
-              <a class="permalink" href="#STATS_COUNTER_FRAMES_SENT"
-                ><b><i>STATS_COUNTER_FRAMES_SENT </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_FRAMES_SENT"><b><i
+                  >STATS_COUNTER_FRAMES_SENT
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_FRAMES_RECEIVED">
-              <a class="permalink" href="#STATS_COUNTER_FRAMES_RECEIVED"
-                ><b><i>STATS_COUNTER_FRAMES_RECEIVED </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_FRAMES_RECEIVED"><b><i
+                  >STATS_COUNTER_FRAMES_RECEIVED
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_RECONNECTS">
-              <a class="permalink" href="#STATS_COUNTER_RECONNECTS"
-                ><b><i>STATS_COUNTER_RECONNECTS </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_RECONNECTS"><b><i
+                  >STATS_COUNTER_RECONNECTS
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_RECORDING_FRAMES">
-              <a class="permalink" href="#STATS_COUNTER_RECORDING_FRAMES"
-                ><b><i>STATS_COUNTER_RECORDING_FRAMES </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_RECORDING_FRAMES"><b><i
+                  >STATS_COUNTER_RECORDING_FRAMES
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_FRAMES_ENQUEUED">
-              <a class="permalink" href="#STATS_COUNTER_FRAMES_ENQUEUED"
-                ><b><i>STATS_COUNTER_FRAMES_ENQUEUED </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_FRAMES_ENQUEUED"><b><i
+                  >STATS_COUNTER_FRAMES_ENQUEUED
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_QUEUE_DROPS">
-              <a class="permalink" href="#STATS_COUNTER_QUEUE_DROPS"
-                ><b><i>STATS_COUNTER_QUEUE_DROPS </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_QUEUE_DROPS"><b><i
+                  >STATS_COUNTER_QUEUE_DROPS
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_MIGRATION_FAILURES">
-              <a class="permalink" href="#STATS_COUNTER_MIGRATION_FAILURES"
-                ><b><i>STATS_COUNTER_MIGRATION_FAILURES </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_MIGRATION_FAILURES"><b
+                ><i>STATS_COUNTER_MIGRATION_FAILURES </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_MCP_REQUESTS">
-              <a class="permalink" href="#STATS_COUNTER_MCP_REQUESTS"
-                ><b><i>STATS_COUNTER_MCP_REQUESTS </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_MCP_REQUESTS"><b><i
+                  >STATS_COUNTER_MCP_REQUESTS
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_MCP_REJECTED">
-              <a class="permalink" href="#STATS_COUNTER_MCP_REJECTED"
-                ><b><i>STATS_COUNTER_MCP_REJECTED </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_MCP_REJECTED"><b><i
+                  >STATS_COUNTER_MCP_REJECTED
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_MCP_RENDERS">
-              <a class="permalink" href="#STATS_COUNTER_MCP_RENDERS"
-                ><b><i>STATS_COUNTER_MCP_RENDERS </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_MCP_RENDERS"><b><i
+                  >STATS_COUNTER_MCP_RENDERS
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_MCP_RENDER_FAILURES">
-              <a class="permalink" href="#STATS_COUNTER_MCP_RENDER_FAILURES"
-                ><b><i>STATS_COUNTER_MCP_RENDER_FAILURES </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_MCP_RENDER_FAILURES"><b
+                ><i>STATS_COUNTER_MCP_RENDER_FAILURES </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_MCP_CANCELLED">
-              <a class="permalink" href="#STATS_COUNTER_MCP_CANCELLED"
-                ><b><i>STATS_COUNTER_MCP_CANCELLED </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_MCP_CANCELLED"><b><i
+                  >STATS_COUNTER_MCP_CANCELLED
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_MCP_TIMEOUTS">
-              <a class="permalink" href="#STATS_COUNTER_MCP_TIMEOUTS"
-                ><b><i>STATS_COUNTER_MCP_TIMEOUTS </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_MCP_TIMEOUTS"><b><i
+                  >STATS_COUNTER_MCP_TIMEOUTS
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_MCP_OUTPUT_BYTES">
-              <a class="permalink" href="#STATS_COUNTER_MCP_OUTPUT_BYTES"
-                ><b><i>STATS_COUNTER_MCP_OUTPUT_BYTES </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_MCP_OUTPUT_BYTES"><b><i
+                  >STATS_COUNTER_MCP_OUTPUT_BYTES
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_MCP_SAVED_FILES">
-              <a class="permalink" href="#STATS_COUNTER_MCP_SAVED_FILES"
-                ><b><i>STATS_COUNTER_MCP_SAVED_FILES </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_MCP_SAVED_FILES"><b><i
+                  >STATS_COUNTER_MCP_SAVED_FILES
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_MCP_HTTP_RESPONSES">
-              <a class="permalink" href="#STATS_COUNTER_MCP_HTTP_RESPONSES"
-                ><b><i>STATS_COUNTER_MCP_HTTP_RESPONSES </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_MCP_HTTP_RESPONSES"><b
+                ><i>STATS_COUNTER_MCP_HTTP_RESPONSES </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_COUNTER_COUNT">
-              <a class="permalink" href="#STATS_COUNTER_COUNT"
-                ><b><i>STATS_COUNTER_COUNT </i></b></a
-              >
+              <a class="permalink" href="#STATS_COUNTER_COUNT"><b><i
+                  >STATS_COUNTER_COUNT
+                  </i></b></a>
             </dt>
             <dd></dd>
           </dl>
@@ -579,75 +571,75 @@
           </p>
           <dl class="Bl-tag">
             <dt id="STATS_DURATION_CAPTURE">
-              <a class="permalink" href="#STATS_DURATION_CAPTURE"
-                ><b><i>STATS_DURATION_CAPTURE </i></b></a
-              >
+              <a class="permalink" href="#STATS_DURATION_CAPTURE"><b><i
+                  >STATS_DURATION_CAPTURE
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_DURATION_ASCII_CONVERT">
-              <a class="permalink" href="#STATS_DURATION_ASCII_CONVERT"
-                ><b><i>STATS_DURATION_ASCII_CONVERT </i></b></a
-              >
+              <a class="permalink" href="#STATS_DURATION_ASCII_CONVERT"><b><i
+                  >STATS_DURATION_ASCII_CONVERT
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_DURATION_ENCODE">
-              <a class="permalink" href="#STATS_DURATION_ENCODE"
-                ><b><i>STATS_DURATION_ENCODE </i></b></a
-              >
+              <a class="permalink" href="#STATS_DURATION_ENCODE"><b><i
+                  >STATS_DURATION_ENCODE
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_DURATION_DECODE">
-              <a class="permalink" href="#STATS_DURATION_DECODE"
-                ><b><i>STATS_DURATION_DECODE </i></b></a
-              >
+              <a class="permalink" href="#STATS_DURATION_DECODE"><b><i
+                  >STATS_DURATION_DECODE
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_DURATION_AUDIO_MIX">
-              <a class="permalink" href="#STATS_DURATION_AUDIO_MIX"
-                ><b><i>STATS_DURATION_AUDIO_MIX </i></b></a
-              >
+              <a class="permalink" href="#STATS_DURATION_AUDIO_MIX"><b><i
+                  >STATS_DURATION_AUDIO_MIX
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_DURATION_TERMINAL_WRITE">
-              <a class="permalink" href="#STATS_DURATION_TERMINAL_WRITE"
-                ><b><i>STATS_DURATION_TERMINAL_WRITE </i></b></a
-              >
+              <a class="permalink" href="#STATS_DURATION_TERMINAL_WRITE"><b><i
+                  >STATS_DURATION_TERMINAL_WRITE
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_DURATION_CONNECTION_SETUP">
-              <a class="permalink" href="#STATS_DURATION_CONNECTION_SETUP"
-                ><b><i>STATS_DURATION_CONNECTION_SETUP </i></b></a
-              >
+              <a class="permalink" href="#STATS_DURATION_CONNECTION_SETUP"><b><i
+                  >STATS_DURATION_CONNECTION_SETUP
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_DURATION_REQUEST">
-              <a class="permalink" href="#STATS_DURATION_REQUEST"
-                ><b><i>STATS_DURATION_REQUEST </i></b></a
-              >
+              <a class="permalink" href="#STATS_DURATION_REQUEST"><b><i
+                  >STATS_DURATION_REQUEST
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_DURATION_RTT">
-              <a class="permalink" href="#STATS_DURATION_RTT"
-                ><b><i>STATS_DURATION_RTT </i></b></a
-              >
+              <a class="permalink" href="#STATS_DURATION_RTT"><b><i
+                  >STATS_DURATION_RTT
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_DURATION_RECORDING">
-              <a class="permalink" href="#STATS_DURATION_RECORDING"
-                ><b><i>STATS_DURATION_RECORDING </i></b></a
-              >
+              <a class="permalink" href="#STATS_DURATION_RECORDING"><b><i
+                  >STATS_DURATION_RECORDING
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_DURATION_MCP_RENDER">
-              <a class="permalink" href="#STATS_DURATION_MCP_RENDER"
-                ><b><i>STATS_DURATION_MCP_RENDER </i></b></a
-              >
+              <a class="permalink" href="#STATS_DURATION_MCP_RENDER"><b><i
+                  >STATS_DURATION_MCP_RENDER
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_DURATION_COUNT">
-              <a class="permalink" href="#STATS_DURATION_COUNT"
-                ><b><i>STATS_DURATION_COUNT </i></b></a
-              >
+              <a class="permalink" href="#STATS_DURATION_COUNT"><b><i
+                  >STATS_DURATION_COUNT
+                  </i></b></a>
             </dt>
             <dd></dd>
           </dl>
@@ -681,39 +673,38 @@
           </p>
           <dl class="Bl-tag">
             <dt id="STATS_GAUGE_CONNECTIONS_ACTIVE">
-              <a class="permalink" href="#STATS_GAUGE_CONNECTIONS_ACTIVE"
-                ><b><i>STATS_GAUGE_CONNECTIONS_ACTIVE </i></b></a
-              >
+              <a class="permalink" href="#STATS_GAUGE_CONNECTIONS_ACTIVE"><b><i
+                  >STATS_GAUGE_CONNECTIONS_ACTIVE
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_GAUGE_SESSIONS_ACTIVE">
-              <a class="permalink" href="#STATS_GAUGE_SESSIONS_ACTIVE"
-                ><b><i>STATS_GAUGE_SESSIONS_ACTIVE </i></b></a
-              >
+              <a class="permalink" href="#STATS_GAUGE_SESSIONS_ACTIVE"><b><i
+                  >STATS_GAUGE_SESSIONS_ACTIVE
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_GAUGE_PARTICIPANTS_ACTIVE">
-              <a class="permalink" href="#STATS_GAUGE_PARTICIPANTS_ACTIVE"
-                ><b><i>STATS_GAUGE_PARTICIPANTS_ACTIVE </i></b></a
-              >
+              <a class="permalink" href="#STATS_GAUGE_PARTICIPANTS_ACTIVE"><b><i
+                  >STATS_GAUGE_PARTICIPANTS_ACTIVE
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_GAUGE_VIDEO_QUEUE_DEPTH">
-              <a class="permalink" href="#STATS_GAUGE_VIDEO_QUEUE_DEPTH"
-                ><b><i>STATS_GAUGE_VIDEO_QUEUE_DEPTH </i></b></a
-              >
+              <a class="permalink" href="#STATS_GAUGE_VIDEO_QUEUE_DEPTH"><b><i
+                  >STATS_GAUGE_VIDEO_QUEUE_DEPTH
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_GAUGE_AUDIO_BUFFERED_SAMPLES">
-              <a class="permalink" href="#STATS_GAUGE_AUDIO_BUFFERED_SAMPLES"
-                ><b><i>STATS_GAUGE_AUDIO_BUFFERED_SAMPLES </i></b></a
-              >
+              <a class="permalink" href="#STATS_GAUGE_AUDIO_BUFFERED_SAMPLES"><b
+                ><i>STATS_GAUGE_AUDIO_BUFFERED_SAMPLES </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_GAUGE_COUNT">
-              <a class="permalink" href="#STATS_GAUGE_COUNT"
-                ><b><i>STATS_GAUGE_COUNT </i></b></a
-              >
+              <a class="permalink" href="#STATS_GAUGE_COUNT"><b><i
+                  >STATS_GAUGE_COUNT
+                  </i></b></a>
             </dt>
             <dd></dd>
           </dl>
@@ -741,21 +732,21 @@
           </p>
           <dl class="Bl-tag">
             <dt id="STATS_RECORD_COUNTER">
-              <a class="permalink" href="#STATS_RECORD_COUNTER"
-                ><b><i>STATS_RECORD_COUNTER </i></b></a
-              >
+              <a class="permalink" href="#STATS_RECORD_COUNTER"><b><i
+                  >STATS_RECORD_COUNTER
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_RECORD_GAUGE">
-              <a class="permalink" href="#STATS_RECORD_GAUGE"
-                ><b><i>STATS_RECORD_GAUGE </i></b></a
-              >
+              <a class="permalink" href="#STATS_RECORD_GAUGE"><b><i
+                  >STATS_RECORD_GAUGE
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="STATS_RECORD_DURATION">
-              <a class="permalink" href="#STATS_RECORD_DURATION"
-                ><b><i>STATS_RECORD_DURATION </i></b></a
-              >
+              <a class="permalink" href="#STATS_RECORD_DURATION"><b><i
+                  >STATS_RECORD_DURATION
+                  </i></b></a>
             </dt>
             <dd></dd>
           </dl>
@@ -772,15 +763,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_stats_counter_add_(">
             <a class="permalink" href="#void_stats_counter_add_("
-              >void stats_counter_add (<b>stats_scope_t</b> * scope,
-              <b>stats_counter_id_t</b> id, <b>uint64_t</b> amount)</a
-            >
+            >void stats_counter_add (<b>stats_scope_t</b> * scope,
+              <b>stats_counter_id_t</b> id, <b>uint64_t</b> amount)</a>
           </h2>
           <p class="Pp">
             Thread-safe recording with no module allocations. Platform mutex
@@ -828,8 +817,7 @@
         <section class="Ss">
           <h2 class="Ss">
             const <b>stats_descriptor_t</b> * stats_counter_descriptor (<b
-              >stats_counter_id_t</b
-            >
+            >stats_counter_id_t</b>
             id)
           </h2>
           <p class="Pp">
@@ -854,8 +842,7 @@
         <section class="Ss">
           <h2 class="Ss">
             const <b>stats_descriptor_t</b> * stats_duration_descriptor (<b
-              >stats_duration_id_t</b
-            >
+            >stats_duration_id_t</b>
             id)
           </h2>
           <p class="Pp">
@@ -876,9 +863,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_stats_duration_record_(">
             <a class="permalink" href="#void_stats_duration_record_("
-              >void stats_duration_record (<b>stats_scope_t</b> * scope,
-              <b>stats_duration_id_t</b> id, <b>uint64_t</b> elapsed_ns)</a
-            >
+            >void stats_duration_record (<b>stats_scope_t</b> * scope,
+              <b>stats_duration_id_t</b> id, <b>uint64_t</b> elapsed_ns)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>129</b> of file <b>lib/stats/stats.c</b>.
@@ -964,8 +950,7 @@
         <section class="Ss">
           <h2 class="Ss">
             const <b>stats_descriptor_t</b> * stats_gauge_descriptor (<b
-              >stats_gauge_id_t</b
-            >
+            >stats_gauge_id_t</b>
             id)
           </h2>
           <p class="Pp">
@@ -986,9 +971,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_stats_gauge_set_(">
             <a class="permalink" href="#void_stats_gauge_set_("
-              >void stats_gauge_set (<b>stats_scope_t</b> * scope,
-              <b>stats_gauge_id_t</b> id, <b>uint64_t</b> value)</a
-            >
+            >void stats_gauge_set (<b>stats_scope_t</b> * scope,
+              <b>stats_gauge_id_t</b> id, <b>uint64_t</b> value)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>98</b> of file <b>lib/stats/stats.c</b>.
@@ -1071,8 +1055,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_stats_sampler_destroy_(">
             <a class="permalink" href="#void_stats_sampler_destroy_("
-              >void stats_sampler_destroy (<b>stats_sampler_t</b> * sampler)</a
-            >
+            >void stats_sampler_destroy (<b>stats_sampler_t</b> * sampler)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>322</b> of file <b>lib/stats/stats.c</b>.
@@ -1099,8 +1082,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> stats_sampler_update (<b
-              >stats_sampler_t</b
-            >
+            >stats_sampler_t</b>
             * sampler, const <b>stats_snapshot_t</b> * snapshot,
             <b>stats_rates_t</b> * out_rates)
           </h2>
@@ -1253,8 +1235,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_stats_scope_destroy_(">
             <a class="permalink" href="#void_stats_scope_destroy_("
-              >void stats_scope_destroy (<b>stats_scope_t</b> * scope)</a
-            >
+            >void stats_scope_destroy (<b>stats_scope_t</b> * scope)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>75</b> of file <b>lib/stats/stats.c</b>.
@@ -1284,9 +1265,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_stats_scope_set_observer_(">
             <a class="permalink" href="#void_stats_scope_set_observer_("
-              >void stats_scope_set_observer (<b>stats_scope_t</b> * scope,
-              <b>stats_observer_fn</b> observer, void * context)</a
-            >
+            >void stats_scope_set_observer (<b>stats_scope_t</b> * scope,
+              <b>stats_observer_fn</b> observer, void * context)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>83</b> of file <b>lib/stats/stats.c</b>.

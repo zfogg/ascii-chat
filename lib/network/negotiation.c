@@ -1,21 +1,21 @@
 #include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/buffer.h>
-#include <ascii-chat/network/negotiation.h>
-#include <ascii-chat/network/acip/acds_protocol.h>
-#include <ascii-chat/network/acip/send.h>
-#include <ascii-chat/network/acip/security.h>
 #include <ascii-chat/common/protocol_constants.h>
+#include <ascii-chat/network/acip/acds_protocol.h>
+#include <ascii-chat/network/acip/security.h>
+#include <ascii-chat/network/acip/send.h>
+#include <ascii-chat/network/negotiation.h>
 #ifndef __EMSCRIPTEN__
 #include <ascii-chat/network/quic/quic.h>
 #endif
-#include <ascii-chat/crypto/handshake/server.h>
 #include <ascii-chat/crypto/handshake/client.h>
+#include <ascii-chat/crypto/handshake/server.h>
 #include <ascii-chat/crypto/keys.h>
-#include <ascii-chat/network/errors.h>
-#include <ascii-chat/util/time.h>
 #include <ascii-chat/crypto/policy.h>
-#include <ascii-chat/util/endian.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/network/errors.h>
+#include <ascii-chat/util/endian.h>
+#include <ascii-chat/util/time.h>
 #include <sodium.h>
 #include <string.h>
 
@@ -50,10 +50,11 @@ static asciichat_error_t finish_transport_security(acip_transport_t *transport, 
 #endif
 }
 
-/** Advance one media-server handshake step without consuming application packets.
- * Version/policy admission (0) precedes algorithm selection (1), optional pinned
- * identity selection (2), key exchange (3), and authentication completion (4).
- * Only a completed handshake publishes the transport's encryption context. */
+/** Advance one media-server handshake step without consuming application
+ * packets. Version/policy admission (0) precedes algorithm selection (1),
+ * optional pinned identity selection (2), key exchange (3), and authentication
+ * completion (4). Only a completed handshake publishes the transport's
+ * encryption context. */
 static asciichat_error_t media_receive(network_negotiation_t *n, acip_transport_t *transport, packet_type_t type, const void *payload, size_t length) {
   crypto_handshake_context_t *ctx = n->handshake;
   asciichat_error_t result = ASCIICHAT_OK;
@@ -71,7 +72,8 @@ static asciichat_error_t media_receive(network_negotiation_t *n, acip_transport_
     if ((n->require_encryption && !ACIP_CRYPTO_HAS_ENCRYPT(mode)) || (n->forbid_encryption && ACIP_CRYPTO_HAS_ENCRYPT(mode)))
       return SET_ERRNO(ERROR_CRYPTO, "Requested encryption conflicts with server policy");
     if (!n->secure && !n->forbid_encryption && !ACIP_CRYPTO_HAS_ENCRYPT(mode))
-      return SET_ERRNO(ERROR_CRYPTO, "Plain transports require encryption unless --no-encrypt is explicit");
+      return SET_ERRNO(ERROR_CRYPTO, "Plain transports require encryption "
+                                     "unless --no-encrypt is explicit");
     if (mode == ACIP_CRYPTO_NONE) {
       result = packet_send_via_transport(transport, PACKET_TYPE_PROTOCOL_VERSION, &version, sizeof(version), 0);
       n->ready = result == ASCIICHAT_OK;
@@ -101,7 +103,8 @@ static asciichat_error_t media_receive(network_negotiation_t *n, acip_transport_
     return result;
   }
   if (n->step == 1) {
-    // Select algorithms once; a pinned identity request defers the server hello.
+    // Select algorithms once; a pinned identity request defers the server
+    // hello.
     if (type != PACKET_TYPE_CRYPTO_CAPABILITIES || length != sizeof(crypto_capabilities_packet_t))
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Expected crypto capabilities");
     crypto_capabilities_packet_t capabilities;
@@ -142,7 +145,8 @@ static asciichat_error_t media_receive(network_negotiation_t *n, acip_transport_
     if (type != PACKET_TYPE_CRYPTO_CLIENT_HELLO) {
       if (n->identity_key_count != 1 || type != PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP)
         return SET_ERRNO(ERROR_CRYPTO, "Expected pinned server identity");
-      // Keep this packet for the key-exchange step after sending the default key.
+      // Keep this packet for the key-exchange step after sending the default
+      // key.
       ctx->server_private_key = n->identity_keys[0];
       ctx->server_public_key.type = KEY_TYPE_ED25519;
       memcpy(ctx->server_public_key.key, n->identity_keys[0].public_key, sizeof(n->identity_keys[0].public_key));

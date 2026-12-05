@@ -3,39 +3,38 @@
  * @brief Status screen display with live log feed at FPS rate
  */
 
-#include <ascii-chat/tui/input.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/log/grep.h>
+#include <ascii-chat/log/search.h>
+#include <ascii-chat/network/connection.h>
+#include <ascii-chat/session/session_log_buffer.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/errno_stacks.h>
+#include <ascii-chat/tui/input.h>
 #include <ascii-chat/tui/status.h>
-#include <ascii-chat/network/connection.h>
 #include <ascii-chat/tui/terminal_screen.h>
 #include <ascii-chat/ui/frame_buffer.h>
-#include <ascii-chat/log/search.h>
-#include <ascii-chat/session/session_log_buffer.h>
-#include <ascii-chat/log/grep.h>
-#include <libplatform/compiler.h>
-#include <libplatform/system.h>
-#include <libplatform/terminal.h>
-#include <libplatform/system.h>
-#include <libplatform/terminal.h>
-#include <libplatform/keyboard.h>
-#include <options/options.h>
-#include <libflags/explicit.h>
 #include <ascii-chat/util/display.h>
 #include <ascii-chat/util/ip.h>
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/common.h>
+#include <libflags/explicit.h>
+#include <libplatform/atomic.h>
+#include <libplatform/compiler.h>
+#include <libplatform/keyboard.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
+#include <options/options.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
-#include <libplatform/atomic.h>
 
 const char *ui_status_log_controls(void) {
   static _Thread_local char controls[512];
   snprintf(controls, sizeof(controls),
-           "%s / %s: close | %s: search logs | %s: keyboard controls | %s / %s: one log | "
+           "%s / %s: close | %s: search logs | %s: keyboard controls | %s / "
+           "%s: one log | "
            "%s / %s: page | %s / %s: oldest/newest",
            colored_string(LOG_COLOR_WARN, "q"), colored_string(LOG_COLOR_WARN, "Esc"), "/", colored_string(LOG_COLOR_WARN, "?"), colored_string(LOG_COLOR_WARN, "Up"),
            colored_string(LOG_COLOR_WARN, "Down"), colored_string(LOG_COLOR_WARN, "PageUp"), colored_string(LOG_COLOR_WARN, "PageDown"), colored_string(LOG_COLOR_WARN, "Home"),
@@ -108,8 +107,9 @@ void ui_status_display(const ui_status_t *status) {
 
   // Only render the status screen if:
   // 1. Terminal is interactive (default behavior), OR
-  // 2. User explicitly set --status-screen on command line (force it regardless of terminal)
-  // In non-interactive mode without explicit flag, logs flow to stdout/stderr normally
+  // 2. User explicitly set --status-screen on command line (force it regardless
+  // of terminal) In non-interactive mode without explicit flag, logs flow to
+  // stdout/stderr normally
   if (!terminal_is_interactive() && !flags_explicit_state_was_set("status-screen")) {
     return;
   }
@@ -121,8 +121,8 @@ void ui_status_display(const ui_status_t *status) {
     terminal_screen_set_output_fd(STDERR_FILENO);
   }
 
-  // If --grep pattern was provided, enter interactive grep mode with it pre-populated
-  // Only do this once (check if not already entering)
+  // If --grep pattern was provided, enter interactive grep mode with it
+  // pre-populated Only do this once (check if not already entering)
   static bool grep_mode_entered = false;
   if (!grep_mode_entered && grep_get_last_pattern() && grep_get_last_pattern()[0] != '\0') {
     log_search_enter_mode();
@@ -149,7 +149,8 @@ void ui_status_display(const ui_status_t *status) {
 
 /**
  * @brief Display status screen with keyboard input support
- * Returns true if status screen should continue, false if Escape was pressed to exit
+ * Returns true if status screen should continue, false if Escape was pressed to
+ * exit
  */
 bool ui_status_display_interactive(const ui_status_t *status) {
   if (!status) {
@@ -158,13 +159,15 @@ bool ui_status_display_interactive(const ui_status_t *status) {
 
   // Only render the status screen if:
   // 1. Terminal is interactive (default behavior), OR
-  // 2. User explicitly set --status-screen on command line (force it regardless of terminal)
-  // In non-interactive mode without explicit flag, logs flow to stdout/stderr normally
+  // 2. User explicitly set --status-screen on command line (force it regardless
+  // of terminal) In non-interactive mode without explicit flag, logs flow to
+  // stdout/stderr normally
   if (!terminal_is_interactive() && !flags_explicit_state_was_set("status-screen")) {
     return true;
   }
 
-  // If --grep pattern was provided, enter interactive grep mode with it pre-populated
+  // If --grep pattern was provided, enter interactive grep mode with it
+  // pre-populated
   static bool grep_mode_entered = false;
   if (!grep_mode_entered && grep_get_last_pattern() && grep_get_last_pattern()[0] != '\0') {
     log_search_enter_mode();
@@ -216,7 +219,8 @@ bool ui_status_display_interactive(const ui_status_t *status) {
     }
   }
 
-  // Keyboard ownership lasts until session shutdown, including between status frames.
+  // Keyboard ownership lasts until session shutdown, including between status
+  // frames.
 
   return !should_exit_status; // Return false if user wants to exit
 }

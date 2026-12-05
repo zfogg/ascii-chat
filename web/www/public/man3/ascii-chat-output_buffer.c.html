@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>output_buffer.c(3)</title>
   </head>
@@ -84,8 +84,7 @@
             void <b>ob_reserve</b> (<b>outbuf_t</b> *ob, size_t need)
             <br />
             Reserve buffer space for upcoming writes. void <b>ob_putc</b> (<b
-              >outbuf_t</b
-            >
+            >outbuf_t</b>
             *ob, char c)
             <br />
             Append a character to buffer. void <b>ob_write</b> (<b>outbuf_t</b>
@@ -108,18 +107,15 @@
             <b>uint8_t</b> r, <b>uint8_t</b> g, <b>uint8_t</b> b)
             <br />
             Emit truecolor background ANSI sequence. void <b>emit_reset</b> (<b
-              >outbuf_t</b
-            >
+            >outbuf_t</b>
             *out)
             <br />
             Emit ANSI reset sequence. <b>bool</b> <b>rep_is_profitable</b> (<b
-              >uint32_t</b
-            >
+            >uint32_t</b>
             runlen)
             <br />
             Check if run-length encoding is profitable. void <b>emit_rep</b> (<b
-              >outbuf_t</b
-            >
+            >outbuf_t</b>
             *ob, <b>uint32_t</b> extra)
             <br />
             Emit run-length encoded sequence. void
@@ -131,8 +127,7 @@
             <b>uint8_t</b> color_idx)
             <br />
             Emit 256-color background ANSI sequence. void <b>emit_set_fg</b> (<b
-              >outbuf_t</b
-            >
+            >outbuf_t</b>
             *ob, <b>uint8_t</b> r, <b>uint8_t</b> g, <b>uint8_t</b> b)
             <br />
             Emit foreground color sequence (auto-select mode). void
@@ -154,8 +149,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -165,8 +159,7 @@
             <a
               class="permalink"
               href="#_define_VIDEO_ASCII_OUTPUT_BUFFER_TMP_BUFFER_SIZE___10"
-              >#define VIDEO_ASCII_OUTPUT_BUFFER_TMP_BUFFER_SIZE 10</a
-            >
+            >#define VIDEO_ASCII_OUTPUT_BUFFER_TMP_BUFFER_SIZE 10</a>
           </h2>
           <p class="Pp">
             Definition at line <b>8</b> of file <b>output_buffer.c</b>.
@@ -177,15 +170,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_emit_glyph_run_(">
             <a class="permalink" href="#void_emit_glyph_run_("
-              >void emit_glyph_run (<b>outbuf_t</b> * out, const void * glyph,
-              size_t bytes, <b>uint32_t</b> count)</a
-            >
+            >void emit_glyph_run (<b>outbuf_t</b> * out, const void * glyph,
+              size_t bytes, <b>uint32_t</b> count)</a>
           </h2>
           <p class="Pp">
             Emit complete UTF-8 glyphs, using REP only when it saves bytes.
@@ -221,9 +212,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_emit_row_end_(">
             <a class="permalink" href="#void_emit_row_end_("
-              >void emit_row_end (<b>outbuf_t</b> * out, <b>bool</b> colored,
-              <b>bool</b> newline)</a
-            >
+            >void emit_row_end (<b>outbuf_t</b> * out, <b>bool</b> colored,
+              <b>bool</b> newline)</a>
           </h2>
           <p class="Pp">Reset colored state before moving to the next row.</p>
           <p class="Pp">

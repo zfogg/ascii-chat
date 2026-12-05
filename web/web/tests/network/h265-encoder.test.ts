@@ -1,17 +1,7 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vite-plus/test";
-import { VideoUploadEncoder as H265Encoder } from "../../src/network/VideoUploadEncoder";
-import {
-  getVideoEncoding,
-  selectVideoEncoder,
-} from "../../src/network/videoEncoding";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { buildCapabilitiesPacket } from "../../src/network/packetBuilders";
+import { getVideoEncoding, selectVideoEncoder } from "../../src/network/videoEncoding";
+import { VideoUploadEncoder as H265Encoder } from "../../src/network/VideoUploadEncoder";
 
 class FakeEncoder {
   static instances: FakeEncoder[] = [];
@@ -42,8 +32,7 @@ class FakeEncoder {
     );
   }
 }
-const frame = (width = 320, height = 240) =>
-  ({ displayWidth: width, displayHeight: height }) as VideoFrame;
+const frame = (width = 320, height = 240) => ({ displayWidth: width, displayHeight: height }) as VideoFrame;
 
 beforeEach(() => {
   FakeEncoder.instances = [];
@@ -76,9 +65,8 @@ afterEach(() => vi.unstubAllGlobals());
 describe("HEVC uploads", () => {
   it("uses a software-capable H.264 configuration when hardware is unavailable", async () => {
     FakeEncoder.isConfigSupported.mockImplementation(async (config) => ({
-      supported:
-        config.codec.startsWith("avc1") &&
-        config.hardwareAcceleration !== "prefer-hardware",
+      supported: config.codec.startsWith("avc1")
+        && config.hardwareAcceleration !== "prefer-hardware",
       config,
     }));
     const encoder = await selectVideoEncoder("auto", 300, 150, 60, vi.fn());
@@ -160,8 +148,9 @@ describe("HEVC uploads", () => {
     const clock = vi.spyOn(performance, "now").mockImplementation(() => now);
     class RejectSmallEncoder extends FakeEncoder {
       override configure = vi.fn((config: VideoEncoderConfig) => {
-        if (config.width === 240 && FakeEncoder.instances.length === 2)
+        if (config.width === 240 && FakeEncoder.instances.length === 2) {
           throw new Error("device rejected adaptive size");
+        }
         this.state = "configured";
       });
     }
@@ -404,8 +393,9 @@ describe("HEVC uploads", () => {
       encoder.observeTransport({ bufferedBytes: 300000 });
       encoder.encode(frame());
       await vi.waitFor(() => expect(FakeEncoder.instances).toHaveLength(2));
-      for (now = 1000; now <= 6000; now += 500)
+      for (now = 1000; now <= 6000; now += 500) {
         encoder.observeTransport({ bufferedBytes: 0 });
+      }
       encoder.encode(frame());
       expect(FakeEncoder.instances).toHaveLength(2);
       expect(encoder.qualityStatus.bitrate).toBe(41600);
@@ -462,8 +452,9 @@ describe("HEVC uploads", () => {
 
 it("parses explicit codecs and rejects invalid values", () => {
   expect(getVideoEncoding("")).toBe("auto");
-  for (const value of ["hevc", "hvec", "h265"])
+  for (const value of ["hevc", "hvec", "h265"]) {
     expect(getVideoEncoding(`?encoding=${value}`)).toBe("hevc");
+  }
   expect(getVideoEncoding("?encoding=raw")).toBe("raw");
   expect(() => getVideoEncoding("?encoding=bogus")).toThrow(/Unknown encoding/);
 });
@@ -486,8 +477,9 @@ it("advertises HEVC only after a successful per-session probe", () => {
 
 describe("AVC and automatic selection", () => {
   it("accepts H.264 case-insensitively and its common aliases", () => {
-    for (const value of ["H.264", "h264", "avc", "x264"])
+    for (const value of ["H.264", "h264", "avc", "x264"]) {
       expect(getVideoEncoding(`?encoding=${value}`)).toBe("h264");
+    }
   });
   it("uses AVC Annex B with a startup keyframe", async () => {
     const encoder = await selectVideoEncoder("h264", 320, 240, 30, vi.fn());

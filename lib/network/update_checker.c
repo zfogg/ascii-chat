@@ -9,29 +9,29 @@
 #define NETWORK_UPDATE_CHECKER_LINE_SHORT_BUFFER_SIZE 256
 #define NETWORK_UPDATE_CHECKER_SUGGESTION_BUFFER_SIZE 512
 
-#include <ascii-chat/network/update_checker.h>
-#include <recast/defer.h>
-#include <ascii-chat/network/http/client/client.h>
-#include <ascii-chat/network/dns.h>
-#include <ascii-chat/version.h>
 #include <ascii-chat/asciichat_errno.h>
-#include <libplatform/socket.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/network/dns.h>
+#include <ascii-chat/network/http/client/client.h>
 #include <ascii-chat/network/platform.h>
-#include <libplatform/system.h>
-#include <libplatform/filesystem.h>
+#include <ascii-chat/network/update_checker.h>
 #include <ascii-chat/util/path.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/log/log.h>
-#include <ascii-chat/common.h>
+#include <ascii-chat/version.h>
+#include <libplatform/filesystem.h>
+#include <libplatform/socket.h>
+#include <libplatform/system.h>
+#include <recast/defer.h>
 
 #include <yyjson.h>
 
-#include <stdio.h>
+#include <errno.h>
 #include <stdatomic.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include <errno.h>
 
 // Cache file is stored in ~/.config/ascii-chat/last_update_check
 #define UPDATE_CHECK_CACHE_FILENAME "last_update_check"
@@ -178,7 +178,8 @@ asciichat_error_t update_check_load_cache(update_check_result_t *result) {
   SAFE_STRNCPY(result->current_version, ASCII_CHAT_VERSION_STRING, sizeof(result->current_version));
   SAFE_STRNCPY(result->current_sha, ASCII_CHAT_GIT_COMMIT_HASH, sizeof(result->current_sha));
 
-  // Determine if update is available using version comparison (if we have cached data)
+  // Determine if update is available using version comparison (if we have
+  // cached data)
   if (result->latest_version[0] != '\0') {
     semantic_version_t current_ver = version_parse(result->current_version);
     semantic_version_t latest_ver = version_parse(result->latest_version);
@@ -189,7 +190,9 @@ asciichat_error_t update_check_load_cache(update_check_result_t *result) {
       result->check_succeeded = true;
     } else {
       // Cache contains invalid version data - delete it
-      log_warn("Update cache contains invalid version data (current:%s, latest:%s) - deleting corrupted cache", result->current_version, result->latest_version);
+      log_warn("Update cache contains invalid version data (current:%s, "
+               "latest:%s) - deleting corrupted cache",
+               result->current_version, result->latest_version);
       if (remove(cache_path) != 0) {
         log_warn("Failed to delete corrupted cache file: %s", cache_path);
       }
@@ -300,7 +303,8 @@ static bool parse_github_release_json(const char *json, char *tag_name, size_t t
   return ok;
 }
 
-// A cache miss is resolved by a fresh check and must not cover the update dialog.
+// A cache miss is resolved by a fresh check and must not cover the update
+// dialog.
 static asciichat_error_t load_optional_cache(update_check_result_t *result) {
   asciichat_errno_scope_t scope = errno_scope_begin();
   bool previous = errno_notifications_suppress(true);
@@ -393,7 +397,9 @@ asciichat_error_t update_check_perform(update_check_result_t *result) {
   semantic_version_t latest_ver = version_parse(result->latest_version);
 
   if (!current_ver.valid || !latest_ver.valid) {
-    log_warn("Failed to parse version strings for comparison (current: %s, latest: %s)", result->current_version, result->latest_version);
+    log_warn("Failed to parse version strings for comparison (current: %s, "
+             "latest: %s)",
+             result->current_version, result->latest_version);
     result->update_available = false;
   } else {
     int cmp = version_compare(latest_ver, current_ver);
@@ -472,7 +478,8 @@ install_method_t update_check_detect_install_method(void) {
     return INSTALL_METHOD_ARCH_AUR;
   }
 
-  // The published Unix installer is the default outside package-managed installs.
+  // The published Unix installer is the default outside package-managed
+  // installs.
   return INSTALL_METHOD_INSTALLER;
 #endif
 }

@@ -9,41 +9,41 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define TUI_SYNC_KEY_CAPACITY 256
 
-#include <ascii-chat/common/buffer_sizes.h>
-#include <ascii-chat/otel.h>
-#include <options/options.h>
-#include <ascii-chat/tui/shortcuts.h>
-#include <ascii-chat/ui/input.h>
-#include <ascii-chat/ui/buttons.h>
-#include <sodium.h>
-#include <ascii-chat/crypto/crypto.h>
 #include <ascii-chat/app_callbacks.h>
-#include <ascii-chat/util/env.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/common/buffer_sizes.h>
+#include <ascii-chat/common/shutdown.h>
+#include <ascii-chat/crypto/crypto.h>
+#include <ascii-chat/debug/named.h>
+#include <ascii-chat/log/search.h>
+#include <ascii-chat/media/playlist.h>
+#include <ascii-chat/otel.h>
+#include <ascii-chat/stats/runtime.h>
 #include <ascii-chat/tui/errno_stacks.h>
 #include <ascii-chat/tui/error_popup.h>
-#include <ascii-chat/tui/terminal_screen.h>
-#include <ascii-chat/tui/session.h>
-#include <ascii-chat/stats/runtime.h>
-#include <ascii-chat/log/search.h>
-#include <ascii-chat/tui/sync.h>
 #include <ascii-chat/tui/input.h>
-#include <ascii-chat/tui/prompt.h>
-#include <ascii-chat/media/playlist.h>
 #include <ascii-chat/tui/keyboard_help.h>
+#include <ascii-chat/tui/prompt.h>
+#include <ascii-chat/tui/session.h>
+#include <ascii-chat/tui/shortcuts.h>
+#include <ascii-chat/tui/sync.h>
+#include <ascii-chat/tui/terminal_screen.h>
 #include <ascii-chat/tui/update_banner.h>
-#include <libplatform/question.h>
-#include <libplatform/clipboard.h>
-#include <ascii-chat/common.h>
+#include <ascii-chat/ui/buttons.h>
+#include <ascii-chat/ui/input.h>
+#include <ascii-chat/util/env.h>
+#include <ascii-chat/util/time.h>
 #include <ascii-chat/util/utf8.h>
-#include <string.h>
-#include <ascii-chat/common/shutdown.h>
+#include <libplatform/atomic.h>
+#include <libplatform/clipboard.h>
 #include <libplatform/compiler.h>
+#include <libplatform/lifecycle.h>
+#include <libplatform/question.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <libplatform/lifecycle.h>
-#include <ascii-chat/util/time.h>
-#include <ascii-chat/debug/named.h>
-#include <libplatform/atomic.h>
+#include <options/options.h>
+#include <sodium.h>
+#include <string.h>
 
 uint64_t ui_input_deadline(unsigned seconds) {
   return time_get_ns() + (uint64_t)seconds * NS_PER_SEC_INT;
@@ -56,7 +56,8 @@ bool ui_input_expired(uint64_t deadline) {
 void ui_input_timeout_report(unsigned seconds, const char *consequence) {
   char message[TUI_INPUT_MESSAGE_BUFFER_SIZE];
   int length = snprintf(message, sizeof(message), "\nPrompt timed out after %u seconds; %s.\n", seconds, consequence);
-  // This diagnostic must remain visible even while a background screen owns the terminal.
+  // This diagnostic must remain visible even while a background screen owns the
+  // terminal.
   if (length > 0)
     platform_write_all(STDERR_FILENO, message, (size_t)length < sizeof(message) ? (size_t)length : sizeof(message) - 1);
   SET_ERRNO(ERROR_PROMPT_TIMEOUT, "Prompt timed out after %u seconds: %s", seconds, consequence);
@@ -171,9 +172,10 @@ typedef struct {
   uint64_t deadline;
   bool active, submitted, pasted;
   /**
-   * @brief This is the handoff point for input editor. Callers fill `length`, `cursor`, `deadline`, `active` before
-   * passing it on; consumers read the values during the operation and return ownership only where the member contract
-   * explicitly says they do.
+   * @brief This is the handoff point for input editor. Callers fill `length`,
+   * `cursor`, `deadline`, `active` before passing it on; consumers read the
+   * values during the operation and return ownership only where the member
+   * contract explicitly says they do.
    */
 } input_editor_t;
 static input_editor_t g_media_editor;
@@ -196,7 +198,8 @@ static keyboard_key_t input_read_event(void) {
   return tui_input_events_read(&g_events, keyboard_read_nonblocking, input_media_paste);
 }
 
-// Bound each poll so a continuous input stream cannot monopolize the input mutex.
+// Bound each poll so a continuous input stream cannot monopolize the input
+// mutex.
 static bool input_discard_pending_events(void) {
   const unsigned discard_budget = 256;
   g_sync_key_count = 0;
@@ -220,7 +223,8 @@ static bool input_discard_covered(bool covered) {
   return true;
 }
 
-/* Background debug polling can retain an event before a modal screen appears. */
+/* Background debug polling can retain an event before a modal screen appears.
+ */
 static keyboard_key_t input_next_key(void) {
   if (g_sync_key_count) {
     keyboard_key_t key = g_sync_keys[g_sync_key_head];
@@ -264,7 +268,8 @@ asciichat_error_t ui_input_take_paste(char *buffer, size_t capacity) {
   mutex_lock(&g_input_mutex);
   asciichat_error_t result = ASCIICHAT_OK;
   if (g_events.invalid || g_events.length >= capacity || !utf8_is_valid(g_events.paste))
-    result = SET_ERRNO(ERROR_INVALID_PARAM, "Paste media paths or URLs without terminal controls (maximum 8191 bytes)");
+    result = SET_ERRNO(ERROR_INVALID_PARAM, "Paste media paths or URLs without terminal controls "
+                                            "(maximum 8191 bytes)");
   else
     memcpy(buffer, g_events.paste, g_events.length + 1);
   g_events.length = 0;
@@ -482,8 +487,9 @@ keyboard_key_t ui_input_read_key(ui_screen_t screen) {
         g_media_editor.pasted = false;
         ui_input_edit_key(g_media_editor.buffer, sizeof(g_media_editor.buffer), &g_media_editor.length, &g_media_editor.cursor, key);
       }
-      if (ui_prompt_present_kind("Open media: files or URLs\nDrop more files to queue; Enter plays; Esc cancels", g_media_editor.buffer, g_media_editor.cursor, false, UI_PROMPT_MEDIA_INPUT) !=
-          ASCIICHAT_OK) {
+      if (ui_prompt_present_kind("Open media: files or URLs\nDrop more files "
+                                 "to queue; Enter plays; Esc cancels",
+                                 g_media_editor.buffer, g_media_editor.cursor, false, UI_PROMPT_MEDIA_INPUT) != ASCIICHAT_OK) {
         g_media_editor.active = false;
         ui_prompt_remove();
         CLEAR_ERRNO();
@@ -654,7 +660,8 @@ static asciichat_error_t input_prompt(const char *prompt, char *buffer, size_t m
       }
       continue;
     }
-    // Validate the whole paste before editing so rejection cannot leave a partial password.
+    // Validate the whole paste before editing so rejection cannot leave a
+    // partial password.
     if (key == KEY_PASTE || key == 22) {
       char pasted[TUI_INPUT_PASTED_BUFFER_SIZE] = {0};
       asciichat_error_t pasted_result = key == 22 ? (asciichat_error_t)platform_clipboard_read(pasted, sizeof(pasted)) : ui_input_take_paste(pasted, sizeof(pasted));
@@ -756,8 +763,9 @@ asciichat_error_t ui_input_media_begin(const char *text) {
   memcpy(g_media_editor.buffer, text, strlen(text) + 1);
   g_media_editor.length = g_media_editor.cursor = strlen(text);
   g_media_editor.deadline = ui_input_deadline(120);
-  asciichat_error_t result =
-      ui_prompt_present_kind("Open media: files or URLs\nDrop more files to queue; Enter plays; Esc cancels", g_media_editor.buffer, g_media_editor.cursor, false, UI_PROMPT_MEDIA_INPUT);
+  asciichat_error_t result = ui_prompt_present_kind("Open media: files or URLs\nDrop more files to "
+                                                    "queue; Enter plays; Esc cancels",
+                                                    g_media_editor.buffer, g_media_editor.cursor, false, UI_PROMPT_MEDIA_INPUT);
   g_media_editor.active = result == ASCIICHAT_OK;
   input_unlock();
   return result;

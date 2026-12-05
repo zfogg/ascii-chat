@@ -1,9 +1,11 @@
 import type { AnchorHTMLAttributes } from "react";
 
-interface LinkProps extends Omit<
-  AnchorHTMLAttributes<HTMLAnchorElement>,
-  "className"
-> {
+interface LinkProps extends
+  Omit<
+    AnchorHTMLAttributes<HTMLAnchorElement>,
+    "className"
+  >
+{
   underline?: boolean;
   className?: string;
 }

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>module_acds(3)</title>
   </head>
@@ -96,8 +96,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F50D; ascii-chat Discovery Service for session management and NAT
@@ -162,8 +161,8 @@
         <p class="Pp"></p>
         <section class="Ss">
           <h2 class="Ss" id="What_makes_ACDS_powerful?">
-            <a class="permalink" href="#What_makes_ACDS_powerful?"
-              >What makes ACDS powerful?
+            <a class="permalink" href="#What_makes_ACDS_powerful?">What makes
+              ACDS powerful?
             </a>
           </h2>
           <ul class="Bl-bullet">
@@ -386,8 +385,7 @@ asciichat_error_t signaling_broadcast(sqlite3 *db, tcp_server_t *tcp_server,
         <section class="Ss">
           <h2 class="Ss" id="Identity_Management">
             <a class="permalink" href="#Identity_Management"
-              >Identity Management</a
-            >
+            >Identity Management</a>
           </h2>
           <p class="Pp">
             <b>File</b>: lib/acds/identity.c, lib/acds/identity.h
@@ -569,8 +567,7 @@ bool is_session_string(const char *str);
       <section class="Sh">
         <h1 class="Sh" id="NAT_Traversal_Technologies">
           <a class="permalink" href="#NAT_Traversal_Technologies"
-            >NAT Traversal Technologies</a
-          >
+          >NAT Traversal Technologies</a>
         </h1>
         <p class="Pp">
           ACDS leverages multiple NAT traversal techniques to maximize
@@ -579,8 +576,7 @@ bool is_session_string(const char *str);
         <section class="Ss">
           <h2 class="Ss" id="UPnP_(Universal_Plug_and_Play)">
             <a class="permalink" href="#UPnP_(Universal_Plug_and_Play)"
-              >UPnP (Universal Plug and Play)</a
-            >
+            >UPnP (Universal Plug and Play)</a>
           </h2>
           <ul class="Bl-bullet">
             <li>Automatic port forwarding via miniupnpc library</li>
@@ -632,8 +628,7 @@ bool is_session_string(const char *str);
         <section class="Ss">
           <h2 class="Ss" id="NAT-PMP_(NAT_Port_Mapping_Protocol)">
             <a class="permalink" href="#NAT-PMP_(NAT_Port_Mapping_Protocol)"
-              >NAT-PMP (NAT Port Mapping Protocol)</a
-            >
+            >NAT-PMP (NAT Port Mapping Protocol)</a>
           </h2>
           <ul class="Bl-bullet">
             <li>Apple's alternative to UPnP</li>
@@ -645,8 +640,7 @@ bool is_session_string(const char *str);
         <section class="Ss">
           <h2 class="Ss" id="WebRTC_(ICE/STUN/TURN)">
             <a class="permalink" href="#WebRTC_(ICE/STUN/TURN)"
-              >WebRTC (ICE/STUN/TURN)</a
-            >
+            >WebRTC (ICE/STUN/TURN)</a>
           </h2>
           <ul class="Bl-bullet">
             <li><b>STUN</b>: Discovers public IP/port mapping through NAT</li>
@@ -682,8 +676,7 @@ bool is_session_string(const char *str);
       <section class="Sh">
         <h1 class="Sh" id="mDNS_Support_(Local_Network_Discovery)">
           <a class="permalink" href="#mDNS_Support_(Local_Network_Discovery)"
-            >mDNS Support (Local Network Discovery)</a
-          >
+          >mDNS Support (Local Network Discovery)</a>
         </h1>
         <p class="Pp">
           ACDS also supports <b>mDNS (multicast DNS)</b> for local network
@@ -716,8 +709,7 @@ ascii-chat client --mdns</pre>
         <section class="Ss">
           <h2 class="Ss" id="Identity_Verification">
             <a class="permalink" href="#Identity_Verification"
-              >Identity Verification</a
-            >
+            >Identity Verification</a>
           </h2>
           <p class="Pp">
             ACDS supports optional Ed25519 identity verification:
@@ -745,8 +737,7 @@ ascii-chat client --mdns</pre>
         <section class="Ss">
           <h2 class="Ss" id="Privacy_Protection">
             <a class="permalink" href="#Privacy_Protection"
-              >Privacy Protection</a
-            >
+            >Privacy Protection</a>
           </h2>
           <p class="Pp"><b>IP Address Protection</b>:</p>
           <ul class="Bl-bullet">
@@ -799,8 +790,7 @@ ascii-chat client --mdns</pre>
         <section class="Ss">
           <h2 class="Ss" id="Command-Line_Options">
             <a class="permalink" href="#Command-Line_Options"
-              >Command-Line Options</a
-            >
+            >Command-Line Options</a>
           </h2>
           <p class="Pp">
             Run ascii-chat discovery-server --help for complete options:
@@ -890,14 +880,12 @@ ascii-chat discovery-server \
       <section class="Sh">
         <h1 class="Sh" id="Integration_with_Client_and_Server">
           <a class="permalink" href="#Integration_with_Client_and_Server"
-            >Integration with Client and Server</a
-          >
+          >Integration with Client and Server</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Server_Integration">
             <a class="permalink" href="#Server_Integration"
-              >Server Integration</a
-            >
+            >Server Integration</a>
           </h2>
           <p class="Pp">
             When starting an ascii-chat server with ACDS registration:
@@ -928,8 +916,7 @@ ascii-chat server --acds --acds-server acds.example.com --acds-port 27225
         <section class="Ss">
           <h2 class="Ss" id="Client_Integration">
             <a class="permalink" href="#Client_Integration"
-              >Client Integration</a
-            >
+            >Client Integration</a>
           </h2>
           <p class="Pp">When connecting to an ascii-chat server via ACDS:</p>
           <p class="Pp"></p>
@@ -979,14 +966,12 @@ ascii-chat client happy-sunset-ocean --acds-server acds.example.com</pre>
       <section class="Sh">
         <h1 class="Sh" id="ACDS_Deployment_&amp;_Operation">
           <a class="permalink" href="#ACDS_Deployment_&amp;_Operation"
-            >ACDS Deployment &amp; Operation</a
-          >
+          >ACDS Deployment &amp; Operation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Official_ACDS_Infrastructure">
             <a class="permalink" href="#Official_ACDS_Infrastructure"
-              >Official ACDS Infrastructure</a
-            >
+            >Official ACDS Infrastructure</a>
           </h2>
           <p class="Pp">
             The official ACDS infrastructure consists of two components:
@@ -1089,8 +1074,7 @@ ascii-chat client happy-sunset-ocean \
         <section class="Ss">
           <h2 class="Ss" id="Running_Your_Own_ACDS_Server">
             <a class="permalink" href="#Running_Your_Own_ACDS_Server"
-              >Running Your Own ACDS Server</a
-            >
+            >Running Your Own ACDS Server</a>
           </h2>
           <p class="Pp">
             If you want to run your own ACDS instance for privacy or custom
@@ -1260,12 +1244,11 @@ ascii-chat client session-name \
         <section class="Ss">
           <h2 class="Ss" id="Initialization_Phase">
             <a class="permalink" href="#Initialization_Phase"
-              >Initialization Phase</a
-            >
+            >Initialization Phase</a>
           </h2>
           <p class="Pp">
-            <b>Entry Point</b>: <b>acds_main()</b><b> in </b
-            ><b>src/discovery-service/main.c</b><b></b>
+            <b>Entry Point</b>: <b>acds_main()</b><b> in </b><b
+            >src/discovery-service/main.c</b><b></b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">Initialization sequence:</p>
@@ -1282,8 +1265,8 @@ ascii-chat client session-name \
             </dd>
             <dt>3.</dt>
             <dd>
-              <b>Server Initialization</b>: Call <b>acds_server_init()</b
-              ><b></b>
+              <b>Server Initialization</b>: Call <b
+              >acds_server_init()</b><b></b>
             </dd>
             <dt>&#x2022;</dt>
             <dd>
@@ -1421,14 +1404,12 @@ ascii-chat client session-name \
       <section class="Sh">
         <h1 class="Sh" id="Persistence_and_Data_Management">
           <a class="permalink" href="#Persistence_and_Data_Management"
-            >Persistence and Data Management</a
-          >
+          >Persistence and Data Management</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="SQLite_as_Single_Source_of_Truth">
             <a class="permalink" href="#SQLite_as_Single_Source_of_Truth"
-              >SQLite as Single Source of Truth</a
-            >
+            >SQLite as Single Source of Truth</a>
           </h2>
           <p class="Pp">
             ACDS uses SQLite as the authoritative storage for all persistent
@@ -1484,8 +1465,7 @@ ascii-chat client session-name \
         <section class="Ss">
           <h2 class="Ss" id="Multi-Key_Session_Creation">
             <a class="permalink" href="#Multi-Key_Session_Creation"
-              >Multi-Key Session Creation</a
-            >
+            >Multi-Key Session Creation</a>
           </h2>
           <p class="Pp">
             ACDS supports <b>multi-key session creation</b> - servers can
@@ -1520,8 +1500,9 @@ ascii-chat client session-name \
             <dd>Session exits multi-key state</dd>
           </dl>
           <p class="Pp">
-            <b>Implementation</b> (<b>acds_client_data_t</b
-            ><b> in </b>server.h<b>):</b>
+            <b>Implementation</b> (<b>acds_client_data_t</b><b>
+              in
+            </b>server.h<b>):</b>
           </p>
           <ul class="Bl-bullet">
             <li>in_multikey_session_create: State flag</li>
@@ -1542,8 +1523,7 @@ ascii-chat client session-name \
         <section class="Ss">
           <h2 class="Ss" id="Host_Migration_Management">
             <a class="permalink" href="#Host_Migration_Management"
-              >Host Migration Management</a
-            >
+            >Host Migration Management</a>
           </h2>
           <p class="Pp">
             ACDS tracks <b>host migration</b> events when a session changes its
@@ -1587,8 +1567,8 @@ ascii-chat client session-name \
             <li>Wakes every 5 minutes</li>
             <li>Checks each active migration for timeout</li>
             <li>
-              Calls <b>database_session_clear_host()</b
-              ><b> when timeout reached</b>
+              Calls <b>database_session_clear_host()</b><b>
+                when timeout reached</b>
             </li>
           </ul>
         </section>
@@ -1596,8 +1576,7 @@ ascii-chat client session-name \
       <section class="Sh">
         <h1 class="Sh" id="Peer_Discovery_Integration">
           <a class="permalink" href="#Peer_Discovery_Integration"
-            >Peer Discovery Integration</a
-          >
+          >Peer Discovery Integration</a>
         </h1>
         <p class="Pp">
           ACDS provides both <b>server-side discovery service</b> and integrates
@@ -1606,8 +1585,7 @@ ascii-chat client session-name \
         <section class="Ss">
           <h2 class="Ss" id="Server-Side_Discovery_Service">
             <a class="permalink" href="#Server-Side_Discovery_Service"
-              >Server-Side Discovery Service</a
-            >
+            >Server-Side Discovery Service</a>
           </h2>
           <p class="Pp">The ACDS server (src/discovery-service/) enables:</p>
           <dl class="Bl-tag">
@@ -1636,8 +1614,7 @@ ascii-chat client session-name \
         <section class="Ss">
           <h2 class="Ss" id="Client-Side_Discovery_Integration">
             <a class="permalink" href="#Client-Side_Discovery_Integration"
-              >Client-Side Discovery Integration</a
-            >
+            >Client-Side Discovery Integration</a>
           </h2>
           <p class="Pp">ascii-chat clients use ACDS for:</p>
           <dl class="Bl-tag">
@@ -1689,8 +1666,7 @@ ascii-chat client session-name \
         <section class="Ss">
           <h2 class="Ss" id="mDNS_Local_Discovery">
             <a class="permalink" href="#mDNS_Local_Discovery"
-              >mDNS Local Discovery</a
-            >
+            >mDNS Local Discovery</a>
           </h2>
           <p class="Pp">
             ACDS also integrates with <b>mDNS</b> for local network discovery:
@@ -1708,8 +1684,7 @@ ascii-chat client session-name \
       <section class="Sh">
         <h1 class="Sh" id="Implementation_Files">
           <a class="permalink" href="#Implementation_Files"
-            >Implementation Files</a
-          >
+          >Implementation Files</a>
         </h1>
         <p class="Pp"><b>Source Files (src/discovery-service/)</b>:</p>
         <ul class="Bl-bullet">
@@ -1740,22 +1715,20 @@ ascii-chat client session-name \
           <li>session.c - Session data structure helpers</li>
           <li>
             <b>identity.c</b>/h<b>
-              - Ed25519 key generation, loading, saving, fingerprinting</b
-            >
+              - Ed25519 key generation, loading, saving, fingerprinting</b>
           </li>
           <li>strings.c/h - Session string generation (adjective-noun-noun)</li>
           <li>
             <b>adjectives.c</b>/nouns.c<b>
-              - Word lists for session string generation</b
-            >
+              - Word lists for session string generation</b>
           </li>
         </ul>
         <p class="Pp"><b>Network Protocol (lib/network/acip/)</b>:</p>
         <ul class="Bl-bullet">
           <li>acds.c - ACDS packet parsing and type definitions</li>
           <li>
-            <b>acds_handlers.c</b
-            ><b> - Packet type handlers (SESSION_*, WEBRTC_*)</b>
+            <b>acds_handlers.c</b><b>
+              - Packet type handlers (SESSION_*, WEBRTC_*)</b>
           </li>
           <li>
             <b>acds_client.c</b><b> - Client-side ACDS protocol helpers</b>

@@ -5,7 +5,7 @@
  * Run with: bun run test:e2e -- tests/e2e/performance-mirror-check.spec.ts
  */
 
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { expectMeaningful60Fps } from "./server-fixture";
 
 const WEB_MIRROR_URL = "http://localhost:3000/mirror?test2";

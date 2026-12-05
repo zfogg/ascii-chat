@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>server.c(3)</title>
   </head>
@@ -104,8 +104,7 @@
           <br />
           <p class="Pp">
             <b>asciichat_error_t</b> <b>websocket_server_init</b> (<b
-              >websocket_server_t</b
-            >
+            >websocket_server_t</b>
             *server, const <b>websocket_server_config_t</b>
             *config)
             <br />
@@ -128,8 +127,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">WebSocket server implementation.</p>
         <p class="Pp"></p>
@@ -145,8 +143,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -156,8 +153,7 @@
             <a
               class="permalink"
               href="#_define_NETWORK_WEBSOCKET_SERVER_PROTO_VER_BUFFER_SIZE___16"
-              >#define NETWORK_WEBSOCKET_SERVER_PROTO_VER_BUFFER_SIZE 16</a
-            >
+            >#define NETWORK_WEBSOCKET_SERVER_PROTO_VER_BUFFER_SIZE 16</a>
           </h2>
           <p class="Pp">
             Definition at line <b>12</b> of file
@@ -172,8 +168,7 @@
             <a
               class="permalink"
               href="#_define_NETWORK_WEBSOCKET_SERVER_SSL_ERR_BUFFER_SIZE___256"
-              >#define NETWORK_WEBSOCKET_SERVER_SSL_ERR_BUFFER_SIZE 256</a
-            >
+            >#define NETWORK_WEBSOCKET_SERVER_SSL_ERR_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">
             Definition at line <b>13</b> of file
@@ -189,8 +184,7 @@
             <a
               class="permalink"
               href="#_define_NETWORK_WEBSOCKET_SERVER_WS_PORT_NAME_BUFFER_SIZE___32"
-              >#define NETWORK_WEBSOCKET_SERVER_WS_PORT_NAME_BUFFER_SIZE 32</a
-            >
+            >#define NETWORK_WEBSOCKET_SERVER_WS_PORT_NAME_BUFFER_SIZE 32</a>
           </h2>
           <p class="Pp">
             Definition at line <b>14</b> of file
@@ -206,9 +200,8 @@
             <a
               class="permalink"
               href="#_define_NETWORK_WEBSOCKET_SERVER_WS_TRANSPORT_NAME_BUFFER_SIZE___64"
-              >#define NETWORK_WEBSOCKET_SERVER_WS_TRANSPORT_NAME_BUFFER_SIZE
-              64</a
-            >
+            >#define NETWORK_WEBSOCKET_SERVER_WS_TRANSPORT_NAME_BUFFER_SIZE
+              64</a>
           </h2>
           <p class="Pp">
             Definition at line <b>11</b> of file
@@ -229,15 +222,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_websocket_server_cancel_service_(">
             <a class="permalink" href="#void_websocket_server_cancel_service_("
-              >void websocket_server_cancel_service (<b>websocket_server_t</b> *
-              server)</a
-            >
+            >void websocket_server_cancel_service (<b>websocket_server_t</b> *
+              server)</a>
           </h2>
           <p class="Pp">
             Wake the WebSocket server event loop immediately. Thread-safe. Wakes
@@ -274,9 +265,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_websocket_server_destroy_(">
             <a class="permalink" href="#void_websocket_server_destroy_("
-              >void websocket_server_destroy (<b>websocket_server_t</b> *
-              server)</a
-            >
+            >void websocket_server_destroy (<b>websocket_server_t</b> *
+              server)</a>
           </h2>
           <p class="Pp">Destroy WebSocket server and free resources.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -332,8 +322,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> websocket_server_init (<b
-              >websocket_server_t</b
-            >
+            >websocket_server_t</b>
             * server, const <b>websocket_server_config_t</b> * config)
           </h2>
           <p class="Pp">
@@ -517,8 +506,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> websocket_server_run (<b
-              >websocket_server_t</b
-            >
+            >websocket_server_t</b>
             * server)
           </h2>
           <p class="Pp">

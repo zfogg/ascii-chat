@@ -1,5 +1,5 @@
-import { renderContentWithCodeBlocks } from "../utils";
 import type { RefObject } from "react";
+import { renderContentWithCodeBlocks } from "../utils";
 
 interface Man3ContentViewerProps {
   contentViewerRef: RefObject<HTMLDivElement | null>;
@@ -19,8 +19,7 @@ export function Man3ContentViewer({
   searchQuery,
   targetLineNumber,
 }: Man3ContentViewerProps) {
-  const isSourcePage =
-    selectedPageName?.endsWith("_source") || selectedPageName?.endsWith(".c");
+  const isSourcePage = selectedPageName?.endsWith("_source") || selectedPageName?.endsWith(".c");
 
   return (
     <div

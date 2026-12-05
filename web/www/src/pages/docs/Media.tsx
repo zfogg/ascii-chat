@@ -1,20 +1,20 @@
 import { Heading } from "@ascii-chat/shared/components";
 import { SITES } from "@ascii-chat/shared/utils";
 import { useEffect } from "react";
-import { Footer, AsciiChatHead } from "../../components";
-import { setBreadcrumbSchema, useScrollToHash } from "../../utils";
-import { pageMetadata } from "../../metadata";
+import { AsciiChatHead, Footer } from "../../components";
 import {
-  SupportedFormatsSection,
-  LocalFilesSection,
-  BroadcastingSection,
-  RemoteURLsSection,
-  PipingFFmpegSection,
-  RenderingExportSection,
   AdvancedOptionsSection,
-  UseCasesSection,
+  BroadcastingSection,
+  LocalFilesSection,
   PerformanceTipsSection,
+  PipingFFmpegSection,
+  RemoteURLsSection,
+  RenderingExportSection,
+  SupportedFormatsSection,
+  UseCasesSection,
 } from "../../components/docs/media";
+import { pageMetadata } from "../../metadata";
+import { setBreadcrumbSchema, useScrollToHash } from "../../utils";
 
 export default function Media() {
   useScrollToHash(100);
@@ -39,8 +39,7 @@ export default function Media() {
               <span className="text-yellow-400">🎬</span> Media Files and URLs
             </Heading>
             <p className="text-lg sm:text-xl text-gray-300">
-              Stream local files, remote URLs, live streams, and piped media as
-              ASCII art
+              Stream local files, remote URLs, live streams, and piped media as ASCII art
             </p>
           </header>
 

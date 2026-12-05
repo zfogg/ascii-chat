@@ -29,35 +29,35 @@
 #define SYNC_ROW_CAPACITY 128
 #define SYNC_OUTPUT_BUFFER_SIZE (64 * 1024)
 
+#include <ascii-chat/common.h>
+#include <ascii-chat/debug/mutex.h>
+#include <ascii-chat/debug/named.h>
+#include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/input.h>
 #include <ascii-chat/tui/keyboard_help.h>
-#include <ascii-chat/util/string.h>
+#include <ascii-chat/tui/sync.h>
+#include <ascii-chat/tui/too_small.h>
+#include <ascii-chat/ui/frame_buffer.h>
 #include <ascii-chat/ui/layout.h>
 #include <ascii-chat/ui/table.h>
 #include <ascii-chat/ui/text.h>
-#include <ascii-chat/tui/sync.h>
-#include <ascii-chat/tui/controller.h>
-#include <ascii-chat/tui/input.h>
-#include <ascii-chat/tui/too_small.h>
-#include <ascii-chat/ui/frame_buffer.h>
-#include <ascii-chat/debug/named.h>
-#include <ascii-chat/debug/mutex.h>
+#include <ascii-chat/util/format.h>
+#include <ascii-chat/util/string.h>
+#include <ascii-chat/util/time.h>
+#include <ascii-chat/util/utf8.h>
+#include <inttypes.h>
 #include <libplatform/compiler.h>
+#include <libplatform/cond.h>
+#include <libplatform/rwlock.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
 #include <libplatform/thread.h>
-#include <libplatform/cond.h>
-#include <libplatform/rwlock.h>
-#include <ascii-chat/common.h>
-#include <ascii-chat/util/time.h>
-#include <ascii-chat/util/format.h>
-#include <ascii-chat/util/utf8.h>
+#include <limits.h>
 #include <options/options.h>
 #include <stdatomic.h>
-#include <inttypes.h>
-#include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <limits.h>
+#include <string.h>
 
 #ifndef NDEBUG
 
@@ -74,9 +74,10 @@ typedef struct {
 } sync_row_t;
 
 /**
- * @brief sync row keeps the values that move through the subsystem: `key`, `owner`, `waiter`, `generation`. Some
- * members are pointers into caller- or subsystem-owned memory, so lifetime follows the API that populated them rather
- * than the struct copy itself.
+ * @brief sync row keeps the values that move through the subsystem: `key`,
+ * `owner`, `waiter`, `generation`. Some members are pointers into caller- or
+ * subsystem-owned memory, so lifetime follows the API that populated them
+ * rather than the struct copy itself.
  */
 typedef struct {
   atomic_flag busy;
@@ -85,8 +86,9 @@ typedef struct {
   uint64_t sampled_ns;
   bool waits_complete, limited;
   /**
-   * @brief This is the handoff point for sync sample. Callers fill `busy`, `rows`, `count`, `capacity` before passing
-   * it on; consumers read the values during the operation and return ownership only where the member contract
+   * @brief This is the handoff point for sync sample. Callers fill `busy`,
+   * `rows`, `count`, `capacity` before passing it on; consumers read the values
+   * during the operation and return ownership only where the member contract
    * explicitly says they do.
    */
 } sync_sample_t;
@@ -283,7 +285,8 @@ static void *sync_collect_main(void *unused) {
             if (r->wait_known && r->wait_ns > max_wait)
               max_wait = r->wait_ns;
           }
-          // Normalize counts and durations before combining them with equal weight.
+          // Normalize counts and durations before combining them with equal
+          // weight.
           for (size_t i = 0; i < sample->count; ++i) {
             sync_row_t *r = &sample->rows[i];
             r->total_score = (max_actions ? (double)r->actions / (double)max_actions : 0) + (max_wait && r->wait_known ? (double)r->wait_ns / (double)max_wait : 0);
@@ -569,8 +572,8 @@ void ui_sync_render(terminal_size_t size) {
     sync_separator(size.cols, measure);
     for (size_t i = 0; i < count; ++i) {
       sync_row_t *r = &rows[i];
-      // Parent names may be media paths; keep the primitive visible in the table.
-      // The detail row identifies the source location and address.
+      // Parent names may be media paths; keep the primitive visible in the
+      // table. The detail row identifies the source location and address.
       char name[TUI_SYNC_NAME_EXTENDED_BUFFER_SIZE];
       sync_row_label(r, name, sizeof(name));
       if (strlen(name) > (size_t)name_width) {
@@ -680,7 +683,8 @@ void ui_sync_render(terminal_size_t size) {
     if (!measure)
       sync_write(line, strlen(line));
     snprintf(line, sizeof(line),
-             "%s0%s/%sEsc%s close | %s?%s help | %sLeft%s/%sRight%s page | %sUp%s/%sDown%s select | "
+             "%s0%s/%sEsc%s close | %s?%s help | %sLeft%s/%sRight%s page | "
+             "%sUp%s/%sDown%s select | "
              "%sHome%s/%sEnd%s first/last",
              sync_color(LOG_COLOR_FATAL), sync_color(LOG_COLOR_RESET), sync_color(LOG_COLOR_WARN), sync_color(LOG_COLOR_RESET), sync_color(LOG_COLOR_WARN), sync_color(LOG_COLOR_RESET),
              sync_color(LOG_COLOR_WARN), sync_color(LOG_COLOR_RESET), sync_color(LOG_COLOR_WARN), sync_color(LOG_COLOR_RESET), sync_color(LOG_COLOR_WARN), sync_color(LOG_COLOR_RESET),

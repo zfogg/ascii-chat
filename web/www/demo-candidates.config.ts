@@ -14,8 +14,9 @@ export default mergeConfig(
         configureServer(server) {
           server.middlewares.use((request, response, next) => {
             const name = request.url?.split("?")[0];
-            if (name !== "/wasm/mirror.wasm" && name !== "/wasm/mirror.js")
+            if (name !== "/wasm/mirror.wasm" && name !== "/wasm/mirror.js") {
               return next();
+            }
             response.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
             response.setHeader("Cross-Origin-Opener-Policy", "same-origin");
             response.setHeader(

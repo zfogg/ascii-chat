@@ -88,8 +88,8 @@ export function SessionInvite({
         aria-live="polite"
         className="text-sm text-terminal-7 mt-1 min-h-5"
       >
-        {feedback ||
-          (sessionPassword
+        {feedback
+          || (sessionPassword
             ? "The join link includes the session password."
             : "Share the session name or join link.")}
       </p>

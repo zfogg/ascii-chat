@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { cameraRateStore } from "../../../packages/shared/src/capture/cameraRate";
 import type { BinarySettingsConfig } from "../components";
-import { useUrlState } from "./useUrlState";
 import { useCameraExposure } from "./useCameraExposure";
+import { useUrlState } from "./useUrlState";
 
 export function effectiveCameraFps(
   preference: string,

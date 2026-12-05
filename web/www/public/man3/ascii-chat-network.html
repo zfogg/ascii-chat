@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>network(3)</title>
   </head>
@@ -268,8 +268,7 @@
             <br />
             Extract compressed flag and data size from new format header.
             <b>asciichat_error_t</b> <b>update_check_perform</b> (<b
-              >update_check_result_t</b
-            >
+            >update_check_result_t</b>
             *result)
             <br />
             Check for updates from GitHub releases API. <b>asciichat_error_t</b>
@@ -332,8 +331,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Socket_I/O_Operations">
             <a class="permalink" href="#Socket_I/O_Operations"
-              >Socket I/O Operations</a
-            >
+            >Socket I/O Operations</a>
           </h2>
           <br />
           <p class="Pp">
@@ -345,8 +343,7 @@
             len, <b>uint64_t</b> timeout_ns)
             <br />
             Receive data with timeout. int <b>accept_with_timeout</b> (<b
-              >socket_t</b
-            >
+            >socket_t</b>
             listenfd, struct sockaddr *addr, socklen_t *addrlen, <b>uint64_t</b>
             timeout_ns)
             <br />
@@ -362,8 +359,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Socket_Configuration_Functions">
             <a class="permalink" href="#Socket_Configuration_Functions"
-              >Socket Configuration Functions</a
-            >
+            >Socket Configuration Functions</a>
           </h2>
           <br />
           <p class="Pp">
@@ -372,8 +368,7 @@
             <br />
             Set socket timeout for send/receive operations.
             <b>asciichat_error_t</b> <b>set_socket_keepalive</b> (<b
-              >socket_t</b
-            >
+            >socket_t</b>
             sockfd)
             <br />
             Enable TCP keepalive on socket. <b>asciichat_error_t</b>
@@ -389,8 +384,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Error_Reporting_Functions">
             <a class="permalink" href="#Error_Reporting_Functions"
-              >Error Reporting Functions</a
-            >
+            >Error Reporting Functions</a>
           </h2>
           <br />
           <p class="Pp">
@@ -403,8 +397,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Basic_Packet_I/O_Functions">
             <a class="permalink" href="#Basic_Packet_I/O_Functions"
-              >Basic Packet I/O Functions</a
-            >
+            >Basic Packet I/O Functions</a>
           </h2>
           <br />
           <p class="Pp">
@@ -422,8 +415,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Secure_Packet_I/O_Functions">
             <a class="permalink" href="#Secure_Packet_I/O_Functions"
-              >Secure Packet I/O Functions</a
-            >
+            >Secure Packet I/O Functions</a>
           </h2>
           <br />
           <p class="Pp">
@@ -433,15 +425,13 @@
             <br />
             Send a packet with encryption and compression support.
             <b>packet_recv_result_t</b> <b>receive_packet_secure</b> (<b
-              >socket_t</b
-            >
+            >socket_t</b>
             sockfd, void *crypto_ctx, <b>bool</b> enforce_encryption,
             <b>packet_envelope_t</b> *envelope)
             <br />
             Receive a packet with decryption and decompression support.
             <b>asciichat_error_t</b> <b>packet_decrypt_envelope</b> (<b
-              >packet_envelope_t</b
-            >
+            >packet_envelope_t</b>
             *envelope, void *crypto_ctx)
             <br />
             Decrypt a PACKET_TYPE_ENCRYPTED envelope and extract inner packet.
@@ -456,8 +446,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Legacy_Packet_I/O_Functions">
             <a class="permalink" href="#Legacy_Packet_I/O_Functions"
-              >Legacy Packet I/O Functions</a
-            >
+            >Legacy Packet I/O Functions</a>
           </h2>
           <p class="Pp">
             These functions provide basic packet I/O without encryption support.
@@ -479,8 +468,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Protocol_Packet_Functions">
             <a class="permalink" href="#Protocol_Packet_Functions"
-              >Protocol Packet Functions</a
-            >
+            >Protocol Packet Functions</a>
           </h2>
           <p class="Pp">
             Convenience functions for sending specific protocol packets. These
@@ -490,8 +478,7 @@
             int <b>send_ping_packet</b> (<b>socket_t</b> sockfd)
             <br />
             Send a ping packet (keepalive). int <b>send_pong_packet</b> (<b
-              >socket_t</b
-            >
+            >socket_t</b>
             sockfd)
             <br />
             Send a pong packet (keepalive response). int
@@ -514,8 +501,7 @@
             <br />
             Send Opus-encoded audio batch packet with encryption support.
             <b>asciichat_error_t</b> <b>send_image_frame_packet</b> (<b
-              >socket_t</b
-            >
+            >socket_t</b>
             sockfd, const void *image_data, <b>uint16_t</b> width,
             <b>uint16_t</b> height, <b>uint8_t</b> format)
             <br />
@@ -535,8 +521,7 @@
             <br />
             Parse an error packet payload into components.
             <b>asciichat_error_t</b> <b>packet_send_remote_log</b> (<b
-              >socket_t</b
-            >
+            >socket_t</b>
             sockfd, const <b>crypto_context_t</b> *crypto_ctx,
             <b>log_level_t</b> level, <b>remote_log_direction_t</b> direction,
             <b>uint16_t</b> flags, const char *message)
@@ -555,8 +540,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Network_Timeout_Constants">
             <a class="permalink" href="#Network_Timeout_Constants"
-              >Network Timeout Constants</a
-            >
+            >Network Timeout Constants</a>
           </h2>
           <p class="Pp">
             Timeout values tuned for real-time video streaming. All timeouts are
@@ -579,8 +563,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Test_Environment_Detection">
             <a class="permalink" href="#Test_Environment_Detection"
-              >Test Environment Detection</a
-            >
+            >Test Environment Detection</a>
           </h2>
           <br />
           <p class="Pp">
@@ -593,8 +576,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Socket_Keepalive_Settings">
             <a class="permalink" href="#Socket_Keepalive_Settings"
-              >Socket Keepalive Settings</a
-            >
+            >Socket Keepalive Settings</a>
           </h2>
           <p class="Pp">
             Keepalive settings to detect dead connections. TCP keepalive probes
@@ -616,8 +598,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Network_Protocol_Constants">
             <a class="permalink" href="#Network_Protocol_Constants"
-              >Network Protocol Constants</a
-            >
+            >Network Protocol Constants</a>
           </h2>
           <br />
           <p class="Pp">
@@ -633,8 +614,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Protocol_Negotiation_Constants">
             <a class="permalink" href="#Protocol_Negotiation_Constants"
-              >Protocol Negotiation Constants</a
-            >
+            >Protocol Negotiation Constants</a>
           </h2>
           <br />
           <p class="Pp">
@@ -652,8 +632,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Client_Capability_Flags">
             <a class="permalink" href="#Client_Capability_Flags"
-              >Client Capability Flags</a
-            >
+            >Client Capability Flags</a>
           </h2>
           <p class="Pp">
             Bitmask flags for client capabilities in multi-user protocol.
@@ -689,8 +668,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Crypto_Algorithm_Constants">
             <a class="permalink" href="#Crypto_Algorithm_Constants"
-              >Crypto Algorithm Constants</a
-            >
+            >Crypto Algorithm Constants</a>
           </h2>
           <p class="Pp">
             Algorithm identifiers for key exchange, authentication, and
@@ -718,8 +696,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Crypto_Mode_Bitmasks">
             <a class="permalink" href="#Crypto_Mode_Bitmasks"
-              >Crypto Mode Bitmasks</a
-            >
+            >Crypto Mode Bitmasks</a>
           </h2>
           <p class="Pp">
             2-bit bitmask for encryption and authentication modes
@@ -769,8 +746,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F310; Core network I/O operations with timeout support
@@ -1055,14 +1031,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_ACCEPT_TIMEOUT___1">
             <a class="permalink" href="#_define_ACCEPT_TIMEOUT___1"
-              >#define ACCEPT_TIMEOUT 1</a
-            >
+            >#define ACCEPT_TIMEOUT 1</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/network/network.h</b>&gt;<b></b>
@@ -1079,12 +1053,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_ACIP_CRYPTO_AUTH___0x02">
             <a class="permalink" href="#_define_ACIP_CRYPTO_AUTH___0x02"
-              >#define ACIP_CRYPTO_AUTH 0x02</a
-            >
+            >#define ACIP_CRYPTO_AUTH 0x02</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Authentication only (no payload encryption).</p>
           <p class="Pp">
@@ -1098,12 +1071,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_ACIP_CRYPTO_ENCRYPT___0x01">
             <a class="permalink" href="#_define_ACIP_CRYPTO_ENCRYPT___0x01"
-              >#define ACIP_CRYPTO_ENCRYPT 0x01</a
-            >
+            >#define ACIP_CRYPTO_ENCRYPT 0x01</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Encryption only (no identity verification).</p>
           <p class="Pp">
@@ -1117,12 +1089,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_ACIP_CRYPTO_FULL___0x03">
             <a class="permalink" href="#_define_ACIP_CRYPTO_FULL___0x03"
-              >#define ACIP_CRYPTO_FULL 0x03</a
-            >
+            >#define ACIP_CRYPTO_FULL 0x03</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Full crypto: encryption + authentication.</p>
           <p class="Pp">
@@ -1137,12 +1108,12 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_ACIP_CRYPTO_HAS_AUTH(_mode)">
             <a class="permalink" href="#_define_ACIP_CRYPTO_HAS_AUTH(_mode)"
-              >#define ACIP_CRYPTO_HAS_AUTH( mode)</a
-            >
+            >#define ACIP_CRYPTO_HAS_AUTH( mode)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b><b>Value:</b><b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>(((mode) &amp; ACIP_CRYPTO_AUTH) != 0)</pre>
           <pre></pre>
@@ -1168,12 +1139,12 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_ACIP_CRYPTO_HAS_ENCRYPT(_mode)">
             <a class="permalink" href="#_define_ACIP_CRYPTO_HAS_ENCRYPT(_mode)"
-              >#define ACIP_CRYPTO_HAS_ENCRYPT( mode)</a
-            >
+            >#define ACIP_CRYPTO_HAS_ENCRYPT( mode)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b><b>Value:</b><b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>(((mode) &amp; ACIP_CRYPTO_ENCRYPT) != 0)</pre>
           <pre></pre>
@@ -1204,12 +1175,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_ACIP_CRYPTO_NONE___0x00">
             <a class="permalink" href="#_define_ACIP_CRYPTO_NONE___0x00"
-              >#define ACIP_CRYPTO_NONE 0x00</a
-            >
+            >#define ACIP_CRYPTO_NONE 0x00</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">No encryption, no authentication (plaintext only).</p>
           <p class="Pp">
@@ -1226,12 +1196,11 @@
             <a
               class="permalink"
               href="#_define_ACIP_OPUS_BATCH_HEADER_SIZE___16"
-              >#define ACIP_OPUS_BATCH_HEADER_SIZE 16</a
-            >
+            >#define ACIP_OPUS_BATCH_HEADER_SIZE 16</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>81</b> of file <b>packet.h</b>.
@@ -1241,12 +1210,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_AUTH_ALGO_ED25519___0x01">
             <a class="permalink" href="#_define_AUTH_ALGO_ED25519___0x01"
-              >#define AUTH_ALGO_ED25519 0x01</a
-            >
+            >#define AUTH_ALGO_ED25519 0x01</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Ed25519 authentication (Edwards-curve signatures).</p>
           <p class="Pp">
@@ -1260,12 +1228,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_AUTH_ALGO_NONE___0x00">
             <a class="permalink" href="#_define_AUTH_ALGO_NONE___0x00"
-              >#define AUTH_ALGO_NONE 0x00</a
-            >
+            >#define AUTH_ALGO_NONE 0x00</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">No authentication (plaintext mode).</p>
           <p class="Pp">
@@ -1279,12 +1246,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_CIPHER_ALGO_NONE___0x00">
             <a class="permalink" href="#_define_CIPHER_ALGO_NONE___0x00"
-              >#define CIPHER_ALGO_NONE 0x00</a
-            >
+            >#define CIPHER_ALGO_NONE 0x00</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">No encryption (plaintext mode).</p>
           <p class="Pp">
@@ -1302,12 +1268,11 @@
             <a
               class="permalink"
               href="#_define_CIPHER_ALGO_XSALSA20_POLY1305___0x01"
-              >#define CIPHER_ALGO_XSALSA20_POLY1305 0x01</a
-            >
+            >#define CIPHER_ALGO_XSALSA20_POLY1305 0x01</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">XSalsa20-Poly1305 authenticated encryption.</p>
           <p class="Pp">
@@ -1321,12 +1286,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_CLIENT_CAP_AUDIO___0x02">
             <a class="permalink" href="#_define_CLIENT_CAP_AUDIO___0x02"
-              >#define CLIENT_CAP_AUDIO 0x02</a
-            >
+            >#define CLIENT_CAP_AUDIO 0x02</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Client can send/receive audio.</p>
           <p class="Pp">
@@ -1337,12 +1301,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_CLIENT_CAP_COLOR___0x04">
             <a class="permalink" href="#_define_CLIENT_CAP_COLOR___0x04"
-              >#define CLIENT_CAP_COLOR 0x04</a
-            >
+            >#define CLIENT_CAP_COLOR 0x04</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Client supports color rendering.</p>
           <p class="Pp">
@@ -1353,12 +1316,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_CLIENT_CAP_STRETCH___0x08">
             <a class="permalink" href="#_define_CLIENT_CAP_STRETCH___0x08"
-              >#define CLIENT_CAP_STRETCH 0x08</a
-            >
+            >#define CLIENT_CAP_STRETCH 0x08</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Client can stretch frames to fill terminal.</p>
           <p class="Pp">
@@ -1369,12 +1331,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_CLIENT_CAP_VIDEO___0x01">
             <a class="permalink" href="#_define_CLIENT_CAP_VIDEO___0x01"
-              >#define CLIENT_CAP_VIDEO 0x01</a
-            >
+            >#define CLIENT_CAP_VIDEO 0x01</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Client can send/receive video.</p>
           <p class="Pp">
@@ -1385,8 +1346,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_CONNECT_TIMEOUT___3">
             <a class="permalink" href="#_define_CONNECT_TIMEOUT___3"
-              >#define CONNECT_TIMEOUT 3</a
-            >
+            >#define CONNECT_TIMEOUT 3</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/network/network.h</b>&gt;<b></b>
@@ -1403,12 +1363,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_FEATURE_DELTA_FRAMES___0x02">
             <a class="permalink" href="#_define_FEATURE_DELTA_FRAMES___0x02"
-              >#define FEATURE_DELTA_FRAMES 0x02</a
-            >
+            >#define FEATURE_DELTA_FRAMES 0x02</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Delta frame encoding (future).</p>
           <p class="Pp">
@@ -1418,12 +1377,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_FEATURE_RLE_ENCODING___0x01">
             <a class="permalink" href="#_define_FEATURE_RLE_ENCODING___0x01"
-              >#define FEATURE_RLE_ENCODING 0x01</a
-            >
+            >#define FEATURE_RLE_ENCODING 0x01</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Feature flags for <b>protocol_version_packet_t</b>. Bitmask values
@@ -1439,8 +1397,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_KEEPALIVE_COUNT___8">
             <a class="permalink" href="#_define_KEEPALIVE_COUNT___8"
-              >#define KEEPALIVE_COUNT 8</a
-            >
+            >#define KEEPALIVE_COUNT 8</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/network/network.h</b>&gt;<b></b>
@@ -1457,8 +1414,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_KEEPALIVE_IDLE___60">
             <a class="permalink" href="#_define_KEEPALIVE_IDLE___60"
-              >#define KEEPALIVE_IDLE 60</a
-            >
+            >#define KEEPALIVE_IDLE 60</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/network/network.h</b>&gt;<b></b>
@@ -1475,8 +1431,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_KEEPALIVE_INTERVAL___10">
             <a class="permalink" href="#_define_KEEPALIVE_INTERVAL___10"
-              >#define KEEPALIVE_INTERVAL 10</a
-            >
+            >#define KEEPALIVE_INTERVAL 10</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/network/network.h</b>&gt;<b></b>
@@ -1493,12 +1448,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_KEX_ALGO_X25519___0x01">
             <a class="permalink" href="#_define_KEX_ALGO_X25519___0x01"
-              >#define KEX_ALGO_X25519 0x01</a
-            >
+            >#define KEX_ALGO_X25519 0x01</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">X25519 key exchange (Curve25519).</p>
           <p class="Pp">
@@ -1512,12 +1466,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_MAX_ERROR_MESSAGE_LENGTH___4096">
             <a class="permalink" href="#_define_MAX_ERROR_MESSAGE_LENGTH___4096"
-              >#define MAX_ERROR_MESSAGE_LENGTH 4096</a
-            >
+            >#define MAX_ERROR_MESSAGE_LENGTH 4096</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Maximum error message length (512 bytes). Error packets include a
@@ -1539,12 +1492,11 @@
             <a
               class="permalink"
               href="#_define_MAX_REMOTE_LOG_MESSAGE_LENGTH___512"
-              >#define MAX_REMOTE_LOG_MESSAGE_LENGTH 512</a
-            >
+            >#define MAX_REMOTE_LOG_MESSAGE_LENGTH 512</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Maximum remote log message length (512 bytes). Remote logging
@@ -1565,12 +1517,12 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_network_is_test_environment()">
             <a class="permalink" href="#_define_network_is_test_environment()"
-              >#define network_is_test_environment()</a
-            >
+            >#define network_is_test_environment()</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/network.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/network.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>((int)is_test_environment())</pre>
           <pre></pre>
@@ -1593,12 +1545,11 @@
             <a
               class="permalink"
               href="#_define_NETWORK_PACKET_COLORTERM_BUFFER_SIZE___32"
-              >#define NETWORK_PACKET_COLORTERM_BUFFER_SIZE 32</a
-            >
+            >#define NETWORK_PACKET_COLORTERM_BUFFER_SIZE 32</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>77</b> of file <b>packet.h</b>.
@@ -1612,12 +1563,11 @@
             <a
               class="permalink"
               href="#_define_NETWORK_PACKET_PALETTE_CUSTOM_BUFFER_SIZE___64"
-              >#define NETWORK_PACKET_PALETTE_CUSTOM_BUFFER_SIZE 64</a
-            >
+            >#define NETWORK_PACKET_PALETTE_CUSTOM_BUFFER_SIZE 64</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>78</b> of file <b>packet.h</b>.
@@ -1628,12 +1578,11 @@
             <a
               class="permalink"
               href="#_define_NETWORK_PACKET_TERM_TYPE_BUFFER_SIZE___32"
-              >#define NETWORK_PACKET_TERM_TYPE_BUFFER_SIZE 32</a
-            >
+            >#define NETWORK_PACKET_TERM_TYPE_BUFFER_SIZE 32</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>76</b> of file <b>packet.h</b>.
@@ -1647,12 +1596,11 @@
             <a
               class="permalink"
               href="#_define_NETWORK_UPDATE_CHECKER_CURRENT_SHA_BUFFER_SIZE___41"
-              >#define NETWORK_UPDATE_CHECKER_CURRENT_SHA_BUFFER_SIZE 41</a
-            >
+            >#define NETWORK_UPDATE_CHECKER_CURRENT_SHA_BUFFER_SIZE 41</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>26</b> of file <b>update_checker.h</b>.
@@ -1666,12 +1614,11 @@
             <a
               class="permalink"
               href="#_define_NETWORK_UPDATE_CHECKER_CURRENT_VERSION_BUFFER_SIZE___64"
-              >#define NETWORK_UPDATE_CHECKER_CURRENT_VERSION_BUFFER_SIZE 64</a
-            >
+            >#define NETWORK_UPDATE_CHECKER_CURRENT_VERSION_BUFFER_SIZE 64</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>25</b> of file <b>update_checker.h</b>.
@@ -1685,12 +1632,11 @@
             <a
               class="permalink"
               href="#_define_NETWORK_UPDATE_CHECKER_LATEST_SHA_BUFFER_SIZE___41"
-              >#define NETWORK_UPDATE_CHECKER_LATEST_SHA_BUFFER_SIZE 41</a
-            >
+            >#define NETWORK_UPDATE_CHECKER_LATEST_SHA_BUFFER_SIZE 41</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>24</b> of file <b>update_checker.h</b>.
@@ -1704,12 +1650,11 @@
             <a
               class="permalink"
               href="#_define_NETWORK_UPDATE_CHECKER_LATEST_VERSION_BUFFER_SIZE___64"
-              >#define NETWORK_UPDATE_CHECKER_LATEST_VERSION_BUFFER_SIZE 64</a
-            >
+            >#define NETWORK_UPDATE_CHECKER_LATEST_VERSION_BUFFER_SIZE 64</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>23</b> of file <b>update_checker.h</b>.
@@ -1723,12 +1668,11 @@
             <a
               class="permalink"
               href="#_define_NETWORK_UPDATE_CHECKER_RELEASE_URL_BUFFER_SIZE___512"
-              >#define NETWORK_UPDATE_CHECKER_RELEASE_URL_BUFFER_SIZE 512</a
-            >
+            >#define NETWORK_UPDATE_CHECKER_RELEASE_URL_BUFFER_SIZE 512</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>27</b> of file <b>update_checker.h</b>.
@@ -1743,13 +1687,11 @@
             <a
               class="permalink"
               href="#_define_PROTOCOL_FEATURE_RECOVERABLE_ERRORS___0x04"
-              >#define PROTOCOL_FEATURE_RECOVERABLE_ERRORS 0x04</a
-            >
+            >#define PROTOCOL_FEATURE_RECOVERABLE_ERRORS 0x04</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-              >Peer accepts nonfatal audio error notifications</b
-            >
+            >Peer accepts nonfatal audio error notifications</b>
           </p>
           <p class="Pp">
             Definition at line <b>814</b> of file <b>packet.h</b>.
@@ -1761,8 +1703,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_RECV_TIMEOUT___1">
             <a class="permalink" href="#_define_RECV_TIMEOUT___1"
-              >#define RECV_TIMEOUT 1</a
-            >
+            >#define RECV_TIMEOUT 1</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/network/network.h</b>&gt;<b></b>
@@ -1788,12 +1729,11 @@
             <a
               class="permalink"
               href="#_define_REMOTE_LOG_FLAG_TRUNCATED___0x0001U"
-              >#define REMOTE_LOG_FLAG_TRUNCATED 0x0001U</a
-            >
+            >#define REMOTE_LOG_FLAG_TRUNCATED 0x0001U</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Remote log packet flag definitions. Message payload was truncated to
@@ -1810,8 +1750,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_SEND_TIMEOUT___1">
             <a class="permalink" href="#_define_SEND_TIMEOUT___1"
-              >#define SEND_TIMEOUT 1</a
-            >
+            >#define SEND_TIMEOUT 1</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/network/network.h</b>&gt;<b></b>
@@ -1829,12 +1768,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_STREAM_TYPE_AUDIO___0x02">
             <a class="permalink" href="#_define_STREAM_TYPE_AUDIO___0x02"
-              >#define STREAM_TYPE_AUDIO 0x02</a
-            >
+            >#define STREAM_TYPE_AUDIO 0x02</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Audio stream.</p>
           <p class="Pp">
@@ -1849,12 +1787,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_STREAM_TYPE_VIDEO___0x01">
             <a class="permalink" href="#_define_STREAM_TYPE_VIDEO___0x01"
-              >#define STREAM_TYPE_VIDEO 0x01</a
-            >
+            >#define STREAM_TYPE_VIDEO 0x01</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Video stream.</p>
           <p class="Pp">
@@ -1870,14 +1807,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">enum <b>install_method_t</b></h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Installation method for suggesting upgrade command.</p>
           <p class="Pp">
@@ -1886,39 +1822,39 @@
           </p>
           <dl class="Bl-tag">
             <dt id="INSTALL_METHOD_HOMEBREW">
-              <a class="permalink" href="#INSTALL_METHOD_HOMEBREW"
-                ><b><i>INSTALL_METHOD_HOMEBREW </i></b></a
-              >
+              <a class="permalink" href="#INSTALL_METHOD_HOMEBREW"><b><i
+                  >INSTALL_METHOD_HOMEBREW
+                  </i></b></a>
             </dt>
             <dd>Installed via Homebrew.</dd>
             <dt id="INSTALL_METHOD_SCOOP">
-              <a class="permalink" href="#INSTALL_METHOD_SCOOP"
-                ><b><i>INSTALL_METHOD_SCOOP </i></b></a
-              >
+              <a class="permalink" href="#INSTALL_METHOD_SCOOP"><b><i
+                  >INSTALL_METHOD_SCOOP
+                  </i></b></a>
             </dt>
             <dd>Installed via Scoop.</dd>
             <dt id="INSTALL_METHOD_ARCH_AUR">
-              <a class="permalink" href="#INSTALL_METHOD_ARCH_AUR"
-                ><b><i>INSTALL_METHOD_ARCH_AUR </i></b></a
-              >
+              <a class="permalink" href="#INSTALL_METHOD_ARCH_AUR"><b><i
+                  >INSTALL_METHOD_ARCH_AUR
+                  </i></b></a>
             </dt>
             <dd>Installed via Arch AUR (paru/yay).</dd>
             <dt id="INSTALL_METHOD_INSTALLER">
-              <a class="permalink" href="#INSTALL_METHOD_INSTALLER"
-                ><b><i>INSTALL_METHOD_INSTALLER </i></b></a
-              >
+              <a class="permalink" href="#INSTALL_METHOD_INSTALLER"><b><i
+                  >INSTALL_METHOD_INSTALLER
+                  </i></b></a>
             </dt>
             <dd>Installed by ascii-chat.com installer.</dd>
             <dt id="INSTALL_METHOD_GITHUB">
-              <a class="permalink" href="#INSTALL_METHOD_GITHUB"
-                ><b><i>INSTALL_METHOD_GITHUB </i></b></a
-              >
+              <a class="permalink" href="#INSTALL_METHOD_GITHUB"><b><i
+                  >INSTALL_METHOD_GITHUB
+                  </i></b></a>
             </dt>
             <dd>Manual install from GitHub releases.</dd>
             <dt id="INSTALL_METHOD_UNKNOWN">
-              <a class="permalink" href="#INSTALL_METHOD_UNKNOWN"
-                ><b><i>INSTALL_METHOD_UNKNOWN </i></b></a
-              >
+              <a class="permalink" href="#INSTALL_METHOD_UNKNOWN"><b><i
+                  >INSTALL_METHOD_UNKNOWN
+                  </i></b></a>
             </dt>
             <dd>Unknown installation method.</dd>
           </dl>
@@ -1940,8 +1876,8 @@
         <section class="Ss">
           <h2 class="Ss">enum <b>packet_recv_result_t</b></h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Packet reception result codes. Result codes for packet reception
@@ -1953,27 +1889,26 @@
           </p>
           <dl class="Bl-tag">
             <dt id="PACKET_RECV_SUCCESS">
-              <a class="permalink" href="#PACKET_RECV_SUCCESS"
-                ><b><i>PACKET_RECV_SUCCESS </i></b></a
-              >
+              <a class="permalink" href="#PACKET_RECV_SUCCESS"><b><i
+                  >PACKET_RECV_SUCCESS
+                  </i></b></a>
             </dt>
             <dd>Packet received successfully.</dd>
             <dt id="PACKET_RECV_EOF">
-              <a class="permalink" href="#PACKET_RECV_EOF"
-                ><b><i>PACKET_RECV_EOF </i></b></a
-              >
+              <a class="permalink" href="#PACKET_RECV_EOF"><b><i>PACKET_RECV_EOF
+                  </i></b></a>
             </dt>
             <dd>Connection closed (EOF).</dd>
             <dt id="PACKET_RECV_ERROR">
-              <a class="permalink" href="#PACKET_RECV_ERROR"
-                ><b><i>PACKET_RECV_ERROR </i></b></a
-              >
+              <a class="permalink" href="#PACKET_RECV_ERROR"><b><i
+                  >PACKET_RECV_ERROR
+                  </i></b></a>
             </dt>
             <dd>Network error occurred.</dd>
             <dt id="PACKET_RECV_SECURITY_VIOLATION">
-              <a class="permalink" href="#PACKET_RECV_SECURITY_VIOLATION"
-                ><b><i>PACKET_RECV_SECURITY_VIOLATION </i></b></a
-              >
+              <a class="permalink" href="#PACKET_RECV_SECURITY_VIOLATION"><b><i
+                  >PACKET_RECV_SECURITY_VIOLATION
+                  </i></b></a>
             </dt>
             <dd>
               Encryption policy violation (e.g., unencrypted packet when
@@ -1997,16 +1932,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="int_accept_with_timeout_(">
             <a class="permalink" href="#int_accept_with_timeout_("
-              >int accept_with_timeout (<b>socket_t</b> listenfd, struct
-              sockaddr * addr, socklen_t * addrlen,
-              <b>uint64_t</b> timeout_ns)</a
-            >
+            >int accept_with_timeout (<b>socket_t</b> listenfd, struct sockaddr
+              * addr, socklen_t * addrlen,
+              <b>uint64_t</b> timeout_ns)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/network/network.h</b>&gt;<b></b>
@@ -2128,8 +2061,8 @@
             int frame_count, <b>crypto_context_t</b> * crypto_ctx)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Send Opus-encoded audio batch packet with encryption support.
@@ -2467,8 +2400,8 @@
             header_size, size_t data_size)
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/frame_validator.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/frame_validator.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Check for overflow when adding header to data.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2517,13 +2450,12 @@
             <a
               class="permalink"
               href="#void_frame_extract_dimensions_(const_void_*_data,_"
-              >void frame_extract_dimensions (const void * data,
-              <b>uint32_t</b> * width, <b>uint32_t</b> * height)</a
-            >
+            >void frame_extract_dimensions (const void * data,
+              <b>uint32_t</b> * width, <b>uint32_t</b> * height)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/frame_validator.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/frame_validator.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Extract width and height from frame header.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2562,13 +2494,12 @@
             <a
               class="permalink"
               href="#void_frame_extract_new_header_(const_void_*_data,_"
-              >void frame_extract_new_header (const void * data,
-              <b>uint32_t</b> * compressed, <b>uint32_t</b> * data_size)</a
-            >
+            >void frame_extract_new_header (const void * data,
+              <b>uint32_t</b> * compressed, <b>uint32_t</b> * data_size)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/frame_validator.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/frame_validator.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Extract compressed flag and data size from new format header.
@@ -2610,8 +2541,8 @@
             expected_rgb_size)
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/frame_validator.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/frame_validator.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Validate legacy frame format.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2668,8 +2599,8 @@
             len, <b>bool</b> * out_compressed, <b>uint32_t</b> * out_data_size)
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/frame_validator.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/frame_validator.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Validate new frame format with optional compression.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2750,12 +2681,11 @@
             <a
               class="permalink"
               href="#char_*_https_get_(const_char_*_hostname,_const_char_*_path)"
-              >char * https_get (const char * hostname, const char * path)</a
-            >
+            >char * https_get (const char * hostname, const char * path)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/http_client.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/http_client.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Perform HTTPS GET request.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -3068,8 +2998,7 @@
         <section class="Ss">
           <h2 class="Ss" id="const_char_*_network_error_string_()">
             <a class="permalink" href="#const_char_*_network_error_string_()"
-              >const char * network_error_string ()</a
-            >
+            >const char * network_error_string ()</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/network/network.h</b>&gt;<b></b>
@@ -3113,13 +3042,12 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> packet_decrypt_envelope (<b
-              >packet_envelope_t</b
-            >
+            >packet_envelope_t</b>
             * envelope, void * crypto_ctx)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Decrypt a PACKET_TYPE_ENCRYPTED envelope and extract inner packet.
@@ -3301,12 +3229,11 @@
             <a
               class="permalink"
               href="#size_t_packet_format_error_stack_(char_*_buffer,_size_t_size)"
-              >size_t packet_format_error_stack (char * buffer, size_t size)</a
-            >
+            >size_t packet_format_error_stack (char * buffer, size_t size)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Format the current thread's error stack for transport to a peer.
@@ -3372,8 +3299,8 @@
             out_message_length)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Parse an error packet payload into components.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -3464,8 +3391,8 @@
             * out_message_length)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Parse a remote log packet payload into components.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -3574,8 +3501,8 @@
             <b>packet_type_t</b> * type, void ** data, size_t * len)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Receive a packet with header validation and CRC32 checking. Receive
@@ -3730,8 +3657,8 @@
             <b>packet_type_t</b> type, const void * data, size_t len)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Send a packet with header and CRC32 checksum. Send a packet with
@@ -3843,8 +3770,8 @@
             <b>asciichat_error_t</b> error_code, const char * message)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Send an error packet with optional encryption context.
@@ -3948,8 +3875,8 @@
             <b>uint16_t</b> flags, const char * message)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Send a remote log packet with optional encryption context.
@@ -4054,13 +3981,12 @@
         <section class="Ss">
           <h2 class="Ss" id="int_receive_packet_(">
             <a class="permalink" href="#int_receive_packet_("
-              >int receive_packet (<b>socket_t</b> sockfd,
-              <b>packet_type_t</b> * type, void ** data, size_t * len)</a
-            >
+            >int receive_packet (<b>socket_t</b> sockfd,
+              <b>packet_type_t</b> * type, void ** data, size_t * len)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Receive a basic packet without encryption.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -4123,8 +4049,8 @@
             <b>packet_envelope_t</b> * envelope)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Receive a packet with decryption and decompression support.
@@ -4205,14 +4131,13 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>packet_recv_result_t</b> receive_packet_secure_with_timeout (<b
-              >socket_t</b
-            >
+            >socket_t</b>
             sockfd, void * crypto_ctx, <b>bool</b> enforce_encryption,
             <b>packet_envelope_t</b> * envelope, <b>uint64_t</b> timeout_ns)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>570</b> of file <b>packet.c</b>.
@@ -4442,9 +4367,8 @@
         <section class="Ss">
           <h2 class="Ss" id="ssize_t_recv_with_timeout_(">
             <a class="permalink" href="#ssize_t_recv_with_timeout_("
-              >ssize_t recv_with_timeout (<b>socket_t</b> sockfd, void * buf,
-              size_t len, <b>uint64_t</b> timeout_ns)</a
-            >
+            >ssize_t recv_with_timeout (<b>socket_t</b> sockfd, void * buf,
+              size_t len, <b>uint64_t</b> timeout_ns)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/network/network.h</b>&gt;<b></b>
@@ -4612,13 +4536,12 @@
         <section class="Ss">
           <h2 class="Ss" id="int_send_crypto_capabilities_packet_(">
             <a class="permalink" href="#int_send_crypto_capabilities_packet_("
-              >int send_crypto_capabilities_packet (<b>socket_t</b> sockfd,
-              const <b>crypto_capabilities_packet_t</b> * caps)</a
-            >
+            >int send_crypto_capabilities_packet (<b>socket_t</b> sockfd, const
+              <b>crypto_capabilities_packet_t</b> * caps)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Send crypto capabilities packet.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -4674,13 +4597,12 @@
         <section class="Ss">
           <h2 class="Ss" id="int_send_crypto_parameters_packet_(">
             <a class="permalink" href="#int_send_crypto_parameters_packet_("
-              >int send_crypto_parameters_packet (<b>socket_t</b> sockfd, const
-              <b>crypto_parameters_packet_t</b> * params)</a
-            >
+            >int send_crypto_parameters_packet (<b>socket_t</b> sockfd, const
+              <b>crypto_parameters_packet_t</b> * params)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Send crypto parameters packet.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -4755,8 +4677,8 @@
             <b>uint16_t</b> height, <b>uint8_t</b> format)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Send image frame packet.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -4869,13 +4791,12 @@
         <section class="Ss">
           <h2 class="Ss" id="int_send_packet_(">
             <a class="permalink" href="#int_send_packet_("
-              >int send_packet (<b>socket_t</b> sockfd,
-              <b>packet_type_t</b> type, const void * data, size_t len)</a
-            >
+            >int send_packet (<b>socket_t</b> sockfd,
+              <b>packet_type_t</b> type, const void * data, size_t len)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Send a basic packet without encryption.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -4942,8 +4863,8 @@
             <b>crypto_context_t</b> * crypto_ctx)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Send a packet with encryption and compression support.
@@ -5164,12 +5085,11 @@
         <section class="Ss">
           <h2 class="Ss" id="int_send_ping_packet_(">
             <a class="permalink" href="#int_send_ping_packet_("
-              >int send_ping_packet (<b>socket_t</b> sockfd)</a
-            >
+            >int send_ping_packet (<b>socket_t</b> sockfd)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Send a ping packet (keepalive). Send a ping packet.</p>
           <p class="Pp"></p>
@@ -5210,12 +5130,11 @@
         <section class="Ss">
           <h2 class="Ss" id="int_send_pong_packet_(">
             <a class="permalink" href="#int_send_pong_packet_("
-              >int send_pong_packet (<b>socket_t</b> sockfd)</a
-            >
+            >int send_pong_packet (<b>socket_t</b> sockfd)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Send a pong packet (keepalive response). Send a pong packet.
@@ -5258,13 +5177,12 @@
         <section class="Ss">
           <h2 class="Ss" id="int_send_protocol_version_packet_(">
             <a class="permalink" href="#int_send_protocol_version_packet_("
-              >int send_protocol_version_packet (<b>socket_t</b> sockfd, const
-              <b>protocol_version_packet_t</b> * version)</a
-            >
+            >int send_protocol_version_packet (<b>socket_t</b> sockfd, const
+              <b>protocol_version_packet_t</b> * version)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Send protocol version negotiation packet. Send protocol version
@@ -5322,9 +5240,8 @@
         <section class="Ss">
           <h2 class="Ss" id="ssize_t_send_with_timeout_(">
             <a class="permalink" href="#ssize_t_send_with_timeout_("
-              >ssize_t send_with_timeout (<b>socket_t</b> sockfd, const void *
-              data, size_t len, <b>uint64_t</b> timeout_ns)</a
-            >
+            >ssize_t send_with_timeout (<b>socket_t</b> sockfd, const void *
+              data, size_t len, <b>uint64_t</b> timeout_ns)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/network/network.h</b>&gt;<b></b>
@@ -5779,8 +5696,8 @@
             <b>install_method_t</b> update_check_detect_install_method (void )
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Detect installation method. Checks binary path and system files to
@@ -5833,18 +5750,13 @@
         <section class="Ss">
           <h2 class="Ss" id="void_update_check_dismiss_for_a_week_(">
             <a class="permalink" href="#void_update_check_dismiss_for_a_week_("
-              >void update_check_dismiss_for_a_week (<b
-                >update_check_result_t</b
-              >
-              * result)</a
-            >
+            >void update_check_dismiss_for_a_week (<b>update_check_result_t</b>
+              * result)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/update_checker.h</b>&gt;<b
-              >Persist a seven-day dismissal for the currently cached
-              release.</b
-            >
+            #include &lt;<b
+            >include/ascii-chat/network/update_checker.h</b>&gt;<b>Persist a
+              seven-day dismissal for the currently cached release.</b>
           </p>
           <p class="Pp">
             Definition at line <b>243</b> of file <b>update_checker.c</b>.
@@ -5875,14 +5787,13 @@
             <a
               class="permalink"
               href="#void_update_check_format_notification_(const_"
-              >void update_check_format_notification (const
+            >void update_check_format_notification (const
               <b>update_check_result_t</b> * result, char * buffer, size_t
-              buffer_size)</a
-            >
+              buffer_size)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Format update notification message. Creates human-readable update
@@ -5944,15 +5855,12 @@
             <a
               class="permalink"
               href="#const_char_*_update_check_get_aur_helper_(void_)"
-              >const char * update_check_get_aur_helper (void )</a
-            >
+            >const char * update_check_get_aur_helper (void )</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/update_checker.h</b>&gt;<b
-              >Return the detected AUR helper (paru or yay), or NULL if
-              unavailable.</b
-            >
+            #include &lt;<b
+            >include/ascii-chat/network/update_checker.h</b>&gt;<b>Return the
+              detected AUR helper (paru or yay), or NULL if unavailable.</b>
           </p>
           <p class="Pp">
             Definition at line <b>486</b> of file <b>update_checker.c</b>.
@@ -5989,14 +5897,13 @@
             <a
               class="permalink"
               href="#void_update_check_get_upgrade_suggestion_("
-              >void update_check_get_upgrade_suggestion (<b>install_method_t</b>
+            >void update_check_get_upgrade_suggestion (<b>install_method_t</b>
               method, const char * latest_version, char * buffer, size_t
-              buffer_size)</a
-            >
+              buffer_size)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Get upgrade suggestion string. Returns appropriate upgrade command
@@ -6077,8 +5984,8 @@
             <b>update_check_result_t</b> * result)
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Check if cache is fresh (&lt; 7 days old).</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -6120,10 +6027,9 @@
             <b>update_check_result_t</b> * result)
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/update_checker.h</b>&gt;<b
-              >True when the cached available release remains dismissed.</b
-            >
+            #include &lt;<b
+            >include/ascii-chat/network/update_checker.h</b>&gt;<b>True when the
+              cached available release remains dismissed.</b>
           </p>
           <p class="Pp">
             Definition at line <b>251</b> of file <b>update_checker.c</b>.
@@ -6146,13 +6052,12 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> update_check_load_cache (<b
-              >update_check_result_t</b
-            >
+            >update_check_result_t</b>
             * result)
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Load cached update check result. Reads cache file from
@@ -6304,13 +6209,12 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> update_check_perform (<b
-              >update_check_result_t</b
-            >
+            >update_check_result_t</b>
             * result)
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Check for updates from GitHub releases API. Performs DNS
@@ -6487,8 +6391,8 @@
             <b>update_check_result_t</b> * result)
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Save update check result to cache. Writes cache file to
@@ -6561,13 +6465,12 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> update_check_startup (<b
-              >update_check_result_t</b
-            >
+            >update_check_result_t</b>
             * result)
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
+            #include &lt;<b
+            >include/ascii-chat/network/update_checker.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Perform startup update check with caching. Designed for automatic
@@ -6633,16 +6536,13 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>bool</b> update_check_try_fresh_cache (<b
-              >update_check_result_t</b
-            >
+            >update_check_result_t</b>
             * result)
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/network/update_checker.h</b>&gt;<b
-              >Load a fresh cached result without treating a cache miss as an
-              error.</b
-            >
+            #include &lt;<b
+            >include/ascii-chat/network/update_checker.h</b>&gt;<b>Load a fresh
+              cached result without treating a cache miss as an error.</b>
           </p>
           <p class="Pp">
             Definition at line <b>308</b> of file <b>update_checker.c</b>.

@@ -14,8 +14,8 @@
 
 #pragma once
 
-#include <stddef.h>
 #include <stdbool.h>
+#include <stddef.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -44,11 +44,13 @@ typedef struct {
 /**
  * @brief Get enum entries with descriptions for an option
  *
- * Returns entries containing both string values and descriptions for shell completion.
+ * Returns entries containing both string values and descriptions for shell
+ * completion.
  *
  * @param option_name Option long name (e.g., "log-level")
  * @param entry_count OUTPUT: Number of entries returned
- * @return Allocated array (caller uses SAFE_FREE), or NULL. Strings are borrowed.
+ * @return Allocated array (caller uses SAFE_FREE), or NULL. Strings are
+ * borrowed.
  */
 const enum_to_string_entry_t *options_get_enum_entries(const char *option_name, size_t *entry_count);
 
@@ -57,7 +59,8 @@ const enum_to_string_entry_t *options_get_enum_entries(const char *option_name, 
  *
  * @param option_name Option long name (e.g., "log-level")
  * @param value_count OUTPUT: Number of values returned
- * @return Allocated NULL-terminated array (caller uses SAFE_FREE), or NULL. Strings are borrowed.
+ * @return Allocated NULL-terminated array (caller uses SAFE_FREE), or NULL.
+ * Strings are borrowed.
  */
 const char **options_get_enum_values(const char *option_name, size_t *value_count);
 

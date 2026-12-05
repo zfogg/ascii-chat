@@ -18,9 +18,9 @@ echo ""
 
 # Check if running in Claude Code subprocess
 if [[ -n "$CLAUDECODE" ]]; then
-  echo "⚠️  Running in Claude Code subprocess - TTY detection will show non-TTY"
-  echo "    (This is expected. Real test requires running in Kitty directly)"
-  echo ""
+	echo "⚠️  Running in Claude Code subprocess - TTY detection will show non-TTY"
+	echo "    (This is expected. Real test requires running in Kitty directly)"
+	echo ""
 fi
 
 echo "Running ascii-chat in mirror mode (1 second timeout)..."
@@ -39,15 +39,15 @@ echo ""
 
 # Check if keyboard is enabled
 if grep -q "keyboard_enabled=1" mirror.log 2>/dev/null; then
-  echo "✓ Keyboard input ENABLED"
+	echo "✓ Keyboard input ENABLED"
 else
-  echo "✗ Keyboard input DISABLED"
-  if grep -q "stdout_tty=0" mirror.log 2>/dev/null; then
-    echo "  Reason: stdout_tty=0 (isatty(STDOUT_FILENO) returned false)"
-  fi
-  if grep -q "stdin_tty=0" mirror.log 2>/dev/null; then
-    echo "  Reason: stdin_tty=0 (isatty(STDIN_FILENO) returned false)"
-  fi
+	echo "✗ Keyboard input DISABLED"
+	if grep -q "stdout_tty=0" mirror.log 2>/dev/null; then
+		echo "  Reason: stdout_tty=0 (isatty(STDOUT_FILENO) returned false)"
+	fi
+	if grep -q "stdin_tty=0" mirror.log 2>/dev/null; then
+		echo "  Reason: stdin_tty=0 (isatty(STDIN_FILENO) returned false)"
+	fi
 fi
 echo ""
 
@@ -59,10 +59,10 @@ echo ""
 # Explain the results
 echo "=== Interpretation ==="
 if grep -q "keyboard_enabled=1" mirror.log 2>/dev/null; then
-  echo "✓ Keyboard is WORKING - you can use '?', '/', 'q' in mirror mode"
-  if grep -q "stdin_tty=0.*stdout_tty=0" mirror.log 2>/dev/null; then
-    echo "  (Using /dev/tty fallback - TTY detection showing non-TTY)"
-  fi
+	echo "✓ Keyboard is WORKING - you can use '?', '/', 'q' in mirror mode"
+	if grep -q "stdin_tty=0.*stdout_tty=0" mirror.log 2>/dev/null; then
+		echo "  (Using /dev/tty fallback - TTY detection showing non-TTY)"
+	fi
 else
-  echo "✗ Keyboard is NOT working - keyboard input will be disabled"
+	echo "✗ Keyboard is NOT working - keyboard input will be disabled"
 fi

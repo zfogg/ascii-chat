@@ -26,18 +26,18 @@ echo ""
 CURRENT_HOST=$(hostname)
 shopt -s nocasematch
 if [[ "$CURRENT_HOST" == "BeaglePlay" ]] || [[ "$CURRENT_HOST" == "$HOST_ONE" ]]; then
-  LOCAL_IS_ONE=1
-  REMOTE_HOST="$HOST_TWO_USER@$HOST_TWO_IP"
-  REMOTE_REPO="$REPO_TWO"
-  echo "Running on HOST_ONE ($CURRENT_HOST)"
+	LOCAL_IS_ONE=1
+	REMOTE_HOST="$HOST_TWO_USER@$HOST_TWO_IP"
+	REMOTE_REPO="$REPO_TWO"
+	echo "Running on HOST_ONE ($CURRENT_HOST)"
 elif [[ "$CURRENT_HOST" == "manjaro-twopal" ]] || [[ "$CURRENT_HOST" == "$HOST_TWO" ]]; then
-  LOCAL_IS_ONE=0
-  REMOTE_HOST="$HOST_ONE_USER@$HOST_ONE_IP"
-  REMOTE_REPO="$REPO_ONE"
-  echo "Running on HOST_TWO ($CURRENT_HOST)"
+	LOCAL_IS_ONE=0
+	REMOTE_HOST="$HOST_ONE_USER@$HOST_ONE_IP"
+	REMOTE_REPO="$REPO_ONE"
+	echo "Running on HOST_TWO ($CURRENT_HOST)"
 else
-  echo "ERROR: Unknown host: $CURRENT_HOST"
-  exit 1
+	echo "ERROR: Unknown host: $CURRENT_HOST"
+	exit 1
 fi
 shopt -u nocasematch
 
@@ -47,38 +47,38 @@ echo ""
 # Check local audio devices
 echo "=== LOCAL AUDIO DEVICES ==="
 if command -v pactl &>/dev/null; then
-  echo "PulseAudio sources (microphones):"
-  pactl list sources short 2>/dev/null || echo "  PulseAudio not running"
-  echo ""
-  echo "PulseAudio sinks (speakers):"
-  pactl list sinks short 2>/dev/null || echo "  PulseAudio not running"
+	echo "PulseAudio sources (microphones):"
+	pactl list sources short 2>/dev/null || echo "  PulseAudio not running"
+	echo ""
+	echo "PulseAudio sinks (speakers):"
+	pactl list sinks short 2>/dev/null || echo "  PulseAudio not running"
 elif command -v arecord &>/dev/null; then
-  echo "ALSA recording devices:"
-  arecord -L 2>/dev/null | head -20
-  echo ""
-  echo "ALSA playback devices:"
-  aplay -L 2>/dev/null | head -20
+	echo "ALSA recording devices:"
+	arecord -L 2>/dev/null | head -20
+	echo ""
+	echo "ALSA playback devices:"
+	aplay -L 2>/dev/null | head -20
 else
-  echo "  No audio tools found (pactl, arecord)"
+	echo "  No audio tools found (pactl, arecord)"
 fi
 echo ""
 
 # Check remote audio devices via SSH
 echo "=== REMOTE AUDIO DEVICES (via SSH) ==="
 if ssh -o ConnectTimeout=5 $REMOTE_HOST "command -v pactl" &>/dev/null; then
-  echo "PulseAudio sources on $REMOTE_HOST:"
-  ssh $REMOTE_HOST "pactl list sources short 2>/dev/null || echo '  PulseAudio not running'"
-  echo ""
-  echo "PulseAudio sinks on $REMOTE_HOST:"
-  ssh $REMOTE_HOST "pactl list sinks short 2>/dev/null || echo '  PulseAudio not running'"
+	echo "PulseAudio sources on $REMOTE_HOST:"
+	ssh $REMOTE_HOST "pactl list sources short 2>/dev/null || echo '  PulseAudio not running'"
+	echo ""
+	echo "PulseAudio sinks on $REMOTE_HOST:"
+	ssh $REMOTE_HOST "pactl list sinks short 2>/dev/null || echo '  PulseAudio not running'"
 elif ssh -o ConnectTimeout=5 $REMOTE_HOST "command -v arecord" &>/dev/null; then
-  echo "ALSA recording devices on $REMOTE_HOST:"
-  ssh $REMOTE_HOST "arecord -L 2>/dev/null | head -20"
-  echo ""
-  echo "ALSA playback devices on $REMOTE_HOST:"
-  ssh $REMOTE_HOST "aplay -L 2>/dev/null | head -20"
+	echo "ALSA recording devices on $REMOTE_HOST:"
+	ssh $REMOTE_HOST "arecord -L 2>/dev/null | head -20"
+	echo ""
+	echo "ALSA playback devices on $REMOTE_HOST:"
+	ssh $REMOTE_HOST "aplay -L 2>/dev/null | head -20"
 else
-  echo "  No audio tools found on remote"
+	echo "  No audio tools found on remote"
 fi
 echo ""
 
@@ -97,9 +97,9 @@ echo ""
 echo "=== ASCII-CHAT AUDIO INIT TEST ==="
 echo "Testing local ascii-chat audio initialization..."
 if [[ $LOCAL_IS_ONE -eq 1 ]]; then
-  cd "$REPO_ONE"
+	cd "$REPO_ONE"
 else
-  cd "$REPO_TWO"
+	cd "$REPO_TWO"
 fi
 
 # Try to capture a single frame with audio

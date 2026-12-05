@@ -1,5 +1,5 @@
-#include <ascii-chat/media/input.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/media/input.h>
 #include <ascii-chat/util/utf8.h>
 #include <ctype.h>
 #include <string.h>

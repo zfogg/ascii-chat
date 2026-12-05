@@ -16,30 +16,31 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define ERROR_POPUP_LINE_CAPACITY 2048
 
-#include <ascii-chat/otel.h>
+#include <ascii-chat/debug/backtrace.h>
+#include <ascii-chat/debug/named.h>
 #include <ascii-chat/log/io.h>
+#include <ascii-chat/otel.h>
+#include <ascii-chat/source_root.h>
+#include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/error_popup.h>
 #include <ascii-chat/tui/notice.h>
-#include <ascii-chat/ui/buttons.h>
-#include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/too_small.h>
+#include <ascii-chat/ui/buttons.h>
 #include <ascii-chat/ui/popup.h>
 #include <ascii-chat/ui/scrollbar.h>
 #include <ascii-chat/ui/text.h>
-#include <ascii-chat/debug/backtrace.h>
-#include <ascii-chat/debug/named.h>
-#include <options/options.h>
+#include <ascii-chat/util/path.h>
+#include <ascii-chat/util/string.h>
+#include <ascii-chat/util/utf8.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/util/path.h>
-#include <ascii-chat/source_root.h>
-#include <ascii-chat/util/string.h>
-#include <ascii-chat/util/utf8.h>
+#include <options/options.h>
 #include <stdatomic.h>
 #include <string.h>
 
-// Only short value copies and navigation run under this guard, never rendering or symbolization.
+// Only short value copies and navigation run under this guard, never rendering
+// or symbolization.
 static atomic_flag g_guard = ATOMIC_FLAG_INIT;
 static asciichat_error_context_t g_entries[ASCIICHAT_ERRNO_HISTORY_SIZE];
 static size_t g_count, g_selected, g_scroll, g_body_rows = 1, g_page_rows = 1;
@@ -149,8 +150,9 @@ void ui_error_popup_key(keyboard_key_t key) {
   ui_controller_redraw();
 }
 
-// These caches belong exclusively to the presentation thread. Raw backtraces are copied,
-// symbolized once per selection, then freed; notification snapshots never own symbols.
+// These caches belong exclusively to the presentation thread. Raw backtraces
+// are copied, symbolized once per selection, then freed; notification snapshots
+// never own symbols.
 static uint64_t g_cached_id;
 static int g_cached_width;
 static bool g_cached_color;
@@ -163,7 +165,8 @@ static backtrace_text_t g_trace;
 static void sanitize(char *out, size_t capacity, const char *text) {
   size_t used = 0;
   for (const unsigned char *p = (const unsigned char *)(text ? text : ""); *p && used + 1 < capacity; ++p) {
-    // Messages may contain paths or remote text. Never interpret terminal controls from them.
+    // Messages may contain paths or remote text. Never interpret terminal
+    // controls from them.
     unsigned char c = *p;
     if (c == 0xc2 && p[1] >= 0x80 && p[1] <= 0x9f) {
       out[used++] = '?';
@@ -199,7 +202,8 @@ static void wrap_body(const char *text, int width) {
       while (*end && !(*end >= '@' && *end <= '~'))
         ++end;
       if (*end != 'm') {
-        // The formatter supplies SGR only. Ignore any unexpected control sequence.
+        // The formatter supplies SGR only. Ignore any unexpected control
+        // sequence.
         text = *end ? end + 1 : end;
         continue;
       }

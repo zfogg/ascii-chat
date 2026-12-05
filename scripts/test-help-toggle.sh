@@ -11,9 +11,9 @@ source scripts/color.zsh
 
 # Build if needed
 if [[ ! -f build/bin/ascii-chat ]]; then
-  echo "${YELLOW}Building ascii-chat...${RESET}"
-  cmake --preset default -B build >/dev/null 2>&1
-  cmake --build build >/dev/null 2>&1
+	echo "${YELLOW}Building ascii-chat...${RESET}"
+	cmake --preset default -B build >/dev/null 2>&1
+	cmake --build build >/dev/null 2>&1
 fi
 
 # Kill any existing test session

@@ -1,11 +1,6 @@
-import React, { useCallback, useRef, useLayoutEffect, useEffect } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 
-import {
-  configureFaceFollow,
-  disposeFaceFollow,
-  drawFaceFollow,
-  type FaceFollowOptions,
-} from "../capture/faceFollow";
+import { configureFaceFollow, disposeFaceFollow, drawFaceFollow, type FaceFollowOptions } from "../capture/faceFollow";
 
 /**
  * Hook for capturing video frames from a canvas
@@ -18,8 +13,9 @@ export function useCanvasCapture(
 ) {
   const { faceFollow = false, faceFollowDebug = false } = faceOptions;
   useLayoutEffect(() => {
-    if (canvasRef.current)
+    if (canvasRef.current) {
       configureFaceFollow(canvasRef.current, { faceFollow, faceFollowDebug });
+    }
   }, [canvasRef, faceFollow, faceFollowDebug]);
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -27,11 +23,13 @@ export function useCanvasCapture(
       if (canvas) disposeFaceFollow(canvas);
     };
   }, [canvasRef]);
-  const capturedDataRef = useRef<{
-    data: Uint8Array;
-    width: number;
-    height: number;
-  } | null>(null);
+  const capturedDataRef = useRef<
+    {
+      data: Uint8Array;
+      width: number;
+      height: number;
+    } | null
+  >(null);
 
   const captureFrame = useCallback(
     (
@@ -49,7 +47,9 @@ export function useCanvasCapture(
 
       if (!canvas || (drawVideo && !video)) {
         console.warn(
-          `[useCanvasCapture] captureFrame at ${capStartTime.toFixed(0)}ms: Video or canvas not ready (video=${!!video}, canvas=${!!canvas})`,
+          `[useCanvasCapture] captureFrame at ${
+            capStartTime.toFixed(0)
+          }ms: Video or canvas not ready (video=${!!video}, canvas=${!!canvas})`,
         );
         return null;
       }
@@ -73,9 +73,9 @@ export function useCanvasCapture(
         // Direct track capture has already painted the current VideoFrame onto
         // the canvas, so it does not depend on the hidden video element's size.
         if (
-          drawVideo &&
-          video &&
-          (video.videoWidth === 0 || video.videoHeight === 0)
+          drawVideo
+          && video
+          && (video.videoWidth === 0 || video.videoHeight === 0)
         ) {
           console.warn(
             "[useCanvasCapture] Video not ready - no dimensions:",
@@ -99,12 +99,13 @@ export function useCanvasCapture(
         }
         // WebCodecs consumes the canvas directly; avoid a synchronous GPU
         // readback and RGBA allocation when no caller needs raw pixels.
-        if (!readPixels)
+        if (!readPixels) {
           return {
             data: new Uint8Array(0),
             width: canvas.width,
             height: canvas.height,
           };
+        }
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
 
         // Verify imageData has expected size

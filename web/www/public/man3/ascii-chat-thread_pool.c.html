@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>thread_pool.c(3)</title>
   </head>
@@ -103,8 +103,7 @@
             <br />
             Queue a named work item to a work queue pool.
             <b>asciichat_error_t</b> <b>thread_pool_spawn</b> (<b
-              >thread_pool_t</b
-            >
+            >thread_pool_t</b>
             *pool, void *(*thread_func)(void *), void *thread_arg, int stop_id,
             const char *thread_name)
             <br />
@@ -129,8 +128,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F9F5; Generic thread pool implementation for managing worker
@@ -143,8 +141,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -154,8 +151,7 @@
             <a
               class="permalink"
               href="#_define_THREAD_POOL_THREAD_NAME_COPY_BUFFER_SIZE___64"
-              >#define THREAD_POOL_THREAD_NAME_COPY_BUFFER_SIZE 64</a
-            >
+            >#define THREAD_POOL_THREAD_NAME_COPY_BUFFER_SIZE 64</a>
           </h2>
           <p class="Pp">
             Definition at line <b>7</b> of file <b>thread_pool.c</b>.
@@ -166,8 +162,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -405,8 +400,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_thread_pool_destroy_(">
             <a class="permalink" href="#void_thread_pool_destroy_("
-              >void thread_pool_destroy (<b>thread_pool_t</b> * pool)</a
-            >
+            >void thread_pool_destroy (<b>thread_pool_t</b> * pool)</a>
           </h2>
           <p class="Pp">
             Destroy a thread pool. Stops all threads (if not already stopped),
@@ -491,9 +485,8 @@
         <section class="Ss">
           <h2 class="Ss" id="size_t_thread_pool_get_count_(const_">
             <a class="permalink" href="#size_t_thread_pool_get_count_(const_"
-              >size_t thread_pool_get_count (const <b>thread_pool_t</b> *
-              pool)</a
-            >
+            >size_t thread_pool_get_count (const <b>thread_pool_t</b> *
+              pool)</a>
           </h2>
           <p class="Pp">
             Get thread count in the pool. Thread-safe count of active threads in
@@ -562,8 +555,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> thread_pool_interrupt_all (<b
-              >thread_pool_t</b
-            >
+            >thread_pool_t</b>
             * pool, int sig)
           </h2>
           <p class="Pp">

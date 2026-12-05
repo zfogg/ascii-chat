@@ -9,15 +9,15 @@
 
 #include "ascii-chat/asciichat_errno.h"
 #include "ascii-chat/common/error_codes.h"
-#include <ascii-chat/util/utf8.h>
-#include <options/options.h>
-#include <libplatform/terminal.h>
 #include <ascii-chat-deps/utf8proc/utf8proc.h>
+#include <ascii-chat/util/utf8.h>
 #include <ascii-chat/video/terminal/ansi.h>
+#include <libplatform/terminal.h>
 #include <limits.h>
+#include <options/options.h>
 #include <stdbool.h>
-#include <string.h>
 #include <stdio.h>
+#include <string.h>
 
 bool utf8_output_enabled(void) {
   utf8_setting_t setting = GET_OPTION(force_utf8);
@@ -142,8 +142,8 @@ bool utf8_is_ascii_only(const char *str) {
 
   // Fast path: Check if all bytes are in ASCII range (0x00-0x7F)
   // ASCII characters are 0x00-0x7F (single byte, high bit clear)
-  // Multi-byte UTF-8 has continuation bytes with high bit set (10xxxxxx pattern)
-  // So if all bytes have high bit clear, it's guaranteed ASCII-only
+  // Multi-byte UTF-8 has continuation bytes with high bit set (10xxxxxx
+  // pattern) So if all bytes have high bit clear, it's guaranteed ASCII-only
   const unsigned char *p = (const unsigned char *)str;
   while (*p) {
     if ((*p & ~0x7F) != 0) {

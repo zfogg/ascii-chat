@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>capture.c(3)</title>
   </head>
@@ -137,31 +137,26 @@
             *ctx)
             <br />
             <b>asciichat_error_t</b> <b>session_capture_open_media</b> (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             *ctx, const char *path)
             <br />
             <b>asciichat_error_t</b> <b>session_capture_open_playlist</b> (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             *ctx, const char *text)
             <br />
             void <b>session_capture_skip_media</b> (<b>session_capture_ctx_t</b>
             *ctx, int direction)
             <br />
             void <b>session_capture_lock_source</b> (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             *ctx)
             <br />
             void <b>session_capture_unlock_source</b> (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             *ctx)
             <br />
             <b>image_t</b> * <b>session_capture_read_frame</b> (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             *ctx)
             <br />
             Read the next video frame from the capture source.
@@ -172,8 +167,7 @@
             **output)
             <br />
             <b>image_t</b> * <b>session_capture_process_for_transmission</b> (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             *ctx, <b>image_t</b> *frame)
             <br />
             Process a frame for network transmission (resize if needed). void
@@ -193,8 +187,7 @@
             <br />
             Get the current FPS being achieved by the capture source.
             <b>uint32_t</b> <b>session_capture_get_target_fps</b> (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             *ctx)
             <br />
             Get the target FPS configured for this capture context. <b>bool</b>
@@ -206,32 +199,27 @@
             <br />
             Read audio samples from capture source. <b>bool</b>
             <b>session_capture_using_file_audio</b> (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             *ctx)
             <br />
             Check if currently using file audio vs microphone fallback. void *
             <b>session_capture_get_media_source</b> (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             *ctx)
             <br />
             Get the underlying media source from capture context. void *
             <b>session_capture_get_audio_context</b> (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             *ctx)
             <br />
             Get the audio context for playback control. void
             <b>session_capture_set_audio_updater</b> (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             *ctx, <b>session_capture_audio_update_fn</b> update, void
             *user_data)
             <br />
             void <b>session_capture_set_audio_context</b> (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             *ctx, void *audio_ctx)
             <br />
             Set the audio context for playback control. void
@@ -239,28 +227,23 @@
             *ctx)
             <br />
             <b>bool</b> <b>session_capture_media_active</b> (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             *ctx)
             <br />
             void <b>session_capture_redraw_media</b> (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             *ctx)
             <br />
             <b>uint64_t</b> <b>session_capture_source_epoch</b> (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             *ctx)
             <br />
             <b>uint64_t</b> <b>session_capture_frame_serial</b> (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             *ctx)
             <br />
             void <b>session_capture_complete_open</b> (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             *ctx, <b>uint64_t</b> epoch)
             <br />
             <br />
@@ -270,8 +253,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">&#x1F4F9; Unified media capture implementation</p>
         <p class="Pp">
@@ -288,16 +270,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_CAPTURE_TRACKER_NAME_BUFFER_SIZE___32">
             <a
               class="permalink"
               href="#_define_CAPTURE_TRACKER_NAME_BUFFER_SIZE___32"
-              >#define CAPTURE_TRACKER_NAME_BUFFER_SIZE 32</a
-            >
+            >#define CAPTURE_TRACKER_NAME_BUFFER_SIZE 32</a>
           </h2>
           <p class="Pp">
             Definition at line <b>11</b> of file
@@ -313,8 +293,7 @@
             <a
               class="permalink"
               href="#_define_SESSION_CAPTURE_ERROR_BUFFER_SIZE___512"
-              >#define SESSION_CAPTURE_ERROR_BUFFER_SIZE 512</a
-            >
+            >#define SESSION_CAPTURE_ERROR_BUFFER_SIZE 512</a>
           </h2>
           <p class="Pp">
             Definition at line <b>6</b> of file <b>common/session/capture.c</b>.
@@ -325,8 +304,7 @@
             <a
               class="permalink"
               href="#_define_SESSION_CAPTURE_FAILURE_BUFFER_SIZE___512"
-              >#define SESSION_CAPTURE_FAILURE_BUFFER_SIZE 512</a
-            >
+            >#define SESSION_CAPTURE_FAILURE_BUFFER_SIZE 512</a>
           </h2>
           <p class="Pp">
             Definition at line <b>8</b> of file <b>common/session/capture.c</b>.
@@ -340,8 +318,7 @@
             <a
               class="permalink"
               href="#_define_SESSION_CAPTURE_LOAD_ERROR_BUFFER_SIZE___512"
-              >#define SESSION_CAPTURE_LOAD_ERROR_BUFFER_SIZE 512</a
-            >
+            >#define SESSION_CAPTURE_LOAD_ERROR_BUFFER_SIZE 512</a>
           </h2>
           <p class="Pp">
             Definition at line <b>4</b> of file <b>common/session/capture.c</b>.
@@ -355,8 +332,7 @@
             <a
               class="permalink"
               href="#_define_SESSION_CAPTURE_LOAD_PATH_BUFFER_SIZE___8192"
-              >#define SESSION_CAPTURE_LOAD_PATH_BUFFER_SIZE 8192</a
-            >
+            >#define SESSION_CAPTURE_LOAD_PATH_BUFFER_SIZE 8192</a>
           </h2>
           <p class="Pp">
             Definition at line <b>3</b> of file <b>common/session/capture.c</b>.
@@ -367,8 +343,7 @@
             <a
               class="permalink"
               href="#_define_SESSION_CAPTURE_PATH_BUFFER_SIZE___8192"
-              >#define SESSION_CAPTURE_PATH_BUFFER_SIZE 8192</a
-            >
+            >#define SESSION_CAPTURE_PATH_BUFFER_SIZE 8192</a>
           </h2>
           <p class="Pp">
             Definition at line <b>7</b> of file <b>common/session/capture.c</b>.
@@ -382,8 +357,7 @@
             <a
               class="permalink"
               href="#_define_SESSION_CAPTURE_WEBCAM_INDEX_BUFFER_SIZE___32"
-              >#define SESSION_CAPTURE_WEBCAM_INDEX_BUFFER_SIZE 32</a
-            >
+            >#define SESSION_CAPTURE_WEBCAM_INDEX_BUFFER_SIZE 32</a>
           </h2>
           <p class="Pp">
             Definition at line <b>5</b> of file <b>common/session/capture.c</b>.
@@ -393,8 +367,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_SESSION_MAX_FRAME_HEIGHT___180">
             <a class="permalink" href="#_define_SESSION_MAX_FRAME_HEIGHT___180"
-              >#define SESSION_MAX_FRAME_HEIGHT 180</a
-            >
+            >#define SESSION_MAX_FRAME_HEIGHT 180</a>
           </h2>
           <p class="Pp">
             Maximum frame height for network transmission (bandwidth
@@ -412,8 +385,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_SESSION_MAX_FRAME_WIDTH___320">
             <a class="permalink" href="#_define_SESSION_MAX_FRAME_WIDTH___320"
-              >#define SESSION_MAX_FRAME_WIDTH 320</a
-            >
+            >#define SESSION_MAX_FRAME_WIDTH 320</a>
           </h2>
           <p class="Pp">
             Maximum frame width for network transmission (bandwidth
@@ -432,14 +404,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>bool</b> session_capture_cancel_open (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             * ctx)
           </h2>
           <p class="Pp">
@@ -478,9 +448,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_session_capture_complete_open_(">
             <a class="permalink" href="#void_session_capture_complete_open_("
-              >void session_capture_complete_open (<b>session_capture_ctx_t</b>
-              * ctx, <b>uint64_t</b> epoch)</a
-            >
+            >void session_capture_complete_open (<b>session_capture_ctx_t</b>
+              * ctx, <b>uint64_t</b> epoch)</a>
           </h2>
           <p class="Pp">
             Reveal the committed source after its first frame has been published
@@ -517,8 +486,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>uint64_t</b> session_capture_frame_serial (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             * ctx)
           </h2>
           <p class="Pp">
@@ -543,11 +511,9 @@
             <a
               class="permalink"
               href="#void_*_session_capture_get_audio_context_("
-              >void * session_capture_get_audio_context (<b
-                >session_capture_ctx_t</b
-              >
-              * ctx)</a
-            >
+            >void * session_capture_get_audio_context (<b
+              >session_capture_ctx_t</b>
+              * ctx)</a>
           </h2>
           <p class="Pp">Get the audio context for playback control.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -580,9 +546,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_session_capture_lock_source_(">
             <a class="permalink" href="#void_session_capture_lock_source_("
-              >void session_capture_lock_source (<b>session_capture_ctx_t</b> *
-              ctx)</a
-            >
+            >void session_capture_lock_source (<b>session_capture_ctx_t</b> *
+              ctx)</a>
           </h2>
           <p class="Pp">
             Serialize decoder controls with capture-owner replacement.
@@ -614,8 +579,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>bool</b> session_capture_media_active (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             * ctx)
           </h2>
           <p class="Pp">
@@ -638,8 +602,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_capture_open_media (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             * ctx, const char * path)
           </h2>
           <p class="Pp">
@@ -665,8 +628,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_capture_open_playlist (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             * ctx, const char * text)
           </h2>
           <p class="Pp">
@@ -699,8 +661,7 @@
           <h2 class="Ss">
             <b>asciichat_error_t</b>
             session_capture_process_for_transmission_into (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             * ctx, <b>image_t</b> * frame, <b>image_t</b> ** output)
           </h2>
           <p class="Pp">
@@ -756,9 +717,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_session_capture_redraw_media_(">
             <a class="permalink" href="#void_session_capture_redraw_media_("
-              >void session_capture_redraw_media (<b>session_capture_ctx_t</b> *
-              ctx)</a
-            >
+            >void session_capture_redraw_media (<b>session_capture_ctx_t</b> *
+              ctx)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>1229</b> of file
@@ -783,11 +743,9 @@
             <a
               class="permalink"
               href="#void_session_capture_set_audio_context_("
-              >void session_capture_set_audio_context (<b
-                >session_capture_ctx_t</b
-              >
-              * ctx, void * audio_ctx)</a
-            >
+            >void session_capture_set_audio_context (<b
+              >session_capture_ctx_t</b>
+              * ctx, void * audio_ctx)</a>
           </h2>
           <p class="Pp">Set the audio context for playback control.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -827,12 +785,10 @@
             <a
               class="permalink"
               href="#void_session_capture_set_audio_updater_("
-              >void session_capture_set_audio_updater (<b
-                >session_capture_ctx_t</b
-              >
+            >void session_capture_set_audio_updater (<b
+              >session_capture_ctx_t</b>
               * ctx, <b>session_capture_audio_update_fn</b> update, void *
-              user_data)</a
-            >
+              user_data)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>1187</b> of file
@@ -859,9 +815,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_session_capture_skip_media_(">
             <a class="permalink" href="#void_session_capture_skip_media_("
-              >void session_capture_skip_media (<b>session_capture_ctx_t</b> *
-              ctx, int direction)</a
-            >
+            >void session_capture_skip_media (<b>session_capture_ctx_t</b> *
+              ctx, int direction)</a>
           </h2>
           <p class="Pp">
             Queue a relative playlist change on the capture owner.
@@ -891,8 +846,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>uint64_t</b> session_capture_source_epoch (<b
-              >session_capture_ctx_t</b
-            >
+            >session_capture_ctx_t</b>
             * ctx)
           </h2>
           <p class="Pp">
@@ -923,9 +877,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_session_capture_toggle_media_(">
             <a class="permalink" href="#void_session_capture_toggle_media_("
-              >void session_capture_toggle_media (<b>session_capture_ctx_t</b> *
-              ctx)</a
-            >
+            >void session_capture_toggle_media (<b>session_capture_ctx_t</b> *
+              ctx)</a>
           </h2>
           <p class="Pp">Request a source change on the capture thread.</p>
           <p class="Pp">
@@ -972,9 +925,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_session_capture_unlock_source_(">
             <a class="permalink" href="#void_session_capture_unlock_source_("
-              >void session_capture_unlock_source (<b>session_capture_ctx_t</b>
-              * ctx)</a
-            >
+            >void session_capture_unlock_source (<b>session_capture_ctx_t</b>
+              * ctx)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>832</b> of file

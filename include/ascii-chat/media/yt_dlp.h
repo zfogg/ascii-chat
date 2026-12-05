@@ -13,7 +13,11 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-enum { YT_DLP_HEADERS_CAPACITY = 8192, YT_DLP_COOKIES_CAPACITY = 8192, YT_DLP_PROXY_CAPACITY = 2048 };
+enum {
+  YT_DLP_HEADERS_CAPACITY = 8192,
+  YT_DLP_COOKIES_CAPACITY = 8192,
+  YT_DLP_PROXY_CAPACITY = 2048
+};
 /**
  */
 typedef struct {
@@ -27,12 +31,18 @@ typedef struct {
 extern "C" {
 #endif
 
-asciichat_error_t yt_dlp_extract_with_options(const char *url, const char *yt_dlp_options, char *output_url, size_t output_size, char *audio_url, size_t audio_size,
-                                              yt_dlp_request_options_t *video_options, yt_dlp_request_options_t *audio_options, bool (*cancel)(void *), void *data);
+asciichat_error_t
+yt_dlp_extract_with_options(const char *url, const char *yt_dlp_options,
+                            char *output_url, size_t output_size,
+                            char *audio_url, size_t audio_size,
+                            yt_dlp_request_options_t *video_options,
+                            yt_dlp_request_options_t *audio_options,
+                            bool (*cancel)(void *), void *data);
 
 /**
- * @brief For yt dlp request options, this is the live record that ties `proxy_specified` together. The owning code
- * creates it, updates it while work is active, and releases its handles and pointed-to storage before freeing the
+ * @brief For yt dlp request options, this is the live record that ties
+ * `proxy_specified` together. The owning code creates it, updates it while work
+ * is active, and releases its handles and pointed-to storage before freeing the
  * record.
  * @brief Extract stream URL using yt-dlp with optional parameters
  *
@@ -42,8 +52,8 @@ asciichat_error_t yt_dlp_extract_with_options(const char *url, const char *yt_dl
  * @param url Input URL (YouTube, Twitch, direct streams, etc.)
  * @param yt_dlp_options Arbitrary yt-dlp options string
  *                       e.g., "--cookies-from-browser=chrome --no-warnings"
- *                       Quotes group arguments; no shell expansion is performed.
- *                       Pass NULL or "" for no extra options.
+ *                       Quotes group arguments; no shell expansion is
+ * performed. Pass NULL or "" for no extra options.
  * @param output_url Output buffer for extracted stream URL
  * @param output_size Size of output buffer (recommend 8192+ bytes)
  * @param audio_url Output buffer for a separate audio URL, or an empty string
@@ -56,12 +66,21 @@ asciichat_error_t yt_dlp_extract_with_options(const char *url, const char *yt_dl
  *
  * @ingroup media
  */
-asciichat_error_t yt_dlp_extract_stream_urls(const char *url, const char *yt_dlp_options, char *output_url, size_t output_size, char *audio_url, size_t audio_size);
-asciichat_error_t yt_dlp_extract_stream_urls_interruptible(const char *url, const char *yt_dlp_options, char *output_url, size_t output_size, char *audio_url, size_t audio_size,
-                                                           bool (*cancel)(void *), void *data);
+asciichat_error_t
+yt_dlp_extract_stream_urls(const char *url, const char *yt_dlp_options,
+                           char *output_url, size_t output_size,
+                           char *audio_url, size_t audio_size);
+asciichat_error_t yt_dlp_extract_stream_urls_interruptible(
+    const char *url, const char *yt_dlp_options, char *output_url,
+    size_t output_size, char *audio_url, size_t audio_size,
+    bool (*cancel)(void *), void *data);
 
-/** Extract the first playable stream URL. Prefer the two-output API for audio. */
-asciichat_error_t yt_dlp_extract_stream_url(const char *url, const char *yt_dlp_options, char *output_url, size_t output_size);
+/** Extract the first playable stream URL. Prefer the two-output API for audio.
+ */
+asciichat_error_t yt_dlp_extract_stream_url(const char *url,
+                                            const char *yt_dlp_options,
+                                            char *output_url,
+                                            size_t output_size);
 
 /**
  * @brief Check if yt-dlp is installed and accessible

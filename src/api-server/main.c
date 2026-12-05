@@ -1,21 +1,20 @@
 #include "main.h"
-#include <options/options.h>
+#include "../common/http_renderer.h"
+#include "windows_service.h"
 #include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/network/http/server/server.h>
 #include <ascii-chat/network/quic/quic.h>
+#include <ascii-chat/otel.h>
 #include <ascii-chat/util/ip.h>
-#include "../common/http_renderer.h"
-#include "windows_service.h"
-#include <libplatform/filesystem.h>
 #include <ascii-chat/util/string.h>
-#include <ascii-chat/util/string.h>
-#include <libplatform/systemd.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/version.h>
-#include <ascii-chat/otel.h>
-#include <string.h>
-#include <stdlib.h>
+#include <libplatform/filesystem.h>
+#include <libplatform/systemd.h>
+#include <options/options.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <uv.h>
 
 typedef struct api_render_job api_render_job_t;
@@ -111,7 +110,8 @@ static void api_write_result(http_response_t *response, const char *format, cons
     size_t cap = 64;
     for (size_t frame_index = 0; frame_index < result->frame_count; ++frame_index) {
       const http_render_frame_t *frame = &result->frames[frame_index];
-      // Every byte may expand to a six-byte JSON escape (for example, "\u001f").
+      // Every byte may expand to a six-byte JSON escape (for example,
+      // "\u001f").
       if (cap > SIZE_MAX - 96 || frame->text_length > (SIZE_MAX - cap - 96) / 6) {
         (void)http_response_set_status(response, 500);
         return;
@@ -263,7 +263,8 @@ static void api_request(http_request_t *request, http_response_t *response, void
   ASCII_OTEL_ATTR_STRING("http.request.method", info->method);
   ASCII_OTEL_ATTR_INT("http.protocol", info->protocol);
   if (!strcmp(info->method, "GET") && !strcmp(info->path, "/health")) {
-    static const char body[] = "{\"status\":\"ok\",\"service\":\"ascii-chat-api\",\"version\":\"" ASCII_CHAT_VERSION_FULL "\"}";
+    static const char body[] = "{\"status\":\"ok\",\"service\":\"ascii-chat-api\",\"version\":"
+                               "\"" ASCII_CHAT_VERSION_FULL "\"}";
     (void)http_response_set_header(response, "Content-Type", "application/json");
     (void)http_response_write(response, body, sizeof(body) - 1);
     api_finish(response, 200);

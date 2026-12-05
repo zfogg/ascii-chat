@@ -1,12 +1,12 @@
-#include <stdatomic.h>
+#include "session/display.h"
+#include <ascii-chat/common.h>
 #include <ascii-chat/otel.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/keyboard_help.h>
 #include <ascii-chat/tui/session.h>
-#include <ascii-chat/common.h>
 #include <options/options.h>
 #include <options/runtime.h>
-#include "session/display.h"
+#include <stdatomic.h>
 #include <string.h>
 
 static atomic_int g_help_parent = -1;

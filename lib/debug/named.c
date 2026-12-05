@@ -11,21 +11,21 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define DEBUG_NAMED_FINAL_BASE_NAME_BUFFER_SIZE 256
 
-#include <ascii-chat/debug/named.h>
 #include "ascii-chat/debug/named.h"
-#include "libplatform/rwlock.h"
-#include <ascii-chat/util/string.h>
-#include <ascii-chat/source_root.h>
-#include "libplatform/thread.h"
-#include <ascii-chat/uthash.h>
 #include "ascii-chat/log/log.h"
 #include "ascii-chat/util/path.h"
+#include "libplatform/rwlock.h"
+#include "libplatform/thread.h"
+#include <ascii-chat/debug/named.h>
+#include <ascii-chat/source_root.h>
+#include <ascii-chat/uthash.h>
+#include <ascii-chat/util/string.h>
 #include <libplatform/lifecycle.h>
 
+#include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <inttypes.h>
 
 // Hash table growth runs under entries_lock. Memory tracking looks up names
 // under the same lock, so registry metadata must use untracked allocations.
@@ -115,8 +115,9 @@ typedef struct {
   size_t capacity;
   named_metadata_entry_t *entries;
   /**
-   * @brief This is the handoff point for named metadata entry. Callers fill `key`, `valid`, `metadata` before passing
-   * it on; consumers read the values during the operation and return ownership only where the member contract
+   * @brief This is the handoff point for named metadata entry. Callers fill
+   * `key`, `valid`, `metadata` before passing it on; consumers read the values
+   * during the operation and return ownership only where the member contract
    * explicitly says they do.
    */
 } named_metadata_cache_t;
@@ -285,9 +286,10 @@ void named_destroy(void) {
 }
 
 /**
- * @brief Owns the temporary storage used by named metadata cache. The data pointers and size or cursor fields describe
- * the live portion of the allocation; callers must use the type's cleanup path when the buffer or queue is no longer
- * needed.
+ * @brief Owns the temporary storage used by named metadata cache. The data
+ * pointers and size or cursor fields describe the live portion of the
+ * allocation; callers must use the type's cleanup path when the buffer or queue
+ * is no longer needed.
  * @brief Lock-free atomic counters for unique naming
  */
 static uint64_t mutex_counter = 0;
@@ -298,7 +300,8 @@ static _Atomic uint64_t named_generation = 0;
 
 /**
  * @brief Initialize a named registry entry with all fields
- * @note Assumes entry->name is already set (may be pre-allocated or via entry_strdup)
+ * @note Assumes entry->name is already set (may be pre-allocated or via
+ * entry_strdup)
  */
 static void named_entry_init(named_entry_t *entry, const char *type, const char *format_spec, const char *file, int line, const char *func) {
   entry->generation = ++named_generation;
@@ -310,7 +313,8 @@ static void named_entry_init(named_entry_t *entry, const char *type, const char 
 }
 
 /**
- * @brief Look up a registered name by key (internal helper for parent resolution)
+ * @brief Look up a registered name by key (internal helper for parent
+ * resolution)
  * @param parent_key The key to look up
  * @return The registered name or NULL if not found
  * @note Caller must hold read lock
@@ -354,7 +358,8 @@ const char *named_register(uintptr_t key, const char *base_name, const char *typ
     snprintf(final_base_name, sizeof(final_base_name), "%s", base_name);
   }
 
-  // Generate unique name using atomic counters (only for non-hierarchical names)
+  // Generate unique name using atomic counters (only for non-hierarchical
+  // names)
   char name_buffer[DEBUG_NAMED_NAME_BUFFER_SIZE];
   if (parent_key == 0) {
     uint64_t counter = 0;
@@ -383,7 +388,9 @@ const char *named_register(uintptr_t key, const char *base_name, const char *typ
   named_entry_init(entry, type, format_spec, file, line, func);
 
   // Only hold lock for the hash table operation
-  log_dev("[NAMED_REGISTER_LOCK_1] About to acquire entries_lock for key=%p type=%s", (void *)key, type);
+  log_dev("[NAMED_REGISTER_LOCK_1] About to acquire entries_lock for key=%p "
+          "type=%s",
+          (void *)key, type);
   rwlock_wrlock(&g_named_registry.entries_lock);
   HASH_ADD(hh, g_named_registry.entries, key, sizeof(uintptr_t), entry);
   atomic_fetch_add(&g_metadata_revision, 1);
@@ -587,8 +594,9 @@ typedef struct {
   uintptr_t key;
   char name[MAX_NAME_LEN];
   /**
-   * @brief named iter entry keeps the values that move through the subsystem: `key`. Some members are pointers into
-   * caller- or subsystem-owned memory, so lifetime follows the API that populated them rather than the struct copy
+   * @brief named iter entry keeps the values that move through the subsystem:
+   * `key`. Some members are pointers into caller- or subsystem-owned memory, so
+   * lifetime follows the API that populated them rather than the struct copy
    * itself.
    */
 } named_iter_entry_t;

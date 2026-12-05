@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>md_docs_2telemetry(3)</title>
   </head>
@@ -62,8 +62,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Command_argument_privacy">
             <a class="permalink" href="#Command_argument_privacy"
-              >Command argument privacy</a
-            >
+            >Command argument privacy</a>
           </h2>
           <p class="Pp">
             Release builds (NDEBUG) redact sensitive command arguments in both
@@ -94,8 +93,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Statistics_coverage">
             <a class="permalink" href="#Statistics_coverage"
-              >Statistics coverage</a
-            >
+            >Statistics coverage</a>
           </h2>
           <p class="Pp">
             The typed process stats catalog maps to 38 counters, 5 gauges and 11
@@ -147,20 +145,17 @@
             <a class="permalink" href="#Test_isolation">Test isolation</a>
           </h2>
           <p class="Pp">
-            All tests prohibit collector export. <b>ascii_otel_init</b
-            ><b>
+            All tests prohibit collector export. <b>ascii_otel_init</b><b>
               returns before creating a host, exporter, or worker when the
-              canonical </b
-            >is_test_environment()<b>
+              canonical
+            </b>is_test_environment()<b>
               is true. There is no endpoint, signal or CLI override. C test
-              executables also compile with </b
-            >TESTING=1<b
-              >, and their public adapter initialization is a no-op even when
-              they link the normal library. CTest applies </b
-            >TESTING=1<b>
+              executables also compile with
+            </b>TESTING=1<b>, and their public adapter initialization is a no-op
+              even when they link the normal library. CTest applies
+            </b>TESTING=1<b>
               recursively to every registered test, including root-directory
-              smoke checks and subprocesses.</b
-            >
+              smoke checks and subprocesses.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -230,8 +225,7 @@ ctest --test-dir build -R 'otel-(trace-)?contract' --no-tests=error --output-on-
         <section class="Ss">
           <h2 class="Ss" id="Failure_alerts_and_active-session_scope">
             <a class="permalink" href="#Failure_alerts_and_active-session_scope"
-              >Failure alerts and active-session scope</a
-            >
+            >Failure alerts and active-session scope</a>
           </h2>
           <p class="Pp">
             All repository dashboard panels and alert SQL use Spaniel's built-in
@@ -292,13 +286,13 @@ ctest --test-dir build -R 'otel-(trace-)?contract' --no-tests=error --output-on-
             OTEL_EXPORTER_OTLP_{TRACES,LOGS,METRICS}_{ENDPOINT,HEADERS} override
             common settings. Explicit ascii-chat endpoint settings override all
             signal endpoints. Empty standard environment values are unset.
-            OTEL_SDK_DISABLED=<b>true</b
-            ><b> disables all signals; </b
-            >ASCII_CHAT_OTEL_ENABLED_TELEMETRY=none<b> also disables export. </b
-            >OTEL_SERVICE_NAME<b> wins over </b>service.name<b>
+            OTEL_SDK_DISABLED=<b>true</b><b>
+              disables all signals;
+            </b>ASCII_CHAT_OTEL_ENABLED_TELEMETRY=none<b>
+              also disables export.
+            </b>OTEL_SERVICE_NAME<b> wins over </b>service.name<b>
               in resource attributes. Explicit ascii-chat timeout and CA
-              settings override their standard OTEL equivalents.</b
-            >
+              settings override their standard OTEL equivalents.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
@@ -320,17 +314,15 @@ docker compose -f deploy/otel/docker-compose.yml up -d
             tools to inspect stored traces, logs, and metrics, including named
             SQLite spans under ascii-chat.storage.*. The bundled collector
             enables MCP writes with --mcp-allow-writes. Its ports remain bound
-            to host loopback. SPANIEL_SELF_MONITOR=<b>false</b
-            ><b>
+            to host loopback. SPANIEL_SELF_MONITOR=<b>false</b><b>
               keeps the collector's own request logs and telemetry out of
-              application views. Compose mounts the versioned </b
-            >deploy/otel/dashboards/*.yaml<b>
-              files read-only and loads them through Spaniel's </b
-            >--dashboards-dir /dashboards<b>
+              application views. Compose mounts the versioned
+            </b>deploy/otel/dashboards/*.yaml<b>
+              files read-only and loads them through Spaniel's
+            </b>--dashboards-dir /dashboards<b>
               at startup. Stable IDs preserve existing dashboard links and also
               recreate the dashboards on a fresh database. After editing YAML,
-              restart the collector to load it:</b
-            >
+              restart the collector to load it:</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
@@ -439,17 +431,15 @@ queue_capacity = 4096</pre>
       <section class="Sh">
         <h1 class="Sh" id="Execution_and_export">
           <a class="permalink" href="#Execution_and_export"
-            >Execution and export</a
-          >
+          >Execution and export</a>
         </h1>
         <p class="Pp">
-          <b>lib/otel.c</b
-          ><b> owns one platform abstraction worker named </b>otel_export<b
-            >, which calls c-gotel tick every 10 ms. Exporter DNS/network I/O
-            stays off media threads. The exporter batches protobuf requests; it
-            does not call the application's HTTP client, so export requests
-            cannot recursively generate HTTP spans.</b
-          >
+          <b>lib/otel.c</b><b>
+            owns one platform abstraction worker named
+          </b>otel_export<b>, which calls c-gotel tick every 10 ms. Exporter
+            DNS/network I/O stays off media threads. The exporter batches
+            protobuf requests; it does not call the application's HTTP client,
+            so export requests cannot recursively generate HTTP spans.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -554,8 +544,7 @@ queue_capacity = 4096</pre>
       <section class="Sh">
         <h1 class="Sh" id="Quality_and_health_measurements">
           <a class="permalink" href="#Quality_and_health_measurements"
-            >Quality and health measurements</a
-          >
+          >Quality and health measurements</a>
         </h1>
         <p class="Pp">
           The fixed catalog in include/ascii-chat/otel_metrics.def adds 60
@@ -641,19 +630,18 @@ queue_capacity = 4096</pre>
         <p class="Pp">
           FFmpeg span names describe operations rather than implementation
           function names: ascii-chat.ffmpeg.input.{open,open_stdin,close,seek},
-          demux.{open,probe,read_packet},
-          decoder.{open,<b>send_packet</b>,receive_frame}<b>, </b
-          ><b>Video to ASCII Conversion</b>.{decode,scale,poll,read}<b> and </b
-          ><b>Audio</b>.{read,resample}<b> under the same </b
-          >ascii-chat.ffmpeg.<b> prefix. These replace the earlier </b
-          >ascii-chat.media.ffmpeg_decoder_*<b>
+          demux.{open,probe,read_packet}, decoder.{open,<b
+          >send_packet</b>,receive_frame}<b>, </b><b>Video to ASCII
+            Conversion</b>.{decode,scale,poll,read}<b> and </b><b
+          >Audio</b>.{read,resample}<b> under the same </b>ascii-chat.ffmpeg.<b>
+            prefix. These replace the earlier
+          </b>ascii-chat.media.ffmpeg_decoder_*<b>
             operation names and derived metric names.
             Packet/frame/scaling/resampling spans remain sampled; all operation
             counts, errors and duration histograms include unsampled work. EOF,
             EAGAIN and application cancellation do not mark codec spans as
             errors. Attributes include codec, media type, dimensions, packet
-            sizes and numeric FFmpeg results, without source paths or URLs.</b
-          >
+            sizes and numeric FFmpeg results, without source paths or URLs.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -717,18 +705,17 @@ ctest --test-dir build_docker -R 'test_unit_otel_otel|otel-export' --no-tests=er
         <section class="Ss">
           <h2 class="Ss" id="Compression_and_video_codecs">
             <a class="permalink" href="#Compression_and_video_codecs"
-              >Compression and video codecs</a
-            >
+            >Compression and video codecs</a>
           </h2>
           <p class="Pp">
-            ascii-chat.compression.zstd.{compress,<b>compress_workspace</b>,decompress,decompress_exact}<b>
+            ascii-chat.compression.zstd.{compress,<b
+            >compress_workspace</b>,decompress,decompress_exact}<b>
               spans include algorithm, level where applicable, and input/output
               sizes. Successful operations record byte counters, packet-size
               histograms, and compression output/input ratio. Failed
               decompression does not add successful byte counts. Operation
               duration/error metrics cover rejected inputs and codec failures
-              too.</b
-            >
+              too.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -759,8 +746,7 @@ ctest --test-dir build_docker -R 'test_unit_otel_otel|otel-export' --no-tests=er
         <section class="Ss">
           <h2 class="Ss" id="Manual_load_and_outage_test">
             <a class="permalink" href="#Manual_load_and_outage_test"
-              >Manual load and outage test</a
-            >
+            >Manual load and outage test</a>
           </h2>
           <p class="Pp">
             The sustained-load test is deliberately absent from CTest. Run it
@@ -805,8 +791,7 @@ python tests/manual/test_otel_load.py build/bin/ascii-chat --seconds 60</pre>
         <section class="Ss">
           <h2 class="Ss" id="Spaniel_alerts_and_deadlock_watchdog">
             <a class="permalink" href="#Spaniel_alerts_and_deadlock_watchdog"
-              >Spaniel alerts and deadlock watchdog</a
-            >
+            >Spaniel alerts and deadlock watchdog</a>
           </h2>
           <p class="Pp">
             Compose mounts deploy/otel/alerts read-only and passes --alerts-dir
@@ -851,15 +836,15 @@ python tests/manual/test_otel_load.py build/bin/ascii-chat --seconds 60</pre>
             is parented to the copied blocked span context when available. The
             watchdog also exports a metadata snapshot of that parent with its
             original trace/span IDs, ancestor ID, name and start time. Its end
-            time is the observation time, with gotel.span.snapshot=<b>true</b
-            ><b> and </b>gotel.span.incomplete=<b>true</b
-            ><b>
+            time is the observation time, with gotel.span.snapshot=<b>true</b><b
+            >
+              and
+            </b>gotel.span.incomplete=<b>true</b><b>
               identifying the partial observation. This makes the parent and
               error child visible together without reading, ending or freeing
               another thread's live span. Attributes modified on the live span
               are not copied; the owning thread can still resume and finish
-              it.</b
-            >
+              it.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -890,8 +875,7 @@ python tests/manual/test_otel_watchdog.py build/lib/libasciichat.so
         <section class="Ss">
           <h2 class="Ss" id="Invalid_rendered_ASCII_frames">
             <a class="permalink" href="#Invalid_rendered_ASCII_frames"
-              >Invalid rendered ASCII frames</a
-            >
+            >Invalid rendered ASCII frames</a>
           </h2>
           <p class="Pp">
             The shared session renderer/protocol validator records
@@ -995,8 +979,7 @@ python tests/manual/test_otel_frame_validation.py build/bin/asciichat.dll</pre>
         <section class="Ss">
           <h2 class="Ss" id="UI_actions_and_outcomes">
             <a class="permalink" href="#UI_actions_and_outcomes"
-              >UI actions and outcomes</a
-            >
+            >UI actions and outcomes</a>
           </h2>
           <p class="Pp">
             The same ascii-chat.ui.usage event stream now includes:
@@ -1027,8 +1010,7 @@ python tests/manual/test_otel_frame_validation.py build/bin/asciichat.dll</pre>
               Error-popup selected, details_scrolled, dismissed, and help_viewed
               actions. Selection and detail scroll events require an actual
               state change. The existing <b>Errors</b><b>/</b>error_help<b>
-                visits cover opening and viewing help.</b
-              >
+                visits cover opening and viewing help.</b>
             </li>
             <li>
               Media-input paste, queue_changed, queue_submitted, source_file,

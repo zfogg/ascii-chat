@@ -1,11 +1,11 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { fileURLToPath } from "node:url";
-import type { MirrorModule } from "../../packages/shared/src/wasm/mirror";
 import type {
+  AsciiRendererBinding,
   MirrorFrameBinding,
   SessionUiBinding,
-  AsciiRendererBinding,
 } from "../../packages/shared/src/wasm/generated/mirror-bindings";
+import type { MirrorModule } from "../../packages/shared/src/wasm/mirror";
 declare global {
   interface Window {
     __demoProbe: {
@@ -18,9 +18,7 @@ declare global {
   }
 }
 
-test("demo playback ignores terminal shortcuts and never requests the splash", async ({
-  page,
-}) => {
+test("demo playback ignores terminal shortcuts and never requests the splash", async ({ page }) => {
   test.setTimeout(60_000);
   const response = await page.request.get("/@vite/client");
   test.skip(
@@ -64,9 +62,8 @@ test("demo playback ignores terminal shortcuts and never requests the splash", a
       { timeout: 20000 },
     )
     .toBeGreaterThan(0);
-  const moduleUrl =
-    "/@fs/" +
-    fileURLToPath(
+  const moduleUrl = "/@fs/"
+    + fileURLToPath(
       new URL("../../packages/shared/src/wasm/mirror.ts", import.meta.url),
     ).replaceAll("\\", "/");
   await page.evaluate(async (url) => {
@@ -83,7 +80,7 @@ test("demo playback ignores terminal shortcuts and never requests the splash", a
       m.MirrorFrameBinding as unknown as { prototype: MirrorFrameBinding }
     ).prototype;
     const convert = frame.convert;
-    frame.convert = function (...args) {
+    frame.convert = function(...args) {
       probe.fits.push(Number(args[3]));
       return convert.call(this, ...args);
     };
@@ -92,11 +89,11 @@ test("demo playback ignores terminal shortcuts and never requests the splash", a
     ).prototype;
     const key = ui.key,
       loading = ui.loading;
-    ui.key = function (...args) {
+    ui.key = function(...args) {
       probe.keys++;
       return key.call(this, ...args);
     };
-    ui.loading = function (...args) {
+    ui.loading = function(...args) {
       probe.splashes += Number(args[0]);
       return loading.call(this, ...args);
     };
@@ -106,7 +103,7 @@ test("demo playback ignores terminal shortcuts and never requests the splash", a
       }
     ).prototype;
     const render = terminal.render;
-    terminal.render = function (text, zalgo) {
+    terminal.render = function(text, zalgo) {
       probe.paints++;
       probe.frames.push(
         typeof text === "string" ? text : new TextDecoder().decode(text),
@@ -137,8 +134,9 @@ test("demo playback ignores terminal shortcuts and never requests the splash", a
     "ArrowDown",
     "Escape",
     " ",
-  ])
+  ]) {
     await page.keyboard.press(key);
+  }
   const probe = await page.evaluate(() => window.__demoProbe);
   expect(probe.fits.length).toBeGreaterThan(0);
   expect(new Set(probe.fits)).toEqual(new Set([1]));
@@ -156,8 +154,8 @@ test("demo playback ignores terminal shortcuts and never requests the splash", a
     const m = await import(url);
     const module = m.getMirrorModule();
     if (
-      !module ||
-      module.OptionsBinding.patch(
+      !module
+      || module.OptionsBinding.patch(
         {
           width: 80,
           height: 40,
@@ -168,19 +166,20 @@ test("demo playback ignores terminal shortcuts and never requests the splash", a
         },
         -1,
       )
-    )
+    ) {
       throw new Error("Cannot update demo options");
+    }
     const rgba = new Uint8Array(8 * 4 * 4);
-    for (let y = 0; y < 4; y++)
+    for (let y = 0; y < 4; y++) {
       for (let x = 0; x < 8; x++) {
-        const color =
-          x < 2
-            ? [255, 0, 0, 255]
-            : x >= 6
-              ? [0, 255, 0, 255]
-              : [0, 0, 255, 255];
+        const color = x < 2
+          ? [255, 0, 0, 255]
+          : x >= 6
+          ? [0, 255, 0, 255]
+          : [0, 0, 255, 255];
         rgba.set(color, (y * 8 + x) * 4);
       }
+    }
     return {
       contain: m.convertFrameToAscii(rgba, 8, 4),
       cover: m.convertFrameToAscii(rgba, 8, 4, "cover"),

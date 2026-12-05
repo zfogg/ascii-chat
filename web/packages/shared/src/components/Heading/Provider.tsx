@@ -1,4 +1,4 @@
-import { useRef, useEffect, useCallback, useMemo, type ReactNode } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { HeadingContext } from "./context";
 

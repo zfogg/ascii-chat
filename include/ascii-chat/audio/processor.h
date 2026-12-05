@@ -12,13 +12,15 @@ extern "C" {
 /** Streaming mono PCM enhancement. Each instance has one processing owner. */
 typedef struct audio_processor audio_processor_t;
 /**
- * @brief audio processor config keeps the values that move through the subsystem: `channels`, `sample_rate`, `flags`,
- * `spectral_enabled`. Some members are pointers into caller- or subsystem-owned memory, so lifetime follows the API
- * that populated them rather than the struct copy itself.
+ * @brief audio processor config keeps the values that move through the
+ * subsystem: `channels`, `sample_rate`, `flags`, `spectral_enabled`. Some
+ * members are pointers into caller- or subsystem-owned memory, so lifetime
+ * follows the API that populated them rather than the struct copy itself.
  */
 /**
- * @brief This is the handoff point for audio processor flags. Callers fill `agc`, `compressor`, `noise_gate`,
- * `highpass` before passing it on; consumers read the values during the operation and return ownership only where the
+ * @brief This is the handoff point for audio processor flags. Callers fill
+ * `agc`, `compressor`, `noise_gate`, `highpass` before passing it on; consumers
+ * read the values during the operation and return ownership only where the
  * member contract explicitly says they do.
  */
 typedef struct {
@@ -30,7 +32,8 @@ typedef struct {
   int sample_rate;
   audio_processor_flags_t flags;
   bool spectral_enabled;
-  bool rnnoise_enabled; /**< Apply the embedded RNNoise model to 48 kHz capture. */
+  bool rnnoise_enabled; /**< Apply the embedded RNNoise model to 48 kHz capture.
+                         */
   spectral_config_t spectral;
   int agc_level, agc_max_gain;
   float highpass_hz, lowpass_hz;
@@ -40,12 +43,18 @@ typedef struct {
   uint64_t gate_attack_ns, gate_release_ns;
 } audio_processor_config_t;
 
-/** Microphone defaults shared by native and browser hosts; no global options. */
+/** Microphone defaults shared by native and browser hosts; no global options.
+ */
 audio_processor_config_t audio_processor_default_config(int sample_rate);
-asciichat_error_t audio_processor_create(const audio_processor_config_t *config, audio_processor_t **out);
-/** Arbitrary block sizes, in-place buffers, and no allocations or locks. AEC precedes this operation. */
-asciichat_error_t audio_processor_process(audio_processor_t *processor, const float *input, float *output, size_t count);
-void audio_processor_set_flags(audio_processor_t *processor, audio_processor_flags_t flags);
+asciichat_error_t audio_processor_create(const audio_processor_config_t *config,
+                                         audio_processor_t **out);
+/** Arbitrary block sizes, in-place buffers, and no allocations or locks. AEC
+ * precedes this operation. */
+asciichat_error_t audio_processor_process(audio_processor_t *processor,
+                                          const float *input, float *output,
+                                          size_t count);
+void audio_processor_set_flags(audio_processor_t *processor,
+                               audio_processor_flags_t flags);
 asciichat_error_t audio_processor_reset(audio_processor_t *processor);
 void audio_processor_destroy(audio_processor_t *processor);
 

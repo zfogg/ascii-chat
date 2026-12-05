@@ -8,21 +8,21 @@
  */
 
 #include "ascii-chat/common/error_codes.h"
-#include <ascii-chat/util/url.h>
 #include <ascii-chat/util/ip.h>
+#include <ascii-chat/util/url.h>
 #include <unicode/uidna.h>
 #ifdef __EMSCRIPTEN__
-#include <unicode/udata.h>
 #include <libplatform/lifecycle.h>
+#include <unicode/udata.h>
 extern const unsigned char asciichat_icu_idna_data[];
 static lifecycle_t g_icu_idna_data_lc = LIFECYCLE_INIT;
 #endif
 #include <ascii-chat/common.h>
 #include <ascii-chat/util/pcre2.h>
 #include <pcre2.h>
-#include <string.h>
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 static bool diagnostic_url_end(char c) {
   return !c || (unsigned char)c <= 32 || c == '"' || c == '\'' || c == '<' || c == '>';
@@ -61,11 +61,13 @@ void url_redact_diagnostic(char *text, bool truncated) {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
- * PRODUCTION-GRADE URL REGEX (Diego Perini, MIT License, extended for WebSocket)
+ * PRODUCTION-GRADE URL REGEX (Diego Perini, MIT License, extended for
+ * WebSocket)
  *
- * Supports: http/https/ws/wss, public IPv4, IPv6 with zone IDs, hostnames, localhost
- * Rejects: Private IPs, schemeless URLs, non-http(s)/ws(s) schemes
- * ═══════════════════════════════════════════════════════════════════════════ */
+ * Supports: http/https/ws/wss, public IPv4, IPv6 with zone IDs, hostnames,
+ * localhost Rejects: Private IPs, schemeless URLs, non-http(s)/ws(s) schemes
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
 
 static const char *URL_REGEX_PATTERN =
     // SCHEME: http, https, ws, wss, or tcp (case-insensitive)
@@ -74,7 +76,8 @@ static const char *URL_REGEX_PATTERN =
     "(?<host>"
     "(?:"
     // IPv4 ADDRESS: e.g. 192.168.1.1
-    // Negative lookaheads reject multicast (224-239) and broadcast (255.255.255.255)
+    // Negative lookaheads reject multicast (224-239) and broadcast
+    // (255.255.255.255)
     "(?!(?:22[4-9]|23\\d)(?:\\.\\d{1,3}){3})(?!255\\.255\\.255\\.255)"
     // First octet: 0-255
     "(?:[0-9]\\d?|1\\d\\d|2[01]\\d|22[0-3]|24\\d|25[0-5])"
@@ -98,7 +101,8 @@ static const char *URL_REGEX_PATTERN =
 
 /* ═══════════════════════════════════════════════════════════════════════════
  * PUBLIC API IMPLEMENTATION
- * ═══════════════════════════════════════════════════════════════════════════ */
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
 
 asciichat_error_t hostname_to_ascii(const char *hostname, char *output, size_t capacity) {
   if (!hostname || !*hostname || !output || capacity == 0)
@@ -107,7 +111,8 @@ asciichat_error_t hostname_to_ascii(const char *hostname, char *output, size_t c
   if (length > INT32_MAX)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Hostname input exceeds ICU length range");
 
-  // IP literals are addresses, not IDNA labels; preserve IPv6 zones and brackets.
+  // IP literals are addresses, not IDNA labels; preserve IPv6 zones and
+  // brackets.
   if (length < HOSTNAME_BUFFER_SIZE && (is_valid_ipv4(hostname) || is_valid_ipv6(hostname))) {
     if (length >= capacity)
       return SET_ERRNO(ERROR_INVALID_PARAM, "Address exceeds output capacity");
@@ -135,7 +140,8 @@ asciichat_error_t hostname_to_ascii(const char *hostname, char *output, size_t c
   UIDNAInfo info = UIDNA_INFO_INITIALIZER;
   int32_t written = uidna_nameToASCII_UTF8(idna, hostname, (int32_t)length, ascii, sizeof(ascii), &info, &status);
   uidna_close(idna);
-  // A trailing root dot is allowed, but does not count towards the DNS name limit.
+  // A trailing root dot is allowed, but does not count towards the DNS name
+  // limit.
   size_t max_length = MAX_HOSTNAME_LENGTH;
   if (written > 0 && written < (int32_t)sizeof(ascii) && ascii[written - 1] == '.')
     ++max_length;
@@ -187,7 +193,8 @@ asciichat_error_t url_parse(const char *url, url_parts_t *parts_out) {
       return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid URL format: %s", url);
     }
 
-    /* Reject URLs that look like malformed schemes (http/ instead of http://) */
+    /* Reject URLs that look like malformed schemes (http/ instead of http://)
+     */
     if (strncmp(url, "http/", 5) == 0 || strncmp(url, "https/", 6) == 0) {
       return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid URL format (looks like malformed scheme): %s", url);
     }

@@ -1,9 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 
-test("the display guide offers Braille in the palette and renderer demos", async ({
-  page,
-}) => {
+test("the display guide offers Braille in the palette and renderer demos", async ({ page }) => {
   await page.context().route(/\/wasm\/mirror\.(js|wasm)$/, (route) => {
     const name = new URL(route.request().url()).pathname.split("/").at(-1)!;
     return route.fulfill({

@@ -12,19 +12,20 @@
  * - Early initialization before logging
  *
  * Color schemes define how log messages are displayed with different colors
- * for various log levels (debug, info, warn, error, etc.). Schemes automatically
- * adapt to the user's terminal theme (dark or light background) and can be
- * selected via CLI arguments, config files, or programmatically.
+ * for various log levels (debug, info, warn, error, etc.). Schemes
+ * automatically adapt to the user's terminal theme (dark or light background)
+ * and can be selected via CLI arguments, config files, or programmatically.
  *
  * ## Theme System
  *
  * The theme system respects the user's terminal background color preference:
- * - **Dark Theme**: Terminal has a dark/black background (default for most dev terminals)
+ * - **Dark Theme**: Terminal has a dark/black background (default for most dev
+ * terminals)
  * - **Light Theme**: Terminal has a light/white background
  *
- * Terminal theme is detected automatically via terminal_has_dark_background() which
- * uses OSC 11 queries, environment variables, and terminal type hints. Color schemes
- * then adapt their palettes accordingly to maintain readability.
+ * Terminal theme is detected automatically via terminal_has_dark_background()
+ * which uses OSC 11 queries, environment variables, and terminal type hints.
+ * Color schemes then adapt their palettes accordingly to maintain readability.
  */
 
 #pragma once
@@ -41,9 +42,9 @@
 #define COLORSCHEME_SGR_BUFFER_SIZE 32
 
 #include "../common.h"
-#include <libplatform/terminal.h>
-#include <libplatform/mutex.h>
 #include <ascii-chat/video/rgba/image.h>
+#include <libplatform/mutex.h>
+#include <libplatform/terminal.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -51,15 +52,16 @@ extern "C" {
 
 /* ============================================================================
  * Color Definitions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Color scheme definition
  * @brief Compiled ANSI escape codes for a color scheme
  * @brief Terminal theme detection result
  *
- * Represents the detected or selected terminal theme (color background preference).
- * Used to choose appropriate color schemes and contrast levels.
+ * Represents the detected or selected terminal theme (color background
+ * preference). Used to choose appropriate color schemes and contrast levels.
  */
 typedef enum {
   TERM_BACKGROUND_UNKNOWN = 0, /**< Theme not detected or auto-detect disabled */
@@ -74,11 +76,13 @@ typedef enum {
  * Supports both dark and light mode variants.
  */
 typedef struct color_scheme_t {
-  char name[OPTIONS_COLORSCHEME_NAME_BUFFER_SIZE];               /**< Scheme name (e.g., "pastel", "nord") */
+  char name[OPTIONS_COLORSCHEME_NAME_BUFFER_SIZE];               /**< Scheme name (e.g.,
+                                                                    "pastel", "nord") */
   char description[OPTIONS_COLORSCHEME_DESCRIPTION_BUFFER_SIZE]; /**< Scheme description */
 
   /* Dark mode colors (default, 8 colors for log levels) */
-  rgb_pixel_t log_colors_dark[8]; /**< DEV, DEBUG, WARN, INFO, ERROR, FATAL, GREY, RESET */
+  rgb_pixel_t log_colors_dark[8]; /**< DEV, DEBUG, WARN, INFO, ERROR, FATAL,
+                                     GREY, RESET */
 
   /* Light mode colors (optional) */
   bool has_light_variant;          /**< Whether light variant is defined */
@@ -86,7 +90,8 @@ typedef struct color_scheme_t {
 
   /* Metadata */
   bool is_builtin;                            /**< Whether scheme is built-in */
-  char source_file[PLATFORM_MAX_PATH_LENGTH]; /**< Source file path if loaded from file */
+  char source_file[PLATFORM_MAX_PATH_LENGTH]; /**< Source file path if loaded
+                                                 from file */
 } color_scheme_t;
 
 /**
@@ -97,10 +102,16 @@ typedef struct color_scheme_t {
  * rather than inline char arrays, matching the interface expected by callers.
  */
 typedef struct {
-  const char *codes_16[COLORSCHEME_LOG_COLOR_COUNT];                 /**< Array of 16-color ANSI code strings */
-  const char *codes_256[COLORSCHEME_LOG_COLOR_COUNT];                /**< Array of 256-color ANSI code strings */
-  const char *codes_truecolor[COLORSCHEME_LOG_COLOR_COUNT];          /**< Array of 24-bit truecolor ANSI code strings */
-  char foreground_16[OPTIONS_COLORSCHEME_FOREGROUND_16_BUFFER_SIZE]; /**< Scheme neutral text color, not an ANSI reset */
+  const char *codes_16[COLORSCHEME_LOG_COLOR_COUNT];                 /**< Array of 16-color ANSI
+                                                                        code strings */
+  const char *codes_256[COLORSCHEME_LOG_COLOR_COUNT];                /**< Array of 256-color
+                                                                        ANSI code strings */
+  const char *codes_truecolor[COLORSCHEME_LOG_COLOR_COUNT];          /**< Array of 24-bit
+                                                                        truecolor ANSI
+                                                                        code strings */
+  char foreground_16[OPTIONS_COLORSCHEME_FOREGROUND_16_BUFFER_SIZE]; /**< Scheme neutral text
+                                                                        color, not an ANSI
+                                                                        reset */
   char foreground_256[OPTIONS_COLORSCHEME_FOREGROUND_256_BUFFER_SIZE];
   char foreground_truecolor[OPTIONS_COLORSCHEME_FOREGROUND_TRUECOLOR_BUFFER_SIZE];
 } compiled_color_scheme_t;
@@ -108,7 +119,9 @@ typedef struct {
 /** A caller-owned palette: no shared string lifetime or allocation. */
 typedef struct {
   char codes[COLORSCHEME_LOG_COLOR_COUNT][COLORSCHEME_SGR_BUFFER_SIZE];
-  char background_codes[COLORSCHEME_LOG_COLOR_COUNT][COLORSCHEME_SGR_BUFFER_SIZE]; /**< Matching live logging colors as background SGR sequences. */
+  char background_codes[COLORSCHEME_LOG_COLOR_COUNT][COLORSCHEME_SGR_BUFFER_SIZE]; /**< Matching live logging
+                                                                                      colors as background
+                                                                                      SGR sequences. */
   char foreground[COLORSCHEME_SGR_BUFFER_SIZE];
   terminal_background_t background;
 } colorscheme_palette_t;
@@ -120,14 +133,16 @@ typedef struct {
  */
 void colorscheme_current_palette(colorscheme_palette_t *palette, terminal_color_mode_t mode);
 terminal_background_t colorscheme_current_background(void);
-/** Theme-adaptive neutral search highlight, with contrast against the last RGB reply. */
+/** Theme-adaptive neutral search highlight, with contrast against the last RGB
+ * reply. */
 uint8_t colorscheme_highlight_background(void);
 /** Publish a complete scheme for all logging and UI consumers. */
 void colorscheme_apply(const color_scheme_t *scheme);
 
 /* ============================================================================
  * Color System API
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Initialize the color system
@@ -210,13 +225,15 @@ void colorscheme_cleanup_compiled(compiled_color_scheme_t *compiled);
  * @param file_path Output file path (NULL = stdout)
  * @return ASCIICHAT_OK on success, error code on failure
  *
- * Exports a color scheme to TOML format. If file_path is NULL, writes to stdout.
+ * Exports a color scheme to TOML format. If file_path is NULL, writes to
+ * stdout.
  */
 asciichat_error_t colorscheme_export_scheme(const char *scheme_name, const char *file_path);
 
 /* ============================================================================
  * Color Conversion Utilities
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Parse a hex color string
@@ -230,8 +247,8 @@ asciichat_error_t colorscheme_export_scheme(const char *scheme_name, const char 
  */
 asciichat_error_t parse_hex_color(const char *hex, uint8_t *r, uint8_t *g, uint8_t *b);
 
-/* Note: rgb_to_16color() and rgb_to_256color() are defined in lib/video/ansi_fast.h
- * To use them in colors.c, include ansi_fast.h */
+/* Note: rgb_to_16color() and rgb_to_256color() are defined in
+ * lib/video/ansi_fast.h To use them in colors.c, include ansi_fast.h */
 
 /**
  * @brief Generate truecolor ANSI escape code
@@ -247,7 +264,8 @@ void rgb_to_truecolor_ansi(uint8_t r, uint8_t g, uint8_t b, char *buf, size_t si
 
 /* ============================================================================
  * Terminal Background Detection
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Detect terminal background (light or dark)
@@ -266,7 +284,8 @@ terminal_background_t colorscheme_render_background(void);
 
 /* ============================================================================
  * Early Color Initialization (for main() before log_init)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Initialize color scheme early, before logging
@@ -283,7 +302,8 @@ asciichat_error_t options_colorscheme_init_early(int argc, const char *const arg
 
 /* ============================================================================
  * Internal: Shared Mutex for Color Compilation
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Shared mutex for color scheme compilation

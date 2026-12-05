@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>visualization.c(3)</title>
   </head>
@@ -86,18 +86,15 @@
             unsigned char *blue)
             <br />
             void <b>audio_visualization_submit_stereo</b> (<b
-              >audio_visualization_source_t</b
-            >
+            >audio_visualization_source_t</b>
             source, const float *samples, size_t count)
             <br />
             void <b>audio_visualization_submit</b> (<b
-              >audio_visualization_source_t</b
-            >
+            >audio_visualization_source_t</b>
             source, const float *samples, size_t count)
             <br />
             void <b>audio_visualization_read</b> (<b
-              >audio_visualization_source_t</b
-            >
+            >audio_visualization_source_t</b>
             source, float *samples, size_t count)
             <br />
             char * <b>visualization_encode</b> (const char *cells, const
@@ -112,17 +109,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_audio_visualization_read_(">
             <a class="permalink" href="#void_audio_visualization_read_("
-              >void audio_visualization_read (<b
-                >audio_visualization_source_t</b
-              >
-              source, float * samples, size_t count)</a
-            >
+            >void audio_visualization_read (<b>audio_visualization_source_t</b>
+              source, float * samples, size_t count)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>100</b> of file <b>visualization.c</b>.
@@ -179,11 +172,9 @@
         <section class="Ss">
           <h2 class="Ss" id="void_audio_visualization_submit_(">
             <a class="permalink" href="#void_audio_visualization_submit_("
-              >void audio_visualization_submit (<b
-                >audio_visualization_source_t</b
-              >
-              source, const float * samples, size_t count)</a
-            >
+            >void audio_visualization_submit (<b
+              >audio_visualization_source_t</b>
+              source, const float * samples, size_t count)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>85</b> of file <b>visualization.c</b>.
@@ -222,11 +213,9 @@
             <a
               class="permalink"
               href="#void_audio_visualization_submit_stereo_("
-              >void audio_visualization_submit_stereo (<b
-                >audio_visualization_source_t</b
-              >
-              source, const float * samples, size_t count)</a
-            >
+            >void audio_visualization_submit_stereo (<b
+              >audio_visualization_source_t</b>
+              source, const float * samples, size_t count)</a>
           </h2>
           <p class="Pp">
             Downmix interleaved stereo only for display analysis, preserving its
@@ -269,10 +258,9 @@
             <a
               class="permalink"
               href="#void_visualization_color_for_level_(float_frequency_hz,_float_level,_int_color_mode,_unsigned_char_*_red,_unsigned_char_*_green,_unsigned_char_*_blue)"
-              >void visualization_color_for_level (float frequency_hz, float
+            >void visualization_color_for_level (float frequency_hz, float
               level, int color_mode, unsigned char * red, unsigned char * green,
-              unsigned char * blue)</a
-            >
+              unsigned char * blue)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>54</b> of file <b>visualization.c</b>.
@@ -313,11 +301,10 @@
             <a
               class="permalink"
               href="#char_*_visualization_encode_(const_char_*_cells,_const_unsigned_char_*_colors,_"
-              >char * visualization_encode (const char * cells, const unsigned
+            >char * visualization_encode (const char * cells, const unsigned
               char * colors, <b>bool</b> column_colors, unsigned int width,
               unsigned int height, <b>bool</b> use_color, <b>bool</b> flip_x,
-              <b>bool</b> flip_y)</a
-            >
+              <b>bool</b> flip_y)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>133</b> of file <b>visualization.c</b>.

@@ -11,30 +11,31 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define OTEL_WAIT_SNAPSHOT_CAPACITY 256
 
-#include <ascii-chat/otel.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/version.h>
+#include <ascii-chat/common/protocol_constants.h>
+#include <ascii-chat/debug/mutex.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/network/acip/messages.h>
 #include <ascii-chat/network/acip/transport.h>
-#include <ascii-chat/common/protocol_constants.h>
-#include <options/options.h>
-#include <libplatform/thread.h>
-#include <libplatform/process.h>
-#include <libplatform/system.h>
+#include <ascii-chat/otel.h>
+#include <ascii-chat/tests/test_env.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/util/url.h>
-#include <ascii-chat/log/log.h>
-#include <ascii-chat/debug/mutex.h>
-#include <ascii-chat/tests/test_env.h>
-#include <stdatomic.h>
+#include <ascii-chat/version.h>
+#include <libplatform/process.h>
+#include <libplatform/system.h>
+#include <libplatform/thread.h>
 #include <math.h>
+#include <options/options.h>
+#include <stdatomic.h>
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
+#include <string.h>
 
 static _Thread_local bool in_log;
 
-// Keep library status codes inside this boundary and retain their diagnostic text.
+// Keep library status codes inside this boundary and retain their diagnostic
+// text.
 static asciichat_error_t otel_status(otlp_status_t status, const char *operation) {
   if (status == OTLP_OK)
     return ASCIICHAT_OK;
@@ -90,7 +91,8 @@ static asciichat_error_t otel_status(otlp_status_t status, const char *operation
     error = ERROR_INTERNAL;
     break;
   }
-  // Error recording logs locally; do not export that diagnostic back into a failing exporter.
+  // Error recording logs locally; do not export that diagnostic back into a
+  // failing exporter.
   bool previous = in_log;
   in_log = true;
   asciichat_error_t result = SET_ERRNO(error, "%s failed: %s (OTLP status %d)", operation, otlp_strerror(status), (int)status);
@@ -335,13 +337,16 @@ static void *export_worker(void *arg) {
       uint64_t accepted = stats.emitted + stats.emitted_logs + stats.emitted_metrics;
       uint64_t sent = stats.sent + stats.sent_logs + stats.sent_metrics;
       uint64_t failures = stats.network_err + stats.http_4xx + stats.http_5xx;
-      // Exporter health logs stay local to avoid feeding failures back into its queue.
+      // Exporter health logs stay local to avoid feeding failures back into its
+      // queue.
       bool previous = in_log;
       in_log = true;
       if (failures > observed_failures) {
         collector_failed = true;
         if (!last_failure_warning || start - last_failure_warning >= 30 * NS_PER_SEC_INT) {
-          log_warn("Telemetry collector export failed (%llu failures); export continues in background", (unsigned long long)failures);
+          log_warn("Telemetry collector export failed (%llu failures); export "
+                   "continues in background",
+                   (unsigned long long)failures);
           last_failure_warning = start;
         }
       } else if (collector_failed && sent > observed_sent) {
@@ -383,7 +388,8 @@ void ascii_otel_scope_parent(ascii_otel_scope_t *s, ascii_otel_operation_t op, c
     gotel_context_t context = gotel_current_context();
     bool lifetime_parent = current_scope && (current_scope->scope.operation == ASCII_OTEL_SESSION_CLIENT_LIKE_RUN || current_scope->scope.operation == ASCII_OTEL_SESSION_ATTEMPT);
     // Lifetime spans finish only at shutdown. Completed operations must remain
-    // inspectable while a server is running, including after abrupt termination.
+    // inspectable while a server is running, including after abrupt
+    // termination.
     if (!parent && context.valid) {
       gotel_parent_mode_t mode = lifetime_parent || memcmp(context.span_id, command_scope.context.span_id, sizeof(context.span_id)) == 0 ? GOTEL_PARENT_INDEPENDENT : GOTEL_PARENT_BOUNDED;
       context = gotel_operation_parent(context, mode);
@@ -484,15 +490,17 @@ void ascii_otel_shutdown(void) {
     int joined = -1;
     if (done && elapsed_ns < budget_ns) {
 #if !defined(__linux__) && !defined(_WIN32)
-      // The POSIX timed join implementation blocks on these platforms. The worker has
-      // finished using the exporter, so detach its remaining wrapper cleanup.
+      // The POSIX timed join implementation blocks on these platforms. The
+      // worker has finished using the exporter, so detach its remaining wrapper
+      // cleanup.
       joined = thread_detach(&worker);
 #else
       joined = thread_join_timeout(&worker, NULL, budget_ns - elapsed_ns);
 #endif
     }
     if (joined != 0) {
-      log_warn("Telemetry worker did not stop within its deadline; exporter retained until process exit");
+      log_warn("Telemetry worker did not stop within its deadline; exporter "
+               "retained until process exit");
       return;
     }
     worker_started = false;
@@ -505,10 +513,12 @@ void ascii_otel_shutdown(void) {
   if (!producers_active)
     gotel_destroy(h);
   else
-    log_warn("Telemetry producer still active during process shutdown; exporter retained");
+    log_warn("Telemetry producer still active during process shutdown; "
+             "exporter retained");
   if (result != ASCIICHAT_OK)
     log_warn("Telemetry flush deadline reached; pending records discarded");
-  log_debug("Telemetry exporter stopped: spans=%llu/%llu logs=%llu/%llu metrics=%llu/%llu network_errors=%llu "
+  log_debug("Telemetry exporter stopped: spans=%llu/%llu logs=%llu/%llu "
+            "metrics=%llu/%llu network_errors=%llu "
             "http_4xx=%llu dropped=%llu rejected=%llu",
             (unsigned long long)stats.sent, (unsigned long long)stats.emitted, (unsigned long long)stats.sent_logs, (unsigned long long)stats.emitted_logs, (unsigned long long)stats.sent_metrics,
             (unsigned long long)stats.emitted_metrics, (unsigned long long)stats.network_err, (unsigned long long)stats.http_4xx, (unsigned long long)(stats.dropped_full + stats.dropped_err),
@@ -543,7 +553,8 @@ static const gotel_command_rule_t command_argument_rules[] = {
 };
 
 asciichat_error_t ascii_otel_init(const char *mode, int argc, char **argv) {
-  // Test mode is a hard export prohibition, including explicit endpoints and CLI overrides.
+  // Test mode is a hard export prohibition, including explicit endpoints and
+  // CLI overrides.
   if (is_test_environment())
     return ASCIICHAT_OK;
   const options_t *o = options_get();
@@ -613,7 +624,8 @@ asciichat_error_t ascii_otel_init(const char *mode, int argc, char **argv) {
   config.watchdog.metric = ASCII_OTEL_METRIC_DEADLOCK_THREADS;
 #endif
   gotel_command_args_t command_args = {0};
-  // Addresses are positional in native client/server modes, with optional ports.
+  // Addresses are positional in native client/server modes, with optional
+  // ports.
   char address_port[OPTIONS_BUFF_SIZE + 32], address6_port[OPTIONS_BUFF_SIZE + 32];
   char address_brackets[OPTIONS_BUFF_SIZE + 32], address6_brackets[OPTIONS_BUFF_SIZE + 32];
   char address_brackets_port[OPTIONS_BUFF_SIZE + 32], address6_brackets_port[OPTIONS_BUFF_SIZE + 32];

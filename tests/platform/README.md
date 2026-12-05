@@ -60,7 +60,7 @@ With Emscripten and Node available, compile and run the WASM no-op path:
 
 ```sh
 CC=emcc CFLAGS='-sEXIT_RUNTIME=1 -sENVIRONMENT=node' \
-  uv run --frozen python tests/platform/process_title_smoke.py --wasm
+	uv run --frozen python tests/platform/process_title_smoke.py --wasm
 ```
 
 After a native Windows build:

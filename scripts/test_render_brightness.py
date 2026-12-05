@@ -10,26 +10,35 @@ import os
 from PIL import Image
 import statistics
 
+
 def run_render_file(output_path, width=50, height=30, timeout=10):
     """Run ascii-chat with render-file option."""
     cmd = [
         "./build/bin/ascii-chat",
         "mirror",
         "--test-pattern",
-        "-S", "-D", "0",
-        "--render-file", output_path,
-        "-x", str(width),
-        "-y", str(height),
+        "-S",
+        "-D",
+        "0",
+        "--render-file",
+        output_path,
+        "-x",
+        str(width),
+        "-y",
+        str(height),
     ]
 
     env = os.environ.copy()
     env["ASAN_OPTIONS"] = "detect_leaks=0"
 
     try:
-        result = subprocess.run(cmd, timeout=timeout, env=env, capture_output=True, text=True)
+        result = subprocess.run(
+            cmd, timeout=timeout, env=env, capture_output=True, text=True
+        )
         return result.returncode == 0
     except subprocess.TimeoutExpired:
         return False
+
 
 def analyze_brightness(image_path):
     """Analyze image brightness. Returns (avg_brightness, max_brightness, num_unique_colors)."""
@@ -51,12 +60,13 @@ def analyze_brightness(image_path):
     max_brightness = max(brightness_values)
 
     return {
-        'avg_brightness': avg_brightness,
-        'max_brightness': max_brightness,
-        'unique_colors': len(unique_colors),
-        'total_pixels': len(brightness_values),
-        'image_size': img.size,
+        "avg_brightness": avg_brightness,
+        "max_brightness": max_brightness,
+        "unique_colors": len(unique_colors),
+        "total_pixels": len(brightness_values),
+        "image_size": img.size,
     }
+
 
 def main():
     # Create temp file
@@ -95,21 +105,25 @@ def main():
     for color, freq in sorted(color_freq.items(), key=lambda x: x[1], reverse=True)[:5]:
         r, g, b = color
         brightness = (r + g + b) / 3
-        pct = 100 * freq / stats['total_pixels']
-        print(f"    RGB({r:3d}, {g:3d}, {b:3d}) - {pct:5.1f}% of pixels (brightness: {brightness:.0f})")
+        pct = 100 * freq / stats["total_pixels"]
+        print(
+            f"    RGB({r:3d}, {g:3d}, {b:3d}) - {pct:5.1f}% of pixels (brightness: {brightness:.0f})"
+        )
 
     # Check if content is visible
-    if stats['unique_colors'] == 1:
+    if stats["unique_colors"] == 1:
         print(f"\n❌ FAIL: Image is completely solid color (all black or one color)")
         print(f"   Expected: Multiple colors for visible ASCII art")
         return 1
 
-    if stats['avg_brightness'] < 10:
-        print(f"\n❌ FAIL: Image is too dark (avg brightness {stats['avg_brightness']:.1f})")
+    if stats["avg_brightness"] < 10:
+        print(
+            f"\n❌ FAIL: Image is too dark (avg brightness {stats['avg_brightness']:.1f})"
+        )
         print(f"   Expected: avg brightness > 50 for readable content")
         return 1
 
-    if stats['unique_colors'] < 5:
+    if stats["unique_colors"] < 5:
         print(f"\n⚠️  WARNING: Very few colors ({stats['unique_colors']})")
         print(f"   Expected: 10+ colors for visible text rendering")
         # Don't fail, but warn
@@ -119,6 +133,7 @@ def main():
     print(f"   - Average brightness: {stats['avg_brightness']:.1f}")
 
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

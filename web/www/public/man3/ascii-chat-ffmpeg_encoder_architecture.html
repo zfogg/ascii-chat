@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>ffmpeg_encoder_architecture(3)</title>
   </head>
@@ -66,8 +66,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Architecture_Overview">
           <a class="permalink" href="#Architecture_Overview"
-            >Architecture Overview</a
-          >
+          >Architecture Overview</a>
         </h1>
         <p class="Pp">
           The FFmpeg encoder is a thin wrapper around FFmpeg's encoding pipeline
@@ -98,8 +97,7 @@ ffmpeg_encoder_destroy() &#x2500;&#x2500;&#x2500;&#x2500;&#x2192; [Flush Frames]
             <a
               class="permalink"
               href="#Initialization_Phase_(ffmpeg_encoder_create)"
-              >Initialization Phase (ffmpeg_encoder_create)</a
-            >
+            >Initialization Phase (ffmpeg_encoder_create)</a>
           </h2>
           <dl class="Bl-tag">
             <dt>1.</dt>
@@ -181,8 +179,7 @@ ffmpeg_encoder_destroy() &#x2500;&#x2500;&#x2500;&#x2500;&#x2192; [Flush Frames]
             <a
               class="permalink"
               href="#Frame_Writing_Phase_(ffmpeg_encoder_write_frame)"
-              >Frame Writing Phase (ffmpeg_encoder_write_frame)</a
-            >
+            >Frame Writing Phase (ffmpeg_encoder_write_frame)</a>
           </h2>
           <p class="Pp">
             Called once per frame to encode and write a single frame:
@@ -277,8 +274,7 @@ Output File</pre>
             <a
               class="permalink"
               href="#Finalization_Phase_(ffmpeg_encoder_destroy)"
-              >Finalization Phase (ffmpeg_encoder_destroy)</a
-            >
+            >Finalization Phase (ffmpeg_encoder_destroy)</a>
           </h2>
           <p class="Pp">
             Called once at end to finalize file and free resources:
@@ -323,8 +319,7 @@ Output File</pre>
       <section class="Sh">
         <h1 class="Sh" id="Format_&amp;_Codec_Details">
           <a class="permalink" href="#Format_&amp;_Codec_Details"
-            >Format &amp; Codec Details</a
-          >
+          >Format &amp; Codec Details</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Video_Formats">
@@ -458,8 +453,7 @@ Output File</pre>
       <section class="Sh">
         <h1 class="Sh" id="Color_Space_Conversion_Details">
           <a class="permalink" href="#Color_Space_Conversion_Details"
-            >Color Space Conversion Details</a
-          >
+          >Color Space Conversion Details</a>
         </h1>
         <p class="Pp">
           All input frames are in <b>RGB24</b> format. The encoder automatically
@@ -489,8 +483,7 @@ Output File</pre>
         <section class="Ss">
           <h2 class="Ss" id="Output:_YUV420P_(Video_Formats)">
             <a class="permalink" href="#Output:_YUV420P_(Video_Formats)"
-              >Output: YUV420P (Video Formats)</a
-            >
+            >Output: YUV420P (Video Formats)</a>
           </h2>
           <p class="Pp">Used for H.264, VP9, MPEG-4.</p>
           <p class="Pp"></p>
@@ -538,8 +531,7 @@ Output File</pre>
         <section class="Ss">
           <h2 class="Ss" id="Output:_YUVJ420P_(JPEG_Formats)">
             <a class="permalink" href="#Output:_YUVJ420P_(JPEG_Formats)"
-              >Output: YUVJ420P (JPEG Formats)</a
-            >
+            >Output: YUVJ420P (JPEG Formats)</a>
           </h2>
           <p class="Pp">Used for MJPEG (JPEG single-frame format).</p>
           <p class="Pp"></p>
@@ -572,8 +564,7 @@ Output File</pre>
         <section class="Ss">
           <h2 class="Ss" id="Output:_RGB24_(PNG,_GIF)">
             <a class="permalink" href="#Output:_RGB24_(PNG,_GIF)"
-              >Output: RGB24 (PNG, GIF)</a
-            >
+            >Output: RGB24 (PNG, GIF)</a>
           </h2>
           <ul class="Bl-bullet">
             <li>
@@ -600,8 +591,7 @@ Output File</pre>
         <section class="Ss">
           <h2 class="Ss" id="Conversion_Algorithm:_SWS_BICUBIC">
             <a class="permalink" href="#Conversion_Algorithm:_SWS_BICUBIC"
-              >Conversion Algorithm: SWS_BICUBIC</a
-            >
+            >Conversion Algorithm: SWS_BICUBIC</a>
           </h2>
           <p class="Pp">
             The encoder uses <b>SWS_BICUBIC</b> (bicubic interpolation) for
@@ -641,8 +631,7 @@ Output File</pre>
       <section class="Sh">
         <h1 class="Sh" id="Automatic_Bitrate_Calculation">
           <a class="permalink" href="#Automatic_Bitrate_Calculation"
-            >Automatic Bitrate Calculation</a
-          >
+          >Automatic Bitrate Calculation</a>
         </h1>
         <p class="Pp">
           The encoder calculates bitrate automatically to avoid requiring manual
@@ -705,14 +694,12 @@ bitrate_kbps = clamp(bitrate_kbps, 500, 5000);  // Enforce [500, 5000] kbps rang
       <section class="Sh">
         <h1 class="Sh" id="Memory_Management_&amp;_Resource_Lifetime">
           <a class="permalink" href="#Memory_Management_&amp;_Resource_Lifetime"
-            >Memory Management &amp; Resource Lifetime</a
-          >
+          >Memory Management &amp; Resource Lifetime</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Resource_Ownership">
             <a class="permalink" href="#Resource_Ownership"
-              >Resource Ownership</a
-            >
+            >Resource Ownership</a>
           </h2>
           <p class="Pp"><b>Encoder Owns:</b></p>
           <ul class="Bl-bullet">
@@ -737,8 +724,8 @@ bitrate_kbps = clamp(bitrate_kbps, 500, 5000);  // Enforce [500, 5000] kbps rang
           <dl class="Bl-tag">
             <dt>1.</dt>
             <dd>
-              <b>Creation:</b> <b>ffmpeg_encoder_create()</b
-              ><b> allocates all encoder resources</b>
+              <b>Creation:</b> <b>ffmpeg_encoder_create()</b><b>
+                allocates all encoder resources</b>
             </dd>
             <dt>2.</dt>
             <dd>
@@ -751,8 +738,8 @@ bitrate_kbps = clamp(bitrate_kbps, 500, 5000);  // Enforce [500, 5000] kbps rang
             <dd>Safe to reuse/free after function returns</dd>
             <dt>3.</dt>
             <dd>
-              <b>Finalization:</b> <b>ffmpeg_encoder_destroy()</b
-              ><b> releases all resources</b>
+              <b>Finalization:</b> <b>ffmpeg_encoder_destroy()</b><b>
+                releases all resources</b>
             </dd>
             <dt>&#x2022;</dt>
             <dd><b>Must be called</b> to finalize output file properly</dd>
@@ -799,14 +786,12 @@ bitrate_kbps = clamp(bitrate_kbps, 500, 5000);  // Enforce [500, 5000] kbps rang
       <section class="Sh">
         <h1 class="Sh" id="Troubleshooting_Guide">
           <a class="permalink" href="#Troubleshooting_Guide"
-            >Troubleshooting Guide</a
-          >
+          >Troubleshooting Guide</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="File_not_created_or_incomplete">
             <a class="permalink" href="#File_not_created_or_incomplete"
-              >File not created or incomplete</a
-            >
+            >File not created or incomplete</a>
           </h2>
           <p class="Pp">
             <b>Problem:</b> Output file missing or unplayable <b>Causes:</b>
@@ -828,8 +813,7 @@ bitrate_kbps = clamp(bitrate_kbps, 500, 5000);  // Enforce [500, 5000] kbps rang
         <section class="Ss">
           <h2 class="Ss" id="Color_shift_or_incorrect_output">
             <a class="permalink" href="#Color_shift_or_incorrect_output"
-              >Color shift or incorrect output</a
-            >
+            >Color shift or incorrect output</a>
           </h2>
           <p class="Pp">
             <b>Problem:</b> Output colors don't match input (greenish, reddish,
@@ -856,8 +840,7 @@ bitrate_kbps = clamp(bitrate_kbps, 500, 5000);  // Enforce [500, 5000] kbps rang
         <section class="Ss">
           <h2 class="Ss" id="File_size_unexpectedly_large_or_small">
             <a class="permalink" href="#File_size_unexpectedly_large_or_small"
-              >File size unexpectedly large or small</a
-            >
+            >File size unexpectedly large or small</a>
           </h2>
           <p class="Pp">
             <b>Problem:</b> Output file much larger or smaller than expected
@@ -887,8 +870,7 @@ bitrate_kbps = clamp(bitrate_kbps, 500, 5000);  // Enforce [500, 5000] kbps rang
         <section class="Ss">
           <h2 class="Ss" id="Encoding_very_slow">
             <a class="permalink" href="#Encoding_very_slow"
-              >Encoding very slow</a
-            >
+            >Encoding very slow</a>
           </h2>
           <p class="Pp">
             <b>Problem:</b> <b>ffmpeg_encoder_write_frame()</b> takes very long
@@ -946,16 +928,14 @@ bitrate_kbps = clamp(bitrate_kbps, 500, 5000);  // Enforce [500, 5000] kbps rang
       <section class="Sh">
         <h1 class="Sh" id="Advanced_Usage_Patterns">
           <a class="permalink" href="#Advanced_Usage_Patterns"
-            >Advanced Usage Patterns</a
-          >
+          >Advanced Usage Patterns</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Quality_ladder_encoding_(multiple_formats)">
             <a
               class="permalink"
               href="#Quality_ladder_encoding_(multiple_formats)"
-              >Quality ladder encoding (multiple formats)</a
-            >
+            >Quality ladder encoding (multiple formats)</a>
           </h2>
           <p class="Pp">
             Encode same video in multiple qualities for adaptive streaming:
@@ -1004,8 +984,7 @@ for (int i = 0; i &lt; 3; i++) {
         <section class="Ss">
           <h2 class="Ss" id="Periodic_snapshot_capture">
             <a class="permalink" href="#Periodic_snapshot_capture"
-              >Periodic snapshot capture</a
-            >
+            >Periodic snapshot capture</a>
           </h2>
           <p class="Pp">
             Capture individual frames as high-quality PNG snapshots:
@@ -1031,8 +1010,7 @@ if (frame_number % 30 == 0) {
         <section class="Ss">
           <h2 class="Ss" id="Format_format-aware_fallback">
             <a class="permalink" href="#Format_format-aware_fallback"
-              >Format format-aware fallback</a
-            >
+            >Format format-aware fallback</a>
           </h2>
           <p class="Pp">
             Attempt high-quality encoding with fallback to lower quality:

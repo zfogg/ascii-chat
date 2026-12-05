@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>send.h(3)</title>
   </head>
@@ -74,29 +74,25 @@
           <br />
           <p class="Pp">
             <b>asciichat_error_t</b> <b>packet_send_via_transportv</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, <b>packet_type_t</b> type, const
             <b>socket_buffer_t</b> *payload, size_t count,
             <b>uint32_t</b> client_id)
             <br />
             Send arbitrary packet via transport (generic packet sender).
             <b>asciichat_error_t</b> <b>packet_send_via_transport</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, <b>packet_type_t</b> type, const void *payload, size_t
             payload_len, <b>uint32_t</b> client_id)
             <br />
             <b>asciichat_error_t</b> <b>packet_receive_via_transport</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, <b>packet_type_t</b> *type, void **payload, size_t
             *payload_len, void **alloc_buffer)
             <br />
             Receive a packet via transport with header parsing and validation.
             <b>asciichat_error_t</b> <b>acip_send_audio_batch</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, const float *samples, <b>uint32_t</b> num_samples,
             <b>uint32_t</b> batch_count)
             <br />
@@ -115,8 +111,7 @@
             <b>acip_send_ping</b> (<b>acip_transport_t</b> *transport)
             <br />
             Send ping packet. <b>asciichat_error_t</b> <b>acip_send_pong</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport)
             <br />
             Send pong packet. <b>asciichat_error_t</b>
@@ -148,8 +143,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">ACIP shared/bidirectional packet sending functions.</p>
         <p class="Pp">
@@ -181,14 +175,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_send_audio_batch (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, const float * samples, <b>uint32_t</b> num_samples,
             <b>uint32_t</b> batch_count)
           </h2>
@@ -267,8 +259,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_send_audio_opus (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, const void * opus_data, size_t opus_len)
           </h2>
           <p class="Pp">Send Opus-encoded audio packet.</p>
@@ -311,8 +302,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_send_audio_opus_batch (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, const void * opus_data, size_t opus_len, const
             <b>uint16_t</b> * frame_sizes, <b>uint32_t</b> frame_count,
             <b>uint32_t</b> sample_rate, <b>uint32_t</b> frame_duration)
@@ -545,8 +535,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_send_remote_log (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, <b>uint8_t</b> log_level, <b>uint8_t</b> direction,
             const char * message)
           </h2>
@@ -618,8 +607,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_send_session_created (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, const <b>acip_session_created_t</b> * response)
           </h2>
           <p class="Pp">Send SESSION_CREATED response packet.</p>
@@ -655,8 +643,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_send_session_info (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, const <b>acip_session_info_t</b> * info)
           </h2>
           <p class="Pp">Send SESSION_INFO response packet.</p>
@@ -692,8 +679,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_send_session_joined (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, const <b>acip_session_joined_t</b> * response)
           </h2>
           <p class="Pp">Send SESSION_JOINED response packet.</p>
@@ -733,8 +719,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> packet_receive_via_transport (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, <b>packet_type_t</b> * type, void ** payload, size_t *
             payload_len, void ** alloc_buffer)
           </h2>
@@ -841,8 +826,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> packet_send_via_transport (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, <b>packet_type_t</b> type, const void * payload, size_t
             payload_len, <b>uint32_t</b> client_id)
           </h2>
@@ -889,8 +873,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> packet_send_via_transportv (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, <b>packet_type_t</b> type, const
             <b>socket_buffer_t</b> * payload, size_t count,
             <b>uint32_t</b> client_id)

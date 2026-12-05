@@ -1,19 +1,13 @@
-import { MAX_MEDIA_FILE_SIZE } from "../utils/mediaUpload";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type RefObject,
-} from "react";
+import { useCanvasCapture } from "@ascii-chat/shared/hooks";
+import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { drawFaceFollow } from "../../../packages/shared/src/capture/faceFollow";
 import type { BinarySettingsConfig } from "../components";
-import { useCanvasCapture } from "@ascii-chat/shared/hooks";
-import { MediaSourceType } from "./useClientLike";
-import type { MediaSource } from "./useClientLike";
 import { createGifPlayer } from "../utils/gifPlayer";
+import { MAX_MEDIA_FILE_SIZE } from "../utils/mediaUpload";
 import { playMedia } from "../utils/playMedia";
 import type { StreamPlayback } from "../utils/streamMedia";
+import type { MediaSource } from "./useClientLike";
+import { MediaSourceType } from "./useClientLike";
 
 interface Options {
   settings?: BinarySettingsConfig;
@@ -118,9 +112,8 @@ export function useMirrorFile({
       try {
         let width: number, height: number;
         const isGif = file.type === "image/gif" || /\.gif$/i.test(file.name);
-        const isImage =
-          file.type.startsWith("image/") ||
-          /\.(png|jpe?g|webp|avif|bmp)$/i.test(file.name);
+        const isImage = file.type.startsWith("image/")
+          || /\.(png|jpe?g|webp|avif|bmp)$/i.test(file.name);
         if (isGif) {
           const data = await file.arrayBuffer();
           if (signal.aborted) return;
@@ -168,9 +161,8 @@ export function useMirrorFile({
           if (progressive && !(progressive instanceof Blob)) {
             streaming.current = progressive;
           } else {
-            const prepared =
-              progressive ??
-              (await transcodeMedia(file, signal, setStatus, allowNative));
+            const prepared = progressive
+              ?? (await transcodeMedia(file, signal, setStatus, allowNative));
             if (signal.aborted) return;
             if (prepared !== file) {
               URL.revokeObjectURL(url);
@@ -182,11 +174,12 @@ export function useMirrorFile({
             } catch (error) {
               if (signal.aborted) return;
               if (
-                prepared !== file ||
-                !(error instanceof DOMException) ||
-                error.name !== "NotSupportedError"
-              )
+                prepared !== file
+                || !(error instanceof DOMException)
+                || error.name !== "NotSupportedError"
+              ) {
                 throw error;
+              }
               const fallback = await streamMedia(
                 file,
                 video,
@@ -218,8 +211,9 @@ export function useMirrorFile({
           if (signal.aborted) return;
           width = video.videoWidth;
           height = video.videoHeight;
-          if (!width || !height)
+          if (!width || !height) {
             throw new Error("This file has no decodable video track.");
+          }
           video.addEventListener(
             "error",
             () => {
@@ -251,7 +245,9 @@ export function useMirrorFile({
         if (signal.aborted) return;
         stop();
         setError(
-          `Cannot play "${file.name}". ${String(error)} Try a browser-supported video such as MP4 (H.264/AAC) or WebM, or a GIF, PNG, or JPEG image.`,
+          `Cannot play "${file.name}". ${
+            String(error)
+          } Try a browser-supported video such as MP4 (H.264/AAC) or WebM, or a GIF, PNG, or JPEG image.`,
         );
       } finally {
         if (!signal.aborted) setLoading(false);
@@ -274,8 +270,7 @@ export function useMirrorFile({
     const ctx = canvas?.getContext("2d", { willReadFrequently: true });
     if (!canvas || !ctx) return null;
     const timing = clock.current;
-    const elapsed =
-      timing.elapsed + (timing.paused ? 0 : performance.now() - timing.start);
+    const elapsed = timing.elapsed + (timing.paused ? 0 : performance.now() - timing.start);
     ctx.fillStyle = "black";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     drawFaceFollow(ctx, picture.current(elapsed), canvas);
@@ -292,8 +287,9 @@ export function useMirrorFile({
         const timing = clock.current;
         if (value) {
           resumePlayback.current = !timing.paused;
-          if (!timing.paused)
+          if (!timing.paused) {
             timing.elapsed += performance.now() - timing.start;
+          }
           timing.paused = true;
         } else {
           timing.start = performance.now();
@@ -326,11 +322,11 @@ export function useMirrorFile({
       timing.paused = !timing.paused;
       setPaused(timing.paused);
     } else if (videoRef.current) {
-      if (videoRef.current.paused)
+      if (videoRef.current.paused) {
         void videoRef.current
           .play()
           .catch((error: unknown) => setError(String(error)));
-      else videoRef.current.pause();
+      } else videoRef.current.pause();
     }
   }, [videoRef, setError]);
 

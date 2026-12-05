@@ -1,16 +1,9 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vite-plus/test";
-import { AudioPipeline } from "../../src/audio/AudioPipeline";
+import { saveMicrophoneLayout } from "@ascii-chat/shared/devices/microphoneLayout";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { AudioCapture } from "../../src/audio/AudioCapture";
+import { AudioPipeline } from "../../src/audio/AudioPipeline";
 import { AVState } from "../../src/wasm/AVState";
 import { PacketType } from "../../src/wasm/client";
-import { saveMicrophoneLayout } from "@ascii-chat/shared/devices/microphoneLayout";
 
 vi.mock("../../src/wasm/client", () => ({
   getClientModule: () => ({}),
@@ -497,9 +490,9 @@ describe("AudioPipeline", () => {
     expect(start).toHaveBeenCalledWith(0.04);
     pipeline.playPacket(PacketType.AUDIO_OPUS_BATCH, payload);
     expect(start).toHaveBeenLastCalledWith(0.06);
-    expect(() =>
-      pipeline.playPacket(PacketType.AUDIO_OPUS_BATCH, payload.slice(0, 20)),
-    ).toThrow("Truncated Opus frame");
+    expect(() => pipeline.playPacket(PacketType.AUDIO_OPUS_BATCH, payload.slice(0, 20))).toThrow(
+      "Truncated Opus frame",
+    );
     pipeline.close();
   });
 

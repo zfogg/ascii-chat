@@ -1,12 +1,12 @@
 import {
   getMirrorModule,
-  runtimeOptions,
+  isWasmReady,
   paletteTypes,
   RenderMode,
-  TextRenderer,
-  isWasmReady,
+  runtimeOptions,
   type RuntimeOptionsStore,
   type RuntimeValues,
+  TextRenderer,
 } from "@ascii-chat/shared/wasm";
 import type { BinarySettingsConfig } from "../components";
 import { mapColorFilterToWasm, mapColorModeToWasm } from "../utils";
@@ -28,8 +28,9 @@ export function acknowledgeEngineSettings(
   const animationChanged = animations.some(changed);
   const next = { ...previous };
   for (const name of Object.keys(previous)) {
-    if (changed(name) || (animationChanged && animations.includes(name)))
+    if (changed(name) || (animationChanged && animations.includes(name))) {
       next[name] = values[name]!;
+    }
   }
   if (values["flip_x_explicit"]) next["flip_x"] = values["flip_x"]!;
   submitted.set(store, next);
@@ -45,8 +46,7 @@ export function applyMirrorWasmSettings(
   const store = runtimeOptions(module);
   const animation = settings.animation ?? "matrix";
   const enabled = settings.animationEnabled ?? settings.matrixRain ?? false;
-  const visualization =
-    enabled && (animation === "waveform" || animation === "fft");
+  const visualization = enabled && (animation === "waveform" || animation === "fft");
   const values: RuntimeValues = {
     color_mode: mapColorModeToWasm(settings.colorMode),
     color_filter: mapColorFilterToWasm(
@@ -56,21 +56,19 @@ export function applyMirrorWasmSettings(
     renderer_explicit: settings.rendererExplicit ?? false,
     ...(settings.rendererExplicit
       ? {
-          renderer:
-            settings.renderer === "glyph"
-              ? TextRenderer.Glyph
-              : settings.renderer === "braille"
-                ? TextRenderer.Braille
-                : TextRenderer.Luminance,
-        }
+        renderer: settings.renderer === "glyph"
+          ? TextRenderer.Glyph
+          : settings.renderer === "braille"
+          ? TextRenderer.Braille
+          : TextRenderer.Luminance,
+      }
       : {}),
     ...(settings.stabilizeExplicit
       ? { stabilize: settings.stabilize ?? true }
       : {}),
     palette_type: paletteTypes[settings.palette],
     palette_custom: settings.paletteChars || DEFAULT_PALETTE_CHARS,
-    palette_explicit:
-      (settings.paletteExplicit ?? false) || settings.palette !== "standard",
+    palette_explicit: (settings.paletteExplicit ?? false) || settings.palette !== "standard",
     matrix_rain: enabled && animation === "matrix",
     waveform: enabled && animation === "waveform",
     fft: enabled && animation === "fft",

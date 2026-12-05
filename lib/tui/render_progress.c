@@ -5,23 +5,24 @@
 #define TUI_RENDER_PROGRESS_TITLE_BUFFER_SIZE 64
 #define TUI_RENDER_PROGRESS_BAR_BUFFER_SIZE 4096
 
-#include <ascii-chat/ui/text.h>
-#include <ascii-chat/ui/progress.h>
-#include <ascii-chat/tui/render_progress.h>
 #include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/render_progress.h>
 #include <ascii-chat/ui/frame_buffer.h>
-#include <libplatform/compiler.h>
-#include <libplatform/system.h>
-#include <libplatform/terminal.h>
-#include <libplatform/memory.h>
-#include <ascii-chat/util/string.h>
+#include <ascii-chat/ui/progress.h>
+#include <ascii-chat/ui/text.h>
 #include <ascii-chat/util/display.h>
+#include <ascii-chat/util/string.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/video/ascii/rle.h>
-#include <string.h>
+#include <libplatform/compiler.h>
+#include <libplatform/memory.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
 #include <stdio.h>
+#include <string.h>
 
-// Preview storage is bounded independently of recording duration and queue depth.
+// Preview storage is bounded independently of recording duration and queue
+// depth.
 #define PREVIEW_MAX_BYTES (1024 * 1024)
 
 typedef struct {
@@ -36,16 +37,18 @@ typedef struct {
   // The NUL-terminated destination follows the NUL-terminated preview.
   char frame[1];
   /**
-   * @brief This is the handoff point for progress snapshot. Callers fill `started_ns`, `completed`, `total`,
-   * `total_known` before passing it on; consumers read the values during the operation and return ownership only where
-   * the member contract explicitly says they do.
+   * @brief This is the handoff point for progress snapshot. Callers fill
+   * `started_ns`, `completed`, `total`, `total_known` before passing it on;
+   * consumers read the values during the operation and return ownership only
+   * where the member contract explicitly says they do.
    */
 } progress_snapshot_t;
 
 /**
- * @brief render progress keeps the values that move through the subsystem: `mutex`, `snapshot`, `fd`,
- * `last_preview_ns`. Some members are pointers into caller- or subsystem-owned memory, so lifetime follows the API that
- * populated them rather than the struct copy itself.
+ * @brief render progress keeps the values that move through the subsystem:
+ * `mutex`, `snapshot`, `fd`, `last_preview_ns`. Some members are pointers into
+ * caller- or subsystem-owned memory, so lifetime follows the API that populated
+ * them rather than the struct copy itself.
  */
 struct render_progress {
   mutex_t mutex;
@@ -64,7 +67,8 @@ static void progress_render(terminal_size_t size, const void *data) {
   char *clipped = SAFE_MALLOC(snapshot->length + UI_CLIPPED_TEXT_OVERHEAD, char *);
   const char *cursor = snapshot->frame;
   const char *end = cursor + snapshot->length;
-  // Address each row explicitly, leaving the last column free to prevent wrapping.
+  // Address each row explicitly, leaving the last column free to prevent
+  // wrapping.
   for (int row = 1; row <= size.rows; ++row) {
     frame_buffer_printf(buffer, "\033[%d;1H\033[0m\033[2K", row);
     if (cursor < end) {
@@ -119,7 +123,8 @@ static void progress_render(terminal_size_t size, const void *data) {
   frame_buffer_destroy(buffer);
 }
 
-// The presentation callback reads only the controller-owned copy and never takes this mutex.
+// The presentation callback reads only the controller-owned copy and never
+// takes this mutex.
 static void progress_publish(render_progress_t *progress) {
   if (progress->active)
     ui_controller_submit(UI_SCREEN_RENDER_PROGRESS, progress->fd, (terminal_size_t){.cols = 20, .rows = 5}, progress_render, progress->snapshot,

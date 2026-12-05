@@ -7,20 +7,20 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define CRYPTO_HANDSHAKE_SERVER_HEX_IDENTITY_BUFFER_SIZE 65
 
-#include <recast/defer.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/otel.h>
 #include <ascii-chat/tui/notice.h>
+#include <recast/defer.h>
 
-#include <ascii-chat/crypto/handshake/server.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/crypto.h>
 #include <ascii-chat/crypto/gpg/gpg.h>
-#include <ascii-chat/network/packet/packet.h>
-#include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/crypto/handshake/server.h>
 #include <ascii-chat/network/acip/send.h>
+#include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/network/packet/packet.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -88,8 +88,9 @@ asciichat_error_t crypto_handshake_server_start(crypto_handshake_context_t *ctx,
   // Calculate packet size based on negotiated crypto parameters
   size_t expected_packet_size = ctx->crypto_ctx.public_key_size + ctx->crypto_ctx.auth_public_key_size + ctx->crypto_ctx.signature_size;
 
-  log_debug("SERVER_KEY_EXCHANGE: kex_size=%u, auth_size=%u, sig_size=%u, expected_size=%zu", ctx->crypto_ctx.public_key_size, ctx->crypto_ctx.auth_public_key_size, ctx->crypto_ctx.signature_size,
-            expected_packet_size);
+  log_debug("SERVER_KEY_EXCHANGE: kex_size=%u, auth_size=%u, sig_size=%u, "
+            "expected_size=%zu",
+            ctx->crypto_ctx.public_key_size, ctx->crypto_ctx.auth_public_key_size, ctx->crypto_ctx.signature_size, expected_packet_size);
 
   // Check if we have an identity key to send authenticated packet
   if (ctx->server_private_key.type == KEY_TYPE_ED25519) {
@@ -136,14 +137,18 @@ asciichat_error_t crypto_handshake_server_start(crypto_handshake_context_t *ctx,
     log_debug("Sending authenticated KEY_EXCHANGE_INIT (%zu bytes: ephemeral + "
               "identity + signature)",
               expected_packet_size);
-    log_debug("[HANDSHAKE_START] Calling packet_send_via_transport(type=%d, payload_len=%zu, 0)...", PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT, expected_packet_size);
+    log_debug("[HANDSHAKE_START] Calling packet_send_via_transport(type=%d, "
+              "payload_len=%zu, 0)...",
+              PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT, expected_packet_size);
     result = packet_send_via_transport(transport, PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT, extended_packet, expected_packet_size, 0);
     log_debug("[HANDSHAKE_START] packet_send_via_transport returned %d", result);
     SAFE_FREE(extended_packet);
   } else {
     // No identity key - send just the ephemeral key
     log_debug("Sending simple KEY_EXCHANGE_INIT (%zu bytes: ephemeral key only)", ctx->crypto_ctx.public_key_size);
-    log_debug("[HANDSHAKE_START] Calling packet_send_via_transport(type=%d, payload_len=%zu, 0)...", PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT, ctx->crypto_ctx.public_key_size);
+    log_debug("[HANDSHAKE_START] Calling packet_send_via_transport(type=%d, "
+              "payload_len=%zu, 0)...",
+              PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT, ctx->crypto_ctx.public_key_size);
     result = packet_send_via_transport(transport, PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT, ctx->crypto_ctx.public_key, ctx->crypto_ctx.public_key_size, 0);
     log_debug("[HANDSHAKE_START] packet_send_via_transport returned %d", result);
   }
@@ -195,7 +200,8 @@ asciichat_error_t crypto_handshake_server_auth_challenge(crypto_handshake_contex
 
   // Verify payload size - client can send either simple or authenticated format
   // Simple: kex_public_key_size bytes
-  // Authenticated: public_key_size + client_auth_key_size + client_sig_size bytes
+  // Authenticated: public_key_size + client_auth_key_size + client_sig_size
+  // bytes
   size_t simple_size = ctx->crypto_ctx.public_key_size;
   // Ed25519 public key is always 32 bytes
   // Ed25519 signature is always 64 bytes
@@ -255,7 +261,8 @@ asciichat_error_t crypto_handshake_server_auth_challenge(crypto_handshake_contex
     }
 
     if (client_has_null_identity) {
-      // Client has no identity key - this is allowed for servers without client authentication
+      // Client has no identity key - this is allowed for servers without client
+      // authentication
       log_debug("Client sent null identity key - no client authentication required");
       client_sent_identity = false;
       ctx->client_sent_identity = false;
@@ -265,7 +272,8 @@ asciichat_error_t crypto_handshake_server_auth_challenge(crypto_handshake_contex
       // If server didn't specify --client-keys, skip signature verification
       // (server doesn't care about client identity verification)
       if (!ctx->require_client_auth) {
-        log_info("Skipping client signature verification (no --client-keys specified)");
+        log_info("Skipping client signature verification (no --client-keys "
+                 "specified)");
         NOTICE(WARNING, "UNVERIFIED CLIENT IDENTITY", "Connection is encrypted but client identity is NOT verified");
       } else {
         // Verify client's signature
@@ -285,7 +293,8 @@ asciichat_error_t crypto_handshake_server_auth_challenge(crypto_handshake_contex
       }
     }
 
-    // Store the verified client identity for whitelist checking (only if client has identity)
+    // Store the verified client identity for whitelist checking (only if client
+    // has identity)
     if (client_sent_identity) {
       ctx->client_ed25519_key.type = KEY_TYPE_ED25519;
       memcpy(ctx->client_ed25519_key.key, client_identity_key, ctx->crypto_ctx.public_key_size);
@@ -357,8 +366,9 @@ asciichat_error_t crypto_handshake_server_auth_challenge(crypto_handshake_contex
   } else if (client_sent_identity) {
     // No whitelist checking - just store the client's Ed25519 key for later
     // (Already stored at line 313-314, but keep this for clarity)
-    // Discovery can require proof of identity without restricting which identities may join.
-    // require_client_auth ensured that the signature was verified above.
+    // Discovery can require proof of identity without restricting which
+    // identities may join. require_client_auth ensured that the signature was
+    // verified above.
     ctx->client_ed25519_key_verified = ctx->require_client_auth && ctx->allow_unlisted_client_identity;
   }
 
@@ -377,7 +387,8 @@ asciichat_error_t crypto_handshake_server_auth_challenge(crypto_handshake_contex
       return SET_ERRNO(ERROR_CRYPTO, "Failed to generate nonce: %s", crypto_result_to_string(crypto_result));
     }
 
-    // Prepare AUTH_CHALLENGE packet: 1 byte flags + auth_challenge_size byte nonce
+    // Prepare AUTH_CHALLENGE packet: 1 byte flags + auth_challenge_size byte
+    // nonce
     size_t challenge_packet_size = AUTH_CHALLENGE_FLAGS_SIZE + ctx->crypto_ctx.auth_challenge_size;
     uint8_t challenge_packet[1 + HMAC_SHA256_SIZE]; // Maximum size buffer
     uint8_t auth_flags = 0;
@@ -444,7 +455,8 @@ asciichat_error_t crypto_handshake_server_complete(crypto_handshake_context_t *c
     }
 
     // Ensure shared secret is derived before password verification
-    // This is critical for password HMAC verification which binds to the shared secret
+    // This is critical for password HMAC verification which binds to the shared
+    // secret
     if (!ctx->crypto_ctx.key_exchange_complete) {
       SET_ERRNO(ERROR_CRYPTO, "Password authentication failed - key exchange not complete");
 
@@ -468,7 +480,8 @@ asciichat_error_t crypto_handshake_server_complete(crypto_handshake_context_t *c
       log_debug("Password HMAC verification failed");
       // Enhanced error message when both password and whitelist are required
       if (ctx->require_client_auth) {
-        SET_ERRNO(ERROR_CRYPTO, "Password authentication failed - incorrect password (server also requires whitelisted client key)");
+        SET_ERRNO(ERROR_CRYPTO, "Password authentication failed - incorrect password (server "
+                                "also requires whitelisted client key)");
       } else {
         SET_ERRNO(ERROR_CRYPTO, "Password authentication failed - incorrect password");
       }
@@ -484,11 +497,13 @@ asciichat_error_t crypto_handshake_server_complete(crypto_handshake_context_t *c
     }
 
     // Extract client challenge nonce for mutual authentication
-    // Use ctx->crypto_ctx.hmac_size and ctx->crypto_ctx.auth_challenge_size (negotiated during handshake)
+    // Use ctx->crypto_ctx.hmac_size and ctx->crypto_ctx.auth_challenge_size
+    // (negotiated during handshake)
     memcpy(ctx->client_challenge_nonce, payload + ctx->crypto_ctx.hmac_size, ctx->crypto_ctx.auth_challenge_size);
     log_info("Password authentication successful");
   } else {
-    // Ed25519 signature auth (payload format: signature + client_nonce + gpg_key_id_len + gpg_key_id)
+    // Ed25519 signature auth (payload format: signature + client_nonce +
+    // gpg_key_id_len + gpg_key_id)
     size_t expected_min_signature_size = ctx->crypto_ctx.signature_size + ctx->crypto_ctx.auth_challenge_size + 1; // +1 for gpg_key_id_len byte
     size_t expected_password_size = ctx->crypto_ctx.hmac_size + ctx->crypto_ctx.auth_challenge_size;
     if (!payload) {
@@ -496,7 +511,8 @@ asciichat_error_t crypto_handshake_server_complete(crypto_handshake_context_t *c
       return ERROR_CRYPTO;
     }
     if (payload_len >= expected_min_signature_size) {
-      // Signature + client nonce + optional GPG key ID - VERIFY the signature on the challenge nonce
+      // Signature + client nonce + optional GPG key ID - VERIFY the signature
+      // on the challenge nonce
       const uint8_t *signature = payload;
       const uint8_t *client_nonce = payload + ctx->crypto_ctx.signature_size;
 
@@ -519,8 +535,8 @@ asciichat_error_t crypto_handshake_server_complete(crypto_handshake_context_t *c
       // Actually verify the Ed25519/GPG signature on the challenge nonce
       // This was missing, allowing authentication bypass
       if (ctx->client_ed25519_key_verified) {
-        // Use unified verification function that handles both Ed25519 and GPG keys
-        // This matches the KEY_EXCHANGE verification path
+        // Use unified verification function that handles both Ed25519 and GPG
+        // keys This matches the KEY_EXCHANGE verification path
         log_debug("Verifying %s signature on challenge nonce", ctx->client_ed25519_key.type == KEY_TYPE_GPG ? "GPG" : "Ed25519");
 
         asciichat_error_t verify_result = ed25519_verify_signature(ctx->client_ed25519_key.key, ctx->crypto_ctx.auth_nonce, ctx->crypto_ctx.auth_challenge_size, signature,
@@ -539,8 +555,9 @@ asciichat_error_t crypto_handshake_server_complete(crypto_handshake_context_t *c
 
       memcpy(ctx->client_challenge_nonce, client_nonce, ctx->crypto_ctx.auth_challenge_size);
     } else if (payload_len == expected_password_size) {
-      // Just client nonce (legacy or password-only mode without password enabled)
-      // Use ctx->crypto_ctx.hmac_size and ctx->crypto_ctx.auth_challenge_size (negotiated during handshake)
+      // Just client nonce (legacy or password-only mode without password
+      // enabled) Use ctx->crypto_ctx.hmac_size and
+      // ctx->crypto_ctx.auth_challenge_size (negotiated during handshake)
       memcpy(ctx->client_challenge_nonce, payload + ctx->crypto_ctx.hmac_size, ctx->crypto_ctx.auth_challenge_size);
     } else {
       // Validate packet size using session parameters
@@ -559,7 +576,8 @@ asciichat_error_t crypto_handshake_server_complete(crypto_handshake_context_t *c
 
       // Check if client provided a key but it wasn't in whitelist
       if (ctx->client_sent_identity) {
-        SET_ERRNO(ERROR_CRYPTO_AUTH, "Client key authentication failed - your key is not in the server's whitelist");
+        SET_ERRNO(ERROR_CRYPTO_AUTH, "Client key authentication failed - your "
+                                     "key is not in the server's whitelist");
         failure.reason_flags = AUTH_FAIL_CLIENT_KEY_REJECTED;
       } else {
         SET_ERRNO(ERROR_CRYPTO_AUTH, "Client key authentication failed - client did not provide a key");
@@ -582,7 +600,8 @@ asciichat_error_t crypto_handshake_server_complete(crypto_handshake_context_t *c
   // Send SERVER_AUTH_RESPONSE with server's HMAC for mutual authentication
   // Bind to DH shared_secret to prevent MITM (even if attacker knows password)
   // Allocate buffer using negotiated hmac_size (should match AUTH_HMAC_SIZE)
-  uint8_t server_hmac[HMAC_SHA256_SIZE]; // Maximum size, actual size is ctx->hmac_size
+  uint8_t server_hmac[HMAC_SHA256_SIZE]; // Maximum size, actual size is
+                                         // ctx->hmac_size
   crypto_result_t crypto_result = crypto_compute_auth_response(&ctx->crypto_ctx, ctx->client_challenge_nonce, server_hmac);
   if (crypto_result != CRYPTO_OK) {
     SET_ERRNO(ERROR_CRYPTO, "Failed to compute server HMAC for mutual authentication: %s", crypto_result_to_string(crypto_result));

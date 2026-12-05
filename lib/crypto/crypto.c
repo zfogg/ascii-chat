@@ -1,30 +1,31 @@
 /**
  * @file crypto/crypto.c
  * @ingroup crypto
- * @brief 🔐 Core cryptography: encryption/decryption, key exchange, authentication, and session rekeying with BearSSL
+ * @brief 🔐 Core cryptography: encryption/decryption, key exchange,
+ * authentication, and session rekeying with BearSSL
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define CRYPTO_ENCRYPTED_BUFFER_SIZE 32
 #define CRYPTO_DECRYPTED_BUFFER_SIZE 32
 
-#include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/crypto/crypto.h>
 #include <ascii-chat/crypto/session.h>
+#include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/otel.h>
-#include <ascii-chat/common.h>
-#include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/tests/test_env.h>
-#include <ascii-chat/util/time.h>
-#include <ascii-chat/util/format.h>
 #include <ascii-chat/util/endian.h>
+#include <ascii-chat/util/format.h>
+#include <ascii-chat/util/time.h>
 
-#include <string.h>
-#include <time.h>
+#include <ascii-chat/common/sync.h>
 #include <inttypes.h>
 #include <libplatform/atomic.h>
-#include <ascii-chat/common/sync.h>
 #include <libplatform/lifecycle.h>
+#include <string.h>
+#include <time.h>
 
 // Lifecycle state for libsodium initialization
 static lifecycle_t g_libsodium_lc = LIFECYCLE_INIT;
@@ -61,7 +62,8 @@ static crypto_result_t init_libsodium(void) {
 // Generate secure nonce with session ID and counter to prevent reuse
 static void generate_nonce(crypto_context_t *ctx, uint8_t *nonce_out) {
   // Nonce format (dynamic size based on algorithm):
-  // - Bytes 0-15: Session ID (constant per connection, random across connections)
+  // - Bytes 0-15: Session ID (constant per connection, random across
+  // connections)
   // - Bytes 16+: Counter (increments per packet, prevents reuse within session)
   //
   // The prefix and counter avoid nonce reuse when calls are serialized.
@@ -69,8 +71,9 @@ static void generate_nonce(crypto_context_t *ctx, uint8_t *nonce_out) {
 
   SAFE_MEMCPY(nonce_out, 16, ctx->session_id, 16);
 
-  // Counter MUST be in big-endian (network byte order) for cross-platform compatibility
-  // between browser (JavaScript/WASM) and native (C) implementations
+  // Counter MUST be in big-endian (network byte order) for cross-platform
+  // compatibility between browser (JavaScript/WASM) and native (C)
+  // implementations
   uint64_t counter = ctx->nonce_counter++;
   uint64_t counter_be = HOST_TO_NET_U64(counter); // Convert to big-endian
   size_t counter_size = ctx->nonce_size - 16;
@@ -117,7 +120,8 @@ crypto_result_t crypto_init(crypto_context_t *ctx) {
   ctx->bytes_encrypted = 0;
   ctx->bytes_decrypted = 0;
 
-  // Set default algorithm-specific parameters (can be overridden during handshake)
+  // Set default algorithm-specific parameters (can be overridden during
+  // handshake)
   ctx->nonce_size = XSALSA20_NONCE_SIZE;
   ctx->mac_size = POLY1305_MAC_SIZE;
   ctx->hmac_size = HMAC_SHA256_SIZE;
@@ -127,8 +131,9 @@ crypto_result_t crypto_init(crypto_context_t *ctx) {
   ctx->private_key_size = X25519_KEY_SIZE;
   ctx->shared_key_size = X25519_KEY_SIZE;
   ctx->salt_size = ARGON2ID_SALT_SIZE;
-  // signature_size and auth_public_key_size remain 0 until set by CRYPTO_PARAMETERS
-  // (must be 0 for unauthenticated format detection in crypto_handshake_client_key_exchange)
+  // signature_size and auth_public_key_size remain 0 until set by
+  // CRYPTO_PARAMETERS (must be 0 for unauthenticated format detection in
+  // crypto_handshake_client_key_exchange)
 
   // Generate a random nonce prefix for this connection.
   randombytes_buf(ctx->session_id, sizeof(ctx->session_id));
@@ -150,13 +155,18 @@ crypto_result_t crypto_init(crypto_context_t *ctx) {
     ctx->rekey_time_threshold = REKEY_TEST_TIME_THRESHOLD;     // 30 seconds
     char duration_str[TIME_DURATION_BUFFER_SIZE];
     time_pretty(ctx->rekey_time_threshold, -1, duration_str, sizeof(duration_str));
-    log_dev("Crypto context initialized with X25519 key exchange (TEST MODE rekey thresholds: %llu packets, %s)", (unsigned long long)ctx->rekey_packet_threshold, duration_str);
+    log_dev("Crypto context initialized with X25519 key exchange (TEST MODE "
+            "rekey thresholds: %llu packets, %s)",
+            (unsigned long long)ctx->rekey_packet_threshold, duration_str);
   } else {
     ctx->rekey_packet_threshold = REKEY_DEFAULT_PACKET_THRESHOLD; // 1 million packets
-    ctx->rekey_time_threshold = REKEY_DEFAULT_TIME_THRESHOLD;     // already in nanoseconds (3600 * NS_PER_SEC_INT)
+    ctx->rekey_time_threshold = REKEY_DEFAULT_TIME_THRESHOLD;     // already in nanoseconds (3600 *
+                                                                  // NS_PER_SEC_INT)
     char duration_str[TIME_DURATION_BUFFER_SIZE];
     time_pretty(ctx->rekey_time_threshold, -1, duration_str, sizeof(duration_str));
-    log_dev("Crypto context initialized with X25519 key exchange (rekey thresholds: %llu packets, %s)", (unsigned long long)ctx->rekey_packet_threshold, duration_str);
+    log_dev("Crypto context initialized with X25519 key exchange (rekey "
+            "thresholds: %llu packets, %s)",
+            (unsigned long long)ctx->rekey_packet_threshold, duration_str);
   }
   return crypto_session_create(ctx) == ASCIICHAT_OK ? CRYPTO_OK : CRYPTO_ERROR_MEMORY;
 }
@@ -259,8 +269,9 @@ crypto_result_t crypto_set_peer_public_key(crypto_context_t *ctx, const uint8_t 
   SAFE_MEMCPY(ctx->peer_public_key, copy_size, peer_public_key, copy_size);
   ctx->peer_key_received = true;
 
-  // Compute shared secret using X25519 and crypto_scalarmult (compatible with secretbox)
-  // This produces a raw 32-byte shared secret suitable for crypto_secretbox
+  // Compute shared secret using X25519 and crypto_scalarmult (compatible with
+  // secretbox) This produces a raw 32-byte shared secret suitable for
+  // crypto_secretbox
   if (crypto_scalarmult(ctx->shared_key, ctx->private_key, peer_public_key) != 0) {
     SET_ERRNO(ERROR_CRYPTO, "Failed to compute shared secret from peer public key");
     return CRYPTO_ERROR_KEY_GENERATION;
@@ -339,7 +350,8 @@ crypto_result_t crypto_derive_password_key(crypto_context_t *ctx, const char *pa
     return CRYPTO_ERROR_PASSWORD_DERIVATION;
   }
 
-  log_dev("Password key derived successfully using Argon2id with deterministic salt");
+  log_dev("Password key derived successfully using Argon2id with deterministic "
+          "salt");
   return CRYPTO_OK;
 }
 
@@ -424,8 +436,10 @@ crypto_result_t crypto_encrypt(crypto_context_t *ctx, const uint8_t *plaintext, 
   ASCII_OTEL_ATTR_INT("crypto.input.size", (int64_t)plaintext_len);
   ASCII_OTEL_ATTR_INT("crypto.output.capacity", (int64_t)ciphertext_out_size);
   if (!ctx || !ctx->initialized || !plaintext || !ciphertext_out || !ciphertext_len_out) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: ctx=%p, initialized=%d, plaintext=%p, ciphertext_out=%p, ciphertext_len_out=%p", ctx, ctx ? ctx->initialized : 0, plaintext, ciphertext_out,
-              ciphertext_len_out);
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid parameters: ctx=%p, initialized=%d, plaintext=%p, "
+              "ciphertext_out=%p, ciphertext_len_out=%p",
+              ctx, ctx ? ctx->initialized : 0, plaintext, ciphertext_out, ciphertext_len_out);
     return CRYPTO_ERROR_INVALID_PARAMS;
   }
 
@@ -451,15 +465,17 @@ crypto_result_t crypto_encrypt(crypto_context_t *ctx, const uint8_t *plaintext, 
   }
 
   // Check for nonce counter exhaustion (extremely unlikely in practice)
-  // Starting from 1, reaching UINT64_MAX would require ~292 billion years at 60 FPS.
-  // With key rotation required at 1M packets (~16 seconds), exhaustion is virtually impossible.
-  // This check is a safety fallback that should never trigger in practice.
+  // Starting from 1, reaching UINT64_MAX would require ~292 billion years at 60
+  // FPS. With key rotation required at 1M packets (~16 seconds), exhaustion is
+  // virtually impossible. This check is a safety fallback that should never
+  // trigger in practice.
   if (ctx->nonce_counter == 0 || ctx->nonce_counter == UINT64_MAX) {
     SET_ERRNO(ERROR_CRYPTO, "Nonce counter exhausted - key rotation required");
     return CRYPTO_ERROR_NONCE_EXHAUSTED;
   }
 
-  // Choose encryption key BEFORE generating nonce (prevents nonce_counter increment on error)
+  // Choose encryption key BEFORE generating nonce (prevents nonce_counter
+  // increment on error)
   const uint8_t *encryption_key = NULL;
   if (ctx->key_exchange_complete) {
     encryption_key = ctx->shared_key;
@@ -501,8 +517,10 @@ crypto_result_t crypto_decrypt(crypto_context_t *ctx, const uint8_t *ciphertext,
   ASCII_OTEL_ATTR_INT("crypto.input.size", (int64_t)ciphertext_len);
   ASCII_OTEL_ATTR_INT("crypto.output.capacity", (int64_t)plaintext_out_size);
   if (!ctx || !ctx->initialized || !ciphertext || !plaintext_out || !plaintext_len_out) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: ctx=%p, initialized=%d, ciphertext=%p, plaintext_out=%p, plaintext_len_out=%p", ctx, ctx ? ctx->initialized : 0, ciphertext, plaintext_out,
-              plaintext_len_out);
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid parameters: ctx=%p, initialized=%d, ciphertext=%p, "
+              "plaintext_out=%p, plaintext_len_out=%p",
+              ctx, ctx ? ctx->initialized : 0, ciphertext, plaintext_out, plaintext_len_out);
     return CRYPTO_ERROR_INVALID_PARAMS;
   }
 
@@ -545,8 +563,10 @@ crypto_result_t crypto_decrypt(crypto_context_t *ctx, const uint8_t *ciphertext,
 
   // Decrypt using NaCl secretbox (XSalsa20 + Poly1305)
   if (crypto_secretbox_open_easy(plaintext_out, encrypted_data, ciphertext_len - ctx->nonce_size, nonce, decryption_key) != 0) {
-    log_error_every(US_PER_SEC_INT, "Decryption failed: cipherlen=%zu key_exchange_complete=%d has_password=%d (invalid MAC)", ciphertext_len - ctx->nonce_size, ctx->key_exchange_complete,
-                    ctx->has_password);
+    log_error_every(US_PER_SEC_INT,
+                    "Decryption failed: cipherlen=%zu key_exchange_complete=%d "
+                    "has_password=%d (invalid MAC)",
+                    ciphertext_len - ctx->nonce_size, ctx->key_exchange_complete, ctx->has_password);
     SET_ERRNO(ERROR_CRYPTO, "Decryption failed - invalid MAC or corrupted data");
     return CRYPTO_ERROR_INVALID_MAC;
   }
@@ -689,7 +709,10 @@ crypto_result_t crypto_process_public_key_packet(crypto_context_t *ctx, const ui
 
 crypto_result_t crypto_create_encrypted_packet(crypto_context_t *ctx, const uint8_t *data, size_t data_len, uint8_t *packet_out, size_t packet_size, size_t *packet_len_out) {
   if (!ctx || !data || !packet_out || !packet_len_out) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters (ctx=%p, data=%p, packet_out=%p, packet_len_out=%p)", ctx, data, packet_out, packet_len_out);
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid parameters (ctx=%p, data=%p, packet_out=%p, "
+              "packet_len_out=%p)",
+              ctx, data, packet_out, packet_len_out);
     return CRYPTO_ERROR_INVALID_PARAMS;
   }
 
@@ -895,7 +918,8 @@ bool crypto_verify_auth_response(const crypto_context_t *ctx, const uint8_t nonc
   }
 
   // Ensure shared secret is derived before verifying HMAC
-  // This is critical for password HMAC verification which binds to the shared secret
+  // This is critical for password HMAC verification which binds to the shared
+  // secret
   if (!ctx->key_exchange_complete) {
     SET_ERRNO(ERROR_CRYPTO, "Cannot verify auth response - key exchange not complete");
     return false;
@@ -910,7 +934,9 @@ bool crypto_verify_auth_response(const crypto_context_t *ctx, const uint8_t nonc
   // Use password_key if available, otherwise use shared_key
   const uint8_t *auth_key = ctx->has_password ? ctx->password_key : ctx->shared_key;
 
-  log_debug("Verifying auth response: has_password=%d, key_exchange_complete=%d, using_password_key=%d", ctx->has_password, ctx->key_exchange_complete, (auth_key == ctx->password_key));
+  log_debug("Verifying auth response: has_password=%d, "
+            "key_exchange_complete=%d, using_password_key=%d",
+            ctx->has_password, ctx->key_exchange_complete, (auth_key == ctx->password_key));
 
   bool result = crypto_verify_hmac_ex(auth_key, combined_data, 64, expected_hmac);
 
@@ -922,7 +948,10 @@ bool crypto_verify_auth_response(const crypto_context_t *ctx, const uint8_t nonc
 
 crypto_result_t crypto_create_auth_challenge(crypto_context_t *ctx, uint8_t *packet_out, size_t packet_size, size_t *packet_len_out) {
   if (!ctx || !ctx->initialized || !packet_out || !packet_len_out) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters (ctx=%p, initialized=%d, packet_out=%p, packet_len_out=%p)", ctx, ctx ? ctx->initialized : 0, packet_out, packet_len_out);
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid parameters (ctx=%p, initialized=%d, packet_out=%p, "
+              "packet_len_out=%p)",
+              ctx, ctx ? ctx->initialized : 0, packet_out, packet_len_out);
     return CRYPTO_ERROR_INVALID_PARAMS;
   }
 
@@ -968,7 +997,8 @@ crypto_result_t crypto_process_auth_challenge(crypto_context_t *ctx, const uint8
     return CRYPTO_ERROR_INVALID_PARAMS;
   }
 
-  // Store the nonce for HMAC computation (use buffer size for memcpy size, actual size from context)
+  // Store the nonce for HMAC computation (use buffer size for memcpy size,
+  // actual size from context)
   SAFE_MEMCPY(ctx->auth_nonce, sizeof(ctx->auth_nonce), packet + sizeof(packet_type), ctx->auth_challenge_size);
 
   log_debug("Auth challenge received and processed");
@@ -1015,7 +1045,10 @@ crypto_result_t crypto_process_auth_response(crypto_context_t *ctx, const uint8_
 
 asciichat_error_t crypto_compute_password_hmac(crypto_context_t *ctx, const uint8_t *password_key, const uint8_t *nonce, const uint8_t *shared_secret, uint8_t *hmac_out) {
   if (!ctx || !password_key || !nonce || !shared_secret || !hmac_out) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: ctx=%p, password_key=%p, nonce=%p, shared_secret=%p, hmac_out=%p", ctx, password_key, nonce, shared_secret, hmac_out);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid parameters: ctx=%p, password_key=%p, nonce=%p, "
+                     "shared_secret=%p, hmac_out=%p",
+                     ctx, password_key, nonce, shared_secret, hmac_out);
   }
 
   // Combine nonce and shared_secret for HMAC computation
@@ -1039,7 +1072,10 @@ asciichat_error_t crypto_compute_password_hmac(crypto_context_t *ctx, const uint
 
 asciichat_error_t crypto_verify_peer_signature(const uint8_t *peer_public_key, const uint8_t *ephemeral_key, size_t ephemeral_key_size, const uint8_t *signature) {
   if (!peer_public_key || !ephemeral_key || !signature) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: peer_public_key=%p, ephemeral_key=%p, signature=%p", peer_public_key, ephemeral_key, signature);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid parameters: peer_public_key=%p, "
+                     "ephemeral_key=%p, signature=%p",
+                     peer_public_key, ephemeral_key, signature);
   }
 
   if (ephemeral_key_size == 0) {
@@ -1056,7 +1092,10 @@ asciichat_error_t crypto_verify_peer_signature(const uint8_t *peer_public_key, c
 
 asciichat_error_t crypto_sign_ephemeral_key(const private_key_t *private_key, const uint8_t *ephemeral_key, size_t ephemeral_key_size, uint8_t *signature_out) {
   if (!private_key || !ephemeral_key || !signature_out) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: private_key=%p, ephemeral_key=%p, signature_out=%p", private_key, ephemeral_key, signature_out);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid parameters: private_key=%p, ephemeral_key=%p, "
+                     "signature_out=%p",
+                     private_key, ephemeral_key, signature_out);
   }
 
   if (ephemeral_key_size == 0) {
@@ -1217,7 +1256,8 @@ crypto_result_t crypto_rekey_process_response(crypto_context_t *ctx, const uint8
   }
 
   // Compute new shared secret: DH(our_new_private_key, peer_new_public_key)
-  // Use crypto_scalarmult to produce raw 32-byte shared secret for crypto_secretbox
+  // Use crypto_scalarmult to produce raw 32-byte shared secret for
+  // crypto_secretbox
   if (crypto_scalarmult(ctx->temp_shared_key, ctx->temp_private_key, peer_new_public_key) != 0) {
     SET_ERRNO(ERROR_CRYPTO, "Failed to compute rekey shared secret");
     crypto_rekey_abort(ctx);
@@ -1267,7 +1307,9 @@ crypto_result_t crypto_rekey_commit(crypto_context_t *ctx) {
   // Reset failure counter on successful rekey
   ctx->rekey_failure_count = 0;
 
-  log_debug("Rekey committed successfully (rekey #%llu, nonce reset to 1, new session_id generated)", (unsigned long long)ctx->rekey_count);
+  log_debug("Rekey committed successfully (rekey #%llu, nonce reset to 1, new "
+            "session_id generated)",
+            (unsigned long long)ctx->rekey_count);
 
   return CRYPTO_OK;
 }

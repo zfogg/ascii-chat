@@ -25,7 +25,7 @@ const state = vi.hoisted(() => ({
       result.set(payload, 22);
       return { code: 0, bytes: result, state: 1 };
     }
-    if (event.type === "receive-transport-packet" || event.type === "parse")
+    if (event.type === "receive-transport-packet" || event.type === "parse") {
       return {
         code: 0,
         packet: {
@@ -35,8 +35,10 @@ const state = vi.hoisted(() => ({
         },
         state: 1,
       };
-    if (event.type === "quic-event" && event["operation"] === "state")
+    }
+    if (event.type === "quic-event" && event["operation"] === "state") {
       return { code: 0, epoch: 0, state: 1 };
+    }
     return { code: 0, state: 1 };
   }),
 }));
@@ -69,7 +71,7 @@ vi.mock("../../src/wasm/client", () => ({
       bytes.set(payload, 22);
       return { code: 0, state: 1, bytes };
     }
-    if (event.type === "receive-transport-packet" || event.type === "parse")
+    if (event.type === "receive-transport-packet" || event.type === "parse") {
       return {
         code: 0,
         state: 1,
@@ -79,6 +81,7 @@ vi.mock("../../src/wasm/client", () => ({
           ),
         },
       };
+    }
     return { code: 0, state: 1, mode: 1 };
   },
 }));

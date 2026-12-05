@@ -57,22 +57,22 @@ Each participant measures and shares these metrics:
 
 ```c
 typedef struct {
-  uint8_t participant_id[16];      // Who measured this
+  uint8_t participant_id[16]; // Who measured this
 
   // NAT characteristics
-  uint8_t nat_tier;                // 0=LAN, 1=Public, 2=UPnP, 3=STUN, 4=TURN
-  uint32_t upload_kbps;            // Upload bandwidth in Kbps
-  uint16_t rtt_to_host_ms;         // Latency to current host
-  uint8_t stun_probe_success_pct;  // STUN probe success rate (0-100%)
+  uint8_t nat_tier;               // 0=LAN, 1=Public, 2=UPnP, 3=STUN, 4=TURN
+  uint32_t upload_kbps;           // Upload bandwidth in Kbps
+  uint16_t rtt_to_host_ms;        // Latency to current host
+  uint8_t stun_probe_success_pct; // STUN probe success rate (0-100%)
 
   // Connectivity info
-  char public_address[64];         // Public/detected IP
-  uint16_t public_port;            // Public port if applicable
-  uint8_t connection_type;         // Direct/UPnP/STUN/TURN
+  char public_address[64]; // Public/detected IP
+  uint16_t public_port;    // Public port if applicable
+  uint8_t connection_type; // Direct/UPnP/STUN/TURN
 
   // Timestamp
-  uint64_t measurement_time_ms;    // When measured (Unix ms)
-  uint32_t measurement_window_ms;  // Duration of measurement
+  uint64_t measurement_time_ms;   // When measured (Unix ms)
+  uint32_t measurement_window_ms; // Duration of measurement
 } participant_metrics_t;
 ```
 
@@ -182,9 +182,9 @@ D measures, receives from C, processes locally:
 ```c
 typedef struct {
   uint8_t session_id[16];
-  uint8_t sender_id[16];          // Who is sending this around the ring
-  uint32_t round_id;              // Collection round number
-  uint8_t num_metrics;            // Number of participant metrics in collection
+  uint8_t sender_id[16]; // Who is sending this around the ring
+  uint32_t round_id;     // Collection round number
+  uint8_t num_metrics;   // Number of participant metrics in collection
   // Followed by: participant_metrics_t[num_metrics]
 } stats_update_packet_t;
 ```
@@ -365,11 +365,11 @@ assert sorted_by_score[1] == announced_backup_id
 ```c
 typedef struct {
   uint8_t session_id[16];
-  uint8_t participant_ids[MAX_PARTICIPANTS][16];  // Ring order
+  uint8_t participant_ids[MAX_PARTICIPANTS][16]; // Ring order
   int num_participants;
 
   // Ring info
-  uint8_t ring_leader_id[16];                     // Last in order
+  uint8_t ring_leader_id[16]; // Last in order
 
   // Current host info
   uint8_t current_host_id[16];
@@ -380,8 +380,8 @@ typedef struct {
   uint8_t current_backup_id[16];
 
   // Collection state
-  uint32_t collection_round;                      // Counter for rounds
-  uint64_t last_collection_time_ms;               // When last round started
+  uint32_t collection_round;        // Counter for rounds
+  uint64_t last_collection_time_ms; // When last round started
 } session_state_t;
 ```
 
@@ -391,9 +391,9 @@ typedef struct {
 typedef struct {
   // Ring position info
   uint8_t my_id[16];
-  uint8_t next_participant_id[16];                // Send metrics to them
-  uint8_t prev_participant_id[16];                // Receive metrics from them
-  int ring_position;                              // 0, 1, 2, ...
+  uint8_t next_participant_id[16]; // Send metrics to them
+  uint8_t prev_participant_id[16]; // Receive metrics from them
+  int ring_position;               // 0, 1, 2, ...
   bool am_ring_leader;
 
   // Host info (for failover)
@@ -423,10 +423,10 @@ Server → All clients (broadcast when ring changes)
 ```c
 typedef struct {
   uint8_t session_id[16];
-  uint8_t participant_ids[MAX_PARTICIPANTS][16];  // Ring order (lexicographic)
+  uint8_t participant_ids[MAX_PARTICIPANTS][16]; // Ring order (lexicographic)
   uint8_t num_participants;
-  uint8_t ring_leader_index;                       // Index of leader in participant_ids
-  uint32_t generation;                             // Incremented on each ring change
+  uint8_t ring_leader_index; // Index of leader in participant_ids
+  uint32_t generation;       // Incremented on each ring change
 } acip_ring_members_t;
 ```
 
@@ -437,9 +437,9 @@ Ring leader → Previous in ring (initiates metrics collection)
 ```c
 typedef struct {
   uint8_t session_id[16];
-  uint8_t initiator_id[16];                       // Ring leader
-  uint32_t round_id;                              // Collection round counter
-  uint64_t collection_deadline_ms;                // Unix ms when collection must finish
+  uint8_t initiator_id[16];        // Ring leader
+  uint32_t round_id;               // Collection round counter
+  uint64_t collection_deadline_ms; // Unix ms when collection must finish
 } acip_stats_collection_start_t;
 ```
 
@@ -450,9 +450,9 @@ Any → Next in ring (pass metrics around ring)
 ```c
 typedef struct {
   uint8_t session_id[16];
-  uint8_t sender_id[16];                          // Who's sending this packet
+  uint8_t sender_id[16]; // Who's sending this packet
   uint32_t round_id;
-  uint8_t num_metrics;                            // Count of metrics in this packet
+  uint8_t num_metrics; // Count of metrics in this packet
   // Followed by: participant_metrics_t metrics[num_metrics]
 } acip_stats_update_t;
 
@@ -461,7 +461,8 @@ typedef struct {
   uint8_t nat_tier;
   uint32_t upload_kbps;
   uint16_t rtt_ms;
-  uint8_t stun_probe_success_pct;   // 0-100: percentage of STUN probes that succeeded
+  uint8_t
+      stun_probe_success_pct; // 0-100: percentage of STUN probes that succeeded
   char public_address[64];
   uint16_t public_port;
   uint8_t connection_type;
@@ -477,7 +478,7 @@ Ring leader → All clients via server (announces decision)
 ```c
 typedef struct {
   uint8_t session_id[16];
-  uint8_t leader_id[16];                          // Who made this decision
+  uint8_t leader_id[16]; // Who made this decision
   uint32_t round_id;
 
   // New host
@@ -505,7 +506,7 @@ typedef struct {
   uint8_t session_id[16];
   uint8_t participant_id[16];
   uint32_t round_id;
-  uint8_t ack_status;                             // ACCEPTED/REJECTED
+  uint8_t ack_status; // ACCEPTED/REJECTED
 } acip_stats_ack_t;
 ```
 
@@ -565,7 +566,7 @@ for i in range(len(ring_order)):
 If metrics don't arrive within deadline, leader proceeds with what it has:
 
 ```c
-#define STATS_COLLECTION_TIMEOUT_MS 30000  // 30 seconds
+#define STATS_COLLECTION_TIMEOUT_MS 30000 // 30 seconds
 ```
 
 ### Collection Frequency
@@ -573,7 +574,7 @@ If metrics don't arrive within deadline, leader proceeds with what it has:
 Run full metrics collection every:
 
 ```c
-#define RING_CONSENSUS_INTERVAL_MS (5 * 60 * 1000)  // 5 minutes
+#define RING_CONSENSUS_INTERVAL_MS (5 * 60 * 1000) // 5 minutes
 ```
 
 Or on-demand when:
@@ -597,13 +598,13 @@ Or on-demand when:
 ```c
 // During metrics collection window:
 for (int i = 0; i < 10; i++) {
-    send_stun_binding_request(stun_server);
-    // Wait for response with timeout
-    if (receive_stun_response(...)) {
-        success_count++;
-    }
+  send_stun_binding_request(stun_server);
+  // Wait for response with timeout
+  if (receive_stun_response(...)) {
+    success_count++;
+  }
 }
-metrics.stun_probe_success_pct = (success_count * 100) / 10;  // 0-100%
+metrics.stun_probe_success_pct = (success_count * 100) / 10; // 0-100%
 ```
 
 ### Metrics Measurement Window
@@ -611,7 +612,7 @@ metrics.stun_probe_success_pct = (success_count * 100) / 10;  // 0-100%
 Each participant should measure during:
 
 ```c
-#define METRICS_WINDOW_MS 60000  // Measure over 60 seconds of media flow
+#define METRICS_WINDOW_MS 60000 // Measure over 60 seconds of media flow
 ```
 
 Capture:
@@ -649,7 +650,7 @@ If stronger guarantees needed, ring leader can sign the election result:
 ```c
 acip_ring_election_result_t {
   // ... fields ...
-  uint8_t signature[64];  // Ed25519 signature of above fields
+  uint8_t signature[64]; // Ed25519 signature of above fields
 }
 ```
 

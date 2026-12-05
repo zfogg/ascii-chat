@@ -87,13 +87,15 @@ bool keyboard_help_is_active(session_display_ctx_t *ctx);
  * **Layout:**
  * - Centered horizontally: col = (term_width - box_width) / 2
  * - Centered vertically: row = (term_height - box_height) / 2
- * - Border: Box drawing chars (╔═╗║╚╝) with ASCII fallback (+|-) for UTF-8-less terminals
+ * - Border: Box drawing chars (╔═╗║╚╝) with ASCII fallback (+|-) for UTF-8-less
+ * terminals
  *
  * **Edge Cases:**
  * - Terminal too small: Shows simplified help or warning
  * - Non-TTY: Skips rendering (no terminal for display)
  *
- * @note Reads live option values via GET_OPTION() - values reflect current state
+ * @note Reads live option values via GET_OPTION() - values reflect current
+ * state
  * @note Uses session_display_write_raw() for atomic terminal output
  * @ingroup session
  */
@@ -151,10 +153,12 @@ void keyboard_help_signal_cancel(void);
 
 /**
  * @brief Check if help screen closure was requested by signal handler
- * @return true if signal requested help closure (and clears the flag), false otherwise
+ * @return true if signal requested help closure (and clears the flag), false
+ * otherwise
  *
  * Called by render loop to detect and handle Ctrl+C while help is active.
- * Uses atomic compare-and-swap to clear flag while returning the previous value.
+ * Uses atomic compare-and-swap to clear flag while returning the previous
+ * value.
  *
  * @note Thread-safe using atomic operations
  * @ingroup session
@@ -165,7 +169,8 @@ bool keyboard_help_check_signal_cancel(void);
 
 /** @} */
 
-/** Interactive selection retained beneath help, including when errors cover it. */
+/** Interactive selection retained beneath help, including when errors cover it.
+ */
 int keyboard_help_previous_interactive(void);
 
 #ifdef __cplusplus

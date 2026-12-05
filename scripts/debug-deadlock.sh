@@ -32,17 +32,16 @@ rm -f "$SERVER_LOG" "$CLIENT_LOG"
 
 # Function to cleanup on exit
 cleanup() {
-    echo -e "${YELLOW}Cleaning up processes...${NC}"
-    pkill -P $$ || true
-    wait 2>/dev/null || true
+	echo -e "${YELLOW}Cleaning up processes...${NC}"
+	pkill -P $$ || true
+	wait 2>/dev/null || true
 }
 trap cleanup EXIT
 
 # Start server
 echo -e "${GREEN}[1/4] Starting server...${NC}"
 "$BIN" --log-level dev --log-file "$SERVER_LOG" server \
-    --port 27224 \
-    &
+	--port 27224 &
 SERVER_PID=$!
 echo "Server PID: $SERVER_PID"
 
@@ -51,16 +50,15 @@ sleep 1
 
 # Check if server is still running
 if ! kill -0 $SERVER_PID 2>/dev/null; then
-    echo -e "${RED}Server died immediately!${NC}"
-    echo "Server log contents:"
-    cat "$SERVER_LOG"
-    exit 1
+	echo -e "${RED}Server died immediately!${NC}"
+	echo "Server log contents:"
+	cat "$SERVER_LOG"
+	exit 1
 fi
 
 # Start client
 echo -e "${GREEN}[2/4] Starting client...${NC}"
-"$BIN" --log-level dev --log-file "$CLIENT_LOG" client \
-    &
+"$BIN" --log-level dev --log-file "$CLIENT_LOG" client &
 CLIENT_PID=$!
 echo "Client PID: $CLIENT_PID"
 
@@ -83,28 +81,28 @@ echo -e "${GREEN}[4/4] Capturing lock state via SIGUSR1...${NC}"
 echo ""
 
 if [ "$SERVER_ALIVE" = "yes" ]; then
-    echo -e "${YELLOW}=== SERVER LOCK STATE ===${NC}"
-    echo "Sending SIGUSR1 to trigger lock_debug_print_state()..."
-    kill -USR1 $SERVER_PID 2>/dev/null || echo "Failed to send SIGUSR1"
-    sleep 2
+	echo -e "${YELLOW}=== SERVER LOCK STATE ===${NC}"
+	echo "Sending SIGUSR1 to trigger lock_debug_print_state()..."
+	kill -USR1 $SERVER_PID 2>/dev/null || echo "Failed to send SIGUSR1"
+	sleep 2
 
-    echo ""
-    echo -e "${YELLOW}=== SERVER LOG ===${NC}"
-    cat "$SERVER_LOG"
+	echo ""
+	echo -e "${YELLOW}=== SERVER LOG ===${NC}"
+	cat "$SERVER_LOG"
 fi
 
 echo ""
 echo ""
 
 if [ "$CLIENT_ALIVE" = "yes" ]; then
-    echo -e "${YELLOW}=== CLIENT LOCK STATE ===${NC}"
-    echo "Sending SIGUSR1 to trigger lock_debug_print_state()..."
-    kill -USR1 $CLIENT_PID 2>/dev/null || echo "Failed to send SIGUSR1"
-    sleep 2
+	echo -e "${YELLOW}=== CLIENT LOCK STATE ===${NC}"
+	echo "Sending SIGUSR1 to trigger lock_debug_print_state()..."
+	kill -USR1 $CLIENT_PID 2>/dev/null || echo "Failed to send SIGUSR1"
+	sleep 2
 
-    echo ""
-    echo -e "${YELLOW}=== CLIENT LOG ===${NC}"
-    cat "$CLIENT_LOG"
+	echo ""
+	echo -e "${YELLOW}=== CLIENT LOG ===${NC}"
+	cat "$CLIENT_LOG"
 fi
 
 echo ""

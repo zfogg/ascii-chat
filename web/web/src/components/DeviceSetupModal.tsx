@@ -1,13 +1,13 @@
-import { useCallback, useRef } from "react";
-import { useUrlState } from "../hooks/useUrlState";
 import { DeviceSetupModal as SharedDeviceSetupModal } from "@ascii-chat/shared/components/DeviceSetupModal";
-import { useVideoEncodings } from "../hooks/useVideoEncodings";
+import { useCallback, useRef } from "react";
 import { cameraExposurePreference } from "../hooks/useCameraExposure";
+import { useUrlState } from "../hooks/useUrlState";
+import { useVideoEncodings } from "../hooks/useVideoEncodings";
 import {
   getMediaDevicePreferences,
   getStoredMediaDevicePreferences,
-  saveMediaDevicePreferences,
   resolveCameraDeviceId,
+  saveMediaDevicePreferences,
 } from "../utils/mediaDevicePreferences";
 function clearCameraIndex() {
   const url = new URL(window.location.href);
@@ -33,8 +33,7 @@ export function DeviceSetupModal({
     return committed.current;
   }, []);
   const savePreferences = useCallback(
-    (next: typeof preferences) =>
-      saveMediaDevicePreferences(next, committed.current),
+    (next: typeof preferences) => saveMediaDevicePreferences(next, committed.current),
     [],
   );
   const resolveCamera = useCallback(

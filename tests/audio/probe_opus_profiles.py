@@ -3,7 +3,18 @@
 # Apply the shared test policy before importing helpers or starting native children.
 from pathlib import Path as _TestPath
 import sys as _test_sys
-_test_sys.path.insert(0, str(next(p for p in _TestPath(__file__).resolve().parents if (p / "tests" / "_environment.py").is_file()) / "tests"))
+
+_test_sys.path.insert(
+    0,
+    str(
+        next(
+            p
+            for p in _TestPath(__file__).resolve().parents
+            if (p / "tests" / "_environment.py").is_file()
+        )
+        / "tests"
+    ),
+)
 import _environment  # noqa: F401
 
 
@@ -21,7 +32,15 @@ if len(sys.argv) == 2:
             for test in ("false", "true"):
                 for channels in ("1", "2"):
                     subprocess.run(
-                        [sys.executable, __file__, str(library), mode, source, test, channels],
+                        [
+                            sys.executable,
+                            __file__,
+                            str(library),
+                            mode,
+                            source,
+                            test,
+                            channels,
+                        ],
                         check=True,
                     )
     print(
@@ -37,7 +56,11 @@ lib.client_audio_pipeline_config_for_source.restype = Config
 assert lib.asciichat_shared_init(None, False, False) == 0
 args = ["ascii-chat", "--log-level=error"]
 args.append("blue-mountain-tiger" if mode == "discovery" else mode)
-args += [f"--audio-capture-source={source}", f"--test-audio={test}", f"--microphone-channels={channels}"]
+args += [
+    f"--audio-capture-source={source}",
+    f"--test-audio={test}",
+    f"--microphone-channels={channels}",
+]
 encoded = [arg.encode() for arg in args]
 argv = (c.c_char_p * (len(encoded) + 1))(*encoded, None)
 assert lib.options_init(len(encoded), argv) == 0

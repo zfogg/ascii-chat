@@ -1,14 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { connect as connectTls } from "node:tls";
-import {
-  classes,
-  createTurnClient,
-  Message,
-  makeIntegrityKey,
-  methods,
-  parseMessage,
-  StunProtocol,
-} from "werift-ice";
+import { classes, createTurnClient, makeIntegrityKey, Message, methods, parseMessage, StunProtocol } from "werift-ice";
 import {
   configuredServerTargets,
   SERVER_ENVIRONMENT_VARIABLES,
@@ -210,8 +202,8 @@ function checkTurnTlsServer(
         if (!message) continue;
 
         if (
-          !authenticatedRequest &&
-          message.transactionId.equals(initialRequest.transactionId)
+          !authenticatedRequest
+          && message.transactionId.equals(initialRequest.transactionId)
         ) {
           const [errorCode] = message.getAttributeValue("ERROR-CODE") || [];
           const realm = message.getAttributeValue("REALM");
@@ -234,8 +226,8 @@ function checkTurnTlsServer(
         }
 
         if (
-          authenticatedRequest &&
-          message.transactionId.equals(authenticatedRequest.transactionId)
+          authenticatedRequest
+          && message.transactionId.equals(authenticatedRequest.transactionId)
         ) {
           finish(message.messageClass === classes.RESPONSE);
           return;
@@ -247,12 +239,11 @@ function checkTurnTlsServer(
 
 export async function checkServers(kind: ServerKind) {
   const servers = configuredServers(kind);
-  const checker =
-    kind === "webrtc"
-      ? checkWebSocket
-      : kind === "turn"
-        ? checkTurnServer
-        : checkStunServer;
+  const checker = kind === "webrtc"
+    ? checkWebSocket
+    : kind === "turn"
+    ? checkTurnServer
+    : checkStunServer;
   const results = await Promise.all(servers.map(checker));
   return {
     kind,

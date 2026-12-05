@@ -23,26 +23,25 @@ echo "Starting test run on WS_PORT=$WS_PORT..."
 
 # Start server
 ./build/bin/ascii-chat \
-  --log-file "$SERVER_LOG" \
-  --log-level debug \
-  server 0.0.0.0 "::" \
-  --websocket-port "$WS_PORT" \
-  --status-screen=false \
-  --port "$PORT" \
-  &
+	--log-file "$SERVER_LOG" \
+	--log-level debug \
+	server 0.0.0.0 "::" \
+	--websocket-port "$WS_PORT" \
+	--status-screen=false \
+	--port "$PORT" &
 SERVER_PID=$!
 
 sleep 0.5
 
 # Start client
 ./build/bin/ascii-chat \
-  --log-file "$CLIENT_LOG" \
-  --log-level debug \
-  client \
-  "ws://localhost:$WS_PORT" \
-  -S -D 5 \
-  2>&1 | tee "$CLIENT_STDOUT" \
-  &
+	--log-file "$CLIENT_LOG" \
+	--log-level debug \
+	client \
+	"ws://localhost:$WS_PORT" \
+	-S -D 5 \
+	2>&1 | tee "$CLIENT_STDOUT" &
+
 CLIENT_PID=$!
 
 sleep 6

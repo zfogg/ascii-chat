@@ -65,7 +65,8 @@ void registry_init_from_builders(void) {
 }
 
 /**
- * @brief Validate that no short or long options appear more than once in the registry
+ * @brief Validate that no short or long options appear more than once in the
+ * registry
  * @return Result of SET_ERRNO if duplicates found, ASCIICHAT_OK if valid
  */
 asciichat_error_t registry_validate_unique_options(void) {
@@ -92,8 +93,10 @@ asciichat_error_t registry_validate_unique_options(void) {
 
     for (size_t j = i + 1; g_options_registry[j].long_name != NULL; j++) {
       if (g_options_registry[j].short_name == short_name) {
-        return SET_ERRNO(ERROR_CONFIG, "Duplicate short option '-%c' for '--%s' and '--%s' at registry indices %zu and %zu", short_name, g_options_registry[i].long_name,
-                         g_options_registry[j].long_name, i, j);
+        return SET_ERRNO(ERROR_CONFIG,
+                         "Duplicate short option '-%c' for '--%s' and '--%s' "
+                         "at registry indices %zu and %zu",
+                         short_name, g_options_registry[i].long_name, g_options_registry[j].long_name, i, j);
       }
     }
   }

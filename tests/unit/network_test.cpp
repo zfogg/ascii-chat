@@ -1,19 +1,19 @@
+#include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators_all.hpp>
 #include <iterator>
-#include <catch2/catch_test_macros.hpp>
-#include <string.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <stdint.h>
 #include <libplatform/socket.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
-#include <ascii-chat/tests/logging.h>
 #include <ascii-chat/network/network.h>
 #include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/tests/logging.h>
 #include <ascii-chat/util/parsing.h>
 
-// Use the enhanced macro to create complete test suite with debug logging and stdout/stderr enabled
-// Stub implementations for client-specific functions
+// Use the enhanced macro to create complete test suite with debug logging and
+// stdout/stderr enabled Stub implementations for client-specific functions
 int send_audio_data(int sockfd, const float *samples, int num_samples) {
   (void)sockfd;
   (void)samples;
@@ -28,14 +28,16 @@ int receive_audio_data(int sockfd, float *samples, int num_samples) {
   return -1; // Stub - not implemented in library
 }
 
-int send_client_join_packet(int sockfd, const char *username, uint32_t capabilities) {
+int send_client_join_packet(int sockfd, const char *username,
+                            uint32_t capabilities) {
   (void)sockfd;
   (void)username;
   (void)capabilities;
   return -1; // Stub - client-specific function
 }
 
-int parse_size_message(const char *message, unsigned short *width, unsigned short *height) {
+int parse_size_message(const char *message, unsigned short *width,
+                       unsigned short *height) {
   if (!width || !height) {
     return -1; // Invalid parameters
   }
@@ -50,7 +52,8 @@ int parse_size_message(const char *message, unsigned short *width, unsigned shor
 }
 
 static int create_test_socket(void) {
-  return static_cast<int>(socket_create("network-test", AF_INET, SOCK_STREAM, 0));
+  return static_cast<int>(
+      socket_create("network-test", AF_INET, SOCK_STREAM, 0));
 }
 
 // =============================================================================
@@ -95,7 +98,8 @@ static invalid_socket_test_case_t invalid_socket_cases[] = {
 };
 
 TEST_CASE("network/invalid_socket_operations", "[network] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(invalid_socket_cases), std::end(invalid_socket_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(
+      std::begin(invalid_socket_cases), std::end(invalid_socket_cases)));
   auto *tc = &generated_case;
   int result;
   ssize_t sresult;
@@ -121,7 +125,8 @@ TEST_CASE("network/invalid_socket_operations", "[network] [unit]") {
     addr.sin_family = AF_INET;
     addr.sin_addr.s_addr = inet_addr("127.0.0.1");
     addr.sin_port = htons(8080);
-    bresult = connect_with_timeout(-1, (struct sockaddr *)&addr, sizeof(addr), 1);
+    bresult =
+        connect_with_timeout(-1, (struct sockaddr *)&addr, sizeof(addr), 1);
     REQUIRE((bresult) == (false));
     break;
   }
@@ -236,13 +241,19 @@ typedef struct {
 } parse_size_message_test_case_t;
 
 static parse_size_message_test_case_t parse_size_message_cases[] = {
-    {"SIZE:80,24\n", false, 0, 80, 24, "Valid message"},    {"SIZE:160,48\n", false, 0, 160, 48, "Valid large size"}, {"SIZE:1,1\n", false, 0, 1, 1, "Valid minimal size"},
-    {"INVALID:80,24\n", false, -1, 0, 0, "Invalid format"}, {"SIZE:80\n", false, -1, 0, 0, "Missing dimension"},      {"80,24\n", false, -1, 0, 0, "Missing SIZE prefix"},
+    {"SIZE:80,24\n", false, 0, 80, 24, "Valid message"},
+    {"SIZE:160,48\n", false, 0, 160, 48, "Valid large size"},
+    {"SIZE:1,1\n", false, 0, 1, 1, "Valid minimal size"},
+    {"INVALID:80,24\n", false, -1, 0, 0, "Invalid format"},
+    {"SIZE:80\n", false, -1, 0, 0, "Missing dimension"},
+    {"80,24\n", false, -1, 0, 0, "Missing SIZE prefix"},
     {"SIZE:80,24\n", true, -1, 0, 0, "NULL pointers"},
 };
 
 TEST_CASE("network/parse_size_message_variations", "[network] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(parse_size_message_cases), std::end(parse_size_message_cases)));
+  auto &&generated_case = GENERATE(
+      Catch::Generators::from_range(std::begin(parse_size_message_cases),
+                                    std::end(parse_size_message_cases)));
   auto *tc = &generated_case;
   unsigned short width = 0, height = 0;
   int result;

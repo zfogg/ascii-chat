@@ -4,19 +4,20 @@
  * @ingroup audio
  */
 
-#include <ascii-chat/otel.h>
-#include <ascii-chat/audio/opus.h>
-#include <ascii-chat/audio/limits.h>
-#include <ascii-chat/common.h>
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/audio/limits.h>
+#include <ascii-chat/audio/opus.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/debug/named.h>
+#include <ascii-chat/otel.h>
 #include <opus.h>
 #include <stdlib.h>
 #include <string.h>
 
 /* ============================================================================
  * Encoder Creation
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t audio_opus_configure_encoder(OpusEncoder *encoder, int bitrate) {
   if (!encoder || bitrate < 6000 || bitrate > 510000)
@@ -24,7 +25,8 @@ asciichat_error_t audio_opus_configure_encoder(OpusEncoder *encoder, int bitrate
   int result = opus_encoder_ctl(encoder, OPUS_SET_BITRATE(bitrate));
   if (result == OPUS_OK)
     result = opus_encoder_ctl(encoder, OPUS_SET_VBR(1));
-  // Ordered streams retain silence packets so playout timing remains continuous.
+  // Ordered streams retain silence packets so playout timing remains
+  // continuous.
   if (result == OPUS_OK)
     result = opus_encoder_ctl(encoder, OPUS_SET_DTX(0));
   if (result != OPUS_OK)
@@ -82,7 +84,8 @@ opus_codec_t *opus_codec_create_encoder_channels(opus_application_t application,
 
 /* ============================================================================
  * Decoder Creation
- * ============================================================================ */
+ * ============================================================================
+ */
 
 opus_codec_t *opus_codec_create_decoder(int sample_rate) {
   return opus_codec_create_decoder_channels(sample_rate, AUDIO_CHANNELS);
@@ -127,7 +130,8 @@ opus_codec_t *opus_codec_create_decoder_channels(int sample_rate, int channels) 
 
 /* ============================================================================
  * Encoding
- * ============================================================================ */
+ * ============================================================================
+ */
 
 size_t opus_codec_encode(opus_codec_t *codec, const float *samples, int num_samples, uint8_t *out_data, size_t out_size) {
   ASCII_OTEL_SCOPE(OPUS_CODEC_ENCODE);
@@ -136,7 +140,8 @@ size_t opus_codec_encode(opus_codec_t *codec, const float *samples, int num_samp
   ASCII_OTEL_ATTR_INT("audio.output.capacity", (int64_t)out_size);
   if (!codec || !codec->encoder || !samples || num_samples <= 0 || !out_data || out_size == 0 || num_samples % codec->channels != 0) {
     SET_ERRNO(ERROR_INVALID_PARAM,
-              "Invalid encode parameters: codec=%p, encoder=%p, samples=%p, num_samples=%d, out_data=%p, "
+              "Invalid encode parameters: codec=%p, encoder=%p, samples=%p, "
+              "num_samples=%d, out_data=%p, "
               "out_size=%zu",
               (void *)codec, (void *)(codec ? codec->encoder : NULL), (const void *)samples, num_samples, (void *)out_data, out_size);
     return 0;
@@ -166,7 +171,8 @@ size_t opus_codec_encode(opus_codec_t *codec, const float *samples, int num_samp
 
 /* ============================================================================
  * Decoding
- * ============================================================================ */
+ * ============================================================================
+ */
 
 int opus_codec_decode(opus_codec_t *codec, const uint8_t *data, size_t data_len, float *out_samples, int out_num_samples) {
   ASCII_OTEL_SCOPE(OPUS_CODEC_DECODE);
@@ -174,8 +180,10 @@ int opus_codec_decode(opus_codec_t *codec, const uint8_t *data, size_t data_len,
   ASCII_OTEL_ATTR_INT("audio.packet.size", (int64_t)data_len);
   ASCII_OTEL_ATTR_INT("audio.packet_loss_concealment", !data || !data_len);
   if (!codec || !codec->decoder || !out_samples || out_num_samples <= 0 || out_num_samples % codec->channels != 0) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid decode parameters: codec=%p, decoder=%p, out_samples=%p, out_num_samples=%d", (void *)codec, (void *)(codec ? codec->decoder : NULL), (void *)out_samples,
-              out_num_samples);
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid decode parameters: codec=%p, decoder=%p, "
+              "out_samples=%p, out_num_samples=%d",
+              (void *)codec, (void *)(codec ? codec->decoder : NULL), (void *)out_samples, out_num_samples);
     return -1;
   }
 
@@ -212,7 +220,8 @@ int opus_codec_decode(opus_codec_t *codec, const uint8_t *data, size_t data_len,
 
 /* ============================================================================
  * Configuration
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t opus_codec_set_bitrate(opus_codec_t *codec, int bitrate) {
   ASCII_OTEL_SCOPE(OPUS_CODEC_SET_BITRATE);
@@ -266,7 +275,8 @@ asciichat_error_t opus_codec_set_dtx(opus_codec_t *codec, int enable) {
 
 /* ============================================================================
  * Lifecycle
- * ============================================================================ */
+ * ============================================================================
+ */
 
 void opus_codec_destroy(opus_codec_t *codec) {
   if (!codec) {

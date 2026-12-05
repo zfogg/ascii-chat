@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>terminal.c(3)</title>
   </head>
@@ -77,8 +77,7 @@
             <b>bool</b> <b>terminal_should_use_utf8</b> (void)
             <br />
             <b>asciichat_error_t</b> <b>terminal_resize_poll</b> (<b
-              >terminal_resize_watcher_t</b
-            >
+            >terminal_resize_watcher_t</b>
             *watcher, int fd, <b>bool</b> *changed)
             <br />
             <b>bool</b> <b>terminal_should_color_output</b> (int fd)
@@ -138,8 +137,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           Cross-platform unified color detection and terminal capabilities.
@@ -151,8 +149,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>bool</b> terminal_can_prompt_user (void )</h2>
@@ -269,8 +266,7 @@
         <section class="Ss">
           <h2 class="Ss" id="int_terminal_choose_log_fd_(">
             <a class="permalink" href="#int_terminal_choose_log_fd_("
-              >int terminal_choose_log_fd (<b>log_level_t</b> level)</a
-            >
+            >int terminal_choose_log_fd (<b>log_level_t</b> level)</a>
           </h2>
           <p class="Pp">
             Choose output file descriptor for logging based on level and
@@ -348,10 +344,9 @@
             <a
               class="permalink"
               href="#void_terminal_get_default_background_color_(int_theme,_"
-              >void terminal_get_default_background_color (int theme,
+            >void terminal_get_default_background_color (int theme,
               <b>uint8_t</b> * out_r, <b>uint8_t</b> * out_g, <b>uint8_t</b> *
-              out_b)</a
-            >
+              out_b)</a>
           </h2>
           <p class="Pp">
             Get theme-aware default background color for the renderer. Get
@@ -434,10 +429,9 @@
             <a
               class="permalink"
               href="#void_terminal_get_default_foreground_color_(int_theme,_"
-              >void terminal_get_default_foreground_color (int theme,
+            >void terminal_get_default_foreground_color (int theme,
               <b>uint8_t</b> * out_r, <b>uint8_t</b> * out_g, <b>uint8_t</b> *
-              out_b)</a
-            >
+              out_b)</a>
           </h2>
           <p class="Pp">
             Get theme-aware default foreground color for the renderer. Get
@@ -572,8 +566,7 @@
             <a
               class="permalink"
               href="#unsigned_short_int_terminal_get_effective_height_(void_)"
-              >unsigned short int terminal_get_effective_height (void )</a
-            >
+            >unsigned short int terminal_get_effective_height (void )</a>
           </h2>
           <p class="Pp">
             Get effective terminal height with fallback priority. Returns height
@@ -609,8 +602,8 @@
             </dd>
             <dt>3.</dt>
             <dd>
-              <b>Default</b>: Return <b>OPT_HEIGHT_DEFAULT</b
-              ><b> (70) as final fallback</b>
+              <b>Default</b>: Return <b>OPT_HEIGHT_DEFAULT</b><b>
+                (70) as final fallback</b>
             </dd>
           </dl>
           <p class="Pp">
@@ -698,8 +691,7 @@ unsigned short int height = terminal_get_effective_height();
             <a
               class="permalink"
               href="#unsigned_short_int_terminal_get_effective_width_(void_)"
-              >unsigned short int terminal_get_effective_width (void )</a
-            >
+            >unsigned short int terminal_get_effective_width (void )</a>
           </h2>
           <p class="Pp">
             Get effective terminal width with fallback priority. Returns width
@@ -735,8 +727,8 @@ unsigned short int height = terminal_get_effective_height();
             </dd>
             <dt>3.</dt>
             <dd>
-              <b>Default</b>: Return <b>OPT_WIDTH_DEFAULT</b
-              ><b> (110) as final fallback</b>
+              <b>Default</b>: Return <b>OPT_WIDTH_DEFAULT</b><b>
+                (110) as final fallback</b>
             </dd>
           </dl>
           <p class="Pp">

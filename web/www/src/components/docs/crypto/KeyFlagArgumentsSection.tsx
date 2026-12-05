@@ -12,11 +12,9 @@ export default function KeyFlagArgumentsSection() {
       </Heading>
 
       <p className="text-gray-300 mb-6">
-        The key flags accept different argument formats depending on whether
-        they take a <strong className="text-orange-300">private key</strong>{" "}
-        (your identity) or a{" "}
-        <strong className="text-blue-300">public key</strong> (verifying someone
-        else).
+        The key flags accept different argument formats depending on whether they take a{" "}
+        <strong className="text-orange-300">private key</strong> (your identity) or a{" "}
+        <strong className="text-blue-300">public key</strong> (verifying someone else).
       </p>
 
       <div className="space-y-8">
@@ -31,16 +29,18 @@ export default function KeyFlagArgumentsSection() {
             <code className="text-pink-400 bg-gray-950 px-1.5 py-0.5 rounded">
               --key
             </code>{" "}
-            is your <strong className="text-orange-300">identity</strong> — it
-            points to a local private key that proves who you are. It only
-            accepts local file paths and GPG fingerprints.
+            is your <strong className="text-orange-300">identity</strong>{" "}
+            — it points to a local private key that proves who you are. It only accepts local file paths and GPG
+            fingerprints.
           </p>
-          <CodeBlock language="bash">{`# SSH Ed25519 private key file (most common)
+          <CodeBlock language="bash">
+            {`# SSH Ed25519 private key file (most common)
 ascii-chat server --key ~/.ssh/id_ed25519
 
 # GPG Ed25519 key by fingerprint (uses gpg-agent)
 ascii-chat server --key gpg:897607FA43DC66F6
-ascii-chat server --key gpg:7FE90A79F2E80ED3`}</CodeBlock>
+ascii-chat server --key gpg:7FE90A79F2E80ED3`}
+          </CodeBlock>
         </div>
 
         <div>
@@ -51,10 +51,8 @@ ascii-chat server --key gpg:7FE90A79F2E80ED3`}</CodeBlock>
             Public keys: --server-key, --client-keys, --discovery-service-key
           </Heading>
           <p className="text-gray-300 mb-4">
-            These flags accept{" "}
-            <strong className="text-blue-300">public key material</strong> for
-            verifying someone else's identity. They all support the same rich
-            set of formats:
+            These flags accept <strong className="text-blue-300">public key material</strong>{" "}
+            for verifying someone else's identity. They all support the same rich set of formats:
           </p>
 
           <div className="space-y-6">
@@ -65,14 +63,16 @@ ascii-chat server --key gpg:7FE90A79F2E80ED3`}</CodeBlock>
               >
                 Local files and inline keys
               </Heading>
-              <CodeBlock language="bash">{`# SSH public key file
+              <CodeBlock language="bash">
+                {`# SSH public key file
 --server-key ~/.ssh/known_server.pub
 
 # Raw base64 public key (inline)
 --server-key "AAAAC3NzaC1lZDI1NTE5AAAAI..."
 
 # One-per-line file for client whitelisting
---client-keys /path/to/allowed_clients.txt`}</CodeBlock>
+--client-keys /path/to/allowed_clients.txt`}
+              </CodeBlock>
             </div>
 
             <div>
@@ -82,7 +82,8 @@ ascii-chat server --key gpg:7FE90A79F2E80ED3`}</CodeBlock>
               >
                 GitHub and GitLab
               </Heading>
-              <CodeBlock language="bash">{`# GitHub SSH keys (fetches all Ed25519 keys for user)
+              <CodeBlock language="bash">
+                {`# GitHub SSH keys (fetches all Ed25519 keys for user)
 --server-key github:agentwaj
 
 # GitHub GPG keys
@@ -90,7 +91,8 @@ ascii-chat server --key gpg:7FE90A79F2E80ED3`}</CodeBlock>
 
 # GitLab SSH/GPG keys
 --server-key gitlab:zfogg
---server-key gitlab:agentwaj.gpg`}</CodeBlock>
+--server-key gitlab:agentwaj.gpg`}
+              </CodeBlock>
             </div>
 
             <div>
@@ -100,11 +102,13 @@ ascii-chat server --key gpg:7FE90A79F2E80ED3`}</CodeBlock>
               >
                 GPG keyring and HTTPS URLs
               </Heading>
-              <CodeBlock language="bash">{`# GPG key from local keyring
+              <CodeBlock language="bash">
+                {`# GPG key from local keyring
 --server-key gpg:897607FA43DC66F6
 
 # HTTPS URL to a public key
---server-key https://example.com/server.pub`}</CodeBlock>
+--server-key https://example.com/server.pub`}
+              </CodeBlock>
             </div>
 
             <div>
@@ -114,11 +118,13 @@ ascii-chat server --key gpg:7FE90A79F2E80ED3`}</CodeBlock>
               >
                 Multiple keys (--client-keys)
               </Heading>
-              <CodeBlock language="bash">{`# Comma-separated list mixing formats
+              <CodeBlock language="bash">
+                {`# Comma-separated list mixing formats
 --client-keys github:agentwaj,github:ethernetdan,gpg:AABBCCDD
 
 # File with one key per line (authorized_keys format)
---client-keys /path/to/allowed_clients.txt`}</CodeBlock>
+--client-keys /path/to/allowed_clients.txt`}
+              </CodeBlock>
             </div>
           </div>
         </div>

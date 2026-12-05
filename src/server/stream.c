@@ -1,7 +1,8 @@
 /**
  * @file server/stream.c
  * @ingroup server_stream
- * @brief 🎬 Multi-client video mixer: frame generation, ASCII conversion, and per-client personalized rendering
+ * @brief 🎬 Multi-client video mixer: frame generation, ASCII conversion, and
+ * per-client personalized rendering
  * ======================
  * 1. Collect video frames from all active clients
  * 2. Create composite video layouts (single client, 2x2, 3x3 grids)
@@ -18,7 +19,8 @@
  *    - Scans all active clients for available video frames
  *    - Uses per-client double-buffer system for smooth frame handling
  *    - Implements aggressive frame dropping to maintain real-time performance
- *    - Always uses the latest available frame for professional-grade performance
+ *    - Always uses the latest available frame for professional-grade
+ * performance
  *
  * 2. LAYOUT CALCULATION:
  *    - Determines grid size based on number of active video sources
@@ -132,32 +134,31 @@
 #define SERVER_STREAM_HEX_BUFFER_SIZE 300
 #define SERVER_STREAM_ASCII_BUFFER_SIZE 100
 
-#include <libplatform/atomic.h>
 #include <ascii-chat/debug/named.h>
+#include <float.h>
+#include <libplatform/atomic.h>
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
-#include <math.h>
-#include <float.h>
 
+#include "client.h"
 #include "main.h"
 #include "stream.h"
-#include "client.h"
-#include <ascii-chat/common.h>
-#include <ascii-chat/util/endian.h>
 #include <ascii-chat/buffer.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/network/packet/queue.h>
 #include <ascii-chat/ringbuffer.h>
-#include <ascii-chat/video/rgba/video_frame.h>
-#include <ascii-chat/video/rgba/image.h>
-#include <ascii-chat/video/ascii/ascii.h>
-#include <ascii-chat/util/utf8.h>
-#include <ascii-chat/video/rgba/color_filter.h>
-#include <ascii-chat/video/anim/digital_rain.h>
 #include <ascii-chat/util/aspect_ratio.h>
 #include <ascii-chat/util/endian.h>
-#include <ascii-chat/util/time.h>
 #include <ascii-chat/util/image.h>
+#include <ascii-chat/util/time.h>
+#include <ascii-chat/util/utf8.h>
+#include <ascii-chat/video/anim/digital_rain.h>
+#include <ascii-chat/video/ascii/ascii.h>
+#include <ascii-chat/video/rgba/color_filter.h>
+#include <ascii-chat/video/rgba/image.h>
+#include <ascii-chat/video/rgba/video_frame.h>
 
 /**
  * @brief Previous active video source count for layout change detection
@@ -186,10 +187,12 @@ static atomic_t g_previous_active_video_count = {0};
  *
  * USAGE PATTERN:
  * ==============
- * 1. Collect video sources: collect_video_sources() fills array with active clients
+ * 1. Collect video sources: collect_video_sources() fills array with active
+ * clients
  * 2. Filter sources: Only sources with has_video=true are used in composite
  * 3. Create composite: generate_composite_frame() uses sources to create layout
- * 4. Free sources: Sources are automatically cleaned up after composite generation
+ * 4. Free sources: Sources are automatically cleaned up after composite
+ * generation
  *
  * VIDEO MIXING:
  * =============
@@ -296,10 +299,10 @@ static int collect_video_sources(image_source_t *sources, int max_sources) {
     multi_source_frame_t current_frame = {0};
     bool got_new_frame = false;
 
-    // Always try to get the last available video frame for consistent ASCII generation.
-    // Keep the swap mutex held until the front-buffer bytes have been copied:
-    // after the next commit, this frame becomes the writer's back buffer and
-    // can be overwritten while the compositor is still reading it.
+    // Always try to get the last available video frame for consistent ASCII
+    // generation. Keep the swap mutex held until the front-buffer bytes have
+    // been copied: after the next commit, this frame becomes the writer's back
+    // buffer and can be overwritten while the compositor is still reading it.
     if (snap->is_sending_video && snap->video_buffer) {
       video_frame_buffer_t *video_buffer = snap->video_buffer;
       mutex_lock(&video_buffer->swap_mutex);
@@ -330,7 +333,8 @@ static int collect_video_sources(image_source_t *sources, int max_sources) {
           continue;
         }
 
-        // Calculate CORRECT frame size based on dimensions (don't trust frame->size)
+        // Calculate CORRECT frame size based on dimensions (don't trust
+        // frame->size)
         size_t correct_frame_size = sizeof(uint32_t) * 2;
         {
           size_t rgb_size = 0;
@@ -342,7 +346,10 @@ static int collect_video_sources(image_source_t *sources, int max_sources) {
           correct_frame_size += rgb_size;
         }
 
-        log_debug_every(NS_PER_MS_INT, "Per-client: frame dimensions=%ux%u, frame_size=%zu, correct_size=%zu", peek_width, peek_height, frame_size_val, correct_frame_size);
+        log_debug_every(NS_PER_MS_INT,
+                        "Per-client: frame dimensions=%ux%u, frame_size=%zu, "
+                        "correct_size=%zu",
+                        peek_width, peek_height, frame_size_val, correct_frame_size);
 
         // Verify frame is at least large enough for the correct size
         if (frame_size_val < correct_frame_size) {
@@ -360,7 +367,8 @@ static int collect_video_sources(image_source_t *sources, int max_sources) {
           SAFE_STRNCPY(current_frame.source_client_id, snap->client_id, sizeof(current_frame.source_client_id) - 1);
           current_frame.timestamp = (uint32_t)(frame->capture_timestamp_ns / NS_PER_SEC_INT);
           got_new_frame = true;
-          // Keep the frame for reuse, but mark it consumed before the next swap.
+          // Keep the frame for reuse, but mark it consumed before the next
+          // swap.
           atomic_store_bool(&video_buffer->new_frame_available, false);
         }
         mutex_unlock(&video_buffer->swap_mutex);
@@ -385,7 +393,10 @@ static int collect_video_sources(image_source_t *sources, int max_sources) {
 
       // Validate dimensions using image utility function
       if (image_validate_dimensions((size_t)img_width, (size_t)img_height) != ASCIICHAT_OK) {
-        SET_ERRNO(ERROR_INVALID_STATE, "Per-client: Invalid image dimensions from client %s: %ux%u (data may be corrupted)", snap->client_id, img_width, img_height);
+        SET_ERRNO(ERROR_INVALID_STATE,
+                  "Per-client: Invalid image dimensions from client %s: %ux%u "
+                  "(data may be corrupted)",
+                  snap->client_id, img_width, img_height);
         if (got_new_frame) {
           buffer_release(current_frame.data);
         }
@@ -408,8 +419,10 @@ static int collect_video_sources(image_source_t *sources, int max_sources) {
         expected_size += rgb_size;
       }
       if (frame_to_use->size != expected_size) {
-        SET_ERRNO(ERROR_INVALID_STATE, "Per-client: Frame size mismatch from client %s: got %zu, expected %zu for %ux%u image", snap->client_id, frame_to_use->size, expected_size, img_width,
-                  img_height);
+        SET_ERRNO(ERROR_INVALID_STATE,
+                  "Per-client: Frame size mismatch from client %s: got %zu, "
+                  "expected %zu for %ux%u image",
+                  snap->client_id, frame_to_use->size, expected_size, img_width, img_height);
         if (got_new_frame) {
           buffer_release(current_frame.data);
         }
@@ -420,7 +433,8 @@ static int collect_video_sources(image_source_t *sources, int max_sources) {
       // Extract pixel data pointer
       rgb_pixel_t *pixels = (rgb_pixel_t *)(frame_to_use->data + (sizeof(uint32_t) * 2));
 
-      // Create image from buffer domain for consistent video pipeline management
+      // Create image from buffer domain for consistent video pipeline
+      // management
       image_t *img = image_new(img_width, img_height);
       if (!img) {
         log_error("Per-client: image_new failed for %ux%u", img_width, img_height);
@@ -483,23 +497,26 @@ static image_t *create_single_source_composite(image_source_t *sources, int sour
     return NULL;
   }
 
-  // For single source, don't pre-fit the image. Let ascii_convert_with_capabilities handle
-  // all aspect ratio fitting with proper CHAR_ASPECT correction. This avoids double-correction
-  // that was happening when the image was pre-fitted in pixel space and then aspect_ratio()
-  // was called again with CHAR_ASPECT=2.0.
-  // Just return the source image as-is; ascii_convert_with_capabilities will fit it properly.
+  // For single source, don't pre-fit the image. Let
+  // ascii_convert_with_capabilities handle all aspect ratio fitting with proper
+  // CHAR_ASPECT correction. This avoids double-correction that was happening
+  // when the image was pre-fitted in pixel space and then aspect_ratio() was
+  // called again with CHAR_ASPECT=2.0. Just return the source image as-is;
+  // ascii_convert_with_capabilities will fit it properly.
   return single_source;
 }
 
 /**
  * @brief Calculate optimal grid layout that maximizes space usage
  *
- * This function tries all reasonable grid configurations (rows x cols) and chooses
- * the one that uses the most terminal space while respecting video aspect ratios.
+ * This function tries all reasonable grid configurations (rows x cols) and
+ * chooses the one that uses the most terminal space while respecting video
+ * aspect ratios.
  *
  * Algorithm:
  * 1. Try all grid configurations from 1x1 to NxN
- * 2. For each configuration, calculate total area used by fitting videos into cells
+ * 2. For each configuration, calculate total area used by fitting videos into
+ * cells
  * 3. Choose configuration with highest total area utilization
  *
  * @param sources Array of video sources with aspect ratio information
@@ -573,7 +590,8 @@ static void calculate_optimal_grid_layout(image_source_t *sources, int source_co
 
     // Calculate total area utilized by all videos in this configuration
     // For each video, calculate how much space it would use in a cell
-    // IMPORTANT: Account for character aspect ratio (chars are 2x taller than wide)
+    // IMPORTANT: Account for character aspect ratio (chars are 2x taller than
+    // wide)
     float total_area_used = 0.0f;
     int cell_area = cell_width * cell_height;
 
@@ -634,7 +652,8 @@ static void calculate_optimal_grid_layout(image_source_t *sources, int source_co
 
   float terminal_visual_aspect = (float)terminal_width / ((float)terminal_height * CHAR_ASPECT);
   log_dev_every(LOG_RATE_NORMAL,
-                "Grid layout: %d clients -> %dx%d grid (%.1f%% utilization) | terminal=%dx%d (char aspect %.2f, VISUAL "
+                "Grid layout: %d clients -> %dx%d grid (%.1f%% utilization) | "
+                "terminal=%dx%d (char aspect %.2f, VISUAL "
                 "aspect %.2f), video aspect: %.2f",
                 sources_with_video, best_cols, best_rows, best_utilization * 100.0f, terminal_width, terminal_height, (float)terminal_width / (float)terminal_height, terminal_visual_aspect,
                 avg_aspect);
@@ -691,8 +710,8 @@ static image_t *create_multi_source_composite(image_source_t *sources, int sourc
 
     int target_width_px, target_height_px;
 
-    // CONTAIN strategy: Fill one dimension completely, let other scale down (never overflow)
-    // Compare aspects to decide which dimension to fill
+    // CONTAIN strategy: Fill one dimension completely, let other scale down
+    // (never overflow) Compare aspects to decide which dimension to fill
     if (src_aspect > cell_visual_aspect) {
       // Video is WIDER than cell → fill WIDTH (height will be smaller)
       target_width_px = cell_width_px;
@@ -715,7 +734,8 @@ static image_t *create_multi_source_composite(image_source_t *sources, int sourc
     int cell_y_offset_px = row * cell_height_px;
 
     // Grid centering strategy:
-    // - Multi-client: Apply padding ONLY to edge cells to center the grid as a whole
+    // - Multi-client: Apply padding ONLY to edge cells to center the grid as a
+    // whole
     //   (left column gets left padding, right column gets right padding)
     //   (top row gets top padding, bottom row gets bottom padding)
     //   This keeps cells edge-to-edge while centering the entire grid
@@ -727,7 +747,8 @@ static image_t *create_multi_source_composite(image_source_t *sources, int sourc
     x_padding_px = (cell_width_px - target_width_px) / 2;
     y_padding_px = (cell_height_px - target_height_px) / 2;
 
-    // Define cell boundaries for clipping (prevents bleeding into adjacent cells)
+    // Define cell boundaries for clipping (prevents bleeding into adjacent
+    // cells)
     int cell_x_min = cell_x_offset_px;
     int cell_x_max = cell_x_offset_px + cell_width_px - 1;
     int cell_y_min = cell_y_offset_px;
@@ -820,12 +841,12 @@ static void invalidate_changed_composite_owners(ascii_stabilizer_t *history, ima
  */
 static char *convert_composite_to_ascii(image_t *composite, const char *target_client_id, unsigned short width, unsigned short height, acip_render_settings_t *out_rendering, image_source_t *sources,
                                         int source_count, int sources_with_video) {
-  // LOCK OPTIMIZATION: Don't call find_client_by_id() - it would acquire rwlock unnecessarily
-  // Instead, the render thread already has snapshot of client state, so we just need palette data
-  // which is stable after initialization
+  // LOCK OPTIMIZATION: Don't call find_client_by_id() - it would acquire rwlock
+  // unnecessarily Instead, the render thread already has snapshot of client
+  // state, so we just need palette data which is stable after initialization
 
-  // We need to find the client to access palette data, but we can do this without locking
-  // since palette is initialized once and never changes
+  // We need to find the client to access palette data, but we can do this
+  // without locking since palette is initialized once and never changes
   client_info_t *render_client = NULL;
 
   // Find client without locking - client_id is stable once set
@@ -1061,13 +1082,17 @@ char *create_mixed_ascii_frame_for_client(const char *target_client_id, unsigned
   // GRID LAYOUT CHANGE DETECTION:
   // Check if the number of active video sources has changed
   // NOTE: We only UPDATE the count and SIGNAL the change via out parameter
-  // Broadcasting CLEAR_CONSOLE must happen AFTER the new frames are written to buffers
-  // to prevent race condition where CLEAR arrives before new frame is ready
+  // Broadcasting CLEAR_CONSOLE must happen AFTER the new frames are written to
+  // buffers to prevent race condition where CLEAR arrives before new frame is
+  // ready
   uint64_t previous_count = atomic_load_u64(&g_previous_active_video_count);
   if (sources_with_video != (int)previous_count) {
     // Use compare-and-swap to ensure only ONE thread detects the change
     if (atomic_cas_u64(&g_previous_active_video_count, &previous_count, (uint64_t)sources_with_video)) {
-      log_dev_every(LOG_RATE_DEFAULT, "Grid layout changing: %d -> %d active video sources - caller will broadcast clear AFTER buffering frame", previous_count, sources_with_video);
+      log_dev_every(LOG_RATE_DEFAULT,
+                    "Grid layout changing: %d -> %d active video sources - "
+                    "caller will broadcast clear AFTER buffering frame",
+                    previous_count, sources_with_video);
       if (out_grid_changed) {
         *out_grid_changed = true; // Signal to caller
       }
@@ -1086,9 +1111,9 @@ char *create_mixed_ascii_frame_for_client(const char *target_client_id, unsigned
 
   if (sources_with_video == 1) {
     // Single source handling - create composite and convert to ASCII
-    // Note: create_single_source_composite returns a reference to sources[i].image
-    // which could be modified by other threads. Make a copy to prevent concurrent
-    // modification during ascii_convert_with_capabilities.
+    // Note: create_single_source_composite returns a reference to
+    // sources[i].image which could be modified by other threads. Make a copy to
+    // prevent concurrent modification during ascii_convert_with_capabilities.
     image_t *single_source = create_single_source_composite(sources, source_count, target_client_id, width, height);
     if (single_source) {
       composite = image_new_copy(single_source);
@@ -1130,7 +1155,8 @@ char *create_mixed_ascii_frame_for_client(const char *target_client_id, unsigned
       return NULL;
     }
 
-    *out_size = ascii_len; // Renderer owns complete rows; never truncate to a color reset.
+    *out_size = ascii_len; // Renderer owns complete rows; never truncate to a
+                           // color reset.
 
     log_dev_every(LOG_RATE_SLOW, "Final frame size=%zu bytes for client %s", *out_size, target_client_id);
 
@@ -1260,7 +1286,8 @@ char *create_mixed_ascii_frame_for_client(const char *target_client_id, unsigned
  * LOCK OPTIMIZATION: Uses atomic reads only, no rwlock acquisition
  * This is safe because client_id, active, and is_sending_video are all atomics
  *
- * @return true if at least one client has is_sending_video flag set, false otherwise
+ * @return true if at least one client has is_sending_video flag set, false
+ * otherwise
  */
 bool any_clients_sending_video(void) {
   // LOCK OPTIMIZATION: Don't acquire rwlock - all fields we access are atomic

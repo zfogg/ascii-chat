@@ -3,14 +3,17 @@
  * @ingroup client_main
  * @brief ascii-chat Client Mode Entry Point Header
  *
- * This header exposes the client mode entry point for the unified binary architecture.
- * The unified binary dispatches to client_main() when invoked as `ascii-chat client`.
+ * This header exposes the client mode entry point for the unified binary
+ * architecture. The unified binary dispatches to client_main() when invoked as
+ * `ascii-chat client`.
  *
  * ## Unified Binary Architecture
  *
- * The ascii-chat application uses a single binary with multiple operating modes:
+ * The ascii-chat application uses a single binary with multiple operating
+ * modes:
  * - **ascii-chat server** - Run as server (multi-client connection manager)
- * - **ascii-chat client** - Run as client (connects to server, streams video/audio)
+ * - **ascii-chat client** - Run as client (connects to server, streams
+ * video/audio)
  *
  * This design provides several benefits:
  * - Simplified distribution (single binary to install)
@@ -22,7 +25,8 @@
  *
  * Each mode entry point (server_main, client_main) must:
  * - Accept no arguments: `int mode_main(void)`
- * - Options are already parsed by main dispatcher (available via global opt_* variables)
+ * - Options are already parsed by main dispatcher (available via global opt_*
+ * variables)
  * - Return 0 on success, non-zero error code on failure
  * - Perform mode-specific initialization and main loop
  * - Perform complete cleanup before returning
@@ -30,8 +34,9 @@
  * ## Implementation Notes
  *
  * The client_main() function is the original main() from src/client/main.c,
- * adapted to the new dispatcher pattern. Common initialization (options parsing,
- * logging setup, lock debugging, --show-capabilities) now happens in src/main.c before dispatch.
+ * adapted to the new dispatcher pattern. Common initialization (options
+ * parsing, logging setup, lock debugging, --show-capabilities) now happens in
+ * src/main.c before dispatch.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date 2025
@@ -40,11 +45,11 @@
 
 #pragma once
 
-#include <stdbool.h>
-#include <ascii-chat/thread_pool.h>
-#include <ascii-chat/network/client.h>
 #include <ascii-chat/crypto/handshake/common.h>
+#include <ascii-chat/network/client.h>
+#include <ascii-chat/thread_pool.h>
 #include <ascii-chat/video/h265/encoder.h>
+#include <stdbool.h>
 
 /**
  * @brief Global WebRTC peer manager for P2P connections
@@ -90,7 +95,8 @@ extern struct webrtc_peer_manager *g_peer_manager;
  *
  * **Fatal Errors** (no retry):
  * - Authentication failed (`CONNECTION_ERROR_AUTH_FAILED`) → exit immediately
- * - Host key verification failed (`CONNECTION_ERROR_HOST_KEY_FAILED`) → exit immediately
+ * - Host key verification failed (`CONNECTION_ERROR_HOST_KEY_FAILED`) → exit
+ * immediately
  *
  * ## Thread Management
  *
@@ -100,13 +106,15 @@ extern struct webrtc_peer_manager *g_peer_manager;
  * - **Ping/Keepalive Thread**: Sends periodic pings, detects timeouts
  * - **Audio Threads** (optional): Captures/plays audio with Opus encoding
  *
- * All threads check the global `g_should_exit` flag and exit cleanly on shutdown.
- * Main thread waits for all threads to exit before reconnection or final cleanup.
+ * All threads check the global `g_should_exit` flag and exit cleanly on
+ * shutdown. Main thread waits for all threads to exit before reconnection or
+ * final cleanup.
  *
  * ## Options
  *
  * Options are already parsed by the main dispatcher (src/main.c) before this
- * function is called. They are available via the global options API (GET_OPTION, etc.).
+ * function is called. They are available via the global options API
+ * (GET_OPTION, etc.).
  *
  * Key options affecting behavior:
  * - `opt_address`: Server address or session string

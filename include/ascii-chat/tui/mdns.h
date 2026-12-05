@@ -2,8 +2,9 @@
  * @file tui/mdns.h
  * @brief mDNS service discovery UI with terminal_screen rendering
  *
- * Implements interactive mDNS-based discovery of ascii-chat servers on the local network.
- * Uses the shared terminal_screen infrastructure for consistent UI rendering with other modules.
+ * Implements interactive mDNS-based discovery of ascii-chat servers on the
+ * local network. Uses the shared terminal_screen infrastructure for consistent
+ * UI rendering with other modules.
  */
 
 #pragma once
@@ -54,7 +55,8 @@ void ui_mdns_log_clear(void);
 /**
  * @brief Append message to mDNS discovery log buffer
  *
- * Delegates to the logging system which automatically captures to session log buffer.
+ * Delegates to the logging system which automatically captures to session log
+ * buffer.
  *
  * @param message Log message to append
  */
@@ -64,13 +66,18 @@ void ui_mdns_log_append(const char *message);
  * @brief Discovered server information from mDNS
  */
 typedef struct {
-  char name[TUI_MDNS_NAME_BUFFER_SIZE];                     ///< Service instance name (e.g., "swift-river-canyon")
-  char session_string[TUI_MDNS_SESSION_STRING_BUFFER_SIZE]; ///< Session identity advertised in TXT metadata
-  char address[TUI_MDNS_ADDRESS_BUFFER_SIZE];               ///< Server address (IPv4, IPv6, or hostname)
-  uint16_t port;                                            ///< Server port number
-  char ipv4[TUI_MDNS_IPV4_BUFFER_SIZE];                     ///< IPv4 address (if available)
-  char ipv6[TUI_MDNS_IPV6_BUFFER_SIZE];                     ///< IPv6 address (if available)
-  uint32_t ttl;                                             ///< TTL remaining (seconds)
+  char name[TUI_MDNS_NAME_BUFFER_SIZE]; ///< Service instance name (e.g.,
+                                        ///< "swift-river-canyon")
+  char
+      session_string[TUI_MDNS_SESSION_STRING_BUFFER_SIZE]; ///< Session identity
+                                                           ///< advertised in
+                                                           ///< TXT metadata
+  char address[TUI_MDNS_ADDRESS_BUFFER_SIZE]; ///< Server address (IPv4, IPv6,
+                                              ///< or hostname)
+  uint16_t port;                              ///< Server port number
+  char ipv4[TUI_MDNS_IPV4_BUFFER_SIZE];       ///< IPv4 address (if available)
+  char ipv6[TUI_MDNS_IPV6_BUFFER_SIZE];       ///< IPv6 address (if available)
+  uint32_t ttl;                               ///< TTL remaining (seconds)
 } ui_mdns_server_t;
 
 /**
@@ -95,7 +102,8 @@ typedef struct {
  * - Returns array of discovered servers
  *
  * **Memory Management:**
- * - Caller is responsible for freeing the returned array with ui_mdns_free_results()
+ * - Caller is responsible for freeing the returned array with
+ * ui_mdns_free_results()
  * - Returned servers are valid until ui_mdns_free_results() is called
  *
  * **Error Handling:**
@@ -113,8 +121,10 @@ typedef struct {
  * @return Array of discovered servers, or NULL on error
  *         Must be freed with ui_mdns_free_results()
  *
- * @note Timeout includes network round-trip time, so 2000ms allows ~1.5s of actual waiting
- * @note Returns empty array (non-NULL with count=0) if no servers found, not NULL
+ * @note Timeout includes network round-trip time, so 2000ms allows ~1.5s of
+ * actual waiting
+ * @note Returns empty array (non-NULL with count=0) if no servers found, not
+ * NULL
  *
  * Example:
  * @code
@@ -124,7 +134,8 @@ typedef struct {
  *
  * if (servers && count > 0) {
  *     for (int i = 0; i < count; i++) {
- *         printf("%d: %s (%s:%d)\n", i+1, servers[i].name, servers[i].address, servers[i].port);
+ *         printf("%d: %s (%s:%d)\n", i+1, servers[i].name, servers[i].address,
+ * servers[i].port);
  *     }
  *     // User selects server...
  *     ui_mdns_free_results(servers);
@@ -145,27 +156,31 @@ ui_mdns_server_t *ui_mdns_query(const ui_mdns_config_t *config, int *out_count);
 void ui_mdns_free_results(ui_mdns_server_t *servers);
 
 /**
- * Interactive controller picker; Enter selects the highlighted row, Esc/q cancels.
- * Redirected input never chooses a server implicitly. Returns -1 when a terminal
- * is unavailable.
+ * Interactive controller picker; Enter selects the highlighted row, Esc/q
+ * cancels. Redirected input never chooses a server implicitly. Returns -1 when
+ * a terminal is unavailable.
  */
 int ui_mdns_prompt_selection(const ui_mdns_server_t *servers, int count);
 
 /**
- * Shared controller list: arrows/j/k move, Enter selects, digits choose by number,
- * Esc/q cancels. Resizes retain the selection and scroll it into view.
+ * Shared controller list: arrows/j/k move, Enter selects, digits choose by
+ * number, Esc/q cancels. Resizes retain the selection and scroll it into view.
  * Returns -1 without waiting when no interactive terminal is available.
  */
 int ui_mdns_select(const ui_mdns_server_t *servers, int count);
 
-/** Select with a caller-owned absolute monotonic deadline, retained across refreshes. */
-int ui_mdns_select_until(const ui_mdns_server_t *servers, int count, uint64_t deadline);
+/** Select with a caller-owned absolute monotonic deadline, retained across
+ * refreshes. */
+int ui_mdns_select_until(const ui_mdns_server_t *servers, int count,
+                         uint64_t deadline);
 
-/** Background LAN discovery while choosing; copies the selected endpoint into chosen.
- * Returns 0 on selection, -1 on cancellation. Selection follows endpoint identity
- * as the list changes; the worker is stopped and joined before returning.
+/** Background LAN discovery while choosing; copies the selected endpoint into
+ * chosen. Returns 0 on selection, -1 on cancellation. Selection follows
+ * endpoint identity as the list changes; the worker is stopped and joined
+ * before returning.
  */
-int ui_mdns_select_live(const ui_mdns_server_t *servers, int count, uint64_t deadline, ui_mdns_server_t *chosen);
+int ui_mdns_select_live(const ui_mdns_server_t *servers, int count,
+                        uint64_t deadline, ui_mdns_server_t *chosen);
 
 /**
  * @brief Get best address representation for a discovered server

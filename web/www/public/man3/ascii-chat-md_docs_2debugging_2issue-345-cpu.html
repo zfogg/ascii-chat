@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>md_docs_2debugging_2issue-345-cpu(3)</title>
   </head>
@@ -77,18 +77,14 @@
           <a class="permalink" href="#Findings_and_fixes">Findings and fixes</a>
         </h1>
         <p class="Pp">
-          <b
-            >A closed stdout pipe reproduced the busy orphan on both
-            platforms.</b
-          >
+          <b>A closed stdout pipe reproduced the busy orphan on both
+            platforms.</b>
           The Windows client used 121.25% CPU; Linux used 142.35%. Windows
-          mirror used 103.73%. <b>platform_write_all()</b
-          ><b>
+          mirror used 103.73%. <b>platform_write_all()</b><b>
             retried permanent write failures 1,000 times per frame, logging each
             failure without sleeping. Logging also uses this writer, so a broken
             logging descriptor could recurse. The display discarded the failure
-            and kept going.</b
-          >
+            and kept going.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -100,28 +96,22 @@
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          <b
-            >Forced status screens with redirected output manufactured errors
-            every frame.</b
-          >
+          <b>Forced status screens with redirected output manufactured errors
+            every frame.</b>
           Windows measured 64.06%; Linux 80.78%. A Windows debugger stack caught
           status rendering in
-          <b>display_height</b><b> &#x2192; </b><b>ansi_strip_escapes</b
-          ><b>
+          <b>display_height</b><b> &#x2192; </b><b>ansi_strip_escapes</b><b>
             &#x2192; debug allocation/path normalization while displaying
             repeated keyboard-init errors. Guards now skip keyboard setup and
             terminal geometry queries for non-terminal descriptors. Afterward:
             Windows 2.19%, Linux 6.60%; 20-second follow-ups remained at 2.73%
             and 7.00%. A debugger-assisted 30-second baseline sample is excluded
-            because attaching disrupted that process.</b
-          >
+            because attaching disrupted that process.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          <b
-            >Paused Linux playback repeatedly warned about stdin EOF at roughly
-            1 ms polling intervals.</b
-          >
+          <b>Paused Linux playback repeatedly warned about stdin EOF at roughly
+            1 ms polling intervals.</b>
           EOF is normal for redirected input. It is now silent, while real
           keyboard read errors are rate limited. Paused redirected playback fell
           from 16.40% to 5.20%. This remains a polling loop; the change does not
@@ -188,8 +178,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Remaining_issues_and_limits">
           <a class="permalink" href="#Remaining_issues_and_limits"
-            >Remaining issues and limits</a
-          >
+          >Remaining issues and limits</a>
         </h1>
         <ul class="Bl-bullet">
           <li>
@@ -200,16 +189,17 @@
           <li>
             One Linux audio/reconnection run failed with ASan
             heap-use-after-free:
-            <b>debug_atomic_ptr_format_timing</b
-            ><b> &#x2192; </b>atomic_ptr_iter_callback<b> &#x2192; </b
-            ><b>named_registry_for_each</b><b> &#x2192; </b
-            ><b>debug_sync_print_state</b><b> &#x2192; </b
-            ><b>crypto_handshake_init</b><b>. The freed object came from </b
-            ><b>packet_queue_destroy</b
-            ><b>
+            <b>debug_atomic_ptr_format_timing</b><b>
+              &#x2192;
+            </b>atomic_ptr_iter_callback<b> &#x2192; </b><b
+            >named_registry_for_each</b><b> &#x2192; </b><b
+            >debug_sync_print_state</b><b> &#x2192; </b><b
+            >crypto_handshake_init</b><b>. The freed object came from </b><b
+            >packet_queue_destroy</b><b>
               during client cleanup. This separate debug-registry lifetime
-              defect remains unresolved. Evidence: </b
-            >build/cpu-results-linux-baseline/client-audio-server.stderr<b>.</b>
+              defect remains unresolved. Evidence:
+            </b>build/cpu-results-linux-baseline/client-audio-server.stderr<b
+            >.</b>
           </li>
           <li>
             Windows HEVC initialization failed and normal clients exercised the
@@ -335,8 +325,7 @@ python tests/manual/cpu_usage.py --binary build/bin/ascii-chat.exe --output buil
       <section class="Sh">
         <h1 class="Sh" id="After-fix_checks_and_extended_flags">
           <a class="permalink" href="#After-fix_checks_and_extended_flags"
-            >After-fix checks and extended flags</a
-          >
+          >After-fix checks and extended flags</a>
         </h1>
         <p class="Pp">
           Scenario Windows CPU (state) Linux CPU (state) server-0 0.00 (running)
@@ -367,8 +356,7 @@ python tests/manual/cpu_usage.py --binary build/bin/ascii-chat.exe --output buil
       <section class="Sh">
         <h1 class="Sh" id="Multiple_clients_and_error_paths">
           <a class="permalink" href="#Multiple_clients_and_error_paths"
-            >Multiple clients and error paths</a
-          >
+          >Multiple clients and error paths</a>
         </h1>
         <p class="Pp">
           Scenario Windows CPU (state) Linux CPU (state) multi-2 63.54 / 72.14 /
@@ -385,8 +373,7 @@ python tests/manual/cpu_usage.py --binary build/bin/ascii-chat.exe --output buil
       <section class="Sh">
         <h1 class="Sh" id="Corrected_audio_visualization_variants">
           <a class="permalink" href="#Corrected_audio_visualization_variants"
-            >Corrected audio visualization variants</a
-          >
+          >Corrected audio visualization variants</a>
         </h1>
         <p class="Pp">
           Scenario Windows CPU (state) Linux CPU (state) mirror-waveform-valid
@@ -399,8 +386,7 @@ python tests/manual/cpu_usage.py --binary build/bin/ascii-chat.exe --output buil
       <section class="Sh">
         <h1 class="Sh" id="Lifecycle,_terminal,_and_discovery_probes">
           <a class="permalink" href="#Lifecycle,_terminal,_and_discovery_probes"
-            >Lifecycle, terminal, and discovery probes</a
-          >
+          >Lifecycle, terminal, and discovery probes</a>
         </h1>
         <p class="Pp">
           Scenario Platform / phase CPU (state) silent-handshake Windows

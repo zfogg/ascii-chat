@@ -1,9 +1,9 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
-import { useWebcamStream } from "../../src/hooks/useWebcamStream";
-import { ConnectionState, PacketType } from "../../src/wasm/client";
-import { DEFAULT_SETTINGS } from "../../src/utils/defaultSettings";
 import { subscribeBrowserErrors } from "../../src/errors/errorBus";
+import { useWebcamStream } from "../../src/hooks/useWebcamStream";
+import { DEFAULT_SETTINGS } from "../../src/utils/defaultSettings";
+import { ConnectionState, PacketType } from "../../src/wasm/client";
 
 // These host lifecycle tests isolate C transforms; browser tests execute their
 // actual C policy and pixels through the raw upload path.
@@ -98,9 +98,7 @@ it("a failed display startup does not leave the recovered camera marked as displ
     };
   };
   const display = makeStream();
-  await act(async () =>
-    expect(await result.current.startVideoStream(display.stream)).toBe(false),
-  );
+  await act(async () => expect(await result.current.startVideoStream(display.stream)).toBe(false));
   expect(display.track.stop).toHaveBeenCalledOnce();
   const camera = makeStream();
   Object.defineProperty(navigator, "mediaDevices", {
@@ -116,14 +114,14 @@ afterEach(cleanup);
 it("shows an encoded-frame transport error once until sending recovers", async () => {
   let output:
     | ((
-        chunk: {
-          flags: number;
-          width: number;
-          height: number;
-          data: Uint8Array;
-        },
-        codec: string,
-      ) => void)
+      chunk: {
+        flags: number;
+        width: number;
+        height: number;
+        data: Uint8Array;
+      },
+      codec: string,
+    ) => void)
     | undefined;
   media.encoder.mockImplementation(async (_width, _height, _fps, callback) => {
     output = callback;

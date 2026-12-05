@@ -1,32 +1,16 @@
-import { WebTransportClientSession } from "./WebTransportClientSession";
-import { OutboundQueue } from "./OutboundQueue";
-import {
-  encodeBrowserError,
-  presentRemoteError,
-  RemoteErrorAction,
-} from "./errorProtocol";
 import { setNetworkErrorReporter } from "../errors/errorBus";
-import { BrowserHostSession } from "./BrowserHostSession";
-import { HandoffProtocol } from "./HandoffProtocol";
-import { DiscoveryProtocol } from "./DiscoveryProtocol";
-import { ClientConnection } from "./ClientConnection";
-import { WebRTCBridge } from "./WebRTCBridge";
-import type { ClientSession } from "./Transport";
-import {
-  AcdsType,
-  SessionRejectedError,
-  parseSignal,
-  signalPacket,
-  type JoinedSession,
-} from "./acdsProtocol";
-import {
-  BrowserSession,
-  ConnectionState,
-  PacketType,
-  processClientEvent,
-  type ParsedPacket,
-} from "../wasm/client";
 import type { ClientCryptoOptions } from "../wasm/client";
+import { BrowserSession, ConnectionState, PacketType, type ParsedPacket, processClientEvent } from "../wasm/client";
+import { AcdsType, type JoinedSession, parseSignal, SessionRejectedError, signalPacket } from "./acdsProtocol";
+import { BrowserHostSession } from "./BrowserHostSession";
+import { ClientConnection } from "./ClientConnection";
+import { DiscoveryProtocol } from "./DiscoveryProtocol";
+import { encodeBrowserError, presentRemoteError, RemoteErrorAction } from "./errorProtocol";
+import { HandoffProtocol } from "./HandoffProtocol";
+import { OutboundQueue } from "./OutboundQueue";
+import type { ClientSession } from "./Transport";
+import { WebRTCBridge } from "./WebRTCBridge";
+import { WebTransportClientSession } from "./WebTransportClientSession";
 
 export interface DiscoveryOptions {
   createSession?: boolean;
@@ -50,29 +34,34 @@ export function discoveryRTCConfiguration(
   options: DiscoveryOptions,
   joined: Pick<JoinedSession, "turnUsername" | "turnPassword">,
 ): RTCConfiguration {
-  if (!!options.turnUsername !== !!options.turnCredential)
+  if (!!options.turnUsername !== !!options.turnCredential) {
     throw new Error(
       "Provide both TURN username and password, or leave both blank.",
     );
+  }
   const stunServers = options.stunServers.map((url) => {
-    if (!/^stun:|^stuns:/i.test(url))
+    if (!/^stun:|^stuns:/i.test(url)) {
       throw new Error(`STUN URL must start with stun: or stuns:: ${url}`);
+    }
     return { urls: url };
   });
   const turnServers = options.turnServers.map((url) => {
-    if (!/^turn:|^turns:/i.test(url))
+    if (!/^turn:|^turns:/i.test(url)) {
       throw new Error(`TURN URL must start with turn: or turns:: ${url}`);
+    }
     const username = options.turnUsername || joined.turnUsername;
     const credential = options.turnCredential || joined.turnPassword;
-    if (!username || !credential)
+    if (!username || !credential) {
       throw new Error(`TURN server requires credentials: ${url}`);
+    }
     return { urls: url, username, credential };
   });
   const iceServers: RTCIceServer[] = [...stunServers, ...turnServers];
-  if (options.iceTransportPolicy === "relay" && turnServers.length === 0)
+  if (options.iceTransportPolicy === "relay" && turnServers.length === 0) {
     throw new Error(
       "Relay only requires a TURN server and credentials. Configure them or choose Automatic.",
     );
+  }
   return {
     iceServers,
     iceTransportPolicy: options.iceTransportPolicy || "all",
@@ -124,7 +113,9 @@ export class WebRTCSession implements ClientSession {
     this.everConnected = true;
     this.setState(ConnectionState.CONNECTED);
     this.options.onProgress?.(
-      `Connected over ${this.transportType === "webtransport" ? "QUIC (WebTransport, ACIP encrypted)" : "WebRTC (DTLS encrypted)"}`,
+      `Connected over ${
+        this.transportType === "webtransport" ? "QUIC (WebTransport, ACIP encrypted)" : "WebRTC (DTLS encrypted)"
+      }`,
     );
     this.resolveConnect?.();
     this.resolveConnect = null;
@@ -170,10 +161,11 @@ export class WebRTCSession implements ClientSession {
   }
 
   async connect(): Promise<void> {
-    if (!!this.options.turnUsername !== !!this.options.turnCredential)
+    if (!!this.options.turnUsername !== !!this.options.turnCredential) {
       throw new Error(
         "Provide both TURN username and password, or leave both blank.",
       );
+    }
     this.setState(ConnectionState.CONNECTING);
     this.options.onProgress?.("Connecting to discovery service");
     const connected = new Promise<void>((resolve, reject) => {
@@ -194,8 +186,8 @@ export class WebRTCSession implements ClientSession {
     this.signaling.onStateChange((state) => {
       if (this.closed) return;
       if (
-        state === ConnectionState.CONNECTED &&
-        this.state === ConnectionState.CONNECTED
+        state === ConnectionState.CONNECTED
+        && this.state === ConnectionState.CONNECTED
       ) {
         this.installPeerErrorReporter();
       }
@@ -204,9 +196,7 @@ export class WebRTCSession implements ClientSession {
         this.options.onProgress?.("Looking up session");
         try {
           this.discovery?.close();
-          this.discovery = new DiscoveryProtocol((type, payload) =>
-            this.signaling.sendPacket(type, payload),
-          );
+          this.discovery = new DiscoveryProtocol((type, payload) => this.signaling.sendPacket(type, payload));
           this.discovery.enter(
             false,
             this.options.sessionName,
@@ -216,9 +206,9 @@ export class WebRTCSession implements ClientSession {
           this.fail(error);
         }
       } else if (
-        state === ConnectionState.CONNECTING &&
-        this.lookedUp &&
-        !this.joined
+        state === ConnectionState.CONNECTING
+        && this.lookedUp
+        && !this.joined
       ) {
         // SocketBridge retries transient signaling drops itself. Let that
         // socket finish its handshake, then look up the session again if the
@@ -226,11 +216,11 @@ export class WebRTCSession implements ClientSession {
         this.lookedUp = false;
         this.options.onProgress?.("Reconnecting to discovery service");
       } else if (
-        this.lookedUp &&
-        !this.joined &&
-        state !== ConnectionState.CONNECTED &&
-        state !== ConnectionState.HANDSHAKE &&
-        state !== ConnectionState.CONNECTING
+        this.lookedUp
+        && !this.joined
+        && state !== ConnectionState.CONNECTED
+        && state !== ConnectionState.HANDSHAKE
+        && state !== ConnectionState.CONNECTING
       ) {
         this.fail(
           new Error(
@@ -272,42 +262,45 @@ export class WebRTCSession implements ClientSession {
       );
       await this.connectMedia();
     } else if (
-      (type === AcdsType.SDP || type === AcdsType.ICE) &&
-      this.peer &&
-      this.joined
+      (type === AcdsType.SDP || type === AcdsType.ICE)
+      && this.peer
+      && this.joined
     ) {
       // ACDS broadcasts can include other participants' ICE candidates.
       if (
-        payload.length >= 48 &&
-        (!this.joined.hostId.every(
+        payload.length >= 48
+        && (!this.joined.hostId.every(
           (value, index) => payload[16 + index] === value,
-        ) ||
-          (payload.subarray(32, 48).some(Boolean) &&
-            !this.joined.participantId.every(
+        )
+          || (payload.subarray(32, 48).some(Boolean)
+            && !this.joined.participantId.every(
               (value, index) => payload[32 + index] === value,
             )))
-      )
+      ) {
         return;
+      }
       if (type === AcdsType.SDP) {
         const description = parseSignal(
           payload,
           this.joined,
           false,
         ) as RTCSessionDescriptionInit;
-        if (description.type !== "answer")
+        if (description.type !== "answer") {
           throw new Error("Expected an SDP answer from the native host");
+        }
         await this.peer.setRemoteDescription(description);
-        for (const candidate of this.pendingIce.splice(0))
+        for (const candidate of this.pendingIce.splice(0)) {
           await this.peer.addIceCandidate(candidate);
+        }
       } else {
         const candidate = parseSignal(
           payload,
           this.joined,
           true,
         ) as RTCIceCandidateInit;
-        if (this.peer.remoteDescription)
+        if (this.peer.remoteDescription) {
           await this.peer.addIceCandidate(candidate);
-        else this.pendingIce.push(candidate);
+        } else this.pendingIce.push(candidate);
       }
     }
   }
@@ -317,8 +310,9 @@ export class WebRTCSession implements ClientSession {
       await this.connectPeer();
       return;
     }
-    if (this.options.applicationEncryption === false)
+    if (this.options.applicationEncryption === false) {
       throw new Error("WebTransport requires ACIP application encryption");
+    }
     this.options.onProgress?.("Negotiating QUIC WebTransport connection");
     const session = new WebTransportClientSession({
       serverUrl: this.joined.webtransportUrl,
@@ -332,14 +326,15 @@ export class WebRTCSession implements ClientSession {
     this.quic = session;
     session.onStateChange((state) => {
       if (this.closed || this.quic !== session) return;
-      if (state === ConnectionState.ERROR)
+      if (state === ConnectionState.ERROR) {
         this.fail(new Error("Discovered QUIC endpoint failed"));
+      }
     });
     session.onPacketReceived((packet, payload) => {
       if (this.closed || this.quic !== session) return;
-      if (packet.type === PacketType.PING)
+      if (packet.type === PacketType.PING) {
         session.sendPacket(PacketType.PONG, payload);
-      else {
+      } else {
         if (packet.type === PacketType.SERVER_STATE) this.completeConnection();
         this.packetCallback?.(packet, payload);
       }
@@ -372,27 +367,31 @@ export class WebRTCSession implements ClientSession {
     this.peer.onconnectionstatechange = () => {
       if (this.closed || !this.peer) return;
       if (
-        this.peer.connectionState === "failed" ||
-        this.peer.connectionState === "closed"
+        this.peer.connectionState === "failed"
+        || this.peer.connectionState === "closed"
       ) {
         if (this.everConnected) this.waitForSuccessor();
-        else
+        else {
           this.fail(
             new Error("WebRTC peer connection failed during negotiation."),
           );
+        }
       } else if (this.peer.connectionState === "disconnected") {
         this.options.onProgress?.("WebRTC connection interrupted");
         if (this.disconnectedTimer) clearTimeout(this.disconnectedTimer);
         this.disconnectedTimer = setTimeout(() => {
           this.disconnectedTimer = null;
-          if (!this.closed && this.peer?.connectionState === "disconnected")
+          if (!this.closed && this.peer?.connectionState === "disconnected") {
             this.fail(new Error("WebRTC connectivity was lost; reconnecting."));
+          }
         }, 5000);
       } else if (this.peer.connectionState === "connected") {
         if (this.disconnectedTimer) clearTimeout(this.disconnectedTimer);
         this.disconnectedTimer = null;
         this.options.onProgress?.(
-          `Connected over ${this.transportType === "webtransport" ? "QUIC (WebTransport, ACIP encrypted)" : "WebRTC (DTLS encrypted)"}`,
+          `Connected over ${
+            this.transportType === "webtransport" ? "QUIC (WebTransport, ACIP encrypted)" : "WebRTC (DTLS encrypted)"
+          }`,
         );
       }
     };
@@ -435,8 +434,9 @@ export class WebRTCSession implements ClientSession {
               type: "receive-transport-packet",
               packet: bytes,
             });
-            if (parsed.code || !parsed.packet)
+            if (parsed.code || !parsed.packet) {
               throw new Error(`Peer packet parsing failed (${parsed.code})`);
+            }
             const packet = parsed.packet;
             if (packet.type === PacketType.ERROR_MESSAGE) {
               const action = presentRemoteError(bytes.slice(22));
@@ -444,19 +444,19 @@ export class WebRTCSession implements ClientSession {
                 this.fail(
                   action === RemoteErrorAction.Stop
                     ? new SessionRejectedError(
-                        "Remote peer rejected the session",
-                      )
+                      "Remote peer rejected the session",
+                    )
                     : new Error("Remote peer requested reconnection"),
                 );
               }
               return;
             }
-            if (packet.type === PacketType.PING)
+            if (packet.type === PacketType.PING) {
               this.sendPacket(PacketType.PONG, bytes.slice(22));
-            else {
+            } else {
               if (packet.type === PacketType.ASCII_FRAME) {
                 receivedAsciiFrames++;
-                if (receivedAsciiFrames % 60 === 0)
+                if (receivedAsciiFrames % 60 === 0) {
                   console.info(
                     "[WebRTCSession] ASCII_FRAME dispatch",
                     JSON.stringify({
@@ -465,6 +465,7 @@ export class WebRTCSession implements ClientSession {
                       payloadBytes: bytes.length - 22,
                     }),
                   );
+                }
               }
               // Do not send browser capabilities at DataChannel open: the
               // native host may still be replacing its peer-manager
@@ -475,10 +476,11 @@ export class WebRTCSession implements ClientSession {
               // channel and protocol callback are ready, so do not leave
               // the browser stuck in the connection timeout.
               if (
-                packet.type === PacketType.SERVER_STATE ||
-                packet.type === PacketType.ASCII_FRAME
-              )
+                packet.type === PacketType.SERVER_STATE
+                || packet.type === PacketType.ASCII_FRAME
+              ) {
                 this.completeConnection();
+              }
               this.packetCallback?.(packet, bytes.slice(22));
             }
           } catch (error) {
@@ -497,14 +499,16 @@ export class WebRTCSession implements ClientSession {
     channel.onclose = () => {
       if (this.closed) return;
       if (this.everConnected) this.waitForSuccessor();
-      else
+      else {
         this.fail(new Error("WebRTC data channel closed during negotiation."));
+      }
     };
     channel.onerror = () => {
       if (this.closed) return;
       if (this.everConnected) this.waitForSuccessor();
-      else
+      else {
         this.fail(new Error("WebRTC data channel failed during negotiation."));
+      }
     };
     const offer = await this.peer.createOffer();
     await this.peer.setLocalDescription(offer);
@@ -555,9 +559,7 @@ export class WebRTCSession implements ClientSession {
         this.joined,
         handoff ?? undefined,
       );
-      this.promoted.onPacketReceived((packet, payload) =>
-        this.packetCallback?.(packet, payload),
-      );
+      this.promoted.onPacketReceived((packet, payload) => this.packetCallback?.(packet, payload));
       this.promoted.onStateChange((state) => this.setState(state));
       this.setState(this.promoted.getState());
     } else await this.connectPeer();
@@ -598,10 +600,10 @@ export class WebRTCSession implements ClientSession {
   }
   getBufferedAmount(): number {
     return (
-      this.quic?.getBufferedAmount() ??
-      this.promoted?.getBufferedAmount() ??
-      (this.bridge?.getBufferedAmount() ?? 0) +
-        (this.outbound?.snapshot().applicationBytes ?? 0)
+      this.quic?.getBufferedAmount()
+        ?? this.promoted?.getBufferedAmount()
+        ?? (this.bridge?.getBufferedAmount() ?? 0)
+          + (this.outbound?.snapshot().applicationBytes ?? 0)
     );
   }
 
@@ -618,10 +620,10 @@ export class WebRTCSession implements ClientSession {
   }
   needsKeyframe(type: number): boolean {
     return (
-      this.quic?.needsKeyframe(type) ??
-      this.promoted?.needsKeyframe(type) ??
-      this.outbound?.needsKeyframe(type) ??
-      true
+      this.quic?.needsKeyframe(type)
+        ?? this.promoted?.needsKeyframe(type)
+        ?? this.outbound?.needsKeyframe(type)
+        ?? true
     );
   }
   sendPacket(type: number, payload: Uint8Array): void {
@@ -633,9 +635,10 @@ export class WebRTCSession implements ClientSession {
       this.promoted.sendPacket(type, payload);
       return;
     }
-    if (!this.bridge || this.state !== ConnectionState.CONNECTED)
+    if (!this.bridge || this.state !== ConnectionState.CONNECTED) {
       throw new Error("WebRTC is not connected");
-    if (!this.outbound)
+    }
+    if (!this.outbound) {
       this.outbound = new OutboundQueue(
         () => this.bridge?.getBufferedAmount() ?? 0,
         (packet) => this.securitySession!.sendPacket(packet),
@@ -647,6 +650,7 @@ export class WebRTCSession implements ClientSession {
           this.waitForSuccessor();
         },
       );
+    }
     const serialized = processClientEvent({
       type: "send-packet",
       packetType: type,
@@ -654,17 +658,19 @@ export class WebRTCSession implements ClientSession {
       clientId: 0,
       encrypt: false,
     });
-    if (serialized.code || !serialized.bytes)
+    if (serialized.code || !serialized.bytes) {
       throw new Error(`Packet serialization failed (${serialized.code})`);
+    }
     const admission = this.outbound.submit(serialized.bytes);
     if (
-      admission === "congested" &&
-      type !== PacketType.IMAGE_FRAME &&
-      type !== PacketType.ASCII_FRAME &&
-      type !== PacketType.IMAGE_FRAME_H264 &&
-      type !== PacketType.IMAGE_FRAME_H265
-    )
+      admission === "congested"
+      && type !== PacketType.IMAGE_FRAME
+      && type !== PacketType.ASCII_FRAME
+      && type !== PacketType.IMAGE_FRAME_H264
+      && type !== PacketType.IMAGE_FRAME_H265
+    ) {
       throw new Error("Reliable outbound queue is congested");
+    }
   }
   onStateChange(callback: (state: ConnectionState) => void): void {
     this.stateCallback = callback;

@@ -4,32 +4,32 @@
 #define TUI_STATS_FOOTER_BUFFER_SIZE 160
 #define TUI_STATS_TEXT_BUFFER_SIZE 4096
 
-#include <ascii-chat/ui/layout.h>
-#include <ascii-chat/ui/text.h>
-#include <ascii-chat/util/string.h>
-#include <ascii-chat/ui/table.h>
-#include <ascii-chat/otel.h>
-#include <ascii-chat/stats/runtime.h>
-#include <libplatform/atomic.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/shutdown.h>
+#include <ascii-chat/log/search.h>
+#include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/otel.h>
+#include <ascii-chat/stats/runtime.h>
+#include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/input.h>
+#include <ascii-chat/tui/terminal_screen.h>
+#include <ascii-chat/ui/frame_buffer.h>
+#include <ascii-chat/ui/layout.h>
+#include <ascii-chat/ui/table.h>
+#include <ascii-chat/ui/text.h>
+#include <ascii-chat/util/string.h>
+#include <ascii-chat/util/time.h>
+#include <ctype.h>
+#include <libplatform/atomic.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
 #include <libplatform/thread.h>
-#include <ascii-chat/tui/controller.h>
-#include <ascii-chat/tui/input.h>
-#include <ascii-chat/ui/frame_buffer.h>
-#include <ascii-chat/tui/terminal_screen.h>
-#include <ascii-chat/log/search.h>
-#include <ascii-chat/network/packet/packet.h>
-#include <ascii-chat/util/time.h>
+#include <math.h>
+#include <options/options.h>
 #include <stdarg.h>
 #include <stdio.h>
-#include <math.h>
-#include <ctype.h>
 #include <stdlib.h>
-#include <options/options.h>
 #include <string.h>
 
 #include <ascii-chat/tui/stats.h>
@@ -65,9 +65,10 @@ typedef struct {
   const stats_view_t *view;
   char text[TUI_STATS_TEXT_BUFFER_SIZE];
   /**
-   * @brief When code needs to work with stats table context, it keeps `view` here instead of scattering it across
-   * globals. Initialization establishes the handles and sizes; teardown must release any allocation, lock, thread, or
-   * callback context recorded in those fields.
+   * @brief When code needs to work with stats table context, it keeps `view`
+   * here instead of scattering it across globals. Initialization establishes
+   * the handles and sizes; teardown must release any allocation, lock, thread,
+   * or callback context recorded in those fields.
    */
 } stats_table_context_t;
 static void stats_cells(size_t row, const char **cells, size_t count, void *data) {

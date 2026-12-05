@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>ice_candidate_t(3)</title>
   </head>
@@ -109,8 +109,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Single ICE candidate for connectivity.</p>
         <p class="Pp">
@@ -121,8 +120,7 @@
         <section class="Ss">
           <h2 class="Ss" id="String_Format_(attribute_line)">
             <a class="permalink" href="#String_Format_(attribute_line)"
-              >String Format (attribute line)</a
-            >
+            >String Format (attribute line)</a>
           </h2>
           <pre>
 a=candidate:foundation 1 udp priority 192.168.1.100 12345 typ host
@@ -134,8 +132,7 @@ a=candidate:foundation 3 udp priority 198.51.100.7 3478 typ relay raddr 203.0.11
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
           <a class="permalink" href="#Field_Documentation"
-            >Field Documentation</a
-          >
+          >Field Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> ice_candidate_t::component_id</h2>
@@ -149,8 +146,7 @@ a=candidate:foundation 3 udp priority 198.51.100.7 3478 typ relay raddr 203.0.11
         <section class="Ss">
           <h2 class="Ss" id="char_ice_candidate_t::extensions_256_">
             <a class="permalink" href="#char_ice_candidate_t::extensions_256_"
-              >char ice_candidate_t::extensions[256]</a
-            >
+            >char ice_candidate_t::extensions[256]</a>
           </h2>
           <p class="Pp">
             Additional extensions (e.g., &quot;tcptype passive&quot;).
@@ -161,8 +157,7 @@ a=candidate:foundation 3 udp priority 198.51.100.7 3478 typ relay raddr 203.0.11
         <section class="Ss">
           <h2 class="Ss" id="char_ice_candidate_t::foundation_32_">
             <a class="permalink" href="#char_ice_candidate_t::foundation_32_"
-              >char ice_candidate_t::foundation[32]</a
-            >
+            >char ice_candidate_t::foundation[32]</a>
           </h2>
           <p class="Pp">Unique identifier for candidate (for pairing).</p>
           <p class="Pp">Definition at line <b>119</b> of file <b>ice.h</b>.</p>
@@ -174,8 +169,7 @@ a=candidate:foundation 3 udp priority 198.51.100.7 3478 typ relay raddr 203.0.11
         <section class="Ss">
           <h2 class="Ss" id="char_ice_candidate_t::ip_address_64_">
             <a class="permalink" href="#char_ice_candidate_t::ip_address_64_"
-              >char ice_candidate_t::ip_address[64]</a
-            >
+            >char ice_candidate_t::ip_address[64]</a>
           </h2>
           <p class="Pp">IP address (IPv4 or IPv6).</p>
           <p class="Pp">Definition at line <b>125</b> of file <b>ice.h</b>.</p>
@@ -209,8 +203,7 @@ a=candidate:foundation 3 udp priority 198.51.100.7 3478 typ relay raddr 203.0.11
         <section class="Ss">
           <h2 class="Ss" id="char_ice_candidate_t::raddr_64_">
             <a class="permalink" href="#char_ice_candidate_t::raddr_64_"
-              >char ice_candidate_t::raddr[64]</a
-            >
+            >char ice_candidate_t::raddr[64]</a>
           </h2>
           <p class="Pp">Related address (for srflx/prflx).</p>
           <p class="Pp">Definition at line <b>132</b> of file <b>ice.h</b>.</p>

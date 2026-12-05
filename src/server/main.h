@@ -3,14 +3,17 @@
  * @ingroup server_main
  * @brief ascii-chat Server Mode Entry Point Header
  *
- * This header exposes the server mode entry point for the unified binary architecture.
- * The unified binary dispatches to server_main() when invoked as `ascii-chat server`.
+ * This header exposes the server mode entry point for the unified binary
+ * architecture. The unified binary dispatches to server_main() when invoked as
+ * `ascii-chat server`.
  *
  * ## Unified Binary Architecture
  *
- * The ascii-chat application uses a single binary with multiple operating modes:
+ * The ascii-chat application uses a single binary with multiple operating
+ * modes:
  * - **ascii-chat server** - Run as server (multi-client connection manager)
- * - **ascii-chat client** - Run as client (connects to server, streams video/audio)
+ * - **ascii-chat client** - Run as client (connects to server, streams
+ * video/audio)
  *
  * This design provides several benefits:
  * - Simplified distribution (single binary to install)
@@ -22,7 +25,8 @@
  *
  * Each mode entry point (server_main, client_main) must:
  * - Accept no arguments: `int mode_main(void)`
- * - Options are already parsed by main dispatcher (available via global opt_* variables)
+ * - Options are already parsed by main dispatcher (available via global opt_*
+ * variables)
  * - Return 0 on success, non-zero error code on failure
  * - Perform mode-specific initialization and main loop
  * - Perform complete cleanup before returning
@@ -30,8 +34,9 @@
  * ## Implementation Notes
  *
  * The server_main() function is the original main() from src/server/main.c,
- * adapted to the new dispatcher pattern. Common initialization (options parsing,
- * logging setup, lock debugging) now happens in src/main.c before dispatch.
+ * adapted to the new dispatcher pattern. Common initialization (options
+ * parsing, logging setup, lock debugging) now happens in src/main.c before
+ * dispatch.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date 2025
@@ -40,20 +45,21 @@
 
 #pragma once
 
-#include <libplatform/atomic.h>
-#include <ascii-chat/network/rate_limit/rate_limit.h>
-#include <ascii-chat/network/connection.h>
-#include <ascii-chat/audio/mixer.h>
-#include <ascii-chat/crypto/key_types.h>
-#include "session/host.h"
-#include <options/options.h>
-#include "stats.h"
 #include "client.h"
 #include "session/h265/server.h"
+#include "session/host.h"
+#include "stats.h"
+#include <ascii-chat/audio/mixer.h>
+#include <ascii-chat/crypto/key_types.h>
+#include <ascii-chat/network/connection.h>
+#include <ascii-chat/network/rate_limit/rate_limit.h>
+#include <libplatform/atomic.h>
+#include <options/options.h>
 
 /* ============================================================================
  * Global Server State
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Global application exit flag (shared across all modes)
@@ -151,8 +157,8 @@ extern size_t g_num_whitelisted_clients;
  * @brief Server context - encapsulates all server state
  *
  * This structure holds all server-wide state that was previously stored in
- * global variables. It's passed to client handlers via network runtime callback context,
- * reducing global state and improving modularity.
+ * global variables. It's passed to client handlers via network runtime callback
+ * context, reducing global state and improving modularity.
  *
  * DESIGN RATIONALE:
  * =================
@@ -207,9 +213,10 @@ typedef struct server_context_t {
 } server_context_t;
 
 /**
- * @brief server context keeps the values that move through the subsystem: `network_server`, `rate_limiter`,
- * `client_manager`, `client_manager_rwlock`. Some members are pointers into caller- or subsystem-owned memory, so
- * lifetime follows the API that populated them rather than the struct copy itself.
+ * @brief server context keeps the values that move through the subsystem:
+ * `network_server`, `rate_limiter`, `client_manager`, `client_manager_rwlock`.
+ * Some members are pointers into caller- or subsystem-owned memory, so lifetime
+ * follows the API that populated them rather than the struct copy itself.
  * @brief Server mode entry point for unified binary
  *
  * This function implements the complete server lifecycle including:

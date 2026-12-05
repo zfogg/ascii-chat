@@ -10,19 +10,19 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define GPG_COLON_FIELD_CAPACITY 12
 
-#include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/crypto/gpg/export.h> // For gpg_get_public_key()
 #include <ascii-chat/crypto/gpg/gpg_keys.h>
 #include <ascii-chat/crypto/gpg/openpgp.h> // For openpgp_parse_armored_pubkey()
 #include <ascii-chat/crypto/keys_validation.h>
-#include <ascii-chat/common.h>
-#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/util/string.h>
 #include <libplatform/process.h>
-#include <ascii-chat/crypto/gpg/export.h> // For gpg_get_public_key()
 #include <sodium.h>
-#include <string.h>
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <time.h>
 
 // =============================================================================
@@ -35,7 +35,8 @@ asciichat_error_t parse_gpg_key(const char *gpg_key_id, public_key_t *key_out) {
     return ERROR_INVALID_PARAM;
   }
 
-  // Validate key ID format (must be 8, 16, or 40 hex characters, optionally with 0x prefix)
+  // Validate key ID format (must be 8, 16, or 40 hex characters, optionally
+  // with 0x prefix)
   // - 8 chars: short key ID (last 8 chars of fingerprint)
   // - 16 chars: long key ID (last 16 chars of fingerprint)
   // - 40 chars: full fingerprint
@@ -331,7 +332,8 @@ asciichat_error_t extract_gpg_key_comment(const char *gpg_key_text, char *commen
   }
 
   // TODO: Implement GPG key comment extraction
-  // This requires parsing the OpenPGP packet structure and extracting user ID packets
+  // This requires parsing the OpenPGP packet structure and extracting user ID
+  // packets
 
   // For now, use a generic comment
   SAFE_STRNCPY(comment_out, "GPG key", comment_size - 1);

@@ -3,8 +3,8 @@
  * @file tui/terminal_screen.c
  * @brief Reusable "fixed header + scrolling logs" terminal screen abstraction
  *
- * This module extracts the common rendering logic from splash.c and server_status.c
- * into a unified, testable abstraction.
+ * This module extracts the common rendering logic from splash.c and
+ * server_status.c into a unified, testable abstraction.
  *
  * Design:
  * - Callback-based architecture for header content generation
@@ -14,32 +14,32 @@
  * - Color scheme integration
  */
 
-#include <ascii-chat/tui/controller.h>
-#include "ascii-chat/tui/terminal_screen.h"
-#include "ascii-chat/ui/frame_buffer.h"
-#include "ascii-chat/log/search.h"
-#include <ascii-chat/session/session_log_buffer.h>
-#include "ascii-chat/util/display.h"
-#include "ascii-chat/util/time.h"
-#include <libplatform/system.h>
-#include <libplatform/compiler.h>
-#include <libplatform/system.h>
-#include <libplatform/terminal.h>
-#include <libplatform/keyboard.h>
-#include <libplatform/mutex.h>
+#include "ascii-chat/common.h"
 #include "ascii-chat/log/grep.h"
 #include "ascii-chat/log/log.h"
-#include <options/options.h>
-#include "ascii-chat/common.h"
-#include <libplatform/atomic.h>
+#include "ascii-chat/log/search.h"
+#include "ascii-chat/tui/terminal_screen.h"
+#include "ascii-chat/ui/frame_buffer.h"
+#include "ascii-chat/util/display.h"
+#include "ascii-chat/util/time.h"
 #include <ascii-chat/debug/named.h>
+#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/tui/controller.h>
+#include <errno.h>
+#include <libplatform/atomic.h>
+#include <libplatform/compiler.h>
+#include <libplatform/keyboard.h>
+#include <libplatform/mutex.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
+#include <limits.h>
+#include <options/options.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
-#include <stdbool.h>
-#include <errno.h>
-#include <limits.h>
 
-// Module-level static frame buffer (reused across renders to avoid malloc per frame)
+// Module-level static frame buffer (reused across renders to avoid malloc per
+// frame)
 static frame_buffer_t *g_frame_buf = NULL;
 
 // Cleanup never waits for terminal I/O. An active renderer retains ownership

@@ -1,8 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import {
-  OutboundQueue,
-  OUTBOUND_BUDGET,
-} from "../../src/network/OutboundQueue";
+import { OUTBOUND_BUDGET, OutboundQueue } from "../../src/network/OutboundQueue";
 
 const queues: OutboundQueue[] = [];
 afterEach(() => {
@@ -107,8 +104,9 @@ describe("plaintext outbound admission", () => {
   });
   it("bounds byte admission and preserves capacity for control and audio", () => {
     const f = fixture();
-    for (let stream = 0; stream < 100; stream++)
+    for (let stream = 0; stream < 100; stream++) {
       f.queue.submit(packet(3001, 100000, stream));
+    }
     expect(
       f.queue.snapshot().applicationBytes + f.queue.snapshot().backendBytes,
     ).toBeLessThanOrEqual(OUTBOUND_BUDGET);

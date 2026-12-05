@@ -8,7 +8,18 @@ Also checks redirected terminal calls produce no OSC title output.
 # Apply the shared test policy before importing helpers or starting native children.
 from pathlib import Path as _TestPath
 import sys as _test_sys
-_test_sys.path.insert(0, str(next(p for p in _TestPath(__file__).resolve().parents if (p / "tests" / "_environment.py").is_file()) / "tests"))
+
+_test_sys.path.insert(
+    0,
+    str(
+        next(
+            p
+            for p in _TestPath(__file__).resolve().parents
+            if (p / "tests" / "_environment.py").is_file()
+        )
+        / "tests"
+    ),
+)
 import _environment  # noqa: F401
 from ascii_chat_tests.process import hidden_console_options
 
@@ -26,8 +37,12 @@ def worker(path):
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
     library.platform_process_title_set.argtypes = [ctypes.c_char_p]
     library.platform_process_title_set.restype = ctypes.c_int
-    library.platform_process_title_set_args.argtypes = [ctypes.c_char_p, ctypes.c_int,
-                                                       ctypes.POINTER(ctypes.c_char_p), ctypes.c_int]
+    library.platform_process_title_set_args.argtypes = [
+        ctypes.c_char_p,
+        ctypes.c_int,
+        ctypes.POINTER(ctypes.c_char_p),
+        ctypes.c_int,
+    ]
     library.platform_process_title_set_args.restype = ctypes.c_int
     library.terminal_set_title.argtypes = [ctypes.c_char_p]
     library.terminal_set_title.restype = ctypes.c_int
@@ -50,7 +65,12 @@ def worker(path):
     ]
     for arguments, mode_index in cases:
         argv = (ctypes.c_char_p * len(arguments))(*arguments)
-        assert library.platform_process_title_set_args(b"server", len(arguments), argv, mode_index) == 0
+        assert (
+            library.platform_process_title_set_args(
+                b"server", len(arguments), argv, mode_index
+            )
+            == 0
+        )
         kernel.GetConsoleTitleA(title_buffer, len(title_buffer))
         assert title_buffer.value == original, title_buffer.value
         assert list(argv) == arguments
@@ -66,10 +86,15 @@ if __name__ == "__main__":
     if "--worker" in sys.argv:
         worker(Path(sys.argv[1]).resolve())
     else:
-        dll = Path(sys.argv[1] if len(sys.argv) > 1 else "build/bin/asciichat.dll").resolve()
-        result = subprocess.run([sys.executable, __file__, str(dll), "--worker"],
-                                **hidden_console_options(),
-                                capture_output=True, timeout=30)
+        dll = Path(
+            sys.argv[1] if len(sys.argv) > 1 else "build/bin/asciichat.dll"
+        ).resolve()
+        result = subprocess.run(
+            [sys.executable, __file__, str(dll), "--worker"],
+            **hidden_console_options(),
+            capture_output=True,
+            timeout=30,
+        )
         assert result.returncode == 0, (result.returncode, result.stdout, result.stderr)
         assert b"\x1b]0;" not in result.stdout, result.stdout
         assert b"\x1b]2;" not in result.stdout, result.stdout

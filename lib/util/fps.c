@@ -4,10 +4,10 @@
  * @ingroup common
  */
 
-#include <ascii-chat/util/fps.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/util/time.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/util/fps.h>
+#include <ascii-chat/util/time.h>
 
 /**
  * @brief Format and log FPS report in a single line
@@ -72,7 +72,8 @@ void fps_frame_ns(fps_t *tracker, uint64_t current_time_ns, const char *context)
   if (tracker->frame_count > 1 && frame_interval_ns > lag_threshold_ns) {
     const char *context_str = context ? context : "Frame";
 
-    // Convert to milliseconds for display (but calculations stay in nanoseconds)
+    // Convert to milliseconds for display (but calculations stay in
+    // nanoseconds)
     double late_ms = time_ns_to_us(frame_interval_ns - expected_interval_ns) / 1000.0;
     double expected_ms = time_ns_to_us(expected_interval_ns) / 1000.0;
     double actual_ms = time_ns_to_us(frame_interval_ns) / 1000.0;

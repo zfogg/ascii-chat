@@ -9,33 +9,34 @@
 #include <ascii-chat/otel.h>
 #include <ascii-chat/tui/notice.h>
 
-#include <ascii-chat/video/anim/controller.h>
-#include <ascii-chat/video/anim/test_pattern.h>
-#include <ascii-chat/media/source.h>
-#include <ascii-chat/media/ffmpeg_decoder.h>
-#include <ascii-chat/media/yt_dlp.h>
-#include <ascii-chat/video/webcam/webcam.h>
-#include <ascii-chat/video/rgba/image.h>
-#include <options/options.h>
-#include <ascii-chat/audio/audio.h>
-#include <ascii-chat/log/log.h>
 #include <ascii-chat/asciichat_errno.h>
-#include <libplatform/compiler.h>
-#include <libplatform/system.h>
-#include <util/string.h>
-#include <libplatform/terminal.h>
+#include <ascii-chat/audio/audio.h>
 #include <ascii-chat/common/buffer_sizes.h>
 #include <ascii-chat/common/limits.h>
-#include <ascii-chat/util/time.h>
 #include <ascii-chat/debug/named.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/media/ffmpeg_decoder.h>
+#include <ascii-chat/media/source.h>
+#include <ascii-chat/media/yt_dlp.h>
+#include <ascii-chat/util/time.h>
+#include <ascii-chat/video/anim/controller.h>
+#include <ascii-chat/video/anim/test_pattern.h>
+#include <ascii-chat/video/rgba/image.h>
+#include <ascii-chat/video/webcam/webcam.h>
+#include <errno.h>
+#include <libplatform/compiler.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
+#include <limits.h>
+#include <options/options.h>
 #include <stdlib.h>
 #include <string.h>
-#include <errno.h>
-#include <limits.h>
+#include <util/string.h>
 
 /* ============================================================================
  * Media Source Structure
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Media source for video and audio capture
@@ -57,7 +58,8 @@ struct media_source_t {
   // FFmpeg decoders (for FILE and STDIN types)
   ffmpeg_decoder_t *video_decoder; ///< Video decoder (separate or shared with audio)
   ffmpeg_decoder_t *audio_decoder; ///< Audio decoder (separate or shared with video)
-  bool is_shared_decoder;          ///< True if both streams share same decoder (YouTube URLs)
+  bool is_shared_decoder;          ///< True if both streams share same decoder (YouTube
+                                   ///< URLs)
 
   // Thread synchronization
   mutex_t decoder_mutex; ///< Protects shared decoder access (YouTube URLs)
@@ -76,7 +78,8 @@ struct media_source_t {
 
 /* ============================================================================
  * Stream Type Detection
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Check if URL has FFmpeg-native file extension
@@ -206,7 +209,8 @@ static asciichat_error_t media_source_resolve_url(const char *url, const char *y
 
 /* ============================================================================
  * Media Source Lifecycle
- * ============================================================================ */
+ * ============================================================================
+ */
 
 media_source_t *media_source_create(media_source_type_t type, const char *path) {
   return media_source_create_interruptible(type, path, NULL, NULL);
@@ -260,7 +264,8 @@ media_source_t *media_source_create_interruptible(media_source_type_t type, cons
       mutex_destroy(&source->decoder_mutex);
       SAFE_FREE(source);
 
-      // Add media-level context while preserving the webcam failure as its cause.
+      // Add media-level context while preserving the webcam failure as its
+      // cause.
       if (webcam_error == ERROR_WEBCAM_IN_USE) {
         SET_ERRNO(ERROR_WEBCAM_IN_USE, "Webcam device %u is in use", index);
       } else {
@@ -365,7 +370,8 @@ media_source_t *media_source_create_interruptible(media_source_type_t type, cons
     source->is_shared_decoder = false;
 
     ASSERT_NO_ERRNO_SINCE(decoder_scope);
-    // yt-dlp emits selected formats in selector order, which may be audio first.
+    // yt-dlp emits selected formats in selector order, which may be audio
+    // first.
     if (resolved_audio_url[0] && !ffmpeg_decoder_has_video(source->video_decoder) && ffmpeg_decoder_has_video(source->audio_decoder) && ffmpeg_decoder_has_audio(source->video_decoder)) {
       ffmpeg_decoder_t *audio = source->video_decoder;
       source->video_decoder = source->audio_decoder;
@@ -387,7 +393,8 @@ media_source_t *media_source_create_interruptible(media_source_type_t type, cons
     }
     ASSERT_NO_ERRNO_SINCE(prefetch_scope);
     errno_scope_end(prefetch_scope, ASCIICHAT_ERRNO_HANDLED);
-    // Both decoders succeeded: failed extraction/prefetch attempts are resolved.
+    // Both decoders succeeded: failed extraction/prefetch attempts are
+    // resolved.
     errno_scope_end(media_scope, ASCIICHAT_ERRNO_DISMISSED);
     ASSERT_NO_ERRNO_SINCE(media_scope);
     log_debug("Media source: URL resolved to stream (separate video/audio decoders)");
@@ -527,7 +534,8 @@ void media_source_destroy(media_source_t *source) {
 
 /* ============================================================================
  * Video Operations
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static image_t *read_test_pattern(media_source_t *source) {
   int width = GET_OPTION(width), height = GET_OPTION(height);
@@ -581,7 +589,8 @@ image_t *media_source_read_video(media_source_t *source) {
 
   if (source->audio_only && media_source_at_end(source))
     return NULL;
-  // Audio visualizations replace the image at display time and need only a frame clock.
+  // Audio visualizations replace the image at display time and need only a
+  // frame clock.
   if ((source->audio_only && GET_OPTION(test_pattern)) || ((source->audio_only || source->type == MEDIA_SOURCE_WEBCAM) && (GET_OPTION(waveform) || GET_OPTION(fft))))
     return read_test_pattern(source);
   if ((source->audio_only || source->type == MEDIA_SOURCE_WEBCAM) && !source->webcam_ctx) {
@@ -609,7 +618,8 @@ image_t *media_source_read_video(media_source_t *source) {
       return NULL;
     }
 
-    // Lock shared decoder if YouTube URL (protect against concurrent audio thread access)
+    // Lock shared decoder if YouTube URL (protect against concurrent audio
+    // thread access)
     if (source->is_shared_decoder) {
       mutex_lock(&source->decoder_mutex);
     }
@@ -639,7 +649,8 @@ image_t *media_source_read_video(media_source_t *source) {
         double max_read_ms = (double)max_read_time_ns / NS_PER_MS;
         double null_rate = (double)null_frame_count * 100.0 / (double)total_attempts;
         log_debug_every(3 * US_PER_SEC_INT,
-                        "FRAME_STATS[%lu]: avg_read=%.2f ms, max_read=%.2f ms, null_rate=%.1f%% "
+                        "FRAME_STATS[%lu]: avg_read=%.2f ms, max_read=%.2f ms, "
+                        "null_rate=%.1f%% "
                         "(%lu null/%lu attempts)",
                         successful_frames, avg_read_ms, max_read_ms, null_rate, null_frame_count, total_attempts);
       }
@@ -692,7 +703,8 @@ bool media_source_has_video(media_source_t *source) {
 
 /* ============================================================================
  * Audio Operations
- * ============================================================================ */
+ * ============================================================================
+ */
 
 size_t media_source_read_audio(media_source_t *source, float *buffer, size_t num_samples) {
   ASCII_OTEL_SCOPE(MEDIA_SOURCE_READ_AUDIO);
@@ -728,7 +740,8 @@ size_t media_source_read_audio(media_source_t *source, float *buffer, size_t num
       return 0;
     }
 
-    // Lock shared decoder if YouTube URL (protect against concurrent video thread access)
+    // Lock shared decoder if YouTube URL (protect against concurrent video
+    // thread access)
     if (source->is_shared_decoder) {
       mutex_lock(&source->decoder_mutex);
     }
@@ -792,7 +805,8 @@ bool media_source_has_audio(media_source_t *source) {
 
 /* ============================================================================
  * Playback Control
- * ============================================================================ */
+ * ============================================================================
+ */
 
 void media_source_set_loop(media_source_t *source, bool loop) {
   if (!source) {
@@ -850,7 +864,8 @@ asciichat_error_t media_source_rewind(media_source_t *source) {
       return ERROR_INVALID_PARAM;
     }
 
-    // Lock shared decoder if YouTube URL (protect against concurrent thread access)
+    // Lock shared decoder if YouTube URL (protect against concurrent thread
+    // access)
     if (source->is_shared_decoder) {
       mutex_lock(&source->decoder_mutex);
     }
@@ -911,8 +926,9 @@ asciichat_error_t media_source_seek(media_source_t *source, double timestamp_sec
 
   asciichat_error_t result = ASCIICHAT_OK;
 
-  // Clear audio playback buffer BEFORE seeking to prevent old audio from being queued
-  // This ensures fresh audio starts playing immediately after seek completes
+  // Clear audio playback buffer BEFORE seeking to prevent old audio from being
+  // queued This ensures fresh audio starts playing immediately after seek
+  // completes
   if (source->audio_ctx) {
     audio_context_t *audio_ctx = (audio_context_t *)source->audio_ctx;
     if (audio_ctx->playback_buffer) {
@@ -959,7 +975,8 @@ asciichat_error_t media_source_seek(media_source_t *source, double timestamp_sec
     }
   }
 
-  // Prefetch thread automatically resumes when seeking_in_progress is cleared and signaled
+  // Prefetch thread automatically resumes when seeking_in_progress is cleared
+  // and signaled
 
   return result;
 }
@@ -1037,7 +1054,8 @@ double media_source_get_video_fps(media_source_t *source) {
 
 /* ============================================================================
  * Pause/Resume Control
- * ============================================================================ */
+ * ============================================================================
+ */
 
 void media_source_pause(media_source_t *source) {
   if (!source) {
@@ -1085,7 +1103,8 @@ void media_source_set_exit_callback(media_source_t *source, bool (*should_exit_c
     ffmpeg_decoder_set_exit_callback(source->video_decoder, should_exit_callback, user_data);
   }
 
-  // Set exit callback on audio decoder if present (only if different from video decoder)
+  // Set exit callback on audio decoder if present (only if different from video
+  // decoder)
   if (source->audio_decoder && source->audio_decoder != source->video_decoder) {
     ffmpeg_decoder_set_exit_callback(source->audio_decoder, should_exit_callback, user_data);
   }

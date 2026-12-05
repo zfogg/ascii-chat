@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>pcre2.c(3)</title>
   </head>
@@ -124,14 +124,12 @@
             **owner)
             <br />
             pcre2_code * <b>asciichat_pcre2_singleton_get_code</b> (<b
-              >pcre2_singleton_t</b
-            >
+            >pcre2_singleton_t</b>
             *singleton)
             <br />
             Get the compiled pcre2_code from a singleton handle. <b>bool</b>
             <b>asciichat_pcre2_singleton_is_initialized</b> (<b
-              >pcre2_singleton_t</b
-            >
+            >pcre2_singleton_t</b>
             *singleton)
             <br />
             Check if a singleton was successfully initialized. void
@@ -174,8 +172,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           Centralized PCRE2 singleton pattern for efficient regex compilation.
@@ -187,16 +184,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_UTIL_PCRE2_TEMP_BUFFER_SIZE___64">
             <a
               class="permalink"
               href="#_define_UTIL_PCRE2_TEMP_BUFFER_SIZE___64"
-              >#define UTIL_PCRE2_TEMP_BUFFER_SIZE 64</a
-            >
+            >#define UTIL_PCRE2_TEMP_BUFFER_SIZE 64</a>
           </h2>
           <p class="Pp">Definition at line <b>8</b> of file <b>pcre2.c</b>.</p>
           <p class="Pp">
@@ -207,14 +202,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_">
-            <a class="permalink" href="#typedef_struct_"
-              >typedef struct <b>pcre2_singleton</b> <b>pcre2_singleton_t</b></a
-            >
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >pcre2_singleton</b> <b>pcre2_singleton_t</b></a>
           </h2>
           <p class="Pp">
             Represents a thread-safe compiled PCRE2 regex singleton. Opaque
@@ -238,16 +231,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_asciichat_pcre2_cleanup_all_(void_)">
             <a
               class="permalink"
               href="#void_asciichat_pcre2_cleanup_all_(void_)"
-              >void asciichat_pcre2_cleanup_all (void )</a
-            >
+            >void asciichat_pcre2_cleanup_all (void )</a>
           </h2>
           <p class="Pp">
             Free all PCRE2 singletons in the global registry. Free all PCRE2
@@ -314,9 +305,8 @@
             <a
               class="permalink"
               href="#pcre2_code_*_asciichat_pcre2_compile_(const_char_*_pattern,_"
-              >pcre2_code * asciichat_pcre2_compile (const char * pattern,
-              <b>uint32_t</b> flags)</a
-            >
+            >pcre2_code * asciichat_pcre2_compile (const char * pattern,
+              <b>uint32_t</b> flags)</a>
           </h2>
           <p class="Pp">
             Compile and cache a PCRE2 regex pattern with thread-safe singleton
@@ -408,9 +398,8 @@ void init_validators() {
             <a
               class="permalink"
               href="#char_*_asciichat_pcre2_extract_group_(pcre2_match_data_*_match_data,_int_group_num,_const_char_*_subject)"
-              >char * asciichat_pcre2_extract_group (pcre2_match_data *
-              match_data, int group_num, const char * subject)</a
-            >
+            >char * asciichat_pcre2_extract_group (pcre2_match_data *
+              match_data, int group_num, const char * subject)</a>
           </h2>
           <p class="Pp">
             Extract numbered capture group as allocated string. Extracts a
@@ -491,10 +480,9 @@ if (foundation) {
             <a
               class="permalink"
               href="#const_char_*_asciichat_pcre2_extract_group_ptr_(pcre2_match_data_*_match_data,_int_group_num,_const_char_*_subject,_size_t_*_out_len)"
-              >const char * asciichat_pcre2_extract_group_ptr (pcre2_match_data
-              * match_data, int group_num, const char * subject, size_t *
-              out_len)</a
-            >
+            >const char * asciichat_pcre2_extract_group_ptr (pcre2_match_data *
+              match_data, int group_num, const char * subject, size_t *
+              out_len)</a>
           </h2>
           <p class="Pp">
             Extract numbered capture group as pointer into subject
@@ -651,10 +639,9 @@ if (asciichat_pcre2_extract_group_ulong(match_data, 2, line, &amp;component_id))
             <a
               class="permalink"
               href="#char_*_asciichat_pcre2_extract_named_group_(pcre2_code_*_regex,_pcre2_match_data_*_match_data,_const_char_*_group_name,_const_char_*_subject)"
-              >char * asciichat_pcre2_extract_named_group (pcre2_code * regex,
+            >char * asciichat_pcre2_extract_named_group (pcre2_code * regex,
               pcre2_match_data * match_data, const char * group_name, const char
-              * subject)</a
-            >
+              * subject)</a>
           </h2>
           <p class="Pp">
             Extract named substring from PCRE2 match data. Extracts a named
@@ -777,11 +764,10 @@ pcre2_match_data_free(match_data);
             <a
               class="permalink"
               href="#int_asciichat_pcre2_match_(const_pcre2_code_*_code,_PCRE2_SPTR_subject,_PCRE2_SIZE_length,_PCRE2_SIZE_startoffset,_"
-              >int asciichat_pcre2_match (const pcre2_code * code, PCRE2_SPTR
+            >int asciichat_pcre2_match (const pcre2_code * code, PCRE2_SPTR
               subject, PCRE2_SIZE length, PCRE2_SIZE startoffset,
               <b>uint32_t</b> options, pcre2_match_data * match_data,
-              pcre2_match_context * context)</a
-            >
+              pcre2_match_context * context)</a>
           </h2>
           <p class="Pp">
             Match with the JIT fast path, using the interpreter when JIT is
@@ -912,9 +898,8 @@ pcre2_match_data_free(match_data);
         <section class="Ss">
           <h2 class="Ss" id="void_asciichat_pcre2_singleton_free_(">
             <a class="permalink" href="#void_asciichat_pcre2_singleton_free_("
-              >void asciichat_pcre2_singleton_free (<b>pcre2_singleton_t</b> *
-              singleton)</a
-            >
+            >void asciichat_pcre2_singleton_free (<b>pcre2_singleton_t</b> *
+              singleton)</a>
           </h2>
           <p class="Pp">
             Free a PCRE2 singleton and its resources. Frees the compiled regex
@@ -983,11 +968,9 @@ pcre2_match_data_free(match_data);
             <a
               class="permalink"
               href="#pcre2_code_*_asciichat_pcre2_singleton_get_code_("
-              >pcre2_code * asciichat_pcre2_singleton_get_code (<b
-                >pcre2_singleton_t</b
-              >
-              * singleton)</a
-            >
+            >pcre2_code * asciichat_pcre2_singleton_get_code (<b
+              >pcre2_singleton_t</b>
+              * singleton)</a>
           </h2>
           <p class="Pp">
             Get the compiled pcre2_code from a singleton handle. Lazily compiles
@@ -1115,8 +1098,7 @@ pcre2_match_data_free(match_data);
         <section class="Ss">
           <h2 class="Ss">
             <b>bool</b> asciichat_pcre2_singleton_is_initialized (<b
-              >pcre2_singleton_t</b
-            >
+            >pcre2_singleton_t</b>
             * singleton)
           </h2>
           <p class="Pp">Check if a singleton was successfully initialized.</p>

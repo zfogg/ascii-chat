@@ -31,10 +31,10 @@
  * @date December 2025
  */
 
-#include <stdint.h>
+#include <limits.h>
 #include <stdbool.h>
 #include <stddef.h>
-#include <limits.h>
+#include <stdint.h>
 #include <string.h>
 
 #ifdef __cplusplus
@@ -158,7 +158,8 @@ static inline void bytes_write_u32_unaligned(void *ptr, uint32_t value) {
  * @endcode
  */
 static inline uint32_t read_u32_be(const uint8_t *ptr) {
-  return ((uint32_t)ptr[0] << 24) | ((uint32_t)ptr[1] << 16) | ((uint32_t)ptr[2] << 8) | (uint32_t)ptr[3];
+  return ((uint32_t)ptr[0] << 24) | ((uint32_t)ptr[1] << 16) |
+         ((uint32_t)ptr[2] << 8) | (uint32_t)ptr[3];
 }
 
 /**
@@ -167,7 +168,8 @@ static inline uint32_t read_u32_be(const uint8_t *ptr) {
  * @param value 32-bit value in host byte order
  *
  * Writes a 32-bit integer to memory in big-endian (network byte order).
- * Used for constructing SSH agent protocol messages and other network protocols.
+ * Used for constructing SSH agent protocol messages and other network
+ * protocols.
  *
  * @par Example
  * @code

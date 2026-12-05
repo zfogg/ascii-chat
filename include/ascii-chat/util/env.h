@@ -23,14 +23,16 @@ extern "C" {
  * - "password" -> returns "password", sets env to ""
  * - "y;" -> returns "y", sets env to ""
  *
- * @param response_out Buffer to store the popped response (must be at least 256 bytes)
+ * @param response_out Buffer to store the popped response (must be at least 256
+ * bytes)
  * @param response_size Size of response_out buffer
  * @return true if a response was successfully popped, false otherwise
  */
 bool env_pop_prompt_response(char *response_out, size_t response_size);
 
 /**
- * @brief Check if ASCII_CHAT_QUESTION_PROMPT_RESPONSE has any responses available
+ * @brief Check if ASCII_CHAT_QUESTION_PROMPT_RESPONSE has any responses
+ * available
  *
  * @return true if at least one response is available, false otherwise
  */

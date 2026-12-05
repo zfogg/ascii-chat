@@ -1,6 +1,6 @@
-import { NotFound, Footer } from "@ascii-chat/shared/components";
-import { ACDSHead, Header } from "../components";
+import { Footer, NotFound } from "@ascii-chat/shared/components";
 import { SITES } from "@ascii-chat/shared/utils";
+import { ACDSHead, Header } from "../components";
 
 function NotFoundPage() {
   const handleLinkClick = (url: string, text: string) => {
@@ -82,8 +82,7 @@ function NotFoundPage() {
             handleLinkClick(
               `https://github.com/zfogg/ascii-chat/commit/${__COMMIT_SHA__}`,
               "Commit SHA",
-            )
-          }
+            )}
           extraLine="ascii-chat Discovery Service"
         />
       </div>

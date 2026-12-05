@@ -13,8 +13,7 @@ export default function NATTraversalSection() {
           UPnP & NAT-PMP
         </Heading>
         <p className="docs-paragraph">
-          Works on ~70% of home routers. Automatic port forwarding enables
-          direct TCP connections (lowest latency).
+          Works on ~70% of home routers. Automatic port forwarding enables direct TCP connections (lowest latency).
         </p>
       </div>
 
@@ -27,8 +26,7 @@ export default function NATTraversalSection() {
           <br />
           <strong>ICE:</strong> Negotiates P2P connections through NAT
           <br />
-          <strong>TURN:</strong> Relay fallback (works in 99% of networks,
-          slightly higher latency)
+          <strong>TURN:</strong> Relay fallback (works in 99% of networks, slightly higher latency)
         </p>
       </div>
 
@@ -37,9 +35,7 @@ export default function NATTraversalSection() {
           3-Stage Connection Fallback
         </Heading>
         <CodeBlock language="bash">
-          {
-            "1. Direct TCP         → 3s timeout  (if server has public IP)\n2. WebRTC + STUN      → 8s timeout  (NAT hole-punching)\n3. WebRTC + TURN      → 15s timeout (relay, always works)\n\nTotal time to first connection: up to 26 seconds worst case\nTypical home networks: 1-2 seconds (direct or UPnP)"
-          }
+          {"1. Direct TCP         → 3s timeout  (if server has public IP)\n2. WebRTC + STUN      → 8s timeout  (NAT hole-punching)\n3. WebRTC + TURN      → 15s timeout (relay, always works)\n\nTotal time to first connection: up to 26 seconds worst case\nTypical home networks: 1-2 seconds (direct or UPnP)"}
         </CodeBlock>
       </div>
     </section>

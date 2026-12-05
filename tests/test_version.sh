@@ -14,40 +14,40 @@ FAIL=0
 chmod +x "$SCRIPT" 2>/dev/null || true
 
 test_version() {
-    local tag="$1"
-    local args="$2"
+	local tag="$1"
+	local args="$2"
 
-    local tmpdir=$(mktemp -d)
-    cd "$tmpdir"
-    git init -q >/dev/null 2>&1
-    git config user.email "test@example.com" 2>/dev/null
-    git config user.name "Test" 2>/dev/null
-    echo "x" > f 2>/dev/null
-    git add f 2>/dev/null
-    git commit -q -m "init" 2>/dev/null
-    [[ -n "$tag" ]] && git tag "$tag" 2>/dev/null
+	local tmpdir=$(mktemp -d)
+	cd "$tmpdir"
+	git init -q >/dev/null 2>&1
+	git config user.email "test@example.com" 2>/dev/null
+	git config user.name "Test" 2>/dev/null
+	echo "x" >f 2>/dev/null
+	git add f 2>/dev/null
+	git commit -q -m "init" 2>/dev/null
+	[[ -n "$tag" ]] && git tag "$tag" 2>/dev/null
 
-    bash "$SCRIPT" $args 2>&1
+	bash "$SCRIPT" $args 2>&1
 
-    cd - >/dev/null
-    rm -rf "$tmpdir"
+	cd - >/dev/null
+	rm -rf "$tmpdir"
 }
 
 check() {
-    local test_name="$1"
-    local expected="$2"
-    local tag="$3"
-    local args="$4"
+	local test_name="$1"
+	local expected="$2"
+	local tag="$3"
+	local args="$4"
 
-    local result=$(test_version "$tag" "$args")
+	local result=$(test_version "$tag" "$args")
 
-    if [[ "$result" == "$expected" ]]; then
-        echo -e "  ${GREEN}✓${NC} $test_name: $result"
-        ((PASS++))
-    else
-        echo -e "  ${RED}✗${NC} $test_name: expected '$expected', got '$result'"
-        ((FAIL++))
-    fi
+	if [[ "$result" == "$expected" ]]; then
+		echo -e "  ${GREEN}✓${NC} $test_name: $result"
+		((PASS++))
+	else
+		echo -e "  ${RED}✗${NC} $test_name: expected '$expected', got '$result'"
+		((FAIL++))
+	fi
 }
 
 echo "===== Testing scripts/version.sh ====="
@@ -122,20 +122,20 @@ echo ""
 echo "Test 8: Help output"
 result=$(test_version "" "--help" 2>&1)
 if [[ "$result" =~ "Usage:" ]]; then
-    echo -e "  ${GREEN}✓${NC} --help"
-    ((PASS++))
+	echo -e "  ${GREEN}✓${NC} --help"
+	((PASS++))
 else
-    echo -e "  ${RED}✗${NC} --help"
-    ((FAIL++))
+	echo -e "  ${RED}✗${NC} --help"
+	((FAIL++))
 fi
 
 result=$(test_version "" "-h" 2>&1)
 if [[ "$result" =~ "Usage:" ]]; then
-    echo -e "  ${GREEN}✓${NC} -h"
-    ((PASS++))
+	echo -e "  ${GREEN}✓${NC} -h"
+	((PASS++))
 else
-    echo -e "  ${RED}✗${NC} -h"
-    ((FAIL++))
+	echo -e "  ${RED}✗${NC} -h"
+	((FAIL++))
 fi
 echo ""
 
@@ -145,24 +145,24 @@ cd "$tmpdir"
 git init -q >/dev/null 2>&1
 git config user.email "test@example.com" 2>/dev/null
 git config user.name "Test" 2>/dev/null
-echo "x" > f 2>/dev/null
+echo "x" >f 2>/dev/null
 git add f 2>/dev/null
 git commit -q -m "init" 2>/dev/null
 
 if bash "$SCRIPT" --unknown >/dev/null 2>&1; then
-    echo -e "  ${RED}✗${NC} --unknown should fail"
-    ((FAIL++))
+	echo -e "  ${RED}✗${NC} --unknown should fail"
+	((FAIL++))
 else
-    echo -e "  ${GREEN}✓${NC} --unknown exits with error"
-    ((PASS++))
+	echo -e "  ${GREEN}✓${NC} --unknown exits with error"
+	((PASS++))
 fi
 
 if bash "$SCRIPT" --bad >/dev/null 2>&1; then
-    echo -e "  ${RED}✗${NC} --bad should fail"
-    ((FAIL++))
+	echo -e "  ${RED}✗${NC} --bad should fail"
+	((FAIL++))
 else
-    echo -e "  ${GREEN}✓${NC} --bad exits with error"
-    ((PASS++))
+	echo -e "  ${GREEN}✓${NC} --bad exits with error"
+	((PASS++))
 fi
 
 cd - >/dev/null
@@ -175,8 +175,8 @@ echo -e "Failed: ${RED}$FAIL${NC}"
 echo ""
 
 if [[ $FAIL -gt 0 ]]; then
-    exit 1
+	exit 1
 else
-    echo -e "${GREEN}✅ All tests passed!${NC}"
-    exit 0
+	echo -e "${GREEN}✅ All tests passed!${NC}"
+	exit 0
 fi

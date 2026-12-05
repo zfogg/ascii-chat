@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>query_tool(3)</title>
   </head>
@@ -73,8 +73,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           HTTP-based runtime variable inspection using external LLDB.
@@ -122,8 +121,7 @@ curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=client_count'
         <section class="Ss">
           <h2 class="Ss" id="Approaches_Considered">
             <a class="permalink" href="#Approaches_Considered"
-              >Approaches Considered</a
-            >
+            >Approaches Considered</a>
           </h2>
           <p class="Pp">Several implementation strategies were evaluated:</p>
           <p class="Pp"></p>
@@ -170,8 +168,7 @@ curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=client_count'
         <section class="Ss">
           <h2 class="Ss" id="Why_External_LLDB_Won">
             <a class="permalink" href="#Why_External_LLDB_Won"
-              >Why External LLDB Won</a
-            >
+            >Why External LLDB Won</a>
           </h2>
           <p class="Pp">The external LLDB approach was chosen because it:</p>
           <p class="Pp"></p>
@@ -313,15 +310,13 @@ curl -X POST 'localhost:9999/continue'</pre>
         <section class="Ss">
           <h2 class="Ss" id="Parameter_Examples">
             <a class="permalink" href="#Parameter_Examples"
-              >Parameter Examples</a
-            >
+            >Parameter Examples</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Basic_Query_(file,_line,_name)">
             <a class="permalink" href="#Basic_Query_(file,_line,_name)"
-              >Basic Query (file, line, name)</a
-            >
+            >Basic Query (file, line, name)</a>
           </h2>
           <p class="Pp">Query a simple variable at a specific location:</p>
           <p class="Pp"></p>
@@ -350,8 +345,7 @@ curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=client_count'
         <section class="Ss">
           <h2 class="Ss" id="Nested_Access_(struct">
             <a class="permalink" href="#Nested_Access_(struct"
-              >Nested Access (struct.member, ptr-&gt;field)</a
-            >
+            >Nested Access (struct.member, ptr-&gt;field)</a>
           </h2>
           <p class="Pp">Access struct members and pointer dereferences:</p>
           <p class="Pp"></p>
@@ -369,8 +363,7 @@ curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=server-&gt;cl
         <section class="Ss">
           <h2 class="Ss" id="Breakpoint_Mode_(&amp;break)">
             <a class="permalink" href="#Breakpoint_Mode_(&amp;break)"
-              >Breakpoint Mode (&amp;break)</a
-            >
+            >Breakpoint Mode (&amp;break)</a>
           </h2>
           <p class="Pp">
             Stop execution and stay stopped for interactive inspection:
@@ -408,8 +401,7 @@ curl -X POST 'localhost:9999/continue'</pre>
             <a
               class="permalink"
               href="#Struct_Expansion_(&amp;expand,_&amp;depth)"
-              >Struct Expansion (&amp;expand, &amp;depth)</a
-            >
+            >Struct Expansion (&amp;expand, &amp;depth)</a>
           </h2>
           <p class="Pp">Expand structs to see all members:</p>
           <p class="Pp"></p>
@@ -460,8 +452,7 @@ curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=config&amp;ex
         <section class="Ss">
           <h2 class="Ss" id="Custom_Timeout_(&amp;timeout)">
             <a class="permalink" href="#Custom_Timeout_(&amp;timeout)"
-              >Custom Timeout (&amp;timeout)</a
-            >
+            >Custom Timeout (&amp;timeout)</a>
           </h2>
           <p class="Pp">Adjust breakpoint wait timeout (default 5000ms):</p>
           <p class="Pp"></p>
@@ -486,8 +477,7 @@ curl 'localhost:9999/query?file=src/server.c&amp;line=500&amp;name=error_code&am
         <section class="Ss">
           <h2 class="Ss" id="Stack_Frame_Selection_(&amp;frame)">
             <a class="permalink" href="#Stack_Frame_Selection_(&amp;frame)"
-              >Stack Frame Selection (&amp;frame)</a
-            >
+            >Stack Frame Selection (&amp;frame)</a>
           </h2>
           <p class="Pp">Query variables from caller's stack frame:</p>
           <p class="Pp"></p>
@@ -504,8 +494,7 @@ curl 'localhost:9999/query?name=request&amp;frame=handle_client'</pre>
         <section class="Ss">
           <h2 class="Ss" id="Combined_Parameters">
             <a class="permalink" href="#Combined_Parameters"
-              >Combined Parameters</a
-            >
+            >Combined Parameters</a>
           </h2>
           <p class="Pp">Parameters can be combined for complex queries:</p>
           <p class="Pp"></p>
@@ -556,8 +545,7 @@ curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=options'</pre
         <section class="Ss">
           <h2 class="Ss" id="Auto-Spawn_Mode_(Recommended)">
             <a class="permalink" href="#Auto-Spawn_Mode_(Recommended)"
-              >Auto-Spawn Mode (Recommended)</a
-            >
+            >Auto-Spawn Mode (Recommended)</a>
           </h2>
           <p class="Pp">
             Add to your application code for automatic controller management:
@@ -669,13 +657,11 @@ docker run --cap-add=SYS_PTRACE ...</pre>
           </li>
           <li>
             <b>src/tooling/query/lldb_controller.h</b>/cpp<b>
-              - LLDB SB API wrapper</b
-            >
+              - LLDB SB API wrapper</b>
           </li>
           <li>
             <b>src/tooling/query/http_server.h</b>/cpp<b>
-              - HTTP server implementation</b
-            >
+              - HTTP server implementation</b>
           </li>
         </ul>
         <p class="Pp"><b>See also</b></p>

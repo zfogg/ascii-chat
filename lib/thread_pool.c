@@ -6,18 +6,18 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define THREAD_POOL_THREAD_NAME_COPY_BUFFER_SIZE 64
 
-#include <ascii-chat/thread_pool.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/log/log.h>
-#include <libplatform/thread.h>
-#include <libplatform/cond.h>
 #include <ascii-chat/debug/named.h>
-#include <string.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/thread_pool.h>
 #include <errno.h>
+#include <libplatform/cond.h>
+#include <libplatform/thread.h>
+#include <string.h>
 
 #ifndef _WIN32
-#include <signal.h>
 #include <pthread.h>
+#include <signal.h>
 #endif
 
 static void thread_pool_insert_entry_locked(thread_pool_t *pool, thread_pool_entry_t *entry) {
@@ -243,7 +243,9 @@ void thread_pool_destroy(thread_pool_t *pool) {
   if (threads_still_running) {
     // A timed-out thread still owns access to this pool. Retain the pool and
     // its synchronization objects so that worker cannot race freed memory.
-    log_error("Keeping thread pool '%s' alive because %zu worker thread(s) have not exited", pool->name, pool->thread_count);
+    log_error("Keeping thread pool '%s' alive because %zu worker thread(s) "
+              "have not exited",
+              pool->name, pool->thread_count);
     return;
   }
 
@@ -320,7 +322,8 @@ asciichat_error_t thread_pool_queue_work(const char *name, thread_pool_t *pool, 
     last->next = entry;
   }
 
-  // Signal workers that work is available (WHILE HOLDING MUTEX to prevent lost wakeup race)
+  // Signal workers that work is available (WHILE HOLDING MUTEX to prevent lost
+  // wakeup race)
   cond_signal(&pool->work_available);
 
   mutex_unlock(&pool->work_queue_mutex);
@@ -335,7 +338,8 @@ asciichat_error_t thread_pool_spawn(thread_pool_t *pool, void *(*thread_func)(vo
   }
 
   if (pool->is_work_queue_mode) {
-    return SET_ERRNO(ERROR_INVALID_STATE, "Cannot spawn threads in work queue mode. Use thread_pool_queue_work()");
+    return SET_ERRNO(ERROR_INVALID_STATE, "Cannot spawn threads in work queue "
+                                          "mode. Use thread_pool_queue_work()");
   }
 
   if (!thread_func) {
@@ -411,7 +415,8 @@ asciichat_error_t thread_pool_stop_all(thread_pool_t *pool) {
 
   log_debug("Stopping %zu threads in pool '%s' in stop_id order", pool->thread_count, pool->name);
 
-  // For work queue mode, signal workers to shutdown (BEFORE releasing the mutex to prevent new work)
+  // For work queue mode, signal workers to shutdown (BEFORE releasing the mutex
+  // to prevent new work)
   if (pool->is_work_queue_mode) {
     mutex_lock(&pool->work_queue_mutex);
     pool->shutdown_requested = true;
@@ -425,7 +430,8 @@ asciichat_error_t thread_pool_stop_all(thread_pool_t *pool) {
   pool->threads = NULL;
   pool->thread_count = 0;
 
-  // Release mutex BEFORE joining threads to prevent deadlock if workers need to acquire it
+  // Release mutex BEFORE joining threads to prevent deadlock if workers need to
+  // acquire it
   mutex_unlock(&pool->threads_mutex);
 
   // Now join threads (WITHOUT holding the mutex to prevent deadlock)
@@ -443,9 +449,13 @@ asciichat_error_t thread_pool_stop_all(thread_pool_t *pool) {
     int join_result = thread_join_timeout(&entry->thread, NULL, THREAD_JOIN_TIMEOUT_NS);
     if (join_result != 0) {
       if (join_result == ETIMEDOUT) {
-        log_warn("Thread '%s' (stop_id=%d) did not exit within 2s timeout; retaining its pool entry.", entry->name, entry->stop_id);
+        log_warn("Thread '%s' (stop_id=%d) did not exit within 2s timeout; "
+                 "retaining its pool entry.",
+                 entry->name, entry->stop_id);
       } else {
-        log_error("Failed to join thread '%s' in pool '%s' (error %d); retaining its pool entry", entry->name, pool->name, join_result);
+        log_error("Failed to join thread '%s' in pool '%s' (error %d); "
+                  "retaining its pool entry",
+                  entry->name, pool->name, join_result);
       }
       entry->next = still_running;
       still_running = entry;
@@ -540,7 +550,8 @@ asciichat_error_t thread_pool_interrupt_all(thread_pool_t *pool, int sig) {
 
   return ASCIICHAT_OK;
 #else
-  // Windows: no pthread_kill equivalent needed - socket_shutdown() is sufficient
+  // Windows: no pthread_kill equivalent needed - socket_shutdown() is
+  // sufficient
   (void)sig; // Unused on Windows
   log_debug("no-op on Windows (socket shutdown is sufficient)");
   return ASCIICHAT_OK;

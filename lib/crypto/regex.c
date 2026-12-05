@@ -8,17 +8,18 @@
  */
 
 #include "ascii-chat/asciichat_errno.h"
-#include <recast/defer.h>
-#include <ascii-chat/crypto/regex.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/crypto/regex.h>
 #include <ascii-chat/util/pcre2.h>
 #include <pcre2.h>
-#include <string.h>
+#include <recast/defer.h>
 #include <stdlib.h>
+#include <string.h>
 
 /* ═══════════════════════════════════════════════════════════════════════════
  * PCRE2 REGEX PATTERNS
- * ═══════════════════════════════════════════════════════════════════════════ */
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
 
 /**
  * SSH known_hosts line format:
@@ -70,7 +71,8 @@ static const char *OPENSSH_PEM_REGEX_PATTERN = "-----BEGIN OPENSSH PRIVATE KEY--
  *   grp:::::::::D52FF935FBA59609EE65E1685287828242A1EA1A:
  *
  * Captures:
- *   - keygrip: 40-character hexadecimal keygrip (skips 8 colon-delimited empty fields)
+ *   - keygrip: 40-character hexadecimal keygrip (skips 8 colon-delimited empty
+ * fields)
  */
 static const char *GPG_KEYGRIP_REGEX_PATTERN = "^grp:(?:[^:]*:){8}(?<keygrip>[A-Fa-f0-9]{40}):"; // GPG keygrip format
 
@@ -79,7 +81,8 @@ static const char *GPG_KEYGRIP_REGEX_PATTERN = "^grp:(?:[^:]*:){8}(?<keygrip>[A-
  *
  * Patterns are compiled for each operation.
  * Each operation owns its compiled pattern.
- * ═══════════════════════════════════════════════════════════════════════════ */
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
 
 /**
  * Get compiled known_hosts regex (owned by the caller)
@@ -127,7 +130,8 @@ static void crypto_regex_free_match_data(pcre2_match_data *match_data) {
 
 /* ═══════════════════════════════════════════════════════════════════════════
  * PUBLIC API IMPLEMENTATION
- * ═══════════════════════════════════════════════════════════════════════════ */
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
 
 bool crypto_regex_match_known_hosts(const char *line, char **ip_port_out, char **key_type_out, char **hex_key_out, char **comment_out) {
   if (!line || !ip_port_out || !key_type_out || !hex_key_out || !comment_out) {

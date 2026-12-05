@@ -10,8 +10,8 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 eval "$("$SCRIPT_DIR/setup-test-gpg-keyring.sh")"
 
 if [ -z "$TEST_GPG_KEY_ID" ]; then
-    echo "ERROR: Failed to setup test GPG keyring"
-    exit 1
+	echo "ERROR: Failed to setup test GPG keyring"
+	exit 1
 fi
 
 echo "Test key ID: $TEST_GPG_KEY_ID"
@@ -28,18 +28,18 @@ LOG_LEVEL=0 build/bin/test_integration_test_gpg_authentication 2>&1 | tee /tmp/g
 
 # Check if fallback was used
 if grep -q "fallback" /tmp/gpg_fallback_test.log; then
-    echo "✓ Fallback mechanism was triggered"
+	echo "✓ Fallback mechanism was triggered"
 else
-    echo "⚠ Fallback mechanism may not have been used (check logs)"
+	echo "⚠ Fallback mechanism may not have been used (check logs)"
 fi
 
 # Check if test passed
 if grep -q "Passing: 1" /tmp/gpg_fallback_test.log; then
-    echo "✓ Test PASSED"
-    EXIT_CODE=0
+	echo "✓ Test PASSED"
+	EXIT_CODE=0
 else
-    echo "✗ Test FAILED"
-    EXIT_CODE=1
+	echo "✗ Test FAILED"
+	EXIT_CODE=1
 fi
 
 # Cleanup

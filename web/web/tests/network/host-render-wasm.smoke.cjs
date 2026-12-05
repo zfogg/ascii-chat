@@ -5,8 +5,9 @@ function crc32(bytes) {
   let value = 0xffffffff;
   for (const byte of bytes) {
     value ^= byte;
-    for (let bit = 0; bit < 8; ++bit)
+    for (let bit = 0; bit < 8; ++bit) {
       value = (value >>> 1) ^ (value & 1 ? 0x82f63b78 : 0);
+    }
   }
   return ~value >>> 0;
 }
@@ -18,16 +19,17 @@ const path = require("node:path");
   const server = http.createServer((req, res) => {
     res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
     res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
-    if (req.url === "/")
+    if (req.url === "/") {
       return res.end(
         `<html><style>body{background:#10141c;color:#e1e8ef;font:16px monospace;padding:24px}canvas{image-rendering:pixelated;border:1px solid #546479}</style><body><h1>Received frame validation</h1><p id="result">Browser host wire output validated and rendered by shared C</p><canvas id="frame"></canvas></body></html>`,
       );
+    }
     const file = [
-      "/client.js",
-      "/client.wasm",
-      "/mirror.js",
-      "/mirror.wasm",
-    ].includes(req.url)
+        "/client.js",
+        "/client.wasm",
+        "/mirror.js",
+        "/mirror.wasm",
+      ].includes(req.url)
       ? req.url.slice(1)
       : null;
     if (!file) {
@@ -78,19 +80,21 @@ const path = require("node:path");
       const matrixProbe = new m.AsciiRendererBinding(1, 1, 24, true, 2);
       try {
         if (
-          !normalProbe.valid() ||
-          !matrixProbe.valid() ||
-          m.OptionsBinding.revision() !== revision
-        )
+          !normalProbe.valid()
+          || !matrixProbe.valid()
+          || m.OptionsBinding.revision() !== revision
+        ) {
           throw new Error("font selection changed engine preferences");
+        }
       } finally {
         normalProbe.delete();
         matrixProbe.delete();
       }
       // The bundled font omits Braille; all eight positions must still render.
       const brailleRenderer = new m.AsciiRendererBinding(1, 1, 24, false, 1);
-      if (!brailleRenderer.valid())
+      if (!brailleRenderer.valid()) {
         throw new Error("Braille terminal creation failed");
+      }
       const pixelsFor = (text) => {
         const pixels = brailleRenderer.render("\x1b[H" + text, 0);
         if (!pixels) throw new Error("Braille render failed");
@@ -103,15 +107,15 @@ const path = require("node:path");
           pixelsFor,
         );
         const same = (a, b) => a.every((value, i) => value === b[i]);
-        if (!same(blank, brailleBlank))
+        if (!same(blank, brailleBlank)) {
           throw new Error("Blank Braille pattern was not blank");
+        }
         if (
-          patterns.some((pixels) => same(blank, pixels)) ||
-          patterns.some((pixels, i) =>
-            patterns.some((other, j) => i !== j && same(pixels, other)),
-          )
-        )
+          patterns.some((pixels) => same(blank, pixels))
+          || patterns.some((pixels, i) => patterns.some((other, j) => i !== j && same(pixels, other)))
+        ) {
           throw new Error("Braille dot patterns did not render distinctly");
+        }
         for (let i = 0; i < 2; i++) {
           let failed = false;
           try {
@@ -119,8 +123,9 @@ const path = require("node:path");
           } catch {
             failed = true;
           }
-          if (!failed)
+          if (!failed) {
             throw new Error("Missing font glyph did not report an error");
+          }
         }
         pixelsFor("A");
       } finally {
@@ -130,8 +135,9 @@ const path = require("node:path");
       if (!host.valid()) throw new Error("host create failed");
       let hostPacketHandler = () => {};
       const drainHost = () => {
-        for (const packet of host.drainPackets())
+        for (const packet of host.drainPackets()) {
           hostPacketHandler(packet.id, packet.bytes);
+        }
       };
       const ids = [host.addClient(), host.addClient()];
       if (host.setLocalClient(ids[0])) throw new Error("local target failed");
@@ -192,12 +198,14 @@ const path = require("node:path");
           fixture.crc,
           0,
         );
-        if ((result === 0) !== fixture.valid)
+        if ((result === 0) !== fixture.valid) {
           throw new Error("C frame corpus failed: " + JSON.stringify(fixture));
-        if (result && result !== 87)
+        }
+        if (result && result !== 87) {
           throw new Error(
             "Malformed frame did not return ERROR_INVALID_FRAME: " + result,
           );
+        }
         if (result) rejected++;
       }
       const decodeFrame = (packet) => {
@@ -210,8 +218,9 @@ const path = require("node:path");
         const flags = view.getUint32(20),
           original = view.getUint32(8);
         let offset = 24;
-        if (!(flags & 16) || view.getUint32(offset) !== 1)
+        if (!(flags & 16) || view.getUint32(offset) !== 1) {
           throw new Error("Missing explicit render contract");
+        }
         const metadata = payload.subarray(
           offset,
           offset + 20 + view.getUint32(offset + 16),
@@ -228,11 +237,12 @@ const path = require("node:path");
           flags,
           originalSize: original,
         });
-        if (decoded.code)
+        if (decoded.code) {
           throw new Error("Real host frame rejected: " + decoded.code);
+        }
         if (
-          flags & 2 &&
-          !client.process({
+          flags & 2
+          && !client.process({
             type: "frame-validate",
             encoded,
             contract: metadata,
@@ -242,15 +252,16 @@ const path = require("node:path");
             flags,
             originalSize: original + 1,
           }).decodeFailed
-        )
+        ) {
           throw new Error("Short zstd output accepted");
+        }
         const bytes = decoded.bytes;
         const wrongPalette = metadata.slice();
         wrongPalette.fill(33, 20);
         if (
-          new DataView(metadata.buffer, metadata.byteOffset).getUint32(8) !==
-            2 &&
-          !verify(
+          new DataView(metadata.buffer, metadata.byteOffset).getUint32(8)
+            !== 2
+          && !verify(
             bytes,
             view.getUint32(0),
             view.getUint32(4),
@@ -258,8 +269,9 @@ const path = require("node:path");
             flags & ~2,
             wrongPalette,
           )
-        )
+        ) {
           throw new Error("Off-palette real frame accepted");
+        }
         return new TextDecoder().decode(bytes);
       };
       let rendered = false;
@@ -273,8 +285,9 @@ const path = require("node:path");
           canvas.height = dimensions.height;
           const pixels = renderer.render(text, 0);
           if (!pixels) throw new Error("C terminal render failed");
-          if (!pixels.some((value, i) => i % 4 !== 3 && value > 0))
+          if (!pixels.some((value, i) => i % 4 !== 3 && value > 0)) {
             throw new Error("No visible pixels from real frame");
+          }
           canvas
             .getContext("2d")
             .putImageData(
@@ -282,8 +295,8 @@ const path = require("node:path");
               0,
               0,
             );
-          document.getElementById("result").textContent +=
-            "; " + rejected + " malformed frames rejected; live output below";
+          document.getElementById("result").textContent += "; " + rejected
+            + " malformed frames rejected; live output below";
         } finally {
           renderer.delete();
         }
@@ -337,23 +350,24 @@ const path = require("node:path");
       const distinct = output.splice(0);
       const glyphFrame = distinct.find((frame) => frame.id === ids[0]);
       const luminanceFrame = distinct.find((frame) => frame.id === ids[1]);
-      const characters = (frame) =>
-        frame.text.replace(/\x1b\[[0-9;]*[a-zA-Z]/g, "");
+      const characters = (frame) => frame.text.replace(/\x1b\[[0-9;]*[a-zA-Z]/g, "");
       if (
-        !glyphFrame ||
-        !luminanceFrame ||
-        /[^@#\s]/u.test(characters(glyphFrame)) ||
-        /[^Y\s]/u.test(characters(luminanceFrame))
-      )
+        !glyphFrame
+        || !luminanceFrame
+        || /[^@#\s]/u.test(characters(glyphFrame))
+        || /[^Y\s]/u.test(characters(luminanceFrame))
+      ) {
         throw new Error("Per-viewer renderer palettes were not respected");
+      }
       patch(ids[1], { color_mode: 0, render_mode: 2 });
       await new Promise((resolve) => setTimeout(resolve, 20));
       if (host.render()) throw new Error("monochrome half-block render failed");
       drainHost();
       const halfBlock = output.splice(0).find((frame) => frame.id === ids[1]);
-      if (!halfBlock || !/[░▒▓█]/u.test(halfBlock.text))
+      if (!halfBlock || !/[░▒▓█]/u.test(halfBlock.text)) {
         throw new Error("Missing real monochrome half-block shade output");
-      for (const id of ids)
+      }
+      for (const id of ids) {
         patch(id, {
           color_mode: 3,
           color_filter: 0,
@@ -361,6 +375,7 @@ const path = require("node:path");
           renderer: 0,
           stabilize: true,
         });
+      }
       const stabilizedFrame = async (value) => {
         for (let i = 24; i < image.length; i += 3) image.fill(value, i, i + 3);
         send(ids[0], 3001, image);
@@ -378,26 +393,30 @@ const path = require("node:path");
         const first = baseline.find((frame) => frame.id === id)?.red;
         const second = smoothed.find((frame) => frame.id === id)?.red;
         if (
-          first !== 100 ||
-          !Number.isFinite(second) ||
-          second < 100 ||
-          second >= 104
-        )
+          first !== 100
+          || !Number.isFinite(second)
+          || second < 100
+          || second >= 104
+        ) {
           throw new Error(
             `Stabilization failed for viewer ${id}: ${first}, ${second}`,
           );
+        }
       }
       send(ids[0], 5006, new Uint8Array());
       send(ids[0], 5005, new Uint8Array());
       const restarted = await stabilizedFrame(104);
-      for (const id of ids)
-        if (restarted.find((frame) => frame.id === id)?.red !== 104)
+      for (const id of ids) {
+        if (restarted.find((frame) => frame.id === id)?.red !== 104) {
           throw new Error(
             `Stabilizer history survived source restart for viewer ${id}`,
           );
+        }
+      }
       let codec = new m.OpusCodecBinding(48000, 1, 24000, 1000);
-      if (!codec.valid())
+      if (!codec.valid()) {
         throw new Error("Could not initialize test audio codecs");
+      }
       const pcm = new Int16Array(960);
       const ownPackets = [];
       const sourcePackets = [];
@@ -423,21 +442,24 @@ const path = require("node:path");
           bytes.subarray(22 + 18, 22 + 18 + length),
           960,
         );
-        if (!decoded || decoded.length !== 960)
+        if (!decoded || decoded.length !== 960) {
           throw new Error("Mixed Opus did not decode to 20 ms");
+        }
         for (const value of decoded) audioEnergy += value * value;
         const count = decoded.length;
         audioSamples += count;
       };
       try {
         for (let frame = 0; frame < 12; frame++) {
-          for (let i = 0; i < 960; i++)
+          for (let i = 0; i < 960; i++) {
             pcm[i] = Math.round(
               8000 * Math.sin((2 * Math.PI * 440 * (frame * 960 + i)) / 48000),
             );
+          }
           const encoded = codec.encode(pcm);
-          if (!encoded || !encoded.length)
+          if (!encoded || !encoded.length) {
             throw new Error("Test Opus encoding failed");
+          }
           const batch = new Uint8Array(18 + encoded.length),
             view = new DataView(batch.buffer);
           view.setUint32(0, 48000);
@@ -461,12 +483,14 @@ const path = require("node:path");
           );
           const length = view.getUint16(38);
           const decoded = codec.decode(bytes.subarray(40, 40 + length), 960);
-          if (!decoded || decoded.length !== 960)
+          if (!decoded || decoded.length !== 960) {
             throw new Error("self mix did not decode");
+          }
           for (const sample of decoded) ownEnergy += sample * sample;
         }
-        if (ownPackets.length !== 12 || Math.sqrt(ownEnergy / (12 * 960)) > 50)
+        if (ownPackets.length !== 12 || Math.sqrt(ownEnergy / (12 * 960)) > 50) {
           throw new Error("sender hears its own microphone");
+        }
         // A second, independent (silent) input stream must not contaminate
         // the first stream's decoder or the listener's predictive encoder.
         host.close();
@@ -477,29 +501,32 @@ const path = require("node:path");
         const concurrent = [];
         hostPacketHandler = (id, bytes) => {
           if (
-            id === ids[1] &&
-            new DataView(bytes.buffer, bytes.byteOffset).getUint16(8) === 4001
-          )
+            id === ids[1]
+            && new DataView(bytes.buffer, bytes.byteOffset).getUint16(8) === 4001
+          ) {
             concurrent.push(bytes.slice(22));
+          }
         };
         for (let frame = 0; frame < sourcePackets.length; frame++) {
           send(ids[0], 4001, sourcePackets[frame]);
           send(ids[1], 4001, ownPackets[frame].subarray(22));
-          if (host.renderAudio())
+          if (host.renderAudio()) {
             throw new Error("concurrent audio tick failed");
+          }
           drainHost();
         }
         if (
-          concurrent.length !== listenerPackets.length ||
-          concurrent.some(
+          concurrent.length !== listenerPackets.length
+          || concurrent.some(
             (packet, i) =>
-              packet.length !== listenerPackets[i].length ||
-              packet.some((value, j) => value !== listenerPackets[i][j]),
+              packet.length !== listenerPackets[i].length
+              || packet.some((value, j) => value !== listenerPackets[i][j]),
           )
-        )
+        ) {
           throw new Error(
             "independent Opus stream contaminated listener output",
           );
+        }
       } finally {
         codec.delete();
         host.close();
@@ -540,8 +567,9 @@ const path = require("node:path");
           16,
           paletteContract,
         )
-      )
+      ) {
         throw new Error("Contradictory acknowledged palette accepted");
+      }
       paletteView.setUint32(4, 89);
       if (
         verify(
@@ -552,8 +580,9 @@ const path = require("node:path");
           16,
           paletteContract,
         )
-      )
+      ) {
         throw new Error("Older palette revision rejected");
+      }
       const { default: createMirror } = await import("/mirror.js");
       const mirror = await createMirror({
         print: () => {},
@@ -575,8 +604,8 @@ const path = require("node:path");
       const mirrorFrame = new mirror.MirrorFrameBinding();
       let mirrorFrames = 0;
       try {
-        for (const palette of ["XX", "界é"])
-          for (let mode = 0; mode <= 2; ++mode)
+        for (const palette of ["XX", "界é"]) {
+          for (let mode = 0; mode <= 2; ++mode) {
             for (let color = 0; color <= 3; ++color) {
               const json = {
                 palette_custom: palette,
@@ -586,37 +615,44 @@ const path = require("node:path");
               const patched = mirror.OptionsBinding.patch(json, -1);
               if (patched) throw new Error("mirror settings failed");
               const output = mirrorFrame.convert(rgba, 8, 4, false);
-              if (!output)
+              if (!output) {
                 throw new Error(
-                  "Mirror validator rejected mode " +
-                    mode +
-                    " color " +
-                    color +
-                    " palette " +
-                    palette,
+                  "Mirror validator rejected mode "
+                    + mode
+                    + " color "
+                    + color
+                    + " palette "
+                    + palette,
                 );
+              }
               const bytes = new TextEncoder().encode(output);
               let checksum = 0xffffffff;
               for (const byte of bytes) {
                 checksum ^= byte;
-                for (let bit = 0; bit < 8; ++bit)
+                for (let bit = 0; bit < 8; ++bit) {
                   checksum = (checksum >>> 1) ^ (checksum & 1 ? 0x82f63b78 : 0);
+                }
               }
-              if (verify(bytes, 40, 12, ~checksum >>> 0, 0))
+              if (verify(bytes, 40, 12, ~checksum >>> 0, 0)) {
                 throw new Error("Malformed accepted mirror output");
+              }
               mirrorFrames++;
             }
+          }
+        }
         for (const fft of [false, true]) {
           const json = { fft };
           const result = mirror.OptionsBinding.patch(json, -1);
           if (result) throw new Error("mirror audio settings failed");
           const samples = new Float32Array(4096);
-          for (let i = 0; i < samples.length; ++i)
+          for (let i = 0; i < samples.length; ++i) {
             samples[i] = Math.sin((2 * Math.PI * 440 * i) / 48_000);
+          }
           mirrorFrame.submitAudio(samples, 0);
           const frame = mirrorFrame.renderAudio(40, 12, 0);
-          if (!frame)
+          if (!frame) {
             throw new Error("Mirror audio validation rejected valid output");
+          }
         }
       } finally {
         mirrorFrame.delete();
@@ -631,11 +667,12 @@ const path = require("node:path");
         audioSamples,
       };
     }, fixtures);
-    if (process.env.FRAME_VALIDATION_SCREENSHOT)
+    if (process.env.FRAME_VALIDATION_SCREENSHOT) {
       await page.screenshot({
         path: process.env.FRAME_VALIDATION_SCREENSHOT,
         fullPage: true,
       });
+    }
     assert.ok(packets.audioSamples >= 9600);
     assert.ok(packets.audioRms > 1000, `Mixed audio RMS ${packets.audioRms}`);
     const frames = packets.video.map((batch) => {

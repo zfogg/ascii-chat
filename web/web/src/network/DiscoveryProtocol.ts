@@ -1,6 +1,6 @@
-import { getClientModule } from "../wasm/client";
 import type { DiscoveryBinding } from "@ascii-chat/shared/wasm";
-import { SessionRejectedError, type DiscoverySnapshot } from "./acdsProtocol";
+import { getClientModule } from "../wasm/client";
+import { type DiscoverySnapshot, SessionRejectedError } from "./acdsProtocol";
 
 /** Ownership and memory adapter for the shared C discovery state machine. */
 export class DiscoveryProtocol {
@@ -23,17 +23,20 @@ export class DiscoveryProtocol {
     if (result) {
       throw snapshot.terminal
         ? new SessionRejectedError(
-            snapshot.error || "Discovery request rejected",
-          )
+          snapshot.error || "Discovery request rejected",
+        )
         : new Error(snapshot.error || "Discovery request failed");
     }
     // Leave C before invoking transport callbacks, which may synchronously fail.
     const outputs = this.getBinding().drainOutputs();
-    for (const output of outputs as unknown as Array<{
-      type: number;
-      payload: Uint8Array;
-    }>)
+    for (
+      const output of outputs as unknown as Array<{
+        type: number;
+        payload: Uint8Array;
+      }>
+    ) {
       this.send(output.type, output.payload);
+    }
     return snapshot;
   }
   enter(create: boolean, name: string, password: string): DiscoverySnapshot {

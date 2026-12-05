@@ -1,11 +1,11 @@
-#include <ascii-chat/stats/stats.h>
-#include <libplatform/atomic.h>
 #include <ascii-chat/common.h>
-#include <libplatform/mutex.h>
+#include <ascii-chat/stats/stats.h>
 #include <ascii-chat/util/time.h>
-#include <string.h>
-#include <stdatomic.h>
+#include <libplatform/atomic.h>
+#include <libplatform/mutex.h>
 #include <libplatform/thread.h>
+#include <stdatomic.h>
+#include <string.h>
 
 // Each duration recorder owns a shard. Readers use sequence checks to copy a
 // complete observation without making capture, conversion, and output contend.
@@ -18,8 +18,9 @@ typedef struct {
 } stats_duration_cell_t;
 
 /**
- * @brief For stats duration cell, this is the live record that ties `sequence`, `observations`, `total_ns`, `min_ns`
- * together. The owning code creates it, updates it while work is active, and releases its handles and pointed-to
+ * @brief For stats duration cell, this is the live record that ties `sequence`,
+ * `observations`, `total_ns`, `min_ns` together. The owning code creates it,
+ * updates it while work is active, and releases its handles and pointed-to
  * storage before freeing the record.
  */
 typedef struct {
@@ -30,8 +31,9 @@ typedef struct {
 } stats_duration_shard_t;
 
 /**
- * @brief stats duration shard keeps the values that move through the subsystem: `owner`. Some members are pointers into
- * caller- or subsystem-owned memory, so lifetime follows the API that populated them rather than the struct copy
+ * @brief stats duration shard keeps the values that move through the subsystem:
+ * `owner`. Some members are pointers into caller- or subsystem-owned memory, so
+ * lifetime follows the API that populated them rather than the struct copy
  * itself.
  */
 struct stats_scope {
@@ -50,12 +52,14 @@ struct stats_scope {
 };
 
 /**
- * @brief This is the handoff point for stats scope. Callers fill `observer`, `observer_context`, `id`, `started_ns`
- * before passing it on; consumers read the values during the operation and return ownership only where the member
+ * @brief This is the handoff point for stats scope. Callers fill `observer`,
+ * `observer_context`, `id`, `started_ns` before passing it on; consumers read
+ * the values during the operation and return ownership only where the member
  * contract explicitly says they do.
- * @brief For stats sampler, this is the live record that ties `config`, `history`, `latest`, `capacity` together. The
- * owning code creates it, updates it while work is active, and releases its handles and pointed-to storage before
- * freeing the record.
+ * @brief For stats sampler, this is the live record that ties `config`,
+ * `history`, `latest`, `capacity` together. The owning code creates it, updates
+ * it while work is active, and releases its handles and pointed-to storage
+ * before freeing the record.
  */
 struct stats_sampler {
   stats_sampler_config_t config;
@@ -87,7 +91,8 @@ asciichat_error_t stats_scope_create(const stats_capabilities_t *capabilities, s
     return SET_ERRNO(ERROR_THREAD, "Cannot initialize stats duration mutex");
   }
   scope->capabilities = *capabilities;
-  // Bypass debug atomic instrumentation so recording never recursively collects or allocates.
+  // Bypass debug atomic instrumentation so recording never recursively collects
+  // or allocates.
   scope->id = atomic_fetch_add_u64_impl(&next_scope_id, 1) + 1;
   scope->started_ns = time_get_ns();
   *out_scope = scope;
@@ -180,7 +185,8 @@ void stats_duration_record(stats_scope_t *scope, stats_duration_id_t id, uint64_
   if (elapsed_ns > duration->max_ns)
     duration->max_ns = elapsed_ns;
   duration->observations = duration->observations == UINT64_MAX ? 0 : duration->observations + 1;
-  // Unsigned wrap is intentional; an observed decrease causes samplers to rebaseline.
+  // Unsigned wrap is intentional; an observed decrease causes samplers to
+  // rebaseline.
   duration->total_ns = duration->total_ns > UINT64_MAX - elapsed_ns ? elapsed_ns - (UINT64_MAX - duration->total_ns) - 1 : duration->total_ns + elapsed_ns;
   mutex_unlock(&scope->duration_mutex);
   if (scope->observer)
@@ -190,7 +196,8 @@ void stats_duration_record(stats_scope_t *scope, stats_duration_id_t id, uint64_
 asciichat_error_t stats_scope_snapshot(const stats_scope_t *scope, stats_snapshot_t *out) {
   if (!scope || !out)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing stats scope or snapshot output");
-  // Logical constness: collection is unchanged; only snapshot synchronization is mutable.
+  // Logical constness: collection is unchanged; only snapshot synchronization
+  // is mutable.
   stats_scope_t *mutable_scope = (stats_scope_t *)scope;
   if (mutex_lock(&mutable_scope->snapshot_mutex) != 0)
     return SET_ERRNO(ERROR_THREAD, "Cannot lock stats snapshot");

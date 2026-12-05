@@ -12,10 +12,10 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define DISCOVERY_NEGOTIATE_HOST_ADDRESS_BUFFER_SIZE 64
 
-#include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/asciichat_errno.h>
-#include <ascii-chat/discovery/session.h>
 #include "nat.h"
+#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/discovery/session.h>
 #include <libplatform/socket.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -58,7 +58,8 @@ typedef struct {
 
   // Result
   bool we_are_host;                                                ///< True if we should become host
-  char host_address[DISCOVERY_NEGOTIATE_HOST_ADDRESS_BUFFER_SIZE]; ///< Host's address (ours if we_are_host)
+  char host_address[DISCOVERY_NEGOTIATE_HOST_ADDRESS_BUFFER_SIZE]; ///< Host's address (ours
+                                                                   ///< if we_are_host)
   uint16_t host_port;                                              ///< Host's port
   uint8_t connection_type;                                         ///< acip_connection_type_t
   /**
@@ -66,9 +67,11 @@ typedef struct {
 } negotiate_ctx_t;
 
 /**
- * @brief negotiate ctx is intentionally a small, concrete record. Fields such as `is_initiator`, `our_quality`,
- * `peer_quality`, `peer_quality_received` give callers the identity and current value they need. It is normally
- * borrowed from, or owned by, the surrounding subsystem—not independently managed.
+ * @brief negotiate ctx is intentionally a small, concrete record. Fields such
+ * as `is_initiator`, `our_quality`, `peer_quality`, `peer_quality_received`
+ * give callers the identity and current value they need. It is normally
+ * borrowed from, or owned by, the surrounding subsystem—not independently
+ * managed.
  * @brief Initialize negotiation context
  * @param ctx Context to initialize
  * @param session_id Session UUID

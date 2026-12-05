@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>module_server(3)</title>
   </head>
@@ -105,8 +105,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F5A5;&#xFE0F; ascii-chat server implementation and architecture
@@ -152,8 +151,8 @@
         <p class="Pp"></p>
         <section class="Ss">
           <h2 class="Ss" id="What_makes_this_server_special?">
-            <a class="permalink" href="#What_makes_this_server_special?"
-              >What makes this server special?
+            <a class="permalink" href="#What_makes_this_server_special?">What
+              makes this server special?
             </a>
           </h2>
           <ul class="Bl-bullet">
@@ -215,8 +214,8 @@
         </section>
         <section class="Ss">
           <h2 class="Ss" id="The_threading_setup:">
-            <a class="permalink" href="#The_threading_setup:"
-              >The threading setup:
+            <a class="permalink" href="#The_threading_setup:">The threading
+              setup:
             </a>
           </h2>
           <p class="Pp">
@@ -261,8 +260,8 @@
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Why_this_design_rocks:">
-            <a class="permalink" href="#Why_this_design_rocks:"
-              >Why this design rocks:
+            <a class="permalink" href="#Why_this_design_rocks:">Why this design
+              rocks:
             </a>
           </h2>
           <ul class="Bl-bullet">
@@ -438,14 +437,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Concurrency_Architecture">
           <a class="permalink" href="#Concurrency_Architecture"
-            >Concurrency Architecture</a
-          >
+          >Concurrency Architecture</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Synchronization_Primitives">
             <a class="permalink" href="#Synchronization_Primitives"
-              >Synchronization Primitives</a
-            >
+            >Synchronization Primitives</a>
           </h2>
           <p class="Pp">
             The server uses a carefully designed synchronization architecture to
@@ -455,8 +452,8 @@
           <p class="Pp"></p>
           <ul class="Bl-bullet">
             <li>
-              <b>Global RWLock</b> (<b>g_client_manager_rwlock</b
-              ><b>): Protects global client array</b>
+              <b>Global RWLock</b> (<b>g_client_manager_rwlock</b><b>): Protects
+                global client array</b>
             </li>
             <li>
               <b>Per-Client Mutexes</b>: Fine-grained locking for client state
@@ -492,8 +489,8 @@
           <dl class="Bl-tag">
             <dt>1.</dt>
             <dd>
-              <b>Global RWLock</b> (<b>g_client_manager_rwlock</b
-              ><b>) &#x2014; The big one, protects the client list</b>
+              <b>Global RWLock</b> (<b>g_client_manager_rwlock</b><b>) &#x2014;
+                The big one, protects the client list</b>
             </dd>
             <dt>2.</dt>
             <dd>
@@ -658,21 +655,17 @@ if (should_continue) {
       <section class="Sh">
         <h1 class="Sh" id="Statistics_Logger_Thread">
           <a class="permalink" href="#Statistics_Logger_Thread"
-            >Statistics Logger Thread</a
-          >
+          >Statistics Logger Thread</a>
         </h1>
         <p class="Pp">
-          The stats logger thread (<b>stats_logger_thread()</b
-          ><b>
+          The stats logger thread (<b>stats_logger_thread()</b><b>
             in stats.c) provides continuous performance monitoring and resource
-            utilization tracking.</b
-          >
+            utilization tracking.</b>
         </p>
         <section class="Ss">
           <h2 class="Ss" id="Statistics_Functionality">
             <a class="permalink" href="#Statistics_Functionality"
-              >Statistics Functionality</a
-            >
+            >Statistics Functionality</a>
           </h2>
           <p class="Pp"><b>Monitoring Frequency</b>:</p>
           <ul class="Bl-bullet">
@@ -755,8 +748,7 @@ if (should_continue) {
         <section class="Ss">
           <h2 class="Ss" id="Error_Handling_Patterns">
             <a class="permalink" href="#Error_Handling_Patterns"
-              >Error Handling Patterns</a
-            >
+            >Error Handling Patterns</a>
           </h2>
           <p class="Pp"><b>Library Code</b> (server modules):</p>
           <ul class="Bl-bullet">
@@ -778,8 +770,8 @@ if (should_continue) {
             <a class="permalink" href="#Fatal_Errors">Fatal Errors</a>
           </h2>
           <p class="Pp">
-            The server uses <b>FATAL()</b
-            ><b> macros to terminate the server on critical errors:</b>
+            The server uses <b>FATAL()</b><b>
+              macros to terminate the server on critical errors:</b>
           </p>
           <p class="Pp"></p>
           <ul class="Bl-bullet">
@@ -852,8 +844,8 @@ if (should_continue) {
             <li>Initiates client cleanup sequence</li>
           </ul>
           <p class="Pp">
-            <b>3. Client Cleanup</b> (per client, in <b>remove_client()</b
-            ><b>):</b>
+            <b>3. Client Cleanup</b> (per client, in <b>remove_client()</b><b
+            >):</b>
           </p>
           <ul class="Bl-bullet">
             <li>Sets thread shutdown flags (atomic operations)</li>
@@ -895,16 +887,16 @@ if (should_continue) {
             </li>
           </ul>
           <p class="Pp">
-            Exit codes are set via <b>FATAL()</b
-            ><b> macros or explicit </b>exit()<b> calls.</b>
+            Exit codes are set via <b>FATAL()</b><b>
+              macros or explicit
+            </b>exit()<b> calls.</b>
           </p>
         </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Known_Quirks_and_Limitations">
           <a class="permalink" href="#Known_Quirks_and_Limitations"
-            >Known Quirks and Limitations</a
-          >
+          >Known Quirks and Limitations</a>
         </h1>
         <p class="Pp">
           Every system has its quirks, and ascii-chat is no exception. Here are
@@ -914,8 +906,7 @@ if (should_continue) {
         <section class="Ss">
           <h2 class="Ss" id="SSH_Keygen_Dependency">
             <a class="permalink" href="#SSH_Keygen_Dependency"
-              >SSH Keygen Dependency</a
-            >
+            >SSH Keygen Dependency</a>
           </h2>
           <p class="Pp">
             <b>Native Encrypted Key Support</b>: The server supports native
@@ -963,12 +954,11 @@ if (should_continue) {
         <section class="Ss">
           <h2 class="Ss" id="Stats_Logger_Thread_Behavior">
             <a class="permalink" href="#Stats_Logger_Thread_Behavior"
-              >Stats Logger Thread Behavior</a
-            >
+            >Stats Logger Thread Behavior</a>
           </h2>
           <p class="Pp">
-            The stats logger thread (<b>stats_logger_thread()</b
-            ><b> in stats.c) has specific behavior characteristics:</b>
+            The stats logger thread (<b>stats_logger_thread()</b><b>
+              in stats.c) has specific behavior characteristics:</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>30-Second Intervals</b>:</p>
@@ -1015,8 +1005,7 @@ if (should_continue) {
         <section class="Ss">
           <h2 class="Ss" id="Double_Ctrl+C_Behavior">
             <a class="permalink" href="#Double_Ctrl+C_Behavior"
-              >Double Ctrl+C Behavior</a
-            >
+            >Double Ctrl+C Behavior</a>
           </h2>
           <p class="Pp">
             <b>Historical Issue</b>: Previously required double Ctrl+C to
@@ -1047,11 +1036,10 @@ if (should_continue) {
             <a class="permalink" href="#Client_Limits">Client Limits</a>
           </h2>
           <p class="Pp">
-            <b>Current Limitation</b>: Server supports up to <b>MAX_CLIENTS</b
-            ><b>
+            <b>Current Limitation</b>: Server supports up to <b
+            >MAX_CLIENTS</b><b>
               concurrent connections (defined in client.h). Default is typically
-              64 clients.</b
-            >
+              64 clients.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -1077,8 +1065,7 @@ if (should_continue) {
         <section class="Ss">
           <h2 class="Ss" id="Frame_Dropping_Under_Load">
             <a class="permalink" href="#Frame_Dropping_Under_Load"
-              >Frame Dropping Under Load</a
-            >
+            >Frame Dropping Under Load</a>
           </h2>
           <p class="Pp">
             <b>Here's the thing about real-time video</b>: When the system gets
@@ -1127,8 +1114,7 @@ if (should_continue) {
       <section class="Sh">
         <h1 class="Sh" id="ACDS_Integration_(Discovery_Service)">
           <a class="permalink" href="#ACDS_Integration_(Discovery_Service)"
-            >ACDS Integration (Discovery Service)</a
-          >
+          >ACDS Integration (Discovery Service)</a>
         </h1>
         <p class="Pp">
           The server can register with the ascii-chat Discovery Service (ACDS)
@@ -1138,8 +1124,7 @@ if (should_continue) {
         <section class="Ss">
           <h2 class="Ss" id="Session_Registration">
             <a class="permalink" href="#Session_Registration"
-              >Session Registration</a
-            >
+            >Session Registration</a>
           </h2>
           <p class="Pp">When started with --<b>Acds</b><b>, the server:</b></p>
           <dl class="Bl-tag">
@@ -1200,8 +1185,7 @@ ascii-chat server --acds --acds-expose-ip
         <section class="Ss">
           <h2 class="Ss" id="Privacy_Considerations">
             <a class="permalink" href="#Privacy_Considerations"
-              >Privacy Considerations</a
-            >
+            >Privacy Considerations</a>
           </h2>
           <p class="Pp">
             By default, the server's public IP is NOT revealed to clients until:
@@ -1231,8 +1215,7 @@ ascii-chat server --acds --acds-expose-ip
       <section class="Sh">
         <h1 class="Sh" id="Integration_with_Library_Modules">
           <a class="permalink" href="#Integration_with_Library_Modules"
-            >Integration with Library Modules</a
-          >
+          >Integration with Library Modules</a>
         </h1>
         <p class="Pp">The server integrates with many library modules:</p>
         <p class="Pp"></p>
@@ -1325,7 +1308,7 @@ ascii-chat server --acds --acds-expose-ip
             <a
               class="permalink"
               href="#Thread_Safety_(avoiding_the_deadlock_nightmare):"
-              >Thread Safety (avoiding the deadlock nightmare):
+            >Thread Safety (avoiding the deadlock nightmare):
             </a>
           </h2>
           <ul class="Bl-bullet">
@@ -1357,7 +1340,7 @@ ascii-chat server --acds --acds-expose-ip
             <a
               class="permalink"
               href="#Error_Handling_(making_bugs_easy_to_find):"
-              >Error Handling (making bugs easy to find):
+            >Error Handling (making bugs easy to find):
             </a>
           </h2>
           <ul class="Bl-bullet">
@@ -1366,15 +1349,12 @@ ascii-chat server --acds --acds-expose-ip
               fail&#x2014;always check the return value
             </li>
             <li>
-              <b>Use </b><b>SET_ERRNO()</b><b></b
-              ><b>: In library code, use this for automatic context capture</b>
+              <b>Use </b><b>SET_ERRNO()</b><b></b><b>: In library code, use this
+                for automatic context capture</b>
             </li>
             <li>
-              <b>Use </b><b>FATAL()</b><b></b
-              ><b
-                >: In main code, fatal errors should be obvious and
-                informative</b
-              >
+              <b>Use </b><b>FATAL()</b><b></b><b>: In main code, fatal errors
+                should be obvious and informative</b>
             </li>
             <li>
               <b>Meaningful messages</b>: &quot;Failed to bind&quot; is better
@@ -1389,8 +1369,10 @@ ascii-chat server --acds --acds-expose-ip
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Performance_(keeping_it_fast):">
-            <a class="permalink" href="#Performance_(keeping_it_fast):"
-              >Performance (keeping it fast):
+            <a
+              class="permalink"
+              href="#Performance_(keeping_it_fast):"
+            >Performance (keeping it fast):
             </a>
           </h2>
           <ul class="Bl-bullet">
@@ -1419,8 +1401,10 @@ ascii-chat server --acds --acds-expose-ip
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Shutdown_(cleaning_up_gracefully):">
-            <a class="permalink" href="#Shutdown_(cleaning_up_gracefully):"
-              >Shutdown (cleaning up gracefully):
+            <a
+              class="permalink"
+              href="#Shutdown_(cleaning_up_gracefully):"
+            >Shutdown (cleaning up gracefully):
             </a>
           </h2>
           <ul class="Bl-bullet">
@@ -1531,8 +1515,7 @@ ascii-chat server --acds --acds-expose-ip
         <section class="Ss">
           <h2 class="Ss" id="Connection_Establishment">
             <a class="permalink" href="#Connection_Establishment"
-              >Connection Establishment</a
-            >
+            >Connection Establishment</a>
           </h2>
           <p class="Pp">When a new client connects:</p>
           <p class="Pp"></p>
@@ -1619,8 +1602,7 @@ ascii-chat server --acds --acds-expose-ip
         <section class="Ss">
           <h2 class="Ss" id="Disconnection_Handling">
             <a class="permalink" href="#Disconnection_Handling"
-              >Disconnection Handling</a
-            >
+            >Disconnection Handling</a>
           </h2>
           <p class="Pp">
             Client disconnection is detected and handled gracefully:
@@ -1704,8 +1686,7 @@ ascii-chat server --acds --acds-expose-ip
       <section class="Sh">
         <h1 class="Sh" id="Per-Client_Threading_Architecture">
           <a class="permalink" href="#Per-Client_Threading_Architecture"
-            >Per-Client Threading Architecture</a
-          >
+          >Per-Client Threading Architecture</a>
         </h1>
         <p class="Pp">
           Each connected client spawns exactly 4 dedicated threads:
@@ -1853,8 +1834,7 @@ extern rwlock_t g_client_manager_rwlock;   // Protects entire manager</pre>
         <section class="Ss">
           <h2 class="Ss" id="Client_Information">
             <a class="permalink" href="#Client_Information"
-              >Client Information</a
-            >
+            >Client Information</a>
           </h2>
           <p class="Pp">Per-client state structure:</p>
           <p class="Pp"></p>
@@ -1930,8 +1910,7 @@ extern rwlock_t g_client_manager_rwlock;   // Protects entire manager</pre>
       <section class="Sh">
         <h1 class="Sh" id="Synchronization_Patterns">
           <a class="permalink" href="#Synchronization_Patterns"
-            >Synchronization Patterns</a
-          >
+          >Synchronization Patterns</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">Lock Ordering Protocol</h2>
@@ -1999,8 +1978,7 @@ if (should_continue) {
       <section class="Sh">
         <h1 class="Sh" id="Hash_Table_Integration">
           <a class="permalink" href="#Hash_Table_Integration"
-            >Hash Table Integration</a
-          >
+          >Hash Table Integration</a>
         </h1>
         <p class="Pp">
           The client manager uses a hash table for O(1) client ID lookups:
@@ -2039,15 +2017,15 @@ HASH_DELETE(hh, g_client_manager.clients_by_id, client);</pre>
               add_client(): Called from main loop when new connection accepted
             </li>
             <li>
-              <b>remove_client()</b
-              ><b>: Called from main loop during cleanup phase</b>
+              <b>remove_client()</b><b>: Called from main loop during cleanup
+                phase</b>
             </li>
           </ul>
           <p class="Pp"><b>Provides To</b>:</p>
           <ul class="Bl-bullet">
             <li>
-              Global client manager (<b>g_client_manager</b
-              ><b>) for thread access</b>
+              Global client manager (<b>g_client_manager</b><b>) for thread
+                access</b>
             </li>
             <li>Client lookup functions for other modules</li>
             <li>Thread lifecycle coordination</li>
@@ -2059,12 +2037,12 @@ HASH_DELETE(hh, g_client_manager.clients_by_id, client);</pre>
           <ul class="Bl-bullet">
             <li>Receive threads call protocol handler functions</li>
             <li>
-              <b>handle_client_join_packet()</b
-              ><b>: Processes CLIENT_JOIN packets</b>
+              <b>handle_client_join_packet()</b><b>: Processes CLIENT_JOIN
+                packets</b>
             </li>
             <li>
-              <b>handle_client_capabilities_packet()</b
-              ><b>: Updates terminal capabilities</b>
+              <b>handle_client_capabilities_packet()</b><b>: Updates terminal
+                capabilities</b>
             </li>
             <li>
               <b>handle_image_frame_packet()</b><b>: Stores video frames</b>
@@ -2085,8 +2063,8 @@ HASH_DELETE(hh, g_client_manager.clients_by_id, client);</pre>
           <p class="Pp"><b>Called By</b>:</p>
           <ul class="Bl-bullet">
             <li>
-              <b>create_client_render_threads()</b
-              ><b>: Creates video and audio render threads</b>
+              <b>create_client_render_threads()</b><b>: Creates video and audio
+                render threads</b>
             </li>
             <li>Render threads access client state and media buffers</li>
           </ul>
@@ -2264,8 +2242,7 @@ HASH_DELETE(hh, g_client_manager.clients_by_id, client);</pre>
         <section class="Ss">
           <h2 class="Ss" id="Phase_0:_Protocol_Negotiation">
             <a class="permalink" href="#Phase_0:_Protocol_Negotiation"
-              >Phase 0: Protocol Negotiation</a
-            >
+            >Phase 0: Protocol Negotiation</a>
           </h2>
           <p class="Pp"><b>Step 0a: Receive Client Protocol Version</b></p>
           <p class="Pp"></p>
@@ -2320,8 +2297,7 @@ result = send_crypto_parameters_packet(socket, &amp;server_params);
         <section class="Ss">
           <h2 class="Ss" id="Phase_1:_Key_Exchange">
             <a class="permalink" href="#Phase_1:_Key_Exchange"
-              >Phase 1: Key Exchange</a
-            >
+            >Phase 1: Key Exchange</a>
           </h2>
           <p class="Pp"><b>Step 1: Send Server's Ephemeral Public Key</b></p>
           <p class="Pp"></p>
@@ -2363,8 +2339,7 @@ memcpy(client-&gt;crypto_ctx.shared_secret, shared_secret, X25519_SHARED_SECRET_
         <section class="Ss">
           <h2 class="Ss" id="Phase_2:_Authentication">
             <a class="permalink" href="#Phase_2:_Authentication"
-              >Phase 2: Authentication</a
-            >
+            >Phase 2: Authentication</a>
           </h2>
           <p class="Pp"><b>Step 2: Send Authentication Challenge</b></p>
           <p class="Pp"></p>
@@ -2409,9 +2384,8 @@ if (g_server_encryption_enabled &amp;&amp; g_server_private_key.type == KEY_TYPE
 result = send_auth_challenge_packet(socket, &amp;challenge);
 </pre>
           <p class="Pp">
-            <b
-              >Step 3: Receive Authentication Response and Complete Handshake</b
-            >
+            <b>Step 3: Receive Authentication Response and Complete
+              Handshake</b>
           </p>
           <p class="Pp"></p>
           <pre>// Receive client's authentication response
@@ -2434,14 +2408,12 @@ atomic_store(&amp;client-&gt;crypto_initialized, true);
       <section class="Sh">
         <h1 class="Sh" id="Authentication_Modes">
           <a class="permalink" href="#Authentication_Modes"
-            >Authentication Modes</a
-          >
+          >Authentication Modes</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Password_Authentication">
             <a class="permalink" href="#Password_Authentication"
-              >Password Authentication</a
-            >
+            >Password Authentication</a>
           </h2>
           <p class="Pp"><b>How It Works</b>:</p>
           <ul class="Bl-bullet">
@@ -2461,8 +2433,7 @@ atomic_store(&amp;client-&gt;crypto_initialized, true);
         <section class="Ss">
           <h2 class="Ss" id="SSH_Key_Authentication">
             <a class="permalink" href="#SSH_Key_Authentication"
-              >SSH Key Authentication</a
-            >
+            >SSH Key Authentication</a>
           </h2>
           <p class="Pp"><b>How It Works</b>:</p>
           <ul class="Bl-bullet">
@@ -2514,8 +2485,7 @@ atomic_store(&amp;client-&gt;crypto_initialized, true);
       <section class="Sh">
         <h1 class="Sh" id="Per-Client_Crypto_Contexts">
           <a class="permalink" href="#Per-Client_Crypto_Contexts"
-            >Per-Client Crypto Contexts</a
-          >
+          >Per-Client Crypto Contexts</a>
         </h1>
         <p class="Pp">
           Each client has an independent crypto context stored in
@@ -2568,8 +2538,7 @@ atomic_store(&amp;client-&gt;crypto_initialized, true);
       <section class="Sh">
         <h1 class="Sh" id="Encryption_and_Decryption_Operations">
           <a class="permalink" href="#Encryption_and_Decryption_Operations"
-            >Encryption and Decryption Operations</a
-          >
+          >Encryption and Decryption Operations</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Packet_Encryption">
@@ -2679,8 +2648,7 @@ atomic_store(&amp;client-&gt;crypto_initialized, true);
       <section class="Sh">
         <h1 class="Sh" id="Client_Whitelist_Integration">
           <a class="permalink" href="#Client_Whitelist_Integration"
-            >Client Whitelist Integration</a
-          >
+          >Client Whitelist Integration</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Whitelist_Loading">
@@ -2719,8 +2687,7 @@ if (strlen(opt_client_keys) &gt; 0) {
         <section class="Ss">
           <h2 class="Ss" id="Whitelist_Verification">
             <a class="permalink" href="#Whitelist_Verification"
-              >Whitelist Verification</a
-            >
+            >Whitelist Verification</a>
           </h2>
           <p class="Pp">
             During handshake, client's public key is verified against whitelist:
@@ -2895,8 +2862,7 @@ if (g_num_whitelisted_clients &gt; 0) {
         <section class="Ss">
           <h2 class="Ss" id="Server_Main_Entry_Point">
             <a class="permalink" href="#Server_Main_Entry_Point"
-              >Server Main Entry Point</a
-            >
+            >Server Main Entry Point</a>
           </h2>
         </section>
       </section>
@@ -2939,8 +2905,7 @@ if (g_num_whitelisted_clients &gt; 0) {
         <section class="Ss">
           <h2 class="Ss" id="Initialization_Sequence">
             <a class="permalink" href="#Initialization_Sequence"
-              >Initialization Sequence</a
-            >
+            >Initialization Sequence</a>
           </h2>
           <p class="Pp">
             The server initialization follows a strict dependency order:
@@ -2979,8 +2944,7 @@ acthread_create(&amp;g_stats_logger_thread, stats_logger_thread, NULL);</pre>
         <section class="Ss">
           <h2 class="Ss" id="Main_Connection_Loop">
             <a class="permalink" href="#Main_Connection_Loop"
-              >Main Connection Loop</a
-            >
+            >Main Connection Loop</a>
           </h2>
           <p class="Pp">
             The main connection loop orchestrates the complete multi-client
@@ -3066,8 +3030,7 @@ acthread_create(&amp;g_stats_logger_thread, stats_logger_thread, NULL);</pre>
         <section class="Ss">
           <h2 class="Ss" id="SIGINT_Handler_(Ctrl+C)">
             <a class="permalink" href="#SIGINT_Handler_(Ctrl+C)"
-              >SIGINT Handler (Ctrl+C)</a
-            >
+            >SIGINT Handler (Ctrl+C)</a>
           </h2>
           <p class="Pp">The SIGINT handler implements signal-safe shutdown:</p>
           <p class="Pp"></p>
@@ -3165,8 +3128,7 @@ acthread_create(&amp;g_stats_logger_thread, stats_logger_thread, NULL);</pre>
         <section class="Ss">
           <h2 class="Ss" id="SIGUSR1_Handler_(Lock_Debugging)">
             <a class="permalink" href="#SIGUSR1_Handler_(Lock_Debugging)"
-              >SIGUSR1 Handler (Lock Debugging)</a
-            >
+            >SIGUSR1 Handler (Lock Debugging)</a>
           </h2>
           <p class="Pp">
             SIGUSR1 triggers lock debugging output for troubleshooting
@@ -3276,8 +3238,7 @@ HASH_ITER(hh, g_client_manager.clients_by_id, ...);
       <section class="Sh">
         <h1 class="Sh" id="IPv4_and_IPv6_Dual-Stack_Support">
           <a class="permalink" href="#IPv4_and_IPv6_Dual-Stack_Support"
-            >IPv4 and IPv6 Dual-Stack Support</a
-          >
+          >IPv4 and IPv6 Dual-Stack Support</a>
         </h1>
         <p class="Pp">
           The server supports simultaneous binding to both IPv4 and IPv6:
@@ -3329,8 +3290,8 @@ HASH_ITER(hh, g_client_manager.clients_by_id, ...);
         <p class="Pp"><b>With Render Threads (render.c)</b>:</p>
         <ul class="Bl-bullet">
           <li>
-            Threads created via <b>create_client_render_threads()</b
-            ><b> in client.c</b>
+            Threads created via <b>create_client_render_threads()</b><b>
+              in client.c</b>
           </li>
           <li>Not directly managed by main.c</li>
         </ul>
@@ -3343,16 +3304,15 @@ HASH_ITER(hh, g_client_manager.clients_by_id, ...);
         <ul class="Bl-bullet">
           <li>Calls init_server_crypto() during initialization</li>
           <li>
-            Manages global server crypto state (<b>g_server_private_key</b
-            ><b>, </b><b>g_client_whitelist</b><b>)</b>
+            Manages global server crypto state (<b>g_server_private_key</b><b>,
+            </b><b>g_client_whitelist</b><b>)</b>
           </li>
         </ul>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Modular_Design_Philosophy">
           <a class="permalink" href="#Modular_Design_Philosophy"
-            >Modular Design Philosophy</a
-          >
+          >Modular Design Philosophy</a>
         </h1>
         <p class="Pp">
           The original server.c became unmaintainable at 2408+ lines, making it:
@@ -3389,8 +3349,8 @@ HASH_ITER(hh, g_client_manager.clients_by_id, ...);
           <li>client.c: Per-client lifecycle, threading, state management</li>
           <li>protocol.c: Packet processing, protocol state, media storage</li>
           <li>
-            <b>stream.c</b
-            ><b>: Video mixing, ASCII conversion, frame generation</b>
+            <b>stream.c</b><b>: Video mixing, ASCII conversion, frame
+              generation</b>
           </li>
           <li>render.c: Render thread management, rate limiting, timing</li>
           <li>stats.c: Performance monitoring, resource tracking, reporting</li>
@@ -3447,8 +3407,8 @@ HASH_ITER(hh, g_client_manager.clients_by_id, ...);
         <p class="Pp"><b>Thread Safety</b>:</p>
         <ul class="Bl-bullet">
           <li>
-            Global RWLock (<b>g_client_manager_rwlock</b
-            ><b>) protects client array</b>
+            Global RWLock (<b>g_client_manager_rwlock</b><b>) protects client
+              array</b>
           </li>
           <li>
             Atomic variables (g_server_should_exit) for shutdown coordination
@@ -3493,8 +3453,7 @@ HASH_ITER(hh, g_client_manager.clients_by_id, ...);
         <section class="Ss">
           <h2 class="Ss" id="Server_Protocol_README">
             <a class="permalink" href="#Server_Protocol_README"
-              >Server Protocol README</a
-            >
+            >Server Protocol README</a>
           </h2>
         </section>
       </section>
@@ -3530,8 +3489,7 @@ HASH_ITER(hh, g_client_manager.clients_by_id, ...);
       <section class="Sh">
         <h1 class="Sh" id="Packet_Processing_Architecture">
           <a class="permalink" href="#Packet_Processing_Architecture"
-            >Packet Processing Architecture</a
-          >
+          >Packet Processing Architecture</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Processing_Flow">
@@ -3604,14 +3562,12 @@ packet_queue_push_copy(client-&gt;video_packet_queue, PACKET_TYPE_ASCII_FRAME, r
       <section class="Sh">
         <h1 class="Sh" id="Supported_Packet_Types">
           <a class="permalink" href="#Supported_Packet_Types"
-            >Supported Packet Types</a
-          >
+          >Supported Packet Types</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Client_Lifecycle_Packets">
             <a class="permalink" href="#Client_Lifecycle_Packets"
-              >Client Lifecycle Packets</a
-            >
+            >Client Lifecycle Packets</a>
           </h2>
           <p class="Pp"><b>PACKET_TYPE_CLIENT_JOIN</b>:</p>
           <ul class="Bl-bullet">
@@ -3639,8 +3595,7 @@ packet_queue_push_copy(client-&gt;video_packet_queue, PACKET_TYPE_ASCII_FRAME, r
         <section class="Ss">
           <h2 class="Ss" id="Media_Streaming_Packets">
             <a class="permalink" href="#Media_Streaming_Packets"
-              >Media Streaming Packets</a
-            >
+            >Media Streaming Packets</a>
           </h2>
           <p class="Pp"><b>PACKET_TYPE_STREAM_START</b>:</p>
           <ul class="Bl-bullet">
@@ -3679,8 +3634,7 @@ packet_queue_push_copy(client-&gt;video_packet_queue, PACKET_TYPE_ASCII_FRAME, r
         <section class="Ss">
           <h2 class="Ss" id="Control_Protocol_Packets">
             <a class="permalink" href="#Control_Protocol_Packets"
-              >Control Protocol Packets</a
-            >
+            >Control Protocol Packets</a>
           </h2>
           <p class="Pp"><b>PACKET_TYPE_PING</b>:</p>
           <ul class="Bl-bullet">
@@ -3703,8 +3657,7 @@ packet_queue_push_copy(client-&gt;video_packet_queue, PACKET_TYPE_ASCII_FRAME, r
         <section class="Ss">
           <h2 class="Ss" id="Client_State_Updates">
             <a class="permalink" href="#Client_State_Updates"
-              >Client State Updates</a
-            >
+            >Client State Updates</a>
           </h2>
           <p class="Pp">
             All client state modifications use the snapshot pattern:
@@ -3767,8 +3720,7 @@ void handle_client_capabilities_packet(uint32_t client_id,
         <section class="Ss">
           <h2 class="Ss" id="Media_Buffer_Coordination">
             <a class="permalink" href="#Media_Buffer_Coordination"
-              >Media Buffer Coordination</a
-            >
+            >Media Buffer Coordination</a>
           </h2>
           <p class="Pp"><b>Video Frames</b>:</p>
           <ul class="Bl-bullet">
@@ -3793,8 +3745,7 @@ void handle_client_capabilities_packet(uint32_t client_id,
       <section class="Sh">
         <h1 class="Sh" id="Packet_Validation_Strategy">
           <a class="permalink" href="#Packet_Validation_Strategy"
-            >Packet Validation Strategy</a
-          >
+          >Packet Validation Strategy</a>
         </h1>
         <p class="Pp">All handlers validate packets before processing:</p>
         <p class="Pp"></p>
@@ -3871,8 +3822,7 @@ void handle_client_capabilities_packet(uint32_t client_id,
       <section class="Sh">
         <h1 class="Sh" id="Error_Handling_Philosophy">
           <a class="permalink" href="#Error_Handling_Philosophy"
-            >Error Handling Philosophy</a
-          >
+          >Error Handling Philosophy</a>
         </h1>
         <p class="Pp"><b>Invalid Packets</b>:</p>
         <ul class="Bl-bullet">
@@ -4044,8 +3994,7 @@ void handle_client_capabilities_packet(uint32_t client_id,
       <section class="Sh">
         <h1 class="Sh" id="Per-Client_Threading_Model">
           <a class="permalink" href="#Per-Client_Threading_Model"
-            >Per-Client Threading Model</a
-          >
+          >Per-Client Threading Model</a>
         </h1>
         <p class="Pp">
           Each connected client spawns exactly 2 dedicated threads:
@@ -4213,8 +4162,7 @@ void handle_client_capabilities_packet(uint32_t client_id,
       <section class="Sh">
         <h1 class="Sh" id="Rate_Limiting_and_Timing_Control">
           <a class="permalink" href="#Rate_Limiting_and_Timing_Control"
-            >Rate Limiting and Timing Control</a
-          >
+          >Rate Limiting and Timing Control</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Timing_Precision">
@@ -4254,8 +4202,7 @@ if (elapsed &lt; target_interval) {
         <section class="Ss">
           <h2 class="Ss" id="CPU_Usage_Management">
             <a class="permalink" href="#CPU_Usage_Management"
-              >CPU Usage Management</a
-            >
+            >CPU Usage Management</a>
           </h2>
           <p class="Pp"><b>Prevent CPU Spinning</b>:</p>
           <ul class="Bl-bullet">
@@ -4276,14 +4223,12 @@ if (elapsed &lt; target_interval) {
       <section class="Sh">
         <h1 class="Sh" id="Thread_Safety_and_Synchronization">
           <a class="permalink" href="#Thread_Safety_and_Synchronization"
-            >Thread Safety and Synchronization</a
-          >
+          >Thread Safety and Synchronization</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Client_State_Access">
             <a class="permalink" href="#Client_State_Access"
-              >Client State Access</a
-            >
+            >Client State Access</a>
           </h2>
           <p class="Pp">All client state access uses the snapshot pattern:</p>
           <p class="Pp"></p>
@@ -4316,8 +4261,7 @@ if (should_continue) {
         <section class="Ss">
           <h2 class="Ss" id="Thread_Control_Flags">
             <a class="permalink" href="#Thread_Control_Flags"
-              >Thread Control Flags</a
-            >
+            >Thread Control Flags</a>
           </h2>
           <p class="Pp"><b>Atomic Thread Control</b>:</p>
           <ul class="Bl-bullet">
@@ -4341,8 +4285,7 @@ if (should_continue) {
         <section class="Ss">
           <h2 class="Ss" id="Media_Buffer_Access">
             <a class="permalink" href="#Media_Buffer_Access"
-              >Media Buffer Access</a
-            >
+            >Media Buffer Access</a>
           </h2>
           <p class="Pp"><b>Video Buffer Access</b>:</p>
           <ul class="Bl-bullet">
@@ -4363,8 +4306,7 @@ if (should_continue) {
       <section class="Sh">
         <h1 class="Sh" id="Thread_Lifecycle_Management">
           <a class="permalink" href="#Thread_Lifecycle_Management"
-            >Thread Lifecycle Management</a
-          >
+          >Thread Lifecycle Management</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Thread_Creation">
@@ -4422,8 +4364,7 @@ if (should_continue) {
         <section class="Ss">
           <h2 class="Ss" id="Thread_Termination">
             <a class="permalink" href="#Thread_Termination"
-              >Thread Termination</a
-            >
+            >Thread Termination</a>
           </h2>
           <p class="Pp"><b>Termination Sequence</b>:</p>
           <dl class="Bl-tag">
@@ -4471,14 +4412,12 @@ if (should_continue) {
       <section class="Sh">
         <h1 class="Sh" id="Platform_Abstraction_Integration">
           <a class="permalink" href="#Platform_Abstraction_Integration"
-            >Platform Abstraction Integration</a
-          >
+          >Platform Abstraction Integration</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Cross-Platform_Timing">
             <a class="permalink" href="#Cross-Platform_Timing"
-              >Cross-Platform Timing</a
-            >
+            >Cross-Platform Timing</a>
           </h2>
           <p class="Pp"><b>Windows Timing</b>:</p>
           <ul class="Bl-bullet">
@@ -4496,8 +4435,7 @@ if (should_continue) {
         <section class="Ss">
           <h2 class="Ss" id="Cross-Platform_Threading">
             <a class="permalink" href="#Cross-Platform_Threading"
-              >Cross-Platform Threading</a
-            >
+            >Cross-Platform Threading</a>
           </h2>
           <p class="Pp"><b>Windows Threading</b>:</p>
           <ul class="Bl-bullet">
@@ -4520,8 +4458,8 @@ if (should_continue) {
           <p class="Pp"><b>Called By</b>:</p>
           <ul class="Bl-bullet">
             <li>
-              <b>create_client_render_threads()</b
-              ><b>: Creates render threads per client</b>
+              <b>create_client_render_threads()</b><b>: Creates render threads
+                per client</b>
             </li>
             <li>Thread creation coordinated with client lifecycle</li>
           </ul>
@@ -4549,8 +4487,7 @@ if (should_continue) {
         <section class="Ss">
           <h2 class="Ss" id="Integration_with_mixer">
             <a class="permalink" href="#Integration_with_mixer"
-              >Integration with mixer.c</a
-            >
+            >Integration with mixer.c</a>
           </h2>
           <p class="Pp"><b>Called By</b>:</p>
           <ul class="Bl-bullet">
@@ -4660,14 +4597,12 @@ if (should_continue) {
       <section class="Sh">
         <h1 class="Sh" id="Monitoring_Architecture">
           <a class="permalink" href="#Monitoring_Architecture"
-            >Monitoring Architecture</a
-          >
+          >Monitoring Architecture</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Statistics_Collection_Thread">
             <a class="permalink" href="#Statistics_Collection_Thread"
-              >Statistics Collection Thread</a
-            >
+            >Statistics Collection Thread</a>
           </h2>
           <p class="Pp">
             The statistics module runs as a dedicated background thread:
@@ -4716,8 +4651,7 @@ if (should_continue) {
         <section class="Ss">
           <h2 class="Ss" id="Statistics_Collection_Methodology">
             <a class="permalink" href="#Statistics_Collection_Methodology"
-              >Statistics Collection Methodology</a
-            >
+            >Statistics Collection Methodology</a>
           </h2>
           <p class="Pp"><b>Non-Intrusive Monitoring</b>:</p>
           <ul class="Bl-bullet">
@@ -4738,8 +4672,7 @@ if (should_continue) {
       <section class="Sh">
         <h1 class="Sh" id="Performance_Metrics_Collected">
           <a class="permalink" href="#Performance_Metrics_Collected"
-            >Performance Metrics Collected</a
-          >
+          >Performance Metrics Collected</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">Client Management Metrics</h2>
@@ -4855,8 +4788,7 @@ log_info(&quot;Hash Table: %zu entries, %zu capacity, %.2f%% load factor, %zu co
         <section class="Ss">
           <h2 class="Ss" id="Frame_Processing_Metrics">
             <a class="permalink" href="#Frame_Processing_Metrics"
-              >Frame Processing Metrics</a
-            >
+            >Frame Processing Metrics</a>
           </h2>
           <p class="Pp"><b>Frame Processing Statistics</b>:</p>
           <ul class="Bl-bullet">
@@ -4881,8 +4813,7 @@ log_info(&quot;Frames: %zu captured, %zu sent, %zu dropped, %.2f%% drop rate&quo
       <section class="Sh">
         <h1 class="Sh" id="Statistics_Reporting">
           <a class="permalink" href="#Statistics_Reporting"
-            >Statistics Reporting</a
-          >
+          >Statistics Reporting</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Report_Format">
@@ -4914,8 +4845,7 @@ log_info(&quot;Frames: %zu captured, %zu sent, %zu dropped, %.2f%% drop rate&quo
         <section class="Ss">
           <h2 class="Ss" id="Reporting_Interval">
             <a class="permalink" href="#Reporting_Interval"
-              >Reporting Interval</a
-            >
+            >Reporting Interval</a>
           </h2>
           <p class="Pp"><b>Default Interval</b>: 30 seconds</p>
           <ul class="Bl-bullet">
@@ -5000,14 +4930,12 @@ log_info(&quot;Frames: %zu captured, %zu sent, %zu dropped, %.2f%% drop rate&quo
       <section class="Sh">
         <h1 class="Sh" id="Operational_Visibility">
           <a class="permalink" href="#Operational_Visibility"
-            >Operational Visibility</a
-          >
+          >Operational Visibility</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Troubleshooting_Support">
             <a class="permalink" href="#Troubleshooting_Support"
-              >Troubleshooting Support</a
-            >
+            >Troubleshooting Support</a>
           </h2>
           <p class="Pp"><b>Performance Bottleneck Identification</b>:</p>
           <ul class="Bl-bullet">
@@ -5164,14 +5092,12 @@ log_info(&quot;Frames: %zu captured, %zu sent, %zu dropped, %.2f%% drop rate&quo
       <section class="Sh">
         <h1 class="Sh" id="Video_Mixing_Architecture">
           <a class="permalink" href="#Video_Mixing_Architecture"
-            >Video Mixing Architecture</a
-          >
+          >Video Mixing Architecture</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Processing_Pipeline">
             <a class="permalink" href="#Processing_Pipeline"
-              >Processing Pipeline</a
-            >
+            >Processing Pipeline</a>
           </h2>
           <p class="Pp">The mixing system operates in five distinct stages:</p>
           <p class="Pp"></p>
@@ -5303,8 +5229,7 @@ packet_queue_push_copy(client-&gt;video_packet_queue, PACKET_TYPE_ASCII_FRAME, p
       <section class="Sh">
         <h1 class="Sh" id="Per-Client_Customization">
           <a class="permalink" href="#Per-Client_Customization"
-            >Per-Client Customization</a
-          >
+          >Per-Client Customization</a>
         </h1>
         <p class="Pp">
           Unlike traditional video mixing that generates one output, ascii-chat
@@ -5313,8 +5238,7 @@ packet_queue_push_copy(client-&gt;video_packet_queue, PACKET_TYPE_ASCII_FRAME, p
         <section class="Ss">
           <h2 class="Ss" id="Terminal_Capability_Awareness">
             <a class="permalink" href="#Terminal_Capability_Awareness"
-              >Terminal Capability Awareness</a
-            >
+            >Terminal Capability Awareness</a>
           </h2>
           <p class="Pp"><b>Color Depth</b>:</p>
           <ul class="Bl-bullet">
@@ -5348,8 +5272,7 @@ packet_queue_push_copy(client-&gt;video_packet_queue, PACKET_TYPE_ASCII_FRAME, p
         <section class="Ss">
           <h2 class="Ss" id="Frame_Customization">
             <a class="permalink" href="#Frame_Customization"
-              >Frame Customization</a
-            >
+            >Frame Customization</a>
           </h2>
           <p class="Pp">
             Each client receives frames optimized for their terminal:
@@ -5379,8 +5302,7 @@ ascii_frame_t *frame = generate_personalized_ascii_frame(client_id);
         <section class="Ss">
           <h2 class="Ss" id="Frame_Buffer_Management">
             <a class="permalink" href="#Frame_Buffer_Management"
-              >Frame Buffer Management</a
-            >
+            >Frame Buffer Management</a>
           </h2>
           <p class="Pp"><b>Double-Buffer System</b>:</p>
           <ul class="Bl-bullet">
@@ -5431,8 +5353,7 @@ image_destroy(composite);
         <section class="Ss">
           <h2 class="Ss" id="Concurrency_Optimizations">
             <a class="permalink" href="#Concurrency_Optimizations"
-              >Concurrency Optimizations</a
-            >
+            >Concurrency Optimizations</a>
           </h2>
           <p class="Pp"><b>Reader Locks on Client Manager</b>:</p>
           <ul class="Bl-bullet">
@@ -5506,8 +5427,7 @@ image_destroy(composite);
         <section class="Ss">
           <h2 class="Ss" id="Integration_with_video/">
             <a class="permalink" href="#Integration_with_video/"
-              >Integration with video/</a
-            >
+            >Integration with video/</a>
           </h2>
           <p class="Pp"><b>Used By</b>:</p>
           <ul class="Bl-bullet">
@@ -5530,8 +5450,7 @@ image_destroy(composite);
         <section class="Ss">
           <h2 class="Ss" id="Supported_Layout_Types">
             <a class="permalink" href="#Supported_Layout_Types"
-              >Supported Layout Types</a
-            >
+            >Supported Layout Types</a>
           </h2>
           <p class="Pp"><b>Single Client (1x1)</b>:</p>
           <ul class="Bl-bullet">
@@ -5555,8 +5474,7 @@ image_destroy(composite);
         <section class="Ss">
           <h2 class="Ss" id="Layout_Calculation_Algorithm">
             <a class="permalink" href="#Layout_Calculation_Algorithm"
-              >Layout Calculation Algorithm</a
-            >
+            >Layout Calculation Algorithm</a>
           </h2>
           <p class="Pp"><b>Algorithm</b>:</p>
           <dl class="Bl-tag">
@@ -5585,8 +5503,7 @@ image_destroy(composite);
         <section class="Ss">
           <h2 class="Ss" id="Conversion_Process">
             <a class="permalink" href="#Conversion_Process"
-              >Conversion Process</a
-            >
+            >Conversion Process</a>
           </h2>
           <p class="Pp"><b>RGB to Grayscale</b>:</p>
           <ul class="Bl-bullet">

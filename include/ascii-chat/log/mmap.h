@@ -27,8 +27,8 @@
  * @endcode
  */
 
-#include <stdint.h>
 #include <stdbool.h>
+#include <stdint.h>
 // C11 stdatomic.h conflicts with MSVC's C++ <atomic> header on Windows.
 #if defined(__cplusplus) && defined(_WIN32)
 #include <atomic>
@@ -100,7 +100,8 @@ void log_mmap_destroy(void);
  * @param fmt Format string
  * @param ... Format arguments
  */
-void log_mmap_write(int level, const char *file, int line, const char *func, const char *fmt, ...);
+void log_mmap_write(int level, const char *file, int line, const char *func,
+                    const char *fmt, ...);
 
 /**
  * @brief Check if mmap logging is active

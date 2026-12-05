@@ -17,10 +17,10 @@ test("UI: browser auto-reconnects when server restarts", async ({ page }) => {
       `[TEST] Starting ascii-chat server on WebSocket port ${wsPort}, TCP port ${tcpPort}`,
     );
     serverProcess = spawn(
-      process.env["ASCII_CHAT_TEST_BINARY"] ||
-        path.resolve(
-          "../../build/bin/ascii-chat" +
-            (process.platform === "win32" ? ".exe" : ""),
+      process.env["ASCII_CHAT_TEST_BINARY"]
+        || path.resolve(
+          "../../build/bin/ascii-chat"
+            + (process.platform === "win32" ? ".exe" : ""),
         ),
       [
         "server",
@@ -89,10 +89,10 @@ test("UI: browser auto-reconnects when server restarts", async ({ page }) => {
   page.on("console", (msg) => {
     const text = msg.text();
     if (
-      text.includes("CLOSED") ||
-      text.includes("Heartbeat") ||
-      text.includes("WebSocket") ||
-      text.includes("SocketBridge")
+      text.includes("CLOSED")
+      || text.includes("Heartbeat")
+      || text.includes("WebSocket")
+      || text.includes("SocketBridge")
     ) {
       console.log(`[BROWSER] ${text}`);
     }
@@ -120,7 +120,7 @@ test("UI: browser auto-reconnects when server restarts", async ({ page }) => {
   console.log("\n📋 Step 3: Open Connection panel");
   await page.evaluate(() => {
     const btn = Array.from(document.querySelectorAll("button")).find((b) =>
-      b.textContent?.trim().includes("Connection"),
+      b.textContent?.trim().includes("Connection")
     ) as HTMLElement;
     if (btn) btn.click();
   });
@@ -180,8 +180,8 @@ test("UI: browser auto-reconnects when server restarts", async ({ page }) => {
 
     // Record every state change (not duplicates)
     if (
-      !stateTimeline.length ||
-      stateTimeline[stateTimeline.length - 1]!.state !== state
+      !stateTimeline.length
+      || stateTimeline[stateTimeline.length - 1]!.state !== state
     ) {
       stateTimeline.push({ state, elapsed });
       console.log(`  +${elapsed}ms: ${state}`);
@@ -195,10 +195,9 @@ test("UI: browser auto-reconnects when server restarts", async ({ page }) => {
   const progression = stateTimeline
     .map((s, i) => {
       const nextIdx = i + 1;
-      const duration =
-        nextIdx < stateTimeline.length
-          ? stateTimeline[nextIdx]!.elapsed - s.elapsed
-          : "...";
+      const duration = nextIdx < stateTimeline.length
+        ? stateTimeline[nextIdx]!.elapsed - s.elapsed
+        : "...";
       return `${s.state}(${s.elapsed}ms, ${duration}ms)`;
     })
     .join(" → ");
@@ -227,7 +226,7 @@ test("UI: browser auto-reconnects when server restarts", async ({ page }) => {
 
   // Verify modal is still open
   const modalOpen = await page.evaluate(() => {
-    const dialog = document.querySelector('[role="dialog"]');
+    const dialog = document.querySelector("[role=\"dialog\"]");
     return dialog ? "open" : "closed";
   });
   console.log(`  Connection modal: ${modalOpen}`);
@@ -252,8 +251,8 @@ test("UI: browser auto-reconnects when server restarts", async ({ page }) => {
 
       // Record every state change
       if (
-        !fullReconnectTimeline.length ||
-        fullReconnectTimeline[fullReconnectTimeline.length - 1]!.state !== state
+        !fullReconnectTimeline.length
+        || fullReconnectTimeline[fullReconnectTimeline.length - 1]!.state !== state
       ) {
         fullReconnectTimeline.push({ state, elapsed });
         console.log(`  +${elapsed}ms: ${state}`);
@@ -279,18 +278,16 @@ test("UI: browser auto-reconnects when server restarts", async ({ page }) => {
   const reconnectProgression = reconnectTimeline
     .map((s, i) => {
       const nextIdx = i + 1;
-      const duration =
-        nextIdx < reconnectTimeline.length
-          ? reconnectTimeline[nextIdx]!.elapsed - s.elapsed
-          : "...";
+      const duration = nextIdx < reconnectTimeline.length
+        ? reconnectTimeline[nextIdx]!.elapsed - s.elapsed
+        : "...";
       return `${s.state}(${s.elapsed}ms, ${duration}ms)`;
     })
     .join(" → ");
   console.log("  ", reconnectProgression);
 
   // Check if we reached Connected state
-  const didReconnect =
-    monitoringDone || reconnectTimeline.some((s) => s.state === "Connected");
+  const didReconnect = monitoringDone || reconnectTimeline.some((s) => s.state === "Connected");
   if (!didReconnect) {
     const finalState = await getConnectionState();
     console.log(`✗ Did not reconnect. Final state: ${finalState}`);

@@ -1,9 +1,9 @@
-import workletSource from "../../src/audio/playback-worklet.js?raw";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
+import workletSource from "../../src/audio/playback-worklet.js?raw";
 
 function processor() {
-  let create!: new () => {
+  let create!: new() => {
     port: { onmessage: (event: { data: unknown }) => void };
     process: (inputs: unknown[], outputs: Float32Array[][]) => boolean;
     count: number;

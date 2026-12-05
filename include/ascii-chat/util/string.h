@@ -42,11 +42,11 @@
  * @date October 2025
  */
 
-#include <stddef.h>
-#include <stdbool.h>
-#include <stdarg.h>
-#include <stdio.h>
 #include <ascii-chat/asciichat_errno.h>
+#include <stdarg.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdio.h>
 
 #include <ascii-chat/log/color.h>
 
@@ -67,7 +67,8 @@ char *platform_strtok_r(char *str, const char *delim, char **saveptr);
 size_t platform_strlcpy(char *dst, const char *src, size_t size);
 int platform_strncpy(char *dst, size_t dst_size, const char *src, size_t count);
 ssize_t platform_getline(char **lineptr, size_t *n, FILE *stream);
-asciichat_error_t platform_escape_shell_path(const char *path, char *output, size_t output_size);
+asciichat_error_t platform_escape_shell_path(const char *path, char *output,
+                                             size_t output_size);
 
 /* ============================================================================
  * String Escaping Functions
@@ -91,10 +92,12 @@ asciichat_error_t platform_escape_shell_path(const char *path, char *output, siz
  *
  * @ingroup util
  */
-void escape_ascii(const char *str, const char *escape_char, char *out_buffer, size_t out_buffer_size);
+void escape_ascii(const char *str, const char *escape_char, char *out_buffer,
+                  size_t out_buffer_size);
 
 /**
- * @brief Validate that a string contains only safe characters for shell commands
+ * @brief Validate that a string contains only safe characters for shell
+ * commands
  * @param str String to validate (must not be NULL)
  * @param allowed_chars Additional allowed characters (e.g., "-:_", can be NULL)
  * @return true if string is safe, false otherwise
@@ -134,9 +137,9 @@ bool validate_shell_safe(const char *str, const char *allowed_chars);
  * @return true on success, false on failure (buffer too small)
  *
  * Escapes a string for safe use in Unix shell commands using single quotes.
- * Single quotes in the input are escaped by replacing ' with '\'' (single quote,
- * escaped quote, single quote). This ensures the string is safe for shell
- * evaluation when wrapped in single quotes.
+ * Single quotes in the input are escaped by replacing ' with '\'' (single
+ * quote, escaped quote, single quote). This ensures the string is safe for
+ * shell evaluation when wrapped in single quotes.
  *
  * ESCAPING STRATEGY:
  * - Input: "don't"
@@ -145,16 +148,19 @@ bool validate_shell_safe(const char *str, const char *allowed_chars);
  *
  * @note Output buffer must be large enough (worst case: 4x input size).
  * @note Returns false if buffer is too small to hold escaped string.
- * @note This escaping method is compatible with sh, bash, zsh, and other Unix shells.
+ * @note This escaping method is compatible with sh, bash, zsh, and other Unix
+ * shells.
  *
  * @warning Buffer overflow protection is enforced - function fails safely.
  *
  * @ingroup util
  */
-bool escape_shell_single_quotes(const char *str, char *out_buffer, size_t out_buffer_size);
+bool escape_shell_single_quotes(const char *str, char *out_buffer,
+                                size_t out_buffer_size);
 
 /**
- * @brief Escape a string for safe use in shell commands (double quotes, Windows-compatible)
+ * @brief Escape a string for safe use in shell commands (double quotes,
+ * Windows-compatible)
  * @param str String to escape (must not be NULL)
  * @param out_buffer Output buffer for escaped string (must not be NULL)
  * @param out_buffer_size Size of output buffer (must be > 0)
@@ -169,7 +175,8 @@ bool escape_shell_single_quotes(const char *str, char *out_buffer, size_t out_bu
  * - Output: "C:\\Program Files"
  * - Double quotes and backslashes are escaped: " -> \", \ -> \\
  *
- * @note Output buffer must be large enough (worst case: 2x input size + quotes).
+ * @note Output buffer must be large enough (worst case: 2x input size +
+ * quotes).
  * @note Returns false if buffer is too small to hold escaped string.
  * @note This escaping method is compatible with Windows cmd.exe and PowerShell.
  *
@@ -177,12 +184,15 @@ bool escape_shell_single_quotes(const char *str, char *out_buffer, size_t out_bu
  *
  * @ingroup util
  */
-bool escape_shell_double_quotes(const char *str, char *out_buffer, size_t out_buffer_size);
+bool escape_shell_double_quotes(const char *str, char *out_buffer,
+                                size_t out_buffer_size);
 
 /**
- * @brief Check if a string needs shell quoting (contains spaces or special chars)
+ * @brief Check if a string needs shell quoting (contains spaces or special
+ * chars)
  * @param str String to check (must not be NULL)
- * @return true if string contains characters that require shell quoting, false otherwise
+ * @return true if string contains characters that require shell quoting, false
+ * otherwise
  *
  * Detects if a string contains whitespace or special characters that require
  * shell quoting when used in command-line arguments. Useful for determining
@@ -223,7 +233,8 @@ bool string_needs_shell_quoting(const char *str);
  * - Unix/Linux/macOS: Uses single quote escaping (escape_shell_single_quotes)
  * - Windows: Uses double quote escaping (escape_shell_double_quotes)
  *
- * @note Output buffer must be large enough (worst case: 4x input size for Unix).
+ * @note Output buffer must be large enough (worst case: 4x input size for
+ * Unix).
  * @note Returns false if buffer is too small or escaping fails.
  * @note Automatically detects if quoting is needed (no unnecessary escaping).
  *
@@ -237,7 +248,8 @@ bool string_needs_shell_quoting(const char *str);
  *
  * @ingroup util
  */
-bool escape_path_for_shell(const char *path, char *out_buffer, size_t out_buffer_size);
+bool escape_path_for_shell(const char *path, char *out_buffer,
+                           size_t out_buffer_size);
 
 /** @} */
 
@@ -260,9 +272,12 @@ extern "C" {
  * Checks if stdout is a TTY and CLAUDECODE environment variable.
  *
  * BEHAVIOR:
- * - If stdout is a TTY and CLAUDECODE is not set: Returns colored text with ANSI codes
- * - If stdout is not a TTY or CLAUDECODE is set: Returns plain text without colors
- * - Detects terminal color capabilities (respects NO_COLOR and terminal restrictions)
+ * - If stdout is a TTY and CLAUDECODE is not set: Returns colored text with
+ * ANSI codes
+ * - If stdout is not a TTY or CLAUDECODE is set: Returns plain text without
+ * colors
+ * - Detects terminal color capabilities (respects NO_COLOR and terminal
+ * restrictions)
  *
  * USAGE:
  * @code
@@ -275,19 +290,22 @@ extern "C" {
  *         colored_string(LOG_COLOR_WARN, "warning message"));
  * @endcode
  *
- * @param color The log color to apply (LOG_COLOR_DEBUG, LOG_COLOR_FATAL, LOG_COLOR_WARN, etc.)
+ * @param color The log color to apply (LOG_COLOR_DEBUG, LOG_COLOR_FATAL,
+ * LOG_COLOR_WARN, etc.)
  * @param text The text to color
  * @return Colored string with ANSI codes, or plain text if colors disabled
  *
  * @note The returned pointer points to a thread-local rotating buffer.
- *       Use or copy the result before calling colored_string() again in tight loops.
- * @note Color codes are applied based on log_level_color() from logging subsystem.
+ *       Use or copy the result before calling colored_string() again in tight
+ * loops.
+ * @note Color codes are applied based on log_level_color() from logging
+ * subsystem.
  *
  * @ingroup util
  */
 const char *colored_string(log_color_t color, const char *text);
-/** Scope automatic color detection to the actual output terminal on this thread.
- * Returns the previous descriptor for restoration by the caller. */
+/** Scope automatic color detection to the actual output terminal on this
+ * thread. Returns the previous descriptor for restoration by the caller. */
 int colored_string_set_output_fd(int fd);
 
 /**
@@ -304,15 +322,18 @@ int colored_string_set_output_fd(int fd);
  *
  * @param input Input string (may contain ANSI escape sequences and UTF-8)
  * @param output Output buffer for truncated string
- * @param output_size Size of output buffer (8 bytes needed for reset + ellipsis + NUL)
+ * @param output_size Size of output buffer (8 bytes needed for reset + ellipsis
+ * + NUL)
  * @param max_width Maximum display width in columns
  *
  * @ingroup util
  */
-void truncate_with_ellipsis(const char *input, char *output, size_t output_size, int max_width);
+void truncate_with_ellipsis(const char *input, char *output, size_t output_size,
+                            int max_width);
 
 /**
- * @brief Truncate a string to a maximum display width with a terminal-appropriate ellipsis.
+ * @brief Truncate a string to a maximum display width with a
+ * terminal-appropriate ellipsis.
  *
  * Behaves like truncate_with_ellipsis(), except @p utf8 selects the suffix:
  * "…" for UTF-8 terminals or "..." for ASCII-only terminals. The suffix is
@@ -320,7 +341,8 @@ void truncate_with_ellipsis(const char *input, char *output, size_t output_size,
  *
  * @ingroup util
  */
-void truncate_with_ellipsis_mode(const char *input, char *output, size_t output_size, int max_width, bool utf8);
+void truncate_with_ellipsis_mode(const char *input, char *output,
+                                 size_t output_size, int max_width, bool utf8);
 
 /**
  * @brief Strip ANSI escape codes from a string

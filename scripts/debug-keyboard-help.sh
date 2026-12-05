@@ -13,8 +13,8 @@ _repo_root=$(git rev-parse --show-toplevel)
 cd "$_repo_root"
 
 if [[ ! -f build/bin/ascii-chat ]]; then
-  cmake --preset default -B build >/dev/null 2>&1
-  cmake --build build >/dev/null 2>&1
+	cmake --preset default -B build >/dev/null 2>&1
+	cmake --build build >/dev/null 2>&1
 fi
 
 SESSION="kbd-test-$$"

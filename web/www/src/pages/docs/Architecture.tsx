@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -63,7 +63,8 @@ const FLOWS: Record<string, Flow> = {
     title: "⚙️ Options & RCU",
     summary: {
       title: "Options Parsing & RCU Publishing",
-      text: "How a CLI flag or WASM call becomes a live option. Five stages: mode detect → registry → parse → validate → atomic publish.",
+      text:
+        "How a CLI flag or WASM call becomes a live option. Five stages: mode detect → registry → parse → validate → atomic publish.",
     },
     nodes: [
       {
@@ -75,8 +76,7 @@ const FLOWS: Record<string, Flow> = {
         color: "core",
         label: "argv / WASM",
         sublabel: "Entry point",
-        description:
-          "Command-line arguments (argc/argv) on native, or exported C bindings called from JS on WASM.",
+        description: "Command-line arguments (argc/argv) on native, or exported C bindings called from JS on WASM.",
         files: [
           {
             path: "src/main.c",
@@ -110,7 +110,7 @@ const FLOWS: Record<string, Flow> = {
           {
             path: "src/common/options/strings.c",
             fn: "asciichat_mode_from_string()",
-            note: 'Maps "server" → MODE_SERVER, etc.',
+            note: "Maps \"server\" → MODE_SERVER, etc.",
           },
           {
             path: "lib/discovery/strings.c",
@@ -777,8 +777,7 @@ const FLOWS: Record<string, Flow> = {
         color: "core",
         label: "Output",
         sublabel: ".mp4 or stdout",
-        description:
-          "The final output: an mp4 file on disk, or a raw H.264 stream written to stdout for live piping.",
+        description: "The final output: an mp4 file on disk, or a raw H.264 stream written to stdout for live piping.",
         files: [],
       },
     ],
@@ -804,7 +803,8 @@ const FLOWS: Record<string, Flow> = {
     title: "🌐 Network Protocol",
     summary: {
       title: "Client ↔ Server over TCP / WebSocket / WebRTC",
-      text: "Packet: magic+type+length+CRC32+client_id. After crypto handshake, all session data is XSalsa20-Poly1305 encrypted.",
+      text:
+        "Packet: magic+type+length+CRC32+client_id. After crypto handshake, all session data is XSalsa20-Poly1305 encrypted.",
     },
     nodes: [
       {
@@ -971,7 +971,7 @@ const FLOWS: Record<string, Flow> = {
         label: "Packet Header",
         sublabel: "24 bytes on wire",
         description:
-          'Every packet: [magic:8B] hex approx of "ASCIICCHAT" | [type:2B] packet_type_t enum | [length:4B] payload size | [crc32:4B] CRC32 over payload | [client_id:4B] sender ID | [payload:N]',
+          "Every packet: [magic:8B] hex approx of \"ASCIICCHAT\" | [type:2B] packet_type_t enum | [length:4B] payload size | [crc32:4B] CRC32 over payload | [client_id:4B] sender ID | [payload:N]",
         files: [
           {
             path: "include/ascii-chat/network/packet/packet.h",
@@ -1041,7 +1041,8 @@ const FLOWS: Record<string, Flow> = {
     title: "🔍 Discovery (ACDS)",
     summary: {
       title: "Session Discovery & P2P Signalling",
-      text: "Servers register a human-readable session string. Clients look it up. WebRTC ICE candidates flow through the same channel for P2P.",
+      text:
+        "Servers register a human-readable session string. Clients look it up. WebRTC ICE candidates flow through the same channel for P2P.",
     },
     nodes: [
       {
@@ -1073,7 +1074,7 @@ const FLOWS: Record<string, Flow> = {
         label: "ascii-chat client",
         sublabel: "--discovery",
         description:
-          'Client knows only the session string (e.g. "blue-mountain-tiger"). Connects to ACDS to look up the session.',
+          "Client knows only the session string (e.g. \"blue-mountain-tiger\"). Connects to ACDS to look up the session.",
         files: [
           {
             path: "src/client/main.c",
@@ -1323,11 +1324,11 @@ function FlowDiagram({
 
   const connected = selectedId
     ? new Set([
-        selectedId,
-        ...flow.edges
-          .filter((e) => e.from === selectedId || e.to === selectedId)
-          .flatMap((e) => [e.from, e.to]),
-      ])
+      selectedId,
+      ...flow.edges
+        .filter((e) => e.from === selectedId || e.to === selectedId)
+        .flatMap((e) => [e.from, e.to]),
+    ])
     : null;
 
   const onMouseDown = useCallback(
@@ -1426,8 +1427,7 @@ function FlowDiagram({
           const cx2 = x1 + (x2 - x1) * 0.55,
             cy2 = y2;
           const color = COLORS[edge.color] ?? COLORS["core"];
-          const isActive =
-            selectedId && (edge.from === selectedId || edge.to === selectedId);
+          const isActive = selectedId && (edge.from === selectedId || edge.to === selectedId);
           const isDimmed = selectedId && !isActive;
           return (
             <g key={i}>
@@ -1461,8 +1461,7 @@ function FlowDiagram({
           const color = COLORS[node.color] ?? COLORS["core"];
           const isActive = node.id === selectedId;
           const isDimmed = connected && !connected.has(node.id);
-          const isHighlighted =
-            connected && connected.has(node.id) && !isActive;
+          const isHighlighted = connected && connected.has(node.id) && !isActive;
           return (
             <g
               key={node.id}
@@ -1483,9 +1482,7 @@ function FlowDiagram({
                 fillOpacity={isActive ? 0.25 : isDimmed ? 0.04 : 0.12}
                 stroke={color}
                 strokeWidth={isActive ? 2 : 1}
-                strokeOpacity={
-                  isDimmed ? 0.2 : isActive ? 1 : isHighlighted ? 0.8 : 0.6
-                }
+                strokeOpacity={isDimmed ? 0.2 : isActive ? 1 : isHighlighted ? 0.8 : 0.6}
               />
               <text
                 x={node.w / 2}
@@ -1556,9 +1553,9 @@ export default function Architecture() {
           if (p.sourcePath) {
             const ex = bySource[p.sourcePath];
             if (
-              !ex ||
-              p.file.includes(".c.html") ||
-              p.file.includes(".h.html")
+              !ex
+              || p.file.includes(".c.html")
+              || p.file.includes(".h.html")
             ) {
               bySource[p.sourcePath] = `/man3/${p.file}`;
             }
@@ -1586,8 +1583,7 @@ export default function Architecture() {
     if (MAN3_OVERRIDES[p]) return MAN3_OVERRIDES[p];
     if (man3BySource[p]) return man3BySource[p];
 
-    const encode = (s: string) =>
-      "ascii-chat-" + s.replace(/\//g, "_") + ".html";
+    const encode = (s: string) => "ascii-chat-" + s.replace(/\//g, "_") + ".html";
 
     const candidates = [
       encode(p),
@@ -1684,112 +1680,116 @@ export default function Architecture() {
 
         {/* Right panel */}
         <div className="w-72 flex-shrink-0 border-l border-gray-800 flex flex-col overflow-hidden bg-gray-900/40">
-          {selectedNode ? (
-            <>
-              <div className="p-4 border-b border-gray-800 flex-shrink-0">
-                <div
-                  className="text-base font-semibold"
-                  style={{
-                    color: COLORS[selectedNode.color] ?? COLORS["core"],
-                  }}
-                >
-                  {selectedNode.label}
+          {selectedNode
+            ? (
+              <>
+                <div className="p-4 border-b border-gray-800 flex-shrink-0">
+                  <div
+                    className="text-base font-semibold"
+                    style={{
+                      color: COLORS[selectedNode.color] ?? COLORS["core"],
+                    }}
+                  >
+                    {selectedNode.label}
+                  </div>
+                  {selectedNode.sublabel && (
+                    <div className="text-xs text-gray-400 font-mono mt-0.5">
+                      {selectedNode.sublabel}
+                    </div>
+                  )}
                 </div>
-                {selectedNode.sublabel && (
-                  <div className="text-xs text-gray-400 font-mono mt-0.5">
-                    {selectedNode.sublabel}
-                  </div>
-                )}
-              </div>
-              <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                {selectedNode.description && (
-                  <p className="text-xs text-gray-300 leading-relaxed">
-                    {selectedNode.description}
-                  </p>
-                )}
-                {selectedNode.files.length > 0 && (
-                  <div className="space-y-3">
-                    {selectedNode.files.map((f, i) => {
-                      const color =
-                        COLORS[selectedNode.color] ?? COLORS["core"];
-                      const man3Url = getMan3Url(f.path);
-                      return (
-                        <div key={i} className="text-xs">
-                          <div className="flex items-start gap-2 mb-1">
-                            <div
-                              className="w-4 h-4 rounded flex-shrink-0 flex items-center justify-center text-white font-bold"
-                              style={{
-                                background: color,
-                                fontSize: "9px",
-                                lineHeight: 1,
-                              }}
-                            >
-                              {i + 1}
+                <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                  {selectedNode.description && (
+                    <p className="text-xs text-gray-300 leading-relaxed">
+                      {selectedNode.description}
+                    </p>
+                  )}
+                  {selectedNode.files.length > 0 && (
+                    <div className="space-y-3">
+                      {selectedNode.files.map((f, i) => {
+                        const color = COLORS[selectedNode.color] ?? COLORS["core"];
+                        const man3Url = getMan3Url(f.path);
+                        return (
+                          <div key={i} className="text-xs">
+                            <div className="flex items-start gap-2 mb-1">
+                              <div
+                                className="w-4 h-4 rounded flex-shrink-0 flex items-center justify-center text-white font-bold"
+                                style={{
+                                  background: color,
+                                  fontSize: "9px",
+                                  lineHeight: 1,
+                                }}
+                              >
+                                {i + 1}
+                              </div>
+                              <div className="min-w-0">
+                                {man3Url
+                                  ? (
+                                    <a
+                                      href={man3Url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="block font-mono truncate text-gray-200 hover:text-cyan-300 underline underline-offset-2 decoration-gray-600 hover:decoration-cyan-500 transition-colors"
+                                      title={f.path}
+                                    >
+                                      {f.path}
+                                    </a>
+                                  )
+                                  : (
+                                    <div
+                                      className="font-mono truncate text-gray-200"
+                                      title={f.path}
+                                    >
+                                      {f.path}
+                                    </div>
+                                  )}
+                                {man3Url
+                                  ? (
+                                    <a
+                                      href={man3Url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="block font-mono mt-0.5 text-purple-300 hover:text-purple-200 underline underline-offset-2 decoration-purple-800 hover:decoration-purple-400 transition-colors"
+                                    >
+                                      {f.fn}
+                                    </a>
+                                  )
+                                  : (
+                                    <div className="font-mono mt-0.5 text-purple-300">
+                                      {f.fn}
+                                    </div>
+                                  )}
+                              </div>
                             </div>
-                            <div className="min-w-0">
-                              {man3Url ? (
-                                <a
-                                  href={man3Url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="block font-mono truncate text-gray-200 hover:text-cyan-300 underline underline-offset-2 decoration-gray-600 hover:decoration-cyan-500 transition-colors"
-                                  title={f.path}
-                                >
-                                  {f.path}
-                                </a>
-                              ) : (
-                                <div
-                                  className="font-mono truncate text-gray-200"
-                                  title={f.path}
-                                >
-                                  {f.path}
-                                </div>
-                              )}
-                              {man3Url ? (
-                                <a
-                                  href={man3Url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="block font-mono mt-0.5 text-purple-300 hover:text-purple-200 underline underline-offset-2 decoration-purple-800 hover:decoration-purple-400 transition-colors"
-                                >
-                                  {f.fn}
-                                </a>
-                              ) : (
-                                <div className="font-mono mt-0.5 text-purple-300">
-                                  {f.fn}
-                                </div>
-                              )}
-                            </div>
+                            {f.note && (
+                              <div className="text-gray-500 italic ml-6 leading-relaxed">
+                                {f.note}
+                              </div>
+                            )}
                           </div>
-                          {f.note && (
-                            <div className="text-gray-500 italic ml-6 leading-relaxed">
-                              {f.note}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-                {selectedNode.files.length === 0 && (
-                  <p className="text-xs text-gray-500 italic">
-                    No source files for this node.
-                  </p>
-                )}
+                        );
+                      })}
+                    </div>
+                  )}
+                  {selectedNode.files.length === 0 && (
+                    <p className="text-xs text-gray-500 italic">
+                      No source files for this node.
+                    </p>
+                  )}
+                </div>
+              </>
+            )
+            : (
+              <div className="flex flex-col items-center justify-center flex-1 p-6 text-center gap-3">
+                <div className="text-3xl">👆</div>
+                <div className="text-sm font-medium text-gray-300">
+                  Select a node
+                </div>
+                <div className="text-xs text-gray-500 leading-relaxed">
+                  Click any node in the diagram to see the relevant source files and functions.
+                </div>
               </div>
-            </>
-          ) : (
-            <div className="flex flex-col items-center justify-center flex-1 p-6 text-center gap-3">
-              <div className="text-3xl">👆</div>
-              <div className="text-sm font-medium text-gray-300">
-                Select a node
-              </div>
-              <div className="text-xs text-gray-500 leading-relaxed">
-                Click any node in the diagram to see the relevant source files
-                and functions.
-              </div>
-            </div>
-          )}
+            )}
         </div>
       </div>
 

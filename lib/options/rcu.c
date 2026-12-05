@@ -3,24 +3,24 @@
  * @brief 🔒 RCU-based thread-safe options state implementation
  */
 
-#include <options/rcu.h>
-#include <options/runtime.h>
-#include <options/validation.h>
-#include <libflags/explicit.h>
-#include <math.h>
-#include <yyjson.h>
-#include <limits.h>
-#include <options/registry/core.h>
-#include <ascii-chat/options/registry/common.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/common/sync.h>
 #include <ascii-chat/log/log.h>
-#include <libplatform/lifecycle.h>
+#include <ascii-chat/options/registry/common.h>
+#include <libflags/explicit.h>
 #include <libplatform/compiler.h>
+#include <libplatform/lifecycle.h>
+#include <libplatform/process.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/common/sync.h>
-#include <libplatform/process.h>
+#include <limits.h>
+#include <math.h>
+#include <options/rcu.h>
+#include <options/registry/core.h>
+#include <options/runtime.h>
+#include <options/validation.h>
+#include <yyjson.h>
 
 #include <libplatform/atomic.h>
 #include <stdlib.h>
@@ -65,19 +65,22 @@ static lifecycle_t g_options_lifecycle = LIFECYCLE_INIT;
 static pid_t g_init_pid = -1;
 
 /**
- * @brief Static default options fallback - returned when options not yet initialized or destroyed
+ * @brief Static default options fallback - returned when options not yet
+ * initialized or destroyed
  *
  * This static struct provides a safe fallback that:
  * 1. Outlives the lifetime of any dynamically allocated options structs
  * 2. Never gets freed (static memory lifetime matches program lifetime)
  * 3. Ensures atexit handlers can safely call GET_OPTION() during cleanup
- * 4. Ensures early startup code (before options_state_init) has sensible defaults
- * 5. Ensures code after options_state_destroy() continues working with fallback defaults
+ * 4. Ensures early startup code (before options_state_init) has sensible
+ * defaults
+ * 5. Ensures code after options_state_destroy() continues working with fallback
+ * defaults
  *
  * All non-zero defaults are explicitly initialized from OPT_*_DEFAULT constants
  * to match the defaults created by options_t_new() function. This prevents
- * issues like division-by-zero, invalid enum values, or NULL pointer dereferences
- * when options haven't been properly initialized yet.
+ * issues like division-by-zero, invalid enum values, or NULL pointer
+ * dereferences when options haven't been properly initialized yet.
  *
  * Memory: Static const storage - allocated once at startup, never freed
  * Lifetime: Program lifetime (outlives all dynamically allocated options)
@@ -281,8 +284,8 @@ static const options_t g_default_options = {
 /**
  * @brief Deferred free list for old options structs
  *
- * We can't immediately free old structs because readers might still be using them.
- * Simple strategy: Keep old pointers in a list, free them at shutdown.
+ * We can't immediately free old structs because readers might still be using
+ * them. Simple strategy: Keep old pointers in a list, free them at shutdown.
  *
  * **Future improvements:**
  * - Hazard pointers: Track which structs readers are using
@@ -301,8 +304,9 @@ static mutex_t g_deferred_free_mutex;
 static uint64_t g_revision;
 static options_origin_t g_origin;
 
-// options_get() borrows snapshots until shutdown. Preserve that public lifetime;
-// never free a published snapshot while a legacy reader can still hold it.
+// options_get() borrows snapshots until shutdown. Preserve that public
+// lifetime; never free a published snapshot while a legacy reader can still
+// hold it.
 static void deferred_free_add(options_t *old_opts) {
   retired_options_t *node = SAFE_MALLOC(sizeof(*node), retired_options_t *);
   node->value = old_opts;
@@ -345,7 +349,8 @@ static void deferred_free_all(void) {
  */
 static void options_rcu_atfork_child(void) {
   /* Reset the lifecycle state to allow reinitialization after fork */
-  /* This is safe because lifecycle_t is just an atomic int, can be reset directly */
+  /* This is safe because lifecycle_t is just an atomic int, can be reset
+   * directly */
   atomic_store_explicit(&g_options_lifecycle.state, LIFECYCLE_UNINITIALIZED, memory_order_release);
 
   /* Reset the atomic options pointer to avoid dangling references */
@@ -362,7 +367,8 @@ static void options_rcu_atfork_child(void) {
  * registered early.
  */
 __attribute__((constructor)) static void register_fork_handlers_constructor(void) {
-  // Register the child handler that will be called after fork() in the child process
+  // Register the child handler that will be called after fork() in the child
+  // process
   pthread_atfork(NULL, NULL, options_rcu_atfork_child);
 }
 #endif
@@ -417,7 +423,8 @@ asciichat_error_t options_state_init(void) {
     return SET_ERRNO(ERROR_THREAD, "Failed to initialize deferred free mutex");
   }
 
-  // Allocate initial options struct (will be populated later by options_state_populate_from_globals)
+  // Allocate initial options struct (will be populated later by
+  // options_state_populate_from_globals)
   options_t *initial_opts = SAFE_MALLOC(sizeof(options_t), options_t *);
   if (!initial_opts) {
     mutex_destroy(&g_options_write_mutex);
@@ -429,7 +436,8 @@ asciichat_error_t options_state_init(void) {
   // Initialize all defaults using options_t_new()
   *initial_opts = options_t_new();
 
-  // Publish initial struct (release semantics - make all fields visible to readers)
+  // Publish initial struct (release semantics - make all fields visible to
+  // readers)
   atomic_ptr_store(&g_options, initial_opts);
 
   ++g_revision;
@@ -497,8 +505,8 @@ const options_t *options_get(void) {
   // Guarantees we see all writes made before the pointer was published
   options_t *current = atomic_ptr_load(&g_options);
 
-  // If options not yet published or after destruction, return safe static default.
-  // This is a critical fallback that:
+  // If options not yet published or after destruction, return safe static
+  // default. This is a critical fallback that:
   // 1. Allows early startup code (before options_state_init) to work safely
   // 2. Allows atexit handlers and cleanup code to call GET_OPTION() safely
   // 3. Never crashes due to NULL pointer access
@@ -544,9 +552,10 @@ typedef struct {
   size_t offset, size;
   const char *cli;
   /**
-   * @brief For runtime field, this is the live record that ties `name`, `type`, `offset`, `size` together. The owning
-   * code creates it, updates it while work is active, and releases its handles and pointed-to storage before freeing
-   * the record.
+   * @brief For runtime field, this is the live record that ties `name`, `type`,
+   * `offset`, `size` together. The owning code creates it, updates it while
+   * work is active, and releases its handles and pointed-to storage before
+   * freeing the record.
    */
 } runtime_field_t;
 #define FIELD(name, type, cli) {#name, type, offsetof(options_t, name), sizeof(((options_t *)0)->name), cli}
@@ -679,7 +688,8 @@ static asciichat_error_t validate_field(const runtime_field_t *field, const opti
     double value = field->type == OPTIONS_VALUE_INT ? *(const int *)ptr : field->size == sizeof(float) ? *(const float *)ptr : *(const double *)ptr;
     if (!isfinite(value))
       return SET_ERRNO(ERROR_INVALID_PARAM, "Nonfinite option '%s'", field->name);
-    // Zero disables Zalgo at runtime; the CLI's explicit intensity starts at one.
+    // Zero disables Zalgo at runtime; the CLI's explicit intensity starts at
+    // one.
     if (!strcmp(field->name, "zalgo") && value == 0)
       return ASCIICHAT_OK;
     if (entry && (entry->metadata.numeric_range.min || entry->metadata.numeric_range.max) && (value < entry->metadata.numeric_range.min || value > entry->metadata.numeric_range.max))

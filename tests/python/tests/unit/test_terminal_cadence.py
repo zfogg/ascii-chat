@@ -3,7 +3,12 @@
 import pytest
 from PIL import Image, ImageDraw
 
-from ascii_chat_tests.terminal_cadence import cadence_metrics, motion_point, probe_box, require_cadence
+from ascii_chat_tests.terminal_cadence import (
+    cadence_metrics,
+    motion_point,
+    probe_box,
+    require_cadence,
+)
 
 
 @pytest.mark.unit

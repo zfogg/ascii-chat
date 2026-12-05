@@ -1,7 +1,8 @@
 /**
  * @file discovery/nouns.h
  * @ingroup discovery
- * @brief Wordlist and utilities for generating friendly session and client names
+ * @brief Wordlist and utilities for generating friendly session and client
+ * names
  *
  * Provides a curated list of 5000 English nouns for:
  * - Session identifiers: "adjective-noun-noun" format in ACDS
@@ -15,8 +16,8 @@
 #ifndef ASCII_CHAT_DISCOVERY_NOUNS_H
 #define ASCII_CHAT_DISCOVERY_NOUNS_H
 
-#include <stddef.h>
 #include <stdbool.h>
+#include <stddef.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -34,7 +35,8 @@ extern "C" {
  * 1. Session identifiers (2 nouns + 1 adjective = "adjective-noun-noun")
  * 2. Client display names (1 noun + counter + transport info)
  *
- * Example values: "abandon", "abbey", "ability", "absent", "absolute", ..., "zoom", "zoo"
+ * Example values: "abandon", "abbey", "ability", "absent", "absolute", ...,
+ * "zoom", "zoo"
  *
  * @see nouns_count
  * @see generate_client_id()
@@ -55,14 +57,16 @@ extern const size_t nouns_count;
 /**
  * @brief Generate a unique client ID (noun only, no counter or port)
  *
- * Returns just the noun part without counters or transport information. Used for internal
- * client identification in thread names, owned buffers, event logs, etc.
+ * Returns just the noun part without counters or transport information. Used
+ * for internal client identification in thread names, owned buffers, event
+ * logs, etc.
  *
  * @param buffer Output buffer for the generated ID
  * @param buffer_size Size of the output buffer (minimum recommended: 32 bytes)
  * @return 0 on success, -1 on error (invalid args or buffer too small)
  *
- * @note Does not guarantee uniqueness. For user-facing names, use generate_client_name() instead.
+ * @note Does not guarantee uniqueness. For user-facing names, use
+ * generate_client_name() instead.
  *
  * @example
  * ```c
@@ -72,51 +76,57 @@ extern const size_t nouns_count;
  * }
  * ```
  *
- * @see generate_client_name() for client display names with uniqueness guarantees
+ * @see generate_client_name() for client display names with uniqueness
+ * guarantees
  */
 int generate_client_id(char *buffer, size_t buffer_size);
 
 /**
  * @brief Generate a unique display name for a connected client
  *
- * Generates a name in the format "noun.counter (transport:port)" ensuring uniqueness
- * by checking against existing clients in the provided hash table.
+ * Generates a name in the format "noun.counter (transport:port)" ensuring
+ * uniqueness by checking against existing clients in the provided hash table.
  *
  * Format examples:
  * - "mountain.0 (tcp:48036)" - TCP client
  * - "tiger.1 (webrtc:52441)" - WebRTC client
  * - "ocean.0 (tcp:27224)" - Another TCP client
  *
- * If collision occurs (name already exists), increments counter and tries again.
- * Falls back to numeric-only format "client_N (transport:port)" if unable to find
- * a unique noun-based name after 100 attempts.
+ * If collision occurs (name already exists), increments counter and tries
+ * again. Falls back to numeric-only format "client_N (transport:port)" if
+ * unable to find a unique noun-based name after 100 attempts.
  *
  * @param buffer Output buffer for the generated name
  * @param buffer_size Size of the output buffer (minimum recommended: 64 bytes)
- * @param existing_clients_hash Hash table of existing client_info_t structures (may be NULL)
+ * @param existing_clients_hash Hash table of existing client_info_t structures
+ * (may be NULL)
  * @param port Port number for the client connection
  * @param is_tcp True for TCP transport, false for WebRTC
  * @return 0 on success, -1 on error (invalid args or buffer too small)
  *
  * @pre Caller MUST hold a write lock on g_client_manager_rwlock before calling.
- * This function iterates through existing_clients_hash unsafely and requires exclusive access.
+ * This function iterates through existing_clients_hash unsafely and requires
+ * exclusive access.
  *
- * @note Uniqueness is only guaranteed if existing_clients_hash contains all currently
- * connected clients and is not modified during the call.
+ * @note Uniqueness is only guaranteed if existing_clients_hash contains all
+ * currently connected clients and is not modified during the call.
  *
  * @example
  * ```c
  * char name[64];
  * // Assuming locked write access to g_client_manager_rwlock
- * if (generate_client_name(name, sizeof(name), existing_clients, 48036, true) == 0) {
- *     printf("Client display name: %s\n", name);  // "Client display name: mountain.0 (tcp:48036)"
+ * if (generate_client_name(name, sizeof(name), existing_clients, 48036, true)
+ * == 0) { printf("Client display name: %s\n", name);  // "Client display name:
+ * mountain.0 (tcp:48036)"
  * }
  * ```
  *
- * @see generate_client_id() for simple internal identification (no uniqueness check)
+ * @see generate_client_id() for simple internal identification (no uniqueness
+ * check)
  * @see lib/network/client.h for client_info_t structure
  */
-int generate_client_name(char *buffer, size_t buffer_size, void *existing_clients_hash, int port, bool is_tcp);
+int generate_client_name(char *buffer, size_t buffer_size,
+                         void *existing_clients_hash, int port, bool is_tcp);
 
 #endif // ASCII_CHAT_DISCOVERY_NOUNS_H
 

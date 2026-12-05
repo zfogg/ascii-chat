@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>stats.c(3)</title>
   </head>
@@ -124,8 +124,7 @@
             <b>stats_sampler_t</b> **out_sampler)
             <br />
             <b>asciichat_error_t</b> <b>stats_sampler_update</b> (<b
-              >stats_sampler_t</b
-            >
+            >stats_sampler_t</b>
             *sampler, const <b>stats_snapshot_t</b> *snapshot,
             <b>stats_rates_t</b>
             *out_rates)
@@ -139,14 +138,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_STATS_DURATION_SHARDS___16">
             <a class="permalink" href="#_define_STATS_DURATION_SHARDS___16"
-              >#define STATS_DURATION_SHARDS 16</a
-            >
+            >#define STATS_DURATION_SHARDS 16</a>
           </h2>
           <p class="Pp">
             Definition at line <b>12</b> of file <b>lib/stats/stats.c</b>.
@@ -157,15 +154,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_stats_counter_add_(">
             <a class="permalink" href="#void_stats_counter_add_("
-              >void stats_counter_add (<b>stats_scope_t</b> * scope,
-              <b>stats_counter_id_t</b> id, <b>uint64_t</b> amount)</a
-            >
+            >void stats_counter_add (<b>stats_scope_t</b> * scope,
+              <b>stats_counter_id_t</b> id, <b>uint64_t</b> amount)</a>
           </h2>
           <p class="Pp">
             Thread-safe recording with no module allocations. Platform mutex
@@ -213,9 +208,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_stats_duration_record_(">
             <a class="permalink" href="#void_stats_duration_record_("
-              >void stats_duration_record (<b>stats_scope_t</b> * scope,
-              <b>stats_duration_id_t</b> id, <b>uint64_t</b> elapsed_ns)</a
-            >
+            >void stats_duration_record (<b>stats_scope_t</b> * scope,
+              <b>stats_duration_id_t</b> id, <b>uint64_t</b> elapsed_ns)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>129</b> of file <b>lib/stats/stats.c</b>.
@@ -301,9 +295,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_stats_gauge_set_(">
             <a class="permalink" href="#void_stats_gauge_set_("
-              >void stats_gauge_set (<b>stats_scope_t</b> * scope,
-              <b>stats_gauge_id_t</b> id, <b>uint64_t</b> value)</a
-            >
+            >void stats_gauge_set (<b>stats_scope_t</b> * scope,
+              <b>stats_gauge_id_t</b> id, <b>uint64_t</b> value)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>98</b> of file <b>lib/stats/stats.c</b>.
@@ -386,8 +379,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_stats_sampler_destroy_(">
             <a class="permalink" href="#void_stats_sampler_destroy_("
-              >void stats_sampler_destroy (<b>stats_sampler_t</b> * sampler)</a
-            >
+            >void stats_sampler_destroy (<b>stats_sampler_t</b> * sampler)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>322</b> of file <b>lib/stats/stats.c</b>.
@@ -414,8 +406,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> stats_sampler_update (<b
-              >stats_sampler_t</b
-            >
+            >stats_sampler_t</b>
             * sampler, const <b>stats_snapshot_t</b> * snapshot,
             <b>stats_rates_t</b> * out_rates)
           </h2>
@@ -568,8 +559,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_stats_scope_destroy_(">
             <a class="permalink" href="#void_stats_scope_destroy_("
-              >void stats_scope_destroy (<b>stats_scope_t</b> * scope)</a
-            >
+            >void stats_scope_destroy (<b>stats_scope_t</b> * scope)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>75</b> of file <b>lib/stats/stats.c</b>.
@@ -599,9 +589,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_stats_scope_set_observer_(">
             <a class="permalink" href="#void_stats_scope_set_observer_("
-              >void stats_scope_set_observer (<b>stats_scope_t</b> * scope,
-              <b>stats_observer_fn</b> observer, void * context)</a
-            >
+            >void stats_scope_set_observer (<b>stats_scope_t</b> * scope,
+              <b>stats_observer_fn</b> observer, void * context)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>83</b> of file <b>lib/stats/stats.c</b>.

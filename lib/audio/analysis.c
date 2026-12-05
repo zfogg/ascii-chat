@@ -5,15 +5,15 @@
  */
 
 #include <ascii-chat/audio/analysis.h>
+#include <ascii-chat/audio/wav_writer.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
-#include <ascii-chat/audio/wav_writer.h>
 #include <ascii-chat/util/time.h>
 #include <libplatform/filesystem.h>
 #include <math.h>
 #include <stdio.h>
-#include <time.h>
 #include <string.h>
+#include <time.h>
 
 static audio_analysis_stats_t g_sent_stats;
 static audio_analysis_stats_t g_received_stats;
@@ -74,11 +74,13 @@ static uint64_t g_received_last_silence_end_sample = 0;       // When last silen
 
 // Direct packet timing tracking for stuttering detection
 #define MAX_PACKET_SAMPLES 200
-static uint64_t g_received_packet_times_ns[MAX_PACKET_SAMPLES]; // When each packet was received (nanoseconds)
+static uint64_t g_received_packet_times_ns[MAX_PACKET_SAMPLES]; // When each packet was
+                                                                // received (nanoseconds)
 static uint32_t g_received_packet_times_count = 0;              // Number of packets tracked
 static uint32_t g_received_packet_sizes[MAX_PACKET_SAMPLES];    // Size of each packet in bytes
 
-// Echo detection: store recent sent samples to check if they appear in received audio
+// Echo detection: store recent sent samples to check if they appear in received
+// audio
 #define ECHO_BUFFER_SIZE 48000                       // 1 second at 48kHz
 static float g_echo_buffer[ECHO_BUFFER_SIZE];        // Circular buffer of sent samples
 static uint64_t g_echo_buffer_pos = 0;               // Write position in echo buffer
@@ -196,7 +198,8 @@ void audio_analysis_track_sent_sample(float sample) {
     g_sent_clipping_samples++;
   }
 
-  // Detect sharp transitions (sudden amplitude jumps > 0.3) - indicates clicks/pops
+  // Detect sharp transitions (sudden amplitude jumps > 0.3) - indicates
+  // clicks/pops
   float amp_change = fabsf(sample - g_sent_last_sample);
   if (amp_change > 0.3f) {
     g_sent_sharp_transitions++;
@@ -208,8 +211,9 @@ void audio_analysis_track_sent_sample(float sample) {
 
   // Detect zero crossings (waveform crossing zero) - indicates spectral content
   // Use file-scope static variable for prev sample tracking
-  // (This function is only called from the audio capture thread, but using file-scope
-  // static is clearer and avoids shadowing the existing g_sent_last_sample variable)
+  // (This function is only called from the audio capture thread, but using
+  // file-scope static is clearer and avoids shadowing the existing
+  // g_sent_last_sample variable)
   static float s_sent_prev_sample_for_zero_crossing = 0.0f;
   if ((s_sent_prev_sample_for_zero_crossing > 0 && sample < 0) || (s_sent_prev_sample_for_zero_crossing < 0 && sample > 0)) {
     g_sent_zero_crossings++;
@@ -294,7 +298,8 @@ void audio_analysis_track_received_sample(float sample) {
     g_received_clipping_samples++;
   }
 
-  // Detect sharp transitions (sudden amplitude jumps > 0.3) - indicates clicks/pops/artifacts
+  // Detect sharp transitions (sudden amplitude jumps > 0.3) - indicates
+  // clicks/pops/artifacts
   float amp_change = fabsf(sample - g_received_last_sample);
   if (amp_change > 0.3f) {
     g_received_sharp_transitions++;
@@ -306,8 +311,8 @@ void audio_analysis_track_received_sample(float sample) {
 
   // Detect zero crossings (waveform crossing zero) - indicates spectral content
   // Use file-scope static variable for prev sample tracking
-  // (This function is called from the protocol reception thread, separate from the
-  // audio capture thread, so using distinct static variables is safe)
+  // (This function is called from the protocol reception thread, separate from
+  // the audio capture thread, so using distinct static variables is safe)
   static float s_received_prev_sample_for_zero_crossing = 0.0f;
   if ((s_received_prev_sample_for_zero_crossing > 0 && sample < 0) || (s_received_prev_sample_for_zero_crossing < 0 && sample > 0)) {
     g_received_zero_crossings++;
@@ -347,7 +352,8 @@ void audio_analysis_track_received_sample(float sample) {
     g_received_silence_burst = 0;
   }
 
-  // Track very quiet audio (< 0.05 amplitude) which contributes to muddy/quiet perception
+  // Track very quiet audio (< 0.05 amplitude) which contributes to muddy/quiet
+  // perception
   if (abs_sample < 0.05f) {
     g_received_low_energy_samples++;
   }
@@ -425,7 +431,8 @@ void audio_analysis_track_received_sample(float sample) {
     float amp_range = max_amp - min_amp;
 
     // A beep/tone has:
-    // 1. High zero-crossing rate (>20 per 10ms = >2000Hz equivalent, or 5-20 = 500-2000Hz)
+    // 1. High zero-crossing rate (>20 per 10ms = >2000Hz equivalent, or 5-20 =
+    // 500-2000Hz)
     // 2. Consistent amplitude (range/avg < 0.5 means sine-wave like)
     // 3. Non-trivial amplitude (avg > 0.02)
     bool is_tonal = (zero_crossings >= 5 && zero_crossings <= 100) && // 500Hz-10kHz range
@@ -537,9 +544,12 @@ void audio_analysis_print_report(void) {
   float sent_rms = sent->rms_level;
   float recv_rms = received->rms_level;
 
-  log_plain("================================================================================");
-  log_plain("                         AUDIO ANALYSIS REPORT                                 ");
-  log_plain("================================================================================");
+  log_plain("=================================================================="
+            "==============");
+  log_plain("                         AUDIO ANALYSIS REPORT                    "
+            "             ");
+  log_plain("=================================================================="
+            "==============");
   log_plain("SENT AUDIO (Microphone Capture):");
   log_plain("  Duration:                %lld ms", (long long)sent_duration_ms);
   log_plain("  Total Samples:           %llu", (unsigned long long)g_sent_stats.total_samples);
@@ -590,12 +600,17 @@ void audio_analysis_print_report(void) {
     double tonal_pct = g_received_stats.total_samples > 0 ? (100.0 * g_received_tonal_samples / g_received_stats.total_samples) : 0;
     log_plain("BEEP/TONE ARTIFACTS:");
     log_plain("  Beep Events:             %llu (short tonal bursts < 500ms)", (unsigned long long)g_received_beep_events);
-    log_plain("  Tonal Samples:           %llu samples (%.1f%%) [consistent frequency content]", (unsigned long long)g_received_tonal_samples, tonal_pct);
+    log_plain("  Tonal Samples:           %llu samples (%.1f%%) [consistent "
+              "frequency content]",
+              (unsigned long long)g_received_tonal_samples, tonal_pct);
 
     if (g_received_beep_events > 10) {
-      log_plain("  🔴 BEEPING DETECTED: %llu short tonal bursts - likely codec artifacts or system sounds!", (unsigned long long)g_received_beep_events);
+      log_plain("  🔴 BEEPING DETECTED: %llu short tonal bursts - likely codec "
+                "artifacts or system sounds!",
+                (unsigned long long)g_received_beep_events);
       log_plain("     Possible causes:");
-      log_plain("       - Opus codec producing tonal artifacts during silence/transitions");
+      log_plain("       - Opus codec producing tonal artifacts during "
+                "silence/transitions");
       log_plain("       - Buffer underruns creating synthetic tones");
       log_plain("       - AEC3 suppressor resonance");
       log_plain("       - System notification sounds bleeding through");
@@ -645,20 +660,27 @@ void audio_analysis_print_report(void) {
       if (match_pct > echo_threshold_pct) {
         g_detected_echo_delay_ms = g_echo_delays_ms[best_delay_idx];
         log_plain("  🔴 ECHO CANCELLATION NOT WORKING: Strong echo at %u ms delay!", g_detected_echo_delay_ms);
-        log_plain("     Received audio contains %.1f%% samples matching sent audio from %u ms ago", match_pct, g_detected_echo_delay_ms);
+        log_plain("     Received audio contains %.1f%% samples matching sent "
+                  "audio from %u ms ago",
+                  match_pct, g_detected_echo_delay_ms);
       } else {
         log_plain("  ✓ Echo cancellation working: No significant echo detected");
       }
     }
   } else {
-    log_plain("  Insufficient data for echo detection (need both sent and received audio)");
+    log_plain("  Insufficient data for echo detection (need both sent and "
+              "received audio)");
   }
 
   // AEC3 metrics from WebRTC (if available)
   if (g_aec3_metrics_available) {
     log_plain("AEC3 METRICS (from WebRTC GetMetrics()):");
-    log_plain("  Echo Return Loss (ERL): %.2f dB (how much echo is attenuated; >10 dB is good)", g_aec3_echo_return_loss);
-    log_plain("  Echo Return Loss Enhancement (ERLE): %.2f dB (residual echo suppression)", g_aec3_echo_return_loss_enhancement);
+    log_plain("  Echo Return Loss (ERL): %.2f dB (how much echo is attenuated; "
+              ">10 dB is good)",
+              g_aec3_echo_return_loss);
+    log_plain("  Echo Return Loss Enhancement (ERLE): %.2f dB (residual echo "
+              "suppression)",
+              g_aec3_echo_return_loss_enhancement);
     log_plain("  Estimated Echo Delay: %d ms", g_aec3_delay_ns);
 
     if (g_aec3_echo_return_loss > 10.0) {
@@ -672,9 +694,13 @@ void audio_analysis_print_report(void) {
 
   // Audio quality diagnostics
   if (recv_rms < 0.005f) {
-    log_plain("  ⚠️  CRITICAL: Received audio RMS is extremely low (%.6f) - barely audible!", recv_rms);
+    log_plain("  ⚠️  CRITICAL: Received audio RMS is extremely low (%.6f) - "
+              "barely audible!",
+              recv_rms);
   } else if (recv_rms < 0.02f) {
-    log_plain("  ⚠️  WARNING: Received audio RMS is low (%.6f) - may sound quiet or muddy", recv_rms);
+    log_plain("  ⚠️  WARNING: Received audio RMS is low (%.6f) - may sound "
+              "quiet or muddy",
+              recv_rms);
   }
 
   // Silence analysis
@@ -709,30 +735,44 @@ void audio_analysis_print_report(void) {
   log_plain("  Sharp transitions (clicks/pops): %.2f%% of samples", recv_sharp_pct);
   log_plain("  Clipping samples: %llu (%.3f%%)", (unsigned long long)g_received_clipping_samples,
             g_received_stats.total_samples > 0 ? (100.0 * g_received_clipping_samples / g_received_stats.total_samples) : 0);
-  log_plain("  Zero crossing increase: %.2f%% higher than sent (indicates corruption)", recv_zero_cross_pct - sent_zero_cross_pct);
+  log_plain("  Zero crossing increase: %.2f%% higher than sent (indicates "
+            "corruption)",
+            recv_zero_cross_pct - sent_zero_cross_pct);
 
   // Musicality verdict
   log_plain("SOUND QUALITY VERDICT:");
   if (recv_zero_cross_pct > 10.0) {
-    log_plain("  ⚠️  SOUNDS LIKE STATIC/DISTORTED: Excessive zero crossings (%.2f%%) = high frequency noise", recv_zero_cross_pct);
+    log_plain("  ⚠️  SOUNDS LIKE STATIC/DISTORTED: Excessive zero crossings "
+              "(%.2f%%) = high frequency noise",
+              recv_zero_cross_pct);
     log_plain("     Increase from sent: %.2f%% (waveform corruption detected)", recv_zero_cross_pct - sent_zero_cross_pct);
-    log_plain("     Likely causes: Opus codec artifacts, jitter buffer issues, or packet delivery gaps");
+    log_plain("     Likely causes: Opus codec artifacts, jitter buffer issues, "
+              "or packet delivery gaps");
   } else if (recv_zero_cross_pct - sent_zero_cross_pct > 3.0) {
-    log_plain("  ⚠️  SOUNDS CORRUPTED: Zero crossing rate increased by %.2f%% (should be ±0.5%%)", recv_zero_cross_pct - sent_zero_cross_pct);
+    log_plain("  ⚠️  SOUNDS CORRUPTED: Zero crossing rate increased by %.2f%% "
+              "(should be ±0.5%%)",
+              recv_zero_cross_pct - sent_zero_cross_pct);
     log_plain("     Indicates waveform distortion from network/processing artifacts");
   } else if (recv_sharp_pct > 2.0) {
-    log_plain("  ⚠️  SOUNDS LIKE STATIC: High click/pop rate (%.2f%%) indicates audio artifacts", recv_sharp_pct);
-    log_plain("     Likely causes: Packet loss, jitter buffer issues, or frame discontinuities");
+    log_plain("  ⚠️  SOUNDS LIKE STATIC: High click/pop rate (%.2f%%) indicates "
+              "audio artifacts",
+              recv_sharp_pct);
+    log_plain("     Likely causes: Packet loss, jitter buffer issues, or frame "
+              "discontinuities");
   } else if (g_received_clipping_samples > (g_received_stats.total_samples / 1000)) {
     log_plain("  ⚠️  SOUNDS DISTORTED: Significant clipping detected (%.3f%%)", 100.0 * g_received_clipping_samples / g_received_stats.total_samples);
-    log_plain("     Likely causes: AGC too aggressive, gain too high, or codec compression artifacts");
+    log_plain("     Likely causes: AGC too aggressive, gain too high, or codec "
+              "compression artifacts");
   } else if (low_energy_pct > 50.0 && recv_rms < 0.05f) {
     log_plain("  ⚠️  SOUNDS MUDDY/QUIET: Over 50%% very quiet samples + low RMS");
-    log_plain("     Audio may sound unclear or like background noise rather than music");
+    log_plain("     Audio may sound unclear or like background noise rather "
+              "than music");
   } else if (received_silence_pct > 10.0) {
     log_plain("  ⚠️  SOUNDS SCRATCHY: Excessive silence (%.1f%%) causes dropouts", received_silence_pct);
   } else if (recv_rms > 0.08f && recv_zero_cross_pct < 6.0 && recv_sharp_pct < 1.0 && g_received_clipping_samples == 0) {
-    log_plain("  ✓ SOUNDS LIKE MUSIC: Good RMS (%.4f), clean waveform (%.2f%% zero crossings), minimal artifacts", recv_rms, recv_zero_cross_pct);
+    log_plain("  ✓ SOUNDS LIKE MUSIC: Good RMS (%.4f), clean waveform (%.2f%% "
+              "zero crossings), minimal artifacts",
+              recv_rms, recv_zero_cross_pct);
     log_plain("     Audio quality acceptable for communication");
   } else {
     log_plain("  ? BORDERLINE: Check specific metrics above");
@@ -740,9 +780,11 @@ void audio_analysis_print_report(void) {
 
   // Low energy audio analysis
   if (low_energy_pct > 50.0) {
-    log_plain("  ⚠️  WARNING: Over 50%% of received samples are very quiet (< 0.05 amplitude)");
+    log_plain("  ⚠️  WARNING: Over 50%% of received samples are very quiet (< "
+              "0.05 amplitude)");
     log_plain("    - This makes audio sound muddy, unclear, or hard to understand");
-    log_plain("    - Caused by: Mixing other clients' audio with your own at wrong levels");
+    log_plain("    - Caused by: Mixing other clients' audio with your own at "
+              "wrong levels");
   }
 
   // Stuttering/periodic gap detection using packet inter-arrival times
@@ -788,28 +830,42 @@ void audio_analysis_print_report(void) {
     // Detect if stuttering is periodic (consistent ~50ms intervals)
     if (intervals_around_50ms >= (inter_arrival_count * 2 / 3)) {
       // More than 66% of packets are ~50ms apart - clear periodic stuttering
-      log_plain("  🔴 PERIODIC STUTTERING DETECTED: Server sends packets every ~%u ms (should be ~20ms)!", avg_interval_ms);
+      log_plain("  🔴 PERIODIC STUTTERING DETECTED: Server sends packets every "
+                "~%u ms (should be ~20ms)!",
+                avg_interval_ms);
       log_plain("    - Packet inter-arrival: %u-%u ms (avg: %u ms)", min_interval_ms, max_interval_ms, avg_interval_ms);
-      log_plain("    - %u/%u packets (~%u%%) are ~50ms apart (CLEAR STUTTERING PATTERN)", intervals_around_50ms, inter_arrival_count, interval_consistency);
+      log_plain("    - %u/%u packets (~%u%%) are ~50ms apart (CLEAR STUTTERING "
+                "PATTERN)",
+                intervals_around_50ms, inter_arrival_count, interval_consistency);
 
       log_plain("    - PACKET ANALYSIS:");
       log_plain("      - Total audio samples: %llu over %u packets", (unsigned long long)g_received_stats.total_samples, inter_arrival_count);
       log_plain("      - Avg samples per packet: %.0f (= %.2f Opus frames = %.1f ms)", avg_samples_per_packet, frames_per_packet, ms_audio_per_packet);
 
       if (frames_per_packet < 1.5) {
-        log_plain("      - ❌ PROBLEM: Each packet contains < 1.5 frames (should be 2-3 frames!)");
-        log_plain("      - With only %.1f frames per packet arriving every %u ms, there are gaps between chunks", frames_per_packet, avg_interval_ms);
-        log_plain("      - Audio plays for ~%.0f ms, then %u ms gap, then plays again", ms_audio_per_packet, avg_interval_ms - (uint32_t)ms_audio_per_packet);
+        log_plain("      - ❌ PROBLEM: Each packet contains < 1.5 frames "
+                  "(should be 2-3 frames!)");
+        log_plain("      - With only %.1f frames per packet arriving every %u "
+                  "ms, there are gaps between chunks",
+                  frames_per_packet, avg_interval_ms);
+        log_plain("      - Audio plays for ~%.0f ms, then %u ms gap, then "
+                  "plays again",
+                  ms_audio_per_packet, avg_interval_ms - (uint32_t)ms_audio_per_packet);
       } else if (frames_per_packet > 2.5) {
         log_plain("      - ✓ Packets contain %.1f frames (~%.0f ms audio each)", frames_per_packet, ms_audio_per_packet);
         log_plain("      - Should play smoothly if jitter buffer is large enough");
-        log_plain("      - If still stuttering, issue is jitter buffer depth or timing precision");
+        log_plain("      - If still stuttering, issue is jitter buffer depth "
+                  "or timing precision");
       } else {
         log_plain("      - Packets contain %.1f frames (~%.0f ms)", frames_per_packet, ms_audio_per_packet);
-        log_plain("      - Borderline: buffer needs to hold %.0f ms to bridge %.u ms gap", ms_audio_per_packet, avg_interval_ms - (uint32_t)ms_audio_per_packet);
+        log_plain("      - Borderline: buffer needs to hold %.0f ms to bridge "
+                  "%.u ms gap",
+                  ms_audio_per_packet, avg_interval_ms - (uint32_t)ms_audio_per_packet);
       }
     } else if (avg_interval_ms > 30) {
-      log_plain("  ⚠️  AUDIO DELIVERY INCONSISTENCY: Server packets arrive every ~%u ms (expected ~20ms)", avg_interval_ms);
+      log_plain("  ⚠️  AUDIO DELIVERY INCONSISTENCY: Server packets arrive "
+                "every ~%u ms (expected ~20ms)",
+                avg_interval_ms);
       log_plain("    - Interval range: %u-%u ms", min_interval_ms, max_interval_ms);
       log_plain("    - This causes dropouts and buffering issues");
     }
@@ -829,11 +885,13 @@ void audio_analysis_print_report(void) {
     log_plain("  Packet delivery discontinuities: %llu gaps > 100ms detected", (unsigned long long)g_received_stats.discontinuity_count);
   }
   if (g_received_stats.jitter_count > (g_received_stats.total_samples / 100)) {
-    log_plain("  High jitter detected: > 1%% of samples have rapid amplitude changes");
+    log_plain("  High jitter detected: > 1%% of samples have rapid amplitude "
+              "changes");
     log_plain("    - May indicate buffer underruns from sparse packet delivery");
   }
 
-  log_plain("================================================================================");
+  log_plain("=================================================================="
+            "==============");
 }
 
 void audio_analysis_destroy(void) {

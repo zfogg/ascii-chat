@@ -16,21 +16,23 @@ export function encodeAcipQuicDatagram(
   index: number,
 ): Uint8Array {
   if (
-    (flow !== 1 && flow !== 2) ||
-    id <= 0n ||
-    id > 0xffffffffffffffffn ||
-    packet.length === 0 ||
-    packet.length > MAX_WIRE_PACKET ||
-    !Number.isInteger(unit) ||
-    unit <= 0 ||
-    unit > 0xffff ||
-    !Number.isInteger(index) ||
-    index < 0
-  )
+    (flow !== 1 && flow !== 2)
+    || id <= 0n
+    || id > 0xffffffffffffffffn
+    || packet.length === 0
+    || packet.length > MAX_WIRE_PACKET
+    || !Number.isInteger(unit)
+    || unit <= 0
+    || unit > 0xffff
+    || !Number.isInteger(index)
+    || index < 0
+  ) {
     throw new Error("Invalid datagram fragment parameters");
+  }
   const count = Math.ceil(packet.length / unit);
-  if (count > MAX_FRAGMENTS || index >= count)
+  if (count > MAX_FRAGMENTS || index >= count) {
     throw new Error("Invalid datagram fragment count or index");
+  }
   const start = index * unit;
   const payload = packet.subarray(start, Math.min(start + unit, packet.length));
   const output = new Uint8Array(HEADER_SIZE + payload.length);
@@ -64,8 +66,9 @@ export class AcipQuicDatagramDecoder {
   private lastTime = 0;
 
   expire(now: number): void {
-    if (!Number.isFinite(now) || now < this.lastTime)
+    if (!Number.isFinite(now) || now < this.lastTime) {
       throw new Error("Invalid datagram clock");
+    }
     this.lastTime = now;
     this.slots = this.slots.filter((slot) => now - slot.started < EXPIRY_MS);
   }
@@ -80,11 +83,12 @@ export class AcipQuicDatagramDecoder {
     now: number,
   ): { flow: MediaFlow; packet: Uint8Array } | null {
     if (
-      data.length < HEADER_SIZE ||
-      !Number.isFinite(now) ||
-      now < this.lastTime
-    )
+      data.length < HEADER_SIZE
+      || !Number.isFinite(now)
+      || now < this.lastTime
+    ) {
       throw new Error("Invalid datagram input");
+    }
     const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
     const flow = data[5];
     const id = view.getBigUint64(8);
@@ -93,54 +97,58 @@ export class AcipQuicDatagramDecoder {
     const index = view.getUint16(22);
     const count = view.getUint16(24);
     if (
-      data[0] !== 65 ||
-      data[1] !== 67 ||
-      data[2] !== 81 ||
-      data[3] !== 68 ||
-      data[4] !== 1 ||
-      (flow !== 1 && flow !== 2) ||
-      data[6] !== 0 ||
-      data[7] !== 0 ||
-      data[26] !== 0 ||
-      data[27] !== 0 ||
-      id === 0n ||
-      total === 0 ||
-      total > MAX_WIRE_PACKET ||
-      unit === 0 ||
-      count === 0 ||
-      count > MAX_FRAGMENTS ||
-      count !== Math.ceil(total / unit) ||
-      index >= count
-    )
+      data[0] !== 65
+      || data[1] !== 67
+      || data[2] !== 81
+      || data[3] !== 68
+      || data[4] !== 1
+      || (flow !== 1 && flow !== 2)
+      || data[6] !== 0
+      || data[7] !== 0
+      || data[26] !== 0
+      || data[27] !== 0
+      || id === 0n
+      || total === 0
+      || total > MAX_WIRE_PACKET
+      || unit === 0
+      || count === 0
+      || count > MAX_FRAGMENTS
+      || count !== Math.ceil(total / unit)
+      || index >= count
+    ) {
       throw new Error("Invalid datagram envelope");
+    }
     const offset = index * unit;
     const part = Math.min(unit, total - offset);
-    if (data.length !== HEADER_SIZE + part)
+    if (data.length !== HEADER_SIZE + part) {
       throw new Error("Invalid datagram fragment size");
+    }
     this.expire(now);
     let slot = this.slots.find(
       (candidate) => candidate.flow === flow && candidate.id === id,
     );
     if (
-      slot &&
-      (slot.total !== total || slot.unit !== unit || slot.count !== count)
-    )
+      slot
+      && (slot.total !== total || slot.unit !== unit || slot.count !== count)
+    ) {
       throw new Error("Conflicting datagram fragments");
+    }
     if (!slot) {
       const sameFlow = this.slots.filter(
         (candidate) => candidate.flow === flow,
       );
       const cost = total + Math.ceil(count / 8);
       if (
-        sameFlow.length >= FLOW_SLOTS ||
-        sameFlow.reduce(
+        sameFlow.length >= FLOW_SLOTS
+        || sameFlow.reduce(
           (sum, item) => sum + item.bytes.length + item.received.length,
           0,
-        ) +
-          cost >
-          FLOW_BUDGET
-      )
+        )
+            + cost
+          > FLOW_BUDGET
+      ) {
         throw new Error("Datagram reassembly budget exhausted");
+      }
       slot = {
         flow,
         id,
@@ -158,8 +166,9 @@ export class AcipQuicDatagramDecoder {
     const bit = 1 << (index & 7);
     const fragment = data.subarray(HEADER_SIZE);
     if ((slot.received[bitmapIndex]! & bit) !== 0) {
-      if (fragment.some((value, i) => slot!.bytes[offset + i] !== value))
+      if (fragment.some((value, i) => slot!.bytes[offset + i] !== value)) {
         throw new Error("Conflicting duplicate datagram fragment");
+      }
       return null;
     }
     slot.bytes.set(fragment, offset);

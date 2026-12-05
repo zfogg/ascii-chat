@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>thread_pool_entry(3)</title>
   </head>
@@ -96,8 +96,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Thread pool entry (internal linked list node).</p>
         <p class="Pp">
@@ -111,14 +110,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
           <a class="permalink" href="#Field_Documentation"
-            >Field Documentation</a
-          >
+          >Field Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="char_thread_pool_entry::name_64_">
             <a class="permalink" href="#char_thread_pool_entry::name_64_"
-              >char thread_pool_entry::name[64]</a
-            >
+            >char thread_pool_entry::name[64]</a>
           </h2>
           <p class="Pp">Thread name for debugging.</p>
           <p class="Pp">
@@ -133,8 +130,7 @@
         <section class="Ss">
           <h2 class="Ss" id="struct_">
             <a class="permalink" href="#struct_"
-              >struct <b>thread_pool_entry</b>* thread_pool_entry::next</a
-            >
+            >struct <b>thread_pool_entry</b>* thread_pool_entry::next</a>
           </h2>
           <p class="Pp">Linked list next pointer.</p>
           <p class="Pp">
@@ -149,8 +145,7 @@
         <section class="Ss">
           <h2 class="Ss" id="int_thread_pool_entry::stop_id">
             <a class="permalink" href="#int_thread_pool_entry::stop_id"
-              >int thread_pool_entry::stop_id</a
-            >
+            >int thread_pool_entry::stop_id</a>
           </h2>
           <p class="Pp">Cleanup order (lower = stop first, -1 = unordered).</p>
           <p class="Pp">
@@ -178,8 +173,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void*_thread_pool_entry::thread_arg">
             <a class="permalink" href="#void*_thread_pool_entry::thread_arg"
-              >void* thread_pool_entry::thread_arg</a
-            >
+            >void* thread_pool_entry::thread_arg</a>
           </h2>
           <p class="Pp">Thread argument.</p>
           <p class="Pp">
@@ -195,8 +189,7 @@
             <a
               class="permalink"
               href="#void_*(*)_thread_pool_entry::thread_func(void_*)"
-              >void *(*) thread_pool_entry::thread_func(void *)</a
-            >
+            >void *(*) thread_pool_entry::thread_func(void *)</a>
           </h2>
           <p class="Pp">Thread function.</p>
           <p class="Pp">

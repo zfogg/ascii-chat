@@ -3,9 +3,9 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
 #include <libplatform/windows_compat.h>
-#include <winsvc.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <winsvc.h>
 
 static SERVICE_STATUS_HANDLE service_handle;
 static SERVICE_STATUS service_status = {.dwServiceType = SERVICE_WIN32_OWN_PROCESS};
@@ -77,7 +77,8 @@ static void WINAPI service_main(DWORD argc, LPWSTR *argv) {
   service_report(SERVICE_START_PENDING, 0);
   ReleaseSRWLockExclusive(&service_lock);
 
-  // Report STOPPED after the normal application atexit cleanup releases resources.
+  // Report STOPPED after the normal application atexit cleanup releases
+  // resources.
   if (atexit(service_finished) != 0) {
     service_finished();
     return;
@@ -105,7 +106,9 @@ int windows_service_dispatch(int argc, char **argv, int (*run)(int, char **), vo
   const SERVICE_TABLE_ENTRYW table[] = {{service_name, service_main}, {NULL, NULL}};
   if (!StartServiceCtrlDispatcherW(table)) {
     DWORD error = GetLastError();
-    log_error("Cannot connect to the Windows Service Control Manager (Windows error %lu)", (unsigned long)error);
+    log_error("Cannot connect to the Windows Service Control Manager (Windows "
+              "error %lu)",
+              (unsigned long)error);
   }
   return service_exit_code;
 }

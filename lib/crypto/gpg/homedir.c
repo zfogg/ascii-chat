@@ -4,18 +4,19 @@
  * @brief Temporary GPG homedir management implementation
  */
 
-#include <recast/defer.h>
-#include <ascii-chat/crypto/gpg/homedir.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/crypto/gpg/homedir.h>
 #include <ascii-chat/log/log.h>
 #include <libplatform/filesystem.h>
-#include <string.h>
+#include <recast/defer.h>
 #include <stdlib.h>
+#include <string.h>
 
 /**
- * @brief Describes a temporary GnuPG home directory used to isolate key parsing from the user's real keyring. It holds
- * the created path and cleanup bookkeeping; callers release it through the matching helper so the directory and files
- * are removed.
+ * @brief Describes a temporary GnuPG home directory used to isolate key parsing
+ * from the user's real keyring. It holds the created path and cleanup
+ * bookkeeping; callers release it through the matching helper so the directory
+ * and files are removed.
  */
 struct gpg_homedir {
   char path[PLATFORM_MAX_PATH_LENGTH];
@@ -36,7 +37,8 @@ gpg_homedir_t *gpg_homedir_create(void) {
 
   defer_named(temp_directory, platform_rmdir_recursive(homedir->path));
 
-  /* Restrict permissions to owner only (mode 0700) using platform abstraction */
+  /* Restrict permissions to owner only (mode 0700) using platform abstraction
+   */
   if (platform_chmod(homedir->path, 0700) != 0) {
     log_warn("Failed to set permissions on GPG homedir, attempting cleanup");
     return NULL;
@@ -61,7 +63,8 @@ void gpg_homedir_destroy(gpg_homedir_t *homedir) {
     return;
   }
 
-  /* Recursively delete the entire directory and all contents using platform abstraction */
+  /* Recursively delete the entire directory and all contents using platform
+   * abstraction */
   if (platform_rmdir_recursive(homedir->path) != 0) {
     log_warn("Failed to completely clean up GPG homedir: %s", homedir->path);
   } else {

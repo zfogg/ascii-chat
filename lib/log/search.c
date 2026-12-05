@@ -11,28 +11,28 @@
  * Supports full /pattern/flags syntax with real-time filtering.
  */
 
-#include <ascii-chat/tui/controller.h>
-#include "ascii-chat/log/search.h"
 #include "ascii-chat/common.h"
-#include "ascii-chat/log/log.h"
 #include "ascii-chat/log/grep.h"
+#include "ascii-chat/log/log.h"
+#include "ascii-chat/log/search.h"
+#include "ascii-chat/util/flow_control.h"
+#include "ascii-chat/util/pcre2.h"
+#include "ascii-chat/util/time.h"
+#include "ascii-chat/util/utf8.h"
+#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/tui/controller.h>
+#include <ascii-chat/ui/input.h>
+#include <ascii-chat/video/terminal/ansi.h>
 #include <libplatform/keyboard.h>
+#include <libplatform/lifecycle.h>
 #include <libplatform/mutex.h>
 #include <libplatform/terminal.h>
-#include <libplatform/lifecycle.h>
-#include "ascii-chat/util/pcre2.h"
-#include "ascii-chat/util/utf8.h"
-#include "ascii-chat/util/flow_control.h"
-#include "ascii-chat/util/time.h"
-#include <ascii-chat/session/session_log_buffer.h>
-#include <ascii-chat/ui/input.h>
 #include <options/options.h>
-#include <ascii-chat/video/terminal/ansi.h>
 
-#include <pcre2.h>
-#include <string.h>
-#include <stdio.h>
 #include <libplatform/atomic.h>
+#include <pcre2.h>
+#include <stdio.h>
+#include <string.h>
 
 /* ============================================================================
  * Constants
@@ -73,11 +73,13 @@ typedef struct {
   atomic_t needs_rerender;
   atomic_t signal_cancelled;       ///< Set by signal handler, checked by render loop
   atomic_t mode_atomic;            ///< Shadow of mode for signal-safe reads
-  bool cli_pattern_auto_populated; ///< Track if CLI pattern was already populated
+  bool cli_pattern_auto_populated; ///< Track if CLI pattern was already
+                                   ///< populated
   flow_control_debounce_t debounce;
   /**
-   * @brief log search state is intentionally a small, concrete record. Fields such as `mode`, `len`, `cursor`,
-   * `previous_pattern_count` give callers the identity and current value they need. It is normally borrowed from, or
+   * @brief log search state is intentionally a small, concrete record. Fields
+   * such as `mode`, `len`, `cursor`, `previous_pattern_count` give callers the
+   * identity and current value they need. It is normally borrowed from, or
    * owned by, the surrounding subsystem—not independently managed.
    */
 } log_search_state_t;
@@ -129,7 +131,8 @@ static bool validate_pcre2_pattern(const char *input) {
     return true;
   }
 
-  // Try to compile pattern with full pcre2_options (includes UTF, UCP, CASELESS, etc.)
+  // Try to compile pattern with full pcre2_options (includes UTF, UCP,
+  // CASELESS, etc.)
   pcre2_code *code = asciichat_pcre2_compile(parsed.pattern, parsed.pcre2_options);
   if (!code)
     return false;
@@ -160,7 +163,8 @@ asciichat_error_t log_search_init(void) {
 
   // Start in INACTIVE mode if no CLI pattern is provided.
   // Only use patterns from CLI --grep arguments, not default patterns.
-  // This ensures logs are visible by default and only filtered if explicitly requested.
+  // This ensures logs are visible by default and only filtered if explicitly
+  // requested.
   if (!cli_pattern || cli_pattern[0] == '\0') {
     // No CLI pattern - start inactive
     g_search_state.mode = LOG_SEARCH_MODE_INACTIVE;
@@ -311,7 +315,8 @@ void log_search_exit_mode(bool accept) {
   if (!accept) {
     flow_control_debounce_cancel(&g_search_state.debounce);
     ascii_otel_ui_usage("logs", "search_cancelled", 0);
-    // Cancel - restore previous patterns and reset CLI pattern flag so user can re-populate
+    // Cancel - restore previous patterns and reset CLI pattern flag so user can
+    // re-populate
     asciichat_error_t result = grep_restore_patterns();
     if (result != ASCIICHAT_OK) {
       log_warn("Failed to restore filter patterns");
@@ -324,7 +329,8 @@ void log_search_exit_mode(bool accept) {
     }
     g_search_state.active_pattern_count = 0;
 
-    // Reset the CLI pattern auto-populated flag so user can re-enter grep mode with the pattern again
+    // Reset the CLI pattern auto-populated flag so user can re-enter grep mode
+    // with the pattern again
     g_search_state.cli_pattern_auto_populated = false;
 
     g_search_state.mode = LOG_SEARCH_MODE_INACTIVE;
@@ -406,12 +412,14 @@ bool log_search_check_signal_cancel(void) {
 }
 
 bool log_search_is_entering(void) {
-  // Use atomic read (async-signal-safe) to avoid mutex issues when called from signal handlers
+  // Use atomic read (async-signal-safe) to avoid mutex issues when called from
+  // signal handlers
   return atomic_load_int(&g_search_state.mode_atomic) == LOG_SEARCH_MODE_ENTERING;
 }
 
 bool log_search_is_active(void) {
-  // Use atomic read (async-signal-safe) to avoid mutex issues when called from signal handlers
+  // Use atomic read (async-signal-safe) to avoid mutex issues when called from
+  // signal handlers
   return atomic_load_int(&g_search_state.mode_atomic) != LOG_SEARCH_MODE_INACTIVE;
 }
 
@@ -519,8 +527,8 @@ asciichat_error_t log_search_handle_key(keyboard_key_t key) {
 
   // In input mode - use keyboard_read_line_interactive()
   // Keep the mutex held during editing to prevent races
-  // with the rendering thread. The validator callback and buffer modifications must be
-  // synchronized with readers in log_search_gather_and_filter_logs().
+  // with the rendering thread. The validator callback and buffer modifications
+  // must be synchronized with readers in log_search_gather_and_filter_logs().
   keyboard_line_edit_opts_t opts = {
       .buffer = g_search_state.input_buffer,
       .max_len = sizeof(g_search_state.input_buffer),
@@ -528,7 +536,8 @@ asciichat_error_t log_search_handle_key(keyboard_key_t key) {
       .cursor = &g_search_state.cursor,
       .echo = false,                       // We handle rendering ourselves
       .mask_char = 0,                      // No masking
-      .prefix = NULL,                      // Don't render prefix - log_search_render_input_line() handles it
+      .prefix = NULL,                      // Don't render prefix - log_search_render_input_line()
+                                           // handles it
       .validator = validate_pcre2_pattern, // Live validation
       .key = key                           // Pass the pre-read key
   };
@@ -637,7 +646,8 @@ asciichat_error_t log_search_filter_buffer(session_log_buffer_t *log_buf, sessio
     const char *original_message = buffer_entries[i].message;
     bool matches = false;
 
-    // Strip ANSI codes to match against plain text (consistent with highlighting)
+    // Strip ANSI codes to match against plain text (consistent with
+    // highlighting)
     char plain_message[SESSION_LOG_LINE_MAX] = {0};
     // Use inline stripping to avoid function call overhead
     {
@@ -777,7 +787,8 @@ bool log_search_get_match_info(const char *message, size_t *out_match_start, siz
     return false;
   }
 
-  // Make a safe copy of state under mutex, then release before doing expensive work
+  // Make a safe copy of state under mutex, then release before doing expensive
+  // work
   mutex_lock(&g_search_state.mutex);
 
   bool has_fixed_string = g_search_state.fixed_string && g_search_state.len > 0;

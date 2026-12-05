@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>terminal_screen.h(3)</title>
   </head>
@@ -87,8 +87,7 @@
           <br />
           <p class="Pp">
             typedef void(*) <b>terminal_screen_header_fn</b>(<b
-              >frame_buffer_t</b
-            >
+            >frame_buffer_t</b>
             *buf, <b>terminal_size_t</b> term_size, void *user_data)
             <br />
             Callback to render the fixed header portion of the screen.
@@ -158,8 +157,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           Reusable &quot;fixed header + scrolling logs&quot; terminal screen
@@ -180,17 +178,15 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_void(*)_terminal_screen_header_fn(">
             <a
               class="permalink"
               href="#typedef_void(*)_terminal_screen_header_fn("
-              >typedef void(*) terminal_screen_header_fn(<b>frame_buffer_t</b>
-              *buf, <b>terminal_size_t</b> term_size, void *user_data)</a
-            >
+            >typedef void(*) terminal_screen_header_fn(<b>frame_buffer_t</b>
+              *buf, <b>terminal_size_t</b> term_size, void *user_data)</a>
           </h2>
           <p class="Pp">
             Callback to render the fixed header portion of the screen.
@@ -231,14 +227,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_terminal_screen_cleanup_(void_)">
             <a class="permalink" href="#void_terminal_screen_cleanup_(void_)"
-              >void terminal_screen_cleanup (void )</a
-            >
+            >void terminal_screen_cleanup (void )</a>
           </h2>
           <p class="Pp">
             Clean up terminal screen resources. Destroys the internal static
@@ -282,11 +276,10 @@
         <section class="Ss">
           <h2 class="Ss" id="void_terminal_screen_compose_(">
             <a class="permalink" href="#void_terminal_screen_compose_("
-              >void terminal_screen_compose (<b>frame_buffer_t</b> * output,
+            >void terminal_screen_compose (<b>frame_buffer_t</b> * output,
               <b>terminal_size_t</b> size, const
               <b>terminal_screen_config_t</b> * config,
-              <b>session_log_buffer_t</b> * logs)</a
-            >
+              <b>session_log_buffer_t</b> * logs)</a>
           </h2>
           <p class="Pp">
             Compose the existing status/splash UI without terminal I/O.
@@ -487,8 +480,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_terminal_screen_log_clear_(void_)">
             <a class="permalink" href="#void_terminal_screen_log_clear_(void_)"
-              >void terminal_screen_log_clear (void )</a
-            >
+            >void terminal_screen_log_clear (void )</a>
           </h2>
           <p class="Pp">
             Clear buffered logs for terminal screens. Clears all previously
@@ -522,8 +514,7 @@
             <a
               class="permalink"
               href="#void_terminal_screen_log_destroy_(void_)"
-              >void terminal_screen_log_destroy (void )</a
-            >
+            >void terminal_screen_log_destroy (void )</a>
           </h2>
           <p class="Pp">
             Standard log cleanup for terminal screens. Destroys the session log
@@ -804,8 +795,7 @@
             <a
               class="permalink"
               href="#size_t_terminal_screen_logs_offset_(void_)"
-              >size_t terminal_screen_logs_offset (void )</a
-            >
+            >size_t terminal_screen_logs_offset (void )</a>
           </h2>
           <p class="Pp">
             Number of rendered rows currently held above the live tail.
@@ -836,9 +826,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_terminal_screen_logs_render_help_(">
             <a class="permalink" href="#void_terminal_screen_logs_render_help_("
-              >void terminal_screen_logs_render_help (<b>frame_buffer_t</b> *
-              output, <b>terminal_size_t</b> size)</a
-            >
+            >void terminal_screen_logs_render_help (<b>frame_buffer_t</b> *
+              output, <b>terminal_size_t</b> size)</a>
           </h2>
           <p class="Pp">
             Recompose log-viewer help above modal error notifications.
@@ -877,8 +866,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_terminal_screen_logs_reset_(void_)">
             <a class="permalink" href="#void_terminal_screen_logs_reset_(void_)"
-              >void terminal_screen_logs_reset (void )</a
-            >
+            >void terminal_screen_logs_reset (void )</a>
           </h2>
           <p class="Pp">
             Reset the retained log-viewer position when the viewer is closed.
@@ -913,9 +901,8 @@
             <a
               class="permalink"
               href="#size_t_terminal_screen_logs_retain_position_("
-              >size_t terminal_screen_logs_retain_position (<b>uint64_t</b>
-              tail_sequence, size_t appended_rows, size_t maximum_offset)</a
-            >
+            >size_t terminal_screen_logs_retain_position (<b>uint64_t</b>
+              tail_sequence, size_t appended_rows, size_t maximum_offset)</a>
           </h2>
           <p class="Pp">
             Retain the selected history row while new entries arrive, then clamp
@@ -961,8 +948,7 @@
             <a
               class="permalink"
               href="#void_terminal_screen_logs_set_offset_(size_t_rows)"
-              >void terminal_screen_logs_set_offset (size_t rows)</a
-            >
+            >void terminal_screen_logs_set_offset (size_t rows)</a>
           </h2>
           <p class="Pp">
             Clamp the retained position after the available history changes.
@@ -993,9 +979,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_terminal_screen_render_(const_">
             <a class="permalink" href="#void_terminal_screen_render_(const_"
-              >void terminal_screen_render (const
-              <b>terminal_screen_config_t</b> * config)</a
-            >
+            >void terminal_screen_render (const
+              <b>terminal_screen_config_t</b> * config)</a>
           </h2>
           <p class="Pp">
             Render a terminal screen with fixed header and scrolling logs.
@@ -1080,8 +1065,7 @@
             <a
               class="permalink"
               href="#void_terminal_screen_set_output_fd_(int_fd)"
-              >void terminal_screen_set_output_fd (int fd)</a
-            >
+            >void terminal_screen_set_output_fd (int fd)</a>
           </h2>
           <p class="Pp">
             Set output file descriptor for terminal screens (splash/status).

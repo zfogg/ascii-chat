@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>settings.c(3)</title>
   </head>
@@ -74,14 +74,12 @@
             <b>acip_render_settings_t</b> *state, <b>options_t</b> *values)
             <br />
             <b>asciichat_error_t</b> <b>acip_render_settings_prepare</b> (<b
-              >acip_render_settings_t</b
-            >
+            >acip_render_settings_t</b>
             *candidate, const <b>options_t</b> *values)
             <br />
             <b>asciichat_error_t</b>
             <b>acip_render_settings_capabilities</b> (<b
-              >acip_render_settings_t</b
-            >
+            >acip_render_settings_t</b>
             *state, const <b>terminal_capabilities_packet_t</b> *packet)
             <br />
             <b>asciichat_error_t</b> <b>acip_settings_decode</b> (const void
@@ -94,14 +92,12 @@
             *buffer, size_t capacity, size_t *length)
             <br />
             <b>asciichat_error_t</b> <b>acip_settings_request</b> (<b
-              >acip_render_settings_t</b
-            >
+            >acip_render_settings_t</b>
             *state, const void *payload, size_t length, <b>uint8_t</b> *reply,
             size_t capacity, size_t *reply_length)
             <br />
             <b>asciichat_error_t</b> <b>acip_settings_send</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, const <b>options_t</b> *values, <b>uint32_t</b> request,
             <b>uint32_t</b> expected_revision)
             <br />
@@ -112,14 +108,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_render_settings_capabilities (<b
-              >acip_render_settings_t</b
-            >
+            >acip_render_settings_t</b>
             * state, const <b>terminal_capabilities_packet_t</b> * packet)
           </h2>
           <p class="Pp">
@@ -196,10 +190,9 @@
             <a
               class="permalink"
               href="#void_acip_render_settings_options_(const_"
-              >void acip_render_settings_options (const
+            >void acip_render_settings_options (const
               <b>acip_render_settings_t</b> * state, <b>options_t</b> *
-              values)</a
-            >
+              values)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>8</b> of file
@@ -263,8 +256,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_render_settings_prepare (<b
-              >acip_render_settings_t</b
-            >
+            >acip_render_settings_t</b>
             * candidate, const <b>options_t</b> * values)
           </h2>
           <p class="Pp">
@@ -454,8 +446,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_settings_request (<b
-              >acip_render_settings_t</b
-            >
+            >acip_render_settings_t</b>
             * state, const void * payload, size_t length, <b>uint8_t</b> *
             reply, size_t capacity, size_t * reply_length)
           </h2>

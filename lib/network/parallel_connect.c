@@ -8,24 +8,24 @@
  * @brief Parallel IPv4/IPv6 connection implementation
  */
 
-#include <ascii-chat/otel.h>
-#include <ascii-chat/network/parallel_connect.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/network/parallel_connect.h>
+#include <ascii-chat/otel.h>
+#include <ascii-chat/util/time.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/util/time.h>
 #include <string.h>
 
 #ifdef _WIN32
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #else
+#include <fcntl.h>
 #include <netdb.h>
+#include <sys/select.h>
 #include <sys/socket.h>
 #include <sys/types.h>
-#include <sys/select.h>
-#include <fcntl.h>
 #endif
 
 /**
@@ -93,12 +93,14 @@ static void *attempt_connection_thread(void *arg) {
     log_debug("PCONN: [%s] Connected immediately", attempt->family_name);
     attempt->connected = true;
   } else if (is_in_progress) {
-    // Wait with select() using short timeouts so we can check for winner, exit callback, and exit early
+    // Wait with select() using short timeouts so we can check for winner, exit
+    // callback, and exit early
     uint32_t elapsed_ms = 0;
     uint32_t check_interval_ms = 100; // Check every 100ms if winner found or exit requested
 
     while (elapsed_ms < attempt->timeout_ms) {
-      // Check if caller requested shutdown/exit (e.g., SIGTERM signal handler set flag)
+      // Check if caller requested shutdown/exit (e.g., SIGTERM signal handler
+      // set flag)
       if (attempt->should_exit_callback && attempt->should_exit_callback(attempt->callback_data)) {
         log_debug("PCONN: [%s] Exit requested via callback, aborting connection", attempt->family_name);
         break;
@@ -313,7 +315,8 @@ asciichat_error_t parallel_connect(const parallel_connect_config_t *config, sock
   mutex_unlock(&lock);
 
   // Join threads (must wait for both to complete before returning)
-  // The threads access shared state on our stack, so we cannot return until they're done
+  // The threads access shared state on our stack, so we cannot return until
+  // they're done
   if (thread_is_initialized(&ipv4_thread)) {
     thread_join(&ipv4_thread, NULL);
   }

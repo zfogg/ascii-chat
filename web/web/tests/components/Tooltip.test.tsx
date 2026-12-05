@@ -1,11 +1,5 @@
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vite-plus/test";
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from "@testing-library/react";
 import { Tooltip } from "../../src/components/Tooltip";
 
 afterEach(() => {
@@ -17,7 +11,7 @@ afterEach(() => {
 test("positions long tooltips using their measured size near the viewport edge", () => {
   vi.useFakeTimers();
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
-    function (this: HTMLElement) {
+    function(this: HTMLElement) {
       return this.getAttribute("role") === "tooltip"
         ? ({ width: 320, height: 220 } as DOMRect)
         : ({ left: 0, bottom: 0 } as DOMRect);

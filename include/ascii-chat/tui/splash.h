@@ -1,10 +1,12 @@
 /**
  * @file tui/splash.h
- * @brief Intro and status screen display for ascii-chat with animated rainbow effects
+ * @brief Intro and status screen display for ascii-chat with animated rainbow
+ * effects
  * @ingroup session
  *
  * Provides splash screen functionality for displaying:
- * - Intro screen with animated rainbow ASCII art (client/mirror/discovery modes)
+ * - Intro screen with animated rainbow ASCII art (client/mirror/discovery
+ * modes)
  * - Status screen with server/discovery-service information
  *
  * The splash screen displays while initialization happens in the background:
@@ -72,13 +74,15 @@ void splash_log_append(const char *message);
  * @brief Start animated intro screen with rainbow ASCII art (non-blocking)
  *
  * Starts the splash screen animation that runs while initialization happens
- * in the background. The animation continues until splash_intro_done() is called.
+ * in the background. The animation continues until splash_intro_done() is
+ * called.
  *
  * **Display Requirements:**
  * - stdin AND stdout must be TTY (platform_isatty())
  * - --splash-screen=false must not be set
  * - Not in snapshot mode (--snapshot)
- * - Startup layout needs 50 columns x 20 rows; discovery uses a compact layout below that.
+ * - Startup layout needs 50 columns x 20 rows; discovery uses a compact layout
+ * below that.
  *
  * **Behavior:**
  * - Starts animated rainbow border with "ascii-chat" logo
@@ -167,7 +171,8 @@ void splash_restore_stderr(void);
  * Sets a notification message that will be displayed on splash screens
  * (intro and status) to inform users about available updates.
  *
- * @param notification Update notification message (can be NULL or empty to clear)
+ * @param notification Update notification message (can be NULL or empty to
+ * clear)
  *
  * @note This should be called before splash_intro_start()
  * @note Thread-safe via internal mutex
@@ -223,7 +228,8 @@ void splash_notify_first_frame(void);
  */
 bool splash_is_running(void);
 
-/** Store discovery presentation before or during splash startup. The string is copied. */
+/** Store discovery presentation before or during splash startup. The string is
+ * copied. */
 void splash_set_discovery_session(const char *session_string, bool joining);
 
 /** Reset discovery presentation after the animation has been joined. */

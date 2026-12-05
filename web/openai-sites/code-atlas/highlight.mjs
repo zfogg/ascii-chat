@@ -1,7 +1,7 @@
-import { readFile, writeFile } from "node:fs/promises";
 import console from "node:console";
-import { URL } from "node:url";
 import { createHash } from "node:crypto";
+import { readFile, writeFile } from "node:fs/promises";
+import { URL } from "node:url";
 import { createHighlighter } from "shiki";
 
 // The atlas is explicitly dark, regardless of the operating system preference.
@@ -16,14 +16,14 @@ const languageFor = (id) =>
   id.split("::")[0].endsWith(".tsx")
     ? "tsx"
     : id.split("::")[0].endsWith(".ts")
-      ? "typescript"
-      : id.endsWith(".cpp")
-        ? "cpp"
-        : id.endsWith(".m")
-          ? "objective-c"
-          : id.endsWith(".js")
-            ? "javascript"
-            : "c";
+    ? "typescript"
+    : id.endsWith(".cpp")
+    ? "cpp"
+    : id.endsWith(".m")
+    ? "objective-c"
+    : id.endsWith(".js")
+    ? "javascript"
+    : "c";
 const cache = new Map();
 function highlight(text, id) {
   const lang = languageFor(id);
@@ -33,7 +33,7 @@ function highlight(text, id) {
       key,
       highlighter
         .codeToHtml(text, { lang, theme })
-        .replace('class="shiki ', 'data-theme="dark" class="snippet shiki '),
+        .replace("class=\"shiki ", "data-theme=\"dark\" class=\"snippet shiki "),
     );
   }
   return cache.get(key);
@@ -44,8 +44,9 @@ for (const node of data.nodes) {
     const hash = createHash("sha256")
       .update(theme + "\0" + languageFor(node.id) + "\0" + symbol.snippet)
       .digest("hex");
-    if (symbol.highlightHash !== hash || !symbol.snippetHtml)
+    if (symbol.highlightHash !== hash || !symbol.snippetHtml) {
       symbol.snippetHtml = highlight(symbol.snippet, node.id);
+    }
     symbol.highlightHash = hash;
     count++;
   }
@@ -55,8 +56,9 @@ for (const edge of [...data.edges, ...(data.localEdges || [])]) {
     const hash = createHash("sha256")
       .update(theme + "\0" + languageFor(edge.source) + "\0" + evidence.text)
       .digest("hex");
-    if (evidence.highlightHash !== hash || !evidence.html)
+    if (evidence.highlightHash !== hash || !evidence.html) {
       evidence.html = highlight(evidence.text, edge.source);
+    }
     evidence.highlightHash = hash;
     count++;
   }

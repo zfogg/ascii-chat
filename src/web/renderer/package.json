@@ -2,12 +2,6 @@
   "name": "ascii-chat",
   "version": "0.1.0",
   "description": "ASCII art rendering with libasciichat and WebAssembly",
-  "type": "module",
-  "license": "MIT",
-  "engines": {
-    "node": ">=18"
-  },
-  "sideEffects": false,
   "keywords": [
     "ascii",
     "terminal",
@@ -15,19 +9,18 @@
     "wasm",
     "webassembly"
   ],
+  "homepage": "https://ascii-chat.com",
   "bugs": {
     "url": "https://github.com/zfogg/ascii-chat/issues"
   },
-  "homepage": "https://ascii-chat.com",
   "repository": {
     "type": "git",
     "url": "https://github.com/zfogg/ascii-chat.git",
     "directory": "src/web/renderer"
   },
-  "files": [
-    "dist",
-    "README.md"
-  ],
+  "license": "MIT",
+  "sideEffects": false,
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -68,6 +61,10 @@
       "types": "./dist/renderer-bindings.d.ts"
     }
   },
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsc --noEmit -p tsconfig.json && vp pack src/index.ts src/options.ts src/react.ts --dts --platform browser && tsc --target ES2022 --module ESNext --moduleResolution Bundler --skipLibCheck --outDir dist/http --rootDir src/http --declaration --noEmit false src/http/node.ts src/http/express.ts src/http/fastify.ts src/http/koa.ts && node build.mjs",
     "prepack": "npm run build",
@@ -75,20 +72,23 @@
     "pretest": "npm run build",
     "test:package": "node tests/package-consumer.mjs"
   },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@types/express": "^5.0.3",
+    "@types/koa": "^2.15.0",
+    "@types/node": "^25.9.9",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "fastify": "^5.6.1",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "typescript": "^5.9.3"
+  },
   "peerDependencies": {
     "react": ">=18",
     "react-dom": ">=18"
   },
-  "devDependencies": {
-    "@types/express": "^5.0.3",
-    "@types/koa": "^2.15.0",
-    "@types/node": "^25.9.9",
-    "fastify": "^5.6.1",
-    "@playwright/test": "^1.58.2",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "typescript": "^5.9.3"
+  "engines": {
+    "node": ">=18"
   }
 }

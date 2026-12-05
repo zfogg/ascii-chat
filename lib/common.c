@@ -1,49 +1,50 @@
-#include <ascii-chat/debug/stats.h>
 #include <ascii-chat/debug/errno.h>
+#include <ascii-chat/debug/stats.h>
 #include <ascii-chat/stats/runtime.h>
 
 /**
  * @file common.c
  * @ingroup common
- * @brief 🔧 Core utilities: memory management, safe macros, and cross-platform helpers
+ * @brief 🔧 Core utilities: memory management, safe macros, and cross-platform
+ * helpers
  *
  */
 
 // Platform abstraction includes memory sizing functions
+#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/buffer.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/common/sync.h>
+#include <ascii-chat/crypto/known_hosts.h>
+#include <ascii-chat/debug/atomic.h>      // For debug_atomic_shutdown()
+#include <ascii-chat/debug/memory.h>      // For debug memory reporting
+#include <ascii-chat/debug/mutex.h>       // For mutex_stack_cleanup
+#include <ascii-chat/debug/named.h>       // For named_destroy()
+#include <ascii-chat/debug/sync.h>        // Synchronization diagnostics lifecycle
+#include <ascii-chat/discovery/strings.h> // For RCU-based options access
+#include <ascii-chat/log/asan.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/error_popup.h>
 #include <ascii-chat/tui/input.h>
-#include <ascii-chat/common.h>
-#include <libplatform/system.h>
-#include <libplatform/socket.h>
-#include <ascii-chat/common/sync.h>
-#include <libplatform/process.h>
-#include <libplatform/memory.h>
-#include <ascii-chat/log/log.h>
-#include <ascii-chat/log/asan.h>
-#include <ascii-chat/buffer.h>
-#include <ascii-chat/video/ascii/palette.h>
-#include <ascii-chat/video/ascii/common.h> // For simd_caches_destroy_all()
-#include <options/colorscheme.h>           // For colorscheme_destroy()
-#include <ascii-chat/util/time.h>          // For timer_system_destroy()
-#include <ascii-chat/asciichat_errno.h>
-#include <ascii-chat/crypto/known_hosts.h>
-#include <options/options.h>
-#include <options/rcu.h>                    // For RCU-based options access
-#include <ascii-chat/discovery/strings.h>   // For RCU-based options access
-#include <ascii-chat/debug/sync.h>          // Synchronization diagnostics lifecycle
-#include <ascii-chat/debug/mutex.h>         // For mutex_stack_cleanup
-#include <ascii-chat/debug/named.h>         // For named_destroy()
-#include <ascii-chat/debug/atomic.h>        // For debug_atomic_shutdown()
-#include <ascii-chat/debug/memory.h>        // For debug memory reporting
-#include <libplatform/symbols.h>            // For symbols cache init
-#include <libplatform/terminal.h>           // For terminal_screen_cleanup
-#include <libplatform/keyboard.h>           // For keyboard_destroy()
 #include <ascii-chat/tui/terminal_screen.h> // For terminal_screen_cleanup
-#include <string.h>
+#include <ascii-chat/util/time.h>           // For timer_system_destroy()
+#include <ascii-chat/video/ascii/common.h>  // For simd_caches_destroy_all()
+#include <ascii-chat/video/ascii/palette.h>
 #include <libplatform/atomic.h>
+#include <libplatform/keyboard.h> // For keyboard_destroy()
+#include <libplatform/memory.h>
+#include <libplatform/process.h>
+#include <libplatform/socket.h>
+#include <libplatform/symbols.h> // For symbols cache init
+#include <libplatform/system.h>
+#include <libplatform/terminal.h> // For terminal_screen_cleanup
 #include <limits.h>
+#include <options/colorscheme.h> // For colorscheme_destroy()
+#include <options/options.h>
+#include <options/rcu.h> // For RCU-based options access
 #include <stdlib.h>
+#include <string.h>
 
 #ifndef _WIN32
 #include <pthread.h> // For PTHREAD_MUTEX_INITIALIZER on POSIX
@@ -54,14 +55,15 @@
  * ============================================================================
  */
 
-// These globals are used by libplatform's terminal implementation to detect --color flag
-// during early execution phases (e.g., when --help is processed before
-// options are fully parsed and published to RCU)
-// ASCIICHAT_API is required for proper DLL export on Windows
+// These globals are used by libplatform's terminal implementation to detect
+// --color flag during early execution phases (e.g., when --help is processed
+// before options are fully parsed and published to RCU) ASCIICHAT_API is
+// required for proper DLL export on Windows
 ASCIICHAT_API int g_argc = 0;
 ASCIICHAT_API char **g_argv = NULL;
 
-// Global flags for --color detection (set during options_init before RCU is ready)
+// Global flags for --color detection (set during options_init before RCU is
+// ready)
 ASCIICHAT_API bool g_color_flag_passed = false; // Was --color explicitly passed in argv?
 ASCIICHAT_API bool g_color_flag_value = false;  // What was the value of --color?
 
@@ -104,8 +106,8 @@ static void print_mimalloc_stats(void);
 #endif
 
 // Guard to prevent multiple initialization of shared subsystems
-// (can happen if asciichat_shared_init() is called multiple times during startup)
-// But allow subsystem reinitialization for tests and other use cases
+// (can happen if asciichat_shared_init() is called multiple times during
+// startup) But allow subsystem reinitialization for tests and other use cases
 static bool g_shared_initialized = false;
 
 #ifndef _WIN32
@@ -116,7 +118,8 @@ static bool g_shared_initialized = false;
  * all subsystems that were already initialized in the parent.
  */
 static void asciichat_common_atfork_child(void) {
-  // Reset the shared initialization flag so asciichat_shared_init() will reinitialize subsystems
+  // Reset the shared initialization flag so asciichat_shared_init() will
+  // reinitialize subsystems
   g_shared_initialized = false;
 }
 
@@ -132,26 +135,32 @@ asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client, bo
   // Initialize shared subsystems BEFORE options_init()
   // This allows options_init() to use properly configured logging with colors
   //
-  // NOTE: This function is called BEFORE options_init(), so we can't use GET_OPTION()
-  // Palette config and quiet mode will be applied after options_init() is called
+  // NOTE: This function is called BEFORE options_init(), so we can't use
+  // GET_OPTION() Palette config and quiet mode will be applied after
+  // options_init() is called
 
   // Only register initialization tracking once
   if (!g_shared_initialized) {
-    // 1. TIMER SYSTEM - Initialize first so timing is available for everything else
+    static const char *const ascii_chat_libraries[] = {"libasciichat", NULL};
+    symbol_cache_set_project_modules("ascii-chat", ascii_chat_libraries);
+
+    // 1. TIMER SYSTEM - Initialize first so timing is available for everything
+    // else
     if (!timer_system_init()) {
       FATAL(ERROR_PLATFORM_INIT, "Failed to initialize timer system");
     }
 
-    // KEYBOARD SYSTEM must be initialized BEFORE logging since keyboard_init() calls log_info()
-    // But we need to initialize logging AFTER timer_system_init() and BEFORE keyboard_init()
-    // So we move keyboard_init() to AFTER log_init()
+    // KEYBOARD SYSTEM must be initialized BEFORE logging since keyboard_init()
+    // calls log_info() But we need to initialize logging AFTER
+    // timer_system_init() and BEFORE keyboard_init() So we move keyboard_init()
+    // to AFTER log_init()
 
 #ifndef NDEBUG
     if (named_init() != ASCIICHAT_OK) {
       return SET_ERRNO(ERROR_PLATFORM_INIT, "Failed to initialize named.");
     }
     debug_memory_ensure_init();
-    if (symbol_cache_init(NULL, NULL) != 0) {
+    if (symbol_cache_init() != 0) {
       return SET_ERRNO(ERROR_PLATFORM_INIT, "Failed to initialize symbol cache.");
     }
 #endif
@@ -161,7 +170,8 @@ asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client, bo
     log_system_init();
 
     // Initialize with provided log file
-    // Force stderr for client-like modes when stdout is piped to keep stdout clean
+    // Force stderr for client-like modes when stdout is piped to keep stdout
+    // clean
     bool force_stderr = is_client && terminal_is_piped_output();
 
     if (quiet_startup) {
@@ -172,8 +182,9 @@ asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client, bo
     sanitizer_log_init(log_file);
     log_init(log_file, LOG_DEBUG, force_stderr, false /* don't use_mmap */);
 
-    // 2. KEYBOARD SYSTEM - Initialize keyboard input AFTER logging (may fail if stdin/tty not available)
-    // Failure is not fatal - keyboard_read_nonblocking() safely handles uninitialized state
+    // 2. KEYBOARD SYSTEM - Initialize keyboard input AFTER logging (may fail if
+    // stdin/tty not available) Failure is not fatal -
+    // keyboard_read_nonblocking() safely handles uninitialized state
     if (terminal_is_stdin_tty()) {
       keyboard_init();
     }
@@ -297,10 +308,12 @@ void asciichat_shared_destroy(void) {
   // (includes symbol cache cleanup on Windows)
   platform_destroy();
 
-  // 9. Keyboard - restore terminal settings (redundant with platform_destroy but safe)
+  // 9. Keyboard - restore terminal settings (redundant with platform_destroy
+  // but safe)
   keyboard_destroy();
 
-  // Workers have stopped; restore argv/environment before releasing title storage.
+  // Workers have stopped; restore argv/environment before releasing title
+  // storage.
   platform_process_title_destroy();
 
   // 10. Timer system - cleanup timers (may still log!)
@@ -322,8 +335,9 @@ void asciichat_shared_destroy(void) {
 #endif
 
   // 14. Memory stats (debug builds only) - runs with colors still available
-  //     Note: debug_memory_report() is also called manually during shutdown in server_main()
-  //     The function is safe to call multiple times with polling-based locking
+  //     Note: debug_memory_report() is also called manually during shutdown in
+  //     server_main() The function is safe to call multiple times with
+  //     polling-based locking
 #if defined(USE_MIMALLOC_DEBUG) && !defined(NDEBUG)
   print_mimalloc_stats();
 #endif
@@ -337,7 +351,8 @@ void asciichat_shared_destroy(void) {
   colorscheme_destroy();
 
   // 16. Clean up binary path cache explicitly
-  // Note: This is also called by platform_destroy() via atexit(), but it's idempotent
+  // Note: This is also called by platform_destroy() via atexit(), but it's
+  // idempotent
   platform_cleanup_binary_path_cache();
 
   // 17. Clean up RCU-based options state
@@ -352,20 +367,23 @@ void asciichat_shared_destroy(void) {
 #endif
 
   // 21. timer resolution restore
-  platform_restore_timer_resolution(); // Restore timer resolution (no-op on POSIX)
+  platform_restore_timer_resolution(); // Restore timer resolution (no-op on
+                                       // POSIX)
 
   // 22. Clean up SIMD caches
   simd_caches_destroy_all();
 
   // 23. Clean up symbol cache
-  // This must be called BEFORE log_destroy() as symbol_cache_destroy() uses log_debug()
-  // Safe to call even if atexit() runs - it's idempotent (checks g_symbol_cache_initialized)
-  // Also called via platform_destroy() atexit handler, but explicit call ensures proper ordering
+  // This must be called BEFORE log_destroy() as symbol_cache_destroy() uses
+  // log_debug() Safe to call even if atexit() runs - it's idempotent (checks
+  // g_symbol_cache_initialized) Also called via platform_destroy() atexit
+  // handler, but explicit call ensures proper ordering
   symbol_cache_destroy();
 
-  // 24. Clean up global buffer domain (explicitly, as atexit may not run on Ctrl-C)
-  // Note: This is also registered with atexit(), but calling it explicitly is safe (idempotent)
-  // Safe to call even if atexit() runs - it checks the default domain and sets it to NULL
+  // 24. Clean up global buffer domain (explicitly, as atexit may not run on
+  // Ctrl-C) Note: This is also registered with atexit(), but calling it
+  // explicitly is safe (idempotent) Safe to call even if atexit() runs - it
+  // checks the default domain and sets it to NULL
   buffer_system_cleanup();
 
 #ifndef NDEBUG

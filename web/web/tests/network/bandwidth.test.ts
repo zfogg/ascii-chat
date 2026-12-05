@@ -1,11 +1,6 @@
-import { OutboundQueue } from "../../src/network/OutboundQueue";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import {
-  createBandwidthSampler,
-  formatBandwidth,
-  recordDownload,
-  recordUpload,
-} from "../../src/network/bandwidth";
+import { createBandwidthSampler, formatBandwidth, recordDownload, recordUpload } from "../../src/network/bandwidth";
+import { OutboundQueue } from "../../src/network/OutboundQueue";
 import { WebRTCBridge } from "../../src/network/WebRTCBridge";
 
 afterEach(() => vi.restoreAllMocks());

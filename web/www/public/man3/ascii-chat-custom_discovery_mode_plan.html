@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>custom_discovery_mode_plan(3)</title>
   </head>
@@ -68,8 +68,7 @@
           <a
             class="permalink"
             href="#Discovery_Mode:_Direct_P2P_Calling_for_ascii-chat"
-            >Discovery Mode: Direct P2P Calling for ascii-chat</a
-          >
+          >Discovery Mode: Direct P2P Calling for ascii-chat</a>
         </h1>
         <p class="Pp">
           This document preserves the original design exploration. The
@@ -148,8 +147,7 @@ Connecting to Alice...</pre>
         <section class="Ss">
           <h2 class="Ss" id="Current_Architecture">
             <a class="permalink" href="#Current_Architecture"
-              >Current Architecture</a
-            >
+            >Current Architecture</a>
           </h2>
         </section>
         <section class="Ss">
@@ -170,8 +168,8 @@ src/
           <dl class="Bl-tag">
             <dt>1.</dt>
             <dd>
-              One person runs ascii-chat server --<b>Acds</b
-              ><b> to register with ACDS</b>
+              One person runs ascii-chat server --<b>Acds</b><b>
+                to register with ACDS</b>
             </dd>
             <dt>2.</dt>
             <dd>
@@ -219,15 +217,13 @@ src/
             <a
               class="permalink"
               href="#Connection_Flow:_Instant_Host_Election_+_Background_Migration"
-              >Connection Flow: Instant Host Election + Background Migration</a
-            >
+            >Connection Flow: Instant Host Election + Background Migration</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Two-Packet_Architecture">
             <a class="permalink" href="#Two-Packet_Architecture"
-              >Two-Packet Architecture</a
-            >
+            >Two-Packet Architecture</a>
           </h2>
           <p class="Pp">
             Discovery mode uses <b>two distinct packet types</b> sent over the
@@ -282,8 +278,7 @@ src/
         <section class="Ss">
           <h2 class="Ss" id="Instant_Host_Election_(NAT_STATE_Phase)">
             <a class="permalink" href="#Instant_Host_Election_(NAT_STATE_Phase)"
-              >Instant Host Election (NAT_STATE Phase)</a
-            >
+            >Instant Host Election (NAT_STATE Phase)</a>
           </h2>
           <pre>WebRTC DataChannel OPENS
 <br/>
@@ -329,8 +324,7 @@ Media starts IMMEDIATELY over DataChannel</pre>
             <a
               class="permalink"
               href="#Background_Bandwidth_Measurement_(NETWORK_QUALITY_Phase)"
-              >Background Bandwidth Measurement (NETWORK_QUALITY Phase)</a
-            >
+            >Background Bandwidth Measurement (NETWORK_QUALITY Phase)</a>
           </h2>
           <p class="Pp">
             Bandwidth is measured from <b>actual media stream</b>, not synthetic
@@ -377,8 +371,7 @@ Media starts IMMEDIATELY over DataChannel</pre>
         <section class="Ss">
           <h2 class="Ss" id="Early_Migration_(First_Minute_Decision)">
             <a class="permalink" href="#Early_Migration_(First_Minute_Decision)"
-              >Early Migration (First Minute Decision)</a
-            >
+            >Early Migration (First Minute Decision)</a>
           </h2>
           <pre>Host elected (Alice)
 <br/>
@@ -408,9 +401,8 @@ Alice switches to participant mode
   &#x2193;
 Media resumes with Bob as host (within same DataChannel)</pre>
           <p class="Pp">
-            <b
-              >Key: No ACDS involvement, no new connections, same DataChannel</b
-            >
+            <b>Key: No ACDS involvement, no new connections, same
+              DataChannel</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Host-side evaluation:</b></p>
@@ -455,8 +447,7 @@ Media resumes with Bob as host (within same DataChannel)</pre>
         <section class="Ss">
           <h2 class="Ss" id="Priority_Order_(Best_to_Worst)">
             <a class="permalink" href="#Priority_Order_(Best_to_Worst)"
-              >Priority Order (Best to Worst)</a
-            >
+            >Priority Order (Best to Worst)</a>
           </h2>
           <p class="Pp">
             Priority Connection Type Detection Method Who Hosts 0 Localhost/LAN
@@ -497,8 +488,7 @@ Media resumes with Bob as host (within same DataChannel)</pre>
         <section class="Ss">
           <h2 class="Ss" id="Timing_&amp;_Timeouts">
             <a class="permalink" href="#Timing_&amp;_Timeouts"
-              >Timing &amp; Timeouts</a
-            >
+            >Timing &amp; Timeouts</a>
           </h2>
         </section>
         <section class="Ss">
@@ -506,8 +496,7 @@ Media resumes with Bob as host (within same DataChannel)</pre>
             <a
               class="permalink"
               href="#Initial_Connection_Timeline_(Instant_Media_Start)"
-              >Initial Connection Timeline (Instant Media Start)</a
-            >
+            >Initial Connection Timeline (Instant Media Start)</a>
           </h2>
           <pre>Alice starts session                              Bob joins
 <br/>
@@ -602,8 +591,7 @@ TOTAL: ~0.8-1.2 seconds from Bob pressing enter to call starting
             <a
               class="permalink"
               href="#Migration_Timeline_(Instant_Failover_with_Pre-Elected_Backup)"
-              >Migration Timeline (Instant Failover with Pre-Elected Backup)</a
-            >
+            >Migration Timeline (Instant Failover with Pre-Elected Backup)</a>
           </h2>
           <pre>T=0s:   Call in progress
 <br/>
@@ -689,8 +677,7 @@ TOTAL: ~200-500ms from detection to call resume
         <section class="Ss">
           <h2 class="Ss" id="User-Visible_Latency_Summary">
             <a class="permalink" href="#User-Visible_Latency_Summary"
-              >User-Visible Latency Summary</a
-            >
+            >User-Visible Latency Summary</a>
           </h2>
           <p class="Pp">
             Scenario Best Case Typical Worst Case Start session (to string
@@ -712,8 +699,7 @@ TOTAL: ~200-500ms from detection to call resume
         <section class="Ss">
           <h2 class="Ss" id="Optimizations_for_Speed">
             <a class="permalink" href="#Optimizations_for_Speed"
-              >Optimizations for Speed</a
-            >
+            >Optimizations for Speed</a>
           </h2>
           <dl class="Bl-tag">
             <dt>1.</dt>
@@ -756,8 +742,7 @@ TOTAL: ~200-500ms from detection to call resume
         <section class="Ss">
           <h2 class="Ss" id="Session_Flow_&amp;_Order_of_Operations">
             <a class="permalink" href="#Session_Flow_&amp;_Order_of_Operations"
-              >Session Flow &amp; Order of Operations</a
-            >
+            >Session Flow &amp; Order of Operations</a>
           </h2>
         </section>
         <section class="Ss">
@@ -768,8 +753,7 @@ TOTAL: ~200-500ms from detection to call resume
             <a
               class="permalink"
               href="#Phase_1:_Instant_Host_Election_(via_WebRTC_DataChannel)"
-              >Phase 1: Instant Host Election (via WebRTC DataChannel)</a
-            >
+            >Phase 1: Instant Host Election (via WebRTC DataChannel)</a>
           </h2>
           <p class="Pp">
             When two peers connect, they immediately determine who hosts through
@@ -785,8 +769,7 @@ TOTAL: ~200-500ms from detection to call resume
             <a
               class="permalink"
               href="#First_Two_Participants_(Instant_Host_Negotiation)"
-              >First Two Participants (Instant Host Negotiation)</a
-            >
+            >First Two Participants (Instant Host Negotiation)</a>
           </h2>
           <pre>Alice                          ACDS                           Bob
 <br/>
@@ -941,9 +924,8 @@ TOTAL: ~200-500ms from detection to call resume
             <a
               class="permalink"
               href="#Phase_2:_Background_Bandwidth_Measurement_+_Early_Migration_(Optional)"
-              >Phase 2: Background Bandwidth Measurement + Early Migration
-              (Optional)</a
-            >
+            >Phase 2: Background Bandwidth Measurement + Early Migration
+              (Optional)</a>
           </h2>
           <p class="Pp">
             After media starts, bandwidth is measured from
@@ -956,8 +938,7 @@ TOTAL: ~200-500ms from detection to call resume
         <section class="Ss">
           <h2 class="Ss" id="Background_Quality_Measurement">
             <a class="permalink" href="#Background_Quality_Measurement"
-              >Background Quality Measurement</a
-            >
+            >Background Quality Measurement</a>
           </h2>
           <p class="Pp">Participants track:</p>
           <p class="Pp"></p>
@@ -997,8 +978,7 @@ Participant C: &quot;I measured 80 Mbps upload, 8ms RTT, 0.2% loss&quot;</pre>
         <section class="Ss">
           <h2 class="Ss" id="Early_Migration_(Within_First_Minute)">
             <a class="permalink" href="#Early_Migration_(Within_First_Minute)"
-              >Early Migration (Within First Minute)</a
-            >
+            >Early Migration (Within First Minute)</a>
           </h2>
           <pre>Host (Alice, score 683)              Bob (score 5189)              Carol (score 8191)
 <br/>
@@ -1052,10 +1032,8 @@ Participant C: &quot;I measured 80 Mbps upload, 8ms RTT, 0.2% loss&quot;</pre>
 <br/>
     |                                   |                            |</pre>
           <p class="Pp">
-            <b
-              >Key: All over same DataChannel, no new connection, ACDS has no
-              involvement</b
-            >
+            <b>Key: All over same DataChannel, no new connection, ACDS has no
+              involvement</b>
           </p>
           <p class="Pp"></p>
         </section>
@@ -1067,8 +1045,7 @@ Participant C: &quot;I measured 80 Mbps upload, 8ms RTT, 0.2% loss&quot;</pre>
             <a
               class="permalink"
               href="#Third+_Participant_(Simple_Join_-_Host_Already_Established)"
-              >Third+ Participant (Simple Join - Host Already Established)</a
-            >
+            >Third+ Participant (Simple Join - Host Already Established)</a>
           </h2>
           <pre>Carol                          ACDS                     Host (Alice)
 <br/>
@@ -1115,15 +1092,12 @@ Participant C: &quot;I measured 80 Mbps upload, 8ms RTT, 0.2% loss&quot;</pre>
             <a
               class="permalink"
               href="#Host_Disconnect_+_Failover_(Instant_Recovery)"
-              >Host Disconnect + Failover (Instant Recovery)</a
-            >
+            >Host Disconnect + Failover (Instant Recovery)</a>
           </h2>
           <p class="Pp">
             When the current host dies,
-            <b
-              >remaining participants already know exactly who should become the
-              new host and where to connect</b
-            >
+            <b>remaining participants already know exactly who should become the
+              new host and where to connect</b>
             because bandwidth measurements have been happening in the
             background.
           </p>
@@ -1231,8 +1205,7 @@ Participant C: &quot;I measured 80 Mbps upload, 8ms RTT, 0.2% loss&quot;</pre>
         <section class="Ss">
           <h2 class="Ss" id="Migration_State_Machine_(Simplified)">
             <a class="permalink" href="#Migration_State_Machine_(Simplified)"
-              >Migration State Machine (Simplified)</a
-            >
+            >Migration State Machine (Simplified)</a>
           </h2>
           <pre>CALL_ACTIVE (connected to Alice)
 <br/>
@@ -1298,8 +1271,7 @@ HOST_DIED
         <section class="Ss">
           <h2 class="Ss" id="ACIP_Protocol_Extensions">
             <a class="permalink" href="#ACIP_Protocol_Extensions"
-              >ACIP Protocol Extensions</a
-            >
+            >ACIP Protocol Extensions</a>
           </h2>
         </section>
         <section class="Ss">
@@ -1307,8 +1279,7 @@ HOST_DIED
             <a
               class="permalink"
               href="#New_Packet_Types_(Over_WebRTC_DataChannel)"
-              >New Packet Types (Over WebRTC DataChannel)</a
-            >
+            >New Packet Types (Over WebRTC DataChannel)</a>
           </h2>
           <p class="Pp">
             Discovery mode defines <b>3 new packet types</b> sent exclusively
@@ -1319,8 +1290,7 @@ HOST_DIED
         <section class="Ss">
           <h2 class="Ss" id="1">
             <a class="permalink" href="#1"
-              >1. NAT_STATE Packet (Type 140) - Fast Path Host Election</a
-            >
+            >1. NAT_STATE Packet (Type 140) - Fast Path Host Election</a>
           </h2>
           <pre>// Sent immediately after DataChannel opens
 // Used to determine host in &lt;100ms
@@ -1366,9 +1336,8 @@ typedef struct {
         <section class="Ss">
           <h2 class="Ss" id="2">
             <a class="permalink" href="#2"
-              >2. NETWORK_QUALITY Packet (Type 141) - Background Bandwidth
-              Measurement</a
-            >
+            >2. NETWORK_QUALITY Packet (Type 141) - Background Bandwidth
+              Measurement</a>
           </h2>
           <pre>// Sent after 10-60 seconds of media flow
 // Contains measured bandwidth from actual media frames
@@ -1422,8 +1391,7 @@ typedef struct {
         <section class="Ss">
           <h2 class="Ss" id="3">
             <a class="permalink" href="#3"
-              >3. MIGRATE Packet (Type 142) - Early Migration Decision</a
-            >
+            >3. MIGRATE Packet (Type 142) - Early Migration Decision</a>
           </h2>
           <pre>// Sent by current host if a better host is found (within first 60 seconds)
 // Informs all participants that a new host is taking over
@@ -1459,19 +1427,18 @@ typedef struct {
         <section class="Ss">
           <h2 class="Ss" id="Existing_Packets_(Unchanged)">
             <a class="permalink" href="#Existing_Packets_(Unchanged)"
-              >Existing Packets (Unchanged)</a
-            >
+            >Existing Packets (Unchanged)</a>
           </h2>
           <p class="Pp">These continue to work as before, handled by ACDS:</p>
           <p class="Pp"></p>
           <ul class="Bl-bullet">
             <li>
-              <b>PACKET_TYPE_ACIP_WEBRTC_SDP</b
-              ><b> (109) - SDP offer/answer relay</b>
+              <b>PACKET_TYPE_ACIP_WEBRTC_SDP</b><b>
+                (109) - SDP offer/answer relay</b>
             </li>
             <li>
-              <b>PACKET_TYPE_ACIP_WEBRTC_ICE</b
-              ><b> (110) - ICE candidate relay</b>
+              <b>PACKET_TYPE_ACIP_WEBRTC_ICE</b><b>
+                (110) - ICE candidate relay</b>
             </li>
           </ul>
           <p class="Pp">
@@ -1629,8 +1596,7 @@ typedef struct {
             <a
               class="permalink"
               href="#Instant_Failover_with_Pre-Stored_Backup_Address"
-              >Instant Failover with Pre-Stored Backup Address</a
-            >
+            >Instant Failover with Pre-Stored Backup Address</a>
           </h2>
           <p class="Pp">
             <b>Key Insight</b>: Backup host address is broadcast via
@@ -1723,8 +1689,7 @@ Media resumes (T=300-500ms)</pre>
         <section class="Ss">
           <h2 class="Ss" id="Modified_Existing_Packets">
             <a class="permalink" href="#Modified_Existing_Packets"
-              >Modified Existing Packets</a
-            >
+            >Modified Existing Packets</a>
           </h2>
           <pre>// SESSION_JOINED response now includes host info
 typedef struct {
@@ -1794,8 +1759,7 @@ typedef struct {
         <section class="Ss">
           <h2 class="Ss" id="Serialization_Format">
             <a class="permalink" href="#Serialization_Format"
-              >Serialization Format</a
-            >
+            >Serialization Format</a>
           </h2>
           <p class="Pp">Settings are serialized as a compact binary format:</p>
           <p class="Pp"></p>
@@ -1843,15 +1807,13 @@ bool settings_needs_update(uint32_t local_version, uint32_t remote_version);</pr
         <section class="Ss">
           <h2 class="Ss" id="Code_Refactoring_Plan">
             <a class="permalink" href="#Code_Refactoring_Plan"
-              >Code Refactoring Plan</a
-            >
+            >Code Refactoring Plan</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Phase_1:_Abstract_Server/Client_Core">
             <a class="permalink" href="#Phase_1:_Abstract_Server/Client_Core"
-              >Phase 1: Abstract Server/Client Core</a
-            >
+            >Phase 1: Abstract Server/Client Core</a>
           </h2>
           <p class="Pp">
             <b>Goal</b>: Extract reusable components from src/server/ and
@@ -1862,8 +1824,7 @@ bool settings_needs_update(uint32_t local_version, uint32_t remote_version);</pr
         <section class="Ss">
           <h2 class="Ss" id="New_Library:_lib/session/">
             <a class="permalink" href="#New_Library:_lib/session/"
-              >New Library: lib/session/</a
-            >
+            >New Library: lib/session/</a>
           </h2>
           <pre>lib/session/
 &#x251C;&#x2500;&#x2500; host.h/c           # Server-side session management (extracted from src/server/)
@@ -1914,8 +1875,7 @@ bool settings_needs_update(uint32_t local_version, uint32_t remote_version);</pr
         <section class="Ss">
           <h2 class="Ss" id="Refactored_src/_Structure">
             <a class="permalink" href="#Refactored_src/_Structure"
-              >Refactored src/ Structure</a
-            >
+            >Refactored src/ Structure</a>
           </h2>
           <pre>src/
 &#x251C;&#x2500;&#x2500; main.c                    # Mode dispatcher (unchanged)
@@ -1940,15 +1900,13 @@ bool settings_needs_update(uint32_t local_version, uint32_t remote_version);</pr
         <section class="Ss">
           <h2 class="Ss" id="Phase_2:_Discovery_Mode_Implementation">
             <a class="permalink" href="#Phase_2:_Discovery_Mode_Implementation"
-              >Phase 2: Discovery Mode Implementation</a
-            >
+            >Phase 2: Discovery Mode Implementation</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Entry_Point:_">
-            <a class="permalink" href="#Entry_Point:_"
-              >Entry Point: <b>src/discovery/main.c</b></a
-            >
+            <a class="permalink" href="#Entry_Point:_">Entry Point: <b
+              >src/discovery/main.c</b></a>
           </h2>
           <pre>int discovery_main(void) {
 <br/>
@@ -2043,9 +2001,8 @@ static int discovery_join_session(const char *session_string) {
         </section>
         <section class="Ss">
           <h2 class="Ss" id="NAT_Detection:_">
-            <a class="permalink" href="#NAT_Detection:_"
-              >NAT Detection: <b>src/discovery/nat.c</b></a
-            >
+            <a class="permalink" href="#NAT_Detection:_">NAT Detection: <b
+              >src/discovery/nat.c</b></a>
           </h2>
           <pre>typedef struct {
 <br/>
@@ -2101,8 +2058,7 @@ int nat_compare_quality(const nat_quality_t *ours, const nat_quality_t *theirs,
         <section class="Ss">
           <h2 class="Ss" id="NAT_Comparison_Algorithm">
             <a class="permalink" href="#NAT_Comparison_Algorithm"
-              >NAT Comparison Algorithm</a
-            >
+            >NAT Comparison Algorithm</a>
           </h2>
           <pre>// Bandwidth override threshold: 10x difference can override NAT priority
 #define BANDWIDTH_OVERRIDE_RATIO 10
@@ -2178,8 +2134,7 @@ static int compute_nat_tier(const nat_quality_t *q) {
         <section class="Ss">
           <h2 class="Ss" id="Phase_3:_Options_Refactoring">
             <a class="permalink" href="#Phase_3:_Options_Refactoring"
-              >Phase 3: Options Refactoring</a
-            >
+            >Phase 3: Options Refactoring</a>
           </h2>
           <p class="Pp">
             <b>Goal</b>: Define each option once, with groups and presets for
@@ -2205,8 +2160,7 @@ static int compute_nat_tier(const nat_quality_t *q) {
             <a
               class="permalink"
               href="#Solution:_Centralized_Option_Definitions"
-              >Solution: Centralized Option Definitions</a
-            >
+            >Solution: Centralized Option Definitions</a>
           </h2>
           <pre>// lib/options/definitions.h - Single source of truth
 // Option groups (bit flags)
@@ -2282,8 +2236,7 @@ static const option_def_t ALL_OPTIONS[] = {
         <section class="Ss">
           <h2 class="Ss" id="Mode-Specific_Parsers_Become_Thin">
             <a class="permalink" href="#Mode-Specific_Parsers_Become_Thin"
-              >Mode-Specific Parsers Become Thin</a
-            >
+            >Mode-Specific Parsers Become Thin</a>
           </h2>
           <pre>// lib/options/server.c - Now just a filter
 asciichat_error_t parse_server_options(int argc, char **argv, options_t *opts) {
@@ -2299,8 +2252,7 @@ asciichat_error_t parse_discovery_options(int argc, char **argv, options_t *opts
         <section class="Ss">
           <h2 class="Ss" id="Implementation_TODOs">
             <a class="permalink" href="#Implementation_TODOs"
-              >Implementation TODOs</a
-            >
+            >Implementation TODOs</a>
           </h2>
         </section>
         <section class="Ss">
@@ -2308,16 +2260,16 @@ asciichat_error_t parse_discovery_options(int argc, char **argv, options_t *opts
             <a
               class="permalink"
               href="#Phase_1:_Library_Abstraction_(Foundation)"
-              >Phase 1: Library Abstraction (Foundation)</a
-            >
+            >Phase 1: Library Abstraction (Foundation)</a>
           </h2>
           <dl class="Bl-tag">
             <dt>[ ]</dt>
             <dd><b>TODO 1.1</b>: Create lib/session/ directory structure</dd>
             <dt>[ ]</dt>
             <dd>
-              <b>TODO 1.2</b>: Extract <b>session_host_t</b
-              ><b> from </b>src/server/<b> into </b>lib/session/host.c<b></b>
+              <b>TODO 1.2</b>: Extract <b>session_host_t</b><b>
+                from
+              </b>src/server/<b> into </b>lib/session/host.c<b></b>
             </dd>
             <dt>&#x2022;</dt>
             <dd>Identify server state that can be abstracted</dd>
@@ -2327,9 +2279,9 @@ asciichat_error_t parse_discovery_options(int argc, char **argv, options_t *opts
             <dd>Remove <b>main()</b> specific code</dd>
             <dt>[ ]</dt>
             <dd>
-              <b>TODO 1.3</b>: Extract <b>session_participant_t</b
-              ><b> from </b>src/client/<b> into </b>lib/session/participant.c<b
-              ></b>
+              <b>TODO 1.3</b>: Extract <b>session_participant_t</b><b>
+                from
+              </b>src/client/<b> into </b>lib/session/participant.c<b></b>
             </dd>
             <dt>&#x2022;</dt>
             <dd>Identify client state that can be abstracted</dd>
@@ -2344,8 +2296,9 @@ asciichat_error_t parse_discovery_options(int argc, char **argv, options_t *opts
             </dd>
             <dt>&#x2022;</dt>
             <dd>
-              Currently duplicated between <b>src/client/capture.c</b
-              ><b> and </b><b>src/mirror/main.c</b><b></b>
+              Currently duplicated between <b>src/client/capture.c</b><b>
+                and
+              </b><b>src/mirror/main.c</b><b></b>
             </dd>
             <dt>&#x2022;</dt>
             <dd>Single API for starting capture, getting frames, stopping</dd>
@@ -2356,8 +2309,9 @@ asciichat_error_t parse_discovery_options(int argc, char **argv, options_t *opts
             </dd>
             <dt>&#x2022;</dt>
             <dd>
-              Currently duplicated between <b>src/client/display.c</b
-              ><b> and </b><b>src/mirror/main.c</b><b></b>
+              Currently duplicated between <b>src/client/display.c</b><b>
+                and
+              </b><b>src/mirror/main.c</b><b></b>
             </dd>
             <dt>&#x2022;</dt>
             <dd>Single API for rendering frames to terminal</dd>
@@ -2368,8 +2322,8 @@ asciichat_error_t parse_discovery_options(int argc, char **argv, options_t *opts
             </dd>
             <dt>&#x2022;</dt>
             <dd>
-              Serialize <b>options_t</b
-              ><b> subset to binary for network transmission</b>
+              Serialize <b>options_t</b><b>
+                subset to binary for network transmission</b>
             </dd>
             <dt>&#x2022;</dt>
             <dd>Deserialize and merge with local options</dd>
@@ -2377,18 +2331,21 @@ asciichat_error_t parse_discovery_options(int argc, char **argv, options_t *opts
             <dd>Version tracking for mid-session changes</dd>
             <dt>[ ]</dt>
             <dd>
-              <b>TODO 1.7</b>: Update <b>src/server/main.c</b
-              ><b> to use </b>lib/session/host<b></b>
+              <b>TODO 1.7</b>: Update <b>src/server/main.c</b><b>
+                to use
+              </b>lib/session/host<b></b>
             </dd>
             <dt>[ ]</dt>
             <dd>
-              <b>TODO 1.8</b>: Update <b>src/client/main.c</b
-              ><b> to use </b>lib/session/participant<b></b>
+              <b>TODO 1.8</b>: Update <b>src/client/main.c</b><b>
+                to use
+              </b>lib/session/participant<b></b>
             </dd>
             <dt>[ ]</dt>
             <dd>
-              <b>TODO 1.9</b>: Update <b>src/mirror/main.c</b
-              ><b> to use </b>lib/session/capture<b> + </b>display<b></b>
+              <b>TODO 1.9</b>: Update <b>src/mirror/main.c</b><b>
+                to use
+              </b>lib/session/capture<b> + </b>display<b></b>
             </dd>
             <dt>[ ]</dt>
             <dd><b>TODO 1.10</b>: Add tests for new library components</dd>
@@ -2397,14 +2354,13 @@ asciichat_error_t parse_discovery_options(int argc, char **argv, options_t *opts
         <section class="Ss">
           <h2 class="Ss" id="Phase_2:_Discovery_Mode_(Core_Feature)">
             <a class="permalink" href="#Phase_2:_Discovery_Mode_(Core_Feature)"
-              >Phase 2: Discovery Mode (Core Feature)</a
-            >
+            >Phase 2: Discovery Mode (Core Feature)</a>
           </h2>
           <dl class="Bl-tag">
             <dt>[ ]</dt>
             <dd>
-              <b>TODO 2.1</b>: Add <b>MODE_DISCOVERY</b><b> to </b
-              ><b>asciichat_mode_t</b><b> enum</b>
+              <b>TODO 2.1</b>: Add <b>MODE_DISCOVERY</b><b> to </b><b
+              >asciichat_mode_t</b><b> enum</b>
             </dd>
             <dt>[ ]</dt>
             <dd>
@@ -2413,14 +2369,13 @@ asciichat_error_t parse_discovery_options(int argc, char **argv, options_t *opts
             </dd>
             <dt>[ ]</dt>
             <dd>
-              <b>TODO 2.3</b>: Register discovery mode in <b>src/main.c</b
-              ><b> mode table</b>
+              <b>TODO 2.3</b>: Register discovery mode in <b>src/main.c</b><b>
+                mode table</b>
             </dd>
             <dt>[ ]</dt>
             <dd>
               <b>TODO 2.4</b>: Implement NAT quality detection (<b
-                >src/discovery/nat.c</b
-              ><b>)</b>
+              >src/discovery/nat.c</b><b>)</b>
             </dd>
             <dt>&#x2022;</dt>
             <dd>Public IP detection via STUN (reflexive == local)</dd>
@@ -2484,35 +2439,33 @@ asciichat_error_t parse_discovery_options(int argc, char **argv, options_t *opts
             </dd>
             <dt>&#x2022;</dt>
             <dd>
-              <b>PACKET_TYPE_ACIP_NETWORK_QUALITY</b
-              ><b>
-                (130) - &#x2713; already exists (NAT info for negotiation)</b
-              >
+              <b>PACKET_TYPE_ACIP_NETWORK_QUALITY</b><b>
+                (130) - &#x2713; already exists (NAT info for negotiation)</b>
             </dd>
             <dt>&#x2022;</dt>
             <dd>
-              <b>PACKET_TYPE_ACIP_HOST_ANNOUNCEMENT</b
-              ><b> (131) - &#x2713; already exists</b>
+              <b>PACKET_TYPE_ACIP_HOST_ANNOUNCEMENT</b><b>
+                (131) - &#x2713; already exists</b>
             </dd>
             <dt>&#x2022;</dt>
             <dd>
-              <b>PACKET_TYPE_ACIP_HOST_DESIGNATED</b
-              ><b> (132) - &#x2713; already exists</b>
+              <b>PACKET_TYPE_ACIP_HOST_DESIGNATED</b><b>
+                (132) - &#x2713; already exists</b>
             </dd>
             <dt>&#x2022;</dt>
             <dd>
-              <b>PACKET_TYPE_ACIP_SETTINGS_SYNC</b
-              ><b> (133) - &#x2713; already exists</b>
+              <b>PACKET_TYPE_ACIP_SETTINGS_SYNC</b><b>
+                (133) - &#x2713; already exists</b>
             </dd>
             <dt>&#x2022;</dt>
             <dd>
-              <b>PACKET_TYPE_ACIP_SETTINGS_ACK</b
-              ><b> (134) - &#x2713; already exists</b>
+              <b>PACKET_TYPE_ACIP_SETTINGS_ACK</b><b>
+                (134) - &#x2713; already exists</b>
             </dd>
             <dt>&#x2022;</dt>
             <dd>
-              <b>PACKET_TYPE_ACIP_HOST_LOST</b
-              ><b> (135) - &#x2713; already exists</b>
+              <b>PACKET_TYPE_ACIP_HOST_LOST</b><b>
+                (135) - &#x2713; already exists</b>
             </dd>
             <dt>&#x2022;</dt>
             <dd>
@@ -2526,8 +2479,8 @@ asciichat_error_t parse_discovery_options(int argc, char **argv, options_t *opts
             </dd>
             <dt>[ ]</dt>
             <dd>
-              <b>TODO 2.6</b>: Extend <b>acip_session_joined_t</b
-              ><b> with host info</b>
+              <b>TODO 2.6</b>: Extend <b>acip_session_joined_t</b><b>
+                with host info</b>
             </dd>
             <dt>&#x2022;</dt>
             <dd>host_established flag</dd>
@@ -2546,8 +2499,7 @@ asciichat_error_t parse_discovery_options(int argc, char **argv, options_t *opts
             <dt>[ ]</dt>
             <dd>
               <b>TODO 2.8</b>: Implement host negotiation logic (<b
-                >src/discovery/negotiate.c</b
-              ><b>)</b>
+              >src/discovery/negotiate.c</b><b>)</b>
             </dd>
             <dt>&#x2022;</dt>
             <dd>Deterministic comparison algorithm</dd>
@@ -2558,8 +2510,7 @@ asciichat_error_t parse_discovery_options(int argc, char **argv, options_t *opts
             <dt>[ ]</dt>
             <dd>
               <b>TODO 2.9</b>: Implement discovery session flow (<b
-                >src/discovery/session.c</b
-              ><b>)</b>
+              >src/discovery/session.c</b><b>)</b>
             </dd>
             <dt>&#x2022;</dt>
             <dd>Start session (create + wait for joiner)</dd>
@@ -2645,8 +2596,7 @@ asciichat_error_t parse_discovery_options(int argc, char **argv, options_t *opts
             <a
               class="permalink"
               href="#Phase_3:_Options_Refactoring_(Quality_of_Life)"
-              >Phase 3: Options Refactoring (Quality of Life)</a
-            >
+            >Phase 3: Options Refactoring (Quality of Life)</a>
           </h2>
           <dl class="Bl-tag">
             <dt>[ ]</dt>
@@ -2703,8 +2653,7 @@ asciichat_error_t parse_discovery_options(int argc, char **argv, options_t *opts
         <section class="Ss">
           <h2 class="Ss" id="Phase_4:_Instant_Failover_&amp;_Polish">
             <a class="permalink" href="#Phase_4:_Instant_Failover_&amp;_Polish"
-              >Phase 4: Instant Failover &amp; Polish</a
-            >
+            >Phase 4: Instant Failover &amp; Polish</a>
           </h2>
           <dl class="Bl-tag">
             <dt>[ ]</dt>
@@ -2870,8 +2819,7 @@ asciichat_error_t parse_discovery_options(int argc, char **argv, options_t *opts
         <section class="Ss">
           <h2 class="Ss" id="File_Changes_Summary">
             <a class="permalink" href="#File_Changes_Summary"
-              >File Changes Summary</a
-            >
+            >File Changes Summary</a>
           </h2>
         </section>
         <section class="Ss">

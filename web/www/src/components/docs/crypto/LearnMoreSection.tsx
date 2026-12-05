@@ -1,6 +1,6 @@
 import { Heading } from "@ascii-chat/shared/components";
-import TrackedLink from "../../TrackedLink";
 import { SITES } from "@ascii-chat/shared/utils";
+import TrackedLink from "../../TrackedLink";
 
 export default function LearnMoreSection() {
   return (

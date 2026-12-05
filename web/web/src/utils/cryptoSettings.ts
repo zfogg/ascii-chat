@@ -54,8 +54,8 @@ function loadStoredCryptoSettings(): CryptoSettings {
       ? parsed.verificationKeys.slice(0, MAX_CRYPTO_KEYS)
       : [];
     const activePrivateKeyId = privateKeys.some(
-      (key) => key.id === parsed.activePrivateKeyId,
-    )
+        (key) => key.id === parsed.activePrivateKeyId,
+      )
       ? parsed.activePrivateKeyId || null
       : null;
     const activeVerificationKeyIds = {
@@ -65,8 +65,8 @@ function loadStoredCryptoSettings(): CryptoSettings {
       if (
         !verificationKeys.some(
           (key) =>
-            key.id === activeVerificationKeyIds[target] &&
-            key.target === target,
+            key.id === activeVerificationKeyIds[target]
+            && key.target === target,
         )
       ) {
         delete activeVerificationKeyIds[target];
@@ -142,8 +142,8 @@ export function readCryptoUrl(settings: CryptoSettings): CryptoSettings {
     customEncryption: null as boolean | null,
   });
   if (
-    new URLSearchParams(window.location.search).has("cryptoOptions") ||
-    new URLSearchParams(window.location.search).has("customEncryption")
+    new URLSearchParams(window.location.search).has("cryptoOptions")
+    || new URLSearchParams(window.location.search).has("customEncryption")
   ) {
     controls.customEncryption = encryption.customEncryption;
   }
@@ -176,12 +176,13 @@ export function loadCryptoSettings(): CryptoSettings {
       const draft = JSON.parse(
         sessionStorage.getItem("ascii-chat.crypto-draft") || "null",
       ) as CryptoSettings | null;
-      if (draft)
+      if (draft) {
         settings = {
           ...settings,
           privateKeys: draft.privateKeys,
           verificationKeys: draft.verificationKeys,
         };
+      }
     } catch {
       // Ignore an unavailable or malformed draft; saved keys remain usable.
     }

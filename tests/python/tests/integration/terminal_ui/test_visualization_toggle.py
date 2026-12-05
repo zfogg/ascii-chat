@@ -65,7 +65,9 @@ def test_disabling_fft_does_not_flash_the_test_pattern(
     rows, columns = 24, 80
 
     pattern = Terminal(
-        _mirror_args(binary, tmp_path / "pattern.log", "--audio=false", "--test-pattern=0"),
+        _mirror_args(
+            binary, tmp_path / "pattern.log", "--audio=false", "--test-pattern=0"
+        ),
         rows=rows,
         cols=columns,
         environment=test_environment,
@@ -79,9 +81,13 @@ def test_disabling_fft_does_not_flash_the_test_pattern(
         )
         pattern.pump(1.0)
         test_pattern_frames = [
-            frame for frame in _frames("".join(pattern.raw), columns, rows) if _has_video_content(frame)
+            frame
+            for frame in _frames("".join(pattern.raw), columns, rows)
+            if _has_video_content(frame)
         ]
-        assert test_pattern_frames, "explicit test-pattern mirror rendered no video frames"
+        assert test_pattern_frames, (
+            "explicit test-pattern mirror rendered no video frames"
+        )
     finally:
         pattern.close()
         time.sleep(2.0)
@@ -109,7 +115,11 @@ def test_disabling_fft_does_not_flash_the_test_pattern(
         deadline = time.monotonic() + 15
         while time.monotonic() < deadline:
             live.pump(0.02)
-            log = log_path.read_text(encoding="utf-8", errors="replace") if log_path.exists() else ""
+            log = (
+                log_path.read_text(encoding="utf-8", errors="replace")
+                if log_path.exists()
+                else ""
+            )
             if "Webcam OS media type accepted" in log:
                 break
         else:
@@ -123,14 +133,24 @@ def test_disabling_fft_does_not_flash_the_test_pattern(
         toggle_seen = False
         while time.monotonic() < deadline:
             live.pump(0.05)
-            log = log_path.read_text(encoding="utf-8", errors="replace") if log_path.exists() else ""
+            log = (
+                log_path.read_text(encoding="utf-8", errors="replace")
+                if log_path.exists()
+                else ""
+            )
             if "Audio frequency display: disabled" in log:
                 toggle_seen = True
             if not toggle_seen:
                 continue
             post_toggle = _frames("".join(live.raw)[raw_before_toggle:], columns, rows)
             for current in post_toggle:
-                source_best = max((_pattern_similarity(current, frame) for frame in test_pattern_frames), default=0.0)
+                source_best = max(
+                    (
+                        _pattern_similarity(current, frame)
+                        for frame in test_pattern_frames
+                    ),
+                    default=0.0,
+                )
                 if _has_video_content(current) and source_best >= 0.90:
                     pytest.fail(
                         f"KEY_3 rendered a cached TEST pattern frame (similarity={source_best:.3f})\n"

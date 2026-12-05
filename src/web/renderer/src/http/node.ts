@@ -29,8 +29,7 @@ export async function rendererWasmResponse(): Promise<Response> {
 }
 
 /** Ready-to-register Fetch-style route callback. */
-export const rendererWasmHandler = (): Promise<Response> =>
-  rendererWasmResponse();
+export const rendererWasmHandler = (): Promise<Response> => rendererWasmResponse();
 
 import type { ServerResponse } from "node:http";
 
@@ -39,7 +38,8 @@ export async function writeRendererWasm(
   response: ServerResponse,
 ): Promise<void> {
   const { body, headers } = await getRendererWasm();
-  for (const [name, value] of Object.entries(headers))
+  for (const [name, value] of Object.entries(headers)) {
     response.setHeader(name, value);
+  }
   response.end(body);
 }

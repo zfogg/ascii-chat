@@ -12,9 +12,9 @@
 
 #pragma once
 
-#include <stdint.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -43,7 +43,7 @@ typedef struct {
   uint64_t jitter_count;          // Rapid amplitude changes (jitter events)
   uint64_t discontinuity_count;   // Packet arrival gaps (sparse delivery)
   uint64_t avg_packet_spacing_ns; // Average time between packets (nanoseconds)
-  uint64_t max_gap_ns;            // Largest gap between consecutive packets (nanoseconds)
+  uint64_t max_gap_ns; // Largest gap between consecutive packets (nanoseconds)
   // Beep/tone artifact detection
   uint64_t beep_events;   // Short tonal bursts (codec artifacts, system beeps)
   uint64_t tonal_samples; // Samples in tonal/beep-like patterns
@@ -105,7 +105,9 @@ void audio_analysis_print_report(void);
  * @param echo_return_loss_enhancement Additional echo suppression (dB)
  * @param delay_ns Estimated echo delay in nanoseconds
  */
-void audio_analysis_set_aec3_metrics(double echo_return_loss, double echo_return_loss_enhancement, uint64_t delay_ns);
+void audio_analysis_set_aec3_metrics(double echo_return_loss,
+                                     double echo_return_loss_enhancement,
+                                     uint64_t delay_ns);
 
 /**
  * @brief Cleanup audio analysis

@@ -1,5 +1,6 @@
 import pytest
 from types import SimpleNamespace
+
 #!/usr/bin/env python3
 """Exercise error notifications through the production presenter and PTY/ConPTY input."""
 from pathlib import Path
@@ -22,9 +23,19 @@ class Fixture:
         self.control = Path(self.temp.name) / "control.txt"
         self.control.write_text("0 idle 0", encoding="ascii")
         self.sequence = 0
-        self.term = Terminal([str(args.binary), str(self.control), "--color-mode=truecolor", "--color=true",
-                              "--utf8=true", *extra], rows=40, cols=120,
-                             environment={"TERM": "xterm-256color", "ASCII_CHAT_UPDATE_CHECK": "false"})
+        self.term = Terminal(
+            [
+                str(args.binary),
+                str(self.control),
+                "--color-mode=truecolor",
+                "--color=true",
+                "--utf8=true",
+                *extra,
+            ],
+            rows=40,
+            cols=120,
+            environment={"TERM": "xterm-256color", "ASCII_CHAT_UPDATE_CHECK": "false"},
+        )
         try:
             self.expect("MEDIA_BACKGROUND")
         except BaseException:
@@ -45,17 +56,21 @@ class Fixture:
             except PermissionError:
                 if time.monotonic() >= deadline:
                     raise
-                time.sleep(.01)
+                time.sleep(0.01)
 
     def expect(self, text):
-        return self.term.expect(lambda value: text in value, f"Missing {text!r}", timeout=15)
+        return self.term.expect(
+            lambda value: text in value, f"Missing {text!r}", timeout=15
+        )
 
     def key(self, key, expected):
         self.term.write(key)
         return self.expect(expected)
 
     def absent(self, text):
-        return self.term.expect(lambda value: text not in value, f"Unexpected {text!r}", timeout=10)
+        return self.term.expect(
+            lambda value: text not in value, f"Unexpected {text!r}", timeout=10
+        )
 
     def error(self, number, marker):
         self.command("error", number)
@@ -64,7 +79,7 @@ class Fixture:
         self.expect("Dismiss all")
 
     def screenshot(self, name):
-        self.term.pump(.2)
+        self.term.pump(0.2)
         capture(self.term, self.args.artifacts, name)
         log = Path(str(self.control) + ".log")
         if log.exists():
@@ -75,12 +90,18 @@ class Fixture:
             self.command("stop")
             deadline = time.monotonic() + 10
             while self.term.process.isalive() and time.monotonic() < deadline:
-                self.term.pump(.1)
+                self.term.pump(0.1)
             assert not self.term.process.isalive(), "Fixture failed to join its workers"
-            self.term.pump(.1)
-            assert self.term.process.exitstatus == 0, (self.term.process.exitstatus, "".join(self.term.raw)[-4000:])
+            self.term.pump(0.1)
+            assert self.term.process.exitstatus == 0, (
+                self.term.process.exitstatus,
+                "".join(self.term.raw)[-4000:],
+            )
             output = "".join(self.term.raw)
-            assert "ERROR: AddressSanitizer" not in output and "runtime error:" not in output, output[-4000:]
+            assert (
+                "ERROR: AddressSanitizer" not in output
+                and "runtime error:" not in output
+            ), output[-4000:]
         finally:
             self.term.close()
             self.temp.cleanup()
@@ -117,12 +138,25 @@ def navigation(args):
         assert address_color != thread_color
         if args.diagnostics:
             name_color = color_of(f.term, "popup-media-worker")
-            thread_line = next(line for line in f.term.screen.display if "Thread:" in line)
-            address_color = color_of(f.term, "Thread:", thread_line.index("(0x") - thread_line.index("Thread:") + 1)
+            thread_line = next(
+                line for line in f.term.screen.display if "Thread:" in line
+            )
+            address_color = color_of(
+                f.term,
+                "Thread:",
+                thread_line.index("(0x") - thread_line.index("Thread:") + 1,
+            )
             assert name_color not in (thread_color, address_color, "default")
             address_start = thread_line.index("(0x") - thread_line.index("Thread:")
             assert color_of(f.term, "Thread:", address_start) == "default"
-            assert color_of(f.term, "Thread:", thread_line.rindex(")") - thread_line.index("Thread:")) == "default"
+            assert (
+                color_of(
+                    f.term,
+                    "Thread:",
+                    thread_line.rindex(")") - thread_line.index("Thread:"),
+                )
+                == "default"
+            )
             assert color_of(f.term, "Source:") == thread_color
             assert color_of(f.term, "Source:", 8) != thread_color
         title_color = color_of(f.term, "Error (1)")
@@ -134,10 +168,19 @@ def navigation(args):
             # Internal frame counts vary by platform. Check a displayed frame
             # at the fixture error site and its function/source-line colors.
             frame_pattern = r"\[\d+\].*?(\w+)\(\)(?:.*?error_popup_fixture\.c:(\d+))?"
-            frame = next(((row, re.search(frame_pattern, line))
-                          for row, line in enumerate(f.term.screen.display)
-                          if re.search(frame_pattern, line) and ("produce_errors()" in line or "error_popup_fixture.c:" in line)), None)
-            assert frame, "Backtrace did not identify the fixture error site:\n" + "\n".join(f.term.screen.display)
+            frame = next(
+                (
+                    (row, re.search(frame_pattern, line))
+                    for row, line in enumerate(f.term.screen.display)
+                    if re.search(frame_pattern, line)
+                    and ("produce_errors()" in line or "error_popup_fixture.c:" in line)
+                ),
+                None,
+            )
+            assert frame, (
+                "Backtrace did not identify the fixture error site:\n"
+                + "\n".join(f.term.screen.display)
+            )
             row, match = frame
             assert match is not None
             assert f.term.screen.buffer[row][match.start(1)].fg == shortcut_color
@@ -145,8 +188,10 @@ def navigation(args):
                 assert f.term.screen.buffer[row][match.start(2)].fg == thread_color
             else:
                 # Some symbolizers resolve the function but omit its file and line.
-                assert re.search(r"Source: .*error_popup_fixture\.c produce_errors:\d+",
-                                 "\n".join(f.term.screen.display))
+                assert re.search(
+                    r"Source: .*error_popup_fixture\.c produce_errors:\d+",
+                    "\n".join(f.term.screen.display),
+                )
             if sys.platform == "win32":
                 assert color_of(f.term, "[asciichat.dll]", 1) == "default"
             assert name_color != shortcut_color
@@ -177,10 +222,10 @@ def navigation(args):
         f.expect("Dismiss all errors")
         f.expect("Enter / Esc")
         f.command("error", 8)
-        f.term.pump(.4)
+        f.term.pump(0.4)
         f.expect("Error Popup Keyboard Shortcuts")
         f.term.write("\x1b[Dq\r")
-        f.term.pump(.2)
+        f.term.pump(0.2)
         f.expect("Error Popup Keyboard Shortcuts")
         f.screenshot("help-above-errors")
         f.key("\x1b", "NEXT_BATCH_ERROR_8")
@@ -193,24 +238,39 @@ def navigation(args):
             f.term.write(key)
             f.absent("? Help")
             f.expect("MEDIA_BACKGROUND")
-            f.term.pump(.25)
-            assert f.term.process.isalive(), "Dismissal escaped to the underlying session"
-            assert "Error (" not in "\n".join(f.term.screen.display), "Acknowledged errors reopened"
+            f.term.pump(0.25)
+            assert f.term.process.isalive(), (
+                "Dismissal escaped to the underlying session"
+            )
+            assert "Error (" not in "\n".join(f.term.screen.display), (
+                "Acknowledged errors reopened"
+            )
         if args.diagnostics:
             f.error(11, "DEEP_BACKTRACE_ERROR")
             f.expect("Backtrace")
-            f.term.pump(.2)
+            f.term.pump(0.2)
+
             def frames():
-                return [int(n) for n in re.findall(r"\[(\d+)\]", "\n".join(f.term.screen.display))]
+                return [
+                    int(n)
+                    for n in re.findall(r"\[(\d+)\]", "\n".join(f.term.screen.display))
+                ]
+
             first = frames()
             assert first[0] == 0 and max(first) <= 11, first
             track_col = (120 - 100) // 2 + 100 - 3
-            track_rows = [row for row in range(f.term.screen.lines)
-                          if f.term.screen.buffer[row][track_col].data in ("█", "│", "#", "|")]
+            track_rows = [
+                row
+                for row in range(f.term.screen.lines)
+                if f.term.screen.buffer[row][track_col].data in ("█", "│", "#", "|")
+            ]
             assert len(track_rows) == 12, track_rows
             f.screenshot("backtrace-scroll-top")
             f.term.write("\x1b[6~")
-            f.term.expect(lambda _: frames() and min(frames()) > 0, "Backtrace page did not scroll")
+            f.term.expect(
+                lambda _: frames() and min(frames()) > 0,
+                "Backtrace page did not scroll",
+            )
             f.expect("DEEP_BACKTRACE_ERROR")
             f.expect("Source:")
             f.screenshot("backtrace-scroll-down")
@@ -218,22 +278,30 @@ def navigation(args):
             f.key("?", "DEEP_BACKTRACE_ERROR")
             assert min(frames()) > 0, "Help reset the trace offset"
             f.term.write("\x1b[6~" * 10)
-            f.term.expect(lambda _: f.term.screen.buffer[track_rows[-1]][track_col].data in ("\u2588", "#"),
-                          "Backtrace scrollbar did not reach the bottom")
+            f.term.expect(
+                lambda _: (
+                    f.term.screen.buffer[track_rows[-1]][track_col].data
+                    in ("\u2588", "#")
+                ),
+                "Backtrace scrollbar did not reach the bottom",
+            )
             last = frames()
             f.term.write("\x1b[6~")
-            f.term.pump(.2)
+            f.term.pump(0.2)
             assert frames() == last, "Scrolling past the final trace line"
             for _ in range(5):
                 f.term.write("\x1b[5~")
-            f.term.expect(lambda _: frames() and min(frames()) == 0, "Backtrace did not return to top")
+            f.term.expect(
+                lambda _: frames() and min(frames()) == 0,
+                "Backtrace did not return to top",
+            )
             f.key("\r", "MEDIA_BACKGROUND")
         f.error(4, "LONG_ERROR line 00")
         for _ in range(20):
             if "[truncated]" in "\n".join(f.term.screen.display):
                 break
             f.term.write("\x1b[B")
-            f.term.pump(.1)
+            f.term.pump(0.1)
         f.expect("[truncated]")
         f.term.write("\x1b[5~" * 20)
         f.expect("LONG_ERROR line 00")
@@ -241,7 +309,9 @@ def navigation(args):
         f.expect("LONG_ERROR line 00")
         before = f.term.screen.display
         f.term.write("\x1b[6~")
-        f.term.expect(lambda _: f.term.screen.display != before, "PageDown failed to scroll")
+        f.term.expect(
+            lambda _: f.term.screen.display != before, "PageDown failed to scroll"
+        )
         f.key("\x1b[5~", "LONG_ERROR line 00")
         f.term.write("\x1b[B\x1b[B")
         f.absent("Details:")
@@ -262,19 +332,21 @@ def navigation(args):
         f.term.resize(8, 35)
         f.expect("Terminal too small")
         f.term.write("q")
-        f.term.pump(.2)
+        f.term.pump(0.2)
         f.term.resize(40, 120)
         f.expect("LONG_ERROR line 00")
         f.expect("? Help")
-        f.term.pump(.2)
+        f.term.pump(0.2)
         f.key("\r", "MEDIA_BACKGROUND")
         f.absent("? Help")
         f.error(5, "CONTROL_ERROR")
         f.expect("?[2J payload")
         f.key("\r", "MEDIA_BACKGROUND")
         f.command("error", 6)
-        f.term.pump(.3)
-        assert "Error (" not in "\n".join(f.term.screen.display), "UI self-error reopened popup"
+        f.term.pump(0.3)
+        assert "Error (" not in "\n".join(f.term.screen.display), (
+            "UI self-error reopened popup"
+        )
         f.error(7, "BURST_ERROR_139")
         f.expect("Error (128)")
         f.expect("older errors dropped")
@@ -287,10 +359,15 @@ def navigation(args):
 
 
 def layers(args):
-    for action, marker in [("status", "STATUS_BACKGROUND"), ("splash", "SPLASH_BACKGROUND"),
-                            ("prompt", "/saved/prompt.mp4"), ("logs", "search logs"),
-                            ("stats", "OVERVIEW"), ("errors", "Standard message"),
-                            ("dialog", "UPDATE_DIALOG_BACKGROUND")]:
+    for action, marker in [
+        ("status", "STATUS_BACKGROUND"),
+        ("splash", "SPLASH_BACKGROUND"),
+        ("prompt", "/saved/prompt.mp4"),
+        ("logs", "search logs"),
+        ("stats", "OVERVIEW"),
+        ("errors", "Standard message"),
+        ("dialog", "UPDATE_DIALOG_BACKGROUND"),
+    ]:
         if action == "errors" and not args.diagnostics:
             continue
         f = Fixture(args)
@@ -329,7 +406,7 @@ def layers(args):
         f.command("help")
         f.expect("Statistics Keyboard Shortcuts")
         f.command("error", 2)
-        f.term.pump(.4)
+        f.term.pump(0.4)
         f.expect("Statistics Keyboard Shortcuts")
         f.key("?", "SECOND_ERROR")
         f.key("q", "OVERVIEW")
@@ -341,7 +418,7 @@ def layers(args):
         f.expect("search logs")
         f.key("?", "Log Viewer Keyboard Controls")
         f.command("error", 2)
-        f.term.pump(.5)
+        f.term.pump(0.5)
         f.expect("Log Viewer Keyboard Controls")
         f.expect("Error (1)")
         f.screenshot("log-help-above-errors")
@@ -363,8 +440,11 @@ def layers(args):
 
 
 def test_error_popup(error_popup_probe, tmp_path, request):
-    args = SimpleNamespace(binary=error_popup_probe, artifacts=tmp_path,
-                           diagnostics=request.config.getoption("--popup-diagnostics"))
+    args = SimpleNamespace(
+        binary=error_popup_probe,
+        artifacts=tmp_path,
+        diagnostics=request.config.getoption("--popup-diagnostics"),
+    )
     subprocess.run([str(args.binary), "--contract"], check=True, timeout=20)
     navigation(args)
     layers(args)
@@ -377,6 +457,18 @@ def test_error_popup(error_popup_probe, tmp_path, request):
         f.key("q", "MEDIA_BACKGROUND")
     finally:
         f.close()
-    (args.artifacts / "result.json").write_text(json.dumps({"passed": True, "diagnostics": args.diagnostics,
-        "platform": sys.platform, "binary": str(args.binary)}, indent=2), encoding="utf-8")
-    print("PASS: journal contracts, navigation, arrivals, dismissals, scroll, resize, colors, overflow, and TUI layers")
+    (args.artifacts / "result.json").write_text(
+        json.dumps(
+            {
+                "passed": True,
+                "diagnostics": args.diagnostics,
+                "platform": sys.platform,
+                "binary": str(args.binary),
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    print(
+        "PASS: journal contracts, navigation, arrivals, dismissals, scroll, resize, colors, overflow, and TUI layers"
+    )

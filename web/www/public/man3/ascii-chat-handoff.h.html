@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>handoff.h(3)</title>
   </head>
@@ -135,8 +135,7 @@
             host[<b>SESSION_ID_SIZE</b>])
             <br />
             <b>asciichat_error_t</b> <b>consensus_handoff_join</b> (<b
-              >consensus_handoff_t</b
-            >
+            >consensus_handoff_t</b>
             *state, const <b>uint8_t</b>
             id[<b>SESSION_ID_SIZE</b>])
             <br />
@@ -144,8 +143,7 @@
             *state, const <b>uint8_t</b> id[<b>SESSION_ID_SIZE</b>])
             <br />
             <b>asciichat_error_t</b> <b>consensus_handoff_receive</b> (<b
-              >consensus_handoff_t</b
-            >
+            >consensus_handoff_t</b>
             *state, const <b>consensus_handoff_message_t</b> *message, size_t
             length, <b>uint64_t</b> now_ms)
             <br />
@@ -154,8 +152,7 @@
             body. Preparation replies must match the current generation, round,
             and selected successor.
             <b>bool</b> <b>consensus_handoff_tick</b> (<b
-              >consensus_handoff_t</b
-            >
+            >consensus_handoff_t</b>
             *state, <b>uint64_t</b> now_ms,
             <b>consensus_handoff_message_t</b> *action)
             <br />
@@ -178,16 +175,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_CONSENSUS_HANDOFF_FRESH_MS___15000">
             <a
               class="permalink"
               href="#_define_CONSENSUS_HANDOFF_FRESH_MS___15000"
-              >#define CONSENSUS_HANDOFF_FRESH_MS 15000</a
-            >
+            >#define CONSENSUS_HANDOFF_FRESH_MS 15000</a>
           </h2>
           <p class="Pp">
             Definition at line <b>13</b> of file <b>handoff.h</b>.
@@ -197,8 +192,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_CONSENSUS_HANDOFF_HEADER___64">
             <a class="permalink" href="#_define_CONSENSUS_HANDOFF_HEADER___64"
-              >#define CONSENSUS_HANDOFF_HEADER 64</a
-            >
+            >#define CONSENSUS_HANDOFF_HEADER 64</a>
           </h2>
           <p class="Pp">
             Definition at line <b>11</b> of file <b>handoff.h</b>.
@@ -213,8 +207,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_CONSENSUS_HANDOFF_PACKET___6090">
             <a class="permalink" href="#_define_CONSENSUS_HANDOFF_PACKET___6090"
-              >#define CONSENSUS_HANDOFF_PACKET 6090</a
-            >
+            >#define CONSENSUS_HANDOFF_PACKET 6090</a>
           </h2>
           <p class="Pp">
             Definition at line <b>9</b> of file <b>handoff.h</b>.
@@ -226,8 +219,7 @@
             <a
               class="permalink"
               href="#_define_CONSENSUS_HANDOFF_PREPARE_MS___5000"
-              >#define CONSENSUS_HANDOFF_PREPARE_MS 5000</a
-            >
+            >#define CONSENSUS_HANDOFF_PREPARE_MS 5000</a>
           </h2>
           <p class="Pp">
             Definition at line <b>14</b> of file <b>handoff.h</b>.
@@ -239,8 +231,7 @@
             <a
               class="permalink"
               href="#_define_CONSENSUS_HANDOFF_PROBE_BYTES___65536"
-              >#define CONSENSUS_HANDOFF_PROBE_BYTES 65536</a
-            >
+            >#define CONSENSUS_HANDOFF_PROBE_BYTES 65536</a>
           </h2>
           <p class="Pp">
             Definition at line <b>12</b> of file <b>handoff.h</b>.
@@ -255,8 +246,7 @@
             <a
               class="permalink"
               href="#_define_CONSENSUS_HANDOFF_RECOVERY_MS___15000"
-              >#define CONSENSUS_HANDOFF_RECOVERY_MS 15000</a
-            >
+            >#define CONSENSUS_HANDOFF_RECOVERY_MS 15000</a>
           </h2>
           <p class="Pp">
             Definition at line <b>15</b> of file <b>handoff.h</b>.
@@ -266,8 +256,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_CONSENSUS_HANDOFF_VERSION___1">
             <a class="permalink" href="#_define_CONSENSUS_HANDOFF_VERSION___1"
-              >#define CONSENSUS_HANDOFF_VERSION 1</a
-            >
+            >#define CONSENSUS_HANDOFF_VERSION 1</a>
           </h2>
           <p class="Pp">
             Definition at line <b>10</b> of file <b>handoff.h</b>.
@@ -281,14 +270,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
-            <a class="permalink" href="#enum_"
-              >enum <b>consensus_handoff_kind_t</b></a
-            >
+            <a class="permalink" href="#enum_">enum <b
+              >consensus_handoff_kind_t</b></a>
           </h2>
           <p class="Pp">
             <b>Enumerator</b>
@@ -296,57 +283,51 @@
           </p>
           <dl class="Bl-tag">
             <dt id="HANDOFF_SAMPLE_START">
-              <a class="permalink" href="#HANDOFF_SAMPLE_START"
-                ><b><i>HANDOFF_SAMPLE_START </i></b></a
-              >
+              <a class="permalink" href="#HANDOFF_SAMPLE_START"><b><i
+                  >HANDOFF_SAMPLE_START
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="HANDOFF_SAMPLE_DATA">
-              <a class="permalink" href="#HANDOFF_SAMPLE_DATA"
-                ><b><i>HANDOFF_SAMPLE_DATA </i></b></a
-              >
+              <a class="permalink" href="#HANDOFF_SAMPLE_DATA"><b><i
+                  >HANDOFF_SAMPLE_DATA
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="HANDOFF_PREPARE">
-              <a class="permalink" href="#HANDOFF_PREPARE"
-                ><b><i>HANDOFF_PREPARE </i></b></a
-              >
+              <a class="permalink" href="#HANDOFF_PREPARE"><b><i>HANDOFF_PREPARE
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="HANDOFF_READY">
-              <a class="permalink" href="#HANDOFF_READY"
-                ><b><i>HANDOFF_READY </i></b></a
-              >
+              <a class="permalink" href="#HANDOFF_READY"><b><i>HANDOFF_READY
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="HANDOFF_PLAN">
-              <a class="permalink" href="#HANDOFF_PLAN"
-                ><b><i>HANDOFF_PLAN </i></b></a
-              >
+              <a class="permalink" href="#HANDOFF_PLAN"><b><i>HANDOFF_PLAN
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="HANDOFF_COMMIT">
-              <a class="permalink" href="#HANDOFF_COMMIT"
-                ><b><i>HANDOFF_COMMIT </i></b></a
-              >
+              <a class="permalink" href="#HANDOFF_COMMIT"><b><i>HANDOFF_COMMIT
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="HANDOFF_REJECT">
-              <a class="permalink" href="#HANDOFF_REJECT"
-                ><b><i>HANDOFF_REJECT </i></b></a
-              >
+              <a class="permalink" href="#HANDOFF_REJECT"><b><i>HANDOFF_REJECT
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="HANDOFF_FAILED">
-              <a class="permalink" href="#HANDOFF_FAILED"
-                ><b><i>HANDOFF_FAILED </i></b></a
-              >
+              <a class="permalink" href="#HANDOFF_FAILED"><b><i>HANDOFF_FAILED
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="HANDOFF_SAMPLE_ACK">
-              <a class="permalink" href="#HANDOFF_SAMPLE_ACK"
-                ><b><i>HANDOFF_SAMPLE_ACK </i></b></a
-              >
+              <a class="permalink" href="#HANDOFF_SAMPLE_ACK"><b><i
+                  >HANDOFF_SAMPLE_ACK
+                  </i></b></a>
             </dt>
             <dd></dd>
           </dl>
@@ -372,8 +353,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -435,10 +415,9 @@
         <section class="Ss">
           <h2 class="Ss" id="void_consensus_handoff_encode_(const_">
             <a class="permalink" href="#void_consensus_handoff_encode_(const_"
-              >void consensus_handoff_encode (const
+            >void consensus_handoff_encode (const
               <b>consensus_handoff_message_t</b> * message,
-              <b>uint8_t</b> out[64])</a
-            >
+              <b>uint8_t</b> out[64])</a>
           </h2>
           <p class="Pp">
             References <b>consensus_handoff_encode()</b>,
@@ -453,9 +432,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_consensus_handoff_host_lost_(">
             <a class="permalink" href="#void_consensus_handoff_host_lost_("
-              >void consensus_handoff_host_lost (<b>consensus_handoff_t</b> *
-              state, const <b>uint8_t</b> host[SESSION_ID_SIZE])</a
-            >
+            >void consensus_handoff_host_lost (<b>consensus_handoff_t</b> *
+              state, const <b>uint8_t</b> host[SESSION_ID_SIZE])</a>
           </h2>
           <p class="Pp">
             Record loss of the incumbent, ignoring delayed reports about old
@@ -485,10 +463,9 @@
         <section class="Ss">
           <h2 class="Ss" id="void_consensus_handoff_init_(">
             <a class="permalink" href="#void_consensus_handoff_init_("
-              >void consensus_handoff_init (<b>consensus_handoff_t</b> * state,
+            >void consensus_handoff_init (<b>consensus_handoff_t</b> * state,
               const <b>uint8_t</b> session[SESSION_ID_SIZE], const
-              <b>uint8_t</b> host[SESSION_ID_SIZE])</a
-            >
+              <b>uint8_t</b> host[SESSION_ID_SIZE])</a>
           </h2>
           <p class="Pp">
             Definition at line <b>52</b> of file <b>handoff.c</b>.
@@ -516,8 +493,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> consensus_handoff_join (<b
-              >consensus_handoff_t</b
-            >
+            >consensus_handoff_t</b>
             * state, const <b>uint8_t</b> id[SESSION_ID_SIZE])
           </h2>
           <p class="Pp">
@@ -559,9 +535,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_consensus_handoff_leave_(">
             <a class="permalink" href="#void_consensus_handoff_leave_("
-              >void consensus_handoff_leave (<b>consensus_handoff_t</b> * state,
-              const <b>uint8_t</b> id[SESSION_ID_SIZE])</a
-            >
+            >void consensus_handoff_leave (<b>consensus_handoff_t</b> * state,
+              const <b>uint8_t</b> id[SESSION_ID_SIZE])</a>
           </h2>
           <p class="Pp">
             Definition at line <b>79</b> of file <b>handoff.c</b>.
@@ -607,8 +582,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> consensus_handoff_receive (<b
-              >consensus_handoff_t</b
-            >
+            >consensus_handoff_t</b>
             * s, const <b>consensus_handoff_message_t</b> * m, size_t length,
             <b>uint64_t</b> now)
           </h2>

@@ -15,8 +15,7 @@ export function Card({
 }: CardProps) {
   const variantClass = variant === "default" ? "card" : `card-${variant}`;
   const accentClass = accent ? `accent-${accent}` : "";
-  const combinedClassName =
-    `${variantClass} ${accentClass} ${className}`.trim();
+  const combinedClassName = `${variantClass} ${accentClass} ${className}`.trim();
 
   return (
     <div className={combinedClassName} {...props}>

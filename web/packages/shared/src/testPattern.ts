@@ -1,5 +1,5 @@
-import { getMirrorModule } from "./wasm/mirror";
 import type { TestPatternBinding } from "./wasm/generated/mirror-bindings";
+import { getMirrorModule } from "./wasm/mirror";
 
 export interface TestPatternVideoSource {
   stream: MediaStream;
@@ -68,8 +68,9 @@ export function drawSelectedTestPatternFrame(
     state = { module, pattern, image: context.createImageData(width, height) };
     renderers.set(context, state);
   }
-  if (state.image.width !== width || state.image.height !== height)
+  if (state.image.width !== width || state.image.height !== height) {
     state.image = context.createImageData(width, height);
+  }
   const rendered = state.pattern.render(
     width,
     height,
@@ -102,8 +103,9 @@ export function createTestPatternVideoSource(
   const resize = (nextWidth: number, nextHeight: number) => {
     const nextCanvasWidth = Math.max(1, Math.floor(nextWidth));
     const nextCanvasHeight = Math.max(1, Math.floor(nextHeight));
-    if (canvas.width === nextCanvasWidth && canvas.height === nextCanvasHeight)
+    if (canvas.width === nextCanvasWidth && canvas.height === nextCanvasHeight) {
       return;
+    }
     canvas.width = nextCanvasWidth;
     canvas.height = nextCanvasHeight;
   };
@@ -115,8 +117,8 @@ export function createTestPatternVideoSource(
   draw();
   const resizeObserver = targetCanvas
     ? new MutationObserver(() => {
-        resize(targetCanvas.width || width, targetCanvas.height || height);
-      })
+      resize(targetCanvas.width || width, targetCanvas.height || height);
+    })
     : null;
   if (targetCanvas) {
     resize(targetCanvas.width || width, targetCanvas.height || height);
@@ -166,8 +168,7 @@ export function fillTestPatternAudioSamples(
 ): void {
   for (let index = 0; index < samples.length; index++) {
     const phase = index / samples.length;
-    samples[index] =
-      Math.sin(phase * Math.PI * 16 + time / 70) * 0.68 +
-      Math.sin(phase * Math.PI * 53 + time / 31) * 0.22;
+    samples[index] = Math.sin(phase * Math.PI * 16 + time / 70) * 0.68
+      + Math.sin(phase * Math.PI * 53 + time / 31) * 0.22;
   }
 }

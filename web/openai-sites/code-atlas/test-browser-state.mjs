@@ -1,8 +1,8 @@
+import { chromium, expect } from "@playwright/test";
 import assert from "node:assert/strict";
 import console from "node:console";
 import process from "node:process";
 import { URL } from "node:url";
-import { chromium, expect } from "@playwright/test";
 
 // Run after prepare_cloudflare.py, against a local server or the published site.
 const origin = process.argv[2] || "http://127.0.0.1:4189";
@@ -24,9 +24,7 @@ async function snapshot(page) {
         el.dataset.id,
         el.className,
       ]),
-      edges: [...document.querySelectorAll(".wire")].map((el) =>
-        el.getAttribute("class"),
-      ),
+      edges: [...document.querySelectorAll(".wire")].map((el) => el.getAttribute("class")),
       title: document.querySelector("#title").textContent,
       details: document.querySelector("#details").innerHTML,
       inspector: globalThis.getComputedStyle(
@@ -135,8 +133,9 @@ try {
       "x",
       "y",
       "symbol",
-    ])
+    ]) {
       assert.equal(reset.searchParams.has(key), false);
+    }
     assert.equal(reset.searchParams.get("campaign"), "keep");
     await survivesReload(page);
     console.log(

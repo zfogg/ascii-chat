@@ -1,33 +1,34 @@
 /**
  * @file crypto/keys/keys.c
  * @ingroup keys
- * @brief 🔑 High-level key management interface with SSH, GPG, and HTTPS key support
+ * @brief 🔑 High-level key management interface with SSH, GPG, and HTTPS key
+ * support
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define CRYPTO_KEYS_HEADER_BUFFER_SIZE 50
 
-#include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/crypto/keys.h>
-#include <ascii-chat/crypto/key_types.h>
-#include <ascii-chat/crypto/ssh/ssh_keys.h>
+#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/crypto/gpg/export.h> // For gpg_get_public_key()
 #include <ascii-chat/crypto/gpg/gpg_keys.h>
 #include <ascii-chat/crypto/gpg/openpgp.h>
 #include <ascii-chat/crypto/https_keys.h>
-#include <ascii-chat/common.h>
-#include <recast/defer.h>
-#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/crypto/key_types.h>
+#include <ascii-chat/crypto/keys.h>
+#include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/crypto/ssh/ssh_keys.h>
+#include <ascii-chat/network/http/client/client.h> // For https_get()
 #include <ascii-chat/util/path.h>
 #include <ascii-chat/util/string.h>
-#include <ascii-chat/util/url.h>                   // For url_is_valid(), url_parse()
-#include <ascii-chat/crypto/gpg/export.h>          // For gpg_get_public_key()
-#include <ascii-chat/network/http/client/client.h> // For https_get()
-#include <libplatform/filesystem.h>
-#include <util/string.h>
-#include <string.h>
-#include <stdlib.h>
-#include <stdio.h>
+#include <ascii-chat/util/url.h> // For url_is_valid(), url_parse()
 #include <ctype.h>
+#include <libplatform/filesystem.h>
+#include <recast/defer.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <util/string.h>
 
 // =============================================================================
 // High-Level Key Parsing Functions
@@ -77,7 +78,8 @@ asciichat_error_t parse_public_key(const char *input, public_key_t *key_out) {
 
       if (decode_result == 0 && blob_len >= 47) { // Minimum size: 4+11+4+32 = 51 bytes
         // Validate SSH key blob structure
-        // Format: [4 bytes: length][11 bytes: "ssh-ed25519"][4 bytes: length][32 bytes: key]
+        // Format: [4 bytes: length][11 bytes: "ssh-ed25519"][4 bytes:
+        // length][32 bytes: key]
         if (blob_len >= 4) {
           uint32_t key_type_len = ((uint32_t)blob[0] << 24) | ((uint32_t)blob[1] << 16) | ((uint32_t)blob[2] << 8) | blob[3];
           if (key_type_len == 11 && blob_len >= 15 && memcmp(blob + 4, "ssh-ed25519", 11) == 0) {
@@ -126,7 +128,8 @@ asciichat_error_t parse_public_key(const char *input, public_key_t *key_out) {
     return result;
   }
 
-  // Try HTTPS key fetching (GitHub/GitLab) - delegate to parse_public_keys and return first
+  // Try HTTPS key fetching (GitHub/GitLab) - delegate to parse_public_keys and
+  // return first
   if (strncmp(input, "github:", 7) == 0 || strncmp(input, "gitlab:", 7) == 0) {
     public_key_t keys[1];
     size_t num_keys = 0;
@@ -263,8 +266,9 @@ asciichat_error_t parse_private_key(const char *key_path, private_key_t *key_out
     // The private key stays protected in GPG agent
     memset(key_out->key.ed25519, 0, ED25519_PRIVATE_KEY_SIZE);
 
-    // Set the public key in the second half of ed25519 key (standard Ed25519 format)
-    // This is for compatibility with code that expects the public key at offset 32
+    // Set the public key in the second half of ed25519 key (standard Ed25519
+    // format) This is for compatibility with code that expects the public key
+    // at offset 32
     memcpy(key_out->key.ed25519 + ED25519_SEED_SIZE, public_key, ED25519_PUBLIC_KEY_SIZE);
 
     log_debug("Loaded GPG key %s (keygrip: %.40s) for agent signing", key_id, keygrip);
@@ -332,11 +336,15 @@ asciichat_error_t parse_private_key(const char *key_path, private_key_t *key_out
     key_out->use_gpg_agent = false;
     key_out->use_ssh_agent = false;
 
-    // Store keypair in Ed25519 format (64 bytes: 32-byte seed + 32-byte public key)
-    // libsodium expects the seed in first 32 bytes and public key in second 32 bytes
-    memcpy(key_out->key.ed25519, ed25519_sk, ED25519_SEED_SIZE);                           // Secret key (seed)
-    memcpy(key_out->key.ed25519 + ED25519_SEED_SIZE, ed25519_pk, ED25519_PUBLIC_KEY_SIZE); // Public key
-    memcpy(key_out->public_key, ed25519_pk, ED25519_PUBLIC_KEY_SIZE);                      // Also store in public_key field
+    // Store keypair in Ed25519 format (64 bytes: 32-byte seed + 32-byte public
+    // key) libsodium expects the seed in first 32 bytes and public key in
+    // second 32 bytes
+    memcpy(key_out->key.ed25519, ed25519_sk,
+           ED25519_SEED_SIZE); // Secret key (seed)
+    memcpy(key_out->key.ed25519 + ED25519_SEED_SIZE, ed25519_pk,
+           ED25519_PUBLIC_KEY_SIZE); // Public key
+    memcpy(key_out->public_key, ed25519_pk,
+           ED25519_PUBLIC_KEY_SIZE); // Also store in public_key field
 
     // Store comment
     safe_snprintf(key_out->key_comment, sizeof(key_out->key_comment), "GPG Ed25519 key from %s", key_path);
@@ -427,7 +435,8 @@ asciichat_error_t parse_public_keys(const char *input, public_key_t *keys_out, s
 
       // Skip empty specifiers
       if (strlen(specifier) > 0) {
-        // Recursively parse this single specifier (will not re-enter comma handling)
+        // Recursively parse this single specifier (will not re-enter comma
+        // handling)
         size_t current_num = 0;
         asciichat_error_t result = parse_public_keys(specifier, &keys_out[*num_keys], &current_num, max_keys - *num_keys);
         if (result == ASCIICHAT_OK && current_num > 0) {
@@ -450,7 +459,8 @@ asciichat_error_t parse_public_keys(const char *input, public_key_t *keys_out, s
   }
 
   // Check for direct SSH Ed25519 key format BEFORE checking for file paths
-  // (SSH keys can contain '/' in base64, which would match path_looks_like_path)
+  // (SSH keys can contain '/' in base64, which would match
+  // path_looks_like_path)
   if (strncmp(input, "ssh-ed25519", 11) == 0) {
     asciichat_error_t result = parse_public_key(input, &keys_out[0]);
     if (result == ASCIICHAT_OK) {
@@ -557,7 +567,8 @@ asciichat_error_t private_key_to_x25519(const private_key_t *key, uint8_t x25519
   }
 
   if (key->type == KEY_TYPE_ED25519) {
-    // Convert Ed25519 to X25519 (Ed25519 private key is 64 bytes: seed + public)
+    // Convert Ed25519 to X25519 (Ed25519 private key is 64 bytes: seed +
+    // public)
     return ed25519_to_x25519_private(key->key.ed25519, x25519_sk);
   }
 
@@ -716,7 +727,10 @@ asciichat_error_t hex_decode(const char *hex, uint8_t *output, size_t output_len
   size_t expected_hex_len = output_len * 2;
 
   if (hex_len != expected_hex_len) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Hex string length (%zu) doesn't match expected output length (%zu * 2 = %zu)", hex_len, output_len, expected_hex_len);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Hex string length (%zu) doesn't match expected output "
+                     "length (%zu * 2 = %zu)",
+                     hex_len, output_len, expected_hex_len);
   }
 
   // Decode hex string to binary

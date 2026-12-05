@@ -6,25 +6,26 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define PRESENTATION_TIME_HISTORY_COUNT 120
 
+#include <ascii-chat/common.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/log/search.h>
+#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/tui/invitation.h>
 #include <ascii-chat/tui/session.h>
 #include <ascii-chat/tui/status.h>
 #include <ascii-chat/tui/terminal_screen.h>
-#include <ascii-chat/log/log.h>
-#include <ascii-chat/log/search.h>
 #include <ascii-chat/tui/too_small.h>
-#include <ascii-chat/tui/invitation.h>
-#include <ascii-chat/session/session_log_buffer.h>
-#include <ascii-chat/common.h>
 #include <ascii-chat/util/string.h>
-#include <options/options.h>
 #include <libplatform/terminal.h>
-#include <string.h>
+#include <options/options.h>
 #include <stdio.h>
+#include <string.h>
 
 /**
- * @brief This is the handoff point for ui session. Callers fill `size`, `frame`, `media`, `logs` before passing it on;
- * consumers read the values during the operation and return ownership only where the member contract explicitly says
- * they do.
+ * @brief This is the handoff point for ui session. Callers fill `size`,
+ * `frame`, `media`, `logs` before passing it on; consumers read the values
+ * during the operation and return ownership only where the member contract
+ * explicitly says they do.
  */
 struct ui_session {
   terminal_size_t size;

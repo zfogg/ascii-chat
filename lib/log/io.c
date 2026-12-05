@@ -3,9 +3,9 @@
  * @brief IO capture implementation
  */
 
+#include <ascii-chat/common/sync.h>
 #include <ascii-chat/log/io.h>
 #include <ascii-chat/log/log.h>
-#include <ascii-chat/common/sync.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
@@ -23,7 +23,8 @@ log_io_t log_io_start(void) {
   static_mutex_lock_named(&g_log_io_mutex, "log_io");
 
   // A pipe cannot be drained until the wrapped call returns. A temporary file
-  // lets backend worker threads finish even when diagnostics exceed pipe capacity.
+  // lets backend worker threads finish even when diagnostics exceed pipe
+  // capacity.
   capture.output = platform_tmpfile();
   if (!capture.output) {
     static_mutex_unlock(&g_log_io_mutex);
@@ -78,7 +79,8 @@ void log_io_stop(log_io_t capture, const char *prefix) {
     size_t bytes_read;
 
     // Replay only after restoring the descriptors, so logger output cannot feed
-    // back into this capture. fseek synchronizes the stream with descriptor writes.
+    // back into this capture. fseek synchronizes the stream with descriptor
+    // writes.
     if (fseek(capture.output, 0, SEEK_SET) != 0) {
       fclose(capture.output);
       return;

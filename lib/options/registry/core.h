@@ -4,7 +4,8 @@
  * @ingroup options
  *
  * This header declares internal helper functions and global registry data
- * that are used by core.c and public_api.c. These are NOT part of the public API.
+ * that are used by core.c and public_api.c. These are NOT part of the public
+ * API.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
@@ -15,9 +16,9 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define OPTIONS_REGISTRY_CAPACITY 2048
 
-#include <ascii-chat/options/registry/common.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/options/builder.h>
+#include <ascii-chat/options/registry/common.h>
 #include <stdbool.h>
 #include <stddef.h>
 

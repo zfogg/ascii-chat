@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>server.c(3)</title>
   </head>
@@ -113,8 +113,7 @@
             (void)
             <br />
             void <b>h265_server_context_destroy</b> (<b
-              >h265_server_context_t</b
-            >
+            >h265_server_context_t</b>
             *ctx)
             <br />
             <b>h265_server_client_t</b> *
@@ -122,8 +121,7 @@
             *ctx, <b>uint32_t</b> client_id)
             <br />
             <b>asciichat_error_t</b> <b>h265_server_decode_and_convert</b> (<b
-              >h265_server_client_t</b
-            >
+            >h265_server_client_t</b>
             *client, const <b>uint8_t</b> *h265_packet, size_t packet_size,
             <b>uint8_t</b> *output_rgba, <b>uint16_t</b> *output_width,
             <b>uint16_t</b> *output_height, size_t *output_size)
@@ -132,8 +130,7 @@
             *ctx, <b>uint32_t</b> client_id)
             <br />
             void <b>h265_server_client_get_stats</b> (<b
-              >h265_server_client_t</b
-            >
+            >h265_server_client_t</b>
             *client, <b>uint64_t</b> *total_frames, <b>uint64_t</b> *keyframes,
             <b>uint16_t</b> *last_width, <b>uint16_t</b> *last_height)
             <br />
@@ -144,8 +141,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Server-side H.265 decoding pipeline.</p>
         <p class="Pp"></p>
@@ -155,16 +151,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_H265_ASCII_SCRATCH_COLUMNS___256">
             <a
               class="permalink"
               href="#_define_H265_ASCII_SCRATCH_COLUMNS___256"
-              >#define H265_ASCII_SCRATCH_COLUMNS 256</a
-            >
+            >#define H265_ASCII_SCRATCH_COLUMNS 256</a>
           </h2>
           <p class="Pp">
             Definition at line <b>7</b> of file
@@ -177,8 +171,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_H265_ASCII_SCRATCH_ROWS___64">
             <a class="permalink" href="#_define_H265_ASCII_SCRATCH_ROWS___64"
-              >#define H265_ASCII_SCRATCH_ROWS 64</a
-            >
+            >#define H265_ASCII_SCRATCH_ROWS 64</a>
           </h2>
           <p class="Pp">
             Definition at line <b>8</b> of file
@@ -192,32 +185,28 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_">
-            <a class="permalink" href="#typedef_struct_"
-              >typedef struct <b>h265_server_context</b>
-              <b>h265_server_context_t</b></a
-            >
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >h265_server_context</b>
+              <b>h265_server_context_t</b></a>
           </h2>
         </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_h265_server_client_get_stats_(">
             <a class="permalink" href="#void_h265_server_client_get_stats_("
-              >void h265_server_client_get_stats (<b>h265_server_client_t</b> *
+            >void h265_server_client_get_stats (<b>h265_server_client_t</b> *
               client, <b>uint64_t</b> * total_frames, <b>uint64_t</b> *
               keyframes, <b>uint16_t</b> * last_width, <b>uint16_t</b> *
-              last_height)</a
-            >
+              last_height)</a>
           </h2>
           <p class="Pp">Get statistics for a client's decoder</p>
           <p class="Pp"></p>
@@ -302,9 +291,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_h265_server_context_destroy_(">
             <a class="permalink" href="#void_h265_server_context_destroy_("
-              >void h265_server_context_destroy (<b>h265_server_context_t</b> *
-              ctx)</a
-            >
+            >void h265_server_context_destroy (<b>h265_server_context_t</b> *
+              ctx)</a>
           </h2>
           <p class="Pp">Destroy the server context and all client decoders</p>
           <p class="Pp"></p>
@@ -342,8 +330,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> h265_server_decode_and_convert (<b
-              >h265_server_client_t</b
-            >
+            >h265_server_client_t</b>
             * client, const <b>uint8_t</b> * h265_packet, size_t packet_size,
             <b>uint8_t</b> * output_rgba, <b>uint16_t</b> * output_width,
             <b>uint16_t</b> * output_height, size_t * output_size)
@@ -441,8 +428,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>h265_server_client_t</b> * h265_server_get_client_decoder (<b
-              >h265_server_context_t</b
-            >
+            >h265_server_context_t</b>
             * ctx, <b>uint32_t</b> client_id)
           </h2>
           <p class="Pp">
@@ -520,9 +506,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_h265_server_remove_client_(">
             <a class="permalink" href="#void_h265_server_remove_client_("
-              >void h265_server_remove_client (<b>h265_server_context_t</b> *
-              ctx, <b>uint32_t</b> client_id)</a
-            >
+            >void h265_server_remove_client (<b>h265_server_context_t</b> * ctx,
+              <b>uint32_t</b> client_id)</a>
           </h2>
           <p class="Pp">Remove a client decoder (when client disconnects)</p>
           <p class="Pp"></p>

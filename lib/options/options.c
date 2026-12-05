@@ -5,7 +5,8 @@
  *
  * **Purpose**: Implements `options_init()` - the unified entry point that:
  *
- * 1. **Detects mode** from command-line arguments (server, client, mirror, acds, etc.)
+ * 1. **Detects mode** from command-line arguments (server, client, mirror,
+ * acds, etc.)
  * 2. **Parses binary-level options** (--help, --version, --log-file, etc.)
  * 3. **Routes to mode-specific parsing** using preset configurations
  * 4. **Loads configuration files** if --config specified
@@ -18,14 +19,17 @@
  * 2. Handle help, scan binary actions, and detect the mode.
  * 3. Parse binary options and build argv for the selected mode.
  * 4. Initialize mode defaults, build the schema, and load configuration files.
- * 5. Parse mode options while preserving binary settings and track explicit flags.
+ * 5. Parse mode options while preserving binary settings and track explicit
+ * flags.
  * 6. Publish options for cleanup, validate them, and apply mode defaults.
  * 7. Finalize identity keys, dimensions, and media settings.
- * 8. Publish final options, apply the logging color scheme, and run deferred actions.
+ * 8. Publish final options, apply the logging color scheme, and run deferred
+ * actions.
  *
  * The stage helpers borrow options and parser state. `options_init()` owns the
  * unified configuration and filtered argv array and releases both on errors.
- * The configuration is released after validation; argv survives deferred actions.
+ * The configuration is released after validation; argv survives deferred
+ * actions.
  *
  * **Error Handling**:
  *
@@ -54,41 +58,41 @@
 #define OPTIONS_NORMALIZED_URL_BUFFER_SIZE 2048
 
 #include <ascii-chat/crypto/policy.h>
-#include <ctype.h>
-#include <sys/stat.h>
-#include <options/options.h>
 #include <ascii-chat/source_root.h>
-#include <options/rcu.h> // RCU-based thread-safe options
-#include <options/common.h>
-#include <options/parsers.h>
-#include <options/validation.h>
+#include <ctype.h>
 #include <options/actions.h>
-#include <options/registry/mode_defaults.h> // Mode-aware defaults
+#include <options/common.h>
+#include <options/options.h>
+#include <options/parsers.h>
+#include <options/rcu.h> // RCU-based thread-safe options
 #include <options/registry/core.h>
+#include <options/registry/mode_defaults.h> // Mode-aware defaults
 #include <options/registry/registry.h>
+#include <options/validation.h>
+#include <sys/stat.h>
 
-#include <options/config.h>
-#include <options/strings.h> // Enum/mode string conversions
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/debug/coverage.h>
-#include <ascii-chat/log/log.h>
 #include <ascii-chat/log/grep.h>
-#include <options/colorscheme.h>
-#include <libplatform/system.h>
-#include <libflags/flags.h>
-#include <libflags/explicit.h>
-#include <libflags/builder.h>
-#include <libflags/commands.h>
-#include <yyjson.h>
-#include <libflags/completions/completions.h>
-#include <libplatform/filesystem.h>
-#include <libplatform/systemd.h>
-#include <libplatform/terminal.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/util/path.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/util/url.h>
 #include <ascii-chat/util/utf8.h>
+#include <libflags/builder.h>
+#include <libflags/commands.h>
+#include <libflags/completions/completions.h>
+#include <libflags/explicit.h>
+#include <libflags/flags.h>
+#include <libplatform/filesystem.h>
+#include <libplatform/system.h>
+#include <libplatform/systemd.h>
+#include <libplatform/terminal.h>
+#include <options/colorscheme.h>
+#include <options/config.h>
+#include <options/strings.h> // Enum/mode string conversions
+#include <yyjson.h>
 
 #ifdef _WIN32
 #include <io.h>
@@ -96,10 +100,10 @@
 #include <unistd.h>
 #endif
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <math.h>
 
 static void options_flags_log_event(const flags_log_event_t *event, void *user_data) {
   (void)user_data;
@@ -233,7 +237,8 @@ static void js_log_options(const char *msg) {
 // Global Action Flag Tracking
 // ============================================================================
 
-/** @brief Global flag tracking if an action was passed (--show-capabilities, etc) */
+/** @brief Global flag tracking if an action was passed (--show-capabilities,
+ * etc) */
 static bool g_action_flag = false;
 
 /**
@@ -272,11 +277,13 @@ bool has_action_flag(void) {
  * 4. No mode → show help and exit(0)
  */
 /**
- * @brief Check if an option is binary-level only and whether it takes an argument
+ * @brief Check if an option is binary-level only and whether it takes an
+ * argument
  *
  * @param arg The argument string (e.g., "--verbose", "-L")
  * @param out_takes_arg OUTPUT: true if the option takes a required argument
- * @param out_takes_optional_arg OUTPUT: true if the option takes an optional argument
+ * @param out_takes_optional_arg OUTPUT: true if the option takes an optional
+ * argument
  * @return true if this is a binary-level option
  */
 static bool is_binary_level_option_with_args(const char *arg, bool *out_takes_arg, bool *out_takes_optional_arg, void *user_data) {
@@ -393,7 +400,9 @@ static asciichat_error_t options_detect_mode(int argc, char **argv, asciichat_mo
     out_session_string[0] = '\0';
   }
 
-  log_dev("argv[0] '%s' is not a mode name, resolving command and positionals with libflags", argv[0]);
+  log_dev("argv[0] '%s' is not a mode name, resolving command and positionals "
+          "with libflags",
+          argv[0]);
   flags_command_t *root = flags_command_create(NULL, "ascii-chat", "ascii-chat root command");
   flags_command_t *server = flags_command_create(root, "server", "server mode");
   flags_command_t *client = flags_command_create(root, "client", "client mode");
@@ -533,9 +542,11 @@ typedef struct {
   bool version;
   char config_file[OPTIONS_BUFF_SIZE];
   asciichat_mode_t detected_mode;
-  int color;                    // Color setting (COLOR_SETTING_AUTO/TRUE/FALSE) - binary-level option parsed early
+  int color;                    // Color setting (COLOR_SETTING_AUTO/TRUE/FALSE) - binary-level
+                                // option parsed early
   bool json;                    // JSON logging format - binary-level option
-  bool log_format_console_only; // Apply log template only to console - binary-level option
+  bool log_format_console_only; // Apply log template only to console -
+                                // binary-level option
   bool no_check_update;         // Disable the startup update check
   char otel_log_level[OPTIONS_BUFF_SIZE];
   char otel_endpoint[OPTIONS_BUFF_SIZE];
@@ -812,10 +823,11 @@ options_t options_t_new(void) {
  *
  * This version of options_t_new() extracts binary-level options from a source
  * struct before performing a full reset, then restores them after. This allows
- * binary-level options (--quiet, --verbose, --log-level, etc.) to persist through
- * multiple reset cycles without manual save/restore code.
+ * binary-level options (--quiet, --verbose, --log-level, etc.) to persist
+ * through multiple reset cycles without manual save/restore code.
  *
- * @param source The options struct to extract binary-level fields from (NULL-safe)
+ * @param source The options struct to extract binary-level fields from
+ * (NULL-safe)
  * @return New options_t with defaults and binary-level fields preserved
  */
 options_t options_t_new_preserve_binary(const options_t *source) {
@@ -832,12 +844,14 @@ options_t options_t_new_preserve_binary(const options_t *source) {
 }
 
 static char *options_get_log_filepath(asciichat_mode_t detected_mode, options_t *opts) {
-  // Use static buffers to avoid SAFE_MALLOC and malloc before memory tracking is initialized
+  // Use static buffers to avoid SAFE_MALLOC and malloc before memory tracking
+  // is initialized
   static char log_filename_buf[OPTIONS_LOG_FILENAME_BUFFER_SIZE];
   static char default_log_path_buf[PLATFORM_MAX_PATH_LENGTH];
   static char tmp_dir_buf[PLATFORM_MAX_PATH_LENGTH];
   // Use a smaller static buffer to avoid WASM memory issues
-  static char result_buf[OPTIONS_RESULT_BUFFER_SIZE]; // Reduced size for WASM compatibility
+  static char result_buf[OPTIONS_RESULT_BUFFER_SIZE]; // Reduced size for WASM
+                                                      // compatibility
 
   // Determine log filename based on mode
   const char *log_filename_literal;
@@ -993,18 +1007,20 @@ typedef struct {
 
 // argv entries borrow the original strings; only the pointer array is owned.
 /**
- * @brief The useful part of binary actions is in `show_version`, `create_config`, `create_manpage`, `has_action`:
- * together they describe what is pending, who owns it, and how much data is valid. Keep the object with its parent
- * operation and use the parent cleanup path.
+ * @brief The useful part of binary actions is in `show_version`,
+ * `create_config`, `create_manpage`, `has_action`: together they describe what
+ * is pending, who owns it, and how much data is valid. Keep the object with its
+ * parent operation and use the parent cleanup path.
  */
 typedef struct {
   int argc;
   char **argv;
   char **allocated;
   /**
-   * @brief When code needs to work with mode arguments, it keeps `argc`, `argv`, `allocated` here instead of scattering
-   * it across globals. Initialization establishes the handles and sizes; teardown must release any allocation, lock,
-   * thread, or callback context recorded in those fields.
+   * @brief When code needs to work with mode arguments, it keeps `argc`,
+   * `argv`, `allocated` here instead of scattering it across globals.
+   * Initialization establishes the handles and sizes; teardown must release any
+   * allocation, lock, thread, or callback context recorded in those fields.
    */
 } mode_arguments_t;
 
@@ -1026,7 +1042,8 @@ static asciichat_error_t validate_options_argv(int argc, char **argv) {
 }
 
 static void handle_help_option(int argc, char **argv) {
-  // FIRST: Scan entire argv for --help (special case - works before OR after mode)
+  // FIRST: Scan entire argv for --help (special case - works before OR after
+  // mode)
   for (int i = 1; i < argc; i++) {
     if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
       // Scan backwards to find if a mode was specified before --help
@@ -1064,7 +1081,8 @@ static void handle_help_option(int argc, char **argv) {
 static asciichat_error_t scan_binary_actions(int argc, char **argv, binary_actions_t *actions) {
   // THEN: Scan for other binary-level actions (stops at mode name)
   for (int i = 1; i < argc; i++) {
-    // Stop scanning at mode name - binary-level options must come before the mode
+    // Stop scanning at mode name - binary-level options must come before the
+    // mode
     if (argv[i][0] != '-') {
       bool is_mode =
           (strcmp(argv[i], "server") == 0 || strcmp(argv[i], "client") == 0 || strcmp(argv[i], "mirror") == 0 || strcmp(argv[i], "discovery") == 0 || strcmp(argv[i], "discovery-service") == 0);
@@ -1083,7 +1101,8 @@ static asciichat_error_t scan_binary_actions(int argc, char **argv, binary_actio
       // Validate --log-level and --log-file require arguments
       if (strcmp(argv[i], "--log-level") == 0) {
         if (i + 1 >= argc || argv[i + 1][0] == '-') {
-          log_error("--log-level requires a value (dev, debug, info, warn, error, fatal)");
+          log_error("--log-level requires a value (dev, debug, info, warn, "
+                    "error, fatal)");
           return ERROR_USAGE;
         }
         i++; // Skip the argument in this loop
@@ -1095,8 +1114,8 @@ static asciichat_error_t scan_binary_actions(int argc, char **argv, binary_actio
         }
         i++; // Skip the argument in this loop
       }
-      // --help is handled in the first scan loop above (works before OR after mode)
-      // Parse --color early so it affects help output colors
+      // --help is handled in the first scan loop above (works before OR after
+      // mode) Parse --color early so it affects help output colors
       if (strcmp(argv[i], "--color") == 0) {
         if (i + 1 < argc && argv[i + 1][0] != '-') {
           // Check if next arg is a mode name (not a color value)
@@ -1201,7 +1220,8 @@ static asciichat_error_t scan_binary_actions(int argc, char **argv, binary_actio
           action_completions(shell_name, output_file);
           // action_completions() calls _Exit(), so we don't reach here
         } else {
-          log_error("--completions requires shell name (bash, fish, zsh, powershell)");
+          log_error("--completions requires shell name (bash, fish, zsh, "
+                    "powershell)");
           return ERROR_USAGE;
         }
         break; // Unreachable, but for clarity
@@ -1230,7 +1250,8 @@ static asciichat_error_t validate_early_color_mode(int argc, char **argv) {
     const char *value = NULL;
     if (strcmp(argv[i], "--color-mode") == 0) {
       if (i + 1 >= argc || argv[i + 1][0] == '-') {
-        return SET_ERRNO(ERROR_USAGE, "--color-mode requires a value (auto, none, 16, 256, or truecolor)");
+        return SET_ERRNO(ERROR_USAGE, "--color-mode requires a value (auto, "
+                                      "none, 16, 256, or truecolor)");
       }
       value = argv[++i];
     } else if (strncmp(argv[i], "--color-mode=", 13) == 0) {
@@ -1273,15 +1294,17 @@ static void initialize_binary_options(options_t *opts, asciichat_mode_t detected
     SAFE_STRNCPY(opts->log_file, "/dev/null", sizeof(opts->log_file));
   }
   // Note: log_init() is called earlier in asciichat_shared_init() and will be
-  // reconfigured with the actual log level and file in main.c after options are fully parsed
-  // NOTE: --color detection now happens in src/main.c BEFORE asciichat_shared_init()
-  // This ensures g_color_flag_passed and g_color_flag_value are set before any logging.
+  // reconfigured with the actual log level and file in main.c after options are
+  // fully parsed NOTE: --color detection now happens in src/main.c BEFORE
+  // asciichat_shared_init() This ensures g_color_flag_passed and
+  // g_color_flag_value are set before any logging.
   //
   // NOTE: Timer system and shared subsystems are initialized by src/main.c
   // via asciichat_shared_init() BEFORE options_init() is called.
   // This allows options_init() to use properly configured logging.
 
-  // If an action flag is detected OR user passed --quiet, silence logs for clean output
+  // If an action flag is detected OR user passed --quiet, silence logs for
+  // clean output
   if (actions->user_quiet || actions->has_action) {
     log_set_terminal_output(false); // Suppress console logging for clean action output
   }
@@ -1294,7 +1317,8 @@ static void initialize_binary_options(options_t *opts, asciichat_mode_t detected
 }
 
 static asciichat_error_t handle_immediate_actions(options_t *opts, const binary_actions_t *actions, bool *handled) {
-  // Handle output actions before loading configuration files and parsing mode options.
+  // Handle output actions before loading configuration files and parsing mode
+  // options.
   if (actions->show_version || actions->create_config || actions->create_manpage) {
     if (actions->show_version) {
       opts->version = true;
@@ -1351,11 +1375,13 @@ static asciichat_error_t parse_binary_options(options_t *opts, int argc, char **
       // Handle --log-level LEVEL (set log threshold)
       if (strcmp(argv[i], "--log-level") == 0) {
         if (i + 1 >= argc) {
-          log_error("--log-level requires a value (dev, debug, info, warn, error, fatal)");
+          log_error("--log-level requires a value (dev, debug, info, warn, "
+                    "error, fatal)");
           return ERROR_USAGE;
         }
         if (argv[i + 1][0] == '-') {
-          log_error("--log-level requires a value (dev, debug, info, warn, error, fatal)");
+          log_error("--log-level requires a value (dev, debug, info, warn, "
+                    "error, fatal)");
           return ERROR_USAGE;
         }
         char *error_msg = NULL;
@@ -1464,16 +1490,17 @@ static asciichat_error_t build_mode_argv(int argc, char **argv, int mode_index, 
 }
 
 static void initialize_mode_defaults(options_t *opts, asciichat_mode_t detected_mode, const char *detected_session_string) {
-  // Initialize all defaults using options_t_new_preserve_binary() to keep binary-level
-  // options (--quiet, --verbose, --log-level, etc.) from being reset
+  // Initialize all defaults using options_t_new_preserve_binary() to keep
+  // binary-level options (--quiet, --verbose, --log-level, etc.) from being
+  // reset
   (*opts) = options_t_new_preserve_binary(opts);
   if (detected_mode == MODE_MCP_SERVER || detected_mode == MODE_API_SERVER) {
     opts->port = OPT_MCP_PORT_DEFAULT;
     // Zero means use the available CPU count unless max-clients is configured.
     opts->max_clients = 0;
   }
-  // If a session string was detected during mode detection, restore it after options reset
-  // This ensures discovery mode knows which session to join
+  // If a session string was detected during mode detection, restore it after
+  // options reset This ensures discovery mode knows which session to join
   if (detected_session_string[0] != '\0') {
     SAFE_STRNCPY(opts->session_string, detected_session_string, sizeof(opts->session_string));
     log_info("Detected session string from argv: '%s'", detected_session_string);
@@ -1490,7 +1517,8 @@ static void initialize_mode_defaults(options_t *opts, asciichat_mode_t detected_
 
   // Set different default addresses for different modes
   if (detected_mode == MODE_CLIENT || detected_mode == MODE_MIRROR || detected_mode == MODE_DISCOVERY) {
-    // Client/Mirror/Discovery: connects to localhost by default (discovery uses ACDS to find server)
+    // Client/Mirror/Discovery: connects to localhost by default (discovery uses
+    // ACDS to find server)
     SAFE_SNPRINTF(opts->address, OPTIONS_BUFF_SIZE, "localhost");
     opts->address6[0] = '\0'; // Client doesn't use address6
   } else if (detected_mode == MODE_SERVER || detected_mode == MODE_MCP_SERVER) {
@@ -1522,21 +1550,23 @@ static asciichat_error_t load_options_config(options_t *opts, asciichat_mode_t d
   }
   // Extract binary-level options BEFORE config loading (config may reset them)
   binary_level_opts_t binary_before_config = extract_binary_level(opts);
-  // Publish options to RCU before config loading so that config logs get proper colors
-  // from the parsed --color setting (e.g., --color=true)
+  // Publish options to RCU before config loading so that config logs get proper
+  // colors from the parsed --color setting (e.g., --color=true)
   asciichat_error_t config_publish_result = options_state_set(opts);
   (void)config_publish_result; // Suppress unused variable warning
   // Load config files - now uses detected_mode directly for bitmask validation
   // Preserve the existing vertical flip configuration behavior.
   bool saved_flip_y_from_config = opts->flip_y;
   asciichat_error_t config_result = config_load_system_and_user(detected_mode, false, opts);
-  (void)config_result; // Continue with defaults and CLI parsing regardless of result
+  (void)config_result; // Continue with defaults and CLI parsing regardless of
+                       // result
   if (binary_before_config.config_file[0]) {
     config_result = config_load_and_apply(detected_mode, binary_before_config.config_file, true, opts);
     if (config_result != ASCIICHAT_OK)
       return config_result;
   }
-  // Telemetry CLI values are parsed again after config and environment resolution.
+  // Telemetry CLI values are parsed again after config and environment
+  // resolution.
   SAFE_STRNCPY(binary_before_config.otel_log_level, opts->otel_log_level, sizeof(binary_before_config.otel_log_level));
   SAFE_STRNCPY(binary_before_config.otel_endpoint, opts->otel_endpoint, sizeof(binary_before_config.otel_endpoint));
   SAFE_STRNCPY(binary_before_config.otel_ca_file, opts->otel_ca_file, sizeof(binary_before_config.otel_ca_file));
@@ -1546,7 +1576,8 @@ static asciichat_error_t load_options_config(options_t *opts, asciichat_mode_t d
   binary_before_config.otel_metrics_interval = opts->otel_metrics_interval;
   binary_before_config.otel_timeout = opts->otel_timeout;
   binary_before_config.otel_queue_capacity = opts->otel_queue_capacity;
-  // Restore binary-level options (don't let config override command-line options)
+  // Restore binary-level options (don't let config override command-line
+  // options)
   restore_binary_level(opts, &binary_before_config);
 
   // Preserve the existing vertical flip default.
@@ -1608,7 +1639,8 @@ static asciichat_error_t parse_mode_options(options_t *opts, asciichat_mode_t de
   // (which might override them from config files)
   binary_level_opts_t binary_before_defaults = extract_binary_level(opts);
   asciichat_mode_t mode_saved_for_parsing = detected_mode; // Save before defaults reset
-  // Save flip_x and flip_y before applying defaults (should not be reset by defaults)
+  // Save flip_x and flip_y before applying defaults (should not be reset by
+  // defaults)
   bool saved_flip_x = opts->flip_x;
   bool saved_flip_y = opts->flip_y;
   if (SAFE_GETENV("ASCII_CHAT_FLIP_X"))
@@ -1640,8 +1672,9 @@ static asciichat_error_t parse_mode_options(options_t *opts, asciichat_mode_t de
   // Restore binary-level options (they should never be overridden by defaults)
   restore_binary_level(opts, &binary_before_defaults);
 
-  // Restore flip_x and flip_y - they should keep the values from options_t_new()
-  // unless explicitly set by the user (but defaults shouldn't override them)
+  // Restore flip_x and flip_y - they should keep the values from
+  // options_t_new() unless explicitly set by the user (but defaults shouldn't
+  // override them)
   if (!SAFE_GETENV("ASCII_CHAT_FLIP_X"))
     opts->flip_x = saved_flip_x;
   if (cli_flip_x)
@@ -1651,14 +1684,15 @@ static asciichat_error_t parse_mode_options(options_t *opts, asciichat_mode_t de
   // Restore detected_mode before parsing so mode validation works.
   opts->detected_mode = mode_saved_for_parsing;
 
-  // Save flip_x and flip_y before parsing - they should not be reset by the parser
+  // Save flip_x and flip_y before parsing - they should not be reset by the
+  // parser
   bool saved_flip_x_for_parse = opts->flip_x;
   bool saved_flip_y_for_parse = opts->flip_y;
-  // Note: json is already saved via extract_binary_level/restore_binary_level mechanism
-  // Parse generic flags through libflags. Mode detection and positional
-  // interpretation remain application-owned; the option schema, storage,
-  // defaults, environment names, scalar parsing, callbacks, and actions do
-  // not.
+  // Note: json is already saved via extract_binary_level/restore_binary_level
+  // mechanism Parse generic flags through libflags. Mode detection and
+  // positional interpretation remain application-owned; the option schema,
+  // storage, defaults, environment names, scalar parsing, callbacks, and
+  // actions do not.
   option_mode_bitmask_t mode_bitmask = (1 << mode_saved_for_parsing);
   flags_schema_builder_t *flags_builder = flags_schema_builder_create();
   if (!flags_builder)
@@ -1667,7 +1701,8 @@ static asciichat_error_t parse_mode_options(options_t *opts, asciichat_mode_t de
     flags_schema_builder_destroy(flags_builder);
     return SET_ERRNO(ERROR_CONFIG, "Failed to build libflags option schema");
   }
-  // The application interprets positional addresses and media after flags are parsed.
+  // The application interprets positional addresses and media after flags are
+  // parsed.
   const flags_positional_spec_t positionals = {.name = "mode-arguments", .arity = FLAGS_POSITIONAL_ZERO_OR_MORE};
   if (!flags_schema_builder_add_positional(flags_builder, &positionals) || !flags_schema_builder_set_argument_order(flags_builder, FLAGS_POSITIONAL_PERMUTE) ||
       !add_ascii_chat_dependencies(flags_builder)) {
@@ -1729,12 +1764,14 @@ static asciichat_error_t parse_mode_options(options_t *opts, asciichat_mode_t de
     opts->no_encrypt = false;
   if (cli_no_encrypt && !cli_encrypt && opts->no_encrypt)
     opts->encrypt_enabled = false;
-  // Restore flip_x and flip_y - they should keep their values unless explicitly overridden
+  // Restore flip_x and flip_y - they should keep their values unless explicitly
+  // overridden
   if (!cli_flip_x && !SAFE_GETENV("ASCII_CHAT_FLIP_X"))
     opts->flip_x = saved_flip_x_for_parse;
   if (!cli_flip_y)
     opts->flip_y = saved_flip_y_for_parse;
-  // json is already restored via the call to options_state_set which calls restore_binary_level
+  // json is already restored via the call to options_state_set which calls
+  // restore_binary_level
   if (result != ASCIICHAT_OK) {
     // Convert ERROR_CONFIG to ERROR_USAGE for command-line parsing errors
     if (result == ERROR_CONFIG) {
@@ -1772,7 +1809,8 @@ static asciichat_error_t publish_options_for_validation(options_t *opts) {
 static asciichat_error_t validate_custom_palette(options_t *opts) {
   // Auto-enable custom palette if palette-chars was set
   if (opts->palette_custom[0] != '\0') {
-    // palette-chars was set - always use PALETTE_CUSTOM (overrides any explicit --palette setting)
+    // palette-chars was set - always use PALETTE_CUSTOM (overrides any explicit
+    // --palette setting)
     opts->palette_type = PALETTE_CUSTOM;
     opts->palette_custom_set = true;
     log_debug("Set PALETTE_CUSTOM because --palette-chars was provided");
@@ -1793,15 +1831,18 @@ static asciichat_error_t validate_custom_palette(options_t *opts) {
       bool utf8_auto_unavailable = (opts->force_utf8 == COLOR_SETTING_AUTO && !terminal_supports_utf8());
 
       if (utf8_disabled) {
-        log_error("--palette-chars contains non-ASCII characters but --utf8=false was specified");
+        log_error("--palette-chars contains non-ASCII characters but "
+                  "--utf8=false was specified");
         log_error("       Remove --utf8=false or use ASCII-only palette characters");
 
         return option_error_invalid();
       }
 
       if (utf8_auto_unavailable) {
-        log_error("--palette-chars contains non-ASCII characters but terminal does not support UTF-8");
-        log_error("       Use --utf8=true to force UTF-8 mode or use ASCII-only palette characters");
+        log_error("--palette-chars contains non-ASCII characters but terminal "
+                  "does not support UTF-8");
+        log_error("       Use --utf8=true to force UTF-8 mode or use "
+                  "ASCII-only palette characters");
 
         return option_error_invalid();
       }
@@ -1867,7 +1908,8 @@ static asciichat_error_t validate_color_filter(options_t *opts) {
 static void apply_screen_defaults(options_t *opts, int mode_argc, char **mode_argv) {
   // Auto-disable splash when grep is used (since it's one-time startup screen)
   // UNLESS it was explicitly set by the user
-  // Status screen is now compatible with --grep since we support auto-loading patterns
+  // Status screen is now compatible with --grep since we support auto-loading
+  // patterns
   bool grep_was_provided = false;
   for (int i = 0; i < mode_argc; i++) {
     if (mode_argv[i] && (strcmp(mode_argv[i], "--grep") == 0 || strncmp(mode_argv[i], "--grep=", 7) == 0)) {
@@ -1883,8 +1925,9 @@ static void apply_screen_defaults(options_t *opts, int mode_argc, char **mode_ar
     }
   }
 
-  // Auto-disable splash and status screens when terminal is non-interactive or CLAUDECODE is set
-  // This ensures clean output when running under LLM automation or non-interactive shells
+  // Auto-disable splash and status screens when terminal is non-interactive or
+  // CLAUDECODE is set This ensures clean output when running under LLM
+  // automation or non-interactive shells
   bool is_terminal_interactive = terminal_is_interactive();
   bool is_claudecode_set = platform_getenv("CLAUDECODE") != NULL;
   bool should_auto_disable_screens = !is_terminal_interactive || is_claudecode_set;
@@ -1896,7 +1939,8 @@ static void apply_screen_defaults(options_t *opts, int mode_argc, char **mode_ar
     }
     if (!flags_explicit_state_was_set("status-screen")) {
       opts->status_screen = false;
-      log_debug("Auto-disabled status screen (non-interactive terminal or CLAUDECODE set)");
+      log_debug("Auto-disabled status screen (non-interactive terminal or "
+                "CLAUDECODE set)");
     }
   }
 }
@@ -1982,13 +2026,15 @@ static asciichat_error_t finalize_mode_defaults(options_t *opts, asciichat_mode_
     log_debug("★ DISCOVERY_SERVICE: Handling discovery service defaults");
     if (opts->discovery_database_path[0] == '\0') {
       // Database: Try system-wide location first, fall back to user directories
-      // Preference: /usr/local/var/ascii-chat/ > ~/.local/share/ascii-chat/ > ~/.config/ascii-chat/
+      // Preference: /usr/local/var/ascii-chat/ > ~/.local/share/ascii-chat/ >
+      // ~/.config/ascii-chat/
       log_debug("★ DISCOVERY_SERVICE: About to call get_discovery_database_dir()");
       char *db_dir = get_discovery_database_dir();
       log_debug("★ DISCOVERY_SERVICE: get_discovery_database_dir() returned %p", (void *)db_dir);
       if (!db_dir) {
 
-        return SET_ERRNO(ERROR_CONFIG, "Failed to get database directory (tried system and user locations)");
+        return SET_ERRNO(ERROR_CONFIG, "Failed to get database directory "
+                                       "(tried system and user locations)");
       }
       safe_snprintf(opts->discovery_database_path, sizeof(opts->discovery_database_path), "%sdiscovery.db", db_dir);
       SAFE_FREE(db_dir);
@@ -2018,12 +2064,14 @@ static void finalize_dimensions(options_t *opts) {
   log_dev("★ STAGE 7.2: About to update dimensions");
 
   // After parsing command line options, update dimensions
-  // First set any auto dimensions to terminal size, then apply full height logic
+  // First set any auto dimensions to terminal size, then apply full height
+  // logic
 
   // Clear auto flags if dimensions were explicitly parsed from options
-  // This must happen before update_dimensions_to_terminal_size to prevent auto-detected
-  // values from overwriting user-specified dimensions
-  // Note: width=0 and height=0 are special values meaning "auto-detect", so don't clear auto flags for those
+  // This must happen before update_dimensions_to_terminal_size to prevent
+  // auto-detected values from overwriting user-specified dimensions Note:
+  // width=0 and height=0 are special values meaning "auto-detect", so don't
+  // clear auto flags for those
   if (opts->width != OPT_WIDTH_DEFAULT && opts->width != 0) {
     opts->auto_width = false;
   }
@@ -2043,12 +2091,15 @@ static void finalize_dimensions(options_t *opts) {
   js_log_options("L15");
   js_log_options("CHECKPOINT B");
 
-  // SKIP: Check WEBCAM_DISABLED environment variable to enable test pattern mode
+  // SKIP: Check WEBCAM_DISABLED environment variable to enable test pattern
+  // mode
   // TODO: Debug why logging here causes hang
   // const char *webcam_disabled = SAFE_GETENV("WEBCAM_DISABLED");
   // if (webcam_disabled &&
-  //     (strcmp(webcam_disabled, "1") == 0 || platform_strcasecmp(webcam_disabled, "true") == 0 ||
-  //      platform_strcasecmp(webcam_disabled, "yes") == 0 || platform_strcasecmp(webcam_disabled, "on") == 0)) {
+  //     (strcmp(webcam_disabled, "1") == 0 ||
+  //     platform_strcasecmp(webcam_disabled, "true") == 0 ||
+  //      platform_strcasecmp(webcam_disabled, "yes") == 0 ||
+  //      platform_strcasecmp(webcam_disabled, "on") == 0)) {
   //   opts.test_pattern = true;
   // }
 
@@ -2057,13 +2108,16 @@ static void finalize_dimensions(options_t *opts) {
 
 static asciichat_error_t finalize_media_options(options_t *opts) {
   if (opts->test_pattern && opts->media_file[0] != '\0') {
-    return SET_ERRNO(ERROR_USAGE, "--test-pattern and --file are mutually exclusive; choose one video source");
+    return SET_ERRNO(ERROR_USAGE, "--test-pattern and --file are mutually "
+                                  "exclusive; choose one video source");
   }
   if (opts->test_pattern && opts->media_url[0] != '\0') {
-    return SET_ERRNO(ERROR_USAGE, "--test-pattern and --url are mutually exclusive; choose one video source");
+    return SET_ERRNO(ERROR_USAGE, "--test-pattern and --url are mutually "
+                                  "exclusive; choose one video source");
   }
   if (opts->test_pattern && (opts->waveform || opts->fft)) {
-    return SET_ERRNO(ERROR_USAGE, "--test-pattern cannot be used with --waveform or --fft; choose video or audio visualization");
+    return SET_ERRNO(ERROR_USAGE, "--test-pattern cannot be used with --waveform or --fft; "
+                                  "choose video or audio visualization");
   }
 
   // Apply --no-compress interaction with audio encoding
@@ -2178,15 +2232,17 @@ static asciichat_error_t publish_final_options(options_t *opts, asciichat_mode_t
   if (opts->test_pattern)
     opts->flip_x = false;
 
-  // Save the quiet flag before publishing (RCU will be cleaned up before memory report runs)
+  // Save the quiet flag before publishing (RCU will be cleaned up before memory
+  // report runs)
 #if defined(DEBUG_MEMORY) && !defined(USE_MIMALLOC_DEBUG) && !defined(NDEBUG)
   js_log_options("Before quiet_for_memory_report assignment");
   bool quiet_for_memory_report = opts->quiet;
   js_log_options("After quiet_for_memory_report assignment");
 #endif
 
-  // Publish parsed options to RCU state (replaces options_state_populate_from_globals)
-  // This makes the options visible to all threads via lock-free reads
+  // Publish parsed options to RCU state (replaces
+  // options_state_populate_from_globals) This makes the options visible to all
+  // threads via lock-free reads
   js_log_options("STAGE 8 RCU: Before options_state_set");
   js_log_options("Before log_info PERF");
   js_log_options("After log_info PERF");
@@ -2216,7 +2272,8 @@ static asciichat_error_t publish_final_options(options_t *opts, asciichat_mode_t
 }
 
 static void apply_logging_color_scheme(const options_t *opts) {
-  // Now that options are parsed, set and apply the selected color scheme to logging
+  // Now that options are parsed, set and apply the selected color scheme to
+  // logging
   js_log_options("STAGE 8 ColorScheme: Checking color_scheme_name");
   js_log_options("Before color_scheme_name[0] check");
   if (opts->color_scheme_name[0] != '\0') {
@@ -2266,7 +2323,8 @@ asciichat_error_t options_init(int argc, char **argv) {
   }
   log_dev("options_init: state initialized");
 
-  // Discover binary actions before mode parsing so help and early exits need no media setup.
+  // Discover binary actions before mode parsing so help and early exits need no
+  // media setup.
   handle_help_option(argc, argv);
   binary_actions_t actions = {.parsed_color_setting = COLOR_SETTING_AUTO};
   result = scan_binary_actions(argc, argv, &actions);
@@ -2317,7 +2375,8 @@ asciichat_error_t options_init(int argc, char **argv) {
     return ASCIICHAT_OK;
   }
 
-  // Mode parsing owns the temporary argv and schema until the shared cleanup path.
+  // Mode parsing owns the temporary argv and schema until the shared cleanup
+  // path.
   mode_arguments_t mode_args = {.argc = argc, .argv = argv};
   result = build_mode_argv(argc, argv, mode_index, &mode_args);
   if (result != ASCIICHAT_OK) {
@@ -2325,7 +2384,8 @@ asciichat_error_t options_init(int argc, char **argv) {
   }
   initialize_mode_defaults(&opts, detected_mode, detected_session_string);
   build_options_schema();
-  // Apply defaults, config, environment, then CLI values in increasing precedence.
+  // Apply defaults, config, environment, then CLI values in increasing
+  // precedence.
   result = load_options_config(&opts, detected_mode);
   if (result != ASCIICHAT_OK) {
     goto cleanup;
@@ -2373,7 +2433,8 @@ asciichat_error_t options_init(int argc, char **argv) {
     goto cleanup;
   }
   log_dev("★ STAGE 7: Starting post-processing");
-  // Resolve identity, dimensions, and media before exposing the final options to actions.
+  // Resolve identity, dimensions, and media before exposing the final options
+  // to actions.
   result = collect_server_identity_keys(&opts, detected_mode, argc, argv);
   if (result != ASCIICHAT_OK) {
     goto cleanup;

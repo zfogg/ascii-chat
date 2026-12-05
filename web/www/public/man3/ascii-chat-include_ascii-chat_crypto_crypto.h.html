@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>crypto.h(3)</title>
   </head>
@@ -217,8 +217,7 @@
             <br />
             Cleanup crypto context with secure memory wiping.
             <b>crypto_result_t</b> <b>crypto_generate_keypair</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx)
             <br />
             Generate new X25519 key pair for key exchange.
@@ -239,8 +238,7 @@
             <br />
             Get public key for sending to peer (step 1 of handshake).
             <b>crypto_result_t</b> <b>crypto_set_peer_public_key</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx, const <b>uint8_t</b> *peer_public_key)
             <br />
             Set peer's public key and compute shared secret (step 2 of
@@ -292,8 +290,7 @@
             <br />
             <br />
             <b>crypto_result_t</b> <b>crypto_encrypt</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx, const <b>uint8_t</b> *plaintext, size_t plaintext_len,
             <b>uint8_t</b>
             *ciphertext_out, size_t ciphertext_out_size, size_t
@@ -419,8 +416,7 @@
             <br />
             Create public key packet for network transmission.
             <b>crypto_result_t</b> <b>crypto_process_public_key_packet</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx, const <b>uint8_t</b> *packet, size_t packet_len)
             <br />
             Process received public key packet from peer. <b>crypto_result_t</b>
@@ -431,8 +427,7 @@
             <br />
             Create encrypted data packet for network transmission.
             <b>crypto_result_t</b> <b>crypto_process_encrypted_packet</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx, const <b>uint8_t</b> *packet, size_t packet_len,
             <b>uint8_t</b> *data_out, size_t data_size, size_t *data_len_out)
             <br />
@@ -450,8 +445,7 @@
             <br />
             <br />
             <b>asciichat_error_t</b> <b>crypto_compute_password_hmac</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx, const <b>uint8_t</b> *password_key, const
             <b>uint8_t</b> *nonce, const <b>uint8_t</b> *shared_secret,
             <b>uint8_t</b>
@@ -486,8 +480,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Session_Rekeying_Protocol">
             <a class="permalink" href="#Session_Rekeying_Protocol"
-              >Session Rekeying Protocol</a
-            >
+            >Session Rekeying Protocol</a>
           </h2>
           <p class="Pp">
             Periodic key rotation to limit exposure if keys are compromised.
@@ -565,26 +558,22 @@
             Check if rekeying should be triggered based on time or packet count
             thresholds.
             <b>crypto_result_t</b> <b>crypto_rekey_init</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx)
             <br />
             Initiate rekeying by generating new ephemeral keys.
             <b>crypto_result_t</b> <b>crypto_rekey_process_request</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx, const <b>uint8_t</b> *peer_new_public_key)
             <br />
             Process REKEY_REQUEST from peer (responder side).
             <b>crypto_result_t</b> <b>crypto_rekey_process_response</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx, const <b>uint8_t</b> *peer_new_public_key)
             <br />
             Process REKEY_RESPONSE from peer (initiator side).
             <b>crypto_result_t</b> <b>crypto_rekey_commit</b> (<b
-              >crypto_context_t</b
-            >
+            >crypto_context_t</b>
             *ctx)
             <br />
             Commit to new keys after successful REKEY_COMPLETE. void

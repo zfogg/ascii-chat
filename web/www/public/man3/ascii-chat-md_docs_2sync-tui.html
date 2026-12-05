@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>md_docs_2sync-tui(3)</title>
   </head>
@@ -117,16 +117,14 @@
           of process memory. Raw C11 atomics, synchronization inside third-party
           libraries, and unregistered implementation bookkeeping do not
           automatically become entries. Embedded condition/rwlock counters are
-          displayed in their parent object's state. New <b>atomic_t</b><b>/</b
-          ><b>atomic_ptr_t</b
-          ><b>
+          displayed in their parent object's state. New <b>atomic_t</b><b
+          >/</b><b>atomic_ptr_t</b><b>
             session fields need explicit registration and unregistration before
             their storage is released. Register process-lifetime atomics after
             the named registry has initialized. Mutex/condition/rwlock
             initializers register their wrappers automatically. Audio and
             generic ring buffers register their atomic fields during creation
-            and remove them on destruction.</b
-          >
+            and remove them on destruction.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">Run the native regressions and live-mode checks with:</p>

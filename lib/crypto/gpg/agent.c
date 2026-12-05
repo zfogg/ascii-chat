@@ -8,15 +8,15 @@
 #define CRYPTO_GPG_AGENT_SIGKEY_CMD_BUFFER_SIZE 128
 #define CRYPTO_GPG_AGENT_SETHASH_CMD_BUFFER_SIZE 256
 
-#include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/crypto/gpg/agent.h>
 #include <ascii-chat/crypto/keys.h>
-#include <ascii-chat/common.h>
-#include <ascii-chat/util/string.h>
+#include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/log/log.h>
-#include <libplatform/system.h>
+#include <ascii-chat/util/string.h>
 #include <libplatform/agent.h>
 #include <libplatform/pipe.h>
+#include <libplatform/system.h>
 
 #include <ctype.h>
 #include <errno.h>
@@ -226,8 +226,8 @@ int gpg_agent_sign(int handle_as_int, const char *keygrip, const uint8_t *messag
   }
 
   // Read response - skip status/error lines and wait for data line (D ...)
-  // GPG agent sends informational ERR lines that are not fatal (e.g., "Not implemented")
-  // Keep reading until we get the actual signature data
+  // GPG agent sends informational ERR lines that are not fatal (e.g., "Not
+  // implemented") Keep reading until we get the actual signature data
   bool found_data = false;
   size_t response_len = 0;
   for (int attempts = 0; attempts < 20; attempts++) {
@@ -279,7 +279,8 @@ int gpg_agent_sign(int handle_as_int, const char *keygrip, const uint8_t *messag
     return -1;
   }
 
-  // Assuan escapes binary bytes as %HH. Decode before reading canonical S-expression fields.
+  // Assuan escapes binary bytes as %HH. Decode before reading canonical
+  // S-expression fields.
   uint8_t decoded[GPG_AGENT_MAX_RESPONSE];
   size_t decoded_len = 0;
   for (size_t input = 2; input < response_len; ++input) {

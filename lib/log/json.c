@@ -13,25 +13,26 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/json.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/source_root.h>
+#include <ascii-chat/util/path.h>
+#include <ascii-chat/util/time.h>
+#include <ascii-chat/util/utf8.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/util/time.h>
-#include <ascii-chat/util/path.h>
-#include <ascii-chat/source_root.h>
-#include <ascii-chat/util/utf8.h>
-#include <yyjson.h>
 #include <stdint.h>
 #include <string.h>
 #include <time.h>
+#include <yyjson.h>
 
 /* ============================================================================
  * Note: log_set_json_output() is implemented in logging.c where the g_log
  * struct is defined.
- * ============================================================================ */
+ * ============================================================================
+ */
 
-#include <unistd.h>
 #include <stdarg.h>
+#include <unistd.h>
 
 /**
  * @brief Format nanoseconds as HH:MM:SS.microseconds
@@ -167,7 +168,8 @@ void log_json_write(int fd, log_level_t level, uint64_t time_nanoseconds, const 
   char *json_str = yyjson_mut_write(doc, 0, &json_len);
 
   if (json_str && json_len > 0) {
-    // Include the delimiter in the same write so concurrent records stay on separate lines.
+    // Include the delimiter in the same write so concurrent records stay on
+    // separate lines.
     json_str[json_len] = '\n';
     platform_write_all(fd, (const uint8_t *)json_str, json_len + 1);
 
@@ -262,7 +264,8 @@ static size_t json_escape_async_safe(const char *src, char *dest, size_t dest_si
  *
  * Suitable for calling from signal handlers (SIGTERM, SIGINT, etc.)
  *
- * @param fd File descriptor to write to (typically STDOUT_FILENO or STDERR_FILENO)
+ * @param fd File descriptor to write to (typically STDOUT_FILENO or
+ * STDERR_FILENO)
  * @param level Log level
  * @param file Source file name (may be NULL)
  * @param line Source line number

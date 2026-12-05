@@ -1,10 +1,10 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { existsSync } from "node:fs";
 import path from "node:path";
 
 const fixture = path.resolve(
-  process.env["FACE_FOLLOW_VIDEO"] ??
-    "../../artifacts/face-follow/scenarios.mp4",
+  process.env["FACE_FOLLOW_VIDEO"]
+    ?? "../../artifacts/face-follow/scenarios.mp4",
 );
 
 test.use({ viewport: { width: 1440, height: 1000 } });
@@ -19,26 +19,27 @@ test.use({
   },
 });
 test.describe("live webcam", () => {
-  for (const path of ["track", "video"] as const)
+  for (const path of ["track", "video"] as const) {
     test(`crops the ${path} camera path before ASCII conversion`, async ({
       page,
     }, testInfo) => {
       test.skip(!existsSync(webcam), "Generate the webcam fixture first");
-      if (path === "video")
+      if (path === "video") {
         await page.addInitScript(() => {
           Object.defineProperty(window, "MediaStreamTrackProcessor", {
             value: undefined,
           });
         });
+      }
       await page.addInitScript(() => {
         const draw = CanvasRenderingContext2D.prototype.drawImage;
-        CanvasRenderingContext2D.prototype.drawImage = function (
+        CanvasRenderingContext2D.prototype.drawImage = function(
           this: CanvasRenderingContext2D,
           ...args: [CanvasImageSource, ...number[]]
         ) {
-          if (this.canvas.dataset["faceFollow"] && args.length === 9)
-            (window as unknown as Record<string, unknown>)["__faceDraw"] =
-              Array.from(args).slice(1);
+          if (this.canvas.dataset["faceFollow"] && args.length === 9) {
+            (window as unknown as Record<string, unknown>)["__faceDraw"] = Array.from(args).slice(1);
+          }
           return Reflect.apply(draw, this, args);
         };
       });
@@ -77,9 +78,11 @@ test.describe("live webcam", () => {
             .getContext("2d")!
             .getImageData(0, 0, canvas.width, canvas.height).data;
           let count = 0;
-          for (let i = 0; i < pixels.length; i += 4)
-            if (pixels[i]! > 200 && pixels[i + 1]! < 40 && pixels[i + 2]! < 40)
+          for (let i = 0; i < pixels.length; i += 4) {
+            if (pixels[i]! > 200 && pixels[i + 1]! < 40 && pixels[i + 2]! < 40) {
               count++;
+            }
+          }
           return count;
         });
       await expect
@@ -104,6 +107,7 @@ test.describe("live webcam", () => {
         path: testInfo.outputPath(`browser-webcam-${path}.png`),
       });
     });
+  }
 });
 
 async function state(page: Page): Promise<number[]> {
@@ -123,9 +127,7 @@ test("screen capture honors user-enabled Face Follow and its debug view", async 
 }, testInfo) => {
   const clip = path.resolve("../../artifacts/face-follow/seated.mp4");
   test.skip(!existsSync(clip), "Generate the moving-face fixture first");
-  await page.route("**/display-face-fixture.mp4", (route) =>
-    route.fulfill({ path: clip, contentType: "video/mp4" }),
-  );
+  await page.route("**/display-face-fixture.mp4", (route) => route.fulfill({ path: clip, contentType: "video/mp4" }));
   await page.addInitScript(() => {
     navigator.mediaDevices.getDisplayMedia = async () => {
       const video = document.createElement("video");
@@ -175,7 +177,7 @@ async function mediaTime(page: Page): Promise<number> {
     .evaluateAll((videos) =>
       Math.max(
         ...videos.map((video) => (video as HTMLVideoElement).currentTime),
-      ),
+      )
     );
 }
 
@@ -239,7 +241,7 @@ test("real detector follows a moving face, retains its subject, widens on loss a
       ticks.push({
         time: Number(canvas.dataset["faceFollowTick"]),
         values: JSON.parse(canvas.dataset["faceFollow"] ?? "[]") as number[],
-      }),
+      })
     ).observe(canvas, {
       attributes: true,
       attributeFilter: ["data-face-follow-tick"],
@@ -273,8 +275,7 @@ test("real detector follows a moving face, retains its subject, widens on loss a
     contentType: "application/json",
   });
   const multiple = samples.filter(
-    (sample) =>
-      sample.time > 4.5 && sample.time < 8.5 && (sample.values[9] ?? 0) >= 2,
+    (sample) => sample.time > 4.5 && sample.time < 8.5 && (sample.values[9] ?? 0) >= 2,
   );
   expect(multiple.length).toBeGreaterThan(3);
   expect(multiple.every((sample) => (sample.values[4] ?? 1) < 0.6)).toBe(true);

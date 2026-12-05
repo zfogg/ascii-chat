@@ -1,10 +1,10 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { expect, test } from "@playwright/test";
+import { type ChildProcess, spawn } from "node:child_process";
 import * as dgram from "node:dgram";
 import * as fs from "node:fs";
 import * as net from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
-import { expect, test } from "@playwright/test";
 import { ServerFixture, waitForPort } from "./server-fixture";
 
 test.use({ viewport: { width: 1920, height: 1080 } });
@@ -16,8 +16,8 @@ const sessionPassword = "webrtc-fps-test-password";
 
 function binaryPath(): string {
   return path.resolve(
-    process.env["ASCII_CHAT_TEST_BINARY"] ||
-      path.join(process.cwd(), "../../build/bin/ascii-chat.exe"),
+    process.env["ASCII_CHAT_TEST_BINARY"]
+      || path.join(process.cwd(), "../../build/bin/ascii-chat.exe"),
   );
 }
 
@@ -51,8 +51,9 @@ async function unusedTransportPort(): Promise<number> {
     } catch {
       // Probe both protocols because Windows can exclude them independently.
     } finally {
-      if (tcp.listening)
+      if (tcp.listening) {
         await new Promise<void>((resolve) => tcp.close(() => resolve()));
+      }
       try {
         udp.close();
       } catch {
@@ -73,8 +74,7 @@ function run(command: string, args: string[]): Promise<string> {
     child.once("exit", (code) =>
       code === 0
         ? resolve(output.trim())
-        : reject(new Error(`${command} exited ${code}: ${output}`)),
-    );
+        : reject(new Error(`${command} exited ${code}: ${output}`)));
   });
 }
 
@@ -117,10 +117,11 @@ class LoggedProcess {
     while (Date.now() < deadline) {
       const match = this.logs.match(pattern);
       if (match) return match;
-      if (this.child.exitCode !== null)
+      if (this.child.exitCode !== null) {
         throw new Error(
           `ascii-chat exited ${this.child.exitCode}:\n${this.logs}`,
         );
+      }
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
     throw new Error(`Timed out waiting for ${pattern}:\n${this.logs}`);
@@ -217,10 +218,11 @@ test("Discovery WebRTC test2 sustains 55+ FPS on a 1920x1080 canvas through TURN
       "{{.State.Running}}",
       container,
     ]);
-    if (turnRunning !== "true")
+    if (turnRunning !== "true") {
       throw new Error(
         `Coturn container did not start:\n${await run("docker", ["logs", container])}`,
       );
+    }
 
     const env = { ...process.env, APPDATA: appData };
     acds = new LoggedProcess(
@@ -299,7 +301,7 @@ test("Discovery WebRTC test2 sustains 55+ FPS on a 1920x1080 canvas through TURN
         window as Window & { __webrtcPerfProbe?: typeof probe }
       ).__webrtcPerfProbe = probe;
       const getImageData = CanvasRenderingContext2D.prototype.getImageData;
-      CanvasRenderingContext2D.prototype.getImageData = function (...args) {
+      CanvasRenderingContext2D.prototype.getImageData = function(...args) {
         const start = performance.now();
         try {
           return getImageData.apply(this, args);
@@ -311,7 +313,7 @@ test("Discovery WebRTC test2 sustains 55+ FPS on a 1920x1080 canvas through TURN
         }
       };
       const send = RTCDataChannel.prototype.send;
-      RTCDataChannel.prototype.send = function (data) {
+      RTCDataChannel.prototype.send = function(data) {
         const start = performance.now();
         try {
           return (
@@ -323,12 +325,11 @@ test("Discovery WebRTC test2 sustains 55+ FPS on a 1920x1080 canvas through TURN
         } finally {
           probe.dataChannelSends++;
           probe.dataChannelSendMs += performance.now() - start;
-          probe.dataChannelBytes +=
-            typeof data === "string"
-              ? new TextEncoder().encode(data).byteLength
-              : data instanceof Blob
-                ? data.size
-                : data.byteLength;
+          probe.dataChannelBytes += typeof data === "string"
+            ? new TextEncoder().encode(data).byteLength
+            : data instanceof Blob
+            ? data.size
+            : data.byteLength;
           probe.maxBufferedAmount = Math.max(
             probe.maxBufferedAmount,
             this.bufferedAmount,
@@ -402,18 +403,14 @@ test("Discovery WebRTC test2 sustains 55+ FPS on a 1920x1080 canvas through TURN
         ui: document.body.innerText.match(/FPS:\s*(\d+)\s*\/\s*60/),
       }));
       samples.push({
-        frameFps:
-          ((current.receivedFrames - previous.receivedFrames) * 1000) /
-          (current.time - previous.time),
-        changedReceivedFps:
-          ((current.changedReceived - previous.changedReceived) * 1000) /
-          (current.time - previous.time),
-        uniqueArtFps:
-          ((current.uniqueFrames - previous.uniqueFrames) * 1000) /
-          (current.time - previous.time),
-        repaintFps:
-          ((current.repaints - previous.repaints) * 1000) /
-          (current.time - previous.time),
+        frameFps: ((current.receivedFrames - previous.receivedFrames) * 1000)
+          / (current.time - previous.time),
+        changedReceivedFps: ((current.changedReceived - previous.changedReceived) * 1000)
+          / (current.time - previous.time),
+        uniqueArtFps: ((current.uniqueFrames - previous.uniqueFrames) * 1000)
+          / (current.time - previous.time),
+        repaintFps: ((current.repaints - previous.repaints) * 1000)
+          / (current.time - previous.time),
       });
       previous = current;
     }
@@ -422,14 +419,23 @@ test("Discovery WebRTC test2 sustains 55+ FPS on a 1920x1080 canvas through TURN
       ({ frameFps }) => frameFps >= 59,
     ).length;
     console.log(
-      `[discovery-webrtc-test2-fps] canvas=${Math.round(bounds!.width)}x${Math.round(bounds!.height)} ` +
-        `60fps windows=${nearSixtyWindows}/10; 55+fps windows=${goodWindows}/10; ` +
-        `received/unique-art/repaint=${samples.map(({ frameFps, uniqueArtFps, repaintFps }) => `${frameFps}/${uniqueArtFps.toFixed(0)}/${repaintFps.toFixed(0)}`).join(",")}`,
+      `[discovery-webrtc-test2-fps] canvas=${Math.round(bounds!.width)}x${Math.round(bounds!.height)} `
+        + `60fps windows=${nearSixtyWindows}/10; 55+fps windows=${goodWindows}/10; `
+        + `received/unique-art/repaint=${
+          samples.map(({ frameFps, uniqueArtFps, repaintFps }) =>
+            `${frameFps}/${uniqueArtFps.toFixed(0)}/${repaintFps.toFixed(0)}`
+          ).join(",")
+        }`,
     );
     console.log(
-      `[discovery-webrtc-test2-fps] page=${(await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 240)} ` +
-        `serverCadence=${(server.logs.match(/Server (?:image ingress|video render|ASCII delivery) .* fps=[\d.]+/g) || []).slice(-15).join(" | ")} ` +
-        `relay=${server.logs.match(/selected local candidate:.*typ relay/i)?.[0] ?? "none"}`,
+      `[discovery-webrtc-test2-fps] page=${
+        (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 240)
+      } `
+        + `serverCadence=${
+          (server.logs.match(/Server (?:image ingress|video render|ASCII delivery) .* fps=[\d.]+/g) || []).slice(-15)
+            .join(" | ")
+        } `
+        + `relay=${server.logs.match(/selected local candidate:.*typ relay/i)?.[0] ?? "none"}`,
     );
     const browserProbe = await page.evaluate(() => {
       const probe = (
@@ -457,8 +463,8 @@ test("Discovery WebRTC test2 sustains 55+ FPS on a 1920x1080 canvas through TURN
       };
     });
     console.log(
-      "[discovery-webrtc-test2-fps] browserProbe=" +
-        JSON.stringify(browserProbe),
+      "[discovery-webrtc-test2-fps] browserProbe="
+        + JSON.stringify(browserProbe),
     );
     expect(
       goodWindows,

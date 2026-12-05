@@ -7,11 +7,11 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define NETWORK_FRAME_VALIDATOR_SIZE_BUFFER_SIZE 32
 
+#include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/network/frame_validator.h>
 #include <ascii-chat/network/network.h>
-#include <ascii-chat/asciichat_errno.h>
-#include <ascii-chat/util/format.h>
 #include <ascii-chat/util/endian.h>
+#include <ascii-chat/util/format.h>
 #include <ascii-chat/video/rgba/image.h>
 #include <string.h>
 

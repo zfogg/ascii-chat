@@ -14,19 +14,19 @@
 #define DISCOVERY_STRINGS_NOUN1_BUFFER_SIZE 32
 #define DISCOVERY_STRINGS_NOUN2_BUFFER_SIZE 32
 
-#include <ascii-chat/discovery/strings.h>
+#include <ascii-chat/common/error_codes.h>
 #include <ascii-chat/discovery/adjectives.h>
 #include <ascii-chat/discovery/nouns.h>
+#include <ascii-chat/discovery/strings.h>
 #include <ascii-chat/uthash.h>
-#include <ascii-chat/common/error_codes.h>
-#include <string.h>
-#include <stdlib.h>
-#include <stdio.h>
 #include <sodium.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #define PCRE2_CODE_UNIT_WIDTH 8
-#include <pcre2.h>
-#include <ascii-chat/util/utf8.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/util/utf8.h>
+#include <pcre2.h>
 
 #include <libplatform/lifecycle.h>
 
@@ -51,7 +51,8 @@ typedef struct {
  */
 static word_cache_entry_t *g_adjectives_cache = NULL;
 static word_cache_entry_t *g_nouns_cache = NULL;
-// Lifecycle for thread-safe one-time cache initialization (replaces C11 call_once)
+// Lifecycle for thread-safe one-time cache initialization (replaces C11
+// call_once)
 static lifecycle_t g_cache_lc = LIFECYCLE_INIT;
 
 /**
@@ -87,11 +88,13 @@ void acds_strings_destroy(void) {
 }
 
 /**
- * @brief Private initialization function for word validation caches (called exactly once)
- * Builds hashtable caches for O(1) validation - avoids 7500+ slow HASH_ADD_KEYPTR calls
+ * @brief Private initialization function for word validation caches (called
+ * exactly once) Builds hashtable caches for O(1) validation - avoids 7500+ slow
+ * HASH_ADD_KEYPTR calls
  *
  * This function is called exactly once by call_once() across all threads,
- * preventing concurrent building which could cause memory leaks and hashtable corruption.
+ * preventing concurrent building which could cause memory leaks and hashtable
+ * corruption.
  *
  * Error handling is internal - failures silently skip cache population.
  * Without cache, validation falls back to slower linear search.
@@ -101,7 +104,8 @@ static void do_build_validation_caches(void) {
   for (size_t i = 0; i < adjectives_count; i++) {
     word_cache_entry_t *entry = SAFE_MALLOC(sizeof(word_cache_entry_t), word_cache_entry_t *);
     if (!entry) {
-      log_warn("Failed to allocate adjectives cache entry - validation will be slower");
+      log_warn("Failed to allocate adjectives cache entry - validation will be "
+               "slower");
       return;
     }
 
@@ -109,7 +113,8 @@ static void do_build_validation_caches(void) {
     entry->word = SAFE_MALLOC(word_len, char *);
     if (!entry->word) {
       SAFE_FREE(entry);
-      log_warn("Failed to allocate memory for adjective word - validation will be slower");
+      log_warn("Failed to allocate memory for adjective word - validation will "
+               "be slower");
       return;
     }
     memcpy(entry->word, adjectives[i], word_len);
@@ -129,7 +134,8 @@ static void do_build_validation_caches(void) {
     entry->word = SAFE_MALLOC(word_len, char *);
     if (!entry->word) {
       SAFE_FREE(entry);
-      log_warn("Failed to allocate memory for noun word - validation will be slower");
+      log_warn("Failed to allocate memory for noun word - validation will be "
+               "slower");
       return;
     }
     memcpy(entry->word, nouns[i], word_len);
@@ -142,7 +148,8 @@ static void do_build_validation_caches(void) {
 
 /**
  * @brief Build hashtable caches for word validation (lazy initialization)
- * Called on first validation - thread-safe using lifecycle API for exactly-once execution
+ * Called on first validation - thread-safe using lifecycle API for exactly-once
+ * execution
  */
 static void build_validation_caches(void) {
   if (!lifecycle_init_once(&g_cache_lc)) {
@@ -200,7 +207,9 @@ static void session_regex_init_once(void) {
   if (!SAFE_GETENV("ASCII_CHAT_PCRE2_DISABLE_JIT") && pcre2_config(PCRE2_CONFIG_JIT, &jit_available) == 0 && jit_available) {
     int jit_ret = pcre2_jit_compile(g_session_format_regex, PCRE2_JIT_COMPLETE);
     if (jit_ret < 0) {
-      log_debug("Session string regex JIT compilation failed (code %d), falling back to interpreter", jit_ret);
+      log_debug("Session string regex JIT compilation failed (code %d), "
+                "falling back to interpreter",
+                jit_ret);
     }
   }
 
@@ -235,8 +244,9 @@ asciichat_error_t acds_string_generate(char *output, size_t output_size) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "output buffer must be at least %zu bytes", (size_t)SESSION_STRING_BUFFER_SIZE);
   }
 
-  // libsodium is guaranteed to be initialized by acds_string_init() before this is called
-  // No need to call sodium_init() again (redundant initialization removed)
+  // libsodium is guaranteed to be initialized by acds_string_init() before this
+  // is called No need to call sodium_init() again (redundant initialization
+  // removed)
 
   // Pick random adjective
   uint32_t adj_idx = randombytes_uniform((uint32_t)adjectives_count);
@@ -302,7 +312,8 @@ bool is_session_string(const char *str) {
   }
 
   // Extract the three words by finding hyphens
-  // Format is guaranteed to be: word-word-word where each word is 2-12 lowercase letters
+  // Format is guaranteed to be: word-word-word where each word is 2-12
+  // lowercase letters
   const char *hyphen1 = strchr(str, '-');
   if (!hyphen1) {
     return false;

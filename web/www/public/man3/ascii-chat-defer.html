@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>defer(3)</title>
   </head>
@@ -97,8 +97,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F504; Go/Zig-style defer statements for automatic cleanup in C
@@ -130,13 +129,11 @@
       <section class="Sh">
         <h1 class="Sh">&#x1F504; Overview</h1>
         <p class="Pp">
-          This module implements Go/Zig-style <b>defer</b
-          ><b>
+          This module implements Go/Zig-style <b>defer</b><b>
             statements for C using Clang libTooling source-to-source
             transformation. Defer allows cleanup code to run automatically at
             function exit, regardless of the exit path (return, goto, end of
-            function).</b
-          >
+            function).</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -155,8 +152,8 @@
           <li>LIFO (last-in-first-out) execution order</li>
           <li>Zero runtime overhead (cleanup inlined at compile time)</li>
           <li>
-            Automatic detection and transformation of files using <b>defer()</b
-            ><b></b>
+            Automatic detection and transformation of files using <b
+            >defer()</b><b></b>
           </li>
           <li>CMake integration via cmake/tooling/Defer.cmake</li>
         </ul>
@@ -170,8 +167,7 @@
             <a
               class="permalink"
               href="#Source-to-Source_Transformation_(No_Runtime)"
-              >Source-to-Source Transformation (No Runtime)</a
-            >
+            >Source-to-Source Transformation (No Runtime)</a>
           </h2>
           <p class="Pp">
             The defer tool transforms source code by
@@ -222,8 +218,7 @@
             <dt>1.</dt>
             <dd>
               <b>Defer detection</b>: Match <b>defer(expression)</b>;<b>
-                statements</b
-              >
+                statements</b>
             </dd>
             <dt>2.</dt>
             <dd>
@@ -243,16 +238,15 @@
             </dd>
             <dt>4.</dt>
             <dd>
-              <b>Remove defer statement</b>: The original <b>defer()</b
-              ><b> call is removed</b>
+              <b>Remove defer statement</b>: The original <b>defer()</b><b>
+                call is removed</b>
             </dd>
           </dl>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Header_Stub_(lib/tooling/defer/defer">
             <a class="permalink" href="#Header_Stub_(lib/tooling/defer/defer"
-              >Header Stub (lib/tooling/defer/defer.h)</a
-            >
+            >Header Stub (lib/tooling/defer/defer.h)</a>
           </h2>
           <p class="Pp">
             The header provides a no-op macro so IDEs and editors can parse code
@@ -277,8 +271,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Build_Integration_(cmake/tooling/Defer">
             <a class="permalink" href="#Build_Integration_(cmake/tooling/Defer"
-              >Build Integration (cmake/tooling/Defer.cmake)</a
-            >
+            >Build Integration (cmake/tooling/Defer.cmake)</a>
           </h2>
           <p class="Pp">
             Defer transformation is <b>enabled automatically</b> when files
@@ -337,8 +330,7 @@ cmake --build build</pre>
         <section class="Ss">
           <h2 class="Ss" id="Multiple_Resources_(LIFO_order)">
             <a class="permalink" href="#Multiple_Resources_(LIFO_order)"
-              >Multiple Resources (LIFO order)</a
-            >
+            >Multiple Resources (LIFO order)</a>
           </h2>
           <pre>void multi_resource() {
 <br/>
@@ -358,8 +350,7 @@ cmake --build build</pre>
         <section class="Ss">
           <h2 class="Ss" id="Lock/Unlock_Pattern">
             <a class="permalink" href="#Lock/Unlock_Pattern"
-              >Lock/Unlock Pattern</a
-            >
+            >Lock/Unlock Pattern</a>
           </h2>
           <pre>void critical_section(mutex_t *mtx) {
 <br/>
@@ -409,14 +400,12 @@ cmake --build build</pre>
       <section class="Sh">
         <h1 class="Sh" id="Implementation_Notes">
           <a class="permalink" href="#Implementation_Notes"
-            >Implementation Notes</a
-          >
+          >Implementation Notes</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Supported_Expressions">
             <a class="permalink" href="#Supported_Expressions"
-              >Supported Expressions</a
-            >
+            >Supported Expressions</a>
           </h2>
           <p class="Pp">The defer tool supports any single expression:</p>
           <p class="Pp"></p>
@@ -488,8 +477,7 @@ cmake --build build</pre>
       <section class="Sh">
         <h1 class="Sh" id="Comparison_to_Other_Approaches">
           <a class="permalink" href="#Comparison_to_Other_Approaches"
-            >Comparison to Other Approaches</a
-          >
+          >Comparison to Other Approaches</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="vs_Manual_Cleanup">
@@ -511,8 +499,7 @@ cmake --build build</pre>
         <section class="Ss">
           <h2 class="Ss" id="vs_Cleanup_Attributes_(GCC/Clang)">
             <a class="permalink" href="#vs_Cleanup_Attributes_(GCC/Clang)"
-              >vs Cleanup Attributes (GCC/Clang)</a
-            >
+            >vs Cleanup Attributes (GCC/Clang)</a>
           </h2>
           <pre>void example() {
 <br/>
@@ -540,8 +527,7 @@ cmake --build build</pre>
       <section class="Sh">
         <h1 class="Sh" id="Build_System_Details">
           <a class="permalink" href="#Build_System_Details"
-            >Build System Details</a
-          >
+          >Build System Details</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="File_Locations">
@@ -569,8 +555,7 @@ cmake --build build</pre>
             <dt>1.</dt>
             <dd>
               Check that the file contains <b>defer</b>(<b>
-                (CMake only transforms files with defer usage)</b
-              >
+                (CMake only transforms files with defer usage)</b>
             </dd>
             <dt>2.</dt>
             <dd>
@@ -592,8 +577,7 @@ cmake --build build</pre>
             <dt>3.</dt>
             <dd>
               Force rebuild: rm -rf .deps-cache/defer-tool &amp;&amp; cmake --<b
-                >Build System</b
-              >
+              >Build System</b>
               <b>Build System</b><b></b>
             </dd>
           </dl>
@@ -622,18 +606,17 @@ cmake --build build</pre>
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_defer(_action)">
             <a class="permalink" href="#_define_defer(_action)"
-              >#define defer( action)</a
-            >
+            >#define defer( action)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/tooling/defer/defer.h</b>&gt;<b
-            ></b><b>Value:</b><b></b>
+            #include &lt;<b
+            >include/ascii-chat/tooling/defer/defer.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>
 do {                                                                            \

@@ -14,10 +14,10 @@
 #define TUI_UPDATE_BANNER_NOTIFICATION_BUFFER_SIZE 1024
 
 #include <ascii-chat/otel.h>
-#include <options/options.h>
+#include <ascii-chat/ui/buttons.h>
 #include <ascii-chat/ui/popup.h>
 #include <ascii-chat/ui/progress.h>
-#include <ascii-chat/ui/buttons.h>
+#include <options/options.h>
 /**
  * @file tui/update_banner.c
  * @brief Update available prompt screen implementation
@@ -27,30 +27,30 @@
  * info and upgrade instructions. Blocks for user input (Y/Enter or N/Esc).
  */
 
-#include <ascii-chat/tui/input.h>
-#include <ascii-chat/tui/error_popup.h>
-#include <ascii-chat/common/shutdown.h>
-#include <ascii-chat/app_callbacks.h>
-#include <ascii-chat/tui/controller.h>
-#include <ascii-chat/ui/frame_buffer.h>
-#include <ascii-chat/tui/update_banner.h>
-#include <ascii-chat/tui/splash.h>
 #include "session/display.h"
+#include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/common.h>
-#include <libplatform/terminal.h>
-#include <libplatform/keyboard.h>
-#include <libplatform/system.h>
-#include <libplatform/filesystem.h>
-#include <libplatform/thread.h>
+#include <ascii-chat/common/shutdown.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/error_popup.h>
+#include <ascii-chat/tui/input.h>
+#include <ascii-chat/tui/splash.h>
+#include <ascii-chat/tui/update_banner.h>
+#include <ascii-chat/ui/frame_buffer.h>
 #include <ascii-chat/util/display.h>
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/util/time.h>
+#include <libplatform/filesystem.h>
+#include <libplatform/keyboard.h>
 #include <libplatform/lifecycle.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
+#include <libplatform/thread.h>
 
-#include <stdio.h>
-#include <stdatomic.h>
 #include <signal.h>
+#include <stdatomic.h>
+#include <stdio.h>
 #include <string.h>
 #include <uv.h>
 
@@ -326,7 +326,8 @@ void update_banner_print_instructions(void) {
   char output[TUI_UPDATE_BANNER_OUTPUT_BUFFER_SIZE];
   int len = snprintf(output, sizeof(output),
                      "\033[0m\033[2J\033[H\033[?25h"
-                     "\nUpdated ascii-chat: %s -> %s\n\nRun ascii-chat again to start the new version.\n\n"
+                     "\nUpdated ascii-chat: %s -> %s\n\nRun ascii-chat again to start the new "
+                     "version.\n\n"
                      "Binaries for every OS with release notes on GitHub:\n%s\n\n"
                      "%s\n\n",
                      result.current_version, result.latest_version, result.release_url, colored_string(LOG_COLOR_WHITE, instructions));
@@ -360,7 +361,10 @@ bool update_banner_install_update(void) {
     exit_code = platform_execute_subprocess("brew", argv, NULL, 0, NULL, NULL);
   } else if (method == INSTALL_METHOD_SCOOP) {
     // Scoop is a PowerShell script/shim, rather than a native executable.
-    const char *argv[] = {"powershell", "-NoProfile", "-Command", "$ErrorActionPreference = 'Stop'; scoop update ascii-chat; if (!$?) { exit 1 }", NULL};
+    const char *argv[] = {"powershell", "-NoProfile", "-Command",
+                          "$ErrorActionPreference = 'Stop'; scoop update "
+                          "ascii-chat; if (!$?) { exit 1 }",
+                          NULL};
     exit_code = platform_execute_subprocess("powershell", argv, NULL, 0, NULL, NULL);
   } else if (method == INSTALL_METHOD_ARCH_AUR) {
     const char *helper = update_check_get_aur_helper();
@@ -374,7 +378,14 @@ bool update_banner_install_update(void) {
     exit_code = platform_execute_subprocess(helper, argv, NULL, 0, NULL, NULL);
   } else {
 #ifdef _WIN32
-    const char *argv[] = {"powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", "$ErrorActionPreference = 'Stop'; irm https://ascii-chat.com/install.ps1 | iex", NULL};
+    const char *argv[] = {"powershell",
+                          "-NoProfile",
+                          "-ExecutionPolicy",
+                          "Bypass",
+                          "-Command",
+                          "$ErrorActionPreference = 'Stop'; irm "
+                          "https://ascii-chat.com/install.ps1 | iex",
+                          NULL};
     exit_code = platform_execute_subprocess("powershell", argv, NULL, 0, NULL, NULL);
 #else
     const char *argv[] = {"bash", "-o", "pipefail", "-c", "curl -fsSL https://ascii-chat.com/install.sh | bash", NULL};
@@ -398,9 +409,10 @@ typedef struct {
   int64_t status;
   int signal;
   /**
-   * @brief This is the handoff point for update child result. Callers fill `exited`, `status`, `signal` before passing
-   * it on; consumers read the values during the operation and return ownership only where the member contract
-   * explicitly says they do.
+   * @brief This is the handoff point for update child result. Callers fill
+   * `exited`, `status`, `signal` before passing it on; consumers read the
+   * values during the operation and return ownership only where the member
+   * contract explicitly says they do.
    */
 } update_child_result_t;
 
@@ -412,7 +424,8 @@ static void update_child_exited(uv_process_t *process, int64_t status, int signa
   uv_close((uv_handle_t *)process, NULL);
 }
 
-// A separate process can be terminated on shutdown even while DNS or TLS is blocked.
+// A separate process can be terminated on shutdown even while DNS or TLS is
+// blocked.
 static asciichat_error_t update_check_background(update_check_result_t *result, bool *used_cache) {
   if (used_cache)
     *used_cache = false;
@@ -711,7 +724,8 @@ void update_banner_wait_for_check(void) {
     // The thread has been cancelled, but teardown must not block behind a
     // platform/network call that ignored cancellation. Detach it and let the
     // process reclaim its remaining resources at exit.
-    log_warn("Update check thread did not finish within 1s; detaching it during shutdown");
+    log_warn("Update check thread did not finish within 1s; detaching it "
+             "during shutdown");
     thread_detach(&g_update_thread);
   }
   g_update_thread_started = false;

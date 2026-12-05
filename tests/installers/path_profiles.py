@@ -7,7 +7,18 @@ Uses only the standard library; requires Bash and Zsh on PATH.
 # Apply the shared test policy before importing helpers or starting native children.
 from pathlib import Path as _TestPath
 import sys as _test_sys
-_test_sys.path.insert(0, str(next(p for p in _TestPath(__file__).resolve().parents if (p / "tests" / "_environment.py").is_file()) / "tests"))
+
+_test_sys.path.insert(
+    0,
+    str(
+        next(
+            p
+            for p in _TestPath(__file__).resolve().parents
+            if (p / "tests" / "_environment.py").is_file()
+        )
+        / "tests"
+    ),
+)
 import _environment  # noqa: F401
 
 
@@ -40,9 +51,15 @@ def run(home, bindir, replies="\ny\n", extra=None, terminal=True):
     code = "set -eu\n" + helper + '\nascii_chat_configure_path "$1"\n'
     command = [bash, "-c", code, "path-test", str(bindir)]
     if not terminal:
-        result = subprocess.run(command, env=env, stdin=subprocess.DEVNULL,
-                                capture_output=True, text=True, start_new_session=True,
-                                timeout=30)
+        result = subprocess.run(
+            command,
+            env=env,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            start_new_session=True,
+            timeout=30,
+        )
         assert result.returncode == 0, result.stderr
         return result.stdout + result.stderr
     pid, fd = pty.fork()
@@ -96,8 +113,17 @@ with tempfile.TemporaryDirectory(prefix="ascii-chat-path-") as temp:
         for shell in filter(None, (bash, shutil.which("zsh"))):
             # Re-sourcing any generated block must not duplicate PATH entries.
             result = subprocess.run(
-                [shell, "-c", '. "$1"; . "$1"; printf "%s" "$PATH"',
-                 "check", str(profile)], capture_output=True, text=True, check=True)
+                [
+                    shell,
+                    "-c",
+                    '. "$1"; . "$1"; printf "%s" "$PATH"',
+                    "check",
+                    str(profile),
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
             assert result.stdout.split(":").count(str(bindir)) == 1, result.stdout
     out = run(accepted, bindir)
     assert "[Y/n]" not in out, out
@@ -113,9 +139,13 @@ with tempfile.TemporaryDirectory(prefix="ascii-chat-path-") as temp:
 
     for configured_shell in ("bash", "zsh"):
         directory = home("configured-" + configured_shell)
-        names = (".bashrc", ".bash_profile") if configured_shell == "bash" else (".zshrc",)
+        names = (
+            (".bashrc", ".bash_profile") if configured_shell == "bash" else (".zshrc",)
+        )
         for name in names:
-            (directory / name).write_text("export PATH=" + shlex.quote(str(bindir)) + ':"$PATH"\n')
+            (directory / name).write_text(
+                "export PATH=" + shlex.quote(str(bindir)) + ':"$PATH"\n'
+            )
         originals = {p: p.read_bytes() for p in directory.iterdir()}
         out = run(directory, bindir, "n\nn\n")
         assert "for " + configured_shell + "? [Y/n]" not in out, out
@@ -125,7 +155,11 @@ with tempfile.TemporaryDirectory(prefix="ascii-chat-path-") as temp:
     (login / ".bash_login").write_text("# preserve existing login file\n")
     run(login, bindir)
     assert not (login / ".bash_profile").exists()
-    assert (login / ".bash_login").read_text().startswith("# preserve existing login file\n")
+    assert (
+        (login / ".bash_login")
+        .read_text()
+        .startswith("# preserve existing login file\n")
+    )
 
     zdot_home = home("zdot-home")
     zdot = home("zdot-config")
@@ -140,5 +174,7 @@ with tempfile.TemporaryDirectory(prefix="ascii-chat-path-") as temp:
     out = run(elevated, bindir, extra={"SUDO_USER": "test-user"})
     assert "[Y/n]" not in out and not list(elevated.iterdir())
 
-print("PASS: Bash/Zsh Y/n defaults, decline, startup PATH detection, idempotence, "
-      "quoting, login profile selection, ZDOTDIR, headless and sudo behavior")
+print(
+    "PASS: Bash/Zsh Y/n defaults, decline, startup PATH detection, idempotence, "
+    "quoting, login profile selection, ZDOTDIR, headless and sudo behavior"
+)

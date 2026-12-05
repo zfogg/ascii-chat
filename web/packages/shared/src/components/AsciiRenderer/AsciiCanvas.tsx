@@ -46,8 +46,8 @@
 
 import { forwardRef, type RefObject, useRef } from "react";
 import type { AsciiRendererHandle, AsciiRendererProps } from "./types";
-import { useInitAsciiRenderer } from "./useInitAsciiRenderer";
 import { useAsciiRendererHandle } from "./useAsciiRendererHandle";
+import { useInitAsciiRenderer } from "./useInitAsciiRenderer";
 
 const AsciiCanvas = forwardRef<AsciiRendererHandle, AsciiRendererProps>(
   function AsciiCanvas(
@@ -94,29 +94,27 @@ const AsciiCanvas = forwardRef<AsciiRendererHandle, AsciiRendererProps>(
     });
 
     // Set up imperative handle and get updateDimensions + fpsDisplayRef
-    const { updateDimensions, fpsDisplayRef, onKeyDown, reconnectAvailable } =
-      useAsciiRendererHandle({
-        ref,
-        clientLikeKind,
-        workerRendering,
-        matrixMode,
-        uiLoading:
-          splashEnabled &&
-          (uiLoading ?? (connectionState === 1 || connectionState === 2)),
-        uiMessage,
-        uiReconnect,
-        onUiAction,
-        moduleRef,
-        setupDoneRef,
-        rendererPtrRef,
-        canvasRef: canvasRef as RefObject<HTMLCanvasElement | null>,
-        resizeTimeoutRef,
-        showFps,
-        zalgo,
-        onFpsChange,
-        onDimensionsChange,
-        onRecreateRenderer: triggerRendererRecreate,
-      });
+    const { updateDimensions, fpsDisplayRef, onKeyDown, reconnectAvailable } = useAsciiRendererHandle({
+      ref,
+      clientLikeKind,
+      workerRendering,
+      matrixMode,
+      uiLoading: splashEnabled
+        && (uiLoading ?? (connectionState === 1 || connectionState === 2)),
+      uiMessage,
+      uiReconnect,
+      onUiAction,
+      moduleRef,
+      setupDoneRef,
+      rendererPtrRef,
+      canvasRef: canvasRef as RefObject<HTMLCanvasElement | null>,
+      resizeTimeoutRef,
+      showFps,
+      zalgo,
+      onFpsChange,
+      onDimensionsChange,
+      onRecreateRenderer: triggerRendererRecreate,
+    });
 
     // Provide updateDimensions to the initialization hook
     setUpdateDimensions(updateDimensions);
@@ -135,35 +133,27 @@ const AsciiCanvas = forwardRef<AsciiRendererHandle, AsciiRendererProps>(
         <canvas
           ref={canvasRef}
           tabIndex={keyboardEnabled ? 0 : -1}
-          aria-label={
-            keyboardEnabled
-              ? "ASCII terminal. Press question mark for keyboard settings."
-              : "ASCII demo"
-          }
+          aria-label={keyboardEnabled
+            ? "ASCII terminal. Press question mark for keyboard settings."
+            : "ASCII demo"}
           onKeyDown={keyboardEnabled ? onKeyDown : undefined}
-          onPointerDown={
-            keyboardEnabled ? (event) => event.currentTarget.focus() : undefined
-          }
+          onPointerDown={keyboardEnabled ? (event) => event.currentTarget.focus() : undefined}
           className="ascii-canvas max-w-full max-h-full shrink-0 object-contain"
-          style={
-            contentFit
-              ? {
-                  position: "absolute",
-                  inset: 0,
-                  width: "100%",
-                  height: "100%",
-                  objectFit: contentFit,
-                }
-              : undefined
-          }
+          style={contentFit
+            ? {
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: contentFit,
+            }
+            : undefined}
         />
         {connectionState === 4 && (
           <div
-            className={
-              uiReconnect && reconnectAvailable
-                ? "sr-only"
-                : "absolute inset-0 flex items-center justify-center bg-black/40 rounded pointer-events-none"
-            }
+            className={uiReconnect && reconnectAvailable
+              ? "sr-only"
+              : "absolute inset-0 flex items-center justify-center bg-black/40 rounded pointer-events-none"}
           >
             <div
               role="alert"

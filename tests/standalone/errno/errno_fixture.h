@@ -469,7 +469,7 @@ static inline int pending_signal_probe(void) {
 #endif
 
 static inline void diagnostic_verbosity_contract(void) {
-  CHECK(symbol_cache_init(NULL, NULL) == ASCIICHAT_OK);
+  CHECK(symbol_cache_init() == ASCIICHAT_OK);
   SET_ERRNO(ERROR_CRYPTO_AUTH, "Rejected authentication fixture");
   asciichat_error_context_t context;
   CHECK(HAS_ERRNO(&context));

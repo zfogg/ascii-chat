@@ -1,17 +1,17 @@
 import { Heading } from "@ascii-chat/shared/components";
 import { SITES } from "@ascii-chat/shared/utils";
 import { useEffect } from "react";
-import { Footer, TrackedLink, AsciiChatHead } from "../../components";
-import { setBreadcrumbSchema, useScrollToHash } from "../../utils";
-import { pageMetadata } from "../../metadata";
+import { AsciiChatHead, Footer, TrackedLink } from "../../components";
 import {
-  ImportantNotesSection,
   ColorControlSection,
-  TerminalDimensionsSection,
-  UnicodeTextSection,
   DebuggingDetectionSection,
+  ImportantNotesSection,
+  TerminalDimensionsSection,
   TipsTricksSection,
+  UnicodeTextSection,
 } from "../../components/docs/terminal";
+import { pageMetadata } from "../../metadata";
+import { setBreadcrumbSchema, useScrollToHash } from "../../utils";
 
 export default function Terminal() {
   useScrollToHash(100);
@@ -50,8 +50,7 @@ export default function Terminal() {
             </Heading>
 
             <p className="docs-paragraph">
-              For render modes, ASCII palettes, color filters, animations,
-              framerate, and video transforms, see the{" "}
+              For render modes, ASCII palettes, color filters, animations, framerate, and video transforms, see the{" "}
               <TrackedLink
                 to="/docs/display"
                 label="display docs"

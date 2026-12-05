@@ -41,8 +41,7 @@ class PcmPlaybackProcessor extends AudioWorkletProcessor {
       for (let i = skip; i < frames; i++) {
         const index = (this.read + this.count) % this.channels[0].length;
         this.channels[0][index] = samples[i * channels];
-        this.channels[1][index] =
-          samples[i * channels + (channels === 2 ? 1 : 0)];
+        this.channels[1][index] = samples[i * channels + (channels === 2 ? 1 : 0)];
         this.count++;
       }
     };
@@ -55,8 +54,9 @@ class PcmPlaybackProcessor extends AudioWorkletProcessor {
       if (this.count < sampleRate * 0.06) {
         for (let i = 0; i < output[0].length; i++) {
           const gain = Math.max(0, --this.fadeOut / 64);
-          for (let channel = 0; channel < output.length; channel++)
+          for (let channel = 0; channel < output.length; channel++) {
             output[channel][i] = this.last[channel] * gain;
+          }
         }
         this.fadeOut = Math.max(0, this.fadeOut);
         return true;
@@ -70,8 +70,9 @@ class PcmPlaybackProcessor extends AudioWorkletProcessor {
         this.fadeOut = 64;
         for (let j = i; j < output[0].length; j++) {
           const gain = Math.max(0, --this.fadeOut / 64);
-          for (let channel = 0; channel < output.length; channel++)
+          for (let channel = 0; channel < output.length; channel++) {
             output[channel][j] = this.last[channel] * gain;
+          }
         }
         this.fadeOut = Math.max(0, this.fadeOut);
         this.started = false;

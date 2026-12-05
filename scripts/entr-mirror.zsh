@@ -14,5 +14,4 @@ pkill -9 -x "ascii-chat" || true
 sleep 0.5
 
 find src lib include | entr -rdnc bash -c \
-  "cmake --build build --target ascii-chat && ./build/bin/ascii-chat --log-level debug mirror $@"
-
+	"cmake --build build --target ascii-chat && ./build/bin/ascii-chat --log-level debug mirror $@"

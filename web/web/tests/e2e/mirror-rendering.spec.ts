@@ -5,7 +5,7 @@
  * depending on a host camera device.
  */
 
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { expectMeaningful60Fps } from "./server-fixture";
 
 const MIRROR_URL = "http://localhost:3000/mirror?test";
@@ -25,9 +25,7 @@ async function ensureMirrorRunning(page: import("@playwright/test").Page) {
 }
 
 test.describe("Mirror Page Rendering", () => {
-  test("should render ASCII art in truecolor when the mirror starts", async ({
-    page,
-  }) => {
+  test("should render ASCII art in truecolor when the mirror starts", async ({ page }) => {
     test.setTimeout(TEST_TIMEOUT);
     await page.goto(MIRROR_URL);
 
@@ -39,12 +37,12 @@ test.describe("Mirror Page Rendering", () => {
     });
 
     // Default color mode should be truecolor - verify via Settings panel
-    await page.click('button:text("Settings")');
+    await page.click("button:text(\"Settings\")");
     const colorModeSelect = page
       .locator("select")
-      .filter({ has: page.locator('option[value="truecolor"]') });
+      .filter({ has: page.locator("option[value=\"truecolor\"]") });
     await expect(colorModeSelect).toHaveValue("truecolor");
-    await page.click('button:text("Settings")');
+    await page.click("button:text(\"Settings\")");
 
     await ensureMirrorRunning(page);
 
@@ -68,10 +66,10 @@ test.describe("Mirror Page Rendering", () => {
         let count = 0;
         for (let index = 0; index < pixels.length; index += 4) {
           if (
-            pixels[index + 3]! > 0 &&
-            (pixels[index]! > 8 ||
-              pixels[index + 1]! > 8 ||
-              pixels[index + 2]! > 8)
+            pixels[index + 3]! > 0
+            && (pixels[index]! > 8
+              || pixels[index + 1]! > 8
+              || pixels[index + 2]! > 8)
           ) {
             count++;
           }
@@ -97,12 +95,12 @@ test.describe("Mirror Page Rendering", () => {
     await expectMeaningful60Fps(page, "mirror", 3_000);
 
     // Stop
-    await page.click('button:text("Stop")');
+    await page.click("button:text(\"Stop\")");
 
     // Start Webcam button should reappear
-    await expect(page.locator('button:text("Start Webcam")')).toBeVisible();
+    await expect(page.locator("button:text(\"Start Webcam\")")).toBeVisible();
 
     // Stop button should be gone
-    await expect(page.locator('button:text("Stop")')).not.toBeVisible();
+    await expect(page.locator("button:text(\"Stop\")")).not.toBeVisible();
   });
 });

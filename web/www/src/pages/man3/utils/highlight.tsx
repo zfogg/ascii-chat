@@ -99,7 +99,7 @@ export function highlightMatchesInHTML(html: string, query: string) {
     // Wrap matches with highlight span but preserve existing span classes
     return html.replace(
       regex,
-      '<span class="bg-yellow-900/50 text-yellow-200">$1</span>',
+      "<span class=\"bg-yellow-900/50 text-yellow-200\">$1</span>",
     );
   } catch (error) {
     console.debug(

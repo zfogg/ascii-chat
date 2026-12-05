@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { native, peerArgs, until, delay, directory } from "./run-handoff.mjs";
+import { delay, directory, native, peerArgs, until } from "./run-handoff.mjs";
 
 const losses = Number(process.env.HANDOFF_NATIVE_LOSSES || 3);
 const dwell = Number(process.env.HANDOFF_DWELL_MS || 30000);
@@ -73,8 +73,8 @@ try {
     live.push(p);
     await until(
       () =>
-        audio(p.read()).some((a) => a.blocks >= 25) &&
-        /Discovery decoded video: frames=25/.test(p.read()),
+        audio(p.read()).some((a) => a.blocks >= 25)
+        && /Discovery decoded video: frames=25/.test(p.read()),
       30000,
       "native decoded remote audio and rendered media",
     );
@@ -106,11 +106,10 @@ try {
     await Promise.all(
       live.map((p) =>
         until(
-          () =>
-            /Committed successor/.test(p.read().slice(before.get(p).offset)),
+          () => /Committed successor/.test(p.read().slice(before.get(p).offset)),
           30000,
           "native successor commit",
-        ),
+        )
       ),
     );
     await until(
@@ -131,8 +130,8 @@ try {
               const active = resumed.lastIndexOf("Discovery state: ACTIVE");
               const fresh = active < 0 ? "" : resumed.slice(active);
               return (
-                /Discovery decoded video: frames=25/.test(fresh) &&
-                audio(fresh).some((a) => a.blocks >= 25)
+                /Discovery decoded video: frames=25/.test(fresh)
+                && audio(fresh).some((a) => a.blocks >= 25)
               );
             },
             30000,
@@ -151,8 +150,7 @@ try {
             participant: p.identity,
             before: before.get(p).audio,
             firstAfter: first,
-            interruptionUpperBoundMs:
-              (first.atNs - before.get(p).audio.atNs) / 1e6,
+            interruptionUpperBoundMs: (first.atNs - before.get(p).audio.atNs) / 1e6,
             recoveryObservedMs: Date.now() - killedAt,
             after: audio(fresh).at(-1),
           };
@@ -168,8 +166,8 @@ try {
       live.push(replacement);
       await until(
         () =>
-          audio(replacement.read()).some((a) => a.blocks >= 25) &&
-          /Discovery decoded video: frames=25/.test(replacement.read()),
+          audio(replacement.read()).some((a) => a.blocks >= 25)
+          && /Discovery decoded video: frames=25/.test(replacement.read()),
         30000,
         "replacement native media",
       );
@@ -190,7 +188,8 @@ try {
     path.join(directory, "native-audio-direct-result.json"),
     JSON.stringify(result, null, 2),
   );
-  for (const p of processes)
+  for (const p of processes) {
     if (p.child.exitCode === null) p.child.kill("SIGKILL");
+  }
   console.log(JSON.stringify(result));
 }

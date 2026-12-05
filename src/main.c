@@ -3,9 +3,9 @@
 #define MAIN_LOG_OUT_BUFFER_SIZE 64
 #define MAIN_JSON_FILENAME_BUFFER_SIZE 256
 
-#include <ascii-chat/otel.h>
-#include <ascii-chat/debug/stats.h>
 #include <ascii-chat/debug/errno.h>
+#include <ascii-chat/debug/stats.h>
+#include <ascii-chat/otel.h>
 #include <ascii-chat/stats/runtime.h>
 /**
  * @file main.c
@@ -29,27 +29,27 @@
  * Test: Running macOS builds with WebRTC Threads fix
  */
 
-#include <ascii-chat/video/ascii/simd/dispatch.h>
 #include <ascii-chat/tui/notice.h>
+#include <ascii-chat/video/ascii/simd/dispatch.h>
 
 #include <ascii-chat/tui/controller.h>
+#include <signal.h>
+#include <stdbool.h>
 #include <stdio.h>
-#include <unistd.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
-#include <signal.h>
+#include <unistd.h>
 
 // Mode-specific entry points
-#include "server/main.h"
-#include "client/main.h"
-#include "mirror/main.h"
-#include "mcp-server/mcp.h"
 #include "api-server/main.h"
-#include <options/registry/core.h>
+#include "client/main.h"
 #include "discovery-service/main.h"
 #include "discovery/main.h"
+#include "mcp-server/mcp.h"
+#include "mirror/main.h"
+#include "server/main.h"
 #include <ascii-chat/discovery/session.h>
+#include <options/registry/core.h>
 
 // Global exit API (exported in main.h)
 #include "main.h"
@@ -65,49 +65,47 @@
 #include <ascii-chat/tui/keyboard_help.h>
 
 // Utilities
-#include <ascii-chat/util/utf8.h>
 #include <ascii-chat/util/env.h>
-#include <ascii-chat/util/time.h>
 #include <ascii-chat/util/string.h>
+#include <ascii-chat/util/time.h>
+#include <ascii-chat/util/utf8.h>
 #include <libplatform/util/string.h>
 
 // Common headers for version info and initialization
-#include <libplatform/atomic.h>
 #include <ascii-chat/common.h>
-#include <libplatform/systemd.h>
 #include <ascii-chat/debug/coverage.h>
-#include <ascii-chat/version.h>
-#include <options/options.h>
-#include <libplatform/system.h>
-#include <libplatform/thread.h>
 #include <ascii-chat/debug/named.h>
-#include <options/common.h>
-#include <options/rcu.h>
-#include <options/actions.h>
-#include <options/colorscheme.h>
-#include <ascii-chat/log/log.h>
-#include <ascii-chat/log/json.h>
 #include <ascii-chat/log/grep.h>
-#include <libplatform/terminal.h>
-#include <libplatform/question.h>
-#include <libplatform/process.h>
-#include <ascii-chat/util/path.h>
-#include <ascii-chat/util/pcre2.h>
-#include <options/colorscheme.h>
+#include <ascii-chat/log/json.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/network/update_checker.h>
-#include <ascii-chat/tui/update_banner.h>
-#include <ascii-chat/tui/splash.h>
 #include <ascii-chat/tui/input.h>
 #include <ascii-chat/tui/prompt.h>
+#include <ascii-chat/tui/splash.h>
+#include <ascii-chat/tui/update_banner.h>
+#include <ascii-chat/util/path.h>
+#include <ascii-chat/util/pcre2.h>
+#include <ascii-chat/version.h>
+#include <libplatform/atomic.h>
+#include <libplatform/process.h>
+#include <libplatform/question.h>
+#include <libplatform/system.h>
+#include <libplatform/systemd.h>
+#include <libplatform/terminal.h>
 #include <libplatform/thread.h>
+#include <options/actions.h>
+#include <options/colorscheme.h>
+#include <options/common.h>
+#include <options/options.h>
+#include <options/rcu.h>
 
 #ifndef NDEBUG
 #include <ascii-chat/asciichat_errno.h>
-#include <ascii-chat/debug/sync.h>
-#include <ascii-chat/debug/named.h>
 #include <ascii-chat/debug/atomic.h>
-#include <ascii-chat/debug/memory.h>
 #include <ascii-chat/debug/backtrace.h>
+#include <ascii-chat/debug/memory.h>
+#include <ascii-chat/debug/named.h>
+#include <ascii-chat/debug/sync.h>
 #endif
 
 #ifndef _WIN32
@@ -116,7 +114,8 @@
 
 /* ============================================================================
  * Constants and Configuration
- * ============================================================================ */
+ * ============================================================================
+ */
 
 #define APP_NAME "ascii-chat"
 #define VERSION ASCII_CHAT_VERSION_FULL
@@ -131,7 +130,8 @@ static void app_question_usage(const char *kind, const char *result) {
 
 /* ============================================================================
  * Default Log File Path Determination
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Get the mode-specific log filename
@@ -222,7 +222,8 @@ static void generate_default_log_path(asciichat_mode_t mode, char *buf, size_t b
 
 /* ============================================================================
  * Global Application Exit State (Centralized Signal Handling)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /** Global flag indicating application should exit (used by all modes) */
 atomic_t g_should_exit ATOMIC_INIT_AUTO(g_should_exit);
@@ -248,7 +249,8 @@ static void (*g_interrupt_callback)(void) = NULL;
 
 /* ============================================================================
  * Global Exit API Implementation (from main.h)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 bool should_exit(void) {
   return atomic_load_bool(&g_should_exit);
@@ -257,11 +259,11 @@ bool should_exit(void) {
 void signal_exit(void) {
   // Note: This function may be called from a signal handler context where
   // other threads may hold mutex locks. We avoid log_console() here to prevent
-  // deadlock (render loop holds terminal lock, signal handler can't acquire it).
-  // The shutdown will be logged by normal thread context later.
-  // Ctrl-C can arrive through both the console-control handler and the
-  // terminal input path.  Only the first request may run the shutdown
-  // callback; running it twice races teardown and can leave the process stuck.
+  // deadlock (render loop holds terminal lock, signal handler can't acquire
+  // it). The shutdown will be logged by normal thread context later. Ctrl-C can
+  // arrive through both the console-control handler and the terminal input
+  // path.  Only the first request may run the shutdown callback; running it
+  // twice races teardown and can leave the process stuck.
   if (atomic_exchange_bool(&g_should_exit, true))
     return;
   log_info("Shutdown signal received");
@@ -280,7 +282,8 @@ void set_interrupt_callback(void (*cb)(void)) {
 
 /* ============================================================================
  * Signal Handlers
- * ============================================================================ */
+ * ============================================================================
+ */
 
 #ifndef _WIN32
 /**
@@ -306,7 +309,8 @@ static void handle_sigterm(int sig) {
   }
   if (sig == SIGHUP)
     platform_systemd_notify_reloading();
-  // log_console() is async-signal-safe - uses atomic ops and platform_write_all()
+  // log_console() is async-signal-safe - uses atomic ops and
+  // platform_write_all()
   log_console(LOG_INFO, log_out);
 
 #ifndef NDEBUG
@@ -329,8 +333,10 @@ static void windows_sigint_handler(int sig) {
 
 /**
  * Console Ctrl+C handler (called from signal dispatcher on all platforms)
- * - If help screen is active: set atomic flag to close help (render loop handles actual close)
- * - If help screen is inactive: initiate shutdown (double Ctrl+C forces immediate exit)
+ * - If help screen is active: set atomic flag to close help (render loop
+ * handles actual close)
+ * - If help screen is inactive: initiate shutdown (double Ctrl+C forces
+ * immediate exit)
  */
 static bool console_ctrl_handler(console_ctrl_event_t event) {
   if (event != CONSOLE_CTRL_C && event != CONSOLE_CTRL_BREAK && event != CONSOLE_CLOSE) {
@@ -376,12 +382,14 @@ static bool console_ctrl_handler(console_ctrl_event_t event) {
 
 /* ============================================================================
  * Debug Signal Handlers (all modes)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 #ifndef NDEBUG
 #ifndef _WIN32
 /**
- * @brief Common SIGUSR1 handler - triggers synchronization debugging output in all modes
+ * @brief Common SIGUSR1 handler - triggers synchronization debugging output in
+ * all modes
  * @param sig The signal number (unused, required by signal handler signature)
  */
 static void common_handle_sigusr1(int sig) {
@@ -392,7 +400,8 @@ static void common_handle_sigusr1(int sig) {
 }
 
 /**
- * @brief Common SIGUSR2 handler - requests a deferred memory report in all modes
+ * @brief Common SIGUSR2 handler - requests a deferred memory report in all
+ * modes
  * @param sig The signal number (unused, required by signal handler signature)
  */
 static void common_handle_sigusr2(int sig) {
@@ -413,7 +422,8 @@ void setup_signal_handlers(void) {
 
 #ifdef _WIN32
   /* Keep a CRT fallback for consoles that deliver Ctrl-C as SIGINT rather
-   * than invoking the process console handler (notably private test consoles). */
+   * than invoking the process console handler (notably private test consoles).
+   */
   signal(SIGINT, windows_sigint_handler);
 #ifdef SIGBREAK
   signal(SIGBREAK, windows_sigint_handler);
@@ -434,7 +444,8 @@ void setup_signal_handlers(void) {
 
 /* ============================================================================
  * Mode Registration Table
- * ============================================================================ */
+ * ============================================================================
+ */
 
 typedef int (*mode_entry_point_t)(void);
 
@@ -472,10 +483,12 @@ static const mode_descriptor_t g_mode_table[] = {
 
 /* ============================================================================
  * Help and Usage Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static void print_usage(asciichat_mode_t mode) {
-  // Use the new usage() function from common.c which handles mode-specific help properly
+  // Use the new usage() function from common.c which handles mode-specific help
+  // properly
   usage(stdout, mode);
 }
 
@@ -489,8 +502,9 @@ static const mode_descriptor_t g_discovery_mode = {
 /**
  * @brief Mode lookup table for O(1) mode dispatch (direct indexing)
  *
- * Maps asciichat_mode_t enum values directly to mode descriptors for fast lookup.
- * This eliminates the O(n) loop+switch pattern in the previous implementation.
+ * Maps asciichat_mode_t enum values directly to mode descriptors for fast
+ * lookup. This eliminates the O(n) loop+switch pattern in the previous
+ * implementation.
  *
  * Must match the order of asciichat_mode_t enum in options.h:
  * - MODE_SERVER = 0
@@ -532,7 +546,8 @@ static const mode_descriptor_t *find_mode(asciichat_mode_t mode) {
 
 /* ============================================================================
  * Helper Functions for Post-Options Processing
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static void on_exit_show_cursor(void) {
   if (shutdown_is_requested())
@@ -543,7 +558,8 @@ static void on_exit_show_cursor(void) {
 
 /* ============================================================================
  * Main Entry Point
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static int run_application(int argc, char *argv[]) {
   // Configure the console before --help or any early option error can emit
@@ -558,19 +574,22 @@ static int run_application(int argc, char *argv[]) {
     return 1;
   }
 
-  // Initialize the named registry for debugging (allows --debug-state to show registered synchronization primitives)
+  // Initialize the named registry for debugging (allows --debug-state to show
+  // registered synchronization primitives)
 #ifndef NDEBUG
   named_init();
   // Initialize atomic operations debug tracking
   debug_atomic_init();
-  // Register global atomics with descriptive names for debug sync state monitoring
+  // Register global atomics with descriptive names for debug sync state
+  // monitoring
   REGISTER_GLOBAL_ATOMICS();
-  // Static atomics are now auto-registered via ATOMIC_INIT_AUTO macro at definition time
-  // Register all packet types from the packet_type_t enum
+  // Static atomics are now auto-registered via ATOMIC_INIT_AUTO macro at
+  // definition time Register all packet types from the packet_type_t enum
   named_registry_register_packet_types();
 #endif
 
-  // Register the main thread IMMEDIATELY after named_init() to ensure it's available for all subsequent allocations
+  // Register the main thread IMMEDIATELY after named_init() to ensure it's
+  // available for all subsequent allocations
 #ifndef NDEBUG
 #ifdef _WIN32
   NAMED_REGISTER_THREAD(GetCurrentThread(), "main", NULL);
@@ -581,7 +600,8 @@ static int run_application(int argc, char *argv[]) {
   debug_stats_set_main_thread_id();
 #endif
 
-  // Preserve arguments before environment consumers or option parsing retain pointers.
+  // Preserve arguments before environment consumers or option parsing retain
+  // pointers.
   asciichat_errno_scope_t title_init_scope = errno_scope_begin();
   static const platform_application_config_t platform_config = {
       .name = "ascii-chat",
@@ -589,7 +609,8 @@ static int run_application(int argc, char *argv[]) {
       .data_directory = "ascii-chat",
   };
   // Register the application identity before options_init() so libplatform's
-  // automatic config search uses %APPDATA%\\ascii-chat, not its generic default.
+  // automatic config search uses %APPDATA%\\ascii-chat, not its generic
+  // default.
   (void)platform_set_application_config(&platform_config);
 #ifdef _WIN32
   if (windows_service_is_active()) {
@@ -614,7 +635,8 @@ static int run_application(int argc, char *argv[]) {
   g_argv = argv;
   (void)atexit(platform_process_title_destroy);
 
-  // Determine the first positional argument without mistaking an option value for a mode.
+  // Determine the first positional argument without mistaking an option value
+  // for a mode.
   registry_init_size();
   bool mcp_mode_early = false;
   for (int i = 1; i < argc; ++i) {
@@ -640,7 +662,8 @@ static int run_application(int argc, char *argv[]) {
     if (!strcmp(argv[i], "--help") || !strcmp(argv[i], "-h"))
       help_requested = true;
   mcp_mode_early = mcp_mode_early && !help_requested && !windows_service_is_active();
-  // Reserve stdout even in HTTP mode: configuration can select the transport later.
+  // Reserve stdout even in HTTP mode: configuration can select the transport
+  // later.
   if (mcp_mode_early && mcp_stdio_reserve() != ASCIICHAT_OK)
     return ERROR_FILE_OPERATION;
   bool mcp_stdio = mcp_mode_early;
@@ -650,7 +673,8 @@ static int run_application(int argc, char *argv[]) {
     (void)ui_controller_write(STDOUT_FILENO, "\033[?25h", 6);
 
   // VERY FIRST: Scan for --color BEFORE ANY logging initialization
-  // This sets global flags that persist through cleanup, enabling --color to force colors
+  // This sets global flags that persist through cleanup, enabling --color to
+  // force colors
   for (int i = 1; i < argc; i++) {
     if (strcmp(argv[i], "--color") == 0 || strcmp(argv[i], "--color=true") == 0) {
       g_color_flag_passed = true;
@@ -671,7 +695,8 @@ static int run_application(int argc, char *argv[]) {
       const char *pattern = argv[i + 1];
       asciichat_error_t filter_result = grep_init(pattern);
       if (filter_result != ASCIICHAT_OK) {
-        log_error("Invalid --grep pattern or invalid flags: \"%s\" - use /pattern/flags format (e.g., \"/query/ig\" or "
+        log_error("Invalid --grep pattern or invalid flags: \"%s\" - use "
+                  "/pattern/flags format (e.g., \"/query/ig\" or "
                   "\"/literal/F\")",
                   pattern);
         return 1;
@@ -681,7 +706,8 @@ static int run_application(int argc, char *argv[]) {
   }
 
   // Detect terminal capabilities early so colored help output works
-  // Logging will be initialized by asciichat_shared_init() before options_init()
+  // Logging will be initialized by asciichat_shared_init() before
+  // options_init()
   log_redetect_terminal_capabilities();
   terminal_capabilities_t caps;
   detect_terminal_capabilities_into(options_terminal_settings(), &caps);
@@ -695,8 +721,8 @@ static int run_application(int argc, char *argv[]) {
   }
 #endif
 
-  // Load color scheme early (from config files and CLI) before logging initialization
-  // This allows logging to use the correct colors from the start
+  // Load color scheme early (from config files and CLI) before logging
+  // initialization This allows logging to use the correct colors from the start
   options_colorscheme_init_early(argc, (const char *const *)argv);
 
   // Parse --color-scheme from argv early to set logging colors for help output
@@ -708,7 +734,8 @@ static int run_application(int argc, char *argv[]) {
     }
   }
 
-  // Load and apply colorscheme to logging BEFORE options_init() so help gets colors
+  // Load and apply colorscheme to logging BEFORE options_init() so help gets
+  // colors
   color_scheme_t scheme;
   if (colorscheme_load_builtin(colorscheme_name, &scheme) == ASCIICHAT_OK) {
     log_set_color_scheme(&scheme);
@@ -767,7 +794,8 @@ static int run_application(int argc, char *argv[]) {
   }
 
   // EARLY PARSE: Determine mode from argv to know if this is client-like mode
-  // The first positional argument (after options) is the mode: client, server, mirror, discovery, acds
+  // The first positional argument (after options) is the mode: client, server,
+  // mirror, discovery, acds
   bool is_client_like_mode = false;
   if (mode_position > 0) {
     const char *first_arg = argv[mode_position];
@@ -833,8 +861,8 @@ static int run_application(int argc, char *argv[]) {
   }
 
   // EARLY PARSE: Extract log template from argv (--log-template)
-  // Note: This is for format templates, different from --log-format which is the output format
-  // Binary-level options must appear BEFORE the mode
+  // Note: This is for format templates, different from --log-format which is
+  // the output format Binary-level options must appear BEFORE the mode
   const char *early_log_template = NULL;
   bool early_log_template_console_only = false;
   for (int i = 1; i < max_search - 1; i++) {
@@ -873,9 +901,9 @@ static int run_application(int argc, char *argv[]) {
   }
 
   // Initialize shared subsystems BEFORE options_init()
-  // This ensures options parsing can use properly configured logging with colors
-  // If JSON format is requested, don't write text logs to file
-  // All logs will be JSON formatted later once options_init() runs
+  // This ensures options parsing can use properly configured logging with
+  // colors If JSON format is requested, don't write text logs to file All logs
+  // will be JSON formatted later once options_init() runs
   const char *early_log_file = early_json_format ? NULL : log_file;
   asciichat_error_t init_result = asciichat_shared_init(early_log_file, is_client_like_mode, early_quiet_output);
   if (init_result != ASCIICHAT_OK) {
@@ -891,8 +919,9 @@ static int run_application(int argc, char *argv[]) {
   // Ctrl-C during that window must still enter the coordinated shutdown path.
   setup_signal_handlers();
 
-  // Route logs to stderr if stdout is piped (MUST happen early, before options_init logs)
-  // This keeps stdout clean for data output (e.g., --snapshot mode piped to file)
+  // Route logs to stderr if stdout is piped (MUST happen early, before
+  // options_init logs) This keeps stdout clean for data output (e.g.,
+  // --snapshot mode piped to file)
   if (terminal_should_force_stderr()) {
     log_set_force_stderr(true);
   }
@@ -953,7 +982,8 @@ static int run_application(int argc, char *argv[]) {
   bool use_json_logging = GET_OPTION(json);
 
   // Determine the log filename
-  // Check if user explicitly passed --log-file (not just the mode-specific default from options_init)
+  // Check if user explicitly passed --log-file (not just the mode-specific
+  // default from options_init)
   bool user_specified_log_file = false;
   for (int i = 1; i < argc - 1; i++) {
     if (strcmp(argv[i], "--log-file") == 0 || strcmp(argv[i], "-L") == 0) {
@@ -992,11 +1022,13 @@ static int run_application(int argc, char *argv[]) {
     // We'll set up JSON output separately below
     // Note: log_init() was already called in asciichat_shared_init()
   } else {
-    // Text logging mode: use the file from options (which is mode-specific default or user-specified)
-    // Note: log_init() was already called in asciichat_shared_init()
+    // Text logging mode: use the file from options (which is mode-specific
+    // default or user-specified) Note: log_init() was already called in
+    // asciichat_shared_init()
   }
 
-  // Apply custom log template if specified (use early parsed value if available, otherwise use options)
+  // Apply custom log template if specified (use early parsed value if
+  // available, otherwise use options)
   const char *final_format = early_log_template ? early_log_template : GET_OPTION(log_template);
   bool final_format_console_only = early_log_template ? early_log_template_console_only : GET_OPTION(log_format_console_only);
   if (final_format && final_format[0] != '\0') {
@@ -1009,7 +1041,8 @@ static int run_application(int argc, char *argv[]) {
   // Configure JSON output if requested
   if (use_json_logging) {
     // Close the text sink before truncating the destination for JSON records.
-    // The two descriptors must not write different formats at independent offsets.
+    // The two descriptors must not write different formats at independent
+    // offsets.
     log_disable_file_output();
     int json_fd = platform_open("main_log_file", final_log_file, O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
     if (json_fd >= 0) {
@@ -1022,7 +1055,8 @@ static int run_application(int argc, char *argv[]) {
   }
 
   // Initialize colors now that logging is fully initialized
-  // This must happen after log_init() since log_init_colors() checks if g_log.initialized
+  // This must happen after log_init() since log_init_colors() checks if
+  // g_log.initialized
   log_init_colors();
   log_debug("SIMD luminance backend: %s", simd_backend()->name);
 
@@ -1048,8 +1082,9 @@ static int run_application(int argc, char *argv[]) {
   log_truncate_if_large();
   fflush(stderr);
 
-  // Handle --help and --version (these are detected and flagged by options_init)
-  // Terminal capabilities already initialized before options_init() at startup
+  // Handle --help and --version (these are detected and flagged by
+  // options_init) Terminal capabilities already initialized before
+  // options_init() at startup
   if (opts->help) {
     log_set_terminal_output(true);
     print_usage(opts->detected_mode);
@@ -1072,18 +1107,21 @@ static int run_application(int argc, char *argv[]) {
   }
 #endif
 
-  // For server mode with status screen: disable terminal output only if interactive
-  // In non-interactive mode (piped output), logs go to stdout/stderr normally
-  // The status screen (when shown) will capture and display logs in its buffer instead
+  // For server mode with status screen: disable terminal output only if
+  // interactive In non-interactive mode (piped output), logs go to
+  // stdout/stderr normally The status screen (when shown) will capture and
+  // display logs in its buffer instead
   if (opts->detected_mode == MODE_SERVER && opts->status_screen && terminal_is_interactive()) {
     log_set_terminal_output(false);
   }
 
   log_dev("Logging initialized to %s", final_log_file);
 
-  // Note: We do NOT auto-disable colors when stdout appears to be piped, because:
+  // Note: We do NOT auto-disable colors when stdout appears to be piped,
+  // because:
   // 1. Tools like ripgrep can display ANSI colors when piped
-  // 2. Sandboxed/containerized environments may report false positives for isatty()
+  // 2. Sandboxed/containerized environments may report false positives for
+  // isatty()
   // 3. Users can explicitly disable colors with --color=false if needed
   // Color behavior is now fully controlled by --color and --color-mode options.
 
@@ -1156,10 +1194,12 @@ static int run_application(int argc, char *argv[]) {
   };
   platform_question_set_callbacks(&question_callbacks);
 
-  // Register shutdown callback so splash thread and other code can check for exit
+  // Register shutdown callback so splash thread and other code can check for
+  // exit
   shutdown_register_callback((shutdown_check_fn)should_exit);
 
-  // Diagnostic monitoring is Debug-only; error storage is available in every build.
+  // Diagnostic monitoring is Debug-only; error storage is available in every
+  // build.
 #ifndef NDEBUG
   uint64_t sync_state_delay_ns = 0;
   uint64_t debug_backtrace_delay_ns = 0;

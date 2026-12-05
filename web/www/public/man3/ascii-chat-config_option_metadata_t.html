@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>config_option_metadata_t(3)</title>
   </head>
@@ -88,8 +88,7 @@
             const char * <b>toml_key</b>
             <br />
             TOML key path (e.g., <i>network.port&quot;,</i>client.address<i
-              >).</i
-            >
+            >).</i>
             const char *
             <b>cli_flag</b>
             <br />
@@ -103,8 +102,7 @@
             Where this option can appear. const char * <b>category</b>
             <br />
             Category name (e.g., <i>network&quot;,</i>client<i>,</i>audio<i
-              >).</i
-            >
+            >).</i>
             size_t
             <b>field_offset</b>
             <br />
@@ -137,8 +135,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Option metadata for config file parsing.</p>
         <p class="Pp">
@@ -150,16 +147,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
           <a class="permalink" href="#Field_Documentation"
-            >Field Documentation</a
-          >
+          >Field Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="const_char*_config_option_metadata_t::category">
             <a
               class="permalink"
               href="#const_char*_config_option_metadata_t::category"
-              >const char* config_option_metadata_t::category</a
-            >
+            >const char* config_option_metadata_t::category</a>
           </h2>
           <p class="Pp">
             Category name (e.g., &quot;network&quot;, &quot;client&quot;,
@@ -178,8 +173,7 @@
             <a
               class="permalink"
               href="#const_char*_config_option_metadata_t::cli_flag"
-              >const char* config_option_metadata_t::cli_flag</a
-            >
+            >const char* config_option_metadata_t::cli_flag</a>
           </h2>
           <p class="Pp">
             CLI flag name (e.g., &quot;--port&quot;) or NULL if no CLI flag.
@@ -194,10 +188,9 @@
         <section class="Ss">
           <h2 class="Ss" id="union_">
             <a class="permalink" href="#union_"
-              >union
+            >union
               <b>config_option_metadata_t::[union].constraints</b>
-              config_option_metadata_t::constraints</a
-            >
+              config_option_metadata_t::constraints</a>
           </h2>
           <p class="Pp">
             Referenced by <b>config_schema_build_from_configs()</b>.
@@ -220,8 +213,7 @@
             <a
               class="permalink"
               href="#const_char*_config_option_metadata_t::description"
-              >const char* config_option_metadata_t::description</a
-            >
+            >const char* config_option_metadata_t::description</a>
           </h2>
           <p class="Pp">Description for docs/help generation.</p>
           <p class="Pp">
@@ -237,8 +229,7 @@
             <a
               class="permalink"
               href="#size_t_config_option_metadata_t::field_offset"
-              >size_t config_option_metadata_t::field_offset</a
-            >
+            >size_t config_option_metadata_t::field_offset</a>
           </h2>
           <p class="Pp">offsetof(options_t, field) - where to store value</p>
           <p class="Pp">
@@ -254,8 +245,7 @@
             <a
               class="permalink"
               href="#size_t_config_option_metadata_t::field_size"
-              >size_t config_option_metadata_t::field_size</a
-            >
+            >size_t config_option_metadata_t::field_size</a>
           </h2>
           <p class="Pp">Size of field in <b>options_t</b>.</p>
           <p class="Pp">
@@ -287,11 +277,9 @@
             <a
               class="permalink"
               href="#const_void_*(*)_config_option_metadata_t::mode_default_getter("
-              >const void *(*) config_option_metadata_t::mode_default_getter(<b
-                >asciichat_mode_t</b
-              >
-              mode)</a
-            >
+            >const void *(*) config_option_metadata_t::mode_default_getter(<b
+              >asciichat_mode_t</b>
+              mode)</a>
           </h2>
           <p class="Pp">
             Get mode-specific default value (NULL if not mode-aware).
@@ -322,8 +310,7 @@
             <a
               class="permalink"
               href="#const_char*_config_option_metadata_t::toml_key"
-              >const char* config_option_metadata_t::toml_key</a
-            >
+            >const char* config_option_metadata_t::toml_key</a>
           </h2>
           <p class="Pp">
             TOML key path (e.g., &quot;network.port&quot;,

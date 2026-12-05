@@ -8,29 +8,29 @@
 #define CRYPTO_GPG_OPENPGP_PASSPHRASE_BUFFER_SIZE 512
 #define CRYPTO_GPG_OPENPGP_FPR_OUTPUT_BUFFER_SIZE 4096
 
-#include <recast/defer.h>
-#include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/crypto/gpg/openpgp.h>
-#include <ascii-chat/crypto/gpg/homedir.h>
-#include <ascii-chat/common.h>
 #include <ascii-chat/asciichat_errno.h>
-#include <ascii-chat/log/log.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/crypto/gpg/homedir.h>
+#include <ascii-chat/crypto/gpg/openpgp.h>
+#include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/log/io.h>
-#include <libplatform/question.h>
+#include <ascii-chat/log/log.h>
 #include <libplatform/compiler.h>
+#include <libplatform/filesystem.h>
+#include <libplatform/question.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <libplatform/filesystem.h>
-#include <string.h>
-#include <stdlib.h>
+#include <recast/defer.h>
 #include <sodium.h>
+#include <stdlib.h>
+#include <string.h>
 #ifndef _WIN32
+#include <sys/stat.h>
+#include <sys/types.h>
 #include <unistd.h>
-#include <sys/types.h>
-#include <sys/stat.h>
 #else
-#include <sys/types.h>
 #include <sys/stat.h>
+#include <sys/types.h>
 #endif
 
 // =============================================================================
@@ -254,20 +254,22 @@ asciichat_error_t openpgp_parse_public_key_packet(const uint8_t *packet_body, si
   }
 
   if (key_offset + 32 > body_len) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Insufficient data for Ed25519 public key (need 32 bytes after 0x40 prefix)");
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Insufficient data for Ed25519 public "
+                                       "key (need 32 bytes after 0x40 prefix)");
   }
 
   // Extract the 32-byte Ed25519 public key
   memcpy(pubkey->pubkey, packet_body + key_offset, ED25519_PUBLIC_KEY_SIZE);
 
   // Calculate Key ID (last 8 bytes of SHA-1 fingerprint)
-  // For now, we'll skip fingerprint calculation and just extract from packet if available
-  // The keyid is typically at a fixed offset for Ed25519 keys
-  // We'll compute it properly by hashing the public key material
+  // For now, we'll skip fingerprint calculation and just extract from packet if
+  // available The keyid is typically at a fixed offset for Ed25519 keys We'll
+  // compute it properly by hashing the public key material
 
   // For version 4 keys, fingerprint = SHA-1(0x99 || length || packet_body)
   // Key ID = last 8 bytes of fingerprint
-  // For simplicity, we'll set keyid to 0 for now (not critical for our use case)
+  // For simplicity, we'll set keyid to 0 for now (not critical for our use
+  // case)
   pubkey->keyid = 0;
 
   return ASCIICHAT_OK;
@@ -414,7 +416,8 @@ asciichat_error_t openpgp_parse_secret_key_packet(const uint8_t *packet_body, si
   }
 
   if (pubkey_offset + 32 > body_len) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Insufficient data for Ed25519 public key (need 32 bytes after 0x40 prefix)");
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Insufficient data for Ed25519 public "
+                                       "key (need 32 bytes after 0x40 prefix)");
   }
 
   // Extract the 32-byte Ed25519 public key
@@ -436,13 +439,15 @@ asciichat_error_t openpgp_parse_secret_key_packet(const uint8_t *packet_body, si
   if (s2k_usage != 0x00) {
     seckey->is_encrypted = true;
     log_debug("Detected encrypted secret key (S2K usage = 0x%02x)", s2k_usage);
-    // Don't parse encrypted key material here - caller will need to decrypt with gpg
+    // Don't parse encrypted key material here - caller will need to decrypt
+    // with gpg
     return ASCIICHAT_OK;
   }
 
   seckey->is_encrypted = false;
 
-  // The Ed25519 secret scalar is encoded as an OpenPGP MPI (bit count followed by bytes).
+  // The Ed25519 secret scalar is encoded as an OpenPGP MPI (bit count followed
+  // by bytes).
   if (offset + 2 > body_len) {
     return SET_ERRNO(ERROR_CRYPTO_KEY, "Missing Ed25519 secret-key MPI length");
   }
@@ -453,7 +458,8 @@ asciichat_error_t openpgp_parse_secret_key_packet(const uint8_t *packet_body, si
     return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid Ed25519 secret-key MPI length: %u bits", secret_bits);
   }
 
-  // Ed25519 private material is 32 bytes; left-pad shorter MPIs as specified by OpenPGP.
+  // Ed25519 private material is 32 bytes; left-pad shorter MPIs as specified by
+  // OpenPGP.
   memcpy(seckey->seckey + sizeof(seckey->seckey) - secret_bytes, packet_body + offset, secret_bytes);
 
   log_debug("Extracted Ed25519 secret key");
@@ -464,7 +470,8 @@ asciichat_error_t openpgp_parse_secret_key_packet(const uint8_t *packet_body, si
 /**
  * @brief Decrypt GPG armored secret key using gpg binary with temporary homedir
  * @param armored_text Encrypted GPG armored text
- * @param decrypted_out Output buffer for decrypted armored text (caller must free)
+ * @param decrypted_out Output buffer for decrypted armored text (caller must
+ * free)
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * Uses a temporary GPG homedir to import, decrypt, and re-export the key.
@@ -494,7 +501,8 @@ static asciichat_error_t openpgp_decrypt_with_gpg(const char *armored_text, char
       }
       passphrase = passphrase_buffer;
     } else {
-      return SET_ERRNO(ERROR_CRYPTO_KEY, "Encrypted GPG key requires passphrase. Set ASCII_CHAT_KEY_PASSWORD environment variable or "
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Encrypted GPG key requires passphrase. Set "
+                                         "ASCII_CHAT_KEY_PASSWORD environment variable or "
                                          "run interactively.");
     }
   }
@@ -516,7 +524,8 @@ static asciichat_error_t openpgp_decrypt_with_gpg(const char *armored_text, char
   }
 
 #ifdef _WIN32
-  // On Windows, platform_create_temp_file returns fd=-1, need to open separately
+  // On Windows, platform_create_temp_file returns fd=-1, need to open
+  // separately
   input_fd = platform_open("gpg_input_file", input_path, O_WRONLY | O_BINARY);
   if (input_fd < 0) {
     platform_delete_temp_file(input_path);
@@ -583,7 +592,8 @@ static asciichat_error_t openpgp_decrypt_with_gpg(const char *armored_text, char
     return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to retrieve GPG key fingerprint");
   }
 
-  // Parse fingerprint from output: find line starting with "fpr" and extract field 10
+  // Parse fingerprint from output: find line starting with "fpr" and extract
+  // field 10
   char key_fpr[GPG_FINGERPRINT_HEX_BUFFER_SIZE] = {0}; // Ed25519 fingerprints are 40 hex chars
   const char *line = fpr_output;
   while (*line) {
@@ -718,7 +728,8 @@ asciichat_error_t openpgp_parse_binary_seckey(const uint8_t *data, size_t data_l
       result = openpgp_parse_secret_key_packet(data + offset + header.header_len, header.length, &seckey);
       if (result == ASCIICHAT_OK) {
         if (seckey.is_encrypted) {
-          return SET_ERRNO(ERROR_NOT_SUPPORTED, "Encrypted binary OpenPGP private keys are not supported; use an unencrypted key");
+          return SET_ERRNO(ERROR_NOT_SUPPORTED, "Encrypted binary OpenPGP private keys are not "
+                                                "supported; use an unencrypted key");
         }
         memcpy(ed25519_pk, seckey.pubkey, ED25519_PUBLIC_KEY_SIZE);
         memcpy(ed25519_sk, seckey.seckey, ED25519_SEED_SIZE);
@@ -812,9 +823,11 @@ asciichat_error_t openpgp_parse_armored_seckey(const char *armored_text, uint8_t
         // Check if key is encrypted
         if (seckey.is_encrypted) {
 #ifdef EMSCRIPTEN_BUILD
-          return SET_ERRNO(ERROR_NOT_SUPPORTED, "Encrypted OpenPGP private keys are not supported in the browser; use an unencrypted key");
+          return SET_ERRNO(ERROR_NOT_SUPPORTED, "Encrypted OpenPGP private keys are not supported "
+                                                "in the browser; use an unencrypted key");
 #else
-          log_debug("Detected encrypted GPG key, attempting to decrypt with passphrase");
+          log_debug("Detected encrypted GPG key, attempting to decrypt with "
+                    "passphrase");
 
           // Decrypt the key using gpg binary
           char *decrypted_text = NULL;

@@ -5,16 +5,21 @@
  *
  * ## Overview
  *
- * This module provides a thread-safe options management system using Read-Copy-Update (RCU)
- * pattern. RCU is perfect for ascii-chat's workload:
- * - **Read-heavy**: Options are accessed constantly by render threads (60fps video, 172fps audio)
- * - **Write-rare**: Options are set at startup and rarely changed (terminal resize is rare)
- * - **Lock-free reads**: Zero contention for readers, no blocking, no cache line bouncing
+ * This module provides a thread-safe options management system using
+ * Read-Copy-Update (RCU) pattern. RCU is perfect for ascii-chat's workload:
+ * - **Read-heavy**: Options are accessed constantly by render threads (60fps
+ * video, 172fps audio)
+ * - **Write-rare**: Options are set at startup and rarely changed (terminal
+ * resize is rare)
+ * - **Lock-free reads**: Zero contention for readers, no blocking, no cache
+ * line bouncing
  *
  * ## RCU Pattern Benefits
  *
- * 1. **Lock-free reads**: Readers use atomic_load (single instruction, no locks)
- * 2. **No blocking**: Readers never wait for writers, writers never block readers
+ * 1. **Lock-free reads**: Readers use atomic_load (single instruction, no
+ * locks)
+ * 2. **No blocking**: Readers never wait for writers, writers never block
+ * readers
  * 3. **Scalability**: Perfect scaling to many threads (no lock contention)
  * 4. **Cache-friendly**: Read-only pointer loads hit CPU cache efficiently
  *
@@ -65,7 +70,8 @@
  *
  * **Deferred Reclamation**: Old options structs are not freed immediately.
  * We use a simple grace period mechanism:
- * - Keep a reference count of active readers (optional, currently we just defer)
+ * - Keep a reference count of active readers (optional, currently we just
+ * defer)
  * - Free old struct after all threads guaranteed to have loaded new pointer
  * - Simplest approach: Never free (acceptable for infrequent updates)
  * - Advanced: Hazard pointers or epoch-based reclamation (future work)
@@ -84,9 +90,9 @@
 #pragma once
 
 #include "../options/options.h" // Provides options_t struct definition
+#include <libplatform/atomic.h>
 #include <libplatform/mutex.h>
 #include <stdbool.h>
-#include <libplatform/atomic.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -137,7 +143,8 @@ void options_state_destroy(void);
  * ## Return Behavior
  *
  * Returns pointer to either:
- * 1. **Published dynamic options** (after options_state_init() and before options_state_destroy())
+ * 1. **Published dynamic options** (after options_state_init() and before
+ * options_state_destroy())
  * 2. **Static fallback defaults** (before init or after destroy)
  *
  * The static fallback ensures:
@@ -170,7 +177,8 @@ void options_state_destroy(void);
  * @note **Thread-safe**: Lock-free atomic load with acquire semantics
  * @note **Lock-free**: No mutexes or blocking calls
  * @note **Fast**: Single atomic instruction (~1-2ns latency)
- * @note **Fallback support**: Returns static defaults when not initialized or after destroy
+ * @note **Fallback support**: Returns static defaults when not initialized or
+ * after destroy
  *
  * @see options_state_init() - Initializes options, publishes to RCU
  * @see options_state_destroy() - Clears options, returns fallback to defaults
@@ -186,8 +194,8 @@ size_t options_retired_snapshot_count(void);
 /**
  * @brief Clean up schema resources
  *
- * Frees the dynamically allocated options schema array and all associated strings.
- * Should be called at program shutdown after options_state_destroy().
+ * Frees the dynamically allocated options schema array and all associated
+ * strings. Should be called at program shutdown after options_state_destroy().
  * Safe to call multiple times or if schema was never built.
  */
 void options_cleanup_schema(void);

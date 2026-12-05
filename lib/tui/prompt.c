@@ -4,22 +4,22 @@
 #define TUI_PROMPT_TARGET_BUFFER_SIZE 256
 #define TUI_PROMPT_SHORTCUTS_BUFFER_SIZE 1024
 
-#include <ascii-chat/ui/input.h>
-#include <ascii-chat/crypto/crypto.h>
-#include <ascii-chat/ui/popup.h>
-#include <ascii-chat/ui/buttons.h>
-#include <ascii-chat/ui/text.h>
-#include <ascii-chat/tui/notice.h>
-#include <options/options.h>
-#include <ascii-chat/tui/prompt.h>
-#include <ascii-chat/tui/controller.h>
-#include <ascii-chat/ui/frame_buffer.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/util/utf8.h>
-#include <ascii-chat/util/string.h>
-#include <string.h>
+#include <ascii-chat/crypto/crypto.h>
+#include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/invitation.h>
+#include <ascii-chat/tui/notice.h>
+#include <ascii-chat/tui/prompt.h>
+#include <ascii-chat/ui/buttons.h>
+#include <ascii-chat/ui/frame_buffer.h>
+#include <ascii-chat/ui/input.h>
+#include <ascii-chat/ui/popup.h>
+#include <ascii-chat/ui/text.h>
+#include <ascii-chat/util/string.h>
 #include <ascii-chat/util/time.h>
+#include <ascii-chat/util/utf8.h>
+#include <options/options.h>
+#include <string.h>
 
 typedef struct {
   ui_prompt_kind_t kind;
@@ -33,9 +33,11 @@ typedef struct {
   bool secret;
   char text[1];
   /**
-   * @brief When code needs to work with prompt snapshot, it keeps `kind`, `prompt_bytes`, `cursor`, `selected_button`
-   * here instead of scattering it across globals. Initialization establishes the handles and sizes; teardown must
-   * release any allocation, lock, thread, or callback context recorded in those fields.
+   * @brief When code needs to work with prompt snapshot, it keeps `kind`,
+   * `prompt_bytes`, `cursor`, `selected_button` here instead of scattering it
+   * across globals. Initialization establishes the handles and sizes; teardown
+   * must release any allocation, lock, thread, or callback context recorded in
+   * those fields.
    */
 } prompt_snapshot_t;
 
@@ -211,7 +213,8 @@ static void render_prompt(terminal_size_t size, const void *data) {
 
 static int prompt_fd(void) {
   if (ui_controller_is_presenting())
-    return STDERR_FILENO; // The controller inherits the active screen's retained terminal.
+    return STDERR_FILENO; // The controller inherits the active screen's
+                          // retained terminal.
   return platform_isatty(STDERR_FILENO) ? STDERR_FILENO : STDOUT_FILENO;
 }
 

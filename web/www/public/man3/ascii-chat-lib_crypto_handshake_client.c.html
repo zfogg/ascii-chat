@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>client.c(3)</title>
   </head>
@@ -94,16 +94,14 @@
             Client: Process server's public key and send our public key.
             <b>asciichat_error_t</b>
             <b>crypto_handshake_client_auth_response</b> (<b
-              >crypto_handshake_context_t</b
-            >
+            >crypto_handshake_context_t</b>
             *ctx, <b>acip_transport_t</b> *transport,
             <b>packet_type_t</b> packet_type, const <b>uint8_t</b> *payload,
             size_t payload_len)
             <br />
             Client: Process auth challenge and send response.
             <b>asciichat_error_t</b> <b>crypto_handshake_client_complete</b> (<b
-              >crypto_handshake_context_t</b
-            >
+            >crypto_handshake_context_t</b>
             *ctx, <b>acip_transport_t</b> *transport,
             <b>packet_type_t</b> packet_type, const <b>uint8_t</b> *payload,
             size_t payload_len)
@@ -116,8 +114,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Client-side handshake protocol implementation.</p>
         <p class="Pp"></p>
@@ -129,16 +126,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_HANDSHAKE_NONCE_PACKET_CAPACITY___256">
             <a
               class="permalink"
               href="#_define_HANDSHAKE_NONCE_PACKET_CAPACITY___256"
-              >#define HANDSHAKE_NONCE_PACKET_CAPACITY 256</a
-            >
+            >#define HANDSHAKE_NONCE_PACKET_CAPACITY 256</a>
           </h2>
           <p class="Pp">
             Definition at line <b>8</b> of file
@@ -152,14 +147,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> crypto_handshake_client_auth_response (<b
-              >crypto_handshake_context_t</b
-            >
+            >crypto_handshake_context_t</b>
             * ctx, <b>acip_transport_t</b> * transport,
             <b>packet_type_t</b> packet_type, const <b>uint8_t</b> * payload,
             size_t payload_len)
@@ -403,8 +396,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> crypto_handshake_client_complete (<b
-              >crypto_handshake_context_t</b
-            >
+            >crypto_handshake_context_t</b>
             * ctx, <b>acip_transport_t</b> * transport,
             <b>packet_type_t</b> packet_type, const <b>uint8_t</b> * payload,
             size_t payload_len)
@@ -596,8 +588,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> crypto_handshake_client_key_exchange (<b
-              >crypto_handshake_context_t</b
-            >
+            >crypto_handshake_context_t</b>
             * ctx, <b>acip_transport_t</b> * transport,
             <b>packet_type_t</b> packet_type, const <b>uint8_t</b> * payload,
             size_t payload_len)

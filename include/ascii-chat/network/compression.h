@@ -45,10 +45,10 @@
  * @date August 2025
  */
 
-#include <stdlib.h>
+#include "../asciichat_errno.h"
 #include <ascii-chat/buffer.h>
 #include <stdbool.h>
-#include "../asciichat_errno.h"
+#include <stdlib.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -71,20 +71,22 @@ extern "C" {
  * @brief Compress data using zstd with configurable compression level
  * @param input Input data to compress (must not be NULL)
  * @param input_size Size of input data in bytes
- * @param output Output buffer pointer (pointer-to-pointer; function allocates and stores address here)
- * @param output_size Size of compressed data in bytes (output parameter, must not be NULL)
+ * @param output Output buffer pointer (pointer-to-pointer; function allocates
+ * and stores address here)
+ * @param output_size Size of compressed data in bytes (output parameter, must
+ * not be NULL)
  * @param compression_level zstd compression level (1-9)
  *   - Level 1: Fastest compression, lowest ratio (best for real-time streaming)
  *   - Level 3: Balanced speed/ratio
  *   - Level 9: Slower compression, best ratio (for limited bandwidth)
  * @return ASCIICHAT_OK on success, error code on failure
  *
- * Compresses input data using zstd's compression algorithm with the specified compression level.
- * The output buffer is automatically allocated by the function and must be freed by the caller
- * using buffer_release().
+ * Compresses input data using zstd's compression algorithm with the specified
+ * compression level. The output buffer is automatically allocated by the
+ * function and must be freed by the caller using buffer_release().
  *
- * @note The output buffer is allocated using buffer_alloc(). Caller must release it
- *       with buffer_release() when done using the compressed data.
+ * @note The output buffer is allocated using buffer_alloc(). Caller must
+ * release it with buffer_release() when done using the compressed data.
  *
  * @note Compression may fail if input data is already compressed or if
  *       compression would expand the data significantly.
@@ -95,16 +97,20 @@ extern "C" {
  * @note Compression level must be between 1 and 9. Levels above 9 are not
  *       recommended for real-time streaming due to CPU overhead.
  *
- * @warning Caller must buffer_release() the output buffer to avoid memory leaks.
+ * @warning Caller must buffer_release() the output buffer to avoid memory
+ * leaks.
  */
-asciichat_error_t compress_data(const void *input, size_t input_size, void **output, size_t *output_size, int compression_level);
+asciichat_error_t compress_data(const void *input, size_t input_size,
+                                void **output, size_t *output_size,
+                                int compression_level);
 
 /**
  * @brief Decompress data using zstd
  * @param input Compressed input data (must not be NULL)
  * @param input_size Size of compressed data in bytes
  * @param output Pre-allocated output buffer (must not be NULL)
- * @param output_size Size of output buffer in bytes (must be >= decompressed size)
+ * @param output_size Size of output buffer in bytes (must be >= decompressed
+ * size)
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * Decompresses zstd-compressed data into a pre-allocated output buffer.
@@ -120,10 +126,12 @@ asciichat_error_t compress_data(const void *input, size_t input_size, void **out
  * @warning Output buffer must be large enough for decompressed data or buffer
  *          overflow will occur. Ensure output_size is correct before calling.
  */
-asciichat_error_t decompress_data(const void *input, size_t input_size, void *output, size_t output_size);
+asciichat_error_t decompress_data(const void *input, size_t input_size,
+                                  void *output, size_t output_size);
 
 /** Decode an exact-size payload, rejecting short output as well as overflow. */
-asciichat_error_t decompress_data_exact(const void *input, size_t input_size, void *output, size_t expected_size);
+asciichat_error_t decompress_data_exact(const void *input, size_t input_size,
+                                        void *output, size_t expected_size);
 
 /**
  * @brief Determine if compression should be used for given data sizes
@@ -134,7 +142,8 @@ asciichat_error_t decompress_data_exact(const void *input, size_t input_size, vo
  * Determines whether compression is beneficial based on size thresholds and
  * compression ratio. Returns true if:
  * - Original size >= COMPRESSION_MIN_SIZE (1KB minimum)
- * - Compressed size < COMPRESSION_RATIO_THRESHOLD * original_size (<80% of original)
+ * - Compressed size < COMPRESSION_RATIO_THRESHOLD * original_size (<80% of
+ * original)
  *
  * This prevents:
  * - Compressing small packets that don't benefit
@@ -153,15 +162,18 @@ bool should_compress(size_t original_size, size_t compressed_size);
 
 /** @} */
 /** Zero-initialized worker-owned zstd context and reusable output storage.
- * @brief Owns the temporary storage used by compression workspace. The data pointers and size or cursor fields describe
- * the live portion of the allocation; callers must use the type's cleanup path when the buffer or queue is no longer
- * needed. Output is borrowed until the next call or destruction; never queue it without copying. The caller serializes
- * access to the workspace. */
+ * @brief Owns the temporary storage used by compression workspace. The data
+ * pointers and size or cursor fields describe the live portion of the
+ * allocation; callers must use the type's cleanup path when the buffer or queue
+ * is no longer needed. Output is borrowed until the next call or destruction;
+ * never queue it without copying. The caller serializes access to the
+ * workspace. */
 typedef struct {
   void *codec;
   buffer_workspace_t output;
 } compression_workspace_t;
-asciichat_error_t compress_workspace(compression_workspace_t *workspace, const void *input, size_t size, int level);
+asciichat_error_t compress_workspace(compression_workspace_t *workspace,
+                                     const void *input, size_t size, int level);
 void compression_workspace_destroy(compression_workspace_t *workspace);
 
 #ifdef __cplusplus

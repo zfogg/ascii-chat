@@ -10,19 +10,20 @@
 #define MCP_REQUEST_RESERVED_ARGS 6
 
 #include "mcp.h"
-#include <options/json.h>
-#include <options/registry/registry.h>
-#include <options/registry/core.h>
-#include <libplatform/filesystem.h>
-#include <sodium.h>
 #include <libavcodec/avcodec.h>
-#include <uv.h>
-#include <string.h>
-#include <stdlib.h>
+#include <libplatform/filesystem.h>
 #include <limits.h>
+#include <options/json.h>
+#include <options/registry/core.h>
+#include <options/registry/registry.h>
+#include <sodium.h>
+#include <stdlib.h>
+#include <string.h>
 #include <time.h>
+#include <uv.h>
 
-// Exposure is explicit; types, descriptions, enums and CLI parsers remain in the registry.
+// Exposure is explicit; types, descriptions, enums and CLI parsers remain in
+// the registry.
 static const char *const shared_options[] = {"width",
                                              "height",
                                              "color-mode",
@@ -148,13 +149,18 @@ static yyjson_mut_val *options_schema(yyjson_mut_doc *d, const mcp_policy_t *p) 
 static void file_properties(yyjson_mut_doc *d, yyjson_mut_val *s, bool local) {
   if (local)
     property(d, s, "path", "string", "Local media path. Mutually exclusive with data_base64.");
-  property(d, s, "data_base64", "string", "Base64 encoded media bytes; client must read/encode the file. Maximum decoded size 16 MiB.");
+  property(d, s, "data_base64", "string",
+           "Base64 encoded media bytes; client must read/encode the file. "
+           "Maximum decoded size 16 MiB.");
   property(d, s, "mime_type", "string", "Media MIME type, e.g. image/png, video/mp4, audio/wav.");
 }
 yyjson_mut_val *mcp_tools_schema(yyjson_mut_doc *d, const mcp_policy_t *p) {
   const char *names[] = {"render_file", "render_url", "render_webcam", "render_visualization"};
-  const char *descs[] = {"Convert uploaded media or a local file into ASCII art. Source can be omitted for test-pattern/test-audio.", "Convert URL media into ASCII art using the CLI media resolver.",
-                         "Capture a local webcam as ASCII art; test-pattern avoids camera access.", "Render waveform or FFT from test audio, uploaded audio, URL audio, or local audio/microphone."};
+  const char *descs[] = {"Convert uploaded media or a local file into ASCII art. Source can be "
+                         "omitted for test-pattern/test-audio.",
+                         "Convert URL media into ASCII art using the CLI media resolver.", "Capture a local webcam as ASCII art; test-pattern avoids camera access.",
+                         "Render waveform or FFT from test audio, uploaded audio, URL audio, or "
+                         "local audio/microphone."};
   yyjson_mut_val *tools = yyjson_mut_arr(d);
   for (int i = 0; i < 4; ++i) {
     if (p->restricted && i == MCP_WEBCAM)
@@ -166,8 +172,10 @@ yyjson_mut_val *mcp_tools_schema(yyjson_mut_doc *d, const mcp_policy_t *p) {
     property(d, s, "timeout_ms", "integer", "Maximum job time, 1000–60000 ms; default 45000.");
     if (p->restricted && p->hosted) {
       property(d, s, "output_format", "string",
-               "Output format: png, jpg, jpeg, bmp, webp, gif, mp4, mov, mkv, webm, avi, flv, ogv, ogg or 3gp. "
-               "Defaults to png for a single frame or mp4 for a timed or continuous render. GIF renders media to EOF "
+               "Output format: png, jpg, jpeg, bmp, webp, gif, mp4, mov, mkv, "
+               "webm, avi, flv, ogv, ogg or 3gp. "
+               "Defaults to png for a single frame or mp4 for a timed or "
+               "continuous render. GIF renders media to EOF "
                "unless snapshot or snapshot-delay is specified.");
       yyjson_mut_val *available = yyjson_mut_arr(d);
       for (size_t format_index = 0; mcp_output_formats[format_index]; ++format_index)
@@ -176,8 +184,12 @@ yyjson_mut_val *mcp_tools_schema(yyjson_mut_doc *d, const mcp_policy_t *p) {
       yyjson_mut_obj_add_val(d, yyjson_mut_obj_get(props, "output_format"), "enum", available);
     }
     if (!p->restricted)
-      property(d, s, "output_path", "string", "Save rendered ASCII art as an image/video, selected by extension. Existing files are never replaced.");
-    property(d, s, "output", "string", "Output mode: text or files. Defaults to text unless output_path is supplied.");
+      property(d, s, "output_path", "string",
+               "Save rendered ASCII art as an image/video, selected by "
+               "extension. Existing files are never replaced.");
+    property(d, s, "output", "string",
+             "Output mode: text or files. Defaults to text unless output_path "
+             "is supplied.");
     const char *output_modes[] = {"text", "files", NULL};
     enum_strings(d, yyjson_mut_obj_get(props, "output"), output_modes);
     if (i == MCP_FILE)

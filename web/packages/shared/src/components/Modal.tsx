@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
 import { Dialog, DialogBackdrop, DialogPanel } from "@headlessui/react";
+import type { ReactNode } from "react";
 import "./Modal.css";
 
 export { DialogTitle as ModalTitle } from "@headlessui/react";

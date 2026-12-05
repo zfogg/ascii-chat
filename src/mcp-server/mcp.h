@@ -3,20 +3,20 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define MCP_SERVER_MCP_ERROR_BUFFER_SIZE 2048
 
+#include "../common/http_renderer.h"
 #include <ascii-chat/common.h>
-#include <libplatform/atomic.h>
+#include <ascii-chat/network/http/server/server.h>
 #include <ascii-chat/otel.h>
+#include <ascii-chat/util/string.h>
+#include <libplatform/atomic.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/mutex.h>
 #include <libplatform/system.h>
-#include <ascii-chat/util/string.h>
-#include <ascii-chat/util/string.h>
-#include <ascii-chat/network/http/server/server.h>
-#include "../common/http_renderer.h"
-#include <yyjson.h>
 #include <string.h>
+#include <yyjson.h>
 
-// Avoid yyjson's intentional unsigned wraparound in object lookup under integer sanitizers.
+// Avoid yyjson's intentional unsigned wraparound in object lookup under integer
+// sanitizers.
 static inline yyjson_val *mcp_get(yyjson_val *obj, const char *name) {
   if (!yyjson_is_obj(obj) || !yyjson_obj_size(obj))
     return NULL;
@@ -48,14 +48,17 @@ typedef struct {
 } mcp_policy_t;
 
 /**
- * @brief When code needs to work with mcp policy, it keeps `hosted`, `restricted`, `address`, `address6` here instead
- * of scattering it across globals. Initialization establishes the handles and sizes; teardown must release any
- * allocation, lock, thread, or callback context recorded in those fields.
+ * @brief When code needs to work with mcp policy, it keeps `hosted`,
+ * `restricted`, `address`, `address6` here instead of scattering it across
+ * globals. Initialization establishes the handles and sizes; teardown must
+ * release any allocation, lock, thread, or callback context recorded in those
+ * fields.
  */
 /**
- * @brief For mcp render result, this is the live record that ties `text`, `length`, `elapsed_ms`, `timed_out` together.
- * The owning code creates it, updates it while work is active, and releases its handles and pointed-to storage before
- * freeing the record.
+ * @brief For mcp render result, this is the live record that ties `text`,
+ * `length`, `elapsed_ms`, `timed_out` together. The owning code creates it,
+ * updates it while work is active, and releases its handles and pointed-to
+ * storage before freeing the record.
  */
 typedef struct mcp_job {
   struct mcp_server *server;
@@ -70,11 +73,13 @@ typedef struct mcp_job {
 } mcp_job_t;
 
 /**
- * @brief The useful part of mcp job is in `server`, `message`, `response`, `request`: together they describe what is
- * pending, who owns it, and how much data is valid. Keep the object with its parent operation and use the parent
+ * @brief The useful part of mcp job is in `server`, `message`, `response`,
+ * `request`: together they describe what is pending, who owns it, and how much
+ * data is valid. Keep the object with its parent operation and use the parent
  * cleanup path.
- * @brief mcp server keeps the values that move through the subsystem: `policy`, `jobs`, `output_mutex`, `shared_http`.
- * Some members are pointers into caller- or subsystem-owned memory, so lifetime follows the API that populated them
+ * @brief mcp server keeps the values that move through the subsystem: `policy`,
+ * `jobs`, `output_mutex`, `shared_http`. Some members are pointers into caller-
+ * or subsystem-owned memory, so lifetime follows the API that populated them
  * rather than the struct copy itself.
  */
 typedef struct mcp_server {

@@ -1,5 +1,5 @@
-#include <ascii-chat/ui/viewport.h>
 #include <ascii-chat/ui/selectable_list.h>
+#include <ascii-chat/ui/viewport.h>
 
 void ui_selectable_list_reset(ui_selectable_list_t *list) {
   if (list)

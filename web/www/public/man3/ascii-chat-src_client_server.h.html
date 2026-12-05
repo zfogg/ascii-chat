@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>server.h(3)</title>
   </head>
@@ -107,8 +107,7 @@
             <br />
             Set ACIP transport instance from connection fallback.
             <b>uint32_t</b> <b>server_connection_get_client_id</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Get client ID assigned by server. const char *
@@ -124,13 +123,11 @@
             *connection, int port)
             <br />
             Set the server port. int <b>server_connection_get_port</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Get the server port. void <b>server_connection_shutdown</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Interrupt connection I/O from normal thread context. void
@@ -143,20 +140,17 @@
             <br />
             Signal that connection has been lost. void
             <b>server_connection_set_remote_error</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection, <b>asciichat_error_t</b> code)
             <br />
             Atomic flag indicating if connection is currently active.
             <b>asciichat_error_t</b>
             <b>server_connection_get_remote_error</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             <b>bool</b> <b>server_connection_is_lost</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Check if connection loss has been detected. <b>asciichat_error_t</b>
@@ -169,8 +163,7 @@
             <br />
             Thread-safe batched audio packet transmission.
             <b>asciichat_error_t</b> <b>threaded_send_audio_opus</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection, const <b>uint8_t</b> *opus_data, size_t opus_size, int
             sample_rate, int frame_duration)
             <br />
@@ -181,8 +174,7 @@
             <br />
             Thread-safe Opus audio batch packet transmission.
             <b>asciichat_error_t</b> <b>threaded_send_image_frame</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection, const void *pixel_data, <b>uint32_t</b> width,
             <b>uint32_t</b> height, <b>uint32_t</b> pixel_format)
             <br />
@@ -194,8 +186,7 @@
             <br />
             Send H.265-encoded video frame to server (thread-safe).
             <b>asciichat_error_t</b> <b>threaded_send_ping_packet</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Thread-safe ping packet transmission. <b>asciichat_error_t</b>
@@ -214,8 +205,7 @@
             <br />
             Thread-safe terminal size packet transmission with auto-detection.
             <b>asciichat_error_t</b> <b>threaded_send_client_join_packet</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection, const char *display_name, <b>uint32_t</b> capabilities)
             <br />
             Thread-safe client join packet transmission. int
@@ -237,8 +227,7 @@
             Send ping keepalive packet. int <b>server_send_pong</b> ()
             <br />
             Send pong response packet. int <b>server_send_stream_start</b> (<b
-              >uint32_t</b
-            >
+            >uint32_t</b>
             stream_type)
             <br />
             Send stream start notification. int
@@ -253,8 +242,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           ascii-chat Client Server Connection Management Interface
@@ -273,14 +261,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
-            <a class="permalink" href="#enum_"
-              >enum <b>connection_error_t</b></a
-            >
+            <a class="permalink" href="#enum_">enum <b
+              >connection_error_t</b></a>
           </h2>
           <p class="Pp">
             Connection establishment error codes. These codes are returned by
@@ -293,33 +279,31 @@
           </p>
           <dl class="Bl-tag">
             <dt id="CONNECTION_SUCCESS">
-              <a class="permalink" href="#CONNECTION_SUCCESS"
-                ><b><i>CONNECTION_SUCCESS </i></b></a
-              >
+              <a class="permalink" href="#CONNECTION_SUCCESS"><b><i
+                  >CONNECTION_SUCCESS
+                  </i></b></a>
             </dt>
             <dd>Connection established successfully.</dd>
             <dt id="CONNECTION_WARNING_NO_CLIENT_AUTH">
-              <a class="permalink" href="#CONNECTION_WARNING_NO_CLIENT_AUTH"
-                ><b><i>CONNECTION_WARNING_NO_CLIENT_AUTH </i></b></a
-              >
+              <a class="permalink" href="#CONNECTION_WARNING_NO_CLIENT_AUTH"><b
+                ><i>CONNECTION_WARNING_NO_CLIENT_AUTH </i></b></a>
             </dt>
             <dd>Server not using client verification (warning).</dd>
             <dt id="CONNECTION_ERROR_GENERIC">
-              <a class="permalink" href="#CONNECTION_ERROR_GENERIC"
-                ><b><i>CONNECTION_ERROR_GENERIC </i></b></a
-              >
+              <a class="permalink" href="#CONNECTION_ERROR_GENERIC"><b><i
+                  >CONNECTION_ERROR_GENERIC
+                  </i></b></a>
             </dt>
             <dd>Generic error (retry allowed).</dd>
             <dt id="CONNECTION_ERROR_AUTH_FAILED">
-              <a class="permalink" href="#CONNECTION_ERROR_AUTH_FAILED"
-                ><b><i>CONNECTION_ERROR_AUTH_FAILED </i></b></a
-              >
+              <a class="permalink" href="#CONNECTION_ERROR_AUTH_FAILED"><b><i
+                  >CONNECTION_ERROR_AUTH_FAILED
+                  </i></b></a>
             </dt>
             <dd>Authentication failure (no retry).</dd>
             <dt id="CONNECTION_ERROR_HOST_KEY_FAILED">
-              <a class="permalink" href="#CONNECTION_ERROR_HOST_KEY_FAILED"
-                ><b><i>CONNECTION_ERROR_HOST_KEY_FAILED </i></b></a
-              >
+              <a class="permalink" href="#CONNECTION_ERROR_HOST_KEY_FAILED"><b
+                ><i>CONNECTION_ERROR_HOST_KEY_FAILED </i></b></a>
             </dt>
             <dd>Host key verification failed (no retry).</dd>
           </dl>
@@ -341,14 +325,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> server_connection_get_remote_error (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             * connection)
           </h2>
           <p class="Pp">

@@ -1,19 +1,19 @@
-#include <ascii-chat/util/password.h>
-#include <ascii-chat/otel.h>
-#include "connection_internal.h"
-#include <ascii-chat/tui/controller.h>
-#include "server.h"
+#include "../main.h"
 #include "audio.h"
+#include "connection_internal.h"
 #include "crypto.h"
 #include "protocol_adapter.h"
-#include "../main.h"
+#include "server.h"
 #include <ascii-chat/audio/audio.h>
-#include <ascii-chat/network/acip/transport.h>
-#include <libplatform/system.h>
-#include <ascii-chat/log/log.h>
 #include <ascii-chat/debug/named.h>
-#include <string.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/otel.h>
+#include <ascii-chat/tui/controller.h>
+#include <ascii-chat/util/password.h>
+#include <libplatform/system.h>
 #include <options/options.h>
+#include <string.h>
 
 static void client_sync_entries(client_connection_t *ctx, bool add) {
   if (add)
@@ -230,7 +230,8 @@ static void client_release(void *context) {
   connection->video_encoder = NULL;
   buffer_workspace_destroy(&connection->encoded_video_workspace);
   buffer_workspace_destroy(&connection->decoded_ascii_workspace);
-  /* The shared owner drains callbacks before releasing transport and security. */
+  /* The shared owner drains callbacks before releasing transport and security.
+   */
   log_debug("CLIENT_CONNECTION_TRANSPORT_CLEANUP");
   network_connection_destroy(&connection->network);
   log_debug("CLIENT_CONNECTION_TRANSPORT_RELEASED");

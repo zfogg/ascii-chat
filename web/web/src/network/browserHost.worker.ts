@@ -1,7 +1,7 @@
-import { initClientWasm, getClientModule, PacketType } from "../wasm/client";
-import { buildImageFramePayload } from "./packetBuilders";
-import { BrowserVideoDecoder } from "./BrowserVideoDecoder";
 import type { BrowserHostBinding } from "@ascii-chat/shared/wasm";
+import { getClientModule, initClientWasm, PacketType } from "../wasm/client";
+import { BrowserVideoDecoder } from "./BrowserVideoDecoder";
+import { buildImageFramePayload } from "./packetBuilders";
 
 const post = self.postMessage as unknown as (
   message: unknown,
@@ -26,8 +26,9 @@ function scheduleRender() {
   );
 }
 function renderIfDue() {
-  if (!clientModule || pendingBatches >= 2 || performance.now() < nextFrameAt)
+  if (!clientModule || pendingBatches >= 2 || performance.now() < nextFrameAt) {
     return;
+  }
   if (renderTimer !== null) clearTimeout(renderTimer);
   renderTimer = null;
   render();
@@ -66,11 +67,12 @@ function receive(id: number, type: number, bytes: Uint8Array) {
 function receivePacket(id: number, type: number, bytes: Uint8Array) {
   const client = clients.get(id);
   if (!client) return;
-  if (type === PacketType.STREAM_START || type === PacketType.STREAM_STOP)
+  if (type === PacketType.STREAM_START || type === PacketType.STREAM_STOP) {
     videoGenerations.set(id, (videoGenerations.get(id) ?? 0) + 1);
+  }
   if (
-    type === PacketType.IMAGE_FRAME_H264 ||
-    type === PacketType.IMAGE_FRAME_H265
+    type === PacketType.IMAGE_FRAME_H264
+    || type === PacketType.IMAGE_FRAME_H265
   ) {
     let decoder = decoders.get(id);
     if (!decoder) {
@@ -83,24 +85,27 @@ function receivePacket(id: number, type: number, bytes: Uint8Array) {
     decoder.receive(type, bytes);
     return;
   }
-  if (host.receive(client, type, bytes))
+  if (host.receive(client, type, bytes)) {
     throw new Error("C host rejected packet.");
+  }
 }
 function drainHostPackets() {
   for (const packet of host.drainPackets()) {
     if (
-      pendingBatches >= 2 &&
-      new DataView(
+      pendingBatches >= 2
+      && new DataView(
         packet.bytes.buffer,
         packet.bytes.byteOffset,
         packet.bytes.byteLength,
       ).getUint16(8) === PacketType.AUDIO_OPUS_BATCH
-    )
+    ) {
       continue;
+    }
     const entry = [...clients].find(([, value]) => value === packet.id);
     const id = entry?.[0] ?? admittingClient;
-    if (id !== null && id !== undefined)
+    if (id !== null && id !== undefined) {
       packets.push({ id, bytes: packet.bytes });
+    }
   }
 }
 function render() {
@@ -164,15 +169,17 @@ self.onmessage = (event) => {
         clientModule = getClientModule();
         if (!clientModule) throw new Error("Client WASM module is unavailable");
         host = new clientModule.BrowserHostBinding();
-        if (!host.valid())
+        if (!host.valid()) {
           throw new Error("Could not initialize C host worker.");
+        }
         post({ kind: "ready" });
         nextFrameAt = performance.now();
         render();
         setInterval(() => {
           try {
-            if (host.renderAudio())
+            if (host.renderAudio()) {
               throw new Error("C host could not mix audio.");
+            }
             drainHostPackets();
             if (packets.length) {
               pendingBatches++;
@@ -196,8 +203,9 @@ self.onmessage = (event) => {
         }
         if (!id) throw new Error("Host participant limit reached.");
         clients.set(message.id, id);
-        if (message.local && host.setLocalClient(id))
+        if (message.local && host.setLocalClient(id)) {
           throw new Error("Could not configure the host's local display.");
+        }
       } else if (message.kind === "remove") {
         const id = clients.get(message.id);
         if (id) host.removeClient(id);
@@ -221,15 +229,16 @@ self.onmessage = (event) => {
           })
           .then(() => {
             if (
-              client &&
-              clients.get(message.id) === client &&
-              (videoGenerations.get(message.id) ?? 0) === generation
-            )
+              client
+              && clients.get(message.id) === client
+              && (videoGenerations.get(message.id) ?? 0) === generation
+            ) {
               receive(
                 message.id,
                 PacketType.IMAGE_FRAME,
                 buildImageFramePayload(pixels, width, height),
               );
+            }
           })
           .catch(fail)
           .finally(() => {
@@ -238,8 +247,9 @@ self.onmessage = (event) => {
           });
       } else if (message.kind === "receive") {
         receive(message.id, message.type, message.bytes);
-        if (message.type === PacketType.IMAGE_FRAME)
+        if (message.type === PacketType.IMAGE_FRAME) {
           post({ kind: "received", id: message.id });
+        }
       } else if (message.kind === "presented" && pendingBatches > 0) {
         if (typeof message.sentAt === "number") {
           inputTiming.ackMs += performance.now() - message.sentAt;

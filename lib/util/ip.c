@@ -9,17 +9,17 @@
 #define UTIL_IP_NETWORK_BUFFER_SIZE 64
 #define UTIL_IP_IP2_BUFFER_SIZE 64
 
-#include <ascii-chat/common/limits.h>
-#include <ascii-chat/util/ip.h>
-#include <ascii-chat/util/url.h>
-#include <ascii-chat/util/parsing.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/buffer_sizes.h>
-#include <ascii-chat/network/platform.h>
+#include <ascii-chat/common/limits.h>
 #include <ascii-chat/log/log.h>
-#include <string.h>
+#include <ascii-chat/network/platform.h>
+#include <ascii-chat/util/ip.h>
+#include <ascii-chat/util/parsing.h>
+#include <ascii-chat/util/url.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #ifdef _WIN32
 #include <winsock2.h>
 #include <ws2tcpip.h>
@@ -59,7 +59,8 @@ int is_valid_ipv4(const char *ip) {
 }
 
 // Helper function to validate IPv6 address format
-// Uses POSIX inet_pton() instead of manual parsing - more robust and battle-tested
+// Uses POSIX inet_pton() instead of manual parsing - more robust and
+// battle-tested
 int is_valid_ipv6(const char *ip) {
   if (!ip) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid IP format: NULL");
@@ -343,9 +344,10 @@ int parse_address_with_optional_port(const char *input, char *address_output, si
     return 0;
   }
 
-  // Case 2: Check if it's a valid IPv6 address without brackets (no port allowed in this case)
-  // Examples: "::1" or "2001:db8::1" or "fe80::1"
-  // Note: IPv6 addresses contain colons, so we can't use ':' as port separator without brackets
+  // Case 2: Check if it's a valid IPv6 address without brackets (no port
+  // allowed in this case) Examples: "::1" or "2001:db8::1" or "fe80::1" Note:
+  // IPv6 addresses contain colons, so we can't use ':' as port separator
+  // without brackets
   if (input_len < HOSTNAME_BUFFER_SIZE && is_valid_ipv6(input)) {
     if (strlen(input) >= address_output_size) {
       SET_ERRNO(ERROR_INVALID_PARAM, "Address too long for buffer");
@@ -357,7 +359,8 @@ int parse_address_with_optional_port(const char *input, char *address_output, si
   }
 
   // Case 3: IPv4 or hostname, possibly with port
-  // Examples: "192.168.1.1" or "192.168.1.1:8080" or "localhost" or "example.com:443"
+  // Examples: "192.168.1.1" or "192.168.1.1:8080" or "localhost" or
+  // "example.com:443"
   const char *last_colon = strrchr(input, ':');
 
   if (last_colon == NULL) {
@@ -388,9 +391,13 @@ int parse_address_with_optional_port(const char *input, char *address_output, si
   memcpy(host_input, input, addr_len);
   host_input[addr_len] = '\0';
 
-  // Check if extracted address contains ':' - that would be IPv6 without brackets (invalid with port)
+  // Check if extracted address contains ':' - that would be IPv6 without
+  // brackets (invalid with port)
   if (strchr(host_input, ':') != NULL) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "IPv6 addresses must use brackets when specifying port: [%s]:%s instead of %s", host_input, last_colon + 1, input);
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "IPv6 addresses must use brackets when specifying port: [%s]:%s "
+              "instead of %s",
+              host_input, last_colon + 1, input);
     return -1;
   }
 
@@ -1476,6 +1483,7 @@ int is_internet_ipv6(const char *ip) {
   }
 
   // If none of the exclusions matched, it's likely a global unicast address
-  // Global unicast is typically 2000::/3, but let's accept anything that's not excluded
+  // Global unicast is typically 2000::/3, but let's accept anything that's not
+  // excluded
   return 1;
 }

@@ -1,7 +1,7 @@
 import { deviceSetupTests } from "../../web/tests/e2e/helpers/deviceSetup";
 deviceSetupTests("www");
 
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 test("saved microphone feeds the docs WASM audio visualization", async ({
   page,
 }, info) => {
@@ -26,8 +26,8 @@ test("saved microphone feeds the docs WASM audio visualization", async ({
     const devices = await navigator.mediaDevices.enumerateDevices();
     const id = devices.find(
       (d) =>
-        d.kind === "audioinput" &&
-        !["default", "communications"].includes(d.deviceId),
+        d.kind === "audioinput"
+        && !["default", "communications"].includes(d.deviceId),
     )!.deviceId;
     localStorage.setItem(
       "ascii-chat.media-devices",
@@ -53,7 +53,7 @@ test("saved microphone feeds the docs WASM audio visualization", async ({
             tracks: MediaStreamTrack[];
           };
         }
-      ).audioDeviceProbe.requests.at(-1),
+      ).audioDeviceProbe.requests.at(-1)
     ),
   ).toMatchObject({ audio: { deviceId: { exact: micId } }, video: false });
   await expect
@@ -65,11 +65,13 @@ test("saved microphone feeds the docs WASM audio visualization", async ({
             .getContext("2d")!
             .getImageData(0, 0, canvas.width, canvas.height).data;
           let lit = 0;
-          for (let i = 0; i < pixels.length; i += 4)
-            if (pixels[i]! > 40 || pixels[i + 1]! > 40 || pixels[i + 2]! > 40)
+          for (let i = 0; i < pixels.length; i += 4) {
+            if (pixels[i]! > 40 || pixels[i + 1]! > 40 || pixels[i + 2]! > 40) {
               lit++;
+            }
+          }
           return lit;
-        }),
+        })
     )
     .toBeGreaterThan(100);
   await widget.screenshot({
@@ -87,7 +89,7 @@ test("saved microphone feeds the docs WASM audio visualization", async ({
         }
       ).audioDeviceProbe.tracks.every(
         (t: MediaStreamTrack) => t.readyState === "ended",
-      ),
+      )
     ),
   ).toBe(true);
 });

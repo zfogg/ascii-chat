@@ -40,12 +40,14 @@ export function setFastExposure(
         original.delete(track);
         return;
       }
-      const caps = track.getCapabilities() as ExposureCapabilities &
-        MediaTrackCapabilities;
+      const caps = track.getCapabilities() as
+        & ExposureCapabilities
+        & MediaTrackCapabilities;
       if (!supportsFastExposure(track) || !caps.exposureTime) return;
       if (!original.has(track)) {
-        const settings = track.getSettings() as MediaTrackSettings &
-          ExposureSettings;
+        const settings = track.getSettings() as
+          & MediaTrackSettings
+          & ExposureSettings;
         original.set(track, {
           exposureMode: settings.exposureMode,
           exposureTime: settings.exposureTime,
@@ -71,8 +73,9 @@ export function setFastExposure(
           ],
         });
         const actual = (track.getSettings() as ExposureSettings).exposureTime;
-        if (actual === undefined || actual <= ceiling || requested <= range.min)
+        if (actual === undefined || actual <= ceiling || requested <= range.min) {
           break;
+        }
         // Some UVC drivers advertise linear steps but round up to powers of
         // two. Verify the applied value so rounding cannot exceed a frame.
         requested = Math.max(range.min, Math.min(requested / 2, actual / 2));

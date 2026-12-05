@@ -81,8 +81,8 @@ Run the real export checks from `web/web/` with FFmpeg/ffprobe on PATH:
 
 ```sh
 ASCII_CHAT_TEST_BINARY=/absolute/path/to/ascii-chat \
-RECORDING_EVIDENCE=/absolute/path/outside/the/repo \
-vp exec playwright test --config tests/e2e/recording.config.ts
+	RECORDING_EVIDENCE=/absolute/path/outside/the/repo \
+	vp exec playwright test --config tests/e2e/recording.config.ts
 ```
 
 This uses a private Vite port (4207), browser media tracks from deterministic input
@@ -122,7 +122,7 @@ artifact. Unit and browser JUnit reports are under `test-results/`; the browser
 HTML report is under `playwright-report/`. Open a trace locally with:
 
 ```bash
-vp exec playwright show-trace test-results/<failed-test>/trace.zip
+vp exec playwright show-trace test-results/ <failed-test >/trace.zip
 ```
 
 If port 3000 is occupied, stop its owning server before running the focused suite.

@@ -1,9 +1,5 @@
 const ERROR_HEADER_SIZE = 8;
-import {
-  formatReportForProtocol,
-  reportProtocolError,
-  type BrowserErrorReport,
-} from "../errors/errorBus";
+import { type BrowserErrorReport, formatReportForProtocol, reportProtocolError } from "../errors/errorBus";
 import { getClientModule } from "../wasm/client";
 
 /** Values from network_error_action_t; policy stays in the shared C engine. */
@@ -49,8 +45,9 @@ export function decodeRemoteError(payload: Uint8Array): {
   code: number;
   message: string;
 } {
-  if (payload.length < ERROR_HEADER_SIZE)
+  if (payload.length < ERROR_HEADER_SIZE) {
     throw new Error("Remote error packet is truncated");
+  }
   const view = new DataView(
     payload.buffer,
     payload.byteOffset,
@@ -59,10 +56,11 @@ export function decodeRemoteError(payload: Uint8Array): {
   const code = view.getUint32(0, false);
   const length = view.getUint32(4, false);
   if (
-    length > MAX_ERROR_MESSAGE_LENGTH ||
-    length !== payload.length - ERROR_HEADER_SIZE
-  )
+    length > MAX_ERROR_MESSAGE_LENGTH
+    || length !== payload.length - ERROR_HEADER_SIZE
+  ) {
     throw new Error("Remote error message length is invalid");
+  }
   return {
     code,
     message: new TextDecoder().decode(

@@ -3,44 +3,44 @@
 #define DISCOVERY_SERVICE_SERVER_SESSION_STRING_BUFFER_SIZE 49
 
 #include <ascii-chat/common/limits.h>
-#include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/otel.h>
 #include <ascii-chat/crypto/policy.h>
+#include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/network/crc32.h>
+#include <ascii-chat/otel.h>
 #include <ascii-chat/stats/runtime.h>
 /* Discovery application state, session persistence, and ACIP callbacks.
- * Connection establishment and execution belong to the shared network runtime. */
+ * Connection establishment and execution belong to the shared network runtime.
+ */
 
-#include "discovery-service/server.h"
 #include "common/session/server_like.h"
-#include <ascii-chat/discovery/database.h>
-#include <ascii-chat/discovery/session.h>
-#include <ascii-chat/discovery/identity.h>
-#include <ascii-chat/crypto/handshake/server.h>
+#include "discovery-service/server.h"
 #include "discovery-service/signaling.h"
+#include <ascii-chat/app_callbacks.h>
+#include <ascii-chat/buffer.h>
+#include <ascii-chat/crypto/handshake/server.h>
+#include <ascii-chat/discovery/database.h>
+#include <ascii-chat/discovery/identity.h>
+#include <ascii-chat/discovery/session.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/network/acip/acds.h>
-#include <ascii-chat/network/acip/acds_handlers.h>
 #include <ascii-chat/network/acip/acds_client.h>
+#include <ascii-chat/network/acip/acds_handlers.h>
 #include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/network/crc32.h>
+#include <ascii-chat/network/errors.h>
+#include <ascii-chat/network/network.h>
+#include <ascii-chat/network/packet/decoder.h>
+#include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/network/rate_limit/rate_limit.h>
 #include <ascii-chat/network/rate_limit/sqlite.h>
-#include <ascii-chat/network/errors.h>
-#include <ascii-chat/app_callbacks.h>
-#include <ascii-chat/log/log.h>
-#include <libplatform/socket.h>
-#include <ascii-chat/network/network.h>
-#include <ascii-chat/buffer.h>
+#include <ascii-chat/network/tcp/async.h>
 #include <ascii-chat/network/tcp/server.h>
-#include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/ip.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/util/endian.h>
+#include <libplatform/socket.h>
 #include <string.h>
-#include <ascii-chat/network/packet/decoder.h>
-#include <ascii-chat/network/crc32.h>
-#include <ascii-chat/network/tcp/async.h>
-#include <ascii-chat/crypto/handshake/server.h>
 
 /**
  * @brief Background thread for periodic cleanup
@@ -210,7 +210,8 @@ void acds_server_shutdown(acds_server_t *server) {
 // =============================================================================
 // ACIP Transport Helper Macros for ACDS - REMOVED
 // =============================================================================
-// Transport is now passed to callbacks as a parameter, no need for temp creation
+// Transport is now passed to callbacks as a parameter, no need for temp
+// creation
 
 // =============================================================================
 // Stats Tracking Helper
@@ -228,10 +229,12 @@ static inline void acds_track_packet_sent(acds_server_t *server, size_t payload_
 // =============================================================================
 // ACIP Callback Wrappers for ACDS
 // =============================================================================
-// These callbacks are invoked by acip_handle_acds_packet() via O(1) array dispatch.
-// Each callback implements: Rate Limit → Crypto Verify → Business Logic → DB Save
+// These callbacks are invoked by acip_handle_acds_packet() via O(1) array
+// dispatch. Each callback implements: Rate Limit → Crypto Verify → Business
+// Logic → DB Save
 
-// Publish complete connection membership atomically with respect to host fanout.
+// Publish complete connection membership atomically with respect to host
+// fanout.
 static void acds_client_joined(acds_server_t *server, acds_client_data_t *client, const uint8_t session_id[SESSION_ID_SIZE], const uint8_t participant_id[SESSION_ID_SIZE]) {
   if (!client) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Missing discovery client membership");
@@ -330,8 +333,9 @@ static void acds_on_session_create(const acip_session_create_t *req, acip_transp
     acds_track_packet_sent(server, total_size);
     SAFE_FREE(payload);
 
-    log_info("Session created: %.*s (UUID: %02x%02x..., %zu keys, %d STUN, %d TURN servers)", resp.session_string_len, resp.session_string, resp.session_id[0], resp.session_id[1],
-             client_data->create_keys.count, resp.stun_count, resp.turn_count);
+    log_info("Session created: %.*s (UUID: %02x%02x..., %zu keys, %d STUN, %d "
+             "TURN servers)",
+             resp.session_string_len, resp.session_string, resp.session_id[0], resp.session_id[1], client_data->create_keys.count, resp.stun_count, resp.turn_count);
 
     acds_client_joined(server, client_data, resp.session_id, resp.participant_id);
   } else {
@@ -428,13 +432,15 @@ static void acds_on_session_join(const acip_session_join_t *req, acip_transport_
 
     acds_send_current_host(server, transport, resp.session_id);
 
-    // Broadcast PARTICIPANT_JOINED notification to all other participants in the session
+    // Broadcast PARTICIPANT_JOINED notification to all other participants in
+    // the session
     acip_participant_joined_t participant_joined;
     memset(&participant_joined, 0, sizeof(participant_joined));
     memcpy(participant_joined.session_id, resp.session_id, SESSION_ID_SIZE);
     memcpy(participant_joined.new_participant_id, resp.participant_id, SESSION_ID_SIZE);
     memcpy(participant_joined.new_participant_pubkey, req->identity_pubkey, ED25519_PUBLIC_KEY_SIZE);
-    // peer_count is the number of OTHER participants; total = peer_count + 1 (the new one)
+    // peer_count is the number of OTHER participants; total = peer_count + 1
+    // (the new one)
     participant_joined.current_participant_count = resp.peer_count + 1;
 
     asciichat_error_t broadcast_result =
@@ -523,7 +529,9 @@ static void acds_on_session_leave(const acip_session_leave_t *req, acip_transpor
   if (!client_data || !client_data->joined_session || memcmp(req->session_id, client_data->session_id, sizeof(client_data->session_id)) != 0 ||
       memcmp(req->participant_id, client_data->participant_id, sizeof(client_data->participant_id)) != 0) {
     acip_send_error(transport, ERROR_INVALID_PARAM, "SESSION_LEAVE does not match this connection");
-    log_warn("Rejected SESSION_LEAVE from %s because it did not match the joined participant", client_ip);
+    log_warn("Rejected SESSION_LEAVE from %s because it did not match the "
+             "joined participant",
+             client_ip);
     return;
   }
 
@@ -542,7 +550,8 @@ static void acds_on_webrtc_sdp(const acip_webrtc_sdp_t *sdp, size_t payload_len,
 
   log_debug("WEBRTC_SDP packet from %s", client_ip);
 
-  // Validation is done in the library handler (lib/network/acip/acds_handlers.c)
+  // Validation is done in the library handler
+  // (lib/network/acip/acds_handlers.c)
   asciichat_error_t relay_result = signaling_relay_sdp(server->db, server->network_server, sdp, payload_len);
   if (relay_result != ASCIICHAT_OK) {
     acip_send_error(transport, relay_result, "SDP relay failed");
@@ -556,7 +565,8 @@ static void acds_on_webrtc_ice(const acip_webrtc_ice_t *ice, size_t payload_len,
 
   log_debug("WEBRTC_ICE packet from %s", client_ip);
 
-  // Validation is done in the library handler (lib/network/acip/acds_handlers.c)
+  // Validation is done in the library handler
+  // (lib/network/acip/acds_handlers.c)
   asciichat_error_t relay_result = signaling_relay_ice(server->db, server->network_server, ice, payload_len);
   if (relay_result != ASCIICHAT_OK) {
     acip_send_error(transport, relay_result, "ICE relay failed");
@@ -600,7 +610,8 @@ static asciichat_error_t acds_send_designation(acds_server_t *server, const sess
 }
 
 static bool acds_host_endpoint_conflicts(const session_entry_t *stored, const acip_host_announcement_t *announcement, const char *address) {
-  // Accepted endpoints are immutable within a committed decision; duplicates can repair delivery.
+  // Accepted endpoints are immutable within a committed decision; duplicates
+  // can repair delivery.
   return stored->host_established && stored->host_address[0] &&
          (memcmp(stored->host_participant_id, announcement->host_id, SESSION_ID_SIZE) || strcmp(stored->host_address, address) || stored->host_port != announcement->host_port ||
           stored->host_connection_type != announcement->connection_type);
@@ -656,8 +667,9 @@ void acds_on_host_announcement_ex(const acip_host_announcement_t *announcement, 
   ASCII_OTEL_ATTR_INT("host.decision.sequence", NET_TO_HOST_U32(announcement->sequence));
   ASCII_OTEL_ATTR_STRING("host.update.outcome", "rejected");
 
-  log_info("HOST_ANNOUNCEMENT from %s: host_id=%02x%02x..., address=%.64s:%u, conn_type=%d", client_ip, announcement->host_id[0], announcement->host_id[1], announcement->host_address,
-           announcement->host_port, announcement->connection_type);
+  log_info("HOST_ANNOUNCEMENT from %s: host_id=%02x%02x..., address=%.64s:%u, "
+           "conn_type=%d",
+           client_ip, announcement->host_id[0], announcement->host_id[1], announcement->host_address, announcement->host_port, announcement->connection_type);
 
   acds_client_data_t *client = transport ? transport->user_data : NULL;
   if (!client || !client->joined_session || memcmp(client->participant_id, announcement->host_id, SESSION_ID_SIZE) || memcmp(client->session_id, announcement->session_id, SESSION_ID_SIZE)) {
@@ -677,7 +689,8 @@ void acds_on_host_announcement_ex(const acip_host_announcement_t *announcement, 
     return;
   }
   const char *host_address = announcement->host_address[0] ? announcement->host_address : client_ip;
-  // Serialize authority validation, persistence and delivery with handoff commits.
+  // Serialize authority validation, persistence and delivery with handoff
+  // commits.
   mutex_lock(&server->handoff_mutex);
   asciichat_error_t result = acds_update_announced_host(server, announcement, host_address, metadata, metadata_length);
   mutex_unlock(&server->handoff_mutex);
@@ -693,16 +706,19 @@ void acds_on_host_announcement_ex(const acip_host_announcement_t *announcement, 
 
 /**
  * @brief Background thread for periodic cleanup
- * @brief Authenticate a host-loss report and advance the measured recovery policy.
- * Session and participant IDs must match the joined signaling transport; obsolete
- * incumbent reports are ignored by consensus. The handoff mutex serializes policy updates.
+ * @brief Authenticate a host-loss report and advance the measured recovery
+ * policy. Session and participant IDs must match the joined signaling
+ * transport; obsolete incumbent reports are ignored by consensus. The handoff
+ * mutex serializes policy updates.
  */
 static void acds_on_host_lost(const acip_host_lost_t *host_lost, acip_transport_t *transport, const char *client_ip, void *app_ctx) {
   ASCII_OTEL_SCOPE(DISCOVERY_HOST_LOST);
   acds_server_t *server = (acds_server_t *)app_ctx;
 
-  log_info("HOST_LOST from %s: session=%02x%02x..., participant=%02x%02x..., last_host=%02x%02x..., reason=%u", client_ip, host_lost->session_id[0], host_lost->session_id[1],
-           host_lost->participant_id[0], host_lost->participant_id[1], host_lost->last_host_id[0], host_lost->last_host_id[1], host_lost->disconnect_reason);
+  log_info("HOST_LOST from %s: session=%02x%02x..., participant=%02x%02x..., "
+           "last_host=%02x%02x..., reason=%u",
+           client_ip, host_lost->session_id[0], host_lost->session_id[1], host_lost->participant_id[0], host_lost->participant_id[1], host_lost->last_host_id[0], host_lost->last_host_id[1],
+           host_lost->disconnect_reason);
 
   acds_client_data_t *client = transport ? transport->user_data : NULL;
   if (!client || !client->joined_session || memcmp(client->session_id, host_lost->session_id, sizeof(client->session_id)) ||
@@ -799,7 +815,8 @@ static asciichat_error_t acds_on_handoff(const void *data, size_t length, acip_t
   if ((message.kind == HANDOFF_READY || message.kind == HANDOFF_REJECT) &&
       (message.generation != state->generation || message.sequence != state->round || memcmp(message.participant, state->successor, SESSION_ID_SIZE))) {
     mutex_unlock(&server->handoff_mutex);
-    return ASCIICHAT_OK; // Membership changes can overtake a preparation acknowledgment.
+    return ASCIICHAT_OK; // Membership changes can overtake a preparation
+                         // acknowledgment.
   }
   result = consensus_handoff_join(state, message.participant);
   if (result == ASCIICHAT_OK)

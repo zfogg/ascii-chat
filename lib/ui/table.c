@@ -7,12 +7,12 @@
 #define UI_TABLE_CELL_CAPACITY 32
 
 #include <ascii-chat/asciichat_errno.h>
-#include <options/options.h>
 #include <ascii-chat/ui/table.h>
-#include <ascii-chat/util/string.h>
 #include <ascii-chat/util/display.h>
-#include <stdio.h>
+#include <ascii-chat/util/string.h>
+#include <options/options.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
 size_t ui_table_row(char *out, size_t cap, const ui_table_column_t *cols, const char *const *cells, size_t count, int width, bool selectable, bool selected) {

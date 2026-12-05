@@ -1,44 +1,38 @@
+import { reportCameraTrack } from "@ascii-chat/shared/capture/cameraRate";
+import { type AsciiRendererHandle, Heading } from "@ascii-chat/shared/components";
 import { DeviceSetupModal } from "@ascii-chat/shared/components/DeviceSetupModal";
+import { acquireMediaStream } from "@ascii-chat/shared/devices/acquireMediaStream";
 import {
-  getMediaDevicePreferences,
-  cameraConstraints,
-  microphoneConstraints,
   applyAudioOutputDevice,
+  cameraConstraints,
+  getMediaDevicePreferences,
   MEDIA_DEVICE_PREFERENCES_CHANGED,
   type MediaDevicePreferencesChange,
+  microphoneConstraints,
 } from "@ascii-chat/shared/devices/mediaDevicePreferences";
-import { acquireMediaStream } from "@ascii-chat/shared/devices/acquireMediaStream";
 import { playMedia } from "@ascii-chat/shared/devices/playMedia";
-import { reportCameraTrack } from "@ascii-chat/shared/capture/cameraRate";
+import { captureVisualizationAudio, useCanvasCapture } from "@ascii-chat/shared/hooks";
 import { useCameraExposure } from "@ascii-chat/shared/hooks/useCameraExposure";
-import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  getMirrorModule,
-  runtimeOptions,
-  paletteTypes,
-  defaultBrowserSettings,
-  colorModeValues,
-  colorFilterValues,
-  TextRenderer,
-  initMirrorWasm,
-  cleanupMirrorWasm,
-  convertFrameToAscii,
-  isWasmReady,
-  renderAudioVisualization,
-  submitAudioVisualizationSamples,
-} from "@ascii-chat/shared/wasm";
+import { type MediaSource, MediaSourceType } from "@ascii-chat/shared/utils";
 import type { EmscriptenModuleFactory } from "@ascii-chat/shared/wasm";
+import {
+  cleanupMirrorWasm,
+  colorFilterValues,
+  colorModeValues,
+  convertFrameToAscii,
+  defaultBrowserSettings,
+  getMirrorModule,
+  initMirrorWasm,
+  isWasmReady,
+  paletteTypes,
+  renderAudioVisualization,
+  runtimeOptions,
+  submitAudioVisualizationSamples,
+  TextRenderer,
+} from "@ascii-chat/shared/wasm";
 import { AudioSource } from "@ascii-chat/shared/wasm/options";
-import {
-  captureVisualizationAudio,
-  useCanvasCapture,
-} from "@ascii-chat/shared/hooks";
-import {
-  Heading,
-  type AsciiRendererHandle,
-} from "@ascii-chat/shared/components";
 import { AsciiRenderer as AsciiCanvas } from "ascii-chat/react";
-import { MediaSourceType, type MediaSource } from "@ascii-chat/shared/utils";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { registerActiveDemo, unregisterActiveDemo } from "./activeDemo";
 import type { DemoOption } from "./types";
 
@@ -80,19 +74,16 @@ function applyDemoOption(
   const fft = settings.fft ?? false;
   const waveform = !fft && (settings.waveform ?? false);
   activeDemoOptions().applyPatch({
-    color_mode:
-      settings.colorMode ?? colorModeValues[defaultBrowserSettings.colorMode],
-    color_filter:
-      settings.colorFilter ??
-      colorFilterValues[defaultBrowserSettings.colorFilter],
+    color_mode: settings.colorMode ?? colorModeValues[defaultBrowserSettings.colorMode],
+    color_filter: settings.colorFilter
+      ?? colorFilterValues[defaultBrowserSettings.colorFilter],
     render_mode: settings.renderMode ?? defaultBrowserSettings.renderMode,
     renderer: settings.renderer ?? TextRenderer.Glyph,
     renderer_explicit: settings.renderer !== undefined,
     stabilize: settings.stabilize ?? defaultBrowserSettings.stabilize,
-    palette_type:
-      settings.paletteChars !== undefined
-        ? paletteTypes.custom
-        : paletteTypes[settings.palette ?? defaultBrowserSettings.palette],
+    palette_type: settings.paletteChars !== undefined
+      ? paletteTypes.custom
+      : paletteTypes[settings.palette ?? defaultBrowserSettings.palette],
     ...(settings.paletteChars !== undefined
       ? { palette_custom: settings.paletteChars }
       : {}),
@@ -164,8 +155,7 @@ export default function MirrorDemoWidget({
   const audioOutputConnectedRef = useRef(false);
   const audioDiagnosticLoggedRef = useRef(false);
 
-  const selectedOption =
-    demoOptions?.find((o) => o.id === selectedOptionId) ?? null;
+  const selectedOption = demoOptions?.find((o) => o.id === selectedOptionId) ?? null;
 
   const { captureFrame } = useCanvasCapture(videoRef, canvasRef, {
     faceFollow: selectedOption?.settings.faceFollow ?? false,
@@ -337,11 +327,12 @@ export default function MirrorDemoWidget({
         (samples) => {
           const source = sourceRef.current;
           if (
-            !isWasmReady() ||
-            !source ||
-            (source === MediaSourceType.FILE && videoRef.current?.paused)
-          )
+            !isWasmReady()
+            || !source
+            || (source === MediaSourceType.FILE && videoRef.current?.paused)
+          ) {
             return;
+          }
           submitAudioVisualizationSamples(
             samples,
             source === MediaSourceType.MICROPHONE ? "microphone" : "media",
@@ -371,8 +362,7 @@ export default function MirrorDemoWidget({
     if (!video) throw new Error("Demo video is not ready");
     await ensureAudioCapture(true);
     if (!mediaElementSourceRef.current) {
-      const mediaSource =
-        audioContextRef.current!.createMediaElementSource(video);
+      const mediaSource = audioContextRef.current!.createMediaElementSource(video);
       mediaSource.connect(audioInputRef.current!);
       mediaElementSourceRef.current = mediaSource;
     }
@@ -402,8 +392,7 @@ export default function MirrorDemoWidget({
       streamRef.current = stream;
       await ensureAudioCapture(false);
       owner.signal.throwIfAborted();
-      microphoneSourceRef.current =
-        audioContextRef.current!.createMediaStreamSource(stream);
+      microphoneSourceRef.current = audioContextRef.current!.createMediaStreamSource(stream);
       microphoneSourceRef.current.connect(audioInputRef.current!);
       applySelectedOption(false);
       if (termDims.cols > 0 && termDims.rows > 0) {
@@ -622,8 +611,8 @@ export default function MirrorDemoWidget({
           setMatrixMode,
         );
         if (
-          source === MediaSourceType.FILE &&
-          (option.settings.waveform || option.settings.fft)
+          source === MediaSourceType.FILE
+          && (option.settings.waveform || option.settings.fft)
         ) {
           void startAudioAnalysis().catch((err: unknown) => {
             setError(err instanceof Error ? err.message : String(err));
@@ -658,26 +647,26 @@ export default function MirrorDemoWidget({
     if (!source || !wasmReady) return;
     if (termDims.cols <= 0 || termDims.rows <= 0) return;
     if (
-      (selectedOption?.settings.waveform || selectedOption?.settings.fft) &&
-      frameIntervalRef.current
+      (selectedOption?.settings.waveform || selectedOption?.settings.fft)
+      && frameIntervalRef.current
     ) {
       return;
     }
 
     const interval = setInterval(() => {
       if (
-        !isWasmReady() ||
-        !rendererRef.current ||
-        !canvasRef.current ||
-        !videoRef.current
-      )
+        !isWasmReady()
+        || !rendererRef.current
+        || !canvasRef.current
+        || !videoRef.current
+      ) {
         return;
+      }
 
       if (selectedOption?.settings.waveform || selectedOption?.settings.fft) {
         const analyser = audioInputRef.current;
         if (analyser) {
-          const audioSource =
-            source === MediaSourceType.MICROPHONE ? "microphone" : "media";
+          const audioSource = source === MediaSourceType.MICROPHONE ? "microphone" : "media";
           const audioFrame = renderAudioVisualization(
             termDims.cols,
             termDims.rows,
@@ -762,27 +751,30 @@ export default function MirrorDemoWidget({
         .detail;
       const keys = detail?.changedKeys;
       if (
-        sourceRef.current === MediaSourceType.WEBCAM &&
-        (!keys || keys.includes("cameraId"))
-      )
+        sourceRef.current === MediaSourceType.WEBCAM
+        && (!keys || keys.includes("cameraId"))
+      ) {
         void startWebcam();
-      else if (
-        sourceRef.current === MediaSourceType.MICROPHONE &&
-        (!keys || keys.includes("microphoneId"))
-      )
+      } else if (
+        sourceRef.current === MediaSourceType.MICROPHONE
+        && (!keys || keys.includes("microphoneId"))
+      ) {
         void startMicrophone();
+      }
       if (!keys || keys.includes("speakerId")) {
         const target = audioContextRef.current ?? videoRef.current;
-        if (target)
+        if (target) {
           void applyAudioOutputDevice(
             target,
             getMediaDevicePreferences().speakerId,
           ).catch((cause) => setError(String(cause)));
+        }
       }
     };
     const stored = (event: StorageEvent) => {
-      if (event.key === "ascii-chat.media-devices" || event.key === null)
+      if (event.key === "ascii-chat.media-devices" || event.key === null) {
         changed(event);
+      }
     };
     window.addEventListener(MEDIA_DEVICE_PREFERENCES_CHANGED, changed);
     window.addEventListener("storage", stored);
@@ -815,8 +807,7 @@ export default function MirrorDemoWidget({
   );
 
   const hasOptions = demoOptions && demoOptions.length > 0;
-  const isAudioVisualization =
-    selectedOption?.settings.waveform || selectedOption?.settings.fft;
+  const isAudioVisualization = selectedOption?.settings.waveform || selectedOption?.settings.fft;
 
   return (
     <div className="mb-8" data-demo-widget>
@@ -838,9 +829,7 @@ export default function MirrorDemoWidget({
       >
         <video
           ref={videoRef}
-          onTimeUpdate={(event) =>
-            setElapsedSeconds(Math.floor(event.currentTarget.currentTime))
-          }
+          onTimeUpdate={(event) => setElapsedSeconds(Math.floor(event.currentTarget.currentTime))}
           onDurationChange={(event) => {
             const duration = event.currentTarget.duration;
             setDurationSeconds(Number.isFinite(duration) ? duration : 0);
@@ -855,12 +844,10 @@ export default function MirrorDemoWidget({
 
       <div
         className="relative bg-[#0c0c0c] overflow-hidden demo-widget-container"
-        style={
-          {
-            "--demo-widget-height": height,
-            "--demo-widget-min-height": `${minHeight}px`,
-          } as unknown as React.CSSProperties
-        }
+        style={{
+          "--demo-widget-height": height,
+          "--demo-widget-min-height": `${minHeight}px`,
+        } as unknown as React.CSSProperties}
       >
         <div className="demo-widget-inner">
           <AsciiCanvas
@@ -897,8 +884,7 @@ export default function MirrorDemoWidget({
               style={{ textShadow: "0 1px 3px #000, 0 0 6px #000" }}
               aria-label="Video playback time"
             >
-              {formatPlaybackTime(elapsedSeconds)} /{" "}
-              {formatPlaybackTime(durationSeconds)}
+              {formatPlaybackTime(elapsedSeconds)} / {formatPlaybackTime(durationSeconds)}
             </span>
           )}
           {!source && (
@@ -930,23 +916,25 @@ export default function MirrorDemoWidget({
                 </p>
               )}
               <div className="flex gap-3">
-                {isAudioVisualization ? (
-                  <button
-                    onClick={startMicrophone}
-                    disabled={loading}
-                    className="px-4 py-2 rounded bg-cyan-600 hover:bg-cyan-500 hover:scale-110 transform transition-transform cursor-pointer text-white text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {loading ? "Loading..." : "Microphone"}
-                  </button>
-                ) : (
-                  <button
-                    onClick={startWebcam}
-                    disabled={loading}
-                    className="px-4 py-2 rounded bg-cyan-600 hover:bg-cyan-500 hover:scale-110 transform transition-transform cursor-pointer text-white text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {loading ? "Loading..." : "Webcam"}
-                  </button>
-                )}
+                {isAudioVisualization
+                  ? (
+                    <button
+                      onClick={startMicrophone}
+                      disabled={loading}
+                      className="px-4 py-2 rounded bg-cyan-600 hover:bg-cyan-500 hover:scale-110 transform transition-transform cursor-pointer text-white text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {loading ? "Loading..." : "Microphone"}
+                    </button>
+                  )
+                  : (
+                    <button
+                      onClick={startWebcam}
+                      disabled={loading}
+                      className="px-4 py-2 rounded bg-cyan-600 hover:bg-cyan-500 hover:scale-110 transform transition-transform cursor-pointer text-white text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {loading ? "Loading..." : "Webcam"}
+                    </button>
+                  )}
                 {!webcamOnly && (
                   <button
                     onClick={startDemo}
@@ -956,8 +944,8 @@ export default function MirrorDemoWidget({
                     {loading
                       ? "Loading..."
                       : isAudioVisualization
-                        ? "Demo Audio"
-                        : "Demo Video"}
+                      ? "Demo Audio"
+                      : "Demo Video"}
                   </button>
                 )}
               </div>
@@ -1037,9 +1025,7 @@ export default function MirrorDemoWidget({
           {debugLogs.map((log, i) => (
             <div
               key={i}
-              className={`text-xs font-mono ${
-                log.includes("ERROR") ? "text-red-400" : "text-green-400"
-              }`}
+              className={`text-xs font-mono ${log.includes("ERROR") ? "text-red-400" : "text-green-400"}`}
             >
               {log}
             </div>

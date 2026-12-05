@@ -9,8 +9,8 @@
  * Enable with environment variable: ASCIICHAT_DUMP_AUDIO=1
  */
 
-#include <stddef.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdio.h>
 
 #ifdef __cplusplus
@@ -39,7 +39,8 @@ typedef struct {
  * @param channels Number of channels (1=mono, 2=stereo)
  * @return WAV writer context or NULL on error
  */
-wav_writer_t *wav_writer_open(const char *filepath, int sample_rate, int channels);
+wav_writer_t *wav_writer_open(const char *filepath, int sample_rate,
+                              int channels);
 
 /**
  * @brief Write audio samples to WAV file
@@ -48,7 +49,8 @@ wav_writer_t *wav_writer_open(const char *filepath, int sample_rate, int channel
  * @param num_samples Number of samples to write
  * @return 0 on success, -1 on error
  */
-int wav_writer_write(wav_writer_t *writer, const float *samples, int num_samples);
+int wav_writer_write(wav_writer_t *writer, const float *samples,
+                     int num_samples);
 
 /**
  * @brief Close WAV file and finalize header

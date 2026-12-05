@@ -2,11 +2,11 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define TUI_INVITATION_LINE_BUFFER_SIZE 80
 
-#include <ascii-chat/video/anim/controller.h>
-#include <ascii-chat/tui/invitation.h>
-#include <ascii-chat/video/rgba/image.h>
 #include <ascii-chat/discovery/strings.h>
+#include <ascii-chat/tui/invitation.h>
 #include <ascii-chat/util/utf8.h>
+#include <ascii-chat/video/anim/controller.h>
+#include <ascii-chat/video/rgba/image.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -108,6 +108,7 @@ void invitation_render(frame_buffer_t *buf, terminal_size_t size, const char *se
       ++used;
     }
   }
-  // Erase stale logs/rows after a layout change without clearing between frames.
+  // Erase stale logs/rows after a layout change without clearing between
+  // frames.
   frame_buffer_printf(buf, "\033[J");
 }

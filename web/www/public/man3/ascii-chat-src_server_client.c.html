@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>client.c(3)</title>
   </head>
@@ -128,8 +128,7 @@
             <br />
             Fast O(1) client lookup by ID using hash table.
             <b>client_info_t</b> * <b>add_transport_client</b> (<b
-              >server_context_t</b
-            >
+            >server_context_t</b>
             *server_ctx, <b>acip_transport_t</b> *transport, const char
             *client_ip)
             <br />
@@ -137,13 +136,11 @@
             char *client_id)
             <br />
             <b>asciichat_error_t</b> <b>server_dispatch_packet</b> (<b
-              >client_info_t</b
-            >
+            >client_info_t</b>
             *client, <b>packet_type_t</b> type, const void *data, size_t length)
             <br />
             <b>asciichat_error_t</b> <b>server_send_state</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport)
             <br />
             int <b>start_transport_client_threads</b> (<b>server_context_t</b>
@@ -185,16 +182,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_CLIENT_DISPATCH_HANDLER_COUNT___14">
             <a
               class="permalink"
               href="#_define_CLIENT_DISPATCH_HANDLER_COUNT___14"
-              >#define CLIENT_DISPATCH_HANDLER_COUNT 14</a
-            >
+            >#define CLIENT_DISPATCH_HANDLER_COUNT 14</a>
           </h2>
           <p class="Pp">
             Definition at line <b>88</b> of file <b>src/server/client.c</b>.
@@ -203,8 +198,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_CLIENT_DISPATCH_HASH(_type)">
             <a class="permalink" href="#_define_CLIENT_DISPATCH_HASH(_type)"
-              >#define CLIENT_DISPATCH_HASH( type)</a
-            >
+            >#define CLIENT_DISPATCH_HASH( type)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>((type) % CLIENT_DISPATCH_HASH_SIZE)</pre>
@@ -217,8 +211,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_CLIENT_DISPATCH_HASH_SIZE___32">
             <a class="permalink" href="#_define_CLIENT_DISPATCH_HASH_SIZE___32"
-              >#define CLIENT_DISPATCH_HASH_SIZE 32</a
-            >
+            >#define CLIENT_DISPATCH_HASH_SIZE 32</a>
           </h2>
           <p class="Pp">
             Definition at line <b>87</b> of file <b>src/server/client.c</b>.
@@ -227,8 +220,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_DEBUG_MEMORY___1">
             <a class="permalink" href="#_define_DEBUG_MEMORY___1"
-              >#define DEBUG_MEMORY 1</a
-            >
+            >#define DEBUG_MEMORY 1</a>
           </h2>
           <p class="Pp">
             Definition at line <b>79</b> of file <b>src/server/client.c</b>.
@@ -237,8 +229,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_DEBUG_NETWORK___1">
             <a class="permalink" href="#_define_DEBUG_NETWORK___1"
-              >#define DEBUG_NETWORK 1</a
-            >
+            >#define DEBUG_NETWORK 1</a>
           </h2>
           <p class="Pp">
             Definition at line <b>77</b> of file <b>src/server/client.c</b>.
@@ -247,8 +238,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_DEBUG_THREADS___1">
             <a class="permalink" href="#_define_DEBUG_THREADS___1"
-              >#define DEBUG_THREADS 1</a
-            >
+            >#define DEBUG_THREADS 1</a>
           </h2>
           <p class="Pp">
             Definition at line <b>78</b> of file <b>src/server/client.c</b>.
@@ -259,8 +249,7 @@
             <a
               class="permalink"
               href="#_define_SERVER_CLIENT_PRETTY_BUFFER_SIZE___64"
-              >#define SERVER_CLIENT_PRETTY_BUFFER_SIZE 64</a
-            >
+            >#define SERVER_CLIENT_PRETTY_BUFFER_SIZE 64</a>
           </h2>
           <p class="Pp">
             Definition at line <b>3</b> of file <b>src/server/client.c</b>.
@@ -269,8 +258,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_SERVER_OPUS_BATCH_OVERHEAD___20">
             <a class="permalink" href="#_define_SERVER_OPUS_BATCH_OVERHEAD___20"
-              >#define SERVER_OPUS_BATCH_OVERHEAD 20</a
-            >
+            >#define SERVER_OPUS_BATCH_OVERHEAD 20</a>
           </h2>
           <p class="Pp">
             Definition at line <b>6</b> of file <b>src/server/client.c</b>.
@@ -280,17 +268,15 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_void(*)_client_packet_handler_t(">
             <a
               class="permalink"
               href="#typedef_void(*)_client_packet_handler_t("
-              >typedef void(*) client_packet_handler_t(<b>client_info_t</b>
-              *client, const void *data, size_t len)</a
-            >
+            >typedef void(*) client_packet_handler_t(<b>client_info_t</b>
+              *client, const void *data, size_t len)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>85</b> of file <b>src/server/client.c</b>.
@@ -300,8 +286,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -439,8 +424,7 @@
             <a
               class="permalink"
               href="#void_broadcast_server_state_to_all_clients_(void_)"
-              >void broadcast_server_state_to_all_clients (void )</a
-            >
+            >void broadcast_server_state_to_all_clients (void )</a>
           </h2>
           <p class="Pp">Notify all clients of state changes.</p>
           <p class="Pp">
@@ -470,9 +454,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_cleanup_client_media_buffers_(">
             <a class="permalink" href="#void_cleanup_client_media_buffers_("
-              >void cleanup_client_media_buffers (<b>client_info_t</b> *
-              client)</a
-            >
+            >void cleanup_client_media_buffers (<b>client_info_t</b> *
+              client)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>795</b> of file <b>src/server/client.c</b>.
@@ -544,9 +527,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_cleanup_client_packet_queues_(">
             <a class="permalink" href="#void_cleanup_client_packet_queues_("
-              >void cleanup_client_packet_queues (<b>client_info_t</b> *
-              client)</a
-            >
+            >void cleanup_client_packet_queues (<b>client_info_t</b> *
+              client)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>841</b> of file <b>src/server/client.c</b>.
@@ -659,9 +641,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_handle_image_frame_h264_packet_(">
             <a class="permalink" href="#void_handle_image_frame_h264_packet_("
-              >void handle_image_frame_h264_packet (<b>client_info_t</b> *
-              client, const void * data, size_t len)</a
-            >
+            >void handle_image_frame_h264_packet (<b>client_info_t</b> * client,
+              const void * data, size_t len)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>1250</b> of file <b>src/server/client.c</b>.
@@ -689,9 +670,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_process_decrypted_packet_(">
             <a class="permalink" href="#void_process_decrypted_packet_("
-              >void process_decrypted_packet (<b>client_info_t</b> * client,
-              <b>packet_type_t</b> type, void * data, size_t len)</a
-            >
+            >void process_decrypted_packet (<b>client_info_t</b> * client,
+              <b>packet_type_t</b> type, void * data, size_t len)</a>
           </h2>
           <p class="Pp">Process a decrypted packet from a client</p>
           <p class="Pp"></p>
@@ -779,9 +759,8 @@
         <section class="Ss">
           <h2 class="Ss" id="int_remove_client_(">
             <a class="permalink" href="#int_remove_client_("
-              >int remove_client (<b>server_context_t</b> * server_ctx, const
-              char * client_id)</a
-            >
+            >int remove_client (<b>server_context_t</b> * server_ctx, const char
+              * client_id)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>699</b> of file <b>src/server/client.c</b>.
@@ -824,8 +803,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> server_dispatch_packet (<b
-              >client_info_t</b
-            >
+            >client_info_t</b>
             * client, <b>packet_type_t</b> type, const void * data, size_t
             length)
           </h2>
@@ -872,9 +850,8 @@
         <section class="Ss">
           <h2 class="Ss" id="int_start_transport_client_threads_(">
             <a class="permalink" href="#int_start_transport_client_threads_("
-              >int start_transport_client_threads (<b>server_context_t</b> *
-              server_ctx, const char * client_id)</a
-            >
+            >int start_transport_client_threads (<b>server_context_t</b> *
+              server_ctx, const char * client_id)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>779</b> of file <b>src/server/client.c</b>.
@@ -910,8 +887,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Variable_Documentation">
           <a class="permalink" href="#Variable_Documentation"
-            >Variable Documentation</a
-          >
+          >Variable Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>client_manager_t</b> g_client_manager</h2>

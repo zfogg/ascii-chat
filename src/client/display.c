@@ -2,7 +2,8 @@
 /**
  * @file client/display.c
  * @ingroup client_display
- * @brief 💻 Client terminal display: TTY detection, frame rendering, and interactive/stdout output routing
+ * @brief 💻 Client terminal display: TTY detection, frame rendering, and
+ * interactive/stdout output routing
  *
  * The display system supports dual output modes:
  * - **Interactive TTY Mode**: Direct terminal control with cursor positioning
@@ -70,40 +71,41 @@
  * @version 2.0
  */
 
-#include <ascii-chat/tui/input.h>
-#include <ascii-chat/tui/controller.h>
-#include "display.h"
-#include "session/display.h"
-#include "main.h"
 #include "../main.h" // Global exit API
-
 #include "display.h"
+#include "main.h"
+#include "session/display.h"
+#include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/input.h>
+
 #include "capture.h"
+#include "display.h"
 #include "session/keyboard_handler.h"
+#include <ascii-chat/common.h>
+#include <ascii-chat/media/source.h>
 #include <ascii-chat/tui/keyboard_help.h>
 #include <ascii-chat/tui/splash.h>
+#include <ascii-chat/video/ascii/ascii.h>
 #include <libplatform/compiler.h>
+#include <libplatform/keyboard.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <libplatform/keyboard.h>
 #include <options/options.h>
 #include <options/rcu.h> // For RCU-based options access
-#include <ascii-chat/video/ascii/ascii.h>
-#include <ascii-chat/media/source.h>
-#include <ascii-chat/common.h>
 
-#include <fcntl.h>
-#include <string.h>
-#include <stdio.h>
-#include <libplatform/atomic.h>
 #include <ascii-chat/debug/named.h>
+#include <fcntl.h>
+#include <libplatform/atomic.h>
+#include <stdio.h>
+#include <string.h>
 #ifndef _WIN32
 #include <unistd.h>
 #endif
 
 /* ============================================================================
  * Session Display Context
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Session display context for client frame output
@@ -116,7 +118,8 @@
 static session_display_ctx_t *g_display_ctx = NULL;
 
 /**
- * @brief Atomic flag indicating if this is the first frame of the current connection
+ * @brief Atomic flag indicating if this is the first frame of the current
+ * connection
  *
  * Set to true at the start of each new connection, cleared after the first
  * frame is rendered. Used to disable logging during the first frame render
@@ -151,7 +154,8 @@ static session_capture_ctx_t *g_display_capture_ctx = NULL;
 
 /* ============================================================================
  * Internal Setter Functions (for framework integration)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Set the display context created by session_client_like framework
@@ -171,7 +175,8 @@ void display_set_context(session_display_ctx_t *display_ctx) {
 
 /* ============================================================================
  * Public Interface Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Initialize what is necessary to display ascii frames
@@ -204,7 +209,8 @@ int display_init() {
   const char *media_file = GET_OPTION(media_file);
 
   if ((media_url && strlen(media_url) > 0) || (media_file && strlen(media_file) > 0)) {
-    // Client mode with local media file/URL - create capture context for keyboard controls
+    // Client mode with local media file/URL - create capture context for
+    // keyboard controls
     session_capture_config_t capture_config = {0};
     capture_config.target_fps = 60;
     capture_config.resize_for_network = false;
@@ -229,13 +235,15 @@ int display_init() {
 
     g_display_capture_ctx = session_capture_create(&capture_config);
     if (!g_display_capture_ctx) {
-      log_warn("Failed to create capture context for local media - keyboard seek/pause disabled");
+      log_warn("Failed to create capture context for local media - keyboard "
+               "seek/pause disabled");
       g_display_capture_ctx = NULL;
     }
   }
 
   // Keyboard is pre-initialized from asciichat_shared_init()
-  // Only enable keyboard input if stdin is a TTY (avoid interfering with piped/redirected I/O)
+  // Only enable keyboard input if stdin is a TTY (avoid interfering with
+  // piped/redirected I/O)
   g_keyboard_enabled = terminal_is_stdin_tty();
 
   return 0;
@@ -292,7 +300,8 @@ void display_disable_logging_for_first_frame(client_connection_t *connection) {
   bool was_first_frame = atomic_exchange_bool(&connection->display_first_frame, false);
 
   if (was_first_frame) {
-    // Disable terminal logging before clearing display and rendering first frame
+    // Disable terminal logging before clearing display and rendering first
+    // frame
     log_set_terminal_output(false);
 
     // Signal the intro splash screen to stop - first frame is ready to render
@@ -321,7 +330,8 @@ void display_render_frame(client_connection_t *connection, const char *frame_dat
   }
 
   // Stop splash screen animation on first frame
-  // This must be called BEFORE any frame rendering to prevent splash/frame flickering
+  // This must be called BEFORE any frame rendering to prevent splash/frame
+  // flickering
   display_disable_logging_for_first_frame(connection);
 
   // Help owns presentation while the connection owner continues polling input.

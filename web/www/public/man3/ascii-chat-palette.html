@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>palette(3)</title>
   </head>
@@ -176,8 +176,7 @@
         <section class="Ss">
           <h2 class="Ss" id="ASCII_Palette_Types">
             <a class="permalink" href="#ASCII_Palette_Types"
-              >ASCII Palette Types</a
-            >
+            >ASCII Palette Types</a>
           </h2>
           <br />
           <p class="Pp">
@@ -193,8 +192,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Default_Palette_Constants">
             <a class="permalink" href="#Default_Palette_Constants"
-              >Default Palette Constants</a
-            >
+            >Default Palette Constants</a>
           </h2>
           <br />
           <p class="Pp">
@@ -210,14 +208,12 @@
         <section class="Ss">
           <h2 class="Ss" id="Palette_Management_Functions">
             <a class="permalink" href="#Palette_Management_Functions"
-              >Palette Management Functions</a
-            >
+            >Palette Management Functions</a>
           </h2>
           <br />
           <p class="Pp">
             const <b>palette_def_t</b> * <b>get_builtin_palette</b> (<b
-              >palette_type_t</b
-            >
+            >palette_type_t</b>
             type)
             <br />
             Get built-in palette definition. <b>bool</b>
@@ -241,14 +237,13 @@
             <br />
             Apply palette configuration (set global palette). int
             <b>build_client_luminance_palette</b> (const char *palette_chars,
-            size_t palette_len, char
-            luminance_mapping[<b>ASCII_LUMINANCE_LEVELS</b>])
+            size_t palette_len, char luminance_mapping[<b
+            >ASCII_LUMINANCE_LEVELS</b>])
             <br />
             Build luminance mapping table from palette characters. int
             <b>initialize_client_palette</b> (<b>palette_type_t</b>
-            palette_type, const char *custom_chars, char
-            client_palette_chars[<b>ASCII_PALETTE_BUFFER_SIZE</b>], size_t
-            *client_palette_len, char
+            palette_type, const char *custom_chars, char client_palette_chars[<b
+            >ASCII_PALETTE_BUFFER_SIZE</b>], size_t *client_palette_len, char
             client_luminance_palette[<b>ASCII_LUMINANCE_LEVELS</b>])
             <br />
             Initialize client palette with full configuration.
@@ -258,8 +253,7 @@
         <section class="Ss">
           <h2 class="Ss" id="UTF-8_Palette_Functions">
             <a class="permalink" href="#UTF-8_Palette_Functions"
-              >UTF-8 Palette Functions</a
-            >
+            >UTF-8 Palette Functions</a>
           </h2>
           <br />
           <p class="Pp">
@@ -301,8 +295,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Built-in_Palette_Character_Strings">
             <a class="permalink" href="#Built-in_Palette_Character_Strings"
-              >Built-in Palette Character Strings</a
-            >
+            >Built-in Palette Character Strings</a>
           </h2>
           <br />
           <p class="Pp">
@@ -332,8 +325,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F3A8; Character palettes for video-to-ASCII conversion
@@ -366,8 +358,7 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="BUILT-IN_PALETTES:">
-          <a class="permalink" href="#BUILT-IN_PALETTES:"
-            >BUILT-IN PALETTES:
+          <a class="permalink" href="#BUILT-IN_PALETTES:">BUILT-IN PALETTES:
           </a>
         </h1>
         <p class="Pp">The system provides five built-in palette types:</p>
@@ -405,8 +396,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="PALETTE_ARCHITECTURE:">
-          <a class="permalink" href="#PALETTE_ARCHITECTURE:"
-            >PALETTE ARCHITECTURE:
+          <a class="permalink" href="#PALETTE_ARCHITECTURE:">PALETTE
+            ARCHITECTURE:
           </a>
         </h1>
         <p class="Pp">Palettes are organized as:</p>
@@ -423,8 +414,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="CLIENT_COMPATIBILITY:">
-          <a class="permalink" href="#CLIENT_COMPATIBILITY:"
-            >CLIENT COMPATIBILITY:
+          <a class="permalink" href="#CLIENT_COMPATIBILITY:">CLIENT
+            COMPATIBILITY:
           </a>
         </h1>
         <p class="Pp">The system automatically:</p>
@@ -467,8 +458,8 @@
         <p class="Pp"></p>
         <section class="Ss">
           <h2 class="Ss" id="What_does_the_palette_system_do?">
-            <a class="permalink" href="#What_does_the_palette_system_do?"
-              >What does the palette system do?
+            <a class="permalink" href="#What_does_the_palette_system_do?">What
+              does the palette system do?
             </a>
           </h2>
           <p class="Pp">
@@ -760,8 +751,7 @@
         <section class="Ss">
           <h2 class="Ss" id="UTF-8_Capability_Detection">
             <a class="permalink" href="#UTF-8_Capability_Detection"
-              >UTF-8 Capability Detection</a
-            >
+            >UTF-8 Capability Detection</a>
           </h2>
           <p class="Pp">
             The system automatically detects client UTF-8 support using multiple
@@ -799,8 +789,7 @@ if (detect_client_utf8_support(&amp;caps)) {
         <section class="Ss">
           <h2 class="Ss" id="UTF-8_Character_Encoding">
             <a class="permalink" href="#UTF-8_Character_Encoding"
-              >UTF-8 Character Encoding</a
-            >
+            >UTF-8 Character Encoding</a>
           </h2>
           <p class="Pp">
             UTF-8 palettes properly handle multi-byte characters:
@@ -839,8 +828,7 @@ utf8_palette_destroy(palette);
         <section class="Ss">
           <h2 class="Ss" id="Compatibility_Checking">
             <a class="permalink" href="#Compatibility_Checking"
-              >Compatibility Checking</a
-            >
+            >Compatibility Checking</a>
           </h2>
           <p class="Pp">
             The system automatically selects compatible palettes based on client
@@ -883,8 +871,7 @@ palette_type_t compatible = select_compatible_palette(
         <section class="Ss">
           <h2 class="Ss" id="Defining_Custom_Palettes">
             <a class="permalink" href="#Defining_Custom_Palettes"
-              >Defining Custom Palettes</a
-            >
+            >Defining Custom Palettes</a>
           </h2>
           <p class="Pp">
             Users can define custom palettes via command-line options:
@@ -920,8 +907,7 @@ if (err != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="Custom_Palette_Validation">
             <a class="permalink" href="#Custom_Palette_Validation"
-              >Custom Palette Validation</a
-            >
+            >Custom Palette Validation</a>
           </h2>
           <p class="Pp">
             Custom palettes are validated to ensure proper formatting:
@@ -988,8 +974,7 @@ if (palette_requires_utf8_encoding(custom_chars, len)) {
         <section class="Ss">
           <h2 class="Ss" id="Luminance_Mapping_Overview">
             <a class="permalink" href="#Luminance_Mapping_Overview"
-              >Luminance Mapping Overview</a
-            >
+            >Luminance Mapping Overview</a>
           </h2>
           <p class="Pp">
             Luminance mapping converts pixel brightness values (0-255) directly
@@ -1002,8 +987,7 @@ if (palette_requires_utf8_encoding(custom_chars, len)) {
         </section>
         <section class="Ss">
           <h2 class="Ss" id="How_does_it_work?">
-            <a class="permalink" href="#How_does_it_work?"
-              >How does it work?
+            <a class="permalink" href="#How_does_it_work?">How does it work?
             </a>
           </h2>
           <p class="Pp"><b>Mapping Process</b>:</p>
@@ -1046,8 +1030,7 @@ if (palette_requires_utf8_encoding(custom_chars, len)) {
         <section class="Ss">
           <h2 class="Ss" id="Building_Luminance_Maps">
             <a class="permalink" href="#Building_Luminance_Maps"
-              >Building Luminance Maps</a
-            >
+            >Building Luminance Maps</a>
           </h2>
           <p class="Pp">
             Luminance mapping tables are built from palette character sequences:
@@ -1087,8 +1070,7 @@ asciichat_error_t err = build_client_luminance_palette(
         <section class="Ss">
           <h2 class="Ss" id="Using_Luminance_Maps">
             <a class="permalink" href="#Using_Luminance_Maps"
-              >Using Luminance Maps</a
-            >
+            >Using Luminance Maps</a>
           </h2>
           <p class="Pp">
             Luminance maps are used during video-to-ASCII conversion:
@@ -1123,8 +1105,7 @@ for (int y = 0; y &lt; height; y++) {
       <section class="Sh">
         <h1 class="Sh" id="Initialization_and_Configuration">
           <a class="permalink" href="#Initialization_and_Configuration"
-            >Initialization and Configuration</a
-          >
+          >Initialization and Configuration</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">Client Palette Initialization</h2>
@@ -1163,8 +1144,7 @@ if (err != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="Applying_Palette_Configuration">
             <a class="permalink" href="#Applying_Palette_Configuration"
-              >Applying Palette Configuration</a
-            >
+            >Applying Palette Configuration</a>
           </h2>
           <p class="Pp">
             Global palette configuration is applied using
@@ -1269,66 +1249,66 @@ err = apply_palette_config(
           <p class="Pp"><b>Palette Management</b>:</p>
           <ul class="Bl-bullet">
             <li>
-              <b>get_builtin_palette()</b
-              ><b>: Get built-in palette definition</b>
+              <b>get_builtin_palette()</b><b>: Get built-in palette
+                definition</b>
             </li>
             <li>
-              <b>validate_palette_chars()</b
-              ><b>: Validate palette character sequence</b>
+              <b>validate_palette_chars()</b><b>: Validate palette character
+                sequence</b>
             </li>
             <li>
-              <b>palette_requires_utf8_encoding()</b
-              ><b>: Check UTF-8 requirements</b>
+              <b>palette_requires_utf8_encoding()</b><b>: Check UTF-8
+                requirements</b>
             </li>
             <li>
-              <b>select_compatible_palette()</b
-              ><b>: Select compatible palette</b>
+              <b>select_compatible_palette()</b><b>: Select compatible
+                palette</b>
             </li>
             <li>
-              <b>apply_palette_config()</b
-              ><b>: Apply global palette configuration</b>
+              <b>apply_palette_config()</b><b>: Apply global palette
+                configuration</b>
             </li>
             <li>
-              <b>build_client_luminance_palette()</b
-              ><b>: Build luminance mapping</b>
+              <b>build_client_luminance_palette()</b><b>: Build luminance
+                mapping</b>
             </li>
             <li>
-              <b>initialize_client_palette()</b
-              ><b>: Initialize complete palette config</b>
+              <b>initialize_client_palette()</b><b>: Initialize complete palette
+                config</b>
             </li>
           </ul>
           <p class="Pp"><b>UTF-8 Palette Functions</b>:</p>
           <ul class="Bl-bullet">
             <li>
-              <b>utf8_palette_create()</b
-              ><b>: Create UTF-8 palette from string</b>
+              <b>utf8_palette_create()</b><b>: Create UTF-8 palette from
+                string</b>
             </li>
             <li><b>utf8_palette_destroy()</b><b>: Destroy UTF-8 palette</b></li>
             <li>
               <b>utf8_palette_get_char()</b><b>: Get character info at index</b>
             </li>
             <li>
-              <b>utf8_palette_get_char_count()</b
-              ><b>: Get number of characters</b>
+              <b>utf8_palette_get_char_count()</b><b>: Get number of
+                characters</b>
             </li>
             <li>
-              <b>utf8_palette_contains_char()</b
-              ><b>: Check if character exists</b>
+              <b>utf8_palette_contains_char()</b><b>: Check if character
+                exists</b>
             </li>
             <li>
               <b>utf8_palette_find_char_index()</b><b>: Find character index</b>
             </li>
             <li>
-              <b>utf8_palette_find_all_char_indices()</b
-              ><b>: Find all occurrences</b>
+              <b>utf8_palette_find_all_char_indices()</b><b>: Find all
+                occurrences</b>
             </li>
           </ul>
           <p class="Pp"><b>UTF-8 Detection</b>:</p>
           <dl class="Bl-tag">
             <dt>&#x2022;</dt>
             <dd>
-              <b>detect_client_utf8_support()</b
-              ><b>: Detect terminal UTF-8 capabilities</b>
+              <b>detect_client_utf8_support()</b><b>: Detect terminal UTF-8
+                capabilities</b>
             </dd>
           </dl>
         </section>
@@ -1340,8 +1320,7 @@ err = apply_palette_config(
         <section class="Ss">
           <h2 class="Ss" id="Basic_Palette_Usage">
             <a class="permalink" href="#Basic_Palette_Usage"
-              >Basic Palette Usage</a
-            >
+            >Basic Palette Usage</a>
           </h2>
           <p class="Pp"><b>Using Built-in Palette</b>:</p>
           <p class="Pp"></p>
@@ -1368,8 +1347,7 @@ asciichat_error_t err = apply_palette_config(PALETTE_STANDARD, NULL);
         <section class="Ss">
           <h2 class="Ss" id="Custom_Palette_Usage">
             <a class="permalink" href="#Custom_Palette_Usage"
-              >Custom Palette Usage</a
-            >
+            >Custom Palette Usage</a>
           </h2>
           <p class="Pp"><b>Defining and Using Custom Palette</b>:</p>
           <p class="Pp"></p>
@@ -1400,8 +1378,7 @@ if (err != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="UTF-8_Palette_Usage">
             <a class="permalink" href="#UTF-8_Palette_Usage"
-              >UTF-8 Palette Usage</a
-            >
+            >UTF-8 Palette Usage</a>
           </h2>
           <p class="Pp"><b>Working with UTF-8 Palettes</b>:</p>
           <p class="Pp"></p>
@@ -1466,8 +1443,7 @@ asciichat_error_t err = initialize_client_palette(
         <section class="Ss">
           <h2 class="Ss" id="Character_Ordering">
             <a class="permalink" href="#Character_Ordering"
-              >Character Ordering</a
-            >
+            >Character Ordering</a>
           </h2>
           <p class="Pp"><b>Always Order from Dark to Light</b>:</p>
           <ul class="Bl-bullet">
@@ -1488,8 +1464,7 @@ asciichat_error_t err = initialize_client_palette(
         <section class="Ss">
           <h2 class="Ss" id="UTF-8_Compatibility">
             <a class="permalink" href="#UTF-8_Compatibility"
-              >UTF-8 Compatibility</a
-            >
+            >UTF-8 Compatibility</a>
           </h2>
           <p class="Pp"><b>Always Check UTF-8 Requirements</b>:</p>
           <ul class="Bl-bullet">
@@ -1497,8 +1472,8 @@ asciichat_error_t err = initialize_client_palette(
             <li>Verify client UTF-8 support for UTF-8 palettes</li>
             <li>Provide fallback to ASCII palettes</li>
             <li>
-              Use <b>select_compatible_palette()</b
-              ><b> for automatic selection</b>
+              Use <b>select_compatible_palette()</b><b>
+                for automatic selection</b>
             </li>
           </ul>
           <p class="Pp"><b>Example</b>:</p>
@@ -1525,8 +1500,7 @@ if (palette_requires_utf8_encoding(chars, len)) {
         <section class="Ss">
           <h2 class="Ss" id="Always_Validate_Custom_Palettes">
             <a class="permalink" href="#Always_Validate_Custom_Palettes"
-              >Always Validate Custom Palettes</a
-            >
+            >Always Validate Custom Palettes</a>
           </h2>
           <p class="Pp"><b>Validate Before Use</b>:</p>
           <ul class="Bl-bullet">
@@ -1551,8 +1525,7 @@ apply_palette_config(PALETTE_CUSTOM, custom_chars);
         <section class="Ss">
           <h2 class="Ss" id="Performance_Optimization">
             <a class="permalink" href="#Performance_Optimization"
-              >Performance Optimization</a
-            >
+            >Performance Optimization</a>
           </h2>
           <p class="Pp"><b>Use Luminance Mapping</b>:</p>
           <ul class="Bl-bullet">
@@ -1576,8 +1549,7 @@ char ascii_char = palette_chars[char_index];
       <section class="Sh">
         <h1 class="Sh" id="Performance_Characteristics">
           <a class="permalink" href="#Performance_Characteristics"
-            >Performance Characteristics</a
-          >
+          >Performance Characteristics</a>
         </h1>
         <p class="Pp">
           Palette performance is all about speed&#x2014;we're converting video
@@ -1588,8 +1560,8 @@ char ascii_char = palette_chars[char_index];
         <p class="Pp"></p>
         <section class="Ss">
           <h2 class="Ss" id="How_fast_is_palette_lookup?">
-            <a class="permalink" href="#How_fast_is_palette_lookup?"
-              >How fast is palette lookup?
+            <a class="permalink" href="#How_fast_is_palette_lookup?">How fast is
+              palette lookup?
             </a>
           </h2>
           <p class="Pp"><b>Palette Lookup</b>:</p>
@@ -1616,8 +1588,8 @@ char ascii_char = palette_chars[char_index];
         </section>
         <section class="Ss">
           <h2 class="Ss" id="How_fast_is_UTF-8_processing?">
-            <a class="permalink" href="#How_fast_is_UTF-8_processing?"
-              >How fast is UTF-8 processing?
+            <a class="permalink" href="#How_fast_is_UTF-8_processing?">How fast
+              is UTF-8 processing?
             </a>
           </h2>
           <p class="Pp"><b>UTF-8 Processing</b>:</p>
@@ -1639,8 +1611,8 @@ char ascii_char = palette_chars[char_index];
         </section>
         <section class="Ss">
           <h2 class="Ss" id="How_much_memory_does_it_use?">
-            <a class="permalink" href="#How_much_memory_does_it_use?"
-              >How much memory does it use?
+            <a class="permalink" href="#How_much_memory_does_it_use?">How much
+              memory does it use?
             </a>
           </h2>
           <p class="Pp"><b>Memory Usage</b>:</p>
@@ -1675,8 +1647,7 @@ char ascii_char = palette_chars[char_index];
       <section class="Sh">
         <h1 class="Sh" id="Integration_with_Video-to-ASCII">
           <a class="permalink" href="#Integration_with_Video-to-ASCII"
-            >Integration with Video-to-ASCII</a
-          >
+          >Integration with Video-to-ASCII</a>
         </h1>
         <p class="Pp">
           The palette module integrates with the video conversion pipeline:
@@ -1740,19 +1711,17 @@ for (int y = 0; y &lt; frame_height; y++) {
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_PALETTE_CHARS_BLOCKS___'___">
             <a class="permalink" href="#_define_PALETTE_CHARS_BLOCKS___'___"
-              >#define PALETTE_CHARS_BLOCKS '
-              &#x2591;&#x2591;&#x2592;&#x2592;&#x2593;&#x2593;&#x2588;&#x2588;'</a
-            >
+            >#define PALETTE_CHARS_BLOCKS '
+              &#x2591;&#x2591;&#x2592;&#x2592;&#x2593;&#x2593;&#x2588;&#x2588;'</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Unicode block palette character string. Unicode block characters
@@ -1766,13 +1735,12 @@ for (int y = 0; y &lt; frame_height; y++) {
         <section class="Ss">
           <h2 class="Ss" id="_define_PALETTE_CHARS_COOL___'___">
             <a class="permalink" href="#_define_PALETTE_CHARS_COOL___'___"
-              >#define PALETTE_CHARS_COOL '
-              &#x2581;&#x2582;&#x2583;&#x2584;&#x2585;&#x2586;&#x2587;&#x2588;'</a
-            >
+            >#define PALETTE_CHARS_COOL '
+              &#x2581;&#x2582;&#x2583;&#x2584;&#x2585;&#x2586;&#x2587;&#x2588;'</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Cool ascending blocks palette character string. Unicode ascending
@@ -1786,13 +1754,12 @@ for (int y = 0; y &lt; frame_height; y++) {
         <section class="Ss">
           <h2 class="Ss" id="_define_PALETTE_CHARS_DIGITAL___'___">
             <a class="permalink" href="#_define_PALETTE_CHARS_DIGITAL___'___"
-              >#define PALETTE_CHARS_DIGITAL '
-              -=&#x2261;&#x2263;&#x25B0;&#x25B1;&#x25FC;'</a
-            >
+            >#define PALETTE_CHARS_DIGITAL '
+              -=&#x2261;&#x2263;&#x25B0;&#x25B1;&#x25FC;'</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Digital/glitch palette character string. Digital aesthetic
@@ -1806,12 +1773,11 @@ for (int y = 0; y &lt; frame_height; y++) {
         <section class="Ss">
           <h2 class="Ss" id="_define_PALETTE_CHARS_MINIMAL___'___">
             <a class="permalink" href="#_define_PALETTE_CHARS_MINIMAL___'___"
-              >#define PALETTE_CHARS_MINIMAL ' .-+*#'</a
-            >
+            >#define PALETTE_CHARS_MINIMAL ' .-+*#'</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Minimal ASCII palette character string. Simple ASCII characters for
@@ -1825,12 +1791,11 @@ for (int y = 0; y &lt; frame_height; y++) {
         <section class="Ss">
           <h2 class="Ss" id="_define_PALETTE_CHARS_STANDARD___'___">
             <a class="permalink" href="#_define_PALETTE_CHARS_STANDARD___'___"
-              >#define PALETTE_CHARS_STANDARD ' ...',;:clodxkO0KXNWM'</a
-            >
+            >#define PALETTE_CHARS_STANDARD ' ...',;:clodxkO0KXNWM'</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Standard ASCII palette character string. Classic ASCII palette with
@@ -1849,12 +1814,11 @@ for (int y = 0; y &lt; frame_height; y++) {
             <a
               class="permalink"
               href="#_define_VIDEO_ASCII_PALETTE_LOCALE_ENCODING_BUFFER_SIZE___16"
-              >#define VIDEO_ASCII_PALETTE_LOCALE_ENCODING_BUFFER_SIZE 16</a
-            >
+            >#define VIDEO_ASCII_PALETTE_LOCALE_ENCODING_BUFFER_SIZE 16</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>68</b> of file <b>palette.h</b>.
@@ -1868,12 +1832,11 @@ for (int y = 0; y &lt; frame_height; y++) {
             <a
               class="permalink"
               href="#_define_VIDEO_ASCII_PALETTE_TERMINAL_TYPE_BUFFER_SIZE___32"
-              >#define VIDEO_ASCII_PALETTE_TERMINAL_TYPE_BUFFER_SIZE 32</a
-            >
+            >#define VIDEO_ASCII_PALETTE_TERMINAL_TYPE_BUFFER_SIZE 32</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>67</b> of file <b>palette.h</b>.
@@ -1883,16 +1846,15 @@ for (int y = 0; y &lt; frame_height; y++) {
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
             <a class="permalink" href="#enum_">enum <b>palette_type_t</b></a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Built-in palette type enumeration. Defines the available built-in
@@ -1905,60 +1867,53 @@ for (int y = 0; y &lt; frame_height; y++) {
           </p>
           <dl class="Bl-tag">
             <dt id="PALETTE_UNSET">
-              <a class="permalink" href="#PALETTE_UNSET"
-                ><b><i>PALETTE_UNSET </i></b></a
-              >
+              <a class="permalink" href="#PALETTE_UNSET"><b><i>PALETTE_UNSET
+                  </i></b></a>
             </dt>
             <dd>Unset palette type (will be resolved to default or custom).</dd>
             <dt id="PALETTE_STANDARD">
-              <a class="permalink" href="#PALETTE_STANDARD"
-                ><b><i>PALETTE_STANDARD </i></b></a
-              >
+              <a class="permalink" href="#PALETTE_STANDARD"><b><i
+                  >PALETTE_STANDARD
+                  </i></b></a>
             </dt>
             <dd>Standard ASCII palette: &quot; ...',;:clodxkO0KXNWM&quot;.</dd>
             <dt id="PALETTE_BLOCKS">
-              <a class="permalink" href="#PALETTE_BLOCKS"
-                ><b><i>PALETTE_BLOCKS </i></b></a
-              >
+              <a class="permalink" href="#PALETTE_BLOCKS"><b><i>PALETTE_BLOCKS
+                  </i></b></a>
             </dt>
             <dd>
               Unicode block characters: &quot;
               &#x2591;&#x2591;&#x2592;&#x2592;&#x2593;&#x2593;&#x2588;&#x2588;&quot;.
             </dd>
             <dt id="PALETTE_DIGITAL">
-              <a class="permalink" href="#PALETTE_DIGITAL"
-                ><b><i>PALETTE_DIGITAL </i></b></a
-              >
+              <a class="permalink" href="#PALETTE_DIGITAL"><b><i>PALETTE_DIGITAL
+                  </i></b></a>
             </dt>
             <dd>
               Digital/glitch aesthetic: &quot;
               -=&#x2261;&#x2263;&#x25B0;&#x25B1;&#x25FC;&quot;.
             </dd>
             <dt id="PALETTE_MINIMAL">
-              <a class="permalink" href="#PALETTE_MINIMAL"
-                ><b><i>PALETTE_MINIMAL </i></b></a
-              >
+              <a class="permalink" href="#PALETTE_MINIMAL"><b><i>PALETTE_MINIMAL
+                  </i></b></a>
             </dt>
             <dd>Simple ASCII: &quot; .-+*#&quot;.</dd>
             <dt id="PALETTE_COOL">
-              <a class="permalink" href="#PALETTE_COOL"
-                ><b><i>PALETTE_COOL </i></b></a
-              >
+              <a class="permalink" href="#PALETTE_COOL"><b><i>PALETTE_COOL
+                  </i></b></a>
             </dt>
             <dd>
               Ascending blocks: &quot;
               &#x2581;&#x2582;&#x2583;&#x2584;&#x2585;&#x2586;&#x2587;&#x2588;&quot;.
             </dd>
             <dt id="PALETTE_CUSTOM">
-              <a class="permalink" href="#PALETTE_CUSTOM"
-                ><b><i>PALETTE_CUSTOM </i></b></a
-              >
+              <a class="permalink" href="#PALETTE_CUSTOM"><b><i>PALETTE_CUSTOM
+                  </i></b></a>
             </dt>
             <dd>User-defined via --palette-chars.</dd>
             <dt id="PALETTE_COUNT">
-              <a class="permalink" href="#PALETTE_COUNT"
-                ><b><i>PALETTE_COUNT </i></b></a
-              >
+              <a class="permalink" href="#PALETTE_COUNT"><b><i>PALETTE_COUNT
+                  </i></b></a>
             </dt>
             <dd>Number of palette types (not a valid palette).</dd>
           </dl>
@@ -1983,19 +1938,17 @@ for (int y = 0; y &lt; frame_height; y++) {
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="int_apply_palette_config_(">
             <a class="permalink" href="#int_apply_palette_config_("
-              >int apply_palette_config (<b>palette_type_t</b> type, const char
-              * custom_chars)</a
-            >
+            >int apply_palette_config (<b>palette_type_t</b> type, const char *
+              custom_chars)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Apply palette configuration (set global palette).</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2079,14 +2032,13 @@ for (int y = 0; y &lt; frame_height; y++) {
             <a
               class="permalink"
               href="#int_build_client_luminance_palette_(const_char_*_palette_chars,_size_t_palette_len,_char_luminance_mapping_ASCII_LUMINANCE_LEVELS_)"
-              >int build_client_luminance_palette (const char * palette_chars,
+            >int build_client_luminance_palette (const char * palette_chars,
               size_t palette_len, char
-              luminance_mapping[ASCII_LUMINANCE_LEVELS])</a
-            >
+              luminance_mapping[ASCII_LUMINANCE_LEVELS])</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Build luminance mapping table from palette characters.
@@ -2166,8 +2118,8 @@ for (int y = 0; y &lt; frame_height; y++) {
             caps)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Detect client UTF-8 support capabilities.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2282,13 +2234,12 @@ for (int y = 0; y &lt; frame_height; y++) {
         <section class="Ss">
           <h2 class="Ss">
             const <b>palette_def_t</b> * get_builtin_palette (<b
-              >palette_type_t</b
-            >
+            >palette_type_t</b>
             type)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Get built-in palette definition.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2340,16 +2291,15 @@ for (int y = 0; y &lt; frame_height; y++) {
         <section class="Ss">
           <h2 class="Ss" id="int_initialize_client_palette_(">
             <a class="permalink" href="#int_initialize_client_palette_("
-              >int initialize_client_palette (<b>palette_type_t</b>
+            >int initialize_client_palette (<b>palette_type_t</b>
               palette_type, const char * custom_chars, char
               client_palette_chars[ASCII_PALETTE_BUFFER_SIZE], size_t *
               client_palette_len, char
-              client_luminance_palette[ASCII_LUMINANCE_LEVELS])</a
-            >
+              client_luminance_palette[ASCII_LUMINANCE_LEVELS])</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Initialize client palette with full configuration.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2481,8 +2431,8 @@ for (int y = 0; y &lt; frame_height; y++) {
             size_t len)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Check if palette requires UTF-8 encoding.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2539,13 +2489,12 @@ for (int y = 0; y &lt; frame_height; y++) {
         <section class="Ss">
           <h2 class="Ss">
             <b>palette_type_t</b> select_compatible_palette (<b
-              >palette_type_t</b
-            >
+            >palette_type_t</b>
             requested, <b>bool</b> client_utf8)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Select compatible palette based on client capabilities.
@@ -2630,8 +2579,8 @@ for (int y = 0; y &lt; frame_height; y++) {
             char_bytes)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Check if UTF-8 palette contains a specific character.
@@ -2696,8 +2645,8 @@ for (int y = 0; y &lt; frame_height; y++) {
             palette_string)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Create a UTF-8 palette from string.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2878,12 +2827,11 @@ for (int y = 0; y &lt; frame_height; y++) {
         <section class="Ss">
           <h2 class="Ss" id="void_utf8_palette_destroy_(">
             <a class="permalink" href="#void_utf8_palette_destroy_("
-              >void utf8_palette_destroy (<b>utf8_palette_t</b> * palette)</a
-            >
+            >void utf8_palette_destroy (<b>utf8_palette_t</b> * palette)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Destroy a UTF-8 palette and free resources.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2928,14 +2876,13 @@ for (int y = 0; y &lt; frame_height; y++) {
             <a
               class="permalink"
               href="#size_t_utf8_palette_find_all_char_indices_(const_"
-              >size_t utf8_palette_find_all_char_indices (const
+            >size_t utf8_palette_find_all_char_indices (const
               <b>utf8_palette_t</b> * palette, const char * utf8_char, size_t
-              char_bytes, size_t * indices, size_t max_indices)</a
-            >
+              char_bytes, size_t * indices, size_t max_indices)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Find all indices of UTF-8 character in palette.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -3014,14 +2961,13 @@ for (int y = 0; y &lt; frame_height; y++) {
             <a
               class="permalink"
               href="#size_t_utf8_palette_find_char_index_(const_"
-              >size_t utf8_palette_find_char_index (const
+            >size_t utf8_palette_find_char_index (const
               <b>utf8_palette_t</b> * palette, const char * utf8_char, size_t
-              char_bytes)</a
-            >
+              char_bytes)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Find index of UTF-8 character in palette.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -3089,8 +3035,8 @@ for (int y = 0; y &lt; frame_height; y++) {
             <b>utf8_palette_t</b> * palette, size_t index)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Get UTF-8 character information at index.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -3147,13 +3093,12 @@ for (int y = 0; y &lt; frame_height; y++) {
             <a
               class="permalink"
               href="#size_t_utf8_palette_get_char_count_(const_"
-              >size_t utf8_palette_get_char_count (const <b>utf8_palette_t</b> *
-              palette)</a
-            >
+            >size_t utf8_palette_get_char_count (const <b>utf8_palette_t</b> *
+              palette)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Get number of characters in UTF-8 palette.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -3203,8 +3148,8 @@ for (int y = 0; y &lt; frame_height; y++) {
             <b>bool</b> validate_palette_chars (const char * chars, size_t len)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Validate palette character sequence.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -3327,8 +3272,7 @@ for (int y = 0; y &lt; frame_height; y++) {
       <section class="Sh">
         <h1 class="Sh" id="Variable_Documentation">
           <a class="permalink" href="#Variable_Documentation"
-            >Variable Documentation</a
-          >
+          >Variable Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> utf8_char_info_t::byte_len</h2>
@@ -3346,8 +3290,7 @@ for (int y = 0; y &lt; frame_height; y++) {
         <section class="Ss">
           <h2 class="Ss" id="char_utf8_char_info_t::bytes_">
             <a class="permalink" href="#char_utf8_char_info_t::bytes_"
-              >char utf8_char_info_t::bytes[<b>UTF8_MAX_BYTES</b>]</a
-            >
+            >char utf8_char_info_t::bytes[<b>UTF8_MAX_BYTES</b>]</a>
           </h2>
           <p class="Pp">UTF-8 byte sequence (max 4 bytes per character).</p>
           <p class="Pp">
@@ -3363,8 +3306,7 @@ for (int y = 0; y &lt; frame_height; y++) {
         <section class="Ss">
           <h2 class="Ss" id="size_t_utf8_palette_t::char_count">
             <a class="permalink" href="#size_t_utf8_palette_t::char_count"
-              >size_t utf8_palette_t::char_count</a
-            >
+            >size_t utf8_palette_t::char_count</a>
           </h2>
           <p class="Pp">Number of characters (not bytes!).</p>
           <p class="Pp">
@@ -3382,8 +3324,7 @@ for (int y = 0; y &lt; frame_height; y++) {
         <section class="Ss">
           <h2 class="Ss" id="const_char*_palette_def_t::chars">
             <a class="permalink" href="#const_char*_palette_def_t::chars"
-              >const char* palette_def_t::chars</a
-            >
+            >const char* palette_def_t::chars</a>
           </h2>
           <p class="Pp">Character sequence (ordered from dark to light).</p>
           <p class="Pp">
@@ -3408,12 +3349,11 @@ for (int y = 0; y &lt; frame_height; y++) {
         <section class="Ss">
           <h2 class="Ss" id="const_char_DEFAULT_ASCII_PALETTE__">
             <a class="permalink" href="#const_char_DEFAULT_ASCII_PALETTE__"
-              >const char DEFAULT_ASCII_PALETTE[] [extern]</a
-            >
+            >const char DEFAULT_ASCII_PALETTE[] [extern]</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Default ASCII palette for legacy functions. Standard ASCII palette
@@ -3426,12 +3366,11 @@ for (int y = 0; y &lt; frame_height; y++) {
         <section class="Ss">
           <h2 class="Ss" id="const_size_t_DEFAULT_ASCII_PALETTE_LEN">
             <a class="permalink" href="#const_size_t_DEFAULT_ASCII_PALETTE_LEN"
-              >const size_t DEFAULT_ASCII_PALETTE_LEN [extern]</a
-            >
+            >const size_t DEFAULT_ASCII_PALETTE_LEN [extern]</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/ascii/palette.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/ascii/palette.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Length of default ASCII palette. Number of characters in
@@ -3466,8 +3405,7 @@ for (int y = 0; y &lt; frame_height; y++) {
         <section class="Ss">
           <h2 class="Ss" id="size_t_palette_def_t::length">
             <a class="permalink" href="#size_t_palette_def_t::length"
-              >size_t palette_def_t::length</a
-            >
+            >size_t palette_def_t::length</a>
           </h2>
           <p class="Pp">Number of characters in sequence.</p>
           <p class="Pp">
@@ -3480,8 +3418,7 @@ for (int y = 0; y &lt; frame_height; y++) {
             <a
               class="permalink"
               href="#char_utf8_capabilities_t::locale_encoding_16_"
-              >char utf8_capabilities_t::locale_encoding[16]</a
-            >
+            >char utf8_capabilities_t::locale_encoding[16]</a>
           </h2>
           <p class="Pp">Current locale encoding (e.g., &quot;UTF-8&quot;).</p>
           <p class="Pp">
@@ -3492,8 +3429,7 @@ for (int y = 0; y &lt; frame_height; y++) {
         <section class="Ss">
           <h2 class="Ss" id="const_char*_palette_def_t::name">
             <a class="permalink" href="#const_char*_palette_def_t::name"
-              >const char* palette_def_t::name</a
-            >
+            >const char* palette_def_t::name</a>
           </h2>
           <p class="Pp">Human-readable palette name.</p>
           <p class="Pp">
@@ -3507,8 +3443,7 @@ for (int y = 0; y &lt; frame_height; y++) {
         <section class="Ss">
           <h2 class="Ss" id="char*_utf8_palette_t::raw_string">
             <a class="permalink" href="#char*_utf8_palette_t::raw_string"
-              >char* utf8_palette_t::raw_string</a
-            >
+            >char* utf8_palette_t::raw_string</a>
           </h2>
           <p class="Pp">Original palette string (for reference/debugging).</p>
           <p class="Pp">
@@ -3534,8 +3469,7 @@ for (int y = 0; y &lt; frame_height; y++) {
             <a
               class="permalink"
               href="#char_utf8_capabilities_t::terminal_type_32_"
-              >char utf8_capabilities_t::terminal_type[32]</a
-            >
+            >char utf8_capabilities_t::terminal_type[32]</a>
           </h2>
           <p class="Pp">$TERM environment variable value (for detection)</p>
           <p class="Pp">
@@ -3546,8 +3480,7 @@ for (int y = 0; y &lt; frame_height; y++) {
         <section class="Ss">
           <h2 class="Ss" id="size_t_utf8_palette_t::total_bytes">
             <a class="permalink" href="#size_t_utf8_palette_t::total_bytes"
-              >size_t utf8_palette_t::total_bytes</a
-            >
+            >size_t utf8_palette_t::total_bytes</a>
           </h2>
           <p class="Pp">Total byte length of palette string.</p>
           <p class="Pp">

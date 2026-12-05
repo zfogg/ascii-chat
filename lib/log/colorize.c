@@ -18,13 +18,13 @@
 #include <ascii-chat/log/colorize.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/util/string.h>
-#include <libplatform/system.h>
-#include <libplatform/terminal.h>
 #include <ascii-chat/video/terminal/ansi.h>
 #include <ctype.h>
-#include <string.h>
-#include <stdio.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
 #include <stdbool.h>
+#include <stdio.h>
+#include <string.h>
 
 /**
  * @brief Check if a string is a known unit (MB, GB, ms, Hz, etc.)
@@ -38,7 +38,8 @@ static bool is_known_unit(const char *str, size_t max_len) {
     return false;
   }
 
-  // Known units: byte sizes, time units, frequency, percentage, and count descriptors
+  // Known units: byte sizes, time units, frequency, percentage, and count
+  // descriptors
   const char *known_units[] = {
       // Byte sizes
       "B",
@@ -125,8 +126,9 @@ static bool is_known_unit(const char *str, size_t max_len) {
 /**
  * @brief Check if character at position is the start of a numeric pattern
  *
- * Detects: numbers, hex, decimals, dimensions (1920x1080), units (25 MB, 1024 GiB, etc.)
- * Does NOT match numbers in the middle of words (e.g., "0KXNWM" won't match the 0)
+ * Detects: numbers, hex, decimals, dimensions (1920x1080), units (25 MB, 1024
+ * GiB, etc.) Does NOT match numbers in the middle of words (e.g., "0KXNWM"
+ * won't match the 0)
  *
  * @param str Full string
  * @param pos Current position
@@ -138,7 +140,8 @@ static bool is_numeric_pattern(const char *str, size_t pos, size_t *end_pos) {
     return false;
   }
 
-  // Don't match numbers in the middle of words - check if preceded by alphanumeric, hyphen, or underscore
+  // Don't match numbers in the middle of words - check if preceded by
+  // alphanumeric, hyphen, or underscore
   if (pos > 0 && (isalnum(str[pos - 1]) || str[pos - 1] == '-' || str[pos - 1] == '_')) {
     return false;
   }
@@ -193,8 +196,9 @@ static bool is_numeric_pattern(const char *str, size_t pos, size_t *end_pos) {
     }
   }
 
-  // Check for known units with optional spaces (e.g., "25 MB", "1024 GiB", "69.9%")
-  // Only include units if they're in the known units list to avoid colorizing random words
+  // Check for known units with optional spaces (e.g., "25 MB", "1024 GiB",
+  // "69.9%") Only include units if they're in the known units list to avoid
+  // colorizing random words
   size_t j = i;
   bool has_space = false;
 
@@ -263,7 +267,8 @@ static bool is_file_path(const char *str, size_t pos, size_t *end_pos) {
 
   // Check for Windows absolute path (C:\...)
   // NOLINTNEXTLINE(bugprone-branch-clone)
-  // NOLINTNEXTLINE(bugprone-branch-clone) - Each path type requires distinct handling
+  // NOLINTNEXTLINE(bugprone-branch-clone) - Each path type requires distinct
+  // handling
   if (pos > 0 && isalpha(str[pos]) && str[pos + 1] == ':' && str[pos + 2] == '\\') {
     i = pos + 2; // Start after the colon
     found = true;
@@ -439,12 +444,14 @@ static log_color_t get_value_color(const char *value) {
  * @brief Check if character at position is the start of a key=value pair
  *
  * Detects: key=value, connection_id=12345, status=ACTIVE, etc.
- * Key must be alphanumeric/underscore. Value extends until space or special chars.
+ * Key must be alphanumeric/underscore. Value extends until space or special
+ * chars.
  *
  * @param str Full string
  * @param pos Current position
  * @param key_end Output: position after the key (excluding the equals sign)
- * @param value_start Output: position where the value begins (after = and whitespace)
+ * @param value_start Output: position where the value begins (after = and
+ * whitespace)
  * @param value_end Output: position after the value
  * @return true if key=value pair found
  */
@@ -454,7 +461,8 @@ static bool is_key_value_pair(const char *str, size_t pos, size_t *key_end, size
     return false;
   }
 
-  // Must not be preceded by alphanumeric or underscore (to avoid matching mid-word)
+  // Must not be preceded by alphanumeric or underscore (to avoid matching
+  // mid-word)
   if (pos > 0 && (isalnum(str[pos - 1]) || str[pos - 1] == '_')) {
     return false;
   }

@@ -1,9 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { ClientConnection } from "../../src/network/ClientConnection";
-import { ConnectionState } from "../../src/wasm/client";
 import { act, renderHook } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { useClientConnection } from "../../src/hooks/useClientConnection";
+import { ClientConnection } from "../../src/network/ClientConnection";
 import { DEFAULT_SETTINGS } from "../../src/utils/defaultSettings";
+import { ConnectionState } from "../../src/wasm/client";
 
 const harness = vi.hoisted(() => ({
   init: vi.fn(async () => {}),
@@ -33,25 +33,24 @@ vi.mock("../../src/wasm/client", async (original) => ({
     harness.events.push(event);
     return event["type"] === "send-packet"
       ? {
-          code: 0,
-          state: ConnectionState.CONNECTED,
-          bytes: new Uint8Array([9]),
-        }
+        code: 0,
+        state: ConnectionState.CONNECTED,
+        bytes: new Uint8Array([9]),
+      }
       : event["type"] === "receive-transport-packet"
-        ? {
-            code: 0,
-            state: ConnectionState.CONNECTED,
-            packet: { type: 2002, length: 3, client_id: 0, crc32: 0 },
-            payload: new Uint8Array([1, 2, 3]),
-          }
-        : event["type"] === "begin-handshake"
-          ? { code: harness.begin(), state: ConnectionState.HANDSHAKE }
-          : event["type"] === "resolve-crypto-policy"
-            ? { code: 0, mode: 1, state: ConnectionState.CONNECTED }
-            : event["type"] === "set-server"
-              ? (harness.address(event["host"], event["port"]),
-                { code: 0, state: ConnectionState.CONNECTED })
-              : { code: 0, state: ConnectionState.CONNECTED };
+      ? {
+        code: 0,
+        state: ConnectionState.CONNECTED,
+        packet: { type: 2002, length: 3, client_id: 0, crc32: 0 },
+        payload: new Uint8Array([1, 2, 3]),
+      }
+      : event["type"] === "begin-handshake"
+      ? { code: harness.begin(), state: ConnectionState.HANDSHAKE }
+      : event["type"] === "resolve-crypto-policy"
+      ? { code: 0, mode: 1, state: ConnectionState.CONNECTED }
+      : event["type"] === "set-server"
+      ? (harness.address(event["host"], event["port"]), { code: 0, state: ConnectionState.CONNECTED })
+      : { code: 0, state: ConnectionState.CONNECTED };
   }),
 }));
 vi.mock("../../src/network/SocketBridge", () => ({
@@ -113,7 +112,7 @@ describe("client startup ownership", () => {
         receivedFrameCountRef: { current: 0 },
         frameReceiptTimesRef: { current: [] },
         onWasmInitialized() {},
-      }),
+      })
     );
     vi.useFakeTimers();
     try {
@@ -207,12 +206,12 @@ describe("client startup ownership", () => {
       const pending = new Promise<void>((resolve) => {
         resume = resolve;
       });
-      if (stage === "key")
+      if (stage === "key") {
         harness.key.mockImplementation(async () => {
           await pending;
           return "late-key";
         });
-      else harness[stage].mockImplementation(() => pending);
+      } else harness[stage].mockImplementation(() => pending);
       const client = create();
       const connecting = client.connect();
       await vi.waitFor(() => expect(harness[stage]).toHaveBeenCalled());

@@ -1,16 +1,16 @@
-import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
+import { fileURLToPath } from "node:url";
 import { expectMeaningful60Fps } from "./server-fixture";
 
-const mirrorModuleUrl = `/@fs/${fileURLToPath(
-  new URL("../../../packages/shared/src/wasm/mirror.ts", import.meta.url),
-)
-  .replaceAll("\\", "/")
-  .replace(/^\/+/, "")}`;
+const mirrorModuleUrl = `/@fs/${
+  fileURLToPath(
+    new URL("../../../packages/shared/src/wasm/mirror.ts", import.meta.url),
+  )
+    .replaceAll("\\", "/")
+    .replace(/^\/+/, "")
+}`;
 
-test("Mirror loads and remains interactive across reloads", async ({
-  page,
-}) => {
+test("Mirror loads and remains interactive across reloads", async ({ page }) => {
   await page.goto("/mirror", { waitUntil: "domcontentloaded" });
   for (let attempt = 0; attempt < 3; attempt++) {
     if (attempt > 0) await page.reload({ waitUntil: "domcontentloaded" });
@@ -19,7 +19,7 @@ test("Mirror loads and remains interactive across reloads", async ({
         page.evaluate(
           async (url) => Boolean((await import(url)).getMirrorModule()),
           mirrorModuleUrl,
-        ),
+        )
       )
       .toBe(true);
     await expect(
@@ -63,7 +63,7 @@ test("Matrix starts green after enabling, restarting, and resizing", async ({
     };
     Object.assign(window, { matrixFrameProbe: probe });
     const putImageData = CanvasRenderingContext2D.prototype.putImageData;
-    CanvasRenderingContext2D.prototype.putImageData = function (
+    CanvasRenderingContext2D.prototype.putImageData = function(
       image: ImageData,
       x: number,
       y: number,
@@ -76,10 +76,11 @@ test("Matrix starts green after enabling, restarting, and resizing", async ({
           if (image.data[i + 3]! === 0) continue;
           // Matrix permits pale heads while every shade stays green-dominant.
           if (
-            image.data[i]! > image.data[i + 1]! + 3 ||
-            image.data[i + 2]! > image.data[i + 1]! + 3
-          )
+            image.data[i]! > image.data[i + 1]! + 3
+            || image.data[i + 2]! > image.data[i + 1]! + 3
+          ) {
             colored = true;
+          }
           if (image.data[i + 1]! > 12) green = true;
         }
         probe.frames++;
@@ -93,8 +94,8 @@ test("Matrix starts green after enabling, restarting, and resizing", async ({
       "click",
       (event) => {
         if (
-          (event.target as Element).closest("button")?.textContent ===
-          "Animation"
+          (event.target as Element).closest("button")?.textContent
+          === "Animation"
         ) {
           Object.assign(probe, {
             active: true,
@@ -140,7 +141,7 @@ test("Matrix starts green after enabling, restarting, and resizing", async ({
         .poll(() =>
           page
             .locator("canvas.ascii-canvas")
-            .evaluate((canvas: HTMLCanvasElement) => canvas.width),
+            .evaluate((canvas: HTMLCanvasElement) => canvas.width)
         )
         .not.toBe(previousWidth);
       await assertMatrixFrames();
@@ -167,7 +168,7 @@ test("Matrix starts green after enabling, restarting, and resizing", async ({
           return pixels.some(
             (value, i) => (i % 4 === 0 || i % 4 === 2) && value > 12,
           );
-        }),
+        })
       )
       .toBe(true);
   }

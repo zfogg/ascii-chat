@@ -1,8 +1,8 @@
 #include "mcp.h"
-#include <stdio.h>
-#include <string.h>
-#include <stdlib.h>
 #include <ctoon.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 static int protocol_fd = -1;
 asciichat_error_t mcp_stdio_reserve(void) {

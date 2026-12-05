@@ -3,15 +3,15 @@
 #define DISCOVERY_SESSION_IDENTITY_PATH_BUFFER_SIZE 256
 #define DISCOVERY_SESSION_ERROR_MSG_BUFFER_SIZE 256
 
-#include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/tui/input.h>
-#include <ascii-chat/debug/named.h>
-#include <ascii-chat/network/negotiation.h>
-#include <ascii-chat/network/consensus/handoff.h>
 #include <ascii-chat/crypto/policy.h>
+#include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/debug/named.h>
 #include <ascii-chat/network/acip/acds_protocol.h>
-#include <ascii-chat/stats/runtime.h>
+#include <ascii-chat/network/consensus/handoff.h>
+#include <ascii-chat/network/negotiation.h>
 #include <ascii-chat/otel.h>
+#include <ascii-chat/stats/runtime.h>
+#include <ascii-chat/tui/input.h>
 /**
  * @file discovery/session.c
  * @brief Discovery session flow management
@@ -22,36 +22,36 @@
 
 #include "session.h"
 
-#include <ascii-chat/common.h>
-#include <options/options.h>
-#include <ascii-chat/log/log.h>
+#include "ascii-chat/common/error_codes.h"
+#include "nat.h"
+#include "negotiate.h"
+#include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/buffer.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/crypto/handshake/client.h>
+#include <ascii-chat/crypto/handshake/common.h>
+#include <ascii-chat/crypto/keys.h>
+#include <ascii-chat/discovery/identity.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/network/acip/acds.h>
 #include <ascii-chat/network/acip/acds_client.h>
+#include <ascii-chat/network/acip/client.h>
 #include <ascii-chat/network/acip/send.h>
-#include <ascii-chat/network/packet/packet.h>
-#include <ascii-chat/network/connection_endpoint.h>
+#include <ascii-chat/network/acip/transport.h>
 #include <ascii-chat/network/connection.h>
-#include <ascii-chat/network/webrtc/stun.h>
+#include <ascii-chat/network/connection_endpoint.h>
+#include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/network/tailscale.h>
 #include <ascii-chat/network/webrtc/config.h>
 #include <ascii-chat/network/webrtc/peer_manager.h>
-#include <ascii-chat/discovery/identity.h>
-#include "ascii-chat/common/error_codes.h"
-#include "negotiate.h"
-#include "nat.h"
-#include <ascii-chat/app_callbacks.h>
+#include <ascii-chat/network/webrtc/stun.h>
+#include <ascii-chat/util/endian.h>
+#include <ascii-chat/util/time.h>
 #include <libplatform/compiler.h>
+#include <libplatform/filesystem.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <libplatform/filesystem.h>
-#include <ascii-chat/util/time.h>
-#include <ascii-chat/util/endian.h>
-#include <ascii-chat/crypto/keys.h>
-#include <ascii-chat/crypto/handshake/common.h>
-#include <ascii-chat/crypto/handshake/client.h>
-#include <ascii-chat/network/acip/transport.h>
-#include <ascii-chat/network/acip/client.h>
-#include <ascii-chat/network/tailscale.h>
+#include <options/options.h>
 
 #ifdef _WIN32
 #include <time.h>
@@ -113,7 +113,8 @@ discovery_session_t *discovery_session_create(const discovery_config_t *config) 
 
   log_info("After CALLOC - participant_ctx=%p, host_ctx=%p", session->participant_ctx, session->host_ctx);
 
-  // Explicit identity credentials apply to signaling as well as media authentication.
+  // Explicit identity credentials apply to signaling as well as media
+  // authentication.
   const options_t *opts = options_get();
   bool explicit_identity = opts && opts->encrypt_key[0];
   char identity_path[DISCOVERY_SESSION_IDENTITY_PATH_BUFFER_SIZE];
@@ -240,7 +241,8 @@ discovery_session_t *discovery_session_create(const discovery_config_t *config) 
   return session;
 }
 
-// Join media before releasing the active transport; failed joins retain ownership.
+// Join media before releasing the active transport; failed joins retain
+// ownership.
 static asciichat_error_t release_participant_transport(discovery_session_t *session) {
   session_participant_t *participant = session->participant_ctx;
   if (!participant)
@@ -273,7 +275,8 @@ static asciichat_error_t select_participant_transport(discovery_session_t *sessi
   asciichat_error_t result = session_participant_set_transport(participant, transport, ACIP_TRANSPORT_OWNED);
   if (result != ASCIICHAT_OK)
     return result;
-  // Ownership has transferred; a capture failure must not make the caller free the transport.
+  // Ownership has transferred; a capture failure must not make the caller free
+  // the transport.
   if (restart_video && session_participant_start_video(participant) != ASCIICHAT_OK)
     log_warn("Failed to restart video after switching participant transport");
   if (restart_audio && session_participant_start_audio(participant) != ASCIICHAT_OK)
@@ -290,7 +293,8 @@ asciichat_error_t discovery_session_destroy(discovery_session_t *session) {
   asciichat_error_t result = release_participant_transport(session);
   if (result != ASCIICHAT_OK)
     return result;
-  // The detector borrows the session and mutex; retain both on a timed join failure.
+  // The detector borrows the session and mutex; retain both on a timed join
+  // failure.
   if (session->nat_detection_thread_started) {
     asciichat_error_t join_result = thread_join_timeout(&session->nat_detection_thread, NULL, 500 * NS_PER_MS_INT);
     if (join_result != ASCIICHAT_OK)
@@ -424,7 +428,8 @@ static void *nat_detection_thread_fn(void *arg) {
     mutex_unlock(&session->nat_quality_mutex);
     log_debug("★ NAT_DETECTION_COMPLETE (thread): tier=%d, nat_type=%s", nat_compute_tier(&quality), nat_type_to_string(quality.nat_type));
   } else {
-    log_warn("NAT detection failed in background thread; retaining the previous cache");
+    log_warn("NAT detection failed in background thread; retaining the "
+             "previous cache");
   }
 
   mutex_lock(&session->nat_quality_mutex);
@@ -436,8 +441,9 @@ static void *nat_detection_thread_fn(void *arg) {
 /**
  * @brief Refresh an expired NAT hint without overlapping detector workers.
  * Only the controlling thread calls this function. Completion/cache fields are
- * read under the mutex, and a completed worker must join before its handle is reused.
- * Failed starts/detections are throttled; the previous cache remains available.
+ * read under the mutex, and a completed worker must join before its handle is
+ * reused. Failed starts/detections are throttled; the previous cache remains
+ * available.
  */
 static void start_nat_detection(discovery_session_t *session) {
   uint64_t now = session_get_current_time_ms();
@@ -448,8 +454,9 @@ static void start_nat_detection(discovery_session_t *session) {
   if (fresh)
     return;
   if (session->nat_detection_thread_started) {
-    // Never join a detector that may still be doing network I/O. Poll a completed
-    // worker before reusing its handle; a failed join retains ownership for retry.
+    // Never join a detector that may still be doing network I/O. Poll a
+    // completed worker before reusing its handle; a failed join retains
+    // ownership for retry.
     if (!completed || thread_join_timeout(&session->nat_detection_thread, NULL, 0) != 0)
       return;
     session->nat_detection_thread_started = false;
@@ -723,12 +730,15 @@ static uint32_t calculate_backoff_delay_ms(int attempt) {
 static void discovery_on_gathering_timeout(const uint8_t participant_id[SESSION_ID_SIZE], uint32_t timeout_ms, uint64_t elapsed_ms, void *user_data) {
   (void)user_data; // Session context not needed for logging
 
-  log_warn("ICE candidate gathering is slower than expected; continuing trickle ICE");
-  log_debug("  Participant: %02x%02x%02x%02x-%02x%02x-%02x%02x-%02x%02x-%02x%02x%02x%02x%02x%02x", participant_id[0], participant_id[1], participant_id[2], participant_id[3], participant_id[4],
-            participant_id[5], participant_id[6], participant_id[7], participant_id[8], participant_id[9], participant_id[10], participant_id[11], participant_id[12], participant_id[13],
-            participant_id[14], participant_id[15]);
+  log_warn("ICE candidate gathering is slower than expected; continuing "
+           "trickle ICE");
+  log_debug("  Participant: "
+            "%02x%02x%02x%02x-%02x%02x-%02x%02x-%02x%02x-%02x%02x%02x%02x%02x%02x",
+            participant_id[0], participant_id[1], participant_id[2], participant_id[3], participant_id[4], participant_id[5], participant_id[6], participant_id[7], participant_id[8],
+            participant_id[9], participant_id[10], participant_id[11], participant_id[12], participant_id[13], participant_id[14], participant_id[15]);
   log_warn("  Gathering timeout: %u ms (elapsed: %llu ms)", timeout_ms, (unsigned long long)elapsed_ms);
-  log_debug("Possible causes include unreachable STUN/TURN servers or network filtering");
+  log_debug("Possible causes include unreachable STUN/TURN servers or network "
+            "filtering");
 }
 
 /**
@@ -754,7 +764,8 @@ static void discovery_on_transport_ready(acip_transport_t *transport, const uint
   }
 
   log_info("========== WebRTC DataChannel READY ==========");
-  log_info("WebRTC DataChannel successfully established and wrapped in ACIP transport");
+  log_info("WebRTC DataChannel successfully established and wrapped in ACIP "
+           "transport");
   log_debug("  Remote participant: %02x%02x%02x%02x-...", participant_id[0], participant_id[1], participant_id[2], participant_id[3]);
   log_info("  Transport status: READY for media transmission");
   log_info("  Encryption: DTLS (automatic) + optional ACIP layer encryption");
@@ -855,7 +866,8 @@ static asciichat_error_t initialize_webrtc_peer_manager(discovery_session_t *ses
   // otherwise reachable Tailscale host candidate.
   if (GET_OPTION(webrtc_skip_stun) || tailscale_direct) {
     if (tailscale_direct && !GET_OPTION(webrtc_skip_stun)) {
-      log_info("Skipping default STUN for Tailscale discovery service; using mesh host candidates");
+      log_info("Skipping default STUN for Tailscale discovery service; using "
+               "mesh host candidates");
     } else {
       log_info("Skipping STUN (--webrtc-skip-stun)");
     }
@@ -919,7 +931,8 @@ static asciichat_error_t initialize_webrtc_peer_manager(discovery_session_t *ses
       session->turn_servers = NULL;
     }
   } else {
-    log_info("No TURN credentials from ACDS - will rely on direct P2P + STUN (sufficient for most NAT scenarios)");
+    log_info("No TURN credentials from ACDS - will rely on direct P2P + STUN "
+             "(sufficient for most NAT scenarios)");
     session->turn_servers = NULL;
     session->turn_count = 0;
   }
@@ -930,7 +943,9 @@ static asciichat_error_t initialize_webrtc_peer_manager(discovery_session_t *ses
   // responder now so it does not generate a competing offer for a browser.
   webrtc_peer_role_t role = (session->is_host || session->is_initiator) ? WEBRTC_ROLE_CREATOR : WEBRTC_ROLE_JOINER;
 
-  log_info("Initializing WebRTC peer manager (role=%s, stun_count=%zu, turn_count=%zu)", role == WEBRTC_ROLE_JOINER ? "JOINER" : "CREATOR", session->stun_count, session->turn_count);
+  log_info("Initializing WebRTC peer manager (role=%s, stun_count=%zu, "
+           "turn_count=%zu)",
+           role == WEBRTC_ROLE_JOINER ? "JOINER" : "CREATOR", session->stun_count, session->turn_count);
 
   // ICE needs its own interface selection: the TCP listener and signaling
   // service addresses do not determine where a peer can receive UDP.
@@ -1023,10 +1038,13 @@ static void handle_discovery_webrtc_ice(discovery_session_t *session, void *data
   const acip_webrtc_ice_t *ice_msg = (const acip_webrtc_ice_t *)data;
   uint16_t candidate_len = NET_TO_HOST_U16(ice_msg->candidate_len);
 
-  log_debug("★ ICE VALIDATION: len=%zu, sizeof(header)=%zu, candidate_len=%u, expected=%zu", len, sizeof(acip_webrtc_ice_t), candidate_len, sizeof(acip_webrtc_ice_t) + candidate_len);
+  log_debug("★ ICE VALIDATION: len=%zu, sizeof(header)=%zu, candidate_len=%u, "
+            "expected=%zu",
+            len, sizeof(acip_webrtc_ice_t), candidate_len, sizeof(acip_webrtc_ice_t) + candidate_len);
 
-  // FIXED: The payload contains candidate + null + mid + null, not just candidate
-  // So we can't validate the exact size without parsing the strings first
+  // FIXED: The payload contains candidate + null + mid + null, not just
+  // candidate So we can't validate the exact size without parsing the strings
+  // first
   if (len < sizeof(acip_webrtc_ice_t) + candidate_len) {
     log_error("ICE packet too small: expected at least %zu, got %zu", sizeof(acip_webrtc_ice_t) + candidate_len, len);
     return;
@@ -1096,8 +1114,9 @@ static void discovery_commit_host(discovery_session_t *session, const consensus_
 
 /**
  * @brief Apply a validated ACDS handoff action on the controlling thread.
- * PREPARE acknowledges actual host startup. COMMIT defers transport/role replacement
- * until media workers stop; FAILED records a terminal session error.
+ * PREPARE acknowledges actual host startup. COMMIT defers transport/role
+ * replacement until media workers stop; FAILED records a terminal session
+ * error.
  */
 static void discovery_handoff_receive(discovery_session_t *session, const void *data, size_t length) {
   consensus_handoff_message_t message;
@@ -1137,9 +1156,10 @@ static void discovery_handoff_receive(discovery_session_t *session, const void *
   }
 }
 /**
- * @brief Replace the old role after a committed handoff and media-worker shutdown.
- * Releases borrowed-role resources, resets liveness, and initializes the committed
- * successor connection. Callers must stop media workers before entering this function.
+ * @brief Replace the old role after a committed handoff and media-worker
+ * shutdown. Releases borrowed-role resources, resets liveness, and initializes
+ * the committed successor connection. Callers must stop media workers before
+ * entering this function.
  * @return ASCIICHAT_OK if no handoff is pending or initialization succeeds.
  */
 asciichat_error_t discovery_session_apply_handoff(discovery_session_t *session) {
@@ -1180,9 +1200,10 @@ asciichat_error_t discovery_session_apply_handoff(discovery_session_t *session) 
 }
 
 /**
- * @brief Send a measured probe at most every five seconds, including during recovery.
- * Refreshes expired native NAT hints asynchronously and advertises only fresh hints.
- * ACDS measures the probe body rather than trusting a sender-supplied throughput value.
+ * @brief Send a measured probe at most every five seconds, including during
+ * recovery. Refreshes expired native NAT hints asynchronously and advertises
+ * only fresh hints. ACDS measures the probe body rather than trusting a
+ * sender-supplied throughput value.
  * @return The transport send error, or ASCIICHAT_OK when sent or not yet due.
  */
 static asciichat_error_t discovery_handoff_sample(discovery_session_t *session) {
@@ -1218,7 +1239,8 @@ static bool discovery_host_designation_is_current(const discovery_session_t *ses
   int order = discovery_compare_host_decision(session, generation, NET_TO_HOST_U32(host->sequence));
   if (order != 0)
     return order > 0;
-  // The same authority may supply an endpoint that was not available at join time.
+  // The same authority may supply an endpoint that was not available at join
+  // time.
   return !memcmp(session->host_id, host->host_id, SESSION_ID_SIZE) && !session->host_address[0] && host->host_address[0];
 }
 
@@ -1353,7 +1375,9 @@ static asciichat_error_t join_session(discovery_session_t *session) {
   session->session_type = joined->session_type;
   if (GET_OPTION(no_webrtc) || GET_OPTION(discovery_quic)) {
     if (!session->is_host && (!joined->server_address[0] || joined->server_port == 0)) {
-      const char *message = GET_OPTION(discovery_quic) ? "Direct QUIC requires a disclosed host endpoint" : "Direct TCP requires a disclosed host endpoint; WebRTC is disabled";
+      const char *message = GET_OPTION(discovery_quic) ? "Direct QUIC requires a disclosed host endpoint"
+                                                       : "Direct TCP requires a disclosed host endpoint; WebRTC is "
+                                                         "disabled";
       set_error(session, ERROR_NETWORK, message);
       buffer_release(alloc_buffer);
       return SET_ERRNO(ERROR_NETWORK, "%s", message);
@@ -1405,12 +1429,16 @@ static asciichat_error_t join_session(discovery_session_t *session) {
     session->host_port = GET_OPTION(discovery_quic) && advertised_quic_port ? advertised_quic_port : joined->server_port;
     session->is_host = false;
 
-    log_info("Host already established: %s:%u (session_type=%u, participant_ctx=%p before transition)", session->host_address, session->host_port, session->session_type, session->participant_ctx);
+    log_info("Host already established: %s:%u (session_type=%u, "
+             "participant_ctx=%p before transition)",
+             session->host_address, session->host_port, session->session_type, session->participant_ctx);
     buffer_release(alloc_buffer);
 
     log_info("About to transition to CONNECTING_HOST - participant_ctx=%p", session->participant_ctx);
     set_state(session, DISCOVERY_STATE_CONNECTING_HOST);
-    log_info("Transitioned to CONNECTING_HOST - participant_ctx=%p (returning ASCIICHAT_OK)", session->participant_ctx);
+    log_info("Transitioned to CONNECTING_HOST - participant_ctx=%p (returning "
+             "ASCIICHAT_OK)",
+             session->participant_ctx);
     return ASCIICHAT_OK;
   }
 
@@ -1422,7 +1450,8 @@ static asciichat_error_t join_session(discovery_session_t *session) {
       log_info("WebRTC participant is the session host; starting host transport");
       set_state(session, DISCOVERY_STATE_STARTING_HOST);
     } else {
-      log_info("WebRTC host identified by participant ID; connecting without revealing its IP");
+      log_info("WebRTC host identified by participant ID; connecting without "
+               "revealing its IP");
       set_state(session, DISCOVERY_STATE_CONNECTING_HOST);
     }
     buffer_release(alloc_buffer);
@@ -1430,7 +1459,9 @@ static asciichat_error_t join_session(discovery_session_t *session) {
   }
 
   // No host yet - need to negotiate
-  log_info("No host established (server_address='%s' port=%u), starting negotiation...", joined->server_address, joined->server_port);
+  log_info("No host established (server_address='%s' port=%u), starting "
+           "negotiation...",
+           joined->server_address, joined->server_port);
   buffer_release(alloc_buffer);
 
   set_state(session, DISCOVERY_STATE_NEGOTIATING);
@@ -1515,8 +1546,9 @@ asciichat_error_t discovery_session_start(discovery_session_t *session) {
     log_info("create_session returned - participant_ctx after=%p, result=%d", session->participant_ctx, result);
 
     if (result == ASCIICHAT_OK) {
-      // Initiator also needs to register itself as a participant so it can receive PARTICIPANT_JOINED notifications
-      // when other peers join. This makes the initiator discoverable to other participants.
+      // Initiator also needs to register itself as a participant so it can
+      // receive PARTICIPANT_JOINED notifications when other peers join. This
+      // makes the initiator discoverable to other participants.
       log_info("Initiator: now registering self as participant in created session");
       result = join_session(session);
       log_info("Initiator: join_session result=%d", result);
@@ -1531,7 +1563,8 @@ asciichat_error_t discovery_session_start(discovery_session_t *session) {
 }
 
 static asciichat_error_t discovery_session_send_keepalive(discovery_session_t *session) {
-  // Media traffic uses a separate transport; keep the signaling connection alive.
+  // Media traffic uses a separate transport; keep the signaling connection
+  // alive.
   if (session->acds_transport && acip_transport_is_connected(session->acds_transport)) {
     uint64_t now_ns = time_get_ns();
     if (now_ns - session->last_acds_keepalive_ns >= 5 * NS_PER_SEC_INT) {
@@ -1547,8 +1580,9 @@ static asciichat_error_t discovery_session_send_keepalive(discovery_session_t *s
 
 static asciichat_error_t discovery_session_wait_for_peer(discovery_session_t *session, int64_t timeout_ns) {
   // Wait for PARTICIPANT_JOINED notification from ACDS
-  // Note: don't use a hard timeout here - let the outer process timeout (snapshot delay) control max wait
-  // The discovery_run() loop will keep calling this until session becomes active or process exits
+  // Note: don't use a hard timeout here - let the outer process timeout
+  // (snapshot delay) control max wait The discovery_run() loop will keep
+  // calling this until session becomes active or process exits
   uint64_t now_ns = time_get_ns();
   uint64_t wait_duration = now_ns - session->waiting_peer_start_ns;
 
@@ -1556,7 +1590,8 @@ static asciichat_error_t discovery_session_wait_for_peer(discovery_session_t *se
 
   if (session->acds_transport && timeout_ns > 0) {
     // Do not set socket timeout - let receive_packet_secure use its own timeout
-    // Setting a short socket timeout conflicts with its hardcoded 1-second timeout
+    // Setting a short socket timeout conflicts with its hardcoded 1-second
+    // timeout
     packet_type_t type;
     void *data = NULL;
     size_t len = 0;
@@ -1586,7 +1621,8 @@ static asciichat_error_t discovery_session_wait_for_peer(discovery_session_t *se
   return ASCIICHAT_OK;
 }
 
-/** @brief Bootstrap the initial TCP role and start asynchronous NAT hint detection. */
+/** @brief Bootstrap the initial TCP role and start asynchronous NAT hint
+ * detection. */
 static void discovery_session_begin_negotiation(discovery_session_t *session) {
   // Initialize negotiation
   negotiate_init(&session->negotiate, session->session_id, session->participant_id, session->is_initiator);
@@ -1594,11 +1630,13 @@ static void discovery_session_begin_negotiation(discovery_session_t *session) {
 
   start_nat_detection(session);
 
-  // Bootstrap the initial TCP host. Subsequent host recovery is decided by ACDS.
+  // Bootstrap the initial TCP host. Subsequent host recovery is decided by
+  // ACDS.
   session->negotiate.our_quality.detection_complete = true;
   session->negotiate.peer_quality_received = true;
   memset(&session->negotiate.peer_quality, 0, sizeof(session->negotiate.peer_quality));
-  // Mark peer quality as detected but with worst NAT type so we win host election
+  // Mark peer quality as detected but with worst NAT type so we win host
+  // election
   session->negotiate.peer_quality.detection_complete = true;
   session->negotiate.peer_quality.nat_type = ACIP_NAT_TYPE_SYMMETRIC;
 }
@@ -1651,14 +1689,17 @@ static asciichat_error_t discovery_session_select_host(discovery_session_t *sess
         set_state(session, DISCOVERY_STATE_STARTING_HOST);
       } else {
         // They are host (shouldn't happen in solo mode, but handle it)
-        log_info("👤 NAT negotiation complete: THEY ARE HOST at %s:%u (tier:%d vs tier:%d)", session->negotiate.host_address, session->negotiate.host_port,
-                 nat_compute_tier(&session->negotiate.our_quality), nat_compute_tier(&session->negotiate.peer_quality));
+        log_info("👤 NAT negotiation complete: THEY ARE HOST at %s:%u (tier:%d "
+                 "vs tier:%d)",
+                 session->negotiate.host_address, session->negotiate.host_port, nat_compute_tier(&session->negotiate.our_quality), nat_compute_tier(&session->negotiate.peer_quality));
         SAFE_STRNCPY(session->host_address, session->negotiate.host_address, sizeof(session->host_address));
         session->host_port = session->negotiate.host_port;
 
-        // If host address is empty, wait for HOST_DESIGNATED from ACDS instead of using fallback
+        // If host address is empty, wait for HOST_DESIGNATED from ACDS instead
+        // of using fallback
         if (!session->host_address[0]) {
-          log_info("Waiting for HOST_DESIGNATED from ACDS to discover host address...");
+          log_info("Waiting for HOST_DESIGNATED from ACDS to discover host "
+                   "address...");
           // Stay in NEGOTIATING state to continue waiting for HOST_DESIGNATED
           return ASCIICHAT_OK;
         }
@@ -1788,9 +1829,10 @@ static asciichat_error_t discovery_session_retry_webrtc(discovery_session_t *ses
 }
 
 /**
- * @brief Dispatch signaling until the host DataChannel opens or bounded retries fail.
- * Each attempt has an end-to-end deadline, including the time after ICE gathering
- * completes; configured retry limits determine when the connection becomes terminal.
+ * @brief Dispatch signaling until the host DataChannel opens or bounded retries
+ * fail. Each attempt has an end-to-end deadline, including the time after ICE
+ * gathering completes; configured retry limits determine when the connection
+ * becomes terminal.
  */
 static asciichat_error_t discovery_session_connect_webrtc(discovery_session_t *session) {
   // Check if transport is ready (DataChannel opened)
@@ -1825,7 +1867,9 @@ static asciichat_error_t discovery_session_connect_webrtc(discovery_session_t *s
 
     bool attempt_expired = session_get_current_time_ms() - session->webrtc_last_attempt_time_ms >= (uint64_t)timeout_ms;
     if (timed_out_count > 0 || attempt_expired) {
-      log_error("WebRTC negotiation failed: %d peer(s) failed or exceeded the %dms gathering timeout", timed_out_count, timeout_ms);
+      log_error("WebRTC negotiation failed: %d peer(s) failed or exceeded the "
+                "%dms gathering timeout",
+                timed_out_count, timeout_ms);
 
       asciichat_error_t retry_result = discovery_session_retry_webrtc(session, timeout_ms);
       if (retry_result != ASCIICHAT_OK) {
@@ -1861,8 +1905,9 @@ static asciichat_error_t discovery_session_connect_webrtc(discovery_session_t *s
     }
   }
 
-  // Stay in CONNECTING_HOST until DataChannel opens (webrtc_transport_ready becomes true)
-  // The discovery_on_transport_ready callback will set webrtc_transport_ready=true
+  // Stay in CONNECTING_HOST until DataChannel opens (webrtc_transport_ready
+  // becomes true) The discovery_on_transport_ready callback will set
+  // webrtc_transport_ready=true
   return ASCIICHAT_OK;
 }
 
@@ -1902,12 +1947,14 @@ static asciichat_error_t discovery_session_connect_tcp(discovery_session_t *sess
 }
 
 /**
- * @brief Dispatch ACDS actions, then check liveness only while the session stays active.
- * Terminal failures and deferred commitments return before any host-loss handling,
- * preventing liveness checks from reviving a failed session or replacing a commitment.
+ * @brief Dispatch ACDS actions, then check liveness only while the session
+ * stays active. Terminal failures and deferred commitments return before any
+ * host-loss handling, preventing liveness checks from reviving a failed session
+ * or replacing a commitment.
  */
 static asciichat_error_t discovery_session_process_active(discovery_session_t *session, int64_t timeout_ns) {
-  // All session types dispatch ACDS recovery decisions without a blocking receive.
+  // All session types dispatch ACDS recovery decisions without a blocking
+  // receive.
 
   if (session->acds_transport && acip_transport_has_pending_data(session->acds_transport)) {
     packet_type_t type;
@@ -1945,8 +1992,9 @@ static asciichat_error_t discovery_session_process_active(discovery_session_t *s
 
     bool peer_failed = !peer_found || peer_state == WEBRTC_STATE_FAILED || peer_state == WEBRTC_STATE_CLOSED;
     if (session->webrtc_transport_ready && (peer_failed || disconnected_too_long)) {
-      // Media workers still borrow this transport. The role dispatcher joins them
-      // before applying the elected successor and releasing the old participant.
+      // Media workers still borrow this transport. The role dispatcher joins
+      // them before applying the elected successor and releasing the old
+      // participant.
       return discovery_session_handle_host_disconnect(session, 1);
     }
   }
@@ -1978,7 +2026,8 @@ static asciichat_error_t discovery_session_process_active(discovery_session_t *s
 
 /**
  * @brief Continue signaling while awaiting ACDS commitment or terminal failure.
- * A 30-second local deadline also bounds recovery when the signaling decision is lost.
+ * A 30-second local deadline also bounds recovery when the signaling decision
+ * is lost.
  */
 static asciichat_error_t discovery_session_process_migration(discovery_session_t *session, int64_t timeout_ns) {
   if (session->acds_transport && acip_transport_has_pending_data(session->acds_transport)) {
@@ -1992,7 +2041,8 @@ static asciichat_error_t discovery_session_process_migration(discovery_session_t
   }
   if (session->handoff_pending || session->state == DISCOVERY_STATE_FAILED)
     return ASCIICHAT_OK;
-  // ACDS owns successor selection; this deadline also bounds a lost signaling decision.
+  // ACDS owns successor selection; this deadline also bounds a lost signaling
+  // decision.
   if (session_get_current_time_ms() - session->host_loss_detected_ms > 30 * MS_PER_SEC_INT) {
     set_error(session, ERROR_NETWORK_TIMEOUT, "Timed out waiting for ACDS host recovery");
   }
@@ -2022,8 +2072,9 @@ asciichat_error_t discovery_session_process(discovery_session_t *session, int64_
       return result;
   }
 
-  // State handlers preserve deferred failures: recording a failed state does not
-  // necessarily return an error until the next iteration processes that state.
+  // State handlers preserve deferred failures: recording a failed state does
+  // not necessarily return an error until the next iteration processes that
+  // state.
   switch (session->state) {
   case DISCOVERY_STATE_WAITING_PEER:
     return discovery_session_wait_for_peer(session, timeout_ns);
@@ -2049,8 +2100,8 @@ asciichat_error_t discovery_session_process(discovery_session_t *session, int64_
   case DISCOVERY_STATE_CONNECTING_ACDS:
   case DISCOVERY_STATE_CREATING_SESSION:
   case DISCOVERY_STATE_JOINING_SESSION:
-    // These states are handled during discovery_session_start(), not in the process loop
-    // If we reach here, something went wrong - sleep and wait
+    // These states are handled during discovery_session_start(), not in the
+    // process loop If we reach here, something went wrong - sleep and wait
     log_debug("State %d should be handled by discovery_session_start", session->state);
     discovery_sleep_ns(timeout_ns);
     break;
@@ -2140,7 +2191,8 @@ void discovery_session_host_pong(discovery_session_t *session) {
 /**
  * @brief Check host transport availability and advance TCP ping/pong liveness.
  * Uses receiver-clock pong timestamps and bounded consecutive-failure tracking.
- * @return ASCIICHAT_OK for a live host, or a network error after loss is detected.
+ * @return ASCIICHAT_OK for a live host, or a network error after loss is
+ * detected.
  */
 asciichat_error_t discovery_session_check_host_alive(discovery_session_t *session) {
   if (!session || session->is_host) {
@@ -2164,7 +2216,8 @@ asciichat_error_t discovery_session_check_host_alive(discovery_session_t *sessio
     return ERROR_NETWORK;
   }
 
-  // Check migration state - if we're already migrating, host is definitely not alive
+  // Check migration state - if we're already migrating, host is definitely not
+  // alive
   if (session->state == DISCOVERY_STATE_MIGRATING) {
     return ERROR_NETWORK; // Already detected disconnect
   }
@@ -2221,7 +2274,8 @@ asciichat_error_t discovery_session_check_host_alive(discovery_session_t *sessio
  * @brief Report host loss and await the authoritative ACDS handoff decision.
  * Records the local recovery deadline origin. Advisory successor plans never
  * authorize immediate promotion or reconnection from this function.
- * @return ASCIICHAT_OK if the report was sent; a send error also fails the session.
+ * @return ASCIICHAT_OK if the report was sent; a send error also fails the
+ * session.
  */
 asciichat_error_t discovery_session_handle_host_disconnect(discovery_session_t *session, uint32_t disconnect_reason) {
   if (!session) {
@@ -2248,7 +2302,8 @@ asciichat_error_t discovery_session_handle_host_disconnect(discovery_session_t *
   }
 
   // A PLAN is advisory. Only ACDS COMMIT authorizes a role change after fresh
-  // measurement and preparation. Continue dispatching while awaiting that decision.
+  // measurement and preparation. Continue dispatching while awaiting that
+  // decision.
   set_state(session, DISCOVERY_STATE_MIGRATING);
 
   return ASCIICHAT_OK;

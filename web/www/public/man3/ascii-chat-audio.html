@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>audio(3)</title>
   </head>
@@ -187,8 +187,7 @@
             <br />
             Start full-duplex audio (simultaneous capture and playback).
             <b>asciichat_error_t</b> <b>audio_stop_duplex</b> (<b
-              >audio_context_t</b
-            >
+            >audio_context_t</b>
             *ctx)
             <br />
             Stop full-duplex audio. <b>asciichat_error_t</b>
@@ -197,8 +196,7 @@
             <br />
             Read captured audio samples from capture buffer.
             <b>asciichat_error_t</b> <b>audio_write_samples</b> (<b
-              >audio_context_t</b
-            >
+            >audio_context_t</b>
             *ctx, const float *buffer, int num_samples)
             <br />
             Write audio samples to playback buffer. <b>asciichat_error_t</b>
@@ -206,14 +204,12 @@
             <br />
             Request real-time priority for current thread.
             <b>asciichat_error_t</b> <b>audio_list_input_devices</b> (<b
-              >audio_device_info_t</b
-            >
+            >audio_device_info_t</b>
             **out_devices, unsigned int *out_count)
             <br />
             List available audio input devices (microphones).
             <b>asciichat_error_t</b> <b>audio_list_output_devices</b> (<b
-              >audio_device_info_t</b
-            >
+            >audio_device_info_t</b>
             **out_devices, unsigned int *out_count)
             <br />
             List available audio output devices (speakers). void
@@ -239,14 +235,12 @@
             <br />
             Destroy an audio ring buffer. void
             <b>audio_ring_buffer_register_atomics</b> (<b
-              >audio_ring_buffer_t</b
-            >
+            >audio_ring_buffer_t</b>
             *rb, const char *context_name)
             <br />
             Register audio ring buffer atomic fields for debug tracking. void
             <b>audio_ring_buffer_unregister_atomics</b> (<b
-              >audio_ring_buffer_t</b
-            >
+            >audio_ring_buffer_t</b>
             *rb)
             <br />
             Unregister audio ring buffer atomic fields. void
@@ -294,20 +288,17 @@
             <br />
             Flush all audio buffers to synchronize with seek operations.
             <b>bool</b> <b>audio_should_enable_microphone</b> (<b
-              >audio_capture_source_t</b
-            >
+            >audio_capture_source_t</b>
             source, <b>bool</b> has_media_audio)
             <br />
             Determine if microphone should be enabled based on audio source
             setting and media state.
             <b>asciichat_error_t</b> <b>audio_opus_configure_encoder</b> (<b
-              >OpusEncoder</b
-            >
+            >OpusEncoder</b>
             *encoder, int bitrate)
             <br />
             <b>opus_codec_t</b> * <b>opus_codec_create_encoder</b> (<b
-              >opus_application_t</b
-            >
+            >opus_application_t</b>
             application, int sample_rate, int bitrate)
             <br />
             Create an Opus encoder. <b>opus_codec_t</b> *
@@ -326,8 +317,7 @@
             out_size)
             <br />
             Encode audio frame with Opus. int <b>opus_codec_decode</b> (<b
-              >opus_codec_t</b
-            >
+            >opus_codec_t</b>
             *codec, const <b>uint8_t</b> *data, size_t data_len, float
             *out_samples, int out_num_samples)
             <br />
@@ -336,8 +326,7 @@
             *codec, int bitrate)
             <br />
             Set encoder bitrate. int <b>opus_codec_get_bitrate</b> (<b
-              >opus_codec_t</b
-            >
+            >opus_codec_t</b>
             *codec)
             <br />
             Get current encoder bitrate. <b>asciichat_error_t</b>
@@ -542,8 +531,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Mixer_Lifecycle_Functions">
             <a class="permalink" href="#Mixer_Lifecycle_Functions"
-              >Mixer Lifecycle Functions</a
-            >
+            >Mixer Lifecycle Functions</a>
           </h2>
           <br />
           <p class="Pp">
@@ -563,8 +551,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Source_Management_Functions">
             <a class="permalink" href="#Source_Management_Functions"
-              >Source Management Functions</a
-            >
+            >Source Management Functions</a>
           </h2>
           <br />
           <p class="Pp">
@@ -589,8 +576,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Audio_Processing_Functions">
             <a class="permalink" href="#Audio_Processing_Functions"
-              >Audio Processing Functions</a
-            >
+            >Audio Processing Functions</a>
           </h2>
           <br />
           <p class="Pp">
@@ -626,8 +612,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Compressor_Functions">
             <a class="permalink" href="#Compressor_Functions"
-              >Compressor Functions</a
-            >
+            >Compressor Functions</a>
           </h2>
           <br />
           <p class="Pp">
@@ -635,8 +620,7 @@
             sample_rate)
             <br />
             Initialize a compressor. void <b>compressor_set_params</b> (<b
-              >compressor_t</b
-            >
+            >compressor_t</b>
             *comp, float threshold_dB, float ratio, <b>uint64_t</b> attack_ns,
             <b>uint64_t</b> release_ns, float makeup_dB)
             <br />
@@ -658,19 +642,16 @@
             float sample_rate)
             <br />
             Initialize ducking system. void <b>ducking_destroy</b> (<b
-              >ducking_t</b
-            >
+            >ducking_t</b>
             *duck)
             <br />
             Free ducking system resources. void <b>ducking_set_params</b> (<b
-              >ducking_t</b
-            >
+            >ducking_t</b>
             *duck, float threshold_dB, float leader_margin_dB, float atten_dB,
             <b>uint64_t</b> attack_ns, <b>uint64_t</b> release_ns)
             <br />
             Set ducking parameters. void <b>ducking_process_frame</b> (<b
-              >ducking_t</b
-            >
+            >ducking_t</b>
             *duck, float *envelopes, float *gains, int num_sources)
             <br />
             Process a frame of audio through ducking system.
@@ -680,8 +661,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Noise_Gate_Functions">
             <a class="permalink" href="#Noise_Gate_Functions"
-              >Noise Gate Functions</a
-            >
+            >Noise Gate Functions</a>
           </h2>
           <br />
           <p class="Pp">
@@ -689,8 +669,7 @@
             sample_rate)
             <br />
             Initialize a noise gate. void <b>noise_gate_set_params</b> (<b
-              >noise_gate_t</b
-            >
+            >noise_gate_t</b>
             *gate, float threshold, <b>uint64_t</b> attack_ns,
             <b>uint64_t</b> release_ns, float hysteresis)
             <br />
@@ -712,8 +691,7 @@
         <section class="Ss">
           <h2 class="Ss" id="High-Pass_Filter_Functions">
             <a class="permalink" href="#High-Pass_Filter_Functions"
-              >High-Pass Filter Functions</a
-            >
+            >High-Pass Filter Functions</a>
           </h2>
           <br />
           <p class="Pp">
@@ -721,8 +699,7 @@
             *filter, float cutoff_hz, float sample_rate)
             <br />
             Initialize a high-pass filter. void <b>highpass_filter_reset</b> (<b
-              >highpass_filter_t</b
-            >
+            >highpass_filter_t</b>
             *filter)
             <br />
             Reset high-pass filter state. float
@@ -740,8 +717,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Low-Pass_Filter_Functions">
             <a class="permalink" href="#Low-Pass_Filter_Functions"
-              >Low-Pass Filter Functions</a
-            >
+            >Low-Pass Filter Functions</a>
           </h2>
           <br />
           <p class="Pp">
@@ -749,8 +725,7 @@
             float cutoff_hz, float sample_rate)
             <br />
             Initialize a low-pass filter. void <b>lowpass_filter_reset</b> (<b
-              >lowpass_filter_t</b
-            >
+            >lowpass_filter_t</b>
             *filter)
             <br />
             Reset low-pass filter state. float
@@ -768,8 +743,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Buffer_Utility_Functions">
             <a class="permalink" href="#Buffer_Utility_Functions"
-              >Buffer Utility Functions</a
-            >
+            >Buffer Utility Functions</a>
           </h2>
           <br />
           <p class="Pp">
@@ -814,8 +788,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Soft_Clipping_Functions">
             <a class="permalink" href="#Soft_Clipping_Functions"
-              >Soft Clipping Functions</a
-            >
+            >Soft Clipping Functions</a>
           </h2>
           <br />
           <p class="Pp">
@@ -832,8 +805,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Audio_Mixing_Configuration">
             <a class="permalink" href="#Audio_Mixing_Configuration"
-              >Audio Mixing Configuration</a
-            >
+            >Audio Mixing Configuration</a>
           </h2>
           <br />
           <p class="Pp">
@@ -853,8 +825,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F50A; Audio system for real-time audio capture and playback
@@ -879,8 +850,7 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="AUDIO_ARCHITECTURE:">
-          <a class="permalink" href="#AUDIO_ARCHITECTURE:"
-            >AUDIO ARCHITECTURE:
+          <a class="permalink" href="#AUDIO_ARCHITECTURE:">AUDIO ARCHITECTURE:
           </a>
         </h1>
         <p class="Pp">
@@ -980,8 +950,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="AUDIO_PROCESSING_PIPELINE:">
-          <a class="permalink" href="#AUDIO_PROCESSING_PIPELINE:"
-            >AUDIO PROCESSING PIPELINE:
+          <a class="permalink" href="#AUDIO_PROCESSING_PIPELINE:">AUDIO
+            PROCESSING PIPELINE:
           </a>
         </h1>
         <p class="Pp">
@@ -1081,8 +1051,7 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="OPUS_CODEC_FEATURES:">
-          <a class="permalink" href="#OPUS_CODEC_FEATURES:"
-            >OPUS CODEC FEATURES:
+          <a class="permalink" href="#OPUS_CODEC_FEATURES:">OPUS CODEC FEATURES:
           </a>
         </h1>
         <ul class="Bl-bullet">
@@ -1148,8 +1117,8 @@ opus_codec_destroy(decoder);</pre>
         <p class="Pp"></p>
         <section class="Ss">
           <h2 class="Ss" id="What_does_the_audio_system_do?">
-            <a class="permalink" href="#What_does_the_audio_system_do?"
-              >What does the audio system do?
+            <a class="permalink" href="#What_does_the_audio_system_do?">What
+              does the audio system do?
             </a>
           </h2>
           <p class="Pp">
@@ -1203,8 +1172,8 @@ opus_codec_destroy(decoder);</pre>
         <p class="Pp"></p>
         <section class="Ss">
           <h2 class="Ss" id="How_does_PortAudio_work?">
-            <a class="permalink" href="#How_does_PortAudio_work?"
-              >How does PortAudio work?
+            <a class="permalink" href="#How_does_PortAudio_work?">How does
+              PortAudio work?
             </a>
           </h2>
           <p class="Pp">
@@ -1231,8 +1200,8 @@ opus_codec_destroy(decoder);</pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="What_about_ring_buffers?">
-            <a class="permalink" href="#What_about_ring_buffers?"
-              >What about ring buffers?
+            <a class="permalink" href="#What_about_ring_buffers?">What about
+              ring buffers?
             </a>
           </h2>
           <p class="Pp"><b>Ring Buffers</b>:</p>
@@ -1259,8 +1228,8 @@ opus_codec_destroy(decoder);</pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="How_do_we_handle_threading?">
-            <a class="permalink" href="#How_do_we_handle_threading?"
-              >How do we handle threading?
+            <a class="permalink" href="#How_do_we_handle_threading?">How do we
+              handle threading?
             </a>
           </h2>
           <p class="Pp"><b>Thread Safety</b>:</p>
@@ -1295,8 +1264,8 @@ opus_codec_destroy(decoder);</pre>
         <p class="Pp"></p>
         <section class="Ss">
           <h2 class="Ss" id="What_are_the_defaults?">
-            <a class="permalink" href="#What_are_the_defaults?"
-              >What are the defaults?
+            <a class="permalink" href="#What_are_the_defaults?">What are the
+              defaults?
             </a>
           </h2>
           <p class="Pp"><b>Default Configuration</b>:</p>
@@ -1324,8 +1293,8 @@ opus_codec_destroy(decoder);</pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="What_can_I_configure?">
-            <a class="permalink" href="#What_can_I_configure?"
-              >What can I configure?
+            <a class="permalink" href="#What_can_I_configure?">What can I
+              configure?
             </a>
           </h2>
           <p class="Pp"><b>Configurable Options</b>:</p>
@@ -1484,8 +1453,8 @@ audio_destroy(&amp;audio_ctx);
         <p class="Pp"></p>
         <section class="Ss">
           <h2 class="Ss" id="How_much_latency_do_we_have?">
-            <a class="permalink" href="#How_much_latency_do_we_have?"
-              >How much latency do we have?
+            <a class="permalink" href="#How_much_latency_do_we_have?">How much
+              latency do we have?
             </a>
           </h2>
           <p class="Pp"><b>Latency</b>:</p>
@@ -1513,8 +1482,8 @@ audio_destroy(&amp;audio_ctx);
         </section>
         <section class="Ss">
           <h2 class="Ss" id="How_much_CPU_does_audio_use?">
-            <a class="permalink" href="#How_much_CPU_does_audio_use?"
-              >How much CPU does audio use?
+            <a class="permalink" href="#How_much_CPU_does_audio_use?">How much
+              CPU does audio use?
             </a>
           </h2>
           <p class="Pp"><b>CPU Usage</b>:</p>
@@ -1540,8 +1509,8 @@ audio_destroy(&amp;audio_ctx);
         </section>
         <section class="Ss">
           <h2 class="Ss" id="How_much_bandwidth_does_audio_use?">
-            <a class="permalink" href="#How_much_bandwidth_does_audio_use?"
-              >How much bandwidth does audio use?
+            <a class="permalink" href="#How_much_bandwidth_does_audio_use?">How
+              much bandwidth does audio use?
             </a>
           </h2>
           <p class="Pp"><b>Bandwidth</b>:</p>
@@ -1636,14 +1605,12 @@ audio_destroy(&amp;audio_ctx);
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_MIXER_FRAME_SIZE___256">
             <a class="permalink" href="#_define_MIXER_FRAME_SIZE___256"
-              >#define MIXER_FRAME_SIZE 256</a
-            >
+            >#define MIXER_FRAME_SIZE 256</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -1664,8 +1631,7 @@ audio_destroy(&amp;audio_ctx);
         <section class="Ss">
           <h2 class="Ss" id="_define_MIXER_HASH_INVALID___0xFF">
             <a class="permalink" href="#_define_MIXER_HASH_INVALID___0xFF"
-              >#define MIXER_HASH_INVALID 0xFF</a
-            >
+            >#define MIXER_HASH_INVALID 0xFF</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -1682,9 +1648,7 @@ audio_destroy(&amp;audio_ctx);
         <section class="Ss">
           <h2 class="Ss" id="_define_MIXER_MASK_WORDS___((">
             <a class="permalink" href="#_define_MIXER_MASK_WORDS___(("
-              >#define MIXER_MASK_WORDS ((<b>MIXER_MAX_SOURCES</b> + 63) /
-              64)</a
-            >
+            >#define MIXER_MASK_WORDS ((<b>MIXER_MAX_SOURCES</b> + 63) / 64)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -1698,9 +1662,8 @@ audio_destroy(&amp;audio_ctx);
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_MIXER_MAX_SOURCES___">
-            <a class="permalink" href="#_define_MIXER_MAX_SOURCES___"
-              >#define MIXER_MAX_SOURCES <b>MAX_SESSION_PARTICIPANTS</b></a
-            >
+            <a class="permalink" href="#_define_MIXER_MAX_SOURCES___">#define
+              MIXER_MAX_SOURCES <b>MAX_SESSION_PARTICIPANTS</b></a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -1723,16 +1686,15 @@ audio_destroy(&amp;audio_ctx);
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             typedef struct <b>OpusDecoder</b> <b>OpusDecoder</b>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/audio/client_pipeline.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/audio/client_pipeline.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>77</b> of file <b>client_pipeline.h</b>.
@@ -1743,8 +1705,8 @@ audio_destroy(&amp;audio_ctx);
             typedef struct <b>OpusEncoder</b> <b>OpusEncoder</b>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/audio/client_pipeline.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/audio/client_pipeline.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>76</b> of file <b>client_pipeline.h</b>.
@@ -1754,14 +1716,12 @@ audio_destroy(&amp;audio_ctx);
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
-            <a class="permalink" href="#enum_"
-              >enum <b>opus_application_t</b></a
-            >
+            <a class="permalink" href="#enum_">enum <b
+              >opus_application_t</b></a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/opus.h</b>&gt;<b></b>
@@ -1773,21 +1733,22 @@ audio_destroy(&amp;audio_ctx);
           </p>
           <dl class="Bl-tag">
             <dt id="OPUS_APPLICATION_VOIP">
-              <a class="permalink" href="#OPUS_APPLICATION_VOIP"
-                ><b><i>OPUS_APPLICATION_VOIP </i></b></a
-              >
+              <a class="permalink" href="#OPUS_APPLICATION_VOIP"><b><i
+                  >OPUS_APPLICATION_VOIP
+                  </i></b></a>
             </dt>
             <dd>Voice over IP (optimized for speech).</dd>
             <dt id="OPUS_APPLICATION_AUDIO">
-              <a class="permalink" href="#OPUS_APPLICATION_AUDIO"
-                ><b><i>OPUS_APPLICATION_AUDIO </i></b></a
-              >
+              <a class="permalink" href="#OPUS_APPLICATION_AUDIO"><b><i
+                  >OPUS_APPLICATION_AUDIO
+                  </i></b></a>
             </dt>
             <dd>General audio (optimized for music).</dd>
             <dt id="OPUS_APPLICATION_RESTRICTED_LOWDELAY">
-              <a class="permalink" href="#OPUS_APPLICATION_RESTRICTED_LOWDELAY"
-                ><b><i>OPUS_APPLICATION_RESTRICTED_LOWDELAY </i></b></a
-              >
+              <a
+                class="permalink"
+                href="#OPUS_APPLICATION_RESTRICTED_LOWDELAY"
+              ><b><i>OPUS_APPLICATION_RESTRICTED_LOWDELAY </i></b></a>
             </dt>
             <dd>Low-latency mode.</dd>
           </dl>
@@ -1805,8 +1766,7 @@ audio_destroy(&amp;audio_ctx);
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -1816,8 +1776,7 @@ audio_destroy(&amp;audio_ctx);
             <a
               class="permalink"
               href="#void_apply_gain_buffer_(float_*_buffer,_int_count,_float_gain)"
-              >void apply_gain_buffer (float * buffer, int count, float gain)</a
-            >
+            >void apply_gain_buffer (float * buffer, int count, float gain)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -1876,8 +1835,8 @@ audio_destroy(&amp;audio_ctx);
             ASCIICHAT_OK on success, error code on failure
           </div>
           <p class="Pp">
-            Converts quantized audio samples from network byte order
-            (<b>uint32_t</b>) to floating point format. Performs the following
+            Converts quantized audio samples from network byte order (<b
+            >uint32_t</b>) to floating point format. Performs the following
             transformation:
           </p>
           <ul class="Bl-bullet">
@@ -1935,8 +1894,7 @@ audio_destroy(&amp;audio_ctx);
         <section class="Ss">
           <h2 class="Ss" id="void_audio_destroy_(">
             <a class="permalink" href="#void_audio_destroy_("
-              >void audio_destroy (<b>audio_context_t</b> * ctx)</a
-            >
+            >void audio_destroy (<b>audio_context_t</b> * ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/audio.h</b>&gt;<b></b>
@@ -2059,9 +2017,8 @@ audio_destroy(&amp;audio_ctx);
         <section class="Ss">
           <h2 class="Ss" id="void_audio_flush_playback_buffers_(">
             <a class="permalink" href="#void_audio_flush_playback_buffers_("
-              >void audio_flush_playback_buffers (<b>audio_context_t</b> *
-              ctx)</a
-            >
+            >void audio_flush_playback_buffers (<b>audio_context_t</b> *
+              ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/audio.h</b>&gt;<b></b>
@@ -2116,9 +2073,8 @@ audio_destroy(&amp;audio_ctx);
         <section class="Ss">
           <h2 class="Ss" id="void_audio_free_device_list_(">
             <a class="permalink" href="#void_audio_free_device_list_("
-              >void audio_free_device_list (<b>audio_device_info_t</b> *
-              devices)</a
-            >
+            >void audio_free_device_list (<b>audio_device_info_t</b> *
+              devices)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/audio.h</b>&gt;<b></b>
@@ -2449,8 +2405,7 @@ audio_destroy(&amp;audio_ctx);
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> audio_list_input_devices (<b
-              >audio_device_info_t</b
-            >
+            >audio_device_info_t</b>
             ** out_devices, unsigned int * out_count)
           </h2>
           <p class="Pp">
@@ -2501,8 +2456,7 @@ audio_destroy(&amp;audio_ctx);
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> audio_list_output_devices (<b
-              >audio_device_info_t</b
-            >
+            >audio_device_info_t</b>
             ** out_devices, unsigned int * out_count)
           </h2>
           <p class="Pp">
@@ -2556,15 +2510,12 @@ audio_destroy(&amp;audio_ctx);
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> audio_opus_configure_encoder (<b
-              >OpusEncoder</b
-            >
+            >OpusEncoder</b>
             * encoder, int bitrate)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/audio/opus.h</b>&gt;<b
-              >Configure continuous VBR output consistently for native
-              encoders.</b
-            >
+            #include &lt;<b>include/ascii-chat/audio/opus.h</b>&gt;<b>Configure
+              continuous VBR output consistently for native encoders.</b>
           </p>
           <p class="Pp">Definition at line <b>21</b> of file <b>opus.c</b>.</p>
           <pre>
@@ -2778,11 +2729,8 @@ log_debug(&quot;Audio batch: %u frames at %u Hz, %u channels&quot;,
             <a
               class="permalink"
               href="#size_t_audio_ring_buffer_available_read_("
-              >size_t audio_ring_buffer_available_read (<b
-                >audio_ring_buffer_t</b
-              >
-              * rb)</a
-            >
+            >size_t audio_ring_buffer_available_read (<b>audio_ring_buffer_t</b>
+              * rb)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/audio.h</b>&gt;<b></b>
@@ -2849,11 +2797,9 @@ log_debug(&quot;Audio batch: %u frames at %u Hz, %u channels&quot;,
             <a
               class="permalink"
               href="#size_t_audio_ring_buffer_available_write_("
-              >size_t audio_ring_buffer_available_write (<b
-                >audio_ring_buffer_t</b
-              >
-              * rb)</a
-            >
+            >size_t audio_ring_buffer_available_write (<b
+              >audio_ring_buffer_t</b>
+              * rb)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/audio.h</b>&gt;<b></b>
@@ -2909,8 +2855,7 @@ log_debug(&quot;Audio batch: %u frames at %u Hz, %u channels&quot;,
         <section class="Ss">
           <h2 class="Ss" id="void_audio_ring_buffer_clear_(">
             <a class="permalink" href="#void_audio_ring_buffer_clear_("
-              >void audio_ring_buffer_clear (<b>audio_ring_buffer_t</b> * rb)</a
-            >
+            >void audio_ring_buffer_clear (<b>audio_ring_buffer_t</b> * rb)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/audio.h</b>&gt;<b></b>
@@ -3081,9 +3026,8 @@ log_debug(&quot;Audio batch: %u frames at %u Hz, %u channels&quot;,
         <section class="Ss">
           <h2 class="Ss" id="void_audio_ring_buffer_destroy_(">
             <a class="permalink" href="#void_audio_ring_buffer_destroy_("
-              >void audio_ring_buffer_destroy (<b>audio_ring_buffer_t</b> *
-              rb)</a
-            >
+            >void audio_ring_buffer_destroy (<b>audio_ring_buffer_t</b> *
+              rb)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/audio.h</b>&gt;<b></b>
@@ -3133,9 +3077,8 @@ log_debug(&quot;Audio batch: %u frames at %u Hz, %u channels&quot;,
         <section class="Ss">
           <h2 class="Ss" id="size_t_audio_ring_buffer_peek_(">
             <a class="permalink" href="#size_t_audio_ring_buffer_peek_("
-              >size_t audio_ring_buffer_peek (<b>audio_ring_buffer_t</b> * rb,
-              float * data, size_t samples)</a
-            >
+            >size_t audio_ring_buffer_peek (<b>audio_ring_buffer_t</b> * rb,
+              float * data, size_t samples)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/audio.h</b>&gt;<b></b>
@@ -3213,9 +3156,8 @@ log_debug(&quot;Audio batch: %u frames at %u Hz, %u channels&quot;,
         <section class="Ss">
           <h2 class="Ss" id="size_t_audio_ring_buffer_read_(">
             <a class="permalink" href="#size_t_audio_ring_buffer_read_("
-              >size_t audio_ring_buffer_read (<b>audio_ring_buffer_t</b> * rb,
-              float * data, size_t samples)</a
-            >
+            >size_t audio_ring_buffer_read (<b>audio_ring_buffer_t</b> * rb,
+              float * data, size_t samples)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/audio.h</b>&gt;<b></b>
@@ -3481,11 +3423,8 @@ log_debug(&quot;Audio batch: %u frames at %u Hz, %u channels&quot;,
             <a
               class="permalink"
               href="#void_audio_ring_buffer_register_atomics_("
-              >void audio_ring_buffer_register_atomics (<b
-                >audio_ring_buffer_t</b
-              >
-              * rb, const char * context_name)</a
-            >
+            >void audio_ring_buffer_register_atomics (<b>audio_ring_buffer_t</b>
+              * rb, const char * context_name)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/audio.h</b>&gt;<b></b>
@@ -3556,11 +3495,9 @@ log_debug(&quot;Audio batch: %u frames at %u Hz, %u channels&quot;,
             <a
               class="permalink"
               href="#void_audio_ring_buffer_unregister_atomics_("
-              >void audio_ring_buffer_unregister_atomics (<b
-                >audio_ring_buffer_t</b
-              >
-              * rb)</a
-            >
+            >void audio_ring_buffer_unregister_atomics (<b
+              >audio_ring_buffer_t</b>
+              * rb)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/audio.h</b>&gt;<b></b>
@@ -3613,8 +3550,7 @@ log_debug(&quot;Audio batch: %u frames at %u Hz, %u channels&quot;,
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> audio_ring_buffer_write (<b
-              >audio_ring_buffer_t</b
-            >
+            >audio_ring_buffer_t</b>
             * rb, const float * data, int samples)
           </h2>
           <p class="Pp">
@@ -3780,9 +3716,8 @@ log_debug(&quot;Audio batch: %u frames at %u Hz, %u channels&quot;,
         <section class="Ss">
           <h2 class="Ss" id="void_audio_set_pipeline_(">
             <a class="permalink" href="#void_audio_set_pipeline_("
-              >void audio_set_pipeline (<b>audio_context_t</b> * ctx, void *
-              pipeline)</a
-            >
+            >void audio_set_pipeline (<b>audio_context_t</b> * ctx, void *
+              pipeline)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/audio.h</b>&gt;<b></b>
@@ -3900,8 +3835,7 @@ log_debug(&quot;Audio batch: %u frames at %u Hz, %u channels&quot;,
         <section class="Ss">
           <h2 class="Ss">
             <b>bool</b> audio_should_enable_microphone (<b
-              >audio_capture_source_t</b
-            >
+            >audio_capture_source_t</b>
             source, <b>bool</b> has_media_audio)
           </h2>
           <p class="Pp">
@@ -4708,8 +4642,7 @@ if (enable_mic) {
             <a
               class="permalink"
               href="#void_audio_terminate_portaudio_final_(void_)"
-              >void audio_terminate_portaudio_final (void )</a
-            >
+            >void audio_terminate_portaudio_final (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/audio.h</b>&gt;<b></b>
@@ -4948,9 +4881,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
             <a
               class="permalink"
               href="#void_buffer_float_to_int16_(const_float_*_src,_int16_t_*_dst,_int_count)"
-              >void buffer_float_to_int16 (const float * src, int16_t * dst, int
-              count)</a
-            >
+            >void buffer_float_to_int16 (const float * src, int16_t * dst, int
+              count)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -4994,9 +4926,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
             <a
               class="permalink"
               href="#void_buffer_int16_to_float_(const_int16_t_*_src,_float_*_dst,_int_count)"
-              >void buffer_int16_to_float (const int16_t * src, float * dst, int
-              count)</a
-            >
+            >void buffer_int16_to_float (const int16_t * src, float * dst, int
+              count)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -5038,8 +4969,7 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
             <a
               class="permalink"
               href="#float_buffer_peak_(const_float_*_buffer,_int_count)"
-              >float buffer_peak (const float * buffer, int count)</a
-            >
+            >float buffer_peak (const float * buffer, int count)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -5088,8 +5018,7 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
             <a
               class="permalink"
               href="#float_clamp_float_(float_value,_float_min,_float_max)"
-              >float clamp_float (float value, float min, float max)</a
-            >
+            >float clamp_float (float value, float min, float max)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -5132,9 +5061,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="void_compressor_init_(">
             <a class="permalink" href="#void_compressor_init_("
-              >void compressor_init (<b>compressor_t</b> * comp, float
-              sample_rate)</a
-            >
+            >void compressor_init (<b>compressor_t</b> * comp, float
+              sample_rate)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -5180,9 +5108,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="float_compressor_process_sample_(">
             <a class="permalink" href="#float_compressor_process_sample_("
-              >float compressor_process_sample (<b>compressor_t</b> * comp,
-              float sidechain)</a
-            >
+            >float compressor_process_sample (<b>compressor_t</b> * comp, float
+              sidechain)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -5251,10 +5178,9 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="void_compressor_set_params_(">
             <a class="permalink" href="#void_compressor_set_params_("
-              >void compressor_set_params (<b>compressor_t</b> * comp, float
+            >void compressor_set_params (<b>compressor_t</b> * comp, float
               threshold_dB, float ratio, <b>uint64_t</b> attack_ns,
-              <b>uint64_t</b> release_ns, float makeup_dB)</a
-            >
+              <b>uint64_t</b> release_ns, float makeup_dB)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -5320,9 +5246,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
             <a
               class="permalink"
               href="#void_copy_buffer_with_gain_(const_float_*_src,_float_*_dst,_int_count,_float_gain)"
-              >void copy_buffer_with_gain (const float * src, float * dst, int
-              count, float gain)</a
-            >
+            >void copy_buffer_with_gain (const float * src, float * dst, int
+              count, float gain)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -5362,8 +5287,7 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="float_db_to_linear_(float_db)">
             <a class="permalink" href="#float_db_to_linear_(float_db)"
-              >float db_to_linear (float db)</a
-            >
+            >float db_to_linear (float db)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -5396,8 +5320,7 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="void_ducking_destroy_(">
             <a class="permalink" href="#void_ducking_destroy_("
-              >void ducking_destroy (<b>ducking_t</b> * duck)</a
-            >
+            >void ducking_destroy (<b>ducking_t</b> * duck)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -5433,9 +5356,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="int_ducking_init_(">
             <a class="permalink" href="#int_ducking_init_("
-              >int ducking_init (<b>ducking_t</b> * duck, int num_sources, float
-              sample_rate)</a
-            >
+            >int ducking_init (<b>ducking_t</b> * duck, int num_sources, float
+              sample_rate)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -5541,9 +5463,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="void_ducking_process_frame_(">
             <a class="permalink" href="#void_ducking_process_frame_("
-              >void ducking_process_frame (<b>ducking_t</b> * duck, float *
-              envelopes, float * gains, int num_sources)</a
-            >
+            >void ducking_process_frame (<b>ducking_t</b> * duck, float *
+              envelopes, float * gains, int num_sources)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -5622,10 +5543,9 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="void_ducking_set_params_(">
             <a class="permalink" href="#void_ducking_set_params_("
-              >void ducking_set_params (<b>ducking_t</b> * duck, float
+            >void ducking_set_params (<b>ducking_t</b> * duck, float
               threshold_dB, float leader_margin_dB, float atten_dB,
-              <b>uint64_t</b> attack_ns, <b>uint64_t</b> release_ns)</a
-            >
+              <b>uint64_t</b> attack_ns, <b>uint64_t</b> release_ns)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -5677,9 +5597,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
             <a
               class="permalink"
               href="#void_fade_buffer_(float_*_buffer,_int_count,_float_start_gain,_float_end_gain)"
-              >void fade_buffer (float * buffer, int count, float start_gain,
-              float end_gain)</a
-            >
+            >void fade_buffer (float * buffer, int count, float start_gain,
+              float end_gain)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -5728,9 +5647,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
             <a
               class="permalink"
               href="#void_fade_buffer_smooth_(float_*_buffer,_int_count,_"
-              >void fade_buffer_smooth (float * buffer, int count,
-              <b>bool</b> fade_in)</a
-            >
+            >void fade_buffer_smooth (float * buffer, int count,
+              <b>bool</b> fade_in)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -5771,8 +5689,7 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="int16_t_float_to_int16_(float_sample)">
             <a class="permalink" href="#int16_t_float_to_int16_(float_sample)"
-              >int16_t float_to_int16 (float sample)</a
-            >
+            >int16_t float_to_int16 (float sample)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -5813,9 +5730,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="void_highpass_filter_init_(">
             <a class="permalink" href="#void_highpass_filter_init_("
-              >void highpass_filter_init (<b>highpass_filter_t</b> * filter,
-              float cutoff_hz, float sample_rate)</a
-            >
+            >void highpass_filter_init (<b>highpass_filter_t</b> * filter, float
+              cutoff_hz, float sample_rate)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -5866,9 +5782,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="void_highpass_filter_process_buffer_(">
             <a class="permalink" href="#void_highpass_filter_process_buffer_("
-              >void highpass_filter_process_buffer (<b>highpass_filter_t</b> *
-              filter, float * buffer, int num_samples)</a
-            >
+            >void highpass_filter_process_buffer (<b>highpass_filter_t</b> *
+              filter, float * buffer, int num_samples)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -5913,9 +5828,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="float_highpass_filter_process_sample_(">
             <a class="permalink" href="#float_highpass_filter_process_sample_("
-              >float highpass_filter_process_sample (<b>highpass_filter_t</b> *
-              filter, float input)</a
-            >
+            >float highpass_filter_process_sample (<b>highpass_filter_t</b> *
+              filter, float input)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -5967,8 +5881,7 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="void_highpass_filter_reset_(">
             <a class="permalink" href="#void_highpass_filter_reset_("
-              >void highpass_filter_reset (<b>highpass_filter_t</b> * filter)</a
-            >
+            >void highpass_filter_reset (<b>highpass_filter_t</b> * filter)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -6006,8 +5919,7 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="float_int16_to_float_(int16_t_sample)">
             <a class="permalink" href="#float_int16_to_float_(int16_t_sample)"
-              >float int16_to_float (int16_t sample)</a
-            >
+            >float int16_to_float (int16_t sample)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -6038,8 +5950,7 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="float_linear_to_db_(float_linear)">
             <a class="permalink" href="#float_linear_to_db_(float_linear)"
-              >float linear_to_db (float linear)</a
-            >
+            >float linear_to_db (float linear)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -6071,9 +5982,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="void_lowpass_filter_init_(">
             <a class="permalink" href="#void_lowpass_filter_init_("
-              >void lowpass_filter_init (<b>lowpass_filter_t</b> * filter, float
-              cutoff_hz, float sample_rate)</a
-            >
+            >void lowpass_filter_init (<b>lowpass_filter_t</b> * filter, float
+              cutoff_hz, float sample_rate)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -6126,9 +6036,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="void_lowpass_filter_process_buffer_(">
             <a class="permalink" href="#void_lowpass_filter_process_buffer_("
-              >void lowpass_filter_process_buffer (<b>lowpass_filter_t</b> *
-              filter, float * buffer, int num_samples)</a
-            >
+            >void lowpass_filter_process_buffer (<b>lowpass_filter_t</b> *
+              filter, float * buffer, int num_samples)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -6171,9 +6080,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="float_lowpass_filter_process_sample_(">
             <a class="permalink" href="#float_lowpass_filter_process_sample_("
-              >float lowpass_filter_process_sample (<b>lowpass_filter_t</b> *
-              filter, float input)</a
-            >
+            >float lowpass_filter_process_sample (<b>lowpass_filter_t</b> *
+              filter, float input)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -6222,8 +6130,7 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="void_lowpass_filter_reset_(">
             <a class="permalink" href="#void_lowpass_filter_reset_("
-              >void lowpass_filter_reset (<b>lowpass_filter_t</b> * filter)</a
-            >
+            >void lowpass_filter_reset (<b>lowpass_filter_t</b> * filter)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -6256,9 +6163,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="int_mixer_add_source_(">
             <a class="permalink" href="#int_mixer_add_source_("
-              >int mixer_add_source (<b>mixer_t</b> * mixer, const char *
-              client_id, <b>audio_ring_buffer_t</b> * buffer)</a
-            >
+            >int mixer_add_source (<b>mixer_t</b> * mixer, const char *
+              client_id, <b>audio_ring_buffer_t</b> * buffer)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -6619,8 +6525,7 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="void_mixer_destroy_(">
             <a class="permalink" href="#void_mixer_destroy_("
-              >void mixer_destroy (<b>mixer_t</b> * mixer)</a
-            >
+            >void mixer_destroy (<b>mixer_t</b> * mixer)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -6695,9 +6600,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="int_mixer_process_(">
             <a class="permalink" href="#int_mixer_process_("
-              >int mixer_process (<b>mixer_t</b> * mixer, float * output, int
-              num_samples)</a
-            >
+            >int mixer_process (<b>mixer_t</b> * mixer, float * output, int
+              num_samples)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -6912,9 +6816,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="int_mixer_process_excluding_source_(">
             <a class="permalink" href="#int_mixer_process_excluding_source_("
-              >int mixer_process_excluding_source (<b>mixer_t</b> * mixer, float
-              * output, int num_samples, <b>uint32_t</b> exclude_client_id)</a
-            >
+            >int mixer_process_excluding_source (<b>mixer_t</b> * mixer, float *
+              output, int num_samples, <b>uint32_t</b> exclude_client_id)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -7219,9 +7122,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="void_mixer_remove_source_(">
             <a class="permalink" href="#void_mixer_remove_source_("
-              >void mixer_remove_source (<b>mixer_t</b> * mixer, const char *
-              client_id)</a
-            >
+            >void mixer_remove_source (<b>mixer_t</b> * mixer, const char *
+              client_id)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -7310,9 +7212,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="void_mixer_set_source_active_(">
             <a class="permalink" href="#void_mixer_set_source_active_("
-              >void mixer_set_source_active (<b>mixer_t</b> * mixer, const char
-              * client_id, <b>bool</b> active)</a
-            >
+            >void mixer_set_source_active (<b>mixer_t</b> * mixer, const char *
+              client_id, <b>bool</b> active)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -7383,9 +7284,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="void_noise_gate_init_(">
             <a class="permalink" href="#void_noise_gate_init_("
-              >void noise_gate_init (<b>noise_gate_t</b> * gate, float
-              sample_rate)</a
-            >
+            >void noise_gate_init (<b>noise_gate_t</b> * gate, float
+              sample_rate)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -7464,9 +7364,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="void_noise_gate_process_buffer_(">
             <a class="permalink" href="#void_noise_gate_process_buffer_("
-              >void noise_gate_process_buffer (<b>noise_gate_t</b> * gate, float
-              * buffer, int num_samples)</a
-            >
+            >void noise_gate_process_buffer (<b>noise_gate_t</b> * gate, float *
+              buffer, int num_samples)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -7522,9 +7421,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="float_noise_gate_process_sample_(">
             <a class="permalink" href="#float_noise_gate_process_sample_("
-              >float noise_gate_process_sample (<b>noise_gate_t</b> * gate,
-              float input, float peak_amplitude)</a
-            >
+            >float noise_gate_process_sample (<b>noise_gate_t</b> * gate, float
+              input, float peak_amplitude)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -7597,10 +7495,9 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="void_noise_gate_set_params_(">
             <a class="permalink" href="#void_noise_gate_set_params_("
-              >void noise_gate_set_params (<b>noise_gate_t</b> * gate, float
+            >void noise_gate_set_params (<b>noise_gate_t</b> * gate, float
               threshold, <b>uint64_t</b> attack_ns, <b>uint64_t</b> release_ns,
-              float hysteresis)</a
-            >
+              float hysteresis)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -7762,8 +7659,7 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss">
             <b>opus_codec_t</b> * opus_codec_create_encoder (<b
-              >opus_application_t</b
-            >
+            >opus_application_t</b>
             application, int sample_rate, int bitrate)
           </h2>
           <p class="Pp">
@@ -7818,8 +7714,7 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss">
             <b>opus_codec_t</b> * opus_codec_create_encoder_channels (<b
-              >opus_application_t</b
-            >
+            >opus_application_t</b>
             application, int sample_rate, int bitrate, int channels)
           </h2>
           <p class="Pp">
@@ -7894,10 +7789,9 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="int_opus_codec_decode_(">
             <a class="permalink" href="#int_opus_codec_decode_("
-              >int opus_codec_decode (<b>opus_codec_t</b> * codec, const
+            >int opus_codec_decode (<b>opus_codec_t</b> * codec, const
               <b>uint8_t</b> * data, size_t data_len, float * out_samples, int
-              out_num_samples)</a
-            >
+              out_num_samples)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/opus.h</b>&gt;<b></b>
@@ -8001,8 +7895,7 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="void_opus_codec_destroy_(">
             <a class="permalink" href="#void_opus_codec_destroy_("
-              >void opus_codec_destroy (<b>opus_codec_t</b> * codec)</a
-            >
+            >void opus_codec_destroy (<b>opus_codec_t</b> * codec)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/opus.h</b>&gt;<b></b>
@@ -8059,10 +7952,9 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="size_t_opus_codec_encode_(">
             <a class="permalink" href="#size_t_opus_codec_encode_("
-              >size_t opus_codec_encode (<b>opus_codec_t</b> * codec, const
-              float * samples, int num_samples, <b>uint8_t</b> * out_data,
-              size_t out_size)</a
-            >
+            >size_t opus_codec_encode (<b>opus_codec_t</b> * codec, const float
+              * samples, int num_samples, <b>uint8_t</b> * out_data, size_t
+              out_size)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/opus.h</b>&gt;<b></b>
@@ -8160,8 +8052,7 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="int_opus_codec_get_bitrate_(">
             <a class="permalink" href="#int_opus_codec_get_bitrate_("
-              >int opus_codec_get_bitrate (<b>opus_codec_t</b> * codec)</a
-            >
+            >int opus_codec_get_bitrate (<b>opus_codec_t</b> * codec)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/opus.h</b>&gt;<b></b>
@@ -8306,10 +8197,8 @@ if (audio_validate_batch_params(&amp;batch) != ASCIICHAT_OK) {
             <a
               class="permalink"
               href="#void_resample_linear_(const_float_*_src,_size_t_src_samples,_float_*_dst,_size_t_dst_samples,_double_src_rate,_double_dst_rate)"
-              >void resample_linear (const float * src, size_t src_samples,
-              float * dst, size_t dst_samples, double src_rate, double
-              dst_rate)</a
-            >
+            >void resample_linear (const float * src, size_t src_samples, float
+              * dst, size_t dst_samples, double src_rate, double dst_rate)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/audio.h</b>&gt;<b></b>
@@ -8407,8 +8296,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_smoothstep_(float_t)">
             <a class="permalink" href="#float_smoothstep_(float_t)"
-              >float smoothstep (float t)</a
-            >
+            >float smoothstep (float t)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -8453,9 +8341,8 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
             <a
               class="permalink"
               href="#float_soft_clip_(float_sample,_float_threshold,_float_steepness)"
-              >float soft_clip (float sample, float threshold, float
-              steepness)</a
-            >
+            >float soft_clip (float sample, float threshold, float
+              steepness)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -8531,9 +8418,8 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
             <a
               class="permalink"
               href="#void_soft_clip_buffer_(float_*_buffer,_int_num_samples,_float_threshold,_float_steepness)"
-              >void soft_clip_buffer (float * buffer, int num_samples, float
-              threshold, float steepness)</a
-            >
+            >void soft_clip_buffer (float * buffer, int num_samples, float
+              threshold, float steepness)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/audio/mixer.h</b>&gt;<b></b>
@@ -8576,8 +8462,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
       <section class="Sh">
         <h1 class="Sh" id="Variable_Documentation">
           <a class="permalink" href="#Variable_Documentation"
-            >Variable Documentation</a
-          >
+          >Variable Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -8600,8 +8485,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_highpass_filter_t::alpha">
             <a class="permalink" href="#float_highpass_filter_t::alpha"
-              >float highpass_filter_t::alpha</a
-            >
+            >float highpass_filter_t::alpha</a>
           </h2>
           <p class="Pp">
             Filter coefficient alpha (calculated from cutoff_hz).
@@ -8617,8 +8501,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_lowpass_filter_t::alpha">
             <a class="permalink" href="#float_lowpass_filter_t::alpha"
-              >float lowpass_filter_t::alpha</a
-            >
+            >float lowpass_filter_t::alpha</a>
           </h2>
           <p class="Pp">
             Filter coefficient alpha (calculated from cutoff_hz).
@@ -8634,8 +8517,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_compressor_t::attack_coeff">
             <a class="permalink" href="#float_compressor_t::attack_coeff"
-              >float compressor_t::attack_coeff</a
-            >
+            >float compressor_t::attack_coeff</a>
           </h2>
           <p class="Pp">Attack coefficient (converted from attack_ms).</p>
           <p class="Pp">
@@ -8649,8 +8531,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_ducking_t::attack_coeff">
             <a class="permalink" href="#float_ducking_t::attack_coeff"
-              >float ducking_t::attack_coeff</a
-            >
+            >float ducking_t::attack_coeff</a>
           </h2>
           <p class="Pp">Attack coefficient (converted from attack_ms).</p>
           <p class="Pp">
@@ -8664,8 +8545,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_noise_gate_t::attack_coeff">
             <a class="permalink" href="#float_noise_gate_t::attack_coeff"
-              >float noise_gate_t::attack_coeff</a
-            >
+            >float noise_gate_t::attack_coeff</a>
           </h2>
           <p class="Pp">Attack coefficient (converted from attack_ms).</p>
           <p class="Pp">
@@ -8708,8 +8588,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_ducking_t::atten_dB">
             <a class="permalink" href="#float_ducking_t::atten_dB"
-              >float ducking_t::atten_dB</a
-            >
+            >float ducking_t::atten_dB</a>
           </h2>
           <p class="Pp">Attenuation in dB for non-leader sources.</p>
           <p class="Pp">
@@ -8723,8 +8602,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_mixer_t::base_gain">
             <a class="permalink" href="#float_mixer_t::base_gain"
-              >float mixer_t::base_gain</a
-            >
+            >float mixer_t::base_gain</a>
           </h2>
           <p class="Pp">Base gain before crowd scaling is applied.</p>
           <p class="Pp">
@@ -8738,8 +8616,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="unsigned_mixer_t::channels">
             <a class="permalink" href="#unsigned_mixer_t::channels"
-              >unsigned mixer_t::channels</a
-            >
+            >unsigned mixer_t::channels</a>
           </h2>
           <p class="Pp">
             Definition at line <b>334</b> of file <b>mixer.h</b>.
@@ -8763,8 +8640,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_mixer_t::crowd_alpha">
             <a class="permalink" href="#float_mixer_t::crowd_alpha"
-              >float mixer_t::crowd_alpha</a
-            >
+            >float mixer_t::crowd_alpha</a>
           </h2>
           <p class="Pp">
             Crowd scaling exponent (typically 0.5 for sqrt scaling).
@@ -8780,8 +8656,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_highpass_filter_t::cutoff_hz">
             <a class="permalink" href="#float_highpass_filter_t::cutoff_hz"
-              >float highpass_filter_t::cutoff_hz</a
-            >
+            >float highpass_filter_t::cutoff_hz</a>
           </h2>
           <p class="Pp">
             Cutoff frequency in Hz (frequencies below this are attenuated).
@@ -8794,8 +8669,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_lowpass_filter_t::cutoff_hz">
             <a class="permalink" href="#float_lowpass_filter_t::cutoff_hz"
-              >float lowpass_filter_t::cutoff_hz</a
-            >
+            >float lowpass_filter_t::cutoff_hz</a>
           </h2>
           <p class="Pp">
             Cutoff frequency in Hz (frequencies above this are attenuated).
@@ -8823,8 +8697,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_compressor_t::envelope">
             <a class="permalink" href="#float_compressor_t::envelope"
-              >float compressor_t::envelope</a
-            >
+            >float compressor_t::envelope</a>
           </h2>
           <p class="Pp">Current envelope follower state (linear, 0-1).</p>
           <p class="Pp">
@@ -8838,8 +8711,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float*_ducking_t::envelope">
             <a class="permalink" href="#float*_ducking_t::envelope"
-              >float* ducking_t::envelope</a
-            >
+            >float* ducking_t::envelope</a>
           </h2>
           <p class="Pp">
             Per-source envelope follower state (linear, allocated per source).
@@ -8856,8 +8728,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_noise_gate_t::envelope">
             <a class="permalink" href="#float_noise_gate_t::envelope"
-              >float noise_gate_t::envelope</a
-            >
+            >float noise_gate_t::envelope</a>
           </h2>
           <p class="Pp">Current envelope follower state (linear, 0-1).</p>
           <p class="Pp">
@@ -8871,8 +8742,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float*_ducking_t::gain">
             <a class="permalink" href="#float*_ducking_t::gain"
-              >float* ducking_t::gain</a
-            >
+            >float* ducking_t::gain</a>
           </h2>
           <p class="Pp">
             Per-source ducking gain (linear, calculated from envelope).
@@ -8889,8 +8759,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_compressor_t::gain_lin">
             <a class="permalink" href="#float_compressor_t::gain_lin"
-              >float compressor_t::gain_lin</a
-            >
+            >float compressor_t::gain_lin</a>
           </h2>
           <p class="Pp">
             Current gain multiplier (linear, calculated from envelope).
@@ -8919,8 +8788,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_noise_gate_t::hysteresis">
             <a class="permalink" href="#float_noise_gate_t::hysteresis"
-              >float noise_gate_t::hysteresis</a
-            >
+            >float noise_gate_t::hysteresis</a>
           </h2>
           <p class="Pp">Hysteresis factor (0-1, prevents gate chatter).</p>
           <p class="Pp">
@@ -8934,8 +8802,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_compressor_t::knee_dB">
             <a class="permalink" href="#float_compressor_t::knee_dB"
-              >float compressor_t::knee_dB</a
-            >
+            >float compressor_t::knee_dB</a>
           </h2>
           <p class="Pp">Knee width in dB for soft knee (e.g., 2.0).</p>
           <p class="Pp">
@@ -8946,8 +8813,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_ducking_t::leader_margin_dB">
             <a class="permalink" href="#float_ducking_t::leader_margin_dB"
-              >float ducking_t::leader_margin_dB</a
-            >
+            >float ducking_t::leader_margin_dB</a>
           </h2>
           <p class="Pp">
             Leader margin in dB (sources within this of loudest are leaders).
@@ -8978,8 +8844,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_compressor_t::makeup_dB">
             <a class="permalink" href="#float_compressor_t::makeup_dB"
-              >float compressor_t::makeup_dB</a
-            >
+            >float compressor_t::makeup_dB</a>
           </h2>
           <p class="Pp">Makeup gain in dB (compensates for gain reduction).</p>
           <p class="Pp">
@@ -8993,8 +8858,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="int_mixer_t::max_sources">
             <a class="permalink" href="#int_mixer_t::max_sources"
-              >int mixer_t::max_sources</a
-            >
+            >int mixer_t::max_sources</a>
           </h2>
           <p class="Pp">Maximum number of sources (allocated array sizes).</p>
           <p class="Pp">
@@ -9010,8 +8874,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float*_mixer_t::mix_buffer">
             <a class="permalink" href="#float*_mixer_t::mix_buffer"
-              >float* mixer_t::mix_buffer</a
-            >
+            >float* mixer_t::mix_buffer</a>
           </h2>
           <p class="Pp">
             Temporary buffer for mixing operations (pre-allocated).
@@ -9028,8 +8891,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="int_mixer_t::num_sources">
             <a class="permalink" href="#int_mixer_t::num_sources"
-              >int mixer_t::num_sources</a
-            >
+            >int mixer_t::num_sources</a>
           </h2>
           <p class="Pp">Current number of active audio sources.</p>
           <p class="Pp">
@@ -9043,8 +8905,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_highpass_filter_t::prev_input">
             <a class="permalink" href="#float_highpass_filter_t::prev_input"
-              >float highpass_filter_t::prev_input</a
-            >
+            >float highpass_filter_t::prev_input</a>
           </h2>
           <p class="Pp">Previous input sample (filter state).</p>
           <p class="Pp">
@@ -9058,8 +8919,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_highpass_filter_t::prev_output">
             <a class="permalink" href="#float_highpass_filter_t::prev_output"
-              >float highpass_filter_t::prev_output</a
-            >
+            >float highpass_filter_t::prev_output</a>
           </h2>
           <p class="Pp">Previous output sample (filter state).</p>
           <p class="Pp">
@@ -9073,8 +8933,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_lowpass_filter_t::prev_output">
             <a class="permalink" href="#float_lowpass_filter_t::prev_output"
-              >float lowpass_filter_t::prev_output</a
-            >
+            >float lowpass_filter_t::prev_output</a>
           </h2>
           <p class="Pp">Previous output sample (filter state).</p>
           <p class="Pp">
@@ -9088,8 +8947,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_compressor_t::ratio">
             <a class="permalink" href="#float_compressor_t::ratio"
-              >float compressor_t::ratio</a
-            >
+            >float compressor_t::ratio</a>
           </h2>
           <p class="Pp">Compression ratio (e.g., 4.0 for 4:1 compression).</p>
           <p class="Pp">
@@ -9100,8 +8958,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_compressor_t::release_coeff">
             <a class="permalink" href="#float_compressor_t::release_coeff"
-              >float compressor_t::release_coeff</a
-            >
+            >float compressor_t::release_coeff</a>
           </h2>
           <p class="Pp">Release coefficient (converted from release_ms).</p>
           <p class="Pp">
@@ -9115,8 +8972,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_ducking_t::release_coeff">
             <a class="permalink" href="#float_ducking_t::release_coeff"
-              >float ducking_t::release_coeff</a
-            >
+            >float ducking_t::release_coeff</a>
           </h2>
           <p class="Pp">Release coefficient (converted from release_ms).</p>
           <p class="Pp">
@@ -9130,8 +8986,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_noise_gate_t::release_coeff">
             <a class="permalink" href="#float_noise_gate_t::release_coeff"
-              >float noise_gate_t::release_coeff</a
-            >
+            >float noise_gate_t::release_coeff</a>
           </h2>
           <p class="Pp">Release coefficient (converted from release_ms).</p>
           <p class="Pp">
@@ -9174,8 +9029,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_compressor_t::sample_rate">
             <a class="permalink" href="#float_compressor_t::sample_rate"
-              >float compressor_t::sample_rate</a
-            >
+            >float compressor_t::sample_rate</a>
           </h2>
           <p class="Pp">Sample rate in Hz (set during initialization).</p>
           <p class="Pp">
@@ -9189,8 +9043,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_highpass_filter_t::sample_rate">
             <a class="permalink" href="#float_highpass_filter_t::sample_rate"
-              >float highpass_filter_t::sample_rate</a
-            >
+            >float highpass_filter_t::sample_rate</a>
           </h2>
           <p class="Pp">Sample rate in Hz (set during initialization).</p>
           <p class="Pp">
@@ -9201,8 +9054,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_lowpass_filter_t::sample_rate">
             <a class="permalink" href="#float_lowpass_filter_t::sample_rate"
-              >float lowpass_filter_t::sample_rate</a
-            >
+            >float lowpass_filter_t::sample_rate</a>
           </h2>
           <p class="Pp">Sample rate in Hz (set during initialization).</p>
           <p class="Pp">
@@ -9213,8 +9065,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="int_mixer_t::sample_rate">
             <a class="permalink" href="#int_mixer_t::sample_rate"
-              >int mixer_t::sample_rate</a
-            >
+            >int mixer_t::sample_rate</a>
           </h2>
           <p class="Pp">Sample rate in Hz (e.g., 44100).</p>
           <p class="Pp">
@@ -9225,8 +9076,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_noise_gate_t::sample_rate">
             <a class="permalink" href="#float_noise_gate_t::sample_rate"
-              >float noise_gate_t::sample_rate</a
-            >
+            >float noise_gate_t::sample_rate</a>
           </h2>
           <p class="Pp">Sample rate in Hz (set during initialization).</p>
           <p class="Pp">
@@ -9270,8 +9120,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
             <a
               class="permalink"
               href="#const_char*_mixer_t::source_id_at_hash_256_"
-              >const char* mixer_t::source_id_at_hash[256]</a
-            >
+            >const char* mixer_t::source_id_at_hash[256]</a>
           </h2>
           <p class="Pp">
             Client ID strings stored at each hash index for collision detection.
@@ -9294,8 +9143,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="const_char**_mixer_t::source_ids">
             <a class="permalink" href="#const_char**_mixer_t::source_ids"
-              >const char** mixer_t::source_ids</a
-            >
+            >const char** mixer_t::source_ids</a>
           </h2>
           <p class="Pp">Array of client ID strings (one per source slot).</p>
           <p class="Pp">
@@ -9353,8 +9201,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_noise_gate_t::threshold">
             <a class="permalink" href="#float_noise_gate_t::threshold"
-              >float noise_gate_t::threshold</a
-            >
+            >float noise_gate_t::threshold</a>
           </h2>
           <p class="Pp">
             Gate threshold in linear units (e.g., 0.01f for -40dB).
@@ -9370,8 +9217,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_compressor_t::threshold_dB">
             <a class="permalink" href="#float_compressor_t::threshold_dB"
-              >float compressor_t::threshold_dB</a
-            >
+            >float compressor_t::threshold_dB</a>
           </h2>
           <p class="Pp">Compression threshold in dB (e.g., -10.0).</p>
           <p class="Pp">
@@ -9382,8 +9228,7 @@ resample_linear(input, in_samples, output, out_samples, 48000, 44100);
         <section class="Ss">
           <h2 class="Ss" id="float_ducking_t::threshold_dB">
             <a class="permalink" href="#float_ducking_t::threshold_dB"
-              >float ducking_t::threshold_dB</a
-            >
+            >float ducking_t::threshold_dB</a>
           </h2>
           <p class="Pp">
             Speaking threshold in dB (sources below this are not

@@ -1,8 +1,8 @@
+import { type ReactNode, useEffect, useId } from "react";
 import { useUrlState } from "../hooks/useUrlState";
-import { useEffect, useId, type ReactNode } from "react";
 import { AnimatedPanel, PanelChevron } from "./AnimatedPanel";
-import { PageControlBar, type PageControlBarProps } from "./PageControlBar";
 import { DeviceSetupModal } from "./DeviceSetupModal";
+import { PageControlBar, type PageControlBarProps } from "./PageControlBar";
 
 interface ModeHeaderProps {
   showSettings: boolean;
@@ -61,9 +61,7 @@ export function ModeHeader({
         </section>
       )}
       <div
-        className={
-          connectionPanel ? "px-4 py-4 border-b border-terminal-8" : undefined
-        }
+        className={connectionPanel ? "px-4 py-4 border-b border-terminal-8" : undefined}
       >
         <PageControlBar
           {...controlBar}

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>handlers.c(3)</title>
   </head>
@@ -125,8 +125,7 @@
           <br />
           <p class="Pp">
             <b>asciichat_error_t</b> <b>acip_handle_client_packet</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, <b>packet_type_t</b> type, const void *payload, size_t
             payload_len, const
             <b>acip_client_callbacks_t</b>
@@ -149,8 +148,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">ACIP protocol packet handlers implementation.</p>
         <p class="Pp">
@@ -168,14 +166,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_CLIENT_HANDLER_COUNT___20">
             <a class="permalink" href="#_define_CLIENT_HANDLER_COUNT___20"
-              >#define CLIENT_HANDLER_COUNT 20</a
-            >
+            >#define CLIENT_HANDLER_COUNT 20</a>
           </h2>
           <p class="Pp">
             Definition at line <b>47</b> of file <b>network/acip/handlers.c</b>.
@@ -184,8 +180,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_HANDLER_HASH(_type)">
             <a class="permalink" href="#_define_HANDLER_HASH(_type)"
-              >#define HANDLER_HASH( type)</a
-            >
+            >#define HANDLER_HASH( type)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>((type) % HANDLER_HASH_SIZE)</pre>
@@ -198,8 +193,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_HANDLER_HASH_SIZE___32">
             <a class="permalink" href="#_define_HANDLER_HASH_SIZE___32"
-              >#define HANDLER_HASH_SIZE 32</a
-            >
+            >#define HANDLER_HASH_SIZE 32</a>
           </h2>
           <p class="Pp">
             Definition at line <b>46</b> of file <b>network/acip/handlers.c</b>.
@@ -213,8 +207,7 @@
             <a
               class="permalink"
               href="#_define_NETWORK_ACIP_HANDLERS_HEX_BUFFER_SIZE___512"
-              >#define NETWORK_ACIP_HANDLERS_HEX_BUFFER_SIZE 512</a
-            >
+            >#define NETWORK_ACIP_HANDLERS_HEX_BUFFER_SIZE 512</a>
           </h2>
           <p class="Pp">
             Definition at line <b>15</b> of file <b>network/acip/handlers.c</b>.
@@ -228,8 +221,7 @@
             <a
               class="permalink"
               href="#_define_NETWORK_ACIP_HANDLERS_MSG_BUFFER_SIZE___512"
-              >#define NETWORK_ACIP_HANDLERS_MSG_BUFFER_SIZE 512</a
-            >
+            >#define NETWORK_ACIP_HANDLERS_MSG_BUFFER_SIZE 512</a>
           </h2>
           <p class="Pp">
             Definition at line <b>14</b> of file <b>network/acip/handlers.c</b>.
@@ -238,8 +230,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_SERVER_HANDLER_COUNT___21">
             <a class="permalink" href="#_define_SERVER_HANDLER_COUNT___21"
-              >#define SERVER_HANDLER_COUNT 21</a
-            >
+            >#define SERVER_HANDLER_COUNT 21</a>
           </h2>
           <p class="Pp">
             Definition at line <b>48</b> of file <b>network/acip/handlers.c</b>.
@@ -249,8 +240,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -276,14 +266,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_handle_client_packet (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, <b>packet_type_t</b> type, const void * payload, size_t
             payload_len, const <b>acip_client_callbacks_t</b> * callbacks)
           </h2>
@@ -355,8 +343,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_handle_server_packet (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, <b>packet_type_t</b> type, const void * payload, size_t
             payload_len, void * client_ctx, const
             <b>acip_server_callbacks_t</b> * callbacks)
@@ -441,8 +428,7 @@
         <section class="Ss">
           <h2 class="Ss" id="const_char_*_acip_packet_type_name_(">
             <a class="permalink" href="#const_char_*_acip_packet_type_name_("
-              >const char * acip_packet_type_name (<b>uint16_t</b> type)</a
-            >
+            >const char * acip_packet_type_name (<b>uint16_t</b> type)</a>
           </h2>
           <p class="Pp">Get human-readable name for packet type.</p>
           <p class="Pp"><b>Parameters</b></p>

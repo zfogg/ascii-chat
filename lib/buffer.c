@@ -1,12 +1,12 @@
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/common.h>
-#include <libplatform/atomic.h>
-#include <libplatform/mutex.h>
-#include <libplatform/lifecycle.h>
-#include <ascii-chat/util/time.h>
 #include <ascii-chat/debug/named.h>
-#include <string.h>
+#include <ascii-chat/util/time.h>
+#include <libplatform/atomic.h>
+#include <libplatform/lifecycle.h>
+#include <libplatform/mutex.h>
 #include <stdint.h>
+#include <string.h>
 
 #if defined(__has_feature)
 #if __has_feature(address_sanitizer)
@@ -20,7 +20,8 @@
 #define BUFFER_UNPOISON(p, n) ((void)0)
 #endif
 
-/* Power-of-two bins through 4 MiB; larger payloads are budgeted but not cached. */
+/* Power-of-two bins through 4 MiB; larger payloads are budgeted but not cached.
+ */
 #define BUFFER_BINS 17
 #define BUFFER_MIN_CAPACITY 64u
 #define BUFFER_MAX_CACHED ((size_t)4 * 1024 * 1024)
@@ -42,12 +43,14 @@ typedef struct buffer_header {
 } buffer_header_t;
 
 /**
- * @brief The useful part of buffer header is in `next`, `domain`, `allocation`, `data`: together they describe what is
- * pending, who owns it, and how much data is valid. Keep the object with its parent operation and use the parent
+ * @brief The useful part of buffer header is in `next`, `domain`, `allocation`,
+ * `data`: together they describe what is pending, who owns it, and how much
+ * data is valid. Keep the object with its parent operation and use the parent
  * cleanup path.
- * @brief Owns the temporary storage used by buffer domain. The data pointers and size or cursor fields describe the
- * live portion of the allocation; callers must use the type's cleanup path when the buffer or queue is no longer
- * needed.
+ * @brief Owns the temporary storage used by buffer domain. The data pointers
+ * and size or cursor fields describe the live portion of the allocation;
+ * callers must use the type's cleanup path when the buffer or queue is no
+ * longer needed.
  */
 struct buffer_domain {
   mutex_t mutex;
@@ -181,7 +184,8 @@ asciichat_error_t buffer_acquire(buffer_domain_t *domain, size_t size, size_t al
   if (!alignment)
     alignment = BUFFER_DEFAULT_ALIGNMENT;
   if (alignment < sizeof(void *) || (alignment & (alignment - 1)) || alignment > 4096)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Buffer alignment must be a power of two between pointer size and 4096");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Buffer alignment must be a power of "
+                                          "two between pointer size and 4096");
   if (!domain)
     domain = buffer_default_domain();
   if (!domain)
@@ -389,8 +393,10 @@ void buffer_domain_stats(buffer_domain_t *domain, buffer_stats_t *out) {
 void buffer_domain_log_stats(buffer_domain_t *domain, const char *name) {
   buffer_stats_t stats;
   buffer_domain_stats(domain, &stats);
-  log_debug("Buffers %s: reserved=%zu live=%zu requested=%zu cached=%zu outstanding=%zu hits=%llu failures=%llu", name ? name : "default", stats.reserved_bytes, stats.live_bytes,
-            stats.requested_bytes, stats.cached_bytes, stats.outstanding, (unsigned long long)stats.hits, (unsigned long long)stats.failures);
+  log_debug("Buffers %s: reserved=%zu live=%zu requested=%zu cached=%zu "
+            "outstanding=%zu hits=%llu failures=%llu",
+            name ? name : "default", stats.reserved_bytes, stats.live_bytes, stats.requested_bytes, stats.cached_bytes, stats.outstanding, (unsigned long long)stats.hits,
+            (unsigned long long)stats.failures);
 }
 
 void buffer_system_init(void) {
@@ -399,7 +405,8 @@ void buffer_system_init(void) {
       break;
     if (lifecycle_is_initialized(&default_lifecycle) || lifecycle_is_dead(&default_lifecycle))
       return;
-    // Another caller must finish publishing both domains before allocations use them.
+    // Another caller must finish publishing both domains before allocations use
+    // them.
     platform_sleep_us(100);
   }
   if (buffer_domain_create(NULL, &default_domain) != ASCIICHAT_OK) {

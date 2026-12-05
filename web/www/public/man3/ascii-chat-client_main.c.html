@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>main.c(3)</title>
   </head>
@@ -105,8 +105,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">ascii-chat Client Main Entry Point</p>
         <p class="Pp">
@@ -119,8 +118,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Architecture_Overview">
             <a class="permalink" href="#Architecture_Overview"
-              >Architecture Overview</a
-            >
+            >Architecture Overview</a>
           </h2>
           <p class="Pp">The client follows a modular threading architecture:</p>
           <ul class="Bl-bullet">
@@ -143,8 +141,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Connection_Management">
             <a class="permalink" href="#Connection_Management"
-              >Connection Management</a
-            >
+            >Connection Management</a>
           </h2>
           <p class="Pp">
             The client implements robust reconnection logic with exponential
@@ -203,8 +200,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Integration_Points">
             <a class="permalink" href="#Integration_Points"
-              >Integration Points</a
-            >
+            >Integration Points</a>
           </h2>
           <ul class="Bl-bullet">
             <li>
@@ -239,8 +235,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Platform_Compatibility">
             <a class="permalink" href="#Platform_Compatibility"
-              >Platform Compatibility</a
-            >
+            >Platform Compatibility</a>
           </h2>
           <p class="Pp">Uses platform abstraction layer for:</p>
           <ul class="Bl-bullet">
@@ -261,14 +256,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="int_client_main_(void_)">
             <a class="permalink" href="#int_client_main_(void_)"
-              >int client_main (void )</a
-            >
+            >int client_main (void )</a>
           </h2>
           <p class="Pp">
             Client mode entry point for unified binary. This function implements
@@ -293,8 +286,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Lifecycle_Overview">
             <a class="permalink" href="#Lifecycle_Overview"
-              >Lifecycle Overview</a
-            >
+            >Lifecycle Overview</a>
           </h2>
           <p class="Pp">The client follows this high-level state flow:</p>
           <dl class="Bl-tag">
@@ -330,8 +322,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Connection_Failure_Handling">
             <a class="permalink" href="#Connection_Failure_Handling"
-              >Connection Failure Handling</a
-            >
+            >Connection Failure Handling</a>
           </h2>
           <p class="Pp"><b>Transient Errors</b> (retryable):</p>
           <ul class="Bl-bullet">
@@ -344,13 +335,13 @@
           <p class="Pp"><b>Fatal Errors</b> (no retry):</p>
           <ul class="Bl-bullet">
             <li>
-              Authentication failed (<b>CONNECTION_ERROR_AUTH_FAILED</b
-              ><b>) &#x2192; exit immediately</b>
+              Authentication failed (<b>CONNECTION_ERROR_AUTH_FAILED</b><b>)
+                &#x2192; exit immediately</b>
             </li>
             <li>
               Host key verification failed (<b
-                >CONNECTION_ERROR_HOST_KEY_FAILED</b
-              ><b>) &#x2192; exit immediately</b>
+              >CONNECTION_ERROR_HOST_KEY_FAILED</b><b>) &#x2192; exit
+                immediately</b>
             </li>
           </ul>
         </section>
@@ -380,11 +371,9 @@
             </li>
           </ul>
           <p class="Pp">
-            All threads check the global <b>g_should_exit</b
-            ><b>
+            All threads check the global <b>g_should_exit</b><b>
               flag and exit cleanly on shutdown. Main thread waits for all
-              threads to exit before reconnection or final cleanup.</b
-            >
+              threads to exit before reconnection or final cleanup.</b>
           </p>
           <p class="Pp"></p>
         </section>
@@ -393,9 +382,9 @@
             <a class="permalink" href="#Options">Options</a>
           </h2>
           <p class="Pp">
-            Options are already parsed by the main dispatcher
-            (<b>src/main.c</b>) before this function is called. They are
-            available via the global options API (GET_OPTION, etc.).
+            Options are already parsed by the main dispatcher (<b
+            >src/main.c</b>) before this function is called. They are available
+            via the global options API (GET_OPTION, etc.).
           </p>
           <p class="Pp"></p>
           <p class="Pp">Key options affecting behavior:</p>
@@ -604,14 +593,12 @@ ascii-chat client --address localhost --audio
       <section class="Sh">
         <h1 class="Sh" id="Variable_Documentation">
           <a class="permalink" href="#Variable_Documentation"
-            >Variable Documentation</a
-          >
+          >Variable Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="struct_">
             <a class="permalink" href="#struct_"
-              >struct <b>webrtc_peer_manager</b>* g_peer_manager = NULL</a
-            >
+            >struct <b>webrtc_peer_manager</b>* g_peer_manager = NULL</a>
           </h2>
           <p class="Pp">
             Global WebRTC peer manager (legacy compatibility). Global WebRTC

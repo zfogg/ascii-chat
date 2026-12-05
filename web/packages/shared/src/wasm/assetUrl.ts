@@ -13,8 +13,7 @@ export interface WasmCapabilityManifest {
 
 /** Keep a page and its workers on the artifact set selected at build time. */
 export function getWasmAssetUrl(file: string): string {
-  const base =
-    typeof __WASM_ASSET_BASE__ === "string" ? __WASM_ASSET_BASE__ : "/wasm/";
+  const base = typeof __WASM_ASSET_BASE__ === "string" ? __WASM_ASSET_BASE__ : "/wasm/";
   return new URL(`${base}${file}`, globalThis.location.origin).href;
 }
 
@@ -44,7 +43,8 @@ export async function getWasmCapabilities(
     capabilities?: Partial<Record<ClientLikeKind, WasmCapabilityManifest>>;
   };
   const capabilities = manifest.capabilities?.[kind];
-  if (!capabilities)
+  if (!capabilities) {
     throw new Error(`WASM manifest has no ${kind} capabilities`);
+  }
   return capabilities;
 }

@@ -54,7 +54,8 @@ typedef struct server_context_t server_context_t;
  * - mutex: Legacy mutex (mostly replaced by rwlock)
  * - next_client_id: Monotonic counter for unique client IDs
  *
- * @note The hashtable uses client_id as key and points to elements in clients[] array.
+ * @note The hashtable uses client_id as key and points to elements in clients[]
+ * array.
  * @note next_client_id is atomic for thread-safe ID assignment.
  * @note All client access should go through find_client_by_id()
  *       to ensure proper locking.

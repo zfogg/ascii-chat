@@ -51,8 +51,9 @@ function parseIceTarget(kind: "stun" | "turn", entry: string): ServerTarget {
   const secure = rawValue.toLowerCase().startsWith(`${kind}s:`);
   const value = rawValue.replace(new RegExp(`^${kind}s?:`, "i"), "");
   const url = new URL(`${kind}://${value}`);
-  if (!url.hostname)
+  if (!url.hostname) {
     throw new Error(`Invalid ${kind.toUpperCase()} server target: ${entry}`);
+  }
   return {
     host: url.hostname,
     port: parsePort(url.port || (secure ? "5349" : "3478"), entry),
@@ -70,9 +71,7 @@ export function configuredServerTargets(
     .map((entry) => entry.trim())
     .filter(Boolean);
   if (entries.length === 0) return configuredServerTargets(kind);
-  return entries.map((entry) =>
-    kind === "webrtc" ? parseWebRtcTarget(entry) : parseIceTarget(kind, entry),
-  );
+  return entries.map((entry) => kind === "webrtc" ? parseWebRtcTarget(entry) : parseIceTarget(kind, entry));
 }
 
 export function serverTargetUrl(kind: ServerKind, target: ServerTarget) {

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { BrowserHostSession } from "../../src/network/BrowserHostSession";
 import { ConnectionState, PacketType } from "../../src/wasm/client";
 
@@ -18,11 +18,12 @@ const harness = vi.hoisted(() => ({
       close() {}
       delete() {}
       process(event: { type: string }) {
-        if (event.type === "sample")
+        if (event.type === "sample") {
           return {
             code: 0,
             outputs: [new Uint8Array(64), new Uint8Array(65600)],
           };
+        }
         if (event.type === "receive") return { code: 0, handled: true };
         return { code: 0, bytes: new Uint8Array(64) };
       }
@@ -113,10 +114,11 @@ describe("browser host peer isolation", () => {
       good = makePeer(3);
     const congested = message === "Reliable outbound queue is congested";
     if (congested) bad.bridge.getBufferedAmount = () => 8 * 1024 * 1024;
-    else
+    else {
       bad.crypto.sendPacket.mockImplementation(() => {
         throw new Error(message);
       });
+    }
     const peers = Reflect.get(host, "peers") as Map<string, typeof bad>;
     peers.set("bad", bad);
     peers.set("good", good);
@@ -205,8 +207,7 @@ it("presents a reporting participant error without retiring the host", async () 
     turnServers: [],
   });
   const reports: Array<{ title: string }> = [];
-  const listener = (event: Event) =>
-    reports.push((event as CustomEvent).detail);
+  const listener = (event: Event) => reports.push((event as CustomEvent).detail);
   window.addEventListener("ascii-chat:error", listener);
   const ready = host.connect();
   harness.packet({ type: 1 }, new Uint8Array());

@@ -13,14 +13,14 @@
 
 #include <ascii-chat/discovery/database.h>
 #include <ascii-chat/discovery/strings.h>
-#include <ascii-chat/network/acip/acds_client.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/network/acip/acds_client.h>
 #include <ascii-chat/network/webrtc/turn_credentials.h>
 #include <ascii-chat/util/time.h>
-#include <string.h>
-#include <time.h>
 #include <inttypes.h>
 #include <sodium.h>
+#include <string.h>
+#include <time.h>
 
 // ============================================================================
 // SQL Query Constants (Defined Once - Compile-time string concatenation)
@@ -68,9 +68,9 @@ static session_entry_t *load_session_from_row(sqlite3_stmt *stmt) {
   // 4: max_participants, 5: current_participants, 6: capabilities,
   // 7: has_password, 8: expose_ip_publicly, 9: session_type,
   // 10: server_address, 11: server_port, 12: created_at, 13: expires_at,
-  // 14: last_activity_at, 15: initiator_id, 16: host_established, 17: host_participant_id,
-  // 18: host_address, 19: host_port, 20: host_connection_type,
-  // 21: in_migration, 22: migration_start_ns
+  // 14: last_activity_at, 15: initiator_id, 16: host_established, 17:
+  // host_participant_id, 18: host_address, 19: host_port, 20:
+  // host_connection_type, 21: in_migration, 22: migration_start_ns
 
   const char *str = (const char *)sqlite3_column_text(stmt, 0);
   if (str) {
@@ -192,7 +192,8 @@ asciichat_error_t database_init(const char *db_path, sqlite3 **db) {
 
   log_info("Opening database: %s", db_path);
 
-  // Signaling workers share this connection; macOS SQLite defaults to multi-thread mode.
+  // Signaling workers share this connection; macOS SQLite defaults to
+  // multi-thread mode.
   int rc = sqlite3_open_v2(db_path, db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX, NULL);
   if (rc != SQLITE_OK) {
     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
@@ -258,7 +259,8 @@ asciichat_error_t database_init(const char *db_path, sqlite3 **db) {
   }
 
   // Idempotent, transactional migration from the untyped key table. A policy
-  // row is also the migration marker: reopening must never restore revoked keys.
+  // row is also the migration marker: reopening must never restore revoked
+  // keys.
   sqlite3_stmt *legacy_table = NULL;
   rc = ascii_otel_sqlite_prepare(*db, database_queries[DATABASE_QUERY_HasLegacySessionKeys].sql, &legacy_table);
   bool has_legacy_keys = false;
@@ -359,7 +361,8 @@ static asciichat_error_t database_session_create_row(sqlite3 *db, const acip_ses
     return SET_ERRNO(ERROR_CONFIG, "Failed to prepare session insert: %s", sqlite3_errmsg(db));
   }
 
-  log_info("expose_ip_publicly=%d, server_address='%s' server_port=%u, session_type=%u, "
+  log_info("expose_ip_publicly=%d, server_address='%s' server_port=%u, "
+           "session_type=%u, "
            "has_password=%u",
            req->expose_ip_publicly, req->server_address, req->server_port, req->session_type, req->has_password);
   if ((sqlite3_bind_text(stmt, sqlite3_bind_parameter_index(stmt, ":session_string"), session_string, -1, SQLITE_STATIC) != SQLITE_OK) ||
@@ -402,8 +405,9 @@ static asciichat_error_t database_session_create_row(sqlite3 *db, const acip_ses
   resp->stun_count = config->stun_count;
   resp->turn_count = config->turn_count;
 
-  log_info("Session created: %s (session_id=%02x%02x%02x%02x..., max_participants=%d, has_password=%d)", session_string, session_id[0], session_id[1], session_id[2], session_id[3], max_participants,
-           req->has_password ? 1 : 0);
+  log_info("Session created: %s (session_id=%02x%02x%02x%02x..., "
+           "max_participants=%d, has_password=%d)",
+           session_string, session_id[0], session_id[1], session_id[2], session_id[3], max_participants, req->has_password ? 1 : 0);
 
   return ASCIICHAT_OK;
 }
@@ -415,7 +419,8 @@ asciichat_error_t database_session_create(sqlite3 *db, const acip_session_create
 }
 
 /** Persist a validated set as one savepoint, rolling back session and policy
- * together when any member insert fails. The caller owns the connection mutex. */
+ * together when any member insert fails. The caller owns the connection mutex.
+ */
 static asciichat_error_t database_session_create_keys_locked(sqlite3 *db, const acip_session_create_t *req, const uint8_t (*keys)[32], size_t count, const acds_config_t *config,
                                                              acip_session_created_t *resp, const void *metadata, size_t metadata_length) {
   if (!db || !req || !keys || !config || !resp || count == 0 || count > MAX_SESSION_KEYS)
@@ -547,8 +552,9 @@ asciichat_error_t database_session_lookup(sqlite3 *db, const char *session_strin
   return ASCIICHAT_OK;
 }
 
-/** Check the current policy and proof while the caller holds the connection mutex.
- * A protocol rejection is ASCIICHAT_OK with a nonzero ACIP response error. */
+/** Check the current policy and proof while the caller holds the connection
+ * mutex. A protocol rejection is ASCIICHAT_OK with a nonzero ACIP response
+ * error. */
 static asciichat_error_t database_session_authorize_join(sqlite3 *db, const acip_session_join_t *req, const acds_config_t *config, const char *session_string, acip_session_joined_t *resp) {
   sqlite3_stmt *policy = NULL;
   int policy_rc = ascii_otel_sqlite_prepare(db, database_queries[DATABASE_QUERY_GetSessionKeyPolicy].sql, &policy);
@@ -563,7 +569,8 @@ static asciichat_error_t database_session_authorize_join(sqlite3 *db, const acip
     return SET_ERRNO(ERROR_CONFIG, "Missing session key policy");
   }
   // Restricted admission always requires a current proof, regardless of the
-  // service-wide optional identity setting. An advertised key alone is no proof.
+  // service-wide optional identity setting. An advertised key alone is no
+  // proof.
   if ((restricted && !database_session_verify_key(db, session_string, req->identity_pubkey)) ||
       ((restricted || config->require_client_identity) &&
        (!acds_validate_timestamp(req->timestamp, 300) || acds_verify_session_join(req->identity_pubkey, req->timestamp, session_string, req->signature) != ASCIICHAT_OK))) {
@@ -677,7 +684,8 @@ static asciichat_error_t database_session_join_commit(sqlite3 *db, const acip_se
     sqlite3_finalize(stmt);
   }
 
-  // Set initiator_id if this is the first participant (for discovery mode tiebreaker)
+  // Set initiator_id if this is the first participant (for discovery mode
+  // tiebreaker)
   bool is_first_participant = (session->current_participants == 0);
   bool is_zero_initiator = true;
   for (int i = 0; i < 16; i++) {
@@ -742,7 +750,8 @@ static void database_session_join_response(session_entry_t *session, const acds_
   // it to choose the signaling path even while the server IP remains hidden.
   resp->session_type = session->session_type;
 
-  log_debug("SESSION_JOIN response: session_id=%02x%02x%02x%02x..., participant_id=%02x%02x%02x%02x..., "
+  log_debug("SESSION_JOIN response: session_id=%02x%02x%02x%02x..., "
+            "participant_id=%02x%02x%02x%02x..., "
             "initiator=%02x%02x..., host_established=%d, peer_count=%d",
             resp->session_id[0], resp->session_id[1], resp->session_id[2], resp->session_id[3], resp->participant_id[0], resp->participant_id[1], resp->participant_id[2], resp->participant_id[3],
             resp->initiator_id[0], resp->initiator_id[1], resp->host_established, resp->peer_count);
@@ -766,8 +775,10 @@ static void database_session_join_response(session_entry_t *session, const acds_
       }
     }
 
-    log_info("Participant joined session %s (participants=%d/%d, server=%s:%d, type=%s)", session_string, session->current_participants + 1, session->max_participants, resp->server_address,
-             resp->server_port, session->session_type == SESSION_TYPE_WEBRTC ? "WebRTC" : "DirectTCP");
+    log_info("Participant joined session %s (participants=%d/%d, server=%s:%d, "
+             "type=%s)",
+             session_string, session->current_participants + 1, session->max_participants, resp->server_address, resp->server_port,
+             session->session_type == SESSION_TYPE_WEBRTC ? "WebRTC" : "DirectTCP");
   } else {
     log_info("Participant joined session %s (participants=%d/%d, IP WITHHELD)", session_string, session->current_participants + 1, session->max_participants);
   }
@@ -805,8 +816,9 @@ asciichat_error_t database_session_join(sqlite3 *db, const acip_session_join_t *
     return ASCIICHAT_OK;
   }
 
-  // Reject unauthorized identities before spending Argon2 resources or revealing
-  // a password result. This preliminary check is repeated in the transaction.
+  // Reject unauthorized identities before spending Argon2 resources or
+  // revealing a password result. This preliminary check is repeated in the
+  // transaction.
   sqlite3_mutex *mutex = sqlite3_db_mutex(db);
   sqlite3_mutex_enter(mutex);
   asciichat_error_t result = database_session_authorize_join(db, req, config, session_string, resp);
@@ -843,7 +855,8 @@ asciichat_error_t database_session_join(sqlite3 *db, const acip_session_join_t *
   }
 
   // The immutable snapshot records which session/password was verified. The
-  // commit helper reloads mutable state after BEGIN and never hashes under lock.
+  // commit helper reloads mutable state after BEGIN and never hashes under
+  // lock.
   session_entry_t *joined = NULL;
   sqlite3_mutex_enter(mutex);
   result = database_session_join_commit(db, req, config, session, resp, &joined);
@@ -1287,7 +1300,9 @@ bool database_session_is_migration_ready(sqlite3 *db, const uint8_t session_id[S
       uint64_t migration_window_ns = migration_window_ms * NS_PER_MS_INT;
       if (elapsed_ns >= migration_window_ns) {
         ready = true;
-        log_debug("Migration window complete (session=%02x%02x..., elapsed=%lu ns, window=%lu ns)", session_id[0], session_id[1], elapsed_ns, migration_window_ns);
+        log_debug("Migration window complete (session=%02x%02x..., elapsed=%lu "
+                  "ns, window=%lu ns)",
+                  session_id[0], session_id[1], elapsed_ns, migration_window_ns);
       }
     }
   }

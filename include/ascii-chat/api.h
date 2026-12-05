@@ -30,7 +30,8 @@
  * **CRITICAL: This header must have ZERO dependencies**
  * - Do not include any other headers
  * - Do not reference any types except built-in C types
- * - This allows it to be included first in common.h to avoid circular dependencies
+ * - This allows it to be included first in common.h to avoid circular
+ * dependencies
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date 2025

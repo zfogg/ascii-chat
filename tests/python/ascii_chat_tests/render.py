@@ -15,16 +15,32 @@ ASCII_RENDER_HEIGHT = 80
 
 def ensure_can_render(binary, test_environment):
     """Return a renderer assertion for mirror, client, or implicit discovery."""
+
     def render(mode="mirror", palette="standard", delay="1", *extra_args):
-        palette_chars = ASCII_PALETTE_STANDARD if palette == "standard" else ASCII_PALETTE_GLYPH
+        palette_chars = (
+            ASCII_PALETTE_STANDARD if palette == "standard" else ASCII_PALETTE_GLYPH
+        )
         # Leading spaces are part of the native default, but command-line
         # parsers treat them as surrounding whitespace in a value.
         palette_arg = palette_chars.lstrip()
         mode_args = [mode] if mode is not None else []
-        command = cli_command(str(binary), *mode_args, "-S", "-D", delay,
-                              "--test-pattern", "--palette-chars", palette_arg, *extra_args)
-        term = Terminal(command, rows=ASCII_RENDER_HEIGHT, cols=ASCII_RENDER_WIDTH,
-                        environment=test_environment)
+        command = cli_command(
+            str(binary),
+            *mode_args,
+            "-S",
+            "-D",
+            delay,
+            "--test-pattern",
+            "--palette-chars",
+            palette_arg,
+            *extra_args,
+        )
+        term = Terminal(
+            command,
+            rows=ASCII_RENDER_HEIGHT,
+            cols=ASCII_RENDER_WIDTH,
+            environment=test_environment,
+        )
         try:
             raw = ""
             deadline = time.monotonic() + max(8.0, float(delay) + 5.0)
@@ -50,7 +66,10 @@ def ensure_can_render(binary, test_environment):
             visible = "\n".join(term.screen.display)
             present = set(visible) & set(palette_chars.replace(" ", ""))
             minimum = 0.20 if palette == "standard" else 0.05
-            assert len(present) / max(1, len(set(palette_chars.replace(" ", "")))) >= minimum
+            assert (
+                len(present) / max(1, len(set(palette_chars.replace(" ", ""))))
+                >= minimum
+            )
             return frame
         finally:
             term.close()

@@ -26,9 +26,9 @@
  * @date December 2025
  */
 
-#include <stdint.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #if defined(_MSC_VER) && !defined(__clang__)
 #include <intrin.h>
@@ -62,9 +62,7 @@ extern "C" {
  *
  * @ingroup util
  */
-static inline bool is_power_of_two(size_t n) {
-  return n && !(n & (n - 1));
-}
+static inline bool is_power_of_two(size_t n) { return n && !(n & (n - 1)); }
 
 /**
  * @brief Round up to next power of two
@@ -72,7 +70,8 @@ static inline bool is_power_of_two(size_t n) {
  * @return Smallest power of two greater than or equal to n
  *
  * Returns the smallest power of two that is greater than or equal to the
- * input value. Input of 0 returns 1, input of 1 returns 1, input of 3 returns 4.
+ * input value. Input of 0 returns 1, input of 1 returns 1, input of 3
+ * returns 4.
  *
  * @par Example
  * @code
@@ -156,8 +155,11 @@ static inline int find_first_set_bit(uint64_t mask) {
   if (mask == 0)
     return 64;
 
-  static const int debruijn_table[64] = {0,  1,  2, 53, 3,  7,  54, 27, 4,  38, 41, 8,  34, 55, 48, 28, 62, 5,  39, 46, 44, 42, 22, 9,  24, 35, 59, 56, 49, 18, 29, 11,
-                                         63, 52, 6, 26, 37, 40, 33, 47, 61, 45, 43, 21, 23, 58, 17, 10, 51, 25, 36, 32, 60, 20, 57, 16, 50, 31, 19, 15, 30, 14, 13, 12};
+  static const int debruijn_table[64] = {
+      0,  1,  2,  53, 3,  7,  54, 27, 4,  38, 41, 8,  34, 55, 48, 28,
+      62, 5,  39, 46, 44, 42, 22, 9,  24, 35, 59, 56, 49, 18, 29, 11,
+      63, 52, 6,  26, 37, 40, 33, 47, 61, 45, 43, 21, 23, 58, 17, 10,
+      51, 25, 36, 32, 60, 20, 57, 16, 50, 31, 19, 15, 30, 14, 13, 12};
 
   // Isolate rightmost bit and hash using De Bruijn multiplication
   return debruijn_table[((mask & -mask) * 0x022fdd63cc95386dULL) >> 58];

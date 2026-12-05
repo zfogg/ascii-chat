@@ -1,43 +1,36 @@
-import { drawFaceFollow } from "../../../packages/shared/src/capture/faceFollow";
-import { AVState } from "../wasm/AVState";
-import { VideoFrameClock } from "../../../packages/shared/src/hooks/videoFrameClock";
-import {
-  cameraNeedsFrameLimit,
-  reportCameraTrack,
-  reportCameraFrame,
-  reportCameraVideoFrame,
-  cameraAcquisitionFps,
-} from "../../../packages/shared/src/capture/cameraRate";
+import { createTestPatternVideoSource, type TestPatternVideoSource, useTestPattern } from "@ascii-chat/shared";
 import { useLayoutEffect } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ConnectionState, PacketType } from "../wasm/client";
 import {
-  VideoUploadEncoder,
-  buildStreamStartPacket,
-  buildCapabilitiesPacket,
-  VIDEO_CODEC_CAP_RGBA,
-  VIDEO_CODEC_CAP_H265,
-  VIDEO_CODEC_CAP_H264,
-  buildImageFramePayload,
-  buildImageFrameH265Payload,
-} from "../network";
-import { useVideoEncodings } from "./useVideoEncodings";
-import type { CompressedVideoEncoding } from "../network/VideoUploadEncoder";
-import type { ClientSession } from "../network/Transport";
-import { orientUpload } from "../utils/orientUpload";
-import { publishBrowserError } from "../errors/errorBus";
-import type { AsciiFrame } from "../network/AsciiFrameParser";
+  cameraAcquisitionFps,
+  cameraNeedsFrameLimit,
+  reportCameraFrame,
+  reportCameraTrack,
+  reportCameraVideoFrame,
+} from "../../../packages/shared/src/capture/cameraRate";
+import { drawFaceFollow } from "../../../packages/shared/src/capture/faceFollow";
+import { VideoFrameClock } from "../../../packages/shared/src/hooks/videoFrameClock";
 import type { BinarySettingsConfig } from "../components";
+import { publishBrowserError } from "../errors/errorBus";
+import {
+  buildCapabilitiesPacket,
+  buildImageFrameH265Payload,
+  buildImageFramePayload,
+  buildStreamStartPacket,
+  VIDEO_CODEC_CAP_H264,
+  VIDEO_CODEC_CAP_H265,
+  VIDEO_CODEC_CAP_RGBA,
+  VideoUploadEncoder,
+} from "../network";
+import type { AsciiFrame } from "../network/AsciiFrameParser";
+import type { ClientSession } from "../network/Transport";
+import type { CompressedVideoEncoding } from "../network/VideoUploadEncoder";
 import { resolveCameraDeviceId } from "../utils/mediaDevicePreferences";
-import {
-  MEDIA_DEVICE_PREFERENCES_CHANGED,
-  type MediaDevicePreferencesChange,
-} from "../utils/mediaDevicePreferences";
-import {
-  createTestPatternVideoSource,
-  useTestPattern,
-  type TestPatternVideoSource,
-} from "@ascii-chat/shared";
+import { MEDIA_DEVICE_PREFERENCES_CHANGED, type MediaDevicePreferencesChange } from "../utils/mediaDevicePreferences";
+import { orientUpload } from "../utils/orientUpload";
+import { AVState } from "../wasm/AVState";
+import { ConnectionState, PacketType } from "../wasm/client";
+import { useVideoEncodings } from "./useVideoEncodings";
 
 // Helper to compute simple frame hash
 const computeFrameHash = (data: Uint8Array): number => {
@@ -109,10 +102,10 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
   const videoEncoderRef = useRef<VideoUploadEncoder | null>(null);
   const webcamCaptureLoopRef = useRef<
     | ((
-        drawVideo?: boolean,
-        sourceCanvas?: HTMLCanvasElement,
-        fileFrame?: { data: Uint8Array; width: number; height: number },
-      ) => void)
+      drawVideo?: boolean,
+      sourceCanvas?: HTMLCanvasElement,
+      fileFrame?: { data: Uint8Array; width: number; height: number },
+    ) => void)
     | null
   >(null);
   const captureTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -135,8 +128,8 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
       // source. Otherwise the server keeps compositing its last (often black)
       // frame over the remaining participants until the connection closes.
       if (
-        wasRunning &&
-        clientRef.current?.getState() === ConnectionState.CONNECTED
+        wasRunning
+        && clientRef.current?.getState() === ConnectionState.CONNECTED
       ) {
         try {
           clientRef.current.sendPacket(
@@ -192,64 +185,63 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
       const encoder = conn.sendVideoFrame
         ? null
         : await createEncoder(
-            width,
-            height,
-            settings.targetFps,
-            (chunk, codec) => {
-              if (
-                !avState.current(generation) ||
-                !captureReadyRef.current ||
-                clientRef.current !== conn ||
-                conn.getState() !== ConnectionState.CONNECTED
-              )
-                return;
-              try {
-                conn.sendPacket(
-                  codec === "hevc"
-                    ? PacketType.IMAGE_FRAME_H265
-                    : PacketType.IMAGE_FRAME_H264,
-                  buildImageFrameH265Payload(
-                    chunk.flags,
-                    chunk.width,
-                    chunk.height,
-                    chunk.data,
-                  ),
-                );
-                sendFailureReported = false;
-              } catch (err) {
-                if (!sendFailureReported) {
-                  sendFailureReported = true;
-                  publishBrowserError({
-                    source: "JavaScript",
-                    title: "Failed to send encoded video frame",
-                    frames: [
-                      {
-                        message:
-                          err instanceof Error ? err.message : String(err),
-                      },
-                    ],
-                  });
-                }
+          width,
+          height,
+          settings.targetFps,
+          (chunk, codec) => {
+            if (
+              !avState.current(generation)
+              || !captureReadyRef.current
+              || clientRef.current !== conn
+              || conn.getState() !== ConnectionState.CONNECTED
+            ) {
+              return;
+            }
+            try {
+              conn.sendPacket(
+                codec === "hevc"
+                  ? PacketType.IMAGE_FRAME_H265
+                  : PacketType.IMAGE_FRAME_H264,
+                buildImageFrameH265Payload(
+                  chunk.flags,
+                  chunk.width,
+                  chunk.height,
+                  chunk.data,
+                ),
+              );
+              sendFailureReported = false;
+            } catch (err) {
+              if (!sendFailureReported) {
+                sendFailureReported = true;
+                publishBrowserError({
+                  source: "JavaScript",
+                  title: "Failed to send encoded video frame",
+                  frames: [
+                    {
+                      message: err instanceof Error ? err.message : String(err),
+                    },
+                  ],
+                });
               }
-            },
-            after,
-          );
+            }
+          },
+          after,
+        );
       if (
-        !avState.current(generation) ||
-        clientRef.current !== conn ||
-        conn.getState() !== ConnectionState.CONNECTED
+        !avState.current(generation)
+        || clientRef.current !== conn
+        || conn.getState() !== ConnectionState.CONNECTED
       ) {
         encoder?.destroy();
         return;
       }
       videoEncoderRef.current = encoder;
-      conn.videoCodecCapabilities =
-        VIDEO_CODEC_CAP_RGBA |
-        (encoder?.codec === "hevc"
+      conn.videoCodecCapabilities = VIDEO_CODEC_CAP_RGBA
+        | (encoder?.codec === "hevc"
           ? VIDEO_CODEC_CAP_H265
           : encoder?.codec === "h264"
-            ? VIDEO_CODEC_CAP_H264
-            : 0);
+          ? VIDEO_CODEC_CAP_H264
+          : 0);
       conn.sendPacket(
         PacketType.CLIENT_CAPABILITIES,
         buildCapabilitiesPacket(
@@ -294,9 +286,9 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
       // Call captureAndSendFrame through ref to get the latest version
       const conn = clientRef.current;
       if (
-        (captureReadyRef.current || fileFrame) &&
-        conn &&
-        conn.getState() === ConnectionState.CONNECTED
+        (captureReadyRef.current || fileFrame)
+        && conn
+        && conn.getState() === ConnectionState.CONNECTED
       ) {
         videoEncoderRef.current?.observeTransport(
           conn.getUploadFeedback?.() ?? {
@@ -304,9 +296,8 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
           },
         );
         if ((conn.getBufferedAmount?.() ?? 0) > 256 * 1024) return;
-        let frame =
-          fileFrame ??
-          captureFrame(
+        let frame = fileFrame
+          ?? captureFrame(
             drawVideo,
             sourceCanvas,
             !videoEncoderRef.current && !conn.sendVideoFrame,
@@ -338,10 +329,11 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
 
           if (conn.sendVideoFrame) {
             const source = sourceCanvas ?? canvasRef.current;
-            if (source)
+            if (source) {
               conn.sendVideoFrame(
                 new VideoFrame(source, { timestamp: Math.round(now * 1000) }),
               );
+            }
             return;
           }
           if (videoEncoderRef.current) {
@@ -381,8 +373,9 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
                   failedCodec,
                 )
                   .then(() => {
-                    if (avState.current(generation))
+                    if (avState.current(generation)) {
                       captureReadyRef.current = true;
+                    }
                   })
                   .catch((fallbackError: unknown) => {
                     if (avState.current(generation)) {
@@ -438,9 +431,9 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
   // reduce a healthy webcam to only a few frames per second.
   useEffect(() => {
     if (
-      connectionState === ConnectionState.CONNECTED &&
-      isWebcamRunning &&
-      webcamCaptureLoopRef.current
+      connectionState === ConnectionState.CONNECTED
+      && isWebcamRunning
+      && webcamCaptureLoopRef.current
     ) {
       if (testPatternSourceRef.current) {
         console.log(
@@ -457,9 +450,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
             height: { ideal: 720 },
             frameRate: { ideal: cameraAcquisitionFps(videoTrack) },
           })
-          .catch((error) =>
-            console.warn("[Client] Unable to update webcam settings:", error),
-          );
+          .catch((error) => console.warn("[Client] Unable to update webcam settings:", error));
       }
       const sendInterval = 1000 / settings.targetFps;
       const mediaClock = new VideoFrameClock();
@@ -470,11 +461,11 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
       let frameReader: ReadableStreamDefaultReader<VideoFrame> | null = null;
       const frameVideo = video as
         | (HTMLVideoElement & {
-            requestVideoFrameCallback?: (
-              callback: (now: number, metadata: { mediaTime: number }) => void,
-            ) => number;
-            cancelVideoFrameCallback?: (handle: number) => void;
-          })
+          requestVideoFrameCallback?: (
+            callback: (now: number, metadata: { mediaTime: number }) => void,
+          ) => number;
+          cancelVideoFrameCallback?: (handle: number) => void;
+        })
         | null;
 
       // Read camera frames from the track directly when the browser supports
@@ -482,7 +473,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
       // compositor-throttled even while the camera itself is producing frames.
       const TrackProcessor = (
         window as Window & {
-          MediaStreamTrackProcessor?: new (options: {
+          MediaStreamTrackProcessor?: new(options: {
             track: MediaStreamTrack;
           }) => {
             readable: ReadableStream<VideoFrame>;
@@ -505,10 +496,10 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
                 // Pace against camera timestamps; callback delivery jitter must
                 // not discard every other frame of a healthy 60 FPS track.
                 if (
-                  canvas &&
-                  context &&
-                  (!cameraNeedsFrameLimit(settings.targetFps) ||
-                    mediaClock.accept(frame.timestamp / 1e6, sendInterval))
+                  canvas
+                  && context
+                  && (!cameraNeedsFrameLimit(settings.targetFps)
+                    || mediaClock.accept(frame.timestamp / 1e6, sendInterval))
                 ) {
                   drawFaceFollow(context, frame, canvas);
                   webcamCaptureLoopRef.current?.(false);
@@ -547,16 +538,14 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
           if (stopped) return;
           reportCameraFrame(metadata.mediaTime * 1000);
           if (
-            !cameraNeedsFrameLimit(settings.targetFps) ||
-            mediaClock.accept(metadata.mediaTime, sendInterval)
+            !cameraNeedsFrameLimit(settings.targetFps)
+            || mediaClock.accept(metadata.mediaTime, sendInterval)
           ) {
             webcamCaptureLoopRef.current?.();
           }
-          captureCallbackHandle =
-            frameVideo.requestVideoFrameCallback!(onVideoFrame);
+          captureCallbackHandle = frameVideo.requestVideoFrameCallback!(onVideoFrame);
         };
-        captureCallbackHandle =
-          frameVideo.requestVideoFrameCallback(onVideoFrame);
+        captureCallbackHandle = frameVideo.requestVideoFrameCallback(onVideoFrame);
         console.log(
           `[Client] Capturing webcam frames from the media track, capped at ${settings.targetFps} FPS`,
         );
@@ -566,9 +555,9 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
           if (video) {
             reportCameraVideoFrame(video);
             if (
-              video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
-              !video.paused &&
-              mediaClock.accept(video.currentTime, sendInterval)
+              video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
+              && !video.paused
+              && mediaClock.accept(video.currentTime, sendInterval)
             ) {
               webcamCaptureLoopRef.current?.();
             }
@@ -675,10 +664,9 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
         videoRef.current,
       );
 
-      const preferredCameraId =
-        providedStream || testPattern.enabled
-          ? ""
-          : await resolveCameraDeviceId();
+      const preferredCameraId = providedStream || testPattern.enabled
+        ? ""
+        : await resolveCameraDeviceId();
       const videoConstraints: MediaTrackConstraints = {
         width: { ideal: w },
         height: { ideal: h },
@@ -741,9 +729,9 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
         throw new Error("Selected camera did not provide a live video track");
       }
       if (
-        !providedStream &&
-        videoTrack?.getCapabilities &&
-        videoTrack.getSettings
+        !providedStream
+        && videoTrack?.getCapabilities
+        && videoTrack.getSettings
       ) {
         const capabilities = videoTrack.getCapabilities();
         const currentSettings = videoTrack.getSettings();
@@ -751,10 +739,10 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
         const maximumFps = capabilities.frameRate?.max;
         const captureFps = cameraAcquisitionFps(videoTrack);
         if (
-          maximumFps !== undefined &&
-          maximumFps >= Math.min(captureFps, 45) &&
-          (currentFps === undefined ||
-            currentFps + 1 < Math.min(captureFps, maximumFps))
+          maximumFps !== undefined
+          && maximumFps >= Math.min(captureFps, 45)
+          && (currentFps === undefined
+            || currentFps + 1 < Math.min(captureFps, maximumFps))
         ) {
           try {
             await videoTrack.applyConstraints({
@@ -764,9 +752,9 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
             });
             let negotiatedSettings = videoTrack.getSettings();
             if (
-              currentFps !== undefined &&
-              negotiatedSettings.frameRate !== undefined &&
-              negotiatedSettings.frameRate <= currentFps + 1
+              currentFps !== undefined
+              && negotiatedSettings.frameRate !== undefined
+              && negotiatedSettings.frameRate <= currentFps + 1
             ) {
               // Keep the smaller mode if the higher-resolution request does
               // not improve frame rate; it costs less to capture and scale.
@@ -774,7 +762,9 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
               negotiatedSettings = videoTrack.getSettings();
             }
             console.log(
-              `[Client] Camera mode: ${videoTrack.label}, ${negotiatedSettings.width ?? "?"}x${negotiatedSettings.height ?? "?"} @ ${negotiatedSettings.frameRate ?? "?"} FPS (device max ${maximumFps})`,
+              `[Client] Camera mode: ${videoTrack.label}, ${negotiatedSettings.width ?? "?"}x${
+                negotiatedSettings.height ?? "?"
+              } @ ${negotiatedSettings.frameRate ?? "?"} FPS (device max ${maximumFps})`,
             );
           } catch (error) {
             console.warn(
@@ -784,7 +774,9 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
           }
         } else {
           console.log(
-            `[Client] Camera mode: ${videoTrack.label}, ${currentSettings.width ?? "?"}x${currentSettings.height ?? "?"} @ ${currentFps ?? "?"} FPS (device max ${maximumFps ?? "?"})`,
+            `[Client] Camera mode: ${videoTrack.label}, ${currentSettings.width ?? "?"}x${
+              currentSettings.height ?? "?"
+            } @ ${currentFps ?? "?"} FPS (device max ${maximumFps ?? "?"})`,
           );
         }
       }
@@ -807,8 +799,8 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
       });
 
       if (
-        !avState.current(generation) ||
-        clientRef.current?.getState() !== ConnectionState.CONNECTED
+        !avState.current(generation)
+        || clientRef.current?.getState() !== ConnectionState.CONNECTED
       ) {
         stream.getTracks().forEach((track) => track.stop());
         return false;
@@ -863,10 +855,11 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
       } catch (error) {
         if (
           typeof (window as Window & { MediaStreamTrackProcessor?: unknown })
-            .MediaStreamTrackProcessor !== "function" ||
-          !videoTrack
-        )
+            .MediaStreamTrackProcessor !== "function"
+          || !videoTrack
+        ) {
           throw error;
+        }
         // Direct track capture does not require playback of the preview element.
         cancelMetadataRef.current?.();
         const { width, height } = videoTrack.getSettings();
@@ -884,9 +877,9 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
 
       // Validate that canvas has valid dimensions before proceeding
       if (
-        !canvasRef.current ||
-        canvasRef.current.width === 0 ||
-        canvasRef.current.height === 0
+        !canvasRef.current
+        || canvasRef.current.width === 0
+        || canvasRef.current.height === 0
       ) {
         const video = videoRef.current;
         console.warn(
@@ -910,9 +903,9 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
       }
 
       console.log(
-        `[startWebcam] About to start capture loop, videoRef=${
-          videoRef.current ? "OK" : "NULL"
-        }, canvasRef=${canvasRef.current ? "OK" : "NULL"}`,
+        `[startWebcam] About to start capture loop, videoRef=${videoRef.current ? "OK" : "NULL"}, canvasRef=${
+          canvasRef.current ? "OK" : "NULL"
+        }`,
       );
       if (videoRef.current) {
         console.log(
@@ -990,7 +983,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
         setIsWebcamRunning(false);
         setError(errMsg);
       }
-      if (avState.current(generation))
+      if (avState.current(generation)) {
         avState.stop(() => {
           videoEncoderRef.current?.destroy();
           videoEncoderRef.current = null;
@@ -999,10 +992,12 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
           testPatternSourceRef.current?.stop();
           testPatternSourceRef.current = null;
         });
+      }
       return false;
     } finally {
-      if (!captureStarted && displayStreamRef.current === providedStream)
+      if (!captureStarted && displayStreamRef.current === providedStream) {
         displayStreamRef.current = null;
+      }
       cancelMetadataRef.current?.();
       startingRef.current = false;
       if (!mountedRef.current) avState.dispose();
@@ -1048,11 +1043,12 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
     if (display) streamRef.current = null;
     captureActionsRef.current.stopWebcam();
     void (async () => {
-      while (startingRef.current)
+      while (startingRef.current) {
         await new Promise<void>((resolve) => window.setTimeout(resolve, 10));
+      }
       if (
-        !cancelled &&
-        clientRef.current?.getState() === ConnectionState.CONNECTED
+        !cancelled
+        && clientRef.current?.getState() === ConnectionState.CONNECTED
       ) {
         pendingDisplayRef.current = display ?? undefined;
         await captureActionsRef.current.startWebcam();
@@ -1068,17 +1064,18 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
       const change = (event as CustomEvent<MediaDevicePreferencesChange>)
         .detail;
       if (
-        !change?.changedKeys.includes("cameraId") ||
-        !!displayStreamRef.current ||
-        (!streamRef.current && !startingRef.current) ||
-        testPattern.enabled
-      )
+        !change?.changedKeys.includes("cameraId")
+        || !!displayStreamRef.current
+        || (!streamRef.current && !startingRef.current)
+        || testPattern.enabled
+      ) {
         return;
+      }
 
-      const activeCameraId =
-        streamRef.current?.getVideoTracks()[0]?.getSettings().deviceId ?? "";
-      if (streamRef.current && activeCameraId === change.preferences.cameraId)
+      const activeCameraId = streamRef.current?.getVideoTracks()[0]?.getSettings().deviceId ?? "";
+      if (streamRef.current && activeCameraId === change.preferences.cameraId) {
         return;
+      }
 
       stopWebcam();
       void (async () => {
@@ -1106,14 +1103,16 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
     async (stream?: MediaStream) => {
       stopWebcam();
       const generation = avState.generation;
-      while (startingRef.current && mountedRef.current)
+      while (startingRef.current && mountedRef.current) {
         await new Promise<void>((resolve) => window.setTimeout(resolve, 10));
+      }
       if (
-        !mountedRef.current ||
-        avState.generation !== generation ||
-        (stream && stream.getVideoTracks()[0]?.readyState !== "live")
-      )
+        !mountedRef.current
+        || avState.generation !== generation
+        || (stream && stream.getVideoTracks()[0]?.readyState !== "live")
+      ) {
         return false;
+      }
       pendingDisplayRef.current = stream;
       return (await startWebcam()) === true;
     },

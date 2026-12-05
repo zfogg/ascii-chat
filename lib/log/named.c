@@ -1,11 +1,13 @@
 /**
  * @file lib/log/named.c
- * @brief Format named objects in log messages (replaces hex addresses with type/name descriptions)
+ * @brief Format named objects in log messages (replaces hex addresses with
+ * type/name descriptions)
  * @ingroup logging
  *
- * This module scans log message text for hex addresses (0x[0-9a-fA-F]+) and replaces
- * them with friendly descriptions from the named object registry when available.
- * For example, 0x7f1234567890 might become "mutex/recv_mutex.2 (0x7f1234567890)"
+ * This module scans log message text for hex addresses (0x[0-9a-fA-F]+) and
+ * replaces them with friendly descriptions from the named object registry when
+ * available. For example, 0x7f1234567890 might become "mutex/recv_mutex.2
+ * (0x7f1234567890)"
  *
  * Output is colorized for better readability:
  * - Type name: yellow (LOG_COLOR_WARN)
@@ -24,13 +26,13 @@
 #define LOG_NAMED_NAME_BUFFER_SIZE 256
 #define LOG_NAMED_ADDR_BUFFER_SIZE 128
 
-#include <string.h>
-#include <stdio.h>
-#include <ctype.h>
-#include <stdlib.h>
 #include "ascii-chat/debug/named.h"
-#include "ascii-chat/util/string.h"
 #include "ascii-chat/log/log.h"
+#include "ascii-chat/util/string.h"
+#include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 static int named_format_int(char *buffer, size_t capacity, const char *format, int value) {
   int (*writer)(char *, size_t, const char *, ...) = snprintf;
@@ -47,12 +49,13 @@ static int named_format_ptrdiff(char *buffer, size_t capacity, const char *forma
 
 /**
  * @brief Check if a type string is actually registered in the named registry
- * @param type_str The type string to validate (e.g., "thread", "mutex", "socket")
+ * @param type_str The type string to validate (e.g., "thread", "mutex",
+ * "socket")
  * @param type_len Length of the type string
  * @return true if the type exists in any registered entry
  *
- * Queries the registry programmatically to ensure the type is actually registered,
- * preventing false positives on random "word/word" text patterns.
+ * Queries the registry programmatically to ensure the type is actually
+ * registered, preventing false positives on random "word/word" text patterns.
  */
 static bool is_type_in_registry(const char *type_str, size_t type_len) {
   return named_registry_has_type(type_str, type_len);
@@ -63,23 +66,25 @@ static bool is_type_in_registry(const char *type_str, size_t type_len) {
  * @param message Input message (may contain hex addresses)
  * @param output Output buffer for formatted message
  * @param output_size Size of output buffer
- * @return Length of output string (excluding null terminator), -1 on error or no formatting applied
+ * @return Length of output string (excluding null terminator), -1 on error or
+ * no formatting applied
  *
- * Scans for patterns like 0x[0-9a-fA-F]+ and checks if they're registered named objects.
- * If found, replaces with "type/name (0xaddress)" format.
- * Otherwise, leaves the address as-is.
+ * Scans for patterns like 0x[0-9a-fA-F]+ and checks if they're registered named
+ * objects. If found, replaces with "type/name (0xaddress)" format. Otherwise,
+ * leaves the address as-is.
  */
 
 /**
- * @brief Find a type prefix before a hex address (e.g., "transport=" in "transport=0x1234")
+ * @brief Find a type prefix before a hex address (e.g., "transport=" in
+ * "transport=0x1234")
  * @param start Start of string
  * @param p Current position (pointing to '0' in "0x...")
  * @param out_type Output pointer to type keyword start
  * @param out_type_len Output length of type keyword
  * @return Pointer to start of prefix keyword, or p if no prefix found
  *
- * Walks backwards from hex address to find "keyword=" pattern where keyword is a
- * known pointer-type name (transport, client, socket, mutex, etc.).
+ * Walks backwards from hex address to find "keyword=" pattern where keyword is
+ * a known pointer-type name (transport, client, socket, mutex, etc.).
  */
 static const char *find_hex_type_prefix_start(const char *start, const char *p, const char **out_type, size_t *out_type_len) {
   *out_type = NULL;
@@ -134,7 +139,8 @@ static const char *find_hex_type_prefix_start(const char *start, const char *p, 
  * @brief Find the start of the fd/file/descriptor prefix before a position
  * @param start Start of string
  * @param p Current position in string
- * @return Pointer to start of prefix (fd/file/descriptor), or p if no prefix found
+ * @return Pointer to start of prefix (fd/file/descriptor), or p if no prefix
+ * found
  *
  * Walks backwards from position p to find fd/file/descriptor keyword.
  * Returns pointer to the first character of the keyword.
@@ -158,7 +164,8 @@ static const char *find_fd_prefix_start(const char *start, const char *p) {
 
   /* Check if we have a digit (we're in a decimal number) */
   if (!isdigit(*word_start)) {
-    /* Not a digit, so look for fd/file/descriptor/socket/sockfd keywords before us */
+    /* Not a digit, so look for fd/file/descriptor/socket/sockfd keywords before
+     * us */
     const char *check = word_start;
     while (check > start && (isalnum(*check) || *check == '_')) {
       check--;
@@ -181,10 +188,11 @@ static const char *find_fd_prefix_start(const char *start, const char *p) {
  * @brief Find the start of the packet type prefix before a position
  * @param start Start of string
  * @param p Current position in string
- * @return Pointer to start of prefix (packet/packet type), or p if no prefix found
+ * @return Pointer to start of prefix (packet/packet type), or p if no prefix
+ * found
  *
- * Walks backwards from position p to find "packet type", "packet (%d)", "packet %d", etc.
- * Returns pointer to the first character of the keyword.
+ * Walks backwards from position p to find "packet type", "packet (%d)", "packet
+ * %d", etc. Returns pointer to the first character of the keyword.
  */
 static const char *find_packet_type_prefix_start(const char *start, const char *p) {
   if (p == start)
@@ -421,7 +429,8 @@ static bool try_format_hex_address(const char *message, const char *hex_start, c
     return false;
   }
 
-  /* Detect type prefix before hex address (e.g., "transport=" in "transport=0x1234") */
+  /* Detect type prefix before hex address (e.g., "transport=" in
+   * "transport=0x1234") */
   const char *prefix_type = NULL;
   size_t prefix_type_len = 0;
   const char *prefix_start = find_hex_type_prefix_start(message, hex_start, &prefix_type, &prefix_type_len);
@@ -442,8 +451,8 @@ static bool try_format_hex_address(const char *message, const char *hex_start, c
 
     size_t saved_pos = *out_pos;
 
-    /* Backtrack type prefix if it matches the registered type to avoid redundancy
-     * (e.g., "transport=transport/name" becomes "transport/name") */
+    /* Backtrack type prefix if it matches the registered type to avoid
+     * redundancy (e.g., "transport=transport/name" becomes "transport/name") */
     if (has_type_prefix && prefix_type_len == strlen(type) && strncmp(prefix_type, type, prefix_type_len) == 0) {
       size_t prefix_len = hex_start - prefix_start;
       if (*out_pos >= prefix_len) {
@@ -551,12 +560,14 @@ int log_named_format_message(const char *message, char *output, size_t output_si
         digit_count++;
       }
 
-      /* Skip if this integer is part of already-formatted output like "(fd=20)" or "(type/name (...))" */
+      /* Skip if this integer is part of already-formatted output like "(fd=20)"
+       * or "(type/name (...))" */
       bool is_already_formatted = false;
       if (int_start - message >= 5) {
-        /* Check for "(fd=", "(pkt_type=", "(socket=", "(sockfd=", or "(type/" patterns to prevent re-formatting.
-         * Named objects are formatted as: type/name (0xaddress) or type/name (key=value)
-         * We need to detect if we're already inside a formatted output.
+        /* Check for "(fd=", "(pkt_type=", "(socket=", "(sockfd=", or "(type/"
+         * patterns to prevent re-formatting. Named objects are formatted as:
+         * type/name (0xaddress) or type/name (key=value) We need to detect if
+         * we're already inside a formatted output.
          */
         const char *check = int_start - 1;
         while (check > message && isspace(*check))
@@ -564,7 +575,8 @@ int log_named_format_message(const char *message, char *output, size_t output_si
 
         // Only access *check if pointer is within bounds
         if (check >= message && *check == '=') {
-          /* Found "=", now check what prefix it has for patterns like "(fd=20)" or "(socket=20)" or "(pkt_type=123)" */
+          /* Found "=", now check what prefix it has for patterns like "(fd=20)"
+           * or "(socket=20)" or "(pkt_type=123)" */
           const char *eq_pos = check;
           check--;
           while (check > message && (isalnum(*check) || *check == '_')) {
@@ -578,7 +590,8 @@ int log_named_format_message(const char *message, char *output, size_t output_si
             /* Only mark as already-formatted if inside formatted output:
              * - "(" before keyword: parenthesized value like "(sockfd=15)"
              * - "/" before keyword: name part of type/name like "fd/fd=7"
-             * Raw log patterns like "sockfd=15" should still be eligible for replacement. */
+             * Raw log patterns like "sockfd=15" should still be eligible for
+             * replacement. */
             const char *before_kw = check - 1;
             while (before_kw > message && isspace(*before_kw))
               before_kw--;
@@ -588,8 +601,9 @@ int log_named_format_message(const char *message, char *output, size_t output_si
           }
         } else if (check >= message && *check == '/') {
           /* Found "/", now check if this is a type/name pattern.
-           * Format is "(type/name (...)" where type is word characters (thread, mutex, socket, etc.)
-           * Must verify "/" is preceded by word characters AND "(" to ensure it's a formatted type.
+           * Format is "(type/name (...)" where type is word characters (thread,
+           * mutex, socket, etc.) Must verify "/" is preceded by word characters
+           * AND "(" to ensure it's a formatted type.
            */
           const char *slash_pos = check;
           check--;
@@ -598,11 +612,13 @@ int log_named_format_message(const char *message, char *output, size_t output_si
           }
           check++;
 
-          /* Check that the "/" was preceded by word characters (indicating a type name) */
+          /* Check that the "/" was preceded by word characters (indicating a
+           * type name) */
           size_t type_len = slash_pos - check;
           if (type_len > 0 && (isalpha(*check) || *check == '_')) {
-            /* Verify this is a registered type/name pattern by checking for "(" before the type
-             * AND checking if the type actually exists in the registry */
+            /* Verify this is a registered type/name pattern by checking for "("
+             * before the type AND checking if the type actually exists in the
+             * registry */
             const char *type_start = check;
             const char *before_type = type_start - 1;
             while (before_type > message && isspace(*before_type)) {
@@ -611,7 +627,8 @@ int log_named_format_message(const char *message, char *output, size_t output_si
 
             /* Only mark as formatted if:
              * 1. Preceded by "(" - ensures pattern looks like "(type/name ...)"
-             * 2. Type exists in registry - prevents false positives on random text */
+             * 2. Type exists in registry - prevents false positives on random
+             * text */
             if (before_type >= message && *before_type == '(' && is_type_in_registry(type_start, type_len)) {
               is_already_formatted = true;
             }
@@ -662,7 +679,8 @@ int log_named_format_message(const char *message, char *output, size_t output_si
 
           bool formatted = false;
           if (reg_type) {
-            /* From main registry — use registered type and original prefix keyword */
+            /* From main registry — use registered type and original prefix
+             * keyword */
             const char *kw_end = prefix_start;
             while (kw_end < int_start && (isalnum(*kw_end) || *kw_end == '_'))
               kw_end++;
@@ -737,7 +755,8 @@ int log_named_format_message(const char *message, char *output, size_t output_si
 /**
  * @brief Format named objects in a message (thread-local buffer)
  * @param message Input message
- * @return Formatted message string (thread-local buffer, valid only until next call)
+ * @return Formatted message string (thread-local buffer, valid only until next
+ * call)
  *
  * Convenience wrapper that uses a thread-local buffer internally.
  * Applies formatting iteratively until the message stops changing (fixpoint).
@@ -751,9 +770,11 @@ const char *log_named_format_or_original(const char *message) {
   static _Thread_local char format_buffer[NAMED_FORMAT_BUFFER_SIZE];
   static _Thread_local char work_buffer[NAMED_FORMAT_BUFFER_SIZE];
 
-  /* Apply formatting iteratively until the message stabilizes (no more changes) */
+  /* Apply formatting iteratively until the message stabilizes (no more changes)
+   */
   const char *current = message;
-  size_t max_iterations = 3; /* Reduce iterations to prevent recursion (prevent transforming already-transformed output) */
+  size_t max_iterations = 3; /* Reduce iterations to prevent recursion (prevent
+                                transforming already-transformed output) */
 
   for (size_t iter = 0; iter < max_iterations; iter++) {
     int result = log_named_format_message(current, format_buffer, sizeof(format_buffer));
@@ -789,12 +810,15 @@ const char *log_named_format_or_original(const char *message) {
 }
 
 /**
- * @brief Colorize a "type/name (0xaddress)" string for display in memory reports
- * @param name_str String in "type/name (0xaddress)" format (e.g., "thread/splash_anim.0 (0x7f123456)")
+ * @brief Colorize a "type/name (0xaddress)" string for display in memory
+ * reports
+ * @param name_str String in "type/name (0xaddress)" format (e.g.,
+ * "thread/splash_anim.0 (0x7f123456)")
  * @return Colorized string with ANSI codes: type(yellow)/name(blue) (id(grey))
  *
  * Used by memory report to colorize named object display.
- * Returns a pointer to a static rotating buffer (4 buffers, valid until next call).
+ * Returns a pointer to a static rotating buffer (4 buffers, valid until next
+ * call).
  *
  * Example: "thread/splash_anim.0 (0x7f123456)" displays with:
  *   - "thread" in yellow

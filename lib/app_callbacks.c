@@ -5,8 +5,8 @@
 
 #include <ascii-chat/app_callbacks.h>
 #include <libplatform/app_callbacks.h>
-#include <stddef.h>
 #include <stdatomic.h>
+#include <stddef.h>
 
 static _Atomic(const app_callbacks_t *) g_app_callbacks = NULL;
 

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>md_docs_2network-copy-reduction(3)</title>
   </head>
@@ -77,9 +77,9 @@
           Work item Implementation Baseline and measurement Native
           correctness/benchmark executable, reconstructed assembly baseline,
           process CPU measurements, send/completion counters, repeatable JSON
-          output Portable scatter/gather <b>socket_buffer_t</b><b>, </b
-          ><b>socket_sendv</b><b>, </b><b>socket_sendv_all</b
-          ><b>; Linux/macOS </b>sendmsg<b>, Windows synchronous </b>WSASend<b>
+          output Portable scatter/gather <b>socket_buffer_t</b><b>, </b><b
+          >socket_sendv</b><b>, </b><b>socket_sendv_all</b><b>; Linux/macOS
+          </b>sendmsg<b>, Windows synchronous </b>WSASend<b>
             Transport and media integration ACIP payload vectors; PCM, Opus,
             ASCII-frame and raw-image slices; one gather for encryption; encrypt
             directly into final owned wire storage Reception Transfer the
@@ -88,12 +88,10 @@
             completion readiness on the receive side Validation Native Windows,
             Docker/Linux, and macOS tests; encrypted exchanges between each OS
             pair; existing Linux transport, CRC, compression and crypto suites
-            Linux kernel copy avoidance </b
-          >SO_ZEROCOPY<b>/</b>MSG_ZEROCOPY<b
-            >, completion consumption, bounded mapping lifetime, cancellation,
-            copied-completion detection, unsupported/resource-pressure
-            fallback</b
-          >
+            Linux kernel copy avoidance
+          </b>SO_ZEROCOPY<b>/</b>MSG_ZEROCOPY<b>, completion consumption,
+            bounded mapping lifetime, cancellation, copied-completion detection,
+            unsupported/resource-pressure fallback</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -132,8 +130,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Deadlines_and_ownership">
           <a class="permalink" href="#Deadlines_and_ownership"
-            >Deadlines and ownership</a
-          >
+          >Deadlines and ownership</a>
         </h1>
         <ul class="Bl-bullet">
           <li>
@@ -166,8 +163,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Linux_kernel_zero-copy">
           <a class="permalink" href="#Linux_kernel_zero-copy"
-            >Linux kernel zero-copy</a
-          >
+          >Linux kernel zero-copy</a>
         </h1>
         <p class="Pp">
           Copy avoidance is automatic; there is no CLI or environment switch.
@@ -266,8 +262,7 @@ python3 tests/benchmarks/network_copy_benchmark.py \
       <section class="Sh">
         <h1 class="Sh" id="Validation_results_(2026-10-10)">
           <a class="permalink" href="#Validation_results_(2026-10-10)"
-            >Validation results (2026-10-10)</a
-          >
+          >Validation results (2026-10-10)</a>
         </h1>
         <p class="Pp">
           All three native test runs passed before opening the PR:

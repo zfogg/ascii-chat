@@ -13,30 +13,30 @@
 #define TUI_ERRNO_STACKS_CODE_BUFFER_SIZE 48
 #define TUI_ERRNO_STACKS_LINE_BUFFER_SIZE 2048
 
-#include <ascii-chat/ui/layout.h>
-#include <ascii-chat/ui/text.h>
-#include <ascii-chat/ui/table.h>
-#include <ascii-chat/tui/errno_stacks.h>
-#include <ascii-chat/tui/controller.h>
-#include <ascii-chat/ui/frame_buffer.h>
-#include <ascii-chat/ui/selectable_list.h>
-#include <ascii-chat/tui/too_small.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common/error_codes.h>
 #include <ascii-chat/debug/named.h>
 #include <ascii-chat/log/log.h>
-#include <options/options.h>
-#include <libplatform/compiler.h>
-#include <libplatform/system.h>
-#include <libplatform/terminal.h>
-#include <libplatform/mutex.h>
+#include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/errno_stacks.h>
+#include <ascii-chat/tui/too_small.h>
+#include <ascii-chat/ui/frame_buffer.h>
+#include <ascii-chat/ui/layout.h>
+#include <ascii-chat/ui/selectable_list.h>
+#include <ascii-chat/ui/table.h>
+#include <ascii-chat/ui/text.h>
 #include <ascii-chat/util/display.h>
 #include <ascii-chat/util/string.h>
-#include <ascii-chat/util/utf8.h>
 #include <ascii-chat/util/time.h>
+#include <ascii-chat/util/utf8.h>
+#include <libplatform/compiler.h>
 #include <libplatform/lifecycle.h>
-#include <string.h>
+#include <libplatform/mutex.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
+#include <options/options.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define ERRNO_TUI_MIN_COLS 88
 #define ERRNO_TUI_MIN_ROWS 10
@@ -59,9 +59,10 @@ typedef struct {
    */
 } errno_tui_row_t;
 /**
- * @brief The useful part of errno tui row is in `context`, `resolved_ns`, `group_id`, `group_timestamp`: together they
- * describe what is pending, who owns it, and how much data is valid. Keep the object with its parent operation and use
- * the parent cleanup path.
+ * @brief The useful part of errno tui row is in `context`, `resolved_ns`,
+ * `group_id`, `group_timestamp`: together they describe what is pending, who
+ * owns it, and how much data is valid. Keep the object with its parent
+ * operation and use the parent cleanup path.
  */
 typedef struct {
   bool visible;
@@ -74,8 +75,9 @@ typedef struct {
   asciichat_error_context_t selected_context;
   bool selected_current;
   /**
-   * @brief When code needs to work with errno tui state, it keeps `visible`, `stack_sort`, `tab`, `list` here instead
-   * of scattering it across globals. Initialization establishes the handles and sizes; teardown must release any
+   * @brief When code needs to work with errno tui state, it keeps `visible`,
+   * `stack_sort`, `tab`, `list` here instead of scattering it across globals.
+   * Initialization establishes the handles and sizes; teardown must release any
    * allocation, lock, thread, or callback context recorded in those fields.
    */
 } errno_tui_state_t;
@@ -139,7 +141,8 @@ static size_t snapshot_current(errno_tui_row_t *rows, bool stack_sort, size_t ca
   if (!stack_sort)
     qsort(rows, count, sizeof(*rows), by_created_desc);
   else {
-    /* The newest frame in each per-thread snapshot orders the group; frames remain together. */
+    /* The newest frame in each per-thread snapshot orders the group; frames
+     * remain together. */
     qsort(rows, count, sizeof(*rows), by_stack_desc);
   }
   return count;
@@ -225,8 +228,10 @@ static void render_footer(frame_buffer_t *buffer, int width, bool colors) {
   const char *grey = (colors ? ui_text_color_prefix(LOG_COLOR_GREY) : "");
   const char *reset = (colors ? ui_text_color_prefix(LOG_COLOR_RESET) : "");
   char footer[TUI_ERRNO_STACKS_FOOTER_BUFFER_SIZE];
-  safe_snprintf(footer, sizeof(footer), "%sTab%s%s: tab  %ss%s%s: sort  %sUp%s/%sk%s/%sDown%s/%sj%s%s: move  %sx%s%s: clear  %s'%s/%sEsc%s%s: close", orange, reset, grey, orange, reset, grey, orange,
-                reset, orange, reset, orange, reset, orange, reset, grey, orange, reset, grey, orange, reset, orange, reset, grey);
+  safe_snprintf(footer, sizeof(footer),
+                "%sTab%s%s: tab  %ss%s%s: sort  %sUp%s/%sk%s/%sDown%s/%sj%s%s: "
+                "move  %sx%s%s: clear  %s'%s/%sEsc%s%s: close",
+                orange, reset, grey, orange, reset, grey, orange, reset, orange, reset, orange, reset, orange, reset, grey, orange, reset, grey, orange, reset, orange, reset, grey);
   frame_buffer_render_centered(buffer, footer, width);
 }
 

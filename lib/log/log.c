@@ -7,64 +7,65 @@
 #define LOG_FILE_PATH_BUFFER_SIZE 256
 #define LOG_FUNC_NAME_BUFFER_SIZE 256
 
-#include <ascii-chat/otel.h>
 #include <ascii-chat/network/acip/send.h>
+#include <ascii-chat/otel.h>
 /**
  * @file log.c
  * @ingroup logging
- * @brief 📝 Multi-level logging with terminal color support, file rotation, and async output
+ * @brief 📝 Multi-level logging with terminal color support, file rotation, and
+ * async output
  */
 
 #include <ascii-chat/tui/notice.h>
 
-#include <ascii-chat/tui/controller.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/source_root.h>
-#include <options/options.h>
-#include <options/rcu.h> // For RCU-based options access
-#include <libplatform/compiler.h>
-#include <libplatform/system.h>
-#include <libplatform/terminal.h>
-#include <libplatform/debug/memory.h>
-#include <libplatform/system.h>
+#include <ascii-chat/tui/controller.h>
 #include <ascii-chat/util/path.h>
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/util/utf8.h>
+#include <ctype.h>
+#include <fcntl.h>
+#include <libplatform/compiler.h>
+#include <libplatform/debug/memory.h>
 #include <libplatform/lifecycle.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
+#include <options/options.h>
+#include <options/rcu.h> // For RCU-based options access
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
-#include <fcntl.h>
 #include <sys/stat.h>
-#include <ctype.h>
+#include <time.h>
 
 #include <ascii-chat/log/log.h>
 
 int terminal_choose_log_fd(int level);
 
-#include <ascii-chat/log/format.h>
+#include <ascii-chat/debug/backtrace.h>
 #include <ascii-chat/log/colorize.h>
-#include <ascii-chat/log/mmap.h>
+#include <ascii-chat/log/format.h>
 #include <ascii-chat/log/grep.h>
 #include <ascii-chat/log/json.h>
-#include <libplatform/terminal.h>
-#include <libplatform/systemd.h>
-#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/log/mmap.h>
 #include <ascii-chat/log/search.h>
-#include <options/colorscheme.h>
-#include <libplatform/thread.h>
-#include <libplatform/mutex.h>
 #include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/session/session_log_buffer.h>
 #include <ascii-chat/video/terminal/ansi.h>
-#include <ascii-chat/debug/backtrace.h>
+#include <libplatform/mutex.h>
+#include <libplatform/systemd.h>
+#include <libplatform/terminal.h>
+#include <libplatform/thread.h>
+#include <options/colorscheme.h>
 
 // Readers pin the session buffer until unregister has drained their appends.
 static atomic_t g_session_log_readers = {0};
 
-/* Platform-specific log hook (weak, can be overridden by platform implementations) */
+/* Platform-specific log hook (weak, can be overridden by platform
+ * implementations) */
 __attribute__((weak)) void platform_log_hook(log_level_t level, const char *message) {
   (void)level;
   (void)message;
@@ -73,16 +74,18 @@ __attribute__((weak)) void platform_log_hook(log_level_t level, const char *mess
 
 /* ============================================================================
  * Logging System Internal State
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /* Log context struct - Lock-free logging with mutex-protected rotation
  *
- * Design: Logging itself is lock-free using atomic operations and atomic write() syscalls.
- * Only log rotation uses a mutex, since it involves multiple file operations that must
- * be atomic as a group (close, read tail, write temp, rename, reopen).
+ * Design: Logging itself is lock-free using atomic operations and atomic
+ * write() syscalls. Only log rotation uses a mutex, since it involves multiple
+ * file operations that must be atomic as a group (close, read tail, write temp,
+ * rename, reopen).
  *
- * This structure consolidates all logging system state into a single, named struct
- * for better auditability and easier initialization/cleanup.
+ * This structure consolidates all logging system state into a single, named
+ * struct for better auditability and easier initialization/cleanup.
  */
 #if defined(__GNUC__) && !defined(_MSC_VER)
 #pragma GCC diagnostic push
@@ -116,7 +119,8 @@ static struct log_system_t {
   atomic_t terminal_output_enabled; /* Control stderr output to terminal */
   atomic_t force_stderr;            /* Force all terminal logs to stderr (client mode) */
   atomic_t terminal_locked;         /* True when a thread has exclusive terminal access */
-  atomic_t terminal_owner_thread;   /* Thread that owns terminal output (stored as uint64) */
+  atomic_t terminal_owner_thread;   /* Thread that owns terminal output (stored as
+                                       uint64) */
 
   /* Log level and formatting */
   atomic_t level_manually_set;         /* Track if level was set manually */
@@ -131,18 +135,22 @@ static struct log_system_t {
   bool terminal_caps_detecting;          /* Guard against recursion during detection */
 
   /* Shutdown state management */
-  bool shutdown_saved_terminal_output; /* Saved state for log_shutdown_begin/end */
+  bool shutdown_saved_terminal_output; /* Saved state for log_shutdown_begin/end
+                                        */
   bool shutdown_in_progress;           /* Track if shutdown phase is active */
 
   /* Log rotation */
   mutex_t rotation_mutex;               /* Mutex for log rotation only (not for logging!) */
-  lifecycle_t rotation_mutex_lifecycle; /* Rotation mutex initialization state machine */
+  lifecycle_t rotation_mutex_lifecycle; /* Rotation mutex initialization state
+                                           machine */
 
   /* Session-specific logging (splash/status screens) */
-  atomic_ptr_t session_log_buffer; /* Pointer to registered session log buffer (can be NULL) */
+  atomic_ptr_t session_log_buffer; /* Pointer to registered session log buffer
+                                      (can be NULL) */
 } g_log = {
     .file = {0},                         /* STDERR_FILENO (fd 2) - fd 0 is STDIN (read-only!) */
-    .json_file = {.impl = (uint64_t)-1}, /* -1 = disabled (atomic_t initialized as uint64_t -1) */
+    .json_file = {.impl = (uint64_t)-1}, /* -1 = disabled (atomic_t initialized
+                                            as uint64_t -1) */
     .level = {0},                        /* DEFAULT_LOG_LEVEL */
     .lifecycle = LIFECYCLE_INIT,
     .filename = {0},
@@ -168,7 +176,8 @@ static struct log_system_t {
 #pragma GCC diagnostic pop
 #endif
 
-/* Level strings are defined in format.c (get_level_string_padded / get_level_string) */
+/* Level strings are defined in format.c (get_level_string_padded /
+ * get_level_string) */
 
 /* ============================================================================
  * Level Strings
@@ -213,7 +222,10 @@ const char *get_level_string_padded(log_level_t level) {
   }
   // Verify length
   if (strlen(result) != 5) {
-    log_terminal_printf(STDERR_FILENO, "ERROR: get_level_string_padded() returned non-5-char string: '%s' (len=%zu)\n", result, strlen(result));
+    log_terminal_printf(STDERR_FILENO,
+                        "ERROR: get_level_string_padded() returned non-5-char "
+                        "string: '%s' (len=%zu)\n",
+                        result, strlen(result));
   }
   return result;
 }
@@ -333,7 +345,8 @@ static int truncate_at_whole_line(char *buffer, int current_len, size_t max_len)
   // If we found a newline, truncate after it
   if (truncate_pos > 0 && buffer[truncate_pos] == '\n') {
     truncate_pos++; // Include the newline
-    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound) - truncate_pos validated by max_len
+    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound) - truncate_pos
+    // validated by max_len
     buffer[truncate_pos] = '\0';
     return truncate_pos;
   }
@@ -347,9 +360,11 @@ static int truncate_at_whole_line(char *buffer, int current_len, size_t max_len)
 /**
  * @brief Validate UTF-8 in formatted message and warn if invalid
  * @param message Formatted message to validate
- * @param source Source context for warning (e.g., "leveled log message", "plain text log")
+ * @param source Source context for warning (e.g., "leveled log message", "plain
+ * text log")
  *
- * If invalid UTF-8 is detected, logs a warning with context and the corrupted data via fprintf.
+ * If invalid UTF-8 is detected, logs a warning with context and the corrupted
+ * data via fprintf.
  */
 static void validate_log_message_utf8(const char *message, const char *source) {
   if (!message || !source) {
@@ -469,7 +484,9 @@ static void rotate_log_locked(void) {
 
   int temp_file = platform_open("log_file_temp", temp_filename, O_CREAT | O_WRONLY | O_TRUNC, FILE_PERM_PRIVATE);
   if (temp_file < 0) {
-    log_warn("Failed to open temporary file descriptor for log rotation: fd=%d, path=%s", temp_file, temp_filename);
+    log_warn("Failed to open temporary file descriptor for log rotation: "
+             "fd=%d, path=%s",
+             temp_file, temp_filename);
     platform_close(read_file);
     /* Fall back to truncation */
     int fd = platform_open("log_file_write", g_log.filename, O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
@@ -586,8 +603,9 @@ void log_init(const char *filename, log_level_t level, bool force_stderr, bool u
   bool preserve_terminal_output = atomic_load_u64(&g_log.terminal_output_enabled);
 
   // Force logs to stderr if stdout is piped/redirected
-  // This prevents logs from contaminating piped/redirected output in snapshot/batch modes
-  // Per terminal.h: "force stderr when piped to prevent data corruption"
+  // This prevents logs from contaminating piped/redirected output in
+  // snapshot/batch modes Per terminal.h: "force stderr when piped to prevent
+  // data corruption"
   if (terminal_is_piped_output()) {
     atomic_store_bool(&g_log.force_stderr, true);
   }
@@ -621,7 +639,8 @@ void log_init(const char *filename, log_level_t level, bool force_stderr, bool u
       // Lock-free mmap path - writes go to mmap'd file
       asciichat_error_t mmap_result = log_mmap_init_simple(filename, 0);
       if (mmap_result == ASCIICHAT_OK) {
-        atomic_store_int(&g_log.file, -1); // No regular fd - using mmap for file output
+        atomic_store_int(&g_log.file,
+                         -1); // No regular fd - using mmap for file output
       } else {
         // Mmap failed - use stderr only (atomic writes, lock-free)
         if (preserve_terminal_output) {
@@ -666,7 +685,8 @@ void log_init(const char *filename, log_level_t level, bool force_stderr, bool u
 
   // NOTE: Color initialization happens separately via log_set_color_scheme()
   // after options are parsed. Logging works without colors until then.
-  // NOTE: Grep filter initialization happens in main.c after options_init() completes.
+  // NOTE: Grep filter initialization happens in main.c after options_init()
+  // completes.
 }
 
 void log_destroy(void) {
@@ -679,13 +699,15 @@ void log_destroy(void) {
   grep_destroy();
 
   /* Mark logging system as shutdown FIRST (state machine transition)
-   * This signals worker threads to stop logging immediately before we free memory.
-   * This prevents TOCTOU race where a worker thread could see non-NULL format pointer
-   * after we've freed it but before lifecycle_shutdown() is called. */
+   * This signals worker threads to stop logging immediately before we free
+   * memory. This prevents TOCTOU race where a worker thread could see non-NULL
+   * format pointer after we've freed it but before lifecycle_shutdown() is
+   * called. */
   lifecycle_shutdown(&g_log.lifecycle);
 
-  // Cleanup custom format structures: All worker threads have been signaled to stop by this point.
-  // Safe to free templates now without use-after-free concerns.
+  // Cleanup custom format structures: All worker threads have been signaled to
+  // stop by this point. Safe to free templates now without use-after-free
+  // concerns.
   if (g_log.format) {
     log_template_free(g_log.format);
     g_log.format = NULL;
@@ -758,7 +780,8 @@ void log_set_terminal_output(bool enabled) {
   if (enabled) {
     const options_t *opts = options_get();
     if (opts && opts->quiet) {
-      return; // Silently ignore attempts to enable terminal output when --quiet is set
+      return; // Silently ignore attempts to enable terminal output when --quiet
+              // is set
     }
   }
 
@@ -868,8 +891,9 @@ void log_truncate_if_large(void) {
 }
 
 /* Helper: Write formatted log entry to file using atomic write() syscall
- * POSIX guarantees write() is atomic for sizes <= PIPE_BUF (typically 4096 bytes)
- * Strips ANSI escape codes from the buffer before writing to ensure clean log files.
+ * POSIX guarantees write() is atomic for sizes <= PIPE_BUF (typically 4096
+ * bytes) Strips ANSI escape codes from the buffer before writing to ensure
+ * clean log files.
  */
 static void write_to_log_file_atomic(const char *buffer, int length, const char *stripped_buffer) {
   if (length <= 0 || buffer == NULL) {
@@ -885,7 +909,8 @@ static void write_to_log_file_atomic(const char *buffer, int length, const char 
     return;
   }
 
-  // Use pre-stripped buffer if available (already stripped by caller), otherwise use original
+  // Use pre-stripped buffer if available (already stripped by caller),
+  // otherwise use original
   const char *write_buf = stripped_buffer ? stripped_buffer : buffer;
   size_t write_len = stripped_buffer ? strlen(stripped_buffer) : (size_t)length;
 
@@ -908,7 +933,8 @@ static int format_log_header(char *buffer, size_t buffer_size, log_level_t level
   }
 
   /* Use log_template_apply() to generate the complete formatted output
-   * Safety: reload format immediately before use. Format is never freed to avoid TOCTOU races. */
+   * Safety: reload format immediately before use. Format is never freed to
+   * avoid TOCTOU races. */
   const log_template_t *format_check = g_log.format;
   if (!format_check) {
     /* Format not available - return minimal output */
@@ -929,7 +955,8 @@ static int format_log_header(char *buffer, size_t buffer_size, log_level_t level
  */
 
 /* Helper: Write colored log entry to terminal (lock-free)
- * Uses atomic loads for state checks, skips output if terminal is locked by another thread
+ * Uses atomic loads for state checks, skips output if terminal is locked by
+ * another thread
  */
 static _Atomic bool g_terminal_log_colors;
 
@@ -951,7 +978,8 @@ static void write_to_terminal_atomic(log_level_t level, const char *timestamp, c
   if (!presenting)
     atomic_store(&g_terminal_log_colors, use_colors);
 
-  // Format message first (needed for status screen capture even if terminal output disabled)
+  // Format message first (needed for status screen capture even if terminal
+  // output disabled)
   char msg_buffer[LOG_MSG_BUFFER_SIZE];
   va_list args_copy;
   va_copy(args_copy, args);
@@ -1001,7 +1029,8 @@ static void write_to_terminal_atomic(log_level_t level, const char *timestamp, c
   if (capture_history)
     session_log_buffer_append(g_history, colored_len > 0 ? colored_log_line : clean_msg);
 
-  // Feed log to registered session log buffer (use colored version if available, otherwise plain)
+  // Feed log to registered session log buffer (use colored version if
+  // available, otherwise plain)
   atomic_fetch_add_u64_impl(&g_session_log_readers, 1);
   session_log_buffer_t *buf = (session_log_buffer_t *)atomic_ptr_load(&g_log.session_log_buffer);
   if (buf && buf != g_history) {
@@ -1097,8 +1126,9 @@ static void output_notice(log_level_t level, const char *file, int line, const c
   if (buffer && buffer != g_history)
     session_log_buffer_append(buffer, text);
   atomic_fetch_sub_u64_impl(&g_session_log_readers, 1);
-  // Match the same uncolored template as ordinary terminal logs, including metadata.
-  // Keep the complete body for notices that span multiple file-log records.
+  // Match the same uncolored template as ordinary terminal logs, including
+  // metadata. Keep the complete body for notices that span multiple file-log
+  // records.
   size_t capacity = strlen(text) + LOG_MSG_BUFFER_SIZE + LOG_HEADER_BUFFER_SIZE;
   char *plain_log_line = SAFE_MALLOC(capacity, char *);
   char timestamp[LOG_PARSE_TIMESTAMP_BUFFER_SIZE];
@@ -1195,8 +1225,9 @@ void log_msg(log_level_t level, const char *file, int line, const char *func, co
     return;
   }
 
-  // Safety check: if main format template has been freed during shutdown, skip logging
-  // This prevents heap-use-after-free when threads call logging after log_destroy() has freed g_log.format
+  // Safety check: if main format template has been freed during shutdown, skip
+  // logging This prevents heap-use-after-free when threads call logging after
+  // log_destroy() has freed g_log.format
   if (!g_log.format) {
     return;
   }
@@ -1223,7 +1254,8 @@ void log_msg(log_level_t level, const char *file, int line, const char *func, co
 #endif
   /* =========================================================================
    * MMAP PATH: When mmap logging is active, writes go to mmap'd file
-   * ========================================================================= */
+   * =========================================================================
+   */
   bool mmap_active = log_mmap_is_active();
 
   if (mmap_active) {
@@ -1287,7 +1319,8 @@ void log_msg(log_level_t level, const char *file, int line, const char *func, co
   }
   /* =========================================================================
    * FILE I/O PATH: Lock-free using atomic write() syscalls
-   * ========================================================================= */
+   * =========================================================================
+   */
   char time_buf[LOG_TIMESTAMP_BUFFER_SIZE];
   uint64_t time_ns = time_get_realtime_ns();
   get_current_time_formatted(time_buf);
@@ -1332,13 +1365,16 @@ void log_msg(log_level_t level, const char *file, int line, const char *func, co
   const char *json_message = user_message;
   size_t user_msg_len = strlen(user_message);
 
-  // If message ends with newline and it was added automatically (not in original message)
+  // If message ends with newline and it was added automatically (not in
+  // original message)
   if (user_msg_len > 0 && user_message[user_msg_len - 1] == '\n') {
-    // The newline was added automatically if the message part didn't end with one
-    // before we added it on line 1067. We can check this by looking at msg_len - 1
-    // If msg_len >= header_len + 2, then msg_len - 2 would be the char before the newline
+    // The newline was added automatically if the message part didn't end with
+    // one before we added it on line 1067. We can check this by looking at
+    // msg_len - 1 If msg_len >= header_len + 2, then msg_len - 2 would be the
+    // char before the newline
     int msg_content_len = msg_len - header_len;
-    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound) - msg_content_len > 1 bounds check above
+    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound) - msg_content_len > 1
+    // bounds check above
     if (msg_content_len > 1 && log_buffer[msg_len - 2] != '\n') {
       // Newline was added automatically - strip it for JSON
       if (user_msg_len - 1 < sizeof(json_message_buf)) {
@@ -1358,7 +1394,8 @@ void log_msg(log_level_t level, const char *file, int line, const char *func, co
     session_log_buffer_append(g_history, log_buffer);
     // Output JSON to the JSON file descriptor
     log_json_write(json_fd, level, time_ns, file, line, func, json_message);
-    // Also output JSON to console using unified routing logic, respecting quiet flag
+    // Also output JSON to console using unified routing logic, respecting quiet
+    // flag
     if (atomic_load_u64(&g_log.terminal_output_enabled)) {
       int console_fd = terminal_choose_log_fd(level);
       log_json_write(console_fd, level, time_ns, file, line, func, json_message);
@@ -1366,7 +1403,8 @@ void log_msg(log_level_t level, const char *file, int line, const char *func, co
   } else {
     // Text format: output to file and terminal
     // No heap allocation - use log_buffer directly
-    // Write to file (atomic write syscall) - use original buffer (with ANSI codes)
+    // Write to file (atomic write syscall) - use original buffer (with ANSI
+    // codes)
     int file_fd = (int)atomic_load_u64(&g_log.file);
     if (file_fd >= 0 && file_fd != STDERR_FILENO) {
       write_to_log_file_atomic(log_buffer, msg_len, NULL);
@@ -1546,7 +1584,8 @@ void log_plain_msg(const char *fmt, ...) {
     }
   }
 
-  // Preserve diagnostics in the log file during shutdown without repainting the terminal.
+  // Preserve diagnostics in the log file during shutdown without repainting the
+  // terminal.
   if (shutdown_is_requested())
     return;
 
@@ -1838,12 +1877,14 @@ asciichat_error_t log_net_message(struct acip_transport *transport, log_level_t 
 
 /* ============================================================================
  * Color Helper Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /* Initialize terminal capabilities if not already done */
 static void init_terminal_capabilities(void) {
-  // Guard against recursion - this can be called indirectly via log_get_color_array()
-  // from detect_terminal_capabilities() which uses logging
+  // Guard against recursion - this can be called indirectly via
+  // log_get_color_array() from detect_terminal_capabilities() which uses
+  // logging
   if (g_log.terminal_caps_detecting) {
     return;
   }
@@ -1874,23 +1915,28 @@ void log_redetect_terminal_capabilities(void) {
     return;
   }
 
-  // Detect if not initialized, or if we're using defaults (not reliably detected)
-  // This ensures we get proper detection after logging is ready, replacing any defaults
-  // Once we have reliable detection, never re-detect to keep colors consistent
+  // Detect if not initialized, or if we're using defaults (not reliably
+  // detected) This ensures we get proper detection after logging is ready,
+  // replacing any defaults Once we have reliable detection, never re-detect to
+  // keep colors consistent
   if (!g_log.terminal_caps_initialized || !g_log.terminal_caps.detection_reliable) {
     g_log.terminal_caps_detecting = true;
     detect_terminal_capabilities_into(options_terminal_settings(), &g_log.terminal_caps);
     g_log.terminal_caps_detecting = false;
     g_log.terminal_caps_initialized = true;
 
-    // Now log the capabilities AFTER colors are set, so this log uses the correct colors
-    log_debug("Terminal capabilities: color_level=%d, capabilities=0x%x, utf8=%s, fps=%d", g_log.terminal_caps.color_level, g_log.terminal_caps.capabilities,
-              g_log.terminal_caps.utf8_support ? "yes" : "no", g_log.terminal_caps.desired_fps);
+    // Now log the capabilities AFTER colors are set, so this log uses the
+    // correct colors
+    log_debug("Terminal capabilities: color_level=%d, capabilities=0x%x, "
+              "utf8=%s, fps=%d",
+              g_log.terminal_caps.color_level, g_log.terminal_caps.capabilities, g_log.terminal_caps.utf8_support ? "yes" : "no", g_log.terminal_caps.desired_fps);
 
-    // Now that we've detected once with reliable results, keep these colors consistent for all future logs
+    // Now that we've detected once with reliable results, keep these colors
+    // consistent for all future logs
   } else {
   }
-  // Once initialized with reliable detection, never re-detect to keep colors consistent
+  // Once initialized with reliable detection, never re-detect to keep colors
+  // consistent
 }
 
 /* Get the appropriate color array based on terminal capabilities */
@@ -1947,7 +1993,8 @@ const char *log_level_color_for_output(log_color_t color, bool enabled) {
 
 /* ============================================================================
  * Color Scheme Management
- * ============================================================================ */
+ * ============================================================================
+ */
 
 void log_init_colors(void) {
   if (g_log.terminal_caps_detecting || !lifecycle_is_initialized(&g_log.lifecycle))
@@ -1961,7 +2008,8 @@ void log_set_color_scheme(const color_scheme_t *scheme) {
 
 /* ============================================================================
  * Lock-Free MMAP Logging Integration
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t log_enable_mmap(const char *log_path) {
   return log_enable_mmap_sized(log_path, 0); /* Use default size */
@@ -1991,7 +2039,8 @@ void log_disable_mmap(void) {
 
 /* ============================================================================
  * Shutdown Logging Control
- * ============================================================================ */
+ * ============================================================================
+ */
 
 void log_shutdown_begin(void) {
   if (g_log.shutdown_in_progress) {
@@ -2024,7 +2073,8 @@ void log_cleanup_colors(void) {}
 
 /* ============================================================================
  * Session Log Buffer Registration
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Register a session log buffer with the logger
@@ -2054,8 +2104,9 @@ void log_clear_session_log_buffer(void) {
 /**
  * @brief Get the currently registered session log buffer
  *
- * Returns the buffer that was previously registered with log_set_session_log_buffer().
- * Returns NULL if no buffer is currently registered.
+ * Returns the buffer that was previously registered with
+ * log_set_session_log_buffer(). Returns NULL if no buffer is currently
+ * registered.
  */
 session_log_buffer_t *log_get_session_log_buffer(void) {
   return (session_log_buffer_t *)atomic_ptr_load(&g_log.session_log_buffer);
@@ -2063,13 +2114,15 @@ session_log_buffer_t *log_get_session_log_buffer(void) {
 
 /* ============================================================================
  * Log Recoloring for Plain Text Entries
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Recolor a plain (non-colored) log line with proper ANSI codes
  *
- * Parses plain log format: [TIMESTAMP] [LEVEL] [tid:THREAD_ID] FILE:LINE in FUNC(): MESSAGE
- * And recolors it with appropriate ANSI codes matching the colored format.
+ * Parses plain log format: [TIMESTAMP] [LEVEL] [tid:THREAD_ID] FILE:LINE in
+ * FUNC(): MESSAGE And recolors it with appropriate ANSI codes matching the
+ * colored format.
  */
 size_t log_recolor_plain_entry(const char *plain_line, char *colored_buf, size_t buf_size) {
   if (!plain_line || !colored_buf || buf_size < 128) {
@@ -2079,7 +2132,8 @@ size_t log_recolor_plain_entry(const char *plain_line, char *colored_buf, size_t
   static char work_buffer[LOG_MSG_BUFFER_SIZE + 1024];
 
   // Parse format FIRST, regardless of color availability
-  // Parse format: [TIMESTAMP] [LEVEL] [tid:THREAD_ID] FILE:LINE in FUNC(): MESSAGE
+  // Parse format: [TIMESTAMP] [LEVEL] [tid:THREAD_ID] FILE:LINE in FUNC():
+  // MESSAGE
   const char *p = plain_line;
 
   // Extract timestamp [TIMESTAMP]
@@ -2089,8 +2143,9 @@ size_t log_recolor_plain_entry(const char *plain_line, char *colored_buf, size_t
   p++;
   const char *timestamp_start = p;
 
-  // Find the closing ] for timestamp - look for pattern that ends with proper timestamp format
-  // Valid timestamp: HH:MM:SS.UUUUUU (time with microseconds, no date)
+  // Find the closing ] for timestamp - look for pattern that ends with proper
+  // timestamp format Valid timestamp: HH:MM:SS.UUUUUU (time with microseconds,
+  // no date)
   while (*p && *p != ']') {
     p++;
   }
@@ -2211,7 +2266,8 @@ size_t log_recolor_plain_entry(const char *plain_line, char *colored_buf, size_t
     p++;
   }
 
-  // Try to find "in " - if not found, might still be valid, just harder to parse
+  // Try to find "in " - if not found, might still be valid, just harder to
+  // parse
   if (strncmp(p, "in ", 3) == 0) {
     p += 3; // Skip "in "
   } else if (*p == 'i' && *(p + 1) == 'n' && (*(p + 2) == ' ' || *(p + 2) == '\t')) {
@@ -2326,7 +2382,8 @@ void log_console_impl(log_level_t level, const char *file, int line, const char 
     return;
   }
 
-  // Presentation owns terminal output, but never changes the caller's logging preference.
+  // Presentation owns terminal output, but never changes the caller's logging
+  // preference.
   if (ui_controller_is_presenting() && (ui_controller_is_owner() || platform_isatty(fd))) {
     return;
   }
@@ -2350,7 +2407,8 @@ void log_console_impl(log_level_t level, const char *file, int line, const char 
 
 /**
  * @brief Get the current log format template
- * @return Opaque pointer to the current log format template (may be NULL if not set)
+ * @return Opaque pointer to the current log format template (may be NULL if not
+ * set)
  *
  * Returns the compiled log format template used by the logging system.
  * This is used by platform code (e.g., backtrace formatting) to format

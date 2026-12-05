@@ -1,10 +1,10 @@
 /** Isolated before/after renderer benchmark. CSV goes to stdout. */
 #include <ascii-chat/common.h>
-#include <libplatform/system.h>
+#include <ascii-chat/util/time.h>
+#include <ascii-chat/video/ascii/common.h>
 #include <ascii-chat/video/ascii/scalar/foreground.h>
 #include <ascii-chat/video/ascii/simd/dispatch.h>
-#include <ascii-chat/video/ascii/common.h>
-#include <ascii-chat/util/time.h>
+#include <libplatform/system.h>
 #if SIMD_SUPPORT_SSE2
 #include <ascii-chat/video/ascii/sse2.h>
 #endif
@@ -38,9 +38,11 @@ void *__wrap_realloc(void *ptr, size_t size) {
   return __real_realloc(ptr, size);
 }
 
-static char *scalar(const image_t *image, bool background, bool indexed, const char *palette) {
+static char *scalar(const image_t *image, bool background, bool indexed,
+                    const char *palette) {
   (void)background;
-  return indexed ? image_print_256color(image, palette) : image_print_color(image, palette);
+  return indexed ? image_print_256color(image, palette)
+                 : image_print_color(image, palette);
 }
 static const struct {
   const char *name;
@@ -66,7 +68,8 @@ static const struct {
 };
 
 int main(int argc, char **argv) {
-  // The scalar wrappers dispatch at runtime; ISA rows call their implementations directly.
+  // The scalar wrappers dispatch at runtime; ISA rows call their
+  // implementations directly.
   if (platform_setenv("ASCII_CHAT_SIMD", "scalar") != 0)
     return 1;
   if (simd_backend()->required_features != 0)
@@ -76,7 +79,8 @@ int main(int argc, char **argv) {
   rgb_pixel_t pixels[WIDTH * HEIGHT];
   image_t image = {.w = WIDTH, .h = HEIGHT, .pixels = pixels};
   uint32_t features = platform_cpu_features();
-  printf("backend,pattern,color,ns_per_frame,allocations_per_frame,bytes_per_frame\n");
+  printf("backend,pattern,color,ns_per_frame,allocations_per_frame,bytes_per_"
+         "frame\n");
   for (size_t b = 0; b < sizeof(variants) / sizeof(variants[0]); ++b) {
     if ((features & variants[b].feature) != variants[b].feature)
       continue;
@@ -85,7 +89,8 @@ int main(int argc, char **argv) {
     for (int pattern = 0; pattern < 2; ++pattern) {
       for (size_t i = 0; i < WIDTH * HEIGHT; ++i) {
         size_t value = pattern ? i : i / 40;
-        pixels[i] = (rgb_pixel_t){(uint8_t)(value * 37), (uint8_t)(value * 71), (uint8_t)(value * 13)};
+        pixels[i] = (rgb_pixel_t){(uint8_t)(value * 37), (uint8_t)(value * 71),
+                                  (uint8_t)(value * 13)};
       }
       for (int indexed = 0; indexed < 2; ++indexed) {
         // Warm shared palette and color caches before counting allocations.
@@ -102,8 +107,10 @@ int main(int argc, char **argv) {
           SAFE_FREE(out);
         }
         uint64_t elapsed = time_get_ns() - start;
-        printf("%s,%s,%s,%llu,%.2f,%zu\n", variants[b].name, pattern ? "noise" : "runs", indexed ? "256" : "truecolor", (unsigned long long)(elapsed / FRAMES), (double)allocations / FRAMES,
-               bytes / FRAMES);
+        printf("%s,%s,%s,%llu,%.2f,%zu\n", variants[b].name,
+               pattern ? "noise" : "runs", indexed ? "256" : "truecolor",
+               (unsigned long long)(elapsed / FRAMES),
+               (double)allocations / FRAMES, bytes / FRAMES);
       }
     }
   }

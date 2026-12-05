@@ -1,10 +1,10 @@
-#include <recast/defer.h>
 #include <ascii-chat/crypto/record.h>
+#include <recast/defer.h>
 
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/util/endian.h>
-#include <string.h>
 #include <sodium.h>
+#include <string.h>
 
 #define CRYPTO_RECORD_PREFIX_SIZE 24
 #define CRYPTO_RECORD_EPOCH_SIZE 8

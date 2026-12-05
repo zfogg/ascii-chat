@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>build(3)</title>
   </head>
@@ -73,8 +73,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F528; Compile human-readable code into machine-executable code
@@ -140,8 +139,7 @@ sudo cmake --install build</pre>
       <section class="Sh">
         <h1 class="Sh" id="Compilation_Philosophy">
           <a class="permalink" href="#Compilation_Philosophy"
-            >Compilation Philosophy</a
-          >
+          >Compilation Philosophy</a>
         </h1>
         <p class="Pp">
           ascii-chat has a few goals to satisfy, and the build system reflects
@@ -150,8 +148,7 @@ sudo cmake --install build</pre>
         <section class="Ss">
           <h2 class="Ss" id="Development_Builds_(Dynamic)">
             <a class="permalink" href="#Development_Builds_(Dynamic)"
-              >Development Builds (Dynamic)</a
-            >
+            >Development Builds (Dynamic)</a>
           </h2>
           <p class="Pp">
             First, I need to actually <i>develop</i> ascii-chat for it to exist.
@@ -179,8 +176,7 @@ sudo cmake --install build</pre>
         <section class="Ss">
           <h2 class="Ss" id="The_Library_(libasciichat)">
             <a class="permalink" href="#The_Library_(libasciichat)"
-              >The Library (libasciichat)</a
-            >
+            >The Library (libasciichat)</a>
           </h2>
           <p class="Pp">
             I'm proud of libasciichat and made it available for others to use.
@@ -207,8 +203,7 @@ sudo cmake --install build</pre>
             <a
               class="permalink"
               href="#Static_Releases_(Portability_is_Awesome)"
-              >Static Releases (Portability is Awesome)</a
-            >
+            >Static Releases (Portability is Awesome)</a>
           </h2>
           <p class="Pp">
             Static linking follows the same philosophy as musl and many
@@ -273,8 +268,7 @@ sudo cmake --install build</pre>
         <section class="Ss">
           <h2 class="Ss" id="Release_Distribution">
             <a class="permalink" href="#Release_Distribution"
-              >Release Distribution</a
-            >
+            >Release Distribution</a>
           </h2>
           <p class="Pp">
             <b>Download binaries</b>: Grab ascii-chat from the GitHub Releases
@@ -313,8 +307,7 @@ sudo cmake --install build</pre>
       <section class="Sh">
         <h1 class="Sh" id="Build_Tool_Requirements">
           <a class="permalink" href="#Build_Tool_Requirements"
-            >Build Tool Requirements</a
-          >
+          >Build Tool Requirements</a>
         </h1>
         <p class="Pp">
           This section documents tools needed to build ascii-chat. For library
@@ -373,8 +366,7 @@ sudo cmake --install build</pre>
         <section class="Ss">
           <h2 class="Ss" id="Optional_Build_Tools">
             <a class="permalink" href="#Optional_Build_Tools"
-              >Optional Build Tools</a
-            >
+            >Optional Build Tools</a>
           </h2>
           <p class="Pp">
             These tools improve the build experience but aren't required:
@@ -403,8 +395,7 @@ sudo cmake --install build</pre>
         <section class="Ss">
           <h2 class="Ss" id="Build_Type_Additions">
             <a class="permalink" href="#Build_Type_Additions"
-              >Build Type Additions</a
-            >
+            >Build Type Additions</a>
           </h2>
           <p class="Pp">
             All build types share the same required tools. Each type adds
@@ -433,8 +424,7 @@ sudo cmake --install build</pre>
         <section class="Ss">
           <h2 class="Ss" id="Package_Generators">
             <a class="permalink" href="#Package_Generators"
-              >Package Generators</a
-            >
+            >Package Generators</a>
           </h2>
           <p class="Pp">
             CPack auto-detects available package generators. All are optional:
@@ -450,8 +440,7 @@ sudo cmake --install build</pre>
         <section class="Ss">
           <h2 class="Ss" id="Verifying_Your_Setup">
             <a class="permalink" href="#Verifying_Your_Setup"
-              >Verifying Your Setup</a
-            >
+            >Verifying Your Setup</a>
           </h2>
           <p class="Pp">Quick check that all required tools are available:</p>
           <p class="Pp"></p>
@@ -471,8 +460,7 @@ llvm-ar --version &amp;&amp; llvm-ranlib --version</pre>
         <section class="Ss">
           <h2 class="Ss" id="Building_Documentation">
             <a class="permalink" href="#Building_Documentation"
-              >Building Documentation</a
-            >
+            >Building Documentation</a>
           </h2>
           <pre>
 # Build docs (requires doxygen)
@@ -533,8 +521,7 @@ $env:ASAN_SYMBOLIZER_PATH = &quot;$llvmBin/llvm-symbolizer.exe&quot;
         <section class="Ss">
           <h2 class="Ss" id="Modular_Architecture">
             <a class="permalink" href="#Modular_Architecture"
-              >Modular Architecture</a
-            >
+            >Modular Architecture</a>
           </h2>
           <p class="Pp">
             The main CMakeLists.txt is organized as a modular system, with each
@@ -682,8 +669,7 @@ $env:ASAN_SYMBOLIZER_PATH = &quot;$llvmBin/llvm-symbolizer.exe&quot;
       <section class="Sh">
         <h1 class="Sh" id="CMake_Presets_(Preferred)">
           <a class="permalink" href="#CMake_Presets_(Preferred)"
-            >CMake Presets (Preferred)</a
-          >
+          >CMake Presets (Preferred)</a>
         </h1>
         <p class="Pp">
           CMake Presets are the <b>preferred way to configure builds</b>. They
@@ -704,16 +690,18 @@ cmake --build --preset coverage   # Code coverage analysis</pre>
             <a class="permalink" href="#Available_Presets">Available Presets</a>
           </h2>
           <p class="Pp">
-            Preset Build Type Use Case default / <b>Debug</b
-            ><b> Debug Bug hunting with sanitizers </b>debug-musl<b>
-              Debug Static musl debug (Linux only) </b
-            >dev<b> Dev Fast daily development </b>release<b>
-              Release Production builds (static on Linux/Windows) </b
-            >release-musl<b> Release Force musl static (Linux only) </b
-            >relwithdebinfo<b> RelWithDebInfo Optimized with debug symbols </b
-            >coverage<b>
-              Debug + Coverage Debug build with coverage instrumentation</b
-            >
+            Preset Build Type Use Case default / <b>Debug</b><b>
+              Debug Bug hunting with sanitizers
+            </b>debug-musl<b>
+              Debug Static musl debug (Linux only)
+            </b>dev<b> Dev Fast daily development </b>release<b>
+              Release Production builds (static on Linux/Windows)
+            </b>release-musl<b>
+              Release Force musl static (Linux only)
+            </b>relwithdebinfo<b>
+              RelWithDebInfo Optimized with debug symbols
+            </b>coverage<b>
+              Debug + Coverage Debug build with coverage instrumentation</b>
           </p>
         </section>
         <section class="Ss">
@@ -1002,8 +990,7 @@ cmake --build build
         <section class="Ss">
           <h2 class="Ss" id="RelWithDebInfo_Build">
             <a class="permalink" href="#RelWithDebInfo_Build"
-              >RelWithDebInfo Build</a
-            >
+            >RelWithDebInfo Build</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: Optimized build with debug symbols for debugging
@@ -1038,8 +1025,8 @@ cmake --build build
             <li>Debug symbols included but not stripped</li>
             <li>Can be stripped later: strip build/bin/ascii-chat</li>
             <li>
-              Separate debug info can be generated (Linux: .<b>Debug</b
-              ><b> file)</b>
+              Separate debug info can be generated (Linux: .<b>Debug</b><b>
+                file)</b>
             </li>
           </ul>
           <p class="Pp"><b>Windows PDB Files</b>:</p>
@@ -1054,8 +1041,7 @@ cmake --build build
         <section class="Ss">
           <h2 class="Ss" id="Coverage_Instrumentation_(Option)">
             <a class="permalink" href="#Coverage_Instrumentation_(Option)"
-              >Coverage Instrumentation (Option)</a
-            >
+            >Coverage Instrumentation (Option)</a>
           </h2>
           <p class="Pp"><b>Purpose</b>: Code coverage analysis</p>
           <p class="Pp"></p>
@@ -1126,8 +1112,7 @@ cmake --build build
       <section class="Sh">
         <h1 class="Sh" id="CMake_Configuration_Options">
           <a class="permalink" href="#CMake_Configuration_Options"
-            >CMake Configuration Options</a
-          >
+          >CMake Configuration Options</a>
         </h1>
         <p class="Pp">
           This section documents all CMake cache variables and options that
@@ -1137,8 +1122,7 @@ cmake --build build
         <section class="Ss">
           <h2 class="Ss" id="Core_Build_Options">
             <a class="permalink" href="#Core_Build_Options"
-              >Core Build Options</a
-            >
+            >Core Build Options</a>
           </h2>
           <p class="Pp"><b>Build Type and Testing</b>:</p>
           <p class="Pp"></p>
@@ -1153,8 +1137,7 @@ cmake --build build
         <section class="Ss">
           <h2 class="Ss" id="Memory_Allocator_Options">
             <a class="permalink" href="#Memory_Allocator_Options"
-              >Memory Allocator Options</a
-            >
+            >Memory Allocator Options</a>
           </h2>
           <p class="Pp">
             Option Type Default Description USE_MIMALLOC BOOL Auto Enable
@@ -1164,8 +1147,7 @@ cmake --build build
         <section class="Ss">
           <h2 class="Ss" id="C_Library_Options_(Linux_Only)">
             <a class="permalink" href="#C_Library_Options_(Linux_Only)"
-              >C Library Options (Linux Only)</a
-            >
+            >C Library Options (Linux Only)</a>
           </h2>
           <p class="Pp">
             Option Type Default Description USE_MUSL BOOL Auto Use musl libc for
@@ -1175,8 +1157,7 @@ cmake --build build
         <section class="Ss">
           <h2 class="Ss" id="Tooling_and_Instrumentation_Options">
             <a class="permalink" href="#Tooling_and_Instrumentation_Options"
-              >Tooling and Instrumentation Options</a
-            >
+            >Tooling and Instrumentation Options</a>
           </h2>
           <p class="Pp">
             These options enable source-to-source transformations using Clang
@@ -1196,18 +1177,16 @@ cmake --build build
           <p class="Pp"></p>
           <p class="Pp">
             <b>Note</b>: Defer transformation is <b>automatic</b> when source
-            files contain <b>defer()</b
-            ><b>
+            files contain <b>defer()</b><b>
               calls. There is no option to enable/disable it - the build system
-              detects </b
-            ><b>defer()</b><b> usage automatically.</b>
+              detects
+            </b><b>defer()</b><b> usage automatically.</b>
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Panic_Instrumentation_(Crash_Debugging)">
             <a class="permalink" href="#Panic_Instrumentation_(Crash_Debugging)"
-              >Panic Instrumentation (Crash Debugging)</a
-            >
+            >Panic Instrumentation (Crash Debugging)</a>
           </h2>
           <p class="Pp">
             Panic instrumentation enables per-statement logging for debugging
@@ -1235,8 +1214,7 @@ tail -n1 /tmp/crash-logs/ascii-instr-*.log</pre>
         <section class="Ss">
           <h2 class="Ss" id="Defer_Transformation_(Automatic)">
             <a class="permalink" href="#Defer_Transformation_(Automatic)"
-              >Defer Transformation (Automatic)</a
-            >
+            >Defer Transformation (Automatic)</a>
           </h2>
           <p class="Pp"><b>Defer Transformation</b>:</p>
           <ul class="Bl-bullet">
@@ -1245,8 +1223,8 @@ tail -n1 /tmp/crash-logs/ascii-instr-*.log</pre>
             </li>
             <li>Automatically runs cleanup code at function exit</li>
             <li>
-              <b>Automatic</b>: Enabled when source files contain <b>defer()</b
-              ><b> - no option needed</b>
+              <b>Automatic</b>: Enabled when source files contain <b
+              >defer()</b><b> - no option needed</b>
             </li>
             <li>Outputs transformed sources to build/defer_transformed/</li>
             <li>See <b>Defer Statements</b> for detailed documentation</li>
@@ -1269,8 +1247,7 @@ cmake -B build -DASCIICHAT_BUILD_WITH_PANIC=ON \
         <section class="Ss">
           <h2 class="Ss" id="Compiler_and_Build_Options">
             <a class="permalink" href="#Compiler_and_Build_Options"
-              >Compiler and Build Options</a
-            >
+            >Compiler and Build Options</a>
           </h2>
           <p class="Pp">
             Option Type Default Description USE_CCACHE BOOL ON Enable ccache
@@ -1284,8 +1261,7 @@ cmake -B build -DASCIICHAT_BUILD_WITH_PANIC=ON \
         <section class="Ss">
           <h2 class="Ss" id="Release_Build_Options">
             <a class="permalink" href="#Release_Build_Options"
-              >Release Build Options</a
-            >
+            >Release Build Options</a>
           </h2>
           <p class="Pp">These options control Release build behavior:</p>
           <p class="Pp"></p>
@@ -1304,8 +1280,7 @@ cmake -B build -DASCIICHAT_BUILD_WITH_PANIC=ON \
         <section class="Ss">
           <h2 class="Ss" id="Packaging_and_Installation_Options">
             <a class="permalink" href="#Packaging_and_Installation_Options"
-              >Packaging and Installation Options</a
-            >
+            >Packaging and Installation Options</a>
           </h2>
           <p class="Pp">
             Option Type Default Description USE_CPACK BOOL ON Enable CPack
@@ -1326,8 +1301,7 @@ cmake -B build -DASCIICHAT_BUILD_WITH_PANIC=ON \
         <section class="Ss">
           <h2 class="Ss" id="Dependency_Cache_Options">
             <a class="permalink" href="#Dependency_Cache_Options"
-              >Dependency Cache Options</a
-            >
+            >Dependency Cache Options</a>
           </h2>
           <p class="Pp">
             Option Type Default Description ASCIICHAT_DEPS_CACHE_ROOT PATH
@@ -1396,8 +1370,7 @@ cmake -B build -DASCIICHAT_DEPS_CACHE_ROOT=/path/to/cache</pre>
         <section class="Ss">
           <h2 class="Ss" id="Compiler_Cache_(ccache)">
             <a class="permalink" href="#Compiler_Cache_(ccache)"
-              >Compiler Cache (ccache)</a
-            >
+            >Compiler Cache (ccache)</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: Cache compilation results to speed up rebuilds
@@ -1444,8 +1417,7 @@ cmake -B build -DCMAKE_BUILD_TYPE=Debug
         <section class="Ss">
           <h2 class="Ss" id="Dependency_Cache_(">
             <a class="permalink" href="#Dependency_Cache_("
-              >Dependency Cache (.deps-cache/)</a
-            >
+            >Dependency Cache (.deps-cache/)</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: Cache built dependencies to survive build/ directory
@@ -1506,8 +1478,8 @@ rm -rf build &amp;&amp; cmake -B build -DCMAKE_BUILD_TYPE=Debug
           <p class="Pp"><b>Benefits</b>:</p>
           <ul class="Bl-bullet">
             <li>
-              Dependencies survive rm -rf <b>Build System</b
-              ><b> (3-4x faster clean rebuilds)</b>
+              Dependencies survive rm -rf <b>Build System</b><b>
+                (3-4x faster clean rebuilds)</b>
             </li>
             <li>
               Separate caches per build type (Debug vs Release optimizations)
@@ -1521,8 +1493,7 @@ rm -rf build &amp;&amp; cmake -B build -DCMAKE_BUILD_TYPE=Debug
         <section class="Ss">
           <h2 class="Ss" id="musl_Dependency_Cache">
             <a class="permalink" href="#musl_Dependency_Cache"
-              >musl Dependency Cache</a
-            >
+            >musl Dependency Cache</a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: Cache statically built dependencies for musl builds
@@ -1574,8 +1545,7 @@ rm -rf build &amp;&amp; cmake -B build -DCMAKE_BUILD_TYPE=Debug
       <section class="Sh">
         <h1 class="Sh" id="Windows_Build_Script">
           <a class="permalink" href="#Windows_Build_Script"
-            >Windows Build Script</a
-          >
+          >Windows Build Script</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Script_Overview">
@@ -1657,14 +1627,12 @@ rm -rf build &amp;&amp; cmake -B build -DCMAKE_BUILD_TYPE=Debug
       <section class="Sh">
         <h1 class="Sh" id="Installation_and_Packaging">
           <a class="permalink" href="#Installation_and_Packaging"
-            >Installation and Packaging</a
-          >
+          >Installation and Packaging</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Installation_Overview">
             <a class="permalink" href="#Installation_Overview"
-              >Installation Overview</a
-            >
+            >Installation Overview</a>
           </h2>
           <p class="Pp">
             The Install.cmake module configures installation rules and CPack
@@ -1692,8 +1660,7 @@ rm -rf build &amp;&amp; cmake -B build -DCMAKE_BUILD_TYPE=Debug
         <section class="Ss">
           <h2 class="Ss" id="Basic_Installation">
             <a class="permalink" href="#Basic_Installation"
-              >Basic Installation</a
-            >
+            >Basic Installation</a>
           </h2>
           <p class="Pp"><b>Standard Installation</b>:</p>
           <p class="Pp"></p>
@@ -1719,8 +1686,7 @@ cmake --install build
         <section class="Ss">
           <h2 class="Ss" id="Manpage_Installation">
             <a class="permalink" href="#Manpage_Installation"
-              >Manpage Installation</a
-            >
+            >Manpage Installation</a>
           </h2>
           <p class="Pp">
             Manpages are automatically generated by Doxygen and installed if
@@ -1745,8 +1711,7 @@ cmake --install build
         <section class="Ss">
           <h2 class="Ss" id="CPack_Package_Generation">
             <a class="permalink" href="#CPack_Package_Generation"
-              >CPack Package Generation</a
-            >
+            >CPack Package Generation</a>
           </h2>
           <p class="Pp">
             CPack is configured to generate platform-specific packages for
@@ -1830,8 +1795,7 @@ cmake --build build --target package_source
         <section class="Ss">
           <h2 class="Ss" id="Installation_Configuration">
             <a class="permalink" href="#Installation_Configuration"
-              >Installation Configuration</a
-            >
+            >Installation Configuration</a>
           </h2>
           <p class="Pp"><b>Installation Paths</b>:</p>
           <ul class="Bl-bullet">

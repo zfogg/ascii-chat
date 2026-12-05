@@ -18,7 +18,7 @@
     <link href="$relpath^tabs.css" rel="stylesheet" type="text/css" />
     <!--BEGIN FULL_SIDEBAR-->
     <script type="text/javascript">
-      var page_layout = 1;
+    var page_layout = 1;
     </script>
     <!--END FULL_SIDEBAR-->
     <script type="text/javascript" src="$relpath^jquery.js"></script>
@@ -48,70 +48,70 @@
       src="$relpath^doxygen-awesome-interactive-toc.js"
     ></script>
     <script type="text/javascript">
-      // Doxygen 1.18 no longer emits jquery.js, while the upstream toggle
-      // still uses its ready/resize wrapper. Initialize the same control with
-      // native DOM events so the theme switch remains usable.
-      document.addEventListener("DOMContentLoaded", function () {
-        function addThemeToggle() {
-          var searchBox = document.getElementById("MSearchBox");
-          if (
-            !searchBox ||
-            document.querySelector("doxygen-awesome-dark-mode-toggle")
-          ) {
-            return;
-          }
-          var toggleButton = document.createElement(
-            "doxygen-awesome-dark-mode-toggle",
-          );
-          toggleButton.title = DoxygenAwesomeDarkModeToggle.title;
-          toggleButton.updateIcon();
-          searchBox.parentNode.appendChild(toggleButton);
+    // Doxygen 1.18 no longer emits jquery.js, while the upstream toggle
+    // still uses its ready/resize wrapper. Initialize the same control with
+    // native DOM events so the theme switch remains usable.
+    document.addEventListener("DOMContentLoaded", function() {
+      function addThemeToggle() {
+        var searchBox = document.getElementById("MSearchBox");
+        if (
+          !searchBox
+          || document.querySelector("doxygen-awesome-dark-mode-toggle")
+        ) {
+          return;
         }
-        addThemeToggle();
-        window.addEventListener("resize", addThemeToggle);
-      });
-      DoxygenAwesomeFragmentCopyButton.init();
-      DoxygenAwesomeParagraphLink.init();
-      DoxygenAwesomeInteractiveToc.init();
+        var toggleButton = document.createElement(
+          "doxygen-awesome-dark-mode-toggle",
+        );
+        toggleButton.title = DoxygenAwesomeDarkModeToggle.title;
+        toggleButton.updateIcon();
+        searchBox.parentNode.appendChild(toggleButton);
+      }
+      addThemeToggle();
+      window.addEventListener("resize", addThemeToggle);
+    });
+    DoxygenAwesomeFragmentCopyButton.init();
+    DoxygenAwesomeParagraphLink.init();
+    DoxygenAwesomeInteractiveToc.init();
 
-      // Doxygen includes custom user tabs in menudata.js, but not in the
-      // sidebar-only nav tree. Keep the curated Topic Categories index at the
-      // root of the sidebar alongside Topics, Files, and Examples.
-      document.addEventListener("DOMContentLoaded", function () {
-        function addTopicCategories() {
-          var nav = document.querySelector("#nav-tree-contents ul");
-          if (
-            !nav ||
-            nav.querySelector('a[href="group__topic__categories.html"]')
-          ) {
-            return !!nav;
-          }
-
-          var topics = nav.querySelector('a[href="topics.html"]');
-          if (!topics) {
-            return false;
-          }
-
-          var item = document.createElement("li");
-          item.className = topics.parentElement.parentElement.className;
-          item.innerHTML =
-            '<a class="el" href="group__topic__categories.html">Topic Categories</a>';
-          topics.parentElement.parentElement.insertAdjacentElement(
-            "afterend",
-            item,
-          );
-          return true;
+    // Doxygen includes custom user tabs in menudata.js, but not in the
+    // sidebar-only nav tree. Keep the curated Topic Categories index at the
+    // root of the sidebar alongside Topics, Files, and Examples.
+    document.addEventListener("DOMContentLoaded", function() {
+      function addTopicCategories() {
+        var nav = document.querySelector("#nav-tree-contents ul");
+        if (
+          !nav
+          || nav.querySelector("a[href=\"group__topic__categories.html\"]")
+        ) {
+          return !!nav;
         }
 
-        if (!addTopicCategories()) {
-          var observer = new MutationObserver(function () {
-            if (addTopicCategories()) {
-              observer.disconnect();
-            }
-          });
-          observer.observe(document.body, { childList: true, subtree: true });
+        var topics = nav.querySelector("a[href=\"topics.html\"]");
+        if (!topics) {
+          return false;
         }
-      });
+
+        var item = document.createElement("li");
+        item.className = topics.parentElement.parentElement.className;
+        item.innerHTML =
+          "<a class=\"el\" href=\"group__topic__categories.html\">Topic Categories</a>";
+        topics.parentElement.parentElement.insertAdjacentElement(
+          "afterend",
+          item,
+        );
+        return true;
+      }
+
+      if (!addTopicCategories()) {
+        var observer = new MutationObserver(function() {
+          if (addTopicCategories()) {
+            observer.disconnect();
+          }
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+      }
+    });
     </script>
   </head>
   <body>

@@ -1,39 +1,40 @@
 /**
  * @file crypto/known_hosts.c
  * @ingroup crypto
- * @brief 📜 SSH known_hosts file parser for host key verification and trust management
+ * @brief 📜 SSH known_hosts file parser for host key verification and trust
+ * management
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define CRYPTO_KNOWN_HOSTS_ESCAPED_IP_WITH_PORT_BUFFER_SIZE 128
 #define CRYPTO_KNOWN_HOSTS_QUESTION_BUFFER_SIZE 2048
 
-#include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/tui/controller.h>
 #include <ascii-chat/crypto/key_identity/display.h>
 #include <ascii-chat/crypto/key_identity/keymask.h>
+#include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/notice.h>
 
-#include <stdio.h>
-#include <string.h>
-#include <stdlib.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
-#include <ascii-chat/crypto/known_hosts.h>
-#include <ascii-chat/crypto/crypto.h>   // Includes <sodium.h>, CRYPTO_* constants
-#include <ascii-chat/common.h>          // For BUFFER_SIZE_* constants
 #include <ascii-chat/asciichat_errno.h> // For asciichat_errno system
+#include <ascii-chat/common.h>          // For BUFFER_SIZE_* constants
+#include <ascii-chat/crypto/crypto.h>   // Includes <sodium.h>, CRYPTO_* constants
 #include <ascii-chat/crypto/keys.h>
+#include <ascii-chat/crypto/known_hosts.h>
 #include <ascii-chat/crypto/regex.h> // For crypto_regex_match_known_hosts()
 #include <ascii-chat/util/ip.h>
-#include <libplatform/system.h>   // For FILE_PERM_* constants
-#include <libplatform/terminal.h> // For platform_isatty()
-#include <libplatform/filesystem.h>
-#include <libplatform/question.h> // For platform_prompt_yes_no
-#include <options/options.h>      // For opt_snapshot_mode
 #include <ascii-chat/util/path.h>
 #include <ascii-chat/util/string.h>
+#include <libplatform/filesystem.h>
+#include <libplatform/question.h> // For platform_prompt_yes_no
+#include <libplatform/system.h>   // For FILE_PERM_* constants
+#include <libplatform/terminal.h> // For platform_isatty()
+#include <options/options.h>      // For opt_snapshot_mode
 #include <recast/defer.h>
 
 // Global variable to cache the expanded known_hosts path
@@ -46,7 +47,8 @@ static char *g_known_hosts_path_cache = NULL;
  * all other ascii-chat configuration files (get_config_dir()).
  *
  * PATH RESOLUTION:
- * - Unix: $XDG_CONFIG_HOME/ascii-chat/known_hosts or ~/.config/ascii-chat/known_hosts
+ * - Unix: $XDG_CONFIG_HOME/ascii-chat/known_hosts or
+ * ~/.config/ascii-chat/known_hosts
  * - Windows: %APPDATA%\ascii-chat\known_hosts
  *
  * @return Pointer to cached known_hosts path (do not free), or NULL on failure
@@ -106,8 +108,9 @@ asciichat_error_t check_known_host_with_key(const char *server_ip, uint16_t port
   char expected_prefix[BUFFER_SIZE_MEDIUM];
   safe_snprintf(expected_prefix, sizeof(expected_prefix), "%s ", ip_with_port);
 
-  // Use platform abstraction to find all known_hosts files across standard locations
-  // Append semantics: search ALL files for matching entries (user + system)
+  // Use platform abstraction to find all known_hosts files across standard
+  // locations Append semantics: search ALL files for matching entries (user +
+  // system)
   config_file_list_t known_hosts_files = {0};
   asciichat_error_t search_result = platform_find_config_file("known_hosts", &known_hosts_files);
 
@@ -159,7 +162,8 @@ asciichat_error_t check_known_host_with_key(const char *server_ip, uint16_t port
       defer(SAFE_FREE(parsed_key_type));
       defer(SAFE_FREE(parsed_ip_port));
 
-      // Check if IP:port matches what we're looking for (with IPv6 normalization)
+      // Check if IP:port matches what we're looking for (with IPv6
+      // normalization)
       if (!compare_ip_port_strings(parsed_ip_port, ip_with_port)) {
         continue; // Different IP:port
       }
@@ -168,7 +172,8 @@ asciichat_error_t check_known_host_with_key(const char *server_ip, uint16_t port
 
       if (strcmp(parsed_key_type, NO_IDENTITY_MARKER) == 0) {
         // No-identity entry but server has identity - continue searching
-        log_debug("SECURITY_DEBUG: Found no-identity entry, but server has identity key");
+        log_debug("SECURITY_DEBUG: Found no-identity entry, but server has "
+                  "identity key");
         continue;
       }
 
@@ -291,15 +296,19 @@ asciichat_error_t check_known_host_no_identity(const char *server_ip, uint16_t p
 
     // Found matching IP:port - check key type
     if (strcmp(parsed_key_type, "no-identity") == 0) {
-      // This is a server without identity key that was previously accepted by the user
-      // No warnings or user confirmation needed - user already accepted this server
+      // This is a server without identity key that was previously accepted by
+      // the user No warnings or user confirmation needed - user already
+      // accepted this server
       return 1; // Known host (no-identity entry) - secure connection
     }
 
     // If we found a normal identity key entry, this is a mismatch
     // Server previously had identity key but now has none
-    NOTICE(DANGER, "SERVER IDENTITY REMOVED", "Server previously had identity key but now has none - potential security issue");
-    return ERROR_CRYPTO_VERIFICATION; // Mismatch - server changed from identity to no-identity
+    NOTICE(DANGER, "SERVER IDENTITY REMOVED",
+           "Server previously had identity key but now has none - potential "
+           "security issue");
+    return ERROR_CRYPTO_VERIFICATION; // Mismatch - server changed from identity
+                                      // to no-identity
   }
 
   return ASCIICHAT_OK; // Not found = first connection
@@ -348,7 +357,8 @@ static asciichat_error_t mkdir_recursive(const char *path) {
         return mkdir_result;
       }
 
-      *p = PATH_DELIM; // Restore path separator (use platform-specific separator)
+      *p = PATH_DELIM; // Restore path separator (use platform-specific
+                       // separator)
     }
   }
 
@@ -441,7 +451,10 @@ asciichat_error_t add_known_host(const char *server_ip, uint16_t port, const uin
   int fprintf_result;
   if (is_placeholder) {
     // Server has no identity key - store as placeholder
-    fprintf_result = safe_fprintf(f, "%s %s 0000000000000000000000000000000000000000000000000000000000000000 %s\n", ip_with_port, NO_IDENTITY_MARKER, ASCII_CHAT_APP_NAME);
+    fprintf_result = safe_fprintf(f,
+                                  "%s %s "
+                                  "0000000000000000000000000000000000000000000000000000000000000000 %s\n",
+                                  ip_with_port, NO_IDENTITY_MARKER, ASCII_CHAT_APP_NAME);
   } else {
     // Server has identity key - store normally
     fprintf_result = safe_fprintf(f, "%s %s %s %s\n", ip_with_port, X25519_KEY_TYPE, hex, ASCII_CHAT_APP_NAME);
@@ -449,13 +462,19 @@ asciichat_error_t add_known_host(const char *server_ip, uint16_t port, const uin
 
   // Check if fprintf failed
   if (fprintf_result < 0) {
-    NOTICE(DANGER, "TRUSTED HOST KEY COULD NOT BE SAVED", "Failed to write to known_hosts file: %s\nHost trust has not been persisted.", path);
+    NOTICE(DANGER, "TRUSTED HOST KEY COULD NOT BE SAVED",
+           "Failed to write to known_hosts file: %s\nHost trust has not been "
+           "persisted.",
+           path);
     return SET_ERRNO_SYS(ERROR_CONFIG, "CRITICAL SECURITY ERROR: Failed to write to known_hosts file: %s", path);
   }
 
   // Flush to ensure data is written
   if (fflush(f) != 0) {
-    NOTICE(DANGER, "TRUSTED HOST KEY COULD NOT BE SAVED", "Failed to flush known_hosts file: %s\nHost trust has not been persisted.", path);
+    NOTICE(DANGER, "TRUSTED HOST KEY COULD NOT BE SAVED",
+           "Failed to flush known_hosts file: %s\nHost trust has not been "
+           "persisted.",
+           path);
     return SET_ERRNO_SYS(ERROR_CONFIG, "CRITICAL SECURITY ERROR: Failed to flush known_hosts file: %s", path);
   }
 
@@ -541,7 +560,8 @@ asciichat_error_t remove_known_host(const char *server_ip, uint16_t port) {
   for (size_t i = 0; i < num_lines; i++) {
     (void)fputs(lines[i], f);
   }
-  // All cleanup (lines, individual strings, file handle) handled by defer statements
+  // All cleanup (lines, individual strings, file handle) handled by defer
+  // statements
 
   log_debug("KNOWN_HOSTS: Successfully removed host from known_hosts file: %s", path);
   return ASCIICHAT_OK;
@@ -564,7 +584,8 @@ void compute_key_fingerprint(const uint8_t key[ED25519_PUBLIC_KEY_SIZE], char fi
   fingerprint[CRYPTO_HEX_KEY_SIZE] = '\0';
 }
 
-// Interactive prompt for unknown host - returns true if user wants to add, false to abort
+// Interactive prompt for unknown host - returns true if user wants to add,
+// false to abort
 bool prompt_unknown_host(const char *server_ip, uint16_t port, const uint8_t server_key[ED25519_PUBLIC_KEY_SIZE]) {
   char fingerprint[CRYPTO_HEX_KEY_SIZE_NULL];
   compute_key_fingerprint(server_key, fingerprint);
@@ -576,14 +597,16 @@ bool prompt_unknown_host(const char *server_ip, uint16_t port, const uint8_t ser
     safe_snprintf(ip_with_port, sizeof(ip_with_port), "%s:%u", server_ip, port);
   }
 
-  // Check if we're running interactively (stdin is a terminal and not in snapshot mode)
+  // Check if we're running interactively (stdin is a terminal and not in
+  // snapshot mode)
   const char *env_skip_known_hosts_checking = platform_getenv("ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK");
   if (env_skip_known_hosts_checking && strcmp(env_skip_known_hosts_checking, STR_ONE) == 0) {
     NOTICE(DANGER, "HOST VERIFICATION DISABLED", "Skipping known_hosts checking. This is a security vulnerability.");
     return true;
   }
 #ifndef NDEBUG
-  // In debug builds, also skip for Claude Code (LLM automation can't do interactive prompts)
+  // In debug builds, also skip for Claude Code (LLM automation can't do
+  // interactive prompts)
   const char *env_claudecode = platform_getenv("CLAUDECODE");
   if (env_claudecode && strlen(env_claudecode) > 0) {
     NOTICE(DANGER, "HOST VERIFICATION DISABLED", "Skipping known_hosts checking (CLAUDECODE set in debug build).");
@@ -591,10 +614,12 @@ bool prompt_unknown_host(const char *server_ip, uint16_t port, const uint8_t ser
   }
 #endif
   if (!terminal_can_prompt_user(!GET_OPTION(snapshot_mode))) {
-    // SECURITY: Non-interactive mode - REJECT unknown hosts to prevent MITM attacks
+    // SECURITY: Non-interactive mode - REJECT unknown hosts to prevent MITM
+    // attacks
     SET_ERRNO(ERROR_CRYPTO, "SECURITY: Cannot verify unknown host in non-interactive mode");
     NOTICE(DANGER, "HOST VERIFICATION FAILED",
-           "ERROR: Cannot verify unknown host in non-interactive mode without environment variable bypass.\n"
+           "ERROR: Cannot verify unknown host in non-interactive mode without "
+           "environment variable bypass.\n"
            "This connection may be a man-in-the-middle attack!\n"
            "\n"
            "To connect to this host:\n"
@@ -604,7 +629,8 @@ bool prompt_unknown_host(const char *server_ip, uint16_t port, const uint8_t ser
            "  4. The host will be added to: %s\n"
            "\n"
            "Connection aborted for security.\n"
-           "To bypass this check, set the environment variable ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK to 1",
+           "To bypass this check, set the environment variable "
+           "ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK to 1",
            fingerprint, get_known_hosts_path());
     return false; // REJECT unknown hosts in non-interactive mode
   }
@@ -661,7 +687,8 @@ bool display_mitm_warning(const char *server_ip, uint16_t port, const uint8_t ex
          "\n"
          "\n"
          "IT IS POSSIBLE THAT SOMEONE IS DOING SOMETHING NASTY!\n"
-         "Someone could be eavesdropping on you right now (man-in-the-middle attack)!\n"
+         "Someone could be eavesdropping on you right now (man-in-the-middle "
+         "attack)!\n"
          "It is also possible that the host key has just been changed.\n"
          "\n"
          "The fingerprint for the Ed25519 key sent by the remote host is:\n"
@@ -680,11 +707,14 @@ bool display_mitm_warning(const char *server_ip, uint16_t port, const uint8_t ex
          "  # Linux/macOS:\n"
          "    sed -i '' '/%s /d' ~/.ascii-chat/known_hosts\n"
          "    # or run this instead:\n"
-         "    cat ~/.ascii-chat/known_hosts | grep -v '%s ' > /tmp/x; cp /tmp/x ~/.ascii-chat/known_hosts\n"
+         "    cat ~/.ascii-chat/known_hosts | grep -v '%s ' > /tmp/x; cp "
+         "/tmp/x ~/.ascii-chat/known_hosts\n"
          "  # Windows PowerShell:\n"
-         "    (Get-Content ~/.ascii-chat/known_hosts) | Where-Object { $_ -notmatch '^%s ' } | Set-Content "
+         "    (Get-Content ~/.ascii-chat/known_hosts) | Where-Object { $_ "
+         "-notmatch '^%s ' } | Set-Content "
          "~/.ascii-chat/known_hosts\n"
-         "  # Or manually edit ~/.ascii-chat/known_hosts to remove lines starting with '%s '\n"
+         "  # Or manually edit ~/.ascii-chat/known_hosts to remove lines "
+         "starting with '%s '\n"
          "\n"
          "Host key verification failed.\n"
          "\n",
@@ -760,16 +790,20 @@ bool prompt_unknown_host_no_identity(const char *server_ip, uint16_t port) {
   // Localhost is inherently trusted (same machine, no network exposure)
   // This matches SSH behavior (ssh-keyscan doesn't prompt for localhost)
   if (is_localhost_address(server_ip)) {
-    log_debug("SECURITY: Localhost address %s detected - skipping unknown host prompt (localhost is inherently trusted)", ip_with_port);
+    log_debug("SECURITY: Localhost address %s detected - skipping unknown host "
+              "prompt (localhost is inherently trusted)",
+              ip_with_port);
     return true; // Silently trust localhost
   }
 
   // Check if running in automated/non-interactive environment
   // In debug builds, Claude Code automation can't interact with prompts
   if (is_automated_mode()) {
-    SET_ERRNO(ERROR_CRYPTO, "SECURITY: Cannot verify server without identity key in non-interactive/automated mode");
+    SET_ERRNO(ERROR_CRYPTO, "SECURITY: Cannot verify server without identity "
+                            "key in non-interactive/automated mode");
     NOTICE(DANGER, "SERVER IDENTITY MISSING",
-           "ERROR: Cannot verify server without identity key in non-interactive/automated mode.\n"
+           "ERROR: Cannot verify server without identity key in "
+           "non-interactive/automated mode.\n"
            "ERROR: This connection is vulnerable to man-in-the-middle attacks!\n"
            "\n"
            "To connect to this host:\n"
@@ -788,7 +822,8 @@ bool prompt_unknown_host_no_identity(const char *server_ip, uint16_t port) {
                 "Host '%s' has no identity key.\n"
                 "This connection is vulnerable to man-in-the-middle attacks.\n"
                 "Anyone intercepting it could read your data.\n\n"
-                "Use --key on the server and --server-key on the client to verify identity.\n\n"
+                "Use --key on the server and --server-key on the client to "
+                "verify identity.\n\n"
                 "Are you sure you want to continue connecting",
                 ip_with_port);
   if (ui_notice_confirm_kind(UI_PROMPT_UNVERIFIED_HOST, UI_NOTICE_DANGER, question, 120)) {

@@ -20,18 +20,18 @@
  * @date January 2026
  */
 
-#include <ascii-chat/crypto/sizes.h>
 #include "webrtc.h"
+#include <ascii-chat/common.h>
+#include <ascii-chat/common/sync.h>
+#include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/network/acip/acds.h>
 #include <ascii-chat/network/acip/protocol.h>
 #include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/util/endian.h>
-#include <ascii-chat/common.h>
 #include <libplatform/compiler.h>
+#include <libplatform/lifecycle.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <libplatform/lifecycle.h>
-#include <ascii-chat/common/sync.h>
 
 #include <string.h>
 
@@ -82,8 +82,8 @@ static lifecycle_t g_signaling_lc = LIFECYCLE_INIT_MUTEX(&g_signaling_mutex);
  * @brief Initialize signaling mutex (called once)
  *
  * Uses lifecycle gate to prevent TOCTOU race condition where multiple threads
- * might attempt to initialize the main mutex simultaneously. Mutex initialization
- * is handled automatically by lifecycle_init.
+ * might attempt to initialize the main mutex simultaneously. Mutex
+ * initialization is handled automatically by lifecycle_init.
  */
 static void ensure_mutex_initialized(void) {
   if (!lifecycle_init(&g_signaling_lc, "signaling"))
@@ -148,9 +148,10 @@ static asciichat_error_t client_send_sdp(const uint8_t session_id[SESSION_ID_SIZ
   header->sdp_type = (strcmp(sdp_type, "offer") == 0) ? 0 : 1;
   header->sdp_len = HOST_TO_NET_U16((uint16_t)sdp_len);
 
-  log_debug("SDP packet: session_id=%02x%02x%02x%02x..., sender=%02x%02x%02x%02x..., recipient=%02x%02x%02x%02x...", session_id[0], session_id[1], session_id[2], session_id[3],
-            g_session_context.participant_id[0], g_session_context.participant_id[1], g_session_context.participant_id[2], g_session_context.participant_id[3], recipient_id[0], recipient_id[1],
-            recipient_id[2], recipient_id[3]);
+  log_debug("SDP packet: session_id=%02x%02x%02x%02x..., sender=%02x%02x%02x%02x..., "
+            "recipient=%02x%02x%02x%02x...",
+            session_id[0], session_id[1], session_id[2], session_id[3], g_session_context.participant_id[0], g_session_context.participant_id[1], g_session_context.participant_id[2],
+            g_session_context.participant_id[3], recipient_id[0], recipient_id[1], recipient_id[2], recipient_id[3]);
 
   // Copy SDP string after header
   // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - binary packet data
@@ -291,7 +292,9 @@ void webrtc_set_session_context(const uint8_t session_id[SESSION_ID_SIZE], const
   memcpy(g_session_context.participant_id, participant_id, SESSION_ID_SIZE);
   g_session_context.is_set = true;
 
-  log_info("Session context set for WebRTC signaling (session=%.8s..., participant=%.8s...)", (const char *)session_id, (const char *)participant_id);
+  log_info("Session context set for WebRTC signaling (session=%.8s..., "
+           "participant=%.8s...)",
+           (const char *)session_id, (const char *)participant_id);
 
   mutex_unlock(&g_signaling_mutex);
 }
@@ -299,12 +302,14 @@ void webrtc_set_session_context(const uint8_t session_id[SESSION_ID_SIZE], const
 /**
  * @brief Set the WebRTC data channel transport
  *
- * Stores the active WebRTC transport that will be used for peer-to-peer communication.
- * This is different from the ACDS signaling transport - it's the actual data channel.
+ * Stores the active WebRTC transport that will be used for peer-to-peer
+ * communication. This is different from the ACDS signaling transport - it's the
+ * actual data channel.
  *
  * @param transport WebRTC transport (NULL to clear)
  *
- * @note Called when WebRTC connection is established or when falling back to TCP
+ * @note Called when WebRTC connection is established or when falling back to
+ * TCP
  * @note If NULL is passed, the transport is cleared (e.g., on disconnect)
  */
 void webrtc_set_transport(acip_transport_t *transport) {

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>consensus.c(3)</title>
   </head>
@@ -101,8 +101,8 @@
             <b>uint8_t</b> my_id[<b>SESSION_ID_SIZE</b>], <b>bool</b> is_leader,
             const
             <b>uint8_t</b>
-            participant_ids[<b>MAX_SESSION_PARTICIPANTS</b>][<b>SESSION_ID_SIZE</b>],
-            int num_participants, const
+            participant_ids[<b>MAX_SESSION_PARTICIPANTS</b>][<b
+            >SESSION_ID_SIZE</b>], int num_participants, const
             <b>session_consensus_callbacks_t</b> *callbacks,
             <b>session_consensus_t</b> **out_consensus)
             <br />
@@ -112,24 +112,21 @@
             <br />
             Destroy consensus instance and free all resources.
             <b>asciichat_error_t</b> <b>session_consensus_process</b> (<b
-              >session_consensus_t</b
-            >
+            >session_consensus_t</b>
             *consensus, <b>uint32_t</b> timeout_ms)
             <br />
             Main consensus processing loop - call periodically.
             <b>asciichat_error_t</b> <b>session_consensus_set_topology</b> (<b
-              >session_consensus_t</b
-            >
+            >session_consensus_t</b>
             *consensus, const
             <b>uint8_t</b>
-            participant_ids[<b>MAX_SESSION_PARTICIPANTS</b>][<b>SESSION_ID_SIZE</b>],
-            int num_participants)
+            participant_ids[<b>MAX_SESSION_PARTICIPANTS</b>][<b
+            >SESSION_ID_SIZE</b>], int num_participants)
             <br />
             Update ring topology when participants change.
             <b>asciichat_error_t</b>
             <b>session_consensus_on_collection_start</b> (<b
-              >session_consensus_t</b
-            >
+            >session_consensus_t</b>
             *consensus, <b>uint32_t</b> round_id, <b>uint64_t</b> deadline_ns)
             <br />
             Handle incoming STATS_COLLECTION_START packet.
@@ -141,8 +138,7 @@
             Handle incoming STATS_UPDATE packet (metrics relayed around ring).
             <b>asciichat_error_t</b>
             <b>session_consensus_on_election_result</b> (<b
-              >session_consensus_t</b
-            >
+            >session_consensus_t</b>
             *consensus, const <b>uint8_t</b> host_id[<b>SESSION_ID_SIZE</b>],
             const char host_address[<b>ACIP_ADDRESS_SIZE</b>],
             <b>uint16_t</b> host_port, const
@@ -153,8 +149,7 @@
             Handle incoming ELECTION_RESULT packet from leader.
             <b>asciichat_error_t</b>
             <b>session_consensus_get_elected_host</b> (<b
-              >session_consensus_t</b
-            >
+            >session_consensus_t</b>
             *consensus, <b>uint8_t</b> out_host_id[<b>SESSION_ID_SIZE</b>], char
             out_host_address[<b>ACIP_ADDRESS_SIZE</b>],
             <b>uint16_t</b> *out_host_port,
@@ -172,14 +167,12 @@
             <br />
             Get current consensus state. <b>uint64_t</b>
             <b>session_consensus_time_until_next_round</b> (<b
-              >session_consensus_t</b
-            >
+            >session_consensus_t</b>
             *consensus)
             <br />
             Get time until next consensus round in nanoseconds. int
             <b>session_consensus_get_metrics_count</b> (<b
-              >session_consensus_t</b
-            >
+            >session_consensus_t</b>
             *consensus)
             <br />
             Get count of metrics collected in current round.
@@ -190,8 +183,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           Mode-agnostic ring consensus abstraction implementation.
@@ -203,15 +195,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_">
-            <a class="permalink" href="#typedef_struct_"
-              >typedef struct <b>session_consensus</b>
-              <b>session_consensus_t</b></a
-            >
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >session_consensus</b>
+              <b>session_consensus_t</b></a>
           </h2>
           <p class="Pp">
             Session consensus handle - wraps all consensus modules. Opaque
@@ -222,8 +212,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -354,9 +343,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_session_consensus_destroy_(">
             <a class="permalink" href="#void_session_consensus_destroy_("
-              >void session_consensus_destroy (<b>session_consensus_t</b> *
-              consensus)</a
-            >
+            >void session_consensus_destroy (<b>session_consensus_t</b> *
+              consensus)</a>
           </h2>
           <p class="Pp">Destroy consensus instance and free all resources.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -396,8 +384,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_consensus_get_elected_host (<b
-              >session_consensus_t</b
-            >
+            >session_consensus_t</b>
             * consensus, <b>uint8_t</b>
             out_host_id[SESSION_ID_SIZE], char
             out_host_address[ACIP_ADDRESS_SIZE],
@@ -480,11 +467,8 @@
             <a
               class="permalink"
               href="#int_session_consensus_get_metrics_count_("
-              >int session_consensus_get_metrics_count (<b
-                >session_consensus_t</b
-              >
-              * consensus)</a
-            >
+            >int session_consensus_get_metrics_count (<b>session_consensus_t</b>
+              * consensus)</a>
           </h2>
           <p class="Pp">
             Get count of metrics collected in current round. Useful for
@@ -522,9 +506,8 @@
         <section class="Ss">
           <h2 class="Ss" id="int_session_consensus_get_state_(">
             <a class="permalink" href="#int_session_consensus_get_state_("
-              >int session_consensus_get_state (<b>session_consensus_t</b> *
-              consensus)</a
-            >
+            >int session_consensus_get_state (<b>session_consensus_t</b> *
+              consensus)</a>
           </h2>
           <p class="Pp">Get current consensus state.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -597,8 +580,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_consensus_on_collection_start (<b
-              >session_consensus_t</b
-            >
+            >session_consensus_t</b>
             * consensus, <b>uint32_t</b> round_id, <b>uint64_t</b> deadline_ns)
           </h2>
           <p class="Pp">
@@ -645,8 +627,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_consensus_on_election_result (<b
-              >session_consensus_t</b
-            >
+            >session_consensus_t</b>
             * consensus, const <b>uint8_t</b>
             host_id[SESSION_ID_SIZE], const char
             host_address[ACIP_ADDRESS_SIZE],
@@ -721,8 +702,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_consensus_on_stats_update (<b
-              >session_consensus_t</b
-            >
+            >session_consensus_t</b>
             * consensus, const <b>uint8_t</b>
             sender_id[SESSION_ID_SIZE], const participant_metrics_t * metrics,
             <b>uint8_t</b> num_metrics)
@@ -773,8 +753,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_consensus_process (<b
-              >session_consensus_t</b
-            >
+            >session_consensus_t</b>
             * consensus, <b>uint32_t</b> timeout_ms)
           </h2>
           <p class="Pp">
@@ -828,8 +807,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_consensus_set_topology (<b
-              >session_consensus_t</b
-            >
+            >session_consensus_t</b>
             * consensus, const
             <b>uint8_t</b>
             participant_ids[MAX_SESSION_PARTICIPANTS][SESSION_ID_SIZE], int
@@ -900,8 +878,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>uint64_t</b> session_consensus_time_until_next_round (<b
-              >session_consensus_t</b
-            >
+            >session_consensus_t</b>
             * consensus)
           </h2>
           <p class="Pp">

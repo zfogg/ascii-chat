@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>custom_panic_notes(3)</title>
   </head>
@@ -62,8 +62,7 @@
         <section class="Ss">
           <h2 class="Ss" id="My_Convo_with_ChatGPT">
             <a class="permalink" href="#My_Convo_with_ChatGPT"
-              >My Convo with ChatGPT</a
-            >
+            >My Convo with ChatGPT</a>
           </h2>
           <p class="Pp">
             I had this convo with him on Nov 7, 2025, and I talked to Cursor
@@ -169,8 +168,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Two_practical_approaches">
           <a class="permalink" href="#Two_practical_approaches"
-            >Two practical approaches</a
-          >
+          >Two practical approaches</a>
         </h1>
         <dl class="Bl-tag">
           <dt>1.</dt>
@@ -230,9 +228,8 @@
           <a
             class="permalink"
             href="#Important_implementation_details_&amp;_pitfalls_(the_"
-            >Important implementation details &amp; pitfalls (the &#x201C;why
-            it&#x2019;s tricky&#x201D;)</a
-          >
+          >Important implementation details &amp; pitfalls (the &#x201C;why
+            it&#x2019;s tricky&#x201D;)</a>
         </h1>
         <dl class="Bl-tag">
           <dt>1.</dt>
@@ -374,8 +371,7 @@
           <a
             class="permalink"
             href="#Concrete_engineering_plan_(source-to-source,_Clang/libTooling)"
-            >Concrete engineering plan (source-to-source, Clang/libTooling)</a
-          >
+          >Concrete engineering plan (source-to-source, Clang/libTooling)</a>
         </h1>
         <dl class="Bl-tag">
           <dt>1.</dt>
@@ -428,8 +424,7 @@
           <a
             class="permalink"
             href="#Minimal_C_runtime_logging_helper_(copy/paste)"
-            >Minimal C runtime logging helper (copy/paste)</a
-          >
+          >Minimal C runtime logging helper (copy/paste)</a>
         </h1>
         <p class="Pp">
           This is a pragmatic log_line() implementation to pair with your
@@ -556,9 +551,8 @@ static inline void __log_src_line(const char *file, int line, const char *srclin
           <a
             class="permalink"
             href="#Example_of_the_generated_instrumentation_code_(before_each_statement)"
-            >Example of the generated instrumentation code (before each
-            statement)</a
-          >
+          >Example of the generated instrumentation code (before each
+            statement)</a>
         </h1>
         <p class="Pp">Your instrumenter inserts calls like:</p>
         <p class="Pp"></p>
@@ -577,8 +571,7 @@ x = foo(y);</pre>
           <a
             class="permalink"
             href="#Handling_threads_&amp;_crashes_in_practice"
-            >Handling threads &amp; crashes in practice</a
-          >
+          >Handling threads &amp; crashes in practice</a>
         </h1>
         <ul class="Bl-bullet">
           <li>Include PID/TID per log line (shown above).</li>
@@ -603,8 +596,7 @@ x = foo(y);</pre>
           <a
             class="permalink"
             href="#Alternative_/_complementary_tools_you_should_also_consider"
-            >Alternative / complementary tools you should also consider</a
-          >
+          >Alternative / complementary tools you should also consider</a>
         </h1>
         <ul class="Bl-bullet">
           <li>
@@ -644,8 +636,7 @@ x = foo(y);</pre>
       <section class="Sh">
         <h1 class="Sh" id="Limitations_and_gotchas_(be_explicit)">
           <a class="permalink" href="#Limitations_and_gotchas_(be_explicit)"
-            >Limitations and gotchas (be explicit)</a
-          >
+          >Limitations and gotchas (be explicit)</a>
         </h1>
         <ul class="Bl-bullet">
           <li>
@@ -669,8 +660,7 @@ x = foo(y);</pre>
       <section class="Sh">
         <h1 class="Sh" id="Quick_roadmap_you_can_follow_right_now">
           <a class="permalink" href="#Quick_roadmap_you_can_follow_right_now"
-            >Quick roadmap you can follow right now</a
-          >
+          >Quick roadmap you can follow right now</a>
         </h1>
         <dl class="Bl-tag">
           <dt>1.</dt>
@@ -865,10 +855,8 @@ x = foo(y);</pre>
           <p class="Pp">
             So why isn&#x2019;t &#x201C;print every source line&#x201D;
             standard? Mostly:
-            <b
-              >overhead, log volume, perturbation (Heisenbugs), and great
-              existing alternatives</b
-            >
+            <b>overhead, log volume, perturbation (Heisenbugs), and great
+              existing alternatives</b>
             (sanitizers, record-replay like rr, core dumps + addr2line). Those
             tend to be more targeted and less intrusive. (rr-project.org)
           </p>
@@ -877,8 +865,7 @@ x = foo(y);</pre>
         <section class="Ss">
           <h2 class="Ss" id="On_your_1">
             <a class="permalink" href="#On_your_1"
-              >On your 1&#x2013;10 points (quick takes + concrete tweaks)</a
-            >
+            >On your 1&#x2013;10 points (quick takes + concrete tweaks)</a>
           </h2>
           <dl class="Bl-tag">
             <dt>1.</dt>
@@ -900,8 +887,7 @@ x = foo(y);</pre>
             <dd>
               <b>Metadata</b> &#x2014; Yes: timestamp pid tid file line func
               [macro=Y/N] code&#x2026;. Prefer one <b>single </b>write(2)<b>
-                call</b
-              >
+                call</b>
               per record to keep logs atomic across threads and signal-safe.
             </dd>
             <dt>4.</dt>
@@ -964,8 +950,7 @@ x = foo(y);</pre>
         <section class="Ss">
           <h2 class="Ss" id="Two_fast_MVPs_you_can_ship_this_week">
             <a class="permalink" href="#Two_fast_MVPs_you_can_ship_this_week"
-              >Two fast MVPs you can ship this week</a
-            >
+            >Two fast MVPs you can ship this week</a>
           </h2>
         </section>
         <section class="Ss">
@@ -976,8 +961,7 @@ x = foo(y);</pre>
             <a
               class="permalink"
               href="#A)_Zero_source_rewriting_(piggyback_SanitizerCoverage)"
-              >A) Zero source rewriting (piggyback SanitizerCoverage)</a
-            >
+            >A) Zero source rewriting (piggyback SanitizerCoverage)</a>
           </h2>
           <ul class="Bl-bullet">
             <li>
@@ -1026,8 +1010,7 @@ void __sanitizer_cov_trace_pc_guard(uint32_t *guard) {
             <a
               class="permalink"
               href="#B)_Your_original_libTooling_rewriter_(statement-level)"
-              >B) Your original libTooling rewriter (statement-level)</a
-            >
+            >B) Your original libTooling rewriter (statement-level)</a>
           </h2>
           <dl class="Bl-tag">
             <dt>&#x2022;</dt>
@@ -1057,8 +1040,7 @@ __log_src_line(&quot;file.c&quot;, &lt;line&gt;, &quot;escaped one-line snippet&
         <section class="Ss">
           <h2 class="Ss" id="Extra_pointers_you_might_like">
             <a class="permalink" href="#Extra_pointers_you_might_like"
-              >Extra pointers you might like</a
-            >
+            >Extra pointers you might like</a>
           </h2>
           <ul class="Bl-bullet">
             <li>
@@ -1096,10 +1078,9 @@ __log_src_line(&quot;file.c&quot;, &lt;line&gt;, &quot;escaped one-line snippet&
           </ul>
           <p class="Pp">
             If you want, I&#x2019;ll sketch the exact
-            <b>__sanitizer_cov_trace_pc_guard</b
-            ><b>
-              logger + a 20-line post-processor that prints, for each TID, the </b
-            ><i>last</i><b> </b>file:line:source<b> before the crash.</b>
+            <b>__sanitizer_cov_trace_pc_guard</b><b>
+              logger + a 20-line post-processor that prints, for each TID, the
+            </b><i>last</i><b> </b>file:line:source<b> before the crash.</b>
           </p>
         </section>
       </section>

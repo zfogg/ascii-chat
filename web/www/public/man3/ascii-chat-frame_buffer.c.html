@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>frame_buffer.c(3)</title>
   </head>
@@ -89,13 +89,11 @@
             cols)
             <br />
             Create a new frame buffer. void <b>frame_buffer_destroy</b> (<b
-              >frame_buffer_t</b
-            >
+            >frame_buffer_t</b>
             *buf)
             <br />
             Destroy a frame buffer. void <b>frame_buffer_reset</b> (<b
-              >frame_buffer_t</b
-            >
+            >frame_buffer_t</b>
             *buf)
             <br />
             Clear buffer contents while keeping allocation. void
@@ -103,8 +101,7 @@
             *str, size_t len)
             <br />
             Append raw bytes to the buffer. void <b>frame_buffer_printf</b> (<b
-              >frame_buffer_t</b
-            >
+            >frame_buffer_t</b>
             *buf, const char *fmt,...)
             <br />
             Printf-style append to the buffer. void
@@ -151,8 +148,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Buffered terminal frame rendering implementation.</p>
         <p class="Pp">
@@ -164,15 +160,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_frame_buffer_append_(">
             <a class="permalink" href="#void_frame_buffer_append_("
-              >void frame_buffer_append (<b>frame_buffer_t</b> * buf, const char
-              * str, size_t len)</a
-            >
+            >void frame_buffer_append (<b>frame_buffer_t</b> * buf, const char *
+              str, size_t len)</a>
           </h2>
           <p class="Pp">Append raw bytes to the buffer.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -245,8 +239,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_frame_buffer_clear_screen_(">
             <a class="permalink" href="#void_frame_buffer_clear_screen_("
-              >void frame_buffer_clear_screen (<b>frame_buffer_t</b> * buf)</a
-            >
+            >void frame_buffer_clear_screen (<b>frame_buffer_t</b> * buf)</a>
           </h2>
           <p class="Pp">
             Append clear screen and home escape codes (\033[2J\033[H).
@@ -344,8 +337,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_frame_buffer_cursor_home_(">
             <a class="permalink" href="#void_frame_buffer_cursor_home_("
-              >void frame_buffer_cursor_home (<b>frame_buffer_t</b> * buf)</a
-            >
+            >void frame_buffer_cursor_home (<b>frame_buffer_t</b> * buf)</a>
           </h2>
           <p class="Pp">Append cursor home escape code (\033[H).</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -375,8 +367,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_frame_buffer_destroy_(">
             <a class="permalink" href="#void_frame_buffer_destroy_("
-              >void frame_buffer_destroy (<b>frame_buffer_t</b> * buf)</a
-            >
+            >void frame_buffer_destroy (<b>frame_buffer_t</b> * buf)</a>
           </h2>
           <p class="Pp">Destroy a frame buffer.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -413,8 +404,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_frame_buffer_flush_(">
             <a class="permalink" href="#void_frame_buffer_flush_("
-              >void frame_buffer_flush (<b>frame_buffer_t</b> * buf)</a
-            >
+            >void frame_buffer_flush (<b>frame_buffer_t</b> * buf)</a>
           </h2>
           <p class="Pp">
             Flush the entire buffer to stdout in one atomic write.
@@ -484,9 +474,8 @@
             <a
               class="permalink"
               href="#const_char_*_frame_buffer_get_content_(const_"
-              >const char * frame_buffer_get_content (const
-              <b>frame_buffer_t</b> * buf)</a
-            >
+            >const char * frame_buffer_get_content (const
+              <b>frame_buffer_t</b> * buf)</a>
           </h2>
           <p class="Pp">Get a pointer to the buffer content.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -528,9 +517,8 @@
         <section class="Ss">
           <h2 class="Ss" id="size_t_frame_buffer_get_length_(const_">
             <a class="permalink" href="#size_t_frame_buffer_get_length_(const_"
-              >size_t frame_buffer_get_length (const <b>frame_buffer_t</b> *
-              buf)</a
-            >
+            >size_t frame_buffer_get_length (const <b>frame_buffer_t</b> *
+              buf)</a>
           </h2>
           <p class="Pp">Get the current content length of the frame buffer.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -571,8 +559,7 @@
             <a
               class="permalink"
               href="#int_frame_buffer_get_screen_output_fd_(void_)"
-              >int frame_buffer_get_screen_output_fd (void )</a
-            >
+            >int frame_buffer_get_screen_output_fd (void )</a>
           </h2>
           <p class="Pp">
             Get current output file descriptor for terminal screens.
@@ -603,9 +590,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_frame_buffer_printf_(">
             <a class="permalink" href="#void_frame_buffer_printf_("
-              >void frame_buffer_printf (<b>frame_buffer_t</b> * buf, const char
-              * fmt, ...)</a
-            >
+            >void frame_buffer_printf (<b>frame_buffer_t</b> * buf, const char *
+              fmt, ...)</a>
           </h2>
           <p class="Pp">Printf-style append to the buffer.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -685,9 +671,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_frame_buffer_render_border_(">
             <a class="permalink" href="#void_frame_buffer_render_border_("
-              >void frame_buffer_render_border (<b>frame_buffer_t</b> * buf, int
-              cols, const char * color)</a
-            >
+            >void frame_buffer_render_border (<b>frame_buffer_t</b> * buf, int
+              cols, const char * color)</a>
           </h2>
           <p class="Pp">
             Render a horizontal border line (used by both splash and status
@@ -723,9 +708,8 @@
         <section class="Ss">
           <h2 class="Ss" id="int_frame_buffer_render_centered_(">
             <a class="permalink" href="#int_frame_buffer_render_centered_("
-              >int frame_buffer_render_centered (<b>frame_buffer_t</b> * buf,
-              const char * text, int cols)</a
-            >
+            >int frame_buffer_render_centered (<b>frame_buffer_t</b> * buf,
+              const char * text, int cols)</a>
           </h2>
           <p class="Pp">
             Render centered text (used by both splash and status screens).
@@ -783,9 +767,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_frame_buffer_render_divider_(">
             <a class="permalink" href="#void_frame_buffer_render_divider_("
-              >void frame_buffer_render_divider (<b>frame_buffer_t</b> * buf,
-              int width, <b>bool</b> use_utf8, <b>bool</b> use_colors)</a
-            >
+            >void frame_buffer_render_divider (<b>frame_buffer_t</b> * buf, int
+              width, <b>bool</b> use_utf8, <b>bool</b> use_colors)</a>
           </h2>
           <p class="Pp">
             Theme-blue divider of exactly width cells, followed by a newline.
@@ -812,8 +795,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_frame_buffer_reset_(">
             <a class="permalink" href="#void_frame_buffer_reset_("
-              >void frame_buffer_reset (<b>frame_buffer_t</b> * buf)</a
-            >
+            >void frame_buffer_reset (<b>frame_buffer_t</b> * buf)</a>
           </h2>
           <p class="Pp">
             Clear buffer contents while keeping allocation. Resets the buffer
@@ -851,8 +833,7 @@
             <a
               class="permalink"
               href="#void_frame_buffer_set_screen_output_fd_(int_fd)"
-              >void frame_buffer_set_screen_output_fd (int fd)</a
-            >
+            >void frame_buffer_set_screen_output_fd (int fd)</a>
           </h2>
           <p class="Pp">
             Set output file descriptor for terminal screen (splash/status)

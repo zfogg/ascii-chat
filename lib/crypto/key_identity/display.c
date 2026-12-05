@@ -1,12 +1,12 @@
-#include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/key_identity/display.h>
 #include <ascii-chat/crypto/key_identity/keymask.h>
-#include <options/options.h>
+#include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/notice.h>
-#include <string.h>
 #include <ascii-chat/util/utf8.h>
+#include <options/options.h>
+#include <string.h>
 
 asciichat_error_t key_identity_format(const public_key_t *key, bool art, bool unicode, int cols, char *out, size_t size) {
   if (!out || !size)

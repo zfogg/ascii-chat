@@ -9,8 +9,8 @@
 
 #pragma once
 
-#include <ascii-chat/common/limits.h>
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/common/limits.h>
 #include <ascii-chat/network/acip/acds.h>
 #include <libplatform/socket.h>
 #include <stdbool.h>
@@ -56,9 +56,10 @@ typedef struct {
 } nat_quality_t;
 
 /**
- * @brief Connectivity measurements collected while judging a peer's NAT path: public-IP and UPnP availability, mapped
- * port, NAT type, reachability, STUN latency, and upload estimate. Discovery uses this value to rank candidates; it
- * owns no live socket.
+ * @brief Connectivity measurements collected while judging a peer's NAT path:
+ * public-IP and UPnP availability, mapped port, NAT type, reachability, STUN
+ * latency, and upload estimate. Discovery uses this value to rank candidates;
+ * it owns no live socket.
  * @brief Initialize NAT quality structure with defaults
  * @param quality Structure to initialize
  */

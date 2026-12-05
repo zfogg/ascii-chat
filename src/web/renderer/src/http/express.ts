@@ -1,5 +1,5 @@
-import { getRendererWasm } from "./node.js";
 import type { Response } from "express";
+import { getRendererWasm } from "./node.js";
 
 type ExpressRequestHandler = (request: unknown, response: Response) => unknown;
 

@@ -12,8 +12,8 @@
  * @date September 2025
  */
 
-#include <stdint.h>
 #include <libplatform/mutex.h>
+#include <stdint.h>
 
 /**
  * @brief Counters and rates describing the server's media pipeline
@@ -42,7 +42,8 @@
  *
  * @note Statistics are updated atomically for thread-safe access.
  * @note Rates (avg_capture_fps, avg_send_fps) are calculated over time windows.
- * @note Frame drop rate = frames_dropped / frames_captured (when frames_captured > 0)
+ * @note Frame drop rate = frames_dropped / frames_captured (when
+ * frames_captured > 0)
  *
  * @ingroup server_stats
  */

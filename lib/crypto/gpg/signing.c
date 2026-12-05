@@ -8,18 +8,18 @@
 #define CRYPTO_GPG_SIGNING_ESCAPED_KEY_ID_BUFFER_SIZE 64
 #define CRYPTO_GPG_SIGNING_HEX_S_BUFFER_SIZE 65
 
-#include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/crypto/gpg/signing.h>
-#include <ascii-chat/crypto/gpg/agent.h>
-#include <ascii-chat/crypto/keys.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/crypto/gpg/agent.h>
+#include <ascii-chat/crypto/gpg/signing.h>
+#include <ascii-chat/crypto/keys.h>
+#include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/log/io.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/util/validation.h>
-#include <ascii-chat/log/log.h>
-#include <ascii-chat/log/io.h>
-#include <libplatform/system.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/process.h>
+#include <libplatform/system.h>
 
 #include <ctype.h>
 #include <errno.h>
@@ -39,7 +39,8 @@
  * @param key_id GPG key ID (e.g., "7FE90A79F2E80ED3")
  * @param message Message to sign
  * @param message_len Message length
- * @param signature_out Output buffer for signature (caller must provide at least 512 bytes)
+ * @param signature_out Output buffer for signature (caller must provide at
+ * least 512 bytes)
  * @param signature_len_out Actual signature length written
  * @return 0 on success, -1 on error
  */
@@ -161,7 +162,9 @@ int gpg_sign_detached_ed25519(const char *key_id, const uint8_t *message, size_t
     return -1;
   }
 
-  log_debug("Parsing OpenPGP signature packet (%zu bytes) to extract Ed25519 signature", openpgp_len);
+  log_debug("Parsing OpenPGP signature packet (%zu bytes) to extract Ed25519 "
+            "signature",
+            openpgp_len);
 
   // Parse OpenPGP signature packet format
   // Reference: RFC 4880 Section 5.2 (Signature Packet)
@@ -281,7 +284,8 @@ int gpg_sign_detached_ed25519(const char *key_id, const uint8_t *message, size_t
     return -1;
   }
 
-  // OpenPGP MPIs omit leading zero bytes; raw signatures retain fixed-width components.
+  // OpenPGP MPIs omit leading zero bytes; raw signatures retain fixed-width
+  // components.
   memset(signature_out, 0, ED25519_SIGNATURE_SIZE);
   memcpy(signature_out + 32 - r_bytes, &openpgp_signature[offset], r_bytes);
   offset += r_bytes;
@@ -328,6 +332,7 @@ int gpg_sign_detached_ed25519(const char *key_id, const uint8_t *message, size_t
 /**
  * Find GPG key ID from Ed25519 public key by searching GPG keyring
  * @param public_key 32-byte Ed25519 public key
- * @param key_id_out Output buffer for 16-char key ID (must be at least 17 bytes for null terminator)
+ * @param key_id_out Output buffer for 16-char key ID (must be at least 17 bytes
+ * for null terminator)
  * @return 0 on success, -1 if key not found
  */

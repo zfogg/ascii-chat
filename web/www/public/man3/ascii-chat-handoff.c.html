@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>handoff.c(3)</title>
   </head>
@@ -83,8 +83,7 @@
             host[<b>SESSION_ID_SIZE</b>])
             <br />
             <b>asciichat_error_t</b> <b>consensus_handoff_join</b> (<b
-              >consensus_handoff_t</b
-            >
+            >consensus_handoff_t</b>
             *s, const <b>uint8_t</b>
             id[<b>SESSION_ID_SIZE</b>])
             <br />
@@ -98,8 +97,7 @@
             hosts. The caller authenticates the reporter before the next tick
             starts recovery.
             <b>asciichat_error_t</b> <b>consensus_handoff_receive</b> (<b
-              >consensus_handoff_t</b
-            >
+            >consensus_handoff_t</b>
             *s, const <b>consensus_handoff_message_t</b> *m, size_t length,
             <b>uint64_t</b> now)
             <br />
@@ -108,8 +106,7 @@
             body. Preparation replies must match the current generation, round,
             and selected successor.
             <b>bool</b> <b>consensus_handoff_tick</b> (<b
-              >consensus_handoff_t</b
-            >
+            >consensus_handoff_t</b>
             *s, <b>uint64_t</b> now, <b>consensus_handoff_message_t</b> *a)
             <br />
             Advance measured successor selection and bounded host-loss recovery.
@@ -123,8 +120,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -186,10 +182,9 @@
         <section class="Ss">
           <h2 class="Ss" id="void_consensus_handoff_encode_(const_">
             <a class="permalink" href="#void_consensus_handoff_encode_(const_"
-              >void consensus_handoff_encode (const
+            >void consensus_handoff_encode (const
               <b>consensus_handoff_message_t</b> * m,
-              <b>uint8_t</b> out[CONSENSUS_HANDOFF_HEADER])</a
-            >
+              <b>uint8_t</b> out[CONSENSUS_HANDOFF_HEADER])</a>
           </h2>
           <p class="Pp">
             Definition at line <b>37</b> of file <b>handoff.c</b>.
@@ -235,9 +230,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_consensus_handoff_host_lost_(">
             <a class="permalink" href="#void_consensus_handoff_host_lost_("
-              >void consensus_handoff_host_lost (<b>consensus_handoff_t</b> * s,
-              const <b>uint8_t</b> host[SESSION_ID_SIZE])</a
-            >
+            >void consensus_handoff_host_lost (<b>consensus_handoff_t</b> * s,
+              const <b>uint8_t</b> host[SESSION_ID_SIZE])</a>
           </h2>
           <p class="Pp">
             Record loss of the incumbent, ignoring delayed reports about old
@@ -267,10 +261,9 @@
         <section class="Ss">
           <h2 class="Ss" id="void_consensus_handoff_init_(">
             <a class="permalink" href="#void_consensus_handoff_init_("
-              >void consensus_handoff_init (<b>consensus_handoff_t</b> * s,
-              const <b>uint8_t</b> session[SESSION_ID_SIZE], const
-              <b>uint8_t</b> host[SESSION_ID_SIZE])</a
-            >
+            >void consensus_handoff_init (<b>consensus_handoff_t</b> * s, const
+              <b>uint8_t</b> session[SESSION_ID_SIZE], const
+              <b>uint8_t</b> host[SESSION_ID_SIZE])</a>
           </h2>
           <p class="Pp">
             Definition at line <b>52</b> of file <b>handoff.c</b>.
@@ -298,8 +291,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> consensus_handoff_join (<b
-              >consensus_handoff_t</b
-            >
+            >consensus_handoff_t</b>
             * s, const <b>uint8_t</b> id[SESSION_ID_SIZE])
           </h2>
           <p class="Pp">
@@ -341,9 +333,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_consensus_handoff_leave_(">
             <a class="permalink" href="#void_consensus_handoff_leave_("
-              >void consensus_handoff_leave (<b>consensus_handoff_t</b> * s,
-              const <b>uint8_t</b> id[SESSION_ID_SIZE])</a
-            >
+            >void consensus_handoff_leave (<b>consensus_handoff_t</b> * s, const
+              <b>uint8_t</b> id[SESSION_ID_SIZE])</a>
           </h2>
           <p class="Pp">
             Definition at line <b>79</b> of file <b>handoff.c</b>.
@@ -389,8 +380,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> consensus_handoff_receive (<b
-              >consensus_handoff_t</b
-            >
+            >consensus_handoff_t</b>
             * s, const <b>consensus_handoff_message_t</b> * m, size_t length,
             <b>uint64_t</b> now)
           </h2>

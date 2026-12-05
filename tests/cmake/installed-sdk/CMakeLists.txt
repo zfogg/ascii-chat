@@ -6,7 +6,9 @@ find_package(${SDK_PACKAGE} 0.3 CONFIG REQUIRED COMPONENTS ${SDK_COMPONENT})
 add_executable(sdk-consumer main.c)
 target_link_libraries(sdk-consumer PRIVATE asciichat::${SDK_COMPONENT})
 if(WIN32 AND DEFINED ${SDK_PACKAGE}_MSVC_RUNTIME_LIBRARY)
-    set_property(TARGET sdk-consumer PROPERTY MSVC_RUNTIME_LIBRARY "${${SDK_PACKAGE}_MSVC_RUNTIME_LIBRARY}")
+  set_property(
+    TARGET sdk-consumer
+    PROPERTY MSVC_RUNTIME_LIBRARY "${${SDK_PACKAGE}_MSVC_RUNTIME_LIBRARY}")
 endif()
 enable_testing()
 add_test(NAME installed-sdk COMMAND sdk-consumer)

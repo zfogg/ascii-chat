@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -62,45 +62,44 @@ for (const scenario of [
         expectedServerPublicKeyText: serverPublic,
       },
     };
-    const settings =
-      scenario === "default"
-        ? {}
-        : scenario === "wrong-plaintext"
-          ? { encryption: true, plaintextInjection: true }
-          : scenario === "explicit"
-            ? { encryption: true }
-            : scenario === "password"
-              ? { server: password, client: password }
-              : scenario === "password-auth-only"
-                ? { encryption: false, server: password, client: password }
-                : scenario === "password-client-no-encrypt"
-                  ? {
-                      clientEncryption: false,
-                      server: password,
-                      client: password,
-                    }
-                  : scenario === "wrong-password"
-                    ? {
-                        server: password,
-                        client: { password: "incorrect-password" },
-                      }
-                    : scenario === "wrong-server-key"
-                      ? {
-                          ...keys,
-                          client: {
-                            ...keys.client,
-                            expectedServerPublicKeyText: clientPublic,
-                          },
-                        }
-                      : scenario === "wrong-client-key"
-                        ? {
-                            ...keys,
-                            server: {
-                              ...keys.server,
-                              allowedClientPublicKeyText: serverPublic,
-                            },
-                          }
-                        : { ...keys, encryption: false };
+    const settings = scenario === "default"
+      ? {}
+      : scenario === "wrong-plaintext"
+      ? { encryption: true, plaintextInjection: true }
+      : scenario === "explicit"
+      ? { encryption: true }
+      : scenario === "password"
+      ? { server: password, client: password }
+      : scenario === "password-auth-only"
+      ? { encryption: false, server: password, client: password }
+      : scenario === "password-client-no-encrypt"
+      ? {
+        clientEncryption: false,
+        server: password,
+        client: password,
+      }
+      : scenario === "wrong-password"
+      ? {
+        server: password,
+        client: { password: "incorrect-password" },
+      }
+      : scenario === "wrong-server-key"
+      ? {
+        ...keys,
+        client: {
+          ...keys.client,
+          expectedServerPublicKeyText: clientPublic,
+        },
+      }
+      : scenario === "wrong-client-key"
+      ? {
+        ...keys,
+        server: {
+          ...keys.server,
+          allowedClientPublicKeyText: serverPublic,
+        },
+      }
+      : { ...keys, encryption: false };
     const result = await page.evaluate(async (settings) => {
       const runner = window as unknown as {
         runPeerSecurityTest(settings: unknown): Promise<Result>;

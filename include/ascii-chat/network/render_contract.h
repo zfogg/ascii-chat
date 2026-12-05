@@ -1,6 +1,6 @@
 #pragma once
-#include <ascii-chat/network/acip/settings.h>
 #include <ascii-chat/common/protocol_constants.h>
+#include <ascii-chat/network/acip/settings.h>
 
 #ifdef __cplusplus
 extern "C" {

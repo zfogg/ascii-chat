@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>builder.c(3)</title>
   </head>
@@ -140,15 +140,13 @@
             *config)
             <br />
             Free options config. void <b>options_builder_add_bool</b> (<b
-              >options_builder_t</b
-            >
+            >options_builder_t</b>
             *builder, const char *long_name, char short_name, size_t offset,
             <b>bool</b> default_value, const char *help_text, const char *group,
             <b>bool</b> required, const char *env_var_name)
             <br />
             Add boolean flag option. void <b>options_builder_add_int</b> (<b
-              >options_builder_t</b
-            >
+            >options_builder_t</b>
             *builder, const char *long_name, char short_name, size_t offset, int
             default_value, const char *help_text, const char *group,
             <b>bool</b> required, const char *env_var_name,
@@ -156,8 +154,7 @@
             <br />
             Add integer option. void
             <b>options_builder_add_int_with_metadata</b> (<b
-              >options_builder_t</b
-            >
+            >options_builder_t</b>
             *builder, const char *long_name, char short_name, size_t offset, int
             default_value, const char *help_text, const char *group,
             <b>bool</b> required, const char *env_var_name,
@@ -173,8 +170,7 @@
             <b>bool</b>(*validate)(const void *))
             <br />
             Add string option. void <b>options_builder_add_double</b> (<b
-              >options_builder_t</b
-            >
+            >options_builder_t</b>
             *builder, const char *long_name, char short_name, size_t offset,
             double default_value, const char *help_text, const char *group,
             <b>bool</b> required, const char *env_var_name,
@@ -182,8 +178,7 @@
             <br />
             Add double/float option. void
             <b>options_builder_add_double_with_metadata</b> (<b
-              >options_builder_t</b
-            >
+            >options_builder_t</b>
             *builder, const char *long_name, char short_name, size_t offset,
             double default_value, const char *help_text, const char *group,
             <b>bool</b> required, const char *env_var_name,
@@ -199,8 +194,7 @@
             <br />
             Add option with custom callback parser. void
             <b>options_builder_add_callback_optional</b> (<b
-              >options_builder_t</b
-            >
+            >options_builder_t</b>
             *builder, const char *long_name, char short_name, size_t offset,
             const void *default_value, size_t value_size,
             <b>bool</b>(*parse_fn)(const char *, void *, char **), const char
@@ -209,8 +203,7 @@
             <br />
             Add callback option with optional argument support. void
             <b>options_builder_add_callback_with_metadata</b> (<b
-              >options_builder_t</b
-            >
+            >options_builder_t</b>
             *builder, const char *long_name, char short_name, size_t offset,
             const void *default_value, size_t value_size,
             <b>bool</b>(*parse_fn)(const char *, void *, char **), const char
@@ -233,8 +226,7 @@
             *builder, <b>bool</b>(*parser)(const char *, void *, char **))
             <br />
             void <b>options_builder_set_mode_bitmask</b> (<b
-              >options_builder_t</b
-            >
+            >options_builder_t</b>
             *builder, <b>option_mode_bitmask_t</b> mode_bitmask)
             <br />
             Set mode bitmask on the last added option descriptor. void
@@ -266,29 +258,25 @@
             <br />
             Mark option as accepting multiple values. void
             <b>options_builder_set_default_value_display</b> (<b
-              >options_builder_t</b
-            >
+            >options_builder_t</b>
             *builder, const char *option_name, const char *default_value)
             <br />
             Set default value string in metadata. void
             <b>options_builder_add_dependency_requires</b> (<b
-              >options_builder_t</b
-            >
+            >options_builder_t</b>
             *builder, const char *option_name, const char *depends_on, const
             char *error_message)
             <br />
             Add dependency: if option_name is set, depends_on must be set. void
             <b>options_builder_add_dependency_conflicts</b> (<b
-              >options_builder_t</b
-            >
+            >options_builder_t</b>
             *builder, const char *option_name, const char *conflicts_with, const
             char *error_message)
             <br />
             Add anti-dependency: if option_name is set, conflicts_with must NOT
             be set. void
             <b>options_builder_add_dependency_implies</b> (<b
-              >options_builder_t</b
-            >
+            >options_builder_t</b>
             *builder, const char *option_name, const char *implies, const char
             *error_message)
             <br />
@@ -368,8 +356,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Implementation of options builder API.</p>
         <p class="Pp"></p>
@@ -379,8 +366,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -390,8 +376,7 @@
             <a
               class="permalink"
               href="#_define_OPTIONS_BUILDER_FORMATTED_BUFFER_SIZE___32"
-              >#define OPTIONS_BUILDER_FORMATTED_BUFFER_SIZE 32</a
-            >
+            >#define OPTIONS_BUILDER_FORMATTED_BUFFER_SIZE 32</a>
           </h2>
           <p class="Pp">
             Definition at line <b>8</b> of file <b>builder.c</b>.
@@ -405,8 +390,7 @@
             <a
               class="permalink"
               href="#_define_OPTIONS_MAX_DOUBLE_DEFAULTS___1024"
-              >#define OPTIONS_MAX_DOUBLE_DEFAULTS 1024</a
-            >
+            >#define OPTIONS_MAX_DOUBLE_DEFAULTS 1024</a>
           </h2>
           <p class="Pp">
             Definition at line <b>12</b> of file <b>builder.c</b>.
@@ -420,8 +404,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_OPTIONS_MAX_INT_DEFAULTS___256">
             <a class="permalink" href="#_define_OPTIONS_MAX_INT_DEFAULTS___256"
-              >#define OPTIONS_MAX_INT_DEFAULTS 256</a
-            >
+            >#define OPTIONS_MAX_INT_DEFAULTS 256</a>
           </h2>
           <p class="Pp">
             Definition at line <b>11</b> of file <b>builder.c</b>.
@@ -431,15 +414,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_ensure_dependency_capacity_(">
             <a class="permalink" href="#void_ensure_dependency_capacity_("
-              >void ensure_dependency_capacity (<b>options_builder_t</b> *
-              builder)</a
-            >
+            >void ensure_dependency_capacity (<b>options_builder_t</b> *
+              builder)</a>
           </h2>
           <p class="Pp">Grow dependency array if needed.</p>
           <p class="Pp">
@@ -478,9 +459,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_ensure_descriptor_capacity_(">
             <a class="permalink" href="#void_ensure_descriptor_capacity_("
-              >void ensure_descriptor_capacity (<b>options_builder_t</b> *
-              builder)</a
-            >
+            >void ensure_descriptor_capacity (<b>options_builder_t</b> *
+              builder)</a>
           </h2>
           <p class="Pp">Grow descriptor array if needed.</p>
           <p class="Pp">
@@ -526,9 +506,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_ensure_positional_arg_capacity_(">
             <a class="permalink" href="#void_ensure_positional_arg_capacity_("
-              >void ensure_positional_arg_capacity (<b>options_builder_t</b> *
-              builder)</a
-            >
+            >void ensure_positional_arg_capacity (<b>options_builder_t</b> *
+              builder)</a>
           </h2>
           <p class="Pp">Grow positional arg array if needed.</p>
           <p class="Pp">
@@ -653,9 +632,8 @@
             <a
               class="permalink"
               href="#int_format_option_default_value_str_(const_"
-              >int format_option_default_value_str (const
-              <b>option_descriptor_t</b> * desc, char * buf, size_t bufsize)</a
-            >
+            >int format_option_default_value_str (const
+              <b>option_descriptor_t</b> * desc, char * buf, size_t bufsize)</a>
           </h2>
           <p class="Pp">Format option default value as a string.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -782,9 +760,8 @@
             <a
               class="permalink"
               href="#const_char_*_get_option_help_placeholder_str_(const_"
-              >const char * get_option_help_placeholder_str (const
-              <b>option_descriptor_t</b> * desc)</a
-            >
+            >const char * get_option_help_placeholder_str (const
+              <b>option_descriptor_t</b> * desc)</a>
           </h2>
           <p class="Pp">Get help placeholder string for an option type.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -966,10 +943,9 @@
         <section class="Ss">
           <h2 class="Ss" id="void_options_builder_add_action_(">
             <a class="permalink" href="#void_options_builder_add_action_("
-              >void options_builder_add_action (<b>options_builder_t</b> *
+            >void options_builder_add_action (<b>options_builder_t</b> *
               builder, const char * long_name, char short_name, void(* action_fn
-              )(void), const char * help_text, const char * group)</a
-            >
+              )(void), const char * help_text, const char * group)</a>
           </h2>
           <p class="Pp">
             Add action option (executes action and may exit). Action options
@@ -1040,11 +1016,10 @@
         <section class="Ss">
           <h2 class="Ss" id="void_options_builder_add_bool_(">
             <a class="permalink" href="#void_options_builder_add_bool_("
-              >void options_builder_add_bool (<b>options_builder_t</b> *
-              builder, const char * long_name, char short_name, size_t offset,
+            >void options_builder_add_bool (<b>options_builder_t</b> * builder,
+              const char * long_name, char short_name, size_t offset,
               <b>bool</b> default_value, const char * help_text, const char *
-              group, <b>bool</b> required, const char * env_var_name)</a
-            >
+              group, <b>bool</b> required, const char * env_var_name)</a>
           </h2>
           <p class="Pp">Add boolean flag option.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1108,13 +1083,12 @@
         <section class="Ss">
           <h2 class="Ss" id="void_options_builder_add_callback_(">
             <a class="permalink" href="#void_options_builder_add_callback_("
-              >void options_builder_add_callback (<b>options_builder_t</b> *
+            >void options_builder_add_callback (<b>options_builder_t</b> *
               builder, const char * long_name, char short_name, size_t offset,
               const void * default_value, size_t value_size, <b>bool</b>(*
               parse_fn )(const char *arg, void *dest, char **error_msg), const
               char * help_text, const char * group, <b>bool</b> required, const
-              char * env_var_name)</a
-            >
+              char * env_var_name)</a>
           </h2>
           <p class="Pp">Add option with custom callback parser.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1182,15 +1156,13 @@
             <a
               class="permalink"
               href="#void_options_builder_add_callback_optional_("
-              >void options_builder_add_callback_optional (<b
-                >options_builder_t</b
-              >
+            >void options_builder_add_callback_optional (<b
+              >options_builder_t</b>
               * builder, const char * long_name, char short_name, size_t offset,
               const void * default_value, size_t value_size, <b>bool</b>(*
               parse_fn )(const char *arg, void *dest, char **error_msg), const
               char * help_text, const char * group, <b>bool</b> required, const
-              char * env_var_name, <b>bool</b> optional_arg)</a
-            >
+              char * env_var_name, <b>bool</b> optional_arg)</a>
           </h2>
           <p class="Pp">
             Add callback option with optional argument support. Add option with
@@ -1301,16 +1273,14 @@
             <a
               class="permalink"
               href="#void_options_builder_add_callback_with_metadata_("
-              >void options_builder_add_callback_with_metadata (<b
-                >options_builder_t</b
-              >
+            >void options_builder_add_callback_with_metadata (<b
+              >options_builder_t</b>
               * builder, const char * long_name, char short_name, size_t offset,
               const void * default_value, size_t value_size, <b>bool</b>(*
               parse_fn )(const char *arg, void *dest, char **error_msg), const
               char * help_text, const char * group, <b>bool</b> required, const
               char * env_var_name, <b>bool</b> optional_arg, const
-              <b>option_metadata_t</b> * metadata)</a
-            >
+              <b>option_metadata_t</b> * metadata)</a>
           </h2>
           <p class="Pp">
             Add callback option with full metadata (for enums, ranges, examples,
@@ -1391,10 +1361,9 @@
             <a
               class="permalink"
               href="#void_options_builder_add_custom_section_("
-              >void options_builder_add_custom_section (<b>options_builder_t</b>
+            >void options_builder_add_custom_section (<b>options_builder_t</b>
               * builder, const char * heading, const char * content,
-              <b>option_mode_bitmask_t</b> mode_bitmask)</a
-            >
+              <b>option_mode_bitmask_t</b> mode_bitmask)</a>
           </h2>
           <p class="Pp">
             Add a custom help section. Adds a custom section to help output that
@@ -1442,9 +1411,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_options_builder_add_dependency_(">
             <a class="permalink" href="#void_options_builder_add_dependency_("
-              >void options_builder_add_dependency (<b>options_builder_t</b> *
-              builder, const <b>option_dependency_t</b> * dependency)</a
-            >
+            >void options_builder_add_dependency (<b>options_builder_t</b> *
+              builder, const <b>option_dependency_t</b> * dependency)</a>
           </h2>
           <p class="Pp">Add full dependency (advanced).</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1482,12 +1450,10 @@
             <a
               class="permalink"
               href="#void_options_builder_add_dependency_conflicts_("
-              >void options_builder_add_dependency_conflicts (<b
-                >options_builder_t</b
-              >
+            >void options_builder_add_dependency_conflicts (<b
+              >options_builder_t</b>
               * builder, const char * option_name, const char * conflicts_with,
-              const char * error_message)</a
-            >
+              const char * error_message)</a>
           </h2>
           <p class="Pp">
             Add anti-dependency: if option_name is set, conflicts_with must NOT
@@ -1535,12 +1501,10 @@
             <a
               class="permalink"
               href="#void_options_builder_add_dependency_implies_("
-              >void options_builder_add_dependency_implies (<b
-                >options_builder_t</b
-              >
+            >void options_builder_add_dependency_implies (<b
+              >options_builder_t</b>
               * builder, const char * option_name, const char * implies, const
-              char * error_message)</a
-            >
+              char * error_message)</a>
           </h2>
           <p class="Pp">
             Add implication: if option_name is set, implies defaults to true.
@@ -1584,12 +1548,10 @@
             <a
               class="permalink"
               href="#void_options_builder_add_dependency_requires_("
-              >void options_builder_add_dependency_requires (<b
-                >options_builder_t</b
-              >
+            >void options_builder_add_dependency_requires (<b
+              >options_builder_t</b>
               * builder, const char * option_name, const char * depends_on,
-              const char * error_message)</a
-            >
+              const char * error_message)</a>
           </h2>
           <p class="Pp">
             Add dependency: if option_name is set, depends_on must be set.
@@ -1634,9 +1596,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_options_builder_add_descriptor_(">
             <a class="permalink" href="#void_options_builder_add_descriptor_("
-              >void options_builder_add_descriptor (<b>options_builder_t</b> *
-              builder, const <b>option_descriptor_t</b> * descriptor)</a
-            >
+            >void options_builder_add_descriptor (<b>options_builder_t</b> *
+              builder, const <b>option_descriptor_t</b> * descriptor)</a>
           </h2>
           <p class="Pp">Add full option descriptor (advanced).</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1675,13 +1636,12 @@
         <section class="Ss">
           <h2 class="Ss" id="void_options_builder_add_double_(">
             <a class="permalink" href="#void_options_builder_add_double_("
-              >void options_builder_add_double (<b>options_builder_t</b> *
+            >void options_builder_add_double (<b>options_builder_t</b> *
               builder, const char * long_name, char short_name, size_t offset,
               double default_value, const char * help_text, const char * group,
               <b>bool</b> required, const char * env_var_name, <b>bool</b>(*
               validate )(const void *options_struct),
-              <b>bool</b> optional_arg)</a
-            >
+              <b>bool</b> optional_arg)</a>
           </h2>
           <p class="Pp">Add double/float option.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1760,15 +1720,13 @@
             <a
               class="permalink"
               href="#void_options_builder_add_double_with_metadata_("
-              >void options_builder_add_double_with_metadata (<b
-                >options_builder_t</b
-              >
+            >void options_builder_add_double_with_metadata (<b
+              >options_builder_t</b>
               * builder, const char * long_name, char short_name, size_t offset,
               double default_value, const char * help_text, const char * group,
               <b>bool</b> required, const char * env_var_name, <b>bool</b>(*
               validate )(const void *), const <b>option_metadata_t</b> *
-              metadata, <b>bool</b> optional_arg)</a
-            >
+              metadata, <b>bool</b> optional_arg)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>847</b> of file <b>builder.c</b>.
@@ -1823,10 +1781,9 @@
         <section class="Ss">
           <h2 class="Ss" id="void_options_builder_add_example_(">
             <a class="permalink" href="#void_options_builder_add_example_("
-              >void options_builder_add_example (<b>options_builder_t</b> *
+            >void options_builder_add_example (<b>options_builder_t</b> *
               builder, <b>uint32_t</b> mode_bitmask, const char * args, const
-              char * description, <b>bool</b> owns_args)</a
-            >
+              char * description, <b>bool</b> owns_args)</a>
           </h2>
           <p class="Pp">
             Add example descriptor. Adds an example command to be printed in the
@@ -1924,12 +1881,9 @@ options_builder_add_example(b, &quot;client&quot;, &quot;example.com&quot;,
             <a
               class="permalink"
               href="#void_options_builder_add_example_utility_("
-              >void options_builder_add_example_utility (<b
-                >options_builder_t</b
-              >
+            >void options_builder_add_example_utility (<b>options_builder_t</b>
               * builder, <b>uint32_t</b> mode_bitmask, const char * args, const
-              char * description, <b>bool</b> is_utility_command)</a
-            >
+              char * description, <b>bool</b> is_utility_command)</a>
           </h2>
           <p class="Pp">
             Add an example with utility command support. Allows marking utility
@@ -1992,12 +1946,11 @@ options_builder_add_example(b, &quot;client&quot;, &quot;example.com&quot;,
         <section class="Ss">
           <h2 class="Ss" id="void_options_builder_add_int_(">
             <a class="permalink" href="#void_options_builder_add_int_("
-              >void options_builder_add_int (<b>options_builder_t</b> * builder,
+            >void options_builder_add_int (<b>options_builder_t</b> * builder,
               const char * long_name, char short_name, size_t offset, int
               default_value, const char * help_text, const char * group,
               <b>bool</b> required, const char * env_var_name, <b>bool</b>(*
-              validate )(const void *options_struct))</a
-            >
+              validate )(const void *options_struct))</a>
           </h2>
           <p class="Pp">Add integer option.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2070,15 +2023,13 @@ options_builder_add_example(b, &quot;client&quot;, &quot;example.com&quot;,
             <a
               class="permalink"
               href="#void_options_builder_add_int_with_metadata_("
-              >void options_builder_add_int_with_metadata (<b
-                >options_builder_t</b
-              >
+            >void options_builder_add_int_with_metadata (<b
+              >options_builder_t</b>
               * builder, const char * long_name, char short_name, size_t offset,
               int default_value, const char * help_text, const char * group,
               <b>bool</b> required, const char * env_var_name, <b>bool</b>(*
               validate )(const void *options_struct), const
-              <b>option_metadata_t</b> * metadata)</a
-            >
+              <b>option_metadata_t</b> * metadata)</a>
           </h2>
           <p class="Pp">
             Add integer option with metadata (for numeric ranges and examples).
@@ -2140,9 +2091,8 @@ options_builder_add_example(b, &quot;client&quot;, &quot;example.com&quot;,
         <section class="Ss">
           <h2 class="Ss" id="void_options_builder_add_mode_(">
             <a class="permalink" href="#void_options_builder_add_mode_("
-              >void options_builder_add_mode (<b>options_builder_t</b> *
-              builder, const char * name, const char * description)</a
-            >
+            >void options_builder_add_mode (<b>options_builder_t</b> * builder,
+              const char * name, const char * description)</a>
           </h2>
           <p class="Pp">
             Add mode descriptor. Adds a mode to be printed in the MODES section.
@@ -2194,14 +2144,13 @@ options_builder_add_mode(b, &quot;mirror&quot;, &quot;View local webcam as ASCII
         <section class="Ss">
           <h2 class="Ss" id="void_options_builder_add_positional_(">
             <a class="permalink" href="#void_options_builder_add_positional_("
-              >void options_builder_add_positional (<b>options_builder_t</b> *
+            >void options_builder_add_positional (<b>options_builder_t</b> *
               builder, const char * name, const char * help_text,
               <b>bool</b> required, const char * section_heading, const char **
               examples, size_t num_examples,
               <b>option_mode_bitmask_t</b> mode_bitmask, int(* parse_fn )(const
               char *arg, void *config, char **remaining, int num_remaining, char
-              **error_msg))</a
-            >
+              **error_msg))</a>
           </h2>
           <p class="Pp">
             Add positional argument descriptor. Positional arguments are parsed
@@ -2301,12 +2250,11 @@ options_builder_add_mode(b, &quot;mirror&quot;, &quot;View local webcam as ASCII
         <section class="Ss">
           <h2 class="Ss" id="void_options_builder_add_string_(">
             <a class="permalink" href="#void_options_builder_add_string_("
-              >void options_builder_add_string (<b>options_builder_t</b> *
+            >void options_builder_add_string (<b>options_builder_t</b> *
               builder, const char * long_name, char short_name, size_t offset,
               const char * default_value, const char * help_text, const char *
               group, <b>bool</b> required, const char * env_var_name,
-              <b>bool</b>(* validate )(const void *options_struct))</a
-            >
+              <b>bool</b>(* validate )(const void *options_struct))</a>
           </h2>
           <p class="Pp">
             Add string option. Strings are automatically strdup'd during parsing
@@ -2390,10 +2338,9 @@ options_builder_add_mode(b, &quot;mirror&quot;, &quot;View local webcam as ASCII
         <section class="Ss">
           <h2 class="Ss" id="void_options_builder_add_usage_(">
             <a class="permalink" href="#void_options_builder_add_usage_("
-              >void options_builder_add_usage (<b>options_builder_t</b> *
-              builder, const char * mode, const char * positional,
-              <b>bool</b> show_options, const char * description)</a
-            >
+            >void options_builder_add_usage (<b>options_builder_t</b> * builder,
+              const char * mode, const char * positional,
+              <b>bool</b> show_options, const char * description)</a>
           </h2>
           <p class="Pp">
             Add usage line descriptor. Adds a usage line to be printed in the
@@ -2461,8 +2408,7 @@ options_builder_add_usage(b, &quot;&lt;mode&gt;&quot;, NULL, true,
         <section class="Ss">
           <h2 class="Ss">
             <b>options_config_t</b> * options_builder_build (<b
-              >options_builder_t</b
-            >
+            >options_builder_t</b>
             * builder)
           </h2>
           <p class="Pp">
@@ -2798,9 +2744,8 @@ options_builder_add_usage(b, &quot;&lt;mode&gt;&quot;, NULL, true,
         <section class="Ss">
           <h2 class="Ss" id="void_options_builder_destroy_(">
             <a class="permalink" href="#void_options_builder_destroy_("
-              >void options_builder_destroy (<b>options_builder_t</b> *
-              builder)</a
-            >
+            >void options_builder_destroy (<b>options_builder_t</b> *
+              builder)</a>
           </h2>
           <p class="Pp">Free options builder.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2931,9 +2876,8 @@ options_builder_add_usage(b, &quot;&lt;mode&gt;&quot;, NULL, true,
         <section class="Ss">
           <h2 class="Ss" id="void_options_builder_mark_as_list_(">
             <a class="permalink" href="#void_options_builder_mark_as_list_("
-              >void options_builder_mark_as_list (<b>options_builder_t</b> *
-              builder, const char * option_name)</a
-            >
+            >void options_builder_mark_as_list (<b>options_builder_t</b> *
+              builder, const char * option_name)</a>
           </h2>
           <p class="Pp">
             Mark option as accepting multiple values. Indicates the option
@@ -2983,9 +2927,8 @@ options_builder_mark_as_list(builder, &quot;stun-servers&quot;);  // Accepts com
         <section class="Ss">
           <h2 class="Ss" id="void_options_builder_mark_binary_only_(">
             <a class="permalink" href="#void_options_builder_mark_binary_only_("
-              >void options_builder_mark_binary_only (<b>options_builder_t</b> *
-              builder, const char * option_name)</a
-            >
+            >void options_builder_mark_binary_only (<b>options_builder_t</b> *
+              builder, const char * option_name)</a>
           </h2>
           <p class="Pp">
             Mark an option as binary-level only (hide from mode-specific help).
@@ -3044,11 +2987,8 @@ options_builder_mark_binary_only(b, &quot;log-file&quot;);
             <a
               class="permalink"
               href="#void_options_builder_set_arg_placeholder_("
-              >void options_builder_set_arg_placeholder (<b
-                >options_builder_t</b
-              >
-              * builder, const char * arg_placeholder)</a
-            >
+            >void options_builder_set_arg_placeholder (<b>options_builder_t</b>
+              * builder, const char * arg_placeholder)</a>
           </h2>
           <p class="Pp">
             Set custom argument placeholder on the last added option descriptor.
@@ -3093,12 +3033,10 @@ options_builder_mark_binary_only(b, &quot;log-file&quot;);
             <a
               class="permalink"
               href="#void_options_builder_set_default_value_display_("
-              >void options_builder_set_default_value_display (<b
-                >options_builder_t</b
-              >
+            >void options_builder_set_default_value_display (<b
+              >options_builder_t</b>
               * builder, const char * option_name, const char *
-              default_value)</a
-            >
+              default_value)</a>
           </h2>
           <p class="Pp">
             Set default value string in metadata. Sets the default value string
@@ -3149,10 +3087,9 @@ options_builder_mark_binary_only(b, &quot;log-file&quot;);
         <section class="Ss">
           <h2 class="Ss" id="void_options_builder_set_enum_values_(">
             <a class="permalink" href="#void_options_builder_set_enum_values_("
-              >void options_builder_set_enum_values (<b>options_builder_t</b> *
+            >void options_builder_set_enum_values (<b>options_builder_t</b> *
               builder, const char * option_name, const char ** values, const
-              char ** descriptions)</a
-            >
+              char ** descriptions)</a>
           </h2>
           <p class="Pp">
             Set enum values with descriptions for an option. Populates the
@@ -3229,9 +3166,8 @@ options_builder_set_input_type(builder, &quot;color-mode&quot;, OPTION_INPUT_ENU
         <section class="Ss">
           <h2 class="Ss" id="void_options_builder_set_examples_(">
             <a class="permalink" href="#void_options_builder_set_examples_("
-              >void options_builder_set_examples (<b>options_builder_t</b> *
-              builder, const char * option_name, const char ** examples)</a
-            >
+            >void options_builder_set_examples (<b>options_builder_t</b> *
+              builder, const char * option_name, const char ** examples)</a>
           </h2>
           <p class="Pp">
             Set example values for an option. Provides example values or command
@@ -3286,10 +3222,9 @@ options_builder_set_examples(builder, &quot;fps&quot;, fps_examples);
         <section class="Ss">
           <h2 class="Ss" id="void_options_builder_set_input_type_(">
             <a class="permalink" href="#void_options_builder_set_input_type_("
-              >void options_builder_set_input_type (<b>options_builder_t</b> *
+            >void options_builder_set_input_type (<b>options_builder_t</b> *
               builder, const char * option_name,
-              <b>option_input_type_t</b> input_type)</a
-            >
+              <b>option_input_type_t</b> input_type)</a>
           </h2>
           <p class="Pp">
             Set input type for an option. Specifies what kind of input the
@@ -3347,9 +3282,8 @@ options_builder_set_input_type(builder, &quot;log-file&quot;, OPTION_INPUT_FILEP
         <section class="Ss">
           <h2 class="Ss" id="void_options_builder_set_mode_bitmask_(">
             <a class="permalink" href="#void_options_builder_set_mode_bitmask_("
-              >void options_builder_set_mode_bitmask (<b>options_builder_t</b> *
-              builder, <b>option_mode_bitmask_t</b> mode_bitmask)</a
-            >
+            >void options_builder_set_mode_bitmask (<b>options_builder_t</b> *
+              builder, <b>option_mode_bitmask_t</b> mode_bitmask)</a>
           </h2>
           <p class="Pp">
             Set mode bitmask on the last added option descriptor. Sets the
@@ -3394,10 +3328,9 @@ options_builder_set_input_type(builder, &quot;log-file&quot;, OPTION_INPUT_FILEP
             <a
               class="permalink"
               href="#void_options_builder_set_numeric_range_("
-              >void options_builder_set_numeric_range (<b>options_builder_t</b>
+            >void options_builder_set_numeric_range (<b>options_builder_t</b>
               * builder, const char * option_name, int min, int max, int
-              step)</a
-            >
+              step)</a>
           </h2>
           <p class="Pp">
             Set numeric range for an option. Specifies minimum, maximum, and
@@ -3460,10 +3393,9 @@ options_builder_set_input_type(builder, &quot;compression-level&quot;, OPTION_IN
             <a
               class="permalink"
               href="#void_options_builder_set_string_parser_("
-              >void options_builder_set_string_parser (<b>options_builder_t</b>
+            >void options_builder_set_string_parser (<b>options_builder_t</b>
               * builder, <b>bool</b>(* parser )(const char *, void *, char
-              **))</a
-            >
+              **))</a>
           </h2>
           <p class="Pp">
             Set the CLI parser for the last added string option; environment
@@ -3496,8 +3428,7 @@ options_builder_set_input_type(builder, &quot;compression-level&quot;, OPTION_IN
         <section class="Ss">
           <h2 class="Ss" id="void_options_config_destroy_(">
             <a class="permalink" href="#void_options_config_destroy_("
-              >void options_config_destroy (<b>options_config_t</b> * config)</a
-            >
+            >void options_config_destroy (<b>options_config_t</b> * config)</a>
           </h2>
           <p class="Pp">
             Free options config. Frees the config structure. Does NOT free

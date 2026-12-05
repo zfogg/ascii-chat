@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>md_docs_2session-tui(3)</title>
   </head>
@@ -61,48 +61,38 @@
         <p class="Pp">md_docs_2session-tui - Shared session TUI</p>
         <p class="Pp">
           The native terminal and browser use the C views and key handling in
-          <b>include/ascii-chat/tui/session.h</b
-          ><b
-            >. The browser does not implement its own splash, help layout,
-            status/log feed, or settings-key switch in React.</b
-          >
+          <b>include/ascii-chat/tui/session.h</b><b>. The browser does not
+            implement its own splash, help layout, status/log feed, or
+            settings-key switch in React.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          <b>session_splash.c</b
-          ><b>
+          <b>session_splash.c</b><b>
             renders the existing rainbow logo and connection header into a frame
-            buffer. </b
-          ><b>session_help.c</b
-          ><b>
+            buffer.
+          </b><b>session_help.c</b><b>
             renders the keyboard/settings screen without a native display
-            context. </b
-          ><b>session_input.c</b
-          ><b>
+            context.
+          </b><b>session_input.c</b><b>
             changes the common C options and returns host actions for pause,
-            seek, close, and help. Native </b
-          ><b>session/keyboard_handler.c</b
-          ><b>
+            seek, close, and help. Native
+          </b><b>session/keyboard_handler.c</b><b>
             executes those actions against native capture/audio resources; the
             browser adapter executes them against HTML media and Web Audio.
             Keyboard settings are read back into the React controls and URL
-            state.</b
-          >
+            state.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          Both hosts present through <b>ui_session_render()</b
-          ><b
-            >. It owns screen transitions, resize recovery, minimum-size
-            coverage, redraw decisions, refresh deadlines, and the splash
-            animation clock. Both hosts select screens using the common priority
-            order through </b
-          ><b>ui_session_select_screen()</b><b>.</b>
+          Both hosts present through <b>ui_session_render()</b><b>. It owns
+            screen transitions, resize recovery, minimum-size coverage, redraw
+            decisions, refresh deadlines, and the splash animation clock. Both
+            hosts select screens using the common priority order through
+          </b><b>ui_session_select_screen()</b><b>.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          <b>ui/controller.c</b
-          ><b>
+          <b>ui/controller.c</b><b>
             is the native adapter: it retains immutable snapshots and terminal
             descriptors, synchronizes producers with the presentation thread,
             and supplies a borrowed view to the shared runtime. Existing screen
@@ -111,8 +101,7 @@
             status, help, media, progress, notices, and prompts. Native terminal
             FPS/write instrumentation and the independent deadlock-debug mailbox
             stay in the adapter. Batch output keeps its synchronous
-            semantics.</b
-          >
+            semantics.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -124,9 +113,8 @@
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          The browser owns a <b>ui_session_t</b><b> per canvas. </b
-          ><b>ui_session_tick()</b
-          ><b>
+          The browser owns a <b>ui_session_t</b><b> per canvas. </b><b
+          >ui_session_tick()</b><b>
             advances the same C animation engine and returns a complete ANSI
             frame without sleeping or writing to a terminal. JavaScript supplies
             monotonic timestamps, dimensions, media frames, and focused canvas
@@ -134,18 +122,16 @@
             media is retained while covered, so closing help restores the latest
             frame. Frames go through the existing libvterm/FreeType canvas
             renderer. Resize and renderer recreation invalidate presentation
-            without resetting options.</b
-          >
+            without resetting options.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          The browser's <b>ui_session_tick()</b
-          ><b>
+          The browser's <b>ui_session_tick()</b><b>
             assembles its retained media/splash/help view and calls that same
             compositor. Rendering a native view is serialized by its host; its
             snapshot and callback context must remain alive through the call.
-            Neither host holds producer locks while running screen callbacks.</b
-          >
+            Neither host holds producer locks while running screen
+            callbacks.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -178,8 +164,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Server_status_UI_in_client_modes">
           <a class="permalink" href="#Server_status_UI_in_client_modes"
-            >Server status UI in client modes</a
-          >
+          >Server status UI in client modes</a>
         </h1>
         <p class="Pp">
           ] toggles the existing server status UI over client, discovery-client,
@@ -192,22 +177,19 @@
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          <b>session_status.c</b
-          ><b>
-            contains the server's four-line bordered header and the shared </b
-          ><b>terminal_screen_compose()</b
-          ><b> implementation, extracted from </b><b>ui/status.c</b><b> and </b
-          ><b>ui/terminal_screen.c</b
-          ><b
-            >. Both server modes, native client overlays, and WASM call these
-            same functions. Client headers show mode/uptime and controls in
-            place of server listener metadata. Colors, ANSI-aware wrapping,
-            latest-log selection, and </b
-          >/pattern/flags<b>
+          <b>session_status.c</b><b>
+            contains the server's four-line bordered header and the shared
+          </b><b>terminal_screen_compose()</b><b>
+            implementation, extracted from
+          </b><b>ui/status.c</b><b> and </b><b>ui/terminal_screen.c</b><b>. Both
+            server modes, native client overlays, and WASM call these same
+            functions. Client headers show mode/uptime and controls in place of
+            server listener metadata. Colors, ANSI-aware wrapping, latest-log
+            selection, and
+          </b>/pattern/flags<b>
             filtering/highlighting all use the existing C implementations. The
             native adapter supplies terminal I/O; the web adapter feeds the
-            resulting ANSI frame to its existing canvas renderer.</b
-          >
+            resulting ANSI frame to its existing canvas renderer.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">

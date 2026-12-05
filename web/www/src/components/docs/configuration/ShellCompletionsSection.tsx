@@ -11,9 +11,7 @@ export default function ShellCompletionsSection() {
         Generate shell completions for bash, fish, or zsh:
       </p>
       <CodeBlock language="bash">
-        {
-          "ascii-chat --completions bash > ~/.bash_completion.d/ascii-chat\nascii-chat --completions fish > ~/.config/fish/completions/ascii-chat.fish\nascii-chat --completions zsh > ~/.zfunc/_ascii-chat"
-        }
+        {"ascii-chat --completions bash > ~/.bash_completion.d/ascii-chat\nascii-chat --completions fish > ~/.config/fish/completions/ascii-chat.fish\nascii-chat --completions zsh > ~/.zfunc/_ascii-chat"}
       </CodeBlock>
     </section>
   );

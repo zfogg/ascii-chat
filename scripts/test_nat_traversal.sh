@@ -31,16 +31,16 @@ NC='\033[0m' # No Color
 
 # Cleanup function
 cleanup() {
-    echo -e "${YELLOW}Cleaning up...${NC}"
+	echo -e "${YELLOW}Cleaning up...${NC}"
 
-    # Kill all ascii-chat processes on both hosts
-    pkill -x ascii-chat || true
-    ssh "$REMOTE_HOST" "pkill -x ascii-chat || true" 2>/dev/null || true
+	# Kill all ascii-chat processes on both hosts
+	pkill -x ascii-chat || true
+	ssh "$REMOTE_HOST" "pkill -x ascii-chat || true" 2>/dev/null || true
 
-    # Clean up remote logs and database
-    ssh "$REMOTE_HOST" "rm -f $REMOTE_LOG $REMOTE_ACDS_LOG /tmp/nat_test_acds.db*" 2>/dev/null || true
+	# Clean up remote logs and database
+	ssh "$REMOTE_HOST" "rm -f $REMOTE_LOG $REMOTE_ACDS_LOG /tmp/nat_test_acds.db*" 2>/dev/null || true
 
-    echo -e "${GREEN}Cleanup complete${NC}"
+	echo -e "${GREEN}Cleanup complete${NC}"
 }
 
 trap cleanup EXIT INT TERM
@@ -66,29 +66,29 @@ sleep 3
 
 # Verify ACDS started
 if ssh "$REMOTE_HOST" "grep -q 'Listening on' $REMOTE_ACDS_LOG 2>/dev/null"; then
-    echo -e "${GREEN}✓ ACDS started and listening on port $DISCOVERY_PORT${NC}"
+	echo -e "${GREEN}✓ ACDS started and listening on port $DISCOVERY_PORT${NC}"
 else
-    echo -e "${RED}✗ ACDS failed to start${NC}"
-    ssh "$REMOTE_HOST" "tail -20 $REMOTE_ACDS_LOG 2>/dev/null"
-    exit 1
+	echo -e "${RED}✗ ACDS failed to start${NC}"
+	ssh "$REMOTE_HOST" "tail -20 $REMOTE_ACDS_LOG 2>/dev/null"
+	exit 1
 fi
 
 # Verify local binary exists
 if [[ ! -x "$LOCAL_BINARY" ]]; then
-    echo -e "${RED}Error: Local binary not found or not executable: $LOCAL_BINARY${NC}"
-    exit 1
+	echo -e "${RED}Error: Local binary not found or not executable: $LOCAL_BINARY${NC}"
+	exit 1
 fi
 
 # Verify remote host is accessible
 if ! ssh "$REMOTE_HOST" "echo 'SSH connection OK'" &>/dev/null; then
-    echo -e "${RED}Error: Cannot SSH to $REMOTE_HOST${NC}"
-    exit 1
+	echo -e "${RED}Error: Cannot SSH to $REMOTE_HOST${NC}"
+	exit 1
 fi
 
 # Verify remote binary exists
 if ! ssh "$REMOTE_HOST" "test -x $REMOTE_BINARY"; then
-    echo -e "${RED}Error: Remote binary not found: $REMOTE_BINARY${NC}"
-    exit 1
+	echo -e "${RED}Error: Remote binary not found: $REMOTE_BINARY${NC}"
+	exit 1
 fi
 
 echo -e "${BLUE}========================================${NC}"
@@ -119,28 +119,28 @@ echo -e "${YELLOW}[2/4] Waiting for server registration...${NC}"
 
 SESSION_STRING=""
 for i in {1..30}; do
-    # Check ACDS log for session creation
-    if ssh "$REMOTE_HOST" "grep -q 'Session created:' $REMOTE_ACDS_LOG 2>/dev/null"; then
-        # Extract session string from ACDS log
-        SESSION_STRING=$(ssh "$REMOTE_HOST" "grep 'Session created:' $REMOTE_ACDS_LOG | tail -1" | \
-            sed -n 's/.*Session created: \([a-z-]*\).*/\1/p')
+	# Check ACDS log for session creation
+	if ssh "$REMOTE_HOST" "grep -q 'Session created:' $REMOTE_ACDS_LOG 2>/dev/null"; then
+		# Extract session string from ACDS log
+		SESSION_STRING=$(ssh "$REMOTE_HOST" "grep 'Session created:' $REMOTE_ACDS_LOG | tail -1" |
+			sed -n 's/.*Session created: \([a-z-]*\).*/\1/p')
 
-        if [[ -n "$SESSION_STRING" ]]; then
-            break
-        fi
-    fi
+		if [[ -n "$SESSION_STRING" ]]; then
+			break
+		fi
+	fi
 
-    echo -ne "\r  Waiting... ${i}s"
-    sleep 1
+	echo -ne "\r  Waiting... ${i}s"
+	sleep 1
 done
 
-echo ""  # Newline after waiting
+echo "" # Newline after waiting
 
 if [[ -z "$SESSION_STRING" ]]; then
-    echo -e "${RED}Error: Failed to get session string from server${NC}"
-    echo -e "${YELLOW}Server log:${NC}"
-    ssh "$REMOTE_HOST" "cat $REMOTE_LOG"
-    exit 1
+	echo -e "${RED}Error: Failed to get session string from server${NC}"
+	echo -e "${YELLOW}Server log:${NC}"
+	ssh "$REMOTE_HOST" "cat $REMOTE_LOG"
+	exit 1
 fi
 
 echo -e "${GREEN}✓ Server registered with session: ${BLUE}$SESSION_STRING${NC}"
@@ -157,8 +157,8 @@ LOCAL_PUBLIC_IP=$(curl -s ifconfig.co 2>/dev/null || curl -s icanhazip.com 2>/de
 echo -e "  Client public IP: ${GREEN}$LOCAL_PUBLIC_IP${NC}"
 
 if [[ "$SERVER_PUBLIC_IP" != "unknown" && "$LOCAL_PUBLIC_IP" != "unknown" && "$SERVER_PUBLIC_IP" == "$LOCAL_PUBLIC_IP" ]]; then
-    echo -e "  ${YELLOW}Warning: Both machines appear to have same public IP${NC}"
-    echo -e "  ${YELLOW}NAT traversal may not be fully tested${NC}"
+	echo -e "  ${YELLOW}Warning: Both machines appear to have same public IP${NC}"
+	echo -e "  ${YELLOW}NAT traversal may not be fully tested${NC}"
 fi
 
 # Step 4: Connect client and capture frame
@@ -167,19 +167,19 @@ echo -e "${YELLOW}[4/4] Connecting client via WebRTC...${NC}"
 # Run client with snapshot mode to capture a single frame
 # Use --webrtc-skip-host to force STUN reflexive candidates (testing STUN without needing symmetric NAT)
 timeout 15 "$LOCAL_BINARY" --quiet "$SESSION_STRING" \
-    --snapshot --snapshot-delay 0 \
-    --test-pattern \
-    --discovery-service "$DISCOVERY_SERVICE" \
-    --discovery-port "$DISCOVERY_PORT" \
-    --prefer-webrtc \
-    --webrtc-skip-host \
-    > "$LOCAL_CLIENT_OUTPUT" 2>"$LOCAL_CLIENT_LOG" || {
-    EXIT_CODE=$?
-    if [[ $EXIT_CODE -eq 124 ]]; then
-        echo -e "${YELLOW}Client timed out (this may be OK if we got a frame)${NC}"
-    else
-        echo -e "${RED}Client failed with exit code: $EXIT_CODE${NC}"
-    fi
+	--snapshot --snapshot-delay 0 \
+	--test-pattern \
+	--discovery-service "$DISCOVERY_SERVICE" \
+	--discovery-port "$DISCOVERY_PORT" \
+	--prefer-webrtc \
+	--webrtc-skip-host \
+	>"$LOCAL_CLIENT_OUTPUT" 2>"$LOCAL_CLIENT_LOG" || {
+	EXIT_CODE=$?
+	if [[ $EXIT_CODE -eq 124 ]]; then
+		echo -e "${YELLOW}Client timed out (this may be OK if we got a frame)${NC}"
+	else
+		echo -e "${RED}Client failed with exit code: $EXIT_CODE${NC}"
+	fi
 }
 
 # Step 5: Validate results
@@ -190,28 +190,28 @@ echo -e "${BLUE}========================================${NC}"
 
 # Check if output file has content
 if [[ ! -s "$LOCAL_CLIENT_OUTPUT" ]]; then
-    echo -e "${RED}✗ No client output captured${NC}"
-    echo -e "${YELLOW}Client log:${NC}"
-    cat "$LOCAL_CLIENT_LOG"
-    exit 1
+	echo -e "${RED}✗ No client output captured${NC}"
+	echo -e "${YELLOW}Client log:${NC}"
+	cat "$LOCAL_CLIENT_LOG"
+	exit 1
 fi
 
-OUTPUT_SIZE=$(wc -c < "$LOCAL_CLIENT_OUTPUT")
-OUTPUT_LINES=$(wc -l < "$LOCAL_CLIENT_OUTPUT")
+OUTPUT_SIZE=$(wc -c <"$LOCAL_CLIENT_OUTPUT")
+OUTPUT_LINES=$(wc -l <"$LOCAL_CLIENT_OUTPUT")
 
 echo -e "Client output: ${GREEN}$OUTPUT_SIZE bytes, $OUTPUT_LINES lines${NC}"
 
 # Check for ASCII art characters
-PALETTE_CHARS=$(tr -d '\n\r\033\[0-9;mHJ' < "$LOCAL_CLIENT_OUTPUT" | \
-    grep -o "[ .,'\":;clodxkO0KXNWM,d]" | wc -l)
+PALETTE_CHARS=$(tr -d '\n\r\033\[0-9;mHJ' <"$LOCAL_CLIENT_OUTPUT" |
+	grep -o "[ .,'\":;clodxkO0KXNWM,d]" | wc -l)
 
 echo -e "Palette characters found: ${GREEN}$PALETTE_CHARS${NC}"
 
 if [[ $PALETTE_CHARS -lt 500 ]]; then
-    echo -e "${RED}✗ Not enough ASCII art content (found $PALETTE_CHARS, need 500+)${NC}"
-    echo -e "${YELLOW}First 500 chars of output:${NC}"
-    head -c 500 "$LOCAL_CLIENT_OUTPUT"
-    exit 1
+	echo -e "${RED}✗ Not enough ASCII art content (found $PALETTE_CHARS, need 500+)${NC}"
+	echo -e "${YELLOW}First 500 chars of output:${NC}"
+	head -c 500 "$LOCAL_CLIENT_OUTPUT"
+	exit 1
 fi
 
 # Check server logs for WebRTC indicators
@@ -219,37 +219,37 @@ echo ""
 echo -e "${YELLOW}Checking connection type...${NC}"
 
 if ssh "$REMOTE_HOST" "grep -q 'DataChannel opened' $REMOTE_LOG"; then
-    echo -e "${GREEN}✓ WebRTC DataChannel confirmed${NC}"
+	echo -e "${GREEN}✓ WebRTC DataChannel confirmed${NC}"
 else
-    echo -e "${RED}✗ No DataChannel evidence in server log${NC}"
+	echo -e "${RED}✗ No DataChannel evidence in server log${NC}"
 fi
 
 if ssh "$REMOTE_HOST" "grep -q 'ICE' $REMOTE_LOG"; then
-    echo -e "${GREEN}✓ ICE negotiation confirmed${NC}"
+	echo -e "${GREEN}✓ ICE negotiation confirmed${NC}"
 else
-    echo -e "${YELLOW}⚠ No ICE evidence in server log${NC}"
+	echo -e "${YELLOW}⚠ No ICE evidence in server log${NC}"
 fi
 
 if ssh "$REMOTE_HOST" "grep -q 'STUN' $REMOTE_LOG"; then
-    echo -e "${GREEN}✓ STUN usage confirmed${NC}"
+	echo -e "${GREEN}✓ STUN usage confirmed${NC}"
 else
-    echo -e "${YELLOW}⚠ No STUN evidence in server log${NC}"
+	echo -e "${YELLOW}⚠ No STUN evidence in server log${NC}"
 fi
 
 # Check for STUN reflexive candidates (typ srflx)
 if ssh "$REMOTE_HOST" "grep -q 'typ srflx' $REMOTE_LOG"; then
-    echo -e "${GREEN}✓ STUN reflexive candidates found${NC}"
+	echo -e "${GREEN}✓ STUN reflexive candidates found${NC}"
 else
-    echo -e "${YELLOW}⚠ No srflx candidates (STUN might not be working)${NC}"
+	echo -e "${YELLOW}⚠ No srflx candidates (STUN might not be working)${NC}"
 fi
 
 # Show discovered candidates
 echo ""
 echo -e "${YELLOW}ICE candidates:${NC}"
 if ssh "$REMOTE_HOST" "grep -i 'candidate' $REMOTE_LOG | head -5" | grep -q .; then
-    ssh "$REMOTE_HOST" "grep -i 'candidate' $REMOTE_LOG | head -5" | sed 's/^/  /'
+	ssh "$REMOTE_HOST" "grep -i 'candidate' $REMOTE_LOG | head -5" | sed 's/^/  /'
 else
-    echo -e "  ${YELLOW}No candidates found in log${NC}"
+	echo -e "  ${YELLOW}No candidates found in log${NC}"
 fi
 
 echo ""

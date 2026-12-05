@@ -23,8 +23,8 @@ extern "C" {
 /**
  * @brief Calculate the visible display width of text with ANSI escape codes
  *
- * Strips ANSI escape sequences and calculates the actual terminal display width.
- * Properly handles UTF-8 multi-byte characters and wide characters.
+ * Strips ANSI escape sequences and calculates the actual terminal display
+ * width. Properly handles UTF-8 multi-byte characters and wide characters.
  *
  * @param text Input text which may contain ANSI escape codes (must not be NULL)
  * @return Display width in terminal columns, or -1 on error
@@ -46,7 +46,8 @@ int display_width(const char *text);
  *
  * @param text Text to center (may contain ANSI codes, must not be NULL)
  * @param terminal_width Total width available for centering (e.g., 80)
- * @return Number of spaces to print before text, or 0 if text is wider than terminal
+ * @return Number of spaces to print before text, or 0 if text is wider than
+ * terminal
  *
  * @par Example
  * @code

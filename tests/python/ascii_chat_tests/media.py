@@ -1,11 +1,20 @@
 from ascii_chat_tests.patterns import require_match
+
 """Synthetic FFmpeg media fixtures used by integration tests."""
 import base64
 import re
 import subprocess
 
 
-def lavfi_fixture(inputs, output, *, ffmpeg="ffmpeg", ffmpeg_options=(), output_options=(), **run_options):
+def lavfi_fixture(
+    inputs,
+    output,
+    *,
+    ffmpeg="ffmpeg",
+    ffmpeg_options=(),
+    output_options=(),
+    **run_options,
+):
     """Generate a fixture from lavfi sources, forwarding options to subprocess.run."""
     command = [str(ffmpeg), *ffmpeg_options]
     for source in inputs:
@@ -25,6 +34,7 @@ def ppm_image(width, height, pixels):
 def write_pcm_wav(path, samples, *, sample_rate, channels=1, sample_width=2):
     """Write interleaved PCM bytes to a WAV fixture."""
     import wave
+
     with wave.open(str(path), "wb") as output:
         output.setnchannels(channels)
         output.setsampwidth(sample_width)

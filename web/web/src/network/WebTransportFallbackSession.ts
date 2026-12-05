@@ -1,10 +1,7 @@
-import { ClientConnection } from "./ClientConnection";
-import {
-  WebTransportClientSession,
-  type WebTransportClientOptions,
-} from "./WebTransportClientSession";
-import type { ClientSession } from "./Transport";
 import { ConnectionState, type ParsedPacket } from "../wasm/client";
+import { ClientConnection } from "./ClientConnection";
+import type { ClientSession } from "./Transport";
+import { type WebTransportClientOptions, WebTransportClientSession } from "./WebTransportClientSession";
 
 /** A configured, identity-pinned WSS fallback for a WebTransport connection. */
 export class WebTransportFallbackSession implements ClientSession {
@@ -25,17 +22,20 @@ export class WebTransportFallbackSession implements ClientSession {
   ) {
     const primary = new URL(options.serverUrl);
     const fallback = new URL(fallbackUrl);
-    if (primary.protocol !== "https:" || fallback.protocol !== "wss:")
+    if (primary.protocol !== "https:" || fallback.protocol !== "wss:") {
       throw new Error("WebTransport fallback requires HTTPS and WSS endpoints");
+    }
     if (
-      !options.cryptoOptions?.expectedServerPublicKeyText?.trim() ||
-      options.applicationEncryption === false
-    )
+      !options.cryptoOptions?.expectedServerPublicKeyText?.trim()
+      || options.applicationEncryption === false
+    ) {
       throw new Error(
         "WebTransport fallback requires application encryption and a pinned server key",
       );
-    if (!Number.isFinite(timeoutMs) || timeoutMs <= 0)
+    }
+    if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
       throw new Error("Invalid WebTransport fallback timeout");
+    }
   }
 
   get transportType() {
@@ -98,8 +98,9 @@ export class WebTransportFallbackSession implements ClientSession {
       if (this.active === session && !this.cancelled) this.onState?.(state);
     });
     session.onPacketReceived((packet, payload) => {
-      if (this.active === session && !this.cancelled)
+      if (this.active === session && !this.cancelled) {
         this.onPacket?.(packet, payload);
+      }
     });
   }
   private clearTimer() {

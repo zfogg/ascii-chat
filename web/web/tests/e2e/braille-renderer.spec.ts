@@ -1,8 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("the shared mirror renderer emits spatial Braille in every style and color mode", async ({
-  page,
-}) => {
+test("the shared mirror renderer emits spatial Braille in every style and color mode", async ({ page }) => {
   await page.goto("/mirror?test");
 
   const frames = await page.evaluate(async () => {
@@ -15,8 +13,9 @@ test("the shared mirror renderer emits spatial Braille in every style and color 
       getRandomValue: () => crypto.getRandomValues(new Uint32Array(1))[0],
     });
     const session = new wasm.MirrorSessionBinding({ width: 40, height: 12 });
-    if (!session.valid())
+    if (!session.valid()) {
       throw new Error("Cannot initialize the mirror renderer");
+    }
     const mirror = new wasm.MirrorFrameBinding();
     try {
       const width = 80;
@@ -25,10 +24,9 @@ test("the shared mirror renderer emits spatial Braille in every style and color 
       for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
           // Each 2×4 cell has only its upper-left or lower-right dot lit.
-          const active =
-            x < width / 2
-              ? x % 2 === 0 && y % 4 === 0
-              : x % 2 === 1 && y % 4 === 3;
+          const active = x < width / 2
+            ? x % 2 === 0 && y % 4 === 0
+            : x % 2 === 1 && y % 4 === 3;
           const offset = (y * width + x) * 4;
           rgba.set(
             [active ? 255 : 0, active ? 255 : 0, active ? 255 : 0, 255],
@@ -66,20 +64,23 @@ test("the shared mirror renderer emits spatial Braille in every style and color 
         halves.set((i / 4) % 2 === 0 ? [255, 0, 0, 255] : [0, 131, 0, 255], i);
       }
       const chroma = [1, 2].map((style) => {
-        if (wasm.OptionsBinding.patch({ render_mode: style }, -1))
+        if (wasm.OptionsBinding.patch({ render_mode: style }, -1)) {
           throw new Error("Chroma test settings rejected");
+        }
         return mirror.convert(halves, width, height, false) ?? "";
       });
       const status = wasm.OptionsBinding.patch({ matrix_rain: true }, -1);
       if (status) throw new Error("Matrix settings rejected");
       const matrix = mirror.convert(rgba, width, height, false) ?? "";
       const waveform = new Float32Array(4096);
-      for (let i = 0; i < waveform.length; i++)
+      for (let i = 0; i < waveform.length; i++) {
         waveform[i] = Math.sin((2 * Math.PI * 440 * i) / 48000);
+      }
       mirror.submitAudio(waveform, 0);
       const audio = [false, true].map((fft) => {
-        if (wasm.OptionsBinding.patch({ fft }, -1))
+        if (wasm.OptionsBinding.patch({ fft }, -1)) {
           throw new Error("Audio visualization settings rejected");
+        }
         return mirror.renderAudio(40, 12, 0) ?? "";
       });
       return { results, chroma, matrix, audio };
@@ -96,8 +97,9 @@ test("the shared mirror renderer emits spatial Braille in every style and color 
     expect(output).toContain("\x1b[38;2;255;0;0m");
     expect(output).toContain("\x1b[48;2;0;131;0m");
   }
-  for (const output of [frames.matrix, ...frames.audio])
+  for (const output of [frames.matrix, ...frames.audio]) {
     expect(output).toMatch(/[\u2801-\u28ff]/u);
+  }
   for (const { style, color, text } of frames.results) {
     expect(text, `style=${style} color=${color}`).toContain("⠁");
     expect(text).toContain("⢀");
@@ -106,9 +108,7 @@ test("the shared mirror renderer emits spatial Braille in every style and color 
   }
 });
 
-test("the mirror palette and renderer controls select and clear Braille together", async ({
-  page,
-}) => {
+test("the mirror palette and renderer controls select and clear Braille together", async ({ page }) => {
   await page.goto("/mirror?test");
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   const palette = page.getByLabel("Palette", { exact: true });
@@ -124,7 +124,7 @@ test("the mirror palette and renderer controls select and clear Braille together
   await expect(renderer).toHaveValue("braille");
   await renderer.selectOption("luminance");
   await expect(palette).toHaveValue("standard");
-  await expect(palette.locator('option[value="braille"]')).toBeDisabled();
+  await expect(palette.locator("option[value=\"braille\"]")).toBeDisabled();
   await renderer.selectOption("braille");
   await expect(palette).toHaveValue("braille");
   await expect(palette).toBeDisabled();

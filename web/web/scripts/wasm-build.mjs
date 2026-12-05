@@ -1,18 +1,10 @@
-import { createHash } from "node:crypto";
-import process from "node:process";
-import console from "node:console";
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  writeFileSync,
-  copyFileSync,
-  readdirSync,
-  rmSync,
-} from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, resolve, relative } from "node:path";
 import { execFileSync } from "node:child_process";
+import console from "node:console";
+import { createHash } from "node:crypto";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, relative, resolve } from "node:path";
+import process from "node:process";
+import { fileURLToPath } from "node:url";
 
 const app = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = resolve(app, "../..");
@@ -36,8 +28,9 @@ const requiredExports = {
 function validateArtifactExports(kind, artifact, declaration) {
   const source = readFileSync(declaration ?? artifact, "utf8");
   for (const name of requiredExports[kind]) {
-    if (!source.includes(name))
+    if (!source.includes(name)) {
       throw new Error(`WASM ${kind} artifact does not export ${name}`);
+    }
   }
 }
 function copyArtifact(source, destination) {
@@ -90,12 +83,12 @@ export interface PacketOutput { type: number; payload: Uint8Array; }
 export type PacketOutputList = ReadonlyArray<PacketOutput>;
 export interface HostPacket { id: number; bytes: Uint8Array; }
 `;
-  const marker =
-    kind === "client"
-      ? "export type ClientBytes = Uint8Array;"
-      : "export type RgbaBytes = Uint8Array | Uint8ClampedArray;";
-  if (!source.includes("export type WasmRecord ="))
+  const marker = kind === "client"
+    ? "export type ClientBytes = Uint8Array;"
+    : "export type RgbaBytes = Uint8Array | Uint8ClampedArray;";
+  if (!source.includes("export type WasmRecord =")) {
     source = source.replace(marker, `${marker}${types}`);
+  }
   const opaque = ["a", "ny"].join("");
   source = source.replaceAll(
     `dimensions(): ${opaque};`,
@@ -145,11 +138,12 @@ export interface HostPacket { id: number; bytes: Uint8Array; }
     `  packetTypes(): ${opaque};`,
     "  packetTypes(): PacketTypes;",
   );
-  if (kind === "client" && !source.includes("export type PacketTypes ="))
+  if (kind === "client" && !source.includes("export type PacketTypes =")) {
     source = source.replace(
       "export type ClientBytes = Uint8Array;",
       "export type PacketTypes = Readonly<Record<string, number>>;\nexport type ClientBytes = Uint8Array;",
     );
+  }
   // Emscripten's generated filesystem/runtime declarations use an opaque type
   // for values whose shape is intentionally unknown. Keep that opacity, but make
   // it explicit so the checked-in declarations do not leak an unsound type
@@ -162,20 +156,24 @@ export interface HostPacket { id: number; bytes: Uint8Array; }
 function sourceHash() {
   const digest = createHash("sha256");
   const walk = (directory) => {
-    for (const entry of readdirSync(directory, { withFileTypes: true }).sort(
-      (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0),
-    )) {
+    for (
+      const entry of readdirSync(directory, { withFileTypes: true }).sort(
+        (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0),
+      )
+    ) {
       const path = resolve(directory, entry.name);
       // The standalone npm renderer has its own build and dependency tree.
       // It does not contribute sources to the site modules.
-      if (relative(repo, path).replaceAll("\\", "/") === "src/web/renderer")
+      if (relative(repo, path).replaceAll("\\", "/") === "src/web/renderer") {
         continue;
+      }
       // version.h is generated for the build machine; version.h.in is the source.
       if (
-        relative(repo, path).replaceAll("\\", "/") ===
-        "include/ascii-chat/version.h"
-      )
+        relative(repo, path).replaceAll("\\", "/")
+        === "include/ascii-chat/version.h"
+      ) {
         continue;
+      }
       if (entry.isDirectory()) walk(path);
       else if (/\.(c|cpp|h|cmake|txt|in)$/.test(entry.name)) {
         digest.update(relative(repo, path).replaceAll("\\", "/"));
@@ -189,8 +187,9 @@ function sourceHash() {
     "lib",
     "include",
     "cmake",
-  ])
+  ]) {
     walk(resolve(repo, directory));
+  }
   digest.update(
     readFileSync(resolve(repo, "CMakeLists.txt"), "utf8").replaceAll(
       "\r\n",
@@ -202,39 +201,41 @@ function sourceHash() {
 
 const manifestPath = resolve(output, "manifest.json");
 if (
-  process.env.ASCII_CHAT_WASM_USE_PREBUILT === "1" ||
-  process.argv.includes("--publish-only")
+  process.env.ASCII_CHAT_WASM_USE_PREBUILT === "1"
+  || process.argv.includes("--publish-only")
 ) {
-  if (!existsSync(manifestPath))
+  if (!existsSync(manifestPath)) {
     throw new Error(
       "Prebuilt WASM requires a manifest from a successful WASM build.",
     );
+  }
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   if (
-    process.env.VERCEL !== "1" &&
-    existsSync(resolve(repo, "src/web")) &&
-    manifest.sourceHash !== sourceHash()
+    process.env.VERCEL !== "1"
+    && existsSync(resolve(repo, "src/web"))
+    && manifest.sourceHash !== sourceHash()
   ) {
     throw new Error(
       `Prebuilt WASM is stale. Rebuild mirror-web and client-web (manifest ${manifest.sourceHash}, sources ${sourceHash()}).`,
     );
   }
   for (const file of files) {
-    if (manifest.files[file] !== hash(readFileSync(resolve(output, file))))
+    if (manifest.files[file] !== hash(readFileSync(resolve(output, file)))) {
       throw new Error(`WASM artifact mismatch: ${file}`);
+    }
   }
   for (const file of types) {
     if (
       manifest.types?.[file] !== hash(readFileSync(resolve(typeOutput, file)))
-    )
+    ) {
       throw new Error(`WASM declaration mismatch: ${file}`);
+    }
   }
 } else {
-  const { protocolVersion } =
-    await import("../../../scripts/wasm-protocol-version.mjs");
+  const { protocolVersion } = await import("../../../scripts/wasm-protocol-version.mjs");
   const artifactDirectory = process.env.ASCII_CHAT_WASM_ARTIFACT_DIR;
   const build = resolve(repo, process.env.ASCII_CHAT_WASM_BUILD_DIR || "build");
-  if (!artifactDirectory)
+  if (!artifactDirectory) {
     execFileSync(
       "cmake",
       ["--build", build, "--target", "mirror-web", "client-web"],
@@ -242,17 +243,20 @@ if (
         stdio: "inherit",
       },
     );
+  }
   const source = artifactDirectory
     ? resolve(repo, artifactDirectory)
     : existsSync(resolve(build, "client.wasm"))
-      ? build
-      : resolve(build, "web");
+    ? build
+    : resolve(build, "web");
   mkdirSync(output, { recursive: true });
-  for (const file of files)
+  for (const file of files) {
     copyArtifact(resolve(source, file), resolve(output, file));
+  }
   mkdirSync(typeOutput, { recursive: true });
-  for (const file of types)
+  for (const file of types) {
     copyArtifact(resolve(source, file), resolve(typeOutput, file));
+  }
   normalizeDeclarations(resolve(typeOutput, "client-bindings.d.ts"), "client");
   normalizeDeclarations(resolve(typeOutput, "mirror-bindings.d.ts"), "mirror");
   validateArtifactExports(
@@ -329,8 +333,9 @@ for (const directory of [
     .filter((entry) => entry.isDirectory())
     .map((entry) => resolve(publicOutput, entry.name)),
 ]) {
-  for (const file of removedFiles)
+  for (const file of removedFiles) {
     rmSync(resolve(directory, file), { force: true });
+  }
 }
 const version = hash(readFileSync(manifestPath)).slice(0, 32);
 const versionedOutput = resolve(publicOutput, version);
@@ -338,8 +343,9 @@ mkdirSync(versionedOutput, { recursive: true });
 // JS imports and runtime WASM URLs are published from the same verified build.
 // Retain older versions so an open page can finish loading its own artifact set.
 for (const destination of [versionedOutput, publicOutput]) {
-  for (const file of files)
+  for (const file of files) {
     copyFileSync(resolve(output, file), resolve(destination, file));
+  }
   copyFileSync(manifestPath, resolve(destination, "manifest.json"));
 }
 console.log("Verified and published mirror/client WASM artifacts.");

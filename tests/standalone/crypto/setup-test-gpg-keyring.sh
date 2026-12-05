@@ -14,7 +14,7 @@ mkdir -p "$GNUPGHOME"
 chmod 700 "$GNUPGHOME"
 
 # Generate test key (unattended)
-cat > "$GNUPGHOME/gen-key-script" << 'EOF'
+cat >"$GNUPGHOME/gen-key-script" <<'EOF'
 Key-Type: EDDSA
 Key-Curve: Ed25519
 Key-Usage: sign
@@ -37,8 +37,8 @@ TEST_KEY_ID="${TEST_KEY_FPR: -16}"
 
 # Verify the key exists
 if ! gpg --list-secret-keys "$TEST_KEY_ID" >/dev/null 2>&1; then
-    echo "ERROR: Failed to create test GPG key" >&2
-    exit 1
+	echo "ERROR: Failed to create test GPG key" >&2
+	exit 1
 fi
 
 # Export environment variables for tests to use

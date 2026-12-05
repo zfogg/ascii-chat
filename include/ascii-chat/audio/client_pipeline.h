@@ -3,23 +3,20 @@
  * @brief Unified client-side audio processing pipeline
  * @ingroup audio
  *
- * This header provides a complete audio processing pipeline for ascii-chat clients,
- * integrating WebRTC AEC3 (production-grade echo cancellation), SpeexDSP (noise suppression, AGC, VAD),
- * Speex jitter buffer, Opus codec, and mixer components (compression, noise gate, filters).
+ * This header provides a complete audio processing pipeline for ascii-chat
+ * clients, integrating WebRTC AEC3 (production-grade echo cancellation),
+ * SpeexDSP (noise suppression, AGC, VAD), Speex jitter buffer, Opus codec, and
+ * mixer components (compression, noise gate, filters).
  *
  * PIPELINE ARCHITECTURE:
  * ======================
  *
  * CAPTURE PATH (microphone → network):
  *   Mic Input (float32, 48kHz)
- *     ↓ Echo Cancellation (WebRTC AEC3 - automatic network delay estimation + adaptive filtering)
- *     ↓ Preprocessor (Noise/AGC/VAD)
- *     ↓ High-Pass Filter (remove rumble)
- *     ↓ Low-Pass Filter (remove hiss)
- *     ↓ Noise Gate (silence detection)
- *     ↓ Compressor (dynamic range control)
- *     ↓ Opus Encode
- *     → Network
+ *     ↓ Echo Cancellation (WebRTC AEC3 - automatic network delay estimation +
+ * adaptive filtering) ↓ Preprocessor (Noise/AGC/VAD) ↓ High-Pass Filter (remove
+ * rumble) ↓ Low-Pass Filter (remove hiss) ↓ Noise Gate (silence detection) ↓
+ * Compressor (dynamic range control) ↓ Opus Encode → Network
  *
  * PLAYBACK PATH (network → speakers):
  *   Network
@@ -111,33 +108,33 @@ typedef struct {
  * @brief Component enable/disable flags
  * @brief Default flags with all processing enabled
  */
-#define CLIENT_AUDIO_PIPELINE_FLAGS_ALL \
-  ((client_audio_pipeline_flags_t){     \
-      .echo_cancel = true,              \
-      .noise_suppress = true,           \
-      .agc = true,                      \
-      .vad = true,                      \
-      .jitter_buffer = true,            \
-      .compressor = true,               \
-      .noise_gate = true,               \
-      .highpass = true,                 \
-      .lowpass = true,                  \
+#define CLIENT_AUDIO_PIPELINE_FLAGS_ALL                                        \
+  ((client_audio_pipeline_flags_t){                                            \
+      .echo_cancel = true,                                                     \
+      .noise_suppress = true,                                                  \
+      .agc = true,                                                             \
+      .vad = true,                                                             \
+      .jitter_buffer = true,                                                   \
+      .compressor = true,                                                      \
+      .noise_gate = true,                                                      \
+      .highpass = true,                                                        \
+      .lowpass = true,                                                         \
   })
 
 /**
  * @brief Minimal flags for testing (only codec, no processing)
  */
-#define CLIENT_AUDIO_PIPELINE_FLAGS_MINIMAL \
-  ((client_audio_pipeline_flags_t){         \
-      .echo_cancel = false,                 \
-      .noise_suppress = false,              \
-      .agc = false,                         \
-      .vad = false,                         \
-      .jitter_buffer = false,               \
-      .compressor = false,                  \
-      .noise_gate = false,                  \
-      .highpass = false,                    \
-      .lowpass = false,                     \
+#define CLIENT_AUDIO_PIPELINE_FLAGS_MINIMAL                                    \
+  ((client_audio_pipeline_flags_t){                                            \
+      .echo_cancel = false,                                                    \
+      .noise_suppress = false,                                                 \
+      .agc = false,                                                            \
+      .vad = false,                                                            \
+      .jitter_buffer = false,                                                  \
+      .compressor = false,                                                     \
+      .noise_gate = false,                                                     \
+      .highpass = false,                                                       \
+      .lowpass = false,                                                        \
   })
 
 /**
@@ -157,7 +154,8 @@ typedef struct {
   /** Opus application: 2048 for speech, 2049 for media/mixed audio. */
   int opus_application;
 
-  /** Reserved echo-filter hint in milliseconds; AEC3 currently uses its fixed configuration */
+  /** Reserved echo-filter hint in milliseconds; AEC3 currently uses its fixed
+   * configuration */
   uint64_t echo_filter_ms;
 
   /** Shared microphone enhancement settings. */
@@ -171,16 +169,19 @@ typedef struct {
 } client_audio_pipeline_config_t;
 
 /**
- * @brief Audio-pipeline setup for channel conversion, Opus encoding, echo handling, and preprocessing. The channel
- * counts, sample rate, frame duration, bitrate, and processor settings are copied into the pipeline during
+ * @brief Audio-pipeline setup for channel conversion, Opus encoding, echo
+ * handling, and preprocessing. The channel counts, sample rate, frame duration,
+ * bitrate, and processor settings are copied into the pipeline during
  * initialization; the config itself can then be stack-owned.
  * @brief Get default configuration
  * @return Configuration with sensible defaults for voice chat
  */
 client_audio_pipeline_config_t client_audio_pipeline_default_config(void);
 
-/** Select the codec profile using current capture options and actual media audio availability. */
-client_audio_pipeline_config_t client_audio_pipeline_config_for_source(bool has_media_audio);
+/** Select the codec profile using current capture options and actual media
+ * audio availability. */
+client_audio_pipeline_config_t
+client_audio_pipeline_config_for_source(bool has_media_audio);
 
 /**
  * @brief Client audio pipeline state
@@ -192,7 +193,8 @@ typedef struct {
   /** Component enable flags */
   client_audio_pipeline_flags_t flags;
 
-  /** WebRTC AEC3 echo cancellation (opaque pointer to webrtc::EchoCanceller3) */
+  /** WebRTC AEC3 echo cancellation (opaque pointer to webrtc::EchoCanceller3)
+   */
   void *echo_canceller;
   audio_processor_t *processor;
   /** Speex preprocessor state (noise/AGC/VAD) */
@@ -236,17 +238,20 @@ typedef struct {
   void *debug_wav_aec3_out; // Microphone output after AEC3
 
   /** Persistent AudioBuffer instances for AEC3 (opaque C++ objects)
-   * Note: AudioBuffer has internal filterbank state that must persist across frames.
-   * Creating new buffers each frame causes discontinuities (static/buzzing).
+   * Note: AudioBuffer has internal filterbank state that must persist across
+   * frames. Creating new buffers each frame causes discontinuities
+   * (static/buzzing).
    */
   void *aec3_render_buffer;  // Persistent render AudioBuffer
   void *aec3_capture_buffer; // Persistent capture AudioBuffer
 } client_audio_pipeline_t;
 
 /**
- * @brief When code needs to work with client audio pipeline, it keeps `flags`, `echo_canceller`, `processor`,
- * `preprocess` here instead of scattering it across globals. Initialization establishes the handles and sizes; teardown
- * must release any allocation, lock, thread, or callback context recorded in those fields.
+ * @brief When code needs to work with client audio pipeline, it keeps `flags`,
+ * `echo_canceller`, `processor`, `preprocess` here instead of scattering it
+ * across globals. Initialization establishes the handles and sizes; teardown
+ * must release any allocation, lock, thread, or callback context recorded in
+ * those fields.
  * @name Lifecycle Functions
  * @{
  */
@@ -259,7 +264,8 @@ typedef struct {
  * Allocates and initializes all audio processing components.
  * Must be destroyed with client_audio_pipeline_destroy().
  */
-client_audio_pipeline_t *client_audio_pipeline_create(const client_audio_pipeline_config_t *config);
+client_audio_pipeline_t *
+client_audio_pipeline_create(const client_audio_pipeline_config_t *config);
 
 /**
  * @brief Destroy a client audio pipeline
@@ -284,14 +290,16 @@ void client_audio_pipeline_destroy(client_audio_pipeline_t *pipeline);
  *
  * Thread-safe. Changes take effect on next capture/playback call.
  */
-void client_audio_pipeline_set_flags(client_audio_pipeline_t *pipeline, client_audio_pipeline_flags_t flags);
+void client_audio_pipeline_set_flags(client_audio_pipeline_t *pipeline,
+                                     client_audio_pipeline_flags_t flags);
 
 /**
  * @brief Get current component enable flags
  * @param pipeline Pipeline instance
  * @return Current flags
  */
-client_audio_pipeline_flags_t client_audio_pipeline_get_flags(client_audio_pipeline_t *pipeline);
+client_audio_pipeline_flags_t
+client_audio_pipeline_get_flags(client_audio_pipeline_t *pipeline);
 
 /** @} */
 
@@ -320,7 +328,9 @@ client_audio_pipeline_flags_t client_audio_pipeline_get_flags(client_audio_pipel
  * 8. Compressor
  * 9. Opus encode
  */
-int client_audio_pipeline_capture(client_audio_pipeline_t *pipeline, const float *input, int num_samples, uint8_t *opus_out, int opus_out_size);
+int client_audio_pipeline_capture(client_audio_pipeline_t *pipeline,
+                                  const float *input, int num_samples,
+                                  uint8_t *opus_out, int opus_out_size);
 
 /** @} */
 
@@ -347,7 +357,9 @@ int client_audio_pipeline_capture(client_audio_pipeline_t *pipeline, const float
  * Note: Output should be fed to speakers AND to echo reference
  * via client_audio_pipeline_feed_echo_ref().
  */
-int client_audio_pipeline_playback(client_audio_pipeline_t *pipeline, const uint8_t *opus_in, int opus_len, float *output, int max_samples);
+int client_audio_pipeline_playback(client_audio_pipeline_t *pipeline,
+                                   const uint8_t *opus_in, int opus_len,
+                                   float *output, int max_samples);
 
 /**
  * @brief Get audio frame from jitter buffer for playback callback
@@ -359,7 +371,8 @@ int client_audio_pipeline_playback(client_audio_pipeline_t *pipeline, const uint
  * This is called from the audio output callback to get the next
  * frame of audio. It pulls from the jitter buffer and decodes.
  */
-int client_audio_pipeline_get_playback_frame(client_audio_pipeline_t *pipeline, float *output, int num_samples);
+int client_audio_pipeline_get_playback_frame(client_audio_pipeline_t *pipeline,
+                                             float *output, int num_samples);
 
 /** @} */
 
@@ -375,7 +388,8 @@ int client_audio_pipeline_get_playback_frame(client_audio_pipeline_t *pipeline, 
  * @param render_count Number of render samples
  * @param capture_samples Audio samples from microphone RIGHT NOW
  * @param capture_count Number of capture samples
- * @param processed_output Output buffer for processed capture (must be capture_count size)
+ * @param processed_output Output buffer for processed capture (must be
+ * capture_count size)
  *
  * Called from PortAudio's single full-duplex callback where render and capture
  * happen at the EXACT same instant. No ring buffers, no timing mismatch.
@@ -387,7 +401,12 @@ int client_audio_pipeline_get_playback_frame(client_audio_pipeline_t *pipeline, 
  *
  * REAL-TIME SAFE: No mutexes, no allocations, no blocking.
  */
-void client_audio_pipeline_process_duplex(client_audio_pipeline_t *pipeline, const float *render_samples, int render_count, const float *capture_samples, int capture_count, float *processed_output);
+void client_audio_pipeline_process_duplex(client_audio_pipeline_t *pipeline,
+                                          const float *render_samples,
+                                          int render_count,
+                                          const float *capture_samples,
+                                          int capture_count,
+                                          float *processed_output);
 
 /** @} */
 

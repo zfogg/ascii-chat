@@ -2,13 +2,14 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define CLIENT_CAPTURE_WEBCAM_INDEX_BUFFER_SIZE 32
 
-#include <ascii-chat/otel.h>
 #include "connection_internal.h"
 #include <ascii-chat/network/errors.h>
+#include <ascii-chat/otel.h>
 /**
  * @file client/capture.c
  * @ingroup client_capture
- * @brief 📹 Client webcam capture: dedicated capture thread with frame rate limiting and network transmission
+ * @brief 📹 Client webcam capture: dedicated capture thread with frame rate
+ * limiting and network transmission
  *
  * The capture system follows a producer-consumer pattern:
  * - **Producer**: Webcam capture thread reads frames from camera
@@ -37,10 +38,12 @@
  * ## Frame Rate Management
  *
  * Implements intelligent frame rate limiting:
- * - **Capture Rate**: 144 FPS to support high-refresh displays (~6.9ms intervals)
+ * - **Capture Rate**: 144 FPS to support high-refresh displays (~6.9ms
+ * intervals)
  * - **Timing Control**: Monotonic clock for accurate frame intervals
  * - **Adaptive Delays**: Dynamic sleep adjustment for consistent timing
- * - **Display Support**: High capture rate enables smooth playback on promotion displays
+ * - **Display Support**: High capture rate enables smooth playback on promotion
+ * displays
  *
  * ## Image Resizing Strategy
  *
@@ -48,7 +51,8 @@
  * - **Maximum Dimensions**: 800x600 pixels for reasonable bandwidth
  * - **Aspect Ratio Preservation**: Maintain original camera aspect ratio
  * - **Intelligent Scaling**: Fit-to-bounds algorithm for optimal sizing
- * - **Quality Balance**: Large enough for server flexibility, small enough for efficiency
+ * - **Quality Balance**: Large enough for server flexibility, small enough for
+ * efficiency
  *
  * ## Packet Format and Transmission
  *
@@ -76,9 +80,11 @@
  * ## Error Handling
  *
  * Capture errors handled with appropriate recovery:
- * - **Device Errors**: Webcam unavailable or device busy (continue with warnings)
+ * - **Device Errors**: Webcam unavailable or device busy (continue with
+ * warnings)
  * - **Memory Errors**: Frame allocation failures (skip frame, continue)
- * - **Network Errors**: Transmission failures (trigger connection loss detection)
+ * - **Network Errors**: Transmission failures (trigger connection loss
+ * detection)
  * - **Processing Errors**: Invalid frames or resize failures (skip and retry)
  *
  * ## Resource Management
@@ -92,35 +98,35 @@
  * @author Zachary Fogg <me@zfo.gg>
  * @date 2025
  */
-#include "session/capture.h"
-#include "main.h"
 #include "../main.h" // Global exit API
-#include "server.h"
 #include "audio.h"
+#include "main.h"
+#include "server.h"
 #include "session/capture.h"
-#include <ascii-chat/video/rgba/image.h>
-#include <ascii-chat/media/source.h>
-#include <ascii-chat/common.h>
 #include <ascii-chat/asciichat_errno.h>
-#include <options/options.h>
-#include <options/rcu.h> // For RCU-based options access
-#include <ascii-chat/util/fps.h>
-#include <ascii-chat/util/time.h>
-#include <ascii-chat/util/thread.h> // For THREAD_IS_CREATED macro
-#include <ascii-chat/network/acip/send.h>
-#include <ascii-chat/network/acip/client.h>
-#include <libplatform/atomic.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/debug/named.h>
-#include <time.h>
-#include <string.h>
+#include <ascii-chat/media/source.h>
+#include <ascii-chat/network/acip/client.h>
+#include <ascii-chat/network/acip/send.h>
+#include <ascii-chat/thread_pool.h>
+#include <ascii-chat/util/fps.h>
+#include <ascii-chat/util/thread.h> // For THREAD_IS_CREATED macro
+#include <ascii-chat/util/time.h>
+#include <ascii-chat/video/rgba/image.h>
+#include <libplatform/atomic.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/thread_pool.h>
+#include <options/options.h>
+#include <options/rcu.h> // For RCU-based options access
+#include <string.h>
+#include <time.h>
 
 /* ============================================================================
  * Session Capture Context
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Session capture context (webcam, file, or stdin)
@@ -135,21 +141,25 @@ static session_capture_ctx_t *g_capture_capture_ctx = NULL;
 
 /* ============================================================================
  * Capture Thread Management
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /* ============================================================================
  * Frame Processing Constants
- * ============================================================================ */
+ * ============================================================================
+ */
 /** Fallback capture FPS when no target was configured */
 /* Keep the implicit network cadence below the synchronization inspector's
  * per-second lock budget. Users can still request a higher rate explicitly
  * with --fps; the negotiated peer rate remains authoritative once connected. */
 #define CAPTURE_TARGET_FPS 6
 
-/* Frame processing now handled by session library via session_capture_process_for_transmission() */
+/* Frame processing now handled by session library via
+ * session_capture_process_for_transmission() */
 /* ============================================================================
  * Capture Thread Implementation
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Webcam capture thread function
@@ -215,7 +225,8 @@ static void *webcam_capture_thread_func(void *arg) {
     // Frame rate limiting using session capture adaptive sleep
     session_capture_sleep_for_fps(connection->capture_context);
 
-    // Re-check connection after FPS sleep in case it was lost during sleep (reconnection)
+    // Re-check connection after FPS sleep in case it was lost during sleep
+    // (reconnection)
     if (!server_connection_is_active(connection) || server_connection_is_lost(connection)) {
       log_debug("Capture thread: connection lost after FPS sleep, exiting");
       break;
@@ -232,11 +243,13 @@ static void *webcam_capture_thread_func(void *arg) {
       break;
     }
 
-    // Check if media is paused and we have a last frame - render last frame to keep keyboard polling active
+    // Check if media is paused and we have a last frame - render last frame to
+    // keep keyboard polling active
     if (!image) {
       media_source_t *source = (media_source_t *)session_capture_get_media_source(connection->capture_context);
       if (source && media_source_get_type(source) == MEDIA_SOURCE_FILE && media_source_is_paused(source) && last_frame) {
-        // Use last frame when paused (keeps display thread rendering and keyboard polling active)
+        // Use last frame when paused (keeps display thread rendering and
+        // keyboard polling active)
         image = last_frame;
         log_debug_every(LOG_RATE_SLOW, "Using cached frame while paused");
       } else if (session_capture_at_end(connection->capture_context)) {
@@ -254,7 +267,8 @@ static void *webcam_capture_thread_func(void *arg) {
     // Track frame for FPS reporting
     fps_frame_ns(&fps_tracker, time_get_ns(), "webcam frame captured");
 
-    // Copy/resize into capture-owned storage; the media source retains its input.
+    // Copy/resize into capture-owned storage; the media source retains its
+    // input.
     if (session_capture_process_for_transmission_into(connection->capture_context, image, &transmission_frame) != ASCIICHAT_OK)
       continue;
     image_t *processed_image = transmission_frame;
@@ -300,7 +314,9 @@ static void *webcam_capture_thread_func(void *arg) {
       session_capture_complete_open(connection->capture_context, session_capture_source_epoch(connection->capture_context));
     const char *codec_name = selected_codec == VIDEO_CODEC_H265 ? "H265" : selected_codec == VIDEO_CODEC_H264 ? "H264" : "RAW";
     if (encoding_failed) {
-      log_error("%s video encoding failed (%s). Use --video-codec auto for fallback or --video-codec raw.", codec_name, asciichat_error_format(NULL, send_result));
+      log_error("%s video encoding failed (%s). Use --video-codec auto for "
+                "fallback or --video-codec raw.",
+                codec_name, asciichat_error_format(NULL, send_result));
       errno_request_exit(send_result);
       signal_exit();
       break;
@@ -319,7 +335,9 @@ static void *webcam_capture_thread_func(void *arg) {
       continue;
     }
     if (send_result != ASCIICHAT_OK) {
-      log_error("🔴 CAPTURE_SEND_FAILED: IMAGE_FRAME_%s send failed %s after %.1fms, closing connection", codec_name, asciichat_error_format(NULL, send_result), (double)send_duration_ns / 1e6);
+      log_error("🔴 CAPTURE_SEND_FAILED: IMAGE_FRAME_%s send failed %s after "
+                "%.1fms, closing connection",
+                codec_name, asciichat_error_format(NULL, send_result), (double)send_duration_ns / 1e6);
       server_connection_lost(connection);
       break;
     }
@@ -327,7 +345,9 @@ static void *webcam_capture_thread_func(void *arg) {
     ASSERT_NO_ERRNO_SINCE(send_scope);
     errno_scope_end(send_scope, ASCIICHAT_ERRNO_HANDLED);
     if (send_duration_ns > 500 * NS_PER_MS_INT) {
-      log_warn("⚠️  SLOW_FRAME_SEND: %.1fms to send %ux%u %s frame (may indicate full send buffer)", (double)send_duration_ns / 1e6, processed_image->w, processed_image->h, codec_name);
+      log_warn("⚠️  SLOW_FRAME_SEND: %.1fms to send %ux%u %s frame (may "
+               "indicate full send buffer)",
+               (double)send_duration_ns / 1e6, processed_image->w, processed_image->h, codec_name);
     }
 
     log_debug_every(LOG_RATE_NORMAL, "CAPTURE_FRAME_SENT: IMAGE_FRAME_%s delivered to server in %.1fms", codec_name, (double)send_duration_ns / 1e6);
@@ -338,7 +358,8 @@ static void *webcam_capture_thread_func(void *arg) {
     // FPS tracking - frame successfully captured and sent
     capture_frame_count++;
 
-    // Calculate time since last frame for lag detection (using nanosecond precision internally)
+    // Calculate time since last frame for lag detection (using nanosecond
+    // precision internally)
     uint64_t frame_capture_time_ns = time_get_ns();
 
     uint64_t frame_interval_ns = time_elapsed_ns(last_capture_frame_time_ns, frame_capture_time_ns);
@@ -348,13 +369,17 @@ static void *webcam_capture_thread_func(void *arg) {
     uint64_t expected_interval_ns = NS_PER_SEC_INT / (uint64_t)session_capture_get_target_fps(connection->capture_context);
     uint64_t lag_threshold_ns = expected_interval_ns + (expected_interval_ns / 2); // 50% over expected
 
-    // Log warning if frame took too long to capture (display in milliseconds for readability)
+    // Log warning if frame took too long to capture (display in milliseconds
+    // for readability)
     if (capture_frame_count > 1 && frame_interval_ns > lag_threshold_ns) {
       double late_ms = (double)(frame_interval_ns - expected_interval_ns) / 1e6;
       double expected_ms = (double)expected_interval_ns / 1e6;
       double actual_ms = (double)frame_interval_ns / 1e6;
       double actual_fps = 1e9 / (double)frame_interval_ns;
-      log_warn_every(LOG_RATE_FAST, "CLIENT CAPTURE LAG: Frame captured %.1fms late (expected %.1fms, got %.1fms, actual fps: %.1f)", late_ms, expected_ms, actual_ms, actual_fps);
+      log_warn_every(LOG_RATE_FAST,
+                     "CLIENT CAPTURE LAG: Frame captured %.1fms late (expected "
+                     "%.1fms, got %.1fms, actual fps: %.1f)",
+                     late_ms, expected_ms, actual_ms, actual_fps);
     }
 
     // Yield to reduce CPU usage
@@ -380,12 +405,13 @@ static void *webcam_capture_thread_func(void *arg) {
 }
 /* ============================================================================
  * Public Interface Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 /**
  * Initialize capture subsystem
  *
- * Sets up media source (webcam, file, or stdin) and prepares capture system for operation.
- * Must be called once during client initialization.
+ * Sets up media source (webcam, file, or stdin) and prepares capture system for
+ * operation. Must be called once during client initialization.
  *
  * @return 0 on success, negative on error
  *
@@ -508,7 +534,8 @@ void capture_stop_thread(client_connection_t *connection) {
   }
 
   if (!atomic_load_bool(&connection->capture_thread_exited)) {
-    log_warn("Capture thread not responding after 2 seconds - will be joined by thread pool");
+    log_warn("Capture thread not responding after 2 seconds - will be joined "
+             "by thread pool");
   }
 
   // Thread will be joined by thread_pool_stop_all() in client_connection_stop()

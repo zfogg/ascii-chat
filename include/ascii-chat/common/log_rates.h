@@ -23,7 +23,8 @@
 extern "C" {
 #endif
 
-/** @brief Log rate limit: 0.1 seconds (100,000 microseconds) - for very high frequency operations */
+/** @brief Log rate limit: 0.1 seconds (100,000 microseconds) - for very high
+ * frequency operations */
 #define LOG_RATE_VERY_FAST (100000)
 
 /** @brief Log rate limit: 1 second (1,000,000 microseconds) */
@@ -32,7 +33,8 @@ extern "C" {
 /** @brief Log rate limit: 3 seconds (3,000,000 microseconds) */
 #define LOG_RATE_NORMAL (3000000)
 
-/** @brief Log rate limit: 5 seconds (5,000,000 microseconds) - default for audio/video packets */
+/** @brief Log rate limit: 5 seconds (5,000,000 microseconds) - default for
+ * audio/video packets */
 #define LOG_RATE_DEFAULT (5000000)
 
 /** @brief Log rate limit: 10 seconds (10,000,000 microseconds) */

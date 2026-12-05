@@ -9,8 +9,8 @@ export default function QuickReferenceSection() {
 
       <div className="info-box-info mb-5 border-l-4 border-cyan-400">
         <p className="text-gray-300 text-sm mb-2">
-          <strong className="text-cyan-300">⌨ Live controls</strong> — these
-          shortcuts work while a session is rendering:
+          <strong className="text-cyan-300">⌨ Live controls</strong>{" "}
+          — these shortcuts work while a session is rendering:
         </p>
         <div className="flex flex-wrap gap-2 text-sm">
           <span className="rounded-full bg-yellow-400/10 px-3 py-1 text-yellow-300">

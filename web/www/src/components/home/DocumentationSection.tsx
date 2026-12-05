@@ -14,8 +14,8 @@ export default function DocumentationSection() {
 
       <div className="text-gray-300 space-y-4 text-sm sm:text-base leading-relaxed">
         <p>
-          All ascii-chat documentation is available both in your terminal and
-          online. If you have ascii-chat installed, run{" "}
+          All ascii-chat documentation is available both in your terminal and online. If you have ascii-chat installed,
+          run{" "}
           <code className="text-cyan-300 bg-gray-800 px-1.5 py-0.5 rounded text-xs">
             ascii-chat --help
           </code>{" "}
@@ -27,8 +27,7 @@ export default function DocumentationSection() {
           >
             /docs
           </TrackedLink>{" "}
-          covering configuration, networking, media streaming, terminal
-          compatibility, and more.
+          covering configuration, networking, media streaming, terminal compatibility, and more.
         </p>
 
         <p>
@@ -40,8 +39,7 @@ export default function DocumentationSection() {
           >
             ascii-chat(1)
           </TrackedLink>{" "}
-          man page is the complete command-line reference — every flag, mode,
-          and environment variable. The{" "}
+          man page is the complete command-line reference — every flag, mode, and environment variable. The{" "}
           <TrackedLink
             to="/man5"
             label="Home - Man Page (5)"
@@ -49,8 +47,7 @@ export default function DocumentationSection() {
           >
             ascii-chat(5)
           </TrackedLink>{" "}
-          page covers the configuration file format. Both are the same pages you
-          get from{" "}
+          page covers the configuration file format. Both are the same pages you get from{" "}
           <code className="text-cyan-300 bg-gray-800 px-1.5 py-0.5 rounded text-xs">
             man 1 ascii-chat
           </code>{" "}
@@ -62,8 +59,7 @@ export default function DocumentationSection() {
         </p>
 
         <p>
-          For developers working with the source or building against
-          libasciichat, the{" "}
+          For developers working with the source or building against libasciichat, the{" "}
           <TrackedLink
             to="/man3"
             label="Home - Man Page (3)"
@@ -71,9 +67,8 @@ export default function DocumentationSection() {
           >
             ascii-chat-*(3)
           </TrackedLink>{" "}
-          pages document every struct, function, and header file in the
-          codebase. These are generated from the source with Doxygen and
-          searchable online. The full{" "}
+          pages document every struct, function, and header file in the codebase. These are generated from the source
+          with Doxygen and searchable online. The full{" "}
           <TrackedLink
             href="https://zfogg.github.io/ascii-chat/"
             label="Home - Doxygen"

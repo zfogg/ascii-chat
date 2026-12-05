@@ -1,6 +1,7 @@
 #pragma once
 /** @file stats.h
- * @brief Statistics worker for error totals and memory reports. Signal handlers may only request a report.
+ * @brief Statistics worker for error totals and memory reports. Signal handlers
+ * may only request a report.
  */
 #include <ascii-chat/common/error_codes.h>
 #include <stdbool.h>

@@ -7,22 +7,22 @@
  * Accumulates terminal output into a growable buffer and flushes atomically.
  */
 
-#include <ascii-chat/ui/output.h>
+#include "ascii-chat/common.h"
 #include "ascii-chat/ui/frame_buffer.h"
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/ui/output.h>
+#include <ascii-chat/util/display.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/util/display.h>
-#include "ascii-chat/common.h"
 #include <options/options.h>
-#include <ascii-chat/log/log.h>
 
+#include <stdarg.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 #include <unistd.h>
-#include <stdarg.h>
 
 /**
  * @brief Growable byte buffer for assembling one complete terminal frame
@@ -164,7 +164,8 @@ void frame_buffer_clear_screen(frame_buffer_t *buf) {
   frame_buffer_append(buf, clear, sizeof(clear) - 1);
 }
 
-// Global configuration for terminal screen output FD (used by splash/status screens)
+// Global configuration for terminal screen output FD (used by splash/status
+// screens)
 static _Thread_local int g_terminal_screen_output_fd = STDOUT_FILENO;
 
 void frame_buffer_flush(frame_buffer_t *buf) {

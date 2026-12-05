@@ -1,10 +1,10 @@
 /** Browser-facing C interface implemented in mirror.c. */
 #pragma once
 
+#include <ascii-chat/video/anim/digital_rain.h>
+#include <ascii-chat/video/ascii/render/render.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include <ascii-chat/video/ascii/render/render.h>
-#include <ascii-chat/video/anim/digital_rain.h>
 
 #ifdef __cplusplus
 extern "C" {

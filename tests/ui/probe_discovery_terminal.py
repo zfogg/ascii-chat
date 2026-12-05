@@ -8,7 +8,18 @@ Uses a private local ACDS, ephemeral ports, and generated test-pattern video.
 # Apply the shared test policy before importing helpers or starting native children.
 from pathlib import Path as _TestPath
 import sys as _test_sys
-_test_sys.path.insert(0, str(next(p for p in _TestPath(__file__).resolve().parents if (p / "tests" / "_environment.py").is_file()) / "tests"))
+
+_test_sys.path.insert(
+    0,
+    str(
+        next(
+            p
+            for p in _TestPath(__file__).resolve().parents
+            if (p / "tests" / "_environment.py").is_file()
+        )
+        / "tests"
+    ),
+)
 import _environment  # noqa: F401
 
 import os
@@ -32,7 +43,11 @@ LIB.asciichat_crc32_hw.restype = c.c_uint32
 OUT = Path(sys.argv[2]).resolve()
 OUT.mkdir(parents=True, exist_ok=True)
 ENV = os.environ.copy()
-ENV.update(TERM="xterm-256color", COLORTERM="truecolor", ASCII_CHAT_QUESTION_PROMPT_RESPONSE="y;y;y;y")
+ENV.update(
+    TERM="xterm-256color",
+    COLORTERM="truecolor",
+    ASCII_CHAT_QUESTION_PROMPT_RESPONSE="y;y;y;y",
+)
 for key in ("CLAUDECODE", "COLUMNS", "ROWS"):
     ENV.pop(key, None)
 
@@ -45,7 +60,7 @@ def until(check, timeout=15):
     while time.monotonic() < deadline:
         if check():
             return
-        time.sleep(.1)
+        time.sleep(0.1)
     raise AssertionError("Timed out waiting for terminal condition")
 
 
@@ -58,8 +73,9 @@ class Terminal:
         self.stream = CaptureStream(self.screen)
         self.lock = threading.Lock()
         self.raw = []
-        self.process = PtyProcess.spawn([str(EXE), "--log-file", str(self.log), *args],
-                                        env=ENV, dimensions=(24, 80))
+        self.process = PtyProcess.spawn(
+            [str(EXE), "--log-file", str(self.log), *args], env=ENV, dimensions=(24, 80)
+        )
         self.reader = threading.Thread(target=self.read, daemon=True)
         self.reader.start()
 
@@ -79,7 +95,9 @@ class Terminal:
             return "\n".join(self.screen.display)
 
     def save(self, suffix):
-        (OUT / (self.name + "-" + suffix + ".txt")).write_text(self.text(), encoding="utf-8")
+        (OUT / (self.name + "-" + suffix + ".txt")).write_text(
+            self.text(), encoding="utf-8"
+        )
 
     def resize(self, rows, cols):
         with self.lock:
@@ -100,14 +118,36 @@ class Terminal:
 
 acds_port, ws_port = port(), port()
 service_output = open(OUT / "acds-output.txt", "w", encoding="utf-8")
-service = subprocess.Popen([str(EXE), "--log-file", str(OUT / "acds.log"), "discovery-service",
-                            "127.0.0.1", "--port", str(acds_port), "--websocket-port", str(ws_port),
-                            "--database", str(OUT / "acds.db"), "--status-screen=false"],
-                           stdout=service_output, stderr=subprocess.STDOUT, env=ENV,
-                           creationflags=subprocess.CREATE_NO_WINDOW)
+service = subprocess.Popen(
+    [
+        str(EXE),
+        "--log-file",
+        str(OUT / "acds.log"),
+        "discovery-service",
+        "127.0.0.1",
+        "--port",
+        str(acds_port),
+        "--websocket-port",
+        str(ws_port),
+        "--database",
+        str(OUT / "acds.db"),
+        "--status-screen=false",
+    ],
+    stdout=service_output,
+    stderr=subprocess.STDOUT,
+    env=ENV,
+    creationflags=subprocess.CREATE_NO_WINDOW,
+)
 terminals = []
-common = ["--discovery-service", "127.0.0.1", "--discovery-service-port", str(acds_port),
-          "--test-pattern", "--audio=false", "--splash-screen=true"]
+common = [
+    "--discovery-service",
+    "127.0.0.1",
+    "--discovery-service-port",
+    str(acds_port),
+    "--test-pattern",
+    "--audio=false",
+    "--splash-screen=true",
+]
 
 
 def launch(name, args, parse_screen=True):
@@ -144,23 +184,53 @@ try:
     time.sleep(2)
     invitation(host)
     host.save("restored")
-    print("PASS: waiting with local camera, adjacent instruction, shrink and grow", flush=True)
+    print(
+        "PASS: waiting with local camera, adjacent instruction, shrink and grow",
+        flush=True,
+    )
 
     # A protocol-capable remote with no camera must end the waiting screen.
     # This directly exercises the host's TCP transport, not ACDS host negotiation.
     with socket.create_connection(("127.0.0.1", host_port), timeout=5) as peer:
+
         def drain():
             try:
                 while peer.recv(65536):
                     pass
             except OSError:
                 pass
+
         threading.Thread(target=drain, daemon=True).start()
-        time.sleep(.5)
+        time.sleep(0.5)
         invitation(host)  # Merely accepting a socket is not protocol readiness.
-        payload = struct.pack("!IIIIHH32s32sBII64sBBBII", 0, 0, 0, 0, 80, 24,
-                              b"xterm", b"", 1, 0, 0, b"", 30, 0, 0, 0, 0)
-        header = struct.pack("!QHIII", 0xA5C11C4A1, 5000, len(payload), LIB.asciichat_crc32_hw(payload, len(payload)), 0)
+        payload = struct.pack(
+            "!IIIIHH32s32sBII64sBBBII",
+            0,
+            0,
+            0,
+            0,
+            80,
+            24,
+            b"xterm",
+            b"",
+            1,
+            0,
+            0,
+            b"",
+            30,
+            0,
+            0,
+            0,
+            0,
+        )
+        header = struct.pack(
+            "!QHIII",
+            0xA5C11C4A1,
+            5000,
+            len(payload),
+            LIB.asciichat_crc32_hw(payload, len(payload)),
+            0,
+        )
         peer.sendall(header + payload)
         until(lambda: "Run: ascii-chat " not in host.text())
         assert host.process.isalive()
@@ -168,10 +238,30 @@ try:
     host.stop()
     print("PASS: TCP capabilities-only peer handoff and Ctrl+C", flush=True)
 
-    rtc_host = launch("webrtc-host", [*common, "--prefer-webrtc", "--color-mode", "none", "--port", str(port())])
+    rtc_host = launch(
+        "webrtc-host",
+        [*common, "--prefer-webrtc", "--color-mode", "none", "--port", str(port())],
+    )
     session = invitation(rtc_host)
-    rtc_peer = launch("webrtc-peer", [session, *common, "--prefer-webrtc", "--color-mode", "none", "--port", str(port())])
-    until(lambda: "Client 2 requested render dimensions" in rtc_host.log.read_text(encoding="utf-8"), 30)
+    rtc_peer = launch(
+        "webrtc-peer",
+        [
+            session,
+            *common,
+            "--prefer-webrtc",
+            "--color-mode",
+            "none",
+            "--port",
+            str(port()),
+        ],
+    )
+    until(
+        lambda: (
+            "Client 2 requested render dimensions"
+            in rtc_host.log.read_text(encoding="utf-8")
+        ),
+        30,
+    )
     until(lambda: "Run: ascii-chat " not in rtc_host.text())
     until(lambda: "Connecting to session:" not in rtc_peer.text())
     time.sleep(1)
@@ -181,16 +271,36 @@ try:
     assert "DataChannel opened" in rtc_peer.log.read_text(encoding="utf-8")
     rtc_peer.stop()
     rtc_host.stop()
-    print("PASS: two native discovery peers connect over WebRTC and leave the splash", flush=True)
+    print(
+        "PASS: two native discovery peers connect over WebRTC and leave the splash",
+        flush=True,
+    )
 
-    disabled = launch("disabled", [*common[:-1], "--splash-screen=false", "--port", str(port())], parse_screen=False)
+    disabled = launch(
+        "disabled",
+        [*common[:-1], "--splash-screen=false", "--port", str(port())],
+        parse_screen=False,
+    )
     until(lambda: "Run: ascii-chat " in "".join(disabled.raw))
     assert "Share this string" in "".join(disabled.raw)
     disabled.stop()
     print("PASS: splash-disabled text invitation", flush=True)
 
-    snapshot = subprocess.run([str(EXE), *common, "--port", str(port()), "--snapshot", "--snapshot-delay", "0"],
-                              capture_output=True, env=ENV, timeout=20, creationflags=subprocess.CREATE_NO_WINDOW)
+    snapshot = subprocess.run(
+        [
+            str(EXE),
+            *common,
+            "--port",
+            str(port()),
+            "--snapshot",
+            "--snapshot-delay",
+            "0",
+        ],
+        capture_output=True,
+        env=ENV,
+        timeout=20,
+        creationflags=subprocess.CREATE_NO_WINDOW,
+    )
     (OUT / "snapshot.stdout").write_bytes(snapshot.stdout)
     (OUT / "snapshot.stderr").write_bytes(snapshot.stderr)
     assert snapshot.returncode == 0, "Snapshot failed"
@@ -199,8 +309,18 @@ try:
     assert len(snapshot.stdout) > 0
     print("PASS: piped snapshot contains frame output without invitation", flush=True)
 
-    failed = launch("connection-error", ["--discovery-service", "127.0.0.1", "--discovery-service-port", str(port()),
-                                         "--test-pattern", "--audio=false", "--splash-screen=true"])
+    failed = launch(
+        "connection-error",
+        [
+            "--discovery-service",
+            "127.0.0.1",
+            "--discovery-service-port",
+            str(port()),
+            "--test-pattern",
+            "--audio=false",
+            "--splash-screen=true",
+        ],
+    )
     until(lambda: not failed.process.isalive(), 15)
     until(lambda: "Discovery failed:" in "".join(failed.raw), 2)
     failed.save("exit")

@@ -1,50 +1,51 @@
 #include "connection_internal.h"
 
-/* Client mode adapter: worker startup, display/snapshot effects and crypto/control
- * callbacks. Media parsing and participant state live in session/protocol. */
+/* Client mode adapter: worker startup, display/snapshot effects and
+ * crypto/control callbacks. Media parsing and participant state live in
+ * session/protocol. */
 #include <ascii-chat/network/errors.h>
 #include <ascii-chat/stats/runtime.h>
 #include <ascii-chat/tui/notice.h>
 
-#include "protocol_adapter.h"
-#include "main.h"
 #include "../main.h" // Global exit API
-#include "server.h"
-#include "display.h"
-#include "capture.h"
 #include "audio.h"
-#include <ascii-chat/audio/audio.h>
-#include <ascii-chat/audio/analysis.h>
+#include "capture.h"
+#include "display.h"
 #include "keepalive.h"
+#include "main.h"
+#include "protocol_adapter.h"
+#include "server.h"
+#include <ascii-chat/audio/analysis.h>
+#include <ascii-chat/audio/audio.h>
 #include <ascii-chat/thread_pool.h>
 
-#include <ascii-chat/network/packet/packet.h>
-#include <ascii-chat/network/packet/parsing.h>
-#include <ascii-chat/network/acip/handlers.h>
-#include <ascii-chat/network/acip/send.h>
-#include <ascii-chat/network/acip/transport.h>
-#include <ascii-chat/network/acip/client.h>
-#include <ascii-chat/network/acip/acds.h>
-#include <ascii-chat/network/webrtc/peer_manager.h>
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/buffer_sizes.h>
-#include <ascii-chat/util/endian.h>
-#include <ascii-chat/util/validation.h>
-#include <ascii-chat/util/format.h>
-#include <options/options.h>
-#include <options/rcu.h> // For RCU-based options access
-#include <ascii-chat/util/fps.h>
-#include <ascii-chat/util/time.h>
 #include <ascii-chat/crypto/crypto.h>
 #include <ascii-chat/crypto/handshake/client.h>
+#include <ascii-chat/network/acip/acds.h>
+#include <ascii-chat/network/acip/client.h>
+#include <ascii-chat/network/acip/handlers.h>
+#include <ascii-chat/network/acip/send.h>
+#include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/network/packet/parsing.h>
+#include <ascii-chat/network/webrtc/peer_manager.h>
+#include <ascii-chat/util/endian.h>
+#include <ascii-chat/util/format.h>
+#include <ascii-chat/util/fps.h>
+#include <ascii-chat/util/time.h>
+#include <ascii-chat/util/validation.h>
+#include <options/options.h>
+#include <options/rcu.h> // For RCU-based options access
 
 #include "crypto.h"
 
-#include <libplatform/atomic.h>
 #include <ascii-chat/debug/named.h>
-#include <string.h>
+#include <libplatform/atomic.h>
 #include <stdio.h>
+#include <string.h>
 #include <unistd.h>
 
 #ifdef _WIN32
@@ -90,16 +91,20 @@ static void handle_ascii_frame_packet(client_connection_t *connection, const asc
     if (!connection->frame_first_frame_recorded) {
       connection->frame_first_frame_time_ns = time_get_ns();
       atomic_store_u64(&connection->snapshot_first_frame_time_ns,
-                       connection->frame_first_frame_time_ns); // Also store globally for access from data_reception_thread
-      log_info("[SNAPSHOT_INIT] SET g_snapshot_first_frame_time_ns=%llu first_frame_time_ns=%llu", (unsigned long long)atomic_load_u64(&connection->snapshot_first_frame_time_ns),
-               (unsigned long long)connection->frame_first_frame_time_ns);
+                       connection->frame_first_frame_time_ns); // Also store globally for access
+                                                               // from data_reception_thread
+      log_info("[SNAPSHOT_INIT] SET g_snapshot_first_frame_time_ns=%llu "
+               "first_frame_time_ns=%llu",
+               (unsigned long long)atomic_load_u64(&connection->snapshot_first_frame_time_ns), (unsigned long long)connection->frame_first_frame_time_ns);
       connection->frame_first_frame_recorded = true;
 
       if (GET_OPTION(snapshot_delay) == 0) {
         log_debug("Snapshot captured immediately (delay=0)!");
         snapshot_should_exit = true;
       } else {
-        log_debug("Snapshot mode: first frame received, waiting %.2f seconds for webcam warmup...", GET_OPTION(snapshot_delay));
+        log_debug("Snapshot mode: first frame received, waiting %.2f seconds "
+                  "for webcam warmup...",
+                  GET_OPTION(snapshot_delay));
       }
     } else {
       uint64_t current_time_ns = time_get_ns();
@@ -109,8 +114,9 @@ static void handle_ascii_frame_packet(client_connection_t *connection, const asc
       // Log every 0.5 seconds to debug timing
 
       if (current_time_ns - connection->frame_last_debug_log_ns > 500 * 1000 * 1000) { // 500ms
-        log_debug("SNAPSHOT_DELAY_CHECK: elapsed=%.3f target=%.3f first_frame_ns=%llu current_ns=%llu", elapsed, snapshot_delay, (unsigned long long)connection->frame_first_frame_time_ns,
-                  (unsigned long long)current_time_ns);
+        log_debug("SNAPSHOT_DELAY_CHECK: elapsed=%.3f target=%.3f "
+                  "first_frame_ns=%llu current_ns=%llu",
+                  elapsed, snapshot_delay, (unsigned long long)connection->frame_first_frame_time_ns, (unsigned long long)current_time_ns);
         connection->frame_last_debug_log_ns = current_time_ns;
       }
 
@@ -124,7 +130,8 @@ static void handle_ascii_frame_packet(client_connection_t *connection, const asc
   }
 
   // Check if we need to clear console before rendering this frame
-  // IMPORTANT: We track if this is the first frame to ensure proper initialization
+  // IMPORTANT: We track if this is the first frame to ensure proper
+  // initialization
 
   if (!connection->frame_first_frame_rendered) {
     // Always clear display and disable logging before rendering the first frame
@@ -158,8 +165,12 @@ static void handle_ascii_frame_packet(client_connection_t *connection, const asc
   // Frame counting now handled in session_display_write_ascii() which is called
   // by both client and host/discovery modes for consistent metrics
 
-  // Render ASCII art frame (display_render_frame will apply effects like --matrix)
-  log_debug_every(US_PER_SEC_INT, "CALLING_DISPLAY_RENDER: frame_data=%p len=%zu, calling display_render_frame()", frame_data, strlen(frame_data));
+  // Render ASCII art frame (display_render_frame will apply effects like
+  // --matrix)
+  log_debug_every(US_PER_SEC_INT,
+                  "CALLING_DISPLAY_RENDER: frame_data=%p len=%zu, calling "
+                  "display_render_frame()",
+                  frame_data, strlen(frame_data));
   display_render_frame(connection, frame_data);
   log_debug_every(US_PER_SEC_INT, "DISPLAY_RENDER_RETURNED: frame was rendered");
 
@@ -260,7 +271,8 @@ static void client_track_audio(size_t length, void *context) {
 
 /* ============================================================================
  * ACIP Callback Forward Declarations and Structure
- * ============================================================================ */
+ * ============================================================================
+ */
 
 // Forward declarations for ACIP callbacks (implemented after this section)
 static void acip_on_error(const error_packet_t *header, const char *message, void *ctx);
@@ -285,7 +297,8 @@ static const acip_client_callbacks_t g_acip_client_callbacks = {.on_error = acip
 
 /* ============================================================================
  * Data Reception Thread
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static asciichat_error_t client_connection_packet(network_connection_t *network, packet_type_t type, const void *payload, size_t length, void *arg) {
   (void)network;
@@ -316,10 +329,12 @@ static void *data_reception_thread_func(void *arg) {
 
 /* ============================================================================
  * Public Interface Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
-// Before the receive worker starts, an admission rejection can race STREAM_START.
-// Preserve the peer's public error instead of reporting only the failed write.
+// Before the receive worker starts, an admission rejection can race
+// STREAM_START. Preserve the peer's public error instead of reporting only the
+// failed write.
 static asciichat_error_t client_startup_peer_error(client_connection_t *connection, asciichat_error_t send_error) {
   acip_transport_t *transport = server_connection_get_transport(connection);
   if (!transport || (send_error != ERROR_NETWORK && send_error != ERROR_NETWORK_CONNECT))
@@ -353,10 +368,12 @@ static asciichat_error_t client_startup_peer_error(client_connection_t *connecti
 }
 
 asciichat_error_t client_protocol_start(client_connection_t *connection) {
-  log_warn("[FRAME_RECV_INIT] 🟢 PROTOCOL_START: Starting client protocol initialization");
+  log_warn("[FRAME_RECV_INIT] 🟢 PROTOCOL_START: Starting client protocol "
+           "initialization");
 
   // The server can send Opus audio as soon as streaming starts. Initialize the
-  // decoder before either transport's receive worker can dispatch those packets.
+  // decoder before either transport's receive worker can dispatch those
+  // packets.
   asciichat_error_t audio_result = audio_connection_init(connection);
   if (audio_result != ASCIICHAT_OK)
     return audio_result;
@@ -453,7 +470,8 @@ asciichat_error_t client_protocol_start(client_connection_t *connection) {
 
   // Initialize audio sender thread BEFORE starting audio capture
   // This ensures sender is ready when capture thread starts queueing packets
-  // Must happen after connection succeeds to prevent deadlock if connection fails
+  // Must happen after connection succeeds to prevent deadlock if connection
+  // fails
   if (audio_sender_init(connection) != ASCIICHAT_OK)
     return SET_ERRNO(ERROR_THREAD, "Could not start client protocol workers");
 
@@ -463,7 +481,8 @@ asciichat_error_t client_protocol_start(client_connection_t *connection) {
     log_error("Failed to start audio capture thread");
     return SET_ERRNO(ERROR_THREAD, "Could not start client protocol workers");
   }
-  log_debug("Audio capture thread started successfully (or skipped if audio disabled)");
+  log_debug("Audio capture thread started successfully (or skipped if audio "
+            "disabled)");
 
   if (client_connection_checkpoint("audio-capture") != ASCIICHAT_OK)
     return SET_ERRNO(ERROR_THREAD, "Could not start client protocol workers");
@@ -487,7 +506,8 @@ bool client_protocol_connection_lost(client_connection_t *connection) {
 
 /* ============================================================================
  * ACIP Callback Implementations
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static void acip_on_error(const error_packet_t *header, const char *message, void *ctx) {
   client_connection_t *connection = ctx;
@@ -537,7 +557,8 @@ static void acip_on_remote_log(const remote_log_packet_t *header, const char *me
   }
 
   memcpy(packet, header, sizeof(*header));
-  // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - binary packet data, not string
+  // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - binary packet data,
+  // not string
   memcpy(packet + sizeof(*header), message, msg_len);
 
   handle_remote_log_packet(packet, total_len);
@@ -610,17 +631,20 @@ static void acip_on_session_joined(const acip_session_joined_t *joined, void *ct
   // Check if join was successful
   if (!joined->success) {
     log_error("ACDS session join failed: error %d: %s", joined->error_code, joined->error_message);
-    // Connection will timeout waiting for SDP/WebRTC completion and fallback to next stage
+    // Connection will timeout waiting for SDP/WebRTC completion and fallback to
+    // next stage
     return;
   }
 
   // Join succeeded - we have session context now
-  log_debug("ACDS session join succeeded (participant_id=%.8s..., session_type=%s, server=%s:%u)", (const char *)joined->participant_id, joined->session_type == 1 ? "WebRTC" : "DirectTCP",
-            joined->server_address, joined->server_port);
+  log_debug("ACDS session join succeeded (participant_id=%.8s..., "
+            "session_type=%s, server=%s:%u)",
+            (const char *)joined->participant_id, joined->session_type == 1 ? "WebRTC" : "DirectTCP", joined->server_address, joined->server_port);
 
   // Check if this is a WebRTC session
   if (joined->session_type == SESSION_TYPE_WEBRTC) {
-    log_debug("WebRTC session joined; discovery mode owns peer-manager initialization");
+    log_debug("WebRTC session joined; discovery mode owns peer-manager "
+              "initialization");
   } else {
     // Direct TCP - connection is already established or will be established
     log_debug("Direct TCP session - using existing connection");

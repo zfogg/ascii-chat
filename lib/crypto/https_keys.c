@@ -1,7 +1,8 @@
 /**
  * @file crypto/keys/https_keys.c
  * @ingroup keys
- * @brief 🌐 HTTPS public key fetching from GitHub/GitLab with URL parsing and caching
+ * @brief 🌐 HTTPS public key fetching from GitHub/GitLab with URL parsing and
+ * caching
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -9,19 +10,19 @@
 #define CRYPTO_HTTPS_KEYS_KEY_IDS_COUNT 16
 #define CRYPTO_HTTPS_KEYS_LIST_OUTPUT_BUFFER_SIZE 4096
 
-#include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/crypto/https_keys.h>
-#include <ascii-chat/common.h>
-#include <recast/defer.h>
 #include <ascii-chat/asciichat_errno.h>
-#include <ascii-chat/util/string.h>
-#include <libplatform/process.h>
-#include <libplatform/filesystem.h>
-#include <ascii-chat/util/url.h> // For url_parse()
+#include <ascii-chat/common.h>
+#include <ascii-chat/crypto/https_keys.h>
+#include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/network/http/client/client.h>
-#include <string.h>
-#include <stdlib.h>
+#include <ascii-chat/util/string.h>
+#include <ascii-chat/util/url.h> // For url_parse()
+#include <libplatform/filesystem.h>
+#include <libplatform/process.h>
+#include <recast/defer.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #ifndef _WIN32
 #include <unistd.h>
 #endif
@@ -411,7 +412,8 @@ asciichat_error_t parse_gpg_keys_from_response(const char *response_text, size_t
   }
 
 #ifdef _WIN32
-  // On Windows, platform_create_temp_file returns fd=-1, need to open separately
+  // On Windows, platform_create_temp_file returns fd=-1, need to open
+  // separately
   fd = platform_open("https_key_temp", temp_file, O_WRONLY | O_BINARY);
   if (fd < 0) {
     platform_delete_temp_file(temp_file);
@@ -495,7 +497,10 @@ asciichat_error_t parse_gpg_keys_from_response(const char *response_text, size_t
   for (size_t k = 0; k < key_count; k++) {
     // Get full fingerprint from gpg --list-keys output
     char list_cmd[BUFFER_SIZE_SMALL];
-    safe_snprintf(list_cmd, sizeof(list_cmd), "gpg --list-keys --with-colons --fingerprint '%s' " PLATFORM_SHELL_NULL_REDIRECT, key_ids[k]);
+    safe_snprintf(list_cmd, sizeof(list_cmd),
+                  "gpg --list-keys --with-colons --fingerprint "
+                  "'%s' " PLATFORM_SHELL_NULL_REDIRECT,
+                  key_ids[k]);
     FILE *list_fp = NULL;
     if (platform_popen("gpg_https_list", list_cmd, "r", &list_fp) != ASCIICHAT_OK || !list_fp) {
       continue; // Skip this key if we can't list it

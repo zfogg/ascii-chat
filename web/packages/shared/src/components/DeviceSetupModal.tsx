@@ -1,31 +1,18 @@
-import {
-  getMicrophoneLayout,
-  saveMicrophoneLayout,
-} from "../devices/microphoneLayout";
-import { acquireMediaStream } from "../devices/acquireMediaStream";
-import { playMedia } from "../devices/playMedia";
-import {
-  useCameraExposure,
-  type CameraExposurePreference,
-} from "../hooks/useCameraExposure";
+import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef, useState } from "react";
 import { cameraRateStore } from "../capture/cameraRate";
+import { acquireCameraPreview } from "../devices/acquireCameraPreview";
+import { acquireMediaStream } from "../devices/acquireMediaStream";
 import { supportsFastExposure } from "../devices/cameraExposure";
 import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type Dispatch,
-  type SetStateAction,
-} from "react";
-import { Modal, ModalTitle } from "./Modal";
-import { acquireCameraPreview } from "../devices/acquireCameraPreview";
-import {
-  getMediaDevicePreferences,
   applyAudioOutputDevice,
+  getMediaDevicePreferences,
   type MediaDevicePreferences,
   saveMediaDevicePreferences,
 } from "../devices/mediaDevicePreferences";
+import { getMicrophoneLayout, saveMicrophoneLayout } from "../devices/microphoneLayout";
+import { playMedia } from "../devices/playMedia";
+import { type CameraExposurePreference, useCameraExposure } from "../hooks/useCameraExposure";
+import { Modal, ModalTitle } from "./Modal";
 
 export type VideoEncoding = "auto" | "hevc" | "h264" | "raw";
 const VIDEO_ENCODING_LABELS = {
@@ -77,22 +64,24 @@ const EMPTY_INPUT_ERRORS: Record<InputDeviceKey, string | null> = {
 
 function isDeviceStartupTimeout(cause: unknown): boolean {
   return (
-    (cause instanceof DOMException || cause instanceof Error) &&
-    (cause.name === "AbortError" || cause.name === "TimeoutError") &&
-    /timeout|timed out/i.test(cause.message)
+    (cause instanceof DOMException || cause instanceof Error)
+    && (cause.name === "AbortError" || cause.name === "TimeoutError")
+    && /timeout|timed out/i.test(cause.message)
   );
 }
 
 function describeDeviceError(cause: unknown): string {
-  const exception =
-    cause instanceof DOMException || cause instanceof Error ? cause : null;
+  const exception = cause instanceof DOMException || cause instanceof Error ? cause : null;
   const name = exception?.name;
-  if (name === "NotReadableError" || name === "TrackStartError")
+  if (name === "NotReadableError" || name === "TrackStartError") {
     return "In use (unavailable for this tab)";
-  if (name === "NotAllowedError" || name === "PermissionDeniedError")
+  }
+  if (name === "NotAllowedError" || name === "PermissionDeniedError") {
     return "Access denied. Allow access in your browser to use this device.";
-  if (isDeviceStartupTimeout(cause))
+  }
+  if (isDeviceStartupTimeout(cause)) {
     return "Startup timed out. This device may be in use by another tab or app.";
+  }
   return exception?.message || "Unable to open this device.";
 }
 
@@ -115,8 +104,8 @@ function deduplicateDefaultDevice(
   preserveSystemDefault = false,
 ): MediaDeviceInfo[] {
   const isAlias = (device: MediaDeviceInfo) =>
-    device.deviceId === "default" ||
-    /^(default|communications)\s*[-:â€“]\s*/i.test(device.label);
+    device.deviceId === "default"
+    || /^(default|communications)\s*[-:â€“]\s*/i.test(device.label);
 
   return devices.filter((device) => {
     if (preserveSystemDefault && device.deviceId === "default") return true;
@@ -124,9 +113,9 @@ function deduplicateDefaultDevice(
     const comparableLabel = getComparableDeviceLabel(device.label);
     return !devices.some(
       (candidate) =>
-        candidate !== device &&
-        !isAlias(candidate) &&
-        getComparableDeviceLabel(candidate.label) === comparableLabel,
+        candidate !== device
+        && !isAlias(candidate)
+        && getComparableDeviceLabel(candidate.label) === comparableLabel,
     );
   });
 }
@@ -190,8 +179,7 @@ export function DeviceSetupModal({
     microphoneId: false,
   });
   const [hasCamera, setHasCamera] = useState(false);
-  const [previewCameraTrack, setPreviewCameraTrack] =
-    useState<MediaStreamTrack | null>(null);
+  const [previewCameraTrack, setPreviewCameraTrack] = useState<MediaStreamTrack | null>(null);
   const [hasMicrophone, setHasMicrophone] = useState(false);
   const activeTrack = cameraRateStore.activeTrack();
   const previewTrack = open && hasCamera ? previewCameraTrack : null;
@@ -201,9 +189,8 @@ export function DeviceSetupModal({
     activeTrack ? null : previewTrack,
     exposurePreference,
   );
-  const exposureSupported =
-    !!(activeTrack ?? previewTrack) &&
-    supportsFastExposure((activeTrack ?? previewTrack)!);
+  const exposureSupported = !!(activeTrack ?? previewTrack)
+    && supportsFastExposure((activeTrack ?? previewTrack)!);
 
   const [deviceErrors, setDeviceErrors] = useState(EMPTY_INPUT_ERRORS);
   const [unavailableDevices, setUnavailableDevices] = useState<
@@ -270,10 +257,9 @@ export function DeviceSetupModal({
         setLoading((current) => ({ ...current, [key]: true }));
         setDeviceErrors((current) => ({ ...current, [key]: null }));
         const preview = streamRef.current;
-        const previousTracks =
-          key === "cameraId"
-            ? preview?.getVideoTracks()
-            : preview?.getAudioTracks();
+        const previousTracks = key === "cameraId"
+          ? preview?.getVideoTracks()
+          : preview?.getAudioTracks();
         previousTracks?.forEach((track) => {
           track.stop();
           preview?.removeTrack(track);
@@ -290,8 +276,9 @@ export function DeviceSetupModal({
           setLevel(0);
           microphoneSourceRef.current?.disconnect();
           microphoneSourceRef.current = null;
-          if (animationFrameRef.current !== null)
+          if (animationFrameRef.current !== null) {
             cancelAnimationFrame(animationFrameRef.current);
+          }
           animationFrameRef.current = null;
         }
       }
@@ -303,18 +290,18 @@ export function DeviceSetupModal({
         if (!isOpenRef.current) return;
         setPreferences((current) => ({
           ...current,
-          speakerId:
-            current.speakerId ||
-            devices.speakers.find((device) => device.deviceId === "default")
-              ?.deviceId ||
-            "",
+          speakerId: current.speakerId
+            || devices.speakers.find((device) => device.deviceId === "default")
+              ?.deviceId
+            || "",
         }));
       } catch (cause) {
         if (isOpenRef.current) {
           setError(describeDeviceError(cause));
           for (const key of inputKeys) {
-            if (generations[key] === previewGenerationRef.current[key])
+            if (generations[key] === previewGenerationRef.current[key]) {
               setLoading((current) => ({ ...current, [key]: false }));
+            }
           }
         }
         return;
@@ -324,8 +311,8 @@ export function DeviceSetupModal({
         inputKeys.map(async (key) => {
           const generation = generations[key];
           const isCurrent = () =>
-            isOpenRef.current &&
-            generation === previewGenerationRef.current[key];
+            isOpenRef.current
+            && generation === previewGenerationRef.current[key];
           if (!isCurrent()) return;
           const owner = owners[key];
           if (!owner) return;
@@ -340,10 +327,9 @@ export function DeviceSetupModal({
           try {
             if (isCamera) {
               deviceId = await resolveCamera({
-                selectedCameraId:
-                  changedInput === "cameraId"
-                    ? nextPreferences.cameraId
-                    : undefined,
+                selectedCameraId: changedInput === "cameraId"
+                  ? nextPreferences.cameraId
+                  : undefined,
                 cameras: devices.cameras,
               });
               if (!isCurrent()) return;
@@ -363,17 +349,17 @@ export function DeviceSetupModal({
             stream = isCamera
               ? await acquireCameraPreview(deviceId, owner.signal)
               : await acquireMediaStream(
-                  { video: false, audio: constraints },
-                  owner.signal,
-                );
+                { video: false, audio: constraints },
+                owner.signal,
+              );
             if (!isCurrent()) {
               stream.getTracks().forEach((track) => track.stop());
               return;
             }
-            deviceId =
-              stream.getTracks()[0]?.getSettings().deviceId || deviceId;
-            if (!requestedDefault)
+            deviceId = stream.getTracks()[0]?.getSettings().deviceId || deviceId;
+            if (!requestedDefault) {
               setPreferences((current) => ({ ...current, [key]: deviceId }));
+            }
             setUnavailableDevices((current) => {
               const next = { ...current };
               delete next[`${key}:${deviceId}`];
@@ -459,26 +445,27 @@ export function DeviceSetupModal({
                 () => devices,
               );
               if (!isCurrent()) return;
-              deviceId =
-                (isCamera
-                  ? revealedDevices.cameras[0]?.deviceId
-                  : revealedDevices.defaultMicrophoneId) || "";
+              deviceId = (isCamera
+                ? revealedDevices.cameras[0]?.deviceId
+                : revealedDevices.defaultMicrophoneId) || "";
             }
             const message = describeDeviceError(cause);
             setDeviceErrors((current) => ({ ...current, [key]: message }));
-            if (deviceId)
+            if (deviceId) {
               setUnavailableDevices((current) => ({
                 ...current,
                 [`${key}:${deviceId}`]: isDeviceStartupTimeout(cause)
                   ? "Startup timed out (unavailable for this tab)"
                   : message.startsWith("In use")
-                    ? message
-                    : "Unavailable for this tab",
+                  ? message
+                  : "Unavailable for this tab",
               }));
+            }
           } finally {
             if (isCurrent()) {
-              if (previewOwnersRef.current[key] === owner)
+              if (previewOwnersRef.current[key] === owner) {
                 previewOwnersRef.current[key] = null;
+              }
               setLoading((current) => ({ ...current, [key]: false }));
               // Permission changes can reveal additional devices and their labels.
               void refreshDevices().catch(() => undefined);
@@ -500,8 +487,9 @@ export function DeviceSetupModal({
       setDeviceErrors(EMPTY_INPUT_ERRORS);
       let previewAudio: AudioContext | null = null;
       const syncAudioState = () => {
-        if (audioContextRef.current === previewAudio)
+        if (audioContextRef.current === previewAudio) {
           setAudioRunning(previewAudio?.state === "running");
+        }
       };
       try {
         // Output tests do not require a working camera or microphone.
@@ -522,9 +510,9 @@ export function DeviceSetupModal({
       const preferences = readPreferences();
       setPreferences(preferences);
       if (
-        audioContextRef.current &&
-        preferences.speakerId &&
-        preferences.speakerId !== "default"
+        audioContextRef.current
+        && preferences.speakerId
+        && preferences.speakerId !== "default"
       ) {
         void applyAudioOutputDevice(
           audioContextRef.current,
@@ -558,8 +546,7 @@ export function DeviceSetupModal({
 
   if (!open) return null;
 
-  const microphoneTestRunning =
-    testingMicrophone && audioRunning && hasMicrophone && !loading.microphoneId;
+  const microphoneTestRunning = testingMicrophone && audioRunning && hasMicrophone && !loading.microphoneId;
   const displayedLevel = microphoneTestRunning ? level : 0;
 
   const changeDevice = (key: keyof typeof preferences, value: string) => {
@@ -589,10 +576,11 @@ export function DeviceSetupModal({
       savePreferences(preferences);
       const savedLayout = getMicrophoneLayout();
       if (
-        savedLayout.channels !== microphoneLayout.channels ||
-        savedLayout.firstChannel !== microphoneLayout.firstChannel
-      )
+        savedLayout.channels !== microphoneLayout.channels
+        || savedLayout.firstChannel !== microphoneLayout.firstChannel
+      ) {
         saveMicrophoneLayout(microphoneLayout);
+      }
       onClose();
     } catch (cause) {
       setError(
@@ -605,12 +593,14 @@ export function DeviceSetupModal({
 
   const playSpeakerTest = async () => {
     const audioContext = audioContextRef.current;
-    if (!audioContext)
+    if (!audioContext) {
       throw new Error("Speaker test audio is not ready. Reopen device setup.");
+    }
     setTestingSpeakers(true);
     await audioContext.resume();
-    if (audioContext.state !== "running")
+    if (audioContext.state !== "running") {
       throw new Error("The browser did not start speaker test audio.");
+    }
     const oscillator = audioContext.createOscillator();
     const gain = audioContext.createGain();
     oscillator.type = "sine";
@@ -717,34 +707,26 @@ export function DeviceSetupModal({
               <span className="mb-2 block font-medium">Camera</span>
               <select
                 className="w-full rounded border border-gray-500 bg-gray-950 px-3 py-2 text-gray-100 focus:border-cyan-400 focus:outline-none"
-                aria-describedby={
-                  deviceErrors.cameraId ? "camera-device-error" : undefined
-                }
+                aria-describedby={deviceErrors.cameraId ? "camera-device-error" : undefined}
                 disabled={choices.cameras.length === 0}
-                onChange={(event) =>
-                  changeDevice("cameraId", event.currentTarget.value)
-                }
+                onChange={(event) => changeDevice("cameraId", event.currentTarget.value)}
                 value={preferences.cameraId}
               >
-                {choices.cameras.length > 0 && (
-                  <option value="">System default</option>
-                )}
-                {choices.cameras.length === 0 && (
-                  <option value="">No cameras found</option>
-                )}
-                {preferences.cameraId &&
-                  !choices.cameras.some(
+                {choices.cameras.length > 0 && <option value="">System default</option>}
+                {choices.cameras.length === 0 && <option value="">No cameras found</option>}
+                {preferences.cameraId
+                  && !choices.cameras.some(
                     (camera) => camera.deviceId === preferences.cameraId,
                   ) && (
-                    <option value={preferences.cameraId}>
-                      Selected camera (not currently listed)
-                    </option>
-                  )}
+                  <option value={preferences.cameraId}>
+                    Selected camera (not currently listed)
+                  </option>
+                )}
                 {choices.cameras.map((camera, index) => (
                   <option key={camera.deviceId} value={camera.deviceId}>
                     {camera.label || `Camera ${index + 1}`}
-                    {unavailableDevices[`cameraId:${camera.deviceId}`] &&
-                      ` — ${unavailableDevices[`cameraId:${camera.deviceId}`]}`}
+                    {unavailableDevices[`cameraId:${camera.deviceId}`]
+                      && ` — ${unavailableDevices[`cameraId:${camera.deviceId}`]}`}
                   </option>
                 ))}
               </select>
@@ -760,8 +742,7 @@ export function DeviceSetupModal({
               Fast camera exposure (debug)
             </label>
             <p className="text-xs text-gray-500">
-              Shortens exposure for camera timing tests and may darken the
-              image. Off by default.
+              Shortens exposure for camera timing tests and may darken the image. Off by default.
             </p>
             {exposure.error && <p role="alert">{exposure.error}</p>}
             {deviceErrors.cameraId && (
@@ -771,8 +752,7 @@ export function DeviceSetupModal({
                 role="status"
               >
                 <p>
-                  {deviceErrors.cameraId} Choose another camera or retry when it
-                  is available.
+                  {deviceErrors.cameraId} Choose another camera or retry when it is available.
                 </p>
                 <button
                   className="mt-1 cursor-pointer underline disabled:cursor-not-allowed disabled:opacity-50"
@@ -795,9 +775,7 @@ export function DeviceSetupModal({
                   aria-label="Video encoding"
                   disabled={videoEncodings.loading}
                   value={encodingDraft ?? videoEncodings.preference}
-                  onChange={(event) =>
-                    setEncodingDraft(event.currentTarget.value as VideoEncoding)
-                  }
+                  onChange={(event) => setEncodingDraft(event.currentTarget.value as VideoEncoding)}
                 >
                   <option value="auto">
                     Automatic (
@@ -812,20 +790,17 @@ export function DeviceSetupModal({
                     videoEncodings.selectedEncoding,
                   ) && (
                     <option value={videoEncodings.selectedEncoding} disabled>
-                      {VIDEO_ENCODING_LABELS[videoEncodings.selectedEncoding]}{" "}
-                      (unavailable)
+                      {VIDEO_ENCODING_LABELS[videoEncodings.selectedEncoding]} (unavailable)
                     </option>
                   )}
                 </select>
               </label>
               <p className="mt-2 text-xs text-gray-500">
-                Used for Client and Discovery uploads. Automatic prefers HEVC,
-                then H.264, then raw pixels.
+                Used for Client and Discovery uploads. Automatic prefers HEVC, then H.264, then raw pixels.
               </p>
               {videoEncodings.source === "url" && (
                 <p className="mt-1 text-xs text-gray-500">
-                  The URL overrides your saved encoding. Choose an encoding and
-                  press Done to save a new preference.
+                  The URL overrides your saved encoding. Choose an encoding and press Done to save a new preference.
                 </p>
               )}
               {videoEncodings.error && (
@@ -840,22 +815,18 @@ export function DeviceSetupModal({
             <select
               className="w-full rounded border border-gray-500 bg-gray-950 px-3 py-2 text-gray-100 focus:border-cyan-400 focus:outline-none"
               disabled={choices.speakers.length === 0}
-              onChange={(event) =>
-                changeDevice("speakerId", event.currentTarget.value)
-              }
+              onChange={(event) => changeDevice("speakerId", event.currentTarget.value)}
               value={preferences.speakerId}
             >
-              {choices.speakers.length === 0 && (
-                <option value="">No speakers found</option>
-              )}
-              {preferences.speakerId &&
-                !choices.speakers.some(
+              {choices.speakers.length === 0 && <option value="">No speakers found</option>}
+              {preferences.speakerId
+                && !choices.speakers.some(
                   (device) => device.deviceId === preferences.speakerId,
                 ) && (
-                  <option value={preferences.speakerId}>
-                    Selected speaker (not currently listed)
-                  </option>
-                )}
+                <option value={preferences.speakerId}>
+                  Selected speaker (not currently listed)
+                </option>
+              )}
               {choices.speakers.map((speaker, index) => (
                 <option key={speaker.deviceId} value={speaker.deviceId}>
                   {speaker.deviceId === "default"
@@ -867,9 +838,7 @@ export function DeviceSetupModal({
           </label>
           <button
             className="rounded border border-gray-500 px-3 py-1.5 text-xs hover:bg-gray-500 disabled:opacity-50"
-            disabled={
-              choices.speakers.length === 0 || testingSpeakers || !audioReady
-            }
+            disabled={choices.speakers.length === 0 || testingSpeakers || !audioReady}
             onClick={() =>
               void playSpeakerTest().catch((cause: unknown) => {
                 setTestingSpeakers(false);
@@ -878,8 +847,7 @@ export function DeviceSetupModal({
                     ? cause.message
                     : "Speaker test failed.",
                 );
-              })
-            }
+              })}
             type="button"
           >
             {testingSpeakers ? "Playing test tone…" : "Test speakers"}
@@ -894,10 +862,9 @@ export function DeviceSetupModal({
                 onChange={(event) => {
                   const next = {
                     ...microphoneLayout,
-                    channels:
-                      Number(event.target.value) === 2
-                        ? (2 as const)
-                        : (1 as const),
+                    channels: Number(event.target.value) === 2
+                      ? (2 as const)
+                      : (1 as const),
                   };
                   microphoneLayoutRef.current = next;
                   setMicrophoneLayout(next);
@@ -921,11 +888,12 @@ export function DeviceSetupModal({
                 onChange={(event) => {
                   const firstChannel = Number(event.target.value) - 1;
                   if (
-                    !Number.isInteger(firstChannel) ||
-                    firstChannel < 0 ||
-                    firstChannel > 30
-                  )
+                    !Number.isInteger(firstChannel)
+                    || firstChannel < 0
+                    || firstChannel > 30
+                  ) {
                     return;
+                  }
                   const next = { ...microphoneLayout, firstChannel };
                   microphoneLayoutRef.current = next;
                   setMicrophoneLayout(next);
@@ -937,38 +905,30 @@ export function DeviceSetupModal({
               <span className="mb-2 block font-medium">Microphone</span>
               <select
                 className="w-full rounded border border-gray-500 bg-gray-950 px-3 py-2 text-gray-100 focus:border-cyan-400 focus:outline-none"
-                aria-describedby={
-                  deviceErrors.microphoneId
-                    ? "microphone-device-error"
-                    : undefined
-                }
+                aria-describedby={deviceErrors.microphoneId
+                  ? "microphone-device-error"
+                  : undefined}
                 disabled={choices.microphones.length === 0}
-                onChange={(event) =>
-                  changeDevice("microphoneId", event.currentTarget.value)
-                }
+                onChange={(event) => changeDevice("microphoneId", event.currentTarget.value)}
                 value={preferences.microphoneId}
               >
-                {choices.microphones.length > 0 && (
-                  <option value="">System default</option>
-                )}
-                {choices.microphones.length === 0 && (
-                  <option value="">No microphones found</option>
-                )}
-                {preferences.microphoneId &&
-                  !choices.microphones.some(
+                {choices.microphones.length > 0 && <option value="">System default</option>}
+                {choices.microphones.length === 0 && <option value="">No microphones found</option>}
+                {preferences.microphoneId
+                  && !choices.microphones.some(
                     (device) => device.deviceId === preferences.microphoneId,
                   ) && (
-                    <option value={preferences.microphoneId}>
-                      Selected microphone (not currently listed)
-                    </option>
-                  )}
+                  <option value={preferences.microphoneId}>
+                    Selected microphone (not currently listed)
+                  </option>
+                )}
                 {choices.microphones.map((microphone, index) => (
                   <option key={microphone.deviceId} value={microphone.deviceId}>
                     {microphone.label || `Microphone ${index + 1}`}
                     {unavailableDevices[
                       `microphoneId:${microphone.deviceId}`
-                    ] &&
-                      ` — ${unavailableDevices[`microphoneId:${microphone.deviceId}`]}`}
+                    ]
+                      && ` — ${unavailableDevices[`microphoneId:${microphone.deviceId}`]}`}
                   </option>
                 ))}
               </select>
@@ -980,8 +940,7 @@ export function DeviceSetupModal({
                 role="status"
               >
                 <p>
-                  {deviceErrors.microphoneId} Choose another microphone or retry
-                  when it is available.
+                  {deviceErrors.microphoneId} Choose another microphone or retry when it is available.
                 </p>
                 <button
                   className="mt-1 cursor-pointer underline disabled:cursor-not-allowed disabled:opacity-50"
@@ -1012,12 +971,14 @@ export function DeviceSetupModal({
                   setTestingMicrophone(true);
                   void context.resume().then(
                     () => {
-                      if (audioContextRef.current === context)
+                      if (audioContextRef.current === context) {
                         setAudioRunning(context.state === "running");
+                      }
                     },
                     (cause: unknown) => {
-                      if (audioContextRef.current === context)
+                      if (audioContextRef.current === context) {
                         setError(describeDeviceError(cause));
+                      }
                     },
                   );
                 }}
@@ -1043,8 +1004,8 @@ export function DeviceSetupModal({
               {microphoneTestRunning
                 ? "Speak to see your input level."
                 : !audioRunning
-                  ? "Click Test microphone to enable microphone levels."
-                  : "Start the test and speak to check your mic."}
+                ? "Click Test microphone to enable microphone levels."
+                : "Start the test and speak to check your mic."}
             </p>
           </div>
         </div>

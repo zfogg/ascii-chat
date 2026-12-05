@@ -6,20 +6,22 @@
  * Copyright (c) 2015 Titus Wormer <tituswormer@gmail.com>
  * From: https://github.com/wooorm/levenshtein.c
  *
- * Modified for ascii-chat to use project memory macros and UTF-8 character support.
+ * Modified for ascii-chat to use project memory macros and UTF-8 character
+ * support.
  */
 
-#include <string.h>
-#include <stdlib.h>
-#include <stdint.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/options/levenshtein.h>
 #include <ascii-chat/util/utf8.h>
-#include <ascii-chat/common.h>
 #include <defer.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
 
 // Returns a size_t, depicting the difference between `a` and `b`.
-// See <https://en.wikipedia.org/wiki/Levenshtein_distance> for more information.
-// Works with UTF-8 strings by comparing codepoints instead of bytes.
+// See <https://en.wikipedia.org/wiki/Levenshtein_distance> for more
+// information. Works with UTF-8 strings by comparing codepoints instead of
+// bytes.
 size_t levenshtein_n(const char *a, const size_t length, const char *b, const size_t bLength) {
   // Shortcut optimizations / degenerate cases.
   if (a == b) {

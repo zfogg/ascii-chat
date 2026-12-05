@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>client.c(3)</title>
   </head>
@@ -84,8 +84,7 @@
             <b>tcp_client_t</b> * <b>tcp_client_create</b> (void)
             <br />
             Create and initialize TCP client. void <b>tcp_client_destroy</b> (<b
-              >tcp_client_t</b
-            >
+            >tcp_client_t</b>
             **client_ptr)
             <br />
             Destroy TCP client and free resources. <b>bool</b>
@@ -108,8 +107,7 @@
             <b>tcp_client_close</b> (<b>tcp_client_t</b> *client)
             <br />
             Close connection gracefully. void <b>tcp_client_shutdown</b> (<b
-              >tcp_client_t</b
-            >
+            >tcp_client_t</b>
             *client)
             <br />
             Shutdown connection forcefully (for signal handlers). int
@@ -121,8 +119,7 @@
             *client)
             <br />
             Send ping packet. int <b>tcp_client_send_pong</b> (<b
-              >tcp_client_t</b
-            >
+            >tcp_client_t</b>
             *client)
             <br />
             Send pong packet. int <b>tcp_client_connect</b> (<b>tcp_client_t</b>
@@ -137,14 +134,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_MAX_RECONNECT_DELAY___(5LL_*_">
             <a class="permalink" href="#_define_MAX_RECONNECT_DELAY___(5LL_*_"
-              >#define MAX_RECONNECT_DELAY (5LL * <b>NS_PER_SEC_INT</b>)</a
-            >
+            >#define MAX_RECONNECT_DELAY (5LL * <b>NS_PER_SEC_INT</b>)</a>
           </h2>
           <p class="Pp">
             Maximum delay between reconnection attempts (nanoseconds)
@@ -158,14 +153,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_tcp_client_close_(">
             <a class="permalink" href="#void_tcp_client_close_("
-              >void tcp_client_close (<b>tcp_client_t</b> * client)</a
-            >
+            >void tcp_client_close (<b>tcp_client_t</b> * client)</a>
           </h2>
           <p class="Pp">Close connection gracefully.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -203,10 +196,9 @@
         <section class="Ss">
           <h2 class="Ss" id="int_tcp_client_connect_(">
             <a class="permalink" href="#int_tcp_client_connect_("
-              >int tcp_client_connect (<b>tcp_client_t</b> * client, const char
-              * address, int port, int reconnect_attempt,
-              <b>bool</b> first_connection, <b>bool</b> has_ever_connected)</a
-            >
+            >int tcp_client_connect (<b>tcp_client_t</b> * client, const char *
+              address, int port, int reconnect_attempt,
+              <b>bool</b> first_connection, <b>bool</b> has_ever_connected)</a>
           </h2>
           <p class="Pp">
             Establish TCP connection to server. Performs full connection
@@ -507,8 +499,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Initialization_Steps">
             <a class="permalink" href="#Initialization_Steps"
-              >Initialization Steps</a
-            >
+            >Initialization Steps</a>
           </h2>
           <dl class="Bl-tag">
             <dt>1.</dt>
@@ -596,8 +587,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_tcp_client_destroy_(">
             <a class="permalink" href="#void_tcp_client_destroy_("
-              >void tcp_client_destroy (<b>tcp_client_t</b> ** client_ptr)</a
-            >
+            >void tcp_client_destroy (<b>tcp_client_t</b> ** client_ptr)</a>
           </h2>
           <p class="Pp">
             Destroy TCP client and free resources. Destroy TCP client and free
@@ -790,9 +780,8 @@
         <section class="Ss">
           <h2 class="Ss" id="int_tcp_client_send_packet_(">
             <a class="permalink" href="#int_tcp_client_send_packet_("
-              >int tcp_client_send_packet (<b>tcp_client_t</b> * client,
-              <b>packet_type_t</b> type, const void * data, size_t len)</a
-            >
+            >int tcp_client_send_packet (<b>tcp_client_t</b> * client,
+              <b>packet_type_t</b> type, const void * data, size_t len)</a>
           </h2>
           <p class="Pp">
             Send packet with thread-safe mutex protection. All packet
@@ -863,8 +852,7 @@
         <section class="Ss">
           <h2 class="Ss" id="int_tcp_client_send_ping_(">
             <a class="permalink" href="#int_tcp_client_send_ping_("
-              >int tcp_client_send_ping (<b>tcp_client_t</b> * client)</a
-            >
+            >int tcp_client_send_ping (<b>tcp_client_t</b> * client)</a>
           </h2>
           <p class="Pp">Send ping packet.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -891,8 +879,7 @@
         <section class="Ss">
           <h2 class="Ss" id="int_tcp_client_send_pong_(">
             <a class="permalink" href="#int_tcp_client_send_pong_("
-              >int tcp_client_send_pong (<b>tcp_client_t</b> * client)</a
-            >
+            >int tcp_client_send_pong (<b>tcp_client_t</b> * client)</a>
           </h2>
           <p class="Pp">Send pong packet.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -919,8 +906,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_tcp_client_shutdown_(">
             <a class="permalink" href="#void_tcp_client_shutdown_("
-              >void tcp_client_shutdown (<b>tcp_client_t</b> * client)</a
-            >
+            >void tcp_client_shutdown (<b>tcp_client_t</b> * client)</a>
           </h2>
           <p class="Pp">
             Shutdown connection forcefully (for signal handlers).
@@ -953,8 +939,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_tcp_client_signal_lost_(">
             <a class="permalink" href="#void_tcp_client_signal_lost_("
-              >void tcp_client_signal_lost (<b>tcp_client_t</b> * client)</a
-            >
+            >void tcp_client_signal_lost (<b>tcp_client_t</b> * client)</a>
           </h2>
           <p class="Pp">
             Signal that connection was lost (triggers reconnection).

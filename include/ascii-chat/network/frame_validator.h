@@ -7,8 +7,8 @@
 #pragma once
 
 #include "../common.h"
-#include <stddef.h>
 #include <stdbool.h>
+#include <stddef.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -45,7 +45,9 @@ asciichat_error_t frame_validate_legacy(size_t len, size_t expected_rgb_size);
  *
  * @ingroup network
  */
-asciichat_error_t frame_validate_new(void *data, size_t len, bool *out_compressed, uint32_t *out_data_size);
+asciichat_error_t frame_validate_new(void *data, size_t len,
+                                     bool *out_compressed,
+                                     uint32_t *out_data_size);
 
 /**
  * @brief Check for overflow when adding header to data
@@ -55,7 +57,8 @@ asciichat_error_t frame_validate_new(void *data, size_t len, bool *out_compresse
  *
  * @ingroup network
  */
-asciichat_error_t frame_check_size_overflow(size_t header_size, size_t data_size);
+asciichat_error_t frame_check_size_overflow(size_t header_size,
+                                            size_t data_size);
 
 /**
  * @brief Extract width and height from frame header
@@ -65,7 +68,8 @@ asciichat_error_t frame_check_size_overflow(size_t header_size, size_t data_size
  *
  * @ingroup network
  */
-void frame_extract_dimensions(const void *data, uint32_t *width, uint32_t *height);
+void frame_extract_dimensions(const void *data, uint32_t *width,
+                              uint32_t *height);
 
 /**
  * @brief Extract compressed flag and data size from new format header
@@ -75,7 +79,8 @@ void frame_extract_dimensions(const void *data, uint32_t *width, uint32_t *heigh
  *
  * @ingroup network
  */
-void frame_extract_new_header(const void *data, uint32_t *compressed, uint32_t *data_size);
+void frame_extract_new_header(const void *data, uint32_t *compressed,
+                              uint32_t *data_size);
 
 /** @} */
 

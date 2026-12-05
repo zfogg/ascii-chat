@@ -1,18 +1,15 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vite-plus/test";
 import { useState } from "react";
+import { afterEach, expect, test, vi } from "vite-plus/test";
 import {
+  cameraAcquisitionFps,
   CameraCadence,
+  cameraNeedsFrameLimit,
   normalizeCameraFps,
   reportCameraFrame,
   reportCameraTrack,
-  cameraAcquisitionFps,
-  cameraNeedsFrameLimit,
 } from "../../../packages/shared/src/capture/cameraRate";
-import {
-  effectiveCameraFps,
-  useCameraFrameRate,
-} from "../../src/hooks/useCameraFrameRate";
+import { effectiveCameraFps, useCameraFrameRate } from "../../src/hooks/useCameraFrameRate";
 import { DEFAULT_SETTINGS } from "../../src/utils/defaultSettings";
 
 afterEach(() => {
@@ -26,12 +23,12 @@ test.each([20, 25, 29.97, 30, 100 / 3, 59.94, 60, 119.88, 120, 143.85, 144])(
   (rate) => {
     const cadence = new CameraCadence();
     let measured: number | null = null;
-    for (let frame = 0; frame < rate * 5; frame++)
-      measured =
-        cadence.sample(
-          (frame * 1000) / rate,
-          (frame * 1000) / rate + (frame % 2 ? 0.7 : -0.7),
-        ) ?? measured;
+    for (let frame = 0; frame < rate * 5; frame++) {
+      measured = cadence.sample(
+        (frame * 1000) / rate,
+        (frame * 1000) / rate + (frame % 2 ? 0.7 : -0.7),
+      ) ?? measured;
+    }
     expect(measured).toBe(Math.round(rate));
   },
 );

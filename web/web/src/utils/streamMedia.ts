@@ -1,12 +1,7 @@
-import { MAX_MEDIA_FILE_SIZE } from "./mediaUpload";
-import coreURL from "@ffmpeg/core?url";
 import wasmURL from "@ffmpeg/core/wasm?url";
-import {
-  bufferedAhead,
-  nativeAudioSupported,
-  startupBuffer,
-  type MediaProbe,
-} from "./mediaBuffer";
+import coreURL from "@ffmpeg/core?url";
+import { bufferedAhead, type MediaProbe, nativeAudioSupported, startupBuffer } from "./mediaBuffer";
+import { MAX_MEDIA_FILE_SIZE } from "./mediaUpload";
 import { playMedia } from "./playMedia";
 
 export interface StreamPlayback {
@@ -26,21 +21,24 @@ export function streamMedia(
   onError: (error: unknown) => void,
 ): Promise<StreamPlayback | File | null> {
   const videoCodec = "avc1.42C02A";
-  if (file.size > MAX_MEDIA_FILE_SIZE)
+  if (file.size > MAX_MEDIA_FILE_SIZE) {
     return Promise.reject(
       new Error(
         "Browser conversion is limited to 8 GB input. Trim or compress this file first.",
       ),
     );
+  }
   signal.throwIfAborted();
   // Native decoding keeps large browser-supported files out of the WASM heap.
-  if (allowNative && file.size >= 512 * 1024 * 1024)
+  if (allowNative && file.size >= 512 * 1024 * 1024) {
     return Promise.resolve(file);
+  }
   if (
-    typeof MediaSource === "undefined" ||
-    !MediaSource.isTypeSupported(`video/mp4; codecs="${videoCodec},mp4a.40.2"`)
-  )
+    typeof MediaSource === "undefined"
+    || !MediaSource.isTypeSupported(`video/mp4; codecs="${videoCodec},mp4a.40.2"`)
+  ) {
     return Promise.resolve(null);
+  }
   return new Promise((resolve, reject) => {
     const worker = new Worker(
       new URL("./streamMedia.worker.ts", import.meta.url),
@@ -80,8 +78,7 @@ export function streamMedia(
       if (!settled) reject(error);
       else onError(error);
     };
-    const abort = () =>
-      fail(new DOMException("Playback cancelled", "AbortError"));
+    const abort = () => fail(new DOMException("Playback cancelled", "AbortError"));
     signal.addEventListener("abort", abort, { once: true });
     const play = () => {
       void video.play().catch((error: unknown) => {
@@ -91,8 +88,9 @@ export function streamMedia(
           onPaused(true);
         } else if (
           !(error instanceof DOMException && error.name === "AbortError")
-        )
+        ) {
           fail(error);
+        }
       });
     };
     const controls: StreamPlayback = {
@@ -152,14 +150,17 @@ export function streamMedia(
       const target = finished
         ? 0
         : startupBuffer(
-            Math.max(0, duration - video.currentTime),
-            end,
-            elapsed,
-          );
-      if (!finished)
-        status(
-          `${buffering ? "Buffering" : "Converting"}: ${ahead.toFixed(1)}s ready${buffering ? ` / ${target.toFixed(1)}s needed` : ""}`,
+          Math.max(0, duration - video.currentTime),
+          end,
+          elapsed,
         );
+      if (!finished) {
+        status(
+          `${buffering ? "Buffering" : "Converting"}: ${ahead.toFixed(1)}s ready${
+            buffering ? ` / ${target.toFixed(1)}s needed` : ""
+          }`,
+        );
+      }
       if (finished) status("");
       if (!started && end > 0 && (finished || ahead >= target)) {
         starting = true;
@@ -188,17 +189,18 @@ export function streamMedia(
       }
     };
     const pump = () => {
-      if (stopped || !buffer || buffer.updating || media.readyState !== "open")
+      if (stopped || !buffer || buffer.updating || media.readyState !== "open") {
         return;
+      }
       if (queue.length) {
         try {
           buffer.appendBuffer(queue[0]!);
           queue.shift();
         } catch (error) {
           if (
-            error instanceof DOMException &&
-            error.name === "QuotaExceededError" &&
-            video.currentTime > 15
+            error instanceof DOMException
+            && error.name === "QuotaExceededError"
+            && video.currentTime > 15
           ) {
             buffer.remove(0, video.currentTime - 10);
           } else fail(error);
@@ -235,13 +237,13 @@ export function streamMedia(
     video.addEventListener(
       "error",
       () => {
-        if (url)
+        if (url) {
           fail(new Error("The browser could not decode the converted stream."));
+        }
       },
       { signal: listeners.signal },
     );
-    worker.onerror = (event) =>
-      fail(new Error(event.message || "Video converter failed."));
+    worker.onerror = (event) => fail(new Error(event.message || "Video converter failed."));
     worker.onmessage = (
       event: MessageEvent<{
         type: "probe" | "encoding" | "data" | "done" | "error";

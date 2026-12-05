@@ -8,7 +8,18 @@ No mode or transport override is supplied to either discovery peer.
 # Apply the shared test policy before importing helpers or starting native children.
 from pathlib import Path as _TestPath
 import sys as _test_sys
-_test_sys.path.insert(0, str(next(p for p in _TestPath(__file__).resolve().parents if (p / "tests" / "_environment.py").is_file()) / "tests"))
+
+_test_sys.path.insert(
+    0,
+    str(
+        next(
+            p
+            for p in _TestPath(__file__).resolve().parents
+            if (p / "tests" / "_environment.py").is_file()
+        )
+        / "tests"
+    ),
+)
 import _environment  # noqa: F401
 
 import os
@@ -37,9 +48,19 @@ def launch(name, args):
     """Start the native executable in its own 80 by 24 terminal and HOME."""
     home = OUT / name
     home.mkdir(exist_ok=True)
-    command = ["env", "-u", "CLAUDECODE", "TERM=tmux-256color", "COLORTERM=truecolor",
-               "ASCII_CHAT_QUESTION_PROMPT_RESPONSE=y;y;y;y", "HOME=" + str(home),
-               str(EXE), "--log-file", str(OUT / (name + ".log")), *args]
+    command = [
+        "env",
+        "-u",
+        "CLAUDECODE",
+        "TERM=tmux-256color",
+        "COLORTERM=truecolor",
+        "ASCII_CHAT_QUESTION_PROMPT_RESPONSE=y;y;y;y",
+        "HOME=" + str(home),
+        str(EXE),
+        "--log-file",
+        str(OUT / (name + ".log")),
+        *args,
+    ]
     tmux("new-session", "-d", "-s", name, "-x", "80", "-y", "24", shlex.join(command))
     tmux("set-option", "-t", name, "status", "off")
     tmux("set-option", "-t", name, "remain-on-exit", "on")
@@ -62,8 +83,10 @@ def until(check, timeout=30):
     while time.monotonic() < deadline:
         if check():
             return
-        time.sleep(.1)
-    raise AssertionError("Timed out waiting for terminal state; inspect captures and logs in " + str(OUT))
+        time.sleep(0.1)
+    raise AssertionError(
+        "Timed out waiting for terminal state; inspect captures and logs in " + str(OUT)
+    )
 
 
 def invitation():
@@ -87,17 +110,47 @@ def invitation_ready(session=None):
 def call_visible(name):
     """Require a populated call grid with neither invitation nor broken ANSI text."""
     text = screen(name)
-    return ("|" in text and "Run: ascii-chat" not in text and "Connecting to session:" not in text
-            and "Share this string" not in text and not re.search(r"\[[0-9]+;", text))
+    return (
+        "|" in text
+        and "Run: ascii-chat" not in text
+        and "Connecting to session:" not in text
+        and "Share this string" not in text
+        and not re.search(r"\[[0-9]+;", text)
+    )
 
 
 try:
     acds_port, ws_port = port(), port()
-    launch("acds", ["discovery-service", "127.0.0.1", "--port", str(acds_port),
-                    "--websocket-port", str(ws_port), "--database", str(OUT / "acds.db"), "--status-screen=false"])
-    until(lambda: (OUT / "acds.log").exists() and "listening" in (OUT / "acds.log").read_text().lower())
-    common = ["--discovery-service", "127.0.0.1", "--discovery-service-port", str(acds_port),
-              "--test-pattern", "--audio=false", "--fps", "10"]
+    launch(
+        "acds",
+        [
+            "discovery-service",
+            "127.0.0.1",
+            "--port",
+            str(acds_port),
+            "--websocket-port",
+            str(ws_port),
+            "--database",
+            str(OUT / "acds.db"),
+            "--status-screen=false",
+        ],
+    )
+    until(
+        lambda: (
+            (OUT / "acds.log").exists()
+            and "listening" in (OUT / "acds.log").read_text().lower()
+        )
+    )
+    common = [
+        "--discovery-service",
+        "127.0.0.1",
+        "--discovery-service-port",
+        str(acds_port),
+        "--test-pattern",
+        "--audio=false",
+        "--fps",
+        "10",
+    ]
     launch("host", [*common, "--port", str(port())])
     until(invitation_ready)
     session = invitation()
@@ -106,14 +159,28 @@ try:
     capture("host", "waiting")
     tmux("resize-window", "-t", "host", "-x", "50", "-y", "12")
     time.sleep(1)
-    until(lambda: len(screen("host").splitlines()) == 12 and "__" not in screen("host") and invitation_ready(session))
+    until(
+        lambda: (
+            len(screen("host").splitlines()) == 12
+            and "__" not in screen("host")
+            and invitation_ready(session)
+        )
+    )
     assert invitation() == session
     capture("host", "waiting-small")
     tmux("resize-window", "-t", "host", "-x", "80", "-y", "24")
     time.sleep(1)
-    until(lambda: len(screen("host").splitlines()) == 24 and "__" in screen("host") and invitation_ready(session))
+    until(
+        lambda: (
+            len(screen("host").splitlines()) == 24
+            and "__" in screen("host")
+            and invitation_ready(session)
+        )
+    )
     capture("host", "waiting-restored")
-    print("PASS: centered invitation, adjacent Run line, resize and restore", flush=True)
+    print(
+        "PASS: centered invitation, adjacent Run line, resize and restore", flush=True
+    )
 
     launch("peer", [session, *common, "--port", str(port())])
     until(lambda: call_visible("host") and call_visible("peer"))
@@ -121,13 +188,18 @@ try:
     for _ in range(15):
         for name in observed:
             assert call_visible(name), name + " lost call output"
-            assert tmux("display-message", "-p", "-t", name, "#{pane_dead}").strip() == "0"
+            assert (
+                tmux("display-message", "-p", "-t", name, "#{pane_dead}").strip() == "0"
+            )
             observed[name].add(screen(name))
         time.sleep(1)
     for name, frames in observed.items():
         assert len(frames) >= 3, name + " frame output froze"
         capture(name, name + "-connected")
-    print("PASS: default session-string join; both call grids animate for 15s without splash remnants", flush=True)
+    print(
+        "PASS: default session-string join; both call grids animate for 15s without splash remnants",
+        flush=True,
+    )
 finally:
     for name in ("host", "peer", "acds"):
         try:

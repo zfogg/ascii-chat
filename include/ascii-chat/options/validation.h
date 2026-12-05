@@ -282,7 +282,8 @@ ASCIICHAT_API int options_collect_identity_keys(options_t *opts, int argc, char 
 /**
  * @brief Check if a key path is a remote/virtual key (not a local file)
  * @param key_path Key path to check
- * @return true if the key is remote (github:, gitlab:, gpg:, http://, https://), false otherwise
+ * @return true if the key is remote (github:, gitlab:, gpg:, http://,
+ * https://), false otherwise
  *
  * Remote keys are fetched at runtime and don't need file existence validation.
  *

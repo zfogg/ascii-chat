@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>transport.h(3)</title>
   </head>
@@ -137,24 +137,20 @@
             <br />
             Create a TCP transport that owns its connected socket.
             <b>asciichat_error_t</b> <b>acip_tcp_transport_set_zerocopy</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, <b>bool</b> enabled)
             <br />
             <b>asciichat_error_t</b> <b>acip_websocket_transport_flush</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, <b>uint64_t</b> timeout_ns)
             <br />
             Create WebSocket client transport. <b>asciichat_error_t</b>
             <b>acip_websocket_runtime_create</b> (<b
-              >acip_websocket_runtime_t</b
-            >
+            >acip_websocket_runtime_t</b>
             **out)
             <br />
             void <b>acip_websocket_runtime_destroy</b> (<b
-              >acip_websocket_runtime_t</b
-            >
+            >acip_websocket_runtime_t</b>
             **runtime)
             <br />
             <b>acip_transport_t</b> *
@@ -179,8 +175,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Transport abstraction layer for ACIP protocol.</p>
         <p class="Pp">
@@ -193,8 +188,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Transport_Layer_Design">
           <a class="permalink" href="#Transport_Layer_Design"
-            >Transport Layer Design</a
-          >
+          >Transport Layer Design</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Architecture">
@@ -259,8 +253,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Version_Information">
             <a class="permalink" href="#Version_Information"
-              >Version Information</a
-            >
+            >Version Information</a>
           </h2>
           <ul class="Bl-bullet">
             <li><b>Transport API Version</b>: 1.0 (stable)</li>
@@ -332,15 +325,13 @@ acip_transport_destroy(ws);</pre>
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_">
-            <a class="permalink" href="#typedef_struct_"
-              >typedef struct <b>acip_websocket_runtime</b>
-              <b>acip_websocket_runtime_t</b></a
-            >
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >acip_websocket_runtime</b>
+              <b>acip_websocket_runtime_t</b></a>
           </h2>
           <p class="Pp">
             Application lifetime reference for libwebsockets TLS initialization.
@@ -355,8 +346,7 @@ acip_transport_destroy(ws);</pre>
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">enum <b>acip_transport_ownership_t</b></h2>
@@ -369,15 +359,15 @@ acip_transport_destroy(ws);</pre>
           </p>
           <dl class="Bl-tag">
             <dt id="ACIP_TRANSPORT_BORROWED">
-              <a class="permalink" href="#ACIP_TRANSPORT_BORROWED"
-                ><b><i>ACIP_TRANSPORT_BORROWED </i></b></a
-              >
+              <a class="permalink" href="#ACIP_TRANSPORT_BORROWED"><b><i
+                  >ACIP_TRANSPORT_BORROWED
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="ACIP_TRANSPORT_OWNED">
-              <a class="permalink" href="#ACIP_TRANSPORT_OWNED"
-                ><b><i>ACIP_TRANSPORT_OWNED </i></b></a
-              >
+              <a class="permalink" href="#ACIP_TRANSPORT_OWNED"><b><i
+                  >ACIP_TRANSPORT_OWNED
+                  </i></b></a>
             </dt>
             <dd></dd>
           </dl>
@@ -405,33 +395,33 @@ acip_transport_destroy(ws);</pre>
           </p>
           <dl class="Bl-tag">
             <dt id="ACIP_TRANSPORT_TCP">
-              <a class="permalink" href="#ACIP_TRANSPORT_TCP"
-                ><b><i>ACIP_TRANSPORT_TCP </i></b></a
-              >
+              <a class="permalink" href="#ACIP_TRANSPORT_TCP"><b><i
+                  >ACIP_TRANSPORT_TCP
+                  </i></b></a>
             </dt>
             <dd>Raw TCP socket.</dd>
             <dt id="ACIP_TRANSPORT_WEBSOCKET">
-              <a class="permalink" href="#ACIP_TRANSPORT_WEBSOCKET"
-                ><b><i>ACIP_TRANSPORT_WEBSOCKET </i></b></a
-              >
+              <a class="permalink" href="#ACIP_TRANSPORT_WEBSOCKET"><b><i
+                  >ACIP_TRANSPORT_WEBSOCKET
+                  </i></b></a>
             </dt>
             <dd>WebSocket over TCP.</dd>
             <dt id="ACIP_TRANSPORT_WEBRTC">
-              <a class="permalink" href="#ACIP_TRANSPORT_WEBRTC"
-                ><b><i>ACIP_TRANSPORT_WEBRTC </i></b></a
-              >
+              <a class="permalink" href="#ACIP_TRANSPORT_WEBRTC"><b><i
+                  >ACIP_TRANSPORT_WEBRTC
+                  </i></b></a>
             </dt>
             <dd>WebRTC DataChannel (P2P).</dd>
             <dt id="ACIP_TRANSPORT_HTTP">
-              <a class="permalink" href="#ACIP_TRANSPORT_HTTP"
-                ><b><i>ACIP_TRANSPORT_HTTP </i></b></a
-              >
+              <a class="permalink" href="#ACIP_TRANSPORT_HTTP"><b><i
+                  >ACIP_TRANSPORT_HTTP
+                  </i></b></a>
             </dt>
             <dd>HTTP long-polling (future).</dd>
             <dt id="ACIP_TRANSPORT_QUIC">
-              <a class="permalink" href="#ACIP_TRANSPORT_QUIC"
-                ><b><i>ACIP_TRANSPORT_QUIC </i></b></a
-              >
+              <a class="permalink" href="#ACIP_TRANSPORT_QUIC"><b><i
+                  >ACIP_TRANSPORT_QUIC
+                  </i></b></a>
             </dt>
             <dd>QUIC/UDP (future).</dd>
           </dl>
@@ -453,8 +443,7 @@ acip_transport_destroy(ws);</pre>
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -645,8 +634,7 @@ acip_transport_destroy(ws);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_tcp_transport_set_zerocopy (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, <b>bool</b> enabled)
           </h2>
           <p class="Pp">
@@ -685,9 +673,8 @@ acip_transport_destroy(ws);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_acip_transport_destroy_(">
             <a class="permalink" href="#void_acip_transport_destroy_("
-              >void acip_transport_destroy (<b>acip_transport_t</b> *
-              transport)</a
-            >
+            >void acip_transport_destroy (<b>acip_transport_t</b> *
+              transport)</a>
           </h2>
           <p class="Pp">Destroy transport and free all resources.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -792,8 +779,7 @@ acip_transport_destroy(ws);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_transport_send (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, const void * data, size_t len)
           </h2>
           <p class="Pp">Definition at line <b>99</b> of file <b>send.c</b>.</p>
@@ -813,8 +799,7 @@ acip_transport_destroy(ws);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_transport_sendv (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, const <b>socket_buffer_t</b> * buffers, size_t count)
           </h2>
           <p class="Pp">
@@ -1076,8 +1061,7 @@ acip_transport_destroy(ws);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_websocket_runtime_create (<b
-              >acip_websocket_runtime_t</b
-            >
+            >acip_websocket_runtime_t</b>
             ** out)
           </h2>
           <p class="Pp">
@@ -1117,11 +1101,9 @@ acip_transport_destroy(ws);</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_acip_websocket_runtime_destroy_(">
             <a class="permalink" href="#void_acip_websocket_runtime_destroy_("
-              >void acip_websocket_runtime_destroy (<b
-                >acip_websocket_runtime_t</b
-              >
-              ** runtime)</a
-            >
+            >void acip_websocket_runtime_destroy (<b
+              >acip_websocket_runtime_t</b>
+              ** runtime)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>1425</b> of file <b>websocket/transport.c</b>.
@@ -1253,8 +1235,7 @@ acip_transport_destroy(ws);</pre>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_websocket_transport_flush (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, <b>uint64_t</b> timeout_ns)
           </h2>
           <p class="Pp">

@@ -60,5 +60,6 @@ for (const [name, options] of [
   ["loop.gif", ["-t", "1", "-vf", "fps=5,scale=160:-1"]],
   ["still.png", ["-frames:v", "1"]],
   ["still.jpg", ["-frames:v", "1"]],
-])
+]) {
   run("-i", path("tone.mp4"), ...options, path(name));
+}

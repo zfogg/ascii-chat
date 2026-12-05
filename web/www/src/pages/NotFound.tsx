@@ -1,6 +1,6 @@
 import { NotFound } from "@ascii-chat/shared/components";
-import { Footer, AsciiChatHead } from "../components";
 import { SITES } from "@ascii-chat/shared/utils";
+import { AsciiChatHead, Footer } from "../components";
 import { pageMetadata } from "../metadata";
 
 export default function NotFoundPage() {

@@ -1,8 +1,8 @@
-import { defaultPalettes } from "@ascii-chat/shared/wasm";
 import { Heading } from "@ascii-chat/shared/components";
 import { CodeBlock } from "@ascii-chat/shared/components";
-import { MirrorDemoWidget } from "../../demo";
+import { defaultPalettes } from "@ascii-chat/shared/wasm";
 import type { DemoOption } from "../../demo";
+import { MirrorDemoWidget } from "../../demo";
 
 const PALETTE_OPTIONS: DemoOption[] = [
   {
@@ -55,13 +55,11 @@ export default function ASCIIPalettesSection() {
           Built-in Palettes
         </Heading>
         <p className="docs-paragraph">
-          Control which ASCII characters represent different brightness levels.
-          Braille samples a 2×4 grid per terminal cell and requires UTF-8.
+          Control which ASCII characters represent different brightness levels. Braille samples a 2×4 grid per terminal
+          cell and requires UTF-8.
         </p>
         <CodeBlock language="bash">
-          {
-            "# Built-in palettes\nascii-chat mirror --palette standard   # Default ASCII characters\nascii-chat mirror --palette blocks      # Unicode block elements\nascii-chat mirror --palette digital     # Digital/matrix style\nascii-chat mirror --palette minimal     # Minimal detail\nascii-chat mirror --palette cool        # Alternative aesthetic\nascii-chat mirror --palette braille     # Spatial 2×4 dots (UTF-8)\n\n# Short form\nascii-chat mirror -P blocks"
-          }
+          {"# Built-in palettes\nascii-chat mirror --palette standard   # Default ASCII characters\nascii-chat mirror --palette blocks      # Unicode block elements\nascii-chat mirror --palette digital     # Digital/matrix style\nascii-chat mirror --palette minimal     # Minimal detail\nascii-chat mirror --palette cool        # Alternative aesthetic\nascii-chat mirror --palette braille     # Spatial 2×4 dots (UTF-8)\n\n# Short form\nascii-chat mirror -P blocks"}
         </CodeBlock>
         <div className="space-y-2 mt-3">
           <div className="card-standard accent-pink">
@@ -123,8 +121,8 @@ export default function ASCIIPalettesSection() {
               </div>
             </div>
             <p className="text-gray-500 text-xs mt-3">
-              Darkest → brightest. <span className="text-gray-600">···</span> =
-              3 leading spaces (represent black/empty pixels).
+              Darkest → brightest. <span className="text-gray-600">···</span>{" "}
+              = 3 leading spaces (represent black/empty pixels).
             </p>
           </div>
         </div>
@@ -139,13 +137,11 @@ export default function ASCIIPalettesSection() {
           Custom Palette Characters
         </Heading>
         <p className="docs-paragraph">
-          Define your own character gradient from darkest to brightest. Supports
-          UTF-8 characters when <code>--utf8 true</code> is set.
+          Define your own character gradient from darkest to brightest. Supports UTF-8 characters when{" "}
+          <code>--utf8 true</code> is set.
         </p>
         <CodeBlock language="bash">
-          {
-            '# Custom palette (darkest to brightest)\nascii-chat mirror --palette custom --palette-chars " .:-=+*#%@"\n\n# Short form\nascii-chat mirror -P custom -C " .:-=+*#%@"\n\n# UTF-8 custom palette\nascii-chat mirror --utf8 true -P custom -C " ░▒▓█"\n\n# Via environment\nexport ASCII_CHAT_PALETTE=custom\nexport ASCII_CHAT_PALETTE_CHARS=" .:-=+*#%@"'
-          }
+          {"# Custom palette (darkest to brightest)\nascii-chat mirror --palette custom --palette-chars \" .:-=+*#%@\"\n\n# Short form\nascii-chat mirror -P custom -C \" .:-=+*#%@\"\n\n# UTF-8 custom palette\nascii-chat mirror --utf8 true -P custom -C \" ░▒▓█\"\n\n# Via environment\nexport ASCII_CHAT_PALETTE=custom\nexport ASCII_CHAT_PALETTE_CHARS=\" .:-=+*#%@\""}
         </CodeBlock>
       </div>
     </section>

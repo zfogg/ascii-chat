@@ -33,7 +33,5 @@ describe("client endpoint selection", () => {
     "quic:///acip",
     "quic://user:password@chat.example",
     "wss://chat.example/#fragment",
-  ])("rejects invalid endpoint %s", (url) =>
-    expect(() => clientEndpoint(url)).toThrow(),
-  );
+  ])("rejects invalid endpoint %s", (url) => expect(() => clientEndpoint(url)).toThrow());
 });

@@ -13,15 +13,15 @@
 
 #pragma once
 
+#include "../common.h"
 #include <stdbool.h>
 #include <stddef.h>
-#include "../common.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-#include "../options/options.h"
 #include "../options/builder.h"
+#include "../options/options.h"
 
 /**
  * @brief Context where an option can appear
@@ -39,7 +39,8 @@ typedef enum {
  * It receives the full options struct and can perform cross-field validation.
  *
  * @param options_struct Full options struct (cast to void* for generic use)
- * @return true if valid, false after setting error context with SET_ERRNO() if invalid
+ * @return true if valid, false after setting error context with SET_ERRNO() if
+ * invalid
  */
 typedef bool (*builder_validate_fn_t)(const void *options_struct);
 
@@ -50,19 +51,23 @@ typedef bool (*builder_validate_fn_t)(const void *options_struct);
  * and storage location in options_t.
  */
 typedef struct {
-  const char *toml_key;     ///< TOML key path (e.g., "network.port", "client.address")
-  const char *cli_flag;     ///< CLI flag name (e.g., "--port") or NULL if no CLI flag
-  option_type_t type;       ///< Value type (from builder)
+  const char
+      *toml_key; ///< TOML key path (e.g., "network.port", "client.address")
+  const char
+      *cli_flag;      ///< CLI flag name (e.g., "--port") or NULL if no CLI flag
+  option_type_t type; ///< Value type (from builder)
   option_context_t context; ///< Where this option can appear
-  const char *category;     ///< Category name (e.g., "network", "client", "audio")
-  size_t field_offset;      ///< offsetof(options_t, field) - where to store value
-  size_t field_size;        ///< Size of field in options_t
+  const char *category; ///< Category name (e.g., "network", "client", "audio")
+  size_t field_offset;  ///< offsetof(options_t, field) - where to store value
+  size_t field_size;    ///< Size of field in options_t
 
   // Validation - uses builder's validate function directly
-  builder_validate_fn_t validate_fn; ///< Builder's validation function (can be NULL for simple types)
+  builder_validate_fn_t validate_fn; ///< Builder's validation function (can be
+                                     ///< NULL for simple types)
 
   // Custom parsing for OPTION_TYPE_CALLBACK
-  bool (*parse_fn)(const char *arg, void *dest, char **error_msg); ///< Custom parser for callbacks (or NULL)
+  bool (*parse_fn)(const char *arg, void *dest,
+                   char **error_msg); ///< Custom parser for callbacks (or NULL)
 
   // Mode applicability bitmask
   option_mode_bitmask_t mode_bitmask; ///< Which modes this option applies to
@@ -83,7 +88,9 @@ typedef struct {
   } constraints;
 
   // Mode-aware default getter (for options with mode-specific defaults)
-  const void *(*mode_default_getter)(asciichat_mode_t mode); ///< Get mode-specific default value (NULL if not mode-aware)
+  const void *(*mode_default_getter)(
+      asciichat_mode_t
+          mode); ///< Get mode-specific default value (NULL if not mode-aware)
   /**
    * @brief Option metadata for config file parsing
    */
@@ -94,7 +101,8 @@ typedef struct {
  * @param toml_key TOML key path (e.g., "network.port")
  * @return Pointer to metadata or NULL if not found
  */
-const config_option_metadata_t *config_schema_get_by_toml_key(const char *toml_key);
+const config_option_metadata_t *
+config_schema_get_by_toml_key(const char *toml_key);
 
 /**
  * @brief Get all option metadata for a category
@@ -102,7 +110,8 @@ const config_option_metadata_t *config_schema_get_by_toml_key(const char *toml_k
  * @param count Output: number of options in category
  * @return Array of metadata pointers (NULL-terminated)
  */
-const config_option_metadata_t **config_schema_get_by_category(const char *category, size_t *count);
+const config_option_metadata_t **
+config_schema_get_by_category(const char *category, size_t *count);
 
 /**
  * @brief Get all option metadata
@@ -114,16 +123,20 @@ const config_option_metadata_t *config_schema_get_all(size_t *count);
 /**
  * @brief Build schema dynamically from options builder configs
  *
- * This function builds the config schema by merging all mode configs (server, client, mirror, etc.).
- * It generates TOML keys, CLI flags, categories, and types from the builder's option descriptors.
+ * This function builds the config schema by merging all mode configs (server,
+ * client, mirror, etc.). It generates TOML keys, CLI flags, categories, and
+ * types from the builder's option descriptors.
  *
  * @param configs Array of option configs (can contain NULL entries)
  * @param num_configs Number of configs in the array
  * @return ASCIICHAT_OK on success, error code on failure
  *
- * @note This should be called once during initialization before any config parsing
+ * @note This should be called once during initialization before any config
+ * parsing
  */
-asciichat_error_t config_schema_build_from_configs(const options_config_t **configs, size_t num_configs);
+asciichat_error_t
+config_schema_build_from_configs(const options_config_t **configs,
+                                 size_t num_configs);
 
 /**
  * @brief Clean up dynamically allocated schema resources

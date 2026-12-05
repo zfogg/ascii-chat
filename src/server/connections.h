@@ -1,15 +1,16 @@
 #pragma once
-#include <ascii-chat/network/connection.h>
-#include <ascii-chat/network/acip/server.h>
 #include "client.h"
+#include <ascii-chat/network/acip/server.h>
+#include <ascii-chat/network/connection.h>
 #include <ascii-chat/network/negotiation.h>
 typedef struct {
   network_negotiation_t negotiation;
   atomic_ptr_t client;
   /**
-   * @brief For server connection state, this is the live record that ties `negotiation`, `client` together. The owning
-   * code creates it, updates it while work is active, and releases its handles and pointed-to storage before freeing
-   * the record.
+   * @brief For server connection state, this is the live record that ties
+   * `negotiation`, `client` together. The owning code creates it, updates it
+   * while work is active, and releases its handles and pointed-to storage
+   * before freeing the record.
    */
 } server_connection_state_t;
 extern const network_connection_callbacks_t server_network_callbacks;

@@ -8,12 +8,12 @@ RUN pacman-key --init && pacman-key --populate archlinux
 
 # Use Clang as the default compiler, Ninja as default generator
 ENV CC=clang \
-  CXX=clang++ \
-  CMAKE_GENERATOR=Ninja \
-  LANG=C.UTF-8 \
-  LC_ALL=C.UTF-8 \
-  TESTING=1 \
-  ASAN_SYMBOLIZER_PATH=/usr/bin/llvm-symbolizer
+    CXX=clang++ \
+    CMAKE_GENERATOR=Ninja \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8 \
+    TESTING=1 \
+    ASAN_SYMBOLIZER_PATH=/usr/bin/llvm-symbolizer
 
 # Configure ccache for Docker volume caching
 # CCACHE_DIR: Cache directory (will be mounted as volume)
@@ -21,9 +21,9 @@ ENV CC=clang \
 # CCACHE_HARDLINK: Use hard links to save space
 # CCACHE_NLEVELS: Hash directory levels (default 2 is optimal)
 ENV CCACHE_DIR=/ccache \
-  CCACHE_UMASK=002 \
-  CCACHE_HARDLINK=true \
-  CCACHE_NLEVELS=2
+    CCACHE_UMASK=002 \
+    CCACHE_HARDLINK=true \
+    CCACHE_NLEVELS=2
 
 # Install git first (needed for install-deps.sh to work)
 RUN pacman -Sy --noconfirm git

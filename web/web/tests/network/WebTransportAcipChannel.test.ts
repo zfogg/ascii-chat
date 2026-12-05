@@ -17,15 +17,18 @@ const state = vi.hoisted(() => ({
       operation?: string;
       [key: string]: unknown;
     }) => {
-      if (event.type === "resolve-crypto-policy")
+      if (event.type === "resolve-crypto-policy") {
         return { code: 0, mode: 1, state: 1 };
-      if (event.type === "quic-event" && event.operation === "init")
+      }
+      if (event.type === "quic-event" && event.operation === "init") {
         return { code: 0, state: 1 };
-      if (event.type === "quic-event" && event.operation === "tick")
+      }
+      if (event.type === "quic-event" && event.operation === "tick") {
         return { code: 0, outputs: [], state: 1 };
+      }
       if (
-        event.type === "quic-event" &&
-        (event.operation === "seal" || event.operation === "open")
+        event.type === "quic-event"
+        && (event.operation === "seal" || event.operation === "open")
       ) {
         const opened = event.packet!.slice(22);
         return {
@@ -35,7 +38,7 @@ const state = vi.hoisted(() => ({
           state: 1,
         };
       }
-      if (event.type === "send-packet")
+      if (event.type === "send-packet") {
         return {
           code: 0,
           bytes: packet(
@@ -44,7 +47,8 @@ const state = vi.hoisted(() => ({
           ),
           state: 1,
         };
-      if (event.type === "parse")
+      }
+      if (event.type === "parse") {
         return {
           code: 0,
           packet: {
@@ -55,6 +59,7 @@ const state = vi.hoisted(() => ({
           },
           state: 1,
         };
+      }
       if (event.type === "begin-handshake") {
         state.begin(event["mode"]);
         return {
@@ -63,8 +68,9 @@ const state = vi.hoisted(() => ({
           outputs: [{ flow: 0, packet: packet(1, new Uint8Array()) }],
         };
       }
-      if (event.type === "receive-transport-packet")
+      if (event.type === "receive-transport-packet") {
         return { code: 0, state: 3 };
+      }
       return { code: 0, state: 1 };
     },
   ),

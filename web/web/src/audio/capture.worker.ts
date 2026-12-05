@@ -1,9 +1,5 @@
+import { type AudioSessionBinding, type ClientWasmBindings, createWasmModule } from "@ascii-chat/shared/wasm";
 import { AUDIO_CHANNELS, OPUS_FRAME_SAMPLES } from "./limits";
-import {
-  createWasmModule,
-  type AudioSessionBinding,
-  type ClientWasmBindings,
-} from "@ascii-chat/shared/wasm";
 
 const send = (message: unknown, transfer: Transferable[] = []) =>
   (self as unknown as Worker).postMessage(message, transfer);
@@ -38,23 +34,27 @@ self.onmessage = async ({
       bitrate,
       OPUS_FRAME_SAMPLES * AUDIO_CHANNELS,
     );
-    if (!session.valid())
+    if (!session.valid()) {
       throw new Error("Cannot create browser audio session");
+    }
     port.onmessage = ({
       data: frame,
     }: MessageEvent<{ microphone: Float32Array; media: Float32Array }>) => {
       try {
         const input = frame.microphone;
         if (
-          input.length !== OPUS_FRAME_SAMPLES * AUDIO_CHANNELS ||
-          frame.media.length !== OPUS_FRAME_SAMPLES * AUDIO_CHANNELS
-        )
+          input.length !== OPUS_FRAME_SAMPLES * AUDIO_CHANNELS
+          || frame.media.length !== OPUS_FRAME_SAMPLES * AUDIO_CHANNELS
+        ) {
           throw new Error("Invalid microphone frame size");
+        }
         const result = session!.process(input, frame.media);
-        if (result.code)
+        if (result.code) {
           throw new Error(`Audio session processing failed (${result.code})`);
-        if (!result.samples || !result.payload)
+        }
+        if (!result.samples || !result.payload) {
           throw new Error("Audio session returned an incomplete frame");
+        }
         const { samples, payload } = result;
         send({ payload, samples }, [payload.buffer, samples.buffer]);
         port.postMessage(frame, [frame.microphone.buffer, frame.media.buffer]);

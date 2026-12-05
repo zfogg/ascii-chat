@@ -3,7 +3,7 @@
 // Type declarations for ws module used in tests
 declare module "ws" {
   import { EventEmitter } from "events";
-  import { Server, ClientRequest, IncomingMessage } from "http";
+  import { ClientRequest, IncomingMessage, Server } from "http";
   import { Socket } from "net";
   import { Duplex } from "stream";
 
@@ -16,9 +16,9 @@ declare module "ws" {
     server?: Server;
     verifyClient?:
       | ((
-          info: { origin: string; secure: boolean; req: IncomingMessage },
-          callback: (result: boolean, code?: number, message?: string) => void,
-        ) => void)
+        info: { origin: string; secure: boolean; req: IncomingMessage },
+        callback: (result: boolean, code?: number, message?: string) => void,
+      ) => void)
       | undefined;
     handleProtocols?: (
       protocols: string[],
