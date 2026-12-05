@@ -1240,8 +1240,7 @@ int main(int argc, char *argv[]) {
   }
 #ifdef _WIN32
   if (argc > 1 && strcmp(argv[1], "--windows-service") == 0) {
-    if (argc < 3 || (strcmp(argv[2], "server") && strcmp(argv[2], "discovery-service") &&
-                     strcmp(argv[2], "api-server") && strcmp(argv[2], "mcp-server")))
+    if (argc < 3 || (strcmp(argv[2], "server") && strcmp(argv[2], "discovery-service") && strcmp(argv[2], "api-server") && strcmp(argv[2], "mcp-server")))
       return ERROR_USAGE;
     argv[1] = argv[0];
     return windows_service_dispatch(argc - 1, argv + 1, run_application, signal_exit);
