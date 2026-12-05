@@ -259,6 +259,14 @@ function(asciichat_configure_quic)
   endif()
   set(_ngtcp2_build
       "${ASCIICHAT_DEPS_CACHE_DIR}/asciichat-ngtcp2-${_quic_generator_cache}")
+  if(WIN32)
+    # Import library names stay the same across OpenSSL versions. Separate the
+    # child build trees so another configure cannot replace the linked DLL.
+    string(SHA256 _quic_openssl_key
+           "${OPENSSL_VERSION}|${OPENSSL_INCLUDE_DIR}|${_quic_ssl_file}|${_quic_crypto_file}")
+    string(SUBSTRING "${_quic_openssl_key}" 0 12 _quic_openssl_key)
+    string(APPEND _ngtcp2_build "-${_quic_openssl_key}")
+  endif()
   set(_nghttp3_build
       "${ASCIICHAT_DEPS_CACHE_DIR}/asciichat-nghttp3-${_quic_generator_cache}")
   # Multi-config generators place each library and import library beneath
