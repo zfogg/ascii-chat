@@ -170,9 +170,10 @@
  *
  * The spatial Braille renderer samples a 2×4 region per terminal cell. It
  * chooses the Unicode pattern that corresponds to the eight dot positions.
- * Color modes compare masks by RGB reconstruction error, which preserves
- * edges between similarly bright colors. Monochrome uses ordered thresholds
- * to retain brightness. See @ref topic_palette for the available color modes.
+ * Foreground and monochrome rendering map tone to dot density with ordered
+ * thresholds. For background and half-block rendering, the two-color fit
+ * minimizes RGB reconstruction error to preserve edges between similarly
+ * bright colors. See @ref topic_palette for the available color modes.
 
  * @code{.c}
  * // Brightness-only rendering: stable and broadly compatible.

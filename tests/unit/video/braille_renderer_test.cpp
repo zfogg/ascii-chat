@@ -8,6 +8,7 @@
 #include <ascii-chat/video/ascii/palette.h>
 #include <ascii-chat/video/ascii/render/render.h>
 #include <ascii-chat/video/ascii/zalgo.h>
+#include <bit>
 #include <string.h>
 
 TEST_CASE("Braille maps all 256 pixel masks to their Unicode codepoints", "[unit][braille]") {
@@ -182,4 +183,41 @@ TEST_CASE("Braille monochrome inverts the same samples for a light terminal", "[
   REQUIRE(text != nullptr);
   CHECK(strcmp(text, "⣾") == 0);
   SAFE_FREE(text);
+}
+
+TEST_CASE("Foreground Braille uses the full dot-density range for a grayscale ramp", "[unit][braille]") {
+  constexpr unsigned columns = 72;
+  rgb_pixel_t samples[columns * 8];
+  for (unsigned row = 0; row < 4; ++row) {
+    for (unsigned x = 0; x < columns * 2; ++x) {
+      const uint8_t value = static_cast<uint8_t>((x / 2) * 255 / (columns - 1));
+      samples[row * columns * 2 + x] = {value, value, value};
+    }
+  }
+  image_t image = {.w = columns * 2, .h = 4, .pixels = samples};
+  ascii_render_options_t options = {.kind = ASCII_RENDERER_BRAILLE, .color = ASCII_COLOR_TRUE};
+  for (bool light : {false, true}) {
+    CAPTURE(light);
+    options.light_terminal_background = light;
+    char *text = ascii_render_image(&image, &options);
+    REQUIRE(text != nullptr);
+    bool masks[256] = {};
+    bool densities[9] = {};
+    unsigned distinct = 0;
+    for (const auto *bytes = reinterpret_cast<const unsigned char *>(text); *bytes; ++bytes) {
+      if (*bytes != 0xe2 || bytes[1] < 0xa0 || bytes[1] > 0xa3)
+        continue;
+      const unsigned mask = ((bytes[1] & 3u) << 6) | (bytes[2] & 63u);
+      distinct += !masks[mask];
+      masks[mask] = true;
+      densities[std::popcount(mask)] = true;
+      bytes += 2;
+    }
+    SAFE_FREE(text);
+    CHECK(distinct >= 22);
+    for (unsigned i = 0; i < 9; ++i) {
+      CAPTURE(i);
+      CHECK(densities[i]);
+    }
+  }
 }

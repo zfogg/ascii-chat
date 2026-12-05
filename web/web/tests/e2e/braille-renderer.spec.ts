@@ -83,7 +83,16 @@ test("the shared mirror renderer emits spatial Braille in every style and color 
         }
         return mirror.renderAudio(40, 12, 0) ?? "";
       });
-      return { results, chroma, matrix, audio };
+      if (wasm.OptionsBinding.patch({ fft: false, render_mode: 0, stabilize: false }, -1)) {
+        throw new Error("Foreground ramp settings rejected");
+      }
+      const ramp = rgba.slice();
+      for (let i = 0; i < ramp.length; i += 4) {
+        const shade = Math.floor(((i / 4) % width) * 255 / (width - 1));
+        ramp.set([shade, shade, shade, 255], i);
+      }
+      const rampMasks = new Set((mirror.convert(ramp, width, height, false) ?? "").match(/[\u2800-\u28ff]/gu));
+      return { results, chroma, matrix, audio, rampMasks: rampMasks.size };
     } finally {
       mirror.delete();
       session.close();
@@ -92,6 +101,7 @@ test("the shared mirror renderer emits spatial Braille in every style and color 
   });
 
   expect(frames.results).toHaveLength(12);
+  expect(frames.rampMasks).toBeGreaterThanOrEqual(16);
   for (const output of frames.chroma) {
     expect(output).toContain("⡇");
     expect(output).toContain("\x1b[38;2;255;0;0m");

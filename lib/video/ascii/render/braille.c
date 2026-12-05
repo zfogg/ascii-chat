@@ -3,8 +3,10 @@
 #include <ascii-chat/video/ascii/render/braille.h>
 #include <ascii-chat/video/ascii/render/common.h>
 #include <ascii-chat/video/terminal/ansi.h>
+#include <stdlib.h>
 
-enum { DOT_COUNT = 8, RGB_CHANNELS = 3, SCORE_SCALE = 840 };
+enum { DOT_COUNT = 8, RGB_CHANNELS = 3 };
+static const unsigned tone_threshold[DOT_COUNT] = {16, 144, 208, 80, 112, 240, 176, 48};
 typedef struct {
   int v[RGB_CHANNELS];
 } rgb_sum_t;
@@ -52,22 +54,73 @@ static int64_t free_color_score(rgb_sum_t sum, unsigned count) {
   return (int64_t)dot_product(sum, sum) * scale[count];
 }
 
-static int64_t fixed_color_score(rgb_sum_t sum, unsigned count, rgb_sum_t color) {
-  return (int64_t)(2 * dot_product(sum, color) - (int)count * dot_product(color, color)) * SCORE_SCALE;
+static int foreground_coverage(rgb_sum_t pixel, rgb_sum_t terminal_bg, bool light) {
+  rgb_sum_t contrast;
+  int peak = 0;
+  for (size_t channel = 0; channel < RGB_CHANNELS; ++channel) {
+    const int delta = light ? terminal_bg.v[channel] - pixel.v[channel] : pixel.v[channel] - terminal_bg.v[channel];
+    contrast.v[channel] = delta > 0 ? delta : 0;
+    if (contrast.v[channel] > peak)
+      peak = contrast.v[channel];
+  }
+  // Keep saturated colors visible while luminance drives neutral dot coverage.
+  return (2 * (int)luma(contrast) + peak + 1) / 3;
+}
+
+static braille_fit_t fit_foreground(const rgb_sum_t samples[DOT_COUNT], rgb_sum_t terminal_bg, bool light, unsigned previous, unsigned phase) {
+  int coverages[DOT_COUNT], total = 0;
+  for (unsigned i = 0; i < DOT_COUNT; ++i) {
+    coverages[i] = foreground_coverage(samples[i], terminal_bg, light);
+    total += coverages[i];
+  }
+  const int mean = (total + DOT_COUNT / 2) / DOT_COUNT;
+  braille_fit_t fit = {.fg = terminal_bg, .bg = terminal_bg};
+  rgb_sum_t ink = {{0, 0, 0}};
+  unsigned count = 0;
+  for (unsigned i = 0; i < DOT_COUNT; ++i) {
+    // Boost edges inside the cell. Vary threshold placement with cell position
+    // so smooth regions use multiple masks at the same density, without flicker.
+    const int coverage = coverages[i] + 3 * (coverages[i] - mean) / 2;
+    int threshold = (int)tone_threshold[i ^ phase];
+    if (previous < 256)
+      threshold += (previous & dot_bit[i]) ? -4 : 4;
+    if (coverage < threshold)
+      continue;
+    fit.pattern |= dot_bit[i];
+    ++count;
+    for (size_t channel = 0; channel < RGB_CHANNELS; ++channel)
+      ink.v[channel] += samples[i].v[channel];
+  }
+  if (!count)
+    return fit;
+
+  // Sparse dots need stronger ink. Approximate sqrt(8 / count) in 8.8 fixed
+  // point and limit the shared gain at the RGB gamut boundary to keep the hue.
+  static const int ink_gain[DOT_COUNT + 1] = {0, 724, 512, 418, 362, 324, 296, 274, 256};
+  ink = average(ink, count);
+  int gain = ink_gain[count];
+  for (size_t channel = 0; channel < RGB_CHANNELS; ++channel) {
+    const int delta = ink.v[channel] - terminal_bg.v[channel];
+    if (delta) {
+      const int room = delta > 0 ? 255 - terminal_bg.v[channel] : terminal_bg.v[channel];
+      const int limit = room * 256 / abs(delta);
+      if (limit < gain)
+        gain = limit;
+    }
+  }
+  for (size_t channel = 0; channel < RGB_CHANNELS; ++channel)
+    fit.fg.v[channel] += (ink.v[channel] - terminal_bg.v[channel]) * gain / 256;
+  return fit;
 }
 
 static braille_fit_t fit_rgb(const rgb_sum_t samples[DOT_COUNT], rgb_sum_t total, rgb_sum_t terminal_bg, terminal_render_mode_t mode, unsigned previous, bool uniform) {
   const rgb_sum_t mean = average(total, DOT_COUNT);
   const rgb_sum_t ink[2] = {{{0, 0, 0}}, {{255, 255, 255}}};
-  if (uniform) {
-    if (mode == RENDER_MODE_FOREGROUND)
-      return (braille_fit_t){.pattern = distance_squared(mean, terminal_bg) ? 255u : 0u, .fg = mean, .bg = terminal_bg};
+  if (uniform)
     return (braille_fit_t){.fg = ink[luma(mean) < 128], .bg = mean};
-  }
 
   braille_fit_t best = {0};
   int64_t best_score = INT64_MIN;
-  const bool dual = mode != RENDER_MODE_FOREGROUND;
   // Equal samples can choose the same output color without increasing error.
   // Group them to reduce the search in flat areas and along sharp edges.
   struct {
@@ -91,7 +144,7 @@ static braille_fit_t fit_rgb(const rgb_sum_t samples[DOT_COUNT], rgb_sum_t total
 
   // Gray order moves one color group at a time. Dual-color fits are
   // symmetric, so one representative per complementary pair suffices.
-  const unsigned limit = 1u << (group_count - (unsigned)dual);
+  const unsigned limit = 1u << (group_count - 1u);
   rgb_sum_t on = {{0, 0, 0}}, off = total;
   unsigned count = 0, pattern = 0;
 
@@ -112,27 +165,25 @@ static braille_fit_t fit_rgb(const rgb_sum_t samples[DOT_COUNT], rgb_sum_t total
     }
 
     const unsigned off_count = DOT_COUNT - count;
-    const int64_t score = free_color_score(on, count) + (dual ? free_color_score(off, off_count) : fixed_color_score(off, off_count, terminal_bg));
+    const int64_t score = free_color_score(on, count) + free_color_score(off, off_count);
     if (score < best_score)
       continue;
 
     braille_fit_t fit = {
         .pattern = pattern,
         .fg = count ? average(on, count) : mean,
-        .bg = dual ? average(off, off_count) : terminal_bg,
+        .bg = average(off, off_count),
     };
-    if (dual) {
-      // Background mode favors filling most of the cell. For equal coverage
-      // or half-block mode, keep the previous orientation or favor contrasting dots.
-      const bool prefer_complement = mode == RENDER_MODE_BACKGROUND && count != off_count
-                                         ? count > off_count
-                                         : (pattern ^ 255u) == previous || (pattern != previous && distance_squared(fit.bg, terminal_bg) > distance_squared(fit.fg, terminal_bg));
-      if (prefer_complement) {
-        const rgb_sum_t swap = fit.fg;
-        fit.fg = fit.bg;
-        fit.bg = swap;
-        fit.pattern ^= 255u;
-      }
+    // Background mode favors filling most of the cell. For equal coverage
+    // or half-block mode, keep the previous orientation or favor contrasting dots.
+    const bool prefer_complement = mode == RENDER_MODE_BACKGROUND && count != off_count
+                                       ? count > off_count
+                                       : (pattern ^ 255u) == previous || (pattern != previous && distance_squared(fit.bg, terminal_bg) > distance_squared(fit.fg, terminal_bg));
+    if (prefer_complement) {
+      const rgb_sum_t swap = fit.fg;
+      fit.fg = fit.bg;
+      fit.bg = swap;
+      fit.pattern ^= 255u;
     }
 
     // Retain the previous pattern whenever it still attains the optimal score.
@@ -158,7 +209,6 @@ char *ascii_braille_render(const image_t *image, ascii_color_t color, terminal_r
   uint8_t r, g, b;
   terminal_get_default_background_color(light ? 1 : 0, &r, &g, &b);
   const rgb_sum_t terminal_bg = {{r, g, b}};
-  static const unsigned tone_threshold[DOT_COUNT] = {16, 144, 208, 80, 112, 240, 176, 48};
   const char *patterns = get_builtin_palette(PALETTE_BRAILLE)->chars;
   for (size_t y = 0; y < (size_t)cells.h; ++y) {
     for (size_t x = 0; x < frame.width; ++x) {
@@ -190,9 +240,11 @@ char *ascii_braille_render(const image_t *image, ascii_color_t color, terminal_r
               mono_pattern |= dot_bit[i];
           } else {
             samples[i] = sample;
-            for (size_t channel = 0; channel < RGB_CHANNELS; ++channel) {
-              total.v[channel] += sample.v[channel];
-              uniform &= sample.v[channel] == samples[0].v[channel];
+            if (mode != RENDER_MODE_FOREGROUND) {
+              for (size_t channel = 0; channel < RGB_CHANNELS; ++channel) {
+                total.v[channel] += sample.v[channel];
+                uniform &= sample.v[channel] == samples[0].v[channel];
+              }
             }
           }
         }
@@ -201,7 +253,8 @@ char *ascii_braille_render(const image_t *image, ascii_color_t color, terminal_r
       frame.fg[x] = frame.bg[x] = UINT32_MAX;
       unsigned pattern = mono_pattern;
       if (color != ASCII_COLOR_NONE) {
-        const braille_fit_t fit = fit_rgb(samples, total, terminal_bg, mode, previous, uniform);
+        const unsigned phase = (unsigned)(x ^ (x >> 1) ^ (y * 3) ^ (y >> 2)) & (DOT_COUNT - 1u);
+        const braille_fit_t fit = mode == RENDER_MODE_FOREGROUND ? fit_foreground(samples, terminal_bg, light, previous, phase) : fit_rgb(samples, total, terminal_bg, mode, previous, uniform);
         pattern = fit.pattern;
         frame.fg[x] = color_code(fit.fg, color);
         if (mode != RENDER_MODE_FOREGROUND)
